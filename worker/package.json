@@ -1,0 +1,16 @@
+{
+  "name": "@nessie/worker",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "dev": "tsx watch src/index.ts",
+    "lint": "eslint src --max-warnings 0",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@nessie/config": "workspace:*",
+    "@nessie/schemas": "workspace:*"
+  }
+}
