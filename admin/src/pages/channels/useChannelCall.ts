@@ -1,9 +1,12 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   useActiveCall,
+  useCancelCall,
+  useEndCall,
   useStartCall,
 } from '../../facades/calls/hooks'
-import type { CallParticipantRecord, CallRecord, ChannelRecord } from '../../lib/api-client'
+import { startCallFailureCode as getStartCallFailureCode } from '../../facades/calls/call-presentation'
+import type { CallRecord, ChannelRecord } from '../../lib/api-client'
 
 interface UseChannelCallParams {
   activeChannel: ChannelRecord | null
@@ -12,46 +15,91 @@ interface UseChannelCallParams {
 
 interface UseChannelCallResult {
   activeCall: CallRecord | null | undefined
-  activeParticipants: CallParticipantRecord[]
-  showCallOverlay: boolean
+  callActionError: unknown
+  callActionPending: boolean
+  callStarting: boolean
+  callerDialogCall: CallRecord | null
   onCallButton: () => void
-  onOverlayLeave: () => void
+  onCloseCallerDialog: () => void
+  onCloseStartCallFailure: () => void
+  onFinishCall: () => void
+  startCallFailureCode: string | undefined
 }
 
+/**
+ * Owns the channel caller path: start a link call, retain the caller dialog
+ * for that exact call, and recover a typed start refusal. Incoming-call UI is
+ * deliberately app-wide work for slice 4b, not part of this channel seam.
+ */
 export const useChannelCall = ({
   activeChannel,
   callEligible,
 }: UseChannelCallParams): UseChannelCallResult => {
-  const { data: activeCall } = useActiveCall(activeChannel?.id)
+  const activeCallQuery = useActiveCall(activeChannel?.id)
+  const activeCall = activeCallQuery.data
+  const cancelCall = useCancelCall()
+  const endCall = useEndCall()
   const startCall = useStartCall()
-  const [showCallOverlay, setShowCallOverlay] = useState(false)
+  const { reset: resetStartCall } = startCall
+  const [callerDialogCallId, setCallerDialogCallId] = useState<string | null>(null)
+  const activeChannelIdRef = useRef(activeChannel?.id)
+  activeChannelIdRef.current = activeChannel?.id
 
-  const activeParticipants = useMemo(
-    () => (activeCall?.participants ?? []).filter((p) => !p.leftAt),
-    [activeCall],
-  )
   useEffect(() => {
-    setShowCallOverlay(false)
-  }, [activeChannel?.id])
+    setCallerDialogCallId(null)
+    resetStartCall()
+  }, [activeChannel?.id, resetStartCall])
+
+  const callerDialogCall =
+    callerDialogCallId && activeCall?.id === callerDialogCallId ? activeCall : null
 
   const onCallButton = () => {
-    if (!callEligible || !activeChannel) return
-    if (!activeCall) {
-      startCall.mutate(activeChannel.id)
-    } else if (activeCall.roomId) {
-      setShowCallOverlay(true)
+    if (!callEligible || !activeChannel || startCall.isPending) return
+
+    if (activeCall) {
+      setCallerDialogCallId(activeCall.id)
+      return
     }
+
+    const channelId = activeChannel.id
+    startCall.mutate(channelId, {
+      onError: () => {
+        void activeCallQuery.refetch()
+      },
+      onSuccess: (call) => {
+        if (activeChannelIdRef.current === channelId) {
+          setCallerDialogCallId(call.id)
+        }
+      },
+    })
   }
 
-  const onOverlayLeave = () => {
-    setShowCallOverlay(false)
+  const onCloseCallerDialog = () => setCallerDialogCallId(null)
+  const onCloseStartCallFailure = () => resetStartCall()
+
+  const onFinishCall = () => {
+    if (!activeChannel || !callerDialogCall) return
+
+    if (callerDialogCall.status === 'ringing') {
+      cancelCall.mutate(callerDialogCall.id, { onSuccess: onCloseCallerDialog })
+      return
+    }
+
+    if (callerDialogCall.status === 'active') {
+      endCall.mutate(activeChannel.id, { onSuccess: onCloseCallerDialog })
+    }
   }
 
   return {
     activeCall,
-    activeParticipants,
-    showCallOverlay,
+    callActionError: cancelCall.error ?? endCall.error,
+    callActionPending: cancelCall.isPending || endCall.isPending,
+    callStarting: startCall.isPending,
+    callerDialogCall,
     onCallButton,
-    onOverlayLeave,
+    onCloseCallerDialog,
+    onCloseStartCallFailure,
+    onFinishCall,
+    startCallFailureCode: getStartCallFailureCode(startCall.error),
   }
 }
