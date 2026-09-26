@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import {
   useDocumentStreamSnapshot,
   type DocumentStreamStore,
@@ -13,17 +14,21 @@ type DocumentStreamChipProps = {
   store: DocumentStreamStore
 }
 
-const statusLabel = (entry: DocumentStreamEntry, chars: number): string => {
+const statusLabel = (
+  entry: DocumentStreamEntry,
+  chars: number,
+  t: (key: string, options?: { count: number }) => string,
+): string => {
   if (isDocumentStreamActive(entry)) {
-    return `${chars.toLocaleString()} characters`
+    return t('child.documentStream.charsCount', { count: chars })
   }
   if (entry.status === 'saved') {
-    return 'Saved'
+    return t('child.documentStream.saved')
   }
   if (entry.status === 'cancelled') {
-    return 'Stopped'
+    return t('child.documentStream.stopped')
   }
-  return 'Not saved'
+  return t('child.documentStream.notSaved')
 }
 
 /**
@@ -33,6 +38,7 @@ const statusLabel = (entry: DocumentStreamEntry, chars: number): string => {
  * returning to the conversation clicks.
  */
 export const DocumentStreamChip = ({ entry, onOpen, store }: DocumentStreamChipProps) => {
+  const { t } = useTranslation('channels')
   const live = useDocumentStreamSnapshot(store, entry)
   const streaming = isDocumentStreamActive(live)
 
@@ -52,10 +58,10 @@ export const DocumentStreamChip = ({ entry, onOpen, store }: DocumentStreamChipP
       >
         <span aria-hidden="true">📝</span>
         <span className="min-w-0 truncate font-semibold text-[var(--tx2)]">
-          {live.title ?? 'Writing document…'}
+          {live.title ?? t('child.documentStream.writing')}
         </span>
         <span className="flex-shrink-0 text-[color:var(--tx3)]">
-          {statusLabel(live, live.markdown.length)}
+          {statusLabel(live, live.markdown.length, t)}
         </span>
         {streaming ? (
           <span aria-hidden="true" className="thinking-dots">

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 import { faDownload } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
@@ -44,6 +45,7 @@ const splitTurn = (line: string): { speaker: string; text: string } | null => {
 
 /** The fallback record: spoken turns, folded. */
 const SpokenTurns = ({ body }: { body: string[] }) => {
+  const { t } = useTranslation('channels')
   const [expanded, setExpanded] = useState(false)
   const hidden = Math.max(0, body.length - COLLAPSED_TURNS)
   const shown = expanded ? body : body.slice(0, COLLAPSED_TURNS)
@@ -87,7 +89,7 @@ const SpokenTurns = ({ body }: { body: string[] }) => {
           style={{ color: 'var(--accent)' }}
           type="button"
         >
-          {expanded ? 'Show less' : `Show all ${turnCount} turns`}
+          {expanded ? t('child.voice.showLess') : t('child.voice.showAllTurns', { count: turnCount })}
         </button>
       ) : null}
     </>
@@ -131,6 +133,7 @@ export type VoiceCallMessageProps = {
 }
 
 const TranscriptDownload = ({ attachment }: { attachment: AttachmentRecord }) => {
+  const { t } = useTranslation('channels')
   const { token } = useAuthSession()
   const [downloading, setDownloading] = useState(false)
   const size = formatBytes(Number(attachment.sizeBytes))
@@ -146,7 +149,7 @@ const TranscriptDownload = ({ attachment }: { attachment: AttachmentRecord }) =>
     <HoverHint
       className="h-6 w-6 rounded text-xs text-[color:var(--accent)] hover:bg-[color:var(--accent-soft)]"
       description={size}
-      label="Download transcript"
+      label={t('child.voice.downloadTranscript')}
       onClick={download}
     >
       <FontAwesomeIcon icon={faDownload} spin={downloading} />

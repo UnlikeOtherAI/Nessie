@@ -6,6 +6,7 @@ import {
   type MailSurfaceDoorwayMetadata,
 } from '@nessie/schemas'
 import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 
 import { GmailDraftCardView } from './GmailDraftCard'
 import { useGmailDraft, useSendGmailDraft } from '../../../facades/gmail/hooks'
@@ -58,6 +59,7 @@ const GmailDraftChatPreview = ({
   draftId: string
   onEdit: () => void
 }) => {
+  const { t } = useTranslation('channels')
   const draft = useGmailDraft(draftId)
   const send = useSendGmailDraft()
   const [error, setError] = useState<string | null>(null)
@@ -78,14 +80,14 @@ const GmailDraftChatPreview = ({
                   expectedFingerprint: draft.data?.contentFingerprint,
                   id: draftId,
                 }).catch((cause: unknown) => {
-                  setError(cause instanceof Error ? cause.message : 'Could not send this email.')
+                  setError(cause instanceof Error ? cause.message : t('child.mailDoorway.sendError'))
                 })
               }}
               type="button"
             >
-              {send.isPending ? 'Sending...' : 'Send'}
+              {send.isPending ? t('child.mailDoorway.sending') : t('child.mailDoorway.send')}
             </button>
-            <button className="admin-button admin-button-secondary" onClick={onEdit} type="button">Edit</button>
+            <button className="admin-button admin-button-secondary" onClick={onEdit} type="button">{t('child.mailDoorway.edit')}</button>
           </>
         )}
         data={draft.data}
@@ -110,7 +112,7 @@ const asMailboxThread = (thread: ConnectedMailThreadSummary): MailboxThreadSumma
 
 const asSelectedMailboxThread = (conversation: { id: string; messages: Array<{
   from: string | null; receivedAt: string | null; subject: string
-}> }): MailboxThreadSummary => {
+}> }, t: (key: string) => string): MailboxThreadSummary => {
   const newest = conversation.messages.at(-1)
   return {
     awaitingApproval: false,
@@ -120,8 +122,8 @@ const asSelectedMailboxThread = (conversation: { id: string; messages: Array<{
     lastMessageAt: newest?.receivedAt ?? new Date(0).toISOString(),
     messageCount: conversation.messages.length,
     participants: newest?.from ? [newest.from] : [],
-    snippet: 'Selected for review',
-    subject: newest?.subject ?? 'Email selected for review',
+    snippet: t('child.mailDoorway.selectedForReview'),
+    subject: newest?.subject ?? t('child.mailDoorway.emailSelected'),
     unread: false,
   }
 }
@@ -139,6 +141,7 @@ const MailSurfaceAccountPreview = ({
   onSelect: (threadId: string) => void
   threadIds?: string[]
 }) => {
+  const { t } = useTranslation('channels')
   const threads = useConnectedMailThreads({ accountId: account.id, source: account.source }, {
     pageSize: 10, query: '', unreadOnly: false,
   })
@@ -146,28 +149,28 @@ const MailSurfaceAccountPreview = ({
     { accountId: account.id, source: account.source },
     threadIds ?? [],
   )
-  const selectedItems = selected.flatMap((result) => result.data ? [asSelectedMailboxThread(result.data)] : [])
+  const selectedItems = selected.flatMap((result) => result.data ? [asSelectedMailboxThread(result.data, t)] : [])
   const hasSelection = (threadIds?.length ?? 0) > 0
   const items = threads.data?.items ?? []
   const conversationList = (
     <QueryState
-      emptyLabel={hasSelection ? 'The selected emails are no longer available.' : 'No conversations are available.'}
-      errorLabel="Could not load this mailbox."
+      emptyLabel={hasSelection ? t('child.mailDoorway.selectedUnavailable') : t('child.mailDoorway.noConversations')}
+      errorLabel={t('child.mailDoorway.mailboxError')}
       isEmpty={hasSelection ? selectedItems.length === 0 : items.length === 0}
-      loadingLabel="Loading mail…"
+      loadingLabel={t('child.mailDoorway.loadingMail')}
       query={hasSelection ? {
         isError: selected.some((result) => result.isError),
         isLoading: selected.some((result) => result.isLoading),
         refetch: () => Promise.all(selected.map((result) => result.refetch())),
       } : threads}
     >
-      {() => <MailboxThreadList ariaLabel={hasSelection ? 'Selected mail conversations' : 'Mail conversations'} onSelect={onSelect} threads={hasSelection ? selectedItems : items.map(asMailboxThread)} />}
+      {() => <MailboxThreadList ariaLabel={hasSelection ? t('child.mailDoorway.selectedConversations') : t('child.mailDoorway.conversations')} onSelect={onSelect} threads={hasSelection ? selectedItems : items.map(asMailboxThread)} />}
     </QueryState>
   )
   if (compact) return <div className="max-h-80 overflow-y-auto">{conversationList}</div>
   return (
     <MailboxWorkspace
-      conversation={<p className="p-3 text-sm text-[color:var(--tx2)]">Choose a conversation to open it in Mail.</p>}
+      conversation={<p className="p-3 text-sm text-[color:var(--tx2)]">{t('child.mailDoorway.chooseConversation')}</p>}
       conversationList={conversationList}
       layout="single"
     />
@@ -193,6 +196,7 @@ export const MailSurfaceDoorwayChip = ({ messageId, metadata }: {
 }) => {
   // Parsed once: a fresh object each render restarted the observer effect and
   // rebuilt the storage key on every parent re-render.
+  const { t } = useTranslation('channels')
   const doorway = useMemo(() => readMailSurfaceDoorway(metadata), [metadata])
   const navigate = useNavigate()
   const layout = useNavigationLayout()
@@ -221,15 +225,15 @@ export const MailSurfaceDoorwayChip = ({ messageId, metadata }: {
     try {
       const refreshed = await refetchAccounts({ throwOnError: true })
       const next = findAccount(refreshed.data, doorway)
-      if (!next) { setAccessError('This email is no longer available to you. Check mailbox settings.'); return null }
+      if (!next) { setAccessError(t('child.mailDoorway.emailUnavailable')); return null }
       setAccount(next)
       setOpen(true)
       return next
     } catch {
-      setAccessError('Could not check access to this email. Try again.')
+      setAccessError(t('child.mailDoorway.accessCheckError'))
       return null
     }
-  }, [doorway, refetchAccounts])
+  }, [doorway, refetchAccounts, t])
 
   useEffect(() => {
     const inlineReview = doorway?.threadIds?.length || (
@@ -269,7 +273,7 @@ export const MailSurfaceDoorwayChip = ({ messageId, metadata }: {
     candidate.id === doorway.accountId && candidate.source === doorway.source,
   )
   const authorizedDoorwayAccount = findAccount(accounts.data, doorway)
-  const title = doorway.mode === 'compose' ? 'Email draft ready' : doorway.mode === 'thread' ? 'Email ready to review' : 'Mail ready to review'
+  const title = doorway.mode === 'compose' ? t('child.mailDoorway.draftReady') : doorway.mode === 'thread' ? t('child.mailDoorway.emailReview') : t('child.mailDoorway.mailReview')
   // A compose doorway that names a thread is a reply. The newest message in the
   // (oldest-first) conversation carries the provider thread and Message-ID the
   // composer needs; without it the send would start an unrelated thread.
@@ -298,9 +302,9 @@ export const MailSurfaceDoorwayChip = ({ messageId, metadata }: {
   return (
     <div className="mt-2 flex flex-wrap items-center gap-2" data-testid="mail-surface-doorway" ref={targetRef}>
       <span className="text-xs text-[color:var(--tx2)]">{title}</span>
-      {!isGmailDraftDoorway ? <button className="admin-button admin-button-secondary admin-button-compact" onClick={() => void checkAndOpen()} type="button">{doorway.mode === 'compose' ? 'Edit' : 'Open mail'}</button> : null}
+      {!isGmailDraftDoorway ? <button className="admin-button admin-button-secondary admin-button-compact" onClick={() => void checkAndOpen()} type="button">{doorway.mode === 'compose' ? t('child.mailDoorway.edit') : t('child.mailDoorway.openMail')}</button> : null}
       {accessError ? <span aria-live="polite" className="text-xs text-[color:var(--danger)]">{accessError}</span> : null}
-      {accessError && matchingAccount ? <button className="text-xs font-semibold text-[color:var(--accent)]" onClick={() => navigate(connectedMailSettingsPath(matchingAccount))} type="button">Open mailbox settings</button> : null}
+      {accessError && matchingAccount ? <button className="text-xs font-semibold text-[color:var(--accent)]" onClick={() => navigate(connectedMailSettingsPath(matchingAccount))} type="button">{t('child.mailDoorway.openSettings')}</button> : null}
       {isGmailDraftDoorway && doorway.draftId && authorizedDoorwayAccount ? (
         <GmailDraftChatPreview
           canSend={authorizedDoorwayAccount.canSend}
@@ -344,14 +348,14 @@ export const MailSurfaceDoorwayChip = ({ messageId, metadata }: {
           <div className="flex min-h-0 flex-1 flex-col overflow-y-auto p-4" data-testid="mail-surface-doorway-content">
             {doorway.mode === 'thread' && conversation.data ? <ConnectedMailConversationView conversation={conversation.data} onReply={(message) => { close(); navigate(`${mailPath({ accountId: doorway.accountId, source: doorway.source })}/compose?threadId=${encodeURIComponent(message.threadId)}&reply=${encodeURIComponent(message.id)}`) }} /> : null}
             {doorway.mode === 'account' && account ? <MailSurfaceAccountPreview account={account} onSelect={(threadId) => { close(); navigate(`${mailPath({ accountId: account.id, source: account.source })}/threads/${encodeURIComponent(threadId)}`) }} threadIds={doorway.threadIds} /> : null}
-            {conversation.isError ? <p aria-live="polite" className="text-sm text-[color:var(--danger)]">Could not load this email. Try opening it again.</p> : null}
+            {conversation.isError ? <p aria-live="polite" className="text-sm text-[color:var(--danger)]">{t('child.mailDoorway.emailLoadError')}</p> : null}
             <button
               className="mt-3 admin-button admin-button-primary"
               disabled={awaitingReplyTarget}
               onClick={() => void openMail()}
               type="button"
             >
-              {awaitingReplyTarget ? 'Loading email...' : 'Open full mail'}
+              {awaitingReplyTarget ? t('child.mailDoorway.loadingEmail') : t('child.mailDoorway.fullMail')}
             </button>
           </div>
         </Dialog>
