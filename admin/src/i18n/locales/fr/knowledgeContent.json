@@ -117,5 +117,14 @@
   "organizationStorageUsed": "Stockage utilisé par l’organisation",
   "close": "Fermer",
   "attachmentsCount": "Pièces jointes ({{count}})",
-  "archiveConfirmTitle": "Archiver « {{title}} » ?"
+  "archiveConfirmTitle": "Archiver « {{title}} » ?",
+  "wikilink": {
+    "dismiss": "Fermer",
+    "createDocument": "Créer le document « {{title}} » dans cet espace ?",
+    "create": "Créer",
+    "suggestions": "Suggestions de documents",
+    "searching": "Recherche en cours…",
+    "searchPrompt": "Saisissez du texte pour rechercher des documents…",
+    "linkUncreated": "Lier « {{title}} » (ce document n’existe pas encore)"
+  }
 }

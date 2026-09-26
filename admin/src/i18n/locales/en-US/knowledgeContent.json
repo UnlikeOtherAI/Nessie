@@ -117,5 +117,14 @@
   "organizationStorageUsed": "Organization storage used",
   "close": "Close",
   "attachmentsCount": "Attachments ({{count}})",
-  "archiveConfirmTitle": "Archive “{{title}}”?"
+  "archiveConfirmTitle": "Archive “{{title}}”?",
+  "wikilink": {
+    "dismiss": "Dismiss",
+    "createDocument": "Create document “{{title}}” in this space?",
+    "create": "Create",
+    "suggestions": "Document suggestions",
+    "searching": "Searching…",
+    "searchPrompt": "Type to search documents…",
+    "linkUncreated": "Link “{{title}}” (document doesn’t exist yet)"
+  }
 }

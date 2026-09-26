@@ -117,5 +117,14 @@
   "organizationStorageUsed": "Využité úložiště organizace",
   "close": "Zavřít",
   "attachmentsCount": "Přílohy ({{count}})",
-  "archiveConfirmTitle": "Archivovat „{{title}}“?"
+  "archiveConfirmTitle": "Archivovat „{{title}}“?",
+  "wikilink": {
+    "dismiss": "Zavřít",
+    "createDocument": "Vytvořit dokument „{{title}}“ v tomto prostoru?",
+    "create": "Vytvořit",
+    "suggestions": "Návrhy dokumentů",
+    "searching": "Hledání…",
+    "searchPrompt": "Začněte psát a vyhledejte dokumenty…",
+    "linkUncreated": "Odkaz „{{title}}“ (dokument zatím neexistuje)"
+  }
 }
