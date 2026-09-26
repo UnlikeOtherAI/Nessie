@@ -384,7 +384,6 @@ test('the Designer holds the full connector surface on its home DM', () => {
     'connector_install',
     'connector_library_search',
     'connector_list',
-    'connector_set_secret',
     'connector_test',
   ]
   const admitted = resolveIdentityDelegatedToolIds(designerHome, USER)

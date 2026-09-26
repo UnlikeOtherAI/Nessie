@@ -1,4 +1,6 @@
 export const GRANTED_ANSWER = 'CTO now has browser access and speaks with the Puck voice.'
+export const EMAIL_ANSWER = 'Use the secure email form below to connect your account.'
+export const SLACK_ANSWER = 'The Slack card shows your connection state and lets you sign in.'
 export const REVOKED_ANSWER = 'I removed CTO browser access. Its voice remains Puck.'
 
 const toolTurn = (toolName, args, index) => ({
@@ -36,6 +38,27 @@ export const buildDesignerScenarios = (parseScenario, { scope, browserTool }) =>
       toolTurn('tool_spec', { names: ['account_connections_list'] }, 'pa-spec'),
       toolTurn('account_connections_list', {}, 'pa-accounts'),
       { text: 'Your team browser account and Kimi plan are saved. Shall I ask Agent Designer to arrange access?' },
+    ],
+    utility: { text: '{}' },
+  }),
+  email: parseScenario({
+    name: 'personal-assistant-email-setup-discovery',
+    turns: [
+      toolTurn('tool_spec', { integration: 'email' }, 'email-guide'),
+      toolTurn('tool_spec', { names: ['email_account_list', 'email_account_connect'] }, 'email-spec'),
+      toolTurn('email_account_list', {}, 'email-list'),
+      toolTurn('email_account_connect', { scope: 'user' }, 'email-connect'),
+      { text: EMAIL_ANSWER },
+    ],
+    utility: { text: '{}' },
+  }),
+  communications: parseScenario({
+    name: 'personal-assistant-slack-setup-discovery',
+    turns: [
+      toolTurn('tool_spec', { integration: 'communications' }, 'comms-guide'),
+      toolTurn('tool_spec', { names: ['comms_connect_card'] }, 'comms-spec'),
+      toolTurn('comms_connect_card', { providers: ['slack'] }, 'comms-connect'),
+      { text: SLACK_ANSWER },
     ],
     utility: { text: '{}' },
   }),
