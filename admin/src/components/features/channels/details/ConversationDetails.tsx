@@ -140,6 +140,10 @@ export const ConversationDetails = ({
             ariaLabel="Details sections"
             idPrefix="conversation-details"
             items={offered.map((value) => ({ label: DETAILS_SECTION_LABELS[value], value }))}
+            // In the sheet the strip folds into a menu, and a menu on the
+            // ordinary popover layer (50) would open beneath the sheet (60):
+            // it takes the owned layer above it, as a menu in a dialog does.
+            menuLayer={layout === 'split' ? 'modal' : 'popover'}
             onChange={selectSection}
             role="tablist"
             size="sm"
