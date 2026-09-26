@@ -50,13 +50,13 @@ test('the assignee filter is a control in the row, not a menu row in it', () => 
 })
 
 test('Configure carries the view, the archived toggle and Members', () => {
-  for (const [id, label] of [
-    ['view-cards', 'Cards'],
-    ['view-lines', 'Lines'],
-    ['show-archived', 'Show archived'],
-    ['project-members', 'Members'],
+  for (const [id, key] of [
+    ['view-cards', 'boardView.cards'],
+    ['view-lines', 'boardView.lines'],
+    ['show-archived', 'boardView.showArchived'],
+    ['project-members', 'boardView.members'],
   ]) {
-    assert.match(view, new RegExp(`id: '${id}',\\s*\\n\\s*label: \`?'?${label}`), `${id} is a Configure row`)
+    assert.match(view, new RegExp(`id: '${id}',[\\s\\S]*?label: t\\('${key}'`), `${id} is a Configure row`)
   }
   // Checked rows, so the menu says which view is on and whether archived work
   // is shown — a menu that only fired would leave both unanswerable.

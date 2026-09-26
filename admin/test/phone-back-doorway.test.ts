@@ -67,7 +67,7 @@ test('app detail keeps Apps as its one visible return doorway', () => {
   assert.doesNotMatch(page, /usePhoneLayout/)
   assert.doesNotMatch(page, /phoneLayout &&/)
   assert.match(page, /<ScreenHeader/)
-  assert.match(page, /backLabel="Back to Apps"/)
+  assert.match(page, /backLabel=\{t\('detail\.back'\)\}/)
   assert.doesNotMatch(page, /<header/, 'no second header beside the ScreenHeader')
 })
 

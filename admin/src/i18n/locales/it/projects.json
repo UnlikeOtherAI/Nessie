@@ -696,5 +696,45 @@
     "loadFailed": "Impossibile caricare i progetti.",
     "loading": "Caricamento dei progetti…",
     "empty": "Nessun progetto per ora."
+  },
+  "boardView": {
+    "syncing": "Sincronizzazione…",
+    "sync": "Sincronizza",
+    "syncNamed": "Sincronizza {{name}}",
+    "syncStartFailed": "Impossibile avviare la sincronizzazione.",
+    "syncFailedNamed": "Impossibile sincronizzare {{name}}",
+    "cards": "Schede",
+    "lines": "Righe",
+    "linesHelp": "Una riga per scheda: solo titolo e priorità",
+    "showArchived": "Mostra archiviate",
+    "showArchivedHelp": "Aggiungi un’ultima colonna per le attività annullate o non riuscite",
+    "members": "Membri: {{count}}",
+    "settings": "Impostazioni bacheca…",
+    "newBoard": "Nuova bacheca…",
+    "truncated": "Sono mostrate le 500 schede aggiornate più di recente.",
+    "configure": "Configura",
+    "configureHelp": "Configura questa bacheca",
+    "newTask": "Nuova attività",
+    "noBoards": "Questo progetto non ha ancora bacheche.",
+    "refreshFailed": "Impossibile aggiornare le bacheche.",
+    "ticketUnavailable": "Questa attività non è più accessibile.",
+    "closeTicket": "Chiudi attività",
+    "ticketLoadFailed": "Impossibile caricare l’attività.",
+    "ticketBoardUnavailable": "La bacheca di questa attività non è ancora disponibile.",
+    "project": "Progetto"
+  },
+  "sourceHealth": {
+    "notSynced": "non ancora sincronizzato",
+    "syncedRelative": "sincronizzato {{time}}",
+    "live": "In tempo reale",
+    "everyMinutes": "ogni {{count}} min",
+    "readOnly": "sola lettura",
+    "remedy": {
+      "paused": "In pausa — riprendi",
+      "needs_reauthorization": "Riconnetti",
+      "owner_inactive": "Connetti con il mio account",
+      "misconfigured": "Modifica mappatura",
+      "error": "Riprova"
+    }
   }
 }

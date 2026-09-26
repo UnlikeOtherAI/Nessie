@@ -696,5 +696,45 @@
     "loadFailed": "Projekty se nepodařilo načíst.",
     "loading": "Načítání projektů…",
     "empty": "Zatím žádné projekty."
+  },
+  "boardView": {
+    "syncing": "Synchronizace…",
+    "sync": "Synchronizovat",
+    "syncNamed": "Synchronizovat {{name}}",
+    "syncStartFailed": "Synchronizaci se nepodařilo spustit.",
+    "syncFailedNamed": "Nepodařilo se synchronizovat {{name}}",
+    "cards": "Karty",
+    "lines": "Řádky",
+    "linesHelp": "Jedna karta na řádek: jen název a priorita",
+    "showArchived": "Zobrazit archivované",
+    "showArchivedHelp": "Přidat poslední sloupec pro zrušené a neúspěšné úkoly",
+    "members": "Počet členů: {{count}}",
+    "settings": "Nastavení tabule…",
+    "newBoard": "Nová tabule…",
+    "truncated": "Zobrazuje se 500 naposledy aktualizovaných karet.",
+    "configure": "Nastavit",
+    "configureHelp": "Nastavit tuto tabuli",
+    "newTask": "Nový úkol",
+    "noBoards": "Tento projekt zatím nemá žádné tabule.",
+    "refreshFailed": "Tabule se nepodařilo aktualizovat.",
+    "ticketUnavailable": "Tento úkol už pro vás není dostupný.",
+    "closeTicket": "Zavřít úkol",
+    "ticketLoadFailed": "Úkol se nepodařilo načíst.",
+    "ticketBoardUnavailable": "Tabule tohoto úkolu zatím není dostupná.",
+    "project": "Projekt"
+  },
+  "sourceHealth": {
+    "notSynced": "dosud nesynchronizováno",
+    "syncedRelative": "synchronizováno {{time}}",
+    "live": "Živě",
+    "everyMinutes": "každých {{count}} min",
+    "readOnly": "jen pro čtení",
+    "remedy": {
+      "paused": "Pozastaveno — obnovit",
+      "needs_reauthorization": "Znovu připojit",
+      "owner_inactive": "Připojit pod mým účtem",
+      "misconfigured": "Upravit mapování",
+      "error": "Zkusit znovu"
+    }
   }
 }
