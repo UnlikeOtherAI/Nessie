@@ -79,6 +79,9 @@ without creating conflicts in unrelated features. CI verifies that every
 registered catalog has the same key paths for all supported languages.
 The `common` namespace contains controls reused across features, such as
 dialogs, pickers, pagination and attachment previews.
+Choose idiomatic short labels for constrained controls, especially the 65px
+desktop rail. Check every supported language in a rendered browser at the
+control's real width; a complete catalog alone cannot prove the words fit.
 The admin passes localized copy to the shared `@nessie/sign-in-surface`
 components, including their download links and illustrative showcase. The
 public website may continue to use the package's British English defaults.
