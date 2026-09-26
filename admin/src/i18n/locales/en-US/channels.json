@@ -628,6 +628,27 @@
       "stopped": "Stopped",
       "notSaved": "Not saved",
       "charsCount": "{{count}} characters"
+    },
+    "gmailDraft": {
+      "draftTitle": "Email draft",
+      "sent": "Sent",
+      "sending": "Sending…",
+      "discarded": "Discarded",
+      "noSubject": "(no subject)",
+      "showLess": "Show less",
+      "showFullEmail": "Show full email",
+      "couldNotLoad": "Couldn’t load this draft.",
+      "retry": "Retry",
+      "loadingDraft": "Loading draft…"
+    },
+    "webSearch": {
+      "searchNoResults": "No results on this page.",
+      "related": "Related",
+      "searching": "Searching…",
+      "pageLoadError": "That page could not be loaded. Try again, or go back to page {{page}}.",
+      "previous": "‹ Previous",
+      "next": "Next ›",
+      "pageNumber": "Page {{page}}"
     }
   }
 }

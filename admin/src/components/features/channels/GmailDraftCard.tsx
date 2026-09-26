@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useState, type ReactNode } from 'react'
 import { Pill } from '../../primitives/Pill'
 import { useGmailDraft, type GmailDraftView } from '../../../facades/gmail/hooks'
@@ -51,24 +52,25 @@ export const GmailDraftCardView = ({
   actions?: ReactNode
   data: GmailDraftView
 }) => {
+  const { t } = useTranslation('channels')
   const [expanded, setExpanded] = useState(false)
   return (
     <ChatCardShell className="gmail-draft-card" testId="gmail-draft-card">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-[11px] font-semibold uppercase text-[color:var(--tx3)]">
-          Email draft
+          {t('child.gmailDraft.draftTitle')}
         </span>
         {data.state === 'sent' ? (
           <Pill radius="chip" size="sm" tone="success" uppercase={false}>
-            Sent
+            {t('child.gmailDraft.sent')}
           </Pill>
         ) : data.state === 'sending' ? (
           <Pill radius="chip" size="sm" tone="warning" uppercase={false}>
-            Sending…
+            {t('child.gmailDraft.sending')}
           </Pill>
         ) : data.state === 'discarded' ? (
           <Pill radius="chip" size="sm" tone="muted" uppercase={false}>
-            Discarded
+            {t('child.gmailDraft.discarded')}
           </Pill>
         ) : null}
       </div>
@@ -80,7 +82,7 @@ export const GmailDraftCardView = ({
       </div>
 
       <div className="gmail-draft-subject">
-        {data.subject || '(no subject)'}
+        {data.subject || t('child.gmailDraft.noSubject')}
       </div>
       {/* Clamped, never an inner scroll region: a scrollbar inside the feed's
           own scroll is a trap, and a live decision is allowed to be tall. */}
@@ -95,7 +97,7 @@ export const GmailDraftCardView = ({
           onClick={() => setExpanded((value) => !value)}
           type="button"
         >
-          {expanded ? 'Show less' : 'Show full email'}
+          {expanded ? t('child.gmailDraft.showLess') : t('child.gmailDraft.showFullEmail')}
         </button>
       ) : null}
 
@@ -126,6 +128,7 @@ export const GmailDraftCard = ({
 }: {
   metadata: Record<string, unknown> | undefined
 }) => {
+  const { t } = useTranslation('channels')
   const card = readGmailDraftCard(metadata)
   const draft = useGmailDraft(card?.draftActionId ?? null)
 
@@ -140,13 +143,13 @@ export const GmailDraftCard = ({
     if (status === 404 || status === undefined) return null
     return (
       <ChatCardShell className="gmail-draft-card text-xs text-[color:var(--tx3)]">
-        Couldn’t load this draft.{' '}
+        {t('child.gmailDraft.couldNotLoad')}{' '}
         <button
           className="font-semibold text-[color:var(--accent)]"
           onClick={() => void draft.refetch()}
           type="button"
         >
-          Retry
+          {t('child.gmailDraft.retry')}
         </button>
       </ChatCardShell>
     )
@@ -154,7 +157,7 @@ export const GmailDraftCard = ({
   if (!draft.data) {
     return (
       <ChatCardShell className="gmail-draft-card text-xs text-[color:var(--tx3)]">
-        Loading draft…
+        {t('child.gmailDraft.loadingDraft')}
       </ChatCardShell>
     )
   }

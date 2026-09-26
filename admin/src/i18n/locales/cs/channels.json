@@ -628,6 +628,27 @@
       "stopped": "Zastaveno",
       "notSaved": "Neuloženo",
       "charsCount": "{{count}} znaků"
+    },
+    "gmailDraft": {
+      "draftTitle": "Koncept e-mailu",
+      "sent": "Odesláno",
+      "sending": "Odesílání…",
+      "discarded": "Zahozeno",
+      "noSubject": "(bez předmětu)",
+      "showLess": "Zobrazit méně",
+      "showFullEmail": "Zobrazit celý e-mail",
+      "couldNotLoad": "Koncept se nepodařilo načíst.",
+      "retry": "Zkusit znovu",
+      "loadingDraft": "Načítání konceptu…"
+    },
+    "webSearch": {
+      "searchNoResults": "Na této stránce nejsou žádné výsledky.",
+      "related": "Související",
+      "searching": "Vyhledávání…",
+      "pageLoadError": "Stránku se nepodařilo načíst. Zkuste to znovu nebo se vraťte na stránku {{page}}.",
+      "previous": "‹ Předchozí",
+      "next": "Další ›",
+      "pageNumber": "Stránka {{page}}"
     }
   }
 }
