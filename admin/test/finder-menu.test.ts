@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { initializeTestLocalization } from './support/localization-assertions.js'
 
 import {
   buildFinderMenu,
@@ -15,6 +16,8 @@ import {
   newFileTypeItems,
   type NewFileTypeContext,
 } from '../src/components/features/knowledge/finder/new-file-types'
+
+await initializeTestLocalization()
 
 /**
  * What a right-click offers
@@ -159,7 +162,7 @@ test('a file’s menu is the order the browser suite pins (F-MENU-01)', () => {
     'Get Info', 'Sharing…', 'Version history', 'Upload new version…',
     'Rename', 'Move to…',
     'Copy link',
-    'Delete…',
+    'Delete',
   ])
 })
 
@@ -220,7 +223,7 @@ test('an edit grantee of a shared file may upload a new version', () => {
 
 test('a writable folder’s background is the three ways to make something', () => {
   assert.deepEqual(labels({ column: 'folder', kind: 'background' }), [
-    'New folder', 'New document', 'Upload files…', 'Get Info', 'Sharing…',
+    'New folder', 'New document', 'Upload…', 'Get Info', 'Sharing…',
   ])
 })
 
@@ -253,7 +256,7 @@ test('My Documents has no second doorway to open', () => {
 test('a shared folder a person may administer opens its settings, not a read-out', () => {
   assert.deepEqual(
     labels({ kind: 'root-row', row: { canManageAccess: true, canWrite: true, role: 'shared' } }),
-    ['Open', 'Get Info', 'Sharing & settings…', 'Rename', 'Delete…'],
+    ['Open', 'Get Info', 'Sharing & settings…', 'Rename', 'Delete'],
   )
   // A reader gets the read-out and nothing that would 403.
   assert.deepEqual(
@@ -271,7 +274,7 @@ test('Dashboards and a product view can only be opened', () => {
 test('a multi-selection offers only what is true of all of it', () => {
   const pages = [page({ id: 'a' }), page({ id: 'b', kind: 'file', title: 'x.pdf' })]
   assert.deepEqual(labels({ kind: 'selection', pages }), [
-    'Get Info', 'Download', 'Move to…', 'Delete…',
+    'Get Info', 'Download', 'Move to…', 'Delete',
   ])
 })
 
@@ -368,8 +371,8 @@ test('the folder background reads the same registry as the toolbar', () => {
   assert.deepEqual(
     withRegistry.flatMap((item) => (item.kind === 'item' ? [item.label] : [])),
     [
-      'New folder', 'New document', 'New spreadsheet', 'Import spreadsheet…',
-      'Upload files…', 'Get Info', 'Sharing…',
+      'New folder', 'New document', 'New spreadsheet', 'From an .xlsx, .csv or .tsv',
+      'Upload…', 'Get Info', 'Sharing…',
     ],
   )
   const sheet = withRegistry.find((item) => item.kind === 'item' && item.id === 'new-spreadsheet')

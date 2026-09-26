@@ -25,7 +25,7 @@ test('the directory has a route of its own, not a project id', () => {
 test('the Projects sidebar offers the directory to everyone who sees the list', () => {
   const sidebar = source('layouts/admin-shell/ProjectsSidebarNav.tsx')
   assert.match(sidebar, /to="\/projects\/directory"/)
-  assert.match(sidebar, /Browse all projects/)
+  assert.match(sidebar, /t\('projects\.browseAll'\)/)
 })
 
 test('the directory page carries no modify control', () => {

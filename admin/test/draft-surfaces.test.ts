@@ -133,8 +133,8 @@ test('the conditional writes send If-Match and offer the choice in place', () =>
 
   // Never a blocking dialog: both surfaces render keep-mine / take-theirs.
   const dashboardPage = read('pages/project/ProjectDashboardPage.tsx')
-  assert.match(dashboardPage, /Keep mine/)
-  assert.match(dashboardPage, /Take theirs/)
+  assert.match(dashboardPage, /dashboardDetail\.keepMine/)
+  assert.match(dashboardPage, /dashboardDetail\.takeTheirs/)
   const designerHeader = read('components/features/workflow-designer/WorkflowDesignerHeader.tsx')
   assert.match(designerHeader, /Keep mine/)
   assert.match(designerHeader, /Take theirs/)

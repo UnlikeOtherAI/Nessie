@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { catalogText } from './support/localization-assertions.js'
 
 const readSource = (relativePath: string): string =>
   readFileSync(fileURLToPath(new URL(relativePath, import.meta.url)), 'utf8')
@@ -11,7 +12,8 @@ test('Unread messages is a permanent bold destination directly below Threads', (
 
   assert.doesNotMatch(sidebar, /unreadDirectMessageCount > 0/)
   assert.match(sidebar, /admin-sb-item sidebar-threads sidebar-unread-messages group/)
-  assert.match(sidebar, /<span>Unread messages<\/span>/)
+  assert.match(sidebar, /<span>\{t\('sidebar\.unreadMessages'\)\}<\/span>/)
+  assert.equal(catalogText('shell', 'sidebar.unreadMessages'), 'Unread messages')
   assert.ok(sidebar.indexOf('sidebar-threads') < sidebar.indexOf('sidebar-unread-messages'))
   assert.ok(sidebar.indexOf('sidebar-unread-messages') < sidebar.indexOf('<SidebarStarredSection'))
 })
@@ -34,7 +36,8 @@ test('the empty unread inbox is the shared caught-up card', () => {
   // now the shared `EmptyState` primitive (which itself renders the dashed
   // border every other empty list in the admin uses), inside `PageBody`
   // rather than a page-local centering wrapper.
-  assert.match(page, /<EmptyState title="You are all caught up">/)
+  assert.match(page, /<EmptyState title=\{t\('unread\.allCaughtUp'\)\}>/)
+  assert.equal(catalogText('inbox', 'unread.allCaughtUp'), 'You are all caught up')
   assert.match(page, /import \{ EmptyState \} from '..\/components\/shared\/EmptyState'/)
   assert.doesNotMatch(page, /No unread messages/)
 })

@@ -37,7 +37,7 @@ test('the full-screen phone thread owns the shared Back doorway', () => {
   assert.match(threadPanel, /const phoneLayout = usePhoneLayout\(\)/)
   assert.match(
     threadPanel,
-    /phoneLayout \? \([\s\S]*?<PhoneBackButton label="Back to channel" onBack=\{closeThread\} \/>/,
+    /phoneLayout \? \([\s\S]*?<PhoneBackButton label=\{t\('thread\.backToChannel'\)\} onBack=\{closeThread\} \/>/,
   )
 })
 
@@ -313,7 +313,7 @@ test('shares the phone Back control across route headers and channel flows', () 
   assert.match(screenHeader, /<PhoneBackButton/)
   assert.match(channelHeader, /<ScreenHeader/)
   assert.doesNotMatch(channelHeader, /PhoneNavigationButton/)
-  assert.match(composePage, /backLabel="Back to Channels"/)
+  assert.match(composePage, /backLabel=\{t\('compose\.back'\)\}/)
   assert.match(composePage, /onBack=\{phoneLayout \? close : undefined\}/)
   assert.match(infoFlow, /<ScreenHeader/)
 })

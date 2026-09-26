@@ -53,11 +53,11 @@ test('the Projects sidebar is built from the same rows as the Channels sidebar',
 
   // Starred sits above the list it draws from, in both sidebars.
   for (const nav of [projectsNav, channelsStarred]) {
-    assert.match(nav, /title="Starred"/)
+    assert.match(nav, /title=\{t\('sidebar\.starred'\)\}/)
     assert.match(nav, /<polygon points="12 2 15\.09 8\.26 22 9\.27/)
   }
   assert.ok(
-    projectsNav.indexOf('title="Starred"') < projectsNav.indexOf('title="Projects"'),
+    projectsNav.indexOf("title={t('sidebar.starred')}") < projectsNav.indexOf("title={t('navigation.projects')}"),
     'Starred is drawn above Projects',
   )
 
