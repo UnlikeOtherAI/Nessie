@@ -291,13 +291,13 @@ The local descriptor's `maxSessions` limit is enforced across all run IDs; a
 durable browser-session row consumes a run's one browser-open attempt before
 VM startup, so neither a daemon restart, stopped VM, nor failed start turns the
 browser into a retryable general launcher. The executor manager's read-only
-**Sessions** tab explains whether the run is awaiting its first navigation, is
-limited to observation, has ended, or failed—without browser content or
-controls. It links only to an origin channel the viewer may already open, and a
-human manager can prepare a separate executor-revocation review to end current
-activity. The local origin ceiling is intentionally not uploaded: the UI names
-that absence so a launcher confirms the target with the human companion owner
-rather than mistaking Nessie for an origin-policy editor. The guest creates a fresh private browser-profile leaf for
+Recent work, on the computer page's **Activity** tab, explains whether the run
+is awaiting its first navigation, is limited to observation, has ended, or
+failed—without browser content or controls. It links only to an origin channel
+the viewer may already open, and a human manager can prepare a separate
+executor-revocation review to end current activity. The local origin ceiling is
+intentionally not uploaded: the UI names that absence so a launcher confirms the
+target with the human companion owner rather than mistaking Nessie for an origin-policy editor. The guest creates a fresh private browser-profile leaf for
 each VM and rejects one preseeded by the COW team, so the browser starts
 without team-provided cookies, extensions, or other ambient state.
 
@@ -927,18 +927,18 @@ it is excluded from sandbox snapshots and listings, and all sandbox/native manif
 operations reject it. New nested paths must already have a safe host parent;
 this primitive does not create host directories.
 
-`team.promote` has no model-facing worker schema. Instead, **Your
-reviewed drafts** shows only reviews from runs the current user originated.
-That person prepares a single-use continuation, then supplies a fresh password
-before confirmation. The server rechecks the exact acknowledged review result
-digest, manifest digest, originating run/user/agent, executor authorization
-revision, operation grant, logical grant, active local policy, and server-held
-executor identity. It atomically binds `team.promote`, derives an approval
-digest over the review and binding fence, creates the encrypted command plus
-its normal queue/ToolCall records, and consumes the continuation. The daemon
-rebuilds its local manifest and refuses a changed digest before it invokes the
-native helper. Thus no agent, PA, browser, or caller-provided host path can
-turn a draft write into a host write.
+`team.promote` has no model-facing worker schema. Instead, **Your reviewed
+drafts** (also a computer's Changes to review) shows only reviews from runs the
+current user originated. That person prepares a single-use continuation, then
+supplies a fresh password before confirmation. The server rechecks the exact
+acknowledged review result digest, manifest digest, originating run/user/agent,
+executor authorization revision, operation grant, logical grant, active local
+policy, and server-held executor identity. It atomically binds `team.promote`,
+derives an approval digest over the review and binding fence, creates the
+encrypted command plus its normal queue/ToolCall records, and consumes the
+continuation. The daemon rebuilds its local manifest and refuses a changed
+digest before it invokes the native helper. Thus no agent, PA, browser, or
+caller-provided host path can turn a draft write into a host write.
 
 The native primitive cannot mint or independently verify server facts; it only
 records the command-bound approval digest and fence after the companion has

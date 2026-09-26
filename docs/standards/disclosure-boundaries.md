@@ -326,7 +326,8 @@ Facts not restated there:
   share affordance goes only to a reader who satisfies the basis directly,
   never a grant recipient. The WS/SSE terminal events carry `restricted: true`
   instead of a preview.
-- The agent Messages tab merges at most 100 ordered candidates from two
+- The agent page's "Message details (technical)" fold, on its Activity tab,
+  merges at most 100 ordered candidates from two
   independently indexed history arms. Direct messages read at most 101 rows;
   run-derived messages read at most 101 rows for each distinct conversation the
   agent ran in, then merge in the database service. This bounds work by the

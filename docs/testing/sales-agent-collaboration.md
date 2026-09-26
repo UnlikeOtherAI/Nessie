@@ -44,10 +44,13 @@ Perform setup through the UI at `http://localhost:5455`. The local API remains o
 do not seed the agents, project, board, or prospect tasks through SQL or HTTP.
 
 1. Create a test project and a shared planning channel.
-2. Create a researcher and coordinator in Agent Designer. Verify that changing
-   configuration sections preserves the draft. Set small run budgets and grant
-   the required tools explicitly. Bind both agents to the planning channel.
-3. Enable reusable to-dos and author a prospect-research template. Its steps
+2. Create a researcher and coordinator with New agent (`/admin/agents/new`).
+   Verify that switching between Create and Configure preserves the draft. Set
+   small run limits and grant the required tools explicitly (Configure's Tools
+   and apps, or the agent page's Access tab). Bind both agents to the planning
+   channel.
+3. Enable reusable to-dos (the agent page's Settings) and author a
+   prospect-research template (Instructions → Checklists). Its steps
    cover venue/legal-entity resolution, existing relationships or hold-offs,
    cited business evidence, buyer-role hypothesis, gaps, proposed approach,
    and the coordinator's decision with a next action.

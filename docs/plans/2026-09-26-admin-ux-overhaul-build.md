@@ -630,6 +630,46 @@ request. **Left for later phases:** the shared Allow grant component, Check
 access, Used in and the integration pages (phase 4); `/api/triggers/upcoming`
 and the tool-grant switch (phase 6); the Messages decision (§12.4).
 
+**As built** (where it differs from, or adds to, the list above):
+
+1. `lib/status-sentences.ts` words agents, schedules and triggers, deliveries
+   (status, the door a delivery came through, the run it started), computers,
+   sessions and why one stopped, why no computer can take a run, the desktop
+   app's own process, and anything connected in the five words; an unknown
+   value reads "Unknown", never itself. `lib/schedule-words.ts` says a
+   repeating schedule's timing in words ("Weekdays at 09:00 (Europe/London)"),
+   and a timing it does not cover as "On a repeating schedule".
+2. The agent page's Schedule panel is titled Schedules and triggers and links
+   to `/admin/automations?agent=<id>`; the Design Assistant opens with the
+   page and greets "On this page I can …"; a built-in agent shows About,
+   Instructions, Access and Settings. The Instructions and Manner fields carry
+   their own labels, so they sit on the tab without a second section title.
+3. As listed.
+4. The list's parameter is `?scope=mine|shared|built-in` (default Shared).
+   The agents, computers and triggers tables opt out of the shared viewport's
+   10rem cell floor (`data-layout="fixed"`), so a phone keeps each row's
+   actions on screen.
+5. The app page is titled by the app's display name. Accounts appears once an
+   account is connected; Manage only for an organisation administrator.
+6. `canLockCatalogEntry` (`@nessie/mcp-manage`): an instance-wide entry needs
+   the instance administrator, an organisation's own entry its administrator.
+   **Not done:** a per-organisation lock of shared entries (needs a table) and
+   the locked-apps read (`GET /api/apps?locked=true`) for Company connections.
+7. Local apps stay on the Sessions tab, as `docs/standards/executor-sharing.md`
+   has them, rather than on Overview, which says what the approved permission
+   set offers. Activity's Changes to review lists the reader's own drafts from
+   that machine, for anyone who has some, administrator or not. The list keeps
+   Pair a computer, Sessions and Reviewed drafts, and a computer or session
+   opened from anywhere goes Back to where it came from.
+8. The unused `?create=` intent is gone (the Schedule tab opens the editor in
+   place); a list narrowed to one agent creates for that agent. Trigger status
+   reads On · Turned off · Needs attention · Error.
+
+**Left after this phase:** `web/src/pages/executors.tsx` still describes an
+older computer page (Operations, Access and Attention tabs); the swap to phase
+4's Allow component on the app and computer pages; the integration pages the
+shelf links to (phase 4).
+
 ### Phase 3: Overview, the roster, Security
 
 _(the phase writes its task list and as-built notes here)_
