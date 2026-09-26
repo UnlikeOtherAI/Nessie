@@ -269,5 +269,6 @@
   "couldNotStartIndexing": "Impossible de lancer l’indexation",
   "couldNotRenameThat": "Impossible de renommer cet élément",
   "actions": "Actions",
-  "couldNotDeleteThat": "Impossible de supprimer cet élément"
+  "couldNotDeleteThat": "Impossible de supprimer cet élément",
+  "selectDocumentHint": "Sélectionnez un document dans l’arborescence pour le lire ici."
 }

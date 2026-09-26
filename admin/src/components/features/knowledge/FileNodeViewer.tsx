@@ -107,7 +107,7 @@ export const FileNodeViewer = ({
       ? [{
           icon: faPaperclip,
           id: 'add-attachment',
-          label: 'Add attachment',
+          label: t('addAttachment'),
           onSelect: () => attachmentPickerRef.current?.click(),
           priority: 110,
         } satisfies PageHeaderAction]
