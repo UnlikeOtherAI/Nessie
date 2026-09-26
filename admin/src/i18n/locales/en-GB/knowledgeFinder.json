@@ -269,5 +269,6 @@
   "couldNotStartIndexing": "Couldn’t start indexing",
   "couldNotRenameThat": "Couldn’t rename that",
   "actions": "Actions",
-  "couldNotDeleteThat": "Couldn’t delete that"
+  "couldNotDeleteThat": "Couldn’t delete that",
+  "selectDocumentHint": "Select a document from the tree to read it here."
 }

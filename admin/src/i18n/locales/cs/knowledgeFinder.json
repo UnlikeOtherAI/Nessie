@@ -269,5 +269,6 @@
   "couldNotStartIndexing": "Indexování se nepodařilo spustit",
   "couldNotRenameThat": "Tuto položku se nepodařilo přejmenovat",
   "actions": "Akce",
-  "couldNotDeleteThat": "Tuto položku se nepodařilo smazat"
+  "couldNotDeleteThat": "Tuto položku se nepodařilo smazat",
+  "selectDocumentHint": "Vyberte dokument ze stromu a přečtěte si ho zde."
 }
