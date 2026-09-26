@@ -98,10 +98,11 @@ shrinks.
 | an executor (`ExecutorDetailPanels`) | `tab` | `overview` · `access` · `operations` · `sessions` · `attention` |
 | the computers list (`ExecutorsPage`, Your computers) | `filter` | `mine` · `shared` |
 | Automations (`AutomationsPage`) | `tab` | `triggers` · `batch-jobs` · `workflows`; a change clears the list's own search, filters, selection and page |
-| Admin › Security (`OrganizationSecurityPage`) | `tab` | `audit` · `programs` (default: `audit` for an owner, `programs` otherwise) |
+| Admin › Security (`OrganizationSecurityPage`) | `tab` | `audit` · `programs` (default: `audit` for an owner, `programs` otherwise); a change drops the audit log's filters and page |
+| Security's audit log (`AuditLogPage`) | `outcome` | `all` · `success` · `denied` · `error`; a change drops the list's page. Its other filters (`actor`, `action`, `from`, `to`, `team`, `project`) are plain state params beside it |
 | Admin › Organisation (`OrganizationPage`) | `tab` | `profile` · `appearance` |
 | a team (`TeamPage`) | `tab` | `general` · `overrides` |
-| People, AI models, Company connections, Keys (`useAdminScope`) | `scope` | `organisation` · `team:<id>` as each page's API gates allow the viewer, the rest listed disabled with the reason; People offers only the teams the viewer is in, and a change clears its roster's `tab` and page; AI models' change clears its catalogue page |
+| People, AI models, Company connections, Keys (`useAdminScope`) | `scope` | `organisation` · `team:<id>` as each page's API gates allow the viewer, the rest listed disabled with the reason; People offers every team to the organisation's administrators and the teams they are in to anybody else (`GET /api/people?team=` reads any of them, not only the working team), and a change clears its roster's `tab` and page; AI models' change clears its catalogue page |
 | Keys and Saved keys (`SecretsPanel`) | `status` | `active` · `revoked` |
 | Connected accounts (`ConnectionsPage`) | `tab` | `mail` · `chat` · `tickets` · `browsers` · `ai`; an OAuth return selects its provider's tab once its notice has been consumed |
 | an agent (`AgentDetailTabs`) | `agentTab` | `edit` · `to-dos` · `activity` · `sub-agents` · `tools` · `messages` · `documents` · `email` |
@@ -114,7 +115,8 @@ shrinks.
 | an agent's screen (`AgentScreenViewer`) | `browserTab` | one per tab the agent's cloud browser has open |
 | a project board (`ProjectView`) | `board` | one per board of the project (default: the project's default board) |
 | project settings (`ProjectSettingsPage`) | `section` | `boards`; `board` selects which board inside it |
-| the members roster (`MembersRosterPanel`) | `tab` | `active` · `pending` · `deactivated` · `automatic` (as the org offers) |
+| the members roster (`MembersRosterPanel`) | `tab` | `active` · `pending` · `deactivated` · `automatic` (as the org offers; on a team's roster only for the working team, whose rules its routes read) |
+| the local roster (`LocalPeopleRoster`, an install with no sign-in provider) | `tab` | `active` · `deactivated` |
 | connected mail (`ConnectedMailPage`) | `filter` | `all` · `unread` |
 
 A conversation offers a different half of that list depending on what it is.

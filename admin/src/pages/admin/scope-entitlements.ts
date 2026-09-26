@@ -133,23 +133,25 @@ export const connectionScopeOptions = (
 
 type PeopleViewer = {
   administration: OrganizationAdministrationStatus | undefined
+  /** The organisation is bound to the sign-in provider, whose roster People reads. */
+  bound: boolean
+  /** An owner or admin of the organisation by local role. */
+  isOrganizationAdmin: boolean
   isOwner: boolean
-  /** A session from the sign-in provider rather than a local account. */
-  isUoaSession: boolean
 }
 
 /**
  * Why the organisation's roster is not the viewer's, or undefined when it is.
  *
- * Two rosters answer to two gates. A session from the sign-in provider reads
- * the provider's roster, which answers the organisation-administration
- * standing. A local session reads the local roster, whose management is the
- * owner's alone — `/api/users` gives anybody else the directory view and every
- * roster write is `requireOwner` — so on a local install this is owner-only
- * even though the administration standing there also allows a local admin.
+ * Two rosters answer to two gates. On a bound organisation People reads the
+ * provider's roster, which answers the organisation-administration standing.
+ * On an unbound install it reads the local roster, whose management is the
+ * owner's alone — every roster write is `requireOwner` — so it is offered to
+ * the owner even though the administration standing there also allows a
+ * local admin.
  */
 const peopleOrganisationReason = (viewer: PeopleViewer): string | undefined => {
-  if (!viewer.isUoaSession) {
+  if (!viewer.bound) {
     return viewer.isOwner ? undefined : 'Only the organisation owner manages the people on this install.'
   }
   if (viewer.administration === 'allowed') return undefined
@@ -159,15 +161,23 @@ const peopleOrganisationReason = (viewer: PeopleViewer): string | undefined => {
 }
 
 /**
+ * Whether every team's roster is the viewer's to read: the organisation's
+ * administrators read everybody (`GET /api/people?team=` — the provider's
+ * standing on a bound organisation, a local owner or admin on an unbound one).
+ */
+const readsEveryTeam = (viewer: PeopleViewer): boolean =>
+  viewer.bound ? viewer.administration === 'allowed' : viewer.isOrganizationAdmin
+
+/**
  * People. The organisation's roster is answered to the people who manage it
- * (`peopleOrganisationReason`), and a team's roster to anybody in the team. A
- * team the viewer is not in is not listed: its roster is not theirs to read
- * short of administering the organisation, which is the organisation scope.
+ * (`peopleOrganisationReason`). A team's roster is any team for them, and a
+ * team the viewer is in for anybody else — never the team the session happens
+ * to be working in, which the address, not the session, decides.
  */
 export const peopleScopeOptions = (
   viewer: PeopleViewer,
   teams: readonly ScopeTeam[],
 ): AdminScopeOption[] => [
   organisationOption(peopleOrganisationReason(viewer)),
-  ...teamOptions(teams.filter((team) => team.viewerIsMember)),
+  ...teamOptions(readsEveryTeam(viewer) ? teams : teams.filter((team) => team.viewerIsMember)),
 ]
