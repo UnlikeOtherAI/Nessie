@@ -65,7 +65,7 @@
     "updated": "Aktualizováno {{date}} · {{count}} pokusů",
     "input": "Vstup",
     "prerequisites": "Předpoklady",
-    "openPrerequisite": "Otevřete předpoklad {{number}}",
+    "openPrerequisite": "Otevřít předpoklad {{number}}",
     "result": "Výsledek",
     "openResult": "Otevřete uložený výsledek",
     "retry": "Zkuste položku znovu",
@@ -171,7 +171,7 @@
     "loadingSpaces": "Načítání dokumentů…",
     "loadingDocuments": "Načítání dokumentů…",
     "chooseSpace": "Vyberte prostor pro dokumenty",
-    "space": "{{label}} mezera",
+    "space": "Prostor {{label}}",
     "spaceRoot": "Kořen prostoru",
     "chooseFile": "Vyberte soubor"
   },

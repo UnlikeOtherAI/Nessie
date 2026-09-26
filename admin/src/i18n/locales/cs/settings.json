@@ -476,9 +476,9 @@
     "copy": "Kopírovat",
     "copied": "Zkopírováno",
     "retry": "Zkusit znovu",
-    "copyCopied": "{{label}} copied",
-    "copyFailed": "Could not copy {{label}}",
-    "copiedMessage": "{{label}} copied to clipboard.",
+    "copyCopied": "Zkopírováno: {{label}}",
+    "copyFailed": "Nepodařilo se zkopírovat {{label}}",
+    "copiedMessage": "Zkopírováno do schránky: {{label}}.",
     "useEverywhere": "Použít všude",
     "withheldScope": "Uloženo jako vaše vlastní tajemství. Jen vlastník organizace může uložit tajemství pro rozsah {{scopes}}.",
     "statuses": {
