@@ -57,7 +57,12 @@ require() {
 
 require xcodegen "Install it with: brew install xcodegen"
 require xcodebuild "Install the Xcode command line tools."
+require swiftlint "Install it with: brew install swiftlint"
 require node "Install Node 22 — it is the runtime this app packages."
+
+echo "build-app.sh: checking Swift lint…" >&2
+swiftlint lint --strict --config "${repository_directory}/.swiftlint.yml" \
+  "${app_directory}/Sources" "${app_directory}/Tests" >&2
 
 # The bundled CLI and its pinned Node, laid down by the one producer of that
 # layout. Doing it before xcodebuild means the copy phase below always has a

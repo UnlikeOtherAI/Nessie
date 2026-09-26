@@ -1,10 +1,10 @@
+import { CONNECTOR_CREDENTIAL_CAPTURE_INSTRUCTION } from '@nessie/runtime'
 import {
   canManageInstanceScope,
   discoverMcpEndpoint,
   listInstancesVisibleToUser,
   isManagedIntegrationInstance,
   searchMcpLibrary,
-  storeInstanceSecret,
   type McpInstanceRow,
   type McpLibraryEntry,
 } from '@nessie/mcp-manage'
@@ -13,7 +13,6 @@ import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-typ
 import {
   buildConnectorContext,
   describeAuth,
-  requireMcpSecrets,
   runTestAndDescribe,
   type ConnectorToolContext,
 } from './connector-runtime.js'
@@ -31,8 +30,8 @@ export {
  * user's rights from the database via the same `@nessie/mcp-manage` helpers
  * the `/api/mcp/*` routes use: members self-serve at their own user scope,
  * owners/admins can additionally install at the shared scopes ("make this
- * available to the whole team/org"). Secrets provided in chat are written to
- * the encrypted secret store and never echoed back.
+ * available to the whole team/org"). Credentials enter through the masked
+ * card or Settings form, never a model tool argument.
  */
 
 const formatLibraryEntry = (entry: McpLibraryEntry): string =>
@@ -60,7 +59,9 @@ const formatInstanceLine = (
   return [
     `- ${catalogLabel} | scope=${instance.scopeType} | state=${instance.lifecycleState}`
     + ` | tools=${discoveredToolCount(instance)} | instanceId=${instance.id}`,
-    needsCredential ? '  needs a credential: ask the user, then call connector_set_secret' : null,
+    needsCredential ? `  ${authMethod === 'oauth2'
+      ? 'Use connector_authorize for provider consent.'
+      : CONNECTOR_CREDENTIAL_CAPTURE_INSTRUCTION}` : null,
     instance.lastError ? `  last error: ${truncate(instance.lastError, 140)}` : null,
   ]
     .filter((line): line is string => line !== null)
@@ -195,7 +196,7 @@ export const runConnectorDiscoverTool = async (
       + `${result.proposal.note ?? ''} `
       + 'Install it with connector_install '
       + `(url=${result.proposal.url}, transport=${result.proposal.transport}, authMethod=bearer), `
-      + 'then ask the user for their token and call connector_set_secret.'
+      + CONNECTOR_CREDENTIAL_CAPTURE_INSTRUCTION
   } else {
     summary =
       'No MCP endpoint found at that address. It may not host an MCP server, '
@@ -267,86 +268,6 @@ export const runConnectorTestTool = async (
     inputSummary: `instanceId=${input.instanceId}`,
     outputPreview: summary,
     toolName: 'connector_test',
-  }
-}
-
-// ─── connector_set_secret ───────────────────────────────────────────────────
-
-export const runConnectorSetSecretTool = async (
-  context: BuiltinToolRuntimeContext,
-  input: { instanceId: string; secret: string; shared?: boolean },
-): Promise<ToolExecutionResult> => {
-  const ctx = await buildConnectorContext(context)
-  const secrets = requireMcpSecrets(context)
-  const secretValue = input.secret.trim()
-  // Never echo the credential back — the input summary is the instance id only.
-  const inputSummary = `instanceId=${input.instanceId}`
-  if (!secretValue) {
-    return { inputSummary, outputPreview: 'No secret value provided.', toolName: 'connector_set_secret' }
-  }
-
-  const instance = await context.prisma.mcpServerInstance.findFirst({
-    where: { id: input.instanceId, organizationId: ctx.organizationId },
-  })
-  if (!instance) {
-    return { inputSummary, outputPreview: 'Connector instance not found.', toolName: 'connector_set_secret' }
-  }
-  if (
-    await isManagedIntegrationInstance(
-      context.prisma,
-      ctx.organizationId,
-      instance.id,
-    )
-  ) {
-    return {
-      inputSummary,
-      outputPreview:
-        'This first-party connector uses your signed UnlikeOtherAI SSO identity '
-        + 'and its dedicated app API key; no personal secret is accepted.',
-      toolName: 'connector_set_secret',
-    }
-  }
-
-  const manageable = canManageInstanceScope(
-    ctx.access,
-    ctx.userId,
-    instance.scopeType,
-    instance.scopeId,
-  )
-  const catalogEntry = await context.prisma.mcpCatalogEntry.findFirst({
-    where: { id: instance.catalogEntryId, organizationId: ctx.organizationId },
-    select: { authMethod: true, authConfig: true },
-  })
-  if (!catalogEntry) {
-    return {
-      inputSummary,
-      outputPreview: 'Connector catalog entry not found.',
-      toolName: 'connector_set_secret',
-    }
-  }
-  const { placement } = await storeInstanceSecret(context.prisma, secrets.store, {
-    instance,
-    userId: ctx.userId,
-    access: ctx.access,
-    authMethod: catalogEntry.authMethod,
-    authConfig: catalogEntry.authConfig,
-    secret: secretValue,
-    shared: input.shared,
-  })
-  const where =
-    placement === 'instance'
-      ? 'as this connector\'s credential'
-      : placement === 'shared_default'
-        ? 'as the shared credential for everyone using this connector'
-        : 'as your personal credential for this shared connector'
-
-  const testSummary = manageable
-    ? ` ${await runTestAndDescribe(context, ctx.organizationId, instance.id, ctx.userId)}`
-    : ''
-  return {
-    inputSummary,
-    outputPreview: `Credential stored securely ${where}.${testSummary}`,
-    toolName: 'connector_set_secret',
   }
 }
 

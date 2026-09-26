@@ -41,7 +41,7 @@ final class WorkspaceFolderTests: XCTestCase {
             // Windows turns these basenames into devices wherever a path is
             // opened, and the reviewed policy has to stay legal on the next
             // machine that loads it.
-            "aux", "con", "nul", "prn", "com1", "lpt9",
+            "aux", "con", "nul", "prn", "com1", "lpt9"
         ] {
             XCTAssertFalse(WorkspaceFolder.nameIsLegal(illegal), "\(illegal.debugDescription) must be refused")
         }

@@ -48,6 +48,7 @@ import {
   deriveProviderInputComponent,
 } from './provenanced-provider-input.js'
 import { ticketWorkConversationWhere } from './ticket-work-setup.js'
+import { INTEGRATION_ROUTING_INSTRUCTION } from '../integration-guides.js'
 
 export { AGENT_SECRET_SAFETY_INSTRUCTION } from '@nessie/schemas'
 
@@ -158,6 +159,10 @@ export const buildModelPrompt = (
     documents?: AgentDocumentsPromptFacts
     /** True when `card_post` is in this run's resolved builtin toolset. */
     hasCardTool?: boolean
+    /** True when the live account-metadata read is available to this run. */
+    hasAccountConnectionsTool?: boolean
+    /** PA schema discovery is present, so setup instructions can stay deferred. */
+    hasIntegrationGuide?: boolean
     /** True when `browser_login_request` is in this run's resolved builtin toolset. */
     hasBrowserLoginRequestTool?: boolean
     /**
@@ -169,7 +174,7 @@ export const buildModelPrompt = (
      * the refusal.
      */
     canGrantBrowserTools?: boolean
-    /** One of Nessie's own agents, whose toolset the deployment fixes. */
+    /** A global specialist whose toolset the deployment fixes; excludes the PA. */
     ownToolsetFixed?: boolean
     /**
      * What the model can reach on a person's machine this turn, from the
@@ -197,6 +202,7 @@ export const buildModelPrompt = (
     `You are ${context.agent.name}.`,
     ...AGENT_BEHAVIOR_INSTRUCTIONS,
     coreInstructionBlock(context),
+    options.hasIntegrationGuide ? INTEGRATION_ROUTING_INSTRUCTION : '',
     options.routing ? buildResearchRoutingBlock(options.routing) ?? '' : '',
     options.mailbox ? buildMailboxRoutingBlock(options.mailbox) ?? '' : '',
     options.handoff ? buildHandoffRoutingBlock(options.handoff) ?? '' : '',
@@ -205,6 +211,7 @@ export const buildModelPrompt = (
     options.documents ? buildAgentDocumentsBlock(options.documents) ?? '' : '',
     buildAgentCardsBlock({
       canGrantBrowserTools: options.canGrantBrowserTools ?? false,
+      hasAccountConnectionsTool: options.hasAccountConnectionsTool ?? false,
       hasBrowserLoginRequestTool: options.hasBrowserLoginRequestTool ?? false,
       hasCardTool: options.hasCardTool ?? false,
       ownToolsetFixed: options.ownToolsetFixed ?? false,

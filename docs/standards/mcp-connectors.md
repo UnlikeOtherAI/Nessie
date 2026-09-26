@@ -24,7 +24,9 @@ file is the rule**.
   and only server-minted `secret_*` refs are persisted. Exact environment refs
   are reserved for first-party provisioning. Toolset assembly defers MCP schemas behind
   `mcp_find_tools`/`mcp_load_tools`/`mcp_drop_tools` above
-  `NESSIE_MCP_INLINE_TOOL_LIMIT` (default 12) to protect agent context.
+  `NESSIE_MCP_INLINE_TOOL_LIMIT` (default 12) to protect agent context. Personal
+  Assistants always defer nonempty MCP toolsets. Setup guides are fetched by
+  area through `tool_spec`; they do not preload connector schemas.
   External-agent products (e.g. DeepSignal) run as a per-user DM channel with
   `Agent.executionMode = external_mcp` — turns proxy straight to the product's
   MCP endpoint with **no Nessie inference**. Load-bearing invariants: the
@@ -60,7 +62,7 @@ The live API server (`api/`) exposes a **REST MCP connector-management surface**
 The management core lives in the shared **`@nessie/mcp-manage`** package (catalog, instances, probe, tool projection, credentials, OAuth, encrypted secret store, SSRF wrapper) so the API routes and the worker's personal-assistant tools share one implementation — the sharing, scope, credential-ref, locking, and context-safe-toolset rules are in `AGENTS.md` (the MCP connector management bullet). On top of it:
 
 - **Library + discovery**: `GET /api/mcp/library` (curated remotes + live registry search, HTTP/SSE only), `POST /api/mcp/discover`, `POST /api/mcp/library/import`; people add a custom app from `/admin/apps`.
-- **Personal-assistant connector tools** (PA-only builtins): `connector_list`, `connector_library_search`, `connector_discover`, `connector_install`, `connector_authorize`, `connector_test`, `connector_set_secret`, `connector_uninstall` — full conversational setup from just a service name or URL, with secrets stored encrypted (`POST /api/mcp/instances/:id/secret` is the UI equivalent).
+- **Personal-assistant connector tools** (PA-only builtins): `connector_list`, `connector_library_search`, `connector_discover`, `connector_install`, `connector_authorize`, `connector_test`, `connector_uninstall` — conversational setup from a service name or URL. Credentials enter through the existing masked `card_post` secret block with a `connector_credential` destination, or Apps settings (`POST /api/mcp/instances/:id/secret`). The legacy `connector_set_secret` model tool is removed: keys must never pass through chat or model tool arguments. Both secure forms use `storeInstanceSecret`; the PA tests the instance after submission.
 - **Dynamic OAuth** (MCP authorization spec): `{ method: "oauth2" }` with no static client triggers metadata discovery (RFC 9728/8414), Dynamic Client Registration (RFC 7591, one public client per org × issuer in `mcp_oauth_clients`), authorization-code + PKCE S256 + RFC 8707 `resource`, pg-backed one-shot state (`mcp_oauth_states`), per-user token placement, and automatic refresh at probe/dispatch. Notion/Linear/Sentry/Atlassian/Asana are curated OAuth entries — users just sign in. Set `NESSIE_API_PUBLIC_URL` in prod so the worker can mint callback URLs.
 - **Scoped sharing**: scope rules per above; shared-scope installs keep the `pending_review` tool gate (user-scope auto-activate). See [docs/external-tool-integration.md](../external-tool-integration.md) §2.
 - **Admin locking**: `/lock`, `/unlock` on a catalog entry — an organisation's own entry by its owners/admins, an instance-wide entry by the instance administrator only (`canLockCatalogEntry`); Lock on the app page's Manage tab where `AppDetailRecord.canLock` allows it, 🔒 pill + disabled install in the UI, clear refusal from the PA. Install-time gate only — existing instances keep working.
