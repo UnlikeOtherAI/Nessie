@@ -45,6 +45,9 @@ jobs:
           node --input-type=module -e "import { releaseVersion } from './executor/packaging/cli/release-plan.mjs'; releaseVersion()"
           apt-get update
           apt-get install -y ca-certificates curl build-essential musl-tools pkg-config git gnupg apt-utils rpm createrepo-c xz-utils
+          # Checkout's temporary HOME does not configure Git for container shell steps.
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git -C "$GITHUB_WORKSPACE" rev-parse --verify HEAD
           sh executor/packaging/linux/install-nfpm.sh "$RUNNER_TEMP/executor-tools"
           echo "$RUNNER_TEMP/executor-tools" >> "$GITHUB_PATH"
           curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal

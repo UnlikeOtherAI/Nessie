@@ -279,7 +279,16 @@ export const resolveAgentTools = (
   const view = buildBuiltinToolsetView(
     allowedDefinitions,
     options.inlineToolLimit ?? resolveBuiltinInlineToolLimit(),
-    { promotedIds },
+    {
+      promotedIds,
+      // The PA handles many unrelated services. An access grant must not load
+      // all their schemas into every conversation; summaries remain discoverable.
+      deferredIds: agentKind === 'personal_assistant'
+        ? new Set(allowedDefinitions.filter((tool) => [
+          'apps', 'email-calendar', 'agent-mailbox', 'browser', 'calls', 'executors',
+        ].includes(tool.category)).map((tool) => tool.id))
+        : undefined,
+    },
   )
 
   return {
