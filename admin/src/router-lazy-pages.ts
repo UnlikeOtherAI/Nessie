@@ -147,6 +147,9 @@ export const OrganizationPairedAgentDetailPage = lazy(() =>
 export const AuditEntryPage = lazy(() =>
   import('./pages/admin/AuditEntryPage').then((m) => ({ default: m.AuditEntryPage })),
 )
+export const OverviewPage = lazy(() =>
+  import('./pages/admin/OverviewPage').then((m) => ({ default: m.OverviewPage })),
+)
 export const PushCredentialsPage = lazy(() =>
   import('./pages/settings/PushCredentialsPage').then((m) => ({ default: m.PushCredentialsPage })),
 )
