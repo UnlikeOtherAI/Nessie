@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { catalogText } from './support/localization-assertions.js'
 import type { ProjectRecord } from '../src/lib/api-client'
 import {
   parseExpandedProjectIds,
@@ -81,13 +82,16 @@ test('the Board section lists the project boards and creates one through a dialo
   assert.match(sectionRows, /\$\{workingBoardPath\}\?board=\$\{encodeURIComponent\(board\.id\)\}/)
 
   // Its own disclosure, remembered separately from the project's sections.
-  assert.match(sectionRows, /aria-label=\{`\$\{boardsExpanded \? 'Collapse' : 'Expand'\} boards`\}/)
+  assert.match(
+    sectionRows,
+    /aria-label=\{boardsExpanded \? t\('projectSections\.collapseBoards'\) : t\('projectSections\.expandBoards'\)\}/,
+  )
   assert.match(sectionRows, /onToggleBoardsExpanded\(projectId\)/)
   assert.match(sectionRows, /showBoardSelection/, 'settings paths do not highlight a working board')
 
   // The "+" is a pop-up, not a trip to Settings, and it is offered only to
   // somebody whose click the server would not refuse.
-  assert.match(sectionRows, /aria-label="New board"/)
+  assert.match(sectionRows, /aria-label=\{t\('projectSections\.newBoard'\)\}/)
   assert.match(sectionRows, /canModifyProject \? \(/)
   assert.match(sectionRows, /useCanModifyProject\(projectId\)/)
   assert.match(dialogs, /<BoardCreateDialog/)
@@ -116,7 +120,11 @@ test('a project with no boards says so the way every other empty section does', 
   // where the board rows it stands in for would be. The board rows themselves
   // live in ProjectSectionRows.tsx since 06-F5, so the note stands beside them.
   const sectionRows = source('layouts/admin-shell/ProjectSectionRows.tsx')
-  assert.match(sectionRows, /<SidebarEmptyNote indent="grandchild">There are no boards yet\.</)
+  assert.match(
+    sectionRows,
+    /<SidebarEmptyNote indent="grandchild">\{t\('projectSections\.emptyBoards'\)\}<\/SidebarEmptyNote>/,
+  )
+  assert.equal(catalogText('shell', 'projectSections.emptyBoards'), 'There are no boards yet.')
   assert.match(sectionRows, /from '\.\/SidebarEmptyNote'/)
   assert.match(
     source('layouts/admin-shell/SidebarProjectsSection.tsx'),

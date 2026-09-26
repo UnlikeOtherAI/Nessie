@@ -5,6 +5,7 @@ import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
 import { toScreenBarActions } from '../src/components/shared/screen-bar-actions'
+import { catalogs } from '../src/i18n/catalogs.js'
 
 const source = (path: string): string =>
   readFileSync(isAbsolute(path) ? path : fileURLToPath(new URL(path, import.meta.url)), 'utf8')
@@ -97,10 +98,24 @@ test('page-header actions carry their role as a class the stylesheet owns', () =
 test('a header that offers a creation names a primary action', () => {
   const offenders: string[] = []
   for (const file of walk(srcDir)) {
-    const literals = actionLiterals(source(file))
+    const contents = source(file)
+    const literals = actionLiterals(contents)
     if (literals.length === 0) continue
+    const namespace = /useTranslation\('([^']+)'\)/.exec(contents)?.[1]
     const creates = literals.filter(
-      (literal) => /label: (?:'|`)(New |Add |Create )/.test(literal) && !/kind: 'menu'/.test(literal),
+      (literal) => {
+        if (/kind: 'menu'/.test(literal)) return false
+        const translatedKey = /label: t\('([^']+)'\)/.exec(literal)?.[1]
+        if (namespace && translatedKey) {
+          let copy: unknown = catalogs['en-GB'][namespace as keyof typeof catalogs['en-GB']]
+          for (const segment of translatedKey.split('.')) {
+            if (typeof copy !== 'object' || copy === null || !(segment in copy)) return false
+            copy = (copy as Record<string, unknown>)[segment]
+          }
+          return typeof copy === 'string' && /^(New |Add |Create )/.test(copy)
+        }
+        return /label: (?:'|`)(New |Add |Create )/.test(literal)
+      },
     )
     if (creates.length === 0) continue
     if (!literals.some((literal) => /\bprimary:/.test(literal))) {
@@ -233,7 +248,7 @@ test('the header geometry is tokenised and split by pointer', () => {
   // picks from, so they keep their own 44px targets — an assertion over the
   // whole file would forbid exactly the heights that ought to stay.
   const filter = source('../src/components/features/projects/kanban/BoardAssigneeFilter.tsx')
-  const triggerStart = filter.indexOf('aria-label="Filter board by assignee"')
+  const triggerStart = filter.indexOf("aria-label={t('board.assigneeFilter.label')}")
   assert.ok(triggerStart > -1, 'the filter trigger is findable')
   const trigger = filter.slice(triggerStart, filter.indexOf('onClick', triggerStart))
   assert.match(trigger, /admin-page-custom-action/)

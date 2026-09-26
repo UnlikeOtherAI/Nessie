@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
+import { catalogText } from './support/localization-assertions.js'
 import { fileURLToPath } from 'node:url'
 
 import {
@@ -80,7 +81,8 @@ test('the reply panel hands its own root to the indicator, and the main composer
 test('the indicator lives in the composer toolbar, beside Run on executor, never at rest', () => {
   const composer = readSource('../src/components/features/channels/ChannelComposer.tsx')
   const bar = composer.slice(composer.indexOf('admin-compose-bar'), composer.indexOf('admin-compose-send-slot'))
-  const run = bar.indexOf('aria-label="Run on executor"')
+  const run = bar.indexOf("aria-label={t('composer.runOnExecutor')}")
+  assert.equal(catalogText('channels', 'composer.runOnExecutor'), 'Run on executor')
   const indicator = bar.indexOf('{executorLeaseIndicator}')
   assert.ok(run > 0 && indicator > run, 'rendered inside the toolbar, after Run on executor')
   assert.ok(indicator < bar.indexOf('<ComposerEmojiButton'), 'and before the next glyph')

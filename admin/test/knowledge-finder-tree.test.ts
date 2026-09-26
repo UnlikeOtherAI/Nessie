@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { catalogText } from './support/localization-assertions.js'
 
 const readSource = (relativePath: string): string =>
   readFileSync(fileURLToPath(new URL(relativePath, import.meta.url)), 'utf8').replaceAll('\r\n', '\n')
@@ -12,7 +13,7 @@ test('Knowledge Finder exposes Tree, Columns and List views', () => {
   const tree = readSource('../src/components/features/knowledge/finder/FinderTreeView.tsx')
 
   assert.match(view, /FINDER_VIEWS = \['tree', 'columns', 'list'\]/)
-  assert.match(view, /label: 'Tree'/)
+  assert.match(view, /label: finderText\('viewTree', 'Tree'\)/)
   assert.match(view, /value: 'tree'/)
   assert.match(view, /case 'full':\n      return 'list'/)
   assert.match(documents, /view === 'tree'/)
@@ -92,7 +93,8 @@ test('Tree keeps the existing query recovery and avoids nested buttons', () => {
   const channels = readSource('../src/layouts/admin-shell/SidebarProjectsSection.tsx')
 
   assert.match(sidebar, /QueryState/)
-  assert.match(sidebar, /Couldn’t load your documents\./)
+  assert.match(sidebar, /errorLabel=\{t\('couldNotLoadYourDocuments'\)\}/)
+  assert.equal(catalogText('knowledgeFinder', 'couldNotLoadYourDocuments'), 'Couldn’t load your documents.')
   assert.doesNotMatch(row, /finder-row-chevron-button|onToggle/)
   assert.match(tree, /if \(children\.length > 0\) \{\s*toggle\(page\.id\)/)
   assert.match(tree, /className=\{depth > 0 \? 'sidebar-tree-depth' : ''\}/)

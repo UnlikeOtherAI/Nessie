@@ -7,6 +7,7 @@ import { JSDOM } from 'jsdom'
 import * as ReactNamespace from 'react'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { initializeTestLocalization } from './support/localization-assertions.js'
 
 import {
   buildSecretCreateInput,
@@ -15,6 +16,8 @@ import {
   secretCreationScopes,
 } from '../src/components/features/settings/CreateSecretDialog.js'
 import { secretScopeWritable } from '../src/lib/secret-scopes.js'
+
+await initializeTestLocalization()
 import {
   belongsToSecretsPage,
   resolveSecretRows,

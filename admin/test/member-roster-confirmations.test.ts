@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { JSDOM } from 'jsdom'
+import { initializeLocalization, default as i18n } from '../src/i18n/i18n.js'
 
 import {
   invitationSentToast,
@@ -9,6 +10,8 @@ import {
   memberAddedToast,
 } from '../src/components/features/settings/member-roster-feedback.js'
 import { stubResizeObserver } from './support/resize-observer-stub'
+
+await initializeLocalization()
 
 /**
  * Sending an invitation used to close the dialog without a word: the only way
@@ -199,11 +202,12 @@ const mount = async (element: ReturnType<typeof h>, post: Post) => {
 }
 
 test('team lists read the way a person writes them', () => {
-  assert.equal(joinNames(['Design']), 'Design')
-  assert.equal(joinNames(['Design', 'Support']), 'Design and Support')
-  assert.equal(joinNames(['Design', 'Research', 'Support']), 'Design, Research and Support')
-  assert.equal(invitationSentToast('ada@example.test', []).body, 'ada@example.test is invited to your team.')
-  assert.equal(memberAddedToast('Ada Lovelace', 'Design').body, 'Ada Lovelace is now in Design.')
+  const translate = i18n.getFixedT('en-GB', 'settings')
+  assert.equal(joinNames(['Design'], 'en-GB'), 'Design')
+  assert.equal(joinNames(['Design', 'Support'], 'en-GB'), 'Design and Support')
+  assert.equal(joinNames(['Design', 'Research', 'Support'], 'en-GB'), 'Design, Research and Support')
+  assert.equal(invitationSentToast('ada@example.test', [], 'en-GB', translate).body, 'ada@example.test is invited to your team.')
+  assert.equal(memberAddedToast('Ada Lovelace', 'Design', translate).body, 'Ada Lovelace is now in Design.')
 })
 
 test('an organisation invitation that goes out closes the dialog and names the address and every team', async () => {
