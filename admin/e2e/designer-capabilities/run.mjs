@@ -6,7 +6,7 @@ import { launchBrowser, openViewportContext } from '../navigation/lib/browser.mj
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { assertFreshServersAvailable, startAdmin, startApi, stopProcess } from '../navigation/lib/servers.mjs'
 import { seedDesignerFixture, waitForRun } from './fixture.mjs'
-import { buildDesignerScenarios, GRANTED_ANSWER, REVOKED_ANSWER } from './scenarios.mjs'
+import { buildDesignerScenarios, EMAIL_ANSWER, GRANTED_ANSWER, REVOKED_ANSWER, SLACK_ANSWER } from './scenarios.mjs'
 
 const screenshots = resolve(REPO_ROOT, 'e2e/screenshots/designer-capabilities')
 
@@ -164,6 +164,45 @@ const main = async () => {
     await showReply(page, 'Your team browser account and Kimi plan are saved. Shall I ask Agent Designer to arrange access?')
     await page.screenshot({ path: resolve(screenshots, 'assistant-accounts.png'), fullPage: true })
 
+    for (const [index, area, request, answer, expectedTools] of [
+      [0, 'email', 'ahoj, pripoj mi email prosim', EMAIL_ANSWER,
+        ['tool_spec', 'tool_spec', 'email_account_list', 'email_account_connect']],
+      [1, 'communications', 'help me hook up slack pls', SLACK_ANSWER,
+        ['tool_spec', 'tool_spec', 'comms_connect_card']],
+    ]) {
+      phase = area
+      const thread = fixture.assistantConversations[index]
+      await page.goto(`${ADMIN_URL}/channels/${fixture.assistant.channelId}/threads/${thread.id}`)
+      await submit(page, thread.id, request)
+      const run = await waitForRun(pipeline.prisma, fixture.assistant.agentId, thread.id)
+      runIds.push(run.id)
+      assert.equal(run.status, 'completed')
+      const setupCalls = await pipeline.prisma.toolCall.findMany({
+        where: { runId: run.id }, orderBy: { startedAt: 'asc' },
+      })
+      assert.deepEqual(setupCalls.map((call) => call.toolName), expectedTools)
+      for (const call of setupCalls) assert.equal(call.success, true, call.outputPreview)
+      const guide = JSON.parse(setupCalls[0].outputPreview)
+      assert.equal(guide.integration.area, area)
+      assert.deepEqual(guide.tools, [], 'a setup guide must not pull tool schemas into context')
+      assert.doesNotMatch(setupCalls[0].outputPreview, /inputSchema|model_plans/)
+      await showReply(page, answer)
+      if (area === 'email') {
+        await page.getByRole('button', { name: 'Connect email', exact: true }).click()
+        const dialog = page.getByRole('dialog')
+        await dialog.getByPlaceholder('name@company.com').waitFor()
+        assert.equal(await dialog.locator('input[type="password"]').count(), 0,
+          'email starts with the address; credentials never enter the conversation')
+        await page.screenshot({ path: resolve(screenshots, 'assistant-email-setup.png'), fullPage: true })
+        await dialog.getByRole('button', { name: 'Close', exact: true }).click()
+      } else {
+        await page.getByRole('button', { name: 'Connect Slack', exact: true }).waitFor()
+        assert.equal(await page.getByRole('button', { name: 'Connect Gmail', exact: true }).count(), 0)
+        assert.equal(await page.getByRole('button', { name: 'Connect Microsoft', exact: true }).count(), 0)
+        await page.screenshot({ path: resolve(screenshots, 'assistant-slack-setup.png'), fullPage: true })
+      }
+    }
+
     await page.goto(`${ADMIN_URL}/admin/connections?scope=team:${fixture.scope.teamId}`)
     const panel = page.locator('#cloud-browsers-team')
     await panel.getByText('Connected', { exact: true }).waitFor()
@@ -175,7 +214,7 @@ const main = async () => {
     await writeFile(resolve(screenshots, 'verification.json'), JSON.stringify({
       runIds, recoveries: truncatedInvocations, prematureFinalizations, result: 'passed', scriptedInference: true,
     }, null, 2))
-    console.log('Designer browser evaluation passed: account discovery, team settings, grants, voice, recovery and revoke.')
+    console.log('Designer browser evaluation passed: account discovery, email/Slack setup, team settings, grants, voice, recovery and revoke.')
   } catch (error) {
     if (page) {
       await page.screenshot({ path: resolve(screenshots, 'failure.png'), fullPage: true }).catch(() => {})

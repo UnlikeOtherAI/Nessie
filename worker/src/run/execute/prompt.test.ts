@@ -56,6 +56,18 @@ test('acting agent is told its own name in the system prompt', () => {
   assert.match(systemContent(messages), /^You are Aria\./)
 })
 
+test('the PA gets a compact integration doorway instead of every setup guide', () => {
+  const without = systemContent(buildModelPrompt([], makeContext('Assistant'), 'ahoj', null))
+  const withGuide = systemContent(buildModelPrompt([], makeContext('Assistant'), 'help wiv email', null, {
+    hasIntegrationGuide: true,
+  }))
+  assert.match(withGuide, /tool_spec with integration/)
+  assert.match(withGuide, /do not load guides or accounts for unrelated work/)
+  assert.doesNotMatch(without, /tool_spec with integration/)
+  assert.doesNotMatch(withGuide, /Microsoft native mail currently imports/)
+  assert.ok(withGuide.length - without.length < 800)
+})
+
 test('prompt source adapters cover every ordered provider component', () => {
   const messages = buildModelPrompt([], makeContext('Aria'), 'hi', 'remember this', {
     approvalInstruction: 'The approved action is ready.',

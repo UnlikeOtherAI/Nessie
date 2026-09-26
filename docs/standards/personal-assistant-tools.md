@@ -379,3 +379,21 @@ is an editable protected-tool target, although its general configuration and
 model remain managed by Nessie. Global specialists such as Agent Designer
 retain their fixed toolsets. Connection discovery grants nothing and does not
 change browser scope or model billing.
+
+
+## Integration setup on demand
+
+The PA's small routing instruction points to `tool_spec({ integration })` for
+one of `email`, `calendar`, `communications`, `apps`, `browser`, `model_plans`,
+or `computers`. The returned guide contains setup steps, the existing Settings
+doorway and only tool names available in the current run. It reads no accounts,
+returns no schemas and grants no access. The model then requests exact schemas
+with `tool_spec({ names })` for the next operation only. Selection follows the
+conversation; code does not classify message text.
+
+Integration builtin families remain compact stubs even when explicitly granted
+or below the usual inline threshold. PA MCP tools always use find/load/drop.
+See [the integration map](../plans/2026-09-26-personal-assistant-integration-discovery.md)
+for provider coverage, remaining gaps and the setup flow. Existing email,
+communication, app, secret and permission cards are the in-conversation doors;
+Settings remains their owning surface.

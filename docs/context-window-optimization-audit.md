@@ -314,7 +314,7 @@ What is **already** capped (do not regress these):
 |---|---|---|
 | Injected long-term memories | ≤ 5 items × ≤ 220 chars | `worker/src/run/execute/memory.ts` (`MAX_MEMORY_RESULTS`, `MAX_MEMORY_CONTEXT_LENGTH`) |
 | Conversation history | 20 most-recent non-system messages | `worker/src/run/execute/prompt.ts` (`loadConversation`, `take: 20`) |
-| MCP tool schemas | inline ≤ 12 tools, else deferred; ≤ 15 loaded at once | `worker/src/run/mcp-toolset.ts`, `mcp-toolset-deferred.ts` |
+| MCP tool schemas | PA always deferred; other agents inline ≤ 12 tools; ≤ 15 loaded at once | `worker/src/run/mcp-toolset.ts`, `mcp-toolset-deferred.ts` |
 | MCP tool ordering | name-sorted descriptors, fixed allocation order | `worker/src/run/mcp-toolset.ts`, `mcp-toolset-deferred.ts` |
 | Most builtin tool results | 32,000 chars, middle-out | `worker/src/run/tool-util.ts` (`truncateToolResult`) |
 | Web tool results (`web_search`, `web_fetch`, `document_read`) | ~4,000 chars | `worker/src/run/content-tools.ts` (`MAX_PREVIEW_LENGTH`) |
@@ -343,3 +343,21 @@ loaded MCP descriptors. A terminal schema lookup must not report an approved
 terminal as unavailable merely because it is not a builtin. Delegates use their
 own tool view, without their parent's executor bindings; dropped MCP tools stop
 being discoverable immediately. Schema lookup does not add tools or grant access.
+
+
+### Integration discovery on demand (2026-09-26)
+
+The Personal Assistant keeps integration builtin categories as summary stubs,
+including explicit grants and small toolsets. Its prompt contains a short
+routing hint; `tool_spec({ integration: "email" })` retrieves only that setup
+guide, and `tool_spec({ names: [...] })` retrieves the next required schemas.
+Guides contain public instructions and filter their tool names to the current
+run. They do not inspect account state. Native permission cards and account
+inventory reads remain separate authorized operations.
+
+All PA MCP toolsets begin with find/load/drop. No provider's tool schemas are
+injected just because its connector has fewer than twelve tools. The active
+schema view is cleared by drop and starts empty for each new run. Earlier tool
+output remains in conversation history until normal compaction; this change
+makes no claim to erase that history. Other agents retain their existing
+threshold and explicit-grant promotion behavior.
