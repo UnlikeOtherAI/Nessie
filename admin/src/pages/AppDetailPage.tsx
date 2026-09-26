@@ -17,6 +17,7 @@ import { useApp } from '../facades/apps/hooks'
 import { usePhoneNavigation } from '../layouts/admin-shell/PhoneNavigationProvider'
 import { useConsumedIntent } from '../navigation/intent'
 import { useTabParam } from '../navigation/useTabParam'
+import { useTranslation } from 'react-i18next'
 
 /**
  * One app, as a full page at `/apps/:slug`.
@@ -32,6 +33,7 @@ import { useTabParam } from '../navigation/useTabParam'
  * before the server is contacted.
  */
 export const AppDetailPage = () => {
+  const { t } = useTranslation('apps')
   const navigate = useNavigate()
   const { slug } = useParams<{ slug?: string }>()
   const { data: app, isPending } = useApp(slug)
@@ -83,9 +85,9 @@ export const AppDetailPage = () => {
   // on a phone the shared doorway renders it. Both run the same resolver.
   const header = (
     <ScreenHeader
-      backLabel="Back to Apps"
+      backLabel={t('detail.back')}
       onBack={backToList}
-      title={app?.name ?? 'App'}
+      title={app?.name ?? t('detail.app')}
     />
   )
 
@@ -155,16 +157,16 @@ export const AppDetailPage = () => {
         body={(
           <>
             <p>
-              This disconnects every account for this app. Agents will no longer be able to use it.
+              {t('detail.removeBody')}
             </p>
             {removeApp.isError ? (
               <p className="mt-3 text-sm text-[color:var(--danger-text)]" role="alert">
-                We couldn&apos;t remove this app. Try again.
+                {t('detail.removeError')}
               </p>
             ) : null}
           </>
         )}
-        confirmLabel={removeApp.isPending ? 'Removing…' : 'Remove'}
+        confirmLabel={removeApp.isPending ? t('detail.removing') : t('detail.remove')}
         destructive
         onCancel={closeRemove}
         onConfirm={() => {
@@ -174,7 +176,7 @@ export const AppDetailPage = () => {
         }}
         open={removeOpen}
         pending={removeApp.isPending}
-        title={`Remove ${app.displayName}?`}
+        title={t('detail.removeTitle', { name: app.displayName })}
       />
     </div>
   )

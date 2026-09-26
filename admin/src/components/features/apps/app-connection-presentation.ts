@@ -1,4 +1,6 @@
 import type { AppConnectionStatus, AppConnectionSummaryRecord } from '@nessie/schemas'
+import i18n from '../../../i18n/i18n'
+import { appText } from './app-i18n'
 
 export type AppConnectionRecoveryAction = 'reconnect' | 'refresh_capabilities'
 
@@ -46,16 +48,17 @@ export type ConnectionStatusPill = {
  * Outcome, not mechanism: a person reading "Needs reconnect" knows what to do,
  * where "token expired" only tells them what broke.
  */
-const STATUS_PILLS: Record<AppConnectionStatus, ConnectionStatusPill> = {
-  connecting: { label: 'Connecting', tone: 'accent' },
-  connected: { label: 'Connected', tone: 'success' },
-  expired: { label: 'Needs reconnect', tone: 'warning' },
-  error: { label: 'Error', tone: 'danger' },
-  disabled: { label: 'Turned off', tone: 'muted' },
+export const connectionStatusPill = (status: AppConnectionStatus): ConnectionStatusPill => {
+  const entry: Record<AppConnectionStatus, [string, ConnectionStatusPill['tone']]> = {
+    connecting: ['app.connecting', 'accent'],
+    connected: ['app.connected', 'success'],
+    expired: ['app.needsReconnect', 'warning'],
+    error: ['detail.connectionError', 'danger'],
+    disabled: ['app.turnedOff', 'muted'],
+  }
+  const [key, tone] = entry[status]
+  return { label: appText(key), tone }
 }
-
-export const connectionStatusPill = (status: AppConnectionStatus): ConnectionStatusPill =>
-  STATUS_PILLS[status]
 
 const MINUTE = 60_000
 const HOUR = 60 * MINUTE
@@ -75,16 +78,12 @@ export const connectionConnectedLabel = (
   if (Number.isNaN(at)) return null
 
   const elapsed = Math.max(0, now - at)
-  if (elapsed < MINUTE) return 'Connected just now'
-  if (elapsed < HOUR) {
-    const minutes = Math.floor(elapsed / MINUTE)
-    return `Connected ${minutes} ${minutes === 1 ? 'minute' : 'minutes'} ago`
-  }
-  if (elapsed < DAY) {
-    const hours = Math.floor(elapsed / HOUR)
-    return `Connected ${hours} ${hours === 1 ? 'hour' : 'hours'} ago`
-  }
-  const days = Math.floor(elapsed / DAY)
-  if (days < 30) return `Connected ${days} ${days === 1 ? 'day' : 'days'} ago`
-  return `Connected on ${connection.lastConnectedAt.slice(0, 10)}`
+  if (elapsed < MINUTE) return appText('detail.connectedJustNow')
+  const locale = i18n.language ?? 'en-GB'
+  const relative = new Intl.RelativeTimeFormat(locale, { numeric: 'auto', style: 'short' })
+  if (elapsed < HOUR) return relative.format(-Math.floor(elapsed / MINUTE), 'minute')
+  if (elapsed < DAY) return relative.format(-Math.floor(elapsed / HOUR), 'hour')
+  if (elapsed < 30 * DAY) return relative.format(-Math.floor(elapsed / DAY), 'day')
+  const date = new Date(at).toLocaleDateString(locale)
+  return appText('detail.connectedOn', { date })
 }

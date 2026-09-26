@@ -1,4 +1,5 @@
 import type { AppSummaryRecord } from '@nessie/schemas'
+import { appText } from './app-i18n'
 
 /**
  * What the connect dialog can honestly say about an app before it probes.
@@ -35,24 +36,24 @@ export const catalogueStatesAuth = (app: AppSummaryRecord): boolean =>
 export const connectPublisherLine = (app: AppSummaryRecord): string | null => {
   if (!app.vendor) return null
   return app.trustLevel === 'community'
-    ? `Published by ${app.vendor} · community-listed, not verified by Nessie`
-    : `Published by ${app.vendor}`
+    ? appText('connect.providerCommunity', { vendor: app.vendor })
+    : appText('connect.providerPublished', { vendor: app.vendor })
 }
 
 /** The sentence shown before the probe answers. */
 export const connectAuthExpectation = (app: AppSummaryRecord): string => {
   if (!catalogueStatesAuth(app)) {
-    return `Nessie will ask ${app.vendor ?? app.displayName} what sign-in it needs.`
+    return appText('connect.askSignIn', { publisher: app.vendor ?? app.displayName })
   }
-  if (app.authMethod === 'oauth2') return `Connecting opens a ${app.displayName} sign-in window.`
-  if (app.authMethod === 'none') return 'This app needs no sign-in.'
-  return `${app.displayName} needs an API key.`
+  if (app.authMethod === 'oauth2') return appText('connect.oauthSignIn', { name: app.displayName })
+  if (app.authMethod === 'none') return appText('connect.noSignInNeeded')
+  return appText('connect.needsApiKey', { name: app.displayName })
 }
 
 /** A short, scan-friendly authentication fact for the connection review. */
 export const connectAuthType = (app: AppSummaryRecord): string => {
-  if (!catalogueStatesAuth(app)) return 'Checked before connecting'
-  if (app.authMethod === 'oauth2') return 'Sign-in required'
-  if (app.authMethod === 'none') return 'No sign-in required'
-  return 'API key required'
+  if (!catalogueStatesAuth(app)) return appText('connect.checked')
+  if (app.authMethod === 'oauth2') return appText('connect.authNeeded')
+  if (app.authMethod === 'none') return appText('connect.noAuth')
+  return appText('connect.keyNeeded')
 }

@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom'
 import { KeyValueList } from '../../shared/KeyValueList'
 import { StatGrid, StatTile } from '../../shared/StatTile'
 import { appDetailLinks, appDetailStats } from './app-detail-view'
+import { appText } from './app-i18n'
 
 type AppOverviewTabProps = {
   app: AppDetailRecord
@@ -17,7 +18,7 @@ export const AppOverviewTab = ({ app }: AppOverviewTabProps) => {
   const links = appDetailLinks(app)
 
   const detailItems = [
-    ...(app.vendor ? [{ label: 'Provider', value: app.vendor }] : []),
+    ...(app.vendor ? [{ label: appText('detail.provider'), value: app.vendor }] : []),
     ...links.map((link) => ({
       label: link.label,
       value: (
@@ -47,7 +48,7 @@ export const AppOverviewTab = ({ app }: AppOverviewTabProps) => {
       {app.agentsWithAccess.length > 0 ? (
         <section>
           <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[color:var(--tx3)]">
-            Used by agents
+            {appText('detail.usedByAgents')}
           </h3>
           <div className="mt-2 flex flex-wrap gap-2">
             {app.agentsWithAccess.map((agent) => (
@@ -71,7 +72,7 @@ export const AppOverviewTab = ({ app }: AppOverviewTabProps) => {
       {detailItems.length > 0 ? (
         <section>
           <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[color:var(--tx3)]">
-            Details
+            {appText('detail.details')}
           </h3>
           <KeyValueList className="mt-2" items={detailItems} layout="rows" />
         </section>

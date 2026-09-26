@@ -1,5 +1,6 @@
 import { useAppShelfPages } from '../../../facades/apps/hooks'
 import { AppCard } from './AppCard'
+import { appText } from './app-i18n'
 import {
   APP_GRID_CLASS,
   sectionOffersShowAll,
@@ -115,7 +116,7 @@ export const AppCategorySection = ({
             type="button"
           >
             {pages.isFetchingNextPage
-              ? 'Loading…'
+              ? appText('catalogue.loading')
               : sectionRemainingLabel(visible.length, section.total)}
           </button>
         </div>
@@ -126,7 +127,7 @@ export const AppCategorySection = ({
           data-testid={`app-category-error-${key}`}
           role="alert"
         >
-          We couldn&apos;t load the rest of {section.label}. Try again in a moment.
+          {appText('catalogue.loadShelfError', { category: section.label })}
         </p>
       ) : null}
     </section>

@@ -1,5 +1,6 @@
 import { faMagnifyingGlass, faXmark } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { useTranslation } from 'react-i18next'
 
 type AppSearchInputProps = {
   onChange: (value: string) => void
@@ -12,14 +13,16 @@ type AppSearchInputProps = {
 // The wrapper carries the type scale instead of the input, because the
 // `button, input, select, textarea { font: inherit }` reset is unlayered too
 // and makes `text-sm` on a control inert.
-export const AppSearchInput = ({ onChange, value }: AppSearchInputProps) => (
+export const AppSearchInput = ({ onChange, value }: AppSearchInputProps) => {
+  const { t } = useTranslation('apps')
+  return (
   <div className="relative flex-1 text-sm">
     <FontAwesomeIcon
       className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[color:var(--tx3)]"
       icon={faMagnifyingGlass}
     />
     <input
-      aria-label="Search apps"
+      aria-label={t('catalogue.search')}
       className={[
         'h-9 w-full rounded-[var(--radius-md)] border border-[color:var(--sep)]',
         'bg-[color:var(--panel)] pl-9 pr-9 text-[color:var(--tx)]',
@@ -28,13 +31,13 @@ export const AppSearchInput = ({ onChange, value }: AppSearchInputProps) => (
       ].join(' ')}
       data-testid="apps-search-input"
       onChange={(event) => onChange(event.target.value)}
-      placeholder="Search apps…"
+      placeholder={t('catalogue.searchPlaceholder')}
       type="text"
       value={value}
     />
     {value ? (
       <button
-        aria-label="Clear search"
+        aria-label={t('catalogue.clearSearch')}
         className={[
           'absolute right-2 top-1/2 flex h-6 w-6 -translate-y-1/2',
           'items-center justify-center rounded-full text-[color:var(--tx3)]',
@@ -48,4 +51,5 @@ export const AppSearchInput = ({ onChange, value }: AppSearchInputProps) => (
       </button>
     ) : null}
   </div>
-)
+  )
+}

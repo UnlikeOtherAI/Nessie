@@ -1,4 +1,4 @@
-import { faCube, faGlobe, type IconDefinition } from '@fortawesome/free-solid-svg-icons'
+import { faCube, faGlobe } from '@fortawesome/free-solid-svg-icons'
 import { useState } from 'react'
 import type { AppSummaryRecord } from '@nessie/schemas'
 import { Link } from 'react-router-dom'
@@ -22,6 +22,7 @@ import {
 } from './app-card-presentation'
 import { highlightSegments } from './app-search'
 import { showsTrustBadgeOnCard } from './app-trust'
+import { appText } from './app-i18n'
 
 /**
  * The one card for every app — remote, built-in, custom. Which kind it is shows
@@ -37,23 +38,6 @@ type AppCardProps = {
   provenance?: string | null
   /** The live search term, so the matched run can be marked in place. */
   query?: string
-}
-
-const KIND_BADGES: Record<'Built-in' | 'Remote', {
-  description: string
-  icon: IconDefinition
-  label: string
-}> = {
-  'Built-in': {
-    description: 'Runs inside Nessie.',
-    icon: faCube,
-    label: 'Internal',
-  },
-  Remote: {
-    description: 'Connects to a remote service.',
-    icon: faGlobe,
-    label: 'Remote',
-  },
 }
 
 const ACTION_TONE = {
@@ -138,6 +122,11 @@ export const AppCard = ({ app, layout = 'grid', provenance = null, query = '' }:
   const status = appCardStatus(app)
   const action = appCardAction(app)
   const kindPill = appKindPill(app)
+  const kindBadge = app.distribution === 'builtin'
+    ? { description: appText('app.builtInHelp'), icon: faCube, label: appText('app.internal') }
+    : app.distribution === 'remote'
+      ? { description: appText('app.remoteHelp'), icon: faGlobe, label: appText('app.remote') }
+      : null
   const meta = appCardMeta(app)
 
   return (
@@ -193,9 +182,9 @@ export const AppCard = ({ app, layout = 'grid', provenance = null, query = '' }:
               are 24px tall around a 12px glyph, so the row reads lower than it
               measures and an even gap above it looks like a wider one. */}
           <div className="-mb-1 flex min-w-0 items-center gap-1.5 text-[11px]">
-            {kindPill && kindPill.label in KIND_BADGES ? (
+            {kindPill && kindBadge ? (
               <AppIconBadge
-                {...KIND_BADGES[kindPill.label as keyof typeof KIND_BADGES]}
+                {...kindBadge}
                 testId={`app-kind-${kindPill.label.toLowerCase()}`}
                 tone={APP_KIND_PILL_TONE[kindPill.tone]}
               />

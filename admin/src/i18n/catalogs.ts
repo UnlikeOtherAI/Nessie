@@ -23,6 +23,13 @@ import deMailConnections from './locales/de/mailConnections.json'
 import frMailConnections from './locales/fr/mailConnections.json'
 import itMailConnections from './locales/it/mailConnections.json'
 import esMailConnections from './locales/es/mailConnections.json'
+import enGBApps from './locales/en-GB/apps.json'
+import enUSApps from './locales/en-US/apps.json'
+import csApps from './locales/cs/apps.json'
+import deApps from './locales/de/apps.json'
+import frApps from './locales/fr/apps.json'
+import itApps from './locales/it/apps.json'
+import esApps from './locales/es/apps.json'
 import enUSAccountMenu from './locales/en-US/accountMenu.json'
 import enUSShell from './locales/en-US/shell.json'
 import enUSProjects from './locales/en-US/projects.json'
@@ -171,6 +178,7 @@ export const catalogs = {
     billing: enGBBilling,
     triggers: enGBTriggers,
     mailConnections: enGBMailConnections,
+    apps: enGBApps,
   },
   'en-US': {
     accountMenu: enUSAccountMenu,
@@ -194,6 +202,7 @@ export const catalogs = {
     billing: enUSBilling,
     triggers: enUSTriggers,
     mailConnections: enUSMailConnections,
+    apps: enUSApps,
   },
   'cs': {
     accountMenu: csAccountMenu,
@@ -217,6 +226,7 @@ export const catalogs = {
     billing: csBilling,
     triggers: csTriggers,
     mailConnections: csMailConnections,
+    apps: csApps,
   },
   'de': {
     accountMenu: deAccountMenu,
@@ -240,6 +250,7 @@ export const catalogs = {
     billing: deBilling,
     triggers: deTriggers,
     mailConnections: deMailConnections,
+    apps: deApps,
   },
   'fr': {
     accountMenu: frAccountMenu,
@@ -263,6 +274,7 @@ export const catalogs = {
     billing: frBilling,
     triggers: frTriggers,
     mailConnections: frMailConnections,
+    apps: frApps,
   },
   'it': {
     accountMenu: itAccountMenu,
@@ -286,6 +298,7 @@ export const catalogs = {
     billing: itBilling,
     triggers: itTriggers,
     mailConnections: itMailConnections,
+    apps: itApps,
   },
   'es': {
     accountMenu: esAccountMenu,
@@ -309,6 +322,7 @@ export const catalogs = {
     billing: esBilling,
     triggers: esTriggers,
     mailConnections: esMailConnections,
+    apps: esApps,
   },
 } satisfies Record<Language, Record<TranslationNamespace, unknown>>
 

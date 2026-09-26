@@ -1,6 +1,6 @@
 import type { AppSummaryRecord } from '@nessie/schemas'
-import { APP_CATEGORY_LABELS } from '@nessie/schemas'
 import { appCardMeta } from './app-card-presentation'
+import { appCategoryText, appText } from './app-i18n'
 
 /**
  * Presentation for search results. **The server decides what matches and in
@@ -47,15 +47,15 @@ const contains = (haystack: string | null, needle: string): boolean =>
  */
 const matchTier = (app: AppSummaryRecord, needle: string): AppSearchTier => {
   if (contains(app.displayName, needle) || contains(app.name, needle)) return 'name'
-  if (app.aliases.some((alias) => alias.toLowerCase().includes(needle))) return 'alias'
+  if ((app.aliases ?? []).some((alias) => alias.toLowerCase().includes(needle))) return 'alias'
   if (contains(app.vendor, needle)) return 'provider'
-  if (app.tags.some((tag) => tag.toLowerCase().includes(needle))) return 'tag'
+  if ((app.tags ?? []).some((tag) => tag.toLowerCase().includes(needle))) return 'tag'
   // Secondary categories count here even though the card only prints the
   // primary one — this is where multi-category membership earns its keep.
-  const categoryMatch = app.categories.some((category) =>
-    APP_CATEGORY_LABELS[category].toLowerCase().includes(needle),
+  const categoryMatch = (app.categories ?? []).some((category) =>
+    appCategoryText(category).toLowerCase().includes(needle),
   )
-  if (categoryMatch || APP_CATEGORY_LABELS[app.primaryCategory].toLowerCase().includes(needle)) {
+  if (categoryMatch || appCategoryText(app.primaryCategory).toLowerCase().includes(needle)) {
     return 'category'
   }
   if (contains(app.shortDescription, needle)) return 'description'
@@ -72,20 +72,20 @@ export const searchProvenance = (
   tier: AppSearchTier,
   query: string,
 ): string | null => {
-  if (tier === 'alias') return `Also known as "${query}"`
-  if (tier === 'tag') return `Matches "${query}" in tags`
+  if (tier === 'alias') return appText('catalogue.alsoKnownAs', { query })
+  if (tier === 'tag') return appText('catalogue.matchesTags', { query })
   if (tier === 'provider') {
     // The publisher is on the card only while there is no capability count to
     // print instead, so the hint is needed exactly when the meta line is taken.
     const meta = appCardMeta(app)
-    return meta !== null && meta.startsWith('By ')
+    return meta !== null && meta.startsWith(appText('catalogue.byPrefix', { publisher: app.vendor ?? '' }))
       ? null
-      : `Matches "${query}" in the publisher name`
+      : appText('catalogue.matchesPublisher', { query })
   }
   // `other` covers a stemmed word in the long description and a fuzzy name
   // match ("githb" → GitHub). Saying nothing would leave a card highlighted
   // nowhere, which reads as a wrong result rather than a lenient one.
-  if (tier === 'other') return `Close match for "${query}"`
+  if (tier === 'other') return appText('catalogue.closeMatch', { query })
   return null
 }
 
@@ -115,7 +115,7 @@ export const describeSearchResults = (
 }
 
 export const searchResultsLabel = (count: number, query: string): string =>
-  `${count} ${count === 1 ? 'result' : 'results'} for "${query.trim()}"`
+  appText('catalogue.searchResults', { count, query: query.trim() })
 
 // ─── Highlighting ───────────────────────────────────────────────────────────
 
