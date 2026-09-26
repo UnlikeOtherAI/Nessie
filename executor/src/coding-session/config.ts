@@ -259,6 +259,21 @@ export const normalizeCodingSessionsConfig = (input: unknown): CodingSessionsCon
 /** The canonical text a reviewed descriptor's `configDigest` is computed over. */
 export const canonicalCodingSessionsConfig = (config: CodingSessionsConfig): string => canonicalExecutorJson(config)
 
+/** Convert runtime defaults back to the closed, provider-specific configuration input. */
+export const codingSessionsConfigInput = (config: CodingSessionsConfig): unknown => ({
+  ...config,
+  agents: Object.fromEntries(Object.entries(config.agents).map(([name, agent]) => [name, {
+    command: agent.command,
+    args: agent.args,
+    ...(name === 'claude' ? {
+      permissionMode: agent.permissionMode,
+      allowedTools: agent.allowedTools,
+      disallowedTools: agent.disallowedTools,
+    } : {}),
+    ...(name !== 'terminal' && agent.model !== undefined ? { model: agent.model } : {}),
+  }])),
+})
+
 export const codingSessionsConfigDigest = (config: CodingSessionsConfig): string => (
   `sha256:${createHash('sha256').update(canonicalCodingSessionsConfig(config)).digest('hex')}`
 )
