@@ -64,6 +64,13 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   list. Its screen title, Back and actions remain in the WebView. Full design and history:
   [`docs/plans/2026-09-05-ios-native-navigation-bar.md`](../plans/2026-09-05-ios-native-navigation-bar.md).
 
+- **The native account button opens the shared web menu at the top-right of
+  the WebView.** `UserMenuTrigger` keeps a fixed, hidden anchor there for iOS
+  and Android; the native button calls `__nessieToggleAccountMenu`, and the
+  shared `UserMenuPopover` opens below that anchor. The hidden trigger must not
+  also have `position: relative`, which would move the anchor to the end of
+  the page and flip the menu toward the bottom-left.
+
 - **`nessie:screen-bar` — what the bar shows, per stack layer.**
 
   ```
@@ -161,6 +168,10 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   `--nessie-native-list-column-clearance` while the control is showing and
   `admin/src/styles.css` consumes it, so the column's last row stays reachable
   above a button that never moves.
+  The expanded sheet keeps Message against that bottom edge while the three
+  creation rows extend upward with touch-sized spacing. Its panel uses the
+  WebView's native blur target and a translucent theme tint on iOS and Android;
+  Android versions below 12 use a stronger tint where live blur is unavailable.
 
 - **`nessie:attention { badges }`** carries one unread count per section, keyed
   by the same registry section names (`{ channels, knowledge, projects }`

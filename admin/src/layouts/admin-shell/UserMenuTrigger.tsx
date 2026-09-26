@@ -114,9 +114,14 @@ export const UserMenuTrigger = ({
         aria-haspopup="menu"
         aria-label="Account menu"
         className={[
-          'relative rounded-md transition-shadow',
+          'rounded-md transition-shadow',
           className ?? '',
-          nativeShellBridge ? 'pointer-events-none fixed right-3 top-0 z-[69] h-px w-px opacity-0' : '',
+          // The native avatar lives above the WebView. Its hidden web anchor
+          // must be fixed to the top-right of that viewport: Tailwind's
+          // `relative` wins over `fixed` when both classes are present.
+          nativeShellBridge
+            ? 'pointer-events-none fixed right-3 top-0 z-[69] h-px w-px opacity-0'
+            : 'relative',
           menuOpen
             ? 'ring-2 ring-[color:var(--accent)]'
             : 'hover:ring-2 hover:ring-[color:var(--overlay)]',

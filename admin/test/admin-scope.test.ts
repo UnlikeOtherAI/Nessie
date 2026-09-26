@@ -78,17 +78,21 @@ test('Company connections: the organisation and every team are any owner’s or 
   assert.deepEqual(usable(connectionScopeOptions(MEMBER, TEAMS)), [])
 })
 
-test('People: the organisation for its administrators, and only the teams the viewer is in', () => {
+test('People: the organisation and every team for its administrators, a member’s own teams for them', () => {
+  // `GET /api/people?team=` answers any team for the organisation's
+  // administrators, so the switch offers every team, not just theirs.
   const administrator = peopleScopeOptions(
-    { administration: 'allowed', isOwner: false, isUoaSession: true },
+    { administration: 'allowed', bound: true, isOrganizationAdmin: false, isOwner: false },
     TEAMS,
   )
-  assert.deepEqual(usable(administrator), [ORGANISATION_SCOPE, teamScopeValue(DESIGN.id)])
+  assert.deepEqual(usable(administrator), [
+    ORGANISATION_SCOPE, teamScopeValue(DESIGN.id), teamScopeValue(SALES.id),
+  ])
 
   // Somebody else still sees the organisation — disabled, and why — rather
   // than a switch that silently lacks it; a team they are not in is absent.
   const member = peopleScopeOptions(
-    { administration: 'forbidden', isOwner: false, isUoaSession: true },
+    { administration: 'forbidden', bound: true, isOrganizationAdmin: false, isOwner: false },
     TEAMS,
   )
   assert.deepEqual(disabled(member), [ORGANISATION_SCOPE])
@@ -96,30 +100,41 @@ test('People: the organisation for its administrators, and only the teams the vi
   assert.deepEqual(usable(member), [teamScopeValue(DESIGN.id)])
   assert.equal(member.some((option) => option.value === teamScopeValue(SALES.id)), false)
 
-  // A provider that could not be asked is said, not read as a refusal.
+  // A provider that could not be asked is said, not read as a refusal — and
+  // widens nothing until it answers.
   const unchecked = peopleScopeOptions(
-    { administration: 'unavailable', isOwner: false, isUoaSession: true },
+    { administration: 'unavailable', bound: true, isOrganizationAdmin: true, isOwner: false },
     TEAMS,
   )
   assert.match(unchecked[0]?.unavailableReason ?? '', /could not be checked/)
+  assert.deepEqual(usable(unchecked), [teamScopeValue(DESIGN.id)])
 })
 
-test('People on a local install: the local roster is its owner’s, whatever the standing says', () => {
-  // The server's administration standing allows a local admin, but the local
-  // roster's routes are owner-only (`/api/users` management, every write
-  // `requireOwner`), so its scope follows that route, not the standing.
+test('People on a local install: the organisation is its owner’s, every team its owner’s and admins’', () => {
+  // The local roster's writes are owner-only (every one `requireOwner`), so
+  // the organisation's scope follows that route, not the standing; reading a
+  // team is any owner's or admin's (`GET /api/people?team=`).
   const localAdmin = peopleScopeOptions(
-    { administration: 'allowed', isOwner: false, isUoaSession: false },
+    { administration: 'allowed', bound: false, isOrganizationAdmin: true, isOwner: false },
     TEAMS,
   )
   assert.deepEqual(disabled(localAdmin), [ORGANISATION_SCOPE])
   assert.match(localAdmin[0]?.unavailableReason ?? '', /organisation owner manages the people on this install/)
+  assert.deepEqual(usable(localAdmin), [teamScopeValue(DESIGN.id), teamScopeValue(SALES.id)])
 
   const localOwner = peopleScopeOptions(
-    { administration: 'allowed', isOwner: true, isUoaSession: false },
+    { administration: 'allowed', bound: false, isOrganizationAdmin: true, isOwner: true },
     TEAMS,
   )
-  assert.deepEqual(usable(localOwner), [ORGANISATION_SCOPE, teamScopeValue(DESIGN.id)])
+  assert.deepEqual(usable(localOwner), [
+    ORGANISATION_SCOPE, teamScopeValue(DESIGN.id), teamScopeValue(SALES.id),
+  ])
+
+  const localMember = peopleScopeOptions(
+    { administration: 'forbidden', bound: false, isOrganizationAdmin: false, isOwner: false },
+    TEAMS,
+  )
+  assert.deepEqual(usable(localMember), [teamScopeValue(DESIGN.id)])
 })
 
 test('a team page’s doorway opens the owning page at the team, or says who holds it', () => {
