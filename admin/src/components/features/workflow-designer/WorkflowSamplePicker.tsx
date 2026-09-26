@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 
 import {
@@ -34,6 +35,7 @@ const SampleTreeRow = ({
   node: WorkflowSampleTreeNode
   onInsert: (expression: string) => void
 }) => {
+  const { t } = useTranslation('workflows')
   const [expanded, setExpanded] = useState(depth === 0)
   const hasChildren = (node.children?.length ?? 0) > 0
 
@@ -44,7 +46,7 @@ const SampleTreeRow = ({
         style={{ paddingLeft: `${depth * 12 + 4}px` }}
       >
         <button
-          aria-label={expanded ? 'Collapse' : 'Expand'}
+          aria-label={expanded ? t('collapse') : t('expand')}
           className="w-3 shrink-0 text-[9px] text-[var(--muted)]"
           onClick={() => setExpanded((current) => !current)}
           type="button"
@@ -55,7 +57,7 @@ const SampleTreeRow = ({
         <button
           className="min-w-0 flex-1 truncate text-left font-mono text-[11px] text-[var(--ink)]"
           onClick={() => onInsert(node.expression)}
-          title={`Insert ${node.expression}`}
+          title={t('insertExpression', { expression: node.expression })}
           type="button"
         >
           {node.key}
@@ -91,6 +93,7 @@ export const WorkflowSamplePicker = ({
   samples: WorkflowStepSamplesRecord | null | undefined
   upstreamStepIds: Array<{ id: string; label: string }>
 }) => {
+  const { t } = useTranslation('workflows')
   const available = upstreamStepIds.filter(
     (step) => samples?.steps[step.id] !== undefined,
   )
@@ -105,8 +108,7 @@ export const WorkflowSamplePicker = ({
   if (available.length === 0) {
     return (
       <div className="rounded-lg border border-dashed border-[var(--line)] px-3 py-2.5 text-xs text-[var(--muted)]">
-        No samples yet — run a test from the toolbar and this panel shows each
-        upstream step's output as a clickable tree.
+        {t('noSamples')}
       </div>
     )
   }
@@ -114,7 +116,7 @@ export const WorkflowSamplePicker = ({
   return (
     <div className="grid gap-2 rounded-lg border border-[var(--line)] bg-[var(--surface-inverse)] px-3 py-2.5">
       <div className="flex items-center justify-between gap-2">
-        <span className={fieldLabelClass}>Sample data</span>
+        <span className={fieldLabelClass}>{t('sampleData')}</span>
         <select
           className="rounded border border-[var(--line)] bg-[var(--surface-inverse)] px-1.5 py-0.5 text-[11px] text-[var(--ink)]"
           onChange={(event) => setSelectedStepId(event.target.value)}
@@ -138,7 +140,7 @@ export const WorkflowSamplePicker = ({
 
       {expression.trim() ? (
         <div className="grid gap-1">
-          <span className={fieldLabelClass}>Preview</span>
+          <span className={fieldLabelClass}>{t('preview')}</span>
           {preview.kind === 'value' ? (
             <Notice size="sm" tone="success">
               <pre className="max-h-32 overflow-auto whitespace-pre-wrap break-words font-mono text-[11px] leading-4">
@@ -151,7 +153,7 @@ export const WorkflowSamplePicker = ({
             </Notice>
           ) : preview.kind === 'no-sample' ? (
             <div className="text-[11px] text-[var(--muted)]">
-              Pick a step above to evaluate against its sample.
+              {t('pickSample')}
             </div>
           ) : null}
           {onExpressionChange ? null : (
