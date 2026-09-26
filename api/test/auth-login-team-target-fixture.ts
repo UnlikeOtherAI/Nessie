@@ -190,13 +190,13 @@ export const stubUoaUpstream = (
       spy.billingConfirms += 1
       return new Response(null, { status: 204, headers: { 'cache-control': 'no-store' } })
     }
-    if (url.startsWith(`${UOA_BASE_URL}/settings/me/global/locale?`)) {
-      if (init?.method === 'PUT') {
-        const body = JSON.parse(String(init.body)) as { value: string }
-        spy.localeWrites.push(body.value)
-        return new Response(null, { status: spy.localeWriteStatus ?? 204 })
+    if (url.startsWith(`${UOA_BASE_URL}/settings/me/global?`)) {
+      if (init?.method === 'PATCH') {
+        const body = JSON.parse(String(init.body)) as { settings: { locale: string } }
+        spy.localeWrites.push(body.settings.locale)
+        return json({ settings: { locale: body.settings.locale } }, spy.localeWriteStatus ?? 200)
       }
-      return new Response(null, { status: 404 })
+      return json({ settings: {} })
     }
     throw new Error(`unexpected fetch: ${url}`)
   }) as typeof globalThis.fetch
