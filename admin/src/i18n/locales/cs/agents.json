@@ -153,5 +153,43 @@
     "runActive": "Běh {{runId}} je aktivní.",
     "pending": "čeká",
     "idle": "Tento agent je momentálně nečinný."
+  },
+  "runFailures": {
+    "title": "Nedávná selhání běhů",
+    "loading": "Načítání nedávných selhání…",
+    "loadFailed": "Nedávná selhání se nepodařilo načíst.",
+    "empty": "V poslední době neselhal žádný běh bez dozoru.",
+    "run": "Běh {{runId}}"
+  },
+  "triggers": {
+    "title": "Spouštěče",
+    "nextRun": "Další běh: {{time}}",
+    "lastFired": "Naposledy spuštěno: {{time}}",
+    "runNow": "Spustit nyní",
+    "resume": "Obnovit",
+    "pause": "Pozastavit",
+    "recentDeliveries": "Nedávná doručení",
+    "noDeliveries": "Zatím žádná doručení",
+    "run": "běh {{runId}}",
+    "manual": "ručně",
+    "ownerAccessRequired": "Vyžadován přístup vlastníka.",
+    "description": "Automatické spouštění a ruční spuštění tohoto agenta.",
+    "configuredCount": "{{count}} nakonfigurováno",
+    "configuredCount_one": "{{count}} nakonfigurováno",
+    "configuredCount_few": "{{count}} nakonfigurováno",
+    "configuredCount_other": "{{count}} nakonfigurováno",
+    "new": "Nový spouštěč",
+    "empty": "Agent {{name}} zatím nic nespouští automaticky."
+  },
+  "triggerStatus": {
+    "active": "Aktivní",
+    "paused": "Pozastavený",
+    "error": "Chyba",
+    "needs_reauthorization": "Vyžaduje opětovné ověření"
+  },
+  "deliveryStatus": {
+    "delivered": "Doručeno",
+    "failed": "Selhalo",
+    "pending": "Čeká"
   }
 }

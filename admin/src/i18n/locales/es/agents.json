@@ -153,5 +153,43 @@
     "runActive": "La ejecución {{runId}} está activa.",
     "pending": "pendiente",
     "idle": "Este agente está inactivo."
+  },
+  "runFailures": {
+    "title": "Ejecuciones fallidas recientes",
+    "loading": "Cargando ejecuciones fallidas recientes…",
+    "loadFailed": "No se pudieron cargar las ejecuciones fallidas recientes.",
+    "empty": "No ha fallado recientemente ninguna ejecución desatendida.",
+    "run": "Ejecución {{runId}}"
+  },
+  "triggers": {
+    "title": "Activadores",
+    "nextRun": "Próxima ejecución: {{time}}",
+    "lastFired": "Último activador: {{time}}",
+    "runNow": "Ejecutar ahora",
+    "resume": "Reanudar",
+    "pause": "Pausar",
+    "recentDeliveries": "Entregas recientes",
+    "noDeliveries": "Aún no hay entregas",
+    "run": "ejecución {{runId}}",
+    "manual": "manual",
+    "ownerAccessRequired": "Se requiere acceso de propietario.",
+    "description": "Activación automática y controles de ejecución manual para este agente.",
+    "configuredCount": "{{count}} configurados",
+    "configuredCount_one": "{{count}} configurado",
+    "configuredCount_other": "{{count}} configurados",
+    "new": "Nuevo activador",
+    "empty": "{{name}} aún no ejecuta nada automáticamente.",
+    "configuredCount_few": "{{count}} configurados"
+  },
+  "triggerStatus": {
+    "active": "Activo",
+    "paused": "En pausa",
+    "error": "Error",
+    "needs_reauthorization": "Requiere autorización de nuevo"
+  },
+  "deliveryStatus": {
+    "delivered": "Entregado",
+    "failed": "Fallido",
+    "pending": "Pendiente"
   }
 }

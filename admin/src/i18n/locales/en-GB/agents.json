@@ -153,5 +153,43 @@
     "runActive": "Run {{runId}} is active.",
     "pending": "pending",
     "idle": "This agent is currently idle."
+  },
+  "runFailures": {
+    "title": "Recent run failures",
+    "loading": "Loading recent failures…",
+    "loadFailed": "Could not load recent failures.",
+    "empty": "No unattended runs have failed recently.",
+    "run": "Run {{runId}}"
+  },
+  "triggers": {
+    "title": "Triggers",
+    "nextRun": "Next run: {{time}}",
+    "lastFired": "Last fired: {{time}}",
+    "runNow": "Run now",
+    "resume": "Resume",
+    "pause": "Pause",
+    "recentDeliveries": "Recent deliveries",
+    "noDeliveries": "No deliveries yet",
+    "run": "run {{runId}}",
+    "manual": "manual",
+    "ownerAccessRequired": "Owner access required.",
+    "description": "Automatic activation and manual fire controls for this agent.",
+    "configuredCount": "{{count}} configured",
+    "configuredCount_one": "{{count}} configured",
+    "configuredCount_other": "{{count}} configured",
+    "new": "New trigger",
+    "empty": "Nothing runs automatically for {{name}} yet.",
+    "configuredCount_few": "{{count}} configured"
+  },
+  "triggerStatus": {
+    "active": "Active",
+    "paused": "Paused",
+    "error": "Error",
+    "needs_reauthorization": "Needs reauthorization"
+  },
+  "deliveryStatus": {
+    "delivered": "Delivered",
+    "failed": "Failed",
+    "pending": "Pending"
   }
 }

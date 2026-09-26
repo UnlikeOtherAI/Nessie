@@ -153,5 +153,43 @@
     "runActive": "Esecuzione {{runId}} attiva.",
     "pending": "in attesa",
     "idle": "Questo agente è al momento inattivo."
+  },
+  "runFailures": {
+    "title": "Esecuzioni non riuscite di recente",
+    "loading": "Caricamento delle esecuzioni non riuscite…",
+    "loadFailed": "Impossibile caricare le esecuzioni non riuscite.",
+    "empty": "Di recente non è fallita alcuna esecuzione automatica senza supervisione.",
+    "run": "Esecuzione {{runId}}"
+  },
+  "triggers": {
+    "title": "Trigger",
+    "nextRun": "Prossima esecuzione: {{time}}",
+    "lastFired": "Ultimo avvio: {{time}}",
+    "runNow": "Esegui ora",
+    "resume": "Riprendi",
+    "pause": "Metti in pausa",
+    "recentDeliveries": "Consegne recenti",
+    "noDeliveries": "Nessuna consegna ancora",
+    "run": "esecuzione {{runId}}",
+    "manual": "manuale",
+    "ownerAccessRequired": "È richiesto l’accesso del proprietario.",
+    "description": "Attivazione automatica e controlli di avvio manuale per questo agente.",
+    "configuredCount": "{{count}} configurati",
+    "configuredCount_one": "{{count}} configurato",
+    "configuredCount_other": "{{count}} configurati",
+    "new": "Nuovo trigger",
+    "empty": "{{name}} non esegue ancora nulla automaticamente.",
+    "configuredCount_few": "{{count}} configurati"
+  },
+  "triggerStatus": {
+    "active": "Attivo",
+    "paused": "In pausa",
+    "error": "Errore",
+    "needs_reauthorization": "Nuova autorizzazione richiesta"
+  },
+  "deliveryStatus": {
+    "delivered": "Consegnato",
+    "failed": "Non riuscito",
+    "pending": "In attesa"
   }
 }
