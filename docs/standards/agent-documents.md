@@ -31,7 +31,7 @@ home's project, visibility and sensitivity, remain at its top level, and cannot
 be archived, moved, renamed, rescoped, or replaced with a non-Markdown file.
 Content edits append an immutable file version through `FileService`; broad
 notebook write access is never enough to edit core instructions. The same
-`assertAgentFieldAuthority` decision used by the Agent Designer governs every
+`assertAgentFieldAuthority` decision behind the agent page's Save governs every
 core writer.
 
 Creation, clone, the human Documents route, the Knowledge root repair pass and
@@ -44,7 +44,7 @@ records the acting `agent`. Existing mapped pages, versions and run snapshots
 keep their IDs when their historical filenames are migrated.
 
 An authorized person may edit and publish a core Markdown revision through the
-shared Knowledge surface or the Agent Designer. An agent tool may read those
+shared Knowledge surface or the agent page's Instructions tab. An agent tool may read those
 files but cannot revise, restore or publish them, even in its own home.
 The complete files remain stored when they exceed the configured core budget;
 the surface reports the estimate and a new or resumed run refuses with an
@@ -52,7 +52,8 @@ actionable request to shorten them. Mandatory instructions are never silently
 truncated.
 
 System-managed agents keep their blueprint instructions in code. Their
-Documents tab projects a read-only `AGENTS.md` and `personality.md`; it must not
+Instructions tab shows `AGENTS.md` and `personality.md` read-only, from the
+record the agent ships with, and has no documents section; it must not
 materialise an editable home or turn a blueprint into tenant-owned state.
 
 ## What reaches a model
@@ -99,8 +100,8 @@ session's ambient project is never an entitlement filter.
 
 ## Human surfaces and navigation
 
-The owning surfaces are the agent's Documents tab and the shared Knowledge
-Finder. The Knowledge root contains one **Agents** doorway, never one row per
+The owning surfaces are Its documents on the agent's Instructions tab and the
+shared Knowledge Finder. The Knowledge root contains one **Agents** doorway, never one row per
 agent. Opening it produces the agent directory; opening an agent produces that
 agent's existing Documents home, preserving route ancestry:
 

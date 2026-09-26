@@ -1,7 +1,7 @@
 # Executor sharing
 
-The executor detail page owns **Agents**, **Sessions**, **Permissions** and
-**Activity**. Its doorways are Admin › Computers, Your settings › Your computers and the
+The executor detail page (a computer's page, `?tab=`) owns **Overview**,
+**Agents**, **Sharing**, **Sessions** and **Activity**. Its doorways are Admin › Computers, Your settings › Your computers and the
 project's Computers tab. Reuse these surfaces; do not add a review queue.
 
 ## Direct access
@@ -11,7 +11,7 @@ and starts personal; there is no organisation-wide grant or team selector in
 this flow. The pairing owner remains an administrator. A connection belongs to
 one team; distinct connections on a computer retain independent access.
 Inventory and the detail header label a connection Personal, or Shared when
-it has team or project sharing; the Permissions list names its exact audience.
+it has team or project sharing; the Sharing list names its exact audience.
 
 **Agents** assigns or removes an eligible agent immediately. The server changes
 its assignment, operation grants and logical tool policy in one transaction.
@@ -38,7 +38,7 @@ access into a changed audience. The wake still acts as the agent with no
 effective user; this continuation authorizes only its executor tools. Explicit
 launch leases and unattended ticket policies retain their separate rules.
 
-**Permissions** means sharing:
+**Sharing** (the tab formerly called Permissions):
 
 - A named person gets **Can use** or **Admin**. An administrator manages agents,
   sharing and the executor lifecycle. An ordinary user cannot administer it.
@@ -67,13 +67,20 @@ actually offers. Signatures, monotonic revisions, connection fences and runtime
 checks remain enforced. Replacing a report fences the previous runtime; changes
 to a separately authorized ticket policy's pinned terms suspend that policy.
 
-**Sessions** shows the local-app/coding-session view with links to live terminals;
-the cross-machine Sessions page lists terminals the reader owns or can view.
-**Activity** retains conversation leases, standing ticket access and recent work.
+**Overview** says its status in a sentence, when it was last heard from, and
+what it offers — the active capability report in readable terms — with a note
+when it runs AI models of its own. **Sessions** shows its administrators Local
+apps (the coding sessions open there, with Close for the person who paired it)
+and everyone "Sessions you can open": the cross-machine Sessions page's list of
+terminals the reader owns or can view, scoped to this machine. **Activity**
+retains conversation leases (in use now), standing ticket access, Changes to
+review — the reader's own reviewed drafts from this computer, applied through
+the same password-confirmed promotion and shown to a reader who does not
+administer the machine too — and recent work.
 A grant to use or manage an executor does not grant access to someone else's
 conversation or terminal contents. Existing session-sharing rules still apply.
 
-Pause, Resume, Disconnect and Delete remain in the Machine menu. Destructive
+Pause, Resume, Disconnect and Delete remain in the header's Computer menu. Destructive
 lifecycle confirmations and separately authorized unattended ticket policies
 are distinct from the removed machine-permission review.
 
@@ -90,7 +97,7 @@ organisation sharing through the stored pairing-team reference. An unresolved
 organisation scope becomes personal, never a guessed team. Owners and granted
 agents retain their assignments. A legacy owner assignment that was downgraded
 to use regains administration under the ownership model. Previously disabled machine capabilities
-become a paused executor, which can be resumed from the Machine menu; pending
+become a paused executor (it reads Turned off), which can be resumed from the Computer menu; pending
 capability reports become active. The retained protocol scope of these machines
 is `private`; it no longer means that a machine has no sharing entries.
 

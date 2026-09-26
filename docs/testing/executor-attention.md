@@ -9,7 +9,7 @@ keyboard and touch activation still open machine detail.
 composer, with the lease chip the launcher hook hands it, a reply panel's
 composer with the chip scoped to its root (`?view=reply&root=`), and the machine
 detail page's Activity tab, over runner-supplied API answers. It pins that the
-holder sees "Minis · local apps · until HH:MM · End" beside Run on executor
+holder sees "Minis · local apps · until HH:MM · End" beside Run on a computer
 only once the composer opens (its at-rest height is the member's), that
 another member asking about the same thread sees nothing, that End posts for
 that lease and the chip goes, that a phone folds the chip into a dot and the
@@ -25,7 +25,9 @@ is covered by `api/test/executor-lease-routes.test.ts`.
 `pnpm --filter @nessie/admin test:e2e:executor-coding-sessions` renders the
 real executor page on its Sessions tab, whose Local apps section lists the
 coding bridge's open sessions, over runner-supplied API answers. It pins that
-each row names the title, status, coding agent, folder, the driving agent or
+each row names the title, its status in words (Working, Waiting for input,
+Interrupted), why it stopped as a sentence rather than a categorical name, the
+coding agent, folder, the driving agent or
 "an agent you cannot see" and its last update; that the pairing owner's Close
 posts exactly that row's `{ownerKey, sessionId}`, reads "Closing…" at once
 and loses its button, and that the row goes without a reload once a later
@@ -42,7 +44,8 @@ to `e2e/screenshots/executor-coding-sessions/`. Who may Close, and which agent
 a reader may see, is covered by `api/test/executor-coding-session-routes.test.ts`.
 
 `pnpm --filter @nessie/admin test:e2e:tool-screenshots` renders the real
-thought-process dialog on a live run and the real agent page Activity tab, with
+thought-process dialog on a live run and the real agent page Activity tab, its
+tool log opened from the "Tool log (technical)" fold, with
 the screenshot Kelpie really returned on Windows. It pins that a tool line shows
 no thumbnail while its call runs and both once the next thought shows the call
 returned (the dialog reads the full thought log again, once), that each

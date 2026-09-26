@@ -61,6 +61,19 @@ file is the rule**.
   existing `McpServerInstance`; it never creates a duplicate, and capability
   refresh preserves `requiresExplicitToolGrant` so newly discovered tools stay
   unavailable until someone grants them.
+- **A lock reaches everyone the entry reaches, so the entry's reach decides who
+  may set it.** Locking stops members connecting an app themselves; accounts
+  that already exist keep working. An organisation's own entry is its owners'
+  and admins' to lock; an instance-wide entry (`organizationId: null` — every
+  registry-synced and first-party app) reaches every organisation on this
+  Nessie, so only the instance administrator (`User.superAdmin`) may lock it
+  (`canLockCatalogEntry`, the same split `canManageEntry` draws for editing).
+  A product-managed entry refuses every generic lifecycle control, the lock
+  included (`assertCatalogLifecycleIsUserManaged`).
+  `AppDetailRecord.canLock` carries the decision, so the page says why Lock is
+  missing rather than offering a control the server refuses. A
+  per-organisation lock of a shared entry would need a table of its own and is
+  not built.
 
 ## Detail
 
@@ -78,6 +91,24 @@ callback page, `noopener` popup), installing-is-not-granting via
 [docs/plans/2026-08-29-apps-catalogue/overview.md](../plans/2026-08-29-apps-catalogue/overview.md).
 Facts not restated there:
 
+- **Two tiers, and one page per app.** `/admin/apps?tier=integrations|all`
+  opens on Integrations: a curated shelf of the services corporate teams
+  connect, one card each, grouped by purpose (Mail and calendar · Chat ·
+  Tickets and code · Browsers · AI), each linking to that service's page at
+  `/admin/apps/integrations/<slug>` (the slugs are
+  `admin/src/components/features/apps/integrations-shelf.ts`). All apps is the
+  registry this file describes — search, the Installed filter (`?filter=`,
+  All apps only; a tier change clears it), categories, the Community badge and
+  **Add a custom app**. An app's page is
+  `/admin/apps/:slug?tab=about|connect|accounts|agents|manage`, About by
+  default: About (the hero, capabilities and links); Connect (who it is
+  connected for — you, a project or channel, the company — in words, each
+  opening the connect dialog on that audience, plus the project-board handoff
+  and DeepWater's team controls); Accounts once an account is connected
+  (Reconnect, Refresh capabilities, Disconnect, Connect another account, Remove
+  all accounts); Agents with access; and Manage, for organisation
+  administrators only (Review new capabilities — approve all, keep them off, or
+  one by one — and Lock).
 - **Installed is one flat shelf; categories are a catalogue affordance.**
   `?installed=true` with no category returns a single alphabetical page spanning
   every category (`loadInstalledPage`), paged on `offset` against

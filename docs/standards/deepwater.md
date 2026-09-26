@@ -150,7 +150,7 @@ file is the rule**.
   or DeepWater provenance markers; a locked PUT preserves them from the current
   row; clones and spawned subtask children strip them, PA bootstrap config
   cannot inject them, generic responses redact the server provenance markers,
-  and Agent Designer omits their switches. Generic shared-agent create, list,
+  and New agent's tool picker omits their switches. Generic shared-agent create, list,
   parent selection, hierarchy/status/activity/realtime reads, and channel
   binding are exact-organization operations;
   system/global agents remain confined to dedicated bootstraps. Bundle

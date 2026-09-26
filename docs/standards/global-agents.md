@@ -47,9 +47,10 @@ file is the rule**.
   `includeSystemManaged` arm is `{ organizationId, systemManaged: true }` and no
   longer channel-gated: an app-provided agent nobody can find is the
   unreachable-capability defect Rule zero names. Finding one has to lead
-  somewhere, so it renders **the ordinary detail surface with every control
-  disabled** — the same designer form, filtered to Edit + Tools — never a second
-  read-only view beside it, while `isAgentAccessibleToActor` stays untouched:
+  somewhere, so it renders **the ordinary agent page with nothing to change** —
+  the same page, filtered to About, Instructions, Access and Settings under a
+  "Provided by Nessie" note — never a second read-only view beside it, while
+  `isAgentAccessibleToActor` stays untouched:
   status, activity, messages and children still 404, a global agent's activity
   spanning every member's private DM. `docs/global-agents.md`; spec:
   `docs/plans/2026-09-02-agent-designer-global-agent.md`.
@@ -392,8 +393,9 @@ A lent tool is one the agent's policy sets `true`
 (`resolveProjectDelegatedToolIds`); an absent key lends nothing. So every
 catalogue that tells an author how to grant a tool treats a
 `projectDelegatedOnly` builtin as allow-mode, off by default, exactly like an
-explicit grant: the Agent Designer page's own catalogue
-(`admin/src/facades/designer/tool-catalog.ts`) and the member-safe projection
+explicit grant: the agent page's own catalogue
+(`admin/src/facades/designer/tool-catalog.ts`, behind its Access tab and New
+agent) and the member-safe projection
 the Designer's prompt and `agent_tool_catalog` render
 (`loadAgentToolCatalog`, which also marks each one `projectChannelOnly`). A
 catalogue that derived the mode from `requiresExplicitGrant` alone told the
@@ -501,7 +503,7 @@ bounds: stated above. The mechanics —
 the Designer's toolset and shared reads (the three executor verbs included),
 the generated capability catalogue and its executor section,
 `agent_handoff`'s delivery, the sidebar's second face, the address book and
-the disabled detail surface: [docs/global-agents.md](../global-agents.md). Spec:
+the read-only agent page: [docs/global-agents.md](../global-agents.md). Spec:
 [docs/plans/2026-09-02-agent-designer-global-agent.md](../plans/2026-09-02-agent-designer-global-agent.md).
 
 **Direct messages lists conversations, not a directory.** Every DM channel there
@@ -526,10 +528,11 @@ age out while in daily use (`docs/plans/2026-09-08-agent-conversations.md` →
 Later). Starring is unaffected —
 it resolves through the full people directory, because starring somebody *is*
 adding them, and a starred person renders in Starred rather than here, so an
-explicit "keep this" never depends on recency. The section's `+` owns the combined doorway: its **People** tab
-starts a human conversation, while **Agents** both addresses an existing agent
-and creates a new one after the person explicitly chooses **Private** or
-**Public**. Public means organization-visible and inviteable to any normal
-channel; Private means owner-only and DM-only. **Create → Message** and
-**Create → Agent**, including the native phone sheet, deep-link to the matching
-tab of that same flow rather than maintaining another creation path.
+explicit "keep this" never depends on recency. The section's `+` owns the combined doorway: one
+address book with people and agents side by side, where choosing one starts a
+conversation. Agent creation has its own doorway: **Create → Agent** — from the
+native phone sheet too — opens New agent (`/admin/agents/new`), where the person
+explicitly chooses **Private** or **Shared**. Shared means organisation-visible
+and inviteable to any normal channel; Private means owner-only and DM-only.
+**Create → Message** opens the same address book rather than maintaining
+another creation path.

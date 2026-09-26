@@ -46,9 +46,10 @@ inner scroller — see `page-types-and-motion.md` §2). Everything else derives 
   `/admin/apps/:slug`, `/admin/computers/:id`, `/admin/computers/sessions`,
   `/admin/automations/triggers/:id`, `/admin/automations/batch-jobs/:id`,
   `/admin/teams/:teamId`, `/admin/security/programs/:id` and
-  `/admin/advanced/tools/:toolId`; the agent designer, the workflow designer
-  and a new batch job are Flows at 2 returning to the list they edit; an
-  agent's mailbox and a computer's session are 3. Your settings is a root of
+  `/admin/advanced/tools/:toolId`; New agent (`/admin/agents/new`, which
+  returns to wherever it was opened), the workflow designer and a new batch
+  job are Flows at 2 returning to the list they edit; an agent's mailbox and a
+  computer's session are 3. Your settings is a root of
   its own, `/settings`, under the same `admin` section id (the section ids are
   a wire contract with the native shells), and a `contextualList` root too
   (its first page is Profile); its nine pages are depth 1 and
@@ -97,7 +98,7 @@ authenticated shell; the name follows in a later rename). It owns:
   registry first so they never pop a route under an open owner.
 - **`back({ returnTo, returnToState, fallback })`** is the shared smart Back:
   an explicit return address wins, else a real previous entry pops, else the
-  fallback replaces. The two designers use it; nobody reads
+  fallback replaces. New agent and the workflow designer use it; nobody reads
   `history.state.idx` any more.
 - **`redirect(to, { state })`** (`navigation/redirect.ts`, also
   `useRedirect()` for components outside the provider) is what every
@@ -167,7 +168,7 @@ differently there (`surfaceScreen(pathname, layout)`):
   iPad the native swipe stays on until step 9.
 
 Verified in the browser at 1280×800 and 768×1024: `/admin/agents` →
-`/admin/agents/designer` slides inside the detail column over the dimmed, retained
+`/admin/agents/new` slides inside the detail column over the dimmed, retained
 list and pops back; a conversation → its info and a status list → a status
 stay one layer. The page-owned detail columns (Knowledge, the column
 browsers, Dashboards) join the stack as nested stages in step 6; the thread
@@ -277,6 +278,6 @@ instances must suspend their local Back owners while covered by a newer route.
 **`AgentDetailPage` is built.** It registers no local Back: `/admin/agents/:id` is a
 real depth-2 route whose parent is Agents, so the shared route Back returns
 there. Its old `columnBase` registration outranked every Knowledge stage
-inside the agent's Documents tab, so Back left the agent instead of unwinding
-the open document. Wider layouts keep the page's own Back button beside the
-title.
+inside the agent's documents (now Its documents on the Instructions tab), so
+Back left the agent instead of unwinding the open document. Wider layouts keep
+the page's own Back button beside the title.
