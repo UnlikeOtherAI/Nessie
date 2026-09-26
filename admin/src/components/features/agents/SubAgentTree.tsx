@@ -1,4 +1,5 @@
 import type { AgentChild } from '@nessie/schemas'
+import { useTranslation } from 'react-i18next'
 import { AgentRow } from '../../shared/AgentRow'
 import { EmptyState } from '../../shared/EmptyState'
 import { SectionLabel } from '../../primitives/SectionLabel'
@@ -10,11 +11,13 @@ type SubAgentTreeProps = {
   subAgents: AgentChild[]
 }
 
-export const SubAgentTree = ({ onSelect, selectedAgentId, subAgents }: SubAgentTreeProps) => (
+export const SubAgentTree = ({ onSelect, selectedAgentId, subAgents }: SubAgentTreeProps) => {
+  const { t } = useTranslation('agents')
+  return (
   <section className="grid gap-3">
-    <SectionLabel>Sub-agent tree</SectionLabel>
+    <SectionLabel>{t('subAgents.title')}</SectionLabel>
     {subAgents.length === 0 ? (
-      <EmptyState>This agent has no team members yet.</EmptyState>
+      <EmptyState>{t('subAgents.empty')}</EmptyState>
     ) : (
       subAgents.map((agent) => (
         <div
@@ -27,14 +30,15 @@ export const SubAgentTree = ({ onSelect, selectedAgentId, subAgents }: SubAgentT
         >
           <AgentRow
             currentTask={agent.purpose}
-            footer={agent.purpose ?? 'team member'}
+            footer={agent.purpose ?? t('subAgents.member')}
             onClick={() => onSelect(agent.agentId)}
             statusDot={<AgentStatusDot status={agent.status} />}
-            subtitle="team member"
+            subtitle={t('subAgents.member')}
             title={agent.name}
           />
         </div>
       ))
     )}
   </section>
-)
+  )
+}

@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 
 import { useCurrentOrganization } from '../../../../facades/organization/hooks'
 
@@ -16,20 +17,20 @@ import { useCurrentOrganization } from '../../../../facades/organization/hooks'
  * on the second, matching the nav item's own `ownerOnly` gate.
  */
 export const ModelUnavailableNotice = ({ model }: { model: string }) => {
+  const { t } = useTranslation('agents')
   const organization = useCurrentOrganization()
   const canManageOrganization = organization.data?.administration.status === 'allowed'
 
   return (
     <p className="text-xs text-[color:var(--tx3)]">
       {model
-        ? `Current model (${model}) is not available — it has either been retired or switched `
-          + 'off for this organisation. Select a replacement.'
-        : 'This agent’s stored model could not be matched — select a replacement.'}
+        ? t('designer.modelUnavailableNamed', { model })
+        : t('designer.modelUnavailable')}
       {canManageOrganization ? (
         <>
           {' '}
           <Link className="underline" to="/settings/organization/models">
-            Organization models →
+            {t('designer.organizationModels')} →
           </Link>
         </>
       ) : null}

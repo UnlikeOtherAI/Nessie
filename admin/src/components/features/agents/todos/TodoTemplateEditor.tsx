@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { AgentTodoTemplateRecord, AgentTodoTemplateStepInput } from '@nessie/schemas'
 import {
   AGENT_TODO_MAX_STEPS,
@@ -36,8 +37,8 @@ const blankStep = (): AgentTodoTemplateStepInput => ({ instructions: '', title: 
 const templateSteps = (template?: AgentTodoTemplateRecord): AgentTodoTemplateStepInput[] =>
   template?.steps.map((step) => ({ ...step })) ?? [blankStep()]
 
-const counter = (length: number, max: number) => (
-  <span className="block text-right">{length} / {max}</span>
+const counter = (length: number, max: number, t: (key: string, options?: Record<string, unknown>) => string) => (
+  <span className="block text-right">{t('todos.editor.counter', { length, max })}</span>
 )
 
 export const TodoTemplateEditor = ({
@@ -46,6 +47,7 @@ export const TodoTemplateEditor = ({
   saving,
   template,
 }: TodoTemplateEditorProps) => {
+  const { t } = useTranslation('agents')
   const [name, setName] = useState(template?.name ?? '')
   const [description, setDescription] = useState(template?.description ?? '')
   const [steps, setSteps] = useState<EditableStep[]>(() =>
@@ -102,17 +104,17 @@ export const TodoTemplateEditor = ({
     >
       <div className="flex items-center justify-between gap-3">
         <h3 className="text-sm font-semibold text-[color:var(--tx)]">
-          {template ? 'Edit template' : 'New template'}
+          {template ? t('todos.editor.editTitle') : t('todos.editor.newTitle')}
         </h3>
         <span className="text-xs text-[color:var(--tx3)]">
-          {steps.length} / {AGENT_TODO_MAX_STEPS} steps
+          {t('todos.editor.stepCount', { count: steps.length, max: AGENT_TODO_MAX_STEPS })}
         </span>
       </div>
 
       <FormField
         error={formErrors.fieldErrors.name}
-        help={counter(name.length, AGENT_TODO_TEMPLATE_NAME_MAX)}
-        label="Name"
+        help={counter(name.length, AGENT_TODO_TEMPLATE_NAME_MAX, t)}
+        label={t('todos.editor.name')}
         required
       >
         <Input
@@ -125,8 +127,8 @@ export const TodoTemplateEditor = ({
 
       <FormField
         error={formErrors.fieldErrors.description}
-        help={counter(description.length, AGENT_TODO_TEMPLATE_DESCRIPTION_MAX)}
-        label="Description"
+        help={counter(description.length, AGENT_TODO_TEMPLATE_DESCRIPTION_MAX, t)}
+        label={t('todos.editor.description')}
       >
         <Textarea
           className="resize-y"
@@ -141,7 +143,7 @@ export const TodoTemplateEditor = ({
       <div className="grid gap-3">
         <div className="flex items-center justify-between gap-3">
           <div className="text-xs font-semibold uppercase tracking-[0.16em] text-[color:var(--tx3)]">
-            Ordered steps
+            {t('todos.editor.orderedSteps')}
           </div>
           <button
             className="admin-button admin-button-secondary"
@@ -154,7 +156,7 @@ export const TodoTemplateEditor = ({
             }}
             type="button"
           >
-            Add step
+            {t('todos.editor.addStep')}
           </button>
         </div>
 
@@ -164,26 +166,26 @@ export const TodoTemplateEditor = ({
             key={editorId}
           >
             <legend className="px-1 text-xs font-semibold text-[color:var(--tx2)]">
-              Step {index + 1}
+              {t('todos.editor.step', { number: index + 1 })}
             </legend>
             <div className="flex flex-wrap justify-end gap-2">
               <button
-                aria-label={`Move step ${index + 1} up`}
+                aria-label={t('todos.editor.moveStepUp', { number: index + 1 })}
                 className="admin-button admin-button-secondary"
                 disabled={index === 0}
                 onClick={() => moveStep(index, -1)}
                 type="button"
               >
-                Move up
+                {t('todos.editor.moveUp')}
               </button>
               <button
-                aria-label={`Move step ${index + 1} down`}
+                aria-label={t('todos.editor.moveStepDown', { number: index + 1 })}
                 className="admin-button admin-button-secondary"
                 disabled={index === steps.length - 1}
                 onClick={() => moveStep(index, 1)}
                 type="button"
               >
-                Move down
+                {t('todos.editor.moveDown')}
               </button>
               <button
                 className="admin-button admin-button-danger"
@@ -191,10 +193,10 @@ export const TodoTemplateEditor = ({
                 onClick={() => removeStep(index)}
                 type="button"
               >
-                Remove
+                {t('todos.editor.remove')}
               </button>
             </div>
-            <FormField help={counter(step.title.length, AGENT_TODO_STEP_TITLE_MAX)} label="Title" required>
+            <FormField help={counter(step.title.length, AGENT_TODO_STEP_TITLE_MAX, t)} label={t('todos.editor.title')} required>
               <Input
                 maxLength={AGENT_TODO_STEP_TITLE_MAX}
                 onChange={(event) => setStep(index, 'title', event.target.value)}
@@ -203,8 +205,8 @@ export const TodoTemplateEditor = ({
               />
             </FormField>
             <FormField
-              help={counter(step.instructions.length, AGENT_TODO_STEP_INSTRUCTIONS_MAX)}
-              label="Instructions"
+              help={counter(step.instructions.length, AGENT_TODO_STEP_INSTRUCTIONS_MAX, t)}
+              label={t('todos.editor.instructions')}
               required
             >
               <Textarea
@@ -225,10 +227,10 @@ export const TodoTemplateEditor = ({
 
       <FormActions>
         <button className="admin-button admin-button-secondary" onClick={onCancel} type="button">
-          Cancel
+          {t('todos.editor.cancel')}
         </button>
         <button className="admin-button admin-button-primary" disabled={saving} type="submit">
-          {saving ? 'Saving…' : template ? 'Save template' : 'Create template'}
+          {saving ? t('todos.editor.saving') : template ? t('todos.editor.save') : t('todos.editor.create')}
         </button>
       </FormActions>
     </form>

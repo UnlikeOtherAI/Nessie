@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { CloudBrowserPanel } from '../../components/features/browser-cloud/CloudBrowserPanel'
 import { MyBrowserLoginsPanel } from '../../components/features/browser-cloud/MyBrowserLoginsPanel'
 import { SettingsPanel, type SettingsTabHostProps } from '../../components/shared/SettingsPanel'
@@ -14,10 +15,11 @@ import { useAuthSession } from '../../providers/AuthSessionProvider'
  * an account their team's work would then never use.
  */
 export const UserAgentsPage = ({ tabs }: SettingsTabHostProps) => {
+  const { t } = useTranslation('agents')
   const { me } = useAuthSession()
 
   return (
-    <SettingsPanel eyebrow="User" title="Agents">
+    <SettingsPanel eyebrow="User" title={t('settings.userAgentsTitle')}>
       {tabs}
       <div className="grid gap-4">
         <CloudBrowserPanel scope="user" teamId={me?.context.teamId ?? null} />

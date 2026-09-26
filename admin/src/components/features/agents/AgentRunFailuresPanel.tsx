@@ -8,14 +8,15 @@ type AgentRunFailuresPanelProps = {
 }
 
 export const AgentRunFailuresPanel = ({ agentId }: AgentRunFailuresPanelProps) => {
+  const { t } = useTranslation('agents')
   const { data, isError, isPending } = useAgentRunFailures(agentId)
   const failures = data?.failures ?? []
 
   if (isPending) {
     return (
       <section className="admin-card p-4">
-        <SectionLabel>Recent run failures</SectionLabel>
-        <div className="mt-3 text-sm text-[color:var(--tx3)]">Loading recent failures…</div>
+        <SectionLabel>{t('runFailures.title')}</SectionLabel>
+        <div className="mt-3 text-sm text-[color:var(--tx3)]">{t('runFailures.loading')}</div>
       </section>
     )
   }
@@ -23,8 +24,8 @@ export const AgentRunFailuresPanel = ({ agentId }: AgentRunFailuresPanelProps) =
   if (isError) {
     return (
       <section className="admin-card p-4">
-        <SectionLabel>Recent run failures</SectionLabel>
-        <div className="mt-3 text-sm text-[color:var(--tx3)]">Could not load recent failures.</div>
+        <SectionLabel>{t('runFailures.title')}</SectionLabel>
+        <div className="mt-3 text-sm text-[color:var(--tx3)]">{t('runFailures.loadFailed')}</div>
       </section>
     )
   }
@@ -32,9 +33,9 @@ export const AgentRunFailuresPanel = ({ agentId }: AgentRunFailuresPanelProps) =
   if (failures.length === 0) {
     return (
       <section className="admin-card p-4">
-        <SectionLabel>Recent run failures</SectionLabel>
+        <SectionLabel>{t('runFailures.title')}</SectionLabel>
         <div className="mt-3">
-          <EmptyState>No unattended runs have failed recently.</EmptyState>
+          <EmptyState>{t('runFailures.empty')}</EmptyState>
         </div>
       </section>
     )
@@ -42,7 +43,7 @@ export const AgentRunFailuresPanel = ({ agentId }: AgentRunFailuresPanelProps) =
 
   return (
     <section className="admin-card p-4">
-      <SectionLabel>Recent run failures</SectionLabel>
+      <SectionLabel>{t('runFailures.title')}</SectionLabel>
       <div className="mt-3 grid gap-3">
         {failures.map((failure) => (
           <div
@@ -51,7 +52,7 @@ export const AgentRunFailuresPanel = ({ agentId }: AgentRunFailuresPanelProps) =
           >
             <div className="flex items-center justify-between gap-3">
               <span className="text-xs font-medium text-[color:var(--tx2)]">
-                Run {failure.runId.slice(0, 8)}
+                {t('runFailures.run', { runId: failure.runId.slice(0, 8) })}
               </span>
               <span className="text-xs text-[color:var(--tx3)]">
                 {formatTimestamp(failure.failedAt)}
@@ -64,3 +65,4 @@ export const AgentRunFailuresPanel = ({ agentId }: AgentRunFailuresPanelProps) =
     </section>
   )
 }
+import { useTranslation } from 'react-i18next'

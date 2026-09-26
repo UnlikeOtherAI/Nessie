@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { ChatMessage } from '../../../../facades/designer/hooks'
 import { useAgentDesignerAgent } from '../../../../facades/designer/agent-designer-identity'
 import { useAuthSession } from '../../../../providers/AuthSessionProvider'
@@ -30,8 +31,6 @@ type DesignerChatProps = {
 }
 
 /** The panel and the DM are one specialist, so the panel says whose voice it is. */
-const DEFAULT_DESIGNER_NAME = 'Agent Designer'
-
 const ThinkingIndicator = ({ status }: { status: string | null }) => (
   <div
     className={[
@@ -66,9 +65,10 @@ export const DesignerChat = ({
   thinking,
   pageContext,
 }: DesignerChatProps) => {
+  const { t } = useTranslation('agents')
   const { token } = useAuthSession()
   const designer = useAgentDesignerAgent()
-  const designerName = designer?.name ?? DEFAULT_DESIGNER_NAME
+  const designerName = designer?.name ?? t('designer.chat.name')
   const [input, setInput] = useState('')
   const [voiceState, setVoiceState] = useState<VoiceDictationState>('idle')
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -133,15 +133,15 @@ export const DesignerChat = ({
               className="admin-button admin-button-secondary admin-button-compact"
               disabled={continuingInChat || streaming}
               onClick={onContinueInChat}
-              title={`Move this into your own conversation with the ${designerName}, carrying the current draft`}
+              title={t('designer.chat.continueTitle', { name: designerName })}
               type="button"
             >
-              {continuingInChat ? 'Opening…' : 'Continue in chat'}
+              {continuingInChat ? t('designer.chat.opening') : t('designer.chat.continue')}
             </button>
           ) : null}
           {onClose ? (
             <button
-              aria-label={`Close ${designerName}`}
+              aria-label={t('designer.chat.close', { name: designerName })}
               className="-mr-1 rounded p-1 text-[color:var(--tx3)] hover:bg-[color:var(--overlay-weak)] hover:text-[color:var(--tx)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--accent)]"
               onClick={onClose}
               type="button"
@@ -177,16 +177,12 @@ export const DesignerChat = ({
                   ].join('\n\n')
                 : guidedCreation
                   ? [
-                      'Tell me what you want the agent to do and I’ll build the draft for you.',
-                      'I’ll set its name, role, model, instructions, and tools. You can review'
-                      + ' or fine-tune everything in Configure before creating it.',
+                      t('designer.chat.guidedIntro'),
+                      t('designer.chat.guidedDetails'),
                     ].join('\n\n')
                   : [
-                      'I can fill in this form for you — name, role, model,'
-                      + ' system prompt and tools.',
-                      'Tell me what you want the agent to do and I’ll set it up.'
-                      + ' “Continue in chat” moves us into your own conversation'
-                      + ' with me, carrying the draft over.',
+                      t('designer.chat.configureIntro'),
+                      t('designer.chat.configureDetails'),
                     ].join('\n\n')}
             </div>
           </div>
@@ -233,7 +229,7 @@ export const DesignerChat = ({
             disabled={streaming}
             onKeyDown={handleKeyDown}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Describe your agent..."
+            placeholder={t('designer.chat.placeholder')}
             rows={1}
             value={input}
           />
@@ -243,7 +239,7 @@ export const DesignerChat = ({
               onClick={onStop}
               type="button"
             >
-              Stop
+              {t('designer.chat.stop')}
             </button>
           ) : (
             <>
@@ -256,7 +252,7 @@ export const DesignerChat = ({
                 disabled={!input.trim() || voiceDictationBlocksSubmit(voiceState)}
                 type="submit"
               >
-                Send
+                {t('designer.chat.send')}
               </button>
             </>
           )}

@@ -1,4 +1,5 @@
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import {
   useAgentTriggerActivity,
@@ -11,6 +12,7 @@ import {
 import type {
   AgentRecord,
   AgentTriggerActivityRecord,
+  AgentTriggerDeliveryRecord,
   AgentTriggerRecord,
 } from '../../../lib/api-client'
 import { Pill } from '../../primitives/Pill'
@@ -28,6 +30,24 @@ import {
   getTriggerHealthMessage,
   getTriggerTone,
 } from '../triggers/trigger-presentation'
+
+const triggerStatusKey = (status: AgentTriggerRecord['status']): string => {
+  switch (status) {
+    case 'active': return 'triggerStatus.active'
+    case 'paused': return 'triggerStatus.paused'
+    case 'error': return 'triggerStatus.error'
+    case 'needs_reauthorization': return 'triggerStatus.needs_reauthorization'
+  }
+}
+
+const deliveryStatusKey = (status: AgentTriggerDeliveryRecord['status']): string => {
+  switch (status) {
+    case 'delivered': return 'deliveryStatus.delivered'
+    case 'failed': return 'deliveryStatus.failed'
+    case 'pending': return 'deliveryStatus.pending'
+    default: return 'deliveryStatus.pending'
+  }
+}
 
 type AgentTriggerPanelProps = {
   agent: AgentRecord
@@ -53,6 +73,7 @@ const TriggerRow = ({
   onResume: (triggerId: string) => void
   trigger: AgentTriggerRecord
 }) => {
+  const { t } = useTranslation('agents')
   const { data: history = [] } = useTriggerHistory(trigger.id, 3)
   const healthMessage =
     trigger.status === 'error' || trigger.status === 'needs_reauthorization'
@@ -74,7 +95,7 @@ const TriggerRow = ({
               >
                 {trigger.name ?? trigger.type}
               </Link>
-              <Pill tone={getTriggerTone(trigger.status)}>{trigger.status}</Pill>
+              <Pill tone={getTriggerTone(trigger.status)}>{t(triggerStatusKey(trigger.status))}</Pill>
               {/* Configuration state and run state are two different answers —
                   a paused trigger can still have a run finishing — so they are
                   two chips, never one merged word. */}
@@ -91,9 +112,9 @@ const TriggerRow = ({
             <div className="mt-2 grid gap-1 text-xs text-[color:var(--tx3)]">
               <div>{getScheduleSummary(trigger)}</div>
               {trigger.status === 'active' ? (
-                <div>Next run: {formatTimestamp(trigger.nextRunAt)}</div>
+                <div>{t('triggers.nextRun', { time: formatTimestamp(trigger.nextRunAt) })}</div>
               ) : null}
-              <div>Last fired: {formatTimestamp(trigger.lastFiredAt)}</div>
+              <div>{t('triggers.lastFired', { time: formatTimestamp(trigger.lastFiredAt) })}</div>
             </div>
           </div>
         </div>
@@ -105,7 +126,7 @@ const TriggerRow = ({
               onClick={() => onFire(trigger)}
               type="button"
             >
-              Run now
+              {t('triggers.runNow')}
             </button>
           ) : null}
           {trigger.status === 'paused' || trigger.status === 'error' ? (
@@ -114,7 +135,7 @@ const TriggerRow = ({
               onClick={() => onResume(trigger.id)}
               type="button"
             >
-              Resume
+              {t('triggers.resume')}
             </button>
           ) : trigger.status === 'active' ? (
             <button
@@ -122,17 +143,17 @@ const TriggerRow = ({
               onClick={() => onPause(trigger.id)}
               type="button"
             >
-              Pause
+              {t('triggers.pause')}
             </button>
           ) : null}
         </div>
       </div>
 
       <div className="mt-4">
-        <SectionLabel>Recent deliveries</SectionLabel>
+        <SectionLabel>{t('triggers.recentDeliveries')}</SectionLabel>
         <div className="mt-2 grid gap-2">
           {history.length === 0 ? (
-            <div className="text-sm text-[color:var(--tx3)]">No deliveries yet</div>
+            <div className="text-sm text-[color:var(--tx3)]">{t('triggers.noDeliveries')}</div>
           ) : (
             history.map((delivery) => (
               <div
@@ -141,15 +162,15 @@ const TriggerRow = ({
               >
                 <div className="flex items-center justify-between gap-3">
                   <Pill tone={delivery.status === 'failed' ? 'danger' : 'muted'}>
-                    {delivery.status}
+                    {t(deliveryStatusKey(delivery.status))}
                   </Pill>
                   <span className="text-xs text-[color:var(--tx3)]">
                     {formatTimestamp(delivery.createdAt)}
                   </span>
                 </div>
                 <div className="mt-1 text-xs text-[color:var(--tx2)]">
-                  {delivery.source ?? 'manual'}
-                  {delivery.runId ? ` · run ${delivery.runId.slice(0, 8)}` : ''}
+                  {delivery.source ?? t('triggers.manual')}
+                  {delivery.runId ? ` · ${t('triggers.run', { runId: delivery.runId.slice(0, 8) })}` : ''}
                 </div>
               </div>
             ))
@@ -160,7 +181,10 @@ const TriggerRow = ({
   )
 }
 
-export const AgentTriggerPanel = ({ agent, title = 'Triggers' }: AgentTriggerPanelProps) => {
+export const AgentTriggerPanel = ({ agent, title }: AgentTriggerPanelProps) => {
+  const { t } = useTranslation('agents')
+  useTranslation('triggers')
+  const sectionTitle = title ?? t('triggers.title')
   const navigate = useNavigate()
   const isOwner = useIsOwner()
   const { data: triggers = [] } = useAgentTriggers(agent.id, isOwner)
@@ -172,8 +196,8 @@ export const AgentTriggerPanel = ({ agent, title = 'Triggers' }: AgentTriggerPan
   if (!isOwner) {
     return (
       <section className="admin-card p-4">
-        <SectionLabel>{title}</SectionLabel>
-        <div className="mt-3 text-sm text-[color:var(--tx3)]">Owner access required.</div>
+        <SectionLabel>{sectionTitle}</SectionLabel>
+        <div className="mt-3 text-sm text-[color:var(--tx3)]">{t('triggers.ownerAccessRequired')}</div>
       </section>
     )
   }
@@ -184,9 +208,9 @@ export const AgentTriggerPanel = ({ agent, title = 'Triggers' }: AgentTriggerPan
     <section className="grid gap-6" data-testid="agent-trigger-panel">
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[color:var(--sep)] pb-3">
         <div>
-          <SectionLabel>{title}</SectionLabel>
+          <SectionLabel>{sectionTitle}</SectionLabel>
           <div className="mt-1 text-sm text-[color:var(--tx2)]">
-            Automatic activation and manual fire controls for this agent.
+            {t('triggers.description')}
           </div>
         </div>
         {/* The doorway, present whether or not this agent already has
@@ -196,7 +220,7 @@ export const AgentTriggerPanel = ({ agent, title = 'Triggers' }: AgentTriggerPan
             so the Triggers page opens its create form already pointed here
             rather than at a list to hunt through. */}
         <div className="flex items-center gap-3">
-          <span className="text-xs text-[color:var(--tx3)]">{triggers.length} configured</span>
+          <span className="text-xs text-[color:var(--tx3)]">{t('triggers.configuredCount', { count: triggers.length })}</span>
           <button
             className="admin-button admin-button-primary"
             data-testid="agent-trigger-create"
@@ -204,14 +228,14 @@ export const AgentTriggerPanel = ({ agent, title = 'Triggers' }: AgentTriggerPan
               void navigate(`/agents/triggers?create=${encodeURIComponent(agent.id)}`)}
             type="button"
           >
-            New trigger
+            {t('triggers.new')}
           </button>
         </div>
       </div>
 
       {groups.length === 0 ? (
         <EmptyState>
-          Nothing runs automatically for {agent.name} yet.
+          {t('triggers.empty', { name: agent.name })}
         </EmptyState>
       ) : (
         groups.map((group) => (

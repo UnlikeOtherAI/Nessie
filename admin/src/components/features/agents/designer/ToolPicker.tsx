@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type {
   DesignerToolCatalogQuery,
   DesignerToolGroup,
@@ -59,6 +60,7 @@ const ToolGroupSection = ({
   readOnly,
   toolState,
 }: ToolGroupSectionProps) => {
+  const { t } = useTranslation('agents')
   const [open, setOpen] = useState(false)
   const enabledCount = group.tools.filter((tool) => isToolEnabled(tool, toolState)).length
   // A search result is not a section a person opened, so it expands without
@@ -100,7 +102,7 @@ const ToolGroupSection = ({
           </span>
         </div>
         <span className="text-xs text-[color:var(--tx3)]">
-          {enabledCount}/{group.tools.length} enabled
+          {t('designer.tools.enabledCount', { enabled: enabledCount, total: group.tools.length })}
         </span>
       </button>
 
@@ -130,8 +132,8 @@ const ToolGroupSection = ({
                   disabled={readOnly}
                   label={
                     readOnly
-                      ? `${tool.label} is ${enabled ? 'enabled' : 'off'}`
-                      : `${enabled ? 'Disable' : 'Enable'} ${tool.label}`
+                      ? t(enabled ? 'designer.tools.enabled' : 'designer.tools.disabled', { name: tool.label })
+                      : t(enabled ? 'designer.tools.disable' : 'designer.tools.enable', { name: tool.label })
                   }
                   onChange={(next) => onToggle(tool.key, next)}
                 />
@@ -151,6 +153,7 @@ export const ToolPicker = ({
   readOnly = false,
   toolState,
 }: ToolPickerProps) => {
+  const { t } = useTranslation('agents')
   const [search, setSearch] = useState('')
   const normalizedQuery = search.trim().toLowerCase()
 
@@ -165,10 +168,10 @@ export const ToolPicker = ({
   return (
     <QueryState
       className="py-4"
-      emptyLabel="No tools are registered for this organisation yet."
-      errorLabel="Tools could not be loaded."
+      emptyLabel={t('designer.tools.noneRegistered')}
+      errorLabel={t('designer.tools.loadFailed')}
       isEmpty={groups.length === 0}
-      loadingLabel="Loading tools…"
+      loadingLabel={t('designer.tools.loading')}
       query={query}
     >
       {() => (
@@ -177,13 +180,13 @@ export const ToolPicker = ({
             autoComplete="off"
             className="admin-input"
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search tools…"
+            placeholder={t('designer.tools.search')}
             type="search"
             value={search}
           />
           {visibleGroups.length === 0 ? (
             <div className="py-4 text-center text-sm text-[color:var(--tx3)]">
-              No tools match “{search.trim()}”.
+              {t('designer.tools.noMatches', { query: search.trim() })}
             </div>
           ) : (
             visibleGroups.map((group) => (

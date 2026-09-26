@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   useGenerateAgentAvatar,
   useUpdateAgentAvatar,
@@ -28,6 +29,7 @@ export const useAgentAvatarChanges = (
   agentId: string,
   avatarContext?: AgentAvatarContext,
 ) => {
+  const { t } = useTranslation('agents')
   const { token } = useAuthSession()
   const updateAvatar = useUpdateAgentAvatar()
   const generateAvatar = useGenerateAgentAvatar()
@@ -47,7 +49,7 @@ export const useAgentAvatarChanges = (
         avatarAttachmentId: attachment.id,
       })
     } catch (uploadError) {
-      setError(messageFor(uploadError, 'Failed to save avatar'))
+      setError(messageFor(uploadError, t('avatar.saveFailed')))
       throw uploadError
     } finally {
       setUploading(false)
@@ -65,7 +67,7 @@ export const useAgentAvatarChanges = (
         instructions: instructions?.trim() || undefined,
       })
     } catch (generationError) {
-      setError(messageFor(generationError, 'Failed to generate a headshot'))
+      setError(messageFor(generationError, t('avatar.generateFailed')))
       return null
     }
   }
@@ -76,7 +78,7 @@ export const useAgentAvatarChanges = (
       await updateAvatar.mutateAsync({ agentId, ...generatedAvatar })
       return true
     } catch (replacementError) {
-      setError(messageFor(replacementError, 'Failed to replace avatar'))
+      setError(messageFor(replacementError, t('avatar.replaceFailed')))
       return false
     }
   }
@@ -86,7 +88,7 @@ export const useAgentAvatarChanges = (
     try {
       await updateAvatar.mutateAsync({ agentId, avatarAttachmentId: null })
     } catch (removeError) {
-      setError(messageFor(removeError, 'Failed to remove avatar'))
+      setError(messageFor(removeError, t('avatar.removeFailed')))
     }
   }
 

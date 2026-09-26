@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { UseQueryResult } from '@tanstack/react-query'
 import type { AgentTodoRecord, AgentTodoStepStatus, AgentTodoTemplateRecord } from '@nessie/schemas'
 
@@ -29,6 +30,7 @@ export const TodoInstances = ({
   query,
   templates,
 }: TodoInstancesProps) => {
+  const { t } = useTranslation('agents')
   const { me } = useAuthSession()
   const todos = query.data ?? []
   const isOwner = useIsOwner()
@@ -65,7 +67,7 @@ export const TodoInstances = ({
       {
         onError: (error) => pushToast({
           body: error.message,
-          title: 'Could not create to-do',
+          title: t('todos.createFailed'),
         }),
       },
     )
@@ -77,7 +79,7 @@ export const TodoInstances = ({
       {
         onError: (error) => pushToast({
           body: error.message,
-          title: 'Could not update step',
+          title: t('todos.updateStepFailed'),
         }),
       },
     )
@@ -89,7 +91,7 @@ export const TodoInstances = ({
       {
         onError: (error) => pushToast({
           body: error.message,
-          title: 'Could not cancel to-do',
+          title: t('todos.cancelFailed'),
         }),
       },
     )
@@ -99,7 +101,7 @@ export const TodoInstances = ({
     if (!runChannelId) return
     runTodo.mutate(
       { agentId: agent.id, channelId: runChannelId, todoId: todo.id },
-      { onError: (error) => pushToast({ body: error.message, title: 'Could not start to-do' }) },
+      { onError: (error) => pushToast({ body: error.message, title: t('todos.startFailed') }) },
     )
   }
 
@@ -107,34 +109,34 @@ export const TodoInstances = ({
     <section className="grid gap-4" data-testid="agent-todo-instances">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <SectionLabel>To-dos</SectionLabel>
+          <SectionLabel>{t('todos.title')}</SectionLabel>
           <p className="mt-1 text-sm leading-6 text-[color:var(--tx2)]">
-            Start an active template, then keep its checklist up to date here.
+            {t('todos.instances.description')}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {/* An empty picker reads as a broken control, so when the agent is
               bound nowhere the select says why instead of rendering blank. */}
           <select
-            aria-label="Channel for Run now"
+            aria-label={t('todos.instances.channelForRun')}
             className="admin-input min-w-48"
             disabled={runnableChannels.length === 0}
             onChange={(event) => setRunChannelId(event.target.value)}
             value={runChannelId}
           >
             {runnableChannels.length === 0 ? (
-              <option value="">No channel — bind this agent to one first</option>
+              <option value="">{t('todos.instances.noChannel')}</option>
             ) : null}
             {runnableChannels.map((channel) => <option key={channel.id} value={channel.id}>#{channel.label}</option>)}
           </select>
           <select
-            aria-label="Active template for a new to-do"
+            aria-label={t('todos.instances.templateForNewTodo')}
             className="admin-input min-w-48"
             disabled={activeTemplates.length === 0}
             onChange={(event) => setTemplateId(event.target.value)}
             value={templateId}
           >
-            {activeTemplates.length === 0 ? <option>No active templates</option> : null}
+            {activeTemplates.length === 0 ? <option>{t('todos.instances.noTemplates')}</option> : null}
             {activeTemplates.map((template) => <option key={template.id} value={template.id}>{template.name}</option>)}
           </select>
           <button
@@ -143,31 +145,30 @@ export const TodoInstances = ({
             onClick={create}
             type="button"
           >
-            {createTodo.isPending ? 'Creating…' : 'New to-do'}
+            {createTodo.isPending ? t('todos.instances.creating') : t('todos.instances.newTodo')}
           </button>
         </div>
       </div>
 
       {activeTemplates.length === 0 ? (
         <EmptyState>
-          No active templates are available. An organization owner can create one above,
-          then anyone who can see this agent can start it.
+          {t('todos.instances.noTemplatesAvailable')}
         </EmptyState>
       ) : null}
 
       <QueryState
         className="py-4"
-        emptyLabel="Choose an active template and create a to-do to begin tracking its checklist."
-        errorLabel="To-dos could not be loaded."
+        emptyLabel={t('todos.instances.empty')}
+        errorLabel={t('todos.loadFailed')}
         isEmpty={todos.length === 0}
-        loadingLabel="Loading to-dos…"
+        loadingLabel={t('todos.loading')}
         query={query}
       >
         {() => (
           <>
             {openTodos.length > 0 ? (
               <div className="grid gap-3">
-                <SectionLabel>Open to-dos</SectionLabel>
+                <SectionLabel>{t('todos.instances.open')}</SectionLabel>
                 {openTodos.map((todo) => (
                   <TodoInstanceCard
                     agent={agent}
@@ -185,7 +186,7 @@ export const TodoInstances = ({
 
             {recentTodos.length > 0 ? (
               <div className="grid gap-3">
-                <SectionLabel>Recent to-dos</SectionLabel>
+                <SectionLabel>{t('todos.instances.recent')}</SectionLabel>
                 {recentTodos.map((todo) => (
                   <TodoInstanceCard
                     agent={agent}
