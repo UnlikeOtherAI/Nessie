@@ -390,8 +390,8 @@ the [localization standard](localization.md).
   colour from the card (`currentColor`), never from the host's text tokens,
   which on a dark theme left pale type on white.
   The landing's sign-in link is `/login?launch=sso`: the PKCE verifier is
-  minted on the admin origin, so the landing hands off and the admin starts
-  the provider flow at once.
+  minted on the admin origin. The landing hands off to the admin sign-in
+  screen, where a person can choose a language before opening the provider.
   The landing has content after the doorway, so it renders the surface with
   `flow`: the document scrolls past the card (the page is at least the
   viewport, not exactly it, and the column no longer scrolls inside the card).

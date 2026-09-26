@@ -18,7 +18,7 @@ import { syncUoaProductAccountLinks } from '../services/integrations.js'
 import { attemptPersonalAssistantAvatar } from '../services/personal-assistant-avatar.js'
 import { ensureSystemAgentsForMember } from '../services/system-agents-bootstrap.js'
 import { confirmUoaDirectServiceAccess } from '../services/uoa-billing-client.js'
-import { readUoaLocale } from '../services/uoa-session.js'
+import { readUoaLocale, writeUoaLocale } from '../services/uoa-session.js'
 import { loadSessionUserById } from '../services/users.js'
 import { guardAuthRequest, rateLimitFor } from './auth-rate-limit.js'
 import {
@@ -86,6 +86,10 @@ export const registerAuthLoginRoute = (
     // at the top, before any password verification or upstream path runs.
     let recoveryClaims: SessionTokenClaims | null = null
     if (body.expectedTeam) {
+      if (body.locale) {
+        rejectTeamRecovery(reply)
+        return reply
+      }
       const isUoaExchange = Boolean(
         body.providerId === 'uoa'
         && body.code
@@ -157,16 +161,7 @@ export const registerAuthLoginRoute = (
         const { identity } = exchange
         const uoaSession = provider.type === 'uoa' ? exchange.uoaSession : undefined
         let uoaLocale: UserPreferences['language']
-        if (uoaSession) {
-          try {
-            const savedLocale = await readUoaLocale(uoaSession.accessToken)
-            const parsedLocale = UserPreferencesSchema.shape.language.safeParse(savedLocale)
-            if (parsedLocale.success) uoaLocale = parsedLocale.data
-          } catch {
-            // UOA settings are optional; login remains available if the
-            // settings store is temporarily unreachable.
-          }
-        }
+        let localeWriteFailed = false
         if (provider.type === 'uoa' && !uoaSession) {
           throw new Error('UnlikeOtherAI did not return a renewable session proof.')
         }
@@ -421,12 +416,36 @@ export const registerAuthLoginRoute = (
         const me = MeResponseSchema.parse(
           await buildMeResponse(prisma, sessionUser, session.claims, config),
         )
+        if (uoaSession) {
+          // Save the pre-login choice only after the identity and team have
+          // passed every login guard. A rejected callback must not mutate
+          // the person's ecosystem-wide setting.
+          if (body.locale) {
+            try {
+              await writeUoaLocale(uoaSession.accessToken, body.locale)
+              uoaLocale = body.locale
+            } catch {
+              localeWriteFailed = true
+            }
+          }
+          if (!uoaLocale) {
+            try {
+              const savedLocale = await readUoaLocale(uoaSession.accessToken)
+              const parsedLocale = UserPreferencesSchema.shape.language.safeParse(savedLocale)
+              if (parsedLocale.success) uoaLocale = parsedLocale.data
+            } catch {
+              // A failed settings read must not prevent sign-in. The staged
+              // cookie lets the signed-in client retry a failed write.
+            }
+          }
+        }
         if (uoaLocale) {
           me.user.preferences = { ...(me.user.preferences ?? {}), language: uoaLocale }
         }
         return createApiResponse({
           token: session.token,
           me,
+          ...(localeWriteFailed ? { localeWriteFailed: true } : {}),
         })
       } catch (error) {
         if (error instanceof UoaSubjectConflictError) {

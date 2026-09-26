@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type {
   BillingCreditsManagerV1,
   BillingCreditsMemberV1,
@@ -28,17 +29,21 @@ const ManagerServiceBreakdown = ({
   credits,
 }: {
   credits: BillingCreditsManagerV1
-}) => (
+}) => {
+  const { t } = useTranslation('billing')
+  return (
   <div>
-    <h2 className="text-[17px] font-semibold text-[color:var(--tx)]">Credits used by service</h2>
+    <h2 className="text-[17px] font-semibold text-[color:var(--tx)]">{t('credits.usedByService')}</h2>
     {credits.credit_summary.consumed_breakdown.length === 0 ? (
-      <p className="mt-3 text-sm text-[color:var(--tx2)]">No credits used in this period.</p>
+      <p className="mt-3 text-sm text-[color:var(--tx2)]">{t('credits.noneUsed')}</p>
     ) : (
       <FlatList>
         {credits.credit_summary.consumed_breakdown.map((item) => (
           <Row
             key={item.service.id}
-            subtitle={`${item.users.length} attributed user${item.users.length === 1 ? '' : 's'} · ${item.unattributed_credits_consumed.display} unattributed`}
+            subtitle={t('credits.managerAttribution', {
+              users: item.users.length, unattributed: item.unattributed_credits_consumed.display,
+            })}
             title={item.service.name}
             trailing={<span className="text-[color:var(--tx)]">{item.credits_consumed.display}</span>}
           >
@@ -57,23 +62,30 @@ const ManagerServiceBreakdown = ({
       </FlatList>
     )}
   </div>
-)
+  )
+}
 
 const MemberServiceBreakdown = ({
   credits,
 }: {
   credits: BillingCreditsMemberV1
-}) => (
+}) => {
+  const { t } = useTranslation('billing')
+  return (
   <div>
-    <h2 className="text-[17px] font-semibold text-[color:var(--tx)]">Credits used by service</h2>
+    <h2 className="text-[17px] font-semibold text-[color:var(--tx)]">{t('credits.usedByService')}</h2>
     {credits.credit_summary.consumed_breakdown.length === 0 ? (
-      <p className="mt-3 text-sm text-[color:var(--tx2)]">No credits used in this period.</p>
+      <p className="mt-3 text-sm text-[color:var(--tx2)]">{t('credits.noneUsed')}</p>
     ) : (
       <FlatList>
         {credits.credit_summary.consumed_breakdown.map((item) => (
           <Row
             key={item.service.id}
-            subtitle={`${item.viewer_credits_consumed.display} yours · ${item.other_team_members_credits_consumed.display} other members · ${item.unattributed_credits_consumed.display} unattributed`}
+            subtitle={t('credits.memberAttribution', {
+              yours: item.viewer_credits_consumed.display,
+              others: item.other_team_members_credits_consumed.display,
+              unattributed: item.unattributed_credits_consumed.display,
+            })}
             title={item.service.name}
             trailing={<span className="text-[color:var(--tx)]">{item.credits_consumed.display}</span>}
           />
@@ -81,24 +93,27 @@ const MemberServiceBreakdown = ({
       </FlatList>
     )}
   </div>
-)
+  )
+}
 
 const ServiceBreakdown = ({ credits }: { credits: BillingCreditsV1 }) =>
   isManagerCredits(credits)
     ? <ManagerServiceBreakdown credits={credits} />
     : <MemberServiceBreakdown credits={credits} />
 
-const RecentActivity = ({ credits }: { credits: BillingCreditsV1 }) => (
+const RecentActivity = ({ credits }: { credits: BillingCreditsV1 }) => {
+  const { t, i18n } = useTranslation('billing')
+  return (
   <div>
-    <h2 className="text-[17px] font-semibold text-[color:var(--tx)]">Recent credit activity</h2>
+    <h2 className="text-[17px] font-semibold text-[color:var(--tx)]">{t('credits.recentActivity')}</h2>
     {credits.recent_entries.length === 0 ? (
-      <p className="mt-3 text-sm text-[color:var(--tx2)]">No recent credit activity.</p>
+      <p className="mt-3 text-sm text-[color:var(--tx2)]">{t('credits.noRecentActivity')}</p>
     ) : (
       <FlatList>
         {credits.recent_entries.map((entry) => (
           <Row
             key={entry.id}
-            subtitle={`${entry.detail} · ${new Date(entry.occurred_at).toLocaleString()}`}
+            subtitle={`${entry.detail} · ${new Date(entry.occurred_at).toLocaleString(i18n.resolvedLanguage ?? 'en-GB')}`}
             title={entry.label}
             trailing={
               <div className="text-right text-sm">
@@ -106,7 +121,7 @@ const RecentActivity = ({ credits }: { credits: BillingCreditsV1 }) => (
                   {entry.direction === 'credit' ? '+' : '−'}{entry.credits.display}
                 </div>
                 <div className="mt-0.5 text-xs text-[color:var(--tx2)]">
-                  {entry.credit_balance_after.display} remaining
+                  {t('credits.remaining', { amount: entry.credit_balance_after.display })}
                 </div>
               </div>
             }
@@ -115,7 +130,8 @@ const RecentActivity = ({ credits }: { credits: BillingCreditsV1 }) => (
       </FlatList>
     )}
   </div>
-)
+  )
+}
 
 const AutoTopUpRow = ({
   credits,
@@ -124,15 +140,16 @@ const AutoTopUpRow = ({
   credits: BillingCreditsV1
   onOpen: () => void
 }) => {
+  const { t } = useTranslation('billing')
   if (!isManagerCredits(credits)) {
     return (
       <div className="mt-5 border-y border-[color:var(--sep)] py-4">
-        <div className="font-medium text-[color:var(--tx)]">Automatic top-up</div>
+        <div className="font-medium text-[color:var(--tx)]">{t('credits.autoTopUp')}</div>
         <div className="mt-0.5 text-sm text-[color:var(--tx2)]">
-          Payment method status: {credits.automatic_top_up.payment_method.status}
+          {t('credits.paymentStatus', { status: credits.automatic_top_up.payment_method.status })}
         </div>
         <p className="mt-1 text-xs text-[color:var(--tx2)]">
-          Detailed automatic top-up settings are managed by billing managers.
+          {t('credits.autoTopUpManagerOnly')}
         </p>
       </div>
     )
@@ -162,7 +179,9 @@ const BalanceActions = ({
   credits: BillingCreditsV1
   onBuyCredits: () => void
   onViewStatement?: () => void
-}) => (
+}) => {
+  const { t } = useTranslation('billing')
+  return (
   <div className="flex flex-none gap-2.5">
     {onViewStatement && (
       <button
@@ -170,7 +189,7 @@ const BalanceActions = ({
         onClick={onViewStatement}
         type="button"
       >
-        View statement
+        {t('credits.viewStatement')}
       </button>
     )}
     {isManagerCredits(credits) && credits.capabilities.can_top_up && (
@@ -179,11 +198,12 @@ const BalanceActions = ({
         onClick={onBuyCredits}
         type="button"
       >
-        Buy credits
+        {t('credits.buyCredits')}
       </button>
     )}
   </div>
-)
+  )
+}
 
 export const UoaBillingCreditsPanel = ({
   onViewStatement,
@@ -191,6 +211,7 @@ export const UoaBillingCreditsPanel = ({
   /** Omitted when the viewer's capability grant has no readable statement. */
   onViewStatement?: () => void
 } = {}) => {
+  const { t } = useTranslation('billing')
   const credits = useUoaBillingCredits()
   const data = credits.data
   const [buyCreditsOpen, setBuyCreditsOpen] = useState(false)
@@ -199,19 +220,19 @@ export const UoaBillingCreditsPanel = ({
   return (
     <section data-testid="uoa-billing-credits">
       <QueryState
-        errorLabel="Credits are unavailable."
-        loadingLabel="Loading team credits…"
+        errorLabel={t('credits.unavailable')}
+        loadingLabel={t('credits.loading')}
         query={credits}
       >
         {() => data && (
           <div className="grid gap-8">
             <div>
               <div className="mb-3.5 flex items-center gap-2.5">
-                <h2 className="text-[17px] font-semibold text-[color:var(--tx)]">Credits balance</h2>
+                <h2 className="text-[17px] font-semibold text-[color:var(--tx)]">{t('credits.balance')}</h2>
                 <Pill size="sm" tone="outline">
                   {data.viewer.role === 'billing_manager'
-                    ? 'Full team detail'
-                    : 'Your usage + team totals'}
+                    ? t('credits.fullTeamDetail')
+                    : t('credits.yourUsageTeamTotals')}
                 </Pill>
               </div>
               <div className="flex flex-wrap items-start justify-between gap-4">
@@ -229,9 +250,11 @@ export const UoaBillingCreditsPanel = ({
                     {data.credit_balance.description}
                   </p>
                   <p className="mt-2 text-sm text-[color:var(--tx3)]">
-                    {data.credit_summary.credits_added.display} added ·{' '}
-                    {data.credit_summary.credits_consumed.display} used ·{' '}
-                    {data.credit_summary.pending_credits.display} pending
+                    {t('credits.summary', {
+                      added: data.credit_summary.credits_added.display,
+                      used: data.credit_summary.credits_consumed.display,
+                      pending: data.credit_summary.pending_credits.display,
+                    })}
                   </p>
                 </div>
                 <BalanceActions

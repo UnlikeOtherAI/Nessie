@@ -1,5 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { UoaBillingCreditsPanel } from '../components/features/billing/UoaBillingCreditsPanel'
 import { UoaBillingRecurringAddonsPanel } from '../components/features/billing/UoaBillingRecurringAddonsPanel'
 import {
@@ -9,7 +10,6 @@ import {
 import { Notice } from '../components/primitives/Notice'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import {
-  getUoaBillingCheckoutReturnNotice,
   parseUoaBillingCheckoutReturn,
   UOA_BILLING_CHECKOUT_RETURN_PARAMETER,
 } from '../facades/billing/checkout-return'
@@ -23,6 +23,7 @@ import { useConsumedIntent } from '../navigation/intent'
 import { useAuthSession } from '../providers/AuthSessionProvider'
 
 export const TokenUsagePage = () => {
+  const { t } = useTranslation('billing')
   const { me } = useAuthSession()
   const billingCapability = useUoaBillingCapability()
   const queryClient = useQueryClient()
@@ -38,7 +39,11 @@ export const TokenUsagePage = () => {
   const checkoutIntent = useConsumedIntent(UOA_BILLING_CHECKOUT_RETURN_PARAMETER)
   const checkoutReturn = parseUoaBillingCheckoutReturn(checkoutIntent.value)
   const checkoutNotice = checkoutReturn
-    ? getUoaBillingCheckoutReturnNotice(checkoutReturn)
+    ? {
+      title: t('checkout.title'),
+      message: checkoutReturn === 'checkout_cancelled'
+        ? t('checkout.cancelled') : t('checkout.complete'),
+    }
     : null
 
   useEffect(() => {
@@ -67,7 +72,7 @@ export const TokenUsagePage = () => {
   if (!me) {
     return (
       <section className="flex h-full items-center justify-center text-[color:var(--tx3)]">
-        Sign in to view team credits
+        {t('signInRequired')}
       </section>
     )
   }
@@ -77,7 +82,7 @@ export const TokenUsagePage = () => {
       <ScreenHeader
         flowOwnsBack={view === 'statement'}
         onBack={view === 'statement' ? () => setView('usage') : undefined}
-        title={view === 'statement' ? 'Statement' : 'Credits & Billing'}
+        title={view === 'statement' ? t('statement.title') : t('title')}
       />
 
       <div className="min-h-0 flex-1 overflow-y-auto px-10 py-9">

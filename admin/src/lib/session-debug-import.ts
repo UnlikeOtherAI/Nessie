@@ -42,20 +42,6 @@ export class SessionDebugImportError extends Error {
 }
 
 /**
- * Whether the login screen should start SSO without a press: a provider
- * configured to auto-redirect, or the landing's `?launch=sso` hand-off. An
- * open session-import dialog always wins — the person is mid-task.
- */
-export const shouldStartAutomaticSignIn = (input: {
-  hasAutoRedirectProvider: boolean
-  launchRequested?: boolean
-  sessionImportOpen: boolean
-  unauthenticated: boolean
-}): boolean => input.unauthenticated
-  && (input.hasAutoRedirectProvider || Boolean(input.launchRequested))
-  && !input.sessionImportOpen
-
-/**
  * Extract the one credential the debug dump can actually transfer. Everything
  * else in the JSON is diagnostic and untrusted: never restore its storage,
  * cookies, decoded claims, user, or team context.

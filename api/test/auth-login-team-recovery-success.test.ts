@@ -182,3 +182,29 @@ test('same subject with a newer epoch and an email colliding with another local 
   assert.equal(payload.me.user.id, ALICE.id)
   assertNoEmailIdentityTraffic(spy)
 })
+
+test('ordinary UOA login saves the pre-login language before returning the session', async () => {
+  const upstream = stubAliceExchange()
+  const spy: MutationSpy = { calls: [], cookieIssued: false }
+  const app = await buildApp(spy)
+
+  const response = await recoveryExchange(app, { locale: 'cs' })
+
+  assert.equal(response.statusCode, 200)
+  assert.deepEqual(upstream.localeWrites, ['cs'])
+  assert.equal(response.json().data.me.user.preferences.language, 'cs')
+  assert.equal(response.json().data.localeWriteFailed, undefined)
+})
+
+test('a failed UOA locale write keeps login usable and reports the retry signal', async () => {
+  const upstream = stubAliceExchange()
+  upstream.localeWriteStatus = 503
+  const spy: MutationSpy = { calls: [], cookieIssued: false }
+  const app = await buildApp(spy)
+
+  const response = await recoveryExchange(app, { locale: 'fr' })
+
+  assert.equal(response.statusCode, 200)
+  assert.deepEqual(upstream.localeWrites, ['fr'])
+  assert.equal(response.json().data.localeWriteFailed, true)
+})

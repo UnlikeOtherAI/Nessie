@@ -1,0 +1,32 @@
+{
+  "title": "Créditos y facturación",
+  "signInRequired": "Inicia sesión para ver los créditos del equipo",
+  "checkout": {
+    "title": "Proceso de pago",
+    "cancelled": "Has vuelto del proceso de pago. Estamos actualizando los créditos del equipo y los datos de facturación; no se presupone ningún cambio.",
+    "complete": "Has vuelto del proceso de pago. Estamos actualizando los créditos del equipo y los datos de facturación para mostrar los cambios confirmados."
+  },
+  "statement": {
+    "title": "Extracto"
+  },
+  "credits": {
+    "usedByService": "Uso por servicio",
+    "noneUsed": "Todavía no se han usado créditos.",
+    "managerAttribution": "{{users}} usuarios · {{unattributed}} sin asignar",
+    "memberAttribution": "Tú: {{yours}} · Otros miembros: {{others}} · Sin asignar: {{unattributed}}",
+    "recentActivity": "Actividad reciente",
+    "noRecentActivity": "No hay movimientos recientes de créditos.",
+    "remaining": "Quedan {{amount}}",
+    "autoTopUp": "Recarga automática",
+    "paymentStatus": "Método de pago: {{status}}",
+    "autoTopUpManagerOnly": "Solo un responsable de facturación puede cambiar la recarga automática.",
+    "viewStatement": "Ver extracto",
+    "buyCredits": "Comprar créditos",
+    "unavailable": "Los créditos no están disponibles.",
+    "loading": "Cargando créditos…",
+    "balance": "Saldo de créditos",
+    "fullTeamDetail": "Detalles de todo el equipo",
+    "yourUsageTeamTotals": "Tu uso y los totales del equipo",
+    "summary": "{{added}} añadidos · {{used}} usados · {{pending}} pendientes"
+  }
+}

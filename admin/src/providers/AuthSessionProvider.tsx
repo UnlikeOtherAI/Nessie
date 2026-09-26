@@ -35,6 +35,7 @@ import { clearBlobCache } from '../lib/blob-cache'
 import { readCacheScope } from './read-cache-policy'
 import { useSessionReadCache } from './useSessionReadCache'
 import { getSessionClientType } from '../lib/session-client'
+import { clearPendingLanguage, readPendingLanguage } from '../i18n/locale-cookie'
 import {
   clearSessionIfCurrent,
   createImportedSessionApplyTracker,
@@ -399,7 +400,15 @@ export const AuthSessionProvider = ({ children }: PropsWithChildren) => {
   }, [importedApplyTracker, sessionMutations])
 
   const login = useCallback(async (input: LoginInput): Promise<void> => {
-    await sessionMutations.run(() => authApi.login(input))
+    const stagedLanguage = readPendingLanguage()
+    const request = 'providerId' in input && input.providerId === 'uoa' && stagedLanguage
+      ? { ...input, locale: stagedLanguage }
+      : input
+    const payload = await sessionMutations.run(() => authApi.login(request))
+    if (stagedLanguage && 'providerId' in input && input.providerId === 'uoa'
+      && !payload.localeWriteFailed && readPendingLanguage() === stagedLanguage) {
+      clearPendingLanguage()
+    }
     ambientRefreshGate.reopen()
   }, [ambientRefreshGate, sessionMutations])
 

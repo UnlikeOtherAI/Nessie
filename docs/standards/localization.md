@@ -16,6 +16,16 @@ For a deployment without UOA, the account-level choice remains
 through `PATCH /api/auth/me/preferences`. `nessie.language` in local storage
 is only a first-paint hint and is refreshed from the authenticated account
 preference. The root document's `lang` attribute follows the active language.
+The sign-in screen offers the same seven-language picker before sending a
+person to SSO. A pre-login choice is staged in the 30-day, SameSite=Lax
+`nessie.pending_locale` cookie on the app origin and takes precedence over
+the local-storage first-paint hint. On UOA code exchange, Nessie writes the
+choice to UOA `global.locale` after verifying the login and before returning
+the session; the client clears the cookie after a successful write. If that
+write fails, the signed-in client retries and retains the cookie until UOA
+confirms it. A local login saves the staged choice through the preferences
+endpoint and clears the cookie after confirmation. The SSO provider's own
+pages are outside Nessie's localization surface.
 Native wrappers receive the same selected code in the
 existing `nessie:account` WebView message as `language: '<language-code>'`
 (for example, `language: 'en-GB'`); the message continues to include the

@@ -32,6 +32,7 @@ export type BootstrapInput = {
 export type ExternalLoginInput = {
   code: string
   codeVerifier: string
+  locale?: string
   providerId: string
   redirectUri: string
   theme?: string

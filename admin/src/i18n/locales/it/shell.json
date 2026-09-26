@@ -2,8 +2,8 @@
   "navigation": {
     "channels": "Canali",
     "projects": "Progetti",
-    "knowledge": "Conoscenze",
-    "admin": "Amministrazione",
+    "knowledge": "Sapere",
+    "admin": "Admin",
     "search": "Cerca",
     "main": "Navigazione principale",
     "title": "Navigazione"
@@ -13,7 +13,7 @@
     "turnOn": "Attiva la modalità concentrazione",
     "resumeDescription": "Riattiva notifiche e segnali di attenzione.",
     "pauseDescription": "Sospendi le notifiche e riduci le evidenziazioni.",
-    "label": "Concentrazione"
+    "label": "Focus"
   },
   "sidebar": {
     "threads": "Conversazioni",
