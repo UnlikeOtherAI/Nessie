@@ -263,5 +263,296 @@
     "editWarning": "Uložení pozastaví přístup ke strojům osoby {{author}}, dokud ho znovu nepotvrdí.",
     "savedPaused": "Uloženo. Přístup ke strojům osoby {{author}} je pozastaven, dokud ho znovu nepotvrdí; rozpracované úkoly na něj počkají.",
     "savedLive": "Uloženo. Přístup ke strojům zůstává zapnutý: snížení limitu nevyžaduje nové potvrzení."
+  },
+  "ticket": {
+    "board": "Panel",
+    "noBoard": "Projekt tohoto kanálu zatím nemá panel",
+    "startWorkHint": "Agent začne pracovat, když osoba s právem upravovat panel přesune úkol do některého z těchto sloupců. Přesun agentem, tokenem API ani propojeným panelem práci nikdy nespustí.",
+    "startWorkTitle": "Zahájit práci při přesunu úkolu do",
+    "endsWorkCannotStart": "Ukončuje práci, proto ji nemůže zahájit",
+    "noStartColumn": "Není vybrán žádný sloupec: tento spouštěč pouze sleduje práci a žádnou nezahajuje.",
+    "assignSwitch": "Při zahájení práce přiřadit úkol agentovi",
+    "assignDescription": "Při zahájení práce přiřadit nepřiřazený úkol agentovi",
+    "wakeHint": "Pouze dokud práce probíhá, a jen při změnách od osoby, která smí upravovat panel.",
+    "wakeTitle": "Probudit agenta při",
+    "sourceEventsDescription": "Změna na propojeném panelu nikdy práci nezahájí ani neobnoví. Při zapnutí může probudit již probíhající práci; její text bude agentovi označen jako nedůvěryhodný.",
+    "sourceEvents": "Také při vlastních změnách propojeného panelu",
+    "mirroredBoards": "Tento panel zrcadlí {{providers}}. Přesun úkolu tam práci zde nikdy nezahájí; to dokáže pouze osoba, která jej přesune na tomto panelu.",
+    "endWorkHint": "Platforma ukončí práci současně s přesunem bez ohledu na to, kdo ho provedl.",
+    "endWorkTitle": "Ukončit práci při přesunu úkolu do",
+    "anyTodoColumn": "Libovolný sloupec K provedení",
+    "anyDoneColumn": "Libovolný sloupec Hotovo",
+    "limitsTitle": "Limity",
+    "wakesPerTicket": "Probuzení na úkol",
+    "startsPerDay": "Zahájené úkoly za den",
+    "limitsHelp": "Po vyčerpání počtu probuzení práce skončí. Osoba ji restartuje přesunem úkolu mimo počáteční sloupec a zpět.",
+    "waitingMachineHours": "Čekání na offline počítač (hodiny)",
+    "waitingMachineHelp": "Práce pozastavená kvůli offline počítači se obnoví po připojení. Po uplynutí této doby se zařadí do fronty na jiný počítač s příslušným přístupem, kde začne nová relace kódování.",
+    "quietWakeHint": "Bezpečnostní pojistka pro práci, kterou nic jiného neprobudí: třeba dokončení CI poté, co agent zapomněl nastavit připomenutí.",
+    "quietWakeTitle": "Tiché probuzení",
+    "quietWakeSwitch": "Probudit agenta, když práce utichne",
+    "quietMinutes": "Minuty ticha",
+    "quietWakeOnHelp": "Probíhající práce bez připomenutí, čekající otázky i probuzení se po této době zkontroluje. Každé tiché probuzení se počítá do limitu úkolu.",
+    "quietWakeOffHelp": "Vypnuto: na práci, kterou agent zapomene zkontrolovat, se čeká až do změny úkolu osobou.",
+    "categories": {
+      "todo": "K provedení",
+      "in_progress": "Probíhá",
+      "review": "Kontrola",
+      "done": "Hotovo"
+    },
+    "followKinds": {
+      "comment": "Komentář",
+      "description": "Upravený popis",
+      "moved": "Přesun do jiného sloupce",
+      "thread_message": "Zpráva ve vlákně práce",
+      "document": "Úprava souvisejícího dokumentu",
+      "priority": "Změna priority",
+      "labels": "Změněné štítky",
+      "assignee": "Změna přiřazení"
+    },
+    "instructions": {
+      "hint": "Při každém probuzení se zobrazí první část a poté část odpovídající důvodu probuzení.",
+      "title": "Pokyny",
+      "moreSections": "Další části",
+      "fillExamples": "Doplnit prázdné části ukázkou",
+      "labels": {
+        "general": "Při každém probuzení",
+        "onPickup": "Při zahájení práce",
+        "onTicketChanged": "Při změně úkolu",
+        "onReminder": "Při připomenutí",
+        "onSessionTurnEnded": "Když relace kódování ukončí tah",
+        "onQueued": "Když úkol čeká"
+      },
+      "hints": {
+        "general": "Co má agent dělat s každým úkolem. Zobrazí se při každém probuzení jako první.",
+        "onPickup": "Přidáno, když osoba zahájí práci na úkolu.",
+        "onTicketChanged": "Přidáno při komentáři, úpravě, přesunu nebo zprávě ve vlákně práce.",
+        "onReminder": "Přidáno při připomenutí nastaveném agentem nebo při probuzení, když nebylo nic dalšího naplánováno.",
+        "onSessionTurnEnded": "Přidáno, když relace kódování pracující na úkolu ukončí tah.",
+        "onQueued": "Přidáno, když úkol musí čekat ve frontě."
+      },
+      "examples": {
+        "general": "Přečti úkol, komentáře a dokumenty. Udržuj úkol aktuální pomocí krátkých komentářů.",
+        "onPickup": "Okomentuj plán úkolu. Pokud něco není jasné, zeptej se v komentáři a počkej na odpověď.",
+        "onTicketChanged": "Přečti si, co se změnilo. Pokud se změnil plán, vysvětli to v komentáři."
+      }
+    },
+    "errors": {
+      "board": "Vyber panel, na jehož úkolech bude tento spouštěč pracovat.",
+      "instructions": "Popiš, co má agent dělat s každým úkolem; zobrazí se při každém probuzení.",
+      "limits": "Každý limit musí být celé číslo od 1 do {{max}}.",
+      "quietWake": "Tiché probuzení musí být vypnuto nebo celé číslo minut od {{min}} do {{max}}.",
+      "waitingMachine": "Čekání na offline počítač musí být celé číslo hodin od {{min}} do {{max}}."
+    },
+    "facts": {
+      "configNeedsAttention": "Konfigurace tohoto spouštěče vyžaduje pozornost.",
+      "removedColumn": "odebraný sloupec",
+      "startsWork": "Zahajuje práci",
+      "starts": "Když osoba přesune úkol do {{columns}}",
+      "startsAndAssigns": "Když osoba přesune úkol do {{columns}}, přiřadí ho agentovi, pokud ho nikdo nemá",
+      "neverStarts": "Nikdy: tento spouštěč pouze sleduje práci",
+      "wakesOn": "Probouzí při",
+      "nothing": "nic",
+      "connectedBoard": "Propojený panel",
+      "connectedBoardWake": "Jeho vlastní změny probudí i živou práci a jsou označeny jako nedůvěryhodné",
+      "endsWork": "Ukončuje práci",
+      "ends": "Když úkol vstoupí do {{columns}}",
+      "never": "Nikdy",
+      "offlineMachine": "Offline počítač",
+      "waitingOneHour": "Práce čeká {{count}} hodinu na opětovné připojení počítače a pak přejde na jiný",
+      "waitingHours": "Práce čeká {{count}} hodin na opětovné připojení počítače a pak přejde na jiný",
+      "off": "Vypnuto",
+      "quietAfter": "Po {{count}} minutách bez naplánované události — připomenutí ani čekající otázky",
+      "unavailableBoard": "Název panelu není dostupný"
+    },
+    "delivery": {
+      "skipped": {
+        "agent_origin": "Přesun provedl agent; práci může zahájit osoba s právem upravovat panel.",
+        "token_origin": "Změna přes přihlašovací údaje API; práci může zahájit osoba s právem upravovat panel.",
+        "source_origin": "Změna na propojeném panelu; práci může zahájit osoba s právem upravovat panel.",
+        "system_origin": "Změnu provedla samotná Nessie, práce se proto nezahájila.",
+        "not_board_editor": "Změnu provedla osoba bez práva upravovat panel, práce se proto nezahájila.",
+        "own_agent_event": "Agent přesunul vlastní úkol, proto nebyl probuzen.",
+        "already_in_pickup_column": "Úkol už byl v počátečním sloupci, přesun tedy nic nezahájil.",
+        "priority_while_queued": "Úkol čeká ve frontě; změna priority pouze upravila její pořadí.",
+        "config_invalid": "Konfigurace spouštěče neuvádí panel nebo ji nelze načíst.",
+        "no_longer_applies": "Při opakování už nebylo možné zahájit ani probudit žádnou práci.",
+        "limit_wakes": "Úkol vyčerpal povolený počet probuzení, práce se zastavila. Pro pokračování ho přesuňte mimo počáteční sloupec a zpět.",
+        "limit_starts": "Spouštěč už dnes zahájil maximální počet úkolů. Zkuste to znovu později přesunem mimo počáteční sloupec a zpět.",
+        "left_pickup_column": "Úkol už opustil počáteční sloupec, práce se proto nezahájila ani neobnovila.",
+        "work_ended": "Práce na úkolu skončila, zpráva proto nikoho neprobudila. Pro nový začátek přesuňte úkol do počátečního sloupce.",
+        "not_followed": "Spouštěč nečte zprávy ve vlákně práce, proto zpráva nikoho neprobudila. Místo toho přidejte komentář k úkolu.",
+        "trigger_disabled": "Spouštěč úkolu je vypnutý, zpráva proto nikoho neprobudila.",
+        "trigger_failed": "Spouštěč nemohl zahájit práci a byl vypnut. Vlastník může zjistit důvod a opravit ho na stránce Spouštěče.",
+        "machine_offline": "Počítač pracující na úkolu je offline, agent proto nebyl probuzen. Práce bude pokračovat po připojení.",
+        "limit_hours": "Úkol vyčerpal povolený počet hodin práce, proto se zastavil. Pro pokračování ho přesuňte mimo počáteční sloupec a zpět.",
+        "limit_cost": "Úkol vyčerpal rozpočet přístupu k počítači, proto se práce zastavila. Pro pokračování ho přesuňte mimo počáteční sloupec a zpět."
+      },
+      "reentry": {
+        "agent_origin": "Přesun zpět provedl agent, práce se proto neobnovila. Obnovit ji může osoba s právem upravovat panel.",
+        "token_origin": "Přesun zpět proběhl přes přihlašovací údaje API, práce se proto neobnovila. Obnovit ji může osoba s právem upravovat panel.",
+        "source_origin": "Přesun zpět proběhl na propojeném panelu, práce se proto neobnovila. Obnovit ji může osoba s právem upravovat panel.",
+        "system_origin": "Přesun zpět provedla samotná Nessie, práce se proto neobnovila.",
+        "not_board_editor": "Přesun zpět provedla osoba bez práva upravovat panel, práce se proto neobnovila."
+      },
+      "wakeReasons": {
+        "pickup": "práce začala",
+        "dequeued": "přišla na řadu",
+        "queued": "zařazena do fronty",
+        "ticket_commented": "komentář",
+        "ticket_description_changed": "upravený popis",
+        "ticket_priority_changed": "změněná priorita",
+        "ticket_labels_changed": "změněné štítky",
+        "ticket_assignee_changed": "změněné přiřazení",
+        "ticket_moved": "přesun",
+        "thread_message": "zpráva ve vlákně práce",
+        "document_changed": "upravený dokument",
+        "session_turn_ended": "relace kódování ukončila tah",
+        "session_interrupted": "relace kódování byla přerušena",
+        "session_failed": "relace kódování selhala",
+        "session_closed": "relace kódování se ukončila",
+        "reminder": "připomenutí",
+        "quiet": "nic dalšího nebylo naplánováno",
+        "machine_back_online": "počítač se znovu připojil"
+      },
+      "machineRefusal": {
+        "policy_not_live": "Spuštění bez počítače: přístup počítače pro tento spouštěč už není aktivní.",
+        "terms_changed": "Spuštění bez počítače: schválené nastavení spouštěče nebo počítače se změnilo.",
+        "author_unavailable": "Spuštění bez počítače: nelze ověřit, že vlastník může tyto počítače poskytnout.",
+        "machine_unavailable": "Spuštění bez počítače: počítač je offline nebo už nenabízí nástroje pro kódování.",
+        "channel_unavailable": "Spuštění bez počítače: vlákno práce už není ve veřejném kanálu projektu, ke kterému má agent přístup.",
+        "not_this_work": "Spuštění bez počítače: běh neodpovídal na probuzení tohoto úkolu.",
+        "limit_reached": "Spuštění bez počítače: práce na úkolu dosáhla limitu.",
+        "ticket_not_in_flow": "Spuštění bez počítače: úkol opustil panel spouštěče nebo přešel do sloupce ukončujícího práci.",
+        "bind_failed": "Spuštění bez počítače: počítač se tentokrát nepodařilo kontaktovat."
+      },
+      "sessionSkip": {
+        "waiting_for_input": "Tah relace kódování skončil, ale agent už úkol přečetl, relace se ukončila či opustila úkol, nebo práce nebyla aktivní.",
+        "interrupted": "Relace kódování byla přerušena, ale už se ukončila či opustila úkol, nebo práce nebyla aktivní.",
+        "failed": "Relace kódování selhala, ale už se ukončila či opustila úkol, nebo práce nebyla aktivní.",
+        "closed": "Relace kódování se ukončila, sama ji zavřela, práce přešla na jiný počítač nebo nebyla aktivní."
+      },
+      "pickup": "Práce na úkolu byla zahájena.",
+      "reentryWake": "Úkol se vrátil do počátečního sloupce a jeho práce byla obnovena.",
+      "end": "Úkol vstoupil do ukončovacího sloupce; práce skončila a agent byl informován.",
+      "follow": "Agent byl probuzen: {{reason}}{{untrusted}}.",
+      "aChange": "změna",
+      "untrusted": ", označeno jako nedůvěryhodné"
+    }
+  },
+  "document": {
+    "space": "Prostor",
+    "noSpace": "Projekt tohoto kanálu zatím nemá prostor dokumentů",
+    "spaceAudienceHelp": "Každý, kdo může číst kanál, musí mít přístup i do sledovaného prostoru. Lze proto vybrat jen prostor pro projekt nebo organizaci.",
+    "folder": "Složka",
+    "wholeSpace": "Celý prostor",
+    "folderHelp": "Pouze stránky v této složce a jejích podsložkách.",
+    "pages": "Stránky",
+    "everyPageFolder": "Každá stránka ve složce",
+    "everyPageSpace": "Každá stránka v prostoru",
+    "unlistedPage": "Stránka není v seznamu",
+    "pagesHelp": "Nechte prázdné pro sledování všech stránek. Nejvýše {{max}}; pro více stránek sledujte složku.",
+    "watchLabel": "Sledovat štítek „{{label}}“",
+    "labels": "Štítky",
+    "anyLabel": "Libovolný štítek",
+    "labelsHelp": "Pouze stránky s alespoň jedním z těchto štítků.",
+    "spreadsheetHint": "Tabulka agenta neprobudí: její změny se ukládají průběžně po buňkách.",
+    "wakeTitle": "Probudit agenta při",
+    "kinds": {
+      "document": {
+        "label": "Dokumenty",
+        "description": "Stránky s formátovaným textem vytvořené v Nessie"
+      },
+      "file": {
+        "label": "Soubory",
+        "description": "Markdown a další nahrané soubory"
+      },
+      "both": "dokumenty a soubory"
+    },
+    "fireOnLabel": "Probudit při",
+    "fireOn": {
+      "save": "Každém uložení",
+      "publish": "Publikování"
+    },
+    "fireOnHint": {
+      "save": "Každá uložená verze agenta probudí. Uložení je zde záměrné; dokumenty se neupravují současně.",
+      "publish": "Probudí ho pouze nově publikovaná verze; uložení konceptu ne."
+    },
+    "includeAgentEdits": "Také při ukládání jiným agentem",
+    "includeAgentEditsHelp": "Vlastní uložení agenta ho neprobudí, takže se nezacyklí na vlastních změnách.",
+    "quietWindow": "Doba klidu (sekundy)",
+    "quietHelp": "{{window}} po prvním uložení. Každé uložení během této doby agenta probudí jednou a předá mu celou změnu.",
+    "instructions": "Pokyny",
+    "instructionsExample": "Pomocí kb_page_diff zjisti, co se změnilo. Pokud se změnila týmová dohoda, napiš do vlákna dokumentu jak a navrhni úpravu.",
+    "instructionsHelp": "Co má agent dělat při změně sledovaného dokumentu. Pokyny se zobrazí při každém probuzení; agent si změnu přečte sám a obsah dokumentu není součástí upozornění.",
+    "duration": {
+      "seconds": "{{count}} s",
+      "minutes": "{{count}} min",
+      "hours": "{{count}} h"
+    },
+    "scope": {
+      "pageOne": "{{count}} vybraná stránka",
+      "pageMany": "{{count}} vybrané stránky",
+      "folder": "{{kinds}} ve složce",
+      "space": "{{kinds}} v prostoru"
+    },
+    "summary": {
+      "labels": " se štítky {{labels}}",
+      "review": "Kontroluje změny: {{scope}} po každém {{action}}, jakmile nastane {{quiet}} klidu.",
+      "reviewWithLabels": "Kontroluje změny: {{scope}}{{labels}} po každém {{action}}, jakmile nastane {{quiet}} klidu."
+    },
+    "delivery": {
+      "version": "v{{version}}",
+      "versionRange": "v{{from}} → v{{to}}",
+      "coalesced": " ({{count}} uložení)",
+      "ticketWork": "Probudil práci na úkolu ke kontrole {{versions}}{{saves}}.",
+      "agentReview": "Probudil agenta ke kontrole {{versions}}{{saves}} ve vlákně dokumentu.",
+      "skipped": {
+        "agent_edits_only": "Dokument uložili pouze agenti, proto nebyl nikdo probuzen.",
+        "out_of_scope": "Dokument před koncem doby klidu opustil sledovaný rozsah, proto nebyl nikdo probuzen.",
+        "page_gone": "Dokument byl před koncem doby klidu smazán, proto nebyl nikdo probuzen.",
+        "access_lost": "Agent ztratil přístup k prostoru nebo je prostor pro kanál příliš úzký, proto byl spouštěč pozastaven.",
+        "page_not_readable": "Agent nemůže tento dokument číst, proto nebyl zkontrolován. Ostatní dokumenty se sledují dál.",
+        "wake_limit": "Dokument dosáhl denního limitu probuzení; příští kontrola zahrne tuto změnu i všechny následující.",
+        "config_invalid": "Konfiguraci spouštěče nelze načíst, proto nic nesleduje.",
+        "no_longer_applies": "Při opakování už tato změna nikoho neprobudila."
+      }
+    },
+    "facts": {
+      "configNeedsAttention": "Konfigurace tohoto spouštěče vyžaduje pozornost.",
+      "watches": "Sleduje",
+      "unreadablePage": "stránka, kterou nelze otevřít",
+      "removedPage": "odebraná stránka",
+      "unreadableSpace": "Prostor, který nelze otevřít",
+      "labelFilter": "Pouze stránky se štítky {{labels}}",
+      "watchSummary": "{{kinds}}; nikdy tabulky",
+      "wakesAgent": "Probouzí agenta",
+      "wakeSummary": "{{window}} po prvním {{action}}, jednou za každou změnu v tomto okně",
+      "agentEdits": "Změny agentů",
+      "otherAgentEdits": "Uložení jiného agenta jej probudí, vlastní ne",
+      "peopleEdits": "Probouzí jej pouze uložení lidí"
+    },
+    "errors": {
+      "kinds": "Vyberte, co agenta probudí: dokumenty, soubory nebo obojí.",
+      "pageLimit": "Vyberte nejvýše {{max}} stránek nebo sledujte jejich složku.",
+      "labelLimit": "Vyberte nejvýše {{max}} štítků.",
+      "quietWindow": "Doba klidu musí být celé číslo sekund od {{min}} do {{max}}.",
+      "instructions": "Popište, co má agent dělat při úpravě dokumentu; pokyny se zobrazí při každém probuzení."
+    },
+    "spaceRestriction": {
+      "restricted": "obsahuje omezené dokumenty",
+      "agentOwned": "je vlastním prostorem agenta",
+      "visibility": "mohou číst pouze {{audience}}"
+    },
+    "visibility": {
+      "owner": "vlastník",
+      "project": "členové projektu",
+      "organization": "členové organizace",
+      "private": "vlastník"
+    },
+    "action": {
+      "save": "uložení",
+      "publish": "publikování"
+    }
   }
 }

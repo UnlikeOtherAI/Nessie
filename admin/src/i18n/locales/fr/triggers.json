@@ -263,5 +263,296 @@
     "editWarning": "L’enregistrement met en pause l’accès aux machines de {{author}} jusqu’à sa nouvelle confirmation.",
     "savedPaused": "Enregistré. L’accès aux machines de {{author}} est en pause jusqu’à sa confirmation ; les tickets en cours l’attendent.",
     "savedLive": "Enregistré. L’accès aux machines reste actif : réduire une limite ne demande pas de nouvelle confirmation."
+  },
+  "ticket": {
+    "board": "Tableau",
+    "noBoard": "Le projet de ce canal ne possède pas encore de tableau",
+    "startWorkHint": "Une personne autorisée à modifier le tableau démarre le travail en déplaçant un ticket dans l’une de ces colonnes. Un déplacement par un agent, un jeton API ou un tableau connecté ne le démarre jamais.",
+    "startWorkTitle": "Démarrer le travail lorsqu’un ticket entre dans",
+    "endsWorkCannotStart": "Termine le travail et ne peut donc pas le démarrer",
+    "noStartColumn": "Aucune colonne de démarrage choisie : ce déclencheur suit le travail, mais n’en démarre aucun.",
+    "assignSwitch": "Attribuer le ticket à l’agent au démarrage du travail",
+    "assignDescription": "Attribuer à l’agent tout ticket non attribué au démarrage",
+    "wakeHint": "Uniquement pendant le travail actif et pour les modifications d’une personne autorisée à modifier le tableau.",
+    "wakeTitle": "Réveiller l’agent lors de",
+    "sourceEventsDescription": "Une modification du tableau connecté ne démarre ni ne reprend jamais le travail. Si cette option est activée, elle peut réveiller un travail déjà actif ; son texte est alors signalé comme non fiable à l’agent.",
+    "sourceEvents": "Réveiller aussi lors des modifications du tableau connecté",
+    "mirroredBoards": "Ce tableau reflète {{providers}}. Un ticket déplacé là-bas ne démarre jamais le travail ici ; seule une personne qui le déplace sur ce tableau peut le faire.",
+    "endWorkHint": "La plateforme termine le travail en même temps que le déplacement, quel qu’en soit l’auteur.",
+    "endWorkTitle": "Terminer le travail lorsqu’un ticket entre dans",
+    "anyTodoColumn": "N’importe quelle colonne À faire",
+    "anyDoneColumn": "N’importe quelle colonne Terminé",
+    "limitsTitle": "Limites",
+    "wakesPerTicket": "Réveils par ticket",
+    "startsPerDay": "Tickets démarrés par jour",
+    "limitsHelp": "Lorsque le ticket a épuisé ses réveils, le travail s’arrête. Une personne le redémarre en sortant le ticket d’une colonne de démarrage puis en l’y remettant.",
+    "waitingMachineHours": "Attente d’une machine hors ligne (heures)",
+    "waitingMachineHelp": "Le travail dont la machine est hors ligne est suspendu jusqu’à sa reconnexion. Après ce délai, il est mis en file pour une autre machine autorisée, où une nouvelle session de programmation démarre.",
+    "quietWakeHint": "Filet de sécurité pour le travail qu’aucun autre événement ne réveillera : par exemple, la fin de CI si l’agent a oublié de définir un rappel.",
+    "quietWakeTitle": "Réveil silencieux",
+    "quietWakeSwitch": "Réveiller l’agent lorsque le travail devient silencieux",
+    "quietMinutes": "Minutes de silence",
+    "quietWakeOnHelp": "Le travail actif sans rappel, question en attente ni autre réveil est vérifié après ce délai. Chaque réveil silencieux compte dans la limite du ticket.",
+    "quietWakeOffHelp": "Désactivé : le travail que l’agent oublie de vérifier attend qu’une personne modifie le ticket.",
+    "categories": {
+      "todo": "À faire",
+      "in_progress": "En cours",
+      "review": "Révision",
+      "done": "Terminé"
+    },
+    "followKinds": {
+      "comment": "Un commentaire",
+      "description": "Une description modifiée",
+      "moved": "Un déplacement vers une autre colonne",
+      "thread_message": "Un message dans son fil de travail",
+      "document": "Une modification d’un document associé",
+      "priority": "Une priorité modifiée",
+      "labels": "Des libellés modifiés",
+      "assignee": "Un responsable modifié"
+    },
+    "instructions": {
+      "hint": "Chaque réveil affiche d’abord la première section, puis celle correspondant à sa cause.",
+      "title": "Instructions",
+      "moreSections": "Autres sections",
+      "fillExamples": "Remplir les sections vides avec l’exemple",
+      "labels": {
+        "general": "À chaque réveil",
+        "onPickup": "Au démarrage du travail",
+        "onTicketChanged": "Lorsque le ticket change",
+        "onReminder": "Lorsqu’un rappel se déclenche",
+        "onSessionTurnEnded": "Lorsqu’une session de programmation termine un tour",
+        "onQueued": "Lorsque le ticket attend"
+      },
+      "hints": {
+        "general": "Ce que l’agent fait pour chaque ticket. Affiché en premier à chaque réveil.",
+        "onPickup": "Ajouté lorsqu’une personne démarre le travail sur un ticket.",
+        "onTicketChanged": "Ajouté pour un commentaire, une modification, un déplacement ou un message dans le fil de travail.",
+        "onReminder": "Ajouté lorsqu’un rappel défini par l’agent se déclenche, ou lorsqu’il est réveillé faute d’autre événement planifié.",
+        "onSessionTurnEnded": "Ajouté lorsqu’une session de programmation travaillant sur le ticket termine un tour.",
+        "onQueued": "Ajouté lorsque le ticket doit attendre son tour."
+      },
+      "examples": {
+        "general": "Lis le ticket, ses commentaires et ses documents. Tiens le ticket à jour avec de courts commentaires.",
+        "onPickup": "Commente un plan sur le ticket. Si quelque chose n’est pas clair, pose une question dans un commentaire et attends une réponse.",
+        "onTicketChanged": "Lis les changements. S’ils modifient le plan, explique comment dans un commentaire."
+      }
+    },
+    "errors": {
+      "board": "Choisissez le tableau sur lequel ce déclencheur agit.",
+      "instructions": "Indiquez ce que l’agent fait pour chaque ticket ; ce texte apparaît en premier à chaque réveil.",
+      "limits": "Chaque limite doit être un nombre entier entre 1 et {{max}}.",
+      "quietWake": "Le réveil silencieux doit être désactivé ou défini en minutes entières entre {{min}} et {{max}}.",
+      "waitingMachine": "L’attente d’une machine hors ligne doit être un nombre entier d’heures entre {{min}} et {{max}}."
+    },
+    "facts": {
+      "configNeedsAttention": "La configuration de ce déclencheur doit être vérifiée.",
+      "removedColumn": "une colonne supprimée",
+      "startsWork": "Démarre le travail",
+      "starts": "Lorsqu’une personne déplace un ticket vers {{columns}}",
+      "startsAndAssigns": "Lorsqu’une personne déplace un ticket vers {{columns}}, l’agent le reçoit s’il n’a pas déjà de responsable",
+      "neverStarts": "Jamais : ce déclencheur suit uniquement le travail",
+      "wakesOn": "Réveillé lors de",
+      "nothing": "rien",
+      "connectedBoard": "Tableau connecté",
+      "connectedBoardWake": "Ses propres modifications réveillent aussi le travail actif, avec un marqueur non fiable",
+      "endsWork": "Termine le travail",
+      "ends": "Lorsqu’un ticket entre dans {{columns}}",
+      "never": "Jamais",
+      "offlineMachine": "Machine hors ligne",
+      "waitingOneHour": "Le travail attend {{count}} heure que sa machine se reconnecte, puis passe à une autre",
+      "waitingHours": "Le travail attend {{count}} heures que sa machine se reconnecte, puis passe à une autre",
+      "off": "Désactivé",
+      "quietAfter": "Après {{count}} minutes sans tâche planifiée — aucun rappel ni question en attente",
+      "unavailableBoard": "Nom du tableau indisponible"
+    },
+    "delivery": {
+      "skipped": {
+        "agent_origin": "Déplacé par un agent ; une personne autorisée à modifier le tableau peut démarrer le travail.",
+        "token_origin": "Modifié via un identifiant API ; une personne autorisée à modifier le tableau peut démarrer le travail.",
+        "source_origin": "Modifié sur le tableau connecté ; une personne autorisée à modifier le tableau peut démarrer le travail.",
+        "system_origin": "Modifié par Nessie ; le travail n’a donc pas démarré.",
+        "not_board_editor": "Modifié par une personne sans droit de modifier le tableau ; le travail n’a donc pas démarré.",
+        "own_agent_event": "L’agent a déplacé son propre ticket et n’a donc pas été réveillé.",
+        "already_in_pickup_column": "Le ticket était déjà dans une colonne de démarrage ; le déplacement n’a rien démarré.",
+        "priority_while_queued": "Le ticket est en attente ; sa nouvelle priorité ne fait que réordonner la file.",
+        "config_invalid": "La configuration de ce déclencheur ne nomme aucun tableau ou n’est plus lisible.",
+        "no_longer_applies": "Lors de la nouvelle tentative, aucun travail ne pouvait plus démarrer ni être réveillé.",
+        "limit_wakes": "Le ticket a épuisé ses réveils autorisés ; le travail s’est arrêté. Pour continuer, sortez le ticket d’une colonne de démarrage puis remettez-le.",
+        "limit_starts": "Ce déclencheur a déjà démarré le nombre maximal de tickets aujourd’hui. Réessayez plus tard en sortant le ticket d’une colonne de démarrage puis en l’y remettant.",
+        "left_pickup_column": "Le ticket avait déjà quitté la colonne de démarrage ; le travail n’a pas commencé ou repris.",
+        "work_ended": "Le travail de ce ticket est terminé ; le message n’a réveillé personne. Déplacez-le dans une colonne de démarrage pour recommencer.",
+        "not_followed": "Ce déclencheur ne lit pas les messages du fil de travail. Commentez plutôt le ticket.",
+        "trigger_disabled": "Le déclencheur de ce ticket est désactivé ; le message n’a réveillé personne.",
+        "trigger_failed": "Ce déclencheur n’a pas pu démarrer le travail et a été désactivé. Son propriétaire peut corriger le problème dans la page Déclencheurs.",
+        "machine_offline": "La machine de ce ticket est hors ligne ; l’agent n’a pas été réveillé. Le travail reprendra à sa reconnexion.",
+        "limit_hours": "Le travail a utilisé toutes les heures machine autorisées et s’est arrêté. Pour continuer, sortez le ticket d’une colonne de démarrage puis remettez-le.",
+        "limit_cost": "Le travail a épuisé son budget d’accès machine et s’est arrêté. Pour continuer, sortez le ticket d’une colonne de démarrage puis remettez-le."
+      },
+      "reentry": {
+        "agent_origin": "Ramené par un agent ; le travail n’a pas repris. Une personne autorisée à modifier le tableau peut le reprendre.",
+        "token_origin": "Ramené via un identifiant API ; le travail n’a pas repris. Une personne autorisée à modifier le tableau peut le reprendre.",
+        "source_origin": "Ramené sur le tableau connecté ; le travail n’a pas repris. Une personne autorisée à modifier le tableau peut le reprendre.",
+        "system_origin": "Ramené par Nessie ; le travail n’a pas repris.",
+        "not_board_editor": "Ramené par une personne sans droit de modifier le tableau ; le travail n’a pas repris."
+      },
+      "wakeReasons": {
+        "pickup": "travail démarré",
+        "dequeued": "son tour est arrivé",
+        "queued": "mis en file",
+        "ticket_commented": "un commentaire",
+        "ticket_description_changed": "une description modifiée",
+        "ticket_priority_changed": "une priorité modifiée",
+        "ticket_labels_changed": "des libellés modifiés",
+        "ticket_assignee_changed": "un responsable modifié",
+        "ticket_moved": "un déplacement",
+        "thread_message": "un message dans son fil de travail",
+        "document_changed": "un document modifié",
+        "session_turn_ended": "une session de programmation a terminé un tour",
+        "session_interrupted": "une session de programmation a été interrompue",
+        "session_failed": "une session de programmation a échoué",
+        "session_closed": "une session de programmation a été fermée",
+        "reminder": "un rappel",
+        "quiet": "rien d’autre n’était planifié",
+        "machine_back_online": "la machine est reconnectée"
+      },
+      "machineRefusal": {
+        "policy_not_live": "Exécuté sans machine : l’accès machine de ce déclencheur n’est plus actif.",
+        "terms_changed": "Exécuté sans machine : le déclencheur ou la configuration machine vérifiée a changé.",
+        "author_unavailable": "Exécuté sans machine : impossible de confirmer que son propriétaire peut toujours fournir ces machines.",
+        "machine_unavailable": "Exécuté sans machine : la machine est hors ligne ou ne propose plus les outils de programmation.",
+        "channel_unavailable": "Exécuté sans machine : le fil de travail n’est plus dans un canal public du projet accessible à l’agent.",
+        "not_this_work": "Exécuté sans machine : l’exécution ne répondait pas au réveil de ce ticket.",
+        "limit_reached": "Exécuté sans machine : le travail du ticket a atteint une limite.",
+        "ticket_not_in_flow": "Exécuté sans machine : le ticket n’est plus sur le tableau du déclencheur ou se trouve dans une colonne qui termine le travail.",
+        "bind_failed": "Exécuté sans machine : la machine était injoignable cette fois-ci."
+      },
+      "sessionSkip": {
+        "waiting_for_input": "Le tour de la session de programmation s’est terminé, mais l’agent avait déjà lu le ticket, la session était fermée ou le travail inactif.",
+        "interrupted": "La session de programmation a été interrompue, mais elle était déjà fermée ou avait quitté le ticket, ou le travail était inactif.",
+        "failed": "La session de programmation a échoué, mais elle était déjà fermée ou avait quitté le ticket, ou le travail était inactif.",
+        "closed": "La session de programmation s’est fermée, s’était fermée elle-même, le travail avait changé de machine ou était inactif."
+      },
+      "pickup": "Le travail sur le ticket a démarré.",
+      "reentryWake": "Le ticket est revenu dans une colonne de démarrage ; le travail a repris.",
+      "end": "Le ticket est entré dans une colonne de fin ; le travail a pris fin et l’agent a été informé.",
+      "follow": "Agent réveillé : {{reason}}{{untrusted}}.",
+      "aChange": "une modification",
+      "untrusted": ", signalée comme non fiable"
+    }
+  },
+  "document": {
+    "space": "Espace",
+    "noSpace": "Le projet de ce canal ne possède pas encore d’espace documentaire",
+    "spaceAudienceHelp": "Toute personne pouvant lire le canal doit également pouvoir lire l’espace surveillé. Seuls les espaces du projet ou de l’organisation peuvent donc être choisis.",
+    "folder": "Dossier",
+    "wholeSpace": "Tout l’espace",
+    "folderHelp": "Uniquement les pages de ce dossier et de ses sous-dossiers.",
+    "pages": "Pages",
+    "everyPageFolder": "Toutes les pages du dossier",
+    "everyPageSpace": "Toutes les pages de l’espace",
+    "unlistedPage": "Page absente de la liste",
+    "pagesHelp": "Laissez vide pour surveiller toutes les pages. {{max}} au maximum ; au-delà, surveillez le dossier.",
+    "watchLabel": "Surveiller le libellé « {{label}} »",
+    "labels": "Libellés",
+    "anyLabel": "N’importe quel libellé",
+    "labelsHelp": "Uniquement les pages portant au moins un de ces libellés.",
+    "spreadsheetHint": "Un tableur ne le déclenche jamais : ses cellules sont enregistrées en continu.",
+    "wakeTitle": "Réveiller l’agent lors de",
+    "kinds": {
+      "document": {
+        "label": "Documents",
+        "description": "Pages de texte enrichi rédigées dans Nessie"
+      },
+      "file": {
+        "label": "Fichiers",
+        "description": "Markdown et autres fichiers importés"
+      },
+      "both": "documents et fichiers"
+    },
+    "fireOnLabel": "Réveiller lors de",
+    "fireOn": {
+      "save": "Chaque enregistrement",
+      "publish": "Une publication"
+    },
+    "fireOnHint": {
+      "save": "Chaque version enregistrée le réveille. L’enregistrement est ici volontaire : les documents ne sont pas modifiés en direct à plusieurs.",
+      "publish": "Seule une nouvelle publication le réveille ; l’enregistrement d’un brouillon ne le fait pas."
+    },
+    "includeAgentEdits": "Réveiller aussi lors des enregistrements d’un autre agent",
+    "includeAgentEditsHelp": "Ses propres enregistrements ne le réveillent jamais, afin d’éviter une boucle sur ses modifications.",
+    "quietWindow": "Fenêtre de calme (secondes)",
+    "quietHelp": "{{window}} après le premier enregistrement. Chaque enregistrement pendant cette période le réveille une fois avec l’ensemble des changements.",
+    "instructions": "Instructions",
+    "instructionsExample": "Consultez les changements avec kb_page_diff. S’ils modifient un accord de l’équipe, expliquez comment dans le fil du document et suggérez une mise à jour.",
+    "instructionsHelp": "Ce que l’agent doit faire lorsqu’un document surveillé change. Ces instructions s’affichent à chaque réveil ; l’agent lit lui-même les changements, dont le contenu ne figure pas dans le réveil.",
+    "duration": {
+      "seconds": "{{count}} s",
+      "minutes": "{{count}} min",
+      "hours": "{{count}} h"
+    },
+    "scope": {
+      "pageOne": "{{count}} page sélectionnée",
+      "pageMany": "{{count}} pages sélectionnées",
+      "folder": "{{kinds}} d’un dossier",
+      "space": "{{kinds}} d’un espace"
+    },
+    "summary": {
+      "labels": " avec les libellés {{labels}}",
+      "review": "Examine les modifications de {{scope}} après {{action}}, une fois la période de calme de {{quiet}} écoulée.",
+      "reviewWithLabels": "Examine les modifications de {{scope}}{{labels}} après {{action}}, une fois la période de calme de {{quiet}} écoulée."
+    },
+    "delivery": {
+      "version": "v{{version}}",
+      "versionRange": "v{{from}} → v{{to}}",
+      "coalesced": " ({{count}} enregistrements)",
+      "ticketWork": "Le travail du ticket a été réveillé pour examiner {{versions}}{{saves}}.",
+      "agentReview": "L’agent a été réveillé pour examiner {{versions}}{{saves}} dans le fil du document.",
+      "skipped": {
+        "agent_edits_only": "Seuls des agents ont enregistré ce document ; personne n’a été réveillé.",
+        "out_of_scope": "Le document a quitté le périmètre surveillé avant la fin de la période de calme ; personne n’a été réveillé.",
+        "page_gone": "Le document a été supprimé avant la fin de la période de calme ; personne n’a été réveillé.",
+        "access_lost": "L’agent a perdu l’accès à l’espace, ou celui-ci est devenu trop restreint pour le canal ; le déclencheur a été mis en pause.",
+        "page_not_readable": "L’agent ne peut pas lire ce document ; il n’a pas été examiné. Le reste continue d’être surveillé.",
+        "wake_limit": "Le document a atteint sa limite quotidienne ; le prochain examen inclura cette modification et les suivantes.",
+        "config_invalid": "La configuration du déclencheur ne peut plus être lue ; elle ne correspond donc à rien.",
+        "no_longer_applies": "Lors de la nouvelle tentative, cette modification n’a plus réveillé personne."
+      }
+    },
+    "facts": {
+      "configNeedsAttention": "La configuration de ce déclencheur doit être vérifiée.",
+      "watches": "Surveille",
+      "unreadablePage": "une page impossible à ouvrir",
+      "removedPage": "une page supprimée",
+      "unreadableSpace": "Un espace impossible à ouvrir",
+      "labelFilter": "Uniquement les pages portant les libellés {{labels}}",
+      "watchSummary": "{{kinds}} ; jamais les tableurs",
+      "wakesAgent": "Réveille l’agent",
+      "wakeSummary": "{{window}} après le premier {{action}}, une fois pour chaque modification pendant cette période",
+      "agentEdits": "Modifications des agents",
+      "otherAgentEdits": "Les enregistrements d’un autre agent le réveillent, pas les siens",
+      "peopleEdits": "Seuls les enregistrements des personnes le réveillent"
+    },
+    "errors": {
+      "kinds": "Choisissez ce qui réveille l’agent : documents, fichiers ou les deux.",
+      "pageLimit": "Choisissez au plus {{max}} pages ou surveillez leur dossier.",
+      "labelLimit": "Choisissez au plus {{max}} libellés.",
+      "quietWindow": "La période de calme doit être un nombre entier de secondes entre {{min}} et {{max}}.",
+      "instructions": "Indiquez ce que fait l’agent lorsqu’un document change ; les instructions s’affichent à chaque réveil."
+    },
+    "spaceRestriction": {
+      "restricted": "contient des documents à accès restreint",
+      "agentOwned": "est l’espace propre d’un agent",
+      "visibility": "est lisible uniquement par {{audience}}"
+    },
+    "visibility": {
+      "owner": "son propriétaire",
+      "project": "les membres du projet",
+      "organization": "les membres de l’organisation",
+      "private": "son propriétaire"
+    },
+    "action": {
+      "save": "enregistrement",
+      "publish": "publication"
+    }
   }
 }
