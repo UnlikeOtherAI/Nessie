@@ -424,7 +424,7 @@
     },
     "templates": {
       "title": "Vorlagen",
-      "description": "Wiederverwendbare Checklisten, die dieser Agent abarbeiten kann.",
+      "description": "Wiederverwendbare Checklisten für diesen Agenten. Die Schrittanweisungen sind für alle sichtbar, die den Agenten sehen können. Füge dort keine Geheimnisse ein.",
       "new": "Neue Vorlage",
       "emptyOwner": "Noch keine Vorlagen. Erstelle eine wiederverwendbare Checkliste für diesen Agenten.",
       "emptyMember": "Keine Vorlagen verfügbar.",

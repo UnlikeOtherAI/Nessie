@@ -424,7 +424,7 @@
     },
     "templates": {
       "title": "Modelli",
-      "description": "Liste riutilizzabili che questo agente può seguire.",
+      "description": "Liste riutilizzabili per questo agente. Le istruzioni dei passaggi sono visibili a chiunque possa vedere l’agente: non inserirvi segreti.",
       "new": "Nuovo modello",
       "emptyOwner": "Nessun modello. Creane uno con una lista riutilizzabile per l’agente.",
       "emptyMember": "Nessun modello disponibile.",
