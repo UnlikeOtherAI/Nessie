@@ -649,6 +649,56 @@ Advanced. §12.7: Status's hidden fields keep their data. The readable
 role matrix for Access rules is left for later. So is the native bell
 button.
 
+As built:
+
+- **Usage and limits.** `/admin/usage` reads `GET /api/ledger/usage`: named
+  rows, work no person or agent drove and removed scopes as rows of their own,
+  and another person's private agents as one nameless row with a count.
+  Unpriced tokens are a warning line that links to Model pricing, and a row
+  whose every token is unpriced reads "No price", never $0.00. Its tables use
+  `DataTable`'s fixed layout with widths for the figures and fold the Tokens
+  column into the name below `sm`, so the estimate stays on a 390 px screen.
+  Budget rows are sentences in the row body; on a phone, Edit and Delete sit
+  under them.
+- **Published prices.** The model catalogue's `pricing` is read by
+  `listLedgerModelServicePrices` (service models priced per token in US
+  dollars). The catalogue needs a person's sign-in identity, so no background
+  job can seed it: an owner's read of Usage, Model pricing or the token summary
+  does, when the organisation has no published prices or recent usage with no
+  price at all. Update from the model service and Value past usage are the
+  explicit refreshes. The active-profile unique index allows one row per
+  organisation, provider and pattern, so an owner's exact price and a published
+  one cannot coexist: the sync skips owner-priced models, and deleting an
+  owner's price syncs again so the published one returns.
+- **Telemetry** counts unpriced tokens as Usage does:
+  `GET /api/ledger/tokens/summary` gains `totalUnpricedTokens` and a
+  per-group `unpricedTokens`, the cost tile says what the estimate leaves out,
+  and an unpriced group reads "No price".
+- **Budget alerts in the bell.** The dispatch writes one `budget_alert` row per
+  active owner before it looks for push credentials, so an owner with no
+  registered device still sees it. A team or project is named with its kind
+  unless its name already ends in it ("Default Team", not "the Default Team
+  team"). The push text is unchanged apart from saying "estimated".
+- **Alerts on every shell.** The account menu's Alerts row, with the unread
+  count and muted in focus mode, is how `/alerts` is reached from the iPhone,
+  iPad and Android apps without a native release. The bell joins the phone
+  browser's home header, which now holds three round buttons, so a team name
+  of more than about twelve characters truncates sooner than before. The
+  desktop app draws the web top bar and needed nothing. `mobile/` gains the
+  `alerts` action and the `unreadAlerts` parse with unit tests; nothing native
+  was built or run.
+- **Access rules.** Deleting a seeded default that reconcile does not restore,
+  or removing its binding, is refused (409 `POLICY_RULE_PROTECTED`) and the row
+  says "Cannot be deleted"; a default that reconcile restores can be deleted,
+  and its confirm says it comes back. Rules read "Applies to every role". The
+  Role picker keeps Viewer (§12.5 is owed).
+- **Credits and billing** says when the billing service cannot be reached.
+  Before, with the seats row gone, the add-ons heading stood over an empty
+  list. The statement and credits panels are otherwise unchanged.
+- **Status** hides the response agent, its instructions and the contact rules
+  in the list, the detail and the create dialog, and saves only the icon and
+  label; the table keeps its icon beside the label.
+
 ## Verification of a phase
 
 Before a phase's pull request: the gates in rule 9 across the integration
