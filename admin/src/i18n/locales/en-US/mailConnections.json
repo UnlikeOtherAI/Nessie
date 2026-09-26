@@ -87,7 +87,15 @@
     "agentAccessHelp": "An agent also needs the mailbox tools switched on in its own tool list. Access here says which mailbox; the tool switch says whether it may use mailboxes at all.",
     "appSpecificPassword": "App-specific password",
     "legHelp": "Your password is correct and {{direction}} mail works{{hostPart}}. We could not find the {{protocol}} server that {{action}}. Enter it and try again.",
-    "legHostPart": " on {{host}}"
+    "legHostPart": " on {{host}}",
+    "errorCodeLine": "Error code: {{code}}",
+    "domainLine": "Domain: {{domain}}",
+    "configurationConfidenceLine": "Configuration confidence: {{percent}}",
+    "credentialTrustLine": "Credential destination trust: {{percent}}",
+    "evidenceLine": "Evidence: {{evidence}}",
+    "evidenceEntry": "{{source}} {{score}}{{trusted}}",
+    "trusted": "trusted",
+    "noEvidence": "none"
   },
   "panel": {
     "teamTitle": "Shared mailboxes",
@@ -160,7 +168,24 @@
     "scopeShared": "Shared",
     "statusActive": "Connected",
     "statusDisabled": "Switched off",
-    "statusReconnect": "Needs reconnecting"
+    "statusReconnect": "Needs reconnecting",
+    "noSubject": "(no subject)",
+    "unreadStatus": "Unread",
+    "messageCount": "Messages: {{count}}",
+    "hasAttachments": "Has attachments",
+    "awaitingApproval": "Awaiting approval",
+    "deliveryProblem": "Delivery problem",
+    "conversation": "Conversation",
+    "conversationNamed": "Conversation: {{subject}}",
+    "youAddress": "You ({{address}})",
+    "toAddresses": "To: {{addresses}}",
+    "deliveryQueued": "Queued to send.",
+    "deliverySending": "Sending…",
+    "deliveryBounced": "This message bounced. The recipient will not receive it.",
+    "deliveryComplained": "The recipient reported this message as spam.",
+    "deliveryUnknown": "Delivery is unconfirmed — it may or may not have been sent. It was not retried.",
+    "remoteImagesBlocked": "Remote images are blocked so the sender cannot tell you opened this.",
+    "loadImages": "Load images"
   },
   "compose": {
     "conversation": "Conversation",

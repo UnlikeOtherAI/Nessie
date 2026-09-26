@@ -87,7 +87,15 @@
     "agentAccessHelp": "El agente también necesita tener activadas las herramientas de correo en su propia lista. Aquí eliges el buzón; el interruptor de la herramienta determina si puede usar buzones en general.",
     "appSpecificPassword": "Contraseña específica de la app",
     "legHelp": "La contraseña es correcta y el correo {{direction}} funciona{{hostPart}}. No se encontró el servidor {{protocol}} para {{action}}. Introdúcelo e inténtalo de nuevo.",
-    "legHostPart": " en {{host}}"
+    "legHostPart": " en {{host}}",
+    "errorCodeLine": "Código de error: {{code}}",
+    "domainLine": "Dominio: {{domain}}",
+    "configurationConfidenceLine": "Fiabilidad de la configuración: {{percent}}",
+    "credentialTrustLine": "Fiabilidad del destino de las credenciales: {{percent}}",
+    "evidenceLine": "Evidencias: {{evidence}}",
+    "evidenceEntry": "{{source}} {{score}}{{trusted}}",
+    "trusted": "de confianza",
+    "noEvidence": "ninguna"
   },
   "panel": {
     "teamTitle": "Buzones compartidos",
@@ -160,7 +168,24 @@
     "scopeShared": "Compartido",
     "statusActive": "Conectado",
     "statusDisabled": "Desactivado",
-    "statusReconnect": "Hay que volver a conectar"
+    "statusReconnect": "Hay que volver a conectar",
+    "noSubject": "(sin asunto)",
+    "unreadStatus": "Sin leer",
+    "messageCount": "Mensajes: {{count}}",
+    "hasAttachments": "Tiene archivos adjuntos",
+    "awaitingApproval": "Pendiente de aprobación",
+    "deliveryProblem": "Problema de entrega",
+    "conversation": "Conversación",
+    "conversationNamed": "Conversación: {{subject}}",
+    "youAddress": "Tú ({{address}})",
+    "toAddresses": "Para: {{addresses}}",
+    "deliveryQueued": "En cola para enviar.",
+    "deliverySending": "Enviando…",
+    "deliveryBounced": "El mensaje rebotó. El destinatario no lo recibirá.",
+    "deliveryComplained": "El destinatario ha marcado este mensaje como spam.",
+    "deliveryUnknown": "La entrega no está confirmada — es posible que se haya enviado. No se ha vuelto a enviar.",
+    "remoteImagesBlocked": "Las imágenes remotas están bloqueadas para que el remitente no sepa que has abierto el mensaje.",
+    "loadImages": "Cargar imágenes"
   },
   "compose": {
     "conversation": "Conversación",

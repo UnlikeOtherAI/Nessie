@@ -281,7 +281,7 @@ test('technical details carry the domain and the evidence, never the person', ()
     'Domain: example.com',
     'Configuration confidence: 82%',
     'Credential destination trust: 40%',
-    'Evidence: provider_registry 60 trusted, mx_fingerprint 20',
+    'Evidence: provider_registry 60 · trusted, mx_fingerprint 20',
   ])
   assert.equal(lines.some((line) => line.includes('accounts.payable')), false)
 })
