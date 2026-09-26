@@ -696,5 +696,45 @@
     "loadFailed": "Impossible de charger les projets.",
     "loading": "Chargement des projets…",
     "empty": "Aucun projet pour le moment."
+  },
+  "boardView": {
+    "syncing": "Synchronisation…",
+    "sync": "Synchroniser",
+    "syncNamed": "Synchroniser {{name}}",
+    "syncStartFailed": "Impossible de lancer la synchronisation.",
+    "syncFailedNamed": "Impossible de synchroniser {{name}}",
+    "cards": "Cartes",
+    "lines": "Lignes",
+    "linesHelp": "Une ligne par carte : titre et priorité uniquement",
+    "showArchived": "Afficher les archives",
+    "showArchivedHelp": "Ajouter une dernière colonne pour les tâches annulées ou en échec",
+    "members": "Membres : {{count}}",
+    "settings": "Paramètres du tableau…",
+    "newBoard": "Nouveau tableau…",
+    "truncated": "Affichage des 500 cartes mises à jour le plus récemment.",
+    "configure": "Configurer",
+    "configureHelp": "Configurer ce tableau",
+    "newTask": "Nouvelle tâche",
+    "noBoards": "Ce projet ne contient encore aucun tableau.",
+    "refreshFailed": "Impossible d’actualiser les tableaux.",
+    "ticketUnavailable": "Vous n’avez plus accès à ce ticket.",
+    "closeTicket": "Fermer le ticket",
+    "ticketLoadFailed": "Impossible de charger le ticket.",
+    "ticketBoardUnavailable": "Le tableau de ce ticket n’est pas encore disponible.",
+    "project": "Projet"
+  },
+  "sourceHealth": {
+    "notSynced": "pas encore synchronisé",
+    "syncedRelative": "synchronisé {{time}}",
+    "live": "En direct",
+    "everyMinutes": "toutes les {{count}} min",
+    "readOnly": "lecture seule",
+    "remedy": {
+      "paused": "En pause — reprendre",
+      "needs_reauthorization": "Reconnecter",
+      "owner_inactive": "Connecter avec mon compte",
+      "misconfigured": "Modifier le mappage",
+      "error": "Réessayer"
+    }
   }
 }

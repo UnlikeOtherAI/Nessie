@@ -696,5 +696,45 @@
     "loadFailed": "Projects could not be loaded.",
     "loading": "Loading projects…",
     "empty": "No projects yet."
+  },
+  "boardView": {
+    "syncing": "Syncing…",
+    "sync": "Sync",
+    "syncNamed": "Sync {{name}}",
+    "syncStartFailed": "The sync could not be started.",
+    "syncFailedNamed": "Could not sync {{name}}",
+    "cards": "Cards",
+    "lines": "Lines",
+    "linesHelp": "One line per card: title and priority only",
+    "showArchived": "Show archived",
+    "showArchivedHelp": "Add a last column for canceled and failed work",
+    "members": "Members ({{count}})",
+    "settings": "Board settings…",
+    "newBoard": "New board…",
+    "truncated": "Showing the 500 most recently updated cards.",
+    "configure": "Configure",
+    "configureHelp": "Configure this board",
+    "newTask": "New task",
+    "noBoards": "This project has no boards yet.",
+    "refreshFailed": "Couldn’t refresh boards.",
+    "ticketUnavailable": "That ticket is no longer available to you.",
+    "closeTicket": "Close ticket",
+    "ticketLoadFailed": "The ticket could not be loaded.",
+    "ticketBoardUnavailable": "That ticket’s board is not available yet.",
+    "project": "Project"
+  },
+  "sourceHealth": {
+    "notSynced": "not synced yet",
+    "syncedRelative": "synced {{time}}",
+    "live": "Live",
+    "everyMinutes": "every {{count}} min",
+    "readOnly": "read-only",
+    "remedy": {
+      "paused": "Paused — resume",
+      "needs_reauthorization": "Reconnect",
+      "owner_inactive": "Connect as me",
+      "misconfigured": "Edit mapping",
+      "error": "Retry"
+    }
   }
 }

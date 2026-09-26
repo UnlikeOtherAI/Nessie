@@ -696,5 +696,45 @@
     "loadFailed": "No se pudieron cargar los proyectos.",
     "loading": "Cargando proyectos…",
     "empty": "Todavía no hay proyectos."
+  },
+  "boardView": {
+    "syncing": "Sincronizando…",
+    "sync": "Sincronizar",
+    "syncNamed": "Sincronizar {{name}}",
+    "syncStartFailed": "No se pudo iniciar la sincronización.",
+    "syncFailedNamed": "No se pudo sincronizar {{name}}",
+    "cards": "Tarjetas",
+    "lines": "Líneas",
+    "linesHelp": "Una línea por tarjeta: solo título y prioridad",
+    "showArchived": "Mostrar archivadas",
+    "showArchivedHelp": "Añadir una última columna para el trabajo cancelado o fallido",
+    "members": "Miembros: {{count}}",
+    "settings": "Ajustes del tablero…",
+    "newBoard": "Nuevo tablero…",
+    "truncated": "Se muestran las 500 tarjetas actualizadas más recientemente.",
+    "configure": "Configurar",
+    "configureHelp": "Configurar este tablero",
+    "newTask": "Nueva tarea",
+    "noBoards": "Este proyecto aún no tiene tableros.",
+    "refreshFailed": "No se pudieron actualizar los tableros.",
+    "ticketUnavailable": "Ya no tienes acceso a este ticket.",
+    "closeTicket": "Cerrar ticket",
+    "ticketLoadFailed": "No se pudo cargar el ticket.",
+    "ticketBoardUnavailable": "El tablero de este ticket todavía no está disponible.",
+    "project": "Proyecto"
+  },
+  "sourceHealth": {
+    "notSynced": "aún no sincronizado",
+    "syncedRelative": "sincronizado {{time}}",
+    "live": "En directo",
+    "everyMinutes": "cada {{count}} min",
+    "readOnly": "solo lectura",
+    "remedy": {
+      "paused": "En pausa — reanudar",
+      "needs_reauthorization": "Reconectar",
+      "owner_inactive": "Conectar con mi cuenta",
+      "misconfigured": "Editar correspondencia",
+      "error": "Reintentar"
+    }
   }
 }

@@ -696,5 +696,45 @@
     "loadFailed": "Projekte konnten nicht geladen werden.",
     "loading": "Projekte werden geladen…",
     "empty": "Noch keine Projekte."
+  },
+  "boardView": {
+    "syncing": "Synchronisierung läuft…",
+    "sync": "Synchronisieren",
+    "syncNamed": "{{name}} synchronisieren",
+    "syncStartFailed": "Die Synchronisierung konnte nicht gestartet werden.",
+    "syncFailedNamed": "{{name}} konnte nicht synchronisiert werden",
+    "cards": "Karten",
+    "lines": "Zeilen",
+    "linesHelp": "Eine Zeile pro Karte: nur Titel und Priorität",
+    "showArchived": "Archivierte anzeigen",
+    "showArchivedHelp": "Eine letzte Spalte für abgebrochene und fehlgeschlagene Arbeit hinzufügen",
+    "members": "Mitglieder: {{count}}",
+    "settings": "Board-Einstellungen…",
+    "newBoard": "Neues Board…",
+    "truncated": "Die 500 zuletzt aktualisierten Karten werden angezeigt.",
+    "configure": "Konfigurieren",
+    "configureHelp": "Dieses Board konfigurieren",
+    "newTask": "Neue Aufgabe",
+    "noBoards": "Dieses Projekt hat noch keine Boards.",
+    "refreshFailed": "Boards konnten nicht aktualisiert werden.",
+    "ticketUnavailable": "Dieses Ticket ist für Sie nicht mehr verfügbar.",
+    "closeTicket": "Ticket schließen",
+    "ticketLoadFailed": "Das Ticket konnte nicht geladen werden.",
+    "ticketBoardUnavailable": "Das Board dieses Tickets ist noch nicht verfügbar.",
+    "project": "Projekt"
+  },
+  "sourceHealth": {
+    "notSynced": "noch nicht synchronisiert",
+    "syncedRelative": "synchronisiert {{time}}",
+    "live": "Live",
+    "everyMinutes": "alle {{count}} Min.",
+    "readOnly": "schreibgeschützt",
+    "remedy": {
+      "paused": "Pausiert — fortsetzen",
+      "needs_reauthorization": "Erneut verbinden",
+      "owner_inactive": "Mit meinem Konto verbinden",
+      "misconfigured": "Zuordnung bearbeiten",
+      "error": "Erneut versuchen"
+    }
   }
 }

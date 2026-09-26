@@ -1,5 +1,6 @@
 import { faUsers } from '@fortawesome/free-solid-svg-icons'
 import { useCallback, useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { ProjectRecord } from '../../../lib/api-client'
 import { useCanModifyProject } from '../../../facades/projects/administration'
 import { ProjectMembersDialog } from '../../shared/ProjectMembersDialog'
@@ -45,6 +46,7 @@ export const ProjectPageHeader = ({
   tabs,
   title,
 }: ProjectPageHeaderProps) => {
+  const { t } = useTranslation('projects')
   const canManageMembers = useCanModifyProject(project?.id ?? null)
   const [membersOpen, setMembersOpen] = useState(false)
   const openMembers = useCallback(() => setMembersOpen(true), [])
@@ -55,7 +57,7 @@ export const ProjectPageHeader = ({
         {
           icon: faUsers,
           id: 'project-members',
-          label: `Members (${project.memberCount})`,
+          label: t('boardView.members', { count: project.memberCount }),
           onSelect: openMembers,
           priority: 80,
         },
@@ -70,7 +72,7 @@ export const ProjectPageHeader = ({
         onBack={onBack}
         subtitle={subtitle}
         tabs={tabs}
-        title={title ?? project?.name ?? 'Project'}
+        title={title ?? project?.name ?? t('boardView.project')}
       />
       {membersOpen && project ? (
         <ProjectMembersDialog

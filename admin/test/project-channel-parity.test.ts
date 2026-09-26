@@ -102,7 +102,7 @@ test('the project header is shared by both project doorways and opens the shared
   const projectView = source('pages/project/ProjectView.tsx')
   const channelOverview = source('pages/channels/ChannelProjectOverviewPage.tsx')
 
-  assert.match(header, /label: `Members \(\$\{project\.memberCount\}\)`/)
+  assert.match(header, /label: t\('boardView\.members', \{ count: project\.memberCount \}\)/)
   assert.match(header, /<ProjectMembersDialog/)
   // Props are asserted individually rather than as one line: the project view
   // also passes the board switcher into the header's `tabs` slot, so the call
@@ -116,7 +116,7 @@ test('the project header is shared by both project doorways and opens the shared
   assert.match(projectView, /actions=\{onBoard \? boardActions : \[\]\}/)
   assert.match(projectView, /membersAction=\{!onBoard\}/)
   assert.match(header, /typeof actions === 'function' \? actions\(openMembers\) : actions/)
-  assert.match(projectView, /label: `Members \(\$\{project\.memberCount\}\)`/)
+  assert.match(projectView, /label: t\('boardView\.members', \{ count: project\.memberCount \}\)/)
   assert.match(projectView, /project=\{project\}/)
   assert.match(channelOverview, /<ProjectPageHeader project=\{project\}/)
 })
