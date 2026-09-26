@@ -135,7 +135,19 @@
     "error": "No se pudieron cargar los mensajes.",
     "loading": "Cargando mensajes…",
     "empty": "Aún no hay mensajes. Envía el primero para iniciar este hilo.",
-    "waiting": "Esperando una respuesta"
+    "waiting": "Esperando una respuesta",
+    "today": "Hoy",
+    "yesterday": "Ayer",
+    "agentRole": "agente",
+    "checkedLast": "comprobado {{runs}} veces · última vez {{time}}",
+    "edited": "(editado)",
+    "failed": "falló",
+    "sending": "Enviando…",
+    "sendingShort": "enviando",
+    "thinking": "pensando",
+    "running": "en ejecución",
+    "namedThinking": "{{name}} está pensando…",
+    "thinkingPlaceholder": "… pensando …"
   },
   "header": {
     "personalAssistant": "Asistente personal",

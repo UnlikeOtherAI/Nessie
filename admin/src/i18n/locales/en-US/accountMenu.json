@@ -42,5 +42,6 @@
       "revoked": "Revoked",
       "error": "Error"
     }
-  }
+  },
+  "languageSaveFailed": "UnlikeOtherAI could not save your language preference."
 }

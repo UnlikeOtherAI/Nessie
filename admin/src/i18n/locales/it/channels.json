@@ -135,7 +135,19 @@
     "error": "Impossibile caricare i messaggi.",
     "loading": "Caricamento dei messaggi…",
     "empty": "Ancora nessun messaggio. Invia il primo messaggio per avviare questo thread.",
-    "waiting": "In attesa di una risposta"
+    "waiting": "In attesa di una risposta",
+    "today": "Oggi",
+    "yesterday": "Ieri",
+    "agentRole": "agente",
+    "checkedLast": "controllato {{runs}} volte · ultimo controllo {{time}}",
+    "edited": "(modificato)",
+    "failed": "non riuscito",
+    "sending": "Invio in corso…",
+    "sendingShort": "invio in corso",
+    "thinking": "sta pensando",
+    "running": "in esecuzione",
+    "namedThinking": "{{name}} sta pensando…",
+    "thinkingPlaceholder": "… sta pensando …"
   },
   "header": {
     "personalAssistant": "Assistente personale",

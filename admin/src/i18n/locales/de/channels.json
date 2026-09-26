@@ -135,7 +135,19 @@
     "error": "Nachrichten konnten nicht geladen werden.",
     "loading": "Nachrichten werden geladen…",
     "empty": "Noch keine Nachrichten. Sende die erste Nachricht, um diesen Thread zu starten.",
-    "waiting": "Warten auf eine Antwort"
+    "waiting": "Warten auf eine Antwort",
+    "today": "Heute",
+    "yesterday": "Gestern",
+    "agentRole": "Agent",
+    "checkedLast": "{{runs}}× geprüft · zuletzt {{time}}",
+    "edited": "(bearbeitet)",
+    "failed": "fehlgeschlagen",
+    "sending": "Wird gesendet…",
+    "sendingShort": "wird gesendet",
+    "thinking": "denkt nach",
+    "running": "arbeitet",
+    "namedThinking": "{{name}} denkt nach…",
+    "thinkingPlaceholder": "… denkt nach …"
   },
   "header": {
     "personalAssistant": "Persönlicher Assistent",

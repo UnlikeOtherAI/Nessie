@@ -126,7 +126,7 @@ export const ChannelAgentInfoDrawer = ({
   threadMessageLoader,
   token,
 }: ChannelAgentInfoDrawerProps) => {
-  const { t } = useTranslation('channels')
+  const { t, i18n } = useTranslation('channels')
   const {
     message,
     setMessage,
@@ -191,7 +191,7 @@ export const ChannelAgentInfoDrawer = ({
       : [],
     [selectedAgentRecord, pendingMessages],
   )
-  const feedItems = useMemo(() => buildFeedItems(agentMessages), [agentMessages])
+  const feedItems = useMemo(() => buildFeedItems(agentMessages, i18n.language), [agentMessages, i18n.language])
 
   const sendAddressedText = useCallback(
     async (rawText: string) => {

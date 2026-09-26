@@ -15,7 +15,8 @@
     "admin": "Admin",
     "search": "Cerca",
     "main": "Navigazione principale",
-    "title": "Navigazione"
+    "title": "Navigazione",
+    "open": "Apri navigazione"
   },
   "focus": {
     "turnOff": "Disattiva la modalità concentrazione",

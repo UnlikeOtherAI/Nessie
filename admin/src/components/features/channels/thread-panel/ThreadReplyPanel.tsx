@@ -93,7 +93,7 @@ export const ThreadReplyPanel = ({
   thread,
   token,
 }: ThreadReplyPanelProps) => {
-  const { t } = useTranslation('channels')
+  const { t, i18n } = useTranslation('channels')
   const phoneLayout = usePhoneLayout()
   const {
     activeThreadId,
@@ -193,7 +193,7 @@ export const ThreadReplyPanel = ({
     () => (root ? [root, ...replies] : []),
     [replies, root],
   )
-  const threadFeedItems = useMemo(() => buildFeedItems(threadMessages), [threadMessages])
+  const threadFeedItems = useMemo(() => buildFeedItems(threadMessages, i18n.language), [threadMessages, i18n.language])
   // Same ambient hint as the channel feed, scoped to this reply thread: the
   // page already filtered `pendingMessages` to runs replying here, so a bubble
   // in this panel hides the hint instead of stacking with it.

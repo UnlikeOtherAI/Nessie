@@ -1,4 +1,5 @@
 import type { Dispatch, KeyboardEvent, MouseEvent, ReactNode, SetStateAction } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { AgentRecord, PersonalAssistantPresenceParticipant, ThreadMessageRecord } from '../../../lib/api-client'
 import type { AttachmentRecord } from '../../../lib/uploads'
 import { readWatchStatusSummary } from '../../../facades/channels/watch-status'
@@ -77,6 +78,7 @@ export const ChannelMessageRow = ({
   resolveThreadParticipant, getPresence, activeActionMessageId,
   setActiveActionMessageId,
 }: ChannelMessageRowProps) => {
+  const { t } = useTranslation('channels')
   const watchStatus = readWatchStatusSummary(message.metadata)
   const lookupAgentIdentity = useAgentIdentityLookup()
   const authoringAgent = message.role === 'assistant'
@@ -189,13 +191,16 @@ export const ChannelMessageRow = ({
           {message.role === 'user' ? <StatusBadge presence={getPresence(message.userId)} /> : null}
           {message.role === 'assistant' && !isDedicatedAgentConversation ? (
             <span className="inline-flex items-center gap-1 rounded border border-[var(--accent)] bg-[var(--accent-soft)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--thinking)]">
-              {personalAssistantPresence ? 'PA' : 'agent'}
+              {personalAssistantPresence ? 'PA' : t('messageFeed.agentRole')}
             </span>
           ) : null}
           <span className="text-xs text-[color:var(--tx3)]">{formatClock(message.createdAt)}</span>
           {watchStatus ? (
-            <span className="text-xs text-[color:var(--tx3)]">{`checked ${watchStatus.runCount}× · last ${formatClock(watchStatus.lastRunAt)}`}</span>
-          ) : message.editedAt ? <span className="text-xs italic text-[color:var(--tx3)]">(edited)</span> : null}
+            <span className="text-xs text-[color:var(--tx3)]">{t('messageFeed.checkedLast', {
+              runs: watchStatus.runCount,
+              time: formatClock(watchStatus.lastRunAt),
+            })}</span>
+          ) : message.editedAt ? <span className="text-xs italic text-[color:var(--tx3)]">{t('messageFeed.edited')}</span> : null}
         </div>
         <ChannelMessageBody
           canDelete={canManageOwnMessage}

@@ -55,7 +55,7 @@ export const ChannelUserInfoDrawer = ({
   token,
   users,
 }: ChannelUserInfoDrawerProps) => {
-  const { t } = useTranslation('channels')
+  const { t, i18n } = useTranslation('channels')
   const { mutate: openDirectMessage } = useOpenDm()
   const [dmChannel, setDmChannel] = useState<ChannelRecord | null>(null)
   const [openError, setOpenError] = useState<string | null>(null)
@@ -110,7 +110,7 @@ export const ChannelUserInfoDrawer = ({
   // render — three memos and a virtualiser below key off this identity.
   const threadMessages = useMemo(() => messageHistory.data ?? [], [messageHistory.data])
   const { pendingMessages } = useThreadStream(dmChannel?.defaultThreadId)
-  const feedItems = useMemo(() => buildFeedItems(threadMessages), [threadMessages])
+  const feedItems = useMemo(() => buildFeedItems(threadMessages, i18n.language), [threadMessages, i18n.language])
   const agentMap = useMemo(
     () => new Map(agents.map((agent) => [agent.id, agent])),
     [agents],

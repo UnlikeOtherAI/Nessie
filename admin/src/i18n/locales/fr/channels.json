@@ -135,7 +135,19 @@
     "error": "Impossible de charger les messages.",
     "loading": "Chargement des messages…",
     "empty": "Aucun message pour le moment. Envoyez le premier message pour démarrer ce fil.",
-    "waiting": "En attente d’une réponse"
+    "waiting": "En attente d’une réponse",
+    "today": "Aujourd’hui",
+    "yesterday": "Hier",
+    "agentRole": "agent",
+    "checkedLast": "vérifié {{runs}} fois · dernière fois {{time}}",
+    "edited": "(modifié)",
+    "failed": "échec",
+    "sending": "Envoi en cours…",
+    "sendingShort": "envoi en cours",
+    "thinking": "réfléchit",
+    "running": "en cours",
+    "namedThinking": "{{name}} réfléchit…",
+    "thinkingPlaceholder": "… réflexion en cours …"
   },
   "header": {
     "personalAssistant": "Assistant personnel",

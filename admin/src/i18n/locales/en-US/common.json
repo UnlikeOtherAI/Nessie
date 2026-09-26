@@ -202,5 +202,6 @@
     }
   },
   "ownerAccessRequired": "Owner access required",
-  "superAdminAccessRequired": "Instance super-admin access required"
+  "superAdminAccessRequired": "Instance super-admin access required",
+  "required": "Required"
 }

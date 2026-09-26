@@ -135,7 +135,19 @@
     "error": "Could not load messages.",
     "loading": "Loading messages…",
     "empty": "No messages yet. Send the first message to start this thread.",
-    "waiting": "Waiting for a reply"
+    "waiting": "Waiting for a reply",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "agentRole": "agent",
+    "checkedLast": "checked {{runs}}× · last {{time}}",
+    "edited": "(edited)",
+    "failed": "failed",
+    "sending": "Sending…",
+    "sendingShort": "sending",
+    "thinking": "thinking",
+    "running": "running",
+    "namedThinking": "{{name}} is thinking…",
+    "thinkingPlaceholder": "… thinking …"
   },
   "header": {
     "personalAssistant": "Personal Assistant",

@@ -135,7 +135,19 @@
     "error": "Zprávy se nepodařilo načíst.",
     "loading": "Načítání zpráv…",
     "empty": "Zatím tu nejsou žádné zprávy. Odešlete první zprávu a začněte vlákno.",
-    "waiting": "Čekání na odpověď"
+    "waiting": "Čekání na odpověď",
+    "today": "Dnes",
+    "yesterday": "Včera",
+    "agentRole": "agent",
+    "checkedLast": "zkontrolováno {{runs}}× · naposledy {{time}}",
+    "edited": "(upraveno)",
+    "failed": "selhalo",
+    "sending": "Odesílání…",
+    "sendingShort": "odesílá se",
+    "thinking": "přemýšlí",
+    "running": "pracuje",
+    "namedThinking": "{{name}} přemýšlí…",
+    "thinkingPlaceholder": "… přemýšlí …"
   },
   "header": {
     "personalAssistant": "Osobní asistent",

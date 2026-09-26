@@ -120,7 +120,7 @@ const BoardGeneralSettings = ({
               onChange={(event) => update({ style: event.target.value as BoardStyle })}
               value={board.style}
             >
-              <option value="kanban">Kanban</option>
+              <option value="kanban">{t('boards.style.kanban')}</option>
               <option value="scrum">{t('boards.style.scrum')}</option>
             </Select>
           </FormField>
