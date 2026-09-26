@@ -1,22 +1,80 @@
 {
+  "call": {
+    "startedBy": "{{name}} started a call",
+    "join": "Join"
+  },
+  "emojiPicker": {
+    "loading": "Loading emojis…",
+    "search": "Search emojis"
+  },
+  "table": {
+    "title": "Table",
+    "scrollNamed": "{{name}}. Scroll horizontally to view all columns.",
+    "expandNamed": "Expand {{name}}",
+    "scrollHint": "Scroll horizontally to view all columns."
+  },
+  "retry": "Retry",
+  "runStop": {
+    "stopping": "Stopping…",
+    "stoppingNamed": "Stopping {{name}}…",
+    "stopNamed": "Stop {{name}}",
+    "stop": "Stop"
+  },
+  "oversize": {
+    "title": "That's too long for chat",
+    "description": "You pasted {{pastedCount}} characters. The chat limit is {{limit}}. Long documents are hard to read inline and fill the model's context. Send it as a file or insert a shorter version.",
+    "moreCharacters": "{{formattedCount}} more characters",
+    "moreCharacters_one": "{{formattedCount}} more character",
+    "moreCharacters_few": "{{formattedCount}} more characters",
+    "moreCharacters_many": "{{formattedCount}} more characters",
+    "moreCharacters_other": "{{formattedCount}} more characters",
+    "insertFirst": "Insert first {{formattedCount}} characters",
+    "insertFirst_one": "Insert first {{formattedCount}} character",
+    "insertFirst_few": "Insert first {{formattedCount}} characters",
+    "insertFirst_many": "Insert first {{formattedCount}} characters",
+    "insertFirst_other": "Insert first {{formattedCount}} characters",
+    "uploadFailed": "Upload failed",
+    "sending": "Sending…",
+    "sendAsFile": "Send as file"
+  },
+  "markdownEditor": {
+    "image": "image",
+    "uploadingNamed": "Uploading {{name}}…",
+    "addFailed": "Couldn’t add {{name}}: {{reason}}"
+  },
+  "dropZone": {
+    "dropInto": "Drop {{count}} files into {{name}}",
+    "dropInto_one": "Drop {{count}} file into {{name}}",
+    "dropInto_few": "Drop {{count}} files into {{name}}",
+    "dropInto_many": "Drop {{count}} files into {{name}}",
+    "dropInto_other": "Drop {{count}} files into {{name}}",
+    "dropToUploadInto": "Drop to upload into {{name}}",
+    "dropHere": "Drop {{count}} files here",
+    "dropHere_one": "Drop {{count}} file here",
+    "dropHere_few": "Drop {{count}} files here",
+    "dropHere_many": "Drop {{count}} files here",
+    "dropHere_other": "Drop {{count}} files here",
+    "dropFileHere": "Drop the file here",
+    "uploadingProgress": "Uploading… {{percent}}%"
+  },
   "memberManagement": {
-      "closeNamed": "Close {{name}} members",
-      "title": "{{name}} members",
-      "count": "{{count}} members",
-      "count_one": "{{count}} member",
-      "count_few": "{{count}} members",
-      "count_many": "{{count}} members",
-      "count_other": "{{count}} members",
-      "searchPlaceholder": "Search members or agents…"
-    },
-    "avatarUpload": {
-      "replacePhoto": "Replace photo",
-      "uploadPhoto": "Upload photo",
-      "remove": "Remove",
-      "fileHint": "PNG or JPG. Square images work best.",
-      "removeBody": "This photo will be removed.",
-      "removeTitle": "Remove photo?"
-    },
+    "closeNamed": "Close {{name}} members",
+    "title": "{{name}} members",
+    "count": "{{count}} members",
+    "count_one": "{{count}} member",
+    "count_few": "{{count}} members",
+    "count_many": "{{count}} members",
+    "count_other": "{{count}} members",
+    "searchPlaceholder": "Search members or agents…"
+  },
+  "avatarUpload": {
+    "replacePhoto": "Replace photo",
+    "uploadPhoto": "Upload photo",
+    "remove": "Remove",
+    "fileHint": "PNG or JPG. Square images work best.",
+    "removeBody": "This photo will be removed.",
+    "removeTitle": "Remove photo?"
+  },
   "close": "Close",
   "closeNamed": "Close {{name}}",
   "loading": "Loading…",

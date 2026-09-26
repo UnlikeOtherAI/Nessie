@@ -1,4 +1,5 @@
 import { useState, type MouseEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { faStop } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 
@@ -26,6 +27,7 @@ type RunStopButtonProps = {
  * server's reason beside it.
  */
 export const RunStopButton = ({ agentName, runId }: RunStopButtonProps) => {
+  const { t } = useTranslation('common')
   const cancelRun = useCancelRun()
   // Keyed by run, not a boolean: a caller that keeps this mounted across two
   // runs (the agent header) must offer Stop again for the next one.
@@ -56,7 +58,7 @@ export const RunStopButton = ({ agentName, runId }: RunStopButtonProps) => {
           className="text-xs font-semibold text-[color:var(--tx3)]"
           data-testid="run-stop-pending"
         >
-          Stopping…
+          {t('runStop.stopping')}
         </span>
       ) : null}
       {error ? (
@@ -66,11 +68,11 @@ export const RunStopButton = ({ agentName, runId }: RunStopButtonProps) => {
       ) : null}
       <SharedActionButton
         aria-disabled={stopping ? 'true' : undefined}
-        aria-label={stopping ? `Stopping ${agentName}…` : `Stop ${agentName}`}
+        aria-label={stopping ? t('runStop.stoppingNamed', { name: agentName }) : t('runStop.stopNamed', { name: agentName })}
         className={stopping ? 'cursor-default opacity-50' : undefined}
         data-testid="run-stop-button"
         onClick={stop}
-        title={stopping ? 'Stopping…' : 'Stop'}
+        title={stopping ? t('runStop.stopping') : t('runStop.stop')}
         type="button"
       >
         <FontAwesomeIcon aria-hidden="true" icon={faStop} />

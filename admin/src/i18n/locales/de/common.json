@@ -1,22 +1,80 @@
 {
+  "call": {
+    "startedBy": "{{name}} hat einen Anruf gestartet",
+    "join": "Beitreten"
+  },
+  "emojiPicker": {
+    "loading": "Emojis werden geladen…",
+    "search": "Emojis suchen"
+  },
+  "table": {
+    "title": "Tabelle",
+    "scrollNamed": "{{name}}. Horizontal scrollen, um alle Spalten zu sehen.",
+    "expandNamed": "{{name}} vergrößern",
+    "scrollHint": "Horizontal scrollen, um alle Spalten zu sehen."
+  },
+  "retry": "Erneut versuchen",
+  "runStop": {
+    "stopping": "Wird gestoppt…",
+    "stoppingNamed": "{{name}} wird gestoppt…",
+    "stopNamed": "{{name}} stoppen",
+    "stop": "Stoppen"
+  },
+  "oversize": {
+    "title": "Zu lang für den Chat",
+    "description": "Du hast {{pastedCount}} Zeichen eingefügt. Das Chatlimit beträgt {{limit}}. Lange Dokumente sind im Chat schwer lesbar und füllen den Modellkontext. Sende den Text als Datei oder füge eine gekürzte Version ein.",
+    "moreCharacters": "{{formattedCount}} weitere Zeichen",
+    "moreCharacters_one": "{{formattedCount}} weiteres Zeichen",
+    "moreCharacters_few": "{{formattedCount}} weitere Zeichen",
+    "moreCharacters_many": "{{formattedCount}} weitere Zeichen",
+    "moreCharacters_other": "{{formattedCount}} weitere Zeichen",
+    "insertFirst": "Erste {{formattedCount}} Zeichen einfügen",
+    "insertFirst_one": "Erste {{formattedCount}} Zeichen einfügen",
+    "insertFirst_few": "Erste {{formattedCount}} Zeichen einfügen",
+    "insertFirst_many": "Erste {{formattedCount}} Zeichen einfügen",
+    "insertFirst_other": "Erste {{formattedCount}} Zeichen einfügen",
+    "uploadFailed": "Hochladen fehlgeschlagen",
+    "sending": "Wird gesendet…",
+    "sendAsFile": "Als Datei senden"
+  },
+  "markdownEditor": {
+    "image": "Bild",
+    "uploadingNamed": "{{name}} wird hochgeladen…",
+    "addFailed": "{{name}} konnte nicht hinzugefügt werden: {{reason}}"
+  },
+  "dropZone": {
+    "dropInto": "{{count}} Dateien in {{name}} ablegen",
+    "dropInto_one": "{{count}} Datei in {{name}} ablegen",
+    "dropInto_few": "{{count}} Dateien in {{name}} ablegen",
+    "dropInto_many": "{{count}} Dateien in {{name}} ablegen",
+    "dropInto_other": "{{count}} Dateien in {{name}} ablegen",
+    "dropToUploadInto": "Zum Hochladen in {{name}} ablegen",
+    "dropHere": "{{count}} Dateien hier ablegen",
+    "dropHere_one": "{{count}} Datei hier ablegen",
+    "dropHere_few": "{{count}} Dateien hier ablegen",
+    "dropHere_many": "{{count}} Dateien hier ablegen",
+    "dropHere_other": "{{count}} Dateien hier ablegen",
+    "dropFileHere": "Datei hier ablegen",
+    "uploadingProgress": "Hochladen… {{percent}}%"
+  },
   "memberManagement": {
-      "closeNamed": "Mitglieder von {{name}} schließen",
-      "title": "Mitglieder von {{name}}",
-      "count": "{{count}} Mitglieder",
-      "count_one": "{{count}} Mitglied",
-      "count_few": "{{count}} Mitglieder",
-      "count_many": "{{count}} Mitglieder",
-      "count_other": "{{count}} Mitglieder",
-      "searchPlaceholder": "Mitglieder oder Agenten suchen…"
-    },
-    "avatarUpload": {
-      "replacePhoto": "Foto ersetzen",
-      "uploadPhoto": "Foto hochladen",
-      "remove": "Entfernen",
-      "fileHint": "PNG oder JPG. Quadratische Bilder eignen sich am besten.",
-      "removeBody": "Dieses Foto wird entfernt.",
-      "removeTitle": "Foto entfernen?"
-    },
+    "closeNamed": "Mitglieder von {{name}} schließen",
+    "title": "Mitglieder von {{name}}",
+    "count": "{{count}} Mitglieder",
+    "count_one": "{{count}} Mitglied",
+    "count_few": "{{count}} Mitglieder",
+    "count_many": "{{count}} Mitglieder",
+    "count_other": "{{count}} Mitglieder",
+    "searchPlaceholder": "Mitglieder oder Agenten suchen…"
+  },
+  "avatarUpload": {
+    "replacePhoto": "Foto ersetzen",
+    "uploadPhoto": "Foto hochladen",
+    "remove": "Entfernen",
+    "fileHint": "PNG oder JPG. Quadratische Bilder eignen sich am besten.",
+    "removeBody": "Dieses Foto wird entfernt.",
+    "removeTitle": "Foto entfernen?"
+  },
   "close": "Schließen",
   "closeNamed": "{{name}} schließen",
   "loading": "Wird geladen…",
