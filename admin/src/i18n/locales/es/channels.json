@@ -474,6 +474,19 @@
       "privateAccessCancelled": "Se canceló el acceso privado. Pide al agente que vuelva a solicitarlo.",
       "waitingFor": "Esperando a {{names}}",
       "waitingForAnswer": "Esperando una respuesta"
+    },
+    "documentTarget": {
+      "aria": "Cambiar dónde se guarda este documento",
+      "moving": "Moviendo…",
+      "change": "Cambiar",
+      "spaces": "Espacios",
+      "noSpaces": "No tienes espacios con permiso de escritura.",
+      "saveHere": "Guardar aquí",
+      "noFolders": "No hay carpetas; el documento se guardará aquí.",
+      "saveIn": "Guardar en {{name}}",
+      "lostAccess": "Ya no tienes permiso para escribir en este espacio.",
+      "space": "Espacio",
+      "choose": "Elegir ubicación"
     }
   }
 }

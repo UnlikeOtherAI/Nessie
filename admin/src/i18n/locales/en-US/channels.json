@@ -474,6 +474,19 @@
       "privateAccessCancelled": "Private access was canceled. Ask the agent to request it again.",
       "waitingFor": "Waiting for {{names}}",
       "waitingForAnswer": "Waiting for an answer"
+    },
+    "documentTarget": {
+      "aria": "Change where this document is saved",
+      "moving": "Moving…",
+      "change": "Change",
+      "spaces": "Spaces",
+      "noSpaces": "No spaces you can write to.",
+      "saveHere": "Save here",
+      "noFolders": "No folders here — the document saves at this level.",
+      "saveIn": "Save in {{name}}",
+      "lostAccess": "You no longer have write access to this space.",
+      "space": "Space",
+      "choose": "Choose a location"
     }
   }
 }

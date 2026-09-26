@@ -474,6 +474,19 @@
       "privateAccessCancelled": "L’accesso privato è stato annullato. Chiedi all’agente di richiederlo di nuovo.",
       "waitingFor": "In attesa di {{names}}",
       "waitingForAnswer": "In attesa di una risposta"
+    },
+    "documentTarget": {
+      "aria": "Cambia dove viene salvato il documento",
+      "moving": "Spostamento…",
+      "change": "Cambia",
+      "spaces": "Spazi",
+      "noSpaces": "Nessuno spazio accessibile in scrittura.",
+      "saveHere": "Salva qui",
+      "noFolders": "Nessuna cartella: il documento verrà salvato qui.",
+      "saveIn": "Salva in {{name}}",
+      "lostAccess": "Non hai più accesso in scrittura a questo spazio.",
+      "space": "Spazio",
+      "choose": "Scegli posizione"
     }
   }
 }
