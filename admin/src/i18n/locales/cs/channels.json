@@ -592,7 +592,12 @@
       "approveResume": "Agent může pokračovat a zopakovat přesně navrženou akci.",
       "rejectEnd": "Tím se běh ukončí; agent tuto akci nespustí.",
       "cancel": "Zrušit",
-      "resolving": "Vyřizování…"
+      "resolving": "Vyřizování…",
+      "statusPending": "Čeká na vyřízení",
+      "statusApproved": "Schváleno",
+      "statusRejected": "Zamítnuto",
+      "statusExpired": "Platnost vypršela",
+      "statusCancelled": "Zrušeno"
     },
     "documentStream": {
       "errBudget": "Běh dosáhl limitu a dokument se neuložil.",

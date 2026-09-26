@@ -592,7 +592,12 @@
       "approveResume": "Der Agent kann fortfahren und genau die vorgeschlagene Aktion erneut versuchen.",
       "rejectEnd": "Dieser Vorgang wird beendet; der Agent führt diese Aktion nicht aus.",
       "cancel": "Abbrechen",
-      "resolving": "Wird aufgelöst…"
+      "resolving": "Wird aufgelöst…",
+      "statusPending": "Ausstehend",
+      "statusApproved": "Genehmigt",
+      "statusRejected": "Abgelehnt",
+      "statusExpired": "Abgelaufen",
+      "statusCancelled": "Abgebrochen"
     },
     "documentStream": {
       "errBudget": "Der Lauf hat sein Budget erreicht, bevor das Dokument gespeichert wurde.",

@@ -592,7 +592,12 @@
       "approveResume": "Esto permite que el agente reanude y vuelva a intentar exactamente la acción propuesta.",
       "rejectEnd": "Esto termina la ejecución en espera; el agente no ejecutará esta acción.",
       "cancel": "Cancelar",
-      "resolving": "Resolviendo…"
+      "resolving": "Resolviendo…",
+      "statusPending": "Pendiente",
+      "statusApproved": "Aprobada",
+      "statusRejected": "Rechazada",
+      "statusExpired": "Caducada",
+      "statusCancelled": "Cancelada"
     },
     "documentStream": {
       "errBudget": "La ejecución alcanzó su límite antes de guardar el documento.",

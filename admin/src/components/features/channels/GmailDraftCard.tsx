@@ -76,9 +76,9 @@ export const GmailDraftCardView = ({
       </div>
 
       <div className="mt-2 grid gap-1">
-        <AddressRow label="To" values={data.to} />
-        <AddressRow label="Cc" values={data.cc} />
-        <AddressRow label="Bcc" values={data.bcc} />
+        <AddressRow label={t('child.to')} values={data.to} />
+        <AddressRow label={t('child.cc')} values={data.cc} />
+        <AddressRow label={t('child.bcc')} values={data.bcc} />
       </div>
 
       <div className="gmail-draft-subject">
