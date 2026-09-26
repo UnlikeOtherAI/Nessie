@@ -87,4 +87,3 @@ test('a PA defers even one connector until selected and drops its schema after u
   assert.equal(view.descriptors.length, 3)
   assert.equal(toolset.createView().descriptors.length, 3, 'another run/view inherits no loaded schemas')
 })
-

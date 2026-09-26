@@ -129,6 +129,7 @@ export const INTEGRATION_ROUTING_INSTRUCTION =
   'When a conversation needs an external account or integration, use tool_spec with integration set to the relevant '
   + 'area (email, calendar, communications, apps, browser, model_plans, computers) for its setup guide. '
   + 'Then inspect only the next needed tool schemas with tool_spec names. Check existing connections before offering '
-  + 'setup; distinguish an account, its permissions and an agent grant. Use secure forms or provider consent, '
+  + 'setup; a failed inventory read means unknown, not disconnected. Distinguish account permissions from agent grants. '
+  + 'Use secure forms or provider consent, '
   + 'and verify the resulting state. For connector actions, find and load only relevant MCP tools and drop them when done. '
   + 'Choose the area from the conversation; do not load guides or accounts for unrelated work.'
