@@ -1,6 +1,7 @@
 import { faPlus } from '@fortawesome/free-solid-svg-icons'
 import type { AppCategory } from '@nessie/schemas'
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { AppCard } from '../components/features/apps/AppCard'
 import { AppCategorySection } from '../components/features/apps/AppCategorySection'
@@ -15,7 +16,7 @@ import {
   APP_GRID_FIVE_COLUMN_QUERY,
   APP_GRID_TWO_COLUMN_QUERY,
   APP_FILTER_ORDER,
-  CATALOGUE_FOOTER_NUDGE,
+  catalogueFooterNudge,
   appFilterOptions,
   appGridColumns,
   buildCategorySections,
@@ -68,6 +69,8 @@ registerViewportMediaQuery('apps-grid-2col', APP_GRID_TWO_COLUMN_QUERY)
 registerViewportMediaQuery('apps-grid-5col', APP_GRID_FIVE_COLUMN_QUERY)
 
 export const AppsPage = () => {
+  const { t } = useTranslation('apps')
+  const footerNudge = catalogueFooterNudge()
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const [expandedCategories, setExpandedCategories] = useState<Record<string, boolean>>({})
@@ -207,13 +210,13 @@ export const AppsPage = () => {
           {
             icon: faPlus,
             id: 'apps-add-custom',
-            label: 'Add a custom app',
+            label: t('catalogue.addCustom'),
             onSelect: openCustomAppDialog,
             primary: true,
             priority: 0,
           },
         ]}
-        title="Apps"
+        title={t('catalogue.title')}
       />
       {/*
         Full-bleed, like the agents list (c29c6f6a): a store is a shelf, and a
@@ -245,7 +248,7 @@ export const AppsPage = () => {
             // Never let a failed load render as "nothing is published" — that
             // is a different fact with a different next move.
             <Notice className="mt-8" role="alert" tone="danger">
-              We couldn&apos;t load the app catalogue. Refresh the page to try again.
+              {t('catalogue.loadError')}
             </Notice>
           ) : empty ? (
             <div className="mt-8" data-testid="apps-empty">
@@ -339,14 +342,14 @@ export const AppsPage = () => {
             <div className="mt-10" data-testid="apps-footer-nudge">
               <EmptyState>
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <span>{CATALOGUE_FOOTER_NUDGE.message}</span>
+                  <span>{footerNudge.message}</span>
                   <button
                     className="admin-button admin-button-secondary"
                     data-testid="apps-footer-add-custom"
                     onClick={openCustomAppDialog}
                     type="button"
                   >
-                    {CATALOGUE_FOOTER_NUDGE.actionLabel}
+                    {footerNudge.actionLabel}
                   </button>
                 </div>
               </EmptyState>
