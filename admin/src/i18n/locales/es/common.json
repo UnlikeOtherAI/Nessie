@@ -1,22 +1,80 @@
 {
+  "call": {
+    "startedBy": "{{name}} ha iniciado una llamada",
+    "join": "Unirse"
+  },
+  "emojiPicker": {
+    "loading": "Cargando emojis…",
+    "search": "Buscar emojis"
+  },
+  "table": {
+    "title": "Tabla",
+    "scrollNamed": "{{name}}. Desplázate horizontalmente para ver todas las columnas.",
+    "expandNamed": "Ampliar {{name}}",
+    "scrollHint": "Desplázate horizontalmente para ver todas las columnas."
+  },
+  "retry": "Reintentar",
+  "runStop": {
+    "stopping": "Deteniendo…",
+    "stoppingNamed": "Deteniendo a {{name}}…",
+    "stopNamed": "Detener a {{name}}",
+    "stop": "Detener"
+  },
+  "oversize": {
+    "title": "Texto demasiado largo para el chat",
+    "description": "Has pegado {{pastedCount}} caracteres. El límite del chat es {{limit}}. Los documentos largos son difíciles de leer aquí y llenan el contexto del modelo. Envíalos como archivo o inserta una versión más corta.",
+    "moreCharacters": "{{formattedCount}} caracteres más",
+    "moreCharacters_one": "{{formattedCount}} carácter más",
+    "moreCharacters_few": "{{formattedCount}} caracteres más",
+    "moreCharacters_many": "{{formattedCount}} caracteres más",
+    "moreCharacters_other": "{{formattedCount}} caracteres más",
+    "insertFirst": "Insertar los primeros {{formattedCount}} caracteres",
+    "insertFirst_one": "Insertar {{formattedCount}} carácter",
+    "insertFirst_few": "Insertar los primeros {{formattedCount}} caracteres",
+    "insertFirst_many": "Insertar los primeros {{formattedCount}} caracteres",
+    "insertFirst_other": "Insertar los primeros {{formattedCount}} caracteres",
+    "uploadFailed": "Error al subir el archivo",
+    "sending": "Enviando…",
+    "sendAsFile": "Enviar como archivo"
+  },
+  "markdownEditor": {
+    "image": "imagen",
+    "uploadingNamed": "Subiendo {{name}}…",
+    "addFailed": "No se pudo añadir {{name}}: {{reason}}"
+  },
+  "dropZone": {
+    "dropInto": "Suelta {{count}} archivos en {{name}}",
+    "dropInto_one": "Suelta {{count}} archivo en {{name}}",
+    "dropInto_few": "Suelta {{count}} archivos en {{name}}",
+    "dropInto_many": "Suelta {{count}} archivos en {{name}}",
+    "dropInto_other": "Suelta {{count}} archivos en {{name}}",
+    "dropToUploadInto": "Suelta aquí para subir a {{name}}",
+    "dropHere": "Suelta {{count}} archivos aquí",
+    "dropHere_one": "Suelta {{count}} archivo aquí",
+    "dropHere_few": "Suelta {{count}} archivos aquí",
+    "dropHere_many": "Suelta {{count}} archivos aquí",
+    "dropHere_other": "Suelta {{count}} archivos aquí",
+    "dropFileHere": "Suelta el archivo aquí",
+    "uploadingProgress": "Subiendo… {{percent}}%"
+  },
   "memberManagement": {
-      "closeNamed": "Cerrar miembros de {{name}}",
-      "title": "Miembros de {{name}}",
-      "count": "{{count}} miembros",
-      "count_one": "{{count}} miembro",
-      "count_few": "{{count}} miembros",
-      "count_many": "{{count}} miembros",
-      "count_other": "{{count}} miembros",
-      "searchPlaceholder": "Buscar miembros o agentes…"
-    },
-    "avatarUpload": {
-      "replacePhoto": "Sustituir foto",
-      "uploadPhoto": "Subir foto",
-      "remove": "Quitar",
-      "fileHint": "PNG o JPG. Las imágenes cuadradas funcionan mejor.",
-      "removeBody": "Se quitará esta foto.",
-      "removeTitle": "¿Quitar foto?"
-    },
+    "closeNamed": "Cerrar miembros de {{name}}",
+    "title": "Miembros de {{name}}",
+    "count": "{{count}} miembros",
+    "count_one": "{{count}} miembro",
+    "count_few": "{{count}} miembros",
+    "count_many": "{{count}} miembros",
+    "count_other": "{{count}} miembros",
+    "searchPlaceholder": "Buscar miembros o agentes…"
+  },
+  "avatarUpload": {
+    "replacePhoto": "Sustituir foto",
+    "uploadPhoto": "Subir foto",
+    "remove": "Quitar",
+    "fileHint": "PNG o JPG. Las imágenes cuadradas funcionan mejor.",
+    "removeBody": "Se quitará esta foto.",
+    "removeTitle": "¿Quitar foto?"
+  },
   "close": "Cerrar",
   "closeNamed": "Cerrar {{name}}",
   "loading": "Cargando…",

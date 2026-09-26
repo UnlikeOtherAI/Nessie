@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Dialog } from './Dialog'
 
 type Props = {
@@ -25,13 +26,18 @@ export const OversizePasteDialog = ({
   open,
   pastedText,
 }: Props) => {
+  const { t, i18n } = useTranslation('common')
   const [sending, setSending] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   if (!open) return null
 
+  const formatCount = (value: number) => new Intl.NumberFormat(i18n.language).format(value)
   const preview = pastedText.length > 2000
-    ? `${pastedText.slice(0, 2000)}\n\n…(${pastedText.length - 2000} more characters)`
+    ? `${pastedText.slice(0, 2000)}\n\n…(${t('oversize.moreCharacters', {
+        count: pastedText.length - 2000,
+        formattedCount: formatCount(pastedText.length - 2000),
+      })})`
     : pastedText
 
   return (
@@ -39,15 +45,15 @@ export const OversizePasteDialog = ({
       onClose={onCancel}
       open={open}
       size="lg"
-      title={"That's too long for chat"}
+      title={t('oversize.title')}
     >
       <div className="grid gap-4">
         <p className="text-sm text-[color:var(--tx2)]">
-          You pasted {pastedText.length.toLocaleString()} characters.
-          The chat limit is {limit.toLocaleString()}. Long documents
-          don&apos;t read well inline and blow up the model&apos;s
-          context. Send it as a file instead, or insert a trimmed
-          version.
+          {t('oversize.description', {
+            count: pastedText.length,
+            pastedCount: formatCount(pastedText.length),
+            limit: formatCount(limit),
+          })}
         </p>
 
         <div
@@ -67,14 +73,14 @@ export const OversizePasteDialog = ({
             onClick={onCancel}
             type="button"
           >
-            Cancel
+            {t('cancel')}
           </button>
           <button
             className="admin-button admin-button-secondary"
             onClick={() => onInsertTrimmed(pastedText.slice(0, limit))}
             type="button"
           >
-            Insert first {limit.toLocaleString()} chars
+            {t('oversize.insertFirst', { count: limit, formattedCount: formatCount(limit) })}
           </button>
           <button
             className="admin-button admin-button-primary"
@@ -85,13 +91,13 @@ export const OversizePasteDialog = ({
               setSending(true)
               onSendAsFile(pastedText)
                 .catch((err: unknown) =>
-                  setError(err instanceof Error ? err.message : 'Upload failed'),
+                  setError(err instanceof Error ? err.message : t('oversize.uploadFailed')),
                 )
                 .finally(() => setSending(false))
             }}
             type="button"
           >
-            {sending ? 'Sending…' : 'Send as file'}
+            {sending ? t('oversize.sending') : t('oversize.sendAsFile')}
           </button>
         </div>
         {error ? (

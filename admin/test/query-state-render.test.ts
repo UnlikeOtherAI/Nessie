@@ -6,6 +6,9 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 
 import { QueryState } from '../src/components/shared/QueryState.js'
+import { initializeLocalization } from '../src/i18n/i18n.js'
+
+await initializeLocalization()
 
 // The production Vite transform injects the JSX runtime. Node's lightweight
 // tsx loader uses the classic transform for imported TSX modules.

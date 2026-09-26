@@ -1,22 +1,80 @@
 {
+  "call": {
+    "startedBy": "{{name}} zahajuje hovor",
+    "join": "Připojit se"
+  },
+  "emojiPicker": {
+    "loading": "Načítání emoji…",
+    "search": "Hledat emoji"
+  },
+  "table": {
+    "title": "Tabulka",
+    "scrollNamed": "{{name}}. Pro zobrazení všech sloupců posouvejte vodorovně.",
+    "expandNamed": "Rozbalit {{name}}",
+    "scrollHint": "Pro zobrazení všech sloupců posouvejte vodorovně."
+  },
+  "retry": "Zkusit znovu",
+  "runStop": {
+    "stopping": "Zastavování…",
+    "stoppingNamed": "Zastavování agenta {{name}}…",
+    "stopNamed": "Zastavit agenta {{name}}",
+    "stop": "Zastavit"
+  },
+  "oversize": {
+    "title": "Text je pro chat příliš dlouhý",
+    "description": "Vložili jste {{pastedCount}} znaků. Limit chatu je {{limit}}. Dlouhé dokumenty se v chatu špatně čtou a zaplňují kontext modelu. Odešlete text jako soubor nebo vložte zkrácenou verzi.",
+    "moreCharacters": "Ještě {{formattedCount}} znaků",
+    "moreCharacters_one": "Ještě {{formattedCount}} znak",
+    "moreCharacters_few": "Ještě {{formattedCount}} znaky",
+    "moreCharacters_many": "Ještě {{formattedCount}} znaku",
+    "moreCharacters_other": "Ještě {{formattedCount}} znaků",
+    "insertFirst": "Vložit prvních {{formattedCount}} znaků",
+    "insertFirst_one": "Vložit první {{formattedCount}} znak",
+    "insertFirst_few": "Vložit první {{formattedCount}} znaky",
+    "insertFirst_many": "Vložit prvních {{formattedCount}} znaku",
+    "insertFirst_other": "Vložit prvních {{formattedCount}} znaků",
+    "uploadFailed": "Nahrávání se nezdařilo",
+    "sending": "Odesílání…",
+    "sendAsFile": "Odeslat jako soubor"
+  },
+  "markdownEditor": {
+    "image": "obrázek",
+    "uploadingNamed": "Nahrávání {{name}}…",
+    "addFailed": "Soubor {{name}} se nepodařilo přidat: {{reason}}"
+  },
+  "dropZone": {
+    "dropInto": "Přetáhněte {{count}} souborů do složky {{name}}",
+    "dropInto_one": "Přetáhněte {{count}} soubor do složky {{name}}",
+    "dropInto_few": "Přetáhněte {{count}} soubory do složky {{name}}",
+    "dropInto_many": "Přetáhněte {{count}} souboru do složky {{name}}",
+    "dropInto_other": "Přetáhněte {{count}} souborů do složky {{name}}",
+    "dropToUploadInto": "Přetáhněte sem soubory pro nahrání do složky {{name}}",
+    "dropHere": "Sem přetáhněte {{count}} souborů",
+    "dropHere_one": "Sem přetáhněte {{count}} soubor",
+    "dropHere_few": "Sem přetáhněte {{count}} soubory",
+    "dropHere_many": "Sem přetáhněte {{count}} souboru",
+    "dropHere_other": "Sem přetáhněte {{count}} souborů",
+    "dropFileHere": "Sem přetáhněte soubor",
+    "uploadingProgress": "Nahrávání… {{percent}}%"
+  },
   "memberManagement": {
-      "closeNamed": "Zavřít členy {{name}}",
-      "title": "Členové {{name}}",
-      "count": "{{count}} členů",
-      "count_one": "{{count}} člen",
-      "count_few": "{{count}} členové",
-      "count_many": "{{count}} člena",
-      "count_other": "{{count}} členů",
-      "searchPlaceholder": "Hledat členy nebo agenty…"
-    },
-    "avatarUpload": {
-      "replacePhoto": "Nahradit fotografii",
-      "uploadPhoto": "Nahrát fotografii",
-      "remove": "Odebrat",
-      "fileHint": "PNG nebo JPG. Nejlépe fungují čtvercové obrázky.",
-      "removeBody": "Fotografie bude odebrána.",
-      "removeTitle": "Odebrat fotografii?"
-    },
+    "closeNamed": "Zavřít členy {{name}}",
+    "title": "Členové {{name}}",
+    "count": "{{count}} členů",
+    "count_one": "{{count}} člen",
+    "count_few": "{{count}} členové",
+    "count_many": "{{count}} člena",
+    "count_other": "{{count}} členů",
+    "searchPlaceholder": "Hledat členy nebo agenty…"
+  },
+  "avatarUpload": {
+    "replacePhoto": "Nahradit fotografii",
+    "uploadPhoto": "Nahrát fotografii",
+    "remove": "Odebrat",
+    "fileHint": "PNG nebo JPG. Nejlépe fungují čtvercové obrázky.",
+    "removeBody": "Fotografie bude odebrána.",
+    "removeTitle": "Odebrat fotografii?"
+  },
   "close": "Zavřít",
   "closeNamed": "Zavřít {{name}}",
   "loading": "Načítání…",

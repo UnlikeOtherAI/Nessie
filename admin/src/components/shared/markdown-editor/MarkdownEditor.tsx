@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { AnyExtension } from '@tiptap/core'
 import Placeholder from '@tiptap/extension-placeholder'
 import { Markdown } from '@tiptap/markdown'
@@ -86,6 +87,7 @@ export const MarkdownEditor = ({
   placeholder,
   value,
 }: MarkdownEditorProps) => {
+  const { t } = useTranslation('common')
   const store = useMemo(() => createUploadProgressStore(), [])
   const [failures, setFailures] = useState<UploadFailure[]>([])
 
@@ -199,7 +201,7 @@ export const MarkdownEditor = ({
         <Notice className="mt-2" role="alert" size="sm" tone="danger">
           {failures.map((failure) => (
             <span className="block" key={`${failure.filename}:${failure.reason}`}>
-              Couldn’t add {failure.filename}: {failure.reason}
+              {t('markdownEditor.addFailed', { name: failure.filename, reason: failure.reason })}
             </span>
           ))}
         </Notice>
