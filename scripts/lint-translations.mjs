@@ -79,6 +79,52 @@ function staticTranslationCalls(source) {
   return calls;
 }
 
+async function checkCatalogRegistration(i18nRoot, namespaces) {
+  const errors = [];
+  let source;
+  try {
+    source = await readFile(join(i18nRoot, 'catalogs.ts'), 'utf8');
+  } catch (error) {
+    if (error.code === 'ENOENT') return ['catalogs.ts: runtime catalog registry is missing'];
+    throw error;
+  }
+
+  const imports = new Map();
+  const importPattern = /import\s+(\w+)\s+from\s+['"]\.\/locales\/([^/]+)\/([^/]+)\.json['"]/g;
+  for (const match of source.matchAll(importPattern)) {
+    const [, identifier, locale, namespace] = match;
+    const key = `${locale}/${namespace}`;
+    if (imports.has(key)) errors.push(`catalogs.ts: duplicate import for ${key}`);
+    imports.set(key, identifier);
+  }
+
+  for (const locale of LOCALES) {
+    const escapedLocale = locale.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const block = source.match(new RegExp(`['"]${escapedLocale}['"]\\s*:\\s*\\{([\\s\\S]*?)^\\s{2}\\},`, 'm'))?.[1];
+    if (!block) {
+      errors.push(`catalogs.ts: missing runtime catalog map for ${locale}`);
+      continue;
+    }
+    const mappings = new Map(
+      [...block.matchAll(/^\s{4}(\w+):\s*(\w+),?\s*$/gm)]
+        .map((match) => [match[1], match[2]]),
+    );
+    for (const namespace of namespaces) {
+      const expectedImport = imports.get(`${locale}/${namespace}`);
+      const actualImport = mappings.get(namespace);
+      if (!expectedImport) errors.push(`catalogs.ts: missing import for ${locale}/${namespace}.json`);
+      if (!actualImport) errors.push(`catalogs.ts: missing runtime mapping for ${locale}/${namespace}`);
+      else if (expectedImport && actualImport !== expectedImport) {
+        errors.push(`catalogs.ts: ${locale}/${namespace} maps ${actualImport} instead of ${expectedImport}`);
+      }
+    }
+    for (const namespace of mappings.keys()) {
+      if (!namespaces.includes(namespace)) errors.push(`catalogs.ts: unexpected runtime mapping for ${locale}/${namespace}`);
+    }
+  }
+  return errors;
+}
+
 /** Validate the locale catalogs and literal keys in UI source. Returns diagnostics. */
 export async function checkTranslations(i18nRoot, sourceRoot) {
   const errors = [];
@@ -96,6 +142,7 @@ export async function checkTranslations(i18nRoot, sourceRoot) {
   if (new Set(registeredNamespaces).size !== registeredNamespaces.length) {
     errors.push('namespaces.ts: translationNamespaces contains duplicate names');
   }
+  errors.push(...await checkCatalogRegistration(i18nRoot, registeredNamespaces));
 
   const localeFiles = new Map();
   for (const locale of LOCALES) {

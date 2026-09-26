@@ -84,7 +84,8 @@ translated labels.
 New namespaces should keep their files feature-owned and focused. Avoid one
 global catalog per language: independent page work can then add a namespace
 without creating conflicts in unrelated features. CI verifies that every
-registered catalog has the same key paths for all supported languages.
+registered catalog has the same key paths and interpolation tokens for all
+supported languages, and that each runtime locale map imports its own catalog.
 Connected accounts and their provider permissions, project-tool links, model
 subscriptions, device pairing, and settings-owned model and paired-agent
 controls use the `settingsConnections` namespace. Google capability IDs remain
