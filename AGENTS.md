@@ -156,7 +156,7 @@ It is the only way, and adding a second one is the defect Rule zero names.
 
 - **TypeScript**: strict mode (`strict: true` in tsconfig), ESLint with `max-len`, `noImplicitAny`, `noUnusedLocals`
 - **React hooks**: `react-hooks/rules-of-hooks` and `react-hooks/exhaustive-deps` run as errors over `admin/src`, `admin/test` and `packages/sign-in-surface/src`; a deliberate omission needs an `eslint-disable-next-line` with the reason beside it, never a silent one.
-- **Swift**: SwiftLint with strict mode, warning treated as error in CI
+- **Swift**: SwiftLint with strict mode, warnings treated as errors; the executor macOS build checks it before packaging (see [macOS menu bar builds](docs/running-the-apps/executor-menu-bar-macos.md)).
 
 ## Natural-language intent is model-judged — never string-matched
 

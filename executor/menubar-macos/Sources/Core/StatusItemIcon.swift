@@ -113,10 +113,10 @@ public enum StatusItemIcon {
 
         // The SVG's y grows downward; AppKit's grows upward, so every y is
         // mirrored inside the mark's own box rather than by flipping the context.
-        func point(_ x: CGFloat, _ y: CGFloat) -> NSPoint {
+        func point(_ horizontal: CGFloat, _ vertical: CGFloat) -> NSPoint {
             NSPoint(
-                x: origin.x + (x - markBounds.minX) * scale,
-                y: origin.y + (markBounds.maxY - y) * scale
+                x: origin.x + (horizontal - markBounds.minX) * scale,
+                y: origin.y + (markBounds.maxY - vertical) * scale
             )
         }
         /// One arm of the plus. The radius is half the *short* side, so the
