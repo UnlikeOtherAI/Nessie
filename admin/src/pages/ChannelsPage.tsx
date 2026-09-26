@@ -222,12 +222,12 @@ export const ChannelsPage = () => {
   // In a conversation the message reaches exactly one agent — that is what a
   // conversation is — so the placeholder names it rather than the room.
   const composePlaceholder = inConversation && conversationThreadAgent
-    ? `Message ${conversationThreadAgent.name}`
+    ? t('channels.messageRecipient', { recipient: conversationThreadAgent.name })
     : isPersonalAssistantConversation
-      ? 'Message Personal Assistant'
+      ? t('channels.messagePersonalAssistant')
       : activeChannel?.type === 'dm'
-        ? `Message ${activeChannel.label}`
-        : `Message #${activeChannel?.label ?? 'channel'} or @mention an agent`
+        ? t('channels.messageRecipient', { recipient: activeChannel.label })
+        : t('channels.messageRoom', { channel: activeChannel?.label ?? t('channels.channelFallback') })
 
   const {
     activeCall,

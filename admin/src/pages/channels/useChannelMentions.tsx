@@ -1,4 +1,5 @@
 import { useCallback, useMemo, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import type { MentionEntity } from '../../components/shared/MentionInput'
 import { getAgentGlyph } from '../../components/shared/AgentAvatar'
@@ -133,10 +134,11 @@ export const useChannelMentions = ({
   mentionUsers,
   personalAssistantPresences = [],
 }: UseChannelMentionsParams): UseChannelMentionsResult => {
+  const { t } = useTranslation('channels')
   const navigateToAgentDm = useNavigateToAgentDm()
   const channelMentionTargets = useMemo(
-    () => buildChannelMentionTargets(channels),
-    [channels],
+    () => buildChannelMentionTargets(channels, t('channels.scope')),
+    [channels, t],
   )
 
   const mentionEntities: MentionEntity[] = useMemo(
@@ -270,7 +272,7 @@ export const useChannelMentions = ({
               <Link
                 className="mention-tag mention-tag-link"
                 key={`channel:${channel.id}:${trigger.index}`}
-                title={`Open #${channel.label} in ${channelMatch.value.detail}`}
+                title={t('channels.openIn', { channel: channel.label, scope: channelMatch.value.detail })}
                 to={`/channels/${channel.id}`}
               >
                 #{channelMatch.text}
@@ -308,7 +310,9 @@ export const useChannelMentions = ({
                 <Link
                   className="mention-tag mention-tag-link"
                   key={`channel:${resolvedTarget.channel.id}:${trigger.index}`}
-                  title={`Open #${resolvedTarget.channel.label} in ${resolvedTarget.detail}`}
+                  title={t('channels.openIn', {
+                    channel: resolvedTarget.channel.label, scope: resolvedTarget.detail,
+                  })}
                   to={`/channels/${resolvedTarget.channel.id}`}
                 >
                   #{bareChannelMatch.text}
@@ -320,7 +324,9 @@ export const useChannelMentions = ({
                 <Link
                   className="mention-tag mention-tag-link"
                   key={`channel-search:${normalizeChannelLabel(bareChannelMatch.text)}:${trigger.index}`}
-                  title={`Find #${bareChannelMatch.text} (${bareChannelMatch.value.length} matches)`}
+                  title={t('channels.findMatches', {
+                    channel: bareChannelMatch.text, count: bareChannelMatch.value.length,
+                  })}
                   to={`/search?query=${query}`}
                 >
                   #{bareChannelMatch.text}
@@ -386,7 +392,7 @@ export const useChannelMentions = ({
                 event.stopPropagation()
                 navigateToAgentDm(entity.id)
               }}
-              title={`Message ${entity.name}`}
+              title={t('channels.messageRecipient', { recipient: entity.name })}
               type="button"
             >
               @{entityName}
@@ -397,8 +403,8 @@ export const useChannelMentions = ({
               key={`${entity.id}:${trigger.index}`}
               title={
                 dmChannel
-                  ? `Open chat with ${entity.name}`
-                  : `Open ${entity.name} in team users`
+                  ? t('channels.openChatWith', { person: entity.name })
+                  : t('channels.openInTeamUsers', { person: entity.name })
               }
               to={dmChannel ? `/channels/${dmChannel.id}` : '/settings/members'}
             >
@@ -426,6 +432,7 @@ export const useChannelMentions = ({
       activeChannel,
       sortedMentionNames,
       sortedPresenceMentionNames,
+      t,
     ],
   )
 

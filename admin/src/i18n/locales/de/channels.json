@@ -11,7 +11,16 @@
     "dropFiles": "Dateien zum Anhängen hier ablegen"
   },
   "channels": {
-    "messagePersonalAssistant": "Persönlichem Assistenten schreiben"
+    "messagePersonalAssistant": "Persönlichem Assistenten schreiben",
+    "messageRecipient": "Nachricht an {{recipient}}",
+    "messageRoom": "Nachricht in #{{channel}} oder Agenten mit @ erwähnen",
+    "channelFallback": "Kanal",
+    "scope": "Kanäle",
+    "openIn": "#{{channel}} in {{scope}} öffnen",
+    "findMatches": "#{{channel}} suchen ({{count}} Treffer)",
+    "openChatWith": "Chat mit {{person}} öffnen",
+    "openInTeamUsers": "{{person}} in Teammitglieder öffnen",
+    "messageAgentInChannel": "Nachricht an @{{agent}} in {{channel}}"
   },
   "routine": {
     "recordingBadge": "Routine wird aufgezeichnet · nur strukturelle Werkzeugschritte",

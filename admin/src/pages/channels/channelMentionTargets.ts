@@ -9,9 +9,9 @@ export type ChannelMentionTarget = {
   scopedSlug: string
 }
 
-export const getChannelScopeLabel = (channel: ChannelRecord): string =>
+export const getChannelScopeLabel = (channel: ChannelRecord, standaloneLabel = 'Channels'): string =>
   channel.scope === 'standalone'
-    ? 'Channels'
+    ? standaloneLabel
     : `${channel.projectName} / ${channel.teamName}`
 
 export const normalizeChannelLabel = (label: string): string => label.trim().toLowerCase()
@@ -27,6 +27,7 @@ const getScopedChannelSlug = (channel: ChannelRecord): string => {
 
 export const buildChannelMentionTargets = (
   channels: ChannelRecord[],
+  standaloneLabel = 'Channels',
 ): ChannelMentionTarget[] => {
   const standardChannels = channels.filter((channel) => channel.type !== 'dm')
   const labelCounts = standardChannels.reduce<Map<string, number>>((counts, channel) => {
@@ -35,13 +36,13 @@ export const buildChannelMentionTargets = (
     return counts
   }, new Map())
   const scopedCounts = standardChannels.reduce<Map<string, number>>((counts, channel) => {
-    const key = `${normalizeChannelLabel(channel.label)}:${getChannelScopeLabel(channel)}`
+    const key = `${normalizeChannelLabel(channel.label)}:${getChannelScopeLabel(channel, standaloneLabel)}`
     counts.set(key, (counts.get(key) ?? 0) + 1)
     return counts
   }, new Map())
 
   return standardChannels.map((channel) => {
-    const scope = getChannelScopeLabel(channel)
+    const scope = getChannelScopeLabel(channel, standaloneLabel)
     const scopedKey = `${normalizeChannelLabel(channel.label)}:${scope}`
     const duplicateLabel = (labelCounts.get(normalizeChannelLabel(channel.label)) ?? 0) > 1
     const duplicateScope = (scopedCounts.get(scopedKey) ?? 0) > 1

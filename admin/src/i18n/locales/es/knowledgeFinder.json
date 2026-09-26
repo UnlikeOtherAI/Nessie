@@ -116,7 +116,7 @@
   "spreadsheetFromFile": "Subir",
   "upload": "Archivos de tu ordenador",
   "uploadDescription": "Subir archivos…",
-  "uploadLabel": "Abrir el agente al que pertenecen estos documentos",
+  "uploadLabel": "Subir…",
   "indexingFailed": "Error de indexación",
   "indexing": "Indexando…",
   "preparingSearch": "Preparando la búsqueda…",

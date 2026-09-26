@@ -11,7 +11,16 @@
     "dropFiles": "Suelta los archivos para adjuntarlos"
   },
   "channels": {
-    "messagePersonalAssistant": "Escribir al asistente personal"
+    "messagePersonalAssistant": "Escribir al asistente personal",
+    "messageRecipient": "Escribir a {{recipient}}",
+    "messageRoom": "Escribe en #{{channel}} o menciona a un agente con @",
+    "channelFallback": "canal",
+    "scope": "Canales",
+    "openIn": "Abrir #{{channel}} en {{scope}}",
+    "findMatches": "Buscar #{{channel}} ({{count}} resultados)",
+    "openChatWith": "Abrir chat con {{person}}",
+    "openInTeamUsers": "Ver a {{person}} en usuarios del equipo",
+    "messageAgentInChannel": "Escribir a @{{agent}} en {{channel}}"
   },
   "routine": {
     "recordingBadge": "Grabando rutina · solo pasos estructurales de herramientas",

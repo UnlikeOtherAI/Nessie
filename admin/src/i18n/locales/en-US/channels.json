@@ -11,7 +11,16 @@
     "dropFiles": "Drop files to attach"
   },
   "channels": {
-    "messagePersonalAssistant": "Message Personal Assistant"
+    "messagePersonalAssistant": "Message Personal Assistant",
+    "messageRecipient": "Message {{recipient}}",
+    "messageRoom": "Message #{{channel}} or @mention an agent",
+    "channelFallback": "channel",
+    "scope": "Channels",
+    "openIn": "Open #{{channel}} in {{scope}}",
+    "findMatches": "Find #{{channel}} ({{count}} matches)",
+    "openChatWith": "Open chat with {{person}}",
+    "openInTeamUsers": "Open {{person}} in team users",
+    "messageAgentInChannel": "Message @{{agent}} in {{channel}}"
   },
   "routine": {
     "recordingBadge": "Recording routine · structural tool steps only",
