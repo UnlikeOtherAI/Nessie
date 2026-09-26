@@ -1,4 +1,13 @@
 {
+  "loadingTeam": "Loading team…",
+  "tenantPortal": {
+    "noTeams": "You are signed in, but you are not a member of any team in {{name}}. Ask someone in the organisation to invite you.",
+    "openingTeam": "Opening your team…",
+    "addressUnavailable": "This address could not be opened with your current session.",
+    "openNessie": "Open Nessie",
+    "tryAgain": "Try again",
+    "signIn": "Sign in"
+  },
   "navigation": {
     "channels": "Channels",
     "projects": "Projects",
@@ -40,6 +49,7 @@
     "tooltipDescription": "Start a message, channel, project, or agent."
   },
   "alerts": {
+    "seeAll": "See all",
     "title": "Alerts",
     "markAllRead": "Mark all read",
     "empty": "No alerts yet"
@@ -97,6 +107,9 @@
     "seeAllResults": "See all results"
   },
   "projects": {
+    "expandSections": "Expand {{name}} sections",
+    "collapseSections": "Collapse {{name}} sections",
+    "edit": "Edit",
     "create": "Create project",
     "newProject": "New project",
     "empty": "There are no projects in this team yet.",

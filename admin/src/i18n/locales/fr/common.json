@@ -1,4 +1,8 @@
 {
+  "toast": {
+    "errorTitle": "Une erreur s’est produite",
+    "dismiss": "Fermer la notification"
+  },
   "call": {
     "startedBy": "{{name}} a lancé un appel",
     "join": "Rejoindre"

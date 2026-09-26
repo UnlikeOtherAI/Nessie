@@ -1,4 +1,5 @@
 import { useEffect, useMemo, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Navigate, useOutlet } from 'react-router-dom';
 import { AgentDetailDrawer } from '../components/features/agents/AgentDetailDrawer';
 import { DashboardRealtimeProvider } from '../components/features/dashboards/DashboardRealtimeProvider';
@@ -69,6 +70,7 @@ export type { ShellActions } from './admin-shell/types';
 // model and Back destinations so the three cannot drift.
 
 export const AdminShellLayout = () => {
+  const { t } = useTranslation('shell');
   const { me, sessionState } = useAuthSession();
 
   if (sessionState === 'bootstrap') {
@@ -83,7 +85,7 @@ export const AdminShellLayout = () => {
           'px-6 py-10 text-[color:var(--tx)]',
         ].join(' ')}
       >
-        <div className="admin-card w-full max-w-xl p-8">Loading team...</div>
+        <div className="admin-card w-full max-w-xl p-8">{t('loadingTeam')}</div>
       </main>
     );
   }

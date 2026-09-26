@@ -1,4 +1,8 @@
 {
+  "toast": {
+    "errorTitle": "Something went wrong",
+    "dismiss": "Dismiss notification"
+  },
   "call": {
     "startedBy": "{{name}} started a call",
     "join": "Join"

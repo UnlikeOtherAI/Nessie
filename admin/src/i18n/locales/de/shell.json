@@ -1,4 +1,13 @@
 {
+  "loadingTeam": "Team wird geladen…",
+  "tenantPortal": {
+    "noTeams": "Du bist angemeldet, gehörst aber keinem Team in {{name}} an. Bitte jemanden aus der Organisation um eine Einladung.",
+    "openingTeam": "Dein Team wird geöffnet…",
+    "addressUnavailable": "Diese Adresse kann mit deiner aktuellen Sitzung nicht geöffnet werden.",
+    "openNessie": "Nessie öffnen",
+    "tryAgain": "Erneut versuchen",
+    "signIn": "Anmelden"
+  },
   "navigation": {
     "channels": "Kanäle",
     "projects": "Projekte",
@@ -40,6 +49,7 @@
     "tooltipDescription": "Nachricht, Kanal, Projekt oder Agenten erstellen."
   },
   "alerts": {
+    "seeAll": "Alle anzeigen",
     "title": "Benachrichtigungen",
     "markAllRead": "Alle als gelesen markieren",
     "empty": "Noch keine Benachrichtigungen"
@@ -97,6 +107,9 @@
     "seeAllResults": "Alle Ergebnisse anzeigen"
   },
   "projects": {
+    "expandSections": "Bereiche von {{name}} ausklappen",
+    "collapseSections": "Bereiche von {{name}} einklappen",
+    "edit": "Bearbeiten",
     "create": "Projekt erstellen",
     "newProject": "Neues Projekt",
     "empty": "In diesem Team gibt es noch keine Projekte.",

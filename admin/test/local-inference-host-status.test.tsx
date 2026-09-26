@@ -220,7 +220,13 @@ test('the native discovery control says it will look for Ollama, not prepare a v
     new URL('../src/pages/settings/connections/LocalOllamaSection.tsx', import.meta.url),
     'utf8',
   )
-  assert.match(source, /Find Ollama on this computer/)
-  assert.match(source, /Looking for Ollama…/)
+  assert.match(source, /t\('localOllama\.find'\)/)
+  assert.match(source, /t\('localOllama\.finding'\)/)
+  const copy = JSON.parse(readFileSync(
+    new URL('../src/i18n/locales/en-GB/settingsConnections.json', import.meta.url),
+    'utf8',
+  )) as { localOllama: { find: string; finding: string } }
+  assert.equal(copy.localOllama.find, 'Find Ollama on this computer')
+  assert.equal(copy.localOllama.finding, 'Looking for Ollama…')
   assert.doesNotMatch(source, /Prepare this computer|Preparing this computer…/)
 })
