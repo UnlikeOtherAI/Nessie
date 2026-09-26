@@ -77,6 +77,7 @@ import { registerMailboxRoutes } from './routes/mailbox.js'
 import { registerMeetingLinkRoutes } from './routes/meeting-links.js'
 import { registerOrganizationMembersRoutes } from './routes/organization-members.js'
 import { registerPeopleRoutes } from './routes/people.js'
+import { registerAdminOverviewRoutes } from './routes/admin-overview.js'
 import { registerAutomaticMembershipRoutes } from './routes/automatic-membership.js'
 import { registerOrganizationRoutes } from './routes/organizations.js'
 import { registerPlanRoutes } from './routes/plans.js'
@@ -194,6 +195,7 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
   registerOrganizationRoutes(app, deps)
   registerOrganizationMembersRoutes(app, deps)
   registerPeopleRoutes(app, deps)
+  registerAdminOverviewRoutes(app, deps)
   registerAutomaticMembershipRoutes(app, deps)
   registerTeamAvatarRoutes(app, deps)
   registerProfileAvatarRoutes(app, deps)

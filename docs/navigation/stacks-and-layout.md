@@ -38,7 +38,7 @@ inner scroller — see `page-types-and-motion.md` §2). Everything else derives 
   is `/admin`, a `contextualList` root: on `single` the Admin list is the page,
   and on a wider layout the route opens its first page, Agents. Every Admin
   page is depth 1 — `/admin/agents`, `/admin/apps`, `/admin/computers`,
-  `/admin/automations`, `/admin/people`, `/admin/teams`, the Organisation
+  `/admin/automations`, `/admin/overview`, `/admin/people`, `/admin/teams`, the Organisation
   pages (`/admin/organisation`, `/admin/models`, `/admin/connections`,
   `/admin/keys`, `/admin/usage`, `/admin/billing`, `/admin/security`) and the
   Advanced pages (`/admin/advanced/tools`, `access-rules`, `health`, `push`,

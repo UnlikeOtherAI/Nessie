@@ -7,12 +7,22 @@ import {
 } from './surface-parents'
 
 // The Admin section's second and third sidebar groups: the organisation's
-// administration (People, Teams, Organisation, AI models, Company connections,
-// Keys, Usage and limits, Credits and billing, Security) and the collapsed
+// administration (Overview, People, Teams, Organisation, AI models, Company
+// connections, Keys, Usage and limits, Credits and billing, Security) and the collapsed
 // Advanced group (Tool registry, Access rules, System health, Mobile push
 // setup, Session debug). Every page is one step in from Admin; the three that
 // open a record push one step further.
 export const createAdminOrganizationSurfaces = (adminRoot: string): Surface[] => [
+  {
+    // What needs a decision, each row a doorway into the page that acts on it.
+    // The Organisation group's first row, never Admin's landing.
+    depth: 1,
+    parentOf: toAdmin,
+    pattern: /^\/admin\/overview$/,
+    root: adminRoot,
+    section: 'admin',
+    type: 'detail',
+  },
   {
     // One roster behind the scope switch — the organisation, or a team the
     // viewer is in — with the roster's own status strip and the automatic

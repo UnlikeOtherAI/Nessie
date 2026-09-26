@@ -10,6 +10,7 @@ import {
   keyIcon,
   modelsIcon,
   organizationIcon,
+  overviewIcon,
   peopleIcon,
   personIcon,
   pushIcon,
@@ -93,6 +94,16 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     id: 'organisation',
     heading: 'Organisation',
     items: [
+      {
+        // What needs a decision, for the people who make them: the
+        // organisation's owners and admins, and anybody the sign-in provider
+        // says administers it. Admin still opens on Agents.
+        path: '/admin/overview',
+        label: 'Overview',
+        visibleTo: ({ canManageOrganization, isAdmin, isOwner }) =>
+          isOwner || isAdmin || canManageOrganization,
+        icon: overviewIcon,
+      },
       {
         path: '/admin/people',
         label: 'People',
