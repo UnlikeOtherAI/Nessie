@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import type { DemonstrationRecord } from '../../../facades/demonstrations/hooks'
 import type { WorkflowTemplateRecord } from '../../../lib/api-client'
 import type { PagedList } from '../../../facades/pagination/usePagedList'
@@ -22,16 +23,17 @@ import { formatRelativeTime, formatTimestamp } from './presentation'
  */
 const summarizeInstallations = (
   summary: WorkflowTemplateRecord['installationSummary'],
+  t: (key: string, options?: Record<string, unknown>) => string,
 ): { label: string; tone: 'accent' | 'danger' | 'muted' | 'success' | 'warning' } | null => {
   if (!summary) return null
-  if (summary.total === 0) return { label: 'draft', tone: 'muted' }
+  if (summary.total === 0) return { label: t('draft'), tone: 'muted' }
   if (summary.active > 0) {
     return {
-      label: summary.active === summary.total ? 'active' : `${summary.active} of ${summary.total} active`,
+      label: summary.active === summary.total ? t('active') : t('activeOf', { active: summary.active, total: summary.total }),
       tone: 'success',
     }
   }
-  return { label: `${summary.total} inactive`, tone: 'muted' }
+  return { label: t('inactive', { count: summary.total }), tone: 'muted' }
 }
 
 type WorkflowsListColumnProps = {
@@ -72,11 +74,12 @@ export const WorkflowsListColumn = ({
   sortedTemplatesCount,
   templatesList,
 }: WorkflowsListColumnProps) => {
+  const { t } = useTranslation('workflows')
   const actions: PageHeaderAction[] | undefined = isWorkflowAdmin
     ? [
       {
         id: 'new-workflow',
-        label: 'New workflow',
+        label: t('newWorkflow'),
         onSelect: onNewWorkflow,
         primary: true,
         priority: 100,
@@ -89,7 +92,7 @@ export const WorkflowsListColumn = ({
       actions={actions}
       key="workflows"
       screen
-      title={`Workflows (${templatesList.total ?? sortedTemplatesCount})`}
+      title={t('workflowCount', { count: templatesList.total ?? sortedTemplatesCount })}
     >
       <button
         className="mb-3 flex w-full items-center justify-between rounded-xl border border-[color:var(--sep)] bg-[color:var(--panel)] px-3 py-2 text-left hover:bg-[var(--overlay-weak)]"
@@ -98,10 +101,10 @@ export const WorkflowsListColumn = ({
         type="button"
       >
         <span className="text-sm font-medium text-[var(--tx)]">
-          What failed?
+          {t('failedToggle')}
         </span>
         <Pill tone={failedRunsCount > 0 ? 'danger' : 'muted'}>
-          {failedRunsCount} failed
+          {t('failedCount', { count: failedRunsCount })}
         </Pill>
       </button>
       <button
@@ -110,7 +113,7 @@ export const WorkflowsListColumn = ({
         onClick={onShowDemonstrationDrafts}
         type="button"
       >
-        <span className="text-sm font-medium text-[var(--tx)]">Demonstration drafts</span>
+        <span className="text-sm font-medium text-[var(--tx)]">{t('demonstrationDrafts')}</span>
         <Pill tone={demonstrations.some((entry) => entry.status === 'captured') ? 'warning' : 'muted'}>
           {demonstrations.length}
         </Pill>
@@ -121,7 +124,7 @@ export const WorkflowsListColumn = ({
             autoComplete="off"
             className="admin-input flex-1"
             onChange={(event) => setSearchQuery(event.target.value)}
-            placeholder="Search workflows…"
+            placeholder={t('searchWorkflows')}
             type="search"
             value={searchQuery}
           />
@@ -141,19 +144,19 @@ export const WorkflowsListColumn = ({
           <QueryState
             emptyLabel={
               sortedTemplatesCount === 0
-                ? 'No workflows yet. Build one in the designer.'
-                : 'No workflows match the search.'
+                ? t('noWorkflows')
+                : t('noSearchResults')
             }
-            errorLabel="Workflows could not be loaded."
+            errorLabel={t('loadWorkflowsError')}
             isEmpty={filteredTemplates.length === 0}
-            loadingLabel="Loading workflows…"
+            loadingLabel={t('loadingWorkflows')}
             query={templatesList.query}
           >
             {() => (
               <>
-                <RowList label="Workflows">
+                <RowList label={t('workflows')}>
                   {filteredTemplates.map((template) => {
-                    const summary = summarizeInstallations(template.installationSummary)
+                    const summary = summarizeInstallations(template.installationSummary, t)
 
                     return (
                       <Row
@@ -161,12 +164,9 @@ export const WorkflowsListColumn = ({
                         onClick={() => onSelectTemplate(template)}
                         selected={template.id === selectedTemplateId}
                         subtitle={
-                          `v${template.version} · ${template.graph.steps.length} step`
-                          + `${template.graph.steps.length === 1 ? '' : 's'}`
+                          `v${template.version} · ${t('stepCount', { count: template.graph.steps.length })}`
                           + (template.installationSummary?.total
-                            ? ` · ${template.installationSummary.total} installation${
-                                template.installationSummary.total === 1 ? '' : 's'
-                              }`
+                            ? ` · ${t('installationCount', { count: template.installationSummary.total })}`
                             : '')
                           + ' · '
                           + (formatRelativeTime(template.updatedAt)
@@ -183,7 +183,7 @@ export const WorkflowsListColumn = ({
                               </Pill>
                             ) : null}
                             {template.source === 'demonstration' ? (
-                              <Pill height="control" tone="accent">Learned</Pill>
+                              <Pill height="control" tone="accent">{t('learned')}</Pill>
                             ) : null}
                           </span>
                         }
