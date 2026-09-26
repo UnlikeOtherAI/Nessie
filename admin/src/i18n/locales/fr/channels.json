@@ -674,6 +674,14 @@
       "emailLoadError": "Impossible de charger cet e-mail. Réessayez de l’ouvrir.",
       "loadingEmail": "Chargement de l’e-mail…",
       "fullMail": "Ouvrir l’e-mail complet"
+    },
+    "thoughtProcess": {
+      "thoughtTitle": "Processus de réflexion",
+      "closeThought": "Fermer le processus de réflexion",
+      "truncated": "Les réflexions précédentes ont été retirées de ce journal.",
+      "stillThinking": "Réflexion en cours — mise à jour en direct.",
+      "replyPosted": "Réponse publiée. Voici l’historique complet de cette exécution.",
+      "noThought": "Aucun processus de réflexion enregistré pour le moment."
     }
   }
 }

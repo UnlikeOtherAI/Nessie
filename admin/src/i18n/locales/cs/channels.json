@@ -674,6 +674,14 @@
       "emailLoadError": "E-mail se nepodařilo načíst. Zkuste jej otevřít znovu.",
       "loadingEmail": "Načítání e-mailu…",
       "fullMail": "Otevřít celou poštu"
+    },
+    "thoughtProcess": {
+      "thoughtTitle": "Průběh uvažování",
+      "closeThought": "Zavřít průběh uvažování",
+      "truncated": "Starší část tohoto záznamu byla zkrácena.",
+      "stillThinking": "Stále přemýšlí — záznam se průběžně aktualizuje.",
+      "replyPosted": "Odpověď odeslána. Toto je úplný záznam běhu.",
+      "noThought": "Zatím není zaznamenán žádný průběh uvažování."
     }
   }
 }

@@ -674,6 +674,14 @@
       "emailLoadError": "No se pudo cargar este correo. Intenta abrirlo de nuevo.",
       "loadingEmail": "Cargando correo…",
       "fullMail": "Abrir correo completo"
+    },
+    "thoughtProcess": {
+      "thoughtTitle": "Proceso de pensamiento",
+      "closeThought": "Cerrar proceso de pensamiento",
+      "truncated": "Se recortaron del registro los pensamientos anteriores.",
+      "stillThinking": "Sigue pensando — esto se actualiza en directo.",
+      "replyPosted": "Respuesta publicada. Este es el registro completo de la ejecución.",
+      "noThought": "Aún no hay ningún proceso de pensamiento registrado."
     }
   }
 }
