@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useMemo } from 'react'
 import type { TaskSetItemRecord } from '@nessie/schemas'
 import { useDraft, draftKey } from '../../../navigation/useDraft'
@@ -16,6 +17,7 @@ export const TaskSetItemEditor = ({ setId, item, onSaved }: {
   item?: TaskSetItemRecord
   onSaved: () => void
 }) => {
+  const { t } = useTranslation('taskSets')
   const add = useAddTaskSetItem(setId)
   const update = useUpdateTaskSetItem(setId, item?.id ?? '')
   const initial = useMemo(() => ({
@@ -43,31 +45,31 @@ export const TaskSetItemEditor = ({ setId, item, onSaved }: {
         onSaved()
       })
     }}>
-      <FormField error={submit.fieldErrors.prompt} label="Item instructions" required>
+      <FormField error={submit.fieldErrors.prompt} label={t('item.instructions')} required>
         <Textarea onChange={(event) => setDraft({ ...draft, prompt: event.target.value })}
           rows={4} value={draft.prompt} />
       </FormField>
-      <FormField label="Input type">
+      <FormField label={t('item.inputType')}>
         <Select onChange={(event) => setDraft({ ...draft, inputType: event.target.value })} value={draft.inputType}>
-          <option value="text">Text</option><option value="json">JSON</option>
+          <option value="text">{t('item.text')}</option><option value="json">{t('item.json')}</option>
         </Select>
       </FormField>
-      <FormField error={submit.fieldErrors.input} label="Input data">
+      <FormField error={submit.fieldErrors.input} label={t('item.inputData')}>
         <Textarea onChange={(event) => setDraft({ ...draft, inputText: event.target.value })}
           rows={5} value={draft.inputText} />
       </FormField>
-      <QueryState errorLabel="Earlier items could not be loaded." loadingLabel="Loading earlier items…" query={preceding.query}>
+      <QueryState errorLabel={t('item.earlierError')} loadingLabel={t('item.earlierLoading')} query={preceding.query}>
         {() => <>
-          <FormField error={submit.fieldErrors.dependencies} help="These results are passed to this item. Only earlier items can be selected."
-            label="Add a prerequisite">
+          <FormField error={submit.fieldErrors.dependencies} help={t('item.dependencyHelp')}
+            label={t('item.addPrerequisite')}>
             <Select onChange={(event) => {
               if (!event.target.value) return
               setDraft({ ...draft, dependencies: [...new Set([...draft.dependencies, event.target.value])] })
             }} value="">
-              <option value="">Choose an earlier item</option>
+              <option value="">{t('item.chooseEarlier')}</option>
               {preceding.items.filter((candidate) => !item || candidate.sequence < item.sequence).map((candidate) =>
                 <option disabled={draft.dependencies.includes(candidate.id)} key={candidate.id} value={candidate.id}>
-                  Item {candidate.sequence}: {candidate.sourceLocator ?? candidate.prompt.slice(0, 80)}
+                  {t('item.itemSequence', { sequence: candidate.sequence, content: candidate.sourceLocator ?? candidate.prompt.slice(0, 80) })}
                 </option>,
               )}
             </Select>
@@ -75,17 +77,17 @@ export const TaskSetItemEditor = ({ setId, item, onSaved }: {
           <PaginationFooter {...preceding} hideWhenSinglePage />
         </>}
       </QueryState>
-      {draft.dependencies.length ? <ul className="grid gap-2" aria-label="Selected prerequisites">
+      {draft.dependencies.length ? <ul className="grid gap-2" aria-label={t('item.selectedPrerequisites')}>
         {draft.dependencies.map((id) => <li className="flex items-center justify-between gap-3" key={id}>
-          <span className="text-sm">{preceding.items.find((candidate) => candidate.id === id)?.prompt || `Item ${id.slice(0, 8)}`}</span>
-          <button aria-label={`Remove prerequisite ${id.slice(0, 8)}`} className="admin-button admin-button-secondary"
-            onClick={() => setDraft({ ...draft, dependencies: draft.dependencies.filter((entry) => entry !== id) })} type="button">Remove</button>
+          <span className="text-sm">{preceding.items.find((candidate) => candidate.id === id)?.prompt || t('item.itemId', { id: id.slice(0, 8) })}</span>
+          <button aria-label={t('item.removePrerequisite', { id: id.slice(0, 8) })} className="admin-button admin-button-secondary"
+            onClick={() => setDraft({ ...draft, dependencies: draft.dependencies.filter((entry) => entry !== id) })} type="button">{t('item.remove')}</button>
         </li>)}
       </ul> : null}
       <FormError>{submit.formError}</FormError>
       <FormActions>
         <button className="admin-button admin-button-primary" disabled={submit.isPending} type="submit">
-          {submit.isPending ? 'Saving…' : item ? 'Save item' : 'Add item'}
+          {submit.isPending ? t('item.saving') : item ? t('item.save') : t('item.add')}
         </button>
       </FormActions>
     </form>

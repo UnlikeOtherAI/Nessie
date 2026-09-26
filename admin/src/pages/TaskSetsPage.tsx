@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import type { TaskSetRecord } from '@nessie/schemas'
 import { usePagedList } from '../facades/pagination/usePagedList'
 import { taskSetKeys } from '../facades/task-sets/keys'
@@ -13,41 +14,42 @@ import {
 } from '../components/features/task-sets/presentation'
 
 export const TaskSetsPage = () => {
+  const { t } = useTranslation('taskSets')
   const navigate = useNavigate()
   const rows = usePagedList<TaskSetRecord>({ path: '/api/task-sets', queryKey: taskSetKeys.list })
   return (
     <section className="flex h-full min-h-0 flex-col">
       <ScreenHeader
         actions={[{
-          id: 'create', label: 'New task set', primary: true, priority: 100,
+          id: 'create', label: t('list.new'), primary: true, priority: 100,
           onSelect: () => navigate(taskSetCreatePath()),
         }]}
-        subtitle="Process ordered work one item at a time, and keep every result."
-        title="Task Sets"
+        subtitle={t('list.subtitle')}
+        title={t('list.title')}
       />
       <PageBody>
         <QueryState
-          emptyLabel="No task sets yet. Create one here, or choose Process with Task Set in Documents."
-          errorLabel="Task sets could not be loaded."
+          emptyLabel={t('list.empty')}
+          errorLabel={t('list.loadError')}
           isEmpty={rows.items.length === 0}
-          loadingLabel="Loading task sets…"
+          loadingLabel={t('list.loading')}
           query={rows.query}
         >
           {() => <>
             <DataTable
               columns={[
-                { key: 'name', header: 'Task set', render: (set) => <div>
+                { key: 'name', header: t('list.name'), render: (set) => <div>
                   <div className="font-medium">{set.name}</div>
                   <div className="text-xs text-[color:var(--tx3)]">{set.processor.model}</div>
                 </div> },
-                { key: 'status', header: 'Status', render: (set) => <TaskSetStatus status={set.status} /> },
-                { key: 'progress', header: 'Progress', render: taskSetProgress },
-                { key: 'updated', header: 'Status updated', render: (set) => taskSetTimestamp(set.statusChangedAt) },
+                { key: 'status', header: t('list.status'), render: (set) => <TaskSetStatus status={set.status} /> },
+                { key: 'progress', header: t('list.progress'), render: taskSetProgress },
+                { key: 'updated', header: t('list.updated'), render: (set) => taskSetTimestamp(set.statusChangedAt) },
               ]}
               expandable={false}
-              label="Task sets"
+              label={t('list.tableLabel')}
               onRowClick={(set) => navigate(taskSetPath(set.id))}
-              rowActionLabel={(set) => `Open ${set.name}`}
+              rowActionLabel={(set) => t('list.open', { name: set.name })}
               rowKey={(set) => set.id}
               rows={rows.items}
             />
