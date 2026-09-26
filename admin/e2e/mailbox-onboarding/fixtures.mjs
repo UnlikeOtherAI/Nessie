@@ -109,7 +109,9 @@ export const createOnboardingFixtures = () => {
         { available: false, provider: 'microsoft' },
       ] })
     }
-    if (pathname === '/api/cloud-browser/connections') return json({ connections: [] })
+    if (pathname === '/api/browser-cloud/connections') return json({ connections: [] })
+    // Connected accounts lists every tab from the one accounts read.
+    if (pathname === '/api/accounts') return json({ accounts: [] })
     if (pathname === '/api/mailbox-connections' && method === 'GET') return json({ connections: [] })
 
     if (pathname === '/api/mailbox-connections/discover') {
