@@ -1,6 +1,7 @@
 import type { AppAuthMethod } from '@nessie/schemas'
 
 import type { AppConnectScope } from '../../../facades/apps/connect-hooks'
+import { appText } from './app-i18n'
 
 /** The deliberate audiences the Apps connect dialog offers. */
 export type AppConnectScopeChoice = 'user' | 'channel' | 'project'
@@ -30,18 +31,18 @@ export const appConnectScopeCopy = (
   scopeLabel?: string,
 ): string => {
   if (choice === 'user') {
-    return 'Just you. Any agent you talk to can use it in your own conversations.'
+    return appText('connect.userScope')
   }
 
   if (choice === 'project') {
     if (scopeLabel) {
-      return `A separate connection for ${scopeLabel}. Only agents working in this project can use it after access is granted.`
+      return appText('connect.scopeNamedProject', { scope: scopeLabel })
     }
-    return 'Select a project. Only agents working in it can use the connection after access is granted.'
+    return appText('connect.selectProject')
   }
 
   if (scopeLabel) {
-    return `A separate connection for ${scopeLabel}. Only agents working in this channel can use it after access is granted.`
+    return appText('connect.scopeNamedChannel', { scope: scopeLabel })
   }
-  return 'Select a channel. Only agents working in it can use the connection after access is granted.'
+  return appText('connect.selectChannel')
 }

@@ -30,6 +30,7 @@ import {
   type AppAccessControl,
   type PendingAgentAccess,
 } from './agent-access-view'
+import { appText } from './app-i18n'
 
 /**
  * Which agents may call this app — and, for an owner, the switch that decides
@@ -74,7 +75,7 @@ const AgentIdentity = ({ caption, row }: { caption: string | null; row: AgentAcc
       <span className="flex items-center gap-2">
         <span className="truncate text-sm font-medium text-[color:var(--tx)]">{row.name}</span>
         {row.isPersonalAssistant ? (
-          <Pill tone="accent">Assistant</Pill>
+          <Pill tone="accent">{appText('agentAccess.assistant')}</Pill>
         ) : null}
       </span>
       {caption ? (
@@ -227,8 +228,8 @@ export const AppAgentAccessList = ({ app }: AppAgentAccessListProps) => {
       <ControlNotice control={control} />
       <QueryState
         className="py-2"
-        errorLabel="Agent access could not be loaded."
-        loadingLabel="Checking agent access…"
+        errorLabel={appText('agentAccess.loadError')}
+        loadingLabel={appText('agentAccess.loading')}
         query={source}
       >
         {() => (

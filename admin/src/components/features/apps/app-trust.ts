@@ -1,5 +1,6 @@
 import type { AppTrustLevel } from '@nessie/schemas'
 import type { PillTone } from '../../primitives/Pill'
+import { appText } from './app-i18n'
 
 /**
  * How much the instance vouches for an app, said in one chip.
@@ -25,41 +26,41 @@ export type AppTrustBadgeModel = {
   tone: PillTone
 }
 
-const TRUST_BADGES: Record<AppTrustLevel, AppTrustBadgeModel> = {
+const trustBadges = (): Record<AppTrustLevel, AppTrustBadgeModel> => ({
   nessie: {
     iconId: 'shield',
-    label: 'Nessie',
-    description: 'Built and reviewed by Nessie.',
+    label: appText('trust.nessie'),
+    description: appText('trust.nessieHelp'),
     tone: 'accent',
   },
   verified: {
     iconId: 'verified',
-    label: 'Verified',
-    description: 'Reviewed by Nessie and confirmed with its publisher.',
+    label: appText('trust.verified'),
+    description: appText('trust.verifiedHelp'),
     tone: 'success',
   },
   community: {
     iconId: 'community',
-    label: 'Community',
-    description: 'Published by a community member and not reviewed by Nessie.',
+    label: appText('trust.community'),
+    description: appText('trust.communityHelp'),
     tone: 'warning',
   },
   unknown: {
     iconId: 'unknown',
-    label: 'Unknown',
-    description: 'Added by address, so nothing is known about who publishes it.',
+    label: appText('trust.unknown'),
+    description: appText('trust.unknownHelp'),
     tone: 'muted',
   },
   blocked: {
     iconId: 'blocked',
-    label: 'Blocked',
-    description: 'Turned off for this organisation.',
+    label: appText('trust.blocked'),
+    description: appText('trust.blockedHelp'),
     tone: 'danger',
   },
-}
+})
 
 export const appTrustBadge = (trustLevel: AppTrustLevel): AppTrustBadgeModel =>
-  TRUST_BADGES[trustLevel]
+  trustBadges()[trustLevel]
 
 /**
  * A card carries at most two chips before it stops reading as a shelf item, so
