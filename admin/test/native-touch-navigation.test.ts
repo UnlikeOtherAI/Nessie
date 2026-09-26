@@ -232,8 +232,8 @@ test('the native phone home chrome delegates team, history, account, and Channel
   assert.match(creationMenu, /Animated\.timing\(progress,/)
   assert.match(creationMenu, /styles\.morphingMessageAction/)
   assert.match(creationMenu, /copy\.creation\.openMenu/)
-  assert.match(phoneHeader, /accessibilityLabel="Back"/)
-  assert.match(phoneHeader, /accessibilityLabel="Forward"/)
+  assert.match(phoneHeader, /accessibilityLabel=\{copy\.toolbar\.back\}/)
+  assert.match(phoneHeader, /accessibilityLabel=\{copy\.toolbar\.forward\}/)
   assert.match(phoneHeader, /onToolbarAction\('history'\)/)
   assert.match(phoneHeader, /landscape \? \(/)
   assert.match(phoneHeader, /getNativePhoneHeaderHeight\(landscape\)/)
@@ -253,9 +253,9 @@ test('the native phone home chrome delegates team, history, account, and Channel
   // pinned channels column.
   assert.match(phoneChrome, /<NativeCreationMenu/)
   assert.match(nativeApp, /<NativeCreationMenu/)
-  assert.match(phoneCreationOptions, /title: 'Project'/)
-  assert.match(phoneCreationOptions, /title: 'Channel'/)
-  assert.match(phoneCreationOptions, /title: 'Agent'/)
+  assert.match(phoneCreationOptions, /action: 'project'/)
+  assert.match(phoneCreationOptions, /action: 'channel'/)
+  assert.match(phoneCreationOptions, /action: 'agent'/)
   // The avatar is read once and posted on both the team message and the
   // legacy workspace one, so the source shape is a local, not an inline read.
   assert.match(teamSwitcher, /const avatarImageUrl = active\?\.avatarImageUrl \?\? null/)
@@ -293,10 +293,10 @@ test('the native phone home chrome delegates team, history, account, and Channel
   assert.match(nativeApp, /teamAvatarUrl=\{nativeTeamAvatarUrl\}/)
   assert.match(phoneHeader, /<NativeTeamAvatar/)
   assert.ok(
-    phoneHeader.indexOf('accessibilityLabel={`Switch team')
+    phoneHeader.indexOf('accessibilityLabel={`${copy.account.switchTeam}')
       < phoneHeader.indexOf('<NativePhoneToolbarControls')
       && phoneHeader.indexOf('<NativePhoneToolbarControls')
-        < phoneHeader.lastIndexOf('accessibilityLabel="Account menu"'),
+        < phoneHeader.lastIndexOf('accessibilityLabel={copy.account.menu}'),
   )
   assert.match(ipadTeam, /<NativeTeamAvatar/)
   assert.match(nativeTeamAvatar, /const useAvatarImageSource/)
@@ -336,7 +336,7 @@ test('the native Admin actions retain the cache-busting full refresh', () => {
   assert.match(adminNav, /onClick=\{requestNativeFullRefresh\}/)
   assert.doesNotMatch(adminNav, /DebugTokenButton/)
   assert.match(adminNav, /t\('adminNav\.fullRefresh'\)/)
-  assert.equal(catalogText('nativeShell', 'adminNav.fullRefresh'), 'Full refresh')
+  assert.equal(catalogText('shell', 'adminNav.fullRefresh'), 'Full refresh')
   assert.match(nativeApp, /msg.type === 'nessie:full-refresh'/)
   assert.match(nativeApp, /bootRecovery\.fullRefreshWebView\(\)/)
   assert.match(bootRecovery, /setReloadPath\(currentPathRef.current\)/)

@@ -180,9 +180,9 @@ test('member view preserves team transparency without names or money actions', (
   assert.match(markup, /Automatic top-up/)
   assert.match(
     markup,
-    new RegExp(`Payment method status: ${member.automatic_top_up.payment_method.status}`),
+    new RegExp(`Payment method: ${member.automatic_top_up.payment_method.status}`),
   )
-  assert.match(markup, /managed by billing managers/)
+  assert.match(markup, /Only a billing manager can change automatic top-up\./)
   assert.doesNotMatch(markup, />Buy credits</)
   assert.doesNotMatch(markup, /Automatic top-up options/)
   assert.doesNotMatch(markup, /Threshold:/)

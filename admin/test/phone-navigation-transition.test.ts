@@ -37,7 +37,7 @@ test('the full-screen phone thread owns the shared Back doorway', () => {
   assert.match(threadPanel, /const phoneLayout = usePhoneLayout\(\)/)
   assert.match(
     threadPanel,
-    /phoneLayout \? \([\s\S]*?<PhoneBackButton label="Back to channel" onBack=\{closeThread\} \/>/,
+    /phoneLayout \? \([\s\S]*?<PhoneBackButton label=\{t\('thread\.backToChannel'\)\} onBack=\{closeThread\} \/>/,
   )
 })
 

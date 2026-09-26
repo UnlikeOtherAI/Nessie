@@ -188,8 +188,8 @@ describe('saving a renamed conversation', () => {
 
   it('says what the name is for, and holds the field to the same bound', () => {
     const dialog = source('components/features/channels/RenameConversationDialog.tsx')
-    assert.match(dialog, /title="Rename conversation"/)
-    assert.match(dialog, /Anyone who can see this conversation sees the name\./)
+    assert.match(dialog, /title=\{t\('child\.rename\.title'\)\}/)
+    assert.match(dialog, /help=\{t\('child\.rename\.help'\)\}/)
     assert.match(dialog, /maxLength=\{CONVERSATION_TITLE_MAX_CHARS\}/)
     // The refusal lands on the field (`FormField`'s `error` renders
     // `FormFieldError`), and only a failure that never reached the server
