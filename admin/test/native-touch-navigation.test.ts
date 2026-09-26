@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { catalogText } from './support/localization-assertions.js'
 import { projectSelectionClassName } from '../src/layouts/admin-shell/SidebarRow'
 
 const readSource = (relativePath: string): string =>
@@ -230,7 +231,7 @@ test('the native phone home chrome delegates team, history, account, and Channel
   assert.match(creationMenu, /const AnimatedPressable = Animated\.createAnimatedComponent\(Pressable\)/)
   assert.match(creationMenu, /Animated\.timing\(progress,/)
   assert.match(creationMenu, /styles\.morphingMessageAction/)
-  assert.match(creationMenu, /Open creation menu/)
+  assert.match(creationMenu, /copy\.creation\.openMenu/)
   assert.match(phoneHeader, /accessibilityLabel="Back"/)
   assert.match(phoneHeader, /accessibilityLabel="Forward"/)
   assert.match(phoneHeader, /onToolbarAction\('history'\)/)
@@ -334,7 +335,8 @@ test('the native Admin actions retain the cache-busting full refresh', () => {
   assert.match(adminNav, /isReactNativeWebView\(\) \? \(/)
   assert.match(adminNav, /onClick=\{requestNativeFullRefresh\}/)
   assert.doesNotMatch(adminNav, /DebugTokenButton/)
-  assert.match(adminNav, /Full refresh/)
+  assert.match(adminNav, /t\('adminNav\.fullRefresh'\)/)
+  assert.equal(catalogText('nativeShell', 'adminNav.fullRefresh'), 'Full refresh')
   assert.match(nativeApp, /msg.type === 'nessie:full-refresh'/)
   assert.match(nativeApp, /bootRecovery\.fullRefreshWebView\(\)/)
   assert.match(bootRecovery, /setReloadPath\(currentPathRef.current\)/)

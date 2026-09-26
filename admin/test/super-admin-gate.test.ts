@@ -3,6 +3,9 @@ import test from 'node:test'
 
 import { JSDOM } from 'jsdom'
 import type { MeResponse } from '@nessie/schemas'
+import { catalogText, initializeTestLocalization } from './support/localization-assertions.js'
+
+await initializeTestLocalization()
 
 /**
  * The one super-admin refusal and the one super-admin derivation, mirroring
@@ -128,6 +131,7 @@ const renderOpsHealthPage = (): string => withLocalStorage(() => renderToStaticM
 test('OpsHealthPage renders its header before the refusal, with exactly one h1 (05-F3)', () => {
   const markup = renderOpsHealthPage()
   assert.equal(markup.match(/<h1[\s>]/g)?.length, 1, 'exactly one h1, even on the refusal branch')
-  assert.match(markup, /<h1[^>]*>System Health<\/h1>/)
+  assert.ok(markup.includes(catalogText('operations', 'health.title')))
+  assert.match(markup, /<h1[^>]*>/)
   assert.match(markup, /Instance super-admin access required/)
 })

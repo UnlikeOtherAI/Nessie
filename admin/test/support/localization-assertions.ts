@@ -1,7 +1,13 @@
 import assert from 'node:assert/strict'
+import i18n, { initializeLocalization } from '../../src/i18n/i18n.js'
 import { catalogs } from '../../src/i18n/catalogs.js'
 
 type Namespace = keyof typeof catalogs['en-GB']
+
+export const initializeTestLocalization = async (): Promise<void> => {
+  await initializeLocalization()
+  await i18n.changeLanguage('en-GB')
+}
 
 const getCatalogValue = (namespace: Namespace, key: string): unknown => {
   let value: unknown = catalogs['en-GB'][namespace]
