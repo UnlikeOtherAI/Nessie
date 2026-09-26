@@ -3,6 +3,7 @@ import { faEnvelope } from '@fortawesome/free-solid-svg-icons'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 
 import { MailboxConnectionDiagnosisSchema } from '@nessie/schemas'
+import i18n from '../../../i18n/i18n'
 
 import type {
   MailboxConnectionDiagnosis,
@@ -294,14 +295,25 @@ export const mailboxAddressDomain = (address: string): string | null => {
   return domain || null
 }
 
-const confidencePercent = (value: number): string =>
-  `${Math.round(Math.min(Math.max(value, 0), 1) * 100)}%`
+const confidencePercent = (value: number, locale: string): string =>
+  new Intl.NumberFormat(locale, { maximumFractionDigits: 0, style: 'percent' })
+    .format(Math.min(Math.max(value, 0), 1))
 
-const evidenceSummary = (result: MailboxDiscoveryResult): string =>
+const technicalText = (
+  key: string,
+  fallback: string,
+  values: Record<string, string | number> = {},
+): string => i18n.t(key, { ns: 'mailConnections', defaultValue: fallback, ...values })
+
+const evidenceSummary = (result: MailboxDiscoveryResult, locale: string): string =>
   result.evidence.length === 0
-    ? 'none'
+    ? technicalText('setup.noEvidence', 'none')
     : result.evidence
-      .map((entry) => `${entry.source} ${entry.score}${entry.trustedForCredentials ? ' trusted' : ''}`)
+      .map((entry) => technicalText('setup.evidenceEntry', '{{source}} {{score}}{{trusted}}', {
+        source: entry.source,
+        score: new Intl.NumberFormat(locale).format(entry.score),
+        trusted: entry.trustedForCredentials ? ` · ${technicalText('setup.trusted', 'trusted')}` : '',
+      }))
       .join(', ')
 
 /**
@@ -313,17 +325,23 @@ export const mailboxTechnicalDetails = (input: {
   address: string
   code: string | null
   result: MailboxDiscoveryResult | null
-}): string[] => {
+}, locale = i18n.resolvedLanguage ?? i18n.language): string[] => {
   const lines: string[] = []
-  if (input.code) lines.push(`Error code: ${input.code}`)
+  if (input.code) lines.push(technicalText('setup.errorCodeLine', 'Error code: {{code}}', { code: input.code }))
   const domain = input.result?.domain ?? mailboxAddressDomain(input.address)
-  if (domain) lines.push(`Domain: ${domain}`)
+  if (domain) lines.push(technicalText('setup.domainLine', 'Domain: {{domain}}', { domain }))
   if (input.result) {
-    lines.push(`Configuration confidence: ${confidencePercent(input.result.configurationConfidence)}`)
+    lines.push(technicalText('setup.configurationConfidenceLine', 'Configuration confidence: {{percent}}', {
+      percent: confidencePercent(input.result.configurationConfidence, locale),
+    }))
     lines.push(
-      `Credential destination trust: ${confidencePercent(input.result.credentialDestinationTrust)}`,
+      technicalText('setup.credentialTrustLine', 'Credential destination trust: {{percent}}', {
+        percent: confidencePercent(input.result.credentialDestinationTrust, locale),
+      }),
     )
-    lines.push(`Evidence: ${evidenceSummary(input.result)}`)
+    lines.push(technicalText('setup.evidenceLine', 'Evidence: {{evidence}}', {
+      evidence: evidenceSummary(input.result, locale),
+    }))
   }
   return lines
 }

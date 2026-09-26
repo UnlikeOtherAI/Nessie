@@ -569,5 +569,19 @@
     "selectConversation": "Wählen Sie eine Unterhaltung aus.",
     "conversationFailed": "Diese Unterhaltung konnte nicht geladen werden.",
     "loadingMessages": "Nachrichten werden geladen…"
+  },
+  "personalAssistant": {
+    "title": "Persönlicher Assistent",
+    "systemManaged": "Systemverwaltet",
+    "dmOnly": "Nur Direktnachrichten",
+    "sharedSurface": "Geteilte Oberfläche",
+    "actsAsUser": "Handelt als Benutzer",
+    "noDelegation": "Keine Delegierung",
+    "privateDmNotice": "Diese Direktnachricht bleibt privat. Administratoreinstellungen können das Verhalten beeinflussen, aber der Assistent arbeitet weiterhin mit deinen Berechtigungen.",
+    "promptPreview": "Prompt-Vorschau:",
+    "noCustomPrompt": "Kein benutzerdefinierter System-Prompt konfiguriert.",
+    "enabledTools": "Aktivierte Tools:",
+    "noToolOverrides": "Keine Tool-Überschreibungen aktiviert.",
+    "configUpdated": "Konfiguration aktualisiert:"
   }
 }
