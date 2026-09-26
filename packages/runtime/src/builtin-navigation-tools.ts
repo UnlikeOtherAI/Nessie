@@ -54,7 +54,8 @@ export const NESSIE_LINK_TOOL_DEFINITION: BuiltinToolDefinition = {
   description: 'Create a Markdown link using a name and identifiers already returned by a lookup tool. '
     + 'Use this when that result has no link. This formats a route; it does not discover resources, '
     + 'verify existence or grant access. A document needs its spaceId; a ticket or board needs projectId; '
-    + 'a conversation needs channelId; a message needs channelId and threadId; a terminal needs executorId. '
+    + 'a conversation needs channelId; a message needs channelId and threadId; a terminal needs executorId; '
+    + 'an email account (connection) needs the accountKind the account list gave it. '
     + 'For a message reply, supply its rootMessageId too. IDs belong in tool arguments, not visible prose.',
   parameters: {
     type: 'object',
@@ -66,6 +67,7 @@ export const NESSIE_LINK_TOOL_DEFINITION: BuiltinToolDefinition = {
       id: { type: 'string', minLength: 1 }, name: { type: 'string', minLength: 1 },
       projectId: { type: 'string' }, channelId: { type: 'string' }, threadId: { type: 'string' },
       spaceId: { type: 'string' }, executorId: { type: 'string' }, rootMessageId: { type: 'string' },
+      accountKind: { type: 'string', enum: ['provider', 'mailbox'] },
     },
     required: ['kind', 'id', 'name'],
   },
