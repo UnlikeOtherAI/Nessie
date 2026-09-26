@@ -19,8 +19,11 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
  * Channel membership is deliberately NOT part of the agent authority. An
  * organisation admin administering a room they never joined keeps the agent
  * controls, because management is not participation and placing an agent must
- * not silently make them a member. The third case below is that person: the
- * agent controls live, and adding a person — a membership standing here — not.
+ * not silently make them a member. The third case below is that person, as the
+ * server answers for them: the agent controls live, and adding a person too —
+ * `POST /api/channels/:id/members` is `canModifyChannel`, which admits an
+ * organisation admin. What they lack is the composer, which is participation
+ * and the visibility-affordances suite's.
  */
 
 const screenshots = resolve(REPO_ROOT, 'e2e/screenshots/project-usability/channel-agent-controls')
@@ -77,11 +80,11 @@ try {
   await page.evaluate(() => {
     window.__channelAgentControlsFixture.setViewerIsMember(false)
   })
-  await page.waitForFunction(() =>
-    [...document.querySelectorAll('button')].find((button) => button.textContent === 'Add people')?.disabled)
+  await page.getByText('Viewer', { exact: true }).waitFor({ state: 'detached' })
   assert.equal(await agentAdd.isEnabled(), true, 'an admin outside the channel keeps agent Add')
   assert.equal(await agentRemove.isEnabled(), true, 'an admin outside the channel keeps agent Remove')
-  assert.equal(await addPeople.isDisabled(), true, 'but adds no person to a room they are not in')
+  assert.equal(await addPeople.isEnabled(), true, 'and may add a person, as the member route allows them')
+  await page.getByText('Colleague', { exact: true }).waitFor()
   await page.screenshot({ fullPage: true, path: adminNonMemberPath })
 
   await context.close()

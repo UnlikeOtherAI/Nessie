@@ -14,13 +14,14 @@ import '../../src/styles.css'
 /**
  * A room's Details › People and › Agents at each authority.
  *
- * Adding a PERSON is any member of the channel (`viewerCanManage`); placing an
- * AGENT takes organisation owner or admin standing and NOT membership
+ * Adding a PERSON is `canModifyChannel` (`viewerCanManage`): any member of the
+ * channel, or an organisation owner or admin. Placing an AGENT takes
+ * organisation owner or admin standing and NOT membership
  * (`viewerCanManageAgents`). A control somebody could use with that standing
  * is shown disabled with who can use it (plan R9) rather than pressed into a
- * 403. The fixture renders the real sections at each answer — including the
- * case the two authorities pull apart: an admin outside the room, who may
- * place an agent in it and may not speak in it.
+ * 403. The fixture renders the real sections at each answer the server gives:
+ * a member without that standing, an owner, and an admin outside the room, who
+ * may add a person and place an agent there and may not speak in it.
  */
 
 const VIEWER = '11111111-1111-4111-8111-111111111111'
@@ -48,7 +49,8 @@ const channelRecord = (flags: { canManageAgents: boolean; isMember: boolean }) =
     teamName: 'Revenue',
     type: 'standard',
     updatedAt: '2026-09-21T10:00:00.000Z',
-    viewerCanManage: flags.isMember,
+    // What `canModifyChannel` answers: membership, or organisation standing.
+    viewerCanManage: flags.isMember || flags.canManageAgents,
     viewerCanManageAgents: flags.canManageAgents,
     viewerIsMember: flags.isMember,
     visibility: 'public',
@@ -74,7 +76,9 @@ const Fixture = () => {
       .__channelAgentControlsFixture = { setCanManageAgents, setViewerIsMember: setIsMember }
   }, [])
   const channel = channelRecord({ canManageAgents, isMember })
-  const channelUsers = isMember ? [user(VIEWER, 'Viewer'), user('44444444-4444-4444-8444-444444444444', 'Colleague')] : []
+  // The room's own members; the viewer is among them only when they are in it.
+  const colleague = user('44444444-4444-4444-8444-444444444444', 'Colleague')
+  const channelUsers = isMember ? [user(VIEWER, 'Viewer'), colleague] : [colleague]
   return (
     <main className="grid gap-6 p-4" style={{ background: 'var(--main)', minHeight: '100vh' }}>
       <section aria-label="People" className="grid gap-3">
