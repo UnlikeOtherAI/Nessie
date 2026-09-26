@@ -69,6 +69,13 @@ function staticTranslationCalls(source) {
     const call = new RegExp(`\\b${escaped}\\(\\s*(['"])([^'"]+)\\1`, 'g');
     for (const match of source.matchAll(call)) calls.push({ namespace, key: match[2] });
   }
+  // Presentation helpers also translate outside React. Require a literal
+  // namespace there so CI can check the key against the same catalogs.
+  const directCall = /\bi18n\.t\(\s*(['"])([^'"]+)\1\s*,\s*\{([^}]*)\}/g;
+  for (const match of source.matchAll(directCall)) {
+    const namespace = match[3].match(/\bns\s*:\s*(['"])([^'"]+)\1/)?.[2];
+    if (namespace) calls.push({ namespace, key: match[2] });
+  }
   return calls;
 }
 
