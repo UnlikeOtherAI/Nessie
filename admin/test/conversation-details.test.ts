@@ -68,12 +68,18 @@ test('closing Details is the route’s own Back, which asks no owner', () => {
   // The split layout's sheet registers as a Back owner; its close must not
   // ask the one resolver, which would answer with the sheet itself.
   const provider = source('layouts/admin-shell/PhoneNavigationProvider.tsx')
-  assert.match(provider, /performRouteBack: \(\) => \{\s*const action = resolveBack\(\{\s*ledger: currentLedger\(\),\s*owners: null,/)
+  assert.match(
+    provider,
+    /performRouteBack: \(\) => \{\s*const action = resolveBack\(\{\s*ledger: currentLedger\(\),\s*owners: null,/,
+  )
   const host = source('pages/channels/useConversationDetails.tsx')
   assert.match(host, /onClose=\{\(\) => navigation\?\.performRouteBack\(\)\}/)
   // One panel, a sheet on `split` and the pushed screen itself on `single`.
   const details = source('components/features/channels/details/ConversationDetails.tsx')
-  assert.match(details, /if \(layout === 'split'\) \{\s*return \(\s*<Sheet onClose=\{onClose\} open=\{open\} side="right"/)
+  assert.match(
+    details,
+    /if \(layout === 'split'\) \{\s*return \(\s*<Sheet onClose=\{onClose\} open=\{open\} side="right"/,
+  )
   assert.match(details, /return open \? panel : null/)
 })
 
