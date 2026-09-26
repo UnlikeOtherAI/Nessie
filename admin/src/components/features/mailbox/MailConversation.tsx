@@ -1,4 +1,5 @@
 import type { EmailMessageRecord } from '@nessie/schemas'
+import { useTranslation } from 'react-i18next'
 
 import { EmailMessageBody } from './EmailMessageBody'
 import type { MailboxThreadSummary } from './MailboxWorkspace'
@@ -9,9 +10,11 @@ type MailConversationProps = {
 }
 
 /** The thread reader is data-only so every entitled mail source shares it. */
-export const MailConversation = ({ messages, thread }: MailConversationProps) => (
+export const MailConversation = ({ messages, thread }: MailConversationProps) => {
+  const { t } = useTranslation('mailConnections')
+  return (
   <section
-    aria-label={thread?.subject ? `Conversation: ${thread.subject}` : 'Conversation'}
+    aria-label={thread?.subject ? t('mail.conversationNamed', { subject: thread.subject }) : t('mail.conversation')}
     className="flex min-h-0 flex-col overflow-y-auto"
     data-testid="mailbox-reading-pane"
   >
@@ -20,23 +23,27 @@ export const MailConversation = ({ messages, thread }: MailConversationProps) =>
       {messages.map((message) => <MailMessage key={message.id} message={message} />)}
     </ol>
   </section>
-)
+  )
+}
 
-export const MailMessage = ({ message }: { message: EmailMessageRecord }) => (
+export const MailMessage = ({ message }: { message: EmailMessageRecord }) => {
+  const { t, i18n } = useTranslation('mailConnections')
+  const locale = i18n.resolvedLanguage ?? i18n.language
+  return (
   <li className="border-b border-[var(--sep)] pb-4 last:border-b-0">
     <div className="mb-2 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm">
       <span className="font-medium text-[color:var(--tx)]">
         {message.direction === 'inbound'
           ? message.fromName ?? message.fromAddress
-          : `You (${message.fromAddress})`}
+          : t('mail.youAddress', { address: message.fromAddress })}
       </span>
-      <span className="text-xs text-[color:var(--tx3)]">to {message.toAddresses.join(', ')}</span>
+      <span className="text-xs text-[color:var(--tx3)]">{t('mail.toAddresses', { addresses: message.toAddresses.join(', ') })}</span>
       <span className="ml-auto text-xs text-[color:var(--tx3)]">
-        {new Date(message.occurredAt).toLocaleString()}
+        {new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(message.occurredAt))}
       </span>
     </div>
     {message.deliveryState && message.deliveryState !== 'sent' ? (
-      <p className="mb-2 text-xs text-[color:var(--warning-text)]">{deliveryLabel(message.deliveryState)}</p>
+      <p className="mb-2 text-xs text-[color:var(--warning-text)]">{deliveryLabel(message.deliveryState, t)}</p>
     ) : null}
     <EmailMessageBody message={message} />
     {message.attachments.length > 0 ? (
@@ -52,15 +59,16 @@ export const MailMessage = ({ message }: { message: EmailMessageRecord }) => (
       </ul>
     ) : null}
   </li>
-)
+  )
+}
 
-const deliveryLabel = (state: NonNullable<EmailMessageRecord['deliveryState']>): string => {
+const deliveryLabel = (state: NonNullable<EmailMessageRecord['deliveryState']>, t: (key: string) => string): string => {
   switch (state) {
-    case 'queued': return 'Queued to send.'
-    case 'sending': return 'Sending…'
-    case 'bounced': return 'This message bounced. The recipient will not receive it.'
-    case 'complained': return 'The recipient reported this message as spam.'
-    case 'delivery_unknown': return 'Delivery is unconfirmed — it may or may not have been sent. It was not retried.'
+    case 'queued': return t('mail.deliveryQueued')
+    case 'sending': return t('mail.deliverySending')
+    case 'bounced': return t('mail.deliveryBounced')
+    case 'complained': return t('mail.deliveryComplained')
+    case 'delivery_unknown': return t('mail.deliveryUnknown')
     default: return ''
   }
 }

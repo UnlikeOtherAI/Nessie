@@ -569,5 +569,19 @@
     "selectConversation": "Select a conversation to read it.",
     "conversationFailed": "Could not load this conversation.",
     "loadingMessages": "Loading messages…"
+  },
+  "personalAssistant": {
+    "title": "Personal Assistant",
+    "systemManaged": "System managed",
+    "dmOnly": "DM only",
+    "sharedSurface": "Shared surface",
+    "actsAsUser": "Acts as user",
+    "noDelegation": "No delegation",
+    "privateDmNotice": "This DM stays private to you. Admin-managed settings can shape behaviour, but the assistant still runs with your permissions.",
+    "promptPreview": "Prompt preview:",
+    "noCustomPrompt": "No custom system prompt configured.",
+    "enabledTools": "Enabled tools:",
+    "noToolOverrides": "No tool overrides enabled.",
+    "configUpdated": "Config updated:"
   }
 }

@@ -569,5 +569,19 @@
     "selectConversation": "Sélectionnez une conversation à lire.",
     "conversationFailed": "Impossible de charger cette conversation.",
     "loadingMessages": "Chargement des messages…"
+  },
+  "personalAssistant": {
+    "title": "Assistant personnel",
+    "systemManaged": "Géré par le système",
+    "dmOnly": "Messages directs uniquement",
+    "sharedSurface": "Surface partagée",
+    "actsAsUser": "Agit comme utilisateur",
+    "noDelegation": "Aucune délégation",
+    "privateDmNotice": "Cette conversation directe reste privée. Les réglages gérés par l’administrateur peuvent modifier le comportement, mais l’assistant utilise toujours vos autorisations.",
+    "promptPreview": "Aperçu du prompt :",
+    "noCustomPrompt": "Aucun prompt système personnalisé configuré.",
+    "enabledTools": "Outils activés :",
+    "noToolOverrides": "Aucune surcharge d’outils activée.",
+    "configUpdated": "Configuration mise à jour :"
   }
 }
