@@ -89,7 +89,7 @@ Channels can use Jev through Ledger to choose among named outcomes for response
 engagement, acknowledgements, reply detail and custom decisions. Configured
 outcomes can ask a bound agent to record decisions, update documentation or do
 other authorized work. The classifier chooses; a normal agent run performs
-the work. Channel settings and the Personal Assistant share one policy and
+the work. A room's Details and the Personal Assistant share one policy and
 its authorization rules. See the
 [channel decision policy standard](standards/channel-decision-policy.md).
 

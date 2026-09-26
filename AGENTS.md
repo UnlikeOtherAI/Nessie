@@ -243,8 +243,8 @@ when one changes, the same turn updates it, not this section.
   but no answer, and paint 👀 on the message a run is working from.
   Read [`docs/standards/agent-voice.md`](docs/standards/agent-voice.md)
   before writing code here.
-- **Jev channel decisions.** Channel settings and the Personal Assistant share
-  the enum policy; configured work carries its authorizer through queued runs.
+- **Jev channel decisions.** A room's Details (How agents respond) and the
+  Personal Assistant share the enum policy; configured work carries its authorizer through queued runs.
   A room without a policy asks Jev first and the generative orchestrator only
   on Jev's doubt; a run's completion review and watch disposition do the same.
   Read [`docs/standards/channel-decision-policy.md`](docs/standards/channel-decision-policy.md)

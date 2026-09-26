@@ -315,9 +315,12 @@ summary and points here; **this file is the rule**.
   (AGENTS.md → "Rule zero"). Copy for a section is an exhaustive
   `Record<ProjectTileSectionId, …>`, so a new section fails to compile rather
   than rendering an unexplained coloured square. Channels and People are the
-  two deliberate non-sections in that grid: they have no route of their own,
-  and the page below no longer lists them, so the grid is where they live or
-  they are nowhere.
+  two deliberate non-sections in that grid: Channels opens the project's most
+  active room and People opens Settings › People, where the roster is
+  managed; the page below no longer lists either, so the grid is where the
+  Overview offers them or it offers them nowhere. Settings' blurb is written
+  from what its sections hold — name and visibility, people, boards, fields,
+  connected tools and computers.
 - **A live thing in a tile is the live thing, scaled — never a picture of
   one.** A project's dashboards are tiles in its Overview grid, continuing the
   coloured navigation cards rather than forming a band of their own: going to a
@@ -352,9 +355,10 @@ summary and points here; **this file is the rule**.
   and a summary card — because a card was the only way a count reached the
   screen. Each tile now states its own ("12 open", "4 people", "2 channels"),
   and only where the number is *true*: a capped read knows the newest document
-  but not how many exist, so Docs says `updated 2h`, and Executors are an
-  organisation-wide pool, so a project-scoped count would be invented. Nothing
-  shows a zero — a tile still loading and a tile with nothing behind it both
+  but not how many exist, so Docs says `updated 2h`, and Settings has nothing
+  to count. A project's computers are shared into it from an
+  organisation-wide pool, so they are a section of Settings rather than a tile
+  with an invented count. Nothing shows a zero — a tile still loading and a tile with nothing behind it both
   say nothing rather than "0 people".
   What is left below is the two things a count cannot say, in two columns:
   **where the work is** (`projectWorkQueue` — the reader's own open tickets,
