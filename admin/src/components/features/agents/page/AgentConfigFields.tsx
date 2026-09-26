@@ -63,7 +63,8 @@ export const AgentVisibilityField = ({ form, readOnly }: FieldsProps) => (
 export const AgentInstructionsField = ({ form, readOnly }: FieldsProps) => (
   <fieldset className="grid gap-1.5 border-0 p-0" disabled={readOnly}>
     <FormField
-      help="What this agent does and how it should work. Saved as its AGENTS.md."
+      help={'What this agent does and how it should work; every run starts from it. Saved as its AGENTS.md. '
+        + 'Keep secrets out: anyone who can read its documents can read it.'}
       id="agent-system-prompt"
       label="Instructions"
     >

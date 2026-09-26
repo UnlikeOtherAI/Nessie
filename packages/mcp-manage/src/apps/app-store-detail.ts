@@ -55,7 +55,7 @@ type ProjectionRow = AppAccessRegistryRow & {
 
 /**
  * Every tool this app's connected accounts project, review state included:
- * the Capabilities tab answers "what can this app do", which is true of a
+ * the About tab's capabilities answer "what can this app do", which is true of a
  * projection whether or not an owner has approved it for use yet. Whether an
  * agent may *call* one is a separate question, and `listAgentsWithAppAccess`
  * is where it gets asked.

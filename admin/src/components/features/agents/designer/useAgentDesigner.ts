@@ -109,7 +109,7 @@ export const useAgentDesigner = (
   // Local only: a debounced PUT would publish an agent's behaviour to every
   // channel it is bound to on every keystroke, and creating one needs a model
   // the form may not have yet, so Save stays the deliberate act.
-  // Memoised on `initialState` (itself memoised by AgentDesignerPage), so the
+  // Memoised on `initialState` (itself memoised by useAgentConfigForm), so the
   // mirror effect below can depend on it honestly instead of on a fresh object
   // every render.
   const recordBaseline: AgentFormState = useMemo(

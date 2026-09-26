@@ -85,15 +85,8 @@ export const AgentInstructionsTab = ({
             + `${core.tokenBudget ?? 'allowed'} token limit. Shorten them before the agent can start or resume work.`}
         </Notice>
       ) : null}
-      <Section
-        description="Every run starts from these. Keep secrets out: anyone who can read its documents can read them."
-        title="Instructions"
-      >
-        <AgentInstructionsField form={form} readOnly={readOnly} />
-      </Section>
-      <Section title="Manner">
-        <AgentMannerFields form={form} readOnly={readOnly} />
-      </Section>
+      <AgentInstructionsField form={form} readOnly={readOnly} />
+      <AgentMannerFields form={form} readOnly={readOnly} />
       {builtIn ? null : (
         <Section
           description="Its whole document space, AGENTS.md and personality.md among them. A document can be shared more narrowly than the agent."

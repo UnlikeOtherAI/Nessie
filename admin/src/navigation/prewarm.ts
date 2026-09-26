@@ -154,8 +154,8 @@ export const PREWARM_REGISTRY: PrewarmEntry[] = [
     },
   },
   {
-    // `designer` is the creation flow, never an agent id.
-    pattern: /^\/admin\/agents\/(?!designer$)([^/]+)$/,
+    // `new` is the creation flow, never an agent id.
+    pattern: /^\/admin\/agents\/(?!new$)([^/]+)$/,
     run: (agentId, context) => {
       prefetch(context, agentKeys.status(agentId), () =>
         fetchAgentStatus(context.apiClient, agentId))

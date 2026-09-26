@@ -13,6 +13,9 @@ type ExecutorListRowProps = {
   prewarm: (to: string) => void
 }
 
+// A short fact keeps its column on one line; the name takes what is left.
+const FACT_CELL = 'whitespace-nowrap px-3 py-2.5 align-middle text-xs'
+
 const lastSeenLabel = (executor: ExecutorRecordResponse): string =>
   executor.lastSeenAt ? new Date(executor.lastSeenAt).toLocaleString() : 'Never'
 
@@ -34,7 +37,7 @@ export const ExecutorListRow = ({ executor, onOpen, prewarm }: ExecutorListRowPr
       }
     }}
   >
-    <td className="min-w-0 py-2.5 pl-4 pr-3 align-middle">
+    <td className="w-full min-w-0 max-w-0 py-2.5 pl-4 pr-3 align-middle">
       <div className="flex flex-wrap items-center gap-2">
         <span className="truncate text-sm font-medium text-[color:var(--tx)]">{executor.label}</span>
       </div>
@@ -47,10 +50,10 @@ export const ExecutorListRow = ({ executor, onOpen, prewarm }: ExecutorListRowPr
         {computerStatusSentence(executor.status).label}
       </Pill>
     </td>
-    <td className="hidden w-32 px-3 py-2.5 align-middle text-xs text-[color:var(--tx2)] md:table-cell">
+    <td className={`hidden w-32 ${FACT_CELL} text-[color:var(--tx2)] md:table-cell`}>
       {executorScopeLabel(executor)}
     </td>
-    <td className="hidden w-44 px-3 py-2.5 align-middle text-xs text-[color:var(--tx3)] lg:table-cell">
+    <td className={`hidden w-44 ${FACT_CELL} text-[color:var(--tx3)] lg:table-cell`}>
       {lastSeenLabel(executor)}
     </td>
     <td className="w-9 py-2.5 pl-0 pr-4 text-right align-middle">

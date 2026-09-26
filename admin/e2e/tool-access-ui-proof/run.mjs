@@ -21,7 +21,7 @@ if (!Array.isArray(entries) || entries.length === 0 || entries.some(
   throw new Error('UI_ENTRIES must be a nonempty JSON array of [toolId, label, explanation?] entries.')
 }
 
-// The Tools tab's own search, by its placeholder: the admin shell carries
+// The Access tab's own tool search, by its placeholder: the admin shell carries
 // other search boxes, and filling the first one filters nothing here.
 const toolSearch = (page) => page.getByPlaceholder('Search tools…')
 

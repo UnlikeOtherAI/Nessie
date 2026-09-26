@@ -142,12 +142,8 @@ export const NewAgentFlow = ({ onBack, onCreated }: NewAgentFlowProps) => {
             <Section title="Model and limits">
               <AgentModelFields form={form} readOnly={false} />
             </Section>
-            <Section title="Instructions">
-              <AgentInstructionsField form={form} readOnly={false} />
-            </Section>
-            <Section title="Manner">
-              <AgentMannerFields form={form} readOnly={false} />
-            </Section>
+            <AgentInstructionsField form={form} readOnly={false} />
+            <AgentMannerFields form={form} readOnly={false} />
             <Section
               description="Built-in tools are on unless you switch them off; connected apps and protected tools start off."
               title="Tools and apps"

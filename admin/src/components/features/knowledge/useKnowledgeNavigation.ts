@@ -9,9 +9,10 @@ export type KnowledgeEditorState =
 
 type UseKnowledgeNavigationInput = {
   navigate: NavigateFunction
-  // The scoped mount's fixed space (an agent's Documents tab). While set the
-  // drill path may never leave it, and a deep link to another space navigates
-  // to the Knowledge section instead of silently switching underneath.
+  // The scoped mount's fixed space (an agent's documents, on its Instructions
+  // tab). While set the drill path may never leave it, and a deep link to
+  // another space navigates to the Knowledge section instead of silently
+  // switching underneath.
   scopeSpaceId?: string
 }
 

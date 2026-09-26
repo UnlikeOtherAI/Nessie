@@ -14,6 +14,9 @@ import {
   type TriggerRegistryMaps,
 } from './trigger-presentation'
 
+// A short fact keeps its column on one line; the name takes what is left.
+const FACT_CELL = 'whitespace-nowrap px-3 py-2.5 align-middle text-xs'
+
 type TriggerListRowProps = {
   onOpen: (triggerId: string) => void
   registry: TriggerRegistryMaps
@@ -49,7 +52,7 @@ export const TriggerListRow = ({ onOpen, registry, trigger }: TriggerListRowProp
           icon={TRIGGER_TYPE_ICONS[trigger.type]}
         />
       </td>
-      <td className="min-w-0 px-3 py-2.5 align-middle">
+      <td className="w-full min-w-0 max-w-0 px-3 py-2.5 align-middle">
         <div className="truncate text-sm font-medium text-[color:var(--tx)]">
           {trigger.name ?? trigger.type}
         </div>
@@ -67,10 +70,10 @@ export const TriggerListRow = ({ onOpen, registry, trigger }: TriggerListRowProp
           {triggerStatusSentence(trigger.status).label}
         </Pill>
       </td>
-      <td className="hidden w-40 px-3 py-2.5 align-middle text-xs text-[color:var(--tx2)] md:table-cell">
+      <td className={`hidden w-40 ${FACT_CELL} text-[color:var(--tx2)] md:table-cell`}>
         {getTriggerTypeLabel(trigger)}
       </td>
-      <td className="hidden w-32 px-3 py-2.5 align-middle text-xs tabular-nums text-[color:var(--tx3)] lg:table-cell">
+      <td className={`hidden w-32 ${FACT_CELL} tabular-nums text-[color:var(--tx3)] lg:table-cell`}>
         {nextRun ?? '—'}
       </td>
       <td className="w-9 py-2.5 pl-0 pr-4 text-right align-middle">

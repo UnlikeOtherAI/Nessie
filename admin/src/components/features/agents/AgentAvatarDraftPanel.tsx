@@ -48,7 +48,7 @@ export const AgentAvatarDraftPanel = ({
       cropperTitle="Edit agent avatar"
       error={error}
       hasCustom={Boolean(avatarAttachmentId)}
-      hint="Optional. Leave this blank and Nessie will create a cartoon headshot through Ledger when you create the agent."
+      hint="Optional. Leave this blank and Nessie will draw a cartoon headshot when you create the agent."
       preview={
         <AgentAvatar
           agent={draftAgent}

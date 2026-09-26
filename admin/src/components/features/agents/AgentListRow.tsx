@@ -65,7 +65,7 @@ export const AgentListRow = ({
     <td className="w-10 py-2.5 pl-4 pr-0 align-middle">
       <AgentAvatar agent={agent} size="sm" token={token} />
     </td>
-    <td className="min-w-0 px-3 py-2.5 align-middle">
+    <td className="w-full min-w-0 max-w-0 px-3 py-2.5 align-middle">
       <div className="flex min-w-0 items-center gap-2">
         <span className="truncate text-sm font-medium text-[color:var(--tx)]">
           {agent.name}
@@ -83,11 +83,14 @@ export const AgentListRow = ({
       />
     </td>
     <td className="hidden w-44 px-3 py-2.5 align-middle sm:table-cell">
-      <AgentOwnerCell
-        owner={agent.owner}
-        systemManaged={agent.systemManaged}
-        token={token}
-      />
+      {/* A width of its own: the name column takes whatever is left. */}
+      <div className="w-40 min-w-0">
+        <AgentOwnerCell
+          owner={agent.owner}
+          systemManaged={agent.systemManaged}
+          token={token}
+        />
+      </div>
     </td>
     <td className="w-24 py-2.5 pl-0 pr-1 text-right align-middle">
       {/* A built-in agent that is not reached through the reader's own

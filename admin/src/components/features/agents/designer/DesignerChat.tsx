@@ -32,6 +32,10 @@ type DesignerChatProps = {
 /** The panel and the DM are one specialist, so the panel says whose voice it is. */
 const DEFAULT_DESIGNER_NAME = 'Agent Designer'
 
+/** "a, b and c": the page's actions as the end of one sentence. */
+const joinActions = (actions: readonly string[]): string =>
+  actions.length <= 1 ? actions.join('') : `${actions.slice(0, -1).join(', ')} and ${actions.at(-1) ?? ''}`
+
 const ThinkingIndicator = ({ status }: { status: string | null }) => (
   <div
     className={[
@@ -172,7 +176,7 @@ export const DesignerChat = ({
                 ? [
                     `You’re viewing ${pageContext.title}. ${pageContext.description}`,
                     pageContext.actions.length > 0
-                      ? `I can help with ${pageContext.actions.join(', ')} on this page.`
+                      ? `On this page I can ${joinActions(pageContext.actions)}.`
                       : 'I can explain what you’re seeing here.',
                   ].join('\n\n')
                 : guidedCreation
