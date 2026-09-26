@@ -6,6 +6,10 @@ For a UOA session, the account-level choice is UOA's ecosystem-wide
 `global.locale` setting. Nessie reads and writes it through the server using
 the verified UOA domain hash and the fresh access token produced during the
 serialized refresh. That token remains transient server memory. The refresh
+uses UOA's namespace contract: `GET /settings/me/global` reads
+`settings.locale`, and `PATCH /settings/me/global` writes
+`{ "settings": { "locale": "..." } }`; a successful write must echo the
+stored locale. The refresh
 response carries the locale to the client; a failed write still applies the
 renewed Nessie session and reports failure so the language picker can roll
 back. UOA sessions never persist `User.preferences.language`; any legacy local

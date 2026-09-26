@@ -236,7 +236,7 @@ export const readUoaLocale = async (
   options?: UoaSessionHttpDeps,
 ): Promise<unknown> => {
   const settings = loadUoaSettings()
-  const url = new URL(`${settings.baseUrl}/settings/me/global/locale`)
+  const url = new URL(`${settings.baseUrl}/settings/me/global`)
   url.searchParams.set('domain', settings.domain)
   const response = await safeFetch(url, {
     method: 'GET',
@@ -249,8 +249,8 @@ export const readUoaLocale = async (
   }, uoaFetchOptions(options))
   if (response.status === 404) return undefined
   if (!response.ok) throw new Error(`[uoa] user locale read returned ${response.status}`)
-  const payload = await response.json() as { value?: unknown }
-  return payload.value
+  const payload = await response.json() as { settings?: { locale?: unknown } }
+  return payload.settings?.locale
 }
 
 /** Replace the ecosystem-wide locale; the browser never receives this token. */
@@ -260,20 +260,22 @@ export const writeUoaLocale = async (
   options?: UoaSessionHttpDeps,
 ): Promise<void> => {
   const settings = loadUoaSettings()
-  const url = new URL(`${settings.baseUrl}/settings/me/global/locale`)
+  const url = new URL(`${settings.baseUrl}/settings/me/global`)
   url.searchParams.set('domain', settings.domain)
   const response = await safeFetch(url, {
-    method: 'PUT',
+    method: 'PATCH',
     headers: {
       Accept: 'application/json',
       Authorization: `Bearer ${clientHash(settings)}`,
       'Content-Type': 'application/json',
       'X-UOA-Access-Token': accessToken,
     },
-    body: JSON.stringify({ value: locale }),
+    body: JSON.stringify({ settings: { locale } }),
     signal: AbortSignal.timeout(5_000),
   }, uoaFetchOptions(options))
   if (!response.ok) throw new Error(`[uoa] user locale write returned ${response.status}`)
+  const payload = await response.json() as { settings?: { locale?: unknown } }
+  if (payload.settings?.locale !== locale) throw new Error('[uoa] user locale write was not confirmed')
 }
 
 const ensureStoredConfigUrl = (

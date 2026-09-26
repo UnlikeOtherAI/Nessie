@@ -83,18 +83,26 @@ test('UOA global locale uses dual authentication and replaces the setting value'
         method: init?.method ?? 'GET',
         url: String(input),
       })
-      return new Response(JSON.stringify({ value: 'cs' }), { status: 200 })
+      return new Response(JSON.stringify({ settings: { locale: init?.method === 'PATCH' ? 'fr' : 'cs' } }), { status: 200 })
     }
     assert.equal(await readUoaLocale('signed-user-token', { fetchImpl }), 'cs')
     await writeUoaLocale('signed-user-token', 'fr', { fetchImpl })
-    assert.equal(calls[0]?.url, 'https://1.1.1.1/settings/me/global/locale?domain=api.example.com')
+    assert.equal(calls[0]?.url, 'https://1.1.1.1/settings/me/global?domain=api.example.com')
     assert.equal(calls[0]?.method, 'GET')
-    assert.equal(calls[1]?.method, 'PUT')
-    assert.deepEqual(JSON.parse(calls[1]?.body ?? 'null'), { value: 'fr' })
+    assert.equal(calls[1]?.method, 'PATCH')
+    assert.deepEqual(JSON.parse(calls[1]?.body ?? 'null'), { settings: { locale: 'fr' } })
     for (const call of calls) {
       assert.equal(call.headers.get('authorization'), `Bearer ${clientHash}`)
       assert.equal(call.headers.get('x-uoa-access-token'), 'signed-user-token')
     }
+  })
+})
+
+test('UOA locale write requires the namespace response to confirm the stored choice', async () => {
+  await withUoaEnv(async () => {
+    const fetchImpl = async (): Promise<Response> =>
+      new Response(JSON.stringify({ settings: { locale: 'de' } }), { status: 200 })
+    await assert.rejects(writeUoaLocale('signed-user-token', 'fr', { fetchImpl }), /not confirmed/)
   })
 })
 
