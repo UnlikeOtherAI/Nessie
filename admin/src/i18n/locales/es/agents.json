@@ -424,7 +424,7 @@
     },
     "templates": {
       "title": "Plantillas",
-      "description": "Listas reutilizables que este agente puede completar.",
+      "description": "Listas reutilizables para este agente. Cualquier persona que pueda ver al agente también puede ver las instrucciones de cada paso; no incluyas secretos.",
       "new": "Nueva plantilla",
       "emptyOwner": "Aún no hay plantillas. Crea una lista reutilizable para este agente.",
       "emptyMember": "No hay plantillas disponibles.",
