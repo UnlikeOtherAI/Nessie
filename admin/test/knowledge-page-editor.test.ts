@@ -63,8 +63,8 @@ test('an open document is a leaf without creation or child-page UI', () => {
 test('published pages use a three-dot actions menu instead of redundant publication UI', () => {
   assert.match(preview, /icon: faEllipsis/)
   assert.match(preview, /kind: 'menu'/)
-  assert.match(preview, /label: 'History'/)
-  assert.match(preview, /label: 'Archive document'/)
+  assert.match(preview, /label: t\('history'\)/)
+  assert.match(preview, /label: t\('archiveDocument'\)/)
   assert.match(preview, /page\.status !== 'published'/)
   assert.doesNotMatch(preview, /<Pill[^>]*>[\s\S]*?published[\s\S]*?<\/Pill>/)
 })
@@ -78,7 +78,7 @@ test('archiving a page uses the existing endpoint and returns to its parent', ()
 })
 
 test('the document preview shows a clickable breadcrumb trail from its space', () => {
-  assert.match(preview, /aria-label="Page breadcrumbs"/)
+  assert.match(preview, /aria-label=\{t\('pageBreadcrumbs'\)\}/)
   assert.match(preview, /onClick=\{onBrowseRoot\}/)
   assert.match(preview, /onOpenBreadcrumb\(breadcrumb\.id\)/)
   assert.match(preview, /aria-current="page"/)

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useKnowledgePage, useKnowledgeVersions } from '../../../facades/knowledge/hooks'
 import { useProjects } from '../../../facades/projects/hooks'
 import { versionDownloadPath } from '../../../facades/knowledge/file-hooks'
@@ -47,6 +48,7 @@ export const KnowledgeWorkspace = ({
   canManageSpace,
   scope = { kind: 'org' },
 }: KnowledgeWorkspaceProps = {}) => {
+  const { t } = useTranslation('knowledgeContent')
   const { token } = useAuthSession()
   const {
     activeProductView,
@@ -244,7 +246,7 @@ export const KnowledgeWorkspace = ({
       onClose={closeHistory}
       open
       size={historyPage.kind === 'file' ? 'md' : 'xl'}
-      title="Version history"
+      title={t('versionHistory')}
     >
       <VersionHistory
         canRestore={canWrite}

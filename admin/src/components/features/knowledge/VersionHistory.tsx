@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { ChoiceGroup } from '../../shared/ChoiceGroup'
 import type {
   KnowledgePageRecord,
@@ -66,6 +67,7 @@ export const VersionHistory = ({
   pending,
   versions,
 }: VersionHistoryProps) => {
+  const { t, i18n } = useTranslation('knowledgeContent')
   const [selectedVersionId, setSelectedVersionId] = useState<string | null>(null)
   const selectedVersion =
     versions.find((version) => version.id === selectedVersionId) ?? versions[0] ?? null
@@ -80,7 +82,7 @@ export const VersionHistory = ({
     <div className="flex min-h-0 flex-col">
       <div className="border-b border-[color:var(--sep)] p-4">
         <ChoiceGroup
-          label="Versions"
+          label={t('versions')}
           onChange={setSelectedVersionId}
           options={versions.map((version) => ({
             label: `v${version.versionNumber}`,
@@ -96,7 +98,7 @@ export const VersionHistory = ({
           <div className="border-b border-[color:var(--sep)] p-4 text-sm text-[color:var(--tx2)]">
             <div className="font-semibold text-[var(--tx)]">v{selectedVersion.versionNumber}</div>
             <div className="mt-1">
-              {new Date(selectedVersion.createdAt).toLocaleString()} by {selectedVersion.authorType}
+              {t('versionCreatedBy', { date: new Date(selectedVersion.createdAt).toLocaleString(i18n.language), author: selectedVersion.authorType })}
             </div>
             {selectedVersion.changeComment ? (
               <div className="mt-2">{selectedVersion.changeComment}</div>
@@ -108,7 +110,7 @@ export const VersionHistory = ({
                   onClick={() => onDownload(selectedVersion.id)}
                   type="button"
                 >
-                  Download this version
+                  {t('downloadThisVersion')}
                 </button>
               ) : null}
               {canRestore ? (
@@ -118,7 +120,7 @@ export const VersionHistory = ({
                   onClick={() => onRestore(selectedVersion.id)}
                   type="button"
                 >
-                  Restore as new version
+                  {t('restoreAsNewVersion')}
                 </button>
               ) : null}
             </div>
@@ -127,10 +129,10 @@ export const VersionHistory = ({
             <div className="min-h-0 overflow-auto p-4">
               <div className="grid min-w-[520px] grid-cols-2 overflow-hidden rounded border border-[color:var(--sep)]">
                 <div className="border-b border-r border-[color:var(--sep)] px-3 py-2 text-xs text-[color:var(--tx3)]">
-                  Selected
+                  {t('selected')}
                 </div>
                 <div className="border-b border-[color:var(--sep)] px-3 py-2 text-xs text-[color:var(--tx3)]">
-                  Current
+                  {t('current')}
                 </div>
                 <div className="border-r border-[color:var(--sep)]">
                   {renderSide(diff, 'old')}
@@ -138,15 +140,15 @@ export const VersionHistory = ({
                 {renderSide(diff, 'current')}
               </div>
               <p className="mt-3 text-xs text-[color:var(--tx3)]">
-                <span className="mr-3 text-[color:var(--danger-text)]">Removed</span>
-                <span className="mr-3 text-[color:var(--success-text)]">Added</span>
-                <span className="text-[color:var(--accent)]">Formatting changed</span>
+                <span className="mr-3 text-[color:var(--danger-text)]">{t('removed')}</span>
+                <span className="mr-3 text-[color:var(--success-text)]">{t('added')}</span>
+                <span className="text-[color:var(--accent)]">{t('formattingChanged')}</span>
               </p>
             </div>
           ) : null}
         </>
       ) : (
-        <div className="p-4 text-sm text-[color:var(--tx3)]">No versions yet</div>
+        <div className="p-4 text-sm text-[color:var(--tx3)]">{t('noVersionsYetShort')}</div>
       )}
     </div>
   )
