@@ -68,10 +68,12 @@ export const ASSISTANT_TOOL_TABS: Readonly<Record<string, AgentPageTab>> = {
 export const isAssistantToolToggle = (name: string): boolean =>
   ASSISTANT_TOOL_TABS[name] === 'access'
 
+// Said to the person as "On this page I can …", and to the assistant as what
+// it may change, so each reads as the end of that sentence.
 const EDITABLE_CONTROLS = [
-  'change the name, role and model (Settings)',
-  'rewrite the instructions (Instructions)',
-  'turn tools on or off (Access), which the person then saves',
+  'change its name, role and model on Settings',
+  'rewrite its instructions on Instructions',
+  'turn its tools on or off on Access, for you to save',
 ]
 
 const DESCRIPTIONS: Record<AgentPageTab, string> = {
@@ -97,8 +99,8 @@ export const agentPageAssistantContext = (tab: AgentPageTab): DesignerPageContex
 /** The create flow's context: the whole form is on one screen. */
 export const NEW_AGENT_ASSISTANT_CONTEXT: DesignerPageContext = {
   actions: [
-    'set the name, role and model',
-    'write the instructions',
+    'set its name, role and model',
+    'write its instructions',
     'choose its tools',
   ],
   description: 'A new agent, not saved yet. Create agent saves it.',

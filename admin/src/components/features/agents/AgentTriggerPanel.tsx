@@ -167,7 +167,7 @@ const TriggerRow = ({
  * The trigger routes are an organisation owner's (reads included), so anybody
  * else is told who manages them rather than shown an empty list.
  */
-export const AgentTriggerPanel = ({ agent, title = 'Schedules' }: AgentTriggerPanelProps) => {
+export const AgentTriggerPanel = ({ agent, title = 'Schedules and triggers' }: AgentTriggerPanelProps) => {
   const isOwner = useIsOwner()
   const { data: triggers = [] } = useAgentTriggers(agent.id, isOwner)
   const { data: activity = [] } = useAgentTriggerActivity(agent.id, isOwner)

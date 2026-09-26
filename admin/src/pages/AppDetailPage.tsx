@@ -93,7 +93,7 @@ export const AppDetailPage = () => {
       backLabel="Back to Apps"
       eyebrow="Apps"
       onBack={backToList}
-      title={app?.name ?? 'App'}
+      title={app?.displayName ?? 'App'}
     />
   )
 

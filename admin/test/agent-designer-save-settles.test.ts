@@ -72,8 +72,8 @@ test('a saved agent-designer form keeps the saved values, not the ones it replac
     const agentId = 'e1d4b0de-0000-4000-8000-00000000f00d'
     const key = draftKey('agent-designer', agentId) as string
 
-    // Edit mode: the form is seeded from the stored agent, exactly as
-    // `AgentDesignerPage` seeds it from `editingAgent`.
+    // Edit mode: the form is seeded from the stored agent, exactly as the
+    // agent page's `useAgentConfigForm` seeds it from the agent it shows.
     const initialState = {
       model: 'glm-4.6',
       name: 'Plan Switch Probe',
