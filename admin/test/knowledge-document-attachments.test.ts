@@ -25,8 +25,11 @@ test('document sections use matching headings inline below the body', () => {
   const comments = source('../src/components/features/knowledge/comments/CommentsSection.tsx')
   const preview = source('../src/components/features/knowledge/PagePreview.tsx')
 
-  assert.match(attachments, /<SectionLabel as="h2"[^>]*size="2xs">\s*Attachments/)
-  assert.match(comments, /<SectionLabel as="h2"[^>]*size="2xs">Comments/)
+  assert.match(
+    attachments,
+    /<SectionLabel as="h2"[^>]*size="2xs">\s*\{t\('attachmentsCount', \{ count: attachments\.length \}\)\}/,
+  )
+  assert.match(comments, /<SectionLabel as="h2"[^>]*size="2xs">\{t\('comments'\)\}/)
   assert.match(preview, /<AttachmentsDrawer[\s\S]*?<CommentsSection/)
   assert.doesNotMatch(preview, /id="knowledge-document-tabpanel-attachments" role="tabpanel"/)
 })
@@ -37,11 +40,11 @@ test('document terminology is consistent across creation and document actions', 
   const review = source('../src/components/features/knowledge/ReviewPanel.tsx')
   const createLink = source('../src/components/features/knowledge/wikilink/WikilinkCreateConfirm.tsx')
 
-  assert.match(editor, /Save as draft/)
-  assert.match(editor, /Publish/)
-  assert.match(editor, /New document/)
-  assert.match(preview, /Archive document/)
-  assert.match(preview, /More document actions/)
-  assert.match(review, /New document/)
-  assert.match(createLink, /Create document/)
+  assert.match(editor, /t\('saveDraft'\)/)
+  assert.match(editor, /t\('publish'\)/)
+  assert.match(editor, /t\('newDocument'\)/)
+  assert.match(preview, /t\('archiveDocument'\)/)
+  assert.match(preview, /t\('moreDocumentActions'\)/)
+  assert.match(review, /t\('publish'\)/)
+  assert.match(createLink, /t\('wikilink\.createDocument', \{ title \}\)/)
 })

@@ -56,7 +56,7 @@ test('Labels is a field of the meta group, after Column', () => {
 test('the description is the Markdown field, named Description', () => {
   assert.doesNotMatch(dialog, /label="Detail"/)
   const field = read('components/features/projects/kanban/TaskDescriptionField.tsx')
-  assert.match(field, /ariaLabel="Description"/)
+  assert.match(field, /<SectionLabel as="span" size="sm">\{t\('taskDescription\.title'\)\}/)
   assert.match(field, /resolveAttachmentImages/)
 })
 
@@ -71,7 +71,7 @@ test('Labels are a tab of Board → Settings, and the old project address redire
   // A label belongs to a board (board-labels-and-attachment-removal.md §8.9).
   const board = read('pages/project/BoardSettingsPage.tsx')
   assert.match(board, /const TABS = \['general', 'columns', 'watchers', 'labels'\] as const/)
-  assert.match(board, /\{ label: 'Labels', value: 'labels' \}/)
+  assert.match(board, /\{ label: t\('taskLabels\.title'\), value: 'labels' \}/)
   assert.match(board, /<LabelsSettingsSection\s+boardId=\{board\.id\}/)
   const project = read('pages/project/ProjectSettingsPage.tsx')
   assert.match(project, /const SECTIONS = \['fields', 'sources'\] as const/)

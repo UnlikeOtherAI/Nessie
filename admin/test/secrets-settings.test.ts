@@ -112,8 +112,8 @@ test('secret metadata is a semantic table with clear copy controls', () => {
   assert.match(html, /<th[^>]*scope="col"[^>]*><span[^>]*>Reference<\/span><\/th>/)
   assert.match(html, /STRIPE_API_KEY/)
   assert.match(html, /secret_123/)
-  assert.match(html, /aria-label="Copy secret key"/)
-  assert.match(html, /aria-label="Copy secret reference"/)
+  assert.match(html, /aria-label="Copy Secret key"/)
+  assert.match(html, /aria-label="Copy Secret reference"/)
   assert.match(html, /type="button"[^>]*>Revoke<\/button>/)
 })
 
@@ -357,7 +357,7 @@ test('copying a secret reference announces useful feedback', async () => {
       root.render(tableElement())
     })
     const copyReference = container.querySelector<HTMLButtonElement>(
-      'button[aria-label="Copy secret reference"]',
+      'button[aria-label="Copy Secret reference"]',
     )
     assert.ok(copyReference)
 
@@ -500,7 +500,7 @@ test('the secret dialog opens and closes through the shared modal shell', async 
     // 13 GB and 100 seconds before the runner killed it. The failure it was
     // hiding is this very assertion.
     const nameInput = dom.window.document.querySelector<HTMLInputElement>(
-      'input[placeholder="STRIPE_API_KEY"]',
+      'input[placeholder="API_KEY"]',
     )
     assert.ok(nameInput)
     assert.equal(dom.window.document.activeElement === nameInput, true)
@@ -522,7 +522,7 @@ test('the lock switch exists exactly where something sits below', async () => {
   dom.window.document.body.appendChild(container)
   const root = createRoot(container)
   const lockSwitch = () =>
-    dom.window.document.querySelector('[role="switch"][aria-label="Use this everywhere"]')
+    dom.window.document.querySelector('[role="switch"][aria-label="Use everywhere"]')
 
   try {
     // Personal is the bottom of the chain: a lock there would pin nobody, and

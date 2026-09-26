@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { catalogText } from './support/localization-assertions.js'
 
 const readSource = (relativePath: string): string =>
   readFileSync(fileURLToPath(new URL(relativePath, import.meta.url)), 'utf8')
@@ -27,10 +28,12 @@ test('Create ends with Agent, opening the Agent Designer', () => {
   const shell = readSource('../src/layouts/AdminShellLayout.tsx')
   const shellHook = readSource('../src/layouts/admin-shell/useAdminShell.ts')
 
-  assert.match(createMenu, />Agent</)
-  assert.match(createMenu, />Create a private or shared agent</)
+  assert.match(createMenu, /t\('create\.agent'\)/)
+  assert.match(createMenu, /t\('create\.agentDescription'\)/)
+  assert.equal(catalogText('shell', 'create.agent'), 'Agent')
   // Agent is the last row of the menu.
-  assert.ok(createMenu.indexOf('>Project<') < createMenu.indexOf('>Agent<'))
+  assert.ok(createMenu.indexOf("t('create.project')") < createMenu.indexOf("t('create.agent')"))
+  assert.match(createMenu, /select\(onCreateAgent\)/)
   // Desktop and the native phone sheet reach the same designer.
   assert.equal(shell.split('onCreateAgent={shell.navigateToNewAgent}').length - 1, 2)
   assert.match(shellHook, /navigate\('\/agents\/designer', \{\n\s+state: \{ returnTo:/)
@@ -66,10 +69,10 @@ test('the whole rail keeps Focus beside creation and scrolls when space is tight
   const rail = readSource('../src/layouts/admin-shell/SidebarRail.tsx')
 
   assert.match(rail, /flex h-full w-\[65px\] flex-col items-center overflow-x-hidden overflow-y-auto/)
-  assert.match(rail, /<nav aria-label="Main navigation" className="w-full shrink-0">/)
+  assert.match(rail, /<nav aria-label=\{t\('navigation\.main'\)\} className="w-full shrink-0">/)
   assert.doesNotMatch(rail, /to="\/feedback"/)
   assert.doesNotMatch(rail, /DebugTokenButton/)
-  assert.ok(rail.indexOf('>Focus</span>') < rail.indexOf('<CreateMenuTrigger'))
+  assert.ok(rail.indexOf("t('focus.label')") < rail.indexOf('<CreateMenuTrigger'))
 })
 
 test('the Focus tooltip dismisses itself after five seconds on touch devices', () => {
