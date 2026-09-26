@@ -11,6 +11,7 @@ import {
 
 import type { ChannelRecord } from '../../../lib/api-client'
 import { groupTriggerRefusals, refusalFieldIn, type TriggerFieldErrors } from './trigger-refusals'
+import { triggerText } from './trigger-text'
 
 /**
  * The `ticket_changed` half of the Triggers editor as form state, and the
@@ -50,48 +51,33 @@ export type TicketTriggerFormState = {
 
 export const TICKET_INSTRUCTION_SECTIONS: readonly {
   key: TicketInstructionSection
-  label: string
-  hint: string
 }[] = [
-  { key: 'general', label: 'Every wake', hint: 'What the agent does with every ticket. Every wake shows it first.' },
-  { key: 'onPickup', label: 'When work starts', hint: 'Added when a person starts work on a ticket.' },
-  {
-    key: 'onTicketChanged',
-    label: 'When the ticket changes',
-    hint: 'Added for a comment, an edit, a move or a message in the work thread.',
-  },
-  {
-    key: 'onReminder',
-    label: 'When a reminder fires',
-    hint: 'Added when a reminder the agent set fires, or when it is woken because nothing else was scheduled.',
-  },
-  {
-    key: 'onSessionTurnEnded',
-    label: 'When a coding session ends a turn',
-    hint: 'Added when a coding session working the ticket ends a turn.',
-  },
-  { key: 'onQueued', label: 'When the ticket waits', hint: 'Added when the ticket has to wait its turn.' },
+  { key: 'general' },
+  { key: 'onPickup' },
+  { key: 'onTicketChanged' },
+  { key: 'onReminder' },
+  { key: 'onSessionTurnEnded' },
+  { key: 'onQueued' },
 ]
 
 /**
  * A neutral example: how sectioned instructions read, not what this agent
  * should do. Whoever sets the trigger up writes the real ones.
  */
-export const TICKET_INSTRUCTIONS_EXAMPLE: Partial<Record<TicketInstructionSection, string>> = {
-  general: 'Read the ticket, its comments and its documents. Keep the ticket up to date with short comments.',
-  onPickup: 'Comment a plan on the ticket. If something is unclear, ask in a comment and wait for an answer.',
-  onTicketChanged: 'Read what changed. If it changes the plan, say how in a comment.',
-}
+export const ticketInstructionExample = (key: TicketInstructionSection): string | null =>
+  key === 'general' || key === 'onPickup' || key === 'onTicketChanged'
+    ? triggerText(`ticket.instructions.examples.${key}`)
+    : null
 
-export const TICKET_FOLLOW_KIND_OPTIONS: readonly { kind: TicketFollowKind; label: string }[] = [
-  { kind: 'comment', label: 'A comment' },
-  { kind: 'description', label: 'An edited description' },
-  { kind: 'moved', label: 'A move to another column' },
-  { kind: 'thread_message', label: 'A message in its work thread' },
-  { kind: 'document', label: 'An edit to one of its documents' },
-  { kind: 'priority', label: 'A changed priority' },
-  { kind: 'labels', label: 'Changed labels' },
-  { kind: 'assignee', label: 'A changed assignee' },
+export const TICKET_FOLLOW_KIND_OPTIONS: readonly { kind: TicketFollowKind }[] = [
+  { kind: 'comment' },
+  { kind: 'description' },
+  { kind: 'moved' },
+  { kind: 'thread_message' },
+  { kind: 'document' },
+  { kind: 'priority' },
+  { kind: 'labels' },
+  { kind: 'assignee' },
 ]
 
 const emptyInstructions = (): Record<TicketInstructionSection, string> => ({
@@ -186,32 +172,34 @@ export type TicketConfigResult =
 
 /** The typed `ticket_changed` config the create and update routes accept. */
 export const buildTicketConfig = (state: TicketTriggerFormState): TicketConfigResult => {
-  if (!state.boardId) return { error: 'Choose the board whose tickets this trigger works.', field: 'boardId' }
+  if (!state.boardId) return { error: triggerText('ticket.errors.board'), field: 'boardId' }
   const general = state.instructions.general.trim()
   if (!general) {
-    return { error: 'Say what the agent does with every ticket; every wake shows it first.', field: 'instructions' }
+    return { error: triggerText('ticket.errors.instructions'), field: 'instructions' }
   }
   const wakesPerTicket = readLimit(state.wakesPerTicket, TICKET_TRIGGER_LIMIT_CEILINGS.wakesPerTicket)
   const startsPerDay = readLimit(state.startsPerDay, TICKET_TRIGGER_LIMIT_CEILINGS.startsPerDay)
   if (wakesPerTicket === null || startsPerDay === null) {
     return {
-      error: `Each limit is a whole number from 1 to ${TICKET_TRIGGER_LIMIT_CEILINGS.wakesPerTicket}.`,
+      error: triggerText('ticket.errors.limits', { max: TICKET_TRIGGER_LIMIT_CEILINGS.wakesPerTicket }),
       field: 'limits',
     }
   }
   const quietWakeMinutes = state.quietWakeEnabled ? readQuietMinutes(state.quietWakeMinutes) : null
   if (quietWakeMinutes === undefined) {
     return {
-      error: `The quiet wake is a whole number of minutes from ${TICKET_QUIET_WAKE_MINUTES.min} to `
-        + `${TICKET_QUIET_WAKE_MINUTES.max}, or off.`,
+      error: triggerText('ticket.errors.quietWake', {
+        min: TICKET_QUIET_WAKE_MINUTES.min, max: TICKET_QUIET_WAKE_MINUTES.max,
+      }),
       field: 'quietWakeMinutes',
     }
   }
   const waitingMachineHours = readWaitingHours(state.waitingMachineHours)
   if (waitingMachineHours === undefined) {
     return {
-      error: `Waiting for an offline machine is a whole number of hours from ${TICKET_WAITING_MACHINE_HOURS.min} to `
-        + `${TICKET_WAITING_MACHINE_HOURS.max}.`,
+      error: triggerText('ticket.errors.waitingMachine', {
+        min: TICKET_WAITING_MACHINE_HOURS.min, max: TICKET_WAITING_MACHINE_HOURS.max,
+      }),
       field: 'waitingMachineHours',
     }
   }
@@ -282,7 +270,3 @@ export const isTicketTargetChannel = (channel: ChannelRecord): boolean =>
   && channel.scope !== 'standalone'
   && channel.visibility === 'public'
   && !channel.archivedAt
-
-export const TICKET_TARGET_CHANNEL_HINT =
-  'Only public project channels are listed: every ticket gets its own work thread here, and everyone '
-  + 'who can read a ticket has to be able to open it.'

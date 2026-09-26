@@ -263,5 +263,106 @@
     "editWarning": "Saving pauses {{author}}’s machine access until they re-confirm.",
     "savedPaused": "Saved. {{author}}’s machine access is paused until they confirm it again; tickets being worked wait for it.",
     "savedLive": "Saved. Machine access stays on: lowering a limit needs no new confirmation."
+  },
+  "ticket": {
+    "board": "Board",
+    "noBoard": "This channel’s project has no board yet",
+    "startWorkHint": "A person who can edit the board moving a ticket into one of these starts work. A move by an agent, an API token or a connected board never does.",
+    "startWorkTitle": "Start work when a ticket enters",
+    "endsWorkCannotStart": "Ends the work, so it cannot start it",
+    "noStartColumn": "No column picked: this trigger only follows work, and starts none.",
+    "assignSwitch": "Assign the ticket to the agent when work starts",
+    "assignDescription": "Assign an unassigned ticket to the agent when work starts",
+    "wakeHint": "Only while its work is live, and only for changes a person who can edit the board makes.",
+    "wakeTitle": "Wake the agent on",
+    "sourceEventsDescription": "A change made on the connected board itself never starts or resumes work. With this on it can wake work that is already live, and its text reaches the agent marked as untrusted.",
+    "sourceEvents": "Also wake on a connected board’s own changes",
+    "mirroredBoards": "This board mirrors {{providers}}. A ticket moved there never starts work here; only a person moving it on this board does.",
+    "endWorkHint": "The platform ends the work in the same step as the move, whoever made it.",
+    "endWorkTitle": "Work ends when a ticket enters",
+    "anyTodoColumn": "Any To do column",
+    "anyDoneColumn": "Any Done column",
+    "limitsTitle": "Limits",
+    "wakesPerTicket": "Wakes per ticket",
+    "startsPerDay": "Tickets started per day",
+    "limitsHelp": "When a ticket uses its wakes the work stops; a person restarts it by moving the ticket out of and back into a start-work column.",
+    "waitingMachineHours": "Hours to wait for an offline machine",
+    "waitingMachineHelp": "Work whose machine goes offline pauses until it reconnects. After this many hours it is queued for another machine of its machine access, where a new coding session starts.",
+    "quietWakeHint": "A safety net for work nothing else will wake: CI finishing, say, when the agent forgot to set a reminder.",
+    "quietWakeTitle": "Quiet wake",
+    "quietWakeSwitch": "Wake the agent when its work has gone quiet",
+    "quietMinutes": "Minutes of quiet",
+    "quietWakeOnHelp": "Live work with no reminder set, no question waiting for an answer and no wake for this long is woken to check where it stands. Each quiet wake counts as one of the ticket’s wakes.",
+    "quietWakeOffHelp": "Off: work the agent forgets to check on waits until a person changes the ticket.",
+    "categories": {
+      "todo": "To do",
+      "in_progress": "In progress",
+      "review": "Review",
+      "done": "Done"
+    },
+    "followKinds": {
+      "comment": "A comment",
+      "description": "An edited description",
+      "moved": "A move to another column",
+      "thread_message": "A message in its work thread",
+      "document": "An edit to one of its documents",
+      "priority": "A changed priority",
+      "labels": "Changed labels",
+      "assignee": "A changed assignee"
+    },
+    "instructions": {
+      "hint": "Every wake shows the first section, then the one that matches why the agent woke.",
+      "title": "Instructions",
+      "moreSections": "More sections",
+      "fillExamples": "Fill empty sections with the example",
+      "labels": {
+        "general": "Every wake",
+        "onPickup": "When work starts",
+        "onTicketChanged": "When the ticket changes",
+        "onReminder": "When a reminder fires",
+        "onSessionTurnEnded": "When a coding session ends a turn",
+        "onQueued": "When the ticket waits"
+      },
+      "hints": {
+        "general": "What the agent does with every ticket. Every wake shows it first.",
+        "onPickup": "Added when a person starts work on a ticket.",
+        "onTicketChanged": "Added for a comment, an edit, a move or a message in the work thread.",
+        "onReminder": "Added when a reminder the agent set fires, or when it is woken because nothing else was scheduled.",
+        "onSessionTurnEnded": "Added when a coding session working the ticket ends a turn.",
+        "onQueued": "Added when the ticket has to wait its turn."
+      },
+      "examples": {
+        "general": "Read the ticket, its comments and its documents. Keep the ticket up to date with short comments.",
+        "onPickup": "Comment a plan on the ticket. If something is unclear, ask in a comment and wait for an answer.",
+        "onTicketChanged": "Read what changed. If it changes the plan, say how in a comment."
+      }
+    },
+    "errors": {
+      "board": "Choose the board whose tickets this trigger works.",
+      "instructions": "Say what the agent does with every ticket; every wake shows it first.",
+      "limits": "Each limit is a whole number from 1 to {{max}}.",
+      "quietWake": "The quiet wake is a whole number of minutes from {{min}} to {{max}}, or off.",
+      "waitingMachine": "Waiting for an offline machine is a whole number of hours from {{min}} to {{max}}."
+    },
+    "facts": {
+      "configNeedsAttention": "This trigger’s configuration needs attention.",
+      "removedColumn": "a removed column",
+      "startsWork": "Starts work",
+      "starts": "When a person moves a ticket into {{columns}}",
+      "startsAndAssigns": "When a person moves a ticket into {{columns}}, assigning it to the agent if nobody has it",
+      "neverStarts": "Never: this trigger only follows work",
+      "wakesOn": "Wakes on",
+      "nothing": "nothing",
+      "connectedBoard": "Connected board",
+      "connectedBoardWake": "Its own changes wake live work too, marked untrusted",
+      "endsWork": "Ends work",
+      "ends": "When a ticket enters {{columns}}",
+      "never": "Never",
+      "offlineMachine": "Offline machine",
+      "waitingOneHour": "Work waits {{count}} hour for its machine to reconnect, then moves to another",
+      "waitingHours": "Work waits {{count}} hours for its machine to reconnect, then moves to another",
+      "off": "Off",
+      "quietAfter": "After {{count}} minutes with nothing scheduled — no reminder, no question waiting for an answer"
+    }
   }
 }
