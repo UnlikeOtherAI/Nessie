@@ -57,5 +57,129 @@
     "fired": "Trigger fired — the run appears under recent deliveries below.",
     "deleteWarning": "Deleting a trigger cannot be undone. A trigger with delivery history cannot be deleted; pause it instead.",
     "deleteTitle": "Delete this trigger?"
+  },
+  "relative": {
+    "soon": "in <1 min",
+    "now": "just now",
+    "inMinutes": "in {{count}} min",
+    "minutesAgo": "{{count}} min ago",
+    "inHours": "in {{count}} h",
+    "hoursAgo": "{{count}} h ago",
+    "inDays": "in {{count}} d",
+    "daysAgo": "{{count}} d ago"
+  },
+  "typeLabels": {
+    "manual": "Manual start",
+    "interval": "Repeating interval",
+    "webhook": "Webhook",
+    "event": "System event",
+    "ticketChanged": "Ticket change",
+    "documentChanged": "Document change",
+    "cron": "Cron schedule",
+    "oneOff": "One-off schedule"
+  },
+  "summary": {
+    "configNeedsAttention": "Configuration needs attention",
+    "ticketNone": "Follows work on its board; starts none",
+    "ticketOne": "Starts work when a ticket enters a start-work column",
+    "ticketMany": "Starts work when a ticket enters one of {{count}} start-work columns",
+    "manual": "Fires only when started manually",
+    "webhook": "Fires on incoming webhook calls",
+    "onEvents": "On {{events}}",
+    "noEvents": "No events configured",
+    "everyMinutes": "Every {{count}} min",
+    "intervalUnset": "Interval not set",
+    "cronZone": "Cron {{cron}} ({{timezone}})",
+    "cron": "Cron {{cron}}",
+    "once": "Once {{time}}",
+    "oneOffUnscheduled": "One-off (no run scheduled)",
+    "rolling": "Roll quiet runs into one status message",
+    "eachRun": "Post each run as a new message"
+  },
+  "target": {
+    "workflow": "Workflow {{id}}",
+    "agentInChannel": "{{agent}} in #{{channel}}",
+    "agent": "agent {{id}}",
+    "workflowLower": "workflow {{id}}",
+    "unassigned": "unassigned"
+  },
+  "health": {
+    "uoaIdentityUnverifiable": "This schedule can no longer prove the UnlikeOtherAI identity it was created with, so it has stopped running. Reauthorise it to resume.",
+    "memberInactive": "The person this schedule runs as is no longer an active member of this organisation, so it has stopped running.",
+    "teamUnreachable": "The team this schedule runs in is no longer reachable for that person, so it has stopped running.",
+    "channelAccessLost": "The person this schedule runs as is no longer in its target channel. Add them back, then resume this schedule.",
+    "agentChannelAccessLost": "The agent is no longer in its target channel. Add the agent back, then resume this schedule.",
+    "launchOriginInvalid": "This schedule’s saved launch identity is missing or inconsistent, so it has stopped running.",
+    "documentTriggerAccessLost": "The agent can no longer read a document this trigger watches, or its space, or the space became narrower than the trigger’s channel, so it has stopped. Give the agent access again, or widen the space or pick another, then resume it.",
+    "documentTriggerConfigInvalid": "This document trigger’s configuration no longer parses, so it matches nothing and has stopped. Edit it and choose its space again, then resume it.",
+    "stopped": "This schedule has stopped running."
+  },
+  "runState": {
+    "running": "Running",
+    "runningCount": "{{count}} running",
+    "succeeded": "Succeeded",
+    "failed": "Failed",
+    "cancelled": "Cancelled"
+  },
+  "table": {
+    "ariaLabel": "Triggers table",
+    "trigger": "Trigger",
+    "status": "Status",
+    "type": "Type",
+    "nextRun": "Next run",
+    "open": "Open"
+  },
+  "picker": {
+    "triggerType": "Trigger type",
+    "manual": "Fires only when you press “Run now”.",
+    "schedule": "Runs on a cron schedule or once at a set time.",
+    "interval": "Repeats every N minutes.",
+    "webhook": "Fires when an external system calls an endpoint.",
+    "event": "Reacts to internal system events.",
+    "ticketChange": "Starts work when a person moves a ticket into a start-work column.",
+    "documentChange": "Reviews a project document after a person saves it."
+  },
+  "facts": {
+    "target": "Target",
+    "schedule": "Schedule",
+    "nextRun": "Next run",
+    "lastFired": "Last fired",
+    "events": "Events",
+    "quietRuns": "Quiet runs",
+    "webhookEndpoint": "Webhook endpoint",
+    "webhookInstructions": "POST to this endpoint with the API key as a bearer token to fire the trigger.",
+    "endpoint": "Endpoint",
+    "apiKey": "API key",
+    "noApiKey": "No API key generated yet.",
+    "recentDeliveries": "Recent deliveries",
+    "noDeliveries": "No deliveries yet.",
+    "payload": "Payload"
+  },
+  "delivery": {
+    "manual": "manual",
+    "run": "run {{id}}",
+    "runStatus": "run {{status}}",
+    "status": {
+      "delivered": "Delivered",
+      "failed": "Failed",
+      "pending": "Pending",
+      "skipped": "Skipped"
+    },
+    "source": {
+      "manual": "manual",
+      "schedule": "schedule",
+      "interval": "interval",
+      "webhook": "webhook",
+      "event": "event",
+      "ticket_changed": "ticket change",
+      "document_changed": "document change"
+    },
+    "runStatuses": {
+      "queued": "queued",
+      "running": "running",
+      "failed": "failed",
+      "cancelled": "cancelled",
+      "blocked": "blocked"
+    }
   }
 }

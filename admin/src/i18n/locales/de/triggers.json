@@ -57,5 +57,129 @@
     "fired": "Auslöser gestartet — der Lauf erscheint unten unter den letzten Zustellungen.",
     "deleteWarning": "Das Löschen eines Auslösers kann nicht rückgängig gemacht werden. Ein Auslöser mit Zustellhistorie kann nicht gelöscht werden; pausieren Sie ihn stattdessen.",
     "deleteTitle": "Diesen Auslöser löschen?"
+  },
+  "relative": {
+    "soon": "in weniger als 1 Min.",
+    "now": "gerade eben",
+    "inMinutes": "in {{count}} Min.",
+    "minutesAgo": "vor {{count}} Min.",
+    "inHours": "in {{count}} Std.",
+    "hoursAgo": "vor {{count}} Std.",
+    "inDays": "in {{count}} Tg.",
+    "daysAgo": "vor {{count}} Tg."
+  },
+  "typeLabels": {
+    "manual": "Manueller Start",
+    "interval": "Wiederholtes Intervall",
+    "webhook": "Webhook",
+    "event": "Systemereignis",
+    "ticketChanged": "Ticketänderung",
+    "documentChanged": "Dokumentänderung",
+    "cron": "Cron-Zeitplan",
+    "oneOff": "Einmaliger Zeitplan"
+  },
+  "summary": {
+    "configNeedsAttention": "Konfiguration muss geprüft werden",
+    "ticketNone": "Verfolgt Arbeit auf dem Board; startet keine",
+    "ticketOne": "Startet Arbeit, wenn ein Ticket eine Startspalte erreicht",
+    "ticketMany": "Startet Arbeit, wenn ein Ticket eine von {{count}} Startspalten erreicht",
+    "manual": "Wird nur manuell gestartet",
+    "webhook": "Wird bei eingehenden Webhook-Aufrufen gestartet",
+    "onEvents": "Bei {{events}}",
+    "noEvents": "Keine Ereignisse eingerichtet",
+    "everyMinutes": "Alle {{count}} Min.",
+    "intervalUnset": "Intervall nicht festgelegt",
+    "cronZone": "Cron {{cron}} ({{timezone}})",
+    "cron": "Cron {{cron}}",
+    "once": "Einmal {{time}}",
+    "oneOffUnscheduled": "Einmalig (kein Lauf geplant)",
+    "rolling": "Stille Läufe in einer Statusmeldung bündeln",
+    "eachRun": "Jeden Lauf als neue Nachricht posten"
+  },
+  "target": {
+    "workflow": "Workflow {{id}}",
+    "agentInChannel": "{{agent}} in #{{channel}}",
+    "agent": "Agent {{id}}",
+    "workflowLower": "Workflow {{id}}",
+    "unassigned": "nicht zugewiesen"
+  },
+  "health": {
+    "uoaIdentityUnverifiable": "Dieser Zeitplan kann die UnlikeOtherAI-Identität, mit der er erstellt wurde, nicht mehr nachweisen und wurde angehalten. Autorisiere ihn erneut.",
+    "memberInactive": "Die Person, in deren Namen dieser Zeitplan läuft, ist kein aktives Organisationsmitglied mehr. Der Zeitplan wurde angehalten.",
+    "teamUnreachable": "Das Team, in dem dieser Zeitplan läuft, ist für diese Person nicht mehr erreichbar. Der Zeitplan wurde angehalten.",
+    "channelAccessLost": "Die Person, in deren Namen dieser Zeitplan läuft, ist nicht mehr im Zielkanal. Füge sie wieder hinzu und setze den Zeitplan fort.",
+    "agentChannelAccessLost": "Der Agent ist nicht mehr im Zielkanal. Füge ihn wieder hinzu und setze den Zeitplan fort.",
+    "launchOriginInvalid": "Die gespeicherte Startidentität dieses Zeitplans fehlt oder ist widersprüchlich. Der Zeitplan wurde angehalten.",
+    "documentTriggerAccessLost": "Der Agent kann ein überwachtes Dokument oder dessen Bereich nicht mehr lesen, oder der Bereich ist enger als der Kanal des Auslösers. Stelle den Zugriff wieder her, erweitere den Bereich oder wähle einen anderen und setze den Auslöser fort.",
+    "documentTriggerConfigInvalid": "Die Konfiguration dieses Dokumentauslösers ist nicht mehr gültig. Er erkennt keine Änderungen und wurde angehalten. Bearbeite ihn, wähle den Bereich erneut und setze ihn fort.",
+    "stopped": "Dieser Zeitplan wurde angehalten."
+  },
+  "runState": {
+    "running": "Läuft",
+    "runningCount": "{{count}} laufen",
+    "succeeded": "Erfolgreich",
+    "failed": "Fehlgeschlagen",
+    "cancelled": "Abgebrochen"
+  },
+  "table": {
+    "ariaLabel": "Auslösertabelle",
+    "trigger": "Auslöser",
+    "status": "Status",
+    "type": "Typ",
+    "nextRun": "Nächster Lauf",
+    "open": "Öffnen"
+  },
+  "picker": {
+    "triggerType": "Auslösertyp",
+    "manual": "Wird nur ausgelöst, wenn du „Jetzt starten“ drückst.",
+    "schedule": "Läuft nach einem Cron-Zeitplan oder einmal zu einer festgelegten Zeit.",
+    "interval": "Wiederholt sich alle N Minuten.",
+    "webhook": "Wird ausgelöst, wenn ein externes System einen Endpunkt aufruft.",
+    "event": "Reagiert auf interne Systemereignisse.",
+    "ticketChange": "Startet Arbeit, wenn jemand ein Ticket in eine Startspalte verschiebt.",
+    "documentChange": "Prüft ein Projektdokument, nachdem es gespeichert wurde."
+  },
+  "facts": {
+    "target": "Ziel",
+    "schedule": "Zeitplan",
+    "nextRun": "Nächster Lauf",
+    "lastFired": "Zuletzt ausgelöst",
+    "events": "Ereignisse",
+    "quietRuns": "Stille Läufe",
+    "webhookEndpoint": "Webhook-Endpunkt",
+    "webhookInstructions": "Sende einen POST an diesen Endpunkt und übergib den API-Schlüssel als Bearer-Token, um den Auslöser zu starten.",
+    "endpoint": "Endpunkt",
+    "apiKey": "API-Schlüssel",
+    "noApiKey": "Noch kein API-Schlüssel erstellt.",
+    "recentDeliveries": "Letzte Zustellungen",
+    "noDeliveries": "Noch keine Zustellungen.",
+    "payload": "Nutzdaten"
+  },
+  "delivery": {
+    "manual": "manuell",
+    "run": "Lauf {{id}}",
+    "runStatus": "Lauf {{status}}",
+    "status": {
+      "delivered": "Zugestellt",
+      "failed": "Fehlgeschlagen",
+      "pending": "Ausstehend",
+      "skipped": "Übersprungen"
+    },
+    "source": {
+      "manual": "manuell",
+      "schedule": "Zeitplan",
+      "interval": "Intervall",
+      "webhook": "Webhook",
+      "event": "Ereignis",
+      "ticket_changed": "Ticketänderung",
+      "document_changed": "Dokumentänderung"
+    },
+    "runStatuses": {
+      "queued": "in Warteschlange",
+      "running": "läuft",
+      "failed": "fehlgeschlagen",
+      "cancelled": "abgebrochen",
+      "blocked": "blockiert"
+    }
   }
 }

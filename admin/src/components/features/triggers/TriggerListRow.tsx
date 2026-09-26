@@ -1,5 +1,6 @@
 import { faChevronRight } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { useTranslation } from 'react-i18next'
 import type { AgentTriggerRecord } from '../../../lib/api-client'
 import { Pill } from '../../primitives/Pill'
 import {
@@ -24,6 +25,7 @@ type TriggerListRowProps = {
 // of trigger it is, when it next fires, and a far-right chevron. The whole row
 // opens trigger detail, which owns running, pausing, editing and deleting it.
 export const TriggerListRow = ({ onOpen, registry, trigger }: TriggerListRowProps) => {
+  const { t } = useTranslation('triggers')
   const nextRun = trigger.status === 'active' ? formatRelativeTime(trigger.nextRunAt) : undefined
   const healthMessage =
     trigger.status === 'error' || trigger.status === 'needs_reauthorization'
@@ -63,7 +65,7 @@ export const TriggerListRow = ({ onOpen, registry, trigger }: TriggerListRowProp
       </td>
       <td className="w-40 px-3 py-2.5 align-middle">
         <Pill height="control" tone={getTriggerTone(trigger.status)} uppercase={false}>
-          {trigger.status}
+          {t(`status.${trigger.status === 'needs_reauthorization' ? 'needsReauthorization' : trigger.status}`)}
         </Pill>
       </td>
       <td className="hidden w-40 px-3 py-2.5 align-middle text-xs text-[color:var(--tx2)] md:table-cell">

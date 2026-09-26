@@ -183,31 +183,16 @@ test('same subject with a newer epoch and an email colliding with another local 
   assertNoEmailIdentityTraffic(spy)
 })
 
-test('UOA login saves the pre-login language before returning the session', async () => {
+test('ordinary UOA login saves the pre-login language before returning the session', async () => {
   const upstream = stubAliceExchange()
   const spy: MutationSpy = { calls: [], cookieIssued: false }
-  const organizationId = randomUUID()
   const app = await buildApp(spy, {
-    organizationId,
-    productAccountLinkRows: [{
-      activeOrgId: ORG,
-      activeTeamId: TEAM,
-      organizationId,
-      productSlug: 'nessie',
-      status: 'linked',
-      uoaSub: 'uoa-subject-alice',
-      uoaTokenVersion: 3,
-      userId: ALICE.id,
-    }],
+    users: [{ ...ALICE, uoaSub: 'uoa-subject-alice' }],
   })
 
-  const response = await recoveryExchange(app, {
-    bearer: aliceBearer({ org: organizationId }),
-    expectedTeam: EXPECTED,
-    locale: 'cs',
-  })
+  const response = await recoveryExchange(app, { locale: 'cs' })
 
-  assert.equal(response.statusCode, 200)
+  assert.equal(response.statusCode, 200, JSON.stringify(response.json()))
   assert.deepEqual(upstream.localeWrites, ['cs'])
   assert.equal(response.json().data.me.user.preferences.language, 'cs')
   assert.equal(response.json().data.localeWriteFailed, undefined)
@@ -217,28 +202,13 @@ test('a failed UOA locale write keeps login usable and reports the retry signal'
   const upstream = stubAliceExchange()
   upstream.localeWriteStatus = 503
   const spy: MutationSpy = { calls: [], cookieIssued: false }
-  const organizationId = randomUUID()
   const app = await buildApp(spy, {
-    organizationId,
-    productAccountLinkRows: [{
-      activeOrgId: ORG,
-      activeTeamId: TEAM,
-      organizationId,
-      productSlug: 'nessie',
-      status: 'linked',
-      uoaSub: 'uoa-subject-alice',
-      uoaTokenVersion: 3,
-      userId: ALICE.id,
-    }],
+    users: [{ ...ALICE, uoaSub: 'uoa-subject-alice' }],
   })
 
-  const response = await recoveryExchange(app, {
-    bearer: aliceBearer({ org: organizationId }),
-    expectedTeam: EXPECTED,
-    locale: 'fr',
-  })
+  const response = await recoveryExchange(app, { locale: 'fr' })
 
-  assert.equal(response.statusCode, 200)
+  assert.equal(response.statusCode, 200, JSON.stringify(response.json()))
   assert.deepEqual(upstream.localeWrites, ['fr'])
   assert.equal(response.json().data.localeWriteFailed, true)
 })

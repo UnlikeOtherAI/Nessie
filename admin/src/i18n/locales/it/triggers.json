@@ -57,5 +57,129 @@
     "fired": "Trigger attivato: l’esecuzione appare nelle consegne recenti qui sotto.",
     "deleteWarning": "L’eliminazione è definitiva. Un trigger con cronologia delle consegne non può essere eliminato; mettilo in pausa.",
     "deleteTitle": "Eliminare questo trigger?"
+  },
+  "relative": {
+    "soon": "tra meno di 1 min",
+    "now": "proprio ora",
+    "inMinutes": "tra {{count}} min",
+    "minutesAgo": "{{count}} min fa",
+    "inHours": "tra {{count}} h",
+    "hoursAgo": "{{count}} h fa",
+    "inDays": "tra {{count}} g",
+    "daysAgo": "{{count}} g fa"
+  },
+  "typeLabels": {
+    "manual": "Avvio manuale",
+    "interval": "Intervallo ricorrente",
+    "webhook": "Webhook",
+    "event": "Evento di sistema",
+    "ticketChanged": "Modifica ticket",
+    "documentChanged": "Modifica documento",
+    "cron": "Pianificazione Cron",
+    "oneOff": "Pianificazione singola"
+  },
+  "summary": {
+    "configNeedsAttention": "Configurazione da controllare",
+    "ticketNone": "Segue il lavoro nella bacheca; non ne avvia",
+    "ticketOne": "Avvia il lavoro quando un ticket entra in una colonna di avvio",
+    "ticketMany": "Avvia il lavoro quando un ticket entra in una delle {{count}} colonne di avvio",
+    "manual": "Si attiva solo manualmente",
+    "webhook": "Si attiva con le chiamate webhook in arrivo",
+    "onEvents": "Su {{events}}",
+    "noEvents": "Nessun evento configurato",
+    "everyMinutes": "Ogni {{count}} min",
+    "intervalUnset": "Intervallo non impostato",
+    "cronZone": "Cron {{cron}} ({{timezone}})",
+    "cron": "Cron {{cron}}",
+    "once": "Una volta {{time}}",
+    "oneOffUnscheduled": "Singola esecuzione (nessuna esecuzione pianificata)",
+    "rolling": "Raggruppa le esecuzioni silenziose in un messaggio di stato",
+    "eachRun": "Pubblica ogni esecuzione come nuovo messaggio"
+  },
+  "target": {
+    "workflow": "Flusso di lavoro {{id}}",
+    "agentInChannel": "{{agent}} in #{{channel}}",
+    "agent": "agente {{id}}",
+    "workflowLower": "flusso di lavoro {{id}}",
+    "unassigned": "non assegnato"
+  },
+  "health": {
+    "uoaIdentityUnverifiable": "Questa pianificazione non riesce più a verificare l’identità UnlikeOtherAI con cui è stata creata, quindi si è fermata. Autorizzala di nuovo per riprenderla.",
+    "memberInactive": "La persona per cui viene eseguita questa pianificazione non è più un membro attivo dell’organizzazione, quindi la pianificazione si è fermata.",
+    "teamUnreachable": "Il team in cui viene eseguita questa pianificazione non è più accessibile a quella persona, quindi la pianificazione si è fermata.",
+    "channelAccessLost": "La persona per cui viene eseguita questa pianificazione non è più nel canale di destinazione. Aggiungila di nuovo, poi riprendi la pianificazione.",
+    "agentChannelAccessLost": "L’agente non è più nel canale di destinazione. Aggiungilo di nuovo, poi riprendi la pianificazione.",
+    "launchOriginInvalid": "L’identità di avvio salvata per questa pianificazione manca o è incoerente, quindi la pianificazione si è fermata.",
+    "documentTriggerAccessLost": "L’agente non può più leggere un documento monitorato o il suo spazio, oppure lo spazio è più ristretto del canale del trigger. Ripristina l’accesso, amplia lo spazio o scegline un altro, poi riprendi il trigger.",
+    "documentTriggerConfigInvalid": "La configurazione di questo trigger per documenti non è più valida, quindi non rileva nulla e si è fermato. Modificalo, scegli di nuovo lo spazio e poi riprendilo.",
+    "stopped": "Questa pianificazione si è fermata."
+  },
+  "runState": {
+    "running": "In esecuzione",
+    "runningCount": "{{count}} in esecuzione",
+    "succeeded": "Riuscita",
+    "failed": "Non riuscita",
+    "cancelled": "Annullata"
+  },
+  "table": {
+    "ariaLabel": "Tabella dei trigger",
+    "trigger": "Trigger",
+    "status": "Stato",
+    "type": "Tipo",
+    "nextRun": "Prossima esecuzione",
+    "open": "Apri"
+  },
+  "picker": {
+    "triggerType": "Tipo di trigger",
+    "manual": "Si attiva solo quando premi “Esegui ora”.",
+    "schedule": "Segue una pianificazione Cron o viene eseguito una volta all’ora stabilita.",
+    "interval": "Si ripete ogni N minuti.",
+    "webhook": "Si attiva quando un sistema esterno chiama un endpoint.",
+    "event": "Reagisce agli eventi interni del sistema.",
+    "ticketChange": "Avvia il lavoro quando una persona sposta un ticket in una colonna di avvio.",
+    "documentChange": "Esamina un documento del progetto dopo il salvataggio."
+  },
+  "facts": {
+    "target": "Destinazione",
+    "schedule": "Pianificazione",
+    "nextRun": "Prossima esecuzione",
+    "lastFired": "Ultima attivazione",
+    "events": "Eventi",
+    "quietRuns": "Esecuzioni silenziose",
+    "webhookEndpoint": "Endpoint webhook",
+    "webhookInstructions": "Invia una richiesta POST a questo endpoint con la chiave API come token Bearer per attivare il trigger.",
+    "endpoint": "Endpoint",
+    "apiKey": "Chiave API",
+    "noApiKey": "Nessuna chiave API generata.",
+    "recentDeliveries": "Consegne recenti",
+    "noDeliveries": "Ancora nessuna consegna.",
+    "payload": "Contenuto"
+  },
+  "delivery": {
+    "manual": "manuale",
+    "run": "esecuzione {{id}}",
+    "runStatus": "esecuzione {{status}}",
+    "status": {
+      "delivered": "Consegnato",
+      "failed": "Non riuscito",
+      "pending": "In attesa",
+      "skipped": "Ignorato"
+    },
+    "source": {
+      "manual": "manuale",
+      "schedule": "pianificazione",
+      "interval": "intervallo",
+      "webhook": "webhook",
+      "event": "evento",
+      "ticket_changed": "modifica ticket",
+      "document_changed": "modifica documento"
+    },
+    "runStatuses": {
+      "queued": "in coda",
+      "running": "in esecuzione",
+      "failed": "non riuscita",
+      "cancelled": "annullata",
+      "blocked": "bloccata"
+    }
   }
 }

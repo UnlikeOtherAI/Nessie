@@ -57,5 +57,129 @@
     "fired": "Activador ejecutado: la ejecución aparece entre las entregas recientes.",
     "deleteWarning": "Eliminar un activador es definitivo. Si tiene historial de entregas, no se puede eliminar; páusalo.",
     "deleteTitle": "¿Eliminar este activador?"
+  },
+  "relative": {
+    "soon": "en menos de 1 min",
+    "now": "ahora mismo",
+    "inMinutes": "en {{count}} min",
+    "minutesAgo": "hace {{count}} min",
+    "inHours": "en {{count}} h",
+    "hoursAgo": "hace {{count}} h",
+    "inDays": "en {{count}} d",
+    "daysAgo": "hace {{count}} d"
+  },
+  "typeLabels": {
+    "manual": "Inicio manual",
+    "interval": "Intervalo repetido",
+    "webhook": "Webhook",
+    "event": "Evento del sistema",
+    "ticketChanged": "Cambio de tarea",
+    "documentChanged": "Cambio de documento",
+    "cron": "Programación Cron",
+    "oneOff": "Programación única"
+  },
+  "summary": {
+    "configNeedsAttention": "La configuración requiere atención",
+    "ticketNone": "Sigue el trabajo en su tablero; no inicia ninguno",
+    "ticketOne": "Inicia el trabajo cuando una tarea entra en una columna de inicio",
+    "ticketMany": "Inicia el trabajo cuando una tarea entra en una de las {{count}} columnas de inicio",
+    "manual": "Solo se activa manualmente",
+    "webhook": "Se activa con llamadas webhook entrantes",
+    "onEvents": "Al producirse {{events}}",
+    "noEvents": "No hay eventos configurados",
+    "everyMinutes": "Cada {{count}} min",
+    "intervalUnset": "Intervalo sin establecer",
+    "cronZone": "Cron {{cron}} ({{timezone}})",
+    "cron": "Cron {{cron}}",
+    "once": "Una vez {{time}}",
+    "oneOffUnscheduled": "Una sola vez (sin ejecución programada)",
+    "rolling": "Agrupar las ejecuciones silenciosas en un mensaje de estado",
+    "eachRun": "Publicar cada ejecución como un mensaje nuevo"
+  },
+  "target": {
+    "workflow": "Flujo de trabajo {{id}}",
+    "agentInChannel": "{{agent}} en #{{channel}}",
+    "agent": "agente {{id}}",
+    "workflowLower": "flujo de trabajo {{id}}",
+    "unassigned": "sin asignar"
+  },
+  "health": {
+    "uoaIdentityUnverifiable": "Esta programación ya no puede verificar la identidad de UnlikeOtherAI con la que se creó, así que se ha detenido. Vuelve a autorizarla para reanudarla.",
+    "memberInactive": "La persona en cuyo nombre se ejecuta esta programación ya no es miembro activo de la organización, así que se ha detenido.",
+    "teamUnreachable": "El equipo en el que se ejecuta esta programación ya no es accesible para esa persona, así que se ha detenido.",
+    "channelAccessLost": "La persona en cuyo nombre se ejecuta esta programación ya no está en el canal de destino. Vuelve a añadirla y reanuda la programación.",
+    "agentChannelAccessLost": "El agente ya no está en el canal de destino. Vuelve a añadirlo y reanuda la programación.",
+    "launchOriginInvalid": "Falta la identidad de inicio guardada para esta programación o es incoherente, así que se ha detenido.",
+    "documentTriggerAccessLost": "El agente ya no puede leer un documento vigilado o su espacio, o el espacio se ha vuelto más restringido que el canal del activador. Restablece el acceso, amplía el espacio o elige otro y reanuda el activador.",
+    "documentTriggerConfigInvalid": "La configuración de este activador de documentos ya no es válida, así que no detecta cambios y se ha detenido. Edítalo, vuelve a elegir su espacio y reanúdalo.",
+    "stopped": "Esta programación se ha detenido."
+  },
+  "runState": {
+    "running": "En curso",
+    "runningCount": "{{count}} en curso",
+    "succeeded": "Correcta",
+    "failed": "Fallida",
+    "cancelled": "Cancelada"
+  },
+  "table": {
+    "ariaLabel": "Tabla de activadores",
+    "trigger": "Activador",
+    "status": "Estado",
+    "type": "Tipo",
+    "nextRun": "Próxima ejecución",
+    "open": "Abrir"
+  },
+  "picker": {
+    "triggerType": "Tipo de activador",
+    "manual": "Solo se activa al pulsar «Ejecutar ahora».",
+    "schedule": "Se ejecuta según una programación Cron o una vez a la hora indicada.",
+    "interval": "Se repite cada N minutos.",
+    "webhook": "Se activa cuando un sistema externo llama a un endpoint.",
+    "event": "Reacciona a eventos internos del sistema.",
+    "ticketChange": "Inicia el trabajo cuando una persona mueve una tarea a una columna de inicio.",
+    "documentChange": "Revisa un documento del proyecto después de guardarlo."
+  },
+  "facts": {
+    "target": "Destino",
+    "schedule": "Programación",
+    "nextRun": "Próxima ejecución",
+    "lastFired": "Última activación",
+    "events": "Eventos",
+    "quietRuns": "Ejecuciones silenciosas",
+    "webhookEndpoint": "Endpoint del webhook",
+    "webhookInstructions": "Envía una solicitud POST a este endpoint con la clave de API como token Bearer para activar el activador.",
+    "endpoint": "Endpoint",
+    "apiKey": "Clave de API",
+    "noApiKey": "Todavía no se ha generado una clave de API.",
+    "recentDeliveries": "Entregas recientes",
+    "noDeliveries": "Todavía no hay entregas.",
+    "payload": "Contenido"
+  },
+  "delivery": {
+    "manual": "manual",
+    "run": "ejecución {{id}}",
+    "runStatus": "ejecución {{status}}",
+    "status": {
+      "delivered": "Entregado",
+      "failed": "Fallido",
+      "pending": "Pendiente",
+      "skipped": "Omitido"
+    },
+    "source": {
+      "manual": "manual",
+      "schedule": "programación",
+      "interval": "intervalo",
+      "webhook": "webhook",
+      "event": "evento",
+      "ticket_changed": "cambio de tarea",
+      "document_changed": "cambio de documento"
+    },
+    "runStatuses": {
+      "queued": "en cola",
+      "running": "en curso",
+      "failed": "fallida",
+      "cancelled": "cancelada",
+      "blocked": "bloqueada"
+    }
   }
 }
