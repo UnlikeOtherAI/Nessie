@@ -151,11 +151,18 @@ export const ModelSubscriptionSection = ({
       >
         {() => !available ? (
           // Said plainly rather than discovered through a failed link: with no
-          // vault there is nowhere safe to keep the credential.
-          <EmptyState title="Not available on this deployment">
-            Personal subscriptions need a credential vault, which this deployment has not configured.
-            Ask an administrator to set one up.
-          </EmptyState>
+          // vault there is nowhere safe to keep the credential. A plan linked
+          // before stays listed, in its own status words, so nobody loses
+          // sight of an account they hold.
+          <div className="grid gap-4">
+            <EmptyState title="Not available on this deployment">
+              Personal subscriptions need a credential vault, which this deployment has not configured.
+              Ask an administrator to set one up.
+            </EmptyState>
+            {accounts.length > 0 ? (
+              <AccountsList accounts={accounts} empty={null} label="Your AI plans" loading={loading} />
+            ) : null}
+          </div>
         ) : (
           <div className="grid gap-4">
             <AccountsList

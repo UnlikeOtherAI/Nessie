@@ -88,6 +88,15 @@ sentence changes only if the invariant itself did.
   leg still missing, then every field — and asserts the posted payload as well
   as the screen, because a form that posts an untyped port looks identical and
   silently disables the server-side sweep.
+- **Accounts browser coverage:** run
+  `DATABASE_URL=… pnpm --filter @nessie/admin test:e2e:accounts` on this
+  worktree's own ports (`NAV_E2E_API_PORT` / `NAV_E2E_ADMIN_PORT`). It seeds
+  one account in each store the accounts read model projects and walks, at
+  1280 and 390 px, every Connected accounts tab, an account page of each kind
+  (Agents with access with a mailbox's two decisions side by side, Check
+  access naming the step that stops, Used in), both scopes of Company
+  connections, a company account's page and the ten Integrations pages. The
+  rules are in [`docs/standards/accounts.md`](docs/standards/accounts.md).
 - **Document-window browser coverage:** run
   `DATABASE_URL=… pnpm --filter @nessie/admin test:e2e:document-window`. Not in
   CI — it owns its servers through the navigation lifecycle, so give it ports

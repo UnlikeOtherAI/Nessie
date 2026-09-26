@@ -671,6 +671,61 @@ agent's Access tab, after both phases land. Project and channel app installs
 in Company connections are not in the read model (§10.1 names person-scope
 app connections only). The vault as the one key store is §12.3's decision.
 
+As built. The list above landed as written; where it differs:
+
+- **Who may use an account is the store's own rule, not always a switch.**
+  Only a mailbox (its access rows), a shared app connection (its explicit
+  capabilities) and a computer have a per-agent switch.
+  - A person's own app connection, like a Google account, reaches any agent
+    that person talks to in their own conversations. Its capabilities carry
+    no explicit-grant marker, so the policy-target writer refuses them.
+  - No agent tool reads a Microsoft or Slack account (only the sync and the
+    automations it wakes do), so those rows say "Not used by agents" and
+    offer no Check access.
+  - The grant write answers every kind without a switch with `409
+    ACCOUNT_NOT_GRANTABLE` and the sentence that says where the decision
+    lives.
+- **Disconnected AI plans are not listed.** Disconnecting keeps the row but
+  tombstones its credential, as the AI plans section always hid. A
+  disconnected Google, Microsoft or Slack account stays listed, because its
+  imported data is still there to delete.
+- **The mirror read lists mailboxes only.** `GET /api/accounts/for-agent/:agentId`
+  returns the accounts with a per-agent switch the viewer can see: their own
+  mailboxes, and the shared ones of their teams, or every team's for an owner
+  or admin. Computers and apps keep their own pages.
+- **Refactors so every write and check shares one piece of code.**
+  - `selectUserGoogleConnection` is extracted from
+    `loadUserGoogleCommsCredential`.
+  - `isMcpRegistryRowExposed` moves from the worker to `@nessie/mcp-manage`,
+    and the worker imports it back.
+  - The computer route's assignment sequence becomes
+    `applyExecutorAgentAccessChange`.
+  - The mailbox route's acting member and refusal mapping are exported.
+- **The admin.**
+  - Connected accounts gains an Apps tab (six tabs, R8's limit) for a
+    person's own app connections.
+  - `MailboxConnectionsPanel`, `MailboxAgentAccess`, `ConnectionCard`,
+    `ConnectionsTable` and the comms-only `ConnectionDetailPage` are deleted.
+    Their controls now live on the account page: `MailboxAccountControls`,
+    `CommsAccountSections`, `TicketsAccountControls`, `AiPlanAccountControls`.
+  - The cloud browser panel renders inline only where a scope has no account
+    yet; otherwise it is on that account's page.
+  - An account's app connection page links to the app page, which keeps its
+    lifecycle.
+- **Every emitter moved.** `nessie_link`'s `connection` kind takes the
+  `accountKind` the email account list returns, and forms
+  `/settings/accounts/<kind>:<id>`.
+- **Browser coverage.** `test:e2e:accounts` walks every screen above at 1280
+  and 390 px against the real API and database. `test:e2e:mailbox-onboarding`
+  answers the accounts read, and the DeepSeek fixture mounts the new section
+  props under a router.
+- **One finding, left as it is.** A throwaway cloud browser session resolves
+  its account from `Run.principalUserId`, which only a Personal Assistant
+  presence run sets, so an ordinary agent's run never reaches a person's own
+  cloud browser account. Check access reports this as the worker decides it
+  ("Runs here use the company's account instead"); whether it is intended
+  belongs to the cloud browser plan, not this phase.
+
 ### Phase 5: project and conversation settings
 
 _(the phase writes its task list and as-built notes here)_
