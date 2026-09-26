@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router-dom'
 import { ExplicitToolAgentAccessPanel } from '../components/features/workflow-tools/ExplicitToolAgentAccessPanel'
 import { ToolAgentAccessPanel } from '../components/features/workflow-tools/ToolAgentAccessPanel'
@@ -27,6 +28,7 @@ import {
  */
 export const ToolDetailPage = () => {
   const navigate = useNavigate()
+  const { t } = useTranslation('workflowTools')
   const { toolId } = useParams<{ toolId?: string }>()
   const isOwner = useIsOwner()
   const toolsQuery = useMcpToolRegistry({}, isOwner)
@@ -52,14 +54,14 @@ export const ToolDetailPage = () => {
     // states of this screen, and a phone with no header has no Back at all.
     return (
       <div className="flex h-full min-h-0 flex-col">
-        <ScreenHeader backLabel="Back to Tools" onBack={backToList} title="Tool" />
+        <ScreenHeader backLabel={t('detail.back')} onBack={backToList} title={t('detail.title')} />
         <OwnerGate>
           <QueryState
             className="flex flex-1 items-center justify-center"
-            emptyLabel="This tool is not in the registry. Its connector may have been removed."
-            errorLabel="Failed to load tools."
+            emptyLabel={t('detail.notFound')}
+            errorLabel={t('detail.loadToolsError')}
             isEmpty
-            loadingLabel="Loading tool…"
+            loadingLabel={t('detail.loadingTool')}
             query={toolsQuery}
           >
             {() => null}
@@ -72,8 +74,8 @@ export const ToolDetailPage = () => {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <ScreenHeader
-        backLabel="Back to Tools"
-        eyebrow="Tools"
+        backLabel={t('detail.back')}
+        eyebrow={t('detail.eyebrow')}
         onBack={backToList}
         subtitle={
           <div className="flex flex-wrap items-center gap-2">
@@ -101,19 +103,19 @@ export const ToolDetailPage = () => {
             <ToolReviewActions tool={tool} />
 
             <section>
-              <h2 className="text-sm font-semibold text-[color:var(--tx)]">Agent access</h2>
+              <h2 className="text-sm font-semibold text-[color:var(--tx)]">{t('detail.agentAccess')}</h2>
               <p className="mt-1 text-xs text-[color:var(--tx3)]">
                 {tool.requiresExplicitGrant
-                  ? 'This tool is off by default. Switch a row on to write the exact per-agent allow; switch it off to revoke only that allow.'
-                  : 'Switch a row on to grant this tool to that agent; switch it off to revoke. A denied grant is read-only and always wins.'}
+                  ? t('detail.explicitHint')
+                  : t('detail.standardHint')}
               </p>
               {/* `py-6`, not the default `py-8`: these states swap with the two
                   access panels, whose own "no agents yet" line is py-6. */}
               <div className="mt-3">
                 <QueryState
                   className="py-6"
-                  errorLabel="Failed to load agents."
-                  loadingLabel="Loading agents…"
+                  errorLabel={t('detail.loadAgentsError')}
+                  loadingLabel={t('detail.loadingAgents')}
                   query={tool.requiresExplicitGrant ? policyTargetsQuery : agentsQuery}
                 >
                   {() =>

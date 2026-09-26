@@ -1,0 +1,124 @@
+{
+  "source": {
+    "all": "Vše",
+    "builtin": "Vestavěné",
+    "custom": "Vlastní",
+    "mcp": "MCP",
+    "session": "Relace"
+  },
+  "status": {
+    "any": "Libovolný stav",
+    "active": "Aktivní",
+    "pendingReview": "Čeká na kontrolu",
+    "disabled": "Zakázané",
+    "tagAll": "Všechny štítky"
+  },
+  "page": {
+    "eyebrow": "Agenti",
+    "title": "Nástroje",
+    "subtitle": "Všechny nástroje, které lze agentovi zpřístupnit: ty od Nessie, nástroje poskytované vašimi konektory i nástroje z propojené relace. Otevřete nástroj, zkontrolujte jeho schéma a rozhodněte, kteří agenti ho mohou volat.",
+    "filterSource": "Filtrovat podle zdroje",
+    "filterStatus": "Filtrovat podle stavu",
+    "filterTag": "Filtrovat podle štítku",
+    "search": "Hledat nástroje",
+    "searchPlaceholder": "Hledat podle názvu, ID nebo popisu…",
+    "noTools": "Žádné nástroje",
+    "emptyRegistry": "V tomto nasazení zatím nejsou zaregistrované žádné nástroje.",
+    "noMatches": "Žádné nástroje neodpovídají aktuálním filtrům.",
+    "range": "{{start}}–{{end}} z {{count}}"
+  },
+  "detail": {
+    "back": "Zpět na nástroje",
+    "title": "Nástroj",
+    "notFound": "Tento nástroj není v registru. Jeho konektor mohl být odebrán.",
+    "loadToolsError": "Nástroje se nepodařilo načíst.",
+    "loadingTool": "Načítání nástroje…",
+    "eyebrow": "Nástroje",
+    "agentAccess": "Přístup agentů",
+    "explicitHint": "Tento nástroj je ve výchozím stavu vypnutý. Zapnutím řádku přidáte přesné povolení pro agenta; vypnutím odeberete pouze toto povolení.",
+    "standardHint": "Zapnutím řádku povolíte agentovi tento nástroj; vypnutím přístup odeberete. Zamítnuté oprávnění je pouze ke čtení a má vždy přednost.",
+    "loadAgentsError": "Agenty se nepodařilo načíst.",
+    "loadingAgents": "Načítání agentů…"
+  },
+  "field": {
+    "toolId": "ID nástroje",
+    "scopeKey": "Klíč rozsahu",
+    "version": "Verze",
+    "enabled": "Povoleno",
+    "yes": "Ano",
+    "no": "Ne",
+    "tags": "Štítky",
+    "bundle": "Balíček",
+    "mcpInstance": "Instance MCP",
+    "inputSchema": "Schéma vstupu",
+    "outputSchema": "Schéma výstupu",
+    "transportConfig": "Konfigurace přenosu"
+  },
+  "access": {
+    "personalAssistant": "Osobní asistent",
+    "grant": "Povolit {{tool}} pro {{agent}}",
+    "revoke": "Odebrat {{tool}} pro {{agent}}",
+    "grantError": "Přístup agenta se nepodařilo změnit",
+    "revokeError": "Povolení se nepodařilo odebrat",
+    "createError": "Povolení se nepodařilo udělit",
+    "managedTitle": "Spravováno aktivním oprávněním Deep Water. Nejprve odeberte závislé výzkumné nástroje.",
+    "noEditableAgents": "Zatím tu nejsou žádní upravitelní agenti.",
+    "noAgents": "Zatím tu nejsou žádní agenti — vytvořte agenta a udělte mu přístup k tomuto nástroji.",
+    "explicitCount": "Výslovné oprávnění uděleno {{granted}} z {{total}} agentů",
+    "count": "Přístup udělen {{granted}} z {{total}} agentů",
+    "explicitLabel": "Výslovný přístup agentů",
+    "label": "Přístup agentů",
+    "explicitHelp": "Nástroje s výslovným oprávněním zůstávají vypnuté, dokud není zapnutá tato konkrétní položka zásad. Za běhu se stále kontroluje rozsah instalace a izolace tenanta.",
+    "denied": "zamítnuto"
+  },
+  "review": {
+    "title": "Kontrola",
+    "pending": "Čeká na kontrolu — agenti tento nástroj nemohou volat, dokud ho neschválíte.",
+    "approved": "Schváleno. Agenti, kterým níže udělíte přístup, mohou nástroj volat.",
+    "disabled": "Zakázáno. Žádný agent nemůže tento nástroj volat.",
+    "approve": "Schválit",
+    "disable": "Zakázat",
+    "error": "Nástroj se nepodařilo aktualizovat. Zkuste to znovu.",
+    "selectedCount": "Vybráno {{selected}} z {{total}}",
+    "availableCount_one": "K revizi je {{count}} nástroj konektoru",
+    "availableCount_other": "K revizi je {{count}} nástrojů konektoru",
+    "clear": "Zrušit výběr",
+    "selectAll": "Vybrat vše zobrazené",
+    "applying": "Používá se…",
+    "approveSelected": "Schválit vybrané",
+    "disableSelected": "Zakázat vybrané",
+    "help": "Schválení umožní agentům s uděleným přístupem nástroj volat. Nejprve zkontrolujte, co každý dělá — konektor může vedle nástrojů pouze pro čtení zpřístupnit i destruktivní akce.",
+    "batchError": "Nástroje se nepodařilo aktualizovat. Zkuste to znovu.",
+    "availableCount": "K revizi je {{count}} nástroj konektoru",
+    "availableCount_few": "K revizi jsou {{count}} nástroje konektoru"
+  },
+  "table": {
+    "label": "Tabulka nástrojů",
+    "select": "Vybrat ke kontrole",
+    "open": "Otevřít",
+    "tool": "Nástroj",
+    "source": "Zdroj",
+    "tags": "Štítky",
+    "selectTool": "Vybrat nástroj {{tool}} ke kontrole"
+  },
+  "badge": {
+    "active": "aktivní",
+    "pendingReview": "čeká na kontrolu",
+    "disabled": "zakázáno",
+    "source": {
+      "builtin": "Vestavěné",
+      "custom": "Vlastní",
+      "executor": "Executor",
+      "mcp": "MCP",
+      "session": "Relace"
+    }
+  },
+  "transport": {
+    "direct": "Přímo",
+    "executor": "Executor",
+    "mcp": "MCP",
+    "http": "HTTP",
+    "stdio": "stdio",
+    "pty": "PTY"
+  }
+}

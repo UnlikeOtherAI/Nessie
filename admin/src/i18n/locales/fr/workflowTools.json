@@ -1,0 +1,124 @@
+{
+  "source": {
+    "all": "Tout",
+    "builtin": "Intégrés",
+    "custom": "Sur mesure",
+    "mcp": "MCP",
+    "session": "Session"
+  },
+  "status": {
+    "any": "Tous les statuts",
+    "active": "Actif",
+    "pendingReview": "En attente de vérification",
+    "disabled": "Désactivé",
+    "tagAll": "Tous les tags"
+  },
+  "page": {
+    "eyebrow": "Agents",
+    "title": "Outils",
+    "subtitle": "Tous les outils pouvant être attribués à un agent : ceux fournis par Nessie, ceux proposés par vos connecteurs et ceux apportés par une session associée. Ouvrez un outil pour examiner son schéma et choisir quels agents peuvent l’appeler.",
+    "filterSource": "Filtrer par source",
+    "filterStatus": "Filtrer par statut",
+    "filterTag": "Filtrer par tag",
+    "search": "Rechercher des outils",
+    "searchPlaceholder": "Rechercher par nom, identifiant ou description…",
+    "noTools": "Aucun outil",
+    "emptyRegistry": "Aucun outil n’est encore enregistré dans ce déploiement.",
+    "noMatches": "Aucun outil ne correspond aux filtres actuels.",
+    "range": "{{start}}–{{end}} sur {{count}}"
+  },
+  "detail": {
+    "back": "Retour aux outils",
+    "title": "Outil",
+    "notFound": "Cet outil ne figure pas dans le registre. Son connecteur a peut-être été supprimé.",
+    "loadToolsError": "Impossible de charger les outils.",
+    "loadingTool": "Chargement de l’outil…",
+    "eyebrow": "Outils",
+    "agentAccess": "Accès des agents",
+    "explicitHint": "Cet outil est désactivé par défaut. Activez une ligne pour ajouter cette autorisation précise à l’agent ; désactivez-la pour révoquer uniquement cette autorisation.",
+    "standardHint": "Activez une ligne pour autoriser cet agent à utiliser l’outil ; désactivez-la pour retirer l’accès. Un refus est en lecture seule et prévaut toujours.",
+    "loadAgentsError": "Impossible de charger les agents.",
+    "loadingAgents": "Chargement des agents…"
+  },
+  "field": {
+    "toolId": "Identifiant de l’outil",
+    "scopeKey": "Clé de portée",
+    "version": "Version",
+    "enabled": "Activé",
+    "yes": "Oui",
+    "no": "Non",
+    "tags": "Tags",
+    "bundle": "Lot",
+    "mcpInstance": "Instance MCP",
+    "inputSchema": "Schéma d’entrée",
+    "outputSchema": "Schéma de sortie",
+    "transportConfig": "Configuration du transport"
+  },
+  "access": {
+    "personalAssistant": "Assistant personnel",
+    "grant": "Autoriser {{tool}} pour {{agent}}",
+    "revoke": "Retirer {{tool}} pour {{agent}}",
+    "grantError": "Impossible de modifier l’accès de l’agent",
+    "revokeError": "Impossible de retirer l’autorisation",
+    "createError": "Impossible d’accorder l’autorisation",
+    "managedTitle": "Géré par une autorisation Deep Water active. Retirez d’abord les outils de recherche dépendants.",
+    "noEditableAgents": "Aucun agent modifiable pour le moment.",
+    "noAgents": "Aucun agent pour le moment — créez-en un pour lui accorder cet outil.",
+    "explicitCount": "Autorisé explicitement pour {{granted}} agents sur {{total}}",
+    "count": "Autorisé pour {{granted}} agents sur {{total}}",
+    "explicitLabel": "Accès explicite des agents",
+    "label": "Accès des agents",
+    "explicitHelp": "Les outils à autorisation explicite restent désactivés tant que cette règle précise n’est pas activée. La portée d’installation et l’isolation des espaces restent vérifiées à l’exécution.",
+    "denied": "refusé"
+  },
+  "review": {
+    "title": "Vérification",
+    "pending": "En attente de vérification — les agents ne peuvent pas appeler cet outil avant son approbation.",
+    "approved": "Approuvé. Les agents autorisés ci-dessous peuvent appeler cet outil.",
+    "disabled": "Désactivé. Aucun agent ne peut appeler cet outil.",
+    "approve": "Approuver",
+    "disable": "Désactiver",
+    "error": "Impossible de mettre à jour cet outil. Réessayez.",
+    "selectedCount": "{{selected}} sur {{total}} sélectionnés",
+    "availableCount_one": "{{count}} outil de connecteur à vérifier",
+    "availableCount_other": "{{count}} outils de connecteur à vérifier",
+    "clear": "Effacer la sélection",
+    "selectAll": "Tout sélectionner parmi les résultats",
+    "applying": "Application…",
+    "approveSelected": "Approuver la sélection",
+    "disableSelected": "Désactiver la sélection",
+    "help": "L’approbation permet aux agents autorisés d’appeler un outil. Vérifiez d’abord ce que fait chacun : un connecteur peut proposer des actions destructrices en plus des actions en lecture seule.",
+    "batchError": "Impossible de mettre à jour ces outils. Réessayez.",
+    "availableCount": "{{count}} outil de connecteur à vérifier",
+    "availableCount_few": "{{count}} outils de connecteur à vérifier"
+  },
+  "table": {
+    "label": "Tableau des outils",
+    "select": "Sélectionner pour vérification",
+    "open": "Ouvrir",
+    "tool": "Outil",
+    "source": "Source",
+    "tags": "Tags",
+    "selectTool": "Sélectionner {{tool}} pour vérification"
+  },
+  "badge": {
+    "active": "actif",
+    "pendingReview": "en attente de vérification",
+    "disabled": "désactivé",
+    "source": {
+      "builtin": "Intégré",
+      "custom": "Sur mesure",
+      "executor": "Executor",
+      "mcp": "MCP",
+      "session": "Session"
+    }
+  },
+  "transport": {
+    "direct": "Direct",
+    "executor": "Exécuteur",
+    "mcp": "MCP",
+    "http": "HTTP",
+    "stdio": "stdio",
+    "pty": "PTY"
+  }
+}

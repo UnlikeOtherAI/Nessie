@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import type { ToolRegistryEntryStatus } from '@nessie/schemas'
 import { TabBar } from '../../primitives/TabBar'
 
@@ -32,19 +33,19 @@ export const TOOL_SOURCE_SEGMENTS = [
 
 export type SourceSegment = (typeof TOOL_SOURCE_SEGMENTS)[number]
 
-const SOURCE_OPTIONS: Array<{ label: string; value: SourceSegment }> = [
-  { label: 'All', value: 'all' },
-  { label: 'Built-in', value: 'builtin' },
-  { label: 'Custom', value: 'custom' },
-  { label: 'MCP', value: 'mcp-remote' },
-  { label: 'Session', value: 'interactive-session' },
+const SOURCE_OPTIONS: Array<{ key: string; value: SourceSegment }> = [
+  { key: 'source.all', value: 'all' },
+  { key: 'source.builtin', value: 'builtin' },
+  { key: 'source.custom', value: 'custom' },
+  { key: 'source.mcp', value: 'mcp-remote' },
+  { key: 'source.session', value: 'interactive-session' },
 ]
 
-const STATUS_OPTIONS: Array<{ label: string; value: '' | ToolRegistryEntryStatus }> = [
-  { label: 'Any status', value: '' },
-  { label: 'Active', value: 'active' },
-  { label: 'Pending review', value: 'pending_review' },
-  { label: 'Disabled', value: 'disabled' },
+const STATUS_OPTIONS: Array<{ key: string; value: '' | ToolRegistryEntryStatus }> = [
+  { key: 'status.any', value: '' },
+  { key: 'status.active', value: 'active' },
+  { key: 'status.pendingReview', value: 'pending_review' },
+  { key: 'status.disabled', value: 'disabled' },
 ]
 
 export const ToolFilterBar = ({
@@ -55,12 +56,16 @@ export const ToolFilterBar = ({
   status,
   tag,
   tagOptions,
-}: ToolFilterBarProps) => (
+}: ToolFilterBarProps) => {
+  const { t } = useTranslation('workflowTools')
+  const sourceOptions = SOURCE_OPTIONS.map(({ key, value }) => ({ label: t(key), value }))
+  const statusOptions = STATUS_OPTIONS.map(({ key, value }) => ({ label: t(key), value }))
+  return (
   <div className="grid gap-2">
     <TabBar<SourceSegment>
-      ariaLabel="Filter by source"
+      ariaLabel={t('page.filterSource')}
       fullWidth
-      items={SOURCE_OPTIONS}
+      items={sourceOptions}
       onChange={onSourceChange}
       role="radiogroup"
       size="sm"
@@ -68,7 +73,7 @@ export const ToolFilterBar = ({
     />
     <div className="flex gap-2">
       <select
-        aria-label="Filter by status"
+        aria-label={t('page.filterStatus')}
         className="admin-input admin-input-compact flex-1"
         onChange={(event) =>
           onStatusChange(
@@ -79,7 +84,7 @@ export const ToolFilterBar = ({
         }
         value={status ?? ''}
       >
-        {STATUS_OPTIONS.map((option) => (
+        {statusOptions.map((option) => (
           <option key={option.value} value={option.value}>
             {option.label}
           </option>
@@ -87,12 +92,12 @@ export const ToolFilterBar = ({
       </select>
       {tagOptions.length > 0 ? (
         <select
-          aria-label="Filter by tag"
+          aria-label={t('page.filterTag')}
           className="admin-input admin-input-compact flex-1"
           onChange={(event) => onTagChange(event.target.value || undefined)}
           value={tag ?? ''}
         >
-          <option value="">All tags</option>
+          <option value="">{t('status.tagAll')}</option>
           {tagOptions.map((value) => (
             <option key={value} value={value}>
               {value}
@@ -102,4 +107,5 @@ export const ToolFilterBar = ({
       ) : null}
     </div>
   </div>
-)
+  )
+}

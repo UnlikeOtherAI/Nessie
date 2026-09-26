@@ -1,0 +1,124 @@
+{
+  "source": {
+    "all": "All",
+    "builtin": "Built-in",
+    "custom": "Custom",
+    "mcp": "MCP",
+    "session": "Session"
+  },
+  "status": {
+    "any": "Any status",
+    "active": "Active",
+    "pendingReview": "Pending review",
+    "disabled": "Disabled",
+    "tagAll": "All tags"
+  },
+  "page": {
+    "eyebrow": "Agents",
+    "title": "Tools",
+    "subtitle": "Every tool an agent can be given: those Nessie provides, those supplied by your connectors, and those brought by a paired session. Open one to review its schema and choose which agents can call it.",
+    "filterSource": "Filter by source",
+    "filterStatus": "Filter by status",
+    "filterTag": "Filter by tag",
+    "search": "Search tools",
+    "searchPlaceholder": "Search by name, id or description…",
+    "noTools": "No tools",
+    "emptyRegistry": "No tools are registered in this deployment yet.",
+    "noMatches": "No tools match the current filters.",
+    "range": "{{start}}–{{end}} of {{count}}"
+  },
+  "detail": {
+    "back": "Back to Tools",
+    "title": "Tool",
+    "notFound": "This tool is not in the registry. Its connector may have been removed.",
+    "loadToolsError": "Failed to load tools.",
+    "loadingTool": "Loading tool…",
+    "eyebrow": "Tools",
+    "agentAccess": "Agent access",
+    "explicitHint": "This tool is off by default. Switch a row on to write the exact per-agent allow; switch it off to revoke only that allow.",
+    "standardHint": "Switch a row on to grant this tool to that agent; switch it off to revoke. A denied grant is read-only and always wins.",
+    "loadAgentsError": "Failed to load agents.",
+    "loadingAgents": "Loading agents…"
+  },
+  "field": {
+    "toolId": "Tool ID",
+    "scopeKey": "Scope key",
+    "version": "Version",
+    "enabled": "Enabled",
+    "yes": "Yes",
+    "no": "No",
+    "tags": "Tags",
+    "bundle": "Bundle",
+    "mcpInstance": "MCP instance",
+    "inputSchema": "Input schema",
+    "outputSchema": "Output schema",
+    "transportConfig": "Transport config"
+  },
+  "access": {
+    "personalAssistant": "Personal Assistant",
+    "grant": "Grant {{tool}} for {{agent}}",
+    "revoke": "Revoke {{tool}} for {{agent}}",
+    "grantError": "Failed to change agent access",
+    "revokeError": "Failed to revoke",
+    "createError": "Failed to grant",
+    "managedTitle": "Managed by an active Deep Water grant. Revoke the dependent research tools first.",
+    "noEditableAgents": "No editable agents yet.",
+    "noAgents": "No agents yet — create one to grant this tool.",
+    "explicitCount": "{{granted}} of {{total}} agents explicitly granted",
+    "count": "{{granted}} of {{total}} agents granted",
+    "explicitLabel": "Explicit agent access",
+    "label": "Agent access",
+    "explicitHelp": "Explicit-grant tools stay off unless this exact policy entry is on. Install scope and tenancy checks still apply at runtime.",
+    "denied": "denied"
+  },
+  "review": {
+    "title": "Review",
+    "pending": "Awaiting review — agents cannot call this tool until it is approved.",
+    "approved": "Approved. Agents granted this tool below can call it.",
+    "disabled": "Disabled. No agent can call this tool.",
+    "approve": "Approve",
+    "disable": "Disable",
+    "error": "Could not update this tool. Try again.",
+    "selectedCount": "{{selected}} of {{total}} selected",
+    "availableCount_one": "{{count}} connector tool available to review",
+    "availableCount_other": "{{count}} connector tools available to review",
+    "clear": "Clear selection",
+    "selectAll": "Select all shown",
+    "applying": "Applying…",
+    "approveSelected": "Approve selected",
+    "disableSelected": "Disable selected",
+    "help": "Approving lets agents that are granted a tool call it. Review what each one does first — a connector can expose destructive actions alongside read-only ones.",
+    "batchError": "Could not update those tools. Try again.",
+    "availableCount": "{{count}} connector tool available to review",
+    "availableCount_few": "{{count}} connector tools available to review"
+  },
+  "table": {
+    "label": "Tools table",
+    "select": "Select for review",
+    "open": "Open",
+    "tool": "Tool",
+    "source": "Source",
+    "tags": "Tags",
+    "selectTool": "Select {{tool}} for review"
+  },
+  "badge": {
+    "active": "active",
+    "pendingReview": "pending review",
+    "disabled": "disabled",
+    "source": {
+      "builtin": "Built-in",
+      "custom": "Custom",
+      "executor": "Executor",
+      "mcp": "MCP",
+      "session": "Session"
+    }
+  },
+  "transport": {
+    "direct": "Direct",
+    "executor": "Executor",
+    "mcp": "MCP",
+    "http": "HTTP",
+    "stdio": "stdio",
+    "pty": "PTY"
+  }
+}

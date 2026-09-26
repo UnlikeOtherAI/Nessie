@@ -1,0 +1,124 @@
+{
+  "source": {
+    "all": "Alle",
+    "builtin": "Integriert",
+    "custom": "Eigene",
+    "mcp": "MCP",
+    "session": "Sitzung"
+  },
+  "status": {
+    "any": "Beliebiger Status",
+    "active": "Aktiv",
+    "pendingReview": "Ausstehende Prüfung",
+    "disabled": "Deaktiviert",
+    "tagAll": "Alle Tags"
+  },
+  "page": {
+    "eyebrow": "Agenten",
+    "title": "Tools",
+    "subtitle": "Alle Tools, die einem Agenten zugewiesen werden können: die von Nessie bereitgestellten, die von deinen Konnektoren gelieferten und die einer gekoppelten Sitzung. Öffne ein Tool, um das Schema zu prüfen und festzulegen, welche Agenten es aufrufen dürfen.",
+    "filterSource": "Nach Quelle filtern",
+    "filterStatus": "Nach Status filtern",
+    "filterTag": "Nach Tag filtern",
+    "search": "Tools suchen",
+    "searchPlaceholder": "Nach Name, ID oder Beschreibung suchen…",
+    "noTools": "Keine Tools",
+    "emptyRegistry": "In dieser Bereitstellung sind noch keine Tools registriert.",
+    "noMatches": "Keine Tools entsprechen den aktuellen Filtern.",
+    "range": "{{start}}–{{end}} von {{count}}"
+  },
+  "detail": {
+    "back": "Zurück zu Tools",
+    "title": "Tool",
+    "notFound": "Dieses Tool ist nicht in der Registry. Der Konnektor wurde möglicherweise entfernt.",
+    "loadToolsError": "Tools konnten nicht geladen werden.",
+    "loadingTool": "Tool wird geladen…",
+    "eyebrow": "Tools",
+    "agentAccess": "Agentenzugriff",
+    "explicitHint": "Dieses Tool ist standardmäßig deaktiviert. Aktiviere eine Zeile, um genau diese Freigabe für den Agenten zu setzen; deaktiviere sie, um nur diese Freigabe zu widerrufen.",
+    "standardHint": "Aktiviere eine Zeile, um diesem Agenten das Tool freizugeben; deaktiviere sie, um den Zugriff zu widerrufen. Eine verweigerte Freigabe ist schreibgeschützt und hat immer Vorrang.",
+    "loadAgentsError": "Agenten konnten nicht geladen werden.",
+    "loadingAgents": "Agenten werden geladen…"
+  },
+  "field": {
+    "toolId": "Tool-ID",
+    "scopeKey": "Bereichsschlüssel",
+    "version": "Version",
+    "enabled": "Aktiviert",
+    "yes": "Ja",
+    "no": "Nein",
+    "tags": "Tags",
+    "bundle": "Paket",
+    "mcpInstance": "MCP-Instanz",
+    "inputSchema": "Eingabeschema",
+    "outputSchema": "Ausgabeschema",
+    "transportConfig": "Transportkonfiguration"
+  },
+  "access": {
+    "personalAssistant": "Persönlicher Assistent",
+    "grant": "{{tool}} für {{agent}} freigeben",
+    "revoke": "Freigabe von {{tool}} für {{agent}} widerrufen",
+    "grantError": "Agentenzugriff konnte nicht geändert werden",
+    "revokeError": "Freigabe konnte nicht widerrufen werden",
+    "createError": "Freigabe konnte nicht erteilt werden",
+    "managedTitle": "Durch eine aktive Deep-Water-Freigabe verwaltet. Widerrufe zuerst die abhängigen Recherche-Tools.",
+    "noEditableAgents": "Noch keine bearbeitbaren Agenten.",
+    "noAgents": "Noch keine Agenten — erstelle einen, um dieses Tool freizugeben.",
+    "explicitCount": "Für {{granted}} von {{total}} Agenten ausdrücklich freigegeben",
+    "count": "Für {{granted}} von {{total}} Agenten freigegeben",
+    "explicitLabel": "Ausdrücklicher Agentenzugriff",
+    "label": "Agentenzugriff",
+    "explicitHelp": "Tools mit ausdrücklicher Freigabe bleiben deaktiviert, solange dieser konkrete Richtlinieneintrag nicht aktiviert ist. Installationsbereich und Mandant werden zur Laufzeit weiterhin geprüft.",
+    "denied": "abgelehnt"
+  },
+  "review": {
+    "title": "Prüfung",
+    "pending": "Ausstehende Prüfung — Agenten können dieses Tool erst nach der Freigabe aufrufen.",
+    "approved": "Freigegeben. Agenten, denen du unten Zugriff gibst, können dieses Tool aufrufen.",
+    "disabled": "Deaktiviert. Kein Agent kann dieses Tool aufrufen.",
+    "approve": "Freigeben",
+    "disable": "Deaktivieren",
+    "error": "Dieses Tool konnte nicht aktualisiert werden. Versuch es erneut.",
+    "selectedCount": "{{selected}} von {{total}} ausgewählt",
+    "availableCount_one": "{{count}} Konnektor-Tool kann geprüft werden",
+    "availableCount_other": "{{count}} Konnektor-Tools können geprüft werden",
+    "clear": "Auswahl aufheben",
+    "selectAll": "Alle angezeigten auswählen",
+    "applying": "Wird angewendet…",
+    "approveSelected": "Ausgewählte freigeben",
+    "disableSelected": "Ausgewählte deaktivieren",
+    "help": "Nach der Freigabe können Agenten mit Zugriff das Tool aufrufen. Prüfe zuerst die Funktion jedes Tools — ein Konnektor kann neben Aktionen zum Lesen auch destruktive Aktionen bereitstellen.",
+    "batchError": "Diese Tools konnten nicht aktualisiert werden. Versuch es erneut.",
+    "availableCount": "{{count}} Konnektor-Tool kann geprüft werden",
+    "availableCount_few": "{{count}} Konnektor-Tools können geprüft werden"
+  },
+  "table": {
+    "label": "Tool-Tabelle",
+    "select": "Zur Prüfung auswählen",
+    "open": "Öffnen",
+    "tool": "Tool",
+    "source": "Quelle",
+    "tags": "Tags",
+    "selectTool": "{{tool}} zur Prüfung auswählen"
+  },
+  "badge": {
+    "active": "aktiv",
+    "pendingReview": "ausstehende Prüfung",
+    "disabled": "deaktiviert",
+    "source": {
+      "builtin": "Integriert",
+      "custom": "Eigene",
+      "executor": "Executor",
+      "mcp": "MCP",
+      "session": "Sitzung"
+    }
+  },
+  "transport": {
+    "direct": "Direkt",
+    "executor": "Executor",
+    "mcp": "MCP",
+    "http": "HTTP",
+    "stdio": "stdio",
+    "pty": "PTY"
+  }
+}
