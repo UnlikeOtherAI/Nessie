@@ -7,6 +7,7 @@ import { buildToolPolicy, useDesignerToolCatalog } from '../../../../facades/des
 import type { AgentFormState, AgentVisibilityValue } from '../../../../facades/designer/types'
 import type { AgentModelOption, AgentRecord } from '../../../../lib/api-client'
 import { findModelOption, modelOptionSource } from '../designer/model-options'
+import { modelCatalogErrorWords } from './model-catalog-error'
 import { saveBlockedReason } from '../designer/save-readiness'
 import { useAgentDesigner } from '../designer/useAgentDesigner'
 
@@ -154,9 +155,7 @@ export const useAgentConfigForm = ({
     })
   const isDirty = isEdit ? differs(state, initialState ?? {}) : true
   const canSave = blocker === null && !isSaving && isDirty
-  const modelOptionsError = modelOptionsQuery.error instanceof Error
-    ? modelOptionsQuery.error.message
-    : modelOptionsQuery.isError ? 'AI models could not be loaded.' : undefined
+  const modelOptionsError = modelOptionsQuery.isError ? modelCatalogErrorWords(modelOptionsQuery.error) : undefined
 
   const onModelSelect = useCallback((option: AgentModelOption) => {
     setModelSelection(option)

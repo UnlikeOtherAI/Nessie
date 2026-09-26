@@ -65,7 +65,7 @@ export const TriggerListRow = ({ onOpen, registry, trigger }: TriggerListRowProp
           </div>
         ) : null}
       </td>
-      <td className="w-40 px-3 py-2.5 align-middle">
+      <td className="w-40 whitespace-nowrap px-3 py-2.5 align-middle">
         <Pill height="control" tone={getTriggerTone(trigger.status)} uppercase={false}>
           {triggerStatusSentence(trigger.status).label}
         </Pill>
