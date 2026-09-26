@@ -28,6 +28,7 @@ import {
 import { finderRowBadges } from './DocumentReviewBadge'
 import { FinderRow, type FinderRowUpload } from './FinderRow'
 import { familyForRow } from './finder-sort'
+import { finderText } from './finder-text'
 import {
   clickModifier,
   type FinderSelection,
@@ -192,7 +193,7 @@ export const FinderFolderColumn = ({
               : pathSelectionId === page.id
             return (
               <FinderRow
-                ariaLabel={folder ? `Open folder ${page.title}` : undefined}
+                ariaLabel={folder ? finderText('openFolder', 'Open folder {{title}}', { title: page.title }) : undefined}
                 chevron={folder}
                 columnActive={columnActive}
                 dragHandlers={{

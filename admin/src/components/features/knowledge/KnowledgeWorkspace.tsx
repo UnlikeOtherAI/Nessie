@@ -285,7 +285,7 @@ export const KnowledgeWorkspace = ({
       <NestedStage
         active={editorOpen}
         id="knowledge:editor"
-        label="Back from page editor"
+        label={t('backFromPageEditor')}
         onBack={closeEditor}
         priority={LOCAL_BACK_PRIORITY.knowledgeEditor}
         // The editor holds its draft in its own state and publishes no dirty
