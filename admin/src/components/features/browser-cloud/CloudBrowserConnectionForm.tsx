@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import type { CloudBrowserScope } from '../../../lib/api-client'
 import { SectionLabel } from '../../primitives/SectionLabel'
@@ -32,6 +33,7 @@ export const CloudBrowserConnectionForm = ({
   reconnect = false,
   onDone,
 }: CloudBrowserConnectionFormProps) => {
+  const { t } = useTranslation('browserCloud')
   const connect = useConnectCloudBrowser()
   const [apiKey, setApiKey] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -48,16 +50,10 @@ export const CloudBrowserConnectionForm = ({
         ...(teamId ? { teamId } : {}),
       },
       {
-        onError: (cause: unknown) => {
-          setError(
-            cause instanceof Error
-              ? cause.message
-              : 'That key could not be verified with Browserbase.',
-          )
-        },
+        onError: () => setError(t('connection.keyFailed')),
         onSuccess: () => {
           setApiKey('')
-          setNotice(connected ? 'Key replaced.' : reconnect ? 'Reconnected.' : 'Connected.')
+          setNotice(t(connected ? 'connection.keyReplaced' : reconnect ? 'connection.reconnected' : 'connection.connected'))
           onDone?.()
         },
       },
@@ -68,21 +64,19 @@ export const CloudBrowserConnectionForm = ({
     <form className="mt-4 grid gap-3" onSubmit={submit}>
       <p className="text-sm text-[color:var(--tx2)]">{blurb}</p>
       <label className="grid gap-1">
-        <SectionLabel as="span" size="xs">API key</SectionLabel>
+        <SectionLabel as="span" size="xs">{t('connection.apiKey')}</SectionLabel>
         <input
           autoComplete="off"
           className="admin-input"
           onChange={(event) => setApiKey(event.target.value)}
-          placeholder={connected ? 'Enter a new key to replace the stored one' : reconnect ? 'Enter the account key to reconnect' : 'bb_…'}
+          placeholder={connected ? t('connection.replaceKeyPlaceholder') : reconnect ? t('connection.reconnectPlaceholder') : t('connection.keyPrefix')}
           required
           type="password"
           value={apiKey}
         />
       </label>
       <p className="text-xs text-[color:var(--tx3)]">
-        The key is stored encrypted and never shown again. Browsers opened with it run on
-        Browserbase’s infrastructure, so the pages an agent visits — and any sessions it is
-        signed in to — live in that account.
+        {t('connection.storedKeyHelp')}
       </p>
       <div className="flex items-center gap-3">
         <button
@@ -91,11 +85,11 @@ export const CloudBrowserConnectionForm = ({
           type="submit"
         >
           {connect.isPending
-            ? 'Verifying…'
-            : connected ? 'Replace key' : reconnect ? 'Reconnect' : 'Connect'}
+            ? t('connection.verify')
+            : t(connected ? 'connection.replace' : reconnect ? 'connection.reconnect' : 'connection.connect')}
         </button>
         <span className="text-xs text-[color:var(--tx3)]">
-          We open and close one browser to check the key before saving it.
+          {t('connection.verifyHelp')}
         </span>
       </div>
       <FormError>{error}</FormError>

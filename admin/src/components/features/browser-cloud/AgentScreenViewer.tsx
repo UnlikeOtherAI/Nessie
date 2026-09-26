@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { BROWSER_VIEWPORT_PRESETS, type BrowserViewport } from '@nessie/schemas'
 import {
   useCloudBrowserScreenshot,
@@ -85,6 +86,7 @@ export const AgentScreenViewer = ({
   threadId = null,
   variant,
 }: AgentScreenViewerProps) => {
+  const { t } = useTranslation('browserCloud')
   const { token } = useAuthSession()
   const session = useCloudBrowserSession(sessionId)
   const { refetch: refetchSession } = session
@@ -300,29 +302,29 @@ export const AgentScreenViewer = ({
     } catch { /* the compact field accepts only complete HTTPS addresses */ }
   }
   const previewStatus = !live
-    ? 'This browser has closed.'
+    ? t('viewer.status.closed')
     : session.data?.canControl === false
-      ? 'View only.'
+      ? t('viewer.status.viewOnly')
     : inputStopped && session.data?.controlLeaseActive && session.data?.viewerMode === 'controller'
-      ? 'Control connection stopped. Reconnect.'
-      : inputStopped
-        ? 'Control expired. Take control to continue.'
+      ? t('viewer.status.connectionStopped')
+    : inputStopped
+        ? t('viewer.status.controlExpired')
       : session.data?.viewerMode === 'controller' && control.controlling && !canvasConnected
-        ? 'Reconnecting controls…'
+        ? t('viewer.status.reconnecting')
       : canDrive
-      ? 'You are driving.'
+      ? t('viewer.status.driving')
       : session.data?.viewerMode === 'controller'
-        ? 'Your controls are paused. Take control to continue.'
+        ? t('viewer.status.controlsPaused')
       : session.data?.controlledByUserId
-        ? 'Someone is driving.'
-        : 'Take control to use this browser.'
+        ? t('viewer.status.someoneDriving')
+        : t('viewer.status.takeControl')
   const emptyState = session.isLoading
-    ? 'Connecting to the browser…'
+    ? t('viewer.empty.connecting')
     : !live
-      ? 'This browser has closed.'
+      ? t('viewer.empty.closed')
       : screenshot.isError
-        ? 'The remote preview could not be refreshed. Try again in a moment.'
-        : 'Preparing the remote preview…'
+        ? t('viewer.empty.refreshFailed')
+        : t('viewer.empty.preparing')
   const screenshotUrl = canvasFrame ?? screenshot.data?.imageDataUrl ?? null
   const claimFailed = claimOnLive && claimed.current && !control.controlling && control.error !== null
   const heldByAnotherPerson = session.data?.controlLeaseActive === true
@@ -333,14 +335,14 @@ export const AgentScreenViewer = ({
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex flex-shrink-0 flex-wrap items-center gap-2 px-4 py-2">
         <span className="truncate text-sm font-medium text-[color:var(--tx)]">
-          {session.data?.agentName ?? 'Agent'}
+          {session.data?.agentName ?? t('common.agent')}
         </span>
         {variant === 'fullscreen' ? (
           <>
-            <Pill size="sm" tone={live ? 'success' : 'muted'}>{live ? 'Live' : 'Closed'}</Pill>
+            <Pill size="sm" tone={live ? 'success' : 'muted'}>{t(live ? 'viewer.pillLive' : 'viewer.pillClosed')}</Pill>
             {viewerHasLiveLease ? (
               <Pill size="sm" tone="warning">
-                {canDrive ? 'You are driving' : 'Control connection paused'}
+                {canDrive ? t('viewer.status.driving') : t('viewer.controlPaused')}
               </Pill>
             ) : null}
           </>
@@ -384,12 +386,12 @@ export const AgentScreenViewer = ({
                 })}
                 type="button"
               >
-                {revokePrivateAccess.isPending ? 'Stopping…' : 'Stop private access'}
+                {revokePrivateAccess.isPending ? t('viewer.stopping') : t('viewer.stopPrivateAccess')}
               </button>
             ) : null}
             {resumed && canDrive ? (
               <button className="admin-button admin-button-primary admin-button-compact" disabled={endResumed.isPending} onClick={() => endResumed.mutate(sessionId, { onSuccess: onDone })} type="button">
-                {endResumed.isPending ? 'Saving…' : 'Done'}
+                {endResumed.isPending ? t('viewer.saving') : t('viewer.done')}
               </button>
             ) : session.data?.canControl ? (
               <button
@@ -410,7 +412,8 @@ export const AgentScreenViewer = ({
                 }}
                 type="button"
               >
-                {canDrive ? 'Hand back' : viewerHasLiveLease && control.controlling ? 'Reconnect' : 'Take control'}
+                {canDrive ? t('viewer.handBack') : viewerHasLiveLease && control.controlling
+                  ? t('viewer.reconnect') : t('viewer.takeControl')}
               </button>
             ) : null}
           </span>
@@ -421,7 +424,7 @@ export const AgentScreenViewer = ({
         : 'relative min-h-0 flex-1 overflow-hidden bg-[color:var(--bg2)]'}>
         {screenshotUrl ? (
           <div
-            aria-label={`${session.data?.agentName ?? 'Agent'} browser`}
+            aria-label={t('viewer.agentBrowser', { agent: session.data?.agentName ?? t('common.agent') })}
             className={canDrive ? 'h-full w-full touch-none cursor-default' : 'h-full w-full'}
             onClick={canDrive ? onCanvasClick : undefined}
             onPointerCancel={canDrive ? onCanvasPointerEnd : undefined}
@@ -432,7 +435,7 @@ export const AgentScreenViewer = ({
             role={canDrive ? 'application' : 'img'}
             tabIndex={canDrive ? 0 : undefined}
           >
-            <img alt="Current remote browser screen" className="h-full w-full select-none object-contain" draggable={false} src={screenshotUrl} />
+            <img alt={t('navigation.currentScreen')} className="h-full w-full select-none object-contain" draggable={false} src={screenshotUrl} />
           </div>
         ) : (
           <div className="flex h-full items-center justify-center p-6 text-center text-sm text-[color:var(--tx2)]">{emptyState}</div>
@@ -448,7 +451,7 @@ export const AgentScreenViewer = ({
           />
         ) : null}
         <textarea
-          aria-label="Browser keyboard"
+          aria-label={t('navigation.keyboard')}
           className="absolute bottom-0 left-0 h-px w-px resize-none border-0 bg-transparent p-0 opacity-0"
           disabled={!canDrive}
           onChange={onTextChange}
@@ -460,16 +463,16 @@ export const AgentScreenViewer = ({
       {variant === 'fullscreen' ? (
         <p className="flex-shrink-0 px-4 py-2 text-xs text-[color:var(--tx3)]">
           {claimFailed
-            ? 'Couldn’t take control — try Take control above.'
+            ? t('viewer.claimFailed')
             : inputStopped && viewerHasLiveLease
-              ? 'The control connection stopped before the browser accepted that input. Reconnect to continue.'
+              ? t('viewer.inputConnectionStopped')
               : inputStopped
-                ? 'Control expired before the browser accepted that input. Take control to continue.'
+                ? t('viewer.inputExpired')
               : session.data?.canControl === false
-                ? 'You can watch this browser, but only its private owner can take control.'
+                ? t('viewer.watchOnly')
               : canDrive
-              ? 'Your keystrokes are not recorded in chat. After Done, the agent can read pages it has access to.'
-              : 'Live preview. Take control to use the browser.'}
+              ? t('viewer.notRecorded')
+              : t('viewer.liveTakeControl')}
         </p>
       ) : null}
     </div>

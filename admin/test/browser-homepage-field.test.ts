@@ -9,7 +9,9 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import * as ReactNamespace from 'react'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { I18nextProvider } from 'react-i18next'
 
+import i18n, { initializeLocalization } from '../src/i18n/i18n.js'
 import { BrowserHomepageField } from '../src/components/features/browser-cloud/BrowserHomepageField.js'
 import {
   browserHomepageFieldState,
@@ -24,6 +26,9 @@ import {
 // The production Vite transform injects the JSX runtime. Node's lightweight
 // tsx loader uses the classic transform for imported TSX modules.
 ;(globalThis as typeof globalThis & { React: typeof ReactNamespace }).React = ReactNamespace
+
+await initializeLocalization()
+await i18n.changeLanguage('en-GB')
 
 const readSource = (relativePath: string): string =>
   readFileSync(fileURLToPath(new URL(relativePath, import.meta.url)), 'utf8')
@@ -64,12 +69,16 @@ const unusedApiClient: ApiClient = {
 const renderField = (setting: ResolvedSetting, scope: SettingScope): string =>
   renderToStaticMarkup(
     createElement(
-      QueryClientProvider,
-      { client: new QueryClient() },
+      I18nextProvider,
+      { i18n },
       createElement(
-        ApiClientProvider,
-        { client: unusedApiClient },
-        createElement(BrowserHomepageField, { scope, setting, teamId: null }),
+        QueryClientProvider,
+        { client: new QueryClient() },
+        createElement(
+          ApiClientProvider,
+          { client: unusedApiClient },
+          createElement(BrowserHomepageField, { scope, setting, teamId: null }),
+        ),
       ),
     ),
   )
@@ -224,11 +233,11 @@ test('neither half of the row is dropped by writing the other', () => {
   // Save releasing the lock, are the same one-line mistake.
   const field = readSource('../src/components/features/browser-cloud/BrowserHomepageField.tsx')
 
-  assert.match(field, /commit\(decision\.value, state\.lockedHere, 'Home page saved\.'\)/)
-  assert.match(field, /commit\(null, state\.lockedHere, 'Home page cleared\.'\)/)
+  assert.match(field, /commit\(decision\.value, state\.lockedHere, t\('homepage\.saved'\)\)/)
+  assert.match(field, /commit\(null, state\.lockedHere, t\('homepage\.cleared'\)\)/)
   // The lock toggle resends the address the server holds, never the box —
   // flipping a checkbox must not commit an edit nobody pressed Save on.
-  assert.match(field, /onChange=\{\(locked\) => commit\(state\.ownValue \|\| null, locked, 'Saved\.'\)\}/)
+  assert.match(field, /onChange=\{\(locked\) => commit\(state\.ownValue \|\| null, locked, t\('homepage\.saved'\)\)\}/)
 })
 
 test('the field is a real label pointing at a real control, with an empty box over the placeholder', () => {
