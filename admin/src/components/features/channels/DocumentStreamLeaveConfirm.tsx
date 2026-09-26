@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { Dialog } from '../../shared/Dialog'
 
 type LeaveMode = 'close' | 'navigate'
@@ -23,27 +24,11 @@ type DocumentStreamLeaveConfirmProps = {
  *
  * Renders on `<Dialog blocking>` rather than `ConfirmDialog`: this is the
  * sanctioned nesting (docs/navigation/overview.md §7) — a confirm over the already-open
- * document popup — but its three actions (Cancel / Stop and discard / the
+ * document popup — but its three actions (Cancel / {t('child.documentStream.stopDiscard')} / the
  * mode's own "keep writing" verb) don't fit `ConfirmDialog`'s two-button
  * cancel/confirm shape.
  */
-const COPY: Record<
-  LeaveMode,
-  { body: string; cancel: string; heading: string; proceed: string }
-> = {
-  close: {
-    body: 'Hiding it keeps the agent writing — it comes back on the chip below the conversation. Stopping cancels the run, and nothing is saved.',
-    cancel: 'Cancel',
-    heading: 'This document is still being written',
-    proceed: 'Keep writing',
-  },
-  navigate: {
-    body: 'Leaving keeps the agent writing — the document still saves to the knowledge base. Stopping cancels the run, and nothing is saved.',
-    cancel: 'Stay here',
-    heading: 'A document is still being written',
-    proceed: 'Leave — it keeps writing',
-  },
-}
+
 
 export const DocumentStreamLeaveConfirm = ({
   mode,
@@ -53,7 +38,14 @@ export const DocumentStreamLeaveConfirm = ({
   stopPending = false,
   title,
 }: DocumentStreamLeaveConfirmProps) => {
-  const copy = COPY[mode]
+  const { t } = useTranslation('channels')
+  const key = mode === 'close' ? 'close' : 'navigate'
+  const copy = {
+    body: t(`child.documentStream.${key === 'close' ? 'leaveCloseBody' : 'leaveBody'}`),
+    cancel: t(`child.documentStream.${key === 'close' ? 'cancel' : 'stayHere'}`),
+    heading: t(`child.documentStream.${key === 'close' ? 'closeHeading' : 'leaveHeading'}`),
+    proceed: t(`child.documentStream.${key === 'close' ? 'keepWriting' : 'leaveProceed'}`),
+  }
 
   return (
     <Dialog blocking description={title ?? undefined} onClose={onCancel} open title={copy.heading}>
@@ -75,7 +67,7 @@ export const DocumentStreamLeaveConfirm = ({
           onClick={onStop}
           type="button"
         >
-          Stop and discard
+          {t('child.documentStream.stopDiscard')}
         </button>
         <button
           className="admin-button admin-button-primary admin-button-compact"
