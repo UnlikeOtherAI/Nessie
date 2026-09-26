@@ -21,8 +21,10 @@ test('a stopped schedule explains itself from its reason code', () => {
     healthReason: 'uoa_identity_unverifiable',
     healthDetail: undefined,
   })
-  assert.match(String(message), /can no longer prove the UnlikeOtherAI identity/)
+  assert.match(String(message), /can no longer confirm the sign-in it was created with/)
   assert.match(String(message), /Reauthorize/)
+  // The sign-in provider is infrastructure; the sentence names what to do, not whose.
+  assert.doesNotMatch(String(message), /UnlikeOtherAI|UOA/)
 })
 
 test('each reason names its own remedy rather than one generic failure', () => {

@@ -201,7 +201,10 @@ export const AgentTriggerPanel = ({ agent, title = 'Schedules' }: AgentTriggerPa
         triggerId: trigger.id,
       }, { onError: onError('It could not be started.') })
     },
-    onPause: (triggerId) => pause.mutate(triggerId),
+    onPause: (triggerId) => {
+      setActionError(null)
+      pause.mutate(triggerId, { onError: onError('It could not be turned off.') })
+    },
     onReauthorize: (triggerId) => {
       setActionError(null)
       reauthorize.mutate({ triggerId }, { onError: onError('It could not be reauthorized.') })
@@ -219,6 +222,14 @@ export const AgentTriggerPanel = ({ agent, title = 'Schedules' }: AgentTriggerPa
         <div>
           <SectionLabel>{title}</SectionLabel>
           <p className="mt-1 text-sm text-[color:var(--tx2)]">What wakes {agent.name}, and when it last ran.</p>
+          {/* The same list in Automations, narrowed to this agent, beside every other kind. */}
+          <Link
+            className="mt-1 inline-block text-sm text-[color:var(--lnk)] underline-offset-2 hover:underline"
+            data-testid="agent-trigger-automations"
+            to={`/admin/automations?agent=${encodeURIComponent(agent.id)}`}
+          >
+            See them in Automations
+          </Link>
         </div>
         {/* Present whether or not there are any: "add another" is as ordinary
             an intent as "add the first". */}

@@ -159,9 +159,8 @@ export const createAdminSurfaces = (adminRoot: string): Surface[] => [
     // workflow browser's column stages are state, not routes.
     depth: 1,
     intent: {
-      consume: ['create'],
       state: [
-        'tab', 'status', 'search', 'type', 'trigger',
+        'tab', 'status', 'search', 'type', 'agent', 'project', 'trigger',
         'template', 'installation', 'run', 'failedRuns', 'demonstrationDrafts',
       ],
     },

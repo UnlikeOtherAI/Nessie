@@ -1,4 +1,5 @@
-import type { Dispatch, SetStateAction } from 'react'
+import { useState, type Dispatch, type SetStateAction } from 'react'
+import { CUSTOM_SCHEDULE_WORDS, describeRepeatingSchedule } from '../../../lib/schedule-words'
 import {
   fieldLabelClass,
   type ScheduleMode,
@@ -19,6 +20,44 @@ const CRON_PRESETS: Array<{ cron: string; label: string }> = [
   { label: 'Weekly Mon 9:00', cron: '0 9 * * 1' },
   { label: 'Monthly 1st 9:00', cron: '0 9 1 * *' },
 ]
+
+const isCustomTiming = (cron: string): boolean =>
+  Boolean(cron.trim()) && describeRepeatingSchedule(cron) === CUSTOM_SCHEDULE_WORDS
+
+/**
+ * The timing expression, under Advanced. It opens on its own only for a
+ * schedule that already has a custom timing, and only once: a fold that
+ * tracked the text would snap shut mid-typing the moment a half-written
+ * expression happened to read as a preset.
+ */
+const AdvancedTiming = ({ form, setForm }: Pick<ScheduledTriggerFieldsProps, 'form' | 'setForm'>) => {
+  const [initiallyOpen] = useState(() => isCustomTiming(form.cron))
+  return (
+    <details className="mt-1" data-testid="trigger-schedule-advanced" open={initiallyOpen}>
+      <summary className="cursor-pointer text-xs text-[color:var(--tx3)]">Advanced</summary>
+      <div className="mt-2 grid gap-1.5">
+        <label className={fieldLabelClass} htmlFor="trigger-cron">
+          Timing expression
+        </label>
+        <input
+          className="admin-input admin-input-mono"
+          id="trigger-cron"
+          onChange={(nextEvent) =>
+            setForm((current) => ({
+              ...current,
+              cron: nextEvent.target.value,
+            }))
+          }
+          placeholder="0 9 * * 1-5"
+          value={form.cron}
+        />
+        <span className="text-xs text-[color:var(--tx3)]">
+          Five fields: minute, hour, day of the month, month, day of the week.
+        </span>
+      </div>
+    </details>
+  )
+}
 
 export const ScheduledTriggerFields = ({
   form,
@@ -44,7 +83,7 @@ export const ScheduledTriggerFields = ({
           value={form.scheduleMode}
         >
           <option value="once">One-off</option>
-          <option value="cron">Cron</option>
+          <option value="cron">Repeating</option>
         </select>
       </div>
 
@@ -69,22 +108,8 @@ export const ScheduledTriggerFields = ({
       ) : (
         <>
           <div className="grid gap-1.5">
-            <label className={fieldLabelClass} htmlFor="trigger-cron">
-              Cron expression
-            </label>
-            <input
-              className="admin-input"
-              id="trigger-cron"
-              onChange={(nextEvent) =>
-                setForm((current) => ({
-                  ...current,
-                  cron: nextEvent.target.value,
-                }))
-              }
-              placeholder="0 9 * * 1-5"
-              value={form.cron}
-            />
-            <div className="flex flex-wrap gap-1.5">
+            <span className={fieldLabelClass} id="trigger-repeats-label">Repeats</span>
+            <div aria-labelledby="trigger-repeats-label" className="flex flex-wrap gap-1.5" role="group">
               {CRON_PRESETS.map((preset) => (
                 <button
                   className={[
@@ -103,6 +128,15 @@ export const ScheduledTriggerFields = ({
                 </button>
               ))}
             </div>
+            {/* When it runs, in the words every list uses; a timing these words
+                do not cover still says so rather than echoing the expression. */}
+            <p className="text-xs text-[color:var(--tx2)]" data-testid="trigger-schedule-words">
+              {form.cron.trim()
+                ? `Runs: ${describeRepeatingSchedule(form.cron)}`
+                : 'Choose when it repeats.'}
+              {isCustomTiming(form.cron) ? ' (a custom timing, set under Advanced)' : ''}
+            </p>
+            <AdvancedTiming form={form} setForm={setForm} />
           </div>
 
           <div className="grid gap-1.5">

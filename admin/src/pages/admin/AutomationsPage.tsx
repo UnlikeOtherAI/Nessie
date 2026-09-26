@@ -20,7 +20,7 @@ const TABS: ReadonlyArray<{ label: string; value: AutomationTab }> = [
 // narrowing the next one: `?search=` means a trigger phrase on one tab and a
 // workflow phrase on another.
 const TAB_OWNED_PARAMS = [
-  'search', 'status', 'type', 'trigger',
+  'search', 'status', 'type', 'agent', 'project', 'trigger',
   'template', 'installation', 'run', 'failedRuns', 'demonstrationDrafts',
   'cursor', 'direction', 'page',
 ]

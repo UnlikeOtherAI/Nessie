@@ -3,6 +3,7 @@ import type {
   AgentTriggerStatus,
   ExecutorCodingSessionStatus,
   ExecutorStatus,
+  RunStatus,
 } from '@nessie/schemas'
 import type { AgentTriggerDeliveryRecord } from './api-client'
 import type { ExecutorCompanionStatus } from './executor-companion'
@@ -135,6 +136,56 @@ const DELIVERY: Record<AgentTriggerDeliveryRecord['status'] | 'skipped_overlap',
 export const deliveryStatusSentence = (
   status: AgentTriggerDeliveryRecord['status'] | string,
 ): StatusSentence => known(DELIVERY, status)
+
+/**
+ * Which door a delivery came through. The column is an open string the
+ * dispatchers write (`TicketTriggerDeliverySourceSchema` names the ticket
+ * ones), so an unknown source reads as the words of its own name; no source
+ * at all is a person's Run now.
+ */
+const DELIVERY_SOURCE: Record<string, string> = {
+  binding: 'Machine access',
+  dequeue: 'Its turn in the queue',
+  document: 'Document change',
+  event: 'System event',
+  follow: 'Ticket update',
+  machine: 'Its computer came back online',
+  manual: 'Run now',
+  pickup: 'Ticket moved to start work',
+  quiet: 'Quiet check-in',
+  reminder: 'Reminder',
+  scheduler: 'Schedule',
+  session: 'Coding session update',
+  webhook: 'Webhook call',
+}
+
+export const deliverySourceWords = (source: string | undefined): string => {
+  if (!source) return 'Run now'
+  return Object.prototype.hasOwnProperty.call(DELIVERY_SOURCE, source)
+    ? DELIVERY_SOURCE[source] ?? source
+    : source.replaceAll('_', ' ')
+}
+
+/** The run a delivery started, once it is anything but finished. */
+const RUN: Record<RunStatus, StatusSentence> = {
+  cancelled: { label: 'Run cancelled', sentence: 'The run was cancelled.', tone: 'muted' },
+  completed: { label: 'Run finished', sentence: 'The run finished.', tone: 'success' },
+  failed: { label: 'Run failed', sentence: 'The run failed.', tone: 'danger' },
+  pending: { label: 'Run waiting to start', sentence: 'The run is waiting to start.', tone: 'info' },
+  running: { label: 'Run in progress', sentence: 'The run is in progress.', tone: 'accent' },
+  waiting_approval: {
+    label: 'Run waiting for approval',
+    sentence: 'The run is waiting for someone to approve a step.',
+    tone: 'warning',
+  },
+  waiting_input: {
+    label: 'Run waiting for an answer',
+    sentence: 'The run is waiting for an answer to a question it asked.',
+    tone: 'warning',
+  },
+}
+
+export const runStatusSentence = (status: RunStatus | string): StatusSentence => known(RUN, status)
 
 // ─── Computers and their sessions ───────────────────────────────────────────
 
