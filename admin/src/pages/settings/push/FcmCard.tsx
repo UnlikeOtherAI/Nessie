@@ -9,6 +9,7 @@ import {
 import { SectionLabel } from '../../../components/primitives/SectionLabel'
 import { ConfirmDialog } from '../../../components/shared/ConfirmDialog'
 import { PushResultBanner, PushStatusRow } from './push-status'
+import i18n from '../../../i18n/i18n'
 
 type FcmCardProps = {
   status: FcmStatus | { configured: false } | undefined
@@ -71,7 +72,7 @@ export const FcmCard = ({ status }: FcmCardProps) => {
           <PushStatusRow label={t('push.clientEmail')} value={status.clientEmail} />
           <PushStatusRow
             label={t('push.updated')}
-            value={new Date(status.updatedAt).toLocaleString()}
+            value={new Date(status.updatedAt).toLocaleString(i18n.resolvedLanguage ?? i18n.language)}
           />
         </div>
       )}

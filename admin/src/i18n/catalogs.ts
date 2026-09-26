@@ -173,6 +173,13 @@ import deTaskSets from './locales/de/taskSets.json'
 import frTaskSets from './locales/fr/taskSets.json'
 import itTaskSets from './locales/it/taskSets.json'
 import esTaskSets from './locales/es/taskSets.json'
+import enGBSettingsConnections from './locales/en-GB/settingsConnections.json'
+import enUSSettingsConnections from './locales/en-US/settingsConnections.json'
+import csSettingsConnections from './locales/cs/settingsConnections.json'
+import deSettingsConnections from './locales/de/settingsConnections.json'
+import frSettingsConnections from './locales/fr/settingsConnections.json'
+import itSettingsConnections from './locales/it/settingsConnections.json'
+import esSettingsConnections from './locales/es/settingsConnections.json'
 import type { Language } from './languages'
 import { translationNamespaces, type TranslationNamespace } from './namespaces'
 
@@ -203,6 +210,7 @@ export const catalogs = {
     apps: enGBApps,
     browserCloud: enGBBrowserCloud,
     workflowTools: enGBWorkflowTools,
+    settingsConnections: enGBSettingsConnections,
   },
   'en-US': {
     accountMenu: enUSAccountMenu,
@@ -230,6 +238,7 @@ export const catalogs = {
     apps: enUSApps,
     browserCloud: enUSBrowserCloud,
     workflowTools: enUSWorkflowTools,
+    settingsConnections: enUSSettingsConnections,
   },
   'cs': {
     accountMenu: csAccountMenu,
@@ -257,6 +266,7 @@ export const catalogs = {
     apps: csApps,
     browserCloud: csBrowserCloud,
     workflowTools: csWorkflowTools,
+    settingsConnections: csSettingsConnections,
   },
   'de': {
     accountMenu: deAccountMenu,
@@ -284,6 +294,7 @@ export const catalogs = {
     apps: deApps,
     browserCloud: deBrowserCloud,
     workflowTools: deWorkflowTools,
+    settingsConnections: deSettingsConnections,
   },
   'fr': {
     accountMenu: frAccountMenu,
@@ -311,6 +322,7 @@ export const catalogs = {
     apps: frApps,
     browserCloud: frBrowserCloud,
     workflowTools: frWorkflowTools,
+    settingsConnections: frSettingsConnections,
   },
   'it': {
     accountMenu: itAccountMenu,
@@ -338,6 +350,7 @@ export const catalogs = {
     apps: itApps,
     browserCloud: itBrowserCloud,
     workflowTools: itWorkflowTools,
+    settingsConnections: itSettingsConnections,
   },
   'es': {
     accountMenu: esAccountMenu,
@@ -365,6 +378,7 @@ export const catalogs = {
     apps: esApps,
     browserCloud: esBrowserCloud,
     workflowTools: esWorkflowTools,
+    settingsConnections: esSettingsConnections,
   },
 } satisfies Record<Language, Record<TranslationNamespace, unknown>>
 

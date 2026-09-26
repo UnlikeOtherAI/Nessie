@@ -1,8 +1,10 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
+import { I18nextProvider } from 'react-i18next'
 import { createRoot } from 'react-dom/client'
 
 import { DeviceLinkDialog } from '../../src/pages/settings/connections/DeviceLinkDialog'
+import i18n, { initializeLocalization } from '../../src/i18n/i18n'
 import '../../src/styles.css'
 
 const client = {
@@ -39,20 +41,24 @@ Object.defineProperty(navigator, 'clipboard', {
   value: { writeText: async () => undefined },
 })
 
-createRoot(root).render(
-  <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-    <ApiClientProvider client={client}>
-      <main className="min-h-screen bg-[color:var(--main)]" />
-      <DeviceLinkDialog
-        onClose={() => undefined}
-        provider={{
-          authStrategy: 'oauth_device',
-          displayName: 'ChatGPT Codex',
-          key: 'openai_codex',
-          models: [{ displayName: 'GPT-5 Codex', model: 'gpt-5-codex' }],
-          termsNote: 'Your ChatGPT plan, your terms.',
-        }}
-      />
-    </ApiClientProvider>
-  </QueryClientProvider>,
-)
+void initializeLocalization().then(() => {
+  createRoot(root).render(
+    <I18nextProvider i18n={i18n}>
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <ApiClientProvider client={client}>
+          <main className="min-h-screen bg-[color:var(--main)]" />
+          <DeviceLinkDialog
+            onClose={() => undefined}
+            provider={{
+              authStrategy: 'oauth_device',
+              displayName: 'ChatGPT Codex',
+              key: 'openai_codex',
+              models: [{ displayName: 'GPT-5 Codex', model: 'gpt-5-codex' }],
+              termsNote: 'Your ChatGPT plan, your terms.',
+            }}
+          />
+        </ApiClientProvider>
+      </QueryClientProvider>
+    </I18nextProvider>,
+  )
+})

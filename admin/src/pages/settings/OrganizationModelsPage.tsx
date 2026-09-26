@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router-dom'
 
 import {
@@ -57,6 +58,7 @@ export const ModelAvailabilitySettings = ({
   tabs,
   teamId,
 }: ModelAvailabilitySettingsProps) => {
+  const { t } = useTranslation('settingsConnections')
   // A toggle or a test that failed silently would leave an owner believing the
   // deployment was in a state it is not — the one outcome this page must never
   // produce.
@@ -85,7 +87,7 @@ export const ModelAvailabilitySettings = ({
   const catalogError = catalog.query.isError
     ? catalog.query.error instanceof Error
       ? catalog.query.error.message
-      : 'The model catalogue could not be read.'
+      : t('models.catalogueFailed')
     : null
 
   const setFilter = useCallback((key: 'model' | 'provider', value: string) => {
@@ -113,7 +115,7 @@ export const ModelAvailabilitySettings = ({
           setActionError(
             error instanceof Error
               ? error.message
-              : 'That model could not be changed. Nothing was saved.',
+              : t('models.changeFailed'),
           ),
         onSettled: () => setPendingPair(null),
       },
@@ -131,7 +133,7 @@ export const ModelAvailabilitySettings = ({
           setActionError(
             error instanceof Error
               ? error.message
-              : 'The test could not be sent. Nothing was billed.',
+              : t('models.testFailed'),
           ),
         onSettled: () => setTestingPair(null),
         onSuccess: (result) =>
@@ -140,8 +142,8 @@ export const ModelAvailabilitySettings = ({
             [id]: {
               latencyMs: result.latencyMs,
               message: result.ok
-                ? result.reply ?? 'The model answered.'
-                : result.failure?.message ?? 'The provider gave no reason.',
+                ? result.reply ?? t('models.answered')
+                : result.failure?.message ?? t('models.providerNoReason'),
               ok: result.ok,
             },
           })),
@@ -162,15 +164,13 @@ export const ModelAvailabilitySettings = ({
           setActionError(
             error instanceof Error
               ? error.message
-              : 'The matching models could not be changed. Nothing was saved.',
+              : t('models.bulkChangeFailed'),
           )
         },
         onSuccess: (result) => {
           setBulkAction(null)
           setActionMessage(
-            `${enabled ? 'Enabled' : 'Disabled'} ${result.updatedCount} ${
-              result.updatedCount === 1 ? 'model' : 'models'
-            } across the full catalogue.`,
+            t(enabled ? 'models.bulkEnabled' : 'models.bulkDisabled', { count: result.updatedCount }),
           )
         },
       },
@@ -182,14 +182,14 @@ export const ModelAvailabilitySettings = ({
     && providerFilter === debouncedProviderFilter
   const matchingCount = catalog.total
   const matchingLabel = !filtersSettled
-    ? 'Filtering…'
+    ? t('models.filtering')
     : matchingCount === undefined
       ? undefined
-      : `${matchingCount} matching models`
+      : t('models.matchingModels', { count: matchingCount })
 
   return (
     <SettingsPanel
-      eyebrow={teamId ? 'Team' : 'Organisation'}
+      eyebrow={teamId ? t('models.team') : t('models.organisation')}
       footer={
         <PaginationFooter
           canNext={catalog.canNext}
@@ -203,7 +203,7 @@ export const ModelAvailabilitySettings = ({
         />
       }
       tabs={tabs}
-      title="Models"
+      title={t('models.title')}
     >
       <div className="grid gap-3">
         <FormError>{actionError}</FormError>
@@ -213,17 +213,17 @@ export const ModelAvailabilitySettings = ({
         <ListToolbar
           count={matchingLabel}
           search={{
-            label: 'Filter by model name',
+            label: t('models.filterName'),
             onChange: (value) => setFilter('model', value),
-            placeholder: 'Model name contains…',
+            placeholder: t('models.nameContains'),
             value: modelFilter,
           }}
         >
           <div className="w-full max-w-xs">
             <Input
-              aria-label="Filter by inference provider"
+              aria-label={t('models.filterProvider')}
               onChange={(event) => setFilter('provider', event.target.value)}
-              placeholder="Provider contains…"
+              placeholder={t('models.providerContains')}
               type="search"
               value={providerFilter}
             />
@@ -236,7 +236,7 @@ export const ModelAvailabilitySettings = ({
               onClick={() => setBulkAction('enable')}
               type="button"
             >
-              Enable all matches
+              {t('models.enableAll')}
             </button>
             <button
               className="admin-button admin-button-danger admin-button-compact"
@@ -244,7 +244,7 @@ export const ModelAvailabilitySettings = ({
               onClick={() => setBulkAction('disable')}
               type="button"
             >
-              Disable all matches
+              {t('models.disableAll')}
             </button>
           </div>
         </ListToolbar>
@@ -253,10 +253,10 @@ export const ModelAvailabilitySettings = ({
           <>
             <LocalInferenceEnablement scope="organization" />
             <section className="border-b border-[color:var(--sep)] pb-4 text-sm text-[color:var(--tx2)]">
-              Choose a person’s policy from their{' '}
-              <Link className="underline" to="/settings/members">member details</Link>, or set the
-              inherited policy for a whole{' '}
-              <Link className="underline" to="/settings/team?tab=agents">team</Link>.
+              {t('models.memberPolicyPrefix')}{' '}
+              <Link className="underline" to="/settings/members">{t('models.memberDetails')}</Link>{' '}
+              {t('models.memberPolicyMiddle')}{' '}
+              <Link className="underline" to="/settings/team?tab=agents">{t('models.teamLink')}</Link>.
             </section>
           </>
         ) : null}
@@ -264,8 +264,8 @@ export const ModelAvailabilitySettings = ({
         <DeploymentModelsTable
           emptyMessage={
             filtersActive
-              ? 'No deployment models match these filters.'
-              : 'The model service offers no chat models to this deployment.'
+              ? t('models.noMatches')
+              : t('models.noChatModels')
           }
           isLoading={catalog.query.isLoading}
           models={catalog.items}
@@ -280,17 +280,16 @@ export const ModelAvailabilitySettings = ({
       <ConfirmDialog
         body={
           <p>
-            This changes all {matchingCount ?? 0} matching models across the full catalogue,
-            not only the rows on this page. Agents already using a disabled model keep running.
+            {t('models.bulkDialogBody', { count: matchingCount ?? 0 })}
           </p>
         }
-        confirmLabel={`${bulkAction === 'disable' ? 'Disable' : 'Enable'} all matches`}
+        confirmLabel={t(bulkAction === 'disable' ? 'models.disableAll' : 'models.enableAll')}
         destructive={bulkAction === 'disable'}
         onCancel={() => setBulkAction(null)}
         onConfirm={onBulkConfirm}
         open={bulkAction !== null}
         pending={setBulkEnabled.isPending}
-        title={`${bulkAction === 'disable' ? 'Disable' : 'Enable'} every matching model?`}
+        title={t(bulkAction === 'disable' ? 'models.disableTitle' : 'models.enableTitle')}
       />
     </SettingsPanel>
   )

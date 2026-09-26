@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import i18n from '../../../i18n/i18n'
 import { Row, RowList } from '../../../components/shared/RowList'
 import { sectionTitleClass } from '../settings-presentation'
 import {
@@ -22,18 +24,26 @@ import { SendBoundaryEditor } from './SendBoundaryEditor'
  * action; this screen is where they edit it after seeing how it went.
  */
 
-const formatExpiry = (expiresAt: string | null): string =>
+const formatExpiry = (
+  expiresAt: string | null,
+  t: (key: string, options?: Record<string, unknown>) => string,
+): string =>
   expiresAt === null
-    ? 'Until you revoke it'
-    : `Until ${new Date(expiresAt).toLocaleString()}`
+    ? t('send.untilRevoke')
+    : t('send.until', {
+      date: new Date(expiresAt).toLocaleString(i18n.resolvedLanguage ?? i18n.language),
+    })
 
 /** The running shape of a judged grant: what it did, not how confident it was. */
-const decisionShape = (grant: SendGrant): string | null => {
+const decisionShape = (
+  grant: SendGrant,
+  t: (key: string, options?: Record<string, unknown>) => string,
+): string | null => {
   if (grant.mode !== 'judged') return null
   if (grant.decidedCount === 0 && grant.askedCount === 0) {
-    return 'Nothing yet'
+    return t('send.nothingYet')
   }
-  return `${grant.decidedCount} sent · ${grant.askedCount} asked you`
+  return t('send.decidedAndAsked', { sent: grant.decidedCount, asked: grant.askedCount })
 }
 
 const GrantRow = ({
@@ -45,6 +55,7 @@ const GrantRow = ({
   onRevoke: () => void
   revoking: boolean
 }) => {
+  const { t } = useTranslation('settingsConnections')
   const update = useGrantSendAuthorization()
   const [editing, setEditing] = useState(false)
   const [boundary, setBoundary] = useState(grant.boundary ?? '')
@@ -87,11 +98,11 @@ const GrantRow = ({
     >
       <p className="mt-1 text-[11px] text-[color:var(--tx3)]">
         {grant.mode === 'judged'
-          ? 'Decides within your note, and asks when unsure'
-          : 'Sends whenever you ask'}
+          ? t('send.decidesWithin')
+          : t('send.sendsWhenAsked')}
         {' · '}
-        {formatExpiry(grant.expiresAt)}
-        {decisionShape(grant) ? ` · ${decisionShape(grant)}` : ''}
+        {formatExpiry(grant.expiresAt, t)}
+        {decisionShape(grant, t) ? ` · ${decisionShape(grant, t)}` : ''}
       </p>
       {grant.mode === 'judged' && !editing ? (
         <p className="mt-1 text-[11px] leading-4 text-[color:var(--tx2)]">
@@ -137,6 +148,7 @@ const GrantRow = ({
 }
 
 export const SendAuthorizationSection = () => {
+  const { t } = useTranslation('settingsConnections')
   const grants = useSendGrants()
   const revoke = useRevokeSendGrant()
   const rows = grants.data?.grants ?? []
@@ -146,14 +158,12 @@ export const SendAuthorizationSection = () => {
 
   return (
     <section className="admin-card p-4" data-testid="send-authorizations">
-      <h2 className={sectionTitleClass}>Acting on your behalf</h2>
+      <h2 className={sectionTitleClass}>{t('send.acting')}</h2>
       <p className="mt-1 text-xs leading-5 text-[color:var(--tx3)]">
-        These agents can act as you when you ask them to, without approving each
-        one. They can never act from an automation or a schedule, and never on
-        something other than what you saw.
+        {t('send.description')}
       </p>
       <div className="mt-2">
-        <RowList label="Standing send permissions">
+        <RowList label={t('send.rowLabel')}>
           {rows.map((grant) => (
             <GrantRow
               grant={grant}

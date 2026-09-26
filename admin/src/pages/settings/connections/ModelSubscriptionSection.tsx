@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   useDisconnectModelSubscription,
   useLinkModelSubscription,
@@ -18,7 +19,7 @@ import {
 import { QueryState } from '../../../components/shared/QueryState'
 
 /**
- * "Personal model subscriptions" — a person links their own consumer AI plan
+ * "{t('subscription.title')}" — a person links their own consumer AI plan
  * (Kimi, GLM today) so the agents they own run on it instead of the
  * organisation's credits.
  *
@@ -29,11 +30,9 @@ import { QueryState } from '../../../components/shared/QueryState'
  * Spec: docs/plans/2026-09-02-personal-model-subscriptions.md §2.7.
  */
 
-const STATUS_LABEL: Record<ModelSubscription['status'], string> = {
-  active: 'Connected',
-  disconnected: 'Disconnected',
-  error: 'Error',
-  needs_reauthorization: 'Needs reconnecting',
+const statusTranslationKey: Record<ModelSubscription['status'], string> = {
+  active: 'subscription.connected', disconnected: 'subscription.disconnected',
+  error: 'subscription.error', needs_reauthorization: 'subscription.needsReconnect',
 }
 
 const STATUS_TONE: Record<ModelSubscription['status'], string> = {
@@ -50,6 +49,7 @@ const LinkDialog = ({
   onClose: () => void
   provider: ModelSubscriptionProviderOption
 }) => {
+  const { t } = useTranslation('settingsConnections')
   const link = useLinkModelSubscription()
   const [apiKey, setApiKey] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -61,7 +61,7 @@ const LinkDialog = ({
       onClose()
     } catch (cause) {
       setError(
-        cause instanceof Error ? cause.message : 'That key could not be linked.',
+        cause instanceof Error ? cause.message : t('subscription.keyError'),
       )
     }
   }
@@ -70,13 +70,13 @@ const LinkDialog = ({
     <Dialog
       onClose={onClose}
       open
-      title={`Link ${provider.displayName}`}
+      title={t('subscription.linkTitle', { provider: provider.displayName })}
     >
       <div className="flex flex-col gap-4">
         <p className="text-sm text-[color:var(--tx2)]">{provider.termsNote}</p>
         <label className="flex flex-col gap-1.5">
           <span className="text-sm font-medium text-[color:var(--tx1)]">
-            Subscription key
+            {t('subscription.keyLabel')}
           </span>
           <input
             autoComplete="off"
@@ -87,7 +87,7 @@ const LinkDialog = ({
               // it clears on the next edit rather than re-announcing.
               setError(null)
             }}
-            placeholder="Paste the key from your provider console"
+            placeholder={t('subscription.pasteKey')}
             spellCheck={false}
             type="password"
             value={apiKey}
@@ -101,7 +101,7 @@ const LinkDialog = ({
             onClick={onClose}
             type="button"
           >
-            Cancel
+            {t('subscription.cancel')}
           </button>
           <button
             className="admin-button admin-button-primary admin-button-compact"
@@ -109,7 +109,7 @@ const LinkDialog = ({
             onClick={() => void submit()}
             type="button"
           >
-            {link.isPending ? 'Checking…' : 'Link subscription'}
+            {link.isPending ? t('subscription.checking') : t('subscription.link')}
           </button>
         </div>
       </div>
@@ -118,6 +118,7 @@ const LinkDialog = ({
 }
 
 const SubscriptionCard = ({ subscription }: { subscription: ModelSubscription }) => {
+  const { t } = useTranslation('settingsConnections')
   const disconnect = useDisconnectModelSubscription()
   const [confirming, setConfirming] = useState(false)
 
@@ -138,7 +139,7 @@ const SubscriptionCard = ({ subscription }: { subscription: ModelSubscription })
           className="text-xs font-medium"
           style={{ color: STATUS_TONE[subscription.status] }}
         >
-          {STATUS_LABEL[subscription.status]}
+          {t(statusTranslationKey[subscription.status])}
         </span>
       </div>
       {subscription.healthDetail ? (
@@ -151,13 +152,13 @@ const SubscriptionCard = ({ subscription }: { subscription: ModelSubscription })
           onClick={() => setConfirming(true)}
           type="button"
         >
-          Disconnect
+          {t('subscription.disconnect')}
         </button>
       </div>
       {confirming ? (
         <ConfirmDialog
-          body="Agents set to run on this subscription will stop until you reconnect it or choose another model."
-          confirmLabel="Disconnect"
+          body={t('subscription.disconnectBody')}
+          confirmLabel={t('subscription.disconnect')}
           destructive
           onCancel={() => setConfirming(false)}
           onConfirm={() => {
@@ -167,7 +168,7 @@ const SubscriptionCard = ({ subscription }: { subscription: ModelSubscription })
           }}
           open
           pending={disconnect.isPending}
-          title={`Disconnect ${subscription.displayName}?`}
+          title={t('subscription.disconnectTitle', { provider: subscription.displayName })}
         />
       ) : null}
     </div>
@@ -175,6 +176,7 @@ const SubscriptionCard = ({ subscription }: { subscription: ModelSubscription })
 }
 
 export const ModelSubscriptionSection = () => {
+  const { t } = useTranslation('settingsConnections')
   const providers = useModelSubscriptionProviders()
   const subscriptions = useModelSubscriptions()
   const [linking, setLinking] = useState<ModelSubscriptionProviderOption | null>(null)
@@ -186,7 +188,7 @@ export const ModelSubscriptionSection = () => {
     <section className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
         <h2 className="text-base font-semibold text-[color:var(--tx1)]">
-          Personal model subscriptions
+          {t('subscription.title')}
         </h2>
         <p className="text-sm text-[color:var(--tx2)]">
           Link a plan you already pay for, and the agents you own can run on it
@@ -196,18 +198,15 @@ export const ModelSubscriptionSection = () => {
       </div>
 
       <QueryState
-        errorLabel="Could not load your subscriptions."
-        loadingLabel="Loading subscriptions…"
+        errorLabel={t('subscription.loadError')}
+        loadingLabel={t('subscription.loading')}
         query={subscriptions}
       >
         {() => (
           !available ? (
             // Said plainly rather than discovered through a failed link: with no
             // vault there is nowhere safe to keep the credential.
-            <EmptyState title="Not available on this deployment">
-              Personal subscriptions need a credential vault, which this
-              deployment has not configured. Ask an administrator to set one up.
-            </EmptyState>
+            <EmptyState title={t('subscription.notAvailable')}>{t('subscription.vaultNotice')}</EmptyState>
           ) : rows.length === 0 ? (
             <EmptyState
               action={
@@ -221,14 +220,14 @@ export const ModelSubscriptionSection = () => {
                       onClick={() => setLinking(provider)}
                       type="button"
                     >
-                      Link {provider.displayName}
+                      {t('subscription.linkProvider', { provider: provider.displayName })}
                     </button>
                   ))}
                 </div>
               }
-              title="No personal subscriptions linked"
+              title={t('subscription.noneTitle')}
             >
-              Your agents run on your organisation’s credits until you link one.
+              {t('subscription.noneBody')}
             </EmptyState>
           ) : (
             <div className="grid gap-4">
@@ -243,7 +242,7 @@ export const ModelSubscriptionSection = () => {
                     onClick={() => setLinking(provider)}
                     type="button"
                   >
-                    Link {provider.displayName}
+                    {t('subscription.linkProvider', { provider: provider.displayName })}
                   </button>
                 ))}
               </div>
