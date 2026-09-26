@@ -389,7 +389,9 @@ export const ChannelAgentInfoDrawer = ({
             mentionEntities={mentionEntities}
             mentionRef={mentionRef}
             message={message}
-            placeholder={`Message @${agent.name} in ${channelLabel(activeChannel)}`}
+            placeholder={t('channels.messageAgentInChannel', {
+              agent: agent.name, channel: channelLabel(activeChannel),
+            })}
             onChangeMessage={setMessage}
             onInsertAtSign={() => mentionRef.current?.insertAtSign()}
             onInsertEmoji={insertEmoji}

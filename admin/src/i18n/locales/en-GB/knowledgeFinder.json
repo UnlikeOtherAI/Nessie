@@ -116,7 +116,7 @@
   "spreadsheetFromFile": "Upload",
   "upload": "Files from your computer",
   "uploadDescription": "Upload files…",
-  "uploadLabel": "Open the agent these documents belong to",
+  "uploadLabel": "Upload…",
   "indexingFailed": "Indexing failed",
   "indexing": "Indexing…",
   "preparingSearch": "Preparing search…",

@@ -11,7 +11,16 @@
     "dropFiles": "Přetáhněte soubory sem"
   },
   "channels": {
-    "messagePersonalAssistant": "Napsat osobnímu asistentovi"
+    "messagePersonalAssistant": "Napsat osobnímu asistentovi",
+    "messageRecipient": "Zpráva pro {{recipient}}",
+    "messageRoom": "Napište do #{{channel}} nebo zmiňte agenta pomocí @",
+    "channelFallback": "kanál",
+    "scope": "Kanály",
+    "openIn": "Otevřít #{{channel}} v {{scope}}",
+    "findMatches": "Najít #{{channel}} (počet shod: {{count}})",
+    "openChatWith": "Otevřít chat s {{person}}",
+    "openInTeamUsers": "Otevřít profil {{person}} v uživatelích týmu",
+    "messageAgentInChannel": "Zpráva pro @{{agent}} v {{channel}}"
   },
   "routine": {
     "recordingBadge": "Nahrávání postupu · pouze strukturální kroky nástrojů",

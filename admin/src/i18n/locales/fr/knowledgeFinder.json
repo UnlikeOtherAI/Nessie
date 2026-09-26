@@ -116,7 +116,7 @@
   "spreadsheetFromFile": "Importer",
   "upload": "Fichiers de votre ordinateur",
   "uploadDescription": "Importer des fichiers…",
-  "uploadLabel": "Ouvrir l’agent auquel appartiennent ces documents",
+  "uploadLabel": "Importer…",
   "indexingFailed": "Échec de l’indexation",
   "indexing": "Indexation…",
   "preparingSearch": "Préparation de la recherche…",

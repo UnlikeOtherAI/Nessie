@@ -11,7 +11,16 @@
     "dropFiles": "Trascina qui i file da allegare"
   },
   "channels": {
-    "messagePersonalAssistant": "Scrivi all’assistente personale"
+    "messagePersonalAssistant": "Scrivi all’assistente personale",
+    "messageRecipient": "Scrivi a {{recipient}}",
+    "messageRoom": "Scrivi in #{{channel}} o menziona un agente con @",
+    "channelFallback": "canale",
+    "scope": "Canali",
+    "openIn": "Apri #{{channel}} in {{scope}}",
+    "findMatches": "Cerca #{{channel}} ({{count}} risultati)",
+    "openChatWith": "Apri la chat con {{person}}",
+    "openInTeamUsers": "Apri {{person}} tra i membri del team",
+    "messageAgentInChannel": "Scrivi a @{{agent}} in {{channel}}"
   },
   "routine": {
     "recordingBadge": "Registrazione routine · solo passaggi strutturali degli strumenti",
