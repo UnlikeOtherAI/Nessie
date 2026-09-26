@@ -1,0 +1,171 @@
+import { useState } from 'react'
+
+import { buildPeopleAgentsTree } from '../../components/features/members/people-agents-tree'
+import { PausedPrivateAgentsBucket, UnassignedAgents } from '../../components/features/members/PersonAgents'
+import { LocalAddMemberDialog } from '../../components/features/people/LocalAddMemberDialog'
+import { LocalAddToTeamDialog } from '../../components/features/people/LocalAddToTeamDialog'
+import { LocalPersonRow } from '../../components/features/people/LocalPersonRow'
+import { TabBar } from '../../components/primitives/TabBar'
+import { PaginationFooter } from '../../components/shared/PaginationFooter'
+import { QueryState } from '../../components/shared/QueryState'
+import { SettingsPanel, type SettingsTabHostProps } from '../../components/shared/SettingsPanel'
+import { useAgents, usePausedPrivateAgentCount } from '../../facades/agents/queries'
+import { useIsOwner } from '../../facades/auth/hooks'
+import { useLocalRoster, type MemberRosterScope } from '../../facades/users/member-roster'
+import { useTabParam } from '../../navigation/useTabParam'
+import { useAuthSession } from '../../providers/AuthSessionProvider'
+
+const LOCAL_TABS = ['active', 'deactivated'] as const
+
+const TAB_ITEMS = [
+  { compactLabel: 'Active', label: 'Active members', value: 'active' },
+  { compactLabel: 'Inactive', label: 'Deactivated members', value: 'deactivated' },
+] as const
+
+// A tab's own list position: its cursor and page mean nothing on the other.
+const TAB_OWNED_PARAMS = ['cursor', 'direction', 'page'] as const
+
+type LocalPeopleRosterProps = {
+  host?: SettingsTabHostProps
+  scope: MemberRosterScope
+  /** The team a team-scoped roster shows. */
+  team?: { id: string; name: string }
+}
+
+/**
+ * People on an install with no sign-in provider, at the organisation's scope
+ * or any team's: the install is the authority for its own people, so the
+ * roster is its own rows (`GET /api/people`), each person with their role,
+ * their teams and the agents they steward. The owner changes roles and access
+ * at the organisation's scope, adds members there, and adds people to a team
+ * at that team's; anybody else reading a roster sees those controls greyed,
+ * saying who holds them.
+ */
+export const LocalPeopleRoster = ({ host, scope, team }: LocalPeopleRosterProps) => {
+  const { me, token } = useAuthSession()
+  const isOwner = useIsOwner()
+  const [tab, setTab] = useTabParam('tab', LOCAL_TABS, 'active', { clears: TAB_OWNED_PARAMS })
+  const roster = useLocalRoster(scope, tab === 'deactivated' ? 'DEACTIVATED' : 'ACTIVE', true, team?.id)
+  const permissions = roster.query.data?.data.permissions
+  const [adding, setAdding] = useState(false)
+
+  /*
+   * A no-IdP install is the authority for its own people, so the
+   * people-and-their-agents tree renders with local rows as the source. One
+   * join, one renderer, two authoritative sources — never a second
+   * implementation of the view. The paused and unowned buckets describe the
+   * organisation, so they belong to its scope only.
+   */
+  const agentsQuery = useAgents({ scope: 'all' })
+  const pausedPrivateAgentCount = usePausedPrivateAgentCount(isOwner && scope === 'organization')
+  const tree = buildPeopleAgentsTree(
+    roster.items.map((person) => ({ displayName: person.displayName, uoaSub: person.userId, userId: person.userId })),
+    Array.isArray(agentsQuery.data) ? agentsQuery.data : [],
+    { pausedPrivateAgentCount: scope === 'organization' ? pausedPrivateAgentCount.data?.count ?? 0 : 0 },
+  )
+  const agentsByUserId = new Map(tree.people.map((person) => [person.member.userId ?? '', person.agents]))
+
+  const add = scope === 'organization'
+    ? {
+        allowed: permissions?.addMember === true,
+        id: 'add-member',
+        label: 'Add member',
+        refusal: 'Only the organisation owner adds people on this install.',
+      }
+    : {
+        allowed: permissions?.addToTeam === true,
+        id: 'add-to-team',
+        label: 'Add to team',
+        refusal: 'Only the organisation owner adds people to teams on this install.',
+      }
+
+  if (!me) return null
+
+  const emptyLabel = tab === 'deactivated'
+    ? 'People you deactivate show up here.'
+    : scope === 'team'
+      ? `Nobody is in ${team?.name ?? 'this team'} yet.`
+      : 'No members yet.'
+
+  return (
+    <SettingsPanel
+      actions={permissions ? [{
+        disabled: !add.allowed,
+        id: add.id,
+        label: add.label,
+        onSelect: () => setAdding(true),
+        primary: true,
+        priority: 1,
+        ...(add.allowed ? {} : { title: add.refusal }),
+      }] : undefined}
+      eyebrow="Organisation"
+      host={host}
+      title="People"
+    >
+      <div className="grid w-full gap-6 py-4">
+        <TabBar
+          ariaLabel="Member status"
+          collapse="never"
+          fullWidth
+          idPrefix={`local-members-${scope}`}
+          items={TAB_ITEMS}
+          onChange={setTab}
+          touchTarget
+          value={tab}
+        />
+        <QueryState
+          emptyLabel={emptyLabel}
+          errorLabel="People could not be loaded."
+          isEmpty={roster.items.length === 0}
+          loadingLabel="Loading people…"
+          query={roster.query}
+        >
+          {() => (
+            <div className="grid gap-2" data-testid="local-people">
+              {roster.items.map((person) => (
+                <LocalPersonRow
+                  canManage={permissions?.changeRole === true}
+                  isSelf={person.userId === me.user.id}
+                  key={person.userId}
+                  ownedAgents={agentsByUserId.get(person.userId) ?? []}
+                  person={person}
+                  scope={scope}
+                  token={token}
+                />
+              ))}
+            </div>
+          )}
+        </QueryState>
+        <PaginationFooter
+          canNext={roster.canNext}
+          canPrevious={roster.canPrevious}
+          hideWhenSinglePage
+          label={roster.label}
+          onPageChange={roster.onPageChange}
+          onPageSizeChange={roster.onPageSizeChange}
+          page={roster.page}
+          pageCount={roster.pageCount}
+          pageSize={roster.pageSize}
+        />
+        {scope === 'organization' && (tree.pausedPrivateAgentCount > 0 || tree.teamOwned.length > 0) ? (
+          <div className="border-t border-[color:var(--sep)] pt-4" data-testid="local-unassigned-agents">
+            <PausedPrivateAgentsBucket count={tree.pausedPrivateAgentCount} />
+            {tree.teamOwned.length > 0 ? (
+              <UnassignedAgents
+                agents={tree.teamOwned}
+                emptyLabel="None"
+                title="Agents managed by the team"
+                token={token}
+              />
+            ) : null}
+          </div>
+        ) : null}
+      </div>
+      {scope === 'organization' ? (
+        <LocalAddMemberDialog onClose={() => setAdding(false)} open={adding} />
+      ) : team ? (
+        <LocalAddToTeamDialog onClose={() => setAdding(false)} open={adding} team={team} />
+      ) : null}
+    </SettingsPanel>
+  )
+}

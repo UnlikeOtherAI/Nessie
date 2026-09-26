@@ -54,6 +54,9 @@ export const useAuditEntry = (entryId: string | undefined, enabled: boolean) => 
   const api = useApiClient()
   return useQuery<AuditEntry>({
     enabled: enabled && Boolean(entryId),
+    // Never the previous entry's record: under this entry's address it would
+    // be a compliance record describing the wrong event, not a stale one.
+    placeholderData: undefined,
     queryFn: () => api.get(`/api/audit-log/${encodeURIComponent(entryId ?? '')}`),
     queryKey: auditLogKeys.entry(entryId ?? ''),
   })
