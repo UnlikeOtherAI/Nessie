@@ -101,7 +101,15 @@
     "noAccess": "Vous pouvez voir cet agent, mais vous n’avez pas accès à ses documents."
   },
   "messages": {
-    "empty": "Aucun message récent pour cet agent."
+    "empty": "Aucun message récent pour cet agent.",
+    "pageUnavailable": "Cette page de messages n’est plus disponible. Reprenez depuis les plus récents ou réessayez.",
+    "loading": "Chargement des messages…",
+    "restartNewest": "Reprendre depuis les plus récents",
+    "noneVisible": "Aucun message visible sur cette page",
+    "visibleCount_one": "{{count}} message visible sur cette page",
+    "visibleCount_other": "{{count}} messages visibles sur cette page",
+    "visibleCount": "{{count}} visible messages on this page",
+    "visibleCount_few": "{{count}} messages visibles sur cette page"
   },
   "tools": {
     "executionLog": "Journal d’exécution des outils",
@@ -126,5 +134,24 @@
     "privateHelp": "Privé — vous seul pouvez voir cet agent et lui écrire.",
     "sharedHelp": "Partagé — cet agent peut travailler dans des canaux partagés. Les personnes qui voient ses canaux peuvent le trouver ; celles qui peuvent y écrire peuvent le contacter.",
     "lockedHelp": "La visibilité est définie à la création de l’agent et ne peut pas être modifiée."
+  },
+  "tabs": {
+    "ariaLabel": "Sections de l’agent",
+    "edit": "Modifier",
+    "to-dos": "Tâches",
+    "activity": "Activité",
+    "sub-agents": "Sous-agents",
+    "tools": "Outils",
+    "messages": "Messages",
+    "documents": "Documents",
+    "email": "E-mail"
+  },
+  "activity": {
+    "conversations": "Conversations",
+    "current": "Activité en cours",
+    "runningTool": "{{name}} exécute {{tool}}.",
+    "runActive": "L’exécution {{runId}} est en cours.",
+    "pending": "en attente",
+    "idle": "Cet agent est actuellement inactif."
   }
 }
