@@ -1,4 +1,5 @@
 import type { DeepWaterResearchRunView } from '@nessie/schemas'
+import { useTranslation } from 'react-i18next'
 import { progressHeadline, sourcesFoundLabel } from './research-presentation'
 import { useElapsed } from './useElapsed'
 
@@ -13,9 +14,10 @@ import { useElapsed } from './useElapsed'
  * Research row and the brief dialog read the same.
  */
 export const ResearchProgress = ({ run }: { run: Pick<DeepWaterResearchRunView, 'progress' | 'startedAt'> }) => {
+  const { t } = useTranslation('deepWater')
   const { progress } = run
   const elapsed = useElapsed(run.startedAt)
-  const facts = [sourcesFoundLabel(progress?.sourcesFound ?? null), elapsed ? `Running for ${elapsed}` : null]
+  const facts = [sourcesFoundLabel(progress?.sourcesFound ?? null), elapsed ? t('progress.runningFor', { time: elapsed }) : null]
     .filter((fact): fact is string => fact !== null)
   if (!progress && facts.length === 0) return null
   return (
@@ -27,7 +29,7 @@ export const ResearchProgress = ({ run }: { run: Pick<DeepWaterResearchRunView, 
           {progress.percent !== null ? (
             <div className="flex items-center gap-2">
               <span
-                aria-label={`${progress.percent}% of this step done`}
+                aria-label={t('progress.percentDone', { percent: progress.percent })}
                 aria-valuemax={100}
                 aria-valuemin={0}
                 aria-valuenow={progress.percent}

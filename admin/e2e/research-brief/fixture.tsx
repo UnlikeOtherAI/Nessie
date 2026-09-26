@@ -13,6 +13,7 @@ import { ResearchNoticeActions, ResearchRunCard } from '../../src/components/fea
 import type { NewBriefPlace } from '../../src/components/features/deep-water/research-brief-origin'
 import { useResearchComposerButton } from '../../src/components/features/deep-water/useResearchComposerButton'
 import { DeepWaterResearchView } from '../../src/components/features/knowledge/DeepWaterResearchView'
+import { initializeLocalization } from '../../src/i18n/i18n'
 import { useTrackLocationKey } from '../../src/navigation/redirect'
 import { AgentIdentityProvider } from '../../src/providers/AgentIdentityProvider'
 import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
@@ -199,6 +200,8 @@ const deepWaterApp = {
   slug: 'deep-water', state: 'available', tags: [], toolCount: 8, trustLevel: 'verified', vendor: 'UnlikeOtherAI',
   websiteUrl: null,
 } as unknown as AppDetailRecord
+
+await initializeLocalization()
 
 const Hero = () => (
   <div className="mx-auto max-w-4xl p-6">

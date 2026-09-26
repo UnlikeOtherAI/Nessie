@@ -1,4 +1,5 @@
 import type { DeepWaterBriefOriginRequest, DeepWaterResearchRunView } from '@nessie/schemas'
+import { useTranslation } from 'react-i18next'
 import {
   isResearchNotFound,
   useDeepWaterReadiness,
@@ -11,7 +12,7 @@ import { Skeleton } from '../../primitives/Skeleton'
 import { Dialog } from '../../shared/Dialog'
 import { BriefWorkspace } from './BriefWorkspace'
 import { researchShownIn, type ResearchShownIn, type StartAgain } from './research-brief-origin'
-import { STATUS_LABEL, STATUS_TONE, researchName } from './research-presentation'
+import { researchStatusLabel, STATUS_TONE, researchName } from './research-presentation'
 import { ResearchBriefNewForm } from './ResearchBriefNewForm'
 import { ResearchReadinessScreen, ResearchReadinessUnread } from './ResearchReadinessScreen'
 import { ResearchRunOutcome } from './ResearchRunOutcome'
@@ -49,6 +50,7 @@ export const ResearchBriefDialog = ({
   /** The conversation the screen under the dialog shows, if it shows one. */
   screenOrigin: DeepWaterBriefOriginRequest | null
 }) => {
+  const { t } = useTranslation('deepWater')
   const { me } = useAuthSession()
   const readiness = useDeepWaterReadiness()
   const briefQuery = useResearchBrief(runId)
@@ -59,23 +61,23 @@ export const ResearchBriefDialog = ({
   const shown = brief ?? runWithoutBrief
   const shownIn = shown ? researchShownIn(screenOrigin, shown) : 'elsewhere'
 
-  const title = runId ? (shown ? researchName(shown) : 'Research') : 'New research'
+  const title = runId ? (shown ? researchName(shown) : t('common.research')) : t('common.newResearch')
   const description = shown ? (
     <span className="flex flex-wrap items-center gap-2">
-      <Pill size="sm" tone={STATUS_TONE[shown.status]} uppercase={false}>{STATUS_LABEL[shown.status]}</Pill>
+      <Pill size="sm" tone={STATUS_TONE[shown.status]} uppercase={false}>{researchStatusLabel(shown.status)}</Pill>
       {shown.title && shown.title.trim() !== shown.topic.trim() ? (
         <span className="text-[color:var(--tx3)]">{shown.topic}</span>
       ) : null}
     </span>
   ) : runId || readiness.state !== 'ready'
     ? undefined
-    : 'Agree what to research with DeepWater’s research planner, then start it.'
+    : t('dialog.description')
 
   const failedToLoad = (retry: () => void) => (
     <div className="flex flex-col items-start gap-2">
-      <p className="text-sm text-[color:var(--danger-text)]" role="alert">This research couldn’t be loaded.</p>
+      <p className="text-sm text-[color:var(--danger-text)]" role="alert">{t('run.loadFailed')}</p>
       <button className="admin-button admin-button-secondary admin-button-compact" onClick={retry} type="button">
-        Try again
+        {t('common.tryAgain')}
       </button>
     </div>
   )
@@ -97,7 +99,7 @@ export const ResearchBriefDialog = ({
       if (!origin) {
         return (
           <p className="text-sm text-[color:var(--tx2)]">
-            Open a conversation first: the research comes back to the conversation it was started from.
+            {t('dialog.openConversationFirst')}
           </p>
         )
       }
@@ -120,7 +122,7 @@ export const ResearchBriefDialog = ({
     if (noBrief && runQuery.isError) {
       return isResearchNotFound(runQuery.error) ? (
         <p className="text-sm text-[color:var(--tx2)]" data-testid="research-brief-not-found">
-          This research isn’t available to you. It may belong to a conversation you can’t see.
+          {t('dialog.researchNotAvailable')}
         </p>
       ) : failedToLoad(() => void runQuery.refetch())
     }
@@ -140,11 +142,12 @@ const ResearchWithoutBrief = ({ meUserId, onStartAgain, run, shownIn }: {
   onStartAgain: StartAgain
   run: DeepWaterResearchRunView
   shownIn: ResearchShownIn
-}) => (
-  <div className="flex flex-col gap-3" data-testid="research-without-brief">
-    <p className="text-sm text-[color:var(--tx2)]">
-      This research was started before research briefs, so it has no brief to show.
-    </p>
-    <ResearchRunOutcome meUserId={meUserId} onStartAgain={onStartAgain} run={run} shownIn={shownIn} />
-  </div>
-)
+}) => {
+  const { t } = useTranslation('deepWater')
+  return (
+    <div className="flex flex-col gap-3" data-testid="research-without-brief">
+      <p className="text-sm text-[color:var(--tx2)]">{t('dialog.legacyNoBrief')}</p>
+      <ResearchRunOutcome meUserId={meUserId} onStartAgain={onStartAgain} run={run} shownIn={shownIn} />
+    </div>
+  )
+}

@@ -25,18 +25,25 @@ import itMailConnections from './locales/it/mailConnections.json'
 import esMailConnections from './locales/es/mailConnections.json'
 import enGBApps from './locales/en-GB/apps.json'
 import enGBBrowserCloud from './locales/en-GB/browserCloud.json'
+import enGBDeepWater from './locales/en-GB/deepWater.json'
 import enUSApps from './locales/en-US/apps.json'
 import enUSBrowserCloud from './locales/en-US/browserCloud.json'
+import enUSDeepWater from './locales/en-US/deepWater.json'
 import csApps from './locales/cs/apps.json'
 import csBrowserCloud from './locales/cs/browserCloud.json'
+import csDeepWater from './locales/cs/deepWater.json'
 import deApps from './locales/de/apps.json'
 import deBrowserCloud from './locales/de/browserCloud.json'
+import deDeepWater from './locales/de/deepWater.json'
 import frApps from './locales/fr/apps.json'
 import frBrowserCloud from './locales/fr/browserCloud.json'
+import frDeepWater from './locales/fr/deepWater.json'
 import itApps from './locales/it/apps.json'
 import itBrowserCloud from './locales/it/browserCloud.json'
+import itDeepWater from './locales/it/deepWater.json'
 import esApps from './locales/es/apps.json'
 import esBrowserCloud from './locales/es/browserCloud.json'
+import esDeepWater from './locales/es/deepWater.json'
 import enUSAccountMenu from './locales/en-US/accountMenu.json'
 import enUSShell from './locales/en-US/shell.json'
 import enUSProjects from './locales/en-US/projects.json'
@@ -195,6 +202,7 @@ export const catalogs = {
     taskSets: enGBTaskSets,
     apps: enGBApps,
     browserCloud: enGBBrowserCloud,
+    deepWater: enGBDeepWater,
   },
   'en-US': {
     accountMenu: enUSAccountMenu,
@@ -221,6 +229,7 @@ export const catalogs = {
     taskSets: enUSTaskSets,
     apps: enUSApps,
     browserCloud: enUSBrowserCloud,
+    deepWater: enUSDeepWater,
   },
   'cs': {
     accountMenu: csAccountMenu,
@@ -247,6 +256,7 @@ export const catalogs = {
     taskSets: csTaskSets,
     apps: csApps,
     browserCloud: csBrowserCloud,
+    deepWater: csDeepWater,
   },
   'de': {
     accountMenu: deAccountMenu,
@@ -273,6 +283,7 @@ export const catalogs = {
     taskSets: deTaskSets,
     apps: deApps,
     browserCloud: deBrowserCloud,
+    deepWater: deDeepWater,
   },
   'fr': {
     accountMenu: frAccountMenu,
@@ -299,6 +310,7 @@ export const catalogs = {
     taskSets: frTaskSets,
     apps: frApps,
     browserCloud: frBrowserCloud,
+    deepWater: frDeepWater,
   },
   'it': {
     accountMenu: itAccountMenu,
@@ -325,6 +337,7 @@ export const catalogs = {
     taskSets: itTaskSets,
     apps: itApps,
     browserCloud: itBrowserCloud,
+    deepWater: itDeepWater,
   },
   'es': {
     accountMenu: esAccountMenu,
@@ -351,6 +364,7 @@ export const catalogs = {
     taskSets: esTaskSets,
     apps: esApps,
     browserCloud: esBrowserCloud,
+    deepWater: esDeepWater,
   },
 } satisfies Record<Language, Record<TranslationNamespace, unknown>>
 

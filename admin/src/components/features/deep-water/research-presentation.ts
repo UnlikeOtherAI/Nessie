@@ -1,5 +1,6 @@
 import type {
   DeepWaterBriefAnalysis,
+  DeepWaterBriefSettingKey,
   DeepWaterDeliveryBlockedReason,
   DeepWaterProgressPhase,
   DeepWaterReportKind,
@@ -8,6 +9,7 @@ import type {
   DeepWaterResearchRunViewStatus,
 } from '@nessie/schemas'
 import type { PillTone } from '../../primitives/Pill'
+import { deepWaterText } from './deep-water-text'
 
 /**
  * What a person reads about a DeepWater research, in one place, so the card,
@@ -16,14 +18,8 @@ import type { PillTone } from '../../primitives/Pill'
  * model, price or infrastructure name (nessie.md §7.2).
  */
 
-export const STATUS_LABEL: Record<DeepWaterResearchRunViewStatus, string> = {
-  cancelled: 'Cancelled',
-  completed: 'Finished',
-  drafting: 'Agreeing the brief',
-  failed: 'Didn’t finish',
-  running: 'Researching',
-  starting: 'Starting',
-}
+export const researchStatusLabel = (status: DeepWaterResearchRunViewStatus): string =>
+  deepWaterText(`status.${({ cancelled: 'cancelled', completed: 'finished', drafting: 'drafting', failed: 'failed', running: 'researching', starting: 'starting' })[status]}`)
 
 export const STATUS_TONE: Record<DeepWaterResearchRunViewStatus, PillTone> = {
   cancelled: 'muted',
@@ -40,7 +36,7 @@ export const isResearchFinished = (status: DeepWaterResearchRunViewStatus): bool
 
 /** The research's name: its title once DeepWater has written one, its question until then. */
 export const researchName = (run: Pick<DeepWaterResearchRunView, 'title' | 'topic'>): string =>
-  run.title?.trim() || run.topic.trim() || 'DeepWater research'
+  run.title?.trim() || run.topic.trim() || deepWaterText('run.defaultName')
 
 /**
  * The one line a drafting research carries under its name: who is agreeing the
@@ -51,10 +47,10 @@ export const researchStatusLine = (
   meUserId: string | null,
 ): string | null => {
   if (run.status !== 'drafting') return null
-  if (run.origin.kind === 'agent') return 'An agent is agreeing the brief with DeepWater.'
+  if (run.origin.kind === 'agent') return deepWaterText('status.agentAgreeing')
   return run.requestedByUserId === meUserId
-    ? 'You’re agreeing the brief with DeepWater.'
-    : 'The brief is being agreed with DeepWater.'
+    ? deepWaterText('status.youAgreeing')
+    : deepWaterText('status.briefAgreeing')
 }
 
 /**
@@ -74,45 +70,43 @@ export const researchListPage = (page: { count: number; hasMore: boolean; index:
   if (page.hasMore) {
     return {
       kind: 'nothing_here',
-      note: 'Nothing to show on this page. Older research may be further back — choose Next to keep looking.',
+      note: deepWaterText('list.nothingFirstPage'),
     }
   }
   if (page.index === 0) return { kind: 'no_research' }
-  return { kind: 'nothing_here', note: 'There’s no older research to show. Choose Previous to go back.' }
+  return { kind: 'nothing_here', note: deepWaterText('list.nothingOlder') }
 }
 
 /** "Continue the brief" for the requester still agreeing it; "View brief" for everyone else. */
 export const briefDoorwayLabel = (run: Pick<DeepWaterResearchRunView, 'status' | 'viewer'>): string =>
-  run.status === 'drafting' && run.viewer.canEdit ? 'Continue the brief' : 'View brief'
+  deepWaterText(run.status === 'drafting' && run.viewer.canEdit ? 'brief.continue' : 'brief.view')
 
 /**
  * "full report" only when DeepWater wrote the full report; a summary is always
  * called a summary, and an unknown kind is the neutral "report" (amendments N10).
  */
 export const reportNoun = (kind: DeepWaterReportKind | null): string =>
-  kind === 'full' ? 'full report' : kind === 'summary' ? 'research summary' : 'report'
+  deepWaterText(kind === 'full' ? 'report.full' : kind === 'summary' ? 'report.summary' : 'report.report')
 
 export const downloadReportLabel = (kind: DeepWaterReportKind | null): string =>
-  kind === 'summary' ? 'Download summary (.md)' : 'Download report (.md)'
+  deepWaterText(kind === 'summary' ? 'report.downloadSummary' : 'report.download')
 
 /** The one line a summary carries everywhere it is shown (card, reply, list). */
-export const SUMMARY_NOTE = 'Research summary (the full report could not be written)'
+export const SUMMARY_NOTE = deepWaterText('report.summaryNote')
 
 export const sourcesLabel = (count: number | null): string | null =>
-  count === null ? null : `${count} source${count === 1 ? '' : 's'}`
+  count === null ? null : deepWaterText('sources.count', { count })
 
 /**
  * Why a research's result could not be saved to Documents, and what to do
  * about it — said to the person who asked for it, whose remedy it is.
  */
 const BLOCKED_REASON_COPY_FOR_REQUESTER: Record<DeepWaterDeliveryBlockedReason, string> = {
-  knowledge_destination_unavailable:
-    'Its page in Documents was deleted or changed before the result could be saved. Retry import puts it back.',
-  ledger_unavailable: 'DeepWater couldn’t hand the report over just now. Retry import to try again.',
-  report_expired: 'The report is no longer available to import.',
-  report_malformed: 'The report couldn’t be read.',
-  requester_identity_changed:
-    'Your sign-in has changed since this research was asked for. Sign in again, then choose Retry.',
+  knowledge_destination_unavailable: deepWaterText('delivery.requester.destination'),
+  ledger_unavailable: deepWaterText('delivery.requester.unavailable'),
+  report_expired: deepWaterText('delivery.reportExpired'),
+  report_malformed: deepWaterText('delivery.reportUnreadable'),
+  requester_identity_changed: deepWaterText('delivery.requester.identityChanged'),
 }
 
 /**
@@ -121,12 +115,11 @@ const BLOCKED_REASON_COPY_FOR_REQUESTER: Record<DeepWaterDeliveryBlockedReason, 
  * requester's, so nobody else is told to do it.
  */
 const BLOCKED_REASON_COPY_FOR_OTHERS: Record<DeepWaterDeliveryBlockedReason, string> = {
-  knowledge_destination_unavailable:
-    'The result couldn’t be saved to Documents yet. The person who asked for it can retry.',
-  ledger_unavailable: 'The result couldn’t be saved to Documents yet. The person who asked for it can retry.',
-  report_expired: 'The report is no longer available to import.',
-  report_malformed: 'The report couldn’t be read.',
-  requester_identity_changed: 'This research is waiting for the person who asked for it to sign in again.',
+  knowledge_destination_unavailable: deepWaterText('delivery.others.destination'),
+  ledger_unavailable: deepWaterText('delivery.others.destination'),
+  report_expired: deepWaterText('delivery.reportExpired'),
+  report_malformed: deepWaterText('delivery.reportUnreadable'),
+  requester_identity_changed: deepWaterText('delivery.others.identityChanged'),
 }
 
 /** A blocked delivery, in the words for this viewer: the remedy for its requester, a plain account for anyone else. */
@@ -142,7 +135,7 @@ export const blockedReasonCopy = (
 
 /** The one remedy a retryable block names, as its button. */
 export const retryDeliveryLabel = (reason: DeepWaterDeliveryBlockedReason | null): string =>
-  reason === 'requester_identity_changed' ? 'Retry' : 'Retry import'
+  deepWaterText(reason === 'requester_identity_changed' ? 'delivery.retry' : 'delivery.retryImport')
 
 // ── Progress (amendments-streaming S2) ───────────────────────────────────────
 
@@ -151,63 +144,33 @@ export const retryDeliveryLabel = (reason: DeepWaterDeliveryBlockedReason | null
  * DeepWater's own note says what is happening inside the phase ("Finished
  * chapter 3 of 8"), so these name the stage and never repeat it.
  */
-const PROGRESS_PHASES: Record<DeepWaterProgressPhase, { label: string; step: number }> = {
-  scoping: { label: 'Planning', step: 1 },
-  gathering: { label: 'Reading sources', step: 2 },
-  synthesising: { label: 'Summarising', step: 3 },
-  verifying: { label: 'Checking', step: 4 },
-  writing_report: { label: 'Writing the report', step: 5 },
+const PROGRESS_PHASES: Record<DeepWaterProgressPhase, { key: string; step: number }> = {
+  scoping: { key: 'progress.planning', step: 1 },
+  gathering: { key: 'progress.readingSources', step: 2 },
+  synthesising: { key: 'progress.summarising', step: 3 },
+  verifying: { key: 'progress.checking', step: 4 },
+  writing_report: { key: 'progress.writingReport', step: 5 },
 }
 
 const PROGRESS_STEP_COUNT = Object.keys(PROGRESS_PHASES).length
 
 /** "Step 2 of 5: Reading sources". */
 export const progressHeadline = (phase: DeepWaterProgressPhase): string => {
-  const { label, step } = PROGRESS_PHASES[phase]
-  return `Step ${step} of ${PROGRESS_STEP_COUNT}: ${label}`
+  const { key, step } = PROGRESS_PHASES[phase]
+  return deepWaterText('progress.step', { step, total: PROGRESS_STEP_COUNT, phase: deepWaterText(key) })
 }
 
 export const sourcesFoundLabel = (count: number | null): string | null =>
-  count === null ? null : `${count} source${count === 1 ? '' : 's'} found`
+  count === null ? null : deepWaterText('sources.found', { count })
 
 // ── Settings (contract §3) ───────────────────────────────────────────────────
 
-export const DEPTH_OPTIONS = [
-  { description: 'A quick orientation.', label: 'Light', value: 'light' },
-  { description: 'A full report for most decisions.', label: 'Standard', value: 'standard' },
-  { description: 'Wider reading and more checking.', label: 'Deep', value: 'deep' },
-  { description: 'The broadest, most thorough research.', label: 'Heavy', value: 'heavy' },
-] as const
-
-export const CHAPTER_DEPTH_OPTIONS = [
-  { label: 'Brief', value: 'brief' },
-  { label: 'Standard', value: 'standard' },
-  { label: 'Detailed', value: 'detailed' },
-  { label: 'Exhaustive', value: 'exhaustive' },
-] as const
-
-export const SEARCH_QUALITY_OPTIONS = [
-  { label: 'Standard', value: 'standard' },
-  { label: 'Premium — reads more results for each search', value: 'premium' },
-] as const
-
-export const RECENCY_OPTIONS = [
-  { label: 'Any time', value: 'any' },
-  { label: 'The past day', value: 'day' },
-  { label: 'The past week', value: 'week' },
-  { label: 'The past month', value: 'month' },
-  { label: 'The past year', value: 'year' },
-] as const
-
+export const DEPTH_OPTIONS = ['light', 'standard', 'deep', 'heavy'] as const
+export const CHAPTER_DEPTH_OPTIONS = ['brief', 'standard', 'detailed', 'exhaustive'] as const
+export const SEARCH_QUALITY_OPTIONS = ['standard', 'premium'] as const
+export const RECENCY_OPTIONS = ['any', 'day', 'week', 'month', 'year'] as const
 export const WRITING_STYLE_OPTIONS = [
-  { label: 'Standard', value: 'standard' },
-  { label: 'Scientific', value: 'scientific' },
-  { label: 'Literary', value: 'literary' },
-  { label: 'News weekly', value: 'newsweekly' },
-  { label: 'Plain', value: 'plain' },
-  { label: 'Narrative', value: 'narrative' },
-  { label: 'Explanatory', value: 'explanatory' },
-  { label: 'Executive', value: 'executive' },
+  'standard', 'scientific', 'literary', 'newsweekly', 'plain', 'narrative', 'explanatory', 'executive',
 ] as const
 
 export const SETTING_LABEL = {
@@ -220,34 +183,38 @@ export const SETTING_LABEL = {
   writingStyle: 'Writing style',
 } as const
 
-const optionLabel = (options: readonly { label: string; value: string }[], value: string): string =>
-  options.find((option) => option.value === value)?.label ?? value
+export const depthLabel = (value: string): string =>
+  ['light', 'standard', 'deep', 'heavy'].includes(value) ? deepWaterText(`settings.depthOptions.${value}.label`) : value
 
-export const depthLabel = (value: string): string => optionLabel(DEPTH_OPTIONS, value)
+const settingKey = (key: DeepWaterBriefSettingKey): string => `settings.${key}`
+export const settingLabel = (key: DeepWaterBriefSettingKey): string => deepWaterText(settingKey(key))
+export const depthOptionLabel = (value: string): string => deepWaterText(`settings.depthOptions.${value}.label`)
+export const depthOptionDescription = (value: string): string => deepWaterText(`settings.depthOptions.${value}.description`)
+export const chapterDepthOptionLabel = (value: string): string => deepWaterText(`settings.chapterDepthOptions.${value}`)
+export const searchQualityOptionLabel = (value: string): string => deepWaterText(`settings.searchQualityOptions.${value}`)
+export const recencyOptionLabel = (value: string): string => deepWaterText(`settings.recencyOptions.${value}`)
+export const writingStyleOptionLabel = (value: string): string => deepWaterText(`settings.writingStyleOptions.${value}`)
+export const suggestedDepthLabel = (value: string): string => deepWaterText(`settings.depthOptions.${value}.label`)
 
-let languageNames: Intl.DisplayNames | null | undefined
+const languageNames = new Map<string, Intl.DisplayNames | null>()
 
 /** A language's English name ("Czech") from its ISO 639-1 code; the code where the runtime has none. */
-export const languageName = (code: string): string => {
-  if (languageNames === undefined) {
+export const languageName = (code: string, locale = 'en-GB'): string => {
+  if (!languageNames.has(locale)) {
     try {
-      languageNames = new Intl.DisplayNames(['en-GB'], { type: 'language' })
+      languageNames.set(locale, new Intl.DisplayNames([locale], { type: 'language' }))
     } catch {
-      languageNames = null
+      languageNames.set(locale, null)
     }
   }
-  return languageNames?.of(code) ?? code
+  return languageNames.get(locale)?.of(code) ?? code
 }
 
-export const sourceLanguagesLabel = (codes: readonly string[]): string =>
-  codes.length === 0 ? 'Any language' : codes.map(languageName).join(', ')
+export const sourceLanguagesLabel = (codes: readonly string[], locale = 'en-GB'): string =>
+  codes.length === 0 ? deepWaterText('settings.anyLanguage') : codes.map((code) => languageName(code, locale)).join(', ')
 
-export const COMPLEXITY_LABEL: Record<DeepWaterBriefAnalysis['complexity'], string> = {
-  high: 'High',
-  low: 'Low',
-  medium: 'Medium',
-  very_high: 'Very high',
-}
+export const complexityLabel = (value: DeepWaterBriefAnalysis['complexity']): string =>
+  deepWaterText(`settings.complexity.${value}`)
 
 // ── Readiness (nessie.md §7.1) ───────────────────────────────────────────────
 
@@ -273,31 +240,30 @@ export const readinessCopy = (
     case 'team_off':
       return {
         message: viewerIsOwner
-          ? 'DeepWater is off for this team. Turn it on to start research from any conversation.'
-          : 'DeepWater is off for this team. Ask a team owner to turn it on.',
-        reason: 'it’s off for this team',
-        title: 'DeepWater is off',
+          ? deepWaterText('status.readiness.teamOffOwner')
+          : deepWaterText('status.readiness.teamOffMember'),
+        reason: deepWaterText('status.readiness.teamOffReason'),
+        title: deepWaterText('status.readiness.teamOffTitle'),
       }
     case 'contract_outdated':
       return {
         message: viewerIsOwner
-          ? 'DeepWater needs updating for this team before research can start. Updating takes a moment.'
-          : 'DeepWater needs updating for this team. Ask a team owner to update it.',
-        reason: 'it needs updating for this team',
-        title: 'DeepWater needs updating',
+          ? deepWaterText('status.readiness.updateOwner')
+          : deepWaterText('status.readiness.updateMember'),
+        reason: deepWaterText('status.readiness.updateReason'),
+        title: deepWaterText('status.readiness.updateTitle'),
       }
     case 'account_not_linked':
       return {
-        message: 'Your sign-in isn’t linked to your organisation’s account for this team. '
-          + 'Sign in again with your organisation account to start research.',
-        reason: 'sign in again to use it',
-        title: 'Sign in to use DeepWater',
+        message: deepWaterText('status.readiness.accountNotLinkedMessage'),
+        reason: deepWaterText('status.readiness.accountNotLinkedReason'),
+        title: deepWaterText('status.readiness.accountNotLinkedTitle'),
       }
     case 'unavailable':
       return {
-        message: 'DeepWater can’t be reached for this team right now. Try again in a little while.',
-        reason: 'it isn’t available right now',
-        title: 'DeepWater isn’t available',
+        message: deepWaterText('status.readiness.unavailableMessage'),
+        reason: deepWaterText('status.readiness.unavailableReason'),
+        title: deepWaterText('status.readiness.unavailableTitle'),
       }
     default: {
       // The verdict is read through its schema (`useDeepWaterReadiness`), so a
@@ -310,8 +276,8 @@ export const readinessCopy = (
 
 /** What a doorway says when the verdict could not be read: never a guess at why. */
 export const READINESS_UNREAD_COPY = {
-  message: 'Whether DeepWater can research for this team couldn’t be checked just now.',
-  title: 'DeepWater’s status couldn’t be loaded',
+  message: deepWaterText('status.readiness.unreadMessage'),
+  title: deepWaterText('status.readiness.unreadTitle'),
 } as const
 
 /**
@@ -324,8 +290,8 @@ export const researchButtonTitle = (
   viewerIsOwner: boolean,
 ): string =>
   state === null || state === 'ready'
-    ? 'Research with DeepWater'
-    : `Research with DeepWater — ${readinessCopy(state, viewerIsOwner).reason}`
+    ? deepWaterText('status.buttonTitle')
+    : deepWaterText('status.buttonTitleReason', { reason: readinessCopy(state, viewerIsOwner).reason })
 
 // ── Time ─────────────────────────────────────────────────────────────────────
 
@@ -340,8 +306,8 @@ export const formatElapsed = (ms: number): string => {
   return `${seconds}s`
 }
 
-export const formatResearchDate = (value: string): string =>
-  new Intl.DateTimeFormat('en-GB', {
+export const formatResearchDate = (value: string, locale = 'en-GB'): string =>
+  new Intl.DateTimeFormat(locale, {
     day: 'numeric',
     hour: 'numeric',
     minute: '2-digit',
