@@ -120,8 +120,8 @@ export const PREWARM_REGISTRY: PrewarmEntry[] = [
     },
   },
   {
-    // Project sections and a board's own settings all read the same small
-    // board directory before rendering their first decision.
+    // Project sections and a board's own settings all read the project's
+    // small list of boards before rendering their first decision.
     pattern: new RegExp(
       '^/projects/([^/]+)(?:/(?:board|backlog|insights|docs|settings|boards/[^/]+/settings))?$',
     ),

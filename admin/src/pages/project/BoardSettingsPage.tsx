@@ -213,6 +213,13 @@ export const BoardSettingsPage = () => {
 
   if (!projectId) return null
 
+  // Reached from Settings › Boards, the board's Configure menu and a new
+  // board, so Back is the reader's real predecessor (`parent: 'origin'`): the
+  // resolver's label names Settings when that is where it goes, and says only
+  // "Back" for anywhere else. A cold link falls back to the board list.
+  const routeBack = navigation?.resolveBackAction()
+  const backLabel = routeBack?.kind === 'route' ? routeBack.label : 'Back to Settings'
+
   return (
     <section className="flex h-full min-h-0 flex-col">
       <ProjectPageHeader
@@ -224,10 +231,7 @@ export const BoardSettingsPage = () => {
           primary: true,
           priority: 100,
         }] : []}
-        // Reached from Settings › Boards, the board's Configure menu and a new
-        // board, so Back is the reader's real predecessor (`parent: 'origin'`)
-        // and only a cold link falls back to the board list.
-        backLabel="Back"
+        backLabel={backLabel}
         onBack={() => navigation?.back({ fallback: projectSettingsPath(projectId, 'boards') })}
         project={project}
         subtitle={project?.name}
