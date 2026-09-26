@@ -6,10 +6,11 @@ import { executorGroupStatus } from '../src/facades/executors/status'
 import { unionActivityScopes } from '../src/facades/agents/activity-socket'
 
 test('executor menu status distinguishes empty, all online, mixed, and all unavailable', () => {
+  assert.equal(executorGroupStatus([]).kind, 'none')
   assert.equal(executorGroupStatus([]).token, '--tx3')
-  assert.equal(executorGroupStatus([{ status: 'online' }]).token, '--success')
-  assert.equal(executorGroupStatus([{ status: 'online' }, { status: 'paused' }]).token, '--warning')
-  assert.equal(executorGroupStatus([{ status: 'offline' }, { status: 'revoked' }]).token, '--danger')
+  assert.deepEqual(executorGroupStatus([{ status: 'online' }]), { kind: 'allOnline', token: '--success' })
+  assert.deepEqual(executorGroupStatus([{ status: 'online' }, { status: 'paused' }]), { kind: 'someOffline', token: '--warning' })
+  assert.deepEqual(executorGroupStatus([{ status: 'offline' }, { status: 'revoked' }]), { kind: 'allOffline', token: '--danger' })
 })
 
 test('delayed presence cannot overwrite a newer heartbeat and null fields are cleared', () => {
