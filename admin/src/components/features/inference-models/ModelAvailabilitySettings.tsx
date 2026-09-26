@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 
 import { DeploymentModelsTable, pairId } from './DeploymentModelsTable'
+import { ModelAgentsDialog } from './ModelAgentsDialog'
 import { FormError, FormSuccess } from '../../shared/FormActions'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
 import { Input } from '../../shared/FormControls'
@@ -105,6 +106,9 @@ export const ModelAvailabilitySettings = ({
   const [pendingPair, setPendingPair] = useState<string | null>(null)
   const [testingPair, setTestingPair] = useState<string | null>(null)
   const [testResults, setTestResults] = useState<Record<string, TestOutcome>>({})
+  // The row whose agents are open. A dialog over the page, not an address: it
+  // answers "who still runs on this?" in place, and each agent opens its page.
+  const [agentsOf, setAgentsOf] = useState<DeploymentModelRecord | null>(null)
 
   const [searchParams, setSearchParams] = useSearchParams()
   const modelFilter = searchParams.get('model') ?? ''
@@ -306,6 +310,7 @@ export const ModelAvailabilitySettings = ({
           }
           isLoading={catalog.query.isLoading}
           models={catalog.items}
+          onShowAgents={setAgentsOf}
           onTest={onTest}
           onToggle={onToggle}
           pendingPair={pendingPair}
@@ -330,6 +335,7 @@ export const ModelAvailabilitySettings = ({
         pending={setBulkEnabled.isPending}
         title={`${bulkAction === 'disable' ? 'Disable' : 'Enable'} every matching model?`}
       />
+      <ModelAgentsDialog model={agentsOf} onClose={() => setAgentsOf(null)} teamId={teamId ?? null} />
     </SettingsPanel>
   )
 }
