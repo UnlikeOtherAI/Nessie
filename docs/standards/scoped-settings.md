@@ -43,7 +43,12 @@ uses for the rest: `AGENTS.md` carries the one-line invariant and points here;
   fall-back to the organisation or the working team; and when the
   organisation is not the viewer's, the team they land on is written into the
   address before anything is shown, so a write always targets a scope the
-  address names. A team's page never re-implements a setting: its Overrides
+  address names. People reads one route at both scopes (`GET /api/people`,
+  the people read model in [team-model.md](team-model.md)), which answers for
+  the team the address names, so its team scopes are every team for the
+  organisation's administrators and the viewer's own teams for anybody else —
+  never only the team the session is working in — and each roster action sends
+  that team as `?team=`. A team's page never re-implements a setting: its Overrides
   tab reads each value at the team level and shows where it comes from and who
   locked it as chips — "Set by organisation", "Set by this team", "Locked by
   organisation", "Locked by this team", from the same `setAtScope` /
