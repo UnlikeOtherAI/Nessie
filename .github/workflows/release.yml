@@ -224,8 +224,8 @@ jobs:
 
       - uses: ./.github/actions/setup-apple-signing
 
-      - name: Install native project generator
-        run: brew install xcodegen
+      - name: Install native build tools
+        run: brew install xcodegen swiftlint
 
       - name: Build the executor inputs
         run: |

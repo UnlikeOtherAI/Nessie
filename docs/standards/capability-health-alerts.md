@@ -80,3 +80,16 @@ restated there:
   doorway is the exact run in the Failed runs surface
   (`/admin/automations?tab=workflows&failedRuns=1&run=<id>`), which is safe to open cold and
   does not depend on a registered device.
+
+- **Admin › Overview is the standing doorway beside the bell** (`/admin/overview`,
+  `GET /api/admin/overview`). An alert fires once per transition; the Overview
+  counts what is *still* broken whenever an administrator looks: schedules in
+  `error` or `needs_reauthorization` (the owner's, as the trigger list — one
+  opens its own page), tickets held because the computers a trigger's standing
+  access binds are offline (`machine_offline`, `queued_machines_offline`, each
+  opening that trigger's `#machine-access`), a team's shared mailboxes in
+  `needs_reauthorization`, the company cloud browser in `needs_attention`, and
+  automatic team access rules in `needs_reauthorization`. Each item keeps the
+  gate of the page it opens, counts only, and is absent when there is nothing
+  to decide; a sign-in provider that could not be asked is named rather than
+  read as "all clear" (`services/admin-overview.ts`).
