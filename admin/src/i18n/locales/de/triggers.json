@@ -1,0 +1,61 @@
+{
+  "types": {
+    "all": "Alle Typen",
+    "manual": "Manuell",
+    "schedule": "Zeitplan",
+    "interval": "Intervall",
+    "webhook": "Webhook",
+    "event": "Ereignis",
+    "ticketChange": "Ticketänderung",
+    "documentChange": "Dokumentänderung"
+  },
+  "status": {
+    "all": "Alle",
+    "active": "Aktiv",
+    "paused": "Pausiert",
+    "error": "Fehler",
+    "needsReauthorization": "Erneute Autorisierung nötig"
+  },
+  "list": {
+    "new": "Neuer Auslöser",
+    "agents": "Agenten",
+    "description": "Was einen Agenten oder Workflow ohne Anfrage startet: Zeitplan, wiederkehrendes Intervall, eingehender Webhook oder Systemereignis.",
+    "filterByStatus": "Nach Status filtern",
+    "title": "Auslöser",
+    "search": "Auslöser suchen",
+    "searchPlaceholder": "Auslöser suchen…",
+    "filterByType": "Nach Typ filtern",
+    "empty": "Noch keine Auslöser. Erstellen Sie einen, um einen Agenten oder Workflow automatisch zu starten.",
+    "noMatches": "Keine Auslöser entsprechen den aktuellen Filtern.",
+    "noTriggers": "Keine Auslöser",
+    "range": "{{start}}–{{end}} von {{total}}"
+  },
+  "detail": {
+    "back": "Zurück zu Auslösern",
+    "trigger": "Auslöser",
+    "notFound": "Dieser Auslöser wurde nicht gefunden. Vielleicht wurde er gelöscht.",
+    "loadFailed": "Auslöser konnten nicht geladen werden.",
+    "accessDenied": "Dieser Auslöser konnte nicht geöffnet werden. Nur Eigentümer und die Person, die ihn eingerichtet hat, dürfen ihn öffnen.",
+    "loading": "Auslöser wird geladen…",
+    "reauthorizeFailed": "Zeitplan konnte nicht erneut autorisiert werden.",
+    "fireFailed": "Auslöser konnte nicht gestartet werden.",
+    "deleteFailed": "Auslöser konnte nicht gelöscht werden.",
+    "deleteBlocked": "Dieser Auslöser hat eine Zustellhistorie und kann nicht gelöscht werden. Pausieren Sie ihn stattdessen.",
+    "resumeFailed": "Zeitplan konnte nicht fortgesetzt werden.",
+    "deleting": "Wird gelöscht…",
+    "delete": "Auslöser löschen",
+    "edit": "Bearbeiten",
+    "resume": "Fortsetzen",
+    "pause": "Pausieren",
+    "reauthorizing": "Erneute Autorisierung…",
+    "reauthorize": "Erneut autorisieren",
+    "firing": "Wird gestartet…",
+    "runNow": "Jetzt starten",
+    "readOnly": "Nur ein Organisationseigentümer kann diesen Auslöser ändern. Den Maschinenzugriff können Sie unten einrichten.",
+    "stopped": "Dieser Zeitplan wurde angehalten",
+    "takeOver": "Übernehmen und erneut autorisieren",
+    "fired": "Auslöser gestartet — der Lauf erscheint unten unter den letzten Zustellungen.",
+    "deleteWarning": "Das Löschen eines Auslösers kann nicht rückgängig gemacht werden. Ein Auslöser mit Zustellhistorie kann nicht gelöscht werden; pausieren Sie ihn stattdessen.",
+    "deleteTitle": "Diesen Auslöser löschen?"
+  }
+}

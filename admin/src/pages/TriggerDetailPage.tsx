@@ -1,5 +1,6 @@
 import { faTrash } from '@fortawesome/free-solid-svg-icons'
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router-dom'
 import { TriggerDetail } from '../components/features/triggers/TriggerDetail'
 import { TriggerEditorDialog } from '../components/features/triggers/TriggerEditorDialog'
@@ -45,6 +46,7 @@ import {
  * controls and no editor.
  */
 export const TriggerDetailPage = () => {
+  const { t } = useTranslation('triggers')
   const navigate = useNavigate()
   const { triggerId } = useParams<{ triggerId?: string }>()
   const isOwner = useIsOwner()
@@ -75,21 +77,31 @@ export const TriggerDetailPage = () => {
   }, [triggerId])
 
   const backToList = () => void navigate('/agents/triggers')
+  const statusLabels = {
+    active: t('status.active'),
+    paused: t('status.paused'),
+    error: t('status.error'),
+    needs_reauthorization: t('status.needsReauthorization'),
+  }
 
   if (!trigger) {
     // The header is rendered here too: loading, failure and not-found are
     // states of this screen, and a phone with no header has no Back at all.
     return (
       <div className="flex h-full min-h-0 flex-col">
-        <ScreenHeader backLabel="Back to Triggers" onBack={backToList} title="Trigger" />
+        <ScreenHeader
+          backLabel={t('detail.back')}
+          onBack={backToList}
+          title={t('detail.trigger')}
+        />
         <QueryState
           className="flex flex-1 items-center justify-center"
-          emptyLabel="This trigger could not be found. It may have been deleted."
+          emptyLabel={t('detail.notFound')}
           errorLabel={isOwner
-            ? 'Triggers could not be loaded.'
-            : 'This trigger could not be opened. Only owners and the person who set it up can open it.'}
+            ? t('detail.loadFailed')
+            : t('detail.accessDenied')}
           isEmpty
-          loadingLabel="Loading trigger…"
+          loadingLabel={t('detail.loading')}
           query={isOwner ? triggersQuery : triggerQuery}
         >
           {() => null}
@@ -119,7 +131,7 @@ export const TriggerDetailPage = () => {
       {
         onError: (error) =>
           setActionError(
-            error instanceof Error ? error.message : 'Failed to reauthorize this schedule.',
+            error instanceof Error ? error.message : t('detail.reauthorizeFailed'),
           ),
       },
     )
@@ -135,7 +147,7 @@ export const TriggerDetailPage = () => {
       },
       {
         onError: (error) =>
-          setActionError(error instanceof Error ? error.message : 'Failed to fire trigger.'),
+          setActionError(error instanceof Error ? error.message : t('detail.fireFailed')),
       },
     )
   }
@@ -146,10 +158,10 @@ export const TriggerDetailPage = () => {
       onSuccess: () => backToList(),
       onError: (error) => {
         setConfirmDeleteOpen(false)
-        const message = error instanceof Error ? error.message : 'Failed to delete trigger.'
+        const message = error instanceof Error ? error.message : t('detail.deleteFailed')
         setActionError(
           message.includes('TRIGGER_DELETE_BLOCKED') || message.includes('409')
-            ? 'This trigger has delivery history and cannot be deleted. Pause it instead.'
+            ? t('detail.deleteBlocked')
             : message,
         )
       },
@@ -160,7 +172,7 @@ export const TriggerDetailPage = () => {
     setActionError(null)
     resumeTrigger.mutate(trigger.id, {
       onError: (error) =>
-        setActionError(error instanceof Error ? error.message : 'Failed to resume this schedule.'),
+        setActionError(error instanceof Error ? error.message : t('detail.resumeFailed')),
     })
   }
 
@@ -169,27 +181,27 @@ export const TriggerDetailPage = () => {
     {
       icon: faTrash,
       id: 'delete-trigger',
-      label: deleteTrigger.isPending ? 'Deleting…' : 'Delete trigger',
+      label: deleteTrigger.isPending ? t('detail.deleting') : t('detail.delete'),
       onSelect: () => setConfirmDeleteOpen(true),
       priority: 10,
     },
     {
       id: 'edit-trigger',
-      label: 'Edit',
+      label: t('detail.edit'),
       onSelect: () => setEditorOpen(true),
       priority: 40,
     },
     ...(trigger.status === 'paused' || trigger.status === 'error'
       ? [{
         id: 'resume-trigger',
-        label: 'Resume',
+        label: t('detail.resume'),
         onSelect: resume,
         priority: 60,
       } satisfies PageHeaderAction]
       : trigger.status === 'active'
         ? [{
         id: 'pause-trigger',
-        label: 'Pause',
+        label: t('detail.pause'),
         onSelect: () => pauseTrigger.mutate(trigger.id),
         priority: 60,
         } satisfies PageHeaderAction]
@@ -197,14 +209,15 @@ export const TriggerDetailPage = () => {
     ...(trigger.status === 'needs_reauthorization'
       ? [{
         id: 'reauthorize-trigger',
-        label: reauthorizeTrigger.isPending ? 'Reauthorizing…' : 'Reauthorize',
+        label: reauthorizeTrigger.isPending
+          ? t('detail.reauthorizing') : t('detail.reauthorize'),
         onSelect: () => reauthorize(),
         priority: 80,
       } satisfies PageHeaderAction]
       : []),
     ...(canRunTriggerNow(trigger) ? [{
       id: 'fire-trigger',
-      label: fireTrigger.isPending ? 'Firing…' : 'Run now',
+      label: fireTrigger.isPending ? t('detail.firing') : t('detail.runNow'),
       onSelect: fire,
       primary: true,
       priority: 100,
@@ -215,13 +228,13 @@ export const TriggerDetailPage = () => {
     <div className="flex h-full min-h-0 flex-col">
       <ScreenHeader
         actions={actions}
-        backLabel="Back to Triggers"
-        eyebrow="Triggers"
+        backLabel={t('detail.back')}
+        eyebrow={t('list.title')}
         onBack={backToList}
         subtitle={
           <div className="flex flex-wrap items-center gap-2">
             <Pill height="control" tone={getTriggerTone(trigger.status)} uppercase={false}>
-              {trigger.status}
+              {statusLabels[trigger.status]}
             </Pill>
             <p className="text-sm text-[color:var(--tx3)]">{getTriggerTypeLabel(trigger)}</p>
           </div>
@@ -233,7 +246,7 @@ export const TriggerDetailPage = () => {
         <div className="grid gap-4">
           {!isOwner ? (
             <p className="max-w-3xl text-sm text-[color:var(--tx3)]" data-testid="trigger-read-only">
-              Only an organisation owner can change this trigger. You can set up its machine access below.
+              {t('detail.readOnly')}
             </p>
           ) : null}
           {healthMessage ? (
@@ -242,7 +255,7 @@ export const TriggerDetailPage = () => {
               role="status"
             >
               <div className="text-sm font-medium text-[color:var(--danger-text)]">
-                This schedule has stopped
+                {t('detail.stopped')}
               </div>
               <p className="mt-1 text-sm text-[color:var(--tx2)]">{healthMessage}</p>
               {needsTakeOver ? (
@@ -252,7 +265,7 @@ export const TriggerDetailPage = () => {
                   onClick={() => reauthorize(true)}
                   type="button"
                 >
-                  Take over and reauthorize
+                  {t('detail.takeOver')}
                 </button>
               ) : null}
             </div>
@@ -260,7 +273,7 @@ export const TriggerDetailPage = () => {
 
           {fireTrigger.isSuccess && !fireTrigger.isPending ? (
             <Notice className="max-w-3xl" radius="lg" size="sm" tone="success">
-              Trigger fired — the run appears under recent deliveries below.
+              {t('detail.fired')}
             </Notice>
           ) : null}
           {actionError ? (
@@ -302,14 +315,14 @@ export const TriggerDetailPage = () => {
           />
 
           <ConfirmDialog
-            body="Deleting a trigger cannot be undone. It refuses when the trigger has delivery history — pause it instead."
-            confirmLabel="Delete trigger"
+            body={t('detail.deleteWarning')}
+            confirmLabel={t('detail.delete')}
             destructive
             onCancel={() => setConfirmDeleteOpen(false)}
             onConfirm={remove}
             open={confirmDeleteOpen}
             pending={deleteTrigger.isPending}
-            title="Delete this trigger?"
+            title={t('detail.deleteTitle')}
           />
         </>
       ) : null}

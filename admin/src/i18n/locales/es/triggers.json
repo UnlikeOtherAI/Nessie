@@ -1,0 +1,61 @@
+{
+  "types": {
+    "all": "Todos los tipos",
+    "manual": "Manual",
+    "schedule": "Programación",
+    "interval": "Intervalo",
+    "webhook": "Webhook",
+    "event": "Evento",
+    "ticketChange": "Cambio de ticket",
+    "documentChange": "Cambio de documento"
+  },
+  "status": {
+    "all": "Todos",
+    "active": "Activo",
+    "paused": "Pausado",
+    "error": "Error",
+    "needsReauthorization": "Requiere nueva autorización"
+  },
+  "list": {
+    "new": "Nuevo activador",
+    "agents": "Agentes",
+    "description": "Qué activa a un agente o flujo sin una petición: horario, intervalo repetido, webhook entrante o evento del sistema.",
+    "filterByStatus": "Filtrar por estado",
+    "title": "Activadores",
+    "search": "Buscar activadores",
+    "searchPlaceholder": "Buscar activadores…",
+    "filterByType": "Filtrar por tipo",
+    "empty": "Todavía no hay activadores. Crea uno para activar automáticamente un agente o flujo.",
+    "noMatches": "Ningún activador coincide con los filtros actuales.",
+    "noTriggers": "Sin activadores",
+    "range": "{{start}}–{{end}} de {{total}}"
+  },
+  "detail": {
+    "back": "Volver a activadores",
+    "trigger": "Activador",
+    "notFound": "No se encontró este activador. Puede que se haya eliminado.",
+    "loadFailed": "No se pudieron cargar los activadores.",
+    "accessDenied": "No se pudo abrir este activador. Solo los propietarios y quien lo configuró pueden abrirlo.",
+    "loading": "Cargando activador…",
+    "reauthorizeFailed": "No se pudo volver a autorizar esta programación.",
+    "fireFailed": "No se pudo ejecutar el activador.",
+    "deleteFailed": "No se pudo eliminar el activador.",
+    "deleteBlocked": "Este activador tiene un historial de entregas y no se puede eliminar. Páusalo.",
+    "resumeFailed": "No se pudo reanudar esta programación.",
+    "deleting": "Eliminando…",
+    "delete": "Eliminar activador",
+    "edit": "Editar",
+    "resume": "Reanudar",
+    "pause": "Pausar",
+    "reauthorizing": "Reautorizando…",
+    "reauthorize": "Reautorizar",
+    "firing": "Activando…",
+    "runNow": "Ejecutar ahora",
+    "readOnly": "Solo un propietario de la organización puede cambiar este activador. Puedes configurar su acceso a máquinas abajo.",
+    "stopped": "Esta programación se ha detenido",
+    "takeOver": "Tomar el control y reautorizar",
+    "fired": "Activador ejecutado: la ejecución aparece entre las entregas recientes.",
+    "deleteWarning": "Eliminar un activador es definitivo. Si tiene historial de entregas, no se puede eliminar; páusalo.",
+    "deleteTitle": "¿Eliminar este activador?"
+  }
+}

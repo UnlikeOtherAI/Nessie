@@ -1,0 +1,61 @@
+{
+  "types": {
+    "all": "All types",
+    "manual": "Manual",
+    "schedule": "Schedule",
+    "interval": "Interval",
+    "webhook": "Webhook",
+    "event": "Event",
+    "ticketChange": "Ticket change",
+    "documentChange": "Document change"
+  },
+  "status": {
+    "all": "All",
+    "active": "Active",
+    "paused": "Paused",
+    "error": "Error",
+    "needsReauthorization": "Needs reauthorization"
+  },
+  "list": {
+    "new": "New trigger",
+    "agents": "Agents",
+    "description": "What wakes an agent or workflow without anybody asking: a schedule, repeating interval, incoming webhook, or system event.",
+    "filterByStatus": "Filter by status",
+    "title": "Triggers",
+    "search": "Search triggers",
+    "searchPlaceholder": "Search triggers…",
+    "filterByType": "Filter by type",
+    "empty": "No triggers yet. Create one to wake an agent or workflow automatically.",
+    "noMatches": "No triggers match the current filters.",
+    "noTriggers": "No triggers",
+    "range": "{{start}}–{{end}} of {{total}}"
+  },
+  "detail": {
+    "back": "Back to Triggers",
+    "trigger": "Trigger",
+    "notFound": "This trigger could not be found. It may have been deleted.",
+    "loadFailed": "Triggers could not be loaded.",
+    "accessDenied": "This trigger could not be opened. Only owners and the person who set it up can open it.",
+    "loading": "Loading trigger…",
+    "reauthorizeFailed": "Failed to reauthorize this schedule.",
+    "fireFailed": "Failed to fire trigger.",
+    "deleteFailed": "Failed to delete trigger.",
+    "deleteBlocked": "This trigger has delivery history and cannot be deleted. Pause it instead.",
+    "resumeFailed": "Failed to resume this schedule.",
+    "deleting": "Deleting…",
+    "delete": "Delete trigger",
+    "edit": "Edit",
+    "resume": "Resume",
+    "pause": "Pause",
+    "reauthorizing": "Reauthorizing…",
+    "reauthorize": "Reauthorize",
+    "firing": "Firing…",
+    "runNow": "Run now",
+    "readOnly": "Only an organization owner can change this trigger. You can set up its machine access below.",
+    "stopped": "This schedule has stopped",
+    "takeOver": "Take over and reauthorize",
+    "fired": "Trigger fired — the run appears under recent deliveries below.",
+    "deleteWarning": "Deleting a trigger cannot be undone. A trigger with delivery history cannot be deleted; pause it instead.",
+    "deleteTitle": "Delete this trigger?"
+  }
+}
