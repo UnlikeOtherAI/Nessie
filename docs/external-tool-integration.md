@@ -308,7 +308,7 @@ rights through the same `@nessie/mcp-manage` helpers as the routes):
 | `connector_install` | Install from catalog id, or register + install from url/transport/auth; owners/admins may target `organization`/`team`/`channel` scope; OAuth connectors get their sign-in link minted immediately |
 | `connector_authorize` | Mint an OAuth sign-in link for the user to open in their browser (dynamic discovery + registration under the hood) |
 | `connector_test` | Probe + project tools with the acting user's credential, report discovered tool names |
-| `connector_set_secret` | Store a chat-provided credential encrypted (never echoed; redacted from tool summaries) and re-test |
+| `card_post` with `connector_credential` | Open the existing masked credential form for the exact instance; test after submission. Keys never enter model context. |
 | `connector_uninstall` | Remove a manageable instance + its registry entries |
 
 **Admin locking.** Owners/admins can lock a catalog entry
@@ -713,7 +713,7 @@ launcher run only.
   creates the per-user account link. A missing UOA link fails DeepWater closed.
   Webhook callback signing secrets are separate per-app credentials and are
   never accepted as the outbound Ledger app API key.
-  The generic secret REST route and PA `connector_set_secret` refuse managed
+  The generic secret REST route and connector credential cards refuse managed
   DeepWater instances. Generic instance test, refresh, healthcheck, and delete
   operations fail with `MCP_INSTANCE_MANAGED_BY_INTEGRATION`; PA probe and
   uninstall operations explain the same ownership rule. The Integrations team
@@ -1180,13 +1180,14 @@ Same principle. The MCP server instance has a `credential_ref`. When the executi
 API, dispatch in the worker), via `createMcpSecretResolver` in
 `@nessie/mcp-manage`: refs starting `secret_` resolve from the encrypted
 Postgres store (AES-256-GCM under the deployment auth secret — OAuth token
-bundles use `secret_oauth_*`, user/assistant-provided keys `secret_mcp_*`),
+bundles use `secret_oauth_*`, user-provided keys `secret_mcp_*`),
 anything else falls back to the env-var convention. Header application is also
 shared (`applyAuthSecretToTransport`): `bearer`/`oauth2` → `Authorization:
 Bearer …`, `api_key` → the catalog entry's configured header name + value
 prefix. User-provided secrets enter through `POST
-/api/mcp/instances/:id/secret` (admin UI) or the PA's `connector_set_secret`
-tool — one shared implementation (`storeInstanceSecret`): own user-scope
+/api/mcp/instances/:id/secret` (Apps settings) or a masked agent-card secret
+block with a `connector_credential` destination. The legacy `connector_set_secret`
+model tool is removed. Both secure entry points call `storeInstanceSecret`: own user-scope
 instance → the instance credential; shared instance + manage rights +
 `shared: true` → the shared default only when the catalog's `authMethod` and
 `authConfig` validate an `api_key`; otherwise a per-user override. A shared

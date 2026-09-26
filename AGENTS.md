@@ -121,7 +121,7 @@ It is the only way, and adding a second one is the defect Rule zero names.
 
 ## Build (production / CI)
 
-- Executor CLI packages, Homebrew app casks and WinGet manifests follow [package distribution](docs/releasing-executor-packages.md); build candidates separately from publication.
+- Executor CLI packages, Homebrew app casks and WinGet manifests follow [package distribution](docs/releasing-executor-packages.md), including container checkout trust; build candidates separately from publication.
 
 
 - `pnpm --filter @nessie/admin build` produces the static admin bundle
@@ -505,7 +505,8 @@ when one changes, the same turn updates it, not this section.
   before writing code here.
 - **MCP connector management and external-agent products.** Catalog, instances,
   probe, projection, credentials, secret store, library, discovery and OAuth
-  live in `@nessie/mcp-manage` and are never forked.
+  live in `@nessie/mcp-manage` and are never forked; PA setup guides and schemas
+  load on demand, and credentials enter through secure forms.
   Read [`docs/standards/mcp-connectors.md`](docs/standards/mcp-connectors.md)
   before writing code here.
 - **DeepWater — default OFF, explicit per-agent grant, always via Ledger.**
@@ -668,3 +669,7 @@ before writing code here.
 - Executor terminal sessions use tmux on Mac/Linux and ConPTY on Windows; agent writes send exact text or a named key; read [the session guide](docs/executor-protocol/terminal-sessions.md) for setup, sharing, agent tools and native verification.
 
 Executor sharing is direct: people receive use or admin access, projects and the current team receive use access; read [executor sharing](docs/standards/executor-sharing.md) before changing it.
+
+Existing Codex/Claude session discovery and experimental Queue/Push use the
+existing executor authorization and one default-on local disable switch; see
+[existing coding sessions](docs/plans/2026-09-26-existing-coding-sessions/overview.md).

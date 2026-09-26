@@ -1,3 +1,4 @@
+import { CONNECTOR_CREDENTIAL_CAPTURE_INSTRUCTION } from '@nessie/runtime'
 import {
   canManageInstanceScope,
   canStartOAuthForInstance,
@@ -243,8 +244,8 @@ export const runConnectorInstallTool = async (
     }
   } else if (entry.authMethod !== 'none') {
     testSummary =
-      `This connector ${describeAuth(entry.authMethod, null)}. Ask the user for their `
-      + `API key or token, then call connector_set_secret (instanceId=${instance.id}).`
+      `This connector ${describeAuth(entry.authMethod, null)} (instanceId=${instance.id}). `
+      + CONNECTOR_CREDENTIAL_CAPTURE_INSTRUCTION
   } else {
     testSummary = await runTestAndDescribe(context, ctx.organizationId, instance.id, ctx.userId)
   }
@@ -308,8 +309,7 @@ export const runConnectorAuthorizeTool = async (
       inputSummary,
       outputPreview:
         `Could not start the sign-in flow: ${truncate(message, 240)} `
-        + 'If the server expects an API key instead, ask the user for it and '
-        + 'call connector_set_secret.',
+        + 'Retry provider consent or check the connector’s authentication requirements; do not substitute another credential type.',
       toolName: 'connector_authorize',
     }
   }
