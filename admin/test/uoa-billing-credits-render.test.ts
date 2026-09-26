@@ -17,10 +17,13 @@ import {
 import * as React from 'react'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { catalogText, initializeTestLocalization } from './support/localization-assertions.js'
 
 import { UoaBillingAutoTopUpDialog } from '../src/components/features/billing/UoaBillingAutoTopUpDialog.js'
 import { UoaBillingBuyCreditsDialog } from '../src/components/features/billing/UoaBillingBuyCreditsDialog.js'
 import { UoaBillingCreditsPanel } from '../src/components/features/billing/UoaBillingCreditsPanel.js'
+
+await initializeTestLocalization()
 import {
   billingCapabilityKey,
   billingCreditsKey,
@@ -155,7 +158,7 @@ test('manager view leads with remaining credits and exposes UOA entry points', (
 
   assert.match(markup, /Remaining credits/)
   assert.match(markup, /pending/i)
-  assert.match(markup, /Credits used by service/)
+  assert.match(markup, new RegExp(catalogText('billing', 'credits.usedByService')))
   assert.match(markup, /Full team detail/)
   // Buy credits and the automatic top-up summary are triggers now, not
   // always-open sections — their contents live in the two dialogs below.
@@ -172,14 +175,14 @@ test('member view preserves team transparency without names or money actions', (
     .find((user) => user.user_id !== manager.subject.user_id)
 
   assert.match(markup, /Remaining credits/)
-  assert.match(markup, /Your usage \+ team totals/)
-  assert.match(markup, /other members/)
+  assert.match(markup, new RegExp(catalogText('billing', 'credits.yourUsageTeamTotals')))
+  assert.match(catalogText('billing', 'credits.memberAttribution'), /Other team members/)
   assert.match(markup, /Automatic top-up/)
   assert.match(
     markup,
-    new RegExp(`Payment method status: ${member.automatic_top_up.payment_method.status}`),
+    new RegExp(`Payment method: ${member.automatic_top_up.payment_method.status}`),
   )
-  assert.match(markup, /managed by billing managers/)
+  assert.match(markup, /Only a billing manager can change automatic top-up\./)
   assert.doesNotMatch(markup, />Buy credits</)
   assert.doesNotMatch(markup, /Automatic top-up options/)
   assert.doesNotMatch(markup, /Threshold:/)

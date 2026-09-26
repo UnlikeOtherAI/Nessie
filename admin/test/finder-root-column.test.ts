@@ -8,6 +8,9 @@ import { agentDocumentsSpaceDisplayName } from '../src/components/features/knowl
 import { buildFinderToolbarActions } from '../src/components/features/knowledge/finder/finder-toolbar-actions'
 import { finderRouteColumns } from '../src/components/features/knowledge/finder/finder-route-columns'
 import { migrateStoredFinderView } from '../src/components/features/knowledge/finder/finder-view'
+import { initializeTestLocalization } from './support/localization-assertions.js'
+
+await initializeTestLocalization()
 
 /**
  * The root column and the toolbar that sits over it (browser-ui.md §3, §6,
