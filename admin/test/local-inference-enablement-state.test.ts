@@ -10,7 +10,7 @@ test('local inference stays disabled when no scope has opted in', () => {
     canEdit: false,
     enabled: false,
     lockedHere: false,
-    summary: 'Disabled until an organisation administrator enables it.',
+    setAtScope: null,
   })
 })
 
@@ -26,6 +26,6 @@ test('local inference names the effective scope instead of treating inheritance 
     canEdit: false,
     enabled: true,
     lockedHere: false,
-    summary: 'Enabled at the organisation level.',
+    setAtScope: 'organization',
   })
 })

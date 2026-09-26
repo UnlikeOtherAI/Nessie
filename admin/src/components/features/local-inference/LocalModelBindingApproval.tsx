@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import type { AgentModelOption } from '../../../lib/api-client'
 import {
@@ -30,6 +31,7 @@ export const LocalModelBindingApproval = ({
   option,
   onBindingChange,
 }: LocalModelBindingApprovalProps) => {
+  const { t } = useTranslation('settingsConnections')
   const hosts = useLocalInferenceHosts()
   const prepare = usePrepareLocalInferenceBinding()
   const confirm = useConfirmLocalInferenceBinding()
@@ -59,13 +61,12 @@ export const LocalModelBindingApproval = ({
   if (!agentId) {
     return (
       <Notice tone="neutral">
-        Create this agent with a hosted model first. Then reopen its Model section to approve a model on your own
-        computer.
+        {t('localInference.binding.createWithHostedModel')}
       </Notice>
     )
   }
   if (!localHostId || !localManifestDigest || !host) {
-    return <Notice tone="warning">This local model is no longer available. Refresh Connected accounts and choose it again.</Notice>
+    return <Notice tone="warning">{t('localInference.binding.modelUnavailable')}</Notice>
   }
 
   const prepareBinding = async () => {
@@ -85,12 +86,12 @@ export const LocalModelBindingApproval = ({
         await confirm.mutateAsync({ agentId, challengeId: next.challengeId, signature })
         const status = await checkBindingStatus.mutateAsync({ agentId, bindingId: next.bindingId })
         if (status.status !== 'consented_pending_activation') {
-          throw new Error('Nessie could not confirm that this local model approval is ready to save.')
+          throw new Error(t('localInference.binding.confirmFailed'))
         }
         onBindingChange(next.bindingId)
       }
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Local model approval could not be prepared.')
+      setError(cause instanceof Error ? cause.message : t('localInference.binding.prepareFailed'))
     }
   }
 
@@ -100,8 +101,8 @@ export const LocalModelBindingApproval = ({
     <div className="grid gap-3 border-t border-[color:var(--sep)] pt-3" data-testid="local-model-approval">
       <Notice tone={prepared && ((isDesktopHost && Boolean(confirm.data)) || bindingStatus.data?.status === 'consented_pending_activation') ? 'success' : 'neutral'}>
         {prepared && ((isDesktopHost && confirm.data) || bindingStatus.data?.status === 'consented_pending_activation')
-          ? 'This computer approved the selected local model. Save the agent to activate it.'
-          : 'The selected model stays on your own computer. Approve this exact agent and model before Save can activate it.'}
+          ? t('localInference.binding.approved')
+          : t('localInference.binding.approveBeforeSave')}
       </Notice>
       {!prepared ? (
         <button
@@ -110,16 +111,16 @@ export const LocalModelBindingApproval = ({
           onClick={() => void prepareBinding()}
           type="button"
         >
-          {prepare.isPending ? 'Preparing approval…' : 'Approve local model'}
+          {prepare.isPending ? t('localInference.binding.preparing') : t('localInference.binding.approve')}
         </button>
       ) : isDesktopHost && !isDesktopApp() ? (
         <p className="text-sm text-[color:var(--tx2)]">
-          Open Nessie Desktop on the computer that runs Ollama to approve this binding; a browser cannot use its key.
+          {t('localInference.binding.openDesktop')}
         </p>
       ) : host.transport === 'executor' ? (
         <div className="grid gap-2 text-sm text-[color:var(--tx2)]">
-          <p>Approve this binding from the paired executor, then return here to allow the final Designer Save.</p>
-          <Link className="admin-button admin-button-secondary w-fit" to={executorPath}>Open executor controls</Link>
+          <p>{t('localInference.binding.approveInExecutor')}</p>
+          <Link className="admin-button admin-button-secondary w-fit" to={executorPath}>{t('localInference.binding.openExecutorControls')}</Link>
           <code className="overflow-x-auto rounded bg-[color:var(--overlay-weak)] p-2 text-xs text-[color:var(--tx)]">
             nessie-executor local-inference-confirm --challenge {prepared.challengeId} --binding {prepared.bindingId}
           </code>
@@ -129,10 +130,10 @@ export const LocalModelBindingApproval = ({
             onClick={() => void bindingStatus.refetch()}
             type="button"
           >
-            {bindingStatus.isFetching ? 'Checking approval…' : 'Check executor approval'}
+            {bindingStatus.isFetching ? t('localInference.binding.checking') : t('localInference.binding.check')}
           </button>
           {bindingStatus.data?.status === 'pending' ? (
-            <p>Nessie is still waiting for this executor’s signed approval.</p>
+            <p>{t('localInference.binding.waiting')}</p>
           ) : null}
         </div>
       ) : null}
