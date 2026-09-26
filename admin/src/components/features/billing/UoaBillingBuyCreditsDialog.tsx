@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { BillingCreditsManagerV1 } from '@unlikeotherai/billing-statement-protocol'
 
 import { useUoaBillingCreditTopUp } from '../../../facades/billing/hooks'
@@ -19,6 +20,7 @@ export const UoaBillingBuyCreditsDialog = ({
   onClose: () => void
   open: boolean
 }) => {
+  const { t } = useTranslation('billing')
   const topUp = useUoaBillingCreditTopUp()
   const offers = credits.funding_policy.offers
   const [selectedId, setSelectedId] = useState(offers[0]?.id)
@@ -84,9 +86,9 @@ export const UoaBillingBuyCreditsDialog = ({
           type="button"
         >
           {topUp.isPending
-            ? 'Redirecting…'
+            ? t('buy.redirecting')
             : selected
-              ? `Buy ${selected.credits_received.display}`
+              ? t('buy.buyAmount', { amount: selected.credits_received.display })
               : credits.funding_policy.title}
         </button>
       </div>

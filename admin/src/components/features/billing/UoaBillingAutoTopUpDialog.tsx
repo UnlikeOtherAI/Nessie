@@ -1,4 +1,5 @@
 import type { BillingCreditsManagerV1 } from '@unlikeotherai/billing-statement-protocol'
+import { useTranslation } from 'react-i18next'
 
 import {
   useUoaBillingAutoTopUpDisable,
@@ -27,6 +28,7 @@ export const UoaBillingAutoTopUpDialog = ({
   onClose: () => void
   open: boolean
 }) => {
+  const { t } = useTranslation('billing')
   const automatic = credits.automatic_top_up
   const setup = useUoaBillingAutoTopUpSetup()
   const select = useUoaBillingAutoTopUpSelect()
@@ -43,7 +45,7 @@ export const UoaBillingAutoTopUpDialog = ({
       dismissDisabled={pending}
       onClose={onClose}
       open={open}
-      title="Automatic top-up"
+      title={t('autoTopUp.title')}
     >
       <div className="flex items-center justify-between gap-3">
         <div className="text-sm font-semibold text-[color:var(--tx)]">
@@ -55,17 +57,17 @@ export const UoaBillingAutoTopUpDialog = ({
       <KeyValueList
         className="mt-4"
         items={[
-          { label: 'Threshold', value: automatic.threshold?.display ?? 'Not set' },
-          { label: 'Monthly cap', value: automatic.monthly_cap?.display ?? 'Not set' },
-          { label: 'Charged this month', value: automatic.charged_this_month.display },
-          { label: 'Cap remaining', value: automatic.remaining_monthly_cap?.display ?? 'Not set' },
-          { label: 'Payment method', value: automatic.payment_method.display },
+          { label: t('autoTopUp.threshold'), value: automatic.threshold?.display ?? t('autoTopUp.notSet') },
+          { label: t('autoTopUp.monthlyCap'), value: automatic.monthly_cap?.display ?? t('autoTopUp.notSet') },
+          { label: t('autoTopUp.chargedThisMonth'), value: automatic.charged_this_month.display },
+          { label: t('autoTopUp.capRemaining'), value: automatic.remaining_monthly_cap?.display ?? t('autoTopUp.notSet') },
+          { label: t('autoTopUp.paymentMethod'), value: automatic.payment_method.display },
         ]}
         layout="grid"
       />
 
       <div className="mt-5">
-        <RowList label="Automatic top-up options">
+        <RowList label={t('autoTopUp.options')}>
           {automatic.options.map((option) => {
             const optionId = option.setup_action.request.body.option_id
             return (
@@ -73,7 +75,7 @@ export const UoaBillingAutoTopUpDialog = ({
                 key={optionId}
                 subtitle={option.description}
                 title={option.label}
-                trailing={option.selected ? <Pill tone="outline">Selected</Pill> : undefined}
+                trailing={option.selected ? <Pill tone="outline">{t('autoTopUp.selected')}</Pill> : undefined}
               >
                 <div className="mt-2 flex flex-wrap gap-2">
                   <button

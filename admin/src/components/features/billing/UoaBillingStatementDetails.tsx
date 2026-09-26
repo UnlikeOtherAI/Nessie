@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type {
   BillingConnectedServiceUsage,
   BillingPortfolioOrigin,
@@ -11,37 +12,16 @@ import { Pill } from '../../primitives/Pill'
 import { SectionLabel } from '../../primitives/SectionLabel'
 import { Row } from '../../shared/RowList'
 
-// A flat divider-only list — deliberately not `RowList`, which draws its own
-// bordered box outside a Card. The prototype has no boxes here, only thin
-// row dividers.
-const FlatList = ({ children }: { children: React.ReactNode }) => (
-  <ul className="divide-y divide-[color:var(--sep)]">{children}</ul>
-)
-
-const EmptyLine = ({ children }: { children: string }) => (
-  <p className="text-sm text-[color:var(--tx2)]">{children}</p>
-)
-
-const MetricTile = ({ label, value }: { label: string; value: string }) => (
-  <div className="rounded-md bg-[color:var(--overlay-weak)] p-3">
-    <div className="text-sm font-semibold text-[color:var(--tx)]">{value}</div>
-    <div className="text-xs text-[color:var(--tx2)]">{label}</div>
-  </div>
-)
-
-const formatAmount = (amount: number, currency: string): string => {
-  try {
-    return new Intl.NumberFormat(undefined, { currency, style: 'currency' }).format(amount)
-  } catch {
-    return `${amount.toFixed(2)} ${currency}`
-  }
-}
+import { EmptyLine, FlatList, MetricTile } from './UoaBillingStatementParts'
+import { ProvidersTab } from './UoaBillingProviderUsage'
 
 const PortfolioOrigin = ({
   origin,
 }: {
   origin: BillingPortfolioOrigin
-}) => (
+}) => {
+  const { t } = useTranslation('billing')
+  return (
   <div className="rounded-md bg-[color:var(--overlay-weak)] p-3">
     <div className="flex items-start justify-between gap-3">
       <div>
@@ -53,7 +33,7 @@ const PortfolioOrigin = ({
         </div>
       </div>
       {origin.is_statement_product && (
-        <Pill size="sm" tone="outline">This app</Pill>
+        <Pill size="sm" tone="outline">{t('details.thisApp')}</Pill>
       )}
     </div>
     <div className="mt-2 grid gap-1 text-xs text-[color:var(--tx2)]">
@@ -65,9 +45,12 @@ const PortfolioOrigin = ({
       ))}
     </div>
   </div>
-)
+  )
+}
 
-const PortfolioUser = ({ user }: { user: BillingPortfolioUser }) => (
+const PortfolioUser = ({ user }: { user: BillingPortfolioUser }) => {
+  const { t } = useTranslation('billing')
+  return (
   <div className="rounded-md bg-[color:var(--overlay-weak)] p-3">
     <div className="flex items-start justify-between gap-3">
       <div>
@@ -82,7 +65,7 @@ const PortfolioUser = ({ user }: { user: BillingPortfolioUser }) => (
       </div>
       <div className="text-right text-xs text-[color:var(--tx2)]">
         <div>{user.call_share.display}</div>
-        <div className="mt-0.5">{user.calls} calls</div>
+        <div className="mt-0.5">{t('details.calls', { count: Number(user.calls) })}</div>
       </div>
     </div>
     <div className="mt-2 grid gap-1 text-xs text-[color:var(--tx2)]">
@@ -94,7 +77,8 @@ const PortfolioUser = ({ user }: { user: BillingPortfolioUser }) => (
       ))}
     </div>
   </div>
-)
+  )
+}
 
 /** One row of the "Products" tab — a connected-service usage accordion entry. */
 const ProductRow = ({
@@ -105,14 +89,20 @@ const ProductRow = ({
   isOpen: boolean
   onToggle: () => void
   service: BillingConnectedServiceUsage
-}) => (
+}) => {
+  const { t } = useTranslation('billing')
+  return (
   <Row
     onClick={onToggle}
-    subtitle={`${service.access} · ${service.direct_user_count} direct users`}
+    subtitle={`${service.access} · ${t('cancellation.directUsers', {
+      count: service.direct_user_count,
+    })}`}
     title={service.display_name}
     trailing={(
       <>
-        <span className="text-sm text-[color:var(--tx2)]">{service.totals.calls} calls</span>
+        <span className="text-sm text-[color:var(--tx2)]">
+          {t('details.calls', { count: Number(service.totals.calls) })}
+        </span>
         <span className="text-[color:var(--tx3)]">{isOpen ? '︿' : '﹀'}</span>
       </>
     )}
@@ -120,17 +110,21 @@ const ProductRow = ({
     {isOpen && (
       <div className="mt-3 grid gap-4">
         <div className="flex flex-wrap gap-2">
-          <MetricTile label="calls across this team" value={service.totals.calls} />
+          <MetricTile label={t('details.teamCalls')} value={service.totals.calls} />
           {service.totals.usage.map((usage) => (
             <MetricTile key={usage.usage_unit} label={usage.usage_unit} value={usage.display} />
           ))}
           {service.totals.provider_costs.map((cost) => (
-            <MetricTile key={cost.currency} label="raw provider cost" value={cost.display} />
+            <MetricTile
+              key={cost.currency}
+              label={t('details.rawProviderCost')}
+              value={cost.display}
+            />
           ))}
         </div>
         {service.origins.length > 0 && (
           <div>
-            <SectionLabel size="sm">Where usage originated</SectionLabel>
+            <SectionLabel size="sm">{t('details.usageOrigin')}</SectionLabel>
             <div className="mt-2 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
               {service.origins.map((origin) => (
                 <PortfolioOrigin key={origin.product ?? origin.display_name} origin={origin} />
@@ -140,7 +134,7 @@ const ProductRow = ({
         )}
         {service.users.length > 0 && (
           <div>
-            <SectionLabel size="sm">Team members</SectionLabel>
+            <SectionLabel size="sm">{t('details.teamMembers')}</SectionLabel>
             <div className="mt-2 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
               {service.users.map((user) => (
                 <PortfolioUser key={user.user_id ?? user.display_name} user={user} />
@@ -152,13 +146,15 @@ const ProductRow = ({
       </div>
     )}
   </Row>
-)
+  )
+}
 
 const ProductsTab = ({ statement }: { statement: BillingStatementV2 }) => {
+  const { t } = useTranslation('billing')
   const [open, setOpen] = useState<string | null>(null)
   const services = statement.connected_service_usage.services
   if (services.length === 0) {
-    return <EmptyLine>No connected service activity in this period.</EmptyLine>
+    return <EmptyLine>{t('details.noServiceActivity')}</EmptyLine>
   }
   return (
     <FlatList>
@@ -186,14 +182,18 @@ const PersonRow = ({
   onToggle: () => void
   productsUsed: Array<{ name: string; value: string }>
   user: BillingStatementV2['usage']['user_totals'][number]
-}) => (
+}) => {
+  const { t } = useTranslation('billing')
+  return (
   <Row
     onClick={onToggle}
     subtitle={user.name ? user.email : undefined}
     title={user.name ?? user.email}
     trailing={(
       <>
-        <span className="text-sm text-[color:var(--tx2)]">{user.calls} calls</span>
+        <span className="text-sm text-[color:var(--tx2)]">
+          {t('details.calls', { count: Number(user.calls) })}
+        </span>
         <span className="text-[color:var(--tx3)]">{isOpen ? '︿' : '﹀'}</span>
       </>
     )}
@@ -205,20 +205,23 @@ const PersonRow = ({
             <MetricTile
               key={usage.usage_unit}
               label={usage.usage_unit}
-              value={`${usage.raw_units} raw / ${usage.billable_units} billed`}
+              value={t('details.rawBilled', {
+                raw: usage.raw_units,
+                billable: usage.billable_units,
+              })}
             />
           ))}
           {user.costs.map((cost) => (
             <MetricTile
               key={cost.currency}
-              label="total · markup"
+              label={t('details.totalMarkup')}
               value={`${cost.usage_charge.display} · ${cost.markup.display}`}
             />
           ))}
         </div>
         {productsUsed.length > 0 && (
           <div>
-            <SectionLabel size="sm">Products used</SectionLabel>
+            <SectionLabel size="sm">{t('details.productsUsed')}</SectionLabel>
             <div className="mt-2 grid gap-1 text-xs text-[color:var(--tx2)]">
               {productsUsed.map((item) => (
                 <div className="flex justify-between gap-3" key={item.name}>
@@ -232,9 +235,11 @@ const PersonRow = ({
       </div>
     )}
   </Row>
-)
+  )
+}
 
 const PeopleTab = ({ statement }: { statement: BillingStatementV2 }) => {
+  const { t } = useTranslation('billing')
   const [open, setOpen] = useState<string | null>(null)
   const users = statement.usage.user_totals
   const productsByUser = useMemo(() => {
@@ -251,7 +256,7 @@ const PeopleTab = ({ statement }: { statement: BillingStatementV2 }) => {
   }, [statement.connected_service_usage.services])
 
   if (users.length === 0) {
-    return <EmptyLine>No per-user metered usage in this period.</EmptyLine>
+    return <EmptyLine>{t('details.noUserUsage')}</EmptyLine>
   }
   return (
     <FlatList>
@@ -268,168 +273,6 @@ const PeopleTab = ({ statement }: { statement: BillingStatementV2 }) => {
   )
 }
 
-/**
- * Nessie's billing/caller/origin product attribution — the real, closest
- * analog to the prototype's per-AI-provider (gemini/deepseek/serper)
- * breakdown. That literal per-vendor granularity has no field anywhere in
- * `billing-statement-protocol` and cannot be shown for real; this groups the
- * real `usage.lines` by `attribution.billing_product` instead.
- */
-type ProviderGroup = {
-  billedBy: string
-  calls: number
-  calledThrough: Array<{ callerProduct: string; lines: number }>
-  charges: Map<string, { base: number; markup: number; total: number }>
-  providerCosts: Map<string, number>
-  units: Map<string, { billable: number; raw: number }>
-}
-
-const groupByBillingProduct = (
-  statement: BillingStatementV2,
-): ProviderGroup[] => {
-  const groups = new Map<string, ProviderGroup>()
-  for (const line of statement.usage.lines) {
-    const key = line.attribution.billing_product
-    const group: ProviderGroup = groups.get(key) ?? {
-      billedBy: key,
-      calledThrough: [],
-      calls: 0,
-      charges: new Map(),
-      providerCosts: new Map(),
-      units: new Map(),
-    }
-    group.calls += Number(line.calls)
-
-    const callerProduct = line.attribution.caller_product
-    const existingCaller = group.calledThrough.find((c) => c.callerProduct === callerProduct)
-    if (existingCaller) existingCaller.lines += 1
-    else group.calledThrough.push({ callerProduct, lines: 1 })
-
-    const unit = group.units.get(line.usage_unit) ?? { billable: 0, raw: 0 }
-    unit.raw += Number(line.raw_units.total)
-    unit.billable += Number(line.billable_units.total)
-    group.units.set(line.usage_unit, unit)
-
-    if (line.provider_cost) {
-      const currency = line.provider_cost.currency
-      group.providerCosts.set(
-        currency,
-        (group.providerCosts.get(currency) ?? 0) + Number(line.provider_cost.amount),
-      )
-    }
-    if (line.rated_charge) {
-      const currency = line.rated_charge.total.currency
-      const existing = group.charges.get(currency) ?? { base: 0, markup: 0, total: 0 }
-      existing.base += Number(line.rated_charge.base.amount)
-      existing.markup += Number(line.rated_charge.markup.amount)
-      existing.total += Number(line.rated_charge.total.amount)
-      group.charges.set(currency, existing)
-    }
-    groups.set(key, group)
-  }
-  return [...groups.values()]
-}
-
-const ProviderRow = ({
-  group,
-  isOpen,
-  onToggle,
-  serviceName,
-}: {
-  group: ProviderGroup
-  isOpen: boolean
-  onToggle: () => void
-  serviceName: string
-}) => {
-  const totalCurrency = [...group.charges.keys()][0]
-  const totalCharge = totalCurrency ? group.charges.get(totalCurrency) : undefined
-  return (
-    <Row
-      onClick={onToggle}
-      subtitle={`billed by ${group.billedBy}`}
-      title={serviceName}
-      trailing={(
-        <>
-          <span className="text-sm text-[color:var(--tx2)]">
-            {totalCharge && totalCurrency
-              ? formatAmount(totalCharge.total, totalCurrency)
-              : `${group.calls} calls`}
-          </span>
-          <span className="text-[color:var(--tx3)]">{isOpen ? '︿' : '﹀'}</span>
-        </>
-      )}
-    >
-      {isOpen && (
-        <div className="mt-3 grid gap-4">
-          <div className="flex flex-wrap gap-2">
-            <MetricTile label="calls" value={String(group.calls)} />
-            {[...group.units.entries()].map(([unit, totals]) => (
-              <MetricTile
-                key={unit}
-                label={`raw / billed ${unit}`}
-                value={`${totals.raw} / ${totals.billable}`}
-              />
-            ))}
-            {[...group.charges.entries()].map(([currency, charge]) => (
-              <MetricTile
-                key={currency}
-                label="base · markup"
-                value={`${formatAmount(charge.base, currency)} · ${formatAmount(charge.markup, currency)}`}
-              />
-            ))}
-          </div>
-          {group.calledThrough.length > 0 && (
-            <div>
-              <SectionLabel size="sm">Called through</SectionLabel>
-              <div className="mt-2 grid gap-1 text-xs text-[color:var(--tx2)]">
-                {group.calledThrough.map((caller) => (
-                  <div className="flex justify-between gap-3" key={caller.callerProduct}>
-                    <span>{caller.callerProduct}</span>
-                    <span>{caller.lines} of {group.calledThrough.reduce((n, c) => n + c.lines, 0)} lines</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-      )}
-    </Row>
-  )
-}
-
-const ProvidersTab = ({ statement }: { statement: BillingStatementV2 }) => {
-  const [open, setOpen] = useState<string | null>(null)
-  const groups = useMemo(() => groupByBillingProduct(statement), [statement])
-  const serviceNames = useMemo(
-    () => new Map(statement.services.map((service) => [service.product, service.display_name])),
-    [statement.services],
-  )
-
-  if (groups.length === 0) {
-    return <EmptyLine>No metered usage in this period.</EmptyLine>
-  }
-
-  return (
-    <>
-      <p className="mb-3 text-xs text-[color:var(--tx3)]">
-        Grouped by Nessie&apos;s own billing/caller/origin product attribution — the protocol
-        does not track usage at the individual AI-provider level (e.g. a specific model vendor).
-      </p>
-      <FlatList>
-        {groups.map((group) => (
-          <ProviderRow
-            group={group}
-            isOpen={open === group.billedBy}
-            key={group.billedBy}
-            onToggle={() => setOpen(open === group.billedBy ? null : group.billedBy)}
-            serviceName={serviceNames.get(group.billedBy) ?? group.billedBy}
-          />
-        ))}
-      </FlatList>
-    </>
-  )
-}
-
 type UsageTab = 'people' | 'products' | 'providers'
 
 const USAGE_TABS: readonly UsageTab[] = ['products', 'people', 'providers']
@@ -439,15 +282,18 @@ export const UoaBillingStatementDetails = ({
 }: {
   statement: BillingStatementV2
 }) => {
+  const { t } = useTranslation('billing')
   const [tab, setTab] = useTabParam('usage-tab', USAGE_TABS, 'products')
 
   return (
     <>
       <div className="mt-8">
-        <h2 className="mb-1 text-[17px] font-semibold text-[color:var(--tx)]">Statement line items</h2>
+        <h2 className="mb-1 text-[17px] font-semibold text-[color:var(--tx)]">
+          {t('details.lineItems')}
+        </h2>
         <div className="mt-2">
           {statement.commercial_lines.length === 0 ? (
-            <EmptyLine>No subscription, usage, add-on, credit, or adjustment lines.</EmptyLine>
+            <EmptyLine>{t('details.noLineItems')}</EmptyLine>
           ) : (
             <FlatList>
               {statement.commercial_lines.map((line) => (
@@ -469,14 +315,16 @@ export const UoaBillingStatementDetails = ({
 
       <div className="mt-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-[17px] font-semibold text-[color:var(--tx)]">Usage</h2>
+          <h2 className="text-[17px] font-semibold text-[color:var(--tx)]">
+            {t('details.usage')}
+          </h2>
           <TabBar
-            ariaLabel="Usage breakdown"
+            ariaLabel={t('details.usageBreakdown')}
             idPrefix="uoa-billing-usage"
             items={[
-              { label: 'Products', value: 'products' },
-              { label: 'People', value: 'people' },
-              { label: 'Providers', value: 'providers' },
+              { label: t('details.products'), value: 'products' },
+              { label: t('details.people'), value: 'people' },
+              { label: t('details.providers'), value: 'providers' },
             ]}
             onChange={setTab}
             role="tablist"
