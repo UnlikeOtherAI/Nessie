@@ -21,8 +21,9 @@ export type ChannelRoomControls = {
    * This is the field that carries "management is not participation"
    * (`docs/standards/team-model.md`). An organisation admin reading a room they
    * never joined gets the room's Details, editable — and no composer, because
-   * they may administer the room without being able to speak in it. Somebody browsing a public room they have not joined gets a
-   * Join action instead, and somebody looking at a protected room gets neither.
+   * they may administer the room without being able to speak in it. Somebody
+   * browsing a public room they have not joined gets a Join action instead,
+   * and somebody looking at a protected room gets neither.
    *
    * Deliberately NOT derived from `viewerCanManage`, which is wider, nor from
    * `memberRole`, which the single-record reads do not fill. The server's
