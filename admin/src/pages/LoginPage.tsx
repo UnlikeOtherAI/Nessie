@@ -11,31 +11,32 @@ import { useRedirect } from '../navigation/redirect'
 import { Input } from '../components/shared/FormControls'
 import { LoginSessionImportButton } from '../components/shared/LoginSessionImportButton'
 import { useAuthProviders } from '../facades/auth/hooks'
+import { LANGUAGES, type Language } from '../i18n/languages'
+import { readPendingLanguage } from '../i18n/locale-cookie'
 import { getBaseUrl } from '../lib/api-client'
 import { startExternalSignIn } from '../lib/external-auth'
 import { desktopPlatform, isDesktopApp } from '../lib/desktop'
 import { isReactNativeWebView } from '../lib/native-shell'
-import { clearPendingExternalAuth, readPendingExternalAuth } from '../lib/pkce'
-import { shouldStartAutomaticSignIn } from '../lib/session-debug-import'
+import { clearPendingExternalAuth } from '../lib/pkce'
 import { subscribeToNativeExternalAuthResults } from '../lib/native-external-auth'
 import { useAuthSession } from '../providers/AuthSessionProvider'
+import { useLocalization } from '../providers/LocalizationProvider'
 import { useTheme } from '../providers/ThemeProvider'
 
 const LOCAL_DEMO_EMAIL = 'owner@example.com'
 const LOCAL_DEMO_PASSWORD = 'Password123!'
 
 /**
- * `/login?launch=sso` is the public landing's sign-in link. The PKCE verifier
- * has to be minted on this origin, so nessie.works cannot open the provider
- * itself: it hands off here and this screen starts the flow at once instead of
- * showing the same button a second time. The flag is consumed on launch so a
- * reload, or Back from the provider, lands on the ordinary screen.
+ * `/login?launch=sso` is the public landing's sign-in link. The login screen
+ * lets a person choose a language before they continue to the SSO provider.
+ * Its launch hint is consumed here so a reload lands on the ordinary screen.
  */
 export const SSO_LAUNCH_PARAM = 'launch'
 export const SSO_LAUNCH_VALUE = 'sso'
 
 export const LoginPage = () => {
   const { t } = useTranslation('auth')
+  const { setLanguage } = useLocalization()
   const navigate = useNavigate()
   const location = useLocation()
   const redirect = useRedirect()
@@ -52,7 +53,9 @@ export const LoginPage = () => {
   const [password, setPassword] = useState(LOCAL_DEMO_PASSWORD)
   const [error, setError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [sessionImportOpen, setSessionImportOpen] = useState(false)
+  const [preLoginLanguage, setPreLoginLanguage] = useState<Language | ''>(
+    () => readPendingLanguage() ?? '',
+  )
   const showMobileSessionImport = sessionState === 'unauthenticated' && isReactNativeWebView()
   const showWindowsSessionImport = sessionState === 'unauthenticated'
     && desktopPlatform() === 'linux'
@@ -68,11 +71,6 @@ export const LoginPage = () => {
   const ssoProviders = providers.filter(
     (provider) => provider.enabled && provider.type !== 'local-bootstrap',
   )
-  const singleSsoProvider = ssoProviders.length === 1 ? ssoProviders[0] : null
-  const autoRedirectProvider =
-    singleSsoProvider && singleSsoProvider.autoRedirect ? singleSsoProvider : null
-  const automaticProvider = autoRedirectProvider
-    ?? (launchRequested ? singleSsoProvider ?? ssoProviders[0] ?? null : null)
 
   const beginSsoSignIn = useCallback(
     (providerId: string): Promise<void> => startExternalSignIn(providerId, signInTheme),
@@ -84,6 +82,12 @@ export const LoginPage = () => {
       redirect('/channels')
     }
   }, [redirect, sessionState])
+
+  useEffect(() => {
+    if (launchRequested) {
+      void navigate({ pathname: location.pathname }, { replace: true })
+    }
+  }, [launchRequested, location.pathname, navigate])
 
   // Native cancel/failure results settle this screen's submitting state; the
   // successful callback URL continues through the always-mounted external-auth
@@ -118,39 +122,6 @@ export const LoginPage = () => {
     window.addEventListener('pageshow', cancelReturnedWebSignIn)
     return () => window.removeEventListener('pageshow', cancelReturnedWebSignIn)
   }, [])
-
-  useEffect(() => {
-    if (!shouldStartAutomaticSignIn({
-      hasAutoRedirectProvider: Boolean(autoRedirectProvider),
-      launchRequested,
-      sessionImportOpen,
-      unauthenticated: sessionState === 'unauthenticated',
-    }) || !automaticProvider || readPendingExternalAuth()) {
-      return
-    }
-
-    setIsSubmitting(true)
-    setError(null)
-    if (launchRequested) {
-      void navigate({ pathname: location.pathname }, { replace: true })
-    }
-    void beginSsoSignIn(automaticProvider.providerId)
-      .catch((submitError) => {
-        clearPendingExternalAuth()
-        setError(submitError instanceof Error ? submitError.message : t('login.signInFailed'))
-        setIsSubmitting(false)
-      })
-  }, [
-    autoRedirectProvider,
-    automaticProvider,
-    beginSsoSignIn,
-    launchRequested,
-    location.pathname,
-    navigate,
-    sessionImportOpen,
-    sessionState,
-    t,
-  ])
 
   if (sessionState === 'authenticated') {
     return <Navigate to="/channels" replace />
@@ -304,6 +275,26 @@ export const LoginPage = () => {
         title={t('surface.title')}
         lede={t('surface.lede')}
       >
+        <label className="signin-field mb-4">
+          <span>{t('login.language')}</span>
+          <select
+            aria-label={t('login.language')}
+            className="admin-input"
+            onChange={(event) => {
+              const next = event.target.value as Language
+              setPreLoginLanguage(next)
+              setLanguage(next)
+            }}
+            value={preLoginLanguage}
+          >
+            <option value="">{t('login.chooseLanguage')}</option>
+            {LANGUAGES.map((option) => (
+              <option key={option.code} value={option.code}>
+                {option.emoji} {option.nativeName}
+              </option>
+            ))}
+          </select>
+        </label>
         {ssoProviders.length > 0 ? (
           ssoProviders.map((provider) => (
             <button
@@ -354,7 +345,6 @@ export const LoginPage = () => {
             </p>
             <LoginSessionImportButton
               label={t('login.useWindowsSession')}
-              onOpenChange={setSessionImportOpen}
               variant="inline"
             />
           </div>
@@ -399,7 +389,7 @@ export const LoginPage = () => {
       </SignInSurface>
 
       {showMobileSessionImport ? (
-        <LoginSessionImportButton onOpenChange={setSessionImportOpen} />
+        <LoginSessionImportButton />
       ) : null}
     </>
   )

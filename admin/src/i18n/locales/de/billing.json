@@ -1,0 +1,32 @@
+{
+  "title": "Guthaben & Abrechnung",
+  "signInRequired": "Melden Sie sich an, um das Teamguthaben zu sehen",
+  "checkout": {
+    "title": "Zahlungsvorgang",
+    "cancelled": "Sie sind vom Zahlungsvorgang zurückgekehrt. Wir aktualisieren Teamguthaben und Abrechnungsdaten; es wird keine Änderung angenommen.",
+    "complete": "Sie sind vom Zahlungsvorgang zurückgekehrt. Wir aktualisieren Teamguthaben und Abrechnungsdaten, um bestätigte Änderungen anzuzeigen."
+  },
+  "statement": {
+    "title": "Abrechnung"
+  },
+  "credits": {
+    "usedByService": "Verbrauch nach Dienst",
+    "noneUsed": "Noch keine Credits verbraucht.",
+    "managerAttribution": "{{users}} Nutzer · {{unattributed}} nicht zugeordnet",
+    "memberAttribution": "Sie: {{yours}} · Andere Teammitglieder: {{others}} · Nicht zugeordnet: {{unattributed}}",
+    "recentActivity": "Letzte Aktivitäten",
+    "noRecentActivity": "Keine aktuellen Credit-Buchungen.",
+    "remaining": "{{amount}} verbleibend",
+    "autoTopUp": "Automatische Aufladung",
+    "paymentStatus": "Zahlungsmethode: {{status}}",
+    "autoTopUpManagerOnly": "Nur Abrechnungsverantwortliche können die automatische Aufladung ändern.",
+    "viewStatement": "Abrechnung anzeigen",
+    "buyCredits": "Credits kaufen",
+    "unavailable": "Credits sind nicht verfügbar.",
+    "loading": "Credits werden geladen…",
+    "balance": "Credit-Guthaben",
+    "fullTeamDetail": "Details für das gesamte Team",
+    "yourUsageTeamTotals": "Ihre Nutzung und Teamsummen",
+    "summary": "{{added}} hinzugefügt · {{used}} verbraucht · {{pending}} ausstehend"
+  }
+}

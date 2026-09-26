@@ -13,6 +13,7 @@ import enGBChannels from './locales/en-GB/channels.json'
 import enGBAgentConversations from './locales/en-GB/agentConversations.json'
 import enGBOpsBudget from './locales/en-GB/opsBudget.json'
 import enGBOperations from './locales/en-GB/operations.json'
+import enGBBilling from './locales/en-GB/billing.json'
 import enUSAccountMenu from './locales/en-US/accountMenu.json'
 import enUSShell from './locales/en-US/shell.json'
 import enUSProjects from './locales/en-US/projects.json'
@@ -28,6 +29,7 @@ import enUSChannels from './locales/en-US/channels.json'
 import enUSAgentConversations from './locales/en-US/agentConversations.json'
 import enUSOpsBudget from './locales/en-US/opsBudget.json'
 import enUSOperations from './locales/en-US/operations.json'
+import enUSBilling from './locales/en-US/billing.json'
 import csAccountMenu from './locales/cs/accountMenu.json'
 import csShell from './locales/cs/shell.json'
 import csProjects from './locales/cs/projects.json'
@@ -43,6 +45,7 @@ import csChannels from './locales/cs/channels.json'
 import csAgentConversations from './locales/cs/agentConversations.json'
 import csOpsBudget from './locales/cs/opsBudget.json'
 import csOperations from './locales/cs/operations.json'
+import csBilling from './locales/cs/billing.json'
 import deAccountMenu from './locales/de/accountMenu.json'
 import deShell from './locales/de/shell.json'
 import deProjects from './locales/de/projects.json'
@@ -58,6 +61,7 @@ import deChannels from './locales/de/channels.json'
 import deAgentConversations from './locales/de/agentConversations.json'
 import deOpsBudget from './locales/de/opsBudget.json'
 import deOperations from './locales/de/operations.json'
+import deBilling from './locales/de/billing.json'
 import frAccountMenu from './locales/fr/accountMenu.json'
 import frShell from './locales/fr/shell.json'
 import frProjects from './locales/fr/projects.json'
@@ -73,6 +77,7 @@ import frChannels from './locales/fr/channels.json'
 import frAgentConversations from './locales/fr/agentConversations.json'
 import frOpsBudget from './locales/fr/opsBudget.json'
 import frOperations from './locales/fr/operations.json'
+import frBilling from './locales/fr/billing.json'
 import itAccountMenu from './locales/it/accountMenu.json'
 import itShell from './locales/it/shell.json'
 import itProjects from './locales/it/projects.json'
@@ -88,6 +93,7 @@ import itChannels from './locales/it/channels.json'
 import itAgentConversations from './locales/it/agentConversations.json'
 import itOpsBudget from './locales/it/opsBudget.json'
 import itOperations from './locales/it/operations.json'
+import itBilling from './locales/it/billing.json'
 import esAccountMenu from './locales/es/accountMenu.json'
 import esShell from './locales/es/shell.json'
 import esProjects from './locales/es/projects.json'
@@ -103,6 +109,7 @@ import esChannels from './locales/es/channels.json'
 import esAgentConversations from './locales/es/agentConversations.json'
 import esOpsBudget from './locales/es/opsBudget.json'
 import esOperations from './locales/es/operations.json'
+import esBilling from './locales/es/billing.json'
 import type { Language } from './languages'
 import { translationNamespaces, type TranslationNamespace } from './namespaces'
 
@@ -123,6 +130,7 @@ export const catalogs = {
     agentConversations: enGBAgentConversations,
     opsBudget: enGBOpsBudget,
     operations: enGBOperations,
+    billing: enGBBilling,
   },
   'en-US': {
     accountMenu: enUSAccountMenu,
@@ -140,6 +148,7 @@ export const catalogs = {
     agentConversations: enUSAgentConversations,
     opsBudget: enUSOpsBudget,
     operations: enUSOperations,
+    billing: enUSBilling,
   },
   'cs': {
     accountMenu: csAccountMenu,
@@ -157,6 +166,7 @@ export const catalogs = {
     agentConversations: csAgentConversations,
     opsBudget: csOpsBudget,
     operations: csOperations,
+    billing: csBilling,
   },
   'de': {
     accountMenu: deAccountMenu,
@@ -174,6 +184,7 @@ export const catalogs = {
     agentConversations: deAgentConversations,
     opsBudget: deOpsBudget,
     operations: deOperations,
+    billing: deBilling,
   },
   'fr': {
     accountMenu: frAccountMenu,
@@ -191,6 +202,7 @@ export const catalogs = {
     agentConversations: frAgentConversations,
     opsBudget: frOpsBudget,
     operations: frOperations,
+    billing: frBilling,
   },
   'it': {
     accountMenu: itAccountMenu,
@@ -208,6 +220,7 @@ export const catalogs = {
     agentConversations: itAgentConversations,
     opsBudget: itOpsBudget,
     operations: itOperations,
+    billing: itBilling,
   },
   'es': {
     accountMenu: esAccountMenu,
@@ -225,6 +238,7 @@ export const catalogs = {
     agentConversations: esAgentConversations,
     opsBudget: esOpsBudget,
     operations: esOperations,
+    billing: esBilling,
   },
 } satisfies Record<Language, Record<TranslationNamespace, unknown>>
 

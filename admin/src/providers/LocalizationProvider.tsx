@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useUpdatePreferences } from '../facades/auth/hooks'
 import { DEFAULT_LANGUAGE, isLanguage, type Language } from '../i18n/languages'
 import i18n, { LANGUAGE_STORAGE_KEY } from '../i18n/i18n'
+import { clearPendingLanguage, readPendingLanguage, writePendingLanguage } from '../i18n/locale-cookie'
 import { useAuthSession } from './AuthSessionProvider'
 
 type LocalizationValue = { language: Language; setLanguage: (language: Language) => void }
@@ -24,12 +25,14 @@ export const LocalizationProvider = ({ children }: PropsWithChildren) => {
   const language = isLanguage(activeI18n.language) ? activeI18n.language : DEFAULT_LANGUAGE
   const selectionRevision = useRef(0)
   const pendingLanguage = useRef<Language | null>(null)
+  const pendingCommit = useRef<string | null>(null)
 
   useEffect(() => {
     document.documentElement.lang = language
   }, [language])
 
   useEffect(() => {
+    if (readPendingLanguage()) return
     if (pendingLanguage.current && savedLanguage !== pendingLanguage.current) return
     if (pendingLanguage.current === savedLanguage) pendingLanguage.current = null
     if (isLanguage(savedLanguage) && activeI18n.language !== savedLanguage) {
@@ -38,12 +41,41 @@ export const LocalizationProvider = ({ children }: PropsWithChildren) => {
     }
   }, [activeI18n, savedLanguage])
 
+  useEffect(() => {
+    if (!me) {
+      pendingCommit.current = null
+      return
+    }
+    const staged = readPendingLanguage()
+    if (!staged) return
+    const commitKey = `${me.user.id}:${staged}`
+    if (pendingCommit.current === commitKey) return
+    pendingCommit.current = commitKey
+    pendingLanguage.current = staged
+    storeLanguage(staged)
+    if (activeI18n.language !== staged) void activeI18n.changeLanguage(staged)
+
+    const finish = (): void => {
+      if (readPendingLanguage() === staged) clearPendingLanguage()
+      pendingLanguage.current = null
+    }
+    if (me.auth.providerType === 'uoa') {
+      void setUoaLocale(staged).then(finish).catch(() => undefined)
+    } else {
+      updatePreferences({ language: staged }, { onSuccess: finish })
+    }
+  }, [activeI18n, me, setUoaLocale, updatePreferences])
+
   const setLanguage = useCallback((next: Language) => {
+    // Selecting the currently displayed language before sign-in is still an
+    // explicit preference: stage it even if the first-paint hint matched.
+    if (!me) writePendingLanguage(next)
     if (next === language) return
     const previous = language
     const revision = ++selectionRevision.current
     const isUoaSession = me?.auth.providerType === 'uoa'
     pendingLanguage.current = me ? next : null
+    if (me) clearPendingLanguage()
     storeLanguage(next)
     void i18n.changeLanguage(next)
     if (me && isUoaSession) {

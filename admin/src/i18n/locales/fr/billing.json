@@ -1,0 +1,32 @@
+{
+  "title": "Crédits et facturation",
+  "signInRequired": "Connectez-vous pour voir les crédits de l’équipe",
+  "checkout": {
+    "title": "Paiement",
+    "cancelled": "Vous êtes revenu du paiement. Nous actualisons les crédits de l’équipe et les données de facturation ; aucune modification n’est présumée.",
+    "complete": "Vous êtes revenu du paiement. Nous actualisons les crédits de l’équipe et les données de facturation pour afficher les modifications confirmées."
+  },
+  "statement": {
+    "title": "Relevé"
+  },
+  "credits": {
+    "usedByService": "Utilisation par service",
+    "noneUsed": "Aucun crédit utilisé pour le moment.",
+    "managerAttribution": "{{users}} utilisateurs · {{unattributed}} non attribués",
+    "memberAttribution": "Vous : {{yours}} · Autres membres : {{others}} · Non attribués : {{unattributed}}",
+    "recentActivity": "Activité récente",
+    "noRecentActivity": "Aucun mouvement de crédits récent.",
+    "remaining": "{{amount}} restants",
+    "autoTopUp": "Recharge automatique",
+    "paymentStatus": "Moyen de paiement : {{status}}",
+    "autoTopUpManagerOnly": "Seul un responsable de la facturation peut modifier la recharge automatique.",
+    "viewStatement": "Voir le relevé",
+    "buyCredits": "Acheter des crédits",
+    "unavailable": "Les crédits sont indisponibles.",
+    "loading": "Chargement des crédits…",
+    "balance": "Solde de crédits",
+    "fullTeamDetail": "Détails de toute l’équipe",
+    "yourUsageTeamTotals": "Votre utilisation et les totaux de l’équipe",
+    "summary": "{{added}} ajoutés · {{used}} utilisés · {{pending}} en attente"
+  }
+}

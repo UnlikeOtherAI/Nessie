@@ -2,8 +2,8 @@
   "navigation": {
     "channels": "Canales",
     "projects": "Proyectos",
-    "knowledge": "Conocimiento",
-    "admin": "Administración",
+    "knowledge": "Saber",
+    "admin": "Admin",
     "search": "Buscar",
     "main": "Navegación principal",
     "title": "Navegación"
@@ -13,7 +13,7 @@
     "turnOn": "Activar el modo de concentración",
     "resumeDescription": "Reanudar las notificaciones y los avisos de atención.",
     "pauseDescription": "Pausar las notificaciones y reducir los resaltados.",
-    "label": "Concentración"
+    "label": "Foco"
   },
   "sidebar": {
     "threads": "Hilos",

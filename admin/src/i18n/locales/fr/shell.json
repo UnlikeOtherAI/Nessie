@@ -2,8 +2,8 @@
   "navigation": {
     "channels": "Canaux",
     "projects": "Projets",
-    "knowledge": "Connaissances",
-    "admin": "Administration",
+    "knowledge": "Savoir",
+    "admin": "Admin",
     "search": "Rechercher",
     "main": "Navigation principale",
     "title": "Navigation"
@@ -13,7 +13,7 @@
     "turnOn": "Activer le mode concentration",
     "resumeDescription": "Réactiver les notifications et les indicateurs d'attention.",
     "pauseDescription": "Suspendre les notifications et réduire les mises en évidence.",
-    "label": "Concentration"
+    "label": "Focus"
   },
   "sidebar": {
     "threads": "Fils de discussion",

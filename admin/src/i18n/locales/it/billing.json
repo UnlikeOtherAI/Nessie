@@ -1,0 +1,32 @@
+{
+  "title": "Crediti e fatturazione",
+  "signInRequired": "Accedi per vedere i crediti del team",
+  "checkout": {
+    "title": "Pagamento",
+    "cancelled": "Sei tornato dal pagamento. Stiamo aggiornando i crediti del team e i dati di fatturazione; non si presume alcuna modifica.",
+    "complete": "Sei tornato dal pagamento. Stiamo aggiornando i crediti del team e i dati di fatturazione per mostrare le modifiche confermate."
+  },
+  "statement": {
+    "title": "Estratto conto"
+  },
+  "credits": {
+    "usedByService": "Utilizzo per servizio",
+    "noneUsed": "Nessun credito ancora utilizzato.",
+    "managerAttribution": "{{users}} utenti · {{unattributed}} non attribuiti",
+    "memberAttribution": "Tu: {{yours}} · Altri membri: {{others}} · Non attribuiti: {{unattributed}}",
+    "recentActivity": "Attività recente",
+    "noRecentActivity": "Nessun movimento recente di crediti.",
+    "remaining": "{{amount}} rimanenti",
+    "autoTopUp": "Ricarica automatica",
+    "paymentStatus": "Metodo di pagamento: {{status}}",
+    "autoTopUpManagerOnly": "Solo un responsabile della fatturazione può modificare la ricarica automatica.",
+    "viewStatement": "Vedi estratto conto",
+    "buyCredits": "Acquista crediti",
+    "unavailable": "I crediti non sono disponibili.",
+    "loading": "Caricamento dei crediti…",
+    "balance": "Saldo crediti",
+    "fullTeamDetail": "Dettagli di tutto il team",
+    "yourUsageTeamTotals": "Il tuo utilizzo e i totali del team",
+    "summary": "{{added}} aggiunti · {{used}} utilizzati · {{pending}} in sospeso"
+  }
+}

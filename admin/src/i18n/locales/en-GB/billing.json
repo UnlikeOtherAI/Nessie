@@ -1,0 +1,32 @@
+{
+  "title": "Credits & billing",
+  "signInRequired": "Sign in to view team credits",
+  "checkout": {
+    "title": "Billing checkout",
+    "cancelled": "You have returned from checkout. We are refreshing your team credits and billing details; no billing change is assumed.",
+    "complete": "You have returned from checkout. We are refreshing your team credits and billing details to show confirmed changes."
+  },
+  "statement": {
+    "title": "Statement"
+  },
+  "credits": {
+    "usedByService": "Used by service",
+    "noneUsed": "No credits used yet.",
+    "managerAttribution": "{{users}} users · {{unattributed}} unattributed",
+    "memberAttribution": "Yours {{yours}} · Other team members {{others}} · Unattributed {{unattributed}}",
+    "recentActivity": "Recent activity",
+    "noRecentActivity": "No recent credit activity.",
+    "remaining": "{{amount}} remaining",
+    "autoTopUp": "Automatic top-up",
+    "paymentStatus": "Payment method: {{status}}",
+    "autoTopUpManagerOnly": "Only a billing manager can change automatic top-up.",
+    "viewStatement": "View statement",
+    "buyCredits": "Buy credits",
+    "unavailable": "Credits are unavailable.",
+    "loading": "Loading credits…",
+    "balance": "Credit balance",
+    "fullTeamDetail": "Full team detail",
+    "yourUsageTeamTotals": "Your usage and team totals",
+    "summary": "{{added}} added · {{used}} used · {{pending}} pending"
+  }
+}

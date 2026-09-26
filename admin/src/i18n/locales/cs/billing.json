@@ -1,0 +1,32 @@
+{
+  "title": "Kredity a fakturace",
+  "signInRequired": "Přihlaste se, abyste viděli týmové kredity",
+  "checkout": {
+    "title": "Platební proces",
+    "cancelled": "Vrátili jste se z platebního procesu. Obnovujeme týmové kredity a fakturační údaje; nepředpokládáme žádnou změnu fakturace.",
+    "complete": "Vrátili jste se z platebního procesu. Obnovujeme týmové kredity a fakturační údaje, aby se zobrazily potvrzené změny."
+  },
+  "statement": {
+    "title": "Výpis"
+  },
+  "credits": {
+    "usedByService": "Spotřeba podle služeb",
+    "noneUsed": "Zatím nebyly použity žádné kredity.",
+    "managerAttribution": "Uživatelé: {{users}} · Bez přiřazení: {{unattributed}}",
+    "memberAttribution": "Vaše: {{yours}} · Ostatní členové: {{others}} · Bez přiřazení: {{unattributed}}",
+    "recentActivity": "Nedávná aktivita",
+    "noRecentActivity": "Žádné nedávné pohyby kreditů.",
+    "remaining": "Zbývá {{amount}}",
+    "autoTopUp": "Automatické dobíjení",
+    "paymentStatus": "Platební metoda: {{status}}",
+    "autoTopUpManagerOnly": "Automatické dobíjení může změnit jen správce fakturace.",
+    "viewStatement": "Zobrazit výpis",
+    "buyCredits": "Koupit kredity",
+    "unavailable": "Kredity nejsou dostupné.",
+    "loading": "Načítání kreditů…",
+    "balance": "Zůstatek kreditů",
+    "fullTeamDetail": "Podrobnosti celého týmu",
+    "yourUsageTeamTotals": "Vaše spotřeba a souhrn týmu",
+    "summary": "Přidáno {{added}} · Spotřebováno {{used}} · Čeká {{pending}}"
+  }
+}
