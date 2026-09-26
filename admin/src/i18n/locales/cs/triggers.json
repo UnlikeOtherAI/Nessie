@@ -1,0 +1,61 @@
+{
+  "types": {
+    "all": "Všechny typy",
+    "manual": "Ruční",
+    "schedule": "Plán",
+    "interval": "Interval",
+    "webhook": "Webhook",
+    "event": "Událost",
+    "ticketChange": "Změna úkolu",
+    "documentChange": "Změna dokumentu"
+  },
+  "status": {
+    "all": "Vše",
+    "active": "Aktivní",
+    "paused": "Pozastaveno",
+    "error": "Chyba",
+    "needsReauthorization": "Vyžaduje nové ověření"
+  },
+  "list": {
+    "new": "Nový spouštěč",
+    "agents": "Agenti",
+    "description": "Co probudí agenta nebo pracovní postup bez požadavku člověka: plán, opakovaný interval, příchozí webhook nebo systémová událost.",
+    "filterByStatus": "Filtrovat podle stavu",
+    "title": "Spouštěče",
+    "search": "Hledat spouštěče",
+    "searchPlaceholder": "Hledat spouštěče…",
+    "filterByType": "Filtrovat podle typu",
+    "empty": "Zatím žádné spouštěče. Vytvořte jeden pro automatické probuzení agenta nebo pracovního postupu.",
+    "noMatches": "Aktuálním filtrům neodpovídá žádný spouštěč.",
+    "noTriggers": "Žádné spouštěče",
+    "range": "{{start}}–{{end}} z {{total}}"
+  },
+  "detail": {
+    "back": "Zpět na spouštěče",
+    "trigger": "Spouštěč",
+    "notFound": "Spouštěč se nepodařilo najít. Možná byl smazán.",
+    "loadFailed": "Spouštěče se nepodařilo načíst.",
+    "accessDenied": "Spouštěč nelze otevřít. Přístup má jen vlastník a člověk, který jej nastavil.",
+    "loading": "Načítání spouštěče…",
+    "reauthorizeFailed": "Plán se nepodařilo znovu ověřit.",
+    "fireFailed": "Spouštěč se nepodařilo spustit.",
+    "deleteFailed": "Spouštěč se nepodařilo smazat.",
+    "deleteBlocked": "Spouštěč má historii doručení a nelze jej smazat. Místo toho jej pozastavte.",
+    "resumeFailed": "Plán se nepodařilo obnovit.",
+    "deleting": "Mazání…",
+    "delete": "Smazat spouštěč",
+    "edit": "Upravit",
+    "resume": "Obnovit",
+    "pause": "Pozastavit",
+    "reauthorizing": "Nové ověření…",
+    "reauthorize": "Znovu ověřit",
+    "firing": "Spouštění…",
+    "runNow": "Spustit nyní",
+    "readOnly": "Tento spouštěč může změnit jen vlastník organizace. Níže můžete nastavit přístup ke stroji.",
+    "stopped": "Tento plán se zastavil",
+    "takeOver": "Převzít a znovu ověřit",
+    "fired": "Spouštěč byl spuštěn — běh se objeví níže mezi nedávnými doručeními.",
+    "deleteWarning": "Smazání spouštěče nelze vrátit. Spouštěč s historií doručení nelze smazat; místo toho jej pozastavte.",
+    "deleteTitle": "Smazat tento spouštěč?"
+  }
+}

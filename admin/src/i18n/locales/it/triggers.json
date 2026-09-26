@@ -1,0 +1,61 @@
+{
+  "types": {
+    "all": "Tutti i tipi",
+    "manual": "Manuale",
+    "schedule": "Programmazione",
+    "interval": "Intervallo",
+    "webhook": "Webhook",
+    "event": "Evento",
+    "ticketChange": "Modifica ticket",
+    "documentChange": "Modifica documento"
+  },
+  "status": {
+    "all": "Tutti",
+    "active": "Attivo",
+    "paused": "In pausa",
+    "error": "Errore",
+    "needsReauthorization": "Nuova autorizzazione necessaria"
+  },
+  "list": {
+    "new": "Nuovo trigger",
+    "agents": "Agenti",
+    "description": "Cosa attiva un agente o flusso senza una richiesta: programmazione, intervallo ricorrente, webhook in arrivo o evento di sistema.",
+    "filterByStatus": "Filtra per stato",
+    "title": "Trigger",
+    "search": "Cerca trigger",
+    "searchPlaceholder": "Cerca trigger…",
+    "filterByType": "Filtra per tipo",
+    "empty": "Nessun trigger. Creane uno per attivare automaticamente un agente o flusso.",
+    "noMatches": "Nessun trigger corrisponde ai filtri correnti.",
+    "noTriggers": "Nessun trigger",
+    "range": "{{start}}–{{end}} di {{total}}"
+  },
+  "detail": {
+    "back": "Torna ai trigger",
+    "trigger": "Trigger",
+    "notFound": "Trigger non trovato. Potrebbe essere stato eliminato.",
+    "loadFailed": "Impossibile caricare i trigger.",
+    "accessDenied": "Impossibile aprire questo trigger. Solo i proprietari e chi lo ha configurato possono aprirlo.",
+    "loading": "Caricamento trigger…",
+    "reauthorizeFailed": "Impossibile autorizzare di nuovo questa programmazione.",
+    "fireFailed": "Impossibile attivare il trigger.",
+    "deleteFailed": "Impossibile eliminare il trigger.",
+    "deleteBlocked": "Questo trigger ha una cronologia delle consegne e non può essere eliminato. Mettilo in pausa.",
+    "resumeFailed": "Impossibile riprendere questa programmazione.",
+    "deleting": "Eliminazione…",
+    "delete": "Elimina trigger",
+    "edit": "Modifica",
+    "resume": "Riprendi",
+    "pause": "Pausa",
+    "reauthorizing": "Nuova autorizzazione…",
+    "reauthorize": "Autorizza di nuovo",
+    "firing": "Attivazione…",
+    "runNow": "Esegui ora",
+    "readOnly": "Solo un proprietario dell’organizzazione può modificare questo trigger. Puoi configurare l’accesso alla macchina qui sotto.",
+    "stopped": "Questa programmazione si è interrotta",
+    "takeOver": "Prendi il controllo e autorizza di nuovo",
+    "fired": "Trigger attivato: l’esecuzione appare nelle consegne recenti qui sotto.",
+    "deleteWarning": "L’eliminazione è definitiva. Un trigger con cronologia delle consegne non può essere eliminato; mettilo in pausa.",
+    "deleteTitle": "Eliminare questo trigger?"
+  }
+}

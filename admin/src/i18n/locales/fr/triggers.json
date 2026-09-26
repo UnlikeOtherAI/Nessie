@@ -1,0 +1,61 @@
+{
+  "types": {
+    "all": "Tous les types",
+    "manual": "Manuel",
+    "schedule": "Planification",
+    "interval": "Intervalle",
+    "webhook": "Webhook",
+    "event": "Événement",
+    "ticketChange": "Modification de ticket",
+    "documentChange": "Modification de document"
+  },
+  "status": {
+    "all": "Tous",
+    "active": "Actif",
+    "paused": "En pause",
+    "error": "Erreur",
+    "needsReauthorization": "Nouvelle autorisation requise"
+  },
+  "list": {
+    "new": "Nouveau déclencheur",
+    "agents": "Agents",
+    "description": "Ce qui réveille un agent ou un flux sans demande : horaire, intervalle répété, webhook entrant ou événement système.",
+    "filterByStatus": "Filtrer par état",
+    "title": "Déclencheurs",
+    "search": "Rechercher des déclencheurs",
+    "searchPlaceholder": "Rechercher des déclencheurs…",
+    "filterByType": "Filtrer par type",
+    "empty": "Aucun déclencheur pour le moment. Créez-en un pour réveiller automatiquement un agent ou un flux.",
+    "noMatches": "Aucun déclencheur ne correspond aux filtres actuels.",
+    "noTriggers": "Aucun déclencheur",
+    "range": "{{start}}–{{end}} sur {{total}}"
+  },
+  "detail": {
+    "back": "Retour aux déclencheurs",
+    "trigger": "Déclencheur",
+    "notFound": "Ce déclencheur est introuvable. Il a peut-être été supprimé.",
+    "loadFailed": "Impossible de charger les déclencheurs.",
+    "accessDenied": "Impossible d’ouvrir ce déclencheur. Seuls les propriétaires et la personne qui l’a configuré peuvent l’ouvrir.",
+    "loading": "Chargement du déclencheur…",
+    "reauthorizeFailed": "Impossible de réautoriser cette planification.",
+    "fireFailed": "Impossible d’activer le déclencheur.",
+    "deleteFailed": "Impossible de supprimer le déclencheur.",
+    "deleteBlocked": "Ce déclencheur a un historique de livraisons et ne peut pas être supprimé. Mettez-le en pause.",
+    "resumeFailed": "Impossible de reprendre cette planification.",
+    "deleting": "Suppression…",
+    "delete": "Supprimer le déclencheur",
+    "edit": "Modifier",
+    "resume": "Reprendre",
+    "pause": "Pause",
+    "reauthorizing": "Réautorisation…",
+    "reauthorize": "Réautoriser",
+    "firing": "Activation…",
+    "runNow": "Exécuter",
+    "readOnly": "Seul un propriétaire de l’organisation peut modifier ce déclencheur. Vous pouvez configurer son accès machine ci-dessous.",
+    "stopped": "Cette planification s’est arrêtée",
+    "takeOver": "Reprendre et réautoriser",
+    "fired": "Déclencheur activé : l’exécution apparaît ci-dessous dans les livraisons récentes.",
+    "deleteWarning": "La suppression est définitive. Un déclencheur avec un historique de livraisons ne peut pas être supprimé ; mettez-le en pause.",
+    "deleteTitle": "Supprimer ce déclencheur ?"
+  }
+}
