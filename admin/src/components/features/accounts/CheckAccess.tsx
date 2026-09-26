@@ -28,16 +28,21 @@ const OUTCOME: Record<AccessCheckOutcome, { label: string; tone: PillTone }> = {
   warn: { label: 'Note', tone: 'warning' },
 }
 
-/** A step skipped because an earlier one stopped is not "not needed": it has not been checked. */
-const outcomeLabel = (step: AccessCheckStep): string =>
-  step.outcome === 'skip' && step.reason.code === 'after_earlier_steps'
-    ? 'Not checked yet'
-    : OUTCOME[step.outcome].label
+/**
+ * A step skipped because an earlier one stopped is not "not needed": it has
+ * not been checked. And the check stops at its first failing step; one that
+ * fails after it also stops the agent, but it is not where the check stopped.
+ */
+const outcomeLabel = (step: AccessCheckStep, laterFailure: boolean): string => {
+  if (step.outcome === 'skip' && step.reason.code === 'after_earlier_steps') return 'Not checked yet'
+  if (step.outcome === 'fail' && laterFailure) return 'Also stops it'
+  return OUTCOME[step.outcome].label
+}
 
-const StepRow = ({ step }: { step: AccessCheckStep }) => (
+const StepRow = ({ laterFailure, step }: { laterFailure: boolean; step: AccessCheckStep }) => (
   <li className="grid gap-1 border-t border-[color:var(--sep)] py-3 first:border-t-0">
     <div className="flex flex-wrap items-center gap-2">
-      <Pill size="sm" tone={OUTCOME[step.outcome].tone} uppercase={false}>{outcomeLabel(step)}</Pill>
+      <Pill size="sm" tone={OUTCOME[step.outcome].tone} uppercase={false}>{outcomeLabel(step, laterFailure)}</Pill>
       <span className="text-sm font-medium text-[color:var(--tx)]">{step.label}</span>
     </div>
     <p className="text-sm text-[color:var(--tx2)]">{step.reason.sentence}</p>
@@ -118,14 +123,20 @@ export const CheckAccess = (props: CheckAccessProps) => {
           loadingLabel="Checking…"
           query={check}
         >
-          {() => check.data ? (
-            <div className="grid gap-2">
-              <p className="text-sm font-medium text-[color:var(--tx)]" role="status">{check.data.summary}</p>
-              <ol className="grid" aria-label="Access steps">
-                {check.data.steps.map((step) => <StepRow key={step.id} step={step} />)}
-              </ol>
-            </div>
-          ) : null}
+          {() => {
+            if (!check.data) return null
+            const firstFailure = check.data.steps.findIndex((step) => step.outcome === 'fail')
+            return (
+              <div className="grid gap-2">
+                <p className="text-sm font-medium text-[color:var(--tx)]" role="status">{check.data.summary}</p>
+                <ol className="grid" aria-label="Access steps">
+                  {check.data.steps.map((step, index) => (
+                    <StepRow key={step.id} laterFailure={firstFailure >= 0 && index > firstFailure} step={step} />
+                  ))}
+                </ol>
+              </div>
+            )
+          }}
         </QueryState>
       ) : (
         <p className="text-sm text-[color:var(--tx3)]">

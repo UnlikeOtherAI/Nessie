@@ -91,4 +91,6 @@ accounts".
 
 Tests: `api/test/account-status.test.ts`, `api/test/accounts-routes.test.ts`,
 `api/test/access-check.test.ts` (database), `packages/schemas/src/__tests__/accounts.test.ts`,
-`admin/test/accounts-presentation.test.ts`.
+`admin/test/accounts-presentation.test.ts`, and the browser suite
+`pnpm --filter @nessie/admin test:e2e:accounts` (`admin/e2e/accounts/`), which walks every
+screen above at 1280 and 390 px against the real API and database.
