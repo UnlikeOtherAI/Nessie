@@ -197,7 +197,7 @@ export const FileNodeViewer = ({
       <>
         <div className="mx-auto my-8 w-full max-w-4xl px-4">
         {version ? (
-          <p className="mb-4 text-xs text-[color:var(--tx3)]">Version {version.versionNumber}</p>
+          <p className="mb-4 text-xs text-[color:var(--tx3)]">{t('versionNumber', { number: version.versionNumber })}</p>
         ) : null}
 
         <div className="mt-6">

@@ -19,7 +19,7 @@ test('the knowledge document and editor keep their nested stage ids and prioriti
   // `single`, so a folder is a layer without this file owning one.
   const stages = [
     ['knowledge:document', 'knowledgeDocument', 'label={documentBackLabel}'],
-    ['knowledge:editor', 'knowledgeEditor', 'Back from page editor'],
+    ['knowledge:editor', 'knowledgeEditor', "label={t('backFromPageEditor')}"],
   ] as const
 
   let cursor = -1

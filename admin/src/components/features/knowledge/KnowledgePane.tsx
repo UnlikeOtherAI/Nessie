@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNativeBarHeader } from '../../../navigation/useNativeBarHeader'
 import { useScreenBarLayer } from '../../../navigation/ScreenBarLayer'
 import { PhoneNavigationButton } from '../../../navigation/PhoneNavigationButton'
@@ -33,8 +34,9 @@ type KnowledgePaneProps = {
 // Android render the same action in this header. The route header underneath
 // the stage is retained off-screen and cannot be the visible doorway.
 export const KnowledgePane = ({
-  actions, below, bottomActionLabel = 'Item actions', bottomActions, children, onBack, title,
+  actions, below, bottomActionLabel, bottomActions, children, onBack, title,
 }: KnowledgePaneProps) => {
+  const { t } = useTranslation('knowledgeContent')
   // Only a pane that *is* an open stage publishes. The same component also
   // renders in a route layer — the space's root listing beneath an open
   // folder, a project's Docs tab — and publishing there would win by mount
@@ -67,7 +69,7 @@ export const KnowledgePane = ({
           />}
       <div className={bottomActions?.length ? 'min-h-0 flex-1 overflow-y-auto pb-24' : 'min-h-0 flex-1 overflow-y-auto'}>{children}</div>
       {bottomActions?.length ? (
-        <ResponsivePageHeader actionBar actionBarLabel={bottomActionLabel} actions={bottomActions} title={title} />
+        <ResponsivePageHeader actionBar actionBarLabel={bottomActionLabel ?? t('itemActions')} actions={bottomActions} title={title} />
       ) : null}
     </div>
   )
