@@ -26,7 +26,7 @@ export const useNativeIPadApp = (): boolean => {
   return isReactNativeWebView() && info?.platform === 'ios' && info.formFactor === 'ipad'
 }
 
-// A Max-class iPhone gets the tablet-style adjacent navigation only while it
+// An unfolded iPhone inner display gets tablet-style adjacent navigation while it
 // is actually in landscape. It remains a phone native shell, including its
 // bottom tab bar and Search destination, rather than becoming an iPad shell.
 export const useNativeLargePhoneLandscapeApp = (): boolean => {
@@ -71,7 +71,7 @@ export const useNativeIOSPhoneApp = (): boolean => {
 // minimum-query complement, so there is no 767/768 fractional gap (plan §B).
 
 // A tablet-sized viewport: both dimensions are large enough to keep the secondary
-// sidebar pinned. The explicit Max-iPhone landscape shell is the only exception:
+// sidebar pinned. The explicit unfolded-iPhone landscape shell is the only exception:
 // its native frame names the form factor, so ordinary phones still cannot become
 // multi-column merely by rotating. An iPad in a narrow Split View correctly drops
 // below this query and gets the drawer. This is a two-dimensional device-physics

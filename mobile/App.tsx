@@ -80,7 +80,7 @@ import {
 } from './modules/nessie-app-icon'
 import { nativeAppIconScript } from './src/lib/native-app-icon'
 import { setNativeFullScreen } from './modules/nessie-immersive'
-import { isLandscape, supportsLargePhoneLandscape } from './src/lib/phone-orientation'
+import { isLandscape, supportsLargeDisplayRotation } from './src/lib/phone-orientation'
 import {
   createIpadNativeChromeTheme,
   getIpadChromeTop,
@@ -194,23 +194,23 @@ const Shell = (): React.JSX.Element => {
   const blurTargetRef = useRef<View>(null)
   const insets = useSafeAreaInsets()
   const { height: windowHeight, width: windowWidth } = useWindowDimensions()
+  // The physical screen changes when a foldable opens or closes. Window size
+  // alone would mistake a split-screen tablet for a phone.
   const screenDimensions = Dimensions.get('screen')
-  const largePhoneLandscapeCapable = supportsLargePhoneLandscape({
+  const displayCanRotate = supportsLargeDisplayRotation({
     height: screenDimensions.height,
     isPad: IS_IPAD,
-    platform: Platform.OS,
     width: screenDimensions.width,
   })
-  const largePhoneLandscape = largePhoneLandscapeCapable && isLandscape({
+  const largePhoneLandscape = Platform.OS === 'ios' && !IS_IPAD && displayCanRotate && isLandscape({
     height: windowHeight,
     width: windowWidth,
   })
   const nativeFormFactor = IS_IPAD ? 'ipad' : largePhoneLandscape ? 'large-phone-landscape' : 'phone'
   // Android's own orientation question, asked of the window rather than the
   // screen so a split-screen or freeform host is answered honestly. It is a
-  // separate flag from `largePhoneLandscape`, which gates the admitted iOS
-  // two-column lane and is false on Android by construction: here the only
-  // thing turning sideways changes is how much height the dock may spend.
+  // separate flag from `largePhoneLandscape`, which gates the iOS two-column
+  // lane only: here the window shape decides how much height the dock spends.
   const androidLandscape = IS_ANDROID && isLandscape({
     height: windowHeight,
     width: windowWidth,
@@ -310,12 +310,13 @@ const Shell = (): React.JSX.Element => {
   }, [runScript])
 
   useEffect(() => {
-    if (IS_IPAD || Platform.OS !== 'ios') return
-    const orientation = largePhoneLandscapeCapable
+    if (IS_IPAD) return
+    // Reapply the native lock when a foldable switches between cover and inner display.
+    const orientation = displayCanRotate
       ? ScreenOrientation.unlockAsync()
       : ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP)
     void orientation.catch(() => undefined)
-  }, [largePhoneLandscapeCapable])
+  }, [displayCanRotate])
 
   // Android draws Nessie over the whole screen — no status bar across the top,
   // no system taskbar across the bottom — rather than merely under them. The

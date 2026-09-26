@@ -241,9 +241,10 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   `useWindowDimensions`, so a split-screen or freeform host is answered
   honestly rather than by the physical screen. It is deliberately not
   `largePhoneLandscape`: that flag gates the admitted iOS two-column lane and
-  is false on every Android device by construction
-  (`supportsLargePhoneLandscape` requires iOS). Nothing about the compact
-  landscape header follows from this — that remains an iOS-only lane.
+  is false on every Android device by construction. Only physical displays
+  with a shorter edge of at least 600 logical points can rotate; a phone or
+  foldable cover display remains portrait. Nothing about the compact landscape
+  header follows from the Android dock shape — that remains an iOS-only lane.
 
   Only the published number changes with orientation, never the stylesheet:
   `admin/src/styles.css` spends whatever `--nessie-native-bottom-overlay`
