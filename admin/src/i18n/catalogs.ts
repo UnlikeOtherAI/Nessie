@@ -11,6 +11,7 @@ import enGBSearch from './locales/en-GB/search.json'
 import enGBKnowledgeFinder from './locales/en-GB/knowledgeFinder.json'
 import enGBChannels from './locales/en-GB/channels.json'
 import enGBAgentConversations from './locales/en-GB/agentConversations.json'
+import enGBAgents from './locales/en-GB/agents.json'
 import enGBOpsBudget from './locales/en-GB/opsBudget.json'
 import enGBOperations from './locales/en-GB/operations.json'
 import enGBBilling from './locales/en-GB/billing.json'
@@ -27,6 +28,7 @@ import enUSSearch from './locales/en-US/search.json'
 import enUSKnowledgeFinder from './locales/en-US/knowledgeFinder.json'
 import enUSChannels from './locales/en-US/channels.json'
 import enUSAgentConversations from './locales/en-US/agentConversations.json'
+import enUSAgents from './locales/en-US/agents.json'
 import enUSOpsBudget from './locales/en-US/opsBudget.json'
 import enUSOperations from './locales/en-US/operations.json'
 import enUSBilling from './locales/en-US/billing.json'
@@ -43,6 +45,7 @@ import csSearch from './locales/cs/search.json'
 import csKnowledgeFinder from './locales/cs/knowledgeFinder.json'
 import csChannels from './locales/cs/channels.json'
 import csAgentConversations from './locales/cs/agentConversations.json'
+import csAgents from './locales/cs/agents.json'
 import csOpsBudget from './locales/cs/opsBudget.json'
 import csOperations from './locales/cs/operations.json'
 import csBilling from './locales/cs/billing.json'
@@ -59,6 +62,7 @@ import deSearch from './locales/de/search.json'
 import deKnowledgeFinder from './locales/de/knowledgeFinder.json'
 import deChannels from './locales/de/channels.json'
 import deAgentConversations from './locales/de/agentConversations.json'
+import deAgents from './locales/de/agents.json'
 import deOpsBudget from './locales/de/opsBudget.json'
 import deOperations from './locales/de/operations.json'
 import deBilling from './locales/de/billing.json'
@@ -75,6 +79,7 @@ import frSearch from './locales/fr/search.json'
 import frKnowledgeFinder from './locales/fr/knowledgeFinder.json'
 import frChannels from './locales/fr/channels.json'
 import frAgentConversations from './locales/fr/agentConversations.json'
+import frAgents from './locales/fr/agents.json'
 import frOpsBudget from './locales/fr/opsBudget.json'
 import frOperations from './locales/fr/operations.json'
 import frBilling from './locales/fr/billing.json'
@@ -91,6 +96,7 @@ import itSearch from './locales/it/search.json'
 import itKnowledgeFinder from './locales/it/knowledgeFinder.json'
 import itChannels from './locales/it/channels.json'
 import itAgentConversations from './locales/it/agentConversations.json'
+import itAgents from './locales/it/agents.json'
 import itOpsBudget from './locales/it/opsBudget.json'
 import itOperations from './locales/it/operations.json'
 import itBilling from './locales/it/billing.json'
@@ -107,6 +113,7 @@ import esSearch from './locales/es/search.json'
 import esKnowledgeFinder from './locales/es/knowledgeFinder.json'
 import esChannels from './locales/es/channels.json'
 import esAgentConversations from './locales/es/agentConversations.json'
+import esAgents from './locales/es/agents.json'
 import esOpsBudget from './locales/es/opsBudget.json'
 import esOperations from './locales/es/operations.json'
 import esBilling from './locales/es/billing.json'
@@ -128,6 +135,7 @@ export const catalogs = {
     knowledgeFinder: enGBKnowledgeFinder,
     channels: enGBChannels,
     agentConversations: enGBAgentConversations,
+    agents: enGBAgents,
     opsBudget: enGBOpsBudget,
     operations: enGBOperations,
     billing: enGBBilling,
@@ -146,6 +154,7 @@ export const catalogs = {
     knowledgeFinder: enUSKnowledgeFinder,
     channels: enUSChannels,
     agentConversations: enUSAgentConversations,
+    agents: enUSAgents,
     opsBudget: enUSOpsBudget,
     operations: enUSOperations,
     billing: enUSBilling,
@@ -164,6 +173,7 @@ export const catalogs = {
     knowledgeFinder: csKnowledgeFinder,
     channels: csChannels,
     agentConversations: csAgentConversations,
+    agents: csAgents,
     opsBudget: csOpsBudget,
     operations: csOperations,
     billing: csBilling,
@@ -182,6 +192,7 @@ export const catalogs = {
     knowledgeFinder: deKnowledgeFinder,
     channels: deChannels,
     agentConversations: deAgentConversations,
+    agents: deAgents,
     opsBudget: deOpsBudget,
     operations: deOperations,
     billing: deBilling,
@@ -200,6 +211,7 @@ export const catalogs = {
     knowledgeFinder: frKnowledgeFinder,
     channels: frChannels,
     agentConversations: frAgentConversations,
+    agents: frAgents,
     opsBudget: frOpsBudget,
     operations: frOperations,
     billing: frBilling,
@@ -218,6 +230,7 @@ export const catalogs = {
     knowledgeFinder: itKnowledgeFinder,
     channels: itChannels,
     agentConversations: itAgentConversations,
+    agents: itAgents,
     opsBudget: itOpsBudget,
     operations: itOperations,
     billing: itBilling,
@@ -236,6 +249,7 @@ export const catalogs = {
     knowledgeFinder: esKnowledgeFinder,
     channels: esChannels,
     agentConversations: esAgentConversations,
+    agents: esAgents,
     opsBudget: esOpsBudget,
     operations: esOperations,
     billing: esBilling,

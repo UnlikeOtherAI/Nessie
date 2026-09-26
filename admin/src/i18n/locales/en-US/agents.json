@@ -1,0 +1,55 @@
+{
+  "availability": {
+    "online": "Local model online",
+    "offline": "Local model offline",
+    "unknown": "Local model availability unknown",
+    "repair": "Repair"
+  },
+  "ownership": {
+    "providedByNessie": "Provided by Nessie",
+    "teamOwned": "Team-owned",
+    "unnamedMember": "Unnamed member",
+    "noLongerMember": "No longer a member"
+  },
+  "thoughtStream": {
+    "title": "Thought stream",
+    "unavailable": "Reasoning trace available in a future release."
+  },
+  "list": {
+    "title": "Agents",
+    "newAgent": "New agent",
+    "noAgents": "No agents",
+    "range": "{{start}}–{{end}} of {{total}}",
+    "deleteAgent": "Delete agent",
+    "deleteTitle": "Delete agent?",
+    "deleteTitleNamed": "Delete {{name}}?",
+    "deleteBody": "{{name}} will stop working: it will be removed from every channel it is in, its triggers will be deleted, and any run in progress will be canceled. Its past work will remain in the record.",
+    "deleteFailed": "Unable to delete this agent.",
+    "scope": {
+      "ariaLabel": "Agent scopes",
+      "personal": {
+        "label": "Personal agents",
+        "description": "Your Personal Assistant and agents only you can see.",
+        "empty": "No personal agents yet. Start a conversation with your assistant or create a private agent."
+      },
+      "team": {
+        "label": "Shared agents",
+        "description": "Shared agents your team builds, binds to channels, and runs.",
+        "empty": "No shared agents yet. Create one to put an agent to work in your channels."
+      },
+      "global": {
+        "label": "Global agents",
+        "description": "System-provided agents. These are managed for you and cannot be edited here.",
+        "empty": "No global agents are available in this team."
+      }
+    }
+  },
+  "detail": {
+    "title": "Agent",
+    "backToAgents": "Back to Agents",
+    "notFound": "This agent could not be found.",
+    "loadFailed": "Agents could not be loaded.",
+    "loading": "Loading agent…",
+    "systemAgentNote": "This agent comes with Nessie. It is the same in every team and changes only when the deployment is updated — no one can edit it here, including organization owners."
+  }
+}

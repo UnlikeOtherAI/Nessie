@@ -1,0 +1,55 @@
+{
+  "availability": {
+    "online": "Modello locale online",
+    "offline": "Modello locale offline",
+    "unknown": "Disponibilità del modello locale sconosciuta",
+    "repair": "Ripara"
+  },
+  "ownership": {
+    "providedByNessie": "Fornito da Nessie",
+    "teamOwned": "Di proprietà del team",
+    "unnamedMember": "Membro senza nome",
+    "noLongerMember": "Non è più un membro"
+  },
+  "thoughtStream": {
+    "title": "Flusso dei pensieri",
+    "unavailable": "La traccia del ragionamento sarà disponibile in una versione futura."
+  },
+  "list": {
+    "title": "Agenti",
+    "newAgent": "Nuovo agente",
+    "noAgents": "Nessun agente",
+    "range": "{{start}}–{{end}} di {{total}}",
+    "deleteAgent": "Elimina agente",
+    "deleteTitle": "Eliminare l’agente?",
+    "deleteTitleNamed": "Eliminare {{name}}?",
+    "deleteBody": "{{name}} smetterà di funzionare: verrà rimosso da tutti i canali in cui è presente, i suoi trigger verranno eliminati e tutte le esecuzioni in corso saranno annullate. Il lavoro svolto resterà nella cronologia.",
+    "deleteFailed": "Impossibile eliminare questo agente.",
+    "scope": {
+      "ariaLabel": "Ambiti degli agenti",
+      "personal": {
+        "label": "Agenti personali",
+        "description": "Il tuo Assistente personale e gli agenti visibili solo a te.",
+        "empty": "Non ci sono ancora agenti personali. Avvia una conversazione con l’assistente o crea un agente privato."
+      },
+      "team": {
+        "label": "Agenti condivisi",
+        "description": "Agenti condivisi creati dal team, associati ai canali ed eseguiti.",
+        "empty": "Non ci sono ancora agenti condivisi. Creane uno per usarlo nei tuoi canali."
+      },
+      "global": {
+        "label": "Agenti globali",
+        "description": "Agenti forniti dal sistema. Sono gestiti per te e non puoi modificarli qui.",
+        "empty": "Nessun agente globale è disponibile in questo team."
+      }
+    }
+  },
+  "detail": {
+    "title": "Agente",
+    "backToAgents": "Torna agli agenti",
+    "notFound": "Impossibile trovare questo agente.",
+    "loadFailed": "Impossibile caricare gli agenti.",
+    "loading": "Caricamento agente…",
+    "systemAgentNote": "Questo agente è incluso in Nessie. È uguale in tutti i team e cambia solo quando viene aggiornato il deployment: qui nessuno può modificarlo, nemmeno i proprietari dell’organizzazione."
+  }
+}
