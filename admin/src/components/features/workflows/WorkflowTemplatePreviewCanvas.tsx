@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useMemo, useRef } from 'react'
 
 import type { WorkflowTemplateRecord } from '../../../lib/api-client'
@@ -89,6 +90,7 @@ export const WorkflowTemplatePreviewCanvas = ({
   compact?: boolean
   template: WorkflowTemplateRecord
 }) => {
+  const { t } = useTranslation('workflows')
   const canvasRef = useRef<HTMLDivElement | null>(null)
   const graph = useMemo(() => buildWorkflowPreviewGraph(template), [template])
   const connectionLayouts = useMemo(
@@ -100,7 +102,7 @@ export const WorkflowTemplatePreviewCanvas = ({
 
   return (
     <div
-      aria-label={`${template.name} workflow diagram`}
+      aria-label={t('workflowDiagram', { name: template.name })}
       className={compact ? 'h-44 overflow-hidden rounded-[var(--radius-md)]' : 'overflow-auto'}
     >
       <div

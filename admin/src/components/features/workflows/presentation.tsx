@@ -1,3 +1,4 @@
+import i18n from '../../../i18n/i18n'
 import type {
   WorkflowInstallationRecord,
   WorkflowRunRecord,
@@ -7,26 +8,22 @@ import type {
 import type { PillTone } from '../../primitives/Pill'
 
 export const formatTimestamp = (value?: string | null) =>
-  value ? new Date(value).toLocaleString() : '—'
+  value ? new Date(value).toLocaleString(i18n.resolvedLanguage ?? 'en-GB') : '—'
 
-export const formatRelativeTime = (value?: string | null): string | undefined => {
-  if (!value) return undefined
-
-  const target = new Date(value).getTime()
-  if (Number.isNaN(target)) return undefined
-
-  const deltaMs = target - Date.now()
-  const absMinutes = Math.round(Math.abs(deltaMs) / 60_000)
-  if (absMinutes < 1) return deltaMs >= 0 ? 'in <1 min' : 'just now'
-
-  const suffix = deltaMs >= 0 ? 'in ' : ''
-  const prefix = deltaMs >= 0 ? '' : ' ago'
-  if (absMinutes < 60) return `${suffix}${absMinutes} min${prefix}`
-
-  const absHours = Math.round(absMinutes / 60)
-  if (absHours < 48) return `${suffix}${absHours} h${prefix}`
-
-  return `${suffix}${Math.round(absHours / 24)} d${prefix}`
+export const formatRelativeTime = (value: string | null | undefined): string | null => {
+  if (!value) return null
+  const delta = new Date(value).getTime() - Date.now()
+  if (!Number.isFinite(delta)) return null
+  const minutes = Math.round(delta / 60_000)
+  const hours = Math.round(delta / 3_600_000)
+  const days = Math.round(delta / 86_400_000)
+  const [amount, unit] = Math.abs(minutes) < 60
+    ? [minutes, 'minute']
+    : Math.abs(hours) < 48
+      ? [hours, 'hour']
+      : [days, 'day']
+  return new Intl.RelativeTimeFormat(i18n.resolvedLanguage ?? 'en-GB', { numeric: 'auto' })
+    .format(amount, unit as Intl.RelativeTimeFormatUnit)
 }
 
 export const formatDuration = (
@@ -37,9 +34,9 @@ export const formatDuration = (
 
   const ms = new Date(end).getTime() - new Date(start).getTime()
   if (!Number.isFinite(ms) || ms < 0) return undefined
-  if (ms < 1000) return `${ms} ms`
-  if (ms < 60_000) return `${Math.round(ms / 100) / 10} s`
-  return `${Math.round(ms / 60_000)} min`
+  if (ms < 1000) return i18n.t('duration.milliseconds', { ns: 'workflows', count: ms })
+  if (ms < 60_000) return i18n.t('duration.seconds', { ns: 'workflows', count: Math.round(ms / 100) / 10 })
+  return i18n.t('duration.minutes', { ns: 'workflows', count: Math.round(ms / 60_000) })
 }
 
 /**
@@ -160,3 +157,7 @@ export const isActiveRun = (status: WorkflowRunRecord['status']): boolean =>
 
 export const isTerminalRun = (status: WorkflowRunRecord['status']): boolean =>
   status === 'cancelled' || status === 'completed' || status === 'failed'
+
+
+export const getWorkflowStatusLabel = (kind: 'runStatus' | 'stepStatus' | 'installationStatus', status: string): string =>
+  i18n.t(`${kind}.${status}`, { ns: 'workflows', defaultValue: status })

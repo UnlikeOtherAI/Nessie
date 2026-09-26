@@ -9,9 +9,11 @@ import { renderToStaticMarkup } from 'react-dom/server'
 
 import { WorkflowRunDetail } from '../src/components/features/workflows/WorkflowRunDetail.js'
 import { workflowKeys } from '../src/facades/workflows/keys.js'
+import i18n, { initializeLocalization } from '../src/i18n/i18n.js'
 import type { WorkflowRunDetail as WorkflowRunDetailRecord } from '../src/lib/api-client.js'
 
 ;(globalThis as typeof globalThis & { React: typeof React }).React = React
+await initializeLocalization()
 
 const runId = '00000000-0000-4000-8000-000000000010'
 const timestamp = '2026-09-12T10:00:00.000Z'
@@ -88,4 +90,12 @@ test('workflow administrators receive the applicable run and step controls', () 
   assert.match(active, />Skip</)
   assert.match(active, />Block</)
   assert.match(terminal, />Retry</)
+})
+
+test('workflow run controls follow the selected locale', async () => {
+  await i18n.changeLanguage('cs')
+  const localized = renderRun(true, 'running')
+  assert.match(localized, />Zrušit</)
+  assert.match(localized, />Běh /)
+  await i18n.changeLanguage('en-GB')
 })

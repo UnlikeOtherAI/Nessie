@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import type { WorkflowRunRecord } from '../../../lib/api-client'
 import type { PagedList } from '../../../facades/pagination/usePagedList'
 import { Pill } from '../../primitives/Pill'
@@ -21,39 +22,41 @@ export const WorkflowFailedRunsColumn = ({
   failedRunsList,
   onBack,
   onSelectRun,
-}: WorkflowFailedRunsColumnProps) => (
+}: WorkflowFailedRunsColumnProps) => {
+  const { t } = useTranslation('workflows')
+  return (
   <ColumnBrowserColumn
     key="failed-runs"
     onBack={onBack}
     showBack
-    title={`Failed runs (${failedRunsList.total ?? failedRuns.length})`}
+    title={`${t('failedRuns')} (${failedRunsList.total ?? failedRuns.length})`}
   >
     <QueryState
-      emptyLabel="No failed runs — nothing broke."
-      errorLabel="Failed runs could not be loaded."
+      emptyLabel={t('noFailedRuns')}
+      errorLabel={t('failedRunsError')}
       isEmpty={failedRuns.length === 0}
-      loadingLabel="Loading failed runs…"
+      loadingLabel={t('loadingFailedRuns')}
       query={failedRunsList.query}
     >
       {() => (
         <>
-          <RowList label="Failed runs">
+          <RowList label={t('failedRuns')}>
             {failedRuns.map((run) => (
               <Row
                 key={run.id}
                 onClick={() => onSelectRun(run)}
                 subtitle={
-                  `${run.errorMessage ?? run.summary ?? 'Failed'} · `
+                  `${run.errorMessage ?? run.summary ?? t('failedRuns')} · `
                   + `${formatRelativeTime(run.finishedAt ?? run.updatedAt)
                     ?? formatTimestamp(run.updatedAt)}`
                 }
                 title={
                   <span className="flex items-center gap-2">
                     <span className="min-w-0 flex-1 truncate">
-                      Run {run.id.slice(0, 8)}
+                      {t('run')} {run.id.slice(0, 8)}
                     </span>
                     <Pill height="control" tone={getRunTone(run.status)}>
-                      {run.status}
+                      {t(`runStatus.${run.status}`, { defaultValue: run.status })}
                     </Pill>
                   </span>
                 }
@@ -76,4 +79,5 @@ export const WorkflowFailedRunsColumn = ({
       )}
     </QueryState>
   </ColumnBrowserColumn>
-)
+  )
+}

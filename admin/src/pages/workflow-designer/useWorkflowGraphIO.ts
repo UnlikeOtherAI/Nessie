@@ -1,3 +1,4 @@
+import i18n from '../../i18n/i18n'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
@@ -295,7 +296,7 @@ export const useWorkflowGraphIo = ({
         // Surface server-side validation (400 WORKFLOW_TEMPLATE_INVALID etc.)
         // in the header instead of dying as an unhandled rejection.
         lastFailedSignatureRef.current = workflowSignature
-        setSaveError(error instanceof Error ? error.message : 'Failed to save workflow.')
+        setSaveError(error instanceof Error ? error.message : i18n.t('saveError', { ns: 'workflows' }))
         throw error
       }
 
@@ -310,7 +311,7 @@ export const useWorkflowGraphIo = ({
       })
       lastStoredDraftSignatureRef.current = workflowSignature
       clearWorkflowDraft(workflowTemplateId)
-      setSaveMessage(mode === 'auto' ? 'Draft saved' : 'Workflow saved')
+      setSaveMessage(mode === 'auto' ? i18n.t('draftSaved', { ns: 'workflows' }) : i18n.t('workflowSaved', { ns: 'workflows' }))
 
       if (!workflowTemplateId) {
         void navigate(`/agents/workflow-designer/${savedWorkflow.id}`, {
@@ -379,7 +380,7 @@ export const useWorkflowGraphIo = ({
           workflowTemplateId,
         )
         lastStoredDraftSignatureRef.current = workflowSignature
-        setSaveMessage('Draft cached')
+        setSaveMessage(i18n.t('draftCached', { ns: 'workflows' }))
       }, 450)
 
       return () => {
