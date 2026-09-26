@@ -4,7 +4,7 @@ import { useId } from 'react'
  * A themed checkbox, for choosing several things from a set.
  *
  * The admin's rule, which nothing stated before: **`Switch` turns one thing on
- * or off; `Checkbox` picks several out of many.** `AgentDesignerForm` used both
+ * or off; `Checkbox` picks several out of many.** The old agent designer form used both
  * for the same kind of boolean nineteen lines apart, four settings used a raw
  * checkbox where a `Switch` sat one file over, and `ProjectSettingsPage`
  * expressed a binary choice as a pair of buttons.
