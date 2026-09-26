@@ -73,52 +73,35 @@ const viewportOf = (row: {
 /**
  * Which connection may hold an agent's durable browser.
  *
- * A team agent's browser lives on the organisation connection only: on
- * somebody's personal account its state would be reachable through runs that
- * account's owner never requested, and their Browserbase dashboard would hold
- * a colleague's browsing. A private agent — owner-only home DM, owner-only
- * runs by construction — may use its owner's personal connection, which is
- * exactly the free-tier on-ramp.
+ * Durable and throwaway browsers use the same scoped connection cascade.
+ * A shared agent can use the target team's or organisation's account; a
+ * private agent may also use its owner's account. Shared browser state must
+ * never be created on an individual's account. Human sign-ins retain their
+ * separate personal-account and private-home requirements.
  */
 export const resolveDurableBrowserConnection = async (
-  prisma: Pick<PrismaClient, 'cloudBrowserConnection'>,
+  prisma: Pick<PrismaClient, 'cloudBrowserConnection' | 'scopedSetting'>,
   input: {
     organizationId: string
+    teamId: string | null
     agentVisibility: 'team' | 'private'
     agentOwnerUserId: string | null
   },
 ): Promise<{ id: string; scope: 'organization' | 'team' | 'user'; projectId: string | null; apiKeyRef: string }> => {
-  // A browser that belongs to one person is treated exactly like a private
-  // agent's, because that is what it is: the caller passes the principal as
-  // the owner, and the personal-account preference below applies for the same
-  // reason it does there — a company Browserbase administrator should not be
-  // able to replay one person's own assistant.
-
-  const rows = await prisma.cloudBrowserConnection.findMany({
-    where: { organizationId: input.organizationId, status: 'active' },
-    select: { id: true, scope: true, projectId: true, apiKeyRef: true, userId: true },
+  const connection = await resolveConnectionForRun(prisma, {
+    organizationId: input.organizationId,
+    teamId: input.teamId,
+    requestedByUserId: input.agentVisibility === 'private' ? input.agentOwnerUserId : null,
   })
-  const organization = rows.find((row) => row.scope === 'organization')
-
-  if (input.agentVisibility === 'private' && input.agentOwnerUserId) {
-    // Preferred over the organisation account even when one exists: a private
-    // agent's browsing would otherwise be replayable by the company's
-    // Browserbase administrator, which is not the privacy the label implies.
-    const personal = rows.find(
-      (row) => row.scope === 'user' && row.userId === input.agentOwnerUserId,
-    )
-    if (personal) return personal
-  }
-
-  if (!organization) {
+  if (!connection) {
     throw new CloudBrowserError(
       CLOUD_BROWSER_ERROR_CODES.NO_CONNECTION,
       input.agentVisibility === 'private'
-        ? 'No Browserbase account is connected. Connect your own in settings, or ask an owner to connect the company account.'
-        : 'This agent needs the company Browserbase account, which is not connected. A personal account cannot hold a shared agent’s browser.',
+        ? 'No active Browserbase connection is available for this work.'
+        : 'No active team or company Browserbase connection is available for this work.',
     )
   }
-  return organization
+  return connection
 }
 
 export const loadClientForConnection = async (
@@ -209,6 +192,8 @@ export const ensureAgentBrowser = async (
   deps: CloudBrowserDeps,
   input: {
     organizationId: string
+    /** The authorised work channel's team, never the caller's ambient session. */
+    teamId: string | null
     agentId: string
     agentVisibility: 'team' | 'private'
     agentOwnerUserId: string | null

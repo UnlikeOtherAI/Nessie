@@ -19,6 +19,7 @@ type BuiltinRuntimeContextInput = {
   payload: RunExecuteJobPayload
   context: RunContext
   stubbedBuiltinToolIds: Set<string>
+  resolvedBuiltinToolIds: ReadonlySet<string>
 }
 
 /**
@@ -32,6 +33,7 @@ export const createBuiltinToolExecutor = ({
   payload,
   context,
   stubbedBuiltinToolIds,
+  resolvedBuiltinToolIds,
 }: BuiltinRuntimeContextInput) => {
   const buildContext = (
     toolActorContext: ToolActorContext,
@@ -40,6 +42,7 @@ export const createBuiltinToolExecutor = ({
   ) => ({
     agentId: context.agent.id,
     agentKind: context.agent.agentKind,
+    resolvedBuiltinToolIds,
     atRestEncryptionKeyRing: deps.atRestEncryptionKeyRing,
     actorContext: toolActorContext,
     ...authorization,
