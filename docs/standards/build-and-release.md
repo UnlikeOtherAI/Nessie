@@ -24,6 +24,10 @@ summary and points here; **this file is the rule.**
 
 ## Lint gates and generation ordering
 
+The executor macOS native build runs strict SwiftLint on its source and tests
+before runtime preparation or compilation. Both the direct app script and DMG
+producer use this gate; the release runner installs SwiftLint alongside XcodeGen.
+
 The Windows executor tray and macOS executor app package the same
 `packages/executor-console` assets. Keep that directory in both native bundle
 inputs and the Windows CI scope. Shared Windows runtime and lease verification
