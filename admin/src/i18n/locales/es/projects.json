@@ -691,5 +691,10 @@
     "loadError": "No se pudieron cargar los ejecutores del proyecto.",
     "loading": "Cargando ejecutores…",
     "empty": "No hay ningún ejecutor compartido con este proyecto. Compártelo desde la pestaña Permisos del ejecutor."
+  },
+  "index": {
+    "loadFailed": "No se pudieron cargar los proyectos.",
+    "loading": "Cargando proyectos…",
+    "empty": "Todavía no hay proyectos."
   }
 }

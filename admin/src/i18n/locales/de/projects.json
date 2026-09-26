@@ -691,5 +691,10 @@
     "loadError": "Projekt-Executors konnten nicht geladen werden.",
     "loading": "Executors werden geladen…",
     "empty": "Für dieses Projekt ist kein Executor freigegeben. Teile ihn über den Tab „Berechtigungen“ des Executors."
+  },
+  "index": {
+    "loadFailed": "Projekte konnten nicht geladen werden.",
+    "loading": "Projekte werden geladen…",
+    "empty": "Noch keine Projekte."
   }
 }

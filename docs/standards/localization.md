@@ -29,7 +29,8 @@ the session; the client clears the cookie after a successful write. If that
 write fails, the signed-in client retries and retains the cookie until UOA
 confirms it. A local login saves the staged choice through the preferences
 endpoint and clears the cookie after confirmation. The SSO provider's own
-pages are outside Nessie's localization surface.
+pages are outside Nessie's localization surface. Nessie's sign-in completion
+and local bootstrap screens use the same selected language.
 Native wrappers receive the same selected code in the
 existing `nessie:account` WebView message as `language: '<language-code>'`
 (for example, `language: 'en-GB'`); the message continues to include the
