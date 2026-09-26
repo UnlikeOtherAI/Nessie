@@ -6,10 +6,13 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import * as React from 'react'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { createInstance, type i18n } from 'i18next'
+import { I18nextProvider } from 'react-i18next'
 
 import { WorkflowRunDetail } from '../src/components/features/workflows/WorkflowRunDetail.js'
 import { workflowKeys } from '../src/facades/workflows/keys.js'
-import i18n, { initializeLocalization } from '../src/i18n/i18n.js'
+import { catalogs, translationNamespaces } from '../src/i18n/catalogs.js'
+import { initializeLocalization } from '../src/i18n/i18n.js'
 import type { WorkflowRunDetail as WorkflowRunDetailRecord } from '../src/lib/api-client.js'
 
 ;(globalThis as typeof globalThis & { React: typeof React }).React = React
@@ -56,10 +59,10 @@ const detail = (status: 'completed' | 'running'): WorkflowRunDetailRecord => ({
     : [],
 })
 
-const renderRun = (isWorkflowAdmin: boolean, status: 'completed' | 'running') => {
+const renderRun = (isWorkflowAdmin: boolean, status: 'completed' | 'running', language?: i18n) => {
   const queryClient = new QueryClient()
   queryClient.setQueryData(workflowKeys.run(runId), detail(status))
-  return renderToStaticMarkup(
+  const view =
     createElement(
       QueryClientProvider,
       { client: queryClient },
@@ -68,8 +71,8 @@ const renderRun = (isWorkflowAdmin: boolean, status: 'completed' | 'running') =>
         { client: apiClient },
         createElement(WorkflowRunDetail, { isWorkflowAdmin, workflowRunId: runId }),
       ),
-    ),
-  )
+    )
+  return renderToStaticMarkup(language ? createElement(I18nextProvider, { i18n: language }, view) : view)
 }
 
 test('workflow readers can inspect a run without receiving mutation controls', () => {
@@ -93,9 +96,16 @@ test('workflow administrators receive the applicable run and step controls', () 
 })
 
 test('workflow run controls follow the selected locale', async () => {
-  await i18n.changeLanguage('cs')
-  const localized = renderRun(true, 'running')
+  const language = createInstance()
+  await language.init({
+    resources: catalogs,
+    lng: 'cs',
+    fallbackLng: 'en-GB',
+    ns: [...translationNamespaces],
+    defaultNS: 'workflows',
+    interpolation: { escapeValue: false },
+  })
+  const localized = renderRun(true, 'running', language)
   assert.match(localized, />Zrušit</)
   assert.match(localized, />Běh /)
-  await i18n.changeLanguage('en-GB')
 })

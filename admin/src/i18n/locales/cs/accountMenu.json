@@ -42,5 +42,6 @@
       "revoked": "Přístup zrušen",
       "error": "Chyba"
     }
-  }
+  },
+  "languageSaveFailed": "UnlikeOtherAI nemohlo uložit vaši jazykovou předvolbu."
 }

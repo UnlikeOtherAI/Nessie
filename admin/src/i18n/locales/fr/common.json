@@ -202,5 +202,6 @@
     }
   },
   "ownerAccessRequired": "Accès propriétaire requis",
-  "superAdminAccessRequired": "Accès super-administrateur de l’instance requis"
+  "superAdminAccessRequired": "Accès super-administrateur de l’instance requis",
+  "required": "Obligatoire"
 }

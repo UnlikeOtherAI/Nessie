@@ -15,7 +15,8 @@
     "admin": "Správa",
     "search": "Hledat",
     "main": "Hlavní navigace",
-    "title": "Navigace"
+    "title": "Navigace",
+    "open": "Otevřít navigaci"
   },
   "focus": {
     "turnOff": "Vypnout režim soustředění",

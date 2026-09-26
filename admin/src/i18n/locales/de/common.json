@@ -202,5 +202,6 @@
     }
   },
   "ownerAccessRequired": "Zugriff als Eigentümer erforderlich",
-  "superAdminAccessRequired": "Zugriff als Instanz-Superadmin erforderlich"
+  "superAdminAccessRequired": "Zugriff als Instanz-Superadmin erforderlich",
+  "required": "Erforderlich"
 }

@@ -36,6 +36,7 @@ import { readCacheScope } from './read-cache-policy'
 import { useSessionReadCache } from './useSessionReadCache'
 import { getSessionClientType } from '../lib/session-client'
 import { clearPendingLanguage, readPendingLanguage } from '../i18n/locale-cookie'
+import i18n from '../i18n/i18n'
 import {
   clearSessionIfCurrent,
   createImportedSessionApplyTracker,
@@ -416,7 +417,7 @@ export const AuthSessionProvider = ({ children }: PropsWithChildren) => {
     await queryClient.cancelQueries({ queryKey: authKeys.me })
     const payload = await sessionMutations.run(() => authApi.refreshWithLocale(locale))
     queryClient.setQueryData(authKeys.me, payload.me)
-    if (payload.localeWriteFailed) throw new Error('UnlikeOtherAI could not save your language preference.')
+    if (payload.localeWriteFailed) throw new Error(i18n.t('languageSaveFailed', { ns: 'accountMenu' }))
   }, [queryClient, sessionMutations])
 
   const { recoveryExchange, switchContext, switchUoaTeam } = useTeamSessionRecovery({

@@ -42,5 +42,6 @@
       "revoked": "Widerrufen",
       "error": "Fehler"
     }
-  }
+  },
+  "languageSaveFailed": "UnlikeOtherAI konnte Ihre Spracheinstellung nicht speichern."
 }

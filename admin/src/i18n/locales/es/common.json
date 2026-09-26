@@ -202,5 +202,6 @@
     }
   },
   "ownerAccessRequired": "Se requiere acceso de propietario",
-  "superAdminAccessRequired": "Se requiere acceso de superadministrador de la instancia"
+  "superAdminAccessRequired": "Se requiere acceso de superadministrador de la instancia",
+  "required": "Obligatorio"
 }

@@ -15,7 +15,8 @@
     "admin": "Admin",
     "search": "Search",
     "main": "Main navigation",
-    "title": "Navigation"
+    "title": "Navigation",
+    "open": "Open navigation"
   },
   "focus": {
     "turnOff": "Turn off focus mode",

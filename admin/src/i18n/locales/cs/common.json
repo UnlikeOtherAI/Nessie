@@ -202,5 +202,6 @@
     }
   },
   "ownerAccessRequired": "Vyžaduje se přístup vlastníka",
-  "superAdminAccessRequired": "Vyžaduje se přístup správce instance"
+  "superAdminAccessRequired": "Vyžaduje se přístup správce instance",
+  "required": "Povinné"
 }
