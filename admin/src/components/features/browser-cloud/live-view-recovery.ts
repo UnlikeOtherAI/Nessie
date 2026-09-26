@@ -1,4 +1,5 @@
 import { ApiClientError } from '@nessie/client-core'
+import { browserCloudText } from './browser-cloud-text'
 
 export type LiveViewRecovery = 'idle' | 'loading' | 'retryable' | 'terminal' | 'denied'
 
@@ -12,17 +13,22 @@ export const recoveryForLiveViewError = (
   return 'retryable'
 }
 
-export const liveViewStatusLabel = (status: string): string => ({
-  allocating: 'Starting', active: 'Live', releasing: 'Closing', released: 'Closed',
-  failed: 'Failed', unknown: 'Unknown',
-})[status] ?? 'Loading'
+export const liveViewStatusLabel = (status: string): string => {
+  const key = status === 'allocating' ? 'recovery.status.allocating'
+    : status === 'active' ? 'recovery.status.active'
+      : status === 'releasing' ? 'recovery.status.releasing'
+        : status === 'released' ? 'recovery.status.released'
+          : status === 'failed' ? 'recovery.status.failed'
+            : status === 'unknown' ? 'recovery.status.unknown' : 'recovery.status.loading'
+  return browserCloudText(key)
+}
 
 export const liveViewRecoveryMessage = (recovery: LiveViewRecovery): string | null => {
   if (recovery === 'denied') {
-    return 'You no longer have access to this browser. Ask the agent owner to enable Browser.'
+    return browserCloudText('recovery.denied')
   }
   if (recovery === 'terminal') {
-    return 'This browser has closed. Open a new browser from this agent’s conversation.'
+    return browserCloudText('recovery.terminal')
   }
   return null
 }

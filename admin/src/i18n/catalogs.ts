@@ -17,12 +17,19 @@ import enGBOperations from './locales/en-GB/operations.json'
 import enGBBilling from './locales/en-GB/billing.json'
 import enGBTriggers from './locales/en-GB/triggers.json'
 import enGBMailConnections from './locales/en-GB/mailConnections.json'
+import enGBBrowserCloud from './locales/en-GB/browserCloud.json'
 import enUSMailConnections from './locales/en-US/mailConnections.json'
+import enUSBrowserCloud from './locales/en-US/browserCloud.json'
 import csMailConnections from './locales/cs/mailConnections.json'
+import csBrowserCloud from './locales/cs/browserCloud.json'
 import deMailConnections from './locales/de/mailConnections.json'
+import deBrowserCloud from './locales/de/browserCloud.json'
 import frMailConnections from './locales/fr/mailConnections.json'
+import frBrowserCloud from './locales/fr/browserCloud.json'
 import itMailConnections from './locales/it/mailConnections.json'
+import itBrowserCloud from './locales/it/browserCloud.json'
 import esMailConnections from './locales/es/mailConnections.json'
+import esBrowserCloud from './locales/es/browserCloud.json'
 import enUSAccountMenu from './locales/en-US/accountMenu.json'
 import enUSShell from './locales/en-US/shell.json'
 import enUSProjects from './locales/en-US/projects.json'
@@ -171,6 +178,7 @@ export const catalogs = {
     billing: enGBBilling,
     triggers: enGBTriggers,
     mailConnections: enGBMailConnections,
+    browserCloud: enGBBrowserCloud,
   },
   'en-US': {
     accountMenu: enUSAccountMenu,
@@ -194,6 +202,7 @@ export const catalogs = {
     billing: enUSBilling,
     triggers: enUSTriggers,
     mailConnections: enUSMailConnections,
+    browserCloud: enUSBrowserCloud,
   },
   'cs': {
     accountMenu: csAccountMenu,
@@ -217,6 +226,7 @@ export const catalogs = {
     billing: csBilling,
     triggers: csTriggers,
     mailConnections: csMailConnections,
+    browserCloud: csBrowserCloud,
   },
   'de': {
     accountMenu: deAccountMenu,
@@ -240,6 +250,7 @@ export const catalogs = {
     billing: deBilling,
     triggers: deTriggers,
     mailConnections: deMailConnections,
+    browserCloud: deBrowserCloud,
   },
   'fr': {
     accountMenu: frAccountMenu,
@@ -263,6 +274,7 @@ export const catalogs = {
     billing: frBilling,
     triggers: frTriggers,
     mailConnections: frMailConnections,
+    browserCloud: frBrowserCloud,
   },
   'it': {
     accountMenu: itAccountMenu,
@@ -286,6 +298,7 @@ export const catalogs = {
     billing: itBilling,
     triggers: itTriggers,
     mailConnections: itMailConnections,
+    browserCloud: itBrowserCloud,
   },
   'es': {
     accountMenu: esAccountMenu,
@@ -309,6 +322,7 @@ export const catalogs = {
     billing: esBilling,
     triggers: esTriggers,
     mailConnections: esMailConnections,
+    browserCloud: esBrowserCloud,
   },
 } satisfies Record<Language, Record<TranslationNamespace, unknown>>
 

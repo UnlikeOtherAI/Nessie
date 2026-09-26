@@ -1,6 +1,7 @@
 import { BrowserHomepageSchema, resolveBrowserHomepage } from '@nessie/schemas'
 
 import type { ResolvedSetting, SettingScope } from '../../../facades/settings/hooks'
+import { browserCloudText } from './browser-cloud-text'
 
 /**
  * What one level of the home-page cascade shows, and whether it may be edited.
@@ -90,7 +91,7 @@ export const decideBrowserHomepageSave = (draft: string): BrowserHomepageSaveDec
   if (!parsed.success) {
     // The schema's own sentence, not a second one written here: two spellings
     // of the same refusal drift, and only one of them is what the server says.
-    return { kind: 'refused', message: parsed.error.issues[0]?.message ?? 'That address cannot be used.' }
+    return { kind: 'refused', message: browserCloudText('homepage.invalidAddress') }
   }
   return { kind: 'save', value: parsed.data }
 }
