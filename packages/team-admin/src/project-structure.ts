@@ -10,6 +10,7 @@ import {
 } from '@nessie/schemas'
 
 import { defaultBoardCreateData } from './board-structure.js'
+import { organizationTeamsWhere } from './organization-teams.js'
 
 /**
  * Project and team structure: the reads that resolve a name to an id, and the
@@ -299,20 +300,6 @@ export const listProjectDirectory = async (
     return { access: 'full', ...base, project: mapProjectRecord(project), viewerIsMember }
   })
 }
-
-/**
- * The organisation's teams a person can be in: every non-system team whose
- * anchor project, or any project it holds, is the organisation's. The one
- * definition `GET /api/teams` and the people roster (`GET /api/people`) both
- * read, so a team is never listed on one and missing from the other.
- */
-export const organizationTeamsWhere = (organizationId: string) => ({
-  systemManaged: false,
-  OR: [
-    { project: { organizationId } },
-    { projects: { some: { organizationId } } },
-  ],
-})
 
 /**
  * The teams `GET /api/teams` returns: every non-system team in the caller's
