@@ -121,7 +121,7 @@ It is the only way, and adding a second one is the defect Rule zero names.
 
 ## Build (production / CI)
 
-- Executor CLI packages, Homebrew app casks and WinGet manifests follow [package distribution](docs/releasing-executor-packages.md); build candidates separately from publication.
+- Executor CLI packages, Homebrew app casks and WinGet manifests follow [package distribution](docs/releasing-executor-packages.md), including container checkout trust; build candidates separately from publication.
 
 
 - `pnpm --filter @nessie/admin build` produces the static admin bundle
@@ -156,7 +156,7 @@ It is the only way, and adding a second one is the defect Rule zero names.
 
 - **TypeScript**: strict mode (`strict: true` in tsconfig), ESLint with `max-len`, `noImplicitAny`, `noUnusedLocals`
 - **React hooks**: `react-hooks/rules-of-hooks` and `react-hooks/exhaustive-deps` run as errors over `admin/src`, `admin/test` and `packages/sign-in-surface/src`; a deliberate omission needs an `eslint-disable-next-line` with the reason beside it, never a silent one.
-- **Swift**: SwiftLint with strict mode, warning treated as error in CI
+- **Swift**: SwiftLint with strict mode, warnings treated as errors; the executor macOS build checks it before packaging (see [macOS menu bar builds](docs/running-the-apps/executor-menu-bar-macos.md)).
 
 ## Natural-language intent is model-judged — never string-matched
 
@@ -498,7 +498,8 @@ when one changes, the same turn updates it, not this section.
   before writing code here.
 - **MCP connector management and external-agent products.** Catalog, instances,
   probe, projection, credentials, secret store, library, discovery and OAuth
-  live in `@nessie/mcp-manage` and are never forked.
+  live in `@nessie/mcp-manage` and are never forked; PA setup guides and schemas
+  load on demand, and credentials enter through secure forms.
   Read [`docs/standards/mcp-connectors.md`](docs/standards/mcp-connectors.md)
   before writing code here.
 - **DeepWater — default OFF, explicit per-agent grant, always via Ledger.**
@@ -661,3 +662,7 @@ before writing code here.
 - Executor terminal sessions use tmux on Mac/Linux and ConPTY on Windows; agent writes send exact text or a named key; read [the session guide](docs/executor-protocol/terminal-sessions.md) for setup, sharing, agent tools and native verification.
 
 Executor sharing is direct: people receive use or admin access, projects and the current team receive use access; read [executor sharing](docs/standards/executor-sharing.md) before changing it.
+
+Existing Codex/Claude session discovery and experimental Queue/Push use the
+existing executor authorization and one default-on local disable switch; see
+[existing coding sessions](docs/plans/2026-09-26-existing-coding-sessions/overview.md).

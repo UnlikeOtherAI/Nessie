@@ -1,4 +1,11 @@
+import { ACCOUNT_CONNECTIONS_TOOL_DEFINITION } from './builtin-account-tools.js'
 import type { BuiltinToolDefinition } from './builtin-tools-types.js'
+
+export const CONNECTOR_CREDENTIAL_CAPTURE_INSTRUCTION =
+  'Use card_post with a masked secret block: destination.kind=connector_credential, '
+  + 'destination.instanceId=the exact installed instance id. Set shared only when the person chose shared access. '
+  + 'After the form is submitted, call connector_test. Never ask for a key in chat or pass it as a tool argument. '
+  + 'If card_post is unavailable, open Apps settings (/admin/apps) for secure credential entry.'
 
 /**
  * MCP connector management tools for the personal assistant.
@@ -85,7 +92,7 @@ export const CONNECTOR_INSTALL_TOOL_DEFINITION: BuiltinToolDefinition = {
     + '"channel" to share it (team/channel default to the current context '
     + 'when no scopeId is given). After a no-auth install the connector is '
     + 'tested and its tools discovered automatically; if it needs a '
-    + 'credential, ask the user for it and call connector_set_secret.',
+    + 'credential, use the masked connector credential card. Never collect a key in chat.',
   parameters: {
     type: 'object',
     properties: {
@@ -167,35 +174,6 @@ export const CONNECTOR_TEST_TOOL_DEFINITION: BuiltinToolDefinition = {
   personalAssistantOnly: true,
 }
 
-export const CONNECTOR_SET_SECRET_TOOL_DEFINITION: BuiltinToolDefinition = {
-  id: 'connector_set_secret',
-  category: 'apps',
-  summary: 'Store a write-only credential for an MCP connector.',
-  label: 'Connector Set Secret',
-  description:
-    'Store the credential (API key / token) for a connector instance. The '
-    + 'secret is encrypted at rest and never shown again. For your own '
-    + 'connectors it becomes the connection credential; for shared connectors '
-    + 'it is stored as your personal credential unless you manage that scope '
-    + 'and pass shared=true. The connector is re-tested automatically.',
-  parameters: {
-    type: 'object',
-    properties: {
-      instanceId: { type: 'string', description: 'Connector instance id' },
-      secret: { type: 'string', description: 'The credential value the user provided' },
-      shared: {
-        type: 'boolean',
-        description:
-          'Store as the shared default credential for everyone using this '
-          + 'connector (requires manage rights on its scope)',
-      },
-    },
-    required: ['instanceId', 'secret'],
-  },
-  safe: false,
-  personalAssistantOnly: true,
-}
-
 export const CONNECTOR_UNINSTALL_TOOL_DEFINITION: BuiltinToolDefinition = {
   id: 'connector_uninstall',
   category: 'apps',
@@ -216,12 +194,12 @@ export const CONNECTOR_UNINSTALL_TOOL_DEFINITION: BuiltinToolDefinition = {
 }
 
 export const CONNECTOR_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
+  ACCOUNT_CONNECTIONS_TOOL_DEFINITION,
   CONNECTOR_LIST_TOOL_DEFINITION,
   CONNECTOR_LIBRARY_SEARCH_TOOL_DEFINITION,
   CONNECTOR_DISCOVER_TOOL_DEFINITION,
   CONNECTOR_INSTALL_TOOL_DEFINITION,
   CONNECTOR_AUTHORIZE_TOOL_DEFINITION,
   CONNECTOR_TEST_TOOL_DEFINITION,
-  CONNECTOR_SET_SECRET_TOOL_DEFINITION,
   CONNECTOR_UNINSTALL_TOOL_DEFINITION,
 ]

@@ -228,6 +228,12 @@ export const computerStatusSentence = (status: ExecutorStatus | string): StatusS
 
 const SESSION: Record<ExecutorCodingSessionStatus, StatusSentence> = {
   closed: { label: 'Closed', sentence: 'Closed.', tone: 'muted' },
+  // An existing session the computer found but cannot watch from the inside.
+  unknown: {
+    label: 'State unknown',
+    sentence: 'State unknown: the computer found this session but cannot see what it is doing.',
+    tone: 'muted',
+  },
   failed: { label: 'Failed', sentence: 'Failed: the session stopped with an error.', tone: 'danger' },
   interrupted: {
     label: 'Interrupted',

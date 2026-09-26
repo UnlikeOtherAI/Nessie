@@ -205,6 +205,23 @@
   --overlay-strong: rgba(15, 23, 42, 0.14); --scrim-weak: rgba(15, 23, 42, 0.08); --scrim: rgba(15, 23, 42, 0.18); --scrim-strong: rgba(15, 23, 42, 0.45);
 }
 
+/* Blckwhte: paper-white content, barely grey navigation, black actions. */
+[data-theme="blckwhte"] {
+  color-scheme: light;
+  --rail: #f7f7f8; --sb: #ffffff; --sb-active: #f1f2f4; --ink: #0a0a0a;
+  --muted: #858585; --line: rgba(0, 0, 0, 0.08); --main: #f8f8f9; --main-hover: #f1f2f4;
+  --sep: #e5e6e9; --border-strong: #e5e6e9; --tx: #101010; --tx2: #4b4b4b;
+  --tx3: #929292; --lnk: #242424; --accent: #050505; --accent-soft: #eeeef0;
+  --danger: #252525; --warning: #555555; --thinking: #555555; --executing: #22a55a;
+  --panel: #ffffff; --panel-soft: #f4f4f5; --accent-hover: #303030; --accent-strong: #000000;
+  --on-accent: #ffffff; --surface-inverse: #ffffff; --surface-inverse-2: #f4f4f5; --success: #22a55a;
+  --success-soft: #f0f0f1; --success-border: #e5e6e9; --success-text: #198a4a; --danger-soft: #f0f0f1;
+  --danger-border: #e5e6e9; --danger-text: #292929; --danger-strong: #101010; --warning-soft: #f0f0f1;
+  --warning-border: #e5e6e9; --warning-text: #555555; --info: #333333; --info-soft: #f0f0f1;
+  --info-border: #e5e6e9; --info-text: #333333; --overlay-weak: rgba(0, 0, 0, 0.035); --overlay: rgba(0, 0, 0, 0.06);
+  --overlay-strong: rgba(0, 0, 0, 0.1); --scrim-weak: rgba(0, 0, 0, 0.08); --scrim: rgba(0, 0, 0, 0.18); --scrim-strong: rgba(0, 0, 0, 0.45);
+}
+
 [data-theme="forest"] {
   color-scheme: dark;
   --rail: #0a160f; --sb: #0d1b14; --sb-active: #047857; --ink: #0b1a13;
@@ -449,6 +466,74 @@ textarea::placeholder {
   background: var(--rail);
   color: var(--tx);
 }
+
+.announcement-strip {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: stretch;
+  min-height: 40px;
+  background: var(--accent-soft);
+  border-bottom: 1px solid var(--sep);
+  color: var(--tx);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.announcement-strip-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+}
+
+a.announcement-strip-link:hover { text-decoration: underline; }
+
+.announcement-strip-dismiss {
+  flex: 0 0 40px;
+  color: var(--tx2);
+  font-size: 22px;
+}
+
+.announcement-strip-dismiss:hover { background: var(--overlay-weak); }
+
+.news-unread-count {
+  min-width: 20px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  padding: 1px 6px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.news-account-dot {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--rail);
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.news-play-button {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  width: 52px;
+  height: 52px;
+  transform: translate(-50%, -50%);
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 20px;
+}
+
+.news-media:hover .news-play-button { background: var(--accent-hover); }
 
 /* The value changes happen on the palette scopes. Descendants inherit the
    in-flight colours, which keeps every route and component on one curve. A
@@ -2319,13 +2404,6 @@ html[data-desktop-platform='linux'] #root {
   stroke-width: 1.5;
 }
 
-.knowledge-tree-file-glyph {
-  width: 15px;
-  height: 15px;
-  flex-shrink: 0;
-  color: var(--tx3);
-}
-
 /* Tree selection mirrors Channels: a contextual tint, never Finder's bright
    active-column slab. The tree remains visible while the document reads in
    the adjacent pane, so the selection is context rather than the main act. */
@@ -2342,8 +2420,7 @@ html[data-desktop-platform='linux'] #root {
   .finder-row-trailing,
   .finder-row-meta,
   .finder-row-chevron,
-  .knowledge-tree-glyph,
-  .knowledge-tree-file-glyph
+  .knowledge-tree-glyph
 ),
 .finder-row[data-finder-tree-row='true'][aria-selected='true'][data-column-active='true'] :is(
   .finder-row-title,
@@ -2352,8 +2429,7 @@ html[data-desktop-platform='linux'] #root {
   .finder-row-trailing,
   .finder-row-meta,
   .finder-row-chevron,
-  .knowledge-tree-glyph,
-  .knowledge-tree-file-glyph
+  .knowledge-tree-glyph
 ) {
   color: var(--tx);
 }
@@ -2544,6 +2620,15 @@ html[data-desktop-platform='linux'] #root {
   height: 14px;
 }
 
+.admin-sidebar-menu,
+.admin-account-menu {
+  border: 1px solid var(--sep);
+  border-radius: 12px;
+  background: var(--panel);
+  padding: 6px;
+  box-shadow: 0 16px 48px var(--scrim-strong);
+}
+
 .admin-sidebar-menu {
   position: absolute;
   z-index: 20;
@@ -2551,13 +2636,53 @@ html[data-desktop-platform='linux'] #root {
   right: 8px;
   width: 180px;
   overflow: hidden;
-  border: 1px solid var(--sep);
-  border-radius: 12px;
-  background: var(--panel);
-  padding: 6px;
   max-height: calc(100vh - 16px);
   overflow-y: auto;
-  box-shadow: 0 16px 48px var(--scrim-strong);
+}
+
+.admin-account-menu {
+  width: 260px;
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
+}
+
+.admin-account-menu-divider {
+  height: 1px;
+  margin: 4px 0;
+  background: var(--sep);
+}
+
+.admin-account-menu-row {
+  display: flex;
+  width: 100%;
+  min-height: 32px;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  padding: 6px 10px;
+  color: var(--tx);
+  font-size: 13px;
+  font-weight: 400;
+  text-align: left;
+  cursor: pointer;
+}
+
+.admin-account-menu-row:hover:not(:disabled) {
+  background: var(--overlay-weak);
+}
+
+.admin-account-menu-row:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.admin-account-menu-row svg {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  color: var(--tx2);
 }
 
 /* Project menus render through a portal with a full-screen dismiss control at

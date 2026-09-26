@@ -449,7 +449,8 @@ export const buildMcpToolset = async (
   }
 
   const mode: McpToolset['mode'] =
-    entries.length > resolveInlineToolLimit(options.inlineToolLimit)
+    entries.length > (runtimeContext.agentKind === 'personal_assistant'
+      ? 0 : resolveInlineToolLimit(options.inlineToolLimit))
       ? 'deferred'
       : 'inline'
 
