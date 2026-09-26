@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import type { FormEvent } from 'react'
 
 import type {
@@ -57,41 +58,45 @@ const ServerSettings = ({
   onSecurityChange,
   port,
   security,
-}: ServerSettingsProps) => (
+}: ServerSettingsProps) => {
+  const { t } = useTranslation('mailConnections')
+  const incoming = direction === 'Incoming'
+  return (
   <div className="grid gap-3 sm:grid-cols-3">
     <label className="grid gap-1 text-sm sm:col-span-1">
-      <span className="text-[color:var(--tx2)]">{direction} server</span>
+      <span className="text-[color:var(--tx2)]">{t(incoming ? 'setup.incoming' : 'setup.outgoing')} {t('setup.mailServer').toLowerCase()}</span>
       <input
         className="admin-input"
         onChange={(event) => onHostChange(event.target.value)}
-        placeholder={`${direction === 'Incoming' ? 'imap' : 'smtp'}.example.com`}
+        placeholder={`${incoming ? 'imap' : 'smtp'}.example.com`}
         value={host}
       />
     </label>
     <label className="grid gap-1 text-sm">
-      <span className="text-[color:var(--tx2)]">Port</span>
+      <span className="text-[color:var(--tx2)">{t('setup.port')}</span>
       <input
         className="admin-input"
         inputMode="numeric"
         onChange={(event) => onPortChange(event.target.value)}
-        placeholder="Automatic"
+        placeholder={t('setup.automatic')}
         value={port}
       />
     </label>
     <label className="grid gap-1 text-sm">
-      <span className="text-[color:var(--tx2)]">Security</span>
+      <span className="text-[color:var(--tx2)">{t('setup.security')}</span>
       <select
         className="admin-input"
         onChange={(event) => onSecurityChange(event.target.value as MailboxTransportSecurity | '')}
         value={security}
       >
-        <option value="">Automatic</option>
+        <option value="">{t('setup.automatic')}</option>
         <option value="tls">TLS</option>
         <option value="starttls">STARTTLS</option>
       </select>
     </label>
   </div>
-)
+  )
+}
 
 export const MailboxManualSettings = ({
   address,
@@ -122,16 +127,18 @@ export const MailboxManualSettings = ({
   teamId,
   teams,
   username,
-}: MailboxManualSettingsProps) => (
+}: MailboxManualSettingsProps) => {
+  const { t } = useTranslation('mailConnections')
+  return (
   <form className="grid gap-4" onSubmit={onConnect}>
     <div className="grid gap-1">
-      <h3 className="text-lg font-semibold text-[color:var(--tx)]">Advanced email settings</h3>
+      <h3 className="text-lg font-semibold text-[color:var(--tx)]">{t('setup.manualTitle')}</h3>
       <p className="text-sm text-[color:var(--tx2)]">
-        Use secure IMAP and SMTP settings from your email provider.
+        {t('setup.manualHelp')}
       </p>
     </div>
     <label className="grid gap-1 text-sm">
-      <span className="text-[color:var(--tx2)]">Email</span>
+      <span className="text-[color:var(--tx2)">{t('setup.email')}</span>
       <input
         autoCapitalize="none"
         autoComplete="email"
@@ -170,17 +177,17 @@ export const MailboxManualSettings = ({
       security={smtpSecurity}
     />
     <label className="grid gap-1 text-sm">
-      <span className="text-[color:var(--tx2)]">Username</span>
+      <span className="text-[color:var(--tx2)">{t('setup.username')}</span>
       <input
         autoComplete="username"
         className="admin-input"
         onChange={(event) => onUsernameChange(event.target.value)}
-        placeholder="Usually your email address"
+        placeholder={t('setup.usualEmail')}
         value={username}
       />
     </label>
     <label className="grid gap-1 text-sm">
-      <span className="text-[color:var(--tx2)]">Password</span>
+      <span className="text-[color:var(--tx2)">{t('setup.password')}</span>
       <input
         autoComplete="current-password"
         className="admin-input"
@@ -192,20 +199,20 @@ export const MailboxManualSettings = ({
     </label>
     <label className="flex items-center gap-2 text-sm text-[color:var(--tx2)]">
       <input checked readOnly type="checkbox" />
-      Use the same username and password for incoming and outgoing mail
+      {t('setup.sameCredentials')}
     </label>
     <p className="text-xs text-[color:var(--tx3)]">
-      Leave a port or security setting on Automatic and we will try the standard ones.
-      Only encrypted TLS or STARTTLS connections are supported.
+      {t('setup.encryptedConnectionOnly')}
     </p>
     <FormError>{error}</FormError>
     <div className="flex flex-wrap gap-2">
       <button className="admin-button admin-button-primary" disabled={pending} type="submit">
-        {pending ? 'Connecting…' : 'Connect'}
+        {pending ? t('setup.connecting') : t('setup.connect')}
       </button>
       <button className="admin-button admin-button-secondary" onClick={onBack} type="button">
-        Back
+        {t('setup.back')}
       </button>
     </div>
   </form>
-)
+  )
+}

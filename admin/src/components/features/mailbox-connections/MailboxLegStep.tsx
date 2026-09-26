@@ -1,8 +1,9 @@
+import { useTranslation } from 'react-i18next'
 import type { FormEvent } from 'react'
 
 import type { MailboxLegDiagnosis } from '../../../lib/api-client'
 import { FormError } from '../../shared/FormActions'
-import { MAILBOX_LEG_LABEL, type MailboxLeg } from './mailbox-onboarding'
+import type { MailboxLeg } from './mailbox-onboarding'
 import { MailboxTechnicalDetails } from './MailboxTechnicalDetails'
 
 type MailboxLegStepProps = {
@@ -50,16 +51,19 @@ export const MailboxLegStep = ({
   technicalDetails,
   working,
 }: MailboxLegStepProps) => {
-  const { direction, does, protocol } = MAILBOX_LEG_LABEL[leg]
-  const other = MAILBOX_LEG_LABEL[leg === 'imap' ? 'smtp' : 'imap']
+  const { t } = useTranslation('mailConnections')
+  const protocol = leg === 'imap' ? 'IMAP' : 'SMTP'
+  const direction = t(leg === 'imap' ? 'setup.incoming' : 'setup.outgoing')
+  const does = t(leg === 'imap' ? 'setup.receives' : 'setup.sends')
+  const otherDirection = t(leg === 'imap' ? 'setup.outgoing' : 'setup.incoming').toLowerCase()
   return (
     <form className="grid gap-5" onSubmit={onConnect}>
       <div className="grid gap-1">
         <h3 className="text-lg font-semibold text-[color:var(--tx)]">
-          {direction} mail server
+          {direction} {t('setup.mailServer').toLowerCase()}
         </h3>
         <p className="text-sm text-[color:var(--tx2)]">
-          Your password is right and {other.direction.toLowerCase()} mail is working
+          Your password is right and {otherDirection} mail is working
           {working.host ? ` on ${working.host}` : ''}. We could not find the {protocol} server
           that {does} — enter it and we will try again.
         </p>
@@ -67,7 +71,7 @@ export const MailboxLegStep = ({
 
       <div className="grid gap-3 sm:grid-cols-3">
         <label className="grid gap-1 text-sm sm:col-span-2">
-          <span className="text-[color:var(--tx2)]">{direction} server ({protocol})</span>
+          <span className="text-[color:var(--tx2)]">{direction} {t('setup.mailServer').toLowerCase()} ({protocol})</span>
           <input
             autoCapitalize="none"
             autoFocus
@@ -79,18 +83,18 @@ export const MailboxLegStep = ({
           />
         </label>
         <label className="grid gap-1 text-sm">
-          <span className="text-[color:var(--tx2)]">Port</span>
+          <span className="text-[color:var(--tx2)">{t('setup.port')}</span>
           <input
             className="admin-input"
             inputMode="numeric"
             onChange={(event) => onPortChange(event.target.value)}
-            placeholder="Automatic"
+            placeholder={t('setup.automatic')}
             value={port}
           />
         </label>
       </div>
       <p className="text-xs text-[color:var(--tx3)]">
-        Leave the port empty and we will try the standard {protocol} ports for you.
+        {t('setup.leavePort', { protocol })}
       </p>
 
       {error ? (
@@ -102,13 +106,13 @@ export const MailboxLegStep = ({
 
       <div className="flex flex-wrap gap-2">
         <button className="admin-button admin-button-primary" disabled={pending} type="submit">
-          {pending ? 'Connecting…' : 'Connect'}
+          {pending ? t('setup.connecting') : t('setup.connect')}
         </button>
         <button className="admin-button admin-button-secondary" onClick={onAdvanced} type="button">
-          Enter all settings
+          {t('setup.advanced')}
         </button>
         <button className="admin-button admin-button-secondary" onClick={onBack} type="button">
-          Back
+          {t('setup.back')}
         </button>
       </div>
     </form>
