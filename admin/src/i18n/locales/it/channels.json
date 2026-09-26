@@ -628,6 +628,27 @@
       "stopped": "Interrotto",
       "notSaved": "Non salvato",
       "charsCount": "{{count}} caratteri"
+    },
+    "gmailDraft": {
+      "draftTitle": "Bozza email",
+      "sent": "Inviata",
+      "sending": "Invio…",
+      "discarded": "Eliminata",
+      "noSubject": "(senza oggetto)",
+      "showLess": "Mostra meno",
+      "showFullEmail": "Mostra email completa",
+      "couldNotLoad": "Impossibile caricare questa bozza.",
+      "retry": "Riprova",
+      "loadingDraft": "Caricamento bozza…"
+    },
+    "webSearch": {
+      "searchNoResults": "Nessun risultato in questa pagina.",
+      "related": "Correlate",
+      "searching": "Ricerca…",
+      "pageLoadError": "Impossibile caricare la pagina. Riprova o torna alla pagina {{page}}.",
+      "previous": "‹ Precedente",
+      "next": "Successiva ›",
+      "pageNumber": "Pagina {{page}}"
     }
   }
 }

@@ -628,6 +628,27 @@
       "stopped": "Arrêté",
       "notSaved": "Non enregistré",
       "charsCount": "{{count}} caractères"
+    },
+    "gmailDraft": {
+      "draftTitle": "Brouillon d’e-mail",
+      "sent": "Envoyé",
+      "sending": "Envoi…",
+      "discarded": "Supprimé",
+      "noSubject": "(sans objet)",
+      "showLess": "Afficher moins",
+      "showFullEmail": "Afficher l’e-mail complet",
+      "couldNotLoad": "Impossible de charger ce brouillon.",
+      "retry": "Réessayer",
+      "loadingDraft": "Chargement du brouillon…"
+    },
+    "webSearch": {
+      "searchNoResults": "Aucun résultat sur cette page.",
+      "related": "Associées",
+      "searching": "Recherche…",
+      "pageLoadError": "Impossible de charger cette page. Réessayez ou revenez à la page {{page}}.",
+      "previous": "‹ Précédent",
+      "next": "Suivant ›",
+      "pageNumber": "Page {{page}}"
     }
   }
 }
