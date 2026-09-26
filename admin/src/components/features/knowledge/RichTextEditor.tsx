@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
 import { EditorContent, useEditor } from '@tiptap/react'
 import Placeholder from '@tiptap/extension-placeholder'
 import StarterKit from '@tiptap/starter-kit'
@@ -15,6 +16,7 @@ type RichTextEditorProps = {
 }
 
 export const RichTextEditor = ({ onChange, placeholder, value }: RichTextEditorProps) => {
+  const { t } = useTranslation('knowledgeContent')
   const editor = useEditor({
     content: value,
     editorProps: {
@@ -50,7 +52,7 @@ export const RichTextEditor = ({ onChange, placeholder, value }: RichTextEditorP
             <ToolbarButton
               label="[[ ]]"
               onClick={() => editor.chain().focus().insertContent('[[').run()}
-              title="Link document"
+              title={t('linkDocument')}
             />
           )}
         />

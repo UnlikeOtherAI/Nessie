@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { KnowledgePageRecord } from '../../../facades/knowledge/hooks'
 import { computeLineDiff, htmlToLines, type DiffLineOp } from '@nessie/schemas'
 import { AgentDraftBadge } from './AgentDraftBadge'
@@ -36,6 +37,7 @@ export const ReviewPanel = ({
   page,
   publishPending,
 }: ReviewPanelProps) => {
+  const { t } = useTranslation('knowledgeContent')
   const [showDiff, setShowDiff] = useState(false)
   const published = page.publishedVersion
   const draft = page.latestVersion
@@ -56,7 +58,7 @@ export const ReviewPanel = ({
         <div className="flex items-center gap-2">
           <AgentDraftBadge />
           <span className="text-sm text-[color:var(--tx2)]">
-            Drafted by an agent — review before publishing.
+            {t('agentDraftReviewNotice')}
           </span>
         </div>
         <div className="flex items-center gap-2">
@@ -65,7 +67,7 @@ export const ReviewPanel = ({
             onClick={() => setShowDiff((value) => !value)}
             type="button"
           >
-            {showDiff ? 'Hide changes' : 'Review changes'}
+            {showDiff ? t('hideChanges') : t('reviewChanges')}
           </button>
           {canWrite ? (
             <>
@@ -74,7 +76,7 @@ export const ReviewPanel = ({
                 onClick={onRequestChanges}
                 type="button"
               >
-                Request changes
+                {t('requestChanges')}
               </button>
               <button
                 className="admin-button admin-button-primary admin-button-compact"
@@ -82,7 +84,7 @@ export const ReviewPanel = ({
                 onClick={onPublish}
                 type="button"
               >
-                Publish
+                {t('publish')}
               </button>
             </>
           ) : null}
@@ -93,11 +95,11 @@ export const ReviewPanel = ({
         <div className="mt-4 rounded-md border border-[color:var(--sep)] bg-[color:var(--main)] p-3">
           {!published ? (
             <p className="mb-2 text-xs text-[color:var(--tx3)]">
-              New document — no published version to compare.
+              {t('newDocumentNoPublishedVersion')}
             </p>
           ) : null}
           {diff.length === 0 ? (
-            <p className="text-sm text-[color:var(--tx3)]">No content to show.</p>
+            <p className="text-sm text-[color:var(--tx3)]">{t('noContentToShow')}</p>
           ) : (
             <pre className="max-h-96 overflow-auto whitespace-pre-wrap text-xs leading-relaxed">
               {diff.map((line, index) => (

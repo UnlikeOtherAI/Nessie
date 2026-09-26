@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { Model } from '@ironcalc/wasm'
 import {
   SPREADSHEET_ENGINE_VERSION,
@@ -95,6 +96,7 @@ export const SpreadsheetPane = ({
   peers = [],
   versionNotice = null,
 }: SpreadsheetPaneProps) => {
+  const { t } = useTranslation('spreadsheet')
   const { token } = useAuthSession()
   const viewport = useViewport()
   const phone = !viewport.atLeast.sm
@@ -129,7 +131,7 @@ export const SpreadsheetPane = ({
   // is not said out loud is a refusal nobody sees. One line, last error wins.
   const [actionError, setActionError] = useState<string | null>(null)
   const onActionError = (what: string) => (error: unknown) =>
-    setActionError(`${what} failed: ${error instanceof Error ? error.message : String(error)}`)
+    setActionError(t('actionFailed', { action: what, error: error instanceof Error ? error.message : String(error) }))
 
   // Read by the fullscreen Escape handler, which must not re-subscribe on every
   // surface toggle.
@@ -151,7 +153,7 @@ export const SpreadsheetPane = ({
     () => (bootstrap?.sheets ?? []).map((info) => ({ index: info.index, name: info.name })),
     [bootstrap?.sheets],
   )
-  const sheetName = sheets.find((entry) => entry.index === sheet)?.name ?? 'Sheet1'
+  const sheetName = sheets.find((entry) => entry.index === sheet)?.name ?? t('defaultSheetName')
   const model: Model | null = session?.model ?? null
 
   // Fullscreen is an overlay, not a route: Back closes it before it can pop the
@@ -164,7 +166,7 @@ export const SpreadsheetPane = ({
   useLocalBack({
     active: fullscreen,
     id: 'overlay:spreadsheet-fullscreen',
-    label: 'Close fullscreen',
+    label: t('closeFullscreen'),
     onBack: () => setFullscreen(false),
     priority: 40,
   })
@@ -337,17 +339,17 @@ export const SpreadsheetPane = ({
           headerLabels={headerLabels}
           model={filterModel}
           onClearAll={() =>
-            filterMutations.clear.mutate(sheet, { onError: onActionError('Clear filters') })}
+            filterMutations.clear.mutate(sheet, { onError: onActionError(t('clearFiltersAction')) })}
           onClearColumn={(column) => {
             const columns = { ...filterModel.columns }
             delete columns[column]
             filterMutations.set.mutate(
               { model: { ...filterModel, columns }, sheet },
-              { onError: onActionError('Clear filter') },
+              { onError: onActionError(t('clearFilterAction')) },
             )
           }}
           onReapply={() =>
-            filterMutations.reapply.mutate(sheet, { onError: onActionError('Re-apply') })}
+            filterMutations.reapply.mutate(sheet, { onError: onActionError(t('reapply')) })}
           pending={filterMutations.reapply.isPending || filterMutations.set.isPending}
         />
       ) : null}
@@ -356,13 +358,12 @@ export const SpreadsheetPane = ({
 
       {engineMigrating ? (
         <Notice className="mx-3 mt-2" size="sm" tone="warning">
-          This spreadsheet is being rebuilt on engine {SPREADSHEET_ENGINE_VERSION}. You can read it;
-          edits are refused until that finishes.
+    {t('engineMigrationNotice', { version: SPREADSHEET_ENGINE_VERSION })}
         </Notice>
       ) : null}
       {liveStatus === 'offline' ? (
         <Notice className="mx-3 mt-2" data-testid="spreadsheet-offline-notice" size="sm" tone="warning">
-          Offline — your edits are queued and will be sent when the connection comes back.
+          {t('offlineNotice')}
         </Notice>
       ) : null}
       {actionError ? (
@@ -379,7 +380,7 @@ export const SpreadsheetPane = ({
             onClick={() => setActionError(null)}
             type="button"
           >
-            Dismiss
+            {t('dismiss')}
           </button>
         </Notice>
       ) : null}
@@ -390,7 +391,7 @@ export const SpreadsheetPane = ({
           onRestore={(versionId) => {
             restoreVersion.mutate(
               { pageId: page.id, versionId },
-              { onError: onActionError('Restore') },
+              { onError: onActionError(t('restore')) },
             )
             setDismissedNotice(notice.versionId)
           }}
@@ -401,9 +402,9 @@ export const SpreadsheetPane = ({
       {bootstrapQuery.isError ? (
         <div className="p-6">
           <Notice tone="danger">
-            This spreadsheet could not be opened.{' '}
+            {t('spreadsheetLoadError')}{' '}
             <button className="underline" onClick={() => void bootstrapQuery.refetch()} type="button">
-              Retry
+              {t('retry')}
             </button>
           </Notice>
         </div>
@@ -439,7 +440,7 @@ export const SpreadsheetPane = ({
         </div>
       ) : (
         <div className="flex flex-1 items-center justify-center text-sm text-[color:var(--tx3)]">
-          Opening {page.title}…
+          {t('openingSpreadsheet', { title: page.title })}
         </div>
       )}
 
@@ -450,7 +451,7 @@ export const SpreadsheetPane = ({
           onSubmit={(request) => {
             restructure.mutate(
               { ...request, action: 'sort' },
-              { onError: onActionError('Sort') },
+              { onError: onActionError(t('sort')) },
             )
             setOpen(null)
           }}
@@ -466,7 +467,7 @@ export const SpreadsheetPane = ({
         <SpreadsheetSaveVersionDialog
           onClose={() => setOpen(null)}
           onSubmit={(changeComment) => {
-            saveVersion.mutate({ changeComment }, { onError: onActionError('Save version') })
+            saveVersion.mutate({ changeComment }, { onError: onActionError(t('saveVersion')) })
             setOpen(null)
           }}
           open
@@ -496,13 +497,13 @@ export const SpreadsheetPane = ({
           data-testid="spreadsheet-history-layer"
         >
           <div className="flex items-center justify-between border-b border-[color:var(--sep)] px-4 py-2">
-            <span className="text-sm font-semibold text-[color:var(--tx)]">Version history</span>
+            <span className="text-sm font-semibold text-[color:var(--tx)]">{t('versionHistory')}</span>
             <button
               className="admin-button admin-button-secondary admin-button-compact"
               onClick={() => setOpen(null)}
               type="button"
             >
-              Close
+              {t('close')}
             </button>
           </div>
           <div className="h-[calc(100%-2.75rem)]">
@@ -516,7 +517,7 @@ export const SpreadsheetPane = ({
               onRestore={(versionId) =>
                 restoreVersion.mutate(
                   { pageId: page.id, versionId },
-                  { onError: onActionError('Restore') },
+                  { onError: onActionError(t('restore')) },
                 )}
               pending={busy}
               versions={versionsQuery.data ?? []}
@@ -541,7 +542,7 @@ export const SpreadsheetPane = ({
                 },
                 sheet,
               },
-              { onError: onActionError('Filter') },
+              { onError: onActionError(t('filter')) },
             )
             setFilterColumn(null)
           }}
@@ -550,7 +551,7 @@ export const SpreadsheetPane = ({
             delete columns[filterColumn]
             filterMutations.set.mutate(
               { model: { ...filterModel, columns }, sheet },
-              { onError: onActionError('Clear filter') },
+              { onError: onActionError(t('clearFilterAction')) },
             )
             setFilterColumn(null)
           }}
@@ -564,7 +565,7 @@ export const SpreadsheetPane = ({
                 range: filterModel.range,
                 sheet,
               },
-              { onError: onActionError('Sort') },
+              { onError: onActionError(t('sort')) },
             )
             setFilterColumn(null)
           }}
@@ -581,7 +582,7 @@ export const SpreadsheetPane = ({
           setReplaceResult(undefined)
           replace.mutate(
             { ...toReplaceInput(input), selection, sheet },
-            { onError: onActionError('Replace'), onSuccess: setReplaceResult },
+            { onError: onActionError(t('replace')), onSuccess: setReplaceResult },
           )
         }}
         onStep={(match: FindMatch) => {

@@ -11,6 +11,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import type { RefObject } from 'react'
+import { useTranslation } from 'react-i18next'
 
 /**
  * The controls IronCalc does not have.
@@ -88,53 +89,54 @@ export const SpreadsheetActionBar = ({
   onSelect,
   showFormatToggle = false,
 }: SpreadsheetActionBarProps) => {
+  const { t } = useTranslation('spreadsheet')
   const actions: Action[] = [
-    { icon: faArrowDownAZ, id: 'sort', label: 'Sort…', title: 'Sort a range', writeOnly: true },
+    { icon: faArrowDownAZ, id: 'sort', label: t('sort'), title: t('sortRange'), writeOnly: true },
     {
       icon: faFilter,
       id: 'filter',
-      label: 'Filter',
+      label: t('filter'),
       pressed: filterOpen,
       ref: filterButtonRef,
-      title: 'Filter rows by a column',
+      title: t('filterRowsByColumn'),
     },
     {
       icon: faMagnifyingGlass,
       id: 'find',
-      label: 'Find & replace',
+      label: t('findReplace'),
       pressed: findOpen,
       ref: findButtonRef,
-      title: 'Find and replace (⌘F)',
+      title: t('findReplaceShortcut'),
     },
     {
       icon: faCodeCommit,
       id: 'save-version',
-      label: 'Save version',
-      title: 'Save a named version you can restore to',
+      label: t('saveVersion'),
+      title: t('saveNamedVersion'),
       writeOnly: true,
     },
     {
       icon: faClockRotateLeft,
       id: 'history',
-      label: 'History',
-      title: 'Versions, and restore',
+      label: t('history'),
+      title: t('versionsAndRestore'),
     },
-    { icon: faDownload, id: 'export', label: 'Export', title: 'Download as xlsx or CSV' },
+    { icon: faDownload, id: 'export', label: t('export'), title: t('downloadAsXlsxOrCsv') },
     ...(showFormatToggle
       ? [{
           icon: faSliders,
           id: 'format-bar' as const,
-          label: formatBarVisible ? 'Hide Format' : 'Format',
+          label: formatBarVisible ? t('hideFormat') : t('format'),
           pressed: formatBarVisible,
-          title: 'Show or hide the formatting toolbar',
+          title: t('toggleFormattingToolbar'),
         }]
       : []),
     {
       icon: faExpand,
       id: 'fullscreen',
-      label: fullscreen ? 'Exit fullscreen' : 'Fullscreen',
+      label: fullscreen ? t('exitFullscreen') : t('fullscreen'),
       pressed: fullscreen,
-      title: 'Fill the window with the grid',
+      title: t('fillWindowWithGrid'),
     },
   ]
 
@@ -148,7 +150,7 @@ export const SpreadsheetActionBar = ({
       ].filter(Boolean).join(' ')}
       data-testid="spreadsheet-action-bar"
       role="toolbar"
-      aria-label="Spreadsheet actions"
+      aria-label={t('spreadsheetActions')}
     >
       {actions
         .filter((action) => canWrite || !action.writeOnly)
