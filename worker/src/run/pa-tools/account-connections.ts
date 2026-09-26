@@ -1,5 +1,6 @@
 import { listCloudBrowserConnectionMetadata } from '@nessie/browser-cloud'
 import { listUserSubscriptions, requireSubscriptionAdapter } from '@nessie/model-subscriptions'
+import { z } from 'zod'
 
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { resolveActingMember } from './access.js'
@@ -7,7 +8,9 @@ import { resolveActingMember } from './access.js'
 /** The same entitled metadata reads as Settings, with no credential resolver. */
 export const runAccountConnectionsListTool = async (
   context: BuiltinToolRuntimeContext,
+  input: Record<string, unknown> = {},
 ): Promise<ToolExecutionResult> => {
+  const { area } = z.object({ area: z.enum(['browser', 'model_plans', 'all']).default('all') }).parse(input)
   if (context.run.interactive !== true || context.actorContext.actor.actorType !== 'user') {
     throw new Error('Connected accounts can only be checked on the requesting person\'s live turn.')
   }
@@ -18,11 +21,11 @@ export const runAccountConnectionsListTool = async (
   // Even an empty personal inventory is information about this person.
   context.consumedSources?.add({ scopeId: member.userId, scopeType: 'user' })
   const [browsers, plans] = await Promise.allSettled([
-    listCloudBrowserConnectionMetadata(context.prisma, {
+    area === 'model_plans' ? Promise.resolve(null) : listCloudBrowserConnectionMetadata(context.prisma, {
       organizationId: member.organizationId, userId: member.userId,
       uoaIdentity: member.actorContext.actionContext.uoaIdentity,
     }),
-    listUserSubscriptions({ prisma: context.prisma, secretStore: null }, {
+    area === 'browser' ? Promise.resolve(null) : listUserSubscriptions({ prisma: context.prisma, secretStore: null }, {
       organizationId: member.organizationId,
       userId: member.userId,
       activeOnly: false,
@@ -30,14 +33,15 @@ export const runAccountConnectionsListTool = async (
   ])
   const browserLines = browsers.status === 'rejected'
     ? ['Browserbase connections could not be read. Their presence is unknown.']
-    : browsers.value.length === 0
+    : browsers.value === null ? [] : browsers.value.length === 0
       ? ['No Browserbase connection is visible to this person in this organisation.']
       : browsers.value.map((row) =>
-          `- Browserbase: scope=${row.scope}; status=${row.status}; health=${row.healthReason ?? 'unknown'}`
+          `- Browserbase: scope=${row.scope}; status=${row.status}`
+          + (row.healthReason ? `; problem=${row.healthReason}` : '')
           + (row.teamId ? `; teamId=${row.teamId}` : ''))
   const planLines = plans.status === 'rejected'
     ? ['Personal model subscriptions could not be read. Their presence is unknown.']
-    : plans.value.length === 0
+    : plans.value === null ? [] : plans.value.length === 0
       ? ['No personal model subscription is linked in this organisation.']
       : plans.value.map((row) => {
           const adapter = requireSubscriptionAdapter(row.provider)
@@ -46,18 +50,19 @@ export const runAccountConnectionsListTool = async (
             + `models=${adapter.models.map((model) => model.model).join(', ')}`
         })
   return {
-    inputSummary: '',
+    inputSummary: `area=${area}`,
     outputPreview: [
       'Connected accounts for the requesting person in this organisation:',
       ...browserLines,
       ...planLines,
-      'Saved accounts do not grant an agent browser tools or choose its model. '
-        + 'A personal model plan can run only an ordinary agent this person owns, '
-        + 'after they choose it; Nessie-managed agents cannot be moved onto it.',
-      'Browserbase setup: [personal account](/settings/accounts?tab=browsers), '
-        + '[company and team accounts](/admin/connections). '
-        + 'Model plans: [Connected accounts](/settings/accounts?tab=ai). '
-        + 'A key saved only in Secrets is not a Browserbase connection.',
+      ...(area !== 'browser' ? ['A personal model plan can run an ordinary agent its subscriber owns, '
+        + 'after they choose it; Nessie-managed agents keep their managed model.'] : []),
+      ...(browsers.status === 'fulfilled' && browsers.value && !browsers.value.some((row) => row.status === 'active')
+        ? ['Browserbase setup or repair: [personal account](/settings/accounts?tab=browsers), '
+          + '[company and team accounts](/admin/connections). '
+          + 'A key saved only in Secrets is not a Browserbase connection.'] : []),
+      ...(plans.status === 'fulfilled' && plans.value && !plans.value.some((row) => row.status === 'active')
+        ? ['Model plan setup or repair: [Connected accounts](/settings/accounts?tab=ai).'] : []),
     ].join('\n'),
     toolName: 'account_connections_list',
   }

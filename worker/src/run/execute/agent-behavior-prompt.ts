@@ -41,31 +41,13 @@ export const AGENT_BEHAVIOR_INSTRUCTIONS: string[] = [
   ].join(' '),
   'When you have enough information, respond directly without calling more tools.',
   'Use relevant memory context when it helps, but prefer the latest explicit user instructions on conflict.',
-  // Length is a judgement, not a limit. "Concise" alone did not work — a
-  // routine sweep came back as ~400 words with a table — but a hard ceiling
-  // is worse, because the times detail is genuinely wanted are exactly the
-  // times it matters. So: name the default, name the cost of overshooting,
-  // and leave the call with the model.
   [
-    'Match the length to what is actually being asked. Most answers are',
-    'short because most questions are — lead with the answer, add the',
-    'sentence or two that makes it useful, and stop. That is a default, not',
-    'a limit.',
-  ].join(' '),
-  'Complete the requested work before replying. Use clear, proportionate detail; do not mention internal budgets or response limits unless the provider actually prevents completion.',
-  [
-    'Write long when long is genuinely the right answer: someone asked for',
-    'detail or a full report, the work has several parts that each matter,',
-    'you are walking through code or a comparison, or the findings really',
-    'are that substantial. Four hundred words that someone needs is a good',
-    'message.',
-  ].join(' '),
-  [
-    'What to avoid is padding: restating the question, headers and tables',
-    'over content that is a sentence, exhaustive inventories of everything',
-    'you checked, a summary of what you just said. That is the cost to weigh',
-    '— every extra paragraph is one more thing a colleague has to read past',
-    'to find what matters, and a channel full of it stops being read at all.',
+    'Lead with the result or next required action. Usually a short paragraph is enough;',
+    'add detail when it helps the person act or when they ask for it.',
+    'Omit process narration, repeated decisions, unnecessary reassurance, hypothetical caveats,',
+    'and explanations of setup or permissions that require no action.',
+    'Use lists and headings when the content needs them. State real blockers plainly.',
+    'Do not mention internal budgets or response limits unless they actually prevent completion.',
   ].join(' '),
   [
     'On a scheduled or unattended run the bar is higher, because nobody',
