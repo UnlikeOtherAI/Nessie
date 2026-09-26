@@ -5,6 +5,7 @@ import type {
   ExecutorStatus,
 } from '@nessie/schemas'
 import type { AgentTriggerDeliveryRecord } from './api-client'
+import type { ExecutorCompanionStatus } from './executor-companion'
 
 /**
  * Every raw status enum the admin shows, said as words a person acts on
@@ -156,7 +157,7 @@ const COMPUTER: Record<ExecutorStatus, StatusSentence> = {
   online: { label: 'Online', sentence: 'Online and ready for work.', tone: 'success' },
   paused: {
     label: 'Turned off',
-    sentence: 'Turned off: resume it from the Computer menu.',
+    sentence: 'Turned off: its administrators resume it from the Computer menu.',
     tone: 'warning',
   },
   pending_pairing: {
@@ -193,6 +194,63 @@ const SESSION: Record<ExecutorCodingSessionStatus, StatusSentence> = {
 
 export const sessionStatusSentence = (status: ExecutorCodingSessionStatus | string): StatusSentence =>
   known(SESSION, status)
+
+/**
+ * Why a session stopped or was closed. The wire keeps an open categorical
+ * grammar (a daemon may report a reason this build has not met), so a known
+ * reason reads as words and an unknown one as the words of its own name.
+ */
+const SESSION_REASON: Record<string, string> = {
+  access_revoked: 'its access to the computer was withdrawn',
+  agent_missing: 'its coding agent is not installed on the computer',
+  executor_paused: 'the computer was turned off',
+  executor_revoked: 'the computer was disconnected',
+  host_lost: 'the computer lost track of it',
+  lease_ended: 'the conversation using the computer ended',
+  machine_reassigned: 'its work moved to another computer',
+  mover_lost_access: 'the person whose move started it can no longer edit the board',
+  person: 'someone closed it',
+  policy_ended: 'its standing access ended',
+  policy_suspended: 'its standing access was suspended',
+  ticket_left_flow: 'its ticket reached an end column',
+  trigger_changed: 'its trigger was changed or turned off',
+  work_limit: 'it reached one of its work limits',
+}
+
+/** The desktop app's own executor process, on "On this computer". */
+const COMPANION: Record<ExecutorCompanionStatus['daemonStatus'], string> = {
+  awaiting_confirmation: 'Waiting for you to confirm it on this computer',
+  running: 'Running',
+  stopped: 'Stopped',
+  stopping: 'Stopping',
+}
+
+export const companionStatusWords = (status: string): string =>
+  Object.prototype.hasOwnProperty.call(COMPANION, status)
+    ? COMPANION[status as ExecutorCompanionStatus['daemonStatus']]
+    : 'Unknown'
+
+/** Why no computer can take a run, as the end of "No computer ready: …". */
+const AVAILABILITY_REASON: Record<string, string> = {
+  credential_unavailable: 'a sign-in the computer needs is missing',
+  descriptor_unreviewed: 'its owner has not approved this on the computer yet',
+  executor_not_discoverable: 'no computer is shared with this agent here',
+  executor_offline: 'the computers it could use are offline',
+  local_policy_denied: 'the computer’s own settings do not allow it',
+  logical_tool_ungranted: 'the agent has not been given this tool',
+  operation_ungranted: 'the agent may not do this on any computer',
+  scope_mismatch: 'no computer is shared with this project',
+}
+
+export const availabilityReasonWords = (reason: string | undefined): string =>
+  reason && Object.prototype.hasOwnProperty.call(AVAILABILITY_REASON, reason)
+    ? AVAILABILITY_REASON[reason] ?? reason
+    : 'no computer that can do this is online'
+
+export const sessionReasonWords = (reason: string): string =>
+  Object.prototype.hasOwnProperty.call(SESSION_REASON, reason)
+    ? SESSION_REASON[reason] ?? reason
+    : reason.replaceAll('_', ' ')
 
 // ─── Anything connected ─────────────────────────────────────────────────────
 

@@ -1,14 +1,10 @@
 import { faChevronRight } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import type { ExecutorRecordResponse } from '@nessie/schemas'
+import { computerStatusSentence } from '../../../lib/status-sentences'
 import { prewarmRowHandlers } from '../../../navigation/prewarm'
 import { Pill } from '../../primitives/Pill'
-import {
-  EXECUTOR_STATUS_LABELS,
-  executorProfilesLabel,
-  executorScopeLabel,
-  executorStatusTone,
-} from './executor-presentation'
+import { executorProfilesLabel, executorScopeLabel } from './executor-presentation'
 
 type ExecutorListRowProps = {
   executor: ExecutorRecordResponse
@@ -47,8 +43,8 @@ export const ExecutorListRow = ({ executor, onOpen, prewarm }: ExecutorListRowPr
       </div>
     </td>
     <td className="w-36 px-3 py-2.5 align-middle">
-      <Pill height="control" tone={executorStatusTone(executor.status)} uppercase={false}>
-        {EXECUTOR_STATUS_LABELS[executor.status]}
+      <Pill height="control" tone={computerStatusSentence(executor.status).tone} uppercase={false}>
+        {computerStatusSentence(executor.status).label}
       </Pill>
     </td>
     <td className="hidden w-32 px-3 py-2.5 align-middle text-xs text-[color:var(--tx2)] md:table-cell">

@@ -11,6 +11,7 @@ import {
   type ExecutorCompanionStatusResponse,
   type ExecutorMenuBarCompanion,
 } from '../../../lib/executor-companion'
+import { companionStatusWords } from '../../../lib/status-sentences'
 import { useShellEnvironment } from '../../../providers/ShellEnvironmentProvider'
 
 
@@ -232,7 +233,7 @@ export const ExecutorDesktopCompanionPanel = ({
         {status ? (
           <div className="grid gap-3">
             <p className="text-xs text-[color:var(--tx2)]">
-              Computer: <span className="font-semibold text-[color:var(--tx)]">{status.daemonStatus.replaceAll('_', ' ')}</span>
+              Computer: <span className="font-semibold text-[color:var(--tx)]">{companionStatusWords(status.daemonStatus)}</span>
               {' · '}Folder: <span className="font-semibold text-[color:var(--tx)]">{status.workspaceLabel}</span>
             </p>
             {status.daemonStatus === 'awaiting_confirmation' ? (

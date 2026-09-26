@@ -4,15 +4,20 @@ import test from 'node:test'
 import {
   AgentStatusSchema,
   AgentTriggerStatusSchema,
+  EXECUTOR_CODING_SESSION_CLOSE_REASONS,
+  ExecutorAvailabilityReasonSchema,
   ExecutorCodingSessionStatusSchema,
   ExecutorStatusSchema,
 } from '@nessie/schemas'
 import {
   CONNECTION_STATUS_WORDS,
   agentStatusSentence,
+  availabilityReasonWords,
+  companionStatusWords,
   computerStatusSentence,
   connectionStatusSentence,
   deliveryStatusSentence,
+  sessionReasonWords,
   sessionStatusSentence,
   triggerStatusSentence,
   type ConnectionStatusValue,
@@ -101,4 +106,34 @@ test('a value nobody has worded yet never reaches the screen as itself', () => {
   }
   // `hasOwnProperty`, not `in`: an inherited name is not a state either.
   assert.equal(connectionStatusSentence('toString').label, 'Unknown')
+})
+
+test('why a coding session stopped reads as words, even for a reason not met yet', () => {
+  // The close vocabulary the server stores, plus what a daemon reports itself.
+  for (const reason of [...EXECUTOR_CODING_SESSION_CLOSE_REASONS, 'host_lost', 'agent_missing']) {
+    const words = sessionReasonWords(reason)
+    assert.notEqual(words, reason.replaceAll('_', ' '), `${reason} has words of its own`)
+    assert.doesNotMatch(words, /_/u, reason)
+  }
+  // The wire grammar is open, so a new reason still never shows its underscores.
+  assert.equal(sessionReasonWords('disk_full'), 'disk full')
+  assert.equal(sessionReasonWords('toString'), 'toString')
+})
+
+test('a computer that cannot take a run says why in words', () => {
+  for (const reason of ExecutorAvailabilityReasonSchema.options.filter((value) => value !== 'ready')) {
+    const words = availabilityReasonWords(reason)
+    assert.doesNotMatch(words, /_/u, reason)
+    assert.notEqual(words, availabilityReasonWords(undefined), `${reason} has words of its own`)
+  }
+  assert.equal(availabilityReasonWords('descriptor_unreviewed'), 'its owner has not approved this on the computer yet')
+  assert.equal(availabilityReasonWords(undefined), 'no computer that can do this is online')
+})
+
+test('the desktop app’s own computer process says its state in words', () => {
+  for (const status of ['awaiting_confirmation', 'running', 'stopped', 'stopping']) {
+    assert.doesNotMatch(companionStatusWords(status), /_/u, status)
+  }
+  assert.equal(companionStatusWords('awaiting_confirmation'), 'Waiting for you to confirm it on this computer')
+  assert.equal(companionStatusWords('some_future_state'), 'Unknown')
 })

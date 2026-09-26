@@ -69,7 +69,7 @@ const renderPanels = (accessView: ExecutorAccessViewResponse): string =>
   renderToStaticMarkup(
     createElement(
       MemoryRouter,
-      { initialEntries: ['/admin/computers?tab=permissions'] },
+      { initialEntries: [`/admin/computers/${executorId}?tab=sharing`] },
       createElement(
         QueryClientProvider,
         { client: new QueryClient() },
@@ -89,13 +89,14 @@ const renderPanels = (accessView: ExecutorAccessViewResponse): string =>
             } as never,
             executor,
             onPrepared: () => undefined,
+            tab: 'sharing',
           }),
         ),
       ),
     ),
   )
 
-test('permissions does not offer capability review for a legacy pending report', () => {
+test('Sharing does not offer capability review for a legacy pending report', () => {
   for (const view of [access(['git', 'node', 'rg']), access(), access(undefined, ['file.read'])]) {
     const html = renderPanels(view)
     assert.doesNotMatch(html, /Review changes|Review activation|Permitted programs/)
