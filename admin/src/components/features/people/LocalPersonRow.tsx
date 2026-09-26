@@ -29,7 +29,8 @@ type LocalPersonRowProps = {
   /** The owner may change roles and access; anyone else sees them, greyed. */
   canManage: boolean
   isSelf: boolean
-  ownedAgents: AgentRecord[]
+  /** The organisation's roster only: an agent record names no team, so a team's roster lists none. */
+  ownedAgents?: AgentRecord[] | undefined
   person: LocalPerson
   scope: 'organization' | 'team'
   token: string | null
@@ -37,8 +38,8 @@ type LocalPersonRowProps = {
 
 /**
  * One person on an install with no sign-in provider: who they are, their role,
- * their teams, and the agents they steward. At the organisation's scope the
- * owner changes their role and deactivates or reactivates them here; at a
+ * their teams, and at the organisation's scope the agents they steward. There
+ * the owner changes their role and deactivates or reactivates them; at a
  * team's the row says their role in that team.
  */
 export const LocalPersonRow = ({ canManage, isSelf, ownedAgents, person, scope, token }: LocalPersonRowProps) => {
@@ -89,8 +90,8 @@ export const LocalPersonRow = ({ canManage, isSelf, ownedAgents, person, scope, 
         ) : null}
       </div>
 
-      {/* This person's agents — the same nesting the provider roster's person carries. */}
-      <PersonAgents agents={ownedAgents} token={token} />
+      {/* This person's agents, at the organisation's scope. */}
+      {ownedAgents ? <PersonAgents agents={ownedAgents} token={token} /> : null}
 
       {scope === 'organization' ? (
         <div className="mt-3 flex flex-wrap items-center gap-2">

@@ -36,10 +36,10 @@ type LocalPeopleRosterProps = {
  * People on an install with no sign-in provider, at the organisation's scope
  * or any team's: the install is the authority for its own people, so the
  * roster is its own rows (`GET /api/people`), each person with their role,
- * their teams and the agents they steward. The owner changes roles and access
- * at the organisation's scope, adds members there, and adds people to a team
- * at that team's; anybody else reading a roster sees those controls greyed,
- * saying who holds them.
+ * their teams and, at the organisation's scope, the agents they steward. The
+ * owner changes roles and access at the organisation's scope, adds members
+ * there, and adds people to a team at that team's; anybody else reading a
+ * roster sees those controls greyed, saying who holds them.
  */
 export const LocalPeopleRoster = ({ host, scope, team }: LocalPeopleRosterProps) => {
   const { me, token } = useAuthSession()
@@ -53,10 +53,12 @@ export const LocalPeopleRoster = ({ host, scope, team }: LocalPeopleRosterProps)
    * A no-IdP install is the authority for its own people, so the
    * people-and-their-agents tree renders with local rows as the source. One
    * join, one renderer, two authoritative sources — never a second
-   * implementation of the view. The paused and unowned buckets describe the
-   * organisation, so they belong to its scope only.
+   * implementation of the view. The agents, like the paused and unowned
+   * buckets, describe the organisation, so they belong to its scope only: an
+   * agent record names no team, and a team's roster listing a person's agents
+   * from another team would say they work there.
    */
-  const agentsQuery = useAgents({ scope: 'all' })
+  const agentsQuery = useAgents({ enabled: scope === 'organization', scope: 'all' })
   const pausedPrivateAgentCount = usePausedPrivateAgentCount(isOwner && scope === 'organization')
   const tree = buildPeopleAgentsTree(
     roster.items.map((person) => ({ displayName: person.displayName, uoaSub: person.userId, userId: person.userId })),
@@ -102,7 +104,7 @@ export const LocalPeopleRoster = ({ host, scope, team }: LocalPeopleRosterProps)
       host={host}
       title="People"
     >
-      <div className="grid w-full gap-6 py-4">
+      <div className="grid w-full grid-cols-1 gap-6 py-4">
         <TabBar
           ariaLabel="Member status"
           collapse="never"
@@ -121,13 +123,13 @@ export const LocalPeopleRoster = ({ host, scope, team }: LocalPeopleRosterProps)
           query={roster.query}
         >
           {() => (
-            <div className="grid gap-2" data-testid="local-people">
+            <div className="grid grid-cols-1 gap-2" data-testid="local-people">
               {roster.items.map((person) => (
                 <LocalPersonRow
                   canManage={permissions?.changeRole === true}
                   isSelf={person.userId === me.user.id}
                   key={person.userId}
-                  ownedAgents={agentsByUserId.get(person.userId) ?? []}
+                  ownedAgents={scope === 'organization' ? agentsByUserId.get(person.userId) ?? [] : undefined}
                   person={person}
                   scope={scope}
                   token={token}

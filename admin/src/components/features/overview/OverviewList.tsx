@@ -4,7 +4,9 @@ import type { OverviewRow } from './overview-rows'
 /**
  * The things to decide, each a row that opens the page where it is decided.
  * What has stopped working comes first, then what is waiting on somebody; the
- * mark beside each says which, and the sentence says the rest.
+ * mark beside each says which, and the sentence says the rest. A row here is
+ * that sentence, so it wraps instead of truncating as a list row does: cut
+ * short on a phone it would drop the very fact it exists to state.
  */
 export const OverviewList = ({ rows }: { rows: readonly OverviewRow[] }) => {
   const ordered = [
@@ -27,8 +29,8 @@ export const OverviewList = ({ rows }: { rows: readonly OverviewRow[] }) => {
               ].join(' ')}
             />
           )}
-          subtitle={row.detail}
-          title={<span className="font-medium">{row.title}</span>}
+          subtitle={<span className="whitespace-normal">{row.detail}</span>}
+          title={<span className="whitespace-normal font-medium">{row.title}</span>}
           trailing={<span className="text-sm text-[color:var(--lnk)]">Open</span>}
         />
       ))}
