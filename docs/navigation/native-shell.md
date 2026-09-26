@@ -168,6 +168,10 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   `--nessie-native-list-column-clearance` while the control is showing and
   `admin/src/styles.css` consumes it, so the column's last row stays reachable
   above a button that never moves.
+  The expanded sheet keeps Message against that bottom edge while the three
+  creation rows extend upward with touch-sized spacing. Its panel uses the
+  WebView's native blur target and a translucent theme tint on iOS and Android;
+  Android versions below 12 use a stronger tint where live blur is unavailable.
 
 - **`nessie:attention { badges }`** carries one unread count per section, keyed
   by the same registry section names (`{ channels, knowledge, projects }`

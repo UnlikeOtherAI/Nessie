@@ -722,8 +722,10 @@ const Shell = (): React.JSX.Element => {
           accountFocusModeEnabled={nativeAccount.focusModeEnabled}
           accountName={nativeAccount.name}
           accountPresence={nativeAccount.presence}
+          blurTarget={blurTargetRef}
           bottomInset={insets.bottom}
           creationAccentColor={strongAccent}
+          creationSheetDark={isDark(ipadChromeSurface)}
           dismissCreationMenuVersion={dismissCreationMenuVersion}
           dockLandscape={androidLandscape}
           headerSurface={phoneHeaderSurface}
@@ -786,6 +788,8 @@ const Shell = (): React.JSX.Element => {
       {ipadCreationColumn ? (
         <NativeCreationMenu
           accentColor={strongAccent}
+          blurTarget={blurTargetRef}
+          dark={isDark(ipadChromeSurface)}
           dismissVersion={dismissCreationMenuVersion}
           lane={{
             bottom: insets.bottom,
