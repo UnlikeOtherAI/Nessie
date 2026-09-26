@@ -1,10 +1,4 @@
-import type { ResolvedSetting, SettingScope } from '../../../facades/settings/hooks'
-
-const SCOPE_LABEL: Record<SettingScope, string> = {
-  organization: 'organisation',
-  team: 'team',
-  user: 'personal',
-}
+import type { ResolvedSetting } from '../../../facades/settings/hooks'
 
 /**
  * The policy is deliberately false unless a scoped row says true.  This is
@@ -18,8 +12,6 @@ export const localInferenceEnablementState = (setting: ResolvedSetting | undefin
     canEdit: setting?.canEdit === true,
     enabled,
     lockedHere: setting?.lockedHere === true,
-    summary: setAtScope
-      ? `${enabled ? 'Enabled' : 'Disabled'} at the ${SCOPE_LABEL[setAtScope]} level.`
-      : 'Disabled until an organisation administrator enables it.',
+    setAtScope,
   }
 }

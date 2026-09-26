@@ -11,6 +11,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 
 import { LocalInferenceHostStatus } from '../src/components/features/local-inference/LocalInferenceHostStatus.js'
+import i18n, { initializeLocalization } from '../src/i18n/i18n.js'
 import type { LocalInferenceHost } from '../src/facades/local-inference/hooks.js'
 import { localInferenceKeys } from '../src/facades/local-inference/keys.js'
 import { openOverlayIn } from './support/overlay-host.js'
@@ -22,6 +23,7 @@ import { openOverlayIn } from './support/overlay-host.js'
  */
 
 ;(globalThis as typeof globalThis & { React: typeof React }).React = React
+await initializeLocalization()
 
 const unavailable = async (): Promise<never> => { throw new Error('unexpected API call') }
 const apiClient = {
@@ -94,6 +96,18 @@ test('Connections keeps the doorway into the same scoped executor surface', () =
 
   assert.match(html, /Open executor/)
   assert.match(html, /href="\/agents\/executors\/executor-a"/)
+})
+
+test('host status and controls follow the selected language', async () => {
+  await i18n.changeLanguage('de')
+  try {
+    const html = render('executor-a')
+    assert.match(html, /bereit für ein ausgewähltes lokales Modell/)
+    assert.match(html, /Lokale Modelle pausieren/)
+    assert.doesNotMatch(html, /Online — ready for a selected local model/)
+  } finally {
+    await i18n.changeLanguage('en-GB')
+  }
 })
 
 // The status surface has two doorways, but one destructive action. Exercise it
