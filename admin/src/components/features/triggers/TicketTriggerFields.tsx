@@ -1,4 +1,5 @@
 import { useEffect, type Dispatch, type SetStateAction } from 'react'
+import { useTranslation } from 'react-i18next'
 import { TICKET_QUIET_WAKE_MINUTES, TICKET_TRIGGER_LIMIT_CEILINGS, TICKET_WAITING_MACHINE_HOURS } from '@nessie/schemas'
 
 import { useProjectBoards } from '../../../facades/boards/hooks'
@@ -13,7 +14,7 @@ import {
   getDefaultTicketState,
   TICKET_FOLLOW_KIND_OPTIONS,
   TICKET_INSTRUCTION_SECTIONS,
-  TICKET_INSTRUCTIONS_EXAMPLE,
+  ticketInstructionExample,
   type TicketFieldErrors,
   type TicketFormField,
   type TicketInstructionSection,
@@ -46,6 +47,7 @@ const startColumnsOf = (board: { columns: { category: string; id: string }[] } |
   (board?.columns ?? []).filter((column) => column.category === 'in_progress').map((column) => column.id)
 
 export const TicketTriggerFields = ({ errors, form, projectId, setForm }: TicketTriggerFieldsProps) => {
+  const { t } = useTranslation('triggers')
   const ticket = form.ticket ?? getDefaultTicketState()
   const { data: boards = [] } = useProjectBoards(projectId ?? undefined)
   const board = boards.find((candidate) => candidate.id === ticket.boardId)
@@ -77,27 +79,27 @@ export const TicketTriggerFields = ({ errors, form, projectId, setForm }: Ticket
   const setInstruction = (key: TicketInstructionSection, value: string) =>
     patch({ instructions: { ...ticket.instructions, [key]: value } })
   const [shown, folded] = [TICKET_INSTRUCTION_SECTIONS.slice(0, 3), TICKET_INSTRUCTION_SECTIONS.slice(3)]
-  const instructionField = ({ hint, key, label }: (typeof TICKET_INSTRUCTION_SECTIONS)[number]) => (
+  const instructionField = ({ key }: (typeof TICKET_INSTRUCTION_SECTIONS)[number]) => (
     <div className="grid gap-1" key={key}>
       <label className="text-sm font-medium text-[color:var(--tx2)]" htmlFor={`ticket-instructions-${key}`}>
-        {label}
-        {key === 'general' ? null : <span className="font-normal text-[color:var(--tx3)]"> (optional)</span>}
+        {t(`ticket.instructions.labels.${key}`)}
+        {key === 'general' ? null : <span className="font-normal text-[color:var(--tx3)]"> {t('editor.optional')}</span>}
       </label>
       <textarea
         className="admin-input min-h-16"
         id={`ticket-instructions-${key}`}
         onChange={(event) => setInstruction(key, event.target.value)}
-        placeholder={TICKET_INSTRUCTIONS_EXAMPLE[key] ?? hint}
+        placeholder={ticketInstructionExample(key) ?? t(`ticket.instructions.hints.${key}`)}
         value={ticket.instructions[key]}
       />
-      <p className="text-xs text-[color:var(--tx3)]">{hint}</p>
+      <p className="text-xs text-[color:var(--tx3)]">{t(`ticket.instructions.hints.${key}`)}</p>
     </div>
   )
 
   return (
     <div className="grid gap-5 md:grid-cols-2">
       <div className="grid gap-1.5 md:col-span-2">
-        <label className={fieldLabelClass} htmlFor="ticket-trigger-board">Board</label>
+        <label className={fieldLabelClass} htmlFor="ticket-trigger-board">{t('ticket.board')}</label>
         <select
           className="admin-input"
           id="ticket-trigger-board"
@@ -108,7 +110,7 @@ export const TicketTriggerFields = ({ errors, form, projectId, setForm }: Ticket
           })}
           value={ticket.boardId}
         >
-          {boards.length === 0 ? <option value="">This channel’s project has no board yet</option> : null}
+          {boards.length === 0 ? <option value="">{t('ticket.noBoard')}</option> : null}
           {boards.map((candidate) => (
             <option key={candidate.id} value={candidate.id}>{candidate.name}</option>
           ))}
@@ -117,8 +119,8 @@ export const TicketTriggerFields = ({ errors, form, projectId, setForm }: Ticket
       </div>
 
       <Section
-        hint="A person who can edit the board moving a ticket into one of these starts work. A move by an agent, an API token or a connected board never does."
-        title="Start work when a ticket enters"
+        hint={t('ticket.startWorkHint')}
+        title={t('ticket.startWorkTitle')}
       >
         <div className="grid gap-2 sm:grid-cols-2">
           {columns.map((column) => {
@@ -127,11 +129,11 @@ export const TicketTriggerFields = ({ errors, form, projectId, setForm }: Ticket
               <Checkbox
                 checked={ticket.pickupColumnIds.includes(column.id)}
                 description={ends
-                  ? 'Ends the work, so it cannot start it'
+                  ? t('ticket.endsWorkCannotStart')
                   // The category, when the name does not already say it.
                   : column.name.trim().toLowerCase() === CATEGORY_LABEL[column.category].toLowerCase()
                     ? undefined
-                    : CATEGORY_LABEL[column.category]}
+                    : t(`ticket.categories.${column.category}`)}
                 disabled={ends && !ticket.pickupColumnIds.includes(column.id)}
                 key={column.id}
                 label={column.name}
@@ -141,49 +143,48 @@ export const TicketTriggerFields = ({ errors, form, projectId, setForm }: Ticket
           })}
         </div>
         {ticket.pickupColumnIds.length === 0 ? (
-          <p className="text-xs text-[color:var(--tx3)]">No column picked: this trigger only follows work, and starts none.</p>
+          <p className="text-xs text-[color:var(--tx3)]">{t('ticket.noStartColumn')}</p>
         ) : null}
         <label className="flex items-center gap-2 text-sm text-[color:var(--tx2)]">
           <Switch
             checked={ticket.assignOnPickup}
-            label="Assign the ticket to the agent when work starts"
+            label={t('ticket.assignSwitch')}
             onChange={(next) => patch({ assignOnPickup: next })}
           />
-          Assign an unassigned ticket to the agent when work starts
+          {t('ticket.assignDescription')}
         </label>
         <FieldError field="pickup" message={errors.pickup} />
       </Section>
 
-      <Section hint="Only while its work is live, and only for changes a person who can edit the board makes." title="Wake the agent on">
+      <Section hint={t('ticket.wakeHint')} title={t('ticket.wakeTitle')}>
         <div className="grid gap-2 sm:grid-cols-2">
-          {TICKET_FOLLOW_KIND_OPTIONS.map(({ kind, label }) => (
+          {TICKET_FOLLOW_KIND_OPTIONS.map(({ kind }) => (
             <Checkbox
               checked={ticket.followKinds.includes(kind)}
               key={kind}
-              label={label}
+              label={t(`ticket.followKinds.${kind}`)}
               onChange={(on) => patch({ followKinds: toggle(ticket.followKinds, kind, on) })}
             />
           ))}
         </div>
         <Checkbox
           checked={ticket.includeSourceEvents}
-          description="A change made on the connected board itself never starts or resumes work. With this on it can wake work that is already live, and its text reaches the agent marked as untrusted."
-          label="Also wake on a connected board’s own changes"
+          description={t('ticket.sourceEventsDescription')}
+          label={t('ticket.sourceEvents')}
           onChange={(next) => patch({ includeSourceEvents: next })}
         />
         {mirrored.length > 0 ? (
           <p className="text-xs text-[color:var(--tx3)]" data-testid="ticket-trigger-mirrored">
-            This board mirrors {mirrored.join(', ')}. A ticket moved there never starts work here; only a person
-            moving it on this board does.
+            {t('ticket.mirroredBoards', { providers: mirrored.join(', ') })}
           </p>
         ) : null}
         <FieldError field="follow" message={errors.follow} />
       </Section>
 
-      <Section hint="The platform ends the work in the same step as the move, whoever made it." title="Work ends when a ticket enters">
+      <Section hint={t('ticket.endWorkHint')} title={t('ticket.endWorkTitle')}>
         <div className="grid gap-2 sm:grid-cols-2">
-          <Checkbox checked={ticket.endOnTodo} label="Any To do column" onChange={(next) => patch({ endOnTodo: next })} />
-          <Checkbox checked={ticket.endOnDone} label="Any Done column" onChange={(next) => patch({ endOnDone: next })} />
+          <Checkbox checked={ticket.endOnTodo} label={t('ticket.anyTodoColumn')} onChange={(next) => patch({ endOnTodo: next })} />
+          <Checkbox checked={ticket.endOnDone} label={t('ticket.anyDoneColumn')} onChange={(next) => patch({ endOnDone: next })} />
           {columns
             .filter((column) => column.category === 'in_progress' || column.category === 'review')
             .map((column) => (
@@ -199,10 +200,10 @@ export const TicketTriggerFields = ({ errors, form, projectId, setForm }: Ticket
         <FieldError field="endOn" message={errors.endOn} />
       </Section>
 
-      <Section title="Limits">
+      <Section title={t('ticket.limitsTitle')}>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="grid gap-1 text-sm text-[color:var(--tx2)]" htmlFor="ticket-trigger-wakes">
-            Wakes per ticket
+            {t('ticket.wakesPerTicket')}
             <input
               className="admin-input"
               id="ticket-trigger-wakes"
@@ -215,7 +216,7 @@ export const TicketTriggerFields = ({ errors, form, projectId, setForm }: Ticket
             />
           </label>
           <label className="grid gap-1 text-sm text-[color:var(--tx2)]" htmlFor="ticket-trigger-starts">
-            Tickets started per day
+            {t('ticket.startsPerDay')}
             <input
               className="admin-input"
               id="ticket-trigger-starts"
@@ -229,12 +230,11 @@ export const TicketTriggerFields = ({ errors, form, projectId, setForm }: Ticket
           </label>
         </div>
         <p className="text-xs text-[color:var(--tx3)]">
-          When a ticket uses its wakes the work stops; a person restarts it by moving the ticket out of and back
-          into a start-work column.
+          {t('ticket.limitsHelp')}
         </p>
         <FieldError field="limits" message={errors.limits} />
         <label className="grid max-w-xs gap-1 text-sm text-[color:var(--tx2)]" htmlFor="ticket-trigger-waiting-hours">
-          Hours to wait for an offline machine
+          {t('ticket.waitingMachineHours')}
           <input
             className="admin-input"
             id="ticket-trigger-waiting-hours"
@@ -247,27 +247,26 @@ export const TicketTriggerFields = ({ errors, form, projectId, setForm }: Ticket
           />
         </label>
         <p className="text-xs text-[color:var(--tx3)]">
-          Work whose machine goes offline pauses until it reconnects. After this many hours it is queued for
-          another machine of its machine access, where a new coding session starts.
+          {t('ticket.waitingMachineHelp')}
         </p>
         <FieldError field="waitingMachineHours" message={errors.waitingMachineHours} />
       </Section>
 
       <Section
-        hint="A safety net for work nothing else will wake: CI finishing, say, when the agent forgot to set a reminder."
-        title="Quiet wake"
+        hint={t('ticket.quietWakeHint')}
+        title={t('ticket.quietWakeTitle')}
       >
         <label className="flex items-center gap-2 text-sm text-[color:var(--tx2)]">
           <Switch
             checked={ticket.quietWakeEnabled}
-            label="Wake the agent when its work has gone quiet"
+            label={t('ticket.quietWakeSwitch')}
             onChange={(next) => patch({ quietWakeEnabled: next })}
           />
-          Wake the agent when its work has gone quiet
+          {t('ticket.quietWakeSwitch')}
         </label>
         {ticket.quietWakeEnabled ? (
           <label className="grid max-w-xs gap-1 text-sm text-[color:var(--tx2)]" htmlFor="ticket-trigger-quiet">
-            Minutes of quiet
+            {t('ticket.quietMinutes')}
             <input
               className="admin-input"
               id="ticket-trigger-quiet"
@@ -282,21 +281,20 @@ export const TicketTriggerFields = ({ errors, form, projectId, setForm }: Ticket
         ) : null}
         <p className="text-xs text-[color:var(--tx3)]">
           {ticket.quietWakeEnabled
-            ? 'Live work with no reminder set, no question waiting for an answer and no wake for this long is '
-              + 'woken to check where it stands. Each quiet wake counts as one of the ticket\'s wakes.'
-            : 'Off: work the agent forgets to check on waits until a person changes the ticket.'}
+            ? t('ticket.quietWakeOnHelp')
+            : t('ticket.quietWakeOffHelp')}
         </p>
         <FieldError field="quietWakeMinutes" message={errors.quietWakeMinutes} />
       </Section>
 
       <Section
-        hint="Every wake shows the first section, then the one that matches why the agent woke."
-        title="Instructions"
+        hint={t('ticket.instructions.hint')}
+        title={t('ticket.instructions.title')}
       >
         {shown.map(instructionField)}
         <details className="grid gap-3">
           <summary className="cursor-pointer select-none text-xs font-semibold text-[color:var(--tx3)] hover:text-[color:var(--tx2)]">
-            More sections
+            {t('ticket.instructions.moreSections')}
           </summary>
           <div className="mt-2 grid gap-3">{folded.map(instructionField)}</div>
         </details>
@@ -306,12 +304,12 @@ export const TicketTriggerFields = ({ errors, form, projectId, setForm }: Ticket
             onClick={() => patch({
               instructions: Object.fromEntries(Object.entries(ticket.instructions).map(([key, value]) => [
                 key,
-                value.trim() ? value : TICKET_INSTRUCTIONS_EXAMPLE[key as TicketInstructionSection] ?? '',
+                value.trim() ? value : ticketInstructionExample(key as TicketInstructionSection) ?? '',
               ])) as TicketTriggerFormState['instructions'],
             })}
             type="button"
           >
-            Fill empty sections with the example
+            {t('ticket.instructions.fillExamples')}
           </button>
         </div>
         <FieldError field="instructions" message={errors.instructions} />
