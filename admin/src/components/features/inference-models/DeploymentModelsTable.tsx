@@ -1,10 +1,10 @@
 import { Fragment } from 'react'
 
 import type { DeploymentModelRecord } from '../../../facades/inference-models/hooks'
-import { Pill } from '../../primitives/Pill'
 import { Skeleton } from '../../primitives/Skeleton'
 import { Switch } from '../../primitives/Switch'
 import { ExpandableTable } from '../../shared/ExpandableTable'
+import { modelUsageLabel } from './ModelAgentsDialog'
 
 /**
  * Every model this deployment can run, and whether this organisation allows it.
@@ -20,6 +20,8 @@ export type DeploymentModelsTableProps = {
   emptyMessage: string
   isLoading: boolean
   models: DeploymentModelRecord[]
+  /** Opens the agents behind a row's count: every count is a doorway to them. */
+  onShowAgents: (model: DeploymentModelRecord) => void
   onTest: (model: DeploymentModelRecord) => void
   onToggle: (model: DeploymentModelRecord, enabled: boolean) => void
   pendingPair: string | null
@@ -69,6 +71,7 @@ export const DeploymentModelsTable = ({
   emptyMessage,
   isLoading,
   models,
+  onShowAgents,
   onTest,
   onToggle,
   pendingPair,
@@ -131,14 +134,22 @@ export const DeploymentModelsTable = ({
               <td className="hidden w-48 px-3 py-2.5 align-middle text-xs text-[color:var(--tx2)] md:table-cell">
                 {model.providerDisplayName}
               </td>
-              <td className="w-28 px-3 py-2.5 align-middle">
+              <td className="w-36 px-3 py-2.5 align-middle">
                 {/* Nothing shows a zero: a pair nobody uses says nothing rather
                     than "0 agents", so the column reads as a list of the rows
-                    that need care before a switch is flipped. */}
+                    that need care before a switch is flipped. A count opens its
+                    agents; on a pair that is off it says they still run on it. */}
                 {model.agentCount > 0 ? (
-                  <Pill height="control" tone="info" uppercase={false}>
-                    {model.agentCount === 1 ? '1 agent' : `${model.agentCount} agents`}
-                  </Pill>
+                  <button
+                    className={[
+                      'text-left text-xs hover:underline',
+                      model.enabled ? 'text-[color:var(--lnk)]' : 'font-medium text-[color:var(--warning-text)]',
+                    ].join(' ')}
+                    onClick={() => onShowAgents(model)}
+                    type="button"
+                  >
+                    {modelUsageLabel(model)}
+                  </button>
                 ) : null}
               </td>
               <td className="w-24 px-3 py-2.5 align-middle">

@@ -5,6 +5,7 @@ import type { FastifyInstance } from 'fastify'
 import { registerActivityRoutes } from './routes/activity.js'
 import { registerAgentConversationRoutes } from './routes/agent-conversations.js'
 import { registerAgentRoutes } from './routes/agents.js'
+import { registerAgentsPinnedRoutes } from './routes/agents-pinned.js'
 import { registerAgentTodoRoutes } from './routes/agent-todos.js'
 import { registerAlertRoutes } from './routes/alerts.js'
 import { registerAppRoutes } from './routes/apps.js'
@@ -76,6 +77,8 @@ import { registerLedgerRoutes } from './routes/ledger.js'
 import { registerMailboxRoutes } from './routes/mailbox.js'
 import { registerMeetingLinkRoutes } from './routes/meeting-links.js'
 import { registerOrganizationMembersRoutes } from './routes/organization-members.js'
+import { registerPeopleRoutes } from './routes/people.js'
+import { registerAdminOverviewRoutes } from './routes/admin-overview.js'
 import { registerAutomaticMembershipRoutes } from './routes/automatic-membership.js'
 import { registerOrganizationRoutes } from './routes/organizations.js'
 import { registerPlanRoutes } from './routes/plans.js'
@@ -132,6 +135,7 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
   registerChannelRoutes(app, deps)
   registerCallRoutes(app, deps)
   registerAgentRoutes(app, deps)
+  registerAgentsPinnedRoutes(app, deps)
   registerAgentConversationRoutes(app, deps)
   registerAgentConversationSuggestionRoutes(app, deps)
   registerDemonstrationRoutes(app, deps)
@@ -191,6 +195,8 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
   registerAlertRoutes(app, deps)
   registerOrganizationRoutes(app, deps)
   registerOrganizationMembersRoutes(app, deps)
+  registerPeopleRoutes(app, deps)
+  registerAdminOverviewRoutes(app, deps)
   registerAutomaticMembershipRoutes(app, deps)
   registerTeamAvatarRoutes(app, deps)
   registerProfileAvatarRoutes(app, deps)

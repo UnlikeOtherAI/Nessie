@@ -7,12 +7,22 @@ import {
 } from './surface-parents'
 
 // The Admin section's second and third sidebar groups: the organisation's
-// administration (People, Teams, Organisation, AI models, Company connections,
-// Keys, Usage and limits, Credits and billing, Security) and the collapsed
+// administration (Overview, People, Teams, Organisation, AI models, Company
+// connections, Keys, Usage and limits, Credits and billing, Security) and the collapsed
 // Advanced group (Tool registry, Access rules, System health, Mobile push
 // setup, Session debug). Every page is one step in from Admin; the three that
 // open a record push one step further.
 export const createAdminOrganizationSurfaces = (adminRoot: string): Surface[] => [
+  {
+    // What needs a decision, each row a doorway into the page that acts on it.
+    // The Organisation group's first row, never Admin's landing.
+    depth: 1,
+    parentOf: toAdmin,
+    pattern: /^\/admin\/overview$/,
+    root: adminRoot,
+    section: 'admin',
+    type: 'detail',
+  },
   {
     // One roster behind the scope switch — the organisation, or a team the
     // viewer is in — with the roster's own status strip and the automatic
@@ -65,7 +75,30 @@ export const createAdminOrganizationSurfaces = (adminRoot: string): Surface[] =>
     depth: 1,
     intent: { state: ['tab'] },
     parentOf: toAdmin,
-    pattern: /^\/admin\/(?:organisation|usage|security)$/,
+    pattern: /^\/admin\/(?:organisation|usage)$/,
+    root: adminRoot,
+    section: 'admin',
+    type: 'detail',
+  },
+  {
+    // Security: its tab, and the audit log's filters — who, what, whether it
+    // worked, from and to (a day each), and a team or a project — so a
+    // filtered trail is an address an entry's doorways can write.
+    depth: 1,
+    intent: { state: ['tab', 'actor', 'action', 'outcome', 'from', 'to', 'team', 'project'] },
+    parentOf: toAdmin,
+    pattern: /^\/admin\/security$/,
+    root: adminRoot,
+    section: 'admin',
+    type: 'detail',
+  },
+  {
+    // One audit entry, pushed from a row of the trail.
+    depth: 2,
+    identityOf: (match) => `audit-entry:${match[1]}`,
+    keyScope: () => 'audit-entry',
+    parentOf: toOrganizationSecurity,
+    pattern: /^\/admin\/security\/audit\/([^/]+)$/,
     root: adminRoot,
     section: 'admin',
     type: 'detail',

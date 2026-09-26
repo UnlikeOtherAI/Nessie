@@ -3,8 +3,7 @@ import { useMemo } from 'react'
 import { MembersRosterPanel } from '../../components/features/settings/MembersRosterPanel'
 import { AdminScopeNotice } from '../../components/features/settings/AdminScopeNotice'
 import { useAdminScope } from '../../components/features/settings/useAdminScope'
-import { Notice } from '../../components/primitives/Notice'
-import { SettingsPanel, type SettingsTabHostProps } from '../../components/shared/SettingsPanel'
+import type { SettingsTabHostProps } from '../../components/shared/SettingsPanel'
 import { useIsOwner } from '../../facades/auth/hooks'
 import {
   useCurrentOrganization,
@@ -13,8 +12,7 @@ import {
 import { useTeams } from '../../facades/projects/hooks'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { OrganizationAdministrationGate } from '../settings/OrganizationAdministrationGate'
-import { LocalOrganizationRoster } from './LocalOrganizationRoster'
-import { LocalTeamRoster } from './LocalTeamRoster'
+import { LocalPeopleRoster } from './LocalPeopleRoster'
 import { peopleScopeOptions } from './scope-entitlements'
 
 // A different scope is a different roster: its status strip, its page and the
@@ -24,16 +22,14 @@ const SCOPE_OWNED_PARAMS = ['tab', 'cursor', 'direction', 'page', 'automaticMemb
 
 /**
  * Admin › People: one roster behind the Organisation pages' scope switch — the
- * organisation, for the people who administer it, and each team the viewer is
- * in. Any member on an UnlikeOtherAI session reads their own teams' rosters, as
- * they always have; the organisation is shown to everybody else disabled, with
- * who may open it, and nothing narrows the list to the team the session
- * happens to be in without the address saying so.
+ * organisation, for the people who administer it, and a team: any team for
+ * them, the teams they are in for anybody else. Both scopes read the people
+ * model (`GET /api/people`), which answers for the team the address names, so
+ * a team the viewer is not working in is shown as itself.
  *
- * A team's roster is read through `GET /api/team/members`, which answers for
- * the team the person is working in and no other. A team the viewer is in but
- * not working in therefore says so, and how to get there, rather than
- * silently showing the current team's people under another team's name.
+ * Which roster renders follows the organisation's binding, never the session:
+ * a bound organisation's is the sign-in provider's (`MembersRosterPanel`), an
+ * unbound install's is its own rows (`LocalPeopleRoster`).
  */
 export const PeoplePage = () => {
   const { me } = useAuthSession()
@@ -41,26 +37,29 @@ export const PeoplePage = () => {
   const organization = useCurrentOrganization()
   const administration = useOrganizationAdministration()
   const teams = useTeams()
-  const isUoaSession = me?.auth.providerType === 'uoa'
-  const settled = teams.isFetched && (!isUoaSession || organization.isFetched)
+  // `nameManagedExternally` is the organisation's binding to the provider
+  // (`externalOrgId`), which is what decides whose roster this is.
+  const bound = organization.data?.nameManagedExternally === true
+  const isOrganizationAdmin = isOwner || (me?.user.roleIds.includes('admin') ?? false)
+  const settled = teams.isFetched && organization.isFetched
 
   // Whose the organisation's roster is — the provider's roster to the
-  // administration standing, the local roster to its owner — is decided in
-  // `scope-entitlements.ts`, beside the other pages' scopes.
+  // administration standing, the local roster to its owner — and which teams
+  // are the viewer's to read, are decided in `scope-entitlements.ts`.
   const options = useMemo(
     () => (settled && teams.data
-      ? peopleScopeOptions({ administration, isOwner, isUoaSession }, teams.data)
+      ? peopleScopeOptions({ administration, bound, isOrganizationAdmin, isOwner }, teams.data)
       : null),
-    [administration, isOwner, isUoaSession, settled, teams.data],
+    [administration, bound, isOrganizationAdmin, isOwner, settled, teams.data],
   )
   const { resolution, strip } = useAdminScope({
     ariaLabel: 'Whose people',
     clears: SCOPE_OWNED_PARAMS,
-    failed: teams.isError,
+    failed: teams.isError || organization.isError,
     options,
     // With no scope in the address, somebody who does not administer the
-    // organisation lands on the team they are working in — the one team whose
-    // roster the server will read for them — and the address then names it.
+    // organisation lands on the team they are working in, and the address then
+    // names it.
     preferredTeamId: me?.context.teamId ?? null,
   })
   const host: SettingsTabHostProps = { eyebrow: 'Organisation', tabs: strip, title: 'People' }
@@ -80,27 +79,25 @@ export const PeoplePage = () => {
 
   const { option, scope } = resolution
   if (scope.kind === 'organisation') {
-    return isUoaSession ? (
+    return bound ? (
       <OrganizationAdministrationGate host={host}>
         <MembersRosterPanel host={host} scope="organization" />
       </OrganizationAdministrationGate>
     ) : (
-      <LocalOrganizationRoster host={host} />
+      <LocalPeopleRoster host={host} scope="organization" />
     )
   }
 
-  if (scope.teamId !== me.context.teamId) {
-    return (
-      <SettingsPanel eyebrow="Organisation" host={host} title="People">
-        <Notice tone="info">
-          {`${option.label}’s people are listed while you are working in ${option.label}. Switch to `
-            + 'it from the team menu, then come back here.'}
-        </Notice>
-      </SettingsPanel>
-    )
-  }
-
-  return isUoaSession
-    ? <MembersRosterPanel host={host} scope="team" />
-    : <LocalTeamRoster host={host} />
+  const team = { id: scope.teamId, name: option.label }
+  return bound ? (
+    <MembersRosterPanel
+      // One roster per team: switching teams starts its strip and dialogs afresh.
+      host={host}
+      key={team.id}
+      scope="team"
+      team={{ ...team, workingTeam: team.id === me.context.teamId }}
+    />
+  ) : (
+    <LocalPeopleRoster host={host} key={team.id} scope="team" team={team} />
+  )
 }

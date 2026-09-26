@@ -10,12 +10,13 @@ import { Select } from '../../shared/FormControls'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import {
   useMemberTeamAccess,
+  useRemoveTeamMember,
+  useSetMemberActivation,
   useUpdateOrganizationMemberRole,
   useUpdateMemberTeamAccess,
   useUpdateTeamMemberRole,
   type MemberRosterScope,
 } from '../../../facades/users/member-roster'
-import { useRemoveTeamMember, useSetTeamMemberActivation } from '../../../facades/users/team-members'
 import { memberDisplayName } from '../../../lib/member-display-name'
 import { LocalInferenceEnablement } from '../local-inference/LocalInferenceEnablement'
 import { Notice } from '../../primitives/Notice'
@@ -26,6 +27,8 @@ type MemberDetailsDialogProps = {
   open: boolean
   permissions: MemberRosterPermissions | undefined
   scope: MemberRosterScope
+  /** The team a team-scoped roster is showing: its role change and removal reach this team. */
+  teamId?: string
 }
 
 const sameIds = (first: string[], second: string[]) =>
@@ -40,12 +43,13 @@ export const MemberDetailsDialog = ({
   open,
   permissions,
   scope,
+  teamId,
 }: MemberDetailsDialogProps) => {
-  const roleMutation = useUpdateTeamMemberRole()
+  const roleMutation = useUpdateTeamMemberRole(teamId)
   const organizationRoleMutation = useUpdateOrganizationMemberRole()
   const teamMutation = useUpdateMemberTeamAccess()
-  const removeMutation = useRemoveTeamMember()
-  const activationMutation = useSetTeamMemberActivation()
+  const removeMutation = useRemoveTeamMember(teamId)
+  const activationMutation = useSetMemberActivation(teamId)
   const [action, setAction] = useState<'remove' | 'deactivate' | 'reactivate' | null>(null)
   const teamAccess = useMemberTeamAccess(
     member?.uoaSub ?? null,

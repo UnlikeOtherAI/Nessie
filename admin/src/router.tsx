@@ -23,6 +23,7 @@ import {
   AppDetailPage,
   AppearancePage,
   AppsPage,
+  AuditEntryPage,
   AutomationsPage,
   BillingPage,
   BoardSettingsPage,
@@ -48,6 +49,7 @@ import {
   OrganizationPage,
   OrganizationPairedAgentDetailPage,
   OrganizationSecurityPage,
+  OverviewPage,
   PairedAgentDetailPage,
   PeoplePage,
   PersonalUsagePage,
@@ -339,6 +341,7 @@ export const router = createBrowserRouter([
         element: lazyElement(WorkflowDesignerPage, 'detail'),
       },
       // Organisation — the organisation's administration.
+      { path: '/admin/overview', element: lazyElement(OverviewPage, 'list') },
       { path: '/admin/people', element: lazyElement(PeoplePage, 'list') },
       { path: '/admin/teams', element: lazyElement(TeamsPage, 'list') },
       { path: '/admin/teams/:teamId', element: lazyElement(TeamPage, 'detail') },
@@ -349,6 +352,7 @@ export const router = createBrowserRouter([
       { path: '/admin/usage', element: lazyElement(OperationalTelemetryPage, 'detail') },
       { path: '/admin/billing', element: lazyElement(BillingPage, 'detail') },
       { path: '/admin/security', element: lazyElement(OrganizationSecurityPage, 'list') },
+      { path: '/admin/security/audit/:entryId', element: lazyElement(AuditEntryPage, 'detail') },
       {
         path: '/admin/security/programs/:credentialId',
         element: lazyElement(OrganizationPairedAgentDetailPage, 'detail'),
