@@ -265,10 +265,12 @@ export const getAuditLogSummary = async (
   }
   const column = columnMap[groupBy] ?? 'action'
 
+  // The organisation column is a uuid and a raw parameter binds as text, which
+  // Postgres will not compare with it (`uuid = text`), so the id is cast.
   const result = await prisma.$queryRawUnsafe<Array<{ key: string; count: bigint }>>(
     `SELECT "${column}" as key, COUNT(*) as count
      FROM "audit_logs"
-     WHERE "organization_id" = $1 ${dateFilter.join(' ')}
+     WHERE "organization_id" = $1::uuid ${dateFilter.join(' ')}
      GROUP BY "${column}"
      ORDER BY count DESC`,
     ...params,
