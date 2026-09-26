@@ -87,5 +87,44 @@
     "generateFailed": "Impossible de générer le portrait",
     "replaceFailed": "Impossible de remplacer l’avatar",
     "removeFailed": "Impossible de supprimer l’avatar"
+  },
+  "documents": {
+    "projectedReadOnly": "Les fichiers requis de cet agent fourni par l’application sont gérés dans le code et en lecture seule.",
+    "empty": "(Vide)",
+    "spaceUnavailable": "Cet espace documentaire n’est pas disponible.",
+    "loading": "Chargement des documents…",
+    "overTokenLimit": "Les instructions principales sont estimées à {{estimated}} jetons, au-dessus de la limite de {{limit}}. Raccourcissez-les avant que l’agent puisse démarrer ou reprendre une exécution.",
+    "guidance": "Les fichiers AGENTS.md et personality.md publiés influencent chaque nouvelle exécution. Les documents peuvent avoir un accès plus restreint que cet agent. N’y stockez pas de secrets.",
+    "readOnly": "Lecture seule",
+    "loadFailed": "Impossible de charger les documents de cet agent.",
+    "homeUnavailable": "L’espace documentaire requis de {{name}} n’est pas disponible.",
+    "noAccess": "Vous pouvez voir cet agent, mais vous n’avez pas accès à ses documents."
+  },
+  "messages": {
+    "empty": "Aucun message récent pour cet agent."
+  },
+  "tools": {
+    "executionLog": "Journal d’exécution des outils",
+    "noCalls": "Aucun appel d’outil enregistré pour cet agent.",
+    "running": "en cours",
+    "success": "réussi",
+    "failed": "échoué",
+    "active": "actif"
+  },
+  "subAgents": {
+    "title": "Arborescence des sous-agents",
+    "empty": "Cet agent n’a pas encore de membres d’équipe.",
+    "member": "membre de l’équipe"
+  },
+  "visibility": {
+    "title": "Visibilité",
+    "private": "Privé",
+    "privateTitle": "Vous seul pouvez voir cet agent et lui écrire",
+    "shared": "Partagé",
+    "sharedTitle": "Cet agent peut travailler dans des canaux partagés",
+    "ariaLabel": "Visibilité de l’agent",
+    "privateHelp": "Privé — vous seul pouvez voir cet agent et lui écrire.",
+    "sharedHelp": "Partagé — cet agent peut travailler dans des canaux partagés. Les personnes qui voient ses canaux peuvent le trouver ; celles qui peuvent y écrire peuvent le contacter.",
+    "lockedHelp": "La visibilité est définie à la création de l’agent et ne peut pas être modifiée."
   }
 }

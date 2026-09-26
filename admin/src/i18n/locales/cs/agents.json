@@ -87,5 +87,44 @@
     "generateFailed": "Nepodařilo se vygenerovat portrét",
     "replaceFailed": "Avatar se nepodařilo nahradit",
     "removeFailed": "Avatar se nepodařilo odebrat"
+  },
+  "documents": {
+    "projectedReadOnly": "Požadované soubory tohoto agenta dodaného aplikací spravuje kód a jsou pouze pro čtení.",
+    "empty": "(Prázdné)",
+    "spaceUnavailable": "Tento prostor dokumentů není dostupný.",
+    "loading": "Načítání dokumentů…",
+    "overTokenLimit": "Základní pokyny mají odhadem {{estimated}} tokenů, což překračuje limit {{limit}}. Zkraťte je, než agent zahájí nebo obnoví běh.",
+    "guidance": "Publikované soubory AGENTS.md a personality.md ovlivňují každý nový běh. Přístup k dokumentům může být užší než přístup k agentovi. Neukládejte sem tajné údaje.",
+    "readOnly": "Pouze pro čtení",
+    "loadFailed": "Dokumenty tohoto agenta se nepodařilo načíst.",
+    "homeUnavailable": "Domovský prostor požadovaných dokumentů agenta {{name}} není dostupný.",
+    "noAccess": "Tohoto agenta vidíte, ale nemáte přístup k jeho dokumentům."
+  },
+  "messages": {
+    "empty": "Tento agent zatím nemá žádné nedávné zprávy."
+  },
+  "tools": {
+    "executionLog": "Záznam volání nástrojů",
+    "noCalls": "U tohoto agenta zatím nejsou zaznamenána žádná volání nástrojů.",
+    "running": "probíhá",
+    "success": "úspěch",
+    "failed": "selhalo",
+    "active": "aktivní"
+  },
+  "subAgents": {
+    "title": "Strom podřízených agentů",
+    "empty": "Tento agent zatím nemá žádné členy týmu.",
+    "member": "člen týmu"
+  },
+  "visibility": {
+    "title": "Viditelnost",
+    "private": "Soukromý",
+    "privateTitle": "Tohoto agenta můžete vidět a kontaktovat pouze vy",
+    "shared": "Sdílený",
+    "sharedTitle": "Tento agent může pracovat ve sdílených kanálech",
+    "ariaLabel": "Viditelnost agenta",
+    "privateHelp": "Soukromý — tohoto agenta můžete vidět a kontaktovat pouze vy.",
+    "sharedHelp": "Sdílený — agent může pracovat ve sdílených kanálech. Lidé, kteří vidí jeho kanály, ho mohou najít; ti, kteří do nich mohou přispívat, ho mohou oslovit.",
+    "lockedHelp": "Viditelnost se nastavuje při vytvoření agenta a později ji nelze změnit."
   }
 }

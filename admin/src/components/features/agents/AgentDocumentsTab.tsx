@@ -13,10 +13,12 @@ const ProjectedCoreDocuments = ({
   documents,
 }: {
   documents: NonNullable<AgentDocumentsResponse['projectedCoreDocuments']>
-}) => (
+}) => {
+  const { t } = useTranslation('agents')
+  return (
   <div className="h-full overflow-y-auto p-4">
     <Notice size="sm" tone="neutral">
-      This app-provided agent’s required files are code-owned and read-only.
+      {t('documents.projectedReadOnly')}
     </Notice>
     <div className="mt-4 space-y-4">
       {documents.map((document) => (
@@ -25,13 +27,14 @@ const ProjectedCoreDocuments = ({
             {document.filename}
           </h3>
           <pre className="whitespace-pre-wrap break-words px-4 py-3 text-sm text-[color:var(--tx2)]">
-            {document.markdown || '(Empty)'}
+            {document.markdown || t('documents.empty')}
           </pre>
         </section>
       ))}
     </div>
   </div>
-)
+  )
+}
 
 const AgentDocumentsTeam = ({
   agentId,
@@ -40,16 +43,17 @@ const AgentDocumentsTeam = ({
   agentId: string
   core?: { estimatedTokens: number; state: 'active' | 'oversized'; tokenBudget?: number }
 }) => {
+  const { t } = useTranslation('agents')
   const isOwner = useIsOwner()
   const { selectedSpace, spacesLoaded, spacesLoadFailed } = useKnowledge()
 
   if (spacesLoadFailed) {
-    return <EmptyState>This document space is not available.</EmptyState>
+    return <EmptyState>{t('documents.spaceUnavailable')}</EmptyState>
   }
   if (!spacesLoaded || !selectedSpace) {
     return (
       <div className="flex h-full items-center justify-center text-sm text-[color:var(--tx3)]">
-        Loading documents…
+        {t('documents.loading')}
       </div>
     )
   }
@@ -60,10 +64,10 @@ const AgentDocumentsTeam = ({
         <Notice className="flex flex-wrap items-center gap-2" size="sm" tone="warning">
           <span>
             {core?.state === 'oversized'
-              ? `Core instructions estimate ${core.estimatedTokens} tokens, above the ${core.tokenBudget} token limit. Shorten them before the agent can start or resume a run.`
-              : 'Published AGENTS.md and personality.md shape every new run. Documents can have narrower access than this agent. Don’t store secrets here.'}
+              ? t('documents.overTokenLimit', { estimated: core.estimatedTokens, limit: core.tokenBudget })
+              : t('documents.guidance')}
           </span>
-          {!selectedSpace.canWrite ? <Pill tone="warning">Read-only</Pill> : null}
+          {!selectedSpace.canWrite ? <Pill tone="warning">{t('documents.readOnly')}</Pill> : null}
         </Notice>
       </div>
       <div className="min-h-0 flex-1">
@@ -77,13 +81,14 @@ const AgentDocumentsTeam = ({
 }
 
 export const AgentDocumentsTab = ({ agent }: { agent: AgentRecord }) => {
+  const { t } = useTranslation('agents')
   const documentsQuery = useAgentDocuments(agent.id)
 
   return (
     <QueryState
       className="flex h-full items-center justify-center"
-      errorLabel="This agent’s documents could not be loaded."
-      loadingLabel="Loading documents…"
+      errorLabel={t('documents.loadFailed')}
+      loadingLabel={t('documents.loading')}
       query={documentsQuery}
     >
       {() => {
@@ -95,7 +100,7 @@ export const AgentDocumentsTab = ({ agent }: { agent: AgentRecord }) => {
         if (!space) {
           return (
             <EmptyState>
-              {agent.name}’s required document home is unavailable.
+              {t('documents.homeUnavailable', { name: agent.name })}
             </EmptyState>
           )
         }
@@ -103,7 +108,7 @@ export const AgentDocumentsTab = ({ agent }: { agent: AgentRecord }) => {
         if (!space.canRead) {
           return (
             <EmptyState>
-              You can see this agent, but you don’t have access to its documents.
+              {t('documents.noAccess')}
             </EmptyState>
           )
         }
@@ -117,3 +122,4 @@ export const AgentDocumentsTab = ({ agent }: { agent: AgentRecord }) => {
     </QueryState>
   )
 }
+import { useTranslation } from 'react-i18next'
