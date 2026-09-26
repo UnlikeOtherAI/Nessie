@@ -48,6 +48,7 @@ import {
   deriveProviderInputComponent,
 } from './provenanced-provider-input.js'
 import { ticketWorkConversationWhere } from './ticket-work-setup.js'
+import { INTEGRATION_ROUTING_INSTRUCTION } from '../integration-guides.js'
 
 export { AGENT_SECRET_SAFETY_INSTRUCTION } from '@nessie/schemas'
 
@@ -160,6 +161,8 @@ export const buildModelPrompt = (
     hasCardTool?: boolean
     /** True when the live account-metadata read is available to this run. */
     hasAccountConnectionsTool?: boolean
+    /** PA schema discovery is present, so setup instructions can stay deferred. */
+    hasIntegrationGuide?: boolean
     /** True when `browser_login_request` is in this run's resolved builtin toolset. */
     hasBrowserLoginRequestTool?: boolean
     /**
@@ -199,6 +202,7 @@ export const buildModelPrompt = (
     `You are ${context.agent.name}.`,
     ...AGENT_BEHAVIOR_INSTRUCTIONS,
     coreInstructionBlock(context),
+    options.hasIntegrationGuide ? INTEGRATION_ROUTING_INSTRUCTION : '',
     options.routing ? buildResearchRoutingBlock(options.routing) ?? '' : '',
     options.mailbox ? buildMailboxRoutingBlock(options.mailbox) ?? '' : '',
     options.handoff ? buildHandoffRoutingBlock(options.handoff) ?? '' : '',
