@@ -84,9 +84,21 @@ export const ModelPricingPage = () => {
     : []
 
   const publishedColumns: DataTableColumn<PricingProfile>[] = [
-    { header: 'Model', key: 'model', render: modelName },
-    { align: 'right', header: 'Input', key: 'input', render: (row) => rate(row.inputPerMillion) },
-    { align: 'right', header: 'Output', key: 'output', render: (row) => rate(row.outputPerMillion) },
+    {
+      header: 'Model',
+      key: 'model',
+      render: (row) => (
+        <>
+          {modelName(row)}
+          {/* Input and Output are dropped on a phone; their rates move here. */}
+          <span className="mt-0.5 block text-xs text-[color:var(--tx3)] sm:hidden">
+            Input {rate(row.inputPerMillion)}, output {rate(row.outputPerMillion)}
+          </span>
+        </>
+      ),
+    },
+    { align: 'right', header: 'Input', key: 'input', render: (row) => rate(row.inputPerMillion), secondary: true },
+    { align: 'right', header: 'Output', key: 'output', render: (row) => rate(row.outputPerMillion), secondary: true },
     { align: 'right', header: 'Cached input', key: 'cached', render: (row) => rate(row.cacheReadPerMillion), secondary: true },
     {
       align: 'right',
@@ -143,7 +155,6 @@ export const ModelPricingPage = () => {
                       {own.map((profile) => (
                         <Row
                           key={profile.profileId}
-                          subtitle={describeRates(profile)}
                           title={modelName(profile)}
                           trailing={(
                             <button
@@ -155,7 +166,9 @@ export const ModelPricingPage = () => {
                               Delete
                             </button>
                           )}
-                        />
+                        >
+                          <span className="mt-0.5 block text-xs text-[color:var(--tx3)]">{describeRates(profile)}</span>
+                        </Row>
                       ))}
                     </RowList>
                   )}

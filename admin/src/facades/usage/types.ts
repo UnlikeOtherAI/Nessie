@@ -86,6 +86,8 @@ export type TokenSummary = {
   totalTokens: number
   totalEstimatedCost: number
   totalProviderReportedCost: number
+  /** Model-service tokens no price covers; the estimate leaves them out. */
+  totalUnpricedTokens: number
   currency: string
   breakdowns: Array<{
     key: string
@@ -94,6 +96,7 @@ export type TokenSummary = {
     totalTokens: number
     estimatedCost: number
     providerReportedCost: number
+    unpricedTokens: number
   }>
 }
 

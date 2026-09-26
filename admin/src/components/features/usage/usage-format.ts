@@ -9,6 +9,15 @@ export const formatTokens = (count: number): string => tokenFormat.format(count)
 
 export const formatUsd = (amount: number): string => usdFormat.format(amount)
 
+/**
+ * A cost cell: the estimate, or "No price" when every token in it is one no
+ * price covers — $0.00 there would read as free.
+ */
+export const formatEstimate = (
+  row: { estimatedCost: number; totalTokens: number; unpricedTokens: number },
+): string =>
+  row.unpricedTokens > 0 && row.unpricedTokens >= row.totalTokens ? 'No price' : formatUsd(row.estimatedCost)
+
 export const formatBytes = (bytes: number): string => {
   if (!Number.isFinite(bytes) || bytes <= 0) return '0 B'
   if (bytes < 1024) return `${tokenFormat.format(bytes)} B`

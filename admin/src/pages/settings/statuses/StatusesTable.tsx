@@ -30,12 +30,17 @@ const headerClass = [
   'tracking-[0.12em] text-[color:var(--tx3)]',
 ].join(' ')
 
+// One header cell per column, each with its body cell's width: a heading
+// spanning the icon and the label gave the browser no width for the icon
+// column, which then took a share of the spare width and pushed the label
+// away from its icon.
 const HeaderRow = () => (
   <thead>
     <tr className="border-b border-[color:var(--sep)]">
-      <th className={`${headerClass} pl-4`} colSpan={2} scope="col">Status</th>
-      <th className={`${headerClass} hidden md:table-cell`} scope="col">Schedules</th>
-      <th className={headerClass} scope="col"><span className="sr-only">Open</span></th>
+      <th className="w-9 py-2 pl-4 pr-0" scope="col"><span className="sr-only">Icon</span></th>
+      <th className={headerClass} scope="col">Status</th>
+      <th className={`${headerClass} hidden w-28 md:table-cell`} scope="col">Schedules</th>
+      <th className={`${headerClass} w-9`} scope="col"><span className="sr-only">Open</span></th>
     </tr>
   </thead>
 )

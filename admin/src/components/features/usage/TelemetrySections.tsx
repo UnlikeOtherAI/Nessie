@@ -17,7 +17,7 @@ import { DataTable, type DataTableColumn } from '../../shared/DataTable'
 import { Section } from '../../shared/PageBody'
 import { QueryState } from '../../shared/QueryState'
 import { StatGrid, StatTile } from '../../shared/StatTile'
-import { formatBytes, formatTokens, formatUsd } from './usage-format'
+import { formatBytes, formatEstimate, formatTokens, formatUsd } from './usage-format'
 
 // Advanced › Telemetry: the breakdowns behind Usage and limits, for the owner
 // who needs to explain a number. Keys stay the ledger's own — a model name, a
@@ -67,17 +67,32 @@ const FILE_OPERATION_LABEL: Record<string, string> = { download: 'Downloads', up
 
 const keyCell = (key: string) => <span className="font-mono text-xs">{key}</span>
 
+// On a phone DataTable drops the columns marked `secondary`; what they said
+// moves under the row's first cell, so a narrow screen loses no figure.
+const phoneDetail = (text: string) => (
+  <span className="mt-0.5 block text-xs text-[color:var(--tx3)] sm:hidden">{text}</span>
+)
+
 export const TokenTelemetrySection = ({ enabled }: { enabled: boolean }) => {
   const [by, setBy] = useTabParam('by', TOKEN_BY, 'model')
   const summary = useTokenSummary(TOKEN_GROUP[by], enabled)
   const estimate = useMonthlyEstimate(enabled)
   const data = summary.data
   const columns: DataTableColumn<TokenSummary['breakdowns'][number]>[] = [
-    { header: TOKEN_BY_ITEMS.find((item) => item.value === by)?.label ?? 'Key', key: 'key', render: (row) => keyCell(row.key) },
+    {
+      header: TOKEN_BY_ITEMS.find((item) => item.value === by)?.label ?? 'Key',
+      key: 'key',
+      render: (row) => (
+        <>
+          {keyCell(row.key)}
+          {phoneDetail(`${formatTokens(row.totalTokens)} tokens`)}
+        </>
+      ),
+    },
     { align: 'right', header: 'Input', key: 'input', render: (row) => formatTokens(row.inputTokens), secondary: true },
     { align: 'right', header: 'Output', key: 'output', render: (row) => formatTokens(row.outputTokens), secondary: true },
-    { align: 'right', header: 'Tokens', key: 'tokens', render: (row) => formatTokens(row.totalTokens) },
-    { align: 'right', header: 'Estimated cost', key: 'cost', render: (row) => formatUsd(row.estimatedCost) },
+    { align: 'right', header: 'Tokens', key: 'tokens', render: (row) => formatTokens(row.totalTokens), secondary: true },
+    { align: 'right', header: 'Estimated cost', key: 'cost', render: formatEstimate },
   ]
 
   return (
@@ -91,7 +106,13 @@ export const TokenTelemetrySection = ({ enabled }: { enabled: boolean }) => {
                 label="Tokens"
                 value={formatTokens(data.totalTokens)}
               />
-              <StatTile label="Estimated cost" value={formatUsd(data.totalEstimatedCost)} />
+              <StatTile
+                detail={data.totalUnpricedTokens > 0
+                  ? `Leaves out ${formatTokens(data.totalUnpricedTokens)} tokens with no price`
+                  : undefined}
+                label="Estimated cost"
+                value={formatUsd(data.totalEstimatedCost)}
+              />
               <StatTile
                 detail={estimate.data ? `Day ${estimate.data.daysElapsed} of ${estimate.data.daysInMonth}` : undefined}
                 label="Estimated for the month"
@@ -117,9 +138,18 @@ export const TokenTelemetrySection = ({ enabled }: { enabled: boolean }) => {
 export const OutcomeTelemetrySection = ({ enabled }: { enabled: boolean }) => {
   const outcomes = useUsageByOutcome(enabled)
   const columns: DataTableColumn<OutcomeUsageSummary['outcomes'][number]>[] = [
-    { header: 'How the run ended', key: 'outcome', render: (row) => OUTCOME_LABEL[row.outcome] ?? row.outcome },
-    { align: 'right', header: 'Runs', key: 'runs', render: (row) => formatTokens(row.runCount) },
-    { align: 'right', header: 'Tokens', key: 'tokens', render: (row) => formatTokens(row.totalTokens) },
+    {
+      header: 'How the run ended',
+      key: 'outcome',
+      render: (row) => (
+        <>
+          {OUTCOME_LABEL[row.outcome] ?? row.outcome}
+          {phoneDetail(`${formatTokens(row.runCount)} runs · ${formatTokens(row.totalTokens)} tokens`)}
+        </>
+      ),
+    },
+    { align: 'right', header: 'Runs', key: 'runs', render: (row) => formatTokens(row.runCount), secondary: true },
+    { align: 'right', header: 'Tokens', key: 'tokens', render: (row) => formatTokens(row.totalTokens), secondary: true },
     { align: 'right', header: 'Estimated cost', key: 'cost', render: (row) => formatUsd(row.estimatedCost) },
   ]
   return (
@@ -180,8 +210,17 @@ export const ConnectorTelemetrySection = ({ enabled }: { enabled: boolean }) => 
   const connectors = useConnectorUsage(CONNECTOR_GROUP[by], enabled)
   const data = connectors.data
   const columns: DataTableColumn<ConnectorSummary['breakdowns'][number]>[] = [
-    { header: CONNECTOR_BY_ITEMS.find((item) => item.value === by)?.label ?? 'Key', key: 'key', render: (row) => keyCell(row.key) },
-    { align: 'right', header: 'Calls', key: 'calls', render: (row) => formatTokens(row.calls) },
+    {
+      header: CONNECTOR_BY_ITEMS.find((item) => item.value === by)?.label ?? 'Key',
+      key: 'key',
+      render: (row) => (
+        <>
+          {keyCell(row.key)}
+          {phoneDetail(`${formatTokens(row.calls)} calls`)}
+        </>
+      ),
+    },
+    { align: 'right', header: 'Calls', key: 'calls', render: (row) => formatTokens(row.calls), secondary: true },
     { align: 'right', header: 'Estimated cost', key: 'cost', render: (row) => formatUsd(row.cost) },
   ]
   return (

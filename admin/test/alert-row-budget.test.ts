@@ -44,6 +44,12 @@ test('a budget alert names the budget, how far it went and when', () => {
   }))
   assert.match(threshold, />The Design team has used 85% of its budget this month</)
 
+  // A name that already says what it is is not repeated.
+  const named = renderToStaticMarkup(createElement(AlertRow, {
+    alert: budgetAlert({ kind: 'blocked', percentUsed: 100, period: 'weekly', scopeName: 'Default Team', scopeType: 'team' }),
+  }))
+  assert.match(named, />Default Team is over its budget this week, so its automations have stopped</)
+
   const blocked = renderToStaticMarkup(createElement(AlertRow, {
     alert: budgetAlert({ kind: 'blocked', percentUsed: 104, period: 'weekly', scopeName: 'Acme', scopeType: 'organization' }),
   }))
