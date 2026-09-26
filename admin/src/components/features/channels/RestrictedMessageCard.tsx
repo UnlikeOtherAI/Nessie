@@ -93,7 +93,7 @@ export const RestrictedMessageCard = ({
             onClick={() => void run('message')}
             type="button"
           >
-            Share this reply
+            {t('child.shareThisReply')}
           </button>
 
           {allowStanding ? (
@@ -117,7 +117,7 @@ export const RestrictedMessageCard = ({
                 onClick={() => void run('scope')}
                 type="button"
               >
-                Always allow here
+                {t('child.alwaysAllowHere')}
               </button>
             </>
           ) : (

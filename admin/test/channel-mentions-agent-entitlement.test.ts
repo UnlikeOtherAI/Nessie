@@ -75,6 +75,6 @@ test('an agent mention opens its direct-message conversation rather than the age
 
   assert.match(source, /useNavigateToAgentDm/)
   assert.match(source, /navigateToAgentDm\(entity\.id\)/)
-  assert.match(source, /title=\{`Message \$\{entity\.name\}`\}/)
+  assert.match(source, /title=\{t\('channels\.messageRecipient', \{ recipient: entity\.name \}\)\}/)
   assert.doesNotMatch(source, /to=\{`\/agents\/designer\/\$\{entity\.id\}`\}/)
 })

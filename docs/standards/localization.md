@@ -76,6 +76,9 @@ labels. Dynamic user content, code, user-authored documents, provider output,
 protocols, logs, and system/developer prompts are data or instructions rather
 than application UI and remain untranslated. Do not translate stable machine
 identifiers, API values, or user-authored content.
+When a panel displays text drawn from model context, give the displayed text
+its own catalog copy and keep decisions tied to stable identifiers rather than
+translated labels.
 
 New namespaces should keep their files feature-owned and focused. Avoid one
 global catalog per language: independent page work can then add a namespace

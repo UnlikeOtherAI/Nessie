@@ -70,31 +70,37 @@ const pageContextForTab: Record<Tab, DesignerPageContext> = {
   edit: {
     actions: ['edit the agent configuration'],
     description: 'Configure this agent’s identity, model, instructions, and run limits.',
+    sectionId: 'edit',
     title: 'Edit agent',
   },
   activity: {
     actions: [],
     description: 'Every conversation this agent is in that you can see — open one or start another — then its current run, triggers, recent tool calls, and thought stream.',
+    sectionId: 'activity',
     title: 'Activity',
   },
   'sub-agents': {
     actions: [],
     description: 'Review and navigate this agent’s delegated sub-agents.',
+    sectionId: 'sub-agents',
     title: 'Sub-Agents',
   },
   tools: {
     actions: ['enable or disable tools, then save the changes'],
     description: 'Review this agent’s available tools and change its tool access.',
+    sectionId: 'tools',
     title: 'Tools',
   },
   messages: {
     actions: [],
     description: 'Review messages this agent has sent or received.',
+    sectionId: 'messages',
     title: 'Messages',
   },
   documents: {
     actions: ['review and edit the agent’s documents and manage its document space'],
     description: 'Review the versioned documents this agent keeps and shares with its viewers.',
+    sectionId: 'documents',
     title: 'Documents',
   },
   email: {
@@ -102,11 +108,13 @@ const pageContextForTab: Record<Tab, DesignerPageContext> = {
     description:
       'This agent’s own mailbox: its address, how much it may send without a person, '
       + 'and the way into its correspondence.',
+    sectionId: 'email',
     title: 'Email',
   },
   'to-dos': {
     actions: [],
     description: 'Review this agent’s reusable checklists and tracked to-dos.',
+    sectionId: 'to-dos',
     title: 'To-dos',
   },
 }

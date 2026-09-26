@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { catalogText } from './support/localization-assertions.js'
 
 import type {
   MailboxConnectionDiagnosis,
@@ -19,12 +20,15 @@ import {
   isUsableEmailAddress,
   mailboxAddressDomain,
   mailboxErrorCode,
-  mailboxErrorMessage,
+  mailboxErrorMessage as translatedMailboxErrorMessage,
   mailboxTechnicalDetails,
   nextMailboxOnboardingStep,
   providerIcon,
   shouldDiscoverMailbox,
 } from '../src/components/features/mailbox-connections/mailbox-onboarding.js'
+
+const mailboxErrorMessage = (cause: unknown, fallback: string): string =>
+  translatedMailboxErrorMessage(cause, fallback, (key) => catalogText('mailConnections', key))
 
 const discovery = (overrides: Partial<MailboxDiscoveryResult> = {}): MailboxDiscoveryResult => ({
   authentication: { available: false, strategy: 'manual', unavailableReason: null },
@@ -186,7 +190,7 @@ test('an abandoned or refused sign-in is explained, never left as a raw failure'
   const fallback = 'Could not connect this mailbox.'
   assert.equal(
     mailboxErrorMessage({ code: 'OAUTH_CANCELLED' }, fallback),
-    'Connection wasn\'t completed.',
+    'Connection wasn’t completed.',
   )
   assert.equal(
     mailboxErrorMessage({ code: 'access_denied' }, fallback),
@@ -194,7 +198,7 @@ test('an abandoned or refused sign-in is explained, never left as a raw failure'
   )
   assert.equal(
     mailboxErrorMessage({ code: 'ADMIN_BLOCKED' }, fallback),
-    'Your organisation doesn\'t currently allow this app to access email.',
+    'Your organisation doesn’t currently allow this app to access email.',
   )
   assert.equal(
     mailboxErrorMessage({ code: 'APP_PASSWORD_REQUIRED' }, fallback),

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { catalogText } from './support/localization-assertions.js'
 
 import {
   standingPolicyRefusalSentence,
@@ -217,21 +218,17 @@ test('a session wake is said on the trigger\'s page, and a skip it did not need 
   assert.equal(ticketDeliveryLine({ ...base, outcome: 'follow', wakeReason: 'session_turn_ended' }),
     'Woke the agent: a coding session’s turn ended.')
   assert.equal(ticketDeliveryLine({ ...base, outcome: 'skipped', skipReason: 'no_longer_applies' }),
-    'A coding session\'s turn ended, but the agent had already read it, the session had closed or left the ticket by '
-      + 'then, or the work was not active, so it was not woken for it.')
+    catalogText('triggers', 'ticket.delivery.sessionSkip.waiting_for_input'))
   // Only a turn end can have been read already; a close can have been the agent's own, or left behind on
   // a machine the work moved off; any other session can have closed or left the ticket before its wake ran.
   const skipped = (status: string) => ticketDeliveryLine({
     ...base, outcome: 'skipped', skipReason: 'no_longer_applies', session: { ...base.session, status },
   })
-  assert.equal(skipped('interrupted'), 'A coding session was interrupted, but it had closed or left the ticket by then, '
-    + 'or its work was not active, so the agent was not woken for it.')
-  assert.equal(skipped('failed'), 'A coding session failed, but it had closed or left the ticket by then, or its work '
-    + 'was not active, so the agent was not woken for it.')
-  assert.equal(skipped('closed'), 'A coding session closed, but the agent had closed it itself, the work had moved to '
-    + 'another machine, or the work was not active, so it was not woken for it.')
+  for (const status of ['interrupted', 'failed', 'closed']) {
+    assert.equal(skipped(status), catalogText('triggers', `ticket.delivery.sessionSkip.${status}`))
+  }
   assert.equal(ticketDeliveryLine({
     originKind: 'system', taskId: base.taskId, workId: base.workId,
     eventType: 'machine_back_online', outcome: 'follow', wakeReason: 'machine_back_online',
-  }), 'Woke the agent: the machine came back.')
+  }), 'Woke the agent: the machine came back online.')
 })

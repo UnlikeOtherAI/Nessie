@@ -739,6 +739,8 @@
       "charsCount_many": "{{count}} Zeichen",
       "showAllTurns": "Alle {{count}} Gesprächsbeiträge anzeigen",
       "charsCount": "{{count}} Zeichen"
-    }
+    },
+    "shareThisReply": "Diese Antwort teilen",
+    "alwaysAllowHere": "Hier immer erlauben"
   }
 }

@@ -10,13 +10,11 @@ test('designer groups independent configuration into the shared tab bar', () => 
   const form = readSource('../src/components/features/agents/designer/AgentDesignerForm.tsx')
 
   assert.match(form, /<TabBar<AgentDesignerSection>/)
-  assert.match(form, /ariaLabel="Agent configuration sections"/)
+  assert.match(form, /ariaLabel=\{t\('designer\.sections\.ariaLabel'\)\}/)
   assert.match(form, /idPrefix="agent-designer-section"/)
   assert.match(form, /onChange=\{onSectionChange\}/)
-  assert.match(form, /label: 'Basics'/)
-  assert.match(form, /label: 'Behavior'/)
-  assert.match(form, /label: 'To-dos'/)
-  assert.match(form, /label: 'Tools'/)
+  assert.match(form, /'basics', 'model', 'behavior', 'todos', 'tools'/)
+  assert.match(form, /label: t\(`designer\.sections\.\$\{value\}`\)/)
 })
 
 test('section switches retain one designer draft and keep unavailable tools out of edit mode', () => {
@@ -26,7 +24,7 @@ test('section switches retain one designer draft and keep unavailable tools out 
   for (const section of ['basics', 'behavior', 'todos', 'tools']) {
     assert.match(form, new RegExp(`hidden=\\{section !== '${section}'\\}`))
   }
-  assert.match(form, /items=\{showTools \? DESIGNER_SECTIONS : DESIGNER_SECTIONS\.slice\(0, -1\)\}/)
+  assert.match(form, /items=\{\(showTools \? DESIGNER_SECTIONS : DESIGNER_SECTIONS\.slice\(0, -1\)\)\.map/)
   assert.doesNotMatch(form, /useState<AgentFormState>/)
   assert.match(page, /useTabParam\(\n    'designerSection'/)
   const sharedReducerCalls = page.match(

@@ -342,12 +342,48 @@
       "configureDetails": "Dimmi cosa deve fare l’agente e lo configurerò. “Continua nella chat” sposta la bozza nella tua conversazione con me.",
       "placeholder": "Descrivi l’agente…",
       "stop": "Interrompi",
-      "send": "Invia"
+      "send": "Invia",
+      "pageIntro": "Stai visualizzando {{title}}. {{description}}",
+      "pageAction": "Posso aiutarti qui a {{action}}.",
+      "pageExplain": "Posso spiegarti cosa stai vedendo qui."
     },
     "avatar": {
       "title": "Avatar",
       "readOnly": "Incluso con questo agente.",
       "help": "Seleziona la matita per caricare un’immagine o generare un ritratto."
+    },
+    "context": {
+      "default": {
+        "description": "Esamina questo agente e i controlli del team a cui hai accesso."
+      },
+      "edit": {
+        "description": "Configura identità, modello, istruzioni e limiti di esecuzione di questo agente.",
+        "action": "modificare la configurazione dell’agente"
+      },
+      "activity": {
+        "description": "Consulta le conversazioni accessibili, l’esecuzione corrente, le attivazioni, le chiamate recenti agli strumenti e il flusso di ragionamento."
+      },
+      "sub-agents": {
+        "description": "Esamina e apri i sottoagenti delegati di questo agente."
+      },
+      "tools": {
+        "description": "Esamina gli strumenti dell’agente e modifica quelli che può usare.",
+        "action": "modificare e salvare l’accesso agli strumenti"
+      },
+      "messages": {
+        "description": "Consulta i messaggi inviati o ricevuti da questo agente."
+      },
+      "documents": {
+        "description": "Esamina e modifica i documenti con versioni dell’agente e gestisci il suo spazio documentale.",
+        "action": "modificare i documenti e gestire lo spazio documentale"
+      },
+      "email": {
+        "description": "Consulta la casella, i permessi di invio e la corrispondenza di questo agente.",
+        "action": "configurare il suo indirizzo email e i permessi di invio"
+      },
+      "to-dos": {
+        "description": "Esamina le liste di controllo riutilizzabili e le attività monitorate dell’agente."
+      }
     }
   },
   "email": {

@@ -739,6 +739,8 @@
       "charsCount_many": "{{count}} znaků",
       "showAllTurns": "Zobrazit všech {{count}} tahy",
       "charsCount": "{{count}} znaky"
-    }
+    },
+    "shareThisReply": "Sdílet tuto odpověď",
+    "alwaysAllowHere": "Vždy povolit zde"
   }
 }

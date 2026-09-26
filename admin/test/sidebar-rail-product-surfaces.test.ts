@@ -49,9 +49,9 @@ test('the New message composer is one address book with no agent creation', () =
   assert.doesNotMatch(compose, /DirectMessageTargetTabs|DirectMessageAgentCreator|agents\/designer/)
   // Visibility is still chosen when creating an agent — in the designer itself.
   assert.match(designerForm, /<AgentVisibilityPicker/)
-  assert.match(visibility, /label: 'Private'/)
-  assert.match(visibility, /label: 'Shared'/)
-  assert.match(visibility, /People who can see its channels can find it; people who can post there can address it/)
+  assert.match(visibility, /label: t\('visibility\.private'\)/)
+  assert.match(visibility, /label: t\('visibility\.shared'\)/)
+  assert.match(visibility, /t\('visibility\.sharedHelp'\)/)
 })
 
 test('the Create control uses the same desktop rail tooltip as Focus', () => {
