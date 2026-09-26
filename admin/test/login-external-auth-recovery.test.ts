@@ -62,6 +62,7 @@ test('a browser Back return clears its pending SSO attempt and does not re-launc
   const { AuthSessionProvider } = await import('../src/providers/AuthSessionProvider.js')
   const { ApiClientProvider } = await import('../src/providers/ApiClientProvider.js')
   const { ThemeProvider } = await import('../src/providers/ThemeProvider.js')
+  const { LocalizationProvider } = await import('../src/providers/LocalizationProvider.js')
   const { LoginPage } = await import('../src/pages/LoginPage.js')
   const {
     beginExternalAuth,
@@ -120,7 +121,7 @@ test('a browser Back return clears its pending SSO attempt and does not re-launc
             h(
               ApiClientProvider,
               null,
-              h(ThemeProvider, null, h(MemoryRouter, null, h(LoginPage))),
+              h(ThemeProvider, null, h(LocalizationProvider, null, h(MemoryRouter, null, h(LoginPage)))),
             ),
           ),
         ),
@@ -168,6 +169,7 @@ test('a native SSO launch releases the login button after posting to the shell',
   const { AuthSessionProvider } = await import('../src/providers/AuthSessionProvider.js')
   const { ApiClientProvider } = await import('../src/providers/ApiClientProvider.js')
   const { ThemeProvider } = await import('../src/providers/ThemeProvider.js')
+  const { LocalizationProvider } = await import('../src/providers/LocalizationProvider.js')
   const { LoginPage } = await import('../src/pages/LoginPage.js')
   const { clearPendingExternalAuth } = await import('../src/lib/pkce.js')
 
@@ -209,7 +211,7 @@ test('a native SSO launch releases the login button after posting to the shell',
             h(
               ApiClientProvider,
               null,
-              h(ThemeProvider, null, h(MemoryRouter, null, h(LoginPage))),
+              h(ThemeProvider, null, h(LocalizationProvider, null, h(MemoryRouter, null, h(LoginPage)))),
             ),
           ),
         ),
@@ -404,6 +406,7 @@ test('a failed provider discovery explains the failure and lets the person retry
   const { AuthSessionProvider } = await import('../src/providers/AuthSessionProvider.js')
   const { ApiClientProvider } = await import('../src/providers/ApiClientProvider.js')
   const { ThemeProvider } = await import('../src/providers/ThemeProvider.js')
+  const { LocalizationProvider } = await import('../src/providers/LocalizationProvider.js')
   const { LoginPage } = await import('../src/pages/LoginPage.js')
 
   ;(globalThis as typeof globalThis & { React: typeof React }).React = React
@@ -443,7 +446,7 @@ test('a failed provider discovery explains the failure and lets the person retry
             h(
               ApiClientProvider,
               null,
-              h(ThemeProvider, null, h(MemoryRouter, null, h(LoginPage))),
+              h(ThemeProvider, null, h(LocalizationProvider, null, h(MemoryRouter, null, h(LoginPage)))),
             ),
           ),
         ),
