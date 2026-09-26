@@ -709,7 +709,6 @@
       "close": "Fermer",
       "truncatedTranscript": "…tronqué — cet appel était assez long pour que la suite figure dans le fichier joint.",
       "showLess": "Afficher moins",
-      "showAllTurns": "Afficher les {{count}} interventions",
       "downloadTranscript": "Télécharger la transcription",
       "noAudio": "Aucun audio capturé. Vérifiez l’autorisation du micro et réessayez.",
       "noSpeech": "Aucune parole reconnue. Votre brouillon reste inchangé.",
@@ -720,7 +719,17 @@
       "transcribing": "Transcription en cours",
       "recordingSeconds": "Enregistrement vocal, {{count}} secondes",
       "stopTranscribe": "Arrêter et transcrire",
-      "recordMessage": "Enregistrer un message vocal"
+      "recordMessage": "Enregistrer un message vocal",
+      "showAllTurns_one": "Afficher les {{count}} tour",
+      "showAllTurns_other": "Afficher les {{count}} tours",
+      "showAllTurns_few": "Afficher les {{count}} tours",
+      "showAllTurns_many": "Afficher les {{count}} tours",
+      "charsCount_one": "{{count}} caractère",
+      "charsCount_other": "{{count}} caractères",
+      "charsCount_few": "{{count}} caractères",
+      "charsCount_many": "{{count}} caractères",
+      "showAllTurns": "Afficher les {{count}} tours",
+      "charsCount": "{{count}} caractères"
     }
   }
 }

@@ -709,7 +709,6 @@
       "close": "Zavřít",
       "truncatedTranscript": "…zkráceno — hovor byl dlouhý, zbytek je v přiloženém souboru.",
       "showLess": "Zobrazit méně",
-      "showAllTurns": "Zobrazit všech {{count}} částí",
       "downloadTranscript": "Stáhnout přepis",
       "noAudio": "Nebylo zachyceno žádné audio. Zkontrolujte oprávnění k mikrofonu a zkuste to znovu.",
       "noSpeech": "Nebyla rozpoznána žádná řeč. Koncept zůstal beze změny.",
@@ -720,7 +719,17 @@
       "transcribing": "Přepisování hlasu",
       "recordingSeconds": "Nahrávání hlasu, {{count}} s",
       "stopTranscribe": "Zastavit a přepsat",
-      "recordMessage": "Nahrát hlasovou zprávu"
+      "recordMessage": "Nahrát hlasovou zprávu",
+      "showAllTurns_one": "Zobrazit všech {{count}} tah",
+      "showAllTurns_other": "Zobrazit všech {{count}} tahy",
+      "showAllTurns_few": "Zobrazit všech {{count}} tahy",
+      "showAllTurns_many": "Zobrazit všech {{count}} tahů",
+      "charsCount_one": "{{count}} znak",
+      "charsCount_other": "{{count}} znaky",
+      "charsCount_few": "{{count}} znaky",
+      "charsCount_many": "{{count}} znaků",
+      "showAllTurns": "Zobrazit všech {{count}} tahy",
+      "charsCount": "{{count}} znaky"
     }
   }
 }

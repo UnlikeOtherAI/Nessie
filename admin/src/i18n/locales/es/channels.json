@@ -709,7 +709,6 @@
       "close": "Cerrar",
       "truncatedTranscript": "…truncado: la llamada fue larga y el resto está en el archivo adjunto.",
       "showLess": "Mostrar menos",
-      "showAllTurns": "Mostrar los {{count}} turnos",
       "downloadTranscript": "Descargar transcripción",
       "noAudio": "No se capturó audio. Comprueba el permiso del micrófono e inténtalo de nuevo.",
       "noSpeech": "No se reconoció voz. El borrador no ha cambiado.",
@@ -720,7 +719,17 @@
       "transcribing": "Transcribiendo voz",
       "recordingSeconds": "Grabando voz, {{count}} segundos",
       "stopTranscribe": "Detener y transcribir",
-      "recordMessage": "Grabar mensaje de voz"
+      "recordMessage": "Grabar mensaje de voz",
+      "showAllTurns_one": "Mostrar los {{count}} turno",
+      "showAllTurns_other": "Mostrar los {{count}} turnos",
+      "showAllTurns_few": "Mostrar los {{count}} turnos",
+      "showAllTurns_many": "Mostrar los {{count}} turnos",
+      "charsCount_one": "{{count}} carácter",
+      "charsCount_other": "{{count}} caracteres",
+      "charsCount_few": "{{count}} caracteres",
+      "charsCount_many": "{{count}} caracteres",
+      "showAllTurns": "Mostrar los {{count}} turnos",
+      "charsCount": "{{count}} caracteres"
     }
   }
 }
