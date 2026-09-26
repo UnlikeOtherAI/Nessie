@@ -153,5 +153,43 @@
     "runActive": "Durchlauf {{runId}} ist aktiv.",
     "pending": "ausstehend",
     "idle": "Dieser Agent ist derzeit inaktiv."
+  },
+  "runFailures": {
+    "title": "Kürzliche fehlgeschlagene Durchläufe",
+    "loading": "Fehlgeschlagene Durchläufe werden geladen…",
+    "loadFailed": "Fehlgeschlagene Durchläufe konnten nicht geladen werden.",
+    "empty": "Kürzlich ist kein unbeaufsichtigter Durchlauf fehlgeschlagen.",
+    "run": "Durchlauf {{runId}}"
+  },
+  "triggers": {
+    "title": "Auslöser",
+    "nextRun": "Nächster Durchlauf: {{time}}",
+    "lastFired": "Zuletzt ausgelöst: {{time}}",
+    "runNow": "Jetzt ausführen",
+    "resume": "Fortsetzen",
+    "pause": "Pausieren",
+    "recentDeliveries": "Letzte Zustellungen",
+    "noDeliveries": "Noch keine Zustellungen",
+    "run": "Durchlauf {{runId}}",
+    "manual": "manuell",
+    "ownerAccessRequired": "Zugriff als Inhaber erforderlich.",
+    "description": "Automatische Aktivierung und manuelle Auslösung für diesen Agenten.",
+    "configuredCount": "{{count}} konfiguriert",
+    "configuredCount_one": "{{count}} konfiguriert",
+    "configuredCount_other": "{{count}} konfiguriert",
+    "new": "Neuer Auslöser",
+    "empty": "{{name}} führt noch nichts automatisch aus.",
+    "configuredCount_few": "{{count}} konfiguriert"
+  },
+  "triggerStatus": {
+    "active": "Aktiv",
+    "paused": "Pausiert",
+    "error": "Fehler",
+    "needs_reauthorization": "Erneute Autorisierung erforderlich"
+  },
+  "deliveryStatus": {
+    "delivered": "Zugestellt",
+    "failed": "Fehlgeschlagen",
+    "pending": "Ausstehend"
   }
 }

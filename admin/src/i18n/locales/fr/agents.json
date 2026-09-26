@@ -153,5 +153,43 @@
     "runActive": "L’exécution {{runId}} est en cours.",
     "pending": "en attente",
     "idle": "Cet agent est actuellement inactif."
+  },
+  "runFailures": {
+    "title": "Échecs récents d’exécution",
+    "loading": "Chargement des échecs récents…",
+    "loadFailed": "Impossible de charger les échecs récents.",
+    "empty": "Aucune exécution sans surveillance n’a échoué récemment.",
+    "run": "Exécution {{runId}}"
+  },
+  "triggers": {
+    "title": "Déclencheurs",
+    "nextRun": "Prochaine exécution : {{time}}",
+    "lastFired": "Dernier déclenchement : {{time}}",
+    "runNow": "Exécuter maintenant",
+    "resume": "Reprendre",
+    "pause": "Mettre en pause",
+    "recentDeliveries": "Livraisons récentes",
+    "noDeliveries": "Aucune livraison pour le moment",
+    "run": "exécution {{runId}}",
+    "manual": "manuel",
+    "ownerAccessRequired": "Accès propriétaire requis.",
+    "description": "Activation automatique et déclenchement manuel de cet agent.",
+    "configuredCount": "{{count}} configuré(s)",
+    "configuredCount_one": "{{count}} configuré",
+    "configuredCount_other": "{{count}} configurés",
+    "new": "Nouveau déclencheur",
+    "empty": "{{name}} ne s’exécute encore automatiquement dans aucun cas.",
+    "configuredCount_few": "{{count}} configurés"
+  },
+  "triggerStatus": {
+    "active": "Actif",
+    "paused": "En pause",
+    "error": "Erreur",
+    "needs_reauthorization": "Nouvelle autorisation requise"
+  },
+  "deliveryStatus": {
+    "delivered": "Livré",
+    "failed": "Échec",
+    "pending": "En attente"
   }
 }
