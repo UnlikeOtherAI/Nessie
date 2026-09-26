@@ -74,13 +74,18 @@ and rendered flow, not live-model wording or Browserbase API-key validity.
 The same harness opens separate PA conversations for Czech email setup and an
 informal Slack request. Each run retrieves exactly one setup guide, fetches
 only the next required schemas, and posts the existing connection card. The
-evaluation asserts successful tool calls and that the guide itself contains no
-schemas. Email opens the real address-first dialog with no password field on
+evaluation asserts successful tool calls and the requested guide area; unit
+coverage checks that the full guide contains no schemas. Email opens the real address-first dialog with no password field on
 its first screen. Slack shows only its requested provider. Screenshots are
-`assistant-email-setup.png` and `assistant-slack-setup.png`.
+`assistant-email-setup.png`, `phone-email-setup.png` and `assistant-slack-setup.png`.
 
 This verifies the runtime and rendered setup doorways with scripted inference.
 It does not complete third-party OAuth or send email or Slack messages. Unit
 regressions separately cover denied-tool filtering, lazy schemas for small and
 explicitly granted PA toolsets, MCP load/drop isolation and removal of the
 legacy tool that accepted connector credentials as model arguments.
+
+On 2026-09-26, the integration extension passed locally. Desktop and phone
+email dialogs and the desktop Slack card were visually inspected. The runtime
+suite passed 604 tests, worker unit tests 1,732 and worker database tests 490,
+with no skips; lint, type checks and the worker build also passed.

@@ -12,7 +12,7 @@ const screenshots = resolve(REPO_ROOT, 'e2e/screenshots/designer-capabilities')
 
 const showReply = async (page, text) => {
   const answer = page.getByText(text, { exact: true })
-  const replyLink = page.getByText('1 reply', { exact: true })
+  const replyLink = page.getByText(/^\d+ repl(?:y|ies)$/)
   await answer.or(replyLink).first().waitFor({ timeout: 30_000 })
   if (!await answer.isVisible()) {
     // Agent conversations retain the root request in the feed; its answer is
@@ -182,9 +182,8 @@ const main = async () => {
       })
       assert.deepEqual(setupCalls.map((call) => call.toolName), expectedTools)
       for (const call of setupCalls) assert.equal(call.success, true, call.outputPreview)
-      const guide = JSON.parse(setupCalls[0].outputPreview)
-      assert.equal(guide.integration.area, area)
-      assert.deepEqual(guide.tools, [], 'a setup guide must not pull tool schemas into context')
+      // Audit previews cap at 1,200 characters; the full guide is tested by the unit suite.
+      assert.ok(setupCalls[0].outputPreview.includes(`"area": "${area}"`))
       assert.doesNotMatch(setupCalls[0].outputPreview, /inputSchema|model_plans/)
       await showReply(page, answer)
       if (area === 'email') {
@@ -195,10 +194,16 @@ const main = async () => {
           'email starts with the address; credentials never enter the conversation')
         await page.screenshot({ path: resolve(screenshots, 'assistant-email-setup.png'), fullPage: true })
         await dialog.getByRole('button', { name: 'Close', exact: true }).click()
+        await phonePage.goto(`${ADMIN_URL}/channels/${fixture.assistant.channelId}/threads/${thread.id}`)
+        await showReply(phonePage, answer)
+        await phonePage.getByRole('button', { name: 'Connect email', exact: true }).click()
+        await phonePage.getByRole('dialog').getByPlaceholder('name@company.com').waitFor()
+        await phonePage.screenshot({ path: resolve(screenshots, 'phone-email-setup.png'), fullPage: true })
       } else {
-        await page.getByRole('button', { name: 'Connect Slack', exact: true }).waitFor()
-        assert.equal(await page.getByRole('button', { name: 'Connect Gmail', exact: true }).count(), 0)
-        assert.equal(await page.getByRole('button', { name: 'Connect Microsoft', exact: true }).count(), 0)
+        const conversation = page.getByTestId('channel-content-scroll')
+        await conversation.getByRole('button', { name: 'Connect Slack', exact: true }).waitFor()
+        assert.equal(await conversation.getByRole('button', { name: 'Connect Gmail', exact: true }).count(), 0)
+        assert.equal(await conversation.getByRole('button', { name: 'Connect Microsoft', exact: true }).count(), 0)
         await page.screenshot({ path: resolve(screenshots, 'assistant-slack-setup.png'), fullPage: true })
       }
     }
