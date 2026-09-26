@@ -521,6 +521,25 @@
       "manageAccess": "Manage app access",
       "connectionDetails": "Connection details",
       "readyToConnect": "Ready to connect"
-    }
+    },
+    "restrictedWithheld": "This reply used sources you don’t have access to, so it isn’t shown.",
+    "restrictedShared": "This reply used sources that aren’t available to everyone who can read this channel.",
+    "durationAria": "How long to allow this",
+    "duration10m": "for 10 minutes",
+    "durationToday": "for the rest of today",
+    "duration30d": "for 30 days",
+    "durationForever": "until I revoke it",
+    "shareReply": "Share this reply",
+    "alwaysAllow": "Always allow here",
+    "privateOnly": "This material is private, so it can only be shared one reply at a time.",
+    "askAccess": "Ask someone with access to share it.",
+    "shareError": "Could not share this reply.",
+    "emailToSend": "Email to send",
+    "from": "From",
+    "to": "To",
+    "cc": "Cc",
+    "bcc": "Bcc",
+    "subject": "Subject",
+    "externalSources": "This reply also used material the mailbox owner cannot access:"
   }
 }

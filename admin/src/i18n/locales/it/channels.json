@@ -521,6 +521,25 @@
       "manageAccess": "Gestisci accesso alle app",
       "connectionDetails": "Dettagli connessione",
       "readyToConnect": "Pronta per la connessione"
-    }
+    },
+    "restrictedWithheld": "Questa risposta usa fonti a cui non hai accesso, quindi non viene mostrata.",
+    "restrictedShared": "Questa risposta usa fonti non disponibili a tutti i membri di questo canale.",
+    "durationAria": "Per quanto tempo consentire",
+    "duration10m": "per 10 minuti",
+    "durationToday": "fino a fine giornata",
+    "duration30d": "per 30 giorni",
+    "durationForever": "fino alla revoca",
+    "shareReply": "Condividi questa risposta",
+    "alwaysAllow": "Consenti sempre qui",
+    "privateOnly": "Questo materiale è privato e può essere condiviso solo una risposta alla volta.",
+    "askAccess": "Chiedi a una persona autorizzata di condividerlo.",
+    "shareError": "Impossibile condividere questa risposta.",
+    "emailToSend": "Email da inviare",
+    "from": "Da",
+    "to": "A",
+    "cc": "Cc",
+    "bcc": "Ccn",
+    "subject": "Oggetto",
+    "externalSources": "Questa risposta usa anche materiale non accessibile al proprietario della casella:"
   }
 }

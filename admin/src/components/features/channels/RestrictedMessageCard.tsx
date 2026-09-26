@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 
 /**
@@ -15,12 +16,7 @@ import { useState } from 'react'
 
 export type DisclosureDuration = '10m' | 'today' | '30d' | 'forever'
 
-const DURATION_LABELS: Record<DisclosureDuration, string> = {
-  '10m': 'for 10 minutes',
-  today: 'for the rest of today',
-  '30d': 'for 30 days',
-  forever: 'until I revoke it',
-}
+
 
 type Props = {
   /** The exact reply body the person is approving for the one-message share. */
@@ -52,6 +48,11 @@ export const RestrictedMessageCard = ({
   allowStanding,
   onShare,
 }: Props) => {
+  const { t } = useTranslation('channels')
+  const durationLabels: Record<DisclosureDuration, string> = {
+    '10m': t('child.duration10m'), today: t('child.durationToday'),
+    '30d': t('child.duration30d'), forever: t('child.durationForever'),
+  }
   const [duration, setDuration] = useState<DisclosureDuration>('10m')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -62,7 +63,7 @@ export const RestrictedMessageCard = ({
     try {
       await onShare({ duration, expectedContent, kind })
     } catch (shareError) {
-      setError(shareError instanceof Error ? shareError.message : 'Could not share this reply.')
+      setError(shareError instanceof Error ? shareError.message : t('child.shareError'))
     } finally {
       setBusy(false)
     }
@@ -80,8 +81,8 @@ export const RestrictedMessageCard = ({
     >
       <p className="m-0">
         {mode === 'withheld'
-          ? 'This reply used sources you don’t have access to, so it isn’t shown.'
-          : 'This reply used sources that aren’t available to everyone who can read this channel.'}
+          ? t('child.restrictedWithheld')
+          : t('child.restrictedShared')}
       </p>
 
       {mode === 'shareable' ? (
@@ -98,7 +99,7 @@ export const RestrictedMessageCard = ({
           {allowStanding ? (
             <>
               <select
-                aria-label="How long to allow this"
+                aria-label={t('child.durationAria')}
                 className="admin-input"
                 disabled={busy}
                 onChange={(event) => setDuration(event.target.value as DisclosureDuration)}
@@ -106,7 +107,7 @@ export const RestrictedMessageCard = ({
               >
                 {(Object.keys(DURATION_LABELS) as DisclosureDuration[]).map((value) => (
                   <option key={value} value={value}>
-                    {DURATION_LABELS[value]}
+                    {durationLabels[value]}
                   </option>
                 ))}
               </select>
@@ -121,13 +122,13 @@ export const RestrictedMessageCard = ({
             </>
           ) : (
             <span className="text-xs">
-              This material is private, so it can only be shared one reply at a time.
+              {t('child.privateOnly')}
             </span>
           )}
         </div>
       ) : (
         <p className="m-0 mt-2 text-xs">
-          Ask someone with access to share it.
+          {t('child.askAccess')}
         </p>
       )}
 

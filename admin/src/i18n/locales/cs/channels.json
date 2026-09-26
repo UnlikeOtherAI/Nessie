@@ -521,6 +521,25 @@
       "manageAccess": "Spravovat přístup k aplikacím",
       "connectionDetails": "Podrobnosti připojení",
       "readyToConnect": "Připraveno k připojení"
-    }
+    },
+    "restrictedWithheld": "Tato odpověď vychází ze zdrojů, ke kterým nemáte přístup, proto se nezobrazuje.",
+    "restrictedShared": "Tato odpověď využila zdroje, které nejsou dostupné všem čtenářům tohoto kanálu.",
+    "durationAria": "Jak dlouho povolit",
+    "duration10m": "na 10 minut",
+    "durationToday": "do konce dne",
+    "duration30d": "na 30 dní",
+    "durationForever": "do odvolání",
+    "shareReply": "Sdílet tuto odpověď",
+    "alwaysAllow": "Vždy povolit zde",
+    "privateOnly": "Tento materiál je soukromý, lze jej tedy sdílet pouze po jednotlivých odpovědích.",
+    "askAccess": "Požádejte někoho s přístupem o sdílení.",
+    "shareError": "Odpověď se nepodařilo sdílet.",
+    "emailToSend": "E-mail k odeslání",
+    "from": "Od",
+    "to": "Komu",
+    "cc": "Kopie",
+    "bcc": "Skrytá kopie",
+    "subject": "Předmět",
+    "externalSources": "Tato odpověď také využila materiály, ke kterým vlastník schránky nemá přístup:"
   }
 }

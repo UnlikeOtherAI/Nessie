@@ -521,6 +521,25 @@
       "manageAccess": "App-Zugriff verwalten",
       "connectionDetails": "Verbindungsdetails",
       "readyToConnect": "Bereit zum Verbinden"
-    }
+    },
+    "restrictedWithheld": "Diese Antwort basiert auf Quellen, auf die du keinen Zugriff hast, und wird daher nicht angezeigt.",
+    "restrictedShared": "Diese Antwort basiert auf Quellen, die nicht allen Mitgliedern dieses Kanals zugänglich sind.",
+    "durationAria": "Wie lange erlauben",
+    "duration10m": "10 Minuten",
+    "durationToday": "bis heute Abend",
+    "duration30d": "30 Tage",
+    "durationForever": "bis zum Widerruf",
+    "shareReply": "Diese Antwort teilen",
+    "alwaysAllow": "Hier immer erlauben",
+    "privateOnly": "Dieses Material ist privat und kann nur antwortweise geteilt werden.",
+    "askAccess": "Bitte jemanden mit Zugriff, es zu teilen.",
+    "shareError": "Diese Antwort konnte nicht geteilt werden.",
+    "emailToSend": "Zu sendende E-Mail",
+    "from": "Von",
+    "to": "An",
+    "cc": "Cc",
+    "bcc": "Bcc",
+    "subject": "Betreff",
+    "externalSources": "Diese Antwort nutzt außerdem Material, auf das der Postfachinhaber keinen Zugriff hat:"
   }
 }
