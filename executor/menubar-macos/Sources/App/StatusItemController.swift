@@ -55,7 +55,9 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         menu.addItem(.separator())
 
         for connection in connections.controllers {
-            let item = NSMenuItem(title: connections.label(connection), action: #selector(selectConnection(_:)), keyEquivalent: "")
+            let item = NSMenuItem(
+                title: connections.label(connection), action: #selector(selectConnection(_:)), keyEquivalent: ""
+            )
             item.target = self
             item.representedObject = connection.stateDirectory
             item.state = connection === controller ? .on : .off
