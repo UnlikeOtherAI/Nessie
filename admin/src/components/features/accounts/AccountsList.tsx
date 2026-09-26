@@ -14,6 +14,16 @@ import { accountPagePath, agentsSummary, ownerLine } from './account-presentatio
  * surface shows is that surface's read of `GET /api/accounts`.
  */
 
+/**
+ * The list is a fixed table, so a long sentence wraps inside the frame instead
+ * of pushing the table sideways. A fixed table gives every column without a
+ * width an equal share of what is left, the trailing Open column included —
+ * half the row on a phone — so each column here has one, and Account's depends
+ * on whether Status and Agents are shown (`secondary` columns appear at `sm`).
+ */
+const ACCOUNT_COLUMN_WIDTH = 'var(--accounts-account-width)'
+const COLUMN_WIDTHS = '[--accounts-account-width:80%] sm:[--accounts-account-width:32%]'
+
 type AccountsListProps = {
   accounts: AccountRecord[]
   empty: ReactNode
@@ -25,12 +35,13 @@ const columns: DataTableColumn<AccountRecord>[] = [
   {
     header: 'Account',
     key: 'account',
+    width: ACCOUNT_COLUMN_WIDTH,
     render: (account) => {
       const owner = ownerLine(account)
       return (
         <div className="min-w-0">
-          <div className="truncate font-medium text-[color:var(--tx)]">{account.label}</div>
-          <div className="truncate text-xs text-[color:var(--tx3)]">
+          <div className="font-medium text-[color:var(--tx)] wrap-anywhere">{account.label}</div>
+          <div className="text-xs text-[color:var(--tx3)] wrap-anywhere">
             {[account.serviceName, account.detail, owner].filter(Boolean).join(' · ')}
           </div>
           {/* Folded in here below `sm`, where the status and agents columns
@@ -59,6 +70,7 @@ const columns: DataTableColumn<AccountRecord>[] = [
       </div>
     ),
     secondary: true,
+    width: '34%',
   },
   {
     header: 'Agents',
@@ -67,24 +79,27 @@ const columns: DataTableColumn<AccountRecord>[] = [
       <span className="text-xs text-[color:var(--tx2)]">{agentsSummary(account.agents)}</span>
     ),
     secondary: true,
+    width: '24%',
   },
 ]
 
 export const AccountsList = ({ accounts, empty, label, loading = false }: AccountsListProps) => {
   const navigate = useNavigate()
   return (
-    <DataTable
-      columns={columns}
-      empty={empty}
-      expandable={false}
-      label={label}
-      layout="fixed"
-      loading={loading}
-      onRowClick={(account) => void navigate(accountPagePath(account))}
-      rowActionLabel={(account) => `Open ${account.label}`}
-      rowKey={(account) => account.id}
-      rows={accounts}
-      skeletonRows={3}
-    />
+    <div className={COLUMN_WIDTHS}>
+      <DataTable
+        columns={columns}
+        empty={empty}
+        expandable={false}
+        label={label}
+        layout="fixed"
+        loading={loading}
+        onRowClick={(account) => void navigate(accountPagePath(account))}
+        rowActionLabel={(account) => `Open ${account.label}`}
+        rowKey={(account) => account.id}
+        rows={accounts}
+        skeletonRows={3}
+      />
+    </div>
   )
 }

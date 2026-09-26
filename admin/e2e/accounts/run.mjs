@@ -73,12 +73,12 @@ const shot = async (page, viewport, name) => {
   await page.screenshot({ path: resolve(directory, `${name}.png`) })
 }
 
-/** The settings body scrolls inside the frame, so a long page is shot top and bottom. */
-const scrollBody = (page) => page.evaluate(() => {
-  const scrollers = [...document.querySelectorAll('.overflow-y-auto')]
-    .filter((element) => element.scrollHeight > element.clientHeight)
-  scrollers.at(-1)?.scrollTo({ top: 100_000 })
-})
+/**
+ * A long account page is shot top and bottom. Its body scrolls inside the
+ * frame, and a different element does the scrolling on a phone, so the end is
+ * reached by bringing the last section into view rather than by naming a scroller.
+ */
+const scrollToEnd = (page) => seen(page, 'What stops working if this account goes.').first().scrollIntoViewIfNeeded()
 
 const has = async (page, text) => (await seen(page, text).count()) > 0
 
@@ -103,8 +103,12 @@ const walkSettings = async (page, viewport, accounts) => {
   await visit(page, `/settings/accounts/comms:${accounts.ids.google}`, heading(page, accounts.labels.google))
   check(await has(page, 'Permissions'), `${viewport}: a Google account keeps its Permissions`)
   check(await has(page, 'Acting on your behalf'), `${viewport}: and its standing send permissions`)
+  check(
+    (await page.getByRole('heading', { exact: true, name: 'Permissions' }).count()) === 1,
+    `${viewport}: its Permissions are headed once`,
+  )
   await shot(page, viewport, '07-google-account')
-  await scrollBody(page)
+  await scrollToEnd(page)
   await shot(page, viewport, '07b-google-account-end')
 
   await visit(page, `/settings/accounts/mailbox:${accounts.ids.personal}`, heading(page, accounts.labels.personal))
@@ -115,6 +119,7 @@ const walkSettings = async (page, viewport, accounts) => {
   const steps = page.getByRole('list', { name: 'Access steps' })
   await steps.waitFor({ timeout: 60_000 })
   check(await has(page, 'Stops here'), `${viewport}: Check access names the step that stops it`)
+  check(await has(page, 'Also stops it'), `${viewport}: and a later step that also fails says so`)
   await steps.scrollIntoViewIfNeeded()
   await shot(page, viewport, '09-check-access')
 

@@ -144,12 +144,15 @@ export const CommsAccountSections = ({ connection }: { connection: CommsConnecti
 
       {isGoogle && detail.data ? (
         <>
-          <Section
-            description="What Google may let your agents do. Widen or block one at a time."
-            title="Permissions"
-          >
-            <ConnectionPermissions capabilities={detail.data.capabilities} connection={connection} />
-          </Section>
+          {detail.data.capabilities.length > 0 ? (
+            <Section
+              description={'What an agent can do with this account. Each permission is asked for '
+                + 'separately, so you can add one later without reconnecting.'}
+              title="Permissions"
+            >
+              <ConnectionPermissions capabilities={detail.data.capabilities} connection={connection} />
+            </Section>
+          ) : null}
           <Section title="Acting on your behalf">
             <SendAuthorizationSection connectionId={connection.id} />
             <AddSendAuthorization connection={connection} existing={sendGrants.data?.grants ?? []} />
