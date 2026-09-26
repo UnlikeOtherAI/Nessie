@@ -9,9 +9,9 @@ import {
 // The Admin section's second and third sidebar groups: the organisation's
 // administration (People, Teams, Organisation, AI models, Company connections,
 // Keys, Usage and limits, Credits and billing, Security) and the collapsed
-// Advanced group (Tool registry, Access rules, Model pricing, Telemetry, System
-// health, Mobile push setup, Session debug). Every page is one step in from
-// Admin; the three that open a record push one step further.
+// Advanced group (Tool registry, Access rules, Announcements, Model pricing,
+// Telemetry, System health, Mobile push setup, Session debug). Every page is
+// one step in from Admin; the three that open a record push one step further.
 export const createAdminOrganizationSurfaces = (adminRoot: string): Surface[] => [
   {
     // One roster behind the scope switch — the organisation, or a team the
@@ -127,7 +127,7 @@ export const createAdminOrganizationSurfaces = (adminRoot: string): Surface[] =>
   {
     depth: 1,
     parentOf: toAdmin,
-    pattern: /^\/admin\/advanced\/(?:access-rules|pricing|health|push|debug)$/,
+    pattern: /^\/admin\/advanced\/(?:access-rules|announcements|pricing|health|push|debug)$/,
     root: adminRoot,
     section: 'admin',
     type: 'detail',
