@@ -22,10 +22,14 @@ export const DetailsSwitchRow = ({
   onChange,
 }: DetailsSwitchRowProps) => (
   <div className="flex items-start justify-between gap-3">
-    <span className="min-w-0">
+    <span className="min-w-0 flex-1">
       <span className="block text-sm font-medium text-[color:var(--tx)]">{label}</span>
       <span className="mt-0.5 block text-xs text-[color:var(--tx3)]">{description}</span>
     </span>
-    <Switch checked={checked} disabled={disabled} label={label} onChange={onChange} />
+    {/* The switch keeps its own width: a long description must wrap, never
+        squeeze the track until its knob sits outside it. */}
+    <span className="flex shrink-0">
+      <Switch checked={checked} disabled={disabled} label={label} onChange={onChange} />
+    </span>
   </div>
 )
