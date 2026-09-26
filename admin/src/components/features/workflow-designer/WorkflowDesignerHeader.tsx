@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { faPlay } from '@fortawesome/free-solid-svg-icons'
 import { DEFAULT_WORKFLOW_NAME } from '../../../lib/workflow-designer/constants'
 import type { WorkflowTestRunState } from './useWorkflowTestRun'
@@ -26,14 +27,6 @@ type WorkflowDesignerHeaderProps = {
   onTakeTheirs: () => void
 }
 
-const TEST_RUN_LABELS: Record<WorkflowTestRunState, string> = {
-  completed: 'Test run',
-  failed: 'Test run',
-  idle: 'Test run',
-  running: 'Running…',
-  starting: 'Starting…',
-}
-
 export const WorkflowDesignerHeader = ({
   workflowName,
   onWorkflowNameChange,
@@ -53,18 +46,19 @@ export const WorkflowDesignerHeader = ({
   testRunState,
   versionConflict,
 }: WorkflowDesignerHeaderProps) => {
+  const { t } = useTranslation('workflows')
   const isTestRunBusy = testRunState === 'starting' || testRunState === 'running'
   const status = isWorkflowTemplateLoading
-    ? 'Loading workflow'
+    ? t('loadingWorkflow')
     : versionConflict
-      ? 'Somebody else saved this workflow — your canvas is kept'
+      ? t('staleWorkflow')
       : saveError
         ? saveError
-        : saveMessage ?? (workflowTemplateId ? 'Saved workflow' : 'New workflow')
+        : saveMessage ?? (workflowTemplateId ? t('savedWorkflow') : t('newWorkflow'))
   const actions: PageHeaderAction[] = [
     {
       id: 'auto-save',
-      label: 'Auto save',
+      label: t('autoSave'),
       onSelect: onToggleAutoSaveDraft,
       pressed: autoSaveDraft,
       priority: 40,
@@ -74,7 +68,7 @@ export const WorkflowDesignerHeader = ({
       disabled: !hasWorkflowToSave || isTestRunBusy || isSavingWorkflow,
       icon: faPlay,
       id: 'test-run',
-      label: TEST_RUN_LABELS[testRunState],
+      label: ['running','starting'].includes(testRunState) ? t(testRunState) : t('testRun'),
       onSelect: onTestRun,
       priority: 70,
     },
@@ -82,14 +76,14 @@ export const WorkflowDesignerHeader = ({
       ? [
         {
           id: 'take-theirs',
-          label: 'Take theirs',
+          label: t('takeTheirs'),
           onSelect: onTakeTheirs,
           priority: 90,
         },
         {
           disabled: isSavingWorkflow,
           id: 'keep-mine',
-          label: isSavingWorkflow ? 'Saving...' : 'Keep mine',
+          label: isSavingWorkflow ? t('saving') : t('keepMine'),
           onSelect: onKeepMine,
           primary: true,
           priority: 100,
@@ -99,7 +93,7 @@ export const WorkflowDesignerHeader = ({
         {
           disabled: !hasWorkflowToSave || isSavingWorkflow,
           id: 'save',
-          label: isSavingWorkflow ? 'Saving...' : 'Save',
+          label: isSavingWorkflow ? t('saving') : t('save'),
           onSelect: onSave,
           primary: true,
           priority: 100,
@@ -118,9 +112,9 @@ export const WorkflowDesignerHeader = ({
       // the shared one (docs/navigation/deep-links-and-headers.md §9).
       flowOwnsBack
       onBack={onBack}
-      title="Workflow Designer"
+      title={t('designer')}
       titleInput={{
-        ariaLabel: 'Workflow name',
+        ariaLabel: t('workflowName'),
         onChange: onWorkflowNameChange,
         placeholder: DEFAULT_WORKFLOW_NAME,
         value: workflowName,

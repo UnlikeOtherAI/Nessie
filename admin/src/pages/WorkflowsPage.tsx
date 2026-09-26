@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useCallback, useEffect, useMemo, type ReactNode } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate, useSearchParams } from 'react-router-dom'
@@ -40,6 +41,7 @@ const readParam = (searchParams: URLSearchParams, key: string): string | undefin
   searchParams.get(key) ?? undefined
 
 export const WorkflowsPage = () => {
+  const { t } = useTranslation('workflows')
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const { me } = useAuthSession()
@@ -306,7 +308,7 @@ export const WorkflowsPage = () => {
         key={`installation-${selectedInstallation.id}`}
         onBack={() => updateParams({ installation: null, run: null })}
         showBack
-        title={`Installation ${selectedInstallation.id.slice(0, 8)}`}
+        title={t('installationTitle', { id: selectedInstallation.id.slice(0, 8) })}
       >
         <WorkflowInstallationDetail
           installation={selectedInstallation}
@@ -328,7 +330,7 @@ export const WorkflowsPage = () => {
         key={`run-${selectedRunId}`}
         onBack={() => setSelectedRunId(undefined)}
         showBack
-        title={`Run ${selectedRunId.slice(0, 8)}`}
+        title={t('runTitle', { id: selectedRunId.slice(0, 8) })}
       >
         <WorkflowRunDetail
           isWorkflowAdmin={isWorkflowAdmin}
@@ -344,7 +346,7 @@ export const WorkflowsPage = () => {
         key={`failed-run-${selectedRunId}`}
         onBack={() => setSelectedRunId(undefined)}
         showBack
-        title={`Run ${selectedRunId.slice(0, 8)}`}
+        title={t('runTitle', { id: selectedRunId.slice(0, 8) })}
       >
         <WorkflowRunDetail
           isWorkflowAdmin={isWorkflowAdmin}

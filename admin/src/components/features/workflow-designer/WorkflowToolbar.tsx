@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import {
   ResponsivePageHeader,
   type PageHeaderAction,
@@ -13,6 +14,7 @@ type WorkflowToolbarProps = {
 // other header. Each category remains a menu, and its creation shortcut stays
 // first, but low-priority categories now move into More when the canvas narrows.
 export const WorkflowToolbar = ({ onMenuItemClick, toolbarActions }: WorkflowToolbarProps) => {
+  const { t } = useTranslation('workflows')
   const actions: PageHeaderAction[] = toolbarActions.map((action, index) => ({
     icon: action.icon,
     id: action.key,
@@ -20,27 +22,27 @@ export const WorkflowToolbar = ({ onMenuItemClick, toolbarActions }: WorkflowToo
       ...(action.createItem ? [{
         icon: action.createItem.icon,
         id: `${action.key}:${action.createItem.key}`,
-        label: action.createItem.label,
+        label: t(action.createItem.key === 'new-trigger' ? 'newTrigger' : action.createItem.key === 'new-tool' ? 'newTool' : 'newAgent'),
         onSelect: () => onMenuItemClick(action.createItem!),
       }] : []),
       ...action.items.map((item) => ({
         icon: item.icon,
         id: `${action.key}:${item.key}`,
-        label: item.meta ? `${item.label} — ${item.meta}` : item.label,
+        label: item.key === 'transform' ? t('transform') : action.key === 'trigger' ? t(`triggerType.${item.key}`, { defaultValue: item.label }) : item.meta === 'safe' ? `${item.label} — ${t('safe')}` : item.meta === 'restricted' ? `${item.label} — ${t('restricted')}` : item.meta === 'Reshape an earlier step output (JMESPath)' ? `${item.label} — ${t('transformMeta')}` : item.meta ? `${item.label} — ${item.meta}` : item.label,
         onSelect: () => onMenuItemClick(item),
       })),
       ...(action.items.length === 0 ? [{
         disabled: true,
         id: `${action.key}:empty`,
-        label: action.emptyLabel,
+        label: t(action.key === 'trigger' ? 'noTriggersShort' : action.key === 'tools' ? 'noTools' : action.key === 'agents' ? 'noAgents' : 'noItems'),
         onSelect: () => undefined,
       }] : []),
     ],
     kind: 'menu',
-    label: action.label,
+    label: t(action.key === 'trigger' ? 'triggers' : action.key === 'tools' ? 'tools' : action.key === 'transform' ? 'transform' : 'agents'),
     priority: 100 - index,
-    title: action.sectionLabel,
+    title: t(action.key === 'trigger' ? 'allTriggers' : action.key === 'tools' ? 'allTools' : action.key === 'transform' ? 'deterministicConverter' : 'topLevelAgents'),
   }))
 
-  return <ResponsivePageHeader actions={actions} title="Add workflow node" titleTone="section" />
+  return <ResponsivePageHeader actions={actions} title={t('addWorkflowNode')} titleTone="section" />
 }

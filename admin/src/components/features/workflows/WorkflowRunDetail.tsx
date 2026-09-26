@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import {
   useBlockWorkflowStepRun,
   useCancelWorkflowRun,
@@ -58,6 +59,7 @@ export const WorkflowRunDetail = ({
   isWorkflowAdmin,
   workflowRunId,
 }: WorkflowRunDetailProps) => {
+  const { t } = useTranslation('workflows')
   const runQuery = useWorkflowRun(workflowRunId)
   const cancelRun = useCancelWorkflowRun()
   const retryRun = useRetryWorkflowRun()
@@ -67,8 +69,8 @@ export const WorkflowRunDetail = ({
 
   return (
     <QueryState
-      errorLabel="This run could not be loaded."
-      loadingLabel="Loading run…"
+      errorLabel={t('thisRunError')}
+      loadingLabel={t('loadingRun')}
       query={runQuery}
     >
       {() => {
@@ -83,18 +85,18 @@ export const WorkflowRunDetail = ({
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
                     <h2 className="text-lg font-semibold text-[var(--tx)]">
-                      Run {run.id.slice(0, 8)}
+                      {t('run')} {run.id.slice(0, 8)}
                     </h2>
-                    <Pill tone={getRunTone(run.status)}>{run.status}</Pill>
+                    <Pill tone={getRunTone(run.status)}>{t(`runStatus.${run.status}`, { defaultValue: run.status })}</Pill>
                   </div>
                   <div className="mt-0.5 text-xs text-[color:var(--tx3)]">
-                    started {formatTimestamp(run.startedAt ?? run.createdAt)}
-                    {run.finishedAt ? ` · finished ${formatTimestamp(run.finishedAt)}` : ''}
+                    {t('started')} {formatTimestamp(run.startedAt ?? run.createdAt)}
+                    {run.finishedAt ? ` · ${t('finished')} ${formatTimestamp(run.finishedAt)}` : ''}
                     {duration ? ` · ${duration}` : ''}
                   </div>
                   {run.retriedFromWorkflowRunId ? (
                     <div className="mt-0.5 text-xs text-[color:var(--tx3)]">
-                      retry of {run.retriedFromWorkflowRunId.slice(0, 8)}
+                      {t('retryOf')} {run.retriedFromWorkflowRunId.slice(0, 8)}
                     </div>
                   ) : null}
                 </div>
@@ -106,7 +108,7 @@ export const WorkflowRunDetail = ({
                       onClick={() => cancelRun.mutate({ workflowRunId: run.id })}
                       type="button"
                     >
-                      {cancelRun.isPending ? 'Cancelling…' : 'Cancel'}
+                      {cancelRun.isPending ? t('cancelling') : t('cancel')}
                     </button>
                   ) : null}
                   {isWorkflowAdmin && isTerminalRun(run.status) ? (
@@ -116,7 +118,7 @@ export const WorkflowRunDetail = ({
                       onClick={() => retryRun.mutate({ workflowRunId: run.id })}
                       type="button"
                     >
-                      {retryRun.isPending ? 'Retrying…' : 'Retry'}
+                      {retryRun.isPending ? t('retrying') : t('retry')}
                     </button>
                   ) : null}
                 </div>
@@ -127,17 +129,17 @@ export const WorkflowRunDetail = ({
                 </Notice>
               ) : null}
               <div className="mt-3 grid gap-2">
-                <JsonDetails label="Run input" value={run.input} />
-                <JsonDetails label="Run output" value={run.output} />
+                <JsonDetails label={t('runInput')} value={run.input} />
+                <JsonDetails label={t('runOutput')} value={run.output} />
               </div>
             </div>
 
             <section>
-              <SectionLabel>Steps</SectionLabel>
+              <SectionLabel>{t('steps')}</SectionLabel>
               {steps.length === 0 ? (
-                <EmptyState className="mt-3">No step runs recorded yet.</EmptyState>
+                <EmptyState className="mt-3">{t('noStepRuns')}</EmptyState>
               ) : (
-                <RowList className="mt-3" label="Steps">
+                <RowList className="mt-3" label={t('steps')}>
                   {steps.map((step) => {
                     const canSkip =
                       isWorkflowAdmin &&
@@ -156,15 +158,15 @@ export const WorkflowRunDetail = ({
                           <span
                             className="h-2 w-2 rounded-full"
                             style={{ background: getStepStatusColor(step.status) }}
-                            title={step.status}
+                            title={t(`stepStatus.${step.status}`, { defaultValue: step.status })}
                           />
                         }
-                        subtitle={`${step.stepType}${stepDuration ? ` · ${stepDuration}` : ''}`}
+                        subtitle={`${t(`stepType.${step.stepType}`, { defaultValue: step.stepType })}${stepDuration ? ` · ${stepDuration}` : ''}`}
                         title={`${step.sequence + 1}. ${step.title}`}
                         trailing={
                           <>
                             <span className="text-xs text-[color:var(--tx3)]">
-                              {step.status}
+                              {t(`stepStatus.${step.status}`, { defaultValue: step.status })}
                             </span>
                             {canSkip ? (
                               <button
@@ -178,7 +180,7 @@ export const WorkflowRunDetail = ({
                                 }
                                 type="button"
                               >
-                                Skip
+                                {t('skip')}
                               </button>
                             ) : null}
                             {canBlock ? (
@@ -193,7 +195,7 @@ export const WorkflowRunDetail = ({
                                 }
                                 type="button"
                               >
-                                Block
+                                {t('block')}
                               </button>
                             ) : null}
                             {canUnblock ? (
@@ -208,7 +210,7 @@ export const WorkflowRunDetail = ({
                                 }
                                 type="button"
                               >
-                                Unblock
+                                {t('unblock')}
                               </button>
                             ) : null}
                           </>
@@ -221,14 +223,14 @@ export const WorkflowRunDetail = ({
                         ) : null}
                         {step.agentRunId || step.taskId ? (
                           <div className="mt-1 text-xs text-[color:var(--tx3)]">
-                            {step.agentRunId ? `agent run ${step.agentRunId.slice(0, 8)}` : ''}
+                            {step.agentRunId ? t('agentRun', { id: step.agentRunId.slice(0, 8) }) : ''}
                             {step.agentRunId && step.taskId ? ' · ' : ''}
-                            {step.taskId ? `task ${step.taskId.slice(0, 8)}` : ''}
+                            {step.taskId ? t('task', { id: step.taskId.slice(0, 8) }) : ''}
                           </div>
                         ) : null}
                         <div className="mt-2 grid gap-1.5">
-                          <JsonDetails label="Input" value={step.input} />
-                          <JsonDetails label="Output" value={step.output} />
+                          <JsonDetails label={t('input')} value={step.input} />
+                          <JsonDetails label={t('output')} value={step.output} />
                         </div>
                       </Row>
                     )

@@ -16,6 +16,13 @@ import enGBOpsBudget from './locales/en-GB/opsBudget.json'
 import enGBOperations from './locales/en-GB/operations.json'
 import enGBBilling from './locales/en-GB/billing.json'
 import enGBTriggers from './locales/en-GB/triggers.json'
+import enGBWorkflows from './locales/en-GB/workflows.json'
+import enUSWorkflows from './locales/en-US/workflows.json'
+import csWorkflows from './locales/cs/workflows.json'
+import deWorkflows from './locales/de/workflows.json'
+import frWorkflows from './locales/fr/workflows.json'
+import itWorkflows from './locales/it/workflows.json'
+import esWorkflows from './locales/es/workflows.json'
 import enGBMailConnections from './locales/en-GB/mailConnections.json'
 import enUSMailConnections from './locales/en-US/mailConnections.json'
 import csMailConnections from './locales/cs/mailConnections.json'
@@ -206,6 +213,7 @@ export const catalogs = {
     billing: enGBBilling,
     triggers: enGBTriggers,
     mailConnections: enGBMailConnections,
+    workflows: enGBWorkflows,
     taskSets: enGBTaskSets,
     apps: enGBApps,
     browserCloud: enGBBrowserCloud,
@@ -234,6 +242,7 @@ export const catalogs = {
     billing: enUSBilling,
     triggers: enUSTriggers,
     mailConnections: enUSMailConnections,
+    workflows: enUSWorkflows,
     taskSets: enUSTaskSets,
     apps: enUSApps,
     browserCloud: enUSBrowserCloud,
@@ -262,6 +271,7 @@ export const catalogs = {
     billing: csBilling,
     triggers: csTriggers,
     mailConnections: csMailConnections,
+    workflows: csWorkflows,
     taskSets: csTaskSets,
     apps: csApps,
     browserCloud: csBrowserCloud,
@@ -290,6 +300,7 @@ export const catalogs = {
     billing: deBilling,
     triggers: deTriggers,
     mailConnections: deMailConnections,
+    workflows: deWorkflows,
     taskSets: deTaskSets,
     apps: deApps,
     browserCloud: deBrowserCloud,
@@ -318,6 +329,7 @@ export const catalogs = {
     billing: frBilling,
     triggers: frTriggers,
     mailConnections: frMailConnections,
+    workflows: frWorkflows,
     taskSets: frTaskSets,
     apps: frApps,
     browserCloud: frBrowserCloud,
@@ -346,6 +358,7 @@ export const catalogs = {
     billing: itBilling,
     triggers: itTriggers,
     mailConnections: itMailConnections,
+    workflows: itWorkflows,
     taskSets: itTaskSets,
     apps: itApps,
     browserCloud: itBrowserCloud,
@@ -374,6 +387,7 @@ export const catalogs = {
     billing: esBilling,
     triggers: esTriggers,
     mailConnections: esMailConnections,
+    workflows: esWorkflows,
     taskSets: esTaskSets,
     apps: esApps,
     browserCloud: esBrowserCloud,
