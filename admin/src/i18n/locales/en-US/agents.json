@@ -384,6 +384,30 @@
       "to-dos": {
         "description": "Review this agent’s reusable checklists and tracked to-dos."
       }
+    },
+    "instructionsLoadFailed": "The agent instructions could not be loaded.",
+    "loadingInstructions": "Loading agent instructions…",
+    "approveLocalModel": "Approve this local model before saving.",
+    "modelsLoadFailed": "Ledger models could not be loaded.",
+    "back": "Back",
+    "cancel": "Cancel",
+    "saving": "Saving…",
+    "creating": "Creating…",
+    "saveChanges": "Save changes",
+    "createAgent": "Create agent",
+    "editTitle": "Edit Agent",
+    "createTitle": "Agent Designer",
+    "saveBlocked": {
+      "create": {
+        "nameAndModel": "Add a name and pick a model to create this agent.",
+        "name": "Add a name to create this agent.",
+        "model": "Pick a model to create this agent."
+      },
+      "save": {
+        "nameAndModel": "Add a name and pick a model to save changes.",
+        "name": "Add a name to save changes.",
+        "model": "Pick a model to save changes."
+      }
     }
   },
   "email": {
@@ -525,5 +549,25 @@
     "scheduleChannel": "Channel",
     "scheduleEveryHours": "Every (hours)",
     "scheduling": "Scheduling…"
+  },
+  "mailbox": {
+    "title": "{{name}} — Mailbox",
+    "policy": {
+      "approval": "replies need approval",
+      "autoReply": "replies send automatically",
+      "auto": "sends automatically"
+    },
+    "noAddress": "No address yet",
+    "noAddressHelp": "This agent has no address. An organization owner can give it one from the agent’s Email section.",
+    "filter": "Filter conversations",
+    "all": "All",
+    "inbox": "Inbox",
+    "sent": "Sent",
+    "noConversations": "No conversations yet.",
+    "loadFailed": "Could not load this mailbox.",
+    "loadingConversations": "Loading conversations…",
+    "selectConversation": "Select a conversation to read it.",
+    "conversationFailed": "Could not load this conversation.",
+    "loadingMessages": "Loading messages…"
   }
 }

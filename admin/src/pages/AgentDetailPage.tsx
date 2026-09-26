@@ -94,7 +94,7 @@ export const AgentDetailPage = () => {
               `AgentIdentityBlock` the drawer renders too, with its heading
               withheld because `ScreenHeader` owns the screen's single `h1`. */}
           <ScreenHeader
-            backLabel="Back to Agents"
+            backLabel={t('detail.backToAgents')}
             leading={<AgentAvatarQuickEdit agent={agent} canEdit={canEdit} />}
             onBack={backToList}
             subtitle={
