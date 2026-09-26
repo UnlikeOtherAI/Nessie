@@ -1,5 +1,4 @@
 import {
-  STANDING_POLICY_ANY_COMMAND_OPTION,
   type ExecutorStandingPolicyEndedReason,
   type ExecutorStandingPolicySuspendedReason,
   type StandingPolicyMachineOption,
@@ -7,34 +6,25 @@ import {
   type TriggerMachineAccessView,
 } from '@nessie/schemas'
 
-/**
- * How a ticket trigger's Machine access section reads
- * (docs/standards/ticket-work-machine-access.md → "What the screens show"):
- * its state in one sentence, each ticket's place, and — for the author's
- * setup form — why a machine cannot take the work with the options chosen.
- * The server decides all of it again; these are its words for the screen.
- */
+import i18n from '../../../i18n/i18n'
+import { triggerText } from './trigger-text'
+
+/** Presentation of a ticket trigger's machine access; the server checks every choice again. */
+const t = (key: string, values: Record<string, string | number> = {}): string =>
+  triggerText(`machineAccess.${key}`, values)
 
 const day = (value: string): string => {
   const date = new Date(value)
-  const time = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  const locale = i18n.isInitialized ? i18n.language : undefined
+  const time = date.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })
   return date.toDateString() === new Date().toDateString()
     ? time
-    : `${date.toLocaleDateString([], { day: 'numeric', month: 'short' })} ${time}`
+    : `${date.toLocaleDateString(locale, { day: 'numeric', month: 'short' })} ${time}`
 }
 
 const dollars = (amount: number): string => `$${Number.isInteger(amount) ? amount : amount.toFixed(2)}`
-
 const listed = (items: readonly string[]): string =>
-  items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`
-
-export const MACHINE_ACCESS_STATE_LABEL: Record<TriggerMachineAccessView['state'], string> = {
-  not_set_up: 'Not set up',
-  awaiting_confirmation: 'Awaiting confirmation',
-  live: 'Live',
-  suspended: 'Suspended',
-  ended: 'Ended',
-}
+  items.length <= 1 ? items.join('') : t('listPair', { first: items.slice(0, -1).join(', '), last: items.at(-1) ?? '' })
 
 export const MACHINE_ACCESS_STATE_TONE: Record<TriggerMachineAccessView['state'], 'muted' | 'accent' | 'success' | 'warning'> = {
   not_set_up: 'muted',
@@ -44,90 +34,67 @@ export const MACHINE_ACCESS_STATE_TONE: Record<TriggerMachineAccessView['state']
   ended: 'muted',
 }
 
-const SUSPENDED_BECAUSE: Record<ExecutorStandingPolicySuspendedReason, (owner: string) => string> = {
-  trigger_changed: (owner) => `the trigger was edited since ${owner} confirmed it`,
-  descriptor_changed: () => 'a machine’s reviewed coding setup changed',
-  agent_changed: (owner) => `the agent’s instructions, model, tools or connectors were edited since ${owner} confirmed it`,
-}
-
-const ENDED_BECAUSE: Record<ExecutorStandingPolicyEndedReason, string> = {
-  person: 'it was ended by hand',
-  access_revoked: 'a machine’s access for the agent was withdrawn',
-  executor_paused: 'a machine was paused',
-  executor_drained: 'a machine was drained',
-  executor_revoked: 'a machine was removed',
-  descriptor_narrowed: 'a machine no longer offers reviewed coding sessions',
-  author_lost_access: 'its owner can no longer edit the board',
-  author_deactivated: 'its owner was deactivated',
-  author_left_organization: 'its owner is no longer in the organisation',
-  agent_unbound: 'the agent left the trigger’s channel',
-  target_channel_unavailable: 'the trigger’s channel is no longer a public project channel',
-  scope_archived: 'the project, board or a start-work column was deleted',
-  trigger_disabled: 'the trigger was switched off',
-  trigger_deleted: 'the trigger was deleted',
-  expired: 'its card was never confirmed',
-  replaced: 'a newer confirmation replaced it',
-}
+const suspendedBecause = (reason: ExecutorStandingPolicySuspendedReason, owner: string): string =>
+  t(`suspended.${reason}`, { owner })
+const endedBecause = (reason: ExecutorStandingPolicyEndedReason): string => t(`ended.${reason}`)
 
 /** The section's one sentence under its state. */
 export const machineAccessStateLine = (view: TriggerMachineAccessView): string => {
-  const owner = view.author?.name ?? 'the person who set it up'
+  const owner = view.author?.name ?? t('ownerFallback')
   const policy = view.policy
   switch (view.state) {
-    case 'not_set_up':
-      return 'Tickets this trigger picks up wait for machine access. The agent can still read and comment on them, '
-        + 'but no coding agent works them.'
-    case 'awaiting_confirmation':
-      return `${owner} has a card to confirm with their password. Nothing runs on a machine until they do.`
+    case 'not_set_up': return t('stateLine.notSetUp')
+    case 'awaiting_confirmation': return t('stateLine.awaiting', { owner })
     case 'live': {
-      const since = policy?.confirmedAt ? ` since ${day(policy.confirmedAt)}` : ''
+      const since = policy?.confirmedAt ? t('stateLine.since', { time: day(policy.confirmedAt) }) : ''
       const machines = policy?.machines
-        ? `on ${listed(policy.machines.map((machine) => machine.label))}`
-        : `on ${policy?.machineCount === 2 ? 'two machines' : 'one machine'} of ${owner}’s`
-      return `Live${since}: anyone who can edit the board starts work ${machines}, as ${owner}.`
+        ? t('stateLine.onNamedMachines', { machines: listed(policy.machines.map((machine) => machine.label)) })
+        : t(policy?.machineCount === 2 ? 'stateLine.onTwoMachines' : 'stateLine.onOneMachine', { owner })
+      return t('stateLine.live', { since, machines, owner })
     }
     case 'suspended': {
-      const because = policy?.suspendedReason ? SUSPENDED_BECAUSE[policy.suspendedReason](owner) : 'something it pinned changed'
-      return `Paused because ${because}. Tickets wait until ${owner} confirms it again.`
+      const because = policy?.suspendedReason
+        ? suspendedBecause(policy.suspendedReason, owner) : t('stateLine.suspendedUnknown')
+      return t('stateLine.suspended', { because, owner })
     }
     case 'ended': {
-      const because = policy?.endedReason ? ENDED_BECAUSE[policy.endedReason] : 'it ended'
-      const by = policy?.endedByName ? ` by ${policy.endedByName}` : ''
-      const at = policy?.endedAt ? ` ${day(policy.endedAt)}` : ''
-      return `Ended${at}${by}: ${because}. Tickets wait for machine access until ${owner} sets it up again.`
+      const because = policy?.endedReason ? endedBecause(policy.endedReason) : t('stateLine.endedUnknown')
+      const by = policy?.endedByName ? t('stateLine.by', { name: policy.endedByName }) : ''
+      const at = policy?.endedAt ? t('stateLine.at', { time: day(policy.endedAt) }) : ''
+      return t('stateLine.ended', { at, by, because, owner })
     }
   }
 }
 
 /** "4 hours and $20 a ticket, $60 a day" */
 export const machineAccessLimitsLine = (limits: NonNullable<TriggerMachineAccessView['policy']>['limits']): string | null =>
-  limits
-    ? `${limits.ticketHours} ${limits.ticketHours === 1 ? 'hour' : 'hours'} and ${dollars(limits.ticketUsd)} a ticket, `
-      + `${dollars(limits.dailyUsd)} a day`
-    : null
+  limits ? t('limitsLine', {
+    hours: limits.ticketHours,
+    hourUnit: t(limits.ticketHours === 1 ? 'hour' : 'hours'),
+    ticketUsd: dollars(limits.ticketUsd),
+    dailyUsd: dollars(limits.dailyUsd),
+  }) : null
 
-/** One ticket's place: working (on which machine, for those who may know), queued, waiting or parked. */
+/** One ticket's place, showing a machine name only when the viewer may know it. */
 export const machineAccessTicketLine = (ticket: TriggerMachineAccessTicket): string => {
   switch (ticket.status) {
-    case 'active':
-      return ticket.machineLabel ? `working on ${ticket.machineLabel}` : 'working'
-    case 'queued':
-      return `queued${ticket.position ? `: position ${ticket.position}` : ''}`
-        + (ticket.stateReason === 'queued_machines_offline'
-          ? ', the machines are offline'
-          : ticket.stateReason === 'queued_daily_limit'
-            ? ', today’s spending limit is used up'
-            : ', every machine is busy')
-    case 'waiting_machine':
-      return ticket.stateReason === 'machine_offline'
-        ? `paused: ${ticket.machineLabel ?? 'its machine'} is offline${ticket.offlineSince ? ` since ${day(ticket.offlineSince)}` : ''}`
-        : ticket.stateReason === 'machine_access_suspended'
-          ? 'waiting: machine access is paused'
-          : 'waiting for machine access'
-    case 'parked':
-      return 'parked while the ticket is in review'
-    default:
-      return 'ended'
+    case 'active': return ticket.machineLabel
+      ? t('ticket.workingOn', { machine: ticket.machineLabel }) : t('ticket.working')
+    case 'queued': {
+      const position = ticket.position ? t('ticket.position', { position: ticket.position }) : ''
+      const reason = ticket.stateReason === 'queued_machines_offline' ? t('ticket.machinesOffline')
+        : ticket.stateReason === 'queued_daily_limit' ? t('ticket.dailyLimit') : t('ticket.machinesBusy')
+      return t('ticket.queued', { position, reason })
+    }
+    case 'waiting_machine': return ticket.stateReason === 'machine_offline'
+      ? t('ticket.offline', {
+        machine: ticket.machineLabel ?? t('ticket.itsMachine'),
+        since: ticket.offlineSince ? t('ticket.since', { time: day(ticket.offlineSince) }) : '',
+      })
+      : ticket.stateReason === 'machine_access_suspended'
+        ? t('ticket.waitingPaused') : t('ticket.waiting')
+    case 'parked': return t('ticket.parked')
+    default: return t('ticket.ended')
   }
 }
 
@@ -137,26 +104,28 @@ export type MachineAccessChoices = {
   ticketUsd: number
 }
 
-/**
- * Why a machine cannot take the work with these choices, in the words prepare
- * would refuse it with; null when it can.
- */
+/** A local refusal based on the machine's reviewed facts. */
 export const machineOptionRefusal = (
   option: StandingPolicyMachineOption,
   choices: MachineAccessChoices,
 ): string | null => {
-  if (option.refusal) return option.refusal.sentence
+  if (option.refusal) {
+    // The server's sentence is the fallback in English; its structural reason gives translated UI copy.
+    return i18n.isInitialized && i18n.language !== 'en-GB' && i18n.language !== 'en-US'
+      ? t(`refusal.${option.refusal.reason}`, { machine: option.label }) : option.refusal.sentence
+  }
   const facts = option.facts
-  if (!facts) return `${option.label} has no reviewed coding-sessions bridge.`
+  if (!facts) return t('refusal.noFacts', { machine: option.label })
   if ((facts.permissionMode === 'bypassPermissions' || facts.unaskedCommands === 'any') && !choices.allowAnyCommand) {
-    return `Claude Code on ${option.label} runs any command without asking, which needs “${STANDING_POLICY_ANY_COMMAND_OPTION}” ticked.`
+    return t('refusal.anyCommand', { machine: option.label, option: t('allowAnyCommand') })
   }
   if (facts.turnBudgetUsd !== null && facts.turnBudgetUsd > choices.ticketUsd) {
-    return `Claude Code on ${option.label} may spend ${dollars(facts.turnBudgetUsd)} a turn, more than the `
-      + `${dollars(choices.ticketUsd)} a ticket may spend. Raise the ticket limit or lower its budget.`
+    return t('refusal.overBudget', {
+      machine: option.label, turnUsd: dollars(facts.turnBudgetUsd), ticketUsd: dollars(choices.ticketUsd),
+    })
   }
   const missing = choices.roots.filter((root) => !facts.rootNames.includes(root))
-  if (missing.length > 0) return `${option.label} has no coding folder named ${listed(missing)}.`
+  if (missing.length > 0) return t('refusal.missingRoot', { machine: option.label, roots: listed(missing) })
   return null
 }
 
@@ -166,11 +135,15 @@ export const sharedCodingRoots = (options: readonly StandingPolicyMachineOption[
   return (first ?? []).filter((root) => rest.every((roots) => roots.includes(root)))
 }
 
-/** "Claude Code, at most $5 a turn, folders nessie and site; cannot merge" */
+/** The machine's reviewed Claude Code facts in one sentence. */
 export const machineOptionFacts = (option: StandingPolicyMachineOption): string | null => {
   const facts = option.facts
   if (!facts) return null
-  const budget = facts.turnBudgetUsd === null ? 'no per-turn budget' : `at most ${dollars(facts.turnBudgetUsd)} a turn`
-  const merge = facts.mergeCommands.length === 4 ? 'can merge' : 'cannot merge, so tickets stop at an open pull request'
-  return `Claude Code, ${budget}, ${facts.rootNames.length === 1 ? 'folder' : 'folders'} ${listed(facts.rootNames)}; ${merge}`
+  const budget = facts.turnBudgetUsd === null
+    ? t('facts.noTurnBudget') : t('facts.turnBudget', { amount: dollars(facts.turnBudgetUsd) })
+  const merge = t(facts.mergeCommands.length === 4 ? 'facts.canMerge' : 'facts.cannotMerge')
+  return t('facts.summary', {
+    budget, folders: t(facts.rootNames.length === 1 ? 'facts.folder' : 'facts.folders'),
+    roots: listed(facts.rootNames), merge,
+  })
 }

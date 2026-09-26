@@ -1,11 +1,12 @@
 import {
-  STANDING_POLICY_ANY_COMMAND_OPTION,
   STANDING_POLICY_LIMIT_CEILINGS,
   STANDING_POLICY_LIMIT_DEFAULTS,
   type PreparedStandingPolicyResponse,
+  type StandingPolicyMachineRefusal,
   type StandingPolicyMachineOption,
 } from '@nessie/schemas'
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { usePrepareStandingPolicy, useStandingPolicyMachines } from '../../../facades/standing-policies/hooks'
@@ -21,6 +22,7 @@ import {
   sharedCodingRoots,
   type MachineAccessChoices,
 } from './machine-access-presentation'
+import { triggerText } from './trigger-text'
 
 /**
  * The author's own setup of a ticket trigger's machine access
@@ -39,11 +41,11 @@ const number = (value: string): number => (value.trim() === '' ? Number.NaN : Nu
 
 const limitError = (value: string, ceiling: number, unit: string): string | undefined => {
   const parsed = number(value)
-  if (!Number.isFinite(parsed) || parsed <= 0) return 'Enter a number above zero.'
-  return parsed > ceiling ? `At most ${ceiling} ${unit}.` : undefined
+  if (!Number.isFinite(parsed) || parsed <= 0) return triggerText('machineAccess.limitAboveZero')
+  return parsed > ceiling ? triggerText('machineAccess.limitCeiling', { ceiling, unit }) : undefined
 }
 
-type RefusedMachine = { label?: string; sentence?: string }
+type RefusedMachine = { label?: string; reason?: StandingPolicyMachineRefusal; sentence?: string }
 
 const machineRefusalsOf = (error: unknown): RefusedMachine[] => {
   const details = (error as { details?: { machines?: unknown } } | null)?.details
@@ -61,6 +63,7 @@ export const MachineAccessSetupDialog = ({
   open: boolean
   triggerId: string
 }) => {
+  const { t } = useTranslation('triggers')
   const machinesQuery = useStandingPolicyMachines(triggerId, open)
   const prepare = usePrepareStandingPolicy(triggerId)
   const [selected, setSelected] = useState<string[]>([])
@@ -81,9 +84,9 @@ export const MachineAccessSetupDialog = ({
     ticketUsd: number(limits.ticketUsd) || STANDING_POLICY_LIMIT_DEFAULTS.ticketUsd,
   }
   const errors = {
-    dailyUsd: limitError(limits.dailyUsd, STANDING_POLICY_LIMIT_CEILINGS.dailyUsd, 'dollars a day'),
-    ticketHours: limitError(limits.ticketHours, STANDING_POLICY_LIMIT_CEILINGS.ticketHours, 'hours'),
-    ticketUsd: limitError(limits.ticketUsd, STANDING_POLICY_LIMIT_CEILINGS.ticketUsd, 'dollars'),
+    dailyUsd: limitError(limits.dailyUsd, STANDING_POLICY_LIMIT_CEILINGS.dailyUsd, t('machineAccess.dollarsDay')),
+    ticketHours: limitError(limits.ticketHours, STANDING_POLICY_LIMIT_CEILINGS.ticketHours, t('machineAccess.hours')),
+    ticketUsd: limitError(limits.ticketUsd, STANDING_POLICY_LIMIT_CEILINGS.ticketUsd, t('machineAccess.dollars')),
   }
   const refusalOf = (machine: StandingPolicyMachineOption) => machineOptionRefusal(machine, choices)
   const blocked = chosen.some((machine) => refusalOf(machine) !== null)
@@ -111,25 +114,25 @@ export const MachineAccessSetupDialog = ({
 
   return (
     <Dialog
-      description="Your own machines, as you: pick one or two, then review the one card that says what you agree to."
+      description={t('machineAccess.setupDescription')}
       dismissDisabled={prepare.isPending}
       onClose={onClose}
       open={open}
       size="lg"
-      title="Set up machine access"
+      title={t('machineAccess.setupTitle')}
     >
       <QueryState
         className="py-6"
-        emptyLabel="You have paired no private machine in this organisation. Pair one from Executors first."
-        errorLabel="Your machines could not be loaded."
+        emptyLabel={t('machineAccess.noPrivateMachine')}
+        errorLabel={t('machineAccess.machinesLoadFailed')}
         isEmpty={machines.length === 0}
-        loadingLabel="Loading your machines…"
+        loadingLabel={t('machineAccess.loadingMachines')}
         query={machinesQuery}
       >
         {() => (
           <div className="grid gap-4" data-testid="machine-access-form">
             <fieldset className="grid gap-2">
-              <legend className="mb-1 text-xs font-medium text-[color:var(--tx2)]">Machines (one or two)</legend>
+              <legend className="mb-1 text-xs font-medium text-[color:var(--tx2)]">{t('machineAccess.machineCount')}</legend>
               {machines.map((machine) => {
                 const refusal = refusalOf(machine)
                 const checked = selected.includes(machine.executorId)
@@ -152,7 +155,7 @@ export const MachineAccessSetupDialog = ({
 
             {roots.length > 0 ? (
               <fieldset className="grid gap-2">
-                <legend className="mb-1 text-xs font-medium text-[color:var(--tx2)]">Coding folders tickets may use</legend>
+                <legend className="mb-1 text-xs font-medium text-[color:var(--tx2)]">{t('machineAccess.codingFolders')}</legend>
                 <div className="grid gap-2 sm:grid-cols-2">
                   {roots.map((root) => (
                     <Checkbox
@@ -164,42 +167,42 @@ export const MachineAccessSetupDialog = ({
                     />
                   ))}
                 </div>
-                {allowedRoots.length === 0 ? <FormError>Leave at least one folder.</FormError> : null}
+                {allowedRoots.length === 0 ? <FormError>{t('machineAccess.leaveFolder')}</FormError> : null}
               </fieldset>
             ) : chosen.length > 0 ? (
-              <FormError>The machines you picked share no coding folder, so no ticket could start on both.</FormError>
+              <FormError>{t('machineAccess.noSharedFolder')}</FormError>
             ) : null}
 
             <Checkbox
               checked={allowAnyCommand}
-              description={'Only for a machine whose Claude Code runs every command without asking '
-                + '(bypassPermissions, or a Bash rule that allows every command). The people who can edit the '
-                + 'board could then have it run anything on your machine, as you.'}
-              label={STANDING_POLICY_ANY_COMMAND_OPTION}
+              description={t('machineAccess.allowAnyDescription')}
+              label={t('machineAccess.allowAnyCommand')}
               onChange={setAllowAnyCommand}
             />
 
             <div className="grid gap-3 sm:grid-cols-3">
-              <FormField error={errors.ticketHours} help="Not counting time it waits." label="Hours per ticket">
+              <FormField error={errors.ticketHours} help={t('machineAccess.ticketHoursHelp')} label={t('machineAccess.ticketHours')}>
                 <Input inputMode="decimal" onChange={(event) => setLimits({ ...limits, ticketHours: event.target.value })}
                   value={limits.ticketHours} />
               </FormField>
-              <FormField error={errors.ticketUsd} help="Each machine’s per-turn budget must fit." label="Dollars per ticket">
+              <FormField error={errors.ticketUsd} help={t('machineAccess.ticketUsdHelp')} label={t('machineAccess.ticketUsd')}>
                 <Input inputMode="decimal" onChange={(event) => setLimits({ ...limits, ticketUsd: event.target.value })}
                   value={limits.ticketUsd} />
               </FormField>
-              <FormField error={errors.dailyUsd} help="All of this trigger’s tickets." label="Dollars per day">
+              <FormField error={errors.dailyUsd} help={t('machineAccess.dailyUsdHelp')} label={t('machineAccess.dailyUsd')}>
                 <Input inputMode="decimal" onChange={(event) => setLimits({ ...limits, dailyUsd: event.target.value })}
                   value={limits.dailyUsd} />
               </FormField>
             </div>
 
             {refusedByServer.length > 0 ? (
-              <FormError>{refusedByServer.map((machine) => machine.sentence).filter(Boolean).join(' ')}</FormError>
-            ) : prepare.error ? <FormError>{formErrorMessage(prepare.error, 'Machine access could not be prepared. Try again.')}</FormError> : null}
+              <FormError>{refusedByServer.map((machine) => machine.reason
+                ? t(`machineAccess.refusal.${machine.reason}`, { machine: machine.label ?? t('machineAccess.thisMachine') })
+                : machine.sentence).filter(Boolean).join(' ')}</FormError>
+            ) : prepare.error ? <FormError>{formErrorMessage(prepare.error, t('machineAccess.prepareFailed'))}</FormError> : null}
             <FormActions>
               <button className="admin-button admin-button-secondary" disabled={prepare.isPending} onClick={onClose} type="button">
-                Cancel
+                {t('machineAccess.cancel')}
               </button>
               <button
                 className="admin-button admin-button-primary"
@@ -207,7 +210,7 @@ export const MachineAccessSetupDialog = ({
                 onClick={submit}
                 type="button"
               >
-                {prepare.isPending ? 'Preparing…' : 'Prepare the card'}
+                {prepare.isPending ? t('machineAccess.preparing') : t('machineAccess.prepareCard')}
               </button>
             </FormActions>
           </div>
