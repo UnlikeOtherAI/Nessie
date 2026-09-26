@@ -14,6 +14,7 @@ import {
 import { SectionLabel } from '../../../components/primitives/SectionLabel'
 import { ConfirmDialog } from '../../../components/shared/ConfirmDialog'
 import { PushResultBanner, PushStatusRow } from './push-status'
+import i18n from '../../../i18n/i18n'
 
 // Derive a Key ID from an `AuthKey_<KEYID>.p8` filename, matching the server's
 // auto-derivation so the field pre-fills on file pick.
@@ -101,7 +102,7 @@ export const ApnsCard = ({ status }: ApnsCardProps) => {
           <PushStatusRow label={t('push.environment')} value={t(`push.environments.${status.environment}`)} />
           <PushStatusRow
             label={t('push.updated')}
-            value={new Date(status.updatedAt).toLocaleString()}
+            value={new Date(status.updatedAt).toLocaleString(i18n.resolvedLanguage ?? i18n.language)}
           />
         </div>
       )}

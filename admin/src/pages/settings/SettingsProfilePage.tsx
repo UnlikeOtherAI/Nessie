@@ -12,16 +12,17 @@ import { SectionLabel } from '../../components/primitives/SectionLabel'
 import { Card } from '../../components/shared/Card'
 import { KeyValueList } from '../../components/shared/KeyValueList'
 import { SettingsPanel, type SettingsTabHostProps } from '../../components/shared/SettingsPanel'
+import i18n from '../../i18n/i18n'
 
 // Friendly names for the authenticator a user signed in through. Keyed by the
 // provider *type* so the brand shows even when the configured label is a login
 // call-to-action ("Sign in with SSO") rather than the product name.
-const PROVIDER_DISPLAY_NAMES: Record<string, string> = {
-  uoa: 'UnlikeOtherAuthenticator',
-  oidc: 'OpenID Connect',
-  saml: 'SAML',
-  'local-bootstrap': 'Local account',
-  custom: 'Custom provider',
+const PROVIDER_DISPLAY_KEYS: Record<string, string> = {
+  uoa: 'profileProvider.unlikeOtherAuthenticator',
+  oidc: 'profileProvider.openIdConnect',
+  saml: 'profileProvider.saml',
+  'local-bootstrap': 'profileProvider.localAccount',
+  custom: 'profileProvider.custom',
 }
 
 export const SettingsProfilePage = ({ tabs }: SettingsTabHostProps) => {
@@ -57,8 +58,12 @@ export const SettingsProfilePage = ({ tabs }: SettingsTabHostProps) => {
   const providerDescriptor = providers?.find(
     (provider) => provider.providerId === me.auth.providerId,
   )
-  const providerName =
-    PROVIDER_DISPLAY_NAMES[me.auth.providerType] ??
+  const providerDisplayKey = PROVIDER_DISPLAY_KEYS[me.auth.providerType]
+  const providerName = me.auth.providerType === 'uoa'
+    ? 'UnlikeOtherAuthenticator'
+    : (providerDisplayKey
+      ? i18n.t(providerDisplayKey, { ns: 'settingsConnections' })
+      : undefined) ??
     providerDescriptor?.label ??
     me.auth.providerId
   const providerUrl = providerDescriptor?.url
@@ -141,7 +146,7 @@ export const SettingsProfilePage = ({ tabs }: SettingsTabHostProps) => {
             className="mt-4"
             items={[
               { label: t('profile.sessionId'), mono: true, value: me.session.sessionId },
-              { label: t('profile.issued'), value: new Date(me.session.issuedAt).toLocaleString() },
+              { label: t('profile.issued'), value: new Date(me.session.issuedAt).toLocaleString(i18n.resolvedLanguage ?? i18n.language) },
               { label: t('profile.autoRedirect'), value: me.auth.autoRedirectToSso ? t('common.enabled') : t('common.disabled') },
             ]}
           />

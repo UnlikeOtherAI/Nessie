@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   PROVIDER_LABEL,
   useBoardSourceConnections,
@@ -12,13 +13,10 @@ import { EmptyState } from '../../../components/shared/EmptyState'
 import { FormError } from '../../../components/shared/FormActions'
 import { Pill } from '../../../components/primitives/Pill'
 
-const STATUS: Record<
-  BoardSourceConnectionRecord['status'],
-  { tone: 'danger' | 'success' | 'warning'; label: string }
-> = {
-  active: { tone: 'success', label: 'Connected' },
-  needs_reauthorization: { tone: 'danger', label: 'Needs reconnecting' },
-  revoked: { tone: 'warning', label: 'Revoked' },
+const STATUS: Record<BoardSourceConnectionRecord['status'], { tone: 'danger' | 'success' | 'warning'; key: string }> = {
+  active: { tone: 'success', key: 'projectTools.connected' },
+  needs_reauthorization: { tone: 'danger', key: 'projectTools.needsReconnect' },
+  revoked: { tone: 'warning', key: 'projectTools.revoked' },
 }
 
 /**
@@ -30,6 +28,7 @@ const STATUS: Record<
  * connected accounts rather than inside somebody's project.
  */
 export const ProjectToolConnections = () => {
+  const { t } = useTranslation('settingsConnections')
   const { data: providers = [] } = useBoardSourceProviders()
   const { data: connections = [] } = useBoardSourceConnections()
   const startConnection = useStartConnection()
@@ -45,7 +44,7 @@ export const ProjectToolConnections = () => {
       { provider, ...(reconnect ? { reauthorizeConnectionId: reconnect } : {}) },
       {
         onError: (cause) =>
-          setError(cause instanceof Error ? cause.message : 'Could not start the sign-in'),
+          setError(cause instanceof Error ? cause.message : t('projectTools.connectError')),
         onSuccess: ({ authorizeUrl }) => {
           window.open(authorizeUrl, 'nessie-board-source', 'width=620,height=760')
         },
@@ -68,18 +67,15 @@ export const ProjectToolConnections = () => {
     <section className="grid gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-semibold text-[color:var(--tx)]">Project tools</h2>
+          <h2 className="font-semibold text-[color:var(--tx)]">{t('projectTools.title')}</h2>
           <p className="mt-1 text-sm text-[color:var(--tx2)]">
-            Connect an account once, then bring any of its boards into a project from
-            that project&rsquo;s Settings → Sources. Syncing runs as you, and sees exactly
-            what you can see.
+            {t('projectTools.description')}
           </p>
           {keyOnly.length > 0 ? (
             <p className="mt-1 text-sm text-[color:var(--tx3)]">
-              {keyOnly.map((entry) => PROVIDER_LABEL[entry.provider]).join(', ')}
-              {keyOnly.length === 1 ? ' connects' : ' connect'} with an API key, pasted
-              from a project&rsquo;s Settings → Sources. The connection appears here
-              afterwards.
+              {t('projectTools.keyOnly', {
+                providers: keyOnly.map((entry) => PROVIDER_LABEL[entry.provider]).join(', '),
+              })}
             </p>
           ) : null}
         </div>
@@ -91,7 +87,7 @@ export const ProjectToolConnections = () => {
               onClick={() => connect(provider)}
               type="button"
             >
-              Connect {PROVIDER_LABEL[provider]}
+              {t('projectTools.connect', { provider: PROVIDER_LABEL[provider] })}
             </button>
           ))}
         </div>
@@ -100,10 +96,7 @@ export const ProjectToolConnections = () => {
       <FormError>{error ?? undefined}</FormError>
 
       {mine.length === 0 ? (
-        <EmptyState title="No project tools connected">
-          Nothing is syncing yet. Connecting an account here does not change any board on
-          its own — a member of a project points it at that project afterwards.
-        </EmptyState>
+        <EmptyState title={t('projectTools.emptyTitle')}>{t('projectTools.emptyBody')}</EmptyState>
       ) : (
         <div className="grid gap-2">
           {mine.map((connection) => (
@@ -112,21 +105,21 @@ export const ProjectToolConnections = () => {
                 {PROVIDER_LABEL[connection.provider]} · {connection.externalAccountId}
               </span>
               <Pill size="sm" tone={STATUS[connection.status].tone} uppercase={false}>
-                {STATUS[connection.status].label}
+                {t(STATUS[connection.status].key)}
               </Pill>
               <button
                 className="text-xs text-[color:var(--tx3)] hover:text-[color:var(--tx)]"
                 onClick={() => connect(connection.provider, connection.id)}
                 type="button"
               >
-                Reconnect
+                {t('projectTools.reconnect')}
               </button>
               <button
                 className="text-xs text-[color:var(--tx3)] hover:text-[color:var(--danger-text)]"
                 onClick={() => setRemoveTarget(connection)}
                 type="button"
               >
-                Remove
+                {t('projectTools.remove')}
               </button>
             </div>
           ))}
@@ -134,8 +127,8 @@ export const ProjectToolConnections = () => {
       )}
 
       <ConfirmDialog
-        body="Any project still syncing under this account will refuse the removal and name itself, so nothing stops updating without somebody deciding it should."
-        confirmLabel="Remove"
+        body={t('projectTools.removeBody')}
+        confirmLabel={t('projectTools.remove')}
         destructive
         onCancel={() => setRemoveTarget(null)}
         onConfirm={() => {
@@ -144,11 +137,11 @@ export const ProjectToolConnections = () => {
           if (!target) return
           removeConnection.mutate(target.id, {
             onError: (cause) =>
-              setError(cause instanceof Error ? cause.message : 'Could not remove the connection'),
+              setError(cause instanceof Error ? cause.message : t('projectTools.removeError')),
           })
         }}
         open={removeTarget !== null}
-        title={`Remove your ${removeTarget ? PROVIDER_LABEL[removeTarget.provider] : ''} account?`}
+        title={t('projectTools.removeTitle', { provider: removeTarget ? PROVIDER_LABEL[removeTarget.provider] : '' })}
       />
     </section>
   )

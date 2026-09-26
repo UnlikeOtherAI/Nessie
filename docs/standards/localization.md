@@ -85,6 +85,11 @@ New namespaces should keep their files feature-owned and focused. Avoid one
 global catalog per language: independent page work can then add a namespace
 without creating conflicts in unrelated features. CI verifies that every
 registered catalog has the same key paths for all supported languages.
+Connected accounts and their provider permissions, project-tool links, model
+subscriptions, device pairing, and settings-owned model and paired-agent
+controls use the `settingsConnections` namespace. Google capability IDs remain
+stable keys under `googleCapability`; only their labels and descriptions are
+translated.
 The `common` namespace contains controls reused across features, such as
 dialogs, pickers, pagination and attachment previews.
 Choose idiomatic short labels for constrained controls, especially the 65px

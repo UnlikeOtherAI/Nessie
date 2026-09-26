@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import i18n from '../../../i18n/i18n'
 import { useNavigate } from 'react-router-dom'
 import type {
   CommsConnectionSummary,
@@ -30,11 +32,8 @@ export const PROVIDER_LABEL: Record<CommsProvider, string> = {
   microsoft: 'Microsoft',
 }
 
-export const STATUS_LABEL: Record<CommsConnectionStatus, string> = {
-  active: 'Healthy',
-  needs_reauthorization: 'Needs reauthorization',
-  disconnected: 'Disconnected',
-  error: 'Error',
+export const CONNECTION_STATUS_KEYS: Record<CommsConnectionStatus, string> = {
+  active: 'active', needs_reauthorization: 'needs_reauthorization', disconnected: 'disconnected', error: 'error',
 }
 
 export const STATUS_TONE: Record<CommsConnectionStatus, PillTone> = {
@@ -44,8 +43,8 @@ export const STATUS_TONE: Record<CommsConnectionStatus, PillTone> = {
   error: 'danger',
 }
 
-const formatDate = (iso: string | null): string =>
-  iso ? new Date(iso).toLocaleString() : 'Never'
+const formatDate = (iso: string | null, never: string): string =>
+  iso ? new Date(iso).toLocaleString(i18n.resolvedLanguage ?? i18n.language) : never
 
 type PendingAction = 'delete' | 'disconnect' | null
 
@@ -61,6 +60,7 @@ export const ConnectionCard = ({
    */
   heading?: boolean
 }) => {
+  const { t } = useTranslation('settingsConnections')
   const [expanded, setExpanded] = useState(false)
   const [pendingAction, setPendingAction] = useState<PendingAction>(null)
   // Permissions are the primary thing a person comes here to change, so a
@@ -84,21 +84,21 @@ export const ConnectionCard = ({
 
   const keyValueItems = [
     {
-      label: 'Imported history',
+      label: t('card.importedHistory'),
       value: connection.initialSyncCompletedAt
-        ? `Imported ${formatDate(connection.initialSyncCompletedAt)}`
-        : 'Import pending',
+        ? t('card.importedAt', { date: formatDate(connection.initialSyncCompletedAt, t('card.never')) })
+        : t('card.importPending'),
     },
-    { label: 'Last successful sync', value: formatDate(connection.lastSuccessfulSyncAt) },
+    { label: t('card.lastSync'), value: formatDate(connection.lastSuccessfulSyncAt, t('card.never')) },
     {
-      label: 'Granted permissions',
+      label: t('card.grantedPermissions'),
       value: connection.grantedScopes.length > 0
-        ? `${connection.grantedScopes.length} scopes`
-        : 'None reported',
+        ? t('card.scopes', { count: connection.grantedScopes.length })
+        : t('card.noneReported'),
     },
     {
-      label: 'Included resources',
-      value: `${connection.syncedResourceCount} of ${connection.resourceCount} on`,
+      label: t('card.includedResources'),
+      value: t('card.resourceCount', { synced: connection.syncedResourceCount, total: connection.resourceCount }),
     },
   ]
 
@@ -119,11 +119,11 @@ export const ConnectionCard = ({
                 tone={STATUS_TONE[connection.status]}
                 uppercase={false}
               >
-                {STATUS_LABEL[connection.status]}
+                {t(`card.status.${CONNECTION_STATUS_KEYS[connection.status]}`)}
               </Pill>
             </div>
             <div className="mt-1 truncate text-xs text-[color:var(--tx3)]">
-              {connection.externalUserId} · team {connection.externalTenantId}
+              {connection.externalUserId} · {t('card.team', { id: connection.externalTenantId })}
             </div>
           </div>
         ) : null}
@@ -134,7 +134,7 @@ export const ConnectionCard = ({
               onClick={() => navigate(`/mail/gmail/${encodeURIComponent(connection.id)}`)}
               type="button"
             >
-              Open mail
+              {t('card.openMail')}
             </button>
           ) : null}
           <button
@@ -143,7 +143,7 @@ export const ConnectionCard = ({
             onClick={() => resync.mutate(connection.id)}
             type="button"
           >
-            {resync.isPending ? 'Resyncing…' : 'Resync'}
+            {resync.isPending ? t('card.resyncing') : t('card.resync')}
           </button>
           <button
             className="admin-button admin-button-secondary admin-button-danger"
@@ -151,7 +151,7 @@ export const ConnectionCard = ({
             onClick={() => setPendingAction('disconnect')}
             type="button"
           >
-            Disconnect
+            {t('card.disconnect')}
           </button>
           <button
             className="admin-button admin-button-secondary admin-button-danger"
@@ -159,7 +159,7 @@ export const ConnectionCard = ({
             onClick={() => setPendingAction('delete')}
             type="button"
           >
-            Delete imported data
+            {t('card.deleteImported')}
           </button>
         </div>
       </div>
@@ -196,20 +196,20 @@ export const ConnectionCard = ({
         onClick={() => setExpanded((value) => !value)}
         type="button"
       >
-        {expanded ? 'Hide channels & labels' : 'Manage channels & labels'}
+        {expanded ? t('card.hideChannels') : t('card.manageChannels')}
       </button>
 
       {expanded ? (
         <div className="mt-2">
           <QueryState
-            emptyLabel="No resources discovered yet. Run a resync after the initial import completes."
-            errorLabel="Could not load resources."
+            emptyLabel={t('card.resourcesEmpty')}
+            errorLabel={t('card.resourcesError')}
             isEmpty={(detail.data?.resources.length ?? 0) === 0}
-            loadingLabel="Loading resources…"
+            loadingLabel={t('card.resourcesLoading')}
             query={detail}
           >
             {() => (
-              <RowList label={`${providerLabel} resources`}>
+              <RowList label={t('card.resourcesLabel', { provider: providerLabel })}>
                 {(detail.data?.resources ?? []).map((resource) => (
                   <Row
                     key={resource.id}
@@ -222,7 +222,7 @@ export const ConnectionCard = ({
                       <Switch
                         checked={resource.syncEnabled}
                         disabled={updateResources.isPending || !resource.userHasAccess}
-                        label={`Include ${resource.name ?? resource.externalId}`}
+                        label={t('card.includeResource', { resource: resource.name ?? resource.externalId })}
                         onChange={(next) =>
                           updateResources.mutate({
                             id: connection.id,
@@ -241,13 +241,13 @@ export const ConnectionCard = ({
       <ConfirmDialog
         body={
           pendingAction === 'disconnect'
-            ? `${providerLabel} stops syncing until you reconnect it.`
+            ? t('card.disconnectBody', { provider: providerLabel })
             : pendingAction === 'delete'
-              ? 'Everything imported from this account is permanently removed.'
+              ? t('card.deleteBody')
               : undefined
         }
         confirmLabel={
-          pendingAction === 'disconnect' ? 'Disconnect' : 'Delete imported data'
+          pendingAction === 'disconnect' ? t('card.disconnect') : t('card.deleteImported')
         }
         destructive
         onCancel={() => setPendingAction(null)}
@@ -259,8 +259,8 @@ export const ConnectionCard = ({
         open={pendingAction !== null}
         title={
           pendingAction === 'disconnect'
-            ? `Disconnect ${providerLabel}?`
-            : `Delete imported data?`
+            ? t('card.disconnectTitle', { provider: providerLabel })
+            : t('card.deleteTitle')
         }
       />
     </Card>

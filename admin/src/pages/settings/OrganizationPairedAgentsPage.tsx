@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 
 import { PairedAgentsTable } from '../../components/features/paired-agents/PairedAgentsTable'
 import { FormError } from '../../components/shared/FormActions'
@@ -37,6 +38,7 @@ const orgPairedAgentsListStore = createListPageStore()
  * needs to end somebody's credential, not to tell two of them apart.
  */
 const OrganizationPairedAgentsBody = () => {
+  const { t } = useTranslation('settingsConnections')
   const navigate = useNavigate()
   // A revoke or a switch that silently failed would leave an owner believing
   // they had ended access they had not, which is the one outcome this surface
@@ -73,7 +75,7 @@ const OrganizationPairedAgentsBody = () => {
     disabled: writeSetting.isPending,
     id: 'allow-pairing',
     kind: 'toggle',
-    label: 'Allow pairing',
+    label: t('pairedAgents.allowPairing'),
     onChange: (checked) => {
       setActionError(null)
       writeSetting.mutate({
@@ -88,7 +90,7 @@ const OrganizationPairedAgentsBody = () => {
           setActionError(
             error instanceof Error
               ? error.message
-              : 'That setting could not be saved. Nothing changed.',
+              : t('pairedAgents.saveFailed'),
           ),
       })
     },
@@ -98,12 +100,12 @@ const OrganizationPairedAgentsBody = () => {
   return (
     <SettingsPanel
       actions={actions}
-      eyebrow="Organisation"
+      eyebrow={t('pairedAgents.organisation')}
       footer={
         <PaginationFooter
           canNext={page < totalPages - 1}
           canPrevious={page > 0}
-          label={rows.length === 0 ? 'Nothing paired' : `${rangeStart}–${rangeEnd} of ${rows.length}`}
+          label={rows.length === 0 ? t('pairedAgents.nothingPaired') : t('pairedAgents.range', { start: rangeStart, end: rangeEnd, total: rows.length })}
           onPageChange={setRequestedPage}
           onPageSizeChange={(next) => {
             setPageSize(next)
@@ -116,22 +118,20 @@ const OrganizationPairedAgentsBody = () => {
       }
       subtitle={
         <p className="max-w-3xl text-sm text-[color:var(--tx3)]">
-          Pairing lets a member connect an outside agent — Claude Code, Codex, any MCP client —
-          to their own account, which the agent then works as for ninety days.{' '}
+          {t('pairedAgents.description')}{' '}
           {allowed
-            ? 'Members may pair outside agents today.'
-            : 'Nobody can complete a new pairing. Credentials already issued keep working until '
-              + 'they are revoked or expire — revoke them below if that is not what you want.'}
+            ? t('pairedAgents.allowed')
+            : t('pairedAgents.blocked')}
         </p>
       }
-      title="Paired agents"
+      title={t('pairedAgents.title')}
     >
       <div className="grid gap-3">
         <FormError>{actionError}</FormError>
 
         <PairedAgentsTable
           credentials={pageRows}
-          emptyMessage="Nothing paired. No member of this organisation has paired an outside agent."
+          emptyMessage={t('pairedAgents.empty')}
           isLoading={credentials.isPending}
           onOpen={(credentialId) =>
             void navigate(`/settings/organization/paired-agents/${credentialId}`)}
@@ -142,7 +142,7 @@ const OrganizationPairedAgentsBody = () => {
                 setActionError(
                   error instanceof Error
                     ? error.message
-                    : 'That credential could not be revoked. It is still live.',
+                    : t('pairedAgents.revokeFailed'),
                 ),
             })
           }}
