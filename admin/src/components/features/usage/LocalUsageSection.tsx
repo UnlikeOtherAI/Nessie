@@ -11,7 +11,7 @@ import { TabBar } from '../../primitives/TabBar'
 import { DataTable, type DataTableColumn } from '../../shared/DataTable'
 import { Section } from '../../shared/PageBody'
 import { QueryState } from '../../shared/QueryState'
-import { formatTokens, formatUsd } from './usage-format'
+import { formatEstimate, formatTokens, formatUsd } from './usage-format'
 
 const USAGE_BY: readonly LocalUsageBy[] = ['team', 'agent', 'person']
 const USAGE_PERIODS: readonly LocalUsagePeriod[] = ['week', 'month', 'year']
@@ -101,19 +101,28 @@ export const LocalUsageSection = ({ enabled }: { enabled: boolean }) => {
     {
       header: by === 'team' ? 'Team' : by === 'agent' ? 'Agent' : 'Person',
       key: 'name',
-      render: (row) => <NameCell by={by} row={row} />,
+      render: (row) => (
+        <>
+          <NameCell by={by} row={row} />
+          {/* The Tokens column is dropped on a phone; its figure moves here. */}
+          <span className="mt-0.5 block text-xs text-[color:var(--tx3)] sm:hidden">
+            {formatTokens(row.totalTokens)} tokens
+          </span>
+        </>
+      ),
     },
     {
       align: 'right',
       header: 'Tokens',
       key: 'tokens',
       render: (row) => formatTokens(row.totalTokens),
+      secondary: true,
     },
     {
       align: 'right',
       header: 'Estimated cost',
       key: 'cost',
-      render: (row) => formatUsd(row.estimatedCost),
+      render: formatEstimate,
     },
   ]
 

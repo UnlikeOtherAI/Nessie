@@ -7,6 +7,7 @@ import { recomputeTokenLedgerCosts } from '@nessie/runtime'
 import { parseOrganizationId, type AuthorizedActionContext } from '@nessie/schemas'
 
 import { getLocalUsage } from '../src/services/local-usage.js'
+import { getTokenUsageSummary } from '../src/services/token-ledger.js'
 import {
   modelServicePricingNeeded,
   writeModelServicePrices,
@@ -263,6 +264,28 @@ runDatabaseTest('published prices seed the estimate, leave owner prices alone, a
       deletePricingProfile(prisma, publishedRow.id, fixture.organizationId, actorContext),
       (error: unknown) => error instanceof PricingProfileError && error.code === 'PRICING_PROFILE_PUBLISHED',
     )
+  } finally {
+    await cleanup(prisma, fixture)
+    await prisma.$disconnect()
+  }
+})
+
+runDatabaseTest('Telemetry counts unpriced tokens per group, never a personal plan', async () => {
+  const prisma = new PrismaClient()
+  const fixture = await seed(prisma)
+  try {
+    const summary = await getTokenUsageSummary(prisma, fixture.organizationId, { groupBy: 'agentId' })
+    // Hidden A's 300 tokens have no price; the researcher's personal-plan 50
+    // have no estimate by design and are not "unpriced".
+    assert.equal(summary.totalUnpricedTokens, 300)
+    const unpriced = summary.breakdowns.filter((group) => group.unpricedTokens > 0)
+    assert.equal(unpriced.length, 1)
+    assert.equal(unpriced[0]?.unpricedTokens, 300)
+    assert.equal(unpriced[0]?.totalTokens, 300)
+    assert.equal(unpriced[0]?.estimatedCost, 0)
+    const researcher = summary.breakdowns.find((group) => group.key === fixture.agentIds.researcher)
+    assert.equal(researcher?.unpricedTokens, 0)
+    assert.equal(researcher?.totalTokens, 10_050)
   } finally {
     await cleanup(prisma, fixture)
     await prisma.$disconnect()

@@ -187,7 +187,7 @@ const BudgetForm = ({
 
       {capped ? (
         <>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid items-start gap-3 sm:grid-cols-2">
             <FormField label="Period">
               <Select onChange={(event) => setPeriod(event.target.value as BudgetPeriod)} value={period}>
                 {(['weekly', 'monthly', 'yearly'] as const).map((value) => (

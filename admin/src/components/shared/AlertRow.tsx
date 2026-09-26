@@ -40,13 +40,19 @@ type AlertRowProps = {
 
 const BUDGET_PERIOD_PHRASE = { monthly: 'this month', weekly: 'this week', yearly: 'this year' } as const
 
+// A team or project reads with its kind ("The Design team") unless its name
+// already ends in it: a team called "Default Team" is not "the Default Team
+// team".
+const namedScope = (name: string, kind: 'project' | 'team'): string =>
+  new RegExp(`\\b${kind}$`, 'i').test(name.trim()) ? name : `The ${name} ${kind}`
+
 // Which budget, what happened, and when. The scope is named by its current
 // name; a budget whose scope is gone still reads as a budget of its kind.
 const describeBudgetAlert = (budget: NonNullable<UserAlertRecord['budgetAlert']>): string => {
   const scope = budget.scopeType === 'organization'
     ? budget.scopeName ?? 'The organisation'
     : budget.scopeName
-      ? `The ${budget.scopeName} ${budget.scopeType}`
+      ? namedScope(budget.scopeName, budget.scopeType)
       : `A ${budget.scopeType}`
   const period = BUDGET_PERIOD_PHRASE[budget.period]
   if (budget.kind === 'blocked') {

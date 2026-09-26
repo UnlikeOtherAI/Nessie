@@ -62,50 +62,55 @@ export const BudgetsSection = ({ budgets, onEdit }: BudgetsSectionProps) => {
           <RowList label="Budgets">
             {rows.map((budget) => {
               const standing = budgetStanding(budget)
+              const actions = (
+                <>
+                  <button
+                    className="admin-button admin-button-secondary admin-button-compact"
+                    onClick={() => onEdit(budget)}
+                    type="button"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    className="admin-button admin-button-secondary admin-button-compact"
+                    disabled={remove.isPending}
+                    onClick={() => setPendingDelete(budget)}
+                    type="button"
+                  >
+                    Delete
+                  </button>
+                </>
+              )
+              // The rule is sentences, so it is the row's body rather than
+              // its one-line subtitle, which would cut it off on a phone.
+              // There the buttons move under it: beside the pill they left
+              // the sentences a third of the row.
               return (
                 <Row
                   key={`${budget.scopeType}:${budget.scopeId}`}
-                  subtitle={(
-                    <span className="grid gap-0.5">
-                      <span>{describeBudgetRule(budget)}</span>
-                      {budget.mode === 'off' || budget.mode === 'unlimited' ? null : (
-                        <span>{describeBudgetSpend(budget)}</span>
-                      )}
-                      <span>{describeBudgetStorage(budget)}</span>
-                    </span>
-                  )}
-                  title={(
-                    <span className="flex flex-wrap items-baseline gap-x-2">
-                      <span>{budgetScopeTitle(budget)}</span>
-                      <span className="text-xs font-normal text-[color:var(--tx3)]">
-                        {BUDGET_SCOPE_LABEL[budget.scopeType]} · {BUDGET_MODE_LABEL[budget.mode]}
-                        {budget.mode === 'off' || budget.mode === 'unlimited'
-                          ? ''
-                          : ` · ${BUDGET_PERIOD_LABEL[budget.period]}`}
-                      </span>
-                    </span>
-                  )}
+                  title={budgetScopeTitle(budget)}
                   trailing={(
                     <span className="flex items-center gap-2">
                       <Pill size="sm" tone={standing.tone} uppercase={false}>{standing.label}</Pill>
-                      <button
-                        className="admin-button admin-button-secondary admin-button-compact"
-                        onClick={() => onEdit(budget)}
-                        type="button"
-                      >
-                        Edit
-                      </button>
-                      <button
-                        className="admin-button admin-button-secondary admin-button-compact"
-                        disabled={remove.isPending}
-                        onClick={() => setPendingDelete(budget)}
-                        type="button"
-                      >
-                        Delete
-                      </button>
+                      <span className="hidden items-center gap-2 sm:flex">{actions}</span>
                     </span>
                   )}
-                />
+                >
+                  <span className="mt-0.5 grid gap-0.5 text-xs text-[color:var(--tx3)]">
+                    <span>
+                      {BUDGET_SCOPE_LABEL[budget.scopeType]} · {BUDGET_MODE_LABEL[budget.mode]}
+                      {budget.mode === 'off' || budget.mode === 'unlimited'
+                        ? ''
+                        : ` · ${BUDGET_PERIOD_LABEL[budget.period]}`}
+                    </span>
+                    <span>{describeBudgetRule(budget)}</span>
+                    {budget.mode === 'off' || budget.mode === 'unlimited' ? null : (
+                      <span>{describeBudgetSpend(budget)}</span>
+                    )}
+                    <span>{describeBudgetStorage(budget)}</span>
+                  </span>
+                  <span className="mt-2 flex gap-2 sm:hidden">{actions}</span>
+                </Row>
               )
             })}
           </RowList>

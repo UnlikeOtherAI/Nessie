@@ -51,13 +51,21 @@ const ROLE_LABEL: Record<string, string> = {
   viewer: 'Viewers',
 }
 const ROLES = ['*', 'owner', 'admin', 'member', 'viewer'] as const
+// The same roles inside a sentence ("Applies to every role").
+const ROLE_PHRASE: Record<string, string> = {
+  '*': 'every role',
+  admin: 'admins',
+  member: 'members',
+  owner: 'owners',
+  viewer: 'viewers',
+}
 
-const describeBindings = (rule: PolicyRule): string => {
+const bindingPhrase = (rule: PolicyRule): string => {
   const roles = rule.bindings.map((binding) =>
     binding.actorType === 'role'
-      ? ROLE_LABEL[binding.actorId] ?? binding.actorId
+      ? ROLE_PHRASE[binding.actorId] ?? binding.actorId
       : `${binding.actorType} ${binding.actorId}`)
-  return roles.length === 0 ? 'Applies to nobody' : `Applies to ${roles.join(', ')}`
+  return roles.length === 0 ? 'nobody' : roles.join(', ')
 }
 
 const describeScope = (rule: PolicyRule): string =>
@@ -206,7 +214,6 @@ export const PolicyPage = () => {
                     {rows.items.map((rule) => (
                       <Row
                         key={rule.id}
-                        subtitle={`${describeBindings(rule)} across ${describeScope(rule)} · priority ${rule.priority}`}
                         title={
                           <span className="flex flex-wrap items-center gap-2">
                             <Pill radius="chip" size="sm" tone={rule.effect === 'allow' ? 'success' : 'danger'}>
@@ -225,7 +232,7 @@ export const PolicyPage = () => {
                             <span className="text-xs text-[color:var(--tx3)]">Cannot be deleted</span>
                           ) : (
                             <button
-                              className="text-xs text-[color:var(--danger-text)] hover:text-[color:var(--danger)]"
+                              className="admin-button admin-button-secondary admin-button-compact admin-button-danger"
                               onClick={() => setPendingDeleteId(rule.id)}
                               type="button"
                             >
@@ -233,7 +240,12 @@ export const PolicyPage = () => {
                             </button>
                           )
                         }
-                      />
+                      >
+                        {/* A sentence, so it wraps on a phone rather than being cut off. */}
+                        <span className="mt-0.5 block text-xs text-[color:var(--tx3)]">
+                          Applies to {bindingPhrase(rule)} across {describeScope(rule)} · priority {rule.priority}
+                        </span>
+                      </Row>
                     ))}
                   </RowList>
                   <PaginationFooter
@@ -256,7 +268,7 @@ export const PolicyPage = () => {
         <ConfirmDialog
           body={
             pendingDeleteRule
-              ? `${pendingDeleteRule.resourceType}.${pendingDeleteRule.action} for ${describeBindings(pendingDeleteRule).replace('Applies to ', '').toLowerCase()} will stop applying immediately.`
+              ? `${pendingDeleteRule.resourceType}.${pendingDeleteRule.action} for ${bindingPhrase(pendingDeleteRule)} will stop applying immediately.`
                 + (pendingDeleteRule.defaultRule === 'restored'
                   ? ' Every organisation keeps this rule, so it comes back with the next update.'
                   : '')

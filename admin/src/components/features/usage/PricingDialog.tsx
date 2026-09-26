@@ -76,7 +76,7 @@ const PricingForm = ({ onClose, replacing }: Omit<PricingDialogProps, 'open' | '
         Your price wins over the one the model service publishes, from now on. Saving a price for
         the same model again replaces it.
       </p>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid items-start gap-3 sm:grid-cols-2">
         <FormField help="As the ledger records it, such as openai." label="Provider" required>
           <Input mono onChange={(event) => setProvider(event.target.value)} value={provider} />
         </FormField>
