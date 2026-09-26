@@ -181,7 +181,7 @@ test('a project section switch replaces and reconciles the view in place', async
   const { act, createElement: h, useRef, useState } = harness.react
   const { createMemoryRouter, RouterProvider } = await import('react-router-dom')
 
-  // The seven section routes render the same element, so React reconciles one
+  // The section routes render the same element, so React reconciles one
   // ProjectView across them: the switch swaps the section, it does not remount
   // the page. This stands in for that shape.
   let mounts = 0
@@ -196,7 +196,7 @@ test('a project section switch replaces and reconciles the view in place', async
     bump = () => setCount((value) => value + 1)
     return h('p', null, String(count))
   }
-  const sections = ['', '/board', '/backlog', '/insights', '/docs', '/executors', '/settings']
+  const sections = ['', '/board', '/backlog', '/insights', '/docs', '/dashboards', '/settings']
   const router = createMemoryRouter(
     [
       { path: '/projects', element: h('p', null, 'Projects') },
@@ -214,7 +214,7 @@ test('a project section switch replaces and reconciles the view in place', async
       await act(async () => { await router.navigate(`/projects/p1${section}`, { replace: true }) })
     }
     assert.equal(router.state.location.pathname, '/projects/p1/settings')
-    // One mount across all seven sections, and its state survived every switch.
+    // One mount across every section, and its state survived every switch.
     assert.equal(mounts, 1)
 
     // Six section switches, and Back leaves the project rather than walking them.
@@ -375,7 +375,9 @@ test('every tab host resolves its tab through the one hook', () => {
     ['../src/pages/AgentDesignerPage.tsx', 'designerMode'],
     ['../src/pages/AgentDesignerPage.tsx', 'designerSection'],
     ['../src/components/features/projects/kanban/TaskDialog.tsx', 'taskTab'],
-    ['../src/components/shared/ChannelSettingsDialog.tsx', 'channelSettingsTab'],
+    // A conversation's Details: `?section=` for four of its sections; People
+    // is its own kept route and is chosen by a replacing navigation beside it.
+    ['../src/components/features/channels/details/useDetailsSection.ts', 'section'],
     ['../src/components/features/triggers/useTriggersPageState.ts', 'status'],
     ['../src/components/features/agents/AgentDetailTabs.tsx', 'agentTab'],
     ['../src/components/features/agents/AgentsList.tsx', 'scope'],

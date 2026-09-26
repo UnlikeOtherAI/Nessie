@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useBindAgent, useCloneAgent, useUnbindAgent } from '../../../../facades/agents/hooks'
+import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import type {
   AgentRecord,
   ChannelRecord,
@@ -66,7 +67,7 @@ export const DetailsAgents = ({
         placeholder="Search agents"
         value={search}
       />
-      <FormError>{refusal instanceof Error ? refusal.message : undefined}</FormError>
+      <FormError>{refusal ? formErrorMessage(refusal, 'That change to the agents could not be made.') : undefined}</FormError>
 
       <div className="grid gap-0.5">
         <div className={sectionHeadingClass}>In this channel</div>

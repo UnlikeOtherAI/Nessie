@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useAddChannelMember, useRemoveChannelMember } from '../../../../facades/channels/hooks'
+import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import type { ChannelRecord, UserRecord } from '../../../../lib/api-client'
 import { AvailableUserRow, CurrentUserRow } from '../../../shared/channel-members/MemberUserRow'
 import { useUserMemberFilters } from '../../../shared/channel-members/useMemberFilters'
@@ -49,7 +50,7 @@ export const DetailsPeople = ({ channel, channelUsers, currentUserId }: DetailsP
         value={search}
       />
       <FormError>
-        {removeMember.error instanceof Error ? removeMember.error.message : undefined}
+        {removeMember.error ? formErrorMessage(removeMember.error, 'That person could not be removed.') : undefined}
       </FormError>
       <div className="grid gap-0.5">
         {filteredUsers.map((person) => (
@@ -108,7 +109,9 @@ export const DetailsAddPeople = ({ allUsers, channel, channelUsers, currentUserI
         value={search}
       />
       <p className="text-xs text-[color:var(--tx3)]">People already in this conversation are not shown.</p>
-      <FormError>{addMember.error instanceof Error ? addMember.error.message : undefined}</FormError>
+      <FormError>
+        {addMember.error ? formErrorMessage(addMember.error, 'That person could not be added.') : undefined}
+      </FormError>
       <div className="grid gap-0.5">
         {availableUsers.map((person) => (
           <AvailableUserRow

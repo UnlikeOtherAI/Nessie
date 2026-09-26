@@ -42,6 +42,13 @@ export const ProjectPeopleSection = ({ canModify, project }: ProjectPeopleSectio
   const addMember = useAddProjectMember()
   const removeMember = useRemoveProjectMember()
   const [search, setSearch] = useState('')
+  // A refused add or remove (a team-mirrored project, a person who is no
+  // longer in the organisation) is said here, in the page's words.
+  const [refusal, setRefusal] = useState<string | null>(null)
+  const onRefused = {
+    onError: (cause: unknown) => setRefusal(projectChangeRefusal(cause)),
+    onSuccess: () => setRefusal(null),
+  }
   const memberUsers: MemberUser[] = members.map((member) => ({
     displayName: member.displayName,
     email: member.email,
@@ -52,7 +59,6 @@ export const ProjectPeopleSection = ({ canModify, project }: ProjectPeopleSectio
     members: memberUsers,
     search,
   })
-  const mutationError = addMember.error ?? removeMember.error
 
   return (
     <Section
@@ -65,7 +71,7 @@ export const ProjectPeopleSection = ({ canModify, project }: ProjectPeopleSectio
         placeholder="Search by name or email"
         value={search}
       />
-      <FormError>{mutationError ? projectChangeRefusal(mutationError) : undefined}</FormError>
+      <FormError>{refusal ?? undefined}</FormError>
 
       <div className="grid gap-0.5" aria-label="In this project" role="group">
         {filteredUsers.map((user) => (
@@ -73,7 +79,7 @@ export const ProjectPeopleSection = ({ canModify, project }: ProjectPeopleSectio
             canRemove={canModify}
             currentUserId={me?.user.id ?? ''}
             key={user.id}
-            onRemove={(userId) => removeMember.mutate({ projectId: project.id, userId })}
+            onRemove={(userId) => removeMember.mutate({ projectId: project.id, userId }, onRefused)}
             removeLabel="Remove from project"
             removePending={removeMember.isPending}
             user={user}
@@ -91,7 +97,7 @@ export const ProjectPeopleSection = ({ canModify, project }: ProjectPeopleSectio
             <AvailableUserRow
               addPending={addMember.isPending}
               key={user.id}
-              onAdd={(userId) => addMember.mutate({ projectId: project.id, userId })}
+              onAdd={(userId) => addMember.mutate({ projectId: project.id, userId }, onRefused)}
               user={user}
             />
           ))}

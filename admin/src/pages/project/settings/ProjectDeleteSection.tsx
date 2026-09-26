@@ -77,15 +77,17 @@ export const ProjectDeleteSection = ({ canModify, project }: ProjectDeleteSectio
           </button>
         </div>
       </Section>
+      {/* The same question and consequence the sidebar's confirm asked, word
+          for word (admin/test/confirm-dialog.test.ts). */}
       <ConfirmDialog
-        body="Its boards, tickets and channels go with it, for everyone in it."
-        confirmLabel="Delete project"
+        body="This cannot be undone."
+        confirmLabel="Delete"
         destructive
         onCancel={() => setConfirming(false)}
         onConfirm={runDelete}
         open={confirming}
         pending={deleteProject.isPending}
-        title={`Delete “${project.name}”?`}
+        title={`Delete project "${project.name}"?`}
       />
     </div>
   )
