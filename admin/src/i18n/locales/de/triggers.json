@@ -181,5 +181,87 @@
       "cancelled": "abgebrochen",
       "blocked": "blockiert"
     }
+  },
+  "fields": {
+    "scheduleMode": "Zeitplanmodus",
+    "oneOff": "Einmalig",
+    "cron": "Cron",
+    "runAt": "Ausführen um",
+    "cronExpression": "Cron-Ausdruck",
+    "timezone": "Zeitzone",
+    "rollingHelp": "Wenn ein Lauf nichts Neues meldet, bearbeite die vorherige Nachricht, statt eine neue zu posten. Geeignet für Überwachungsrunden, nicht für Auslöser, die bei jedem Lauf neue Inhalte veröffentlichen.",
+    "everyNMinutes": "Alle N Minuten",
+    "firstRun": "Erster Lauf",
+    "stopAfter": "Stoppen nach",
+    "stopAfterHelp": "Optional. Leer lassen, damit der Auslöser bis zur Pausierung läuft. Danach löst er nicht mehr aus und wird als pausiert angezeigt; verlängere den Zeitraum, um ihn fortzusetzen.",
+    "sharedEndpoint": "Gemeinsamer Endpunkt",
+    "authHeader": "Autorisierungs-Header",
+    "alternateHeader": "Alternativer Header",
+    "keyGeneratedAfterCreate": "Wird nach dem Erstellen automatisch generiert",
+    "saveToGenerateKey": "Speichere diesen Auslöser, um einen API-Schlüssel zu erzeugen",
+    "webhookHelp": "Nessie leitet jeden Webhook-Aufruf über diesen einen Endpunkt und erkennt anhand des API-Schlüssels, welcher Auslöser starten soll.",
+    "eventNames": "Ereignisnamen",
+    "eventFilterJson": "Ereignisfilter als JSON",
+    "presets": {
+      "hourly": "Stündlich",
+      "daily": "Täglich 9:00",
+      "weekdays": "Werktags 9:00",
+      "weekly": "Wöchentlich Mo 9:00",
+      "monthly": "Monatlich am 1. um 9:00"
+    }
+  },
+  "meta": {
+    "bindAgentChannel": "Binde diesen Agenten zuerst an einen Kanal",
+    "triggerName": "Name des Auslösers",
+    "nameExample": "z. B. tägliche Pipeline-Prüfung",
+    "targetKind": "Zielart",
+    "agent": "Agent",
+    "workflow": "Workflow",
+    "agentId": "Agent {{id}}",
+    "workflowId": "Workflow {{id}}",
+    "unknown": "Unbekannt",
+    "channel": "Kanal",
+    "noAgents": "Keine Agenten verfügbar",
+    "noWorkflows": "Keine Workflow-Installationen verfügbar",
+    "addAgentToPublicChannel": "Füge diesen Agenten zuerst einem öffentlichen Projektkanal hinzu",
+    "documentChannelHint": "Es werden nur öffentliche Projektkanäle angezeigt: Der Agent prüft jede Änderung hier in einem Thread. Deshalb müssen alle, die den Kanal lesen können, auch die überwachten Dokumente lesen können.",
+    "ticketChannelHint": "Es werden nur öffentliche Projektkanäle angezeigt: Jedes Ticket erhält hier einen eigenen Arbeitsthread, und alle, die ein Ticket lesen können, müssen es auch öffnen können."
+  },
+  "errors": {
+    "nameRequired": "Der Name des Auslösers ist erforderlich.",
+    "cronRequired": "Ein Cron-Ausdruck ist erforderlich.",
+    "oneOffTimeRequired": "Wähle Datum und Uhrzeit für den einmaligen Lauf.",
+    "intervalWholeMinutes": "Das Intervall muss eine ganze Anzahl Minuten sein.",
+    "eventNameRequired": "Füge mindestens einen Ereignisnamen hinzu.",
+    "eventFilterObject": "Der Ereignisfilter muss ein JSON-Objekt sein.",
+    "eventFilterJson": "Der Ereignisfilter muss gültiges JSON sein.",
+    "chooseAgent": "Wähle einen Agenten als Ziel.",
+    "chooseChannel": "Wähle einen Kanal für den Agentenauslöser.",
+    "chooseWorkflow": "Wähle einen Workflow als Ziel.",
+    "fixMarkedFields": "Korrigiere die markierten Felder unten.",
+    "saveFailed": "Der Auslöser konnte nicht gespeichert werden."
+  },
+  "editor": {
+    "editDescription": "Konfiguration: {{type}}",
+    "createDescription": "Wähle, was einen Agenten oder Workflow weckt und wie er laufen soll.",
+    "editTitle": "Auslöser bearbeiten",
+    "createTitle": "Auslöser erstellen",
+    "description": "Beschreibung",
+    "optional": "(optional)",
+    "notesPlaceholder": "Hinweise für Betreiber",
+    "disableTrigger": "Auslöser deaktivieren",
+    "enableTrigger": "Auslöser aktivieren",
+    "enabled": "Aktiviert",
+    "cancel": "Abbrechen",
+    "saving": "Wird gespeichert…",
+    "creating": "Wird erstellt…",
+    "saveChanges": "Änderungen speichern",
+    "createTrigger": "Auslöser erstellen"
+  },
+  "machineAccess": {
+    "ownerFallback": "die Person, die ihn eingerichtet hat",
+    "editWarning": "Beim Speichern wird der Maschinenzugriff von {{author}} pausiert, bis die Person ihn erneut bestätigt.",
+    "savedPaused": "Gespeichert. Der Maschinenzugriff von {{author}} ist bis zur erneuten Bestätigung pausiert; laufende Tickets warten darauf.",
+    "savedLive": "Gespeichert. Der Maschinenzugriff bleibt aktiv: Ein niedrigeres Limit braucht keine neue Bestätigung."
   }
 }

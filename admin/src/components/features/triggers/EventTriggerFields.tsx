@@ -1,4 +1,5 @@
 import type { Dispatch, SetStateAction } from 'react'
+import { useTranslation } from 'react-i18next'
 import { fieldLabelClass, type TriggerFormState } from './trigger-config'
 
 type EventTriggerFieldsProps = {
@@ -9,12 +10,14 @@ type EventTriggerFieldsProps = {
 export const EventTriggerFields = ({
   form,
   setForm,
-}: EventTriggerFieldsProps) => (
+}: EventTriggerFieldsProps) => {
+  const { t } = useTranslation('triggers')
+  return (
   <section className="rounded-xl border border-[color:var(--sep)] bg-[var(--scrim-weak)] p-4">
     <div className="grid gap-4">
       <div className="grid gap-1.5">
         <label className={fieldLabelClass} htmlFor="trigger-event-names">
-          Event names
+          {t('fields.eventNames')}
         </label>
         <textarea
           className="admin-input admin-input-compact admin-input-mono min-h-24"
@@ -32,7 +35,7 @@ export const EventTriggerFields = ({
 
       <div className="grid gap-1.5">
         <label className={fieldLabelClass} htmlFor="trigger-event-filter">
-          Event filter JSON
+          {t('fields.eventFilterJson')}
         </label>
         <textarea
           className="admin-input admin-input-compact admin-input-mono min-h-28"
@@ -49,4 +52,5 @@ export const EventTriggerFields = ({
       </div>
     </div>
   </section>
-)
+  )
+}

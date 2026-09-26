@@ -181,5 +181,87 @@
       "cancelled": "canceled",
       "blocked": "blocked"
     }
+  },
+  "fields": {
+    "scheduleMode": "Schedule mode",
+    "oneOff": "One-off",
+    "cron": "Cron",
+    "runAt": "Run at",
+    "cronExpression": "Cron expression",
+    "timezone": "Timezone",
+    "rollingHelp": "When a run reports nothing new, edit the previous message instead of posting a new one. Use this for monitoring sweeps, not for triggers that publish fresh content each run.",
+    "everyNMinutes": "Every N minutes",
+    "firstRun": "First run",
+    "stopAfter": "Stop after",
+    "stopAfterHelp": "Optional. Leave empty to run until you pause it. Past this time the trigger stops firing and shows as paused; extend it to resume.",
+    "sharedEndpoint": "Shared endpoint",
+    "authHeader": "Auth header",
+    "alternateHeader": "Alternate header",
+    "keyGeneratedAfterCreate": "Generated automatically after creation",
+    "saveToGenerateKey": "Save this trigger to generate an API key",
+    "webhookHelp": "Nessie routes every webhook call through this single endpoint and uses the trigger API key to identify which trigger should fire.",
+    "eventNames": "Event names",
+    "eventFilterJson": "Event filter JSON",
+    "presets": {
+      "hourly": "Hourly",
+      "daily": "Daily 9:00",
+      "weekdays": "Weekdays 9:00",
+      "weekly": "Weekly Mon 9:00",
+      "monthly": "Monthly 1st 9:00"
+    }
+  },
+  "meta": {
+    "bindAgentChannel": "Bind this agent to a channel first",
+    "triggerName": "Trigger name",
+    "nameExample": "e.g. Daily pipeline check",
+    "targetKind": "Target kind",
+    "agent": "Agent",
+    "workflow": "Workflow",
+    "agentId": "Agent {{id}}",
+    "workflowId": "Workflow {{id}}",
+    "unknown": "Unknown",
+    "channel": "Channel",
+    "noAgents": "No agents available",
+    "noWorkflows": "No workflow installations available",
+    "addAgentToPublicChannel": "Add this agent to a public project channel first",
+    "documentChannelHint": "Only public project channels are listed: the agent reviews each change in a thread here, so everyone who can read the channel has to be able to read the documents it watches.",
+    "ticketChannelHint": "Only public project channels are listed: every ticket gets its own work thread here, and everyone who can read a ticket has to be able to open it."
+  },
+  "errors": {
+    "nameRequired": "Trigger name is required.",
+    "cronRequired": "Cron expression is required.",
+    "oneOffTimeRequired": "Choose a date and time for the one-off schedule.",
+    "intervalWholeMinutes": "Interval must be a whole number of minutes.",
+    "eventNameRequired": "Add at least one event name.",
+    "eventFilterObject": "Event filter must be a JSON object.",
+    "eventFilterJson": "Event filter must be valid JSON.",
+    "chooseAgent": "Choose an agent target.",
+    "chooseChannel": "Choose a channel for the agent trigger.",
+    "chooseWorkflow": "Choose a workflow target.",
+    "fixMarkedFields": "Fix the fields marked below.",
+    "saveFailed": "Unable to save trigger."
+  },
+  "editor": {
+    "editDescription": "{{type}} configuration",
+    "createDescription": "Choose what wakes up an agent or workflow and how it should run.",
+    "editTitle": "Edit trigger",
+    "createTitle": "Create a trigger",
+    "description": "Description",
+    "optional": "(optional)",
+    "notesPlaceholder": "Notes for operators",
+    "disableTrigger": "Disable trigger",
+    "enableTrigger": "Enable trigger",
+    "enabled": "Enabled",
+    "cancel": "Cancel",
+    "saving": "Saving…",
+    "creating": "Creating…",
+    "saveChanges": "Save changes",
+    "createTrigger": "Create trigger"
+  },
+  "machineAccess": {
+    "ownerFallback": "the person who set it up",
+    "editWarning": "Saving pauses {{author}}’s machine access until they re-confirm.",
+    "savedPaused": "Saved. {{author}}’s machine access is paused until they confirm it again; tickets being worked wait for it.",
+    "savedLive": "Saved. Machine access stays on: lowering a limit needs no new confirmation."
   }
 }

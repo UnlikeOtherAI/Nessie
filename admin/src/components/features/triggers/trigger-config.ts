@@ -20,6 +20,7 @@ import {
   type TicketFormField,
   type TicketTriggerFormState,
 } from './ticket-trigger-form'
+import { triggerText } from './trigger-text'
 
 export type TriggerTargetKind = 'agent' | 'workflow'
 export type ScheduleMode = 'cron' | 'once'
@@ -254,15 +255,15 @@ export const getFormTriggerTypeLabel = (input: {
   scheduleMode?: ScheduleMode
   type: AgentTriggerRecord['type']
 }): string => {
-  if (input.type === 'manual') return 'Manual start'
+  if (input.type === 'manual') return triggerText('typeLabels.manual')
   if (input.type === 'scheduled') {
-    return input.scheduleMode === 'cron' ? 'Cron schedule' : 'One-off schedule'
+    return triggerText(input.scheduleMode === 'cron' ? 'typeLabels.cron' : 'typeLabels.oneOff')
   }
-  if (input.type === 'interval') return 'Repeating interval'
-  if (input.type === 'webhook') return 'Webhook'
-  if (input.type === 'ticket_changed') return 'Ticket change'
-  if (input.type === 'document_changed') return 'Document change'
-  return 'System event'
+  if (input.type === 'interval') return triggerText('typeLabels.interval')
+  if (input.type === 'webhook') return triggerText('typeLabels.webhook')
+  if (input.type === 'ticket_changed') return triggerText('typeLabels.ticketChanged')
+  if (input.type === 'document_changed') return triggerText('typeLabels.documentChanged')
+  return triggerText('typeLabels.event')
 }
 
 export type BuildSubmitResult =
@@ -280,7 +281,7 @@ export const buildSubmitPayload = (
 ): BuildSubmitResult => {
   const name = form.name.trim()
   if (!name) {
-    return { error: 'Trigger name is required.' }
+    return { error: triggerText('errors.nameRequired') }
   }
 
   const description = form.description.trim()
@@ -299,7 +300,7 @@ export const buildSubmitPayload = (
     if (mode === 'edit' && trigger?.type === 'scheduled') {
       if (form.scheduleMode === 'cron') {
         if (!form.cron.trim()) {
-          return { error: 'Cron expression is required.' }
+          return { error: triggerText('errors.cronRequired') }
         }
 
         return {
@@ -318,7 +319,7 @@ export const buildSubmitPayload = (
 
       const editNextRunAt = toIsoString(form.nextRunAt)
       if (!editNextRunAt) {
-        return { error: 'Choose a date and time for the one-off schedule.' }
+        return { error: triggerText('errors.oneOffTimeRequired') }
       }
 
       return {
@@ -333,7 +334,7 @@ export const buildSubmitPayload = (
 
     if (form.scheduleMode === 'cron') {
       if (!form.cron.trim()) {
-        return { error: 'Cron expression is required.' }
+        return { error: triggerText('errors.cronRequired') }
       }
 
       return {
@@ -352,7 +353,7 @@ export const buildSubmitPayload = (
 
     const nextRunAt = toIsoString(form.nextRunAt)
     if (!nextRunAt) {
-      return { error: 'Choose a date and time for the one-off schedule.' }
+      return { error: triggerText('errors.oneOffTimeRequired') }
     }
 
     return {
@@ -368,7 +369,7 @@ export const buildSubmitPayload = (
   if (form.triggerType === 'interval') {
     const intervalMinutes = Number.parseInt(form.intervalMinutes, 10)
     if (!Number.isFinite(intervalMinutes) || intervalMinutes <= 0) {
-      return { error: 'Interval must be a whole number of minutes.' }
+      return { error: triggerText('errors.intervalWholeMinutes') }
     }
 
     const nextRunAt = toIsoString(form.nextRunAt)
@@ -431,7 +432,7 @@ export const buildSubmitPayload = (
     .map((value) => value.trim())
     .filter(Boolean)
   if (events.length === 0) {
-    return { error: 'Add at least one event name.' }
+    return { error: triggerText('errors.eventNameRequired') }
   }
 
   let filter: Record<string, unknown> | undefined
@@ -440,11 +441,11 @@ export const buildSubmitPayload = (
     try {
       const parsed = JSON.parse(trimmedFilter) as unknown
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-        return { error: 'Event filter must be a JSON object.' }
+        return { error: triggerText('errors.eventFilterObject') }
       }
       filter = parsed as Record<string, unknown>
     } catch {
-      return { error: 'Event filter must be valid JSON.' }
+      return { error: triggerText('errors.eventFilterJson') }
     }
   }
 

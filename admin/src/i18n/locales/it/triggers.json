@@ -181,5 +181,87 @@
       "cancelled": "annullata",
       "blocked": "bloccata"
     }
+  },
+  "fields": {
+    "scheduleMode": "Modalità di pianificazione",
+    "oneOff": "Una sola volta",
+    "cron": "Cron",
+    "runAt": "Esegui alle",
+    "cronExpression": "Espressione Cron",
+    "timezone": "Fuso orario",
+    "rollingHelp": "Se un’esecuzione non segnala novità, modifica il messaggio precedente invece di pubblicarne uno nuovo. Usalo per i controlli periodici, non per i trigger che pubblicano nuovi contenuti a ogni esecuzione.",
+    "everyNMinutes": "Ogni N minuti",
+    "firstRun": "Prima esecuzione",
+    "stopAfter": "Interrompi dopo",
+    "stopAfterHelp": "Facoltativo. Lascia vuoto per continuare fino alla pausa. Dopo questa data il trigger smette di attivarsi e appare in pausa; prolunga la durata per riprenderlo.",
+    "sharedEndpoint": "Endpoint condiviso",
+    "authHeader": "Intestazione di autorizzazione",
+    "alternateHeader": "Intestazione alternativa",
+    "keyGeneratedAfterCreate": "Generata automaticamente dopo la creazione",
+    "saveToGenerateKey": "Salva questo trigger per generare una chiave API",
+    "webhookHelp": "Nessie instrada ogni chiamata webhook attraverso questo endpoint e usa la chiave API per identificare il trigger da attivare.",
+    "eventNames": "Nomi degli eventi",
+    "eventFilterJson": "Filtro eventi JSON",
+    "presets": {
+      "hourly": "Ogni ora",
+      "daily": "Ogni giorno alle 9:00",
+      "weekdays": "Nei giorni feriali alle 9:00",
+      "weekly": "Ogni lunedì alle 9:00",
+      "monthly": "Il 1° del mese alle 9:00"
+    }
+  },
+  "meta": {
+    "bindAgentChannel": "Collega prima questo agente a un canale",
+    "triggerName": "Nome del trigger",
+    "nameExample": "ad es. controllo quotidiano della pipeline",
+    "targetKind": "Tipo di destinazione",
+    "agent": "Agente",
+    "workflow": "Flusso di lavoro",
+    "agentId": "Agente {{id}}",
+    "workflowId": "Flusso di lavoro {{id}}",
+    "unknown": "Sconosciuto",
+    "channel": "Canale",
+    "noAgents": "Nessun agente disponibile",
+    "noWorkflows": "Nessun flusso di lavoro installato",
+    "addAgentToPublicChannel": "Aggiungi prima questo agente a un canale pubblico del progetto",
+    "documentChannelHint": "Sono elencati solo i canali pubblici del progetto: l’agente esamina ogni modifica in una discussione qui, quindi chi può leggere il canale deve poter leggere anche i documenti monitorati.",
+    "ticketChannelHint": "Sono elencati solo i canali pubblici del progetto: ogni ticket riceve una propria discussione di lavoro qui e chi può leggere un ticket deve anche poterlo aprire."
+  },
+  "errors": {
+    "nameRequired": "Il nome del trigger è obbligatorio.",
+    "cronRequired": "È richiesta un’espressione Cron.",
+    "oneOffTimeRequired": "Scegli data e ora per l’esecuzione singola.",
+    "intervalWholeMinutes": "L’intervallo deve essere un numero intero di minuti.",
+    "eventNameRequired": "Aggiungi almeno un nome di evento.",
+    "eventFilterObject": "Il filtro eventi deve essere un oggetto JSON.",
+    "eventFilterJson": "Il filtro eventi deve essere JSON valido.",
+    "chooseAgent": "Scegli un agente come destinazione.",
+    "chooseChannel": "Scegli un canale per il trigger dell’agente.",
+    "chooseWorkflow": "Scegli un flusso di lavoro come destinazione.",
+    "fixMarkedFields": "Correggi i campi contrassegnati qui sotto.",
+    "saveFailed": "Impossibile salvare il trigger."
+  },
+  "editor": {
+    "editDescription": "Configurazione: {{type}}",
+    "createDescription": "Scegli cosa attiva un agente o un flusso di lavoro e come deve essere eseguito.",
+    "editTitle": "Modifica trigger",
+    "createTitle": "Crea un trigger",
+    "description": "Descrizione",
+    "optional": "(facoltativo)",
+    "notesPlaceholder": "Note per gli operatori",
+    "disableTrigger": "Disattiva trigger",
+    "enableTrigger": "Attiva trigger",
+    "enabled": "Attivo",
+    "cancel": "Annulla",
+    "saving": "Salvataggio…",
+    "creating": "Creazione…",
+    "saveChanges": "Salva modifiche",
+    "createTrigger": "Crea trigger"
+  },
+  "machineAccess": {
+    "ownerFallback": "la persona che lo ha configurato",
+    "editWarning": "Il salvataggio mette in pausa l’accesso ai computer di {{author}} finché non lo conferma di nuovo.",
+    "savedPaused": "Salvato. L’accesso ai computer di {{author}} è in pausa finché non lo conferma di nuovo; i ticket in lavorazione restano in attesa.",
+    "savedLive": "Salvato. L’accesso ai computer resta attivo: abbassare un limite non richiede una nuova conferma."
   }
 }

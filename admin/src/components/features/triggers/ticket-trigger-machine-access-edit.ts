@@ -2,6 +2,7 @@ import { TicketChangedWorkConfigSchema, type AgentTriggerMachineAccessEffect } f
 
 import type { AgentTriggerRecord } from '../../../lib/api-client'
 import { buildTicketConfig, type TicketTriggerFormState } from './ticket-trigger-form'
+import { triggerText } from './trigger-text'
 
 /**
  * What saving a ticket trigger will do to the standing machine access it
@@ -70,11 +71,10 @@ export const ticketEditPausesMachineAccess = (stored: StoredTicketTrigger, form:
 
 /** Said above Save while the form would pause live machine access. */
 export const machineAccessEditWarning = (authorName: string): string =>
-  `Saving pauses ${authorName}’s machine access until they re-confirm.`
+  triggerText('machineAccess.editWarning', { author: authorName })
 
 /** Said once the save has landed, from what the server answered it did. */
 export const machineAccessSavedLine = (effect: AgentTriggerMachineAccessEffect): string =>
   effect.kind === 'suspended'
-    ? `Saved. ${effect.authorName}’s machine access is paused until they confirm it again; `
-      + 'tickets being worked wait for it.'
-    : 'Saved. Machine access stays on: lowering a limit needs no new confirmation.'
+    ? triggerText('machineAccess.savedPaused', { author: effect.authorName })
+    : triggerText('machineAccess.savedLive')

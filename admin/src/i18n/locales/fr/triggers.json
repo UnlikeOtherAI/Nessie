@@ -181,5 +181,87 @@
       "cancelled": "annulé",
       "blocked": "bloqué"
     }
+  },
+  "fields": {
+    "scheduleMode": "Mode de planification",
+    "oneOff": "Une seule fois",
+    "cron": "Cron",
+    "runAt": "Exécuter le",
+    "cronExpression": "Expression Cron",
+    "timezone": "Fuseau horaire",
+    "rollingHelp": "Si une exécution n’apporte rien de nouveau, modifiez le message précédent au lieu d’en publier un autre. À utiliser pour les vérifications régulières, pas pour les déclencheurs qui publient du contenu à chaque fois.",
+    "everyNMinutes": "Toutes les N minutes",
+    "firstRun": "Première exécution",
+    "stopAfter": "Arrêter après",
+    "stopAfterHelp": "Facultatif. Laissez vide pour continuer jusqu’à la mise en pause. Après cette date, le déclencheur cesse de s’activer et apparaît en pause ; prolongez-la pour reprendre.",
+    "sharedEndpoint": "Point de terminaison partagé",
+    "authHeader": "En-tête d’autorisation",
+    "alternateHeader": "Autre en-tête",
+    "keyGeneratedAfterCreate": "Générée automatiquement après la création",
+    "saveToGenerateKey": "Enregistrez ce déclencheur pour générer une clé API",
+    "webhookHelp": "Nessie dirige tous les appels webhook vers ce point de terminaison et utilise la clé API pour identifier le déclencheur à activer.",
+    "eventNames": "Noms des événements",
+    "eventFilterJson": "Filtre d’événements JSON",
+    "presets": {
+      "hourly": "Toutes les heures",
+      "daily": "Chaque jour à 9 h",
+      "weekdays": "En semaine à 9 h",
+      "weekly": "Chaque lundi à 9 h",
+      "monthly": "Le 1er du mois à 9 h"
+    }
+  },
+  "meta": {
+    "bindAgentChannel": "Associez d’abord cet agent à un canal",
+    "triggerName": "Nom du déclencheur",
+    "nameExample": "p. ex. contrôle quotidien du pipeline",
+    "targetKind": "Type de cible",
+    "agent": "Agent",
+    "workflow": "Flux de travail",
+    "agentId": "Agent {{id}}",
+    "workflowId": "Flux de travail {{id}}",
+    "unknown": "Inconnu",
+    "channel": "Canal",
+    "noAgents": "Aucun agent disponible",
+    "noWorkflows": "Aucun flux de travail installé",
+    "addAgentToPublicChannel": "Ajoutez d’abord cet agent à un canal public du projet",
+    "documentChannelHint": "Seuls les canaux publics du projet sont proposés : l’agent examine chaque modification dans un fil ici. Toute personne qui peut lire le canal doit donc aussi pouvoir lire les documents surveillés.",
+    "ticketChannelHint": "Seuls les canaux publics du projet sont proposés : chaque ticket a son propre fil de travail ici et toute personne qui peut lire un ticket doit aussi pouvoir l’ouvrir."
+  },
+  "errors": {
+    "nameRequired": "Le nom du déclencheur est obligatoire.",
+    "cronRequired": "Une expression Cron est obligatoire.",
+    "oneOffTimeRequired": "Choisissez une date et une heure pour cette exécution unique.",
+    "intervalWholeMinutes": "L’intervalle doit être un nombre entier de minutes.",
+    "eventNameRequired": "Ajoutez au moins un nom d’événement.",
+    "eventFilterObject": "Le filtre d’événements doit être un objet JSON.",
+    "eventFilterJson": "Le filtre d’événements doit être un JSON valide.",
+    "chooseAgent": "Choisissez un agent comme cible.",
+    "chooseChannel": "Choisissez un canal pour le déclencheur de l’agent.",
+    "chooseWorkflow": "Choisissez un flux de travail comme cible.",
+    "fixMarkedFields": "Corrigez les champs indiqués ci-dessous.",
+    "saveFailed": "Impossible d’enregistrer le déclencheur."
+  },
+  "editor": {
+    "editDescription": "Configuration : {{type}}",
+    "createDescription": "Choisissez ce qui déclenche un agent ou un flux de travail et comment il s’exécute.",
+    "editTitle": "Modifier le déclencheur",
+    "createTitle": "Créer un déclencheur",
+    "description": "Description",
+    "optional": "(facultatif)",
+    "notesPlaceholder": "Notes pour les responsables",
+    "disableTrigger": "Désactiver le déclencheur",
+    "enableTrigger": "Activer le déclencheur",
+    "enabled": "Activé",
+    "cancel": "Annuler",
+    "saving": "Enregistrement…",
+    "creating": "Création…",
+    "saveChanges": "Enregistrer les modifications",
+    "createTrigger": "Créer le déclencheur"
+  },
+  "machineAccess": {
+    "ownerFallback": "la personne qui l’a configuré",
+    "editWarning": "L’enregistrement met en pause l’accès aux machines de {{author}} jusqu’à sa nouvelle confirmation.",
+    "savedPaused": "Enregistré. L’accès aux machines de {{author}} est en pause jusqu’à sa confirmation ; les tickets en cours l’attendent.",
+    "savedLive": "Enregistré. L’accès aux machines reste actif : réduire une limite ne demande pas de nouvelle confirmation."
   }
 }
