@@ -28,7 +28,7 @@ export const createSettingsSurfaces = (settingsRoot: string): Surface[] => [
   {
     depth: 1,
     // `tab` is Connected accounts' strip (`mail` · `chat` · `tickets` ·
-    // `browsers` · `ai`), `filter` Your computers' Mine · Shared with me,
+    // `browsers` · `ai` · `apps`), `filter` Your computers' Mine · Shared with me,
     // `status` Saved keys' Active · Revoked. `code` is Security's: a program's
     // own verification link carries it, and it opens the pairing dialog on the
     // decision before leaving the address. `connected`, `error` and `provider`
@@ -59,7 +59,8 @@ export const createSettingsSurfaces = (settingsRoot: string): Surface[] => [
     type: 'nested',
   },
   {
-    // One connected account, pushed from its tab of Connected accounts; a
+    // One account of any kind, addressed `<kind>:<id>` (`mailbox:…`,
+    // `comms:…`, `ai-plan:…`), pushed from its tab of Connected accounts; a
     // warm Back pops to that tab, and a cold link falls back to the page.
     depth: 2,
     identityOf: (match) => `connection:${match[1]}`,

@@ -9,6 +9,7 @@ import type {
   GoogleCapabilityId,
 } from '../../lib/api-client'
 import { commsKeys } from './keys'
+import { accountKeys } from '../accounts/keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
 
 /**
@@ -104,6 +105,7 @@ export const useUpdateCommsCapabilities = () => {
     onSuccess: (_data, input) => {
       void queryClient.invalidateQueries({ queryKey: commsKeys.connection(input.id) })
       void queryClient.invalidateQueries({ queryKey: commsKeys.connections })
+      void queryClient.invalidateQueries({ queryKey: accountKeys.all })
     },
   })
 }
@@ -120,6 +122,7 @@ export const useUpdateCommsResources = () => {
     onSuccess: (_data, input) => {
       void queryClient.invalidateQueries({ queryKey: commsKeys.connection(input.id) })
       void queryClient.invalidateQueries({ queryKey: commsKeys.connections })
+      void queryClient.invalidateQueries({ queryKey: accountKeys.all })
     },
   })
 }
@@ -144,6 +147,7 @@ export const useDisconnectCommsConnection = () => {
       apiClient.delete<void>(`/api/comms/connections/${id}`),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: commsKeys.connections })
+      void queryClient.invalidateQueries({ queryKey: accountKeys.all })
     },
   })
 }
@@ -157,6 +161,7 @@ export const useDeleteCommsData = () => {
     onSuccess: (_data, id) => {
       void queryClient.invalidateQueries({ queryKey: commsKeys.connection(id) })
       void queryClient.invalidateQueries({ queryKey: commsKeys.connections })
+      void queryClient.invalidateQueries({ queryKey: accountKeys.all })
     },
   })
 }

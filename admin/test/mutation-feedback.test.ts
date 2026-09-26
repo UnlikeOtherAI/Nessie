@@ -71,7 +71,6 @@ const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
   'components/features/knowledge/comments/useAnnotationActions.ts': REASON,
   'components/features/knowledge/notes/PageNotesLayer.tsx': REASON,
   'components/features/knowledge/useKnowledgeMutations.ts': REASON,
-  'components/features/mailbox-connections/MailboxAgentAccess.tsx': REASON,
   'components/features/workflow-tools/ToolReviewActions.tsx': REASON,
   'components/features/workflow-tools/ToolReviewBar.tsx': REASON,
   'components/features/workflows/DemonstrationDraftsColumn.tsx': REASON,
@@ -93,8 +92,6 @@ const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
   'pages/channels/useChannelTitleFavorite.ts': REASON,
   'pages/project/ProjectBacklogTab.tsx': REASON,
   'pages/project/ProjectBoardTab.tsx': REASON,
-  'pages/settings/connections/ConnectionCard.tsx': REASON,
-  'pages/settings/connections/SendAuthorizationSection.tsx': REASON,
 }
 
 type MutationFile = {
