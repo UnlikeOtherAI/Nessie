@@ -4,7 +4,7 @@ export const translationNamespaces = [
   'auth', 'search', 'knowledgeFinder', 'knowledgeContent', 'spreadsheet',
   'channels', 'agentConversations', 'agents', 'opsBudget', 'operations', 'billing', 'triggers',
   'mailConnections', 'workflows', 'taskSets', 'apps', 'browserCloud',
-  'workflowTools', 'settingsConnections',
+  'workflowTools', 'settingsConnections', 'deepWater',
 ] as const
 
 export type TranslationNamespace = (typeof translationNamespaces)[number]

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   DeepWaterBriefContextSchema,
   DeepWaterBriefTopicSchema,
@@ -57,6 +58,7 @@ export const ResearchBriefNewForm = ({
   onCreated: (runId: string) => void
   origin: DeepWaterBriefOriginRequest
 }) => {
+  const { t } = useTranslation('deepWater')
   const create = useCreateResearchBrief()
   const scope = useDeepWaterViewerScope()
   const viewerIsOwner = useIsOwner()
@@ -107,8 +109,8 @@ export const ResearchBriefNewForm = ({
   return (
     <div className="flex flex-col gap-4" data-testid="research-brief-new">
       <FormField
-        help="Ask the question you want answered. DeepWater’s research planner will reply with questions and a plan."
-        label="What do you want to research?"
+        help={t('newBrief.topicHelp')}
+        label={t('newBrief.topicLabel')}
         required
       >
         <Textarea
@@ -118,7 +120,7 @@ export const ResearchBriefNewForm = ({
           value={topic}
         />
       </FormField>
-      <FormField help="Optional: who it’s for, what you already know, or what to leave out." label="Background">
+      <FormField help={t('newBrief.backgroundHelp')} label={t('newBrief.backgroundLabel')}>
         <Textarea
           className="min-h-20"
           maxLength={50_000}
@@ -134,7 +136,7 @@ export const ResearchBriefNewForm = ({
           onClick={submit}
           type="button"
         >
-          {create.isPending ? 'Sending…' : 'Plan with DeepWater'}
+          {create.isPending ? t('common.sending') : t('newBrief.plan')}
         </button>
       </div>
     </div>

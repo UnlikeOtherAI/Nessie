@@ -1,6 +1,7 @@
 import type { DeepWaterBriefAnalysis, DeepWaterBriefDepth } from '@nessie/schemas'
+import { useTranslation } from 'react-i18next'
 import { SectionLabel } from '../../primitives/SectionLabel'
-import { COMPLEXITY_LABEL, depthLabel } from './research-presentation'
+import { complexityLabel, depthLabel } from './research-presentation'
 
 /**
  * The planner's read of the question: how it would go about it, how hard it
@@ -18,15 +19,16 @@ export const BriefAnalysisSummary = ({
   /** Null when the viewer cannot change the brief. */
   onUseSuggestedDepth: (() => void) | null
 }) => {
+  const { t } = useTranslation('deepWater')
   if (!analysis) return null
   const facts: Array<[string, string]> = [
-    ['Complexity', COMPLEXITY_LABEL[analysis.complexity]],
-    ['How current the sources are', analysis.dataFreshness],
-    ['How reliable it is likely to be', analysis.estimatedReliability],
+    [t('analysis.complexity'), complexityLabel(analysis.complexity)],
+    [t('analysis.sourceFreshness'), analysis.dataFreshness],
+    [t('analysis.reliability'), analysis.estimatedReliability],
   ]
   return (
-    <section aria-label="The planner’s assessment" className="flex flex-col gap-2" data-testid="research-brief-analysis">
-      <h3><SectionLabel as="span" size="sm">The planner’s assessment</SectionLabel></h3>
+    <section aria-label={t('analysis.title')} className="flex flex-col gap-2" data-testid="research-brief-analysis">
+      <h3><SectionLabel as="span" size="sm">{t('analysis.title')}</SectionLabel></h3>
       {analysis.approach ? <p className="text-sm text-[color:var(--tx)]">{analysis.approach}</p> : null}
       <dl className="grid gap-x-4 gap-y-1 text-sm sm:grid-cols-[auto_1fr]">
         {facts.filter(([, value]) => value.trim() !== '').map(([label, value]) => (
@@ -37,7 +39,7 @@ export const BriefAnalysisSummary = ({
         ))}
         {analysis.sourceTypes.length > 0 ? (
           <div className="contents">
-            <dt className="text-[color:var(--tx3)]">Sources it will look for</dt>
+            <dt className="text-[color:var(--tx3)]">{t('analysis.sources')}</dt>
             <dd className="text-[color:var(--tx2)]">{analysis.sourceTypes.join(', ')}</dd>
           </div>
         ) : null}
@@ -49,7 +51,7 @@ export const BriefAnalysisSummary = ({
       ) : null}
       <p className="flex flex-wrap items-center gap-2 text-sm text-[color:var(--tx)]" data-testid="research-suggested-depth">
         <span>
-          Suggested depth: <strong>{depthLabel(analysis.recommendedDepth)}</strong>
+          {t('analysis.suggestedDepth')}: <strong>{depthLabel(analysis.recommendedDepth)}</strong>
         </span>
         {onUseSuggestedDepth && analysis.recommendedDepth !== currentDepth ? (
           <button
@@ -57,7 +59,7 @@ export const BriefAnalysisSummary = ({
             onClick={onUseSuggestedDepth}
             type="button"
           >
-            Use {depthLabel(analysis.recommendedDepth)}
+            {t('analysis.useDepth', { depth: depthLabel(analysis.recommendedDepth) })}
           </button>
         ) : null}
       </p>
