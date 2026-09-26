@@ -57,5 +57,129 @@
     "fired": "Spouštěč byl spuštěn — běh se objeví níže mezi nedávnými doručeními.",
     "deleteWarning": "Smazání spouštěče nelze vrátit. Spouštěč s historií doručení nelze smazat; místo toho jej pozastavte.",
     "deleteTitle": "Smazat tento spouštěč?"
+  },
+  "relative": {
+    "soon": "za méně než minutu",
+    "now": "právě teď",
+    "inMinutes": "za {{count}} min",
+    "minutesAgo": "před {{count}} min",
+    "inHours": "za {{count}} h",
+    "hoursAgo": "před {{count}} h",
+    "inDays": "za {{count}} d",
+    "daysAgo": "před {{count}} d"
+  },
+  "typeLabels": {
+    "manual": "Ruční spuštění",
+    "interval": "Opakovaný interval",
+    "webhook": "Webhook",
+    "event": "Systémová událost",
+    "ticketChanged": "Změna úkolu",
+    "documentChanged": "Změna dokumentu",
+    "cron": "Plán Cron",
+    "oneOff": "Jednorázový plán"
+  },
+  "summary": {
+    "configNeedsAttention": "Nastavení vyžaduje pozornost",
+    "ticketNone": "Sleduje práci na nástěnce; žádnou nespouští",
+    "ticketOne": "Spustí práci, když se úkol dostane do sloupce pro zahájení práce",
+    "ticketMany": "Spustí práci, když se úkol dostane do jednoho z {{count}} sloupců pro zahájení práce",
+    "manual": "Spustí se pouze ručně",
+    "webhook": "Spustí se při příchozím volání webhooku",
+    "onEvents": "Při {{events}}",
+    "noEvents": "Nejsou nastavené žádné události",
+    "everyMinutes": "Každých {{count}} min",
+    "intervalUnset": "Interval není nastaven",
+    "cronZone": "Cron {{cron}} ({{timezone}})",
+    "cron": "Cron {{cron}}",
+    "once": "Jednou {{time}}",
+    "oneOffUnscheduled": "Jednorázově (bez naplánovaného spuštění)",
+    "rolling": "Sloučit tiché běhy do jedné stavové zprávy",
+    "eachRun": "Každý běh zveřejnit jako novou zprávu"
+  },
+  "target": {
+    "workflow": "Pracovní postup {{id}}",
+    "agentInChannel": "{{agent}} v #{{channel}}",
+    "agent": "agent {{id}}",
+    "workflowLower": "pracovní postup {{id}}",
+    "unassigned": "nepřiřazeno"
+  },
+  "health": {
+    "uoaIdentityUnverifiable": "Tento plán už nemůže ověřit identitu UnlikeOtherAI, se kterou byl vytvořen, a proto se zastavil. Znovu jej autorizujte.",
+    "memberInactive": "Osoba, pod jejíž identitou plán běží, už není aktivním členem organizace, a proto se plán zastavil.",
+    "teamUnreachable": "Tým, ve kterém plán běží, už pro tuto osobu není dostupný, a proto se plán zastavil.",
+    "channelAccessLost": "Osoba, pod jejíž identitou plán běží, už není v cílovém kanálu. Přidejte ji zpět a pak plán obnovte.",
+    "agentChannelAccessLost": "Agent už není v cílovém kanálu. Přidejte jej zpět a pak plán obnovte.",
+    "launchOriginInvalid": "Uložená identita pro spuštění tohoto plánu chybí nebo je neplatná, a proto se plán zastavil.",
+    "documentTriggerAccessLost": "Agent už nemůže číst sledovaný dokument nebo jeho prostor, případně je prostor omezenější než kanál triggeru. Obnovte agentovi přístup, rozšiřte prostor nebo vyberte jiný a pak trigger obnovte.",
+    "documentTriggerConfigInvalid": "Nastavení tohoto dokumentového triggeru už není platné, takže nic nesleduje a zastavil se. Upravte jej, znovu vyberte prostor a pak jej obnovte.",
+    "stopped": "Tento plán se zastavil."
+  },
+  "runState": {
+    "running": "Probíhá",
+    "runningCount": "Probíhají {{count}}",
+    "succeeded": "Úspěšné",
+    "failed": "Neúspěšné",
+    "cancelled": "Zrušené"
+  },
+  "table": {
+    "ariaLabel": "Tabulka triggerů",
+    "trigger": "Trigger",
+    "status": "Stav",
+    "type": "Typ",
+    "nextRun": "Další spuštění",
+    "open": "Otevřít"
+  },
+  "picker": {
+    "triggerType": "Typ triggeru",
+    "manual": "Spustí se jen po stisknutí „Spustit teď“.",
+    "schedule": "Běží podle plánu Cron nebo jednou v určený čas.",
+    "interval": "Opakuje se po N minutách.",
+    "webhook": "Spustí se při volání endpointu z externího systému.",
+    "event": "Reaguje na interní systémové události.",
+    "ticketChange": "Spustí práci, když člověk přesune úkol do sloupce pro zahájení práce.",
+    "documentChange": "Zkontroluje projektový dokument po jeho uložení."
+  },
+  "facts": {
+    "target": "Cíl",
+    "schedule": "Plán",
+    "nextRun": "Další spuštění",
+    "lastFired": "Naposledy spuštěno",
+    "events": "Události",
+    "quietRuns": "Tiché běhy",
+    "webhookEndpoint": "Endpoint webhooku",
+    "webhookInstructions": "Trigger spustíte požadavkem POST na tento endpoint s klíčem API jako bearer tokenem.",
+    "endpoint": "Endpoint",
+    "apiKey": "Klíč API",
+    "noApiKey": "Klíč API zatím nebyl vygenerován.",
+    "recentDeliveries": "Nedávná doručení",
+    "noDeliveries": "Zatím žádná doručení.",
+    "payload": "Obsah"
+  },
+  "delivery": {
+    "manual": "ručně",
+    "run": "běh {{id}}",
+    "runStatus": "běh {{status}}",
+    "status": {
+      "delivered": "Doručeno",
+      "failed": "Selhalo",
+      "pending": "Čeká",
+      "skipped": "Přeskočeno"
+    },
+    "source": {
+      "manual": "ručně",
+      "schedule": "plán",
+      "interval": "interval",
+      "webhook": "webhook",
+      "event": "událost",
+      "ticket_changed": "změna úkolu",
+      "document_changed": "změna dokumentu"
+    },
+    "runStatuses": {
+      "queued": "ve frontě",
+      "running": "probíhá",
+      "failed": "selhalo",
+      "cancelled": "zrušeno",
+      "blocked": "zablokováno"
+    }
   }
 }

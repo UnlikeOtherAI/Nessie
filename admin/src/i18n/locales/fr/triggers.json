@@ -57,5 +57,129 @@
     "fired": "Déclencheur activé : l’exécution apparaît ci-dessous dans les livraisons récentes.",
     "deleteWarning": "La suppression est définitive. Un déclencheur avec un historique de livraisons ne peut pas être supprimé ; mettez-le en pause.",
     "deleteTitle": "Supprimer ce déclencheur ?"
+  },
+  "relative": {
+    "soon": "dans moins de 1 min",
+    "now": "à l’instant",
+    "inMinutes": "dans {{count}} min",
+    "minutesAgo": "il y a {{count}} min",
+    "inHours": "dans {{count}} h",
+    "hoursAgo": "il y a {{count}} h",
+    "inDays": "dans {{count}} j",
+    "daysAgo": "il y a {{count}} j"
+  },
+  "typeLabels": {
+    "manual": "Démarrage manuel",
+    "interval": "Intervalle récurrent",
+    "webhook": "Webhook",
+    "event": "Événement système",
+    "ticketChanged": "Modification de ticket",
+    "documentChanged": "Modification de document",
+    "cron": "Planification Cron",
+    "oneOff": "Planification unique"
+  },
+  "summary": {
+    "configNeedsAttention": "Configuration à vérifier",
+    "ticketNone": "Suit le travail sur son tableau sans en démarrer",
+    "ticketOne": "Démarre le travail quand un ticket entre dans une colonne de démarrage",
+    "ticketMany": "Démarre le travail quand un ticket entre dans l’une des {{count}} colonnes de démarrage",
+    "manual": "Se déclenche uniquement sur demande",
+    "webhook": "Se déclenche lors d’appels webhook entrants",
+    "onEvents": "Sur {{events}}",
+    "noEvents": "Aucun événement configuré",
+    "everyMinutes": "Toutes les {{count}} min",
+    "intervalUnset": "Intervalle non défini",
+    "cronZone": "Cron {{cron}} ({{timezone}})",
+    "cron": "Cron {{cron}}",
+    "once": "Une fois {{time}}",
+    "oneOffUnscheduled": "Déclenchement unique (aucune exécution prévue)",
+    "rolling": "Regrouper les exécutions silencieuses dans un seul message d’état",
+    "eachRun": "Publier un message pour chaque exécution"
+  },
+  "target": {
+    "workflow": "Flux de travail {{id}}",
+    "agentInChannel": "{{agent}} dans #{{channel}}",
+    "agent": "agent {{id}}",
+    "workflowLower": "flux de travail {{id}}",
+    "unassigned": "non attribué"
+  },
+  "health": {
+    "uoaIdentityUnverifiable": "Cette planification ne peut plus prouver l’identité UnlikeOtherAI avec laquelle elle a été créée. Elle s’est arrêtée. Autorisez-la à nouveau pour la reprendre.",
+    "memberInactive": "La personne au nom de laquelle cette planification s’exécute n’est plus membre actif de l’organisation. La planification s’est arrêtée.",
+    "teamUnreachable": "L’équipe dans laquelle cette planification s’exécute n’est plus accessible à cette personne. La planification s’est arrêtée.",
+    "channelAccessLost": "La personne au nom de laquelle cette planification s’exécute n’appartient plus au canal cible. Ajoutez-la de nouveau, puis reprenez la planification.",
+    "agentChannelAccessLost": "L’agent n’appartient plus au canal cible. Ajoutez-le de nouveau, puis reprenez la planification.",
+    "launchOriginInvalid": "L’identité de lancement enregistrée pour cette planification est absente ou incohérente. La planification s’est arrêtée.",
+    "documentTriggerAccessLost": "L’agent ne peut plus lire un document surveillé ou son espace, ou l’espace est devenu plus restreint que le canal du déclencheur. Rétablissez son accès, élargissez l’espace ou choisissez-en un autre, puis reprenez le déclencheur.",
+    "documentTriggerConfigInvalid": "La configuration de ce déclencheur de document n’est plus valide. Il ne détecte rien et s’est arrêté. Modifiez-le, choisissez à nouveau son espace, puis reprenez-le.",
+    "stopped": "Cette planification s’est arrêtée."
+  },
+  "runState": {
+    "running": "En cours",
+    "runningCount": "{{count}} en cours",
+    "succeeded": "Réussi",
+    "failed": "Échoué",
+    "cancelled": "Annulé"
+  },
+  "table": {
+    "ariaLabel": "Tableau des déclencheurs",
+    "trigger": "Déclencheur",
+    "status": "État",
+    "type": "Type",
+    "nextRun": "Prochaine exécution",
+    "open": "Ouvrir"
+  },
+  "picker": {
+    "triggerType": "Type de déclencheur",
+    "manual": "Se déclenche uniquement lorsque vous appuyez sur « Exécuter ».",
+    "schedule": "Suit une planification Cron ou s’exécute une fois à l’heure définie.",
+    "interval": "Se répète toutes les N minutes.",
+    "webhook": "Se déclenche lorsqu’un système externe appelle un point de terminaison.",
+    "event": "Réagit aux événements internes du système.",
+    "ticketChange": "Démarre le travail lorsqu’une personne déplace un ticket dans une colonne de démarrage.",
+    "documentChange": "Examine un document du projet après son enregistrement."
+  },
+  "facts": {
+    "target": "Cible",
+    "schedule": "Planification",
+    "nextRun": "Prochaine exécution",
+    "lastFired": "Dernier déclenchement",
+    "events": "Événements",
+    "quietRuns": "Exécutions silencieuses",
+    "webhookEndpoint": "Point de terminaison webhook",
+    "webhookInstructions": "Envoyez une requête POST à ce point de terminaison avec la clé API comme jeton Bearer pour lancer le déclencheur.",
+    "endpoint": "Point de terminaison",
+    "apiKey": "Clé API",
+    "noApiKey": "Aucune clé API générée.",
+    "recentDeliveries": "Livraisons récentes",
+    "noDeliveries": "Aucune livraison pour le moment.",
+    "payload": "Contenu"
+  },
+  "delivery": {
+    "manual": "manuel",
+    "run": "exécution {{id}}",
+    "runStatus": "exécution {{status}}",
+    "status": {
+      "delivered": "Livré",
+      "failed": "Échoué",
+      "pending": "En attente",
+      "skipped": "Ignoré"
+    },
+    "source": {
+      "manual": "manuel",
+      "schedule": "planification",
+      "interval": "intervalle",
+      "webhook": "webhook",
+      "event": "événement",
+      "ticket_changed": "modification de ticket",
+      "document_changed": "modification de document"
+    },
+    "runStatuses": {
+      "queued": "en file",
+      "running": "en cours",
+      "failed": "échec",
+      "cancelled": "annulé",
+      "blocked": "bloqué"
+    }
   }
 }

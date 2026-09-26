@@ -1,4 +1,5 @@
 import { useTriggerHistory } from '../../../facades/triggers/hooks'
+import { useTranslation } from 'react-i18next'
 import type { AgentTriggerRecord } from '../../../lib/api-client'
 import { getBaseUrl } from '../../../lib/api-client'
 import { CopyField } from '../../shared/CopyField'
@@ -52,6 +53,7 @@ type TriggerDetailProps = {
 }
 
 export const TriggerDetail = ({ registry, trigger }: TriggerDetailProps) => {
+  const { t } = useTranslation('triggers')
   const { data: history = [] } = useTriggerHistory(trigger.id, 8)
   const webhookBaseUrl = getBaseUrl() || window.location.origin.replace(/\/$/, '')
   const eventNames = getTriggerEventNames(trigger)
@@ -70,25 +72,25 @@ export const TriggerDetail = ({ registry, trigger }: TriggerDetailProps) => {
       {/* Facts: one definition list, no repeated facts */}
       <KeyValueList
         items={[
-          { label: 'Target', value: formatTriggerTarget(trigger, registry) },
-          ...(acts ? [] : [{ label: 'Schedule', value: getScheduleSummary(trigger) }]),
+          { label: t('facts.target'), value: formatTriggerTarget(trigger, registry) },
+          ...(acts ? [] : [{ label: t('facts.schedule'), value: getScheduleSummary(trigger) }]),
           ...(trigger.status === 'active'
             && (trigger.nextRunAt || trigger.type === 'scheduled' || trigger.type === 'interval')
             ? [
                 {
-                  label: 'Next run',
+                  label: t('facts.nextRun'),
                   value: trigger.nextRunAt
                     ? `${formatTimestamp(trigger.nextRunAt)}${nextRunRelative ? ` · ${nextRunRelative}` : ''}`
                     : '—',
                 },
               ]
             : []),
-          { label: 'Last fired', value: formatTimestamp(trigger.lastFiredAt) },
+          { label: t('facts.lastFired'), value: formatTimestamp(trigger.lastFiredAt) },
           ...(eventNames.length > 0
-            ? [{ label: 'Events', value: eventNames.join(', ') }]
+            ? [{ label: t('facts.events'), value: eventNames.join(', ') }]
             : []),
           ...(getRollingStatusLabel(trigger)
-            ? [{ label: 'Quiet runs', value: getRollingStatusLabel(trigger) }]
+            ? [{ label: t('facts.quietRuns'), value: getRollingStatusLabel(trigger) }]
             : []),
           ...ticketFacts,
           ...documentFacts,
@@ -100,18 +102,17 @@ export const TriggerDetail = ({ registry, trigger }: TriggerDetailProps) => {
 
       {trigger.type === 'webhook' ? (
         <section>
-          <SectionLabel>Webhook endpoint</SectionLabel>
+          <SectionLabel>{t('facts.webhookEndpoint')}</SectionLabel>
           <p className="mt-1 text-xs text-[color:var(--tx3)]">
-            POST to this endpoint with the API key as a bearer token to fire
-            the trigger.
+            {t('facts.webhookInstructions')}
           </p>
           <div className="mt-3 grid gap-3 rounded-xl border border-[color:var(--sep)] bg-[color:var(--panel)] p-3">
-            <CopyField label="Endpoint" value={`${webhookBaseUrl}/api/triggers/webhook`} />
+            <CopyField label={t('facts.endpoint')} value={`${webhookBaseUrl}/api/triggers/webhook`} />
             {trigger.webhookApiKey ? (
-              <CopyField label="API key" value={trigger.webhookApiKey} />
+              <CopyField label={t('facts.apiKey')} value={trigger.webhookApiKey} />
             ) : (
               <div className="text-xs text-[color:var(--tx3)]">
-                No API key generated yet.
+                {t('facts.noApiKey')}
               </div>
             )}
           </div>
@@ -119,13 +120,13 @@ export const TriggerDetail = ({ registry, trigger }: TriggerDetailProps) => {
       ) : null}
 
       <section>
-        <SectionLabel>Recent deliveries</SectionLabel>
+        <SectionLabel>{t('facts.recentDeliveries')}</SectionLabel>
         {history.length === 0 ? (
           <EmptyState className="mt-3">
-            No deliveries yet.
+            {t('facts.noDeliveries')}
           </EmptyState>
         ) : (
-          <RowList className="mt-3" label="Recent deliveries">
+          <RowList className="mt-3" label={t('facts.recentDeliveries')}>
             {history.map((delivery) => {
               // A ticket or document delivery says what it decided and why, in
               // words: a skip is exactly the answer to "I moved it (or saved
@@ -142,17 +143,17 @@ export const TriggerDetail = ({ registry, trigger }: TriggerDetailProps) => {
                   }
                   title={
                     <span className="flex items-center gap-2">
-                      <span>{delivery.status}</span>
+                      <span>{t(`delivery.status.${delivery.status}`, { defaultValue: delivery.status })}</span>
                       <span className="font-normal text-xs text-[color:var(--tx3)]">
-                        {delivery.source ?? 'manual'}
-                        {delivery.runId ? ` · run ${delivery.runId.slice(0, 8)}` : ''}
+                        {delivery.source ? t(`delivery.source.${delivery.source}`, { defaultValue: delivery.source }) : t('delivery.manual')}
+                        {delivery.runId ? ` · ${t('delivery.run', { id: delivery.runId.slice(0, 8) })}` : ''}
                       </span>
                       {/* The delivery reached a worker; whether the run then
                           succeeded is a different question, and the one the
                           owner is actually asking when a schedule looks broken. */}
                       {delivery.runStatus && delivery.runStatus !== 'completed' ? (
                         <Pill radius="chip" size="sm" tone="danger" uppercase={false}>
-                          run {delivery.runStatus}
+                          {t('delivery.runStatus', { status: t(`delivery.runStatuses.${delivery.runStatus}`, { defaultValue: delivery.runStatus }) })}
                         </Pill>
                       ) : null}
                     </span>
@@ -175,7 +176,7 @@ export const TriggerDetail = ({ registry, trigger }: TriggerDetailProps) => {
                   ) : null}
                   <details className="mt-2">
                     <summary className="cursor-pointer select-none text-[11px] font-semibold uppercase tracking-[0.16em] text-[color:var(--tx3)] hover:text-[color:var(--tx2)]">
-                      Payload
+                      {t('facts.payload')}
                     </summary>
                     <pre className="mt-1 max-h-48 overflow-auto whitespace-pre-wrap break-words font-mono text-xs leading-5 text-[color:var(--tx2)]">
                       {formatTriggerDeliveryPayload(delivery.payload)}

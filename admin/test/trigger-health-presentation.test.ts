@@ -22,7 +22,7 @@ test('a stopped schedule explains itself from its reason code', () => {
     healthDetail: undefined,
   })
   assert.match(String(message), /can no longer prove the UnlikeOtherAI identity/)
-  assert.match(String(message), /Reauthorize/)
+  assert.match(String(message), /Reauthorise/)
 })
 
 test('each reason names its own remedy rather than one generic failure', () => {
