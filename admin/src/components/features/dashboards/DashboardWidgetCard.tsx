@@ -11,6 +11,7 @@
  */
 
 import { lazy, Suspense } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { DashboardWidgetProjection } from '@nessie/schemas'
 import { WidgetFrame, WidgetPlaceholder, WidgetSkeleton } from './WidgetFrame'
 import { StatWidgetView, StatusWidgetView, TableWidgetView } from './WidgetPanels'
@@ -65,31 +66,32 @@ type DashboardWidgetCardProps = {
 }
 
 const WidgetBody = ({ projection }: { projection: DashboardWidgetProjection }) => {
+  const { t } = useTranslation('dashboards')
   const { state, definition, dataset } = projection
 
   if (state === 'denied') {
     return (
       <WidgetPlaceholder
-        detail="Ask the dashboard's owner for access."
-        title="You can't see this data"
+        detail={t('placeholder_accessDetail')}
+        title={t('placeholder_accessTitle')}
       />
     )
   }
   if (state === 'unsupported') {
     return (
       <WidgetPlaceholder
-        detail="This widget version needs an administrator update."
-        title="Can't display this widget"
+        detail={t('placeholder_unsupportedDetail')}
+        title={t('placeholder_unsupportedTitle')}
         tone="warning"
       />
     )
   }
   if (state === 'loading') return <WidgetSkeleton />
   if (state === 'error' && !dataset) {
-    return <WidgetPlaceholder title="Data unavailable" tone="danger" />
+    return <WidgetPlaceholder title={t('placeholder_unavailable')} tone="danger" />
   }
   if (state === 'empty') {
-    return <WidgetPlaceholder detail="The last refresh returned no rows." title="No data returned" />
+    return <WidgetPlaceholder detail={t('placeholder_emptyDetail')} title={t('placeholder_emptyTitle')} />
   }
   if (!definition || !dataset) return <WidgetSkeleton />
 
@@ -116,7 +118,7 @@ const WidgetBody = ({ projection }: { projection: DashboardWidgetProjection }) =
         </Suspense>
       )
     default:
-      return <WidgetPlaceholder title="Can't display this widget" tone="warning" />
+      return <WidgetPlaceholder title={t('placeholder_unsupportedTitle')} tone="warning" />
   }
 }
 
