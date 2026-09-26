@@ -672,6 +672,12 @@ page's grant panels to `AllowAgents`, and mounts `CheckAccessDialog` on the
 agent's Access tab, after both phases land. Project and channel app installs
 in Company connections are not in the read model (§10.1 names person-scope
 app connections only). The vault as the one key store is §12.3's decision.
+Admin › Overview (phase 3) still counts signed-out shared mailboxes and the
+company's cloud browser account from their own tables, and misses a team's
+cloud browser account. `scope=organisation` alone is only the company's own
+browser account; switching Overview means reading every `team:<id>` scope as
+well, or a company-wide read the accounts service can offer from the two
+readers it already has, counting rows whose status word is Needs attention.
 
 As built. The list above landed as written; where it differs:
 
