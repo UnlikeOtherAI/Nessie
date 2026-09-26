@@ -115,7 +115,7 @@ final class ExecutorFailureTests: XCTestCase {
             "Executor control call is stale.",
             "No active executor enrollment is ready to confirm.",
             "The confirmation fingerprint does not match the pending executor.",
-            "Executor API request timed out.",
+            "Executor API request timed out."
         ]
         for message in messages {
             let failure = ExecutorFailureTranslator.translate(message)

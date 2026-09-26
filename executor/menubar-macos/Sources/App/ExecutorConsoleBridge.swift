@@ -22,9 +22,13 @@ final class ExecutorConsoleBridge: NSObject, WKScriptMessageHandlerWithReply {
             return
         }
         Task {
-            do { replyHandler(try await invoke(command, args: body["args"] as? [String: Any] ?? [:]), nil) }
-            catch let refusal as ExecutorRefusal { replyHandler(nil, refusal.message) }
-            catch { replyHandler(nil, error.localizedDescription) }
+            do {
+                replyHandler(try await invoke(command, args: body["args"] as? [String: Any] ?? [:]), nil)
+            } catch let refusal as ExecutorRefusal {
+                replyHandler(nil, refusal.message)
+            } catch {
+                replyHandler(nil, error.localizedDescription)
+            }
         }
     }
 
@@ -123,7 +127,9 @@ final class ExecutorConsoleBridge: NSObject, WKScriptMessageHandlerWithReply {
         switch command {
         case "executor_view": return view()
         case "executor_describe":
-            return try await json(ExecutorCLI.describe(stateDirectory: controller.stateDirectory), controller: controller)
+            return try await json(
+                ExecutorCLI.describe(stateDirectory: controller.stateDirectory), controller: controller
+            )
         case "executor_configure": return try await configure(args, controller: controller)
         case "executor_start": controller.startDaemon(); return view()
         case "executor_stop":
