@@ -48,7 +48,7 @@ export const ChannelsPage = () => {
   const { onSelectAgent } = useShellActions()
   const { data: channels = [], isPending: channelsPending } = useChannels()
   // Not `useAgents()`: a global agent is placeable in an ordinary channel, and
-  // `GET /api/agents` omits every system-managed row — so the members popup,
+  // `GET /api/agents` omits every system-managed row — so Details' Agents,
   // the roster and the @mention typeahead would each have been blind to one
   // that is standing right there. See `useChannelPlaceableAgents`.
   const { data: agents = [], isPending: agentsPending } = useChannelPlaceableAgents()

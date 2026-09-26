@@ -22,10 +22,10 @@ type ProjectGeneralSectionProps = {
 const VISIBILITIES: ProjectVisibility[] = ['public', 'protected']
 
 /**
- * Settings › General: what the project is called, what it is for, its
- * picture, and who outside it may see it — the four facts the Edit project
- * dialog and nothing else used to hold, plus visibility, which the API always
- * accepted and no screen offered. Deleting the project closes the section.
+ * Settings › General: what the project is called, what it is for and its
+ * picture — what the project's old edit dialog held — and who outside it may
+ * see it, which the API always accepted and no screen offered. Deleting the
+ * project closes the section.
  *
  * One Save for the form, and only what changed is sent. A person who may not
  * change the project sees every field, disabled; the page's own line says who
