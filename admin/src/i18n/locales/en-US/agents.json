@@ -342,12 +342,48 @@
       "configureDetails": "Tell me what you want the agent to do and I’ll set it up. “Continue in chat” moves us into your own conversation with me, carrying the draft over.",
       "placeholder": "Describe your agent…",
       "stop": "Stop",
-      "send": "Send"
+      "send": "Send",
+      "pageIntro": "You’re viewing {{title}}. {{description}}",
+      "pageAction": "I can help with {{action}} on this page.",
+      "pageExplain": "I can explain what you’re seeing here."
     },
     "avatar": {
       "title": "Avatar",
       "readOnly": "Provided with this agent.",
       "help": "Select the pencil to upload an image or generate a headshot."
+    },
+    "context": {
+      "default": {
+        "description": "Review this agent and the team controls available to you."
+      },
+      "edit": {
+        "description": "Configure this agent’s identity, model, instructions, and run limits.",
+        "action": "editing the agent configuration"
+      },
+      "activity": {
+        "description": "See the conversations you can access, the current run, triggers, recent tool calls, and thought stream."
+      },
+      "sub-agents": {
+        "description": "Review and open this agent’s delegated sub-agents."
+      },
+      "tools": {
+        "description": "Review this agent’s tools and change which ones it may use.",
+        "action": "changing tool access and saving it"
+      },
+      "messages": {
+        "description": "Review messages this agent has sent or received."
+      },
+      "documents": {
+        "description": "Review and edit this agent’s versioned documents and manage its document space.",
+        "action": "editing documents and managing the document space"
+      },
+      "email": {
+        "description": "See this agent’s mailbox, sending permissions, and correspondence.",
+        "action": "setting up its email address and sending permissions"
+      },
+      "to-dos": {
+        "description": "Review this agent’s reusable checklists and tracked to-dos."
+      }
     }
   },
   "email": {

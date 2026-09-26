@@ -739,6 +739,8 @@
       "charsCount_many": "{{count}} caratteri",
       "showAllTurns": "Mostra tutti i {{count}} turni",
       "charsCount": "{{count}} caratteri"
-    }
+    },
+    "shareThisReply": "Condividi questa risposta",
+    "alwaysAllowHere": "Consenti sempre qui"
   }
 }

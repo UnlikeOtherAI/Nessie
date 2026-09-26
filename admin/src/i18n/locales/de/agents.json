@@ -342,12 +342,48 @@
       "configureDetails": "Sag mir, was der Agent tun soll. Mit „Im Chat fortfahren“ wechseln wir samt Entwurf in deine Unterhaltung mit mir.",
       "placeholder": "Beschreibe deinen Agenten…",
       "stop": "Stoppen",
-      "send": "Senden"
+      "send": "Senden",
+      "pageIntro": "Sie sehen {{title}}. {{description}}",
+      "pageAction": "Ich kann Ihnen hier helfen, {{action}}.",
+      "pageExplain": "Ich kann Ihnen erklären, was Sie hier sehen."
     },
     "avatar": {
       "title": "Avatar",
       "readOnly": "Im Agenten enthalten.",
       "help": "Wähle den Stift, um ein Bild hochzuladen oder ein Porträt zu erstellen."
+    },
+    "context": {
+      "default": {
+        "description": "Sehen Sie sich diesen Agenten und die für Sie verfügbaren Teamfunktionen an."
+      },
+      "edit": {
+        "description": "Konfigurieren Sie Identität, Modell, Anweisungen und Laufzeitgrenzen dieses Agenten.",
+        "action": "die Konfiguration des Agenten zu bearbeiten"
+      },
+      "activity": {
+        "description": "Sehen Sie Ihre zugänglichen Unterhaltungen, den aktuellen Lauf, Auslöser, letzte Werkzeugaufrufe und den Denkverlauf."
+      },
+      "sub-agents": {
+        "description": "Prüfen und öffnen Sie die delegierten Unteragenten dieses Agenten."
+      },
+      "tools": {
+        "description": "Prüfen Sie die Werkzeuge dieses Agenten und ändern Sie seinen Zugriff darauf.",
+        "action": "den Werkzeugzugriff zu ändern und zu speichern"
+      },
+      "messages": {
+        "description": "Sehen Sie die Nachrichten, die dieser Agent gesendet oder empfangen hat."
+      },
+      "documents": {
+        "description": "Prüfen und bearbeiten Sie die versionierten Dokumente des Agenten und verwalten Sie seinen Dokumentbereich.",
+        "action": "Dokumente zu bearbeiten und den Dokumentbereich zu verwalten"
+      },
+      "email": {
+        "description": "Sehen Sie das Postfach, die Sendeberechtigungen und die Korrespondenz dieses Agenten.",
+        "action": "seine E-Mail-Adresse und Sendeberechtigungen einzurichten"
+      },
+      "to-dos": {
+        "description": "Prüfen Sie die wiederverwendbaren Checklisten und erfassten Aufgaben dieses Agenten."
+      }
     }
   },
   "email": {

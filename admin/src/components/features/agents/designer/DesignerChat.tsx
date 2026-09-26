@@ -170,10 +170,15 @@ export const DesignerChat = ({
               */}
               {pageContext
                 ? [
-                    `You’re viewing ${pageContext.title}. ${pageContext.description}`,
+                    t('designer.chat.pageIntro', {
+                      title: pageContext.sectionId ? t(`tabs.${pageContext.sectionId}`) : t('detail.title'),
+                      description: t(`designer.context.${pageContext.sectionId ?? 'default'}.description`),
+                    }),
                     pageContext.actions.length > 0
-                      ? `I can help with ${pageContext.actions.join(', ')} on this page.`
-                      : 'I can explain what you’re seeing here.',
+                      ? t('designer.chat.pageAction', {
+                          action: t(`designer.context.${pageContext.sectionId ?? 'default'}.action`),
+                        })
+                      : t('designer.chat.pageExplain'),
                   ].join('\n\n')
                 : guidedCreation
                   ? [

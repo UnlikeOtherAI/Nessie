@@ -92,5 +92,6 @@ export type AgentDesignerActions = {
 export type DesignerPageContext = {
   actions: string[]
   description: string
+  sectionId?: 'edit' | 'activity' | 'sub-agents' | 'tools' | 'messages' | 'documents' | 'email' | 'to-dos'
   title: string
 }

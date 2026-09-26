@@ -12,8 +12,8 @@ test('new-agent creation offers prompt-first and manual modes through the shared
     '../src/components/features/agents/designer/AgentCreationModeTabs.tsx',
   )
 
-  assert.match(modes, /label: 'Create'/)
-  assert.match(modes, /label: 'Configure'/)
+  assert.match(modes, /label: t\(`designer\.mode\.\$\{mode\}`\)/)
+  assert.match(modes, /'create', 'configure'/)
   assert.match(modes, /<TabBar/)
   assert.match(modes, /idPrefix="agent-creation-mode"/)
   assert.match(designer, /const showCreationModes = !isEditMode && !embedded && !readOnly/)
@@ -33,6 +33,6 @@ test('both creation panels stay mounted over the same designer draft', () => {
 test('the prompt-first tab explains that Configure reviews the inferred draft', () => {
   const chat = readSource('../src/components/features/agents/designer/DesignerChat.tsx')
 
-  assert.match(chat, /Tell me what you want the agent to do and I’ll build the draft for you\./)
-  assert.match(chat, /fine-tune everything in Configure before creating it/)
+  assert.match(chat, /t\('designer\.chat\.guidedIntro'\)/)
+  assert.match(chat, /t\('designer\.chat\.configureDetails'\)/)
 })

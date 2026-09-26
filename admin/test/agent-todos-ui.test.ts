@@ -362,7 +362,7 @@ test('to-do cards render sane step copy and only expose changes to entitled peop
     // control is a select rather than a row of buttons, so assert the
     // capability (a labelled picker carrying the statuses), not the element.
     assert.match(markup, /<select[^>]*aria-label="Status for step 1/)
-    assert.match(markup, /<option value="completed">completed<\/option>/)
+    assert.match(markup, /<option value="completed">Completed<\/option>/)
   }
 
   const unrelated = renderTodoCard(unrelatedUserId, false)

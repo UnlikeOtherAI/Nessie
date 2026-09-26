@@ -342,12 +342,48 @@
       "configureDetails": "Řekněte mi, co má agent dělat, a nastavím ho. Volba „Pokračovat v chatu“ přesune návrh do vaší vlastní konverzace se mnou.",
       "placeholder": "Popište svého agenta…",
       "stop": "Zastavit",
-      "send": "Odeslat"
+      "send": "Odeslat",
+      "pageIntro": "Stránka: {{title}}. {{description}}",
+      "pageAction": "Zde vám mohu pomoci {{action}}.",
+      "pageExplain": "Mohu vám vysvětlit, co zde vidíte."
     },
     "avatar": {
       "title": "Avatar",
       "readOnly": "Součástí tohoto agenta.",
       "help": "Kliknutím na tužku nahrajte obrázek nebo vygenerujte portrét."
+    },
+    "context": {
+      "default": {
+        "description": "Prohlédněte si agenta a týmová nastavení, ke kterým máte přístup."
+      },
+      "edit": {
+        "description": "Nastavte identitu, model, pokyny a limity běhu tohoto agenta.",
+        "action": "upravit nastavení agenta"
+      },
+      "activity": {
+        "description": "Podívejte se na dostupné konverzace, aktuální běh, spouštěče, nedávná volání nástrojů a záznam uvažování."
+      },
+      "sub-agents": {
+        "description": "Prohlédněte si delegované podagenty tohoto agenta a přejděte na ně."
+      },
+      "tools": {
+        "description": "Prohlédněte si nástroje tohoto agenta a změňte, které smí používat.",
+        "action": "změnit přístup k nástrojům a uložit ho"
+      },
+      "messages": {
+        "description": "Prohlédněte si zprávy, které tento agent odeslal nebo přijal."
+      },
+      "documents": {
+        "description": "Prohlédněte si a upravte verzované dokumenty agenta a spravujte jeho prostor dokumentů.",
+        "action": "upravit dokumenty a spravovat jejich prostor"
+      },
+      "email": {
+        "description": "Prohlédněte si schránku agenta, oprávnění k odesílání a korespondenci.",
+        "action": "nastavit e-mailovou adresu a oprávnění k odesílání"
+      },
+      "to-dos": {
+        "description": "Prohlédněte si opakovaně použitelné kontrolní seznamy a sledované úkoly agenta."
+      }
     }
   },
   "email": {

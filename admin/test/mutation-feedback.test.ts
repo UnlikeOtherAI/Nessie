@@ -89,6 +89,8 @@ const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
   'pages/AppDetailPage.tsx': REASON,
   'pages/OpsHealthPage.tsx': REASON,
   'pages/WorkflowsPage.tsx': REASON,
+  'pages/channels/ChannelConversationSurface.tsx':
+    'The share promise is awaited by RestrictedMessageCard.run, which catches and renders the error beside its controls.',
   'pages/channels/ThreadInboxCard.tsx': REASON,
   'pages/channels/useChannelTitleFavorite.ts': REASON,
   'pages/project/ProjectBacklogTab.tsx': REASON,

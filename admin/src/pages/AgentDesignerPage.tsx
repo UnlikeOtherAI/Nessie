@@ -158,7 +158,7 @@ export const AgentDesignerContent = ({
     'basics',
   )
   const assistantPanel = useDesignerAssistantPanel()
-  const assistantCanEditForm = !assistantPanel || assistantPanel.pageContext.title === 'Edit agent'
+  const assistantCanEditForm = !assistantPanel || assistantPanel.pageContext.sectionId === 'edit'
   const handleAssistantToolCall = useCallback((name: string, args: Record<string, unknown>) => {
     if (!assistantPanel) return false
     if (assistantPanel.actionHandler(name, args)) return true

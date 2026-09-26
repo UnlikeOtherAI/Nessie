@@ -23,7 +23,7 @@ test('Knowledge Finder exposes Tree, Columns and List views', () => {
   assert.match(readSource('../src/components/features/knowledge/finder/FinderTreePane.tsx'), /<FinderTreeDetail/)
   const detail = readSource('../src/components/features/knowledge/finder/FinderTreeDetail.tsx')
   assert.match(detail, /if \(documentPane\) return documentPane/)
-  assert.match(detail, /Select a document from the tree to read it here\./)
+  assert.match(detail, /t\('selectDocumentHint'\)/)
   assert.doesNotMatch(detail, /FinderAgentsColumn|FinderTreeSurface/)
   assert.match(documents, /rowsIn=\{rowsIn\}/)
   assert.match(tree, /rowsIn/)

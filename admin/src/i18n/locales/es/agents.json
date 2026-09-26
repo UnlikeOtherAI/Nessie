@@ -342,12 +342,48 @@
       "configureDetails": "Dime qué quieres que haga el agente y lo configuraré. «Continuar en el chat» lleva el borrador a tu conversación conmigo.",
       "placeholder": "Describe tu agente…",
       "stop": "Detener",
-      "send": "Enviar"
+      "send": "Enviar",
+      "pageIntro": "Estás viendo {{title}}. {{description}}",
+      "pageAction": "Puedo ayudarte aquí a {{action}}.",
+      "pageExplain": "Puedo explicarte lo que ves aquí."
     },
     "avatar": {
       "title": "Avatar",
       "readOnly": "Incluido con este agente.",
       "help": "Selecciona el lápiz para subir una imagen o generar un retrato."
+    },
+    "context": {
+      "default": {
+        "description": "Consulta este agente y los controles del equipo a los que tienes acceso."
+      },
+      "edit": {
+        "description": "Configura la identidad, el modelo, las instrucciones y los límites de ejecución de este agente.",
+        "action": "editar la configuración del agente"
+      },
+      "activity": {
+        "description": "Consulta las conversaciones accesibles, la ejecución actual, los desencadenantes, las llamadas recientes a herramientas y el registro de razonamiento."
+      },
+      "sub-agents": {
+        "description": "Revisa y abre los subagentes delegados de este agente."
+      },
+      "tools": {
+        "description": "Revisa las herramientas de este agente y cambia cuáles puede usar.",
+        "action": "cambiar y guardar el acceso a las herramientas"
+      },
+      "messages": {
+        "description": "Consulta los mensajes que este agente ha enviado o recibido."
+      },
+      "documents": {
+        "description": "Revisa y edita los documentos versionados de este agente y gestiona su espacio documental.",
+        "action": "editar documentos y gestionar el espacio documental"
+      },
+      "email": {
+        "description": "Consulta el buzón, los permisos de envío y la correspondencia de este agente.",
+        "action": "configurar su dirección de correo y los permisos de envío"
+      },
+      "to-dos": {
+        "description": "Revisa las listas reutilizables y las tareas registradas de este agente."
+      }
     }
   },
   "email": {

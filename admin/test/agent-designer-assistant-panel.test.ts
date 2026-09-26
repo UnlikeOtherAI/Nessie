@@ -14,8 +14,8 @@ test('agent detail keeps one full-height Design Assistant drawer beside every ta
   assert.match(tabs, /pageContextForTab/)
   assert.match(tabs, /title: 'Tools'/)
   assert.match(page, /<DesignerAssistantDock \/>/)
-  assert.match(drawer, /aria-label="Design Assistant"/)
-  assert.match(drawer, /Open Design Assistant/)
+  assert.match(drawer, /aria-label=\{t\('designer\.assistant'\)\}/)
+  assert.match(drawer, /t\('designer\.openAssistant'\)/)
   assert.match(drawer, /transition-\[width,height,opacity\]/)
 })
 

@@ -342,12 +342,48 @@
       "configureDetails": "Dites-moi ce que l’agent doit faire et je vais le configurer. « Continuer dans la conversation » transfère l’ébauche dans votre conversation avec moi.",
       "placeholder": "Décrivez votre agent…",
       "stop": "Arrêter",
-      "send": "Envoyer"
+      "send": "Envoyer",
+      "pageIntro": "Vous consultez {{title}}. {{description}}",
+      "pageAction": "Je peux vous aider ici à {{action}}.",
+      "pageExplain": "Je peux vous expliquer ce que vous voyez ici."
     },
     "avatar": {
       "title": "Avatar",
       "readOnly": "Fourni avec cet agent.",
       "help": "Sélectionnez le crayon pour importer une image ou générer un portrait."
+    },
+    "context": {
+      "default": {
+        "description": "Consultez cet agent et les commandes d’équipe auxquelles vous avez accès."
+      },
+      "edit": {
+        "description": "Configurez l’identité, le modèle, les instructions et les limites d’exécution de cet agent.",
+        "action": "modifier la configuration de l’agent"
+      },
+      "activity": {
+        "description": "Consultez les conversations accessibles, l’exécution en cours, les déclencheurs, les appels d’outils récents et le fil de réflexion."
+      },
+      "sub-agents": {
+        "description": "Consultez et ouvrez les sous-agents délégués de cet agent."
+      },
+      "tools": {
+        "description": "Consultez les outils de cet agent et modifiez ceux qu’il peut utiliser.",
+        "action": "modifier et enregistrer l’accès aux outils"
+      },
+      "messages": {
+        "description": "Consultez les messages envoyés ou reçus par cet agent."
+      },
+      "documents": {
+        "description": "Consultez et modifiez les documents versionnés de cet agent, et gérez son espace documentaire.",
+        "action": "modifier les documents et gérer l’espace documentaire"
+      },
+      "email": {
+        "description": "Consultez la boîte mail, les autorisations d’envoi et les échanges de cet agent.",
+        "action": "configurer son adresse e-mail et ses autorisations d’envoi"
+      },
+      "to-dos": {
+        "description": "Consultez les listes de tâches réutilisables et les tâches suivies de cet agent."
+      }
     }
   },
   "email": {
