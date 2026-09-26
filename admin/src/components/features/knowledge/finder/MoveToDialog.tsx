@@ -184,7 +184,7 @@ export const MoveToDialog = ({
         <div className="flex items-center">
           <button
             aria-expanded={isOpen}
-            aria-label={`${isOpen ? 'Collapse' : 'Expand'} ${space.name}`}
+            aria-label={t(isOpen ? 'collapseNamed' : 'expandNamed', { name: space.name })}
             className="flex h-8 w-6 items-center justify-center text-[color:var(--tx3)]"
             onClick={() => setExpanded(isOpen ? null : space.spaceId)}
             type="button"
@@ -204,7 +204,7 @@ export const MoveToDialog = ({
               setRefusal(null)
               setTarget({ parentPageId: null, spaceId: space.spaceId })
             }}
-            title={current ? undefined : `Move into ${space.name}`}
+            title={current ? undefined : t('moveIntoNamed', { name: space.name })}
             type="button"
           >
             <FontAwesomeIcon
