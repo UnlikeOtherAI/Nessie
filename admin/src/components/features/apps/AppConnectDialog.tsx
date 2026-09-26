@@ -20,6 +20,7 @@ import {
 } from './app-connect-scope'
 import { AppSecretDialog } from './AppSecretDialog'
 import { ConnectProgress } from './ConnectProgress'
+import { appText } from './app-i18n'
 
 /**
  * Connecting an app, without leaving the Apps page.
@@ -88,11 +89,11 @@ export const AppConnectDialog = ({
   const expectationFromCatalogue = connectAuthExpectation(app)
   const authExpectation =
     phase === 'awaiting_authorization' || connect.state.requiresAuthorization
-      ? `You will be asked to sign in with ${app.displayName}.`
+      ? appText('connect.signInAsked', { name: app.displayName })
       : phase === 'needs_secret'
         ? null // ConnectProgress says this in full, with the way to the key.
         : phase === 'connected' && !connect.state.requiresAuthorization
-          ? 'No sign-in was needed.'
+          ? appText('connect.noSignIn')
           : expectationFromCatalogue
 
   return (
@@ -105,22 +106,22 @@ export const AppConnectDialog = ({
         open={open}
         title={
           reconnectConnection
-            ? `Reconnect ${app.displayName}`
+            ? appText('connect.reconnectTitle', { name: app.displayName })
             : phase === 'idle'
-              ? `Review connection to ${app.displayName}`
-              : `Connect ${app.displayName}`
+              ? appText('connect.reviewTitle', { name: app.displayName })
+              : appText('connect.connectTitle', { name: app.displayName })
         }
       >
         {phase === 'idle' && !reconnectConnection ? (
           <div className="grid gap-4" data-testid="app-connect-review">
             <p className="text-sm text-[color:var(--tx2)]">
-              Review how this app connects before Nessie creates an account for it.
+              {appText('connect.review')}
             </p>
             <div className="rounded-[var(--radius-md)] border border-[color:var(--sep)] bg-[color:var(--panel-soft)] p-3">
               <KeyValueList
                 items={[
                   {
-                    label: 'Authentication',
+                    label: appText('connect.authentication'),
                     value: (
                       <span className="grid gap-0.5">
                         <span className="font-medium text-[color:var(--tx)]">{connectAuthType(app)}</span>
@@ -129,15 +130,15 @@ export const AppConnectDialog = ({
                     ),
                   },
                   {
-                    label: 'Who can use it',
+                    label: appText('connect.audience'),
                     value: (
                       <span className="grid gap-3 text-[color:var(--tx2)]">
                         <TabBar
-                          ariaLabel="Choose who this app connection is for"
+                          ariaLabel={appText('connect.chooseAudience')}
                           items={[
-                            { label: 'Just you', testId: 'app-connect-scope-user', value: 'user' },
-                            { label: 'A channel', testId: 'app-connect-scope-channel', value: 'channel' },
-                            { label: 'A project', testId: 'app-connect-scope-project', value: 'project' },
+                            { label: appText('connect.justYou'), testId: 'app-connect-scope-user', value: 'user' },
+                            { label: appText('connect.channel'), testId: 'app-connect-scope-channel', value: 'channel' },
+                            { label: appText('connect.project'), testId: 'app-connect-scope-project', value: 'project' },
                           ]}
                           menuLayer="modal"
                           onChange={setScopeChoice}
@@ -147,7 +148,7 @@ export const AppConnectDialog = ({
                         />
                         {scopeChoice === 'channel' ? (
                           <label className="grid gap-1.5 text-sm font-medium text-[color:var(--tx)]" htmlFor="app-connect-channel">
-                            Channel
+                            {appText('connect.channel')}
                             <select
                               aria-describedby="app-connect-channel-scope-copy"
                               className="admin-input"
@@ -159,10 +160,10 @@ export const AppConnectDialog = ({
                             >
                               <option value="">
                                 {channels.isPending
-                                  ? 'Loading channels…'
+                                  ? appText('connect.channelLoading')
                                   : channels.isError
-                                    ? 'Channels could not be loaded'
-                                    : 'Choose a channel'}
+                                    ? appText('connect.channelError')
+                                    : appText('connect.chooseChannel')}
                               </option>
                               {(channels.data ?? []).map((channel) => (
                                 <option key={channel.id} value={channel.id}>
@@ -174,7 +175,7 @@ export const AppConnectDialog = ({
                         ) : null}
                         {scopeChoice === 'project' ? (
                           <label className="grid gap-1.5 text-sm font-medium text-[color:var(--tx)]" htmlFor="app-connect-project">
-                            Project
+                            {appText('connect.project')}
                             <select
                               aria-describedby="app-connect-scope-copy"
                               className="admin-input"
@@ -186,10 +187,10 @@ export const AppConnectDialog = ({
                             >
                               <option value="">
                                 {projects.isPending
-                                  ? 'Loading projects…'
+                                  ? appText('connect.projectLoading')
                                   : projects.isError
-                                    ? 'Projects could not be loaded'
-                                    : 'Choose a project'}
+                                    ? appText('connect.projectError')
+                                    : appText('connect.chooseProject')}
                               </option>
                               {(projects.data ?? []).map((project) => (
                                 <option key={project.id} value={project.id}>{project.name}</option>
@@ -212,7 +213,7 @@ export const AppConnectDialog = ({
             </div>
             <div className="flex justify-end gap-2">
               <button className="admin-button admin-button-secondary" onClick={handleClose} type="button">
-                Cancel
+                {appText('connect.cancel')}
               </button>
               <button
                 className="admin-button admin-button-primary"
@@ -224,7 +225,7 @@ export const AppConnectDialog = ({
                 ref={confirmRef}
                 type="button"
               >
-                Connect {app.displayName}
+                {appText('connect.connectTitle', { name: app.displayName })}
               </button>
             </div>
           </div>
@@ -232,11 +233,11 @@ export const AppConnectDialog = ({
           <div className="grid gap-4">
             <p className="text-sm text-[color:var(--tx2)]">
               {phase === 'idle' || phase === 'probing'
-                ? `Starting the sign-in for ${app.displayName}.`
+                ? appText('connect.startingSignIn', { name: app.displayName })
                 : phase === 'connected'
-                ? `${app.displayName} is connected. It is ready to use.`
+                ? appText('connect.readyToUse', { name: app.displayName })
                 : phase === 'needs_secret'
-                  ? `${app.displayName} needs an API key to finish connecting.`
+                  ? appText('connect.keyRequired', { name: app.displayName })
                   : authExpectation}
             </p>
             <ConnectProgress

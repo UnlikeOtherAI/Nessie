@@ -15,6 +15,7 @@ import {
   connectionStatusPill,
 } from './app-connection-presentation'
 import { connectionsEmptyMessage } from './app-detail-view'
+import { appText } from './app-i18n'
 
 type RefreshFeedback =
   | { connectionId: string; kind: 'updated'; toolCount: number }
@@ -25,11 +26,11 @@ const refreshFailureCopy = (status: AppCapabilitiesRefreshResult['status']) => {
   switch (status) {
     case 'error':
     case 'expired':
-      return 'Capabilities could not be refreshed. Reconnect this account to repair it.'
+      return appText('detail.capabilitiesRefreshReconnect')
     case 'disabled':
-      return 'Capabilities could not be refreshed because this account is switched off.'
+      return appText('detail.capabilitiesRefreshDisabled')
     case 'connecting':
-      return 'Capabilities are still connecting. Try refreshing again in a moment.'
+      return appText('detail.capabilitiesStillConnecting')
     case 'connected':
       return null
   }
@@ -64,8 +65,8 @@ export const AppConnectionsList = ({ app, onConnectAnother, onReconnect }: AppCo
   if (app.connections.length === 0) {
     return (
       <EmptyState>
-        <div className="font-medium text-[color:var(--tx2)]">{connectionsEmptyMessage.title}</div>
-        <p className="mt-1">{connectionsEmptyMessage.body}</p>
+        <div className="font-medium text-[color:var(--tx2)]">{connectionsEmptyMessage().title}</div>
+        <p className="mt-1">{connectionsEmptyMessage().body}</p>
       </EmptyState>
     )
   }
@@ -99,7 +100,7 @@ export const AppConnectionsList = ({ app, onConnectAnother, onReconnect }: AppCo
                       onClick={() => onReconnect(connection)}
                       type="button"
                     >
-                      Reconnect
+                      {appText('app.reconnect')}
                     </button>
                   ) : null}
                   {recoveryActions.includes('refresh_capabilities') ? (
@@ -122,7 +123,7 @@ export const AppConnectionsList = ({ app, onConnectAnother, onReconnect }: AppCo
                       }}
                       type="button"
                     >
-                      {refreshCapabilities.isPending ? 'Refreshing…' : 'Refresh capabilities'}
+                      {refreshCapabilities.isPending ? appText('detail.refreshing') : appText('detail.refreshCapabilities')}
                     </button>
                   ) : null}
                   {connection.canDisconnect ? (
@@ -135,7 +136,7 @@ export const AppConnectionsList = ({ app, onConnectAnother, onReconnect }: AppCo
                       }}
                       type="button"
                     >
-                      Disconnect
+                      {appText('detail.disconnect')}
                     </button>
                   ) : null}
                 </div>
@@ -149,7 +150,7 @@ export const AppConnectionsList = ({ app, onConnectAnother, onReconnect }: AppCo
                   is the difference between a status and a dead end. */}
               {connection.status === 'disabled' ? (
                 <div className="mt-1 text-xs text-[color:var(--tx3)]">
-                  Switched off. Connecting an account below is the way to use this app again.
+                  {appText('detail.switchedOffHelp')}
                 </div>
               ) : null}
               {connection.errorMessage ? (
@@ -159,7 +160,7 @@ export const AppConnectionsList = ({ app, onConnectAnother, onReconnect }: AppCo
               ) : null}
               {refresh?.kind === 'updated' ? (
                 <div className="mt-2 text-xs text-[color:var(--tx2)]" role="status">
-                  Capabilities updated: {refresh.toolCount} available.
+                  {appText('detail.capabilitiesUpdated', { count: refresh.toolCount })}
                 </div>
               ) : null}
               {refresh?.kind === 'unhealthy' ? (
@@ -169,7 +170,7 @@ export const AppConnectionsList = ({ app, onConnectAnother, onReconnect }: AppCo
               ) : null}
               {refresh?.kind === 'request_failed' ? (
                 <Notice className="mt-2" role="alert" size="sm" tone="danger">
-                  We couldn&apos;t refresh capabilities. Try again.
+                  {appText('detail.refreshFailed')}
                 </Notice>
               ) : null}
             </li>
@@ -183,23 +184,23 @@ export const AppConnectionsList = ({ app, onConnectAnother, onReconnect }: AppCo
           onClick={onConnectAnother}
           type="button"
         >
-          Connect another account
+          {appText('detail.connectAnother')}
         </button>
       </div>
       <ConfirmDialog
         body={(
           <>
             <p>
-              This account will no longer be available to the agents that use it.
+              {appText('detail.disconnectBody')}
             </p>
             {disconnect.isError ? (
               <p className="mt-3 text-sm text-[color:var(--danger-text)]" role="alert">
-                We couldn&apos;t disconnect this account. Try again.
+                {appText('detail.disconnectError')}
               </p>
             ) : null}
           </>
         )}
-        confirmLabel={disconnect.isPending ? 'Disconnecting…' : 'Disconnect'}
+        confirmLabel={disconnect.isPending ? appText('detail.disconnecting') : appText('detail.disconnect')}
         destructive
         onCancel={closeDisconnect}
         onConfirm={() => {
@@ -210,7 +211,7 @@ export const AppConnectionsList = ({ app, onConnectAnother, onReconnect }: AppCo
         }}
         open={disconnecting !== null}
         pending={disconnect.isPending}
-        title={`Disconnect ${disconnecting?.displayName ?? 'this account'}?`}
+        title={appText('detail.disconnectTitle', { name: disconnecting?.displayName ?? appText('detail.thisAccount') })}
       />
     </div>
   )

@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import type { AppConnectionSummaryRecord, AppDetailRecord } from '@nessie/schemas'
 import { TabBar, type TabBarItem } from '../../primitives/TabBar'
+import { appText } from './app-i18n'
 import { AppAgentAccessList } from './AppAgentAccessList'
 import { AppCapabilityList } from './AppCapabilityList'
 import { AppConnectionsList } from './AppConnectionsList'
@@ -55,7 +56,7 @@ export const AppDetailTabs = ({
     <div className="grid min-w-0 gap-5">
       <div className="flex min-w-0 max-w-full items-center">
         <TabBar
-          ariaLabel="App sections"
+          ariaLabel={appText('detail.tabsAria')}
           idPrefix={TAB_ID_PREFIX}
           items={items}
           onChange={onSelectTab}

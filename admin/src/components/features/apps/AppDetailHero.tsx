@@ -5,6 +5,7 @@ import { Pill } from '../../primitives/Pill'
 import { DeepWaterTeamControls } from '../deep-water/DeepWaterTeamControls'
 import { AppBoardSourceAction } from './AppBoardSourceAction'
 import { AppIcon } from './AppIcon'
+import { appText } from './app-i18n'
 import { AppTrustBadge } from './AppTrustBadge'
 import { appCardStatus, appUnavailableExplanation } from './app-card-presentation'
 import {
@@ -178,7 +179,7 @@ export const AppDetailHero = ({
                 onClick={onRemove}
                 type="button"
               >
-                {removing ? 'Removing…' : 'Remove'}
+                {removing ? appText('detail.removing') : appText('detail.remove')}
               </button>
             ) : null}
           </div>

@@ -11,6 +11,8 @@
  * question was cut rather than softened.
  */
 
+import { appText } from '../../i18n/apps'
+
 export const CONNECT_ERROR_CODES = [
   'AUTH_CANCELLED',
   'AUTH_EXPIRED',
@@ -78,106 +80,25 @@ export const connectErrorPresentation = (
 ): ConnectErrorPresentation => {
   const app = names.appName
   const provider = names.providerName ?? names.appName
-  const tryAgain = 'Try again'
+  const tryAgain = appText('connectFlow.tryAgain')
 
-  switch (code) {
-    case 'AUTH_CANCELLED':
-      return {
-        message:
-          'Connection cancelled. Nothing was connected — you can start again '
-          + 'whenever you’re ready.',
-        retryLabel: tryAgain,
-        tone: 'info',
-      }
-    case 'AUTH_EXPIRED':
-      return {
-        message:
-          'The sign-in session expired before it finished. Try again — it only '
-          + 'takes a moment.',
-        retryLabel: tryAgain,
-        tone: 'danger',
-      }
-    case 'AUTH_FAILED':
-      return {
-        message:
-          `${provider} didn’t accept the sign-in. Check that you approved `
-          + 'the access request, then try again.',
-        retryLabel: tryAgain,
-        tone: 'danger',
-      }
-    case 'SERVER_UNREACHABLE':
-      // Deliberately "the server listed for Jira", never "Jira's server". A
-      // catalogue name is the record author's claim, and most entries are
-      // community listings pointing at somebody else's gateway — the store's
-      // "Jira" is `waystation.ai/jira/mcp`. Saying "we couldn't reach Jira's
-      // server" reports an outage at Atlassian on the strength of a stranger's
-      // listing, and sends the reader to check the wrong thing.
-      return {
-        message:
-          `We couldn’t reach the server listed for ${app}. Try again — if it `
-          + 'keeps happening, that listing may be out of date.',
-        retryLabel: tryAgain,
-        tone: 'danger',
-      }
-    case 'SERVER_INVALID':
-      return {
-        message:
-          'That address doesn’t look like an app server. Check the link and '
-          + 'try again.',
-        retryLabel: tryAgain,
-        tone: 'danger',
-      }
-    case 'MCP_INITIALIZATION_FAILED':
-      return {
-        message:
-          `We reached ${app}, but it didn’t answer correctly. This is usually `
-          + 'a problem on the app’s side — try again later.',
-        retryLabel: tryAgain,
-        tone: 'danger',
-      }
-    case 'CAPABILITY_DISCOVERY_FAILED':
-      return {
-        message:
-          `${app} connected, but we couldn’t load what it can do. Try `
-          + 'refreshing capabilities from the Manage menu.',
-        // The sentence sends the person to the Manage menu; a retry button here
-        // would offer a second, different action for one problem.
-        retryLabel: null,
-        tone: 'danger',
-      }
-    case 'OAUTH_DISCOVERY_FAILED':
-      return {
-        message:
-          `We couldn’t work out how to sign in to ${app} automatically. If you `
-          + 'run this server, check its sign-in configuration; otherwise try '
-          + 'again later.',
-        retryLabel: tryAgain,
-        tone: 'danger',
-      }
-    case 'CLIENT_REGISTRATION_FAILED':
-      return {
-        message:
-          `We couldn’t register Nessie with ${app} to sign you in. Try again — `
-          + 'if it persists, ask the app’s provider whether third-party '
-          + 'sign-in is enabled.',
-        retryLabel: tryAgain,
-        tone: 'danger',
-      }
-    case 'CLIENT_APPROVAL_REQUIRED':
-      return {
-        message:
-          `${app} only accepts pre-approved sign-in clients. Ask its provider `
-          + 'to approve Nessie, then connect again.',
-        retryLabel: null,
-        tone: 'danger',
-      }
-    case 'CONNECTION_FAILED':
-      return {
-        message:
-          `Something went wrong while connecting to ${app}. Nothing was saved. `
-          + 'Try again.',
-        retryLabel: tryAgain,
-        tone: 'danger',
-      }
+  const keyByCode: Record<ConnectErrorCode, string> = {
+    AUTH_CANCELLED: 'authCancelled',
+    AUTH_EXPIRED: 'authExpired',
+    AUTH_FAILED: 'authFailed',
+    SERVER_UNREACHABLE: 'serverUnreachable',
+    SERVER_INVALID: 'serverInvalid',
+    MCP_INITIALIZATION_FAILED: 'initializationFailed',
+    CAPABILITY_DISCOVERY_FAILED: 'capabilityDiscoveryFailed',
+    OAUTH_DISCOVERY_FAILED: 'oauthDiscoveryFailed',
+    CLIENT_APPROVAL_REQUIRED: 'clientApprovalRequired',
+    CLIENT_REGISTRATION_FAILED: 'clientRegistrationFailed',
+    CONNECTION_FAILED: 'connectionFailed',
+  }
+  const noRetry = code === 'CAPABILITY_DISCOVERY_FAILED' || code === 'CLIENT_APPROVAL_REQUIRED'
+  return {
+    message: appText(`connectFlow.${keyByCode[code]}`, { app, provider }),
+    retryLabel: noRetry ? null : tryAgain,
+    tone: code === 'AUTH_CANCELLED' ? 'info' : 'danger',
   }
 }
