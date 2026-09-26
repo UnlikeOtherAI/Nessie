@@ -28,10 +28,23 @@ try {
   page.on('pageerror', (error) => errors.push(String(error)))
   await page.goto(`${ADMIN_URL}/e2e/channel-decisions/index.html`, { timeout: 120_000, waitUntil: 'domcontentloaded' })
   await page.getByRole('button', { name: 'Details', exact: true }).waitFor({ timeout: 120_000 })
-  const responsesTab = page.getByRole('tab', { name: 'How agents respond', exact: true })
+  const details = page.getByTestId('conversation-details')
+  // The section strip, whether it shows its tabs or — in the sheet's width —
+  // has folded into a menu naming the section on screen.
+  const chooseSection = async (label) => {
+    const tab = page.getByRole('tab', { name: label, exact: true })
+    if (await tab.count()) return tab.click()
+    await page.locator('button.tabbar-trigger[aria-label="Details sections"]').click()
+    await page.locator('[role="listbox"][aria-label="Details sections"] .tabbar-option', { hasText: label }).click()
+  }
+  const shownSection = () => page.evaluate(() => {
+    const tab = document.querySelector('[aria-label="Details sections"] [role="tab"][aria-selected="true"]')
+    return (tab ?? document.querySelector('button.tabbar-trigger[aria-label="Details sections"]'))?.textContent?.trim()
+  })
   const open = async () => {
-    if (await responsesTab.count() === 0) await page.getByRole('button', { name: 'Details', exact: true }).click()
-    await responsesTab.click()
+    if (await details.count() === 0) await page.getByRole('button', { name: 'Details', exact: true }).click()
+    await details.waitFor()
+    await chooseSection('How agents respond')
   }
 
   await open()
@@ -47,8 +60,8 @@ try {
     'a section switch replaces the entry, never pushes one',
   )
   await page.reload({ waitUntil: 'domcontentloaded' })
-  await responsesTab.waitFor()
-  assert.equal(await responsesTab.getAttribute('aria-selected'), 'true', 'the section survives a reload')
+  await details.waitFor({ timeout: 120_000 })
+  assert.equal(await shownSection(), 'How agents respond', 'the section survives a reload')
 
   const enable = page.getByRole('checkbox', { name: 'Use these decisions in this channel' })
   assert.equal(await enable.isChecked(), false)
@@ -119,7 +132,7 @@ try {
     'saving decisions must not overwrite channel metadata refreshed during editing')
 
   // General has its own Save, and a metadata-only save never replaces the policy.
-  await page.getByRole('tab', { name: 'General', exact: true }).click()
+  await chooseSection('General')
   await page.getByLabel('Topic', { exact: true }).fill('A metadata-only edit')
   await saveAndLand(page, page.getByRole('button', { name: 'Save', exact: true }))
   assert.equal(await page.evaluate(() => 'decisionPolicy' in window.__channelDecisionsFixture.writes.at(-1)), false,
@@ -129,6 +142,9 @@ try {
   await page.getByLabel('Channel guidance').scrollIntoViewIfNeeded()
   await page.screenshot({ path: resolve(screenshots, 'desktop-channel-decisions.png') })
   await page.setViewportSize({ width: 390, height: 844 })
+  // On a phone Details is the pushed screen, not the sheet: the panel mounts
+  // anew in the single layout, and the old one's fields leave the page.
+  await page.locator('[data-testid="conversation-details"][data-layout="single"]').waitFor()
   await page.getByLabel('Channel guidance').scrollIntoViewIfNeeded()
   await page.screenshot({ path: resolve(screenshots, 'phone-channel-decisions.png') })
   assert.ok(await page.getByTestId('conversation-details').evaluate((panel) => panel.scrollWidth <= panel.clientWidth + 1),
