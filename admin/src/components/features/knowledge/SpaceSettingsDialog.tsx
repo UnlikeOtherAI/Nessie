@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useAgents } from '../../../facades/agents/hooks'
 import { useUsers } from '../../../facades/users/hooks'
 import { useTeamMembers } from '../../../facades/users/team-members'
@@ -34,18 +35,6 @@ type SpaceSettingsDialogProps = {
   space: KnowledgeSpaceRecord
 }
 
-const VISIBILITY_OPTIONS: {
-  value: KnowledgeSpaceRecord['visibility']
-  label: string
-  description: string
-}[] = [
-  { description: 'Only you and people or agents you add', label: 'Private', value: 'private' },
-  { description: 'Everyone in a channel you pick', label: 'Channel', value: 'channel' },
-  { description: 'Everyone on your team', label: 'Team', value: 'team' },
-  { description: 'Everyone on the project', label: 'Project', value: 'project' },
-  { description: 'Everyone in the organization', label: 'Organization', value: 'organization' },
-]
-
 // The API supplies the access-administration entitlement independently of the
 // ordinary content-write verdict. A writer may still edit the descriptive
 // fields without gaining control of restriction or membership.
@@ -58,6 +47,7 @@ export const SpaceSettingsDialog = ({
   projectRootName,
   space,
 }: SpaceSettingsDialogProps) => {
+  const { t } = useTranslation('knowledgeContent')
   const me = useOptionalAuthSession()?.me ?? null
   const isUoaSession = me?.auth.providerType === 'uoa'
   const agentsQuery = useAgents()
@@ -66,7 +56,7 @@ export const SpaceSettingsDialog = ({
   const userOptions: KnowledgeMemberOption[] = isUoaSession
     ? (teamMembersQuery.data?.members ?? []).flatMap((member) => member.userId
         ? [{
-            label: member.displayName ?? member.email ?? 'Team member',
+            label: member.displayName ?? member.email ?? t('teamMember'),
             id: member.userId,
           }]
         : [])
@@ -132,14 +122,14 @@ export const SpaceSettingsDialog = ({
           : {}),
       })
     } catch (error) {
-      setFormError(toFormErrors(error).formError ?? 'Unable to save space.')
+      setFormError(toFormErrors(error).formError ?? t('saveSpaceError'))
     }
   }
 
   return (
-    <Dialog onClose={onClose} open={open} title={projectRootName ? `${projectRootName} settings` : 'Space settings'}>
+    <Dialog onClose={onClose} open={open} title={projectRootName ? t('projectFolderSettings', { name: projectRootName }) : t('spaceSettings')}>
       <form className="grid gap-4" onSubmit={handleSubmit}>
-        <FormField label={projectRootName ? 'Project folder' : 'Name'} required={!projectRootName}>
+        <FormField label={projectRootName ? t('projectFolder') : t('name')} required={!projectRootName}>
           <Input
             autoComplete="off"
             onChange={(event) => {
@@ -151,15 +141,15 @@ export const SpaceSettingsDialog = ({
           />
           {projectRootName ? (
             <p className="mt-1 text-xs text-[color:var(--tx3)]">
-              This folder follows the project name. Rename the project in Project settings.
+              {t('projectFolderFollowsName')}
             </p>
           ) : null}
         </FormField>
 
-        <FormField label="Description">
+        <FormField label={t('description')}>
           <Textarea
             onChange={(event) => setDescription(event.target.value)}
-            placeholder="Optional description"
+            placeholder={t('optionalDescription')}
             rows={3}
             value={description}
           />
@@ -172,22 +162,26 @@ export const SpaceSettingsDialog = ({
                 could be chosen at creation and never changed again, so a
                 folder created private stayed private with no way back. */}
             <ChoiceGroup
-              label="Visibility"
+              label={t('visibility')}
               onChange={setVisibility}
-              options={VISIBILITY_OPTIONS}
+              options={(['private', 'channel', 'team', 'project', 'organization'] as const).map((value) => ({
+                value,
+                label: t(`visibility.${value}`),
+                description: t(`visibilityDescription.${value}`),
+              }))}
               value={visibility}
               variant="card"
             />
             <div className="flex items-start justify-between gap-3">
               <span>
-                <span className="block text-sm font-medium text-[color:var(--tx)]">Restrict editing</span>
+                <span className="block text-sm font-medium text-[color:var(--tx)]">{t('restrictEditing')}</span>
                 <span className="mt-0.5 block text-xs text-[color:var(--tx3)]">
-                  Only explicitly added members and the space proprietor can edit; read access is unchanged.
+                  {t('restrictEditingDescription')}
                 </span>
               </span>
               <Switch
                 checked={writeRestricted}
-                label="Restrict editing"
+                label={t('restrictEditing')}
                 onChange={(checked) => {
                   setWriteRestricted(checked)
                   if (checked && me?.user.id) {
@@ -197,18 +191,18 @@ export const SpaceSettingsDialog = ({
               />
             </div>
             <div className="grid gap-1.5">
-              <SectionLabel size="sm">People with access</SectionLabel>
+              <SectionLabel size="sm">{t('peopleWithAccess')}</SectionLabel>
               <MemberChecklist
-                emptyLabel="No people available."
+                emptyLabel={t('noPeopleAvailable')}
                 members={userOptions}
                 onChange={setMemberUserIds}
                 selectedIds={memberUserIds}
               />
             </div>
             <div className="grid gap-1.5">
-              <SectionLabel size="sm">Agents with access</SectionLabel>
+              <SectionLabel size="sm">{t('agentsWithAccess')}</SectionLabel>
               <MemberChecklist
-                emptyLabel="No agents available yet."
+                emptyLabel={t('noAgentsAvailable')}
                 members={(agentsQuery.data ?? []).map((agent) => ({
                   agentVisibility: agent.visibility,
                   id: agent.id,
@@ -225,14 +219,14 @@ export const SpaceSettingsDialog = ({
 
         <FormActions>
           <button className="admin-button admin-button-secondary" onClick={onClose} type="button">
-            Cancel
+            {t('cancel')}
           </button>
           <button
             className="admin-button admin-button-primary"
             disabled={!name.trim() || pending}
             type="submit"
           >
-            Save
+            {t('save')}
           </button>
         </FormActions>
       </form>

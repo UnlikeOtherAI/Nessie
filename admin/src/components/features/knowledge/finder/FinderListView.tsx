@@ -35,6 +35,7 @@ import {
   type FinderSort,
   type FinderSortKey,
 } from './finder-sort'
+import { finderText } from './finder-text'
 
 /**
  * List view (browser-ui.md §4): one folder at a time, full width, with the
@@ -237,7 +238,7 @@ export const FinderListView = ({
               return (
                 <FinderRow
                   {...(rowProps ? rowProps(page) : {})}
-                  ariaLabel={folder ? `Open folder ${page.title}` : undefined}
+                  ariaLabel={folder ? finderText('openFolder', 'Open folder {{title}}', { title: page.title }) : undefined}
                   chevron={folder}
                   columnActive={columnActive}
                   icon={iconForFamily(family)}
