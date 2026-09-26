@@ -2,7 +2,7 @@
 export const translationNamespaces = [
   'accountMenu', 'shell', 'projects', 'settings', 'nativeShell', 'common', 'feedback', 'inbox',
   'auth', 'search', 'knowledgeFinder', 'knowledgeContent', 'spreadsheet',
-  'channels', 'agentConversations', 'agents', 'opsBudget', 'operations', 'billing', 'triggers',
+  'channels', 'agentConversations', 'agents', 'opsBudget', 'operations', 'billing', 'triggers', 'taskSets',
   'mailConnections',
 ] as const
 

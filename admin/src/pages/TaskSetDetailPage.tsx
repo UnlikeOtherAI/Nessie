@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import type { TaskSetAction, TaskSetCreate, TaskSetItemRecord, TaskSetUpdate } from '@nessie/schemas'
@@ -24,6 +25,7 @@ import {
 } from '../components/features/task-sets/presentation'
 
 export const TaskSetDetailPage = () => {
+  const { t } = useTranslation('taskSets')
   const { taskSetId = '' } = useParams<{ taskSetId: string }>()
   const navigate = useNavigate()
   const cache = useQueryClient()
@@ -57,15 +59,15 @@ export const TaskSetDetailPage = () => {
     id: value, label, primary, priority: primary ? 100 : 70, disabled: action.isPending,
     onSelect: () => action.mutate({ action: value }),
   })
-  if (set?.status === 'draft' || set?.status === 'ready') addAction('start', 'Start processing', true)
-  if (set?.status === 'paused' || set?.status === 'blocked') addAction('resume', 'Resume task set', true)
-  if (set?.status === 'completed' && set.deliveryStatus === 'blocked') addAction('retry', 'Retry delivery', true)
-  if (set && ['running', 'waiting', 'importing'].includes(set.status)) addAction('pause', 'Pause task set')
-  if (set && !['completed', 'cancelled'].includes(set.status)) addAction('cancel', 'Cancel task set')
+  if (set?.status === 'draft' || set?.status === 'ready') addAction('start', t('detail.start'), true)
+  if (set?.status === 'paused' || set?.status === 'blocked') addAction('resume', t('detail.resume'), true)
+  if (set?.status === 'completed' && set.deliveryStatus === 'blocked') addAction('retry', t('detail.retryDelivery'), true)
+  if (set && ['running', 'waiting', 'importing'].includes(set.status)) addAction('pause', t('detail.pause'))
+  if (set && !['completed', 'cancelled'].includes(set.status)) addAction('cancel', t('detail.cancel'))
   if (set?.status === 'draft' && !set.source) actions.push({
-    id: 'add-item', label: 'Add item', priority: 80, onSelect: () => setAdding(true),
+    id: 'add-item', label: t('detail.addItem'), priority: 80, onSelect: () => setAdding(true),
   })
-  actions.push({ id: 'refresh', label: 'Refresh', priority: 30,
+  actions.push({ id: 'refresh', label: t('detail.refresh'), priority: 30,
     onSelect: () => {
       void cache.invalidateQueries({ queryKey: taskSetKeys.all })
       void cache.invalidateQueries({ queryKey: localInferenceKeys.all })
@@ -75,57 +77,57 @@ export const TaskSetDetailPage = () => {
   )
   return (
     <section className="flex h-full min-h-0 flex-col">
-      <ScreenHeader actions={actions} backLabel="Task Sets" onBack={() => navigate('/agents/task-sets')}
-        title={set?.name ?? 'Task set'} />
+      <ScreenHeader actions={actions} backLabel={t('detail.back')} onBack={() => navigate('/agents/task-sets')}
+        title={set?.name ?? t('detail.fallbackTitle')} />
       <PageBody className="grid gap-6">
-        <QueryState errorLabel="This task set could not be loaded." loadingLabel="Loading task set…" query={query}>
+        <QueryState errorLabel={t('detail.loadError')} loadingLabel={t('detail.loading')} query={query}>
           {() => set ? <>
             <Section title={<span className="flex flex-wrap items-center gap-3"><TaskSetStatus status={set.status} />{taskSetProgress(set)}</span>}>
               <div className="grid gap-3 text-sm">
                 <p>{set.objective}</p>
                 {set.status === 'paused' && set.currentItemId ? <p className="text-[color:var(--tx2)]">
-                  Waiting for the current item to stop. Configuration becomes editable once it has stopped.
+                  {t('detail.waitingStop')}
                 </p> : null}
-                <p className="text-[color:var(--tx3)]">Status updated {taskSetTimestamp(set.statusChangedAt)}
-                  {set.skippedItems ? ` · ${set.skippedItems} skipped` : ''}</p>
+                <p className="text-[color:var(--tx3)]">{t('detail.updated', { date: taskSetTimestamp(set.statusChangedAt) })}
+                  {set.skippedItems ? ` · ${t('detail.skipped', { count: set.skippedItems })}` : ''}</p>
                 {set.reason ? <FormError>{taskSetReason(set.reason)}</FormError> : null}
-                <FormError>{action.error ? formErrorMessage(action.error, 'The task set could not be updated.') : null}</FormError>
+                <FormError>{action.error ? formErrorMessage(action.error, t('detail.taskSetUpdateError')) : null}</FormError>
                 {set.currentItemId ? <button className="admin-button admin-button-secondary justify-self-start"
-                  onClick={() => selectItem(set.currentItemId ?? undefined)} type="button">Open current item</button> : null}
+                  onClick={() => selectItem(set.currentItemId ?? undefined)} type="button">{t('detail.openCurrent')}</button> : null}
                 <div className="flex flex-wrap gap-4">
-                  {set.source ? <Link className="text-[color:var(--accent)] underline" to={taskSetDocumentPath(set.source.pageId)}>Open input file</Link> : null}
-                  {set.outputPageId ? <Link className="text-[color:var(--accent)] underline" to={taskSetDocumentPath(set.outputPageId)}>Open saved output</Link> : null}
-                  {set.receiver ? <Link className="text-[color:var(--accent)] underline" to={`/channels/${set.receiver.channelId}`}>Open receiver conversation</Link> : null}
+                  {set.source ? <Link className="text-[color:var(--accent)] underline" to={taskSetDocumentPath(set.source.pageId)}>{t('detail.openInput')}</Link> : null}
+                  {set.outputPageId ? <Link className="text-[color:var(--accent)] underline" to={taskSetDocumentPath(set.outputPageId)}>{t('detail.openOutput')}</Link> : null}
+                  {set.receiver ? <Link className="text-[color:var(--accent)] underline" to={`/channels/${set.receiver.channelId}`}>{t('detail.openReceiver')}</Link> : null}
                 </div>
-                {set.receiver ? <p className="text-[color:var(--tx2)]">Receiver delivery: {set.deliveryStatus}</p> : null}
+                {set.receiver ? <p className="text-[color:var(--tx2)]">{t('detail.receiverDelivery', { status: set.deliveryStatus })}</p> : null}
               </div>
             </Section>
-            <Section title={`Processor · ${set.processor.model}`}>
-              <p className="text-sm text-[color:var(--tx2)]">One item at a time, in the order below.</p>
+            <Section title={t('detail.processor', { model: set.processor.model })}>
+              <p className="text-sm text-[color:var(--tx2)]">{t('detail.order')}</p>
               {processor?.localInferenceHostId ? <LocalInferenceHostStatus
-                empty={<p className="text-sm">The local processor is unavailable. Review its setup before resuming.</p>}
+                empty={<p className="text-sm">{t('detail.processorUnavailable')}</p>}
                 hostId={processor.localInferenceHostId} /> : null}
             </Section>
-            <Section title="Items">
-              <QueryState errorLabel="Items could not be loaded." loadingLabel="Loading items…" query={rows.query}>
+            <Section title={t('detail.items')}>
+              <QueryState errorLabel={t('detail.itemsError')} loadingLabel={t('detail.itemsLoading')} query={rows.query}>
                 {() => <>
                   <DataTable columns={[
-                    { key: 'sequence', header: 'Item', render: (item) => item.sequence },
-                    { key: 'prompt', header: 'Work', render: (item) => <div className="max-w-md">
-                      <p className="truncate">{item.prompt || item.sourceLocator || 'Source record'}</p>
+                    { key: 'sequence', header: t('detail.item'), render: (item) => item.sequence },
+                    { key: 'prompt', header: t('detail.work'), render: (item) => <div className="max-w-md">
+                      <p className="truncate">{item.prompt || item.sourceLocator || t('detail.sourceRecord')}</p>
                       {item.sourceLocator ? <p className="text-xs text-[color:var(--tx3)]">{item.sourceLocator}</p> : null}
                     </div> },
-                    { key: 'status', header: 'Status', render: (item) => <TaskSetStatus status={item.status} /> },
-                    { key: 'updated', header: 'Status updated', render: (item) => taskSetTimestamp(item.statusChangedAt) },
-                  ]} empty="No items yet. Add the first item before starting." expandable={false} label="Task set items"
-                    onRowClick={(item) => selectItem(item.id)} rowActionLabel={(item) => `Open item ${item.sequence}`}
+                    { key: 'status', header: t('detail.status'), render: (item) => <TaskSetStatus status={item.status} /> },
+                    { key: 'updated', header: t('detail.updatedHeader'), render: (item) => taskSetTimestamp(item.statusChangedAt) },
+                  ]} empty={t('detail.emptyItems')} expandable={false} label={t('detail.tableLabel')}
+                    onRowClick={(item) => selectItem(item.id)} rowActionLabel={(item) => t('detail.openItem', { sequence: item.sequence })}
                     rowKey={(item) => item.id} rows={rows.items} />
                   <PaginationFooter {...rows} />
                 </>}
               </QueryState>
             </Section>
             <details>
-              <summary className="cursor-pointer font-semibold">{editable ? 'Edit task set' : 'Configuration'}</summary>
+              <summary className="cursor-pointer font-semibold">{editable ? t('detail.edit') : t('detail.configuration')}</summary>
               <div className="pt-5">
                 {editable ? <TaskSetForm identity={set.id} sourceLocked={set.totalItems > 0 || set.status !== 'draft'} initial={{
                   name: set.name, objective: set.objective, instructions: set.instructions,
@@ -136,17 +138,17 @@ export const TaskSetDetailPage = () => {
                     JSON.stringify(value) !== JSON.stringify(set[key as keyof typeof set]),
                   )) as TaskSetUpdate
                   return update.mutateAsync(changed)
-                }} onSaved={() => void query.refetch()} submitLabel="Save configuration" />
-                  : <p className="whitespace-pre-wrap text-sm">{set.instructions || 'No shared instructions.'}</p>}
+                }} onSaved={() => void query.refetch()} submitLabel={t('detail.saveConfiguration')} />
+                  : <p className="whitespace-pre-wrap text-sm">{set.instructions || t('detail.noInstructions')}</p>}
               </div>
             </details>
           </> : null}
         </QueryState>
       </PageBody>
-      <Dialog onClose={() => setAdding(false)} open={adding} size="lg" title="Add item">
+      <Dialog onClose={() => setAdding(false)} open={adding} size="lg" title={t('detail.addItemDialog')}>
         <TaskSetItemEditor onSaved={() => setAdding(false)} setId={taskSetId} />
       </Dialog>
-      <Dialog onClose={() => selectItem()} open={Boolean(itemId)} size="lg" title="Task set item">
+      <Dialog onClose={() => selectItem()} open={Boolean(itemId)} size="lg" title={t('detail.itemDialog')}>
         {itemId ? <TaskSetItemDetail editable={editable} itemId={itemId} setId={taskSetId} /> : null}
       </Dialog>
     </section>

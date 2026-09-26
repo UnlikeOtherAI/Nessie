@@ -145,6 +145,13 @@ import deSpreadsheet from './locales/de/spreadsheet.json'
 import frSpreadsheet from './locales/fr/spreadsheet.json'
 import itSpreadsheet from './locales/it/spreadsheet.json'
 import esSpreadsheet from './locales/es/spreadsheet.json'
+import enGBTaskSets from './locales/en-GB/taskSets.json'
+import enUSTaskSets from './locales/en-US/taskSets.json'
+import csTaskSets from './locales/cs/taskSets.json'
+import deTaskSets from './locales/de/taskSets.json'
+import frTaskSets from './locales/fr/taskSets.json'
+import itTaskSets from './locales/it/taskSets.json'
+import esTaskSets from './locales/es/taskSets.json'
 import type { Language } from './languages'
 import { translationNamespaces, type TranslationNamespace } from './namespaces'
 
@@ -171,6 +178,7 @@ export const catalogs = {
     billing: enGBBilling,
     triggers: enGBTriggers,
     mailConnections: enGBMailConnections,
+    taskSets: enGBTaskSets,
   },
   'en-US': {
     accountMenu: enUSAccountMenu,
@@ -194,6 +202,7 @@ export const catalogs = {
     billing: enUSBilling,
     triggers: enUSTriggers,
     mailConnections: enUSMailConnections,
+    taskSets: enUSTaskSets,
   },
   'cs': {
     accountMenu: csAccountMenu,
@@ -217,6 +226,7 @@ export const catalogs = {
     billing: csBilling,
     triggers: csTriggers,
     mailConnections: csMailConnections,
+    taskSets: csTaskSets,
   },
   'de': {
     accountMenu: deAccountMenu,
@@ -240,6 +250,7 @@ export const catalogs = {
     billing: deBilling,
     triggers: deTriggers,
     mailConnections: deMailConnections,
+    taskSets: deTaskSets,
   },
   'fr': {
     accountMenu: frAccountMenu,
@@ -263,6 +274,7 @@ export const catalogs = {
     billing: frBilling,
     triggers: frTriggers,
     mailConnections: frMailConnections,
+    taskSets: frTaskSets,
   },
   'it': {
     accountMenu: itAccountMenu,
@@ -286,6 +298,7 @@ export const catalogs = {
     billing: itBilling,
     triggers: itTriggers,
     mailConnections: itMailConnections,
+    taskSets: itTaskSets,
   },
   'es': {
     accountMenu: esAccountMenu,
@@ -309,6 +322,7 @@ export const catalogs = {
     billing: esBilling,
     triggers: esTriggers,
     mailConnections: esMailConnections,
+    taskSets: esTaskSets,
   },
 } satisfies Record<Language, Record<TranslationNamespace, unknown>>
 
