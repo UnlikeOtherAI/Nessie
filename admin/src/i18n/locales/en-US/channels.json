@@ -709,7 +709,6 @@
       "close": "Close",
       "truncatedTranscript": "…truncated — this call was long enough that the rest is in the attached file.",
       "showLess": "Show less",
-      "showAllTurns": "Show all {{count}} turns",
       "downloadTranscript": "Download transcript",
       "noAudio": "No audio was captured. Check microphone permission and try again.",
       "noSpeech": "No speech was recognized. Your draft is unchanged.",
@@ -720,7 +719,17 @@
       "transcribing": "Transcribing voice recording",
       "recordingSeconds": "Recording voice, {{count}} seconds",
       "stopTranscribe": "Stop and transcribe voice recording",
-      "recordMessage": "Record voice message"
+      "recordMessage": "Record voice message",
+      "showAllTurns_one": "Show all {{count}} turns",
+      "showAllTurns_other": "Show all {{count}} turns",
+      "showAllTurns_few": "Show all {{count}} turns",
+      "showAllTurns_many": "Show all {{count}} turns",
+      "charsCount_one": "{{count}} character",
+      "charsCount_other": "{{count}} characters",
+      "charsCount_few": "{{count}} characters",
+      "charsCount_many": "{{count}} characters",
+      "showAllTurns": "Show all {{count}} turns",
+      "charsCount": "{{count}} characters"
     }
   }
 }

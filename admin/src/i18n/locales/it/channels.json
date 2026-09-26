@@ -709,7 +709,6 @@
       "close": "Chiudi",
       "truncatedTranscript": "…troncato — la chiamata era lunga e il resto è nel file allegato.",
       "showLess": "Mostra meno",
-      "showAllTurns": "Mostra tutti i {{count}} turni",
       "downloadTranscript": "Scarica trascrizione",
       "noAudio": "Nessun audio acquisito. Controlla i permessi del microfono e riprova.",
       "noSpeech": "Nessun parlato riconosciuto. La bozza non è stata modificata.",
@@ -720,7 +719,17 @@
       "transcribing": "Trascrizione in corso",
       "recordingSeconds": "Registrazione vocale, {{count}} secondi",
       "stopTranscribe": "Interrompi e trascrivi",
-      "recordMessage": "Registra messaggio vocale"
+      "recordMessage": "Registra messaggio vocale",
+      "showAllTurns_one": "Mostra tutti i {{count}} turno",
+      "showAllTurns_other": "Mostra tutti i {{count}} turni",
+      "showAllTurns_few": "Mostra tutti i {{count}} turni",
+      "showAllTurns_many": "Mostra tutti i {{count}} turni",
+      "charsCount_one": "{{count}} carattere",
+      "charsCount_other": "{{count}} caratteri",
+      "charsCount_few": "{{count}} caratteri",
+      "charsCount_many": "{{count}} caratteri",
+      "showAllTurns": "Mostra tutti i {{count}} turni",
+      "charsCount": "{{count}} caratteri"
     }
   }
 }

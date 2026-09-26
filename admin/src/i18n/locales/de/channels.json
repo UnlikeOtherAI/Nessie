@@ -709,7 +709,6 @@
       "close": "Schließen",
       "truncatedTranscript": "…gekürzt — dieser Anruf war so lang, dass der Rest in der angehängten Datei steht.",
       "showLess": "Weniger anzeigen",
-      "showAllTurns": "Alle {{count}} Gesprächsbeiträge anzeigen",
       "downloadTranscript": "Transkript herunterladen",
       "noAudio": "Es wurde kein Audio aufgenommen. Prüfe die Mikrofonberechtigung und versuche es erneut.",
       "noSpeech": "Es wurde keine Sprache erkannt. Dein Entwurf bleibt unverändert.",
@@ -720,7 +719,17 @@
       "transcribing": "Sprache wird transkribiert",
       "recordingSeconds": "Sprachaufnahme, {{count}} Sekunden",
       "stopTranscribe": "Aufnahme stoppen und transkribieren",
-      "recordMessage": "Sprachnachricht aufnehmen"
+      "recordMessage": "Sprachnachricht aufnehmen",
+      "showAllTurns_one": "Alle {{count}} Gesprächsbeiträge anzeigen",
+      "showAllTurns_other": "Alle {{count}} Gesprächsbeiträge anzeigen",
+      "showAllTurns_few": "Alle {{count}} Gesprächsbeiträge anzeigen",
+      "showAllTurns_many": "Alle {{count}} Gesprächsbeiträge anzeigen",
+      "charsCount_one": "{{count}} Zeichen",
+      "charsCount_other": "{{count}} Zeichen",
+      "charsCount_few": "{{count}} Zeichen",
+      "charsCount_many": "{{count}} Zeichen",
+      "showAllTurns": "Alle {{count}} Gesprächsbeiträge anzeigen",
+      "charsCount": "{{count}} Zeichen"
     }
   }
 }
