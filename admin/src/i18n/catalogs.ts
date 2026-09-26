@@ -16,6 +16,13 @@ import enGBOpsBudget from './locales/en-GB/opsBudget.json'
 import enGBOperations from './locales/en-GB/operations.json'
 import enGBBilling from './locales/en-GB/billing.json'
 import enGBTriggers from './locales/en-GB/triggers.json'
+import enGBMailConnections from './locales/en-GB/mailConnections.json'
+import enUSMailConnections from './locales/en-US/mailConnections.json'
+import csMailConnections from './locales/cs/mailConnections.json'
+import deMailConnections from './locales/de/mailConnections.json'
+import frMailConnections from './locales/fr/mailConnections.json'
+import itMailConnections from './locales/it/mailConnections.json'
+import esMailConnections from './locales/es/mailConnections.json'
 import enUSAccountMenu from './locales/en-US/accountMenu.json'
 import enUSShell from './locales/en-US/shell.json'
 import enUSProjects from './locales/en-US/projects.json'
@@ -163,6 +170,7 @@ export const catalogs = {
     operations: enGBOperations,
     billing: enGBBilling,
     triggers: enGBTriggers,
+    mailConnections: enGBMailConnections,
   },
   'en-US': {
     accountMenu: enUSAccountMenu,
@@ -185,6 +193,7 @@ export const catalogs = {
     operations: enUSOperations,
     billing: enUSBilling,
     triggers: enUSTriggers,
+    mailConnections: enUSMailConnections,
   },
   'cs': {
     accountMenu: csAccountMenu,
@@ -207,6 +216,7 @@ export const catalogs = {
     operations: csOperations,
     billing: csBilling,
     triggers: csTriggers,
+    mailConnections: csMailConnections,
   },
   'de': {
     accountMenu: deAccountMenu,
@@ -229,6 +239,7 @@ export const catalogs = {
     operations: deOperations,
     billing: deBilling,
     triggers: deTriggers,
+    mailConnections: deMailConnections,
   },
   'fr': {
     accountMenu: frAccountMenu,
@@ -251,6 +262,7 @@ export const catalogs = {
     operations: frOperations,
     billing: frBilling,
     triggers: frTriggers,
+    mailConnections: frMailConnections,
   },
   'it': {
     accountMenu: itAccountMenu,
@@ -273,6 +285,7 @@ export const catalogs = {
     operations: itOperations,
     billing: itBilling,
     triggers: itTriggers,
+    mailConnections: itMailConnections,
   },
   'es': {
     accountMenu: esAccountMenu,
@@ -295,6 +308,7 @@ export const catalogs = {
     operations: esOperations,
     billing: esBilling,
     triggers: esTriggers,
+    mailConnections: esMailConnections,
   },
 } satisfies Record<Language, Record<TranslationNamespace, unknown>>
 

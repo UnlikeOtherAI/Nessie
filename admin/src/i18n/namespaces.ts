@@ -3,6 +3,7 @@ export const translationNamespaces = [
   'accountMenu', 'shell', 'projects', 'settings', 'nativeShell', 'common', 'feedback', 'inbox',
   'auth', 'search', 'knowledgeFinder', 'knowledgeContent', 'spreadsheet',
   'channels', 'agentConversations', 'agents', 'opsBudget', 'operations', 'billing', 'triggers',
+  'mailConnections',
 ] as const
 
 export type TranslationNamespace = (typeof translationNamespaces)[number]

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import type { ConnectedMailAccountRecord, ConnectedMailMessage, ConnectedMailSource, ConnectedMailThreadSummary } from '@nessie/schemas'
 
@@ -71,13 +72,8 @@ const readAgentCardComposeState = (state: unknown): { composeId?: string; initia
   return initialDraft ? { composeId, initialDraft } : {}
 }
 
-const errorCopy = (status: string | undefined): string => {
-  if (status === 'needs_reauthorization') return 'This account needs reconnecting before mail can be read.'
-  if (status === 'disabled') return 'Mail access is switched off for this account.'
-  return 'This mailbox is unavailable. Check its connection and permissions.'
-}
-
 export const ConnectedMailPage = () => {
+  const { t } = useTranslation('mailConnections')
   const { accountId, source: rawSource, threadId } = useParams<{
     accountId: string; source: string; threadId: string
   }>()
@@ -167,15 +163,15 @@ export const ConnectedMailPage = () => {
 
   if (!address) return <ConnectedMailAccounts />
   if (isCompose && agentCardId && agentCard.isFetching && !resolvedCardDraft) return (
-    <section className="px-[var(--page-gutter)] py-6"><p className="text-sm text-[color:var(--tx2)]">Loading email draft…</p></section>
+    <section className="px-[var(--page-gutter)] py-6"><p className="text-sm text-[color:var(--tx2)]">{t('mail.draftLoading')}</p></section>
   )
   if (isCompose && agentCardId && (!resolvedCardDraft || agentCard.isError)) return (
-    <section className="px-[var(--page-gutter)] py-6"><p aria-live="polite" className="text-sm text-[color:var(--danger)]">This email draft is no longer available to you.</p></section>
+    <section className="px-[var(--page-gutter)] py-6"><p aria-live="polite" className="text-sm text-[color:var(--danger)]">{t('mail.draftGone')}</p></section>
   )
   if (isCompose && account && !account.canCompose) return (
     <div className="flex h-full flex-col">
-      <ScreenHeader backLabel="Back to mail" flowOwnsBack onBack={() => navigate(mailPath(address))} title="Compose email" />
-      <MailUnavailable account={account} message="Drafting email is not available for this account." />
+      <ScreenHeader backLabel={t('mail.back')} flowOwnsBack onBack={() => navigate(mailPath(address))} title={t('mail.compose')} />
+      <MailUnavailable account={account} message={t('mail.draftUnavailable')} />
     </div>
   )
   if (isCompose && account && agentCardId) return (
@@ -196,7 +192,7 @@ export const ConnectedMailPage = () => {
   )
   if (isCompose && account) return (
     <div className="flex h-full flex-col">
-      <ScreenHeader backLabel="Back to mail" flowOwnsBack onBack={() => navigate(mailPath(address))} title="Compose email" />
+      <ScreenHeader backLabel={t('mail.back')} flowOwnsBack onBack={() => navigate(mailPath(address))} title={t('mail.compose')} />
       <ConnectedMailCompose
         account={account}
         address={address}
@@ -216,8 +212,8 @@ export const ConnectedMailPage = () => {
 
   const unavailable = account && !account.canRead
   const headerActions: PageHeaderAction[] = [
-    ...(account?.canCompose ? [{ id: 'new-email', label: 'New email', onSelect: () => navigate(`${mailPath(address)}/compose`), primary: true, priority: 1 }] : []),
-    { id: 'refresh-mail', label: 'Refresh', onSelect: () => { void accounts.refetch(); void threadQuery.refetch() }, priority: 2 },
+    ...(account?.canCompose ? [{ id: 'new-email', label: t('mail.newEmail'), onSelect: () => navigate(`${mailPath(address)}/compose`), primary: true, priority: 1 }] : []),
+    { id: 'refresh-mail', label: t('mail.refresh'), onSelect: () => { void accounts.refetch(); void threadQuery.refetch() }, priority: 2 },
   ]
   const openThread = (id: string) => navigate(`${mailPath(address)}/threads/${encodeURIComponent(id)}${routeLocation.search}`)
   const reply = (message: ConnectedMailMessage) => navigate(
@@ -231,26 +227,26 @@ export const ConnectedMailPage = () => {
   const list = (
     <aside className="flex min-h-0 flex-col gap-3 overflow-hidden" data-testid="connected-mail-thread-list">
       <div className="flex flex-wrap items-end gap-2">
-        <label className="grid min-w-48 flex-1 gap-1 text-xs text-[color:var(--tx2)]">Account
-          <select aria-label="Mail account" className="admin-input" onChange={(event) => selectAccount(event.target.value)} value={`${source}:${accountId}`}>
+        <label className="grid min-w-48 flex-1 gap-1 text-xs text-[color:var(--tx2)]">{t('mail.mailAccount')}
+          <select aria-label={t('mail.mailAccount')} className="admin-input" onChange={(event) => selectAccount(event.target.value)} value={`${source}:${accountId}`}>
             {(accounts.data ?? []).filter((item) => item.canRead).map((item) => <option key={`${item.source}:${item.id}`} value={`${item.source}:${item.id}`}>{item.label} · {item.address}</option>)}
           </select>
         </label>
-        <label className="grid gap-1 text-xs text-[color:var(--tx2)]">Items per page
-          <select aria-label="Items per page" className="admin-input" onChange={(event) => setState({ pageSize: event.target.value === '25' ? null : event.target.value })} value={String(pageSize)}>
+        <label className="grid gap-1 text-xs text-[color:var(--tx2)]">{t('mail.itemsPerPage')}
+          <select aria-label={t('mail.itemsPerPage')} className="admin-input" onChange={(event) => setState({ pageSize: event.target.value === '25' ? null : event.target.value })} value={String(pageSize)}>
             {PAGE_SIZES.map((size) => <option key={size} value={size}>{size}</option>)}
           </select>
         </label>
       </div>
       <form className="flex gap-2" onSubmit={(event) => { event.preventDefault(); applySearch() }}>
-        <input aria-label="Search mail" className="admin-input min-w-0 flex-1" onChange={(event) => updateSearchDraft(event.target.value)} placeholder="Search mail" value={searchDraft} />
-        <button className="admin-button admin-button-secondary" type="submit">Search</button>
+        <input aria-label={t('mail.search')} className="admin-input min-w-0 flex-1" onChange={(event) => updateSearchDraft(event.target.value)} placeholder={t('mail.search')} value={searchDraft} />
+        <button className="admin-button admin-button-secondary" type="submit">{t('mail.searchAction')}</button>
       </form>
-      <TabBar ariaLabel="Mail filter" fullWidth items={[{ label: 'All', value: 'all' }, { label: 'Unread', value: 'unread' }]} onChange={setFilter} role="radiogroup" size="sm" value={filter} />
-      <QueryState emptyLabel="No matching conversations." errorLabel="Could not load this mailbox. Check its settings, then refresh." isEmpty={threads.length === 0} loadingLabel="Loading mail…" query={threadQuery}>
-        {() => <MailboxThreadList ariaLabel="Mail conversations" onSelect={openThread} selectedId={threadId} threads={threads.map(asMailboxThread)} />}
+      <TabBar ariaLabel={t('mail.filter')} fullWidth items={[{ label: t('mail.all'), value: 'all' }, { label: t('mail.unread'), value: 'unread' }]} onChange={setFilter} role="radiogroup" size="sm" value={filter} />
+      <QueryState emptyLabel={t('mail.noMatches')} errorLabel={t('mail.loadMailboxError')} isEmpty={threads.length === 0} loadingLabel={t('mail.loadingMail')} query={threadQuery}>
+        {() => <MailboxThreadList ariaLabel={t('mail.conversations')} onSelect={openThread} selectedId={threadId} threads={threads.map(asMailboxThread)} />}
       </QueryState>
-      {threadQuery.isError && account ? <button className="self-start text-xs font-semibold text-[color:var(--accent)]" onClick={() => navigate(connectedMailSettingsPath(account))} type="button">Check mailbox settings</button> : null}
+      {threadQuery.isError && account ? <button className="self-start text-xs font-semibold text-[color:var(--accent)]" onClick={() => navigate(connectedMailSettingsPath(account))} type="button">{t('mail.settings')}</button> : null}
       <MailPaging
         canPrevious={cursors.length > 0}
         next={() => {
@@ -263,7 +259,7 @@ export const ConnectedMailPage = () => {
     </aside>
   )
   const reader = (
-    <QueryState emptyLabel="Select a conversation to read it." errorLabel="Could not load this conversation." isEmpty={!threadId || !conversation.data} loadingLabel="Loading conversation…" query={conversation}>
+    <QueryState emptyLabel={t('mail.selectConversation')} errorLabel={t('mail.loadConversationError')} isEmpty={!threadId || !conversation.data} loadingLabel={t('mail.loadingConversation')} query={conversation}>
       {() => <ConnectedMailConversationView conversation={conversation.data!} onReply={reply} />}
     </QueryState>
   )
@@ -271,13 +267,13 @@ export const ConnectedMailPage = () => {
     <div className="flex h-full flex-col">
       <ScreenHeader
         actions={headerActions}
-        backLabel="Back to mail"
+        backLabel={t('mail.back')}
         flowOwnsBack={layout === 'single' && Boolean(threadId)}
         onBack={layout === 'single' && threadId ? () => navigate(`${mailPath(address)}${routeLocation.search}`) : undefined}
         subtitle={account
           ? `${account.label} · ${account.address}`
-          : accounts.isLoading ? 'Loading account…' : 'Account unavailable'}
-        title="Mail"
+          : accounts.isLoading ? t('mail.loadingAccount') : t('mail.accountUnavailable')}
+        title={t('mail.mail')}
       />
       {/* Pending is never empty, and an id that resolves to nothing is never a
           working workspace: until the account list settles the thread query is
@@ -285,7 +281,7 @@ export const ConnectedMailPage = () => {
           on every cold load, and an unknown or foreign id would render the full
           mail surface under a subtitle that loaded forever. */}
       {accounts.isLoading
-        ? <section className="px-[var(--page-gutter)] py-6"><p className="text-sm text-[color:var(--tx2)]">Loading connected accounts…</p></section>
+        ? <section className="px-[var(--page-gutter)] py-6"><p className="text-sm text-[color:var(--tx2)]">{t('mail.loadingAccounts')}</p></section>
         : accounts.isError && !account
           ? <MailAccountsUnreachable onRetry={() => void accounts.refetch()} />
           : !account
@@ -301,21 +297,25 @@ export const ConnectedMailPage = () => {
 
 /** A transport failure is not an entitlement answer: saying "not available to
  *  you" for a dropped request would misreport why the surface is empty. */
-const MailAccountsUnreachable = ({ onRetry }: { onRetry: () => void }) => (
+const MailAccountsUnreachable = ({ onRetry }: { onRetry: () => void }) => {
+  const { t } = useTranslation('mailConnections')
+  return (
   <section className="px-[var(--page-gutter)] py-6">
-    <p className="text-sm text-[color:var(--tx2)]">Could not load your connected accounts.</p>
-    <button className="mt-3 admin-button admin-button-secondary" onClick={onRetry} type="button">Try again</button>
+    <p className="text-sm text-[color:var(--tx2)]">{t('mail.accountsError')}</p>
+    <button className="mt-3 admin-button admin-button-secondary" onClick={onRetry} type="button">{t('mail.tryAgain')}</button>
   </section>
-)
+  )
+}
 
 /** An account this viewer is not entitled to reads the same as one that never
  *  existed, so the surface says neither which it was. */
 const MailAccountMissing = () => {
   const navigate = useNavigate()
+  const { t } = useTranslation('mailConnections')
   return (
     <section className="px-[var(--page-gutter)] py-6">
-      <p className="text-sm text-[color:var(--tx2)]">This mail account is not available to you.</p>
-      <button className="mt-3 admin-button admin-button-secondary" onClick={() => navigate('/mail')} type="button">Choose an account</button>
+      <p className="text-sm text-[color:var(--tx2)]">{t('mail.accountMissing')}</p>
+      <button className="mt-3 admin-button admin-button-secondary" onClick={() => navigate('/mail')} type="button">{t('mail.chooseAccount')}</button>
     </section>
   )
 }
@@ -325,15 +325,20 @@ const MailUnavailable = ({ account, message }: {
   message?: string
 }) => {
   const navigate = useNavigate()
-  return <section className="px-[var(--page-gutter)] py-6"><p className="text-sm text-[color:var(--tx2)]">{message ?? errorCopy(account.status)}</p><button className="mt-3 admin-button admin-button-secondary" onClick={() => navigate(connectedMailSettingsPath(account))} type="button">Open mailbox settings</button></section>
+  const { t } = useTranslation('mailConnections')
+  const errorCopy = account.status === 'needs_reauthorization'
+    ? t('mail.needReconnect')
+    : account.status === 'disabled' ? t('mail.accessOff') : t('mail.unavailable')
+  return <section className="px-[var(--page-gutter)] py-6"><p className="text-sm text-[color:var(--tx2)]">{message ?? errorCopy}</p><button className="mt-3 admin-button admin-button-secondary" onClick={() => navigate(connectedMailSettingsPath(account))} type="button">{t('mail.openSettings')}</button></section>
 }
 
 const ConnectedMailAccounts = () => {
+  const { t } = useTranslation('mailConnections')
   const accounts = useConnectedMailAccounts()
   return (
     <div className="flex h-full flex-col">
-      <ScreenHeader title="Mail" />
-      <QueryState emptyLabel="No connected email accounts are available to you." errorLabel="Could not load connected accounts." isEmpty={(accounts.data?.length ?? 0) === 0} loadingLabel="Loading connected accounts…" query={accounts}>
+      <ScreenHeader title={t('mail.mail')} />
+      <QueryState emptyLabel={t('mail.noAccounts')} errorLabel={t('mail.loadAccountsError')} isEmpty={(accounts.data?.length ?? 0) === 0} loadingLabel={t('mail.loadingAccounts')} query={accounts}>
         {() => <ul className="divide-y divide-[color:var(--sep)] px-[var(--page-gutter)]">{accounts.data?.map((account) => <ConnectedMailAccountRow account={account} key={`${account.source}:${account.id}`} />)}</ul>}
       </QueryState>
     </div>
@@ -342,10 +347,15 @@ const ConnectedMailAccounts = () => {
 
 const ConnectedMailAccountRow = ({ account }: { account: ConnectedMailAccountRecord }) => {
   const navigate = useNavigate()
+  const { t } = useTranslation('mailConnections')
+  const scope = account.scope === 'personal' ? t('mail.scopePersonal') : t('mail.scopeShared')
+  const status = account.status === 'active'
+    ? t('mail.statusActive')
+    : account.status === 'disabled' ? t('mail.statusDisabled') : t('mail.statusReconnect')
   return (
     <li className="flex flex-wrap items-center justify-between gap-3 py-4">
-      <div><p className="font-medium text-[color:var(--tx)]">{account.label}</p><p className="text-sm text-[color:var(--tx2)]">{account.address} · {account.scope} · {account.status}</p>{!account.canRead ? <p className="mt-1 text-sm text-[color:var(--tx2)]">{errorCopy(account.status)}</p> : null}</div>
-      {account.canRead ? <button className="admin-button admin-button-secondary" onClick={() => navigate(mailPath({ accountId: account.id, source: account.source }))} type="button">Open mail</button> : <button className="admin-button admin-button-secondary" onClick={() => navigate(connectedMailSettingsPath(account))} type="button">Open mailbox settings</button>}
+      <div><p className="font-medium text-[color:var(--tx)]">{account.label}</p><p className="text-sm text-[color:var(--tx2)]">{account.address} · {scope} · {status}</p>{!account.canRead ? <p className="mt-1 text-sm text-[color:var(--tx2)]">{account.status === 'needs_reauthorization' ? t('mail.needReconnect') : account.status === 'disabled' ? t('mail.accessOff') : t('mail.unavailable')}</p> : null}</div>
+      {account.canRead ? <button className="admin-button admin-button-secondary" onClick={() => navigate(mailPath({ accountId: account.id, source: account.source }))} type="button">{t('panel.openMail')}</button> : <button className="admin-button admin-button-secondary" onClick={() => navigate(connectedMailSettingsPath(account))} type="button">{t('mail.openSettings')}</button>}
     </li>
   )
 }
@@ -355,9 +365,12 @@ const MailPaging = ({ canPrevious, next, page, previous }: {
   next: () => void
   page: { estimate?: number; nextCursor?: string; previousCursor?: string } | undefined
   previous: () => void
-}) => (
+}) => {
+  const { t } = useTranslation('mailConnections')
+  return (
   <div className="flex items-center justify-between gap-2 text-xs text-[color:var(--tx3)]">
-    <span>{page?.estimate !== undefined ? `About ${page.estimate} results` : 'Provider results'}</span>
-    <span className="flex gap-2"><button className="admin-button admin-button-secondary admin-button-compact" disabled={!canPrevious} onClick={previous} type="button">Previous</button><button className="admin-button admin-button-secondary admin-button-compact" disabled={!page?.nextCursor} onClick={next} type="button">Next</button></span>
+    <span>{page?.estimate !== undefined ? t('mail.aboutResults', { count: page.estimate }) : t('mail.providerResults')}</span>
+    <span className="flex gap-2"><button className="admin-button admin-button-secondary admin-button-compact" disabled={!canPrevious} onClick={previous} type="button">{t('mail.previous')}</button><button className="admin-button admin-button-secondary admin-button-compact" disabled={!page?.nextCursor} onClick={next} type="button">{t('mail.next')}</button></span>
   </div>
-)
+  )
+}

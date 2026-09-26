@@ -128,13 +128,7 @@ export const failingLeg = (
 
 export type MailboxLeg = 'imap' | 'smtp'
 
-export const MAILBOX_LEG_LABEL: Record<
-  MailboxLeg,
-  { direction: string; does: string; protocol: string }
-> = {
-  imap: { direction: 'Incoming', does: 'receives your mail', protocol: 'IMAP' },
-  smtp: { direction: 'Outgoing', does: 'sends your mail', protocol: 'SMTP' },
-}
+
 
 /**
  * The refusal's `details`, when it is the per-leg shape. Parsed rather than
@@ -151,7 +145,7 @@ export const mailboxConnectionDiagnosis = (
   return parsed.success ? parsed.data : null
 }
 
-export const connectorMethodLabel = (type: string): string => {
+export const connectorMethodLabel = (type: string, t: (key: string) => string): string => {
   switch (type) {
     case 'gmail_api':
       return 'Gmail'
@@ -160,21 +154,23 @@ export const connectorMethodLabel = (type: string): string => {
     case 'jmap':
       return 'JMAP'
     case 'imap_smtp':
-      return 'Secure mail server'
+      return t('setup.mailServer')
     default:
-      return 'Email'
+      return t('setup.email')
   }
 }
 
-export const unavailableAuthenticationMessage = (result: MailboxDiscoveryResult): string => {
+export const unavailableAuthenticationMessage = (
+  result: MailboxDiscoveryResult,
+  t: (key: string, options?: { provider?: string }) => string,
+): string => {
   switch (result.authentication.unavailableReason) {
     case 'not_configured':
-      return 'Email sign-in has not been configured in this deployment.'
+      return t('setup.providerNotConfigured')
     case 'not_supported':
-      return 'Email sign-in is not supported by this provider.'
+      return t('setup.providerNotSupported')
     default:
-      return `This ${result.ui.providerName} mailbox needs a secure server credential `
-        + 'before it can be connected.'
+      return t('setup.secureCredentialNeeded', { provider: result.ui.providerName })
   }
 }
 
@@ -232,61 +228,59 @@ export const mailboxErrorCode = (cause: unknown): string | null => {
   return code ? code.slice(0, 64) : null
 }
 
-export const mailboxErrorMessage = (cause: unknown, fallback: string): string => {
+export const mailboxErrorMessage = (cause: unknown, fallback: string, t: (key: string) => string): string => {
   switch (mailboxErrorCode(cause) ?? '') {
     case 'INVALID_EMAIL_ADDRESS':
-      return 'Enter a valid email address.'
+      return t('setup.validEmail')
     case 'ADDRESS_TAKEN':
     case 'ALREADY_CONNECTED':
-      return 'This email account is already connected.'
+      return t('setup.existing')
     case 'CREDENTIAL_REJECTED':
     case 'AUTH_FAILED':
-      return 'Your email address or password was not accepted.'
+      return t('setup.credentialsRejected')
     case 'APP_PASSWORD_REQUIRED':
     case 'APPLICATION_PASSWORD_REQUIRED':
-      return 'This provider requires an app-specific password.'
+      return t('setup.appPasswordRequired')
     case 'TEST_FAILED':
-      return 'Could not complete the mailbox connection test.'
+      return t('setup.testFailed')
     case 'OAUTH_CANCELLED':
     case 'OAUTH_CANCELED':
     case 'AUTHORIZATION_CANCELLED':
     case 'USER_CANCELLED':
-      return 'Connection wasn\'t completed.'
+      return t('setup.connectionCancelled')
     case 'ACCESS_DENIED':
     case 'CONSENT_DENIED':
     case 'CONSENT_REQUIRED':
     case 'SCOPES_DENIED':
-      return 'We need permission to access your email to connect this account.'
+      return t('setup.consentRequired')
     case 'ADMIN_BLOCKED':
     case 'ADMIN_CONSENT_REQUIRED':
     case 'APP_BLOCKED':
     case 'TENANT_POLICY_BLOCKED':
-      return 'Your organisation doesn\'t currently allow this app to access email.'
+      return t('setup.adminBlocked')
     case 'PROVIDER_UNAVAILABLE':
     case 'PROVIDER_OUTAGE':
     case 'RATE_LIMITED':
     case 'TOO_MANY_REQUESTS':
-      return 'Your email provider is temporarily unavailable.'
+      return t('setup.providerUnavailable')
     case 'SERVER_UNAVAILABLE':
     case 'CONNECTION_FAILED':
-      return 'We found your email settings, but could not connect to the server.'
+      return t('setup.serverConnectionFailed')
     case 'INVALID_CERTIFICATE':
     case 'TLS_FAILED':
     case 'INSECURE_CONNECTION':
-      return 'We cannot connect securely to this mail server.'
+      return t('setup.secureConnectionFailed')
     case 'DISCOVERY_EXHAUSTED':
     case 'DISCOVERY_FAILED':
-      return 'We could not find the settings automatically.'
+      return t('setup.discoveryFailed')
     // Deployment configuration, not a transient failure: retrying cannot
     // succeed, so the copy must not invite one.
     case 'PROVIDER_NOT_CONFIGURED':
-      return 'Sign-in with this provider has not been set up on this Nessie '
-        + 'server. An administrator has to register it first.'
+      return t('setup.providerNotConfigured')
     case 'NOT_IMPLEMENTED':
-      return 'Connecting this provider is not available yet.'
+      return t('setup.providerNotReady')
     case 'PUBLIC_ORIGIN_NOT_CONFIGURED':
-      return 'This server does not know its own public address, so sign-in '
-        + 'cannot start. An administrator has to set it.'
+      return t('setup.publicOriginNotConfigured')
     default:
       return fallback
   }
