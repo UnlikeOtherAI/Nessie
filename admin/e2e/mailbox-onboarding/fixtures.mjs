@@ -76,6 +76,10 @@ export const createOnboardingFixtures = () => {
     if (pathname === '/api/direct-messages/unread') return { items: [] }
     if (pathname === '/api/approvals/pending/count') return { count: 0 }
     if (pathname === '/api/personal-assistant') return null
+    // The shell reads the announcement banner and the News feed on every page;
+    // News is an object, and an empty list in its place stops the whole shell.
+    if (pathname === '/api/announcements/banner') return null
+    if (pathname === '/api/news') return { articles: [], notificationsMuted: false, unreadCount: 0 }
     // The Connections page renders several panels beside the mailbox one. They
     // are outside this suite's assertion boundary but not outside the page, and
     // a panel that crashes on a null list takes the dialog down with it — so
