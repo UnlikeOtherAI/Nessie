@@ -117,5 +117,14 @@
   "organizationStorageUsed": "Spazio di archiviazione usato dall’organizzazione",
   "close": "Chiudi",
   "attachmentsCount": "Allegati ({{count}})",
-  "archiveConfirmTitle": "Archiviare “{{title}}”?"
+  "archiveConfirmTitle": "Archiviare “{{title}}”?",
+  "wikilink": {
+    "dismiss": "Chiudi",
+    "createDocument": "Creare il documento “{{title}}” in questo spazio?",
+    "create": "Crea",
+    "suggestions": "Suggerimenti di documenti",
+    "searching": "Ricerca in corso…",
+    "searchPrompt": "Digita per cercare documenti…",
+    "linkUncreated": "Collega “{{title}}” (il documento non esiste ancora)"
+  }
 }

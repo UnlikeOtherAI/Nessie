@@ -117,5 +117,14 @@
   "organizationStorageUsed": "Almacenamiento usado por la organización",
   "close": "Cerrar",
   "attachmentsCount": "Archivos adjuntos ({{count}})",
-  "archiveConfirmTitle": "¿Archivar «{{title}}»?"
+  "archiveConfirmTitle": "¿Archivar «{{title}}»?",
+  "wikilink": {
+    "dismiss": "Cerrar",
+    "createDocument": "¿Crear el documento «{{title}}» en este espacio?",
+    "create": "Crear",
+    "suggestions": "Sugerencias de documentos",
+    "searching": "Buscando…",
+    "searchPrompt": "Escribe para buscar documentos…",
+    "linkUncreated": "Enlazar «{{title}}» (el documento aún no existe)"
+  }
 }

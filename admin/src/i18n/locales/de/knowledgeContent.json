@@ -117,5 +117,14 @@
   "organizationStorageUsed": "Belegter Organisationsspeicher",
   "close": "Schließen",
   "attachmentsCount": "Anhänge ({{count}})",
-  "archiveConfirmTitle": "„{{title}}“ archivieren?"
+  "archiveConfirmTitle": "„{{title}}“ archivieren?",
+  "wikilink": {
+    "dismiss": "Schließen",
+    "createDocument": "Dokument „{{title}}“ in diesem Bereich erstellen?",
+    "create": "Erstellen",
+    "suggestions": "Dokumentvorschläge",
+    "searching": "Suche läuft…",
+    "searchPrompt": "Zum Suchen nach Dokumenten tippen…",
+    "linkUncreated": "„{{title}}“ verlinken (Dokument existiert noch nicht)"
+  }
 }

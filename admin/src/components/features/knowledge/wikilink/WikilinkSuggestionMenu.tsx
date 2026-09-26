@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Editor } from '@tiptap/react'
+import { useTranslation } from 'react-i18next'
 import { Popover } from '../../../overlays/Popover'
 import { useDebouncedValue } from '../../../../hooks/useDebouncedValue'
 import { useWikilinkSuggestions } from '../../../../facades/knowledge/wikilink-hooks'
@@ -19,6 +20,7 @@ type SuggestionItem =
 // editor's own keymap (which would otherwise insert a newline on Enter, say)
 // never sees those keys.
 export const WikilinkSuggestionMenu = ({ editor }: { editor: Editor }) => {
+  const { t } = useTranslation('knowledgeContent')
   const [trigger, setTrigger] = useState(() => wikilinkSuggestionKey.getState(editor.state) ?? INACTIVE_TRIGGER)
   const [dismissedFrom, setDismissedFrom] = useState<number | null>(null)
   const [activeIndex, setActiveIndex] = useState(0)
@@ -117,7 +119,7 @@ export const WikilinkSuggestionMenu = ({ editor }: { editor: Editor }) => {
       }}
       anchorRef={editorRef}
       className="flex max-h-64 flex-col overflow-y-auto rounded-lg border border-[color:var(--sep)] bg-[color:var(--panel)] py-1 shadow-[0_16px_40px_var(--scrim-strong)]"
-      label="Document suggestions"
+      label={t('wikilink.suggestions')}
       onClose={() => setDismissedFrom(trigger.from)}
       open
       placement="bottom-start"
@@ -126,7 +128,7 @@ export const WikilinkSuggestionMenu = ({ editor }: { editor: Editor }) => {
     >
       {items.length === 0 ? (
         <div className="px-3 py-2 text-xs text-[color:var(--tx3)]">
-          {query ? 'Searching…' : 'Type to search documents…'}
+          {query ? t('wikilink.searching') : t('wikilink.searchPrompt')}
         </div>
       ) : (
         items.map((item, index) => (
@@ -143,7 +145,7 @@ export const WikilinkSuggestionMenu = ({ editor }: { editor: Editor }) => {
             onClick={() => select(item)}
             type="button"
           >
-            {item.kind === 'page' ? item.title : `Link “${item.title}” (document doesn't exist yet)`}
+            {item.kind === 'page' ? item.title : t('wikilink.linkUncreated', { title: item.title })}
           </button>
         ))
       )}
