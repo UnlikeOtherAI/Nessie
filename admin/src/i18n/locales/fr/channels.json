@@ -521,6 +521,25 @@
       "manageAccess": "Gérer les accès aux applications",
       "connectionDetails": "Détails de connexion",
       "readyToConnect": "Prête à connecter"
-    }
+    },
+    "restrictedWithheld": "Cette réponse utilise des sources auxquelles vous n’avez pas accès ; elle n’est donc pas affichée.",
+    "restrictedShared": "Cette réponse utilise des sources qui ne sont pas accessibles à tous les membres de ce canal.",
+    "durationAria": "Durée de l’autorisation",
+    "duration10m": "10 minutes",
+    "durationToday": "jusqu’à la fin de la journée",
+    "duration30d": "30 jours",
+    "durationForever": "jusqu’à révocation",
+    "shareReply": "Partager cette réponse",
+    "alwaysAllow": "Toujours autoriser ici",
+    "privateOnly": "Ce contenu est privé et ne peut être partagé qu’une réponse à la fois.",
+    "askAccess": "Demandez à une personne autorisée de le partager.",
+    "shareError": "Impossible de partager cette réponse.",
+    "emailToSend": "E-mail à envoyer",
+    "from": "De",
+    "to": "À",
+    "cc": "Cc",
+    "bcc": "Cci",
+    "subject": "Objet",
+    "externalSources": "Cette réponse utilise aussi du contenu auquel le propriétaire de la boîte n’a pas accès :"
   }
 }
