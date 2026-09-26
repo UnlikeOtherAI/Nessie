@@ -540,6 +540,18 @@
     "cc": "Cc",
     "bcc": "Ccn",
     "subject": "Oggetto",
-    "externalSources": "Questa risposta usa anche materiale non accessibile al proprietario della casella:"
+    "externalSources": "Questa risposta usa anche materiale non accessibile al proprietario della casella:",
+    "secretCaptureDescription": "Il valore originale è stato bloccato prima di raggiungere chat, archivio o un agente. Al salvataggio viene inviata solo la sostituzione oscurata.",
+    "credentialDetected": "Nessie ha rilevato una credenziale",
+    "secretKey": "Chiave segreta",
+    "value": "Valore",
+    "maskedSecretHelp": "Resta visibile solo il tipo di credenziale; i caratteri segreti sono oscurati.",
+    "scope": "Ambito",
+    "personal": "Personale",
+    "thisProject": "Questo progetto",
+    "discard": "Scarta",
+    "saveSecurely": "Salva in modo sicuro",
+    "saving": "Salvataggio…",
+    "saveSecretError": "Impossibile salvare questo segreto."
   }
 }

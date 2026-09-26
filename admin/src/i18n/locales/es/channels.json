@@ -540,6 +540,18 @@
     "cc": "Cc",
     "bcc": "Cco",
     "subject": "Asunto",
-    "externalSources": "Esta respuesta también usó material al que el propietario del buzón no puede acceder:"
+    "externalSources": "Esta respuesta también usó material al que el propietario del buzón no puede acceder:",
+    "secretCaptureDescription": "El valor original se detuvo antes de que llegara al chat, al almacenamiento o a un agente. Al guardar, solo se envía el reemplazo oculto.",
+    "credentialDetected": "Nessie detectó una credencial",
+    "secretKey": "Clave secreta",
+    "value": "Valor",
+    "maskedSecretHelp": "Solo queda visible el tipo de credencial; los caracteres secretos se ocultan.",
+    "scope": "Ámbito",
+    "personal": "Personal",
+    "thisProject": "Este proyecto",
+    "discard": "Descartar",
+    "saveSecurely": "Guardar de forma segura",
+    "saving": "Guardando…",
+    "saveSecretError": "No se pudo guardar este secreto."
   }
 }

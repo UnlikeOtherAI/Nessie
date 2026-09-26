@@ -540,6 +540,18 @@
     "cc": "Cc",
     "bcc": "Bcc",
     "subject": "Subject",
-    "externalSources": "This reply also used material the mailbox owner cannot access:"
+    "externalSources": "This reply also used material the mailbox owner cannot access:",
+    "secretCaptureDescription": "The raw value was stopped before chat, storage, or an agent could receive it. Saving sends only the obscured replacement.",
+    "credentialDetected": "Nessie detected a credential",
+    "secretKey": "Secret key",
+    "value": "Value",
+    "maskedSecretHelp": "Only the credential type stays visible; secret bytes are bullets.",
+    "scope": "Scope",
+    "personal": "Personal",
+    "thisProject": "This project",
+    "discard": "Discard",
+    "saveSecurely": "Save securely",
+    "saving": "Saving…",
+    "saveSecretError": "Could not save this secret."
   }
 }
