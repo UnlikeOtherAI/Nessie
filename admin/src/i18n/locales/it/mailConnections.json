@@ -87,7 +87,15 @@
     "agentAccessHelp": "L’agente deve avere attivi anche gli strumenti email nel proprio elenco. Qui scegli la casella; l’interruttore dello strumento stabilisce se può usare le caselle in generale.",
     "appSpecificPassword": "Password specifica per l’app",
     "legHelp": "La password è corretta e la posta {{direction}} funziona{{hostPart}}. Impossibile trovare il server {{protocol}} per {{action}}. Inseriscilo e riprova.",
-    "legHostPart": " su {{host}}"
+    "legHostPart": " su {{host}}",
+    "errorCodeLine": "Codice errore: {{code}}",
+    "domainLine": "Dominio: {{domain}}",
+    "configurationConfidenceLine": "Affidabilità della configurazione: {{percent}}",
+    "credentialTrustLine": "Affidabilità della destinazione delle credenziali: {{percent}}",
+    "evidenceLine": "Prove: {{evidence}}",
+    "evidenceEntry": "{{source}} {{score}}{{trusted}}",
+    "trusted": "affidabile",
+    "noEvidence": "nessuna"
   },
   "panel": {
     "teamTitle": "Caselle condivise",
@@ -160,7 +168,24 @@
     "scopeShared": "Condivisa",
     "statusActive": "Connesso",
     "statusDisabled": "Disattivato",
-    "statusReconnect": "Riconnessione necessaria"
+    "statusReconnect": "Riconnessione necessaria",
+    "noSubject": "(senza oggetto)",
+    "unreadStatus": "Da leggere",
+    "messageCount": "Messaggi: {{count}}",
+    "hasAttachments": "Contiene allegati",
+    "awaitingApproval": "In attesa di approvazione",
+    "deliveryProblem": "Problema di consegna",
+    "conversation": "Conversazione",
+    "conversationNamed": "Conversazione: {{subject}}",
+    "youAddress": "Tu ({{address}})",
+    "toAddresses": "A: {{addresses}}",
+    "deliveryQueued": "In coda per l’invio.",
+    "deliverySending": "Invio…",
+    "deliveryBounced": "Il messaggio è stato respinto. Il destinatario non lo riceverà.",
+    "deliveryComplained": "Il destinatario ha segnalato questo messaggio come spam.",
+    "deliveryUnknown": "La consegna non è confermata — il messaggio potrebbe essere stato inviato. Non è stato inviato di nuovo.",
+    "remoteImagesBlocked": "Le immagini remote sono bloccate per impedire al mittente di sapere che hai aperto il messaggio.",
+    "loadImages": "Carica immagini"
   },
   "compose": {
     "conversation": "Conversazione",

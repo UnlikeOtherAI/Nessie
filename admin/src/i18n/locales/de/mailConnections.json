@@ -87,7 +87,15 @@
     "agentAccessHelp": "Der Agent muss die Mail-Tools auch in seiner eigenen Toolliste aktiviert haben. Hier legst du das Postfach fest; der Tool-Schalter bestimmt, ob er Postfächer überhaupt nutzen darf.",
     "appSpecificPassword": "App-spezifisches Passwort",
     "legHelp": "Dein Passwort ist richtig und {{direction}} funktioniert{{hostPart}}. Der {{protocol}}-Server für {{action}} wurde nicht gefunden. Gib ihn ein und versuche es erneut.",
-    "legHostPart": " auf {{host}}"
+    "legHostPart": " auf {{host}}",
+    "errorCodeLine": "Fehlercode: {{code}}",
+    "domainLine": "Domain: {{domain}}",
+    "configurationConfidenceLine": "Konfigurationssicherheit: {{percent}}",
+    "credentialTrustLine": "Vertrauenswürdigkeit des Zugangsdatenziels: {{percent}}",
+    "evidenceLine": "Nachweise: {{evidence}}",
+    "evidenceEntry": "{{source}} {{score}}{{trusted}}",
+    "trusted": "vertrauenswürdig",
+    "noEvidence": "keine"
   },
   "panel": {
     "teamTitle": "Gemeinsame Postfächer",
@@ -160,7 +168,24 @@
     "scopeShared": "Gemeinsam",
     "statusActive": "Verbunden",
     "statusDisabled": "Ausgeschaltet",
-    "statusReconnect": "Erneut verbinden"
+    "statusReconnect": "Erneut verbinden",
+    "noSubject": "(ohne Betreff)",
+    "unreadStatus": "Ungelesen",
+    "messageCount": "Nachrichten: {{count}}",
+    "hasAttachments": "Mit Anhängen",
+    "awaitingApproval": "Wartet auf Freigabe",
+    "deliveryProblem": "Zustellungsproblem",
+    "conversation": "Konversation",
+    "conversationNamed": "Konversation: {{subject}}",
+    "youAddress": "Du ({{address}})",
+    "toAddresses": "An: {{addresses}}",
+    "deliveryQueued": "Zum Senden vorgemerkt.",
+    "deliverySending": "Wird gesendet…",
+    "deliveryBounced": "Diese Nachricht wurde zurückgewiesen und wird den Empfänger nicht erreichen.",
+    "deliveryComplained": "Der Empfänger hat diese Nachricht als Spam gemeldet.",
+    "deliveryUnknown": "Die Zustellung ist unbestätigt — die Nachricht wurde möglicherweise gesendet. Es wurde kein neuer Versuch unternommen.",
+    "remoteImagesBlocked": "Externe Bilder sind blockiert, damit der Absender nicht erfährt, dass du die Nachricht geöffnet hast.",
+    "loadImages": "Bilder laden"
   },
   "compose": {
     "conversation": "Unterhaltung",

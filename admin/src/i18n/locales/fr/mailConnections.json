@@ -87,7 +87,15 @@
     "agentAccessHelp": "L’agent doit aussi disposer des outils de messagerie dans sa propre liste. Ici, vous choisissez la boîte ; le réglage de l’outil indique s’il peut utiliser des boîtes en général.",
     "appSpecificPassword": "Mot de passe spécifique à l’app",
     "legHelp": "Votre mot de passe est correct et le courrier {{direction}} fonctionne{{hostPart}}. Impossible de trouver le serveur {{protocol}} pour {{action}}. Saisissez-le et réessayez.",
-    "legHostPart": " sur {{host}}"
+    "legHostPart": " sur {{host}}",
+    "errorCodeLine": "Code d’erreur : {{code}}",
+    "domainLine": "Domaine : {{domain}}",
+    "configurationConfidenceLine": "Fiabilité de la configuration : {{percent}}",
+    "credentialTrustLine": "Fiabilité de la destination des identifiants : {{percent}}",
+    "evidenceLine": "Éléments : {{evidence}}",
+    "evidenceEntry": "{{source}} {{score}}{{trusted}}",
+    "trusted": "source fiable",
+    "noEvidence": "aucun"
   },
   "panel": {
     "teamTitle": "Boîtes partagées",
@@ -160,7 +168,24 @@
     "scopeShared": "Partagé",
     "statusActive": "Connecté",
     "statusDisabled": "Désactivé",
-    "statusReconnect": "Reconnexion requise"
+    "statusReconnect": "Reconnexion requise",
+    "noSubject": "(sans objet)",
+    "unreadStatus": "Non lu",
+    "messageCount": "Messages : {{count}}",
+    "hasAttachments": "Contient des pièces jointes",
+    "awaitingApproval": "En attente d’approbation",
+    "deliveryProblem": "Problème de livraison",
+    "conversation": "Conversation",
+    "conversationNamed": "Conversation : {{subject}}",
+    "youAddress": "Vous ({{address}})",
+    "toAddresses": "À : {{addresses}}",
+    "deliveryQueued": "En attente d’envoi.",
+    "deliverySending": "Envoi en cours…",
+    "deliveryBounced": "Ce message a été rejeté. Le destinataire ne le recevra pas.",
+    "deliveryComplained": "Le destinataire a signalé ce message comme spam.",
+    "deliveryUnknown": "La livraison n’est pas confirmée — le message a peut-être été envoyé. Il n’a pas été renvoyé.",
+    "remoteImagesBlocked": "Les images distantes sont bloquées pour empêcher l’expéditeur de savoir que vous avez ouvert ce message.",
+    "loadImages": "Charger les images"
   },
   "compose": {
     "conversation": "Conversation",

@@ -569,5 +569,19 @@
     "selectConversation": "Vyberte konverzaci, kterou chcete číst.",
     "conversationFailed": "Konverzaci se nepodařilo načíst.",
     "loadingMessages": "Načítání zpráv…"
+  },
+  "personalAssistant": {
+    "title": "Osobní asistent",
+    "systemManaged": "Spravováno systémem",
+    "dmOnly": "Pouze přímé zprávy",
+    "sharedSurface": "Sdílená plocha",
+    "actsAsUser": "Jedná jako uživatel",
+    "noDelegation": "Bez delegování",
+    "privateDmNotice": "Tato přímá konverzace je soukromá. Nastavení správce mohou ovlivnit chování, ale asistent stále jedná s vašimi oprávněními.",
+    "promptPreview": "Náhled systémového pokynu:",
+    "noCustomPrompt": "Není nastaven žádný vlastní systémový pokyn.",
+    "enabledTools": "Povolené nástroje:",
+    "noToolOverrides": "Nejsou povoleny žádné vlastní přepisy nástrojů.",
+    "configUpdated": "Konfigurace aktualizována:"
   }
 }

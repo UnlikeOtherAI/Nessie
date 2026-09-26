@@ -87,7 +87,15 @@
     "agentAccessHelp": "Agent musí mít ve vlastním seznamu nástrojů povolené také poštovní nástroje. Zde určujete schránku, přepínač nástroje určuje, zda smí používat schránky vůbec.",
     "appSpecificPassword": "Heslo pro aplikaci",
     "legHelp": "Heslo je správné a {{direction}} pošta funguje{{hostPart}}. Nepodařilo se najít server {{protocol}}, který {{action}}. Zadejte ho a zkuste to znovu.",
-    "legHostPart": " na serveru {{host}}"
+    "legHostPart": " na serveru {{host}}",
+    "errorCodeLine": "Kód chyby: {{code}}",
+    "domainLine": "Doména: {{domain}}",
+    "configurationConfidenceLine": "Spolehlivost konfigurace: {{percent}}",
+    "credentialTrustLine": "Důvěryhodnost cíle přihlašovacích údajů: {{percent}}",
+    "evidenceLine": "Důkazy: {{evidence}}",
+    "evidenceEntry": "{{source}} {{score}}{{trusted}}",
+    "trusted": "důvěryhodný zdroj",
+    "noEvidence": "žádné"
   },
   "panel": {
     "teamTitle": "Sdílené schránky",
@@ -160,7 +168,24 @@
     "scopeShared": "Sdílená",
     "statusActive": "Připojeno",
     "statusDisabled": "Vypnuto",
-    "statusReconnect": "Vyžaduje opětovné připojení"
+    "statusReconnect": "Vyžaduje opětovné připojení",
+    "noSubject": "(bez předmětu)",
+    "unreadStatus": "Nepřečtené",
+    "messageCount": "Počet zpráv: {{count}}",
+    "hasAttachments": "Obsahuje přílohy",
+    "awaitingApproval": "Čeká na schválení",
+    "deliveryProblem": "Problém s doručením",
+    "conversation": "Konverzace",
+    "conversationNamed": "Konverzace: {{subject}}",
+    "youAddress": "Vy ({{address}})",
+    "toAddresses": "Komu: {{addresses}}",
+    "deliveryQueued": "Čeká na odeslání.",
+    "deliverySending": "Odesílá se…",
+    "deliveryBounced": "Zpráva se vrátila. Příjemci nebude doručena.",
+    "deliveryComplained": "Příjemce označil tuto zprávu jako spam.",
+    "deliveryUnknown": "Doručení není potvrzeno — zpráva možná byla odeslána. Odeslání nebylo zopakováno.",
+    "remoteImagesBlocked": "Vzdálené obrázky jsou blokované, aby se odesílatel nedozvěděl, že jste zprávu otevřeli.",
+    "loadImages": "Načíst obrázky"
   },
   "compose": {
     "conversation": "Konverzace",
