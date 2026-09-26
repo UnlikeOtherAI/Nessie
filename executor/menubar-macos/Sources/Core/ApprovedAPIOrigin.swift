@@ -36,7 +36,7 @@ public enum ApprovedAPIOrigin {
             label: "DeepTest",
             detail: "The hosted DeepTest at deeptest.live.",
             apiBaseUrl: "https://api.deeptest.live"
-        ),
+        )
     ]
 
     /// The local API a development build may pair with, and only a development

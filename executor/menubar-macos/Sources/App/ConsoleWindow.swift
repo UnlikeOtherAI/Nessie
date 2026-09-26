@@ -64,7 +64,7 @@ final class ConsoleWindowController: NSObject, NSWindowDelegate, WKNavigationDel
         webView?.evaluateJavaScript("window.dispatchEvent(new Event('\(event)'))")
     }
 
-    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { selectSection() }
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation?) { selectSection() }
 
     func webView(
         _ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,

@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { Animated, Easing, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native'
+import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
+import { Animated, Easing, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native'
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
+import { BlurView } from 'expo-blur'
 
 import { withOpacity } from '../lib/ipad-native-chrome'
 import {
@@ -15,6 +16,8 @@ import type { NativeCreationAction } from '../lib/native-shell-layout'
 
 type NativeCreationMenuProps = {
   accentColor: string
+  blurTarget: RefObject<View | null>
+  dark: boolean
   dismissVersion: number
   lane: NativeCreationLane
   onAccentColor: string
@@ -35,6 +38,8 @@ const AnimatedPressable = Animated.createAnimatedComponent(Pressable)
  */
 export const NativeCreationMenu = ({
   accentColor,
+  blurTarget,
+  dark,
   dismissVersion,
   lane,
   onAccentColor,
@@ -176,7 +181,6 @@ export const NativeCreationMenu = ({
             style={[
               styles.createSheet,
               {
-                backgroundColor: withOpacity(sheetSurface, 0.98),
                 borderColor: withOpacity(sheetText, 0.16),
                 bottom: metrics.sheetBottom,
                 left: lane.left,
@@ -185,6 +189,22 @@ export const NativeCreationMenu = ({
               sheetAnimation,
             ]}
           >
+            <View pointerEvents="none" style={styles.createGlass}>
+              <BlurView
+                blurMethod="dimezisBlurViewSdk31Plus"
+                blurTarget={blurTarget}
+                intensity={70}
+                style={StyleSheet.absoluteFill}
+                tint={dark ? 'dark' : 'light'}
+              />
+              <View
+                style={[
+                  StyleSheet.absoluteFill,
+                  { backgroundColor: withOpacity(sheetSurface, Platform.OS === 'android'
+                    && Number(Platform.Version) < 31 ? 0.92 : 0.52) },
+                ]}
+              />
+            </View>
             <Animated.View style={[styles.createOptions, optionsAnimation]}>
               {NATIVE_CREATION_OPTIONS.map((option) => {
                 const colors = NATIVE_CREATION_OPTION_COLORS[option.action]
@@ -242,13 +262,14 @@ const styles = StyleSheet.create({
   createBackdrop: { ...StyleSheet.absoluteFillObject, zIndex: 39 },
   createCopy: { flex: 1, gap: 1 },
   createDescription: { fontSize: 10, lineHeight: 13 },
-  createIcon: { alignItems: 'center', borderRadius: 8, height: 34, justifyContent: 'center', width: 34 },
-  createOptions: { gap: 4 },
-  createRow: { alignItems: 'center', borderRadius: 9, flexDirection: 'row', gap: 9, padding: 7 },
+  createIcon: { alignItems: 'center', borderRadius: 9, height: 38, justifyContent: 'center', width: 38 },
+  createOptions: { gap: 8 },
+  createRow: { alignItems: 'center', borderRadius: 9, flexDirection: 'row', gap: 9, minHeight: 58, padding: 7 },
+  createGlass: { ...StyleSheet.absoluteFillObject, borderRadius: 17, overflow: 'hidden' },
   createSheet: {
     position: 'absolute',
     zIndex: 40,
-    gap: 4,
+    gap: 12,
     borderRadius: 18,
     borderWidth: 1,
     padding: 8,

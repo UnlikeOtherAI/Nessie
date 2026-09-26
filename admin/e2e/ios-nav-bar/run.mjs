@@ -145,6 +145,25 @@ const main = async () => {
       JSON.stringify(rootBar),
     )
 
+    // The native avatar sits above the WebView. Its shared web menu must
+    // appear directly below that band, against the phone's right edge.
+    await app.page.waitForFunction(() => typeof window.__nessieToggleAccountMenu === 'function')
+    await app.page.evaluate(() => window.__nessieToggleAccountMenu())
+    const accountMenu = app.page.getByRole('menu', { name: 'Account menu', exact: true })
+    await accountMenu.waitFor({ state: 'visible' })
+    const accountBounds = await accountMenu.evaluate((element) => {
+      const rect = element.getBoundingClientRect()
+      return { right: rect.right, top: rect.top, viewportWidth: window.innerWidth }
+    })
+    await app.page.screenshot({ path: `${SHOTS}shell-account-menu.png` })
+    check(
+      'the iOS account menu opens at the top-right of the WebView',
+      accountBounds.top <= 24 && accountBounds.right >= accountBounds.viewportWidth - 16,
+      JSON.stringify(accountBounds),
+    )
+    await app.page.evaluate(() => window.__nessieToggleAccountMenu())
+    await accountMenu.waitFor({ state: 'hidden' })
+
     // A real push from the root, not a second page load: the layer comparison
     // below is only meaningful if both layers came from one document.
     await clickChannelRow(app.page, seed.channels[0].label ?? seed.channels[0].slug)

@@ -230,6 +230,10 @@ be a capability nobody audited.
 
 ## Building the installer
 
+The native build requires SwiftLint (`brew install swiftlint`) and runs the
+repository’s strict Swift rules before preparing the runtime or compiling. A
+lint failure stops packaging; the direct script and DMG recipe share this gate.
+
 The producer is `executor/packaging/macos/build-dmg.mjs`. It builds the app
 through `executor/menubar-macos/scripts/build-app.sh`, embeds the prepared
 runtime, signs inside-out with the hardened runtime, notarizes and staples both

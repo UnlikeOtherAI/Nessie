@@ -2,9 +2,13 @@ import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
-import { REPO_ROOT } from '../navigation/lib/config.mjs'
+import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 
 const output = resolve(REPO_ROOT, 'e2e/screenshots/member-management')
+// The fixture's teams: the working team a team roster shows by default, and
+// one the viewer reads without working in it (`?otherTeam`).
+const DESIGN_ID = '10000000-0000-4000-8000-000000000017'
+const SALES_ID = '10000000-0000-4000-8000-000000000019'
 const browser = await launchBrowser()
 await mkdir(output, { recursive: true })
 const calls = (page) => page.evaluate(() => window.memberManagementCalls)
@@ -25,7 +29,7 @@ try {
     const errors = []
     page.on('pageerror', (error) => errors.push(error.message))
     const open = async (params = '') => {
-      await page.goto(`http://localhost:5455/e2e/member-management/index.html${params}`)
+      await page.goto(`${ADMIN_URL}/e2e/member-management/index.html${params}`)
       await page.getByRole('heading', { name: 'People', exact: true }).waitFor()
     }
     const member = () => page.getByRole('button', { name: 'Open Jakub Rafaj', exact: true })
@@ -68,7 +72,9 @@ try {
     await page.screenshot({ path: resolve(output, `${width}-role-change.png`) })
     await page.getByRole('button', { name: 'Save changes', exact: true }).click()
     await dialogClosed()
-    assert.ok((await calls(page)).some((call) => call.path.endsWith('/subject-jakub/role') && call.body.role === 'admin'))
+    // A team roster's write names its team, so it reaches the team on screen.
+    assert.ok((await calls(page)).some((call) => call.path.endsWith('/subject-jakub/role')
+      && call.body.role === 'admin' && call.team === DESIGN_ID))
     await member().click()
     assert.equal(await page.getByLabel('Role', { exact: true }).inputValue(), 'admin')
     await page.getByRole('button', { name: 'Deactivate in organisation', exact: true }).click()
@@ -98,8 +104,8 @@ try {
     await page.getByRole('button', { name: /Ondřej Novák/ }).click()
     await dialogClosed()
     assert.ok((await calls(page)).some((call) => call.method === 'POST'
-      && call.path === '/api/team/members' && call.body?.uoaSub === 'subject-ondrej'))
-    await confirmation('Member added', 'Ondřej Novák is now in your team.')
+      && call.path === '/api/team/members' && call.body?.uoaSub === 'subject-ondrej' && call.team === DESIGN_ID))
+    await confirmation('Member added', 'Ondřej Novák is now in Design.')
     await page.screenshot({ path: resolve(output, `${width}-member-added-confirmation.png`) })
 
     for (const scope of ['team', 'organization']) {
@@ -135,7 +141,7 @@ try {
       // Sending names the address and, at organisation scope, every team.
       await confirmation('Invitation sent', scope === 'organization'
         ? 'new@example.test is invited to Design and Research.'
-        : 'new@example.test is invited to your team.')
+        : 'new@example.test is invited to Design.')
       await page.screenshot({ path: resolve(output, `${width}-${scope}-invitation-sent.png`) })
       if (scope === 'organization') assert.deepEqual([...sent.body.teamIds].sort(), ['team-external', 'team-research'])
       else assert.equal(sent.body.teamIds, undefined)
@@ -288,6 +294,31 @@ try {
     await page.getByText('People could not be searched.', { exact: false }).waitFor()
     assert.equal(await page.getByText('No one to add by that name. Try inviting them by email.', { exact: true }).count(), 0)
     await page.getByRole('button', { name: 'Retry', exact: true }).click()
+
+    // A team the viewer reads without working in it: the roster is that
+    // team's, every write names it, the confirmation names it, and its
+    // Automatic team access tab is not offered — those rules are read for the
+    // working team only, and the organisation's tab manages every team's.
+    await open('?otherTeam=1')
+    const peopleRead = (await calls(page)).find((call) => call.method === 'GET'
+      && new URL(call.path, 'http://localhost').pathname === '/api/people')
+    assert.equal(new URL(peopleRead?.path ?? '/', 'http://localhost').searchParams.get('team'), SALES_ID)
+    assert.equal(await page.getByRole('tab', { name: 'Automatic team access', exact: true }).count(), 0)
+    await settled()
+    await page.screenshot({ path: resolve(output, `${width}-other-team-roster.png`) })
+    await member().click()
+    await page.getByLabel('Role', { exact: true }).selectOption('admin')
+    await page.getByRole('button', { name: 'Save changes', exact: true }).click()
+    await dialogClosed()
+    assert.ok((await calls(page)).some((call) => call.path.endsWith('/subject-jakub/role') && call.team === SALES_ID))
+    await page.getByRole('button', { name: 'Invite people', exact: true }).click()
+    await page.getByRole('tab', { name: 'Invite by email', exact: true }).click()
+    await page.getByLabel('Email', { exact: true }).fill('sales@example.test')
+    await page.getByRole('button', { name: 'Send invitation', exact: true }).last().click()
+    await dialogClosed()
+    assert.ok((await calls(page)).some((call) => call.method === 'POST'
+      && call.path === '/api/team/invitations' && call.team === SALES_ID))
+    await confirmation('Invitation sent', 'sales@example.test is invited to Sales.')
     assert.deepEqual(errors, [])
     console.log(`Member management ${width}px: role, activation, removal, invitations, confirmations, team access, permissions and failures passed`)
     await context.close()

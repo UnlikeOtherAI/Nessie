@@ -2,13 +2,21 @@
 
 `pnpm --filter @nessie/admin test:e2e:member-management` renders the real
 People roster and its facades against a stateful, in-browser UOA boundary. It
-never contacts UOA or sends email. The fixture proves desktop and phone flows
-for role changes, organisation activation, team removal, adding an existing
-organisation member, invitations (including an organisation invitation to
-several teams chosen by checkbox, with Select all / Deselect all and a refused
-empty selection, and a same-email, same-team resubmission sent through to UOA),
-explicit resend and cancellation, team access, live permission withdrawal,
-request refusal and list refreshes.
+never contacts UOA or sends email. The fixture answers the people read model
+(`GET /api/people`, with each person's teams on the organisation's roster) and
+records every write by its path and the team it named (`?team=`). It proves
+desktop and phone flows for role changes, organisation activation, team
+removal, adding an existing organisation member, invitations (including an
+organisation invitation to several teams chosen by checkbox, with Select all /
+Deselect all and a refused empty selection, and a same-email, same-team
+resubmission sent through to UOA), explicit resend and cancellation, team
+access, live permission withdrawal, request refusal and list refreshes.
+
+A team roster is a named team: every team-scoped write carries it, and the
+confirmations name it ("Ondřej Novák is now in Design."). `?otherTeam=1` shows
+a team the viewer reads without working in it — its roster read, a role
+change and an invitation all name that team, and its Automatic team access tab
+is not offered, because a team's rules routes read the working team only.
 
 Each action that closes its dialog — adding an existing member, sending,
 resending and cancelling an invitation — is confirmed by a toast in the shell's
@@ -26,8 +34,9 @@ approval belongs to UOA's organisation approval workflow rather than Nessie's
 member roster.
 
 Run this fixture manually through the existing managed API/admin lifecycle;
-it retains screenshots in
-`e2e/screenshots/member-management/`. An explicit manual preview build sets
+the runner opens the fixture on this worktree's admin port
+(`admin/e2e/navigation/lib/config.mjs`, `NAV_E2E_ADMIN_PORT` to move it), and
+it retains screenshots in `e2e/screenshots/member-management/`. An explicit manual preview build sets
 `NESSIE_MEMBER_MANAGEMENT_E2E_FIXTURE=1`, making the fixture a Vite preview
 entry. Ordinary production builds omit that entry; Turbo includes the flag in
 the admin-build cache key so those two artifacts cannot be reused for each

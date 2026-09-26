@@ -6,3 +6,14 @@
 export const userKeys = {
   all: ['users'] as const,
 }
+
+/**
+ * The people read model (`GET /api/people`): the organisation's roster or one
+ * team's. `usePagedList` appends the status and the page; the scope and the
+ * team are part of the key so two rosters never share a cache entry.
+ */
+export const peopleKeys = {
+  all: ['people'] as const,
+  roster: (scope: 'organization' | 'team', teamId: string | null) =>
+    ['people', 'roster', scope, teamId] as const,
+}
