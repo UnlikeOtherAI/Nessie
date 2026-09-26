@@ -61,11 +61,12 @@ const deps = (fetchImpl: typeof fetch) => ({
 test('maps only active /org/me teams to existing local references without writes', async () => {
   const resolved = await resolveLiveEntitlements(prisma(), {
     organizationId: 'local-org', uoaIdentity: identity, userId: 'user-1',
-  }, deps(response({ org_id: 'uoa-org', org_role: 'member', teams: ['uoa-team-a'] })))
+  }, deps(response({ org_id: 'uoa-org', org_role: 'member', teams: ['uoa-team-a'],
+    team_roles: { 'uoa-team-a': 'admin' } })))
 
   assert.deepEqual(resolved, {
     kind: 'uoa', organizationId: 'local-org', organizationRole: 'member',
-    teamIds: ['team-a'], userId: 'user-1',
+    teamIds: ['team-a'], teamRoles: { 'uoa-team-a': 'admin' }, userId: 'user-1',
   })
 })
 
