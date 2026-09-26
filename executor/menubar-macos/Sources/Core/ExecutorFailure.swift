@@ -188,6 +188,6 @@ public enum ExecutorFailureTranslator {
             explanation: "Nessie did not answer in time. Check this Mac's network and try again.",
             remedy: .none,
             remedyTitle: nil
-        ),
+        )
     ]
 }

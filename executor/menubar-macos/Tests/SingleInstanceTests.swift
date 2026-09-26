@@ -80,7 +80,7 @@ final class SingleInstanceTests: XCTestCase {
             instancesClaimingTheBundleIdentifier: [
                 RunningInstance(processIdentifier: 780),
                 RunningInstance(processIdentifier: 999),
-                RunningInstance(processIdentifier: 341),
+                RunningInstance(processIdentifier: 341)
             ]
         ) else { return XCTFail("a launch beside other instances must defer") }
         XCTAssertEqual(existing.processIdentifier, 341)
@@ -93,7 +93,7 @@ final class SingleInstanceTests: XCTestCase {
                 ownProcessIdentifier: 501,
                 instancesClaimingTheBundleIdentifier: [
                     RunningInstance(processIdentifier: -1),
-                    RunningInstance(processIdentifier: 0),
+                    RunningInstance(processIdentifier: 0)
                 ]
             ),
             .continueLaunching
