@@ -4,7 +4,11 @@ import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
+import { clickTab, selectedTab } from '../navigation/lib/page.mjs'
 import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+
+// The page's strip: five tabs, which a phone gets as its dropdown.
+const SECTIONS = 'Computer sections'
 
 const executorId = '33333333-3333-4333-8333-333333333333'
 const userId = '11111111-1111-4111-8111-111111111111'
@@ -92,6 +96,8 @@ const openContext = async (browser, width, { policies = standing } = {}) => {
       state.policies = state.policies.filter((policy) => policy.id !== ending[1])
       return respond({ ended: true })
     }
+    // Activity lists this person's own changes to review from the machine; none here.
+    if (path === '/api/executor-workspace-reviews/mine') return respond([])
     if (path === '/api/users') return respond([{ id: userId, displayName: 'Alex' }])
     if (path === '/api/agents') return respond([])
     if (path === '/api/local-inference/hosts') return respond({ hosts: [{
@@ -129,13 +135,20 @@ try {
     const { unexpected } = state
     await page.goto(`${ADMIN_URL}/e2e/executor-detail/index.html`)
     await page.getByRole('heading', { name: 'Studio Mac' }).waitFor()
+    // The page opens on Overview: the status in words and what the machine offers.
+    const overview = page.getByTestId('executor-overview')
+    await overview.getByRole('heading', { name: 'What it offers' }).waitFor()
+    assert.equal(await selectedTab(page, SECTIONS), 'Overview', 'a computer opens on its Overview')
+    assert.doesNotMatch(await overview.innerText(), /_/, 'no status or operation reaches the page as its name')
+    await page.screenshot({ animations: 'disabled', path: resolve(output, `overview-${width}.png`) })
+    await clickTab(page, SECTIONS, 'Agents')
     try { await page.getByRole('button', { name: 'Add agent', exact: true }).waitFor() }
     catch (error) { console.error(await page.locator('body').innerText(), errors, unexpected); throw error }
     assert.equal(await page.getByRole('dialog').count(), 0)
     assert.equal(await page.getByText('Your effective access:', { exact: false }).count(), 0)
     assert.equal(await page.getByText('Local Ollama', { exact: true }).count(), 0)
     await page.screenshot({ animations: 'disabled', path: resolve(output, `agents-${width}.png`) })
-    await page.getByRole('tab', { name: /^Permissions/ }).click()
+    await clickTab(page, SECTIONS, 'Sharing')
     await page.getByLabel('Everyone in this team can use this computer').waitFor()
     assert.equal(await page.getByRole('button', { name: 'Review changes', exact: true }).count(), 0)
     await page.getByLabel('Person', { exact: true }).selectOption(invitedId)
@@ -152,8 +165,8 @@ try {
       { kind: 'person', userId: invitedId, role: 'admin' },
       { kind: 'project', projectId, enabled: true }, { kind: 'team', enabled: true },
     ])
-    await page.screenshot({ animations: 'disabled', path: resolve(output, `permissions-${width}.png`) })
-    await page.getByRole('tab', { name: 'Activity', exact: true }).click()
+    await page.screenshot({ animations: 'disabled', path: resolve(output, `sharing-${width}.png`) })
+    await clickTab(page, SECTIONS, 'Activity')
     const conversation = page.getByRole('link', { name: 'Open conversation' })
     await conversation.waitFor()
     const bounds = await conversation.boundingBox()
@@ -229,7 +242,7 @@ try {
     const { context, errors, page, state } = await openContext(browser, width, { policies: [] })
     await page.goto(`${ADMIN_URL}/e2e/executor-detail/index.html`)
     await page.getByRole('heading', { name: 'Studio Mac' }).waitFor()
-    await page.getByRole('tab', { name: 'Activity', exact: true }).click()
+    await clickTab(page, SECTIONS, 'Activity')
     const standingSection = page.getByRole('region', { name: 'Standing access' })
     const empty = standingSection.getByText('No trigger’s work runs on this machine.')
     await empty.waitFor()
