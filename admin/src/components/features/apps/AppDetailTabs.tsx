@@ -3,24 +3,31 @@ import type { AppConnectionSummaryRecord, AppDetailRecord } from '@nessie/schema
 import { TabBar, type TabBarItem } from '../../primitives/TabBar'
 import { AppAgentAccessList } from './AppAgentAccessList'
 import { AppCapabilityList } from './AppCapabilityList'
+import { AppConnectTab } from './AppConnectTab'
 import { AppConnectionsList } from './AppConnectionsList'
+import { AppManageTab } from './AppManageTab'
 import { AppOverviewTab } from './AppOverviewTab'
-import { appDetailTabs, type AppDetailTab } from './app-detail-view'
+import type { AppConnectScopeChoice } from './app-connect-scope'
+import { appDetailTabs, type AppDetailTab, type AppDetailViewer } from './app-detail-view'
 
 type AppDetailTabsProps = {
   activeTab: AppDetailTab
   app: AppDetailRecord
-  onConnectAnother: () => void
+  onConnect: (scope: AppConnectScopeChoice) => void
   onReconnect: (connection: AppConnectionSummaryRecord) => void
+  /** Opens the confirmation for removing every account; absent when not all are the caller's. */
+  onRemoveAll?: () => void
   onSelectTab: (tab: AppDetailTab) => void
+  removing: boolean
+  viewer: AppDetailViewer
 }
 
 /** Wires each tab to its panel: `app-detail-tab-*` ↔ `app-detail-tabpanel-*`. */
 const TAB_ID_PREFIX = 'app-detail'
 
 /**
- * Tabs rather than a drawer — the agent detail page settled the same question
- * the same way: a durable object with durable substates is a page whose every
+ * Tabs rather than a drawer — the agent page settled the same question the
+ * same way: a durable object with durable substates is a page whose every
  * substate stays linkable.
  *
  * The strip itself is the admin's one `TabBar`, so this page cannot drift from
@@ -32,15 +39,18 @@ const TAB_ID_PREFIX = 'app-detail'
 export const AppDetailTabs = ({
   activeTab,
   app,
-  onConnectAnother,
+  onConnect,
   onReconnect,
+  onRemoveAll,
   onSelectTab,
+  removing,
+  viewer,
 }: AppDetailTabsProps) => {
   // Memoised because `TabBar` observes its items to keep the sliding pill under
   // the selected one; a fresh array every render would re-subscribe each paint.
   const items = useMemo<ReadonlyArray<TabBarItem<AppDetailTab>>>(
     () =>
-      appDetailTabs(app).map((tab) => ({
+      appDetailTabs(app, viewer).map((tab) => ({
         // `null` is this view's "no number to show"; `TabBar` spells that
         // `undefined`, and `0` is a real count it renders.
         count: tab.count ?? undefined,
@@ -48,7 +58,7 @@ export const AppDetailTabs = ({
         testId: `app-detail-tab-${tab.id}`,
         value: tab.id,
       })),
-    [app],
+    [app, viewer],
   )
 
   return (
@@ -69,16 +79,26 @@ export const AppDetailTabs = ({
         id={`${TAB_ID_PREFIX}-tabpanel-${activeTab}`}
         role="tabpanel"
       >
-        {activeTab === 'overview' ? <AppOverviewTab app={app} /> : null}
-        {activeTab === 'capabilities' ? <AppCapabilityList app={app} /> : null}
+        {activeTab === 'about' ? (
+          <div className="grid gap-8">
+            <AppOverviewTab app={app} />
+            {/* What it can do answers "is this worth connecting?", so it is
+                read before connecting as well as after. */}
+            <AppCapabilityList app={app} />
+          </div>
+        ) : null}
+        {activeTab === 'connect' ? <AppConnectTab app={app} onConnect={onConnect} /> : null}
         {activeTab === 'accounts' ? (
           <AppConnectionsList
             app={app}
-            onConnectAnother={onConnectAnother}
+            onConnectAnother={() => onConnect('user')}
             onReconnect={onReconnect}
+            {...(onRemoveAll ? { onRemoveAll } : {})}
+            removing={removing}
           />
         ) : null}
         {activeTab === 'agents' ? <AppAgentAccessList app={app} /> : null}
+        {activeTab === 'manage' ? <AppManageTab app={app} /> : null}
       </div>
     </div>
   )
