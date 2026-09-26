@@ -101,7 +101,15 @@
     "noAccess": "You can see this agent, but you don’t have access to its documents."
   },
   "messages": {
-    "empty": "No recent messages for this agent yet."
+    "empty": "No recent messages for this agent yet.",
+    "pageUnavailable": "This message page is no longer available. Restart from newest or retry.",
+    "loading": "Loading messages…",
+    "restartNewest": "Restart from newest",
+    "noneVisible": "No visible messages on this page",
+    "visibleCount_one": "{{count}} visible message on this page",
+    "visibleCount_other": "{{count}} visible messages on this page",
+    "visibleCount": "{{count}} visible messages on this page",
+    "visibleCount_few": "{{count}} visible messages on this page"
   },
   "tools": {
     "executionLog": "Tool execution log",
@@ -126,5 +134,24 @@
     "privateHelp": "Private — only you can see and message this agent.",
     "sharedHelp": "Shared — this agent can work in shared channels. People who can see its channels can find it; people who can post there can address it.",
     "lockedHelp": "Visibility is set when an agent is created and cannot be changed."
+  },
+  "tabs": {
+    "ariaLabel": "Agent sections",
+    "edit": "Edit",
+    "to-dos": "To-dos",
+    "activity": "Activity",
+    "sub-agents": "Subagents",
+    "tools": "Tools",
+    "messages": "Messages",
+    "documents": "Documents",
+    "email": "Email"
+  },
+  "activity": {
+    "conversations": "Conversations",
+    "current": "Current activity",
+    "runningTool": "{{name}} is running {{tool}}.",
+    "runActive": "Run {{runId}} is active.",
+    "pending": "pending",
+    "idle": "This agent is currently idle."
   }
 }

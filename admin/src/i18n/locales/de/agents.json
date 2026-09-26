@@ -101,7 +101,15 @@
     "noAccess": "Du kannst diesen Agenten sehen, hast aber keinen Zugriff auf seine Dokumente."
   },
   "messages": {
-    "empty": "Für diesen Agenten gibt es noch keine aktuellen Nachrichten."
+    "empty": "Für diesen Agenten gibt es noch keine aktuellen Nachrichten.",
+    "pageUnavailable": "Diese Nachrichtenseite ist nicht mehr verfügbar. Beginne erneut mit den neuesten Nachrichten oder versuche es noch einmal.",
+    "loading": "Nachrichten werden geladen…",
+    "restartNewest": "Mit den neuesten Nachrichten neu beginnen",
+    "noneVisible": "Auf dieser Seite sind keine Nachrichten sichtbar",
+    "visibleCount_one": "{{count}} sichtbare Nachricht auf dieser Seite",
+    "visibleCount_other": "{{count}} sichtbare Nachrichten auf dieser Seite",
+    "visibleCount": "{{count}} visible messages on this page",
+    "visibleCount_few": "{{count}} sichtbare Nachrichten auf dieser Seite"
   },
   "tools": {
     "executionLog": "Tool-Ausführungsprotokoll",
@@ -126,5 +134,24 @@
     "privateHelp": "Privat — nur du kannst diesen Agenten sehen und ihm schreiben.",
     "sharedHelp": "Geteilt — dieser Agent kann in geteilten Kanälen arbeiten. Wer seine Kanäle sehen kann, kann ihn finden; wer dort schreiben darf, kann ihn ansprechen.",
     "lockedHelp": "Die Sichtbarkeit wird beim Erstellen des Agenten festgelegt und kann nicht geändert werden."
+  },
+  "tabs": {
+    "ariaLabel": "Agentenbereiche",
+    "edit": "Bearbeiten",
+    "to-dos": "Aufgaben",
+    "activity": "Aktivität",
+    "sub-agents": "Unteragenten",
+    "tools": "Tools",
+    "messages": "Nachrichten",
+    "documents": "Dokumente",
+    "email": "E-Mail"
+  },
+  "activity": {
+    "conversations": "Unterhaltungen",
+    "current": "Aktuelle Aktivität",
+    "runningTool": "{{name}} führt gerade {{tool}} aus.",
+    "runActive": "Durchlauf {{runId}} ist aktiv.",
+    "pending": "ausstehend",
+    "idle": "Dieser Agent ist derzeit inaktiv."
   }
 }

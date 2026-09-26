@@ -101,7 +101,15 @@
     "noAccess": "Tohoto agenta vidíte, ale nemáte přístup k jeho dokumentům."
   },
   "messages": {
-    "empty": "Tento agent zatím nemá žádné nedávné zprávy."
+    "empty": "Tento agent zatím nemá žádné nedávné zprávy.",
+    "pageUnavailable": "Tato stránka zpráv už není dostupná. Začněte znovu od nejnovějších nebo to zkuste znovu.",
+    "loading": "Načítání zpráv…",
+    "restartNewest": "Začít znovu od nejnovějších",
+    "noneVisible": "Na této stránce nejsou žádné viditelné zprávy",
+    "visibleCount_one": "Na této stránce je viditelná {{count}} zpráva",
+    "visibleCount_other": "Na této stránce je viditelných {{count}} zpráv",
+    "visibleCount": "{{count}} visible messages on this page",
+    "visibleCount_few": "Na této stránce jsou viditelné {{count}} zprávy"
   },
   "tools": {
     "executionLog": "Záznam volání nástrojů",
@@ -126,5 +134,24 @@
     "privateHelp": "Soukromý — tohoto agenta můžete vidět a kontaktovat pouze vy.",
     "sharedHelp": "Sdílený — agent může pracovat ve sdílených kanálech. Lidé, kteří vidí jeho kanály, ho mohou najít; ti, kteří do nich mohou přispívat, ho mohou oslovit.",
     "lockedHelp": "Viditelnost se nastavuje při vytvoření agenta a později ji nelze změnit."
+  },
+  "tabs": {
+    "ariaLabel": "Sekce agenta",
+    "edit": "Upravit",
+    "to-dos": "Úkoly",
+    "activity": "Aktivita",
+    "sub-agents": "Podřízení agenti",
+    "tools": "Nástroje",
+    "messages": "Zprávy",
+    "documents": "Dokumenty",
+    "email": "E-mail"
+  },
+  "activity": {
+    "conversations": "Konverzace",
+    "current": "Aktuální aktivita",
+    "runningTool": "{{name}} právě používá nástroj {{tool}}.",
+    "runActive": "Běh {{runId}} je aktivní.",
+    "pending": "čeká",
+    "idle": "Tento agent je momentálně nečinný."
   }
 }
