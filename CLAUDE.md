@@ -183,10 +183,11 @@ schemas, with credentials captured only by secure forms; read
   answer to `ChannelRecord.viewerCanManageAgents`, so it needs no database. The
   manual harness runs it in the same lifecycle, after the proposal-card suite.
   It pins that placing an agent is owner-or-admin standing while adding a
-  person is any member of the channel — a control the reader lacks standing
-  for stays on screen, disabled, with who can use it — including the case
-  where those pull apart: an admin outside the room keeps the agent controls
-  and loses the person Add.
+  person is `canModifyChannel` — any member of the channel, or an organisation
+  owner or admin — and that a control the reader lacks standing for stays on
+  screen, disabled, with who can use it: a member adds a person and cannot
+  place an agent, and an admin outside the room does both (the composer they
+  lack is the visibility suite's).
 - **Visibility affordance coverage:** run
   `pnpm --filter @nessie/admin test:e2e:visibility-affordances`. Also a pure
   fixture suite, in the same lifecycle after the agent-control one. It renders
