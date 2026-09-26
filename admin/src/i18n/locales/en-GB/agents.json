@@ -87,5 +87,44 @@
     "generateFailed": "Failed to generate a headshot",
     "replaceFailed": "Failed to replace avatar",
     "removeFailed": "Failed to remove avatar"
+  },
+  "documents": {
+    "projectedReadOnly": "This app-provided agent’s required files are code-owned and read-only.",
+    "empty": "(Empty)",
+    "spaceUnavailable": "This document space is not available.",
+    "loading": "Loading documents…",
+    "overTokenLimit": "Core instructions are estimated at {{estimated}} tokens, above the limit of {{limit}}. Shorten them before the agent can start or resume a run.",
+    "guidance": "Published AGENTS.md and personality.md shape every new run. Documents can have narrower access than this agent. Don’t store secrets here.",
+    "readOnly": "Read-only",
+    "loadFailed": "This agent’s documents could not be loaded.",
+    "homeUnavailable": "{{name}}’s required document home is unavailable.",
+    "noAccess": "You can see this agent, but you don’t have access to its documents."
+  },
+  "messages": {
+    "empty": "No recent messages for this agent yet."
+  },
+  "tools": {
+    "executionLog": "Tool execution log",
+    "noCalls": "No tool calls recorded for this agent yet.",
+    "running": "running",
+    "success": "success",
+    "failed": "failed",
+    "active": "active"
+  },
+  "subAgents": {
+    "title": "Sub-agent tree",
+    "empty": "This agent has no team members yet.",
+    "member": "team member"
+  },
+  "visibility": {
+    "title": "Visibility",
+    "private": "Private",
+    "privateTitle": "Only you can see and message this agent",
+    "shared": "Shared",
+    "sharedTitle": "This agent can work in shared channels",
+    "ariaLabel": "Agent visibility",
+    "privateHelp": "Private — only you can see and message this agent.",
+    "sharedHelp": "Shared — this agent can work in shared channels. People who can see its channels can find it; people who can post there can address it.",
+    "lockedHelp": "Visibility is set when an agent is created and cannot be changed."
   }
 }

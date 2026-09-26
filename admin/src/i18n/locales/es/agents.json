@@ -87,5 +87,44 @@
     "generateFailed": "No se pudo generar el retrato",
     "replaceFailed": "No se pudo reemplazar el avatar",
     "removeFailed": "No se pudo quitar el avatar"
+  },
+  "documents": {
+    "projectedReadOnly": "Los archivos obligatorios de este agente incluido en la aplicación pertenecen al código y son de solo lectura.",
+    "empty": "(Vacío)",
+    "spaceUnavailable": "Este espacio de documentos no está disponible.",
+    "loading": "Cargando documentos…",
+    "overTokenLimit": "Se estima que las instrucciones principales tienen {{estimated}} tokens, por encima del límite de {{limit}}. Acórtalas antes de que el agente pueda iniciar o reanudar una ejecución.",
+    "guidance": "Los archivos publicados AGENTS.md y personality.md determinan cada nueva ejecución. Los documentos pueden tener un acceso más limitado que el agente. No guardes secretos aquí.",
+    "readOnly": "Solo lectura",
+    "loadFailed": "No se pudieron cargar los documentos de este agente.",
+    "homeUnavailable": "El espacio de documentos obligatorio de {{name}} no está disponible.",
+    "noAccess": "Puedes ver este agente, pero no tienes acceso a sus documentos."
+  },
+  "messages": {
+    "empty": "Este agente aún no tiene mensajes recientes."
+  },
+  "tools": {
+    "executionLog": "Registro de ejecución de herramientas",
+    "noCalls": "Aún no hay llamadas a herramientas registradas para este agente.",
+    "running": "en curso",
+    "success": "correcto",
+    "failed": "fallido",
+    "active": "activo"
+  },
+  "subAgents": {
+    "title": "Árbol de subagentes",
+    "empty": "Este agente aún no tiene miembros del equipo.",
+    "member": "miembro del equipo"
+  },
+  "visibility": {
+    "title": "Visibilidad",
+    "private": "Privado",
+    "privateTitle": "Solo tú puedes ver y enviar mensajes a este agente",
+    "shared": "Compartido",
+    "sharedTitle": "Este agente puede trabajar en canales compartidos",
+    "ariaLabel": "Visibilidad del agente",
+    "privateHelp": "Privado: solo tú puedes ver y enviar mensajes a este agente.",
+    "sharedHelp": "Compartido: este agente puede trabajar en canales compartidos. Quienes pueden ver sus canales pueden encontrarlo; quienes pueden escribir allí pueden dirigirse a él.",
+    "lockedHelp": "La visibilidad se establece al crear el agente y no se puede cambiar."
   }
 }

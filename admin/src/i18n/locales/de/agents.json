@@ -87,5 +87,44 @@
     "generateFailed": "Porträt konnte nicht generiert werden",
     "replaceFailed": "Avatar konnte nicht ersetzt werden",
     "removeFailed": "Avatar konnte nicht entfernt werden"
+  },
+  "documents": {
+    "projectedReadOnly": "Die erforderlichen Dateien dieses von der App bereitgestellten Agenten sind codeverwaltet und schreibgeschützt.",
+    "empty": "(Leer)",
+    "spaceUnavailable": "Dieser Dokumentbereich ist nicht verfügbar.",
+    "loading": "Dokumente werden geladen…",
+    "overTokenLimit": "Die Kernanweisungen umfassen schätzungsweise {{estimated}} Tokens und liegen damit über dem Limit von {{limit}}. Kürze sie, bevor der Agent einen Durchlauf startet oder fortsetzt.",
+    "guidance": "Veröffentlichte AGENTS.md und personality.md prägen jeden neuen Durchlauf. Dokumente können engeren Zugriff haben als dieser Agent. Speichere hier keine Geheimnisse.",
+    "readOnly": "Schreibgeschützt",
+    "loadFailed": "Die Dokumente dieses Agenten konnten nicht geladen werden.",
+    "homeUnavailable": "Der erforderliche Dokumentbereich von {{name}} ist nicht verfügbar.",
+    "noAccess": "Du kannst diesen Agenten sehen, hast aber keinen Zugriff auf seine Dokumente."
+  },
+  "messages": {
+    "empty": "Für diesen Agenten gibt es noch keine aktuellen Nachrichten."
+  },
+  "tools": {
+    "executionLog": "Tool-Ausführungsprotokoll",
+    "noCalls": "Für diesen Agenten sind noch keine Tool-Aufrufe erfasst.",
+    "running": "läuft",
+    "success": "erfolgreich",
+    "failed": "fehlgeschlagen",
+    "active": "aktiv"
+  },
+  "subAgents": {
+    "title": "Unteragentenbaum",
+    "empty": "Dieser Agent hat noch keine Teammitglieder.",
+    "member": "Teammitglied"
+  },
+  "visibility": {
+    "title": "Sichtbarkeit",
+    "private": "Privat",
+    "privateTitle": "Nur du kannst diesen Agenten sehen und ihm schreiben",
+    "shared": "Geteilt",
+    "sharedTitle": "Dieser Agent kann in geteilten Kanälen arbeiten",
+    "ariaLabel": "Agentensichtbarkeit",
+    "privateHelp": "Privat — nur du kannst diesen Agenten sehen und ihm schreiben.",
+    "sharedHelp": "Geteilt — dieser Agent kann in geteilten Kanälen arbeiten. Wer seine Kanäle sehen kann, kann ihn finden; wer dort schreiben darf, kann ihn ansprechen.",
+    "lockedHelp": "Die Sichtbarkeit wird beim Erstellen des Agenten festgelegt und kann nicht geändert werden."
   }
 }

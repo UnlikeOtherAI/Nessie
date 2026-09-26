@@ -87,5 +87,44 @@
     "generateFailed": "Impossibile generare il ritratto",
     "replaceFailed": "Impossibile sostituire l’avatar",
     "removeFailed": "Impossibile rimuovere l’avatar"
+  },
+  "documents": {
+    "projectedReadOnly": "I file richiesti di questo agente fornito dall’app sono gestiti dal codice e in sola lettura.",
+    "empty": "(Vuoto)",
+    "spaceUnavailable": "Questo spazio dei documenti non è disponibile.",
+    "loading": "Caricamento documenti…",
+    "overTokenLimit": "Le istruzioni principali sono di {{estimated}} token circa, oltre il limite di {{limit}}. Accorciale prima che l’agente possa avviare o riprendere un’esecuzione.",
+    "guidance": "I file AGENTS.md e personality.md pubblicati definiscono ogni nuova esecuzione. I documenti possono avere accesso più limitato rispetto all’agente. Non salvare segreti qui.",
+    "readOnly": "Sola lettura",
+    "loadFailed": "Impossibile caricare i documenti di questo agente.",
+    "homeUnavailable": "Lo spazio dei documenti richiesto di {{name}} non è disponibile.",
+    "noAccess": "Puoi vedere questo agente, ma non hai accesso ai suoi documenti."
+  },
+  "messages": {
+    "empty": "Nessun messaggio recente per questo agente."
+  },
+  "tools": {
+    "executionLog": "Registro esecuzioni degli strumenti",
+    "noCalls": "Non sono ancora state registrate chiamate agli strumenti per questo agente.",
+    "running": "in corso",
+    "success": "riuscito",
+    "failed": "non riuscito",
+    "active": "attivo"
+  },
+  "subAgents": {
+    "title": "Albero dei sottoagenti",
+    "empty": "Questo agente non ha ancora membri del team.",
+    "member": "membro del team"
+  },
+  "visibility": {
+    "title": "Visibilità",
+    "private": "Privato",
+    "privateTitle": "Solo tu puoi vedere e contattare questo agente",
+    "shared": "Condiviso",
+    "sharedTitle": "Questo agente può lavorare nei canali condivisi",
+    "ariaLabel": "Visibilità agente",
+    "privateHelp": "Privato — solo tu puoi vedere e contattare questo agente.",
+    "sharedHelp": "Condiviso — l’agente può lavorare nei canali condivisi. Chi può vedere i suoi canali può trovarlo; chi può scrivere lì può contattarlo.",
+    "lockedHelp": "La visibilità viene impostata quando l’agente viene creato e non può essere modificata."
   }
 }
