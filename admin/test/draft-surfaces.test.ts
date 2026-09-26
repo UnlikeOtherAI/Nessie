@@ -136,8 +136,13 @@ test('the conditional writes send If-Match and offer the choice in place', () =>
   assert.match(dashboardPage, /dashboardDetail\.keepMine/)
   assert.match(dashboardPage, /dashboardDetail\.takeTheirs/)
   const designerHeader = read('components/features/workflow-designer/WorkflowDesignerHeader.tsx')
-  assert.match(designerHeader, /Keep mine/)
-  assert.match(designerHeader, /Take theirs/)
+  assert.match(designerHeader, /t\('keepMine'\)/)
+  assert.match(designerHeader, /t\('takeTheirs'\)/)
+  const workflowsCopy = JSON.parse(read('i18n/locales/en-GB/workflows.json')) as {
+    keepMine: string; takeTheirs: string
+  }
+  assert.equal(workflowsCopy.keepMine, 'Keep mine')
+  assert.equal(workflowsCopy.takeTheirs, 'Take theirs')
 })
 
 test('Escape on an inline edit closes the editor without discarding the draft', () => {
