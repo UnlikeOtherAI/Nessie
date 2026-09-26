@@ -1,5 +1,6 @@
 import { faArrowDown, faArrowUp, faXmark } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { useTranslation } from 'react-i18next'
 import { SectionLabel } from '../../primitives/SectionLabel'
 import { Input } from '../../shared/FormControls'
 import { PILLAR_MAX_LENGTH, PILLARS_MAX, pillarsProblem } from './brief-edits'
@@ -36,24 +37,25 @@ export const BriefPillarsEditor = ({
   onReset: () => void
   pillars: string[]
 }) => {
+  const { t } = useTranslation('deepWater')
   const problem = edited ? pillarsProblem(pillars) : null
   return (
-    <section aria-label="Pillars" className="flex flex-col gap-2" data-testid="research-brief-pillars">
+    <section aria-label={t('brief.pillarsTitle')} className="flex flex-col gap-2" data-testid="research-brief-pillars">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <div>
-          <h3><SectionLabel as="span" size="sm">Pillars</SectionLabel></h3>
-          <p className="text-xs text-[color:var(--tx3)]">Each pillar becomes a chapter.</p>
+          <h3><SectionLabel as="span" size="sm">{t('brief.pillarsTitle')}</SectionLabel></h3>
+          <p className="text-xs text-[color:var(--tx3)]">{t('brief.pillarChapter')}</p>
         </div>
         {edited ? (
           <span className="flex items-center gap-2 text-xs text-[color:var(--tx2)]">
-            Not sent yet
-            <button className="underline" onClick={onReset} type="button">Undo</button>
+            {t('settings.notSent')}
+            <button className="underline" onClick={onReset} type="button">{t('common.undo')}</button>
           </span>
         ) : null}
       </div>
 
       {pillars.length === 0 && !editable ? (
-        <p className="text-sm text-[color:var(--tx3)]">No pillars yet.</p>
+        <p className="text-sm text-[color:var(--tx3)]">{t('brief.noPillars')}</p>
       ) : null}
 
       {editable ? (
@@ -65,7 +67,7 @@ export const BriefPillarsEditor = ({
                 {index + 1}.
               </span>
               <Input
-                aria-label={`Pillar ${index + 1}`}
+                aria-label={t('brief.pillarNumber', { number: index + 1 })}
                 className="min-w-0 flex-1"
                 maxLength={PILLAR_MAX_LENGTH}
                 onChange={(event) =>
@@ -74,7 +76,7 @@ export const BriefPillarsEditor = ({
                 value={pillar}
               />
               <button
-                aria-label={`Move pillar ${index + 1} up`}
+                aria-label={t('brief.movePillarUp', { number: index + 1 })}
                 className={iconButton}
                 disabled={index === 0}
                 onClick={() => onChange(move(pillars, index, index - 1))}
@@ -83,7 +85,7 @@ export const BriefPillarsEditor = ({
                 <FontAwesomeIcon className="h-3 w-3" icon={faArrowUp} />
               </button>
               <button
-                aria-label={`Move pillar ${index + 1} down`}
+                aria-label={t('brief.movePillarDown', { number: index + 1 })}
                 className={iconButton}
                 disabled={index === pillars.length - 1}
                 onClick={() => onChange(move(pillars, index, index + 1))}
@@ -92,7 +94,7 @@ export const BriefPillarsEditor = ({
                 <FontAwesomeIcon className="h-3 w-3" icon={faArrowDown} />
               </button>
               <button
-                aria-label={`Remove pillar ${index + 1}`}
+                aria-label={t('brief.removePillar', { number: index + 1 })}
                 className={iconButton}
                 onClick={() => onChange(pillars.filter((_, at) => at !== index))}
                 type="button"
@@ -118,7 +120,7 @@ export const BriefPillarsEditor = ({
             onClick={() => onChange([...pillars, ''])}
             type="button"
           >
-            Add pillar
+            {t('brief.addPillarButton')}
           </button>
         </div>
       ) : null}

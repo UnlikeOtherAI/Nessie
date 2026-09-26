@@ -7,7 +7,8 @@ import {
   type DeepWaterBriefSettingsEdit,
   type DeepWaterBriefView,
 } from '@nessie/schemas'
-import { SETTING_LABEL } from './research-presentation'
+import { settingLabel } from './research-presentation'
+import { deepWaterText } from './deep-water-text'
 
 /**
  * A person's unsent changes to a brief (amendments-fable F8). Edits are local
@@ -84,10 +85,10 @@ export const effectiveBrief = (brief: BriefState, edits: BriefEdits): EffectiveB
 /** What is wrong with the pillars as written, or null. Blank rows are ignored. */
 export const pillarsProblem = (pillars: readonly string[]): string | null => {
   const cleaned = cleanPillars(pillars)
-  if (cleaned.length === 0) return 'Add at least one pillar.'
-  if (cleaned.length > PILLARS_MAX) return `A brief can have at most ${PILLARS_MAX} pillars.`
+  if (cleaned.length === 0) return deepWaterText('brief.addPillar')
+  if (cleaned.length > PILLARS_MAX) return deepWaterText('brief.maxPillars', { count: PILLARS_MAX })
   if (cleaned.some((pillar) => pillar.length > PILLAR_MAX_LENGTH)) {
-    return `Keep each pillar under ${PILLAR_MAX_LENGTH} characters.`
+    return deepWaterText('brief.pillarLength', { count: PILLAR_MAX_LENGTH })
   }
   return null
 }
@@ -152,11 +153,13 @@ export type Rebase = {
  */
 export const rebaseEdits = (previous: BriefState, next: BriefState, edits: BriefEdits): Rebase => {
   const changed: string[] = []
-  if (!sameValue(previous.pillars, next.pillars)) changed.push('the pillars')
+  if (!sameValue(previous.pillars, next.pillars)) changed.push(deepWaterText('brief.pillars'))
   const before = serverSettings(previous)
   const after = serverSettings(next)
   for (const key of DEEP_WATER_BRIEF_SETTING_KEYS) {
-    if (!sameValue(before[key], after[key])) changed.push(SETTING_LABEL[key].toLowerCase())
+    if (!sameValue(before[key], after[key])) {
+      changed.push(settingLabel(key).toLocaleLowerCase())
+    }
   }
 
   const rebased: BriefEdits = {}
