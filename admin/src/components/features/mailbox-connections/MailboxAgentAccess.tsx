@@ -1,4 +1,5 @@
 import type { MailboxConnectionRecord } from '../../../lib/api-client'
+import { useTranslation } from 'react-i18next'
 import { useAgents } from '../../../facades/agents/queries'
 import { useSetMailboxAgentAccess } from '../../../facades/mailbox-connections/hooks'
 import { Switch } from '../../primitives/Switch'
@@ -18,6 +19,7 @@ export const MailboxAgentAccess = ({
 }: {
   connection: MailboxConnectionRecord
 }) => {
+  const { t } = useTranslation('mailConnections')
   const agents = useAgents()
   const setAccess = useSetMailboxAgentAccess()
   const granted = new Set(connection.agentIds)
@@ -26,7 +28,7 @@ export const MailboxAgentAccess = ({
   if (rows.length === 0) {
     return (
       <p className="text-sm text-[color:var(--tx2)]">
-        There are no agents to give access to yet.
+        {t('setup.noAgents')}
       </p>
     )
   }
@@ -47,7 +49,7 @@ export const MailboxAgentAccess = ({
           <Switch
             checked={granted.has(agent.id)}
             disabled={setAccess.isPending}
-            label={`Let ${agent.name} use this mailbox`}
+            label={t('setup.agentAccessLabel', { name: agent.name })}
             onChange={(next) =>
               setAccess.mutate({
                 agentId: agent.id,
@@ -58,9 +60,7 @@ export const MailboxAgentAccess = ({
         </div>
       ))}
       <p className="text-xs text-[color:var(--tx3)]">
-        An agent also needs the mailbox tools switched on in its own tool list. Access
-        here says which mailbox; the tool switch says whether it may use mailboxes at
-        all.
+        {t('setup.agentAccessHelp')}
       </p>
     </div>
   )

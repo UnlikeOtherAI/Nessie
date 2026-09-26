@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import type { FormEvent } from 'react'
 
 import type { MailboxConnectionScope, TeamRecord } from '../../../lib/api-client'
@@ -61,17 +62,19 @@ export const MailboxServerStep = ({
   teams,
   technicalDetails,
   username,
-}: MailboxServerStepProps) => (
+}: MailboxServerStepProps) => {
+  const { t } = useTranslation('mailConnections')
+  return (
   <form className="grid gap-5" onSubmit={onConnect}>
     <div className="grid gap-1">
-      <h3 className="text-lg font-semibold text-[color:var(--tx)]">Where does this mail live?</h3>
+      <h3 className="text-lg font-semibold text-[color:var(--tx)]">{t('setup.whereMail')}</h3>
       <p className="text-sm text-[color:var(--tx2)]">
-        Enter the mail server for {address}. We will work out the ports and security settings.
+        {t('setup.portsExplain', { address })}
       </p>
     </div>
 
     <label className="grid gap-1 text-sm">
-      <span className="text-[color:var(--tx2)]">Mail server</span>
+      <span className="text-[color:var(--tx2)">{t('setup.mailServer')}</span>
       <input
         autoCapitalize="none"
         autoFocus
@@ -82,12 +85,12 @@ export const MailboxServerStep = ({
         value={server}
       />
       <span className="text-xs text-[color:var(--tx3)]">
-        Your provider may call this the host name, incoming server, or IMAP server.
+        {t('setup.serverHint')}
       </span>
     </label>
 
     <label className="grid gap-1 text-sm">
-      <span className="text-[color:var(--tx2)]">Password</span>
+      <span className="text-[color:var(--tx2)">{t('setup.password')}</span>
       <input
         autoComplete="current-password"
         className="admin-input"
@@ -99,12 +102,12 @@ export const MailboxServerStep = ({
     </label>
 
     <label className="grid gap-1 text-sm">
-      <span className="text-[color:var(--tx2)]">Username</span>
+      <span className="text-[color:var(--tx2)">{t('setup.username')}</span>
       <input
         autoComplete="username"
         className="admin-input"
         onChange={(event) => onUsernameChange(event.target.value)}
-        placeholder={address || 'Usually your email address'}
+        placeholder={address || t('setup.usualEmail')}
         value={username}
       />
     </label>
@@ -131,14 +134,15 @@ export const MailboxServerStep = ({
         disabled={pending || (scope === 'team' && !teamId)}
         type="submit"
       >
-        {pending ? 'Connecting…' : 'Connect'}
+        {pending ? t('setup.connecting') : t('setup.connect')}
       </button>
       <button className="admin-button admin-button-secondary" onClick={onAdvanced} type="button">
-        Enter all settings
+        {t('setup.advanced')}
       </button>
       <button className="admin-button admin-button-secondary" onClick={onBack} type="button">
-        Back
+        {t('setup.back')}
       </button>
     </div>
   </form>
-)
+  )
+}
