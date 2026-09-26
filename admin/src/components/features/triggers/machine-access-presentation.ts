@@ -70,7 +70,7 @@ export const machineAccessStateLine = (view: TriggerMachineAccessView): string =
 export const machineAccessLimitsLine = (limits: NonNullable<TriggerMachineAccessView['policy']>['limits']): string | null =>
   limits ? t('limitsLine', {
     hours: limits.ticketHours,
-    hourUnit: t(limits.ticketHours === 1 ? 'hour' : 'hours'),
+    hourUnit: t('hourUnit', { count: limits.ticketHours }),
     ticketUsd: dollars(limits.ticketUsd),
     dailyUsd: dollars(limits.dailyUsd),
   }) : null
