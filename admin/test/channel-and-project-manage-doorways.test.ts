@@ -52,10 +52,27 @@ test('Details can change a room only for somebody the server lets change it', ()
   )
 })
 
-test('the header and Details read the one rule', () => {
+test('the header and Details honour ordinary and announcement management separately', () => {
   assert.match(source('components/features/channels/ChannelHeader.tsx'), /channelRoomControls\(/)
   assert.match(source('components/features/channels/details/DetailsGeneral.tsx'), /channelRoomControls\(/)
   assert.match(source('pages/channels/useConversationDetails.tsx'), /channelRoomControls\(/)
+  // A team admin may set a room's announcement settings without managing the
+  // room: they open Details like every reader, and only those two settings
+  // are theirs to change there.
+  const announcer = channelRoomControls({
+    activeChannel: room({ viewerCanConfigureAnnouncements: true, viewerCanManage: false }),
+    isPersonalAssistantConversation: false,
+  })
+  assert.equal(announcer.canOpenDetails, true)
+  assert.equal(announcer.canManageChannel, false, 'the announcement gate does not rename the room')
+  assert.match(
+    source('components/features/channels/details/DetailsGeneral.tsx'),
+    /canConfigureAnnouncements=\{channel\.viewerCanConfigureAnnouncements === true\}/,
+  )
+  const form = source('components/features/channels/details/DetailsRoomForm.tsx')
+  assert.match(form, /canManage && nextLabel !== initial\.label/)
+  assert.match(form, /canConfigureAnnouncements && draft\.adminOnlyPosting !== initial\.adminOnlyPosting/)
+  assert.match(form, /canConfigureAnnouncements && draft\.mandatoryAnnouncements !== initial\.mandatoryAnnouncements/)
 })
 
 test('a project is created in the session’s active team, with no team picker', () => {
@@ -145,7 +162,9 @@ test('the conversation surface renders the composer behind canPost', () => {
   // A ticket's work thread takes it away from a member who cannot edit the
   // ticket's board, too (docs/standards/ticket-work.md → "The work thread").
   assert.match(surface, /visibleActiveTab === 'messages' && !sessionHome && roomControls\.canPost/)
-  assert.match(surface, /roomControls\.canPost && !workThread\?\.readOnly \? \(\s*<ChannelComposer/)
+  assert.match(surface,
+    /roomControls\.canPost && !workThread\?\.readOnly \? \(\s*<>[\s\S]*?<ChannelComposer/)
+  assert.match(surface, /Requires confirmation/)
   // …and the refusal is drawn in its place, so a person is told why rather
   // than shown a room with no way to type in it.
   assert.match(

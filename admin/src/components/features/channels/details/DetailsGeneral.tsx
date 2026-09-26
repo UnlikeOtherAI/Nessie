@@ -46,9 +46,10 @@ type DetailsGeneralProps = {
 /**
  * Details › General. Every conversation opens on what it is and what else it
  * holds (its agent's tools, its files). A room adds its name, topic,
- * description and visibility, then Archive and Delete — the Channel tab of the
- * settings dialog this replaced. A person who may not change the room reads
- * the same fields, disabled, with who can change them (plan R9); a direct
+ * description, visibility and announcement settings, then Archive and Delete —
+ * the Channel tab of the settings dialog this replaced. A person who may not
+ * change the room reads the same fields, disabled, with who can change them
+ * (plan R9); the announcement settings have a gate of their own. A direct
  * message has nothing a person here renames or archives.
  */
 export const DetailsGeneral = ({
@@ -96,7 +97,12 @@ export const DetailsGeneral = ({
           ) : null}
           {/* Keyed by the room: another room is a fresh form, never this one's
               unsaved edits. */}
-          <DetailsRoomForm canManage={canManage} channel={channel} key={channel.id} />
+          <DetailsRoomForm
+            canConfigureAnnouncements={channel.viewerCanConfigureAnnouncements === true}
+            canManage={canManage}
+            channel={channel}
+            key={channel.id}
+          />
           <DetailsRoomLifecycle canManage={canManage} channel={channel} />
         </div>
       ) : null}

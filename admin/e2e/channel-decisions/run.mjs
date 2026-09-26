@@ -134,9 +134,27 @@ try {
   // General has its own Save, and a metadata-only save never replaces the policy.
   await chooseSection('General')
   await page.getByLabel('Topic', { exact: true }).fill('A metadata-only edit')
-  await saveAndLand(page, page.getByRole('button', { name: 'Save', exact: true }))
+  const saveGeneral = page.getByRole('button', { name: 'Save', exact: true })
+  await saveAndLand(page, saveGeneral)
   assert.equal(await page.evaluate(() => 'decisionPolicy' in window.__channelDecisionsFixture.writes.at(-1)), false,
     'metadata-only saves must not replace the policy')
+
+  // The announcement settings share General's Save, and send only themselves.
+  const readOnly = page.getByRole('switch', { name: 'Read-only for members', exact: true })
+  const mandatory = page.getByRole('switch', { name: 'Mandatory admin announcements', exact: true })
+  await readOnly.click()
+  await mandatory.click()
+  await page.evaluate(() => window.__channelDecisionsFixture.failNextSave())
+  await saveGeneral.click()
+  await page.getByRole('alert').filter({ hasText: 'Unable to save channel. Try again.' }).waitFor()
+  assert.equal(await readOnly.getAttribute('aria-checked'), 'true', 'a refused save keeps what was chosen')
+  await saveAndLand(page, saveGeneral)
+  const announcementSave = await page.evaluate(() => window.__channelDecisionsFixture.writes.at(-1))
+  assert.equal(announcementSave.adminOnlyPosting, true)
+  assert.equal(announcementSave.mandatoryAnnouncements, true)
+  assert.equal('topic' in announcementSave, false, 'announcement settings must not replace metadata')
+  await readOnly.scrollIntoViewIfNeeded()
+  await page.screenshot({ path: resolve(screenshots, 'desktop-announcement-settings.png') })
 
   await open()
   await page.getByLabel('Channel guidance').scrollIntoViewIfNeeded()
@@ -151,10 +169,35 @@ try {
     'Details must not overflow horizontally on a phone')
   await outcome(1).getByLabel('Work for the agent').scrollIntoViewIfNeeded()
   await page.screenshot({ path: resolve(screenshots, 'phone-decision-outcomes.png') })
+  await chooseSection('General')
+  await mandatory.scrollIntoViewIfNeeded()
+  await page.screenshot({ path: resolve(screenshots, 'phone-announcement-settings.png') })
 
-  // Somebody who may not change the room reads the policy, every control
-  // disabled, and is told who can change it.
-  await page.evaluate(() => window.__channelDecisionsFixture.refresh({ viewerCanManage: false }))
+  // A team admin may set the announcement settings and nothing else of the
+  // room: the name stays with those who manage it, and their save carries
+  // only what they may change.
+  await page.evaluate(() => window.__channelDecisionsFixture.refresh({
+    viewerCanManage: false, viewerCanConfigureAnnouncements: true,
+  }))
+  await page.getByText('Only members of this channel, or an organisation owner or admin, can change it.').waitFor()
+  assert.equal(await page.getByRole('textbox', { name: /^Name/u }).isDisabled(), true)
+  assert.equal(await readOnly.isEnabled(), true, 'a team admin keeps the announcement settings')
+  await readOnly.click()
+  await saveAndLand(page, saveGeneral)
+  const teamAdminSave = await page.evaluate(() => window.__channelDecisionsFixture.writes.at(-1))
+  assert.equal(teamAdminSave.adminOnlyPosting, false)
+  assert.equal('label' in teamAdminSave, false)
+  assert.equal('topic' in teamAdminSave, false)
+
+  // Somebody who may change nothing reads every setting and the policy, each
+  // control disabled, and is told who can change them.
+  await page.evaluate(() => window.__channelDecisionsFixture.refresh({
+    viewerCanManage: false, viewerCanConfigureAnnouncements: false,
+  }))
+  await page.getByText('Only an organisation owner or admin, or an owner or admin of this channel’s team, can change these.').waitFor()
+  assert.equal(await readOnly.isDisabled(), true)
+  assert.equal(await saveGeneral.isDisabled(), true)
+  await open()
   await page.getByText('Only members of this channel, or an organisation owner or admin, can change how its agents respond.').waitFor()
   assert.equal(await enable.isDisabled(), true, 'a viewer cannot change the decisions')
   assert.equal(await page.getByRole('button', { name: 'Save', exact: true }).isDisabled(), true)

@@ -53,3 +53,39 @@ The stronger pre-action truncation scenario reproduced a second recovery defect:
 the run completed without invoking even `tool_spec` because no-tools finalization
 prevented all requested mutations. Its assertions check stored changes and exact
 tool-call counts, so a premature success message cannot make this evaluation pass.
+
+The evaluation also seeds an active team Browserbase connection and a Kimi
+plan, then requires successful metadata discovery in both Designer and Personal
+Assistant conversations. Settings is checked with two teams whose connections
+have different states; switching the team must switch the displayed state.
+`worker/test/account-connections.test.ts` covers membership revocation,
+other-person and cross-organisation isolation, inactive plans, unknown reads,
+private disclosure, and the live-requester tool gate against real database rows.
+
+On 2026-09-26, both assistants read the saved team Browserbase and personal
+Kimi metadata successfully. The headless evaluation passed, and the desktop,
+phone, Personal Assistant and two team-settings screenshots were visually
+inspected. Inference was scripted; this verifies the runtime, authorization
+and rendered flow, not live-model wording or Browserbase API-key validity.
+
+
+## Personal Assistant integration discovery
+
+The same harness opens separate PA conversations for Czech email setup and an
+informal Slack request. Each run retrieves exactly one setup guide, fetches
+only the next required schemas, and posts the existing connection card. The
+evaluation asserts successful tool calls and the requested guide area; unit
+coverage checks that the full guide contains no schemas. Email opens the real address-first dialog with no password field on
+its first screen. Slack shows only its requested provider. Screenshots are
+`assistant-email-setup.png`, `phone-email-setup.png` and `assistant-slack-setup.png`.
+
+This verifies the runtime and rendered setup doorways with scripted inference.
+It does not complete third-party OAuth or send email or Slack messages. Unit
+regressions separately cover denied-tool filtering, lazy schemas for small and
+explicitly granted PA toolsets, MCP load/drop isolation and removal of the
+legacy tool that accepted connector credentials as model arguments.
+
+On 2026-09-26, the integration extension passed locally. Desktop and phone
+email dialogs and the desktop Slack card were visually inspected. The runtime
+suite passed 604 tests, worker unit tests 1,732 and worker database tests 490,
+with no skips; lint, type checks and the worker build also passed.

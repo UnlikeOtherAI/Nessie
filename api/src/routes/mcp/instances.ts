@@ -340,8 +340,7 @@ export const registerMcpInstanceRoutes = (
   // Open to anyone who can SEE the instance: their own instances take the
   // secret as the connection credential, shared instances get a per-user
   // override unless the caller manages the scope and asks for shared=true.
-  // Mirrors the personal assistant's connector_set_secret tool exactly
-  // (same @nessie/mcp-manage implementation).
+  // Shares @nessie/mcp-manage storage with masked connector credential cards.
   app.post('/api/mcp/instances/:instanceId/secret', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply

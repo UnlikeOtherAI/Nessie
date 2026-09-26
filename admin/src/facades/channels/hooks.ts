@@ -143,6 +143,10 @@ export const useUpdateChannel = () => {
       decisionPolicy?: ChannelDecisionPolicy | null
       // A standard room's only; the server refuses it on a direct message.
       visibility?: 'public' | 'protected'
+      // The announcement gate's (`viewerCanConfigureAnnouncements`), not the
+      // room's ordinary management.
+      adminOnlyPosting?: boolean
+      mandatoryAnnouncements?: boolean
     }) => {
       const { channelId, ...body } = input
       return apiClient.patch<ChannelRecord>(

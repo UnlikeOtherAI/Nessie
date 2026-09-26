@@ -262,7 +262,9 @@ is retitled Computers), `/knowledge-base/*`, `/documents/*`, `/mail/*`,
   keys, Usage (only when the billing capability read says it is available),
   Security.
 - **Avatar menu:** Availability · Status · Your settings · Send feedback ·
-  Sign out. The Executors rows and Debug leave the menu.
+  Sign out. The Executors rows and Debug leave the menu. The panel shares the
+  Channels project menu's border, radius, surface, shadow and 32px row rhythm;
+  action icons sit on the left as 14px outline glyphs with a 2px stroke.
 - **Roots.** `/admin` and `/settings` are `contextualList` roots: on a phone
   the list is the page; on desktop each redirects to its first page. Back from
   a Your settings page returns to where the person came from (`parent:
@@ -634,7 +636,12 @@ project rows, dialogs and `useAdminShell`, `PhoneNavigationProvider`
 (`performRouteBack`), `prewarm.ts`, the two lint scripts' lists, the unused
 `compute` tile tone in `styles.css`, the projects and channels facades, the
 worker's policy notice, and phase 2's `executor-detail` fixture, which
-rendered the deleted Computers tab.
+rendered the deleted Computers tab. The announcement settings `main` added to
+the retired settings dialog while this phase was built (read-only posting and
+mandatory announcements) live in Details › General behind their own gate
+(`viewerCanConfigureAnnouncements`), so a team admin changes those two and
+nothing else of the room; Notifications says "Notifications always on" for a
+room with mandatory announcements, where the info screen did.
 
 ### Phase 6: Usage and limits, Advanced, the deletions, Alerts
 
