@@ -540,6 +540,18 @@
     "cc": "Cc",
     "bcc": "Cci",
     "subject": "Objet",
-    "externalSources": "Cette réponse utilise aussi du contenu auquel le propriétaire de la boîte n’a pas accès :"
+    "externalSources": "Cette réponse utilise aussi du contenu auquel le propriétaire de la boîte n’a pas accès :",
+    "secretCaptureDescription": "La valeur brute a été bloquée avant d’atteindre le chat, le stockage ou un agent. Seul son remplacement masqué sera envoyé lors de l’enregistrement.",
+    "credentialDetected": "Nessie a détecté un identifiant",
+    "secretKey": "Clé secrète",
+    "value": "Valeur",
+    "maskedSecretHelp": "Seul le type d’identifiant reste visible ; les caractères secrets sont masqués.",
+    "scope": "Portée",
+    "personal": "Personnel",
+    "thisProject": "Ce projet",
+    "discard": "Ignorer",
+    "saveSecurely": "Enregistrer en toute sécurité",
+    "saving": "Enregistrement…",
+    "saveSecretError": "Impossible d’enregistrer ce secret."
   }
 }

@@ -540,6 +540,18 @@
     "cc": "Cc",
     "bcc": "Bcc",
     "subject": "Betreff",
-    "externalSources": "Diese Antwort nutzt außerdem Material, auf das der Postfachinhaber keinen Zugriff hat:"
+    "externalSources": "Diese Antwort nutzt außerdem Material, auf das der Postfachinhaber keinen Zugriff hat:",
+    "secretCaptureDescription": "Der Originalwert wurde abgefangen, bevor Chat, Speicher oder ein Agent ihn erhalten konnten. Beim Speichern wird nur der maskierte Ersatz gesendet.",
+    "credentialDetected": "Nessie hat einen Zugangsschlüssel erkannt",
+    "secretKey": "Geheimer Schlüssel",
+    "value": "Wert",
+    "maskedSecretHelp": "Nur der Zugangsschlüsseltyp bleibt sichtbar; die geheimen Zeichen werden maskiert.",
+    "scope": "Geltungsbereich",
+    "personal": "Persönlich",
+    "thisProject": "Dieses Projekt",
+    "discard": "Verwerfen",
+    "saveSecurely": "Sicher speichern",
+    "saving": "Wird gespeichert…",
+    "saveSecretError": "Dieser Schlüssel konnte nicht gespeichert werden."
   }
 }

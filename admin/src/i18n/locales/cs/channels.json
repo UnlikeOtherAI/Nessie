@@ -540,6 +540,18 @@
     "cc": "Kopie",
     "bcc": "Skrytá kopie",
     "subject": "Předmět",
-    "externalSources": "Tato odpověď také využila materiály, ke kterým vlastník schránky nemá přístup:"
+    "externalSources": "Tato odpověď také využila materiály, ke kterým vlastník schránky nemá přístup:",
+    "secretCaptureDescription": "Původní hodnota byla zachycena dřív, než se dostala do chatu, úložiště nebo k agentovi. Při uložení se odešle jen její skrytá náhrada.",
+    "credentialDetected": "Nessie zjistila přihlašovací údaj",
+    "secretKey": "Klíč tajemství",
+    "value": "Hodnota",
+    "maskedSecretHelp": "Zůstane viditelný jen typ údaje; tajné znaky jsou nahrazeny tečkami.",
+    "scope": "Rozsah",
+    "personal": "Osobní",
+    "thisProject": "Tento projekt",
+    "discard": "Zahodit",
+    "saveSecurely": "Bezpečně uložit",
+    "saving": "Ukládání…",
+    "saveSecretError": "Tajemství se nepodařilo uložit."
   }
 }
