@@ -1,0 +1,334 @@
+{
+  "common": {
+    "close": "Fermer",
+    "tryAgain": "Réessayer",
+    "research": "Recherche",
+    "newResearch": "Nouvelle recherche",
+    "loading": "Chargement de la recherche…",
+    "loadFailed": "Impossible de charger votre recherche.",
+    "noResearch": "Aucune recherche pour le moment",
+    "noResearchBody": "Les recherches lancées ici ou depuis une conversation, ainsi que celles lancées par un agent pour vous, s’afficheront ici.",
+    "signInAgain": "Se reconnecter",
+    "sending": "Envoi…",
+    "send": "Envoyer",
+    "starting": "Démarrage…",
+    "you": "Vous",
+    "undo": "Annuler",
+    "ok": "OK",
+    "done": "Terminé"
+  },
+  "list": {
+    "startedByAgent": "Lancée par un agent",
+    "nothingFirstPage": "Rien à afficher sur cette page. Des recherches plus anciennes se trouvent peut-être plus loin : choisissez Suivant.",
+    "nothingOlder": "Aucune recherche plus ancienne à afficher. Choisissez Précédent pour revenir en arrière."
+  },
+  "status": {
+    "cancelled": "Annulée",
+    "finished": "Terminée",
+    "drafting": "Définition du brief",
+    "failed": "Inachevée",
+    "researching": "Recherche en cours",
+    "starting": "Démarrage",
+    "agentAgreeing": "Un agent définit le brief avec DeepWater.",
+    "youAgreeing": "Vous définissez le brief avec DeepWater.",
+    "briefAgreeing": "Le brief est en cours de définition avec DeepWater.",
+    "readiness": {
+      "teamOffTitle": "DeepWater est désactivé",
+      "teamOffOwner": "DeepWater est désactivé pour cette équipe. Activez-le pour lancer des recherches depuis n’importe quelle conversation.",
+      "teamOffMember": "DeepWater est désactivé pour cette équipe. Demandez à un propriétaire de l’équipe de l’activer.",
+      "teamOffReason": "désactivé pour cette équipe",
+      "updateTitle": "DeepWater doit être mis à jour",
+      "updateOwner": "DeepWater doit être mis à jour pour cette équipe avant de lancer une recherche. Cela ne prend qu’un instant.",
+      "updateMember": "DeepWater doit être mis à jour pour cette équipe. Demandez à un propriétaire de l’équipe de le mettre à jour.",
+      "updateReason": "doit être mis à jour pour cette équipe",
+      "accountNotLinkedTitle": "Connectez-vous pour utiliser DeepWater",
+      "accountNotLinkedMessage": "Votre compte n’est pas associé au compte de l’organisation pour cette équipe. Reconnectez-vous avec votre compte d’organisation pour lancer une recherche.",
+      "accountNotLinkedReason": "reconnectez-vous pour l’utiliser",
+      "unavailableTitle": "DeepWater n’est pas disponible",
+      "unavailableMessage": "DeepWater est inaccessible pour cette équipe pour le moment. Réessayez dans un instant.",
+      "unavailableReason": "n’est pas disponible pour le moment",
+      "unreadTitle": "Impossible de charger l’état de DeepWater",
+      "unreadMessage": "Impossible de vérifier pour le moment si DeepWater peut effectuer des recherches pour cette équipe."
+    },
+    "buttonTitle": "Rechercher avec DeepWater",
+    "buttonTitleReason": "Rechercher avec DeepWater — {{reason}}",
+    "teamOn": "DeepWater est activé pour cette équipe. Toute personne autorisée à écrire dans une conversation peut lancer une recherche avec le bouton Recherche. Les agents auxquels vous l’accordez peuvent effectuer des recherches pour vous.",
+    "notLinkedPrefix": "DeepWater est activé pour cette équipe. {{message}}",
+    "readyReason": "est prêt",
+    "researchButtonReason": "Rechercher avec DeepWater — {{reason}}"
+  },
+  "brief": {
+    "continue": "Continuer le brief",
+    "view": "Voir le brief",
+    "addPillar": "Ajoutez au moins un axe de recherche.",
+    "maxPillars": "Un brief peut contenir au maximum {{count}} axes de recherche.",
+    "pillarLength": "Chaque axe de recherche doit comporter moins de {{count}} caractères.",
+    "changed": "Le brief a changé juste avant l’envoi. Vérifiez-le, puis réessayez.",
+    "notEditable": "Ce brief ne peut plus être modifié.",
+    "threadForbidden": "Vous ne pouvez pas écrire dans cette conversation ; vous ne pouvez donc pas y lancer de recherche.",
+    "teamMismatch": "Cette conversation appartient à une autre équipe. Passez dans cette équipe pour lancer la recherche ici.",
+    "notAvailable": "Cette recherche ne vous est plus accessible.",
+    "cannotCancel": "Cette recherche ne peut plus être annulée.",
+    "noRetry": "Cette recherche n’a plus besoin d’être relancée.",
+    "secret": "Cela semble contenir un mot de passe ou une clé. Supprimez-le, puis renvoyez le message.",
+    "noAnswer": "Nessie n’a pas répondu. Vérifiez votre connexion, puis réessayez.",
+    "busyCancel": "DeepWater ouvre encore ce brief. Il ne peut pas encore être arrêté. Réessayez dans quelques minutes.",
+    "busy": "DeepWater est occupé pour le moment. Réessayez dans un instant.",
+    "busyReply": "DeepWater traite encore la dernière modification du brief. Réessayez après sa réponse.",
+    "incomplete": "Ajoutez au moins un axe de recherche avant de lancer la recherche.",
+    "notReady": "DeepWater n’est pas prêt pour votre équipe pour le moment.",
+    "threadMissing": "Cette conversation n’est plus disponible.",
+    "unreadableAnswer": "Nessie a pris en compte la demande, mais sa réponse est illisible. Voici où en est la recherche.",
+    "tryAgain": "Nessie n’a pas pu effectuer cette action. Réessayez.",
+    "couldNotDo": "Impossible d’effectuer cette action. Réessayez.",
+    "newNoAnswer": "Nessie n’a pas répondu. Vérifiez votre connexion et choisissez à nouveau Planifier avec DeepWater : si votre brief a déjà été créé, le même s’ouvrira.",
+    "newUnreadable": "Nessie a ouvert le brief, mais sa réponse est illisible. Choisissez à nouveau Planifier avec DeepWater pour l’ouvrir.",
+    "pillars": "les axes de recherche",
+    "questionsFromPlanner": "Questions du planificateur",
+    "pillarsTitle": "Axes de recherche",
+    "pillarChapter": "Chaque axe de recherche devient un chapitre.",
+    "noPillars": "Aucun axe de recherche pour le moment.",
+    "pillarNumber": "Axe de recherche {{number}}",
+    "movePillarUp": "Monter l’axe de recherche {{number}}",
+    "movePillarDown": "Descendre l’axe de recherche {{number}}",
+    "removePillar": "Supprimer l’axe de recherche {{number}}",
+    "addPillarButton": "Ajouter un axe de recherche"
+  },
+  "errors": {
+    "connection": "Vérifiez votre connexion, puis réessayez.",
+    "notChanged": "Le brief a changé. Vérifiez-le et réessayez."
+  },
+  "team": {
+    "control": {
+      "turnOff": "Désactiver DeepWater",
+      "turnOn": "Activer DeepWater",
+      "update": "Mettre à jour DeepWater"
+    },
+    "notAnswer": "Nessie n’a pas répondu. Vérifiez votre connexion, puis réessayez.",
+    "openResearch": "Une recherche est encore en cours pour cette équipe. Elle doit se terminer ou être annulée depuis sa conversation avant de modifier DeepWater.",
+    "notConfigured": "DeepWater n’est pas encore configuré sur ce serveur Nessie et ne peut donc pas être activé. La personne qui gère le serveur Nessie peut terminer la configuration.",
+    "ownerOnly": "Seul un propriétaire de l’équipe peut modifier DeepWater pour cette équipe.",
+    "changeFailed": "Impossible de modifier DeepWater pour le moment. Réessayez.",
+    "turnOffTitle": "Désactiver DeepWater pour cette équipe ?",
+    "turningOff": "Désactivation…",
+    "working": "En cours…",
+    "cancel": "Annuler cette recherche",
+    "cancelAgain": "Annuler à nouveau",
+    "cancelling": "Annulation…",
+    "cancelRequested": "L’annulation de la recherche lancée par {{who}} a été demandée. DeepWater reste inchangé jusqu’à son arrêt. Réessayez ensuite.",
+    "turnOffBody": "Les agents perdront leurs outils de recherche et personne dans l’équipe ne pourra en lancer avant la réactivation. Les recherches terminées resteront dans Documents.",
+    "anAgent": "un agent",
+    "someone": "quelqu’un de cette équipe",
+    "openStatus": {
+      "drafting": "dont le brief est en cours de définition",
+      "needsSetup": "en attente de récupération",
+      "queued": "en attente de démarrage",
+      "running": "en cours de recherche",
+      "open": "toujours en cours"
+    },
+    "openCanCancel": "Une recherche lancée par {{who}} est {{where}}. DeepWater ne peut pas être modifié avant sa fin : annulez-la ici ou attendez, puis réessayez.",
+    "openCannotCancel": "Une recherche lancée par {{who}} est {{where}}. DeepWater restera inchangé jusqu’à sa fin : réessayez ensuite.",
+    "openCancelRequested": "L’annulation de la recherche lancée par {{who}} a été demandée. DeepWater reste inchangé jusqu’à son arrêt : réessayez ensuite.",
+    "openCancelFailed": "La recherche lancée par {{who}} n’a pas été annulée : elle est {{where}}. DeepWater restera inchangé jusqu’à sa fin : annulez-la à nouveau ou attendez, puis réessayez.",
+    "openCancelUnconfirmed": "L’annulation de la recherche lancée par {{who}} a été demandée, mais elle est toujours en cours : la demande n’a peut-être pas abouti. Annulez-la à nouveau ou attendez son arrêt.",
+    "openStopped": "La recherche lancée par {{who}} est arrêtée. Vous pouvez réessayer."
+  },
+  "run": {
+    "defaultName": "Recherche DeepWater",
+    "notVisible": "Une recherche à laquelle vous n’avez pas accès.",
+    "loadFailed": "Impossible de charger cette recherche.",
+    "label": "Recherche DeepWater"
+  },
+  "report": {
+    "full": "rapport complet",
+    "summary": "résumé de recherche",
+    "report": "rapport",
+    "downloadSummary": "Télécharger le résumé (.md)",
+    "download": "Télécharger le rapport (.md)",
+    "summaryNote": "Résumé de recherche (le rapport complet n’a pas pu être rédigé)"
+  },
+  "sources": {
+    "count_one": "{{count}} source",
+    "count_few": "{{count}} sources",
+    "count_other": "{{count}} sources",
+    "found_one": "{{count}} source trouvée",
+    "found_few": "{{count}} sources trouvées",
+    "found_other": "{{count}} sources trouvées"
+  },
+  "delivery": {
+    "requester": {
+      "destination": "Sa page dans Documents a été supprimée ou modifiée avant l’enregistrement du résultat. Relancez l’importation pour la rétablir.",
+      "unavailable": "DeepWater n’a pas pu transmettre le rapport pour le moment. Réessayez l’importation.",
+      "identityChanged": "Votre compte a changé depuis la demande de recherche. Reconnectez-vous, puis choisissez Réessayer."
+    },
+    "reportExpired": "Le rapport n’est plus disponible à l’importation.",
+    "reportUnreadable": "Impossible de lire le rapport.",
+    "others": {
+      "destination": "Le résultat n’a pas encore pu être enregistré dans Documents. La personne qui l’a demandé peut réessayer.",
+      "identityChanged": "Cette recherche attend que la personne qui l’a demandée se reconnecte."
+    },
+    "retry": "Réessayer",
+    "retryImport": "Réessayer l’importation"
+  },
+  "progress": {
+    "planning": "Planification",
+    "readingSources": "Lecture des sources",
+    "summarising": "Synthèse",
+    "checking": "Vérification",
+    "writingReport": "Rédaction du rapport",
+    "step": "Étape {{step}} sur {{total}} : {{phase}}",
+    "runningFor": "En cours depuis {{time}}",
+    "percentDone": "{{percent}} % de cette étape terminée"
+  },
+  "settings": {
+    "chapterDepth": "Détail des chapitres",
+    "depth": "Niveau de détail",
+    "languages": "Langues des sources",
+    "outputLanguage": "Langue du rapport",
+    "recency": "Ancienneté des sources",
+    "searchQuality": "Recherche de sources",
+    "writingStyle": "Style rédactionnel",
+    "anyLanguage": "Toutes les langues",
+    "complexity": {
+      "high": "Élevée",
+      "low": "Faible",
+      "medium": "Moyenne",
+      "very_high": "Très élevée"
+    },
+    "title": "Paramètres",
+    "yourChoice": "Votre choix",
+    "deepWaterChooses": "Choix de DeepWater",
+    "notSent": "Pas encore envoyé",
+    "letDeepWaterChoose": "Laisser DeepWater choisir",
+    "removeLanguage": "Supprimer {{language}}",
+    "addSourceLanguage": "Ajouter une langue source",
+    "addLanguage": "Ajouter une langue…",
+    "depthOptions": {
+      "light": {
+        "label": "Léger",
+        "description": "Un aperçu rapide."
+      },
+      "standard": {
+        "label": "Standard",
+        "description": "Un rapport complet pour la plupart des décisions."
+      },
+      "deep": {
+        "label": "Approfondi",
+        "description": "Recherche plus large et vérifications plus nombreuses."
+      },
+      "heavy": {
+        "label": "Très approfondi",
+        "description": "La recherche la plus vaste et approfondie."
+      }
+    },
+    "chapterDepthOptions": {
+      "brief": "Bref",
+      "standard": "Standard",
+      "detailed": "Détaillé",
+      "exhaustive": "Exhaustif"
+    },
+    "searchQualityOptions": {
+      "standard": "Standard",
+      "premium": "Premium — consulte plus de résultats pour chaque recherche"
+    },
+    "recencyOptions": {
+      "any": "À tout moment",
+      "day": "Dernier jour",
+      "week": "Dernière semaine",
+      "month": "Dernier mois",
+      "year": "Dernière année"
+    },
+    "writingStyleOptions": {
+      "standard": "Standard",
+      "scientific": "Scientifique",
+      "literary": "Littéraire",
+      "newsweekly": "Hebdomadaire d’actualité",
+      "plain": "Simple",
+      "narrative": "Narratif",
+      "explanatory": "Explicatif",
+      "executive": "Synthèse décisionnelle"
+    }
+  },
+  "startBar": {
+    "publish": "Publier sur research.deepwater.live",
+    "publishHelp": "Toute personne disposant du lien peut lire le rapport final.",
+    "agentPrivate": "Un agent a lancé cette recherche. Elle reste donc privée et visible uniquement par les personnes qui ont accès à cette conversation.",
+    "ready": "DeepWater estime que ce brief est prêt.",
+    "discardBrief": "Abandonner le brief",
+    "cancelResearch": "Annuler la recherche",
+    "discarding": "Abandon du brief…",
+    "stopping": "Arrêt de la recherche…",
+    "confirmDiscard": "Abandonner ce brief ?",
+    "confirmStop": "Arrêter cette recherche ? Elle ne pourra pas reprendre.",
+    "discard": "Abandonner",
+    "stop": "Arrêter la recherche",
+    "keep": "Conserver",
+    "start": "Lancer la recherche"
+  },
+  "conversation": {
+    "plannerIntro": "{{planner}} répondra ici avec des questions et une première version du brief.",
+    "sendAgain": "Renvoyer",
+    "writeAgain": "Réécrivez votre réponse ci-dessous pour l’envoyer.",
+    "replyTo": "Répondre à {{planner}}",
+    "placeholder": "Répondez aux questions ou indiquez ce qu’il faut modifier.",
+    "sendWhenReplied": "Vous pourrez envoyer ceci lorsque {{planner}} aura répondu."
+  },
+  "analysis": {
+    "complexity": "Complexité",
+    "sourceFreshness": "Actualité des sources",
+    "reliability": "Fiabilité estimée",
+    "title": "Évaluation du planificateur",
+    "sources": "Sources recherchées",
+    "suggestedDepth": "Niveau suggéré",
+    "useDepth": "Utiliser : {{depth}}"
+  },
+  "identity": {
+    "agentSignInChanged": "Votre compte a changé ; l’agent ne peut donc pas poursuivre ce brief. Reconnectez-vous pour qu’il continue.",
+    "signInAgain": "Reconnectez-vous pour continuer ce brief.",
+    "retryAfterSignIn": "Je me suis reconnecté·e — réessayer"
+  },
+  "workspace": {
+    "startAfterReply": "Vous pourrez lancer la recherche après la réponse de {{planner}}.",
+    "waitForChange": "Attendez que votre dernière modification soit prise en compte.",
+    "startAfterAnswer": "Vous pourrez lancer la recherche après la réponse de {{planner}}.",
+    "changedWhileEditing": "Pendant votre modification, DeepWater a changé {{changed}}. Vos changements sont conservés par-dessus ; vérifiez-les avant l’envoi.",
+    "agentDrafting": "Un agent définit ce brief avec DeepWater. Il vous posera une question dans la conversation s’il a besoin de vous."
+  },
+  "artifacts": {
+    "downloadFailed": "Impossible de télécharger ce fichier. Réessayez.",
+    "downloadSources": "Télécharger les sources (.csv)",
+    "copied": "Copié",
+    "copying": "Copie…",
+    "copyMarkdown": "Copier le Markdown",
+    "openPublic": "Ouvrir sur research.deepwater.live",
+    "copyFailed": "Impossible de lire le rapport pour le copier. Réessayez.",
+    "manualCopyHelp": "Votre navigateur n’a pas permis à Nessie de copier le texte. Le Markdown est sélectionné ci-dessous : copiez-le avec Ctrl+C (⌘C sur Mac).",
+    "reportMarkdown": "Markdown du rapport"
+  },
+  "dialog": {
+    "description": "Définissez le sujet avec le planificateur de recherche DeepWater, puis lancez la recherche.",
+    "openConversationFirst": "Ouvrez d’abord une conversation : le résultat y sera renvoyé.",
+    "researchNotAvailable": "Cette recherche ne vous est pas accessible. Elle appartient peut-être à une conversation que vous ne pouvez pas voir.",
+    "legacyNoBrief": "Cette recherche a été lancée avant l’introduction des briefs : aucun brief n’est disponible."
+  },
+  "newBrief": {
+    "topicHelp": "Posez la question à laquelle vous souhaitez une réponse. Le planificateur de DeepWater vous répondra avec des questions et un plan.",
+    "topicLabel": "Que souhaitez-vous rechercher ?",
+    "backgroundHelp": "Facultatif : à qui il s’adresse, ce que vous savez déjà ou ce qu’il faut exclure.",
+    "backgroundLabel": "Contexte",
+    "plan": "Planifier avec DeepWater"
+  },
+  "outcome": {
+    "starting": "Démarrage de la recherche…",
+    "finishedWith": "Terminé avec {{sources}}.",
+    "summaryNote": "Résumé de recherche (le rapport complet n’a pas pu être rédigé).",
+    "truncated": "Le {{report}} était trop long pour être conservé en entier : la fin manque.",
+    "failed": "Cette recherche n’a pas abouti.",
+    "cancelled": "Cette recherche a été annulée.",
+    "retrying": "Nouvel essai…",
+    "openDocument": "Ouvrir le {{report}} dans Documents",
+    "startAgain": "Relancer",
+    "resultElsewhere": "DeepWater effectue la recherche. Le résultat sera renvoyé dans la conversation où elle a été demandée.",
+    "resultHere": "DeepWater effectue la recherche. Le résultat sera renvoyé dans cette conversation."
+  }
+}

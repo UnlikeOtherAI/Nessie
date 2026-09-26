@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import type { DeepWaterResearchRunView } from '@nessie/schemas'
 import { useIsOwner } from '../../../facades/auth/hooks'
 import { useRetryResearchDelivery } from '../../../facades/deep-water/mutations'
 import { briefActionFailure } from './brief-action-errors'
 import {
-  SUMMARY_NOTE,
   blockedReasonCopy,
   reportNoun,
   retryDeliveryLabel,
@@ -27,11 +27,6 @@ import { useIntentActionId } from './useIntentActionId'
  * is said to whoever may cancel it, so they know to press Cancel again. While
  * the research starts or runs it streams where it stands (`ResearchProgress`).
  */
-
-const RESULT_COMES_BACK: Record<ResearchShownIn, string> = {
-  elsewhere: 'DeepWater is researching. The result will come back to the conversation it was asked in.',
-  its_conversation: 'DeepWater is researching. The result will come back to this conversation.',
-}
 
 const documentHref = (report: NonNullable<DeepWaterResearchRunView['report']>): string =>
   `/knowledge-base?spaceId=${encodeURIComponent(report.spaceId)}&pageId=${encodeURIComponent(report.pageId)}`
@@ -58,6 +53,7 @@ export const ResearchRunOutcome = ({
   run: DeepWaterResearchRunView
   shownIn: ResearchShownIn
 }) => {
+  const { t } = useTranslation('deepWater')
   const retry = useRetryResearchDelivery()
   const actionId = useIntentActionId()
   const viewerIsOwner = useIsOwner()
@@ -81,25 +77,25 @@ export const ResearchRunOutcome = ({
   const lines: string[] = []
   switch (run.status) {
     case 'starting':
-      lines.push('Starting the research…')
+      lines.push(t('outcome.starting'))
       break
     case 'running':
       if (run.delivery.state !== 'blocked') {
-        lines.push(RESULT_COMES_BACK[shownIn])
+        lines.push(t(shownIn === 'elsewhere' ? 'outcome.resultElsewhere' : 'outcome.resultHere'))
       }
       break
     case 'completed': {
       const sources = sourcesLabel(run.sourceCount)
-      if (sources) lines.push(`Finished with ${sources}.`)
-      if (run.reportKind === 'summary') lines.push(`${SUMMARY_NOTE}.`)
-      if (run.truncated) lines.push(`The ${reportNoun(run.reportKind)} was too long to keep in full, so the end is missing.`)
+      if (sources) lines.push(t('outcome.finishedWith', { sources }))
+      if (run.reportKind === 'summary') lines.push(t('outcome.summaryNote'))
+      if (run.truncated) lines.push(t('outcome.truncated', { report: reportNoun(run.reportKind) }))
       break
     }
     case 'failed':
-      lines.push(run.failure?.message ?? 'This research didn’t finish.')
+      lines.push(run.failure?.message ?? t('outcome.failed'))
       break
     case 'cancelled':
-      lines.push('This research was cancelled.')
+      lines.push(t('outcome.cancelled'))
       break
     case 'drafting':
       break
@@ -126,7 +122,7 @@ export const ResearchRunOutcome = ({
               onClick={retryDelivery}
               type="button"
             >
-              {retry.isPending ? 'Retrying…' : retryDeliveryLabel(blocked)}
+              {retry.isPending ? t('outcome.retrying') : retryDeliveryLabel(blocked)}
             </button>
           ) : null}
         </div>
@@ -135,7 +131,7 @@ export const ResearchRunOutcome = ({
       {run.report && !actionsOnly ? (
         <div>
           <Link className="text-sm font-semibold text-[color:var(--accent)]" to={documentHref(run.report)}>
-            Open the {reportNoun(run.reportKind)} in Documents
+            {t('outcome.openDocument', { report: reportNoun(run.reportKind) })}
           </Link>
         </div>
       ) : null}
@@ -147,7 +143,7 @@ export const ResearchRunOutcome = ({
             onClick={() => onStartAgain(run.topic, startAgainPlace(run))}
             type="button"
           >
-            Start again
+            {t('outcome.startAgain')}
           </button>
         </div>
       ) : null}

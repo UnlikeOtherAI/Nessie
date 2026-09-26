@@ -4,6 +4,7 @@ import {
   DeepWaterResearchReadinessStateSchema,
 } from '@nessie/schemas'
 import { readinessCopy } from './research-presentation'
+import { deepWaterText } from './deep-water-text'
 
 /**
  * What a person reads when the brief API refuses their action outright
@@ -46,7 +47,7 @@ const readinessReason = (details: unknown, viewerIsOwner: boolean): string | nul
  * request may still have reached Nessie and been recorded, so this never
  * says it did not; trying again reuses its key, so it is never done twice.
  */
-const NO_ANSWER = 'Nessie didn’t answer. Check your connection, then try again.'
+const NO_ANSWER = deepWaterText('brief.noAnswer')
 
 /**
  * `DEEP_WATER_BRIEF_BUSY` means something different for each action: a reply
@@ -55,11 +56,11 @@ const NO_ANSWER = 'Nessie didn’t answer. Check your connection, then try again
  * then there is nothing it could name to stop.
  */
 const BUSY_COPY: Record<BriefAction, string> = {
-  cancel: 'DeepWater is still opening this brief, so it can’t be stopped yet. Try again in a few minutes.',
-  create: 'DeepWater is busy just now. Try again in a moment.',
-  deliver: 'DeepWater is busy just now. Try again in a moment.',
-  reply: 'DeepWater is still working on the last change to this brief. Try again once it has answered.',
-  start: 'DeepWater is still working on the last change to this brief. Try again once it has answered.',
+  cancel: deepWaterText('brief.busyCancel'),
+  create: deepWaterText('brief.busy'),
+  deliver: deepWaterText('brief.busy'),
+  reply: deepWaterText('brief.busyReply'),
+  start: deepWaterText('brief.busyReply'),
 }
 
 /** `viewerIsOwner`: the session's owner role, which decides a not-ready refusal's remedy. */
@@ -79,42 +80,42 @@ export const briefActionFailure = (
   switch (error.code) {
     case codes.BRIEF_REVISION_CONFLICT:
       // The rebase notice says what DeepWater changed; this says only what to do.
-      return refuse('The brief changed just before you sent that. Check it, then try again.', true)
+      return refuse(deepWaterText('brief.changed'), true)
     case codes.BRIEF_BUSY:
       return refuse(BUSY_COPY[action], true)
     case codes.BRIEF_NOT_EDITABLE:
-      return refuse('This brief can’t be changed any more.', true)
+      return refuse(deepWaterText('brief.notEditable'), true)
     case codes.BRIEF_INCOMPLETE:
-      return refuse('Add at least one pillar before you start the research.')
+      return refuse(deepWaterText('brief.incomplete'))
     case codes.BRIEF_THREAD_FORBIDDEN:
-      return refuse('You can’t post in this conversation, so research can’t be started from it.')
+      return refuse(deepWaterText('brief.threadForbidden'))
     case codes.TEAM_MISMATCH:
-      return refuse('This conversation belongs to another team. Switch to that team to start research here.')
+      return refuse(deepWaterText('brief.teamMismatch'))
     case codes.NOT_READY:
-      return refuse(readinessReason(error.details, viewerIsOwner) ?? 'DeepWater isn’t ready for your team right now.')
+      return refuse(readinessReason(error.details, viewerIsOwner) ?? deepWaterText('brief.notReady'))
     case codes.RESEARCH_NOT_FOUND:
-      return refuse('This research isn’t available to you any more.', true)
+      return refuse(deepWaterText('brief.notAvailable'), true)
     case codes.RUN_NOT_CANCELLABLE:
-      return refuse('This research can’t be cancelled now.', true)
+      return refuse(deepWaterText('brief.cannotCancel'), true)
     case codes.DELIVERY_NOT_BLOCKED:
-      return refuse('This research no longer needs retrying.', true)
+      return refuse(deepWaterText('brief.noRetry'), true)
     case 'SECRET_INTERCEPTED':
-      return refuse('That looks like it contains a password or key. Remove it, then send again.')
+      return refuse(deepWaterText('brief.secret'))
     case 'THREAD_NOT_FOUND':
-      return refuse('This conversation isn’t available any more.')
+      return refuse(deepWaterText('brief.threadMissing'))
     case 'INVALID_RESPONSE':
       // The server took the action but its answer could not be read. Sending
       // the same thing again reuses its key, so it is answered as a replay,
       // never done twice; the fresh read shows where it stands.
       return {
-        message: 'Nessie took that, but its answer couldn’t be read. Here is where it stands now.',
+        message: deepWaterText('brief.unreadableAnswer'),
         refetch: true,
         retrySameAction: true,
       }
     default:
       return error.status >= 500
-        ? { message: 'Nessie couldn’t take that just now. Try again.', refetch: false, retrySameAction: true }
-        : refuse('That couldn’t be done. Try again.', true)
+        ? { message: deepWaterText('brief.tryAgain'), refetch: false, retrySameAction: true }
+        : refuse(deepWaterText('brief.couldNotDo'), true)
   }
 }
 
@@ -130,13 +131,12 @@ export const newBriefFailure = (error: unknown, viewerIsOwner: boolean): BriefAc
   if (!(error instanceof ApiClientError)) {
     return {
       ...read,
-      message: 'Nessie didn’t answer. Check your connection, then press Plan with DeepWater again — if your '
-        + 'brief was already opened, that same brief opens.',
+      message: deepWaterText('brief.newNoAnswer'),
     }
   }
   if (error.code !== 'INVALID_RESPONSE') return read
   return {
-    message: 'Nessie opened the brief, but its answer couldn’t be read. Press Plan with DeepWater again to open it.',
+    message: deepWaterText('brief.newUnreadable'),
     refetch: false,
     retrySameAction: true,
   }
