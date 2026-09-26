@@ -649,6 +649,31 @@
       "previous": "‹ Zurück",
       "next": "Weiter ›",
       "pageNumber": "Seite {{page}}"
+    },
+    "mailDoorway": {
+      "sendError": "Diese E-Mail konnte nicht gesendet werden.",
+      "sending": "Wird gesendet…",
+      "send": "Senden",
+      "edit": "Bearbeiten",
+      "selectedForReview": "Zur Prüfung ausgewählt",
+      "emailSelected": "E-Mail zur Prüfung ausgewählt",
+      "selectedUnavailable": "Die ausgewählten E-Mails sind nicht mehr verfügbar.",
+      "noConversations": "Keine Unterhaltungen verfügbar.",
+      "mailboxError": "Dieses Postfach konnte nicht geladen werden.",
+      "loadingMail": "E-Mails werden geladen…",
+      "selectedConversations": "Ausgewählte E-Mail-Unterhaltungen",
+      "conversations": "E-Mail-Unterhaltungen",
+      "chooseConversation": "Wähle eine Unterhaltung, um sie in Mail zu öffnen.",
+      "emailUnavailable": "Diese E-Mail ist nicht mehr verfügbar. Prüfe die Postfacheinstellungen.",
+      "accessCheckError": "Der Zugriff auf diese E-Mail konnte nicht geprüft werden. Bitte erneut versuchen.",
+      "draftReady": "E-Mail-Entwurf bereit",
+      "emailReview": "E-Mail zur Prüfung bereit",
+      "mailReview": "Mail zur Prüfung bereit",
+      "openMail": "Mail öffnen",
+      "openSettings": "Postfacheinstellungen öffnen",
+      "emailLoadError": "Diese E-Mail konnte nicht geladen werden. Öffne sie erneut.",
+      "loadingEmail": "E-Mail wird geladen…",
+      "fullMail": "Vollständige Mail öffnen"
     }
   }
 }

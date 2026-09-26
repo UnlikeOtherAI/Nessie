@@ -649,6 +649,31 @@
       "previous": "‹ Précédent",
       "next": "Suivant ›",
       "pageNumber": "Page {{page}}"
+    },
+    "mailDoorway": {
+      "sendError": "Impossible d’envoyer cet e-mail.",
+      "sending": "Envoi…",
+      "send": "Envoyer",
+      "edit": "Modifier",
+      "selectedForReview": "Sélectionné pour vérification",
+      "emailSelected": "E-mail sélectionné pour vérification",
+      "selectedUnavailable": "Les e-mails sélectionnés ne sont plus disponibles.",
+      "noConversations": "Aucune conversation disponible.",
+      "mailboxError": "Impossible de charger cette boîte mail.",
+      "loadingMail": "Chargement des e-mails…",
+      "selectedConversations": "Conversations sélectionnées",
+      "conversations": "Conversations e-mail",
+      "chooseConversation": "Choisissez une conversation à ouvrir dans Mail.",
+      "emailUnavailable": "Cet e-mail ne vous est plus accessible. Vérifiez les paramètres de la boîte.",
+      "accessCheckError": "Impossible de vérifier l’accès à cet e-mail. Réessayez.",
+      "draftReady": "Brouillon prêt",
+      "emailReview": "E-mail prêt à vérifier",
+      "mailReview": "Courrier prêt à vérifier",
+      "openMail": "Ouvrir Mail",
+      "openSettings": "Ouvrir les paramètres de la boîte",
+      "emailLoadError": "Impossible de charger cet e-mail. Réessayez de l’ouvrir.",
+      "loadingEmail": "Chargement de l’e-mail…",
+      "fullMail": "Ouvrir l’e-mail complet"
     }
   }
 }
