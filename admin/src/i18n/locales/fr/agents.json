@@ -384,6 +384,30 @@
       "to-dos": {
         "description": "Consultez les listes de tâches réutilisables et les tâches suivies de cet agent."
       }
+    },
+    "instructionsLoadFailed": "Impossible de charger les instructions de l’agent.",
+    "loadingInstructions": "Chargement des instructions de l’agent…",
+    "approveLocalModel": "Approuvez ce modèle local avant d’enregistrer.",
+    "modelsLoadFailed": "Impossible de charger les modèles du catalogue.",
+    "back": "Retour",
+    "cancel": "Annuler",
+    "saving": "Enregistrement…",
+    "creating": "Création…",
+    "saveChanges": "Enregistrer les modifications",
+    "createAgent": "Créer un agent",
+    "editTitle": "Modifier l’agent",
+    "createTitle": "Concepteur d’agents",
+    "saveBlocked": {
+      "create": {
+        "nameAndModel": "Ajoutez un nom et choisissez un modèle pour créer cet agent.",
+        "name": "Ajoutez un nom pour créer cet agent.",
+        "model": "Choisissez un modèle pour créer cet agent."
+      },
+      "save": {
+        "nameAndModel": "Ajoutez un nom et choisissez un modèle pour enregistrer les modifications.",
+        "name": "Ajoutez un nom pour enregistrer les modifications.",
+        "model": "Choisissez un modèle pour enregistrer les modifications."
+      }
     }
   },
   "email": {
@@ -525,5 +549,25 @@
     "scheduleChannel": "Canal",
     "scheduleEveryHours": "Toutes les (heures)",
     "scheduling": "Programmation…"
+  },
+  "mailbox": {
+    "title": "{{name}} — boîte mail",
+    "policy": {
+      "approval": "les réponses nécessitent une approbation",
+      "autoReply": "les réponses sont envoyées automatiquement",
+      "auto": "les messages sont envoyés automatiquement"
+    },
+    "noAddress": "Aucune adresse pour le moment",
+    "noAddressHelp": "Cet agent n’a pas d’adresse e-mail. Un propriétaire de l’organisation peut lui en attribuer une depuis la section E-mail de l’agent.",
+    "filter": "Filtrer les conversations",
+    "all": "Toutes",
+    "inbox": "Reçus",
+    "sent": "Envoyés",
+    "noConversations": "Aucune conversation pour le moment.",
+    "loadFailed": "Impossible de charger cette boîte mail.",
+    "loadingConversations": "Chargement des conversations…",
+    "selectConversation": "Sélectionnez une conversation à lire.",
+    "conversationFailed": "Impossible de charger cette conversation.",
+    "loadingMessages": "Chargement des messages…"
   }
 }

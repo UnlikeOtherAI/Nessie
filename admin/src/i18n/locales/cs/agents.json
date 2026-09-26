@@ -384,6 +384,30 @@
       "to-dos": {
         "description": "Prohlédněte si opakovaně použitelné kontrolní seznamy a sledované úkoly agenta."
       }
+    },
+    "instructionsLoadFailed": "Pokyny agenta se nepodařilo načíst.",
+    "loadingInstructions": "Načítání pokynů agenta…",
+    "approveLocalModel": "Před uložením schvalte tento místní model.",
+    "modelsLoadFailed": "Modely z katalogu se nepodařilo načíst.",
+    "back": "Zpět",
+    "cancel": "Zrušit",
+    "saving": "Ukládání…",
+    "creating": "Vytváření…",
+    "saveChanges": "Uložit změny",
+    "createAgent": "Vytvořit agenta",
+    "editTitle": "Upravit agenta",
+    "createTitle": "Návrhář agentů",
+    "saveBlocked": {
+      "create": {
+        "nameAndModel": "Pro vytvoření agenta zadejte název a vyberte model.",
+        "name": "Pro vytvoření agenta zadejte název.",
+        "model": "Pro vytvoření agenta vyberte model."
+      },
+      "save": {
+        "nameAndModel": "Pro uložení změn zadejte název a vyberte model.",
+        "name": "Pro uložení změn zadejte název.",
+        "model": "Pro uložení změn vyberte model."
+      }
     }
   },
   "email": {
@@ -525,5 +549,25 @@
     "scheduleChannel": "Kanál",
     "scheduleEveryHours": "Každých (hodin)",
     "scheduling": "Plánování…"
+  },
+  "mailbox": {
+    "title": "{{name}} — poštovní schránka",
+    "policy": {
+      "approval": "odpovědi vyžadují schválení",
+      "autoReply": "odpovědi se odesílají automaticky",
+      "auto": "zprávy se odesílají automaticky"
+    },
+    "noAddress": "Zatím bez adresy",
+    "noAddressHelp": "Tento agent nemá e-mailovou adresu. Vlastník organizace mu ji může přidělit v části E-mail agenta.",
+    "filter": "Filtrovat konverzace",
+    "all": "Vše",
+    "inbox": "Přijaté",
+    "sent": "Odeslané",
+    "noConversations": "Zatím žádné konverzace.",
+    "loadFailed": "Poštovní schránku se nepodařilo načíst.",
+    "loadingConversations": "Načítání konverzací…",
+    "selectConversation": "Vyberte konverzaci, kterou chcete číst.",
+    "conversationFailed": "Konverzaci se nepodařilo načíst.",
+    "loadingMessages": "Načítání zpráv…"
   }
 }

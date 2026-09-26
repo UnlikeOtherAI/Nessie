@@ -384,6 +384,30 @@
       "to-dos": {
         "description": "Revisa las listas reutilizables y las tareas registradas de este agente."
       }
+    },
+    "instructionsLoadFailed": "No se pudieron cargar las instrucciones del agente.",
+    "loadingInstructions": "Cargando las instrucciones del agente…",
+    "approveLocalModel": "Aprueba este modelo local antes de guardar.",
+    "modelsLoadFailed": "No se pudieron cargar los modelos del catálogo.",
+    "back": "Volver",
+    "cancel": "Cancelar",
+    "saving": "Guardando…",
+    "creating": "Creando…",
+    "saveChanges": "Guardar cambios",
+    "createAgent": "Crear agente",
+    "editTitle": "Editar agente",
+    "createTitle": "Diseñador de agentes",
+    "saveBlocked": {
+      "create": {
+        "nameAndModel": "Añade un nombre y elige un modelo para crear este agente.",
+        "name": "Añade un nombre para crear este agente.",
+        "model": "Elige un modelo para crear este agente."
+      },
+      "save": {
+        "nameAndModel": "Añade un nombre y elige un modelo para guardar los cambios.",
+        "name": "Añade un nombre para guardar los cambios.",
+        "model": "Elige un modelo para guardar los cambios."
+      }
     }
   },
   "email": {
@@ -525,5 +549,25 @@
     "scheduleChannel": "Canal",
     "scheduleEveryHours": "Cada (horas)",
     "scheduling": "Programando…"
+  },
+  "mailbox": {
+    "title": "{{name}} — buzón",
+    "policy": {
+      "approval": "las respuestas requieren aprobación",
+      "autoReply": "las respuestas se envían automáticamente",
+      "auto": "los mensajes se envían automáticamente"
+    },
+    "noAddress": "Todavía no hay dirección",
+    "noAddressHelp": "Este agente no tiene dirección de correo. Un propietario de la organización puede asignarle una desde la sección Correo del agente.",
+    "filter": "Filtrar conversaciones",
+    "all": "Todas",
+    "inbox": "Recibidos",
+    "sent": "Enviados",
+    "noConversations": "Todavía no hay conversaciones.",
+    "loadFailed": "No se pudo cargar este buzón.",
+    "loadingConversations": "Cargando conversaciones…",
+    "selectConversation": "Selecciona una conversación para leerla.",
+    "conversationFailed": "No se pudo cargar esta conversación.",
+    "loadingMessages": "Cargando mensajes…"
   }
 }

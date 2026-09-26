@@ -141,7 +141,7 @@ test('the agent detail page owns no Back of its own', () => {
   // this screen has a parent (docs/navigation/overview.md §9).
   assert.match(page, /<ScreenHeader/)
   assert.match(page, /onBack=\{backToList\}/)
-  assert.match(page, /backLabel="Back to Agents"/)
+  assert.match(page, /backLabel=\{t\('detail\.backToAgents'\)\}/)
 
   assert.equal(matchSurface('/agents/agent_a')?.surface.depth, 2)
   assert.deepEqual(surfaceParent('/agents/agent_a'), {

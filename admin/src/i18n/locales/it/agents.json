@@ -384,6 +384,30 @@
       "to-dos": {
         "description": "Esamina le liste di controllo riutilizzabili e le attività monitorate dell’agente."
       }
+    },
+    "instructionsLoadFailed": "Impossibile caricare le istruzioni dell’agente.",
+    "loadingInstructions": "Caricamento delle istruzioni dell’agente…",
+    "approveLocalModel": "Approva questo modello locale prima di salvare.",
+    "modelsLoadFailed": "Impossibile caricare i modelli dal catalogo.",
+    "back": "Indietro",
+    "cancel": "Annulla",
+    "saving": "Salvataggio…",
+    "creating": "Creazione…",
+    "saveChanges": "Salva modifiche",
+    "createAgent": "Crea agente",
+    "editTitle": "Modifica agente",
+    "createTitle": "Progettazione agenti",
+    "saveBlocked": {
+      "create": {
+        "nameAndModel": "Inserisci un nome e scegli un modello per creare questo agente.",
+        "name": "Inserisci un nome per creare questo agente.",
+        "model": "Scegli un modello per creare questo agente."
+      },
+      "save": {
+        "nameAndModel": "Inserisci un nome e scegli un modello per salvare le modifiche.",
+        "name": "Inserisci un nome per salvare le modifiche.",
+        "model": "Scegli un modello per salvare le modifiche."
+      }
     }
   },
   "email": {
@@ -525,5 +549,25 @@
     "scheduleChannel": "Canale",
     "scheduleEveryHours": "Ogni (ore)",
     "scheduling": "Pianificazione…"
+  },
+  "mailbox": {
+    "title": "{{name}} — casella di posta",
+    "policy": {
+      "approval": "le risposte richiedono approvazione",
+      "autoReply": "le risposte vengono inviate automaticamente",
+      "auto": "i messaggi vengono inviati automaticamente"
+    },
+    "noAddress": "Nessun indirizzo ancora",
+    "noAddressHelp": "Questo agente non ha un indirizzo email. Un proprietario dell’organizzazione può assegnargliene uno dalla sezione Email dell’agente.",
+    "filter": "Filtra le conversazioni",
+    "all": "Tutte",
+    "inbox": "Ricevuti",
+    "sent": "Inviati",
+    "noConversations": "Nessuna conversazione per ora.",
+    "loadFailed": "Impossibile caricare questa casella di posta.",
+    "loadingConversations": "Caricamento delle conversazioni…",
+    "selectConversation": "Seleziona una conversazione da leggere.",
+    "conversationFailed": "Impossibile caricare questa conversazione.",
+    "loadingMessages": "Caricamento dei messaggi…"
   }
 }

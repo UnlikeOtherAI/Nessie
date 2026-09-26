@@ -79,8 +79,8 @@ export const AgentDesignerPage = () => {
     return (
       <QueryState
         className="flex h-full items-center justify-center"
-        errorLabel="The agent instructions could not be loaded."
-        loadingLabel="Loading agent instructions…"
+        errorLabel={t('designer.instructionsLoadFailed')}
+        loadingLabel={t('designer.loadingInstructions')}
         query={coreDocumentsQuery}
       >
         {() => null}
@@ -281,14 +281,14 @@ export const AgentDesignerContent = ({
     action: isEditMode ? 'save' : 'create',
     hasModel: Boolean(selectedModel),
     hasName: Boolean(state.name.trim()),
-  })
+  }, t)
   const saveBlocker = localSelection && !localBindingId
-    ? 'Approve this local model before saving.'
+    ? t('designer.approveLocalModel')
     : ordinarySaveBlocker
   const modelOptionsError = modelOptionsQuery.error instanceof Error
     ? modelOptionsQuery.error.message
     : modelOptionsQuery.isError
-      ? 'Ledger models could not be loaded.'
+      ? t('designer.modelsLoadFailed')
       : undefined
 
   const returnTo = useMemo(() => {
@@ -387,7 +387,7 @@ export const AgentDesignerContent = ({
   const headerActions: PageHeaderAction[] = [
     {
       id: 'cancel',
-      label: readOnly ? 'Back' : 'Cancel',
+      label: readOnly ? t('designer.back') : t('designer.cancel'),
       onSelect: handleBack,
       priority: 60,
     },
@@ -397,8 +397,8 @@ export const AgentDesignerContent = ({
         disabled: !canSave,
         id: 'save-agent',
         label: isSaving
-          ? (isEditMode ? 'Saving...' : 'Creating...')
-          : (isEditMode ? 'Save changes' : 'Create agent'),
+          ? (isEditMode ? t('designer.saving') : t('designer.creating'))
+          : (isEditMode ? t('designer.saveChanges') : t('designer.createAgent')),
         onSelect: () => void handleSave(),
         primary: true,
         priority: 100,
@@ -418,7 +418,7 @@ export const AgentDesignerContent = ({
               title={saveBlocker ?? undefined}
               type="button"
             >
-              {isSaving ? 'Saving...' : 'Save changes'}
+              {isSaving ? t('designer.saving') : t('designer.saveChanges')}
             </button>
           </div>
         )
@@ -428,10 +428,10 @@ export const AgentDesignerContent = ({
         // layout rather than deferring to the shared doorway.
         <ScreenHeader
           actions={headerActions}
-          backLabel="Back"
+          backLabel={t('designer.back')}
           flowOwnsBack
           onBack={handleBack}
-          title={isEditMode ? 'Edit Agent' : 'Agent Designer'}
+          title={isEditMode ? t('designer.editTitle') : t('designer.createTitle')}
         />
       )}
 

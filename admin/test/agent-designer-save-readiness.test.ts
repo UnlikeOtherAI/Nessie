@@ -1,12 +1,19 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { saveBlockedReason } from '../src/components/features/agents/designer/save-readiness.js'
+import {
+  saveBlockedReason as translatedSaveBlockedReason,
+  type SaveBlockerInput,
+} from '../src/components/features/agents/designer/save-readiness.js'
+import { catalogText } from './support/localization-assertions.js'
 import {
   buildToolPolicy,
   completeToolSelection,
   type DesignerToolOption,
 } from '../src/facades/designer/tool-catalog.js'
+
+const saveBlockedReason = (input: SaveBlockerInput): string | null =>
+  translatedSaveBlockedReason(input, (key) => catalogText('agents', key))
 
 const ordinaryTools: DesignerToolOption[] = [
   {

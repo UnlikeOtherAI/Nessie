@@ -384,6 +384,30 @@
       "to-dos": {
         "description": "Prüfen Sie die wiederverwendbaren Checklisten und erfassten Aufgaben dieses Agenten."
       }
+    },
+    "instructionsLoadFailed": "Die Anweisungen des Agenten konnten nicht geladen werden.",
+    "loadingInstructions": "Agentenanweisungen werden geladen…",
+    "approveLocalModel": "Genehmigen Sie dieses lokale Modell vor dem Speichern.",
+    "modelsLoadFailed": "Die Modelle aus dem Katalog konnten nicht geladen werden.",
+    "back": "Zurück",
+    "cancel": "Abbrechen",
+    "saving": "Speichern…",
+    "creating": "Erstellen…",
+    "saveChanges": "Änderungen speichern",
+    "createAgent": "Agenten erstellen",
+    "editTitle": "Agenten bearbeiten",
+    "createTitle": "Agenten-Designer",
+    "saveBlocked": {
+      "create": {
+        "nameAndModel": "Geben Sie einen Namen ein und wählen Sie ein Modell, um den Agenten zu erstellen.",
+        "name": "Geben Sie einen Namen ein, um den Agenten zu erstellen.",
+        "model": "Wählen Sie ein Modell, um den Agenten zu erstellen."
+      },
+      "save": {
+        "nameAndModel": "Geben Sie einen Namen ein und wählen Sie ein Modell, um die Änderungen zu speichern.",
+        "name": "Geben Sie einen Namen ein, um die Änderungen zu speichern.",
+        "model": "Wählen Sie ein Modell, um die Änderungen zu speichern."
+      }
     }
   },
   "email": {
@@ -525,5 +549,25 @@
     "scheduleChannel": "Kanal",
     "scheduleEveryHours": "Alle (Stunden)",
     "scheduling": "Wird geplant…"
+  },
+  "mailbox": {
+    "title": "{{name}} — Postfach",
+    "policy": {
+      "approval": "Antworten müssen genehmigt werden",
+      "autoReply": "Antworten werden automatisch gesendet",
+      "auto": "Nachrichten werden automatisch gesendet"
+    },
+    "noAddress": "Noch keine Adresse",
+    "noAddressHelp": "Dieser Agent hat keine E-Mail-Adresse. Ein Organisationsinhaber kann ihm im Bereich „E-Mail“ des Agenten eine zuweisen.",
+    "filter": "Unterhaltungen filtern",
+    "all": "Alle",
+    "inbox": "Posteingang",
+    "sent": "Gesendet",
+    "noConversations": "Noch keine Unterhaltungen.",
+    "loadFailed": "Dieses Postfach konnte nicht geladen werden.",
+    "loadingConversations": "Unterhaltungen werden geladen…",
+    "selectConversation": "Wählen Sie eine Unterhaltung aus.",
+    "conversationFailed": "Diese Unterhaltung konnte nicht geladen werden.",
+    "loadingMessages": "Nachrichten werden geladen…"
   }
 }
