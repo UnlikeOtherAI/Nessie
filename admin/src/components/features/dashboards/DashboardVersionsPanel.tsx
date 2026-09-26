@@ -6,6 +6,8 @@
  * this move?" is answered by the conversation that caused it.
  */
 
+import { useTranslation } from 'react-i18next'
+import i18n from '../../../i18n/i18n'
 import { SidePanel } from '../../shared/SidePanel'
 import { QueryState } from '../../shared/QueryState'
 import { useDashboardVersions } from '../../../facades/dashboards/hooks'
@@ -17,18 +19,19 @@ export const DashboardVersionsPanel = ({
   dashboardId: string
   onClose: () => void
 }) => {
+  const { t } = useTranslation('dashboards')
   const versionsQuery = useDashboardVersions(dashboardId)
   const versions = versionsQuery.data ?? []
 
   return (
-    <SidePanel className="shrink-0" onClose={onClose} title="Versions">
+    <SidePanel className="shrink-0" onClose={onClose} title={t('versions')}>
       <div data-testid="dashboard-versions">
         <QueryState
           className="py-2"
-          emptyLabel="No changes recorded yet."
-          errorLabel="Failed to load version history."
+          emptyLabel={t('noVersions')}
+          errorLabel={t('versionError')}
           isEmpty={versions.length === 0}
-          loadingLabel="Loading…"
+          loadingLabel={t('loading')}
           query={versionsQuery}
         >
           {() => (
@@ -36,9 +39,9 @@ export const DashboardVersionsPanel = ({
               {versions.map((version) => (
                 <li key={version.id} className="flex flex-col gap-0.5">
                   <div className="flex items-center gap-1.5 text-[11px] text-[color:var(--tx3)]">
-                    <span>{new Date(version.createdAt).toLocaleString()}</span>
+                    <span>{new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(version.createdAt))}</span>
                     {version.authorType === 'agent' ? (
-                      <span className="text-[color:var(--thinking)]">· agent</span>
+                      <span className="text-[color:var(--thinking)]">{i18n.t('agent', { ns: 'dashboards' })}</span>
                     ) : null}
                   </div>
                   {/* Composed deterministically from the op log — structural
