@@ -674,6 +674,14 @@
       "emailLoadError": "Could not load this email. Try opening it again.",
       "loadingEmail": "Loading email…",
       "fullMail": "Open full mail"
+    },
+    "thoughtProcess": {
+      "thoughtTitle": "Thought process",
+      "closeThought": "Close thought process",
+      "truncated": "Earlier thinking was trimmed from this log.",
+      "stillThinking": "Still thinking — this updates live.",
+      "replyPosted": "Reply posted. This is the complete record for that run.",
+      "noThought": "No thought process recorded yet."
     }
   }
 }

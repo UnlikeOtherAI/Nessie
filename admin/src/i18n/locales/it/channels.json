@@ -674,6 +674,14 @@
       "emailLoadError": "Impossibile caricare questa email. Prova a riaprirla.",
       "loadingEmail": "Caricamento email…",
       "fullMail": "Apri email completa"
+    },
+    "thoughtProcess": {
+      "thoughtTitle": "Processo di pensiero",
+      "closeThought": "Chiudi processo di pensiero",
+      "truncated": "I pensieri precedenti sono stati rimossi da questo registro.",
+      "stillThinking": "Sta ancora pensando — aggiornamento in tempo reale.",
+      "replyPosted": "Risposta pubblicata. Questo è il registro completo dell’esecuzione.",
+      "noThought": "Nessun processo di pensiero registrato."
     }
   }
 }

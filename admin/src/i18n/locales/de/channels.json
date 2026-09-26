@@ -674,6 +674,14 @@
       "emailLoadError": "Diese E-Mail konnte nicht geladen werden. Öffne sie erneut.",
       "loadingEmail": "E-Mail wird geladen…",
       "fullMail": "Vollständige Mail öffnen"
+    },
+    "thoughtProcess": {
+      "thoughtTitle": "Denkverlauf",
+      "closeThought": "Denkverlauf schließen",
+      "truncated": "Frühere Überlegungen wurden aus diesem Protokoll gekürzt.",
+      "stillThinking": "Denkt noch nach — dieser Eintrag wird live aktualisiert.",
+      "replyPosted": "Antwort gesendet. Dies ist das vollständige Protokoll dieses Laufs.",
+      "noThought": "Noch kein Denkverlauf aufgezeichnet."
     }
   }
 }
