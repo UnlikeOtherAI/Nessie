@@ -122,8 +122,8 @@ export const TriggersPage = ({ host }: { host?: SettingsTabHostProps }) => {
                 ariaLabel="Filter by status"
                 items={[
                   { count: state.statusCounts.all, label: 'All', value: 'all' },
-                  { count: state.statusCounts.active, label: 'Active', value: 'active' },
-                  { count: state.statusCounts.paused, label: 'Paused', value: 'paused' },
+                  { count: state.statusCounts.active, label: 'On', value: 'active' },
+                  { count: state.statusCounts.paused, label: 'Turned off', value: 'paused' },
                   { count: state.statusCounts.error, label: 'Error', value: 'error' },
                 ]}
                 onChange={(next) => {
@@ -143,6 +143,34 @@ export const TriggersPage = ({ host }: { host?: SettingsTabHostProps }) => {
                 value={state.typeFilter}
               >
                 {TYPE_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>{option.label}</option>
+                ))}
+              </Select>
+              <Select
+                aria-label="Filter by agent"
+                onChange={(event) => {
+                  state.setAgentFilter(event.target.value)
+                  setRequestedPage(0)
+                }}
+                size="compact"
+                value={state.agentFilter}
+              >
+                <option value="">All agents</option>
+                {state.agentOptions.map((option) => (
+                  <option key={option.value} value={option.value}>{option.label}</option>
+                ))}
+              </Select>
+              <Select
+                aria-label="Filter by project"
+                onChange={(event) => {
+                  state.setProjectFilter(event.target.value)
+                  setRequestedPage(0)
+                }}
+                size="compact"
+                value={state.projectFilter}
+              >
+                <option value="">All projects</option>
+                {state.projectOptions.map((option) => (
                   <option key={option.value} value={option.value}>{option.label}</option>
                 ))}
               </Select>

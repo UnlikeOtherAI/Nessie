@@ -8,6 +8,8 @@ import {
   ExecutorAvailabilityReasonSchema,
   ExecutorCodingSessionStatusSchema,
   ExecutorStatusSchema,
+  RunStatusSchema,
+  TicketTriggerDeliverySourceSchema,
 } from '@nessie/schemas'
 import {
   CONNECTION_STATUS_WORDS,
@@ -16,7 +18,9 @@ import {
   companionStatusWords,
   computerStatusSentence,
   connectionStatusSentence,
+  deliverySourceWords,
   deliveryStatusSentence,
+  runStatusSentence,
   sessionReasonWords,
   sessionStatusSentence,
   triggerStatusSentence,
@@ -136,4 +140,22 @@ test('the desktop app’s own computer process says its state in words', () => {
   }
   assert.equal(companionStatusWords('awaiting_confirmation'), 'Waiting for you to confirm it on this computer')
   assert.equal(companionStatusWords('some_future_state'), 'Unknown')
+})
+
+test('a delivery says which door it came through in words', () => {
+  for (const source of [...TicketTriggerDeliverySourceSchema.options, 'manual', 'scheduler', 'document', 'binding']) {
+    const words = deliverySourceWords(source)
+    assert.notEqual(words, source, `${source} has words of its own`)
+    assert.doesNotMatch(words, /_/u, source)
+  }
+  // No source is a person's Run now; a door not met yet reads as its words.
+  assert.equal(deliverySourceWords(undefined), 'Run now')
+  assert.equal(deliverySourceWords('future_door'), 'future door')
+})
+
+test('every run state a delivery can point at is a word', () => {
+  for (const status of RunStatusSchema.options) {
+    assertReadable(status, runStatusSentence(status))
+  }
+  assert.equal(runStatusSentence('failed').tone, 'danger')
 })

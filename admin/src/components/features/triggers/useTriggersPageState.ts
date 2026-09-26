@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import type { UseQueryResult } from '@tanstack/react-query'
 import { useTriggers } from '../../../facades/triggers/hooks'
@@ -9,7 +9,7 @@ import {
   useWorkflowTemplates,
 } from '../../../facades/workflows/hooks'
 import { useIsOwner } from '../../../facades/auth/hooks'
-import { useConsumedIntent } from '../../../navigation/intent'
+import { useProjects } from '../../../facades/projects/hooks'
 import { useTabParam } from '../../../navigation/useTabParam'
 import type {
   AgentRecord,
@@ -22,6 +22,12 @@ import {
   formatTriggerTarget,
   type TriggerRegistryMaps,
 } from './trigger-presentation'
+import {
+  matchesTriggerFilters,
+  triggerAgentOptions,
+  triggerProjectOptions,
+  type TriggerFilterOption,
+} from './trigger-filters'
 
 type CreateTarget =
   | { targetKind: 'agent'; agentId: string; targetChannelId?: string }
@@ -111,13 +117,21 @@ export const useTriggerRegistry = (): TriggerRegistry => {
 }
 
 export type TriggersPageState = TriggerRegistry & {
+  /** `?agent=`: only this agent's triggers (an agent's Schedule tab links here). */
+  agentFilter: string
+  agentOptions: TriggerFilterOption[]
   defaultCreateTarget: CreateTarget
   filteredTriggers: AgentTriggerRecord[]
   isCreateDialogOpen: boolean
   /** The triggers read has not settled; the list shows a skeleton, not "none yet". */
   isPending: boolean
+  /** `?project=`: only triggers whose conversation belongs to this project. */
+  projectFilter: string
+  projectOptions: TriggerFilterOption[]
   searchQuery: string
+  setAgentFilter: (agentId: string) => void
   setCreateDialogOpen: (open: boolean) => void
+  setProjectFilter: (projectId: string) => void
   setSearchQuery: (query: string) => void
   setStatusFilter: (filter: TriggerStatusFilter) => void
   setTypeFilter: (filter: TriggerTypeFilter) => void
@@ -139,28 +153,25 @@ export const useTriggersPageState = (): TriggersPageState => {
   const triggersPending = triggersQuery.isPending
   const directory = useTriggerRegistry()
   const { registry } = directory
+  const { data: projects = [] } = useProjects()
   const [createDialogOpen, setCreateDialogOpen] = useState(false)
-  // `/admin/automations?create=<agentId>` — the "New trigger" button on an
-  // agent's own Triggers panel. The doorway lands in the create form already
-  // pointed at that agent rather than on a list the person then has to find it
-  // in; the registry declares `create` on this surface (it is the same intent
-  // the project → executors doorway uses), so the value is consumed once and
-  // stripped, and Back leaves the page instead of reopening the dialog.
-  const createForAgent = useConsumedIntent('create')
-  const [createTargetAgentId, setCreateTargetAgentId] = useState<string | undefined>(undefined)
-  // The search phrase and the status/type narrowing are all part of what the
-  // list shows, so they live in the URL: `/admin/automations?status=error` is
-  // linkable and survives a refresh, and Back leaves the page rather than
-  // undoing the filter (docs/navigation/overview.md §1).
+  // The search phrase and the status/type/agent/project narrowing are all part
+  // of what the list shows, so they live in the URL:
+  // `/admin/automations?agent=<id>` is linkable and survives a refresh, and
+  // Back leaves the page rather than undoing the filter
+  // (docs/navigation/overview.md §1). An agent's own schedules are on its
+  // Schedule tab, which links here with `?agent=` for the rest of Automations.
   const [searchParams, setSearchParams] = useSearchParams()
   const searchQuery = searchParams.get('search') ?? ''
-  const setSearchQuery = useCallback(
-    (next: string) => {
+  const agentFilter = searchParams.get('agent') ?? ''
+  const projectFilter = searchParams.get('project') ?? ''
+  const setParam = useCallback(
+    (name: 'agent' | 'project' | 'search', next: string) => {
       setSearchParams(
         (current) => {
           const params = new URLSearchParams(current)
-          if (next) params.set('search', next)
-          else params.delete('search')
+          if (next) params.set(name, next)
+          else params.delete(name)
           return params
         },
         { replace: true },
@@ -168,6 +179,9 @@ export const useTriggersPageState = (): TriggersPageState => {
     },
     [setSearchParams],
   )
+  const setSearchQuery = useCallback((next: string) => setParam('search', next), [setParam])
+  const setAgentFilter = useCallback((next: string) => setParam('agent', next), [setParam])
+  const setProjectFilter = useCallback((next: string) => setParam('project', next), [setParam])
   const [statusFilter, setStatusFilter] = useTabParam('status', TRIGGER_STATUS_FILTERS, 'all')
   const [typeFilter, setTypeFilter] = useTabParam('type', TRIGGER_TYPE_FILTERS, 'all')
 
@@ -192,6 +206,9 @@ export const useTriggersPageState = (): TriggersPageState => {
     return sortedTriggers.filter((trigger) => {
       if (statusFilter !== 'all' && trigger.status !== statusFilter) return false
       if (typeFilter !== 'all' && trigger.type !== typeFilter) return false
+      if (!matchesTriggerFilters(trigger, { agent: agentFilter, project: projectFilter }, registry.channelsById)) {
+        return false
+      }
       if (!query) return true
 
       const haystack = [
@@ -204,15 +221,21 @@ export const useTriggersPageState = (): TriggersPageState => {
         .toLowerCase()
       return haystack.includes(query)
     })
-  }, [registry, searchQuery, sortedTriggers, statusFilter, typeFilter])
+  }, [agentFilter, projectFilter, registry, searchQuery, sortedTriggers, statusFilter, typeFilter])
 
-  // Keyed on the capture, not its value: two arrivals of the same agent id are
-  // two presses of the button and must each open the dialog.
-  useEffect(() => {
-    if (!createForAgent.value) return
-    setCreateTargetAgentId(createForAgent.value)
-    setCreateDialogOpen(true)
-  }, [createForAgent])
+  const agentOptions = useMemo<TriggerFilterOption[]>(
+    () => triggerAgentOptions(triggers, registry.agentsById, agentFilter),
+    [agentFilter, registry, triggers],
+  )
+  const projectOptions = useMemo<TriggerFilterOption[]>(
+    () => triggerProjectOptions(
+      triggers,
+      registry.channelsById,
+      new Map<string, string>(projects.map((project) => [project.id, project.name])),
+      projectFilter,
+    ),
+    [projectFilter, projects, registry, triggers],
+  )
 
   const statusCounts = useMemo<TriggerStatusCounts>(
     () => ({
@@ -227,32 +250,30 @@ export const useTriggersPageState = (): TriggersPageState => {
     [sortedTriggers],
   )
 
-  // Only the explicit doorway scopes a new trigger now. The list has no
-  // selected row to borrow a target from, and inheriting one from whichever
-  // row a person happened to leave highlighted was never something they asked
-  // for.
+  // A list narrowed to one agent creates for that agent; otherwise a new
+  // trigger starts unscoped. An agent's own Schedule tab opens the editor in
+  // place, so nothing reaches this page to pre-open it.
   const defaultCreateTarget = useMemo<CreateTarget>(
-    () => createTargetAgentId
-      ? { targetKind: 'agent' as const, agentId: createTargetAgentId }
-      : undefined,
-    [createTargetAgentId],
+    () => (agentFilter ? { targetKind: 'agent' as const, agentId: agentFilter } : undefined),
+    [agentFilter],
   )
 
   return {
     ...directory,
+    agentFilter,
+    agentOptions,
     defaultCreateTarget,
     filteredTriggers,
     isCreateDialogOpen: createDialogOpen,
     // A disabled query reports `pending` forever, so a non-owner (whose
     // refusal is <OwnerGate>) must not read as loading.
     isPending: isOwner && triggersPending,
+    projectFilter,
+    projectOptions,
     searchQuery,
-    setCreateDialogOpen: (open: boolean) => {
-      // Closing the dialog releases the doorway's target, so the next plain
-      // "New trigger" press on this page opens an unscoped form.
-      if (!open) setCreateTargetAgentId(undefined)
-      setCreateDialogOpen(open)
-    },
+    setAgentFilter,
+    setCreateDialogOpen,
+    setProjectFilter,
     setSearchQuery,
     setStatusFilter,
     setTypeFilter,
