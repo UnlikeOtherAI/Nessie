@@ -1,4 +1,5 @@
 import type { AgentTriggerRecord } from '../../../lib/api-client'
+import { useTranslation } from 'react-i18next'
 import { fieldLabelClass } from './trigger-config'
 
 type WebhookTriggerFieldsProps = {
@@ -11,12 +12,14 @@ export const WebhookTriggerFields = ({
   mode,
   trigger,
   webhookUrl,
-}: WebhookTriggerFieldsProps) => (
+}: WebhookTriggerFieldsProps) => {
+  const { t } = useTranslation('triggers')
+  return (
   <section className="rounded-xl border border-[color:var(--sep)] bg-[var(--scrim-weak)] p-4">
     <div className="grid gap-4 md:grid-cols-2">
       <div className="grid gap-1.5 md:col-span-2">
         <label className={fieldLabelClass} htmlFor="trigger-webhook-endpoint">
-          Shared endpoint
+          {t('fields.sharedEndpoint')}
         </label>
         <input
           className="admin-input admin-input-compact admin-input-mono cursor-default opacity-80"
@@ -28,7 +31,7 @@ export const WebhookTriggerFields = ({
 
       <div className="grid gap-1.5">
         <label className={fieldLabelClass} htmlFor="trigger-webhook-auth-header">
-          Auth header
+          {t('fields.authHeader')}
         </label>
         <input
           className="admin-input admin-input-compact admin-input-mono cursor-default opacity-80"
@@ -40,7 +43,7 @@ export const WebhookTriggerFields = ({
 
       <div className="grid gap-1.5">
         <label className={fieldLabelClass} htmlFor="trigger-webhook-fallback-header">
-          Alternate header
+          {t('fields.alternateHeader')}
         </label>
         <input
           className="admin-input admin-input-compact admin-input-mono cursor-default opacity-80"
@@ -52,7 +55,7 @@ export const WebhookTriggerFields = ({
 
       <div className="grid gap-1.5 md:col-span-2">
         <label className={fieldLabelClass} htmlFor="trigger-webhook-api-key">
-          API key
+          {t('facts.apiKey')}
         </label>
         <input
           className="admin-input admin-input-compact admin-input-mono cursor-default opacity-80"
@@ -61,16 +64,16 @@ export const WebhookTriggerFields = ({
           value={
             trigger?.webhookApiKey ??
             (mode === 'create'
-              ? 'Generated automatically after creation'
-              : 'Save this trigger to generate an API key')
+              ? t('fields.keyGeneratedAfterCreate')
+              : t('fields.saveToGenerateKey'))
           }
         />
       </div>
     </div>
 
     <div className="mt-4 rounded-xl border border-[color:var(--sep)] bg-[var(--scrim-weak)] px-3 py-3 text-sm text-[color:var(--tx3)]">
-      Nessie routes every webhook call through this single endpoint and uses the
-      trigger API key to identify which trigger should fire.
+      {t('fields.webhookHelp')}
     </div>
   </section>
-)
+  )
+}

@@ -1,4 +1,5 @@
 import type { Dispatch, SetStateAction } from 'react'
+import { useTranslation } from 'react-i18next'
 import { fieldLabelClass, type TriggerFormState } from './trigger-config'
 import { Switch } from '../../primitives/Switch'
 
@@ -10,12 +11,14 @@ type IntervalTriggerFieldsProps = {
 export const IntervalTriggerFields = ({
   form,
   setForm,
-}: IntervalTriggerFieldsProps) => (
+}: IntervalTriggerFieldsProps) => {
+  const { t } = useTranslation('triggers')
+  return (
   <section className="rounded-xl border border-[color:var(--sep)] bg-[var(--scrim-weak)] p-4">
     <div className="grid gap-4 md:grid-cols-2">
       <div className="grid gap-1.5">
         <label className={fieldLabelClass} htmlFor="trigger-interval-minutes">
-          Every N minutes
+          {t('fields.everyNMinutes')}
         </label>
         <input
           className="admin-input"
@@ -35,7 +38,7 @@ export const IntervalTriggerFields = ({
 
       <div className="grid gap-1.5">
         <label className={fieldLabelClass} htmlFor="trigger-interval-start">
-          First run
+          {t('fields.firstRun')}
         </label>
         <input
           className="admin-input"
@@ -53,7 +56,7 @@ export const IntervalTriggerFields = ({
 
       <div className="grid gap-1.5">
         <label className={fieldLabelClass} htmlFor="trigger-interval-until">
-          Stop after
+          {t('fields.stopAfter')}
         </label>
         <input
           className="admin-input"
@@ -68,30 +71,28 @@ export const IntervalTriggerFields = ({
           value={form.until}
         />
         <p className="text-xs text-[color:var(--tx3)]">
-          Optional. Leave empty to run until you pause it. Past this time the
-          trigger stops firing and shows as paused; extend it to resume.
+          {t('fields.stopAfterHelp')}
         </p>
       </div>
 
       <div className="flex items-start gap-3 md:col-span-2">
         <Switch
           checked={form.rollingStatus}
-          label="Roll quiet runs into one status message"
+          label={t('summary.rolling')}
           onChange={(next) =>
             setForm((current) => ({ ...current, rollingStatus: next }))
           }
         />
         <div className="grid gap-0.5">
           <span className="text-sm text-[color:var(--tx)]">
-            Roll quiet runs into one status message
+            {t('summary.rolling')}
           </span>
           <span className="text-xs leading-4 text-[color:var(--tx3)]">
-            When a run reports nothing new, edit the previous message instead of
-            posting a new one. Use this for monitoring sweeps, not for triggers
-            that publish fresh content each run.
+            {t('fields.rollingHelp')}
           </span>
         </div>
       </div>
     </div>
   </section>
-)
+  )
+}

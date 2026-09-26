@@ -181,5 +181,87 @@
       "cancelled": "cancelada",
       "blocked": "bloqueada"
     }
+  },
+  "fields": {
+    "scheduleMode": "Modo de programación",
+    "oneOff": "Una sola vez",
+    "cron": "Cron",
+    "runAt": "Ejecutar el",
+    "cronExpression": "Expresión Cron",
+    "timezone": "Zona horaria",
+    "rollingHelp": "Cuando una ejecución no aporte novedades, edita el mensaje anterior en lugar de publicar uno nuevo. Úsalo para comprobaciones periódicas, no para activadores que publiquen contenido nuevo cada vez.",
+    "everyNMinutes": "Cada N minutos",
+    "firstRun": "Primera ejecución",
+    "stopAfter": "Detener después",
+    "stopAfterHelp": "Opcional. Déjalo vacío para continuar hasta que lo pauses. Después de esta fecha, el activador deja de dispararse y aparece en pausa; amplía el plazo para reanudarlo.",
+    "sharedEndpoint": "Endpoint compartido",
+    "authHeader": "Cabecera de autorización",
+    "alternateHeader": "Cabecera alternativa",
+    "keyGeneratedAfterCreate": "Se genera automáticamente después de crearlo",
+    "saveToGenerateKey": "Guarda este activador para generar una clave de API",
+    "webhookHelp": "Nessie dirige todas las llamadas webhook a este endpoint y usa la clave de API para identificar qué activador debe dispararse.",
+    "eventNames": "Nombres de eventos",
+    "eventFilterJson": "Filtro de eventos JSON",
+    "presets": {
+      "hourly": "Cada hora",
+      "daily": "Todos los días a las 9:00",
+      "weekdays": "Días laborables a las 9:00",
+      "weekly": "Cada lunes a las 9:00",
+      "monthly": "El día 1 de cada mes a las 9:00"
+    }
+  },
+  "meta": {
+    "bindAgentChannel": "Vincula primero este agente a un canal",
+    "triggerName": "Nombre del activador",
+    "nameExample": "p. ej., revisión diaria de la cartera",
+    "targetKind": "Tipo de destino",
+    "agent": "Agente",
+    "workflow": "Flujo de trabajo",
+    "agentId": "Agente {{id}}",
+    "workflowId": "Flujo de trabajo {{id}}",
+    "unknown": "Desconocido",
+    "channel": "Canal",
+    "noAgents": "No hay agentes disponibles",
+    "noWorkflows": "No hay flujos de trabajo instalados",
+    "addAgentToPublicChannel": "Añade primero este agente a un canal público del proyecto",
+    "documentChannelHint": "Solo se muestran canales públicos del proyecto: el agente revisa cada cambio en un hilo aquí, así que toda persona que pueda leer el canal también debe poder leer los documentos que vigila.",
+    "ticketChannelHint": "Solo se muestran canales públicos del proyecto: cada tarea tiene aquí su propio hilo de trabajo y toda persona que pueda leer una tarea también debe poder abrirla."
+  },
+  "errors": {
+    "nameRequired": "El nombre del activador es obligatorio.",
+    "cronRequired": "Se necesita una expresión Cron.",
+    "oneOffTimeRequired": "Elige una fecha y hora para la ejecución única.",
+    "intervalWholeMinutes": "El intervalo debe ser un número entero de minutos.",
+    "eventNameRequired": "Añade al menos un nombre de evento.",
+    "eventFilterObject": "El filtro de eventos debe ser un objeto JSON.",
+    "eventFilterJson": "El filtro de eventos debe ser un JSON válido.",
+    "chooseAgent": "Elige un agente como destino.",
+    "chooseChannel": "Elige un canal para el activador del agente.",
+    "chooseWorkflow": "Elige un flujo de trabajo como destino.",
+    "fixMarkedFields": "Corrige los campos marcados abajo.",
+    "saveFailed": "No se pudo guardar el activador."
+  },
+  "editor": {
+    "editDescription": "Configuración de {{type}}",
+    "createDescription": "Elige qué activa a un agente o flujo de trabajo y cómo debe ejecutarse.",
+    "editTitle": "Editar activador",
+    "createTitle": "Crear un activador",
+    "description": "Descripción",
+    "optional": "(opcional)",
+    "notesPlaceholder": "Notas para responsables",
+    "disableTrigger": "Desactivar activador",
+    "enableTrigger": "Activar activador",
+    "enabled": "Activado",
+    "cancel": "Cancelar",
+    "saving": "Guardando…",
+    "creating": "Creando…",
+    "saveChanges": "Guardar cambios",
+    "createTrigger": "Crear activador"
+  },
+  "machineAccess": {
+    "ownerFallback": "la persona que lo configuró",
+    "editWarning": "Al guardar se pausa el acceso a las máquinas de {{author}} hasta que vuelva a confirmarlo.",
+    "savedPaused": "Guardado. El acceso a las máquinas de {{author}} está en pausa hasta que lo confirme de nuevo; las tareas en curso esperan.",
+    "savedLive": "Guardado. El acceso a las máquinas sigue activo: reducir un límite no requiere otra confirmación."
   }
 }

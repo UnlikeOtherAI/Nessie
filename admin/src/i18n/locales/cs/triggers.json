@@ -181,5 +181,87 @@
       "cancelled": "zrušeno",
       "blocked": "zablokováno"
     }
+  },
+  "fields": {
+    "scheduleMode": "Režim plánu",
+    "oneOff": "Jednorázově",
+    "cron": "Cron",
+    "runAt": "Spustit v",
+    "cronExpression": "Výraz Cron",
+    "timezone": "Časové pásmo",
+    "rollingHelp": "Když běh nepřinese nic nového, upravte předchozí zprávu místo zveřejnění nové. Hodí se pro pravidelné kontroly, ne pro triggery, které pokaždé publikují nový obsah.",
+    "everyNMinutes": "Každých N minut",
+    "firstRun": "První spuštění",
+    "stopAfter": "Ukončit po",
+    "stopAfterHelp": "Volitelné. Nechte prázdné, aby běžel do pozastavení. Po tomto čase se trigger přestane spouštět a zobrazí se jako pozastavený; prodloužením jej obnovíte.",
+    "sharedEndpoint": "Sdílený endpoint",
+    "authHeader": "Autorizační hlavička",
+    "alternateHeader": "Alternativní hlavička",
+    "keyGeneratedAfterCreate": "Vygeneruje se automaticky po vytvoření",
+    "saveToGenerateKey": "Uložte trigger, aby se vygeneroval klíč API",
+    "webhookHelp": "Nessie směruje každé volání webhooku přes tento endpoint a podle klíče API určuje, který trigger má spustit.",
+    "eventNames": "Názvy událostí",
+    "eventFilterJson": "Filtr událostí JSON",
+    "presets": {
+      "hourly": "Každou hodinu",
+      "daily": "Denně v 9:00",
+      "weekdays": "Pracovní dny v 9:00",
+      "weekly": "Každé pondělí v 9:00",
+      "monthly": "Prvního v měsíci v 9:00"
+    }
+  },
+  "meta": {
+    "bindAgentChannel": "Nejprve přiřaďte agenta ke kanálu",
+    "triggerName": "Název triggeru",
+    "nameExample": "např. Denní kontrola prodejního procesu",
+    "targetKind": "Druh cíle",
+    "agent": "Agent",
+    "workflow": "Pracovní postup",
+    "agentId": "Agent {{id}}",
+    "workflowId": "Pracovní postup {{id}}",
+    "unknown": "Neznámý",
+    "channel": "Kanál",
+    "noAgents": "Nejsou dostupní žádní agenti",
+    "noWorkflows": "Nejsou dostupné žádné instalace pracovních postupů",
+    "addAgentToPublicChannel": "Nejprve přidejte agenta do veřejného projektového kanálu",
+    "documentChannelHint": "Zobrazeny jsou jen veřejné projektové kanály: agent zde kontroluje každou změnu ve vlákně, takže každý, kdo může číst kanál, musí mít přístup i ke sledovaným dokumentům.",
+    "ticketChannelHint": "Zobrazeny jsou jen veřejné projektové kanály: každý úkol tu dostane vlastní pracovní vlákno a každý, kdo může číst úkol, jej musí také umět otevřít."
+  },
+  "errors": {
+    "nameRequired": "Název triggeru je povinný.",
+    "cronRequired": "Výraz Cron je povinný.",
+    "oneOffTimeRequired": "Zvolte datum a čas jednorázového spuštění.",
+    "intervalWholeMinutes": "Interval musí být celé číslo v minutách.",
+    "eventNameRequired": "Přidejte alespoň jeden název události.",
+    "eventFilterObject": "Filtr událostí musí být objekt JSON.",
+    "eventFilterJson": "Filtr událostí musí být platný JSON.",
+    "chooseAgent": "Vyberte cílového agenta.",
+    "chooseChannel": "Vyberte kanál pro trigger agenta.",
+    "chooseWorkflow": "Vyberte cílový pracovní postup.",
+    "fixMarkedFields": "Opravte označená pole níže.",
+    "saveFailed": "Trigger nelze uložit."
+  },
+  "editor": {
+    "editDescription": "Nastavení: {{type}}",
+    "createDescription": "Vyberte, co probudí agenta nebo pracovní postup a jak se má spustit.",
+    "editTitle": "Upravit trigger",
+    "createTitle": "Vytvořit trigger",
+    "description": "Popis",
+    "optional": "(volitelné)",
+    "notesPlaceholder": "Poznámky pro správce",
+    "disableTrigger": "Vypnout trigger",
+    "enableTrigger": "Zapnout trigger",
+    "enabled": "Zapnuto",
+    "cancel": "Zrušit",
+    "saving": "Ukládání…",
+    "creating": "Vytváření…",
+    "saveChanges": "Uložit změny",
+    "createTrigger": "Vytvořit trigger"
+  },
+  "machineAccess": {
+    "ownerFallback": "osoba, která přístup nastavila",
+    "editWarning": "Uložení pozastaví přístup ke strojům osoby {{author}}, dokud ho znovu nepotvrdí.",
+    "savedPaused": "Uloženo. Přístup ke strojům osoby {{author}} je pozastaven, dokud ho znovu nepotvrdí; rozpracované úkoly na něj počkají.",
+    "savedLive": "Uloženo. Přístup ke strojům zůstává zapnutý: snížení limitu nevyžaduje nové potvrzení."
   }
 }
