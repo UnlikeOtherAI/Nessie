@@ -106,10 +106,20 @@ It is not silent, in three places:
 
 - **Before the decision:** each row on the Models page states how many agents
   are currently pinned to that exact pair (`agentCount`, from a `groupBy` over
-  `agents` **where `deletedAt` is null** — `Agent` is soft-deleted, and a count
-  inflated by agents somebody already removed answers neither "this strands
-  three agents" nor "nobody uses it"). Nothing renders a zero — a pair nobody
-  uses says nothing, so the column reads as the list of rows that need care.
+  the agents `countedAgentWhere` names, `api/src/services/agent-model-pins.ts`:
+  **not deleted** — `Agent` is soft-deleted, and a count inflated by agents
+  somebody already removed answers neither "this strands three agents" nor
+  "nobody uses it" — and **not a subtask helper**, which copies its parent's
+  model and ends with its task). Nothing renders a zero — a pair nobody uses
+  says nothing, so the column reads as the list of rows that need care.
+- **And after it, on the same row:** the count is a button, and on a pair
+  that is turned off it reads "Still used by N agents". It opens those agents
+  (`GET /api/agents/pinned?provider=&model=[&teamId=]`), each linking to its
+  page, so an owner who turned a model off can find and move who still runs on
+  it. The list is the viewer's own agent entitlement cut to the pair and read
+  through the same `countedAgentWhere`, so it can be shorter than the count
+  only by other people's private agents, which the dialog says in words; a
+  team's catalogue lists that team's agents.
 - **After it, where it is discovered:** the agent model picker (an agent's
   Settings tab and New agent) no longer offers the pair, so the existing "selection is unavailable" branch
   fires and `ModelUnavailableNotice` names both possible causes — retired

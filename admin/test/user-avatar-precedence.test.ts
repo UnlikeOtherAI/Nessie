@@ -63,10 +63,13 @@ test('a person named only by UOA subject resolves through the roster relay', () 
 })
 
 test('the team roster renders the shared avatar, not a second implementation', () => {
-  const roster = readSource('../src/pages/settings/TeamMemberPeople.tsx')
+  const roster = readSource('../src/components/features/settings/MembersRosterPanel.tsx')
 
   assert.match(roster, /<UserAvatar/)
-  assert.match(roster, /uoaSub=\{member\.uoaSub\}/)
+  // The subject-keyed relay answers for the working team's roster only, so a
+  // row is named by its subject there; anywhere else its local id resolves it.
+  assert.match(roster, /uoaSub=\{team\?\.workingTeam \? member\.uoaSub : undefined\}/)
+  assert.match(roster, /userId=\{member\.userId\}/)
 })
 
 test('Gravatar is gone from the avatar chain and from the API contract', () => {

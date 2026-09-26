@@ -19,6 +19,14 @@ import '../../src/providers/notifications.css'
 
 const params = new URLSearchParams(location.search)
 const scope = params.get('scope') === 'organization' ? 'organization' : 'team'
+// The team a team-scoped roster shows. By default the session's working team;
+// `?otherTeam` is a team the viewer reads without working in it, whose reads
+// and writes must name it and whose Automatic tab is not offered.
+const DESIGN_ID = '10000000-0000-4000-8000-000000000017'
+const SALES_ID = '10000000-0000-4000-8000-000000000019'
+const team = params.has('otherTeam')
+  ? { id: SALES_ID, name: 'Sales', workingTeam: false }
+  : { id: DESIGN_ID, name: 'Design', workingTeam: true }
 const readOnly = params.has('readOnly')
 const fail = params.get('fail')
 const noPermissions = params.has('noPermissions')
@@ -40,7 +48,9 @@ let invitations: TeamInvitationRecord[] = [
     ...(pendingApproval ? { approvalStatus: 'pending' } : {}) },
 ]
 let access = true
-const calls: { method: string; path: string; body?: unknown }[] = []
+// A mutation is recorded by its pathname and, beside it, the team it named
+// (`?team=`), so an assertion can check both.
+const calls: { method: string; path: string; body?: unknown; team?: string | null }[] = []
 const failedRuleId = '10000000-0000-4000-8000-000000000015'
 const automaticMembership: AutomaticMembershipResponse = {
   domains: [{
@@ -78,9 +88,26 @@ const page = (items: unknown[], grants: unknown) => ({
   data: { items, permissions: grants },
   meta: { hasMore: false, limit: 25, total: items.length },
 })
+// The people read model: the provider's roster, a person's teams on the
+// organisation's, and the team a team roster is named on it.
+const people = (url: URL) => {
+  const rows = members.filter((member) => member.status === url.searchParams.get('status'))
+  return {
+    data: {
+      items: scope === 'organization'
+        ? rows.map((member) => ({ ...member, teams: [{ id: DESIGN_ID, name: 'Design', role: member.teamRole }] }))
+        : rows,
+      permissions,
+      source: 'provider',
+      ...(url.searchParams.get('team') ? { team: { id: team.id, name: team.name } } : {}),
+    },
+    meta: { hasMore: false, limit: 25, total: rows.length },
+  }
+}
 const getPage = async (path: string) => {
   calls.push({ method: 'GET', path })
   const url = new URL(path, location.origin)
+  if (url.pathname === '/api/people') return people(url)
   if (url.pathname === '/api/alerts') return alerts
   if (url.pathname === '/api/alerts/summary') {
     return {
@@ -107,8 +134,10 @@ const getPage = async (path: string) => {
   if (url.pathname.endsWith('/members')) return page(members.filter((member) => member.status === url.searchParams.get('status')), permissions)
   throw new Error(`Unexpected GET ${path}`)
 }
-const mutate = (method: string) => async (path: string, body?: Record<string, unknown>) => {
-  calls.push({ method, path, body })
+const mutate = (method: string) => async (target: string, body?: Record<string, unknown>) => {
+  const url = new URL(target, location.origin)
+  const path = url.pathname
+  calls.push({ method, path, body, team: url.searchParams.get('team') })
   if (params.has('slow')) await new Promise((done) => window.setTimeout(done, 150))
   if (fail === 'role' && path.endsWith('/role')) {
     throw new ApiClientError('Your permission to change this role has changed. Reload members and try again.', 'FORBIDDEN', 403)
@@ -164,7 +193,7 @@ createRoot(root).render(
       <ToastProvider>
         <main className="h-screen bg-[color:var(--main)] text-[color:var(--tx)]">
           <div className="flex justify-end p-3"><AlertsBell /></div>
-          <MembersRosterPanel scope={scope} />
+          <MembersRosterPanel scope={scope} {...(scope === 'team' ? { team } : {})} />
         </main>
       </ToastProvider>
     </BrowserRouter></FocusModeProvider></ApiClientProvider></AuthSessionProvider>

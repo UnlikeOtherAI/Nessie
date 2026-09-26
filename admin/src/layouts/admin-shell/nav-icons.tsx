@@ -38,6 +38,14 @@ export const organizationIcon = icon(
   </>,
 )
 
+// Overview: a list with ticks — the things waiting on a decision.
+export const overviewIcon = icon(
+  <>
+    <path d="M4 6.5l1.5 1.5L8 5.5M4 12.5l1.5 1.5L8 11.5" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M11 7h9M11 13h9M4 18.5h.01M11 19h9" strokeLinecap="round" strokeLinejoin="round" />
+  </>,
+)
+
 export const modelsIcon = icon(
   <>
     <rect height="14" rx="2" width="14" x="5" y="5" />

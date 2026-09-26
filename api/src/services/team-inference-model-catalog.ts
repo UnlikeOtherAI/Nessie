@@ -16,6 +16,7 @@ import {
   type DeploymentModelCatalogSource,
 } from './inference-model-catalog.js'
 import { type PrismaClient } from './inference-control-plane-core.js'
+import { countedAgentWhere } from './agent-model-pins.js'
 import {
   isModelPairDisabled,
   loadDisabledModelPairs,
@@ -98,11 +99,10 @@ const loadAgentPinCounts = async (
     _count: { _all: true },
     by: ['provider', 'model'],
     where: {
-      deletedAt: null,
+      // The same agents the row's list opens (`agent-model-pins.ts`).
+      ...countedAgentWhere({ organizationId, teamId }),
       model: { not: null },
-      organizationId,
       provider: { not: null },
-      teamId,
     },
   })
   const counts = new Map<string, number>()

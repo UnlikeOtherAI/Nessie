@@ -10,6 +10,7 @@ import {
 } from '@nessie/schemas'
 
 import { defaultBoardCreateData } from './board-structure.js'
+import { organizationTeamsWhere } from './organization-teams.js'
 
 /**
  * Project and team structure: the reads that resolve a name to an id, and the
@@ -311,13 +312,7 @@ export const listTeamsForOrganization = async (
   input: { organizationId: string; projectIds?: string[]; viewerUserId?: string },
 ): Promise<(TeamRecord & { memberCount: number })[]> => {
   const teams = await prisma.team.findMany({
-    where: {
-      systemManaged: false,
-      OR: [
-        { project: { organizationId: input.organizationId } },
-        { projects: { some: { organizationId: input.organizationId } } },
-      ],
-    },
+    where: organizationTeamsWhere(input.organizationId),
     include: {
       members: { select: { userId: true } },
       projects: { where: { deletedAt: null }, select: { id: true } },

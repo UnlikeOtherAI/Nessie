@@ -1,3 +1,5 @@
+import type { RefObject } from 'react'
+import type { View } from 'react-native'
 import { NativeCreationMenu } from './NativeCreationMenu'
 import { NativePhoneHeader, type NativePhoneHeaderProps } from './NativePhoneHeader'
 import {
@@ -6,6 +8,7 @@ import {
 } from '../lib/native-shell-layout'
 
 type NativePhoneConversationMenuChromeProps = NativePhoneHeaderProps & {
+  blurTarget: RefObject<View | null>
   bottomInset: number
   // The Android dock's orientation, which decides how much the floating
   // creation control has to clear. Deliberately not the inherited `landscape`
@@ -13,6 +16,7 @@ type NativePhoneConversationMenuChromeProps = NativePhoneHeaderProps & {
   // false on every Android device however the tablet is held.
   dockLandscape: boolean
   creationAccentColor: string
+  creationSheetDark: boolean
   dismissCreationMenuVersion: number
   onAccentColor: string
   onCreationMenuOpen: () => void
@@ -40,8 +44,10 @@ export const NativePhoneConversationMenuChrome = ({
   accountFocusModeEnabled,
   accountName,
   accountPresence,
+  blurTarget,
   bottomInset,
   creationAccentColor,
+  creationSheetDark,
   dockLandscape,
   dismissCreationMenuVersion,
   headerSurface,
@@ -87,6 +93,8 @@ export const NativePhoneConversationMenuChrome = ({
     {showCreationActions ? (
       <NativeCreationMenu
         accentColor={creationAccentColor}
+        blurTarget={blurTarget}
+        dark={creationSheetDark}
         dismissVersion={dismissCreationMenuVersion}
         lane={{
           bottom: bottomInset + getNativePhoneBottomChromeClearance(platform, dockLandscape),
