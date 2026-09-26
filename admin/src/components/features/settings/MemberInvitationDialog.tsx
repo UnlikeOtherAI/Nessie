@@ -29,15 +29,22 @@ type MemberInvitationDialogProps = {
   onClose: () => void
   open: boolean
   scope: MemberRosterScope
+  /**
+   * The team a team-scoped roster is showing. Its invitations and additions go
+   * to this team, and the confirmation names it; without one, the team the
+   * session is working in is meant, as the routes read it.
+   */
+  team?: { id: string; name: string }
 }
 
 /** One invite dialog for both roster scopes; only teams can add an existing person. */
-export const MemberInvitationDialog = ({ onClose, open, scope }: MemberInvitationDialogProps) => {
+export const MemberInvitationDialog = ({ onClose, open, scope, team }: MemberInvitationDialogProps) => {
   const { me, token } = useAuthSession()
   const { pushToast } = useToasts()
   const [, setSearchParams] = useSearchParams()
-  const invite = useInviteMember(scope)
-  const addMember = useAddTeamMember()
+  const invite = useInviteMember(scope, team?.id)
+  const addMember = useAddTeamMember(team?.id)
+  const teamName = team?.name ?? activeTeam(me)?.label
   const inviteForm = useFormSubmit(invite.mutateAsync)
   const addCandidateForm = useFormSubmit(addMember.mutateAsync)
   const [email, setEmail] = useState('')
@@ -58,6 +65,7 @@ export const MemberInvitationDialog = ({ onClose, open, scope }: MemberInvitatio
   const candidates = useTeamMemberCandidates(
     debouncedCandidateQuery,
     open && scope === 'team',
+    team?.id,
   )
 
   useEffect(() => {
@@ -106,10 +114,9 @@ export const MemberInvitationDialog = ({ onClose, open, scope }: MemberInvitatio
     const failedTeamIds = result.failedTeamIds ?? []
     const invitedNames = targetIds.filter((id) => !failedTeamIds.includes(id)).map(nameOf)
     if (failedTeamIds.length === 0) {
-      const currentTeam = activeTeam(me)?.label
       pushToast(invitationSentToast(
         address,
-        scope === 'organization' ? invitedNames : currentTeam ? [currentTeam] : [],
+        scope === 'organization' ? invitedNames : teamName ? [teamName] : [],
       ))
       onClose()
       return
@@ -150,7 +157,7 @@ export const MemberInvitationDialog = ({ onClose, open, scope }: MemberInvitatio
   const addCandidate = async (uoaSub: string, candidateName: string) => {
     const result = await addCandidateForm.submit({ uoaSub })
     if (!result) return
-    pushToast(memberAddedToast(candidateName, activeTeam(me)?.label))
+    pushToast(memberAddedToast(candidateName, teamName))
     onClose()
   }
 
