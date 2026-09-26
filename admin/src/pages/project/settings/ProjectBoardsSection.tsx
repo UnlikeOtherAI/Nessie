@@ -54,9 +54,10 @@ export const ProjectBoardsSection = ({ canModify, projectId }: ProjectBoardsSect
     if (!canModify) setCreateOpen(false)
   }, [canModify])
 
+  // A finger gets the 44px target the header action it replaces had.
   const newBoard = (
     <button
-      className="admin-button admin-button-primary"
+      className="admin-button admin-button-primary pointer-coarse:min-h-11"
       disabled={!canModify}
       onClick={() => setCreateOpen(true)}
       type="button"

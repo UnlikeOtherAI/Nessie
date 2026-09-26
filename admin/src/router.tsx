@@ -186,7 +186,7 @@ export const router = createBrowserRouter([
             path: ':channelId/threads/:threadId',
           },
           {
-            // An agent tool opened from the conversation info screen. The rail
+            // An agent tool opened from a conversation's Details. The rail
             // beside a wide conversation keeps its choice in component state;
             // a single-column layout has no rail and pushes a real screen, so
             // Back and a deep link both resolve.

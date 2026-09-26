@@ -116,7 +116,7 @@ export const ProjectView = () => {
   // Which section of the project is on screen, computed above the hooks that
   // depend on it. A project's sections are chosen in the Projects sidebar,
   // which draws them as the project's subpages (`navigation/project-sections.ts`).
-  // The header carries no section dropdown: two doorways to the same six
+  // The header carries no section dropdown: two doorways to the same seven
   // routes only made the reader guess which one moved them.
   const tab = projectSectionIdFromPathname(location.pathname)
   // A board is on screen: the only section whose header is the board's own.
