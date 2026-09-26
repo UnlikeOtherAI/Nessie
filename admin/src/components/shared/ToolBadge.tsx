@@ -1,4 +1,5 @@
 import type { ToolRegistrySource } from '@nessie/schemas'
+import { useTranslation } from 'react-i18next'
 
 /**
  * `ToolBadge` is the canonical pill used wherever a tool surface is presented
@@ -32,6 +33,14 @@ export const TOOL_SOURCE_TONE_CLASS: Record<ToolRegistrySource, string> = {
 }
 
 export const ToolBadge = ({ label, source }: ToolBadgeProps) => {
+  const { t } = useTranslation('workflowTools')
+  const sourceKey: Partial<Record<ToolRegistrySource, string>> = {
+    builtin: 'badge.source.builtin',
+    custom: 'badge.source.custom',
+    executor: 'badge.source.executor',
+    'mcp-remote': 'badge.source.mcp',
+    'interactive-session': 'badge.source.session',
+  }
   const styles = source
     ? TOOL_SOURCE_TONE_CLASS[source]
     : 'bg-[color:var(--accent-soft)] text-[color:var(--accent)]'
@@ -44,7 +53,7 @@ export const ToolBadge = ({ label, source }: ToolBadgeProps) => {
         styles,
       ].join(' ')}
     >
-      {label}
+      {source ? t(sourceKey[source] ?? label) : label}
     </span>
   )
 }

@@ -24,12 +24,19 @@ import frMailConnections from './locales/fr/mailConnections.json'
 import itMailConnections from './locales/it/mailConnections.json'
 import esMailConnections from './locales/es/mailConnections.json'
 import enGBApps from './locales/en-GB/apps.json'
+import enGBWorkflowTools from './locales/en-GB/workflowTools.json'
 import enUSApps from './locales/en-US/apps.json'
+import enUSWorkflowTools from './locales/en-US/workflowTools.json'
 import csApps from './locales/cs/apps.json'
+import csWorkflowTools from './locales/cs/workflowTools.json'
 import deApps from './locales/de/apps.json'
+import deWorkflowTools from './locales/de/workflowTools.json'
 import frApps from './locales/fr/apps.json'
+import frWorkflowTools from './locales/fr/workflowTools.json'
 import itApps from './locales/it/apps.json'
+import itWorkflowTools from './locales/it/workflowTools.json'
 import esApps from './locales/es/apps.json'
+import esWorkflowTools from './locales/es/workflowTools.json'
 import enUSAccountMenu from './locales/en-US/accountMenu.json'
 import enUSShell from './locales/en-US/shell.json'
 import enUSProjects from './locales/en-US/projects.json'
@@ -187,6 +194,7 @@ export const catalogs = {
     mailConnections: enGBMailConnections,
     taskSets: enGBTaskSets,
     apps: enGBApps,
+    workflowTools: enGBWorkflowTools,
   },
   'en-US': {
     accountMenu: enUSAccountMenu,
@@ -212,6 +220,7 @@ export const catalogs = {
     mailConnections: enUSMailConnections,
     taskSets: enUSTaskSets,
     apps: enUSApps,
+    workflowTools: enUSWorkflowTools,
   },
   'cs': {
     accountMenu: csAccountMenu,
@@ -237,6 +246,7 @@ export const catalogs = {
     mailConnections: csMailConnections,
     taskSets: csTaskSets,
     apps: csApps,
+    workflowTools: csWorkflowTools,
   },
   'de': {
     accountMenu: deAccountMenu,
@@ -262,6 +272,7 @@ export const catalogs = {
     mailConnections: deMailConnections,
     taskSets: deTaskSets,
     apps: deApps,
+    workflowTools: deWorkflowTools,
   },
   'fr': {
     accountMenu: frAccountMenu,
@@ -287,6 +298,7 @@ export const catalogs = {
     mailConnections: frMailConnections,
     taskSets: frTaskSets,
     apps: frApps,
+    workflowTools: frWorkflowTools,
   },
   'it': {
     accountMenu: itAccountMenu,
@@ -312,6 +324,7 @@ export const catalogs = {
     mailConnections: itMailConnections,
     taskSets: itTaskSets,
     apps: itApps,
+    workflowTools: itWorkflowTools,
   },
   'es': {
     accountMenu: esAccountMenu,
@@ -337,6 +350,7 @@ export const catalogs = {
     mailConnections: esMailConnections,
     taskSets: esTaskSets,
     apps: esApps,
+    workflowTools: esWorkflowTools,
   },
 } satisfies Record<Language, Record<TranslationNamespace, unknown>>
 
