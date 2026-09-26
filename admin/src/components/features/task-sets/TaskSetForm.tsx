@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { TaskSetCreateSchema, type TaskSetCreate, type TaskSetRecord } from '@nessie/schemas'
 import { useState } from 'react'
@@ -22,6 +23,7 @@ export const TaskSetForm = ({ initial, identity, onSave, onSaved, submitLabel, s
   onSaved: (set: TaskSetRecord) => void
   submitLabel: string
 }) => {
+  const { t } = useTranslation('taskSets')
   const { draft, setDraft, clear, saveError } = useDraft(draftKey('task-set', identity), { initial: {
     ...initial,
     sourceFieldsText: Object.entries(initial.source?.selection.fields ?? {})
@@ -64,7 +66,7 @@ export const TaskSetForm = ({ initial, identity, onSave, onSaved, submitLabel, s
       const parsed = TaskSetCreateSchema.safeParse(input)
       if (!parsed.success) {
         setValidation(Object.fromEntries(Object.entries(parsed.error.flatten().fieldErrors)
-          .map(([field, errors]) => [field, errors?.join(' ') ?? 'Check this field.'])))
+          .map(([field, errors]) => [field, errors?.join(' ') ?? t('form.checkField')])))
         return
       }
       setValidation({})
@@ -74,26 +76,26 @@ export const TaskSetForm = ({ initial, identity, onSave, onSaved, submitLabel, s
         onSaved(set)
       })
     }}>
-      <Section title="Work">
+      <Section title={t('form.work')}>
         <div className="grid gap-4">
-          <FormField error={errorFor('name')} label="Name" required>
+          <FormField error={errorFor('name')} label={t('form.name')} required>
             <Input onChange={(event) => patch({ name: event.target.value })} value={draft.name} />
           </FormField>
-          <FormField error={errorFor('objective')} label="Objective" required>
+          <FormField error={errorFor('objective')} label={t('form.objective')} required>
             <Textarea onChange={(event) => patch({ objective: event.target.value })} rows={3} value={draft.objective} />
           </FormField>
-          <FormField error={errorFor('instructions')} help="Applied to every item. Describe the expected result and how to record no findings."
-            label="Shared instructions">
+          <FormField error={errorFor('instructions')} help={t('form.instructionsHelp')}
+            label={t('form.instructions')}>
             <Textarea onChange={(event) => patch({ instructions: event.target.value })}
               rows={4} value={draft.instructions} />
           </FormField>
         </div>
       </Section>
-      <Section title="Processor">
+      <Section title={t('form.processor')}>
         <div className="grid gap-4">
-          <QueryState errorLabel="Processors could not be loaded." loadingLabel="Loading processors…" query={processors}>
-            {() => <FormField error={errorFor('processor')} help="One item runs at a time. Other task sets share the processor's available capacity."
-              label="Processor model" required>
+          <QueryState errorLabel={t('form.processorsError')} loadingLabel={t('form.processorsLoading')} query={processors}>
+            {() => <FormField error={errorFor('processor')} help={t('form.processorHelp')}
+              label={t('form.processorModel')} required>
               <Select onChange={(event) => {
                 const option = processors.data?.find((item) => item.id === event.target.value)
                 if (!option) return
@@ -103,37 +105,37 @@ export const TaskSetForm = ({ initial, identity, onSave, onSaved, submitLabel, s
                   localInferenceBindingId: option.localInferenceBindingId,
                 } })
               }} value={selected?.id ?? ''}>
-                <option value="">Choose a processor</option>
+                <option value="">{t('form.chooseProcessor')}</option>
                 {(processors.data ?? []).map((option) => <option
                   disabled={Boolean(option.setupUrl) && !option.localInferenceBindingId}
                   key={option.id} value={option.id}>
-                  {option.label}{option.resourceLabel ? ` · ${option.resourceLabel}` : ''}{option.available ? '' : ' · unavailable'}
+                  {option.label}{option.resourceLabel ? ` · ${option.resourceLabel}` : ''}{option.available ? '' : ` · ${t('form.unavailable')}`}
                 </option>)}
               </Select>
             </FormField>}
           </QueryState>
           {selected?.reason ? <p className="text-sm text-[color:var(--tx2)]">{selected.reason}</p> : null}
           {(processors.data ?? []).some((option) => option.source === 'local' && option.setupUrl) ?
-            <Link className="text-sm text-[color:var(--accent)] underline" to="/agents/executors">Set up a local processor</Link> : null}
-          <FormField label="Research tools">
+            <Link className="text-sm text-[color:var(--accent)] underline" to="/agents/executors">{t('form.localSetup')}</Link> : null}
+          <FormField label={t('form.researchTools')}>
             <Select onChange={(event) => patch({ search: event.target.value as 'none' | 'processor' })} value={draft.search ?? 'none'}>
-              <option value="none">No web research</option>
-              <option value="processor">Processor's configured search</option>
+              <option value="none">{t('form.noResearch')}</option>
+              <option value="processor">{t('form.configuredSearch')}</option>
             </Select>
           </FormField>
-          <FormField error={errorFor('maxParallelRequests')} label="Parallel requests across task sets"
-            help="Each set still runs one item at a time. The lowest active set limit applies to this processor; local device capacity may be lower.">
+          <FormField error={errorFor('maxParallelRequests')} label={t('form.parallel')}
+            help={t('form.parallelHelp')}>
             <Input max={32} min={1} onChange={(event) => patch({ maxParallelRequests: Number(event.target.value) })}
               type="number" value={draft.maxParallelRequests ?? 1} />
           </FormField>
-          <FormField help="A failed item stops the set when its attempts are exhausted." label="Maximum attempts per item">
+          <FormField help={t('form.maxAttemptsHelp')} label={t('form.maxAttempts')}>
             <Input max={10} min={1} onChange={(event) => patch({ maxAttempts: Number(event.target.value) })}
               type="number" value={draft.maxAttempts ?? 3} />
           </FormField>
         </div>
       </Section>
-      <Section title="Input">
-        {sourceLocked ? <p className="text-sm text-[color:var(--tx2)]">The input version and selection are fixed for this set.</p> : null}
+      <Section title={t('form.input')}>
+        {sourceLocked ? <p className="text-sm text-[color:var(--tx2)]">{t('form.sourceLocked')}</p> : null}
         <fieldset disabled={sourceLocked}>
         <TaskSetSourceFields fieldsText={draft.sourceFieldsText}
           onFieldsTextChange={(sourceFieldsText) => setDraft({ ...draft, sourceFieldsText })}
@@ -141,21 +143,21 @@ export const TaskSetForm = ({ initial, identity, onSave, onSaved, submitLabel, s
         </fieldset>
         <FormError>{errorFor('source')}</FormError>
       </Section>
-      <Section title="Output">
+      <Section title={t('form.output')}>
         <TaskSetOutputFields columnsText={draft.resultColumnsText}
           onColumnsTextChange={(resultColumnsText) => setDraft({ ...draft, resultColumnsText })}
           onChange={(output) => patch({ output })} value={draft.output} />
         <FormError>{errorFor('output')}</FormError>
       </Section>
-      <Section title="Receiver (optional)">
+      <Section title={t('form.receiverOptional')}>
         <div className="grid gap-4">
-          <QueryState errorLabel="Agents could not be loaded." loadingLabel="Loading agents…" query={agents}>
-            {() => <FormField help="Choose an agent to continue the work after processing. Leave empty to save the results only." label="Receiver agent">
+          <QueryState errorLabel={t('form.agentsError')} loadingLabel={t('form.agentsLoading')} query={agents}>
+            {() => <FormField help={t('form.receiverHelp')} label={t('form.receiverAgent')}>
               <Select onChange={(event) => patch({ receiver: event.target.value ? {
                 agentId: event.target.value, channelId: draft.receiver?.channelId ?? '',
                 instructions: draft.receiver?.instructions ?? '',
               } : null })} value={draft.receiver?.agentId ?? ''}>
-                <option value="">No receiver</option>
+                <option value="">{t('form.noReceiver')}</option>
                 {(agents.data ?? []).map((agent) => <option key={agent.id} value={agent.id}>
                   {agent.name} · {agent.id.slice(0, 8)}
                 </option>)}
@@ -163,19 +165,19 @@ export const TaskSetForm = ({ initial, identity, onSave, onSaved, submitLabel, s
             </FormField>}
           </QueryState>
           {draft.receiver ? <>
-            <QueryState errorLabel="Conversations could not be loaded." loadingLabel="Loading conversations…" query={channels}>
-              {() => <FormField label="Receiver conversation" required>
+            <QueryState errorLabel={t('form.conversationsError')} loadingLabel={t('form.conversationsLoading')} query={channels}>
+              {() => <FormField label={t('form.receiverConversation')} required>
                 <Select onChange={(event) => {
                   patch({ receiver: { ...draft.receiver!, channelId: event.target.value } })
                 }}
                   value={draft.receiver?.channelId ?? ''}>
-                  <option value="">Choose a conversation</option>
+                  <option value="">{t('form.chooseConversation')}</option>
                   {(channels.data ?? []).map((channel) =>
                     <option key={channel.id} value={channel.id}>{channel.label}</option>)}
                 </Select>
               </FormField>}
             </QueryState>
-            <FormField label="Receiver instructions" required>
+            <FormField label={t('form.receiverInstructions')} required>
               <Textarea onChange={(event) => {
                 patch({ receiver: { ...draft.receiver!, instructions: event.target.value } })
               }}
@@ -188,7 +190,7 @@ export const TaskSetForm = ({ initial, identity, onSave, onSaved, submitLabel, s
       <FormError>{submit.formError ?? saveError}</FormError>
       <FormActions>
         <button className="admin-button admin-button-primary" disabled={submit.isPending} type="submit">
-          {submit.isPending ? 'Saving…' : submitLabel}
+          {submit.isPending ? t('item.saving') : submitLabel}
         </button>
       </FormActions>
     </form>

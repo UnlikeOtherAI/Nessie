@@ -1,12 +1,12 @@
 import type { TaskSetItemRecord, TaskSetRecord } from '@nessie/schemas'
 import { Pill, type PillTone } from '../../primitives/Pill'
+import i18n from '../../../i18n/i18n'
 
 type Status = TaskSetRecord['status'] | TaskSetItemRecord['status']
-const labels: Record<Status, string> = {
-  draft: 'Draft', importing: 'Importing', ready: 'Ready', pending: 'Pending',
-  running: 'Processing', waiting: 'Waiting', paused: 'Paused', blocked: 'Needs attention',
-  completed: 'Completed', cancelled: 'Cancelled', failed: 'Failed', skipped: 'Skipped',
-  blocked_dependency: 'Waiting for a prerequisite',
+const statuses: Record<Status, string> = {
+  draft: 'draft', importing: 'importing', ready: 'ready', pending: 'pending', running: 'running',
+  waiting: 'waiting', paused: 'paused', blocked: 'blocked', completed: 'completed', cancelled: 'cancelled',
+  failed: 'failed', skipped: 'skipped', blocked_dependency: 'blocked_dependency',
 }
 const tones: Partial<Record<Status, PillTone>> = {
   completed: 'success', running: 'accent', failed: 'danger', blocked: 'danger',
@@ -14,10 +14,10 @@ const tones: Partial<Record<Status, PillTone>> = {
 }
 
 export const TaskSetStatus = ({ status }: { status: Status }) => (
-  <Pill tone={tones[status] ?? 'muted'}>{labels[status]}</Pill>
+  <Pill tone={tones[status] ?? 'muted'}>{i18n.t(`statuses.${statuses[status]}`, { ns: 'taskSets' })}</Pill>
 )
 
-export const taskSetTimestamp = (value: string): string => new Date(value).toLocaleString()
+export const taskSetTimestamp = (value: string): string => new Date(value).toLocaleString(i18n.language)
 
 const remedies: Record<string, string> = {
   waiting_for_capacity: 'Waiting for a free processor slot.',
@@ -83,10 +83,17 @@ const remedies: Record<string, string> = {
   paused: 'Processing is paused.',
 }
 
-export const taskSetReason = (reason: string): string => remedies[reason.toLowerCase()] ?? reason
+export const taskSetReason = (reason: string): string => remedies[reason.toLowerCase()]
+  ? i18n.t(`reasons.${reason.toLowerCase()}`, { ns: 'taskSets' })
+  : i18n.t('reasons.unknown', { ns: 'taskSets' })
 
-export const taskSetProgress = (set: TaskSetRecord): string =>
-  `${set.completedItems.toLocaleString()} of ${set.totalItems.toLocaleString()} completed`
+export const taskSetProgress = (set: TaskSetRecord): string => i18n.t('progress', {
+  ns: 'taskSets',
+  completed: set.completedItems.toLocaleString(i18n.language),
+  total: set.totalItems.toLocaleString(i18n.language),
+})
+
+export const taskSetReasonCodes = Object.keys(remedies)
 
 export const taskSetDocumentPath = (pageId: string): string =>
   `/knowledge-base?pageId=${encodeURIComponent(pageId)}`

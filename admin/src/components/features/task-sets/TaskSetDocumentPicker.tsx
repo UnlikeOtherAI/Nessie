@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 import { useKnowledgePages, type KnowledgePageRecord, type KnowledgeSpaceRecord } from '../../../facades/knowledge/hooks'
 import { knowledgeKeys } from '../../../facades/knowledge/keys'
@@ -17,6 +18,7 @@ export const TaskSetDocumentPicker = ({
   selectedId?: string
   selectedSpaceId?: string
 }) => {
+  const { t } = useTranslation('taskSets')
   const [chosenSpaceId, setSpaceId] = useState<string>()
   const spaceId = chosenSpaceId ?? selectedSpaceId ?? ''
   const spaces = usePagedList<KnowledgeSpaceRecord>({
@@ -29,26 +31,26 @@ export const TaskSetDocumentPicker = ({
   )
   return (
     <div className="grid gap-3">
-      <QueryState errorLabel="Documents could not be loaded." loadingLabel="Loading Documents…" query={spaces.query}>
+      <QueryState errorLabel={t('documentPicker.loadError')} loadingLabel={t('documentPicker.loadingSpaces')} query={spaces.query}>
         {() => <>
-          <FormField label={`${label} space`}>
+          <FormField label={t('documentPicker.space', { label })}>
             <Select onChange={(event) => {
               setSpaceId(event.target.value)
               if (mode === 'folder') onSelect({ spaceId: event.target.value })
             }} value={spaceId}>
-              <option value="">Choose a Documents space</option>
+              <option value="">{t('documentPicker.chooseSpace')}</option>
               {spaces.items.map((space) => <option key={space.id} value={space.id}>{space.name}</option>)}
             </Select>
           </FormField>
           <PaginationFooter {...spaces} hideWhenSinglePage />
         </>}
       </QueryState>
-      {spaceId ? <QueryState errorLabel="Documents could not be loaded." loadingLabel="Loading documents…" query={pages}>
+      {spaceId ? <QueryState errorLabel={t('documentPicker.loadError')} loadingLabel={t('documentPicker.loadingDocuments')} query={pages}>
         {() => <FormField label={label}>
           <Select onChange={(event) => onSelect({
             spaceId, page: options.find((page) => page.id === event.target.value),
           })} value={selectedId ?? ''}>
-            <option value="">{mode === 'folder' ? 'Space root' : 'Choose a file'}</option>
+            <option value="">{mode === 'folder' ? t('documentPicker.spaceRoot') : t('documentPicker.chooseFile')}</option>
             {options.map((page) => <option key={page.id} value={page.id}>{page.title}</option>)}
           </Select>
         </FormField>}
