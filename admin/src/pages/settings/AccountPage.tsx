@@ -23,9 +23,9 @@ import { connectedAccountsPath, type ConnectionTab } from './connections/connect
 /**
  * One account's page (plan §6.7), whatever it is: its status in the five
  * words, its own controls, Agents with access, Check access and Used in.
- * A person's own account opens under Your settings (`/settings/accounts/:id`),
+ * A person's own account opens under Your settings (`/settings/accounts/<kind>:<id>`),
  * a team's or the company's under Company connections
- * (`/admin/connections/:id`); the page is one component either way.
+ * (`/admin/connections/<kind>:<id>`); the page is one component either way.
  */
 
 type Home = 'personal' | 'company'
@@ -120,10 +120,8 @@ const AccountBody = ({ detail, onGone }: { detail: AccountDetail; onGone: () => 
         <p className="text-sm font-medium text-[color:var(--tx)]" role="status">{account.status.sentence}</p>
       )}
       <KindSections account={account} onGone={onGone} />
-      <Section
-        description="The one place that decides which agents may use this account."
-        title="Agents with access"
-      >
+      {/* The component's own first line states the account's rule. */}
+      <Section title="Agents with access">
         <AllowAgents accountId={account.id} />
       </Section>
       {account.agents.rule === 'not_used' ? null : (

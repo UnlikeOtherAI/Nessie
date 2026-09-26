@@ -52,6 +52,10 @@ const check = (condition, message) => {
 
 const heading = (page, text) => page.getByRole('heading', { exact: true, level: 1, name: text })
 
+// Only what a person can see: a row folds its status into the first cell on a
+// phone, so the same sentence is in the page twice and one copy is hidden.
+const seen = (page, text) => page.locator(`:text("${text}"):visible`)
+
 /** A link's own push: the history entry and the popstate the router listens to. */
 const visit = async (page, path, waitFor) => {
   await page.evaluate((next) => {
@@ -76,19 +80,19 @@ const scrollBody = (page) => page.evaluate(() => {
   scrollers.at(-1)?.scrollTo({ top: 100_000 })
 })
 
-const has = async (page, text) => (await page.getByText(text, { exact: false }).count()) > 0
+const has = async (page, text) => (await seen(page, text).count()) > 0
 
 const walkSettings = async (page, viewport, accounts) => {
-  await visit(page, '/settings/accounts', page.getByText(accounts.labels.google))
+  await visit(page, '/settings/accounts', seen(page, accounts.labels.google))
   check(await has(page, accounts.labels.personal), `${viewport}: Mail and calendar lists the other provider’s mailbox`)
   check(await has(page, 'Google Workspace'), `${viewport}: a Google account is named by its service`)
   await shot(page, viewport, '01-connected-accounts-mail')
   const tabs = [
-    ['chat', page.getByText('Stopped: sign in to Slack again.'), '02-chat'],
-    ['tickets', page.getByText(accounts.labels.jira), '03-tickets'],
-    ['browsers', page.getByText('Your account'), '04-browsers'],
-    ['ai', page.getByText(accounts.labels.plan), '05-ai-plans'],
-    ['apps', page.getByText('Browse apps'), '06-apps'],
+    ['chat', seen(page, 'Stopped: sign in to Slack again.'), '02-chat'],
+    ['tickets', seen(page, accounts.labels.jira), '03-tickets'],
+    ['browsers', seen(page, 'Your account'), '04-browsers'],
+    ['ai', seen(page, accounts.labels.plan), '05-ai-plans'],
+    ['apps', seen(page, 'Browse apps'), '06-apps'],
   ]
   for (const [tab, waitFor, name] of tabs) {
     await visit(page, `/settings/accounts?tab=${tab}`, waitFor)
@@ -104,7 +108,7 @@ const walkSettings = async (page, viewport, accounts) => {
   await shot(page, viewport, '07b-google-account-end')
 
   await visit(page, `/settings/accounts/mailbox:${accounts.ids.personal}`, heading(page, accounts.labels.personal))
-  await page.getByText('Mailbox tools').first().waitFor({ timeout: 60_000 })
+  await seen(page, 'Mailbox tools').first().waitFor({ timeout: 60_000 })
   check(await has(page, 'Used in'), `${viewport}: an account says what depends on it`)
   await shot(page, viewport, '08-mailbox-account')
   await page.locator('[data-testid="check-access"] select').first().selectOption(accounts.agent.id)
@@ -120,14 +124,14 @@ const walkSettings = async (page, viewport, accounts) => {
 }
 
 const walkCompany = async (page, viewport, accounts) => {
-  await visit(page, '/admin/connections?scope=organisation', page.getByText('The company’s cloud browser account'))
+  await visit(page, '/admin/connections?scope=organisation', seen(page, 'The company’s cloud browser account'))
   check(true, `${viewport}: the company’s own account is listed`)
   await shot(page, viewport, '11-company-organisation')
-  await visit(page, `/admin/connections?scope=team:${accounts.teamId}`, page.getByText(accounts.labels.shared))
+  await visit(page, `/admin/connections?scope=team:${accounts.teamId}`, seen(page, accounts.labels.shared))
   check(await has(page, 'cloud browser account'), `${viewport}: a team’s own cloud browser account is listed`)
   await shot(page, viewport, '12-company-team')
   await visit(page, `/admin/connections/mailbox:${accounts.ids.shared}`, heading(page, accounts.labels.shared))
-  await page.getByText(accounts.agent.name).first().waitFor({ timeout: 60_000 })
+  await seen(page, accounts.agent.name).first().waitFor({ timeout: 60_000 })
   check(await has(page, 'Needs attention'), `${viewport}: a shared mailbox that stopped says so`)
   await shot(page, viewport, '13-company-account')
 }
@@ -154,7 +158,7 @@ const walk = async (browser, seed, accounts, viewport) => {
   try {
     console.log(`\n${viewport}`)
     await page.goto(`${ADMIN_URL}/settings/accounts`, { waitUntil: 'domcontentloaded' })
-    await page.getByText(accounts.labels.google).first().waitFor({ timeout: 120_000 })
+    await seen(page, accounts.labels.google).first().waitFor({ timeout: 120_000 })
     await walkSettings(page, viewport, accounts)
     await walkCompany(page, viewport, accounts)
     await walkIntegrations(page, viewport)
