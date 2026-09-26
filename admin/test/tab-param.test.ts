@@ -387,6 +387,7 @@ test('every tab host resolves its tab through the one hook', () => {
     ['../src/pages/project/ProjectSettingsPage.tsx', 'section'],
     ['../src/components/features/triggers/useTriggersPageState.ts', 'type'],
     ['../src/components/features/settings/MembersRosterPanel.tsx', 'tab'],
+    ['../src/pages/admin/LocalPeopleRoster.tsx', 'tab'],
     ['../src/pages/ConnectedMailPage.tsx', 'filter'],
   ]
 
