@@ -105,7 +105,7 @@ export const RestrictedMessageCard = ({
                 onChange={(event) => setDuration(event.target.value as DisclosureDuration)}
                 value={duration}
               >
-                {(Object.keys(DURATION_LABELS) as DisclosureDuration[]).map((value) => (
+                {(Object.keys(durationLabels) as DisclosureDuration[]).map((value) => (
                   <option key={value} value={value}>
                     {durationLabels[value]}
                   </option>
