@@ -572,8 +572,9 @@ Plan, in build order; each step lands with its tests and docs.
    and the "listed while you are working in it" notice is gone. The provider
    roster shows each person's teams; a team's roster and every action on it
    target the team the address names. On a local install the local roster
-   renders both scopes (organisation: role, deactivate, Add member; a team:
-   its people and Add to team), replacing `LocalTeamRoster` /
+   renders both scopes (organisation: role, deactivate, Add member and each
+   person's agents; a team: its people and Add to team, no agents, since an
+   agent record names no team), replacing `LocalTeamRoster` /
    `TeamMembersSection`, which read the provider relay and could only fail.
 4. **"Still using this model."** `GET /api/agents/pinned?provider=&model=[&teamId=]`
    (`api/src/routes/agents-pinned.ts`): the caller's entitled agents on one
