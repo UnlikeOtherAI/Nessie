@@ -121,7 +121,7 @@ It is the only way, and adding a second one is the defect Rule zero names.
 
 ## Build (production / CI)
 
-- Executor CLI packages, Homebrew app casks and WinGet manifests follow [package distribution](docs/releasing-executor-packages.md); build candidates separately from publication.
+- Executor CLI packages, Homebrew app casks and WinGet manifests follow [package distribution](docs/releasing-executor-packages.md), including container checkout trust; build candidates separately from publication.
 
 
 - `pnpm --filter @nessie/admin build` produces the static admin bundle
