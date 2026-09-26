@@ -53,42 +53,43 @@ export const GoogleWorkspaceIntegration = () => {
         description="Choose only what you want your agents to use. You can widen or narrow it later."
         title="Sign in with Google"
       >
+        {/* Where this deployment has no Google sign-in the choices stay, greyed,
+            with the reason: what would be offered is still worth knowing. */}
         {providers.isSuccess && !available ? (
           <p className="text-sm text-[color:var(--tx2)]">
             Google sign-in is not set up on this deployment. Ask an administrator, or connect the address
             below as another email provider.
           </p>
-        ) : (
-          <fieldset className="grid gap-2" data-testid="google-capabilities">
-            <legend className="sr-only">What agents may do</legend>
-            {CHOICES.map((choice) => (
-              <label className="flex items-start gap-3" key={choice.id}>
-                <input
-                  checked={selected.includes(choice.id)}
-                  className="mt-1"
-                  onChange={() => toggle(choice.id)}
-                  type="checkbox"
-                />
-                <span>
-                  <span className="block text-sm font-medium text-[color:var(--tx)]">{choice.label}</span>
-                  <span className="block text-xs text-[color:var(--tx2)]">{explains(choice.id)}</span>
-                </span>
-              </label>
-            ))}
-            <div>
-              <button
-                className="admin-button admin-button-primary admin-button-compact"
-                data-testid="sign-in-with-google"
-                disabled={selected.length === 0 || start.isPending || !available}
-                onClick={() => void signIn()}
-                type="button"
-              >
-                {start.isPending ? 'Opening Google…' : 'Continue with Google'}
-              </button>
-            </div>
-            <FormError>{error}</FormError>
-          </fieldset>
-        )}
+        ) : null}
+        <fieldset className="grid gap-2" data-testid="google-capabilities" disabled={!available}>
+          <legend className="sr-only">What agents may do</legend>
+          {CHOICES.map((choice) => (
+            <label className={`flex items-start gap-3${available ? '' : ' opacity-60'}`} key={choice.id}>
+              <input
+                checked={selected.includes(choice.id)}
+                className="mt-1"
+                onChange={() => toggle(choice.id)}
+                type="checkbox"
+              />
+              <span>
+                <span className="block text-sm font-medium text-[color:var(--tx)]">{choice.label}</span>
+                <span className="block text-xs text-[color:var(--tx2)]">{explains(choice.id)}</span>
+              </span>
+            </label>
+          ))}
+          <div>
+            <button
+              className="admin-button admin-button-primary admin-button-compact"
+              data-testid="sign-in-with-google"
+              disabled={selected.length === 0 || start.isPending || !available}
+              onClick={() => void signIn()}
+              type="button"
+            >
+              {start.isPending ? 'Opening Google…' : 'Continue with Google'}
+            </button>
+          </div>
+          <FormError>{error}</FormError>
+        </fieldset>
       </Section>
       <Section title="Permissions">
         <p className="text-sm text-[color:var(--tx2)]">

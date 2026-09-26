@@ -33,9 +33,15 @@ const columns: DataTableColumn<AccountRecord>[] = [
           <div className="truncate text-xs text-[color:var(--tx3)]">
             {[account.serviceName, account.detail, owner].filter(Boolean).join(' · ')}
           </div>
-          {/* Folded in here below `sm`, where the status column drops away. */}
-          <div className="mt-1 sm:hidden">
-            <AccountStatusPill status={account.status} />
+          {/* Folded in here below `sm`, where the status and agents columns
+              drop away — the remedy sentence with them, or a phone would show
+              that an account stopped without saying what to do. */}
+          <div className="mt-1 grid gap-1 sm:hidden">
+            <div><AccountStatusPill status={account.status} /></div>
+            {account.status.word === 'connected' ? null : (
+              <p className="whitespace-normal text-xs text-[color:var(--tx2)]">{account.status.sentence}</p>
+            )}
+            <p className="text-xs text-[color:var(--tx3)]">{agentsSummary(account.agents)}</p>
           </div>
         </div>
       )
