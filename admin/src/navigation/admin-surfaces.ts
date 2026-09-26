@@ -80,8 +80,9 @@ export const createAdminSurfaces = (adminRoot: string): Surface[] => [
 
   // ── Apps ─────────────────────────────────────────────────────────────────
   {
+    // Two tiers, `?tier=integrations|all`; All apps keeps its `?filter=`.
     depth: 1,
-    intent: { state: ['filter'] },
+    intent: { state: ['tier', 'filter'] },
     parentOf: toAdmin,
     pattern: /^\/admin\/apps$/,
     root: adminRoot,

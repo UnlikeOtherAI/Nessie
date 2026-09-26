@@ -84,7 +84,6 @@ const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
   'layouts/admin-shell/AlertsBell.tsx': REASON,
   'layouts/admin-shell/user-menu/StatusSection.tsx': REASON,
   'pages/AlertsPage.tsx': REASON,
-  'pages/AppDetailPage.tsx': REASON,
   'pages/OpsHealthPage.tsx': REASON,
   'pages/WorkflowsPage.tsx': REASON,
   'pages/channels/ThreadInboxCard.tsx': REASON,

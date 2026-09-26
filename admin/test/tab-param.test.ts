@@ -360,7 +360,8 @@ test('every tab host resolves its tab through the one hook', () => {
   const hosts: ReadonlyArray<readonly [string, string]> = [
     ['../src/pages/channels/useChannelTab.ts', 'tab'],
     ['../src/pages/AppDetailPage.tsx', 'tab'],
-    ['../src/pages/AppsPage.tsx', 'filter'],
+    ['../src/pages/AppsPage.tsx', 'tier'],
+    ['../src/components/features/apps/AppsCatalogue.tsx', 'filter'],
     ['../src/pages/SearchPage.tsx', 'mode'],
     ['../src/pages/ToolsPage.tsx', 'source'],
     ['../src/pages/admin/AutomationsPage.tsx', 'tab'],

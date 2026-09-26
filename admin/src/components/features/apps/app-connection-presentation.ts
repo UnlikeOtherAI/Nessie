@@ -1,4 +1,5 @@
 import type { AppConnectionStatus, AppConnectionSummaryRecord } from '@nessie/schemas'
+import { connectionStatusSentence, type StatusTone } from '../../../lib/status-sentences'
 
 export type AppConnectionRecoveryAction = 'reconnect' | 'refresh_capabilities'
 
@@ -39,23 +40,18 @@ export const connectionRecoveryActions = (
 
 export type ConnectionStatusPill = {
   label: string
-  tone: 'accent' | 'danger' | 'muted' | 'success' | 'warning'
+  /** The whole sentence, with the remedy — the pill's title. */
+  sentence: string
+  tone: StatusTone
 }
 
 /**
- * Outcome, not mechanism: a person reading "Needs reconnect" knows what to do,
- * where "token expired" only tells them what broke.
+ * Outcome, not mechanism, in the five words everything connected is said in
+ * (`lib/status-sentences.ts`): a person reading "Needs attention: sign in
+ * again" knows what to do, where "token expired" only tells them what broke.
  */
-const STATUS_PILLS: Record<AppConnectionStatus, ConnectionStatusPill> = {
-  connecting: { label: 'Connecting', tone: 'accent' },
-  connected: { label: 'Connected', tone: 'success' },
-  expired: { label: 'Needs reconnect', tone: 'warning' },
-  error: { label: 'Error', tone: 'danger' },
-  disabled: { label: 'Turned off', tone: 'muted' },
-}
-
 export const connectionStatusPill = (status: AppConnectionStatus): ConnectionStatusPill =>
-  STATUS_PILLS[status]
+  connectionStatusSentence(status)
 
 const MINUTE = 60_000
 const HOUR = 60 * MINUTE

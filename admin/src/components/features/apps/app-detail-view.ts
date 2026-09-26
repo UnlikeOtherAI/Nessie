@@ -8,22 +8,32 @@ import {
 import type { ConnectPhase } from '../../../facades/apps/connect-flow'
 
 /**
- * What the app detail page shows and in which tab.
+ * What the app page shows and in which tab
+ * (docs/plans/2026-09-26-admin-ux-overhaul.md §6.3): About (what it is and
+ * what it can do), Connect (for you, for a project or channel, for the
+ * company, in words), Accounts (who connected it), Agents with access, and —
+ * for an organisation's administrators — Manage (new capabilities to review,
+ * and the lock).
  *
- * The page is the member surface: connect, accounts, capabilities, and agents.
  * Health probes, failure counts, endpoints, and credentials are operational
  * facts that do not render here.
  */
 
 // ─── Tabs ───────────────────────────────────────────────────────────────────
 
-export type AppDetailTab = 'overview' | 'capabilities' | 'accounts' | 'agents'
+export type AppDetailTab = 'about' | 'connect' | 'accounts' | 'agents' | 'manage'
 
 export const APP_DETAIL_TAB_LABELS: Record<AppDetailTab, string> = {
-  overview: 'Overview',
-  capabilities: 'Capabilities',
-  accounts: 'Connected accounts',
+  about: 'About',
+  connect: 'Connect',
+  accounts: 'Accounts',
   agents: 'Agents with access',
+  manage: 'Manage',
+}
+
+/** Who is reading: an organisation owner or admin also gets Manage. */
+export type AppDetailViewer = {
+  administers: boolean
 }
 
 export type AppDetailTabModel = {
@@ -52,18 +62,18 @@ export const appCapabilityCount = (app: AppDetailRecord): number | null =>
   app.capabilities.tools.length > 0 ? app.capabilities.tools.length : app.toolCount
 
 /**
- * "Connected accounts" appears only once there is one. Before connecting, an
- * empty tab teaches a person that the app has no accounts — which they already
- * know, having not connected it.
+ * Accounts appears only once there is one. Before connecting, an empty tab
+ * teaches a person that the app has no accounts — which they already know,
+ * having not connected it; Connect is where they go instead. Manage is for the
+ * people who can act on it, and absent for everyone else.
  */
-export const appDetailTabs = (app: AppDetailRecord): AppDetailTabModel[] => {
+export const appDetailTabs = (
+  app: AppDetailRecord,
+  viewer: AppDetailViewer = { administers: false },
+): AppDetailTabModel[] => {
   const tabs: AppDetailTabModel[] = [
-    { count: null, id: 'overview', label: APP_DETAIL_TAB_LABELS.overview },
-    {
-      count: appCapabilityCount(app),
-      id: 'capabilities',
-      label: APP_DETAIL_TAB_LABELS.capabilities,
-    },
+    { count: null, id: 'about', label: APP_DETAIL_TAB_LABELS.about },
+    { count: null, id: 'connect', label: APP_DETAIL_TAB_LABELS.connect },
   ]
   if (appIsConnected(app)) {
     tabs.push({
@@ -77,13 +87,16 @@ export const appDetailTabs = (app: AppDetailRecord): AppDetailTabModel[] => {
     id: 'agents',
     label: APP_DETAIL_TAB_LABELS.agents,
   })
+  if (viewer.administers) {
+    tabs.push({ count: null, id: 'manage', label: APP_DETAIL_TAB_LABELS.manage })
+  }
   return tabs
 }
 
 /**
  * The tab ids this app actually offers, in strip order. It is what
  * `useTabParam` validates `?tab=` against, so an old bookmark to a tab the app
- * no longer has (Accounts after a disconnect) reads as Overview rather than
+ * no longer has (Accounts after a disconnect) reads as About rather than
  * painting a blank panel. Nothing else resolves a tab: one validator.
  */
 export const appDetailTabIds = (tabs: readonly AppDetailTabModel[]): readonly AppDetailTab[] =>
