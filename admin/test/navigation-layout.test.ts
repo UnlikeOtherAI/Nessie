@@ -28,7 +28,7 @@ test('the native shell decides by its named form factor, never by width alone', 
     deriveNavigationLayout({ ...native, narrow: true, tabletMin: false, largePhoneLandscape: false }),
     'single',
   )
-  // A Max-class iPhone in landscape gets adjacent columns while it lasts.
+  // An unfolded iPhone in landscape gets adjacent columns while it lasts.
   assert.equal(deriveNavigationLayout({ ...native, tabletMin: false, largePhoneLandscape: true }), 'split')
 })
 
