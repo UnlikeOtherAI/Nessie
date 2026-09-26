@@ -1,4 +1,22 @@
 {
+  "memberManagement": {
+      "closeNamed": "Close {{name}} members",
+      "title": "{{name}} members",
+      "count": "{{count}} members",
+      "count_one": "{{count}} member",
+      "count_few": "{{count}} members",
+      "count_many": "{{count}} members",
+      "count_other": "{{count}} members",
+      "searchPlaceholder": "Search members or agents…"
+    },
+    "avatarUpload": {
+      "replacePhoto": "Replace photo",
+      "uploadPhoto": "Upload photo",
+      "remove": "Remove",
+      "fileHint": "PNG or JPG. Square images work best.",
+      "removeBody": "This photo will be removed.",
+      "removeTitle": "Remove photo?"
+    },
   "close": "Close",
   "closeNamed": "Close {{name}}",
   "loading": "Loading…",

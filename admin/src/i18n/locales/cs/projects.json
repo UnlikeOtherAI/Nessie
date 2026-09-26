@@ -1,4 +1,46 @@
 {
+  "createDialog": {
+      "title": "Vytvořit projekt",
+      "name": "Název",
+      "namePlaceholder": "např. uvedeni-produktu",
+      "visibility": "Viditelnost",
+      "public": "Veřejný",
+      "protected": "Chráněný",
+      "publicDescription": "Kdokoli v organizaci může projekt najít a otevřít.",
+      "protectedDescription": "Projekt je označen zámkem. Lidé mimo něj vidí jen jeho název a členy; přidat je může některý ze členů.",
+      "error": "Projekt se nepodařilo vytvořit.",
+      "create": "Vytvořit projekt"
+    },
+    "editDialog": {
+      "title": "Upravit projekt",
+      "name": "Název",
+      "description": "Popis",
+      "descriptionPlaceholder": "K čemu tento projekt slouží?",
+      "descriptionHint": "Popis, název i členy projektu vidí všichni v organizaci.",
+      "picture": "Obrázek projektu",
+      "pictureHint": "Vyberte emoji nebo oříznutou fotografii.",
+      "changeEmoji": "Změnit emoji",
+      "chooseEmoji": "Vybrat emoji",
+      "removeEmoji": "Odebrat emoji",
+      "cropperDescription": "Tažením obrázek posuňte, kolečkem nebo posuvníkem jej přibližte. Zaoblený čtverec bude fotografií projektu.",
+      "cropperTitle": "Upravit fotografii projektu",
+      "fileHint": "PNG nebo JPG. Nejlépe fungují čtvercové obrázky.",
+      "photoHint": "Nahráním fotografie nahradíte vybrané emoji.",
+      "replacePhoto": "Nahradit fotografii",
+      "usePhoto": "Použít fotografii",
+      "photo": "Fotografie",
+      "uploadPhoto": "Nahrát fotografii",
+      "uploadFailed": "Fotografii projektu se nepodařilo nahrát",
+      "saveFailed": "Projekt se nepodařilo aktualizovat",
+      "saveChanges": "Uložit změny"
+    },
+    "membersDialog": {
+      "changeFailed": "Změnu se nepodařilo provést.",
+      "inProject": "V tomto projektu",
+      "remove": "Odebrat z projektu",
+      "add": "Přidat do projektu",
+      "noMatches": "Vašemu hledání neodpovídá žádný člen."
+    },
   "boardDirectory": {
     "empty": "Zatím tu nejsou žádné nástěnky.",
     "notDefault": "Není výchozí",

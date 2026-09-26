@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   useAddProjectMember,
   useProjectMembers,
@@ -28,6 +29,7 @@ type ProjectMembersDialogProps = {
 }
 
 export const ProjectMembersDialog = ({ project, canManage, onClose }: ProjectMembersDialogProps) => {
+  const { t } = useTranslation('projects')
   const { me } = useAuthSession()
   const { data: members = [] } = useProjectMembers(project.id)
   const { data: users = [] } = useUsers()
@@ -59,20 +61,20 @@ export const ProjectMembersDialog = ({ project, canManage, onClose }: ProjectMem
     >
       {mutationError ? (
         <div className="px-3 py-2 text-sm text-[color:var(--danger-text)]" role="alert">
-          {mutationError instanceof Error ? mutationError.message : 'That change could not be made.'}
+          {mutationError instanceof Error ? mutationError.message : t('membersDialog.changeFailed')}
         </div>
       ) : null}
 
       {filteredUsers.length > 0 ? (
         <div>
-          <div className={sectionHeadingClass}>In this project</div>
+          <div className={sectionHeadingClass}>{t('membersDialog.inProject')}</div>
           {filteredUsers.map((user) => (
             <CurrentUserRow
               canRemove={canManage}
               currentUserId={me?.user.id ?? ''}
               key={user.id}
               onRemove={(userId) => removeMember.mutate({ projectId: project.id, userId })}
-              removeLabel="Remove from project"
+              removeLabel={t('membersDialog.remove')}
               removePending={removeMember.isPending}
               user={user}
             />
@@ -82,7 +84,7 @@ export const ProjectMembersDialog = ({ project, canManage, onClose }: ProjectMem
 
       {hasAvailable ? (
         <div className="mt-2">
-          <div className={sectionHeadingClass}>Add to project</div>
+          <div className={sectionHeadingClass}>{t('membersDialog.add')}</div>
           {availableUsers.map((user) => (
             <AvailableUserRow
               addPending={addMember.isPending}
@@ -96,7 +98,7 @@ export const ProjectMembersDialog = ({ project, canManage, onClose }: ProjectMem
 
       {filteredUsers.length === 0 && !hasAvailable ? (
         <div className="px-3 py-6 text-center text-sm text-[color:var(--tx3)]">
-          No members match your search.
+          {t('membersDialog.noMatches')}
         </div>
       ) : null}
     </MemberManagementPopup>
