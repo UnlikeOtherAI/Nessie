@@ -263,5 +263,296 @@
     "editWarning": "Saving pauses {{author}}’s machine access until they re-confirm.",
     "savedPaused": "Saved. {{author}}’s machine access is paused until they confirm it again; tickets being worked wait for it.",
     "savedLive": "Saved. Machine access stays on: lowering a limit needs no new confirmation."
+  },
+  "ticket": {
+    "board": "Board",
+    "noBoard": "This channel’s project has no board yet",
+    "startWorkHint": "A person who can edit the board moving a ticket into one of these starts work. A move by an agent, an API token or a connected board never does.",
+    "startWorkTitle": "Start work when a ticket enters",
+    "endsWorkCannotStart": "Ends the work, so it cannot start it",
+    "noStartColumn": "No column picked: this trigger only follows work, and starts none.",
+    "assignSwitch": "Assign the ticket to the agent when work starts",
+    "assignDescription": "Assign an unassigned ticket to the agent when work starts",
+    "wakeHint": "Only while its work is live, and only for changes a person who can edit the board makes.",
+    "wakeTitle": "Wake the agent on",
+    "sourceEventsDescription": "A change made on the connected board itself never starts or resumes work. With this on it can wake work that is already live, and its text reaches the agent marked as untrusted.",
+    "sourceEvents": "Also wake on a connected board’s own changes",
+    "mirroredBoards": "This board mirrors {{providers}}. A ticket moved there never starts work here; only a person moving it on this board does.",
+    "endWorkHint": "The platform ends the work in the same step as the move, whoever made it.",
+    "endWorkTitle": "Work ends when a ticket enters",
+    "anyTodoColumn": "Any To do column",
+    "anyDoneColumn": "Any Done column",
+    "limitsTitle": "Limits",
+    "wakesPerTicket": "Wakes per ticket",
+    "startsPerDay": "Tickets started per day",
+    "limitsHelp": "When a ticket uses its wakes the work stops; a person restarts it by moving the ticket out of and back into a start-work column.",
+    "waitingMachineHours": "Hours to wait for an offline machine",
+    "waitingMachineHelp": "Work whose machine goes offline pauses until it reconnects. After this many hours it is queued for another machine of its machine access, where a new coding session starts.",
+    "quietWakeHint": "A safety net for work nothing else will wake: CI finishing, say, when the agent forgot to set a reminder.",
+    "quietWakeTitle": "Quiet wake",
+    "quietWakeSwitch": "Wake the agent when its work has gone quiet",
+    "quietMinutes": "Minutes of quiet",
+    "quietWakeOnHelp": "Live work with no reminder set, no question waiting for an answer and no wake for this long is woken to check where it stands. Each quiet wake counts as one of the ticket’s wakes.",
+    "quietWakeOffHelp": "Off: work the agent forgets to check on waits until a person changes the ticket.",
+    "categories": {
+      "todo": "To do",
+      "in_progress": "In progress",
+      "review": "Review",
+      "done": "Done"
+    },
+    "followKinds": {
+      "comment": "A comment",
+      "description": "An edited description",
+      "moved": "A move to another column",
+      "thread_message": "A message in its work thread",
+      "document": "An edit to one of its documents",
+      "priority": "A changed priority",
+      "labels": "Changed labels",
+      "assignee": "A changed assignee"
+    },
+    "instructions": {
+      "hint": "Every wake shows the first section, then the one that matches why the agent woke.",
+      "title": "Instructions",
+      "moreSections": "More sections",
+      "fillExamples": "Fill empty sections with the example",
+      "labels": {
+        "general": "Every wake",
+        "onPickup": "When work starts",
+        "onTicketChanged": "When the ticket changes",
+        "onReminder": "When a reminder fires",
+        "onSessionTurnEnded": "When a coding session ends a turn",
+        "onQueued": "When the ticket waits"
+      },
+      "hints": {
+        "general": "What the agent does with every ticket. Every wake shows it first.",
+        "onPickup": "Added when a person starts work on a ticket.",
+        "onTicketChanged": "Added for a comment, an edit, a move or a message in the work thread.",
+        "onReminder": "Added when a reminder the agent set fires, or when it is woken because nothing else was scheduled.",
+        "onSessionTurnEnded": "Added when a coding session working the ticket ends a turn.",
+        "onQueued": "Added when the ticket has to wait its turn."
+      },
+      "examples": {
+        "general": "Read the ticket, its comments and its documents. Keep the ticket up to date with short comments.",
+        "onPickup": "Comment a plan on the ticket. If something is unclear, ask in a comment and wait for an answer.",
+        "onTicketChanged": "Read what changed. If it changes the plan, say how in a comment."
+      }
+    },
+    "errors": {
+      "board": "Choose the board whose tickets this trigger works.",
+      "instructions": "Say what the agent does with every ticket; every wake shows it first.",
+      "limits": "Each limit is a whole number from 1 to {{max}}.",
+      "quietWake": "The quiet wake is a whole number of minutes from {{min}} to {{max}}, or off.",
+      "waitingMachine": "Waiting for an offline machine is a whole number of hours from {{min}} to {{max}}."
+    },
+    "facts": {
+      "configNeedsAttention": "This trigger’s configuration needs attention.",
+      "removedColumn": "a removed column",
+      "startsWork": "Starts work",
+      "starts": "When a person moves a ticket into {{columns}}",
+      "startsAndAssigns": "When a person moves a ticket into {{columns}}, assigning it to the agent if nobody has it",
+      "neverStarts": "Never: this trigger only follows work",
+      "wakesOn": "Wakes on",
+      "nothing": "nothing",
+      "connectedBoard": "Connected board",
+      "connectedBoardWake": "Its own changes wake live work too, marked untrusted",
+      "endsWork": "Ends work",
+      "ends": "When a ticket enters {{columns}}",
+      "never": "Never",
+      "offlineMachine": "Offline machine",
+      "waitingOneHour": "Work waits {{count}} hour for its machine to reconnect, then moves to another",
+      "waitingHours": "Work waits {{count}} hours for its machine to reconnect, then moves to another",
+      "off": "Off",
+      "quietAfter": "After {{count}} minutes with nothing scheduled — no reminder, no question waiting for an answer",
+      "unavailableBoard": "Board name unavailable"
+    },
+    "delivery": {
+      "skipped": {
+        "agent_origin": "Moved by an agent; a person with board access can start the work.",
+        "token_origin": "Changed through an API credential; a person with board access can start the work.",
+        "source_origin": "Changed on the connected board; a person with board access can start the work.",
+        "system_origin": "Changed by Nessie itself, so work did not start.",
+        "not_board_editor": "Changed by someone without board edit access, so work did not start.",
+        "own_agent_event": "The agent moved its own ticket, so it was not woken.",
+        "already_in_pickup_column": "The ticket was already in a start-work column, so nothing started.",
+        "priority_while_queued": "The ticket is queued; its new priority only reorders the queue.",
+        "config_invalid": "This trigger’s configuration names no board or no longer parses.",
+        "no_longer_applies": "By the time this was retried, it no longer started or woke work.",
+        "limit_wakes": "The ticket used all its allowed wakes, so work stopped. Move it out of and back into a start-work column to continue.",
+        "limit_starts": "This trigger already started as many tickets today as allowed. Move the ticket out of and back into a start-work column to try later.",
+        "left_pickup_column": "The ticket had left the start-work column, so work did not start or resume.",
+        "work_ended": "This ticket’s work ended, so the message woke nobody. Move it into a start-work column to start again.",
+        "not_followed": "This trigger does not read work-thread messages, so the message woke nobody. Comment on the ticket instead.",
+        "trigger_disabled": "This ticket’s trigger is off, so the message woke nobody.",
+        "trigger_failed": "This trigger could not start work and was switched off. Its owner can see why and fix it on the Triggers page.",
+        "machine_offline": "The machine working this ticket is offline, so the agent was not woken. Work resumes when it reconnects.",
+        "limit_hours": "The ticket used all the hours allowed by machine access, so work stopped. Move it out of and back into a start-work column to continue.",
+        "limit_cost": "The ticket used its machine-access budget, so work stopped. Move it out of and back into a start-work column to continue."
+      },
+      "reentry": {
+        "agent_origin": "Moved back by an agent, so work did not resume. A person with board access can resume it.",
+        "token_origin": "Moved back through an API credential, so work did not resume. A person with board access can resume it.",
+        "source_origin": "Moved back on the connected board, so work did not resume. A person with board access can resume it.",
+        "system_origin": "Moved back by Nessie itself, so work did not resume.",
+        "not_board_editor": "Moved back by someone without board edit access, so work did not resume."
+      },
+      "wakeReasons": {
+        "pickup": "work started",
+        "dequeued": "its turn came",
+        "queued": "queued",
+        "ticket_commented": "a comment",
+        "ticket_description_changed": "an edited description",
+        "ticket_priority_changed": "a changed priority",
+        "ticket_labels_changed": "changed labels",
+        "ticket_assignee_changed": "a changed assignee",
+        "ticket_moved": "a move",
+        "thread_message": "a message in its work thread",
+        "document_changed": "an edited document",
+        "session_turn_ended": "a coding session’s turn ended",
+        "session_interrupted": "a coding session was interrupted",
+        "session_failed": "a coding session failed",
+        "session_closed": "a coding session closed",
+        "reminder": "a reminder",
+        "quiet": "nothing else was scheduled",
+        "machine_back_online": "the machine came back online"
+      },
+      "machineRefusal": {
+        "policy_not_live": "Ran without a machine: the machine access for this trigger is no longer active.",
+        "terms_changed": "Ran without a machine: the trigger or machine setup changed after access was confirmed.",
+        "author_unavailable": "Ran without a machine: its owner could not be confirmed as able to provide these machines.",
+        "machine_unavailable": "Ran without a machine: the machine was offline or no longer offers coding tools.",
+        "channel_unavailable": "Ran without a machine: the work thread is no longer in a public project channel the agent can access.",
+        "not_this_work": "Ran without a machine: the run was not answering this ticket’s wake.",
+        "limit_reached": "Ran without a machine: the ticket’s work reached a limit.",
+        "ticket_not_in_flow": "Ran without a machine: the ticket left the trigger’s board or entered a column that ends its work.",
+        "bind_failed": "Ran without a machine: the machine could not be reached this turn."
+      },
+      "sessionSkip": {
+        "waiting_for_input": "The coding session ended its turn, but it had already read the ticket, closed, or left it, or the work was inactive.",
+        "interrupted": "The coding session was interrupted, but it had already closed or left the ticket, or the work was inactive.",
+        "failed": "The coding session failed, but it had already closed or left the ticket, or the work was inactive.",
+        "closed": "The coding session closed, but it had closed itself, moved to another machine, or the work was inactive."
+      },
+      "pickup": "Started work on the ticket.",
+      "reentryWake": "The ticket returned to a start-work column and its work resumed.",
+      "end": "The ticket entered an end column; its work ended and the agent was told.",
+      "follow": "Woke the agent: {{reason}}{{untrusted}}.",
+      "aChange": "a change",
+      "untrusted": ", marked untrusted"
+    }
+  },
+  "document": {
+    "space": "Space",
+    "noSpace": "This channel’s project has no document space yet",
+    "spaceAudienceHelp": "Every reader of the channel must be able to read a watched space, so only a project- or organization-wide space can be chosen.",
+    "folder": "Folder",
+    "wholeSpace": "The whole space",
+    "folderHelp": "Only pages inside this folder, at any depth.",
+    "pages": "Pages",
+    "everyPageFolder": "Every page in the folder",
+    "everyPageSpace": "Every page in the space",
+    "unlistedPage": "A page not listed here",
+    "pagesHelp": "Leave empty to watch every page. Up to {{max}}; for more, watch their folder.",
+    "watchLabel": "Watch the label “{{label}}”",
+    "labels": "Labels",
+    "anyLabel": "Any label",
+    "labelsHelp": "Only pages carrying at least one of these labels.",
+    "spreadsheetHint": "A spreadsheet never wakes it: its saves are live cell edits.",
+    "wakeTitle": "Wake the agent on",
+    "kinds": {
+      "document": {
+        "label": "Documents",
+        "description": "Rich-text pages written in Nessie"
+      },
+      "file": {
+        "label": "Files",
+        "description": "Markdown and other uploaded files"
+      },
+      "both": "documents and files"
+    },
+    "fireOnLabel": "Wake it on",
+    "fireOn": {
+      "save": "Every save",
+      "publish": "A publish"
+    },
+    "fireOnHint": {
+      "save": "Every saved version wakes it. A save here is deliberate: documents are not co-edited live.",
+      "publish": "Only a newly published version wakes it; saving a draft does not."
+    },
+    "includeAgentEdits": "Also wake on another agent’s saves",
+    "includeAgentEditsHelp": "Its own saves never wake it, so it cannot loop on its own edits.",
+    "quietWindow": "Quiet window (seconds)",
+    "quietHelp": "{{window}} after the first save. Every save inside it wakes the agent once, with the whole change.",
+    "instructions": "Instructions",
+    "instructionsExample": "Read what changed with kb_page_diff. If it changes what the team agreed, say how in the document’s thread and suggest what to update.",
+    "instructionsHelp": "What the agent does when a watched document changes. Every wake shows it; the agent reads the change itself, and nothing of the document is in the wake.",
+    "duration": {
+      "seconds": "{{count}} s",
+      "minutes": "{{count}} min",
+      "hours": "{{count}} h"
+    },
+    "scope": {
+      "pageOne": "{{count}} chosen page",
+      "pageMany": "{{count}} chosen pages",
+      "folder": "a folder’s {{kinds}}",
+      "space": "a space’s {{kinds}}"
+    },
+    "summary": {
+      "labels": " labeled {{labels}}",
+      "review": "Reviews changes to {{scope}} after each {{action}}, once it has been quiet for {{quiet}}.",
+      "reviewWithLabels": "Reviews changes to {{scope}}{{labels}} after each {{action}}, once it has been quiet for {{quiet}}."
+    },
+    "delivery": {
+      "version": "v{{version}}",
+      "versionRange": "v{{from}} → v{{to}}",
+      "coalesced": " ({{count}} saves)",
+      "ticketWork": "Woke the ticket’s work to review {{versions}}{{saves}}.",
+      "agentReview": "Woke the agent to review {{versions}}{{saves}} in the document’s thread.",
+      "skipped": {
+        "agent_edits_only": "Only agents saved this document, so nobody was woken.",
+        "out_of_scope": "The document left the watched scope before the quiet window ended, so nobody was woken.",
+        "page_gone": "The document was deleted before the quiet window ended, so nobody was woken.",
+        "access_lost": "The agent lost access to the document space, or it became too narrow for the channel, so the trigger was paused.",
+        "page_not_readable": "The agent can’t read this document, so it wasn’t reviewed. The trigger will keep watching the rest.",
+        "wake_limit": "This document reached its daily wake limit, so its next review will include this change and everything since.",
+        "config_invalid": "This trigger’s configuration no longer parses, so it matches nothing.",
+        "no_longer_applies": "By the time this was retried, it no longer woke anyone."
+      }
+    },
+    "facts": {
+      "configNeedsAttention": "This trigger’s configuration needs attention.",
+      "watches": "Watches",
+      "unreadablePage": "a page you cannot open",
+      "removedPage": "a removed page",
+      "unreadableSpace": "A space you cannot open",
+      "labelFilter": "Only pages labeled {{labels}}",
+      "watchSummary": "{{kinds}}; never a spreadsheet",
+      "wakesAgent": "Wakes the agent",
+      "wakeSummary": "{{window}} after the first {{action}}, once for every change in that window",
+      "agentEdits": "Agent edits",
+      "otherAgentEdits": "Another agent’s saves wake it too; its own never do",
+      "peopleEdits": "Only people’s saves wake it"
+    },
+    "errors": {
+      "kinds": "Pick what wakes the agent: documents, files or both.",
+      "pageLimit": "Pick at most {{max}} pages, or watch their folder.",
+      "labelLimit": "Pick at most {{max}} labels.",
+      "quietWindow": "The quiet window is a whole number of seconds from {{min}} to {{max}}.",
+      "instructions": "Say what the agent does with an edited document; every wake shows it."
+    },
+    "spaceRestriction": {
+      "restricted": "holds restricted documents",
+      "agentOwned": "is an agent’s own space",
+      "visibility": "is readable by its {{audience}} only"
+    },
+    "visibility": {
+      "owner": "owner",
+      "project": "project members",
+      "organization": "organization members",
+      "private": "owner"
+    },
+    "action": {
+      "save": "save",
+      "publish": "publication"
+    }
   }
 }

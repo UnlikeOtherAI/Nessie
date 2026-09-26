@@ -181,11 +181,11 @@ test('a document trigger reads as what it watches, and each delivery says what i
     getDocumentTriggerSummary({
       spaceId: SPACE, folderPageId: SPECS, kinds: ['document', 'file'], fireOn: 'save', quietSeconds: 180,
     }),
-    'Reviews each save of a folder’s documents and files, after 3 min quiet',
+    'Reviews changes to a folder’s documents and files after each save, once it has been quiet for 3 min.',
   )
   assert.equal(
     getDocumentTriggerSummary({ spaceId: SPACE, pageIds: [PLAN], labels: ['spec'], fireOn: 'publish', quietSeconds: 60 }),
-    'Reviews each publish of 1 chosen page labelled spec, after 1 min quiet',
+    'Reviews changes to 1 chosen page labelled spec after each publication, once it has been quiet for 1 min.',
   )
   assert.equal(getDocumentTriggerSummary({}), 'Configuration needs attention')
 
@@ -204,7 +204,7 @@ test('a document trigger reads as what it watches, and each delivery says what i
   )
   assert.match(
     documentDeliveryLine({ ...base, authorKinds: [], outcome: 'skipped', skipReason: 'agent_edits_only' }) ?? '',
-    /^Only agents saved this document — .* so nobody was woken\.$/,
+    /^Only agents saved this document, so nobody was woken\.$/,
   )
   assert.equal(documentDeliveryLine({ prompt: 'webhook payload' }), null, 'any other trigger keeps its raw payload')
 })
