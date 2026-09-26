@@ -31,7 +31,7 @@ const describeRates = (profile: PricingProfile): string =>
   ].join(', ') + ' per million tokens'
 
 const modelName = (profile: PricingProfile) => (
-  <span className="font-mono text-xs">
+  <span className="break-words font-mono text-xs">
     {profile.provider} · {profile.modelPattern === '*' ? 'every model' : profile.modelPattern}
   </span>
 )
@@ -97,9 +97,16 @@ export const ModelPricingPage = () => {
         </>
       ),
     },
-    { align: 'right', header: 'Input', key: 'input', render: (row) => rate(row.inputPerMillion), secondary: true },
-    { align: 'right', header: 'Output', key: 'output', render: (row) => rate(row.outputPerMillion), secondary: true },
-    { align: 'right', header: 'Cached input', key: 'cached', render: (row) => rate(row.cacheReadPerMillion), secondary: true },
+    { align: 'right', header: 'Input', key: 'input', render: (row) => rate(row.inputPerMillion), secondary: true, width: '7rem' },
+    { align: 'right', header: 'Output', key: 'output', render: (row) => rate(row.outputPerMillion), secondary: true, width: '7rem' },
+    {
+      align: 'right',
+      header: 'Cached input',
+      key: 'cached',
+      render: (row) => rate(row.cacheReadPerMillion),
+      secondary: true,
+      width: '9rem',
+    },
     {
       align: 'right',
       header: '',
@@ -109,7 +116,7 @@ export const ModelPricingPage = () => {
           Set your own
         </button>
       ),
-      width: '1px',
+      width: '10rem',
     },
   ]
 
@@ -182,6 +189,7 @@ export const ModelPricingPage = () => {
                     empty="The model service has not published prices for your models yet."
                     expandable={false}
                     label="Published prices"
+                    layout="fixed"
                     rowKey={(row) => row.profileId}
                     rows={published}
                   />

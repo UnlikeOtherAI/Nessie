@@ -65,7 +65,9 @@ const OUTCOME_LABEL: Record<string, string> = {
 
 const FILE_OPERATION_LABEL: Record<string, string> = { download: 'Downloads', upload: 'Uploads' }
 
-const keyCell = (key: string) => <span className="font-mono text-xs">{key}</span>
+// A run or conversation id has no break in it; it may break anywhere rather
+// than push its fixed-width column wider.
+const keyCell = (key: string) => <span className="break-words font-mono text-xs">{key}</span>
 
 // On a phone DataTable drops the columns marked `secondary`; what they said
 // moves under the row's first cell, so a narrow screen loses no figure.
@@ -89,10 +91,10 @@ export const TokenTelemetrySection = ({ enabled }: { enabled: boolean }) => {
         </>
       ),
     },
-    { align: 'right', header: 'Input', key: 'input', render: (row) => formatTokens(row.inputTokens), secondary: true },
-    { align: 'right', header: 'Output', key: 'output', render: (row) => formatTokens(row.outputTokens), secondary: true },
-    { align: 'right', header: 'Tokens', key: 'tokens', render: (row) => formatTokens(row.totalTokens), secondary: true },
-    { align: 'right', header: 'Estimated cost', key: 'cost', render: formatEstimate },
+    { align: 'right', header: 'Input', key: 'input', render: (row) => formatTokens(row.inputTokens), secondary: true, width: '8rem' },
+    { align: 'right', header: 'Output', key: 'output', render: (row) => formatTokens(row.outputTokens), secondary: true, width: '8rem' },
+    { align: 'right', header: 'Tokens', key: 'tokens', render: (row) => formatTokens(row.totalTokens), secondary: true, width: '8rem' },
+    { align: 'right', header: 'Estimated cost', key: 'cost', render: formatEstimate, width: '10rem' },
   ]
 
   return (
@@ -125,6 +127,7 @@ export const TokenTelemetrySection = ({ enabled }: { enabled: boolean }) => {
               empty="No tokens recorded yet."
               expandable={false}
               label="Tokens"
+              layout="fixed"
               rowKey={(row) => row.key}
               rows={data.breakdowns}
             />
@@ -148,9 +151,9 @@ export const OutcomeTelemetrySection = ({ enabled }: { enabled: boolean }) => {
         </>
       ),
     },
-    { align: 'right', header: 'Runs', key: 'runs', render: (row) => formatTokens(row.runCount), secondary: true },
-    { align: 'right', header: 'Tokens', key: 'tokens', render: (row) => formatTokens(row.totalTokens), secondary: true },
-    { align: 'right', header: 'Estimated cost', key: 'cost', render: (row) => formatUsd(row.estimatedCost) },
+    { align: 'right', header: 'Runs', key: 'runs', render: (row) => formatTokens(row.runCount), secondary: true, width: '6rem' },
+    { align: 'right', header: 'Tokens', key: 'tokens', render: (row) => formatTokens(row.totalTokens), secondary: true, width: '8rem' },
+    { align: 'right', header: 'Estimated cost', key: 'cost', render: (row) => formatUsd(row.estimatedCost), width: '10rem' },
   ]
   return (
     <Section description="What runs spent, by how they ended — so spend on failed runs is visible." title="Spend by run outcome">
@@ -161,6 +164,7 @@ export const OutcomeTelemetrySection = ({ enabled }: { enabled: boolean }) => {
             empty="No runs recorded yet."
             expandable={false}
             label="Spend by run outcome"
+            layout="fixed"
             rowKey={(row) => row.outcome}
             rows={outcomes.data?.outcomes ?? []}
           />
@@ -220,8 +224,8 @@ export const ConnectorTelemetrySection = ({ enabled }: { enabled: boolean }) => 
         </>
       ),
     },
-    { align: 'right', header: 'Calls', key: 'calls', render: (row) => formatTokens(row.calls), secondary: true },
-    { align: 'right', header: 'Estimated cost', key: 'cost', render: (row) => formatUsd(row.cost) },
+    { align: 'right', header: 'Calls', key: 'calls', render: (row) => formatTokens(row.calls), secondary: true, width: '6rem' },
+    { align: 'right', header: 'Estimated cost', key: 'cost', render: (row) => formatUsd(row.cost), width: '10rem' },
   ]
   return (
     <Section description="Calls agents made to connected services and tools." title="Connections">
@@ -238,6 +242,7 @@ export const ConnectorTelemetrySection = ({ enabled }: { enabled: boolean }) => 
               empty="No calls recorded yet."
               expandable={false}
               label="Connection calls"
+              layout="fixed"
               rowKey={(row) => row.key}
               rows={data.breakdowns}
             />

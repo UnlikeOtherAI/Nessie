@@ -21,7 +21,10 @@ const TableFrame = ({ children }: { children: React.ReactNode }) => (
     expandable={false}
     label="Status table"
   >
-    <table className="admin-table w-full border-collapse">{children}</table>
+    {/* `data-layout="fixed"` lifts the shared viewport's 10rem floor on every
+        cell (styles.css), which held the 36px icon column at 160px and left
+        the icon stranded far from its label. */}
+    <table className="admin-table w-full border-collapse" data-layout="fixed">{children}</table>
   </ExpandableTable>
 )
 
@@ -30,17 +33,12 @@ const headerClass = [
   'tracking-[0.12em] text-[color:var(--tx3)]',
 ].join(' ')
 
-// One header cell per column, each with its body cell's width: a heading
-// spanning the icon and the label gave the browser no width for the icon
-// column, which then took a share of the spare width and pushed the label
-// away from its icon.
 const HeaderRow = () => (
   <thead>
     <tr className="border-b border-[color:var(--sep)]">
-      <th className="w-9 py-2 pl-4 pr-0" scope="col"><span className="sr-only">Icon</span></th>
-      <th className={headerClass} scope="col">Status</th>
-      <th className={`${headerClass} hidden w-28 md:table-cell`} scope="col">Schedules</th>
-      <th className={`${headerClass} w-9`} scope="col"><span className="sr-only">Open</span></th>
+      <th className={`${headerClass} pl-4`} colSpan={2} scope="col">Status</th>
+      <th className={`${headerClass} hidden md:table-cell`} scope="col">Schedules</th>
+      <th className={headerClass} scope="col"><span className="sr-only">Open</span></th>
     </tr>
   </thead>
 )

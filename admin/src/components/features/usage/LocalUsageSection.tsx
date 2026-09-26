@@ -117,12 +117,14 @@ export const LocalUsageSection = ({ enabled }: { enabled: boolean }) => {
       key: 'tokens',
       render: (row) => formatTokens(row.totalTokens),
       secondary: true,
+      width: '8rem',
     },
     {
       align: 'right',
       header: 'Estimated cost',
       key: 'cost',
       render: formatEstimate,
+      width: '10rem',
     },
   ]
 
@@ -179,6 +181,9 @@ export const LocalUsageSection = ({ enabled }: { enabled: boolean }) => {
               empty={`Nothing was used ${PERIOD_PHRASE[period]} yet.`}
               expandable={false}
               label="Usage"
+              // Fixed widths for the figures: the name takes the rest and
+              // wraps, where an auto table grew past a phone's width.
+              layout="fixed"
               rowKey={rowKey}
               rows={data.rows}
             />
