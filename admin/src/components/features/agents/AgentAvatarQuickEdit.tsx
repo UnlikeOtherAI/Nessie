@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { DragEvent } from 'react'
 import type { AgentRecord } from '../../../lib/api-client'
 import {
@@ -64,6 +65,7 @@ export const AgentAvatarQuickEdit = ({
   canEdit,
   size = 'lg',
 }: AgentAvatarQuickEditProps) => {
+  const { t } = useTranslation('agents')
   const { token } = useAuthSession()
   const fileInputRef = useRef<HTMLInputElement | null>(null)
   const [open, setOpen] = useState(false)
@@ -108,7 +110,7 @@ export const AgentAvatarQuickEdit = ({
     avatarChanges.clearError()
     if (!file) return
     if (!isImageFile(file)) {
-      setFileError('Choose an image file to use as this avatar.')
+      setFileError(t('avatar.chooseImage'))
       return
     }
     setSelectedFile(file)
@@ -131,7 +133,7 @@ export const AgentAvatarQuickEdit = ({
         })
       } catch (styleError) {
         setFileError(
-          styleError instanceof Error ? styleError.message : 'Failed to save the style',
+          styleError instanceof Error ? styleError.message : t('avatar.saveStyleFailed'),
         )
         return
       }
@@ -165,14 +167,14 @@ export const AgentAvatarQuickEdit = ({
         <AgentAvatar agent={agent} size={size} token={token} />
         {canEdit ? (
           <button
-            aria-label={`Edit ${agent.name} avatar`}
+            aria-label={t('avatar.editNamed', { name: agent.name })}
             className="absolute -bottom-1 -right-1 grid h-7 w-7 place-items-center rounded-full border-2 border-[color:var(--sb)] bg-[color:var(--accent)] text-[color:var(--on-accent)] shadow-sm transition hover:brightness-95 focus:outline-none focus:ring-2 focus:ring-[color:var(--accent)] focus:ring-offset-2 focus:ring-offset-[color:var(--main)]"
             onClick={() => {
               setFileError(null)
               avatarChanges.clearError()
               setOpen(true)
             }}
-            title="Change avatar"
+            title={t('avatar.change')}
             type="button"
           >
             <PencilIcon />
@@ -180,7 +182,7 @@ export const AgentAvatarQuickEdit = ({
         ) : null}
       </div>
 
-      <Dialog onClose={close} open={open} title={`${agent.name} avatar`}>
+      <Dialog onClose={close} open={open} title={t('avatar.namedTitle', { name: agent.name })}>
         <div className="flex flex-col items-center gap-4 pt-2">
           <div
             className="ring-1 ring-[color:var(--sep)]"
@@ -199,7 +201,7 @@ export const AgentAvatarQuickEdit = ({
                 onClick={() => setGenerated(null)}
                 type="button"
               >
-                Discard
+                {t('avatar.discard')}
               </button>
               <button
                 className="admin-button admin-button-primary flex-1"
@@ -207,7 +209,7 @@ export const AgentAvatarQuickEdit = ({
                 onClick={() => void handleUseGenerated()}
                 type="button"
               >
-                {avatarChanges.isReplacing ? 'Saving…' : 'Use this'}
+                {avatarChanges.isReplacing ? t('avatar.saving') : t('avatar.useThis')}
               </button>
             </div>
           ) : (
@@ -215,23 +217,22 @@ export const AgentAvatarQuickEdit = ({
               <ScopedSettingGate setting={styleSetting}>
                 <label className="block space-y-1">
                   <span className="text-sm font-medium text-[color:var(--tx2)]">
-                    Portrait style
+                    {t('avatar.style')}
                   </span>
                   <input
                     className="admin-input w-full"
                     onChange={(event) => setStyle(event.target.value)}
-                    placeholder="Cartoon, photographic, flat illustration…"
+                    placeholder={t('avatar.stylePlaceholder')}
                     type="text"
                     value={style}
                   />
                   <span className="block text-xs text-[color:var(--tx3)]">
-                    Saved when you generate, and used for every agent portrait after
-                    that — here and in the Agent Designer.
+                    {t('avatar.styleHelp')}
                   </span>
                 </label>
               </ScopedSettingGate>
               <input
-                aria-label="Describe the avatar"
+                aria-label={t('avatar.describe')}
                 className="admin-input w-full"
                 onChange={(event) => setPrompt(event.target.value)}
                 onKeyDown={(event) => {
@@ -240,7 +241,7 @@ export const AgentAvatarQuickEdit = ({
                     void handleGenerate()
                   }
                 }}
-                placeholder="Anything specific to this one picture (optional)"
+                placeholder={t('avatar.promptPlaceholder')}
                 type="text"
                 value={prompt}
               />
@@ -252,10 +253,10 @@ export const AgentAvatarQuickEdit = ({
                   type="button"
                 >
                   <SparkleIcon />
-                  {avatarChanges.isGenerating ? 'Generating…' : 'Generate with AI'}
+                  {avatarChanges.isGenerating ? t('avatar.generating') : t('avatar.generate')}
                 </button>
                 <button
-                  aria-label="Upload image"
+                  aria-label={t('avatar.uploadImage')}
                   className="admin-button admin-button-secondary gap-1.5"
                   disabled={avatarChanges.busy}
                   onClick={() => fileInputRef.current?.click()}
@@ -267,7 +268,7 @@ export const AgentAvatarQuickEdit = ({
                   type="button"
                 >
                   <UploadIcon />
-                  Upload
+                  {t('avatar.upload')}
                 </button>
               </div>
             </div>
@@ -284,7 +285,7 @@ export const AgentAvatarQuickEdit = ({
               onClick={() => setRemoveConfirmOpen(true)}
               type="button"
             >
-              Remove image
+              {t('avatar.removeImage')}
             </button>
           </div>
         ) : null}
@@ -302,27 +303,27 @@ export const AgentAvatarQuickEdit = ({
 
         <ConfirmDialog
           blocking
-          body="This removes the agent's custom avatar. This can't be undone."
-          confirmLabel="Remove image"
+          body={t('avatar.removeWarning')}
+          confirmLabel={t('avatar.removeImage')}
           destructive
           onCancel={() => setRemoveConfirmOpen(false)}
           onConfirm={() => void handleRemove()}
           open={removeConfirmOpen}
           pending={avatarChanges.busy}
-          title="Remove avatar image?"
+          title={t('avatar.removeTitle')}
         />
       </Dialog>
 
       {selectedFile ? (
         <CircleImageCropper
           busy={avatarChanges.busy}
-          description="Drag to reposition, scroll or use the slider to zoom. The rounded square becomes this agent avatar."
+          description={t('avatar.cropDescription')}
           file={selectedFile}
           onCancel={() => setSelectedFile(null)}
           onSave={handleSaveUpload}
-          saveLabel="Save avatar"
+          saveLabel={t('avatar.save')}
           shape="rounded"
-          title="Edit agent avatar"
+          title={t('avatar.editTitle')}
         />
       ) : null}
     </>

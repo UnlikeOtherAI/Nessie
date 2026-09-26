@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect, useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { AgentMessage, AgentMessagePage } from '@nessie/schemas'
 import {
   useAgentActivity,
@@ -43,14 +44,8 @@ type Tab =
 // it reads as the second tab, right beside the configuration it belongs to.
 const FIRST_DETAIL_TAB: Tab = 'to-dos'
 
-const DETAIL_TABS: ReadonlyArray<TabBarItem<Tab>> = [
-  { label: 'To-dos', value: FIRST_DETAIL_TAB },
-  { label: 'Activity', value: 'activity' },
-  { label: 'Sub-Agents', value: 'sub-agents' },
-  { label: 'Tools', value: 'tools' },
-  { label: 'Messages', value: 'messages' },
-  { label: 'Documents', value: 'documents' },
-  { label: 'Email', value: 'email' },
+const DETAIL_TAB_VALUES: readonly Tab[] = [
+  FIRST_DETAIL_TAB, 'activity', 'sub-agents', 'tools', 'messages', 'documents', 'email',
 ]
 
 /**
@@ -125,14 +120,14 @@ type AgentDetailTabsProps = {
 }
 
 export const AgentDetailTabs = ({ agent, editSlot, onSelectAgent }: AgentDetailTabsProps) => {
+  const { t } = useTranslation('agents')
   const assistantPanel = useDesignerAssistantPanel()
   const isSystemManaged = agent.systemManaged === true
   const tabs = useMemo(() => {
-    const all = editSlot
-      ? [{ label: 'Edit', value: 'edit' as Tab }, ...DETAIL_TABS]
-      : DETAIL_TABS
+    const all: ReadonlyArray<TabBarItem<Tab>> = (editSlot ? ['edit' as Tab, ...DETAIL_TAB_VALUES] : DETAIL_TAB_VALUES)
+      .map((value) => ({ label: t(`tabs.${value}`), value }))
     return isSystemManaged ? all.filter((item) => SYSTEM_AGENT_TABS.has(item.value)) : all
-  }, [editSlot, isSystemManaged])
+  }, [editSlot, isSystemManaged, t])
   // Land on the first tab actually rendered, so the selection and the leading
   // tab can never disagree when the tab order changes.
   const tabValues = useMemo(() => tabs.map((item) => item.value), [tabs])
@@ -184,7 +179,7 @@ export const AgentDetailTabs = ({ agent, editSlot, onSelectAgent }: AgentDetailT
       <div className="flex min-h-0 flex-1 flex-col">
           <div className="flex-shrink-0 border-b border-[color:var(--sep)] px-4 py-2">
             <TabBar
-              ariaLabel="Agent sections"
+              ariaLabel={t('tabs.ariaLabel')}
               fullWidth
               items={tabs}
               onChange={handleTabChange}
@@ -217,21 +212,21 @@ export const AgentDetailTabs = ({ agent, editSlot, onSelectAgent }: AgentDetailT
                 with the designer panel open, and "what is this agent doing"
                 is the question this tab already answers. */}
             <section className="admin-card p-4">
-              <SectionLabel>Conversations</SectionLabel>
+              <SectionLabel>{t('activity.conversations')}</SectionLabel>
               <div className="mt-3">
                 <AgentConversationList agentId={agent.id} />
               </div>
             </section>
             <section className="admin-card p-4">
-              <SectionLabel>Current activity</SectionLabel>
+              <SectionLabel>{t('activity.current')}</SectionLabel>
               {status?.currentToolName || activity?.currentRun ? (
                 <div className="mt-3 text-sm leading-6 text-[color:var(--tx2)]">
                   {status?.currentToolName
-                    ? `${agent.name} is running ${status.currentToolName}.`
-                    : `Run ${activity?.currentRun?.runId ?? agent.currentRunId ?? 'pending'} is active.`}
+                    ? t('activity.runningTool', { name: agent.name, tool: status.currentToolName })
+                    : t('activity.runActive', { runId: activity?.currentRun?.runId ?? agent.currentRunId ?? t('activity.pending') })}
                 </div>
               ) : (
-                <EmptyState>This agent is currently idle.</EmptyState>
+                <EmptyState>{t('activity.idle')}</EmptyState>
               )}
             </section>
             <AgentTriggerPanel agent={agent} />
@@ -265,8 +260,8 @@ export const AgentDetailTabs = ({ agent, editSlot, onSelectAgent }: AgentDetailT
             {activeTab === 'messages' && (
           <div className="grid gap-4">
             <QueryState
-              errorLabel="This message page is no longer available. Restart from newest or retry."
-              loadingLabel="Loading messages…"
+              errorLabel={t('messages.pageUnavailable')}
+              loadingLabel={t('messages.loading')}
               query={messageList.query}
             >
               {() => <AgentMessagePreview messages={messages} />}
@@ -277,7 +272,7 @@ export const AgentDetailTabs = ({ agent, editSlot, onSelectAgent }: AgentDetailT
                 onClick={resetMessagePage}
                 type="button"
               >
-                Restart from newest
+                {t('messages.restartNewest')}
               </button>
             ) : null}
             <PaginationFooter
@@ -286,10 +281,10 @@ export const AgentDetailTabs = ({ agent, editSlot, onSelectAgent }: AgentDetailT
               className="pt-4"
               hideWhenSinglePage
               label={messageList.query.isPending
-                ? 'Loading messages'
+                ? t('messages.loading')
                 : messages.length === 0
-                  ? 'No visible messages on this page'
-                  : `${messages.length} visible message${messages.length === 1 ? '' : 's'} on this page`}
+                  ? t('messages.noneVisible')
+                  : t('messages.visibleCount', { count: messages.length })}
               onPageChange={messageList.onPageChange}
               onPageSizeChange={messageList.onPageSizeChange}
               page={messageList.page}

@@ -1,4 +1,5 @@
 import { useNavigate, useParams } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { AgentAvatarQuickEdit } from '../components/features/agents/AgentAvatarQuickEdit'
 import { AgentDetailTabs } from '../components/features/agents/AgentDetailTabs'
 import { AgentIdentityBlock } from '../components/features/agents/AgentIdentityBlock'
@@ -20,15 +21,17 @@ import { DesignerAssistantDock } from '../components/features/agents/designer/De
  * should see the same sections everyone else sees, and be told why they are
  * inert — not be handed a different screen about a different thing.
  */
-const GlobalAgentNote = () => (
+const GlobalAgentNote = () => {
+  const { t } = useTranslation('agents')
+  return (
   <Card>
-    <SectionLabel size="sm">Provided by Nessie</SectionLabel>
+    <SectionLabel size="sm">{t('ownership.providedByNessie')}</SectionLabel>
     <p className="mt-1 text-sm leading-6 text-[color:var(--tx2)]">
-      This agent ships with Nessie. It is the same in every team and changes only when
-      the deployment is updated — nobody edits it here, organisation owners included.
+      {t('detail.systemAgentNote')}
     </p>
   </Card>
-)
+  )
+}
 
 // The agent detail surface. Tapping an agents-list row lands here. For someone
 // who may edit this agent it opens on an inline **Edit** tab (the full Agent
@@ -41,6 +44,7 @@ const GlobalAgentNote = () => (
 // entitled member of a team-owned one, plus organization owners on team
 // agents. See `agent-edit-authority.ts`.
 export const AgentDetailPage = () => {
+  const { t } = useTranslation('agents')
   const navigate = useNavigate()
   const { agentId } = useParams<{ agentId?: string }>()
   // `scope: 'all'` so a system/global agent (or a sub-agent) resolves too — the
@@ -65,13 +69,13 @@ export const AgentDetailPage = () => {
     // states of this screen, and a phone with no header has no Back at all.
     return (
       <div className="flex h-full flex-col">
-        <ScreenHeader backLabel="Back to Agents" onBack={backToList} title="Agent" />
+        <ScreenHeader backLabel={t('detail.backToAgents')} onBack={backToList} title={t('detail.title')} />
         <QueryState
           className="flex flex-1 items-center justify-center"
-          emptyLabel="This agent could not be found."
-          errorLabel="Agents could not be loaded."
+          emptyLabel={t('detail.notFound')}
+          errorLabel={t('detail.loadFailed')}
           isEmpty
-          loadingLabel="Loading agent…"
+          loadingLabel={t('detail.loading')}
           query={agentsQuery}
         >
           {() => null}

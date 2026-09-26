@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { faChevronDown } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { Popover } from '../../../overlays/Popover'
@@ -44,6 +45,7 @@ export const ModelCombobox = ({
   placeholder,
   value,
 }: ModelComboboxProps) => {
+  const { t } = useTranslation('agents')
   const [open, setOpen] = useState(false)
   // `null` means "not typing": the field then shows the selected model rather
   // than an empty box wearing the placeholder, so opening the list never reads
@@ -204,7 +206,7 @@ export const ModelCombobox = ({
                 role="option"
                 aria-selected={false}
               >
-                Link a personal subscription…
+                {t('designer.linkSubscription')}
               </div>
             )
             : null}
@@ -227,10 +229,10 @@ export const ModelCombobox = ({
             const sectionLabel = !startsSection
               ? null
               : isLocal
-                ? 'Your computers'
+                ? t('designer.modelSources.computers')
                 : isSubscription
-                ? 'Your subscriptions'
-                : previous === undefined ? null : 'Ledger models'
+                ? t('designer.modelSources.subscriptions')
+                : previous === undefined ? null : t('designer.modelSources.ledger')
             return (
               <div key={modelOptionKey(option)}>
                 {sectionLabel ? (

@@ -1,4 +1,5 @@
 import type { AgentMessage } from '@nessie/schemas'
+import { useTranslation } from 'react-i18next'
 import { Card } from '../../shared/Card'
 import { EmptyState } from '../../shared/EmptyState'
 
@@ -13,10 +14,12 @@ const compactPreview = (value: string, maxLength = 180): string => {
     : `${normalized.slice(0, maxLength - 1)}…`
 }
 
-export const AgentMessagePreview = ({ messages }: AgentMessagePreviewProps) => (
+export const AgentMessagePreview = ({ messages }: AgentMessagePreviewProps) => {
+  const { t } = useTranslation('agents')
+  return (
   <section className="grid gap-3">
     {messages.length === 0 ? (
-      <EmptyState>No recent messages for this agent yet.</EmptyState>
+      <EmptyState>{t('messages.empty')}</EmptyState>
     ) : (
       messages.map((message) => (
         <Card key={message.messageId}>
@@ -36,4 +39,5 @@ export const AgentMessagePreview = ({ messages }: AgentMessagePreviewProps) => (
       ))
     )}
   </section>
-)
+  )
+}

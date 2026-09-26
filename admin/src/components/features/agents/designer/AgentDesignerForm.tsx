@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { DesignerToolCatalogQuery, DesignerToolGroup } from '../../../../facades/designer/tool-catalog'
 import type { AgentModelOption } from '../../../../lib/api-client'
 import { Link } from 'react-router-dom'
@@ -54,13 +55,7 @@ type AgentDesignerFormProps = {
 
 // Reasoning effort maps only to the provider's `reasoning_effort` — how hard
 // the model thinks per turn. Spend ceilings live in the Run limits fieldset.
-const EFFORTS: { hint: string; label: string; value: string }[] = [
-  { value: 'none', label: 'Off', hint: 'no separate thinking where the model can switch it off' },
-  { value: 'low', label: 'Low', hint: 'quick, shallow reasoning' },
-  { value: 'medium', label: 'Medium', hint: 'balanced — default' },
-  { value: 'high', label: 'High', hint: 'thorough multi-step reasoning' },
-  { value: 'xhigh', label: 'Ultra', hint: 'deepest reasoning the model offers' },
-]
+const EFFORTS = ['none', 'low', 'medium', 'high', 'xhigh'] as const
 
 export type AgentDesignerSection = 'basics' | 'model' | 'behavior' | 'todos' | 'tools'
 
@@ -72,16 +67,7 @@ export const AGENT_DESIGNER_SECTION_VALUES: readonly AgentDesignerSection[] = [
   'tools',
 ]
 
-const DESIGNER_SECTIONS: ReadonlyArray<{
-  label: string
-  value: AgentDesignerSection
-}> = [
-  { label: 'Basics', value: 'basics' },
-  { label: 'Model', value: 'model' },
-  { label: 'Behavior', value: 'behavior' },
-  { label: 'To-dos', value: 'todos' },
-  { label: 'Tools', value: 'tools' },
-]
+const DESIGNER_SECTIONS: readonly AgentDesignerSection[] = ['basics', 'model', 'behavior', 'todos', 'tools']
 
 export const AgentDesignerForm = ({
   actions,
@@ -104,6 +90,7 @@ export const AgentDesignerForm = ({
   toolsQuery,
   visibilityReadOnly = false,
 }: AgentDesignerFormProps) => {
+  const { t } = useTranslation('agents')
   const isStreaming = (field: string) => state.streamingField === field
   const highlightClass = (field: string) => (isStreaming(field) ? STREAMING_HIGHLIGHT_CLASS : '')
   const selectedModel = modelOptions.find(
@@ -113,9 +100,11 @@ export const AgentDesignerForm = ({
   return (
     <div className="grid gap-5">
       <TabBar<AgentDesignerSection>
-        ariaLabel="Agent configuration sections"
+        ariaLabel={t('designer.sections.ariaLabel')}
         idPrefix="agent-designer-section"
-        items={showTools ? DESIGNER_SECTIONS : DESIGNER_SECTIONS.slice(0, -1)}
+        items={(showTools ? DESIGNER_SECTIONS : DESIGNER_SECTIONS.slice(0, -1)).map((value) => ({
+          label: t(`designer.sections.${value}`), value,
+        }))}
         onChange={onSectionChange}
         value={section}
       />
@@ -126,7 +115,7 @@ export const AgentDesignerForm = ({
 
           {/* Parent agent (read-only, shown only when creating a child) */}
           {parentAgentName !== undefined && (
-            <FormField label="Parent Agent">
+            <FormField label={t('designer.parentAgent')}>
               <Input
                 className="cursor-default opacity-60"
                 readOnly
@@ -140,24 +129,24 @@ export const AgentDesignerForm = ({
               Assistant's reveal-and-focus animation
               (`designer/reveal-control.ts`) resolves them with
               `document.getElementById`, so a generated id would break it. */}
-          <FormField id="agent-name" label="Name">
+          <FormField id="agent-name" label={t('designer.name')}>
             <Input
               autoComplete="off"
               className={highlightClass('name')}
               disabled={readOnly}
               onChange={(e) => actions.setName(e.target.value)}
-              placeholder="e.g. Code Reviewer"
+              placeholder={t('designer.namePlaceholder')}
               value={state.name}
             />
           </FormField>
 
-          <FormField id="agent-role" label="Role">
+          <FormField id="agent-role" label={t('designer.role')}>
             <Input
               autoComplete="off"
               className={highlightClass('role')}
               disabled={readOnly}
               onChange={(e) => actions.setRole(e.target.value)}
-              placeholder="e.g. assistant, reviewer, analyst"
+              placeholder={t('designer.rolePlaceholder')}
               value={state.role}
             />
           </FormField>
@@ -168,14 +157,14 @@ export const AgentDesignerForm = ({
             value={state.visibility}
           />
 
-          <FormField id="agent-system-prompt" label="System prompt">
+          <FormField id="agent-system-prompt" label={t('designer.systemPrompt')}>
             <Textarea
               autoComplete="off"
               className={['resize-none', highlightClass('systemPrompt')].filter(Boolean).join(' ')}
               disabled={readOnly}
               mono
               onChange={(e) => actions.setSystemPrompt(e.target.value)}
-              placeholder="Instructions for the agent..."
+              placeholder={t('designer.instructionsPlaceholder')}
               rows={12}
               size="compact"
               value={state.systemPrompt}
@@ -203,8 +192,8 @@ export const AgentDesignerForm = ({
       <div hidden={section !== 'behavior'}>
         <div className="grid gap-5">
           <FormField
-            help="How hard the model thinks — does not limit what a run may spend."
-            label="Reasoning effort"
+            help={t('designer.effortHelp')}
+            label={t('designer.effort')}
           >
             <Select
               disabled={readOnly}
@@ -212,8 +201,8 @@ export const AgentDesignerForm = ({
               value={state.effort}
             >
               {EFFORTS.map((effort) => (
-                <option key={effort.value} value={effort.value}>
-                  {`${effort.label} — ${effort.hint}`}
+                <option key={effort} value={effort}>
+                  {`${t(`designer.efforts.${effort}.label`)} — ${t(`designer.efforts.${effort}.hint`)}`}
                 </option>
               ))}
             </Select>
@@ -238,23 +227,23 @@ export const AgentDesignerForm = ({
       <div hidden={section !== 'todos'}>
         <Card className="flex items-start justify-between gap-4">
           <div className="min-w-0">
-            <SectionLabel size="sm">To-dos</SectionLabel>
+            <SectionLabel size="sm">{t('designer.todos.title')}</SectionLabel>
             <p className="mt-1 text-sm leading-6 text-[color:var(--tx2)]">
-              Give this agent reusable checklists it can work through.
+              {t('designer.todos.description')}
             </p>
             <p className="mt-1 text-xs leading-5 text-[color:var(--tx3)]">
-              Step instructions are visible to everyone who can see this agent. Do not put secrets in them.
+              {t('designer.todos.privacy')}
             </p>
             {!canManageTodos && !readOnly ? (
               <p className="mt-1 text-xs leading-5 text-[color:var(--tx3)]">
-                Only organization owners can enable or disable to-dos.
+                {t('designer.todos.ownerOnly')}
               </p>
             ) : null}
           </div>
           <Switch
             checked={state.todosEnabled}
             disabled={!canManageTodos || readOnly}
-            label="Enable to-dos for this agent"
+            label={t('designer.todos.enable')}
             onChange={actions.setTodosEnabled}
           />
         </Card>
@@ -263,23 +252,23 @@ export const AgentDesignerForm = ({
       {showTools ? (
         <div hidden={section !== 'tools'}>
           <div className="grid gap-1.5">
-            <SectionLabel>Tools</SectionLabel>
+            <SectionLabel>{t('designer.tools.title')}</SectionLabel>
             <p className="text-xs text-[color:var(--tx3)]">
-              Project access is granted explicitly. Protected tools are managed on the Tools and Apps pages.
+              {t('designer.tools.accessHelp')}
             </p>
             <p className="text-xs text-[color:var(--tx3)]">
-              Explicit-grant tools are protected from Agent Designer edits.{' '}
+              {t('designer.tools.protectedHelp')}{' '}
               {canManageExplicitTools ? (
                 <>
-                  Manage them in <Link className="underline" to="/agents/tools">Tools</Link>.
+                  {t('designer.tools.manageIn')} <Link className="underline" to="/agents/tools">{t('designer.tools.title')}</Link>.
                 </>
               ) : (
-                'An organization owner manages them in Tools.'
+                t('designer.tools.ownerManages')
               )}
             </p>
             <p className="text-xs text-[color:var(--tx3)]">
-              Executor operations require a separate exact executor-agent-operation grant.{' '}
-              <Link className="underline" to="/agents/executors">Manage executors and access</Link>.
+              {t('designer.tools.executorGrantHelp')}{' '}
+              <Link className="underline" to="/agents/executors">{t('designer.tools.manageExecutors')}</Link>.
             </p>
             <ToolPicker
               groups={toolGroups}

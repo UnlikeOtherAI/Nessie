@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import type { AgentRecord, AgentTriggerRecord, ChannelRecord } from '../../../../lib/api-client'
 import { useCreateAgentTrigger } from '../../../../facades/triggers/hooks'
@@ -18,6 +19,7 @@ export const ScheduledTodoTemplate = ({
   templateId,
   trigger,
 }: ScheduledTodoTemplateProps) => {
+  const { t } = useTranslation(['agents', 'triggers'])
   const [open, setOpen] = useState(false)
 
   if (trigger) {
@@ -27,8 +29,8 @@ export const ScheduledTodoTemplate = ({
         to={triggerUrl(trigger.id)}
       >
         {trigger.status === 'error' || trigger.status === 'needs_reauthorization'
-          ? `Schedule needs repair · ${trigger.status}`
-          : `Repeats on ${trigger.name ?? 'its schedule'} · ${trigger.status}`}
+          ? t('todos.scheduleNeedsRepair', { status: t(`triggerStatus.${trigger.status}`, { ns: 'agents' }) })
+          : t('todos.scheduleRepeats', { name: trigger.name ?? t('todos.schedule', { ns: 'agents' }), status: t(`triggerStatus.${trigger.status}`, { ns: 'agents' }) })}
       </Link>
     )
   }
@@ -36,7 +38,7 @@ export const ScheduledTodoTemplate = ({
   if (!open) {
     return (
       <button className="admin-button admin-button-secondary" onClick={() => setOpen(true)} type="button">
-        Repeat on a schedule
+        {t('todos.repeatSchedule')}
       </button>
     )
   }
@@ -61,6 +63,7 @@ const ScheduledTodoTemplateForm = ({
   onCancel,
   templateId,
 }: ScheduledTodoTemplateFormProps) => {
+  const { t } = useTranslation('agents')
   const createTrigger = useCreateAgentTrigger()
   const [channelId, setChannelId] = useState(agent.channelIds[0] ?? '')
   const [error, setError] = useState<string | null>(null)
@@ -82,26 +85,26 @@ const ScheduledTodoTemplateForm = ({
       })
       onCancel()
     } catch (createError) {
-      setError(createError instanceof Error ? createError.message : 'Could not create schedule.')
+      setError(createError instanceof Error ? createError.message : t('todos.scheduleCreateFailed'))
     }
   }
 
   return (
     <div className="flex flex-wrap items-end gap-2 rounded-lg border border-[color:var(--sep)] p-2">
       <label className="grid gap-1 text-xs text-[color:var(--tx2)]">
-        Channel
+        {t('todos.scheduleChannel')}
         <select className="admin-input admin-input-compact" onChange={(event) => setChannelId(event.target.value)} value={channelId}>
           {boundChannels.map((channel) => <option key={channel.id} value={channel.id}>{channel.label}</option>)}
         </select>
       </label>
       <label className="grid gap-1 text-xs text-[color:var(--tx2)]">
-        Every (hours)
+        {t('todos.scheduleEveryHours')}
         <input className="admin-input admin-input-compact w-24" min="1" onChange={(event) => setIntervalHours(event.target.value)} type="number" value={intervalHours} />
       </label>
       <button className="admin-button admin-button-primary" disabled={!channelId || createTrigger.isPending} onClick={() => void create()} type="button">
-        {createTrigger.isPending ? 'Scheduling…' : 'Schedule'}
+        {createTrigger.isPending ? t('todos.scheduling') : t('todos.schedule')}
       </button>
-      <button className="admin-button admin-button-secondary" onClick={onCancel} type="button">Cancel</button>
+      <button className="admin-button admin-button-secondary" onClick={onCancel} type="button">{t('todos.editor.cancel')}</button>
       {error ? <p className="basis-full text-sm text-[color:var(--danger-text)]" role="alert">{error}</p> : null}
     </div>
   )
