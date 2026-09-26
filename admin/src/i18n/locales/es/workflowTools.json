@@ -1,0 +1,124 @@
+{
+  "source": {
+    "all": "Todos",
+    "builtin": "Integrados",
+    "custom": "A medida",
+    "mcp": "MCP",
+    "session": "Sesión"
+  },
+  "status": {
+    "any": "Cualquier estado",
+    "active": "Activo",
+    "pendingReview": "Pendiente de revisión",
+    "disabled": "Desactivado",
+    "tagAll": "Todas las etiquetas"
+  },
+  "page": {
+    "eyebrow": "Agentes",
+    "title": "Herramientas",
+    "subtitle": "Todas las herramientas que se pueden asignar a un agente: las que incluye Nessie, las que ofrecen tus conectores y las que aporta una sesión vinculada. Abre una para revisar su esquema y decidir qué agentes pueden usarla.",
+    "filterSource": "Filtrar por origen",
+    "filterStatus": "Filtrar por estado",
+    "filterTag": "Filtrar por etiqueta",
+    "search": "Buscar herramientas",
+    "searchPlaceholder": "Buscar por nombre, ID o descripción…",
+    "noTools": "Ninguna herramienta",
+    "emptyRegistry": "Aún no hay herramientas registradas en esta implementación.",
+    "noMatches": "Ninguna herramienta coincide con los filtros actuales.",
+    "range": "{{start}}–{{end}} de {{count}}"
+  },
+  "detail": {
+    "back": "Volver a Herramientas",
+    "title": "Herramienta",
+    "notFound": "Esta herramienta no está en el registro. Puede que se haya eliminado su conector.",
+    "loadToolsError": "No se pudieron cargar las herramientas.",
+    "loadingTool": "Cargando herramienta…",
+    "eyebrow": "Herramientas",
+    "agentAccess": "Acceso de agentes",
+    "explicitHint": "Esta herramienta está desactivada de forma predeterminada. Activa una fila para conceder exactamente este permiso al agente; desactívala para revocar solo ese permiso.",
+    "standardHint": "Activa una fila para conceder esta herramienta al agente; desactívala para revocar el acceso. Los permisos denegados son de solo lectura y siempre prevalecen.",
+    "loadAgentsError": "No se pudieron cargar los agentes.",
+    "loadingAgents": "Cargando agentes…"
+  },
+  "field": {
+    "toolId": "ID de herramienta",
+    "scopeKey": "Clave de ámbito",
+    "version": "Versión",
+    "enabled": "Habilitada",
+    "yes": "Sí",
+    "no": "No",
+    "tags": "Etiquetas",
+    "bundle": "Paquete",
+    "mcpInstance": "Instancia MCP",
+    "inputSchema": "Esquema de entrada",
+    "outputSchema": "Esquema de salida",
+    "transportConfig": "Configuración de transporte"
+  },
+  "access": {
+    "personalAssistant": "Asistente personal",
+    "grant": "Conceder {{tool}} a {{agent}}",
+    "revoke": "Revocar {{tool}} para {{agent}}",
+    "grantError": "No se pudo cambiar el acceso del agente",
+    "revokeError": "No se pudo revocar el permiso",
+    "createError": "No se pudo conceder el permiso",
+    "managedTitle": "Gestionado por un permiso activo de Deep Water. Revoca primero las herramientas de investigación dependientes.",
+    "noEditableAgents": "Aún no hay agentes editables.",
+    "noAgents": "Aún no hay agentes; crea uno para concederle esta herramienta.",
+    "explicitCount": "Permiso explícito para {{granted}} de {{total}} agentes",
+    "count": "Acceso concedido a {{granted}} de {{total}} agentes",
+    "explicitLabel": "Acceso explícito de agentes",
+    "label": "Acceso de agentes",
+    "explicitHelp": "Las herramientas con permiso explícito siguen desactivadas hasta que se active esta regla concreta. El ámbito de instalación y el aislamiento del tenant se siguen comprobando en tiempo de ejecución.",
+    "denied": "denegado"
+  },
+  "review": {
+    "title": "Revisión",
+    "pending": "Pendiente de revisión: los agentes no pueden usar esta herramienta hasta que se apruebe.",
+    "approved": "Aprobada. Los agentes autorizados abajo pueden usar esta herramienta.",
+    "disabled": "Desactivada. Ningún agente puede usar esta herramienta.",
+    "approve": "Aprobar",
+    "disable": "Desactivar",
+    "error": "No se pudo actualizar esta herramienta. Vuelve a intentarlo.",
+    "selectedCount": "{{selected}} de {{total}} seleccionadas",
+    "availableCount_one": "{{count}} herramienta del conector por revisar",
+    "availableCount_other": "{{count}} herramientas del conector por revisar",
+    "clear": "Borrar selección",
+    "selectAll": "Seleccionar todas las visibles",
+    "applying": "Aplicando…",
+    "approveSelected": "Aprobar selección",
+    "disableSelected": "Desactivar selección",
+    "help": "Al aprobar, los agentes autorizados pueden usar la herramienta. Revisa primero qué hace cada una: un conector puede ofrecer acciones destructivas junto con acciones de solo lectura.",
+    "batchError": "No se pudieron actualizar esas herramientas. Vuelve a intentarlo.",
+    "availableCount": "{{count}} herramienta del conector por revisar",
+    "availableCount_few": "{{count}} herramientas del conector por revisar"
+  },
+  "table": {
+    "label": "Tabla de herramientas",
+    "select": "Seleccionar para revisar",
+    "open": "Abrir",
+    "tool": "Herramienta",
+    "source": "Origen",
+    "tags": "Etiquetas",
+    "selectTool": "Seleccionar {{tool}} para revisar"
+  },
+  "badge": {
+    "active": "activa",
+    "pendingReview": "pendiente de revisión",
+    "disabled": "desactivada",
+    "source": {
+      "builtin": "Integrada",
+      "custom": "A medida",
+      "executor": "Executor",
+      "mcp": "MCP",
+      "session": "Sesión"
+    }
+  },
+  "transport": {
+    "direct": "Directo",
+    "executor": "Ejecutor",
+    "mcp": "MCP",
+    "http": "HTTP",
+    "stdio": "stdio",
+    "pty": "PTY"
+  }
+}

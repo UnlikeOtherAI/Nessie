@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import type { McpToolRegistryRecord } from '../../../facades/tool-grants/hooks'
 import { Skeleton } from '../../primitives/Skeleton'
 import { ExpandableTable } from '../../shared/ExpandableTable'
@@ -16,11 +17,11 @@ type ToolsTableProps = {
 const SKELETON_ROWS = 4
 const COLUMN_COUNT = 5
 
-const TableFrame = ({ children }: { children: React.ReactNode }) => (
+const TableFrame = ({ children, label }: { children: React.ReactNode; label: string }) => (
   <ExpandableTable
     className="overflow-hidden rounded-xl border border-[color:var(--sep)]"
     expandable={false}
-    label="Tools table"
+    label={label}
   >
     {/* Fixed layout, not the shared viewport's `max-content` default: a tool's
         description is a sentence, and letting it size the column pushed the
@@ -44,17 +45,29 @@ const headerClass = [
 // `table-layout: fixed` sizes every column from this row alone, so each cell
 // carries its own width and none of them is a `colSpan` — a spanned header
 // leaves the columns under it to be guessed, which starved the tool's name.
-const HeaderRow = () => (
+const HeaderRow = ({
+  selectLabel,
+  toolLabel,
+  sourceLabel,
+  tagsLabel,
+  openLabel,
+}: {
+  selectLabel: string
+  toolLabel: string
+  sourceLabel: string
+  tagsLabel: string
+  openLabel: string
+}) => (
   <thead>
     <tr className="border-b border-[color:var(--sep)]">
       <th className={`${headerClass} w-9 pl-4 pr-0`} scope="col">
-        <span className="sr-only">Select for review</span>
+        <span className="sr-only">{selectLabel}</span>
       </th>
-      <th className={headerClass} scope="col">Tool</th>
-      <th className={`${headerClass} hidden w-32 md:table-cell`} scope="col">Source</th>
-      <th className={`${headerClass} hidden w-40 lg:table-cell`} scope="col">Tags</th>
+      <th className={headerClass} scope="col">{toolLabel}</th>
+      <th className={`${headerClass} hidden w-32 md:table-cell`} scope="col">{sourceLabel}</th>
+      <th className={`${headerClass} hidden w-40 lg:table-cell`} scope="col">{tagsLabel}</th>
       <th className={`${headerClass} w-9 pl-0 pr-4`} scope="col">
-        <span className="sr-only">Open</span>
+        <span className="sr-only">{openLabel}</span>
       </th>
     </tr>
   </thead>
@@ -73,10 +86,19 @@ export const ToolsTable = ({
   selectedForReview,
   tools,
 }: ToolsTableProps) => {
+  const { t } = useTranslation('workflowTools')
+  const tableLabel = t('table.label')
+  const headerLabels = {
+    selectLabel: t('table.select'),
+    toolLabel: t('table.tool'),
+    sourceLabel: t('table.source'),
+    tagsLabel: t('table.tags'),
+    openLabel: t('table.open'),
+  }
   if (isLoading) {
     return (
-      <TableFrame>
-        <HeaderRow />
+      <TableFrame label={tableLabel}>
+        <HeaderRow {...headerLabels} />
         <tbody>
           <tr>
             <td className="px-4 py-4" colSpan={COLUMN_COUNT}>
@@ -90,8 +112,8 @@ export const ToolsTable = ({
 
   if (tools.length === 0) {
     return (
-      <TableFrame>
-        <HeaderRow />
+      <TableFrame label={tableLabel}>
+        <HeaderRow {...headerLabels} />
         <tbody>
           <tr>
             <td
@@ -107,8 +129,8 @@ export const ToolsTable = ({
   }
 
   return (
-    <TableFrame>
-      <HeaderRow />
+    <TableFrame label={tableLabel}>
+      <HeaderRow {...headerLabels} />
       <tbody>
         {tools.map((tool) => (
           <ToolListRow

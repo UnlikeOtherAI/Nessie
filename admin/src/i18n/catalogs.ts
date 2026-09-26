@@ -25,18 +25,25 @@ import itMailConnections from './locales/it/mailConnections.json'
 import esMailConnections from './locales/es/mailConnections.json'
 import enGBApps from './locales/en-GB/apps.json'
 import enGBBrowserCloud from './locales/en-GB/browserCloud.json'
+import enGBWorkflowTools from './locales/en-GB/workflowTools.json'
 import enUSApps from './locales/en-US/apps.json'
 import enUSBrowserCloud from './locales/en-US/browserCloud.json'
+import enUSWorkflowTools from './locales/en-US/workflowTools.json'
 import csApps from './locales/cs/apps.json'
 import csBrowserCloud from './locales/cs/browserCloud.json'
+import csWorkflowTools from './locales/cs/workflowTools.json'
 import deApps from './locales/de/apps.json'
 import deBrowserCloud from './locales/de/browserCloud.json'
+import deWorkflowTools from './locales/de/workflowTools.json'
 import frApps from './locales/fr/apps.json'
 import frBrowserCloud from './locales/fr/browserCloud.json'
+import frWorkflowTools from './locales/fr/workflowTools.json'
 import itApps from './locales/it/apps.json'
 import itBrowserCloud from './locales/it/browserCloud.json'
+import itWorkflowTools from './locales/it/workflowTools.json'
 import esApps from './locales/es/apps.json'
 import esBrowserCloud from './locales/es/browserCloud.json'
+import esWorkflowTools from './locales/es/workflowTools.json'
 import enUSAccountMenu from './locales/en-US/accountMenu.json'
 import enUSShell from './locales/en-US/shell.json'
 import enUSProjects from './locales/en-US/projects.json'
@@ -195,6 +202,7 @@ export const catalogs = {
     taskSets: enGBTaskSets,
     apps: enGBApps,
     browserCloud: enGBBrowserCloud,
+    workflowTools: enGBWorkflowTools,
   },
   'en-US': {
     accountMenu: enUSAccountMenu,
@@ -221,6 +229,7 @@ export const catalogs = {
     taskSets: enUSTaskSets,
     apps: enUSApps,
     browserCloud: enUSBrowserCloud,
+    workflowTools: enUSWorkflowTools,
   },
   'cs': {
     accountMenu: csAccountMenu,
@@ -247,6 +256,7 @@ export const catalogs = {
     taskSets: csTaskSets,
     apps: csApps,
     browserCloud: csBrowserCloud,
+    workflowTools: csWorkflowTools,
   },
   'de': {
     accountMenu: deAccountMenu,
@@ -273,6 +283,7 @@ export const catalogs = {
     taskSets: deTaskSets,
     apps: deApps,
     browserCloud: deBrowserCloud,
+    workflowTools: deWorkflowTools,
   },
   'fr': {
     accountMenu: frAccountMenu,
@@ -299,6 +310,7 @@ export const catalogs = {
     taskSets: frTaskSets,
     apps: frApps,
     browserCloud: frBrowserCloud,
+    workflowTools: frWorkflowTools,
   },
   'it': {
     accountMenu: itAccountMenu,
@@ -325,6 +337,7 @@ export const catalogs = {
     taskSets: itTaskSets,
     apps: itApps,
     browserCloud: itBrowserCloud,
+    workflowTools: itWorkflowTools,
   },
   'es': {
     accountMenu: esAccountMenu,
@@ -351,6 +364,7 @@ export const catalogs = {
     taskSets: esTaskSets,
     apps: esApps,
     browserCloud: esBrowserCloud,
+    workflowTools: esWorkflowTools,
   },
 } satisfies Record<Language, Record<TranslationNamespace, unknown>>
 
