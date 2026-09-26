@@ -592,7 +592,12 @@
       "approveResume": "L’agent peut reprendre et réessayer exactement l’action proposée.",
       "rejectEnd": "Cela termine l’exécution en attente ; l’agent ne lancera pas cette action.",
       "cancel": "Annuler",
-      "resolving": "Traitement…"
+      "resolving": "Traitement…",
+      "statusPending": "En attente",
+      "statusApproved": "Approuvée",
+      "statusRejected": "Refusée",
+      "statusExpired": "Expirée",
+      "statusCancelled": "Annulée"
     },
     "documentStream": {
       "errBudget": "Le budget du traitement a été atteint avant l’enregistrement du document.",

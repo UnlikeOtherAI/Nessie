@@ -34,8 +34,8 @@ const ERROR_KEYS: Record<string, string> = {
   superseded: 'errRestart', truncated: 'errTruncated',
 }
 
-const documentFileName = (title: string | null): string =>
-  `${(title ?? 'Untitled').replace(/\.md$/i, '')}.md`
+const documentFileName = (title: string | null, fallback: string): string =>
+  `${(title ?? fallback).replace(/\.md$/i, '')}.md`
 
 /**
  * The document popup. It opens by itself when an agent starts writing, and
@@ -230,7 +230,7 @@ export const DocumentStreamDialog = ({
             <footer className="flex flex-shrink-0 flex-wrap items-center gap-2 border-t border-[color:var(--sep)] px-5 py-3">
               <DocumentTargetBar
                 disabled={Boolean(errorCopy)}
-                fileName={documentFileName(live.title ?? result?.title ?? null)}
+                fileName={documentFileName(live.title ?? result?.title ?? null, t('child.documentStream.untitled'))}
                 pending={retarget.isPending}
                 target={live.target}
                 onSelect={(input) => {

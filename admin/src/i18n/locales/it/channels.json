@@ -592,7 +592,12 @@
       "approveResume": "L’agente può riprendere e riprovare esattamente l’azione proposta.",
       "rejectEnd": "Termina l’esecuzione in attesa; l’agente non eseguirà questa azione.",
       "cancel": "Annulla",
-      "resolving": "Risoluzione…"
+      "resolving": "Risoluzione…",
+      "statusPending": "In attesa",
+      "statusApproved": "Approvata",
+      "statusRejected": "Rifiutata",
+      "statusExpired": "Scaduta",
+      "statusCancelled": "Annullata"
     },
     "documentStream": {
       "errBudget": "Il processo ha raggiunto il limite prima di salvare il documento.",

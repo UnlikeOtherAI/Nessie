@@ -247,7 +247,7 @@ export const ApprovalGate = ({
         </div>
       ) : (
         <p className="mt-2 text-xs font-semibold text-[color:var(--tx3)]">
-          {approval.data?.status ?? gate.status}
+          {t(`child.approvalGate.status${(approval.data?.status ?? gate.status).replace(/^./, (char) => char.toUpperCase())}`)}
         </p>
       )}
       {/* Stopping the asking belongs here, not on a separate settings trip:
