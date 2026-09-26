@@ -474,6 +474,19 @@
       "privateAccessCancelled": "L’accès privé a été annulé. Demandez à l’agent de le solliciter à nouveau.",
       "waitingFor": "En attente de {{names}}",
       "waitingForAnswer": "En attente d’une réponse"
+    },
+    "documentTarget": {
+      "aria": "Changer l’emplacement d’enregistrement du document",
+      "moving": "Déplacement…",
+      "change": "Modifier",
+      "spaces": "Espaces",
+      "noSpaces": "Aucun espace accessible en écriture.",
+      "saveHere": "Enregistrer ici",
+      "noFolders": "Aucun dossier — le document sera enregistré ici.",
+      "saveIn": "Enregistrer dans {{name}}",
+      "lostAccess": "Vous n’avez plus accès en écriture à cet espace.",
+      "space": "Espace",
+      "choose": "Choisir un emplacement"
     }
   }
 }

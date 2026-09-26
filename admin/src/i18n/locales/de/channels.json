@@ -474,6 +474,19 @@
       "privateAccessCancelled": "Privater Zugriff wurde abgebrochen. Bitte den Agenten, ihn erneut anzufordern.",
       "waitingFor": "Wartet auf {{names}}",
       "waitingForAnswer": "Wartet auf eine Antwort"
+    },
+    "documentTarget": {
+      "aria": "Speicherort dieses Dokuments ändern",
+      "moving": "Wird verschoben…",
+      "change": "Ändern",
+      "spaces": "Bereiche",
+      "noSpaces": "Keine Bereiche mit Schreibzugriff.",
+      "saveHere": "Hier speichern",
+      "noFolders": "Keine Ordner — das Dokument wird hier gespeichert.",
+      "saveIn": "In {{name}} speichern",
+      "lostAccess": "Du hast keinen Schreibzugriff mehr auf diesen Bereich.",
+      "space": "Bereich",
+      "choose": "Speicherort wählen"
     }
   }
 }

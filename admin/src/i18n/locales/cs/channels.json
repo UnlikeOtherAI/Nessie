@@ -474,6 +474,19 @@
       "privateAccessCancelled": "Soukromý přístup byl zrušen. Požádejte agenta o jeho opětovné vyžádání.",
       "waitingFor": "Čeká na {{names}}",
       "waitingForAnswer": "Čeká na odpověď"
+    },
+    "documentTarget": {
+      "aria": "Změnit umístění uložení dokumentu",
+      "moving": "Přesouvá se…",
+      "change": "Změnit",
+      "spaces": "Prostory",
+      "noSpaces": "Nemáte žádný prostor s právem zápisu.",
+      "saveHere": "Uložit sem",
+      "noFolders": "Žádné složky — dokument se uloží sem.",
+      "saveIn": "Uložit do {{name}}",
+      "lostAccess": "V tomto prostoru už nemáte právo zápisu.",
+      "space": "Prostor",
+      "choose": "Vyberte umístění"
     }
   }
 }
