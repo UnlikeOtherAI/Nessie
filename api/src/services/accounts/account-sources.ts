@@ -160,8 +160,11 @@ export const readAiPlanAccounts = async (
       status: true,
       userId: true,
     },
+    // Disconnecting a plan keeps its row and tombstones its credential; it is
+    // no longer an account, and the AI plans section never listed it.
     where: {
       organizationId: viewer.organizationId,
+      status: { not: 'disconnected' },
       userId: viewer.userId,
       ...(onlyId ? { id: onlyId } : {}),
     },

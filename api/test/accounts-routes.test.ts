@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
@@ -100,7 +101,11 @@ runDatabaseTest('a team’s and the organisation’s accounts are read by an own
   assert.equal(team.status, 200)
   const teamAccounts = AccountListResponseSchema.parse(team.body.data).accounts
   const shared = teamAccounts.find((account) => account.id === `mailbox:${h.ids.mailboxShared}`)!
-  assert.deepEqual(shared.owner, { kind: 'team', name: shared.owner.kind === 'team' ? shared.owner.name : '', teamId: h.ids.team })
+  assert.deepEqual(shared.owner, {
+    kind: 'team',
+    name: shared.owner.kind === 'team' ? shared.owner.name : '',
+    teamId: h.ids.team,
+  })
   assert.equal(shared.status.word, 'needs_attention')
   assert.equal(shared.agents.count, 1)
   // The team's own cloud browser account — which the cloud browser list
@@ -274,4 +279,36 @@ runDatabaseTest('the same decisions from the agent’s side', async (t) => {
 
   // Another member's private agent is not the viewer's to inspect.
   assert.equal((await get(h, `/api/accounts/for-agent/${h.ids.agentOthers}`)).status, 404)
+})
+
+runDatabaseTest('a disconnected AI plan is no longer an account', async (t) => {
+  const prisma = new PrismaClient()
+  const h = await createAccountsHarness(prisma)
+  t.after(async () => {
+    await h.close()
+    await prisma.$disconnect()
+  })
+
+  // Disconnecting keeps the row and tombstones its credential, so the row is
+  // still in the table; it is simply not something the person can use.
+  const gone = await prisma.modelSubscription.create({
+    data: {
+      accountLabel: 'member@glm.test',
+      organizationId: h.ids.organizationId,
+      provider: 'glm',
+      providerAccountId: `glm-${randomUUID()}`,
+      status: 'disconnected',
+      userId: h.ids.users.member,
+    },
+  })
+
+  h.as('member')
+  const { accounts } = AccountListResponseSchema.parse((await get(h, '/api/accounts')).body.data)
+  const ids = accounts.map((account) => account.id)
+  assert.ok(ids.includes(`ai-plan:${h.ids.plan}`), 'the live plan is still listed')
+  assert.ok(!ids.includes(`ai-plan:${gone.id}`), 'the disconnected one is not')
+
+  const detail = await get(h, `/api/accounts/ai-plan:${gone.id}`)
+  assert.equal(detail.status, 404)
+  assert.equal(detail.body.error?.code, 'ACCOUNT_NOT_FOUND')
 })
