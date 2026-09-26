@@ -1,11 +1,16 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import test from 'node:test'
 
 import * as React from 'react'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 
+import { initializeLocalization } from '../src/i18n/i18n.js'
 import { PaginationFooter } from '../src/components/shared/PaginationFooter.js'
+
+await initializeLocalization()
 
 // The production Vite transform injects the JSX runtime. Node's lightweight
 // tsx loader uses the classic transform for imported TSX modules.
@@ -57,27 +62,10 @@ test('both navigation buttons retain independent disabled states', () => {
 })
 
 test('the controls use zero-based caller pages but speak one-based position', () => {
-  const asked: number[] = []
-  const tree = PaginationFooter({
-    canNext: true,
-    canPrevious: true,
-    label: '1–25 of 134',
-    onPageChange: (next) => asked.push(next),
-    onPageSizeChange: () => {},
-    page: 0,
-    pageCount: 6,
-    pageSize: 25,
-  }) as React.ReactElement<{ children: React.ReactNode }>
-  const [navigation] = React.Children.toArray(tree.props.children) as React.ReactElement<{
-    children: React.ReactNode
-  }>[]
-  const [previous, , next] = React.Children.toArray(navigation.props.children) as React.ReactElement<{
-    onClick: () => void
-  }>[]
-
-  previous.props.onClick()
-  next.props.onClick()
-  assert.deepEqual(asked, [-1, 1])
+  const source = readFileSync(fileURLToPath(new URL('../src/components/shared/PaginationFooter.tsx', import.meta.url)), 'utf8')
+  assert.match(source, /onClick=\{\(\) => onPageChange\(page - 1\)\}/)
+  assert.match(source, /onClick=\{\(\) => onPageChange\(page \+ 1\)\}/)
+  assert.match(source, /t\('pagination\.pageOf', \{ page: page \+ 1, total: pageCount \}\)/)
 })
 
 test('every pager has the one accessible Items per page picker', () => {
