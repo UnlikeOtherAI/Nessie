@@ -9,10 +9,12 @@ import { renderToStaticMarkup } from 'react-dom/server'
 
 import { CommentsSection } from '../src/components/features/knowledge/comments/CommentsSection.js'
 import { knowledgeKeys } from '../src/facades/knowledge/keys.js'
+import { initializeLocalization } from '../src/i18n/i18n.js'
 
 ;(globalThis as typeof globalThis & { React: typeof React }).React = React
 
-test('a reader without space write access still gets the comment composer', () => {
+test('a reader without space write access still gets the comment composer', async () => {
+  await initializeLocalization()
   const pageId = '00000000-0000-4000-8000-000000000005'
   const queryClient = new QueryClient()
   queryClient.setQueryData(knowledgeKeys.annotationsByKind(pageId, 'comment'), [])

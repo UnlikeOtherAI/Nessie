@@ -1,4 +1,5 @@
 import { faRotate, faXmark } from '@fortawesome/free-solid-svg-icons'
+import { useTranslation } from 'react-i18next'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { columnIndexToLabel, formatA1Range } from '@nessie/schemas'
 import type {
@@ -70,6 +71,7 @@ export const FilterChipsBar = ({
   onReapply,
   pending = false,
 }: FilterChipsBarProps) => {
+  const { t } = useTranslation('spreadsheet')
   const entries = Object.entries(model.columns).map(([column, criterion]) => ({
     column: Number(column),
     criterion,
@@ -82,7 +84,7 @@ export const FilterChipsBar = ({
       data-testid="spreadsheet-filter-chips"
     >
       <span className="text-xs text-[color:var(--tx3)]">
-        Filtered {formatA1Range(model.range)}:
+        {t('filteredRange', { range: formatA1Range(model.range) })}:
       </span>
       {entries.map(({ column, criterion }) => (
         <span
@@ -92,7 +94,7 @@ export const FilterChipsBar = ({
         >
           {criterionLabel(column, criterion, headerLabels?.[column])}
           <button
-            aria-label={`Clear the filter on column ${columnIndexToLabel(column)}`}
+            aria-label={t('clearColumnFilter', { column: columnIndexToLabel(column) })}
             className="text-[color:var(--tx3)] hover:text-[color:var(--tx)]"
             onClick={() => onClearColumn(column)}
             type="button"
@@ -107,18 +109,18 @@ export const FilterChipsBar = ({
           data-testid="spreadsheet-filter-reapply"
           disabled={pending}
           onClick={onReapply}
-          title="Re-evaluate the criteria against the current values"
+          title={t('reapplyFilterTitle')}
           type="button"
         >
           <FontAwesomeIcon icon={faRotate} />
-          Re-apply
+          {t('reapply')}
         </button>
         <button
           className="admin-button admin-button-secondary admin-button-compact"
           onClick={onClearAll}
           type="button"
         >
-          Clear all
+          {t('clearAll')}
         </button>
       </div>
     </div>

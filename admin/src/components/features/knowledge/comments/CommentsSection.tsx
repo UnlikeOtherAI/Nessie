@@ -1,4 +1,5 @@
 import type { RefObject } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useOptionalAuthSession } from '../../../../providers/AuthSessionProvider'
 import {
   useCreateComment,
@@ -25,6 +26,7 @@ export const CommentsSection = ({
   composerRef?: RefObject<HTMLTextAreaElement | null>
   pageId: string
 }) => {
+  const { t } = useTranslation('knowledgeContent')
   const me = useOptionalAuthSession()?.me ?? null
   const { data: comments = [] } = useKnowledgeAnnotations(pageId, 'comment')
   const createComment = useCreateComment(pageId)
@@ -33,19 +35,19 @@ export const CommentsSection = ({
 
   return (
     <section aria-labelledby="knowledge-comments-title">
-      <SectionLabel as="h2" id="knowledge-comments-title" size="2xs">Comments</SectionLabel>
+      <SectionLabel as="h2" id="knowledge-comments-title" size="2xs">{t('comments')}</SectionLabel>
       <div className="mt-3">
         <CommentComposer
           onSubmit={(body) => createComment.mutateAsync({ body })}
           pending={createComment.isPending}
-          placeholder="Add a comment…"
-          submitLabel="Comment"
+          placeholder={t('addComment')}
+          submitLabel={t('comment')}
           textareaRef={composerRef}
         />
       </div>
       <div className="mt-4 flex flex-col gap-3">
         {comments.length === 0 ? (
-          <p className="text-sm text-[color:var(--tx3)]">No comments yet.</p>
+          <p className="text-sm text-[color:var(--tx3)]">{t('noCommentsYet')}</p>
         ) : (
           comments.map((comment) => (
             <CommentThread
