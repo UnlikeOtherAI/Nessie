@@ -691,5 +691,10 @@
     "loadError": "Impossibile caricare gli executor del progetto.",
     "loading": "Caricamento executor…",
     "empty": "Nessun executor è condiviso con questo progetto. Condividilo dalla scheda Autorizzazioni dell’executor."
+  },
+  "index": {
+    "loadFailed": "Impossibile caricare i progetti.",
+    "loading": "Caricamento dei progetti…",
+    "empty": "Nessun progetto per ora."
   }
 }

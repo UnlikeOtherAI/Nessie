@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { useRedirect } from '../navigation/redirect'
 import { useAuthSession } from '../providers/AuthSessionProvider'
@@ -27,6 +28,7 @@ const errorBoxClass = [
 ].join(' ')
 
 export const BootstrapPage = () => {
+  const { t } = useTranslation('auth')
   const navigate = useNavigate()
   const redirect = useRedirect()
   const { bootstrap, bootstrapState, sessionState } = useAuthSession()
@@ -68,7 +70,7 @@ export const BootstrapPage = () => {
       })
       void navigate('/channels', { replace: true })
     } catch (submitError) {
-      setError(submitError instanceof Error ? submitError.message : 'Bootstrap failed')
+      setError(submitError instanceof Error ? submitError.message : t('bootstrap.failed'))
     } finally {
       setIsSubmitting(false)
     }
@@ -79,20 +81,19 @@ export const BootstrapPage = () => {
       <div className="mx-auto grid min-h-[calc(100vh-5rem)] max-w-6xl gap-8 lg:grid-cols-[1.1fr_0.9fr]">
         <section className="glass-panel rounded-[2rem] p-8 md:p-10">
           <p className="text-xs uppercase tracking-[0.3em] text-[var(--muted)]">
-            First-time setup
+            {t('bootstrap.firstTime')}
           </p>
           <h1 className="mt-4 max-w-2xl text-4xl font-semibold tracking-tight md:text-5xl">
-            Create the owner account for this Nessie team.
+            {t('bootstrap.title')}
           </h1>
           <p className="mt-4 max-w-2xl text-sm leading-6 text-[var(--muted)] md:text-base">
-            This screen appears only when the backend has no users yet. The token from the
-            bootstrap URL unlocks the one-time owner setup flow.
+            {t('bootstrap.description')}
           </p>
 
           <div className="mt-8 grid gap-4 rounded-[1.5rem] border border-[var(--line)] bg-[color:var(--surface-inverse)] p-5">
             <div>
               <div className="text-xs uppercase tracking-[0.24em] text-[var(--muted)]">
-                Bootstrap URL
+                {t('bootstrap.url')}
               </div>
               <div className="mt-1 break-all font-mono text-sm">
                 {bootstrapState?.bootstrapUrl ?? '/bootstrap?token=...'}
@@ -100,20 +101,20 @@ export const BootstrapPage = () => {
             </div>
             <div>
               <div className="text-xs uppercase tracking-[0.24em] text-[var(--muted)]">
-                Current mode
+                {t('bootstrap.mode')}
               </div>
               <div className="mt-1 text-sm">
-                {bootstrapState ? 'Bootstrap enabled' : 'Waiting for backend bootstrap state'}
+                {bootstrapState ? t('bootstrap.enabled') : t('bootstrap.waiting')}
               </div>
             </div>
           </div>
         </section>
 
         <section className="glass-panel rounded-[2rem] p-8 md:p-10">
-          <h2 className="text-2xl font-semibold">Owner account</h2>
+          <h2 className="text-2xl font-semibold">{t('bootstrap.ownerAccount')}</h2>
           <form className="mt-6 grid gap-4" onSubmit={handleSubmit}>
             <label className="grid gap-2 text-sm">
-              <span>Email</span>
+              <span>{t('bootstrap.email')}</span>
               <input
                 autoComplete="username"
                 className={fieldClass}
@@ -124,7 +125,7 @@ export const BootstrapPage = () => {
               />
             </label>
             <label className="grid gap-2 text-sm">
-              <span>Display name</span>
+              <span>{t('bootstrap.displayName')}</span>
               <input
                 autoComplete="name"
                 className={fieldClass}
@@ -134,7 +135,7 @@ export const BootstrapPage = () => {
               />
             </label>
             <label className="grid gap-2 text-sm">
-              <span>Password</span>
+              <span>{t('bootstrap.password')}</span>
               <input
                 autoComplete="new-password"
                 className={fieldClass}
@@ -145,7 +146,7 @@ export const BootstrapPage = () => {
               />
             </label>
             <label className="grid gap-2 text-sm">
-              <span>Bootstrap token</span>
+              <span>{t('bootstrap.token')}</span>
               <input
                 className={fieldClass}
                 onChange={(event) => setBootstrapToken(event.target.value)}
@@ -157,7 +158,7 @@ export const BootstrapPage = () => {
             {error ? <div className={errorBoxClass}>{error}</div> : null}
 
             <button className={primaryButtonClass} disabled={isSubmitting} type="submit">
-              {isSubmitting ? 'Creating account...' : 'Create owner account'}
+              {isSubmitting ? t('bootstrap.creating') : t('bootstrap.create')}
             </button>
           </form>
         </section>

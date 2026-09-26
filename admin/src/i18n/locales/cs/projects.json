@@ -691,5 +691,10 @@
     "loadError": "Vykonavatele projektu se nepodařilo načíst.",
     "loading": "Načítání vykonavatelů…",
     "empty": "S tímto projektem není sdílen žádný vykonavatel. Sdílejte jej na kartě Oprávnění vykonavatele."
+  },
+  "index": {
+    "loadFailed": "Projekty se nepodařilo načíst.",
+    "loading": "Načítání projektů…",
+    "empty": "Zatím žádné projekty."
   }
 }

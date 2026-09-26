@@ -691,5 +691,10 @@
     "loadError": "Couldn't load project executors.",
     "loading": "Loading executors…",
     "empty": "No executor is shared with this project. Open an executor’s Permissions tab to share it."
+  },
+  "index": {
+    "loadFailed": "Projects could not be loaded.",
+    "loading": "Loading projects…",
+    "empty": "No projects yet."
   }
 }

@@ -691,5 +691,10 @@
     "loadError": "Impossible de charger les exécuteurs du projet.",
     "loading": "Chargement des exécuteurs…",
     "empty": "Aucun exécuteur n’est partagé avec ce projet. Partagez-en un depuis l’onglet Permissions de l’exécuteur."
+  },
+  "index": {
+    "loadFailed": "Impossible de charger les projets.",
+    "loading": "Chargement des projets…",
+    "empty": "Aucun projet pour le moment."
   }
 }
