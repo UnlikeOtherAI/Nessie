@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { attachmentPath } from '../../../lib/uploads'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { Dialog } from '../../shared/Dialog'
@@ -31,6 +32,7 @@ export const VoiceTranscriptDialog = ({
   onClose,
   open,
 }: VoiceTranscriptDialogProps) => {
+  const { t } = useTranslation('channels')
   const { token } = useAuthSession()
 
   return (
@@ -41,7 +43,7 @@ export const VoiceTranscriptDialog = ({
       onClose={onClose}
       open={open}
       size="lg"
-      title="Call transcript"
+      title={t('child.voice.transcript')}
     >
       <div className="max-h-[70dvh] overflow-y-auto px-1 py-2">
         <RetryableTextFilePreview
@@ -53,8 +55,7 @@ export const VoiceTranscriptDialog = ({
               </MessageMarkdown>
               {truncated ? (
                 <p className="mt-3 text-xs text-[color:var(--tx3)]">
-                  …truncated — this call was long enough that the rest is in the
-                  attached file.
+                  {t('child.voice.truncatedTranscript')}
                 </p>
               ) : null}
             </>
