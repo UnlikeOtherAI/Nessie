@@ -1,4 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useCreateProject } from '../../facades/projects/hooks'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { Dialog } from './Dialog'
@@ -9,6 +10,8 @@ type CreateProjectDialogProps = {
 }
 
 export const CreateProjectDialog = ({ onClose, open }: CreateProjectDialogProps) => {
+  const { t } = useTranslation('projects')
+  const { t: tCommon } = useTranslation('common')
   const nameInputRef = useRef<HTMLInputElement>(null)
   const createProject = useCreateProject()
   // A project is created in the team the person is working in — the session's
@@ -41,7 +44,7 @@ export const CreateProjectDialog = ({ onClose, open }: CreateProjectDialogProps)
     } catch (error) {
       // The server is the authority on placement; its refusal belongs on the
       // form rather than in a rejected promise nobody sees.
-      setFormError(error instanceof Error ? error.message : 'Unable to create the project.')
+      setFormError(error instanceof Error ? error.message : t('createDialog.error'))
       return
     }
     handleClose()
@@ -52,7 +55,7 @@ export const CreateProjectDialog = ({ onClose, open }: CreateProjectDialogProps)
       initialFocusRef={nameInputRef}
       onClose={handleClose}
       open={open}
-      title="Create a project"
+      title={t('createDialog.title')}
     >
       <form className="grid gap-4" onSubmit={handleSubmit}>
         <div className="grid gap-1.5">
@@ -63,7 +66,7 @@ export const CreateProjectDialog = ({ onClose, open }: CreateProjectDialogProps)
             ].join(' ')}
             htmlFor="project-name"
           >
-            Name
+            {t('createDialog.name')}
           </label>
           <input
             ref={nameInputRef}
@@ -71,7 +74,7 @@ export const CreateProjectDialog = ({ onClose, open }: CreateProjectDialogProps)
             className="admin-input"
             id="project-name"
             onChange={(event) => setName(event.target.value)}
-            placeholder="e.g. product-launch"
+            placeholder={t('createDialog.namePlaceholder')}
             value={name}
           />
         </div>
@@ -83,7 +86,7 @@ export const CreateProjectDialog = ({ onClose, open }: CreateProjectDialogProps)
             ].join(' ')}
             htmlFor="project-visibility"
           >
-            Visibility
+            {t('createDialog.visibility')}
           </label>
           <select
             className="admin-input"
@@ -91,13 +94,13 @@ export const CreateProjectDialog = ({ onClose, open }: CreateProjectDialogProps)
             onChange={(event) => setVisibility(event.target.value as typeof visibility)}
             value={visibility}
           >
-            <option value="public">Public</option>
-            <option value="protected">Protected</option>
+            <option value="public">{t('createDialog.public')}</option>
+            <option value="protected">{t('createDialog.protected')}</option>
           </select>
           <p className="text-xs text-[color:var(--tx3)]">
             {visibility === 'public'
-              ? 'Anyone in the organisation can find this project and open it.'
-              : 'Shown with a lock. People outside it see only its name and who is in it, and are added by someone already here.'}
+              ? t('createDialog.publicDescription')
+              : t('createDialog.protectedDescription')}
           </p>
         </div>
 
@@ -109,14 +112,14 @@ export const CreateProjectDialog = ({ onClose, open }: CreateProjectDialogProps)
 
         <div className="flex justify-end gap-2 pt-1">
           <button className="admin-button admin-button-secondary" onClick={handleClose} type="button">
-            Cancel
+            {tCommon('cancel')}
           </button>
           <button
             className="admin-button admin-button-primary"
             disabled={!name.trim() || !teamId || createProject.isPending}
             type="submit"
           >
-            Create project
+            {t('createDialog.create')}
           </button>
         </div>
       </form>

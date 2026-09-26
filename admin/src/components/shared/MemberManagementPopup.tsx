@@ -1,4 +1,5 @@
 import { useId, useRef, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { OverlayPortal } from '../overlays/OverlayPortal'
 import { useOverlay } from '../overlays/useOverlay'
@@ -38,13 +39,14 @@ export const MemberManagementPopup = ({
   search,
   totalMembers,
 }: MemberManagementPopupProps) => {
+  const { t } = useTranslation('common')
   const searchInputRef = useRef<HTMLInputElement | null>(null)
   const titleId = useId()
   const overlay = useOverlay({
     id: 'member-management',
     initialFocusRef: searchInputRef,
     kind: 'modal',
-    label: `Close ${entityLabel} members`,
+    label: t('memberManagement.closeNamed', { name: entityLabel }),
     onClose,
     open: true,
   })
@@ -81,10 +83,10 @@ export const MemberManagementPopup = ({
           <div className="flex items-center justify-between border-b border-[color:var(--sep)] px-5 py-4">
             <div>
               <h2 className="text-lg font-bold text-[color:var(--tx)]" id={titleId}>
-                {entityLabel} members
+                {t('memberManagement.title', { name: entityLabel })}
               </h2>
               <p className="mt-0.5 text-xs text-[color:var(--tx3)]">
-                {totalMembers} member{totalMembers !== 1 ? 's' : ''}
+                {t('memberManagement.count', { count: totalMembers })}
               </p>
             </div>
             <button
@@ -93,7 +95,7 @@ export const MemberManagementPopup = ({
                 'text-[color:var(--tx3)] hover:bg-[color:var(--overlay)]',
                 'hover:text-[color:var(--tx)]',
               ].join(' ')}
-              aria-label="Close"
+              aria-label={t('close')}
               onClick={requestClose}
               type="button"
             >
@@ -116,7 +118,7 @@ export const MemberManagementPopup = ({
                   'placeholder:text-[color:var(--tx3)]',
                 ].join(' ')}
                 onChange={(event) => onSearchChange(event.target.value)}
-                placeholder="Search members or agents..."
+                placeholder={t('memberManagement.searchPlaceholder')}
                 ref={searchInputRef}
                 value={search}
               />

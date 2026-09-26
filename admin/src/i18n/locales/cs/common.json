@@ -1,4 +1,22 @@
 {
+  "memberManagement": {
+      "closeNamed": "Zavřít členy {{name}}",
+      "title": "Členové {{name}}",
+      "count": "{{count}} členů",
+      "count_one": "{{count}} člen",
+      "count_few": "{{count}} členové",
+      "count_many": "{{count}} člena",
+      "count_other": "{{count}} členů",
+      "searchPlaceholder": "Hledat členy nebo agenty…"
+    },
+    "avatarUpload": {
+      "replacePhoto": "Nahradit fotografii",
+      "uploadPhoto": "Nahrát fotografii",
+      "remove": "Odebrat",
+      "fileHint": "PNG nebo JPG. Nejlépe fungují čtvercové obrázky.",
+      "removeBody": "Fotografie bude odebrána.",
+      "removeTitle": "Odebrat fotografii?"
+    },
   "close": "Zavřít",
   "closeNamed": "Zavřít {{name}}",
   "loading": "Načítání…",

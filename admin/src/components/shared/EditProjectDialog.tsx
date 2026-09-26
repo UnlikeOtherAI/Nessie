@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { useUpdateProject } from '../../facades/projects/hooks'
 import { uploadAttachment } from '../../lib/uploads'
@@ -16,6 +17,8 @@ type EditProjectDialogProps = {
 }
 
 export const EditProjectDialog = ({ onClose, open, project }: EditProjectDialogProps) => {
+  const { t } = useTranslation('projects')
+  const { t: tCommon } = useTranslation('common')
   const { token } = useAuthSession()
   const nameInputRef = useRef<HTMLInputElement>(null)
   const updateProject = useUpdateProject()
@@ -70,7 +73,7 @@ export const EditProjectDialog = ({ onClose, open, project }: EditProjectDialogP
       setAvatarAttachmentId(attachment.id)
       setAvatarEmoji(null)
     } catch (saveError) {
-      setError(saveError instanceof Error ? saveError.message : 'Failed to upload project photo')
+      setError(saveError instanceof Error ? saveError.message : t('editDialog.uploadFailed'))
       throw saveError
     } finally {
       setUploading(false)
@@ -92,7 +95,7 @@ export const EditProjectDialog = ({ onClose, open, project }: EditProjectDialogP
       })
       handleClose()
     } catch (saveError) {
-      setError(saveError instanceof Error ? saveError.message : 'Failed to update project')
+      setError(saveError instanceof Error ? saveError.message : t('editDialog.saveFailed'))
     }
   }
 
@@ -107,12 +110,12 @@ export const EditProjectDialog = ({ onClose, open, project }: EditProjectDialogP
       initialFocusRef={nameInputRef}
       onClose={handleClose}
       open={open}
-      title="Edit project"
+      title={t('editDialog.title')}
     >
       <form className="grid gap-5" onSubmit={handleSubmit}>
         <div className="grid gap-1.5">
           <label className="text-xs font-semibold uppercase tracking-[0.16em] text-[color:var(--tx3)]" htmlFor="edit-project-name">
-            Name
+            {t('editDialog.name')}
           </label>
           <input
             ref={nameInputRef}
@@ -126,19 +129,19 @@ export const EditProjectDialog = ({ onClose, open, project }: EditProjectDialogP
 
         <div className="grid gap-1.5">
           <label className="text-xs font-semibold uppercase tracking-[0.16em] text-[color:var(--tx3)]" htmlFor="edit-project-description">
-            Description
+            {t('editDialog.description')}
           </label>
           <textarea
             className="admin-input"
             id="edit-project-description"
             maxLength={500}
             onChange={(event) => setDescription(event.target.value)}
-            placeholder="What is this project for?"
+            placeholder={t('editDialog.descriptionPlaceholder')}
             rows={2}
             value={description}
           />
           <div className="text-xs text-[color:var(--tx3)]">
-            Everybody in the organisation can read this, with the project's name and members.
+            {t('editDialog.descriptionHint')}
           </div>
         </div>
 
@@ -152,8 +155,8 @@ export const EditProjectDialog = ({ onClose, open, project }: EditProjectDialogP
               token={token}
             />
             <div>
-              <div className="text-sm font-semibold text-[color:var(--tx)]">Project picture</div>
-              <div className="text-sm text-[color:var(--tx2)]">Choose an emoji or a cropped photo.</div>
+              <div className="text-sm font-semibold text-[color:var(--tx)]">{t('editDialog.picture')}</div>
+              <div className="text-sm text-[color:var(--tx2)]">{t('editDialog.pictureHint')}</div>
             </div>
           </div>
 
@@ -164,7 +167,7 @@ export const EditProjectDialog = ({ onClose, open, project }: EditProjectDialogP
               onClick={() => setEmojiPickerOpen((value) => !value)}
               type="button"
             >
-              {avatarEmoji ? 'Change emoji' : 'Choose emoji'}
+              {avatarEmoji ? t('editDialog.changeEmoji') : t('editDialog.chooseEmoji')}
             </button>
             {avatarEmoji ? (
               <button
@@ -173,7 +176,7 @@ export const EditProjectDialog = ({ onClose, open, project }: EditProjectDialogP
                 onClick={() => setAvatarEmoji(null)}
                 type="button"
               >
-                Remove emoji
+                {t('editDialog.removeEmoji')}
               </button>
             ) : null}
             {emojiPickerOpen ? (
@@ -191,19 +194,19 @@ export const EditProjectDialog = ({ onClose, open, project }: EditProjectDialogP
 
           <AvatarUploadPanel
             busy={busy}
-            cropperDescription="Drag to reposition, scroll or use the slider to zoom. The rounded square becomes the project photo."
-            cropperTitle="Edit project photo"
+            cropperDescription={t('editDialog.cropperDescription')}
+            cropperTitle={t('editDialog.cropperTitle')}
             error={error}
             hasCustom={Boolean(avatarAttachmentId)}
-            helperText="PNG or JPG. Square images work best."
-            hint="Uploading a photo replaces the selected emoji."
+            helperText={t('editDialog.fileHint')}
+            hint={t('editDialog.photoHint')}
             onRemove={() => setAvatarAttachmentId(null)}
             onSave={handlePhotoSave}
             preview={<span className="hidden" aria-hidden="true" />}
-            replaceLabel="Replace photo"
-            saveLabel="Use photo"
-            title="Photo"
-            uploadLabel="Upload photo"
+            replaceLabel={t('editDialog.replacePhoto')}
+            saveLabel={t('editDialog.usePhoto')}
+            title={t('editDialog.photo')}
+            uploadLabel={t('editDialog.uploadPhoto')}
           />
         </div>
 
@@ -211,10 +214,10 @@ export const EditProjectDialog = ({ onClose, open, project }: EditProjectDialogP
 
         <div className="flex justify-end gap-2 pt-1">
           <button className="admin-button admin-button-secondary" onClick={handleClose} type="button">
-            Cancel
+            {tCommon('cancel')}
           </button>
           <button className="admin-button admin-button-primary" disabled={!trimmedName || !changed || busy} type="submit">
-            Save changes
+            {t('editDialog.saveChanges')}
           </button>
         </div>
       </form>
