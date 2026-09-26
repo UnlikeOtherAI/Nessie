@@ -85,7 +85,9 @@
     "noAgents": "Es gibt noch keine Agents, denen du Zugriff geben kannst.",
     "agentAccessLabel": "{{name}} darf dieses Postfach nutzen",
     "agentAccessHelp": "Der Agent muss die Mail-Tools auch in seiner eigenen Toolliste aktiviert haben. Hier legst du das Postfach fest; der Tool-Schalter bestimmt, ob er Postfächer überhaupt nutzen darf.",
-    "appSpecificPassword": "App-spezifisches Passwort"
+    "appSpecificPassword": "App-spezifisches Passwort",
+    "legHelp": "Dein Passwort ist richtig und {{direction}} funktioniert{{hostPart}}. Der {{protocol}}-Server für {{action}} wurde nicht gefunden. Gib ihn ein und versuche es erneut.",
+    "legHostPart": " auf {{host}}"
   },
   "panel": {
     "teamTitle": "Gemeinsame Postfächer",

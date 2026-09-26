@@ -85,7 +85,9 @@
     "noAgents": "Zatím není žádný agent, kterému lze udělit přístup.",
     "agentAccessLabel": "Povolit agentovi {{name}} používat tuto schránku",
     "agentAccessHelp": "Agent musí mít ve vlastním seznamu nástrojů povolené také poštovní nástroje. Zde určujete schránku, přepínač nástroje určuje, zda smí používat schránky vůbec.",
-    "appSpecificPassword": "Heslo pro aplikaci"
+    "appSpecificPassword": "Heslo pro aplikaci",
+    "legHelp": "Heslo je správné a {{direction}} pošta funguje{{hostPart}}. Nepodařilo se najít server {{protocol}}, který {{action}}. Zadejte ho a zkuste to znovu.",
+    "legHostPart": " na serveru {{host}}"
   },
   "panel": {
     "teamTitle": "Sdílené schránky",

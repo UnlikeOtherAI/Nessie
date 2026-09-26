@@ -85,7 +85,9 @@
     "noAgents": "Aún no hay agentes a los que conceder acceso.",
     "agentAccessLabel": "Permitir que {{name}} use este buzón",
     "agentAccessHelp": "El agente también necesita tener activadas las herramientas de correo en su propia lista. Aquí eliges el buzón; el interruptor de la herramienta determina si puede usar buzones en general.",
-    "appSpecificPassword": "Contraseña específica de la app"
+    "appSpecificPassword": "Contraseña específica de la app",
+    "legHelp": "La contraseña es correcta y el correo {{direction}} funciona{{hostPart}}. No se encontró el servidor {{protocol}} para {{action}}. Introdúcelo e inténtalo de nuevo.",
+    "legHostPart": " en {{host}}"
   },
   "panel": {
     "teamTitle": "Buzones compartidos",

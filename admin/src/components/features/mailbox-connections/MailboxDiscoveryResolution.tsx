@@ -112,10 +112,10 @@ export const MailboxDiscoveryResolution = ({
         <p className="text-[color:var(--tx)]">{t('setup.existing')}</p>
         <div className="flex justify-center gap-2">
           <button className="admin-button admin-button-secondary" onClick={onClose} type="button">
-            Close
+            {t('setup.cancel')}
           </button>
           <button className="admin-button admin-button-primary" onClick={onExisting} type="button">
-            Open existing
+            {t('setup.openExisting')}
           </button>
         </div>
       </div>
@@ -166,7 +166,7 @@ export const MailboxDiscoveryResolution = ({
       <div className="grid gap-5">
         <div className="grid gap-1">
           <h3 className="text-lg font-semibold text-[color:var(--tx)]">
-            Email sign-in is unavailable
+            {t('setup.emailSignInUnavailable')}
           </h3>
           <p className="text-sm text-[color:var(--tx2)]">
             {unavailableAuthenticationMessage(result, (key, options) => t(key, options))}
@@ -174,7 +174,7 @@ export const MailboxDiscoveryResolution = ({
         </div>
         <div className="flex gap-2">
           <button className="admin-button admin-button-primary" onClick={onManual} type="button">
-            Use advanced settings
+            {t('setup.advancedSettings')}
           </button>
           <button className="admin-button admin-button-secondary" onClick={onBack} type="button">
             {t('setup.back')}
