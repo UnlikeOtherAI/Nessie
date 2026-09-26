@@ -59,12 +59,12 @@ const BudgetForm = ({
   const save = useSaveBudget()
   const { data: projects = [] } = useProjects()
   const { data: teams = [] } = useTeams()
-  const { data: modelOptions = [] } = useAgentModelOptions()
+  const models = useAgentModelOptions()
   // A cheaper model is one the organisation pays for through the model
   // service; a person's own plan or computer is not a budget's to switch to.
   const serviceModels = useMemo(
-    () => modelOptions.filter((option) => (option.source ?? 'ledger') === 'ledger'),
-    [modelOptions],
+    () => (models.data ?? []).filter((option) => (option.source ?? 'ledger') === 'ledger'),
+    [models.data],
   )
 
   const [scopeType, setScopeType] = useState<BudgetScopeType>(budget?.scopeType ?? 'organization')
@@ -217,7 +217,15 @@ const BudgetForm = ({
             </div>
           ) : null}
           {mode === 'degrade' ? (
-            <FormField label="Cheaper model" required>
+            <FormField
+              help={models.isError
+                ? 'The model service’s models could not be loaded, so none can be chosen right now.'
+                : !models.isLoading && cheaperOptions.length === 0
+                  ? 'The model service lists no models for your organisation yet.'
+                  : undefined}
+              label="Cheaper model"
+              required
+            >
               <Select onChange={(event) => setCheaperModel(event.target.value)} value={cheaperModel}>
                 <option value="">Choose…</option>
                 {cheaperOptions.map((option) => (
