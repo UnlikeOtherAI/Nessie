@@ -10,6 +10,37 @@
   "clearStatus": "Vymazat stav",
   "editStatuses": "Upravit stavy",
   "availabilityStatus": "Dostupnost — {{status}}",
-  "availabilityChoice": { "auto": "Automaticky", "active": "Aktivní", "away": "Pryč" },
-  "availabilityState": { "active": "Aktivní", "away": "Pryč", "offline": "Offline" }
+  "availabilityChoice": {
+    "auto": "Automaticky",
+    "active": "Aktivní",
+    "away": "Pryč"
+  },
+  "availabilityState": {
+    "active": "Aktivní",
+    "away": "Pryč",
+    "offline": "Offline"
+  },
+  "executors": {
+    "none": "Žádné executory",
+    "allOnline": "Všechny executory jsou online",
+    "allOffline": "Žádný executor není online",
+    "someOffline": "Některé executory nejsou dostupné",
+    "personal": "Executory",
+    "team": "Týmové executory",
+    "addPersonal": "Přidat osobní executor",
+    "addTeam": "Přidat týmový executor",
+    "showPersonal": "Zobrazit osobní executory",
+    "showTeam": "Zobrazit týmové executory",
+    "loading": "Načítání executorů…",
+    "unavailable": "Stav executorů není dostupný",
+    "status": {
+      "pendingPairing": "Čeká na spárování",
+      "online": "Online",
+      "offline": "Offline",
+      "paused": "Pozastaveno",
+      "draining": "Dokončuje práci",
+      "revoked": "Přístup zrušen",
+      "error": "Chyba"
+    }
+  }
 }

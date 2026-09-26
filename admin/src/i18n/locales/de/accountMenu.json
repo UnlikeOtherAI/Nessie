@@ -10,6 +10,37 @@
   "clearStatus": "Status löschen",
   "editStatuses": "Status bearbeiten",
   "availabilityStatus": "Verfügbarkeit — {{status}}",
-  "availabilityChoice": { "auto": "Automatisch", "active": "Aktiv", "away": "Abwesend" },
-  "availabilityState": { "active": "Aktiv", "away": "Abwesend", "offline": "Offline" }
+  "availabilityChoice": {
+    "auto": "Automatisch",
+    "active": "Aktiv",
+    "away": "Abwesend"
+  },
+  "availabilityState": {
+    "active": "Aktiv",
+    "away": "Abwesend",
+    "offline": "Offline"
+  },
+  "executors": {
+    "none": "Keine Executors",
+    "allOnline": "Alle Executors online",
+    "allOffline": "Kein Executor online",
+    "someOffline": "Einige Executors nicht verfügbar",
+    "personal": "Executors",
+    "team": "Team-Executors",
+    "addPersonal": "Persönlichen Executor hinzufügen",
+    "addTeam": "Team-Executor hinzufügen",
+    "showPersonal": "Persönliche Executors anzeigen",
+    "showTeam": "Team-Executors anzeigen",
+    "loading": "Executors werden geladen…",
+    "unavailable": "Executor-Status nicht verfügbar",
+    "status": {
+      "pendingPairing": "Kopplung ausstehend",
+      "online": "Online",
+      "offline": "Offline",
+      "paused": "Pausiert",
+      "draining": "Schließt Arbeit ab",
+      "revoked": "Widerrufen",
+      "error": "Fehler"
+    }
+  }
 }

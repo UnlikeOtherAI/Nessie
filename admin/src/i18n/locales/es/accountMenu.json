@@ -10,6 +10,37 @@
   "clearStatus": "Borrar estado",
   "editStatuses": "Editar estados",
   "availabilityStatus": "Disponibilidad — {{status}}",
-  "availabilityChoice": { "auto": "Automático", "active": "Activo", "away": "Ausente" },
-  "availabilityState": { "active": "Activo", "away": "Ausente", "offline": "Desconectado" }
+  "availabilityChoice": {
+    "auto": "Automático",
+    "active": "Activo",
+    "away": "Ausente"
+  },
+  "availabilityState": {
+    "active": "Activo",
+    "away": "Ausente",
+    "offline": "Desconectado"
+  },
+  "executors": {
+    "none": "No hay ejecutores",
+    "allOnline": "Todos los ejecutores están en línea",
+    "allOffline": "Ningún ejecutor en línea",
+    "someOffline": "Algunos ejecutores no están disponibles",
+    "personal": "Ejecutores",
+    "team": "Ejecutores del equipo",
+    "addPersonal": "Añadir ejecutor personal",
+    "addTeam": "Añadir ejecutor del equipo",
+    "showPersonal": "Mostrar ejecutores personales",
+    "showTeam": "Mostrar ejecutores del equipo",
+    "loading": "Cargando ejecutores…",
+    "unavailable": "Estado de los ejecutores no disponible",
+    "status": {
+      "pendingPairing": "Vinculación pendiente",
+      "online": "En línea",
+      "offline": "Sin conexión",
+      "paused": "En pausa",
+      "draining": "Terminando el trabajo",
+      "revoked": "Revocado",
+      "error": "Error"
+    }
+  }
 }

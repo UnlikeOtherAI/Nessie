@@ -10,6 +10,37 @@
   "clearStatus": "Cancella stato",
   "editStatuses": "Modifica stati",
   "availabilityStatus": "Disponibilità — {{status}}",
-  "availabilityChoice": { "auto": "Automatico", "active": "Attivo", "away": "Assente" },
-  "availabilityState": { "active": "Attivo", "away": "Assente", "offline": "Non in linea" }
+  "availabilityChoice": {
+    "auto": "Automatico",
+    "active": "Attivo",
+    "away": "Assente"
+  },
+  "availabilityState": {
+    "active": "Attivo",
+    "away": "Assente",
+    "offline": "Non in linea"
+  },
+  "executors": {
+    "none": "Nessun executor",
+    "allOnline": "Tutti gli executor sono online",
+    "allOffline": "Nessun executor online",
+    "someOffline": "Alcuni executor non sono disponibili",
+    "personal": "Executor",
+    "team": "Executor del team",
+    "addPersonal": "Aggiungi executor personale",
+    "addTeam": "Aggiungi executor del team",
+    "showPersonal": "Mostra gli executor personali",
+    "showTeam": "Mostra gli executor del team",
+    "loading": "Caricamento degli executor…",
+    "unavailable": "Stato degli executor non disponibile",
+    "status": {
+      "pendingPairing": "Associazione in attesa",
+      "online": "Online",
+      "offline": "Offline",
+      "paused": "In pausa",
+      "draining": "Completa il lavoro",
+      "revoked": "Revocato",
+      "error": "Errore"
+    }
+  }
 }
