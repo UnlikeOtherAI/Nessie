@@ -100,7 +100,7 @@ final class ApprovedAPIOriginTests: XCTestCase {
                 "ftp://nessie.example.com",
                 "not a url",
                 "api.nessie.works",
-                "",
+                ""
             ] {
                 XCTAssertNil(
                     try? ApprovedAPIOrigin.approve(value, isDevelopmentBuild: isDevelopment).get(),
