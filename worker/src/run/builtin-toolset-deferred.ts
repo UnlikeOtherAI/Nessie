@@ -6,6 +6,7 @@ import {
 } from '@nessie/runtime'
 
 import type { AgenticToolResult } from './tool-types.js'
+import { buildIntegrationGuide, INTEGRATION_GUIDE_AREAS } from './integration-guides.js'
 
 export const DEFAULT_BUILTIN_INLINE_TOOL_LIMIT = 20
 export const BUILTIN_TOOL_SPEC_NAME = 'tool_spec'
@@ -54,7 +55,8 @@ const TOOL_SPEC_DESCRIPTOR: ToolSchemaDescriptor = {
   toolName: BUILTIN_TOOL_SPEC_NAME,
   description:
     'Return the full descriptions and exact argument schemas for tools available in this run. '
-    + 'This lookup does not change the available tool list.',
+    + 'Or request an integration setup guide by area, without loading its tool schemas. '
+    + 'This lookup does not change the available tool list or grant access.',
   inputSchema: {
     type: 'object',
     properties: {
@@ -63,8 +65,13 @@ const TOOL_SPEC_DESCRIPTOR: ToolSchemaDescriptor = {
         items: { type: 'string' },
         description: 'Exact tool names from the current tool list to inspect.',
       },
+      integration: {
+        type: 'string',
+        enum: INTEGRATION_GUIDE_AREAS,
+        description: 'Fetch only this setup guide; then request names for the next needed tools.',
+      },
     },
-    required: ['names'],
+    anyOf: [{ required: ['names'] }, { required: ['integration'] }],
     additionalProperties: false,
   },
 }
@@ -98,6 +105,8 @@ export const resolveBuiltinInlineToolLimit = (
 }
 
 export type BuiltinToolsetPromotion = {
+  /** Discoverable by summary, with full schemas fetched only when needed. */
+  deferredIds?: ReadonlySet<string>
   /**
    * Tools this run should see in full, highest priority first. Ids outside
    * `definitions` are ignored, so only an allowed tool can be promoted.
@@ -121,7 +130,7 @@ const promotedWithinBudget = (
   let spent = 0
   for (const id of promotion.promotedIds ?? []) {
     const tool = byId.get(id)
-    if (!tool || BUILTIN_HOT_TOOL_ID_SET.has(id) || promoted.has(id)) continue
+    if (!tool || promotion.deferredIds?.has(id) || BUILTIN_HOT_TOOL_ID_SET.has(id) || promoted.has(id)) continue
     const cost = JSON.stringify(fullDescriptor(tool)).length
     if (spent + cost > budget) continue
     spent += cost
@@ -141,7 +150,9 @@ export const buildBuiltinToolsetView = (
   inlineToolLimit = resolveBuiltinInlineToolLimit(),
   promotion: BuiltinToolsetPromotion = {},
 ): BuiltinToolsetView => {
-  if (definitions.length <= inlineToolLimit) {
+  const explicitlyDeferred = new Set(definitions.filter((tool) => promotion.deferredIds?.has(tool.id))
+    .map((tool) => tool.id))
+  if (definitions.length <= inlineToolLimit && explicitlyDeferred.size === 0) {
     return {
       descriptors: definitions.map(fullDescriptor),
       stubbedIds: new Set(),
@@ -152,7 +163,8 @@ export const buildBuiltinToolsetView = (
   const promoted = promotedWithinBudget(definitions, promotion)
   const stubbedIds = new Set(
     definitions
-      .filter((tool) => !BUILTIN_HOT_TOOL_ID_SET.has(tool.id) && !promoted.has(tool.id))
+      .filter((tool) => explicitlyDeferred.has(tool.id)
+        || (definitions.length > inlineToolLimit && !BUILTIN_HOT_TOOL_ID_SET.has(tool.id) && !promoted.has(tool.id)))
       .map((tool) => tool.id),
   )
   // Nothing left to look up means nothing to offer the lookup for.
@@ -174,6 +186,16 @@ export const executeToolSpec = (
   allowedDefinitions: BuiltinToolDefinition[],
   availableDescriptors: readonly ToolSchemaDescriptor[],
 ): AgenticToolResult => {
+  const guide = args['integration'] === undefined
+    ? undefined : buildIntegrationGuide(args['integration'], availableDescriptors)
+  if (guide === null || (!Array.isArray(args['names']) && !guide)) {
+    return {
+      inputSummary: 'invalid schema lookup',
+      output: `Provide tool names or an integration area: ${INTEGRATION_GUIDE_AREAS.join(', ')}.`,
+      success: false,
+      failureKind: 'invalid_arguments',
+    }
+  }
   const requestedNames = Array.isArray(args['names'])
     ? args['names'].filter((name): name is string => typeof name === 'string')
     : []
@@ -208,6 +230,7 @@ export const executeToolSpec = (
   return {
     inputSummary: `names=${requestedNames.length}`,
     output: JSON.stringify({
+      ...(guide ? { integration: guide } : {}),
       tools,
       ...(unknownNames.length > 0
         ? {
