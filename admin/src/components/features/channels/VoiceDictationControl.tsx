@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import type { VoiceDictationResponse } from '@nessie/schemas'
 
@@ -25,6 +26,7 @@ type Props = {
  * simultaneously and competing for a microphone.
  */
 export const VoiceDictationControl = ({ disabled = false, onInsertTranscript, onStateChange }: Props) => {
+  const { t } = useTranslation('channels')
   const apiClient = useApiClient()
   const owner = useRef(Symbol('voice-dictation'))
   const capture = useRef<VoiceCapture | null>(null)
@@ -80,7 +82,7 @@ export const VoiceDictationControl = ({ disabled = false, onInsertTranscript, on
     await releaseCapture()
     const samples = capturedSamples.current
     if (samples === 0) {
-      setError('No audio was captured. Check microphone permission and try again.')
+      setError(t('child.voice.noAudio'))
       setVoiceState('error')
       return
     }
@@ -104,7 +106,7 @@ export const VoiceDictationControl = ({ disabled = false, onInsertTranscript, on
       }, undefined, undefined, { signal: controller.signal })
       if (transcriptionGeneration.current !== generation) return
       if (!response.transcript.trim()) {
-        setError('No speech was recognized. Your draft is unchanged.')
+        setError(t('child.voice.noSpeech'))
         setVoiceState('error')
         return
       }
@@ -114,17 +116,17 @@ export const VoiceDictationControl = ({ disabled = false, onInsertTranscript, on
       setVoiceState('idle')
     } catch (caught) {
       if (transcriptionGeneration.current !== generation) return
-      setError(caught instanceof Error ? caught.message : 'Voice transcription failed. Your draft is unchanged.')
+      setError(caught instanceof Error ? caught.message : t('child.voice.transcriptionFailed'))
       setVoiceState('error')
     } finally {
       if (transcriptionGeneration.current === generation) transcriptionAbort.current = null
     }
-  }, [apiClient, onInsertTranscript, releaseCapture, setVoiceState])
+  }, [apiClient, onInsertTranscript, releaseCapture, setVoiceState, t])
 
   const start = useCallback(async () => {
     if (disabled || (state !== 'idle' && state !== 'error')) return
     if (activeOwner && activeOwner !== owner.current) {
-      setError('Another voice recording is already active.')
+      setError(t('child.voice.alreadyRecording'))
       setVoiceState('error')
       return
     }
@@ -169,10 +171,10 @@ export const VoiceDictationControl = ({ disabled = false, onInsertTranscript, on
     } catch (caught) {
       if (captureAttempt.current !== attempt || activeOwner !== owner.current) return
       if (activeOwner === owner.current) activeOwner = null
-      setError(caught instanceof Error ? caught.message : 'Microphone permission was not granted.')
+      setError(caught instanceof Error ? caught.message : t('child.voice.micPermission'))
       setVoiceState('error')
     }
-  }, [disabled, setVoiceState, state, stopAndTranscribe])
+  }, [disabled, setVoiceState, state, stopAndTranscribe, t])
 
   useEffect(() => () => {
     transcriptionGeneration.current += 1
@@ -193,11 +195,11 @@ export const VoiceDictationControl = ({ disabled = false, onInsertTranscript, on
   if (state === 'recording' || state === 'requestingPermission' || state === 'transcribing') {
     return (
       <div aria-live="polite" className="voice-dictation-active">
-        <button aria-label="Cancel voice recording" className="voice-dictation-button" onClick={() => void cancel()} type="button">×</button>
-        <div aria-label={state === 'transcribing' ? 'Transcribing voice recording' : `Recording voice, ${elapsedSeconds} seconds`} className="voice-dictation-wave" role="status" style={{ '--voice-level': level } as CSSProperties}>
+        <button aria-label={t('child.voice.cancelRecording')} className="voice-dictation-button" onClick={() => void cancel()} type="button">×</button>
+        <div aria-label={state === 'transcribing' ? t('child.voice.transcribing') : t('child.voice.recordingSeconds', { count: elapsedSeconds })} className="voice-dictation-wave" role="status" style={{ '--voice-level': level } as CSSProperties}>
           {Array.from({ length: 26 }, (_, index) => <span aria-hidden="true" key={index} />)}
         </div>
-        <button aria-label={state === 'transcribing' ? 'Transcribing voice recording' : 'Stop and transcribe voice recording'} className="voice-dictation-button" disabled={state === 'transcribing'} onClick={() => void stopAndTranscribe()} type="button">
+        <button aria-label={state === 'transcribing' ? t('child.voice.transcribing') : t('child.voice.stopTranscribe')} className="voice-dictation-button" disabled={state === 'transcribing'} onClick={() => void stopAndTranscribe()} type="button">
           {state === 'transcribing' ? <span className="voice-dictation-spinner" /> : <span aria-hidden="true" className="voice-dictation-stop" />}
         </button>
       </div>
@@ -206,7 +208,7 @@ export const VoiceDictationControl = ({ disabled = false, onInsertTranscript, on
 
   return (
     <span className="voice-dictation-control">
-      <button aria-label="Record voice message" className="voice-dictation-button" disabled={disabled} onClick={() => void start()} title="Record voice message" type="button">
+      <button aria-label={t('child.voice.recordMessage')} className="voice-dictation-button" disabled={disabled} onClick={() => void start()} title={t('child.voice.recordMessage')} type="button">
         <svg aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><rect height="11" rx="5.5" width="7" x="8.5" y="2" /><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8" strokeLinecap="round" /></svg>
       </button>
       {error ? <span className="voice-dictation-error" role="alert">{error}</span> : null}

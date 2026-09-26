@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useEffect, useRef, useState } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
@@ -26,20 +27,20 @@ const formatElapsed = (startedAt: number | null, now: number): string => {
   return `${minutes}:${String(totalSeconds % 60).padStart(2, '0')}`
 }
 
-const statusLabel = (state: VoiceCallState): string => {
+const statusLabel = (state: VoiceCallState, t: (key: string) => string): string => {
   switch (state.phase) {
     case 'connecting':
-      return 'Connecting…'
+      return t('child.voice.statusConnecting')
     case 'live':
-      return state.assistantSpeaking ? 'Speaking' : 'Listening'
+      return state.assistantSpeaking ? t('child.voice.speaking') : t('child.voice.listening')
     case 'held':
-      return 'On hold'
+      return t('child.voice.onHold')
     case 'ending':
-      return 'Ending call…'
+      return t('child.voice.ending')
     case 'failed':
-      return 'Call failed'
+      return t('child.voice.failed')
     default:
-      return 'Ready'
+      return t('child.voice.ready')
   }
 }
 
@@ -60,6 +61,7 @@ const VoiceCallDialog = ({
   open,
   state,
 }: VoiceCallDialogProps) => {
+  const { t } = useTranslation('channels')
   const [now, setNow] = useState(() => Date.now())
   const transcriptRef = useRef<HTMLDivElement | null>(null)
 
@@ -77,15 +79,15 @@ const VoiceCallDialog = ({
   }, [state.transcript.length, state.liveUserText, state.liveAssistantText])
 
   const live = state.phase === 'live' || state.phase === 'connecting' || state.phase === 'held'
-  const agentName = state.agentName ?? 'Personal Assistant'
+  const agentName = state.agentName ?? t('child.voice.personalAssistant')
 
   return (
     <Dialog
-      description={live ? `${statusLabel(state)} · ${formatElapsed(state.startedAt, now)}` : statusLabel(state)}
+      description={live ? `${statusLabel(state, t)} · ${formatElapsed(state.startedAt, now)}` : statusLabel(state, t)}
       dismissDisabled={live}
       onClose={onClose}
       open={open}
-      title={`Call with ${agentName}`}
+      title={t('child.voice.callWith', { name: agentName })}
     >
       <div className="grid gap-5">
         {state.error ? (
@@ -95,7 +97,7 @@ const VoiceCallDialog = ({
         ) : null}
 
         <div
-          aria-label="Call transcript"
+          aria-label={t('child.voice.transcript')}
           aria-live="polite"
           className="grid gap-3 overflow-y-auto"
           ref={transcriptRef}
@@ -109,15 +111,15 @@ const VoiceCallDialog = ({
           && !state.liveAssistantText ? (
             <p className="text-sm" style={{ color: 'var(--tx3)' }}>
               {state.phase === 'connecting'
-                ? 'Setting up the line…'
-                : 'Say something to get started.'}
+                ? t('child.voice.settingLine')
+                : t('child.voice.saySomething')}
             </p>
           ) : null}
 
           {state.transcript.map((line, index) => (
             <div className="grid gap-1" key={`${line.atMs}-${index}`}>
               <span className="text-xs uppercase tracking-wide" style={{ color: 'var(--tx3)' }}>
-                {line.speaker === 'user' ? 'You' : agentName}
+                {line.speaker === 'user' ? t('child.voice.you') : agentName}
               </span>
               <span className="text-sm" style={{ color: 'var(--tx)' }}>
                 {line.text}
@@ -129,7 +131,7 @@ const VoiceCallDialog = ({
           {state.liveUserText ? (
             <div className="grid gap-1">
               <span className="text-xs uppercase tracking-wide" style={{ color: 'var(--tx3)' }}>
-                You
+                {t('child.voice.you')}
               </span>
               <span className="text-sm" style={{ color: 'var(--tx2)' }}>
                 {state.liveUserText}
@@ -151,7 +153,7 @@ const VoiceCallDialog = ({
         <div className="flex items-center justify-end gap-2">
           {state.phase === 'failed' ? (
             <button className="admin-button" onClick={onRetry} type="button">
-              Try again
+              {t('child.voice.tryAgain')}
             </button>
           ) : null}
           {live ? (
@@ -163,16 +165,16 @@ const VoiceCallDialog = ({
                 type="button"
               >
                 <FontAwesomeIcon icon={state.muted ? faMicrophoneSlash : faMicrophone} />
-                <span className="ml-2">{state.muted ? 'Unmute' : 'Mute'}</span>
+                <span className="ml-2">{state.muted ? t('child.voice.unmute') : t('child.voice.mute')}</span>
               </button>
               <button className="admin-button admin-button-danger" onClick={onEnd} type="button">
                 <FontAwesomeIcon icon={faPhoneSlash} />
-                <span className="ml-2">End call</span>
+                <span className="ml-2">{t('child.voice.endCall')}</span>
               </button>
             </>
           ) : (
             <button className="admin-button admin-button-secondary" onClick={onClose} type="button">
-              Close
+              {t('child.voice.close')}
             </button>
           )}
         </div>
