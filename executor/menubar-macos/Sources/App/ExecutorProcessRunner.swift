@@ -23,7 +23,7 @@ struct ExecutorProcessRunner {
             // Which supervisor owns this executor decides which controls a person
             // is offered in Nessie. A menu bar app is a desktop supervisor: its
             // daemon is a child process that dies with the app, not a service.
-            "NESSIE_EXECUTOR_SUPERVISOR": "desktop",
+            "NESSIE_EXECUTOR_SUPERVISOR": "desktop"
         ]
         if let tmpdir = ProcessInfo.processInfo.environment["TMPDIR"] {
             environment["TMPDIR"] = tmpdir
@@ -66,11 +66,14 @@ struct ExecutorProcessRunner {
         let outputData = output.fileHandleForReading.readDataToEndOfFile()
         let errorData = errors.fileHandleForReading.readDataToEndOfFile()
         process.waitUntilExit()
+        // Preserve readable CLI diagnostics even when a child emits malformed UTF-8.
+        // swiftlint:disable optional_data_string_conversion
         return Completion(
             standardOutput: String(decoding: outputData, as: UTF8.self),
             standardError: String(decoding: errorData, as: UTF8.self),
             succeeded: process.terminationStatus == 0
         )
+        // swiftlint:enable optional_data_string_conversion
     }
 
     /// The refusal a completion carries, preferring the CLI's own last line.

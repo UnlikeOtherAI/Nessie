@@ -5,8 +5,7 @@ enum LaunchAtLogin {
 
     static func set(_ enabled: Bool) -> ExecutorRefusal? {
         do {
-            if enabled { try SMAppService.mainApp.register() }
-            else { try SMAppService.mainApp.unregister() }
+            if enabled { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
             return nil
         } catch {
             if SMAppService.mainApp.status == .requiresApproval {
