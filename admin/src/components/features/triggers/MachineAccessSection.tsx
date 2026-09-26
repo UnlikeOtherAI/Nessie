@@ -4,6 +4,7 @@ import type {
   TriggerMachineAccessView,
 } from '@nessie/schemas'
 import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router-dom'
 
 import { formErrorMessage } from '../../../facades/forms/form-errors'
@@ -20,12 +21,12 @@ import { QueryState } from '../../shared/QueryState'
 import { ticketDeliveryLine } from '../ticket-work/ticket-work-presentation'
 import { MachineAccessSetupDialog } from './MachineAccessSetupDialog'
 import {
-  MACHINE_ACCESS_STATE_LABEL,
   MACHINE_ACCESS_STATE_TONE,
   machineAccessLimitsLine,
   machineAccessStateLine,
   machineAccessTicketLine,
 } from './machine-access-presentation'
+import { triggerText } from './trigger-text'
 import { formatTimestamp } from './trigger-presentation'
 
 /**
@@ -62,22 +63,22 @@ const CardLocationLine = ({
   showPrepare: boolean
 }) => location?.where === 'conversation' ? (
   <p className="text-xs text-[color:var(--tx3)]" data-testid="machine-access-card-location">
-    Confirm the card in your conversation with the Agent Designer.{' '}
+    {triggerText('machineAccess.cardInConversation')}{' '}
     <Link
       className="font-semibold text-[color:var(--lnk)] hover:underline"
       to={`/channels/${encodeURIComponent(location.channelId)}/threads/${encodeURIComponent(location.threadId)}`}
     >
-      Open the conversation
+      {triggerText('machineAccess.openConversation')}
     </Link>
   </p>
 ) : (
   <div className="grid justify-items-start gap-2" data-testid="machine-access-card-location">
     <p className="text-xs text-[color:var(--tx3)]">
-      The card prepared here was not confirmed before you left. Prepare it again to confirm it.
+      {triggerText('machineAccess.cardNotConfirmed')}
     </p>
     {showPrepare ? (
       <button className="admin-button admin-button-secondary" onClick={onPrepare} type="button">
-        Prepare it again…
+        {triggerText('machineAccess.prepareAgain')}
       </button>
     ) : null}
   </div>
@@ -90,6 +91,7 @@ export const MachineAccessSection = ({
   deliveries: readonly AgentTriggerDeliveryRecord[]
   triggerId: string
 }) => {
+  const { t } = useTranslation('triggers')
   const query = useTriggerMachineAccess(triggerId)
   const end = useEndStandingPolicy()
   const [setupOpen, setSetupOpen] = useState(false)
@@ -111,11 +113,11 @@ export const MachineAccessSection = ({
 
   return (
     <section data-testid="machine-access-section" id="machine-access" ref={sectionRef}>
-      <SectionLabel>Machine access</SectionLabel>
-      <QueryState className="mt-3" errorLabel="Machine access could not be loaded." loadingLabel="Loading…" query={query}>
+      <SectionLabel>{t('machineAccess.heading')}</SectionLabel>
+      <QueryState className="mt-3" errorLabel={t('machineAccess.loadFailed')} loadingLabel={t('machineAccess.loading')} query={query}>
         {() => {
           const view = query.data!
-          const owner = view.author?.name ?? 'the person who set it up'
+          const owner = view.author?.name ?? t('machineAccess.ownerFallback')
           const policy = view.policy
           const limits = policy ? machineAccessLimitsLine(policy.limits) : null
           const canSetUp = view.viewerIsAuthor && view.state !== 'awaiting_confirmation'
@@ -123,27 +125,27 @@ export const MachineAccessSection = ({
             <div className="mt-3 grid gap-3 rounded-xl border border-[color:var(--sep)] bg-[color:var(--panel)] p-3">
               <div className="flex flex-wrap items-center gap-2">
                 <Pill radius="chip" size="sm" tone={MACHINE_ACCESS_STATE_TONE[view.state]} uppercase={false}>
-                  {MACHINE_ACCESS_STATE_LABEL[view.state]}
+                  {t(`machineAccess.state.${view.state}`)}
                 </Pill>
-                <span className="text-xs text-[color:var(--tx3)]">Set up by {owner}</span>
+                <span className="text-xs text-[color:var(--tx3)]">{t('machineAccess.setUpBy', { owner })}</span>
               </div>
               <p className="text-sm text-[color:var(--tx2)]" data-testid="machine-access-state">{machineAccessStateLine(view)}</p>
               {limits && view.state !== 'ended' ? (
                 <p className="text-xs text-[color:var(--tx3)]">
-                  Limits: {limits}.{policy?.allowAnyCommand ? ' The coding agent may run any command without asking.' : ''}
+                  {t('machineAccess.limits', { limits })}{policy?.allowAnyCommand ? ` ${t('machineAccess.anyCommandEnabled')}` : ''}
                 </p>
               ) : null}
               {view.state === 'live' || view.state === 'suspended' ? (
                 <p className="text-xs text-[color:var(--tx3)]">
-                  The agent may drive Claude Code sessions on these machines; it gets no other program on them.
+                  {t('machineAccess.claudeOnly')}
                 </p>
               ) : null}
               {view.pendingCard ? (
-                <p className="text-xs text-[color:var(--tx3)]">A newer card waits for {owner}’s confirmation.</p>
+                <p className="text-xs text-[color:var(--tx3)]">{t('machineAccess.newCardWaiting', { owner })}</p>
               ) : null}
               {!view.viewerIsAuthor && view.state !== 'live' ? (
                 <p className="text-xs text-[color:var(--tx3)]" data-testid="machine-access-author-only">
-                  Only {owner} can set this up: the work would run on their own machines, as them.
+                  {t('machineAccess.authorOnly', { owner })}
                 </p>
               ) : null}
 
@@ -162,7 +164,7 @@ export const MachineAccessSection = ({
                   />
                   <div className="mt-2">
                     <button className="admin-button admin-button-primary" onClick={() => setReviewOpen(true)} type="button">
-                      Review and confirm
+                      {t('machineAccess.reviewConfirm')}
                     </button>
                   </div>
                 </ChatCardShell>
@@ -172,12 +174,13 @@ export const MachineAccessSection = ({
                 <div className="flex flex-wrap gap-2">
                   {canSetUp ? (
                     <button className="admin-button admin-button-secondary" onClick={() => setSetupOpen(true)} type="button">
-                      {view.state === 'live' || view.state === 'suspended' ? 'Change machine access…' : 'Set up machine access…'}
+                      {t(view.state === 'live' || view.state === 'suspended'
+                        ? 'machineAccess.changeAccess' : 'machineAccess.setupAccess')}
                     </button>
                   ) : null}
                   {policy?.viewerCanEnd ? (
                     <button className="admin-button admin-button-danger" onClick={() => setConfirmEnd(true)} type="button">
-                      End
+                      {t('machineAccess.end')}
                     </button>
                   ) : null}
                 </div>
@@ -193,7 +196,7 @@ export const MachineAccessSection = ({
 
               {view.tickets.length > 0 ? (
                 <div className="grid gap-1" data-testid="machine-access-tickets">
-                  <div className="text-xs font-medium text-[color:var(--tx2)]">Tickets</div>
+                  <div className="text-xs font-medium text-[color:var(--tx2)]">{t('machineAccess.tickets')}</div>
                   {view.tickets.map((ticket) => (
                     <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm" key={ticket.workId}>
                       <Link
@@ -210,7 +213,7 @@ export const MachineAccessSection = ({
 
               {wakes.length > 0 ? (
                 <div className="grid gap-1" data-testid="machine-access-wakes">
-                  <div className="text-xs font-medium text-[color:var(--tx2)]">Last wakes</div>
+                  <div className="text-xs font-medium text-[color:var(--tx2)]">{t('machineAccess.lastWakes')}</div>
                   {wakes.map((wake) => (
                     <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-xs" key={wake.id}>
                       <span className="text-[color:var(--tx2)]">{wake.line}</span>
@@ -221,23 +224,21 @@ export const MachineAccessSection = ({
               ) : null}
 
               <ConfirmDialog
-                body={`Ending it cancels the work of every ticket this trigger has working, queued or waiting, and closes `
-                  + `their coding sessions. Nothing runs on ${owner}’s machines for it again until ${owner} sets it up `
-                  + 'again with a new card.'}
-                confirmLabel="End machine access"
+                body={t('machineAccess.endWarning', { owner })}
+                confirmLabel={t('machineAccess.endAccess')}
                 destructive
                 onCancel={() => setConfirmEnd(false)}
                 onConfirm={() => {
                   if (!policy) return
                   setEndError(null)
                   end.mutate({ policyId: policy.id }, {
-                    onError: (error) => setEndError(formErrorMessage(error, 'Machine access could not be ended. Try again.')),
+                    onError: (error) => setEndError(formErrorMessage(error, t('machineAccess.endFailed'))),
                     onSettled: () => setConfirmEnd(false),
                   })
                 }}
                 open={confirmEnd}
                 pending={end.isPending}
-                title="End machine access?"
+                title={t('machineAccess.endTitle')}
               />
             </div>
           )
