@@ -31,20 +31,21 @@ const initials = (name: string): string =>
     .map((part) => part[0]?.toUpperCase() ?? '')
     .join('') || '?'
 
-const whereLabel = (peer: SpreadsheetPeer): string => {
-  if (!peer.cell) return peer.sheetName ? `on ${peer.sheetName}` : 'in this spreadsheet'
+const whereLabel = (peer: SpreadsheetPeer, t: (key: string, options?: Record<string, unknown>) => string): string => {
+  if (!peer.cell) return peer.sheetName ? t('onSheet', { sheet: peer.sheetName }) : t('inSpreadsheet')
   const a1 = `${columnIndexToLabel(peer.cell.c)}${peer.cell.r}`
-  return peer.sheetName ? `on ${peer.sheetName}, ${a1}` : `at ${a1}`
+  return peer.sheetName ? t('onSheetCell', { sheet: peer.sheetName, cell: a1 }) : t('atCell', { cell: a1 })
 }
 
 export const PresenceStrip = ({ peers }: { peers: SpreadsheetPeer[] }) => {
+  const { t } = useTranslation('spreadsheet')
   if (peers.length === 0) return null
   const shown = peers.slice(0, MAX_TILES)
   const overflow = peers.length - shown.length
 
   return (
     <div
-      aria-label="People and agents in this spreadsheet"
+      aria-label={t('peopleInSpreadsheet')}
       className="flex items-center gap-1 px-3 py-1"
       data-testid="spreadsheet-presence-strip"
     >
@@ -52,7 +53,7 @@ export const PresenceStrip = ({ peers }: { peers: SpreadsheetPeer[] }) => {
         <span
           className="inline-flex"
           key={`${peer.actor.type}:${peer.actor.id}`}
-          title={`${peer.actor.displayName} — ${whereLabel(peer)}`}
+          title={t('peerLocation', { name: peer.actor.displayName, location: whereLabel(peer, t) })}
         >
           <IdentityTile
             className="ring-2"
@@ -73,3 +74,4 @@ export const PresenceStrip = ({ peers }: { peers: SpreadsheetPeer[] }) => {
     </div>
   )
 }
+import { useTranslation } from 'react-i18next'

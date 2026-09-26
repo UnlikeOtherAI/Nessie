@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
+import { initializeLocalization } from '../src/i18n/i18n.js'
+import enGBKnowledgeContent from '../src/i18n/locales/en-GB/knowledgeContent.json'
+
+await initializeLocalization()
 
 const read = (relativePath: string): string =>
   readFileSync(new URL(`../src/components/features/knowledge/${relativePath}`, import.meta.url), 'utf8')
@@ -11,18 +15,19 @@ const styles = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8
 const workspace = read('KnowledgeWorkspace.tsx')
 
 test('the page editor is a borderless writing canvas with descriptive placeholders', () => {
-  assert.match(editor, /placeholder="Give this document a title…"/)
-  assert.match(editor, /aria-label="Document title"/)
+  assert.match(editor, /placeholder=\{t\('titlePlaceholder'\)\}/)
+  assert.equal(enGBKnowledgeContent.titlePlaceholder, 'Give this document a title…')
+  assert.match(editor, /aria-label=\{t\('documentTitle'\)\}/)
   assert.match(editor, /kb-document-title/)
-  assert.match(editor, /title=\{mode === 'create' \? 'New document' : 'Edit document'\}/)
-  assert.match(editor, /\? 'Publish'/)
-  assert.match(editor, /label: pending \? 'Saving…' : 'Save as draft'/)
+  assert.match(editor, /title=\{mode === 'create' \? t\('newDocument'\) : t\('editDocument'\)\}/)
+  assert.match(editor, /\? t\('publish'\)/)
+  assert.match(editor, /label: pending \? t\('saving'\) : t\('saveDraft'\)/)
   assert.match(editor, /mode === 'create' && publishOnCreate\.current/)
   assert.match(styles, /\.kb-document-title\s*\{[^}]*font-size: 3rem/)
   assert.match(styles, /@media \(min-width: 640px\)[\s\S]*?\.kb-document-title\s*\{[^}]*font-size: 4rem/)
   assert.doesNotMatch(editor, /Create page|New page|Edit page/)
-  assert.match(editor, /placeholder="Start writing…"/)
-  assert.match(editor, /placeholder=\{committedLabels\.length \? 'Add another label…' : 'Add labels…'\}/)
+  assert.match(editor, /placeholder=\{t\('editorPlaceholder'\)\}/)
+  assert.match(editor, /placeholder=\{committedLabels\.length \? t\('addAnotherLabel'\) : t\('addLabels'\)\}/)
   assert.doesNotMatch(editor, /label="Title"|label="Summary"|label="Body"/)
 
   const richText = read('RichTextEditor.tsx')
@@ -41,7 +46,7 @@ test('document title uses its display serif and the rich-text toolbar uses chann
 })
 
 test('new pages can choose only an existing folder as their parent', () => {
-  assert.match(editor, /aria-label="Folder"/)
+  assert.match(editor, /aria-label=\{t\('folder'\)\}/)
   assert.match(editor, /page\.kind === 'folder'/)
   assert.match(editor, /parentOptions\(pages\)/)
   assert.match(editor, /parentPageId: mode === 'create' \? draftParentPageId : undefined/)
@@ -90,7 +95,7 @@ test('new documents can be published in the create flow while drafts stay unpubl
   assert.match(editor, /onSubmit: \(input: SavePageInput, publish\?: boolean\)/)
   assert.match(mutations, /async \(input: SavePageInput, publish = false\)/)
   assert.match(mutations, /if \(publish\) await publishPageMutation\.mutateAsync\(\{ pageId: created\.id \}\)/)
-  assert.match(editor, /mode === 'create'[\s\S]*?\? 'Publish'[\s\S]*?: 'Save version'/)
+  assert.match(editor, /mode === 'create'[\s\S]*?\? t\('publish'\)[\s\S]*?: t\('saveVersion'\)/)
 })
 
 test('the open folder expands into the next column of the Finder', () => {
