@@ -111,7 +111,7 @@ export const machineOptionRefusal = (
 ): string | null => {
   if (option.refusal) {
     // The server's sentence is the fallback in English; its structural reason gives translated UI copy.
-    return i18n.isInitialized && i18n.language !== 'en-GB' && i18n.language !== 'en-US'
+    return i18n.isInitialized && i18n.language !== 'en-GB'
       ? t(`refusal.${option.refusal.reason}`, { machine: option.label }) : option.refusal.sentence
   }
   const facts = option.facts

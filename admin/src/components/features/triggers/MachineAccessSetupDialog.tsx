@@ -63,7 +63,7 @@ export const MachineAccessSetupDialog = ({
   open: boolean
   triggerId: string
 }) => {
-  const { t } = useTranslation('triggers')
+  const { t, i18n } = useTranslation('triggers')
   const machinesQuery = useStandingPolicyMachines(triggerId, open)
   const prepare = usePrepareStandingPolicy(triggerId)
   const [selected, setSelected] = useState<string[]>([])
@@ -196,7 +196,7 @@ export const MachineAccessSetupDialog = ({
             </div>
 
             {refusedByServer.length > 0 ? (
-              <FormError>{refusedByServer.map((machine) => machine.reason
+              <FormError>{refusedByServer.map((machine) => machine.reason && i18n.language !== 'en-GB'
                 ? t(`machineAccess.refusal.${machine.reason}`, { machine: machine.label ?? t('machineAccess.thisMachine') })
                 : machine.sentence).filter(Boolean).join(' ')}</FormError>
             ) : prepare.error ? <FormError>{formErrorMessage(prepare.error, t('machineAccess.prepareFailed'))}</FormError> : null}
