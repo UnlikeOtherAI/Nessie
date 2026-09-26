@@ -57,11 +57,17 @@ export const seedDesignerFixture = async (prisma, seedScope) => {
     organizationId: scope.organizationId, userId: scope.userId,
     provider: 'kimi', providerAccountId: randomUUID(),
   } })
-  const { ensurePersonalAssistantBootstrap } = await import('../../../api/src/services/personal-assistant.ts')
+  const { ensurePersonalAssistantBootstrap } =
+    await import('../../../api/src/services/personal-assistant.ts')
   const assistant = await ensurePersonalAssistantBootstrap(prisma, {
     organizationId: scope.organizationId, userId: scope.userId,
   })
-  return { assistant, browserTool, conversations, designer, otherTeam, scope, secretRefs, sessionId }
+  const assistantConversations = await Promise.all(['Set up email', 'Connect Slack'].map((title) =>
+    prisma.thread.create({ data: { agentId: assistant.agentId, channelId: assistant.channelId, title } }),
+  ))
+  return {
+    assistant, assistantConversations, browserTool, conversations, designer, otherTeam, scope, secretRefs, sessionId,
+  }
 }
 
 export const waitForRun = async (prisma, agentId, threadId) => {
