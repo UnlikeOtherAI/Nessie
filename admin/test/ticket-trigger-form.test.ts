@@ -107,7 +107,7 @@ test('a ticket delivery and a stopped record say why, in words', () => {
       eventType: 'column_entered', originKind: 'agent', outcome: 'skipped', skipReason: 'agent_origin',
       taskEventId: '10000000-0000-4000-8000-000000000011', taskId: '10000000-0000-4000-8000-000000000012',
     }) ?? '',
-    /Moved by an agent, so work did not start/,
+    /Moved by an agent; a person with board access can start the work/,
   )
   assert.equal(
     ticketDeliveryLine({
@@ -131,7 +131,7 @@ test('a ticket delivery and a stopped record say why, in words', () => {
       kind: 'standing_policy_refused', reason: 'machine_unavailable', runId: '10000000-0000-4000-8000-000000000014',
       taskId: '10000000-0000-4000-8000-000000000012', workId: '10000000-0000-4000-8000-000000000013',
     }),
-    'Ran without a machine: the machine was offline or no longer offers its coding tools.',
+    'Ran without a machine: the machine was offline or no longer offers coding tools.',
   )
   assert.match(
     ticketWorkStateLine({

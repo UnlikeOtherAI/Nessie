@@ -1,5 +1,4 @@
 import {
-  standingPolicyRefusalSentence,
   TICKET_WORK_LIVE_STATUSES,
   TicketTriggerBindingRefusalPayloadSchema,
   TicketTriggerDeliveryPayloadSchema,
@@ -12,6 +11,7 @@ import {
   type TicketWorkStatus,
   type TicketWorkWakeReason,
 } from '@nessie/schemas'
+import { triggerText } from '../triggers/trigger-text'
 
 /**
  * How ticket work reads to the people on a project
@@ -228,17 +228,6 @@ export const ticketWorkWakeLine = (record: TicketWorkChipRecord): string | null 
 export const ticketSkipSentence = (reason: TicketTriggerSkipReason, options: { reentry?: boolean } = {}): string =>
   ticketTriggerSkipSentence(reason, options)
 
-const SESSION_SKIP_LINE = {
-  waiting_for_input: 'A coding session\'s turn ended, but the agent had already read it, the session had closed or '
-    + 'left the ticket by then, or the work was not active, so it was not woken for it.',
-  interrupted: 'A coding session was interrupted, but it had closed or left the ticket by then, or its work was not '
-    + 'active, so the agent was not woken for it.',
-  failed: 'A coding session failed, but it had closed or left the ticket by then, or its work was not active, so the '
-    + 'agent was not woken for it.',
-  closed: 'A coding session closed, but the agent had closed it itself, the work had moved to another machine, or the '
-    + 'work was not active, so it was not woken for it.',
-} as const
-
 /**
  * A ticket delivery on a trigger's page: what the dispatcher did with one
  * event, in words. Null for any other trigger's payload, which keeps its raw
@@ -248,27 +237,36 @@ export const ticketDeliveryLine = (payload: unknown): string | null => {
   // The standing-policy binder bound no machine to one run: the run went on
   // without one, and the page says why in the same words the chip does.
   const refusal = TicketTriggerBindingRefusalPayloadSchema.safeParse(payload)
-  if (refusal.success) return standingPolicyRefusalSentence(refusal.data.reason)
+  if (refusal.success) return triggerText(`ticket.delivery.machineRefusal.${refusal.data.reason}`)
   const parsed = TicketTriggerDeliveryPayloadSchema.safeParse(payload)
   if (!parsed.success) return null
   const delivery = parsed.data
   // A session wake the agent did not need (T5): what the session did, and why that woke nobody.
   if (delivery.outcome === 'skipped' && delivery.session && delivery.skipReason === 'no_longer_applies') {
-    return SESSION_SKIP_LINE[delivery.session.status]
+    return triggerText(`ticket.delivery.sessionSkip.${delivery.session.status}`)
   }
   if (delivery.outcome === 'skipped' && delivery.skipReason) {
-    return ticketSkipSentence(delivery.skipReason, { reentry: delivery.reentry === true })
+    const reentryReasons = new Set(['agent_origin', 'token_origin', 'source_origin', 'system_origin', 'not_board_editor'])
+    return triggerText(
+      delivery.reentry && reentryReasons.has(delivery.skipReason)
+        ? `ticket.delivery.reentry.${delivery.skipReason}`
+        : `ticket.delivery.skipped.${delivery.skipReason}`,
+    )
   }
-  const reason = delivery.wakeReason ? TICKET_WAKE_REASON_LABEL[delivery.wakeReason] : null
   switch (delivery.outcome) {
     case 'pickup':
-      return 'Started work on the ticket.'
+      return triggerText('ticket.delivery.pickup')
     case 'reentry':
-      return 'The ticket came back into a start-work column: woke its work.'
+      return triggerText('ticket.delivery.reentryWake')
     case 'end':
-      return 'The ticket entered an end column: its work ended, and the agent was told.'
+      return triggerText('ticket.delivery.end')
     default:
-      return `Woke the agent: ${reason ?? 'a change'}${delivery.untrusted ? ', marked untrusted' : ''}.`
+      return triggerText('ticket.delivery.follow', {
+        reason: delivery.wakeReason
+          ? triggerText(`ticket.delivery.wakeReasons.${delivery.wakeReason}`)
+          : triggerText('ticket.delivery.aChange'),
+        untrusted: delivery.untrusted ? triggerText('ticket.delivery.untrusted') : '',
+      })
   }
 }
 

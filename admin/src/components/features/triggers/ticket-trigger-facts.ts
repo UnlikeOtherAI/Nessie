@@ -40,7 +40,7 @@ export const useTicketTriggerFacts = (
     .filter(({ kind }) => config.follow.kinds.includes(kind))
     .map(({ kind }) => t(`ticket.followKinds.${kind}`).toLowerCase())
   return [
-    { label: t('ticket.board'), value: board?.name ?? '—' },
+    { label: t('ticket.board'), value: board?.name ?? t('ticket.facts.unavailableBoard') },
     {
       label: t('ticket.facts.startsWork'),
       value: pickup.length > 0
