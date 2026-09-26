@@ -3,6 +3,7 @@ import {
   AGENT_SPEAKING_STYLE_PRESETS,
   GEMINI_LIVE_VOICES,
 } from '@nessie/schemas'
+import { useTranslation } from 'react-i18next'
 import { CUSTOM_STYLE_VALUE, presetForText, presetTextById } from './speaking-style'
 import { FormField } from '../../../shared/FormField'
 import { Select, Textarea } from '../../../shared/FormControls'
@@ -50,6 +51,7 @@ export const AgentSpeechFieldset = ({
   speakingStyle,
   voiceName,
 }: AgentSpeechFieldsetProps) => {
+  const { t } = useTranslation('agents')
   const selectedPreset = presetForText(speakingStyle)
 
   return (
@@ -61,24 +63,23 @@ export const AgentSpeechFieldset = ({
       {/* A `<legend>` cannot be a `<label htmlFor>`, so it carries FieldLabel's
           classes directly — the same exception `RunLimitsFieldset` documents. */}
       <legend className="text-xs font-semibold uppercase tracking-[0.16em] text-[color:var(--tx3)]">
-        Voice and manner
+        {t('designer.speech.title')}
       </legend>
       {/* A legend sits outside the grid flow, so without a line of prose under
           it the heading collides with the first field's own label. */}
       <p className="text-xs text-[color:var(--tx3)]">
-        The voice a call is spoken in, and how this agent talks to people
-        everywhere.
+        {t('designer.speech.description')}
       </p>
 
       <FormField
-        help="Used when someone calls this agent. Falls back to the deployment default."
-        label="Voice"
+        help={t('designer.speech.voiceHelp')}
+        label={t('designer.speech.voice')}
       >
         <Select
           onChange={(event) => onVoiceNameChange(event.target.value)}
           value={voiceName}
         >
-          <option value={DEFAULT_VOICE_VALUE}>Deployment default</option>
+          <option value={DEFAULT_VOICE_VALUE}>{t('designer.speech.deploymentDefault')}</option>
           {GEMINI_LIVE_VOICES.map((voice) => (
             <option key={voice.name} value={voice.name}>
               {`${voice.name} — ${voice.description}`}
@@ -88,8 +89,8 @@ export const AgentSpeechFieldset = ({
       </FormField>
 
       <FormField
-        help="Pick a starting point, then edit the wording below however you like."
-        label="How the agent talks to you"
+        help={t('designer.speech.styleHelp')}
+        label={t('designer.speech.styleLabel')}
       >
         <Select
           onChange={(event) => {
@@ -101,23 +102,23 @@ export const AgentSpeechFieldset = ({
           value={selectedPreset}
         >
           <option value={CUSTOM_STYLE_VALUE}>
-            {speakingStyle.trim() ? 'Custom (edited below)' : 'None — no style set'}
+            {speakingStyle.trim() ? t('designer.speech.custom') : t('designer.speech.none')}
           </option>
           {AGENT_SPEAKING_STYLE_PRESETS.map((preset) => (
             <option key={preset.id} value={preset.id}>
-              {preset.label}
+              {t(`designer.speech.presets.${preset.id}`)}
             </option>
           ))}
         </Select>
       </FormField>
 
       <Textarea
-        aria-label="Speaking style"
+        aria-label={t('designer.speech.ariaLabel')}
         autoComplete="off"
         className="resize-none"
         maxLength={AGENT_SPEAKING_STYLE_MAX_CHARS}
         onChange={(event) => onSpeakingStyleChange(event.target.value)}
-        placeholder="e.g. Keep it short and skip the pleasantries."
+        placeholder={t('designer.speech.placeholder')}
         rows={4}
         size="compact"
         value={speakingStyle}

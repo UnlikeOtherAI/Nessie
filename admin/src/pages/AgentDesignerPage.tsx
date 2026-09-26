@@ -1,4 +1,5 @@
 import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { createPortal } from 'react-dom'
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { AgentAvatarQuickEdit } from '../components/features/agents/AgentAvatarQuickEdit'
@@ -49,6 +50,7 @@ import { useIsOwner } from '../facades/auth/hooks'
 import { usePhoneNavigation } from '../layouts/admin-shell/PhoneNavigationProvider'
 
 export const AgentDesignerPage = () => {
+  const { t } = useTranslation('agents')
   const { agentId } = useParams<{ agentId?: string }>()
   const agentsQuery = useAgents()
   const agents = agentsQuery.data ?? []
@@ -63,10 +65,10 @@ export const AgentDesignerPage = () => {
     return (
       <QueryState
         className="flex h-full items-center justify-center"
-        emptyLabel="Agent not found."
-        errorLabel="The agent could not be loaded."
+        emptyLabel={t('detail.notFound')}
+        errorLabel={t('detail.loadFailed')}
         isEmpty
-        loadingLabel="Loading agent…"
+        loadingLabel={t('detail.loading')}
         query={agentsQuery}
       >
         {() => null}
@@ -128,6 +130,7 @@ export const AgentDesignerContent = ({
   onDone,
   readOnly = false,
 }: AgentDesignerContentProps) => {
+  const { t } = useTranslation('agents')
   const location = useLocation()
   const navigate = useNavigate()
   const navigation = usePhoneNavigation()
@@ -484,11 +487,11 @@ export const AgentDesignerContent = ({
                   size="xl"
                 />
                 <div className="min-w-0">
-                  <SectionLabel>Avatar</SectionLabel>
+                  <SectionLabel>{t('designer.avatar.title')}</SectionLabel>
                   <p className="mt-1 text-sm text-[color:var(--tx3)]">
                     {readOnly
-                      ? 'Provided with this agent.'
-                      : 'Tap the pencil to upload an image or generate a headshot.'}
+                      ? t('designer.avatar.readOnly')
+                      : t('designer.avatar.help')}
                   </p>
                 </div>
               </section>
