@@ -1,4 +1,5 @@
 import { useNavigate, useParams } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 
 import { QueryState } from '../../components/shared/QueryState'
 import { SettingsPanel } from '../../components/shared/SettingsPanel'
@@ -7,7 +8,7 @@ import { useCommsConnections } from '../../facades/connections/hooks'
 import {
   ConnectionCard,
   PROVIDER_LABEL,
-  STATUS_LABEL,
+  CONNECTION_STATUS_KEYS,
   STATUS_TONE,
 } from './connections/ConnectionCard'
 
@@ -21,6 +22,7 @@ import {
  * list rework set out to remove.
  */
 export const ConnectionDetailPage = () => {
+  const { t } = useTranslation('settingsConnections')
   const navigate = useNavigate()
   const { connectionId } = useParams<{ connectionId?: string }>()
   const connections = useCommsConnections()
@@ -35,17 +37,17 @@ export const ConnectionDetailPage = () => {
     // states of this screen, and a phone with no header has no Back at all.
     return (
       <SettingsPanel
-        backLabel="Back to Connected accounts"
-        eyebrow="Connected accounts"
+        backLabel={t('page.back')}
+        eyebrow={t('page.title')}
         onBack={backToList}
-        title="Connected account"
+        title={t('page.detailTitle')}
       >
         <QueryState
           className="py-12"
-          emptyLabel="This connection could not be found. It may already have been disconnected."
-          errorLabel="Could not load your connected accounts."
+          emptyLabel={t('page.notFound')}
+          errorLabel={t('page.detailLoadError')}
           isEmpty
-          loadingLabel="Loading connection…"
+          loadingLabel={t('page.detailLoading')}
           query={connections}
         >
           {() => null}
@@ -56,16 +58,16 @@ export const ConnectionDetailPage = () => {
 
   return (
     <SettingsPanel
-      backLabel="Back to Connected accounts"
-      eyebrow="Connected accounts"
+      backLabel={t('page.back')}
+      eyebrow={t('page.title')}
       onBack={backToList}
       subtitle={
         <div className="flex flex-wrap items-center gap-2">
           <Pill height="control" tone={STATUS_TONE[connection.status]} uppercase={false}>
-            {STATUS_LABEL[connection.status]}
+            {t(`card.status.${CONNECTION_STATUS_KEYS[connection.status]}`)}
           </Pill>
           <p className="text-sm text-[color:var(--tx3)]">
-            {PROVIDER_LABEL[connection.provider]} · team {connection.externalTenantId}
+            {PROVIDER_LABEL[connection.provider]} · {t('card.team', { id: connection.externalTenantId })}
           </p>
         </div>
       }

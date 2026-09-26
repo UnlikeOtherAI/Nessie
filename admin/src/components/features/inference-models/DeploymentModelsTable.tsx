@@ -1,4 +1,5 @@
 import { Fragment } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import type { DeploymentModelRecord } from '../../../facades/inference-models/hooks'
 import { Pill } from '../../primitives/Pill'
@@ -34,11 +35,11 @@ const SKELETON_ROWS = 6
 export const pairId = (model: { model: string; provider: string }): string =>
   `${model.provider}/${model.model}`
 
-const TableFrame = ({ children }: { children: React.ReactNode }) => (
+const TableFrame = ({ children, label }: { children: React.ReactNode; label: string }) => (
   <ExpandableTable
     className="overflow-hidden rounded-xl border border-[color:var(--sep)]"
     expandable={false}
-    label="Deployment models table"
+    label={label}
   >
     <table className="admin-table w-full border-collapse">{children}</table>
   </ExpandableTable>
@@ -51,14 +52,14 @@ const headerClass = [
 
 const COLUMN_COUNT = 5
 
-const header = (
+const getHeader = (t: (key: string) => string) => (
   <thead>
     <tr className="border-b border-[color:var(--sep)]">
-      <th className={`${headerClass} pl-4`} scope="col">Model</th>
-      <th className={`${headerClass} hidden md:table-cell`} scope="col">Provider</th>
-      <th className={headerClass} scope="col">In use</th>
-      <th className={headerClass} scope="col">Test</th>
-      <th className={headerClass} scope="col">Available</th>
+      <th className={`${headerClass} pl-4`} scope="col">{t('models.table.model')}</th>
+      <th className={`${headerClass} hidden md:table-cell`} scope="col">{t('models.table.provider')}</th>
+      <th className={headerClass} scope="col">{t('models.table.inUse')}</th>
+      <th className={headerClass} scope="col">{t('models.table.test')}</th>
+      <th className={headerClass} scope="col">{t('models.table.available')}</th>
     </tr>
   </thead>
 )
@@ -74,9 +75,12 @@ export const DeploymentModelsTable = ({
   testingPair,
   togglePending,
 }: DeploymentModelsTableProps) => {
+  const { t } = useTranslation('settingsConnections')
+  const header = getHeader(t)
+  const label = t('models.table.label')
   if (isLoading) {
     return (
-      <TableFrame>
+      <TableFrame label={label}>
         {header}
         <tbody>
           <tr>
@@ -91,7 +95,7 @@ export const DeploymentModelsTable = ({
 
   if (models.length === 0) {
     return (
-      <TableFrame>
+      <TableFrame label={label}>
         {header}
         <tbody>
           <tr>
@@ -108,7 +112,7 @@ export const DeploymentModelsTable = ({
   }
 
   return (
-    <TableFrame>
+    <TableFrame label={label}>
       {header}
       <tbody>
         {models.map((model) => {
@@ -134,7 +138,7 @@ export const DeploymentModelsTable = ({
                     that need care before a switch is flipped. */}
                 {model.agentCount > 0 ? (
                   <Pill height="control" tone="info" uppercase={false}>
-                    {model.agentCount === 1 ? '1 agent' : `${model.agentCount} agents`}
+                    {t(model.agentCount === 1 ? 'models.table.agents_one' : 'models.table.agents_other', { count: model.agentCount })}
                   </Pill>
                 ) : null}
               </td>
@@ -145,14 +149,14 @@ export const DeploymentModelsTable = ({
                   onClick={() => onTest(model)}
                   type="button"
                 >
-                  {testingPair === id ? 'Testing…' : 'Test'}
+                  {testingPair === id ? t('models.table.testing') : t('models.table.test')}
                 </button>
               </td>
               <td className="w-28 px-3 py-2.5 align-middle">
                 <Switch
                   checked={model.enabled}
                   disabled={togglePending && pendingPair === id}
-                  label={`${model.enabled ? 'Disable' : 'Enable'} ${model.displayName}`}
+                  label={t(model.enabled ? 'models.table.disableModel' : 'models.table.enableModel', { model: model.displayName })}
                   onChange={(next) => onToggle(model, next)}
                 />
               </td>
@@ -174,7 +178,8 @@ export const DeploymentModelsTable = ({
                     ].join(' ')}
                     role="status"
                   >
-                    {result.ok ? `Answered in ${result.latencyMs} ms — ` : 'Did not answer — '}
+                    {result.ok ? t('models.table.answeredIn', { latency: result.latencyMs }) : t('models.table.didNotAnswer')}
+                    {' — '}
                     {result.message}
                   </p>
                 </td>

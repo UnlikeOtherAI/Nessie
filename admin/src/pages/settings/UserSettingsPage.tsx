@@ -5,6 +5,7 @@ import { SettingsProfilePage } from './SettingsProfilePage'
 import { TabBar } from '../../components/primitives/TabBar'
 import { UserAgentsPage } from './UserAgentsPage'
 import { useTabParam } from '../../navigation/useTabParam'
+import { useTranslation } from 'react-i18next'
 
 export const USER_SETTINGS_TABS = [
   'profile',
@@ -16,12 +17,12 @@ export const USER_SETTINGS_TABS = [
 
 export type UserSettingsTab = (typeof USER_SETTINGS_TABS)[number]
 
-const TABS: ReadonlyArray<{ label: string; value: UserSettingsTab }> = [
-  { label: 'Profile', value: 'profile' },
-  { label: 'Agents', value: 'agents' },
-  { label: 'Notifications', value: 'notifications' },
-  { label: 'Appearance', value: 'appearance' },
-  { label: 'Security', value: 'security' },
+const TAB_KEYS: ReadonlyArray<{ key: string; value: UserSettingsTab }> = [
+  { key: 'profile', value: 'profile' },
+  { key: 'agents', value: 'agents' },
+  { key: 'notifications', value: 'notifications' },
+  { key: 'appearance', value: 'appearance' },
+  { key: 'security', value: 'security' },
 ]
 
 const PAGES: Record<UserSettingsTab, (props: { tabs?: React.ReactNode }) => React.JSX.Element | null> = {
@@ -39,14 +40,15 @@ const PAGES: Record<UserSettingsTab, (props: { tabs?: React.ReactNode }) => Reac
  * header and actions, so exactly one header renders at a time.
  */
 export const UserSettingsPage = () => {
+  const { t } = useTranslation('settingsConnections')
   const [activeTab, setActiveTab] = useTabParam('tab', USER_SETTINGS_TABS, 'profile')
   const ActivePage = PAGES[activeTab]
 
   const tabs = (
     <div className="-mt-1 mb-4 flex items-center">
       <TabBar
-        ariaLabel="Account settings sections"
-        items={TABS}
+        ariaLabel={t('userTabs.sectionsLabel')}
+        items={TAB_KEYS.map(({ key, value }) => ({ label: t(`userTabs.${key}`), value }))}
         onChange={setActiveTab}
         value={activeTab}
       />

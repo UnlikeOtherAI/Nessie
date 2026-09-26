@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 
 import {
@@ -28,19 +29,19 @@ import { SendAuthorizationSection } from './connections/SendAuthorizationSection
 const accountsListStore = createListPageStore()
 
 const callbackErrorCopy: Record<string, string> = {
-  access_denied: 'Connection was not completed.',
-  account_mismatch: 'The account you chose does not match the connection you started.',
-  connect_failed: 'Your email provider could not complete the connection. Try again.',
-  connector_unavailable: 'This email provider is not available in this deployment.',
-  invalid_callback: 'Connection was not completed. Try again.',
-  provider_access_blocked: 'Your organisation does not currently allow this app to access email.',
-  reauthorization_required: 'Your email provider needs you to sign in again.',
-  state_invalid: 'That connection link has expired. Start again to continue.',
+  access_denied: 'page.callbackIncomplete',
+  account_mismatch: 'page.accountMismatch',
+  connect_failed: 'page.providerFailed',
+  connector_unavailable: 'page.connectorUnavailable',
+  invalid_callback: 'page.callbackRetry',
+  provider_access_blocked: 'page.orgBlocked',
+  reauthorization_required: 'page.reauthorization',
+  state_invalid: 'page.linkExpired',
 }
 
 const callbackMessage = (connected: string | null, error: string | null): string | null => {
-  if (connected) return connected === 'slack' ? 'Slack connected.' : 'Email connected.'
-  return error ? callbackErrorCopy[error] ?? 'Connection was not completed. Try again.' : null
+  if (connected) return connected === 'slack' ? 'page.slackConnected' : 'page.emailConnected'
+  return error ? callbackErrorCopy[error] ?? 'page.callbackRetry' : null
 }
 
 /**
@@ -60,35 +61,15 @@ const CONNECTION_TABS = ['email', 'inference', 'slack', 'calendar', 'tools'] as 
 type ConnectionTab = (typeof CONNECTION_TABS)[number]
 
 const TAB_META: Record<ConnectionTab, { description: string; label: string }> = {
-  calendar: {
-    description:
-      'Connect Calendar or Meet without granting Gmail access. Choose each permission before '
-      + 'Google asks you to sign in.',
-    label: 'Calendar & Meet',
-  },
-  email: {
-    description:
-      'Gmail and Microsoft sign in securely through their native APIs. Other providers connect '
-      + 'live with secure IMAP and SMTP settings; native labels and folders can be limited after '
-      + 'connecting.',
-    label: 'Email',
-  },
-  inference: {
-    description:
-      'Which model provider answers for you, and the subscription it bills against.',
-    label: 'AI inference provider',
-  },
-  slack: {
-    description: 'Connect Slack separately from your email accounts.',
-    label: 'Slack',
-  },
-  tools: {
-    description: 'Accounts a project’s tools sign in with, shared by the work in that project.',
-    label: 'Project tools',
-  },
+  calendar: { description: 'page.calendarDescription', label: 'page.calendarTab' },
+  email: { description: 'page.emailDescription', label: 'page.emailTab' },
+  inference: { description: 'page.inferenceDescription', label: 'page.inferenceTab' },
+  slack: { description: 'page.slackDescription', label: 'page.slackTab' },
+  tools: { description: 'page.toolsDescription', label: 'page.toolsTab' },
 }
 
 export const ConnectionsPage = () => {
+  const { t } = useTranslation('settingsConnections')
   const navigate = useNavigate()
   const connections = useCommsConnections()
   const start = useStartCommsConnection()
@@ -104,7 +85,7 @@ export const ConnectionsPage = () => {
   const emailConnections = rows.filter((connection) => connection.provider !== 'slack')
 
   useEffect(() => {
-    const message = callbackMessage(connected, callbackError)
+    const message = callbackMessage(connected, callbackError) ? t(callbackMessage(connected, callbackError)!) : null
     if (!message) return
     setCallbackNotice(message)
     setSearchParams((current) => {
@@ -114,14 +95,14 @@ export const ConnectionsPage = () => {
       next.delete('provider')
       return next
     }, { replace: true })
-  }, [callbackError, connected, setSearchParams])
+  }, [callbackError, connected, setSearchParams, t])
 
   const connectSlack = async () => {
     try {
       const result = await start.mutateAsync('slack')
       window.location.assign(result.authorizeUrl)
     } catch {
-      setCallbackNotice('Slack could not start the connection. Try again.')
+      setCallbackNotice(t('page.slackConnectFailed'))
     }
   }
 
@@ -149,7 +130,7 @@ export const ConnectionsPage = () => {
     ? [{
       disabled: start.isPending,
       id: 'connect-slack',
-      label: 'Connect Slack',
+      label: t('page.connectSlackAction'),
       onSelect: () => void connectSlack(),
       primary: true,
       priority: 100,
@@ -157,7 +138,7 @@ export const ConnectionsPage = () => {
     : tab === 'calendar'
       ? [{
         id: 'connect-google-workspace',
-        label: 'Connect Calendar or Meet',
+        label: t('page.connectCalendarAction'),
         onSelect: () => setGoogleWorkspaceOpen(true),
         primary: true,
         priority: 100,
@@ -166,7 +147,7 @@ export const ConnectionsPage = () => {
         ? [{
           id: 'connect-mailbox',
           kind: 'custom',
-          label: 'Connect mailbox',
+          label: t('page.connectMailboxAction'),
           pinned: true,
           priority: 100,
           render: () => <MailboxConnectionForm scope="user" />,
@@ -179,15 +160,15 @@ export const ConnectionsPage = () => {
   return (
     <SettingsPanel
       actions={actions}
-      eyebrow="User"
+      eyebrow={t('page.eyebrow')}
       footer={paged ? (
         <PaginationFooter
           canNext={page < totalPages - 1}
           canPrevious={page > 0}
           label={
             accountRows.length === 0
-              ? 'No accounts'
-              : `${rangeStart}–${rangeEnd} of ${accountRows.length}`
+              ? t('page.noAccounts')
+              : t('page.rangeLabel', { start: rangeStart, end: rangeEnd, total: accountRows.length })
           }
           onPageChange={setRequestedPage}
           onPageSizeChange={(next) => {
@@ -200,12 +181,12 @@ export const ConnectionsPage = () => {
         />
       ) : null}
       subtitle={
-        <p className="max-w-3xl text-sm text-[color:var(--tx3)]">{TAB_META[tab].description}</p>
+        <p className="max-w-3xl text-sm text-[color:var(--tx3)]">{t(TAB_META[tab].description)}</p>
       }
       tabs={
         <TabBar
-          ariaLabel="Connected account sections"
-          items={CONNECTION_TABS.map((value) => ({ label: TAB_META[value].label, value }))}
+          ariaLabel={t('page.sectionsLabel')}
+          items={CONNECTION_TABS.map((value) => ({ label: t(TAB_META[value].label), value }))}
           onChange={(next) => {
             setTab(next)
             setRequestedPage(0)
@@ -213,7 +194,7 @@ export const ConnectionsPage = () => {
           value={tab}
         />
       }
-      title="Connected accounts"
+      title={t('page.title')}
     >
       <div className="flex flex-col gap-4">
         {callbackNotice ? (
@@ -223,14 +204,14 @@ export const ConnectionsPage = () => {
         {tab === 'email' ? (
           <>
             <QueryState
-              errorLabel="Could not load synced email accounts."
-              loadingLabel="Loading synced email accounts…"
+              errorLabel={t('page.emailLoadError')}
+              loadingLabel={t('page.emailLoading')}
               query={connections}
             >
               {() => (
                 <ConnectionsTable
                   connections={pageRows}
-                  emptyMessage="No email account connected yet."
+                  emptyMessage={t('page.emailEmpty')}
                   isLoading={false}
                   onOpen={openConnection}
                 />
@@ -245,14 +226,14 @@ export const ConnectionsPage = () => {
 
         {tab === 'slack' ? (
           <QueryState
-            errorLabel="Could not load your Slack connections."
-            loadingLabel="Loading Slack connections…"
+            errorLabel={t('page.slackLoadError')}
+            loadingLabel={t('page.slackLoading')}
             query={connections}
           >
             {() => (
               <ConnectionsTable
                 connections={pageRows}
-                emptyMessage="No Slack account connected. Connect Slack to let your Chief of Staff work across your messages."
+                emptyMessage={t('page.slackEmpty')}
                 isLoading={false}
                 onOpen={openConnection}
               />
@@ -262,8 +243,7 @@ export const ConnectionsPage = () => {
 
         {tab === 'calendar' ? (
           <p className="max-w-3xl text-sm text-[color:var(--tx2)]">
-            Calendar and Meet are granted per permission. Connecting one does not give Nessie
-            access to your mail.
+            {t('page.calendarDescriptionBody')}
           </p>
         ) : null}
 

@@ -152,6 +152,13 @@ import deTaskSets from './locales/de/taskSets.json'
 import frTaskSets from './locales/fr/taskSets.json'
 import itTaskSets from './locales/it/taskSets.json'
 import esTaskSets from './locales/es/taskSets.json'
+import enGBSettingsConnections from './locales/en-GB/settingsConnections.json'
+import enUSSettingsConnections from './locales/en-US/settingsConnections.json'
+import csSettingsConnections from './locales/cs/settingsConnections.json'
+import deSettingsConnections from './locales/de/settingsConnections.json'
+import frSettingsConnections from './locales/fr/settingsConnections.json'
+import itSettingsConnections from './locales/it/settingsConnections.json'
+import esSettingsConnections from './locales/es/settingsConnections.json'
 import type { Language } from './languages'
 import { translationNamespaces, type TranslationNamespace } from './namespaces'
 
@@ -179,6 +186,7 @@ export const catalogs = {
     triggers: enGBTriggers,
     mailConnections: enGBMailConnections,
     taskSets: enGBTaskSets,
+    settingsConnections: enGBSettingsConnections,
   },
   'en-US': {
     accountMenu: enUSAccountMenu,
@@ -203,6 +211,7 @@ export const catalogs = {
     triggers: enUSTriggers,
     mailConnections: enUSMailConnections,
     taskSets: enUSTaskSets,
+    settingsConnections: enUSSettingsConnections,
   },
   'cs': {
     accountMenu: csAccountMenu,
@@ -227,6 +236,7 @@ export const catalogs = {
     triggers: csTriggers,
     mailConnections: csMailConnections,
     taskSets: csTaskSets,
+    settingsConnections: csSettingsConnections,
   },
   'de': {
     accountMenu: deAccountMenu,
@@ -251,6 +261,7 @@ export const catalogs = {
     triggers: deTriggers,
     mailConnections: deMailConnections,
     taskSets: deTaskSets,
+    settingsConnections: deSettingsConnections,
   },
   'fr': {
     accountMenu: frAccountMenu,
@@ -275,6 +286,7 @@ export const catalogs = {
     triggers: frTriggers,
     mailConnections: frMailConnections,
     taskSets: frTaskSets,
+    settingsConnections: frSettingsConnections,
   },
   'it': {
     accountMenu: itAccountMenu,
@@ -299,6 +311,7 @@ export const catalogs = {
     triggers: itTriggers,
     mailConnections: itMailConnections,
     taskSets: itTaskSets,
+    settingsConnections: itSettingsConnections,
   },
   'es': {
     accountMenu: esAccountMenu,
@@ -323,6 +336,7 @@ export const catalogs = {
     triggers: esTriggers,
     mailConnections: esMailConnections,
     taskSets: esTaskSets,
+    settingsConnections: esSettingsConnections,
   },
 } satisfies Record<Language, Record<TranslationNamespace, unknown>>
 

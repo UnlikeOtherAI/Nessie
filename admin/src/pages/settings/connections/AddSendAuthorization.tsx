@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { CommsConnectionSummary } from '../../../lib/api-client'
 import { useAgents } from '../../../facades/agents/hooks'
 import { usePersonalAssistant } from '../../../facades/personal-assistant/hooks'
@@ -32,6 +33,7 @@ export const AddSendAuthorization = ({
   connection: CommsConnectionSummary
   existing: SendGrant[]
 }) => {
+  const { t } = useTranslation('settingsConnections')
   const agents = useAgents()
   // The Personal Assistant is system-managed and therefore absent from
   // `GET /api/agents` — and it is the agent most people want here, since it
@@ -83,7 +85,7 @@ export const AddSendAuthorization = ({
   const save = () => {
     setError(null)
     if (!agentId) {
-      setError('Choose an agent.')
+      setError(t('send.chooseAgentError'))
       return
     }
     grant.mutate(
@@ -100,7 +102,7 @@ export const AddSendAuthorization = ({
           setAgentId('')
           setBoundary('')
         },
-        onError: () => setError('Could not save that. Please try again.'),
+        onError: () => setError(t('send.saveError')),
       },
     )
   }
@@ -117,7 +119,7 @@ export const AddSendAuthorization = ({
           onChange={(event) => setAgentId(event.target.value)}
           value={agentId}
         >
-          <option value="">Choose an agent…</option>
+          <option value="">{t('send.chooseAgent')}</option>
           {choices.map((agent) => (
             <option key={agent.id} value={agent.id}>
               {agentSelectionLabel(agent.name, agent.visibility)}
@@ -128,7 +130,7 @@ export const AddSendAuthorization = ({
 
       <fieldset className="mt-3">
         <legend className="text-[11px] font-semibold text-[color:var(--tx3)]">
-          What it may do with {connection.externalUserId}
+          {t('send.allowedWith', { account: connection.externalUserId })}
         </legend>
         <label className="mt-1 flex items-start gap-2 text-xs text-[color:var(--tx)]">
           <input
