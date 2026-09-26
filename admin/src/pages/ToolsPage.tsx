@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import type { ToolRegistryEntryStatus, ToolRegistrySource } from '@nessie/schemas'
 import { OwnerGate } from '../components/shared/OwnerGate'
@@ -27,25 +28,23 @@ import { useTabParam } from '../navigation/useTabParam'
 
 const toolsListStore = createListPageStore()
 
-const SOURCE_OPTIONS: Array<{ label: string; value: (typeof TOOL_SOURCE_SEGMENTS)[number] }> = [
-  { label: 'All', value: 'all' },
-  { label: 'Built-in', value: 'builtin' },
-  { label: 'Custom', value: 'custom' },
-  { label: 'MCP', value: 'mcp-remote' },
-  { label: 'Session', value: 'interactive-session' },
-]
+const SOURCE_OPTION_KEYS = [
+  ['source.all', 'all'],
+  ['source.builtin', 'builtin'],
+  ['source.custom', 'custom'],
+  ['source.mcp', 'mcp-remote'],
+  ['source.session', 'interactive-session'],
+] as const
 
-// `?status=` is validated against these, so a hand-typed value degrades to Any
-// rather than emptying the list. 'all' is this strip's name for no narrowing.
 const STATUS_FILTERS = ['all', 'active', 'pending_review', 'disabled'] as const
 type StatusFilter = (typeof STATUS_FILTERS)[number]
 
-const STATUS_OPTIONS: Array<{ label: string; value: StatusFilter }> = [
-  { label: 'Any status', value: 'all' },
-  { label: 'Active', value: 'active' },
-  { label: 'Pending review', value: 'pending_review' },
-  { label: 'Disabled', value: 'disabled' },
-]
+const STATUS_OPTION_KEYS = [
+  ['status.any', 'all'],
+  ['status.active', 'active'],
+  ['status.pendingReview', 'pending_review'],
+  ['status.disabled', 'disabled'],
+] as const
 
 /**
  * `/agents/tools` — the single, canonical tool surface.
@@ -60,9 +59,12 @@ const STATUS_OPTIONS: Array<{ label: string; value: StatusFilter }> = [
  */
 export const ToolsPage = () => {
   const navigate = useNavigate()
+  const { t } = useTranslation('workflowTools')
   // Still the page's own flag: the registry read below stays disabled for a
   // non-owner, exactly as it is behind `OwnerGate`'s refusal.
   const isOwner = useIsOwner()
+  const sourceOptions = SOURCE_OPTION_KEYS.map(([key, value]) => ({ label: t(key), value }))
+  const statusOptions = STATUS_OPTION_KEYS.map(([key, value]) => ({ label: t(key), value }))
   const [searchParams, setSearchParams] = useSearchParams()
   const deepWaterInstanceId = readDeepWaterInstanceFilter(searchParams)
   // `?instance=…&status=pending_review` narrows the owner review to tools from
@@ -175,18 +177,16 @@ export const ToolsPage = () => {
           (docs/navigation/deep-links-and-headers.md §9). Only the body below
           is owner-gated. */}
       <ScreenHeader
-        eyebrow="Agents"
+        eyebrow={t('page.eyebrow')}
         subtitle={
           <p className="max-w-3xl text-sm text-[color:var(--tx3)]">
-            Every tool an agent can be given: the ones Nessie ships, the ones your connectors
-            project, and the ones a paired session brings. Open one to audit its schema and
-            decide which agents may call it.
+            {t('page.subtitle')}
           </p>
         }
         tabs={
           <TabBar
-            ariaLabel="Filter by source"
-            items={SOURCE_OPTIONS}
+            ariaLabel={t('page.filterSource')}
+            items={sourceOptions}
             onChange={(next) => {
               setSourceSegment(next)
               setRequestedPage(0)
@@ -194,7 +194,7 @@ export const ToolsPage = () => {
             value={sourceSegment}
           />
         }
-        title="Tools"
+        title={t('page.title')}
       />
 
       <div
@@ -206,17 +206,17 @@ export const ToolsPage = () => {
           <div className="grid gap-3">
             <ListToolbar
               search={{
-                label: 'Search tools',
+                label: t('page.search'),
                 onChange: (value) => {
                   setSearchQuery(value)
                   setRequestedPage(0)
                 },
-                placeholder: 'Search by name, id or description…',
+                placeholder: t('page.searchPlaceholder'),
                 value: searchQuery,
               }}
             >
               <Select
-                aria-label="Filter by status"
+                aria-label={t('page.filterStatus')}
                 onChange={(event) => {
                   setStatusFilter(event.target.value as StatusFilter)
                   setRequestedPage(0)
@@ -224,13 +224,13 @@ export const ToolsPage = () => {
                 size="compact"
                 value={statusFilter}
               >
-                {STATUS_OPTIONS.map((option) => (
+                {statusOptions.map((option) => (
                   <option key={option.value} value={option.value}>{option.label}</option>
                 ))}
               </Select>
               {tagOptions.length > 0 ? (
                 <Select
-                  aria-label="Filter by tag"
+                  aria-label={t('page.filterTag')}
                   onChange={(event) => {
                     setTag(event.target.value || undefined)
                     setRequestedPage(0)
@@ -238,7 +238,7 @@ export const ToolsPage = () => {
                   size="compact"
                   value={tag ?? ''}
                 >
-                  <option value="">All tags</option>
+                  <option value="">{t('status.tagAll')}</option>
                   {tagOptions.map((value) => (
                     <option key={value} value={value}>{value}</option>
                   ))}
@@ -257,8 +257,8 @@ export const ToolsPage = () => {
             <ToolsTable
               emptyMessage={
                 allTools.length === 0
-                  ? 'No tools are registered in this deployment yet.'
-                  : 'No tools match the current filters.'
+                  ? t('page.emptyRegistry')
+                  : t('page.noMatches')
               }
               isLoading={toolsQuery.isPending}
               isReviewable={isReviewable}
@@ -279,8 +279,8 @@ export const ToolsPage = () => {
         className="px-6 py-3"
         label={
           filteredTools.length === 0
-            ? 'No tools'
-            : `${rangeStart}–${rangeEnd} of ${filteredTools.length}`
+            ? t('page.noTools')
+            : t('page.range', { start: rangeStart, end: rangeEnd, count: filteredTools.length })
         }
         onPageChange={setRequestedPage}
         onPageSizeChange={(next) => {

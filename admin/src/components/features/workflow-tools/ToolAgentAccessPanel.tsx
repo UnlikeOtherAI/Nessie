@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useMemo, useState } from 'react'
 import type { AgentRecord } from '../../../lib/api-client'
 import {
@@ -37,6 +38,7 @@ type AgentAccessRowProps = {
 }
 
 const AgentAccessRow = ({ agent, baseline, tool }: AgentAccessRowProps) => {
+  const { t } = useTranslation('workflowTools')
   const createGrant = useCreateToolGrant()
   const deleteGrant = useDeleteToolGrant()
   // `undefined` => use the baseline from tool.grants; an explicit value is an
@@ -63,9 +65,9 @@ const AgentAccessRow = ({ agent, baseline, tool }: AgentAccessRowProps) => {
       deleteGrant.mutate(
         { toolRegistryEntryId: tool.id, grantId: allowedGrantId },
         {
-          onError: (caught) => {
+          onError: () => {
             setOverride(undefined)
-            setError(caught instanceof Error ? caught.message : 'Failed to revoke')
+            setError(t('access.revokeError'))
           },
         },
       )
@@ -76,9 +78,9 @@ const AgentAccessRow = ({ agent, baseline, tool }: AgentAccessRowProps) => {
       { toolRegistryEntryId: tool.id, agentId: agent.id, state: 'allowed' },
       {
         onSuccess: (grant) => setOverride({ allowed: true, grantId: grant?.id ?? null }),
-        onError: (caught) => {
+        onError: () => {
           setOverride(undefined)
-          setError(caught instanceof Error ? caught.message : 'Failed to grant')
+          setError(t('access.createError'))
         },
       },
     )
@@ -95,12 +97,15 @@ const AgentAccessRow = ({ agent, baseline, tool }: AgentAccessRowProps) => {
       )}
       trailing={
         baseline.denied ? (
-          <Pill height="control" tone="danger">denied</Pill>
+          <Pill height="control" tone="danger">{t('access.denied')}</Pill>
         ) : (
           <div className={pending ? 'opacity-50' : ''}>
             <Switch
               checked={checked}
-              label={`${checked ? 'Revoke' : 'Grant'} ${tool.label} for ${agent.name}`}
+              label={t(checked ? 'access.revoke' : 'access.grant', {
+                tool: tool.label,
+                agent: agent.name,
+              })}
               onChange={toggle}
             />
           </div>
@@ -113,6 +118,7 @@ const AgentAccessRow = ({ agent, baseline, tool }: AgentAccessRowProps) => {
 }
 
 export const ToolAgentAccessPanel = ({ agents, tool }: ToolAgentAccessPanelProps) => {
+  const { t } = useTranslation('workflowTools')
   const baselines = useMemo(() => {
     const map = new Map<string, RowBaseline>()
     for (const grant of tool.grants) {
@@ -138,15 +144,15 @@ export const ToolAgentAccessPanel = ({ agents, tool }: ToolAgentAccessPanelProps
   )
 
   if (agents.length === 0) {
-    return <EmptyState>No agents yet — create one to grant this tool.</EmptyState>
+    return <EmptyState>{t('access.noAgents')}</EmptyState>
   }
 
   return (
     <div className="grid gap-2">
       <div className="text-xs text-[color:var(--tx3)]">
-        {grantedCount} of {agents.length} agents granted
+        {t('access.count', { granted: grantedCount, total: agents.length })}
       </div>
-      <RowList label="Agent access">
+      <RowList label={t('access.label')}>
         {agents.map((agent) => (
           <AgentAccessRow
             agent={agent}
