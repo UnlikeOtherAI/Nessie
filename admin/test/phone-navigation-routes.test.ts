@@ -486,10 +486,26 @@ test('the settings and security nested details push instead of swapping in place
     label: 'Back to Security',
     pathname: '/admin/security',
   })
-  assert.deepEqual(getPhoneNavigationBackTarget('/settings/accounts/c1'), {
+  assert.deepEqual(getPhoneNavigationBackTarget('/settings/accounts/mailbox:c1'), {
     label: 'Back to Connected accounts',
     pathname: '/settings/accounts',
   })
+  // A team's or the company's account is Company connections' record, and an
+  // integration is one step in from Apps, beside an app's own page.
+  assert.deepEqual(getPhoneNavigationBackTarget('/admin/connections/mailbox:c1'), {
+    label: 'Back to Company connections',
+    pathname: '/admin/connections',
+  })
+  assert.equal(getPhoneNavigationScreen('/admin/connections/mailbox:c1')?.depth, 2)
+  assert.deepEqual(getPhoneNavigationBackTarget('/admin/apps/integrations/google-workspace'), {
+    label: 'Apps',
+    pathname: '/admin/apps',
+  })
+  assert.equal(getPhoneNavigationScreen('/admin/apps/integrations/slack')?.depth, 2)
+  assert.equal(
+    getPhoneNavigationDirection('/admin/apps', '/admin/apps/integrations/slack'),
+    'forward',
+  )
   assert.deepEqual(getPhoneNavigationBackTarget('/admin/teams/team_a'), {
     label: 'Back to Teams',
     pathname: '/admin/teams',

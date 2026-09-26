@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import { useState } from 'react'
 import { createRoot } from 'react-dom/client'
+import { MemoryRouter } from 'react-router-dom'
 
 import { ModelCombobox } from '../../src/components/features/agents/designer/ModelCombobox'
 import { ModelSubscriptionSection } from '../../src/pages/settings/connections/ModelSubscriptionSection'
@@ -109,7 +110,8 @@ const Fixture = () => {
     <main className="mx-auto flex max-w-3xl flex-col gap-8 p-6">
       <div>
         <h1 className="text-xl font-semibold text-[color:var(--tx1)]">Connections</h1>
-        <ModelSubscriptionSection />
+        {/* No plan linked yet: the section lists the one accounts read’s AI plan rows. */}
+        <ModelSubscriptionSection accounts={[]} loading={false} />
       </div>
       <section className="flex max-w-md flex-col gap-2">
         <h2 className="text-base font-semibold text-[color:var(--tx1)]">Agent Designer</h2>
@@ -135,7 +137,9 @@ if (!(root instanceof HTMLElement)) throw new Error('Fixture root is missing.')
 createRoot(root).render(
   <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
     <ApiClientProvider client={client}>
-      <Fixture />
+      <MemoryRouter>
+        <Fixture />
+      </MemoryRouter>
     </ApiClientProvider>
   </QueryClientProvider>,
 )

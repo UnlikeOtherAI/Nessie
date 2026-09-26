@@ -11,6 +11,7 @@ import type {
   MyBrowserLoginRecord,
 } from '../../lib/api-client'
 import { browserCloudKeys } from './keys'
+import { accountKeys } from '../accounts/keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
 
 export const useCloudBrowserConnections = () => {
@@ -38,6 +39,7 @@ export const useConnectCloudBrowser = () => {
       apiClient.post<{ id: string }>('/api/browser-cloud/connections', input),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: browserCloudKeys.connections })
+      void queryClient.invalidateQueries({ queryKey: accountKeys.all })
     },
   })
 }
@@ -50,6 +52,7 @@ export const useDisconnectCloudBrowser = () => {
       apiClient.delete<void>(`/api/browser-cloud/connections/${connectionId}`),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: browserCloudKeys.connections })
+      void queryClient.invalidateQueries({ queryKey: accountKeys.all })
     },
   })
 }
