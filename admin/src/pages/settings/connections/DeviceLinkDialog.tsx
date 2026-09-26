@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   useCancelDeviceLink,
   useConfirmDeviceLink,
@@ -59,6 +60,7 @@ export const DeviceLinkDialog = ({
   provider: ModelSubscriptionProviderOption
   subscriptionId?: string
 }) => {
+  const { t } = useTranslation('settingsConnections')
   const startLink = useStartDeviceLink()
   const pollLink = usePollDeviceLink()
   const confirmLink = useConfirmDeviceLink()
@@ -97,10 +99,10 @@ export const DeviceLinkDialog = ({
       .catch((error: unknown) => {
         setPhase({
           kind: 'error',
-          message: error instanceof Error ? error.message : 'The sign-in could not be started.',
+          message: error instanceof Error ? error.message : t('device.startFailed'),
         })
       })
-  }, [provider.key, subscriptionId])
+  }, [provider.key, subscriptionId, t])
 
   const poll = useCallback(async (start: DeviceStart) => {
     const result = await links.current.poll.mutateAsync(start.stateToken)
@@ -118,11 +120,11 @@ export const DeviceLinkDialog = ({
       return true
     }
     if (result.status === 'expired') {
-      setPhase({ kind: 'error', message: 'The sign-in code expired. Start again.' })
+      setPhase({ kind: 'error', message: t('device.expired') })
       return true
     }
     return false
-  }, [])
+  }, [t])
 
   useEffect(() => {
     if (phase.kind !== 'waiting') return
@@ -138,7 +140,7 @@ export const DeviceLinkDialog = ({
         if (cancelled) return
         setPhase({
           kind: 'error',
-          message: error instanceof Error ? error.message : 'The sign-in could not be checked.',
+          message: error instanceof Error ? error.message : t('device.checkFailed'),
         })
         return
       }
@@ -152,7 +154,7 @@ export const DeviceLinkDialog = ({
       cancelled = true
       clearTimeout(timer)
     }
-  }, [phase, poll])
+  }, [phase, poll, t])
 
   // Abandoning the dialog abandons the flow: the parked credential is
   // tombstoned rather than left waiting for a confirmation that never comes.
@@ -174,7 +176,7 @@ export const DeviceLinkDialog = ({
     } catch (error) {
       setPhase({
         kind: 'error',
-        message: error instanceof Error ? error.message : 'The sign-in could not be completed.',
+        message: error instanceof Error ? error.message : t('device.completeFailed'),
       })
     }
   }
@@ -185,22 +187,22 @@ export const DeviceLinkDialog = ({
       // iOS WebKit can leave the old button label painted behind a replacement
       // label inside an inline WebView. Keep the visible control stable and
       // announce success to assistive technology instead.
-      setCopyAnnouncement('Code copied.')
+      setCopyAnnouncement(t('device.copied'))
     } catch {
       // A WebView can deny the modern API even while supporting the legacy
       // user-gesture copy command. The code stays visible either way, so a
       // denied clipboard permission never changes the dialog's layout.
-      setCopyAnnouncement('Could not copy the code. Select it and copy manually.')
+      setCopyAnnouncement(t('device.copyFailed'))
     }
   }
 
   return (
-    <Dialog onClose={dismiss} open title={`Connect ${provider.displayName}`}>
+    <Dialog onClose={dismiss} open title={t('device.title', { provider: provider.displayName })}>
       <div className="flex flex-col gap-4">
         <p className="text-sm text-[color:var(--tx2)]">{provider.termsNote}</p>
 
         {phase.kind === 'starting' ? (
-          <p className="text-sm text-[color:var(--tx3)]">Starting sign-in…</p>
+          <p className="text-sm text-[color:var(--tx3)]">{t('device.starting')}</p>
         ) : null}
 
         {phase.kind === 'waiting' ? (
@@ -268,7 +270,7 @@ export const DeviceLinkDialog = ({
                 onClick={() => void confirm()}
                 type="button"
               >
-                {confirmLink.isPending ? 'Connecting…' : 'Yes, connect it'}
+                {confirmLink.isPending ? t('device.connecting') : t('device.yesConnect')}
               </button>
             </div>
           </div>

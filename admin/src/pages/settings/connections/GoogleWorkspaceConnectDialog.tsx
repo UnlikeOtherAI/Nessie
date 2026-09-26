@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { useStartCommsConnection } from '../../../facades/connections/hooks'
 import { Dialog } from '../../../components/shared/Dialog'
@@ -10,6 +11,7 @@ import {
 import type { GoogleCapabilityId } from '../../../lib/api-client'
 
 export const GoogleWorkspaceConnectDialog = ({ onClose, open }: { onClose: () => void; open: boolean }) => {
+  const { t } = useTranslation('settingsConnections')
   const start = useStartCommsConnection()
   const [selected, setSelected] = useState<GoogleCapabilityId[]>(['calendar.read'])
   const [error, setError] = useState<string | null>(null)
@@ -26,27 +28,27 @@ export const GoogleWorkspaceConnectDialog = ({ onClose, open }: { onClose: () =>
       const result = await start.mutateAsync(googleWorkspaceStartInput(selected))
       window.location.assign(result.authorizeUrl)
     } catch {
-      setError('Google could not start the connection. Try again.')
+      setError(t('google.startFailed'))
     }
   }
 
   return (
     <Dialog
-      description="Choose only what you want your agents to use. This does not grant Gmail access."
+      description={t('google.dialogDescription')}
       dismissDisabled={start.isPending}
       onClose={onClose}
       open={open}
-      title="Connect Google Calendar and Meet"
+      title={t('google.dialogTitle')}
     >
       <div className="grid gap-3 p-4">
         <fieldset className="grid gap-2">
-          <legend className="text-sm font-semibold text-[color:var(--tx)]">Permissions</legend>
+          <legend className="text-sm font-semibold text-[color:var(--tx)]">{t('permissions.title')}</legend>
           {GOOGLE_WORKSPACE_CAPABILITIES.map((capability) => (
             <label className="flex gap-3 rounded border border-[color:var(--sep)] p-3" key={capability.id}>
               <input checked={selected.includes(capability.id)} onChange={() => toggle(capability.id)} type="checkbox" />
               <span>
-                <span className="block text-sm font-medium text-[color:var(--tx)]">{capability.label}</span>
-                <span className="mt-1 block text-xs text-[color:var(--tx2)]">{capability.description}</span>
+                <span className="block text-sm font-medium text-[color:var(--tx)]">{t(`google.${capability.labelKey}`)}</span>
+                <span className="mt-1 block text-xs text-[color:var(--tx2)]">{t(`google.${capability.descriptionKey}`)}</span>
               </span>
             </label>
           ))}
@@ -60,7 +62,7 @@ export const GoogleWorkspaceConnectDialog = ({ onClose, open }: { onClose: () =>
             onClick={() => void connect()}
             type="button"
           >
-            {start.isPending ? 'Opening Google…' : 'Continue with Google'}
+            {start.isPending ? t('google.opening') : t('google.continue')}
           </button>
         </div>
       </div>

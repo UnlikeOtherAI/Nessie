@@ -10,13 +10,15 @@ import { EmptyState } from '../../shared/EmptyState'
 import { FormError } from '../../shared/FormActions'
 import { PaginationFooter } from '../../shared/PaginationFooter'
 import { Pill } from '../../primitives/Pill'
+import i18n from '../../../i18n/i18n'
 
 type ActiveSessionsTableProps = {
   isLoading: boolean
   sessions: SessionSummary[]
 }
 
-const formatWhen = (iso: string): string => new Date(iso).toLocaleString()
+const formatWhen = (iso: string): string =>
+  new Date(iso).toLocaleString(i18n.resolvedLanguage ?? i18n.language)
 
 /** A screen-bounded session list: paging keeps every revoke decision in view. */
 export const ActiveSessionsTable = ({ isLoading, sessions }: ActiveSessionsTableProps) => {
@@ -61,7 +63,7 @@ export const ActiveSessionsTable = ({ isLoading, sessions }: ActiveSessionsTable
               </div>
               <div className="truncate text-xs text-[color:var(--tx3)]" title={device.detail}>
                 {device.detail}
-                <span className="sm:hidden"> · Last active {formatWhen(session.lastUsedAt)}</span>
+                <span className="sm:hidden"> · {t('security.lastActive')} {formatWhen(session.lastUsedAt)}</span>
               </div>
             </div>
             {session.current ? (
@@ -91,7 +93,7 @@ export const ActiveSessionsTable = ({ isLoading, sessions }: ActiveSessionsTable
             onClick={() => setPendingRevoke(session)}
             type="button"
           >
-            Revoke
+            {t('security.revoke')}
           </button>
         )
       ),
