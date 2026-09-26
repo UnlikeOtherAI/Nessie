@@ -24,12 +24,19 @@ import frMailConnections from './locales/fr/mailConnections.json'
 import itMailConnections from './locales/it/mailConnections.json'
 import esMailConnections from './locales/es/mailConnections.json'
 import enGBApps from './locales/en-GB/apps.json'
+import enGBBrowserCloud from './locales/en-GB/browserCloud.json'
 import enUSApps from './locales/en-US/apps.json'
+import enUSBrowserCloud from './locales/en-US/browserCloud.json'
 import csApps from './locales/cs/apps.json'
+import csBrowserCloud from './locales/cs/browserCloud.json'
 import deApps from './locales/de/apps.json'
+import deBrowserCloud from './locales/de/browserCloud.json'
 import frApps from './locales/fr/apps.json'
+import frBrowserCloud from './locales/fr/browserCloud.json'
 import itApps from './locales/it/apps.json'
+import itBrowserCloud from './locales/it/browserCloud.json'
 import esApps from './locales/es/apps.json'
+import esBrowserCloud from './locales/es/browserCloud.json'
 import enUSAccountMenu from './locales/en-US/accountMenu.json'
 import enUSShell from './locales/en-US/shell.json'
 import enUSProjects from './locales/en-US/projects.json'
@@ -187,6 +194,7 @@ export const catalogs = {
     mailConnections: enGBMailConnections,
     taskSets: enGBTaskSets,
     apps: enGBApps,
+    browserCloud: enGBBrowserCloud,
   },
   'en-US': {
     accountMenu: enUSAccountMenu,
@@ -212,6 +220,7 @@ export const catalogs = {
     mailConnections: enUSMailConnections,
     taskSets: enUSTaskSets,
     apps: enUSApps,
+    browserCloud: enUSBrowserCloud,
   },
   'cs': {
     accountMenu: csAccountMenu,
@@ -237,6 +246,7 @@ export const catalogs = {
     mailConnections: csMailConnections,
     taskSets: csTaskSets,
     apps: csApps,
+    browserCloud: csBrowserCloud,
   },
   'de': {
     accountMenu: deAccountMenu,
@@ -262,6 +272,7 @@ export const catalogs = {
     mailConnections: deMailConnections,
     taskSets: deTaskSets,
     apps: deApps,
+    browserCloud: deBrowserCloud,
   },
   'fr': {
     accountMenu: frAccountMenu,
@@ -287,6 +298,7 @@ export const catalogs = {
     mailConnections: frMailConnections,
     taskSets: frTaskSets,
     apps: frApps,
+    browserCloud: frBrowserCloud,
   },
   'it': {
     accountMenu: itAccountMenu,
@@ -312,6 +324,7 @@ export const catalogs = {
     mailConnections: itMailConnections,
     taskSets: itTaskSets,
     apps: itApps,
+    browserCloud: itBrowserCloud,
   },
   'es': {
     accountMenu: esAccountMenu,
@@ -337,6 +350,7 @@ export const catalogs = {
     mailConnections: esMailConnections,
     taskSets: esTaskSets,
     apps: esApps,
+    browserCloud: esBrowserCloud,
   },
 } satisfies Record<Language, Record<TranslationNamespace, unknown>>
 

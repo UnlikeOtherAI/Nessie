@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import type { CloudBrowserConnectionRecord, CloudBrowserScope } from '../../../lib/api-client'
 import {
@@ -25,38 +26,6 @@ type CloudBrowserPanelProps = {
   teamId?: string | null
 }
 
-const HEALTH_COPY: Record<string, string> = {
-  auth_failed: 'Browserbase rejected the stored key. Replace it to start browsing again.',
-  unreachable: 'Browserbase could not be reached the last time an agent tried.',
-  disabled_by_owner: 'Saved sign-ins remain in your Browserbase account. Reconnect to use them again.',
-}
-
-const SCOPE_COPY: Record<CloudBrowserScope, { title: string; blurb: string; empty: string }> = {
-  organization: {
-    title: 'Company account',
-    blurb:
-      'Connect the organisation’s Browserbase account. Every agent granted the browser '
-      + 'tools can then open a browser, for anyone who asks them to.',
-    empty: 'No company account is connected, so only people with their own account can browse.',
-  },
-  team: {
-    title: 'Team account',
-    blurb:
-      'Connect a Browserbase account for this team. It sits between the company account '
-      + 'and people’s own, and agents working for this team use it by default.',
-    empty:
-      'No team account is connected, so this team falls back to the company account or to '
-      + 'people’s own.',
-  },
-  user: {
-    title: 'Your account',
-    blurb:
-      'Connect your own Browserbase account. It powers only the runs you start, and the '
-      + 'free tier is enough to try this out.',
-    empty: 'Connect your own account to let your agents browse before the company subscribes.',
-  },
-}
-
 /**
  * One panel, three homes: the owner-only company account on organisation
  * settings, a team's on its own, and a person's on their connections page.
@@ -67,6 +36,7 @@ const SCOPE_COPY: Record<CloudBrowserScope, { title: string; blurb: string; empt
  * drift apart.
  */
 export const CloudBrowserPanel = ({ scope, teamId = null }: CloudBrowserPanelProps) => {
+  const { t } = useTranslation('browserCloud')
   const connections = useCloudBrowserConnections()
   const disconnect = useDisconnectCloudBrowser()
   // Both browser keys in one request: they are drawn a few centimetres apart
@@ -80,7 +50,11 @@ export const CloudBrowserPanel = ({ scope, teamId = null }: CloudBrowserPanelPro
   const [confirming, setConfirming] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const copy = SCOPE_COPY[scope]
+  const copy = {
+    title: t(`cloud.scope.${scope}.title`),
+    blurb: t(`cloud.scope.${scope}.blurb`),
+    empty: t(`cloud.scope.${scope}.empty`),
+  }
   const setting = settingFor(settings.data, SETTING_KEYS.browserConnection)
   const homepageSetting = settingFor(settings.data, SETTING_KEYS.browserHomepage)
   const rows: CloudBrowserConnectionRecord[] = connections.data?.connections ?? []
@@ -96,8 +70,7 @@ export const CloudBrowserPanel = ({ scope, teamId = null }: CloudBrowserPanelPro
     writeSetting.mutate(
       { key: SETTING_KEYS.browserConnection, locked, scope, teamId, value: null },
       {
-        onError: (cause: unknown) =>
-          setError(cause instanceof Error ? cause.message : 'Could not save that.'),
+        onError: () => setError(t('cloud.saveFailed')),
       },
     )
   }
@@ -106,8 +79,8 @@ export const CloudBrowserPanel = ({ scope, teamId = null }: CloudBrowserPanelPro
     if (!connection) return
     setError(null)
     disconnect.mutate(connection.id, {
-      onError: (cause: unknown) => {
-        setError(cause instanceof Error ? cause.message : 'Could not disconnect.')
+      onError: () => {
+        setError(t('cloud.disconnectFailed'))
         setConfirming(false)
       },
       onSuccess: () => setConfirming(false),
@@ -116,25 +89,25 @@ export const CloudBrowserPanel = ({ scope, teamId = null }: CloudBrowserPanelPro
 
   return (
     <section className="admin-card p-4" id={`cloud-browsers-${scope}`}>
-      <SectionLabel>{scope === 'user' ? 'Browser' : 'Cloud browsers'}</SectionLabel>
+      <SectionLabel>{t(scope === 'user' ? 'cloud.browserSection' : 'cloud.section')}</SectionLabel>
       <div className="mt-3 flex items-start justify-between gap-4">
         <div className="max-w-xl">
           <h2 className="font-semibold text-[color:var(--tx)]">{copy.title}</h2>
           {connections.isLoading ? (
-            <p className="mt-1 text-sm text-[color:var(--tx2)]">Loading…</p>
+            <p className="mt-1 text-sm text-[color:var(--tx2)]">{t('cloud.loading')}</p>
           ) : connection ? (
             <p className="mt-1 text-sm text-[color:var(--tx2)]">
               {disconnected
-                ? 'Saved sign-ins remain in your Browserbase account. Reconnect to use them again.'
+                ? t('cloud.health.disabled')
                 : <>
                     {connection.projectId ? (
-                      <>Project <span className="font-mono">{connection.projectId}</span></>
-                    ) : 'Connected'}
+                      <>{t('cloud.project')} <span className="font-mono">{connection.projectId}</span></>
+                    ) : t('cloud.connected')}
                     {connection.usedMinutes > 0
-                      ? ` · ${connection.usedMinutes} browser minute${connection.usedMinutes === 1 ? '' : 's'} used`
-                      : ' · no browser time used yet'}
+                      ? ` · ${t('cloud.minutesUsed', { count: connection.usedMinutes })}`
+                      : ` · ${t('cloud.noTimeUsed')}`}
                     {connection.liveSessions > 0
-                      ? ` · ${connection.liveSessions} open now`
+                      ? ` · ${t('cloud.openNow', { count: connection.liveSessions })}`
                       : ''}
                   </>}
             </p>
@@ -143,13 +116,16 @@ export const CloudBrowserPanel = ({ scope, teamId = null }: CloudBrowserPanelPro
           )}
           {connection && !disconnected && connection.status !== 'active' ? (
             <p className="mt-2 text-sm text-[color:var(--danger)]">
-              {HEALTH_COPY[connection.healthReason ?? ''] ?? 'This connection needs attention.'}
+              {t(connection.healthReason === 'auth_failed' ? 'cloud.health.authFailed'
+                : connection.healthReason === 'unreachable' ? 'cloud.health.unreachable'
+                  : connection.healthReason === 'disabled_by_owner' ? 'cloud.health.disabled'
+                    : 'cloud.health.attention')}
             </p>
           ) : null}
         </div>
         {connection ? (
           <Pill tone={connected ? 'success' : 'warning'}>
-            {connected ? 'Connected' : disconnected ? 'Disconnected' : 'Needs attention'}
+            {t(connected ? 'cloud.connected' : disconnected ? 'cloud.disconnected' : 'cloud.needsAttention')}
           </Pill>
         ) : null}
       </div>
@@ -185,12 +161,10 @@ export const CloudBrowserPanel = ({ scope, teamId = null }: CloudBrowserPanelPro
             onClick={() => setConfirming(true)}
             type="button"
           >
-            Disconnect
+            {t('cloud.disconnect')}
           </button>
           <p className="mt-2 text-xs text-[color:var(--tx3)]">
-            Disconnecting deletes the stored key but keeps saved browser sign-ins in Browserbase.
-            Any browsers still open must be closed first, because nothing could tell Browserbase
-            to stop them afterwards.
+            {t('cloud.disconnectHelp')}
           </p>
         </div>
       ) : null}
@@ -198,14 +172,14 @@ export const CloudBrowserPanel = ({ scope, teamId = null }: CloudBrowserPanelPro
       <FormError className="mt-3">{error}</FormError>
 
       <ConfirmDialog
-        body="Agents will not be able to open a browser through this account until it is reconnected. Saved browser sign-ins stay in Browserbase."
-        confirmLabel="Disconnect"
+        body={t('cloud.disconnectWarning')}
+        confirmLabel={t('cloud.disconnect')}
         destructive
         onCancel={() => setConfirming(false)}
         onConfirm={remove}
         open={confirming}
         pending={disconnect.isPending}
-        title="Disconnect this Browserbase account?"
+        title={t('cloud.disconnectTitle')}
       />
     </section>
   )
