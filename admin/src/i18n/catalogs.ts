@@ -110,6 +110,20 @@ import esAgentConversations from './locales/es/agentConversations.json'
 import esOpsBudget from './locales/es/opsBudget.json'
 import esOperations from './locales/es/operations.json'
 import esBilling from './locales/es/billing.json'
+import enGBKnowledgeContent from './locales/en-GB/knowledgeContent.json'
+import enUSKnowledgeContent from './locales/en-US/knowledgeContent.json'
+import csKnowledgeContent from './locales/cs/knowledgeContent.json'
+import deKnowledgeContent from './locales/de/knowledgeContent.json'
+import frKnowledgeContent from './locales/fr/knowledgeContent.json'
+import itKnowledgeContent from './locales/it/knowledgeContent.json'
+import esKnowledgeContent from './locales/es/knowledgeContent.json'
+import enGBSpreadsheet from './locales/en-GB/spreadsheet.json'
+import enUSSpreadsheet from './locales/en-US/spreadsheet.json'
+import csSpreadsheet from './locales/cs/spreadsheet.json'
+import deSpreadsheet from './locales/de/spreadsheet.json'
+import frSpreadsheet from './locales/fr/spreadsheet.json'
+import itSpreadsheet from './locales/it/spreadsheet.json'
+import esSpreadsheet from './locales/es/spreadsheet.json'
 import type { Language } from './languages'
 import { translationNamespaces, type TranslationNamespace } from './namespaces'
 
@@ -126,6 +140,8 @@ export const catalogs = {
     auth: enGBAuth,
     search: enGBSearch,
     knowledgeFinder: enGBKnowledgeFinder,
+    knowledgeContent: enGBKnowledgeContent,
+    spreadsheet: enGBSpreadsheet,
     channels: enGBChannels,
     agentConversations: enGBAgentConversations,
     opsBudget: enGBOpsBudget,
@@ -144,6 +160,8 @@ export const catalogs = {
     auth: enUSAuth,
     search: enUSSearch,
     knowledgeFinder: enUSKnowledgeFinder,
+    knowledgeContent: enUSKnowledgeContent,
+    spreadsheet: enUSSpreadsheet,
     channels: enUSChannels,
     agentConversations: enUSAgentConversations,
     opsBudget: enUSOpsBudget,
@@ -162,6 +180,8 @@ export const catalogs = {
     auth: csAuth,
     search: csSearch,
     knowledgeFinder: csKnowledgeFinder,
+    knowledgeContent: csKnowledgeContent,
+    spreadsheet: csSpreadsheet,
     channels: csChannels,
     agentConversations: csAgentConversations,
     opsBudget: csOpsBudget,
@@ -180,6 +200,8 @@ export const catalogs = {
     auth: deAuth,
     search: deSearch,
     knowledgeFinder: deKnowledgeFinder,
+    knowledgeContent: deKnowledgeContent,
+    spreadsheet: deSpreadsheet,
     channels: deChannels,
     agentConversations: deAgentConversations,
     opsBudget: deOpsBudget,
@@ -198,6 +220,8 @@ export const catalogs = {
     auth: frAuth,
     search: frSearch,
     knowledgeFinder: frKnowledgeFinder,
+    knowledgeContent: frKnowledgeContent,
+    spreadsheet: frSpreadsheet,
     channels: frChannels,
     agentConversations: frAgentConversations,
     opsBudget: frOpsBudget,
@@ -216,6 +240,8 @@ export const catalogs = {
     auth: itAuth,
     search: itSearch,
     knowledgeFinder: itKnowledgeFinder,
+    knowledgeContent: itKnowledgeContent,
+    spreadsheet: itSpreadsheet,
     channels: itChannels,
     agentConversations: itAgentConversations,
     opsBudget: itOpsBudget,
@@ -234,6 +260,8 @@ export const catalogs = {
     auth: esAuth,
     search: esSearch,
     knowledgeFinder: esKnowledgeFinder,
+    knowledgeContent: esKnowledgeContent,
+    spreadsheet: esSpreadsheet,
     channels: esChannels,
     agentConversations: esAgentConversations,
     opsBudget: esOpsBudget,

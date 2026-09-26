@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Dialog } from '../../../shared/Dialog'
 import { Notice } from '../../../primitives/Notice'
 import { Select } from '../../../shared/FormControls'
@@ -25,24 +26,25 @@ export const SpreadsheetExportDialog = ({
   open: boolean
   sheets: { index: number; name: string }[]
 }) => {
+  const { t } = useTranslation('spreadsheet')
   const [format, setFormat] = useState<'csv' | 'xlsx'>('xlsx')
   const [sheet, setSheet] = useState<number>(sheets[0]?.index ?? 0)
 
   return (
-    <Dialog onClose={onClose} open={open} title="Export spreadsheet">
+    <Dialog onClose={onClose} open={open} title={t('exportSpreadsheet')}>
       <div className="grid gap-4 pt-3" data-testid="spreadsheet-export-dialog">
-        <FormField label="Format">
+        <FormField label={t('format')}>
           <Select
             onChange={(event) => setFormat(event.target.value === 'csv' ? 'csv' : 'xlsx')}
             value={format}
           >
-            <option value="xlsx">Excel workbook (.xlsx) — every sheet</option>
-            <option value="csv">CSV (.csv) — one sheet, values as displayed</option>
+            <option value="xlsx">{t('excelWorkbookOption')}</option>
+            <option value="csv">{t('csvOption')}</option>
           </Select>
         </FormField>
 
         {format === 'csv' ? (
-          <FormField label="Sheet">
+          <FormField label={t('sheet')}>
             <Select onChange={(event) => setSheet(Number(event.target.value))} value={String(sheet)}>
               {sheets.map((entry) => (
                 <option key={entry.index} value={entry.index}>{entry.name}</option>
@@ -53,14 +55,13 @@ export const SpreadsheetExportDialog = ({
 
         {format === 'xlsx' && filtered ? (
           <Notice size="sm" tone="warning">
-            The rows this filter hides stay hidden in the file, but the filter
-            itself is not written — whoever opens it will not see why.
+            {t('filteredExportWarning')}
           </Notice>
         ) : null}
 
         <div className="flex justify-end gap-2">
           <button className="admin-button admin-button-secondary" onClick={onClose} type="button">
-            Cancel
+            {t('cancel')}
           </button>
           <button
             className="admin-button admin-button-primary"
@@ -68,7 +69,7 @@ export const SpreadsheetExportDialog = ({
             onClick={() => onExport(format === 'csv' ? { format, sheet } : { format })}
             type="button"
           >
-            Download
+            {t('download')}
           </button>
         </div>
       </div>

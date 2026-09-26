@@ -1,5 +1,6 @@
 import { faRotate, faXmark } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { useTranslation } from 'react-i18next'
 import { Notice } from '../../../../primitives/Notice'
 
 /**
@@ -28,8 +29,9 @@ export const SpreadsheetConflictNotice = ({
   testId?: string
   /** `danger` is the refusal case: the batch is gone and the page reloaded. */
   tone?: 'danger' | 'warning'
-}) => (
-  <Notice
+}) => {
+  const { t } = useTranslation('spreadsheet')
+  return <Notice
     className="mx-3 mt-2 flex items-center gap-3"
     data-testid={testId}
     role="status"
@@ -39,7 +41,7 @@ export const SpreadsheetConflictNotice = ({
     <FontAwesomeIcon icon={faRotate} />
     <span className="min-w-0 flex-1">{message}</span>
     <button
-      aria-label="Dismiss"
+      aria-label={t('dismiss')}
       className="text-[color:var(--tx3)] hover:text-[color:var(--tx)]"
       data-testid="spreadsheet-conflict-dismiss"
       onClick={onDismiss}
@@ -48,4 +50,4 @@ export const SpreadsheetConflictNotice = ({
       <FontAwesomeIcon icon={faXmark} />
     </button>
   </Notice>
-)
+}

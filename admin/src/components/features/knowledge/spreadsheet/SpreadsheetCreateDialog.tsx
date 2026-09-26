@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Dialog } from '../../../shared/Dialog'
 import { FormField } from '../../../shared/FormField'
 import { Input } from '../../../shared/FormControls'
@@ -26,6 +27,7 @@ export const SpreadsheetCreateDialog = ({
   open: boolean
   pending?: boolean
 }) => {
+  const { t } = useTranslation('spreadsheet')
   const [title, setTitle] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
   const trimmed = title.trim()
@@ -36,7 +38,7 @@ export const SpreadsheetCreateDialog = ({
       initialFocusRef={inputRef}
       onClose={onClose}
       open={open}
-      title="New spreadsheet"
+      title={t('newSpreadsheet')}
     >
       <form
         className="grid gap-4 pt-3"
@@ -46,10 +48,10 @@ export const SpreadsheetCreateDialog = ({
           if (trimmed) onSubmit(trimmed)
         }}
       >
-        <FormField label="Title">
+        <FormField label={t('title')}>
           <Input
             onChange={(event) => setTitle(event.target.value)}
-            placeholder="Q3 Forecast"
+            placeholder={t('spreadsheetTitleExample')}
             ref={inputRef}
             value={title}
           />
@@ -66,7 +68,7 @@ export const SpreadsheetCreateDialog = ({
             onClick={onClose}
             type="button"
           >
-            Cancel
+            {t('cancel')}
           </button>
           <button
             className="admin-button admin-button-primary"
@@ -74,7 +76,7 @@ export const SpreadsheetCreateDialog = ({
             disabled={!trimmed || pending}
             type="submit"
           >
-            Create
+            {t('create')}
           </button>
         </div>
       </form>

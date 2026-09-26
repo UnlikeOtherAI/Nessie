@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Navigate, useParams } from 'react-router-dom'
 import { KnowledgeDocumentPane } from '../components/features/knowledge/KnowledgeDocumentPane'
 import { KnowledgeProvider, useKnowledge } from '../components/features/knowledge/KnowledgeProvider'
@@ -26,6 +27,7 @@ import { ToastProvider } from '../providers/ToastProvider'
  */
 
 const DocumentWindowView = ({ pageId }: { pageId: string }) => {
+  const { t } = useTranslation('knowledgeContent')
   const {
     openPageId,
     openPagePath,
@@ -84,10 +86,10 @@ const DocumentWindowView = ({ pageId }: { pageId: string }) => {
         // and from one still in flight. The space is resolved by an effect on
         // the provider's first commit, so "no space yet" is still loading —
         // without that, the empty line flashes for one frame on every open.
-        emptyLabel="This document isn’t here."
-        errorLabel="Couldn’t load this document."
+        emptyLabel={t('documentMissing')}
+        errorLabel={t('documentLoadError')}
         isEmpty={!current}
-        loadingLabel="Loading…"
+        loadingLabel={t('loading')}
         query={{
           isError: pagesLoadFailed,
           isLoading: pagesLoading || !selectedSpaceId,
@@ -103,7 +105,7 @@ const DocumentWindowView = ({ pageId }: { pageId: string }) => {
               fullPage={fullPage}
               page={current}
               selectedSpaceId={selectedSpaceId}
-              spaceName={selectedSpace?.name ?? 'Documents'}
+              spaceName={selectedSpace?.name ?? t('documents')}
             />
           ) : null
         }
@@ -114,6 +116,7 @@ const DocumentWindowView = ({ pageId }: { pageId: string }) => {
 }
 
 export const DocumentWindowPage = () => {
+  const { t } = useTranslation('knowledgeContent')
   const { pageId, spaceId } = useParams<{ pageId: string; spaceId: string }>()
   const { me, sessionState } = useAuthSession()
 
@@ -122,7 +125,7 @@ export const DocumentWindowPage = () => {
   if (sessionState === 'loading') {
     return (
       <main className="flex h-screen items-center justify-center bg-[color:var(--main)] px-6 text-sm text-[color:var(--tx3)]">
-        Loading…
+          {t('loading')}
       </main>
     )
   }

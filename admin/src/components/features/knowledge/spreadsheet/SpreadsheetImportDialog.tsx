@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { faCloudArrowUp } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { firstFileOnly, useFileDrop } from '../../../../hooks/useFileDrop'
@@ -50,6 +51,7 @@ export const SpreadsheetImportDialog = ({
   uploading: boolean
   warnings?: SpreadsheetImportWarning[]
 }) => {
+  const { t } = useTranslation('spreadsheet')
   const inputRef = useRef<HTMLInputElement>(null)
   const [pickedName, setPickedName] = useState<string | null>(null)
 
@@ -62,11 +64,11 @@ export const SpreadsheetImportDialog = ({
 
   return (
     <Dialog
-      description="An .xlsx, .csv or .tsv file becomes a spreadsheet document here."
+      description={t('importDescription')}
       dismissDisabled={uploading}
       onClose={onClose}
       open
-      title="Import spreadsheet"
+      title={t('importSpreadsheet')}
     >
       <div className="grid gap-3" data-testid="spreadsheet-import-dialog">
         {done ? null : (
@@ -127,7 +129,7 @@ export const SpreadsheetImportDialog = ({
 
         {warnings && warnings.length > 0 ? (
           <Notice data-testid="spreadsheet-import-warnings" size="sm" tone="warning">
-            <p className="font-semibold">Imported, with some things this version cannot carry:</p>
+            <p className="font-semibold">{t('importWarningsHeading')}</p>
             <ul className="mt-1 list-disc pl-4">
               {warnings.map((warning) => (
                 <li key={`${warning.kind}:${warning.detail}`}>{warning.detail}</li>
@@ -136,7 +138,7 @@ export const SpreadsheetImportDialog = ({
           </Notice>
         ) : null}
         {warnings && warnings.length === 0 ? (
-          <Notice size="sm" tone="success">Imported with nothing dropped.</Notice>
+          <Notice size="sm" tone="success">{t('importNoWarnings')}</Notice>
         ) : null}
 
         {done ? (

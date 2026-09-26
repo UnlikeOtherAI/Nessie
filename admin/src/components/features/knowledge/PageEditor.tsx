@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { faXmark } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import type {
@@ -89,6 +90,7 @@ export const PageEditor = ({
   pending,
   spaceName,
 }: PageEditorProps) => {
+  const { t } = useTranslation('knowledgeContent')
   const formId = useId()
   const titleErrorId = `${formId}-title-error`
   const [titleError, setTitleError] = useState<string | undefined>()
@@ -155,7 +157,7 @@ export const PageEditor = ({
     const shouldPublish = mode === 'create' && publishOnCreate.current
     publishOnCreate.current = true
     if (!title.trim()) {
-      setTitleError('Give this document a title.')
+      setTitleError(t('titleRequired'))
       return
     }
     setTitleError(undefined)
@@ -170,14 +172,14 @@ export const PageEditor = ({
       }, shouldPublish)
       pageDraft.clear()
     } catch (error) {
-      setFormError(toFormErrors(error).formError ?? 'Unable to save this document.')
+      setFormError(toFormErrors(error).formError ?? t('saveError'))
     }
   }
 
   const actions: PageHeaderAction[] = [
     {
       id: 'cancel-page-edit',
-      label: 'Cancel',
+      label: t('cancel'),
       onSelect: onCancel,
       priority: 50,
     },
@@ -186,10 +188,10 @@ export const PageEditor = ({
       form: formId,
       id: 'save-page',
       label: pending
-        ? 'Saving…'
+        ? t('saving')
         : mode === 'create'
-          ? 'Publish'
-          : 'Save version',
+          ? t('publish')
+          : t('saveVersion'),
       onSelect: () => { publishOnCreate.current = true },
       primary: true,
       priority: 100,
@@ -202,7 +204,7 @@ export const PageEditor = ({
       disabled: pending,
       form: formId,
       id: 'save-page-draft',
-      label: pending ? 'Saving…' : 'Save as draft',
+      label: pending ? t('saving') : t('saveDraft'),
       onSelect: () => {
         publishOnCreate.current = false
         const form = document.getElementById(formId)
@@ -221,7 +223,7 @@ export const PageEditor = ({
     return (
       <KnowledgePane onBack={onBack} title={page.title}>
         <div className="p-6">
-          <FormError>A spreadsheet is edited in its grid, not in the page editor.</FormError>
+          <FormError>{t('spreadsheetEditorNotice')}</FormError>
         </div>
       </KnowledgePane>
     )
@@ -232,16 +234,16 @@ export const PageEditor = ({
       <KnowledgePane
         actions={actions}
         onBack={onBack}
-        title={mode === 'create' ? 'New document' : 'Edit document'}
+        title={mode === 'create' ? t('newDocument') : t('editDocument')}
       >
         <div className="h-full overflow-y-auto">
           <div className="mx-auto flex min-h-full w-full max-w-5xl flex-col px-6 py-10 sm:px-10 sm:py-14 lg:px-16">
             {mode === 'create' ? (
               <div className="mb-8 flex items-center gap-2 text-sm text-[color:var(--tx3)]">
-                <span>Location</span>
+                <span>{t('location')}</span>
                 <span aria-hidden="true">/</span>
                 <select
-                  aria-label="Folder"
+                  aria-label={t('folder')}
                   className="min-w-0 max-w-full bg-transparent font-medium text-[color:var(--tx2)] outline-none focus:text-[color:var(--tx)]"
                   onChange={(event) => patchDraft({ parentPageId: event.target.value || null })}
                   value={draftParentPageId ?? ''}
@@ -259,11 +261,11 @@ export const PageEditor = ({
             <input
               aria-describedby={titleError ? titleErrorId : undefined}
               aria-invalid={Boolean(titleError) || undefined}
-              aria-label="Document title"
+              aria-label={t('documentTitle')}
               autoFocus
               className="kb-document-title w-full border-none bg-transparent outline-none placeholder:text-[color:var(--tx3)]"
               onChange={(event) => patchDraft({ title: event.target.value })}
-              placeholder="Give this document a title…"
+              placeholder={t('titlePlaceholder')}
               value={title}
             />
             {titleError ? (
@@ -275,7 +277,7 @@ export const PageEditor = ({
             <div className="mt-8 flex min-h-[28rem] flex-1 flex-col">
               <RichTextEditor
                 onChange={setBody}
-                placeholder="Start writing…"
+                placeholder={t('editorPlaceholder')}
                 value={body}
               />
             </div>
@@ -286,7 +288,7 @@ export const PageEditor = ({
                   <Pill key={`${label}-${index}`} radius="chip" tone="muted" uppercase={false}>
                     {label}
                     <button
-                      aria-label={`Remove ${label}`}
+                      aria-label={t('removeLabel', { label })}
                       className="ml-1.5 rounded text-[color:var(--tx3)] hover:text-[color:var(--tx)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[color:var(--accent)]"
                       onClick={() => removeLabel(index)}
                       type="button"
@@ -296,19 +298,19 @@ export const PageEditor = ({
                   </Pill>
                 ))}
                 <input
-                  aria-label="Labels"
+                  aria-label={t('labels')}
                   className="min-w-32 flex-1 border-none bg-transparent py-1 text-sm text-[color:var(--tx)] outline-none placeholder:text-[color:var(--tx3)]"
                   id={`${formId}-labels`}
                   onChange={(event) => updateLabelInput(event.target.value)}
-                  placeholder={committedLabels.length ? 'Add another label…' : 'Add labels…'}
+                  placeholder={committedLabels.length ? t('addAnotherLabel') : t('addLabels')}
                   value={labelInput}
                 />
               </div>
               <input
-                aria-label="Change comment"
+                aria-label={t('changeComment')}
                 className="w-full border-none bg-transparent py-2 text-sm text-[color:var(--tx)] outline-none placeholder:text-[color:var(--tx3)]"
                 onChange={(event) => patchDraft({ changeComment: event.target.value })}
-                placeholder="Add a change comment (optional)"
+                placeholder={t('changeCommentPlaceholder')}
                 value={changeComment}
               />
             </div>
