@@ -14,6 +14,12 @@ async function fixture(t, { catalogs = {}, source = "const { t } = useTranslatio
   await mkdir(i18n, { recursive: true });
   await mkdir(sourceRoot, { recursive: true });
   await writeFile(join(i18n, 'namespaces.ts'), "export const translationNamespaces = ['accountMenu'] as const\n");
+  const registry = LOCALES.map((locale, index) =>
+    `import locale${index} from './locales/${locale}/accountMenu.json'\n`).join('')
+    + 'export const catalogs = {\n'
+    + LOCALES.map((locale, index) => `  '${locale}': {\n    accountMenu: locale${index},\n  },\n`).join('')
+    + '}\n';
+  await writeFile(join(i18n, 'catalogs.ts'), registry);
   await writeFile(join(sourceRoot, 'page.tsx'), source);
   for (const locale of LOCALES) {
     await mkdir(join(i18n, 'locales', locale), { recursive: true });
@@ -46,6 +52,18 @@ test('reports incomplete catalogs, namespace registration drift, and missing sou
   assert.ok(errors.some((error) => error.includes('has no string values')));
   assert.ok(errors.some((error) => error.includes('registered namespace has no catalog: profile.json')));
   assert.ok(errors.some((error) => error.includes('missing translation key accountMenu.missing')));
+});
+
+test('rejects missing or wrongly wired runtime locale catalogs', async (t) => {
+  const paths = await fixture(t);
+  const path = join(paths.i18n, 'catalogs.ts');
+  const registry = await readFile(path, 'utf8');
+  await writeFile(path, registry
+    .replace("    accountMenu: locale2,", "    accountMenu: locale0,")
+    .replace("    accountMenu: locale4,", ''));
+  const errors = await checkTranslations(paths.i18n, paths.sourceRoot);
+  assert.ok(errors.some((error) => error.includes('cs/accountMenu maps locale0 instead of locale2')));
+  assert.ok(errors.some((error) => error.includes('fr/accountMenu')));
 });
 
 test('checks literal keys translated by a non-React presentation helper', async (t) => {
