@@ -89,7 +89,16 @@ test('the shell mounts the split stack in its detail column with no edge swipe',
 })
 
 test('a cold start seeds the parent chain beneath the landed route, nearest first', () => {
-  assert.deepEqual(surfaceSeedChain('/channels/c1/info/members'), ['/channels/c1/info', '/channels/c1', '/channels'])
+  // Details' People is Details itself, so it seeds the conversation; adding
+  // people seeds People beneath it.
+  assert.deepEqual(surfaceSeedChain('/channels/c1/info/members'), ['/channels/c1', '/channels'])
+  assert.deepEqual(
+    surfaceSeedChain('/channels/c1/info/members/add'),
+    ['/channels/c1/info/members', '/channels/c1', '/channels'],
+  )
+  // A board's settings are reached from three places (`parent: 'origin'`), so
+  // a cold start seeds only the section root, as a dashboard does below.
+  assert.deepEqual(surfaceSeedChain('/projects/p1/boards/b1/settings'), ['/projects'])
   assert.deepEqual(surfaceSeedChain('/admin/agents/a1'), ['/admin/agents', '/admin'])
   // A dashboard is `parent: 'origin'` — reached from the project's Overview as
   // well as its Dashboards list — so a cold start seeds only its section root

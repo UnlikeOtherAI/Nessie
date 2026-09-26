@@ -24,7 +24,7 @@ const room = (overrides: Partial<Parameters<typeof channelRoomControls>[0]['acti
   ...overrides,
 })
 
-test('the settings gear is offered only to somebody the server lets change the room', () => {
+test('Details can change a room only for somebody the server lets change it', () => {
   assert.equal(
     channelRoomControls({ activeChannel: room(), isPersonalAssistantConversation: false }).canManageChannel,
     true,
@@ -36,17 +36,26 @@ test('the settings gear is offered only to somebody the server lets change the r
   })
   assert.equal(unjoined.canManageChannel, false)
   assert.equal(unjoined.shouldJoin, true)
-  // A direct message never shows the room gear, whatever the flag says.
+  // …and still opens Details, read-only: the gear is every reader's doorway.
+  assert.equal(unjoined.canOpenDetails, true)
+  // A direct message has no room to change, whatever the flag says.
   assert.equal(
     channelRoomControls({ activeChannel: room({ type: 'dm' }), isPersonalAssistantConversation: false })
       .canManageChannel,
     false,
   )
+  // The Personal Assistant's own home has no Details at all.
+  assert.equal(
+    channelRoomControls({ activeChannel: room({ type: 'dm' }), isPersonalAssistantConversation: true })
+      .canOpenDetails,
+    false,
+  )
 })
 
-test('the header and the settings dialog both read viewerCanManage', () => {
+test('the header and Details read the one rule', () => {
   assert.match(source('components/features/channels/ChannelHeader.tsx'), /channelRoomControls\(/)
-  assert.match(source('components/shared/ChannelSettingsDialog.tsx'), /if \(!channel\.viewerCanManage\) return null/)
+  assert.match(source('components/features/channels/details/DetailsGeneral.tsx'), /channelRoomControls\(/)
+  assert.match(source('pages/channels/useConversationDetails.tsx'), /channelRoomControls\(/)
 })
 
 test('a project is created in the session’s active team, with no team picker', () => {
@@ -56,13 +65,15 @@ test('a project is created in the session’s active team, with no team picker',
   assert.doesNotMatch(create, /useTeams\(/)
 })
 
-test('the create-project and project-members dialogs render the server’s refusal', () => {
+test('the create-project dialog and Settings › People render the server’s refusal', () => {
   const create = source('components/shared/CreateProjectDialog.tsx')
   assert.match(create, /catch \(error\)/)
   assert.match(create, /role="alert"/)
-  const members = source('components/shared/ProjectMembersDialog.tsx')
-  assert.match(members, /addMember\.error \?\? removeMember\.error/)
-  assert.match(members, /role="alert"/)
+  const people = source('pages/project/settings/ProjectPeopleSection.tsx')
+  // Every add and remove reads its own refusal, in the page's words, and
+  // `FormError` renders it with `role="alert"`.
+  assert.match(people, /onError: \(cause: unknown\) => setRefusal\(projectChangeRefusal\(cause\)\)/)
+  assert.match(people, /<FormError>\{refusal \?\? undefined\}<\/FormError>/)
 })
 
 

@@ -1,4 +1,5 @@
 import { useSetChannelMute } from '../../../../facades/channels/hooks'
+import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import type { ChannelRecord } from '../../../../lib/api-client'
 import { FormError } from '../../../shared/FormActions'
 import { isRoom } from './details-sections'
@@ -37,7 +38,9 @@ export const DetailsNotifications = ({ channel }: { channel: ChannelRecord }) =>
       {!member ? (
         <p className="text-sm text-[color:var(--tx3)]">Join this channel to choose its notifications.</p>
       ) : null}
-      <FormError>{setMute.error ? setMute.error.message : undefined}</FormError>
+      <FormError>
+        {setMute.error ? formErrorMessage(setMute.error, 'Notifications could not be changed.') : undefined}
+      </FormError>
     </div>
   )
 }

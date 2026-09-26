@@ -24,7 +24,9 @@ const kindLine = (channel: ChannelRecord, people: number, agents: number): strin
     const kind = channel.isGroupDm || people > 2 ? 'Group conversation' : 'Direct message'
     return `${kind} · ${plural(people, 'person', 'people')}`
   }
-  const where = channel.projectName ? ` in ${channel.projectName}` : ''
+  // A shared channel lives in the organisation's hidden container project,
+  // whose name is nobody's business; only a real project is named.
+  const where = channel.scope !== 'standalone' && channel.projectName ? ` in ${channel.projectName}` : ''
   const kind = `${channel.visibility === 'protected' ? 'Protected' : 'Public'} channel${where}`
   return agents > 0
     ? `${kind} · ${plural(people, 'person', 'people')} · ${plural(agents, 'agent', 'agents')}`

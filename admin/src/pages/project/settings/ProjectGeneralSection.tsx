@@ -85,7 +85,7 @@ export const ProjectGeneralSection = ({ canModify, project }: ProjectGeneralSect
   return (
     <>
       <form className="grid gap-6" noValidate onSubmit={(event) => void submit(event)}>
-        <Section title="General">
+        <Section title="Name and description">
           <FormField label="Name" required>
             <Input
               autoComplete="off"
