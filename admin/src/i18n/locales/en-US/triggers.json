@@ -402,7 +402,11 @@
       "folder": "folder",
       "folders": "folders",
       "summary": "Claude Code, {{budget}}, {{folders}} {{roots}}; {{merge}}"
-    }
+    },
+    "hourUnit_one": "hour",
+    "hourUnit_other": "hours",
+    "hourUnit_few": "hours",
+    "hourUnit_many": "hours"
   },
   "ticket": {
     "board": "Board",
