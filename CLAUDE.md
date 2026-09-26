@@ -69,6 +69,11 @@ sentence changes only if the invariant itself did.
   and any open launcher run. Read
   [`docs/plans/2026-09-20-agent-designer-capabilities-and-output-recovery.md`](docs/plans/2026-09-20-agent-designer-capabilities-and-output-recovery.md).
 
+Personal Assistant integration setup uses on-demand `tool_spec` guides and
+schemas, with credentials captured only by secure forms; read
+[personal-assistant tools](docs/standards/personal-assistant-tools.md) and
+[MCP connectors](docs/standards/mcp-connectors.md).
+
 ## Notes specific to Claude Code
 
 - Project peer tools and copied ticket checklists are covered by

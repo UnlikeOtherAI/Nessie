@@ -67,3 +67,20 @@ Kimi metadata successfully. The headless evaluation passed, and the desktop,
 phone, Personal Assistant and two team-settings screenshots were visually
 inspected. Inference was scripted; this verifies the runtime, authorization
 and rendered flow, not live-model wording or Browserbase API-key validity.
+
+
+## Personal Assistant integration discovery
+
+The same harness opens separate PA conversations for Czech email setup and an
+informal Slack request. Each run retrieves exactly one setup guide, fetches
+only the next required schemas, and posts the existing connection card. The
+evaluation asserts successful tool calls and that the guide itself contains no
+schemas. Email opens the real address-first dialog with no password field on
+its first screen. Slack shows only its requested provider. Screenshots are
+`assistant-email-setup.png` and `assistant-slack-setup.png`.
+
+This verifies the runtime and rendered setup doorways with scripted inference.
+It does not complete third-party OAuth or send email or Slack messages. Unit
+regressions separately cover denied-tool filtering, lazy schemas for small and
+explicitly granted PA toolsets, MCP load/drop isolation and removal of the
+legacy tool that accepted connector credentials as model arguments.

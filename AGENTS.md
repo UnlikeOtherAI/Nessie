@@ -498,7 +498,8 @@ when one changes, the same turn updates it, not this section.
   before writing code here.
 - **MCP connector management and external-agent products.** Catalog, instances,
   probe, projection, credentials, secret store, library, discovery and OAuth
-  live in `@nessie/mcp-manage` and are never forked.
+  live in `@nessie/mcp-manage` and are never forked; PA setup guides and schemas
+  load on demand, and credentials enter through secure forms.
   Read [`docs/standards/mcp-connectors.md`](docs/standards/mcp-connectors.md)
   before writing code here.
 - **DeepWater — default OFF, explicit per-agent grant, always via Ledger.**
