@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { faChevronDown, faChevronRight, faFolder } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import type { KnowledgeRoot } from '@nessie/schemas'
@@ -104,6 +105,7 @@ export const MoveToDialog = ({
   root,
   sourceSpaceId,
 }: MoveToDialogProps) => {
+  const { t } = useTranslation('knowledgeFinder')
   const destinations = useMemo(
     () => destinationsFromRoot(root).filter((space) => space.canWrite),
     [root],
@@ -128,12 +130,12 @@ export const MoveToDialog = ({
   const movingIds = useMemo(() => new Set(pages.map((page) => page.id)), [pages])
   const blocked = (spaceId: string) => (pageId: string): string | undefined => {
     if (spaceId !== sourceSpaceId) return undefined
-    if (movingIds.has(pageId)) return "Can't move a folder into itself"
+    if (movingIds.has(pageId)) return t('moveIntoSelf')
     let walk = pageById(pageId)
     const seen = new Set<string>()
     while (walk && !seen.has(walk.id)) {
       seen.add(walk.id)
-      if (movingIds.has(walk.id)) return "Can't move a folder into itself"
+      if (movingIds.has(walk.id)) return t('moveIntoSelf')
       walk = walk.parentPageId ? pageById(walk.parentPageId) : undefined
     }
     return undefined
@@ -217,7 +219,7 @@ export const MoveToDialog = ({
               {space.name}
             </span>
             {current ? (
-              <span className="shrink-0 text-xs text-[color:var(--tx3)]">(current)</span>
+              <span className="shrink-0 text-xs text-[color:var(--tx3)]">{t('current')}</span>
             ) : null}
           </button>
         </div>
@@ -259,7 +261,7 @@ export const MoveToDialog = ({
                       {row.title}
                     </span>
                     {rowCurrent ? (
-                      <span className="shrink-0 text-xs text-[color:var(--tx3)]">(current)</span>
+                      <span className="shrink-0 text-xs text-[color:var(--tx3)]">{t('current')}</span>
                     ) : null}
                   </button>
                 </li>
