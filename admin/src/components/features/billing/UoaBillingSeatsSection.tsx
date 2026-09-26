@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { Pill } from '../../primitives/Pill'
 import { Dialog } from '../../shared/Dialog'
@@ -14,38 +15,39 @@ import { Row } from '../../shared/RowList'
  * page-bottom Leftovers note.
  */
 export const UoaBillingSeatsRow = () => {
+  const { t } = useTranslation('billing')
   const [open, setOpen] = useState(false)
   const [draftSeats, setDraftSeats] = useState(1)
 
   return (
     <>
       <Row
-        subtitle="Nessie has no per-seat charge today — this control has nothing to connect to yet."
-        title="Nessie Team seats"
+        subtitle={t('seats.noCharge')}
+        title={t('seats.title')}
         trailing={(
           <div className="flex items-center gap-2">
-            <Pill tone="warning">Needs backend</Pill>
+            <Pill tone="warning">{t('seats.needsBackend')}</Pill>
             <button
               className="admin-button admin-button-secondary admin-button-compact"
               onClick={() => setOpen(true)}
               type="button"
             >
-              Manage seats
+              {t('seats.manage')}
             </button>
           </div>
         )}
       />
       <Dialog
-        description="Preview only — no seat model exists in Nessie's billing yet, so nothing here is saved."
+        description={t('seats.previewDescription')}
         onClose={() => setOpen(false)}
         open={open}
-        title="Nessie Team seats"
+        title={t('seats.title')}
       >
         <div className="flex items-center justify-between gap-4 rounded-xl bg-[color:var(--overlay-weak)] p-4">
           <div>
-            <div className="text-sm font-semibold text-[color:var(--tx)]">Seats</div>
+            <div className="text-sm font-semibold text-[color:var(--tx)]">{t('seats.seats')}</div>
             <div className="mt-0.5 text-xs text-[color:var(--tx2)]">
-              Not billed — preview control only
+              {t('seats.notBilled')}
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -77,15 +79,15 @@ export const UoaBillingSeatsRow = () => {
             onClick={() => setOpen(false)}
             type="button"
           >
-            Close
+            {t('seats.close')}
           </button>
           <button
             className="admin-button admin-button-primary disabled:cursor-not-allowed disabled:opacity-50"
             disabled
-            title="Not connected to billing yet"
+            title={t('seats.notConnected')}
             type="button"
           >
-            Save
+            {t('seats.save')}
           </button>
         </div>
       </Dialog>

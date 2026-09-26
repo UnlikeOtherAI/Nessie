@@ -2,6 +2,7 @@ import {
   useCallback,
   useState,
 } from 'react'
+import { useTranslation } from 'react-i18next'
 import type {
   BillingCancellationConfirmationV1,
   BillingCancellationPreviewV1,
@@ -20,12 +21,10 @@ import { QueryState } from '../../shared/QueryState'
 import { UoaBillingCancellationDialog } from './UoaBillingCancellationDialog'
 import { UoaBillingStatementDetails } from './UoaBillingStatementDetails'
 
-const BILLING_ACTION_FALLBACK = 'Something went wrong. Try again.'
-
 // A mutation with no error carries `null`, not the fallback sentence — the
 // panel only renders an error block when there is one to show.
-const mutationErrorMessage = (error: unknown): string | null =>
-  error ? formErrorMessage(error, BILLING_ACTION_FALLBACK) : null
+const mutationErrorMessage = (error: unknown, fallback: string): string | null =>
+  error ? formErrorMessage(error, fallback) : null
 
 const actionButtonClass = (
   action: BillingStatementAction,
@@ -43,6 +42,7 @@ const actionButtonClass = (
  * screen to route "Compare plans" to.
  */
 export const UoaBillingPlanSummary = () => {
+  const { t } = useTranslation('billing')
   const statement = useUoaBillingStatement()
   const hostedAction = useUoaBillingHostedAction()
   const data = statement.data
@@ -61,15 +61,19 @@ export const UoaBillingPlanSummary = () => {
 
   return (
     <section data-testid="uoa-billing-plan-summary">
-      <h2 className="mb-3.5 text-[17px] font-semibold text-[color:var(--tx)]">Your plan</h2>
+      <h2 className="mb-3.5 text-[17px] font-semibold text-[color:var(--tx)]">
+        {t('statement.yourPlan')}
+      </h2>
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[color:var(--overlay-weak)] px-6 py-5">
         <div>
           <div className="text-xl font-semibold tracking-tight text-[color:var(--tx)]">
             {data.plan.display_name}
           </div>
           <div className="mt-1 text-[color:var(--tx2)]">
-            {data.plan.monthly_subscription.display}/mo · {data.plan.markup_display} markup ·
-            credits and subscriptions billed separately
+            {t('statement.planTerms', {
+              monthly: data.plan.monthly_subscription.display,
+              markup: data.plan.markup_display,
+            })}
           </div>
         </div>
         {upgrade && (
@@ -81,7 +85,7 @@ export const UoaBillingPlanSummary = () => {
               title={upgrade.disabled_reason ?? undefined}
               type="button"
             >
-              Compare plans
+              {t('statement.comparePlans')}
             </button>
             <button
               className="admin-button admin-button-primary"
@@ -105,6 +109,7 @@ export const UoaBillingPlanSummary = () => {
 }
 
 export const UoaBillingStatementPanel = () => {
+  const { t } = useTranslation('billing')
   const statement = useUoaBillingStatement()
   const hostedAction = useUoaBillingHostedAction()
   const previewAction = useUoaBillingCancellationPreview()
@@ -149,8 +154,8 @@ export const UoaBillingStatementPanel = () => {
 
   const data = statement.data
   const actionError =
-    mutationErrorMessage(hostedAction.error)
-    ?? mutationErrorMessage(previewAction.error)
+    mutationErrorMessage(hostedAction.error, t('statement.actionError'))
+    ?? mutationErrorMessage(previewAction.error, t('statement.actionError'))
   const actionPending =
     hostedAction.isPending
     || previewAction.isPending
@@ -162,9 +167,7 @@ export const UoaBillingStatementPanel = () => {
       <div>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <p className="max-w-2xl text-[color:var(--tx2)]">
-            UnlikeOtherAI billing (SSO) supplies this complete statement — plan terms, usage
-            rating, service attribution, line items, and actions. Nessie does not calculate
-            commercial billing.
+            {t('statement.sourceDescription')}
           </p>
           {data && (
             <Pill tone="outline">
@@ -175,24 +178,30 @@ export const UoaBillingStatementPanel = () => {
 
         <QueryState
           className="mt-4 py-6"
-          errorLabel="Billing is unavailable."
-          loadingLabel="Loading customer statement…"
+          errorLabel={t('statement.unavailable')}
+          loadingLabel={t('statement.loading')}
           query={statement}
         >
           {() => data && (
             <>
               <div className="mt-5 flex flex-wrap items-end justify-between gap-4">
                 <div>
-                  <div className="text-[color:var(--tx2)]">Total due</div>
+                  <div className="text-[color:var(--tx2)]">{t('statement.totalDue')}</div>
                   <div className="mt-1 text-[36px] font-semibold tracking-tight text-[color:var(--tx)]">
                     {primaryTotal?.total_due.display
-                      ?? (data.totals.length > 0 ? `${data.totals.length} currency totals` : 'Unavailable')}
+                      ?? (data.totals.length > 0
+                        ? t('statement.currencyTotals', { count: data.totals.length })
+                        : t('statement.totalUnavailable'))}
                   </div>
                 </div>
                 {primaryTotal && (
                   <div className="text-right text-sm text-[color:var(--tx2)]">
-                    Monthly {primaryTotal.monthly.display} · Usage {primaryTotal.usage.display} ·
-                    Add-ons {primaryTotal.add_ons.display} · Credits {primaryTotal.credits.display}
+                    {t('statement.chargesBreakdown', {
+                      monthly: primaryTotal.monthly.display,
+                      usage: primaryTotal.usage.display,
+                      addons: primaryTotal.add_ons.display,
+                      credits: primaryTotal.credits.display,
+                    })}
                   </div>
                 )}
               </div>
@@ -202,10 +211,14 @@ export const UoaBillingStatementPanel = () => {
                   {data.totals.map((total) => (
                     <li className="text-sm text-[color:var(--tx2)]" key={total.currency}>
                       <span className="font-medium text-[color:var(--tx)]">
-                        {total.total_due.display} due
+                        {t('statement.amountDue', { amount: total.total_due.display })}
                       </span>{' '}
-                      — Monthly {total.monthly.display} · Usage {total.usage.display} · Add-ons{' '}
-                      {total.add_ons.display} · Credits {total.credits.display}
+                      — {t('statement.chargesBreakdown', {
+                        monthly: total.monthly.display,
+                        usage: total.usage.display,
+                        addons: total.add_ons.display,
+                        credits: total.credits.display,
+                      })}
                     </li>
                   ))}
                 </ul>
@@ -213,24 +226,33 @@ export const UoaBillingStatementPanel = () => {
 
               <div className="mt-5 grid gap-6 border-t border-[color:var(--sep)] pt-5 sm:grid-cols-3">
                 <div>
-                  <div className="text-sm text-[color:var(--tx2)]">Plan</div>
+                  <div className="text-sm text-[color:var(--tx2)]">{t('statement.plan')}</div>
                   <div className="mt-0.5 font-medium text-[color:var(--tx)]">{data.plan.display_name}</div>
-                  <div className="mt-0.5 text-sm text-[color:var(--tx2)]">{data.plan.markup_display} markup</div>
+                  <div className="mt-0.5 text-sm text-[color:var(--tx2)]">
+                    {t('statement.markup', { amount: data.plan.markup_display })}
+                  </div>
                 </div>
                 <div>
-                  <div className="text-sm text-[color:var(--tx2)]">Monthly</div>
+                  <div className="text-sm text-[color:var(--tx2)]">{t('statement.monthly')}</div>
                   <div className="mt-0.5 font-medium text-[color:var(--tx)]">{data.plan.monthly_subscription.display}</div>
-                  <div className="mt-0.5 text-sm text-[color:var(--tx2)]">{data.plan.assignment.scope} assignment</div>
+                  <div className="mt-0.5 text-sm text-[color:var(--tx2)]">
+                    {data.plan.assignment.scope === 'team'
+                      ? t('statement.teamAssignment') : t('statement.organisationAssignment')}
+                  </div>
                 </div>
                 <div>
-                  <div className="text-sm text-[color:var(--tx2)]">Subscription</div>
-                  <div className="mt-0.5 font-medium text-[color:var(--tx)]">{data.subscription?.display_status ?? 'Not subscribed'}</div>
+                  <div className="text-sm text-[color:var(--tx2)]">
+                    {t('statement.subscription')}
+                  </div>
+                  <div className="mt-0.5 font-medium text-[color:var(--tx)]">
+                    {data.subscription?.display_status ?? t('statement.notSubscribed')}
+                  </div>
                   <div className="mt-0.5 text-sm text-[color:var(--tx2)]">
                     {data.subscription?.cancel_at_period_end
-                      ? 'Cancellation is scheduled'
+                      ? t('statement.cancellationScheduled')
                       : data.subscription
-                        ? 'Subscription managed by SSO'
-                        : 'No direct subscription'}
+                        ? t('statement.managedBySso')
+                        : t('statement.noDirectSubscription')}
                   </div>
                 </div>
               </div>
@@ -238,7 +260,9 @@ export const UoaBillingStatementPanel = () => {
               <UoaBillingStatementDetails statement={data} />
 
               <div className="mt-8">
-                <h2 className="mb-1 text-[17px] font-semibold text-[color:var(--tx)]">Actions</h2>
+                <h2 className="mb-1 text-[17px] font-semibold text-[color:var(--tx)]">
+                  {t('statement.actions')}
+                </h2>
                 <ul className="divide-y divide-[color:var(--sep)]">
                   {data.actions.map((action) => (
                     <li className="flex flex-wrap items-center justify-between gap-3 py-3.5" key={action.id}>
@@ -280,7 +304,7 @@ export const UoaBillingStatementPanel = () => {
       {(preview || confirmation) && (
         <UoaBillingCancellationDialog
           confirmation={confirmation}
-          error={mutationErrorMessage(confirmAction.error)}
+          error={mutationErrorMessage(confirmAction.error, t('statement.actionError'))}
           onClose={closeDialog}
           onConfirm={(selection) => {
             void confirmCancellation(selection)
