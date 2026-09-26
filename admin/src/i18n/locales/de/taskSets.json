@@ -44,7 +44,7 @@
     "sourceRecord": "Quelldatensatz",
     "emptyItems": "Noch keine Artikel. Fügen Sie das erste Element hinzu, bevor Sie beginnen.",
     "tableLabel": "Aufgabensatzelemente",
-    "openItem": "Element öffnen {{sequence}}",
+    "openItem": "Element {{sequence}} öffnen",
     "edit": "Aufgabensatz bearbeiten",
     "configuration": "Konfiguration",
     "saveConfiguration": "Konfiguration speichern",
@@ -171,7 +171,7 @@
     "loadingSpaces": "Dokumente werden geladen…",
     "loadingDocuments": "Dokumente werden geladen…",
     "chooseSpace": "Wählen Sie einen Dokumentenbereich",
-    "space": "{{label}} Leerzeichen",
+    "space": "Bereich {{label}}",
     "spaceRoot": "Raumwurzel",
     "chooseFile": "Wählen Sie eine Datei"
   },

@@ -44,7 +44,7 @@
     "sourceRecord": "Record di origine",
     "emptyItems": "Nessun articolo ancora Aggiungi il primo elemento prima di iniziare.",
     "tableLabel": "Elementi del set di attività",
-    "openItem": "Open item {{sequence}}",
+    "openItem": "Apri elemento {{sequence}}",
     "edit": "Modifica set di attività",
     "configuration": "Configurazione",
     "saveConfiguration": "Salva configurazione",
@@ -171,7 +171,7 @@
     "loadingSpaces": "Caricamento documenti...",
     "loadingDocuments": "Caricamento documenti…",
     "chooseSpace": "Scegli uno spazio Documenti",
-    "space": "{{label}} space",
+    "space": "Spazio {{label}}",
     "spaceRoot": "Radice spaziale",
     "chooseFile": "Scegli un file"
   },

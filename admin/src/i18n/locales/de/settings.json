@@ -476,9 +476,9 @@
     "copy": "Kopieren",
     "copied": "Kopiert",
     "retry": "Erneut versuchen",
-    "copyCopied": "{{label}} copied",
-    "copyFailed": "Could not copy {{label}}",
-    "copiedMessage": "{{label}} copied to clipboard.",
+    "copyCopied": "{{label}} kopiert",
+    "copyFailed": "{{label}} konnte nicht kopiert werden",
+    "copiedMessage": "{{label}} in die Zwischenablage kopiert.",
     "useEverywhere": "Überall verwenden",
     "withheldScope": "Als eigenes Geheimnis gespeichert. Nur Organisationsinhaber können ein Geheimnis für {{scopes}} speichern.",
     "statuses": {
