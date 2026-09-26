@@ -157,10 +157,14 @@ Facts not restated there:
   miss: `NESSIE_UTILITY_MODEL` names a Ledger-catalogue model a subscription
   backend may not serve.
 - Package `@nessie/model-subscriptions` (adapters, vault store, coordinator);
-  routes `/api/model-subscriptions*`; surfaces are the "Personal model
-  subscriptions" section on Connected accounts' AI plans tab
-  (`/settings/accounts?tab=ai`), the **Your subscriptions** group in the
-  Agent Designer model picker, which also carries the "Link a personal
+  routes `/api/model-subscriptions*`; surfaces are the Your AI plans
+  section on Connected accounts' AI plans tab (`/settings/accounts?tab=ai`),
+  whose plans are rows of the one accounts list ([accounts](accounts.md)),
+  each opening its account page (`/settings/accounts/ai-plan:<id>`) with Link
+  it again — the same dialog, bound to that plan, so a different account is
+  refused — Disconnect, the agents running on it and Check access; the
+  **Your subscriptions** group in the Agent Designer model picker, which also
+  carries the "Link a personal
   subscription…" doorway to that tab when none is linked, and the
   Designer's own conversation: its catalogue's "own linked plans" group, and
   `agent_create` / `agent_update` taking the `subscription/<key>` pair plus
