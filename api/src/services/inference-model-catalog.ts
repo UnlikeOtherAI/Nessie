@@ -13,6 +13,7 @@ import type {
   SetDeploymentModelsEnabledResult,
 } from '../contracts/inference-model-catalog.js'
 import { asJsonValue, type PrismaClient } from './inference-control-plane-core.js'
+import { countedAgentWhere } from './agent-model-pins.js'
 
 /**
  * The deployment's model catalogue, as the owner-facing Models page reads and
@@ -108,9 +109,9 @@ const loadAgentPinCounts = async (
     _count: { _all: true },
     by: ['provider', 'model'],
     where: {
-      deletedAt: null,
+      // The same agents the row's list opens (`agent-model-pins.ts`).
+      ...countedAgentWhere({ organizationId }),
       model: { not: null },
-      organizationId,
       provider: { not: null },
     },
   })

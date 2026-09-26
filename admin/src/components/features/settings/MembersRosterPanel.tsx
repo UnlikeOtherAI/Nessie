@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import type { TeamInvitationRecord, TeamMemberRecord } from '@nessie/schemas'
+import type { ProviderPerson, TeamInvitationRecord } from '@nessie/schemas'
 
 import { UserAvatar } from '../../shared/UserAvatar'
 import { memberDisplayName } from '../../../lib/member-display-name'
+import { Notice } from '../../primitives/Notice'
 import { TabBar } from '../../primitives/TabBar'
 import { EmptyState } from '../../shared/EmptyState'
 import { PaginationFooter } from '../../shared/PaginationFooter'
@@ -33,6 +34,9 @@ type RosterTab = 'active' | 'pending' | 'deactivated' | 'automatic'
 // unconditionally.
 const ROSTER_TAB_VALUES: readonly RosterTab[] = ['active', 'pending', 'deactivated', 'automatic']
 
+// The lists alone, for a roster the automatic-access rules do not reach.
+const ROSTER_LIST_VALUES: readonly RosterTab[] = ['active', 'pending', 'deactivated']
+
 // A tab's own list position: its cursor and page mean nothing on another tab.
 const ROSTER_TAB_OWNED_PARAMS = ['cursor', 'direction', 'page'] as const
 
@@ -54,10 +58,25 @@ const dateLabel = (value: string | undefined) => {
 
 const disclosure = <span aria-hidden="true" className="text-xl leading-none text-[color:var(--tx3)]">›</span>
 
-const memberSubtitle = (member: TeamMemberRecord, scope: MemberRosterScope) => {
-  const role = member[scope === 'organization' ? 'orgRole' : 'teamRole']
-  return [member.email, role].filter(Boolean).join(' · ')
+const roleWord = (role: string | undefined) =>
+  role ? `${role.charAt(0).toUpperCase()}${role.slice(1)}` : undefined
+
+/**
+ * A row's line of detail: the address, the role at this scope, and — on the
+ * organisation's roster — the teams the person is in, which is what the
+ * organisation view is for.
+ */
+export const memberSubtitle = (member: ProviderPerson, scope: MemberRosterScope) => {
+  const role = roleWord(member[scope === 'organization' ? 'orgRole' : 'teamRole'])
+  const teams = scope === 'organization' && member.teams
+    ? member.teams.length > 0 ? member.teams.map((team) => team.name).join(', ') : 'No team'
+    : undefined
+  return [member.email, role, teams].filter(Boolean).join(' · ')
 }
+
+/** The roster read answered that this team has no counterpart at the sign-in provider. */
+const teamNotLinked = (error: unknown): boolean =>
+  typeof error === 'object' && error !== null && 'code' in error && error.code === 'TEAM_NOT_LINKED'
 
 const invitationSubtitle = (invite: TeamInvitationRecord, scope: MemberRosterScope) => [
   invite.email,
@@ -77,26 +96,42 @@ const rosterSubtitle = (tab: Exclude<RosterTab, 'automatic'>, scope: MemberRoste
 
 /**
  * The one roster, at organisation and team scope: People, behind its scope
- * switch. The host (`PeoplePage`) owns the switch and hands it down with the
- * screen's name, so there is still one header.
+ * switch, on an organisation bound to the sign-in provider. The host
+ * (`PeoplePage`) owns the switch and hands it down with the screen's name, so
+ * there is still one header. A team's roster is the team the address names —
+ * any the viewer may read, not only the one they are working in — and every
+ * read and write here names it.
  */
 export const MembersRosterPanel = ({
   host,
   scope,
+  team,
 }: {
   host?: SettingsTabHostProps
   scope: MemberRosterScope
+  /** The team a team-scoped roster shows; `workingTeam` when it is the session's. */
+  team?: { id: string; name: string; workingTeam: boolean }
 }) => {
   const { me, token } = useAuthSession()
   const [searchParams] = useSearchParams()
   const [inviteOpen, setInviteOpen] = useState(false)
-  const [selectedMember, setSelectedMember] = useState<TeamMemberRecord | null>(null)
+  const [selectedMember, setSelectedMember] = useState<ProviderPerson | null>(null)
+  const teamId = scope === 'team' ? team?.id : undefined
   const [selectedInvitation, setSelectedInvitation] = useState<TeamInvitationRecord | null>(null)
+  // A team's automatic-access rules are read for the team the session is
+  // working in (their routes name no other), so on another team's roster the
+  // tab is not a value the address can hold: `?tab=automatic` there reads as
+  // the active list, never as the working team's rules under this team's name.
+  // The organisation's Automatic team access tab manages every team's rules.
+  const rulesReachThisRoster = scope === 'organization' || team?.workingTeam === true
   // A different tab is a different list, so its cursor means nothing there —
   // cleared in the same replace rather than left to point at the wrong page.
-  const [tab, setTab] = useTabParam('tab', ROSTER_TAB_VALUES, 'active', {
-    clears: ROSTER_TAB_OWNED_PARAMS,
-  })
+  const [tab, setTab] = useTabParam(
+    'tab',
+    rulesReachThisRoster ? ROSTER_TAB_VALUES : ROSTER_LIST_VALUES,
+    'active',
+    { clears: ROSTER_TAB_OWNED_PARAMS },
+  )
 
   // The roster read also carries UOA's live verdict on what this person may do,
   // which is what decides whether the Automatic team access tab exists at all — so
@@ -107,8 +142,9 @@ export const MembersRosterPanel = ({
     scope,
     tab === 'deactivated' ? 'DEACTIVATED' : 'ACTIVE',
     tab !== 'pending',
+    teamId,
   )
-  const invitations = useMemberInvitations(scope, tab === 'pending')
+  const invitations = useMemberInvitations(scope, tab === 'pending', teamId)
   const current = tab === 'automatic' ? null : tab === 'pending' ? invitations : roster
   const permissions = (current ?? roster).query.data?.data.permissions
   const canInvite = permissions?.addMember === true && tab !== 'automatic'
@@ -118,8 +154,10 @@ export const MembersRosterPanel = ({
   // is a doorway to nothing. It also stays visible once selected, so a slow
   // permissions read cannot make it vanish under the person using it.
   const canSeeAutomatic = me?.features?.automaticMembership === true
+    && rulesReachThisRoster
     && (permissions?.addMember === true || tab === 'automatic')
   const tabs = canSeeAutomatic ? [...ROSTER_TABS, AUTOMATIC_TAB] : ROSTER_TABS
+  const notLinked = teamNotLinked(roster.query.error)
 
   const members = roster.items
   const invitationsRows = invitations.items
@@ -138,7 +176,7 @@ export const MembersRosterPanel = ({
       host={host}
       title="People"
     >
-      <div className="mx-auto grid w-full max-w-[1040px] gap-8 py-4">
+      <div className="grid w-full gap-8 py-4">
         <TabBar
           ariaLabel="Member status"
           collapse="never"
@@ -172,6 +210,12 @@ export const MembersRosterPanel = ({
               </span>
             ) : null}
           </div>
+          {notLinked && tab !== 'pending' ? (
+            <Notice tone="info">
+              {`${team?.name ?? 'This team'} isn’t connected to your sign-in provider, so its people can’t be `
+                + 'listed here. It gets connected the next time somebody signs in to it there.'}
+            </Notice>
+          ) : (
           <QueryState
             errorLabel={tab === 'pending' ? 'Invitations could not be loaded.' : 'People could not be loaded.'}
             loadingLabel={tab === 'pending' ? 'Loading invitations…' : 'Loading people…'}
@@ -217,7 +261,9 @@ export const MembersRosterPanel = ({
                             displayName={name}
                             size={40}
                             token={token}
-                            uoaSub={scope === 'team' ? member.uoaSub : undefined}
+                            // The subject-keyed picture relay answers for the
+                            // working team's roster only.
+                            uoaSub={team?.workingTeam ? member.uoaSub : undefined}
                             userId={member.userId}
                           />
                         )}
@@ -232,6 +278,7 @@ export const MembersRosterPanel = ({
               )
             )}
           </QueryState>
+          )}
           {current ? (
             <PaginationFooter
               canNext={current.canNext}
@@ -250,19 +297,26 @@ export const MembersRosterPanel = ({
           )}
         </section>
       </div>
-      <MemberInvitationDialog onClose={() => setInviteOpen(false)} open={inviteOpen} scope={scope} />
+      <MemberInvitationDialog
+        onClose={() => setInviteOpen(false)}
+        open={inviteOpen}
+        scope={scope}
+        {...(scope === 'team' && team ? { team: { id: team.id, name: team.name } } : {})}
+      />
       <MemberDetailsDialog
         member={selectedMember}
         onClose={() => setSelectedMember(null)}
         open={selectedMember !== null}
         permissions={roster.query.data?.data.permissions}
         scope={scope}
+        teamId={teamId}
       />
       <MemberInvitationDetailsDialog
         canManage={invitations.query.data?.data.permissions.addMember === true}
         invitation={selectedInvitation}
         onClose={() => setSelectedInvitation(null)}
         scope={scope}
+        teamId={teamId}
       />
     </SettingsPanel>
   )

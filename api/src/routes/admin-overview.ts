@@ -1,0 +1,84 @@
+import type { FastifyInstance } from 'fastify'
+import { isAdminActor } from '@nessie/schemas'
+
+import { createApiResponse, sendApiError } from '../lib/api.js'
+import { readAdminOverview, readPendingInvitations } from '../services/admin-overview.js'
+import { resolveOrganizationAdministrationAccess } from '../services/uoa-organization-administration.js'
+import type { UoaRosterDeps } from '../services/uoa-org-roster.js'
+import type { RouteDeps } from './types.js'
+
+/**
+ * `GET /api/admin/overview` — what an organisation administrator has to
+ * decide, counted (`services/admin-overview.ts` has what and for whom). The
+ * route answers the organisation's owners and admins, and on a bound
+ * organisation anybody the sign-in provider says administers it; each item
+ * inside keeps the gate of the page it opens.
+ */
+export const registerAdminOverviewRoutes = (
+  app: FastifyInstance,
+  deps: Pick<RouteDeps, 'config' | 'prisma' | 'requireActorContext'>,
+  rosterDeps: UoaRosterDeps = {},
+): void => {
+  const { prisma, requireActorContext } = deps
+
+  app.get('/api/admin/overview', async (request, reply) => {
+    const actorContext = requireActorContext(request, reply)
+    if (!actorContext) return reply
+
+    const organizationId = actorContext.tenant.organizationId
+    const organization = await prisma.organization.findUnique({
+      select: { externalOrgId: true },
+      where: { id: organizationId },
+    })
+    if (!organization) {
+      sendApiError(reply, 404, 'ORGANIZATION_NOT_FOUND', 'Organization not found')
+      return reply
+    }
+
+    const isAdmin = isAdminActor(actorContext)
+    const externalOrgId = organization.externalOrgId
+    // On a bound organisation the standing is the provider's, read fresh; on
+    // an unbound install it is the local owner or admin role.
+    const administration = externalOrgId
+      ? (await resolveOrganizationAdministrationAccess(
+          { actorContext, organization: { externalOrgId } },
+          rosterDeps,
+        )).status
+      : isAdmin ? 'allowed' : 'forbidden'
+    if (!isAdmin && administration !== 'allowed') {
+      if (administration === 'unavailable') {
+        sendApiError(
+          reply,
+          503,
+          'UOA_ORGANIZATION_ACCESS_UNAVAILABLE',
+          "We couldn't check whether you're an organisation admin. Try again in a moment.",
+        )
+      } else {
+        sendApiError(
+          reply,
+          403,
+          'ORGANIZATION_ADMIN_REQUIRED',
+          'Only organisation owners and admins see what needs deciding.',
+        )
+      }
+      return reply
+    }
+
+    const overview = await readAdminOverview(
+      prisma,
+      {
+        administration,
+        automaticMembershipEnabled: deps.config.automaticMembership.enabled === true,
+        bound: externalOrgId !== null,
+        isAdmin,
+        isOwner: actorContext.actor.roles?.includes('owner') === true,
+        organizationId,
+        userId: actorContext.actor.actorId,
+      },
+      externalOrgId
+        ? () => readPendingInvitations(externalOrgId, actorContext.actionContext.uoaIdentity, rosterDeps)
+        : null,
+    )
+    return createApiResponse(overview)
+  })
+}
