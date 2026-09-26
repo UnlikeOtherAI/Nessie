@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { ApprovalGateMetadataSchema } from '@nessie/schemas'
 
@@ -20,9 +21,9 @@ import { ActorName, useActorNames } from '../../shared/ActorName'
 
 type Resolution = 'approved' | 'rejected'
 
-const resolutionCopy: Record<Resolution, { action: string; title: string }> = {
-  approved: { action: 'Approve action', title: 'Approve this action?' },
-  rejected: { action: 'Reject action', title: 'Reject this action?' },
+const resolutionKeys: Record<Resolution, { action: string; title: string }> = {
+  approved: { action: 'approveAction', title: 'approveTitle' },
+  rejected: { action: 'rejectAction', title: 'rejectTitle' },
 }
 
 const readApprovalGate = (
@@ -38,17 +39,19 @@ const readApprovalGate = (
  * A tool gate always carries one; the three kinds an agent proposes do not,
  * because until this card existed they had no surface to say anything on.
  */
-const fallbackHeadline = (gate: ApprovalGateMetadata): string => {
-  if (gate.action === 'knowledge.page.publish') return 'A page is waiting to be published.'
-  if (gate.action === 'agent.todo_template.publish') return 'A to-do template is waiting for approval.'
-  if (gate.action === 'workflow.template.adopt') return 'A learned workflow is waiting for approval.'
-  return `The agent is waiting before it can run ${gate.toolName ?? gate.action}.`
+const fallbackHeadline = (
+  gate: ApprovalGateMetadata,
+  t: (key: string, options?: Record<string, string>) => string,
+): string => {
+  if (gate.action === 'knowledge.page.publish') return t('child.approvalGate.pageWaiting')
+  if (gate.action === 'agent.todo_template.publish') return t('child.approvalGate.todoWaiting')
+  if (gate.action === 'workflow.template.adopt') return t('child.approvalGate.workflowWaiting')
+  return t('child.approvalGate.agentWaiting', { tool: gate.toolName ?? gate.action })
 }
 
-const DURATIONS: { value: ApprovalDuration; label: string }[] = [
-  { value: 'today', label: 'for today' },
-  { value: '30d', label: 'for 30 days' },
-  { value: 'forever', label: 'until I turn it off' },
+const DURATIONS: { value: ApprovalDuration; key: string }[] = [
+  { value: 'today', key: 'today' }, { value: '30d', key: 'days30' },
+  { value: 'forever', key: 'untilDisabled' },
 ]
 
 const readString = (
@@ -77,6 +80,7 @@ export const ApprovalGate = ({
 }: {
   metadata: Record<string, unknown> | undefined
 }) => {
+  const { t } = useTranslation('channels')
   const gate = readApprovalGate(metadata)
   const approval = useApprovalRequest(gate?.approvalId)
   const active = gate?.status === 'pending' && approval.data?.status === 'pending'
@@ -104,7 +108,7 @@ export const ApprovalGate = ({
 
   if (!gate) return null
 
-  const copy = resolutionCopy[resolution]
+  const copy = resolutionKeys[resolution]
   const context = approval.data?.context ?? null
   // Server-authored: a plain-language description beats the tool id, and the
   // audience line is what the person is really being asked about.
@@ -122,9 +126,9 @@ export const ApprovalGate = ({
   const pageId = readString(context, 'pageId')
   const spaceId = readString(context, 'spaceId')
   const openable = gate.action === 'knowledge.page.publish' && pageId && spaceId
-    ? { href: `/knowledge-base?spaceId=${spaceId}&pageId=${pageId}`, label: 'Open page' }
+    ? { href: `/knowledge-base?spaceId=${spaceId}&pageId=${pageId}`, label: t('child.approvalGate.openPage') }
     : gate.action === 'agent.todo_template.publish' && approval.data?.agentId
-      ? { href: `/agents/${approval.data.agentId}?tab=todos`, label: 'Open to-dos' }
+      ? { href: `/agents/${approval.data.agentId}?tab=todos`, label: t('child.approvalGate.openTodos') }
       : null
 
   const submit = () => {
@@ -132,13 +136,13 @@ export const ApprovalGate = ({
       { id: gate.approvalId, resolution },
       {
         onError: (error) => {
-          pushToast({ body: error.message, title: 'Could not resolve approval' })
+          pushToast({ body: error.message, title: t('child.approvalGate.resolveError') })
         },
         onSuccess: () => {
           setConfirmOpen(false)
           pushToast({
-            body: resolution === 'approved' ? 'The agent can continue.' : 'The proposed action was rejected.',
-            title: resolution === 'approved' ? 'Action approved' : 'Action rejected',
+            body: resolution === 'approved' ? t('child.approvalGate.agentContinue') : t('child.approvalGate.actionRejected'),
+            title: resolution === 'approved' ? t('child.approvalGate.actionApproved') : t('child.approvalGate.actionRejectedTitle'),
           })
         },
       },
@@ -151,11 +155,11 @@ export const ApprovalGate = ({
       data-testid="approval-gate"
     >
       <p className="text-[11px] font-semibold uppercase text-[color:var(--tx3)]">
-        Needs your approval
+        {t('child.approvalGate.needsApproval')}
         {asker ? <span className="ml-1 normal-case font-normal">· <ActorName actor={asker} /></span> : null}
       </p>
       <p className="mt-1 text-sm font-semibold text-[color:var(--tx)]">
-        {headline ?? reason ?? fallbackHeadline(gate)}
+        {headline ?? reason ?? fallbackHeadline(gate, t)}
       </p>
       {audience ? (
         <p className="mt-1 text-sm font-semibold leading-5 text-[color:var(--tx2)]">
@@ -164,7 +168,7 @@ export const ApprovalGate = ({
       ) : null}
       {boundaryReason ? (
         <p className="mt-1 text-xs leading-5 text-[color:var(--tx3)]">
-          Your assistant wasn’t sure this fits your note, so it’s asking. {boundaryReason}
+          {t('child.approvalGate.boundaryPrompt')} {boundaryReason}
         </p>
       ) : null}
       {details ? (
@@ -175,7 +179,7 @@ export const ApprovalGate = ({
             onClick={() => setShowDetails((value) => !value)}
             type="button"
           >
-            {showDetails ? '⌄ Hide the details' : '› Show the details'}
+            {showDetails ? t('child.approvalGate.hideDetails') : t('child.approvalGate.showDetails')}
           </button>
           {showDetails ? (
             <pre className="mt-1 overflow-x-auto whitespace-pre-wrap rounded border border-[color:var(--sep)] bg-[color:var(--overlay-weak)] p-2 text-[11px] leading-4 text-[color:var(--tx2)]">
@@ -203,23 +207,23 @@ export const ApprovalGate = ({
         <MailboxSendApprovalPreview draft={mailDraft.data} />
       ) : null}
       {active && isMailSend && mailDraft.isLoading ? (
-        <p className="mt-2 text-xs text-[color:var(--tx3)]">Loading the full email to send…</p>
+        <p className="mt-2 text-xs text-[color:var(--tx3)]">{t('child.approvalGate.loadingFullEmail')}</p>
       ) : null}
       {active && isMailSend && mailDraft.isError ? (
         <p className="mt-2 text-xs text-[color:var(--danger-text)]">
-          The complete email can no longer be read. It cannot be approved.
+          {t('child.approvalGate.emailUnavailable')}
         </p>
       ) : null}
       {approval.isError ? (
-        <p className="mt-2 text-xs text-[color:var(--tx3)]">Approval details are no longer available.</p>
+        <p className="mt-2 text-xs text-[color:var(--tx3)]">{t('child.approvalGate.approvalUnavailable')}</p>
       ) : null}
       {active ? (
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <TabBar<Resolution>
-            ariaLabel="Approval decision"
+            ariaLabel={t('child.approvalGate.decision')}
             items={[
-              { label: 'Approve', value: 'approved' },
-              { label: 'Reject', value: 'rejected' },
+              { label: t('child.approvalGate.approve'), value: 'approved' },
+              { label: t('child.approvalGate.reject'), value: 'rejected' },
             ]}
             onChange={setResolution}
             role="radiogroup"
@@ -238,7 +242,7 @@ export const ApprovalGate = ({
             onClick={() => setConfirmOpen(true)}
             type="button"
           >
-            {copy.action}
+            {t(`child.approvalGate.${copy.action}`)}
           </button>
         </div>
       ) : (
@@ -252,9 +256,9 @@ export const ApprovalGate = ({
       {active && isGmailSend && mailDraft.data ? (
         <div className="mt-3 border-t border-[color:var(--warning-border)] pt-2">
           <div className="flex flex-wrap items-center gap-2 text-[11px] text-[color:var(--tx3)]">
-            <span>Stop asking before sending email</span>
+            <span>{t('child.approvalGate.stopEmailAsking')}</span>
             <select
-              aria-label="How long to stop asking"
+              aria-label={t('child.approvalGate.durationAria')}
               className="rounded border border-[color:var(--sep)] bg-[color:var(--panel)] px-1.5 py-0.5 text-[11px] text-[color:var(--tx)]"
               disabled={!canApprove || grant.isPending || resolve.isPending}
               onChange={(event) =>
@@ -264,7 +268,7 @@ export const ApprovalGate = ({
             >
               {DURATIONS.map((entry) => (
                 <option key={entry.value} value={entry.value}>
-                  {entry.label}
+                  {t(`child.approvalGate.${entry.key}`)}
                 </option>
               ))}
             </select>
@@ -279,7 +283,7 @@ export const ApprovalGate = ({
                     onError: (error) =>
                       pushToast({
                         body: error.message,
-                        title: 'Could not save that rule',
+                        title: t('child.approvalGate.saveRuleError'),
                       }),
                     onSuccess: () => {
                       resolve.mutate(
@@ -287,8 +291,8 @@ export const ApprovalGate = ({
                         {
                           onSuccess: () =>
                             pushToast({
-                              body: 'You can take it back in Connected accounts.',
-                              title: 'Approved — and I won’t ask again',
+                              body: t('child.approvalGate.undoInConnected'),
+                              title: t('child.approvalGate.alwaysApproved'),
                             }),
                         },
                       )
@@ -298,26 +302,25 @@ export const ApprovalGate = ({
               }}
               type="button"
             >
-              Approve, and don’t ask again
+              {t('child.approvalGate.alwaysApprove')}
             </button>
           </div>
           <p className="mt-1 text-[11px] leading-4 text-[color:var(--tx3)]">
-            Adds a rule to Connected accounts: this agent may send from this Gmail account without confirming.
-            It never applies to a schedule or an automation.
+            {t('child.approvalGate.gmailRuleDescription')}
           </p>
         </div>
       ) : null}
       <Dialog
-        description={reason ?? `Decide whether ${gate.toolName} may run.`}
+        description={reason ?? t('child.approvalGate.agentWaiting', { tool: gate.toolName })}
         dismissDisabled={resolve.isPending}
         onClose={() => setConfirmOpen(false)}
         open={confirmOpen}
-        title={copy.title}
+        title={t(`child.approvalGate.${copy.title}`)}
       >
         <div className="text-sm text-[color:var(--tx2)]">
           {resolution === 'approved'
-            ? 'This lets the agent resume and retry the exact proposed action.'
-            : 'This ends the waiting run; the agent will not run this action.'}
+            ? t('child.approvalGate.approveResume')
+            : t('child.approvalGate.rejectEnd')}
         </div>
         <div className="flex justify-end gap-2 pt-5">
           <button
@@ -326,7 +329,7 @@ export const ApprovalGate = ({
             onClick={() => setConfirmOpen(false)}
             type="button"
           >
-            Cancel
+            {t('child.approvalGate.cancel')}
           </button>
           <button
             className={['admin-button', resolution === 'approved' ? 'admin-button-primary' : 'admin-button-danger'].join(' ')}
@@ -334,7 +337,7 @@ export const ApprovalGate = ({
             onClick={submit}
             type="button"
           >
-            {resolve.isPending ? 'Resolving…' : copy.action}
+            {resolve.isPending ? t('child.approvalGate.resolving') : t(`child.approvalGate.${copy.action}`)}
           </button>
         </div>
       </Dialog>
