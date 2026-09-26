@@ -44,6 +44,10 @@ job additionally produces a signed/notarized runtime tarball and generated
 Homebrew formula. Each candidate records its exact source commit and hashes
 every publishable file. Verification-key candidates cannot pass the publisher.
 Changing any file after the candidate was recorded fails verification.
+The Linux container explicitly trusts only its checkout path in Git's build-user
+configuration. Checkout's temporary home does not carry that setting into shell
+steps; without it, Go's VCS stamping and candidate provenance cannot read the
+source revision. Keep this check before builds and preserve VCS stamping.
 
 For a native Linux build, use Node 22, pnpm, Go 1.24+, Rust with the
 `x86_64-unknown-linux-musl` target, musl-tools, GnuPG, apt-utils, rpm and
