@@ -173,3 +173,33 @@ unrelated reads/setup calls, truthful blockers, and response relevance. Length
 alone would reward incomplete answers. Run relevant headless rendered flows when
 card or sidebar behavior changes. No test suites or real-model evaluations were
 run for this documentation-only review.
+
+## Integrated follow-up
+
+The shared-browser-setup change addresses the five confirmed prompt conflicts,
+shortens the shared voice guidance, and applies loading changes 1–3 above.
+The Designer DM retains its live model and workflow references while deferring
+tool and computer inventory; sidebar/advisory discovery remains inline. Account
+discovery now accepts one requested family and omits unrelated reads and setup
+links for active accounts. Authorization remains in the existing handlers.
+
+Further deferral of workflow recipes, model discovery, sidebar inventory and
+mail/research routing is still proposed work. This report does not claim those
+changes or real-model communication evaluations have been completed.
+
+Follow-up review caught and corrected three deferral hazards: computer inspection
+now carries ticket-work readiness through the shared projection; the sidebar
+keeps its inline catalogue; and deferral checks the synthetic schema-discovery
+flag separately from allowed builtin IDs. Ordinary machine-grant instructions
+now match the Allow access card, while standing ticket policies keep their
+separate verification. Capability remedies point to local configuration and
+signed reports rather than an obsolete review step.
+
+### Measured reference reduction
+
+With the same builtin tool inventory, no connected apps or computers, and an
+unreadable deployment model catalogue, the inline reference is 46,182 characters
+and the deferred reference is 19,160 characters (59% fewer). These are character
+counts, not tokenizer measurements or the complete provider request. Workflow
+recipes, model choices and the proposal format account for most of the retained
+reference. The proposal now preserves an already chosen model.

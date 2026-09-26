@@ -180,6 +180,7 @@ runDatabaseTest('a team agent’s browser refuses to live on a personal account'
 
     await assert.rejects(
       resolveDurableBrowserConnection(prisma, {
+        teamId: s.teamId,
         organizationId: s.organizationId,
         agentVisibility: 'team',
         agentOwnerUserId: s.ownerUserId,
@@ -207,6 +208,7 @@ runDatabaseTest('a private agent prefers its owner’s account over the company 
     })
 
     const chosen = await resolveDurableBrowserConnection(prisma, {
+      teamId: s.teamId,
       organizationId: s.organizationId,
       agentVisibility: 'private',
       agentOwnerUserId: s.ownerUserId,
@@ -217,6 +219,7 @@ runDatabaseTest('a private agent prefers its owner’s account over the company 
     // private agent's browsing — not the privacy the label implies.
     assert.equal(chosen.scope, 'user')
     const browser = await ensureAgentBrowser(depsFor(prisma, calls), {
+      teamId: s.teamId,
       organizationId: s.organizationId,
       agentId: s.privateAgentId,
       agentVisibility: 'private',
@@ -239,6 +242,7 @@ runDatabaseTest('an agent gets one browser, reused across runs', async () => {
     await connect(prisma, { organizationId: s.organizationId, scope: 'organization' })
 
     const first = await ensureAgentBrowser(deps, {
+      teamId: s.teamId,
       organizationId: s.organizationId,
       agentId: s.teamAgentId,
       agentVisibility: 'team',
@@ -246,6 +250,7 @@ runDatabaseTest('an agent gets one browser, reused across runs', async () => {
       principalUserId: null,
     })
     const second = await ensureAgentBrowser(deps, {
+      teamId: s.teamId,
       organizationId: s.organizationId,
       agentId: s.teamAgentId,
       agentVisibility: 'team',
@@ -261,6 +266,7 @@ runDatabaseTest('an agent gets one browser, reused across runs', async () => {
     )
     // A different agent never shares it — the whole point of per-agent.
     const other = await ensureAgentBrowser(deps, {
+      teamId: s.teamId,
       organizationId: s.organizationId,
       agentId: s.privateAgentId,
       agentVisibility: 'team',
@@ -282,6 +288,7 @@ runDatabaseTest('one agent cannot open its own browser in two runs at once', asy
   try {
     await connect(prisma, { organizationId: s.organizationId, scope: 'organization' })
     const browser = await ensureAgentBrowser(deps, {
+      teamId: s.teamId,
       organizationId: s.organizationId,
       agentId: s.teamAgentId,
       agentVisibility: 'team',
@@ -342,6 +349,7 @@ runDatabaseTest('a session on a private browser with logins is authenticated fro
       userId: s.ownerUserId,
     })
     const browser = await ensureAgentBrowser(deps, {
+      teamId: s.teamId,
       organizationId: s.organizationId,
       agentId: s.privateAgentId,
       agentVisibility: 'private',
@@ -390,6 +398,7 @@ runDatabaseTest('a shared team browser rejects new human login provenance', asyn
   try {
     await connect(prisma, { organizationId: s.organizationId, scope: 'organization' })
     const browser = await ensureAgentBrowser(depsFor(prisma, calls), {
+      teamId: s.teamId,
       organizationId: s.organizationId,
       agentId: s.teamAgentId,
       agentVisibility: 'team',
@@ -421,6 +430,7 @@ runDatabaseTest('reset stops pointing at the context before anything deletes it'
   try {
     await connect(prisma, { organizationId: s.organizationId, scope: 'organization' })
     const browser = await ensureAgentBrowser(deps, {
+      teamId: s.teamId,
       organizationId: s.organizationId,
       agentId: s.teamAgentId,
       agentVisibility: 'team',
@@ -460,6 +470,7 @@ runDatabaseTest('reset stops pointing at the context before anything deletes it'
 
     // The next open gets a fresh browser rather than the retired one.
     const fresh = await ensureAgentBrowser(deps, {
+      teamId: s.teamId,
       organizationId: s.organizationId,
       agentId: s.teamAgentId,
       agentVisibility: 'team',
@@ -486,6 +497,7 @@ runDatabaseTest('reset refuses while a browser stop remains unknown', async () =
   try {
     await connect(prisma, { organizationId: s.organizationId, scope: 'organization' })
     const browser = await ensureAgentBrowser(deps, {
+      teamId: s.teamId,
       organizationId: s.organizationId,
       agentId: s.teamAgentId,
       agentVisibility: 'team',
@@ -532,6 +544,7 @@ runDatabaseTest('a team browser remains observable but refuses human control', a
   try {
     await connect(prisma, { organizationId: s.organizationId, scope: 'organization' })
     const browser = await ensureAgentBrowser(deps, {
+      teamId: s.teamId,
       organizationId: s.organizationId,
       agentId: s.teamAgentId,
       agentVisibility: 'team',
@@ -701,6 +714,7 @@ runDatabaseTest('a scheduled run never bills somebody’s personal account', asy
       userId: s.ownerUserId,
     })
     const browser = await ensureAgentBrowser(deps, {
+      teamId: s.teamId,
       organizationId: s.organizationId,
       agentId: s.privateAgentId,
       agentVisibility: 'private',
@@ -856,6 +870,7 @@ runDatabaseTest('a reconciler that loses the tombstone claim deletes nothing', a
   try {
     await connect(prisma, { organizationId: s.organizationId, scope: 'organization' })
     const browser = await ensureAgentBrowser(depsFor(prisma, calls), {
+      teamId: s.teamId,
       organizationId: s.organizationId,
       agentId: s.teamAgentId,
       agentVisibility: 'team',
@@ -943,6 +958,7 @@ runDatabaseTest('a browser stranded in deleting is reclaimed once it is old enou
   try {
     await connect(prisma, { organizationId: s.organizationId, scope: 'organization' })
     const browser = await ensureAgentBrowser(deps, {
+      teamId: s.teamId,
       organizationId: s.organizationId,
       agentId: s.teamAgentId,
       agentVisibility: 'team',
@@ -984,6 +1000,7 @@ runDatabaseTest('a fresh deleting claim is left to the instance that took it', a
   try {
     await connect(prisma, { organizationId: s.organizationId, scope: 'organization' })
     const browser = await ensureAgentBrowser(deps, {
+      teamId: s.teamId,
       organizationId: s.organizationId,
       agentId: s.teamAgentId,
       agentVisibility: 'team',
@@ -1034,6 +1051,7 @@ runDatabaseTest('a failed provider delete hands the row back for the next sweep'
   try {
     await connect(prisma, { organizationId: s.organizationId, scope: 'organization' })
     const browser = await ensureAgentBrowser(depsFor(prisma, calls), {
+      teamId: s.teamId,
       organizationId: s.organizationId,
       agentId: s.teamAgentId,
       agentVisibility: 'team',
@@ -1095,6 +1113,7 @@ runDatabaseTest('a per-person agent gives each person their own cookie jar', asy
     })
     const deps = depsFor(prisma, calls)
     const forOwner = await ensureAgentBrowser(deps, {
+      teamId: s.teamId,
       organizationId: s.organizationId,
       agentId: assistant.id,
       agentVisibility: 'team',
@@ -1102,6 +1121,7 @@ runDatabaseTest('a per-person agent gives each person their own cookie jar', asy
       principalUserId: s.ownerUserId,
     })
     const forSecond = await ensureAgentBrowser(deps, {
+      teamId: s.teamId,
       organizationId: s.organizationId,
       agentId: assistant.id,
       agentVisibility: 'team',
@@ -1118,6 +1138,7 @@ runDatabaseTest('a per-person agent gives each person their own cookie jar', asy
 
     // Coming back gets your own, not whichever existed first.
     const ownerAgain = await ensureAgentBrowser(deps, {
+      teamId: s.teamId,
       organizationId: s.organizationId,
       agentId: assistant.id,
       agentVisibility: 'team',
@@ -1129,6 +1150,7 @@ runDatabaseTest('a per-person agent gives each person their own cookie jar', asy
     // A run with nobody behind it — a schedule — must not reach for somebody's.
     await assert.rejects(
       ensureAgentBrowser(deps, {
+        teamId: s.teamId,
         organizationId: s.organizationId,
         agentId: assistant.id,
         agentVisibility: 'team',
@@ -1151,6 +1173,7 @@ runDatabaseTest('a per-person agent gives each person their own cookie jar', asy
 
     // An ordinary team agent is the other half of the rule: one jar, shared.
     const shared = await ensureAgentBrowser(deps, {
+      teamId: s.teamId,
       organizationId: s.organizationId,
       agentId: s.teamAgentId,
       agentVisibility: 'team',
@@ -1158,6 +1181,7 @@ runDatabaseTest('a per-person agent gives each person their own cookie jar', asy
       principalUserId: s.ownerUserId,
     })
     const sharedForSecond = await ensureAgentBrowser(deps, {
+      teamId: s.teamId,
       organizationId: s.organizationId,
       agentId: s.teamAgentId,
       agentVisibility: 'team',

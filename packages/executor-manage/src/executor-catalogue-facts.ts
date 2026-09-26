@@ -92,18 +92,10 @@ export const listExecutorCatalogueFacts = async (
   actorContext: AuthorizedActionContext,
 ): Promise<GlobalAgentExecutorFacts[]> => {
   const executors = await listVisibleExecutors(prisma, actorContext)
-  const owned = new Set((await prisma.executor.findMany({
-    where: {
-      id: { in: executors.map((executor) => executor.id) },
-      pairingOwnerUserId: actorContext.actor.actorId,
-      scopeKind: 'private',
-    },
-    select: { id: true },
-  })).map((executor) => executor.id))
   const facts: GlobalAgentExecutorFacts[] = []
   for (let index = 0; index < executors.length; index += DETAIL_BATCH) {
     const batch = await Promise.all(
-      executors.slice(index, index + DETAIL_BATCH).map(detailFor(prisma, actorContext, owned)),
+      executors.slice(index, index + DETAIL_BATCH).map(detailFor(prisma, actorContext)),
     )
     facts.push(...batch)
   }
@@ -113,52 +105,52 @@ export const listExecutorCatalogueFacts = async (
 const detailFor = (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
-  owned: ReadonlySet<string>,
-) =>
-  async (executor: Awaited<ReturnType<typeof listVisibleExecutors>>[number],
-  ): Promise<GlobalAgentExecutorFacts> => {
-    // The same entitlement-scoped read `executor_inspect` makes, rather than a
-    // second query shaped for this caller: it is what withholds an
-    // administrator-only field from somebody who may only use the machine.
-    const access = await getExecutorAccessView(prisma, actorContext, executor.id)
-    const canManage = access?.canManage === true
-    // The LATEST revision, and only when it is active — the same definition
-    // `executor-binding.ts` and `executor-commands.ts` enforce. Reviewing a
-    // revision never demotes the one before it, so picking "the highest-
-    // numbered active revision" would name a superseded policy as live: the
-    // Designer would tell somebody an executor offers operations the daemon
-    // will refuse, immediately before they authorise a grant over them.
-    const latest = canManage
-      ? [...(access?.descriptorRevisions ?? [])]
-        .sort((left, right) => right.revision - left.revision)[0]
-      : undefined
-    const active = latest?.reviewStatus === 'active' ? latest : undefined
-    const coding = active?.codingSessions
-    const ticketWorkBlocker = !coding
-      ? undefined
-      : coding.maxBudgetUsd === undefined || coding.maxLiveSessionsPerOwner === undefined
-        || coding.unaskedCommands === undefined
-        ? 'older_executor' as const
-        : !coding.agents.includes('claude')
-          ? 'no_claude' as const
-          : coding.maxBudgetUsd.claude == null ? 'no_turn_budget' as const : undefined
-    return {
-      ...(ticketWorkBlocker ? { ticketWorkBlocker } : {}),
-      canManage,
-      codingSessionsReviewed: active !== undefined && offersReviewedCodingSessions(active),
-      executorId: executor.id,
-      label: executor.label,
-      ...(executor.lastSeenAt ? { lastSeenAt: executor.lastSeenAt } : {}),
-      ...(canManage && access?.localMcp !== undefined ? { localMcp: access.localMcp } : {}),
-      ...(canManage && access?.localMcpObservedAt !== undefined
-        ? { localMcpObservedAt: access.localMcpObservedAt }
-        : {}),
-      ...(active ? { operationKeys: active.operationKeys, revision: active.revision } : {}),
-      pairedByYou: owned.has(executor.id),
-      profiles: executor.profiles,
-      ...(executor.scope.kind === 'project' ? { projectId: executor.scope.projectId } : {}),
-      scopeKind: executor.scope.kind,
-      status: executor.status,
-      ...(executor.statusDetail ? { statusDetail: executor.statusDetail } : {}),
-    }
+) => async (executor: Awaited<ReturnType<typeof listVisibleExecutors>>[number]): Promise<GlobalAgentExecutorFacts> =>
+  buildExecutorCatalogueFact(executor, await getExecutorAccessView(prisma, actorContext, executor.id))
+
+/** One projection for the inline catalogue and on-demand inspection, using the same authorized reads. */
+export const buildExecutorCatalogueFact = (
+  executor: Awaited<ReturnType<typeof listVisibleExecutors>>[number],
+  access: Awaited<ReturnType<typeof getExecutorAccessView>>,
+): GlobalAgentExecutorFacts => {
+  const canManage = access?.canManage === true
+  // The LATEST revision, and only when it is active — the same definition
+  // `executor-binding.ts` and `executor-commands.ts` enforce. Reviewing a
+  // revision never demotes the one before it, so picking "the highest-
+  // numbered active revision" would name a superseded policy as live: the
+  // Designer would tell somebody an executor offers operations the daemon
+  // will refuse, immediately before they authorise a grant over them.
+  const latest = canManage
+    ? [...(access?.descriptorRevisions ?? [])]
+      .sort((left, right) => right.revision - left.revision)[0]
+    : undefined
+  const active = latest?.reviewStatus === 'active' ? latest : undefined
+  const coding = active?.codingSessions
+  const ticketWorkBlocker = !coding
+    ? undefined
+    : coding.maxBudgetUsd === undefined || coding.maxLiveSessionsPerOwner === undefined
+      || coding.unaskedCommands === undefined
+      ? 'older_executor' as const
+      : !coding.agents.includes('claude')
+        ? 'no_claude' as const
+        : coding.maxBudgetUsd.claude == null ? 'no_turn_budget' as const : undefined
+  return {
+    ...(ticketWorkBlocker ? { ticketWorkBlocker } : {}),
+    canManage,
+    codingSessionsReviewed: active !== undefined && offersReviewedCodingSessions(active),
+    executorId: executor.id,
+    label: executor.label,
+    ...(executor.lastSeenAt ? { lastSeenAt: executor.lastSeenAt } : {}),
+    ...(canManage && access?.localMcp !== undefined ? { localMcp: access.localMcp } : {}),
+    ...(canManage && access?.localMcpObservedAt !== undefined
+      ? { localMcpObservedAt: access.localMcpObservedAt }
+      : {}),
+    ...(active ? { operationKeys: active.operationKeys, revision: active.revision } : {}),
+    pairedByYou: executor.scope.kind === 'private' && executor.pairedByViewer === true,
+    profiles: executor.profiles,
+    ...(executor.scope.kind === 'project' ? { projectId: executor.scope.projectId } : {}),
+    scopeKind: executor.scope.kind,
+    status: executor.status,
+    ...(executor.statusDetail ? { statusDetail: executor.statusDetail } : {}),
   }
+}

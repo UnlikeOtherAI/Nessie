@@ -6,7 +6,7 @@ import { launchBrowser, openViewportContext } from '../navigation/lib/browser.mj
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { assertFreshServersAvailable, startAdmin, startApi, stopProcess } from '../navigation/lib/servers.mjs'
 import { seedDesignerFixture, waitForRun } from './fixture.mjs'
-import { buildDesignerScenarios, EMAIL_ANSWER, GRANTED_ANSWER, REVOKED_ANSWER, SLACK_ANSWER } from './scenarios.mjs'
+import { ACCOUNTS_ANSWER, buildDesignerScenarios, EMAIL_ANSWER, GRANTED_ANSWER, REVOKED_ANSWER, SLACK_ANSWER } from './scenarios.mjs'
 
 const screenshots = resolve(REPO_ROOT, 'e2e/screenshots/designer-capabilities')
 
@@ -105,7 +105,7 @@ const main = async () => {
     const calls = await pipeline.prisma.toolCall.findMany({
       where: { runId: grantRun.id }, orderBy: { startedAt: 'asc' },
     })
-    for (const name of ['tool_spec', 'account_connections_list', 'agent_tool_access_inspect', 'agent_tool_access_set', 'agent_update']) {
+    for (const name of ['tool_spec', 'account_connections_list', 'agent_tool_catalog', 'agent_tool_access_inspect', 'agent_tool_access_set', 'agent_update']) {
       const matches = calls.filter((call) => call.toolName === name)
       assert.equal(matches.length, 1, `${name} ran once without replay`)
       assert.equal(matches[0].success, true, `${name}: ${matches[0].outputPreview}`)
@@ -113,6 +113,10 @@ const main = async () => {
     const accounts = calls.find((call) => call.toolName === 'account_connections_list')
     assert.match(accounts.outputPreview, /Browserbase: scope=team; status=active/)
     assert.match(accounts.outputPreview, /Kimi for Coding: status=active/)
+    assert.doesNotMatch(accounts.outputPreview, /health=unknown|Browserbase setup or repair/)
+    const catalogue = calls.find((call) => call.toolName === 'agent_tool_catalog')
+    assert.match(catalogue.outputPreview, /you can call this operation here/)
+    assert.doesNotMatch(catalogue.outputPreview, /Personal Assistant only|nobody can grant from a conversation/)
     const target = await pipeline.prisma.agent.findUniqueOrThrow({ where: { id: fixture.scope.agentId } })
     assert.equal(target.toolPolicy?.browser_open, true)
     assert.equal(target.voiceName, 'Puck')
@@ -161,7 +165,7 @@ const main = async () => {
     assert.equal(assistantLookup.success, true)
     assert.match(assistantLookup.outputPreview, /Browserbase: scope=team; status=active/)
     assert.match(assistantLookup.outputPreview, /Kimi for Coding: status=active/)
-    await showReply(page, 'Your team browser account and Kimi plan are saved. Shall I ask Agent Designer to arrange access?')
+    await showReply(page, ACCOUNTS_ANSWER)
     await page.screenshot({ path: resolve(screenshots, 'assistant-accounts.png'), fullPage: true })
 
     for (const [index, area, request, answer, expectedTools] of [

@@ -82,6 +82,8 @@ export type AgenticToolResult = {
 export type BuiltinToolRuntimeContext = {
   agentId: string
   agentKind: 'personal_assistant' | 'shared'
+  /** Resolved capabilities for truthful catalogue descriptions; never itself an authorization grant. */
+  resolvedBuiltinToolIds?: ReadonlySet<string>
   /** Dedicated deployment ring for the tool's durable at-rest credentials. */
   atRestEncryptionKeyRing?: EncryptionKeyRingInput
   actorContext: RunExecuteJobPayload['actorContext']
@@ -137,7 +139,7 @@ export type BuiltinToolRuntimeContext = {
   /**
    * Visibility and stewardship, which decide whether this agent's durable
    * browser may live on its owner's personal Browserbase account or must use
-   * the organisation's.
+   * a shared team or organisation account.
    */
   agentIdentity?: { visibility: 'team' | 'private'; ownerUserId: string | null }
   /** Deployment key ring used only to decrypt an acknowledged executor receipt
