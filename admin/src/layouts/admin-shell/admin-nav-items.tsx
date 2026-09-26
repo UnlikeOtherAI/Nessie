@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import {
+  announcementsIcon,
   appsIcon,
   automationsIcon,
   computerIcon,
@@ -142,9 +143,10 @@ export const ADMIN_NAV: AdminNavGroup[] = [
   },
   {
     // What an owner or an instance operator reaches for rarely: the raw tool
-    // registry, the access rule table, the prices local estimates use, the
-    // usage breakdowns behind Usage and limits, the deployment's health and its
-    // push credentials, and the session debug.
+    // registry, the access rule table, the prices local estimates use and the
+    // usage breakdowns behind Usage and limits (the owner's); the instance's
+    // announcements, its health and its push credentials (the operator's); and
+    // the session debug.
     id: 'advanced',
     heading: 'Advanced',
     collapsedByDefault: true,
@@ -154,6 +156,12 @@ export const ADMIN_NAV: AdminNavGroup[] = [
       { path: '/admin/advanced/access-rules', label: 'Access rules', ownerOnly: true, icon: rulesIcon },
       { path: '/admin/advanced/pricing', label: 'Model pricing', ownerOnly: true, icon: pricingIcon },
       { path: '/admin/advanced/telemetry', label: 'Telemetry', ownerOnly: true, icon: telemetryIcon },
+      {
+        path: '/admin/advanced/announcements',
+        label: 'Announcements',
+        visibleTo: (viewer) => viewer.isSuperAdmin,
+        icon: announcementsIcon,
+      },
       {
         // Deployment-wide infrastructure (worker heartbeat, queue, dead jobs).
         // `GET /api/ops/health` requires `User.superAdmin`.

@@ -208,6 +208,8 @@ export type MessageAuthor = {
 }
 
 export type ThreadMessageRecord = {
+  isAnnouncement?: boolean
+  requiresConfirmation?: boolean
   agentId?: string | null
   onBehalfOfUserId?: string | null
   // How many files this message carries, so the feed only fetches the
@@ -361,6 +363,7 @@ export type CloudBrowserScope = 'organization' | 'team' | 'user'
 export type CloudBrowserConnectionRecord = {
   id: string
   scope: CloudBrowserScope
+  teamId: string | null
   /** Null unless the connection predates the project id being dropped. */
   projectId: string | null
   status: 'active' | 'needs_attention' | 'disabled'

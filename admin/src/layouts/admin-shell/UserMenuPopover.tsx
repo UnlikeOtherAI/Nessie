@@ -1,12 +1,6 @@
 import { type RefObject } from 'react'
 import { Link } from 'react-router-dom'
-import {
-  faArrowRightFromBracket,
-  faBell,
-  faCircleQuestion,
-  faGear,
-} from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { Bell, CircleHelp, LogOut, Newspaper, Settings } from 'lucide-react'
 import type { MeUser } from '@nessie/schemas'
 import { Popover } from '../../components/overlays/Popover'
 import { UnreadBadge } from '../../components/primitives/UnreadBadge'
@@ -25,25 +19,18 @@ type UserMenuPopoverProps = {
   open: boolean
   onClose: () => void
   onLogout: () => void
+  onNews: () => void
+  newsUnreadCount: number
   placement?: UserMenuPopoverPlacement
 }
-
-const rowClassName = [
-  'flex w-full items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-left',
-  'text-sm text-[color:var(--tx)] transition-colors hover:bg-[color:var(--overlay-weak)]',
-].join(' ')
-
-const panelClassName = [
-  'frosted-menu-panel w-[272px] overflow-hidden rounded-xl border p-2',
-].join(' ')
 
 // Avatar menu: shared by the desktop rail and native-shell top bar. It keeps
 // one set of account actions while opening away from the trigger in each shell
 // — beside it on the rail, beneath its right edge in the top bar — through the
 // one Popover primitive, so the flip and clamp are not its business.
 //
-// Availability · Status · Alerts · Your settings · Send feedback · Sign out,
-// and nothing else: the computers a person paired are Your settings › Your
+// Availability · Status · Alerts · News · Your settings · Send feedback · Sign
+// out, and nothing else: the computers a person paired are Your settings › Your
 // computers, and the session debug is Admin › Advanced.
 //
 // Alerts is here because this menu is the one control every shell opens — the
@@ -58,6 +45,8 @@ export const UserMenuPopover = ({
   open,
   onClose,
   onLogout,
+  onNews,
+  newsUnreadCount,
   placement = 'rail',
 }: UserMenuPopoverProps) => {
   const { focusModeEnabled } = useFocusMode()
@@ -66,14 +55,14 @@ export const UserMenuPopover = ({
   return (
     <Popover
       anchorRef={anchorRef}
-      className={panelClassName}
+      className="admin-account-menu"
       label="Account menu"
       onClose={onClose}
       open={open}
       placement={placement === 'topbar' ? 'bottom-end' : 'right'}
       role="menu"
     >
-      <div className="flex items-center gap-3 px-2 py-2">
+      <div className="flex items-center gap-2.5 px-2.5 py-2">
         <UserAvatar
           avatarAttachmentId={user.avatarAttachmentId}
           avatarUrl={user.avatarUrl}
@@ -82,63 +71,68 @@ export const UserMenuPopover = ({
           ringColor="var(--panel)"
           showPresence
           showStatus
-          size={40}
+          size={32}
           token={token}
           userId={user.id}
         />
         <div className="min-w-0">
-          <div className="truncate text-sm font-semibold text-[color:var(--tx)]">
+          <div className="truncate text-[13px] font-semibold text-[color:var(--tx)]">
             {user.displayName}
           </div>
-          <div className="truncate text-xs text-[color:var(--tx3)]">{user.email}</div>
+          <div className="truncate text-[11px] text-[color:var(--tx3)]">{user.email}</div>
         </div>
       </div>
 
-      <div className="my-1 h-px bg-[color:var(--sep)]" />
+      <div className="admin-account-menu-divider" />
 
       <PresenceControl />
 
-      <div className="my-1 h-px bg-[color:var(--sep)]" />
+      <div className="admin-account-menu-divider" />
 
       <StatusSection onClose={onClose} />
 
-      <div className="my-1 h-px bg-[color:var(--sep)]" />
+      <div className="admin-account-menu-divider" />
 
-      <Link className={rowClassName} onClick={onClose} to="/alerts">
+      <Link className="admin-account-menu-row" onClick={onClose} to="/alerts">
+        <Bell aria-hidden="true" strokeWidth={2} />
         <span>Alerts</span>
         {unreadAlerts > 0 ? (
-          <UnreadBadge muted={focusModeEnabled} value={unreadAlerts} />
-        ) : (
-          <FontAwesomeIcon className="h-3.5 w-3.5 text-[color:var(--tx3)]" icon={faBell} />
-        )}
-      </Link>
-      <Link className={rowClassName} onClick={onClose} to="/settings">
-        <span>Your settings</span>
-        <FontAwesomeIcon className="h-3.5 w-3.5 text-[color:var(--tx3)]" icon={faGear} />
-      </Link>
-      <Link className={rowClassName} onClick={onClose} to="/feedback">
-        <span>Send feedback</span>
-        <FontAwesomeIcon
-          className="h-3.5 w-3.5 text-[color:var(--tx3)]"
-          icon={faCircleQuestion}
-        />
+          <span aria-label={`${unreadAlerts} unread alerts`} className="ml-auto">
+            <UnreadBadge muted={focusModeEnabled} value={unreadAlerts} />
+          </span>
+        ) : null}
       </Link>
 
-      <div className="my-1 h-px bg-[color:var(--sep)]" />
+      <button className="admin-account-menu-row" onClick={() => { onClose(); onNews() }} type="button">
+        <Newspaper aria-hidden="true" strokeWidth={2} />
+        <span>News</span>
+        {newsUnreadCount > 0 ? (
+          <span aria-label={`${newsUnreadCount} unread news articles`}
+            className="news-unread-count ml-auto">{newsUnreadCount > 99 ? '99+' : newsUnreadCount}</span>
+        ) : null}
+      </button>
+
+      <Link className="admin-account-menu-row" onClick={onClose} to="/settings">
+        <Settings aria-hidden="true" strokeWidth={2} />
+        <span>Your settings</span>
+      </Link>
+      <Link className="admin-account-menu-row" onClick={onClose} to="/feedback">
+        <CircleHelp aria-hidden="true" strokeWidth={2} />
+        <span>Send feedback</span>
+      </Link>
+
+      <div className="admin-account-menu-divider" />
 
       <button
-        className={rowClassName}
+        className="admin-account-menu-row"
         onClick={() => {
           onClose()
           onLogout()
         }}
         type="button"
       >
+        <LogOut aria-hidden="true" strokeWidth={2} />
         <span>Sign out</span>
-        <FontAwesomeIcon
-          className="h-3.5 w-3.5 text-[color:var(--tx3)]"
-          icon={faArrowRightFromBracket}
-        />
       </button>
     </Popover>
   )
