@@ -613,6 +613,29 @@ restore), so the section offers Delete only. Muted conversations on Your
 settings › Notifications are phase 6's page. The agent and person info
 drawers stay as they are (phase 2 links them to the agent page).
 
+**As built.** The Channels-origin Back is pinned in
+`phone-navigation-routes.test.ts`, and `project-team-channel.mjs` walks it on
+the real stack. Board settings names its Back from the resolver: "Back to
+Settings" when it pops to Settings, "Back" when it pops to the board; its own
+cold fallback is Settings › Boards, where the registry's (a parent cannot
+carry a query) is Settings' first section. Settings › Boards' New board is a
+section action, 44px under a coarse pointer as the header action it replaces
+was. In the sheet, Details' section strip folds into a menu, which takes
+`menuLayer="modal"` so it opens above the sheet. Three behaviours changed
+beyond the plan's list: Connected tools reads its selected tool from
+`?source=` directly (the old `useTabParam('source', [], '')` validated
+against nothing, so a deep link never selected one); an agent's Add and
+Remove are shown disabled with the reason instead of hidden (R9, in the shared
+`MemberAgentRow`); and the Personal Assistant is offered in a room only to its
+members, whom the server's own route requires. The sidebars' project menus
+hold one item, Project settings. Files outside this phase's list that
+changed, each for a retired import or a renamed doorway only: the shell's
+project rows, dialogs and `useAdminShell`, `PhoneNavigationProvider`
+(`performRouteBack`), `prewarm.ts`, the two lint scripts' lists, the unused
+`compute` tile tone in `styles.css`, the projects and channels facades, the
+worker's policy notice, and phase 2's `executor-detail` fixture, which
+rendered the deleted Computers tab.
+
 ### Phase 6: Usage and limits, Advanced, the deletions, Alerts
 
 _(the phase writes its task list and as-built notes here)_

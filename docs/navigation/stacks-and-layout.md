@@ -69,6 +69,15 @@ inner scroller — see `page-types-and-motion.md` §2). Everything else derives 
   the Your settings list for a Your settings page — only on a cold deep link. A Your
   settings page lights no rail item and is never the Admin tab's remembered
   place.
+- **A board's own settings** (`/projects/:id/boards/:boardId/settings`, depth
+  2) is `parent: 'origin'` too: Settings › Boards, the board and a board just
+  created all open it, so Back returns to whichever did, and a cold link
+  falls back to the project's Settings. A parent cannot carry a query, so that
+  fallback lands on Settings' first section rather than on Boards.
+- **A conversation's Details** is two rows. `/channels/:id/info` and
+  `/info/members` are one identity at depth 2 — the sections and People are
+  one screen, so switching between them never slides — and
+  `/info/members/add` is depth 3, returning to People.
 - A page that auto-selects its first row must not do so on a phone once its
   detail is a real pushed screen: the redirect would slide a detail in on
   arrival and re-slide it on every Back. `ChannelsPage` and `StatusesPage`
@@ -92,6 +101,10 @@ authenticated shell; the name follows in a later rename). It owns:
   A `parent: 'origin'` screen (`/alerts`, `/feedback`, a Your settings page)
   pops to the reader's real predecessor and its control says only "Back"; on
   a cold link it replaces to the declared fallback and names it.
+- **`performRouteBack()`** is the same decision with no owners asked: the
+  route's own Back. A surface that is itself a Back owner closes through it —
+  a conversation's Details, a `Sheet` on `split` whose `open` is its route —
+  because asking the one resolver would answer with that surface itself.
 - **History controls are not Back.** The top bar and the iPad toolbar walk
   the ledger across sections, which Back never does; they consult the
   registry first so they never pop a route under an open owner.
@@ -160,7 +173,7 @@ differently there (`surfaceScreen(pathname, layout)`):
   designer) pushes inside the column with the detail retained beneath,
   exactly as on a phone.
 - A nested row whose parent page renders it itself on split declares
-  `splitInline: true` (the conversation's info chain and reply thread, a
+  `splitInline: true` (a conversation's Details and its reply thread, a
   status's detail) and classifies as its parent's screen there, so it neither
   pushes nor animates. Declared per row, never inferred.
 - No edge swipe arms on split: the column has no edge of its own, and on

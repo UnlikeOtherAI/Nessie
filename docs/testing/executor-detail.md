@@ -12,9 +12,9 @@ Activity, conversation links, standing ticket access — each ticket trigger's
 policy that runs on a private machine with the tickets working there, or the
 one ticket that holds the machine, linked to its board
 ([ticket-work-machine-access.md](../standards/ticket-work-machine-access.md) →
-"What the screens show") — and local-model dialogs remain covered. The
-project's Executors tab reuses the inventory table and opens the same machine
-detail. Screenshots are in e2e/screenshots/executor-detail/.
+"What the screens show") — and local-model dialogs remain covered. A
+project's Settings › Computers reuses the inventory table and opens the same
+machine detail. Screenshots are in e2e/screenshots/executor-detail/.
 
 The executor-manage database suite proves authorization, project-scoped runtime
 use, team administrators' conditional visibility, membership removal and

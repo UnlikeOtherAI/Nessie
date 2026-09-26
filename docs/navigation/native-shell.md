@@ -82,9 +82,8 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   editor over a space root reports `screenType: 'root'` and would be handed the
   team switcher; and a channel and its `/info` route share the classifier's
   bare `key` while both are alive in the stack. Within one layer the publishers
-  form a **stack, not a slot** — a full-screen overlay (the conversation-info
-  flow, a reply thread) publishes over its page's header and hands the bar back
-  when it closes. `admin/src/navigation/screen-bar.ts` owns all of it.
+  form a **stack, not a slot** — a full-screen overlay (a reply thread)
+  publishes over its page's header and hands the bar back when it closes. `admin/src/navigation/screen-bar.ts` owns all of it.
 
   `back` is the Back the screen's **own header** would run, not the resolver's
   answer: a Flow that owns its Back returns to an address the registry cannot

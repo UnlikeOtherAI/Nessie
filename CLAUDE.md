@@ -24,8 +24,8 @@ For real-provider testing before deployment, follow
 Agent response length is prompt-guided rather than application-capped; follow
 the run-budget standard linked from `AGENTS.md` for provider protocol limits.
 
-Jev channel decisions are configured in Channel settings or through the Personal
-Assistant's `channel_list` / `channel_update` tools. Read
+Jev channel decisions are configured in a room's Details › How agents respond
+or through the Personal Assistant's `channel_list` / `channel_update` tools. Read
 [the channel policy standard](docs/standards/channel-decision-policy.md) and
 [its browser evaluation](docs/testing/channel-decisions.md) before changing them.
 
@@ -174,19 +174,21 @@ sentence changes only if the invariant itself did.
   that build. The executor flags are in [their browser guide](docs/testing/executor-attention.md).
 - **Channel agent-control coverage:** run
   `pnpm --filter @nessie/admin test:e2e:channel-agent-controls`. A pure fixture
-  suite — it drives the real members popup over each answer to
-  `ChannelRecord.viewerCanManageAgents`, so it needs no database. The manual harness runs it in
-  the same lifecycle, after the proposal-card suite. It pins that placing an
-  agent is owner-or-admin standing while adding a person is any member of the
-  channel, including the case where those pull apart: an admin outside the room
-  keeps the agent controls and loses the person Add.
+  suite — it drives the real Details › People and Details › Agents over each
+  answer to `ChannelRecord.viewerCanManageAgents`, so it needs no database. The
+  manual harness runs it in the same lifecycle, after the proposal-card suite.
+  It pins that placing an agent is owner-or-admin standing while adding a
+  person is any member of the channel — a control the reader lacks standing
+  for stays on screen, disabled, with who can use it — including the case
+  where those pull apart: an admin outside the room keeps the agent controls
+  and loses the person Add.
 - **Visibility affordance coverage:** run
   `pnpm --filter @nessie/admin test:e2e:visibility-affordances`. Also a pure
   fixture suite, in the same lifecycle after the agent-control one. It renders
   the lock — derived from `visibility === 'protected'`, because the wire
   carries no `locked` field — and all three composer states, including the one
-  a unit test cannot show: an organisation admin who may open a protected
-  room's settings, may not post in it, and is told why.
+  a unit test cannot show: an organisation admin who may change a protected
+  room's Details, may not post in it, and is told why.
 - **Ticket dialog coverage:** run
   `pnpm --filter @nessie/admin test:e2e:task-dialog`. A pure fixture suite
   (`NESSIE_TASK_DIALOG_E2E_FIXTURE`) that drives the real `TaskDialog` over a
@@ -270,7 +272,10 @@ sentence changes only if the invariant itself did.
   paint, focus, the accessibility tree and Back — and is the same node, with
   what was typed, after Back. A nested stage's dialog is walked too, and a
   route pushed over an open stage owns Back rather than the stage beneath it.
-  The rule is in
+  A conversation's Details is walked on both layouts: on `split` a sheet the
+  route opens, whose section switches add no history, which a confirm inside
+  owns Back over, and which a pushed screen covers and Back restores; on
+  `single` the pushed screen itself, not a dialog. The rule is in
   [`docs/navigation/overlays.md`](docs/navigation/overlays.md).
 - **Agent triggers coverage:** run
   `pnpm --filter @nessie/admin test:e2e:agent-triggers`. A pure fixture suite

@@ -279,7 +279,9 @@ team membership (`ensureTeamMemberships`), re-projects their role and removes th
 when UOA withdraws the team, so a local write there would fight the projection.
 Those routes refuse it with `409 TEAM_PROJECT_MEMBERSHIP_MANAGED_BY_SSO`; change
 the team's membership instead. A member added to a project must be an active
-member of the organisation.
+member of the organisation. The admin manages it in the project's Settings ›
+People, which the header's Members and the Overview's People tile open; that
+refusal is said there in the page's own words.
 
 ### Deleting a project or a channel
 
@@ -315,6 +317,12 @@ of a project either: any member may remove any member, themselves included.
   candidate.
 - **There is no restore yet.** Nothing unsets `deletedAt`; a restore surface is
   planned and has all the data it needs.
+- **Where the admin deletes.** A project is deleted from its Settings ›
+  General, behind a confirm; a refused delete lists every block at once, each
+  in the page's words with the doorway that clears it (Docs for knowledge, the
+  organisation's Computers for machines). A room is archived or deleted from
+  its Details › General — Delete calls `DELETE /api/channels/:channelId`, not
+  an archive under another name. A project has no archive.
 
 ### What a person outside a project may see
 
@@ -362,8 +370,9 @@ every existing project.
 
 The directory is read-only: it carries no modify controls, and the project write
 routes still answer an outsider `404 PROJECT_NOT_FOUND`. `Project.description`
-is written by the project's members through `PATCH /api/projects/:projectId`
-(Edit project), which also accepts `visibility`.
+is written by the project's members through `PATCH /api/projects/:projectId`,
+which also accepts `visibility`; the project's Settings › General offers both,
+and says what making a project protected or public does before it is saved.
 
 **Team roles reach no channel.** A team owner or admin outside a channel has no
 arm into it; the only place a team role still counts is among the participants
