@@ -109,11 +109,13 @@ offers no team picker: placing a project in another team is a team switch
 first.
 
 **The admin does not fully obey this yet.** Roughly two dozen strings still say
-"team" — the budget scope picker offers "Team" and "Team" as *sibling*
-scopes, `CreateSpaceDialog` says "Everyone on
+"team" where the model says otherwise — `CreateSpaceDialog` says "Everyone on
 your team". Those are the copy equivalent of `Team.projectId`: known, wrong, and
 scheduled with the vocabulary pass in the plan below. Do not add more; do not
-take an existing one as licence.
+take an existing one as licence. Budgets no longer are one: the budget form
+offers Organisation · A team · A project as the hierarchy, and the resolver
+applies a project's budget before its team's, then the organisation's
+([tech-and-run-budgets.md](tech-and-run-budgets.md)).
 
 ## What the schema does today, and why it is wrong
 

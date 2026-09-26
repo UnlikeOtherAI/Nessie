@@ -31,7 +31,8 @@ const SOURCE_OPTIONS: Array<{ label: string; value: (typeof TOOL_SOURCE_SEGMENTS
   { label: 'All', value: 'all' },
   { label: 'Built-in', value: 'builtin' },
   { label: 'Custom', value: 'custom' },
-  { label: 'MCP', value: 'mcp-remote' },
+  // The tools a connected app projects; no protocol name in a tab (plan §7).
+  { label: 'Apps', value: 'mcp-remote' },
   { label: 'Session', value: 'interactive-session' },
 ]
 
@@ -179,9 +180,9 @@ export const ToolsPage = () => {
         eyebrow="Advanced"
         subtitle={
           <p className="max-w-3xl text-sm text-[color:var(--tx3)]">
-            Every tool an agent can be given: the ones Nessie ships, the ones your connectors
-            project, and the ones a paired session brings. Open one to audit its schema and
-            decide which agents may call it.
+            Every tool an agent can be given: the ones Nessie ships, the ones your connected
+            apps bring, and the ones a paired session brings. Open one to read its schema,
+            review a connection’s new tools, or allow a tool that is off by default.
           </p>
         }
         tabs={

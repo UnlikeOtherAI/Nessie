@@ -38,8 +38,32 @@ type AlertRowProps = {
   onOpen?: () => void
 }
 
+const BUDGET_PERIOD_PHRASE = { monthly: 'this month', weekly: 'this week', yearly: 'this year' } as const
+
+// Which budget, what happened, and when. The scope is named by its current
+// name; a budget whose scope is gone still reads as a budget of its kind.
+const describeBudgetAlert = (budget: NonNullable<UserAlertRecord['budgetAlert']>): string => {
+  const scope = budget.scopeType === 'organization'
+    ? budget.scopeName ?? 'The organisation'
+    : budget.scopeName
+      ? `The ${budget.scopeName} ${budget.scopeType}`
+      : `A ${budget.scopeType}`
+  const period = BUDGET_PERIOD_PHRASE[budget.period]
+  if (budget.kind === 'blocked') {
+    return `${scope} is over its budget ${period}, so its automations have stopped`
+  }
+  return budget.percentUsed === null
+    ? `${scope} reached its budget’s warning level ${period}`
+    : `${scope} has used ${budget.percentUsed}% of its budget ${period}`
+}
+
 const describeAlert = (alert: UserAlertRecord): string => {
   const actor = alert.actorDisplayName ?? 'Someone'
+  if (alert.kind === 'budget_alert') {
+    // No actor: a budget crossing its warning level or stopping work is the
+    // platform reporting, not anyone doing something.
+    return alert.budgetAlert ? describeBudgetAlert(alert.budgetAlert) : 'A budget needs your attention'
+  }
   if (alert.kind === 'team_invitation') {
     if (!alert.metadata) return 'You’ve been invited to a team'
     // The organisation is part of the name, not decoration: this row is often

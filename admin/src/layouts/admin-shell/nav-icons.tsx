@@ -121,6 +121,20 @@ export const rulesIcon = icon(
   </>,
 )
 
+export const pricingIcon = icon(
+  <>
+    <path d="M3 12V4h8l10 10-8 8L3 12z" strokeLinecap="round" strokeLinejoin="round" />
+    <circle cx="7.5" cy="8.5" r="1.5" />
+  </>,
+)
+
+export const telemetryIcon = icon(
+  <>
+    <path d="M4 4v16h16" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M7 15l4-5 3 3 5-6" strokeLinecap="round" strokeLinejoin="round" />
+  </>,
+)
+
 export const healthIcon = icon(
   <path d="M3 12h4l2 6 4-12 2 6h6" strokeLinecap="round" strokeLinejoin="round" />,
 )

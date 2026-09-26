@@ -103,7 +103,7 @@ export const StatusesPage = () => {
       subtitle={
         <p className="max-w-3xl text-sm text-[color:var(--tx3)]">
           What you are doing, shown beside your name. Each one can carry a schedule that turns
-          it on by itself, and contact rules that decide who still reaches you.
+          it on by itself.
         </p>
       }
       title="Status"

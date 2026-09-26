@@ -236,8 +236,9 @@ test('admin: /admin depth0 and every admin page depth1 under it', () => {
     '/admin/agents', '/admin/apps', '/admin/computers', '/admin/automations',
     '/admin/people', '/admin/teams', '/admin/organisation', '/admin/models', '/admin/connections',
     '/admin/keys', '/admin/usage', '/admin/billing', '/admin/security',
-    '/admin/advanced/tools', '/admin/advanced/access-rules', '/admin/advanced/health',
-    '/admin/advanced/push', '/admin/advanced/debug',
+    '/admin/advanced/tools', '/admin/advanced/access-rules', '/admin/advanced/pricing',
+    '/admin/advanced/telemetry', '/admin/advanced/health', '/admin/advanced/push',
+    '/admin/advanced/debug',
   ]) {
     assert.equal(getPhoneNavigationScreen(pathname)?.depth, 1, pathname)
     assert.equal(getPhoneNavigationScreen(pathname)?.section, 'admin', pathname)

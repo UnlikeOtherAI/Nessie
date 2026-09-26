@@ -28,10 +28,19 @@ const Bell = () => (
   </svg>
 )
 
+type AlertsBellProps = {
+  /** The trigger's box: the desktop top bar's by default, or the mobile-web header's. */
+  buttonClassName?: string
+}
+
 // Durable-attention bell: badge with the unread count plus a dropdown of
 // recent alerts. Channel-derived alert frames invalidate immediately while the
 // private categories use the shared short refresh interval.
-export const AlertsBell = () => {
+//
+// It stays in focus mode, quieter: an invitation or a stopped schedule still
+// has to be findable while a person is heads-down (plan §6.1, R7), so focus
+// mode mutes the bell rather than hiding the one doorway to it.
+export const AlertsBell = ({ buttonClassName = 'admin-topbar-btn' }: AlertsBellProps) => {
   const { focusModeEnabled } = useFocusMode()
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
@@ -58,17 +67,16 @@ export const AlertsBell = () => {
     }
   }
 
-  if (focusModeEnabled) {
-    return null
-  }
-
   return (
     <div className="relative">
       <button
         aria-expanded={open}
         aria-haspopup="menu"
-        aria-label="Alerts"
-        className="admin-topbar-btn relative"
+        aria-label={unreadCount > 0 ? `Alerts, ${unreadCount} unread` : 'Alerts'}
+        className={[buttonClassName, 'relative', focusModeEnabled ? 'opacity-60' : '']
+          .filter(Boolean)
+          .join(' ')}
+        data-focus-muted={focusModeEnabled ? 'true' : undefined}
         onClick={() => setOpen((value) => !value)}
         ref={triggerRef}
         title="Alerts"
@@ -77,7 +85,7 @@ export const AlertsBell = () => {
         <Bell />
         {unreadCount > 0 ? (
           <span className="absolute -right-1 -top-1">
-            <UnreadBadge value={unreadCount} />
+            <UnreadBadge muted={focusModeEnabled} value={unreadCount} />
           </span>
         ) : null}
       </button>

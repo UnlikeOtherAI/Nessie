@@ -41,8 +41,8 @@ inner scroller — see `page-types-and-motion.md` §2). Everything else derives 
   `/admin/automations`, `/admin/people`, `/admin/teams`, the Organisation
   pages (`/admin/organisation`, `/admin/models`, `/admin/connections`,
   `/admin/keys`, `/admin/usage`, `/admin/billing`, `/admin/security`) and the
-  Advanced pages (`/admin/advanced/tools`, `access-rules`, `health`, `push`,
-  `debug`). One thing each page lists is depth 2: `/admin/agents/:id`,
+  Advanced pages (`/admin/advanced/tools`, `access-rules`, `pricing`,
+  `telemetry`, `health`, `push`, `debug`). One thing each page lists is depth 2: `/admin/agents/:id`,
   `/admin/apps/:slug`, `/admin/computers/:id`, `/admin/computers/sessions`,
   `/admin/automations/triggers/:id`, `/admin/automations/batch-jobs/:id`,
   `/admin/teams/:teamId`, `/admin/security/programs/:id` and

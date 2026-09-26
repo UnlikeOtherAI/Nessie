@@ -53,23 +53,8 @@ export const auditLogKeys = {
   forAction: (action: string) => ['audit-log', action] as const,
 }
 
-export const budgetKeys = {
-  all: ['budgets'] as const,
-}
-
 export const opsHealthKeys = {
   all: ['ops-health'] as const,
-}
-
-/** Owner-only local telemetry behind `/admin/usage` — never customer billing. */
-export const opsTelemetryKeys = {
-  connectorSummary: (groupBy: string) => ['connector-summary', groupBy] as const,
-  fileUsageSummary: ['file-usage-summary'] as const,
-  pricingProfiles: ['pricing-profiles'] as const,
-  tokenByOutcome: ['token-by-outcome'] as const,
-  tokenEstimate: ['token-estimate'] as const,
-  tokenSummary: ['token-summary'] as const,
-  tokenSummaryBy: (groupBy: string) => ['token-summary', groupBy] as const,
 }
 
 export const policyKeys = {
