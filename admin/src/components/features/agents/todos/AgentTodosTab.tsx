@@ -1,4 +1,5 @@
 import type { AgentRecord } from '../../../../lib/api-client'
+import { useTranslation } from 'react-i18next'
 import { useAgentTodoTemplates, useAgentTodos } from '../../../../facades/agent-todos/hooks'
 import { SectionLabel } from '../../../primitives/SectionLabel'
 import { EmptyState } from '../../../shared/EmptyState'
@@ -7,6 +8,7 @@ import { TodoInstances } from './TodoInstances'
 import { TodoTemplates } from './TodoTemplates'
 
 export const AgentTodosTab = ({ agent }: { agent: AgentRecord }) => {
+  const { t } = useTranslation('agents')
   const isOwner = useIsOwner()
   const enabled = agent.todosEnabled
   const templatesQuery = useAgentTodoTemplates(agent.id, { enabled, includeArchived: true })
@@ -15,11 +17,11 @@ export const AgentTodosTab = ({ agent }: { agent: AgentRecord }) => {
   if (!enabled) {
     return (
       <section className="admin-card p-4" data-testid="agent-todos-disabled">
-        <SectionLabel>To-dos are off</SectionLabel>
+        <SectionLabel>{t('todos.disabledTitle')}</SectionLabel>
         <EmptyState>
           {isOwner
-            ? 'Enable To-dos in the Designer to give this agent reusable checklists.'
-            : 'This agent does not have to-dos enabled. An organization owner can enable them in the Designer.'}
+            ? t('todos.disabledOwner')
+            : t('todos.disabledMember')}
         </EmptyState>
       </section>
     )

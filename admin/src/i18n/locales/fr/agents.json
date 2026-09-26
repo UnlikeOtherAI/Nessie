@@ -191,5 +191,303 @@
     "delivered": "Livré",
     "failed": "Échec",
     "pending": "En attente"
+  },
+  "designer": {
+    "sections": {
+      "ariaLabel": "Sections de configuration de l’agent",
+      "basics": "Général",
+      "model": "Modèle",
+      "behavior": "Comportement",
+      "todos": "Tâches",
+      "tools": "Outils"
+    },
+    "parentAgent": "Agent parent",
+    "name": "Nom",
+    "namePlaceholder": "e.g. Réviseur de code",
+    "role": "Rôle",
+    "rolePlaceholder": "e.g. assistant, réviseur, analyste",
+    "systemPrompt": "Instruction système",
+    "instructionsPlaceholder": "Instructions pour l’agent…",
+    "effort": "Niveau de raisonnement",
+    "effortHelp": "Intensité de réflexion du modèle — ne limite pas les dépenses d’une exécution.",
+    "efforts": {
+      "none": {
+        "label": "Désactivé",
+        "hint": "sans réflexion distincte si le modèle peut la désactiver"
+      },
+      "low": {
+        "label": "Faible",
+        "hint": "raisonnement rapide et superficiel"
+      },
+      "medium": {
+        "label": "Moyen",
+        "hint": "équilibré — valeur par défaut"
+      },
+      "high": {
+        "label": "Élevé",
+        "hint": "raisonnement approfondi en plusieurs étapes"
+      },
+      "xhigh": {
+        "label": "Ultra",
+        "hint": "raisonnement le plus poussé proposé par le modèle"
+      }
+    },
+    "todos": {
+      "title": "Tâches",
+      "description": "Donnez à cet agent des listes de contrôle réutilisables.",
+      "privacy": "Les instructions de chaque étape sont visibles par toutes les personnes qui voient cet agent. N’y mettez aucun secret.",
+      "ownerOnly": "Seuls les propriétaires de l’organisation peuvent activer ou désactiver les tâches.",
+      "enable": "Activer les tâches pour cet agent"
+    },
+    "tools": {
+      "title": "Outils",
+      "accessHelp": "L’accès aux projets est accordé explicitement. Gérez les outils protégés dans Outils et Applications.",
+      "protectedHelp": "Les outils soumis à une autorisation explicite ne peuvent pas être modifiés dans le concepteur d’agents.",
+      "manageIn": "Gérer dans",
+      "ownerManages": "Un propriétaire de l’organisation les gère dans Outils.",
+      "executorGrantHelp": "Les opérations de l’exécuteur nécessitent une autorisation distincte et précise pour l’association agent-exécuteur.",
+      "manageExecutors": "Gérer les exécuteurs et les accès",
+      "enabledCount": "{{enabled}}/{{total}} activés",
+      "enabled": "{{name}} est activé",
+      "disabled": "{{name}} est désactivé",
+      "enable": "Activer {{name}}",
+      "disable": "Désactiver {{name}}",
+      "noneRegistered": "Aucun outil n’est encore enregistré pour cette organisation.",
+      "loadFailed": "Impossible de charger les outils.",
+      "loading": "Chargement des outils…",
+      "search": "Rechercher des outils…",
+      "noMatches": "Aucun outil ne correspond à « {{query}} »."
+    },
+    "model": "Modèle",
+    "noModelMatches": "Aucun modèle ne correspond à cette recherche",
+    "loadingModels": "Chargement des modèles…",
+    "searchModels": "Rechercher des modèles…",
+    "runsThrough": "Exécuté via {{provider}}.",
+    "connectedAccounts": "Comptes connectés",
+    "localNoFallback": "Les modèles locaux ne basculent jamais vers un fournisseur cloud.",
+    "modelUnavailableNamed": "Le modèle actuel ({{model}}) n’est pas disponible — il a peut-être été retiré ou désactivé pour cette organisation. Choisissez-en un autre.",
+    "modelUnavailable": "Le modèle enregistré de cet agent n’a pas pu être identifié — choisissez-en un autre.",
+    "organizationModels": "Modèles de l’organisation",
+    "linkSubscription": "Lier un abonnement personnel…",
+    "modelSources": {
+      "computers": "Vos ordinateurs",
+      "subscriptions": "Vos abonnements",
+      "ledger": "Modèles Ledger"
+    },
+    "openAssistant": "Ouvrir le concepteur d’agents",
+    "assistant": "Concepteur d’agents",
+    "mode": {
+      "ariaLabel": "Sections de création d’agent",
+      "create": "Créer",
+      "createTitle": "Décrivez l’agent et laissez le concepteur créer une ébauche",
+      "configure": "Configurer",
+      "configureTitle": "Définissez vous-même toutes les options de l’agent"
+    },
+    "runLimits": {
+      "title": "Limites d’exécution",
+      "description": "Plafonds facultatifs pour une exécution. Laissez un champ vide pour ne pas définir de limite — le garde-fou du déploiement reste actif.",
+      "noLimit": "Aucune limite",
+      "fields": {
+        "maxTokens": {
+          "label": "Nombre maximal de jetons",
+          "hint": "Nombre total de jetons que l’exécution peut consommer."
+        },
+        "maxToolCalls": {
+          "label": "Nombre maximal d’appels d’outil",
+          "hint": "Nombre total d’appels d’outil pendant l’exécution."
+        },
+        "maxIterations": {
+          "label": "Nombre maximal d’étapes de raisonnement",
+          "hint": "Cycles de réflexion et d’action avant l’arrêt de l’exécution."
+        },
+        "maxDurationMinutes": {
+          "label": "Durée maximale (minutes)",
+          "hint": "Durée réelle maximale de l’exécution."
+        },
+        "maxCostCents": {
+          "label": "Coût maximal (centimes)",
+          "hint": "Plafond de dépenses par exécution, en centimes."
+        }
+      }
+    },
+    "speech": {
+      "title": "Voix et style",
+      "description": "La voix utilisée lors d’un appel et la manière dont cet agent s’adresse aux personnes.",
+      "voiceHelp": "Utilisée lorsqu’une personne appelle cet agent. Sinon, la voix par défaut du déploiement s’applique.",
+      "voice": "Voix",
+      "deploymentDefault": "Valeur par défaut du déploiement",
+      "styleHelp": "Choisissez un point de départ, puis modifiez le texte ci-dessous.",
+      "styleLabel": "Comment l’agent vous parle",
+      "custom": "Personnalisé (modifié ci-dessous)",
+      "none": "Aucun — aucun style défini",
+      "ariaLabel": "Style d’expression",
+      "placeholder": "e.g. Soyez bref et évitez les formules de politesse.",
+      "presets": {
+        "warm": "Chaleureux et naturel",
+        "direct": "Bref et direct",
+        "formal": "Formel et précis",
+        "playful": "Enjoué",
+        "patient": "Patient et pédagogue"
+      }
+    },
+    "chat": {
+      "name": "Concepteur d’agents",
+      "continueTitle": "Déplacer dans votre conversation avec {{name}} en conservant l’ébauche actuelle",
+      "opening": "Ouverture…",
+      "continue": "Continuer dans la conversation",
+      "close": "Fermer {{name}}",
+      "guidedIntro": "Dites-moi ce que l’agent doit faire et je vais préparer une ébauche.",
+      "guidedDetails": "Je définirai son nom, son rôle, son modèle, ses instructions et ses outils. Vérifiez ou ajustez tout dans Configurer avant de le créer.",
+      "configureIntro": "Je peux remplir ce formulaire — nom, rôle, modèle, instruction système et outils.",
+      "configureDetails": "Dites-moi ce que l’agent doit faire et je vais le configurer. « Continuer dans la conversation » transfère l’ébauche dans votre conversation avec moi.",
+      "placeholder": "Décrivez votre agent…",
+      "stop": "Arrêter",
+      "send": "Envoyer"
+    },
+    "avatar": {
+      "title": "Avatar",
+      "readOnly": "Fourni avec cet agent.",
+      "help": "Sélectionnez le crayon pour importer une image ou générer un portrait."
+    }
+  },
+  "email": {
+    "loading": "Chargement des e-mails…",
+    "unavailable": "La messagerie hébergée n’est pas disponible sur ce déploiement.",
+    "missingPrefix": "Manquant :",
+    "createIntro": "Attribuez une adresse e-mail à cet agent. Les personnes pourront lui écrire directement et il pourra répondre — avec votre approbation par défaut.",
+    "ownerCanCreate": "Un propriétaire de l’organisation peut attribuer une adresse à cet agent.",
+    "claimFailed": "Impossible de réserver cette adresse.",
+    "addressPlaceholder": "assistance",
+    "claiming": "Réservation…",
+    "claimAddress": "Réserver l’adresse",
+    "availableSuggestions": "Disponibles : {{suggestions}}",
+    "openMailbox": "Ouvrir la boîte mail",
+    "sending": "Envoi",
+    "policy": {
+      "approval": {
+        "label": "Approuver chaque envoi",
+        "detail": "Chaque message attend votre approbation avant son envoi. Recommandé."
+      },
+      "auto_reply": {
+        "label": "Envoyer les réponses automatiquement",
+        "detail": "Les réponses dans une conversation existante partent immédiatement. Une nouvelle conversation attend toujours votre approbation."
+      },
+      "auto": {
+        "label": "Tout envoyer automatiquement",
+        "detail": "Chaque message part immédiatement, y compris vers des personnes qui n’ont jamais écrit à cette adresse."
+      }
+    },
+    "sendPolicyHelpPrefix": "L’envoi nécessite aussi d’accorder à cet agent l’outil",
+    "sendPolicyHelpSuffix": "dans la page Outils. Tout message fondé sur des éléments auxquels l’agent a accès mais pas son correspondant attend toujours votre approbation, quel que soit ce réglage.",
+    "deleteMailbox": "Supprimer la boîte mail",
+    "deleteBody": "{{address}} ne recevra plus de courrier et sera définitivement retirée. Elle ne pourra jamais être réservée à nouveau, afin que personne ne récupère les contacts de cet agent. L’historique des conversations est conservé en lecture seule.",
+    "deleteTitle": "Supprimer cette boîte mail ?"
+  },
+  "settings": {
+    "userAgentsTitle": "Agents"
+  },
+  "todos": {
+    "disabledTitle": "Les tâches sont désactivées",
+    "disabledOwner": "Activez les tâches dans le concepteur d’agent pour créer des listes réutilisables.",
+    "disabledMember": "Les tâches ne sont pas activées pour cet agent.",
+    "title": "Tâches",
+    "loading": "Chargement des tâches…",
+    "loadFailed": "Impossible de charger les tâches.",
+    "createFailed": "Impossible de créer la tâche.",
+    "updateStepFailed": "Impossible de mettre à jour l’étape.",
+    "cancelFailed": "Impossible d’annuler la tâche.",
+    "startFailed": "Impossible de démarrer la tâche.",
+    "archiveFailed": "Impossible d’archiver le modèle.",
+    "ownerOnly": "Seuls les propriétaires de l’organisation peuvent gérer les modèles de tâches.",
+    "ownerAccessTitle": "Accès propriétaire requis",
+    "instances": {
+      "description": "Listes réutilisables et leur progression actuelle.",
+      "channelForRun": "Canal d’exécution",
+      "noChannel": "Aucun canal disponible",
+      "templateForNewTodo": "Modèle de la nouvelle tâche",
+      "noTemplates": "Aucun modèle actif",
+      "creating": "Création…",
+      "newTodo": "Nouvelle tâche",
+      "noTemplatesAvailable": "Créez ou activez un modèle avant de démarrer une tâche.",
+      "empty": "Aucune tâche pour le moment.",
+      "open": "En cours",
+      "recent": "Récentes",
+      "runNow": "Exécuter maintenant",
+      "cancelTodo": "Annuler la tâche",
+      "openThread": "Ouvrir le fil",
+      "stepsFor": "Étapes de {{name}}",
+      "progress": "{{done}}/{{total}} terminées · {{date}}",
+      "changedByAgent": "l’agent",
+      "changedByPerson": "une personne",
+      "notChangedYet": "Pas encore modifié",
+      "stepStatusLabel": "Statut de l’étape {{number}} : {{title}}"
+    },
+    "templates": {
+      "title": "Modèles",
+      "description": "Listes réutilisables que cet agent peut suivre.",
+      "new": "Nouveau modèle",
+      "emptyOwner": "Aucun modèle. Créez une liste réutilisable pour cet agent.",
+      "emptyMember": "Aucun modèle disponible.",
+      "loadFailed": "Impossible de charger les modèles.",
+      "loading": "Chargement des modèles…",
+      "proposedByAgent": "proposé par l’agent",
+      "rejected": "refusé",
+      "awaitingApproval": "en attente d’approbation",
+      "stepCount_one": "{{count}} étape",
+      "stepCount_other": "{{count}} étapes",
+      "stepCount_few": "{{count}} étapes",
+      "stepsFor": "Étapes de {{name}}",
+      "edit": "Modifier",
+      "stepCount": "{{count}} étapes",
+      "archive": "Archiver"
+    },
+    "editor": {
+      "editTitle": "Modifier le modèle",
+      "newTitle": "Nouveau modèle",
+      "stepCount": "{{count}} / {{max}} étapes",
+      "counter": "{{length}} / {{max}}",
+      "name": "Nom",
+      "description": "Description",
+      "orderedSteps": "Étapes ordonnées",
+      "addStep": "Ajouter une étape",
+      "step": "Étape {{number}}",
+      "moveStepUp": "Déplacer l’étape {{number}} vers le haut",
+      "moveStepDown": "Déplacer l’étape {{number}} vers le bas",
+      "moveUp": "Monter",
+      "moveDown": "Descendre",
+      "remove": "Supprimer",
+      "title": "Titre",
+      "instructions": "Instructions",
+      "cancel": "Annuler",
+      "saving": "Enregistrement…",
+      "save": "Enregistrer le modèle",
+      "create": "Créer le modèle"
+    },
+    "status": {
+      "open": "Ouverte",
+      "running": "En cours",
+      "completed": "Terminée",
+      "cancelled": "Annulée"
+    },
+    "stepStatus": {
+      "pending": "En attente",
+      "running": "En cours",
+      "completed": "Terminée",
+      "failed": "Échec",
+      "skipped": "Ignorée"
+    },
+    "templateStatus": {
+      "active": "Actif",
+      "draft": "Brouillon",
+      "archived": "Archivé"
+    },
+    "repeatSchedule": "Répéter selon un calendrier",
+    "scheduleNeedsRepair": "Le calendrier doit être réparé · {{status}}",
+    "scheduleRepeats": "Répétition : {{name}} · {{status}}",
+    "schedule": "son calendrier",
+    "scheduleCreateFailed": "Impossible de créer le calendrier.",
+    "scheduleChannel": "Canal",
+    "scheduleEveryHours": "Toutes les (heures)",
+    "scheduling": "Programmation…"
   }
 }

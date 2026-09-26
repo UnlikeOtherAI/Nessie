@@ -23,7 +23,7 @@
     "deleteAgent": "Delete agent",
     "deleteTitle": "Delete agent?",
     "deleteTitleNamed": "Delete {{name}}?",
-    "deleteBody": "{{name}} will stop working: it will be removed from every channel it is in, its triggers will be deleted, and any run in progress will be canceled. Its past work will remain in the record.",
+    "deleteBody": "{{name}} will stop working: it will be removed from every channel it is in, its triggers will be deleted, and any run in progress will be cancelled. Its past work will remain in the record.",
     "deleteFailed": "Unable to delete this agent.",
     "scope": {
       "ariaLabel": "Agent scopes",
@@ -50,7 +50,7 @@
     "notFound": "This agent could not be found.",
     "loadFailed": "Agents could not be loaded.",
     "loading": "Loading agent…",
-    "systemAgentNote": "This agent comes with Nessie. It is the same in every team and changes only when the deployment is updated — no one can edit it here, including organization owners."
+    "systemAgentNote": "This agent ships with Nessie. It is the same in every team and changes only when the deployment is updated — nobody edits it here, organisation owners included."
   },
   "avatar": {
     "chooseImage": "Choose an image file to use as this avatar.",
@@ -140,7 +140,7 @@
     "edit": "Edit",
     "to-dos": "To-dos",
     "activity": "Activity",
-    "sub-agents": "Subagents",
+    "sub-agents": "Sub-agents",
     "tools": "Tools",
     "messages": "Messages",
     "documents": "Documents",
@@ -191,5 +191,303 @@
     "delivered": "Delivered",
     "failed": "Failed",
     "pending": "Pending"
+  },
+  "designer": {
+    "sections": {
+      "ariaLabel": "Agent configuration sections",
+      "basics": "Basics",
+      "model": "Model",
+      "behavior": "Behavior",
+      "todos": "To-dos",
+      "tools": "Tools"
+    },
+    "parentAgent": "Parent agent",
+    "name": "Name",
+    "namePlaceholder": "e.g. Code Reviewer",
+    "role": "Role",
+    "rolePlaceholder": "e.g. assistant, reviewer, analyst",
+    "systemPrompt": "System prompt",
+    "instructionsPlaceholder": "Instructions for the agent…",
+    "effort": "Reasoning effort",
+    "effortHelp": "How hard the model thinks — does not limit what a run may spend.",
+    "efforts": {
+      "none": {
+        "label": "Off",
+        "hint": "no separate thinking where the model can switch it off"
+      },
+      "low": {
+        "label": "Low",
+        "hint": "quick, shallow reasoning"
+      },
+      "medium": {
+        "label": "Medium",
+        "hint": "balanced — default"
+      },
+      "high": {
+        "label": "High",
+        "hint": "thorough multi-step reasoning"
+      },
+      "xhigh": {
+        "label": "Ultra",
+        "hint": "deepest reasoning the model offers"
+      }
+    },
+    "todos": {
+      "title": "To-dos",
+      "description": "Give this agent reusable checklists it can work through.",
+      "privacy": "Step instructions are visible to everyone who can see this agent. Do not put secrets in them.",
+      "ownerOnly": "Only organization owners can enable or disable to-dos.",
+      "enable": "Enable to-dos for this agent"
+    },
+    "tools": {
+      "title": "Tools",
+      "accessHelp": "Project access is granted explicitly. Protected tools are managed on the Tools and Apps pages.",
+      "protectedHelp": "Explicit-grant tools are protected from Agent Designer edits.",
+      "manageIn": "Manage them in",
+      "ownerManages": "An organization owner manages them in Tools.",
+      "executorGrantHelp": "Executor operations require a separate, exact executor-agent-operation grant.",
+      "manageExecutors": "Manage executors and access",
+      "enabledCount": "{{enabled}}/{{total}} enabled",
+      "enabled": "{{name}} is enabled",
+      "disabled": "{{name}} is off",
+      "enable": "Enable {{name}}",
+      "disable": "Disable {{name}}",
+      "noneRegistered": "No tools are registered for this organisation yet.",
+      "loadFailed": "Tools could not be loaded.",
+      "loading": "Loading tools…",
+      "search": "Search tools…",
+      "noMatches": "No tools match “{{query}}”."
+    },
+    "model": "Model",
+    "noModelMatches": "No models match that search",
+    "loadingModels": "Loading models…",
+    "searchModels": "Search models…",
+    "runsThrough": "Runs through {{provider}}.",
+    "connectedAccounts": "Connected accounts",
+    "localNoFallback": "Local models never fall back to a cloud provider.",
+    "modelUnavailableNamed": "Current model ({{model}}) is unavailable — it may have been retired or switched off for this organisation. Select a replacement.",
+    "modelUnavailable": "This agent’s stored model could not be matched — select a replacement.",
+    "organizationModels": "Organization models",
+    "linkSubscription": "Link a personal subscription…",
+    "modelSources": {
+      "computers": "Your computers",
+      "subscriptions": "Your subscriptions",
+      "ledger": "Ledger models"
+    },
+    "openAssistant": "Open Design Assistant",
+    "assistant": "Design Assistant",
+    "mode": {
+      "ariaLabel": "Agent creation method",
+      "create": "Create",
+      "createTitle": "Describe the agent and let the Agent Designer build the draft",
+      "configure": "Configure",
+      "configureTitle": "Set every agent option yourself"
+    },
+    "runLimits": {
+      "title": "Run limits",
+      "description": "Optional ceilings for a single run. Leave a field blank for no explicit limit — the deployment backstop still applies.",
+      "noLimit": "No limit",
+      "fields": {
+        "maxTokens": {
+          "label": "Max tokens",
+          "hint": "Total tokens the run may consume."
+        },
+        "maxToolCalls": {
+          "label": "Max tool calls",
+          "hint": "Total tool calls across the run."
+        },
+        "maxIterations": {
+          "label": "Max reasoning steps",
+          "hint": "Think/act cycles before the run stops."
+        },
+        "maxDurationMinutes": {
+          "label": "Max duration (minutes)",
+          "hint": "Wall-clock time the run may take."
+        },
+        "maxCostCents": {
+          "label": "Max cost (cents)",
+          "hint": "Spend ceiling for the run, in cents."
+        }
+      }
+    },
+    "speech": {
+      "title": "Voice and manner",
+      "description": "The voice a call is spoken in, and how this agent talks to people everywhere.",
+      "voiceHelp": "Used when someone calls this agent. Falls back to the deployment default.",
+      "voice": "Voice",
+      "deploymentDefault": "Deployment default",
+      "styleHelp": "Pick a starting point, then edit the wording below however you like.",
+      "styleLabel": "How the agent talks to you",
+      "custom": "Custom (edited below)",
+      "none": "None — no style set",
+      "ariaLabel": "Speaking style",
+      "placeholder": "e.g. Keep it short and skip the pleasantries.",
+      "presets": {
+        "warm": "Warm and conversational",
+        "direct": "Brief and direct",
+        "formal": "Formal and precise",
+        "playful": "Playful",
+        "patient": "Patient and explanatory"
+      }
+    },
+    "chat": {
+      "name": "Agent Designer",
+      "continueTitle": "Move this into your own conversation with {{name}}, carrying the current draft",
+      "opening": "Opening…",
+      "continue": "Continue in chat",
+      "close": "Close {{name}}",
+      "guidedIntro": "Tell me what you want the agent to do and I’ll build the draft for you.",
+      "guidedDetails": "I’ll set its name, role, model, instructions, and tools. You can review or fine-tune everything in Configure before creating it.",
+      "configureIntro": "I can fill in this form for you — name, role, model, system prompt and tools.",
+      "configureDetails": "Tell me what you want the agent to do and I’ll set it up. “Continue in chat” moves us into your own conversation with me, carrying the draft over.",
+      "placeholder": "Describe your agent…",
+      "stop": "Stop",
+      "send": "Send"
+    },
+    "avatar": {
+      "title": "Avatar",
+      "readOnly": "Provided with this agent.",
+      "help": "Select the pencil to upload an image or generate a headshot."
+    }
+  },
+  "email": {
+    "loading": "Loading email…",
+    "unavailable": "Hosted email is not available on this deployment.",
+    "missingPrefix": "Missing:",
+    "createIntro": "Give this agent its own email address. People can then write to it directly, and it can reply — with your approval by default.",
+    "ownerCanCreate": "An organization owner can give this agent an address.",
+    "claimFailed": "That address could not be claimed.",
+    "addressPlaceholder": "support",
+    "claiming": "Claiming…",
+    "claimAddress": "Claim address",
+    "availableSuggestions": "Available: {{suggestions}}",
+    "openMailbox": "Open mailbox",
+    "sending": "Sending",
+    "policy": {
+      "approval": {
+        "label": "Approve every send",
+        "detail": "Every message waits for you before it leaves. Recommended."
+      },
+      "auto_reply": {
+        "label": "Replies send automatically",
+        "detail": "Replies within an existing conversation send immediately. Starting a new conversation still waits for you."
+      },
+      "auto": {
+        "label": "Everything sends automatically",
+        "detail": "Every message sends immediately, including messages to people who have never written to this address."
+      }
+    },
+    "sendPolicyHelpPrefix": "Sending also needs the",
+    "sendPolicyHelpSuffix": "tool granted to this agent on the Tools page. Whatever is set here, a message built from anything this agent could reach but its correspondent cannot always waits for you.",
+    "deleteMailbox": "Delete mailbox",
+    "deleteBody": "{{address}} will stop receiving mail and the address is retired permanently — it can never be claimed again, so nobody inherits this agent’s correspondents. The conversation history is kept, read-only.",
+    "deleteTitle": "Delete this mailbox?"
+  },
+  "settings": {
+    "userAgentsTitle": "Agents"
+  },
+  "todos": {
+    "disabledTitle": "To-dos are disabled",
+    "disabledOwner": "Enable to-dos in the agent designer to create reusable checklists.",
+    "disabledMember": "To-dos have not been enabled for this agent.",
+    "title": "To-dos",
+    "loading": "Loading to-dos…",
+    "loadFailed": "To-dos could not be loaded.",
+    "createFailed": "Could not create the to-do.",
+    "updateStepFailed": "Could not update the step.",
+    "cancelFailed": "Could not cancel the to-do.",
+    "startFailed": "Could not start the to-do.",
+    "archiveFailed": "Could not archive the template.",
+    "ownerOnly": "Only organization owners can manage to-do templates.",
+    "ownerAccessTitle": "Owner access required",
+    "instances": {
+      "description": "Reusable checklists and their current progress.",
+      "channelForRun": "Channel to run in",
+      "noChannel": "No available channels",
+      "templateForNewTodo": "Template for the new to-do",
+      "noTemplates": "No active templates",
+      "creating": "Creating…",
+      "newTodo": "New to-do",
+      "noTemplatesAvailable": "Create or activate a template before starting a to-do.",
+      "empty": "No to-dos yet.",
+      "open": "In progress",
+      "recent": "Recent",
+      "runNow": "Run now",
+      "cancelTodo": "Cancel to-do",
+      "openThread": "Open thread",
+      "stepsFor": "Steps for {{name}}",
+      "progress": "{{done}}/{{total}} done · {{date}}",
+      "changedByAgent": "the agent",
+      "changedByPerson": "a person",
+      "notChangedYet": "not changed yet",
+      "stepStatusLabel": "Status for step {{number}}: {{title}}"
+    },
+    "templates": {
+      "title": "Templates",
+      "description": "Reusable checklists this agent can work through.",
+      "new": "New template",
+      "emptyOwner": "No templates yet. Create one to give this agent a reusable checklist.",
+      "emptyMember": "No templates are available.",
+      "loadFailed": "Templates could not be loaded.",
+      "loading": "Loading templates…",
+      "proposedByAgent": "proposed by the agent",
+      "rejected": "rejected",
+      "awaitingApproval": "awaiting approval",
+      "stepCount_one": "{{count}} step",
+      "stepCount_other": "{{count}} steps",
+      "stepCount_few": "{{count}} steps",
+      "stepsFor": "Steps for {{name}}",
+      "edit": "Edit",
+      "archive": "Archive",
+      "stepCount": "{{count}} steps"
+    },
+    "editor": {
+      "editTitle": "Edit template",
+      "newTitle": "New template",
+      "stepCount": "{{count}} / {{max}} steps",
+      "counter": "{{length}} / {{max}}",
+      "name": "Name",
+      "description": "Description",
+      "orderedSteps": "Ordered steps",
+      "addStep": "Add step",
+      "step": "Step {{number}}",
+      "moveStepUp": "Move step {{number}} up",
+      "moveStepDown": "Move step {{number}} down",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "remove": "Remove",
+      "title": "Title",
+      "instructions": "Instructions",
+      "cancel": "Cancel",
+      "saving": "Saving…",
+      "save": "Save template",
+      "create": "Create template"
+    },
+    "status": {
+      "open": "Open",
+      "running": "In progress",
+      "completed": "Completed",
+      "cancelled": "Canceled"
+    },
+    "stepStatus": {
+      "pending": "Pending",
+      "running": "In progress",
+      "completed": "Completed",
+      "failed": "Failed",
+      "skipped": "Skipped"
+    },
+    "templateStatus": {
+      "active": "Active",
+      "draft": "Draft",
+      "archived": "Archived"
+    },
+    "repeatSchedule": "Repeat on a schedule",
+    "scheduleNeedsRepair": "Schedule needs repair · {{status}}",
+    "scheduleRepeats": "Repeats on {{name}} · {{status}}",
+    "schedule": "its schedule",
+    "scheduleCreateFailed": "Could not create schedule.",
+    "scheduleChannel": "Channel",
+    "scheduleEveryHours": "Every (hours)",
+    "scheduling": "Scheduling…"
   }
 }

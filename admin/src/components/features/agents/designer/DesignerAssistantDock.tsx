@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useDesignerAssistantPanel } from './DesignerAssistantPanelContext'
 
 /**
@@ -7,6 +8,7 @@ import { useDesignerAssistantPanel } from './DesignerAssistantPanelContext'
  * the person moves around the designer.
  */
 export const DesignerAssistantDock = () => {
+  const { t } = useTranslation('agents')
   const panel = useDesignerAssistantPanel()
   const [open, setOpen] = useState(true)
 
@@ -27,11 +29,11 @@ export const DesignerAssistantDock = () => {
           onClick={() => setOpen(true)}
           type="button"
         >
-          Open Design Assistant
+          {t('designer.openAssistant')}
         </button>
       ) : null}
       <aside
-        aria-label="Design Assistant"
+        aria-label={t('designer.assistant')}
         aria-hidden={!open}
         className={[
           'w-full overflow-hidden border-t border-[color:var(--sep)] bg-[color:var(--sb)]',

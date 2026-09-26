@@ -183,6 +183,7 @@ const TriggerRow = ({
 
 export const AgentTriggerPanel = ({ agent, title }: AgentTriggerPanelProps) => {
   const { t } = useTranslation('agents')
+  useTranslation('triggers')
   const sectionTitle = title ?? t('triggers.title')
   const navigate = useNavigate()
   const isOwner = useIsOwner()
