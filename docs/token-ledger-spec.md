@@ -194,6 +194,9 @@ All endpoint paths include the `/api/` prefix per [hosted-app-architecture.md](.
   - ingest one or more token usage events
 - `GET /api/ledger/tokens/summary`
   - filters: `organizationId`, `projectId`, `teamId`, `channelId`, `agentId`, `actorId`, `provider`, `model`, `from`, `to`, `groupBy`
+  - counts model-service tokens no price covers (`totalUnpricedTokens`, and
+    `unpricedTokens` per group) as the usage read does, so Telemetry shows a
+    wholly unpriced group as "No price" rather than $0.00
 - `GET /api/ledger/tokens/events`
   - raw event stream with deterministic pagination
 - `GET /api/ledger/tokens/pricing`
