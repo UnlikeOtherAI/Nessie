@@ -263,5 +263,296 @@
     "editWarning": "Beim Speichern wird der Maschinenzugriff von {{author}} pausiert, bis die Person ihn erneut bestätigt.",
     "savedPaused": "Gespeichert. Der Maschinenzugriff von {{author}} ist bis zur erneuten Bestätigung pausiert; laufende Tickets warten darauf.",
     "savedLive": "Gespeichert. Der Maschinenzugriff bleibt aktiv: Ein niedrigeres Limit braucht keine neue Bestätigung."
+  },
+  "ticket": {
+    "board": "Board",
+    "noBoard": "Das Projekt dieses Kanals hat noch kein Board",
+    "startWorkHint": "Eine Person mit Bearbeitungsrechten startet die Arbeit, indem sie ein Ticket in eine dieser Spalten verschiebt. Verschiebungen durch Agenten, API-Tokens oder verbundene Boards starten sie nie.",
+    "startWorkTitle": "Arbeit starten, wenn ein Ticket hierher verschoben wird",
+    "endsWorkCannotStart": "Beendet die Arbeit und kann sie deshalb nicht starten",
+    "noStartColumn": "Keine Startspalte ausgewählt: Dieser Trigger verfolgt nur Arbeit und startet keine.",
+    "assignSwitch": "Ticket beim Arbeitsbeginn dem Agenten zuweisen",
+    "assignDescription": "Ein nicht zugewiesenes Ticket beim Arbeitsbeginn dem Agenten zuweisen",
+    "wakeHint": "Nur solange die Arbeit läuft, und nur bei Änderungen durch eine Person mit Board-Bearbeitungsrechten.",
+    "wakeTitle": "Agenten auslösen bei",
+    "sourceEventsDescription": "Änderungen direkt im verbundenen Board starten oder setzen Arbeit nie fort. Aktiviert können sie laufende Arbeit auslösen; ihr Text wird dem Agenten als nicht vertrauenswürdig markiert.",
+    "sourceEvents": "Auch bei eigenen Änderungen eines verbundenen Boards auslösen",
+    "mirroredBoards": "Dieses Board spiegelt {{providers}}. Ein dort verschobenes Ticket startet hier keine Arbeit; das kann nur eine Person mit einem Verschieben auf diesem Board.",
+    "endWorkHint": "Die Plattform beendet die Arbeit gleichzeitig mit dem Verschieben, unabhängig davon, wer es ausgeführt hat.",
+    "endWorkTitle": "Arbeit beenden, wenn ein Ticket hierher verschoben wird",
+    "anyTodoColumn": "Beliebige To-do-Spalte",
+    "anyDoneColumn": "Beliebige Erledigt-Spalte",
+    "limitsTitle": "Limits",
+    "wakesPerTicket": "Aufrufe pro Ticket",
+    "startsPerDay": "Gestartete Tickets pro Tag",
+    "limitsHelp": "Sind die Aufrufe eines Tickets aufgebraucht, endet die Arbeit. Eine Person startet sie neu, indem sie das Ticket aus einer Startspalte heraus und wieder hinein verschiebt.",
+    "waitingMachineHours": "Wartezeit auf einen Offline-Rechner (Stunden)",
+    "waitingMachineHelp": "Arbeit pausiert, wenn ihr Rechner offline ist, bis er sich wieder verbindet. Danach wird sie für einen anderen Rechner mit passendem Zugriff eingereiht, wo eine neue Codingsitzung beginnt.",
+    "quietWakeHint": "Sicherheitsnetz für Arbeit, die sonst nichts auslöst: etwa wenn CI fertig ist, nachdem der Agent vergessen hat, eine Erinnerung einzurichten.",
+    "quietWakeTitle": "Stille Auslösung",
+    "quietWakeSwitch": "Agenten auslösen, wenn die Arbeit stillsteht",
+    "quietMinutes": "Minuten ohne Aktivität",
+    "quietWakeOnHelp": "Laufende Arbeit ohne Erinnerung, offene Frage oder Auslösung wird nach dieser Zeit überprüft. Jede stille Auslösung zählt zum Ticketlimit.",
+    "quietWakeOffHelp": "Aus: Arbeit, nach der der Agent nicht mehr sieht, wartet auf eine Änderung durch eine Person.",
+    "categories": {
+      "todo": "To do",
+      "in_progress": "In Bearbeitung",
+      "review": "Prüfung",
+      "done": "Erledigt"
+    },
+    "followKinds": {
+      "comment": "Ein Kommentar",
+      "description": "Eine bearbeitete Beschreibung",
+      "moved": "Ein Wechsel in eine andere Spalte",
+      "thread_message": "Eine Nachricht im Arbeits-Thread",
+      "document": "Eine Änderung an einem zugehörigen Dokument",
+      "priority": "Eine geänderte Priorität",
+      "labels": "Geänderte Labels",
+      "assignee": "Eine geänderte Zuweisung"
+    },
+    "instructions": {
+      "hint": "Bei jeder Auslösung wird zuerst der erste Abschnitt angezeigt, danach der zum Auslöser passende.",
+      "title": "Anweisungen",
+      "moreSections": "Weitere Abschnitte",
+      "fillExamples": "Leere Abschnitte mit dem Beispiel ausfüllen",
+      "labels": {
+        "general": "Bei jeder Auslösung",
+        "onPickup": "Wenn die Arbeit beginnt",
+        "onTicketChanged": "Wenn sich das Ticket ändert",
+        "onReminder": "Wenn eine Erinnerung ausgelöst wird",
+        "onSessionTurnEnded": "Wenn eine Codingsitzung einen Zug beendet",
+        "onQueued": "Wenn das Ticket wartet"
+      },
+      "hints": {
+        "general": "Was der Agent bei jedem Ticket tut. Wird bei jeder Auslösung zuerst angezeigt.",
+        "onPickup": "Wird ergänzt, wenn eine Person die Arbeit an einem Ticket startet.",
+        "onTicketChanged": "Wird bei einem Kommentar, einer Bearbeitung, einer Verschiebung oder einer Nachricht im Arbeits-Thread ergänzt.",
+        "onReminder": "Wird ergänzt, wenn eine Erinnerung des Agenten ausgelöst wird oder weil nichts anderes geplant war.",
+        "onSessionTurnEnded": "Wird ergänzt, wenn eine Codingsitzung am Ticket einen Zug beendet.",
+        "onQueued": "Wird ergänzt, wenn das Ticket warten muss."
+      },
+      "examples": {
+        "general": "Lies das Ticket, seine Kommentare und Dokumente. Halte das Ticket mit kurzen Kommentaren aktuell.",
+        "onPickup": "Kommentiere einen Plan im Ticket. Wenn etwas unklar ist, frage in einem Kommentar nach und warte auf eine Antwort.",
+        "onTicketChanged": "Lies, was sich geändert hat. Wenn sich dadurch der Plan ändert, erkläre es in einem Kommentar."
+      }
+    },
+    "errors": {
+      "board": "Wähle das Board, dessen Tickets dieser Trigger bearbeitet.",
+      "instructions": "Beschreibe, was der Agent mit jedem Ticket tun soll; die Anweisung erscheint bei jeder Auslösung zuerst.",
+      "limits": "Jedes Limit muss eine ganze Zahl von 1 bis {{max}} sein.",
+      "quietWake": "Die stille Auslösung muss ausgeschaltet sein oder eine ganze Minutenzahl zwischen {{min}} und {{max}} sein.",
+      "waitingMachine": "Die Wartezeit auf einen Offline-Rechner muss eine ganze Stundenzahl zwischen {{min}} und {{max}} sein."
+    },
+    "facts": {
+      "configNeedsAttention": "Die Konfiguration dieses Triggers muss überprüft werden.",
+      "removedColumn": "eine entfernte Spalte",
+      "startsWork": "Startet die Arbeit",
+      "starts": "Wenn eine Person ein Ticket nach {{columns}} verschiebt",
+      "startsAndAssigns": "Wenn eine Person ein Ticket nach {{columns}} verschiebt; ohne Zuweisung erhält es der Agent",
+      "neverStarts": "Nie: Dieser Trigger verfolgt nur Arbeit",
+      "wakesOn": "Löst aus bei",
+      "nothing": "nichts",
+      "connectedBoard": "Verbundenes Board",
+      "connectedBoardWake": "Auch eigene Änderungen lösen laufende Arbeit aus und sind als nicht vertrauenswürdig markiert",
+      "endsWork": "Beendet die Arbeit",
+      "ends": "Wenn ein Ticket nach {{columns}} verschoben wird",
+      "never": "Nie",
+      "offlineMachine": "Offline-Rechner",
+      "waitingOneHour": "Die Arbeit wartet {{count}} Stunde auf die Verbindung ihres Rechners und wechselt dann zu einem anderen",
+      "waitingHours": "Die Arbeit wartet {{count}} Stunden auf die Verbindung ihres Rechners und wechselt dann zu einem anderen",
+      "off": "Aus",
+      "quietAfter": "Nach {{count}} Minuten ohne Planung — keine Erinnerung oder offene Frage",
+      "unavailableBoard": "Boardname nicht verfügbar"
+    },
+    "delivery": {
+      "skipped": {
+        "agent_origin": "Von einem Agenten verschoben; eine Person mit Board-Zugriff kann die Arbeit starten.",
+        "token_origin": "Über einen API-Schlüssel geändert; eine Person mit Board-Zugriff kann die Arbeit starten.",
+        "source_origin": "Auf dem verbundenen Board geändert; eine Person mit Board-Zugriff kann die Arbeit starten.",
+        "system_origin": "Von Nessie selbst geändert, daher wurde die Arbeit nicht gestartet.",
+        "not_board_editor": "Von einer Person ohne Board-Bearbeitungsrechte geändert, daher wurde die Arbeit nicht gestartet.",
+        "own_agent_event": "Der Agent hat sein eigenes Ticket verschoben und wurde deshalb nicht ausgelöst.",
+        "already_in_pickup_column": "Das Ticket befand sich bereits in einer Startspalte; der Wechsel startete nichts.",
+        "priority_while_queued": "Das Ticket wartet in der Warteschlange; die neue Priorität sortiert sie nur neu.",
+        "config_invalid": "Die Triggerkonfiguration nennt kein Board oder kann nicht mehr gelesen werden.",
+        "no_longer_applies": "Beim erneuten Versuch startete oder weckte es keine Arbeit mehr.",
+        "limit_wakes": "Das Ticket hat alle erlaubten Auslösungen genutzt; die Arbeit wurde gestoppt. Zum Fortsetzen aus einer Startspalte heraus und wieder hinein verschieben.",
+        "limit_starts": "Dieser Trigger hat heute bereits so viele Tickets wie erlaubt gestartet. Später erneut versuchen, indem das Ticket aus einer Startspalte heraus und zurück verschoben wird.",
+        "left_pickup_column": "Das Ticket hatte die Startspalte bereits verlassen; die Arbeit begann oder lief nicht weiter.",
+        "work_ended": "Die Arbeit dieses Tickets ist beendet; die Nachricht löste nichts aus. Zum Neustart in eine Startspalte verschieben.",
+        "not_followed": "Dieser Trigger liest keine Nachrichten im Arbeits-Thread. Stattdessen das Ticket kommentieren.",
+        "trigger_disabled": "Der Trigger dieses Tickets ist ausgeschaltet; die Nachricht löste nichts aus.",
+        "trigger_failed": "Der Trigger konnte keine Arbeit starten und wurde ausgeschaltet. Der Eigentümer kann den Grund auf der Triggers-Seite beheben.",
+        "machine_offline": "Der Rechner für dieses Ticket ist offline; der Agent wurde nicht ausgelöst. Nach der Verbindung geht es weiter.",
+        "limit_hours": "Die Arbeit hat alle erlaubten Maschinenstunden verbraucht und wurde gestoppt. Zum Fortsetzen aus einer Startspalte heraus und zurück verschieben.",
+        "limit_cost": "Die Arbeit hat ihr Maschinenzugriffsbudget ausgeschöpft und wurde gestoppt. Zum Fortsetzen aus einer Startspalte heraus und zurück verschieben."
+      },
+      "reentry": {
+        "agent_origin": "Von einem Agenten zurückverschoben; die Arbeit wurde nicht fortgesetzt. Eine Person mit Board-Zugriff kann sie fortsetzen.",
+        "token_origin": "Über einen API-Schlüssel zurückverschoben; die Arbeit wurde nicht fortgesetzt. Eine Person mit Board-Zugriff kann sie fortsetzen.",
+        "source_origin": "Auf dem verbundenen Board zurückverschoben; die Arbeit wurde nicht fortgesetzt. Eine Person mit Board-Zugriff kann sie fortsetzen.",
+        "system_origin": "Von Nessie selbst zurückverschoben; die Arbeit wurde nicht fortgesetzt.",
+        "not_board_editor": "Von einer Person ohne Board-Bearbeitungsrechte zurückverschoben; die Arbeit wurde nicht fortgesetzt."
+      },
+      "wakeReasons": {
+        "pickup": "Arbeit gestartet",
+        "dequeued": "an der Reihe",
+        "queued": "eingereiht",
+        "ticket_commented": "ein Kommentar",
+        "ticket_description_changed": "eine bearbeitete Beschreibung",
+        "ticket_priority_changed": "eine geänderte Priorität",
+        "ticket_labels_changed": "geänderte Labels",
+        "ticket_assignee_changed": "eine geänderte Zuweisung",
+        "ticket_moved": "eine Verschiebung",
+        "thread_message": "eine Nachricht im Arbeits-Thread",
+        "document_changed": "ein bearbeitetes Dokument",
+        "session_turn_ended": "eine Codingsitzung beendete einen Zug",
+        "session_interrupted": "eine Codingsitzung wurde unterbrochen",
+        "session_failed": "eine Codingsitzung schlug fehl",
+        "session_closed": "eine Codingsitzung wurde geschlossen",
+        "reminder": "eine Erinnerung",
+        "quiet": "nichts Weiteres war geplant",
+        "machine_back_online": "der Rechner ist wieder online"
+      },
+      "machineRefusal": {
+        "policy_not_live": "Ohne Rechner ausgeführt: Der Maschinenzugriff für diesen Trigger ist nicht mehr aktiv.",
+        "terms_changed": "Ohne Rechner ausgeführt: Der Trigger oder die geprüfte Maschineneinrichtung wurde geändert.",
+        "author_unavailable": "Ohne Rechner ausgeführt: Der Eigentümer kann nicht als weiterhin berechtigt bestätigt werden.",
+        "machine_unavailable": "Ohne Rechner ausgeführt: Der Rechner ist offline oder bietet keine Coding-Tools mehr.",
+        "channel_unavailable": "Ohne Rechner ausgeführt: Der Arbeits-Thread liegt nicht mehr in einem öffentlichen Projektkanal, auf den der Agent zugreifen kann.",
+        "not_this_work": "Ohne Rechner ausgeführt: Der Lauf beantwortete nicht den Aufruf dieses Tickets.",
+        "limit_reached": "Ohne Rechner ausgeführt: Die Ticketarbeit hat eines ihrer Limits erreicht.",
+        "ticket_not_in_flow": "Ohne Rechner ausgeführt: Das Ticket ist nicht mehr auf dem Board des Triggers oder beendet seine Arbeit in der Spalte.",
+        "bind_failed": "Ohne Rechner ausgeführt: Der Rechner war in diesem Durchlauf nicht erreichbar."
+      },
+      "sessionSkip": {
+        "waiting_for_input": "Der Zug der Codingsitzung endete, aber der Agent hatte das Ticket bereits gelesen, die Sitzung war beendet oder die Arbeit inaktiv.",
+        "interrupted": "Die Codingsitzung wurde unterbrochen, war aber bereits beendet oder hatte das Ticket verlassen, oder die Arbeit war inaktiv.",
+        "failed": "Die Codingsitzung schlug fehl, war aber bereits beendet oder hatte das Ticket verlassen, oder die Arbeit war inaktiv.",
+        "closed": "Die Codingsitzung wurde geschlossen, hatte sich selbst beendet, die Arbeit war auf einen anderen Rechner gewechselt oder inaktiv."
+      },
+      "pickup": "Arbeit am Ticket gestartet.",
+      "reentryWake": "Das Ticket kehrte in eine Startspalte zurück; die Arbeit wurde fortgesetzt.",
+      "end": "Das Ticket wechselte in eine Endspalte; die Arbeit endete und der Agent wurde informiert.",
+      "follow": "Agent ausgelöst: {{reason}}{{untrusted}}.",
+      "aChange": "eine Änderung",
+      "untrusted": ", als nicht vertrauenswürdig markiert"
+    }
+  },
+  "document": {
+    "space": "Bereich",
+    "noSpace": "Das Projekt dieses Kanals hat noch keinen Dokumentbereich",
+    "spaceAudienceHelp": "Alle Personen, die den Kanal lesen können, müssen auch den überwachten Bereich lesen können. Daher sind nur projekt- oder organisationsweite Bereiche auswählbar.",
+    "folder": "Ordner",
+    "wholeSpace": "Der gesamte Bereich",
+    "folderHelp": "Nur Seiten in diesem Ordner und seinen Unterordnern.",
+    "pages": "Seiten",
+    "everyPageFolder": "Jede Seite im Ordner",
+    "everyPageSpace": "Jede Seite im Bereich",
+    "unlistedPage": "Eine hier nicht aufgeführte Seite",
+    "pagesHelp": "Leer lassen, um alle Seiten zu überwachen. Höchstens {{max}}; für mehr Seiten den Ordner überwachen.",
+    "watchLabel": "Label „{{label}}“ überwachen",
+    "labels": "Labels",
+    "anyLabel": "Beliebiges Label",
+    "labelsHelp": "Nur Seiten mit mindestens einem dieser Labels.",
+    "spreadsheetHint": "Ein Tabellenblatt löst nichts aus: Änderungen werden laufend zellenweise gespeichert.",
+    "wakeTitle": "Agenten auslösen bei",
+    "kinds": {
+      "document": {
+        "label": "Dokumente",
+        "description": "Rich-Text-Seiten in Nessie"
+      },
+      "file": {
+        "label": "Dateien",
+        "description": "Markdown und andere hochgeladene Dateien"
+      },
+      "both": "Dokumente und Dateien"
+    },
+    "fireOnLabel": "Auslösen bei",
+    "fireOn": {
+      "save": "Jeder Speicherung",
+      "publish": "Veröffentlichung"
+    },
+    "fireOnHint": {
+      "save": "Jede gespeicherte Version löst den Agenten aus. Speichern ist hier bewusst, da Dokumente nicht live gemeinsam bearbeitet werden.",
+      "publish": "Nur eine neu veröffentlichte Version löst ihn aus; das Speichern eines Entwurfs nicht."
+    },
+    "includeAgentEdits": "Auch bei Speicherungen anderer Agenten auslösen",
+    "includeAgentEditsHelp": "Eigene Speicherungen lösen nichts aus, damit der Agent keine Schleife mit seinen Änderungen bildet.",
+    "quietWindow": "Ruhefenster (Sekunden)",
+    "quietHelp": "{{window}} nach dem ersten Speichern. Jede Speicherung darin löst den Agenten einmal mit der gesamten Änderung aus.",
+    "instructions": "Anweisungen",
+    "instructionsExample": "Lies mit kb_page_diff, was sich geändert hat. Wenn sich dadurch eine Teamvereinbarung ändert, erkläre es im Dokument-Thread und schlage eine Aktualisierung vor.",
+    "instructionsHelp": "Was der Agent bei einer Änderung an einem überwachten Dokument tun soll. Diese Anweisung erscheint bei jedem Aufruf; der Agent liest die Änderung selbst, der Dokumentinhalt wird nicht mitgegeben.",
+    "duration": {
+      "seconds": "{{count}} s",
+      "minutes": "{{count}} Min.",
+      "hours": "{{count}} Std."
+    },
+    "scope": {
+      "pageOne": "{{count}} ausgewählte Seite",
+      "pageMany": "{{count}} ausgewählte Seiten",
+      "folder": "{{kinds}} eines Ordners",
+      "space": "{{kinds}} eines Bereichs"
+    },
+    "summary": {
+      "labels": " mit Labels {{labels}}",
+      "review": "Prüft Änderungen an {{scope}} nach {{action}}, sobald {{quiet}} Ruhe eingetreten ist.",
+      "reviewWithLabels": "Prüft Änderungen an {{scope}}{{labels}} nach {{action}}, sobald {{quiet}} Ruhe eingetreten ist."
+    },
+    "delivery": {
+      "version": "v{{version}}",
+      "versionRange": "v{{from}} → v{{to}}",
+      "coalesced": " ({{count}} Speicherungen)",
+      "ticketWork": "Die Ticketarbeit wurde geweckt, um {{versions}}{{saves}} zu prüfen.",
+      "agentReview": "Der Agent wurde geweckt, um {{versions}}{{saves}} im Dokument-Thread zu prüfen.",
+      "skipped": {
+        "agent_edits_only": "Nur Agenten haben das Dokument gespeichert; niemand wurde ausgelöst.",
+        "out_of_scope": "Das Dokument verließ den überwachten Bereich vor Ende des Ruhefensters; niemand wurde ausgelöst.",
+        "page_gone": "Das Dokument wurde vor Ende des Ruhefensters gelöscht; niemand wurde ausgelöst.",
+        "access_lost": "Der Agent verlor den Zugriff auf den Bereich oder dieser ist für den Kanal zu eingeschränkt; der Trigger wurde pausiert.",
+        "page_not_readable": "Der Agent kann dieses Dokument nicht lesen; es wurde nicht geprüft. Der Rest wird weiter überwacht.",
+        "wake_limit": "Das Dokument hat sein Tageslimit erreicht; die nächste Prüfung umfasst diese und alle folgenden Änderungen.",
+        "config_invalid": "Die Triggerkonfiguration kann nicht mehr gelesen werden und passt daher auf nichts.",
+        "no_longer_applies": "Beim erneuten Versuch löste die Änderung nichts mehr aus."
+      }
+    },
+    "facts": {
+      "configNeedsAttention": "Die Konfiguration dieses Triggers muss überprüft werden.",
+      "watches": "Überwacht",
+      "unreadablePage": "eine nicht aufrufbare Seite",
+      "removedPage": "eine entfernte Seite",
+      "unreadableSpace": "Ein nicht aufrufbarer Bereich",
+      "labelFilter": "Nur Seiten mit Labels {{labels}}",
+      "watchSummary": "{{kinds}}; keine Tabellenblätter",
+      "wakesAgent": "Löst den Agenten aus",
+      "wakeSummary": "{{window}} nach der ersten {{action}}, einmal für jede Änderung in diesem Zeitraum",
+      "agentEdits": "Agentenänderungen",
+      "otherAgentEdits": "Speicherungen anderer Agenten lösen ihn aus, eigene nicht",
+      "peopleEdits": "Nur Speicherungen von Personen lösen ihn aus"
+    },
+    "errors": {
+      "kinds": "Wähle aus, was den Agenten auslöst: Dokumente, Dateien oder beides.",
+      "pageLimit": "Wähle höchstens {{max}} Seiten oder überwache ihren Ordner.",
+      "labelLimit": "Wähle höchstens {{max}} Labels.",
+      "quietWindow": "Das Ruhefenster muss eine ganze Sekundenzahl zwischen {{min}} und {{max}} sein.",
+      "instructions": "Beschreibe, was der Agent mit einem geänderten Dokument tut; die Anweisung erscheint bei jedem Aufruf."
+    },
+    "spaceRestriction": {
+      "restricted": "enthält vertrauliche Dokumente",
+      "agentOwned": "ist der eigene Bereich eines Agenten",
+      "visibility": "ist nur für {{audience}} lesbar"
+    },
+    "visibility": {
+      "owner": "Eigentümer",
+      "project": "Projektmitglieder",
+      "organization": "Organisationsmitglieder",
+      "private": "Eigentümer"
+    },
+    "action": {
+      "save": "Speichern",
+      "publish": "Veröffentlichen"
+    }
   }
 }

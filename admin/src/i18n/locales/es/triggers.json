@@ -263,5 +263,296 @@
     "editWarning": "Al guardar se pausa el acceso a las máquinas de {{author}} hasta que vuelva a confirmarlo.",
     "savedPaused": "Guardado. El acceso a las máquinas de {{author}} está en pausa hasta que lo confirme de nuevo; las tareas en curso esperan.",
     "savedLive": "Guardado. El acceso a las máquinas sigue activo: reducir un límite no requiere otra confirmación."
+  },
+  "ticket": {
+    "board": "Tablero",
+    "noBoard": "El proyecto de este canal aún no tiene tablero",
+    "startWorkHint": "Una persona con permiso para editar el tablero inicia el trabajo al mover un ticket a una de estas columnas. Los movimientos de un agente, un token de API o un tablero conectado nunca lo inician.",
+    "startWorkTitle": "Iniciar el trabajo cuando un ticket entre en",
+    "endsWorkCannotStart": "Finaliza el trabajo, así que no puede iniciarlo",
+    "noStartColumn": "No se ha elegido ninguna columna inicial: este activador solo sigue el trabajo, no inicia ninguno.",
+    "assignSwitch": "Asignar el ticket al agente cuando empiece el trabajo",
+    "assignDescription": "Asignar al agente los tickets sin asignar cuando empiece el trabajo",
+    "wakeHint": "Solo mientras el trabajo esté activo y ante cambios de una persona con permiso para editar el tablero.",
+    "wakeTitle": "Activar al agente cuando",
+    "sourceEventsDescription": "Los cambios hechos en el tablero conectado nunca inician ni reanudan el trabajo. Si se activa esta opción, pueden despertar trabajo que ya esté en curso; su texto se marca como no confiable para el agente.",
+    "sourceEvents": "Activar también con cambios propios del tablero conectado",
+    "mirroredBoards": "Este tablero refleja {{providers}}. Mover allí un ticket nunca inicia el trabajo aquí; solo puede hacerlo una persona al moverlo en este tablero.",
+    "endWorkHint": "La plataforma finaliza el trabajo al mismo tiempo que se mueve el ticket, lo haya movido quien lo haya movido.",
+    "endWorkTitle": "Finalizar el trabajo cuando un ticket entre en",
+    "anyTodoColumn": "Cualquier columna Por hacer",
+    "anyDoneColumn": "Cualquier columna Hecho",
+    "limitsTitle": "Límites",
+    "wakesPerTicket": "Activaciones por ticket",
+    "startsPerDay": "Tickets iniciados al día",
+    "limitsHelp": "Cuando se agoten las activaciones de un ticket, el trabajo se detiene. Una persona puede reiniciarlo al sacar el ticket de una columna inicial y volverlo a colocar.",
+    "waitingMachineHours": "Esperar a una máquina sin conexión (horas)",
+    "waitingMachineHelp": "El trabajo cuya máquina se desconecta se pausa hasta que vuelva a conectarse. Tras este plazo se pone en cola para otra máquina autorizada, donde empieza una nueva sesión de programación.",
+    "quietWakeHint": "Una red de seguridad para el trabajo que no activaría nada más: por ejemplo, cuando termina CI y el agente olvidó crear un recordatorio.",
+    "quietWakeTitle": "Activación silenciosa",
+    "quietWakeSwitch": "Activar al agente cuando el trabajo quede inactivo",
+    "quietMinutes": "Minutos de inactividad",
+    "quietWakeOnHelp": "El trabajo activo sin recordatorio, pregunta pendiente ni otra activación se revisa tras este plazo. Cada activación silenciosa cuenta para el límite del ticket.",
+    "quietWakeOffHelp": "Desactivado: el trabajo que el agente olvida revisar espera hasta que una persona cambie el ticket.",
+    "categories": {
+      "todo": "Por hacer",
+      "in_progress": "En curso",
+      "review": "Revisión",
+      "done": "Hecho"
+    },
+    "followKinds": {
+      "comment": "Un comentario",
+      "description": "Una descripción editada",
+      "moved": "Un movimiento a otra columna",
+      "thread_message": "Un mensaje en su hilo de trabajo",
+      "document": "Un cambio en uno de sus documentos",
+      "priority": "Un cambio de prioridad",
+      "labels": "Etiquetas cambiadas",
+      "assignee": "Un cambio de asignatario"
+    },
+    "instructions": {
+      "hint": "Cada activación muestra primero la primera sección y después la que corresponde al motivo.",
+      "title": "Instrucciones",
+      "moreSections": "Más secciones",
+      "fillExamples": "Rellenar las secciones vacías con el ejemplo",
+      "labels": {
+        "general": "En cada activación",
+        "onPickup": "Al empezar el trabajo",
+        "onTicketChanged": "Cuando cambie el ticket",
+        "onReminder": "Cuando se active un recordatorio",
+        "onSessionTurnEnded": "Cuando una sesión de programación termine un turno",
+        "onQueued": "Cuando el ticket esté en espera"
+      },
+      "hints": {
+        "general": "Qué hace el agente con cada ticket. Se muestra primero en cada activación.",
+        "onPickup": "Se añade cuando una persona empieza a trabajar en un ticket.",
+        "onTicketChanged": "Se añade por un comentario, una edición, un movimiento o un mensaje en el hilo de trabajo.",
+        "onReminder": "Se añade cuando se activa un recordatorio del agente o cuando se despierta porque no había nada más programado.",
+        "onSessionTurnEnded": "Se añade cuando una sesión de programación del ticket termina un turno.",
+        "onQueued": "Se añade cuando el ticket tiene que esperar su turno."
+      },
+      "examples": {
+        "general": "Lee el ticket, sus comentarios y documentos. Mantén el ticket actualizado con comentarios breves.",
+        "onPickup": "Comenta un plan en el ticket. Si algo no está claro, pregunta en un comentario y espera una respuesta.",
+        "onTicketChanged": "Lee qué ha cambiado. Si cambia el plan, explica cómo en un comentario."
+      }
+    },
+    "errors": {
+      "board": "Elige el tablero cuyos tickets gestionará este activador.",
+      "instructions": "Indica qué hace el agente con cada ticket; se muestra primero en cada activación.",
+      "limits": "Cada límite debe ser un número entero entre 1 y {{max}}.",
+      "quietWake": "La activación silenciosa debe estar desactivada o ser un número entero de minutos entre {{min}} y {{max}}.",
+      "waitingMachine": "La espera de una máquina sin conexión debe ser un número entero de horas entre {{min}} y {{max}}."
+    },
+    "facts": {
+      "configNeedsAttention": "Hay que revisar la configuración de este activador.",
+      "removedColumn": "una columna eliminada",
+      "startsWork": "Inicia el trabajo",
+      "starts": "Cuando una persona mueve un ticket a {{columns}}",
+      "startsAndAssigns": "Cuando una persona mueve un ticket a {{columns}}, se asigna al agente si no tiene asignatario",
+      "neverStarts": "Nunca: este activador solo sigue el trabajo",
+      "wakesOn": "Se activa con",
+      "nothing": "nada",
+      "connectedBoard": "Tablero conectado",
+      "connectedBoardWake": "Sus cambios también activan el trabajo en curso y se marcan como no confiables",
+      "endsWork": "Finaliza el trabajo",
+      "ends": "Cuando un ticket entra en {{columns}}",
+      "never": "Nunca",
+      "offlineMachine": "Máquina sin conexión",
+      "waitingOneHour": "El trabajo espera {{count}} hora a que vuelva la máquina y después pasa a otra",
+      "waitingHours": "El trabajo espera {{count}} horas a que vuelva la máquina y después pasa a otra",
+      "off": "Desactivado",
+      "quietAfter": "Tras {{count}} minutos sin nada programado — sin recordatorio ni pregunta pendiente",
+      "unavailableBoard": "Nombre del tablero no disponible"
+    },
+    "delivery": {
+      "skipped": {
+        "agent_origin": "Lo movió un agente; una persona con permiso para editar el tablero puede iniciar el trabajo.",
+        "token_origin": "Se cambió mediante credenciales de API; una persona con permiso para editar el tablero puede iniciar el trabajo.",
+        "source_origin": "Se cambió en el tablero conectado; una persona con permiso para editar el tablero puede iniciar el trabajo.",
+        "system_origin": "Lo cambió Nessie, así que el trabajo no se inició.",
+        "not_board_editor": "Lo cambió alguien sin permiso para editar el tablero, así que el trabajo no se inició.",
+        "own_agent_event": "El agente movió su propio ticket, por lo que no se activó.",
+        "already_in_pickup_column": "El ticket ya estaba en una columna inicial, así que el movimiento no inició nada.",
+        "priority_while_queued": "El ticket está en cola; su nueva prioridad solo reordena la cola.",
+        "config_invalid": "La configuración del activador no indica ningún tablero o ya no se puede leer.",
+        "no_longer_applies": "Cuando se reintentó, ya no podía iniciar ni activar ningún trabajo.",
+        "limit_wakes": "El ticket agotó sus activaciones permitidas y el trabajo se detuvo. Para continuar, sácalo de una columna inicial y vuelve a colocarlo.",
+        "limit_starts": "Este activador ya inició el máximo de tickets permitido hoy. Vuelve a intentarlo más tarde sacando el ticket de una columna inicial y regresándolo.",
+        "left_pickup_column": "El ticket ya había salido de la columna inicial, por lo que el trabajo no empezó ni se reanudó.",
+        "work_ended": "El trabajo de este ticket terminó y el mensaje no activó nada. Para empezar de nuevo, mueve el ticket a una columna inicial.",
+        "not_followed": "Este activador no lee mensajes del hilo de trabajo. Comenta el ticket en su lugar.",
+        "trigger_disabled": "El activador del ticket está desactivado, así que el mensaje no activó nada.",
+        "trigger_failed": "El activador no pudo iniciar el trabajo y se desactivó. Su propietario puede revisar el motivo y corregirlo en la página Activadores.",
+        "machine_offline": "La máquina del ticket está desconectada, así que el agente no se activó. El trabajo continuará cuando vuelva a conectarse.",
+        "limit_hours": "El trabajo agotó las horas permitidas de máquina y se detuvo. Para continuar, saca el ticket de una columna inicial y vuelve a colocarlo.",
+        "limit_cost": "El trabajo agotó el presupuesto de acceso a la máquina y se detuvo. Para continuar, saca el ticket de una columna inicial y vuelve a colocarlo."
+      },
+      "reentry": {
+        "agent_origin": "Lo devolvió un agente, así que el trabajo no se reanudó. Puede reanudarlo una persona con permiso para editar el tablero.",
+        "token_origin": "Lo devolvió mediante credenciales de API, así que el trabajo no se reanudó. Puede reanudarlo una persona con permiso para editar el tablero.",
+        "source_origin": "Lo devolvió en el tablero conectado, así que el trabajo no se reanudó. Puede reanudarlo una persona con permiso para editar el tablero.",
+        "system_origin": "Lo devolvió Nessie, así que el trabajo no se reanudó.",
+        "not_board_editor": "Lo devolvió alguien sin permiso para editar el tablero, así que el trabajo no se reanudó."
+      },
+      "wakeReasons": {
+        "pickup": "trabajo iniciado",
+        "dequeued": "llegó su turno",
+        "queued": "puesto en cola",
+        "ticket_commented": "un comentario",
+        "ticket_description_changed": "una descripción editada",
+        "ticket_priority_changed": "un cambio de prioridad",
+        "ticket_labels_changed": "etiquetas cambiadas",
+        "ticket_assignee_changed": "un cambio de asignatario",
+        "ticket_moved": "un movimiento",
+        "thread_message": "un mensaje en su hilo de trabajo",
+        "document_changed": "un documento editado",
+        "session_turn_ended": "una sesión de programación terminó un turno",
+        "session_interrupted": "una sesión de programación se interrumpió",
+        "session_failed": "una sesión de programación falló",
+        "session_closed": "una sesión de programación se cerró",
+        "reminder": "un recordatorio",
+        "quiet": "no había nada más programado",
+        "machine_back_online": "la máquina volvió a conectarse"
+      },
+      "machineRefusal": {
+        "policy_not_live": "Se ejecutó sin máquina: el acceso a máquinas de este activador ya no está activo.",
+        "terms_changed": "Se ejecutó sin máquina: cambió el activador o la configuración de máquina revisada.",
+        "author_unavailable": "Se ejecutó sin máquina: no se pudo confirmar que su propietario aún pueda proporcionar estas máquinas.",
+        "machine_unavailable": "Se ejecutó sin máquina: la máquina está desconectada o ya no ofrece herramientas de programación.",
+        "channel_unavailable": "Se ejecutó sin máquina: el hilo de trabajo ya no está en un canal público del proyecto al que pueda acceder el agente.",
+        "not_this_work": "Se ejecutó sin máquina: la ejecución no respondía a la activación de este ticket.",
+        "limit_reached": "Se ejecutó sin máquina: el trabajo del ticket alcanzó uno de sus límites.",
+        "ticket_not_in_flow": "Se ejecutó sin máquina: el ticket ya no está en el tablero del activador o está en una columna que finaliza su trabajo.",
+        "bind_failed": "Se ejecutó sin máquina: no se pudo acceder a ella en este turno."
+      },
+      "sessionSkip": {
+        "waiting_for_input": "Terminó el turno de la sesión de programación, pero el agente ya había leído el ticket, la sesión se cerró o el trabajo estaba inactivo.",
+        "interrupted": "La sesión de programación se interrumpió, pero ya se había cerrado o había dejado el ticket, o el trabajo estaba inactivo.",
+        "failed": "La sesión de programación falló, pero ya se había cerrado o había dejado el ticket, o el trabajo estaba inactivo.",
+        "closed": "La sesión de programación se cerró, se había cerrado sola, el trabajo había pasado a otra máquina o estaba inactivo."
+      },
+      "pickup": "Se inició el trabajo en el ticket.",
+      "reentryWake": "El ticket volvió a una columna inicial y se reanudó su trabajo.",
+      "end": "El ticket entró en una columna final; el trabajo terminó y se avisó al agente.",
+      "follow": "Se activó el agente: {{reason}}{{untrusted}}.",
+      "aChange": "un cambio",
+      "untrusted": ", marcado como no confiable"
+    }
+  },
+  "document": {
+    "space": "Espacio",
+    "noSpace": "El proyecto de este canal aún no tiene un espacio de documentos",
+    "spaceAudienceHelp": "Todas las personas que puedan leer el canal también deben poder leer el espacio supervisado. Por eso solo se pueden elegir espacios del proyecto o de la organización.",
+    "folder": "Carpeta",
+    "wholeSpace": "Todo el espacio",
+    "folderHelp": "Solo las páginas de esta carpeta y sus subcarpetas.",
+    "pages": "Páginas",
+    "everyPageFolder": "Todas las páginas de la carpeta",
+    "everyPageSpace": "Todas las páginas del espacio",
+    "unlistedPage": "Página no incluida aquí",
+    "pagesHelp": "Déjalo vacío para supervisar todas las páginas. Máximo {{max}}; para más, supervisa la carpeta.",
+    "watchLabel": "Supervisar la etiqueta “{{label}}”",
+    "labels": "Etiquetas",
+    "anyLabel": "Cualquier etiqueta",
+    "labelsHelp": "Solo páginas que tengan al menos una de estas etiquetas.",
+    "spreadsheetHint": "Una hoja de cálculo nunca lo activa: sus cambios se guardan en celdas en tiempo real.",
+    "wakeTitle": "Activar al agente cuando haya",
+    "kinds": {
+      "document": {
+        "label": "Documentos",
+        "description": "Páginas de texto enriquecido escritas en Nessie"
+      },
+      "file": {
+        "label": "Archivos",
+        "description": "Markdown y otros archivos subidos"
+      },
+      "both": "documentos y archivos"
+    },
+    "fireOnLabel": "Activar al agente con",
+    "fireOn": {
+      "save": "Cada guardado",
+      "publish": "Una publicación"
+    },
+    "fireOnHint": {
+      "save": "Cada versión guardada activa al agente. Guardar aquí es deliberado: los documentos no se editan en directo entre varias personas.",
+      "publish": "Solo lo activa una nueva publicación; guardar un borrador no."
+    },
+    "includeAgentEdits": "Activar también con los guardados de otro agente",
+    "includeAgentEditsHelp": "Sus propios guardados no lo activan, así que no entra en un ciclo con sus cambios.",
+    "quietWindow": "Ventana de calma (segundos)",
+    "quietHelp": "{{window}} después del primer guardado. Cada guardado durante ese periodo activa al agente una vez con todos los cambios.",
+    "instructions": "Instrucciones",
+    "instructionsExample": "Lee los cambios con kb_page_diff. Si cambia lo acordado por el equipo, explica cómo en el hilo del documento y sugiere qué actualizar.",
+    "instructionsHelp": "Qué debe hacer el agente cuando cambia un documento supervisado. Las instrucciones aparecen en cada activación; el agente lee los cambios y el contenido del documento no se incluye en el aviso.",
+    "duration": {
+      "seconds": "{{count}} s",
+      "minutes": "{{count}} min",
+      "hours": "{{count}} h"
+    },
+    "scope": {
+      "pageOne": "{{count}} página seleccionada",
+      "pageMany": "{{count}} páginas seleccionadas",
+      "folder": "{{kinds}} de una carpeta",
+      "space": "{{kinds}} de un espacio"
+    },
+    "summary": {
+      "labels": " con las etiquetas {{labels}}",
+      "review": "Revisa los cambios de {{scope}} después de {{action}}, cuando haya transcurrido un periodo de calma de {{quiet}}.",
+      "reviewWithLabels": "Revisa los cambios de {{scope}}{{labels}} después de {{action}}, cuando haya transcurrido un periodo de calma de {{quiet}}."
+    },
+    "delivery": {
+      "version": "v{{version}}",
+      "versionRange": "v{{from}} → v{{to}}",
+      "coalesced": " ({{count}} guardados)",
+      "ticketWork": "Se activó el trabajo del ticket para revisar {{versions}}{{saves}}.",
+      "agentReview": "Se activó el agente para revisar {{versions}}{{saves}} en el hilo del documento.",
+      "skipped": {
+        "agent_edits_only": "Solo los agentes guardaron este documento, así que no se activó nadie.",
+        "out_of_scope": "El documento salió del ámbito supervisado antes de que terminara la ventana de calma, así que no se activó nadie.",
+        "page_gone": "El documento se eliminó antes de que terminara la ventana de calma, así que no se activó nadie.",
+        "access_lost": "El agente perdió el acceso al espacio o este se volvió demasiado restringido para el canal; el activador se pausó.",
+        "page_not_readable": "El agente no puede leer este documento, así que no se revisó. El resto seguirá supervisándose.",
+        "wake_limit": "El documento alcanzó el límite diario; la próxima revisión incluirá este cambio y todos los siguientes.",
+        "config_invalid": "La configuración del activador ya no se puede leer, así que no coincide con nada.",
+        "no_longer_applies": "Cuando se reintentó, el cambio ya no activó a nadie."
+      }
+    },
+    "facts": {
+      "configNeedsAttention": "Hay que revisar la configuración de este activador.",
+      "watches": "Supervisa",
+      "unreadablePage": "una página que no puedes abrir",
+      "removedPage": "una página eliminada",
+      "unreadableSpace": "Un espacio que no puedes abrir",
+      "labelFilter": "Solo páginas con las etiquetas {{labels}}",
+      "watchSummary": "{{kinds}}; nunca hojas de cálculo",
+      "wakesAgent": "Activa al agente",
+      "wakeSummary": "{{window}} tras el primer {{action}}, una vez por cada cambio durante ese periodo",
+      "agentEdits": "Cambios de agentes",
+      "otherAgentEdits": "Los guardados de otro agente también lo activan; los suyos no",
+      "peopleEdits": "Solo lo activan los guardados de personas"
+    },
+    "errors": {
+      "kinds": "Elige qué activa al agente: documentos, archivos o ambos.",
+      "pageLimit": "Elige como máximo {{max}} páginas o supervisa su carpeta.",
+      "labelLimit": "Elige como máximo {{max}} etiquetas.",
+      "quietWindow": "La ventana de calma debe ser un número entero de segundos entre {{min}} y {{max}}.",
+      "instructions": "Indica qué hace el agente cuando cambia un documento; las instrucciones aparecen en cada activación."
+    },
+    "spaceRestriction": {
+      "restricted": "contiene documentos restringidos",
+      "agentOwned": "es el espacio propio de un agente",
+      "visibility": "solo es legible para {{audience}}"
+    },
+    "visibility": {
+      "owner": "su propietario",
+      "project": "los miembros del proyecto",
+      "organization": "los miembros de la organización",
+      "private": "su propietario"
+    },
+    "action": {
+      "save": "guardado",
+      "publish": "publicación"
+    }
   }
 }
