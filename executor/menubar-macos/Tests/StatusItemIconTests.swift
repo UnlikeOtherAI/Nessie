@@ -106,9 +106,9 @@ final class StatusItemIconTests: XCTestCase {
     ) throws -> Coverage {
         let bitmap = try rasterise(icon, file: file, line: line)
         var strongest = 0.0
-        for y in 0..<bitmap.pixelsHigh {
-            for x in 0..<bitmap.pixelsWide {
-                strongest = max(strongest, Double(bitmap.colorAt(x: x, y: y)?.alphaComponent ?? 0))
+        for row in 0..<bitmap.pixelsHigh {
+            for column in 0..<bitmap.pixelsWide {
+                strongest = max(strongest, Double(bitmap.colorAt(x: column, y: row)?.alphaComponent ?? 0))
             }
         }
         // The ink threshold is a share of this icon's OWN strongest ink, not a
@@ -121,22 +121,22 @@ final class StatusItemIconTests: XCTestCase {
         var alphaTotal = 0.0
         var spanPixels = 0
         var filledPixels = 0
-        for y in 0..<bitmap.pixelsHigh {
+        for row in 0..<bitmap.pixelsHigh {
             var first: Int?
             var last: Int?
-            for x in 0..<bitmap.pixelsWide {
-                let alpha = Double(bitmap.colorAt(x: x, y: y)?.alphaComponent ?? 0)
+            for column in 0..<bitmap.pixelsWide {
+                let alpha = Double(bitmap.colorAt(x: column, y: row)?.alphaComponent ?? 0)
                 if alpha > inkThreshold {
                     inked += 1
                     alphaTotal += alpha
-                    if first == nil { first = x }
-                    last = x
+                    if first == nil { first = column }
+                    last = column
                 }
             }
             guard let first, let last, last > first else { continue }
-            for x in first...last {
+            for column in first...last {
                 spanPixels += 1
-                if Double(bitmap.colorAt(x: x, y: y)?.alphaComponent ?? 0) > inkThreshold {
+                if Double(bitmap.colorAt(x: column, y: row)?.alphaComponent ?? 0) > inkThreshold {
                     filledPixels += 1
                 }
             }
