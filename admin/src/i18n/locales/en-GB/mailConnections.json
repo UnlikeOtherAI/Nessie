@@ -85,7 +85,9 @@
     "noAgents": "There are no agents to give access to yet.",
     "agentAccessLabel": "Let {{name}} use this mailbox",
     "agentAccessHelp": "An agent also needs the mailbox tools switched on in its own tool list. Access here says which mailbox; the tool switch says whether it may use mailboxes at all.",
-    "appSpecificPassword": "App-specific password"
+    "appSpecificPassword": "App-specific password",
+    "legHelp": "Your password is correct and {{direction}} mail works{{hostPart}}. We could not find the {{protocol}} server that {{action}}. Enter it and try again.",
+    "legHostPart": " on {{host}}"
   },
   "panel": {
     "teamTitle": "Shared mailboxes",

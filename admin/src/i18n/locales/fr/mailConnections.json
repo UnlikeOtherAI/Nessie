@@ -85,7 +85,9 @@
     "noAgents": "Aucun agent ne peut encore recevoir cet accès.",
     "agentAccessLabel": "Autoriser {{name}} à utiliser cette boîte",
     "agentAccessHelp": "L’agent doit aussi disposer des outils de messagerie dans sa propre liste. Ici, vous choisissez la boîte ; le réglage de l’outil indique s’il peut utiliser des boîtes en général.",
-    "appSpecificPassword": "Mot de passe spécifique à l’app"
+    "appSpecificPassword": "Mot de passe spécifique à l’app",
+    "legHelp": "Votre mot de passe est correct et le courrier {{direction}} fonctionne{{hostPart}}. Impossible de trouver le serveur {{protocol}} pour {{action}}. Saisissez-le et réessayez.",
+    "legHostPart": " sur {{host}}"
   },
   "panel": {
     "teamTitle": "Boîtes partagées",

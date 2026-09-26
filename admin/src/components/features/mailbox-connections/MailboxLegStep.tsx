@@ -63,9 +63,12 @@ export const MailboxLegStep = ({
           {direction} {t('setup.mailServer').toLowerCase()}
         </h3>
         <p className="text-sm text-[color:var(--tx2)]">
-          Your password is right and {otherDirection} mail is working
-          {working.host ? ` on ${working.host}` : ''}. We could not find the {protocol} server
-          that {does} — enter it and we will try again.
+          {t('setup.legHelp', {
+            action: does,
+            direction: otherDirection,
+            hostPart: working.host ? t('setup.legHostPart', { host: working.host }) : '',
+            protocol,
+          })}
         </p>
       </div>
 
@@ -83,7 +86,7 @@ export const MailboxLegStep = ({
           />
         </label>
         <label className="grid gap-1 text-sm">
-          <span className="text-[color:var(--tx2)">{t('setup.port')}</span>
+          <span className="text-[color:var(--tx2)]">{t('setup.port')}</span>
           <input
             className="admin-input"
             inputMode="numeric"

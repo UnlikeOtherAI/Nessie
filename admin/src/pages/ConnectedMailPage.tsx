@@ -227,12 +227,12 @@ export const ConnectedMailPage = () => {
   const list = (
     <aside className="flex min-h-0 flex-col gap-3 overflow-hidden" data-testid="connected-mail-thread-list">
       <div className="flex flex-wrap items-end gap-2">
-        <label className="grid min-w-48 flex-1 gap-1 text-xs text-[color:var(--tx2)]">Account
+        <label className="grid min-w-48 flex-1 gap-1 text-xs text-[color:var(--tx2)]">{t('mail.mailAccount')}
           <select aria-label={t('mail.mailAccount')} className="admin-input" onChange={(event) => selectAccount(event.target.value)} value={`${source}:${accountId}`}>
             {(accounts.data ?? []).filter((item) => item.canRead).map((item) => <option key={`${item.source}:${item.id}`} value={`${item.source}:${item.id}`}>{item.label} · {item.address}</option>)}
           </select>
         </label>
-        <label className="grid gap-1 text-xs text-[color:var(--tx2)]">Items per page
+        <label className="grid gap-1 text-xs text-[color:var(--tx2)]">{t('mail.itemsPerPage')}
           <select aria-label={t('mail.itemsPerPage')} className="admin-input" onChange={(event) => setState({ pageSize: event.target.value === '25' ? null : event.target.value })} value={String(pageSize)}>
             {PAGE_SIZES.map((size) => <option key={size} value={size}>{size}</option>)}
           </select>

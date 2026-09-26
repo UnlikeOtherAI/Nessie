@@ -484,7 +484,7 @@ export const MailboxConnectionForm = ({ scope, onConnected }: MailboxConnectionF
         onClick={() => setOpen(true)}
         type="button"
       >
-        Connect email
+        {t('setup.connectEmail')}
       </button>
     )
   }

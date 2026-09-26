@@ -85,7 +85,9 @@
     "noAgents": "Non ci sono ancora agenti a cui concedere l’accesso.",
     "agentAccessLabel": "Consenti a {{name}} di usare questa casella",
     "agentAccessHelp": "L’agente deve avere attivi anche gli strumenti email nel proprio elenco. Qui scegli la casella; l’interruttore dello strumento stabilisce se può usare le caselle in generale.",
-    "appSpecificPassword": "Password specifica per l’app"
+    "appSpecificPassword": "Password specifica per l’app",
+    "legHelp": "La password è corretta e la posta {{direction}} funziona{{hostPart}}. Impossibile trovare il server {{protocol}} per {{action}}. Inseriscilo e riprova.",
+    "legHostPart": " su {{host}}"
   },
   "panel": {
     "teamTitle": "Caselle condivise",
