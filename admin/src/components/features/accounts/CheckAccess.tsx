@@ -28,10 +28,16 @@ const OUTCOME: Record<AccessCheckOutcome, { label: string; tone: PillTone }> = {
   warn: { label: 'Note', tone: 'warning' },
 }
 
+/** A step skipped because an earlier one stopped is not "not needed": it has not been checked. */
+const outcomeLabel = (step: AccessCheckStep): string =>
+  step.outcome === 'skip' && step.reason.code === 'after_earlier_steps'
+    ? 'Not checked yet'
+    : OUTCOME[step.outcome].label
+
 const StepRow = ({ step }: { step: AccessCheckStep }) => (
   <li className="grid gap-1 border-t border-[color:var(--sep)] py-3 first:border-t-0">
     <div className="flex flex-wrap items-center gap-2">
-      <Pill size="sm" tone={OUTCOME[step.outcome].tone} uppercase={false}>{OUTCOME[step.outcome].label}</Pill>
+      <Pill size="sm" tone={OUTCOME[step.outcome].tone} uppercase={false}>{outcomeLabel(step)}</Pill>
       <span className="text-sm font-medium text-[color:var(--tx)]">{step.label}</span>
     </div>
     <p className="text-sm text-[color:var(--tx2)]">{step.reason.sentence}</p>
