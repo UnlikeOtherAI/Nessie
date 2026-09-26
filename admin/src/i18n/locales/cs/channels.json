@@ -649,6 +649,31 @@
       "previous": "‹ Předchozí",
       "next": "Další ›",
       "pageNumber": "Stránka {{page}}"
+    },
+    "mailDoorway": {
+      "sendError": "E-mail se nepodařilo odeslat.",
+      "sending": "Odesílání…",
+      "send": "Odeslat",
+      "edit": "Upravit",
+      "selectedForReview": "Vybráno ke kontrole",
+      "emailSelected": "E-mail vybraný ke kontrole",
+      "selectedUnavailable": "Vybrané e-maily už nejsou dostupné.",
+      "noConversations": "Žádné konverzace nejsou dostupné.",
+      "mailboxError": "Tuto schránku se nepodařilo načíst.",
+      "loadingMail": "Načítání pošty…",
+      "selectedConversations": "Vybrané poštovní konverzace",
+      "conversations": "Poštovní konverzace",
+      "chooseConversation": "Otevřít konverzaci v Poště.",
+      "emailUnavailable": "Tento e-mail už není dostupný. Zkontrolujte nastavení schránky.",
+      "accessCheckError": "Přístup k e-mailu se nepodařilo ověřit. Zkuste to znovu.",
+      "draftReady": "Koncept e-mailu je připraven",
+      "emailReview": "E-mail je připraven ke kontrole",
+      "mailReview": "Pošta je připravena ke kontrole",
+      "openMail": "Otevřít poštu",
+      "openSettings": "Otevřít nastavení schránky",
+      "emailLoadError": "E-mail se nepodařilo načíst. Zkuste jej otevřít znovu.",
+      "loadingEmail": "Načítání e-mailu…",
+      "fullMail": "Otevřít celou poštu"
     }
   }
 }

@@ -649,6 +649,31 @@
       "previous": "‹ Previous",
       "next": "Next ›",
       "pageNumber": "Page {{page}}"
+    },
+    "mailDoorway": {
+      "sendError": "Could not send this email.",
+      "sending": "Sending…",
+      "send": "Send",
+      "edit": "Edit",
+      "selectedForReview": "Selected for review",
+      "emailSelected": "Email selected for review",
+      "selectedUnavailable": "The selected emails are no longer available.",
+      "noConversations": "No conversations are available.",
+      "mailboxError": "Could not load this mailbox.",
+      "loadingMail": "Loading mail…",
+      "selectedConversations": "Selected mail conversations",
+      "conversations": "Mail conversations",
+      "chooseConversation": "Choose a conversation to open it in Mail.",
+      "emailUnavailable": "This email is no longer available to you. Check mailbox settings.",
+      "accessCheckError": "Could not check access to this email. Try again.",
+      "draftReady": "Email draft ready",
+      "emailReview": "Email ready to review",
+      "mailReview": "Mail ready to review",
+      "openMail": "Open mail",
+      "openSettings": "Open mailbox settings",
+      "emailLoadError": "Could not load this email. Try opening it again.",
+      "loadingEmail": "Loading email…",
+      "fullMail": "Open full mail"
     }
   }
 }

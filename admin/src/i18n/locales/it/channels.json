@@ -649,6 +649,31 @@
       "previous": "‹ Precedente",
       "next": "Successiva ›",
       "pageNumber": "Pagina {{page}}"
+    },
+    "mailDoorway": {
+      "sendError": "Impossibile inviare questa email.",
+      "sending": "Invio…",
+      "send": "Invia",
+      "edit": "Modifica",
+      "selectedForReview": "Selezionata per la revisione",
+      "emailSelected": "Email selezionata per la revisione",
+      "selectedUnavailable": "Le email selezionate non sono più disponibili.",
+      "noConversations": "Nessuna conversazione disponibile.",
+      "mailboxError": "Impossibile caricare questa casella.",
+      "loadingMail": "Caricamento posta…",
+      "selectedConversations": "Conversazioni selezionate",
+      "conversations": "Conversazioni email",
+      "chooseConversation": "Scegli una conversazione da aprire in Mail.",
+      "emailUnavailable": "Questa email non è più disponibile. Controlla le impostazioni della casella.",
+      "accessCheckError": "Impossibile verificare l’accesso a questa email. Riprova.",
+      "draftReady": "Bozza email pronta",
+      "emailReview": "Email pronta per la revisione",
+      "mailReview": "Posta pronta per la revisione",
+      "openMail": "Apri Mail",
+      "openSettings": "Apri impostazioni casella",
+      "emailLoadError": "Impossibile caricare questa email. Prova a riaprirla.",
+      "loadingEmail": "Caricamento email…",
+      "fullMail": "Apri email completa"
     }
   }
 }

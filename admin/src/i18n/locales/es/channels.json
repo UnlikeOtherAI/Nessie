@@ -649,6 +649,31 @@
       "previous": "‹ Anterior",
       "next": "Siguiente ›",
       "pageNumber": "Página {{page}}"
+    },
+    "mailDoorway": {
+      "sendError": "No se pudo enviar este correo.",
+      "sending": "Enviando…",
+      "send": "Enviar",
+      "edit": "Editar",
+      "selectedForReview": "Seleccionado para revisión",
+      "emailSelected": "Correo seleccionado para revisión",
+      "selectedUnavailable": "Los correos seleccionados ya no están disponibles.",
+      "noConversations": "No hay conversaciones disponibles.",
+      "mailboxError": "No se pudo cargar este buzón.",
+      "loadingMail": "Cargando correo…",
+      "selectedConversations": "Conversaciones seleccionadas",
+      "conversations": "Conversaciones de correo",
+      "chooseConversation": "Elige una conversación para abrirla en Mail.",
+      "emailUnavailable": "Ya no tienes acceso a este correo. Revisa la configuración del buzón.",
+      "accessCheckError": "No se pudo comprobar el acceso a este correo. Inténtalo de nuevo.",
+      "draftReady": "Borrador de correo listo",
+      "emailReview": "Correo listo para revisar",
+      "mailReview": "Mail listo para revisar",
+      "openMail": "Abrir Mail",
+      "openSettings": "Abrir configuración del buzón",
+      "emailLoadError": "No se pudo cargar este correo. Intenta abrirlo de nuevo.",
+      "loadingEmail": "Cargando correo…",
+      "fullMail": "Abrir correo completo"
     }
   }
 }
