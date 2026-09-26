@@ -162,6 +162,19 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   `admin/src/styles.css` consumes it, so the column's last row stays reachable
   above a button that never moves.
 
+- **Alerts is reachable on every shell.** The bell stands where there is chrome
+  to hold it: the desktop top bar (the Tauri app draws the same bar) and a
+  phone browser's home header (`MobileWebHomeHeader`). In focus mode it stays,
+  quieter, with a muted badge. The native iPhone, iPad and Android bars draw no
+  web top bar, so the doorway there is the account menu: the canonical web menu
+  every avatar opens (`UserMenuPopover`) carries an Alerts row with the unread
+  count, which needs no native release. The toolbar protocol is ready for a
+  native bell. `__nessieToolbarAction('alerts')` opens `/alerts`, and
+  `nessie:toolbar-state` carries `unreadAlerts` beside `canBack`,
+  `canForward` and `recentOpen` (`NativeIPadToolbarBridge`). `mobile/` knows
+  the action (`ToolbarAction`) and parses the count into its toolbar state,
+  defaulting to 0 when an older admin omits it. The native bell button itself
+  is not built yet; until it is, the account menu row is the native doorway.
 - **`nessie:attention { badges }`** carries one unread count per section, keyed
   by the same registry section names (`{ channels, knowledge, projects }`
   today; a section the admin does not count is absent and reads as 0). It

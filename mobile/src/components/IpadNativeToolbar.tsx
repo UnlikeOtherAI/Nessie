@@ -43,7 +43,9 @@ const IpadToolbarButton = ({
   </Pressable>
 )
 
-type IpadNativeToolbarProps = ToolbarState & {
+// What the toolbar draws. It has no bell yet, so it takes no alert count; the
+// account menu is the native doorway to /alerts until one is built.
+type IpadNativeToolbarProps = Omit<ToolbarState, 'unreadAlerts'> & {
   onAction: (action: ToolbarAction) => void
   theme: IpadNativeChromeTheme
 }

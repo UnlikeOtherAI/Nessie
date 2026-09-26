@@ -180,6 +180,10 @@ export const getAlertLink = (
       to: `/projects/${alert.projectId}/settings?section=sources&source=${alert.boardSourceId}`,
     }
   }
+  if (alert.kind === 'budget_alert') {
+    // Budgets are changed where their usage is read: Usage and limits.
+    return { to: '/admin/usage' }
+  }
   if (alert.kind === 'workflow_run_failed' && alert.workflowRunId) {
     return { to: `/admin/automations?tab=workflows&failedRuns=1&run=${alert.workflowRunId}` }
   }

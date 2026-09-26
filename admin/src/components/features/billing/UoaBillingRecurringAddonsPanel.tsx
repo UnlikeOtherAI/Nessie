@@ -13,7 +13,6 @@ import {
 import { Dialog } from '../../shared/Dialog'
 import { KeyValueList } from '../../shared/KeyValueList'
 import { Row } from '../../shared/RowList'
-import { UoaBillingSeatsRow } from './UoaBillingSeatsSection'
 
 export const UoaBillingRecurringAddonsPanel = () => {
   const addons = useUoaBillingRecurringAddons()
@@ -40,7 +39,6 @@ export const UoaBillingRecurringAddonsPanel = () => {
         Subscriptions &amp; add-ons
       </h3>
       <ul className="divide-y divide-[color:var(--sep)]" aria-label="Subscriptions & add-ons">
-        <UoaBillingSeatsRow />
         {addons.isLoading ? (
           <li className="py-3 text-sm text-[color:var(--tx3)]">
             Loading subscriptions and add-ons…

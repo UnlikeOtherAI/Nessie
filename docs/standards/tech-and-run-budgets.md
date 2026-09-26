@@ -51,9 +51,11 @@ summary and points here; **this file is the rule**.
     tools. The correction count is checkpointed and existing cancellation,
     approval, provider-recovery and budget stops take precedence. See
     [agent voice](agent-voice.md) for the completion contract.
-  - The cache-read weight resolves once per run from the org
-    `ModelPricingProfile` (`cacheReadPerMillion / inputPerMillion`, clamped to
-    [0,1]), else `NESSIE_CACHE_READ_WEIGHT` (0.25).
+  - The cache-read weight resolves once per run from the price the ledger
+    estimates the run's model at (`findActivePricingProfile`, `@nessie/runtime`:
+    an owner's own price over the model service's published one;
+    `cacheReadPerMillion / inputPerMillion`, clamped to [0,1]), else
+    `NESSIE_CACHE_READ_WEIGHT` (0.25).
   - Non-interactive runs (`payload.interactive !== true`) never ask and
     auto-continue up to `NESSIE_RUN_AUTO_CONTINUATIONS` (default 2), yielding to
     the per-(agent, thread) slot when busy. `delegate` sub-agents take a fixed
@@ -320,6 +322,20 @@ summary and points here; **this file is the rule**.
   a preview is stored bytes like any other, so a check that is not atomic with
   the write making it visible would reopen the same race. What the guarantee
   rests on is that `FileService` is the only writer of those bytes.
+- **Which budget governs a run, and where an owner reads it** (local ops only,
+  never UOA credits). A run's budget is its project's, then its team's, then its
+  organisation's (`budgetScopeCandidates`, `packages/runtime/src/budget.ts`) —
+  the one hierarchy, most specific first. The resolver used to try the team
+  first, the inverted `Team.projectId` foreign key's order, while the admin's
+  copy described a third. A scope set to Inherit (`off`) falls through to the
+  one above; Unlimited stops the walk. Admin › Usage and limits (`/admin/usage`)
+  shows local usage by team, agent or person for a week, month or year
+  (`GET /api/ledger/usage`, which folds another person's private agents into
+  one nameless row) and the budgets, in tokens and estimated US dollars. The
+  breakdowns behind them are Advanced › Telemetry and the prices every estimate
+  uses are Advanced › Model pricing: the model service's published prices unless
+  an owner sets their own ([token-ledger-spec.md](../token-ledger-spec.md) §4),
+  so an estimate is not $0.00 for want of a typed rate.
 - **Budget threshold alerts + failed-run attribution** (local ops only, never
   UOA credits). The gate no longer only observes usage passively: `evaluateBudget`
   (`packages/runtime/src/budget.ts`) returns the byte-identical verdict PLUS an
@@ -329,10 +345,18 @@ summary and points here; **this file is the rule**.
   is applied and swallows its own errors, so blocking behaviour is unchanged.
   Durable crash-safe dedupe = a `budget_alerts` marker row unique on
   `(scopeType, scopeId, periodStart, kind)`; each alert emits a
-  `budget.threshold_alert` `TaskEvent` and enqueues `budget.alert-dispatch`,
-  notifying org owners + the scope's managers through the shared push pipeline
+  `budget.threshold_alert` `TaskEvent` and enqueues `budget.alert-dispatch`.
+  The dispatch writes one `budget_alert` `UserAlert` per active organisation
+  owner first — pointing at the marker (`user_alerts.budget_alert_id`) and keyed
+  `budget-alert:<scopeType>:<scopeId>:<periodStart>:<kind>` like the enqueue,
+  so a redelivery writes nothing twice — then pushes through the shared pipeline
   (`worker/src/control/push-delivery-core.ts`), respecting preferences and
-  deep-linking `/admin/usage`. Every terminal run persists its inference spend —
+  deep-linking `/admin/usage`. A push preference silences the push, never the
+  bell row, so an owner with no registered device still hears. The row surfaces
+  while its recipient is still an owner (`visibleUserAlertWhere`) and reads the
+  budget's kind, percentage, period and its scope's current name. A job enqueued
+  by a replica of the previous build carries no `periodStart` and pushes only.
+  The push calls its dollar figure an estimate. Every terminal run persists its inference spend —
   the generic failure/crash path too, via a caller-owned invocation accumulator
   threaded through `runAgenticLoop`, so a failed run's tokens stay attributable
   (idempotent on `inferenceInvocationId`). Owners read spend by run outcome at

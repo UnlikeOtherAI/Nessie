@@ -31,8 +31,10 @@ four toolbar actions in a native three-dot menu, then change the section tabs
 to icons. The workspace trigger only truncates to its icon/chevron or hides as
 a last resort. Tapping the workspace opens the web shell's existing workspace
 menu, while tapping the avatar opens the canonical web account menu (presence,
-status, settings, and logout), so neither native presentation forks the
-entitlement-aware web actions.
+status, alerts, settings, and logout), so neither native presentation forks the
+entitlement-aware web actions. Its Alerts row, with the unread count, is how
+`/alerts` is reached in the native apps, which draw no web top bar and so no
+bell ([native-shell.md](../navigation/native-shell.md) §10).
 Selecting an existing workspace stays inside the persistent WebView: the shared
 menu calls Nessie's server-authorized UOA workspace-switch route and atomically
 replaces the session. It does not open `ASWebAuthenticationSession`. Only
@@ -163,8 +165,9 @@ square shape everywhere. Human avatar
 presence badges use a three-pixel cutout that matches the sidebar background.
 
 The same page-rail workspace header appears at the first screen of every tab in
-mobile Safari and Android browsers. Its workspace, Recent Channels, and account
-buttons are the existing shared web controls, not browser-specific copies; the
+mobile Safari and Android browsers. Its workspace, Recent Channels, alerts
+bell, and account buttons are the existing shared web controls, not
+browser-specific copies; the
 mobile browser still owns its own system and address-bar chrome. Where the
 normal top-bar **Help & feedback** icon is absent, the same **Help & feedback**
 route is available from that right-hand account menu.

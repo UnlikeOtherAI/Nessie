@@ -387,6 +387,11 @@ test('every tab host resolves its tab through the one hook', () => {
     ['../src/components/features/triggers/useTriggersPageState.ts', 'type'],
     ['../src/components/features/settings/MembersRosterPanel.tsx', 'tab'],
     ['../src/pages/ConnectedMailPage.tsx', 'filter'],
+    // Usage and limits' breakdown and period, and Telemetry's two breakdowns.
+    ['../src/components/features/usage/LocalUsageSection.tsx', 'by'],
+    ['../src/components/features/usage/LocalUsageSection.tsx', 'period'],
+    ['../src/components/features/usage/TelemetrySections.tsx', 'by'],
+    ['../src/components/features/usage/TelemetrySections.tsx', 'connectorBy'],
   ]
 
   for (const [file, param] of hosts) {

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useAttentionSummary } from '../../facades/alerts/hooks'
 import { isReactNativeWebView } from '../../lib/native-shell'
 import {
   RecentChannelsMenu,
@@ -8,14 +9,22 @@ import {
 import { usePhoneNavigation } from './PhoneNavigationProvider'
 import { useTransientMenu } from './TransientMenuContext'
 
-type NativeToolbarAction = 'back' | 'forward' | 'history' | 'help'
+// `alerts` opens /alerts. The web answers it before any native build sends it,
+// and `unreadAlerts` rides on the toolbar state for that build's badge, so a
+// native bell needs no admin release (docs/navigation/native-shell.md §10).
+type NativeToolbarAction = 'alerts' | 'back' | 'forward' | 'history' | 'help'
 
 type RnWindow = Window & {
   ReactNativeWebView?: { postMessage: (data: string) => void }
   __nessieToolbarAction?: (action: NativeToolbarAction) => void
 }
 
-const postToolbarState = (canBack: boolean, canForward: boolean, recentOpen: boolean) => {
+const postToolbarState = (
+  canBack: boolean,
+  canForward: boolean,
+  recentOpen: boolean,
+  unreadAlerts: number,
+) => {
   if (!isReactNativeWebView()) return
   const rnWindow = window as RnWindow
   rnWindow.ReactNativeWebView?.postMessage(
@@ -24,6 +33,7 @@ const postToolbarState = (canBack: boolean, canForward: boolean, recentOpen: boo
       canBack,
       canForward,
       recentOpen,
+      unreadAlerts,
     }),
   )
 }
@@ -38,6 +48,7 @@ export const NativeIPadToolbarBridge = () => {
   const goBack = useCallback(() => history?.goBack(), [history])
   const goForward = useCallback(() => history?.goForward(), [history])
   const { close, isOpen: recentOpen, toggle } = useTransientMenu()
+  const unreadAlerts = useAttentionSummary().data?.unreadCount ?? 0
 
   useRecordRecentChannelVisits()
 
@@ -67,6 +78,9 @@ export const NativeIPadToolbarBridge = () => {
       } else if (action === 'help') {
         close()
         navigate('/feedback')
+      } else if (action === 'alerts') {
+        close()
+        navigate('/alerts')
       }
     }
     return () => {
@@ -75,8 +89,8 @@ export const NativeIPadToolbarBridge = () => {
   }, [close, goBack, goForward, navigate, toggle])
 
   useEffect(() => {
-    postToolbarState(canBack, canForward, recentOpen)
-  }, [canBack, canForward, recentOpen])
+    postToolbarState(canBack, canForward, recentOpen, unreadAlerts)
+  }, [canBack, canForward, recentOpen, unreadAlerts])
 
   return recentOpen ? (
     <div className="fixed right-3 top-3 z-[70]" ref={menuRef}>

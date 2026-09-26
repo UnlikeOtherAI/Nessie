@@ -1,10 +1,17 @@
 import { type RefObject } from 'react'
 import { Link } from 'react-router-dom'
-import { faArrowRightFromBracket, faCircleQuestion, faGear } from '@fortawesome/free-solid-svg-icons'
+import {
+  faArrowRightFromBracket,
+  faBell,
+  faCircleQuestion,
+  faGear,
+} from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import type { MeUser } from '@nessie/schemas'
 import { Popover } from '../../components/overlays/Popover'
+import { UnreadBadge } from '../../components/primitives/UnreadBadge'
 import { UserAvatar } from '../../components/shared/UserAvatar'
+import { useAttentionSummary } from '../../facades/alerts/hooks'
 import { useFocusMode } from '../../providers/FocusModeProvider'
 import { PresenceControl } from './user-menu/PresenceControl'
 import { StatusSection } from './user-menu/StatusSection'
@@ -35,9 +42,15 @@ const panelClassName = [
 // — beside it on the rail, beneath its right edge in the top bar — through the
 // one Popover primitive, so the flip and clamp are not its business.
 //
-// Availability · Status · Your settings · Send feedback · Sign out, and
-// nothing else: the computers a person paired are Your settings › Your
+// Availability · Status · Alerts · Your settings · Send feedback · Sign out,
+// and nothing else: the computers a person paired are Your settings › Your
 // computers, and the session debug is Admin › Advanced.
+//
+// Alerts is here because this menu is the one control every shell opens — the
+// desktop rail and top bar, a phone browser's header, and the iPhone, iPad and
+// Android apps' own avatars — while the bell stands only where there is a top
+// bar or a phone header to hold it. It is how `/alerts` is reachable on every
+// shell (plan §6.1, R7), with no native release.
 export const UserMenuPopover = ({
   anchorRef,
   user,
@@ -48,6 +61,7 @@ export const UserMenuPopover = ({
   placement = 'rail',
 }: UserMenuPopoverProps) => {
   const { focusModeEnabled } = useFocusMode()
+  const unreadAlerts = useAttentionSummary().data?.unreadCount ?? 0
 
   return (
     <Popover
@@ -90,6 +104,14 @@ export const UserMenuPopover = ({
 
       <div className="my-1 h-px bg-[color:var(--sep)]" />
 
+      <Link className={rowClassName} onClick={onClose} to="/alerts">
+        <span>Alerts</span>
+        {unreadAlerts > 0 ? (
+          <UnreadBadge muted={focusModeEnabled} value={unreadAlerts} />
+        ) : (
+          <FontAwesomeIcon className="h-3.5 w-3.5 text-[color:var(--tx3)]" icon={faBell} />
+        )}
+      </Link>
       <Link className={rowClassName} onClick={onClose} to="/settings">
         <span>Your settings</span>
         <FontAwesomeIcon className="h-3.5 w-3.5 text-[color:var(--tx3)]" icon={faGear} />

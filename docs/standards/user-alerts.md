@@ -13,7 +13,13 @@ identical; mute suppresses push, never the row) and surface via
 (`<author> mentioned you in <channel>`). `team_invitation` alerts are
 reconciled from every verified UOA `/org/me` read, follow the user's current
 local organisation for bell visibility, and are deleted—not read-marked—when
-UOA no longer returns the invite or acceptance succeeds.
+UOA no longer returns the invite or acceptance succeeds. A budget crossing its
+warning level, or first stopping work, is a `budget_alert` row for every active
+owner, once per budget, period and kind; its rules are in
+[tech-and-run-budgets.md](tech-and-run-budgets.md). The bell stands on the
+desktop top bar and a phone browser's home header, and the account menu every
+shell opens carries an Alerts row
+([native-shell.md](../navigation/native-shell.md) §10).
 
 ## Who a mention can address
 

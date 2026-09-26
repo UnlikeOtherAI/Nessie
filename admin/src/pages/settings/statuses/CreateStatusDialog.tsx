@@ -16,8 +16,8 @@ type CreateStatusDialogProps = {
 /**
  * Adding a status. It was an inline form pinned above the list, which put a
  * form somebody uses once above the list they came to read; a new status opens
- * its own screen anyway, where the schedules and contact rules that make it
- * worth having actually live.
+ * its own screen anyway, where the schedules that make it worth having
+ * actually live.
  */
 export const CreateStatusDialog = ({ onClose, open }: CreateStatusDialogProps) => {
   const navigate = useNavigate()
@@ -52,7 +52,7 @@ export const CreateStatusDialog = ({ onClose, open }: CreateStatusDialogProps) =
 
   return (
     <Dialog
-      description="A status says what you are doing. Its schedules and contact rules are set on its own screen."
+      description="A status says what you are doing. Its schedules are set on its own screen."
       dismissDisabled={createStatus.isPending}
       onClose={close}
       open={open}

@@ -5,7 +5,7 @@ import { Card } from '../components/shared/Card'
 import { ConfirmDialog } from '../components/shared/ConfirmDialog'
 import { FormActions, FormError } from '../components/shared/FormActions'
 import { FormField } from '../components/shared/FormField'
-import { Select, Input } from '../components/shared/FormControls'
+import { Select } from '../components/shared/FormControls'
 import { PageBody, Section } from '../components/shared/PageBody'
 import { PaginationFooter } from '../components/shared/PaginationFooter'
 import { QueryState } from '../components/shared/QueryState'
@@ -29,11 +29,39 @@ type PolicyRule = {
   priority: number
   conditions: Record<string, unknown> | null
   bindings: Array<{ id: string; actorType: string; actorId: string }>
+  /**
+   * A rule every organisation starts with: `restored` comes back with the next
+   * update if deleted; `protected` cannot be deleted (the API refuses).
+   */
+  defaultRule: 'protected' | 'restored' | null
   createdAt: string
 }
 
 const RESOURCE_TYPES = ['agent', 'channel', 'project', 'tool', 'session', 'task', 'admin']
 const ACTIONS = ['view', 'invoke', 'create', 'edit', 'bind', 'admin', 'approve']
+
+// A binding names a role; `*` is every role. The picker offers exactly the
+// roles a member can hold, so a rule can no longer be bound to a typo that
+// matches nobody.
+const ROLE_LABEL: Record<string, string> = {
+  '*': 'Every role',
+  admin: 'Admins',
+  member: 'Members',
+  owner: 'Owners',
+  viewer: 'Viewers',
+}
+const ROLES = ['*', 'owner', 'admin', 'member', 'viewer'] as const
+
+const describeBindings = (rule: PolicyRule): string => {
+  const roles = rule.bindings.map((binding) =>
+    binding.actorType === 'role'
+      ? ROLE_LABEL[binding.actorId] ?? binding.actorId
+      : `${binding.actorType} ${binding.actorId}`)
+  return roles.length === 0 ? 'Applies to nobody' : `Applies to ${roles.join(', ')}`
+}
+
+const describeScope = (rule: PolicyRule): string =>
+  rule.scope === 'organization' ? 'the whole organisation' : `${rule.scope} ${rule.scopeId.slice(0, 8)}`
 
 export const PolicyPage = () => {
   const { me } = useAuthSession()
@@ -46,7 +74,7 @@ export const PolicyPage = () => {
   const [newResourceType, setNewResourceType] = useState('agent')
   const [newAction, setNewAction] = useState('view')
   const [newEffect, setNewEffect] = useState('allow')
-  const [newActorId, setNewActorId] = useState('*')
+  const [newRole, setNewRole] = useState<(typeof ROLES)[number]>('*')
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null)
 
   // Not a raw key: `policyKeys.rules` is the factory; 'page' only distinguishes
@@ -91,7 +119,7 @@ export const PolicyPage = () => {
       resourceType: newResourceType,
       action: newAction,
       effect: newEffect,
-      bindings: [{ actorType: 'role', actorId: newActorId }],
+      bindings: [{ actorType: 'role', actorId: newRole }],
     })
   }
 
@@ -134,17 +162,17 @@ export const PolicyPage = () => {
                       <option value="deny">Deny</option>
                     </Select>
                   </FormField>
-                  <FormField
-                    error={createErrors.fieldErrors.bindings}
-                    help="Use * to match everyone."
-                    label="Actor ID"
-                    required
-                  >
-                    <Input
-                      onChange={(e) => setNewActorId(e.target.value)}
-                      placeholder="Actor ID (* for all)"
-                      value={newActorId}
-                    />
+                  <FormField error={createErrors.fieldErrors.bindings} label="Role" required>
+                    <Select
+                      onChange={(e) => setNewRole(e.target.value as (typeof ROLES)[number])}
+                      value={newRole}
+                    >
+                      {ROLES.map((role) => (
+                        <option key={role} value={role}>
+                          {ROLE_LABEL[role]}
+                        </option>
+                      ))}
+                    </Select>
                   </FormField>
                 </div>
 
@@ -159,7 +187,10 @@ export const PolicyPage = () => {
             </Card>
           </Section>
 
-          <Section title="Rules">
+          <Section
+            description="Rules marked Default are the ones every organisation starts with. The ones that keep every member able to work cannot be deleted."
+            title="Rules"
+          >
             <FormError>{deleteErrors.formError}</FormError>
 
             <QueryState
@@ -175,28 +206,32 @@ export const PolicyPage = () => {
                     {rows.items.map((rule) => (
                       <Row
                         key={rule.id}
-                        subtitle={
-                          `${rule.scope}:${rule.scopeId.slice(0, 8)} → `
-                          + `${rule.bindings.map((b) => `${b.actorType}:${b.actorId}`).join(', ')} · priority ${rule.priority}`
-                        }
+                        subtitle={`${describeBindings(rule)} across ${describeScope(rule)} · priority ${rule.priority}`}
                         title={
-                          <span className="flex items-center gap-2">
+                          <span className="flex flex-wrap items-center gap-2">
                             <Pill radius="chip" size="sm" tone={rule.effect === 'allow' ? 'success' : 'danger'}>
                               {rule.effect}
                             </Pill>
                             <span className="font-mono text-[color:var(--tx)]">
                               {rule.resourceType}.{rule.action}
                             </span>
+                            {rule.defaultRule ? (
+                              <Pill radius="chip" size="sm" tone="muted" uppercase={false}>Default</Pill>
+                            ) : null}
                           </span>
                         }
                         trailing={
-                          <button
-                            className="text-xs text-[color:var(--danger-text)] hover:text-[color:var(--danger)]"
-                            onClick={() => setPendingDeleteId(rule.id)}
-                            type="button"
-                          >
-                            Delete
-                          </button>
+                          rule.defaultRule === 'protected' ? (
+                            <span className="text-xs text-[color:var(--tx3)]">Cannot be deleted</span>
+                          ) : (
+                            <button
+                              className="text-xs text-[color:var(--danger-text)] hover:text-[color:var(--danger)]"
+                              onClick={() => setPendingDeleteId(rule.id)}
+                              type="button"
+                            >
+                              Delete
+                            </button>
+                          )
                         }
                       />
                     ))}
@@ -221,7 +256,10 @@ export const PolicyPage = () => {
         <ConfirmDialog
           body={
             pendingDeleteRule
-              ? `${pendingDeleteRule.resourceType}.${pendingDeleteRule.action} for ${pendingDeleteRule.scope}:${pendingDeleteRule.scopeId.slice(0, 8)} will stop applying immediately.`
+              ? `${pendingDeleteRule.resourceType}.${pendingDeleteRule.action} for ${describeBindings(pendingDeleteRule).replace('Applies to ', '').toLowerCase()} will stop applying immediately.`
+                + (pendingDeleteRule.defaultRule === 'restored'
+                  ? ' Every organisation keeps this rule, so it comes back with the next update.'
+                  : '')
               : undefined
           }
           confirmLabel="Delete rule"
