@@ -1,6 +1,7 @@
 import { faPlus } from '@fortawesome/free-solid-svg-icons'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { useAgents } from '../../../facades/agents/hooks'
 import { useDeleteAgent } from '../../../facades/agents/mutations'
 import { useScrollMemory } from '../../../hooks/useScrollMemory'
@@ -14,7 +15,6 @@ import { ConfirmDialog } from '../../shared/ConfirmDialog'
 import { AgentsTable } from './AgentsTable'
 import {
   AGENT_SCOPES,
-  AGENT_SCOPE_META,
   getAgentScope,
   type AgentScope,
 } from '../../shared/agent-scope'
@@ -27,6 +27,7 @@ const emptyBuckets = (): Record<AgentScope, AgentRecord[]> => ({
 })
 
 export const AgentsList = () => {
+  const { t } = useTranslation('agents')
   const navigate = useNavigate()
   const { token } = useAuthSession()
   // `scope: 'all'` so the read-only system tier (the Personal Assistant + global
@@ -96,29 +97,29 @@ export const AgentsList = () => {
         actions={[{
           icon: faPlus,
           id: 'new-agent',
-          label: 'New agent',
+          label: t('list.newAgent'),
           onSelect: () => void navigate('/agents/designer'),
           primary: true,
           priority: 100,
         }]}
         subtitle={
           <p className="text-sm text-[color:var(--tx3)]">
-            {AGENT_SCOPE_META[activeScope].description}
+            {t(`list.scope.${activeScope}.description`)}
           </p>
         }
         tabs={
           <TabBar
-            ariaLabel="Agent scopes"
+            ariaLabel={t('list.scope.ariaLabel')}
             items={AGENT_SCOPES.map((scope) => ({
               count: buckets[scope].length,
-              label: AGENT_SCOPE_META[scope].label,
+              label: t(`list.scope.${scope}.label`),
               value: scope,
             }))}
             onChange={setActiveScope}
             value={activeScope}
           />
         }
-        title="Agents"
+        title={t('list.title')}
       />
 
       <div
@@ -128,7 +129,7 @@ export const AgentsList = () => {
       >
         <AgentsTable
           agents={pageAgents}
-          emptyMessage={AGENT_SCOPE_META[activeScope].empty}
+          emptyMessage={t(`list.scope.${activeScope}.empty`)}
           isLoading={isPending}
           onDelete={(agent) => {
             setDeleteError(null)
@@ -144,9 +145,7 @@ export const AgentsList = () => {
           <div className="grid gap-2">
             <p>
               {pendingDelete
-                ? `${pendingDelete.name} will stop working: it is removed from every `
-                  + 'channel it was placed in, its triggers are deleted, and any run '
-                  + 'it has in flight is cancelled. Its past work stays in the record.'
+                ? t('list.deleteBody', { name: pendingDelete.name })
                 : ''}
             </p>
             {deleteError ? (
@@ -154,7 +153,7 @@ export const AgentsList = () => {
             ) : null}
           </div>
         }
-        confirmLabel="Delete agent"
+        confirmLabel={t('list.deleteAgent')}
         destructive
         onCancel={() => {
           setPendingDelete(null)
@@ -170,14 +169,14 @@ export const AgentsList = () => {
               // The server is the authority; its refusal belongs on the dialog
               // rather than in a rejected promise nobody sees.
               setDeleteError(
-                error instanceof Error ? error.message : 'Unable to delete this agent.',
+                error instanceof Error ? error.message : t('list.deleteFailed'),
               )
             }
           })()
         }}
         open={pendingDelete !== null}
         pending={deleteAgent.isPending}
-        title={pendingDelete ? `Delete ${pendingDelete.name}?` : 'Delete agent?'}
+        title={pendingDelete ? t('list.deleteTitleNamed', { name: pendingDelete.name }) : t('list.deleteTitle')}
       />
 
       {/* Always visible: an empty or single-page scope keeps its size control,
@@ -188,8 +187,8 @@ export const AgentsList = () => {
         className="px-6 py-3"
         label={
           scopeAgents.length === 0
-            ? 'No agents'
-            : `${rangeStart}–${rangeEnd} of ${scopeAgents.length}`
+            ? t('list.noAgents')
+            : t('list.range', { start: rangeStart, end: rangeEnd, total: scopeAgents.length })
         }
         onPageChange={setPage}
         onPageSizeChange={setPageSizeAndReset}

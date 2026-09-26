@@ -1,0 +1,55 @@
+{
+  "availability": {
+    "online": "Modèle local en ligne",
+    "offline": "Modèle local hors ligne",
+    "unknown": "Disponibilité du modèle local inconnue",
+    "repair": "Réparer"
+  },
+  "ownership": {
+    "providedByNessie": "Fourni par Nessie",
+    "teamOwned": "Appartenant à l’équipe",
+    "unnamedMember": "Membre sans nom",
+    "noLongerMember": "N’est plus membre"
+  },
+  "thoughtStream": {
+    "title": "Flux de réflexion",
+    "unavailable": "La trace de raisonnement sera disponible dans une prochaine version."
+  },
+  "list": {
+    "title": "Agents",
+    "newAgent": "Nouvel agent",
+    "noAgents": "Aucun agent",
+    "range": "{{start}}–{{end}} sur {{total}}",
+    "deleteAgent": "Supprimer l’agent",
+    "deleteTitle": "Supprimer l’agent ?",
+    "deleteTitleNamed": "Supprimer {{name}} ?",
+    "deleteBody": "{{name}} va cesser de fonctionner : il sera retiré de tous les canaux où il est présent, ses déclencheurs seront supprimés et toute exécution en cours sera annulée. Son activité passée restera dans l’historique.",
+    "deleteFailed": "Impossible de supprimer cet agent.",
+    "scope": {
+      "ariaLabel": "Périmètre des agents",
+      "personal": {
+        "label": "Agents personnels",
+        "description": "Votre assistant personnel et les agents que vous seul pouvez voir.",
+        "empty": "Aucun agent personnel pour le moment. Lancez une conversation avec votre assistant ou créez un agent privé."
+      },
+      "team": {
+        "label": "Agents partagés",
+        "description": "Agents partagés créés par votre équipe, associés à des canaux et exécutés.",
+        "empty": "Aucun agent partagé pour le moment. Créez-en un pour le faire intervenir dans vos canaux."
+      },
+      "global": {
+        "label": "Agents globaux",
+        "description": "Agents fournis par le système. Ils sont gérés pour vous et ne peuvent pas être modifiés ici.",
+        "empty": "Aucun agent global n’est disponible dans cette équipe."
+      }
+    }
+  },
+  "detail": {
+    "title": "Agent",
+    "backToAgents": "Retour aux agents",
+    "notFound": "Agent introuvable.",
+    "loadFailed": "Impossible de charger les agents.",
+    "loading": "Chargement de l’agent…",
+    "systemAgentNote": "Cet agent est fourni avec Nessie. Il est identique dans toutes les équipes et ne change qu’avec une mise à jour du déploiement — personne ne peut le modifier ici, y compris les propriétaires de l’organisation."
+  }
+}

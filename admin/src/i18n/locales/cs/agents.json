@@ -1,0 +1,55 @@
+{
+  "availability": {
+    "online": "Místní model je online",
+    "offline": "Místní model je offline",
+    "unknown": "Dostupnost místního modelu není známa",
+    "repair": "Opravit"
+  },
+  "ownership": {
+    "providedByNessie": "Poskytuje Nessie",
+    "teamOwned": "Ve vlastnictví týmu",
+    "unnamedMember": "Neznámý člen",
+    "noLongerMember": "Již není členem"
+  },
+  "thoughtStream": {
+    "title": "Průběh uvažování",
+    "unavailable": "Záznam uvažování bude dostupný v některé z příštích verzí."
+  },
+  "list": {
+    "title": "Agenti",
+    "newAgent": "Nový agent",
+    "noAgents": "Žádní agenti",
+    "range": "{{start}}–{{end}} z {{total}}",
+    "deleteAgent": "Smazat agenta",
+    "deleteTitle": "Smazat agenta?",
+    "deleteTitleNamed": "Smazat agenta {{name}}?",
+    "deleteBody": "Agent {{name}} přestane fungovat: bude odebrán ze všech kanálů, ve kterých je umístěn, jeho spouštěče budou smazány a právě probíhající běhy budou zrušeny. Jeho dosavadní práce zůstane v záznamech.",
+    "deleteFailed": "Agenta se nepodařilo smazat.",
+    "scope": {
+      "ariaLabel": "Rozsahy agentů",
+      "personal": {
+        "label": "Osobní agenti",
+        "description": "Váš osobní asistent a agenti, které vidíte pouze vy.",
+        "empty": "Zatím nemáte žádné osobní agenty. Začněte konverzaci s asistentem nebo vytvořte soukromého agenta."
+      },
+      "team": {
+        "label": "Sdílení agenti",
+        "description": "Sdílení agenti, které váš tým vytváří, přiřazuje ke kanálům a spouští.",
+        "empty": "Zatím nemáte žádné sdílené agenty. Vytvořte agenta a zapojte ho do svých kanálů."
+      },
+      "global": {
+        "label": "Globální agenti",
+        "description": "Agenti poskytovaní systémem. Jsou spravováni za vás a zde je nelze upravovat.",
+        "empty": "V tomto týmu nejsou dostupní žádní globální agenti."
+      }
+    }
+  },
+  "detail": {
+    "title": "Agent",
+    "backToAgents": "Zpět na agenty",
+    "notFound": "Tohoto agenta se nepodařilo najít.",
+    "loadFailed": "Agenty se nepodařilo načíst.",
+    "loading": "Načítání agenta…",
+    "systemAgentNote": "Tento agent je součástí Nessie. Ve všech týmech je stejný a mění se pouze při aktualizaci nasazení — zde ho nemůže upravit nikdo, ani vlastník organizace."
+  }
+}

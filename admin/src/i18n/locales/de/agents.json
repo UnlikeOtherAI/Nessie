@@ -1,0 +1,55 @@
+{
+  "availability": {
+    "online": "Lokales Modell online",
+    "offline": "Lokales Modell offline",
+    "unknown": "Verfügbarkeit des lokalen Modells unbekannt",
+    "repair": "Reparieren"
+  },
+  "ownership": {
+    "providedByNessie": "Von Nessie bereitgestellt",
+    "teamOwned": "Im Besitz des Teams",
+    "unnamedMember": "Mitglied ohne Namen",
+    "noLongerMember": "Kein Mitglied mehr"
+  },
+  "thoughtStream": {
+    "title": "Gedankenverlauf",
+    "unavailable": "Der Denkverlauf ist in einer zukünftigen Version verfügbar."
+  },
+  "list": {
+    "title": "Agenten",
+    "newAgent": "Neuer Agent",
+    "noAgents": "Keine Agenten",
+    "range": "{{start}}–{{end}} von {{total}}",
+    "deleteAgent": "Agent löschen",
+    "deleteTitle": "Agent löschen?",
+    "deleteTitleNamed": "{{name}} löschen?",
+    "deleteBody": "{{name}} stellt den Betrieb ein: Der Agent wird aus allen Kanälen entfernt, in denen er eingesetzt ist. Seine Auslöser werden gelöscht und laufende Durchläufe abgebrochen. Die bisherige Arbeit bleibt im Verlauf erhalten.",
+    "deleteFailed": "Dieser Agent konnte nicht gelöscht werden.",
+    "scope": {
+      "ariaLabel": "Agentenbereiche",
+      "personal": {
+        "label": "Persönliche Agenten",
+        "description": "Dein persönlicher Assistent und Agenten, die nur du sehen kannst.",
+        "empty": "Noch keine persönlichen Agenten. Starte ein Gespräch mit deinem Assistenten oder erstelle einen privaten Agenten."
+      },
+      "team": {
+        "label": "Geteilte Agenten",
+        "description": "Geteilte Agenten, die dein Team erstellt, Kanälen zuweist und ausführt.",
+        "empty": "Noch keine geteilten Agenten. Erstelle einen Agenten, den du in deinen Kanälen einsetzen kannst."
+      },
+      "global": {
+        "label": "Globale Agenten",
+        "description": "Vom System bereitgestellte Agenten. Sie werden für dich verwaltet und können hier nicht bearbeitet werden.",
+        "empty": "In diesem Team sind keine globalen Agenten verfügbar."
+      }
+    }
+  },
+  "detail": {
+    "title": "Agent",
+    "backToAgents": "Zurück zu Agenten",
+    "notFound": "Dieser Agent wurde nicht gefunden.",
+    "loadFailed": "Agenten konnten nicht geladen werden.",
+    "loading": "Agent wird geladen…",
+    "systemAgentNote": "Dieser Agent gehört zu Nessie. Er ist in jedem Team gleich und ändert sich nur mit einer Aktualisierung der Bereitstellung — hier kann ihn niemand bearbeiten, auch keine Organisationsinhaber."
+  }
+}
