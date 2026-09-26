@@ -64,6 +64,13 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   list. Its screen title, Back and actions remain in the WebView. Full design and history:
   [`docs/plans/2026-09-05-ios-native-navigation-bar.md`](../plans/2026-09-05-ios-native-navigation-bar.md).
 
+- **The native account button opens the shared web menu at the top-right of
+  the WebView.** `UserMenuTrigger` keeps a fixed, hidden anchor there for iOS
+  and Android; the native button calls `__nessieToggleAccountMenu`, and the
+  shared `UserMenuPopover` opens below that anchor. The hidden trigger must not
+  also have `position: relative`, which would move the anchor to the end of
+  the page and flip the menu toward the bottom-left.
+
 - **`nessie:screen-bar` — what the bar shows, per stack layer.**
 
   ```
