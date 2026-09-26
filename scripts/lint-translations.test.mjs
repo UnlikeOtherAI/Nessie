@@ -48,6 +48,14 @@ test('reports incomplete catalogs, namespace registration drift, and missing sou
   assert.ok(errors.some((error) => error.includes('missing translation key accountMenu.missing')));
 });
 
+test('checks literal keys translated by a non-React presentation helper', async (t) => {
+  const paths = await fixture(t, {
+    source: "import i18n from './i18n'; i18n.t('missing', { ns: 'accountMenu' });",
+  });
+  const errors = await checkTranslations(paths.i18n, paths.sourceRoot);
+  assert.ok(errors.some((error) => error.includes('missing translation key accountMenu.missing')));
+});
+
 test('rejects malformed JSON and mismatched namespace files', async (t) => {
   const paths = await fixture(t);
   const esFile = join(paths.i18n, 'locales/es/accountMenu.json');
