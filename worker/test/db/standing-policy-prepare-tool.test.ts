@@ -12,6 +12,7 @@ import {
 
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import type { RunContext } from '../../src/run/execute/types.js'
+import { runExecutorInspectTool } from '../../src/run/pa-tools/executors.js'
 import { runExecutorStandingPolicyPrepareTool } from '../../src/run/pa-tools/provisioning-standing-policy.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import { runDatabaseTest } from './support.js'
@@ -259,4 +260,26 @@ runDatabaseTest('a shared room, an unattended run, someone else\'s Designer and 
   await assert.rejects(runExecutorStandingPolicyPrepareTool(borrowed, args))
   assert.equal(await prisma.executorStandingPolicy.count({ where: { organizationId: s.organizationId } }), 0)
   assert.equal(await prisma.agentCard.count({ where: { organizationId: s.organizationId } }), 0)
+})
+
+runDatabaseTest('on-demand inspection preserves ticket readiness without exposing another person’s private machine', async (t) => {
+  const prisma = new PrismaClient()
+  const s = await seed(prisma)
+  t.after(() => s.cleanup().then(() => prisma.$disconnect()))
+  const context = await contextFor(prisma, s, designerIn(s, 'author'))
+  const inspect = () => runExecutorInspectTool(context, { executorId: s.executorId })
+  assert.match((await inspect()).outputPreview, /ticket work: yes/)
+  await assert.rejects(runExecutorInspectTool(await contextFor(prisma, s, designerIn(s, 'colleague')), {
+    executorId: s.executorId,
+  }), /Executor not found/)
+  const revision = await prisma.executorCapabilityRevision.findFirstOrThrow({ where: { executorId: s.executorId } })
+  const descriptor = ExecutorCapabilityDescriptorSchema.parse(revision.descriptor)
+  assert.ok(descriptor.codingSessions)
+  descriptor.codingSessions.maxBudgetUsd = { claude: null }
+  await prisma.executorCapabilityRevision.update({ where: { id: revision.id }, data: {
+    descriptor: descriptor as unknown as Prisma.InputJsonValue,
+  } })
+  const blocked = (await inspect()).outputPreview
+  assert.match(blocked, /ticket work: not yet.*per-turn spending limit/)
+  assert.doesNotMatch(blocked, /approve the new revision/)
 })

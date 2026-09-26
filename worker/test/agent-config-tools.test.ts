@@ -356,8 +356,14 @@ dbTest('agent_tool_catalog distinguishes direct toggles from protected and unava
     assert.match(result.outputPreview, /key=web_search/)
     assert.match(result.outputPreview, /dedicated protected-access control/)
     assert.match(result.outputPreview, /reserved for Nessie’s built-in specialists/)
-    assert.match(result.outputPreview, /own Personal Assistant may use it/)
+    assert.match(result.outputPreview, /delegated assistant operation/)
     assert.match(result.outputPreview, /Special access and unavailable tools/)
+    const held = await runAgentToolCatalogTool({
+      ...buildContext(prisma, otherMemberUserId),
+      resolvedBuiltinToolIds: new Set(['executor_agent_grant_prepare']),
+    }, { query: 'executor_agent_grant_prepare' })
+    assert.match(held.outputPreview, /you can call this operation here/)
+    assert.doesNotMatch(held.outputPreview, /only a person’s own Personal Assistant/)
     // A narrowing query filters an already-authorized list.
     const narrowed = await runAgentToolCatalogTool(
       buildContext(prisma, otherMemberUserId),

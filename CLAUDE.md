@@ -67,12 +67,12 @@ sentence changes only if the invariant itself did.
   have their own explicit-grant contract; read
   [`docs/plans/2026-09-07-private-browser-access-and-import.md`](docs/plans/2026-09-07-private-browser-access-and-import.md).
 - **Conversational Agent Designer grants** act as the live requesting member;
-  protected policy keys stay closed to generic updates, and DeepWater remains
-  an atomic bundle whose revocation waits for that agent's unlaunched briefs
+  protected policy keys stay closed to generic updates. DeepWater
+  offers an atomic bundle whose revocation waits for that agent's unlaunched briefs
   and any open launcher run. Read
   [`docs/plans/2026-09-20-agent-designer-capabilities-and-output-recovery.md`](docs/plans/2026-09-20-agent-designer-capabilities-and-output-recovery.md).
 
-Personal Assistant integration setup uses on-demand `tool_spec` guides and
+Personal Assistant and conversational Agent Designer integration setup use on-demand `tool_spec` guides and
 schemas, with credentials captured only by secure forms; read
 [personal-assistant tools](docs/standards/personal-assistant-tools.md) and
 [MCP connectors](docs/standards/mcp-connectors.md).

@@ -91,9 +91,7 @@ dbTest('saved team Browserbase and Kimi are discoverable with tenant, member, pr
     assert.match(output, /Browserbase: scope=team; status=active/)
     assert.match(output, /Kimi for Coding: status=active/)
     assert.match(output, /provider=subscription\/kimi; models=kimi-for-coding/)
-    assert.match(output, /\/settings\/accounts\?tab=browsers/)
-    assert.match(output, /\/settings\/accounts\?tab=ai/)
-    assert.match(output, /\/admin\/connections/)
+    assert.doesNotMatch(output, /health=unknown|Browserbase setup or repair|Model plan setup or repair/)
     assert.doesNotMatch(output, /\/settings\/account\?|\/settings\/organization|\/settings\/connections/)
     assert.doesNotMatch(output, /PRIVATE-LABEL-CANARY|SECRET-CANARY|GLM/)
     assert.deepEqual(context.consumedSources?.list(), [{ scopeType: 'user', scopeId: users[0] }])
@@ -108,6 +106,36 @@ dbTest('saved team Browserbase and Kimi are discoverable with tenant, member, pr
     await prisma.modelSubscription.update({ where: { id: plan.id }, data: { status: 'needs_reauthorization' } })
     const unhealthy = (await runAccountConnectionsListTool(context)).outputPreview
     assert.match(unhealthy, /Kimi for Coding: status=needs_reauthorization/)
+
+    await prisma.cloudBrowserConnection.updateMany({
+      where: { organizationId: organizations[0]!, status: 'active' },
+      data: { status: 'needs_attention', healthReason: 'auth_failed' },
+    })
+    const repair = (await runAccountConnectionsListTool(context)).outputPreview
+    assert.match(repair, /status=needs_attention; problem=auth_failed/)
+    assert.match(repair, /\/settings\/accounts\?tab=browsers/)
+    assert.match(repair, /\/admin\/connections/)
+    assert.match(repair, /\/settings\/accounts\?tab=ai/)
+
+    let unrelatedReads = 0
+    const browserOnly = await runAccountConnectionsListTool({
+      ...context,
+      prisma: prisma.$extends({ query: { modelSubscription: {
+        findMany: async () => { unrelatedReads += 1; throw new Error('unrequested family was read') },
+      } } }) as unknown as PrismaClient,
+    }, { area: 'browser' })
+    assert.match(browserOnly.outputPreview, /Browserbase/)
+    assert.doesNotMatch(browserOnly.outputPreview, /model subscription|model plan|Kimi|unrequested family/)
+    const plansOnly = await runAccountConnectionsListTool({
+      ...context,
+      prisma: prisma.$extends({ query: { cloudBrowserConnection: {
+        findMany: async () => { unrelatedReads += 1; throw new Error('unrequested family was read') },
+      } } }) as unknown as PrismaClient,
+    }, { area: 'model_plans' })
+    assert.match(plansOnly.outputPreview, /Kimi/)
+    assert.doesNotMatch(plansOnly.outputPreview, /Browserbase connections|unrequested family/)
+    assert.equal(unrelatedReads, 0, 'unrequested account families are never queried')
+    await assert.rejects(runAccountConnectionsListTool(context, { area: 'invented' }))
 
     // A UOA-bound organisation without a live assertion cannot become a false empty directory.
     await prisma.organization.update({ where: { id: organizations[0]! }, data: { externalOrgId: randomUUID() } })

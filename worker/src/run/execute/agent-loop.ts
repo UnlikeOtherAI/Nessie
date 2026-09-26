@@ -146,6 +146,7 @@ export const runExecutionAgentLoop = async (
   const delegateGate = createDelegateGate()
 
   const builtinToolExecutor = createBuiltinToolExecutor({
+    resolvedBuiltinToolIds: input.resolvedToolIds,
     context,
     deps,
     payload,
