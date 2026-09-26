@@ -1,4 +1,8 @@
 {
+  "toast": {
+    "errorTitle": "Algo salió mal",
+    "dismiss": "Cerrar notificación"
+  },
   "call": {
     "startedBy": "{{name}} ha iniciado una llamada",
     "join": "Unirse"

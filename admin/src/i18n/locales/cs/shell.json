@@ -1,4 +1,13 @@
 {
+  "loadingTeam": "Načítání týmu…",
+  "tenantPortal": {
+    "noTeams": "Jste přihlášeni, ale nejste členem žádného týmu v organizaci {{name}}. Požádejte někoho z organizace o pozvání.",
+    "openingTeam": "Otevírání vašeho týmu…",
+    "addressUnavailable": "Tuto adresu nelze otevřít s vaším současným přihlášením.",
+    "openNessie": "Otevřít Nessie",
+    "tryAgain": "Zkusit znovu",
+    "signIn": "Přihlásit se"
+  },
   "navigation": {
     "channels": "Kanály",
     "projects": "Projekty",
@@ -40,6 +49,7 @@
     "tooltipDescription": "Vytvořit zprávu, kanál, projekt nebo agenta."
   },
   "alerts": {
+    "seeAll": "Zobrazit vše",
     "title": "Upozornění",
     "markAllRead": "Označit vše jako přečtené",
     "empty": "Zatím žádná upozornění"
@@ -97,6 +107,9 @@
     "seeAllResults": "Zobrazit všechny výsledky"
   },
   "projects": {
+    "expandSections": "Rozbalit sekce projektu {{name}}",
+    "collapseSections": "Sbalit sekce projektu {{name}}",
+    "edit": "Upravit",
     "create": "Vytvořit projekt",
     "newProject": "Nový projekt",
     "empty": "V tomto týmu zatím nejsou žádné projekty.",

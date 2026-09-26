@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { ProjectAvatar } from '../../components/primitives/ProjectAvatar'
@@ -63,6 +64,7 @@ export const ProjectRow = ({
   project,
   showBoardSelection,
 }: ProjectRowProps) => {
+  const { t } = useTranslation('shell')
   const { token } = useAuthSession()
   const prewarm = usePrewarm()
   const [isMenuOpen, setIsMenuOpen] = useState(false)
@@ -116,7 +118,9 @@ export const ProjectRow = ({
         <button
           aria-controls={sectionsId}
           aria-expanded={isExpanded}
-          aria-label={`${isExpanded ? 'Collapse' : 'Expand'} ${project.name} sections`}
+          aria-label={isExpanded
+            ? t('projects.collapseSections', { name: project.name })
+            : t('projects.expandSections', { name: project.name })}
           className="admin-sidebar-more flex-shrink-0"
           onClick={(event) => {
             event.stopPropagation()
@@ -142,7 +146,7 @@ export const ProjectRow = ({
         </span>
         <span className="relative ml-1 flex-shrink-0">
             <button
-              aria-label={`Project actions for ${project.name}`}
+              aria-label={t('projects.actionsFor', { name: project.name })}
               aria-expanded={isMenuOpen}
               aria-haspopup="menu"
               className="admin-sidebar-more"
@@ -178,7 +182,7 @@ export const ProjectRow = ({
                         role="menuitem"
                         type="button"
                       >
-                        Edit
+                        {t('projects.edit')}
                       </button>
                       <button
                         className="admin-sidebar-menu-danger"
@@ -186,7 +190,7 @@ export const ProjectRow = ({
                         role="menuitem"
                         type="button"
                       >
-                        Delete
+                        {t('projects.delete')}
                       </button>
                     </div>
                   </>,

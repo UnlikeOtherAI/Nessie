@@ -8,6 +8,7 @@ import {
   useState,
   type PropsWithChildren,
 } from 'react'
+import { useTranslation } from 'react-i18next'
 import { CardViewport, type CardItem } from '../components/overlays/CardViewport'
 // The toast styles are imported by main.tsx beside styles.css: a CSS import
 // inside a component module would put it on the graph of every test that
@@ -63,6 +64,7 @@ const ToastContext = createContext<ToastApi | null>(null)
  * in rather than running a second motion across a moving screen.
  */
 export const ToastProvider = ({ children }: PropsWithChildren) => {
+  const { t } = useTranslation('common')
   const [toasts, setToasts] = useState<Toast[]>([])
   const toastTimersRef = useRef<number[]>([])
 
@@ -100,9 +102,9 @@ export const ToastProvider = ({ children }: PropsWithChildren) => {
   }, [])
 
   useEffect(() => {
-    registerMutationErrorSink((message) => pushToast({ body: message, title: 'Something went wrong' }))
+    registerMutationErrorSink((message) => pushToast({ body: message, title: t('toast.errorTitle') }))
     return () => registerMutationErrorSink(null)
-  }, [pushToast])
+  }, [pushToast, t])
 
   const api = useMemo<ToastApi>(() => ({ pushToast }), [pushToast])
 
@@ -125,7 +127,7 @@ export const ToastProvider = ({ children }: PropsWithChildren) => {
           </span>
         )}
         <button
-          aria-label="Dismiss notification"
+          aria-label={t('toast.dismiss')}
           className="notification-toast-dismiss"
           onClick={() => dismissToast(toast.id)}
           type="button"
@@ -136,7 +138,7 @@ export const ToastProvider = ({ children }: PropsWithChildren) => {
     ),
     id: toast.id,
     leaving: toast.leaving,
-  })), [dismissToast, openToast, toasts])
+  })), [dismissToast, openToast, t, toasts])
 
   return (
     <ToastContext.Provider value={api}>

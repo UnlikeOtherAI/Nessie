@@ -1,4 +1,8 @@
 {
+  "toast": {
+    "errorTitle": "Etwas ist schiefgelaufen",
+    "dismiss": "Benachrichtigung schließen"
+  },
   "call": {
     "startedBy": "{{name}} hat einen Anruf gestartet",
     "join": "Beitreten"

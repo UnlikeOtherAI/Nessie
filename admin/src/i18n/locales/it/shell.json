@@ -1,4 +1,13 @@
 {
+  "loadingTeam": "Caricamento del team…",
+  "tenantPortal": {
+    "noTeams": "Hai effettuato l’accesso, ma non fai parte di alcun team in {{name}}. Chiedi a qualcuno dell’organizzazione di invitarti.",
+    "openingTeam": "Apertura del tuo team…",
+    "addressUnavailable": "Non è possibile aprire questo indirizzo con la sessione corrente.",
+    "openNessie": "Apri Nessie",
+    "tryAgain": "Riprova",
+    "signIn": "Accedi"
+  },
   "navigation": {
     "channels": "Canali",
     "projects": "Progetti",
@@ -40,6 +49,7 @@
     "tooltipDescription": "Crea un messaggio, un canale, un progetto o un agente."
   },
   "alerts": {
+    "seeAll": "Mostra tutto",
     "title": "Avvisi",
     "markAllRead": "Segna tutti come letti",
     "empty": "Nessun avviso per ora"
@@ -97,6 +107,9 @@
     "seeAllResults": "Vedi tutti i risultati"
   },
   "projects": {
+    "expandSections": "Espandi le sezioni di {{name}}",
+    "collapseSections": "Comprimi le sezioni di {{name}}",
+    "edit": "Modifica",
     "create": "Crea progetto",
     "newProject": "Nuovo progetto",
     "empty": "Non ci sono ancora progetti in questo team.",

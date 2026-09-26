@@ -1,4 +1,8 @@
 {
+  "toast": {
+    "errorTitle": "Něco se nepodařilo",
+    "dismiss": "Zavřít oznámení"
+  },
   "call": {
     "startedBy": "{{name}} zahajuje hovor",
     "join": "Připojit se"

@@ -138,7 +138,7 @@ export const AlertsBell = () => {
           }}
           type="button"
         >
-          See all
+          {t('alerts.seeAll')}
         </button>
       </Popover>
     </div>
