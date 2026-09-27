@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 
-import { checkNativeCatalogs, checkTranslations, checkWindowsInstallerLocales, LOCALES } from './lint-translations.mjs';
+import { checkNativeCatalogs, checkRustNativeKeys, checkTranslations, checkWindowsInstallerLocales, LOCALES } from './lint-translations.mjs';
 
 async function fixture(t, { catalogs = {}, source = "const { t } = useTranslation('accountMenu'); t('greeting', { name });" } = {}) {
   const root = await mkdtemp(join(tmpdir(), 'nessie-i18n-'));
@@ -167,4 +167,40 @@ test('checks Windows installer locale files and required Czech NSIS strings', as
   const errors = await checkWindowsInstallerLocales(wix, nsis);
   assert.ok(errors.some((error) => error.includes('fr-FR.wxl: missing or empty String LaunchApp')));
   assert.ok(errors.some((error) => error.includes('Czech.nsh: missing or empty LangString addOrReinstall')));
+});
+
+test('checks literal Rust native localization keys against the desktop catalog', async (t) => {
+  const root = await mkdtemp(join(tmpdir(), 'nessie-rust-native-i18n-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const source = join(root, 'src');
+  const catalog = join(root, 'locales');
+  await mkdir(source, { recursive: true });
+  await mkdir(join(catalog, 'en-GB'), { recursive: true });
+  await writeFile(join(source, 'local_inference.rs'), [
+    'i18n::text(&language, "cancel")',
+    'native_i18n::format(&language, "confirmModel", &[version])',
+    'i18n::text(&language, "missingConfirmation")',
+  ].join('\n'));
+  await writeFile(join(catalog, 'en-GB/native.json'), JSON.stringify({
+    cancel: 'Cancel', confirmModel: 'Confirm {version}',
+  }));
+  const errors = await checkRustNativeKeys(source, catalog);
+  assert.deepEqual(errors, ['local_inference.rs: missing desktop native translation key missingConfirmation']);
+});
+
+test('pins generic Windows release assets to en-US and validates every MSI culture', async () => {
+  const edge = await readFile(new URL('../.github/workflows/windows-edge.yml', import.meta.url), 'utf8');
+  const release = await readFile(new URL('../.github/workflows/release.yml', import.meta.url), 'utf8');
+  const desktopCi = await readFile(new URL('../.github/workflows/desktop-ci.yml', import.meta.url), 'utf8');
+  assert.match(edge, /stage 'Nessie_\*_en-US\.msi' Nessie-Windows\.msi/);
+  assert.match(release, /-name 'Nessie_\*_en-US\.msi'/);
+  for (const culture of ['cs-CZ', 'de-DE', 'fr-FR', 'it-IT', 'es-ES']) {
+    assert.match(edge, new RegExp(`stage 'Nessie_\\*_${culture}\\.msi' Nessie-Windows-${culture}\\.msi`));
+  }
+  assert.match(release, /for culture in cs-CZ de-DE fr-FR it-IT es-ES; do/);
+  assert.match(release, /Nessie_\*_\$\{culture\}\.msi/);
+  assert.match(release, /Nessie-Windows-\$\{culture\}\.msi/);
+  assert.match(desktopCi, /\$cultures = @\('en-US', 'cs-CZ', 'de-DE', 'fr-FR', 'it-IT', 'es-ES'\)/);
+  assert.match(desktopCi, /foreach \(\$culture in \$cultures\)/);
+  assert.match(desktopCi, /wix msi validate \$package\.FullName/);
 });

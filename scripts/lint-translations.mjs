@@ -81,6 +81,24 @@ async function sourceFiles(directory) {
   return files;
 }
 
+async function rustSourceFiles(directory) {
+  const files = [];
+  let entries;
+  try {
+    entries = await readdir(directory, { withFileTypes: true });
+  } catch (error) {
+    if (error.code === 'ENOENT') return files;
+    throw error;
+  }
+  for (const entry of entries) {
+    if (entry.name === 'target' || entry.name.startsWith('.')) continue;
+    const path = join(directory, entry.name);
+    if (entry.isDirectory()) files.push(...await rustSourceFiles(path));
+    else if (entry.isFile() && extname(entry.name) === '.rs') files.push(path);
+  }
+  return files;
+}
+
 function staticTranslationCalls(source) {
   const namespacesByTranslator = new Map();
   const hook = /(?:const|let)\s*\{\s*t(?:\s*:\s*([\w$]+))?\s*\}\s*=\s*useTranslation\(\s*(['"])([^'"]+)\2\s*\)/g;
@@ -347,6 +365,28 @@ export async function checkWindowsInstallerLocales(wixRoot, nsisRoot) {
   return errors;
 }
 
+/** Check literal keys passed to the Rust desktop native localization helpers. */
+export async function checkRustNativeKeys(sourceRoot, catalogRoot) {
+  const errors = [];
+  let catalogue;
+  try {
+    catalogue = flatten(JSON.parse(await readFile(join(catalogRoot, 'en-GB', 'native.json'), 'utf8')));
+  } catch (error) {
+    if (error.code === 'ENOENT') return ['desktop/en-GB/native.json: missing catalog for Rust native key scan'];
+    return [`desktop/en-GB/native.json: invalid JSON (${error.message})`];
+  }
+  const nativeCall = /\b(?:native_i18n|i18n)::(?:text|format)\(\s*[^,]+,\s*"([^"]+)"/g;
+  for (const file of await rustSourceFiles(sourceRoot)) {
+    const source = await readFile(file, 'utf8');
+    for (const match of source.matchAll(nativeCall)) {
+      if (!catalogue.has(match[1])) {
+        errors.push(`${relative(sourceRoot, file)}: missing desktop native translation key ${match[1]}`);
+      }
+    }
+  }
+  return errors;
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const root = process.cwd();
   const errors = [
@@ -356,6 +396,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     ...await checkWindowsInstallerLocales(
       join(root, 'desktop/src-tauri/windows/wix/locales'),
       join(root, 'desktop/src-tauri/windows/nsis'),
+    ),
+    ...await checkRustNativeKeys(
+      join(root, 'desktop/src-tauri/src'),
+      join(root, 'desktop/src-tauri/locales'),
     ),
   ];
   if (errors.length) {
