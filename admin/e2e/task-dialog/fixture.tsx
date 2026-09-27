@@ -14,6 +14,7 @@ import type {
 
 import { KanbanCard } from '../../src/components/features/projects/kanban/KanbanCard'
 import { TaskDialog } from '../../src/components/features/projects/kanban/TaskDialog'
+import { initializeLocalization } from '../../src/i18n/i18n'
 import { LocalBackProvider, useLocalBackSnapshot } from '../../src/navigation/LocalBackContext'
 import { BoardSettingsPage } from '../../src/pages/project/BoardSettingsPage'
 import { AgentIdentityProvider } from '../../src/providers/AgentIdentityProvider'
@@ -30,7 +31,9 @@ import { ticketWorkFor as ticketWorkForState, WORK_REMINDER } from './ticket-wor
  * scenario is chosen with `?scenario=`: `details` (a Linear-mirrored ticket,
  * read & write, with every kind of comment and file, one of them removed),
  * `mirrored-readonly`, `viewer` (`viewerCanEdit: false`), `create`, `settings`
- * (Board → Settings → Labels) and `card`. `&work=` gives the ticket an agent's
+ * (Board → Settings → Labels), `card` and `ticket` (the Create menu's Ticket:
+ * no project given, so the dialog asks for project and board; `&keep=1`
+ * reopens it with this device's storage, to prove the choice is remembered). `&work=` gives the ticket an agent's
  * work (`ticketWorkFor`): the chip in the dialog and the dot on the card, in
  * each state T1 can reach, T3's reminder and question, and T4's machine
  * states. Bytes (`/api/attachments/…`,
@@ -48,12 +51,15 @@ const scenario = params.get('scenario') ?? 'details'
 const theme = params.get('theme')
 if (theme) document.documentElement.dataset.theme = theme
 try {
-  window.localStorage.clear()
-  window.sessionStorage.clear()
+  if (params.get('keep') !== '1') {
+    window.localStorage.clear()
+    window.sessionStorage.clear()
+  }
 } catch {
   // A draft left by a previous run would change what the dialog shows.
 }
-if (scenario === 'settings') {
+// A remembered ticket destination belongs to a person, so Ticket signs in too.
+if (scenario === 'settings' || scenario === 'ticket') {
   // Board settings gates its controls on the session: a stored token makes
   // the provider restore one, and the runner answers `/api/auth/me` as an
   // organisation owner.
@@ -68,6 +74,9 @@ const ORG = '10000000-0000-4000-8000-000000000001'
 const PROJECT = '10000000-0000-4000-8000-000000000002' as TaskLabelRecord['projectId']
 const BOARD = '10000000-0000-4000-8000-000000000003'
 const OTHER_BOARD = '10000000-0000-4000-8000-000000000008'
+// Ticket's second project, with one board of its own.
+const OTHER_PROJECT = '10000000-0000-4000-8000-000000000009'
+const SOLO_BOARD = '10000000-0000-4000-8000-000000000010'
 const COLUMN_TODO = '10000000-0000-4000-8000-000000000004'
 const COLUMN_DOING = '10000000-0000-4000-8000-000000000005'
 const TASK = '10000000-0000-4000-8000-000000000006' as TaskRecord['id']
@@ -319,6 +328,11 @@ const board = {
 const otherBoard = {
   ...board, columns: [], id: OTHER_BOARD, isDefault: false, name: 'Research', position: 1,
 }
+const soloBoard = { ...board, id: SOLO_BOARD, name: 'Board', projectId: OTHER_PROJECT }
+const projects = [
+  { id: PROJECT, memberCount: 2, name: 'Checkout', organizationId: ORG },
+  ...(scenario === 'ticket' ? [{ id: OTHER_PROJECT, memberCount: 1, name: 'Research lab', organizationId: ORG }] : []),
+]
 
 const get = async (path: string) => {
   calls.push({ method: 'GET', path })
@@ -328,7 +342,10 @@ const get = async (path: string) => {
   if (route === '/api/users' || route === '/api/tasks/assignees') return users
   if (route === '/api/agents') return agents
   if (route === '/api/personal-assistant') return null
-  if (route === '/api/projects') return [{ id: PROJECT, memberCount: 2, name: 'Checkout', organizationId: ORG }]
+  if (route === '/api/projects') return projects
+  if (route === `/api/projects/${OTHER_PROJECT}/fields`) return []
+  if (route === `/api/projects/${OTHER_PROJECT}/boards`) return [soloBoard]
+  if (route === `/api/projects/${OTHER_PROJECT}/boards/${SOLO_BOARD}/labels`) return { labels: [] }
   if (route === `/api/projects/${PROJECT}/fields`) return []
   if (route === `/api/projects/${PROJECT}/boards`) return [board, otherBoard]
   if (route === `/api/projects/${PROJECT}/labels`) return { labels: [...labels, ...otherBoardLabels] }
@@ -496,6 +513,15 @@ const Scenario = () => {
       </div>
     )
   }
+  if (scenario === 'ticket') {
+    return (
+      <TaskDialog
+        onClose={() => {}}
+        onCreated={(created) => Object.assign(window, { taskDialogCreated: created })}
+        open
+      />
+    )
+  }
   return (
     <TaskDialog
       boardId={BOARD}
@@ -508,6 +534,9 @@ const Scenario = () => {
   )
 }
 
+// The dialog's words come from the catalogues; without them every label is its
+// key, and the runner finds nothing by the name a person reads.
+await initializeLocalization()
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={queryClient}>
     <AuthSessionProvider>

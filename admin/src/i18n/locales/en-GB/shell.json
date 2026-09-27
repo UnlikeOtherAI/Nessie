@@ -77,6 +77,8 @@
     "title": "Create",
     "message": "Message",
     "messageDescription": "Start a new direct message",
+    "ticket": "Ticket",
+    "ticketDescription": "Add a ticket to a project board",
     "channel": "Channel",
     "channelDescription": "Start a group conversation",
     "project": "Project",
