@@ -82,3 +82,10 @@ export const shouldSuppressPushForPreferences = (
     ? isWithinPushQuietHours(parsed.data.pushQuietHours, now)
     : false
 }
+
+export const shouldShowPushMessagePreview = (preferences: unknown): boolean => {
+  const parsed = UserPreferencesSchema.safeParse(preferences ?? {})
+  // A malformed saved preference must not expose content against an intended
+  // opt-out. Absent preferences retain the requested preview-on default.
+  return parsed.success && parsed.data.pushShowMessagePreviews !== false
+}

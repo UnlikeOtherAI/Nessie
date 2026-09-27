@@ -182,10 +182,11 @@ export type OrchestrateDecideJobPayload = z.infer<typeof OrchestrateDecideJobPay
  * notify the person who started the interactive turn, rather than treating the
  * agent as a user author and accidentally excluding that person. Ids are plain
  * uuids (not branded) so the worker can use them directly against Prisma.
- * `contentSnippet` is the already-truncated notification body. A generic reply
- * body (`genericBody`, or the agent-reply wording) intentionally replaces it
- * at delivery time when the reply drew on restricted sources; live
- * entitlement is rechecked then. `mentionUserIds` carries the resolved
+ * `contentSnippet` is the already-truncated ordinary notification body. A
+ * restricted reply is read from its current message after live entitlement is
+ * rechecked at delivery; recipients with previews disabled receive generic
+ * wording. A `genericBody` always replaces content for a system notice.
+ * `mentionUserIds` carries the resolved
  * @mention user ids, and an addressed mention keeps its framing even when its
  * content is withheld. All recipients see the durable sender as the title and
  * the channel as the destination subtitle; the alert and preference paths
@@ -211,9 +212,8 @@ export const PushDispatchJobPayloadSchema = z.object({
   organizationId: z.string().uuid(),
   contentSnippet: z.string(),
   /**
-   * A protected reply may say only that an answer is ready. The worker loads
-   * the message basis and rechecks the recipient's current entitlement before
-   * it sends even that generic notification.
+   * A protected reply requires the worker to load its current message basis
+   * and recheck the recipient's entitlement before it sends a preview.
    */
   contentVisibility: z.enum(['full', 'generic']).optional(),
   /**
