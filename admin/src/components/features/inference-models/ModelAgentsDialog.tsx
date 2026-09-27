@@ -1,4 +1,5 @@
 import type { DeploymentModelRecord } from '../../../facades/inference-models/hooks'
+import { useTranslation } from 'react-i18next'
 import { usePinnedAgents } from '../../../facades/inference-models/pinned-agents'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { AgentAvatar } from '../../shared/AgentAvatar'
@@ -7,20 +8,32 @@ import { Dialog } from '../../shared/Dialog'
 import { QueryState } from '../../shared/QueryState'
 import { Row, RowList } from '../../shared/RowList'
 
-/** "1 agent", "3 agents". */
-export const agentsPhrase = (count: number): string => `${count} ${count === 1 ? 'agent' : 'agents'}`
+/** The count label follows the active language's plural rules. */
+type ModelText = (key: string, options?: { count: number }) => string
+
+export const agentsPhrase = (count: number, t?: ModelText): string =>
+  t ? t('models.agentCount', { count }) : `${count} agent${count === 1 ? '' : 's'}`
 
 /**
  * The words on a row's agent count: plain on a model that is available, and
  * on one turned off, the fact the owner needs before and after the switch —
  * that turning it off stopped nothing already on it.
  */
-export const modelUsageLabel = (model: Pick<DeploymentModelRecord, 'agentCount' | 'enabled'>): string =>
-  model.enabled ? agentsPhrase(model.agentCount) : `Still used by ${agentsPhrase(model.agentCount)}`
+export const modelUsageLabel = (
+  model: Pick<DeploymentModelRecord, 'agentCount' | 'enabled'>,
+  t?: ModelText,
+): string => {
+  if (!t) return model.enabled ? agentsPhrase(model.agentCount) : `Still used by ${agentsPhrase(model.agentCount)}`
+  return model.enabled ? agentsPhrase(model.agentCount, t) : t('models.stillUsedBy', { count: model.agentCount })
+}
 
 /** What the count has that the list does not: other people's private agents. */
-export const unlistedNote = (unlisted: number): string | null => {
+export const unlistedNote = (
+  unlisted: number,
+  t?: ModelText,
+): string | null => {
   if (unlisted <= 0) return null
+  if (t) return t('models.privateAgents', { count: unlisted })
   return unlisted === 1
     ? '1 more is private to its owner, so it isn’t listed here.'
     : `${unlisted} more are private to their owners, so they aren’t listed here.`
@@ -41,32 +54,35 @@ export const ModelAgentsDialog = ({
   onClose: () => void
   teamId: string | null
 }) => {
+  const { t } = useTranslation('settingsConnections')
   const { token } = useAuthSession()
   const agents = usePinnedAgents(model ? { model: model.model, provider: model.provider } : null, teamId)
   const listed = agents.data ?? []
-  const note = model && agents.isSuccess ? unlistedNote(model.agentCount - listed.length) : null
+  const note = model && agents.isSuccess
+    ? unlistedNote(model.agentCount - listed.length, (key, options) => t(key, options))
+    : null
 
   return (
     <Dialog
       description={model
         ? model.enabled
-          ? `The agents that run on ${model.displayName}.`
-          : `${model.displayName} is turned off for new choices. These agents were set up on it before, and still run on it until somebody moves them to another model.`
+          ? t('models.agentsOnDescription', { model: model.displayName })
+          : t('models.disabledAgentsDescription', { model: model.displayName })
         : undefined}
       onClose={onClose}
       open={model !== null}
-      title={model ? `Agents on ${model.displayName}` : 'Agents'}
+      title={model ? t('models.agentsOnTitle', { model: model.displayName }) : t('models.agents')}
     >
       <div className="grid gap-3 p-4">
         <QueryState
-          emptyLabel="None of them are agents you can see."
-          errorLabel="The agents could not be loaded."
+          emptyLabel={t('models.noVisibleAgents')}
+          errorLabel={t('models.agentsLoadFailed')}
           isEmpty={listed.length === 0}
-          loadingLabel="Loading agents…"
+          loadingLabel={t('models.agentsLoading')}
           query={agents}
         >
           {() => (
-            <RowList label={model ? `Agents on ${model.displayName}` : 'Agents'}>
+            <RowList label={model ? t('models.agentsOnTitle', { model: model.displayName }) : t('models.agents')}>
               {listed.map((agent) => (
                 <Row
                   href={`/admin/agents/${encodeURIComponent(agent.id)}`}

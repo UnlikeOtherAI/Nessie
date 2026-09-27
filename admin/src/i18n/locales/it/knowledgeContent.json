@@ -195,5 +195,6 @@
   "backToFolder": "Torna alla cartella",
   "backToParentPage": "Torna alla pagina superiore",
   "backToSpace": "Torna allo spazio",
-  "versionUploadFailed": "Impossibile caricare la versione. Riprova."
+  "versionUploadFailed": "Impossibile caricare la versione. Riprova.",
+  "documentLocation": "Posizione del documento"
 }

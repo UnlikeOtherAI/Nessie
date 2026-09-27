@@ -241,9 +241,9 @@ export const PageEditor = ({
       <KnowledgePane
         actions={actions}
         onBack={onBack}
-        title={mode === 'create' ? 'New document' : 'Edit document'}
+        title={mode === 'create' ? t('newDocument') : t('editDocument')}
         titleAside={mode === 'edit' ? (
-          <nav aria-label="Document location" className="truncate text-sm text-[color:var(--tx3)]" title={location}>
+          <nav aria-label={t('documentLocation')} className="truncate text-sm text-[color:var(--tx3)]" title={location}>
             {location}
           </nav>
         ) : undefined}
@@ -346,10 +346,10 @@ export const PageEditor = ({
                   <path d="M8 10h9M8 14h6" />
                 </svg>
                 <input
-                  aria-label="Change comment"
+                  aria-label={t('changeComment')}
                   className="min-w-0 flex-1 border-none bg-transparent py-2 text-sm text-[color:var(--tx)] outline-none placeholder:text-[color:var(--tx3)]"
                   onChange={(event) => patchDraft({ changeComment: event.target.value })}
-                  placeholder="Add a change comment (optional)"
+                  placeholder={t('changeCommentPlaceholder')}
                   value={changeComment}
                 />
               </div>

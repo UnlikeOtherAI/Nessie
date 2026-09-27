@@ -195,5 +195,6 @@
   "backToFolder": "Retour au dossier",
   "backToParentPage": "Retour à la page parente",
   "backToSpace": "Retour à l’espace",
-  "versionUploadFailed": "Impossible de téléverser la version. Réessayez."
+  "versionUploadFailed": "Impossible de téléverser la version. Réessayez.",
+  "documentLocation": "Emplacement du document"
 }

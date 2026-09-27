@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { initializeLocalization } from '../src/i18n/i18n.js'
 
 import {
   auditLogPath,
@@ -13,6 +14,8 @@ import {
 } from '../src/components/features/audit/audit-filters.js'
 import { auditVerificationSentence } from '../src/components/features/audit/audit-verification.js'
 import { auditActionLabel, auditOutcome } from '../src/components/features/audit/audit-words.js'
+
+await initializeLocalization()
 
 // Admin › Security's audit log: its filters live in the address (so a trail is
 // linkable, and an entry's doorways can write one), a filter change starts
@@ -102,7 +105,10 @@ test('an intact chain is all of it, and the entries it could not check are said'
 
   const withOlder = auditVerificationSentence({ checkedCount: 3, unchainedCount: 1, valid: true })
   assert.equal(withOlder.text, 'All 3 entries verified, none altered.')
-  assert.match(withOlder.detail ?? '', /^1 entry written before verification existed has no fingerprint/)
+  assert.equal(
+    withOlder.detail,
+    'No fingerprint is available for 1 entry written before verification existed, so they cannot be checked.',
+  )
 
   assert.equal(
     auditVerificationSentence({ checkedCount: 0, unchainedCount: 0, valid: true }).text,
