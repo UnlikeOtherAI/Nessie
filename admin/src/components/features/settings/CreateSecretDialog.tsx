@@ -6,7 +6,7 @@ import type { ProjectRecord } from '../../../lib/api-client'
 import { secretScopeWritable } from '../../../lib/secret-scopes'
 import type { CreateSecretInput } from '../../../facades/secrets/hooks'
 import { secretScopeLabel, type SecretPageScope } from './SecretMetadataTable'
-import { toFormErrors } from '../../../facades/forms/form-errors'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { Dialog } from '../../shared/Dialog'
 import { FormActions, FormError } from '../../shared/FormActions'
 import { FormField } from '../../shared/FormField'
@@ -84,19 +84,6 @@ export const buildSecretCreateInput = ({
   }
 }
 
-const lockCopy: Partial<Record<SecretScopeType, string>> = {
-  organization: 'Teams and people below cannot save their own; they still see this one, greyed out.',
-  project: 'Teams and people below cannot save their own; they still see this one, greyed out.',
-  team: 'People in this team cannot save their own; they still see this one, greyed out.',
-}
-
-/** The lock's own label, naming the scope it holds the line at. */
-const lockLabel: Partial<Record<SecretScopeType, string>> = {
-  organization: 'Prevent overrides below this organisation',
-  project: 'Prevent overrides below this project',
-  team: 'Prevent overrides below this team',
-}
-
 /**
  * The settings entry point for a new vault secret, used at every level of the
  * secrets panel. The mutation remains owned by the secrets facade at the page
@@ -163,7 +150,7 @@ export const CreateSecretDialog = ({
       resetForm()
       onSaved()
     } catch (caught) {
-      setFormError(toFormErrors(caught).formError ?? 'Could not save key.')
+      setFormError(formErrorMessage(caught, t('secrets.saveFailed')))
     }
   }
 
@@ -180,15 +167,15 @@ export const CreateSecretDialog = ({
 
   return (
     <Dialog
-      description="Key values go straight to the vault and are never stored in Nessie, chat, or agent context."
+      description={t('secrets.createDescription')}
       dismissDisabled={pending}
       initialFocusRef={nameRef}
       onClose={handleClose}
       open={open}
-      title="Add a key"
+      title={t('secrets.addKey')}
     >
       <form className="grid gap-4" onSubmit={(event) => void handleSubmit(event)}>
-        <FormField help="Use uppercase letters, numbers, and underscores." label="Key">
+        <FormField help={t('secrets.keyHelp')} label={t('secrets.secretKey')}>
           <Input
             autoComplete="off"
             onChange={(event) => setName(event.target.value.toUpperCase())}
@@ -222,8 +209,7 @@ export const CreateSecretDialog = ({
           // Where Project would have been: this one is theirs alone, and a
           // project's is someone else's to save, so they know whom to ask.
           <p className="text-sm text-[color:var(--tx3)]">
-            Saved as your own key. Only an organisation owner can save
-            a {withheld.map((scope) => SECRET_SCOPE_LABEL[scope].toLowerCase()).join(' or ')} key.
+            {t('secrets.withheldScope', { scopes: withheld.map((scope) => t(`secrets.scopes.${scope}`)).join(', ') })}
           </p>
         ) : null}
 
@@ -246,12 +232,12 @@ export const CreateSecretDialog = ({
           <div className="flex items-start gap-3">
             <Switch
               checked={locked}
-              label={lockLabel[scopeType] ?? 'Prevent overrides below'}
+              label={t(`secrets.lockLabel.${scopeType}`)}
               onChange={setLocked}
             />
             <div className="grid gap-0.5 text-sm">
-              <span className="text-[color:var(--tx2)]">{lockLabel[scopeType] ?? 'Prevent overrides below'}</span>
-              <span className="text-[color:var(--tx3)]">{lockCopy[scopeType]}</span>
+              <span className="text-[color:var(--tx2)]">{t(`secrets.lockLabel.${scopeType}`)}</span>
+              <span className="text-[color:var(--tx3)]">{t(`secrets.lockCopy.${scopeType}`)}</span>
             </div>
           </div>
         ) : null}

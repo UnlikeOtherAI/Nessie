@@ -76,6 +76,7 @@ export const CallProviderSelect = ({ disabled, onChange, team }: CallProviderSel
  * list of every team; the setting is the team's, so its home is too.
  */
 export const TeamCallProvider = ({ team }: { team: TeamRecord }) => {
+  const { t } = useTranslation('settings')
   const updateProvider = useUpdateTeamCallProvider()
   const [error, setError] = useState<string | null>(null)
 
@@ -90,9 +91,9 @@ export const TeamCallProvider = ({ team }: { team: TeamRecord }) => {
 
   return (
     <Card as="section">
-      <SectionLabel>Calls</SectionLabel>
+      <SectionLabel>{t('organization.calls')}</SectionLabel>
       <p className="mt-2 text-sm text-[color:var(--tx2)]">
-        {`Calls in this team create a ${callProviderLabel(team.callProvider)} link.`}
+        {t('organization.callsCreateLink', { provider: callProviderLabel(team.callProvider) })}
       </p>
       <div className="mt-4">
         <CallProviderSelect

@@ -430,7 +430,8 @@
     "no": "Ne",
     "delete": "Smazat",
     "back": "Zpět",
-    "add": "Přidat"
+    "add": "Přidat",
+    "saving": "Ukládání…"
   },
   "boards": {
     "create": {
@@ -564,7 +565,70 @@
     "permission": "Nastavení mohou měnit pouze členové projektu nebo vlastník či správce organizace.",
     "sections": "Sekce nastavení projektu",
     "fields": "Pole",
-    "sources": "Zdroje"
+    "sources": "Zdroje",
+    "loadError": "Nastavení projektu se nepodařilo načíst.",
+    "unavailable": "Tento projekt není dostupný.",
+    "loading": "Načítání nastavení projektu…",
+    "boardsDescription": "Nástěnky rozdělují práci v projektu do samostatných přehledů.",
+    "computers": {
+      "share": "Sdílet počítač",
+      "noPaired": "Nemáte žádné spárované počítače, které byste mohli sdílet.",
+      "all": "Všechny počítače",
+      "description": "Počítače sdílené s tímto projektem nebo jeho týmem.",
+      "title": "Počítače",
+      "loadError": "Počítače se nepodařilo načíst.",
+      "loading": "Načítání počítačů…",
+      "empty": "S tímto projektem nejsou sdílené žádné počítače."
+    },
+    "delete": {
+      "description": "Trvale odstranit tento projekt i celý jeho obsah.",
+      "title": "Odstranit projekt",
+      "blocked": "Projekt zatím nelze odstranit:",
+      "action": "Odstranit projekt",
+      "confirmBody": "Projekt i jeho obsah budou trvale odstraněny. Tuto akci nelze vrátit.",
+      "confirmTitle": "Odstranit projekt {{name}}?",
+      "openDocuments": "Otevřít dokumenty projektu",
+      "hasDocuments": "V projektu jsou stále dokumenty.",
+      "openComputers": "Otevřít sdílené počítače",
+      "hasComputers": "S projektem jsou stále sdílené počítače.",
+      "mirrorsTeam": "Tento projekt zrcadlí tým, a proto ho nelze odstranit.",
+      "genericBlock": "Odstranění projektu brání neznámá překážka.",
+      "notEmpty": "Projekt není prázdný a nelze ho odstranit.",
+      "failed": "Projekt se nepodařilo odstranit. Zkuste to znovu."
+    },
+    "nameAndDescription": "Název a popis",
+    "pictureDescription": "Vyberte emoji nebo nahrajte obrázek projektu.",
+    "picture": "Obrázek projektu",
+    "visibilityTitle": "Viditelnost",
+    "peopleDescription_one": "V projektu je {{count}} člověk.",
+    "peopleDescription_few": "V projektu jsou {{count}} lidé.",
+    "peopleDescription_many": "V projektu je {{count}} lidí.",
+    "peopleDescription_other": "V projektu je {{count}} člověka.",
+    "searchPeople": "Hledat lidi",
+    "searchPeoplePlaceholder": "Hledat podle jména nebo e-mailu",
+    "peopleNoMatches": "Tomuto hledání neodpovídají žádní lidé.",
+    "addToThisProject": "Přidat do tohoto projektu",
+    "chooseEmoji": "Vybrat emoji projektu",
+    "sectionLabels": {
+      "general": "Obecné",
+      "people": "Lidé",
+      "boards": "Nástěnky",
+      "fields": "Pole",
+      "sources": "Připojené nástroje",
+      "computers": "Počítače"
+    },
+    "visibility": {
+      "publicDescription": "Projekt může najít a zobrazit kdokoli v organizaci.",
+      "protectedDescription": "Projekt mohou zobrazit pouze jeho členové a správci.",
+      "publicConsequence": "Projekt uvidí všichni v organizaci.",
+      "protectedConsequence": "Projekt uvidí pouze členové a správci."
+    },
+    "peopleDescription": "V projektu je {{count}} člověka.",
+    "changeRefusal": {
+      "teamNameManaged": "Název týmu spravuje váš poskytovatel přihlášení.",
+      "membershipManaged": "Členství v projektu spravuje váš poskytovatel přihlášení.",
+      "generic": "Změny projektu se nepodařilo uložit. Zkuste to znovu."
+    }
   },
   "sourceSettings": {
     "signInError": "Přihlášení se nepodařilo zahájit",

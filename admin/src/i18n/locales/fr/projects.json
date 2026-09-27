@@ -430,7 +430,8 @@
     "no": "Non",
     "delete": "Supprimer",
     "back": "Retour",
-    "add": "Ajouter"
+    "add": "Ajouter",
+    "saving": "Enregistrement…"
   },
   "boards": {
     "create": {
@@ -564,7 +565,70 @@
     "permission": "Seuls les membres du projet, les propriétaires ou les administrateurs de l’organisation peuvent modifier ses paramètres.",
     "sections": "Sections des paramètres du projet",
     "fields": "Champs",
-    "sources": "Sources"
+    "sources": "Sources",
+    "loadError": "Impossible de charger les paramètres du projet.",
+    "unavailable": "Ce projet est indisponible.",
+    "loading": "Chargement des paramètres du projet…",
+    "boardsDescription": "Les tableaux répartissent le travail du projet dans des vues distinctes.",
+    "computers": {
+      "share": "Partager un ordinateur",
+      "noPaired": "Vous n’avez aucun ordinateur associé à partager.",
+      "all": "Tous les ordinateurs",
+      "description": "Ordinateurs partagés avec ce projet ou son équipe.",
+      "title": "Ordinateurs",
+      "loadError": "Impossible de charger les ordinateurs.",
+      "loading": "Chargement des ordinateurs…",
+      "empty": "Aucun ordinateur n’est partagé avec ce projet."
+    },
+    "delete": {
+      "description": "Supprimer définitivement ce projet et son contenu.",
+      "title": "Supprimer le projet",
+      "blocked": "Ce projet ne peut pas encore être supprimé :",
+      "action": "Supprimer le projet",
+      "confirmBody": "Le projet et son contenu seront définitivement supprimés. Cette action est irréversible.",
+      "confirmTitle": "Supprimer {{name}} ?",
+      "openDocuments": "Ouvrir les documents du projet",
+      "hasDocuments": "Ce projet contient encore des documents.",
+      "openComputers": "Ouvrir les ordinateurs partagés",
+      "hasComputers": "Des ordinateurs sont encore partagés avec ce projet.",
+      "mirrorsTeam": "Ce projet reflète une équipe et ne peut pas être supprimé.",
+      "genericBlock": "Un élément empêche la suppression de ce projet.",
+      "notEmpty": "Ce projet n’est pas vide et ne peut pas être supprimé.",
+      "failed": "Impossible de supprimer le projet. Réessayez."
+    },
+    "nameAndDescription": "Nom et description",
+    "pictureDescription": "Choisissez un emoji ou importez une image du projet.",
+    "picture": "Image du projet",
+    "visibilityTitle": "Visibilité",
+    "peopleDescription_one": "{{count}} personne dans ce projet.",
+    "peopleDescription_other": "{{count}} personnes dans ce projet.",
+    "searchPeople": "Rechercher des personnes",
+    "searchPeoplePlaceholder": "Rechercher par nom ou e-mail",
+    "peopleNoMatches": "Aucune personne ne correspond à cette recherche.",
+    "addToThisProject": "Ajouter à ce projet",
+    "chooseEmoji": "Choisir l’emoji du projet",
+    "sectionLabels": {
+      "general": "Général",
+      "people": "Personnes",
+      "boards": "Tableaux",
+      "fields": "Champs",
+      "sources": "Outils connectés",
+      "computers": "Ordinateurs"
+    },
+    "visibility": {
+      "publicDescription": "Toute personne de l’organisation peut trouver et consulter ce projet.",
+      "protectedDescription": "Seuls les membres du projet et les administrateurs peuvent le consulter.",
+      "publicConsequence": "Tout le monde dans l’organisation peut voir ce projet.",
+      "protectedConsequence": "Seuls les membres et les administrateurs peuvent voir ce projet."
+    },
+    "peopleDescription": "{{count}} personnes dans ce projet.",
+    "peopleDescription_few": "{{count}} personnes dans ce projet.",
+    "peopleDescription_many": "{{count}} personnes dans ce projet.",
+    "changeRefusal": {
+      "teamNameManaged": "Le nom de l’équipe est géré par votre fournisseur de connexion.",
+      "membershipManaged": "L’appartenance au projet est gérée par votre fournisseur de connexion.",
+      "generic": "Impossible d’enregistrer les modifications du projet. Réessayez."
+    }
   },
   "sourceSettings": {
     "signInError": "Impossible de démarrer la connexion",

@@ -94,7 +94,7 @@ export const ActiveSessionsTable = ({ isLoading, sessions }: ActiveSessionsTable
             onClick={() => setPendingRevoke(session)}
             type="button"
           >
-            Sign out
+            {t('profile.signOut')}
           </button>
         )
       ),
@@ -138,14 +138,14 @@ export const ActiveSessionsTable = ({ isLoading, sessions }: ActiveSessionsTable
             ? t('security.revokeSessionBody', { name: describeSessionDevice(pendingRevoke).name })
             : undefined
         }
-        confirmLabel="Sign out"
+        confirmLabel={t('profile.signOut')}
         destructive
         onCancel={() => setPendingRevoke(null)}
         onConfirm={() => {
           if (pendingRevoke) void confirmRevoke(pendingRevoke)
         }}
         open={pendingRevoke !== null}
-        title="Sign out this device?"
+        title={t('security.signOutDeviceTitle')}
       />
     </div>
   )

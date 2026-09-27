@@ -430,7 +430,8 @@
     "no": "No",
     "delete": "Elimina",
     "back": "Indietro",
-    "add": "Aggiungi"
+    "add": "Aggiungi",
+    "saving": "Salvataggio…"
   },
   "boards": {
     "create": {
@@ -564,7 +565,70 @@
     "permission": "Solo i membri del progetto, i proprietari o gli amministratori dell’organizzazione possono modificarne le impostazioni.",
     "sections": "Sezioni delle impostazioni del progetto",
     "fields": "Campi",
-    "sources": "Fonti"
+    "sources": "Fonti",
+    "loadError": "Impossibile caricare le impostazioni del progetto.",
+    "unavailable": "Questo progetto non è disponibile.",
+    "loading": "Caricamento delle impostazioni del progetto…",
+    "boardsDescription": "Le board organizzano il lavoro del progetto in viste separate.",
+    "computers": {
+      "share": "Condividi un computer",
+      "noPaired": "Non hai computer associati da condividere.",
+      "all": "Tutti i computer",
+      "description": "Computer condivisi con questo progetto o con il suo team.",
+      "title": "Computer",
+      "loadError": "Impossibile caricare i computer.",
+      "loading": "Caricamento dei computer…",
+      "empty": "Nessun computer è condiviso con questo progetto."
+    },
+    "delete": {
+      "description": "Elimina definitivamente questo progetto e i suoi contenuti.",
+      "title": "Elimina progetto",
+      "blocked": "Non è ancora possibile eliminare questo progetto:",
+      "action": "Elimina progetto",
+      "confirmBody": "Il progetto e i suoi contenuti verranno eliminati definitivamente. L’operazione non si può annullare.",
+      "confirmTitle": "Eliminare {{name}}?",
+      "openDocuments": "Apri i documenti del progetto",
+      "hasDocuments": "Il progetto contiene ancora dei documenti.",
+      "openComputers": "Apri i computer condivisi",
+      "hasComputers": "Ci sono ancora computer condivisi con questo progetto.",
+      "mirrorsTeam": "Questo progetto rispecchia un team e non può essere eliminato.",
+      "genericBlock": "Qualcosa impedisce di eliminare questo progetto.",
+      "notEmpty": "Il progetto non è vuoto e non può essere eliminato.",
+      "failed": "Impossibile eliminare il progetto. Riprova."
+    },
+    "nameAndDescription": "Nome e descrizione",
+    "pictureDescription": "Scegli un emoji o carica un’immagine del progetto.",
+    "picture": "Immagine del progetto",
+    "visibilityTitle": "Visibilità",
+    "peopleDescription_one": "{{count}} persona in questo progetto.",
+    "peopleDescription_other": "{{count}} persone in questo progetto.",
+    "searchPeople": "Cerca persone",
+    "searchPeoplePlaceholder": "Cerca per nome o e-mail",
+    "peopleNoMatches": "Nessuna persona corrisponde alla ricerca.",
+    "addToThisProject": "Aggiungi a questo progetto",
+    "chooseEmoji": "Scegli l’emoji del progetto",
+    "sectionLabels": {
+      "general": "Generale",
+      "people": "Persone",
+      "boards": "Board",
+      "fields": "Campi",
+      "sources": "Strumenti collegati",
+      "computers": "Computer"
+    },
+    "visibility": {
+      "publicDescription": "Chiunque nell’organizzazione può trovare e vedere questo progetto.",
+      "protectedDescription": "Solo i membri del progetto e gli amministratori possono vederlo.",
+      "publicConsequence": "Tutti nell’organizzazione possono vedere il progetto.",
+      "protectedConsequence": "Solo membri e amministratori possono vedere il progetto."
+    },
+    "peopleDescription": "{{count}} persone in questo progetto.",
+    "peopleDescription_few": "{{count}} persone in questo progetto.",
+    "peopleDescription_many": "{{count}} persone in questo progetto.",
+    "changeRefusal": {
+      "teamNameManaged": "Il nome del team è gestito dal provider di accesso.",
+      "membershipManaged": "L’appartenenza al progetto è gestita dal provider di accesso.",
+      "generic": "Impossibile salvare le modifiche al progetto. Riprova."
+    }
   },
   "sourceSettings": {
     "signInError": "Impossibile avviare l’accesso",

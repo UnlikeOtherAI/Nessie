@@ -1,5 +1,6 @@
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useRef, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import { useProjectBoards } from '../../../facades/boards/hooks'
 import { useChannels } from '../../../facades/channels/hooks'
@@ -41,6 +42,7 @@ type ProjectNavigationTilesProps = {
  * shell's own — so the counts cost no extra request.
  */
 export const ProjectNavigationTiles = ({ className, projectId }: ProjectNavigationTilesProps) => {
+  const { t } = useTranslation('projects')
   const { data: boards = [] } = useProjectBoards(projectId)
   const { data: members = [] } = useProjectMembers(projectId)
   const { data: channels = [] } = useChannels()
@@ -63,7 +65,7 @@ export const ProjectNavigationTiles = ({ className, projectId }: ProjectNavigati
   }, t)
 
   return (
-    <nav aria-label="Project sections" className={['project-nav-grid', className ?? ''].join(' ')}>
+    <nav aria-label={t('navigation.sections')} className={['project-nav-grid', className ?? ''].join(' ')}>
       {tiles.map((tile) => <Tile key={tile.key} tile={tile} />)}
     </nav>
   )

@@ -430,7 +430,8 @@
     "no": "No",
     "delete": "Eliminar",
     "back": "Volver",
-    "add": "Añadir"
+    "add": "Añadir",
+    "saving": "Guardando…"
   },
   "boards": {
     "create": {
@@ -564,7 +565,70 @@
     "permission": "Solo los miembros del proyecto, los propietarios o los administradores de la organización pueden cambiar su configuración.",
     "sections": "Secciones de configuración del proyecto",
     "fields": "Campos",
-    "sources": "Fuentes"
+    "sources": "Fuentes",
+    "loadError": "No se ha podido cargar la configuración del proyecto.",
+    "unavailable": "Este proyecto no está disponible.",
+    "loading": "Cargando la configuración del proyecto…",
+    "boardsDescription": "Los tableros organizan el trabajo del proyecto en vistas separadas.",
+    "computers": {
+      "share": "Compartir un ordenador",
+      "noPaired": "No tienes ordenadores vinculados para compartir.",
+      "all": "Todos los ordenadores",
+      "description": "Ordenadores compartidos con este proyecto o su equipo.",
+      "title": "Ordenadores",
+      "loadError": "No se han podido cargar los ordenadores.",
+      "loading": "Cargando ordenadores…",
+      "empty": "No hay ordenadores compartidos con este proyecto."
+    },
+    "delete": {
+      "description": "Eliminar permanentemente este proyecto y su contenido.",
+      "title": "Eliminar proyecto",
+      "blocked": "Este proyecto aún no se puede eliminar:",
+      "action": "Eliminar proyecto",
+      "confirmBody": "El proyecto y su contenido se eliminarán permanentemente. Esta acción no se puede deshacer.",
+      "confirmTitle": "¿Eliminar {{name}}?",
+      "openDocuments": "Abrir documentos del proyecto",
+      "hasDocuments": "Este proyecto todavía contiene documentos.",
+      "openComputers": "Abrir ordenadores compartidos",
+      "hasComputers": "Todavía hay ordenadores compartidos con este proyecto.",
+      "mirrorsTeam": "Este proyecto refleja un equipo y no se puede eliminar.",
+      "genericBlock": "Hay algo que impide eliminar este proyecto.",
+      "notEmpty": "Este proyecto no está vacío y no se puede eliminar.",
+      "failed": "No se ha podido eliminar el proyecto. Inténtalo de nuevo."
+    },
+    "nameAndDescription": "Nombre y descripción",
+    "pictureDescription": "Elige un emoji o sube una imagen del proyecto.",
+    "picture": "Imagen del proyecto",
+    "visibilityTitle": "Visibilidad",
+    "peopleDescription_one": "{{count}} persona en este proyecto.",
+    "peopleDescription_other": "{{count}} personas en este proyecto.",
+    "searchPeople": "Buscar personas",
+    "searchPeoplePlaceholder": "Buscar por nombre o correo electrónico",
+    "peopleNoMatches": "No hay personas que coincidan con la búsqueda.",
+    "addToThisProject": "Añadir a este proyecto",
+    "chooseEmoji": "Elegir emoji del proyecto",
+    "sectionLabels": {
+      "general": "General",
+      "people": "Personas",
+      "boards": "Tableros",
+      "fields": "Campos",
+      "sources": "Herramientas conectadas",
+      "computers": "Ordenadores"
+    },
+    "visibility": {
+      "publicDescription": "Cualquier persona de la organización puede encontrar y ver este proyecto.",
+      "protectedDescription": "Solo los miembros del proyecto y los administradores pueden verlo.",
+      "publicConsequence": "Todo el mundo de la organización puede ver este proyecto.",
+      "protectedConsequence": "Solo los miembros y los administradores pueden ver este proyecto."
+    },
+    "peopleDescription": "{{count}} personas en este proyecto.",
+    "peopleDescription_few": "{{count}} personas en este proyecto.",
+    "peopleDescription_many": "{{count}} personas en este proyecto.",
+    "changeRefusal": {
+      "teamNameManaged": "El proveedor de inicio de sesión gestiona el nombre del equipo.",
+      "membershipManaged": "El proveedor de inicio de sesión gestiona la pertenencia al proyecto.",
+      "generic": "No se han podido guardar los cambios del proyecto. Inténtalo de nuevo."
+    }
   },
   "sourceSettings": {
     "signInError": "No se pudo iniciar el inicio de sesión",

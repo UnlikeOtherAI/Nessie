@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 
 import {
   useCommsConnections,
@@ -63,6 +64,7 @@ const accountsListStore = createListPageStore()
  */
 export const ConnectionsPage = () => {
   const { t } = useTranslation('settingsConnections')
+  const { t: settingsT } = useTranslation('settings')
   const navigate = useNavigate()
   const { me } = useAuthSession()
   const connections = useCommsConnections()
@@ -80,7 +82,7 @@ export const ConnectionsPage = () => {
       const result = await start.mutateAsync('slack')
       window.location.assign(result.authorizeUrl)
     } catch {
-      showNotice({ message: 'Slack could not start the connection. Try again.', tab: 'chat' })
+      showNotice({ message: t('page.slackConnectFailed'), tab: 'chat' })
     }
   }
 
@@ -127,7 +129,7 @@ export const ConnectionsPage = () => {
         },
         {
           id: 'connect-google-workspace',
-          label: 'Connect Calendar or Meet',
+          label: t('page.connectCalendarAction'),
           onSelect: () => setGoogleWorkspaceOpen(true),
           priority: 90,
         },
@@ -140,7 +142,7 @@ export const ConnectionsPage = () => {
   return (
     <SettingsPanel
       actions={actions}
-      eyebrow="Your settings"
+      eyebrow={settingsT('security.yourSettings')}
       footer={paged ? (
         <PaginationFooter
           canNext={page < totalPages - 1}
@@ -200,8 +202,7 @@ export const ConnectionsPage = () => {
               )}
             </QueryState>
             <p className="max-w-3xl text-sm text-[color:var(--tx2)]">
-              Calendar and Meet are granted per permission. Connecting one does not give Nessie
-              access to your mail.
+              {t('page.calendarDescriptionBody')}
             </p>
             {mailConnections.length > 0 ? <SendAuthorizationSection /> : null}
             <MailboxConnectionsPanel embedded scope="user" showConnectAction={false} />

@@ -32,49 +32,6 @@ import { SettingsPanel, type SettingsTabHostProps } from '../../components/share
 
 const SECRETS_TABS = ['active', 'revoked'] as const
 
-const TAB_LABEL: Record<SecretsTab, string> = {
-  active: 'Active',
-  revoked: 'Revoked',
-}
-
-type SecretsPanelCopy = {
-  cascade: string
-  eyebrow: string
-  intro: string
-  title: string
-}
-
-/**
- * One page per level, each saying what its own level is rather than restating
- * the whole cascade three times. The eyebrow is where the page lives — Your
- * settings, or the Organisation group, whose Keys page shows the organisation
- * and each team behind its scope switch — so the levels read as one family.
- */
-const COPY: Record<SecretPageScope, SecretsPanelCopy> = {
-  organization: {
-    cascade: 'A team or a person can save their own key under the same name and theirs wins — '
-      + 'unless this one is locked, in which case theirs is refused and this one applies everywhere.',
-    eyebrow: 'Organisation',
-    intro: 'The company\'s credentials. Every team and every person inherits these unless they '
-      + 'save their own under the same key.',
-    title: 'Keys',
-  },
-  personal: {
-    cascade: 'Your own key beats your project\'s, which beats your team\'s, which beats the '
-      + 'organisation\'s. A key locked at a level above cannot be overridden, and is greyed out here.',
-    eyebrow: 'Your settings',
-    intro: 'Everything that reaches you: your own keys, plus what your team and organisation set.',
-    title: 'Saved keys',
-  },
-  team: {
-    cascade: 'A team key beats the organisation\'s, and a person\'s own beats both — unless a '
-      + 'key is locked, which pins it for everybody below and greys it out there.',
-    eyebrow: 'Organisation',
-    intro: 'What this team\'s work runs on: the team\'s own keys, plus what the organisation set.',
-    title: 'Keys',
-  },
-}
-
 type SecretsPanelProps = {
   /** The screen hosting this panel: Keys, whose scope switch owns the header's strip. */
   host?: SettingsTabHostProps
@@ -142,6 +99,7 @@ export const secretsPageWindow = (
  * contract — Page X of Y, the result range and the 10/25/50/100 picker.
  */
 export const SecretsPanel = ({ host, scope, teamId: namedTeamId }: SecretsPanelProps) => {
+  const { t } = useTranslation('settings')
   const { data: secrets = [], isLoading } = useSecrets()
   const { data: projects = [] } = useProjects()
   const { me } = useAuthSession()
@@ -199,10 +157,10 @@ export const SecretsPanel = ({ host, scope, teamId: namedTeamId }: SecretsPanelP
     setFeedback(null)
     try {
       await revokeSecret.mutateAsync(reference)
-      setFeedback({ kind: 'success', message: 'Key revoked.' })
+      setFeedback({ kind: 'success', message: t('secrets.revoked') })
       setPendingRevoke(null)
     } catch (caught) {
-      setFeedback({ kind: 'error', message: caught instanceof Error ? caught.message : 'Could not revoke key.' })
+      setFeedback({ kind: 'error', message: formErrorMessage(caught, t('secrets.revokeFailed')) })
     }
   }
 
@@ -257,10 +215,7 @@ export const SecretsPanel = ({ host, scope, teamId: namedTeamId }: SecretsPanelP
       subtitle={
         <div className="grid gap-1">
           <p className="text-sm text-[color:var(--tx2)]">{copy.intro}</p>
-          <p className="text-sm text-[color:var(--tx3)]">
-            Values go straight to the vault and are never displayed here. Copy a key or
-            reference when you need to bind it elsewhere.
-          </p>
+          <p className="text-sm text-[color:var(--tx3)]">{t('secrets.metadataNotice')}</p>
           <p className="text-sm text-[color:var(--tx3)]">{copy.cascade}</p>
         </div>
       }
@@ -308,8 +263,8 @@ export const SecretsPanel = ({ host, scope, teamId: namedTeamId }: SecretsPanelP
         />
       ) : null}
       <ConfirmDialog
-        body="Anything still using this key’s reference will stop working."
-        confirmLabel="Revoke key"
+        body={t('secrets.revokeConfirmation', { name: pendingRevoke?.name ?? '' })}
+        confirmLabel={t('secrets.revokeSecret')}
         destructive
         onCancel={() => setPendingRevoke(null)}
         onConfirm={() => {
@@ -317,7 +272,7 @@ export const SecretsPanel = ({ host, scope, teamId: namedTeamId }: SecretsPanelP
         }}
         open={pendingRevoke != null}
         pending={revokeSecret.isPending}
-        title="Revoke this key?"
+        title={t('secrets.revokeKeyTitle')}
       />
     </SettingsPanel>
   )
