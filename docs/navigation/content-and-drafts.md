@@ -185,7 +185,7 @@ const { draft, setDraft, flush, clear, restored, revision, saveError, isSaving }
   | task checklist result | `draft:task-checklist:<taskId>` |
   | an agent's page and New agent (one agent form) | `draft:agent-designer:<agentId \| new>` |
   | knowledge page editor | `draft:kb-page:<pageId \| new>` |
-  | trigger editor | `draft:trigger:<triggerId \| new>` |
+  | trigger editor | `draft:trigger:<triggerId \| new>`, or its doorway's own (`agent:<id>`, `workflow:<id>`, `board:<id>:<column>`, `document:<pageId>`) |
   | dashboard edit mode | `draft:dashboard-layout:<dashboardId>` |
   | workflow designer (pre-existing, its own store) | `nessie.workflow-designer.draft.<templateId \| new>` |
 
