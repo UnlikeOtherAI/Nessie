@@ -21,7 +21,7 @@ export type DocumentStreamResult = {
   published: boolean
   spaceId: string
   spaceName: string | null
-  title: string
+  title: string | null
   versionNumber: number
 }
 
@@ -149,7 +149,7 @@ const resultFromSummary = (
         published: summary.published,
         spaceId: summary.target.spaceId,
         spaceName: summary.target.spaceName,
-        title: summary.title ?? 'Document',
+        title: summary.title,
         versionNumber: summary.versionNumber,
       }
     : undefined

@@ -238,5 +238,12 @@
     "openGmailDraft": "Apri Gmail per inviare la bozza",
     "bcc": "Ccn",
     "thisMessage": "questo messaggio"
+  },
+  "mailErrors": {
+    "chooseMailbox": "Seleziona prima una casella di posta.",
+    "chooseConversation": "Seleziona prima una conversazione.",
+    "draftUnavailable": "Questa bozza del provider non può essere aggiornata.",
+    "chooseSendAction": "Seleziona un’azione di invio della casella di posta.",
+    "undoUnavailable": "Questo invio non può essere annullato."
   }
 }

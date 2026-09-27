@@ -238,5 +238,12 @@
     "openGmailDraft": "Gmail öffnen und Entwurf senden",
     "bcc": "Bcc",
     "thisMessage": "diese Nachricht"
+  },
+  "mailErrors": {
+    "chooseMailbox": "Wählen Sie zuerst ein Postfach aus.",
+    "chooseConversation": "Wählen Sie zuerst eine Unterhaltung aus.",
+    "draftUnavailable": "Dieser Entwurf des Anbieters kann nicht aktualisiert werden.",
+    "chooseSendAction": "Wählen Sie eine Sendeaktion für das Postfach aus.",
+    "undoUnavailable": "Dieser Versand kann nicht rückgängig gemacht werden."
   }
 }

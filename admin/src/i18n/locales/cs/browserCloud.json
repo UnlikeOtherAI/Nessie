@@ -83,7 +83,7 @@
     "minutesUsed_few": "Použity {{count}} minuty prohlížeče",
     "minutesUsed_many": "Použito {{count}} minuty prohlížeče",
     "openNow_few": "{{count}} právě otevřené",
-    "openNow_many": "{{count}} právě otevřené",
+    "openNow_many": "Právě otevřeno: {{count}}",
     "minutesUsed": "Použito {{count}} minut prohlížeče",
     "openNow": "{{count}} právě otevřených",
     "ownerOnly": "Tento účet může připojit, vyměnit nebo odpojit pouze vlastník organizace.",

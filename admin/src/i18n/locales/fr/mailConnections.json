@@ -238,5 +238,12 @@
     "openGmailDraft": "Ouvrir Gmail pour envoyer ce brouillon",
     "bcc": "Cci",
     "thisMessage": "ce message"
+  },
+  "mailErrors": {
+    "chooseMailbox": "Sélectionnez d’abord une boîte mail.",
+    "chooseConversation": "Sélectionnez d’abord une conversation.",
+    "draftUnavailable": "Ce brouillon du fournisseur ne peut pas être modifié.",
+    "chooseSendAction": "Sélectionnez une action d’envoi pour la boîte mail.",
+    "undoUnavailable": "Cet envoi ne peut pas être annulé."
   }
 }
