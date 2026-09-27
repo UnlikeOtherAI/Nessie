@@ -485,10 +485,12 @@ export const ExecutorsPage = () => (
       and chat text is never a confirmation.
     </p>
     <p>
-      One change still requires you to re-enter your current password at the moment of
-      confirmation: activating a descriptor revision. Disconnecting or deleting a machine
-      deliberately asks for neither, since a kill switch must never be harder to reach than what
-      it stops. Promotion of a reviewed draft always does. The audit trail records the acting
+      Three changes still require you to re-enter your current password at the moment of
+      confirmation: activating a descriptor revision; an assistant-prepared assignment that gives
+      a person, rather than an agent, the machine; and a standing policy that lets colleagues start
+      commands on it as its owner, the unattended ticket-work policy. Disconnecting or deleting a
+      machine deliberately asks for neither, since a kill switch must never be harder to reach than
+      what it stops. Promotion of a reviewed draft always does. The audit trail records the acting
       person and the assistant&rsquo;s involvement separately.
     </p>
     <p>An executor moves through a small, explicit set of states:</p>
