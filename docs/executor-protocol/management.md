@@ -115,8 +115,10 @@ The admin shell subscribes to `executor_inventory` on the tab's existing
 `/api/activity` WebSocket. `executor.status.changed` carries the executor ID,
 status, last heartbeat, status detail, update timestamp and removal flag. It
 contains no machine label, policy, program, path or session content. Claim,
-heartbeat, descriptor, pairing and access-change routes publish committed
-state through the shared PostgreSQL realtime transport. Failed advisory
+heartbeat, descriptor, pairing (including a computer's sign-off, which moves
+it to Disconnected — see [pairing](../executor-pairing.md#platform-operation))
+and access-change routes publish committed state through the shared PostgreSQL
+realtime transport. Failed advisory
 publication does not reject an otherwise accepted heartbeat.
 
 Subscription is restricted to the authenticated organization, and both WS

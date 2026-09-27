@@ -3,7 +3,7 @@ import type { FastifyInstance, FastifyReply } from 'fastify'
 import { countRateLimitHit, rateLimitKeyHash } from '@nessie/db'
 import {
   claimExecutorCodePairing, decideExecutorCodePairing, pollExecutorCodePairing,
-  previewExecutorCodePairing, readExecutorPairingConnection, startExecutorCodePairing,
+  previewExecutorCodePairing, readExecutorPairingConnection, signOffExecutorPairing, startExecutorCodePairing,
 } from '@nessie/executor-manage'
 import {
   ExecutorPairingStartRequestSchema, ExecutorPairingStartResponseSchema,
@@ -11,6 +11,7 @@ import {
   ExecutorPairingDecisionRequestSchema, ExecutorPairingConnectionRequestSchema,
   ExecutorPairingClaimSchema, ExecutorPairingPreviewRequestSchema, ExecutorPairingPreviewSchema,
   ExecutorPairingClaimRequestSchema, ExecutorPairingClaimResponseSchema, ExecutorPairingOptionsSchema,
+  ExecutorPairingSignOffRequestSchema, ExecutorPairingSignOffResponseSchema,
 } from '@nessie/schemas'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { executorPairingNames, pairingAuthorityForActor } from '../services/executor-pairing-identity.js'
@@ -124,6 +125,20 @@ export const registerExecutorPairingCodeRoutes = (app: FastifyInstance, deps: Ro
       } catch (error) { return fail(reply, error) }
     })
   }
+  // A computer that removes a team signs off with the key it is deleting, so
+  // the row reads Disconnected at once rather than timing out to Offline.
+  app.post('/api/executor-pairing/sign-off', { config: { public: true } }, async (request, reply) => {
+    if (!await guard(request.ip, 'machine', reply)) return reply
+    const body = parseInput(ExecutorPairingSignOffRequestSchema, request.body, reply)
+    if (!body) return reply
+    try {
+      const result = await signOffExecutorPairing(
+        prisma, body, audit, (leases) => notifyExecutorLeaseChanges(deps, request.log, leases),
+      )
+      await notifyExecutorStatus(deps, request.log, body.executorId)
+      return createApiResponse(ExecutorPairingSignOffResponseSchema.parse(result))
+    } catch (error) { return fail(reply, error) }
+  })
   app.post('/api/executor-pairing/connection', { config: { public: true } }, async (request, reply) => {
     if (!await guard(request.ip, 'machine', reply)) return reply
     const body = parseInput(ExecutorPairingConnectionRequestSchema, request.body, reply)
