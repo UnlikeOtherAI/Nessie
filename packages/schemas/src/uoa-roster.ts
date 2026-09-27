@@ -110,14 +110,6 @@ export type TeamInviteResult = {
   status?: string
 }
 
-export type TeamMembersResponse = {
-  members: TeamMemberRecord[]
-}
-
-export type TeamInvitationsResponse = {
-  invitations: TeamInvitationRecord[]
-}
-
 export type MemberInvitationPage = {
   items: TeamInvitationRecord[]
   permissions: Pick<MemberRosterPermissions, 'addMember'> & {
