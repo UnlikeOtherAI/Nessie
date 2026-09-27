@@ -129,10 +129,6 @@ export const spreadsheetSourceFor = (filename: string): SpreadsheetSourceVerdict
   return ext === 'xls' ? 'legacy-xls' : 'no'
 }
 
-/** The reason the disabled "Open as spreadsheet" carries on an `.xls`. */
-export const LEGACY_XLS_REASON =
-  'Old .xls files can’t be opened here — save it as .xlsx and upload that'
-
 export const isSpreadsheetSourceFilename = (filename: string): boolean =>
   spreadsheetSourceFor(filename) === 'convertible'
 

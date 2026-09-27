@@ -73,7 +73,7 @@ export const EditProjectDialog = ({ onClose, open, project }: EditProjectDialogP
       setAvatarAttachmentId(attachment.id)
       setAvatarEmoji(null)
     } catch (saveError) {
-      setError(saveError instanceof Error ? saveError.message : t('editDialog.uploadFailed'))
+      setError(t('editDialog.uploadFailed'))
       throw saveError
     } finally {
       setUploading(false)
@@ -94,8 +94,8 @@ export const EditProjectDialog = ({ onClose, open, project }: EditProjectDialogP
         projectId: project.id,
       })
       handleClose()
-    } catch (saveError) {
-      setError(saveError instanceof Error ? saveError.message : t('editDialog.saveFailed'))
+    } catch {
+      setError(t('editDialog.saveFailed'))
     }
   }
 

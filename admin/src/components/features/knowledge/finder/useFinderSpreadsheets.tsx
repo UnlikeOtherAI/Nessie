@@ -10,13 +10,14 @@ import {
   useSpreadsheetBootstrap,
 } from '../../../../facades/knowledge/spreadsheet-hooks'
 import { useToasts } from '../../../../providers/ToastProvider'
-import { LEGACY_XLS_REASON, spreadsheetSourceFor } from '../../../shared/file-icons'
+import { spreadsheetSourceFor } from '../../../shared/file-icons'
 import type { UploadProgress } from '../../../../lib/upload-xhr'
 import { SpreadsheetCreateDialog } from '../spreadsheet/SpreadsheetCreateDialog'
 import {
   SpreadsheetImportDialog,
   type SpreadsheetImportWarningList,
 } from '../spreadsheet/SpreadsheetImportDialog'
+import { finderText } from './finder-text'
 
 /**
  * The Finder's three spreadsheet doorways, and the two dialogs they open.
@@ -144,8 +145,8 @@ export const useFinderSpreadsheets = ({
     // "Reading the file…" is a lie for most of them.
     pushToast({ body: '', title: t('buildingSpreadsheetFrom', { title: page.title }) })
     convertToSpreadsheet.mutate(page.id, {
-      onError: (failure) => pushToast({
-        body: (failure as Error).message,
+      onError: () => pushToast({
+        body: t('pleaseTryAgain'),
         title: t('couldNotOpenAsSpreadsheet'),
       }),
       onSuccess: (result) =>
@@ -169,7 +170,7 @@ export const useFinderSpreadsheets = ({
               { parentPageId, title },
               {
                 // A refused create used to leave the dialog open and silent.
-                onError: (failure) => setCreateError((failure as Error).message),
+                onError: () => setCreateError(t('spreadsheetCreateFailed')),
                 onSuccess: (created) => {
                   setCreatingIn(undefined)
                   openCreated(parentPageId, created.id)
@@ -202,7 +203,7 @@ export const useFinderSpreadsheets = ({
             // an `.xls` and a corrupt zip fail identically, and the answer
             // would read as a broken file rather than a format we cannot open.
             if (spreadsheetSourceFor(file.name) === 'legacy-xls') {
-              setImportError(LEGACY_XLS_REASON)
+              setImportError(finderText('legacyXlsReason', 'Old .xls files can’t be opened here — save it as .xlsx and upload that'))
               return
             }
             setImportError(null)
@@ -210,7 +211,7 @@ export const useFinderSpreadsheets = ({
             importSpreadsheet.mutate(
               { file, onProgress: setProgress, parentPageId: importingIn ?? undefined },
               {
-                onError: (failure) => setImportError((failure as Error).message),
+                onError: () => setImportError(t('spreadsheetImportFailed')),
                 onSettled: () => setProgress(null),
                 onSuccess: (result) => {
                   setWarnings(result.warnings)

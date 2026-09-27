@@ -29,7 +29,8 @@
     "stopping": "Arrêt en cours…",
     "stoppingNamed": "Arrêt de {{name}} en cours…",
     "stopNamed": "Arrêter {{name}}",
-    "stop": "Arrêter"
+    "stop": "Arrêter",
+    "failed": "Impossible d’arrêter cette exécution. Réessayez."
   },
   "oversize": {
     "title": "Texte trop long pour le chat",
@@ -51,7 +52,7 @@
   "markdownEditor": {
     "image": "image",
     "uploadingNamed": "Importation de {{name}}…",
-    "addFailed": "Impossible d’ajouter {{name}} : {{reason}}"
+    "addFailed": "Impossible d’ajouter {{name}}. Veuillez réessayer."
   },
   "dropZone": {
     "dropInto": "Déposez {{count}} fichiers dans {{name}}",
@@ -232,7 +233,7 @@
   "unknownAgent": "Agent inconnu",
   "tokenInput": {
     "createNamed": "Créer « {{name}} »",
-    "createFailed": "Impossible de créer cet élément.",
+    "createFailed": "Impossible de créer cet élément. Veuillez réessayer.",
     "nothingToChoose": "Aucun choix pour le moment",
     "creatingNamed": "Création de « {{name}} »…"
   }
