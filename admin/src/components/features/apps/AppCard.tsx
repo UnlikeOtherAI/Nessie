@@ -22,6 +22,7 @@ import {
 } from './app-card-presentation'
 import { highlightSegments } from './app-search'
 import { showsTrustBadgeOnCard } from './app-trust'
+import { appText } from '../../../i18n/apps'
 
 /**
  * The one card for every app — remote, built-in, custom. Which kind it is shows
@@ -39,20 +40,20 @@ type AppCardProps = {
   query?: string
 }
 
-const KIND_BADGES: Record<'Built-in' | 'Remote', {
-  description: string
+const KIND_BADGES: Record<'builtin' | 'remote', {
+  descriptionKey: string
   icon: IconDefinition
-  label: string
+  labelKey: string
 }> = {
-  'Built-in': {
-    description: 'Runs inside Nessie.',
+  builtin: {
+    descriptionKey: 'app.builtInHelp',
     icon: faCube,
-    label: 'Internal',
+    labelKey: 'app.internal',
   },
-  Remote: {
-    description: 'Connects to a remote service.',
+  remote: {
+    descriptionKey: 'app.remoteHelp',
     icon: faGlobe,
-    label: 'Remote',
+    labelKey: 'app.remote',
   },
 }
 
@@ -138,6 +139,9 @@ export const AppCard = ({ app, layout = 'grid', provenance = null, query = '' }:
   const status = appCardStatus(app)
   const action = appCardAction(app)
   const kindPill = appKindPill(app)
+  const kindBadge = !app.featured && (app.distribution === 'builtin' || app.distribution === 'remote')
+    ? KIND_BADGES[app.distribution]
+    : null
   const meta = appCardMeta(app)
 
   return (
@@ -193,10 +197,12 @@ export const AppCard = ({ app, layout = 'grid', provenance = null, query = '' }:
               are 24px tall around a 12px glyph, so the row reads lower than it
               measures and an even gap above it looks like a wider one. */}
           <div className="-mb-1 flex min-w-0 items-center gap-1.5 text-[11px]">
-            {kindPill && kindPill.label in KIND_BADGES ? (
+            {kindPill && kindBadge ? (
               <AppIconBadge
-                {...KIND_BADGES[kindPill.label as keyof typeof KIND_BADGES]}
-                testId={`app-kind-${kindPill.label.toLowerCase()}`}
+                description={appText(kindBadge.descriptionKey)}
+                icon={kindBadge.icon}
+                label={appText(kindBadge.labelKey)}
+                testId={`app-kind-${app.distribution === 'builtin' ? 'built-in' : 'remote'}`}
                 tone={APP_KIND_PILL_TONE[kindPill.tone]}
               />
             ) : kindPill ? (

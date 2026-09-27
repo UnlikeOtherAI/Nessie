@@ -1,4 +1,5 @@
 import type { AgentTriggerRecord } from '../../../lib/api-client'
+import { useTranslation } from 'react-i18next'
 import { fieldLabelClass } from './trigger-config'
 
 type WebhookTriggerFieldsProps = {
@@ -19,27 +20,29 @@ export const WebhookTriggerFields = ({
   mode,
   trigger,
   webhookUrl,
-}: WebhookTriggerFieldsProps) => (
+}: WebhookTriggerFieldsProps) => {
+  const { t } = useTranslation('triggers')
+  return (
   <section className="grid gap-3 rounded-xl border border-[color:var(--sep)] bg-[var(--scrim-weak)] p-4">
     <p className="text-sm text-[color:var(--tx2)]">
-      Another service starts this trigger by calling Nessie with this trigger’s own key.
+      {t('fields.webhookIntro')}
       {trigger?.webhookApiKey
-        ? ' Open Advanced to copy the address and the key.'
-        : ' The key is created when the trigger is saved.'}
+        ? ` ${t('fields.webhookCopyAdvanced')}`
+        : ` ${t('fields.webhookKeyOnSave')}`}
     </p>
     <details data-testid="trigger-webhook-advanced">
-      <summary className="cursor-pointer text-xs text-[color:var(--tx3)]">Advanced</summary>
+      <summary className="cursor-pointer text-xs text-[color:var(--tx3)]">{t('fields.advanced')}</summary>
       <div className="mt-3 grid gap-4 md:grid-cols-2">
         <div className="grid gap-1.5 md:col-span-2">
           <label className={fieldLabelClass} htmlFor="trigger-webhook-endpoint">
-            Shared endpoint
+            {t('fields.sharedEndpoint')}
           </label>
           <input className={readOnlyInput} disabled id="trigger-webhook-endpoint" value={webhookUrl} />
         </div>
 
         <div className="grid gap-1.5">
           <label className={fieldLabelClass} htmlFor="trigger-webhook-auth-header">
-            Auth header
+            {t('fields.authHeader')}
           </label>
           <input
             className={readOnlyInput}
@@ -51,7 +54,7 @@ export const WebhookTriggerFields = ({
 
         <div className="grid gap-1.5">
           <label className={fieldLabelClass} htmlFor="trigger-webhook-fallback-header">
-            Alternate header
+            {t('fields.alternateHeader')}
           </label>
           <input
             className={readOnlyInput}
@@ -63,7 +66,7 @@ export const WebhookTriggerFields = ({
 
         <div className="grid gap-1.5 md:col-span-2">
           <label className={fieldLabelClass} htmlFor="trigger-webhook-api-key">
-            API key
+            {t('facts.apiKey')}
           </label>
           <input
             className={readOnlyInput}
@@ -72,15 +75,17 @@ export const WebhookTriggerFields = ({
             value={
               trigger?.webhookApiKey ??
               (mode === 'create'
-                ? 'Generated automatically after creation'
-                : 'Save this trigger to generate an API key')
+                ? t('fields.keyGeneratedAfterCreate')
+                : t('fields.saveToGenerateKey'))
             }
           />
         </div>
         <p className="text-xs text-[color:var(--tx3)] md:col-span-2">
-          Every webhook call goes to this one endpoint; the key says which trigger it starts.
+          {t('fields.webhookSummary')}
         </p>
       </div>
     </details>
   </section>
 )
+
+}

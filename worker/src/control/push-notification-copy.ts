@@ -1,0 +1,277 @@
+import type { UiLanguage } from '@nessie/schemas'
+import type { DeepWaterNoticeKind } from '@nessie/schemas'
+
+export type PushCopyKey =
+  | 'genericReply'
+  | 'newMessage'
+  | 'mentionedChannel'
+  | 'budgetThresholdTitle'
+  | 'budgetThresholdWithPercentTitle'
+  | 'budgetBlockedTitle'
+  | 'budgetThresholdBody'
+  | 'budgetEstimatePrefix'
+  | 'budgetSpendUsd'
+  | 'budgetSpendTokens'
+  | 'budgetLegacyBody'
+  | 'budgetTeamScope'
+  | 'budgetProjectScope'
+  | 'budgetOrganizationScope'
+  | 'budgetTeamDefault'
+  | 'budgetProjectDefault'
+  | 'budgetOrganizationDefault'
+  | 'workAssignedTitle'
+  | 'workAssignedBody'
+  | 'workAssignedUntitledBody'
+  | 'knowledgePublishedTitle'
+  | 'knowledgePublishedBody'
+  | 'missedCallTitle'
+  | 'missedCallBody'
+  | 'workflowFailedTitle'
+  | 'workflowFailedNamedTitle'
+  | 'workflowFailedBody'
+  | 'triggerReauthTitle'
+  | 'triggerStoppedTitle'
+  | 'triggerReauthBody'
+  | 'triggerStoppedBody'
+  | 'incomingCallTitle'
+  | 'incomingCallBody'
+  | 'deepwaterResult'
+  | 'deepwaterFailed'
+  | 'deepwaterBlocked'
+  | 'deepwaterIdentityChanged'
+  | 'deepwaterStartUnconfirmed'
+  | 'deepwaterStartIdentityChanged'
+  | 'deepwaterWakeUnreachable'
+  | 'deepwaterWakeCap'
+
+type CopyValues = Record<string, string | number>
+
+const catalogs: Record<UiLanguage, Record<PushCopyKey, string>> = {
+  'en-GB': {
+    genericReply: 'An agent reply is ready.', newMessage: 'New message', mentionedChannel: 'mentioned you in # {{channel}}',
+    budgetThresholdTitle: 'Budget alert — {{scope}}', budgetBlockedTitle: 'Budget reached — {{scope}} runs blocked',
+    budgetThresholdWithPercentTitle: 'Budget alert — {{scope}} at {{percent}}%',
+    budgetThresholdBody: '{{scope}} has used {{percent}}{{spend}} {{period}}.',
+    budgetEstimatePrefix: 'an estimated ', budgetTeamScope: 'Team {{name}}', budgetProjectScope: 'Project {{name}}', budgetOrganizationScope: '{{name}}',
+    budgetSpendUsd: '{{spent}} of {{limit}}', budgetSpendTokens: '{{spent}} of {{limit}} tokens',
+    budgetLegacyBody: 'Open Usage and limits to review this budget.',
+    budgetTeamDefault: 'Team budget', budgetProjectDefault: 'Project budget', budgetOrganizationDefault: 'Organisation budget',
+    workAssignedTitle: 'Work assigned to you', workAssignedBody: '{{actor}} assigned “{{title}}” to you',
+    workAssignedUntitledBody: '{{actor}} assigned work to you',
+    knowledgePublishedTitle: 'New knowledge published', knowledgePublishedBody: '{{actor}} published “{{title}}”',
+    missedCallTitle: 'Missed call', missedCallBody: '{{actor}} called in {{channel}}',
+    workflowFailedTitle: 'Workflow run failed', workflowFailedNamedTitle: 'Workflow run failed — {{name}}',
+    workflowFailedBody: 'A workflow run failed. Open the run to inspect what happened.',
+    triggerReauthTitle: '{{name}} needs reauthorising', triggerStoppedTitle: '{{name}} stopped running',
+    triggerReauthBody: 'It can no longer prove the identity it was created with, so it has stopped.',
+    triggerStoppedBody: 'It cannot run and has stopped. Open it to see what needs fixing.',
+    incomingCallTitle: 'Incoming call', incomingCallBody: '{{actor}} is calling in {{channel}}',
+    deepwaterResult: 'Your DeepWater research has finished.', deepwaterFailed: 'Your DeepWater research didn’t finish.',
+    deepwaterBlocked: 'Your DeepWater research needs you before it can be saved.', deepwaterIdentityChanged: 'Sign in again so your DeepWater research can carry on.',
+    deepwaterStartUnconfirmed: 'DeepWater didn’t confirm your research brief.', deepwaterStartIdentityChanged: 'Your DeepWater research brief was closed because your sign-in has changed.',
+    deepwaterWakeUnreachable: 'There’s news about your DeepWater research.', deepwaterWakeCap: 'Your DeepWater research brief needs you.',
+  },
+  'en-US': {
+    genericReply: 'An agent reply is ready.', newMessage: 'New message', mentionedChannel: 'mentioned you in # {{channel}}',
+    budgetThresholdTitle: 'Budget alert — {{scope}}', budgetBlockedTitle: 'Budget reached — {{scope}} runs blocked',
+    budgetThresholdWithPercentTitle: 'Budget alert — {{scope}} at {{percent}}%',
+    budgetThresholdBody: '{{scope}} has used {{percent}}{{spend}} {{period}}.',
+    budgetEstimatePrefix: 'an estimated ', budgetTeamScope: 'Team {{name}}', budgetProjectScope: 'Project {{name}}', budgetOrganizationScope: '{{name}}',
+    budgetSpendUsd: '{{spent}} of {{limit}}', budgetSpendTokens: '{{spent}} of {{limit}} tokens',
+    budgetLegacyBody: 'Open Usage and limits to review this budget.',
+    budgetTeamDefault: 'Team budget', budgetProjectDefault: 'Project budget', budgetOrganizationDefault: 'Organization budget',
+    workAssignedTitle: 'Work assigned to you', workAssignedBody: '{{actor}} assigned “{{title}}” to you',
+    workAssignedUntitledBody: '{{actor}} assigned work to you',
+    knowledgePublishedTitle: 'New knowledge published', knowledgePublishedBody: '{{actor}} published “{{title}}”',
+    missedCallTitle: 'Missed call', missedCallBody: '{{actor}} called in {{channel}}',
+    workflowFailedTitle: 'Workflow run failed', workflowFailedNamedTitle: 'Workflow run failed — {{name}}',
+    workflowFailedBody: 'A workflow run failed. Open the run to inspect what happened.',
+    triggerReauthTitle: '{{name}} needs reauthorizing', triggerStoppedTitle: '{{name}} stopped running',
+    triggerReauthBody: 'It can no longer prove the identity it was created with, so it has stopped.',
+    triggerStoppedBody: 'It cannot run and has stopped. Open it to see what needs fixing.',
+    incomingCallTitle: 'Incoming call', incomingCallBody: '{{actor}} is calling in {{channel}}',
+    deepwaterResult: 'Your DeepWater research has finished.', deepwaterFailed: 'Your DeepWater research didn’t finish.',
+    deepwaterBlocked: 'Your DeepWater research needs you before it can be saved.', deepwaterIdentityChanged: 'Sign in again so your DeepWater research can carry on.',
+    deepwaterStartUnconfirmed: 'DeepWater didn’t confirm your research brief.', deepwaterStartIdentityChanged: 'Your DeepWater research brief was closed because your sign-in has changed.',
+    deepwaterWakeUnreachable: 'There’s news about your DeepWater research.', deepwaterWakeCap: 'Your DeepWater research brief needs you.',
+  },
+  cs: {
+    genericReply: 'Odpověď agenta je připravena.', newMessage: 'Nová zpráva', mentionedChannel: 'zmínil/a vás v kanálu # {{channel}}',
+    budgetThresholdTitle: 'Upozornění na rozpočet — {{scope}}', budgetBlockedTitle: 'Rozpočet vyčerpán — {{scope}}: běhy blokovány',
+    budgetThresholdWithPercentTitle: 'Upozornění na rozpočet — {{scope}} při {{percent}} %',
+    budgetThresholdBody: 'Čerpání rozpočtu: {{scope}} — {{percent}}{{spend}} {{period}}.',
+    budgetEstimatePrefix: 'odhadovaných ', budgetTeamScope: 'Tým {{name}}', budgetProjectScope: 'Projekt {{name}}', budgetOrganizationScope: '{{name}}',
+    budgetSpendUsd: '{{spent}} z {{limit}}', budgetSpendTokens: '{{spent}} z {{limit}} tokenů',
+    budgetLegacyBody: 'Podrobnosti o rozpočtu najdete ve Využití a limitech.',
+    budgetTeamDefault: 'Rozpočet týmu', budgetProjectDefault: 'Rozpočet projektu', budgetOrganizationDefault: 'Rozpočet organizace',
+    workAssignedTitle: 'Byla vám přiřazena práce', workAssignedBody: '{{actor}} vám přiřadil/a „{{title}}“',
+    workAssignedUntitledBody: '{{actor}} vám přiřadil/a práci',
+    knowledgePublishedTitle: 'Byly zveřejněny nové znalosti', knowledgePublishedBody: '{{actor}} zveřejnil/a „{{title}}“',
+    missedCallTitle: 'Zmeškaný hovor', missedCallBody: '{{actor}} volal/a v kanálu {{channel}}',
+    workflowFailedTitle: 'Běh pracovního postupu selhal', workflowFailedNamedTitle: 'Běh pracovního postupu selhal — {{name}}',
+    workflowFailedBody: 'Běh pracovního postupu selhal. Otevřete jej a zjistěte, co se stalo.',
+    triggerReauthTitle: 'U triggeru {{name}} je potřeba znovu ověřit přístup', triggerStoppedTitle: 'Trigger {{name}} přestal běžet',
+    triggerReauthBody: 'Už nemůže ověřit identitu, se kterou byl vytvořen, a proto se zastavil.',
+    triggerStoppedBody: 'Nemůže běžet a zastavil se. Otevřete ho a zjistěte, co je potřeba opravit.',
+    incomingCallTitle: 'Příchozí hovor', incomingCallBody: '{{actor}} vám volá v kanálu {{channel}}',
+    deepwaterResult: 'Výzkum DeepWater byl dokončen.', deepwaterFailed: 'Výzkum DeepWater nebyl dokončen.',
+    deepwaterBlocked: 'Výzkum DeepWater vyžaduje vaši pozornost, než jej bude možné uložit.', deepwaterIdentityChanged: 'Znovu se přihlaste, aby mohl výzkum DeepWater pokračovat.',
+    deepwaterStartUnconfirmed: 'DeepWater nepotvrdil zadání výzkumu.', deepwaterStartIdentityChanged: 'Zadání výzkumu DeepWater bylo uzavřeno, protože se změnilo vaše přihlášení.',
+    deepwaterWakeUnreachable: 'Ohledně vašeho výzkumu DeepWater jsou novinky.', deepwaterWakeCap: 'Zadání výzkumu DeepWater vyžaduje vaši pozornost.',
+  },
+  de: {
+    genericReply: 'Eine Agentenantwort ist verfügbar.', newMessage: 'Neue Nachricht', mentionedChannel: 'hat dich in # {{channel}} erwähnt',
+    budgetThresholdTitle: 'Budgetwarnung — {{scope}}', budgetBlockedTitle: 'Budget erreicht — Läufe für {{scope}} blockiert',
+    budgetThresholdWithPercentTitle: 'Budgetwarnung — {{scope}} bei {{percent}} %',
+    budgetThresholdBody: '{{scope}} hat {{percent}}{{spend}} {{period}} verbraucht.',
+    budgetEstimatePrefix: 'geschätzt ', budgetTeamScope: 'Team {{name}}', budgetProjectScope: 'Projekt {{name}}', budgetOrganizationScope: '{{name}}',
+    budgetSpendUsd: '{{spent}} von {{limit}}', budgetSpendTokens: '{{spent}} von {{limit}} Token',
+    budgetLegacyBody: 'Öffnen Sie Nutzung und Limits, um dieses Budget zu prüfen.',
+    budgetTeamDefault: 'Team-Budget', budgetProjectDefault: 'Projektbudget', budgetOrganizationDefault: 'Organisationsbudget',
+    workAssignedTitle: 'Arbeit wurde dir zugewiesen', workAssignedBody: '{{actor}} hat dir „{{title}}“ zugewiesen',
+    workAssignedUntitledBody: '{{actor}} hat dir Arbeit zugewiesen',
+    knowledgePublishedTitle: 'Neues Wissen veröffentlicht', knowledgePublishedBody: '{{actor}} hat „{{title}}“ veröffentlicht',
+    missedCallTitle: 'Verpasster Anruf', missedCallBody: '{{actor}} hat in {{channel}} angerufen',
+    workflowFailedTitle: 'Workflow-Ausführung fehlgeschlagen', workflowFailedNamedTitle: 'Workflow-Ausführung fehlgeschlagen — {{name}}',
+    workflowFailedBody: 'Eine Workflow-Ausführung ist fehlgeschlagen. Öffne sie, um die Ursache zu prüfen.',
+    triggerReauthTitle: '{{name}} muss erneut autorisiert werden', triggerStoppedTitle: '{{name}} wurde angehalten',
+    triggerReauthBody: 'Die bei der Erstellung verwendete Identität kann nicht mehr bestätigt werden. Der Trigger wurde angehalten.',
+    triggerStoppedBody: 'Der Trigger kann nicht ausgeführt werden und wurde angehalten. Öffne ihn, um das Problem zu beheben.',
+    incomingCallTitle: 'Eingehender Anruf', incomingCallBody: '{{actor}} ruft in {{channel}} an',
+    deepwaterResult: 'Deine DeepWater-Recherche ist abgeschlossen.', deepwaterFailed: 'Deine DeepWater-Recherche wurde nicht abgeschlossen.',
+    deepwaterBlocked: 'Deine DeepWater-Recherche benötigt deine Aufmerksamkeit, bevor sie gespeichert werden kann.', deepwaterIdentityChanged: 'Melde dich erneut an, damit deine DeepWater-Recherche fortgesetzt werden kann.',
+    deepwaterStartUnconfirmed: 'DeepWater hat dein Recherchebriefing nicht bestätigt.', deepwaterStartIdentityChanged: 'Dein DeepWater-Recherchebriefing wurde geschlossen, weil sich deine Anmeldung geändert hat.',
+    deepwaterWakeUnreachable: 'Es gibt Neuigkeiten zu deiner DeepWater-Recherche.', deepwaterWakeCap: 'Dein DeepWater-Recherchebriefing benötigt deine Aufmerksamkeit.',
+  },
+  fr: {
+    genericReply: 'Une réponse de l’agent est prête.', newMessage: 'Nouveau message', mentionedChannel: 'vous a mentionné dans # {{channel}}',
+    budgetThresholdTitle: 'Alerte de budget — {{scope}}', budgetBlockedTitle: 'Budget atteint — {{scope}} : exécutions bloquées',
+    budgetThresholdWithPercentTitle: 'Alerte de budget — {{scope}} à {{percent}} %',
+    budgetThresholdBody: '{{scope}} a utilisé {{percent}}{{spend}} {{period}}.',
+    budgetEstimatePrefix: 'environ ', budgetTeamScope: 'Équipe {{name}}', budgetProjectScope: 'Projet {{name}}', budgetOrganizationScope: '{{name}}',
+    budgetSpendUsd: '{{spent}} sur {{limit}}', budgetSpendTokens: '{{spent}} sur {{limit}} jetons',
+    budgetLegacyBody: 'Ouvrez Utilisation et limites pour consulter ce budget.',
+    budgetTeamDefault: 'Budget de l’équipe', budgetProjectDefault: 'Budget du projet', budgetOrganizationDefault: 'Budget de l’organisation',
+    workAssignedTitle: 'Travail qui vous est attribué', workAssignedBody: '{{actor}} vous a attribué « {{title}} »',
+    workAssignedUntitledBody: '{{actor}} vous a attribué du travail',
+    knowledgePublishedTitle: 'Nouveau contenu publié', knowledgePublishedBody: '{{actor}} a publié « {{title}} »',
+    missedCallTitle: 'Appel manqué', missedCallBody: '{{actor}} a appelé dans {{channel}}',
+    workflowFailedTitle: 'Échec de l’exécution du workflow', workflowFailedNamedTitle: 'Échec de l’exécution du workflow — {{name}}',
+    workflowFailedBody: 'Une exécution du workflow a échoué. Ouvrez-la pour examiner le problème.',
+    triggerReauthTitle: '{{name}} doit être autorisé à nouveau', triggerStoppedTitle: '{{name}} a cessé de fonctionner',
+    triggerReauthBody: 'Il ne peut plus vérifier l’identité utilisée lors de sa création et s’est arrêté.',
+    triggerStoppedBody: 'Il ne peut pas s’exécuter et s’est arrêté. Ouvrez-le pour voir ce qui doit être corrigé.',
+    incomingCallTitle: 'Appel entrant', incomingCallBody: '{{actor}} vous appelle dans {{channel}}',
+    deepwaterResult: 'Votre recherche DeepWater est terminée.', deepwaterFailed: 'Votre recherche DeepWater n’est pas terminée.',
+    deepwaterBlocked: 'Votre recherche DeepWater a besoin de vous avant de pouvoir être enregistrée.', deepwaterIdentityChanged: 'Reconnectez-vous pour permettre à votre recherche DeepWater de continuer.',
+    deepwaterStartUnconfirmed: 'DeepWater n’a pas confirmé votre brief de recherche.', deepwaterStartIdentityChanged: 'Votre brief de recherche DeepWater a été fermé car votre connexion a changé.',
+    deepwaterWakeUnreachable: 'Il y a des nouvelles concernant votre recherche DeepWater.', deepwaterWakeCap: 'Votre brief de recherche DeepWater a besoin de vous.',
+  },
+  it: {
+    genericReply: 'La risposta dell’agente è pronta.', newMessage: 'Nuovo messaggio', mentionedChannel: 'ti ha menzionato in # {{channel}}',
+    budgetThresholdTitle: 'Avviso budget — {{scope}}', budgetBlockedTitle: 'Budget raggiunto — {{scope}}: esecuzioni bloccate',
+    budgetThresholdWithPercentTitle: 'Avviso budget — {{scope}} al {{percent}}%',
+    budgetThresholdBody: '{{scope}} ha utilizzato {{percent}}{{spend}} {{period}}.',
+    budgetEstimatePrefix: 'circa ', budgetTeamScope: 'Team {{name}}', budgetProjectScope: 'Progetto {{name}}', budgetOrganizationScope: '{{name}}',
+    budgetSpendUsd: '{{spent}} su {{limit}}', budgetSpendTokens: '{{spent}} su {{limit}} token',
+    budgetLegacyBody: 'Apri Utilizzo e limiti per controllare questo budget.',
+    budgetTeamDefault: 'Budget del team', budgetProjectDefault: 'Budget del progetto', budgetOrganizationDefault: 'Budget dell’organizzazione',
+    workAssignedTitle: 'Lavoro assegnato a te', workAssignedBody: '{{actor}} ti ha assegnato “{{title}}”',
+    workAssignedUntitledBody: '{{actor}} ti ha assegnato del lavoro',
+    knowledgePublishedTitle: 'Nuove informazioni pubblicate', knowledgePublishedBody: '{{actor}} ha pubblicato “{{title}}”',
+    missedCallTitle: 'Chiamata persa', missedCallBody: '{{actor}} ha chiamato in {{channel}}',
+    workflowFailedTitle: 'Esecuzione del workflow non riuscita', workflowFailedNamedTitle: 'Esecuzione del workflow non riuscita — {{name}}',
+    workflowFailedBody: 'Un’esecuzione del workflow non è riuscita. Aprila per verificare cosa è successo.',
+    triggerReauthTitle: '{{name}} richiede una nuova autorizzazione', triggerStoppedTitle: '{{name}} ha smesso di funzionare',
+    triggerReauthBody: 'Non può più verificare l’identità con cui è stato creato e si è arrestato.',
+    triggerStoppedBody: 'Non può funzionare e si è arrestato. Aprilo per vedere cosa occorre correggere.',
+    incomingCallTitle: 'Chiamata in arrivo', incomingCallBody: '{{actor}} ti sta chiamando in {{channel}}',
+    deepwaterResult: 'La tua ricerca DeepWater è terminata.', deepwaterFailed: 'La tua ricerca DeepWater non è terminata.',
+    deepwaterBlocked: 'La tua ricerca DeepWater ha bisogno di te prima di poter essere salvata.', deepwaterIdentityChanged: 'Accedi di nuovo per permettere alla tua ricerca DeepWater di continuare.',
+    deepwaterStartUnconfirmed: 'DeepWater non ha confermato il brief della ricerca.', deepwaterStartIdentityChanged: 'Il brief della ricerca DeepWater è stato chiuso perché il tuo accesso è cambiato.',
+    deepwaterWakeUnreachable: 'Ci sono aggiornamenti sulla tua ricerca DeepWater.', deepwaterWakeCap: 'Il brief della tua ricerca DeepWater ha bisogno di te.',
+  },
+  es: {
+    genericReply: 'La respuesta del agente está lista.', newMessage: 'Mensaje nuevo', mentionedChannel: 'te mencionó en # {{channel}}',
+    budgetThresholdTitle: 'Aviso de presupuesto — {{scope}}', budgetBlockedTitle: 'Presupuesto alcanzado — {{scope}}: ejecuciones bloqueadas',
+    budgetThresholdWithPercentTitle: 'Aviso de presupuesto — {{scope}} al {{percent}} %',
+    budgetThresholdBody: '{{scope}} ha usado {{percent}}{{spend}} {{period}}.',
+    budgetEstimatePrefix: 'unos ', budgetTeamScope: 'Equipo {{name}}', budgetProjectScope: 'Proyecto {{name}}', budgetOrganizationScope: '{{name}}',
+    budgetSpendUsd: '{{spent}} de {{limit}}', budgetSpendTokens: '{{spent}} de {{limit}} tokens',
+    budgetLegacyBody: 'Abre Uso y límites para revisar este presupuesto.',
+    budgetTeamDefault: 'Presupuesto del equipo', budgetProjectDefault: 'Presupuesto del proyecto', budgetOrganizationDefault: 'Presupuesto de la organización',
+    workAssignedTitle: 'Trabajo asignado a ti', workAssignedBody: '{{actor}} te asignó «{{title}}»',
+    workAssignedUntitledBody: '{{actor}} te asignó trabajo',
+    knowledgePublishedTitle: 'Nuevo conocimiento publicado', knowledgePublishedBody: '{{actor}} publicó «{{title}}»',
+    missedCallTitle: 'Llamada perdida', missedCallBody: '{{actor}} llamó en {{channel}}',
+    workflowFailedTitle: 'La ejecución del flujo de trabajo falló', workflowFailedNamedTitle: 'La ejecución del flujo de trabajo falló — {{name}}',
+    workflowFailedBody: 'La ejecución de un flujo de trabajo falló. Ábrela para revisar qué ocurrió.',
+    triggerReauthTitle: '{{name}} necesita una nueva autorización', triggerStoppedTitle: '{{name}} dejó de ejecutarse',
+    triggerReauthBody: 'Ya no puede confirmar la identidad con la que se creó y se ha detenido.',
+    triggerStoppedBody: 'No puede ejecutarse y se ha detenido. Ábrelo para ver qué debes corregir.',
+    incomingCallTitle: 'Llamada entrante', incomingCallBody: '{{actor}} te está llamando en {{channel}}',
+    deepwaterResult: 'Tu investigación de DeepWater ha terminado.', deepwaterFailed: 'Tu investigación de DeepWater no ha terminado.',
+    deepwaterBlocked: 'Tu investigación de DeepWater necesita tu atención antes de poder guardarse.', deepwaterIdentityChanged: 'Vuelve a iniciar sesión para que tu investigación de DeepWater pueda continuar.',
+    deepwaterStartUnconfirmed: 'DeepWater no confirmó el resumen de tu investigación.', deepwaterStartIdentityChanged: 'El resumen de tu investigación de DeepWater se cerró porque cambió tu inicio de sesión.',
+    deepwaterWakeUnreachable: 'Hay novedades sobre tu investigación de DeepWater.', deepwaterWakeCap: 'El resumen de tu investigación de DeepWater necesita tu atención.',
+  },
+}
+
+export const pushCopyKeys = Object.keys(catalogs['en-GB']) as PushCopyKey[]
+
+export const formatPushCopy = (
+  locale: UiLanguage,
+  key: PushCopyKey,
+  values: CopyValues = {},
+): string => catalogs[locale][key].replace(/\{\{([a-zA-Z]+)\}\}/gu, (placeholder, name: string) =>
+  String(values[name] ?? placeholder))
+
+export const formatBudgetSpend = (
+  locale: UiLanguage,
+  input: { spentUsd: number | null; costLimitUsd: number | null; spentTokens: number; tokenLimit: number | null },
+): string => {
+  if (input.costLimitUsd !== null && input.spentUsd !== null) {
+    const currency = new Intl.NumberFormat(locale, { style: 'currency', currency: 'USD' })
+    return formatPushCopy(locale, 'budgetSpendUsd', {
+      spent: currency.format(input.spentUsd),
+      limit: currency.format(input.costLimitUsd),
+    })
+  }
+  const tokens = new Intl.NumberFormat(locale)
+  return formatPushCopy(locale, 'budgetSpendTokens', {
+    spent: tokens.format(input.spentTokens),
+    limit: tokens.format(input.tokenLimit ?? 0),
+  })
+}
+
+export const budgetScopeLabel = (locale: UiLanguage, scopeType: 'organization' | 'project' | 'team', name: string): string => {
+  const key = scopeType === 'team' ? 'budgetTeam' : scopeType === 'project' ? 'budgetProject' : 'budgetOrganization'
+  return formatPushCopy(locale, `${key}${name ? 'Scope' : 'Default'}` as PushCopyKey, { name })
+}
+
+export const budgetPeriodLabel = (locale: UiLanguage, period: 'weekly' | 'monthly' | 'yearly'): string => {
+  const labels: Record<UiLanguage, Record<typeof period, string>> = {
+    'en-GB': { weekly: 'this week', monthly: 'this month', yearly: 'this year' },
+    'en-US': { weekly: 'this week', monthly: 'this month', yearly: 'this year' },
+    cs: { weekly: 'tento týden', monthly: 'tento měsíc', yearly: 'tento rok' },
+    de: { weekly: 'diese Woche', monthly: 'diesen Monat', yearly: 'dieses Jahr' },
+    fr: { weekly: 'cette semaine', monthly: 'ce mois-ci', yearly: 'cette année' },
+    it: { weekly: 'questa settimana', monthly: 'questo mese', yearly: 'quest’anno' },
+    es: { weekly: 'esta semana', monthly: 'este mes', yearly: 'este año' },
+  }
+  return labels[locale][period]
+}
+
+const deepWaterNoticeKeys: Record<DeepWaterNoticeKind, PushCopyKey> = {
+  result: 'deepwaterResult',
+  failed: 'deepwaterFailed',
+  blocked: 'deepwaterBlocked',
+  identity_changed: 'deepwaterIdentityChanged',
+  start_unconfirmed: 'deepwaterStartUnconfirmed',
+  start_identity_changed: 'deepwaterStartIdentityChanged',
+  wake_unreachable: 'deepwaterWakeUnreachable',
+  wake_cap: 'deepwaterWakeCap',
+}
+
+export const formatDeepWaterNoticePush = (locale: UiLanguage, kind: DeepWaterNoticeKind): string =>
+  formatPushCopy(locale, deepWaterNoticeKeys[kind])

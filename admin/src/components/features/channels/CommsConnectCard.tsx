@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { CommsProvider } from '../../../lib/api-client'
 import {
   useCommsConnections,
@@ -18,13 +19,13 @@ import { IdentityTile } from '../../primitives/IdentityTile'
 
 const PROVIDER_META: Record<
   CommsProvider,
-  { label: string; connectLabel: string; glyph: string; enabled: boolean }
+  { label: string; connectKey: string; glyph: string; enabled: boolean }
 > = {
-  slack: { label: 'Slack', connectLabel: 'Connect Slack', glyph: 'S', enabled: true },
-  google: { label: 'Gmail', connectLabel: 'Connect Gmail', glyph: 'G', enabled: true },
+  slack: { label: 'Slack', connectKey: 'commsConnect.connectSlack', glyph: 'S', enabled: true },
+  google: { label: 'Gmail', connectKey: 'commsConnect.connectGmail', glyph: 'G', enabled: true },
   microsoft: {
     label: 'Microsoft',
-    connectLabel: 'Connect Microsoft',
+    connectKey: 'commsConnect.connectMicrosoft',
     glyph: 'M',
     enabled: true,
   },
@@ -59,6 +60,7 @@ const CheckIcon = () => (
 )
 
 const ProviderRow = ({ provider }: { provider: CommsProvider }) => {
+  const { t } = useTranslation('channels')
   const meta = PROVIDER_META[provider]
   const { data } = useCommsConnections()
   const start = useStartCommsConnection()
@@ -74,7 +76,7 @@ const ProviderRow = ({ provider }: { provider: CommsProvider }) => {
       const result = await start.mutateAsync(provider)
       window.open(result.authorizeUrl, '_blank', 'noopener,noreferrer')
     } catch {
-      setError('Could not start the connection. Please try again.')
+      setError(t('commsConnect.startError'))
     }
   }
 
@@ -101,7 +103,7 @@ const ProviderRow = ({ provider }: { provider: CommsProvider }) => {
       {connection ? (
         <span className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-semibold text-[var(--success-text)]">
           <CheckIcon />
-          Connected
+          {t('commsConnect.connected')}
         </span>
       ) : (
         <button
@@ -115,7 +117,7 @@ const ProviderRow = ({ provider }: { provider: CommsProvider }) => {
           onClick={onConnect}
           type="button"
         >
-          {start.isPending ? 'Opening…' : meta.connectLabel}
+          {start.isPending ? t('commsConnect.opening') : t(meta.connectKey)}
         </button>
       )}
     </div>
@@ -127,6 +129,7 @@ export const CommsConnectCard = ({
 }: {
   metadata: Record<string, unknown> | undefined
 }) => {
+  const { t } = useTranslation('channels')
   const providers = readProviders(metadata)
   if (!providers) {
     return null
@@ -135,14 +138,13 @@ export const CommsConnectCard = ({
   return (
     <div className="mt-2 max-w-2xl rounded-lg border border-[var(--sep)] bg-[var(--panel)] p-3">
       <span className="text-[11px] font-semibold uppercase text-[var(--tx3)]">
-        Connected accounts
+        {t('commsConnect.connectedAccounts')}
       </span>
       <div className="mt-1 text-sm font-semibold text-[var(--tx)]">
-        Connect your communication accounts
+        {t('commsConnect.title')}
       </div>
       <p className="mt-1 text-sm leading-6 text-[var(--tx2)]">
-        Link an account so I can help across your messages. You choose exactly
-        what to import and can disconnect any time.
+        {t('commsConnect.description')}
       </p>
       <div className="mt-3 grid gap-2">
         {providers.map((provider) => (

@@ -1,4 +1,5 @@
 import type { KeyboardEvent, MouseEvent, ReactNode, Ref } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   faChevronRight,
   faLock,
@@ -210,12 +211,13 @@ const IndexingGlyph = ({
   )
 }
 
-const UploadLine = ({ upload }: { upload: FinderRowUpload }) =>
-  upload.error ? (
+const UploadLine = ({ upload }: { upload: FinderRowUpload }) => {
+  const { t } = useTranslation('knowledgeFinder')
+  return upload.error ? (
     <span className="text-xs text-[color:var(--danger-text)]">{upload.error}</span>
   ) : (
     <span className="flex items-center gap-2 text-xs text-[color:var(--tx3)]">
-      {upload.label ?? 'Uploading…'}
+      {upload.label ?? t('uploading')}
       {upload.pct === undefined ? null : (
         <span className="block h-1 w-16 overflow-hidden rounded-full bg-[color:var(--overlay)]">
           <span
@@ -226,6 +228,7 @@ const UploadLine = ({ upload }: { upload: FinderRowUpload }) =>
       )}
     </span>
   )
+}
 
 export const FinderRow = ({
   ariaLabel,
@@ -267,13 +270,14 @@ export const FinderRow = ({
   upload,
   variant,
 }: FinderRowProps) => {
+  const { t } = useTranslation('knowledgeFinder')
   const transferring = Boolean(transfer)
   const opensOn = openGesture ?? finderRowOpenGesture(kind, isDesktopApp())
   // `KnowledgePageRecord.status` also defaults to draft for uploaded files.
   // Only pages with a publish workflow can truthfully say “Draft”.
   const draftBadge = status === 'draft' && (kind === 'document' || kind === 'spreadsheet') ? (
-    <Pill radius="chip" size="sm" title="Draft — not published" tone="warning" uppercase={false}>
-      Draft
+    <Pill radius="chip" size="sm" title={t('draftNotPublished')} tone="warning" uppercase={false}>
+      {t('draft')}
     </Pill>
   ) : null
 
@@ -300,7 +304,7 @@ export const FinderRow = ({
           <FontAwesomeIcon
             className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 text-[color:var(--tx3)]"
             icon={faLock}
-            title="You can read this folder but not change it"
+            title={t('folderReadOnly')}
           />
         ) : null}
       </span>
@@ -348,7 +352,7 @@ export const FinderRow = ({
           : transferring
             ? (
               <span className="text-xs text-[color:var(--tx3)]">
-                {transfer === 'copy' ? 'Copying…' : 'Moving…'}
+                {transfer === 'copy' ? t('transferVerbCopy') : t('transferVerbMove')}
               </span>
             )
             : subtitle
@@ -371,7 +375,7 @@ export const FinderRow = ({
             ? glyph(
               faUserGroup,
               '--tx3',
-              `Shared with ${shareCount} ${shareCount === 1 ? 'person' : 'people'}`,
+              t(shareCount === 1 ? 'personalShared_one' : 'personalShared_other', { count: shareCount }),
             )
             : null}
           {indexing

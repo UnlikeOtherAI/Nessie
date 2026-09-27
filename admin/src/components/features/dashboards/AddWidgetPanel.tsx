@@ -13,6 +13,7 @@
  */
 
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   DASHBOARD_METRIC_ICONS,
   type DashboardMetricIcon,
@@ -23,17 +24,18 @@ import { useApiClient } from '../../../providers/ApiClientProvider'
 import { useDashboardSources, type DashboardSourceRecord } from '../../../facades/dashboards/hooks'
 import { ChoiceGroup } from '../../shared/ChoiceGroup'
 import { SidePanel } from '../../shared/SidePanel'
-import { DASHBOARD_METRIC_ICON_LABELS } from './DashboardMetricIcon'
+import { DASHBOARD_METRIC_ICON_LABEL_KEYS } from './DashboardMetricIcon'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 
-const CATALOGUE: { kind: DashboardWidgetKind; question: string; label: string }[] = [
-  { kind: 'stat', label: 'Number card', question: 'What is the number now?' },
-  { kind: 'timeseries', label: 'Trend', question: 'How has it moved over time?' },
-  { kind: 'bar', label: 'Breakdown', question: 'How does it split across categories?' },
-  { kind: 'donut', label: 'Composition', question: 'What share does each category make up?' },
-  { kind: 'gauge', label: 'Target', question: 'How close is the current value to its target?' },
-  { kind: 'scatter', label: 'Correlation', question: 'How do two measures relate?' },
-  { kind: 'table', label: 'Table', question: 'What are the actual records?' },
-  { kind: 'status', label: 'Status', question: 'Is it ok, warning, or failing?' },
+const CATALOGUE: { kind: DashboardWidgetKind; questionKey: string; labelKey: string }[] = [
+  { kind: 'stat', labelKey: 'numberCard', questionKey: 'question_number' },
+  { kind: 'timeseries', labelKey: 'trend', questionKey: 'question_trend' },
+  { kind: 'bar', labelKey: 'breakdown', questionKey: 'question_breakdown' },
+  { kind: 'donut', labelKey: 'composition', questionKey: 'question_composition' },
+  { kind: 'gauge', labelKey: 'target', questionKey: 'question_target' },
+  { kind: 'scatter', labelKey: 'correlation', questionKey: 'question_correlation' },
+  { kind: 'table', labelKey: 'table', questionKey: 'question_table' },
+  { kind: 'status', labelKey: 'status', questionKey: 'question_status' },
 ]
 
 const TONES: DashboardTone[] = ['neutral', 'accent', 'info', 'success', 'warning', 'danger']
@@ -68,6 +70,7 @@ export const AddWidgetPanel = ({
   onClose: () => void
   onAdded: () => void
 }) => {
+  const { t } = useTranslation('dashboards')
   const client = useApiClient()
   const { data: sources } = useDashboardSources()
 
@@ -160,16 +163,16 @@ export const AddWidgetPanel = ({
       onAdded()
       onClose()
     } catch (caught) {
-      // The API returns a 400 naming the field, so show it rather than a
-      // generic failure — the point of that error is that it is actionable.
-      setError(caught instanceof Error ? caught.message : 'Could not add the widget.')
+      // Server prose is not UI copy; the form mapper retains safe field-level
+      // validation while localizing the form-level fallback.
+      setError(formErrorMessage(caught, t('couldNotAdd')))
     } finally {
       setSaving(false)
     }
   }
 
   return (
-    <SidePanel className="shrink-0" onClose={onClose} title="Add a widget">
+    <SidePanel className="shrink-0" onClose={onClose} title={t('addWidget')}>
       <div className="flex flex-col gap-3" data-testid="add-widget-panel">
         {!kind ? (
           <ul className="flex flex-col gap-1.5">
@@ -182,10 +185,10 @@ export const AddWidgetPanel = ({
                   data-testid={`widget-kind-${entry.kind}`}
                 >
                   <div className="text-sm font-medium text-[color:var(--tx)]">
-                    {entry.label}
+                    {t(entry.labelKey)}
                   </div>
                   <div className="text-xs text-[color:var(--tx3)]">
-                    {entry.question}
+                    {t(entry.questionKey)}
                   </div>
                 </button>
               </li>
@@ -198,19 +201,19 @@ export const AddWidgetPanel = ({
               onClick={() => setKind(null)}
               type="button"
             >
-              ← choose a different kind
+              {t('chooseKind')}
             </button>
 
-            <Field label="Title">
+            <Field label={t('title')}>
               <input
                 className="admin-input"
                 onChange={(event) => setTitle(event.target.value)}
-                placeholder="Requests per day"
+                placeholder={t('requestsPerDay')}
                 value={title}
               />
             </Field>
 
-            <Field label="Data source">
+            <Field label={t('dataSource')}>
               <select
                 className="admin-input"
                 onChange={(event) => {
@@ -220,7 +223,7 @@ export const AddWidgetPanel = ({
                 }}
                 value={sourceId}
               >
-                <option value="">Choose a source…</option>
+                <option value="">{t('chooseSource')}</option>
                 {(sources ?? []).map((candidate) => (
                   <option key={candidate.id} value={candidate.id}>
                     {candidate.name}
@@ -232,19 +235,19 @@ export const AddWidgetPanel = ({
             {sourceId && kind !== 'table' ? (
               <Field label={
                 kind === 'status'
-                  ? 'State column'
+                  ? t('stateColumn')
                   : kind === 'scatter'
-                    ? 'Y value'
+                    ? t('yValue')
                     : kind === 'gauge'
-                      ? 'Current value'
-                      : 'Value'
+                      ? t('currentValue')
+                      : t('field_value')
               }>
                 <select
                   className="admin-input"
                   onChange={(event) => setPrimary(event.target.value)}
                   value={primary}
                 >
-                  <option value="">Choose a column…</option>
+                  <option value="">{t('chooseColumn')}</option>
                   {(kind === 'status' ? categorical(columns) : numeric(columns)).map((column) => (
                     <option key={column.key} value={column.key}>
                       {column.label} ({column.type})
@@ -257,19 +260,19 @@ export const AddWidgetPanel = ({
             {sourceId && ['timeseries', 'bar', 'donut', 'gauge', 'scatter'].includes(kind) ? (
               <Field label={
                 kind === 'timeseries'
-                  ? 'Time axis'
+                  ? t('timeAxis')
                   : kind === 'scatter'
-                    ? 'X value'
+                    ? t('xValue')
                     : kind === 'gauge'
-                      ? 'Target value'
-                      : 'Category'
+                      ? t('targetValue')
+                      : t('field_category')
               }>
                 <select
                   className="admin-input"
                   onChange={(event) => setSecondary(event.target.value)}
                   value={secondary}
                 >
-                  <option value="">Choose a column…</option>
+                  <option value="">{t('chooseColumn')}</option>
                   {(kind === 'timeseries'
                     ? temporal(columns)
                     : kind === 'gauge' || kind === 'scatter'
@@ -284,7 +287,7 @@ export const AddWidgetPanel = ({
             ) : null}
 
             {kind === 'stat' ? (
-              <Field label="Card icon">
+              <Field label={t('cardIcon')}>
                 <select
                   className="admin-input"
                   data-testid="stat-icon-select"
@@ -298,10 +301,10 @@ export const AddWidgetPanel = ({
                   }}
                   value={statIcon}
                 >
-                  <option value="">No icon</option>
+                  <option value="">{t('noIcon')}</option>
                   {DASHBOARD_METRIC_ICONS.map((icon) => (
                     <option key={icon} value={icon}>
-                      {DASHBOARD_METRIC_ICON_LABELS[icon]}
+                      {t(DASHBOARD_METRIC_ICON_LABEL_KEYS[icon])}
                     </option>
                   ))}
                 </select>
@@ -309,10 +312,10 @@ export const AddWidgetPanel = ({
             ) : null}
 
             <ChoiceGroup
-              label="Tone"
+              label={t('tone')}
               onChange={setTone}
               options={TONES.map((candidate) => ({
-                label: candidate,
+                label: t(`tone_${candidate}`),
                 value: candidate,
               }))}
               value={tone}
@@ -331,7 +334,7 @@ export const AddWidgetPanel = ({
               type="button"
               data-testid="add-widget-save"
             >
-              {saving ? 'Adding…' : 'Add widget'}
+              {saving ? t('adding') : t('addWidget')}
             </button>
           </>
         )}

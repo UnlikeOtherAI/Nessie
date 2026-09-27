@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useSetToolRegistryStatus } from '../../../facades/tool-grants/hooks'
 import type { McpToolRegistryRecord } from '../../../facades/tool-grants/hooks'
 import { FormError } from '../../shared/FormActions'
@@ -17,6 +18,7 @@ type ToolReviewActionsProps = {
 }
 
 export const ToolReviewActions = ({ tool }: ToolReviewActionsProps) => {
+  const { t } = useTranslation('workflowTools')
   const setStatus = useSetToolRegistryStatus()
 
   if (tool.builtin || tool.mcpInstanceId === null) return null
@@ -32,13 +34,13 @@ export const ToolReviewActions = ({ tool }: ToolReviewActionsProps) => {
     <section className="rounded-xl border border-[color:var(--sep)] bg-[color:var(--panel)] p-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="text-sm font-semibold text-[color:var(--tx)]">Review</h3>
+          <h3 className="text-sm font-semibold text-[color:var(--tx)]">{t('review.title')}</h3>
           <p className="mt-0.5 text-xs text-[color:var(--tx3)]">
             {tool.status === 'pending_review'
-              ? 'Awaiting review — agents cannot call this tool until it is approved.'
+              ? t('review.pending')
               : tool.status === 'active'
-                ? 'Approved. Agents granted this tool below can call it.'
-                : 'Disabled. No agent can call this tool.'}
+                ? t('review.approved')
+                : t('review.disabled')}
           </p>
         </div>
         <div className="flex flex-shrink-0 gap-2">
@@ -48,7 +50,7 @@ export const ToolReviewActions = ({ tool }: ToolReviewActionsProps) => {
             onClick={() => apply('active')}
             type="button"
           >
-            Approve
+            {t('review.approve')}
           </button>
           <button
             className="admin-button"
@@ -56,12 +58,12 @@ export const ToolReviewActions = ({ tool }: ToolReviewActionsProps) => {
             onClick={() => apply('disabled')}
             type="button"
           >
-            Disable
+            {t('review.disable')}
           </button>
         </div>
       </div>
       <FormError className="mt-2">
-        {setStatus.isError ? 'Could not update this tool. Try again.' : undefined}
+        {setStatus.isError ? t('review.error') : undefined}
       </FormError>
     </section>
   )

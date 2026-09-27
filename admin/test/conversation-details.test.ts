@@ -4,7 +4,6 @@ import test from 'node:test'
 
 import {
   DETAILS_PARAM_SECTIONS,
-  DETAILS_SECTION_LABELS,
   detailsPath,
   detailsSectionFromLocation,
   detailsSections,
@@ -33,11 +32,18 @@ test('a room has all six sections; a direct message has what applies to it', () 
   )
 })
 
-test('the decision policy is under a name a person can read', () => {
-  assert.equal(DETAILS_SECTION_LABELS.responses, 'How agents respond')
-  // No section is named after the machinery behind it.
-  for (const label of Object.values(DETAILS_SECTION_LABELS)) {
-    assert.doesNotMatch(label, /Jev|decision policy|MCP|Ledger/)
+test('every Details section has a readable label in all supported locales', () => {
+  for (const locale of ['en-GB', 'en-US', 'cs', 'de', 'fr', 'it', 'es']) {
+    const catalog = JSON.parse(readFileSync(
+      new URL(`../src/i18n/locales/${locale}/channels.json`, import.meta.url), 'utf8',
+    )) as { overhaul: { section: Record<string, string> } }
+    assert.deepEqual(Object.keys(catalog.overhaul.section).sort(), [
+      'agents', 'automations', 'general', 'notifications', 'people', 'responses',
+    ])
+    for (const label of Object.values(catalog.overhaul.section)) {
+      assert.ok(label.trim().length > 0, `${locale} has a blank section label`)
+      assert.doesNotMatch(label, /Jev|decision policy|MCP|Ledger/i)
+    }
   }
 })
 

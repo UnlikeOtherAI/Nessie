@@ -1,5 +1,7 @@
+import { useTranslation } from 'react-i18next'
 import { useRef, useState, type FormEvent } from 'react'
 import { maskSecretValue } from '@nessie/schemas'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 
 import {
   useCreateSecret,
@@ -33,6 +35,7 @@ export const SecretCaptureDialog = ({
   onClose: () => void
   onSaved: (secret: SecretRecord) => Promise<void>
 }) => {
+  const { t } = useTranslation('channels')
   const createSecret = useCreateSecret()
   const [name, setName] = useState(() => suggestedSecretName(capture.detected.type))
   // Personal, always: a project secret is listed to every member of the
@@ -55,21 +58,21 @@ export const SecretCaptureDialog = ({
       })
       await onSaved(secret)
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'Could not save this secret.')
+      setError(formErrorMessage(caught, t('child.saveSecretError')))
     }
   }
 
   return (
     <Dialog
-      description="The raw value was stopped before chat, storage, or an agent could receive it. Saving sends only the obscured replacement."
+      description={t('child.secretCaptureDescription')}
       dismissDisabled={createSecret.isPending}
       initialFocusRef={nameRef}
       onClose={onClose}
       open
-      title="Nessie detected a credential"
+      title={t('child.credentialDetected')}
     >
       <form className="grid gap-4" onSubmit={(event) => void save(event)}>
-        <FormField label="Secret key">
+        <FormField label={t('child.secretKey')}>
           <Input
             autoComplete="off"
             onChange={(event) => setName(event.target.value.toUpperCase())}
@@ -77,7 +80,7 @@ export const SecretCaptureDialog = ({
             value={name}
           />
         </FormField>
-        <FormField help="Only the credential type stays visible; secret bytes are bullets." label="Value">
+        <FormField help={t('child.maskedSecretHelp')} label={t('child.value')}>
           <Input
             autoComplete="off"
             mono
@@ -85,20 +88,20 @@ export const SecretCaptureDialog = ({
             value={maskSecretValue(capture.value, capture.detected.type)}
           />
         </FormField>
-        <FormField label="Scope">
+        <FormField label={t('child.scope')}>
           <Select
             onChange={(event) => setScopeType(event.target.value as SecretScopeType)}
             value={scopeType}
           >
-            <option value="personal">Personal</option>
-            {capture.projectId ? <option value="project">This project</option> : null}
+            <option value="personal">{t('child.personal')}</option>
+            {capture.projectId ? <option value="project">{t('child.thisProject')}</option> : null}
           </Select>
         </FormField>
         <FormError>{error}</FormError>
         <FormActions>
-          <button className="admin-button admin-button-secondary" onClick={onClose} type="button">Discard</button>
+          <button className="admin-button admin-button-secondary" onClick={onClose} type="button">{t('child.discard')}</button>
           <button className="admin-button admin-button-primary" disabled={createSecret.isPending || !/^[A-Z][A-Z0-9_]*$/.test(name)} type="submit">
-            {createSecret.isPending ? 'Saving…' : 'Save securely'}
+            {createSecret.isPending ? t('child.saving') : t('child.saveSecurely')}
           </button>
         </FormActions>
       </form>

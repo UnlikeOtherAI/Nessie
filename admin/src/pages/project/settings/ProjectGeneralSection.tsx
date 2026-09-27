@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { ChoiceGroup } from '../../../components/shared/ChoiceGroup'
 import { FormActions, FormError, FormSuccess } from '../../../components/shared/FormActions'
 import { Input, Textarea } from '../../../components/shared/FormControls'
@@ -9,7 +10,6 @@ import type { ProjectRecord } from '../../../lib/api-client'
 import { ProjectDeleteSection } from './ProjectDeleteSection'
 import { ProjectPictureField, type ProjectPicture } from './ProjectPictureField'
 import {
-  PROJECT_VISIBILITY_COPY,
   projectChangeRefusal,
   type ProjectVisibility,
 } from './project-settings-presentation'
@@ -32,6 +32,7 @@ const VISIBILITIES: ProjectVisibility[] = ['public', 'protected']
  * can (plan R9).
  */
 export const ProjectGeneralSection = ({ canModify, project }: ProjectGeneralSectionProps) => {
+  const { t } = useTranslation('projects')
   const updateProject = useUpdateProject()
   const savedVisibility: ProjectVisibility = project.visibility ?? 'public'
   const [name, setName] = useState(project.name)
@@ -85,8 +86,8 @@ export const ProjectGeneralSection = ({ canModify, project }: ProjectGeneralSect
   return (
     <>
       <form className="grid gap-6" noValidate onSubmit={(event) => void submit(event)}>
-        <Section title="Name and description">
-          <FormField label="Name" required>
+        <Section title={t('projectSettings.nameAndDescription')}>
+          <FormField label={t('common.name')} required>
             <Input
               autoComplete="off"
               disabled={disabled}
@@ -95,14 +96,14 @@ export const ProjectGeneralSection = ({ canModify, project }: ProjectGeneralSect
             />
           </FormField>
           <FormField
-            help="Everybody in the organisation can read this, with the project's name and members."
-            label="Description"
+            help={t('editDialog.descriptionHint')}
+            label={t('editDialog.description')}
           >
             <Textarea
               disabled={disabled}
               maxLength={500}
               onChange={(event) => setDescription(event.target.value)}
-              placeholder="What is this project for?"
+              placeholder={t('editDialog.descriptionPlaceholder')}
               rows={2}
               value={description}
             />
@@ -110,8 +111,8 @@ export const ProjectGeneralSection = ({ canModify, project }: ProjectGeneralSect
         </Section>
 
         <Section
-          description="Shown beside the project's name in the sidebar: an emoji or a photo."
-          title="Picture"
+          description={t('projectSettings.pictureDescription')}
+          title={t('projectSettings.picture')}
         >
           <ProjectPictureField
             disabled={disabled}
@@ -121,15 +122,15 @@ export const ProjectGeneralSection = ({ canModify, project }: ProjectGeneralSect
           />
         </Section>
 
-        <Section title="Who can see it">
+        <Section title={t('projectSettings.visibilityTitle')}>
           <ChoiceGroup<ProjectVisibility>
-            label="Visibility"
+            label={t('createDialog.visibility')}
             labelHidden
             onChange={setVisibility}
             options={VISIBILITIES.map((value) => ({
-              description: PROJECT_VISIBILITY_COPY[value].description,
+              description: t(`projectSettings.visibility.${value}Description`),
               disabled: disabled,
-              label: PROJECT_VISIBILITY_COPY[value].label,
+              label: t(`createDialog.${value}`),
               value,
             }))}
             value={visibility}
@@ -137,20 +138,20 @@ export const ProjectGeneralSection = ({ canModify, project }: ProjectGeneralSect
           />
           {visibility !== savedVisibility ? (
             <p className="text-sm text-[color:var(--tx2)]" role="status">
-              {PROJECT_VISIBILITY_COPY[visibility].consequence}
+              {t(`projectSettings.visibility.${visibility}Consequence`)}
             </p>
           ) : null}
         </Section>
 
         <FormError>{error ?? undefined}</FormError>
-        <FormSuccess>{saved ? 'Saved.' : undefined}</FormSuccess>
+        <FormSuccess>{saved ? t('boardSettings.saved') : undefined}</FormSuccess>
         <FormActions>
           <button
             className="admin-button admin-button-primary"
             disabled={!canModify || !trimmedName || !changed || busy}
             type="submit"
           >
-            {updateProject.isPending ? 'Saving…' : 'Save changes'}
+            {updateProject.isPending ? t('common.saving') : t('editDialog.saveChanges')}
           </button>
         </FormActions>
       </form>

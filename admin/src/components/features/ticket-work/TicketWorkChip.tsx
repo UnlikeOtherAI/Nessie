@@ -1,8 +1,10 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import type { TicketWorkChipRecord, TicketWorkHistoryEntry, TicketWorkSkipNotice } from '@nessie/schemas'
 
 import { useCancelTicketWorkReminder, useTaskTicketWork } from '../../../facades/ticket-work/hooks'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { AgentAvatar } from '../../shared/AgentAvatar'
 import {
@@ -45,6 +47,7 @@ const ReminderLine = ({ canCancel, record, taskId }: {
   record: TicketWorkChipRecord
   taskId: string
 }) => {
+  const { t } = useTranslation('triggers')
   const cancel = useCancelTicketWorkReminder(taskId)
   const [failure, setFailure] = useState<string | null>(null)
   const line = ticketWorkReminderLine(record)
@@ -54,7 +57,7 @@ const ReminderLine = ({ canCancel, record, taskId }: {
     setFailure(null)
     cancel.mutate(reminderId, {
       // Said beside the reminder it was about, in the route's own words.
-      onError: (error) => setFailure(error instanceof Error ? error.message : 'The reminder could not be cancelled.'),
+      onError: (error) => setFailure(formErrorMessage(error, t('ticket.workUi.reminderCancelFailed'))),
     })
   }
   return (
@@ -67,7 +70,7 @@ const ReminderLine = ({ canCancel, record, taskId }: {
           onClick={press}
           type="button"
         >
-          {cancel.isPending ? 'Cancelling…' : 'Cancel'}
+          {cancel.isPending ? t('ticket.workUi.cancelling') : t('ticket.workUi.cancel')}
         </button>
       ) : null}
       {failure ? <span className="basis-full text-[color:var(--danger-text)]" role="alert">{failure}</span> : null}
@@ -82,6 +85,7 @@ const WorkRow = ({ canCancelReminder, lastSkip, record, taskId }: {
   taskId: string
 }) => {
   const { token } = useAuthSession()
+  const { t } = useTranslation('triggers')
   const wake = ticketWorkWakeLine(record)
   const machineRefusal = ticketWorkMachineRefusalLine(record)
   const state = ticketWorkStateLine(record, lastSkip)
@@ -105,7 +109,7 @@ const WorkRow = ({ canCancelReminder, lastSkip, record, taskId }: {
           {ticketWorkHeadline(record)}
         </div>
         {record.startedByName ? (
-          <div className="text-xs text-[color:var(--tx3)]">Started by {record.startedByName}</div>
+          <div className="text-xs text-[color:var(--tx3)]">{t('ticket.workUi.startedBy', { name: record.startedByName })}</div>
         ) : null}
         {wake ? <div className="text-xs text-[color:var(--tx2)]">{wake}</div> : null}
         {machineRefusal ? (
@@ -130,7 +134,7 @@ const WorkRow = ({ canCancelReminder, lastSkip, record, taskId }: {
             className="mt-0.5 justify-self-start text-xs font-semibold text-[color:var(--lnk)] hover:underline"
             to={`/channels/${encodeURIComponent(record.thread.channelId)}/threads/${encodeURIComponent(record.thread.id)}`}
           >
-            Open the work thread
+            {t('ticket.workUi.openThread')}
           </Link>
         ) : null}
       </div>
@@ -138,22 +142,26 @@ const WorkRow = ({ canCancelReminder, lastSkip, record, taskId }: {
   )
 }
 
-const WorkHistory = ({ history }: { history: TicketWorkHistoryEntry[] }) => (
-  <details className="group text-xs text-[color:var(--tx2)]" data-testid="ticket-work-history">
-    <summary className="cursor-pointer select-none font-semibold text-[color:var(--tx2)] hover:text-[color:var(--tx)]">
-      Work history ({history.length})
-    </summary>
-    <ol className="mt-1.5 grid gap-1 border-l border-[color:var(--sep)] pl-3">
-      {history.map((entry) => (
-        <li className="break-words" data-work-event={entry.eventType} key={entry.id}>
-          {ticketWorkHistoryLine(entry)}
-        </li>
-      ))}
-    </ol>
-  </details>
-)
+const WorkHistory = ({ history }: { history: TicketWorkHistoryEntry[] }) => {
+  const { t } = useTranslation('triggers')
+  return (
+    <details className="group text-xs text-[color:var(--tx2)]" data-testid="ticket-work-history">
+      <summary className="cursor-pointer select-none font-semibold text-[color:var(--tx2)] hover:text-[color:var(--tx)]">
+        {t('ticket.workUi.workHistory', { count: history.length })}
+      </summary>
+      <ol className="mt-1.5 grid gap-1 border-l border-[color:var(--sep)] pl-3">
+        {history.map((entry) => (
+          <li className="break-words" data-work-event={entry.eventType} key={entry.id}>
+            {ticketWorkHistoryLine(entry)}
+          </li>
+        ))}
+      </ol>
+    </details>
+  )
+}
 
 export const TicketWorkChip = ({ taskId }: { taskId: string }) => {
+  const { t } = useTranslation('triggers')
   const { data } = useTaskTicketWork(taskId)
   const records = data?.records ?? []
   const lastSkip = data?.lastSkip ?? null
@@ -163,7 +171,7 @@ export const TicketWorkChip = ({ taskId }: { taskId: string }) => {
   const skipOnRow = records.some((record) => refusedReentryOf(record, lastSkip) !== null)
   if (records.length === 0 && !lastSkip && history.length === 0) return null
   return (
-    <section aria-label="Agent work on this ticket" className="grid gap-2">
+    <section aria-label={t('ticket.workUi.ariaLabel')} className="grid gap-2">
       {records.map((record) => (
         <WorkRow
           canCancelReminder={canCancelReminder}

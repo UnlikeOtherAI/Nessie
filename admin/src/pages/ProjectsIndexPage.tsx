@@ -1,4 +1,5 @@
 import { Navigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { EmptyState } from '../components/shared/EmptyState'
 import { QueryState } from '../components/shared/QueryState'
 import { useProjects } from '../facades/projects/hooks'
@@ -8,19 +9,20 @@ import { useProjects } from '../facades/projects/hooks'
 // case (05-F4): a failed read used to fall through to the same `data = []`
 // default as "no projects yet" and render the identical empty sentence.
 export const ProjectsIndexPage = () => {
+  const { t } = useTranslation('projects')
   const projectsQuery = useProjects()
   const first = (projectsQuery.data ?? [])[0]
 
   return (
     <div className="flex h-full items-center justify-center p-8">
       <QueryState
-        errorLabel="Projects could not be loaded."
-        loadingLabel="Loading projects…"
+        errorLabel={t('index.loadFailed')}
+        loadingLabel={t('index.loading')}
         query={projectsQuery}
       >
         {() => (first
           ? <Navigate replace to={`/projects/${first.id}/board`} />
-          : <EmptyState>No projects yet.</EmptyState>)}
+          : <EmptyState>{t('index.empty')}</EmptyState>)}
       </QueryState>
     </div>
   )

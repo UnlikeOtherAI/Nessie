@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import { ConfirmDialog } from '../../../components/shared/ConfirmDialog'
 import { Section } from '../../../components/shared/PageBody'
@@ -25,6 +26,7 @@ type ProjectDeleteSectionProps = {
  * listed with the place that fixes it.
  */
 export const ProjectDeleteSection = ({ canModify, project }: ProjectDeleteSectionProps) => {
+  const { t } = useTranslation('projects')
   const navigate = useNavigate()
   const deleteProject = useDeleteProject()
   const [confirming, setConfirming] = useState(false)
@@ -45,13 +47,13 @@ export const ProjectDeleteSection = ({ canModify, project }: ProjectDeleteSectio
   return (
     <div className="border-t border-[color:var(--sep)] pt-6">
       <Section
-        description="The project, its boards, tickets and channels disappear for everyone. They are kept rather than erased, but nothing here can bring them back yet."
-        title="Delete this project"
+        description={t('projectSettings.delete.description')}
+        title={t('projectSettings.delete.title')}
       >
         {refusal.length > 0 ? (
           <Notice role="alert" size="sm" tone="danger">
             <span className="grid gap-1">
-              <span>This project cannot be deleted yet:</span>
+              <span>{t('projectSettings.delete.blocked')}</span>
               {refusal.map((block) => (
                 <span key={block.sentence}>
                   {block.sentence}
@@ -73,21 +75,21 @@ export const ProjectDeleteSection = ({ canModify, project }: ProjectDeleteSectio
             onClick={() => setConfirming(true)}
             type="button"
           >
-            Delete project
+            {t('projectSettings.delete.action')}
           </button>
         </div>
       </Section>
       {/* The same question and consequence the sidebar's confirm asked, word
           for word (admin/test/confirm-dialog.test.ts). */}
       <ConfirmDialog
-        body="This cannot be undone."
-        confirmLabel="Delete"
+        body={t('projectSettings.delete.confirmBody')}
+        confirmLabel={t('common.delete')}
         destructive
         onCancel={() => setConfirming(false)}
         onConfirm={runDelete}
         open={confirming}
         pending={deleteProject.isPending}
-        title={`Delete project "${project.name}"?`}
+        title={t('projectSettings.delete.confirmTitle', { name: project.name })}
       />
     </div>
   )

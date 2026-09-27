@@ -1,4 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
 import { teamScopedPath } from '../../../lib/admin-scope'
@@ -30,13 +32,15 @@ const currentAddress = (me: MeResponse | null, teamId: string | undefined) => {
   return { orgSlug: entry.orgSlug, teamSlug: entry.teamSlug }
 }
 
-const renameHelp = (externallyManaged: boolean, renamable: boolean): string | undefined => {
+const renameHelp = (
+  externallyManaged: boolean,
+  renamable: boolean,
+  t: (key: string) => string,
+): string | undefined => {
   if (!externallyManaged) return undefined
   return renamable
-    ? 'This name belongs to your UnlikeOtherAI team. Saving renames it there, so it '
-      + 'changes in every other UnlikeOtherAI product too.'
-    : 'This name belongs to your UnlikeOtherAI team, and UnlikeOtherAI only accepts the '
-      + 'change from inside it. Switch to this team to rename it.'
+    ? t('team.renameHelp')
+    : t('team.renameInactiveHelp')
 }
 
 /**
@@ -51,6 +55,7 @@ const renameHelp = (externallyManaged: boolean, renamable: boolean): string | un
  */
 
 export const TeamProfilePage = ({ host, team }: { host?: SettingsTabHostProps; team?: TeamRecord }) => {
+  const { t } = useTranslation('settings')
   const rename = useRenameTeam()
   const { me, reconcileSession } = useAuthSession()
   const [name, setName] = useState('')
@@ -106,19 +111,19 @@ export const TeamProfilePage = ({ host, team }: { host?: SettingsTabHostProps; t
       await reconcileSession()
       setSaved(true)
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Could not save this team.')
+      setError(formErrorMessage(cause, t('team.saveFailed')))
     }
   }
 
   return (
-    <SettingsPanel eyebrow="Teams" host={host} title="Profile">
+    <SettingsPanel eyebrow={t('team.teams')} host={host} title={t('profile.title')}>
       <div className="grid gap-4">
         <Card as="section">
-          <SectionLabel>Name</SectionLabel>
+          <SectionLabel>{t('team.name')}</SectionLabel>
           <form className="mt-4 grid gap-3" onSubmit={save}>
             <FormField
-              help={renameHelp(externallyManaged, renamable)}
-              label="Team name"
+              help={renameHelp(externallyManaged, renamable, t)}
+              label={t('team.teamName')}
             >
               <Input
                 disabled={!team || !renamable || rename.isPending}
@@ -126,18 +131,19 @@ export const TeamProfilePage = ({ host, team }: { host?: SettingsTabHostProps; t
                   setName(event.target.value)
                   setSaved(false)
                 }}
-                placeholder="Team name"
+                placeholder={t('team.teamName')}
                 value={name}
               />
             </FormField>
             {address ? (
               <FormField
                 help={
-                  'This is your team’s address. Changing it changes the web address people '
-                  + `use to reach it, and the old one stops working — ${slug.trim() || '…'}.`
-                  + `${address.orgSlug}.${window.location.hostname.split('.').slice(-2).join('.')}`
+                  t('team.addressHelp', {
+                    slug: slug.trim() || '…',
+                    domain: `${address.orgSlug}.${window.location.hostname.split('.').slice(-2).join('.')}`,
+                  })
                 }
-                label="Team address"
+                label={t('team.address')}
               >
                 <Input
                   disabled={!team || !renamable || rename.isPending}
@@ -145,13 +151,13 @@ export const TeamProfilePage = ({ host, team }: { host?: SettingsTabHostProps; t
                     setSlug(event.target.value)
                     setSaved(false)
                   }}
-                  placeholder="team-address"
+                  placeholder={t('team.addressPlaceholder')}
                   value={slug}
                 />
               </FormField>
             ) : null}
             <FormError>{error ?? undefined}</FormError>
-            <FormSuccess>{saved ? 'Team saved.' : undefined}</FormSuccess>
+            <FormSuccess>{saved ? t('team.saved') : undefined}</FormSuccess>
             {renamable ? (
               <FormActions>
                 <button
@@ -159,7 +165,7 @@ export const TeamProfilePage = ({ host, team }: { host?: SettingsTabHostProps; t
                   disabled={!dirty || name.trim().length === 0 || rename.isPending}
                   type="submit"
                 >
-                  {rename.isPending ? 'Saving…' : 'Save'}
+                  {rename.isPending ? t('common.saving') : t('team.save')}
                 </button>
               </FormActions>
             ) : null}
@@ -179,15 +185,15 @@ export const TeamProfilePage = ({ host, team }: { host?: SettingsTabHostProps; t
 
         {team ? (
           <Card as="section">
-            <SectionLabel>People</SectionLabel>
+            <SectionLabel>{t('members.local.people')}</SectionLabel>
             <p className="mt-2 text-sm text-[color:var(--tx2)]">
-              Who is in this team, and who has been invited.
+              {t('team.peopleDescription')}
             </p>
             <Link
               className="mt-3 inline-block text-sm text-[color:var(--lnk)] hover:underline"
               to={teamScopedPath('/admin/people', team.id)}
             >
-              Open this team’s people
+              {t('team.openPeople')}
             </Link>
           </Card>
         ) : null}

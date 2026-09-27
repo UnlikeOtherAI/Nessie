@@ -1,4 +1,5 @@
 import { WORKFLOW_TRIGGER_TYPE_LABELS } from './constants'
+import i18n from '../../i18n/i18n'
 import { isRecord } from './json'
 import type { WorkflowCanvasNodeType } from './types'
 
@@ -110,25 +111,27 @@ export const getWorkflowNodeLabel = (
   source: unknown,
 ): string => {
   if (!isRecord(source)) {
-    return nodeType === 'agent' ? 'Untitled agent' : nodeType === 'tool' ? 'Untitled tool' : 'Untitled trigger'
+    return i18n.t(`untitled${nodeType === 'agent' ? 'Agent' : nodeType === 'tool' ? 'Tool' : 'Trigger'}`, { ns: 'workflows' })
   }
 
   switch (nodeType) {
     case 'agent':
       return typeof source.name === 'string' && source.name.trim()
         ? source.name
-        : 'Untitled agent'
+        : i18n.t('untitledAgent', { ns: 'workflows' })
     case 'tool':
       return typeof source.label === 'string' && source.label.trim()
         ? source.label
-        : 'Untitled tool'
+        : i18n.t('untitledTool', { ns: 'workflows' })
     case 'trigger':
       return typeof source.name === 'string' && source.name.trim()
         ? source.name
         : typeof source.type === 'string' && source.type.trim()
-          ? source.type
-          : 'Untitled trigger'
+          ? source.type in WORKFLOW_TRIGGER_TYPE_LABELS
+            ? i18n.t(`triggerType.${source.type}`, { ns: 'workflows' })
+            : source.type
+          : i18n.t('untitledTrigger', { ns: 'workflows' })
     default:
-      return 'Untitled node'
+      return i18n.t('untitledNode', { ns: 'workflows' })
   }
 }

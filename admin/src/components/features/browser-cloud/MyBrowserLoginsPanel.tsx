@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 
 import { useMyBrowserLogins } from '../../../facades/browser-cloud/hooks'
 import { SectionLabel } from '../../primitives/SectionLabel'
@@ -14,16 +15,16 @@ const formatDate = (iso: string): string =>
  * than by the agent, and each row links to the agent that holds it.
  */
 export const MyBrowserLoginsPanel = () => {
+  const { t } = useTranslation('browserCloud')
   const logins = useMyBrowserLogins()
   const rows = logins.data?.logins ?? []
   if (logins.isLoading || rows.length === 0) return null
 
   return (
     <section className="admin-card p-4">
-      <SectionLabel>Your browser sign-ins</SectionLabel>
+      <SectionLabel>{t('agent.lastState')}</SectionLabel>
       <p className="mt-2 text-sm text-[color:var(--tx2)]">
-        Services you have signed an agent’s browser into. Reset a browser from the agent’s
-        Access tab to clear them.
+        {t('agent.loginsDescription')}
       </p>
       <ul className="mt-3 grid gap-2">
         {rows.map((login) => (

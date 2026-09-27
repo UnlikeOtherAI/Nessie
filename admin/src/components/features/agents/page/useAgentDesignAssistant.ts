@@ -1,4 +1,5 @@
 import { useCallback } from 'react'
+import i18n from '../../../../i18n/i18n'
 import { useNavigate } from 'react-router-dom'
 import { useContinueDesignInChat } from '../../../../facades/designer/agent-designer-identity'
 import { useDesignerChat } from '../../../../facades/designer/hooks'
@@ -72,8 +73,8 @@ export const useAgentDesignAssistant = ({
       { ...(agentId ? { editingAgentId: agentId } : {}), formState: form.state },
       {
         onError: (error) => pushToast({
-          body: formErrorMessage(error, 'The draft stays here; try again.'),
-          title: 'Could not continue in chat',
+          body: formErrorMessage(error, i18n.t('assistant.continueFailedBody', { ns: 'agentPage' })),
+          title: i18n.t('assistant.continueFailedTitle', { ns: 'agentPage' }),
         }),
         onSuccess: (result) => void navigate(`/channels/${result.channelId}`),
       },

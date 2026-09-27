@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { KnowledgePageRecord } from '../../../facades/knowledge/hooks'
 import { useRenamePage } from '../../../facades/knowledge/finder-hooks'
 import { toFormErrors } from '../../../facades/forms/form-errors'
@@ -21,6 +22,7 @@ export const FolderSettingsDialog = ({
   open,
   spaceId,
 }: FolderSettingsDialogProps) => {
+  const { t } = useTranslation('knowledgeContent')
   const rename = useRenamePage()
   const [name, setName] = useState(folder.title)
   const [error, setError] = useState<string | undefined>()
@@ -42,7 +44,7 @@ export const FolderSettingsDialog = ({
       { pageId: folder.id, revision: folder.revision, spaceId, title },
       {
         onError: (failure) => setError(
-          toFormErrors(failure).formError ?? 'Unable to rename this folder.',
+          toFormErrors(failure).formError ?? t('renameFolderError'),
         ),
         onSuccess: onClose,
       },
@@ -50,9 +52,9 @@ export const FolderSettingsDialog = ({
   }
 
   return (
-    <Dialog onClose={onClose} open={open} title="Folder settings">
+    <Dialog onClose={onClose} open={open} title={t('folderSettings')}>
       <form className="grid gap-4" onSubmit={submit}>
-        <FormField label="Name" required>
+        <FormField label={t('name')} required>
           <Input
             autoComplete="off"
             autoFocus
@@ -64,19 +66,19 @@ export const FolderSettingsDialog = ({
           />
         </FormField>
         <p className="text-sm text-[color:var(--tx3)]">
-          Access is inherited from the containing document space.
+          {t('folderAccessInherited')}
         </p>
         <FormError>{error}</FormError>
         <FormActions>
           <button className="admin-button admin-button-secondary" onClick={onClose} type="button">
-            Cancel
+            {t('cancel')}
           </button>
           <button
             className="admin-button admin-button-primary"
             disabled={!name.trim() || rename.isPending}
             type="submit"
           >
-            {rename.isPending ? 'Saving…' : 'Save'}
+            {rename.isPending ? t('saving') : t('save')}
           </button>
         </FormActions>
       </form>

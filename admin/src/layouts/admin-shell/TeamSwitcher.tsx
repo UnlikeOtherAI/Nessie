@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { faChevronDown } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { isAdminRole, type UoaPendingTeamInvite } from '@nessie/schemas'
+import { formErrorMessage } from '../../facades/forms/form-errors'
 import { useAuthProviders } from '../../facades/auth/hooks'
 import { useCurrentOrganization } from '../../facades/organization/hooks'
 import { teamsFromMe, type Team } from '../../lib/teams'
@@ -11,7 +13,7 @@ import { useAcceptTeamInvitation } from '../../facades/team/invitations'
 import { TeamAvatar } from '../../components/primitives/TeamAvatar'
 import { startExternalSignIn, startTeamSwitchReauthorization } from '../../lib/external-auth'
 import { isReactNativeWebView } from '../../lib/native-shell'
-import { IMPORTED_SESSION_SCOPE_MESSAGE } from '../../lib/imported-session-policy'
+import { importedSessionScopeMessage } from '../../lib/imported-session-policy'
 import { useTeamSwitchNavigation } from '../../facades/team/navigation'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useTheme } from '../../providers/ThemeProvider'
@@ -43,6 +45,7 @@ type TeamSwitcherProps = {
 }
 
 export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
+  const { t } = useTranslation('shell')
   const {
     me,
     reconcileSession,
@@ -107,7 +110,7 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
     invite: UoaPendingTeamInvite,
   ): Promise<void> => {
     if (sessionMode === 'imported') {
-      setSwitchError(IMPORTED_SESSION_SCOPE_MESSAGE)
+      setSwitchError(importedSessionScopeMessage())
       return
     }
     setSwitchError(null)
@@ -117,9 +120,7 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
       close()
     } catch (error) {
       setSwitchError(
-        error instanceof Error
-          ? error.message
-          : 'Couldn’t accept this invitation. Try again.',
+        formErrorMessage(error, t('teams.acceptFailed')),
       )
     } finally {
       setBusyInviteId(null)
@@ -132,7 +133,7 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
       return
     }
     if (sessionMode === 'imported') {
-      setSwitchError(IMPORTED_SESSION_SCOPE_MESSAGE)
+      setSwitchError(importedSessionScopeMessage())
       return
     }
     setSwitchError(null)
@@ -171,6 +172,7 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
         error,
         reconcileSession,
         targetTeam: team,
+        translate: (key, values) => t(key, values),
       })
       if (recovery.outcome === 'switched') {
         // The switch had in fact landed. It is the same arrival as the happy
@@ -201,12 +203,14 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
             setSwitchError(teamSwitchFailureMessage({
               state: 'reauthenticate',
               targetTeam: team.label,
+              translate: (key, values) => t(key, values),
             }))
           }
         } else {
           setSwitchError(teamSwitchFailureMessage({
             state: 'reauthenticate',
             targetTeam: team.label,
+            translate: (key, values) => t(key, values),
           }))
         }
       } else {
@@ -301,14 +305,14 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
       {variant === 'rail' ? (
         <button
           aria-haspopup="menu"
-          aria-label="Switch team"
+          aria-label={t('teams.switch')}
           className={[
             'mt-2 mb-2 flex h-9 w-9 items-center justify-center rounded-xl transition-shadow',
             open ? 'ring-2 ring-[color:var(--accent)]' : 'hover:ring-2 hover:ring-[color:var(--overlay)]',
           ].join(' ')}
           onClick={toggleMenu}
           ref={buttonRef}
-          title={active ? `Team: ${active.label}` : 'Switch team'}
+          title={active ? t('teams.named', { name: active.label }) : t('teams.switch')}
           type="button"
         >
           <span className="relative">
@@ -321,7 +325,7 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
             <TeamAvatar
               directoryImageFirst
               imageUrl={active?.avatarImageUrl}
-              label={active?.label ?? 'Team'}
+              label={active?.label ?? t('teams.team')}
               revision={avatarRevision}
               size={36}
               token={token}
@@ -347,22 +351,22 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
       ) : variant === 'mobile-header' ? (
         <button
           aria-haspopup="menu"
-          aria-label="Switch team"
+          aria-label={t('teams.switch')}
           className="mobile-web-home-team"
           onClick={toggleMenu}
           ref={buttonRef}
-          title={active ? `Team: ${active.label}` : 'Switch team'}
+          title={active ? t('teams.named', { name: active.label }) : t('teams.switch')}
           type="button"
         >
           <TeamAvatar
             directoryImageFirst
             imageUrl={active?.avatarImageUrl}
-            label={active?.label ?? 'Team'}
+            label={active?.label ?? t('teams.team')}
             revision={avatarRevision}
             size={36}
             token={token}
           />
-          <span className="min-w-0 flex-1 truncate">{active?.label ?? 'Team'}</span>
+          <span className="min-w-0 flex-1 truncate">{active?.label ?? t('teams.team')}</span>
           <svg aria-hidden="true" fill="none" height="22" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24" width="22">
             <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
           </svg>

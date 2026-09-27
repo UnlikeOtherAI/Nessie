@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { useTranslation } from 'react-i18next'
 import { mergeAttributes, Node } from '@tiptap/core'
 import Image from '@tiptap/extension-image'
 import {
@@ -47,6 +48,7 @@ export const AttachmentImage = Image.extend({
 type UploadPlaceholderOptions = { store: UploadProgressStore | null }
 
 const UploadPlaceholderView = ({ extension, node }: ReactNodeViewProps) => {
+  const { t } = useTranslation('common')
   const store = (extension.options as UploadPlaceholderOptions).store
   const uploadId = String(node.attrs.uploadId ?? '')
   const entry = useSyncExternalStore(
@@ -54,13 +56,13 @@ const UploadPlaceholderView = ({ extension, node }: ReactNodeViewProps) => {
     () => store?.get(uploadId),
     () => undefined,
   )
-  const filename = entry?.filename ?? String(node.attrs.filename ?? 'image')
+  const filename = entry?.filename ?? String(node.attrs.filename ?? t('markdownEditor.image'))
   const pct = entry?.pct ?? 0
   return (
     <NodeViewWrapper className="admin-markdown-editor-upload" contentEditable={false} data-uploading="true">
-      <span className="admin-markdown-editor-upload-name">Uploading {filename}…</span>
+      <span className="admin-markdown-editor-upload-name">{t('markdownEditor.uploadingNamed', { name: filename })}</span>
       <span
-        aria-label={`Uploading ${filename}`}
+        aria-label={t('markdownEditor.uploadingNamed', { name: filename })}
         aria-valuemax={100}
         aria-valuemin={0}
         aria-valuenow={pct}

@@ -22,7 +22,7 @@ test('the agent page is six tabs in one strip, and a built-in agent gets the fou
 
   const page = readSource('../src/components/features/agents/page/AgentPage.tsx')
   assert.match(page, /useTabParam\('tab', tabs, 'about'\)/)
-  assert.match(page, /<TabBar\n\s+ariaLabel="Agent sections"/)
+  assert.match(page, /<TabBar\n\s+ariaLabel=\{t\('tabs\.ariaLabel'\)\}/)
 })
 
 test('Instructions and Settings are one form with one reducer and one save', () => {

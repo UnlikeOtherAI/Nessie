@@ -1,4 +1,5 @@
 import { useNavigate, useParams } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 
 import { TabBar } from '../../components/primitives/TabBar'
 import { QueryState } from '../../components/shared/QueryState'
@@ -13,11 +14,6 @@ type TeamTab = 'general' | 'overrides'
 
 const TEAM_TABS: readonly TeamTab[] = ['general', 'overrides']
 
-const TAB_LABEL: Record<TeamTab, string> = {
-  general: 'General',
-  overrides: 'Overrides',
-}
-
 /**
  * One team's page, reached from Admin › Teams. The team is the one the address
  * names — never the team the person happens to be working in — so every team
@@ -28,6 +24,8 @@ const TAB_LABEL: Record<TeamTab, string> = {
  * those pages at this team's scope.
  */
 export const TeamPage = () => {
+  const { t: operationsT } = useTranslation('operations')
+  const { t: shellT } = useTranslation('shell')
   const { teamId } = useParams<{ teamId: string }>()
   const navigate = useNavigate()
   const canManage = useIsOrganizationAdmin()
@@ -36,25 +34,27 @@ export const TeamPage = () => {
   const team = teams.data?.find((row) => row.id === teamId)
 
   const host: SettingsTabHostProps = {
-    backLabel: 'Back to Teams',
-    eyebrow: 'Teams',
+    backLabel: shellT('navigation.parents.backTeams'),
+    eyebrow: operationsT('adminPages.teams'),
     onBack: () => void navigate('/admin/teams'),
     tabs: team && canManage ? (
       <TabBar
-        ariaLabel="Team sections"
-        items={TEAM_TABS.map((value) => ({ label: TAB_LABEL[value], value }))}
+        ariaLabel={operationsT('adminPages.teamSections')}
+        items={TEAM_TABS.map((value) => ({
+          label: operationsT(value === 'general' ? 'adminPages.general' : 'adminPages.overrides'), value,
+        }))}
         onChange={setTab}
         value={tab}
       />
     ) : undefined,
-    title: team?.name ?? 'Team',
+    title: team?.name ?? operationsT('adminPages.team'),
   }
 
   if (!canManage) {
     return (
-      <SettingsPanel eyebrow="Teams" host={host} title="Team">
+      <SettingsPanel eyebrow={operationsT('adminPages.teams')} host={host} title={operationsT('adminPages.team')}>
         <p className="text-sm text-[color:var(--tx2)]">
-          Only organisation owners and admins manage teams.
+          {operationsT('adminPages.teamsRefusal')}
         </p>
       </SettingsPanel>
     )
@@ -64,13 +64,13 @@ export const TeamPage = () => {
     // Loading, failure and a team this organisation does not have are states
     // of this screen, under its own header, never a fall-back to another team.
     return (
-      <SettingsPanel eyebrow="Teams" host={host} title="Team">
+      <SettingsPanel eyebrow={operationsT('adminPages.teams')} host={host} title={operationsT('adminPages.team')}>
         <QueryState
           className="py-12"
-          emptyLabel="This team isn’t in your organisation."
-          errorLabel="Teams could not be loaded."
+          emptyLabel={operationsT('adminPages.teamUnavailable')}
+          errorLabel={operationsT('adminPages.teamsLoadFailed')}
           isEmpty
-          loadingLabel="Loading team…"
+          loadingLabel={operationsT('adminPages.teamLoading')}
           query={teams}
         >
           {() => null}

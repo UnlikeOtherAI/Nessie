@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useMemo, useRef } from 'react'
 
 import type { WorkflowTemplateRecord } from '../../../lib/api-client'
@@ -18,7 +19,10 @@ const PREVIEW_GAP_Y = 36
 const PREVIEW_PADDING = 28
 const PREVIEW_COLUMNS = 3
 
-export const buildWorkflowPreviewGraph = (template: WorkflowTemplateRecord): {
+export const buildWorkflowPreviewGraph = (
+  template: WorkflowTemplateRecord,
+  stepTypeLabel: (type: string) => string = (type) => type.replace(/_/g, ' '),
+): {
   connections: WorkflowConnection[]
   height: number
   nodes: WorkflowCanvasNode[]
@@ -33,7 +37,7 @@ export const buildWorkflowPreviewGraph = (template: WorkflowTemplateRecord): {
     parsedById.get(step.id) ?? {
       config: step.input ?? {},
       id: step.id,
-      label: step.title?.trim() || step.type.replace(/_/g, ' '),
+      label: step.title?.trim() || stepTypeLabel(step.type),
       meta: step.type,
       sourceId: step.type,
       type: step.type === 'agent_task' ? 'agent' : step.type === 'transform' ? 'transform' : 'tool',
@@ -89,8 +93,13 @@ export const WorkflowTemplatePreviewCanvas = ({
   compact?: boolean
   template: WorkflowTemplateRecord
 }) => {
+  const { t } = useTranslation('workflows')
   const canvasRef = useRef<HTMLDivElement | null>(null)
-  const graph = useMemo(() => buildWorkflowPreviewGraph(template), [template])
+  const graph = useMemo(
+    () => buildWorkflowPreviewGraph(template, (type) =>
+      t(`stepType.${type}`, { defaultValue: type.replace(/_/g, ' ') })),
+    [t, template],
+  )
   const connectionLayouts = useMemo(
     () => getWorkflowConnectionLayouts(graph.nodes, graph.connections),
     [graph],
@@ -100,7 +109,7 @@ export const WorkflowTemplatePreviewCanvas = ({
 
   return (
     <div
-      aria-label={`${template.name} workflow diagram`}
+      aria-label={t('workflowDiagram', { name: template.name })}
       className={compact ? 'h-44 overflow-hidden rounded-[var(--radius-md)]' : 'overflow-auto'}
     >
       <div

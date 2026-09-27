@@ -1,0 +1,352 @@
+{
+  "common": {
+    "close": "Cerrar",
+    "tryAgain": "Volver a intentarlo",
+    "research": "Investigación",
+    "newResearch": "Nueva investigación",
+    "loading": "Cargando investigación…",
+    "loadFailed": "No se pudo cargar la investigación.",
+    "noResearch": "Aún no hay investigaciones",
+    "noResearchBody": "Aquí aparecerán las investigaciones que inicies aquí o desde una conversación, y las que un agente inicie por ti.",
+    "signInAgain": "Volver a iniciar sesión",
+    "sending": "Enviando…",
+    "send": "Enviar",
+    "starting": "Iniciando…",
+    "you": "Tú",
+    "undo": "Deshacer",
+    "ok": "Aceptar",
+    "done": "Listo"
+  },
+  "list": {
+    "startedByAgent": "Iniciada por un agente",
+    "nothingFirstPage": "No hay nada que mostrar en esta página. Puede que haya investigaciones anteriores más adelante: selecciona Siguiente.",
+    "nothingOlder": "No hay investigaciones anteriores que mostrar. Selecciona Anterior para volver."
+  },
+  "status": {
+    "cancelled": "Cancelada",
+    "finished": "Finalizada",
+    "drafting": "Acordando el encargo",
+    "failed": "No finalizada",
+    "researching": "Investigando",
+    "starting": "Iniciando",
+    "agentAgreeing": "Un agente está acordando el encargo con DeepWater.",
+    "youAgreeing": "Estás acordando el encargo con DeepWater.",
+    "briefAgreeing": "Se está acordando el encargo con DeepWater.",
+    "readiness": {
+      "teamOffTitle": "DeepWater está desactivado",
+      "teamOffOwner": "DeepWater está desactivado para este equipo. Actívalo para iniciar investigaciones desde cualquier conversación.",
+      "teamOffMember": "DeepWater está desactivado para este equipo. Pide a una persona propietaria del equipo que lo active.",
+      "teamOffReason": "está desactivado para este equipo",
+      "updateTitle": "DeepWater debe actualizarse",
+      "updateOwner": "DeepWater debe actualizarse para este equipo antes de iniciar una investigación. Solo llevará un momento.",
+      "updateMember": "DeepWater debe actualizarse para este equipo. Pide a una persona propietaria del equipo que lo actualice.",
+      "updateReason": "debe actualizarse para este equipo",
+      "accountNotLinkedTitle": "Inicia sesión para usar DeepWater",
+      "accountNotLinkedMessage": "Tu inicio de sesión no está vinculado a la cuenta de la organización de este equipo. Vuelve a iniciar sesión con esa cuenta para iniciar la investigación.",
+      "accountNotLinkedReason": "vuelve a iniciar sesión para usarlo",
+      "unavailableTitle": "DeepWater no está disponible",
+      "unavailableMessage": "No se puede acceder a DeepWater para este equipo en este momento. Vuelve a intentarlo dentro de un rato.",
+      "unavailableReason": "no está disponible ahora mismo",
+      "unreadTitle": "No se pudo cargar el estado de DeepWater",
+      "unreadMessage": "No se pudo comprobar si DeepWater puede investigar para este equipo en este momento."
+    },
+    "buttonTitle": "Investigar con DeepWater",
+    "buttonTitleReason": "Investigar con DeepWater — {{reason}}",
+    "teamOn": "DeepWater está activado para este equipo. Cualquier persona que pueda escribir en una conversación puede iniciar una investigación con el botón Investigación. Los agentes a los que se lo concedas podrán investigar por ti.",
+    "notLinkedPrefix": "DeepWater está activado para este equipo. {{message}}",
+    "readyReason": "está listo",
+    "researchButtonReason": "Investigar con DeepWater — {{reason}}"
+  },
+  "brief": {
+    "continue": "Continuar el encargo",
+    "view": "Ver el encargo",
+    "addPillar": "Añade al menos un eje de investigación.",
+    "maxPillars": "Un encargo puede tener como máximo {{count}} ejes de investigación.",
+    "pillarLength": "Cada eje de investigación debe tener menos de {{count}} caracteres.",
+    "changed": "El encargo cambió justo antes de enviarlo. Revísalo y vuelve a intentarlo.",
+    "notEditable": "Este encargo ya no se puede modificar.",
+    "threadForbidden": "No puedes publicar en esta conversación, así que no puedes iniciar una investigación desde ella.",
+    "teamMismatch": "Esta conversación pertenece a otro equipo. Cambia a ese equipo para iniciar la investigación aquí.",
+    "notAvailable": "Ya no tienes acceso a esta investigación.",
+    "cannotCancel": "Esta investigación ya no se puede cancelar.",
+    "noRetry": "Ya no hace falta volver a intentar esta investigación.",
+    "secret": "Parece contener una contraseña o una clave. Elimínala y vuelve a enviarlo.",
+    "noAnswer": "Nessie no respondió. Comprueba la conexión y vuelve a intentarlo.",
+    "busyCancel": "DeepWater aún está abriendo este encargo, así que todavía no se puede detener. Vuelve a intentarlo en unos minutos.",
+    "busy": "DeepWater está ocupado en este momento. Vuelve a intentarlo dentro de un momento.",
+    "busyReply": "DeepWater aún está procesando el último cambio del encargo. Vuelve a intentarlo cuando haya respondido.",
+    "incomplete": "Añade al menos un eje de investigación antes de iniciarla.",
+    "notReady": "DeepWater no está disponible para tu equipo ahora mismo.",
+    "threadMissing": "Esta conversación ya no está disponible.",
+    "unreadableAnswer": "Nessie recibió la solicitud, pero no se pudo leer la respuesta. Aquí puedes ver su estado actual.",
+    "tryAgain": "Nessie no pudo completar la acción ahora. Vuelve a intentarlo.",
+    "couldNotDo": "No se pudo completar la acción. Vuelve a intentarlo.",
+    "newNoAnswer": "Nessie no respondió. Comprueba tu conexión y vuelve a seleccionar Planificar con DeepWater; si el encargo ya se había creado, se abrirá ese mismo.",
+    "newUnreadable": "Nessie abrió el encargo, pero no se pudo leer la respuesta. Selecciona de nuevo Planificar con DeepWater para abrirlo.",
+    "pillars": "los ejes de investigación",
+    "questionsFromPlanner": "Preguntas del planificador",
+    "pillarsTitle": "Ejes de investigación",
+    "pillarChapter": "Cada eje de investigación se convierte en un capítulo.",
+    "noPillars": "Aún no hay ejes de investigación.",
+    "pillarNumber": "Eje de investigación {{number}}",
+    "movePillarUp": "Subir el eje de investigación {{number}}",
+    "movePillarDown": "Bajar el eje de investigación {{number}}",
+    "removePillar": "Eliminar el eje de investigación {{number}}",
+    "addPillarButton": "Añadir eje de investigación"
+  },
+  "errors": {
+    "pendingAction": {
+      "briefLimit": "Tienes demasiados encargos de investigación abiertos. Inicia o cancela uno y vuelve a intentarlo.",
+      "messageLimit": "Este encargo ha alcanzado el límite de mensajes. Inicia la investigación o abre un encargo nuevo.",
+      "budgetExceeded": "Tu organización no tiene créditos suficientes para esta investigación.",
+      "forbidden": "No puedes realizar esta acción en este encargo de investigación.",
+      "identityRequired": "Vuelve a iniciar sesión para continuar con este encargo.",
+      "rejected": "DeepWater no pudo aceptar esta solicitud.",
+      "unavailable": "No se pudo acceder a DeepWater. Vuelve a intentarlo en un momento."
+    },
+    "cancelFailure": {
+      "unavailable": "No se pudo acceder a DeepWater, así que la investigación no se canceló. Vuelve a intentarlo en unos minutos.",
+      "identityRequired": "No se pudo confirmar tu inicio de sesión, así que la investigación no se canceló. Vuelve a iniciar sesión e inténtalo otra vez.",
+      "notReady": "DeepWater no está listo para este equipo, así que la investigación no se canceló.",
+      "forbidden": "DeepWater rechazó la cancelación, así que la investigación sigue abierta.",
+      "other": "DeepWater no pudo cancelar esta investigación, así que sigue abierta. Vuelve a intentarlo."
+    },
+    "connection": "Comprueba la conexión y vuelve a intentarlo.",
+    "notChanged": "El encargo cambió. Revísalo y vuelve a intentarlo."
+  },
+  "team": {
+    "control": {
+      "turnOff": "Desactivar DeepWater",
+      "turnOn": "Activar DeepWater",
+      "update": "Actualizar DeepWater"
+    },
+    "notAnswer": "Nessie no respondió. Comprueba la conexión y vuelve a intentarlo.",
+    "openResearch": "Aún hay una investigación en curso para este equipo. Debe terminar o cancelarse desde su conversación antes de poder cambiar DeepWater.",
+    "notConfigured": "DeepWater aún no está configurado en este servidor de Nessie, así que no se puede activar. La persona que administra el servidor puede terminar la configuración.",
+    "ownerOnly": "Solo una persona propietaria del equipo puede cambiar DeepWater para este equipo.",
+    "changeFailed": "No se pudo cambiar DeepWater ahora mismo. Vuelve a intentarlo.",
+    "turnOffTitle": "¿Desactivar DeepWater para este equipo?",
+    "turningOff": "Desactivando…",
+    "working": "Procesando…",
+    "cancel": "Cancelar esta investigación",
+    "cancelAgain": "Cancelar de nuevo",
+    "cancelling": "Cancelando…",
+    "cancelRequested": "Se ha solicitado cancelar la investigación iniciada por {{who}}. DeepWater seguirá igual hasta que se detenga. Después, vuelve a intentarlo.",
+    "turnOffBody": "Los agentes perderán sus herramientas de investigación y nadie del equipo podrá iniciar nuevas hasta que se reactive DeepWater. Las investigaciones terminadas seguirán en Documents.",
+    "anAgent": "un agente",
+    "someone": "alguien de este equipo",
+    "openStatus": {
+      "drafting": "con el encargo en preparación",
+      "needsSetup": "esperando a que se recupere",
+      "queued": "esperando para comenzar",
+      "running": "en investigación",
+      "open": "sigue abierta"
+    },
+    "openCanCancel": "Una investigación iniciada por {{who}} está {{where}}. DeepWater no se puede cambiar hasta que termine: cancélala aquí o espera y vuelve a intentarlo.",
+    "openCannotCancel": "Una investigación iniciada por {{who}} está {{where}}. DeepWater seguirá igual hasta que termine; inténtalo de nuevo después.",
+    "openCancelRequested": "Se ha solicitado cancelar la investigación iniciada por {{who}}. DeepWater seguirá igual hasta que se detenga; inténtalo de nuevo después.",
+    "openCancelFailed": "No se canceló la investigación iniciada por {{who}}: está {{where}}. DeepWater seguirá igual hasta que termine; cancélala de nuevo o espera y vuelve a intentarlo.",
+    "openCancelUnconfirmed": "Se ha solicitado cancelar la investigación iniciada por {{who}}, pero sigue abierta; puede que la cancelación no se haya aplicado. Cancélala de nuevo o espera a que se detenga.",
+    "openStopped": "La investigación iniciada por {{who}} se ha detenido. Ya puedes volver a intentarlo."
+  },
+  "run": {
+    "defaultName": "Investigación de DeepWater",
+    "notVisible": "Una investigación que no puedes ver.",
+    "loadFailed": "No se pudo cargar esta investigación.",
+    "label": "Investigación de DeepWater"
+  },
+  "report": {
+    "full": "informe completo",
+    "summary": "resumen de investigación",
+    "report": "informe",
+    "downloadSummary": "Descargar el resumen (.md)",
+    "download": "Descargar el informe (.md)",
+    "summaryNote": "Resumen de investigación (no se pudo redactar el informe completo)"
+  },
+  "sources": {
+    "count_one": "{{count}} fuente",
+    "count_few": "{{count}} fuentes",
+    "count_other": "{{count}} fuentes",
+    "found_one": "{{count}} fuente encontrada",
+    "found_few": "{{count}} fuentes encontradas",
+    "found_other": "{{count}} fuentes encontradas"
+  },
+  "delivery": {
+    "requester": {
+      "destination": "La página en Documents se eliminó o modificó antes de guardar el resultado. Repite la importación para restaurarla.",
+      "unavailable": "DeepWater no pudo entregar el informe ahora. Vuelve a intentar la importación.",
+      "identityChanged": "Tu inicio de sesión ha cambiado desde que se solicitó esta investigación. Vuelve a iniciar sesión y selecciona Reintentar."
+    },
+    "reportExpired": "El informe ya no está disponible para importarlo.",
+    "reportUnreadable": "No se pudo leer el informe.",
+    "others": {
+      "destination": "Aún no se pudo guardar el resultado en Documents. La persona que lo solicitó puede volver a intentarlo.",
+      "identityChanged": "Esta investigación espera a que la persona que la solicitó vuelva a iniciar sesión."
+    },
+    "retry": "Reintentar",
+    "retryImport": "Reintentar importación"
+  },
+  "progress": {
+    "planning": "Planificación",
+    "readingSources": "Leyendo fuentes",
+    "summarising": "Resumiendo",
+    "checking": "Comprobando",
+    "writingReport": "Redactando el informe",
+    "step": "Paso {{step}} de {{total}}: {{phase}}",
+    "runningFor": "En curso durante {{time}}",
+    "percentDone": "{{percent}} % de este paso completado"
+  },
+  "settings": {
+    "chapterDepth": "Detalle de los capítulos",
+    "depth": "Profundidad",
+    "languages": "Idiomas de las fuentes",
+    "outputLanguage": "Idioma del informe",
+    "recency": "Antigüedad de las fuentes",
+    "searchQuality": "Búsqueda de fuentes",
+    "writingStyle": "Estilo de redacción",
+    "anyLanguage": "Cualquier idioma",
+    "complexity": {
+      "high": "Alta",
+      "low": "Baja",
+      "medium": "Media",
+      "very_high": "Muy alta"
+    },
+    "title": "Ajustes",
+    "yourChoice": "Tu elección",
+    "deepWaterChooses": "Elección de DeepWater",
+    "notSent": "Aún no se ha enviado",
+    "letDeepWaterChoose": "Dejar que DeepWater elija",
+    "removeLanguage": "Eliminar {{language}}",
+    "addSourceLanguage": "Añadir un idioma de origen",
+    "addLanguage": "Añadir un idioma…",
+    "depthOptions": {
+      "light": {
+        "label": "Ligero",
+        "description": "Una orientación rápida."
+      },
+      "standard": {
+        "label": "Estándar",
+        "description": "Un informe completo para la mayoría de las decisiones."
+      },
+      "deep": {
+        "label": "Profundo",
+        "description": "Más fuentes y comprobaciones."
+      },
+      "heavy": {
+        "label": "Muy exhaustivo",
+        "description": "La investigación más amplia y exhaustiva."
+      }
+    },
+    "chapterDepthOptions": {
+      "brief": "Breve",
+      "standard": "Estándar",
+      "detailed": "Detallado",
+      "exhaustive": "Exhaustivo"
+    },
+    "searchQualityOptions": {
+      "standard": "Estándar",
+      "premium": "Premium: consulta más resultados en cada búsqueda"
+    },
+    "recencyOptions": {
+      "any": "En cualquier momento",
+      "day": "Último día",
+      "week": "Última semana",
+      "month": "Último mes",
+      "year": "Último año"
+    },
+    "writingStyleOptions": {
+      "standard": "Estándar",
+      "scientific": "Científico",
+      "literary": "Literario",
+      "newsweekly": "Noticias semanales",
+      "plain": "Sencillo",
+      "narrative": "Narrativo",
+      "explanatory": "Explicativo",
+      "executive": "Ejecutivo"
+    }
+  },
+  "startBar": {
+    "publish": "Publicar en research.deepwater.live",
+    "publishHelp": "Cualquier persona con el enlace puede leer el informe final.",
+    "agentPrivate": "Un agente inició esta investigación, que solo será visible para quienes puedan ver esta conversación.",
+    "ready": "DeepWater considera que el encargo está listo.",
+    "discardBrief": "Descartar el encargo",
+    "cancelResearch": "Cancelar investigación",
+    "discarding": "Descartando el encargo…",
+    "stopping": "Deteniendo la investigación…",
+    "confirmDiscard": "¿Descartar este encargo?",
+    "confirmStop": "¿Detener esta investigación? No se podrá reanudar.",
+    "discard": "Descartar",
+    "stop": "Detener investigación",
+    "keep": "Conservar",
+    "start": "Iniciar investigación"
+  },
+  "conversation": {
+    "plannerFailed": "El planificador de investigación de DeepWater no pudo responder.",
+    "plannerIntro": "{{planner}} responderá aquí con preguntas y un primer borrador del encargo.",
+    "sendAgain": "Volver a enviar",
+    "writeAgain": "Vuelve a escribir tu respuesta abajo para enviarla.",
+    "replyTo": "Responder a {{planner}}",
+    "placeholder": "Responde a las preguntas o indica qué quieres cambiar.",
+    "sendWhenReplied": "Podrás enviarlo cuando {{planner}} haya respondido.",
+    "replying": "{{planner}} está respondiendo…"
+  },
+  "analysis": {
+    "complexity": "Complejidad",
+    "sourceFreshness": "Actualidad de las fuentes",
+    "reliability": "Fiabilidad estimada",
+    "title": "Evaluación del planificador",
+    "sources": "Fuentes que buscará",
+    "suggestedDepth": "Profundidad sugerida",
+    "useDepth": "Usar {{depth}}"
+  },
+  "identity": {
+    "agentSignInChanged": "Tu inicio de sesión ha cambiado, así que el agente no puede continuar este encargo. Vuelve a iniciar sesión.",
+    "signInAgain": "Vuelve a iniciar sesión para continuar este encargo.",
+    "retryAfterSignIn": "Ya he vuelto a iniciar sesión — reintentar"
+  },
+  "workspace": {
+    "startAfterReply": "Podrás iniciar la investigación cuando {{planner}} haya respondido.",
+    "waitForChange": "Espera a que se aplique el último cambio.",
+    "startAfterAnswer": "Podrás iniciar la investigación cuando {{planner}} haya respondido.",
+    "changedWhileEditing": "Mientras editabas, DeepWater cambió {{changed}}. Tus cambios se conservan encima; revísalos antes de enviar.",
+    "agentDrafting": "Un agente está acordando este encargo con DeepWater. Si necesita algo de ti, te lo preguntará en la conversación."
+  },
+  "artifacts": {
+    "downloadFailed": "No se pudo descargar el archivo. Vuelve a intentarlo.",
+    "downloadSources": "Descargar fuentes (.csv)",
+    "copied": "Copiado",
+    "copying": "Copiando…",
+    "copyMarkdown": "Copiar Markdown",
+    "openPublic": "Abrir en research.deepwater.live",
+    "copyFailed": "No se pudo leer el informe para copiarlo. Vuelve a intentarlo.",
+    "manualCopyHelp": "El navegador no permitió que Nessie copiara el texto. El Markdown está seleccionado abajo; cópialo con Ctrl+C (⌘C en Mac).",
+    "reportMarkdown": "Markdown del informe"
+  },
+  "dialog": {
+    "description": "Acuerda qué investigar con el planificador de DeepWater y después inicia la investigación.",
+    "openConversationFirst": "Abre primero una conversación: el resultado volverá a la conversación desde la que se inició la investigación.",
+    "researchNotAvailable": "Esta investigación no está disponible para ti. Puede pertenecer a una conversación que no puedes ver.",
+    "legacyNoBrief": "Esta investigación se inició antes de que existieran los encargos, así que no hay ninguno que mostrar."
+  },
+  "newBrief": {
+    "topicHelp": "Escribe la pregunta que quieres resolver. El planificador de DeepWater responderá con preguntas y un plan.",
+    "topicLabel": "¿Qué quieres investigar?",
+    "backgroundHelp": "Opcional: para quién es, qué sabes ya o qué se debe omitir.",
+    "backgroundLabel": "Contexto",
+    "plan": "Planificar con DeepWater"
+  },
+  "outcome": {
+    "starting": "Iniciando la investigación…",
+    "finishedWith": "Finalizada con {{sources}}.",
+    "summaryNote": "Resumen de investigación (no se pudo redactar el informe completo).",
+    "truncated": "El {{report}} era demasiado largo para conservarlo completo, así que falta el final.",
+    "failed": "La investigación no terminó.",
+    "cancelled": "La investigación se canceló.",
+    "retrying": "Reintentando…",
+    "openDocument": "Abrir {{report}} en Documents",
+    "startAgain": "Iniciar de nuevo",
+    "resultElsewhere": "DeepWater está investigando. El resultado volverá a la conversación donde se solicitó.",
+    "resultHere": "DeepWater está investigando. El resultado volverá a esta conversación."
+  }
+}

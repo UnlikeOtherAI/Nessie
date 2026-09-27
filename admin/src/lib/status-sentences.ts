@@ -7,6 +7,7 @@ import type {
 } from '@nessie/schemas'
 import type { AgentTriggerDeliveryRecord } from './api-client'
 import type { ExecutorCompanionStatus } from './executor-companion'
+import i18n from '../i18n/i18n'
 
 /**
  * Every raw status enum the admin shows, said as words a person acts on
@@ -53,8 +54,23 @@ const UNKNOWN: StatusSentence = {
   tone: 'muted',
 }
 
-const known = <T extends string>(table: Record<T, StatusSentence>, value: string): StatusSentence =>
-  Object.prototype.hasOwnProperty.call(table, value) ? table[value as T] : UNKNOWN
+const translated = (key: string, fallback: string): string =>
+  i18n.isInitialized ? i18n.t(key, { ns: 'statusSentences', defaultValue: fallback }) : fallback
+
+const known = <T extends string>(
+  table: Record<T, StatusSentence>,
+  value: string,
+  section: string,
+): StatusSentence => {
+  const found = Object.prototype.hasOwnProperty.call(table, value)
+  const base = found ? table[value as T] : UNKNOWN
+  const key = found ? `${section}.${value}` : 'unknown'
+  return {
+    ...base,
+    label: translated(`${key}.label`, base.label),
+    sentence: translated(`${key}.sentence`, base.sentence),
+  }
+}
 
 // ─── Agents ─────────────────────────────────────────────────────────────────
 
@@ -85,7 +101,7 @@ const AGENT: Record<AgentStatus, StatusSentence> = {
 }
 
 export const agentStatusSentence = (status: AgentStatus | string): StatusSentence =>
-  known(AGENT, status)
+  known(AGENT, status, 'agent')
 
 // ─── Schedules and triggers ─────────────────────────────────────────────────
 
@@ -109,7 +125,7 @@ const TRIGGER: Record<AgentTriggerStatus, StatusSentence> = {
 }
 
 export const triggerStatusSentence = (status: AgentTriggerStatus | string): StatusSentence =>
-  known(TRIGGER, status)
+  known(TRIGGER, status, 'trigger')
 
 // The API also answers `skipped_overlap` (a fire recorded while the previous
 // run was still going), which the shared client type does not list yet.
@@ -135,7 +151,7 @@ const DELIVERY: Record<AgentTriggerDeliveryRecord['status'] | 'skipped_overlap',
 
 export const deliveryStatusSentence = (
   status: AgentTriggerDeliveryRecord['status'] | string,
-): StatusSentence => known(DELIVERY, status)
+): StatusSentence => known(DELIVERY, status, 'delivery')
 
 /**
  * Which door a delivery came through. The column is an open string the
@@ -160,9 +176,9 @@ const DELIVERY_SOURCE: Record<string, string> = {
 }
 
 export const deliverySourceWords = (source: string | undefined): string => {
-  if (!source) return 'Run now'
+  if (!source) return translated('deliverySource.manual', DELIVERY_SOURCE.manual ?? 'Run now')
   return Object.prototype.hasOwnProperty.call(DELIVERY_SOURCE, source)
-    ? DELIVERY_SOURCE[source] ?? source
+    ? translated(`deliverySource.${source}`, DELIVERY_SOURCE[source] ?? source)
     : source.replaceAll('_', ' ')
 }
 
@@ -185,7 +201,8 @@ const RUN: Record<RunStatus, StatusSentence> = {
   },
 }
 
-export const runStatusSentence = (status: RunStatus | string): StatusSentence => known(RUN, status)
+export const runStatusSentence = (status: RunStatus | string): StatusSentence =>
+  known(RUN, status, 'run')
 
 // ─── Computers and their sessions ───────────────────────────────────────────
 
@@ -224,7 +241,7 @@ const COMPUTER: Record<ExecutorStatus, StatusSentence> = {
 }
 
 export const computerStatusSentence = (status: ExecutorStatus | string): StatusSentence =>
-  known(COMPUTER, status)
+  known(COMPUTER, status, 'computer')
 
 const SESSION: Record<ExecutorCodingSessionStatus, StatusSentence> = {
   closed: { label: 'Closed', sentence: 'Closed.', tone: 'muted' },
@@ -250,7 +267,7 @@ const SESSION: Record<ExecutorCodingSessionStatus, StatusSentence> = {
 }
 
 export const sessionStatusSentence = (status: ExecutorCodingSessionStatus | string): StatusSentence =>
-  known(SESSION, status)
+  known(SESSION, status, 'session')
 
 /**
  * Why a session stopped or was closed. The wire keeps an open categorical
@@ -284,8 +301,8 @@ const COMPANION: Record<ExecutorCompanionStatus['daemonStatus'], string> = {
 
 export const companionStatusWords = (status: string): string =>
   Object.prototype.hasOwnProperty.call(COMPANION, status)
-    ? COMPANION[status as ExecutorCompanionStatus['daemonStatus']]
-    : 'Unknown'
+    ? translated(`companion.${status}`, COMPANION[status as ExecutorCompanionStatus['daemonStatus']])
+    : translated('unknown.label', UNKNOWN.label)
 
 /** Why no computer can take a run, as the end of "No computer ready: …". */
 const AVAILABILITY_REASON: Record<string, string> = {
@@ -301,12 +318,12 @@ const AVAILABILITY_REASON: Record<string, string> = {
 
 export const availabilityReasonWords = (reason: string | undefined): string =>
   reason && Object.prototype.hasOwnProperty.call(AVAILABILITY_REASON, reason)
-    ? AVAILABILITY_REASON[reason] ?? reason
-    : 'no computer that can do this is online'
+    ? translated(`availability.${reason}`, AVAILABILITY_REASON[reason] ?? reason)
+    : translated('availability.other', 'no computer that can do this is online')
 
 export const sessionReasonWords = (reason: string): string =>
   Object.prototype.hasOwnProperty.call(SESSION_REASON, reason)
-    ? SESSION_REASON[reason] ?? reason
+    ? translated(`sessionReason.${reason}`, SESSION_REASON[reason] ?? reason)
     : reason.replaceAll('_', ' ')
 
 // ─── Anything connected ─────────────────────────────────────────────────────
@@ -369,4 +386,4 @@ const CONNECTION: Record<ConnectionStatusValue, StatusSentence> = {
 }
 
 export const connectionStatusSentence = (status: ConnectionStatusValue | string): StatusSentence =>
-  known(CONNECTION, status)
+  known(CONNECTION, status, 'connection')

@@ -2,9 +2,10 @@ import { OverviewList } from '../../components/features/overview/OverviewList'
 import {
   creditsRow,
   overviewRow,
-  uncheckedSentence,
+  uncheckedCopy,
   type OverviewRow,
 } from '../../components/features/overview/overview-rows'
+import { useOverviewCopy } from '../../components/features/overview/useOverviewCopy'
 import { Notice } from '../../components/primitives/Notice'
 import { EmptyState } from '../../components/shared/EmptyState'
 import { QueryState } from '../../components/shared/QueryState'
@@ -26,6 +27,7 @@ import { useAuthSession } from '../../providers/AuthSessionProvider'
  * on Agents.
  */
 export const OverviewPage = () => {
+  const { text, t } = useOverviewCopy()
   const { me } = useAuthSession()
   const isOwner = useIsOwner()
   const administration = useOrganizationAdministration()
@@ -36,39 +38,39 @@ export const OverviewPage = () => {
   const billing = useUoaBillingCapability()
   const credits = useUoaBillingCredits()
 
-  const teamName = (teamId: string) => teams.data?.find((team) => team.id === teamId)?.name ?? 'A team'
+  const teamName = (teamId: string) => teams.data?.find((team) => team.id === teamId)?.name
+    ?? t('overview.teamPlaceholder')
   const credit = billing.data?.canManageBilling ? creditsRow(credits.data) : null
   const rows: OverviewRow[] = [
     ...(overview.data?.items ?? []).map((item) => overviewRow(item, teamName)),
     ...(credit ? [credit] : []),
   ]
-  const unchecked = uncheckedSentence(overview.data?.unavailable ?? [])
+  const unchecked = uncheckedCopy(overview.data?.unavailable ?? [])
 
   return (
     <SettingsPanel
-      eyebrow="Organisation"
-      subtitle="Only what needs a decision. Each row opens the page where it’s decided."
-      title="Overview"
+      eyebrow={t('overview.organisation')}
+      subtitle={t('overview.subtitle')}
+      title={t('overview.title')}
     >
       {!allowed ? (
         <p className="text-sm text-[color:var(--tx2)]">
           {administration === undefined
-            ? 'Checking your organisation access…'
-            : 'Only organisation owners and admins see what needs deciding.'}
+            ? t('overview.checkingAccess')
+            : t('overview.accessDenied')}
         </p>
       ) : (
         <QueryState
-          errorLabel="What needs deciding couldn’t be loaded."
-          loadingLabel="Checking what needs a decision…"
+          errorLabel={t('overview.loadFailed')}
+          loadingLabel={t('overview.loading')}
           query={overview}
         >
           {() => (
             <div className="grid gap-4">
-              {unchecked ? <Notice tone="warning">{unchecked}</Notice> : null}
+              {unchecked ? <Notice tone="warning">{text(unchecked)}</Notice> : null}
               {rows.length === 0 ? (
-                <EmptyState title="Nothing needs a decision">
-                  When something does — an invitation nobody accepted, a schedule that stopped, a model
-                  turned off that agents still run on — it shows up here.
+                <EmptyState title={t('overview.emptyTitle')}>
+                  {t('overview.emptyDetail')}
                 </EmptyState>
               ) : (
                 <OverviewList rows={rows} />

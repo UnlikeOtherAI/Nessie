@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { DeepWaterActiveRunConflict } from '@nessie/schemas'
 import { isResearchNotFound, useDeepWaterReadiness, useResearchRun } from '../../../facades/deep-water/hooks'
 import {
@@ -9,8 +10,8 @@ import {
 import { useActorNames } from '../../shared/ActorName'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
 import { briefActionFailure } from './brief-action-errors'
+import { cancelFailureCopy } from './deep-water-text'
 import {
-  TEAM_CONTROL_LABEL,
   cancelOfferedAgain,
   deepWaterTeamControls,
   deepWaterTeamStatus,
@@ -37,6 +38,7 @@ import { useIntentActionId } from './useIntentActionId'
  */
 
 export const DeepWaterTeamControls = () => {
+  const { t } = useTranslation('deepWater')
   const readiness = useDeepWaterReadiness()
   const setEnabled = useSetDeepWaterTeamEnabled()
   const [confirmingOff, setConfirmingOff] = useState(false)
@@ -98,8 +100,8 @@ export const DeepWaterTeamControls = () => {
               type="button"
             >
               {setEnabled.isPending && setEnabled.variables === true && control !== 'turn_off'
-                ? 'Working…'
-                : TEAM_CONTROL_LABEL[control]}
+                ? t('team.working')
+                : t(`team.control.${control === 'turn_off' ? 'turnOff' : control === 'turn_on' ? 'turnOn' : 'update'}`)}
             </button>
           ))}
         </div>
@@ -124,11 +126,10 @@ export const DeepWaterTeamControls = () => {
       <ConfirmDialog
         body={(
           <p>
-            Agents lose their research tools, and nobody in this team can start research until it’s turned on
-            again. Research that has finished stays in Documents.
+            {t('team.turnOffBody')}
           </p>
         )}
-        confirmLabel={setEnabled.isPending ? 'Turning off…' : 'Turn off'}
+        confirmLabel={setEnabled.isPending ? t('team.turningOff') : t('team.control.turnOff')}
         destructive
         onCancel={() => {
           if (!setEnabled.isPending) setConfirmingOff(false)
@@ -136,7 +137,7 @@ export const DeepWaterTeamControls = () => {
         onConfirm={() => change(false)}
         open={confirmingOff}
         pending={setEnabled.isPending}
-        title="Turn off DeepWater for this team?"
+        title={t('team.turnOffTitle')}
       />
     </div>
   )
@@ -161,6 +162,7 @@ const OpenResearch = ({ canCancel, cancelRequested, onCancelRequested, refusedAg
   run: DeepWaterActiveRunConflict
   viewerIsOwner: boolean
 }) => {
+  const { t } = useTranslation('deepWater')
   const resolveActor = useActorNames()
   const cancel = useCancelResearchRun()
   const actionId = useIntentActionId()
@@ -209,7 +211,7 @@ const OpenResearch = ({ canCancel, cancelRequested, onCancelRequested, refusedAg
       </p>
       {standing === 'cancel_failed' && view?.cancelFailure ? (
         <p className="text-sm text-[color:var(--danger-text)]" data-testid="deep-water-cancel-failure">
-          {view.cancelFailure.message}
+          {cancelFailureCopy(view.cancelFailure.code)}
         </p>
       ) : null}
       {offerCancel ? (
@@ -220,7 +222,7 @@ const OpenResearch = ({ canCancel, cancelRequested, onCancelRequested, refusedAg
             onClick={cancelRun}
             type="button"
           >
-            {cancel.isPending ? 'Cancelling…' : standing === 'can_cancel' ? 'Cancel this research' : 'Cancel again'}
+            {cancel.isPending ? t('team.cancelling') : standing === 'can_cancel' ? t('team.cancel') : t('team.cancelAgain')}
           </button>
         </div>
       ) : null}

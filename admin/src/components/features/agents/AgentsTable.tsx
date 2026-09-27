@@ -1,4 +1,5 @@
 import type { AgentRecord } from '../../../lib/api-client'
+import { useTranslation } from 'react-i18next'
 import { usePrewarm } from '../../../navigation/prewarm'
 import { Skeleton } from '../../primitives/Skeleton'
 import { ExpandableTable } from '../../shared/ExpandableTable'
@@ -20,20 +21,25 @@ const SKELETON_ROWS = 4
 // Avatar, agent, owner, message, delete, chevron.
 const COLUMN_COUNT = 6
 
-const TableFrame = ({ children }: { children: React.ReactNode }) => (
+const TableFrame = ({ children }: { children: React.ReactNode }) => {
+  const { t } = useTranslation('agents')
+  return (
   <ExpandableTable
     className="overflow-hidden rounded-xl border border-[color:var(--sep)]"
     expandable={false}
-    label="Agents table"
+    label={t('table.label')}
   >
     {/* A list, not a data grid: each cell carries its own width and the name
         takes the rest, so `data-layout="fixed"` lifts the shared viewport's
         10rem floor that pushed a row's actions off a phone's edge. */}
     <table className="agents-table w-full border-collapse" data-layout="fixed">{children}</table>
   </ExpandableTable>
-)
+  )
+}
 
-const HeaderRow = () => (
+const HeaderRow = () => {
+  const { t } = useTranslation('agents')
+  return (
   <thead>
     <tr className="border-b border-[color:var(--sep)]">
       <th
@@ -41,11 +47,12 @@ const HeaderRow = () => (
         colSpan={COLUMN_COUNT}
         scope="col"
       >
-        Agent
+        {t('table.agentColumn')}
       </th>
     </tr>
   </thead>
-)
+  )
+}
 
 // The zebra-striped, paginated agent table. Striping and row hover are owned by
 // the `.agents-table` rules in styles.css so hover reliably wins over the

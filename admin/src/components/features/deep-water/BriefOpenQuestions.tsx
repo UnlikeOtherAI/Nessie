@@ -1,4 +1,5 @@
 import type { DeepWaterOpenQuestion } from '@nessie/schemas'
+import { useTranslation } from 'react-i18next'
 import { openQuestionReply } from './research-presentation'
 
 /**
@@ -15,9 +16,10 @@ export const BriefOpenQuestions = ({
   onAnswer: (reply: string) => void
   questions: readonly DeepWaterOpenQuestion[]
 }) => {
+  const { t } = useTranslation('deepWater')
   if (questions.length === 0) return null
   return (
-    <section aria-label="Questions from the planner" className="flex flex-col gap-3" data-testid="research-brief-questions">
+    <section aria-label={t('brief.questionsFromPlanner')} className="flex flex-col gap-3" data-testid="research-brief-questions">
       {questions.map((entry) => (
         <div className="flex flex-col gap-1.5 border-l-2 border-[color:var(--accent)] pl-3" key={entry.question}>
           <p className="text-sm font-semibold text-[color:var(--tx)]">{entry.question}</p>

@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { MESSAGE_ATTACHMENT_LIMIT, MESSAGE_UPLOAD_MAX_BYTES } from '@nessie/schemas'
 import { useDiscardAttachment } from '../../../facades/messages/hooks'
 import { formatBytes, uploadFileWithProgress } from '../../../lib/upload-xhr'
@@ -39,21 +40,6 @@ const newClientId = (): string =>
     ? crypto.randomUUID()
     : `${Date.now()}-${Math.random()}`
 
-// The upload helper rejects with the raw response body; surface the API's own
-// message (quota, size) when there is one instead of a JSON blob.
-const describeUploadError = (error: unknown): string => {
-  const raw = error instanceof Error ? error.message : String(error)
-  try {
-    const payload = JSON.parse(raw) as { error?: { message?: string } }
-    if (payload.error?.message) {
-      return payload.error.message
-    }
-  } catch {
-    // Not JSON — fall through to the raw text.
-  }
-  return raw || 'Upload failed'
-}
-
 /**
  * Staged-attachment state for the message composer: client-side validation,
  * per-file upload with progress, and removal (which discards the uploaded
@@ -63,6 +49,7 @@ const describeUploadError = (error: unknown): string => {
  * send keeps the files for a retry.
  */
 export const useComposerAttachments = (): ComposerAttachments => {
+  const { t, i18n } = useTranslation('channels')
   const { token } = useAuthSession()
   const discardAttachment = useDiscardAttachment()
   const [staged, setStaged] = useState<StagedAttachment[]>([])
@@ -107,14 +94,14 @@ export const useComposerAttachments = (): ComposerAttachments => {
           return
         }
         patchStaged(clientId, { pct: 100, status: 'done', attachmentId: attachment.id })
-      } catch (uploadError) {
+      } catch {
         if (abandoned.current.delete(clientId)) {
           return
         }
-        patchStaged(clientId, { status: 'error', error: describeUploadError(uploadError) })
+        patchStaged(clientId, { status: 'error', error: t('composer.uploadFailed') })
       }
     },
-    [discard, patchStaged, token],
+    [discard, patchStaged, t, token],
   )
 
   const addFiles = useCallback(
@@ -129,14 +116,18 @@ export const useComposerAttachments = (): ComposerAttachments => {
 
       const problems: string[] = []
       if (oversize.length > 0) {
+        const files = new Intl.ListFormat(i18n.resolvedLanguage ?? 'en-GB', { style: 'long', type: 'conjunction' })
+          .format(oversize.map((file) => file.name))
         problems.push(
-          `${oversize.map((file) => file.name).join(', ')} `
-          + `${oversize.length === 1 ? 'is' : 'are'} larger than `
-          + `${formatBytes(MESSAGE_UPLOAD_MAX_BYTES)}.`,
+          t('composer.fileTooLarge', {
+            count: oversize.length,
+            files,
+            maxSize: formatBytes(MESSAGE_UPLOAD_MAX_BYTES),
+          }),
         )
       }
       if (accepted.length < withinSize.length) {
-        problems.push(`You can attach up to ${MESSAGE_ATTACHMENT_LIMIT} files per message.`)
+        problems.push(t('composer.attachmentLimit', { count: MESSAGE_ATTACHMENT_LIMIT }))
       }
       setError(problems.length > 0 ? problems.join(' ') : null)
       if (accepted.length === 0) {
@@ -158,7 +149,7 @@ export const useComposerAttachments = (): ComposerAttachments => {
         void startUpload(entry.clientId, file)
       })
     },
-    [applyStaged, startUpload],
+    [applyStaged, i18n.resolvedLanguage, startUpload, t],
   )
 
   const removeStaged = useCallback(

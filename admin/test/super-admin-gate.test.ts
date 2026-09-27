@@ -3,6 +3,9 @@ import test from 'node:test'
 
 import { JSDOM } from 'jsdom'
 import type { MeResponse } from '@nessie/schemas'
+import { initializeTestLocalization } from './support/localization-assertions.js'
+
+await initializeTestLocalization()
 
 /**
  * The one super-admin refusal and the one super-admin derivation, mirroring

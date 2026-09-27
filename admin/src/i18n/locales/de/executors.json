@@ -1,0 +1,77 @@
+{
+  "lease": {
+    "localApps": "lokale Apps",
+    "until": "bis {{time}}",
+    "agent": "Der Agent",
+    "description": "{{agent}} kann lokale Apps auf {{executor}} für deine eigenen Nachrichten in dieser Unterhaltung bis {{time}} oder bis zum Beenden des Zugriffs verwenden.",
+    "endOnComputer": "Lokale Apps auf {{executor}} beenden",
+    "end": "Beenden",
+    "endFailed": "Lokale Apps konnten nicht beendet werden. Versuche es erneut."
+  },
+  "panel": {
+    "title": "Lokale Apps in Verwendung",
+    "description": "Wer lokale Apps in einer Unterhaltung startet, kann sie bis zum Ende des Zugriffs für eigene Nachrichten weiterverwenden. Beenden verhindert jede weitere Nutzung.",
+    "loadError": "Der Status der lokalen Apps konnte nicht geladen werden.",
+    "loading": "Status der lokalen Apps wird geladen…",
+    "limit": "Die {{count}} zuletzt verwendeten werden angezeigt.",
+    "agent": "Agent",
+    "conversation": "Unterhaltung",
+    "conversationMissing": "Eine Unterhaltung, auf die du keinen Zugriff hast",
+    "person": "Person",
+    "lastUsed": "Zuletzt verwendet",
+    "empty": "Niemand verwendet lokale Apps auf diesem Computer.",
+    "agentMissing": "Ein Agent, den du nicht sehen kannst",
+    "endForPerson": "Lokale Apps für {{person}} beenden"
+  },
+  "standing": {
+    "status": {
+      "preparing": "Wartet auf Bestätigung",
+      "live": "Aktiv",
+      "suspended": "Ausgesetzt",
+      "ended": "Beendet"
+    },
+    "reason": {
+      "triggerChanged": "Der Auslöser wurde bearbeitet",
+      "descriptorChanged": "Die geprüfte Einrichtung eines Computers wurde geändert",
+      "agentChanged": "Anweisungen, Modell, Tools oder Verbindungen des Agents wurden bearbeitet",
+      "fallback": "Eine benötigte Grundlage hat sich geändert"
+    },
+    "state": {
+      "suspendedLine": "{{reason}}. Die Freigabe wartet auf eine erneute Bestätigung durch {{author}}.",
+      "preparingLine": "Bis {{author}} bestätigt, wird hier nichts ausgeführt.",
+      "header": "Status"
+    },
+    "ticketsHeader": "Tickets",
+    "holder": {
+      "working": "verwendet diesen Computer gerade für die Arbeit",
+      "paused": "hält diesen Computer, bis die Verbindung wiederhergestellt ist"
+    },
+    "unreadableHolder": "Ein Ticket, das du nicht öffnen kannst",
+    "trigger": {
+      "named": "„{{name}}“",
+      "deleted": "gelöschter Auslöser",
+      "header": "Auslöser"
+    },
+    "agent": "Agent",
+    "agentMissing": "Unbenannter Agent",
+    "setUpBy": "eingerichtet von {{author}}",
+    "title": "Dauerhafter Zugriff",
+    "description": "Ticketauslöser, deren Arbeit nach einmaliger Bestätigung auf diesem Computer unter dessen Besitzerkonto läuft.",
+    "loadError": "Dauerhafter Zugriff konnte nicht geladen werden.",
+    "loading": "Dauerhafter Zugriff wird geladen…",
+    "empty": "Auf diesem Computer läuft keine Arbeit eines Auslösers.",
+    "end": {
+      "confirm": "Dauerhaften Zugriff beenden",
+      "confirmTitle": "Dauerhaften Zugriff beenden?",
+      "title": "Dauerhaften Zugriff für {{trigger}} beenden?",
+      "action": "Beenden",
+      "aria": "Dauerhaften Zugriff für {{trigger}} beenden",
+      "failed": "Dauerhafter Zugriff konnte nicht beendet werden. Versuche es erneut.",
+      "bodyNamed": "Wenn du diesen Zugriff beendest, werden laufende und wartende Tickets abgebrochen und ihre Coding-Sitzungen auf diesen Rechnern geschlossen. {{author}} muss den Zugriff für „{{trigger}}“ erneut einrichten, bevor Tickets auf einem Rechner ausgeführt werden können.",
+      "bodyDeleted": "Wenn du diesen Zugriff beendest, werden laufende und wartende Tickets abgebrochen und ihre Coding-Sitzungen auf diesen Rechnern geschlossen. {{author}} muss den Zugriff erneut einrichten, bevor Tickets auf einem Rechner ausgeführt werden können."
+    },
+    "tickets_one": "{{count}} Ticket wird hier bearbeitet",
+    "tickets_other": "{{count}} Tickets werden hier bearbeitet",
+    "tickets_few": "{{count}} Tickets werden hier bearbeitet"
+  }
+}

@@ -3,12 +3,13 @@ use tauri::utils::config::WebviewUrl;
 use tauri::Manager;
 use tauri::WebviewWindowBuilder;
 
+#[cfg(feature = "direct-updater")]
+mod direct_updater;
 mod document_window;
 mod executor_companion;
 mod local_inference;
+mod native_i18n;
 mod shell;
-#[cfg(feature = "direct-updater")]
-mod direct_updater;
 
 use shell::{desktop_init_script, desktop_platform, should_register_deep_link_schemes};
 
@@ -189,15 +190,25 @@ mod tests {
         );
     }
 
-    /// The sandboxed App Store build deliberately carries no executor. It keeps
-    /// `resources: []`, and — because it never passes the nesting configuration —
-    /// there is no merge that could hand it the menu bar app either. That is a
-    /// structural exclusion rather than an override to get wrong: a `files` object
-    /// merged over another `files` object would have kept the nested entry.
+    /// The sandboxed App Store build deliberately carries only localized app
+    /// metadata in its resources, and — because it never passes the nesting
+    /// configuration — there is no merge that could hand it the executor or
+    /// menu bar app. That is a structural exclusion rather than an override to
+    /// get wrong: a `files` object merged over another `files` object would
+    /// have kept the nested entry.
     #[test]
     fn the_app_store_build_carries_no_executor_at_all() {
         let store: serde_json::Value = serde_json::from_str(APP_STORE_CONFIG).unwrap();
-        assert_eq!(store["bundle"]["resources"], serde_json::json!([]));
+        let resources = store["bundle"]["resources"].as_object().unwrap();
+        assert_eq!(resources.len(), 7);
+        for language in ["en-GB", "en-US", "cs", "de", "fr", "it", "es"] {
+            let source = format!("infoplist/{language}.lproj/InfoPlist.strings");
+            let target = format!("{language}.lproj/InfoPlist.strings");
+            assert_eq!(
+                resources.get(&source).and_then(serde_json::Value::as_str),
+                Some(target.as_str()),
+            );
+        }
         let files = store["bundle"]["macOS"]["files"].as_object().unwrap();
         assert_eq!(files.len(), 1);
         assert!(files.contains_key("embedded.provisionprofile"));
@@ -227,7 +238,10 @@ mod tests {
         assert!(executor_build.contains(EXECUTOR_MENU_BAR_CONFIG_FILE));
         let staged = executor_build.find("prepare:executor-menubar").unwrap();
         let bundled = executor_build.find("tauri build").unwrap();
-        assert!(staged < bundled, "signing is inside-out: the nested app is staged first");
+        assert!(
+            staged < bundled,
+            "signing is inside-out: the nested app is staged first"
+        );
     }
 
     #[test]

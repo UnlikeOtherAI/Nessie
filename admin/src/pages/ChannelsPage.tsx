@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Outlet, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { useRedirect } from '../navigation/redirect'
 import { useChannelPlaceableAgents, useStartAgentConversation } from '../facades/agents/hooks'
 import { useChannels } from '../facades/channels/hooks'
@@ -23,7 +24,7 @@ import { type ChannelAgentParticipant, type MessageUserIdentity } from '../compo
 import type { ConversationRenameDoorway } from '../components/features/channels/rename-conversation'
 import { ChatToolDock } from '../components/features/channels/tool-rail/ChatToolDock'
 import { ResearchBriefHost } from '../components/features/deep-water/ResearchBriefHost'
-import { conversationRoomEyebrow } from '../components/features/agents/conversations/conversation-presentation'
+import { conversationDisplayTitle, conversationRoomEyebrow } from '../components/features/agents/conversations/conversation-presentation'
 import { conversationPath } from '../components/features/agents/conversations/AgentConversationList'
 import { focusComposerState } from '../components/features/agents/conversations/conversation-intent'
 import { ChannelOverlays } from './channels/ChannelOverlays'
@@ -36,8 +37,10 @@ import { useChannelChatTools } from './channels/useChannelChatTools'
 import { useChannelMessageSurface } from './channels/useChannelMessageSurface'
 import { useConversationDetails } from './channels/useConversationDetails'
 import { useTicketWorkThreadGate } from '../facades/ticket-work/hooks'
+import { formErrorMessage } from '../facades/forms/form-errors'
 
 export const ChannelsPage = () => {
+  const { t } = useTranslation('channels')
   const location = useLocation()
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
@@ -114,7 +117,7 @@ export const ChannelsPage = () => {
   const conversationHeader = inConversation && conversationRecord
     ? {
         eyebrow: conversationRoomEyebrow(conversationRecord.channel),
-        title: conversationRecord.title,
+        title: conversationDisplayTitle(conversationRecord),
       }
     : null
   // Renaming the open conversation. The doorway is a header action and the
@@ -184,7 +187,7 @@ export const ChannelsPage = () => {
                 })
               },
               onError: (error: unknown) => setSessionStartError(
-                error instanceof Error ? error.message : 'Could not start a conversation.',
+                formErrorMessage(error, t('compose.startError')),
               ),
             },
           )
@@ -218,12 +221,12 @@ export const ChannelsPage = () => {
   // In a conversation the message reaches exactly one agent — that is what a
   // conversation is — so the placeholder names it rather than the room.
   const composePlaceholder = inConversation && conversationThreadAgent
-    ? `Message ${conversationThreadAgent.name}`
+    ? t('channels.messageRecipient', { recipient: conversationThreadAgent.name })
     : isPersonalAssistantConversation
-      ? 'Message Personal Assistant'
+      ? t('channels.messagePersonalAssistant')
       : activeChannel?.type === 'dm'
-        ? `Message ${activeChannel.label}`
-        : `Message #${activeChannel?.label ?? 'channel'} or @mention an agent`
+        ? t('channels.messageRecipient', { recipient: activeChannel.label })
+        : t('channels.messageRoom', { channel: activeChannel?.label ?? t('channels.channelFallback') })
 
   const {
     activeCall,

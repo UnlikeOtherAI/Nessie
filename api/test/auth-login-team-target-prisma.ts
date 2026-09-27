@@ -131,6 +131,7 @@ export const makePrisma = (spy: Spy, input: SeedInput) => {
   const findUser = (where: Row): Row | null =>
     users.find((user) =>
       (where.id !== undefined && user.id === where.id)
+      || (where.uoaSub !== undefined && user.uoaSub === where.uoaSub)
       || (where.email !== undefined && user.email === where.email)) ?? null
 
   // sessionUserInclude (services/users.ts): memberships plus statuses, so
@@ -274,7 +275,8 @@ export const makePrisma = (spy: Spy, input: SeedInput) => {
       },
       findUnique: async ({ where }: { where: Row }) => {
         const byId = where.id !== undefined
-        record(byId ? 'user.findUnique:id' : 'user.findUnique:email')
+        record(byId ? 'user.findUnique:id'
+          : where.uoaSub !== undefined ? 'user.findUnique:subject' : 'user.findUnique:email')
         const found = findUser(where)
         return found ? userInclude(found) : null
       },

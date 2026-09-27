@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { DocumentStreamTarget } from '@nessie/schemas'
 import {
   useKnowledgePages,
@@ -30,6 +31,7 @@ export const DocumentTargetBar = ({
   pending,
   target,
 }: DocumentTargetBarProps) => {
+  const { t } = useTranslation('channels')
   const [open, setOpen] = useState(false)
   const [browseSpaceId, setBrowseSpaceId] = useState<string | null>(null)
   const [browsePath, setBrowsePath] = useState<string[]>([])
@@ -60,7 +62,7 @@ export const DocumentTargetBar = ({
   )
 
   const label = [
-    target.spaceName ?? (target.spaceId ? 'Space' : 'Choose a location'),
+    target.spaceName ?? (target.spaceId ? t('child.documentTarget.space') : t('child.documentTarget.choose')),
     target.parentTitle ?? null,
     fileName,
   ]
@@ -80,7 +82,7 @@ export const DocumentTargetBar = ({
     <div className="relative min-w-0 flex-1">
       <button
         aria-expanded={open}
-        aria-label="Change where this document is saved"
+        aria-label={t('child.documentTarget.aria')}
         className={[
           'flex w-full min-w-0 items-center gap-2 rounded-lg border border-[color:var(--sep)]',
           'bg-[var(--overlay-weak)] px-3 py-2 text-left text-xs text-[color:var(--tx2)]',
@@ -99,7 +101,7 @@ export const DocumentTargetBar = ({
         <span aria-hidden="true">📁</span>
         <span className="min-w-0 flex-1 truncate">{label}</span>
         <span className="flex-shrink-0 text-[color:var(--tx3)]">
-          {pending ? 'Moving…' : 'Change'}
+          {pending ? t('child.documentTarget.moving') : t('child.documentTarget.change')}
         </span>
       </button>
 
@@ -114,7 +116,7 @@ export const DocumentTargetBar = ({
           {browseSpaceId === null ? (
             <>
               <p className="px-2 py-1 text-[0.6875rem] uppercase text-[color:var(--tx3)]">
-                Spaces
+                {t('child.documentTarget.spaces')}
               </p>
               {writableSpaces.map((space) => (
                 <button
@@ -131,7 +133,7 @@ export const DocumentTargetBar = ({
               ))}
               {writableSpaces.length === 0 ? (
                 <p className="px-2 py-2 text-xs text-[color:var(--tx3)]">
-                  No spaces you can write to.
+                  {t('child.documentTarget.noSpaces')}
                 </p>
               ) : null}
               <PaginationFooter
@@ -158,7 +160,7 @@ export const DocumentTargetBar = ({
                   }}
                   type="button"
                 >
-                  Spaces
+                  {t('child.documentTarget.spaces')}
                 </button>
                 <span aria-hidden="true">›</span>
                 <button
@@ -166,7 +168,7 @@ export const DocumentTargetBar = ({
                   onClick={() => setBrowsePath([])}
                   type="button"
                 >
-                  {browseSpace?.name ?? 'Space'}
+                  {browseSpace?.name ?? t('child.documentTarget.space')}
                 </button>
                 {pathTitles.map((title, index) => (
                   <span className="flex items-center gap-1" key={browsePath[index]}>
@@ -197,14 +199,14 @@ export const DocumentTargetBar = ({
                       onClick={() => choose(browseSpaceId, folder.id)}
                       type="button"
                     >
-                      Save here
+                      {t('child.documentTarget.saveHere')}
                     </button>
                   ) : null}
                 </div>
               ))}
               {folders.length === 0 && !pagesQuery.isLoading ? (
                 <p className="px-2 py-2 text-xs text-[color:var(--tx3)]">
-                  No folders here — the document saves at this level.
+                  {t('child.documentTarget.noFolders')}
                 </p>
               ) : null}
 
@@ -217,11 +219,11 @@ export const DocumentTargetBar = ({
                   onClick={() => choose(browseSpaceId, currentParentId)}
                   type="button"
                 >
-                  Save in {pathTitles.at(-1) ?? browseSpace.name}
+                  {t('child.documentTarget.saveIn', { name: pathTitles.at(-1) ?? browseSpace.name })}
                 </button>
               ) : (
                 <p className="px-2 py-2 text-xs text-[color:var(--tx3)]">
-                  You no longer have write access to this space.
+                  {t('child.documentTarget.lostAccess')}
                 </p>
               )}
             </>

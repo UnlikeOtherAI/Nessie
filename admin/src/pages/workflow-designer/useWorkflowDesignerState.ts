@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { MutableRefObject, RefObject } from 'react'
 import {
   faBolt,
@@ -43,6 +44,7 @@ export const useWorkflowDesignerState = ({
   returnTo,
   nextInsertOffsetRef,
 }: UseWorkflowDesignerStateInput) => {
+  const { t } = useTranslation('workflows')
   const { data: agents = [] } = useAgents()
   const { data: channels = [] } = useChannels()
   const { data: tools = [] } = useTools()
@@ -74,18 +76,16 @@ export const useWorkflowDesignerState = ({
 
   const triggerNodeSources = useMemo(
     () =>
-      Object.entries(WORKFLOW_TRIGGER_TYPE_LABELS).map(([triggerType, label]) => ({
+      Object.keys(WORKFLOW_TRIGGER_TYPE_LABELS).map((triggerType) => ({
           config: getWorkflowNodeInitialConfig('trigger', {
             type: triggerType,
           }),
-          label,
-          meta: getWorkflowNodeMeta('trigger', {
-            type: triggerType,
-          }),
+          label: t(`triggerType.${triggerType}`),
+          meta: t(`triggerType.${triggerType}`),
           nodeType: 'trigger' as const,
           sourceId: triggerType,
         })),
-    [],
+    [t],
   )
 
   const toolNodeSources = useMemo(
@@ -96,11 +96,11 @@ export const useWorkflowDesignerState = ({
         .map((tool) => ({
           config: getWorkflowNodeInitialConfig('tool', tool),
           label: getWorkflowNodeLabel('tool', tool),
-          meta: getWorkflowNodeMeta('tool', tool),
+          meta: tool.safe === false ? t('restricted') : t('safe'),
           nodeType: 'tool' as const,
           sourceId: tool.id,
         })),
-    [tools],
+    [t, tools],
   )
 
   // W17: one transform source — the step type itself, like the trigger
@@ -109,13 +109,13 @@ export const useWorkflowDesignerState = ({
     () => [
       {
         config: {},
-        label: 'Transform',
-        meta: 'Reshape an earlier step output (JMESPath)',
+        label: t('transform'),
+        meta: t('transformMeta'),
         nodeType: 'transform' as const,
         sourceId: 'transform',
       },
     ],
-    [],
+    [t],
   )
 
   const selectedNode = useMemo(
@@ -177,9 +177,9 @@ export const useWorkflowDesignerState = ({
         createItem: {
           icon: faPlus,
           key: 'new-trigger',
-          label: 'New trigger',
+          label: t('newTrigger'),
         },
-        emptyLabel: 'No triggers yet',
+        emptyLabel: t('noTriggersShort'),
         icon: faBolt,
         items: triggerNodeSources.map((source) => ({
           icon: faBolt,
@@ -189,16 +189,16 @@ export const useWorkflowDesignerState = ({
           nodeType: source.nodeType,
         })),
         key: 'trigger',
-        label: 'Trigger',
-        sectionLabel: 'All triggers',
+        label: t('stepType.trigger'),
+        sectionLabel: t('allTriggers'),
       },
       {
         createItem: {
           icon: faPlus,
           key: 'new-tool',
-          label: 'New tool',
+          label: t('newTool'),
         },
-        emptyLabel: 'No tools yet',
+        emptyLabel: t('noTools'),
         icon: faScrewdriverWrench,
   faShuffle,
         items: toolNodeSources.map((source) => ({
@@ -210,8 +210,8 @@ export const useWorkflowDesignerState = ({
           nodeType: source.nodeType,
         })),
         key: 'tools',
-        label: 'Tools',
-        sectionLabel: 'All tools',
+        label: t('tools'),
+        sectionLabel: t('allTools'),
       },
       {
         emptyLabel: '',
@@ -224,18 +224,18 @@ export const useWorkflowDesignerState = ({
           nodeType: source.nodeType,
         })),
         key: 'transform',
-        label: 'Transform',
-        sectionLabel: 'Deterministic converter',
+        label: t('transform'),
+        sectionLabel: t('deterministicConverter'),
       },
       {
         createItem: {
           icon: faPlus,
           key: 'new-agent',
-          label: 'New agent',
+          label: t('newAgent'),
           state: { returnTo },
           to: '/admin/agents/new',
         },
-        emptyLabel: 'No top-level agents',
+        emptyLabel: t('noAgents'),
         icon: faRobot,
         items: topLevelAgentSources.map((source) => ({
           icon: faRobot,
@@ -245,11 +245,11 @@ export const useWorkflowDesignerState = ({
           nodeType: source.nodeType,
         })),
         key: 'agents',
-        label: 'Agents',
-        sectionLabel: 'Top-level agents',
+        label: t('agents'),
+        sectionLabel: t('topLevelAgents'),
       },
     ]
-  }, [returnTo, topLevelAgentSources, toolNodeSources, transformNodeSources, triggerNodeSources])
+  }, [returnTo, t, topLevelAgentSources, toolNodeSources, transformNodeSources, triggerNodeSources])
 
   const addNodeFromItem = (item: ToolbarMenuItem) => {
     if (!item.nodeType) {
@@ -382,7 +382,7 @@ export const useWorkflowDesignerState = ({
     setSelectedNodeConfigDraft(value)
     const parsed = readJsonObject(value)
     if (parsed === null) {
-      setSelectedNodeConfigError('Config must be valid JSON.')
+      setSelectedNodeConfigError(t('configJsonError'))
       return
     }
 

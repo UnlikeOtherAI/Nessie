@@ -7,6 +7,7 @@ import { Dialog } from '../../shared/Dialog'
 import { FormField } from '../../shared/FormField'
 import { Input } from '../../shared/FormControls'
 import { FormActions, FormError } from '../../shared/FormActions'
+import { appText } from '../../../i18n/apps'
 
 type AppSecretDialogProps = {
   canShare: boolean
@@ -41,7 +42,7 @@ export const AppSecretDialog = ({ canShare, connectionId, onClose, onSaved }: Ap
     event.preventDefault()
     const value = secret.trim()
     if (!connectionId || !value) {
-      setErrors({ fieldErrors: { secret: 'Paste the API key or token to continue.' }, formError: undefined })
+      setErrors({ fieldErrors: { secret: appText('secret.enterKey') }, formError: undefined })
       return
     }
 
@@ -60,7 +61,7 @@ export const AppSecretDialog = ({ canShare, connectionId, onClose, onSaved }: Ap
       const mapped = toFormErrors(caught)
       setErrors({
         fieldErrors: mapped.fieldErrors,
-        formError: mapped.formError ?? 'We could not store that key.',
+        formError: mapped.formError ?? appText('secret.saveError'),
       })
     }
   }
@@ -77,21 +78,21 @@ export const AppSecretDialog = ({ canShare, connectionId, onClose, onSaved }: Ap
   return (
     <Dialog
       initialFocusRef={initialFieldRef}
-      description="Nessie encrypts this key and never shows it again."
+      description={appText('secret.description')}
       dismissDisabled={setSecret.isPending}
       onClose={close}
       open={connectionId !== null}
-      title="Add an API key"
+      title={appText('secret.title')}
     >
       <form className="grid gap-4" onSubmit={submit}>
         {canShare ? (
           <fieldset className="grid gap-1.5">
-            <legend className="text-sm font-medium text-[color:var(--tx)]">Who can use this key?</legend>
+            <legend className="text-sm font-medium text-[color:var(--tx)]">{appText('secret.audience')}</legend>
             <TabBar
-              ariaLabel="Choose API key access"
+              ariaLabel={appText('secret.chooseAudience')}
               items={[
-                { label: 'Personal key', testId: 'app-key-personal', value: 'personal' },
-                { label: 'Shared key', testId: 'app-key-shared', value: 'shared' },
+                { label: appText('secret.personal'), testId: 'app-key-personal', value: 'personal' },
+                { label: appText('secret.shared'), testId: 'app-key-shared', value: 'shared' },
               ]}
               onChange={setCredentialScope}
               role="radiogroup"
@@ -100,16 +101,16 @@ export const AppSecretDialog = ({ canShare, connectionId, onClose, onSaved }: Ap
             />
             <p className="text-sm text-[color:var(--tx2)]">
               {credentialScope === 'shared'
-                ? 'Everyone who can use this connection may use this API key.'
-                : 'Only runs acting for you can use this API key.'}
+                ? appText('secret.sharedHelp')
+                : appText('secret.personalHelp')}
             </p>
           </fieldset>
         ) : (
           <p className="text-sm text-[color:var(--tx2)]">
-            This personal key is available only in runs acting for you.
+            {appText('secret.personalOnly')}
           </p>
         )}
-        <FormField error={errors.fieldErrors.secret} label="API key or token">
+        <FormField error={errors.fieldErrors.secret} label={appText('secret.keyLabel')}>
           <Input
             autoComplete="new-password"
             onChange={(event) => setSecretValue(event.target.value)}
@@ -121,10 +122,10 @@ export const AppSecretDialog = ({ canShare, connectionId, onClose, onSaved }: Ap
         <FormError>{errors.formError}</FormError>
         <FormActions>
           <button className="admin-button admin-button-secondary" disabled={setSecret.isPending} onClick={close} type="button">
-            Cancel
+            {appText('connect.cancel')}
           </button>
           <button className="admin-button admin-button-primary" disabled={setSecret.isPending} type="submit">
-            {setSecret.isPending ? 'Saving…' : 'Save key'}
+            {setSecret.isPending ? appText('secret.saving') : appText('secret.save')}
           </button>
         </FormActions>
       </form>

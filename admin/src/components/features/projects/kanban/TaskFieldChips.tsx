@@ -2,6 +2,7 @@ import { CARD_FIELD_CHIP_LIMIT, type TaskLabelSummary } from '@nessie/schemas'
 import type { TaskFieldDefinitionRecord } from '../../../../facades/task-fields/hooks'
 import { LabelPill } from '../../../primitives/LabelPill'
 import { Pill } from '../../../primitives/Pill'
+import { useTranslation } from 'react-i18next'
 
 type TaskFieldChipsProps = {
   definitions: TaskFieldDefinitionRecord[]
@@ -54,6 +55,7 @@ const chipsFor = (
  * the eleventh label is not one — whatever does not fit is a single `+N`.
  */
 export const TaskFieldChips = ({ definitions, labels = [], people, values }: TaskFieldChipsProps) => {
+  const { t } = useTranslation('projects')
   const chips = definitions
     .filter((definition) => definition.showOnCard)
     .sort((a, b) => a.position - b.position)
@@ -76,7 +78,7 @@ export const TaskFieldChips = ({ definitions, labels = [], people, values }: Tas
         </Pill>
       ))}
       {overflow > 0 ? (
-        <span className="text-[10px] text-[color:var(--tx3)]" title={`${overflow} more`}>+{overflow}</span>
+        <span className="text-[10px] text-[color:var(--tx3)]" title={t('taskDialog.moreChips', { count: overflow })}>+{overflow}</span>
       ) : null}
     </div>
   )

@@ -9,6 +9,9 @@ import {
   readDroppedItems,
 } from '../src/hooks/useFileDrop.js'
 import { dropZoneLabel } from '../src/components/shared/DropZoneOverlay.js'
+import i18n, { initializeLocalization } from '../src/i18n/i18n.js'
+
+await initializeLocalization()
 
 /**
  * What a drop carries, and what it refuses
@@ -195,4 +198,16 @@ test('the overlay reads as a whole sentence at every stage of a drag', () => {
   )
   assert.equal(dropZoneLabel({ count: 0, destination: 'Contracts' }), 'Drop to upload into Contracts')
   assert.equal(dropZoneLabel({ count: 3 }), 'Drop 3 files here')
+})
+
+test('the overlay uses Czech file plurals after a language change', async () => {
+  await i18n.changeLanguage('cs')
+  try {
+    assert.equal(dropZoneLabel({ count: 2, destination: 'Smlouvy' }),
+      'Přetáhněte 2 soubory do složky Smlouvy')
+    assert.equal(dropZoneLabel({ count: 5, destination: 'Smlouvy' }),
+      'Přetáhněte 5 souborů do složky Smlouvy')
+  } finally {
+    await i18n.changeLanguage('en-GB')
+  }
 })

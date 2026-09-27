@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { ConnectedMailMessage, EmailMessageRecord } from '@nessie/schemas'
 
 /**
@@ -22,6 +23,7 @@ const bodyOf = (message: RenderableMailMessage): { html: string | null; text: st
 }
 
 export const EmailMessageBody = ({ message }: { message: RenderableMailMessage }) => {
+  const { t } = useTranslation('mailConnections')
   const [imagesLoaded, setImagesLoaded] = useState(false)
   const body = bodyOf(message)
 
@@ -48,13 +50,13 @@ export const EmailMessageBody = ({ message }: { message: RenderableMailMessage }
     <div>
       {hasBlockedImages && !imagesLoaded && (
         <div className="mb-2 flex items-center gap-2 rounded-md bg-[var(--surface-2)] px-3 py-2 text-xs text-[color:var(--tx3)]">
-          <span>Remote images are blocked so the sender cannot tell you opened this.</span>
+          <span>{t('mail.remoteImagesBlocked')}</span>
           <button
             className="underline"
             onClick={() => setImagesLoaded(true)}
             type="button"
           >
-            Load images
+            {t('mail.loadImages')}
           </button>
         </div>
       )}

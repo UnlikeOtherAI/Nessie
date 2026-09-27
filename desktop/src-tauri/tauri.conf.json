@@ -35,7 +35,14 @@
   "bundle": {
     "active": true,
     "resources": {
-      "resources/executor-runtime/": "executor-runtime/"
+      "resources/executor-runtime/": "executor-runtime/",
+      "infoplist/en-GB.lproj/InfoPlist.strings": "en-GB.lproj/InfoPlist.strings",
+      "infoplist/en-US.lproj/InfoPlist.strings": "en-US.lproj/InfoPlist.strings",
+      "infoplist/cs.lproj/InfoPlist.strings": "cs.lproj/InfoPlist.strings",
+      "infoplist/de.lproj/InfoPlist.strings": "de.lproj/InfoPlist.strings",
+      "infoplist/fr.lproj/InfoPlist.strings": "fr.lproj/InfoPlist.strings",
+      "infoplist/it.lproj/InfoPlist.strings": "it.lproj/InfoPlist.strings",
+      "infoplist/es.lproj/InfoPlist.strings": "es.lproj/InfoPlist.strings"
     },
     "targets": "all",
     "publisher": "UnlikeOtherAI",
@@ -56,14 +63,25 @@
     },
     "windows": {
       "wix": {
-        "language": "en-US"
+        "language": {
+          "en-US": { "localePath": "./windows/wix/locales/en-US.wxl" },
+          "cs-CZ": { "localePath": "./windows/wix/locales/cs-CZ.wxl" },
+          "de-DE": { "localePath": "./windows/wix/locales/de-DE.wxl" },
+          "fr-FR": { "localePath": "./windows/wix/locales/fr-FR.wxl" },
+          "it-IT": { "localePath": "./windows/wix/locales/it-IT.wxl" },
+          "es-ES": { "localePath": "./windows/wix/locales/es-ES.wxl" }
+        }
       },
       "nsis": {
         "installerIcon": "icons/icon.ico",
         "installMode": "currentUser",
         "languages": [
-          "English"
-        ]
+          "English", "Czech", "German", "French", "Italian", "Spanish"
+        ],
+        "displayLanguageSelector": true,
+        "customLanguageFiles": {
+          "Czech": "./windows/nsis/Czech.nsh"
+        }
       }
     }
   },

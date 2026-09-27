@@ -48,6 +48,22 @@ test('expectedTeam with a password login is refused before any exchange', async 
   assert.equal(spy.calls.length, 0)
 })
 
+test('a team recovery cannot change the account language', async () => {
+  const upstream = stubAliceExchange()
+  const spy: MutationSpy = { calls: [], cookieIssued: false }
+  const app = await buildApp(spy)
+
+  const response = await recoveryExchange(app, {
+    bearer: aliceBearer(),
+    expectedTeam: EXPECTED,
+    locale: 'cs',
+  })
+
+  assert.equal(response.json().error.code, 'TEAM_IDENTITY_MISMATCH')
+  assert.deepEqual(upstream.localeWrites, [])
+  assertUntouched(response, spy, upstream)
+})
+
 test('expectedTeam with a required code tuple field omitted is refused', async () => {
   const spy: MutationSpy = { calls: [], cookieIssued: false }
   const app = await buildApp(spy)

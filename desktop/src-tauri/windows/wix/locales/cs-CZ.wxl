@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<WixLocalization Culture="cs-CZ" xmlns="http://schemas.microsoft.com/wix/2006/localization">
+  <String Id="LaunchApp">Spustit Nessie</String>
+  <String Id="DowngradeErrorMessage">Je již nainstalována novější verze aplikace Nessie.</String>
+  <String Id="PathEnvVarFeature">Přidat Nessie do proměnné PATH</String>
+  <String Id="InstallAppFeature">Nainstaluje aplikaci Nessie.</String>
+</WixLocalization>

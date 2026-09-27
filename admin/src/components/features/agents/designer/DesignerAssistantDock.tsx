@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 
 type DesignerAssistantDockProps = {
   children: ReactNode
@@ -12,7 +13,9 @@ type DesignerAssistantDockProps = {
  * the conversation, so moving between tabs — or closing the dock and opening
  * it again — never loses it.
  */
-export const DesignerAssistantDock = ({ children, onOpen, open }: DesignerAssistantDockProps) => (
+export const DesignerAssistantDock = ({ children, onOpen, open }: DesignerAssistantDockProps) => {
+  const { t } = useTranslation('agents')
+  return (
   <>
     {!open ? (
       <button
@@ -22,12 +25,12 @@ export const DesignerAssistantDock = ({ children, onOpen, open }: DesignerAssist
         onClick={onOpen}
         type="button"
       >
-        Open Design Assistant
+        {t('designer.openAssistant')}
       </button>
     ) : null}
     <aside
       aria-hidden={!open}
-      aria-label="Design Assistant"
+      aria-label={t('designer.assistant')}
       className={[
         'w-full overflow-hidden border-t border-[color:var(--sep)] bg-[color:var(--sb)]',
         'transition-[width,height,opacity] duration-300 ease-out',
@@ -44,4 +47,5 @@ export const DesignerAssistantDock = ({ children, onOpen, open }: DesignerAssist
       </div>
     </aside>
   </>
-)
+  )
+}

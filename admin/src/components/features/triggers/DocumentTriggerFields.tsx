@@ -1,5 +1,6 @@
 import { useEffect, useMemo, type Dispatch, type SetStateAction } from 'react'
 import { DOCUMENT_TRIGGER_QUIET_SECONDS } from '@nessie/schemas'
+import { useTranslation } from 'react-i18next'
 
 import { useKnowledgePages, useKnowledgeSpaces } from '../../../facades/knowledge/hooks'
 import { Checkbox } from '../../primitives/Checkbox'
@@ -8,8 +9,6 @@ import { ChoiceGroup } from '../../shared/ChoiceGroup'
 import { TokenInput } from '../../shared/TokenInput'
 import { useDisplayedKnowledgeSpace } from '../knowledge/KnowledgeProvider'
 import {
-  DOCUMENT_INSTRUCTIONS_EXAMPLE,
-  DOCUMENT_KIND_OPTIONS,
   DOCUMENT_TRIGGER_MAX_LABELS,
   DOCUMENT_TRIGGER_MAX_PAGES,
   documentPickerOptions,
@@ -41,12 +40,8 @@ type DocumentTriggerFieldsProps = {
   setForm: Dispatch<SetStateAction<TriggerFormState>>
 }
 
-const FIRE_ON_HINT = {
-  save: 'Every saved version wakes it. A save here is deliberate: documents are not co-edited live.',
-  publish: 'Only a newly published version wakes it; saving a draft does not.',
-} as const
-
 export const DocumentTriggerFields = ({ errors, form, projectId, setForm }: DocumentTriggerFieldsProps) => {
+  const { t } = useTranslation('triggers')
   const state = form.document ?? getDefaultDocumentState()
   const spacesQuery = useKnowledgeSpaces(projectId ?? undefined, Boolean(projectId))
   const spaces = spacesQuery.items
@@ -92,14 +87,14 @@ export const DocumentTriggerFields = ({ errors, form, projectId, setForm }: Docu
   return (
     <div className="grid gap-5 md:grid-cols-2">
       <div className="grid content-start gap-1.5">
-        <label className={fieldLabelClass} htmlFor="document-trigger-space">Space</label>
+        <label className={fieldLabelClass} htmlFor="document-trigger-space">{t('document.space')}</label>
         <select
           className="admin-input"
           id="document-trigger-space"
           onChange={(event) => patch({ folderPageId: '', pageIds: [], spaceId: event.target.value })}
           value={state.spaceId}
         >
-          {spaceOptions.length === 0 ? <option value="">This channel’s project has no document space yet</option> : null}
+          {spaceOptions.length === 0 ? <option value="">{t('document.noSpace')}</option> : null}
           {spaceOptions.map((space) => {
             const narrower = spaceNarrowerThanChannel(space)
             return (
@@ -110,14 +105,13 @@ export const DocumentTriggerFields = ({ errors, form, projectId, setForm }: Docu
           })}
         </select>
         <p className="text-xs text-[color:var(--tx3)]">
-          Every reader of the channel must be able to read it, so only a project- or organisation-wide space can
-          be watched.
+          {t('document.spaceAudienceHelp')}
         </p>
         <TriggerFieldError field="spaceId" message={errors.spaceId} />
       </div>
 
       <div className="grid content-start gap-1.5">
-        <label className={fieldLabelClass} htmlFor="document-trigger-folder">Folder</label>
+        <label className={fieldLabelClass} htmlFor="document-trigger-folder">{t('document.folder')}</label>
         <select
           className="admin-input"
           id="document-trigger-folder"
@@ -127,39 +121,39 @@ export const DocumentTriggerFields = ({ errors, form, projectId, setForm }: Docu
           })}
           value={state.folderPageId}
         >
-          <option value="">The whole space</option>
+          <option value="">{t('document.wholeSpace')}</option>
           {options.folders.map((folder) => <option key={folder.id} value={folder.id}>{folder.label}</option>)}
         </select>
-        <p className="text-xs text-[color:var(--tx3)]">Only pages inside this folder, at any depth.</p>
+        <p className="text-xs text-[color:var(--tx3)]">{t('document.folderHelp')}</p>
         <TriggerFieldError field="folderPageId" message={errors.folderPageId} />
       </div>
 
       <div className="grid gap-1.5 md:col-span-2">
         <label className={fieldLabelClass} htmlFor="document-trigger-pages">
-          Pages <span className="normal-case tracking-normal opacity-70">(optional)</span>
+          {t('document.pages')} <span className="normal-case tracking-normal opacity-70">{t('editor.optional')}</span>
         </label>
         <TokenInput
-          ariaLabel="Pages"
+          ariaLabel={t('document.pages')}
           id="document-trigger-pages"
           onAdd={(id) => patch({ pageIds: [...new Set([...state.pageIds, id])].slice(0, DOCUMENT_TRIGGER_MAX_PAGES) })}
           onRemove={(id) => patch({ pageIds: state.pageIds.filter((entry) => entry !== id) })}
           options={options.pages}
-          placeholder={state.folderPageId ? 'Every page in the folder' : 'Every page in the space'}
-          tokens={state.pageIds.map((id) => ({ id, label: pageLabel.get(id) ?? 'A page not listed here' }))}
+          placeholder={state.folderPageId ? t('document.everyPageFolder') : t('document.everyPageSpace')}
+          tokens={state.pageIds.map((id) => ({ id, label: pageLabel.get(id) ?? t('document.unlistedPage') }))}
         />
         <p className="text-xs text-[color:var(--tx3)]">
-          Leave empty to watch every page. Up to {DOCUMENT_TRIGGER_MAX_PAGES}; for more, watch their folder.
+          {t('document.pagesHelp', { max: DOCUMENT_TRIGGER_MAX_PAGES })}
         </p>
         <TriggerFieldError field="pageIds" message={errors.pageIds} />
       </div>
 
       <div className="grid gap-1.5 md:col-span-2">
         <label className={fieldLabelClass} htmlFor="document-trigger-labels">
-          Labels <span className="normal-case tracking-normal opacity-70">(optional)</span>
+          {t('document.labels')} <span className="normal-case tracking-normal opacity-70">{t('editor.optional')}</span>
         </label>
         <TokenInput
-          ariaLabel="Labels"
-          createLabel={(text) => `Watch the label “${text}”`}
+          ariaLabel={t('document.labels')}
+          createLabel={(text) => t('document.watchLabel', { label: text })}
           id="document-trigger-labels"
           onAdd={(label) => patch({
             labels: [...new Set([...state.labels, label])].slice(0, DOCUMENT_TRIGGER_MAX_LABELS),
@@ -167,25 +161,25 @@ export const DocumentTriggerFields = ({ errors, form, projectId, setForm }: Docu
           onCreate={async (text) => ({ id: text.trim() })}
           onRemove={(label) => patch({ labels: state.labels.filter((entry) => entry !== label) })}
           options={options.labels.map((label) => ({ id: label, label }))}
-          placeholder="Any label"
+          placeholder={t('document.anyLabel')}
           renderToken={(token, remove) => <LabelPill color="" name={token.label} onRemove={remove} size="sm" />}
           tokens={state.labels.map((label) => ({ id: label, label }))}
         />
-        <p className="text-xs text-[color:var(--tx3)]">Only pages carrying at least one of these labels.</p>
+        <p className="text-xs text-[color:var(--tx3)]">{t('document.labelsHelp')}</p>
         <TriggerFieldError field="labels" message={errors.labels} />
       </div>
 
       <TriggerFieldSection
-        hint="A spreadsheet never wakes it: its saves are live cell edits."
-        title="Wake the agent on"
+        hint={t('document.spreadsheetHint')}
+        title={t('document.wakeTitle')}
       >
         <div className="grid gap-2 sm:grid-cols-2">
-          {DOCUMENT_KIND_OPTIONS.map(({ description, kind, label }) => (
+          {(['document', 'file'] as const).map((kind) => (
             <Checkbox
               checked={state.kinds.includes(kind)}
-              description={description}
+              description={t(`document.kinds.${kind}.description`)}
               key={kind}
-              label={label}
+              label={t(`document.kinds.${kind}.label`)}
               onChange={(on) => {
                 const kinds = on ? [...new Set([...state.kinds, kind])] : state.kinds.filter((entry) => entry !== kind)
                 patch({ kinds, pageIds: keepPages({ folderPageId: state.folderPageId, kinds }) })
@@ -195,26 +189,26 @@ export const DocumentTriggerFields = ({ errors, form, projectId, setForm }: Docu
         </div>
         <TriggerFieldError field="kinds" message={errors.kinds} />
         <ChoiceGroup
-          label="Wake it on"
+          label={t('document.fireOnLabel')}
           labelHidden
           onChange={(fireOn) => patch({ fireOn })}
-          options={[{ label: 'Every save', value: 'save' }, { label: 'A publish', value: 'publish' }]}
+          options={[{ label: t('document.fireOn.save'), value: 'save' }, { label: t('document.fireOn.publish'), value: 'publish' }]}
           value={state.fireOn}
           variant="inline"
         />
-        <p className="text-xs text-[color:var(--tx3)]">{FIRE_ON_HINT[state.fireOn]}</p>
+        <p className="text-xs text-[color:var(--tx3)]">{t(`document.fireOnHint.${state.fireOn}`)}</p>
         <TriggerFieldError field="fireOn" message={errors.fireOn} />
         <Checkbox
           checked={state.includeAgentEdits}
-          description="Its own saves never wake it, so it cannot loop on its own edits."
-          label="Also wake on another agent’s saves"
+          description={t('document.includeAgentEditsHelp')}
+          label={t('document.includeAgentEdits')}
           onChange={(includeAgentEdits) => patch({ includeAgentEdits })}
         />
         <TriggerFieldError field="includeAgentEdits" message={errors.includeAgentEdits} />
       </TriggerFieldSection>
 
       <div className="grid content-start gap-1.5">
-        <label className={fieldLabelClass} htmlFor="document-trigger-quiet">Quiet window (seconds)</label>
+        <label className={fieldLabelClass} htmlFor="document-trigger-quiet">{t('document.quietWindow')}</label>
         <input
           className="admin-input"
           id="document-trigger-quiet"
@@ -226,24 +220,22 @@ export const DocumentTriggerFields = ({ errors, form, projectId, setForm }: Docu
           value={state.quietSeconds}
         />
         <p className="text-xs text-[color:var(--tx3)]">
-          {Number.isInteger(quiet) && quiet > 0 ? `${formatQuietWindow(quiet)} after the first save. ` : ''}
-          Every save inside it wakes the agent once, with the whole change.
+          {t('document.quietHelp', { window: Number.isInteger(quiet) && quiet > 0 ? formatQuietWindow(quiet) : '' })}
         </p>
         <TriggerFieldError field="quietSeconds" message={errors.quietSeconds} />
       </div>
 
       <div className="grid gap-1.5 md:col-span-2">
-        <label className={fieldLabelClass} htmlFor="document-trigger-instructions">Instructions</label>
+        <label className={fieldLabelClass} htmlFor="document-trigger-instructions">{t('document.instructions')}</label>
         <textarea
           className="admin-input min-h-20"
           id="document-trigger-instructions"
           onChange={(event) => patch({ instructions: event.target.value })}
-          placeholder={DOCUMENT_INSTRUCTIONS_EXAMPLE}
+          placeholder={t('document.instructionsExample')}
           value={state.instructions}
         />
         <p className="text-xs text-[color:var(--tx3)]">
-          What the agent does when a watched document changes. Every wake shows it; the agent reads the change
-          itself, and nothing of the document is in the wake.
+          {t('document.instructionsHelp')}
         </p>
         <TriggerFieldError field="instructions" message={errors.instructions} />
       </div>

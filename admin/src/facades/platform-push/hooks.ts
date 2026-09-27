@@ -5,6 +5,7 @@ import type {
   PushProvider,
   PushStatusResponse,
   PushTestResult,
+  UiLanguage,
 } from '@nessie/schemas'
 import { putMultipart } from '../../lib/multipart'
 import { platformPushKeys } from './keys'
@@ -62,7 +63,7 @@ export const useUploadFcm = () => {
 export const useTestPush = () => {
   const apiClient = useApiClient()
 
-  return useMutation<PushTestResult, Error, { provider: PushProvider; deviceToken?: string }>({
+  return useMutation<PushTestResult, Error, { provider: PushProvider; locale: UiLanguage; deviceToken?: string }>({
     mutationFn: (input) => apiClient.post('/api/platform/push/test', input),
   })
 }

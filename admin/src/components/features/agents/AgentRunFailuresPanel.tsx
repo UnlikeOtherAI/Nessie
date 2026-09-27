@@ -1,4 +1,5 @@
 import { useAgentRunFailures } from '../../../facades/agents/queries'
+import { useTranslation } from 'react-i18next'
 import { formatTimestamp } from '../triggers/trigger-presentation'
 
 type AgentRunFailuresPanelProps = {
@@ -10,17 +11,18 @@ type AgentRunFailuresPanelProps = {
  * rows under the Activity tab's own heading — a list, not a card of cards.
  */
 export const AgentRunFailuresPanel = ({ agentId }: AgentRunFailuresPanelProps) => {
+  const { t } = useTranslation('agents')
   const { data, isError, isPending } = useAgentRunFailures(agentId)
   const failures = data?.failures ?? []
 
   if (isPending) {
-    return <p className="text-sm text-[color:var(--tx3)]">Loading recent failures…</p>
+    return <p className="text-sm text-[color:var(--tx3)]">{t('runFailures.loading')}</p>
   }
   if (isError) {
-    return <p className="text-sm text-[color:var(--tx3)]">Recent failures could not be loaded.</p>
+    return <p className="text-sm text-[color:var(--tx3)]">{t('runFailures.loadFailed')}</p>
   }
   if (failures.length === 0) {
-    return <p className="text-sm text-[color:var(--tx3)]">No run it started on its own has failed recently.</p>
+    return <p className="text-sm text-[color:var(--tx3)]">{t('runFailures.empty')}</p>
   }
   return (
     <ul className="grid divide-y divide-[color:var(--sep)]" data-testid="agent-run-failures">

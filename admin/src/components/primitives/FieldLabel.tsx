@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 
 /**
  * The label above a form control.
@@ -28,21 +29,24 @@ type FieldLabelProps = {
   required?: boolean
 }
 
-export const FieldLabel = ({ children, className, htmlFor, required = false }: FieldLabelProps) => (
-  <label
-    className={[
-      'text-xs font-semibold uppercase tracking-[0.16em] text-[color:var(--tx3)]',
-      className ?? '',
-    ]
-      .filter(Boolean)
-      .join(' ')}
-    htmlFor={htmlFor}
-  >
-    {children}
-    {required ? (
-      <span className="ml-1 text-[color:var(--danger-text)]" title="Required">
-        *
-      </span>
-    ) : null}
-  </label>
-)
+export const FieldLabel = ({ children, className, htmlFor, required = false }: FieldLabelProps) => {
+  const { t } = useTranslation('common')
+  return (
+    <label
+      className={[
+        'text-xs font-semibold uppercase tracking-[0.16em] text-[color:var(--tx3)]',
+        className ?? '',
+      ]
+        .filter(Boolean)
+        .join(' ')}
+      htmlFor={htmlFor}
+    >
+      {children}
+      {required ? (
+        <span className="ml-1 text-[color:var(--danger-text)]" title={t('required')}>
+          *
+        </span>
+      ) : null}
+    </label>
+  )
+}

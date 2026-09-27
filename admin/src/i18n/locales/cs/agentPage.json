@@ -1,0 +1,191 @@
+{
+  "about": {
+    "askManager": "požádat je, aby to změnili",
+    "chooseModel": "Vyberte jiný v Nastavení",
+    "emailSuspended": "Jeho e-mailová adresa je pozastavena",
+    "helperDescription": "pomocníka, který si vytvořil pro část své práce",
+    "hiddenParent": "Agent, kterého nevidíte",
+    "inProject": "V projektu",
+    "inProjects": "V projektech",
+    "lastActive": "Poslední aktivní {{date}}.",
+    "modelUnavailable": "Jeho model již není k dispozici, takže nemůže zahájit novou práci.",
+    "needsAttention": "Vyžaduje pozornost",
+    "noChannels": "Zatím ne v žádném kanálu, který můžete vidět. Přidejte jej do kanálu od členů tohoto kanálu.",
+    "noModel": "Nebyl vybrán žádný model",
+    "oneScheduleStopped": "Plán přestal běžet.",
+    "schedulesStopped": "Plány {{count}} přestaly běžet.",
+    "openSchedule": "Otevřete plán",
+    "oneToolOn": "Nástroj {{count}} zapnut",
+    "toolsOn": "Nástroje {{count}} zapnuty",
+    "privateConversation": "Pouze v soukromé konverzaci jeho vlastníka.",
+    "recentActivity": "Nedávná aktivita",
+    "seeConversations": "Podívejte se na jeho rozhovory a běhy",
+    "startedBy": "Zahájil",
+    "whatItIs": "co to je",
+    "whatItMayUse": "Co může využít",
+    "whereItWorks": "Kde to funguje",
+    "whoManages": "Kdo to řídí",
+    "workingUsing": "Práce: pomocí {{tool}}."
+  },
+  "access": {
+    "appGrant": "Které připojené aplikace může používat, se volí u agentů každé aplikace s přístupem.",
+    "checkAccess": "Zkontrolujte přístup",
+    "cloudBrowser": "Cloudový prohlížeč",
+    "computerGrant": "Na kterých počítačích může fungovat, se volí na kartě Agenti každého počítače.",
+    "computersAppsResearch": "Počítače, aplikace a výzkum",
+    "editDescription": "Zapněte nebo vypněte nástroje a připojené aplikace a poté uložte. Cloudový prohlížeč, projekt a další chráněné nástroje musí udělit vlastník organizace.",
+    "emailAddress": "E-mailová adresa",
+    "noBrowser": "Tento agent nemá prohlížeč. Vlastník organizace jej zapne pomocí nástrojů prohlížeče v části Nástroje a aplikace.",
+    "openApps": "Otevřete Aplikace",
+    "openComputers": "Otevřete Počítače",
+    "openResearch": "Otevřený výzkum",
+    "readDescription": "Nástroje a připojené aplikace, které může tento agent používat. Změnit je může jen ten, kdo to řídí.",
+    "researchGrant": "Výzkum je poskytován na stránce výzkumné služby.",
+    "toolsAndApps": "Nástroje a aplikace"
+  },
+  "activity": {
+    "conversations": "Konverzace",
+    "failedRuns": "Běhy, které se nezdařily",
+    "helpersStarted": "Pomocníci to začalo",
+    "loadingMessages": "Načítání zpráv…",
+    "loadingMessagesLabel": "Načítání zpráv",
+    "mailbox": "Poštovní schránka",
+    "messageDetails": "Podrobnosti zprávy (technické)",
+    "messagePageUnavailable": "Tato stránka zpráv už není dostupná. Začněte znovu od nejnovějších nebo to zkuste znovu.",
+    "noVisibleMessages": "Na této stránce nejsou žádné viditelné zprávy",
+    "openMail": "Otevřete jeho poštu",
+    "restartNewest": "Začít znovu od nejnovějších",
+    "rightNow": "Právě teď",
+    "todos": "Úkoly",
+    "toolLog": "Protokol nářadí (technický)",
+    "visibleMessageOne": "Na této stránce je viditelná {{count}} zpráva",
+    "visibleMessages": "Na této stránce je viditelných {{count}} zpráv",
+    "workingOnRequest": "Práce na žádost."
+  },
+  "assistant": {
+    "actions": {
+      "access": "zapněte nebo vypněte jeho nástroje v aplikaci Access, abyste ušetřili",
+      "createAccess": "vybrat jeho nástroje",
+      "createInstructions": "napište jeho pokyny",
+      "createSettings": "nastavit jeho jméno, roli a model",
+      "instructions": "přepište jeho pokyny na Pokyny",
+      "settings": "změnit její název, roli a model v Nastavení"
+    },
+    "context": {
+      "about": "Co je to za agenta, kde funguje a cokoli o něm, co vyžaduje pozornost.",
+      "access": "Nástroje, aplikace, cloudový prohlížeč a e-mailovou adresu, kterou může tento agent používat.",
+      "activity": "Jeho konverzace, jeho aktuální běh, jeho úkoly a běhy, které se nezdařily.",
+      "instructions": "Jeho pokyny, jak mluví s lidmi, jeho dokumenty a jeho kontrolní seznamy.",
+      "schedule": "Vše, co probudí tohoto agenta: plány, intervaly, sloupce tabulek a sledování dokumentů.",
+      "settings": "Její jméno, role, model, úsilí, limity provozu, hlas, vlastnictví a úkoly."
+    },
+    "continueFailedBody": "Návrh zůstává zde; zkuste to znovu.",
+    "continueFailedTitle": "V chatu nelze pokračovat",
+    "newDescription": "Nový agent, ještě neuložený. Vytvořit agenta to uloží.",
+    "newTitle": "Nová stránka agenta",
+    "tabTitle": "{{tab}} na stránce agenta"
+  },
+  "builtIn": {
+    "description": "Tento agent je stejný v každém týmu a mění se pouze při aktualizaci Nessie, takže ho zde nikdo nemění, včetně vlastníků organizací.",
+    "provided": "Poskytuje Nessie"
+  },
+  "config": {
+    "effort": "Úsilí",
+    "effortHelp": "Jak tvrdě modelka přemýšlí. Neomezuje to, co může úkol utratit.",
+    "effortHints": {
+      "high": "důkladné vícekrokové uvažování",
+      "low": "rychlé, povrchní uvažování",
+      "medium": "vyvážené — výchozí",
+      "none": "bez samostatného uvažování, pokud ho model umí vypnout",
+      "ultra": "nejhlubší uvažování, které model nabízí"
+    },
+    "efforts": {
+      "high": "Vysoká",
+      "low": "Nízká",
+      "medium": "Střední",
+      "none": "Vypnuto",
+      "ultra": "Ultra"
+    },
+    "enableTodos": "Zapnout úkoly pro tohoto agenta",
+    "instructions": "Pokyny",
+    "instructionsHelp": "Co tento agent dělá a jak by měl fungovat; každý běh začíná od něj. Uloženo jako jeho AGENTS.md. Udržujte tajemství venku: každý, kdo umí číst jeho dokumenty, je může číst.",
+    "instructionsPlaceholder": "Pokyny pro agenta…",
+    "model": "Model",
+    "name": "Název",
+    "namePlaceholder": "např. Kontrola kódu",
+    "role": "Role",
+    "rolePlaceholder": "např. asistent, recenzent, analytik",
+    "todosHelp": "Poskytněte tomuto agentovi opakovaně použitelné kontrolní seznamy, se kterými může pracovat. Jejich kroky vidí každý, kdo agenta vidí, takže před nimi držte tajemství.",
+    "todosOwnerOnly": "Zapnout nebo vypnout úkoly může pouze vlastník organizace."
+  },
+  "create": {
+    "back": "Zpět",
+    "cancel": "Zrušit",
+    "createAgent": "Vytvořit agenta",
+    "creating": "Vytváření…",
+    "newAgent": "Nový agent",
+    "toolsDescription": "Vestavěné nástroje jsou zapnuté, pokud je nevypnete; připojené aplikace a chráněné nástroje se spustí."
+  },
+  "errors": {
+    "approveLocalModel": "Před uložením schvalte tento místní model.",
+    "createFailed": "Agenta se nepodařilo vytvořit.",
+    "modelsLoadFailed": "Modely AI nelze načíst.",
+    "modelsUnconfigured": "Na tomto Nessie ještě nejsou nastaveny modely umělé inteligence. Připojí je správce.",
+    "modelsUnreachable": "Modely AI se nepodařilo získat. Zkuste to znovu za chvíli.",
+    "modelsUnreadable": "Modely AI nebylo možné přečíst. Zkuste to znovu za chvíli.",
+    "saveFailed": "Změny se nepodařilo uložit."
+  },
+  "header": {
+    "backToAgents": "Zpět na agenty",
+    "copyFailed": "Tohoto agenta se nepodařilo zkopírovat.",
+    "copying": "Kopírování…",
+    "createCopy": "Vytvořte si vlastní kopii",
+    "noConversationOpened": "Nebyl otevřen žádný rozhovor",
+    "noCopyMade": "Nebyla vytvořena žádná kopie",
+    "openConversation": "Otevřete konverzaci",
+    "openConversationFailed": "Konverzaci s tímto agentem nelze otevřít."
+  },
+  "instructions": {
+    "allowed": "povoleno",
+    "checklists": "Kontrolní seznamy",
+    "checklistsDescription": "Opakovaně použitelné úkoly, kterými může tento agent pracovat; lze opakovat podle plánu.",
+    "documents": "Jeho dokumenty",
+    "documentsDescription": "Celý jeho dokumentový prostor, mezi nimi AGENTS.md a personality.md. Dokument lze sdílet úžeji než agent.",
+    "noDocumentAccess": "Můžete vidět tohoto agenta, ale ne jeho pokyny nebo dokumenty.",
+    "overTokenLimit": "Tyto pokyny se týkají přibližně tokenů {{estimated}} nad limitem tokenů {{limit}}. Zkraťte je, než bude agent moci začít nebo pokračovat v práci.",
+    "todosOff": "Úkoly jsou pro tohoto agenta vypnuté.",
+    "turnOnTodos": "Zapněte je v Nastavení"
+  },
+  "save": {
+    "allSaved": "Všechny změny uloženy.",
+    "saveChanges": "Uložit změny",
+    "saving": "Ukládání…",
+    "unsavedChanges": "Neuložené změny v Pokynech nebo Nastavení."
+  },
+  "settings": {
+    "aiModels": "AI modely",
+    "connectedAccounts": "Propojené účty",
+    "deleteAgent": "Smazat agenta",
+    "deleteBody": "{{name}} přestane fungovat: je odstraněn z každého kanálu, do kterého byl umístěn, jeho plány jsou smazány a jakýkoli běh, který má v letu, je zrušen. Jeho minulá práce zůstává v záznamu.",
+    "deleteFailed": "Agenta se nepodařilo smazat.",
+    "deleteThisAgent": "Smazat tohoto agenta",
+    "deleteTitle": "Smazat agenta {{name}}?",
+    "modelAndLimits": "Model a limity",
+    "modelMissing": "Chybí vám modelka? Požádejte správce organizace, aby jej zapnul.",
+    "modelsAdminPrefix": "Vybírá se, v jakých modelech organizace nabízí",
+    "nameAndRole": "Jméno a role",
+    "ownership": "Vlastnictví",
+    "planHelpPrefix": "Chcete-li jej spustit na plánu AI, za který platíte, propojte plán",
+    "todos": "Úkoly",
+    "visibility": "Viditelnost"
+  },
+  "tabs": {
+    "about": "O",
+    "access": "Přístup",
+    "activity": "Aktivita",
+    "ariaLabel": "Sekce agenta",
+    "instructions": "Pokyny",
+    "schedule": "Naplánovat",
+    "settings": "Nastavení"
+  }
+}

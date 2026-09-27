@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { KnowledgeAnnotationRecord } from '../../../../facades/knowledge/comment-hooks'
 import { useAuthSession } from '../../../../providers/AuthSessionProvider'
 import { Pill } from '../../../primitives/Pill'
@@ -8,8 +9,8 @@ import { CommentComposer } from './CommentComposer'
 import type { AuthorResolver } from './useAnnotationAuthors'
 import type { AnnotationActions } from './useAnnotationActions'
 
-const when = (iso: string): string =>
-  new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+const when = (iso: string, locale: string): string =>
+  new Date(iso).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' })
 
 const stop = (event: { stopPropagation: () => void }) => event.stopPropagation()
 
@@ -36,6 +37,7 @@ const CommentRow = ({
   topLevel,
   onReply,
 }: RowProps) => {
+  const { t, i18n } = useTranslation('knowledgeContent')
   const [editing, setEditing] = useState(false)
   const [open, setOpen] = useState(false)
   const author = resolveAuthor(annotation.authorType, annotation.authorId)
@@ -44,7 +46,7 @@ const CommentRow = ({
 
   return (
     <div
-      aria-label={`Comment by ${author.displayName} — actions`}
+      aria-label={t('commentByActions', { name: author.displayName })}
       className="admin-comment-row admin-msg-row relative"
       data-actions-open={open}
       onKeyDown={(event) => {
@@ -75,15 +77,15 @@ const CommentRow = ({
           <span className="text-sm font-bold text-[var(--tx)]">{author.displayName}</span>
           {author.isAgent ? (
             <Pill radius="chip" size="sm" tone="muted">
-              agent
+              {t('agent')}
             </Pill>
           ) : null}
-          <span className="text-xs text-[color:var(--tx3)]">{when(annotation.createdAt)}</span>
+          <span className="text-xs text-[color:var(--tx3)]">{when(annotation.createdAt, i18n.language)}</span>
           {annotation.editedAt ? (
-            <span className="text-xs text-[color:var(--tx3)]">(edited)</span>
+            <span className="text-xs text-[color:var(--tx3)]">{t('edited')}</span>
           ) : null}
           {topLevel && resolved ? (
-            <span className="text-xs text-[var(--success-text)]">Resolved</span>
+            <span className="text-xs text-[var(--success-text)]">{t('resolved')}</span>
           ) : null}
         </div>
         {editing ? (
@@ -96,7 +98,7 @@ const CommentRow = ({
                 setEditing(false)
               }}
               pending={actions.pending}
-              submitLabel="Save"
+              submitLabel={t('save')}
             />
           </div>
         ) : (
@@ -138,6 +140,7 @@ export const CommentThread = ({
   canResolve,
   showAnchorQuote,
 }: CommentThreadProps) => {
+  const { t } = useTranslation('knowledgeContent')
   const { token } = useAuthSession()
   const [replying, setReplying] = useState(false)
 
@@ -147,7 +150,7 @@ export const CommentThread = ({
         <blockquote className="mx-5 mb-1 border-l-2 border-[color:var(--accent)] pl-2 text-xs italic text-[color:var(--tx2)]">
           “{annotation.anchor.quote}”
           {annotation.orphaned ? (
-            <span className="ml-2 not-italic text-[color:var(--warning-text)]">· orphaned</span>
+            <span className="ml-2 not-italic text-[color:var(--warning-text)]">{t('orphaned')}</span>
           ) : null}
         </blockquote>
       ) : null}
@@ -188,8 +191,8 @@ export const CommentThread = ({
               setReplying(false)
             }}
             pending={actions.pending}
-            placeholder="Write a reply…"
-            submitLabel="Reply"
+            placeholder={t('writeReply')}
+            submitLabel={t('reply')}
           />
         </div>
       ) : null}

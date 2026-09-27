@@ -6,6 +6,7 @@ import {
   type AppCardActionTone,
 } from './app-card-presentation'
 import type { ConnectPhase } from '../../../facades/apps/connect-flow'
+import { appText } from '../../../i18n/apps'
 
 /**
  * What the app page shows and in which tab
@@ -24,11 +25,11 @@ import type { ConnectPhase } from '../../../facades/apps/connect-flow'
 export type AppDetailTab = 'about' | 'connect' | 'accounts' | 'agents' | 'manage'
 
 export const APP_DETAIL_TAB_LABELS: Record<AppDetailTab, string> = {
-  about: 'About',
-  connect: 'Connect',
-  accounts: 'Accounts',
-  agents: 'Agents with access',
-  manage: 'Manage',
+  get about() { return appText('detail.overview') },
+  get connect() { return appText('app.connect') },
+  get accounts() { return appText('detail.accountCount') },
+  get agents() { return appText('detail.agents') },
+  get manage() { return appText('app.manage') },
 }
 
 /** Who is reading: an organisation owner or admin also gets Manage. */
@@ -138,14 +139,14 @@ export const appConnectInFlight = (phase: ConnectPhase): boolean =>
 /** "by GitHub, Inc. · Development", or just the category when nobody claims it. */
 export const appProviderLine = (app: AppDetailRecord): string => {
   const category = appCategoryLabel(app)
-  return app.vendor ? `by ${app.vendor} · ${category}` : category
+  return app.vendor ? appText('detail.providerLine', { vendor: app.vendor, category }) : category
 }
 
 /** The line under the CTA: what you get, in the store's own vocabulary. */
 export const appHeroMeta = (app: AppDetailRecord): string | null => {
   const capabilities = appCapabilityCount(app)
   if (capabilities === null) return null
-  return `${capabilities} ${capabilities === 1 ? 'capability' : 'capabilities'}`
+  return appText('app.capability', { count: capabilities })
 }
 
 // ─── Overview ───────────────────────────────────────────────────────────────
@@ -161,16 +162,16 @@ export const appDetailStats = (app: AppDetailRecord): AppDetailStat[] => {
   const stats: AppDetailStat[] = []
   const capabilities = appCapabilityCount(app)
   if (capabilities !== null) {
-    stats.push({ label: 'Capabilities', value: String(capabilities) })
+    stats.push({ label: appText('detail.capabilityCount'), value: String(capabilities) })
   }
   if (app.resourceCount !== null) {
-    stats.push({ label: 'Resources', value: String(app.resourceCount) })
+    stats.push({ label: appText('detail.resources'), value: String(app.resourceCount) })
   }
   if (app.promptCount !== null) {
-    stats.push({ label: 'Prompts', value: String(app.promptCount) })
+    stats.push({ label: appText('detail.prompts'), value: String(app.promptCount) })
   }
   if (app.connections.length > 0) {
-    stats.push({ label: 'Accounts', value: String(app.connections.length) })
+    stats.push({ label: appText('detail.accountCount'), value: String(app.connections.length) })
   }
   return stats
 }
@@ -179,9 +180,9 @@ export type AppDetailLink = { href: string; label: string }
 
 export const appDetailLinks = (app: AppDetailRecord): AppDetailLink[] =>
   [
-    { href: app.websiteUrl, label: 'Website' },
-    { href: app.documentationUrl, label: 'Documentation' },
-    { href: app.repositoryUrl, label: 'Source code' },
+    { href: app.websiteUrl, label: appText('detail.website') },
+    { href: app.documentationUrl, label: appText('detail.documentation') },
+    { href: app.repositoryUrl, label: appText('detail.sourceCode') },
   ].flatMap((entry) => (entry.href ? [{ href: entry.href, label: entry.label }] : []))
 
 // ─── Empty and absent states ────────────────────────────────────────────────
@@ -197,13 +198,12 @@ export const agentsAccessEmptyMessage = (app: AppDetailRecord): AppEmptyMessage 
   appIsConnected(app)
     ? {
       body:
-          'This app is connected, but no agent has permission to use it. '
-          + 'Give an agent access and it can call these capabilities.',
-      title: 'No agents can use this yet',
+          appText('detail.agentsConnected'),
+      title: appText('detail.noAgents'),
     }
     : {
-      body: 'Connect the app first, then choose which agents may use it.',
-      title: 'No agents can use this yet',
+      body: appText('detail.agentsNotConnected'),
+      title: appText('detail.noAgents'),
     }
 
 /**
@@ -213,15 +213,15 @@ export const agentsAccessEmptyMessage = (app: AppDetailRecord): AppEmptyMessage 
  */
 export const capabilitiesNote = (app: AppDetailRecord): string | null => {
   if (app.capabilities.tools.length === 0) {
-    return "This app hasn't said what it can do yet. Connect it to find out."
+    return appText('detail.noCapabilities')
   }
-  return appIsConnected(app) ? null : 'Connect to enable these for your agents.'
+  return appIsConnected(app) ? null : appText('detail.connectToEnable')
 }
 
 export const connectionsEmptyMessage: AppEmptyMessage = {
-  body: 'Connecting an account lets Nessie reach this app on your behalf.',
-  title: 'No accounts connected yet',
+  body: appText('detail.connectAccountBody'),
+  title: appText('detail.noAccounts'),
 }
 
 export const appNotFoundMessage = (isPending: boolean): string =>
-  isPending ? 'Loading app…' : 'This app could not be found.'
+  isPending ? appText('detail.loading') : appText('detail.notFound')

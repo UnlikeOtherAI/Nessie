@@ -10,6 +10,7 @@
  * something the save-time compiler would reject.
  */
 import { search as jmespathSearch } from 'jmespath'
+import i18n from '../../i18n/i18n'
 
 export const WORKFLOW_JMESPATH_EXPRESSION_MAX_BYTES = 4 * 1024
 
@@ -31,7 +32,9 @@ export const previewWorkflowJmespath = (
   if (new Blob([trimmed]).size > WORKFLOW_JMESPATH_EXPRESSION_MAX_BYTES) {
     return {
       kind: 'error',
-      message: `Expression exceeds ${WORKFLOW_JMESPATH_EXPRESSION_MAX_BYTES} bytes — the save-time compiler rejects it too.`,
+      message: i18n.t('expressionTooLong', {
+        ns: 'workflows', limit: WORKFLOW_JMESPATH_EXPRESSION_MAX_BYTES,
+      }),
     }
   }
   if (sample === undefined) {
@@ -40,10 +43,10 @@ export const previewWorkflowJmespath = (
   try {
     const value = jmespathSearch(sample, trimmed)
     return { kind: 'value', value: value === undefined ? null : value }
-  } catch (error) {
+  } catch {
     return {
       kind: 'error',
-      message: error instanceof Error ? error.message : 'Invalid expression',
+      message: i18n.t('invalidExpression', { ns: 'workflows' }),
     }
   }
 }

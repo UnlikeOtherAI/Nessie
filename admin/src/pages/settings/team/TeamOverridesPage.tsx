@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { resolveBrowserHomepage } from '@nessie/schemas'
 
 import { localInferenceEnablementState } from '../../../components/features/local-inference/local-inference-enablement-state'
@@ -70,19 +71,19 @@ const Group = ({ children, title }: { children: ReactNode; title: string }) => (
   </section>
 )
 
-const count = (value: number, one: string, many: string): string =>
-  `${value === 0 ? 'No' : value} ${value === 1 ? one : many}`
-
 /** A value is stated only once its read has answered; a default is not a fact yet. */
-const once = (query: { isError: boolean; isLoading: boolean }, sentence: () => string): string =>
-  query.isLoading ? 'Loading…' : query.isError ? 'This could not be loaded.' : sentence()
+const once = (
+  query: { isError: boolean; isLoading: boolean },
+  sentence: () => string,
+  t: (key: string) => string,
+): string => query.isLoading ? t('common.loading') : query.isError ? t('team.overrides.loadFailed') : sentence()
 
-const browserAccountSentence = (lockedAt: SettingScope | null): string =>
+const browserAccountSentence = (lockedAt: SettingScope | null, t: (key: string) => string): string =>
   lockedAt === 'organization'
-    ? 'Everyone uses the organisation’s account; this team cannot connect its own.'
+    ? t('team.overrides.browserOrganization')
     : lockedAt === 'team'
-      ? 'Its people use this team’s account or the organisation’s, never their own.'
-      : 'This team’s own account when one is connected, otherwise the organisation’s.'
+      ? t('team.overrides.browserTeam')
+      : t('team.overrides.browserFallback')
 
 /**
  * What this team sets over the organisation, read, not edited: each value in
@@ -91,6 +92,7 @@ const browserAccountSentence = (lockedAt: SettingScope | null): string =>
  * re-implements a setting (docs/plans/2026-09-26-admin-ux-overhaul.md §6.8).
  */
 export const TeamOverridesPage = ({ host, team }: { host?: SettingsTabHostProps; team: TeamRecord }) => {
+  const { t } = useTranslation('settings')
   const viewer: ScopeViewer = { isOrganizationAdmin: useIsOrganizationAdmin(), isOwner: useIsOwner() }
   const models = teamDoorway(modelScopeOptions(viewer, [team]), '/admin/models', team.id)
   const connections = teamDoorway(connectionScopeOptions(viewer, [team]), '/admin/connections', team.id)
@@ -116,63 +118,63 @@ export const TeamOverridesPage = ({ host, team }: { host?: SettingsTabHostProps;
 
   return (
     <SettingsPanel
-      eyebrow="Teams"
+      eyebrow={t('team.teams')}
       host={host}
-      subtitle="What this team sets over the organisation’s defaults. Each row opens the page where it is changed, with this team chosen."
-      title="Overrides"
+      subtitle={t('team.overrides.description')}
+      title={t('team.overrides.title')}
     >
       <div className="grid gap-6">
-        <Group title="AI models">
+        <Group title={t('team.overrides.modelsGroup')}>
           <Setting
             target={models}
-            title="Models this team may use"
-            value="A team can only switch off models the organisation offers."
+            title={t('team.overrides.modelsTitle')}
+            value={t('team.overrides.modelsValue')}
           />
           <Setting
             chips={policyReadable ? teamInheritanceChips(policySetting) : []}
             target={ownComputers}
-            title="AI on people’s own computers"
+            title={t('team.overrides.localComputersTitle')}
             value={'reason' in ownComputers
               ? ownComputers.reason
               : once(policy, () => localInferenceEnablementState(policySetting).enabled
-                ? 'Its people may use AI models on their own computers.'
-                : 'Its people may not use AI models on their own computers.')}
+                ? t('team.overrides.localComputersAllowed')
+                : t('team.overrides.localComputersDisabled'), t)}
           />
         </Group>
 
-        <Group title="Company connections">
+        <Group title={t('team.overrides.connectionsGroup')}>
           <Setting
             target={connections}
-            title="Shared mailboxes"
-            value={once(mailboxes, () =>
-              `${count(teamMailboxes.length, 'shared mailbox', 'shared mailboxes')} connected.`)}
+            title={t('team.overrides.mailboxesTitle')}
+            value={once(mailboxes, () => t('team.overrides.mailboxesConnected', { count: teamMailboxes.length }), t)}
           />
           <Setting
             chips={teamInheritanceChips(connectionSetting)}
             target={connections}
-            title="Cloud browser account"
-            value={once(browser, () => browserAccountSentence(connectionSetting?.lockedAtScope ?? null))}
+            title={t('team.overrides.browserTitle')}
+            value={once(browser, () => browserAccountSentence(connectionSetting?.lockedAtScope ?? null, t), t)}
           />
           <Setting
             chips={teamInheritanceChips(homepageSetting)}
             target={connections}
-            title="Browser home page"
-            value={once(browser, () =>
-              `Agents’ browsers open at ${resolveBrowserHomepage(homepageSetting?.value ?? null)}${
-                homepageSetting?.setAtScope ? '.' : ', the built-in default.'}`)}
+            title={t('team.overrides.homepageTitle')}
+            value={once(browser, () => t(homepageSetting?.setAtScope
+              ? 'team.overrides.homepageConfigured' : 'team.overrides.homepageDefault', {
+              homepage: resolveBrowserHomepage(homepageSetting?.value ?? null),
+            }), t)}
           />
         </Group>
 
-        <Group title="Keys">
+        <Group title={t('team.overrides.keysGroup')}>
           <Setting
             chips={'reason' in keys || lockedAbove.length === 0
               ? []
-              : [{ label: `${lockedAbove.length} locked by organisation`, tone: 'warning' }]}
+              : [{ label: t('team.overrides.lockedKeys', { count: lockedAbove.length }), tone: 'warning' }]}
             target={keys}
-            title="Keys"
+            title={t('team.overrides.keysTitle')}
             value={'reason' in keys
               ? keys.reason
-              : once(secrets, () => `${count(ownKeys.length, 'key', 'keys')} of its own.`)}
+              : once(secrets, () => t('team.overrides.ownKeys', { count: ownKeys.length }), t)}
           />
         </Group>
       </div>

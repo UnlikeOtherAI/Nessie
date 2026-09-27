@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { fetchTeamHostUrl, type TenantOrganisation } from '../../facades/team/tenant-host'
 import { isNativeShell, resolveTeamSwitchDestination } from '../../lib/tenant-navigation'
@@ -34,6 +35,7 @@ export const OrgPortal = ({
   organisation: TenantOrganisation
   signInOrigin: string | null
 }) => {
+  const { t } = useTranslation('shell')
   const apiClient = useApiClient()
   const { me, sessionState, switchUoaTeam } = useAuthSession()
 
@@ -91,8 +93,7 @@ export const OrgPortal = ({
         <TenantSignInButton signInOrigin={signInOrigin} />
       ) : teams.length === 0 ? (
         <p className="max-w-sm text-center text-sm text-[color:var(--tx3)]">
-          You are signed in, but you are not a member of any team in{' '}
-          {organisation.name}. Ask someone in the organisation to invite you.
+          {t('tenantPortal.noTeams', { name: organisation.name })}
         </p>
       ) : (
         <ul className="flex flex-wrap items-stretch justify-center gap-3">

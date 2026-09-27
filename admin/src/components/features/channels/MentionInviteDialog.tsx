@@ -1,25 +1,25 @@
 import { useRef } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { Dialog } from '../../shared/Dialog'
 import type { MentionInviteController, MentionInvitePrompt } from './useMentionInviteGate'
 
-const joinNames = (names: string[]): string =>
-  names.length <= 1
-    ? names.join('')
-    : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`
+type TranslateInviteCopy = (key: string, options: { count?: number; names?: string; channel?: string }) => string
 
 /** The question's words, kept apart from the shell so they can be read in a test. */
-export const mentionInviteCopy = (prompt: MentionInvitePrompt) => {
-  const names = joinNames(prompt.outsiders.map((person) => person.displayName))
-  const plural = prompt.outsiders.length > 1
+export const mentionInviteCopy = (
+  prompt: MentionInvitePrompt,
+  t: TranslateInviteCopy,
+  locale: string,
+) => {
+  const names = new Intl.ListFormat(locale, { style: 'long', type: 'conjunction' })
+    .format(prompt.outsiders.map((person) => person.displayName))
+  const count = prompt.outsiders.length
   return {
-    title: `Invite ${plural ? 'them' : names} to #${prompt.channelLabel}?`,
-    body: `${names} ${plural ? 'are' : 'is'} not in #${prompt.channelLabel} and can't see it. `
-      + 'Inviting adds them to the channel, including its history.',
-    withoutInvite: 'If you send without inviting, they won\'t be notified and won\'t see the message.',
-    refusal: prompt.canInvite
-      ? null
-      : 'You can\'t add people to this channel. Ask one of its members to invite them.',
+    title: t('child.mentionInvite.title', { count, names, channel: prompt.channelLabel }),
+    body: t('child.mentionInvite.body', { count, names, channel: prompt.channelLabel }),
+    withoutInvite: t('child.mentionInvite.withoutInvite', {}),
+    refusal: prompt.canInvite ? null : t('child.mentionInvite.refusal', {}),
   }
 }
 
@@ -30,7 +30,8 @@ export const MentionInviteDialogBody = ({
   controller: MentionInviteController
   prompt: MentionInvitePrompt
 }) => {
-  const copy = mentionInviteCopy(prompt)
+  const { t, i18n } = useTranslation('channels')
+  const copy = mentionInviteCopy(prompt, (key, options) => t(key, options), i18n.language)
   return (
     <>
       <p className="text-sm text-[color:var(--tx2)]">{copy.body}</p>
@@ -56,9 +57,10 @@ export const MentionInviteDialogBody = ({
  */
 export const MentionInviteDialog = ({ controller }: { controller: MentionInviteController }) => {
   const cancelRef = useRef<HTMLButtonElement>(null)
+  const { t, i18n } = useTranslation('channels')
   const { prompt, pending } = controller
   if (!prompt) return null
-  const copy = mentionInviteCopy(prompt)
+  const copy = mentionInviteCopy(prompt, (key, options) => t(key, options), i18n.language)
 
   return (
     <Dialog
@@ -78,7 +80,7 @@ export const MentionInviteDialog = ({ controller }: { controller: MentionInviteC
           onClick={controller.onCancel}
           type="button"
         >
-          Cancel
+          {t('child.mentionInvite.cancel')}
         </button>
         <button
           className="admin-button admin-button-secondary"
@@ -87,7 +89,7 @@ export const MentionInviteDialog = ({ controller }: { controller: MentionInviteC
           onClick={controller.onSendWithoutInviting}
           type="button"
         >
-          Send without inviting
+          {t('child.mentionInvite.sendWithout')}
         </button>
         {prompt.canInvite ? (
           <button
@@ -97,7 +99,7 @@ export const MentionInviteDialog = ({ controller }: { controller: MentionInviteC
             onClick={controller.onInviteAndSend}
             type="button"
           >
-            {pending ? 'Inviting…' : 'Invite and send'}
+            {pending ? t('child.mentionInvite.inviting') : t('child.mentionInvite.inviteAndSend')}
           </button>
         ) : null}
       </div>

@@ -673,3 +673,4 @@ Executor sharing is direct: people receive use or admin access, projects and the
 Existing Codex/Claude session discovery and experimental Queue/Push use the
 existing executor authorization and one default-on local disable switch; see
 [existing coding sessions](docs/plans/2026-09-26-existing-coding-sessions/overview.md).
+Every user-visible string must have an accurate translation for each supported language; CI must reject missing translations.

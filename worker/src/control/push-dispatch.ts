@@ -5,11 +5,12 @@ import {
   resolveLiveEntitlementDecision,
   type BasisScopeRow,
 } from '@nessie/runtime'
-import { buildChannelMessagePath, type PushDispatchJobPayload } from '@nessie/schemas'
+import { buildChannelMessagePath, type PushDispatchJobPayload, type UiLanguage } from '@nessie/schemas'
 import type { PushPayload, WebPushCredentials } from '@nessie/push'
 import { shouldSuppressPushForPreferences } from './push-preferences.js'
 import { loadPushBadgeCount, type PushBadgePrisma } from './push-badge.js'
 import { defaultPushRetryDelayMs } from './push-retry.js'
+import { formatDeepWaterNoticePush, formatPushCopy } from './push-notification-copy.js'
 import {
   deliverToRecipients,
   loadPushCredentials,
@@ -86,8 +87,6 @@ type PushMessage = {
   disclosureSources: Array<{ sourceAuthorUserId: string | null; sourceChannelId: string }>
   user: { displayName: string } | null
 }
-
-const genericReplyBody = 'An agent reply is ready.'
 
 export const handlePushDispatch = async (
   deps: PushDispatchDeps,
@@ -288,13 +287,15 @@ export const handlePushDispatch = async (
     ? `/channels/${payload.channelId}/threads/${payload.threadId}/replies/${payload.messageId}`
     : buildChannelMessagePath(payload)
 
-  const buildPayload = (subtitle: string, badge: number): PushPayload => ({
+  const buildPayload = (subtitle: string, badge: number, locale: UiLanguage = 'en-GB'): PushPayload => ({
     badge,
     title: authorName,
     subtitle,
     body: protectedReply
-      ? payload.genericBody ?? genericReplyBody
-      : payload.contentSnippet.replace(/\s+/gu, ' ').trim() || 'New message',
+      ? payload.genericNoticeKind
+        ? formatDeepWaterNoticePush(locale, payload.genericNoticeKind)
+        : payload.genericBody ?? formatPushCopy(locale, 'genericReply')
+      : payload.contentSnippet.replace(/\s+/gu, ' ').trim() || formatPushCopy(locale, 'newMessage'),
     data: {
       channelId: payload.channelId,
       threadId: payload.threadId,
@@ -309,7 +310,7 @@ export const handlePushDispatch = async (
 
   // 4. Deliver over native + Web Push through the shared core. The framing is
   // grouped, but each recipient gets their own current icon total.
-  const deliver = async (ids: string[], subtitle: string): Promise<PushDispatchSummary> => {
+  const deliver = async (ids: string[], subtitle: string, mentioned = false): Promise<PushDispatchSummary> => {
     const results = await Promise.all(ids.map(async (userId) => {
       const badge = await loadPushBadgeCount(deps.prisma, {
         organizationId: payload.organizationId,
@@ -323,6 +324,13 @@ export const handlePushDispatch = async (
         ...(deps.senders ? { senders: deps.senders } : {}),
         retryDelayMs,
         payload: buildPayload(subtitle, badge),
+        payloadForLocale: (locale) => buildPayload(
+          mentioned
+            ? formatPushCopy(locale, 'mentionedChannel', { channel: channelLabel })
+            : `# ${channelLabel}`,
+          badge,
+          locale,
+        ),
         recipientIds: [userId],
         organizationId: payload.organizationId,
         deepLinkUrl,
@@ -363,7 +371,7 @@ export const handlePushDispatch = async (
   }
 
   if (mentionedRecipientIds.length > 0) {
-    const delivered = await deliver(mentionedRecipientIds, `mentioned you in # ${channelLabel}`)
+    const delivered = await deliver(mentionedRecipientIds, `mentioned you in # ${channelLabel}`, true)
     summary.sent += delivered.sent
     summary.failed += delivered.failed
     summary.pruned += delivered.pruned

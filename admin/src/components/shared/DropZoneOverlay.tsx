@@ -1,5 +1,7 @@
 import { faCloudArrowUp } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import i18n from '../../i18n/i18n'
+import { useTranslation } from 'react-i18next'
 
 /**
  * What the overlay says, given what the pointer is carrying and where it would
@@ -18,11 +20,14 @@ export const dropZoneLabel = ({
   destination?: string | null
 }): string => {
   const files = typeof count === 'number' && count > 0 ? count : 0
-  const noun = files === 1 ? 'file' : 'files'
   if (destination) {
-    return files > 0 ? `Drop ${files} ${noun} into ${destination}` : `Drop to upload into ${destination}`
+    return files > 0
+      ? i18n.t('dropZone.dropInto', { ns: 'common', count: files, name: destination })
+      : i18n.t('dropZone.dropToUploadInto', { ns: 'common', name: destination })
   }
-  return files > 0 ? `Drop ${files} ${noun} here` : 'Drop the file here'
+  return files > 0
+    ? i18n.t('dropZone.dropHere', { ns: 'common', count: files })
+    : i18n.t('dropZone.dropFileHere', { ns: 'common' })
 }
 
 // Full-cover overlay shown while a file is dragged over (or uploading to) a drop
@@ -46,6 +51,7 @@ export const DropZoneOverlay = ({
   // An explicit sentence, for a host whose drop is not "upload into a folder".
   label?: string
 }) => {
+  const { t } = useTranslation('common')
   if (!active && !uploading) return null
   return (
     <div className="pointer-events-none absolute inset-0 z-40 flex items-center justify-center bg-[color:var(--scrim-strong)] backdrop-blur-[1px]">
@@ -54,7 +60,7 @@ export const DropZoneOverlay = ({
         {uploading ? (
           <>
             <span className="text-sm font-medium text-[color:var(--tx)]">
-              Uploading… {progressPct ?? 0}%
+              {t('dropZone.uploadingProgress', { percent: progressPct ?? 0 })}
             </span>
             <div className="h-1.5 w-full overflow-hidden rounded-full bg-[color:var(--overlay)]">
               <div

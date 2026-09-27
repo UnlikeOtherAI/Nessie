@@ -5,6 +5,7 @@ import {
   useState,
   type ReactNode,
 } from 'react'
+import { useTranslation } from 'react-i18next'
 import { CHAT_MESSAGE_MAX_CHARS } from '@nessie/schemas'
 import type { AgentRecord, ChannelRecord, UserRecord } from '../../../../lib/api-client'
 import type { PendingStreamMessage } from '../../../../facades/threads/thinking'
@@ -92,6 +93,7 @@ export const ThreadReplyPanel = ({
   thread,
   token,
 }: ThreadReplyPanelProps) => {
+  const { t, i18n } = useTranslation('channels')
   const phoneLayout = usePhoneLayout()
   const {
     activeThreadId,
@@ -193,7 +195,7 @@ export const ThreadReplyPanel = ({
     () => (root ? [root, ...replies] : []),
     [replies, root],
   )
-  const threadFeedItems = useMemo(() => buildFeedItems(threadMessages), [threadMessages])
+  const threadFeedItems = useMemo(() => buildFeedItems(threadMessages, i18n.language), [threadMessages, i18n.language])
   // Same ambient hint as the channel feed, scoped to this reply thread: the
   // page already filtered `pendingMessages` to runs replying here, so a bubble
   // in this panel hides the hint instead of stacking with it.
@@ -243,7 +245,7 @@ export const ThreadReplyPanel = ({
   return (
     <>
       <SidePanelShell
-        ariaLabel={root?.requiresConfirmation ? 'Announcement' : 'Thread'}
+        ariaLabel={root?.requiresConfirmation ? t('overhaul.announcement') : t('overhaul.thread')}
         containerProps={replyDrop.dropHandlers}
         isClosing={isClosing}
         onClose={closeThread}
@@ -264,13 +266,13 @@ export const ThreadReplyPanel = ({
           {phoneLayout ? (
             // The route-level control sits behind this full-screen overlay, so
             // the thread itself owns the shared phone Back doorway.
-            <PhoneBackButton label="Back to channel" onBack={closeThread} />
+            <PhoneBackButton label={t('thread.backToChannel')} onBack={closeThread} />
           ) : (
             <button
-              aria-label="Back to channel"
+              aria-label={t('thread.backToChannel')}
               className="admin-button admin-button-secondary flex h-8 w-8 shrink-0 items-center justify-center px-0"
               onClick={closeThread}
-              title="Back to channel"
+              title={t('thread.backToChannel')}
               type="button"
             >
               <BackArrow />
@@ -278,7 +280,7 @@ export const ThreadReplyPanel = ({
           )}
           <div className="min-w-0">
             <h2 className="text-sm font-semibold text-[var(--tx)]">
-              {root?.requiresConfirmation ? 'Announcement' : 'Thread'}
+              {root?.requiresConfirmation ? t('overhaul.announcement') : t('overhaul.thread')}
             </h2>
             <div className="truncate text-xs text-[color:var(--tx3)]">
               {channelLabel(activeChannel)}
@@ -288,18 +290,18 @@ export const ThreadReplyPanel = ({
         )}
 
         {rootQuery.isLoading ? (
-          <div className="p-5 text-sm text-[color:var(--tx3)]">Loading thread…</div>
+          <div className="p-5 text-sm text-[color:var(--tx3)]">{t('thread.loading')}</div>
         ) : rootQuery.isError || !root ? (
           <div className="flex flex-col items-start gap-3 p-5">
             <p className="text-sm text-[color:var(--tx2)]">
-              This thread could not be loaded. It may have been removed.
+              {t('thread.loadError')}
             </p>
             <button
               className="admin-button admin-button-secondary h-8 px-3 text-xs"
               onClick={closeThread}
               type="button"
             >
-              Back to channel
+              {t('thread.backToChannel')}
             </button>
           </div>
         ) : (
@@ -312,7 +314,7 @@ export const ThreadReplyPanel = ({
               <div ref={threadScroll.contentRef}>
                 {rootDeleted ? (
                   <div className="mx-4 mt-3 rounded-lg border border-dashed border-[color:var(--sep)] px-3 py-2 text-xs text-[color:var(--tx3)]">
-                    The root message was deleted. Replies are turned off.
+                    {t('thread.deletedRoot')}
                   </div>
                 ) : null}
                 <ChannelMessageFeed
@@ -357,17 +359,17 @@ export const ThreadReplyPanel = ({
 
             {rootDeleted ? (
               <div className="flex-shrink-0 px-5 pb-[14px] text-xs text-[color:var(--tx3)]">
-                You can’t reply to a deleted message.
+                {t('thread.deletedReply')}
               </div>
             ) : root.requiresConfirmation ? (
               <div className="flex-shrink-0 px-5 pb-[14px] text-xs text-[color:var(--tx3)]">
-                Confirm this announcement above. Replies are turned off.
+                {t('overhaul.confirmAnnouncement')}
               </div>
             ) : activeChannel.viewerCanPost === false ? (
               <div className="flex-shrink-0 px-5 pb-[14px] text-xs text-[color:var(--tx3)]">
                 {activeChannel.adminOnlyPosting
-                  ? 'Only administrators can reply in this read-only channel.'
-                  : 'Join this channel to reply.'}
+                  ? t('overhaul.adminsReplyOnly')
+                  : t('overhaul.joinToReply')}
               </div>
             ) : (
               <>
@@ -378,7 +380,7 @@ export const ThreadReplyPanel = ({
                     onChange={(event) => setAlsoSendToChannel(event.target.checked)}
                     type="checkbox"
                   />
-                  Also send to {channelLabel(activeChannel)}
+                  {t('thread.alsoSendTo', { channel: channelLabel(activeChannel) })}
                 </label>
                 <ChannelComposer
                   attachments={attachments}
@@ -388,7 +390,7 @@ export const ThreadReplyPanel = ({
                   mentionEntities={mentionEntities}
                   mentionRef={mentionRef}
                   message={message}
-                  placeholder="Reply to thread"
+                  placeholder={t('thread.replyPlaceholder')}
                   onChangeMessage={setMessage}
                   onInsertAtSign={() => mentionRef.current?.insertAtSign()}
                   onInsertEmoji={insertEmoji}
@@ -420,7 +422,7 @@ export const ThreadReplyPanel = ({
           </>
         )}
 
-        <DropZoneOverlay active={replyDrop.isDragging} label="Drop files to reply with" />
+        <DropZoneOverlay active={replyDrop.isDragging} label={t('thread.dropFiles')} />
       </SidePanelShell>
 
       {deleteConfirm}

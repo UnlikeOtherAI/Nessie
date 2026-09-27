@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   attachmentPath,
   attachmentThumbnailPath,
@@ -39,6 +40,7 @@ const AttachmentPreview = ({
   onOpen?: (attachment: AttachmentRecord) => void
   token: string | null
 }) => {
+  const { t } = useTranslation('common')
   const isImage = attachment.kind === 'image'
   const path = attachment.hasThumbnail
     ? attachmentThumbnailPath(attachment.id)
@@ -102,7 +104,7 @@ const AttachmentPreview = ({
   }
   return (
     <button
-      aria-label={`View ${attachment.filename}`}
+      aria-label={t('viewNamed', { name: attachment.filename })}
       className={[
         'inline-flex w-fit cursor-zoom-in self-start rounded-md',
         'transition-opacity hover:opacity-90',

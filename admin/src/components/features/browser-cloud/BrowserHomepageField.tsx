@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import {
   SETTING_KEYS,
@@ -37,6 +38,7 @@ export const BrowserHomepageField = ({
   setting,
   teamId = null,
 }: BrowserHomepageFieldProps) => {
+  const { t } = useTranslation('browserCloud')
   const write = useWriteScopedSetting()
   const state = browserHomepageFieldState(setting, scope)
   const [draft, setDraft] = useState(state.ownValue)
@@ -65,8 +67,7 @@ export const BrowserHomepageField = ({
     write.mutate(
       { key: SETTING_KEYS.browserHomepage, locked, scope, teamId, value },
       {
-        onError: (cause: unknown) =>
-          setFailure(cause instanceof Error ? cause.message : 'Could not save that.'),
+        onError: () => setFailure(t('homepage.saveFailed')),
         onSuccess: () => setNotice(saved),
       },
     )
@@ -83,17 +84,17 @@ export const BrowserHomepageField = ({
       return
     }
     if (decision.kind === 'clear') {
-      commit(null, state.lockedHere, 'Home page cleared.')
+      commit(null, state.lockedHere, t('homepage.cleared'))
       return
     }
     setDraft(decision.value)
-    commit(decision.value, state.lockedHere, 'Home page saved.')
+    commit(decision.value, state.lockedHere, t('homepage.saved'))
   }
 
   const clear = () => {
     setInvalid(null)
     setDraft('')
-    commit(null, state.lockedHere, 'Home page cleared.')
+    commit(null, state.lockedHere, t('homepage.cleared'))
   }
 
   const unchanged = draft.trim() === state.ownValue
@@ -104,12 +105,8 @@ export const BrowserHomepageField = ({
         <form className="grid gap-3" onSubmit={save}>
           <FormField
             error={invalid ?? undefined}
-            help={
-              'Where a browser opened with this account lands before an agent navigates '
-              + 'anywhere. Leave it empty to follow the greyed-out address instead — the '
-              + 'level above, or Nessie’s default when nobody has chosen one.'
-            }
-            label="Home page"
+            help={t('homepage.help')}
+            label={t('homepage.label')}
           >
             <Input
               autoComplete="off"
@@ -135,7 +132,7 @@ export const BrowserHomepageField = ({
               disabled={!state.canEdit || write.isPending || unchanged}
               type="submit"
             >
-              {write.isPending ? 'Saving…' : 'Save'}
+              {write.isPending ? t('common.saving') : t('common.save')}
             </button>
             {state.overriddenHere ? (
               <button
@@ -144,7 +141,7 @@ export const BrowserHomepageField = ({
                 onClick={clear}
                 type="button"
               >
-                Clear
+                {t('common.clear')}
               </button>
             ) : null}
           </div>
@@ -158,7 +155,7 @@ export const BrowserHomepageField = ({
           <ScopedSettingLock
             disabled={write.isPending}
             locked={state.lockedHere}
-            onChange={(locked) => commit(state.ownValue || null, locked, 'Saved.')}
+            onChange={(locked) => commit(state.ownValue || null, locked, t('homepage.saved'))}
             scope={scope}
           />
         </div>

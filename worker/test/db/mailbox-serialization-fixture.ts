@@ -74,6 +74,11 @@ export const cleanup = async (prisma: PrismaClient, seed: Seed) => {
   await prisma.agentBinding.deleteMany({ where: { channelId: seed.channelId } })
   await prisma.thread.deleteMany({ where: { channelId: seed.channelId } })
   await prisma.channel.deleteMany({ where: { id: seed.channelId } })
+  // A dispatched agent may provision its Documents home; its owner FK does
+  // not cascade when the agent is deleted.
+  await prisma.knowledgeSpace.deleteMany({
+    where: { ownerAgentId: { in: [seed.fromAgentId, seed.toAgentId] } },
+  })
   await prisma.agent.deleteMany({ where: { id: { in: [seed.fromAgentId, seed.toAgentId] } } })
   await prisma.team.deleteMany({ where: { id: seed.teamId } })
   await prisma.project.deleteMany({ where: { id: seed.projectId } })
@@ -144,4 +149,3 @@ export const dispatchSeededMail = async (
     'the poller claimed a different mailbox row — the database is not exclusive to this suite',
   )
 }
-

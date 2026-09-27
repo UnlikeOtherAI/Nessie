@@ -1,7 +1,9 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { DeepWaterBriefView } from '@nessie/schemas'
 import { Switch } from '../../primitives/Switch'
 import { ResearchCancelFailure } from './ResearchRunOutcome'
+import { cancelFailureCopy } from './deep-water-text'
 
 /**
  * The foot of a brief: the person-only choice to publish the finished report
@@ -47,10 +49,11 @@ export const BriefStartBar = ({
   publish,
   starting,
 }: StartBarProps) => {
+  const { t } = useTranslation('deepWater')
   const [confirmingCancel, setConfirmingCancel] = useState(false)
   const personBrief = brief.origin.kind === 'person'
   const drafting = brief.status === 'drafting'
-  const cancelWord = drafting ? 'Discard brief' : 'Cancel research'
+  const cancelWord = t(drafting ? 'startBar.discardBrief' : 'startBar.cancelResearch')
   const offerStart = canOfferStart && !cancelling
 
   return (
@@ -66,28 +69,28 @@ export const BriefStartBar = ({
     >
       {offerStart ? (
         <div className="flex items-start gap-3">
-          <Switch checked={publish} label="Publish on research.deepwater.live" onChange={onPublishChange} />
+          <Switch checked={publish} label={t('startBar.publish')} onChange={onPublishChange} />
           <div className="flex flex-col">
-            <span className="text-sm font-medium text-[color:var(--tx)]">Publish on research.deepwater.live</span>
+            <span className="text-sm font-medium text-[color:var(--tx)]">{t('startBar.publish')}</span>
             <span className="text-xs text-[color:var(--tx3)]">
-              Anyone with the link can read the finished report.
+              {t('startBar.publishHelp')}
             </span>
           </div>
         </div>
       ) : null}
       {!personBrief ? (
         <p className="text-xs text-[color:var(--tx3)]">
-          An agent started this research, so it stays private to the people who can see this conversation.
+          {t('startBar.agentPrivate')}
         </p>
       ) : null}
 
       <div className="flex flex-wrap items-center justify-end gap-2">
         {brief.ready && drafting && !cancelling ? (
-          <span className="mr-auto text-xs text-[color:var(--tx2)]">DeepWater thinks this brief is ready.</span>
+          <span className="mr-auto text-xs text-[color:var(--tx2)]">{t('startBar.ready')}</span>
         ) : null}
         {cancelling ? (
           <span className="text-sm text-[color:var(--tx2)]" data-testid="research-brief-cancelling" role="status">
-            {drafting ? 'Discarding this brief…' : 'Stopping this research…'}
+            {t(drafting ? 'startBar.discarding' : 'startBar.stopping')}
           </span>
         ) : null}
         {onCancel && !cancelling && !confirmingCancel ? (
@@ -98,7 +101,7 @@ export const BriefStartBar = ({
         {onCancel && !cancelling && confirmingCancel ? (
           <span className="flex flex-wrap items-center gap-2" role="group" aria-label={cancelWord}>
             <span className="text-sm text-[color:var(--tx2)]">
-              {drafting ? 'Discard this brief?' : 'Stop this research? It can’t be resumed.'}
+              {t(drafting ? 'startBar.confirmDiscard' : 'startBar.confirmStop')}
             </span>
             <button
               className="admin-button admin-button-secondary admin-button-danger"
@@ -108,10 +111,10 @@ export const BriefStartBar = ({
               }}
               type="button"
             >
-              {drafting ? 'Discard' : 'Stop research'}
+              {t(drafting ? 'startBar.discard' : 'startBar.stop')}
             </button>
             <button className="admin-button admin-button-secondary" onClick={() => setConfirmingCancel(false)} type="button">
-              Keep it
+              {t('startBar.keep')}
             </button>
           </span>
         ) : null}
@@ -123,7 +126,7 @@ export const BriefStartBar = ({
             title={blockedReason ?? undefined}
             type="button"
           >
-            {starting ? 'Starting…' : 'Start research'}
+            {starting ? t('common.starting') : t('startBar.start')}
           </button>
         ) : null}
       </div>
@@ -131,7 +134,7 @@ export const BriefStartBar = ({
         <p className="text-right text-xs text-[color:var(--tx3)]">{blockedReason}</p>
       ) : null}
       {drafting && !cancelling && onCancel && brief.cancelFailure ? (
-        <ResearchCancelFailure message={brief.cancelFailure.message} />
+        <ResearchCancelFailure message={cancelFailureCopy(brief.cancelFailure.code)} />
       ) : null}
       {error ? <p className="text-sm text-[color:var(--danger-text)]" role="alert">{error}</p> : null}
     </div>

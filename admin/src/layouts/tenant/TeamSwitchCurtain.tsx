@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import type { TenantOrganisation } from '../../facades/team/tenant-host'
 
@@ -19,23 +20,26 @@ import type { TenantOrganisation } from '../../facades/team/tenant-host'
 export const TeamSwitchCurtain = ({ fading, organisation }: {
   fading: boolean
   organisation: TenantOrganisation
-}) => (
-  <div
-    aria-busy="true"
-    aria-live="polite"
-    className="team-switch-curtain"
-    data-fading={fading ? 'true' : undefined}
-    role="status"
-  >
-    <div className="team-switch-curtain__mark">
-      {organisation.iconUrl
-        ? <img alt="" height={56} src={organisation.iconUrl} width={56} />
-        : <span aria-hidden="true">{organisation.name.slice(0, 1).toUpperCase()}</span>}
+}) => {
+  const { t } = useTranslation('shell')
+  return (
+    <div
+      aria-busy="true"
+      aria-live="polite"
+      className="team-switch-curtain"
+      data-fading={fading ? 'true' : undefined}
+      role="status"
+    >
+      <div className="team-switch-curtain__mark">
+        {organisation.iconUrl
+          ? <img alt="" height={56} src={organisation.iconUrl} width={56} />
+          : <span aria-hidden="true">{organisation.name.slice(0, 1).toUpperCase()}</span>}
+      </div>
+      <p className="team-switch-curtain__name">{organisation.name}</p>
+      <p className="team-switch-curtain__hint">{t('tenantPortal.openingTeam')}</p>
     </div>
-    <p className="team-switch-curtain__name">{organisation.name}</p>
-    <p className="team-switch-curtain__hint">Opening your team…</p>
-  </div>
-)
+  )
+}
 
 /**
  * Holds the curtain up until `ready`, then fades it out and reports when it is

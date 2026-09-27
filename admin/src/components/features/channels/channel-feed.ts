@@ -1,4 +1,5 @@
 import type { ThreadMessageRecord, AgentRecord } from '../../../lib/api-client'
+import i18n from '../../../i18n/i18n'
 
 /**
  * The message feed as data: the optimistic rows the composer adds, the
@@ -17,7 +18,7 @@ export type FeedItem =
   | { kind: 'date'; key: string; label: string }
   | { kind: 'message'; message: ThreadMessageRecord }
 
-const formatDayLabel = (value: string): string => {
+const formatDayLabel = (value: string, locale: string): string => {
   const date = new Date(value)
   const today = new Date()
   const yesterday = new Date()
@@ -29,14 +30,14 @@ const formatDayLabel = (value: string): string => {
     left.getDate() === right.getDate()
 
   if (sameDay(date, today)) {
-    return 'Today'
+    return i18n.t('messageFeed.today', { lng: locale, ns: 'channels' })
   }
 
   if (sameDay(date, yesterday)) {
-    return 'Yesterday'
+    return i18n.t('messageFeed.yesterday', { lng: locale, ns: 'channels' })
   }
 
-  return date.toLocaleDateString([], {
+  return date.toLocaleDateString(locale, {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
@@ -52,19 +53,19 @@ const formatDayKey = (value: string): string => {
   ].join('-')
 }
 
-export const formatClock = (value: string): string =>
-  new Date(value).toLocaleTimeString([], {
+export const formatClock = (value: string, locale = i18n.language): string =>
+  new Date(value).toLocaleTimeString(locale, {
     hour: '2-digit',
     minute: '2-digit',
   })
 
-export const buildFeedItems = (messages: ThreadMessageRecord[]): FeedItem[] => {
+export const buildFeedItems = (messages: ThreadMessageRecord[], locale = i18n.language): FeedItem[] => {
   const items: FeedItem[] = []
   let previousDateKey: string | null = null
 
   for (const message of messages) {
     const dateKey = formatDayKey(message.createdAt)
-    const dateLabel = formatDayLabel(message.createdAt)
+    const dateLabel = formatDayLabel(message.createdAt, locale)
     if (dateKey !== previousDateKey) {
       items.push({ kind: 'date', key: dateKey, label: dateLabel })
       previousDateKey = dateKey
@@ -86,7 +87,7 @@ export const getDisplayName = (
   entry: ThreadMessageRecord,
   meDisplayName: string,
   messageAgent: Pick<AgentRecord, 'name'> | null | undefined,
-  assistantFallbackName = 'Agent',
+  assistantFallbackName = i18n.t('child.genericAgent', { ns: 'channels' }),
   personalAssistantDisplayName?: string,
 ): string => {
   if (entry.role === 'assistant') {
@@ -94,7 +95,7 @@ export const getDisplayName = (
   }
 
   if (entry.role === 'system') {
-    return 'System'
+    return i18n.t('child.systemName', { ns: 'channels' })
   }
 
   // Prefer the message's embedded author so every sender shows their own name

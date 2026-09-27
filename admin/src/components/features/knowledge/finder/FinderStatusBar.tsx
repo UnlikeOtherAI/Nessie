@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { StorageUsageMeter } from '../StorageUsageMeter'
+import { finderText } from './finder-text'
 import {
   UploadQueueRows,
   UploadQueueTray,
@@ -49,10 +50,14 @@ const itemLine = (
   more: boolean,
   truncated: boolean,
 ): string => {
-  const items = `${itemCount} ${itemCount === 1 ? 'item' : 'items'}`
-  const parts = [more ? `Showing ${items} of more` : items]
-  if (selectedCount > 0) parts.push(`${selectedCount} selected`)
-  if (truncated) parts.push('more folders than shown')
+  const items = finderText('statusItems',
+    itemCount === 1 ? '{{count}} item' : '{{count}} items', { count: itemCount })
+  const parts = [more
+    ? finderText('statusShowingMore', 'Showing {{items}} of more', { items }) : items]
+  if (selectedCount > 0) {
+    parts.push(finderText('statusSelected', '{{count}} selected', { count: selectedCount }))
+  }
+  if (truncated) parts.push(finderText('statusMoreFolders', 'more folders than shown'))
   return parts.join(', ')
 }
 

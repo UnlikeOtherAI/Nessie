@@ -1,4 +1,9 @@
 import { PROVIDER_LABEL, type BoardSourceRecord } from './hooks'
+import i18n from '../../i18n/i18n'
+import { formatRelativeTime } from '../../i18n/formatters'
+
+const sourceText = (key: string, values?: Record<string, string | number>): string =>
+  i18n.t(`sourceHealth.${key}`, { ns: 'projects', ...values })
 
 /**
  * The one reading of a connected source's health, shared by every surface
@@ -12,25 +17,20 @@ import { PROVIDER_LABEL, type BoardSourceRecord } from './hooks'
  */
 export const SOURCE_HEALTH: Record<
   BoardSourceRecord['healthState'],
-  { remedy: string | null; tone: 'danger' | 'muted' | 'warning' }
+  { remedy: Exclude<BoardSourceRecord['healthState'], 'active'> | null; tone: 'danger' | 'muted' | 'warning' }
 > = {
   active: { remedy: null, tone: 'muted' },
-  paused: { remedy: 'Paused — resume', tone: 'warning' },
-  needs_reauthorization: { remedy: 'Reconnect', tone: 'danger' },
-  owner_inactive: { remedy: 'Connect as me', tone: 'danger' },
-  misconfigured: { remedy: 'Edit mapping', tone: 'warning' },
-  error: { remedy: 'Retry', tone: 'danger' },
+  paused: { remedy: 'paused', tone: 'warning' },
+  needs_reauthorization: { remedy: 'needs_reauthorization', tone: 'danger' },
+  owner_inactive: { remedy: 'owner_inactive', tone: 'danger' },
+  misconfigured: { remedy: 'misconfigured', tone: 'warning' },
+  error: { remedy: 'error', tone: 'danger' },
 }
 
 export const sourceFreshness = (iso: string | null): string => {
-  if (!iso) return 'not synced yet'
-  const minutes = Math.round((Date.now() - Date.parse(iso)) / 60_000)
-  if (!Number.isFinite(minutes)) return 'not synced yet'
-  if (minutes < 1) return 'synced just now'
-  if (minutes < 60) return `synced ${minutes} min ago`
-  const hours = Math.round(minutes / 60)
-  if (hours < 24) return `synced ${hours}h ago`
-  return `synced ${Math.round(hours / 24)}d ago`
+  if (!iso) return sourceText('notSynced')
+  const relative = formatRelativeTime(iso, i18n.resolvedLanguage ?? i18n.language ?? 'en-GB')
+  return relative ? sourceText('syncedRelative', { time: relative }) : sourceText('notSynced')
 }
 
 /**
@@ -40,9 +40,9 @@ export const sourceFreshness = (iso: string | null): string => {
  * they are waiting for.
  */
 export const sourceDelivery = (source: BoardSourceRecord): string | null => {
-  if (source.webhookActive) return 'Live'
+  if (source.webhookActive) return sourceText('live')
   if (source.pollingIntervalMinutes === null) return null
-  return `every ${source.pollingIntervalMinutes} min`
+  return sourceText('everyMinutes', { count: source.pollingIntervalMinutes })
 }
 
 /**
@@ -56,8 +56,8 @@ export const sourceStatusDetail = (source: BoardSourceRecord): string => {
   const mode = sourceDelivery(source)
   return [
     `${PROVIDER_LABEL[source.provider]} ${source.name}`,
-    remedy ?? sourceFreshness(source.lastSyncCompletedAt),
-    source.writeMode === 'read_only' ? 'read-only' : null,
+    remedy ? sourceText(`remedy.${remedy}`) : sourceFreshness(source.lastSyncCompletedAt),
+    source.writeMode === 'read_only' ? sourceText('readOnly') : null,
     mode && !remedy ? mode : null,
   ].filter((part): part is string => part !== null).join(' · ')
 }

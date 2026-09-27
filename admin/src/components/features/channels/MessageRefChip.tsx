@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { MessageRefMetadataSchema } from '@nessie/schemas'
 import { useFeedMessageRefs } from './feed-message-refs'
 
@@ -23,6 +24,7 @@ export const MessageRefChip = ({
   metadata: Record<string, unknown> | undefined
   onOpenThread?: (rootMessageId: string) => void
 }) => {
+  const { t } = useTranslation('channels')
   const refs = useFeedMessageRefs()
   const messageId = readMessageRef(metadata)
   if (!messageId) return null
@@ -39,7 +41,7 @@ export const MessageRefChip = ({
       <span aria-hidden="true" className="flex-shrink-0 text-[color:var(--tx3)]">↩</span>
       <span className="min-w-0">
         <span className="block font-semibold text-[var(--tx)]">
-          {earlier?.authorName ?? 'Earlier message'}
+          {earlier?.authorName ?? t('messageRef.earlierMessage')}
         </span>
         {earlier?.excerpt ? (
           <span className="block truncate text-[color:var(--tx3)]">{earlier.excerpt}</span>
@@ -54,7 +56,7 @@ export const MessageRefChip = ({
 
   return open ? (
     <button
-      aria-label={`Go to the earlier message${earlier ? ` from ${earlier.authorName}` : ''}`}
+      aria-label={earlier ? t('messageRef.goToEarlierMessageFrom', { name: earlier.authorName }) : t('messageRef.goToEarlierMessage')}
       className={`${className} transition-colors hover:bg-[color:var(--main-hover)]`}
       data-testid="message-ref-chip"
       onClick={(event) => {

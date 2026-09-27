@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import type { MailboxConnectionScope, TeamRecord } from '../../../lib/api-client'
 
 type MailboxConnectionIdentityFieldsProps = {
@@ -20,18 +21,20 @@ export const MailboxConnectionIdentityFields = ({
   scope,
   teamId,
   teams,
-}: MailboxConnectionIdentityFieldsProps) => (
+}: MailboxConnectionIdentityFieldsProps) => {
+  const { t } = useTranslation('mailConnections')
+  return (
   <>
     {scope === 'team' ? (
       <label className="grid gap-1 text-sm">
-        <span className="text-[color:var(--tx2)]">Share with team</span>
+        <span className="text-[color:var(--tx2)]">{t('setup.shareTeam')}</span>
         <select
           className="admin-input"
           onChange={(event) => onTeamChange(event.target.value)}
           required
           value={teamId}
         >
-          <option value="">Choose a team…</option>
+          <option value="">{t('setup.chooseTeam')}</option>
           {teams.map((team) => (
             <option key={team.id} value={team.id}>{team.name}</option>
           ))}
@@ -40,14 +43,15 @@ export const MailboxConnectionIdentityFields = ({
     ) : null}
     <label className="grid gap-1 text-sm">
       <span className="text-[color:var(--tx2)]">
-        Name this connection <span className="text-[color:var(--tx3)]">(optional)</span>
+        {t('setup.nameConnection')} <span className="text-[color:var(--tx3)]">({t('setup.optional')})</span>
       </span>
       <input
         className="admin-input"
         onChange={(event) => onLabelChange(event.target.value)}
-        placeholder={scope === 'team' ? 'Support inbox' : 'Work email'}
+        placeholder={scope === 'team' ? t('setup.supportInbox') : t('setup.workEmail')}
         value={label}
       />
     </label>
   </>
-)
+  )
+}

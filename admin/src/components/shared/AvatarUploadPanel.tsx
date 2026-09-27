@@ -1,10 +1,13 @@
 import { useRef, useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { SectionLabel } from '../primitives/SectionLabel'
 import { CircleImageCropper } from './CircleImageCropper'
 import { ConfirmDialog } from './ConfirmDialog'
 
 type AvatarUploadPanelProps = {
   busy: boolean
+  confirmationBody?: string
+  confirmationTitle?: string
   cropperDescription: string
   cropperTitle: string
   error: string | null
@@ -25,19 +28,22 @@ export const AvatarUploadPanel = ({
   busy,
   cropperDescription,
   cropperTitle,
+  confirmationBody,
+  confirmationTitle,
   error,
   hasCustom,
-  helperText = 'PNG or JPG. Square images work best.',
+  helperText,
   hint,
   onRemove,
   onSave,
   preview,
-  removeLabel = 'Remove',
-  replaceLabel = 'Replace photo',
+  removeLabel,
+  replaceLabel,
   saveLabel,
   title,
-  uploadLabel = 'Upload photo',
+  uploadLabel,
 }: AvatarUploadPanelProps) => {
+  const { t } = useTranslation('common')
   const inputRef = useRef<HTMLInputElement | null>(null)
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const [confirmingRemove, setConfirmingRemove] = useState(false)
@@ -70,7 +76,7 @@ export const AvatarUploadPanel = ({
               onClick={() => inputRef.current?.click()}
               type="button"
             >
-              {hasCustom ? replaceLabel : uploadLabel}
+              {hasCustom ? (replaceLabel ?? t('avatarUpload.replacePhoto')) : (uploadLabel ?? t('avatarUpload.uploadPhoto'))}
             </button>
             {hasCustom ? (
               <button
@@ -79,11 +85,11 @@ export const AvatarUploadPanel = ({
                 onClick={() => setConfirmingRemove(true)}
                 type="button"
               >
-                {removeLabel}
+                {removeLabel ?? t('avatarUpload.remove')}
               </button>
             ) : null}
           </div>
-          <div className="text-xs text-[color:var(--tx3)]">{helperText}</div>
+          <div className="text-xs text-[color:var(--tx3)]">{helperText ?? t('avatarUpload.fileHint')}</div>
           <input
             accept="image/*"
             className="hidden"
@@ -110,8 +116,8 @@ export const AvatarUploadPanel = ({
       ) : null}
 
       <ConfirmDialog
-        body={`This removes your ${title.toLowerCase()}.`}
-        confirmLabel={removeLabel}
+        body={confirmationBody ?? t('avatarUpload.removeBody')}
+        confirmLabel={removeLabel ?? t('avatarUpload.remove')}
         destructive
         onCancel={() => setConfirmingRemove(false)}
         onConfirm={() => {
@@ -120,7 +126,7 @@ export const AvatarUploadPanel = ({
         }}
         open={confirmingRemove}
         pending={busy}
-        title={`${removeLabel} photo?`}
+        title={confirmationTitle ?? t('avatarUpload.removeTitle')}
       />
     </section>
   )

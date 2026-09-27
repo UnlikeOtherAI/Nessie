@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useMemo, useState } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import type {
@@ -57,6 +58,7 @@ export const WorkflowInstallationDetail = ({
   template,
   templates,
 }: WorkflowInstallationDetailProps) => {
+  const { t } = useTranslation('workflows')
   const runsList = usePagedList<WorkflowRunRecord>({
     path: `/api/workflow-installations/${installation.id}/runs`,
     paramPrefix: 'runs-',
@@ -72,7 +74,7 @@ export const WorkflowInstallationDetail = ({
   const channelLabel = installation.channelId
     ? channels.find((channel) => channel.id === installation.channelId)?.label ??
       installation.channelId.slice(0, 8)
-    : 'Not bound'
+    : t('notBound')
 
   // The server already orders runs newest-first (`orderBy: [createdAt desc]`);
   // no client re-sort needed on top of a paged fetch.
@@ -98,11 +100,11 @@ export const WorkflowInstallationDetail = ({
                 {getWorkflowTemplateLabel(template, installation)}
               </h2>
               <Pill tone={getInstallationTone(installation.status)}>
-                {installation.status}
+                {t(`installationStatus.${installation.status}`, { defaultValue: installation.status })}
               </Pill>
             </div>
             <div className="mt-0.5 text-xs text-[color:var(--tx3)]">
-              Installation {installation.id.slice(0, 8)} · template v
+              {t('installation', { id: installation.id.slice(0, 8) })} · {t('templateVersion')} v
               {installation.workflowTemplateVersion}
             </div>
           </div>
@@ -114,44 +116,42 @@ export const WorkflowInstallationDetail = ({
             }
             type="button"
           >
-            {startRun.isPending ? 'Starting…' : 'Start run'}
+            {startRun.isPending ? t('starting') : t('startRun')}
           </button>
         </div>
         {!canStartRun ? (
           <p className="mt-2 text-xs text-[color:var(--tx3)]">
-            This installation is {installation.status}; runs and triggers will not
-            fire until it is active.
+            {t('installationBlocked', { status: t(`installationStatus.${installation.status}`, { defaultValue: installation.status }) })}
           </p>
         ) : null}
       </div>
 
       <KeyValueList
         items={[
-          { label: 'Channel', value: channelLabel },
-          { label: 'Template version', value: `v${installation.workflowTemplateVersion}` },
-          { label: 'Created', value: formatTimestamp(installation.createdAt) },
-          { label: 'Updated', value: formatTimestamp(installation.updatedAt) },
+          { label: t('channel'), value: channelLabel },
+          { label: t('templateVersion'), value: `v${installation.workflowTemplateVersion}` },
+          { label: t('created'), value: formatTimestamp(installation.createdAt) },
+          { label: t('updated'), value: formatTimestamp(installation.updatedAt) },
         ]}
       />
 
       <section>
         <div className="flex items-center justify-between gap-3">
-          <SectionLabel>Triggers</SectionLabel>
+          <SectionLabel>{t('triggers')}</SectionLabel>
           <button
             className="admin-button admin-button-secondary"
             onClick={() => setTriggerDialogOpen(true)}
             type="button"
           >
-            Add trigger
+            {t('addTrigger')}
           </button>
         </div>
         {sortedTriggers.length === 0 ? (
           <EmptyState className="mt-3">
-            No triggers yet — add one so this workflow fires on a schedule,
-            webhook or event.
+            {t('noTriggers')}
           </EmptyState>
         ) : (
-          <RowList className="mt-3" label="Triggers">
+          <RowList className="mt-3" label={t('triggers')}>
             {sortedTriggers.map((trigger) => (
               <Row
                 href={triggerUrl(trigger.id)}
@@ -163,7 +163,7 @@ export const WorkflowInstallationDetail = ({
                   />
                 }
                 subtitle={getScheduleSummary(trigger)}
-                title={trigger.name ?? trigger.type}
+                title={trigger.name ?? t(`triggerType.${trigger.type}`, { defaultValue: trigger.type })}
                 trailing={
                   <>
                     {trigger.nextRunAt ? (
@@ -174,7 +174,7 @@ export const WorkflowInstallationDetail = ({
                     <span
                       className="h-2 w-2 rounded-full"
                       style={{ background: getTriggerStatusColor(trigger.status) }}
-                      title={trigger.status}
+                      title={t(`triggerStatus.${trigger.status}`, { defaultValue: trigger.status })}
                     />
                   </>
                 }
@@ -186,22 +186,22 @@ export const WorkflowInstallationDetail = ({
 
       <section>
         <div className="flex items-baseline justify-between gap-3">
-          <SectionLabel>Runs</SectionLabel>
+          <SectionLabel>{t('runs')}</SectionLabel>
           <div className="text-xs text-[color:var(--tx3)]">
-            {runsList.total ?? sortedRuns.length} total
+            {t('total', { count: runsList.total ?? sortedRuns.length })}
           </div>
         </div>
         <QueryState
           className="mt-3 py-6"
-          emptyLabel="No runs yet. Use “Start run” to execute this workflow now."
-          errorLabel="Runs could not be loaded."
+          emptyLabel={t('noRuns')}
+          errorLabel={t('runsError')}
           isEmpty={sortedRuns.length === 0}
-          loadingLabel="Loading runs…"
+          loadingLabel={t('loadingRuns')}
           query={runsList.query}
         >
           {() => (
             <>
-              <RowList label="Runs">
+              <RowList label={t('runs')}>
                 {sortedRuns.map((run) => {
                   const duration = formatDuration(run.startedAt ?? run.createdAt, run.finishedAt)
                   return (
@@ -211,7 +211,7 @@ export const WorkflowInstallationDetail = ({
                         <span
                           className="h-2 w-2 rounded-full"
                           style={{ background: getRunStatusColor(run.status) }}
-                          title={run.status}
+                          title={t(`runStatus.${run.status}`, { defaultValue: run.status })}
                         />
                       }
                       onClick={() => onSelectRun(run.id === selectedRunId ? undefined : run.id)}
@@ -219,7 +219,7 @@ export const WorkflowInstallationDetail = ({
                       subtitle={run.errorMessage ? undefined : run.summary ?? undefined}
                       title={
                         <span className="flex items-baseline gap-2">
-                          <span>{run.status}</span>
+                          <span>{t(`runStatus.${run.status}`, { defaultValue: run.status })}</span>
                           <span className="text-xs text-[color:var(--tx3)]">
                             {formatRelativeTime(run.startedAt ?? run.createdAt)}
                             {duration ? ` · ${duration}` : ''}

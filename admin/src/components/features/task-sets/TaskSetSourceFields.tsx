@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import type { TaskSetSource } from '@nessie/schemas'
 import { useKnowledgePage } from '../../../facades/knowledge/hooks'
@@ -14,6 +15,7 @@ export const TaskSetSourceFields = ({ value, onChange, fieldsText, onFieldsTextC
   value: TaskSetSource | null
   onChange: (source: TaskSetSource | null) => void
 }) => {
+  const { t } = useTranslation('taskSets')
   const sourcePage = useKnowledgePage(value?.pageId)
   const title = sourcePage.data?.id === value?.pageId ? sourcePage.data?.title : undefined
   const selection = value?.selection ?? {}
@@ -23,9 +25,9 @@ export const TaskSetSourceFields = ({ value, onChange, fieldsText, onFieldsTextC
   return (
     <div className="grid gap-4">
       <p className="text-sm text-[color:var(--tx2)]">
-        Add individual tasks after creating the set, or select a file to process its records in order.
+        {t('source.intro')}
       </p>
-      <TaskSetDocumentPicker label="Input file" mode="file" onSelect={({ page }) => {
+      <TaskSetDocumentPicker label={t('source.inputFile')} mode="file" onSelect={({ page }) => {
         if (!page?.latestVersion) return
         const extension = page.title.split('.').pop()?.toLowerCase()
         const format = formats.find((candidate) => candidate === extension) ?? 'csv'
@@ -35,58 +37,58 @@ export const TaskSetSourceFields = ({ value, onChange, fieldsText, onFieldsTextC
       {value ? <>
         <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
           <Link className="text-[color:var(--accent)] underline" to={taskSetDocumentPath(value.pageId)}>
-            {title ?? 'Open input file'}
+            {title ?? t('source.openInput')}
           </Link>
           <button className="admin-button admin-button-secondary" onClick={() => onChange(null)} type="button">
-            Use manual tasks
+            {t('source.manual')}
           </button>
         </div>
-        <p className="text-xs text-[color:var(--tx3)]">This set uses the selected version even if the file is later edited.</p>
-        <FormField label="File format">
+        <p className="text-xs text-[color:var(--tx3)]">{t('source.pinned')}</p>
+        <FormField label={t('source.format')}>
           <Select onChange={(event) => onChange({ ...value, format: event.target.value as TaskSetSource['format'] })}
             value={value.format}>
             {formats.map((format) => <option key={format} value={format}>{format.toUpperCase()}</option>)}
           </Select>
         </FormField>
-        {value.format === 'xlsx' ? <FormField help="Enter the worksheet name in the source file." label="Worksheet">
+        {value.format === 'xlsx' ? <FormField help={t('source.worksheetHelp')} label={t('source.worksheet')}>
           <Input onChange={(event) => setSelection({ sheet: event.target.value || undefined })} value={selection.sheet ?? ''} />
         </FormField> : null}
-        {value.format === 'sqlite' ? <FormField label="Table" required>
+        {value.format === 'sqlite' ? <FormField label={t('source.table')} required>
           <Input onChange={(event) => setSelection({ table: event.target.value || undefined })} value={selection.table ?? ''} />
         </FormField> : null}
-        {value.format === 'json' ? <FormField help="Leave blank for a top-level array." label="Record path">
+        {value.format === 'json' ? <FormField help={t('source.recordPathHelp')} label={t('source.recordPath')}>
           <Input onChange={(event) => setSelection({ recordPath: event.target.value || undefined })}
-            placeholder="companies" value={selection.recordPath ?? ''} />
+            placeholder={t('source.recordExample')} value={selection.recordPath ?? ''} />
         </FormField> : null}
-        {['csv', 'tsv', 'xlsx'].includes(value.format) ? <FormField label="Header row"
-          help="Leave blank to use the first row as field names.">
+        {['csv', 'tsv', 'xlsx'].includes(value.format) ? <FormField label={t('source.headerRow')}
+          help={t('source.headerHelp')}>
           <Input min={1} onChange={(event) => {
             setSelection({ headerRow: event.target.value ? Number(event.target.value) : undefined })
           }} type="number" value={selection.headerRow ?? ''} />
         </FormField> : null}
         <div className="grid gap-4 sm:grid-cols-2">
-          <FormField help="Leave blank to start with the first data record." label="First row">
+          <FormField help={t('source.firstHelp')} label={t('source.firstRow')}>
             <Input min={1} onChange={(event) => {
               setSelection({ firstRow: event.target.value ? Number(event.target.value) : undefined })
             }}
               type="number" value={selection.firstRow ?? ''} />
           </FormField>
-          <FormField help="Leave blank to process through the end." label="Last row">
+          <FormField help={t('source.lastHelp')} label={t('source.lastRow')}>
             <Input min={1} onChange={(event) => {
               setSelection({ lastRow: event.target.value ? Number(event.target.value) : undefined })
             }}
               type="number" value={selection.lastRow ?? ''} />
           </FormField>
         </div>
-        <FormField help="Optional stable record identifier, such as company_id." label="Key field">
+        <FormField help={t('source.keyHelp')} label={t('source.keyField')}>
           <Input onChange={(event) => setSelection({ keyField: event.target.value || undefined })} value={selection.keyField ?? ''} />
         </FormField>
-        <FormField help="One field per line: input name = source field or column number. Leave blank to include all fields."
-          label="Input fields">
+        <FormField help={t('source.fieldsHelp')}
+          label={t('source.inputFields')}>
           <Textarea onChange={(event) => onFieldsTextChange(event.target.value)} rows={3} value={fieldsText} />
         </FormField>
       </> : <Link className="text-sm text-[color:var(--accent)] underline" to="/knowledge-base">
-        Upload a source file in Documents
+        {t('source.upload')}
       </Link>}
     </div>
   )

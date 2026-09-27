@@ -1,0 +1,77 @@
+{
+  "lease": {
+    "localApps": "applications locales",
+    "until": "jusqu’à {{time}}",
+    "agent": "L’agent",
+    "description": "{{agent}} peut utiliser les applications locales sur {{executor}} pour vos propres messages dans cette conversation jusqu’à {{time}}, ou jusqu’à la fin de l’accès.",
+    "endOnComputer": "Arrêter les applications locales sur {{executor}}",
+    "end": "Arrêter",
+    "endFailed": "Impossible d’arrêter les applications locales. Réessayez."
+  },
+  "panel": {
+    "title": "Applications locales en cours",
+    "description": "La personne qui lance des applications locales dans une conversation peut les utiliser pour ses propres messages jusqu’à la fin de l’accès. L’arrêter empêche toute nouvelle utilisation.",
+    "loadError": "Impossible de charger l’état des applications locales.",
+    "loading": "Chargement des applications locales…",
+    "limit": "Affichage des {{count}} utilisations les plus récentes.",
+    "agent": "Agent",
+    "conversation": "Conversation",
+    "conversationMissing": "Une conversation à laquelle vous n’avez pas accès",
+    "person": "Personne",
+    "lastUsed": "Dernière utilisation",
+    "empty": "Personne n’utilise d’applications locales sur cet ordinateur.",
+    "agentMissing": "Un agent auquel vous n’avez pas accès",
+    "endForPerson": "Arrêter les applications locales pour {{person}}"
+  },
+  "standing": {
+    "status": {
+      "preparing": "En attente de confirmation",
+      "live": "Actif",
+      "suspended": "Suspendu",
+      "ended": "Terminé"
+    },
+    "reason": {
+      "triggerChanged": "Le déclencheur a été modifié",
+      "descriptorChanged": "La configuration vérifiée de l’un de ses ordinateurs a changé",
+      "agentChanged": "Les instructions, le modèle, les outils ou les connecteurs de l’agent ont été modifiés",
+      "fallback": "Un élément nécessaire a changé"
+    },
+    "state": {
+      "suspendedLine": "{{reason}} ; {{author}} doit confirmer à nouveau.",
+      "preparingLine": "Rien ne s’exécute tant que {{author}} n’a pas confirmé.",
+      "header": "État"
+    },
+    "ticketsHeader": "Tickets",
+    "holder": {
+      "working": "utilise cet ordinateur pour travailler",
+      "paused": "garde cet ordinateur en attente de reconnexion"
+    },
+    "unreadableHolder": "Un ticket que vous ne pouvez pas ouvrir",
+    "trigger": {
+      "named": "« {{name}} »",
+      "deleted": "déclencheur supprimé",
+      "header": "Déclencheur"
+    },
+    "agent": "Agent",
+    "agentMissing": "Agent sans nom",
+    "setUpBy": "configuré par {{author}}",
+    "title": "Accès permanent",
+    "description": "Déclencheurs de tickets dont les tâches s’exécutent sur cet ordinateur avec les droits de son propriétaire, après une seule confirmation.",
+    "loadError": "Impossible de charger les accès permanents.",
+    "loading": "Chargement des accès permanents…",
+    "empty": "Aucun déclencheur n’exécute de tâche sur cet ordinateur.",
+    "end": {
+      "confirm": "Mettre fin à l’accès permanent",
+      "confirmTitle": "Mettre fin à l’accès permanent ?",
+      "title": "Mettre fin à l’accès permanent pour {{trigger}} ?",
+      "action": "Terminer",
+      "aria": "Mettre fin à l’accès permanent pour {{trigger}}",
+      "failed": "Impossible de mettre fin à l’accès permanent. Réessayez.",
+      "bodyNamed": "Mettre fin à cet accès annule les tickets en cours ou en attente et ferme leurs sessions de codage sur ces ordinateurs. {{author}} devra reconfigurer l’accès pour « {{trigger}} » avant que des tickets puissent être exécutés sur un ordinateur.",
+      "bodyDeleted": "Mettre fin à cet accès annule les tickets en cours ou en attente et ferme leurs sessions de codage sur ces ordinateurs. {{author}} devra reconfigurer l’accès avant que des tickets puissent être exécutés sur un ordinateur."
+    },
+    "tickets_one": "{{count}} ticket traité ici",
+    "tickets_other": "{{count}} tickets traités ici",
+    "tickets_few": "{{count}} tickets traités ici"
+  }
+}

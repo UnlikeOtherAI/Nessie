@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { EmailConversationRecord } from '@nessie/schemas'
 
 import type { NavigationLayout } from '../../../navigation/layout'
@@ -34,7 +35,8 @@ type MailboxThreadListProps = {
   threads: readonly MailboxThreadSummary[]
 }
 
-const dateLabel = (value: string): string => new Date(value).toLocaleDateString()
+const dateLabel = (value: string, locale: string): string =>
+  new Intl.DateTimeFormat(locale).format(new Date(value))
 
 /**
  * A fixed-height mail surface with exactly two scroll owners. It deliberately
@@ -70,11 +72,13 @@ export const MailboxWorkspace = ({
  * buttons. Roving tab stops and arrows make selection usable without a mouse.
  */
 export const MailboxThreadList = ({
-  ariaLabel = 'Conversations',
+  ariaLabel,
   onSelect,
   selectedId,
   threads,
 }: MailboxThreadListProps) => {
+  const { t, i18n } = useTranslation('mailConnections')
+  const locale = i18n.resolvedLanguage ?? i18n.language
   const moveSelection = (threadId: string, direction: -1 | 1): void => {
     const current = threads.findIndex((thread) => thread.id === threadId)
     const next = threads[current + direction]
@@ -84,7 +88,7 @@ export const MailboxThreadList = ({
   }
 
   return (
-    <div aria-label={ariaLabel} className="min-h-0 overflow-y-auto" role="listbox">
+    <div aria-label={ariaLabel ?? t('mail.conversations')} className="min-h-0 overflow-y-auto" role="listbox">
       {threads.map((thread, index) => {
         const selected = thread.id === selectedId
         // A listbox has one roving tab stop even before a route selects a
@@ -115,10 +119,10 @@ export const MailboxThreadList = ({
           >
             <span className="flex items-center justify-between gap-2">
               <span className="truncate text-sm font-medium text-[color:var(--tx)]">
-                {thread.subject || '(no subject)'}
+                {thread.subject || t('mail.noSubject')}
               </span>
               <span className="shrink-0 text-xs text-[color:var(--tx3)]">
-                {dateLabel(thread.lastMessageAt)}
+                {dateLabel(thread.lastMessageAt, locale)}
               </span>
             </span>
             <span className="mt-0.5 block truncate text-xs text-[color:var(--tx3)]">
@@ -128,11 +132,11 @@ export const MailboxThreadList = ({
               {thread.snippet}
             </span>
             <span className="mt-1.5 flex flex-wrap gap-x-2 gap-y-1 text-xs text-[color:var(--tx3)]">
-              {thread.unread ? <span className="font-semibold text-[color:var(--tx)]">Unread</span> : null}
-              {thread.messageCount > 0 ? <span>{thread.messageCount} messages</span> : null}
-              {thread.hasAttachments ? <span>Has attachments</span> : null}
-              {thread.awaitingApproval ? <MailboxThreadStatus tone="warning">Awaiting approval</MailboxThreadStatus> : null}
-              {thread.hasBounce ? <MailboxThreadStatus tone="danger">Delivery problem</MailboxThreadStatus> : null}
+              {thread.unread ? <span className="font-semibold text-[color:var(--tx)]">{t('mail.unreadStatus')}</span> : null}
+              {thread.messageCount > 0 ? <span>{t('mail.messageCount', { count: thread.messageCount })}</span> : null}
+              {thread.hasAttachments ? <span>{t('mail.hasAttachments')}</span> : null}
+              {thread.awaitingApproval ? <MailboxThreadStatus tone="warning">{t('mail.awaitingApproval')}</MailboxThreadStatus> : null}
+              {thread.hasBounce ? <MailboxThreadStatus tone="danger">{t('mail.deliveryProblem')}</MailboxThreadStatus> : null}
             </span>
           </button>
         )

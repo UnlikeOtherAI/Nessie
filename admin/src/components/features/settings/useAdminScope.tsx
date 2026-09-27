@@ -1,4 +1,5 @@
 import { useEffect, useMemo, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router-dom'
 
 import { useRedirect } from '../../../navigation/redirect'
@@ -54,6 +55,7 @@ export const useAdminScope = ({
   options,
   preferredTeamId = null,
 }: UseAdminScopeInput): AdminScopeSwitch => {
+  const { t } = useTranslation('settings')
   const values = useMemo(() => (options ?? []).map((option) => option.value), [options])
   const [, select, requested] = useTabParam('scope', values, ORGANISATION_SCOPE, { clears })
   const resolution = resolveAdminScope({ failed, options, preferredTeamId, requested })
@@ -86,7 +88,7 @@ export const useAdminScope = ({
       ariaLabel={ariaLabel}
       items={options.map((option) => ({
         disabled: Boolean(option.unavailableReason),
-        label: option.label,
+        label: option.value === ORGANISATION_SCOPE ? t('adminScope.organisation') : option.label,
         ...(option.unavailableReason ? { title: option.unavailableReason } : {}),
         value: option.value,
       }))}

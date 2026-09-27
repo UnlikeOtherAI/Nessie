@@ -6,6 +6,7 @@ import {
   appCategoryOptions,
   type AppCategorySectionModel,
 } from './app-catalogue-view'
+import { appText } from '../../../i18n/apps'
 
 type AppCategorySelectProps = {
   activeCategory: AppCategory | null
@@ -36,7 +37,7 @@ export const AppCategorySelect = ({
       icon={faChevronDown}
     />
     <select
-      aria-label="Filter apps by category"
+      aria-label={appText('catalogue.filterCategory')}
       className={[
         'h-9 w-full appearance-none rounded-[var(--radius-md)] border border-[color:var(--sep)]',
         'bg-[color:var(--panel)] pl-3 pr-9 text-[color:var(--tx)]',

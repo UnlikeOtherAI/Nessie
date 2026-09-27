@@ -1,0 +1,265 @@
+{
+  "forms": {
+    "invalidField": "Zkontrolujte toto pole.",
+    "actionFailed": "Něco se nepovedlo. Zkuste to znovu.",
+    "signInAgain": "Platnost relace vypršela. Přihlaste se znovu.",
+    "forbidden": "K této akci nemáte oprávnění."
+  },
+  "draft": {
+    "saveFailed": "Nepodařilo se uložit. Koncept zůstal zachován."
+  },
+  "toast": {
+    "errorTitle": "Něco se nepodařilo",
+    "dismiss": "Zavřít oznámení"
+  },
+  "call": {
+    "startedBy": "{{name}} zahajuje hovor",
+    "join": "Připojit se"
+  },
+  "emojiPicker": {
+    "loading": "Načítání emoji…",
+    "search": "Hledat emoji"
+  },
+  "table": {
+    "title": "Tabulka",
+    "scrollNamed": "{{name}}. Pro zobrazení všech sloupců posouvejte vodorovně.",
+    "expandNamed": "Rozbalit {{name}}",
+    "scrollHint": "Pro zobrazení všech sloupců posouvejte vodorovně."
+  },
+  "retry": "Zkusit znovu",
+  "runStop": {
+    "stopping": "Zastavování…",
+    "stoppingNamed": "Zastavování agenta {{name}}…",
+    "stopNamed": "Zastavit agenta {{name}}",
+    "stop": "Zastavit",
+    "failed": "Spuštění se nepodařilo zastavit. Zkuste to znovu."
+  },
+  "oversize": {
+    "title": "Text je pro chat příliš dlouhý",
+    "description": "Vložili jste {{pastedCount}} znaků. Limit chatu je {{limit}}. Dlouhé dokumenty se v chatu špatně čtou a zaplňují kontext modelu. Odešlete text jako soubor nebo vložte zkrácenou verzi.",
+    "moreCharacters": "Ještě {{formattedCount}} znaků",
+    "moreCharacters_one": "Ještě {{formattedCount}} znak",
+    "moreCharacters_few": "Ještě {{formattedCount}} znaky",
+    "moreCharacters_many": "Ještě {{formattedCount}} znaku",
+    "moreCharacters_other": "Ještě {{formattedCount}} znaků",
+    "insertFirst": "Vložit prvních {{formattedCount}} znaků",
+    "insertFirst_one": "Vložit první {{formattedCount}} znak",
+    "insertFirst_few": "Vložit první {{formattedCount}} znaky",
+    "insertFirst_many": "Vložit prvních {{formattedCount}} znaku",
+    "insertFirst_other": "Vložit prvních {{formattedCount}} znaků",
+    "uploadFailed": "Nahrávání se nezdařilo",
+    "sending": "Odesílání…",
+    "sendAsFile": "Odeslat jako soubor"
+  },
+  "markdownEditor": {
+    "image": "obrázek",
+    "uploadingNamed": "Nahrávání {{name}}…",
+    "addFailed": "{{name}} se nepodařilo přidat. Zkuste to znovu."
+  },
+  "dropZone": {
+    "dropInto": "Přetáhněte {{count}} souborů do složky {{name}}",
+    "dropInto_one": "Přetáhněte {{count}} soubor do složky {{name}}",
+    "dropInto_few": "Přetáhněte {{count}} soubory do složky {{name}}",
+    "dropInto_many": "Přetáhněte {{count}} souboru do složky {{name}}",
+    "dropInto_other": "Přetáhněte {{count}} souborů do složky {{name}}",
+    "dropToUploadInto": "Přetáhněte sem soubory pro nahrání do složky {{name}}",
+    "dropHere": "Sem přetáhněte {{count}} souborů",
+    "dropHere_one": "Sem přetáhněte {{count}} soubor",
+    "dropHere_few": "Sem přetáhněte {{count}} soubory",
+    "dropHere_many": "Sem přetáhněte {{count}} souboru",
+    "dropHere_other": "Sem přetáhněte {{count}} souborů",
+    "dropFileHere": "Sem přetáhněte soubor",
+    "uploadingProgress": "Nahrávání… {{percent}}%"
+  },
+  "memberManagement": {
+    "closeNamed": "Zavřít členy {{name}}",
+    "title": "Členové {{name}}",
+    "count": "{{count}} členů",
+    "count_one": "{{count}} člen",
+    "count_few": "{{count}} členové",
+    "count_many": "{{count}} člena",
+    "count_other": "{{count}} členů",
+    "searchPlaceholder": "Hledat členy nebo agenty…"
+  },
+  "avatarUpload": {
+    "replacePhoto": "Nahradit fotografii",
+    "uploadPhoto": "Nahrát fotografii",
+    "remove": "Odebrat",
+    "fileHint": "PNG nebo JPG. Nejlépe fungují čtvercové obrázky.",
+    "removeBody": "Fotografie bude odebrána.",
+    "removeTitle": "Odebrat fotografii?"
+  },
+  "close": "Zavřít",
+  "closeNamed": "Zavřít {{name}}",
+  "loading": "Načítání…",
+  "noMatches": "Žádné výsledky",
+  "pagination": {
+    "previousPage": "Předchozí stránka",
+    "previous": "Předchozí",
+    "pageOf": "Strana {{page}} z {{total}}",
+    "nextPage": "Další stránka",
+    "next": "Další",
+    "itemsPerPage": "Položek na stránku"
+  },
+  "assignee": {
+    "unassigned": "Nepřiřazeno",
+    "label": "Přiřazená osoba",
+    "search": "Hledat lidi nebo agenty…"
+  },
+  "person": {
+    "people": "Lidé",
+    "add": "Přidat osobu…",
+    "search": "Hledat lidi…"
+  },
+  "attachment": {
+    "closeNamedPreview": "Zavřít náhled souboru {{name}}",
+    "downloading": "Stahování…",
+    "download": "Stáhnout",
+    "closePreview": "Zavřít náhled"
+  },
+  "open": "Otevřít",
+  "visibility": {
+    "protectedChannel": "Chráněný kanál",
+    "protectedProject": "Chráněný projekt",
+    "protectedDescription": "Chráněno — lidé mimo něj vidí jen název a členy"
+  },
+  "pdf": {
+    "previewFailed": "Náhled PDF se nepodařilo zobrazit. Stáhněte soubor a otevřete ho v jiné aplikaci.",
+    "loading": "Načítání PDF…",
+    "namedPage": "{{title}}, strana {{page}}",
+    "retry": "Zkusit náhled znovu"
+  },
+  "screenshot": {
+    "singular": "Snímek obrazovky",
+    "viewNamed": "Zobrazit {{name}}",
+    "count": "{{count}} snímků obrazovky",
+    "count_one": "Snímek obrazovky",
+    "count_few": "{{count}} snímky obrazovky",
+    "count_many": "{{count}} snímků obrazovky",
+    "count_other": "{{count}} snímků obrazovky"
+  },
+  "header": {
+    "moreActions": "Další akce stránky",
+    "backFrom": "Zpět z {{title}}"
+  },
+  "cancel": "Zrušit",
+  "save": "Uložit",
+  "saving": "Ukládání…",
+  "resizeColumn": "Změnit šířku sloupce",
+  "reaction": {
+    "add": "Přidat reakci emoji"
+  },
+  "crop": {
+    "editImage": "Upravit obrázek",
+    "descriptionCircle": "Přetáhněte obrázek pro změnu polohy a kolečkem nebo posuvníkem upravte přiblížení. Uloží se obsah kruhu.",
+    "descriptionRounded": "Přetáhněte obrázek pro změnu polohy a kolečkem nebo posuvníkem upravte přiblížení. Uloží se obsah zaobleného čtverce.",
+    "zoom": "Přiblížení"
+  },
+  "formatting": {
+    "label": "Formátování",
+    "bold": "Tučné",
+    "italic": "Kurzíva",
+    "heading": "Nadpis {{level}}",
+    "bulletList": "Seznam s odrážkami",
+    "numberedList": "Číslovaný seznam",
+    "quote": "Citace",
+    "inlineCode": "Kód v řádku",
+    "codeBlock": "Blok kódu",
+    "link": "Odkaz",
+    "linkUrl": "URL odkazu",
+    "image": "Obrázek"
+  },
+  "actorKind": {
+    "person": "osoba",
+    "agent": "agent",
+    "service": "služba",
+    "system": "systém",
+    "identity": "{{kind}} {{id}}"
+  },
+  "codeInput": {
+    "characterPosition": "{{label}}: znak {{position}} z {{total}}"
+  },
+  "colourField": {
+    "pickerNamed": "{{label}}: výběr barvy",
+    "hexValueNamed": "{{label}}: šestnáctková hodnota barvy"
+  },
+  "colourFor": "{{label}}: {{colour}}",
+  "hexColour": "Hexadecimální barva",
+  "invalidHexColour": "Zadejte # a šest hexadecimálních číslic.",
+  "colourNames": {
+    "grey": "Šedá",
+    "red": "Červená",
+    "orange": "Oranžová",
+    "amber": "Jantarová",
+    "yellow": "Žlutá",
+    "green": "Zelená",
+    "teal": "Tyrkysová",
+    "blue": "Modrá",
+    "indigo": "Indigová",
+    "violet": "Fialová",
+    "pink": "Růžová",
+    "brown": "Hnědá"
+  },
+  "sessionDebug": {
+    "open": "Otevřít ladění relace",
+    "title": "Ladění relace",
+    "shortTitle": "Ladění",
+    "copied": "Zkopírováno",
+    "copy": "Zkopírovat do schránky",
+    "description": "Token, dekódované údaje, localStorage a soubory cookie. Citlivé údaje — sdílejte je jen s lidmi, kterým důvěřujete.",
+    "jsonLabel": "JSON ladění relace",
+    "importFailed": "Tuto relaci se nepodařilo importovat.",
+    "importJson": "Importovat JSON relace",
+    "useOtherDevice": "Použít relaci z jiného zařízení",
+    "signInWithSession": "Přihlásit se pomocí relace",
+    "importDescription": "Vložte JSON zkopírovaný z ladění relace na jiném přihlášeném zařízení. Obsahuje přístupový token; použije se pouze tento token a přístup skončí po jeho vypršení.",
+    "checking": "Ověřování relace…",
+    "importJsonLabel": "JSON ladění relace k importu",
+    "importTitle": "Importovat relaci",
+    "errors": {
+      "missingDump": "Vložte výpis JSON ladění relace.",
+      "oversizedDump": "JSON ladění relace je příliš velký.",
+      "invalidJson": "Vložte platný JSON ladění relace.",
+      "missingToken": "Výpis relace neobsahuje přístupový token.",
+      "wrongServer": "Výpis relace patří jinému serveru Nessie.",
+      "unusableToken": "Výpis relace neobsahuje použitelný přístupový token.",
+      "conflictingTokens": "Výpis relace obsahuje navzájem odlišné přístupové tokeny."
+    }
+  },
+  "ownerAccessRequired": "Vyžaduje se přístup vlastníka",
+  "superAdminAccessRequired": "Vyžaduje se přístup správce instance",
+  "required": "Povinné",
+  "textPreview": {
+    "unavailable": "Náhled není k dispozici.",
+    "loading": "Načítání náhledu…"
+  },
+  "removeNamed": "Odebrat {{name}}",
+  "agentAvatarNamed": "Avatar agenta {{name}}",
+  "agentAvatar": "Avatar agenta",
+  "attachmentImage": {
+    "loading": "Načítání obrázku",
+    "removed": "Obrázek byl odebrán",
+    "loadFailed": "{{name}} — nelze načíst",
+    "image": "Obrázek"
+  },
+  "back": "Zpět",
+  "copied": "Zkopírováno",
+  "copy": "Kopírovat",
+  "viewNamed": "Zobrazit {{name}}",
+  "unknownUser": "Neznámý uživatel",
+  "unknownAgent": "Neznámý agent",
+  "tokenInput": {
+    "createNamed": "Vytvořit „{{name}}“",
+    "createFailed": "Vytvoření se nezdařilo. Zkuste to prosím znovu.",
+    "nothingToChoose": "Zatím není co vybrat",
+    "creatingNamed": "Vytváření „{{name}}“…"
+  },
+  "notifications": {
+    "newMessage": "Nová zpráva"
+  },
+  "recipientCategory": {
+    "person": "Osoba",
+    "privateAgent": "Soukromý agent",
+    "sharedAgent": "Sdílený agent"
+  }
+}

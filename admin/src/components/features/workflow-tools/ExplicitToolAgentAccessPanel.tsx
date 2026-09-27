@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 import type { AgentToolPolicyTarget } from '@nessie/schemas'
 
@@ -26,6 +27,7 @@ const ExplicitPolicyRow = ({
   target: AgentToolPolicyTarget
   tool: McpToolRegistryRecord
 }) => {
+  const { t } = useTranslation('workflowTools')
   const setPolicy = useSetAgentToolPolicyEntry()
   const baseline = target.toolPolicy[tool.policyKey] === true
   const [override, setOverride] = useState<boolean>()
@@ -55,13 +57,9 @@ const ExplicitPolicyRow = ({
         toolRegistryEntryId: tool.id,
       },
       {
-        onError: (caught) => {
+        onError: () => {
           setOverride(undefined)
-          setError(
-            caught instanceof Error
-              ? caught.message
-              : 'Failed to change agent access',
-          )
+          setError(t('access.grantError'))
         },
         onSuccess: () => setOverride(undefined),
       },
@@ -75,7 +73,7 @@ const ExplicitPolicyRow = ({
         <span className="flex items-center gap-2">
           <span>{target.name}</span>
           {target.agentKind === 'personal_assistant' ? (
-            <Pill height="control" tone="accent">Personal Assistant</Pill>
+            <Pill height="control" tone="accent">{t('access.personalAssistant')}</Pill>
           ) : null}
         </span>
       }
@@ -84,7 +82,10 @@ const ExplicitPolicyRow = ({
           <Switch
             checked={checked}
             disabled={updaterManaged}
-            label={`${checked ? 'Revoke' : 'Grant'} ${tool.label} for ${target.name}`}
+            label={t(checked ? 'access.revoke' : 'access.grant', {
+              tool: tool.label,
+              agent: target.name,
+            })}
             onChange={toggle}
           />
         </div>
@@ -93,8 +94,7 @@ const ExplicitPolicyRow = ({
       {error ? <FormError className="mt-1">{error}</FormError> : null}
       {updaterManaged ? (
         <div className="mt-1 text-[11px] text-[color:var(--tx3)]">
-          Managed by an active Deep Water grant. Revoke the dependent
-          research tools first.
+          {t('access.managedTitle')}
         </div>
       ) : null}
     </Row>
@@ -106,20 +106,21 @@ export const ExplicitToolAgentAccessPanel = ({
   targets,
   tool,
 }: ExplicitToolAgentAccessPanelProps) => {
+  const { t } = useTranslation('workflowTools')
   const grantedCount = targets.filter(
     (target) => target.toolPolicy[tool.policyKey] === true,
   ).length
 
   if (targets.length === 0) {
-    return <EmptyState>No editable agents yet.</EmptyState>
+    return <EmptyState>{t('access.noEditableAgents')}</EmptyState>
   }
 
   return (
     <div className="grid gap-2">
       <div className="text-xs text-[color:var(--tx3)]">
-        {grantedCount} of {targets.length} agents explicitly granted
+        {t('access.explicitCount', { granted: grantedCount, total: targets.length })}
       </div>
-      <RowList label="Explicit agent access">
+      <RowList label={t('access.explicitLabel')}>
         {targets.map((target) => (
           <ExplicitPolicyRow
             deepWaterDependencyPolicyKeys={deepWaterDependencyPolicyKeys}
@@ -130,8 +131,7 @@ export const ExplicitToolAgentAccessPanel = ({
         ))}
       </RowList>
       <p className="text-xs leading-5 text-[color:var(--tx3)]">
-        Explicit-grant tools stay off unless this exact policy entry is on.
-        Install scope and tenancy checks still apply at runtime.
+        {t('access.explicitHelp')}
       </p>
     </div>
   )

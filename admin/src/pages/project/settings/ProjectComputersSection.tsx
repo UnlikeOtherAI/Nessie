@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import { ExecutorsTable } from '../../../components/features/executors/ExecutorsTable'
 import { Popover } from '../../../components/overlays/Popover'
@@ -16,6 +17,7 @@ const sharingPath = (executorId: string): string => `/admin/computers/${executor
  * with them as an administrator is reached through All computers.
  */
 const ShareComputerMenu = () => {
+  const { t } = useTranslation('projects')
   const triggerRef = useRef<HTMLButtonElement>(null)
   const [open, setOpen] = useState(false)
   const executorsQuery = useExecutors()
@@ -33,12 +35,12 @@ const ShareComputerMenu = () => {
         ref={triggerRef}
         type="button"
       >
-        Share a computer
+        {t('projectSettings.computers.share')}
       </button>
       <Popover
         anchorRef={triggerRef}
         className="w-[min(20rem,calc(100vw-2rem))] rounded-lg border border-[color:var(--sep)] bg-[color:var(--panel)] p-1 shadow-lg"
-        label="Share a computer"
+        label={t('projectSettings.computers.share')}
         onClose={close}
         open={open}
         placement="bottom-end"
@@ -46,7 +48,7 @@ const ShareComputerMenu = () => {
       >
         {mine.length === 0 ? (
           <p className="px-3 py-2 text-xs text-[color:var(--tx3)]">
-            You have not paired a computer. Computers you pair appear here.
+            {t('projectSettings.computers.noPaired')}
           </p>
         ) : (
           mine.map((executor) => (
@@ -57,7 +59,7 @@ const ShareComputerMenu = () => {
         )}
         <div className="my-1 border-t border-[color:var(--sep)]" role="separator" />
         <Link className={itemClass} onClick={close} role="menuitem" to="/admin/computers">
-          All computers
+          {t('projectSettings.computers.all')}
         </Link>
       </Popover>
     </>
@@ -72,23 +74,24 @@ const ShareComputerMenu = () => {
  * (docs/standards/executor-sharing.md), so the rows and the menu open it.
  */
 export const ProjectComputersSection = ({ projectId }: { projectId: string }) => {
+  const { t } = useTranslation('projects')
   const navigate = useNavigate()
   const executorsQuery = useExecutors(projectId)
 
   return (
     <Section
       actions={<ShareComputerMenu />}
-      description="Computers shared with this project or its whole team. Agents working here can run on them."
-      title="Computers"
+      description={t('projectSettings.computers.description')}
+      title={t('projectSettings.computers.title')}
     >
       <QueryState
-        errorLabel="Couldn't load this project's computers."
-        loadingLabel="Loading computers…"
+        errorLabel={t('projectSettings.computers.loadError')}
+        loadingLabel={t('projectSettings.computers.loading')}
         query={executorsQuery}
       >
         {() => (
           <ExecutorsTable
-            emptyMessage="No computer is shared with this project yet. Share one of yours from its Sharing tab."
+            emptyMessage={t('projectSettings.computers.empty')}
             executors={executorsQuery.data ?? []}
             isLoading={false}
             onOpen={(id) => void navigate(`/admin/computers/${id}`)}

@@ -7,6 +7,7 @@ import {
   type ReactNode,
 } from 'react'
 import { useViewport } from '../../../hooks/useViewport'
+import { useTranslation } from 'react-i18next'
 import { useNavigationLayout } from '../../../navigation/mobile-shell'
 import { NestedStage, NestedStageHostContext } from '../../../navigation/NestedStage'
 import { useOverlayLayerCovered } from '../../../navigation/overlay-layer'
@@ -95,6 +96,7 @@ export const ColumnBrowserViewport = ({
   columnWidths,
   stageScope,
 }: ColumnBrowserViewportProps) => {
+  const { t } = useTranslation('common')
   // Column ownership follows the shell's geometry-aware classification, so
   // native Android/iOS tablets keep multiple columns even at a narrow CSS
   // width. Non-phone widths still use the shared viewport bands.
@@ -137,7 +139,7 @@ export const ColumnBrowserViewport = ({
   useLocalBack({
     active: stacked && !routeCovered && baseReport !== undefined,
     id: stageId(0),
-    label: baseReport?.label ?? 'Back',
+    label: baseReport?.label ?? t('back'),
     onBack: baseReport?.onBack ?? noop,
     priority: columnBackPriority(0),
   })
@@ -156,7 +158,7 @@ export const ColumnBrowserViewport = ({
               active={index <= activeColumn}
               id={stageId(index)}
               key={index}
-              label={report?.label ?? 'Back'}
+              label={report?.label ?? t('back')}
               onBack={report?.onBack ?? noop}
               priority={columnBackPriority(index)}
             >

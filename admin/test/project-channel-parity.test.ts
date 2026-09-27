@@ -19,7 +19,7 @@ test('project navigation reuses project avatars and its overflow opens the proje
   const menu = row.slice(row.indexOf('className="admin-sidebar-menu admin-sidebar-menu-project'))
   // Editing a project and deleting it are Settings › General's now: the one
   // row opens Settings, and nothing destructive sits beside opening a project.
-  assert.match(menu, />\s*Project settings\s*</)
+  assert.match(menu, /t\('overhaul\.projectSettings', \{ ns: 'shell' \}\)/)
   assert.doesNotMatch(menu, />\s*Edit\s*</)
   assert.doesNotMatch(menu, />\s*Delete\s*</)
   assert.doesNotMatch(menu, />\s*Members\s*</)
@@ -56,11 +56,11 @@ test('the Projects sidebar is built from the same rows as the Channels sidebar',
 
   // Starred sits above the list it draws from, in both sidebars.
   for (const nav of [projectsNav, channelsStarred]) {
-    assert.match(nav, /title="Starred"/)
+    assert.match(nav, /title=\{t\('sidebar\.starred'\)\}/)
     assert.match(nav, /<polygon points="12 2 15\.09 8\.26 22 9\.27/)
   }
   assert.ok(
-    projectsNav.indexOf('title="Starred"') < projectsNav.indexOf('title="Projects"'),
+    projectsNav.indexOf("title={t('sidebar.starred')}") < projectsNav.indexOf("title={t('navigation.projects')}"),
     'Starred is drawn above Projects',
   )
 
@@ -106,7 +106,7 @@ test('the one project header opens Settings › People from its Members button',
   const header = source('components/features/projects/ProjectPageHeader.tsx')
   const projectView = source('pages/project/ProjectView.tsx')
 
-  assert.match(header, /label: `Members \(\$\{project\.memberCount\}\)`/)
+  assert.match(header, /label: t\('boardView\.members', \{ count: project\.memberCount \}\)/)
   // No members dialog: People is managed in one place.
   assert.doesNotMatch(header, /MembersDialog/)
   assert.match(header, /navigate\(projectSettingsPath\(projectId, 'people'\), \{ replace: onSettings \}\)/)
@@ -122,7 +122,7 @@ test('the one project header opens Settings › People from its Members button',
   assert.match(projectView, /actions=\{onBoard \? boardActions : \[\]\}/)
   assert.match(projectView, /membersAction=\{!onBoard\}/)
   assert.match(header, /typeof actions === 'function' \? actions\(openMembers\) : actions/)
-  assert.match(projectView, /label: `Members \(\$\{project\.memberCount\}\)`/)
+  assert.match(projectView, /label: t\('boardView\.members', \{ count: project\.memberCount \}\)/)
   assert.match(projectView, /project=\{project\}/)
 })
 

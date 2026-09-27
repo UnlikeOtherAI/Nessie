@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { toChannelNameInput, toChannelSlug } from '@nessie/schemas'
 import { useEffect, useId, useState, type FormEvent } from 'react'
 import { useUpdateChannel } from '../../../../facades/channels/hooks'
@@ -11,20 +12,6 @@ import { FormField } from '../../../shared/FormField'
 import { DetailsSwitchRow } from './DetailsSwitchRow'
 
 type RoomVisibility = 'public' | 'protected'
-
-const VISIBILITY_COPY: Record<RoomVisibility, { consequence: string; description: string; label: string }> = {
-  protected: {
-    consequence:
-      'Once saved, people outside this channel can no longer find it, and any computer access a ticket automation holds here ends.',
-    description: 'Only the people in it can read it. Everyone else has to be added.',
-    label: 'Protected',
-  },
-  public: {
-    consequence: 'Once saved, everyone in the organisation can find this channel and join it.',
-    description: 'Everyone in the organisation can find it and join.',
-    label: 'Public',
-  },
-}
 
 type Settings = {
   adminOnlyPosting: boolean
@@ -74,6 +61,7 @@ type DetailsRoomFormProps = {
  * in it (docs/standards/ticket-work-machine-access.md).
  */
 export const DetailsRoomForm = ({ canConfigureAnnouncements, canManage, channel }: DetailsRoomFormProps) => {
+  const { t } = useTranslation('channels')
   const updateChannel = useUpdateChannel()
   const announcementsId = useId()
   const [initial, setInitial] = useState<Settings>(() => settingsOf(channel))
@@ -122,7 +110,7 @@ export const DetailsRoomForm = ({ canConfigureAnnouncements, canManage, channel 
       setSaved(true)
     } catch (cause) {
       setError({
-        message: formErrorMessage(cause, 'The channel could not be saved.'),
+        message: formErrorMessage(cause, t('overhaul.saveChannelFailed')),
         onName: 'label' in changes,
       })
     }
@@ -132,8 +120,8 @@ export const DetailsRoomForm = ({ canConfigureAnnouncements, canManage, channel 
     <form className="grid gap-4" noValidate onSubmit={(event) => void submit(event)}>
       <FormField
         error={error?.onName ? error.message : undefined}
-        help="Lowercase letters, numbers and hyphens. Spaces become hyphens."
-        label="Name"
+        help={t('overhaul.nameRules')}
+        label={t('overhaul.name')}
         required
       >
         <Input
@@ -144,31 +132,31 @@ export const DetailsRoomForm = ({ canConfigureAnnouncements, canManage, channel 
           value={draft.label}
         />
       </FormField>
-      <FormField label="Topic">
+      <FormField label={t('overhaul.topic')}>
         <Input
           autoComplete="off"
           disabled={disabled}
           onChange={(event) => set('topic', event.target.value)}
-          placeholder="What is this channel about?"
+          placeholder={t('overhaul.channelAbout')}
           value={draft.topic}
         />
       </FormField>
-      <FormField label="Description">
+      <FormField label={t('overhaul.description')}>
         <Textarea
           disabled={disabled}
           onChange={(event) => set('description', event.target.value)}
-          placeholder="Longer description (optional)"
+          placeholder={t('overhaul.longDescription')}
           rows={3}
           value={draft.description}
         />
       </FormField>
       <ChoiceGroup<RoomVisibility>
-        label="Who can see it"
+        label={t('overhaul.whoCanSee')}
         onChange={(visibility) => set('visibility', visibility)}
         options={(['public', 'protected'] as const).map((value) => ({
-          description: VISIBILITY_COPY[value].description,
+          description: t(`overhaul.visibility.${value}Description`),
           disabled,
-          label: VISIBILITY_COPY[value].label,
+          label: t(`overhaul.visibility.${value}`),
           value,
         }))}
         value={draft.visibility}
@@ -176,42 +164,42 @@ export const DetailsRoomForm = ({ canConfigureAnnouncements, canManage, channel 
       />
       {draft.visibility !== initial.visibility ? (
         <p className="text-sm text-[color:var(--tx2)]" role="status">
-          {VISIBILITY_COPY[draft.visibility].consequence}
+          {t(`overhaul.visibility.${draft.visibility}Consequence`)}
         </p>
       ) : null}
 
       <div aria-labelledby={announcementsId} className="grid gap-3 border-t border-[color:var(--sep)] pt-4" role="group">
-        <SectionLabel as="h2" id={announcementsId} size="sm">Announcements</SectionLabel>
+        <SectionLabel as="h2" id={announcementsId} size="sm">{t('overhaul.announcements')}</SectionLabel>
         {!canConfigureAnnouncements ? (
           <p className="text-sm text-[color:var(--tx3)]">
-            Only an organisation owner or admin, or an owner or admin of this channel’s team, can change these.
+            {t('overhaul.announcementManagePermission')}
           </p>
         ) : null}
         <DetailsSwitchRow
           checked={draft.adminOnlyPosting}
-          description="Only organisation and team administrators can post. Administrators still join before posting."
+          description={t('overhaul.adminsCanPost')}
           disabled={!canConfigureAnnouncements || pending}
-          label="Read-only for members"
+          label={t('overhaul.readOnlyMembers')}
           onChange={(value) => set('adminOnlyPosting', value)}
         />
         <DetailsSwitchRow
           checked={draft.mandatoryAnnouncements}
-          description="Every active person in this channel’s team or organisation receives an in-app alert for admin posts. Muting the channel cannot turn these alerts off. This requires a public channel."
+          description={t('overhaul.announcementAlertDetail')}
           disabled={!canConfigureAnnouncements || pending}
-          label="Mandatory admin announcements"
+          label={t('overhaul.mandatoryAnnouncements')}
           onChange={(value) => set('mandatoryAnnouncements', value)}
         />
       </div>
 
       <FormError>{error && !error.onName ? error.message : undefined}</FormError>
-      <FormSuccess>{saved ? 'Saved.' : undefined}</FormSuccess>
+      <FormSuccess>{saved ? t('overhaul.saved') : undefined}</FormSuccess>
       <FormActions>
         <button
           className="admin-button admin-button-primary"
           disabled={!(canManage || canConfigureAnnouncements) || !nextLabel || !changed || pending}
           type="submit"
         >
-          {pending ? 'Saving…' : 'Save'}
+          {pending ? t('overhaul.saving') : t('overhaul.save')}
         </button>
       </FormActions>
     </form>

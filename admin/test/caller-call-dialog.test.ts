@@ -8,7 +8,10 @@ import { MemoryRouter } from 'react-router-dom'
 
 import { CallerCallDialog } from '../src/components/features/channels/CallerCallDialog.js'
 import { CallBanner } from '../src/components/shared/CallBanner.js'
+import { initializeLocalization } from '../src/i18n/i18n.js'
 import type { CallRecord } from '../src/lib/api-client.js'
+
+await initializeLocalization()
 
 // The production Vite transform injects the JSX runtime. Node's lightweight
 // tsx loader uses the classic transform for imported TSX modules.

@@ -5,12 +5,12 @@ import {
   type UploadFailureCode,
 } from '../../../../facades/knowledge/file-hooks'
 import {
-  DIRECTORIES_UNSUPPORTED_COPY,
   type FileDrop,
 } from '../../../../hooks/useFileDrop'
 import { isUploadAborted, type UploadStart } from '../../../../lib/upload-xhr'
 import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
 import type { FinderUploadEntry } from './FinderFolderColumn'
+import { finderText } from './finder-text'
 
 /**
  * The Finder's upload queue (uploads-and-indexing.md §2).
@@ -108,20 +108,22 @@ export const folderPathsFor = (entries: readonly UploadEntry[]): string[][] => {
 }
 
 const FAILURE_COPY: Record<UploadFailureCode | 'CANCELLED', (message: string) => string> = {
-  STORAGE_QUOTA_EXCEEDED: () => 'Not uploaded — storage is full',
+  STORAGE_QUOTA_EXCEEDED: () => finderText('uploadQuotaFull', 'Not uploaded — storage is full'),
   // The per-file ceiling is the server's `NESSIE_MAX_UPLOAD_BYTES` and is not
   // published to the client, so the row says what happened rather than
   // inventing a number it would be wrong about the day the limit moves.
-  FILE_TOO_LARGE: () => 'Too large to upload',
-  NETWORK: () => 'Not uploaded — the upload failed',
-  REFUSED: (message) => `Not uploaded — ${message}`,
-  CANCELLED: () => 'Cancelled',
+  FILE_TOO_LARGE: () => finderText('uploadTooLarge', 'Too large to upload'),
+  NETWORK: () => finderText('uploadFailed', 'Not uploaded — the upload failed'),
+  REFUSED: () => finderText('uploadRefusedGeneric', 'Not uploaded. Try again.'),
+  CANCELLED: () => finderText('cancelled', 'Cancelled'),
 }
 
 export const failureLine = (state: UploadEntryState): string | null => {
   if (state.kind === 'failed') return FAILURE_COPY[state.code](state.message)
   if (state.kind === 'skipped') {
-    return state.reason === 'quota' ? 'Skipped — storage is full' : 'Cancelled'
+    return state.reason === 'quota'
+      ? finderText('uploadSkippedQuota', 'Skipped — storage is full')
+      : finderText('cancelled', 'Cancelled')
   }
   return null
 }
@@ -186,9 +188,11 @@ export const queueSummary = (entries: readonly UploadEntry[]): QueueSummary => {
 /** "5 files uploaded" · "4 of 5 uploaded — 1 failed". */
 export const queueSummaryLine = (entries: readonly UploadEntry[]): string => {
   const { done, failed, total } = queueSummary(entries)
-  const noun = done === 1 ? 'file' : 'files'
-  if (failed === 0) return `${done} ${noun} uploaded`
-  return `${done} of ${total} uploaded — ${failed} failed`
+  if (failed === 0) {
+    const fallback = done === 1 ? '{{count}} file uploaded' : '{{count}} files uploaded'
+    return finderText(done === 1 ? 'uploadedOne' : 'uploadedOther', fallback, { count: done })
+  }
+  return finderText('uploadSummaryWithFailures', '{{done}} of {{total}} uploaded — {{failed}} failed', { done, total, failed })
 }
 
 /** The collapsed line: "Uploading 2 of 5 · lease.pdf 40%". */
@@ -201,7 +205,7 @@ export const queueHeadline = (entries: readonly UploadEntry[]): string => {
   const tail = current
     ? ` · ${current.title}${pct === undefined ? '' : ` ${pct}%`}`
     : ''
-  return `Uploading ${position} of ${total}${tail}`
+  return finderText('uploadHeadline', 'Uploading {{position}} of {{total}}{{tail}}', { position, total, tail })
 }
 
 /**
@@ -224,8 +228,8 @@ export const placeholdersIn = (
         ...(error ? { error } : {}),
         ...(pct === undefined ? {} : { pct }),
         label: entry.state.kind === 'queued'
-          ? 'Waiting'
-          : pct === undefined ? 'Uploading…' : `Uploading… ${pct}%`,
+          ? finderText('waiting', 'Waiting')
+          : pct === undefined ? finderText('uploading', 'Uploading…') : finderText('uploadingPercent', 'Uploading… {{percent}}%', { percent: pct }),
       },
     }
   })
@@ -315,12 +319,12 @@ export const useUploadQueue = ({ driver, onNotice }: UseUploadQueueInput): Uploa
         setEntries((prev) => prev.map((row) => (
           row.id === entry.id ? { ...row, targetParentPageId: parentPageId } : row
         )))
-      } catch (error) {
+      } catch {
         running.current.delete(entry.id)
         patch(entry.id, {
           code: 'REFUSED',
           kind: 'failed',
-          message: error instanceof Error ? error.message : 'Folder could not be created',
+          message: finderText('folderCreateFailed', 'Folder could not be created'),
         })
         return
       }
@@ -394,9 +398,16 @@ export const useUploadQueue = ({ driver, onNotice }: UseUploadQueueInput): Uploa
     // Said first and always: a browser that cannot read a dropped folder has
     // already thrown those entries away, and so has the heuristic that cannot
     // tell an empty file from one.
-    if (drop.directoriesUnsupported) noticeRef.current(DIRECTORIES_UNSUPPORTED_COPY)
+    if (drop.directoriesUnsupported) {
+      noticeRef.current(finderText('directoriesUnsupported', 'This browser cannot upload folders. Choose files inside the folder instead.'))
+    }
     if (drop.refusal) {
-      noticeRef.current(drop.refusal.message)
+      noticeRef.current(finderText(
+        drop.refusal.code === 'too_large' ? 'dropTooLarge' : 'dropTooMany',
+        drop.refusal.code === 'too_large'
+          ? 'That is over 5 GB. Choose fewer files.'
+          : 'That is over 500 files. Choose a smaller selection.',
+      ))
       return
     }
     if (drop.entries.length === 0) return

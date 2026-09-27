@@ -12,8 +12,8 @@ test('New agent offers prompt-first and manual modes through the shared tab bar'
     '../src/components/features/agents/designer/AgentCreationModeTabs.tsx',
   )
 
-  assert.match(modes, /label: 'Create'/)
-  assert.match(modes, /label: 'Configure'/)
+  assert.match(modes, /label: t\('designer\.mode\.create'\)/)
+  assert.match(modes, /label: t\('designer\.mode\.configure'\)/)
   assert.match(modes, /<TabBar/)
   assert.match(modes, /idPrefix="agent-creation-mode"/)
   // The mode is the flow's one strip, in the URL.
@@ -51,6 +51,6 @@ test('Configure is the agent page’s own fields, so a new agent opens on the ta
 test('the prompt-first tab explains that Configure reviews the inferred draft', () => {
   const chat = readSource('../src/components/features/agents/designer/DesignerChat.tsx')
 
-  assert.match(chat, /Tell me what you want the agent to do and I’ll build the draft for you\./)
-  assert.match(chat, /fine-tune everything in Configure before creating it/)
+  assert.match(chat, /t\('designer\.chat\.guidedIntro'\)/)
+  assert.match(chat, /t\('designer\.chat\.configureDetails'\)/)
 })

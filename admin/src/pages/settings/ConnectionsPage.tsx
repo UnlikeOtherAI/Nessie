@@ -1,5 +1,6 @@
 import type { AccountRecord } from '@nessie/schemas'
 import { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
 import { AccountsList } from '../../components/features/accounts/AccountsList'
@@ -19,7 +20,6 @@ import { useTabParam } from '../../navigation/useTabParam'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import {
   CONNECTION_TABS,
-  CONNECTION_TAB_META,
   DEFAULT_CONNECTION_TAB,
   type ConnectionTab,
 } from './connections/connection-tabs'
@@ -41,6 +41,15 @@ const PURPOSE_OF_TAB: Record<ConnectionTab, AccountRecord['purpose']> = {
   tickets: 'tickets',
 }
 
+const TAB_COPY: Record<ConnectionTab, { description: string; label: string }> = {
+  ai: { description: 'inferenceDescription', label: 'inferenceTab' },
+  apps: { description: 'appsDescription', label: 'appsTab' },
+  browsers: { description: 'browsersDescription', label: 'browsersTab' },
+  chat: { description: 'chatDescription', label: 'chatTab' },
+  mail: { description: 'emailDescription', label: 'emailTab' },
+  tickets: { description: 'ticketsDescription', label: 'toolsTab' },
+}
+
 /**
  * Connected accounts — every login a person holds at another service, in one
  * list with one status vocabulary (`GET /api/accounts?scope=me`), grouped into
@@ -58,6 +67,8 @@ const PURPOSE_OF_TAB: Record<ConnectionTab, AccountRecord['purpose']> = {
  * yourself from the catalogue.
  */
 export const ConnectionsPage = () => {
+  const { t } = useTranslation('settingsConnections')
+  const { t: settingsT } = useTranslation('settings')
   const { me } = useAuthSession()
   const accounts = useAccounts('me')
   const start = useStartCommsConnection()
@@ -76,7 +87,7 @@ export const ConnectionsPage = () => {
       const result = await start.mutateAsync('slack')
       window.location.assign(result.authorizeUrl)
     } catch {
-      showNotice({ message: 'Slack could not start the connection. Try again.', tab: 'chat' })
+      showNotice({ message: t('page.slackConnectFailed'), tab: 'chat' })
     }
   }
 
@@ -101,7 +112,7 @@ export const ConnectionsPage = () => {
     ? [{
         disabled: start.isPending,
         id: 'connect-slack',
-        label: 'Connect Slack',
+        label: t('page.connectSlackAction'),
         onSelect: () => void connectSlack(),
         primary: true,
         priority: 100,
@@ -111,13 +122,13 @@ export const ConnectionsPage = () => {
           {
             id: 'connect-mailbox',
             kind: 'custom',
-            label: 'Connect mailbox',
+            label: t('page.connectMailboxAction'),
             pinned: true,
             priority: 100,
             render: () => (
               <MailboxConnectionForm
                 onConnected={() => showNotice({
-                  message: 'Connected. Choose which agents may use this mailbox: open it below.',
+                  message: t('page.mailboxConnectedNotice'),
                   tab: 'mail',
                 })}
                 scope="user"
@@ -126,7 +137,7 @@ export const ConnectionsPage = () => {
           },
           {
             id: 'connect-google-workspace',
-            label: 'Connect Calendar or Meet',
+            label: t('page.connectCalendarAction'),
             onSelect: () => setGoogleWorkspaceOpen(true),
             priority: 90,
           },
@@ -134,7 +145,7 @@ export const ConnectionsPage = () => {
       : []
 
   const list = (label: string, empty: string) => (
-    <QueryState errorLabel="Could not load your accounts." loadingLabel="Loading your accounts…" query={accounts}>
+    <QueryState errorLabel={t('page.accountListError')} loadingLabel={t('page.accountListLoading')} query={accounts}>
       {() => <AccountsList accounts={pageRows} empty={<EmptyState>{empty}</EmptyState>} label={label} />}
     </QueryState>
   )
@@ -142,12 +153,12 @@ export const ConnectionsPage = () => {
   return (
     <SettingsPanel
       actions={actions}
-      eyebrow="Your settings"
+      eyebrow={settingsT('security.yourSettings')}
       footer={rows.length > 0 && (tab === 'mail' || tab === 'chat' || tab === 'apps') ? (
         <PaginationFooter
           canNext={page < totalPages - 1}
           canPrevious={page > 0}
-          label={`${rangeStart}–${rangeEnd} of ${rows.length}`}
+          label={t('page.rangeLabel', { start: rangeStart, end: rangeEnd, total: rows.length })}
           onPageChange={setRequestedPage}
           onPageSizeChange={(next) => {
             setPageSize(next)
@@ -158,11 +169,11 @@ export const ConnectionsPage = () => {
           pageSize={pageSize}
         />
       ) : null}
-      subtitle={<p className="max-w-3xl text-sm text-[color:var(--tx3)]">{CONNECTION_TAB_META[tab].description}</p>}
+      subtitle={<p className="max-w-3xl text-sm text-[color:var(--tx3)]">{t(`page.${TAB_COPY[tab].description}`)}</p>}
       tabs={(
         <TabBar
-          ariaLabel="Connected account sections"
-          items={CONNECTION_TABS.map((value) => ({ label: CONNECTION_TAB_META[value].label, value }))}
+          ariaLabel={t('page.sectionsLabel')}
+          items={CONNECTION_TABS.map((value) => ({ label: t(`page.${TAB_COPY[value].label}`), value }))}
           onChange={(next) => {
             setTab(next)
             setRequestedPage(0)
@@ -170,7 +181,7 @@ export const ConnectionsPage = () => {
           value={tab}
         />
       )}
-      title="Connected accounts"
+      title={t('page.title')}
     >
       <div className="flex flex-col gap-4">
         {notice && (notice.tab === null || notice.tab === tab) ? (
@@ -179,16 +190,15 @@ export const ConnectionsPage = () => {
 
         {tab === 'mail' ? (
           <>
-            {list('Your mail and calendar accounts', 'No mail or calendar account connected yet.')}
+            {list(t('page.mailAccountsLabel'), t('page.emailEmpty'))}
             <p className="max-w-3xl text-sm text-[color:var(--tx2)]">
-              Calendar and Meet are granted per permission. Connecting one does not give Nessie
-              access to your mail.
+              {t('page.calendarDescriptionBody')}
             </p>
           </>
         ) : null}
 
         {tab === 'chat'
-          ? list('Your chat accounts', 'No Slack account connected. Connect Slack to let your Chief of Staff work across your messages.')
+          ? list(t('page.chatAccountsLabel'), t('page.slackEmpty'))
           : null}
 
         {tab === 'tickets' ? <ProjectToolConnections accounts={rows} loading={accounts.isLoading} /> : null}
@@ -200,7 +210,7 @@ export const ConnectionsPage = () => {
         {tab === 'browsers' ? (
           <>
             {accounts.isLoading || accounts.isError || rows.length > 0
-              ? list('Your cloud browser account', '')
+              ? list(t('page.browserAccountLabel'), '')
               : <CloudBrowserPanel scope="user" teamId={me?.context.teamId ?? null} />}
             <MyBrowserLoginsPanel />
           </>
@@ -215,10 +225,10 @@ export const ConnectionsPage = () => {
 
         {tab === 'apps' ? (
           <>
-            {list('Your app connections', 'No app connected for you yet.')}
+            {list(t('page.appsAccountLabel'), t('page.appsEmpty'))}
             <p className="text-sm text-[color:var(--tx2)]">
-              <Link className="text-[color:var(--lnk)] hover:underline" to="/admin/apps">Browse apps</Link>
-              {' '}to connect one for yourself, a project or the whole company.
+              <Link className="text-[color:var(--lnk)] hover:underline" to="/admin/apps">{t('page.browseApps')}</Link>
+              {' '}{t('page.browseAppsText')}
             </p>
           </>
         ) : null}

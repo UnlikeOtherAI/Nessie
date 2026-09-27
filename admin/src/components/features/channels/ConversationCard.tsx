@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { readConversationRef } from '@nessie/schemas'
 
 import { useConversation } from '../../../facades/threads/hooks'
@@ -9,6 +10,7 @@ import { SkeletonBlock } from '../../primitives/Skeleton'
 import { UnreadBadge } from '../../primitives/UnreadBadge'
 import { AgentAvatar } from '../../shared/AgentAvatar'
 import {
+  conversationDisplayTitle,
   conversationRoomLabel,
   formatConversationTime,
 } from '../agents/conversations/conversation-presentation'
@@ -45,6 +47,7 @@ export const ConversationCard = ({
 }
 
 const ResolvedConversationCard = ({ threadId }: { threadId: string }) => {
+  const { t } = useTranslation('agentConversations')
   const { token } = useAuthSession()
   // The cadence follows the newest answer: watch a run closely, let a finished
   // conversation settle to the rail's slower beat.
@@ -82,7 +85,7 @@ const ResolvedConversationCard = ({ threadId }: { threadId: string }) => {
           color: 'var(--text-muted)',
         }}
       >
-        {notVisible ? 'A conversation you can’t see.' : 'Couldn’t load this conversation'}
+        {notVisible ? t('card.hidden', { ns: 'agentConversations' }) : t('card.loadFailed', { ns: 'agentConversations' })}
       </div>
     )
   }
@@ -99,7 +102,7 @@ const ResolvedConversationCard = ({ threadId }: { threadId: string }) => {
         <span className="flex items-center gap-2">
           <AgentAvatar agentId={record.agentId} size="xs" token={token} />
           <span className="min-w-0 flex-1 truncate font-semibold text-[color:var(--tx)]">
-            {record.title}
+            {conversationDisplayTitle(record)}
           </span>
           <Pill tone={status.tone} uppercase={false}>
             <span className="flex items-center gap-1">
@@ -125,7 +128,7 @@ const ResolvedConversationCard = ({ threadId }: { threadId: string }) => {
           {age ? <span>{age}</span> : null}
           <UnreadBadge value={record.unreadCount} />
           <span className="ml-auto flex-shrink-0 font-semibold text-[color:var(--accent)]">
-            Open →
+            {t('card.open', { ns: 'agentConversations' })}
           </span>
         </span>
       </Link>

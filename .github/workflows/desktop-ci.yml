@@ -297,11 +297,14 @@ jobs:
         if: steps.scope.outputs.windows_native == '1'
         shell: pwsh
         run: |
-          $package = Get-ChildItem desktop/src-tauri/target/release/bundle/msi -Filter '*.msi' |
-            Select-Object -First 1
-          if (-not $package) { throw 'Tauri did not produce a Windows MSI' }
-          wix msi validate $package.FullName
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $cultures = @('en-US', 'cs-CZ', 'de-DE', 'fr-FR', 'it-IT', 'es-ES')
+          $packages = Get-ChildItem desktop/src-tauri/target/release/bundle/msi -Filter 'Nessie_*.msi'
+          foreach ($culture in $cultures) {
+            $package = $packages | Where-Object { $_.Name -match "_$culture\.msi$" } | Select-Object -First 1
+            if (-not $package) { throw "Tauri did not produce the Windows MSI for $culture" }
+            wix msi validate $package.FullName
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
 
       - name: Build unsigned Windows executor MSI
         if: steps.scope.outputs.windows_native == '1'

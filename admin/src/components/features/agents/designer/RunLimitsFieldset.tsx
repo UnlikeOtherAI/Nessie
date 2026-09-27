@@ -1,4 +1,5 @@
 import type { RunLimitsField, RunLimitsFormState } from '../../../../facades/designer/run-limits'
+import { useTranslation } from 'react-i18next'
 import { FormField } from '../../../shared/FormField'
 import { Input } from '../../../shared/FormControls'
 
@@ -13,44 +14,34 @@ type RunLimitField = {
 }
 
 // The two a person thinks in: how long a task may take and what it may cost.
-const PLAIN_LIMITS: RunLimitField[] = [
+const PLAIN_LIMITS: Array<Omit<RunLimitField, 'hint' | 'label' | 'placeholder'> & { copyKey: string }> = [
   {
-    hint: 'A task still running after this many minutes is stopped.',
+    copyKey: 'maxDurationMinutes',
     key: 'maxDurationMinutes',
-    label: 'Stop a task after (minutes)',
-    placeholder: 'No limit',
     step: 'any',
   },
   {
-    hint: 'A task is stopped once its estimated cost reaches this many dollars.',
+    copyKey: 'cost',
     key: 'maxCostDollars',
-    label: 'Stop a task after (dollars of estimated cost)',
-    placeholder: 'No limit',
     step: 'any',
   },
 ]
 
 // The ones that need the model's own vocabulary, kept behind a fold.
-const TECHNICAL_LIMITS: RunLimitField[] = [
+const TECHNICAL_LIMITS: Array<Omit<RunLimitField, 'hint' | 'label' | 'placeholder'> & { copyKey: string }> = [
   {
-    hint: 'Words and pieces of words the model may read and write in one task.',
+    copyKey: 'maxTokens',
     key: 'maxTokens',
-    label: 'Tokens',
-    placeholder: 'No limit',
     step: '1',
   },
   {
-    hint: 'Times one task may use a tool.',
+    copyKey: 'maxToolCalls',
     key: 'maxToolCalls',
-    label: 'Tool uses',
-    placeholder: 'No limit',
     step: '1',
   },
   {
-    hint: 'Think-and-act cycles before the task stops.',
+    copyKey: 'maxIterations',
     key: 'maxIterations',
-    label: 'Reasoning steps',
-    placeholder: 'No limit',
     step: '1',
   },
 ]
@@ -71,7 +62,7 @@ const LimitInput = ({
   onChange,
   value,
 }: {
-  field: RunLimitField
+  field: RunLimitField & { placeholder: string }
   onChange: RunLimitsFieldsetProps['onChange']
   value: RunLimitsFormState
 }) => (
@@ -104,9 +95,21 @@ export const RunLimitsFieldset = ({
   onChange,
   value,
 }: RunLimitsFieldsetProps) => {
+  const { t } = useTranslation('agents')
+  const localize = (fields: typeof PLAIN_LIMITS) => fields.map((field) => {
+    const fieldCopy = field.copyKey === 'cost'
+      ? {
+          label: t('designer.runLimits.pageLimits.cost.label'),
+          hint: t('designer.runLimits.pageLimits.cost.hint'),
+        }
+      : t(`designer.runLimits.fields.${field.copyKey}`, { returnObjects: true }) as { label: string; hint: string }
+    return { ...field, ...fieldCopy, placeholder: t('designer.runLimits.noLimit') }
+  })
+  const plainLimits = localize(PLAIN_LIMITS)
+  const technicalLimits = localize(TECHNICAL_LIMITS)
   // A limit already set behind the fold opens it, so nothing that governs the
   // agent is hidden from the person reading its settings.
-  const technicalSet = TECHNICAL_LIMITS.some((field) => (value[field.key] ?? '').trim() !== '')
+  const technicalSet = technicalLimits.some((field) => (value[field.key] ?? '').trim() !== '')
   return (
     <fieldset
       className="grid gap-1.5 border-0 p-0"
@@ -114,21 +117,20 @@ export const RunLimitsFieldset = ({
       disabled={disabled}
     >
       <legend className="text-xs font-semibold uppercase tracking-[0.16em] text-[color:var(--tx3)]">
-        Run limits
+        {t('designer.runLimits.title')}
       </legend>
       <p className="text-xs text-[color:var(--tx3)]">
-        Optional. Leave a field blank for no limit of this agent’s own — the
-        organisation’s limits still apply.
+        {t('designer.runLimits.pageLimits.description')}
       </p>
       <div className="grid gap-3 sm:grid-cols-2">
-        {PLAIN_LIMITS.map((field) => (
+        {plainLimits.map((field) => (
           <LimitInput field={field} key={field.key} onChange={onChange} value={value} />
         ))}
       </div>
       <details className="mt-1" open={technicalSet}>
-        <summary className="cursor-pointer text-xs text-[color:var(--tx3)]">More limits</summary>
+        <summary className="cursor-pointer text-xs text-[color:var(--tx3)]">{t('designer.runLimits.pageLimits.more')}</summary>
         <div className="mt-2 grid gap-3 sm:grid-cols-3">
-          {TECHNICAL_LIMITS.map((field) => (
+          {technicalLimits.map((field) => (
             <LimitInput field={field} key={field.key} onChange={onChange} value={value} />
           ))}
         </div>

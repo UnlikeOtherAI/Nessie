@@ -1,6 +1,7 @@
 import type { AppSummaryRecord } from '@nessie/schemas'
 import { APP_CATEGORY_LABELS } from '@nessie/schemas'
 import { appCardMeta } from './app-card-presentation'
+import { appText } from '../../../i18n/apps'
 
 /**
  * Presentation for search results. **The server decides what matches and in
@@ -72,20 +73,20 @@ export const searchProvenance = (
   tier: AppSearchTier,
   query: string,
 ): string | null => {
-  if (tier === 'alias') return `Also known as "${query}"`
-  if (tier === 'tag') return `Matches "${query}" in tags`
+  if (tier === 'alias') return appText('catalogue.alsoKnownAs', { query })
+  if (tier === 'tag') return appText('catalogue.matchesTags', { query })
   if (tier === 'provider') {
     // The publisher is on the card only while there is no capability count to
     // print instead, so the hint is needed exactly when the meta line is taken.
     const meta = appCardMeta(app)
-    return meta !== null && meta.startsWith('By ')
+    return meta !== null && app.toolCount === null && Boolean(app.vendor)
       ? null
-      : `Matches "${query}" in the publisher name`
+      : appText('catalogue.matchesPublisher', { query })
   }
   // `other` covers a stemmed word in the long description and a fuzzy name
   // match ("githb" → GitHub). Saying nothing would leave a card highlighted
   // nowhere, which reads as a wrong result rather than a lenient one.
-  if (tier === 'other') return `Close match for "${query}"`
+  if (tier === 'other') return appText('catalogue.closeMatch', { query })
   return null
 }
 
@@ -115,7 +116,7 @@ export const describeSearchResults = (
 }
 
 export const searchResultsLabel = (count: number, query: string): string =>
-  `${count} ${count === 1 ? 'result' : 'results'} for "${query.trim()}"`
+  appText('catalogue.searchResults', { count, query: query.trim() })
 
 // ─── Highlighting ───────────────────────────────────────────────────────────
 

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import type { FormEvent, RefObject } from 'react'
 
@@ -50,7 +51,9 @@ const ProviderRow = ({
   label: string
   onClick: () => void
   unavailable?: boolean
-}) => (
+}) => {
+  const { t } = useTranslation('mailConnections')
+  return (
   <button
     className={[
       'flex w-full items-center gap-3 border-b border-[color:var(--sep)] px-1 py-3 text-left',
@@ -72,10 +75,11 @@ const ProviderRow = ({
     </span>
     <span className="font-medium text-[color:var(--tx)]">{label}</span>
     {unavailable ? (
-      <span className="ml-auto text-xs text-[color:var(--tx3)]">Not set up on this server</span>
+      <span className="ml-auto text-xs text-[color:var(--tx3)]">{t('setup.notConfigured')}</span>
     ) : null}
   </button>
-)
+  )
+}
 
 export const MailboxAddressStart = ({
   address,
@@ -95,9 +99,11 @@ export const MailboxAddressStart = ({
   pending,
   providerAvailability,
   technicalDetails,
-}: MailboxAddressStartProps) => (
+}: MailboxAddressStartProps) => {
+  const { t } = useTranslation('mailConnections')
+  return (
   <form className="grid gap-5" onSubmit={onContinue}>
-    <p className="text-center text-sm text-[color:var(--tx2)]">Enter your email address</p>
+    <p className="text-center text-sm text-[color:var(--tx2)]">{t('setup.emailPrompt')}</p>
 
     <div className="grid gap-2">
       <input
@@ -112,9 +118,9 @@ export const MailboxAddressStart = ({
         value={address}
       />
       {discovery && isHighConfidenceDiscovery(discovery) ? (
-        <p className="text-sm text-[color:var(--tx2)]">{discovery.ui.providerName} detected</p>
+        <p className="text-sm text-[color:var(--tx2)]">{t('setup.providerDetected', { provider: discovery.ui.providerName })}</p>
       ) : isDiscovering ? (
-        <p className="text-sm text-[color:var(--tx3)]">Looking up secure settings…</p>
+        <p className="text-sm text-[color:var(--tx3)]">{t('setup.lookingUp')}</p>
       ) : null}
     </div>
 
@@ -124,18 +130,18 @@ export const MailboxAddressStart = ({
         disabled={!isUsableEmailAddress(address) || pending}
         type="submit"
       >
-        {pending ? 'Finding secure settings…' : 'Continue'}
+        {pending ? t('setup.finding') : t('setup.continue')}
       </button>
     </div>
 
     <div aria-hidden="true" className="flex items-center gap-3 text-xs text-[color:var(--tx3)]">
       <span className="h-px flex-1 bg-[color:var(--sep)]" />
-      <span>or</span>
+      <span>{t('setup.or')}</span>
       <span className="h-px flex-1 bg-[color:var(--sep)]" />
     </div>
 
     <div>
-      <p className="mb-1 text-sm text-[color:var(--tx2)]">Choose your provider</p>
+      <p className="mb-1 text-sm text-[color:var(--tx2)]">{t('setup.chooseProvider')}</p>
       <ProviderRow
         icon="google"
         label="Google"
@@ -149,13 +155,12 @@ export const MailboxAddressStart = ({
         unavailable={providerAvailability.microsoft === false}
       />
       <ProviderRow icon="icloud" label="iCloud" onClick={onICloud} />
-      <ProviderRow icon="generic" label="Other provider" onClick={onOtherProvider} />
+      <ProviderRow icon="generic" label={t('setup.otherProvider')} onClick={onOtherProvider} />
     </div>
 
     {helpOpen ? (
       <p className="text-sm text-[color:var(--tx2)]">
-        We look up secure settings first. If we cannot confirm them, you can enter your
-        mail server settings yourself.
+        {t('setup.helpText')}
       </p>
     ) : null}
     {notice ? (
@@ -169,11 +174,12 @@ export const MailboxAddressStart = ({
     ) : null}
     <div className="flex items-center justify-between gap-3">
       <button className="text-sm text-[color:var(--tx2)] underline" onClick={onHelp} type="button">
-        Help
+        {t('setup.help')}
       </button>
       <button className="admin-button admin-button-secondary" onClick={onCancel} type="button">
-        Cancel
+        {t('setup.cancel')}
       </button>
     </div>
   </form>
-)
+  )
+}

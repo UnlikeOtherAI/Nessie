@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
 import { draftKey, useDraft } from '../../../navigation/useDraft'
 import {
@@ -8,6 +9,7 @@ import {
 } from '../../../facades/messages/hooks'
 
 export const useChannelMessageActions = (threadId?: string) => {
+  const { t } = useTranslation('channels')
   const { mutate: addMessageReaction } = useAddMessageReaction(threadId)
   const { isPending: updatePending, mutateAsync: updateMessage } =
     useUpdateMessage(threadId)
@@ -99,14 +101,14 @@ export const useChannelMessageActions = (threadId?: string) => {
   const deleteConfirm: ReactNode = (
     <ConfirmDialog
       body={pendingDeleteRequiresConfirmation
-        ? 'Deleting this announcement cancels outstanding acknowledgements and reminders. This cannot be undone.'
-        : 'This cannot be undone.'}
-      confirmLabel="Delete"
+        ? t('overhaul.deleteAnnouncementConsequences')
+        : t('overhaul.cannotUndo')}
+      confirmLabel={t('overhaul.delete')}
       destructive
       onCancel={cancelDelete}
       onConfirm={performDelete}
       open={pendingDeleteId !== null}
-      title="Delete this message?"
+      title={t('child.messageDelete.title')}
     />
   )
 

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { CommsConnectionSummary } from '../../../lib/api-client'
 import { useAgents } from '../../../facades/agents/hooks'
 import { usePersonalAssistant } from '../../../facades/personal-assistant/hooks'
@@ -32,6 +33,7 @@ export const AddSendAuthorization = ({
   connection: CommsConnectionSummary
   existing: SendGrant[]
 }) => {
+  const { t } = useTranslation('settingsConnections')
   const agents = useAgents()
   // The Personal Assistant is system-managed and therefore absent from
   // `GET /api/agents` — and it is the agent most people want here, since it
@@ -74,7 +76,7 @@ export const AddSendAuthorization = ({
           onClick={() => setOpen(true)}
           type="button"
         >
-          Let an agent act without asking…
+          {t('send.add')}
         </button>
       </div>
     )
@@ -83,7 +85,7 @@ export const AddSendAuthorization = ({
   const save = () => {
     setError(null)
     if (!agentId) {
-      setError('Choose an agent.')
+      setError(t('send.chooseAgentError'))
       return
     }
     grant.mutate(
@@ -100,7 +102,7 @@ export const AddSendAuthorization = ({
           setAgentId('')
           setBoundary('')
         },
-        onError: () => setError('Could not save that. Please try again.'),
+        onError: () => setError(t('send.saveError')),
       },
     )
   }
@@ -111,13 +113,13 @@ export const AddSendAuthorization = ({
       data-testid="add-send-authorization-form"
     >
       <label className="block text-[11px] font-semibold text-[color:var(--tx3)]">
-        Agent
+        {t('send.agent')}
         <select
           className="mt-1 block w-full rounded border border-[color:var(--sep)] bg-[color:var(--overlay-weak)] px-2 py-1 text-xs text-[color:var(--tx)]"
           onChange={(event) => setAgentId(event.target.value)}
           value={agentId}
         >
-          <option value="">Choose an agent…</option>
+          <option value="">{t('send.chooseAgent')}</option>
           {choices.map((agent) => (
             <option key={agent.id} value={agent.id}>
               {agentSelectionLabel(agent.name, agent.visibility)}
@@ -128,7 +130,7 @@ export const AddSendAuthorization = ({
 
       <fieldset className="mt-3">
         <legend className="text-[11px] font-semibold text-[color:var(--tx3)]">
-          What it may do with {connection.externalUserId}
+          {t('send.allowedWith', { account: connection.externalUserId })}
         </legend>
         <label className="mt-1 flex items-start gap-2 text-xs text-[color:var(--tx)]">
           <input
@@ -139,9 +141,9 @@ export const AddSendAuthorization = ({
             type="radio"
           />
           <span>
-            Decide within a note I write
+            {t('send.judged')}
             <span className="block text-[11px] text-[color:var(--tx3)]">
-              It handles what you describe and checks with you on anything else.
+              {t('send.judgedDescription')}
             </span>
           </span>
         </label>
@@ -154,9 +156,9 @@ export const AddSendAuthorization = ({
             type="radio"
           />
           <span>
-            Act whenever I ask, without confirming
+            {t('send.always')}
             <span className="block text-[11px] text-[color:var(--tx3)]">
-              No approval prompts — including for calendar events with guests.
+              {t('send.alwaysDescription')}
             </span>
           </span>
         </label>
@@ -171,8 +173,7 @@ export const AddSendAuthorization = ({
       ) : null}
 
       <p className="mt-2 text-[11px] leading-4 text-[color:var(--tx3)]">
-        Either way this only applies when you ask — never to a schedule or an
-        automation — and never to an account other than this one.
+        {t('send.scopeNotice')}
       </p>
 
       {error ? (
@@ -190,7 +191,7 @@ export const AddSendAuthorization = ({
           onClick={save}
           type="button"
         >
-          Save
+          {t('send.save')}
         </button>
         <button
           className="admin-button admin-button-secondary"
@@ -198,7 +199,7 @@ export const AddSendAuthorization = ({
           onClick={() => setOpen(false)}
           type="button"
         >
-          Cancel
+          {t('send.cancel')}
         </button>
       </div>
     </div>

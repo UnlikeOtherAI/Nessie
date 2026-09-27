@@ -3,11 +3,13 @@ import {
   TicketQuietWakeMinutesSchema,
   TicketWaitingMachineHoursSchema,
 } from '@nessie/schemas'
+import { useTranslation } from 'react-i18next'
 
 import { useProjectBoards } from '../../../facades/boards/hooks'
 import type { AgentTriggerRecord } from '../../../lib/api-client'
 import type { KeyValueItem } from '../../shared/KeyValueList'
 import { TICKET_FOLLOW_KIND_OPTIONS } from './ticket-trigger-form'
+import { triggerText } from '../../../lib/trigger-text'
 import type { TriggerRegistryMaps } from './trigger-presentation'
 
 /**
@@ -20,37 +22,41 @@ export const useTicketTriggerFacts = (
   trigger: AgentTriggerRecord,
   registry: TriggerRegistryMaps,
 ): KeyValueItem[] => {
+  const { t } = useTranslation('triggers')
   const channel = trigger.targetChannelId ? registry.channelsById.get(trigger.targetChannelId) : undefined
   const isTicket = trigger.type === 'ticket_changed'
   const { data: boards = [] } = useProjectBoards(isTicket ? channel?.projectId : undefined)
   if (!isTicket) return []
   const parsed = TicketChangedStoredConfigSchema.safeParse(trigger.config)
-  if (!parsed.success) return [{ label: 'Board', value: 'This trigger’s configuration needs attention.' }]
+  if (!parsed.success) return [{ label: t('ticket.board'), value: t('ticket.facts.configNeedsAttention') }]
   const config = parsed.data
   const board = boards.find((candidate) => candidate.id === config.boardId)
-  const columnName = (id: string) => board?.columns.find((column) => column.id === id)?.name ?? 'a removed column'
+  const columnName = (id: string) => board?.columns.find((column) => column.id === id)?.name ?? t('ticket.facts.removedColumn')
   const pickup = config.pickup?.columnIds ?? []
   const ends = config.endOn.map((end) =>
-    'id' in end ? columnName(end.id) : end.category === 'todo' ? 'any To do column' : 'any Done column')
+    'id' in end ? columnName(end.id) : end.category === 'todo'
+      ? t('ticket.anyTodoColumn') : t('ticket.anyDoneColumn'))
   const follows = TICKET_FOLLOW_KIND_OPTIONS
     .filter(({ kind }) => config.follow.kinds.includes(kind))
-    .map(({ label }) => label.toLowerCase())
+    .map(({ kind }) => t(`ticket.followKinds.${kind}`).toLowerCase())
   return [
-    { label: 'Board', value: board?.name ?? '—' },
+    { label: t('ticket.board'), value: board?.name ?? t('ticket.facts.unavailableBoard') },
     {
-      label: 'Starts work',
+      label: t('ticket.facts.startsWork'),
       value: pickup.length > 0
-        ? `When a person moves a ticket into ${pickup.map(columnName).join(', ')}`
-          + (config.pickup?.assignOnPickup ? ', assigning it to the agent if nobody has it' : '')
-        : 'Never: this trigger only follows work',
+        ? t(config.pickup?.assignOnPickup ? 'ticket.facts.startsAndAssigns' : 'ticket.facts.starts', {
+            columns: pickup.map(columnName).join(', '),
+          })
+        : t('ticket.facts.neverStarts'),
     },
-    { label: 'Wakes on', value: follows.length > 0 ? follows.join(', ') : 'nothing' },
+    { label: t('ticket.facts.wakesOn'), value: follows.length > 0 ? follows.join(', ') : t('ticket.facts.nothing') },
     ...(config.follow.includeSourceEvents
-      ? [{ label: 'Connected board', value: 'Its own changes wake live work too, marked untrusted' }]
+      ? [{ label: t('ticket.facts.connectedBoard'), value: t('ticket.facts.connectedBoardWake') }]
       : []),
-    { label: 'Ends work', value: ends.length > 0 ? `When a ticket enters ${ends.join(', ')}` : 'Never' },
-    { label: 'Quiet wake', value: quietWakeFact(config.quietWakeMinutes) },
-    { label: 'Offline machine', value: waitingMachineFact(config.waitingMachineHours) },
+    { label: t('ticket.facts.endsWork'), value: ends.length > 0
+      ? t('ticket.facts.ends', { columns: ends.join(', ') }) : t('ticket.facts.never') },
+    { label: t('ticket.quietWakeTitle'), value: quietWakeFact(config.quietWakeMinutes) },
+    { label: t('ticket.facts.offlineMachine'), value: waitingMachineFact(config.waitingMachineHours) },
   ]
 }
 
@@ -58,7 +64,7 @@ export const useTicketTriggerFacts = (
 const waitingMachineFact = (stored: unknown): string => {
   const parsed = TicketWaitingMachineHoursSchema.safeParse(stored)
   const hours = parsed.success ? parsed.data : TicketWaitingMachineHoursSchema.parse(undefined)
-  return `Work waits ${hours} ${hours === 1 ? 'hour' : 'hours'} for its machine to reconnect, then moves to another`
+  return triggerText(hours === 1 ? 'ticket.facts.waitingOneHour' : 'ticket.facts.waitingHours', { count: hours })
 }
 
 /** The quiet wake as the page says it: when live work nothing else will wake is checked on. */
@@ -66,6 +72,6 @@ const quietWakeFact = (stored: unknown): string => {
   const parsed = TicketQuietWakeMinutesSchema.safeParse(stored)
   const minutes = parsed.success ? parsed.data : TicketQuietWakeMinutesSchema.parse(undefined)
   return minutes === null
-    ? 'Off'
-    : `After ${minutes} minutes with nothing scheduled — no reminder, no question waiting for an answer`
+    ? triggerText('ticket.facts.off')
+    : triggerText('ticket.facts.quietAfter', { count: minutes })
 }

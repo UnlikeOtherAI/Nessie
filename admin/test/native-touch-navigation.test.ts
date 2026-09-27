@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { catalogText } from './support/localization-assertions.js'
 import { projectSelectionClassName } from '../src/layouts/admin-shell/SidebarRow'
 
 const readSource = (relativePath: string): string =>
@@ -194,12 +195,13 @@ test('the native phone home chrome delegates team, history, account, and Channel
   assert.match(account, /__nessieToggleAccountMenu/)
   assert.match(account, /__nessieToggleFocusMode/)
   assert.match(accountPopover, /to="\/feedback"/)
-  assert.match(accountPopover, /<span>Send feedback<\/span>/)
+  assert.match(accountPopover, /t\('overhaul\.sendFeedback'\)/)
   assert.match(accountPopover, /to="\/settings"/)
   assert.doesNotMatch(account, /showFeedbackLink/)
   assert.match(account, /type: 'nessie:account'/)
   assert.match(account, /userPresence: selfPresence\?\.state \?\? 'offline'/)
   assert.match(account, /userFocusMode: focusModeEnabled/)
+  assert.match(account, /language,/)
   assert.match(phoneHeader, /accountFocusModeEnabled/)
   assert.match(phoneHeader, /NativeFocusModeButton/)
   assert.match(nativeApp, /onToggleFocusMode=\{nativeActions\.toggleFocusMode\}/)
@@ -230,9 +232,9 @@ test('the native phone home chrome delegates team, history, account, and Channel
   assert.match(creationMenu, /const AnimatedPressable = Animated\.createAnimatedComponent\(Pressable\)/)
   assert.match(creationMenu, /Animated\.timing\(progress,/)
   assert.match(creationMenu, /styles\.morphingMessageAction/)
-  assert.match(creationMenu, /Open creation menu/)
-  assert.match(phoneHeader, /accessibilityLabel="Back"/)
-  assert.match(phoneHeader, /accessibilityLabel="Forward"/)
+  assert.match(creationMenu, /copy\.creation\.openMenu/)
+  assert.match(phoneHeader, /accessibilityLabel=\{copy\.toolbar\.back\}/)
+  assert.match(phoneHeader, /accessibilityLabel=\{copy\.toolbar\.forward\}/)
   assert.match(phoneHeader, /onToolbarAction\('history'\)/)
   assert.match(phoneHeader, /landscape \? \(/)
   assert.match(phoneHeader, /getNativePhoneHeaderHeight\(landscape\)/)
@@ -252,9 +254,9 @@ test('the native phone home chrome delegates team, history, account, and Channel
   // pinned channels column.
   assert.match(phoneChrome, /<NativeCreationMenu/)
   assert.match(nativeApp, /<NativeCreationMenu/)
-  assert.match(phoneCreationOptions, /title: 'Project'/)
-  assert.match(phoneCreationOptions, /title: 'Channel'/)
-  assert.match(phoneCreationOptions, /title: 'Agent'/)
+  assert.match(phoneCreationOptions, /action: 'project'/)
+  assert.match(phoneCreationOptions, /action: 'channel'/)
+  assert.match(phoneCreationOptions, /action: 'agent'/)
   // The avatar is read once and posted on both the team message and the
   // legacy workspace one, so the source shape is a local, not an inline read.
   assert.match(teamSwitcher, /const avatarImageUrl = active\?\.avatarImageUrl \?\? null/)
@@ -292,10 +294,10 @@ test('the native phone home chrome delegates team, history, account, and Channel
   assert.match(nativeApp, /teamAvatarUrl=\{nativeTeamAvatarUrl\}/)
   assert.match(phoneHeader, /<NativeTeamAvatar/)
   assert.ok(
-    phoneHeader.indexOf('accessibilityLabel={`Switch team')
+    phoneHeader.indexOf('accessibilityLabel={`${copy.account.switchTeam}')
       < phoneHeader.indexOf('<NativePhoneToolbarControls')
       && phoneHeader.indexOf('<NativePhoneToolbarControls')
-        < phoneHeader.lastIndexOf('accessibilityLabel="Account menu"'),
+        < phoneHeader.lastIndexOf('accessibilityLabel={copy.account.menu}'),
   )
   assert.match(ipadTeam, /<NativeTeamAvatar/)
   assert.match(nativeTeamAvatar, /const useAvatarImageSource/)
@@ -317,7 +319,7 @@ test('the account menu is Availability, Status, Alerts, Your settings, Send feed
   const alerts = popover.indexOf('to="/alerts"')
   const settings = popover.indexOf('to="/settings"')
   const feedback = popover.indexOf('to="/feedback"')
-  const signOut = popover.indexOf('<span>Sign out</span>')
+  const signOut = popover.indexOf("t('overhaul.signOut')")
 
   assert.ok(availability >= 0 && availability < status)
   assert.ok(status < alerts)
@@ -346,7 +348,8 @@ test('the native Admin actions retain the cache-busting full refresh', () => {
   assert.match(adminNav, /isReactNativeWebView\(\) \? \(/)
   assert.match(adminNav, /onClick=\{requestNativeFullRefresh\}/)
   assert.doesNotMatch(adminNav, /DebugTokenButton/)
-  assert.match(adminNav, /Full refresh/)
+  assert.match(adminNav, /t\('adminNav\.fullRefresh'\)/)
+  assert.equal(catalogText('shell', 'adminNav.fullRefresh'), 'Full refresh')
   assert.match(nativeApp, /msg.type === 'nessie:full-refresh'/)
   assert.match(nativeApp, /bootRecovery\.fullRefreshWebView\(\)/)
   assert.match(bootRecovery, /setReloadPath\(currentPathRef.current\)/)

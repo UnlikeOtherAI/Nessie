@@ -154,10 +154,17 @@ jobs:
 
           if [ "$DESKTOP_CHANGED" = 1 ]; then
             stage '*-setup.exe' Nessie-Windows-Setup.exe
-            stage 'Nessie_*.msi' Nessie-Windows.msi
+            stage 'Nessie_*_en-US.msi' Nessie-Windows.msi
+            stage 'Nessie_*_cs-CZ.msi' Nessie-Windows-cs-CZ.msi
+            stage 'Nessie_*_de-DE.msi' Nessie-Windows-de-DE.msi
+            stage 'Nessie_*_fr-FR.msi' Nessie-Windows-fr-FR.msi
+            stage 'Nessie_*_it-IT.msi' Nessie-Windows-it-IT.msi
+            stage 'Nessie_*_es-ES.msi' Nessie-Windows-es-ES.msi
             publish desktop-edge 'Nessie Desktop' "$(jq -r .desktopVersion "$info")" \
-              '`Nessie-Windows-Setup.exe` installs Nessie for the signed-in person; `Nessie-Windows.msi` is the same app for deployment tooling.' \
-              Nessie-Windows-Setup.exe Nessie-Windows.msi
+              '`Nessie-Windows-Setup.exe` installs Nessie for the signed-in person. `Nessie-Windows.msi` is the en-US MSI; `Nessie-Windows-cs-CZ.msi`, `Nessie-Windows-de-DE.msi`, `Nessie-Windows-fr-FR.msi`, `Nessie-Windows-it-IT.msi`, and `Nessie-Windows-es-ES.msi` are localized deployment installers.' \
+              Nessie-Windows-Setup.exe Nessie-Windows.msi Nessie-Windows-cs-CZ.msi \
+              Nessie-Windows-de-DE.msi Nessie-Windows-fr-FR.msi Nessie-Windows-it-IT.msi \
+              Nessie-Windows-es-ES.msi
           fi
           if [ "$EXECUTOR_CHANGED" = 1 ]; then
             stage 'NessieExecutor_*_x64.msi' Nessie-Executor-Windows.msi

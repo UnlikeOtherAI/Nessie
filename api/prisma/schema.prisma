@@ -316,6 +316,17 @@ enum BoardStyle {
   scrum
 }
 
+enum BoardSystemNameKey {
+  main
+}
+
+enum BoardColumnSystemNameKey {
+  todo
+  in_progress
+  review
+  done
+}
+
 /// The resource boundary named by a cross-organisation share. A scope never
 /// changes after offer creation; changing it creates a new offer.
 enum ResourceShareScope {
@@ -1891,6 +1902,8 @@ model Board {
   projectId      String     @map("project_id") @db.Uuid
   organizationId String     @map("organization_id") @db.Uuid
   name           String
+  /// Stable identity for the built-in label, cleared when a person renames it.
+  systemNameKey  BoardSystemNameKey? @map("system_name_key")
   /// The board's glyph in the Projects sidebar: one emoji, or NULL for the
   /// shared board icon. Emoji only — no attachment, so a board decorates
   /// itself without promising a picture to upload and crop.
@@ -2128,6 +2141,8 @@ model BoardColumn {
   boardId        String         @map("board_id") @db.Uuid
   organizationId String         @map("organization_id") @db.Uuid
   name           String
+  /// Stable identity for the built-in label, cleared when a person renames it.
+  systemNameKey  BoardColumnSystemNameKey? @map("system_name_key")
   category       ColumnCategory
   position       Int
   /// BoardColumnStateBinding[] — [{ sourceId, externalStateId }]. The external

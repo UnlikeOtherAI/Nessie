@@ -1,5 +1,6 @@
 import { IntegrationUiCardSchema, type IntegrationUiCard } from '@nessie/schemas'
 import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { researchBriefPrefillState, researchConversationHref } from '../../../facades/deep-water/navigation'
 import { Pill, type PillTone } from '../../primitives/Pill'
 import { useResearchBriefDoorway } from '../deep-water/ResearchBriefHost'
@@ -28,16 +29,15 @@ const readIntegrationCards = (
   })
 }
 
-const productLabel = (slug: string | undefined): string => {
+const productLabel = (slug: string | undefined, integrationLabel: string): string => {
   if (slug === 'deep-water') return 'Deep Water'
   if (slug === 'deeptest') return 'DeepTest'
   if (slug === 'buildme') return 'buildme.live'
   if (slug === 'deepsignal') return 'DeepSignal'
-  return 'Integration'
+  return integrationLabel
 }
 
-const statusLabel = (status: IntegrationUiCard['status']): string =>
-  status.replace(/_/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase())
+const statusKey = (status: IntegrationUiCard['status']): string => `child.integrationStatus.${status}`
 
 const statusTone = (status: IntegrationUiCard['status']): PillTone =>
   status === 'completed'
@@ -123,14 +123,16 @@ const DeepWaterResearchBriefAction = ({
   )
 }
 
-const MessageUiCard = ({ card, place }: { card: IntegrationUiCard; place: MessagePlace }) => (
+const MessageUiCard = ({ card, place }: { card: IntegrationUiCard; place: MessagePlace }) => {
+  const { t } = useTranslation('channels')
+  return (
   <div className="rounded-lg border border-[var(--sep)] bg-[var(--panel)] p-3">
     <div className="flex flex-wrap items-center gap-2">
       <span className="text-[11px] font-semibold uppercase text-[var(--tx3)]">
-        {productLabel(card.productSlug)}
+        {productLabel(card.productSlug, t('child.integrationStatus.integration'))}
       </span>
       <Pill className="font-semibold" radius="chip" size="sm" tone={statusTone(card.status)} uppercase={false}>
-        {statusLabel(card.status)}
+        {t(statusKey(card.status))}
       </Pill>
     </div>
     <div className="mt-2 text-sm font-semibold text-[var(--tx)]">{card.title}</div>
@@ -177,7 +179,8 @@ const MessageUiCard = ({ card, place }: { card: IntegrationUiCard; place: Messag
       </div>
     ) : null}
   </div>
-)
+  )
+}
 
 export const MessageUiCards = ({
   metadata,

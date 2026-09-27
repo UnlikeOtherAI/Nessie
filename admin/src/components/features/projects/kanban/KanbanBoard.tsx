@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   DndContext,
   MeasuringStrategy,
@@ -22,6 +23,7 @@ import type { BoardView } from './board-view'
 import { ArchivedTaskCard, KanbanCard } from './KanbanCard'
 import { KanbanColumn } from './KanbanColumn'
 import { type BoardColumnView, CATEGORY_DOT } from './kanban-config'
+import { projectBoardColumnName } from '../board-name-presentation'
 
 // Columns fill the viewport but never shrink below this. The board fits as many
 // columns as will sit at >= MIN_COLUMN_PX (plus the gap between them) into one
@@ -97,6 +99,7 @@ export const KanbanBoard = ({
   onStartWork,
   view = 'cards',
 }: KanbanBoardProps) => {
+  const { t } = useTranslation('projects')
   const [isDraggingCard, setIsDraggingCard] = useState(false)
   // Card to pulse after it lands in a column from a drag.
   const [pulseId, setPulseId] = useState<string | null>(null)
@@ -120,13 +123,18 @@ export const KanbanBoard = ({
       archived: false,
       dot: CATEGORY_DOT[column.category],
       id: column.id,
-      name: column.name,
+      name: projectBoardColumnName(column, t),
     }))
     if (showArchived) {
-      drawn.push({ archived: true, dot: ARCHIVED_DOT, id: ARCHIVED_COLUMN_ID, name: 'Archived' })
+      drawn.push({
+        archived: true,
+        dot: ARCHIVED_DOT,
+        id: ARCHIVED_COLUMN_ID,
+        name: t('boardView.archivedColumn'),
+      })
     }
     return drawn
-  }, [columns, showArchived])
+  }, [columns, showArchived, t])
 
   // How many columns fit at >= MIN_COLUMN_PX, and how that splits into pages.
   const columnCount = Math.max(drawnColumns.length, 1)
@@ -367,11 +375,11 @@ export const KanbanBoard = ({
       >
         <div className="flex min-h-0 flex-1 flex-col">
           {paginated ? (
-            <div aria-label="Board pages" className="mb-2 flex shrink-0 items-center justify-center gap-2">
+            <div aria-label={t('board.pages')} className="mb-2 flex shrink-0 items-center justify-center gap-2">
               {Array.from({ length: pageCount }, (_, index) => (
                 <button
                   aria-current={index === page ? 'page' : undefined}
-                  aria-label={`Show page ${index + 1}`}
+                  aria-label={t('board.showPage', { page: index + 1 })}
                   className="flex h-11 w-11 items-center justify-center rounded-full"
                   key={index}
                   onClick={() => showPage(index)}
@@ -418,7 +426,7 @@ export const KanbanBoard = ({
                       >
                         {archived.length === 0 ? (
                           <div className="px-1 text-xs text-[color:var(--tx3)]">
-                            No cancelled or failed work.
+                            {t('board.noCancelledOrFailedWork')}
                           </div>
                         ) : (
                           archived.map((task) => (
@@ -457,7 +465,7 @@ export const KanbanBoard = ({
                         ) : drawn && canStartWorkIn(drawn) ? (
                           <ColumnWorkMenu
                             columnId={column.id}
-                            columnName={column.name}
+                            columnName={projectBoardColumnName(drawn, t)}
                             onStartWork={() => onStartWork?.(drawn)}
                           />
                         ) : undefined

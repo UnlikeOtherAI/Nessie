@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useSetToolRegistryStatus } from '../../../facades/tool-grants/hooks'
 import { FormError } from '../../shared/FormActions'
 
@@ -25,6 +26,7 @@ export const ToolReviewBar = ({
   reviewableCount,
   selectedIds,
 }: ToolReviewBarProps) => {
+  const { t } = useTranslation('workflowTools')
   const setStatus = useSetToolRegistryStatus()
 
   if (reviewableCount === 0) return null
@@ -44,15 +46,15 @@ export const ToolReviewBar = ({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-xs text-[color:var(--tx3)]">
           {selectedIds.length > 0
-            ? `${selectedIds.length} of ${reviewableCount} selected`
-            : `${reviewableCount} connector ${reviewableCount === 1 ? 'tool' : 'tools'} you can review`}
+            ? t('review.selectedCount', { selected: selectedIds.length, total: reviewableCount })
+            : t('review.availableCount', { count: reviewableCount })}
         </span>
         <button
           className="text-xs underline text-[color:var(--tx2)]"
           onClick={allShownSelected ? onClearSelection : onSelectAllShown}
           type="button"
         >
-          {allShownSelected ? 'Clear selection' : 'Select all shown'}
+          {allShownSelected ? t('review.clear') : t('review.selectAll')}
         </button>
       </div>
       <div className="flex flex-wrap gap-2">
@@ -62,7 +64,9 @@ export const ToolReviewBar = ({
           onClick={() => apply('active')}
           type="button"
         >
-          {setStatus.isPending ? 'Applying…' : `Approve selected${selectedIds.length ? ` (${selectedIds.length})` : ''}`}
+          {setStatus.isPending
+            ? t('review.applying')
+            : `${t('review.approveSelected')}${selectedIds.length ? ` (${selectedIds.length})` : ''}`}
         </button>
         <button
           className="admin-button"
@@ -70,16 +74,14 @@ export const ToolReviewBar = ({
           onClick={() => apply('disabled')}
           type="button"
         >
-          Disable selected
+          {t('review.disableSelected')}
         </button>
       </div>
       <p className="text-xs text-[color:var(--tx3)]">
-        Approving lets agents that are granted a tool call it. Review what each
-        one does first — a connector can expose destructive actions alongside
-        read-only ones.
+        {t('review.help')}
       </p>
       <FormError>
-        {setStatus.isError ? 'Could not update those tools. Try again.' : undefined}
+        {setStatus.isError ? t('review.batchError') : undefined}
       </FormError>
     </div>
   )
