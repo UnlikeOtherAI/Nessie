@@ -2,72 +2,6 @@ import AppKit
 import Combine
 import Foundation
 
-/// Each connection keeps its own key and policy beneath the product's state roots.
-enum ExecutorPaths {
-    static let stateDirectoryOverrideVariable = "NESSIE_EXECUTOR_MENUBAR_STATE_DIR"
-
-    static func stateDirectory(isDevelopmentBuild: Bool) -> String {
-        // A development build may be pointed at an already-paired state directory
-        // so the app can be driven against a local API. A release never reads
-        // this: the state directory of a shipped app is not a thing an
-        // environment variable gets to choose.
-        if isDevelopmentBuild,
-           let override = ProcessInfo.processInfo.environment[stateDirectoryOverrideVariable],
-           !override.isEmpty {
-            return (override as NSString).expandingTildeInPath
-        }
-        // Named after the product, never derived from the bundle identifier: an
-        // identifier is a packaging decision and changing one must not strand a
-        // person's pairing in a folder the new build never looks in.
-        let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        return support
-            .appendingPathComponent("Nessie Executor")
-            .appendingPathComponent("executor")
-            .path
-    }
-
-    static func discover(isDevelopmentBuild: Bool) -> Result<[String], ExecutorRefusal> {
-        let preferred = stateDirectory(isDevelopmentBuild: isDevelopmentBuild)
-        if isDevelopmentBuild,
-           ProcessInfo.processInfo.environment[stateDirectoryOverrideVariable]?.isEmpty == false {
-            let root = URL(fileURLWithPath: preferred).deletingLastPathComponent()
-                .appendingPathComponent("connections").path
-            return ExecutorStateDiscovery.resolve(preferredDirectory: preferred, legacyRoots: [root])
-        }
-        let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        return ExecutorStateDiscovery.resolve(preferredDirectory: preferred, legacyRoots: [
-            support.appendingPathComponent("Nessie Executor/connections").path,
-            support.appendingPathComponent("com.unlikeotherai.nessie.desktop/executors").path,
-            support.appendingPathComponent("com.unlikeotherai.nessie.executor.menubar/executors").path,
-            (NSHomeDirectory() as NSString).appendingPathComponent(".local/state/nessie-executor")
-        ])
-    }
-
-    /// The file `pair` writes. Its presence is the difference between "nobody
-    /// has paired this Mac" and "something is wrong with a pairing that exists",
-    /// and those two need different words. The file is never opened here.
-    static func hasPairingFile(_ directory: String) -> Bool {
-        FileManager.default.fileExists(
-            atPath: (directory as NSString).appendingPathComponent("executor-state.json")
-        )
-    }
-
-    static func newConnectionDirectory(isDevelopmentBuild: Bool) -> String {
-        let preferred = URL(fileURLWithPath: stateDirectory(isDevelopmentBuild: isDevelopmentBuild))
-        return preferred.deletingLastPathComponent()
-            .appendingPathComponent("connections").appendingPathComponent(UUID().uuidString).path
-    }
-
-    /// Owner-only, created before anything is written into it.
-    static func prepare(_ directory: String) throws {
-        try FileManager.default.createDirectory(
-            atPath: directory,
-            withIntermediateDirectories: true,
-            attributes: [.posixPermissions: 0o700]
-        )
-    }
-}
-
 @MainActor
 final class ExecutorController: ObservableObject {
     @Published private(set) var model = MenuModel(pairing: .unpaired, daemon: .stopped)
@@ -193,74 +127,6 @@ final class ExecutorController: ObservableObject {
         }
         if leaseBlocksStart(lease, daemonIsLive: { kill($0, 0) == 0 }) { return .stopping }
         return .stopped
-    }
-
-    // MARK: - Writing (always through the CLI)
-
-    private func perform(
-        _ invocation: ExecutorCLIInvocation,
-        fallbackRefusal: String,
-        onSuccess: @escaping @MainActor (String) -> Void
-    ) {
-        guard let runner else {
-            fail(PackagedRuntime.missingRefusal)
-            return
-        }
-        busy = true
-        work.async { [weak self] in
-            let result: Result<String, ExecutorRefusal>
-            do {
-                let completion = try runner.run(invocation)
-                result = completion.succeeded
-                    ? .success(completion.standardOutput)
-                    : .failure(ExecutorProcessRunner.refusal(from: completion, fallback: fallbackRefusal))
-            } catch {
-                result = .failure(ExecutorRefusal(fallbackRefusal))
-            }
-            Task { @MainActor [weak self] in
-                guard let self else { return }
-                self.busy = false
-                switch result {
-                case let .success(output):
-                    onSuccess(output)
-                case let .failure(refusal):
-                    self.fail(refusal.message)
-                }
-                self.refresh()
-            }
-        }
-    }
-
-    /// One local-policy proposal. Operations, workspace and permitted programs go
-    /// together on every call because that is what the CLI reads; each panel
-    /// re-states the two it is not editing exactly as `describe` reported them.
-    func proposePolicy(
-        operationKeys: [String]? = nil,
-        workspaceFolders: [ExecutorDescription.Folder]? = nil,
-        commandAllowlist: [String]? = nil
-    ) {
-        guard let description = model.description else {
-            fail("Pair this Mac with Nessie before changing its local policy.")
-            return
-        }
-        do {
-            let invocation = try ExecutorCLI.configure(
-                operationKeys: operationKeys ?? description.policy.operations,
-                workspaceFolders: workspaceFolders ?? description.reach.folders,
-                commandAllowlist: commandAllowlist ?? description.policy.permittedPrograms,
-                stateDirectory: stateDirectory
-            )
-            let wasRunning = model.daemon == .running
-            if wasRunning { stopDaemon() }
-            perform(
-                invocation,
-                fallbackRefusal: "The local executor policy was rejected. No command output was retained."
-            ) { [weak self] _ in
-                if wasRunning { self?.startDaemon() }
-            }
-        } catch {
-            fail("Nessie Executor could not prepare the local policy input.")
-        }
     }
 
     /// Every failure reaches a person through here, so there is one place that
@@ -389,29 +255,46 @@ final class ExecutorController: ObservableObject {
 
     /// Asks the daemon to stop and waits. It is never killed: a daemon with
     /// guests still tearing down is waited for and then refused, so a sandbox is
-    /// never abandoned half-torn-down.
+    /// never abandoned half-torn-down. Quitting uses this blocking form.
     @discardableResult
     func stopDaemon() -> Bool {
-        startAfterRefresh = false
-        guard let daemon else { return true }
-        if !daemon.process.isRunning {
-            self.daemon = nil
-            refresh()
-            return true
-        }
-        kill(daemon.process.processIdentifier, SIGTERM)
+        guard let process = beginStop() else { return true }
         let deadline = Date().addingTimeInterval(10)
-        while Date() < deadline {
-            if !daemon.process.isRunning {
-                self.daemon = nil
-                refresh()
-                return true
-            }
-            Thread.sleep(forTimeInterval: 0.05)
-        }
-        fail("The executor is still stopping. Nessie Executor will not force-kill a sandbox daemon.")
+        while process.isRunning, Date() < deadline { Thread.sleep(forTimeInterval: 0.05) }
+        return finishStop(process)
+    }
+
+    /// The same stop for the console, awaited without holding the main thread,
+    /// so the window stays usable while a saved setting restarts the connection.
+    func stopDaemonWithoutBlocking() async -> Bool {
+        guard let process = beginStop() else { return true }
+        let deadline = Date().addingTimeInterval(10)
+        while process.isRunning, Date() < deadline { try? await Task.sleep(nanoseconds: 50_000_000) }
+        return finishStop(process)
+    }
+
+    private func beginStop() -> Process? {
+        startAfterRefresh = false
+        guard let daemon else { return nil }
+        if daemon.process.isRunning { kill(daemon.process.processIdentifier, SIGTERM) }
+        return daemon.process
+    }
+
+    private func finishStop(_ process: Process) -> Bool {
         refresh()
-        return false
+        guard !process.isRunning else {
+            fail("The executor is still stopping. Nessie Executor will not force-kill a sandbox daemon.")
+            return false
+        }
+        daemon = nil
+        return true
+    }
+
+    /// A removed connection stops watching a directory that no longer exists.
+    func retire() {
+        refreshTimer?.invalidate()
+        refreshTimer = nil
+        pairing.shutdown()
     }
 
     /// Quitting stops the daemon. Closing the parent-liveness pipe would do it on

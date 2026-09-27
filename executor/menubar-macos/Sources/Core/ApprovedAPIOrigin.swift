@@ -127,6 +127,14 @@ public enum ApprovedAPIOrigin {
         return components.url ?? hostedNessieConsole
     }
 
+    /// Whether an origin is the hosted Nessie that the Nessie desktop app
+    /// shows. Only then may "Open Nessie" open the app instead of the browser:
+    /// the app always loads the hosted service, never a self-hosted one.
+    public static func isHostedNessie(_ origin: String) -> Bool {
+        guard let hosted = preset("nessie")?.apiBaseUrl else { return false }
+        return origin == "nessie" || origin == hosted
+    }
+
     /// Only ever reached by an origin this app already refused to pair with, so
     /// it points at the Nessie the first preset names. Force-unwrapped against a
     /// literal this file owns.
