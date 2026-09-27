@@ -15,7 +15,14 @@ export type AgentSessionHomeProps = {
 }
 
 /** The agent's home when no session has been selected. */
-export const AgentSessionHome = ({ agent, channelId, conversationsAt, busy, error, onStart }: AgentSessionHomeProps) => {
+export const AgentSessionHome = ({
+  agent,
+  channelId,
+  conversationsAt,
+  busy,
+  error,
+  onStart,
+}: AgentSessionHomeProps) => {
   const { t } = useTranslation('agentConversations')
   const { token } = useAuthSession()
   const suggestions = useAgentConversationSuggestions(agent.id, channelId)
