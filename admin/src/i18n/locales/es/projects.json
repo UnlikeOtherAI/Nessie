@@ -857,7 +857,9 @@
     "closeTicket": "Cerrar ticket",
     "ticketLoadFailed": "No se pudo cargar el ticket.",
     "ticketBoardUnavailable": "El tablero de este ticket todavía no está disponible.",
-    "project": "Proyecto"
+    "project": "Proyecto",
+    "archivedColumn": "Archivadas",
+    "switcherLabel": "Tableros"
   },
   "sourceHealth": {
     "notSynced": "aún no sincronizado",

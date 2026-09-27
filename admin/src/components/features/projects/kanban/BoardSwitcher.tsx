@@ -1,4 +1,5 @@
 import type { BoardRecord } from '../../../../facades/boards/hooks'
+import { useTranslation } from 'react-i18next'
 import { TabBar } from '../../../primitives/TabBar'
 
 type BoardSwitcherProps = {
@@ -23,10 +24,11 @@ type BoardSwitcherProps = {
  * with one board shows no strip: a single-choice selector names no decision.
  */
 export const BoardSwitcher = ({ boards, activeBoardId, onSelect }: BoardSwitcherProps) => {
+  const { t } = useTranslation('projects')
   if (boards.length < 2) return null
   return (
     <TabBar
-      ariaLabel="Boards"
+      ariaLabel={t('boardView.switcherLabel')}
       idPrefix="project-board"
       items={boards.map((board) => ({
         // The strip takes a plain string, so a board's emoji rides in front of

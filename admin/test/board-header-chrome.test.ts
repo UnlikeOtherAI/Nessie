@@ -104,7 +104,11 @@ test('the board opens on cards, with archived work not shown', () => {
 
 test('archived work is the last column, and nothing can be dropped in it', () => {
   // Appended after the real columns, so it is last and pages with them.
-  assert.match(kanban, /if \(showArchived\) \{\s*\n\s*drawn\.push\(\{ archived: true/)
+  assert.ok(kanban.indexOf('const drawnColumns') < kanban.indexOf('drawn.push({'))
+  assert.match(
+    kanban,
+    /if \(showArchived\) \{\s*drawn\.push\(\{[\s\S]*?archived: true,[\s\S]*?name: t\('boardView\.archivedColumn'\)/,
+  )
   assert.match(kanban, /droppable=\{false\}/)
   assert.match(kanban, /itemIds=\{\[\]\}/)
   // It is not one of `columns`, so no drag can resolve to it: the drop model
