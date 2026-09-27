@@ -271,6 +271,7 @@
   "editor": {
     "editDescription": "Configuración de {{type}}",
     "createDescription": "Elige qué activa a un agente o flujo de trabajo y cómo debe ejecutarse.",
+    "createDescriptionFor": "Elige qué activa a {{name}} y cómo debe ejecutarse.",
     "editTitle": "Editar activador",
     "createTitle": "Crear un activador",
     "description": "Descripción",
@@ -821,6 +822,8 @@
       "visibility": "solo es legible para {{audience}}"
     },
     "visibility": {
+      "team": "los miembros del equipo",
+      "channel": "los miembros del canal",
       "owner": "su propietario",
       "project": "los miembros del proyecto",
       "organization": "los miembros de la organización",

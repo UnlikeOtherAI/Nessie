@@ -90,6 +90,42 @@ export type DefaultTarget =
       workflowInstallationId: string
     }
 
+/** The types only an agent can hold: each wakes an agent in a project channel. */
+export const AGENT_ONLY_TRIGGER_TYPES: readonly AgentTriggerRecord['type'][] = ['ticket_changed', 'document_changed']
+
+/**
+ * Who a new trigger wakes when that is not the person's to choose: the agent
+ * or workflow the editor was opened from, or just the kind, when only one
+ * kind of target exists.
+ */
+export type TriggerTargetPin = {
+  agentId?: string
+  targetKind: TriggerTargetKind
+  workflowInstallationId?: string
+}
+
+/**
+ * The form with its pinned target applied. A draft stored under the same key
+ * before the pin held can name another target, and a workflow cannot hold an
+ * agent-only type; the same form comes back when nothing changes, so an
+ * effect keyed on it stays quiet.
+ */
+export const pinTriggerTarget = (form: TriggerFormState, pin?: TriggerTargetPin): TriggerFormState => {
+  if (!pin) return form
+  const agentId = pin.agentId ?? form.agentId
+  const workflowInstallationId = pin.workflowInstallationId ?? form.workflowInstallationId
+  const triggerType = pin.targetKind === 'workflow' && AGENT_ONLY_TRIGGER_TYPES.includes(form.triggerType)
+    ? 'manual'
+    : form.triggerType
+  if (
+    form.targetKind === pin.targetKind
+    && form.agentId === agentId
+    && form.workflowInstallationId === workflowInstallationId
+    && form.triggerType === triggerType
+  ) return form
+  return { ...form, agentId, targetKind: pin.targetKind, triggerType, workflowInstallationId }
+}
+
 /**
  * The channels a trigger of this type may target for this agent: every one it
  * is bound to, or for a ticket or document trigger only its live, ordinary,
