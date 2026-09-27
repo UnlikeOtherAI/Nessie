@@ -14,6 +14,7 @@ import type {
 
 import { KanbanCard } from '../../src/components/features/projects/kanban/KanbanCard'
 import { TaskDialog } from '../../src/components/features/projects/kanban/TaskDialog'
+import { initializeLocalization } from '../../src/i18n/i18n'
 import { LocalBackProvider, useLocalBackSnapshot } from '../../src/navigation/LocalBackContext'
 import { BoardSettingsPage } from '../../src/pages/project/BoardSettingsPage'
 import { AgentIdentityProvider } from '../../src/providers/AgentIdentityProvider'
@@ -508,6 +509,7 @@ const Scenario = () => {
   )
 }
 
+await initializeLocalization()
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={queryClient}>
     <AuthSessionProvider>

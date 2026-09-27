@@ -324,6 +324,7 @@
     "edit": "Upravit agenta",
     "instructions": "Pokyny",
     "noSystemPrompt": "Pro tohoto agenta zatím nejsou nakonfigurovány žádné systémové pokyny.",
+    "noCustomSystemPrompt": "Není nastaven žádný vlastní systémový pokyn.",
     "tools": "Nástroje",
     "toolsDescription": "Vše, k čemu má {{name}} při běhu přístup.",
     "open": "Otevřít agenta"

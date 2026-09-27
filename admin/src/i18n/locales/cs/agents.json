@@ -663,18 +663,15 @@
     "loadingMessages": "Načítání zpráv…"
   },
   "personalAssistant": {
-    "title": "Osobní asistent",
-    "systemManaged": "Spravováno systémem",
+    "title": "Osobní asistent"
+  },
+  "systemAgent": {
     "dmOnly": "Pouze přímé zprávy",
     "sharedSurface": "Sdílená plocha",
     "actsAsUser": "Jedná jako uživatel",
     "noDelegation": "Bez delegování",
-    "privateDmNotice": "Tato přímá konverzace je soukromá. Nastavení správce mohou ovlivnit chování, ale asistent stále jedná s vašimi oprávněními.",
-    "promptPreview": "Náhled systémového pokynu:",
-    "noCustomPrompt": "Není nastaven žádný vlastní systémový pokyn.",
-    "enabledTools": "Povolené nástroje:",
-    "noToolOverrides": "Nejsou povoleny žádné vlastní přepisy nástrojů.",
-    "configUpdated": "Konfigurace aktualizována:"
+    "personalAssistantNotice": "Tato přímá konverzace je soukromá. Nastavení správce mohou ovlivnit chování, ale asistent stále jedná s vašimi oprávněními.",
+    "globalAgentNotice": "Tato přímá konverzace je soukromá a agent v ní pracuje s vašimi oprávněními. Poskytuje ho Nessie, takže se mění jen s aktualizací Nessie."
   },
   "drawer": {
     "title": "Podrobnosti agenta {{name}}",

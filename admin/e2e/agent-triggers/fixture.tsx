@@ -372,8 +372,6 @@ const router = createMemoryRouter([
     : scenario === 'page' ? `/admin/automations/triggers/${TICKET_TRIGGER}` : '/admin/automations?tab=triggers'],
 })
 
-// The editor's copy is catalogued: without the admin's own start-up, every
-// label would render as its key.
 await initializeLocalization()
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={queryClient}>
