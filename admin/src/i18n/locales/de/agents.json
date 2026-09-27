@@ -663,6 +663,15 @@
       "waiting_input": "Wartet auf deine Eingabe",
       "error": "Fehler",
       "offline": "Offline"
+    },
+    "blueprints": {
+      "agentDesigner": "Agenten-Designer",
+      "dashboardDesigner": "Dashboard-Designer"
+    },
+    "roles": {
+      "personalAssistant": "Assistent",
+      "agentDesigner": "Agenten-Designer",
+      "dashboardDesigner": "Dashboard-Designer"
     }
   },
   "overhaul": {

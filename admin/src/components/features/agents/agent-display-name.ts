@@ -3,12 +3,28 @@ import type { AgentStatus } from '@nessie/schemas'
 import type { AgentRecord } from '../../../lib/api-client'
 
 /** Translate the fixed product blueprint name while preserving authored names. */
+export type AgentDisplayIdentity = Pick<AgentRecord, 'name'>
+  & Partial<Pick<AgentRecord, 'agentKind' | 'role' | 'systemManaged' | 'systemSlug'>>
+
 export const agentDisplayName = (
-  agent: Pick<AgentRecord, 'agentKind' | 'name' | 'systemManaged'>,
+  agent: AgentDisplayIdentity,
   t: TFunction<'agents'>,
-): string => agent.systemManaged && agent.agentKind === 'personal_assistant'
-  ? t('personalAssistant.title')
-  : agent.name
+): string => {
+  if (agent.systemManaged && agent.systemSlug === 'agent-designer') return t('identity.blueprints.agentDesigner')
+  if (agent.systemManaged && agent.systemSlug === 'dashboard-designer') return t('identity.blueprints.dashboardDesigner')
+  if (agent.systemManaged && agent.agentKind === 'personal_assistant') return t('personalAssistant.title')
+  return agent.name
+}
+
+export const agentDisplayRole = (
+  agent: AgentDisplayIdentity,
+  t: TFunction<'agents'>,
+): string => {
+  if (agent.systemManaged && agent.systemSlug === 'agent-designer') return t('identity.roles.agentDesigner')
+  if (agent.systemManaged && agent.systemSlug === 'dashboard-designer') return t('identity.roles.dashboardDesigner')
+  if (agent.systemManaged && agent.agentKind === 'personal_assistant') return t('identity.roles.personalAssistant')
+  return agent.role ?? ''
+}
 
 export const agentStatusLabel = (status: AgentStatus, t: TFunction<'agents'>): string =>
   t(`identity.status.${status}`)

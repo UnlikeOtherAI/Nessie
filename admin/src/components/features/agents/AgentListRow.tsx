@@ -10,7 +10,7 @@ import { AgentAvatar } from '../../shared/AgentAvatar'
 import { AgentVisibilityPill } from '../../shared/AgentVisibilityPill'
 import { AgentOwnerCell } from './AgentOwnerCell'
 import { AgentAvailability } from './AgentAvailability'
-import { agentDisplayName } from './agent-display-name'
+import { agentDisplayName, agentDisplayRole } from './agent-display-name'
 import { PrivateAgentHomeLink } from './PrivateAgentHomeLink'
 import { useCanDeleteAgent } from './agent-edit-authority'
 
@@ -40,6 +40,7 @@ export const AgentListRow = ({
 }: AgentListRowProps) => {
   const { t } = useTranslation('agents')
   const displayName = agentDisplayName(agent, t)
+  const displayRole = agentDisplayRole(agent, t)
   // The same answer the route resolves: never a system-managed agent, and never
   // somebody else's person-owned one unless this viewer administers the
   // organisation.
@@ -75,7 +76,7 @@ export const AgentListRow = ({
         <AgentVisibilityPill visibility={agent.visibility} />
       </div>
       <div className="truncate text-xs text-[color:var(--tx3)]">
-        {agent.role}
+        {displayRole}
       </div>
       <AgentAvailability
         agentId={agent.id}

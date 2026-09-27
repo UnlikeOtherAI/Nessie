@@ -36,6 +36,7 @@ export type SidebarAgentDm = {
   id: string
   agentId: string | null
   label: string
+  displayIdentity?: Pick<AgentRecord, 'agentKind' | 'systemManaged' | 'systemSlug'>
 }
 export type SidebarGroupDm = {
   dmChannelId: string

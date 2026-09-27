@@ -663,6 +663,15 @@
       "waiting_input": "Esperando tu respuesta",
       "error": "Error",
       "offline": "Desconectado"
+    },
+    "blueprints": {
+      "agentDesigner": "Diseñador de agentes",
+      "dashboardDesigner": "Diseñador de paneles"
+    },
+    "roles": {
+      "personalAssistant": "Asistente",
+      "agentDesigner": "Diseñador de agentes",
+      "dashboardDesigner": "Diseñador de paneles"
     }
   },
   "overhaul": {
