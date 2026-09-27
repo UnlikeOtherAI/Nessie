@@ -30,6 +30,8 @@ summary and points here; **this file is the rule**.
   `UOA_SIGN_IN_THEMES` in the API, which hand the hosted sign-in page concrete
   colours.
   `blckwhte` is the paper-white, near-black and grey built-in palette.
+  Its selected Knowledge tree row uses a stronger grey fill so it remains
+  visible against the white sidebar without an outline.
 - **The default theme is `nessie`** (`DEFAULT_THEME`, `theme-resolution.ts`):
   the icon's navy (`#0b172a`) for the top bar and rail, a lighter violet-leaning
   navy (`#232646`) for the sidebars, and a white work surface. The text tokens are global — the sidebar draws `--tx` on `--sb`
