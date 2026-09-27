@@ -10,6 +10,8 @@ import {
   useStartConnection,
   type BoardSourceProvider,
 } from '../../../facades/board-sources/hooks'
+import { useProjectBoards } from '../../../facades/boards/hooks'
+import { projectBoardName } from '../../../components/features/projects/board-name-presentation'
 import { Dialog } from '../../../components/shared/Dialog'
 import { EmptyState } from '../../../components/shared/EmptyState'
 import { FormError } from '../../../components/shared/FormActions'
@@ -51,6 +53,8 @@ export const ConnectSourceDialog = ({
   const startConnection = useStartConnection()
   const connectWithApiKey = useConnectWithApiKey()
   const createSource = useCreateProjectSource(projectId)
+  const { data: boards = [] } = useProjectBoards(projectId)
+  const [boardId, setBoardId] = useState('')
 
   const [connectionId, setConnectionId] = useState('')
   const [containerKey, setContainerKey] = useState('')
@@ -126,7 +130,7 @@ export const ConnectSourceDialog = ({
     if (!container) return
     setError(null)
     createSource.mutate(
-      { connectionId, container: container.container, name: container.label },
+      { boardId, connectionId, container: container.container, name: container.label },
       {
         onError: (cause) =>
           setError(formErrorMessage(cause, t('sourceSettings.attachError'))),
@@ -261,6 +265,12 @@ export const ConnectSourceDialog = ({
               </FormField>
             ) : null}
 
+            <FormField label={t('boardRemoval.destination')}>
+              <Select onChange={(event) => setBoardId(event.target.value)} value={boardId}>
+                <option value="">{t('boardRemoval.chooseBoard')}</option>
+                {boards.map((board) => <option key={board.id} value={board.id}>{projectBoardName(board, t)}</option>)}
+              </Select>
+            </FormField>
             <FormError>{error ?? undefined}</FormError>
 
             <div className="flex flex-wrap justify-end gap-2">
@@ -269,7 +279,7 @@ export const ConnectSourceDialog = ({
               </button>
               <button
                 className="admin-button admin-button-primary h-11"
-                disabled={!containerKey || createSource.isPending}
+                disabled={!boardId || !containerKey || createSource.isPending}
                 onClick={attach}
                 type="button"
               >

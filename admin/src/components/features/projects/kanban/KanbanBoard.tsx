@@ -55,6 +55,7 @@ type DrawnColumn = {
 }
 
 type KanbanBoardProps = {
+  readOnly?: boolean
   /** The board being drawn; its Done column archives its own tickets only. */
   boardId?: string
   columns: BoardColumnView[]
@@ -86,6 +87,7 @@ type KanbanBoardProps = {
 }
 
 export const KanbanBoard = ({
+  readOnly = false,
   boardId,
   columns,
   projectId,
@@ -348,6 +350,7 @@ export const KanbanBoard = ({
   }
 
   const cardProps = (task: BoardTaskRecord) => ({
+    readOnly,
     onOpen: (openedTask: TaskRecord) => onOpenTask({
       ...openedTask,
       columnId: task.columnId,
@@ -459,7 +462,8 @@ export const KanbanBoard = ({
                       count={ids.length}
                       dense={view === 'lines'}
                       dot={column.dot}
-                      headerAction={
+                      droppable={!readOnly}
+                      headerAction={readOnly ? undefined :
                         doneColumnIds.has(column.id) && projectId && boardId ? (
                           <ArchiveDoneMenu boardId={boardId} projectId={projectId} />
                         ) : drawn && canStartWorkIn(drawn) ? (

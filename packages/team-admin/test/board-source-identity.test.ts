@@ -427,6 +427,9 @@ runDatabaseTest('attaching a container matches the members it already names', as
   const prisma = new PrismaClient()
   const seeded = await seed(prisma)
   try {
+    await prisma.board.create({
+      data: { projectId: seeded.projectId, organizationId: seeded.organizationId, name: 'Home', isDefault: true, position: 0 },
+    })
     const attached = await createBoardSource(prisma, {
       projectId: seeded.projectId,
       organizationId: seeded.organizationId,

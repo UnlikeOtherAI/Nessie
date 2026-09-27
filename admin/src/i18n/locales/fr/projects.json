@@ -507,10 +507,10 @@
     "icon": "Icône",
     "isDefault": "Il s’agit du tableau par défaut du projet.",
     "makeDefault": "Définir par défaut",
-    "deleteDescription": "La suppression d’un tableau retire ses colonnes et les positions des cartes. Ses tickets retournent au tableau par défaut du projet.",
+    "deleteDescription": "Choisissez le devenir de ce tableau et de ses tâches.",
     "deleteBoard": "Supprimer le tableau",
     "minimumBoard": "Un projet doit comporter au moins un tableau.",
-    "deleteConfirmBody": "Ses colonnes et les positions des cartes seront supprimées. Ses tickets iront au tableau par défaut du projet.",
+    "deleteConfirmBody": "Confirmez-vous ? Toutes les tâches Nessie de ce tableau seront définitivement supprimées, y compris les tâches archivées et leurs commentaires. Cette action est irréversible. Les tâches des fournisseurs externes ne sont pas supprimées.",
     "deleteConfirmTitle": "Supprimer le tableau « {{name}} » ?",
     "columns": "Colonnes",
     "watchers": "Observateurs",
@@ -894,5 +894,26 @@
       "review": "À vérifier",
       "done": "Terminé"
     }
+  },
+  "boardRemoval": {
+    "description": "Choisissez le devenir de ce tableau et de ses tâches.",
+    "title": "Supprimer « {{name}} » ?",
+    "ticketChoice": "Que faire des tâches ?",
+    "delete": "Supprimer toutes les tâches",
+    "archive": "Archiver le tableau",
+    "move": "Déplacer vers un autre tableau",
+    "deleteHelp": "Supprimer définitivement le tableau et toutes ses tâches Nessie. Déconnecter ses sources. Les tâches dans Linear et chez les autres fournisseurs ne sont pas supprimées.",
+    "archiveHelp": "Conserver le tableau et ses tâches en lecture seule dans Paramètres du projet → Tableaux. Arrêter la synchronisation et le travail planifié du tableau.",
+    "moveHelp": "Déplacer toutes les tâches et sources connectées vers le tableau choisi, puis supprimer ce tableau. Les statuts des tâches sont conservés.",
+    "destination": "Tableau de destination",
+    "replacement": "Nouveau tableau par défaut",
+    "chooseBoard": "Choisir un tableau",
+    "continue": "Continuer",
+    "confirmTitle": "Supprimer « {{name}} » et toutes ses tâches ?",
+    "confirmBody": "Confirmez-vous ? Toutes les tâches Nessie de ce tableau seront définitivement supprimées, y compris les tâches archivées et leurs commentaires. Cette action est irréversible. Les tâches des fournisseurs externes ne sont pas supprimées.",
+    "boardStatus": "État du tableau",
+    "activeBoards": "Tableaux actifs",
+    "archivedBoards": "Tableaux archivés",
+    "archivedNotice": "Ce tableau est archivé. Ses tâches sont en lecture seule. Les mises à jour des sources et le travail planifié du tableau sont arrêtés."
   }
 }

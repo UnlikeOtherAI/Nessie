@@ -1914,6 +1914,7 @@ model Board {
   /// per project, enforced by the partial unique index
   /// `boards_one_default_per_project` (Prisma cannot express a partial index).
   isDefault      Boolean    @default(false) @map("is_default")
+  archivedAt     DateTime? @map("archived_at")
   position       Int
   /// BoardFilter (packages/schemas/src/boards.ts) — strict and closed:
   /// { sources: 'all' | 'native' | uuid[]; field?: { fieldId, optionIds[] } }.
@@ -1929,6 +1930,7 @@ model Board {
   watchers         BoardWatcher[]
   placements       TaskBoardPlacement[]
   tasks            Task[]
+  sources          BoardSource[]
   resourceShares   ResourceShare[]
   sharePublication BoardSharePublication?
   labels           TaskLabel[]
@@ -2267,6 +2269,7 @@ model BoardSourceOAuthState {
 /// GitHub repository or Projects v2 board — feeding one Nessie project.
 model BoardSource {
   id             String               @id @default(uuid()) @db.Uuid
+  boardId        String?              @map("board_id") @db.Uuid
   projectId      String               @map("project_id") @db.Uuid
   organizationId String               @map("organization_id") @db.Uuid
   connectionId   String               @map("connection_id") @db.Uuid
@@ -2318,6 +2321,7 @@ model BoardSource {
   createdAt       DateTime @default(now()) @map("created_at")
   updatedAt       DateTime @updatedAt @map("updated_at")
 
+  board        Board?                @relation(fields: [boardId], references: [id], onDelete: Cascade)
   project      Project               @relation(fields: [projectId], references: [id], onDelete: Cascade)
   organization Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   /// Restrict, not Cascade: removing a connection that sources still run under
@@ -2411,7 +2415,7 @@ model TaskLabel {
   project      Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
   // COMPOSITE on (boardId, projectId): a label's project is its board's project
   // by construction, not by the one writer remembering to check. The cascade
-  // is a backstop — deleteBoard re-homes a board's labels onto the default
+  // is a backstop — removeBoard re-homes labels onto the explicitly chosen
   // board before the row goes.
   board        Board           @relation(fields: [boardId, projectId], references: [id, projectId], onDelete: Cascade)
   source       BoardSource?    @relation(fields: [sourceId], references: [id], onDelete: SetNull)
@@ -5567,9 +5571,9 @@ model Task {
   projectId               String?                  @map("project_id") @db.Uuid
   /// The board this task lives on. A board owns its tasks: a project's boards
   /// no longer share one pool, so work created on "Dev" is not also on "Board".
-  /// `null` means the project's default board — that is what the seventeen
-  /// task-creating call sites (agent runs, triggers, mailbox, source sync)
-  /// produce, and it is where a deleted board's work returns to.
+  /// `null` means the project's default board — that is what the
+  /// board-unaware task writers (agent runs, triggers, mailbox)
+  /// produce. External sources pin their board; removal explicitly disposes of tickets.
   boardId                 String?                  @map("board_id") @db.Uuid
   iterationId             String?                  @map("iteration_id") @db.Uuid
   /// `{ "<taskFieldDefinitionId>": <value> }` — an absent key is no value.

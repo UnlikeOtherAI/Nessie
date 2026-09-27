@@ -1,0 +1,55 @@
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { KanbanBoard } from '../../../components/features/projects/kanban/KanbanBoard'
+import { TaskDescriptionField } from '../../../components/features/projects/kanban/TaskDescriptionField'
+import { TaskCommentsSection } from '../../../components/features/projects/kanban/TaskCommentsSection'
+import { TaskAttachmentsSection } from '../../../components/features/projects/kanban/TaskAttachmentsSection'
+import { TaskChecklistTab } from '../../../components/features/projects/kanban/TaskChecklistTab'
+import { Dialog } from '../../../components/shared/Dialog'
+import { QueryState } from '../../../components/shared/QueryState'
+import { useBoardTasks, type BoardRecord, type BoardTaskRecord } from '../../../facades/boards/hooks'
+import { BoardRemovalSection } from './BoardRemovalSection'
+
+/** The existing board renderer, frozen, reached from Settings → Archived boards. */
+export const ArchivedBoardSection = ({ board, boards, canModify, projectId }: {
+  board: BoardRecord
+  boards: BoardRecord[]
+  canModify: boolean
+  projectId: string
+}) => {
+  const { t } = useTranslation('projects')
+  const tasks = useBoardTasks(projectId, board.id)
+  const [selected, setSelected] = useState<BoardTaskRecord | null>(null)
+  return (
+    <>
+      <p className="text-sm text-[color:var(--tx2)]">{t('boardRemoval.archivedNotice')}</p>
+      <QueryState query={tasks} loadingLabel={t('board.loadingTasks')} errorLabel={t('board.tasksError')}>
+        {() => (
+          <div className="h-[65vh] min-h-80">
+            <KanbanBoard
+              boardId={board.id} columns={board.columns} projectId={projectId}
+              tasks={tasks.data?.tasks ?? []} showProject={false} projectNameById={{}}
+              onMoveTask={() => undefined} onOpenTask={setSelected} showArchived readOnly
+            />
+          </div>
+        )}
+      </QueryState>
+      {canModify ? <BoardRemovalSection board={board} boards={boards} projectId={projectId} /> : null}
+      <Dialog
+        open={Boolean(selected)} onClose={() => setSelected(null)} size="xl"
+        title={selected?.title ?? t('boardRemoval.archivedBoards')}
+      >
+        {selected ? <div className="grid gap-5">
+          {selected.purpose ? <p className="whitespace-pre-wrap text-sm">{selected.purpose}</p> : null}
+          <TaskDescriptionField canEdit={false} createMode={false} onChange={() => undefined} taskId={selected.id} value={selected.detail ?? ''} />
+          <TaskChecklistTab readOnly taskId={selected.id} />
+          <TaskAttachmentsSection canEdit={false} taskId={selected.id} />
+          <TaskCommentsSection
+            canComment={false} readOnly externalLink={selected.externalLink}
+            projectId={projectId} taskId={selected.id}
+          />
+        </div> : null}
+      </Dialog>
+    </>
+  )
+}

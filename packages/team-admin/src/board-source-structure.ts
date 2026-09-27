@@ -3,14 +3,17 @@ import { boardSourcePollingIntervalMs, type ContainerDescription } from '@nessie
 import {
   type BoardSourceDetailRecord,
   type BoardSourceFieldMapping,
+  type BoardSourceStateMapping,
   type BoardSourceProvider,
   type BoardSourceRecord,
-  type BoardSourceStateMapping,
   BoardSourceStateMappingsSchema,
   type BoardSourceWriteMode,
   parseProjectId,
   parseUserId,
 } from '@nessie/schemas'
+
+import { seedStateMapping, seedFieldMappings } from './board-source-mapping-defaults.js'
+export { seedStateMapping, seedFieldMappings } from './board-source-mapping-defaults.js'
 
 import { parseFieldMappings, parseStateMapping } from './board-source-apply.js'
 import {
@@ -32,7 +35,7 @@ import { listAccessibleProjectIds, type ProjectViewer } from './project-structur
  */
 
 export type BoardSourceError =
-  | { error: 'SOURCE_NOT_FOUND' }
+  | { error: 'SOURCE_NOT_FOUND' | 'BOARD_NOT_FOUND' }
   | { error: 'CONNECTION_NOT_FOUND' }
   | { error: 'CONNECTION_NOT_OWNED' }
   | { error: 'CONTAINER_ALREADY_ATTACHED' }
@@ -66,6 +69,7 @@ const pollingMinutes = (provider: BoardSourceProvider): number | null => {
 
 export const mapBoardSource = (source: SourceRow): BoardSourceRecord => ({
   id: source.id,
+  boardId: source.boardId,
   projectId: parseProjectId(source.projectId),
   connectionId: source.connectionId,
   provider: source.provider,
@@ -97,7 +101,11 @@ export const listBoardSources = async (
   sourceIds?: readonly string[],
 ): Promise<BoardSourceRecord[]> => {
   const sources = await prisma.boardSource.findMany({
-    where: { projectId, ...(sourceIds ? { id: { in: [...sourceIds] } } : {}) },
+    where: {
+      projectId,
+      OR: [{ boardId: null }, { board: { archivedAt: null } }],
+      ...(sourceIds ? { id: { in: [...sourceIds] } } : {}),
+    },
     include: sourceInclude,
     orderBy: { createdAt: 'asc' },
   })
@@ -163,6 +171,7 @@ export const getBoardSourceDetail = async (
 export const createBoardSource = async (
   prisma: PrismaClient,
   input: {
+    boardId?: string
     projectId: string
     organizationId: string
     connectionId: string
@@ -176,6 +185,14 @@ export const createBoardSource = async (
     fieldTargets: Record<string, string>
   },
 ): Promise<BoardSourceRecord | BoardSourceError> => {
+  const board = await prisma.board.findFirst({
+    where: {
+      projectId: input.projectId, organizationId: input.organizationId, archivedAt: null,
+      ...(input.boardId ? { id: input.boardId } : { isDefault: true }),
+    },
+    select: { id: true },
+  })
+  if (!board) return { error: 'BOARD_NOT_FOUND' }
   const connection = await prisma.boardSourceConnection.findFirst({
     where: { id: input.connectionId, organizationId: input.organizationId },
     select: { id: true, ownerUserId: true, provider: true, externalTenantId: true },
@@ -228,6 +245,7 @@ export const createBoardSource = async (
 
   const source = await prisma.boardSource.create({
     data: {
+      boardId: board.id,
       projectId: input.projectId,
       organizationId: input.organizationId,
       connectionId: input.connectionId,
@@ -246,34 +264,6 @@ export const createBoardSource = async (
   })
   return mapBoardSource(source)
 }
-
-export const seedStateMapping = (
-  description: ContainerDescription,
-): BoardSourceStateMapping[] => {
-  const seenDefault = new Set<string>()
-  return description.states.map((state) => {
-    const category = state.suggestedCategory ?? null
-    const isDefaultForCategory =
-      category !== null && category !== 'archived' && !seenDefault.has(category)
-    if (isDefaultForCategory) seenDefault.add(category)
-    return {
-      externalStateId: state.id,
-      externalStateName: state.name,
-      category,
-      isDefaultForCategory,
-    }
-  })
-}
-
-export const seedFieldMappings = (
-  description: ContainerDescription,
-  fieldTargets: Record<string, string>,
-): BoardSourceFieldMapping[] =>
-  description.fields.flatMap((field) => {
-    const target = fieldTargets[field.key]
-    if (!target) return []
-    return [{ externalKey: field.key, externalLabel: field.label, target }]
-  })
 
 export const updateBoardSource = async (
   prisma: PrismaClient,

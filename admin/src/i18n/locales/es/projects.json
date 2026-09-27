@@ -507,10 +507,10 @@
     "icon": "Icono",
     "isDefault": "Este es el tablero predeterminado del proyecto.",
     "makeDefault": "Establecer como predeterminado",
-    "deleteDescription": "Al eliminar un tablero se borran sus columnas y las posiciones de las tarjetas. Sus tareas vuelven al tablero predeterminado del proyecto.",
+    "deleteDescription": "Elige qué hacer con este tablero y sus tareas.",
     "deleteBoard": "Eliminar tablero",
     "minimumBoard": "Un proyecto necesita al menos un tablero.",
-    "deleteConfirmBody": "Se eliminarán sus columnas y las posiciones de las tarjetas. Sus tareas pasarán al tablero predeterminado del proyecto.",
+    "deleteConfirmBody": "¿Seguro? Se eliminarán permanentemente todas las tareas de Nessie de este tablero, incluidas las archivadas y sus comentarios. Esta acción no se puede deshacer. Las tareas de proveedores externos no se eliminan.",
     "deleteConfirmTitle": "¿Eliminar el tablero «{{name}}»?",
     "columns": "Columnas",
     "watchers": "Observadores",
@@ -894,5 +894,26 @@
       "review": "Revisión",
       "done": "Hecho"
     }
+  },
+  "boardRemoval": {
+    "description": "Elige qué hacer con este tablero y sus tareas.",
+    "title": "¿Quitar «{{name}}»?",
+    "ticketChoice": "¿Qué hacer con las tareas?",
+    "delete": "Eliminar todas las tareas",
+    "archive": "Archivar tablero",
+    "move": "Mover a otro tablero",
+    "deleteHelp": "Elimina permanentemente el tablero y todas sus tareas de Nessie. Desconecta sus fuentes. Las tareas de Linear y otros proveedores no se eliminan.",
+    "archiveHelp": "Conserva el tablero y sus tareas en un archivo de solo lectura en Ajustes del proyecto → Tableros. Detén la sincronización y el trabajo programado del tablero.",
+    "moveHelp": "Mueve todas las tareas y fuentes conectadas al tablero elegido y elimina este tablero. Se conservan los estados de las tareas.",
+    "destination": "Tablero de destino",
+    "replacement": "Nuevo tablero predeterminado",
+    "chooseBoard": "Elige un tablero",
+    "continue": "Continuar",
+    "confirmTitle": "¿Eliminar «{{name}}» y todas sus tareas?",
+    "confirmBody": "¿Seguro? Se eliminarán permanentemente todas las tareas de Nessie de este tablero, incluidas las archivadas y sus comentarios. Esta acción no se puede deshacer. Las tareas de proveedores externos no se eliminan.",
+    "boardStatus": "Estado del tablero",
+    "activeBoards": "Tableros activos",
+    "archivedBoards": "Tableros archivados",
+    "archivedNotice": "Este tablero está archivado. Sus tareas son de solo lectura. Se han detenido las actualizaciones de las fuentes y el trabajo programado del tablero."
   }
 }

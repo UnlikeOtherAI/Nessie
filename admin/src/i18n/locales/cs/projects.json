@@ -507,10 +507,10 @@
     "icon": "Ikona",
     "isDefault": "Toto je výchozí tabule projektu.",
     "makeDefault": "Nastavit jako výchozí",
-    "deleteDescription": "Smazáním tabule odstraníte její sloupce a pozice karet. Úkoly se vrátí na výchozí tabuli projektu.",
+    "deleteDescription": "Vyberte, co se má stát s touto nástěnkou a jejími úkoly.",
     "deleteBoard": "Smazat tabuli",
     "minimumBoard": "Projekt musí mít alespoň jednu tabuli.",
-    "deleteConfirmBody": "Její sloupce a pozice karet budou odstraněny. Úkoly se přesunou na výchozí tabuli projektu.",
+    "deleteConfirmBody": "Opravdu chcete pokračovat? Trvale se smažou všechny úkoly této nástěnky v Nessie, včetně archivovaných úkolů a jejich komentářů. Akci nelze vrátit zpět. Úkoly u externích poskytovatelů se nesmažou.",
     "deleteConfirmTitle": "Smazat tabuli „{{name}}“?",
     "columns": "Sloupce",
     "watchers": "Sledující",
@@ -894,5 +894,26 @@
       "review": "Kontrola",
       "done": "Hotovo"
     }
+  },
+  "boardRemoval": {
+    "description": "Vyberte, co se má stát s touto nástěnkou a jejími úkoly.",
+    "title": "Odstranit „{{name}}“?",
+    "ticketChoice": "Co se má stát s úkoly?",
+    "delete": "Smazat všechny úkoly",
+    "archive": "Archivovat nástěnku",
+    "move": "Přesunout na jinou nástěnku",
+    "deleteHelp": "Trvale smazat nástěnku a všechny její úkoly v Nessie. Odpojit její zdroje. Úkoly v Linear ani u jiných poskytovatelů se nesmažou.",
+    "archiveHelp": "Ponechat nástěnku a její úkoly v archivu pouze ke čtení v Nastavení projektu → Nástěnky. Zastavit synchronizaci a naplánovanou práci nástěnky.",
+    "moveHelp": "Přesunout všechny úkoly a připojené zdroje na vybranou nástěnku a tuto nástěnku smazat. Stavy úkolů se zachovají.",
+    "destination": "Cílová nástěnka",
+    "replacement": "Nová výchozí nástěnka",
+    "chooseBoard": "Vyberte nástěnku",
+    "continue": "Pokračovat",
+    "confirmTitle": "Smazat „{{name}}“ a všechny její úkoly?",
+    "confirmBody": "Opravdu chcete pokračovat? Trvale se smažou všechny úkoly této nástěnky v Nessie, včetně archivovaných úkolů a jejich komentářů. Akci nelze vrátit zpět. Úkoly u externích poskytovatelů se nesmažou.",
+    "boardStatus": "Stav nástěnky",
+    "activeBoards": "Aktivní nástěnky",
+    "archivedBoards": "Archivované nástěnky",
+    "archivedNotice": "Tato nástěnka je archivovaná. Úkoly jsou pouze ke čtení, aktualizace zdrojů a naplánovaná práce nástěnky jsou zastavené."
   }
 }
