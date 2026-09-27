@@ -241,5 +241,10 @@
     "message_send": "Odeslání zprávy",
     "trigger": "Spouštěč"
   },
-  "failedRunsCount": "Neúspěšné běhy ({{count}})"
+  "failedRunsCount": "Neúspěšné běhy ({{count}})",
+  "untitledWorkflow": "Nepojmenovaný postup",
+  "untitledAgent": "Nepojmenovaný agent",
+  "untitledTool": "Nepojmenovaný nástroj",
+  "untitledTrigger": "Nepojmenovaný spouštěč",
+  "untitledNode": "Nepojmenovaný uzel"
 }

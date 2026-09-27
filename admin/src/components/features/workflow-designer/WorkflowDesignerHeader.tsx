@@ -116,8 +116,8 @@ export const WorkflowDesignerHeader = ({
       titleInput={{
         ariaLabel: t('workflowName'),
         onChange: onWorkflowNameChange,
-        placeholder: DEFAULT_WORKFLOW_NAME,
-        value: workflowName,
+        placeholder: t('untitledWorkflow'),
+        value: workflowName === DEFAULT_WORKFLOW_NAME ? t('untitledWorkflow') : workflowName,
       }}
     />
   )

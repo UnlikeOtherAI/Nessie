@@ -95,6 +95,8 @@ text, conditional and interpolated JSX copy, and presentation attributes.
 Resolve each reported string by translating it or confirming that it is a
 technical example; `--check` exits nonzero while candidates remain. Strings
 constructed outside JSX and native wrappers need separate review.
+The root `pnpm lint` CI job runs that check and its parser tests alongside
+catalog parity, placeholder, and native-wrapper checks.
 Connected accounts and their provider permissions, project-tool links, model
 subscriptions, device pairing, and settings-owned model and paired-agent
 controls use the `settingsConnections` namespace. Google capability IDs remain
