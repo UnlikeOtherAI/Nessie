@@ -102,12 +102,8 @@ export const exerciseProjectLoadFailures = async ({
     await page.getByRole('button', { name: `Expand ${destinationProject.name} sections` }).click()
     const destinationSections = page.locator(`[id$="-${destinationProject.id}-sections"]`)
     await destinationSections.waitFor()
-    await destinationSections.locator(`a[href="/projects/${destinationProject.id}/boards"]`).click()
-    await page.waitForFunction(
-      (projectId) => window.location.pathname === `/projects/${projectId}/boards`,
-      destinationProject.id,
-    )
-    await page.getByRole('button', { name: 'Back to board' }).click()
+    // The section list's Boards opens the project's working board.
+    await destinationSections.locator(`a[href="/projects/${destinationProject.id}/board"]`).click()
     await page.waitForFunction(
       (projectId) => window.location.pathname === `/projects/${projectId}/board`,
       destinationProject.id,

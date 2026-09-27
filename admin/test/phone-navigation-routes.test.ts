@@ -110,9 +110,10 @@ test('the channel stack gives a reply thread its own screen depth', () => {
     getPhoneNavigationScreen('/channels/chan_a/threads/thread_a/replies/message_a')?.depth,
     2,
   )
+  // Details — General at `/info`, People at `/info/members` — is one screen.
   assert.equal(getPhoneNavigationScreen('/channels/chan_a/info')?.depth, 2)
-  assert.equal(getPhoneNavigationScreen('/channels/chan_a/info/members')?.depth, 3)
-  assert.equal(getPhoneNavigationScreen('/channels/chan_a/info/members/add')?.depth, 4)
+  assert.equal(getPhoneNavigationScreen('/channels/chan_a/info/members')?.depth, 2)
+  assert.equal(getPhoneNavigationScreen('/channels/chan_a/info/members/add')?.depth, 3)
   assert.deepEqual(getPhoneNavigationBackTarget('/channels/chan_a/info'), {
     label: 'Back to conversation',
     pathname: '/channels/chan_a',
@@ -125,11 +126,11 @@ test('the channel stack gives a reply thread its own screen depth', () => {
     },
   )
   assert.deepEqual(getPhoneNavigationBackTarget('/channels/chan_a/info/members'), {
-    label: 'Back to channel info',
-    pathname: '/channels/chan_a/info',
+    label: 'Back to conversation',
+    pathname: '/channels/chan_a',
   })
   assert.deepEqual(getPhoneNavigationBackTarget('/channels/chan_a/info/members/add'), {
-    label: 'Back to members',
+    label: 'Back to People',
     pathname: '/channels/chan_a/info/members',
   })
   // Each step deeper animates; stepping back reverses.
@@ -148,9 +149,28 @@ test('the channel stack gives a reply thread its own screen depth', () => {
     'back',
   )
   assert.equal(getPhoneNavigationDirection('/channels/chan_a', '/channels/chan_a/info'), 'forward')
+  // Details' General and People are one screen: a section switch never slides.
+  assert.equal(getPhoneNavigationDirection('/channels/chan_a/info', '/channels/chan_a/info/members'), null)
   assert.equal(getPhoneNavigationDirection('/channels/chan_a/info/members/add', '/channels/chan_a/info/members'), 'back')
-  assert.equal(getPhoneNavigationDirection('/channels', '/channels/projects/proj_a'), 'forward')
-  assert.equal(getPhoneNavigationScreen('/channels/projects/proj_a')?.depth, 1)
+})
+
+test('the one project overview returns to the channel it was opened from', () => {
+  // Opened from the Channels sidebar it is a push across sections, so Back
+  // pops to the conversation it left (§8's origin rule) and says only "Back";
+  // there is no `parent: 'origin'` on the row, whose declared parent — the
+  // Projects list — stays what a cold link falls back to.
+  assert.deepEqual(resolvePhoneNavigationBackAction('/projects/proj_a', '/channels/chan_a'), {
+    mode: 'pop',
+    to: '/channels/chan_a',
+  })
+  assert.deepEqual(resolvePhoneNavigationBackAction('/projects/proj_a', null), {
+    mode: 'replace',
+    to: '/projects',
+  })
+  assert.deepEqual(resolvePhoneNavigationBackAction('/projects/proj_a', '/projects'), {
+    mode: 'pop',
+    to: '/projects',
+  })
 })
 
 test('same project tab or sibling item at the same semantic key/depth never animates', () => {
@@ -192,41 +212,37 @@ test('same project tab or sibling item at the same semantic key/depth never anim
 test('projects: root depth0 and the project (all tabs) depth1', () => {
   assert.equal(getPhoneNavigationScreen('/projects')?.depth, 0)
   assert.equal(getPhoneNavigationScreen('/projects/proj_a')?.depth, 1)
-  assert.equal(getPhoneNavigationScreen('/projects/proj_a/executors')?.depth, 1)
+  assert.equal(getPhoneNavigationScreen('/projects/proj_a/settings')?.depth, 1)
+  // Computers left the project's sections for Settings: its old address is
+  // no screen at all.
+  assert.equal(getPhoneNavigationScreen('/projects/proj_a/executors'), null)
   assert.deepEqual(getPhoneNavigationBackTarget('/projects/proj_a/backlog'), {
     label: 'Back to Projects',
     pathname: '/projects',
   })
 })
 
-test('board management is a project stack: board → directory → settings', () => {
+test('a board’s settings return to wherever they were opened from', () => {
   const board = '/projects/proj_a/board'
-  const directory = '/projects/proj_a/boards'
-  const settings = '/projects/proj_a/boards/board_a/settings?tab=watchers'
+  const settings = '/projects/proj_a/settings'
+  const boardSettings = '/projects/proj_a/boards/board_a/settings?tab=watchers'
 
-  assert.equal(getPhoneNavigationScreen(directory)?.section, 'projects')
-  assert.equal(getPhoneNavigationScreen(directory)?.depth, 2)
-  assert.deepEqual(getPhoneNavigationBackTarget(directory), {
-    label: 'Back to board',
-    pathname: board,
+  // The board directory became Settings › Boards: its old address is gone.
+  assert.equal(getPhoneNavigationScreen('/projects/proj_a/boards'), null)
+  assert.equal(getPhoneNavigationScreen(boardSettings)?.section, 'projects')
+  assert.equal(getPhoneNavigationScreen(boardSettings)?.depth, 2)
+  assert.deepEqual(getPhoneNavigationBackTarget(boardSettings), {
+    label: 'Back to Settings',
+    pathname: settings,
   })
-  assert.equal(getPhoneNavigationScreen(settings)?.section, 'projects')
-  assert.equal(getPhoneNavigationScreen(settings)?.depth, 3)
-  assert.deepEqual(getPhoneNavigationBackTarget(settings), {
-    label: 'Back to boards',
-    pathname: directory,
-  })
-  assert.equal(getPhoneNavigationDirection(board, directory), 'forward')
-  assert.equal(getPhoneNavigationDirection(directory, settings), 'forward')
-  assert.equal(getPhoneNavigationDirection(settings, directory), 'back')
-  assert.deepEqual(resolvePhoneNavigationBackAction(settings, directory), {
-    mode: 'pop',
-    to: directory,
-  })
-  assert.deepEqual(resolvePhoneNavigationBackAction(settings, null), {
-    mode: 'replace',
-    to: directory,
-  })
+  assert.equal(getPhoneNavigationDirection(settings, boardSettings), 'forward')
+  assert.equal(getPhoneNavigationDirection(board, boardSettings), 'forward')
+  assert.equal(getPhoneNavigationDirection(boardSettings, settings), 'back')
+  // Reached from Settings › Boards, from the board's Configure menu and from
+  // a board just created: Back is the real predecessor (`parent: 'origin'`).
+  assert.deepEqual(resolvePhoneNavigationBackAction(boardSettings, settings), { mode: 'pop', to: settings })
+  assert.deepEqual(resolvePhoneNavigationBackAction(boardSettings, board), { mode: 'pop', to: board })
+  assert.deepEqual(resolvePhoneNavigationBackAction(boardSettings, null), { mode: 'replace', to: settings })
 })
 
 test('admin: /admin depth0 and every admin page depth1 under it', () => {

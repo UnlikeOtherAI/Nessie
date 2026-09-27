@@ -150,8 +150,8 @@ test('the scan finds the admin\'s centred modals at all', () => {
     'the shell itself paints the scrim and must be in the scanned set',
   )
   assert.ok(
-    modals.some((modal) => modal.path === 'src/components/shared/EditProjectDialog.tsx'),
-    'EditProjectDialog is a centred modal and must be in the scanned set',
+    modals.some((modal) => modal.path === 'src/components/features/projects/kanban/BoardCreateDialog.tsx'),
+    'BoardCreateDialog is a centred modal and must be in the scanned set',
   )
 })
 

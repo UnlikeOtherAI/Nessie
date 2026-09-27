@@ -74,7 +74,8 @@ export const dispatchOrchestratorDecisions = async (
           kind: 'decision_unavailable', principalUserId: candidate.principalUserId,
           replyRootMessageId: messageId,
           content: 'The configured follow-up could not run because its saved authorization is no longer valid. '
-            + 'A channel manager can review and save the agent decisions in Channel settings.',
+            + 'Somebody who manages this channel can review and save its decisions again, in the channel’s '
+            + 'Details under How agents respond.',
         })
         continue
       }

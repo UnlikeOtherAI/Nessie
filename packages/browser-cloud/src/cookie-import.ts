@@ -97,6 +97,8 @@ const personalBrowserForImport = async (
   input: { agentId: string; agentOwnerUserId: string | null; organizationId: string; userId: string },
 ): Promise<PersonalBrowser> => {
   const agentBrowser = await ensureAgentBrowser(deps, {
+    // Imported personal sign-ins must never select a team account.
+    teamId: null,
     agentId: input.agentId,
     agentOwnerUserId: input.agentOwnerUserId,
     agentVisibility: 'private',

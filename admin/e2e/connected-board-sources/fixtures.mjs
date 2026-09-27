@@ -108,6 +108,10 @@ export const createConnectedBoardSourceFixtures = () => {
     if (pathname === '/api/direct-messages/unread') return { items: [] }
     if (pathname === '/api/personal-assistant') return null
     if (pathname === '/api/alerts' || pathname === '/api/presence') return []
+    // The shell's platform announcements: no banner, and a feed with nothing
+    // in it.
+    if (pathname === '/api/announcements/banner') return null
+    if (pathname === '/api/news') return { articles: [], notificationsMuted: false, unreadCount: 0 }
     return undefined
   }
 

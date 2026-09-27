@@ -89,9 +89,8 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   editor over a space root reports `screenType: 'root'` and would be handed the
   team switcher; and a channel and its `/info` route share the classifier's
   bare `key` while both are alive in the stack. Within one layer the publishers
-  form a **stack, not a slot** — a full-screen overlay (the conversation-info
-  flow, a reply thread) publishes over its page's header and hands the bar back
-  when it closes. `admin/src/navigation/screen-bar.ts` owns all of it.
+  form a **stack, not a slot** — a full-screen overlay (a reply thread)
+  publishes over its page's header and hands the bar back when it closes. `admin/src/navigation/screen-bar.ts` owns all of it.
 
   `back` is the Back the screen's **own header** would run, not the resolver's
   answer: a Flow that owns its Back returns to an address the registry cannot
@@ -265,9 +264,10 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   `useWindowDimensions`, so a split-screen or freeform host is answered
   honestly rather than by the physical screen. It is deliberately not
   `largePhoneLandscape`: that flag gates the admitted iOS two-column lane and
-  is false on every Android device by construction
-  (`supportsLargePhoneLandscape` requires iOS). Nothing about the compact
-  landscape header follows from this — that remains an iOS-only lane.
+  is false on every Android device by construction. Only physical displays
+  with a shorter edge of at least 600 logical points can rotate; a phone or
+  foldable cover display remains portrait. Nothing about the compact landscape
+  header follows from the Android dock shape — that remains an iOS-only lane.
 
   Only the published number changes with orientation, never the stylesheet:
   `admin/src/styles.css` spends whatever `--nessie-native-bottom-overlay`

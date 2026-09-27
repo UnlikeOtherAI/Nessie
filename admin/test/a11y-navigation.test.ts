@@ -125,7 +125,6 @@ test('forced-colors gives the four colour-only signals a non-colour fallback', (
 // which a soft keyboard does not shrink) drives their sizing.
 test('no bare vh unit remains in the nine overlay panels', () => {
   const overlayFiles = [
-    '../src/components/shared/MemberManagementPopup.tsx',
     '../src/components/shared/Dialog.tsx',
     '../src/components/shared/AttachmentViewer.tsx',
     '../src/components/features/channels/ThoughtProcessDialog.tsx',
@@ -142,10 +141,12 @@ test('no bare vh unit remains in the nine overlay panels', () => {
   }
   // Dialog.tsx and AttachmentViewer.tsx each account for more than one of
   // the plan's nine — assert the total lands on at least nine dvh conversions
-  // across the group (Dialog xl, MemberManagementPopup, AttachmentViewer x3,
-  // ThoughtProcessDialog, UoaBillingCancellationDialog, TriggerEditorDialog).
-  // The DeepWater launcher dialog that was the ninth panel is gone; its
-  // successor, the research brief, wears the shared Dialog's xl geometry.
+  // across the group (Dialog xl, AttachmentViewer x3, ThoughtProcessDialog,
+  // UoaBillingCancellationDialog, TriggerEditorDialog). The DeepWater launcher
+  // dialog that was the ninth panel is gone; its successor, the research
+  // brief, wears the shared Dialog's xl geometry. The members popup that was
+  // another is gone too: a conversation's people are its Details' People
+  // section and a project's its Settings'.
   for (const file of overlayFiles) {
     // `dvh` always follows a digit here (`88dvh`, `calc(100dvh-2rem)`), so
     // there is no word boundary before the `d` — only match its tail.

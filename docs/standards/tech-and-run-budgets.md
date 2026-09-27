@@ -282,7 +282,8 @@ summary and points here; **this file is the rule**.
     `true` — capped at `BUILTIN_PROMOTED_SCHEMA_BUDGET_CHARS` (24,000
     characters of full descriptors, about 6k tokens) in that priority order;
     past the cap a grant stays a stub. Promotion never widens authorization:
-    only an allowed tool can be promoted. For the Personal Assistant, the
+    only an allowed tool can be promoted. For the Personal Assistant and the
+    identity-delegated Agent Designer, the
     apps, email-calendar, agent-mailbox, browser, calls and executors categories
     remain stubs regardless of grants or the inline threshold. One setup guide
     is fetched through `tool_spec({ integration })`, then only the needed

@@ -3,37 +3,32 @@ import test from 'node:test'
 
 import {
   isLandscape,
-  LARGE_PHONE_LANDSCAPE_MIN_LONG_EDGE_DP,
-  supportsLargePhoneLandscape,
+  LARGE_DISPLAY_MIN_SHORT_EDGE_DP,
+  supportsLargeDisplayRotation,
 } from './phone-orientation'
 
-test('only Max-class iPhones can opt into landscape', () => {
-  assert.equal(supportsLargePhoneLandscape({
-    height: LARGE_PHONE_LANDSCAPE_MIN_LONG_EDGE_DP - 1,
-    isPad: false,
-    platform: 'ios',
-    width: 430,
-  }), false)
-  assert.equal(supportsLargePhoneLandscape({
-    height: 956,
-    isPad: false,
-    platform: 'ios',
-    width: 440,
-  }), true)
+test('slab phones and foldable outer displays stay portrait regardless of long edge', () => {
+  for (const dimensions of [
+    { height: 956, width: 440 }, // Max-class iPhone
+    { height: 1_000, width: 550 }, // large Android phone
+    { height: 900, width: 400 }, // foldable cover display
+  ]) {
+    assert.equal(supportsLargeDisplayRotation({ ...dimensions, isPad: false }), false)
+  }
 })
 
-test('iPads and non-iOS shells keep their own orientation policies', () => {
-  assert.equal(supportsLargePhoneLandscape({
-    height: 1_024,
-    isPad: true,
-    platform: 'ios',
-    width: 768,
-  }), false)
-  assert.equal(supportsLargePhoneLandscape({
-    height: 1_000,
-    isPad: false,
-    platform: 'android',
-    width: 500,
+test('tablet and unfolded inner displays can rotate, including at the short-edge boundary', () => {
+  assert.equal(supportsLargeDisplayRotation({
+    height: 1_024, isPad: true, width: 768,
+  }), true)
+  assert.equal(supportsLargeDisplayRotation({
+    height: 880, isPad: false, width: 720,
+  }), true)
+  assert.equal(supportsLargeDisplayRotation({
+    height: 1_000, isPad: false, width: LARGE_DISPLAY_MIN_SHORT_EDGE_DP,
+  }), true)
+  assert.equal(supportsLargeDisplayRotation({
+    height: 1_000, isPad: false, width: LARGE_DISPLAY_MIN_SHORT_EDGE_DP - 1,
   }), false)
 })
 
