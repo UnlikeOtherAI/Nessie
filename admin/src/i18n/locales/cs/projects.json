@@ -883,5 +883,16 @@
     "remove": "Odebrat ikonu nástěnky",
     "removeNamed": "Odebrat ikonu nástěnky {{name}}",
     "useDefault": "Použít výchozí ikonu"
+  },
+  "boardNames": {
+    "board": {
+      "main": "Hlavní nástěnka"
+    },
+    "column": {
+      "todo": "K udělání",
+      "in_progress": "Probíhá",
+      "review": "Kontrola",
+      "done": "Hotovo"
+    }
   }
 }

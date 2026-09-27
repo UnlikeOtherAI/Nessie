@@ -1,4 +1,3 @@
-import { DEFAULT_BOARD_NAME } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { useProjectBoards } from '../../../facades/boards/hooks'
@@ -11,6 +10,7 @@ import { SectionOverflowHint } from '../../shared/SectionOverflowHint'
 import { statusLabel } from './kanban/kanban-config'
 import { taskStatusTone } from './kanban/task-status-presentation'
 import { formatTaskDate } from './kanban/task-meta'
+import { projectBoardName } from './board-name-presentation'
 import {
   DashboardSectionCard,
   SectionNotice,
@@ -73,12 +73,12 @@ export const ProjectWorkSection = ({ className, projectId }: ProjectWorkSectionP
   // reachable from the place a person is standing when they wonder about them
   // — not only from inside the board tab's own switcher.
   const boardLinks: SectionLink[] = boards.map((board) => ({
-    label: board.name,
+    label: projectBoardName(board, t),
     to: board.isDefault ? boardHref : `${boardHref}?board=${board.id}`,
   }))
   const links: SectionLink[] = boardLinks.length > 0
     ? boardLinks
-    : [{ label: DEFAULT_BOARD_NAME, to: boardHref }]
+    : [{ label: t('boardNames.board.main'), to: boardHref }]
 
   const exceptions = [
     { key: 'overdue', label: t('projectWork.overdue'), tone: 'danger' as const, value: counts.overdue },

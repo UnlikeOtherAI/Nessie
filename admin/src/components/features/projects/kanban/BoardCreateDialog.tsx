@@ -8,6 +8,7 @@ import { FormError } from '../../../shared/FormActions'
 import { Input, Select } from '../../../shared/FormControls'
 import { FormField } from '../../../shared/FormField'
 import { BoardIconField } from './BoardIconField'
+import { projectBoardName } from '../board-name-presentation'
 
 type BoardCreateDialogProps = {
   boards: BoardRecord[]
@@ -128,7 +129,7 @@ export const BoardCreateDialog = ({
             <option value={DEFAULT_COLUMNS}>{t('boards.create.defaultColumns')}</option>
             {boards.map((board) => (
               <option key={board.id} value={board.id}>
-                {t('boards.create.copyColumns', { name: board.name })}
+                {t('boards.create.copyColumns', { name: projectBoardName(board, t) })}
               </option>
             ))}
           </Select>

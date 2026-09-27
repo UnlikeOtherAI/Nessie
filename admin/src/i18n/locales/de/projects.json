@@ -883,5 +883,16 @@
     "remove": "Board-Symbol entfernen",
     "removeNamed": "Symbol für Board {{name}} entfernen",
     "useDefault": "Standardsymbol verwenden"
+  },
+  "boardNames": {
+    "board": {
+      "main": "Hauptboard"
+    },
+    "column": {
+      "todo": "Zu erledigen",
+      "in_progress": "In Arbeit",
+      "review": "Prüfung",
+      "done": "Erledigt"
+    }
   }
 }

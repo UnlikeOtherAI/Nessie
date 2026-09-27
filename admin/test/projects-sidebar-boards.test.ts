@@ -61,6 +61,7 @@ test('the header board strip is the single column’s doorway and nowhere else',
   const view = source('pages/project/ProjectView.tsx')
   assert.match(view, /const singleColumn = usePhoneLayout\(\)/)
   assert.match(view, /onBoard && singleColumn \? \(\s*<BoardSwitcher/)
+  assert.match(view, /title=\{onBoard && board \? projectBoardName\(board, t\) : undefined\}/)
 })
 
 test('the Board section lists the project boards and creates one through a dialog', () => {
@@ -173,10 +174,10 @@ test('a board wears its own icon everywhere it is listed, and is given one where
     /<BoardIconField/,
   )
   // The header strip takes a plain string, so the emoji rides in front of the
-  // name rather than being dropped there.
+  // viewer-locale name rather than being dropped there.
   assert.match(
     source('components/features/projects/kanban/BoardSwitcher.tsx'),
-    /board\.iconEmoji \? `\$\{board\.iconEmoji\} \$\{board\.name\}` : board\.name/,
+    /board\.iconEmoji \? `\$\{board\.iconEmoji\} \$\{projectBoardName\(board, t\)\}` : projectBoardName\(board, t\)/,
   )
   // Setting one is an administrative change to the project's shape, gated the
   // way every other board edit in that section is.

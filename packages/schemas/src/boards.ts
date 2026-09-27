@@ -64,10 +64,17 @@ export const DEFAULT_BOARD_FILTER: BoardFilter = { sources: 'all' }
  */
 export const DEFAULT_BOARD_NAME = 'Main board'
 
+export const BoardSystemNameKeySchema = z.enum(['main'])
+export type BoardSystemNameKey = z.infer<typeof BoardSystemNameKeySchema>
+
+export const BoardColumnSystemNameKeySchema = z.enum(['todo', 'in_progress', 'review', 'done'])
+export type BoardColumnSystemNameKey = z.infer<typeof BoardColumnSystemNameKeySchema>
+
 export const BoardColumnRecordSchema = z.object({
   id: BoardColumnIdSchema,
   boardId: BoardIdSchema,
   name: NonEmptyStringSchema,
+  systemNameKey: BoardColumnSystemNameKeySchema.nullable(),
   category: ColumnCategorySchema,
   position: z.number().int(),
   stateBindings: BoardColumnStateBindingsSchema,
@@ -86,6 +93,7 @@ export const BoardRecordSchema = z.object({
   id: BoardIdSchema,
   projectId: ProjectIdSchema,
   name: NonEmptyStringSchema,
+  systemNameKey: BoardSystemNameKeySchema.nullable(),
   iconEmoji: BoardIconEmojiSchema.nullable(),
   style: BoardStyleSchema,
   isDefault: z.boolean(),

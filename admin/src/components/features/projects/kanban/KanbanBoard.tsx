@@ -23,6 +23,7 @@ import type { BoardView } from './board-view'
 import { ArchivedTaskCard, KanbanCard } from './KanbanCard'
 import { KanbanColumn } from './KanbanColumn'
 import { type BoardColumnView, CATEGORY_DOT } from './kanban-config'
+import { projectBoardColumnName } from '../board-name-presentation'
 
 // Columns fill the viewport but never shrink below this. The board fits as many
 // columns as will sit at >= MIN_COLUMN_PX (plus the gap between them) into one
@@ -122,7 +123,7 @@ export const KanbanBoard = ({
       archived: false,
       dot: CATEGORY_DOT[column.category],
       id: column.id,
-      name: column.name,
+      name: projectBoardColumnName(column, t),
     }))
     if (showArchived) {
       drawn.push({
@@ -464,7 +465,7 @@ export const KanbanBoard = ({
                         ) : drawn && canStartWorkIn(drawn) ? (
                           <ColumnWorkMenu
                             columnId={column.id}
-                            columnName={column.name}
+                            columnName={projectBoardColumnName(drawn, t)}
                             onStartWork={() => onStartWork?.(drawn)}
                           />
                         ) : undefined
