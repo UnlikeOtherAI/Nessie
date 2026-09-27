@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { Trans, useTranslation } from 'react-i18next'
 import type {
   LocalUsageBy,
   LocalUsagePeriod,
@@ -16,43 +17,6 @@ import { formatEstimate, formatTokens, formatUsd } from './usage-format'
 const USAGE_BY: readonly LocalUsageBy[] = ['team', 'agent', 'person']
 const USAGE_PERIODS: readonly LocalUsagePeriod[] = ['week', 'month', 'year']
 
-const BY_ITEMS = [
-  { label: 'Teams', value: 'team' },
-  { label: 'Agents', value: 'agent' },
-  { label: 'People', value: 'person' },
-] as const
-
-const PERIOD_ITEMS = [
-  { label: 'This week', value: 'week' },
-  { label: 'This month', value: 'month' },
-  { label: 'This year', value: 'year' },
-] as const
-
-const PERIOD_PHRASE: Record<LocalUsagePeriod, string> = {
-  month: 'this month',
-  week: 'this week',
-  year: 'this year',
-}
-
-// A row with no single name says what it gathers, in words.
-const UNNAMED: Record<LocalUsageBy, Record<Exclude<LocalUsageRow['kind'], 'named'>, string>> = {
-  agent: {
-    private_agents: 'Other people’s private agents',
-    removed: 'Agents since removed',
-    unattributed: 'No agent (system work)',
-  },
-  person: {
-    private_agents: 'Other people’s private agents',
-    removed: 'People no longer here',
-    unattributed: 'No person (automations and system work)',
-  },
-  team: {
-    private_agents: 'Other people’s private agents',
-    removed: 'Teams since removed',
-    unattributed: 'No team (system work)',
-  },
-}
-
 // Where a named row opens: its own page, so "which agent is this" is one tap.
 const ROW_HREF: Record<LocalUsageBy, ((id: string) => string) | null> = {
   agent: (id) => `/admin/agents/${id}`,
@@ -63,16 +27,21 @@ const ROW_HREF: Record<LocalUsageBy, ((id: string) => string) | null> = {
 const rowKey = (row: LocalUsageRow): string => row.id ?? `unnamed:${row.kind}`
 
 const NameCell = ({ by, row }: { by: LocalUsageBy; row: LocalUsageRow }) => {
+  const { t } = useTranslation('operations')
   if (row.kind !== 'named' || !row.id || !row.name) {
-    const label = row.kind === 'named' ? 'Unnamed' : UNNAMED[by][row.kind]
+    const label = row.kind === 'named'
+      ? t('telemetry.localUsage.unnamed')
+      : t(`telemetry.localUsage.rows.${by}.${row.kind}`)
     return (
       <div className="grid gap-0.5">
         <span className="text-[color:var(--tx2)]">
           {label}
-          {row.kind === 'private_agents' && row.count ? ` (${row.count})` : ''}
+          {row.kind === 'private_agents' && row.count
+            ? t('telemetry.localUsage.privateAgentsCount', { count: formatTokens(row.count) })
+            : ''}
         </span>
         {row.kind === 'private_agents' ? (
-          <span className="text-xs text-[color:var(--tx3)]">Their names stay with the people who own them.</span>
+          <span className="text-xs text-[color:var(--tx3)]">{t('telemetry.localUsage.privateNames')}</span>
         ) : null}
       </div>
     )
@@ -92,28 +61,37 @@ const NameCell = ({ by, row }: { by: LocalUsageBy; row: LocalUsageRow }) => {
  * credits, which Credits and billing shows and this page never does.
  */
 export const LocalUsageSection = ({ enabled }: { enabled: boolean }) => {
+  const { t } = useTranslation('operations')
   const [by, setBy] = useTabParam('by', USAGE_BY, 'team')
   const [period, setPeriod] = useTabParam('period', USAGE_PERIODS, 'month')
   const usage = useLocalUsage(by, period, enabled)
   const data = usage.data
+  const byItems = USAGE_BY.map((value) => ({
+    label: t(`telemetry.localUsage.by.${value}`),
+    value,
+  }))
+  const periodItems = USAGE_PERIODS.map((value) => ({
+    label: t(`telemetry.localUsage.period.${value}`),
+    value,
+  }))
 
   const columns: DataTableColumn<LocalUsageRow>[] = [
     {
-      header: by === 'team' ? 'Team' : by === 'agent' ? 'Agent' : 'Person',
+      header: t(`telemetry.localUsage.by.singular.${by}`),
       key: 'name',
       render: (row) => (
         <>
           <NameCell by={by} row={row} />
           {/* The Tokens column is dropped on a phone; its figure moves here. */}
           <span className="mt-0.5 block text-xs text-[color:var(--tx3)] sm:hidden">
-            {formatTokens(row.totalTokens)} tokens
+            {t('telemetry.localUsage.tokensCount', { count: formatTokens(row.totalTokens) })}
           </span>
         </>
       ),
     },
     {
       align: 'right',
-      header: 'Tokens',
+      header: t('telemetry.totalTokens'),
       key: 'tokens',
       render: (row) => formatTokens(row.totalTokens),
       secondary: true,
@@ -121,7 +99,7 @@ export const LocalUsageSection = ({ enabled }: { enabled: boolean }) => {
     },
     {
       align: 'right',
-      header: 'Estimated cost',
+      header: t('telemetry.estimatedCost'),
       key: 'cost',
       render: formatEstimate,
       width: '10rem',
@@ -131,56 +109,63 @@ export const LocalUsageSection = ({ enabled }: { enabled: boolean }) => {
   return (
     <Section
       description={(
-        <>
-          What your agents and people used, from Nessie’s own records. Costs are estimates at the
-          prices on <Link className="text-[color:var(--lnk)] hover:underline" to="/admin/advanced/pricing">Model pricing</Link>;
-          your credits are on <Link className="text-[color:var(--lnk)] hover:underline" to="/admin/billing">Credits and billing</Link>.
-        </>
+        <Trans
+          components={{
+            billing: <Link className="text-[color:var(--lnk)] hover:underline" to="/admin/billing" />,
+            modelPricing: <Link className="text-[color:var(--lnk)] hover:underline" to="/admin/advanced/pricing" />,
+          }}
+          i18nKey="telemetry.localUsage.description"
+          ns="operations"
+        />
       )}
-      title="Usage"
+      title={t('telemetry.localUsage.title')}
     >
       <div className="flex flex-wrap items-center gap-2">
         <TabBar
-          ariaLabel="Break usage down by"
-          items={BY_ITEMS}
+          ariaLabel={t('telemetry.localUsage.breakdownBy')}
+          items={byItems}
           onChange={setBy}
           role="radiogroup"
           value={by}
         />
         <TabBar
-          ariaLabel="Period"
-          items={PERIOD_ITEMS}
+          ariaLabel={t('telemetry.localUsage.periodLabel')}
+          items={periodItems}
           onChange={setPeriod}
           role="radiogroup"
           value={period}
         />
       </div>
       <QueryState
-        errorLabel="Usage could not be loaded."
-        loadingLabel="Loading usage…"
+        errorLabel={t('telemetry.localUsage.loadFailed')}
+        loadingLabel={t('telemetry.localUsage.loading')}
         query={usage}
       >
         {() => data ? (
           <div className="grid gap-3">
             <p className="text-sm text-[color:var(--tx2)]">
-              {formatTokens(data.totalTokens)} tokens and an estimated {formatUsd(data.estimatedCost)}{' '}
-              {PERIOD_PHRASE[data.period]}.
+              {t('telemetry.localUsage.totalDescription', {
+                tokens: formatTokens(data.totalTokens),
+                amount: formatUsd(data.estimatedCost),
+                period: t(`telemetry.localUsage.periodPhrase.${data.period}`),
+              })}
             </p>
             {data.unpricedTokens > 0 ? (
               <Notice tone="warning">
-                {formatTokens(data.unpricedTokens)} tokens have no known price, so the estimate
-                leaves them out.{' '}
+                {t('telemetry.localUsage.unpricedNotice', { count: formatTokens(data.unpricedTokens) })}{' '}
                 <Link className="font-semibold underline" to="/admin/advanced/pricing">
-                  Set a price on Model pricing
+                  {t('telemetry.localUsage.setPrice')}
                 </Link>
                 .
               </Notice>
             ) : null}
             <DataTable
               columns={columns}
-              empty={`Nothing was used ${PERIOD_PHRASE[period]} yet.`}
+              empty={t('telemetry.localUsage.empty', {
+                period: t(`telemetry.localUsage.periodPhrase.${period}`),
+              })}
               expandable={false}
-              label="Usage"
+              label={t('telemetry.localUsage.title')}
               // Fixed widths for the figures: the name takes the rest and
               // wraps, where an auto table grew past a phone's width.
               layout="fixed"

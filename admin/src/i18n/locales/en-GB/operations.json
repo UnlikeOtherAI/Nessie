@@ -49,6 +49,59 @@
       "failed": "Failed",
       "cancelled": "Cancelled",
       "unknown": "Unknown"
+    },
+    "localUsage": {
+      "by": {
+        "team": "Teams",
+        "agent": "Agents",
+        "person": "People",
+        "singular": {
+          "team": "Team",
+          "agent": "Agent",
+          "person": "Person"
+        }
+      },
+      "period": {
+        "week": "This week",
+        "month": "This month",
+        "year": "This year"
+      },
+      "periodPhrase": {
+        "week": "this week",
+        "month": "this month",
+        "year": "this year"
+      },
+      "rows": {
+        "agent": {
+          "private_agents": "Other people’s private agents",
+          "removed": "Agents since removed",
+          "unattributed": "No agent (system work)"
+        },
+        "person": {
+          "private_agents": "Other people’s private agents",
+          "removed": "People no longer here",
+          "unattributed": "No person (automations and system work)"
+        },
+        "team": {
+          "private_agents": "Other people’s private agents",
+          "removed": "Teams since removed",
+          "unattributed": "No team (system work)"
+        }
+      },
+      "unnamed": "Unnamed",
+      "privateAgentsCount": "({{count}})",
+      "privateNames": "Their names stay with the people who own them.",
+      "tokensCount": "{{count}} tokens",
+      "description": "What your agents and people used, from Nessie’s own records. Costs are estimates at the prices on <modelPricing>Model pricing</modelPricing>; your credits are on <billing>Credits and billing</billing>.",
+      "title": "Usage",
+      "breakdownBy": "Break usage down by",
+      "periodLabel": "Period",
+      "loadFailed": "Usage could not be loaded.",
+      "loading": "Loading usage…",
+      "totalDescription": "{{tokens}} tokens and an estimated {{amount}} {{period}}.",
+      "unpricedNotice": "{{count}} tokens have no known price, so the estimate leaves them out.",
+      "setPrice": "Set a price on Model pricing",
+      "empty": "Nothing was used {{period}} yet."
     }
   },
   "health": {

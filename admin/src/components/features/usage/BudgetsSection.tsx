@@ -122,7 +122,7 @@ export const BudgetsSection = ({ budgets, onEdit }: BudgetsSectionProps) => {
         body={pendingDelete
           ? t('form.deleteBody', { scope: budgetScopeTitle(pendingDelete) })
           : undefined}
-        confirmLabel="Delete budget"
+        confirmLabel={t('deleteBudget')}
         destructive
         onCancel={() => setPendingDelete(null)}
         onConfirm={() => {
