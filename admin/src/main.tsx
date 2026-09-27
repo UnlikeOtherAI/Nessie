@@ -6,6 +6,7 @@ import { installBuildFreshnessCheck } from './lib/build-freshness'
 import { disableWebviewZoom } from './lib/disable-zoom'
 import { installReloadShortcut } from './lib/reload-shortcut'
 import { serviceWorkerUrl } from './lib/web-push'
+import { installErrorReporting } from './lib/error-reporting'
 import '@fontsource-variable/source-serif-4/wght.css'
 import './styles.css'
 import './providers/notifications.css'
@@ -16,6 +17,7 @@ import '@nessie/sign-in-surface/styles.css'
 installReloadShortcut()
 disableWebviewZoom()
 installBuildFreshnessCheck()
+const reportError = installErrorReporting(import.meta.env.VITE_SENTRY_DSN)
 // Register the service worker (web push + notification clicks). Guarded for
 // browsers / webviews without service-worker support; failures are non-fatal.
 if ('serviceWorker' in navigator) {
@@ -31,7 +33,9 @@ if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'm
 
 await initializeLocalization()
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
+ReactDOM.createRoot(document.getElementById('root')!, {
+  onUncaughtError: (error) => reportError(error, 'react'),
+}).render(
   <React.StrictMode>
     <AppProvider />
   </React.StrictMode>,

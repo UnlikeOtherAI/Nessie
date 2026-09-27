@@ -313,6 +313,7 @@ services:
       dockerfile: infrastructure/docker/Dockerfile.admin
       args:
         VITE_API_BASE_URL: https://api.nessie.works
+        VITE_SENTRY_DSN: ${NESSIE_SENTRY_DSN:-}
     image: ${NESSIE_ADMIN_IMAGE:-nessie-admin:latest}
     restart: unless-stopped
     networks:

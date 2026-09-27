@@ -138,6 +138,12 @@ export const PrivacyPage = () => (
         <strong>Session and device records</strong>: hashed session and refresh tokens, expiry, client type and
         user-agent, and — if you use the mobile or desktop apps — a push token.
       </li>
+      <li>
+        <strong>Fault diagnostics.</strong> The hosted app reports uncaught JavaScript faults with a standard
+        error class and build-file coordinates. It does not send the error message, stack contents, page URL,
+        conversation content, or Nessie user or organisation identifiers. iOS and Android releases also use
+        native crash reporting, which collects crash traces and device and installation metadata.
+      </li>
     </ul>
 
     <h3>Data derived from your content</h3>
@@ -173,6 +179,10 @@ export const PrivacyPage = () => (
         <tr>
           <td>The audit trail, approval gates and tenant isolation</td>
           <td>Our legitimate interest, and your organisation’s, in a secure and accountable service.</td>
+        </tr>
+        <tr>
+          <td>Diagnosing app faults and crashes</td>
+          <td>Our legitimate interest in maintaining a working and secure service.</td>
         </tr>
         <tr>
           <td>The token and storage ledgers, and billing</td>
@@ -243,6 +253,12 @@ export const PrivacyPage = () => (
         Google’s push services, carrying an internal reference rather than message content.
       </li>
       <li>
+        <strong>Fault reporting.</strong> Sanitized hosted-app JavaScript errors go to Sentry's EU data region.
+        Native iOS and Android crash reports go to Google Firebase Crashlytics. These providers may process
+        network and device metadata needed to deliver and group reports. We do not deliberately attach Nessie
+        conversation content to those reports.
+      </li>
+      <li>
         <strong>Anything you connect yourself</strong> — your mail provider, your MCP servers, your own AI
         accounts. Those are your relationships and your providers’ policies apply.
       </li>
@@ -290,6 +306,10 @@ export const PrivacyPage = () => (
       <li>A temporary private browser grant expires after at most fifteen minutes.</li>
       <li>
         Identity caches are held in memory only and expire in seconds or minutes; they are never a durable store.
+      </li>
+      <li>
+        Firebase says Crashlytics keeps crash traces and associated installation identifiers for 90 days
+        before beginning removal. Sentry's event retention follows the plan configured for our EU organisation.
       </li>
       <li>Disconnecting a connected mailbox leaves no copied correspondence behind, because none was kept.</li>
     </ul>
