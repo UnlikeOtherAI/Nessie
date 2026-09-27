@@ -1,5 +1,9 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { isReactNativeWebView } from '../../lib/native-shell'
+import {
+  nativeChromeSuspended,
+  subscribeNativeChromeSuspended,
+} from '../../navigation/full-bleed-layers'
 
 export type NativeCreationAction = 'project' | 'channel' | 'message' | 'agent' | 'ticket'
 
@@ -11,9 +15,11 @@ type NativeCreationWindow = Window & {
 }
 
 /**
- * Which optional rows the native sheet may draw. A shell that never hears it —
- * an installed build against an admin that predates Ticket — draws none, which
- * is right: that admin's handler would ignore the row.
+ * Which optional rows the native sheet may draw, and whether a web dialog
+ * covers the page (`suspended`), when the floating control would sit on top of
+ * the dialog's fields and act on a list the reader cannot see. A shell that
+ * never hears it — an installed build against an admin that predates Ticket —
+ * draws no Ticket row, which is right: that admin's handler would ignore it.
  */
 export const NATIVE_CREATION_OPTIONS_MESSAGE_TYPE = 'nessie:creation-options'
 
@@ -26,9 +32,12 @@ type NativeCreationBridgeProps = {
   onCreateTicket?: () => void
 }
 
-const postCreationOptions = (target: NativeCreationWindow, ticket: boolean): void => {
+const postCreationOptions = (
+  target: NativeCreationWindow,
+  { suspended, ticket }: { suspended: boolean; ticket: boolean },
+): void => {
   target.ReactNativeWebView?.postMessage(
-    JSON.stringify({ ticket, type: NATIVE_CREATION_OPTIONS_MESSAGE_TYPE }),
+    JSON.stringify({ suspended, ticket, type: NATIVE_CREATION_OPTIONS_MESSAGE_TYPE }),
   )
 }
 
@@ -66,13 +75,20 @@ export const NativeCreationBridge = ({
   }, [onCreateAgent, onCreateChannel, onCreateMessage, onCreateProject, onCreateTicket])
 
   const offersTicket = Boolean(onCreateTicket)
+  // The same count of open modals that retires the iPad's list column
+  // (`full-bleed-layers.ts`): while a dialog is up, the control stands down.
+  const [suspended, setSuspended] = useState(nativeChromeSuspended)
+  useEffect(() => subscribeNativeChromeSuspended(setSuspended), [])
   useEffect(() => {
-    if (!isReactNativeWebView()) return undefined
-    const target = window as NativeCreationWindow
-    postCreationOptions(target, offersTicket)
-    // Leaving the shell (sign-out) takes the row with it.
-    return () => postCreationOptions(target, false)
-  }, [offersTicket])
+    if (!isReactNativeWebView()) return
+    postCreationOptions(window as NativeCreationWindow, { suspended, ticket: offersTicket })
+  }, [offersTicket, suspended])
+  // Leaving the shell (sign-out) takes the row with it.
+  useEffect(() => () => {
+    if (isReactNativeWebView()) {
+      postCreationOptions(window as NativeCreationWindow, { suspended: false, ticket: false })
+    }
+  }, [])
 
   return null
 }

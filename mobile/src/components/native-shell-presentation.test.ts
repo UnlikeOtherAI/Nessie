@@ -142,6 +142,22 @@ test('Ticket is offered only once the admin says the person has a project', () =
   )
 })
 
+test('an open web dialog stands the creation control down until it closes', () => {
+  assert.equal(DEFAULT_NATIVE_SHELL_PRESENTATION.creationSuspended, false)
+  const covered = reduceNativeShellPresentation(DEFAULT_NATIVE_SHELL_PRESENTATION, {
+    type: 'nessie:creation-options',
+    suspended: true,
+    ticket: true,
+  })
+  assert.equal(covered.creationSuspended, true)
+  assert.equal(covered.creationOffersTicket, true)
+  // An admin that predates the field never hides the control.
+  assert.equal(
+    reduceNativeShellPresentation(covered, { type: 'nessie:creation-options', ticket: true }).creationSuspended,
+    false,
+  )
+})
+
 test('only presentation messages enter the native presentation reducer', () => {
   assert.equal(isNativeShellPresentationMessage({ type: 'theme' }), true)
   assert.equal(isNativeShellPresentationMessage({ type: 'nessie:team' }), true)
