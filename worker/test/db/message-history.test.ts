@@ -37,6 +37,12 @@ runDatabaseTest('message_history pages a conversation in order and reads only wh
     visibility: 'private',
   } })
   const agent = await prisma.agent.create({ data: { name: 'Joker', organizationId, role: 'comedian' } })
+  // A shared agent reads where it is bound and the person asking may read. It
+  // is bound to both rooms; the person is in one.
+  await prisma.agentBinding.createMany({ data: [
+    { agentId: agent.id, channelId: channel.id },
+    { agentId: agent.id, channelId: elsewhere.id },
+  ] })
   const thread = await prisma.thread.create({ data: { channelId: channel.id } })
   const otherThread = await prisma.thread.create({ data: { channelId: elsewhere.id } })
 
