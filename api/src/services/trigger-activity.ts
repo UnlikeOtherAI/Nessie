@@ -1,5 +1,6 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import type { AgentTriggerActivityRecord, RunStatus } from '@nessie/schemas'
+import { personalAssistantTriggerAuthorWhere, type AgentTriggerHolder } from '@nessie/team-admin'
 
 import { ACTIVE_RUN_STATUSES } from './run-access.js'
 
@@ -66,9 +67,13 @@ const findLatestFinishedRunByTrigger = async (
 export const listAgentTriggerActivity = async (
   prisma: PrismaClient,
   agentId: string,
+  holder: AgentTriggerHolder = { authorUserId: null },
 ): Promise<AgentTriggerActivityRecord[]> => {
   const triggers = await prisma.agentTrigger.findMany({
-    where: { agentId },
+    // On the Personal Assistant, only the caller's own triggers, as its list.
+    where: holder.authorUserId === null
+      ? { agentId }
+      : { AND: [{ agentId }, personalAssistantTriggerAuthorWhere(holder.authorUserId)] },
     select: { id: true },
     orderBy: [{ createdAt: 'asc' }],
   })

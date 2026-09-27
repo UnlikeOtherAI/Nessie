@@ -30,11 +30,13 @@ const TAB_KEYS: Record<AgentPageTab, string> = {
 
 /**
  * A built-in agent's operational reads — status, activity, conversations,
- * to-dos, documents, its mailbox, its schedules — are closed to everybody
- * (`isAgentAccessibleToActor` answers them with a 404), and a schedule may
- * never target one. So it gets the tabs that resolve from the entitled agent
- * list alone, rendered like any other agent's with nothing to change, and not
- * the two that could only ever report a failure.
+ * to-dos, documents, its mailbox — are closed to everybody
+ * (`isAgentAccessibleToActor` answers them with a 404), and a global agent
+ * holds no schedule. The Personal Assistant does, but each is its author's own
+ * and lives on the Triggers tab of their own PA conversation, not on the one
+ * page every member shares. So a built-in agent gets the tabs that resolve
+ * from the entitled agent list alone, rendered like any other agent's with
+ * nothing to change, and not the two that could only ever report a failure.
  */
 const BUILT_IN_TABS: readonly AgentPageTab[] = ['about', 'instructions', 'access', 'settings']
 

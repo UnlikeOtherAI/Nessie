@@ -254,6 +254,7 @@
     "reauthorizeFailed": "It could not be reauthorized.",
     "resumeFailed": "It could not be resumed.",
     "descriptionFor": "What wakes {{name}}, and when it last ran.",
+    "personalDescription": "What wakes {{name}} for you. Only you see these: each one runs as you and answers in this conversation.",
     "seeAutomations": "See them in Automations"
   },
   "triggerStatus": {

@@ -199,10 +199,10 @@ still says "from T*n*" after T*n* merged is a false statement about the code.
   column. A name or description edit resolves nothing.
 - **Authorship grants nothing.** Every agent trigger records who set it up
   as `config.authorUserId` (server-owned: stripped from client input, never
-  returned). It is not `createdByUserId`, because that key is what
-  `resolveTriggerExecutionOrigin` and the resume check read as the identity
-  a schedule's fire acts as; an author on any other trigger reconstructs
-  nobody, which `worker/src/control/trigger-identity.test.ts` pins.
+  returned). It is not `createdByUserId`, the identity a schedule's or a
+  Personal Assistant trigger's fire acts as (`resolveTriggerExecutionOrigin`,
+  the resume check); an author on any other trigger reconstructs nobody,
+  which `worker/src/control/trigger-identity.test.ts` pins.
 
 ## A ticket or document trigger is found by its scope
 

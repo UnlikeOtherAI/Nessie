@@ -31,6 +31,7 @@ import '../../src/styles.css'
  * `create` (the type picker, and a webhook create), `workflow` (the picker for
  * a workflow target), `agent` (the real `AgentTriggerPanel` of the CTO, whose
  * editor is locked to it; `&channel=` is the conversation it sits in),
+ * `pa` (the same panel on the Personal Assistant, in its own conversation),
  * `workflow-page` (the real `WorkflowInstallationDetail`, whose editor is
  * locked to its installation), `ticket` (a ticket trigger refused on a field, then
  * created), `document` (a document trigger refused on its space, then
@@ -72,7 +73,7 @@ try {
 } catch {
   // A draft left by a previous run would change what the dialog shows.
 }
-if (scenario === 'page' || scenario === 'agent') installTriggerPageSession(params.get('viewer') ?? 'owner')
+if (scenario === 'page' || scenario === 'agent' || scenario === 'pa') installTriggerPageSession(params.get('viewer') ?? 'owner')
 
 const agents = [
   {
@@ -89,8 +90,25 @@ const room = (id: string, label: string, visibility: 'public' | 'protected') => 
   defaultThreadId: `${id.slice(0, -2)}99`, id, label, name: label, organizationId: ORG, projectId: PROJECT,
   projectName: 'Nessie', scope: 'project', teamId: ORG, teamName: 'Engineering', type: 'standard', visibility,
 })
+// The Personal Assistant (`pa`): one row for the organisation, left out of
+// `/api/agents` exactly as the server leaves it out, and read instead from the
+// viewer's own `/api/personal-assistant`, bound only to their own PA conversation.
+const PA_ID = '60000000-0000-4000-8000-000000000050'
+const PA_DM = '60000000-0000-4000-8000-000000000051'
+const personalAssistant = {
+  agentKind: 'personal_assistant', channelIds: [PA_DM], id: PA_ID, name: 'Personal Assistant', role: 'Assistant',
+  status: 'idle', systemManaged: true, visibility: 'team',
+} as unknown as AgentRecord
+const paConversation = {
+  defaultThreadId: `${PA_DM.slice(0, -2)}99`, id: PA_DM, label: 'Personal Assistant', name: 'Personal Assistant',
+  organizationId: ORG, scope: 'team', systemChannelType: 'personal_assistant', type: 'dm', visibility: 'private',
+}
 // The protected room is listed first: the editor must skip it for ticket work.
-const channels = [room(LEADS_ID, 'leads', 'protected'), room(CHANNEL_ID, 'engineering', 'public')] as unknown as ChannelRecord[]
+const channels = [
+  room(LEADS_ID, 'leads', 'protected'),
+  room(CHANNEL_ID, 'engineering', 'public'),
+  ...(scenario === 'pa' ? [paConversation] : []),
+] as unknown as ChannelRecord[]
 
 const columns: BoardColumnView[] = [
   { category: 'todo', id: BACKLOG, name: 'Backlog', systemNameKey: null },
@@ -214,6 +232,9 @@ const get = async (path: string) => {
   const documents = documentGet(url, fixture, AGENT_ID)
   if (documents !== undefined) return documents
   if (route === '/api/agents') return agents
+  if (route === '/api/personal-assistant' && scenario === 'pa') {
+    return { agent: personalAssistant, channel: paConversation, thread: null }
+  }
   if (route === '/api/channels') return channels
   if (route === `/api/projects/${PROJECT}/boards`) return [board]
   if (route === `/api/projects/${PROJECT}/fields`) return []
@@ -308,6 +329,13 @@ const Scenario = () => {
     return (
       <div className="p-6">
         <AgentTriggerPanel agent={agents[0]!} channelId={params.get('channel') ?? undefined} />
+      </div>
+    )
+  }
+  if (scenario === 'pa') {
+    return (
+      <div className="p-6">
+        <AgentTriggerPanel agent={personalAssistant} channelId={PA_DM} />
       </div>
     )
   }

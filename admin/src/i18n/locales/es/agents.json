@@ -254,6 +254,7 @@
     "reauthorizeFailed": "No se pudo volver a autorizar.",
     "resumeFailed": "No se pudo reanudar.",
     "descriptionFor": "Qué activa a {{name}} y cuándo se ejecutó por última vez.",
+    "personalDescription": "Qué activa a {{name}} para ti. Solo tú los ves: cada uno se ejecuta en tu nombre y responde en esta conversación.",
     "seeAutomations": "Ver en Automatizaciones"
   },
   "triggerStatus": {

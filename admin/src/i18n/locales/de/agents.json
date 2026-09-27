@@ -254,6 +254,7 @@
     "reauthorizeFailed": "Konnte nicht erneut autorisiert werden.",
     "resumeFailed": "Konnte nicht fortgesetzt werden.",
     "descriptionFor": "Was {{name}} aktiviert und wann es zuletzt ausgeführt wurde.",
+    "personalDescription": "Was {{name}} für dich aktiviert. Nur du siehst sie: Jeder läuft in deinem Namen und antwortet in dieser Unterhaltung.",
     "seeAutomations": "In Automatisierungen anzeigen"
   },
   "triggerStatus": {

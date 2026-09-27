@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   extractTriggerEffectiveUserId,
   extractTriggerLaunchOrigin,
@@ -14,6 +14,7 @@ import {
   endTicketWorkForTrigger,
   getAgentTrigger,
   listAgentTriggers,
+  personalAssistantTriggerAuthorWhere,
   ticketTriggerResumeRefusal,
   updateAgentTrigger,
   validateTodoTemplateTriggerConfig,
@@ -41,6 +42,16 @@ export { createAgentTrigger }
 export { deleteAgentTrigger, getAgentTrigger, listAgentTriggers, updateAgentTrigger }
 export type { AgentTriggerScope }
 
+/** The caller's own Personal Assistant triggers (`personal-assistant-triggers.ts` in @nessie/team-admin). */
+const personalAssistantTriggersOf = (
+  input: { organizationId: string; userId: string },
+): Prisma.AgentTriggerWhereInput => ({
+  AND: [
+    { agent: { agentKind: 'personal_assistant', organizationId: input.organizationId } },
+    personalAssistantTriggerAuthorWhere(input.userId),
+  ],
+})
+
 export const listOrganizationTriggers = async (
   prisma: PrismaClient,
   organizationId: string,
@@ -52,7 +63,7 @@ export const listOrganizationTriggers = async (
         {
           agent: {
             AND: [buildAgentVisibilityWhere({ organizationId, userId })],
-            agentKind: { in: ['shared', 'personal_assistant'] },
+            agentKind: 'shared',
             OR: [
               { organizationId },
               {
@@ -65,6 +76,9 @@ export const listOrganizationTriggers = async (
             ],
           },
         },
+        // One Personal Assistant row serves everybody, and each of its
+        // triggers acts as the person who set it up: theirs alone to see.
+        personalAssistantTriggersOf({ organizationId, userId }),
         {
           workflowInstallation: {
             organizationId,
@@ -112,9 +126,10 @@ export const listScheduledTriggers = async (
               userId: input.userId,
             })],
             organizationId: input.organizationId,
-            agentKind: { in: ['shared', 'personal_assistant'] },
+            agentKind: 'shared',
           },
         },
+        personalAssistantTriggersOf(input),
         { workflowInstallation: { organizationId: input.organizationId } },
       ],
       enabled: true,

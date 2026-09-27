@@ -83,10 +83,16 @@ export const reauthorizeAgentTrigger = async (
     return failure('TRIGGER_NOT_FOUND', 'Trigger not found', 404)
   }
 
-  if (!SCHEDULER_TRIGGER_TYPES.includes(trigger.type as AgentTriggerType)) {
+  // A schedule carries a launch identity, and so does every Personal
+  // Assistant trigger, whose fires act as its author whatever wakes them.
+  const isScheduler = SCHEDULER_TRIGGER_TYPES.includes(trigger.type as AgentTriggerType)
+  const storedOrigin = extractTriggerLaunchOrigin(
+    isJsonRecord(trigger.config) ? trigger.config : null,
+  )
+  if (!isScheduler && !storedOrigin) {
     return failure(
       'TRIGGER_NOT_REAUTHORIZABLE',
-      'Only scheduled and interval triggers carry a launch identity.',
+      'Only scheduled, interval and Personal Assistant triggers carry a launch identity.',
       409,
     )
   }
@@ -109,9 +115,6 @@ export const reauthorizeAgentTrigger = async (
     )
   }
 
-  const storedOrigin = extractTriggerLaunchOrigin(
-    isJsonRecord(trigger.config) ? trigger.config : null,
-  )
   if (!storedOrigin) {
     return failure(
       'TRIGGER_NOT_REAUTHORIZABLE',
@@ -210,11 +213,11 @@ export const reauthorizeAgentTrigger = async (
   // has been dead for weeks would otherwise wake up and grind through every
   // missed occurrence one sweep at a time.
   const config = isJsonRecord(trigger.config) ? { ...trigger.config } : {}
-  const nextRunAt = normalizeNextRunAt({
-    config,
-    type: trigger.type as AgentTriggerType,
-  })
-  if (!nextRunAt) {
+  // Anything else waits for what wakes it, and has no occurrence to re-arm.
+  const nextRunAt = isScheduler
+    ? normalizeNextRunAt({ config, type: trigger.type as AgentTriggerType })
+    : null
+  if (isScheduler && !nextRunAt) {
     return failure(
       'TRIGGER_NOT_REARMABLE',
       'This schedule has no future occurrence left — a one-off that already ran, '

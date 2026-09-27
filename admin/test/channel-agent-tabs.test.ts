@@ -106,6 +106,25 @@ test('a group conversation carrying two agents has no single subject', () => {
   )
 })
 
+// The tab and `GET /api/agents/:id/triggers` agree (Rule zero): the route
+// answers an owner on the Personal Assistant with their own triggers on it, and
+// answers "not found" on every other built-in agent, which holds none.
+test('the Personal Assistant conversation offers an owner its Triggers; a global agent\'s does not', () => {
+  const pa = agent({ agentKind: 'personal_assistant', id: 'pa', systemManaged: true })
+  const paConversation = resolveConversationAgent({
+    ...conversation,
+    isPersonalAssistantConversation: true,
+    personalAssistantAgent: pa,
+  })
+  assert.equal(isConversationTriggersTabAvailable({ conversationAgent: paConversation, isOwner: true }), true)
+  assert.equal(isConversationTriggersTabAvailable({ conversationAgent: paConversation, isOwner: false }), false)
+
+  const designer = agent({ agentKind: 'shared', id: 'designer', systemManaged: true, systemSlug: 'agent_designer' })
+  const designerConversation = resolveConversationAgent({ ...conversation, boundAgents: [designer] })
+  assert.equal(designerConversation?.id, 'designer')
+  assert.equal(isConversationTriggersTabAvailable({ conversationAgent: designerConversation, isOwner: true }), false)
+})
+
 test('the Personal Assistant DM is its agent, and never flashes a roster first', () => {
   const pa = agent({ id: 'pa', name: 'Personal Assistant', systemManaged: true })
   assert.equal(
