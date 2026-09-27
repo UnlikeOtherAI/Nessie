@@ -218,14 +218,16 @@ export const FindReplacePopover = ({
 
         {replaceResult ? (
           <Notice size="sm" tone={replaceResult.refusals.length > 0 ? 'warning' : 'success'}>
-            Replaced {replaceResult.replaced}
             {replaceResult.refusals.length > 0
-              ? `; ${replaceResult.refusals.length} refused — `
-                + replaceResult.refusals
-                  .slice(0, 3)
-                  .map((refusal) => `${refusal.a1} (${refusal.reason})`)
-                  .join(', ')
-              : '.'}
+              ? t('replaceResultWithRefusals', {
+                  replaced: replaceResult.replaced,
+                  refused: replaceResult.refusals.length,
+                  details: replaceResult.refusals
+                    .slice(0, 3)
+                    .map((refusal) => `${refusal.a1} (${refusal.reason})`)
+                    .join(', '),
+                })
+              : t('replaceResultSuccess', { replaced: replaceResult.replaced })}
           </Notice>
         ) : null}
 

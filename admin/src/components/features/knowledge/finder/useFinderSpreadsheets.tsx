@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { ReactNode } from 'react'
 import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
 import {
@@ -62,6 +63,7 @@ export const useFinderSpreadsheets = ({
   pagePath,
   spaceId,
 }: UseFinderSpreadsheetsInput): FinderSpreadsheets => {
+  const { t } = useTranslation('knowledgeFinder')
   // `undefined` is closed; `null` is open on the space's root folder — which
   // is why this is not a boolean beside a parent id that can disagree with it.
   const [creatingIn, setCreatingIn] = useState<string | null | undefined>(undefined)
@@ -140,16 +142,16 @@ export const useFinderSpreadsheets = ({
     // so the click is acknowledged rather than looking like it missed. Worded
     // as what was asked for, not as progress: a toast lives seven seconds, and
     // "Reading the file…" is a lie for most of them.
-    pushToast({ body: '', title: `Building a spreadsheet from “${page.title}”` })
+    pushToast({ body: '', title: t('buildingSpreadsheetFrom', { title: page.title }) })
     convertToSpreadsheet.mutate(page.id, {
       onError: (failure) => pushToast({
         body: (failure as Error).message,
-        title: 'Couldn’t open that as a spreadsheet',
+        title: t('couldNotOpenAsSpreadsheet'),
       }),
       onSuccess: (result) =>
         setFilling({ pageId: result.page.id, parentPageId: page.parentPageId ?? null }),
     })
-  }, [convertToSpreadsheet, pushToast])
+  }, [convertToSpreadsheet, pushToast, t])
 
   const dialogs = (
     <>

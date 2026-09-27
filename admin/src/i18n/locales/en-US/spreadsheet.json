@@ -125,5 +125,17 @@
   "close": "Close",
   "clearFiltersAction": "Clear filters",
   "clearFilterAction": "Clear filter",
-  "replace": "Replace"
+  "replace": "Replace",
+  "importingProgress": "Importing… {{progressPct}}%",
+  "dropOrChooseSpreadsheet": "Drop a spreadsheet here, or click to choose",
+  "stillReadingFile": "Still reading the file…",
+  "openSpreadsheet": "Open spreadsheet",
+  "replaceResultSuccess": "Replaced {{replaced}}.",
+  "replaceResultWithRefusals": "Replaced {{replaced}}; {{refused}} refused — {{details}}.",
+  "clearFilter": "Clear filter",
+  "replaceAll": "Replace all",
+  "engineStartError": "The spreadsheet engine could not start: {{error}}",
+  "loadingGrid": "Loading the grid…",
+  "rowStructureChanged_one": "Row structure changed by {{actor}}; {{count}} edit could not be reapplied{{where}}",
+  "rowStructureChanged_other": "Row structure changed by {{actor}}; {{count}} edits could not be reapplied{{where}}"
 }

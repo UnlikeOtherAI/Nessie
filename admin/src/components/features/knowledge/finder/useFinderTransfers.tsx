@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { ReactNode } from 'react'
 import type { KnowledgeRoot } from '@nessie/schemas'
 import {
@@ -75,6 +76,7 @@ export const useFinderTransfers = ({
   pageById,
   root,
 }: UseFinderTransfersInput): UseFinderTransfers => {
+  const { t } = useTranslation('knowledgeFinder')
   const transferPages = useTransferPages()
   const invalidateReach = useInvalidateTransferReach()
   const { pushToast } = useToasts()
@@ -90,8 +92,8 @@ export const useFinderTransfers = ({
   const destinations = useMemo(() => destinationsFromRoot(root), [root])
   const spaceNamed = useCallback(
     (spaceId: string): string =>
-      destinations.find((space) => space.spaceId === spaceId)?.name ?? 'that folder',
-    [destinations],
+      destinations.find((space) => space.spaceId === spaceId)?.name ?? t('thatFolder'),
+    [destinations, t],
   )
 
   const send = useCallback(
@@ -213,7 +215,7 @@ export const useFinderTransfers = ({
       canMove={pending.canMove}
       count={pending.count}
       destination={pending.destination}
-      moveDisabledReason={`You can't remove items from ${pending.sourceName}`}
+      moveDisabledReason={t('cannotRemoveItemsFrom', { source: pending.sourceName })}
       onChoose={(operation) => send(operation, pending)}
       onClose={close}
       refusal={refusal}

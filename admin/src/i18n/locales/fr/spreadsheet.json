@@ -125,5 +125,17 @@
   "close": "Fermer",
   "clearFiltersAction": "Effacer les filtres",
   "clearFilterAction": "Effacer le filtre",
-  "replace": "Remplacer"
+  "replace": "Remplacer",
+  "importingProgress": "Importation… {{progressPct}} %",
+  "dropOrChooseSpreadsheet": "Déposez un tableur ici ou touchez pour en choisir un",
+  "stillReadingFile": "Lecture du fichier en cours…",
+  "openSpreadsheet": "Ouvrir le tableur",
+  "replaceResultSuccess": "{{replaced}} remplacement(s) effectué(s).",
+  "replaceResultWithRefusals": "{{replaced}} remplacement(s) effectué(s) ; {{refused}} refusé(s) — {{details}}.",
+  "clearFilter": "Effacer le filtre",
+  "replaceAll": "Tout remplacer",
+  "engineStartError": "Impossible de démarrer le moteur du tableur : {{error}}",
+  "loadingGrid": "Chargement de la grille…",
+  "rowStructureChanged_one": "{{actor}} a modifié la structure des lignes ; {{count}} modification n’a pas pu être réappliquée{{where}}",
+  "rowStructureChanged_other": "{{actor}} a modifié la structure des lignes ; {{count}} modifications n’ont pas pu être réappliquées{{where}}"
 }

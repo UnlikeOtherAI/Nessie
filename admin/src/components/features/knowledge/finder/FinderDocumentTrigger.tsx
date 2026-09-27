@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
 
@@ -39,6 +40,7 @@ type FinderDocumentTriggerDialogProps = {
 }
 
 export const FinderDocumentTriggerDialog = ({ onClose, page, projectId }: FinderDocumentTriggerDialogProps) => {
+  const { t } = useTranslation('knowledgeFinder')
   const agentsQuery = useAgents()
   const channelsQuery = useChannels()
   const agents = useMemo(() => agentsQuery.data ?? [], [agentsQuery.data])
@@ -64,11 +66,11 @@ export const FinderDocumentTriggerDialog = ({ onClose, page, projectId }: Finder
           document: folder
             ? { folderPageId: page.id, spaceId: page.spaceId }
             : { pageIds: [page.id], spaceId: page.spaceId },
-          name: folder ? `Review changes in ${page.title}` : `Review changes to ${page.title}`,
+          name: folder ? t('reviewChangesInFolder', { title: page.title }) : t('reviewChangesToDocument', { title: page.title }),
           triggerType: 'document_changed',
         },
       }
-    : undefined, [first, folder, page.id, page.spaceId, page.title, reviewRooms])
+    : undefined, [first, folder, page.id, page.spaceId, page.title, reviewRooms, t])
 
   // The editor seeds its draft once, from what it is given when it opens, so it
   // opens only once the agents and channels it prefills from have loaded.
