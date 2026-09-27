@@ -119,17 +119,25 @@ Within a run the input only grows, so caching works between iterations.
    usage summary and the admin usage page show it, so the hit rate is a number
    a person can read.
 
-### Decisions to make
+### Decisions taken
 
-- **Summarise or drop at an advance.** Dropping is what happens today, one
-  message at a time, and `history_lookup` reaches what was dropped. A summary
-  would carry more, but it is derived text: it must inherit the basis of every
-  message it was built from, and a room-wide summary cannot be shared between
-  viewers who may read different turns. Proposed: drop now, and decide on
-  summaries once the hit rate is measured.
-- **Memory after the conversation.** Recalled memory moves from before the
-  window to after it. It is then nearer the current turn. The effect on
-  answers needs a real-model check before it ships.
+- **Drop at an advance, do not summarise.** Dropping is what happened before,
+  one message at a time, and `history_lookup` reaches what was dropped. A
+  summary would carry more, but it is derived text: it must inherit the basis
+  of every message it was built from, and a room-wide summary cannot be shared
+  between viewers who may read different turns.
+- **Memory after the conversation.** Recalled memory moved from before the
+  window to after it, nearer the request it was recalled for. On the
+  Anthropic-style connector a system entry after the first message is sent as
+  a `<system_instruction>` block in the user turn, as the delivery fact
+  already was.
+- **Step of 20, floor of 20.** The window holds 20 to 39 messages. A shorter
+  step misses the cache more often; a lower floor shows less than runs had
+  before. Where no cache is hit, the conversation costs up to twice what the
+  old window did.
+- **The cache key is unchanged.** `buildPromptCacheKey` still hashes the model,
+  the tool names and the anchor, so it still names an agent rather than a
+  conversation.
 
 ### What caching cannot fix
 
@@ -140,7 +148,8 @@ an agent trading turns, and a run's own iterations.
 ## Order of work
 
 1. `message_history` and `history_lookup`, with their tests and standards.
-2. Cache-read tokens in the usage summary and the admin usage page.
-3. The order and the stepped window, behind real-model verification.
+2. The order, the stepped window, the connector breakpoint, and cache-read
+   tokens in the usage summary and on Admin › Usage and limits.
 
-Each lands as its own pull request.
+Each lands as its own pull request. Neither has been evaluated against a real
+model: the share on the usage page is how the second is judged once live.

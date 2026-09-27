@@ -18,6 +18,28 @@ export const formatEstimate = (
 ): string =>
   row.unpricedTokens > 0 && row.unpricedTokens >= row.totalTokens ? 'No price' : formatUsd(row.estimatedCost)
 
+const shareFormat = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0, style: 'percent' })
+
+/**
+ * How much of what the models read came back from the model service's prompt
+ * cache. Input is counted apart from what was read from the cache, so the
+ * whole is the two together. Null when nothing was read at all: 0% would say
+ * the cache missed, and nothing was asked of it.
+ */
+export const cacheReadShare = (
+  usage: { cacheReadTokens: number; inputTokens: number },
+): number | null => {
+  const read = usage.inputTokens + usage.cacheReadTokens
+  return read > 0 ? usage.cacheReadTokens / read : null
+}
+
+export const formatCacheShare = (
+  usage: { cacheReadTokens: number; inputTokens: number },
+): string => {
+  const share = cacheReadShare(usage)
+  return share === null ? '—' : shareFormat.format(share)
+}
+
 export const formatBytes = (bytes: number): string => {
   if (!Number.isFinite(bytes) || bytes <= 0) return '0 B'
   if (bytes < 1024) return `${tokenFormat.format(bytes)} B`

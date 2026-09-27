@@ -493,10 +493,17 @@ test('handleRunExecutionFailure attaches rootMessageId and emits reply events', 
 
 test('loadConversation scopes to the reply thread when rootMessageId is set', async () => {
   const wheres: unknown[] = []
+  const counted: unknown[] = []
+  const takes: unknown[] = []
   const prisma = {
     message: {
-      findMany: async (args: { where: unknown }) => {
+      count: async (args: { where: unknown }) => {
+        counted.push(args.where)
+        return 47
+      },
+      findMany: async (args: { take: unknown; where: unknown }) => {
         wheres.push(args.where)
+        takes.push(args.take)
         return []
       },
     },
@@ -524,6 +531,9 @@ test('loadConversation scopes to the reply thread when rootMessageId is set', as
     viewer,
   })
   assert.deepEqual(wheres[1], { threadId: THREAD_ID, role: { not: 'system' } })
+  // The window is sized from a count of the same messages it then reads.
+  assert.deepEqual(counted, wheres)
+  assert.deepEqual(takes, [27, 27])
 })
 
 test('a run inside an existing reply thread reads that thread', () => {

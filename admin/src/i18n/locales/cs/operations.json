@@ -163,6 +163,8 @@
       "loadFailed": "Využití se nepodařilo načíst.",
       "loading": "Načítání využití…",
       "totalDescription": "{{tokens}} tokenů a odhadované náklady {{amount}} {{period}}.",
+      "fromCache": "Z mezipaměti",
+      "cacheDescription": "{{share}} toho, co modely přečetly, pocházelo z mezipaměti modelové služby: {{tokens}} tokenů.",
       "unpricedNotice": "U {{count}} tokenů není známá cena, proto je odhad nezahrnuje.",
       "setPrice": "Nastavit cenu na stránce Ceny modelů",
       "empty": "{{period}} zatím nebylo nic využito."
