@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import { safeFetch } from '@nessie/runtime'
+import { UiLanguageSchema, type UiLanguage } from '@nessie/schemas'
 import {
   sendApns,
   sendFcm,
@@ -66,6 +67,7 @@ export type PushDeliveryPrisma = Pick<
   | 'mcpOAuthSecret'
   | 'pushDelivery'
   | 'userPushSurfacePresence'
+  | 'user'
   | 'webPushSubscription'
 >
 
@@ -248,6 +250,7 @@ type NativeDeliveryInput = {
   senders: PushSenders
   retryDelayMs: (completedAttempt: number) => number
   payload: PushPayload
+  payloadByRecipient?: ReadonlyMap<string, PushPayload>
   recipientIds: string[]
   organizationId: string
   messageId: string | null
@@ -333,7 +336,7 @@ const deliverNativeTokens = async (
       outcome = await sendConfiguredToken({
         apnsCreds: input.apnsCreds,
         fcmCreds: input.fcmCreds,
-        payload: input.payload,
+        payload: input.payloadByRecipient?.get(token.userId) ?? input.payload,
         retryDelayMs: input.retryDelayMs,
         senders: input.senders,
         token,
@@ -410,6 +413,10 @@ export type DeliverToRecipientsInput = {
   senders?: PushSenders
   retryDelayMs: (completedAttempt: number) => number
   payload: PushPayload
+  /** Builds localized copy for the recipient's local-account language. UOA locale is never read from a local mirror. */
+  payloadForLocale?: (locale: UiLanguage) => PushPayload
+  /** Optional browser-specific localized payload (for action-bearing calls). */
+  webPayloadForLocale?: (locale: UiLanguage) => PushPayload
   /** Optional browser-only framing; calls must not put their meeting URI in native payloads. */
   webPayload?: PushPayload
   /** The pre-filtered recipient user ids (preferences already applied). */
@@ -462,6 +469,24 @@ export const deliverToRecipients = async (
   }
   const senders: PushSenders = input.senders ?? defaultPushSenders
   const messageId = input.messageId ?? null
+  const payloadByRecipient = input.payloadForLocale ? new Map<string, PushPayload>() : undefined
+  const webPayloadByRecipient = input.webPayloadForLocale ? new Map<string, PushPayload>() : undefined
+  if (payloadByRecipient || webPayloadByRecipient) {
+    const users = await input.prisma.user.findMany({
+      where: { id: { in: recipientIds } },
+      select: { id: true, preferences: true, uoaSub: true },
+    })
+    for (const user of users) {
+      // UOA owns global.locale. The worker has no fresh delegated access token
+      // and must not treat User.preferences as an SSO locale mirror.
+      const localLanguage = user.uoaSub ? undefined : UiLanguageSchema.safeParse(
+        (user.preferences as { language?: unknown } | null)?.language,
+      )
+      const locale = localLanguage?.success ? localLanguage.data : 'en-GB'
+      payloadByRecipient?.set(user.id, input.payloadForLocale?.(locale) ?? input.payload)
+      webPayloadByRecipient?.set(user.id, input.webPayloadForLocale?.(locale) ?? input.webPayload ?? input.payload)
+    }
+  }
 
   if (input.apnsCreds || input.fcmCreds) {
     const native = await deliverNativeTokens({
@@ -471,6 +496,7 @@ export const deliverToRecipients = async (
       senders,
       retryDelayMs: input.retryDelayMs,
       payload: input.payload,
+      ...(payloadByRecipient ? { payloadByRecipient } : {}),
       recipientIds,
       organizationId: input.organizationId,
       messageId,
@@ -502,6 +528,9 @@ export const deliverToRecipients = async (
       creds: input.webPush,
       recipientIds: webRecipientIds,
       payload: input.webPayload ?? input.payload,
+      ...(webPayloadByRecipient
+        ? { payloadByRecipient: webPayloadByRecipient }
+        : payloadByRecipient ? { payloadByRecipient } : {}),
       organizationId: input.organizationId,
       messageId,
       notificationKey: input.notificationKey,

@@ -11,6 +11,7 @@ import {
 } from './ids.js'
 import { NonEmptyStringSchema, TimestampSchema } from './schema-primitives.js'
 import { AgentMentionSchema } from './messaging.js'
+import { DeepWaterNoticeKindSchema } from './deep-water-message-metadata.js'
 
 export const RunExecuteJobPayloadSchema = z.object({
   actorContext: AuthorizedActionContextSchema,
@@ -221,6 +222,8 @@ export const PushDispatchJobPayloadSchema = z.object({
    * news). It names no content either; absent means the agent-reply wording.
    */
   genericBody: z.string().trim().min(1).max(140).optional(),
+  /** Stable key for localizing a server-written DeepWater notice at delivery. */
+  genericNoticeKind: DeepWaterNoticeKindSchema.optional(),
   mentionUserIds: z.array(z.string().uuid()),
 }).superRefine((payload, context) => {
   if (payload.authorUserId === undefined && payload.recipientUserIds === undefined) {
@@ -240,6 +243,13 @@ export const PushDispatchJobPayloadSchema = z.object({
       code: z.ZodIssueCode.custom,
       message: 'Only a generic notification replaces its content.',
       path: ['genericBody'],
+    })
+  }
+  if (payload.genericNoticeKind !== undefined && payload.contentVisibility !== 'generic') {
+    context.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: 'A DeepWater notice key is only valid for a generic notification.',
+      path: ['genericNoticeKind'],
     })
   }
 })
@@ -305,7 +315,13 @@ export const BudgetAlertDispatchJobPayloadSchema = z.object({
    */
   periodStart: z.string().datetime().optional(),
   scopeLabel: z.string(),
+  /** Raw UOA/Nessie scope name; absent on jobs queued before localized pushes. */
+  scopeName: z.string().optional(),
   percentUsed: z.number().nullable(),
+  spentUsd: z.number().nullable().optional(),
+  costLimitUsd: z.number().nullable().optional(),
+  spentTokens: z.number().optional(),
+  tokenLimit: z.number().nullable().optional(),
   reason: z.string(),
 })
 export type BudgetAlertDispatchJobPayload = z.infer<typeof BudgetAlertDispatchJobPayloadSchema>

@@ -7,6 +7,7 @@ import type { PushPayload, WebPushCredentials } from '@nessie/push'
 import { shouldSuppressPushForPreferences } from './push-preferences.js'
 import { loadPushBadgeCount, type PushBadgePrisma } from './push-badge.js'
 import { defaultPushRetryDelayMs } from './push-retry.js'
+import { formatPushCopy, type PushCopyKey } from './push-notification-copy.js'
 import {
   deliverToRecipients,
   loadPushCredentials,
@@ -49,6 +50,8 @@ const resolveAttention = async (
 ): Promise<{
   alert: AttentionAlert
   body: string
+  bodyCopyKey: PushCopyKey
+  copyValues: Record<string, string | number>
   collapseId: string
   preferences: unknown
   preferenceKind: 'assignedWork' | 'incomingCalls' | 'publishedKnowledge'
@@ -57,6 +60,7 @@ const resolveAttention = async (
     | { kind: 'project_board'; projectId: string }
     | { kind: 'knowledge_space'; spaceId: string }
   title: string
+  titleCopyKey: PushCopyKey
   url: string
 } | null> => {
   const alert = await prisma.userAlert.findFirst({
@@ -94,14 +98,19 @@ const resolveAttention = async (
     })
     if (!projectMembership) return null
     const assigner = alert.actorUser?.displayName ?? 'Someone'
+    const copyValues: Record<string, string | number> = { actor: assigner }
+    if (alert.task.title) copyValues.title = alert.task.title
     return {
       alert,
       body: alert.task.title ? `${assigner} assigned “${alert.task.title}” to you` : `${assigner} assigned work to you`,
+      bodyCopyKey: alert.task.title ? 'workAssignedBody' : 'workAssignedUntitledBody',
+      copyValues,
       collapseId: `task:${alert.task.id}`,
       preferences: alert.user.preferences,
       preferenceKind: 'assignedWork',
       surface: { kind: 'project_board', projectId: alert.task.projectId },
       title: 'Work assigned to you',
+      titleCopyKey: 'workAssignedTitle',
       url: `/projects/${alert.task.projectId}/board`,
     }
   }
@@ -151,11 +160,14 @@ const resolveAttention = async (
     return {
       alert,
       body: `${publisher} published “${page.title}”`,
+      bodyCopyKey: 'knowledgePublishedBody',
+      copyValues: { actor: publisher, title: page.title },
       collapseId: `knowledge:${page.id}`,
       preferences: alert.user.preferences,
       preferenceKind: 'publishedKnowledge',
       surface: { kind: 'knowledge_space', spaceId: page.spaceId },
       title: 'New knowledge published',
+      titleCopyKey: 'knowledgePublishedTitle',
       url: projectDestination,
     }
   }
@@ -166,11 +178,14 @@ const resolveAttention = async (
     return {
       alert,
       body: `${call.startedBy.displayName} called in ${call.channel.label}`,
+      bodyCopyKey: 'missedCallBody',
+      copyValues: { actor: call.startedBy.displayName, channel: call.channel.label },
       collapseId: `call:${call.id}`,
       preferences: alert.user.preferences,
       preferenceKind: 'incomingCalls',
       surface: { kind: 'channel', channelId: call.channel.id, rootMessageId: null, threadId: alert.threadId },
       title: 'Missed call',
+      titleCopyKey: 'missedCallTitle',
       url: `/channels/${call.channel.id}?incomingCall=${call.id}`,
     }
   }
@@ -216,6 +231,11 @@ export const handleAttentionDispatch = async (
     now: deps.now ?? (() => new Date()),
     organizationId: resolved.alert.organizationId,
     payload: notification,
+    payloadForLocale: (locale) => ({
+      ...notification,
+      body: formatPushCopy(locale, resolved.bodyCopyKey, resolved.copyValues),
+      title: formatPushCopy(locale, resolved.titleCopyKey),
+    }),
     prisma: deps.prisma,
     recipientIds: [resolved.alert.userId],
     retryDelayMs: deps.retryDelayMs ?? defaultPushRetryDelayMs,

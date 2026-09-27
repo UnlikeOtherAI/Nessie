@@ -37,26 +37,29 @@ const periodWord: Record<BudgetAlertSnapshot['period'], string> = {
 const resolveScopeLabel = async (
   prisma: ExecutionDependencies['prisma'],
   alert: BudgetAlertSnapshot,
-): Promise<string> => {
+): Promise<{ label: string; name: string }> => {
   if (alert.scopeType === 'team') {
     const team = await prisma.team.findUnique({
       where: { id: alert.scopeId },
       select: { name: true },
     })
-    return team?.name ? `Team ${team.name}` : 'Team budget'
+    const name = team?.name ?? ''
+    return { label: name ? `Team ${name}` : 'Team budget', name }
   }
   if (alert.scopeType === 'project') {
     const project = await prisma.project.findUnique({
       where: { id: alert.scopeId },
       select: { name: true },
     })
-    return project?.name ? `Project ${project.name}` : 'Project budget'
+    const name = project?.name ?? ''
+    return { label: name ? `Project ${name}` : 'Project budget', name }
   }
   const organization = await prisma.organization.findUnique({
     where: { id: alert.scopeId },
     select: { name: true },
   })
-  return organization?.name ?? 'Organisation budget'
+  const name = organization?.name ?? ''
+  return { label: name || 'Organisation budget', name }
 }
 
 // Local spend is an estimate at the active prices, never a charge, so the
@@ -76,6 +79,7 @@ const emitAlert = async (
   alert: BudgetAlertSnapshot,
   kind: AlertKind,
   scopeLabel: string,
+  scopeName: string,
   reason: string,
 ): Promise<void> => {
   // Durable once-per-period dedupe: only the first inserter proceeds.
@@ -131,8 +135,13 @@ const emitAlert = async (
     // without it the same scope + kind would claim the same key every period.
     periodStart: alert.periodStart.toISOString(),
     scopeLabel,
+    scopeName,
     percentUsed: alert.percentUsed,
     reason,
+    spentUsd: alert.spentUsd,
+    costLimitUsd: alert.costLimitUsd,
+    spentTokens: alert.spentTokens,
+    tokenLimit: alert.tokenLimit,
   }
   await enqueueQueueJob(deps.prisma, {
     idempotencyKey: `budget-alert:${alert.scopeType}:${alert.scopeId}:${alert.periodStart.toISOString()}:${kind}`,
@@ -162,16 +171,16 @@ export const maybeEmitBudgetAlerts = async (
   }
 
   try {
-    const scopeLabel = await resolveScopeLabel(deps.prisma, alert)
+    const scope = await resolveScopeLabel(deps.prisma, alert)
     if (wantsThreshold) {
-      await emitAlert(deps, context, alert, 'threshold', scopeLabel, thresholdReason(alert, scopeLabel))
+      await emitAlert(deps, context, alert, 'threshold', scope.label, scope.name, thresholdReason(alert, scope.label))
     }
     if (wantsBlocked) {
       const reason =
         decision.action === 'block'
           ? decision.reason
-          : thresholdReason(alert, scopeLabel)
-      await emitAlert(deps, context, alert, 'blocked', scopeLabel, reason)
+          : thresholdReason(alert, scope.label)
+      await emitAlert(deps, context, alert, 'blocked', scope.label, scope.name, reason)
     }
   } catch (error) {
     console.error(
