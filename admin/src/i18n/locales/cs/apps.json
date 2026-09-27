@@ -151,7 +151,8 @@
     "connectedJustNow": "Právě připojeno",
     "connectedOn": "Připojeno {{date}}",
     "noProjectsYet": "Zatím žádné projekty.",
-    "emptyCapabilityList": "Zatím není co zobrazit. Po připojení aplikace se zde zobrazí vše, co umí."
+    "emptyCapabilityList": "Zatím není co zobrazit. Po připojení aplikace se zde zobrazí vše, co umí.",
+    "providerLine": "{{vendor}} · {{category}}"
   },
   "connect": {
     "reviewTitle": "Zkontrolovat připojení k {{name}}",

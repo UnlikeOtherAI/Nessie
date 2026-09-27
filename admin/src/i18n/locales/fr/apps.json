@@ -151,7 +151,8 @@
     "connectedJustNow": "Connecté à l’instant",
     "connectedOn": "Connecté le {{date}}",
     "noProjectsYet": "Aucun projet pour le moment.",
-    "emptyCapabilityList": "Rien à afficher pour le moment. Une fois cette application connectée, toutes ses fonctionnalités apparaîtront ici."
+    "emptyCapabilityList": "Rien à afficher pour le moment. Une fois cette application connectée, toutes ses fonctionnalités apparaîtront ici.",
+    "providerLine": "par {{vendor}} · {{category}}"
   },
   "connect": {
     "reviewTitle": "Vérifier la connexion à {{name}}",

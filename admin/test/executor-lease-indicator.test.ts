@@ -19,14 +19,19 @@ const readSource = (relativePath: string): string =>
   readFileSync(fileURLToPath(new URL(relativePath, import.meta.url)), 'utf8')
 
 const lease = { executorLabel: 'Minis', expiresAt: '2026-09-23T21:40:00.000Z' }
+const translate = (key: string, values?: Record<string, string | number>): string =>
+  Object.entries(values ?? {}).reduce(
+    (text, [name, value]) => text.replaceAll(`{{${name}}}`, String(value)),
+    catalogText('executors', key),
+  )
 
 test('the indicator reads "Minis · local apps · until HH:MM", naming the agent only when it must', () => {
-  const until = executorLeaseUntil(lease.expiresAt)
+  const until = executorLeaseUntil(lease.expiresAt, 'en-GB')
   assert.match(until, /\d{1,2}:\d{2}/)
-  assert.equal(executorLeaseLabel(lease), `Minis · local apps · until ${until}`)
-  assert.equal(executorLeaseLabel(lease, 'CTO'), `CTO · Minis · local apps · until ${until}`)
-  assert.match(executorLeaseDescription(lease, 'CTO'), /^CTO can use local apps on Minis for your own messages/)
-  assert.match(executorLeaseDescription(lease, null), /^The agent can use local apps on Minis/)
+  assert.equal(executorLeaseLabel(lease, null, translate, 'en-GB'), `Minis · ${translate('lease.localApps')} · ${translate('lease.until', { time: until })}`)
+  assert.equal(executorLeaseLabel(lease, 'CTO', translate, 'en-GB'), `CTO · Minis · ${translate('lease.localApps')} · ${translate('lease.until', { time: until })}`)
+  assert.match(executorLeaseDescription(lease, 'CTO', translate, 'en-GB'), /^CTO can use local apps on Minis for your own messages/)
+  assert.match(executorLeaseDescription(lease, null, translate, 'en-GB'), /^The agent can use local apps on Minis/)
 })
 
 test('a shown expiry is re-read when it would pass, and never later than five minutes', () => {
@@ -81,7 +86,7 @@ test('the reply panel hands its own root to the indicator, and the main composer
 test('the indicator lives in the composer toolbar, beside Run on a computer, never at rest', () => {
   const composer = readSource('../src/components/features/channels/ChannelComposer.tsx')
   const bar = composer.slice(composer.indexOf('admin-compose-bar'), composer.indexOf('admin-compose-send-slot'))
-  const run = bar.indexOf('aria-label="Run on a computer"')
+  const run = bar.indexOf("aria-label={t('overhaul.runOnComputer')}")
   const indicator = bar.indexOf('{executorLeaseIndicator}')
   assert.ok(run > 0 && indicator > run, 'rendered inside the toolbar, after Run on a computer')
   assert.ok(indicator < bar.indexOf('<ComposerEmojiButton'), 'and before the next glyph')
