@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from 'react'
 import { useLocation, useNavigate, useNavigationType } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import {
   createPhoneHistoryLedger,
   recordPhoneHistory,
@@ -23,6 +24,7 @@ import { useLocalBackSnapshot } from '../../navigation/LocalBackContext'
 import { useNativeLargePhoneLandscapeApp } from '../../navigation/mobile-shell'
 import { resolveBack, type BackAction } from '../../navigation/back'
 import { ANNOUNCER_ATTRIBUTE } from '../../navigation/settle'
+import { routeBackLabelKey } from '../../navigation/route-back-labels'
 import { canGoBack, canGoForward, resolveSectionTarget } from '../../navigation/history'
 import {
   deferredRedirect,
@@ -90,6 +92,7 @@ export const PhoneNavigationProvider = ({ children }: { children: ReactNode }) =
   const navigationType = useNavigationType()
   const localBack = useLocalBackSnapshot()
   const nativeLargePhoneLandscape = useNativeLargePhoneLandscapeApp()
+  const { t } = useTranslation('shell')
   useTrackLocationKey()
 
   const ledgerRef = useRef<PhoneHistoryLedger | null>(null)
@@ -162,7 +165,7 @@ export const PhoneNavigationProvider = ({ children }: { children: ReactNode }) =
     const resolveBackAction = (pathname?: string): BackAction | null => {
       const current = stateRef.current.location.pathname
       const target = pathname ?? current
-      return resolveBack({
+      const action = resolveBack({
         pathname: target,
         // `localBack` is this render's snapshot. Reading it through stateRef
         // here lagged one layout effect behind: the doorway re-rendered for a
@@ -171,6 +174,11 @@ export const PhoneNavigationProvider = ({ children }: { children: ReactNode }) =
         owners: localBack,
         ledger: target === current ? currentLedger() : null,
       })
+      if (action?.kind === 'route') {
+        const translationKey = routeBackLabelKey(action.label)
+        if (translationKey) return { ...action, label: t(translationKey) }
+      }
+      return action
     }
     const performBackAction = (action: BackAction): void => {
       const { navigate: nav } = stateRef.current
@@ -220,7 +228,7 @@ export const PhoneNavigationProvider = ({ children }: { children: ReactNode }) =
       pressActiveTab: () => apply(resolvePhoneTabPress(currentLedger())),
       selectTab: (tabRoot) => apply(resolvePhoneTabSelect(currentLedger(), tabRoot)),
     }
-  }, [ledger, localBack, redirect])
+  }, [ledger, localBack, redirect, t])
 
   return (
     <PhoneNavigationContext.Provider value={value}>
