@@ -27,7 +27,8 @@
     "noMatches": "No tools match the current filters.",
     "range": "{{start}}–{{end}} of {{count}}",
     "registryTitle": "Tool registry",
-    "advanced": "Advanced"
+    "advanced": "Advanced",
+    "allTags": "All tags"
   },
   "detail": {
     "back": "Back to Tools",
@@ -40,7 +41,9 @@
     "explicitHint": "This tool is off by default. Switch a row on to write the exact per-agent allow; switch it off to revoke only that allow.",
     "standardHint": "Switch a row on to grant this tool to that agent; switch it off to revoke. A denied grant is read-only and always wins.",
     "loadAgentsError": "Failed to load agents.",
-    "loadingAgents": "Loading agents…"
+    "loadingAgents": "Loading agents…",
+    "agentChoiceHint": "Which agents use this tool is chosen on each agent’s own page, with the rest of its tools. Open one from",
+    "agentsLink": "Agents"
   },
   "field": {
     "toolId": "Tool ID",

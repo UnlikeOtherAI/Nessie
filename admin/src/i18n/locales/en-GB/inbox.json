@@ -9,7 +9,8 @@
     "noUnread": "No unread alerts",
     "empty": "No alerts yet",
     "loadError": "Alerts could not be loaded.",
-    "loading": "Loading alerts…"
+    "loading": "Loading alerts…",
+    "unreadCount": "Alerts, {{count}} unread"
   },
   "unread": {
     "title": "Unread messages",
@@ -58,6 +59,22 @@
     "accepting": "Accepting…",
     "accept": "Accept",
     "announced": "Posted an announcement",
-    "announcedIn": "{{actor}} posted an announcement in {{channel}}"
+    "announcedIn": "{{actor}} posted an announcement in {{channel}}",
+    "budgetNeedsAttention": "A budget needs your attention",
+    "budgetOrganization": "The organisation",
+    "budgetNamedScope": "{{kind}}: {{name}}",
+    "budgetUnknownScope": "A {{kind}}",
+    "budgetBlocked": "{{scope}} is over its budget {{period}}, so its automations have stopped",
+    "budgetThreshold": "{{scope}} reached its budget’s warning level {{period}}",
+    "budgetPercent": "{{scope}} has used {{percent}}% of its budget {{period}}",
+    "budgetScope": {
+      "team": "team",
+      "project": "project"
+    },
+    "budgetPeriod": {
+      "weekly": "this week",
+      "monthly": "this month",
+      "yearly": "this year"
+    }
   }
 }

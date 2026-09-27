@@ -9,7 +9,8 @@
     "noUnread": "Nessun avviso non letto",
     "empty": "Nessun avviso per ora",
     "loadError": "Impossibile caricare gli avvisi.",
-    "loading": "Caricamento avvisi…"
+    "loading": "Caricamento avvisi…",
+    "unreadCount": "Avvisi, {{count}} da leggere"
   },
   "unread": {
     "title": "Messaggi non letti",
@@ -58,6 +59,22 @@
     "accepting": "Accettazione…",
     "accept": "Accetta",
     "announced": "Ha pubblicato un annuncio",
-    "announcedIn": "{{actor}} ha pubblicato un annuncio in {{channel}}"
+    "announcedIn": "{{actor}} ha pubblicato un annuncio in {{channel}}",
+    "budgetNeedsAttention": "Un budget richiede la tua attenzione",
+    "budgetOrganization": "L’organizzazione",
+    "budgetNamedScope": "{{kind}}: {{name}}",
+    "budgetUnknownScope": "Un {{kind}}",
+    "budgetBlocked": "{{scope}} ha superato il budget {{period}}: le automazioni sono state fermate",
+    "budgetThreshold": "{{scope}} ha raggiunto la soglia di avviso del budget {{period}}",
+    "budgetPercent": "{{scope}} ha utilizzato il {{percent}}% del budget {{period}}",
+    "budgetScope": {
+      "team": "team",
+      "project": "progetto"
+    },
+    "budgetPeriod": {
+      "weekly": "questa settimana",
+      "monthly": "questo mese",
+      "yearly": "quest’anno"
+    }
   }
 }

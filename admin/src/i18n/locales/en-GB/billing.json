@@ -107,7 +107,8 @@
     "close": "Close",
     "keep": "Keep add-on",
     "confirming": "Confirming…",
-    "confirmCancellation": "Confirm cancellation"
+    "confirmCancellation": "Confirm cancellation",
+    "capabilityUnavailable": "The billing service could not be reached, so credits, plans and add-ons cannot be shown."
   },
   "details": {
     "thisApp": "This app",

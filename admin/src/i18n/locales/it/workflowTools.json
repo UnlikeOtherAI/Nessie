@@ -27,7 +27,8 @@
     "noMatches": "Nessuno strumento corrisponde ai filtri attuali.",
     "range": "{{start}}–{{end}} di {{count}}",
     "registryTitle": "Registro degli strumenti",
-    "advanced": "Avanzate"
+    "advanced": "Avanzate",
+    "allTags": "Tutti i tag"
   },
   "detail": {
     "back": "Torna agli strumenti",
@@ -40,7 +41,9 @@
     "explicitHint": "Questo strumento è disattivato per impostazione predefinita. Attiva una riga per concedere esattamente questa autorizzazione all’agente; disattivala per revocare solo quell’autorizzazione.",
     "standardHint": "Attiva una riga per consentire all’agente di usare questo strumento; disattivala per revocare l’accesso. Un’autorizzazione negata è di sola lettura e ha sempre la precedenza.",
     "loadAgentsError": "Impossibile caricare gli agenti.",
-    "loadingAgents": "Caricamento degli agenti…"
+    "loadingAgents": "Caricamento degli agenti…",
+    "agentChoiceHint": "Gli strumenti usati da un agente si scelgono nella sua pagina, insieme agli altri. Aprila da",
+    "agentsLink": "Agenti"
   },
   "field": {
     "toolId": "ID strumento",

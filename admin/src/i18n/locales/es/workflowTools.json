@@ -27,7 +27,8 @@
     "noMatches": "Ninguna herramienta coincide con los filtros actuales.",
     "range": "{{start}}–{{end}} de {{count}}",
     "registryTitle": "Registro de herramientas",
-    "advanced": "Avanzado"
+    "advanced": "Avanzado",
+    "allTags": "Todas las etiquetas"
   },
   "detail": {
     "back": "Volver a Herramientas",
@@ -40,7 +41,9 @@
     "explicitHint": "Esta herramienta está desactivada de forma predeterminada. Activa una fila para conceder exactamente este permiso al agente; desactívala para revocar solo ese permiso.",
     "standardHint": "Activa una fila para conceder esta herramienta al agente; desactívala para revocar el acceso. Los permisos denegados son de solo lectura y siempre prevalecen.",
     "loadAgentsError": "No se pudieron cargar los agentes.",
-    "loadingAgents": "Cargando agentes…"
+    "loadingAgents": "Cargando agentes…",
+    "agentChoiceHint": "Los agentes eligen qué herramientas usan en su propia página, junto con las demás. Ábrela desde",
+    "agentsLink": "Agentes"
   },
   "field": {
     "toolId": "ID de herramienta",

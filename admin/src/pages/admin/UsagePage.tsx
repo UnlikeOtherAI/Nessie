@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { faPlus } from '@fortawesome/free-solid-svg-icons'
 import { BudgetDialog } from '../../components/features/usage/BudgetDialog'
 import { BudgetsSection } from '../../components/features/usage/BudgetsSection'
@@ -24,6 +25,7 @@ type BudgetDialogState = { budget: BudgetStatus | null; open: boolean; serial: n
  * the estimates use are Advanced › Model pricing.
  */
 export const UsagePage = () => {
+  const { t } = useTranslation('operations')
   const { me } = useAuthSession()
   // The reads below stay disabled for anyone the gate refuses.
   const isOwner = useIsOwner()
@@ -47,7 +49,7 @@ export const UsagePage = () => {
     <section className="flex h-full min-h-0 flex-col">
       {/* The header is always rendered: a refusal is a state of this screen,
           not a screen of its own, so Back never disappears with it. */}
-      <ScreenHeader actions={actions} eyebrow="Organisation" title="Usage and limits" />
+      <ScreenHeader actions={actions} eyebrow={t('rootPages.organisation')} title={t('rootPages.usageTitle')} />
       <OwnerGate>
         <PageBody>
           <LocalUsageSection enabled={isOwner} />

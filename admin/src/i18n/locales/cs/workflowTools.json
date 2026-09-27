@@ -27,7 +27,8 @@
     "noMatches": "Žádné nástroje neodpovídají aktuálním filtrům.",
     "range": "{{start}}–{{end}} z {{count}}",
     "registryTitle": "Registr nástrojů",
-    "advanced": "Pokročilé"
+    "advanced": "Pokročilé",
+    "allTags": "Všechny štítky"
   },
   "detail": {
     "back": "Zpět na nástroje",
@@ -40,7 +41,9 @@
     "explicitHint": "Tento nástroj je ve výchozím stavu vypnutý. Zapnutím řádku přidáte přesné povolení pro agenta; vypnutím odeberete pouze toto povolení.",
     "standardHint": "Zapnutím řádku povolíte agentovi tento nástroj; vypnutím přístup odeberete. Zamítnuté oprávnění je pouze ke čtení a má vždy přednost.",
     "loadAgentsError": "Agenty se nepodařilo načíst.",
-    "loadingAgents": "Načítání agentů…"
+    "loadingAgents": "Načítání agentů…",
+    "agentChoiceHint": "Nástrojům, které agent používá, se věnujete na jeho vlastní stránce. Otevřete ji z části",
+    "agentsLink": "Agenti"
   },
   "field": {
     "toolId": "ID nástroje",
