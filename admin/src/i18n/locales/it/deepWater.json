@@ -95,6 +95,22 @@
     "addPillarButton": "Aggiungi tema"
   },
   "errors": {
+    "pendingAction": {
+      "briefLimit": "Hai troppi brief di ricerca aperti. Avviane o annullane uno, poi riprova.",
+      "messageLimit": "Questo brief ha raggiunto il limite di messaggi. Avvia la ricerca oppure apri un nuovo brief.",
+      "budgetExceeded": "La tua organizzazione non ha credito sufficiente per questa ricerca.",
+      "forbidden": "Non puoi eseguire questa azione su questo brief di ricerca.",
+      "identityRequired": "Accedi di nuovo per continuare questo brief.",
+      "rejected": "DeepWater non ha potuto accettare la richiesta.",
+      "unavailable": "DeepWater non è raggiungibile. Riprova tra poco."
+    },
+    "cancelFailure": {
+      "unavailable": "DeepWater non era raggiungibile, quindi la ricerca non è stata annullata. Riprova tra qualche minuto.",
+      "identityRequired": "Non è stato possibile confermare il tuo accesso, quindi la ricerca non è stata annullata. Accedi di nuovo e riprova.",
+      "notReady": "DeepWater non è pronto per questo team, quindi la ricerca non è stata annullata.",
+      "forbidden": "DeepWater ha rifiutato l’annullamento, quindi la ricerca è ancora aperta.",
+      "other": "DeepWater non ha potuto annullare questa ricerca, quindi è ancora aperta. Riprova."
+    },
     "connection": "Controlla la connessione e riprova.",
     "notChanged": "Il brief è cambiato. Controllalo e riprova."
   },
@@ -266,6 +282,7 @@
     "start": "Avvia ricerca"
   },
   "conversation": {
+    "plannerFailed": "Il pianificatore di ricerca di DeepWater non è riuscito a rispondere.",
     "plannerIntro": "{{planner}} risponderà qui con domande e una prima bozza del brief.",
     "sendAgain": "Invia di nuovo",
     "writeAgain": "Riscrivi la risposta qui sotto per inviarla.",

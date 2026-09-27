@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { DeepWaterBriefView } from '@nessie/schemas'
 import { Switch } from '../../primitives/Switch'
 import { ResearchCancelFailure } from './ResearchRunOutcome'
+import { cancelFailureCopy } from './deep-water-text'
 
 /**
  * The foot of a brief: the person-only choice to publish the finished report
@@ -133,7 +134,7 @@ export const BriefStartBar = ({
         <p className="text-right text-xs text-[color:var(--tx3)]">{blockedReason}</p>
       ) : null}
       {drafting && !cancelling && onCancel && brief.cancelFailure ? (
-        <ResearchCancelFailure message={brief.cancelFailure.message} />
+        <ResearchCancelFailure message={cancelFailureCopy(brief.cancelFailure.code)} />
       ) : null}
       {error ? <p className="text-sm text-[color:var(--danger-text)]" role="alert">{error}</p> : null}
     </div>

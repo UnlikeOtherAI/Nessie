@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { Link } from 'react-router-dom'
 import type { AgentModelOption } from '../../../lib/api-client'
 import {
@@ -91,7 +92,7 @@ export const LocalModelBindingApproval = ({
         onBindingChange(next.bindingId)
       }
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t('localInference.binding.prepareFailed'))
+      setError(formErrorMessage(cause, t('localInference.binding.prepareFailed')))
     }
   }
 

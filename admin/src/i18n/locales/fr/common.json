@@ -3,8 +3,7 @@
     "invalidField": "Vérifiez ce champ.",
     "actionFailed": "Une erreur s’est produite. Réessayez.",
     "signInAgain": "Votre session a expiré. Reconnectez-vous.",
-    "forbidden": "Vous n’avez pas l’autorisation d’effectuer cette action.",
-    "conflict": "Ces données ont été modifiées ailleurs. Actualisez la page et réessayez."
+    "forbidden": "Vous n’avez pas l’autorisation d’effectuer cette action."
   },
   "toast": {
     "errorTitle": "Une erreur s’est produite",

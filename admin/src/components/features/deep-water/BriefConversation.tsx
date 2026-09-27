@@ -6,6 +6,7 @@ import { useActorNames } from '../../shared/ActorName'
 import { Textarea } from '../../shared/FormControls'
 import { MessageMarkdown } from '../channels/MessageMarkdown'
 import { BriefOpenQuestions } from './BriefOpenQuestions'
+import { pendingActionCopy } from './deep-water-text'
 import { useElapsed } from './useElapsed'
 
 /**
@@ -136,7 +137,7 @@ export const BriefConversation = ({
 
       {turn.status === 'failed' ? (
         <div className="flex flex-wrap items-center gap-2 text-sm text-[color:var(--danger-text)]" role="alert">
-          <span>{turn.message}</span>
+          <span>{t('conversation.plannerFailed')}</span>
           {turn.retryable && canCompose && sendAgain !== null ? (
             <button
               className="admin-button admin-button-secondary admin-button-compact"
@@ -154,7 +155,9 @@ export const BriefConversation = ({
       ) : null}
       {/* A cancel that did not go through is said beside Cancel (`cancelFailure`), not here. */}
       {brief.pendingAction?.error && brief.pendingAction.kind !== 'cancel' ? (
-        <p className="text-sm text-[color:var(--danger-text)]" role="alert">{brief.pendingAction.error.message}</p>
+        <p className="text-sm text-[color:var(--danger-text)]" role="alert">
+          {pendingActionCopy(brief.pendingAction.error.code)}
+        </p>
       ) : null}
 
       <BriefOpenQuestions canAnswer={canCompose && ready} onAnswer={send} questions={brief.openQuestions} />

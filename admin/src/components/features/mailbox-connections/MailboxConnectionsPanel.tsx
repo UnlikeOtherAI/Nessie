@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 
 import type { MailboxConnectionRecord, MailboxConnectionScope } from '../../../lib/api-client'
 import { connectionAnchorId } from '../../../lib/connection-anchor'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import {
   useDisconnectMailbox,
   useMailboxConnections,
@@ -85,7 +86,7 @@ const ConnectionRow = ({ connection }: { connection: MailboxConnectionRecord }) 
             setResult(null)
             test.mutate(connection.id, {
               onError: (cause: unknown) =>
-                setError(cause instanceof Error ? cause.message : t('panel.testError')),
+                setError(formErrorMessage(cause, t('panel.testError'))),
               onSuccess: (outcome) => setResult(outcome.detail),
             })
           }}
@@ -121,7 +122,7 @@ const ConnectionRow = ({ connection }: { connection: MailboxConnectionRecord }) 
         onConfirm={() =>
           disconnect.mutate(connection.id, {
             onError: (cause: unknown) => {
-              setError(cause instanceof Error ? cause.message : t('panel.disconnectError'))
+              setError(formErrorMessage(cause, t('panel.disconnectError')))
               setConfirming(false)
             },
             onSuccess: () => setConfirming(false),

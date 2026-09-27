@@ -95,6 +95,22 @@
     "addPillarButton": "Přidat tematický bod"
   },
   "errors": {
+    "pendingAction": {
+      "briefLimit": "Máte otevřeno příliš mnoho výzkumných zadání. Jedno spusťte nebo zrušte a zkuste to znovu.",
+      "messageLimit": "Toto zadání dosáhlo limitu zpráv. Spusťte výzkum nebo otevřete nové zadání.",
+      "budgetExceeded": "Vaší organizaci nezbývá dost kreditu na tento výzkum.",
+      "forbidden": "Tuto akci v tomto výzkumném zadání nemůžete provést.",
+      "identityRequired": "Chcete-li v tomto zadání pokračovat, přihlaste se znovu.",
+      "rejected": "DeepWater tento požadavek nepřijal.",
+      "unavailable": "DeepWater není dostupný. Zkuste to za chvíli znovu."
+    },
+    "cancelFailure": {
+      "unavailable": "DeepWater nebyl dostupný, proto výzkum nebyl zrušen. Zkuste to za několik minut znovu.",
+      "identityRequired": "Vaše přihlášení se nepodařilo ověřit, proto výzkum nebyl zrušen. Přihlaste se znovu a akci opakujte.",
+      "notReady": "DeepWater nyní není pro tento tým připraven, proto výzkum nebyl zrušen.",
+      "forbidden": "DeepWater zrušení nepřijal, proto je výzkum stále otevřený.",
+      "other": "DeepWater nemohl výzkum zrušit, proto je stále otevřený. Zkuste to znovu."
+    },
     "connection": "Zkontrolujte připojení a zkuste to znovu.",
     "notChanged": "Zadání se změnilo. Zkontrolujte ho a zkuste to znovu."
   },
@@ -266,6 +282,7 @@
     "start": "Zahájit výzkum"
   },
   "conversation": {
+    "plannerFailed": "Výzkumný plánovač DeepWater nemohl odpovědět.",
     "plannerIntro": "{{planner}} zde odpoví otázkami a prvním návrhem zadání.",
     "sendAgain": "Odeslat znovu",
     "writeAgain": "Napište odpověď znovu níže a odešlete ji.",

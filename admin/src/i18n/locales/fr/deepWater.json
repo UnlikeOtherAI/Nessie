@@ -95,6 +95,22 @@
     "addPillarButton": "Ajouter un axe de recherche"
   },
   "errors": {
+    "pendingAction": {
+      "briefLimit": "Vous avez trop de briefs de recherche ouverts. Lancez-en ou annulez-en un, puis réessayez.",
+      "messageLimit": "Ce brief a atteint sa limite de messages. Lancez la recherche ou ouvrez un nouveau brief.",
+      "budgetExceeded": "Votre organisation ne dispose pas d’assez de crédits pour cette recherche.",
+      "forbidden": "Cette action n’est pas autorisée sur ce brief de recherche.",
+      "identityRequired": "Reconnectez-vous pour poursuivre ce brief.",
+      "rejected": "DeepWater n’a pas pu accepter cette demande.",
+      "unavailable": "DeepWater est inaccessible. Réessayez dans un instant."
+    },
+    "cancelFailure": {
+      "unavailable": "DeepWater était inaccessible ; la recherche n’a donc pas été annulée. Réessayez dans quelques minutes.",
+      "identityRequired": "Votre connexion n’a pas pu être confirmée ; la recherche n’a donc pas été annulée. Reconnectez-vous, puis réessayez.",
+      "notReady": "DeepWater n’est pas prêt pour cette équipe ; la recherche n’a donc pas été annulée.",
+      "forbidden": "DeepWater a refusé l’annulation ; la recherche est toujours ouverte.",
+      "other": "DeepWater n’a pas pu annuler cette recherche ; elle est toujours ouverte. Réessayez."
+    },
     "connection": "Vérifiez votre connexion, puis réessayez.",
     "notChanged": "Le brief a changé. Vérifiez-le et réessayez."
   },
@@ -266,6 +282,7 @@
     "start": "Lancer la recherche"
   },
   "conversation": {
+    "plannerFailed": "Le planificateur de recherche DeepWater n’a pas pu répondre.",
     "plannerIntro": "{{planner}} répondra ici avec des questions et une première version du brief.",
     "sendAgain": "Renvoyer",
     "writeAgain": "Réécrivez votre réponse ci-dessous pour l’envoyer.",

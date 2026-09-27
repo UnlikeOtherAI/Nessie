@@ -3,8 +3,7 @@
     "invalidField": "Prüfen Sie dieses Feld.",
     "actionFailed": "Etwas ist schiefgelaufen. Versuchen Sie es erneut.",
     "signInAgain": "Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an.",
-    "forbidden": "Sie haben keine Berechtigung für diese Aktion.",
-    "conflict": "Diese Daten wurden anderswo geändert. Laden Sie die Seite neu und versuchen Sie es erneut."
+    "forbidden": "Sie haben keine Berechtigung für diese Aktion."
   },
   "toast": {
     "errorTitle": "Etwas ist schiefgelaufen",
