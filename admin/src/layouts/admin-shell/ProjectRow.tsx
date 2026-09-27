@@ -171,7 +171,7 @@ export const ProjectRow = ({
                       style={menuPosition}
                     >
                       <button onClick={openSettings} role="menuitem" type="button">
-                        <Settings aria-hidden="true" className="h-3.5 w-3.5 flex-shrink-0 text-[color:var(--tx3)]" strokeWidth={1.8} />
+                        <Settings aria-hidden="true" className="h-4 w-4 flex-shrink-0 text-[color:var(--tx3)]" strokeWidth={1.8} />
                         Project settings
                       </button>
                     </div>
