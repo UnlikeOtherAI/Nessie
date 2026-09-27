@@ -49,7 +49,11 @@ summary and points here; **this file is the rule**.
     `{needsFollowUp, reason}` decision. A true decision continues the same run
     at most twice, without changing its permissions or replaying completed
     tools. The correction count is checkpointed and existing cancellation,
-    approval, provider-recovery and budget stops take precedence. See
+    approval, provider-recovery and budget stops take precedence. A malformed
+    decision gets one strict protocol repair, metered and gated by the same run
+    limits; it never counts as evidence that the work is done. The inference
+    service forwards the caller's abort signal to both streamed and nonstreamed
+    provider requests so timeout and cancellation reach the transport. See
     [agent voice](agent-voice.md) for the completion contract.
   - The cache-read weight resolves once per run from the price the ledger
     estimates the run's model at (`findActivePricingProfile`, `@nessie/runtime`:
@@ -225,8 +229,9 @@ summary and points here; **this file is the rule**.
     evidence that the work is complete. A recovered text answer still passes
     the structured completion review; repeated empty responses fail visibly.
   - **Jev gates.** The structured completion review (`reviewFollowUp`,
-    `worker/src/run/follow-up-review.ts`) sends the whole transcript to the
-    utility model after every text answer. Jev is asked first, over a bounded
+    `worker/src/run/follow-up-review.ts`) sends conversation and work evidence
+    to the utility model after every text answer, excluding known persona and
+    prompt configuration (see [agent voice](agent-voice.md)). Jev is asked first, over a bounded
     digest (`completionDigest`, `packages/runtime/src/run-decisions.ts`):
     the latest request — the newest turn the person wrote, told apart by its
     provenance (`conversation` or `direct_prompt`), never a tool's pictures
@@ -249,6 +254,10 @@ summary and points here; **this file is the rule**.
     tool auto-review, the send boundary and disclosure sharing — stay
     generative: a confident classifier mistake there is a disclosure, not a
     wasted call.
+    Prompt assembly and the loop share secret redaction that preserves the original source adapter. Object
+    spread alone drops its non-enumerable marker and relabels every turn as
+    redaction, making Jev unable to find the request and forcing the slower
+    generative path. Preservation never gives an uncovered turn authority.
   - **Memory capture's extraction gate.** Every captured thought — each person's
     message, a run's consolidated memories, a remembered note — paid for two
     generative JSON extractions: metadata (people, topics, kind, action items,

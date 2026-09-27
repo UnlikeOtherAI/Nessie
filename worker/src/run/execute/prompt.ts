@@ -7,7 +7,6 @@ import {
 } from '@nessie/runtime'
 import {
   buildSpeakingStyleBlock,
-  redactDetectedSecrets,
 } from '@nessie/schemas'
 import type { BasisScope, ConsumedSourceSink } from './disclosure-basis.js'
 import {
@@ -45,10 +44,11 @@ import { conversationTurnLineage } from './private-conversation-lineage.js'
 import type { RunContext, StoredConversationMessage } from './types.js'
 import {
   coverProviderInputComponent,
-  deriveProviderInputComponent,
 } from './provenanced-provider-input.js'
+import { redactMessageContent } from '../message-redaction.js'
 import { ticketWorkConversationWhere } from './ticket-work-setup.js'
 import { INTEGRATION_ROUTING_INSTRUCTION } from '../integration-guides.js'
+import { replyDeliveryInstruction } from './reply-delivery.js'
 
 export { AGENT_SECRET_SAFETY_INSTRUCTION } from '@nessie/schemas'
 
@@ -297,17 +297,6 @@ export const buildModelPrompt = (
     ))
   }
 
-  messages.push(coverProviderInputComponent({
-    role: 'system',
-    content: 'Reply delivery for this run: Nessie automatically posts your final answer '
-      + (context.replyRootMessageId
-        ? 'inside the current message reply thread. '
-        : 'as a new top-level message in the current conversation\'s main chat. ')
-      + 'No message-sending tool is needed for this reply. Missing that tool does not prevent you '
-      + 'from answering here. This delivery does not change future schedules or saved instructions; '
-      + 'claim those changes only after an authorized tool successfully makes them.',
-  }, 'prompt_system'))
-
   if (conversation.length > 0) {
     messages.push(
       ...conversation.map((message) =>
@@ -327,6 +316,15 @@ export const buildModelPrompt = (
       || lastConversationMessage.role !== 'user'
       || lastConversationMessage.content.trim() !== prompt.trim())
 
+  // Keep one authoritative delivery fact beside the current request, after
+  // historical assistant claims. The stable cache anchor stays unchanged.
+  const currentTurn = !shouldAppendPrompt && lastConversationMessage?.role === 'user'
+    ? messages.pop() : undefined
+  messages.push(coverProviderInputComponent({
+    role: 'system', content: replyDeliveryInstruction(context.replyRootMessageId),
+  }, 'prompt_system'))
+  if (currentTurn) messages.push(currentTurn)
+
   if (shouldAppendPrompt) {
     messages.push(coverProviderInputComponent(
       { content: prompt.trim(), role: 'user' },
@@ -338,14 +336,7 @@ export const buildModelPrompt = (
   // provider boundary is defence in depth for non-chat injections (email,
   // checkpoints, memory, tool-fed prompts): even a bypassed value is replaced
   // before any inference provider receives it.
-  return messages.map((message) => {
-    if (typeof message.content !== 'string') return message
-    return deriveProviderInputComponent(
-      message,
-      { ...message, content: redactDetectedSecrets(message.content) } as ProviderMessage,
-      'secret_redaction',
-    )
-  })
+  return messages.map(redactMessageContent)
 }
 
 export const loadConversation = async (

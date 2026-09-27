@@ -48,6 +48,7 @@ const buildProviderRequest = (
   reasoningEffort: request.reasoningEffort,
   requestId,
   responseFormat: request.responseFormat,
+  signal: request.signal,
   temperature: request.temperature,
   toolChoice: request.toolChoice,
   tools: request.tools,
