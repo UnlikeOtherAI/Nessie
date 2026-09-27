@@ -107,7 +107,8 @@
     "close": "Fermer",
     "keep": "Conserver le module",
     "confirming": "Confirmation…",
-    "confirmCancellation": "Confirmer la résiliation"
+    "confirmCancellation": "Confirmer la résiliation",
+    "capabilityUnavailable": "Le service de facturation est injoignable. Les crédits, les offres et les options ne peuvent pas être affichés."
   },
   "details": {
     "thisApp": "Cette application",

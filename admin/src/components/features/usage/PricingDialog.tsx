@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useSavePricingProfile } from '../../../facades/usage/hooks'
 import type { PricingProfile } from '../../../facades/usage/types'
@@ -26,6 +27,7 @@ const parseRate = (raw: string): number | null | 'invalid' => {
 const rateText = (value: number | null | undefined): string => (value == null ? '' : String(value))
 
 const PricingForm = ({ onClose, replacing }: Omit<PricingDialogProps, 'open' | 'serial'>) => {
+  const { t } = useTranslation('opsBudget')
   const save = useSavePricingProfile()
   const [provider, setProvider] = useState(replacing?.provider ?? '')
   const [modelPattern, setModelPattern] = useState(replacing?.modelPattern ?? '')
@@ -37,7 +39,7 @@ const PricingForm = ({ onClose, replacing }: Omit<PricingDialogProps, 'open' | '
 
   const submit = () => {
     if (provider.trim() === '' || modelPattern.trim() === '') {
-      setError('Name the provider and the model, or * for every model from that provider.')
+      setError(t('pricing.requiredFields'))
       return
     }
     const rates = {
@@ -47,7 +49,7 @@ const PricingForm = ({ onClose, replacing }: Omit<PricingDialogProps, 'open' | '
       outputPerMillion: parseRate(output),
     }
     if (Object.values(rates).some((rate) => rate === 'invalid')) {
-      setError('Rates are US dollars per million tokens, zero or more. Leave one empty to skip it.')
+      setError(t('pricing.invalidRates'))
       return
     }
     setError(null)
@@ -73,41 +75,40 @@ const PricingForm = ({ onClose, replacing }: Omit<PricingDialogProps, 'open' | '
       }}
     >
       <p className="text-sm text-[color:var(--tx2)]">
-        Your price wins over the one the model service publishes, from now on. Saving a price for
-        the same model again replaces it.
+        {t('pricing.dialogDescription')}
       </p>
       <div className="grid items-start gap-3 sm:grid-cols-2">
-        <FormField help="As the ledger records it, such as openai." label="Provider" required>
+        <FormField help={t('pricing.providerHelp')} label={t('pricing.provider')} required>
           <Input mono onChange={(event) => setProvider(event.target.value)} value={provider} />
         </FormField>
-        <FormField help="The exact model, or * for every model from this provider." label="Model" required>
+        <FormField help={t('pricing.modelHelp')} label={t('pricing.modelPattern')} required>
           <Input mono onChange={(event) => setModelPattern(event.target.value)} value={modelPattern} />
         </FormField>
       </div>
-      <p className="text-sm text-[color:var(--tx3)]">US dollars per million tokens.</p>
+      <p className="text-sm text-[color:var(--tx3)]">{t('pricing.currencyTokens')}</p>
       <div className="grid gap-3 sm:grid-cols-4">
-        <FormField label="Input">
+        <FormField label={t('pricing.inputRate')}>
           <Input inputMode="decimal" onChange={(event) => setInput(event.target.value)} value={input} />
         </FormField>
-        <FormField label="Output">
+        <FormField label={t('pricing.outputRate')}>
           <Input inputMode="decimal" onChange={(event) => setOutput(event.target.value)} value={output} />
         </FormField>
-        <FormField label="Cached input">
-          <Input inputMode="decimal" onChange={(event) => setCacheRead(event.target.value)} placeholder="Input rate" value={cacheRead} />
+        <FormField label={t('pricing.cacheReadRate')}>
+          <Input inputMode="decimal" onChange={(event) => setCacheRead(event.target.value)} placeholder={t('pricing.inputRate')} value={cacheRead} />
         </FormField>
-        <FormField label="Cache write">
-          <Input inputMode="decimal" onChange={(event) => setCacheWrite(event.target.value)} placeholder="Input rate" value={cacheWrite} />
+        <FormField label={t('pricing.cacheWriteRate')}>
+          <Input inputMode="decimal" onChange={(event) => setCacheWrite(event.target.value)} placeholder={t('pricing.inputRate')} value={cacheWrite} />
         </FormField>
       </div>
       <FormError>
-        {error ?? (save.isError ? formErrorMessage(save.error, 'The price could not be saved.') : null)}
+          {error ?? (save.isError ? formErrorMessage(save.error, t('pricing.saveFailed')) : null)}
       </FormError>
       <FormActions>
         <button className="admin-button admin-button-secondary" onClick={onClose} type="button">
-          Cancel
+          {t('pricing.cancel')}
         </button>
         <button className="admin-button admin-button-primary" disabled={save.isPending} type="submit">
-          {save.isPending ? 'Saving…' : 'Save price'}
+          {save.isPending ? t('pricing.saving') : t('pricing.save')}
         </button>
       </FormActions>
     </form>
@@ -115,8 +116,11 @@ const PricingForm = ({ onClose, replacing }: Omit<PricingDialogProps, 'open' | '
 }
 
 /** Advanced › Model pricing's Add a price, and a published price's Set your own. */
-export const PricingDialog = ({ onClose, open, replacing, serial }: PricingDialogProps) => (
-  <Dialog onClose={onClose} open={open} size="lg" title={replacing ? 'Set your own price' : 'Add a price'}>
-    <PricingForm key={serial} onClose={onClose} replacing={replacing} />
-  </Dialog>
-)
+export const PricingDialog = ({ onClose, open, replacing, serial }: PricingDialogProps) => {
+  const { t } = useTranslation('opsBudget')
+  return (
+    <Dialog onClose={onClose} open={open} size="lg" title={replacing ? t('pricing.setYourOwn') : t('pricing.addPrice')}>
+      <PricingForm key={serial} onClose={onClose} replacing={replacing} />
+    </Dialog>
+  )
+}

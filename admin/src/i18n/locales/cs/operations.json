@@ -220,7 +220,31 @@
       "bind": "Přiřadit",
       "admin": "Spravovat",
       "approve": "Schválit"
-    }
+    },
+    "role": {
+      "all": "Všechny role",
+      "owner": "Vlastníci",
+      "admin": "Správci",
+      "member": "Členové",
+      "viewer": "Pozorovatelé"
+    },
+    "rolePhrase": {
+      "all": "všechny role",
+      "owner": "vlastníky",
+      "admin": "správce",
+      "member": "členy",
+      "viewer": "pozorovatele"
+    },
+    "roleLabel": "Role",
+    "defaultRulesDescription": "Pravidla označená jako výchozí dostává každá organizace. Pravidla, která umožňují členům práci, nelze smazat.",
+    "default": "Výchozí",
+    "cannotDelete": "Nelze smazat",
+    "nobody": "nikdo",
+    "wholeOrganisation": "celá organizace",
+    "scopeNamed": "{{scope}} {{id}}",
+    "ruleApplies": "Platí pro {{roles}} v rozsahu {{scope}} · priorita {{priority}}",
+    "protectedDeleteBody": "Toto pravidlo má každá organizace a po příští aktualizaci se znovu obnoví.",
+    "ruleDeleteBody": "Pravidlo {{resource}}.{{action}} pro {{roles}} se okamžitě přestane uplatňovat."
   },
   "rootPages": {
     "advanced": "Pokročilé",

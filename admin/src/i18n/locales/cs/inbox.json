@@ -9,7 +9,8 @@
     "noUnread": "Žádná nepřečtená upozornění",
     "empty": "Zatím žádná upozornění",
     "loadError": "Upozornění se nepodařilo načíst.",
-    "loading": "Načítání upozornění…"
+    "loading": "Načítání upozornění…",
+    "unreadCount": "Upozornění, nepřečteno: {{count}}"
   },
   "unread": {
     "title": "Nepřečtené zprávy",
@@ -58,6 +59,22 @@
     "accepting": "Přijímání…",
     "accept": "Přijmout",
     "announced": "Zveřejnil/a oznámení",
-    "announcedIn": "{{actor}} zveřejnil/a oznámení v kanálu {{channel}}"
+    "announcedIn": "{{actor}} zveřejnil/a oznámení v kanálu {{channel}}",
+    "budgetNeedsAttention": "Rozpočet vyžaduje vaši pozornost",
+    "budgetOrganization": "Organizace",
+    "budgetNamedScope": "{{kind}} {{name}}",
+    "budgetUnknownScope": "{{kind}}",
+    "budgetBlocked": "Rozpočet pro {{scope}} je {{period}} překročen, automatizace se zastavily",
+    "budgetThreshold": "{{scope}} {{period}} dosáhl varovné hranice rozpočtu",
+    "budgetPercent": "{{scope}} {{period}} využil {{percent}} % rozpočtu",
+    "budgetScope": {
+      "team": "tým",
+      "project": "projekt"
+    },
+    "budgetPeriod": {
+      "weekly": "tento týden",
+      "monthly": "tento měsíc",
+      "yearly": "tento rok"
+    }
   }
 }

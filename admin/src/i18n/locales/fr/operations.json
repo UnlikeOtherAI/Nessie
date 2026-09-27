@@ -220,7 +220,31 @@
       "bind": "Associer",
       "admin": "Administrer",
       "approve": "Approuver"
-    }
+    },
+    "role": {
+      "all": "Tous les rôles",
+      "owner": "Propriétaires",
+      "admin": "Administrateurs",
+      "member": "Membres",
+      "viewer": "Observateurs"
+    },
+    "rolePhrase": {
+      "all": "tous les rôles",
+      "owner": "les propriétaires",
+      "admin": "les administrateurs",
+      "member": "les membres",
+      "viewer": "les observateurs"
+    },
+    "roleLabel": "Rôle",
+    "defaultRulesDescription": "Les règles marquées par défaut sont présentes dans chaque organisation. Celles qui permettent à chaque membre de travailler ne peuvent pas être supprimées.",
+    "default": "Par défaut",
+    "cannotDelete": "Suppression impossible",
+    "nobody": "personne",
+    "wholeOrganisation": "toute l’organisation",
+    "scopeNamed": "{{scope}} {{id}}",
+    "ruleApplies": "S’applique à {{roles}} dans {{scope}} · priorité {{priority}}",
+    "protectedDeleteBody": "Chaque organisation conserve cette règle, qui sera rétablie à la prochaine mise à jour.",
+    "ruleDeleteBody": "La règle {{resource}}.{{action}} pour {{roles}} cessera de s’appliquer immédiatement."
   },
   "rootPages": {
     "advanced": "Avancé",

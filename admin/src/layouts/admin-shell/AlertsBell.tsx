@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { Popover } from '../../components/overlays/Popover'
 import { AlertRow } from '../../components/shared/AlertRow'
@@ -41,6 +42,7 @@ type AlertsBellProps = {
 // has to be findable while a person is heads-down (plan §6.1, R7), so focus
 // mode mutes the bell rather than hiding the one doorway to it.
 export const AlertsBell = ({ buttonClassName = 'admin-topbar-btn' }: AlertsBellProps) => {
+  const { t } = useTranslation('inbox')
   const { focusModeEnabled } = useFocusMode()
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
@@ -72,14 +74,14 @@ export const AlertsBell = ({ buttonClassName = 'admin-topbar-btn' }: AlertsBellP
       <button
         aria-expanded={open}
         aria-haspopup="menu"
-        aria-label={unreadCount > 0 ? `Alerts, ${unreadCount} unread` : 'Alerts'}
+        aria-label={unreadCount > 0 ? t('alerts.unreadCount', { count: unreadCount }) : t('alerts.title')}
         className={[buttonClassName, 'relative', focusModeEnabled ? 'opacity-60' : '']
           .filter(Boolean)
           .join(' ')}
         data-focus-muted={focusModeEnabled ? 'true' : undefined}
         onClick={() => setOpen((value) => !value)}
         ref={triggerRef}
-        title="Alerts"
+        title={t('alerts.title')}
         type="button"
       >
         <Bell />
@@ -92,7 +94,7 @@ export const AlertsBell = ({ buttonClassName = 'admin-topbar-btn' }: AlertsBellP
       <Popover
         anchorRef={triggerRef}
         className="admin-topbar-menu max-h-96 overflow-y-auto"
-        label="Alerts"
+        label={t('alerts.title')}
         onClose={() => setOpen(false)}
         open={open}
         placement="bottom-end"
@@ -100,18 +102,18 @@ export const AlertsBell = ({ buttonClassName = 'admin-topbar-btn' }: AlertsBellP
         style={{ width: 320 }}
       >
         <div className="flex items-center justify-between px-2 py-1">
-          <SectionLabel as="span">Alerts</SectionLabel>
+          <SectionLabel as="span">{t('alerts.title')}</SectionLabel>
           <button
             className="text-xs text-[color:var(--accent)] disabled:cursor-default disabled:text-[color:var(--tx3)]"
             disabled={unreadCount === 0 || markRead.isPending}
             onClick={() => markRead.mutate({ all: true })}
             type="button"
           >
-            Mark all read
+            {t('alerts.markAllRead')}
           </button>
         </div>
         {alerts.length === 0 ? (
-          <p className="px-3 py-2 text-xs text-[color:var(--tx3)]">No alerts yet</p>
+          <p className="px-3 py-2 text-xs text-[color:var(--tx3)]">{t('alerts.empty')}</p>
         ) : (
           alerts.map((alert) => {
             const invite = alert.metadata
@@ -144,7 +146,7 @@ export const AlertsBell = ({ buttonClassName = 'admin-topbar-btn' }: AlertsBellP
           }}
           type="button"
         >
-          See all
+          {t('alerts.showAll')}
         </button>
       </Popover>
     </div>

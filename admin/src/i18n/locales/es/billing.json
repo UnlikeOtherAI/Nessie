@@ -107,7 +107,8 @@
     "close": "Cerrar",
     "keep": "Mantener complemento",
     "confirming": "Confirmando…",
-    "confirmCancellation": "Confirmar cancelación"
+    "confirmCancellation": "Confirmar cancelación",
+    "capabilityUnavailable": "No se puede acceder al servicio de facturación, así que no se pueden mostrar los créditos, planes ni complementos."
   },
   "details": {
     "thisApp": "Esta aplicación",

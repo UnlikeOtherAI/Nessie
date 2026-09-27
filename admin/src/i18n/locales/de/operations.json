@@ -220,7 +220,31 @@
       "bind": "Binden",
       "admin": "Verwalten",
       "approve": "Genehmigen"
-    }
+    },
+    "role": {
+      "all": "Alle Rollen",
+      "owner": "Eigentümer",
+      "admin": "Admins",
+      "member": "Mitglieder",
+      "viewer": "Betrachter"
+    },
+    "rolePhrase": {
+      "all": "alle Rollen",
+      "owner": "Eigentümer",
+      "admin": "Admins",
+      "member": "Mitglieder",
+      "viewer": "Betrachter"
+    },
+    "roleLabel": "Rolle",
+    "defaultRulesDescription": "Mit „Standard“ markierte Regeln gelten in jeder Organisation. Regeln, die allen Mitgliedern die Arbeit ermöglichen, können nicht gelöscht werden.",
+    "default": "Standard",
+    "cannotDelete": "Kann nicht gelöscht werden",
+    "nobody": "niemand",
+    "wholeOrganisation": "die gesamte Organisation",
+    "scopeNamed": "{{scope}} {{id}}",
+    "ruleApplies": "Gilt für {{roles}} in {{scope}} · Priorität {{priority}}",
+    "protectedDeleteBody": "Diese Regel gilt in jeder Organisation und wird beim nächsten Update wiederhergestellt.",
+    "ruleDeleteBody": "{{resource}}.{{action}} für {{roles}} wird sofort nicht mehr angewendet."
   },
   "rootPages": {
     "advanced": "Erweitert",

@@ -107,7 +107,8 @@
     "close": "Chiudi",
     "keep": "Mantieni il componente",
     "confirming": "Conferma in corso…",
-    "confirmCancellation": "Conferma annullamento"
+    "confirmCancellation": "Conferma annullamento",
+    "capabilityUnavailable": "Il servizio di fatturazione non è raggiungibile: non è possibile mostrare crediti, piani e componenti aggiuntivi."
   },
   "details": {
     "thisApp": "Questa app",

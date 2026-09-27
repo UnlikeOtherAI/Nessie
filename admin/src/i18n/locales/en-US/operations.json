@@ -220,7 +220,31 @@
       "bind": "Bind",
       "admin": "Administer",
       "approve": "Approve"
-    }
+    },
+    "role": {
+      "all": "Every role",
+      "owner": "Owners",
+      "admin": "Admins",
+      "member": "Members",
+      "viewer": "Viewers"
+    },
+    "rolePhrase": {
+      "all": "every role",
+      "owner": "owners",
+      "admin": "admins",
+      "member": "members",
+      "viewer": "viewers"
+    },
+    "roleLabel": "Role",
+    "defaultRulesDescription": "Rules marked Default are the ones every organization starts with. The ones that keep every member able to work cannot be deleted.",
+    "default": "Default",
+    "cannotDelete": "Cannot be deleted",
+    "nobody": "nobody",
+    "wholeOrganisation": "the whole organization",
+    "scopeNamed": "{{scope}} {{id}}",
+    "ruleApplies": "Applies to {{roles}} across {{scope}} · priority {{priority}}",
+    "protectedDeleteBody": "Every organization keeps this rule, so it comes back with the next update.",
+    "ruleDeleteBody": "{{resource}}.{{action}} for {{roles}} will stop applying immediately."
   },
   "rootPages": {
     "advanced": "Advanced",
