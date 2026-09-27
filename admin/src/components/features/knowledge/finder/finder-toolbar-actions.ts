@@ -246,7 +246,9 @@ export const buildFinderToolbarActions = (input: FinderToolbarInput): PageHeader
             title: option.title,
           })),
           kind: 'menu',
-          label: `View: ${selectedView?.label ?? 'Columns'}`,
+          label: finderText('viewLabel', 'View: {{view}}', {
+            view: selectedView?.label ?? finderText('viewColumns', 'Columns'),
+          }),
           menuStyle: 'sidebar',
           priority: 70,
         } satisfies PageHeaderAction]
