@@ -124,6 +124,9 @@ export const OrganizationPage = lazy(() =>
 export const ModelsPage = lazy(() =>
   import('./pages/admin/ModelsPage').then((m) => ({ default: m.ModelsPage })),
 )
+export const IntegrationPage = lazy(() =>
+  import('./pages/admin/integrations/IntegrationPage').then((m) => ({ default: m.IntegrationPage })),
+)
 export const CompanyConnectionsPage = lazy(() =>
   import('./pages/admin/CompanyConnectionsPage').then((m) => ({ default: m.CompanyConnectionsPage })),
 )
@@ -172,8 +175,11 @@ export const StatusDetailPage = lazy(() =>
 export const ConnectionsPage = lazy(() =>
   import('./pages/settings/ConnectionsPage').then((m) => ({ default: m.ConnectionsPage })),
 )
-export const ConnectionDetailPage = lazy(() =>
-  import('./pages/settings/ConnectionDetailPage').then((m) => ({ default: m.ConnectionDetailPage })),
+export const PersonalAccountPage = lazy(() =>
+  import('./pages/settings/AccountPage').then((m) => ({ default: m.PersonalAccountPage })),
+)
+export const CompanyAccountPage = lazy(() =>
+  import('./pages/settings/AccountPage').then((m) => ({ default: m.CompanyAccountPage })),
 )
 export const SecretsPage = lazy(() =>
   import('./pages/settings/SecretsPage').then((m) => ({ default: m.SecretsPage })),

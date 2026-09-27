@@ -3,8 +3,8 @@
 An agent can work in a mailbox that exists somewhere else: your own, or a team's
 shared `support@`. A personal Gmail account can use its native, secure sign-in;
 another provider, or a team's shared mailbox, connects over SMTP/IMAP. Microsoft
-remains a connection card, not a mail account, until its connector exposes a
-live mail capability. You then choose which agents may use the live
+remains an imported account, not a live mail account, until its connector
+exposes a live mail capability. You then choose which agents may use the live
 mailbox and ask them things — *"anything from the bank?"*, *"reply to Petra that
 Thursday works"*.
 
@@ -13,9 +13,9 @@ structural threads, opens the complete bounded conversation, and lets an
 entitled person compose or reply. The provider still holds the mail: Nessie
 holds a credential and an audit trail, imports no connected-account messages,
 and makes account, thread, conversation, and draft responses private and
-non-cacheable. Disconnecting leaves no copied correspondence behind. Gmail and
-Microsoft cards share the personal Email page but are different connectors:
-only Gmail currently exposes the live-mail capability. SMTP/IMAP threads come
+non-cacheable. Disconnecting leaves no copied correspondence behind. Google and
+Microsoft accounts share Connected accounts’ Mail and calendar tab but are
+different connectors: only Gmail currently exposes the live-mail capability. SMTP/IMAP threads come
 from Message-ID reference structure, never a guessed subject match.
 
 Agents can bring that same surface into chat without copying provider mail into
@@ -159,7 +159,10 @@ Two separate switches, and an agent needs both:
 
 1. **The tools**, on the agent itself (Agent → Tools → *Email & calendar*):
    `mailbox_search`, `mailbox_read`, `mailbox_send`. These are off by default.
-2. **The mailbox**, on the connection's card: *Agents with access*.
+2. **The mailbox**, on the mailbox's own page (open its row on Connected
+   accounts, or on Company connections for a shared one): *Agents with access*.
+   Each agent's row there shows its mailbox tools as they stand, so the two
+   switches are read side by side and neither turns the other on.
 
 The second exists because the first cannot name a mailbox — tool permissions are
 per tool, so without a per-mailbox decision, connecting a second shared mailbox
@@ -220,13 +223,16 @@ states are distinct in the audit trail and never include message content.
 ## When it stops working
 
 If the provider rejects the password, the connection flips to **Needs
-reconnecting** with the reason on its card, and agents stop reaching it rather
+reconnecting** with the reason on its page, and agents stop reaching it rather
 than failing over and over. A password change, an expired app password, or a
-revoked account all land here. Reconnect it from the same card.
+revoked account all land here. Disconnect it on its page and connect it again
+with the current password.
 
 A mail server that is briefly unreachable is *not* that: the status is left
 alone, because sending somebody to re-enter a password that is fine helps
-nobody. **Test** on the card re-runs both legs on demand.
+nobody. **Test** on its page re-runs both legs on demand, and **Check access**
+there says, step by step, whether a given agent can reach it from a given
+conversation and what to do if not.
 
 ## What an operator needs to know
 

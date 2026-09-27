@@ -107,7 +107,7 @@ shrinks.
 | a team (`TeamPage`) | `tab` | `general` · `overrides` |
 | People, AI models, Company connections, Keys (`useAdminScope`) | `scope` | `organisation` · `team:<id>` as each page's API gates allow the viewer, the rest listed disabled with the reason; People offers every team to the organisation's administrators and the teams they are in to anybody else (`GET /api/people?team=` reads any of them, not only the working team), and a change clears its roster's `tab` and page; AI models' change clears its catalogue page |
 | Keys and Saved keys (`SecretsPanel`) | `status` | `active` · `revoked` |
-| Connected accounts (`ConnectionsPage`) | `tab` | `mail` · `chat` · `tickets` · `browsers` · `ai`; an OAuth return selects its provider's tab once its notice has been consumed |
+| Connected accounts (`ConnectionsPage`) | `tab` | `mail` · `chat` · `tickets` · `browsers` · `ai` · `apps`; an OAuth return selects its provider's tab once its notice has been consumed |
 | an agent (`AgentPage`) | `tab` | `about` · `instructions` · `access` · `schedule` · `activity` · `settings`; a built-in agent offers `about` · `instructions` · `access` · `settings` |
 | New agent (`NewAgentFlow`) | `mode` | `create` · `configure` |
 | Apps (`AppsPage`) | `tier` | `integrations` · `all`; a change clears `filter` |
