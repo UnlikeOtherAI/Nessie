@@ -284,7 +284,7 @@ export const useChannelComposer = ({
       }
     },
     [activeChannel, attachments, clearDraft, interceptSecret, sendMessage,
-      getSendExtras, setMessage, requiresConfirmation],
+      getSendExtras, setMessage, requiresConfirmation, t],
   )
 
   // A held draft goes back into the editor, so Cancel leaves it where it was.
@@ -419,7 +419,7 @@ export const useChannelComposer = ({
         setSendError(formErrorMessage(error, t('child.sendError')))
       }
     },
-    [activeChannel, clearDraft, interceptSecret, uploadAttachment, sendMessage, getSendExtras, requiresConfirmation],
+    [activeChannel, clearDraft, interceptSecret, uploadAttachment, sendMessage, getSendExtras, requiresConfirmation, t],
   )
 
   const confirmSecretCapture = useCallback(
