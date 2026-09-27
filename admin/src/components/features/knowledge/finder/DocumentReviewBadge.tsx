@@ -2,9 +2,11 @@ import type { MouseEvent, ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { DocumentReviewRecord } from '@nessie/schemas'
 
+import i18n from '../../../../i18n/i18n'
 import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
 import { Pill } from '../../../primitives/Pill'
 import { AgentDraftBadge } from '../AgentDraftBadge'
+import { finderText } from './finder-text'
 import { isAgentDraft } from '../page-status'
 
 /**
@@ -34,19 +36,18 @@ export const reviewThreadPath = (thread: { channelId: string; id: string }): str
  */
 export const documentReviewLabel = (review: Pick<DocumentReviewRecord, 'agent' | 'state' | 'versionNumber'>): string =>
   review.state === 'reviewed'
-    ? `Reviewed by ${review.agent.name} · v${review.versionNumber}`
-    : `Sent to ${review.agent.name} for review · v${review.versionNumber}`
+    ? finderText('reviewedByVersion', 'Reviewed by {{agent}} · v{{version}}', { agent: review.agent.name, version: review.versionNumber })
+    : finderText('sentToReviewVersion', 'Sent to {{agent}} for review · v{{version}}', { agent: review.agent.name, version: review.versionNumber })
 
 const reviewedOn = (value: string): string =>
-  new Date(value).toLocaleString([], { day: 'numeric', hour: '2-digit', minute: '2-digit', month: 'short' })
+  new Date(value).toLocaleString(i18n.language, { day: 'numeric', hour: '2-digit', minute: '2-digit', month: 'short' })
 
 export const DocumentReviewBadge = ({ review }: { review: DocumentReviewRecord }) => {
   const navigate = useNavigate()
   const thread = review.thread
   const when = review.state === 'reviewed'
-    ? `${review.agent.name} reviewed version ${review.versionNumber}, sent on ${reviewedOn(review.sentAt)}`
-    : `Version ${review.versionNumber} was sent to ${review.agent.name} on ${reviewedOn(review.sentAt)}; `
-      + 'not reviewed yet'
+    ? finderText('reviewedVersionTooltip', '{{agent}} reviewed version {{version}}, sent on {{date}}', { agent: review.agent.name, version: review.versionNumber, date: reviewedOn(review.sentAt) })
+    : finderText('sentVersionTooltip', 'Version {{version}} was sent to {{agent}} on {{date}}; not reviewed yet', { agent: review.agent.name, version: review.versionNumber, date: reviewedOn(review.sentAt) })
   const open = (event: MouseEvent<HTMLElement>) => {
     // The row beneath would select and open the document on the same click.
     event.stopPropagation()
@@ -58,7 +59,7 @@ export const DocumentReviewBadge = ({ review }: { review: DocumentReviewRecord }
       data-review-thread={thread?.id}
       data-testid="document-review-badge"
       onClick={thread ? open : undefined}
-      title={thread ? `${when}. Open the review thread.` : `${when}.`}
+      title={thread ? `${when}. ${finderText('openReviewThreadTitle', 'Open the review thread.')}` : `${when}.`}
     >
       <Pill radius="chip" size="sm" tone="info" uppercase={false}>{documentReviewLabel(review)}</Pill>
     </span>

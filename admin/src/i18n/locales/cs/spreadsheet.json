@@ -125,5 +125,17 @@
   "close": "Zavřít",
   "clearFiltersAction": "Vymazat filtry",
   "clearFilterAction": "Vymazat filtr",
-  "replace": "Nahradit"
+  "replace": "Nahradit",
+  "importingProgress": "Importuje se… {{progressPct}} %",
+  "dropOrChooseSpreadsheet": "Sem přetáhněte tabulku nebo ji vyberte klepnutím",
+  "stillReadingFile": "Soubor se stále načítá…",
+  "openSpreadsheet": "Otevřít tabulku",
+  "replaceResultSuccess": "Nahrazeno: {{replaced}}.",
+  "replaceResultWithRefusals": "Nahrazeno: {{replaced}}; {{refused}} odmítnuto — {{details}}.",
+  "clearFilter": "Vymazat filtr",
+  "replaceAll": "Nahradit vše",
+  "engineStartError": "Tabulkový engine se nepodařilo spustit: {{error}}",
+  "loadingGrid": "Načítá se mřížka…",
+  "rowStructureChanged_one": "{{actor}} změnil/a strukturu řádků; {{count}} změnu nelze znovu použít{{where}}",
+  "rowStructureChanged_other": "{{actor}} změnil/a strukturu řádků; {{count}} změn nelze znovu použít{{where}}"
 }

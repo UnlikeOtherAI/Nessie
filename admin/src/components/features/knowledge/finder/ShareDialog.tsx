@@ -254,11 +254,11 @@ export const ShareDialog = ({
       <div className="flex justify-end gap-2 pt-5">
         {onCopyLink ? (
           <button className="admin-button admin-button-secondary" onClick={onCopyLink} type="button">
-            Copy link
+            {t('copyLink')}
           </button>
         ) : null}
         <button className="admin-button admin-button-primary" onClick={onClose} type="button">
-          Done
+          {t('done')}
         </button>
       </div>
     </Dialog>

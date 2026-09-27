@@ -315,7 +315,7 @@ export const MoveToDialog = ({
               onClick={onClose}
               type="button"
             >
-              Cancel
+              {t('cancel')}
             </button>
             {crossRoot ? (
               <>
@@ -325,7 +325,7 @@ export const MoveToDialog = ({
                   onClick={() => runTransfer('copy')}
                   type="button"
                 >
-                  Copy here
+                  {t('copyHere')}
                 </button>
                 <button
                   className="admin-button admin-button-secondary"
@@ -333,7 +333,7 @@ export const MoveToDialog = ({
                   onClick={() => runTransfer('move')}
                   type="button"
                 >
-                  Move here
+                  {t('moveHere')}
                 </button>
               </>
             ) : (
@@ -343,7 +343,7 @@ export const MoveToDialog = ({
                 onClick={runMove}
                 type="button"
               >
-                Move
+                {t('move')}
               </button>
             )}
           </FormActions>

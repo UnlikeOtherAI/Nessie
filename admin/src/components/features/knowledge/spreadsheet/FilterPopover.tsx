@@ -248,7 +248,7 @@ export const FilterPopover = ({
               onClick={onClear}
               type="button"
             >
-              Clear filter
+              {t('clearFilter')}
             </button>
           ) : null}
           <button
@@ -256,7 +256,7 @@ export const FilterPopover = ({
             onClick={onClose}
             type="button"
           >
-            Cancel
+            {t('cancel')}
           </button>
           <button
             className="admin-button admin-button-primary admin-button-compact"

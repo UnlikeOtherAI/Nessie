@@ -184,5 +184,11 @@
   "ok": "OK",
   "versionNumber": "Version {{number}}",
   "archiveFileCount": "Dateien im Archiv: {{count}}",
-  "productViewForProduct": "Hier wird die Ansicht „{{label}}“ von {{product}} angezeigt."
+  "productViewForProduct": "Hier wird die Ansicht „{{label}}“ von {{product}} angezeigt.",
+  "openingSpreadsheet": "{{title}} wird geöffnet …",
+  "downloadAttachmentNamed": "{{filename}} herunterladen",
+  "deleteAttachmentNamed": "{{filename}} löschen",
+  "viewAttachmentNamed": "{{filename}} ansehen",
+  "previewAttachmentNamed": "Vorschau von {{filename}}",
+  "attachmentDeleteBody": "„{{filename}}“ wird von dieser Seite entfernt."
 }

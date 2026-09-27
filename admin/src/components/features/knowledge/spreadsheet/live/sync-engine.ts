@@ -8,6 +8,7 @@ import {
   type SpreadsheetStructuralKind,
 } from '@nessie/schemas'
 import { shiftIntents } from '@nessie/spreadsheet/rebase'
+import i18n from '../../../../../i18n/i18n'
 
 import type { OutgoingBatch, SubmitOutcome } from '../../../../../lib/spreadsheet-wire'
 
@@ -281,7 +282,7 @@ export const conflictNotice = (
     .filter((label): label is string => label !== null)
     .slice(0, 3)
   const where = named.length > 0 ? `: ${named.join(', ')}` : ''
-  return `Row structure changed by ${actorName}; ${total} ${total === 1 ? 'edit' : 'edits'} could not be re-applied${where}`
+  return i18n.t(total === 1 ? 'rowStructureChanged_one' : 'rowStructureChanged_other', { ns: 'spreadsheet', actor: actorName, count: total, where })
 }
 
 export type SpreadsheetSync = ReturnType<typeof createSpreadsheetSync>

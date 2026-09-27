@@ -146,7 +146,7 @@ export const AttachmentsDrawer = ({
       </section> : null}
       {attachmentViewer}
         <ConfirmDialog
-          body={pendingDelete ? `“${pendingDelete.filename}” will be removed from this page.` : undefined}
+          body={pendingDelete ? t('attachmentDeleteBody', { filename: pendingDelete.filename }) : undefined}
           confirmLabel={t('delete')}
           destructive
           onCancel={() => setPendingDelete(null)}
@@ -215,7 +215,7 @@ export const AttachmentsDrawer = ({
                     trailing={
                       <>
                         <button
-                          aria-label={`Download ${attachment.filename}`}
+                          aria-label={t('downloadAttachmentNamed', { filename: attachment.filename })}
                           className="flex h-7 w-7 items-center justify-center rounded text-[color:var(--tx2)] hover:bg-[color:var(--overlay)]"
                           onClick={() =>
                             void downloadAuthedPath(
@@ -230,7 +230,7 @@ export const AttachmentsDrawer = ({
                         </button>
                         {canWrite ? (
                           <button
-                            aria-label={`Delete ${attachment.filename}`}
+                            aria-label={t('deleteAttachmentNamed', { filename: attachment.filename })}
                             className="flex h-7 w-7 items-center justify-center rounded text-[color:var(--tx2)] hover:bg-[color:var(--overlay)] hover:text-[color:var(--danger-text)]"
                             onClick={() => setPendingDelete(attachment)}
                             type="button"
@@ -254,7 +254,7 @@ export const AttachmentsDrawer = ({
             onClick={() => inputRef.current?.click()}
             type="button"
           >
-            {upload.isPending ? `Uploading… ${progress?.pct ?? 0}%` : 'Add attachment'}
+            {upload.isPending ? t('uploadingPercent', { percent: progress?.pct ?? 0 }) : t('addAttachment')}
           </button>
           <input
             className="hidden"
@@ -269,7 +269,7 @@ export const AttachmentsDrawer = ({
         </div> : null}
 
         <ConfirmDialog
-          body={pendingDelete ? `“${pendingDelete.filename}” will be removed from this page.` : undefined}
+          body={pendingDelete ? t('attachmentDeleteBody', { filename: pendingDelete.filename }) : undefined}
           confirmLabel={t('delete')}
           destructive
           onCancel={() => setPendingDelete(null)}
@@ -305,6 +305,7 @@ const AttachmentCard = ({
   onPreview: () => void
   token: string | null
 }) => {
+  const { t } = useTranslation('knowledgeContent')
   const thumbnail = useAuthedObjectUrlFromPath(
     attachment.hasThumbnail ? attachmentThumbnailPath(attachment.id) : null,
     token,
@@ -320,7 +321,7 @@ const AttachmentCard = ({
       : 'flex min-w-0 items-center gap-3 py-3 first:pt-0 last:pb-0'}>
       {layout === 'grid' ? (
         <button
-          aria-label={hasPreview ? `View ${attachment.filename}` : attachment.filename}
+          aria-label={hasPreview ? t('viewAttachmentNamed', { filename: attachment.filename }) : attachment.filename}
           className="flex h-32 w-full items-center justify-center overflow-hidden bg-[color:var(--scrim)]"
           disabled={!hasPreview}
           onClick={onPreview}
@@ -331,7 +332,7 @@ const AttachmentCard = ({
           )}
         </button>
       ) : hasPreview ? (
-        <button aria-label={`View ${attachment.filename}`} className="h-14 w-14 shrink-0 overflow-hidden rounded bg-[color:var(--scrim)]" onClick={onPreview} type="button">
+        <button aria-label={t('viewAttachmentNamed', { filename: attachment.filename })} className="h-14 w-14 shrink-0 overflow-hidden rounded bg-[color:var(--scrim)]" onClick={onPreview} type="button">
           <img alt="" className="h-full w-full object-cover" src={thumbnail ?? undefined} />
         </button>
       ) : (
@@ -343,10 +344,10 @@ const AttachmentCard = ({
       </div>
       <div className={layout === 'grid' ? 'flex items-center justify-end gap-1 border-t border-[color:var(--sep)] px-2 py-1' : 'ml-auto flex items-center gap-1'}>
         {hasPreview && layout === 'list' ? (
-          <button aria-label={`Preview ${attachment.filename}`} className="flex h-8 w-8 items-center justify-center rounded text-[color:var(--tx2)] hover:bg-[color:var(--overlay)]" onClick={onPreview} type="button"><FontAwesomeIcon className="h-3.5 w-3.5" icon={faEye} /></button>
+          <button aria-label={t('previewAttachmentNamed', { filename: attachment.filename })} className="flex h-8 w-8 items-center justify-center rounded text-[color:var(--tx2)] hover:bg-[color:var(--overlay)]" onClick={onPreview} type="button"><FontAwesomeIcon className="h-3.5 w-3.5" icon={faEye} /></button>
         ) : null}
-        <button aria-label={`Download ${attachment.filename}`} className="flex h-8 w-8 items-center justify-center rounded text-[color:var(--tx2)] hover:bg-[color:var(--overlay)]" onClick={onDownload} type="button"><FontAwesomeIcon className="h-3.5 w-3.5" icon={faDownload} /></button>
-        {canDelete ? <button aria-label={`Delete ${attachment.filename}`} className="flex h-8 w-8 items-center justify-center rounded text-[color:var(--tx2)] hover:bg-[color:var(--overlay)] hover:text-[color:var(--danger-text)]" onClick={onDelete} type="button"><FontAwesomeIcon className="h-3.5 w-3.5" icon={faTrash} /></button> : null}
+        <button aria-label={t('downloadAttachmentNamed', { filename: attachment.filename })} className="flex h-8 w-8 items-center justify-center rounded text-[color:var(--tx2)] hover:bg-[color:var(--overlay)]" onClick={onDownload} type="button"><FontAwesomeIcon className="h-3.5 w-3.5" icon={faDownload} /></button>
+        {canDelete ? <button aria-label={t('deleteAttachmentNamed', { filename: attachment.filename })} className="flex h-8 w-8 items-center justify-center rounded text-[color:var(--tx2)] hover:bg-[color:var(--overlay)] hover:text-[color:var(--danger-text)]" onClick={onDelete} type="button"><FontAwesomeIcon className="h-3.5 w-3.5" icon={faTrash} /></button> : null}
       </div>
     </article>
   )

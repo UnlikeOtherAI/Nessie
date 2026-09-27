@@ -186,11 +186,15 @@ export const AccessReadoutDialog = ({
             <SectionLabel size="sm">{t('addedToFolder')}</SectionLabel>
             <p className="text-sm text-[color:var(--tx3)]">
               {access.memberUserCount === 0 && access.memberAgentCount === 0
-                ? 'Nobody has been added directly.'
-                : `${access.memberUserCount} ${access.memberUserCount === 1 ? 'person' : 'people'}`
-                  + `${access.memberAgentCount > 0
-                    ? `, and ${access.memberAgentCount} ${access.memberAgentCount === 1 ? 'agent' : 'agents'}`
-                    : ''}.`}
+                ? t('nobodyDirect')
+                : [
+                    access.memberUserCount > 0
+                      ? t(access.memberUserCount === 1 ? 'directPeopleCount_one' : 'directPeopleCount_other', { count: access.memberUserCount })
+                      : null,
+                    access.memberAgentCount > 0
+                      ? t(access.memberAgentCount === 1 ? 'directAgentsCount_one' : 'directAgentsCount_other', { count: access.memberAgentCount })
+                      : null,
+                  ].filter(Boolean).join(' · ') + '.'}
             </p>
           </div>
         ) : null}

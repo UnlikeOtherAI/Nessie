@@ -375,7 +375,7 @@ export const FinderRow = ({
             ? glyph(
               faUserGroup,
               '--tx3',
-              `Shared with ${shareCount} ${shareCount === 1 ? 'person' : 'people'}`,
+              t(shareCount === 1 ? 'personalShared_one' : 'personalShared_other', { count: shareCount }),
             )
             : null}
           {indexing

@@ -177,12 +177,11 @@ const InfoBody = ({
   const search = searchLine(info)
   const resolveActor = useActorNames()
   const sizeSuffix = info.kind === 'folder' || info.kind === 'space'
-    ? ` for ${info.counts.folders + info.counts.documents + info.counts.files
-      + info.counts.spreadsheets} items`
+    ? finderText((info.counts.folders + info.counts.documents + info.counts.files + info.counts.spreadsheets) === 1 ? 'infoItems_one' : 'infoItems_other', ' for {{count}} items', { count: info.counts.folders + info.counts.documents + info.counts.files + info.counts.spreadsheets })
     : ''
   const onDisk = info.storageBytes !== info.sizeBytes
     ? `${bytes(info.storageBytes)}${info.retainedVersions > 0
-      ? ` including ${info.retainedVersions} earlier ${info.retainedVersions === 1 ? 'version' : 'versions'}`
+      ? finderText(info.retainedVersions === 1 ? 'infoEarlierVersions_one' : 'infoEarlierVersions_other', ' including {{count}} earlier versions', { count: info.retainedVersions })
       : ''}`
     : null
 
@@ -227,7 +226,7 @@ const InfoBody = ({
               onClick={() => onOpenTicket?.(info.taskId as string)}
               type="button"
             >
-              Open the ticket this folder belongs to
+              {t('openFolderTicket')}
             </button>
           </Row>
         ) : null}

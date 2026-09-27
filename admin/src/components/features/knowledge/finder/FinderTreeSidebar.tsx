@@ -228,7 +228,7 @@ export const FinderTreeSidebar = ({
                   })}
                   {root.agentHomesTruncated ? (
                     <p className="px-3 py-2 text-xs text-[color:var(--tx3)]">
-                      Showing the first 200 accessible agents.
+                      {t('agentsLimit')}
                     </p>
                   ) : null}
                 </SidebarTreeChildren>
@@ -240,7 +240,7 @@ export const FinderTreeSidebar = ({
                 controls="finder-spaces"
                 onToggle={() => setCollapsed((current) => ({ ...current, spaces: !current.spaces }))}
               >
-                Spaces
+                {t('spaces')}
               </SidebarTreeSectionHeader>
               <SidebarTreeChildren id="finder-spaces" className={collapsed.spaces ? 'hidden' : ''}>
                 {spaces.map((space) => spaceRow(

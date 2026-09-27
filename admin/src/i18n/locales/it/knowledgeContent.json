@@ -184,5 +184,11 @@
   "ok": "OK",
   "versionNumber": "Versione {{number}}",
   "archiveFileCount": "File nell’archivio: {{count}}",
-  "productViewForProduct": "Qui apparirà la vista {{label}} di {{product}}."
+  "productViewForProduct": "Qui apparirà la vista {{label}} di {{product}}.",
+  "openingSpreadsheet": "Apertura di {{title}}…",
+  "downloadAttachmentNamed": "Scarica {{filename}}",
+  "deleteAttachmentNamed": "Elimina {{filename}}",
+  "viewAttachmentNamed": "Visualizza {{filename}}",
+  "previewAttachmentNamed": "Anteprima di {{filename}}",
+  "attachmentDeleteBody": "“{{filename}}” verrà rimosso da questa pagina."
 }
