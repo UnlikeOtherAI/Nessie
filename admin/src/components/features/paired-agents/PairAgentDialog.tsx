@@ -10,7 +10,7 @@ import { Checkbox } from '../../primitives/Checkbox'
 import { CodeInput } from '../../primitives/CodeInput'
 import { Dialog } from '../../shared/Dialog'
 import { FormActions, FormError, FormSuccess } from '../../shared/FormActions'
-import { SCOPE_COPY, SCOPE_ORDER, formatCredentialDate } from './paired-agent-presentation'
+import { SCOPE_ORDER, formatCredentialDate } from './paired-agent-presentation'
 
 type PairAgentDialogProps = {
   /** From `?code=`, the agent's own `verification_uri_complete`. */
@@ -28,7 +28,7 @@ type PairAgentDialogProps = {
  * and the decision is the whole point of typing one.
  */
 export const PairAgentDialog = ({ initialCode, onClose, open }: PairAgentDialogProps) => {
-  const { t } = useTranslation('settings')
+  const { i18n, t } = useTranslation('settings')
   // Held compact (no dash): the input renders the grouping, and the server
   // normalises either shape.
   const [code, setCode] = useState('')
@@ -80,12 +80,7 @@ export const PairAgentDialog = ({ initialCode, onClose, open }: PairAgentDialogP
     decide.mutate(
       { approve, scopes: approve ? granted : [], userCode: code },
       {
-        onError: (error) =>
-          setActionError(
-            error instanceof Error
-              ? error.message
-              : t('pairedAgents.decisionFailed'),
-          ),
+        onError: () => setActionError(t('pairedAgents.decisionFailed')),
         onSuccess: () => setDecided(approve ? 'allowed' : 'refused'),
       },
     )
@@ -137,7 +132,7 @@ export const PairAgentDialog = ({ initialCode, onClose, open }: PairAgentDialogP
           <div className="grid gap-3 rounded-lg border border-[var(--bd)] p-3">
             <div className="text-sm font-medium text-[var(--tx)]">
               <span className="font-semibold">{pending.data.clientName}</span>
-              {t('pairedAgents.wantsToWorkUntil', { date: formatCredentialDate(pending.data.credentialExpiresAt) })}
+              {t('pairedAgents.wantsToWorkUntil', { date: formatCredentialDate(pending.data.credentialExpiresAt, i18n.language) })}
             </div>
 
             <p className="text-xs uppercase tracking-wide text-[color:var(--tx3)]">
@@ -147,9 +142,9 @@ export const PairAgentDialog = ({ initialCode, onClose, open }: PairAgentDialogP
               {SCOPE_ORDER.filter((scope) => requested.includes(scope)).map((scope) => (
                 <Checkbox
                   checked={granted.includes(scope)}
-                  description={SCOPE_COPY[scope].detail}
+                  description={t(`pairedAgents.scopes.${scope}.detail`)}
                   key={scope}
-                  label={SCOPE_COPY[scope].label}
+                  label={t(`pairedAgents.scopes.${scope}.label`)}
                   onChange={(checked) =>
                     setGranted((current) =>
                       checked ? [...current, scope] : current.filter((held) => held !== scope))}

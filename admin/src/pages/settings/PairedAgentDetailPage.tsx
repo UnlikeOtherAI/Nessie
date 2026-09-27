@@ -75,12 +75,7 @@ const PairedAgentDetailBody = ({ scope }: PairedAgentDetailPageProps) => {
       onSelect: () => {
         setActionError(null)
         revoke.mutate(credential.id, {
-          onError: (error) =>
-            setActionError(
-              error instanceof Error
-                ? error.message
-                : t('pairedAgents.revokeFailed'),
-            ),
+          onError: () => setActionError(t('pairedAgents.revokeFailed')),
         })
       },
       primary: true,
@@ -97,7 +92,7 @@ const PairedAgentDetailBody = ({ scope }: PairedAgentDetailPageProps) => {
       subtitle={
         <div className="flex flex-wrap items-center gap-2">
           <Pill height="control" tone={credentialTone(lifecycle)} uppercase={false}>
-            {lifecycle}
+            {t(`pairedAgents.lifecycle.${lifecycle}`)}
           </Pill>
           <p className="text-sm text-[color:var(--tx3)]">
             {'user' in credential && credential.user

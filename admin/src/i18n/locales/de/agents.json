@@ -179,6 +179,24 @@
     "run": "Durchlauf {{runId}}"
   },
   "triggers": {
+    "groups": {
+      "time": {
+        "title": "Zeitpläne",
+        "description": "Läuft nach Zeitplan, auch wenn niemand anwesend ist."
+      },
+      "event": {
+        "title": "Ereignisse",
+        "description": "Läuft, wenn im Team etwas geschieht."
+      },
+      "webhook": {
+        "title": "Webhooks",
+        "description": "Läuft, wenn ein externes System einen Aufruf sendet."
+      },
+      "manual": {
+        "title": "Manuell",
+        "description": "Läuft nur, wenn jemand es startet."
+      }
+    },
     "title": "Auslöser",
     "nextRun": "Nächster Durchlauf: {{time}}",
     "lastFired": "Zuletzt ausgelöst: {{time}}",

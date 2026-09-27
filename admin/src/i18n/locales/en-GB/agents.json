@@ -179,6 +179,24 @@
     "run": "Run {{runId}}"
   },
   "triggers": {
+    "groups": {
+      "time": {
+        "title": "Schedules",
+        "description": "Runs on a clock, with nobody present."
+      },
+      "event": {
+        "title": "Events",
+        "description": "Runs when something happens in the team."
+      },
+      "webhook": {
+        "title": "Webhooks",
+        "description": "Runs when an outside system calls in."
+      },
+      "manual": {
+        "title": "Manual",
+        "description": "Runs only when somebody starts it."
+      }
+    },
     "title": "Triggers",
     "nextRun": "Next run: {{time}}",
     "lastFired": "Last fired: {{time}}",

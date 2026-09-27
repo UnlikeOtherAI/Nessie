@@ -86,12 +86,7 @@ const OrganizationPairedAgentsBody = () => {
         scope: 'organization',
         value: { allowed: checked },
       }, {
-        onError: (error) =>
-          setActionError(
-            error instanceof Error
-              ? error.message
-              : t('pairedAgents.saveFailed'),
-          ),
+        onError: () => setActionError(t('pairedAgents.saveFailed')),
       })
     },
     priority: 100,
@@ -138,12 +133,7 @@ const OrganizationPairedAgentsBody = () => {
           onRevoke={(credentialId) => {
             setActionError(null)
             revoke.mutate(credentialId, {
-              onError: (error) =>
-                setActionError(
-                  error instanceof Error
-                    ? error.message
-                    : t('pairedAgents.revokeFailed'),
-                ),
+              onError: () => setActionError(t('pairedAgents.revokeFailed')),
             })
           }}
           revokePending={revoke.isPending}

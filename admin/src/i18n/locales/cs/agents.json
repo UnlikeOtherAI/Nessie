@@ -179,6 +179,24 @@
     "run": "Běh {{runId}}"
   },
   "triggers": {
+    "groups": {
+      "time": {
+        "title": "Plánovaná spuštění",
+        "description": "Spouští se podle času, i když tu nikdo není."
+      },
+      "event": {
+        "title": "Události",
+        "description": "Spouští se, když se v týmu něco stane."
+      },
+      "webhook": {
+        "title": "Webhooky",
+        "description": "Spouští se na požadavek externího systému."
+      },
+      "manual": {
+        "title": "Ruční spuštění",
+        "description": "Spouští se pouze na pokyn uživatele."
+      }
+    },
     "title": "Spouštěče",
     "nextRun": "Další běh: {{time}}",
     "lastFired": "Naposledy spuštěno: {{time}}",

@@ -66,7 +66,7 @@ export const PairedAgentsTable = ({
   revokePending,
   showOwner,
 }: PairedAgentsTableProps) => {
-  const { t } = useTranslation('settings')
+  const { i18n, t } = useTranslation('settings')
   const columnCount = showOwner ? 6 : 5
 
   const header = (
@@ -141,12 +141,12 @@ export const PairedAgentsTable = ({
                   {credential.label}
                 </div>
                 <div className="truncate text-xs text-[color:var(--tx3)]">
-                  {describeScopes(credential.scopes)} · {formatLastUsed(credential.lastUsedAt)}
+                  {describeScopes(credential.scopes, t)} · {formatLastUsed(credential.lastUsedAt, i18n.language, t)}
                 </div>
               </td>
               <td className="w-32 px-3 py-2.5 align-middle">
                 <Pill height="control" tone={credentialTone(lifecycle)} uppercase={false}>
-                  {lifecycle}
+                  {t(`pairedAgents.lifecycle.${lifecycle}`)}
                 </Pill>
               </td>
               {showOwner ? (
@@ -156,8 +156,8 @@ export const PairedAgentsTable = ({
               ) : null}
               <td className="hidden w-40 px-3 py-2.5 align-middle text-xs text-[color:var(--tx3)] lg:table-cell">
                 {credential.revokedAt
-                  ? t('pairedAgents.revokedAt', { date: formatCredentialDate(credential.revokedAt) })
-                  : formatCredentialDate(credential.expiresAt)}
+                  ? t('pairedAgents.revokedAt', { date: formatCredentialDate(credential.revokedAt, i18n.language) })
+                  : formatCredentialDate(credential.expiresAt, i18n.language)}
               </td>
               <td className="w-24 px-3 py-2.5 text-right align-middle">
                 {lifecycle === 'active' ? (

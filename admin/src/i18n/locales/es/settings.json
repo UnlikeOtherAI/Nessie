@@ -508,6 +508,23 @@
     "revokeSecret": "Revocar secreto"
   },
   "pairedAgents": {
+    "lifecycle": {
+      "active": "Activo",
+      "expired": "Caducado",
+      "revoked": "Revocado"
+    },
+    "neverUsed": "nunca se ha usado",
+    "usedJustNow": "usado ahora mismo",
+    "usedRelative": "usado {{time}}",
+    "usedOn": "último uso: {{date}}",
+    "scopeSummary": {
+      "none": "Ningún permiso concedido",
+      "boardsRead": "Leer tableros",
+      "boardsWrite": "Leer y modificar tableros",
+      "documentsRead": "Leer documentos",
+      "documentsWrite": "Crear borradores de documentos",
+      "separator": ", "
+    },
     "pair": "Vincular un agente",
     "title": "Agentes vinculados",
     "agent": "Agente vinculado",

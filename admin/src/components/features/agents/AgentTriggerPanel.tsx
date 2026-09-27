@@ -241,8 +241,10 @@ export const AgentTriggerPanel = ({ agent, title }: AgentTriggerPanelProps) => {
         groups.map((group) => (
           <div className="grid gap-3" data-testid={`trigger-group-${group.key}`} key={group.key}>
             <div>
-              <SectionLabel>{group.title}</SectionLabel>
-              <p className="mt-1 text-xs text-[color:var(--tx3)]">{group.description}</p>
+              <SectionLabel>{t(`triggers.groups.${group.key}.title`)}</SectionLabel>
+              <p className="mt-1 text-xs text-[color:var(--tx3)]">
+                {t(`triggers.groups.${group.key}.description`)}
+              </p>
             </div>
             {group.triggers.map((trigger) => (
               <TriggerRow

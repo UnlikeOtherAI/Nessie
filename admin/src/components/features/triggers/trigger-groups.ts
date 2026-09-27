@@ -17,43 +17,31 @@ import type { AgentTriggerActivityRecord, AgentTriggerRecord } from '../../../li
 export type TriggerGroupKey = 'time' | 'event' | 'webhook' | 'manual'
 
 export type TriggerGroup = {
-  description: string
   key: TriggerGroupKey
-  title: string
   triggers: AgentTriggerRecord[]
 }
 
 const GROUP_ORDER: ReadonlyArray<{
-  description: string
   key: TriggerGroupKey
-  title: string
   types: ReadonlyArray<AgentTriggerRecord['type']>
 }> = [
   {
-    description: 'Runs on a clock, with nobody present.',
     key: 'time',
-    title: 'Schedules',
     types: ['scheduled', 'interval'],
   },
   {
-    description: 'Runs when something happens in the team.',
     key: 'event',
-    title: 'Events',
     // A ticket or document change is something happening in the team. Nothing
     // can create either type yet, but a row of one must still land in a group
     // rather than drop out of the list.
     types: ['event', 'ticket_changed', 'document_changed'],
   },
   {
-    description: 'Runs when an outside system calls in.',
     key: 'webhook',
-    title: 'Webhooks',
     types: ['webhook'],
   },
   {
-    description: 'Runs only when somebody starts it.',
     key: 'manual',
-    title: 'Manual',
     types: ['manual'],
   },
 ]
@@ -64,9 +52,7 @@ const GROUP_ORDER: ReadonlyArray<{
  */
 export const groupTriggers = (triggers: AgentTriggerRecord[]): TriggerGroup[] =>
   GROUP_ORDER.map((group) => ({
-    description: group.description,
     key: group.key,
-    title: group.title,
     triggers: triggers.filter((trigger) => group.types.includes(trigger.type)),
   })).filter((group) => group.triggers.length > 0)
 

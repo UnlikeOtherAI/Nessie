@@ -508,6 +508,23 @@
     "revokeSecret": "Revoca segreto"
   },
   "pairedAgents": {
+    "lifecycle": {
+      "active": "Attivo",
+      "expired": "Scaduto",
+      "revoked": "Revocato"
+    },
+    "neverUsed": "mai usato",
+    "usedJustNow": "usato ora",
+    "usedRelative": "usato {{time}}",
+    "usedOn": "ultimo utilizzo: {{date}}",
+    "scopeSummary": {
+      "none": "Nessun accesso concesso",
+      "boardsRead": "Leggere le bacheche",
+      "boardsWrite": "Leggere e modificare le bacheche",
+      "documentsRead": "Leggere i documenti",
+      "documentsWrite": "Creare bozze di documenti",
+      "separator": ", "
+    },
     "pair": "Associa un agente",
     "title": "Agenti associati",
     "agent": "Agente associato",
