@@ -101,7 +101,7 @@ export const UoaBillingPlanSummary = () => {
       </div>
       {hostedAction.error instanceof Error && (
         <div className="mt-3 text-xs text-[color:var(--danger-text)]">
-          {hostedAction.error.message}
+          {formErrorMessage(hostedAction.error, t('statement.actionError'))}
         </div>
       )}
     </section>

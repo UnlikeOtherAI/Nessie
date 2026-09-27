@@ -31,6 +31,8 @@
     "range": "{{start}}–{{end}} von {{total}}"
   },
   "detail": {
+    "takeOverOwner": "Dieser Zeitplan gehört einer anderen Person. Übernehmen Sie ihn ausdrücklich, um ihn als Sie selbst auszuführen.",
+    "takeOverTeam": "Ihr aktives Team unterscheidet sich von dem Team, in dem dieser Zeitplan erstellt wurde. Wechseln Sie zurück, um ihn erneut zu autorisieren, oder übernehmen Sie ihn hier.",
     "back": "Zurück zu Auslösern",
     "trigger": "Auslöser",
     "notFound": "Dieser Auslöser wurde nicht gefunden. Vielleicht wurde er gelöscht.",

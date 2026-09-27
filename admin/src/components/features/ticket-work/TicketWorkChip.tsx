@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import type { TicketWorkChipRecord, TicketWorkHistoryEntry, TicketWorkSkipNotice } from '@nessie/schemas'
 
 import { useCancelTicketWorkReminder, useTaskTicketWork } from '../../../facades/ticket-work/hooks'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { AgentAvatar } from '../../shared/AgentAvatar'
 import {
@@ -56,7 +57,7 @@ const ReminderLine = ({ canCancel, record, taskId }: {
     setFailure(null)
     cancel.mutate(reminderId, {
       // Said beside the reminder it was about, in the route's own words.
-      onError: (error) => setFailure(error instanceof Error ? error.message : t('ticket.workUi.reminderCancelFailed')),
+      onError: (error) => setFailure(formErrorMessage(error, t('ticket.workUi.reminderCancelFailed'))),
     })
   }
   return (

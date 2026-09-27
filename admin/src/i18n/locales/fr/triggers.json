@@ -31,6 +31,8 @@
     "range": "{{start}}–{{end}} sur {{total}}"
   },
   "detail": {
+    "takeOverOwner": "Cette planification appartient à une autre personne. Reprenez-la explicitement pour l’exécuter en votre nom.",
+    "takeOverTeam": "Votre équipe active n’est pas celle dans laquelle cette planification a été créée. Revenez à cette équipe pour la réautoriser, ou reprenez-la ici.",
     "back": "Retour aux déclencheurs",
     "trigger": "Déclencheur",
     "notFound": "Ce déclencheur est introuvable. Il a peut-être été supprimé.",

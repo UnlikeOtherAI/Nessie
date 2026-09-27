@@ -31,6 +31,8 @@
     "range": "{{start}}–{{end}} di {{total}}"
   },
   "detail": {
+    "takeOverOwner": "Questa programmazione appartiene a un’altra persona. Prendine esplicitamente il controllo per eseguirla a tuo nome.",
+    "takeOverTeam": "Il team attivo è diverso da quello in cui è stata creata questa programmazione. Torna a quel team per autorizzarla di nuovo, oppure prendine il controllo qui.",
     "back": "Torna ai trigger",
     "trigger": "Trigger",
     "notFound": "Trigger non trovato. Potrebbe essere stato eliminato.",

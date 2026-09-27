@@ -1,5 +1,6 @@
 {
   "alerts": {
+    "acceptFailed": "Could not accept this invitation. Try again.",
     "title": "Alerts",
     "showAll": "Show all",
     "unreadOnly": "Unread only",

@@ -2,6 +2,7 @@ import { faTrash } from '@fortawesome/free-solid-svg-icons'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router-dom'
+import { ApiClientError } from '@nessie/client-core'
 import { TriggerDetail } from '../components/features/triggers/TriggerDetail'
 import { TriggerEditorDialog } from '../components/features/triggers/TriggerEditorDialog'
 import { useTriggerRegistry } from '../components/features/triggers/useTriggersPageState'
@@ -19,6 +20,7 @@ import type { PageHeaderAction } from '../components/shared/ResponsivePageHeader
 import { Notice } from '../components/primitives/Notice'
 import { Pill } from '../components/primitives/Pill'
 import { useIsOwner } from '../facades/auth/hooks'
+import { formErrorMessage } from '../facades/forms/form-errors'
 import {
   useDeleteTrigger,
   useFireTrigger,
@@ -66,6 +68,7 @@ export const TriggerDetailPage = () => {
   const [editorOpen, setEditorOpen] = useState(false)
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
+  const [needsTakeOver, setNeedsTakeOver] = useState(false)
   // What the last save did to the trigger's machine access, said on the page it returns to.
   const [saved, setSaved] = useState<SavedAgentTrigger['machineAccess'] | null>(null)
 
@@ -73,6 +76,7 @@ export const TriggerDetailPage = () => {
   useEffect(() => {
     setConfirmDeleteOpen(false)
     setActionError(null)
+    setNeedsTakeOver(false)
     setSaved(null)
   }, [triggerId])
 
@@ -120,19 +124,23 @@ export const TriggerDetailPage = () => {
   // else or was created in another team, and names which. Offering takeover
   // only then keeps the ordinary path one click and the attribution-moving
   // path deliberate.
-  const needsTakeOver =
-    actionError !== null
-    && /belongs to somebody else|active team differs/.test(actionError)
-
   const reauthorize = (takeOver = false) => {
     setActionError(null)
+    setNeedsTakeOver(false)
     reauthorizeTrigger.mutate(
       { triggerId: trigger.id, ...(takeOver ? { takeOver: true } : {}) },
       {
-        onError: (error) =>
-          setActionError(
-            error instanceof Error ? error.message : t('detail.reauthorizeFailed'),
-          ),
+        onError: (error) => {
+          if (error instanceof ApiClientError && !takeOver
+            && (error.code === 'TRIGGER_REAUTHORIZE_FORBIDDEN'
+              || error.code === 'TRIGGER_TEAM_CHANGED')) {
+            setNeedsTakeOver(true)
+            setActionError(t(error.code === 'TRIGGER_TEAM_CHANGED'
+              ? 'detail.takeOverTeam' : 'detail.takeOverOwner'))
+            return
+          }
+          setActionError(formErrorMessage(error, t('detail.reauthorizeFailed')))
+        },
       },
     )
   }
@@ -147,7 +155,7 @@ export const TriggerDetailPage = () => {
       },
       {
         onError: (error) =>
-          setActionError(error instanceof Error ? error.message : t('detail.fireFailed')),
+          setActionError(formErrorMessage(error, t('detail.fireFailed'))),
       },
     )
   }
@@ -158,12 +166,9 @@ export const TriggerDetailPage = () => {
       onSuccess: () => backToList(),
       onError: (error) => {
         setConfirmDeleteOpen(false)
-        const message = error instanceof Error ? error.message : t('detail.deleteFailed')
-        setActionError(
-          message.includes('TRIGGER_DELETE_BLOCKED') || message.includes('409')
-            ? t('detail.deleteBlocked')
-            : message,
-        )
+        setActionError(error instanceof ApiClientError && error.code === 'TRIGGER_DELETE_BLOCKED'
+          ? t('detail.deleteBlocked')
+          : formErrorMessage(error, t('detail.deleteFailed')))
       },
     })
   }
@@ -172,7 +177,7 @@ export const TriggerDetailPage = () => {
     setActionError(null)
     resumeTrigger.mutate(trigger.id, {
       onError: (error) =>
-        setActionError(error instanceof Error ? error.message : t('detail.resumeFailed')),
+        setActionError(formErrorMessage(error, t('detail.resumeFailed'))),
     })
   }
 

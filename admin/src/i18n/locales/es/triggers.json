@@ -31,6 +31,8 @@
     "range": "{{start}}–{{end}} de {{total}}"
   },
   "detail": {
+    "takeOverOwner": "Esta programación pertenece a otra persona. Toma el control explícitamente para ejecutarla en tu nombre.",
+    "takeOverTeam": "Tu equipo activo no es el mismo en el que se creó esta programación. Vuelve a ese equipo para reautorizarla o toma el control aquí.",
     "back": "Volver a activadores",
     "trigger": "Activador",
     "notFound": "No se encontró este activador. Puede que se haya eliminado.",

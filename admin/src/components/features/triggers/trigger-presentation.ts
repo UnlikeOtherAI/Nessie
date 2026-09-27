@@ -310,5 +310,5 @@ export const getTriggerHealthMessage = (
 ): string | null => {
   if (!trigger.healthReason) return null
   const key = TRIGGER_HEALTH_KEYS[trigger.healthReason]
-  return key ? triggerText(key) : trigger.healthDetail ?? triggerText('health.stopped')
+  return key ? triggerText(key) : triggerText('health.stopped')
 }

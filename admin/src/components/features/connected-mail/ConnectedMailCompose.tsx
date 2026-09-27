@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ApiClientError } from '@nessie/client-core'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import {
   ConnectedMailComposeInputSchema,
   type ConnectedMailAccountRecord,
@@ -327,7 +328,7 @@ export const ConnectedMailCompose = ({
       } else {
         setError(cause instanceof ApiClientError && cause.code === 'DELIVERY_UNKNOWN'
           ? t('compose.deliveryCheck')
-          : cause instanceof Error ? cause.message : t('compose.sendFailed'))
+          : formErrorMessage(cause, t('compose.sendFailed')))
       }
     }
   }
@@ -354,7 +355,7 @@ export const ConnectedMailCompose = ({
     try {
       await undo.mutateAsync(draftId)
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t('compose.undoFailed'))
+      setError(formErrorMessage(cause, t('compose.undoFailed')))
       return
     }
     if (heldGmailSend) {
