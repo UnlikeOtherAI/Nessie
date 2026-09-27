@@ -220,15 +220,15 @@ const source = (path: string) => readFileSync(new URL(`../src/${path}`, import.m
 
 test('every converted confirm still says exactly what it said', () => {
   const messages = source('components/features/channels/useChannelMessageActions.tsx')
-  assert.match(messages, /title="Delete this message\?"/)
-  assert.match(messages, /: 'This cannot be undone\.'/)
-  assert.match(messages, /Deleting this announcement cancels outstanding acknowledgements and reminders/)
+  assert.match(messages, /t\('child\.messageDelete\.title'\)/)
+  assert.match(messages, /t\('overhaul\.cannotUndo'\)/)
+  assert.match(messages, /t\('overhaul\.deleteAnnouncementConsequences'\)/)
 
   // Deleting a project moved from the Projects sidebar's row menu to the
   // project's Settings › General, and its confirm moved with it, unchanged.
   const projectDelete = source('pages/project/settings/ProjectDeleteSection.tsx')
-  assert.ok(projectDelete.includes('title={`Delete project "${project.name}"?`}'))
-  assert.match(projectDelete, /body="This cannot be undone\."/)
+  assert.match(projectDelete, /title=\{t\('projectSettings\.delete\.confirmTitle', \{ name: project\.name \}\)\}/)
+  assert.match(projectDelete, /body=\{t\('projectSettings\.delete\.confirmBody'\)\}/)
 
   // The column editor moved out of ProjectSettingsPage when a project gained
   // many boards; the confirm it owns is unchanged.
