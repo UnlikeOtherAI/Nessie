@@ -129,10 +129,13 @@ const fakePrisma = (overrides: { withExecutors?: boolean } = {}): PrismaClient =
         : [
             {
               description: 'Create a ticket in the tracker.',
+              enabled: true,
               handlerKind: 'mcp',
               id: '5e1b3c8a-0000-4000-8000-00000000abcd',
               label: 'Ticket create',
               metadata: null,
+              source: 'mcp_remote',
+              status: 'active',
               toolId: 'ticket_create',
             },
           ]),
