@@ -73,7 +73,8 @@ test('with nothing muted, the section says where muting is done', () => {
     pendingId: null,
   }))
   assert.match(markup, /Nothing is muted\./)
-  assert.match(markup, /To mute a conversation, open its details and choose Mute under Notifications\./)
+  // Named the way Details › Notifications names its switch.
+  assert.match(markup, /open its Details and, under Notifications, turn on\s+“Mute this conversation”/)
 })
 
 const pushCard = (showBudgetAlerts: boolean) => renderToStaticMarkup(createElement(PushPreferenceCard, {

@@ -858,6 +858,11 @@ As built:
 - **Status** hides the response agent, its instructions and the contact rules
   in the list, the detail and the create dialog, and saves only the icon and
   label; the table keeps its icon beside the label.
+- **Your settings › Notifications** (§9, routed here from phase 5): Muted
+  conversations lists only the muted ones, each with Unmute, instead of every
+  conversation with a switch and a raw visibility word; with none muted it
+  points to Details › Notifications' "Mute this conversation". The "notify me
+  about" Budget alerts toggle is shown only to an owner.
 
 ## Verification of a phase
 

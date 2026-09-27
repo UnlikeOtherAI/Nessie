@@ -33,12 +33,14 @@ type MutedConversationsListProps = {
  * conversations that are muted, each with Unmute. It used to list every
  * conversation the viewer could see, with a switch and the raw visibility word
  * ("private") for the ones that were not muted, which is not a preference.
- * Muting is done where the conversation is: its details' Notifications row.
+ * Muting is done where the conversation is: Details › Notifications
+ * (`DetailsNotifications`), whose switch this names.
  */
 export const MutedConversationsList = ({ conversations, onUnmute, pendingId }: MutedConversationsListProps) =>
   conversations.length === 0 ? (
     <EmptyState>
-      Nothing is muted. To mute a conversation, open its details and choose Mute under Notifications.
+      Nothing is muted. To mute a conversation, open its Details and, under Notifications, turn on
+      “Mute this conversation”.
     </EmptyState>
   ) : (
     <RowList label="Muted conversations">
