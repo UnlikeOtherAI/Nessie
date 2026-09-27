@@ -2698,7 +2698,7 @@ html[data-desktop-platform='linux'] #root {
   width: 220px;
 }
 
-.admin-sidebar-menu-project button {
+.admin-sidebar-menu.admin-sidebar-menu-project button {
   display: flex;
   align-items: center;
   gap: 10px;

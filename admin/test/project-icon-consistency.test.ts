@@ -46,7 +46,10 @@ test('project actions popup gives Settings the same muted outline mark', () => {
   assert.match(row, /<Settings[^>]*text-\[color:var\(--tx3\)\][^>]*strokeWidth=\{1\.8\}/)
   assert.match(
     styles,
-    /\.admin-sidebar-menu-project button \{[^}]*display: flex;[^}]*align-items: center;[^}]*gap: 10px;/,
+    new RegExp(
+      String.raw`\.admin-sidebar-menu\.admin-sidebar-menu-project button \{`
+        + String.raw`[^}]*display: flex;[^}]*align-items: center;[^}]*gap: 10px;`,
+    ),
   )
 })
 
