@@ -49,7 +49,9 @@ plan against the code.
 5. **One component per surface.** A thing shown at two scopes is one
    component with a scope prop. `SecretsPanel`, `MembersRosterPanel`,
    `ModelAvailabilitySettings`, `CloudBrowserPanel`, `LocalInferenceEnablement`
-   and `MailboxConnectionsPanel` already are; reuse them, never copy them.
+   and `AccountsList` (over `useAccounts('team:<id>')`, alongside
+   `MailboxConnectionForm scope="team"`) already are; reuse them, never copy
+   them.
 6. **Code quality gates.** Files under 500 lines; `node scripts/lint-admin-layers.mjs`
    passes; colours are tokens; no nested cards; no `any`; no default exports.
 7. **Vocabulary.** Every label you add or touch follows the plan's §7 table.

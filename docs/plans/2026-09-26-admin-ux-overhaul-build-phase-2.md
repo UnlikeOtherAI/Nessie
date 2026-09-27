@@ -186,6 +186,31 @@ Numbered as the task list.
   picker" is now the model picker on an agent's Settings tab and in New
   agent's Configure mode).
 
+## Closing follow-up: copy and docs
+
+Six retired-screen or vendor-name fixes, plus one flagged mid-task; copy only.
+
+- `docs/running-the-apps/windows-desktop.md` step 4: Permissions → Sharing,
+  agents on the Agents tab.
+- `docs/standards/personal-model-subscriptions.md`: "the Agent Designer model
+  picker" → the model picker on an agent's Settings tab / New agent's Configure.
+- `web/src/pages/executors.tsx`: Operations/Access/Attention → Agents, Sharing
+  and the header's Computer menu; access and sharing now read as immediate
+  (`executor-sharing.md`), so the password list drops from four items to two.
+- `admin/e2e/marketing-shots/snapshot.sql`: the Designer prompt's "Tools tab"
+  → "Access tab".
+- Build brief rule 5: `MailboxConnectionsPanel` → `AccountsList` /
+  `MailboxConnectionForm scope="team"`; the phase 4 deletion note stays.
+- Vendor name out of rendered notices: the automatic-access reauthorise
+  notice and both `team-switch-message.ts` failures say "your sign-in
+  provider" (test updated); Company connections' cloud-browser blurb drops
+  Browserbase.
+- Kept as genuine help text (reasons in the report): `AvatarPanel`,
+  `MemberDetailsDialog`, `TeamAvatarPanel`, `TeamProfilePage.renameHelp`,
+  `OrganizationProfilePage`, `CreateTeamDialog`.
+- Grep sweep: only source-path/third-party-URL false positives and two
+  historical records left alone — full list in the report.
+
 ## Closing follow-up: per-organisation app locks
 
 - **Lock.** `McpCatalogOrganizationLock` (migration `20260927100000_mcp_catalog_organization_locks`):
