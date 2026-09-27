@@ -37,7 +37,10 @@
     "createChannel": "Kanal erstellen",
     "agent": "Agent",
     "agentDescription": "Neuen Agenten entwerfen",
-    "createAgent": "Agenten erstellen"
+    "createAgent": "Agenten erstellen",
+    "ticket": "Ticket",
+    "ticketDescription": "Ticket zu einem Projekt-Board hinzufügen",
+    "createTicket": "Ticket erstellen"
   },
   "updates": {
     "title": "Nessie aktualisieren?",

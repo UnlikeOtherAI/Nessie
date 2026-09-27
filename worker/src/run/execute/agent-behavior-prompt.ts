@@ -42,6 +42,11 @@ export const AGENT_BEHAVIOR_INSTRUCTIONS: string[] = [
     'if it has none, use nessie_link with the returned name and identifiers. Never guess links.',
   ].join(' '),
   'When you have enough information, respond directly without calling more tools.',
+  // One line on purpose: this anchor is paid for on every run. It answers a
+  // run that checked a channel one guessed phrase at a time, thirteen searches
+  // deep, because nothing told it to weigh what the next call could add.
+  'Before repeating a similar tool call, check it can tell you something the earlier ones did not; '
+    + 'if it cannot, change approach or answer with what you have and say what is unconfirmed.',
   'Use relevant memory context when it helps, but prefer the latest explicit user instructions on conflict.',
   [
     'Lead with the result or next required action. Usually a short paragraph is enough;',

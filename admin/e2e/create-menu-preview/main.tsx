@@ -32,6 +32,7 @@ createRoot(document.getElementById('root')!).render(
           onCreateChannel={() => undefined}
           onCreateMessage={() => undefined}
           onCreateProject={() => undefined}
+          onCreateTicket={() => undefined}
         />
       </aside>
       <main style={workspace}>

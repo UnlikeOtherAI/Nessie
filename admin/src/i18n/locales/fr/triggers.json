@@ -271,6 +271,7 @@
   "editor": {
     "editDescription": "Configuration : {{type}}",
     "createDescription": "Choisissez ce qui déclenche un agent ou un flux de travail et comment il s’exécute.",
+    "createDescriptionFor": "Choisissez ce qui déclenche {{name}} et comment il s’exécute.",
     "editTitle": "Modifier le déclencheur",
     "createTitle": "Créer un déclencheur",
     "description": "Description",
@@ -598,10 +599,10 @@
         "bind_failed": "Exécuté sans machine : la machine était injoignable cette fois-ci."
       },
       "sessionSkip": {
-        "waiting_for_input": "Le tour de la session de programmation s’est terminé, mais l’agent avait déjà lu le ticket, la session était fermée ou le travail inactif.",
-        "interrupted": "La session de programmation a été interrompue, mais elle était déjà fermée ou avait quitté le ticket, ou le travail était inactif.",
-        "failed": "La session de programmation a échoué, mais elle était déjà fermée ou avait quitté le ticket, ou le travail était inactif.",
-        "closed": "La session de programmation s’est fermée, s’était fermée elle-même, le travail avait changé de machine ou était inactif."
+        "waiting_for_input": "Le tour de la session de programmation s’est terminé, mais l’agent l’avait déjà lu, la session était entre-temps fermée ou avait quitté le ticket, ou le travail était inactif ; l’agent n’a donc pas été réveillé.",
+        "interrupted": "La session de programmation a été interrompue, mais elle était déjà fermée ou avait quitté le ticket, ou le travail était inactif ; l’agent n’a donc pas été réveillé.",
+        "failed": "La session de programmation a échoué, mais elle était déjà fermée ou avait quitté le ticket, ou le travail était inactif ; l’agent n’a donc pas été réveillé.",
+        "closed": "La session de programmation s’est fermée, mais l’agent l’avait fermée lui-même, le travail avait changé de machine ou était inactif ; l’agent n’a donc pas été réveillé."
       },
       "pickup": "Le travail sur le ticket a démarré.",
       "reentryWake": "Le ticket est revenu dans une colonne de démarrage ; le travail a repris.",
@@ -618,20 +619,20 @@
         "waiting_machine": "en attente d’une machine",
         "done": "terminé",
         "cancelled": "annulé",
-        "failed": "échec"
+        "failed": "arrêté"
       },
       "reason": {
         "queued_no_free_machine": "aucune machine n’est disponible",
         "queued_machines_offline": "toutes les machines sont hors ligne",
-        "queued_daily_limit": "la limite quotidienne de démarrages est atteinte",
+        "queued_daily_limit": "la limite de dépenses du jour est atteinte, jusqu’à 00:00 UTC",
         "machine_access_not_set_up": "l’accès à la machine n’est pas configuré",
         "machine_access_suspended": "l’accès à la machine est suspendu",
         "machine_access_ended": "l’accès à la machine a pris fin",
         "machine_offline": "la machine est hors ligne",
-        "limit_wakes": "la limite de réveils est atteinte",
+        "limit_wakes": "les réveils autorisés sont épuisés",
         "limit_hours": "les heures autorisées sont épuisées",
         "limit_cost": "le budget est épuisé",
-        "limit_daily": "la limite quotidienne est atteinte",
+        "limit_daily": "le déclencheur a démarré le nombre maximal de tickets aujourd’hui",
         "left_flow": "le ticket a quitté le flux",
         "merged": "le ticket a été fusionné",
         "mover_lost_access": "la personne qui l’a déplacé n’y a plus accès",
@@ -645,6 +646,7 @@
       "queueReason": "En attente : {{reason}}.",
       "queuedForMachine": "En attente d’une machine.",
       "since": " depuis {{time}}",
+      "endedAt": " · {{time}}",
       "machineOffline": "En pause : la machine est hors ligne{{since}}. Le travail reprendra à sa reconnexion.",
       "machineAccessNotSetUp": "En attente d’accès à la machine : son propriétaire ne l’a pas encore configuré.",
       "machineAccessSuspended": "En attente d’accès à la machine : son propriétaire doit le confirmer à nouveau.",
@@ -783,7 +785,7 @@
       "ticketWork": "Le travail du ticket a été réveillé pour examiner {{versions}}{{saves}}.",
       "agentReview": "L’agent a été réveillé pour examiner {{versions}}{{saves}} dans le fil du document.",
       "skipped": {
-        "agent_edits_only": "Seuls des agents ont enregistré ce document ; personne n’a été réveillé.",
+        "agent_edits_only": "Seuls des agents ont enregistré ce document (l’agent lui-même, un autre relecteur, ou un autre agent tant que les enregistrements d’autres agents ne le réveillent pas) ; personne n’a donc été réveillé.",
         "out_of_scope": "Le document a quitté le périmètre surveillé avant la fin de la période de calme ; personne n’a été réveillé.",
         "page_gone": "Le document a été supprimé avant la fin de la période de calme ; personne n’a été réveillé.",
         "access_lost": "L’agent a perdu l’accès à l’espace, ou celui-ci est devenu trop restreint pour le canal ; le déclencheur a été mis en pause.",
@@ -820,6 +822,8 @@
       "visibility": "est lisible uniquement par {{audience}}"
     },
     "visibility": {
+      "team": "les membres de l’équipe",
+      "channel": "les membres du canal",
       "owner": "son propriétaire",
       "project": "les membres du projet",
       "organization": "les membres de l’organisation",

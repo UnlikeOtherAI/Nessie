@@ -37,7 +37,10 @@
     "createChannel": "Create channel",
     "agent": "Agent",
     "agentDescription": "Design a new agent",
-    "createAgent": "Create agent"
+    "createAgent": "Create agent",
+    "ticket": "Ticket",
+    "ticketDescription": "Add a ticket to a project board",
+    "createTicket": "Create ticket"
   },
   "updates": {
     "title": "Update Nessie?",
