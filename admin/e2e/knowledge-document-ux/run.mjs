@@ -239,8 +239,12 @@ try {
   await page.keyboard.press('Escape')
   await newAction.click()
   await page.getByRole('menuitem', { name: 'Document' }).click()
+  const createActions = page.locator('[data-testid="knowledge-detail-action-bar"]:visible').last()
+  await createActions.getByRole('button', { name: 'Cancel' }).waitFor()
+  await createActions.getByRole('button', { name: 'Save as draft' }).waitFor()
+  await createActions.getByRole('button', { name: 'Publish' }).waitFor()
   await page.getByRole('textbox', { name: 'Document title' }).fill(publishedTitle)
-  await page.getByRole('button', { name: 'Publish', exact: true }).click()
+  await createActions.getByRole('button', { name: 'Publish' }).click()
   await page.getByRole('heading', { name: publishedTitle, exact: true }).last().waitFor()
   assert.equal(await page.getByRole('button', { name: `Back from ${publishedTitle}` }).count(), 0,
     'Tree document detail uses the adjacent hierarchy instead of a Back button')
@@ -266,6 +270,23 @@ try {
     'a document with no attachments has no attachment section')
   await page.locator('#knowledge-comments-title:visible').last().waitFor()
   await page.screenshot({ path: '/private/tmp/nessie-knowledge-document-tree.png', fullPage: true })
+  await editAction.click()
+  const editorActions = page.locator('[data-testid="knowledge-detail-action-bar"]:visible').last()
+  await editorActions.getByRole('button', { name: 'Cancel' }).waitFor()
+  const saveVersion = editorActions.getByRole('button', { name: 'Save version' })
+  await saveVersion.waitFor()
+  assert.equal(await page.locator('header [data-page-header-action="save-page"]:visible').count(), 0,
+    'Save version is in the floating bar, not the top header')
+  await page.getByRole('textbox', { name: 'Labels' }).scrollIntoViewIfNeeded()
+  const editorBar = await editorActions.evaluate((element) => ({
+    bottom: element.getBoundingClientRect().bottom,
+    viewport: window.innerHeight,
+  }))
+  assert.ok(editorBar.bottom <= editorBar.viewport && editorBar.bottom > editorBar.viewport - 80,
+    `editor actions remain at the pane bottom while scrolling: ${JSON.stringify(editorBar)}`)
+  await page.screenshot({ path: '/private/tmp/nessie-knowledge-editor-floating-actions.png', fullPage: true })
+  await editorActions.getByRole('button', { name: 'Cancel' }).click()
+  await documentActions.getByRole('button', { name: 'Edit' }).waitFor()
   const [fileChooser] = await Promise.all([
     page.waitForEvent('filechooser'),
     documentActions.getByRole('button', { name: 'Add attachment' }).click(),

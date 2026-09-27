@@ -238,7 +238,7 @@ export const PageEditor = ({
   return (
     <form className="h-full" id={formId} onSubmit={submit}>
       <KnowledgePane
-        actions={actions}
+        bottomActions={actions}
         onBack={onBack}
         title={mode === 'create' ? t('newDocument') : t('editDocument')}
         titleAside={mode === 'edit' ? (

@@ -461,6 +461,9 @@ that column):
     While editing, its header shows a non-interactive, truncated location trail
     from the space through ancestor folders to the current draft title, after
     the **Edit document** heading.
+    **Cancel** and **Save version** sit in the floating bottom action bar while
+    editing, including after scrolling through a long document. On creation,
+    the same bar holds **Cancel**, **Save as draft**, and **Publish**.
     Typing a comma or space commits a label into a removable chip beside the
     input, matching its saved appearance. An unfinished label is included when
     the document is saved; previously saved labels containing spaces remain intact.
