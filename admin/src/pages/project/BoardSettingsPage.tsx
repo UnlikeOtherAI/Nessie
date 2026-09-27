@@ -219,11 +219,11 @@ export const BoardSettingsPage = () => {
           href: openBoardHref,
           id: 'open-board',
           kind: 'link',
-          label: 'Open board',
+          label: t('boardSettings.openBoard'),
           primary: true,
           priority: 100,
         }] : []}
-        backLabel="Back to boards"
+        backLabel={t('boardSettings.backToBoards')}
         onBack={() => void navigate(`/projects/${projectId}/boards`)}
         project={project}
         subtitle={project?.name}
