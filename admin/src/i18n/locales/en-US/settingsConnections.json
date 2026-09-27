@@ -43,7 +43,32 @@
     "detailTitle": "Connected account",
     "notFound": "This connection could not be found. It may already have been disconnected.",
     "detailLoadError": "Could not load your connected accounts.",
-    "detailLoading": "Loading connection…"
+    "detailLoading": "Loading connection…",
+    "chatTab": "Chat",
+    "chatDescription": "Connect Slack separately from your email accounts.",
+    "ticketsDescription": "Connect the accounts your projects’ ticket and code tools sign in with, shared by the work in each project.",
+    "browsersTab": "Browsers",
+    "browsersDescription": "Connect the cloud browser your agents use for the runs you start, and see the sites you signed them into.",
+    "appsTab": "Apps",
+    "appsDescription": "Apps you connected for yourself, which any agent you talk to may use for you.",
+    "accountListLoading": "Loading your accounts…",
+    "accountListError": "Could not load your accounts.",
+    "mailAccountsLabel": "Your mail and calendar accounts",
+    "chatAccountsLabel": "Your chat accounts",
+    "browserAccountLabel": "Your cloud browser account",
+    "appsAccountLabel": "Your app connections",
+    "appsEmpty": "No app connected for you yet.",
+    "browseAppsText": "to connect one for yourself, a project or the whole company.",
+    "mailboxConnectedNotice": "Connected. Choose which agents may use this mailbox: open it below.",
+    "browseApps": "Browse apps",
+    "serviceConnected": "{{service}} connected.",
+    "googleConnected": "Google connected. Your agents can use it when you ask them, once their Google tools are on.",
+    "importedConnected": "{{service}} connected. What it imports can wake an automation.",
+    "serviceConnectFailed": "{{service}} could not complete the connection. Try again.",
+    "serviceUnavailable": "{{service}} is not available in this deployment.",
+    "providerAccessBlocked": "Your organization does not currently allow this app to access {{service}}.",
+    "serviceReauth": "{{service}} needs you to sign in again.",
+    "unknownService": "The service"
   },
   "card": {
     "healthy": "Healthy",
@@ -82,7 +107,15 @@
       "needs_reauthorization": "Needs reauthorization",
       "disconnected": "Disconnected",
       "error": "Error"
-    }
+    },
+    "resourcesOneIncluded": "The one found is included",
+    "resourcesOneExcluded": "The one found is not included",
+    "resourcesAllIncluded": "All {{count}} are included",
+    "resourcesNoneIncluded": "None of the {{count}} are included",
+    "resourcesSomeIncluded": "{{included}} of {{total}} are included",
+    "disconnectPreservesImported": "What was imported stays until you delete it.",
+    "statusData": "Status and data",
+    "signInAgain": "Sign in to {{provider}} again"
   },
   "table": {
     "label": "Connected accounts table",
@@ -590,5 +623,17 @@
     "sharedMailboxDescription": "Connect a shared mailbox — support@, hello@, an alias a team already uses — and choose which agents may work in it. They read and reply live; nothing is copied into Nessie.",
     "mailboxConnectedNotice": "Connected. Choose which shared agent may use this mailbox: open it above.",
     "companyConnectionsOnlyAdmins": "Only organization owners and admins manage company connections."
+  },
+  "mailboxAccountControls": {
+    "live": "{{address}} · read live and never copied into Nessie",
+    "openMail": "Open mail",
+    "testing": "Testing…",
+    "test": "Test",
+    "disconnect": "Disconnect",
+    "teamDisconnect": "Agents will lose access to this mailbox immediately. Nothing in the mailbox itself is touched.",
+    "userDisconnect": "Your agents will lose access to this mailbox immediately. Nothing in the mailbox itself is touched.",
+    "disconnectTitle": "Disconnect {{name}}?",
+    "testFailed": "Could not test the mailbox.",
+    "disconnectFailed": "Could not disconnect."
   }
 }

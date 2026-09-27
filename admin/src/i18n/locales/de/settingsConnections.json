@@ -43,7 +43,32 @@
     "detailTitle": "Verbundenes Konto",
     "notFound": "Diese Verbindung konnte nicht gefunden werden. Möglicherweise wurde die Verbindung bereits getrennt.",
     "detailLoadError": "Ihre verbundenen Konten konnten nicht geladen werden.",
-    "detailLoading": "Verbindung wird geladen…"
+    "detailLoading": "Verbindung wird geladen…",
+    "chatTab": "Chat",
+    "chatDescription": "Verbinde Slack getrennt von deinen E-Mail-Konten.",
+    "ticketsDescription": "Verbinde Konten für Ticket- und Code-Tools deiner Projekte. Sie werden innerhalb der Projektarbeit geteilt.",
+    "browsersTab": "Browser",
+    "browsersDescription": "Verbinde den Cloud-Browser für Agent-Läufe und sieh dir die Websites an, bei denen du sie angemeldet hast.",
+    "appsTab": "Apps",
+    "appsDescription": "Apps, die du für dich verbunden hast und die jeder Agent nutzen kann, mit dem du sprichst.",
+    "accountListLoading": "Konten werden geladen…",
+    "accountListError": "Konten konnten nicht geladen werden.",
+    "mailAccountsLabel": "Deine E-Mail- und Kalenderkonten",
+    "chatAccountsLabel": "Deine Chat-Konten",
+    "browserAccountLabel": "Dein Cloud-Browser-Konto",
+    "appsAccountLabel": "Deine App-Verbindungen",
+    "appsEmpty": "Es ist noch keine App für dich verbunden.",
+    "browseAppsText": "und verbinde eine App für dich, ein Projekt oder das ganze Unternehmen.",
+    "mailboxConnectedNotice": "Verbunden. Wähle unten aus, welche Agents dieses Postfach verwenden dürfen.",
+    "browseApps": "Apps durchsuchen",
+    "serviceConnected": "{{service}} verbunden.",
+    "googleConnected": "Google ist verbunden. Deine Agents können es auf deine Bitte verwenden, sobald ihre Google-Tools aktiviert sind.",
+    "importedConnected": "{{service}} verbunden. Importierte Inhalte können eine Automatisierung auslösen.",
+    "serviceConnectFailed": "{{service}} konnte die Verbindung nicht herstellen. Versuche es erneut.",
+    "serviceUnavailable": "{{service}} ist in dieser Bereitstellung nicht verfügbar.",
+    "providerAccessBlocked": "Deine Organisation erlaubt dieser App keinen Zugriff auf {{service}}.",
+    "serviceReauth": "Du musst dich erneut bei {{service}} anmelden.",
+    "unknownService": "Der Dienst"
   },
   "card": {
     "healthy": "Aktiv",
@@ -82,7 +107,15 @@
       "needs_reauthorization": "Erfordert eine erneute Autorisierung",
       "disconnected": "Getrennt",
       "error": "Fehler"
-    }
+    },
+    "resourcesOneIncluded": "Der gefundene Eintrag ist enthalten",
+    "resourcesOneExcluded": "Der gefundene Eintrag ist nicht enthalten",
+    "resourcesAllIncluded": "Alle {{count}} sind enthalten",
+    "resourcesNoneIncluded": "Keiner der {{count}} ist enthalten",
+    "resourcesSomeIncluded": "{{included}} von {{total}} sind enthalten",
+    "disconnectPreservesImported": "Importierte Daten bleiben erhalten, bis du sie löschst.",
+    "statusData": "Status und Daten",
+    "signInAgain": "Erneut bei {{provider}} anmelden"
   },
   "table": {
     "label": "Tabelle der verbundenen Konten",
@@ -590,5 +623,17 @@
     "sharedMailboxDescription": "Verbinde ein geteiltes Postfach wie support@ oder hello@ und wähle aus, welche Agents damit arbeiten dürfen. Sie lesen und antworten live; in Nessie wird nichts kopiert.",
     "mailboxConnectedNotice": "Verbunden. Wähle oben das geteilte Postfach und lege fest, welcher Agent es verwenden darf.",
     "companyConnectionsOnlyAdmins": "Nur Organisationsinhaber und Admins verwalten Unternehmensverbindungen."
+  },
+  "mailboxAccountControls": {
+    "live": "{{address}} · wird live gelesen und nie in Nessie kopiert",
+    "openMail": "E-Mail öffnen",
+    "testing": "Wird getestet…",
+    "test": "Testen",
+    "disconnect": "Trennen",
+    "teamDisconnect": "Agents verlieren sofort den Zugriff auf dieses Postfach. Der Postfachinhalt bleibt unberührt.",
+    "userDisconnect": "Deine Agents verlieren sofort den Zugriff auf dieses Postfach. Der Postfachinhalt bleibt unberührt.",
+    "disconnectTitle": "{{name}} trennen?",
+    "testFailed": "Postfach konnte nicht getestet werden.",
+    "disconnectFailed": "Trennen fehlgeschlagen."
   }
 }

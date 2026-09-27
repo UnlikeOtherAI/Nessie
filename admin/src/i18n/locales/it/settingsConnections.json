@@ -43,7 +43,32 @@
     "detailTitle": "Conto connesso",
     "notFound": "Impossibile trovare questa connessione. Potrebbe essere già stato disconnesso.",
     "detailLoadError": "Impossibile caricare gli account collegati.",
-    "detailLoading": "Caricamento connessione…"
+    "detailLoading": "Caricamento connessione…",
+    "chatTab": "Chat",
+    "chatDescription": "Collega Slack separatamente dagli account di posta.",
+    "ticketsDescription": "Collega gli account usati dagli strumenti di ticket e codice dei progetti. Sono condivisi nel progetto.",
+    "browsersTab": "Browser",
+    "browsersDescription": "Collega il browser cloud usato dagli agenti e visualizza i siti a cui li hai fatto accedere.",
+    "appsTab": "App",
+    "appsDescription": "App collegate per te, utilizzabili da qualsiasi agente con cui parli.",
+    "accountListLoading": "Caricamento account…",
+    "accountListError": "Impossibile caricare gli account.",
+    "mailAccountsLabel": "Account di posta e calendario",
+    "chatAccountsLabel": "Account di chat",
+    "browserAccountLabel": "Account del browser cloud",
+    "appsAccountLabel": "Connessioni delle app",
+    "appsEmpty": "Non hai ancora collegato app.",
+    "browseAppsText": "per collegare un’app per te, un progetto o tutta l’azienda.",
+    "mailboxConnectedNotice": "Connesso. Scegli sotto quali agenti possono usare questa casella.",
+    "browseApps": "Esplora app",
+    "serviceConnected": "{{service}} connesso.",
+    "googleConnected": "Google è connesso. I tuoi agenti possono usarlo quando lo chiedi, dopo aver attivato gli strumenti Google.",
+    "importedConnected": "{{service}} connesso. I dati importati possono attivare un’automazione.",
+    "serviceConnectFailed": "{{service}} non è riuscito a completare la connessione. Riprova.",
+    "serviceUnavailable": "{{service}} non è disponibile in questa distribuzione.",
+    "providerAccessBlocked": "La tua organizzazione non consente a questa app di accedere a {{service}}.",
+    "serviceReauth": "Devi accedere di nuovo a {{service}}.",
+    "unknownService": "Il servizio"
   },
   "card": {
     "healthy": "Attivo",
@@ -82,7 +107,15 @@
       "needs_reauthorization": "Necessita di nuova autorizzazione",
       "disconnected": "Disconnesso",
       "error": "Errore"
-    }
+    },
+    "resourcesOneIncluded": "L’elemento trovato è incluso",
+    "resourcesOneExcluded": "L’elemento trovato non è incluso",
+    "resourcesAllIncluded": "Tutti i {{count}} sono inclusi",
+    "resourcesNoneIncluded": "Nessuno dei {{count}} è incluso",
+    "resourcesSomeIncluded": "{{included}} di {{total}} sono inclusi",
+    "disconnectPreservesImported": "I dati importati restano finché non li elimini.",
+    "statusData": "Stato e dati",
+    "signInAgain": "Accedi di nuovo a {{provider}}"
   },
   "table": {
     "label": "Tabella dei conti collegati",
@@ -590,5 +623,17 @@
     "sharedMailboxDescription": "Collega una casella condivisa, ad esempio support@ o hello@, e scegli quali agenti possono usarla. Leggono e rispondono in tempo reale; Nessie non copia i messaggi.",
     "mailboxConnectedNotice": "Connesso. Scegli sopra la casella condivisa e l’agente autorizzato a usarla.",
     "companyConnectionsOnlyAdmins": "Solo proprietari e amministratori dell’organizzazione gestiscono le connessioni aziendali."
+  },
+  "mailboxAccountControls": {
+    "live": "{{address}} · letta in tempo reale e mai copiata in Nessie",
+    "openMail": "Apri posta",
+    "testing": "Test in corso…",
+    "test": "Testa",
+    "disconnect": "Disconnetti",
+    "teamDisconnect": "Gli agenti perderanno subito l’accesso a questa casella. Il contenuto non verrà modificato.",
+    "userDisconnect": "I tuoi agenti perderanno subito l’accesso a questa casella. Il contenuto non verrà modificato.",
+    "disconnectTitle": "Disconnettere {{name}}?",
+    "testFailed": "Impossibile testare la casella.",
+    "disconnectFailed": "Impossibile disconnettere."
   }
 }

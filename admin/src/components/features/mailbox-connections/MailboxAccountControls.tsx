@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 
 import type { MailboxConnectionRecord } from '../../../lib/api-client'
@@ -14,11 +15,6 @@ import { FormError } from '../../shared/FormActions'
  * or admin for a team's shared one — which the page passes as `canManage`.
  */
 
-const DISCONNECT_BODY: Record<MailboxConnectionRecord['scope'], string> = {
-  team: 'Agents will lose access to this mailbox immediately. Nothing in the mailbox itself is touched.',
-  user: 'Your agents will lose access to this mailbox immediately. Nothing in the mailbox itself is touched.',
-}
-
 export const MailboxAccountControls = ({
   canManage,
   connection,
@@ -28,6 +24,7 @@ export const MailboxAccountControls = ({
   connection: MailboxConnectionRecord
   onDisconnected: () => void
 }) => {
+  const { t } = useTranslation('settingsConnections')
   const navigate = useNavigate()
   const test = useTestMailboxConnection()
   const disconnect = useDisconnectMailbox()
@@ -38,7 +35,7 @@ export const MailboxAccountControls = ({
   return (
     <div className="grid gap-2" data-testid="mailbox-account-controls">
       <p className="text-sm text-[color:var(--tx2)]">
-        {connection.address} · read live and never copied into Nessie
+        {t('mailboxAccountControls.live', { address: connection.address })}
       </p>
       <div className="flex flex-wrap gap-2">
         {connection.status === 'active' ? (
@@ -47,7 +44,7 @@ export const MailboxAccountControls = ({
             onClick={() => void navigate(`/mail/mailbox/${encodeURIComponent(connection.id)}`)}
             type="button"
           >
-            Open mail
+            {t('mailboxAccountControls.openMail')}
           </button>
         ) : null}
         {canManage ? (
@@ -60,20 +57,20 @@ export const MailboxAccountControls = ({
                 setResult(null)
                 test.mutate(connection.id, {
                   onError: (cause: unknown) =>
-                    setError(cause instanceof Error ? cause.message : 'Could not test the mailbox.'),
+                    setError(cause instanceof Error ? cause.message : t('mailboxAccountControls.testFailed')),
                   onSuccess: (outcome) => setResult(outcome.detail),
                 })
               }}
               type="button"
             >
-              {test.isPending ? 'Testing…' : 'Test'}
+              {test.isPending ? t('mailboxAccountControls.testing') : t('mailboxAccountControls.test')}
             </button>
             <button
               className="admin-button admin-button-danger admin-button-compact"
               onClick={() => setConfirming(true)}
               type="button"
             >
-              Disconnect
+              {t('mailboxAccountControls.disconnect')}
             </button>
           </>
         ) : null}
@@ -81,14 +78,16 @@ export const MailboxAccountControls = ({
       {result ? <p className="text-sm text-[color:var(--tx2)]" role="status">{result}</p> : null}
       <FormError>{error}</FormError>
       <ConfirmDialog
-        body={DISCONNECT_BODY[connection.scope]}
-        confirmLabel="Disconnect"
+        body={t(connection.scope === 'team'
+          ? 'mailboxAccountControls.teamDisconnect'
+          : 'mailboxAccountControls.userDisconnect')}
+        confirmLabel={t('mailboxAccountControls.disconnect')}
         destructive
         onCancel={() => setConfirming(false)}
         onConfirm={() =>
           disconnect.mutate(connection.id, {
             onError: (cause: unknown) => {
-              setError(cause instanceof Error ? cause.message : 'Could not disconnect.')
+              setError(cause instanceof Error ? cause.message : t('mailboxAccountControls.disconnectFailed'))
               setConfirming(false)
             },
             onSuccess: () => {
@@ -98,7 +97,7 @@ export const MailboxAccountControls = ({
           })}
         open={confirming}
         pending={disconnect.isPending}
-        title={`Disconnect ${connection.label}?`}
+        title={t('mailboxAccountControls.disconnectTitle', { name: connection.label })}
       />
     </div>
   )

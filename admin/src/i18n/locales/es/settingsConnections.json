@@ -43,7 +43,32 @@
     "detailTitle": "Cuenta conectada",
     "notFound": "No se pudo encontrar esta conexión. Es posible que ya se haya desconectado.",
     "detailLoadError": "No se pudieron cargar sus cuentas conectadas.",
-    "detailLoading": "Cargando conexión…"
+    "detailLoading": "Cargando conexión…",
+    "chatTab": "Chat",
+    "chatDescription": "Conecta Slack por separado de tus cuentas de correo.",
+    "ticketsDescription": "Conecta las cuentas que usan las herramientas de tareas y código de tus proyectos. Se comparten en el proyecto.",
+    "browsersTab": "Navegadores",
+    "browsersDescription": "Conecta el navegador en la nube de tus agentes y consulta los sitios en los que has iniciado sesión por ellos.",
+    "appsTab": "Aplicaciones",
+    "appsDescription": "Aplicaciones conectadas para ti que puede usar cualquier agente con el que hables.",
+    "accountListLoading": "Cargando cuentas…",
+    "accountListError": "No se pudieron cargar tus cuentas.",
+    "mailAccountsLabel": "Tus cuentas de correo y calendario",
+    "chatAccountsLabel": "Tus cuentas de chat",
+    "browserAccountLabel": "Tu cuenta de navegador en la nube",
+    "appsAccountLabel": "Tus conexiones de aplicaciones",
+    "appsEmpty": "Todavía no has conectado ninguna aplicación.",
+    "browseAppsText": "para conectar una aplicación para ti, un proyecto o toda la empresa.",
+    "mailboxConnectedNotice": "Conectado. Elige abajo qué agentes pueden usar este buzón.",
+    "browseApps": "Explorar aplicaciones",
+    "serviceConnected": "{{service}} conectado.",
+    "googleConnected": "Google está conectado. Tus agentes pueden usarlo cuando lo pidas, una vez activadas sus herramientas de Google.",
+    "importedConnected": "{{service}} conectado. Los datos importados pueden activar una automatización.",
+    "serviceConnectFailed": "{{service}} no pudo completar la conexión. Inténtalo de nuevo.",
+    "serviceUnavailable": "{{service}} no está disponible en esta implementación.",
+    "providerAccessBlocked": "Tu organización no permite que esta aplicación acceda a {{service}}.",
+    "serviceReauth": "Tienes que volver a iniciar sesión en {{service}}.",
+    "unknownService": "El servicio"
   },
   "card": {
     "healthy": "Activo",
@@ -82,7 +107,15 @@
       "needs_reauthorization": "Necesita reautorización",
       "disconnected": "Desconectado",
       "error": "Error"
-    }
+    },
+    "resourcesOneIncluded": "El elemento encontrado está incluido",
+    "resourcesOneExcluded": "El elemento encontrado no está incluido",
+    "resourcesAllIncluded": "Se incluyen los {{count}}",
+    "resourcesNoneIncluded": "No se incluye ninguno de los {{count}}",
+    "resourcesSomeIncluded": "Se incluyen {{included}} de {{total}}",
+    "disconnectPreservesImported": "Los datos importados se conservan hasta que los elimines.",
+    "statusData": "Estado y datos",
+    "signInAgain": "Volver a iniciar sesión en {{provider}}"
   },
   "table": {
     "label": "Tabla de cuentas conectadas",
@@ -590,5 +623,17 @@
     "sharedMailboxDescription": "Conecta un buzón compartido, como support@ o hello@, y elige qué agentes pueden usarlo. Leen y responden en directo; Nessie no copia los mensajes.",
     "mailboxConnectedNotice": "Conectado. Elige arriba el buzón compartido y los agentes que pueden usarlo.",
     "companyConnectionsOnlyAdmins": "Solo los propietarios y administradores de la organización gestionan las conexiones de la empresa."
+  },
+  "mailboxAccountControls": {
+    "live": "{{address}} · se lee en directo y nunca se copia en Nessie",
+    "openMail": "Abrir correo",
+    "testing": "Probando…",
+    "test": "Probar",
+    "disconnect": "Desconectar",
+    "teamDisconnect": "Los agentes perderán inmediatamente el acceso a este buzón. Su contenido no se modifica.",
+    "userDisconnect": "Tus agentes perderán inmediatamente el acceso a este buzón. Su contenido no se modifica.",
+    "disconnectTitle": "¿Desconectar {{name}}?",
+    "testFailed": "No se pudo probar el buzón.",
+    "disconnectFailed": "No se pudo desconectar."
   }
 }
