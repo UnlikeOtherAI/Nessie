@@ -37,7 +37,7 @@ fn scripted_supervisor(root: &Path) -> Supervisor {
     let script = root.join("nessie-executor.cjs");
     fs::write(
         &script,
-        "const fs=require('fs');const a=process.argv.slice(2);const d=a[a.indexOf('--state-dir')+1];if(a[0]==='unpair'){if(fs.existsSync(d+'/unpair-refuse.marker'))process.exit(1);fs.rmSync(d+'/executor-state.json');process.stdout.write('{\"status\":\"removed\",\"signedOff\":false}\\n')}else if(a[0]==='connect'){fs.writeFileSync(d+'/connect.marker','');const go=()=>{if(fs.existsSync(d+'/connect-block.marker'))return setTimeout(go,5);process.exit(fs.existsSync(d+'/offline.marker')?1:0)};go()}else{fs.writeFileSync(d+'/serve.marker','');setInterval(()=>{if(fs.existsSync(d+'/crash.marker'))process.exit(0)},5);process.stdin.on('end',()=>process.exit(0));}",
+        "const fs=require('fs');const a=process.argv.slice(2);const d=a[a.indexOf('--state-dir')+1];if(a[0]==='unpair'){if(fs.existsSync(d+'/unpair-refuse.marker'))process.exit(1);fs.rmSync(d+'/executor-state.json');process.stdout.write('{\"status\":\"removed\",\"signedOff\":false}\\n')}else if(a[0]==='connect'){fs.writeFileSync(d+'/connect.marker','');const go=()=>{if(fs.existsSync(d+'/connect-block.marker'))return setTimeout(go,5);process.exit(fs.existsSync(d+'/offline.marker')?1:0)};go()}else{fs.writeFileSync(d+'/serve.marker','');setInterval(()=>{if(fs.existsSync(d+'/crash.marker'))process.exit(0)},5);process.stdin.on('end',()=>process.exit(0)).resume();}",
     )
     .expect("script");
     supervisor.runtime.node_executable =
