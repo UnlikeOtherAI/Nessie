@@ -77,6 +77,8 @@
     "title": "Créer",
     "message": "Message",
     "messageDescription": "Commencer un nouveau message direct",
+    "ticket": "Ticket",
+    "ticketDescription": "Ajouter un ticket au tableau d’un projet",
     "channel": "Canal",
     "channelDescription": "Commencer une conversation de groupe",
     "project": "Projet",

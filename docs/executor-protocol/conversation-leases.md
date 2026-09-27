@@ -263,7 +263,8 @@ its server-authored prompt stays byte-identical. The fact is one of:
   Terminal availability is checked independently from the structured coding
   tools. A terminal-only executor is still bound and its prompt names
   `terminal_session_start`, `terminal_session_read`, `terminal_session_write`
-  and `coding_session_close`, with the configured starting folders. It must
+  and `coding_session_close`, and that the machine's command rules decide what
+  may start, in any folder. It must
   never receive the offline/no-machine-tools sentence merely because it does
   not offer Claude Code or Codex. This applies to both launch and carried turns.
 - **A lease exists and did not carry.** "You have no machine tools this turn."

@@ -8,6 +8,7 @@ import {
   AgentVisibilitySchema,
   ChannelIdSchema,
   PersonalAssistantConfigSummarySchema,
+  PersonalAssistantStateResponseSchema,
   ThreadIdSchema,
   VoiceNameSchema,
 } from '@nessie/schemas'
@@ -135,13 +136,8 @@ export const CreateAgentBindingBodySchema = z.object({
   confirmBrowserSharing: z.boolean().optional(),
 })
 
-export const PersonalAssistantStateResponseSchema = z.object({
-  agent: AgentRecordSchema.nullable(),
-  channel: ChannelRecordSchema.nullable(),
-  instance: z.null().optional(),
-  thread: ThreadRecordSchema.nullable().optional(),
-  configSummary: PersonalAssistantConfigSummarySchema.optional(),
-})
+// Shared with the admin's saved sidebar reads (`@nessie/schemas`).
+export { PersonalAssistantStateResponseSchema }
 export type PersonalAssistantStateResponse = z.infer<
   typeof PersonalAssistantStateResponseSchema
 >

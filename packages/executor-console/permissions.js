@@ -1,4 +1,3 @@
-let terminalFolder = null
 const lines = (id) => byId(id).value.split('\n').map((line) => line.trim()).filter(Boolean)
 
 const renderPermissions = (value) => {
@@ -32,14 +31,7 @@ const renderPermissions = (value) => {
   byId('command-allowlist').disabled = policy.mode === 'all'
   byId('command-availability').textContent = value.policy.operations.includes('command.run')
     ? 'Command execution is available. Permission changes take effect when the local connection restarts.'
-    : 'Command rules are saved locally. Sandboxed command execution requires a configured guest runtime; interactive programs below use the local terminal.'
-  byId('terminal-current').textContent = value.policy.codingSessions?.agents.includes('terminal')
-    ? `Interactive mode is enabled for: ${value.policy.codingSessions.rootNames.join(', ')}.`
-    : 'No interactive program configured for this team yet.'
-  terminalFolder = null
-  byId('terminal-folder').textContent = 'No folder chosen'
-  byId('terminal-command').value = ''
-  byId('terminal-arguments').value = ''
+    : 'Command rules are saved locally. Sandboxed command execution requires a configured guest runtime; interactive terminals run on this computer.'
 }
 
 byId('add-folder').onclick = () => act(async () => {
@@ -57,20 +49,6 @@ byId('command-form').onsubmit = (event) => {
   act(() => saveConfiguration({ commandPolicy: {
     mode: byId('command-mode').value, allowlist: lines('command-allowlist'), denylist: lines('command-denylist'),
   } }))
-}
-byId('choose-terminal-folder').onclick = () => act(async () => {
-  const folder = await invoke('executor_choose_folder')
-  if (folder) { terminalFolder = folder; byId('terminal-folder').textContent = folder }
-})
-byId('terminal-form').onsubmit = (event) => {
-  event.preventDefault()
-  act(async () => {
-    if (!terminalFolder) throw new Error('Choose the working folder for this interactive program.')
-    const program = byId('terminal-command').value.trim()
-    if (!program) throw new Error('Enter the installed program’s name or full executable path.')
-    const command = [program, ...lines('terminal-arguments')]
-    await saveConfiguration({ terminalProgram: { command, workspaceRoot: terminalFolder } })
-  })
 }
 
 const loadAutostart = async () => {

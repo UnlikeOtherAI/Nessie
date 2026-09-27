@@ -38,7 +38,6 @@
       <div class="section-heading"><h2>Allowed folders</h2><button id="add-folder">Add folder…</button></div>
       <p>Files outside these folders are unavailable to the executor’s file tools. File edits are prepared as drafts.</p>
       <div id="reach-folders"></div>
-      <p class="hint">Interactive programs have their own working folders, configured under Commands.</p>
     </section>
     <section id="tab-commands" hidden>
       <h2>Command permissions</h2>
@@ -57,20 +56,11 @@
         <label for="command-mode">Commands this team may run</label><select id="command-mode"><option value="all">Allow all commands</option><option value="allowlist">Only allowlisted commands</option></select>
         <label for="command-allowlist">Allowlist</label><textarea id="command-allowlist" placeholder="git *&#10;pnpm run *" rows="3"></textarea>
         <label for="command-denylist">Denylist — always blocked</label><textarea id="command-denylist" placeholder="git push *" rows="3"></textarea>
-        <p class="hint">One program and optional arguments per line. A trailing * allows further arguments. Denials take priority. These rules apply to executor commands; installed interactive programs run with your OS account’s access.</p>
+        <p class="hint">One program and optional arguments per line. A trailing * allows further arguments. Denials take priority.</p>
         <button class="primary" type="submit">Save command permissions</button>
       </form>
       <p id="command-availability" class="hint"></p>
-      <hr><h2>Interactive programs</h2>
-      <p>Run Codex, Gemini, Claude, or another terminal program installed and signed in on this computer.</p>
-      <p id="terminal-current" class="hint"></p>
-      <form id="terminal-form">
-        <label for="terminal-command">Program</label><input id="terminal-command" placeholder="claude, codex, gemini, or the executable’s full path" required>
-        <label for="terminal-arguments">Arguments (optional, one per line)</label><textarea id="terminal-arguments" rows="2"></textarea>
-        <div class="row"><button id="choose-terminal-folder" type="button">Choose working folder…</button><span id="terminal-folder" class="path">No folder chosen</span></div>
-        <p class="hint">Choose a separate folder from the draft folders above. Interactive programs can edit this folder directly. macOS and Linux require tmux on PATH.</p>
-        <button class="primary" type="submit">Save interactive program</button>
-      </form>
+      <p class="hint">These rules also decide which programs this team’s agents may start in an interactive terminal on this computer — a shell, Claude, Codex, Gemini or any other installed program. A terminal program runs with your OS account’s access, and the rules do not limit what it runs from there. macOS and Linux need tmux on PATH.</p>
     </section>
     <section id="tab-settings" hidden>
       <h2>Start at login</h2><label class="toggle"><input type="checkbox" id="autostart"> Open Nessie Executor when I log in</label>

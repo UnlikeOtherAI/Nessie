@@ -4,7 +4,7 @@ import { dirname, isAbsolute, join } from 'node:path'
 
 import { canonicalExecutorJson, executorWorkspaceFolderNameIsLegal } from '@nessie/schemas'
 
-import { CODING_AGENT_NAMES, type CodingAgentName } from './types.js'
+import { STRUCTURED_CODING_AGENT_NAMES, type CodingAgentName } from './types.js'
 
 /**
  * The owner's host-local coding-sessions configuration: which coding agents
@@ -40,6 +40,12 @@ export type CodingAgentConfig = {
 export type CodingSessionsConfig = {
   existingSessions?: true
   roots: { name: string; path: string }[]
+  /**
+   * `terminal` appears only in a file an older build wrote, when a terminal
+   * ran one configured program. It is read so that file keeps its reviewed
+   * digest, is never used, and the daemon removes it when it starts
+   * (`local-session-bridge.ts`).
+   */
   agents: Partial<Record<CodingAgentName, CodingAgentConfig>>
   agentEnv: { inheritUserSession: boolean; pass: string[]; set: Record<string, string> }
   maxLiveSessionsPerOwner: number
@@ -219,8 +225,20 @@ const rootList = (value: unknown, allowEmpty = false): CodingSessionsConfig['roo
   return roots
 }
 
-/** Validates the file's shape and fills every default, so the digest covers what actually runs. */
-export const normalizeCodingSessionsConfig = (input: unknown): CodingSessionsConfig => {
+/** The agents a session may start: the configured Claude Code and Codex, and the built-in terminal. */
+export const offeredCodingAgents = (config: CodingSessionsConfig): CodingAgentName[] => [
+  ...STRUCTURED_CODING_AGENT_NAMES.filter((name) => config.agents[name] !== undefined), 'terminal',
+]
+
+/**
+ * Validates the file's shape and fills every default, so the digest covers
+ * what actually runs. `legacyTerminal` reads a file an older build wrote with
+ * a configured terminal program, keeping its digest; a new configuration may
+ * not name one, because a terminal starts the program the agent names.
+ */
+export const normalizeCodingSessionsConfig = (
+  input: unknown, options: { legacyTerminal?: boolean } = {},
+): CodingSessionsConfig => {
   if (!record(input)) return refuse('The coding-sessions configuration must be a JSON object.')
   onlyKeys(input, ['codingSessions'], 'The configuration')
   const value = input.codingSessions
@@ -233,16 +251,23 @@ export const normalizeCodingSessionsConfig = (input: unknown): CodingSessionsCon
   if (value.closeOnDaemonShutdown !== undefined && typeof value.closeOnDaemonShutdown !== 'boolean') {
     refuse('codingSessions.closeOnDaemonShutdown must be true or false.')
   }
-  if (!record(value.agents)) return refuse('codingSessions.agents names at least one coding agent.')
-  onlyKeys(value.agents, CODING_AGENT_NAMES, 'codingSessions.agents')
+  if (!record(value.agents)) return refuse('codingSessions.agents must be an object; {} offers only terminal sessions.')
+  if (value.agents.terminal !== undefined && !options.legacyTerminal) {
+    refuse('codingSessions.agents.terminal is built in: a terminal session starts the program the agent names, '
+      + 'when this computer\'s command rules permit it. Remove it.')
+  }
+  const names: readonly CodingAgentName[] = options.legacyTerminal
+    ? [...STRUCTURED_CODING_AGENT_NAMES, 'terminal'] : STRUCTURED_CODING_AGENT_NAMES
+  onlyKeys(value.agents, names, 'codingSessions.agents')
   const agents: CodingSessionsConfig['agents'] = {}
-  for (const name of CODING_AGENT_NAMES) {
+  for (const name of names) {
     if (value.agents[name] !== undefined) agents[name] = agentConfig(name, value.agents[name])
   }
-  if (Object.keys(agents).length === 0 && value.existingSessions !== true) refuse('codingSessions.agents names at least one coding agent.')
+  const structured = STRUCTURED_CODING_AGENT_NAMES.some((name) => agents[name] !== undefined)
   const maxBudgetUsd = boundedNumber(value.maxBudgetUsd, 'codingSessions.maxBudgetUsd', undefined, { min: 0, max: 1_000 })
   return {
-    roots: rootList(value.roots, value.existingSessions === true),
+    // Claude Code and Codex work in a named root; a terminal starts in any folder.
+    roots: rootList(value.roots, value.existingSessions === true || !structured),
     ...(value.existingSessions === true ? { existingSessions: true as const } : {}),
     agents,
     agentEnv: agentEnvironment(value.agentEnv),
@@ -259,10 +284,13 @@ export const normalizeCodingSessionsConfig = (input: unknown): CodingSessionsCon
 /** The canonical text a reviewed descriptor's `configDigest` is computed over. */
 export const canonicalCodingSessionsConfig = (config: CodingSessionsConfig): string => canonicalExecutorJson(config)
 
-/** Convert runtime defaults back to the closed, provider-specific configuration input. */
+/**
+ * Convert runtime defaults back to the closed, provider-specific configuration
+ * input — without an older build's terminal program, which is not input any more.
+ */
 export const codingSessionsConfigInput = (config: CodingSessionsConfig): unknown => ({
   ...config,
-  agents: Object.fromEntries(Object.entries(config.agents).map(([name, agent]) => [name, {
+  agents: Object.fromEntries(Object.entries(config.agents).filter(([name]) => name !== 'terminal').map(([name, agent]) => [name, {
     command: agent.command,
     args: agent.args,
     ...(name === 'claude' ? {
@@ -270,7 +298,7 @@ export const codingSessionsConfigInput = (config: CodingSessionsConfig): unknown
       allowedTools: agent.allowedTools,
       disallowedTools: agent.disallowedTools,
     } : {}),
-    ...(name !== 'terminal' && agent.model !== undefined ? { model: agent.model } : {}),
+    ...(agent.model !== undefined ? { model: agent.model } : {}),
   }])),
 })
 
@@ -302,7 +330,7 @@ export const loadCodingSessionsConfig = async (configPath: string): Promise<Load
   } catch {
     return refuse('The coding-sessions configuration is not valid JSON.')
   }
-  const config = normalizeCodingSessionsConfig(parsed)
+  const config = normalizeCodingSessionsConfig(parsed, { legacyTerminal: true })
   return {
     config,
     configPath,

@@ -39,7 +39,7 @@
     "copyright": "Copyright (c) 2026 UnlikeOtherAI",
     "category": "Productivity",
     "shortDescription": "Pair teams and manage this computer's executor permissions.",
-    "longDescription": "Runs paired team connections under your account and manages their local folders, commands and interactive programs.",
+    "longDescription": "Runs paired team connections under your account and manages their local folders and command permissions.",
     "icon": [
       "icons/32x32.png",
       "icons/icon.ico"

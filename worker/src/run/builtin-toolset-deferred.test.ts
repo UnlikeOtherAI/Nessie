@@ -86,6 +86,8 @@ test('the fixed hot set is fully specified and every other builtin uses its cura
     'web_fetch',
     'team_search',
     'message_search',
+    'message_history',
+    'history_lookup',
     'people_search',
     'channel_find',
     'nessie_link',

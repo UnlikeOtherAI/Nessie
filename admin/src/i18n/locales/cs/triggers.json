@@ -271,6 +271,7 @@
   "editor": {
     "editDescription": "Nastavení: {{type}}",
     "createDescription": "Vyberte, co probudí agenta nebo pracovní postup a jak se má spustit.",
+    "createDescriptionFor": "Vyberte, kdy se {{name}} probudí a jak má běžet.",
     "editTitle": "Upravit trigger",
     "createTitle": "Vytvořit trigger",
     "description": "Popis",
@@ -598,10 +599,10 @@
         "bind_failed": "Spuštění bez počítače: počítač se tentokrát nepodařilo kontaktovat."
       },
       "sessionSkip": {
-        "waiting_for_input": "Tah relace kódování skončil, ale agent už úkol přečetl, relace se ukončila či opustila úkol, nebo práce nebyla aktivní.",
-        "interrupted": "Relace kódování byla přerušena, ale už se ukončila či opustila úkol, nebo práce nebyla aktivní.",
-        "failed": "Relace kódování selhala, ale už se ukončila či opustila úkol, nebo práce nebyla aktivní.",
-        "closed": "Relace kódování se ukončila, sama ji zavřela, práce přešla na jiný počítač nebo nebyla aktivní."
+        "waiting_for_input": "Tah relace kódování skončil, ale agent ho už přečetl, relace se mezitím ukončila či opustila úkol, nebo práce nebyla aktivní, takže agent nebyl probuzen.",
+        "interrupted": "Relace kódování byla přerušena, ale mezitím se už ukončila či opustila úkol, nebo práce nebyla aktivní, takže agent nebyl probuzen.",
+        "failed": "Relace kódování selhala, ale mezitím se už ukončila či opustila úkol, nebo práce nebyla aktivní, takže agent nebyl probuzen.",
+        "closed": "Relace kódování se ukončila, ale agent ji zavřel sám, práce přešla na jiný počítač, nebo nebyla aktivní, takže agent nebyl probuzen."
       },
       "pickup": "Práce na úkolu byla zahájena.",
       "reentryWake": "Úkol se vrátil do počátečního sloupce a jeho práce byla obnovena.",
@@ -618,20 +619,20 @@
         "waiting_machine": "čeká na počítač",
         "done": "dokončeno",
         "cancelled": "zrušeno",
-        "failed": "selhalo"
+        "failed": "zastaveno"
       },
       "reason": {
         "queued_no_free_machine": "není volný počítač",
         "queued_machines_offline": "všechny počítače jsou offline",
-        "queued_daily_limit": "byl dosažen denní limit spuštění",
+        "queued_daily_limit": "dnešní limit útraty je vyčerpán, do 00:00 UTC",
         "machine_access_not_set_up": "přístup k počítači není nastaven",
         "machine_access_suspended": "přístup k počítači je pozastaven",
         "machine_access_ended": "přístup k počítači skončil",
         "machine_offline": "počítač je offline",
-        "limit_wakes": "byl dosažen limit probuzení",
+        "limit_wakes": "povolená probuzení byla vyčerpána",
         "limit_hours": "povolené hodiny byly vyčerpány",
         "limit_cost": "rozpočet byl vyčerpán",
-        "limit_daily": "byl dosažen denní limit",
+        "limit_daily": "spouštěč dnes zahájil maximální povolený počet ticketů",
         "left_flow": "ticket opustil pracovní postup",
         "merged": "ticket byl sloučen",
         "mover_lost_access": "osoba, která ticket přesunula, ztratila přístup",
@@ -645,6 +646,7 @@
       "queueReason": "Ve frontě: {{reason}}.",
       "queuedForMachine": "Čeká ve frontě na počítač.",
       "since": " od {{time}}",
+      "endedAt": " · {{time}}",
       "machineOffline": "Pozastaveno: počítač je offline{{since}}. Práce bude pokračovat po opětovném připojení.",
       "machineAccessNotSetUp": "Čeká se na přístup k počítači: jeho vlastník jej zatím nenastavil.",
       "machineAccessSuspended": "Čeká se na přístup k počítači: je pozastaven, dokud jej jeho vlastník znovu nepotvrdí.",
@@ -783,7 +785,7 @@
       "ticketWork": "Probudil práci na úkolu ke kontrole {{versions}}{{saves}}.",
       "agentReview": "Probudil agenta ke kontrole {{versions}}{{saves}} ve vlákně dokumentu.",
       "skipped": {
-        "agent_edits_only": "Dokument uložili pouze agenti, proto nebyl nikdo probuzen.",
+        "agent_edits_only": "Dokument uložili pouze agenti — sám agent, jiný recenzent nebo jiný agent, dokud se uložení jiných agentů nezapočítávají — proto nebyl nikdo probuzen.",
         "out_of_scope": "Dokument před koncem doby klidu opustil sledovaný rozsah, proto nebyl nikdo probuzen.",
         "page_gone": "Dokument byl před koncem doby klidu smazán, proto nebyl nikdo probuzen.",
         "access_lost": "Agent ztratil přístup k prostoru nebo je prostor pro kanál příliš úzký, proto byl spouštěč pozastaven.",
@@ -820,6 +822,8 @@
       "visibility": "mohou číst pouze {{audience}}"
     },
     "visibility": {
+      "team": "členové týmu",
+      "channel": "členové kanálu",
       "owner": "vlastník",
       "project": "členové projektu",
       "organization": "členové organizace",

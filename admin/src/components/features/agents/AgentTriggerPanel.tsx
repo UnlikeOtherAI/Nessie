@@ -39,6 +39,11 @@ import { agentDisplayName } from './agent-display-name'
 type AgentTriggerPanelProps = {
   agent: AgentRecord
   /**
+   * The conversation this panel sits in, if any: a new trigger posts there
+   * unless the person picks another of the agent's channels.
+   */
+  channelId?: string
+  /**
    * What this surface calls the list. The agent page's Schedule tab and a
    * conversation's Triggers tab both render this one panel; the prop exists so
    * a surface with different words does not fork it.
@@ -167,15 +172,15 @@ const TriggerRow = ({
  * one panel; the full trigger page stays one link away for its deliveries and
  * machine access.
  *
- * Creating and editing open the editor here, over the panel, already pointed at
- * this agent — the same way a board column or a document folder opens it — on
- * a draft of its own, so the Automations page's unsent create is never
- * replaced by one begun here.
+ * Creating and editing open the editor here, over the panel, locked to this
+ * agent — the agent is where the person came from, so the editor offers no
+ * other — on a draft of its own, so the Automations page's unsent create is
+ * never replaced by one begun here.
  *
  * The trigger routes are an organisation owner's (reads included), so anybody
  * else is told who manages them rather than shown an empty list.
  */
-export const AgentTriggerPanel = ({ agent, title }: AgentTriggerPanelProps) => {
+export const AgentTriggerPanel = ({ agent, channelId, title }: AgentTriggerPanelProps) => {
   const { t } = useTranslation('agents')
   const displayName = agentDisplayName(agent, t)
   const panelTitle = title ?? t('triggers.title')
@@ -279,8 +284,9 @@ export const AgentTriggerPanel = ({ agent, title }: AgentTriggerPanelProps) => {
       <TriggerEditorDialog
         agents={registry.agents}
         channels={registry.channels}
-        defaultTarget={{ agentId: agent.id, targetKind: 'agent' }}
+        defaultTarget={{ agentId: agent.id, targetChannelId: channelId, targetKind: 'agent' }}
         draftId={`agent:${agent.id}`}
+        lockTarget
         onClose={() => setEditor(null)}
         onSaved={() => setEditor(null)}
         open={editor !== null}

@@ -36,6 +36,10 @@ export type NativeChromeThemeMessage = {
   headerSurface: string
   headerText: string
   inactive: string
+  /** The navigation list under the creation control; see `readNativeListPalette`. */
+  listSurface?: string
+  listText?: string
+  listTextMuted?: string
   onAccent: string
   scheme: string
   surface: string
@@ -69,6 +73,40 @@ export const readNativeChromeTheme = (
   }
   return fromPage ? { ...message, chromeSource: 'page' } : message
 }
+
+/**
+ * The list the native creation control floats over: the channels list on a
+ * phone's Channels root, and the pinned channels column on an iPad.
+ */
+export const NATIVE_LIST_SURFACE_SELECTOR = '.admin-sidebar-nav'
+
+/**
+ * Asks the chrome publisher to read the list again: the list can mount after
+ * the palette was last posted (a tab change on a phone), and nothing the
+ * publisher observes changes when it does.
+ */
+export const NATIVE_LIST_SURFACE_EVENT = 'nessie:native-list-surface'
+
+type NativeListPalette = Required<Pick<NativeChromeThemeMessage, 'listSurface' | 'listText' | 'listTextMuted'>>
+
+/**
+ * The colours of that list, read off the list itself rather than the chrome
+ * probe, because the list is not always painted from the chrome palette: on a
+ * phone in focus mode it is the paper work surface while the chrome stays
+ * charcoal. The creation sheet is glass laid over the list, so it is tinted
+ * with the list's own colour and writes in the list's own text colours. Null
+ * when the list is not on the page or has no background of its own.
+ */
+export const readNativeListPalette = (
+  list: PaletteStyle & { backgroundColor: string },
+): NativeListPalette | null =>
+  isTransparentColour(list.backgroundColor)
+    ? null
+    : {
+        listSurface: list.backgroundColor,
+        listText: token(list, '--tx'),
+        listTextMuted: token(list, '--tx2'),
+      }
 
 export const isIosPhoneShell = (info: NativeShellInfo | null): boolean =>
   info?.platform === 'ios' && (info.formFactor === 'phone' || info.formFactor === 'large-phone-landscape')

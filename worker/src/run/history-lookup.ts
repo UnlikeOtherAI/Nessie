@@ -1,0 +1,173 @@
+import {
+  HISTORY_LOOKUP_TOOL_ID,
+  MESSAGE_HISTORY_TOOL_ID,
+  type BuiltinToolDefinition,
+  type InvocationRecord,
+  type ProviderMessage,
+  type ToolSchemaDescriptor,
+} from '@nessie/runtime'
+
+import { runAgenticLoop } from './agentic-loop.js'
+import type { DelegateRunner } from './delegate.js'
+import { HISTORY_LOOKUP_BUDGET } from './run-budget.js'
+import { summarizeToolInput } from './tool-util.js'
+import type { AgenticToolResult } from './tools.js'
+import type { ToolActorContext, ToolAuthorizationDecision } from './execute/tool-authorization.js'
+import { AGENT_SECRET_SAFETY_INSTRUCTION } from './execute/prompt.js'
+import { coverProviderInputComponent } from './execute/provenanced-provider-input.js'
+
+/** Everything the sub-agent may call. It reads messages and nothing else. */
+export const HISTORY_LOOKUP_TOOL_IDS = [MESSAGE_HISTORY_TOOL_ID, 'message_search'] as const
+
+const HISTORY_LOOKUP_SYSTEM_PROMPT = `You are a focused sub-agent. Another agent sent you to read one conversation's history and answer one question about it.
+
+Rules:
+- Read with message_history. Pass the returned nextBefore as before to go further back, until you can answer or the history ends.
+- Use message_search only to check whether one specific phrase was said.
+- Answer only from what the messages say. Quote exact wording when the question is about what was said.
+- Keep the answer short. Link each message you rely on, using its link value.
+- If the history does not contain the answer, say so plainly.
+- Do not ask questions. Stop when you have the answer.
+- ${AGENT_SECRET_SAFETY_INSTRUCTION}`
+
+export type HistoryLookupContext = {
+  /** The same pre-dispatch gate the main loop runs, for the nested tool name. */
+  authorizeSubAgentTool: (
+    toolName: string,
+    args: Record<string, unknown>,
+  ) => Promise<ToolAuthorizationDecision>
+  /** The conversation this lookup is bound to. */
+  channelId: string
+  /** The read tools this run resolved; a tool the run may not call is never offered. */
+  definitions: readonly BuiltinToolDefinition[]
+  executeBuiltinTool: (
+    toolName: string,
+    args: Record<string, unknown>,
+    toolCallId: string,
+    toolActorContext: ToolActorContext,
+  ) => Promise<AgenticToolResult>
+  runInference: DelegateRunner
+}
+
+export type HistoryLookupResult = AgenticToolResult & { invocations: InvocationRecord[] }
+
+/**
+ * The schema the sub-agent sees has no `channelId`: the lookup is bound to one
+ * conversation, and the runner sets it on every call. A search that left the
+ * channel out once read its owner's private conversation and stamped a public
+ * post with it; here the argument is not the model's to leave out.
+ */
+const boundDescriptor = (definition: BuiltinToolDefinition): ToolSchemaDescriptor => {
+  const parameters = definition.parameters as {
+    properties?: Record<string, unknown>
+    required?: string[]
+  }
+  const properties = Object.fromEntries(
+    Object.entries(parameters.properties ?? {}).filter(([name]) => name !== 'channelId'),
+  )
+  return {
+    toolName: definition.id,
+    description: definition.description,
+    inputSchema: {
+      ...parameters,
+      properties,
+      required: (parameters.required ?? []).filter((name) => name !== 'channelId'),
+    },
+  }
+}
+
+const failure = (inputSummary: string, output: string): HistoryLookupResult => ({
+  inputSummary,
+  invocations: [],
+  output,
+  success: false,
+})
+
+export const runHistoryLookup = async (
+  args: Record<string, unknown>,
+  ctx: HistoryLookupContext,
+): Promise<HistoryLookupResult> => {
+  const question = typeof args['question'] === 'string' ? args['question'].trim() : ''
+  const inputSummary = summarizeToolInput({ question: question.slice(0, 160) })
+  if (!question) {
+    return failure(inputSummary, `${HISTORY_LOOKUP_TOOL_ID} failed: "question" is required.`)
+  }
+
+  const allowed = new Set<string>(HISTORY_LOOKUP_TOOL_IDS)
+  const tools = ctx.definitions.filter((definition) => allowed.has(definition.id)).map(boundDescriptor)
+  if (!tools.some((tool) => tool.toolName === MESSAGE_HISTORY_TOOL_ID)) {
+    return failure(
+      inputSummary,
+      `${HISTORY_LOOKUP_TOOL_ID} failed: this agent may not read message history.`,
+    )
+  }
+  const offered = new Set(tools.map((tool) => tool.toolName))
+
+  const initialMessages: ProviderMessage[] = [
+    coverProviderInputComponent(
+      { role: 'system', content: HISTORY_LOOKUP_SYSTEM_PROMPT },
+      'prompt_system',
+    ),
+    coverProviderInputComponent(
+      { role: 'user', content: `Question:\n${question}` },
+      'loop_instruction',
+    ),
+  ]
+
+  const loopResult = await runAgenticLoop({
+    budget: HISTORY_LOOKUP_BUDGET,
+    callbacks: {
+      onIterationStart: async () => undefined,
+      onToolCallStart: async () => undefined,
+      onToolCallEnd: async () => undefined,
+      onTextDelta: async () => undefined,
+      onBudgetExhausted: async () => undefined,
+    },
+    executeTool: async (toolName, toolArgs, toolCallId) => {
+      if (!offered.has(toolName)) {
+        return {
+          inputSummary: summarizeToolInput(toolArgs),
+          output: `Sub-agent attempted to call a tool not in its toolset: ${toolName}`,
+          success: false,
+        }
+      }
+      const boundArgs = { ...toolArgs, channelId: ctx.channelId }
+      const authorization = await ctx.authorizeSubAgentTool(toolName, boundArgs)
+      if (authorization.decision !== 'allow') {
+        return authorization.decision === 'deny'
+          ? authorization.result
+          : {
+            inputSummary: summarizeToolInput(boundArgs),
+            output: 'This nested tool call requires approval from the main run.',
+            success: false,
+          }
+      }
+      return ctx.executeBuiltinTool(toolName, boundArgs, toolCallId, authorization.toolActorContext)
+    },
+    initialMessages,
+    runInference: (messages, captured) =>
+      ctx.runInference(
+        messages,
+        tools,
+        captured && {
+          toolResults: captured.toolResults.map((toolResult) => ({
+            output: toolResult.output,
+            success: toolResult.success,
+            toolName: toolResult.toolName ?? '',
+          })),
+        },
+      ),
+    tools,
+  })
+
+  const finalText = loopResult.finalText.trim()
+  return {
+    inputSummary,
+    invocations: loopResult.invocations,
+    output: finalText.length > 0
+      ? finalText
+      : `${HISTORY_LOOKUP_TOOL_ID} exhausted its budget (${loopResult.exhaustedBudget ?? 'unknown'}) `
+        + 'without an answer. Read the history yourself with message_history.',
+    success: !loopResult.exhaustedBudget && finalText.length > 0,
+  }
+}

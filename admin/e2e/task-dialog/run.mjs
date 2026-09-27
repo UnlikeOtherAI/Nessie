@@ -75,6 +75,8 @@ const uploads = { hold: false, count: 0 }
 
 const PROJECT = '10000000-0000-4000-8000-000000000002'
 const BOARD = '10000000-0000-4000-8000-000000000003'
+const OTHER_BOARD = '10000000-0000-4000-8000-000000000008'
+const OTHER_PROJECT = '10000000-0000-4000-8000-000000000009'
 const PERSON = '20000000-0000-4000-8000-000000000001'
 const IMAGE_ID = '40000000-0000-4000-8000-000000000001'
 const REMOVED_ID = '40000000-0000-4000-8000-000000000005'
@@ -237,7 +239,7 @@ const assertDetails = async (page) => {
   assert.equal(await attachments.locator('li[data-attachment-id]').count(), 4)
   await attachments.getByText('in description').waitFor()
   await attachments.getByText('Checkout redesign — Figma').waitFor()
-  await attachments.getByText("Couldn't copy from Linear").waitFor()
+  await attachments.getByText('Could not copy from Linear').waitFor()
   assert.equal(await attachments.getByRole('link', { name: 'Open in Linear ↗' }).count(), 1)
   await assertRemovedRow(attachments, { byName: 'Jana Nováková', reason: '“Superseded by v2”' })
   // The header counts live rows, then the removed ones.
@@ -397,7 +399,7 @@ try {
   {
     const page = await open(desktop, 'scenario=mirrored-readonly')
     const dialog = page.getByRole('dialog', { name: 'Task details' })
-    await dialog.getByText(/Linear owns its status, assignee and\s+title here/).waitFor()
+    await dialog.getByText(/Linear owns this task’s status, assignee,? and\s+title/).waitFor()
     const field = dialog.locator('.admin-token-input').first()
     await field.getByText('Bug', { exact: true }).waitFor()
     assert.equal(await field.getByRole('button', { name: 'Remove Bug' }).count(), 0, 'a source-owned pill is locked')
@@ -441,6 +443,101 @@ try {
     await page.close()
   }
 
+  // 31–33 — the Create menu's Ticket: no project given, so the dialog asks
+  // where the ticket goes, offers that board's labels, and remembers the
+  // choice on this device for the next ticket.
+  {
+    const stored = `nessie.ticketDestination.${me.context.organizationId}.${PERSON}`
+    const labelOptions = async (page, dialog) => {
+      await dialog.getByRole('combobox', { name: 'Labels' }).focus()
+      const list = page.getByRole('listbox', { name: 'Labels' })
+      await list.waitFor()
+      const names = await list.getByRole('option').allInnerTexts()
+      await page.keyboard.press('Escape')
+      await list.waitFor({ state: 'hidden' })
+      return names
+    }
+    const page = await open(desktop, 'scenario=ticket')
+    const dialog = page.getByRole('dialog', { name: 'New task' })
+    const project = dialog.getByRole('combobox', { name: 'Project' })
+    const boardField = dialog.getByRole('combobox', { name: 'Board' })
+    await boardField.waitFor()
+    assert.equal(await project.inputValue(), PROJECT, 'the first project is offered')
+    assert.deepEqual(await project.locator('option').allInnerTexts(), ['Checkout', 'Research lab'])
+    assert.deepEqual(await boardField.locator('option').allInnerTexts(), ['Engineering', 'Research'])
+    assert.equal(await boardField.inputValue(), BOARD, "the project's default board is offered first")
+    assert.equal((await labelOptions(page, dialog)).length, 7, "the default board's labels")
+    await settled(page)
+    await page.screenshot({ path: shot('31-ticket-destination.png') })
+
+    await boardField.selectOption(OTHER_BOARD)
+    assert.deepEqual(
+      (await labelOptions(page, dialog)).map((name) => name.trim()),
+      ['Research', 'Interview'],
+      "the chosen board's labels, and only those",
+    )
+    assert.deepEqual(
+      JSON.parse(await page.evaluate((key) => localStorage.getItem(key), stored)),
+      { boardId: OTHER_BOARD, projectId: PROJECT },
+      'the choice is kept for the next ticket',
+    )
+    await dialog.getByRole('textbox', { name: 'Title' }).fill('Interview three checkout users')
+    await dialog.getByRole('button', { name: 'Create task' }).click()
+    await page.waitForFunction(() => window.taskDialogCreated)
+    const created = (await calls(page)).find((call) => call.method === 'POST' && call.path === '/api/tasks')
+    assert.equal(created?.body?.projectId, PROJECT)
+    assert.equal(created?.body?.boardId, OTHER_BOARD, 'the ticket lands on the board the dialog showed')
+    await page.close()
+
+    // The next ticket starts where the last one went.
+    const again = await open(desktop, 'scenario=ticket&keep=1')
+    const next = again.getByRole('dialog', { name: 'New task' })
+    const nextBoard = next.getByRole('combobox', { name: 'Board' })
+    await nextBoard.waitFor()
+    // The session restores before the stored choice can be read as this person's.
+    await again.waitForFunction(
+      (board) => [...document.querySelectorAll('[role="dialog"] select')].some((node) => node.value === board),
+      OTHER_BOARD,
+    )
+    assert.equal(await next.getByRole('combobox', { name: 'Project' }).inputValue(), PROJECT)
+    assert.equal(await nextBoard.inputValue(), OTHER_BOARD, 'the remembered board is preselected')
+    assert.equal(await next.getByRole('textbox', { name: 'Title' }).inputValue(), '', 'the sent ticket left no draft')
+    await settled(again)
+    await again.screenshot({ path: shot('32-ticket-remembered.png') })
+
+    // A project with one board names no board decision.
+    await next.getByRole('combobox', { name: 'Project' }).selectOption(OTHER_PROJECT)
+    await nextBoard.waitFor({ state: 'detached' })
+    assert.deepEqual(
+      JSON.parse(await again.evaluate((key) => localStorage.getItem(key), stored)),
+      { boardId: null, projectId: OTHER_PROJECT },
+      "a new project starts on its own default board",
+    )
+    await settled(again)
+    await again.screenshot({ path: shot('33-ticket-single-board.png') })
+    await again.close()
+  }
+
+  // 34 — Ticket on a phone: where it goes, first in the meta group.
+  {
+    const phoneTicket = await browser.newContext({
+      hasTouch: true, isMobile: true, viewport: { height: 812, width: 375 },
+    })
+    await routeBytes(phoneTicket)
+    const page = await open(phoneTicket, 'scenario=ticket')
+    const dialog = page.getByRole('dialog', { name: 'New task' })
+    await dialog.getByRole('combobox', { name: 'Board' }).waitFor()
+    const destination = await box(dialog.getByRole('combobox', { name: 'Project' }))
+    const priority = await box(dialog.locator('.task-dialog-meta').getByText('Priority', { exact: true }))
+    assert.ok(destination.y < priority.y, 'project and board come before the fields that depend on them')
+    const scroll = await page.evaluate(() => document.documentElement.scrollWidth)
+    assert.ok(scroll <= 375, `no sideways scroll on a phone (${scroll})`)
+    await dialog.getByRole('combobox', { name: 'Project' }).scrollIntoViewIfNeeded()
+    await settled(page)
+    await page.screenshot({ path: shot('34-phone-ticket.png') })
+    await phoneTicket.close()
+  }
+
   // 12, 13 — removing a file asks why, and the row stays, saying so.
   {
     const page = await open(desktop, 'scenario=details')
@@ -448,8 +545,8 @@ try {
     const attachments = dialog.getByTestId('task-attachments')
     await attachments.getByRole('button', { name: 'Remove profile.png' }).click()
     const confirm = page.getByRole('dialog', { name: 'Remove “profile.png”?' })
-    await confirm.getByText('It stays on the ticket, marked as removed by you, and can still be downloaded.').waitFor()
-    await confirm.getByText('It is shown in the description and keeps rendering there.').waitFor()
+    await confirm.getByText('The file stays on the ticket, marked as removed by you, and can still be downloaded.').waitFor()
+    await confirm.getByText('It is shown in the description and continues to appear there.').waitFor()
     await confirm.getByText('Optional — why it is being removed').waitFor()
     const reasonBox = confirm.getByRole('textbox', { name: 'Reason' })
     assert.ok(await reasonBox.evaluate((node) => node === document.activeElement), 'the reason has focus')
@@ -515,7 +612,7 @@ try {
     await page.getByRole('button', { name: 'Cancel' }).click()
     // A source-owned label: the name is locked, the colour is not.
     assert.equal(await page.getByRole('button', { name: 'Rename Bug' }).count(), 0)
-    await page.getByText('Linear owns the name; colour is yours.').first().waitFor()
+    await page.getByText('Linear owns the name; colour is yours').first().waitFor()
     assert.ok(await page.getByRole('button', { name: /Colour of Bug/ }).isEnabled())
     await page.getByRole('button', { name: 'Rename Performance' }).click()
     const nameInput = page.getByRole('textbox', { name: 'Name of Performance' })
@@ -556,7 +653,7 @@ try {
   // nothing said on the ticket, and the card's avatar with its state dot.
   {
     const CHIP_STATES = [
-      ['active', 'active', /^Perf agent · working · started /, /Last woken .+: a comment · wake 3 of 30/, true],
+      ['active', 'active', /^Perf agent · working · started /, /Last woken .+: a comment · 3 of 30 wakes/, true],
       ['nolink', 'active', /^Perf agent · working · started /, /Last woken .+: a comment/, false],
       ['parked', 'parked', /^Perf agent · parked · /, /Parked while the ticket is in review\./, true],
       // The ticket sits in a start-work column; the chip must not say moving it back resumes it.
@@ -564,7 +661,7 @@ try {
         /Moved back by an agent, so work did not resume\. A person who can edit the board can resume it\./, true],
       ['stopped', 'failed', /^Perf agent · stopped · /,
         /Stopped: 30 wakes used\. Move the ticket out of and back into a start-work column to continue\./, true],
-      ['done', 'done', /^Perf agent · done · /, /The ticket left the flow/, true],
+      ['done', 'done', /^Perf agent · finished · /, /The ticket left the flow/, true],
     ]
     for (const [state, status, headline, line, linked] of CHIP_STATES) {
       const page = await open(desktop, `scenario=details&work=${state}`)
@@ -732,7 +829,7 @@ try {
       const { chip, page } = await chipOf('scenario=details&work=reminder')
       const reminder = chip.getByTestId('ticket-work-reminder')
       assert.match(await reminder.innerText(), /^Checking back at \S.* — waiting for CI\s*Cancel$/)
-      assert.match(await chip.innerText(), /Last woken .+: nothing else was scheduled · wake 3 of 30/)
+      assert.match(await chip.innerText(), /Last woken .+: nothing else was scheduled · 3 of 30 wakes/)
       const cancel = reminder.getByRole('button', { name: 'Cancel' })
       const target = await box(cancel)
       assert.ok(target.x + target.width <= width, 'Cancel is on screen')
@@ -787,8 +884,8 @@ try {
   const OFFLINE_SINCE = String.raw`(?:\d{1,2} \p{L}+\.? |\p{L}+\.? \d{1,2},? )?\d{1,2}:\d{2}(?:\s?[AP]M)?`
   const MACHINE_CHIP_STATES = [
     ['queued', '20-work-queued', 'queued', /^Perf agent · queued · started /,
-      'Queued: position 2 — every machine is busy.',
-      / · Perf agent queued the work: every machine is busy · by Ondřej Rafaj$/],
+      'Queued: position 2 — no machine is free.',
+      / · Perf agent queued the work: no machine is free · by Ondřej Rafaj$/],
     // T5: since when its machine has been away — its time, with the day when that is not today (the
     // fixture's 38 minutes ago is yesterday just after midnight), never the machine.
     ['machine-offline', '21-work-machine-offline', 'waiting_machine', /^Perf agent · waiting for a machine · /,
@@ -796,8 +893,8 @@ try {
       / · Perf agent paused the work: the machine is offline$/],
     // T5: its own machine stayed away past waitingMachineHours; it waits for another.
     ['moved-machine', '29-work-moved-machine', 'queued', /^Perf agent · queued · started /,
-      'Queued: position 1 — every machine is busy.',
-      / · Perf agent queued the work for another machine, because its machine stayed offline: every machine is busy$/],
+      'Queued: position 1 — no machine is free.',
+      / · Perf agent queued the work for another machine, because its machine stayed offline: no machine is free$/],
     ['access-not-set-up', '22-work-access-not-set-up', 'waiting_machine', /^Perf agent · waiting for a machine · /,
       'Waiting for machine access: its owner has not set it up yet.',
       / · Perf agent started work, waiting for machine access · by Ondřej Rafaj$/],
@@ -810,7 +907,7 @@ try {
     ['stopped-cost', '25-work-stopped-cost', 'failed', /^Perf agent · stopped · /,
       'Stopped: its budget is used up. Move the ticket out of and back into a start-work column to continue.',
       / · Perf agent ended the work: its budget is used up$/],
-    ['access-ended', '26-work-access-ended', 'cancelled', /^Perf agent · ended · /,
+    ['access-ended', '26-work-access-ended', 'cancelled', /^Perf agent · cancell?ed · /,
       'Ended: its machine access ended.',
       / · Perf agent ended the work: machine access ended$/],
   ]
@@ -857,7 +954,7 @@ try {
       assert.match(await chip.getByTestId('ticket-work-headline').innerText(), /^Perf agent · working · started /)
       assert.equal(
         (await chip.getByTestId('ticket-work-machine-refusal').innerText()).trim(),
-        'Ran without a machine: the machine was offline or no longer offers its coding tools.',
+        'Ran without a machine: the machine was offline or no longer offers coding tools.',
       )
       assert.equal(await chip.getByTestId('ticket-work-state').count(), 0, 'working work has no state line')
       assert.doesNotMatch(await chip.innerText(), NAMES_A_MACHINE, 'the refusal names no machine')
@@ -869,7 +966,7 @@ try {
     // coming, and its machine going offline and coming back.
     {
       const { chip, dialog, page } = await chipOf('machine-history')
-      assert.match(await chip.innerText(), /Last woken .+: the machine came back · wake 6 of 30/)
+      assert.match(await chip.innerText(), /Last woken .+: the machine came back online · 6 of 30 wakes/)
       const history = dialog.getByTestId('ticket-work-history')
       assert.match(await history.locator('summary').innerText(), /^Work history \(5\)$/)
       await history.locator('summary').click()
@@ -878,7 +975,7 @@ try {
       assert.match(rows[0], / · Perf agent resumed the work: its machine is back online$/)
       assert.match(rows[1], / · Perf agent paused the work: the machine is offline$/)
       assert.match(rows[2], / · Perf agent resumed the work$/)
-      assert.match(rows[3], / · Perf agent queued the work: every machine is busy · by Ondřej Rafaj$/)
+      assert.match(rows[3], / · Perf agent queued the work: no machine is free · by Ondřej Rafaj$/)
       assert.match(rows[4], / · Perf agent started work, queued for a machine · by Ondřej Rafaj$/)
       assert.doesNotMatch(rows.join('\n'), NAMES_A_MACHINE, 'the history names no machine')
       const section = dialog.locator('section[aria-label="Agent work on this ticket"]')
@@ -894,7 +991,7 @@ try {
       const { chip, page } = await chipOf('session-wake')
       assert.equal(await chip.getAttribute('data-work-status'), 'active')
       assert.match(await chip.getByTestId('ticket-work-headline').innerText(), /^Perf agent · working · started /)
-      assert.match(await chip.innerText(), /Last woken .+: a coding session’s turn ended · wake 7 of 30/)
+      assert.match(await chip.innerText(), /Last woken .+: a coding session’s turn ended · 7 of 30 wakes/)
       assert.equal(await chip.getByTestId('ticket-work-state').count(), 0, 'working work has no state line')
       assert.doesNotMatch(await chip.innerText(), NAMES_A_MACHINE, 'the wake names no machine')
       await settled(page)
