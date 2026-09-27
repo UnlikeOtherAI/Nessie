@@ -63,7 +63,19 @@ coding tools use that person's login. The tray still controls existing
 service-account connections over the authenticated pipe; it never copies their
 keys or changes their owner. Service connections remain independent of login.
 A connection running in another CLI/app must be stopped there before this app
-can reconfigure it. Both Windows supervisors share runtime-integrity and daemon
+can reconfigure it.
+
+On Windows the on/off switch also starts and stops the service's connections,
+over the pipe, and leaves one running in another app or CLI alone. **Remove**
+of a service connection is done by the service, which runs `unpair` as its own
+account and records the requesting Windows account in `service.log`; a removal
+that fails leaves the connection stopped. Toasts appear under "Nessie
+Executor": the tray registers that name for the person's account
+(`HKCU\Software\Classes\AppUserModelId\com.unlikeotherai.nessie.executor.tray`)
+because the MSI adds no Start-menu shortcut. Nessie Desktop is found through
+its `nessie://` handler, per-user first and then machine-wide, and only a
+quoted, absolute `nessie-desktop.exe` counts; if it is found but cannot start,
+the browser opens instead and the tray logs why. Both Windows supervisors share runtime-integrity and daemon
 lease verification in `executor/windows-common`.
 
 ## Folder and command rules
