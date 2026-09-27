@@ -225,7 +225,9 @@ jobs:
           context: .
           file: ${{ matrix.dockerfile }}
           push: true
-          build-args: ${{ matrix.build-args }}
+          build-args: |
+            ${{ matrix.build-args }}
+            VITE_SENTRY_DSN=${{ matrix.name == 'admin' && secrets.NESSIE_SENTRY_DSN || '' }}
           tags: ${{ steps.repo.outputs.prefix }}-${{ matrix.name }}:${{ needs.gate.outputs.sha }}
           secrets: |
             "deep_agent_read_token=${{ secrets.DEEP_AGENT_READ_TOKEN }}"

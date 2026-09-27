@@ -459,6 +459,14 @@ project for every Nessie organisation; the worker selects registered recipients
 by organisation and user. Its Firebase Android app must use
 `com.unlikeotherai.nessie`.
 
+The project is under the business Google Cloud organisation and currently uses
+a Blaze free trial ending 21 December 2026. Firebase lists FCM and Crashlytics
+as no-cost products on both Spark and Blaze, including production use. The
+project needs no paid Firebase features for this flow. Other Google Cloud
+services on Blaze can incur charges; avoid enabling them for push or crash
+reporting. The Android and iOS apps were registered on 27 September 2026;
+their local client files remain outside Git.
+
 1. In Firebase Console, add Firebase to `nessie-509313`, add its Android
    app, and download `google-services.json` to `mobile/google-services.json`.
    That file is ignored by Git because it contains a client API key. The
@@ -493,8 +501,12 @@ binary is required for existing installations to acquire Firebase registration.
 The iOS and Android shells include React Native Firebase Crashlytics. Its native
 SDK records app crashes and unhandled React Native exceptions in release builds.
 The hosted admin page runs inside a WebView, so its JavaScript exceptions are
-outside this native reporter. The app does not attach Nessie user or organisation
-identifiers to crash reports.
+outside this native reporter. The shared admin page reports sanitized JavaScript,
+promise and uncaught React faults to the separate UnlikeOtherAI Sentry
+`nessie-admin` project on iOS, Android, desktop and the browser. It sends the
+standard error class and same-origin build asset coordinates only; error text,
+stack contents, page URLs and Nessie user or organisation identifiers are not
+included. Crashlytics remains responsible for native mobile crashes.
 
 - Register the iOS app as `com.km.nessie` in the same Firebase project as the
   Android app. Keep its `GoogleService-Info.plist` at
