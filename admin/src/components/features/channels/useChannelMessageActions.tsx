@@ -101,9 +101,9 @@ export const useChannelMessageActions = (threadId?: string) => {
   const deleteConfirm: ReactNode = (
     <ConfirmDialog
       body={pendingDeleteRequiresConfirmation
-        ? 'Deleting this announcement cancels outstanding acknowledgements and reminders. This cannot be undone.'
-        : 'This cannot be undone.'}
-      confirmLabel="Delete"
+        ? t('overhaul.deleteAnnouncementConsequences')
+        : t('overhaul.cannotUndo')}
+      confirmLabel={t('overhaul.delete')}
       destructive
       onCancel={cancelDelete}
       onConfirm={performDelete}

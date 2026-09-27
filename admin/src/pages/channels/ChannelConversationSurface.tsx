@@ -47,7 +47,6 @@ import type { useExecutorRunLauncher } from './useExecutorRunLauncher'
 import type { useReplyThread } from '../../components/features/channels/useReplyThread'
 import { useResearchComposerButton } from '../../components/features/deep-water/useResearchComposerButton'
 import { ChannelPostRefusal } from '../../components/features/channels/ChannelPostRefusal'
-import { RoutineRecordingDialog } from '../../components/features/channels/RoutineRecordingDialog'
 import type { WorkThreadComposer } from '../../components/features/ticket-work/WorkThreadReadOnlyNotice'
 interface ChannelConversationSurfaceProps {
   sessionHome?: AgentSessionHomeProps | null
@@ -312,7 +311,7 @@ export const ChannelConversationSurface = ({
         && !isConversationSurface ? (
           <div className="border-b border-[color:var(--bd)] px-5 py-2 text-xs text-[color:var(--tx2)]"
             role="status">
-            Admin announcements notify everyone in this channel’s scope. These alerts are always on.
+            {t('overhaul.adminAnnouncementNote')}
           </div>
         ) : null}
 
@@ -426,7 +425,7 @@ export const ChannelConversationSurface = ({
                   className="accent-[var(--accent)]"
                   onChange={(event) => composer.setRequiresConfirmation(event.target.checked)}
                   type="checkbox" />
-                Requires confirmation
+                {t('overhaul.requiresConfirmation')}
               </label>
             ) : null}
         <ChannelComposer
@@ -477,7 +476,7 @@ export const ChannelConversationSurface = ({
         open={recordRoutineOpen}
         recording={recording ? { id: recording.id } : null}
       />
-      <DropZoneOverlay active={chatDrop.isDragging} label="Drop files to attach" />
+      <DropZoneOverlay active={chatDrop.isDragging} label={t('overhaul.dropFiles')} />
     </div>
   )
 }

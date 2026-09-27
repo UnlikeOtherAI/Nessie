@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next'
 import { useUoaBillingCapability } from '../../facades/billing/hooks';
 import { isReactNativeWebView } from '../../lib/native-shell';
 import { SidebarNavLink } from './SidebarNavLink';
@@ -15,6 +16,7 @@ import {
  * the list names where the reader is.
  */
 export const SettingsSidebarNav = ({ pathname }: { pathname: string }) => {
+  const { t } = useTranslation('shell')
   // The capability read either answers for this person or refuses (no
   // billing service, no billing subject); only an answer offers Usage.
   const billing = useUoaBillingCapability();
@@ -35,7 +37,7 @@ export const SettingsSidebarNav = ({ pathname }: { pathname: string }) => {
         <div className="sidebar-tree-section">
           <div className="admin-sec-row">
             <h2 className="admin-sec-hdr" id="settings-nav-heading" style={{ cursor: 'default' }}>
-              Your settings
+              {t('overhaul.yourSettings')}
             </h2>
           </div>
         </div>

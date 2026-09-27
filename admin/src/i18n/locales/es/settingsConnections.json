@@ -306,7 +306,14 @@
     "blocked": "Nadie puede completar un nuevo emparejamiento. Las credenciales ya emitidas siguen activas hasta que se revoquen o caduquen. Para desactivarlas, revócalas abajo.",
     "title": "Agentes emparejados",
     "empty": "Nada emparejado. Ningún miembro de esta organización ha emparejado a un agente externo.",
-    "revokeFailed": "Esa credencial no podía ser revocada. Todavía está vivo."
+    "revokeFailed": "Esa credencial no podía ser revocada. Todavía está vivo.",
+    "programsTable": "Tabla de programas",
+    "program": "Programa",
+    "status": "Estado",
+    "pairAgent": "Vincular un agente",
+    "programsSignedInAsYou": "Programas conectados como tú",
+    "pairDescription": "Claude Code, Codex y otros programas usan Nessie en tu nombre. Un programa tiene exactamente los mismos accesos que tú, nunca más, y no puede publicar documentos por su cuenta: necesita tu aprobación. Puedes retirar aquí cualquier acceso que concedas.",
+    "nothingPairedDescription": "Aún no hay nada vinculado. Ningún programa tiene una credencial de tu cuenta."
   },
   "models": {
     "catalogueFailed": "No se pudo leer el catálogo de modelos.",

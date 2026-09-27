@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { RAIL_POLL_MS, useThreadBrowserSessions } from '../../../../facades/browser-cloud/hooks'
 import type { ChatTool, ChatToolId } from '../tool-rail/chat-tools'
 
@@ -43,12 +44,13 @@ type DetailsDoorwaysProps = {
  * own tool action opens — a second doorway, never a second implementation.
  */
 export const DetailsDoorways = ({ onOpenFiles, onOpenTool, threadId, tools }: DetailsDoorwaysProps) => {
+  const { t } = useTranslation('channels')
   const sessions = useThreadBrowserSessions(tools.length > 0 ? threadId : null, {
     refetchInterval: RAIL_POLL_MS,
   })
   const browsing = (sessions.data?.sessions.length ?? 0) > 0
   return (
-    <nav aria-label="In this conversation" className="grid">
+    <nav aria-label={t('overhaul.inConversation')} className="grid">
       {tools.map((tool) => (
         <Disclosure
           detail={tool.id === 'browser' && browsing ? 'Browsing now — watch what it sees' : tool.description}
@@ -57,7 +59,7 @@ export const DetailsDoorways = ({ onOpenFiles, onOpenTool, threadId, tools }: De
           onClick={() => onOpenTool(tool.id)}
         />
       ))}
-      <Disclosure detail="Everything shared in this conversation" label="Files and links" onClick={onOpenFiles} />
+      <Disclosure detail="Everything shared in this conversation" label={t('overhaul.filesLinks')} onClick={onOpenFiles} />
     </nav>
   )
 }

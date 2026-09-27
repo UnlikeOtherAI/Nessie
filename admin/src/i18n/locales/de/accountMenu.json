@@ -43,5 +43,12 @@
       "error": "Fehler"
     }
   },
-  "languageSaveFailed": "UnlikeOtherAI konnte Ihre Spracheinstellung nicht speichern."
+  "languageSaveFailed": "UnlikeOtherAI konnte Ihre Spracheinstellung nicht speichern.",
+  "overhaul": {
+    "news": "Neuigkeiten",
+    "yourSettings": "Deine Einstellungen",
+    "sendFeedback": "Feedback senden",
+    "signOut": "Abmelden",
+    "unreadNewsArticles": "{{count}} ungelesene Neuigkeiten"
+  }
 }

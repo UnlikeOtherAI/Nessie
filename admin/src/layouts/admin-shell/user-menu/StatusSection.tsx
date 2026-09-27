@@ -25,7 +25,7 @@ export const StatusSection = ({ onClose }: { onClose: () => void }) => {
       {statuses.length === 0 ? (
         <Link className="admin-account-menu-row" onClick={onClose} to="/settings/status">
           <SquarePen aria-hidden="true" strokeWidth={2} />
-          <span>Set up a status</span>
+          <span>{t('setUpStatus')}</span>
         </Link>
       ) : (
         <div className="max-h-44 overflow-y-auto">
@@ -66,14 +66,14 @@ export const StatusSection = ({ onClose }: { onClose: () => void }) => {
           type="button"
         >
           <CircleX aria-hidden="true" strokeWidth={2} />
-          <span>Clear status</span>
+          <span>{t('clearStatus')}</span>
         </button>
       )}
 
       {statuses.length > 0 && (
         <Link className="admin-account-menu-row" onClick={onClose} to="/settings/status">
           <SquarePen aria-hidden="true" strokeWidth={2} />
-          <span>Edit statuses</span>
+          <span>{t('editStatuses')}</span>
         </Link>
       )}
     </div>

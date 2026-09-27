@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import type { ChannelRecord } from '../../../../lib/api-client'
 import { IdentityTile } from '../../../primitives/IdentityTile'
 import { channelRoomControls } from '../channel-room-controls'
@@ -61,6 +62,7 @@ export const DetailsGeneral = ({
   peopleCount,
   threadId,
 }: DetailsGeneralProps) => {
+  const { t } = useTranslation('channels')
   const room = isRoom(channel)
   // The one rule for whether a room can be changed by this reader.
   const canManage = channelRoomControls({
@@ -92,7 +94,7 @@ export const DetailsGeneral = ({
         <div className="grid gap-5 border-t border-[color:var(--sep)] pt-5">
           {!canManage ? (
             <p className="text-sm text-[color:var(--tx3)]">
-              Only members of this channel, or an organisation owner or admin, can change it.
+              {t('overhaul.channelChangePermission')}
             </p>
           ) : null}
           {/* Keyed by the room: another room is a fresh form, never this one's

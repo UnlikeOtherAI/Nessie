@@ -43,5 +43,12 @@
       "error": "Chyba"
     }
   },
-  "languageSaveFailed": "UnlikeOtherAI nemohlo uložit vaši jazykovou předvolbu."
+  "languageSaveFailed": "UnlikeOtherAI nemohlo uložit vaši jazykovou předvolbu.",
+  "overhaul": {
+    "news": "Novinky",
+    "yourSettings": "Vaše nastavení",
+    "sendFeedback": "Odeslat zpětnou vazbu",
+    "signOut": "Odhlásit se",
+    "unreadNewsArticles": "Nepřečtené novinky: {{count}}"
+  }
 }

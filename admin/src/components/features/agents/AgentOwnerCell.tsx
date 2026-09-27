@@ -42,7 +42,7 @@ export const AgentOwnerCell = ({
 
   if (!owner) {
     return (
-      <span className="text-xs text-[color:var(--tx3)]">Managed by the team</span>
+      <span className="text-xs text-[color:var(--tx3)]">{t('overhaul.managedByTeam')}</span>
     )
   }
 

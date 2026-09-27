@@ -130,9 +130,9 @@ export const ChannelMessageActions = ({
         ) : null}
         {canDelete ? (
           <SharedActionButton
-            aria-label="Delete message"
+            aria-label={t('overhaul.deleteMessage')}
             onClick={() => onConfirmDelete(messageId, requiresConfirmation)}
-            title="Delete message"
+            title={t('overhaul.deleteMessage')}
             type="button"
           >
             <Trash2 aria-hidden="true" />

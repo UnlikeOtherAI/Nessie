@@ -269,15 +269,15 @@ export const AgentDesignerForm = ({
               {t('designer.tools.protectedHelp')}{' '}
               {canManageExplicitTools ? (
                 <>
-                  Manage them in the <Link className="underline" to="/admin/advanced/tools">Tool registry</Link>.
+                  {t('overhaul.toolRegistryLead')}{' '}<Link className="underline" to="/admin/advanced/tools">{t('overhaul.toolRegistry')}</Link>.
                 </>
               ) : (
                 t('designer.tools.ownerManages')
               )}
             </p>
             <p className="text-xs text-[color:var(--tx3)]">
-              Executor operations require a separate exact executor-agent-operation grant.{' '}
-              <Link className="underline" to="/admin/computers">Manage executors and access</Link>.
+              {t('overhaul.executorGrant')}{' '}
+              <Link className="underline" to="/admin/computers">{t('overhaul.executorAccess')}</Link>.
             </p>
             <ToolPicker
               groups={toolGroups}

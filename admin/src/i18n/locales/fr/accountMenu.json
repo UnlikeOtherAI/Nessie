@@ -43,5 +43,12 @@
       "error": "Erreur"
     }
   },
-  "languageSaveFailed": "UnlikeOtherAI n’a pas pu enregistrer votre préférence de langue."
+  "languageSaveFailed": "UnlikeOtherAI n’a pas pu enregistrer votre préférence de langue.",
+  "overhaul": {
+    "news": "Actualités",
+    "yourSettings": "Vos paramètres",
+    "sendFeedback": "Envoyer un avis",
+    "signOut": "Se déconnecter",
+    "unreadNewsArticles": "{{count}} actualités non lues"
+  }
 }

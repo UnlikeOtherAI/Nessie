@@ -111,7 +111,11 @@
     "noAccess": "Tohoto agenta vidíte, ale nemáte přístup k jeho dokumentům."
   },
   "messages": {
-    "roles": { "user": "Uživatel", "assistant": "Asistent", "system": "Systém" },
+    "roles": {
+      "user": "Uživatel",
+      "assistant": "Asistent",
+      "system": "Systém"
+    },
     "empty": "Tento agent zatím nemá žádné nedávné zprávy.",
     "pageUnavailable": "Tato stránka zpráv už není dostupná. Začněte znovu od nejnovějších nebo to zkuste znovu.",
     "loading": "Načítání zpráv…",
@@ -177,7 +181,8 @@
     "loading": "Načítání nedávných selhání…",
     "loadFailed": "Nedávná selhání se nepodařilo načíst.",
     "empty": "V poslední době neselhal žádný běh bez dozoru.",
-    "run": "Běh {{runId}}"
+    "run": "Běh {{runId}}",
+    "messageUnavailable": "Toto spuštění selhalo. Podrobnosti zobrazíte po otevření spuštění."
   },
   "triggers": {
     "groups": {
@@ -650,5 +655,91 @@
   "identity": {
     "activeTool": "Aktivní nástroj: {{tool}}",
     "lastActivity": "Poslední aktivita {{date}}"
+  },
+  "overhaul": {
+    "managedByTeam": "Spravuje tým",
+    "toolRegistryLead": "Spravujte je v",
+    "toolRegistry": "Registr nástrojů",
+    "executorGrant": "Operace exekutorů vyžadují samostatné přesné oprávnění executor-agent-operation.",
+    "executorAccess": "Spravovat exekutory a přístup",
+    "localIntro": "Chcete-li tohoto agenta spouštět místně, připojte Ollama ve svém počítači v části",
+    "connectedAccounts": "Připojené účty",
+    "localNoCloud": ". Místní modely nikdy nepřecházejí na cloudového poskytovatele.",
+    "aiModels": "Modely AI →",
+    "projectDelegatedOnly": "Dostupné pouze při spuštění člověkem v projektovém kanálu, do kterého je tento agent přidán.",
+    "toolCategories": {
+      "conversation": {
+        "label": "Konverzace",
+        "description": "Čtení, psaní a reakce na zprávy."
+      },
+      "channels": {
+        "label": "Kanály",
+        "description": "Vyhledávání, připojování a správa kanálů."
+      },
+      "knowledge": {
+        "label": "Znalostní báze",
+        "description": "Čtení a úpravy znalostní báze, dokumentů a komentářů."
+      },
+      "files": {
+        "label": "Soubory a přílohy",
+        "description": "Čtení a úpravy souborů a příloh zpráv."
+      },
+      "spreadsheets": {
+        "label": "Tabulky",
+        "description": "Čtení a úpravy buněk, vzorců, listů, řazení a filtrů."
+      },
+      "web": {
+        "label": "Web a výzkum",
+        "description": "Vyhledávání na veřejném webu a hloubkový výzkum."
+      },
+      "browser": {
+        "label": "Prohlížeč",
+        "description": "Ovládání skutečného webového prohlížeče."
+      },
+      "email-calendar": {
+        "label": "E-mail a kalendář",
+        "description": "Čtení a úpravy pošty, kalendáře a kontaktů uživatele."
+      },
+      "agent-mailbox": {
+        "label": "Pošta agenta",
+        "description": "Odesílání a čtení pošty na vlastní adrese agenta."
+      },
+      "calls": {
+        "label": "Volání",
+        "description": "Vytváření odkazů na schůzky a vyzvánění v kanálu."
+      },
+      "scheduling": {
+        "label": "Plány a spouštěče",
+        "description": "Pozdější nebo opakované spouštění práce."
+      },
+      "todos": {
+        "label": "Úkoly",
+        "description": "Udržování a plnění sledovaného seznamu úkolů."
+      },
+      "projects": {
+        "label": "Projekty a tikety",
+        "description": "Vytváření projektů a správa tiketů na jejich nástěnkách."
+      },
+      "agents": {
+        "label": "Agenti a delegování",
+        "description": "Vytváření agentů, jejich přidávání do kanálů a delegování práce."
+      },
+      "apps": {
+        "label": "Aplikace a konektory",
+        "description": "Instalace a autorizace aplikací a konektorů třetích stran."
+      },
+      "machines": {
+        "label": "Párování a zařízení",
+        "description": "Párování a ovládání zařízení pro místní spouštění práce."
+      },
+      "connectors": {
+        "label": "Konektory (MCP)",
+        "description": "Nástroje poskytované nainstalovanými aplikacemi organizace."
+      },
+      "other": {
+        "label": "Ostatní",
+        "description": "Zaregistrováno pro organizaci bez určené kategorie."
+      }
+    }
   }
 }
