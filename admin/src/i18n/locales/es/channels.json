@@ -498,7 +498,8 @@
         "microsoftNotConnected": "Conecta Microsoft antes de iniciar una llamada de Microsoft Teams.",
         "alreadyRunning": "Ya hay una llamada en este canal.",
         "startFailed": "No se pudo iniciar la llamada. Inténtalo de nuevo."
-      }
+      },
+      "actionError": "No se pudo modificar la llamada."
     },
     "agentCard": {
       "choose": "Elegir…",
@@ -518,7 +519,9 @@
       "waitingFor": "Esperando a {{names}}",
       "waitingForAnswer": "Esperando una respuesta",
       "secretStoredHelp": "Se guarda de forma segura en {{destination}}. Nunca se muestra en este chat.",
-      "actionBy": "{{action}} · {{name}}"
+      "actionBy": "{{action}} · {{name}}",
+      "actionError": "No se pudo completar esta acción. Revisa los datos e inténtalo de nuevo.",
+      "browserAccessError": "No se pudo abrir la sesión privada del navegador. Inténtalo de nuevo."
     },
     "documentTarget": {
       "aria": "Cambiar dónde se guarda este documento",
@@ -677,7 +680,9 @@
       "saved": "Guardado",
       "stopped": "Detenido",
       "notSaved": "No guardado",
-      "charsCount": "{{count}} caracteres"
+      "charsCount": "{{count}} caracteres",
+      "stopError": "No se pudo detener la creación del documento.",
+      "retargetError": "No se pudo cambiar dónde se guarda este documento."
     },
     "gmailDraft": {
       "draftTitle": "Borrador de correo",

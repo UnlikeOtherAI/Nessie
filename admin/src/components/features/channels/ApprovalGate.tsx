@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useNavigate } from 'react-router-dom'
 import { ApprovalGateMetadataSchema } from '@nessie/schemas'
 
@@ -136,7 +137,7 @@ export const ApprovalGate = ({
       { id: gate.approvalId, resolution },
       {
         onError: (error) => {
-          pushToast({ body: error.message, title: t('child.approvalGate.resolveError') })
+          pushToast({ body: formErrorMessage(error, t('child.approvalGate.resolveError')), title: t('child.approvalGate.resolveError') })
         },
         onSuccess: () => {
           setConfirmOpen(false)
@@ -282,7 +283,7 @@ export const ApprovalGate = ({
                   {
                     onError: (error) =>
                       pushToast({
-                        body: error.message,
+                        body: formErrorMessage(error, t('child.approvalGate.saveRuleError')),
                         title: t('child.approvalGate.saveRuleError'),
                       }),
                     onSuccess: () => {

@@ -12,6 +12,7 @@ import { useCanEditAgent } from './agent-edit-authority'
 import { ToolPicker } from './designer/ToolPicker'
 import { useDesignerAssistantPanel } from './designer/DesignerAssistantPanelContext'
 import { revealDesignerControl } from './designer/reveal-control'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 
 /**
  * The agent's Tools tab: the single place an agent's tool access is managed.
@@ -104,9 +105,7 @@ const AgentToolsEditor = ({ agent }: { agent: AgentRecord }) => {
       if (sortedPolicy(savedPolicy) !== sortedPolicy(nextPolicy)) {
         await updateAgent.mutateAsync({ agentId: agent.id, toolPolicy: nextPolicy })
       }
-    })().catch((error) => setSaveError(
-      error instanceof Error ? error.message : t('tools.saveFailed'),
-    ))
+    })().catch((error) => setSaveError(formErrorMessage(error, t('tools.saveFailed'))))
   }
 
   // The assistant can stagger many toggles across a batch (`index * 650` in

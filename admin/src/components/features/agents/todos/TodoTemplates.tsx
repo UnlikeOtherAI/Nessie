@@ -18,6 +18,7 @@ import { TodoTemplateEditor } from './TodoTemplateEditor'
 import { TodoTemplateCard } from './TodoTemplateCard'
 import { useChannels } from '../../../../facades/channels/hooks'
 import { useAgentTriggers } from '../../../../facades/triggers/hooks'
+import { formErrorMessage } from '../../../../facades/forms/form-errors'
 
 type TodoTemplatesProps = {
   agent: AgentRecord
@@ -77,7 +78,7 @@ export const TodoTemplates = ({ agent, query }: TodoTemplatesProps) => {
       { agentId: agent.id, templateId: template.id },
       {
         onError: (error) => pushToast({
-          body: error.message,
+          body: formErrorMessage(error, t('todos.archiveFailed')),
           title: t('todos.archiveFailed'),
         }),
       },

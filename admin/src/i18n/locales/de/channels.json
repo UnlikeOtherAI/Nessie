@@ -498,7 +498,8 @@
         "microsoftNotConnected": "Verbinde Microsoft, bevor du einen Teams-Anruf startest.",
         "alreadyRunning": "In diesem Kanal läuft bereits ein Anruf.",
         "startFailed": "Anruf kann gerade nicht gestartet werden. Versuche es erneut."
-      }
+      },
+      "actionError": "Der Anruf konnte nicht geändert werden."
     },
     "agentCard": {
       "choose": "Auswählen…",
@@ -518,7 +519,9 @@
       "waitingFor": "Wartet auf {{names}}",
       "waitingForAnswer": "Wartet auf eine Antwort",
       "secretStoredHelp": "Sicher unter {{destination}} gespeichert. Wird in diesem Chat nie angezeigt.",
-      "actionBy": "{{action}} von {{name}}"
+      "actionBy": "{{action}} von {{name}}",
+      "actionError": "Diese Aktion konnte nicht abgeschlossen werden. Prüfe die Angaben und versuche es erneut.",
+      "browserAccessError": "Die private Browsersitzung konnte nicht geöffnet werden. Versuche es erneut."
     },
     "documentTarget": {
       "aria": "Speicherort dieses Dokuments ändern",
@@ -677,7 +680,9 @@
       "saved": "Gespeichert",
       "stopped": "Gestoppt",
       "notSaved": "Nicht gespeichert",
-      "charsCount": "{{count}} Zeichen"
+      "charsCount": "{{count}} Zeichen",
+      "stopError": "Der Dokumentlauf konnte nicht gestoppt werden.",
+      "retargetError": "Der Speicherort des Dokuments konnte nicht geändert werden."
     },
     "gmailDraft": {
       "draftTitle": "E-Mail-Entwurf",

@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useRetargetDocumentStream } from '../../../facades/threads/document-stream'
 import {
   useDocumentStreamSnapshot,
@@ -98,9 +99,9 @@ export const DocumentStreamDialog = ({
   const stopRun = useCallback(() => {
     setActionError(null)
     cancelRun.mutate(live.runId, {
-      onError: (error) => setActionError(error.message),
+      onError: (error) => setActionError(formErrorMessage(error, t('child.documentStream.stopError'))),
     })
-  }, [cancelRun, live.runId])
+  }, [cancelRun, live.runId, t])
 
   const result = live.result
   const errorKey = live.errorReason ? ERROR_KEYS[live.errorReason] : null
@@ -238,7 +239,7 @@ export const DocumentStreamDialog = ({
                   retarget.mutate(
                     { ...input, sessionId: live.sessionId },
                     {
-                      onError: (error) => setActionError(error.message),
+                      onError: (error) => setActionError(formErrorMessage(error, t('child.documentStream.retargetError'))),
                     },
                   )
                 }}

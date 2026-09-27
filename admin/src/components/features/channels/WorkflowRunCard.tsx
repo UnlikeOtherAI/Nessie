@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
 
 import { useRetryWorkflowRun } from '../../../facades/workflows/hooks'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useToasts } from '../../../providers/ToastProvider'
 
 /**
@@ -69,7 +70,7 @@ export const WorkflowRunCard = ({
               { workflowRunId: card.workflowRunId },
               {
                 onError: (error) =>
-                  pushToast({ body: error.message, title: t('workflowRun.retryTitle') }),
+                  pushToast({ body: formErrorMessage(error, t('workflowRun.retryTitle')), title: t('workflowRun.retryTitle') }),
                 onSuccess: () =>
                   pushToast({ body: t('workflowRun.retriedBody'), title: t('workflowRun.retriedTitle') }),
               },

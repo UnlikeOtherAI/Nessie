@@ -19,6 +19,7 @@ import {
   type AgentScope,
 } from '../../shared/agent-scope'
 import { loadAgentsListState, saveAgentsListState } from './agents-list-state'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 
 const emptyBuckets = (): Record<AgentScope, AgentRecord[]> => ({
   global: [],
@@ -168,9 +169,7 @@ export const AgentsList = () => {
             } catch (error) {
               // The server is the authority; its refusal belongs on the dialog
               // rather than in a rejected promise nobody sees.
-              setDeleteError(
-                error instanceof Error ? error.message : t('list.deleteFailed'),
-              )
+              setDeleteError(formErrorMessage(error, t('list.deleteFailed')))
             }
           })()
         }}

@@ -8,6 +8,7 @@ import {
   presentStartCallFailure,
 } from '../../../facades/calls/call-presentation'
 import { Dialog } from '../../shared/Dialog'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 
 type CallerCallDialogProps = {
   actionError: unknown
@@ -34,9 +35,6 @@ const invitationStateKey: Record<CallRecord['invites'][number]['state'], string>
   missed: 'child.call.invite.missed',
   ringing: 'child.call.invite.waiting',
 }
-
-const actionErrorMessage = (error: unknown): string | null =>
-  error instanceof Error ? error.message : null
 
 const ExternalMeetingAnchor = ({
   children,
@@ -169,9 +167,9 @@ export const CallerCallDialog = ({
           )}
         </div>
 
-        {actionErrorMessage(actionError) ? (
+        {actionError ? (
           <p className="text-sm text-[color:var(--danger-text)]" role="alert">
-            {actionErrorMessage(actionError)}
+            {formErrorMessage(actionError, t('child.call.actionError'))}
           </p>
         ) : null}
 

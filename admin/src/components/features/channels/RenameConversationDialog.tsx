@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ApiClientError } from '@nessie/client-core'
 import { CONVERSATION_TITLE_MAX_CHARS, type AgentConversationRecord } from '@nessie/schemas'
@@ -80,7 +81,7 @@ export const RenameConversationDialog = ({
       // never reached the server (offline, a dropped connection) is not about
       // the field at all.
       if (error instanceof ApiClientError) {
-        setFieldError(error.message || t('child.rename.failed'))
+        setFieldError(formErrorMessage(error, t('child.rename.failed')))
         return
       }
       setNoticeError(t('child.rename.offline'))

@@ -18,6 +18,7 @@ import { EmptyState } from '../../../shared/EmptyState'
 import { QueryState } from '../../../shared/QueryState'
 import { useIsOwner } from '../../../../facades/auth/hooks'
 import { TodoInstanceCard } from './TodoInstanceCard'
+import { formErrorMessage } from '../../../../facades/forms/form-errors'
 
 type TodoInstancesProps = {
   agent: AgentRecord
@@ -66,7 +67,7 @@ export const TodoInstances = ({
       { agentId: agent.id, templateId },
       {
         onError: (error) => pushToast({
-          body: error.message,
+          body: formErrorMessage(error, t('todos.createFailed')),
           title: t('todos.createFailed'),
         }),
       },
@@ -78,7 +79,7 @@ export const TodoInstances = ({
       { agentId: agent.id, status, stepKey, todoId: todo.id },
       {
         onError: (error) => pushToast({
-          body: error.message,
+          body: formErrorMessage(error, t('todos.updateStepFailed')),
           title: t('todos.updateStepFailed'),
         }),
       },
@@ -90,7 +91,7 @@ export const TodoInstances = ({
       { agentId: agent.id, todoId: todo.id },
       {
         onError: (error) => pushToast({
-          body: error.message,
+          body: formErrorMessage(error, t('todos.cancelFailed')),
           title: t('todos.cancelFailed'),
         }),
       },
@@ -101,7 +102,7 @@ export const TodoInstances = ({
     if (!runChannelId) return
     runTodo.mutate(
       { agentId: agent.id, channelId: runChannelId, todoId: todo.id },
-      { onError: (error) => pushToast({ body: error.message, title: t('todos.startFailed') }) },
+      { onError: (error) => pushToast({ body: formErrorMessage(error, t('todos.startFailed')), title: t('todos.startFailed') }) },
     )
   }
 
