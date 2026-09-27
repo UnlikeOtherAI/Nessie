@@ -22,17 +22,6 @@
     "openInTeamUsers": "{{person}} in Teammitglieder öffnen",
     "messageAgentInChannel": "Nachricht an @{{agent}} in {{channel}}"
   },
-  "routine": {
-    "recordingBadge": "Routine wird aufgezeichnet · nur strukturelle Werkzeugschritte",
-    "recordingDescription": "Bringe einem Agenten eine Routine bei, indem ihr sie einmal gemeinsam ausführt. Gespeichert werden nur abgeschlossene, bereinigte strukturelle Werkzeugaufrufe; eine Aufzeichnung wird nie automatisch ausgeführt.",
-    "recordingTitle": "Routine wird aufgezeichnet",
-    "recordTitle": "Routine aufzeichnen",
-    "visibleToChannel": "Die Aufzeichnung ist für alle in diesem Kanal sichtbar.",
-    "stopAndGeneralise": "Aufzeichnung beenden und als Workflow-Entwurf verallgemeinern",
-    "startedByAnother": "Ein anderes Kanalmitglied hat diese Aufzeichnung gestartet.",
-    "agentToTeach": "Agent zum Anlernen",
-    "startRecording": "Aufzeichnung starten"
-  },
   "search": {
     "placeholder": "Nachrichten in diesem Kanal suchen",
     "noMatches": "Keine Treffer."
@@ -609,7 +598,6 @@
       "rejectTitle": "Diese Aktion ablehnen?",
       "pageWaiting": "Eine Seite wartet auf Veröffentlichung.",
       "todoWaiting": "Eine Aufgaben-Vorlage wartet auf Genehmigung.",
-      "workflowWaiting": "Ein gelernter Workflow wartet auf Genehmigung.",
       "agentWaiting": "Der Agent wartet, bevor er {{tool}} ausführen kann.",
       "today": "für heute",
       "days30": "für 30 Tage",
@@ -931,14 +919,6 @@
     "readOnlyAdmins": "Dieser Kanal ist schreibgeschützt. Nur Administratoren können Beiträge verfassen.",
     "joinToSend": "Treten Sie diesem Kanal bei, um Nachrichten zu senden.",
     "notMemberToSend": "Sie sind kein Mitglied dieses Kanals und können daher keine Nachrichten senden.",
-    "routineTeach": "Bringen Sie einem Agenten eine Routine bei, indem Sie sie einmal gemeinsam ausführen. Gespeichert werden nur abgeschlossene, bereinigte strukturelle Tool-Aufrufe; eine Aufzeichnung wird nie automatisch ausgeführt.",
-    "routineRecording": "Routine aufzeichnen",
-    "recordRoutine": "Routine aufzeichnen",
-    "recordingVisible": "Die Aufzeichnung ist für alle in diesem Kanal sichtbar.",
-    "stopGeneralise": "Stoppen und als Workflow-Entwurf verallgemeinern",
-    "otherMemberRecording": "Ein anderes Kanalmitglied hat diese Aufzeichnung gestartet.",
-    "agentToTeach": "Agent zum Anlernen",
-    "startRecording": "Aufzeichnung starten",
     "agentManagePermission": "Nur Organisationsinhaber oder -administratoren können hier Agenten hinzufügen oder entfernen.",
     "searchAgents": "Agenten suchen",
     "inChannel": "In diesem Kanal",

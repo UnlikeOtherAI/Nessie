@@ -1,4 +1,4 @@
-import { faChevronDown, faCircleDot, faCircleInfo, faGear, faMagnifyingGlass, faPaperclip, faPhone, faPlus, faStar, faTableCellsLarge, faUsers } from '@fortawesome/free-solid-svg-icons'
+import { faChevronDown, faCircleInfo, faGear, faMagnifyingGlass, faPaperclip, faPhone, faPlus, faStar, faTableCellsLarge, faUsers } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter } from 'react-router-dom'
@@ -7,6 +7,9 @@ import {
   ResponsivePageHeader,
   type PageHeaderAction,
 } from '../../src/components/shared/ResponsivePageHeader'
+import { ChannelHeader } from '../../src/components/features/channels/ChannelHeader'
+import type { AgentRecord } from '../../src/lib/api-client'
+import { initializeLocalization } from '../../src/i18n/i18n'
 import '../../src/styles.css'
 
 const projectActions: PageHeaderAction[] = [
@@ -63,15 +66,6 @@ const channelActions: PageHeaderAction[] = [
   { compact: true, icon: faStar, id: 'favorite', label: 'Add favorite', onSelect: () => undefined, priority: 90 },
   { compact: true, icon: faCircleInfo, id: 'info', label: 'Conversation info', onSelect: () => undefined, priority: 80 },
   { compact: true, icon: faGear, id: 'settings', label: 'Channel settings', onSelect: () => undefined, priority: 60 },
-  {
-    compact: true,
-    icon: faCircleDot,
-    id: 'record',
-    label: 'Record routine',
-    onSelect: () => undefined,
-    priority: 55,
-    tone: 'danger',
-  },
   { compact: true, disabled: true, icon: faPhone, id: 'call', label: 'Start a call', onSelect: () => undefined, priority: 50 },
   {
     compact: true,
@@ -139,6 +133,38 @@ const Board = ({ theme }: { theme: string }) => (
         title="Secrets"
       />
       <ResponsivePageHeader actions={profileActions} eyebrow="User" title="Profile" />
+      {theme === 'sandstone' ? (
+        <div data-testid="channel-header-real">
+          <ChannelHeader
+            activeCall={false}
+            activeChannel={null}
+            boundAgents={[{ id: 'agent-1' } as AgentRecord]}
+            callEligible={false}
+            callMeetingUri={null}
+            callStarting={false}
+            channelUsers={[]}
+            chatToolAgents={[]}
+            hideConversations={false}
+            conversation={{ eyebrow: 'Project room', title: 'Channel with agent' }}
+            conversationRename={null}
+            externalAgentIdentity={null}
+            isExternalAgentConversation={false}
+            isPersonalAssistantConversation={false}
+            personalAssistantPresenceCount={0}
+            joinPending={false}
+            onCallButton={() => undefined}
+            onJoin={() => undefined}
+            onOpenChatTool={() => undefined}
+            onOpenDetails={() => undefined}
+            onOpenMembers={() => undefined}
+            onToggleSearch={() => undefined}
+            searchOpen={false}
+            titleFavorite={null}
+            voiceCallActive={false}
+            voiceCallSupported={false}
+          />
+        </div>
+      ) : null}
     </div>
   </div>
 )
@@ -153,4 +179,5 @@ const Fixture = () => (
 
 const root = document.querySelector('#root')
 if (!(root instanceof HTMLElement)) throw new Error('Page header fixture root is missing.')
+await initializeLocalization()
 createRoot(root).render(<Fixture />)

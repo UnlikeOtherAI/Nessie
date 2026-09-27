@@ -97,15 +97,6 @@ export type BuiltinToolRuntimeContext = {
   gmailDraftSendStandingAuthorized?: true
   /** Exact one-message disclosure share admitted by the run authorizer. */
   disclosureShareAuthorized?: true
-  /**
-   * Keeps the run-local opt-in capture state in sync when the model starts or
-   * stops a demonstration during this very run. Ordinary tool fixtures need
-   * not provide it.
-   */
-  demonstrationControl?: {
-    clearActive: () => void
-    setActive: (demonstrationId: string) => void
-  }
   channel: {
     id: string
     organizationId: RunExecuteJobPayload['actorContext']['tenant']['organizationId']

@@ -249,8 +249,8 @@ credential, no secret and no vendor account (§2.1).
 - **What is already cheap, and what is not LLM at all.** The utility-model
   callers (`runUtility` in `agent-loop.ts` for compaction and checkpoint notes,
   `auto-review.ts`, `send-boundary-judge.ts`, `disclosure-share-judge.ts`,
-  `watch-status.ts`, `run-stop.ts`; `memory-candidate-extraction.ts` and
-  `demonstration-generalize.ts` through `resolveUtilityModel`) are the server's
+  `watch-status.ts`, `run-stop.ts`; and `memory-candidate-extraction.ts`
+  through `resolveUtilityModel`) are the server's
   cheap calls. Conversation titles (`deriveConversationTitle`), the DeepSignal
   digest (`deepsignal-digest.ts`) and inbound-mail classification
   (`packages/agent-mail/src/classification.ts`, "RFC header facts only") are

@@ -22,17 +22,6 @@
     "openInTeamUsers": "Apri {{person}} tra i membri del team",
     "messageAgentInChannel": "Scrivi a @{{agent}} in {{channel}}"
   },
-  "routine": {
-    "recordingBadge": "Registrazione routine · solo passaggi strutturali degli strumenti",
-    "recordingDescription": "Insegna una routine a un agente svolgendola insieme una volta. Vengono conservate solo le chiamate strutturali completate e ripulite; la registrazione non viene mai eseguita automaticamente.",
-    "recordingTitle": "Registrazione routine",
-    "recordTitle": "Registra una routine",
-    "visibleToChannel": "La registrazione è visibile a tutti in questo canale.",
-    "stopAndGeneralise": "Interrompi e generalizza in una bozza di workflow",
-    "startedByAnother": "Un altro membro del canale ha avviato questa registrazione.",
-    "agentToTeach": "Agente da addestrare",
-    "startRecording": "Avvia registrazione"
-  },
   "search": {
     "placeholder": "Cerca messaggi in questo canale",
     "noMatches": "Nessun risultato."
@@ -609,7 +598,6 @@
       "rejectTitle": "Rifiutare questa azione?",
       "pageWaiting": "Una pagina attende la pubblicazione.",
       "todoWaiting": "Un modello di attività attende l’approvazione.",
-      "workflowWaiting": "Un flusso di lavoro appreso attende l’approvazione.",
       "agentWaiting": "L’agente è in attesa di poter eseguire {{tool}}.",
       "today": "per oggi",
       "days30": "per 30 giorni",
@@ -931,14 +919,6 @@
     "readOnlyAdmins": "Questo canale è di sola lettura. Solo gli amministratori possono pubblicare.",
     "joinToSend": "Unisciti a questo canale per inviare messaggi.",
     "notMemberToSend": "Non fai parte di questo canale e non puoi inviarvi messaggi.",
-    "routineTeach": "Insegna una procedura a un agente eseguendola una volta insieme. Vengono conservate solo le chiamate strutturali completate e ripulite; una registrazione non viene mai eseguita automaticamente.",
-    "routineRecording": "Registrazione di una procedura",
-    "recordRoutine": "Registra una procedura",
-    "recordingVisible": "La registrazione è visibile a tutti in questo canale.",
-    "stopGeneralise": "Interrompi e generalizza in una bozza di workflow",
-    "otherMemberRecording": "Un altro membro del canale ha avviato questa registrazione.",
-    "agentToTeach": "Agente da istruire",
-    "startRecording": "Avvia registrazione",
     "agentManagePermission": "Solo il proprietario o gli amministratori dell’organizzazione possono aggiungere o rimuovere agenti qui.",
     "searchAgents": "Cerca agenti",
     "inChannel": "In questo canale",

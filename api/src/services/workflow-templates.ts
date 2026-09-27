@@ -6,7 +6,6 @@ import {
   listWorkflowTemplatesForOrganization,
   updateWorkflowTemplateForActor,
   WorkflowInstallationLifecycleError,
-  WorkflowTemplateAdoptionRequiredError,
   WorkflowTemplateVersionConflictError,
 } from '@nessie/team-admin'
 import { buildPage, decodeKeysetCursor, resolvePageLimit } from '@nessie/schemas'
@@ -122,7 +121,7 @@ const resolveWorkflowInstallationLifecycle = (input: {
   return { active, status }
 }
 
-export { WorkflowInstallationLifecycleError, WorkflowTemplateAdoptionRequiredError }
+export { WorkflowInstallationLifecycleError }
 
 export const isWorkflowInstallationRunnable = (installation: {
   active: boolean

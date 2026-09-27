@@ -12,8 +12,7 @@ export { WorkflowSecretWriteError, WorkflowTemplateValidationError }
 
 /**
  * Save-time validation of workflow graph steps against the worker's actual
- * executors. The same function is also used by demonstration generalization,
- * so a learned draft cannot bypass binding, JMESPath, or live-agent checks.
+ * executors, including binding, JMESPath, and live-agent checks.
  */
 export const validateWorkflowGraphSteps = async (
   prisma: PrismaClient,
