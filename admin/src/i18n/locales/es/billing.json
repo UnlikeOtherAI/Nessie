@@ -140,5 +140,11 @@
     "linesOf": "{{lines}} de {{total}} partidas",
     "noMeteredUsage": "No hubo uso medido en este período.",
     "providerGrouping": "Agrupado por producto de facturación, llamante y origen de Nessie. El protocolo no registra el uso de cada proveedor de IA, como un proveedor de modelos."
+  },
+  "page": {
+    "organisationEyebrow": "Organización",
+    "yourSettingsEyebrow": "Tus ajustes",
+    "creditsAndBillingTitle": "Créditos y facturación",
+    "usageTitle": "Uso"
   }
 }

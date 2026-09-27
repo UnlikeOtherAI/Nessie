@@ -85,7 +85,9 @@
     "openNow_few": "{{count}} gerade geöffnet",
     "openNow_many": "{{count}} gerade geöffnet",
     "minutesUsed": "{{count}} Browserminuten verwendet",
-    "openNow": "{{count}} gerade geöffnet"
+    "openNow": "{{count}} gerade geöffnet",
+    "ownerOnly": "Nur der Organisationsinhaber kann dieses Konto verbinden, ersetzen oder trennen.",
+    "accountsLoadFailed": "Gespeicherte Browserkonten konnten nicht geprüft werden. Versuchen Sie es erneut, bevor Sie das Konto wieder verbinden."
   },
   "connection": {
     "apiKey": "API-Schlüssel",

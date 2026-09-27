@@ -10,7 +10,6 @@ import { TabBar } from '../../primitives/TabBar'
 import { FormError } from '../../shared/FormActions'
 import { AgentBrowserPanel } from './AgentBrowserPanel'
 import { ChromeCookieImportDialog } from './ChromeCookieImportDialog'
-import { browserCloudText } from './browser-cloud-text'
 
 type BrowserLastStateProps = {
   agent: AgentRecord
@@ -48,36 +47,36 @@ type ResumeRecovery = {
   message: string
 }
 
-const describeResumeError = (error: unknown): ResumeRecovery | null => {
+const describeResumeError = (error: unknown, t: (key: string) => string): ResumeRecovery | null => {
   if (!error) return null
   if (error instanceof ApiClientError) {
     const recovery = error.details as { recovery?: { href?: unknown } } | undefined
     const serverRecovery = recovery?.recovery
     const href = typeof serverRecovery?.href === 'string' ? serverRecovery.href : undefined
     if (error.code === 'CLOUD_BROWSER_NO_CONNECTION') {
-      return {
-        message: 'This agent needs a cloud browser connection before its browser can open.',
-      }
+      return { message: t('resume.noConnection') }
     }
     if (error.code === 'CLOUD_BROWSER_AUTH_FAILED') {
-      return {
-        message: 'The cloud browser connection needs to be reconnected before this browser can open.',
-      }
+      return { message: t('resume.authFailed') }
     }
     if (error.code === 'CLOUD_BROWSER_SESSION_ALREADY_OPEN') {
-      return { message: browserCloudText('resume.alreadyOpen') }
+      return { message: t('resume.alreadyOpen') }
     }
     if (error.code === 'CLOUD_BROWSER_CAPACITY') {
-      return { message: browserCloudText('resume.capacity') }
+      return { message: t('resume.capacity') }
     }
     if (error.code === 'AGENT_BROWSER_SIGNED_IN_BY_OTHERS') {
-      return { message: browserCloudText('resume.signedInBySomeoneElse') }
+      return { message: t('resume.signedInBySomeoneElse') }
     }
     if (error.code === 'CLOUD_BROWSER_UNREACHABLE') {
-      return { action: 'Try again', message: 'The cloud browser could not be reached. Try opening the browser again.' }
+      return {
+        action: t('resume.tryAgain'),
+        href,
+        message: t('resume.unreachable'),
+      }
     }
   }
-  return { message: browserCloudText('resume.failed') }
+  return { message: t('resume.failed') }
 }
 
 /**
@@ -133,7 +132,7 @@ export const BrowserLastState = ({ agent, onResumed, opening, threadId }: Browse
     if (!canOpen) return
     resume.mutate(undefined, { onSuccess: (result) => onResumed(result.sessionId) })
   }
-  const recovery = describeResumeError(resume.error)
+  const recovery = describeResumeError(resume.error, t)
   const seen = selected?.capturedAt ? t('lastState.seen', { date: formatWhen(selected.capturedAt, i18n.language) }) : null
   const instruction = busy
     ? t('lastState.opening')

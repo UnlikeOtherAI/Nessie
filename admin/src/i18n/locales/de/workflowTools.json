@@ -25,7 +25,9 @@
     "noTools": "Keine Tools",
     "emptyRegistry": "In dieser Bereitstellung sind noch keine Tools registriert.",
     "noMatches": "Keine Tools entsprechen den aktuellen Filtern.",
-    "range": "{{start}}–{{end}} von {{count}}"
+    "range": "{{start}}–{{end}} von {{count}}",
+    "registryTitle": "Tool-Register",
+    "advanced": "Erweitert"
   },
   "detail": {
     "back": "Zurück zu Tools",

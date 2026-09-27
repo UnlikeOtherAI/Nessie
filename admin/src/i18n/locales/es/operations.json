@@ -221,5 +221,16 @@
       "admin": "Administrar",
       "approve": "Aprobar"
     }
+  },
+  "rootPages": {
+    "advanced": "Avanzado",
+    "organisation": "Organización",
+    "usageTitle": "Uso y límites",
+    "usageExplanation": "Estos datos sobre tokens, conectores, archivos, presupuestos y precios de modelos ayudan a los propietarios a gestionar Nessie. No son créditos de clientes, una tarifa ni una factura. El proveedor de inicio de sesión ofrece los saldos, extractos, suscripciones y cargos de clientes en Créditos y facturación.",
+    "accessRulesTitle": "Reglas de acceso",
+    "noAccessRules": "No hay reglas de acceso configuradas.",
+    "accessRulesLoadFailed": "No se pudieron cargar las reglas de acceso.",
+    "accessRulesLoading": "Cargando reglas de acceso…",
+    "deleteAccessRuleTitle": "¿Eliminar esta regla de acceso?"
   }
 }

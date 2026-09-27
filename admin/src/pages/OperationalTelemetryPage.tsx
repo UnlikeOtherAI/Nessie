@@ -170,7 +170,7 @@ export const OperationalTelemetryPage = () => {
   if (!me) {
     return (
       <section className="flex h-full min-h-0 flex-col">
-        <ScreenHeader eyebrow="Organisation" title="Usage and limits" />
+        <ScreenHeader eyebrow={t('rootPages.organisation')} title={t('rootPages.usageTitle')} />
         <OwnerGate />
       </section>
     )
@@ -180,7 +180,7 @@ export const OperationalTelemetryPage = () => {
     <section className="flex h-full min-h-0 flex-col">
       {/* The header is always rendered: a refusal is a state of this screen,
           not a screen of its own, so Back never disappears with it. */}
-      <ScreenHeader eyebrow="Organisation" title="Usage and limits" />
+      <ScreenHeader eyebrow={t('rootPages.organisation')} title={t('rootPages.usageTitle')} />
       <OwnerGate>
         <div className="min-h-0 flex-1 overflow-y-auto p-4">
           <div className="mb-4 w-full max-w-xs">
@@ -200,12 +200,7 @@ export const OperationalTelemetryPage = () => {
           </div>
           <div className="admin-card mb-4 border border-[color:var(--sep)] p-4">
             <SectionLabel>{t('telemetry.internalOnly')}</SectionLabel>
-            <p className="mt-1 text-sm text-[color:var(--tx2)]">
-              These token, connector, file, budget, and model-pricing signals help
-              owners operate Nessie. They are not customer credits, a tariff, or an
-              invoice. Customer balances, statements, subscriptions, and charges
-              are supplied by your sign-in provider on Credits and billing.
-            </p>
+            <p className="mt-1 text-sm text-[color:var(--tx2)]">{t('rootPages.usageExplanation')}</p>
           </div>
 
           {costTrackingInactive && (

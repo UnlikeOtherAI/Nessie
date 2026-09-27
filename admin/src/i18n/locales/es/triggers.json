@@ -28,7 +28,9 @@
     "empty": "Todavía no hay activadores. Crea uno para activar automáticamente un agente o flujo.",
     "noMatches": "Ningún activador coincide con los filtros actuales.",
     "noTriggers": "Sin activadores",
-    "range": "{{start}}–{{end}} de {{total}}"
+    "range": "{{start}}–{{end}} de {{total}}",
+    "screenTitle": "Programaciones y activadores",
+    "screenEyebrow": "Agentes"
   },
   "detail": {
     "takeOverOwner": "Esta programación pertenece a otra persona. Toma el control explícitamente para ejecutarla en tu nombre.",
@@ -58,7 +60,8 @@
     "takeOver": "Tomar el control y reautorizar",
     "fired": "Activador ejecutado: la ejecución aparece entre las entregas recientes.",
     "deleteWarning": "Eliminar un activador es definitivo. Si tiene historial de entregas, no se puede eliminar; páusalo.",
-    "deleteTitle": "¿Eliminar este activador?"
+    "deleteTitle": "¿Eliminar este activador?",
+    "backToAutomations": "Volver a Automatizaciones"
   },
   "relative": {
     "soon": "en menos de 1 min",

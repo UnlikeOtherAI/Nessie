@@ -70,10 +70,11 @@ export const WorkflowsListColumn = ({
   sortedTemplatesCount,
   templatesList,
 }: WorkflowsListColumnProps) => {
+  const { t } = useTranslation('workflows')
   return (
     <ColumnBrowserColumn
       key="workflows"
-      title={`Workflows (${templatesList.total ?? sortedTemplatesCount})`}
+      title={t('workflowCount', { count: templatesList.total ?? sortedTemplatesCount })}
     >
       <button
         className="mb-3 flex w-full items-center justify-between rounded-xl border border-[color:var(--sep)] bg-[color:var(--panel)] px-3 py-2 text-left hover:bg-[var(--overlay-weak)]"

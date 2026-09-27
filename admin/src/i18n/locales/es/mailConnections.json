@@ -185,7 +185,9 @@
     "deliveryComplained": "El destinatario ha marcado este mensaje como spam.",
     "deliveryUnknown": "La entrega no está confirmada — es posible que se haya enviado. No se ha vuelto a enviar.",
     "remoteImagesBlocked": "Las imágenes remotas están bloqueadas para que el remitente no sepa que has abierto el mensaje.",
-    "loadImages": "Cargar imágenes"
+    "loadImages": "Cargar imágenes",
+    "checkMailboxSettings": "Comprobar la configuración del buzón",
+    "openMail": "Abrir correo"
   },
   "compose": {
     "conversation": "Conversación",

@@ -140,5 +140,11 @@
     "linesOf": "{{lines}} von {{total}} Positionen",
     "noMeteredUsage": "In diesem Zeitraum gab es keine gemessene Nutzung.",
     "providerGrouping": "Gruppiert nach dem Abrechnungsprodukt, dem aufrufenden Produkt und der Herkunft in Nessie. Das Protokoll erfasst die Nutzung nicht für einzelne KI-Anbieter, etwa einen Modellanbieter."
+  },
+  "page": {
+    "organisationEyebrow": "Organisation",
+    "yourSettingsEyebrow": "Ihre Einstellungen",
+    "creditsAndBillingTitle": "Guthaben und Abrechnung",
+    "usageTitle": "Nutzung"
   }
 }

@@ -185,7 +185,9 @@
     "deliveryComplained": "Der Empfänger hat diese Nachricht als Spam gemeldet.",
     "deliveryUnknown": "Die Zustellung ist unbestätigt — die Nachricht wurde möglicherweise gesendet. Es wurde kein neuer Versuch unternommen.",
     "remoteImagesBlocked": "Externe Bilder sind blockiert, damit der Absender nicht erfährt, dass du die Nachricht geöffnet hast.",
-    "loadImages": "Bilder laden"
+    "loadImages": "Bilder laden",
+    "checkMailboxSettings": "Postfacheinstellungen prüfen",
+    "openMail": "E-Mail öffnen"
   },
   "compose": {
     "conversation": "Unterhaltung",
