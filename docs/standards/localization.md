@@ -86,6 +86,10 @@ global catalog per language: independent page work can then add a namespace
 without creating conflicts in unrelated features. CI verifies that every
 registered catalog has the same key paths and interpolation tokens for all
 supported languages, and that each runtime locale map imports its own catalog.
+The CI lint also rejects a non-English catalog value copied unchanged from a
+British English sentence. Stable identifiers, URLs, and short technical
+templates may remain identical; human review is still required for accuracy
+and wording that fits the control.
 Connected accounts and their provider permissions, project-tool links, model
 subscriptions, device pairing, and settings-owned model and paired-agent
 controls use the `settingsConnections` namespace. Google capability IDs remain

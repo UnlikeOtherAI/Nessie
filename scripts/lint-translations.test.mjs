@@ -43,6 +43,18 @@ test('reports missing locale keys, empty values, and interpolation mismatch', as
   assert.ok(errors.some((error) => error.includes('it/accountMenu.json: missing key other')));
 });
 
+test('rejects English prose left in non-English catalogs but permits stable examples', async (t) => {
+  const paths = await fixture(t, {
+    catalogs: {
+      default: { greeting: 'No projects available yet.', address: 'https://example.com/mcp' },
+      cs: { greeting: 'No projects available yet.', address: 'https://example.com/mcp' },
+    },
+  });
+  const errors = await checkTranslations(paths.i18n, paths.sourceRoot);
+  assert.ok(errors.some((error) => error.includes('cs/accountMenu.json: greeting is still the English sentence')));
+  assert.ok(!errors.some((error) => error.includes('address is still the English sentence')));
+});
+
 test('reports incomplete catalogs, namespace registration drift, and missing source keys', async (t) => {
   const paths = await fixture(t, { catalogs: { default: { greeting: 'Hello' }, de: {} }, source: "const { t } = useTranslation('accountMenu'); t('missing');" });
   const namespaceFile = join(paths.i18n, 'namespaces.ts');

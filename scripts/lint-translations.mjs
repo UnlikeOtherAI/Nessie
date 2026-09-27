@@ -28,6 +28,17 @@ function nativeInterpolationTokens(value) {
     .sort();
 }
 
+// A copied English sentence is an unfinished translation even when its key and
+// placeholders are present. Technical examples and identifier-only templates
+// legitimately remain the same in every language.
+function untranslatedSentence(source, translated) {
+  if (source !== translated || source.includes('://') || /^[\w.-]+\.[a-z]{2,}$/i.test(source)) {
+    return false;
+  }
+  const prose = source.replace(/{{[^}]+}}|{[a-zA-Z][a-zA-Z0-9_]*}|<[^>]+>/g, '').trim();
+  return prose.length >= 12 && [...prose.matchAll(/\b[A-Za-z]{2,}\b/g)].length >= 3;
+}
+
 async function jsonFiles(directory) {
   try {
     return (await readdir(directory, { withFileTypes: true }))
@@ -202,6 +213,9 @@ export async function checkTranslations(i18nRoot, sourceRoot) {
       }
       for (const [key, sourceValue] of source) {
         if (!target.has(key)) continue;
+        if (locale !== 'en-US' && untranslatedSentence(sourceValue, target.get(key))) {
+          errors.push(`${locale}/${namespace}.json: ${key} is still the English sentence`);
+        }
         const expected = interpolationTokens(sourceValue);
         const actual = interpolationTokens(target.get(key));
         if (JSON.stringify(expected) !== JSON.stringify(actual)) {
@@ -254,6 +268,9 @@ export async function checkNativeCatalogs(catalogRoot, label) {
       }
       const expected = nativeInterpolationTokens(sourceValue);
       const actual = nativeInterpolationTokens(leaves.get(key));
+      if (locale !== 'en-US' && untranslatedSentence(sourceValue, leaves.get(key))) {
+        errors.push(`${label}/${locale}/native.json: ${key} is still the English sentence`);
+      }
       if (JSON.stringify(expected) !== JSON.stringify(actual)) {
         errors.push(`${label}/${locale}/native.json: ${key} interpolation tokens differ`);
       }
