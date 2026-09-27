@@ -653,5 +653,107 @@
     "disconnectTitle": "¿Desconectar {{name}}?",
     "testFailed": "No se pudo probar el buzón.",
     "disconnectFailed": "No se pudo desconectar."
+  },
+  "integrations": {
+    "waysTitle": "Formas de conexión",
+    "for": {
+      "company": "Para la empresa",
+      "project": "Para un proyecto o canal",
+      "you": "Para ti"
+    },
+    "back": "Volver a Aplicaciones",
+    "eyebrow": "Aplicaciones",
+    "integration": "Integración",
+    "notFound": "Integración no encontrada",
+    "renamed": "Puede que haya cambiado de nombre.",
+    "browseApps": "Explorar aplicaciones",
+    "accounts": "Cuentas",
+    "noAccounts": "Aún no hay ninguna cuenta de {{service}} conectada.",
+    "accountsLabel": "Cuentas de {{service}}",
+    "purpose": {
+      "AI": "IA",
+      "Browsers": "Navegadores",
+      "Chat": "Chat",
+      "Mail and calendar": "Correo y calendario",
+      "Research": "Investigación",
+      "Tickets and code": "Tareas y código"
+    },
+    "openProject": "Abrir un proyecto",
+    "openCompanyConnections": "Abrir conexiones de empresa",
+    "openAiModels": "Abrir modelos de IA",
+    "notConfigured": "{{service}} no está configurado en este despliegue. Pide ayuda a un administrador.",
+    "connectFailed": "No se pudo iniciar la conexión a {{service}}. Inténtalo de nuevo.",
+    "connectService": "Conectar {{service}}",
+    "connectSlack": "Conectar Slack",
+    "signInMicrosoft": "Iniciar sesión con Microsoft",
+    "keyConnection": "{{service}} usa una clave de API que se introduce en los ajustes del proyecto al añadir sus tableros. Después, la cuenta aparecerá aquí y en las cuentas conectadas.",
+    "enableForTeam": "Activarlo para tu equipo",
+    "signInGoogle": "Iniciar sesión con Google",
+    "googleDescription": "Elige qué pueden usar tus agentes. Puedes cambiar estos permisos más adelante.",
+    "googleNotConfigured": "El inicio de sesión con Google no está disponible aquí. Pide ayuda a un administrador o conecta una dirección de correo abajo.",
+    "googleChoicesLabel": "Qué pueden hacer los agentes",
+    "openingGoogle": "Abriendo Google…",
+    "continueGoogle": "Continuar con Google",
+    "googleSignInFailed": "No se pudo iniciar sesión con Google. Inténtalo de nuevo.",
+    "permissions": "Permisos",
+    "googlePermissionsBody": "Cada cuenta de Google muestra los permisos concedidos y los que has bloqueado. Puedes solicitar permisos adicionales de uno en uno o bloquearlos sin pedírselo a Google.",
+    "googleActingTitle": "Permitir que un agente actúe sin preguntar",
+    "googleActingBody": "En los ajustes «Actuar en tu nombre» de una cuenta de Google, puedes permitir que un agente envíe mensajes sin aprobarlos individualmente. No se aplica a tareas programadas ni a mensajes que no hayas revisado.",
+    "otherEmail": "Otro proveedor de correo",
+    "otherEmailDescription": "Para una dirección no compatible con Google, conecta su contraseña mediante un proveedor con IMAP y SMTP. Nessie encuentra los servidores y lee los mensajes en directo sin copiarlos.",
+    "services": {
+      "tickets": {
+        "about": "Añade los tableros de {{service}} a un proyecto y mantenlos sincronizados.",
+        "community": "La aplicación comunitaria de {{service}} también está en Todas las aplicaciones. Los tableros se sincronizan con la cuenta conectada aquí.",
+        "company": "No disponible: los tableros se sincronizan como la persona que conectó la cuenta.",
+        "project": "Un miembro del proyecto añade un tablero en los ajustes del proyecto con una cuenta conectada aquí.",
+        "you": "Conecta tu propia cuenta de {{service}} abajo."
+      },
+      "cloud-browser": {
+        "name": "Navegador en la nube",
+        "about": "Un navegador real en la nube para que los agentes visiten sitios y realicen acciones.",
+        "company": "Un propietario conecta una cuenta de empresa o equipo en Conexiones de empresa.",
+        "project": "Una ejecución usa tu cuenta, la del equipo o la de la empresa.",
+        "you": "Conecta tu cuenta abajo. Solo se usará en las ejecuciones que inicies."
+      },
+      "deep-water": {
+        "name": "Investigación DeepWater",
+        "about": "Investigación profunda que acuerda primero el encargo contigo y vuelve a la conversación original.",
+        "company": "Un propietario la activa abajo para cada equipo y después la habilita para los agentes.",
+        "project": "No disponible: la investigación se activa para todo un equipo.",
+        "you": "No hay nada que conectar. Pide una investigación en una conversación cuando tu equipo la haya activado."
+      },
+      "google-workspace": {
+        "name": "Google Workspace",
+        "about": "Tu correo, calendario y Meet de Google para tus agentes, con permisos concedidos por separado.",
+        "community": "La aplicación comunitaria de Gmail también está en Todas las aplicaciones. No la necesitas para conectar una cuenta de Google aquí.",
+        "company": "Un buzón compartido se conecta como tal en Conexiones de empresa.",
+        "project": "No disponible: una cuenta de Google pertenece a una persona y solo se usa cuando lo solicita.",
+        "you": "Inicia sesión con Google abajo y elige qué pueden hacer los agentes."
+      },
+      "local-ai": {
+        "name": "IA local",
+        "about": "Modelos de IA en tu ordenador para tus agentes; nunca se envían a la nube.",
+        "company": "El permiso para ejecutar IA en los ordenadores se configura en Modelos de IA.",
+        "project": "No disponible: el modelo de un ordenador solo sirve a los agentes de su propietario.",
+        "you": "Busca abajo los modelos de este ordenador."
+      },
+      "microsoft-365": {
+        "name": "Microsoft 365",
+        "about": "Tu correo de Microsoft se importa para que las automatizaciones y tu Chief of Staff puedan usarlo.",
+        "community": "La aplicación comunitaria de Outlook también puede estar en Todas las aplicaciones. No la necesitas para una cuenta conectada aquí.",
+        "company": "Un buzón compartido se conecta como tal en Conexiones de empresa.",
+        "project": "No disponible: una cuenta de Microsoft pertenece a una persona.",
+        "you": "Inicia sesión con Microsoft abajo."
+      },
+      "slack": {
+        "name": "Slack",
+        "about": "Los mensajes de Slack se importan para que puedan usarlos las automatizaciones y tu Chief of Staff.",
+        "community": "La aplicación comunitaria de Slack también está en Todas las aplicaciones. No la necesitas para una cuenta conectada aquí.",
+        "company": "Aún no está disponible: cada persona conecta su propia cuenta de Slack.",
+        "project": "No disponible: una cuenta de Slack pertenece a una persona.",
+        "you": "Conecta tu propia cuenta de Slack abajo."
+      }
+    }
   }
 }
