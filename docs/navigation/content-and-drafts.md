@@ -17,7 +17,8 @@ restore selected reads before the authenticated app mounts.
 boards and board cards, and every read the Channels sidebar and rail are drawn
 from — the agent lists (`agentKeys.all`, `agentKeys.allScopes`), favourites,
 the people directory, the Personal Assistant state, the current organisation
-(its name, logo and theme) and each agent DM's conversation list
+(its name, logo and theme, and the reader's administration standing, which its
+refresh confirms like every other restored read) and each agent DM's conversation list
 (`agentKeys.roomConversations`). A reload therefore paints the whole menu,
 expanded agent conversations included, before the network answers, instead of
 growing it row by row as each read lands. It hydrates the same React Query keys after a live
