@@ -271,6 +271,7 @@
   "editor": {
     "editDescription": "Nastavení: {{type}}",
     "createDescription": "Vyberte, co probudí agenta nebo pracovní postup a jak se má spustit.",
+    "createDescriptionFor": "Vyberte, kdy se {{name}} probudí a jak má běžet.",
     "editTitle": "Upravit trigger",
     "createTitle": "Vytvořit trigger",
     "description": "Popis",
