@@ -5,7 +5,9 @@
     "signInAgain": "Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an.",
     "forbidden": "Sie haben keine Berechtigung für diese Aktion."
   },
-  "draft": { "saveFailed": "Speichern fehlgeschlagen. Dein Entwurf bleibt erhalten." },
+  "draft": {
+    "saveFailed": "Speichern fehlgeschlagen. Dein Entwurf bleibt erhalten."
+  },
   "toast": {
     "errorTitle": "Etwas ist schiefgelaufen",
     "dismiss": "Benachrichtigung schließen"
@@ -236,5 +238,8 @@
     "createFailed": "Das Element konnte nicht erstellt werden. Bitte versuchen Sie es erneut.",
     "nothingToChoose": "Noch nichts zur Auswahl",
     "creatingNamed": "„{{name}}“ wird erstellt…"
+  },
+  "notifications": {
+    "newMessage": "Neue Nachricht"
   }
 }

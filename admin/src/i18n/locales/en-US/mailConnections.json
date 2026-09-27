@@ -238,5 +238,12 @@
     "openGmailDraft": "Open Gmail to send this draft",
     "bcc": "Bcc",
     "thisMessage": "this message"
+  },
+  "mailErrors": {
+    "chooseMailbox": "Choose a mailbox first.",
+    "chooseConversation": "Choose a conversation first.",
+    "draftUnavailable": "This provider draft cannot be updated.",
+    "chooseSendAction": "Choose a mailbox send action.",
+    "undoUnavailable": "This send cannot be undone."
   }
 }

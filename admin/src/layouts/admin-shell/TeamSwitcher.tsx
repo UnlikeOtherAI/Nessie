@@ -13,7 +13,7 @@ import { useAcceptTeamInvitation } from '../../facades/team/invitations'
 import { TeamAvatar } from '../../components/primitives/TeamAvatar'
 import { startExternalSignIn, startTeamSwitchReauthorization } from '../../lib/external-auth'
 import { isReactNativeWebView } from '../../lib/native-shell'
-import { IMPORTED_SESSION_SCOPE_MESSAGE } from '../../lib/imported-session-policy'
+import { importedSessionScopeMessage } from '../../lib/imported-session-policy'
 import { useTeamSwitchNavigation } from '../../facades/team/navigation'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useTheme } from '../../providers/ThemeProvider'
@@ -110,7 +110,7 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
     invite: UoaPendingTeamInvite,
   ): Promise<void> => {
     if (sessionMode === 'imported') {
-      setSwitchError(IMPORTED_SESSION_SCOPE_MESSAGE)
+      setSwitchError(importedSessionScopeMessage())
       return
     }
     setSwitchError(null)
@@ -133,7 +133,7 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
       return
     }
     if (sessionMode === 'imported') {
-      setSwitchError(IMPORTED_SESSION_SCOPE_MESSAGE)
+      setSwitchError(importedSessionScopeMessage())
       return
     }
     setSwitchError(null)

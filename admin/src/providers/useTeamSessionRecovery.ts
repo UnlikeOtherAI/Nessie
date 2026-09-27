@@ -13,7 +13,7 @@ import {
   type SwitchContextInput,
   type SwitchUoaTeamInput,
 } from '@nessie/client-core'
-import { IMPORTED_SESSION_SCOPE_MESSAGE } from '../lib/imported-session-policy'
+import { importedSessionScopeMessage } from '../lib/imported-session-policy'
 import type { AmbientRefreshGateHost } from './ambient-refresh-gate-host'
 
 type UseTeamSessionRecoveryInput = {
@@ -118,7 +118,7 @@ export const useTeamSessionRecovery = ({
 
   const assertReScopable = useCallback((): void => {
     if (tokenRef.current && importedSessionTokenRef.current === tokenRef.current) {
-      throw new Error(IMPORTED_SESSION_SCOPE_MESSAGE)
+      throw new Error(importedSessionScopeMessage())
     }
   }, [importedSessionTokenRef, tokenRef])
 
