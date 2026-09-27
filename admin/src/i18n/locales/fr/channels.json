@@ -8,15 +8,7 @@
     "to": "À",
     "searchRecipients": "Rechercher des personnes ou des agents",
     "messagePlaceholder": "Message",
-    "dropFiles": "Déposez les fichiers à joindre",
-    "systemAgents": {
-      "personalAssistantName": "Assistant personnel",
-      "personalAssistantRole": "assistant personnel",
-      "agentDesignerName": "Concepteur d’agents",
-      "agentDesignerRole": "concepteur d’agents",
-      "dashboardDesignerName": "Concepteur de tableaux de bord",
-      "dashboardDesignerRole": "concepteur de tableaux de bord"
-    }
+    "dropFiles": "Déposez les fichiers à joindre"
   },
   "channels": {
     "messagePersonalAssistant": "Écrire à l’assistant personnel",
