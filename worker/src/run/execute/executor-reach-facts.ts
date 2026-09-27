@@ -117,9 +117,11 @@ const codingSentences = (coding: ExecutorCodingSessionsReach, machine: string): 
     ...(agents.length ? [`You can have a coding agent on ${machine} (${agents.join(', ')}, in the folders `
       + `${coding.roots.join(', ')}) do coding work through the \`coding_session_*\` tools: you brief it, follow it, `
       + 'and review what it changed; you never write the code yourself.'] : []),
-    ...(coding.terminal ? [`You can run authorized commands directly on ${machine} through `
-      + '`terminal_session_start`, `terminal_session_read` and `terminal_session_write`, starting in the folders '
-      + `${coding.roots.join(', ')}. Use \`coding_session_close\` when finished; do not repeat completed commands.`] : []),
+    ...(coding.terminal ? [`You can run commands interactively on ${machine}, in a terminal with the person's own `
+      + 'access, as far as that computer\'s command rules allow: `terminal_session_start` runs the program you name '
+      + '(any folder, the home folder by default), `terminal_session_read` shows its screen and status, and '
+      + '`terminal_session_write` types into it. Use `coding_session_close` when finished; do not repeat completed '
+      + 'commands.'] : []),
   ].join(' ')
   if (coding.sessions === null) return reach
   if (coding.sessions.length === 0) return `${reach} You hold no open coding sessions there.`
@@ -344,7 +346,7 @@ export const loadExecutorReachFacts = async (
             .map((agent) => CODING_AGENT_LABELS[agent]),
           roots: facts.rootNames.filter((root) => !scope || scope.allowedRootNames.includes(root)),
           sessions: reportedOwnSessions(binding, input.agentId, ownDm, scope?.contextId),
-          ...(terminal && facts.agents.includes('terminal') ? { terminal: true as const } : {}),
+          ...(terminal && facts.terminalCommands === 'commandRules' ? { terminal: true as const } : {}),
         }
       : undefined
     if (codingSessions?.sessions?.some((session) => session.title !== undefined) && input.hostOutput) {

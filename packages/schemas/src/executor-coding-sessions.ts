@@ -130,10 +130,21 @@ export const ExecutorCodingSessionsFactsSchema = z
      * machine access refuses as too old.
      */
     unaskedCommands: z.enum(['any', 'listed']).optional(),
+    /**
+     * `commandRules`: a `terminal` session starts the program the agent names
+     * when it starts one — any program while the computer allows all
+     * commands, otherwise one its allowlist names, and never one its denylist
+     * names. The rules themselves stay on the machine. Absent from an older
+     * daemon's descriptor, whose terminal ran one program configured locally;
+     * the terminal tools are offered only when this is present.
+     */
+    terminalCommands: z.literal('commandRules').optional(),
   })
   .strict()
   .refine((facts) => facts.existingSessions || (facts.agents.length > 0 && facts.rootNames.length > 0),
     'Managed coding sessions need an agent and a root.')
+  .refine((facts) => facts.terminalCommands === undefined || facts.agents.includes('terminal'),
+    'Terminal commands are stated only when terminal sessions are offered.')
   .refine(
     (facts) => sameMembers(Object.keys(facts.permissionMode), facts.agents),
     'Every offered coding agent states its permission mode, and only those do.',

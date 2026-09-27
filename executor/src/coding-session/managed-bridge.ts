@@ -12,8 +12,9 @@ import {
   requiredText,
   sessionIdArgument,
 } from './bridge-tools.js'
+import type { LocalCommandPolicy } from '../command-policy.js'
 import { buildAgentEnvironment } from './agent-env.js'
-import { codingSessionsDigestMatches, type LoadedCodingSessionsConfig } from './config.js'
+import { codingSessionsDigestMatches, offeredCodingAgents, type LoadedCodingSessionsConfig } from './config.js'
 import { ensureCodingSessionHost, resolveExecutorEntry } from './host-spawn.js'
 import type { PathRewriter } from './path-rewrite.js'
 import { reviewCodingSession } from './review.js'
@@ -48,6 +49,7 @@ import {
 } from './session-requests.js'
 import { composeCodingStatus, deriveCodingStatus } from './status.js'
 import { readSessionScreen, sessionScreenText } from './session-view.js'
+import { terminalLaunch } from './terminal-launch.js'
 import {
   codingSessionIsLive,
   type CodingAgentName,
@@ -74,6 +76,8 @@ export type CodingBridgeCallMeta = {
   ownerKey?: string
   commandId?: string
   daemonControl: boolean
+  /** This computer's command rules, from the daemon: what a terminal session may start. */
+  commandRules?: LocalCommandPolicy
 }
 
 export type CodingBridge = {
@@ -112,6 +116,14 @@ const titleFrom = (prompt: string): string => {
 const costOf = (state: CodingSessionState | undefined): { totalCostUsd?: number } => (
   state?.totalCostUsd === undefined ? {} : { totalCostUsd: state.totalCostUsd }
 )
+
+/** How a terminal session's program exited, once it has: whether the command it ran succeeded. */
+const exitOf = (state: CodingSessionState | undefined): { exitCode?: number } => (
+  state?.exitCode === undefined ? {} : { exitCode: state.exitCode }
+)
+
+/** Where a new session runs and what it is first given. */
+type StartTarget = { rootName: string; path: string; title: string; prompt: string; command?: string[]; cwd?: string }
 
 export const createCodingBridge = async (loaded: LoadedCodingSessionsConfig): Promise<CodingBridge> => {
   const reviewed = codingSessionsDigestMatches(loaded)
@@ -184,7 +196,9 @@ export const createCodingBridge = async (loaded: LoadedCodingSessionsConfig): Pr
   const briefStatus = async (paths: CodingSessionPaths) => {
     const state = await readState(paths)
     const derived = await deriveCodingStatus(paths, state)
-    return { status: derived.status, ...(derived.reason ? { reason: derived.reason } : {}), ...costOf(state) }
+    return {
+      status: derived.status, ...(derived.reason ? { reason: derived.reason } : {}), ...costOf(state), ...exitOf(state),
+    }
   }
 
   const list = async (ownerKey: string): Promise<Record<string, unknown>> => {
@@ -204,23 +218,35 @@ export const createCodingBridge = async (loaded: LoadedCodingSessionsConfig): Pr
     sessions.sort((left, right) => right.updatedAt.localeCompare(left.updatedAt))
     return {
       roots: rootSet.roots.map((root) => ({ name: root.name, available: root.canonical !== undefined })),
-      agents: Object.keys(loaded.config.agents),
+      agents: offeredCodingAgents(loaded.config),
       sessions: sessions.slice(0, 30),
     }
   }
 
-  const start = async (value: unknown, ownerKey: string, commandId: string): Promise<Record<string, unknown>> => {
+  /** Claude Code and Codex: a task, in a folder inside one of the reviewed roots. */
+  const structuredTarget = async (value: unknown): Promise<StartTarget> => {
     const args = argumentsFor(value, ['agent', 'root', 'path', 'prompt', 'title'])
-    const agent = args.agent as CodingAgentName
-    if (typeof agent !== 'string' || !loaded.config.agents[agent]) {
-      invalidArguments(`agent must be one of: ${Object.keys(loaded.config.agents).join(', ')}.`)
-    }
     const root = findCodingRoot(rootSet, args.root)
     const path = normalizeCodingPath(args.path)
     await resolveCodingFolder(root, path)
-    const prompt = agent === 'terminal' && args.prompt === '' ? '' : requiredText(args.prompt, 'prompt', 32_000)
-    const title = args.title === undefined ? (agent === 'terminal' ? 'Terminal session' : titleFrom(prompt))
-      : requiredText(args.title, 'title', 120).trim()
+    const prompt = requiredText(args.prompt, 'prompt', 32_000)
+    const title = args.title === undefined ? titleFrom(prompt) : requiredText(args.title, 'title', 120).trim()
+    return { rootName: root.name, path, title, prompt }
+  }
+
+  /** A terminal: the program the agent names, when this computer's command rules permit it, in any folder. */
+  const terminalTarget = async (value: unknown, commandRules: LocalCommandPolicy | undefined): Promise<StartTarget> => {
+    const launch = await terminalLaunch(value, commandRules)
+    return { rootName: 'terminal', path: '.', title: launch.title, prompt: '', command: launch.command, cwd: launch.cwd }
+  }
+
+  const start = async (
+    value: unknown, ownerKey: string, commandId: string, commandRules: LocalCommandPolicy | undefined,
+  ): Promise<Record<string, unknown>> => {
+    const agent = (value && typeof value === 'object' ? (value as Record<string, unknown>).agent : undefined) as CodingAgentName
+    const offered = offeredCodingAgents(loaded.config)
+    if (typeof agent !== 'string' || !offered.includes(agent)) invalidArguments(`agent must be one of: ${offered.join(', ')}.`)
+    const target = agent === 'terminal' ? await terminalTarget(value, commandRules) : await structuredTarget(value)
     requireReviewedConfig()
     const previous = await replayed(commandId, ownerKey)
     if (previous) {
@@ -247,13 +273,15 @@ export const createCodingBridge = async (loaded: LoadedCodingSessionsConfig): Pr
     }
     const paths = codingSessionPaths(stateDir, sessionId)
     await mkdir(paths.inbox, { recursive: true, mode: 0o700 })
+    const { rootName, path, title } = target
     const meta: CodingSessionMeta = {
-      version: 1, sessionId, ownerKey, agent, rootName: root.name, path, title, createdAt: new Date().toISOString(),
+      version: 1, sessionId, ownerKey, agent, rootName, path, title, createdAt: new Date().toISOString(),
+      ...(target.command ? { command: target.command, cwd: target.cwd! } : {}),
     }
     await createJsonExclusive(paths.meta, meta)
-    await writeRequest(paths, { id: commandId, kind: 'start', text: prompt, at: meta.createdAt })
+    await writeRequest(paths, { id: commandId, kind: 'start', text: target.prompt, at: meta.createdAt })
     await ensureHost(paths, sessionId, true)
-    return { sessionId, status: 'starting', agent, root: root.name, path, title }
+    return { sessionId, status: 'starting', agent, ...(target.command ? {} : { root: rootName, path }), title }
   }
 
   /** send, interrupt and close: one request per executor command, then a live host. */
@@ -326,6 +354,9 @@ export const createCodingBridge = async (loaded: LoadedCodingSessionsConfig): Pr
   const review = async (value: unknown, ownerKey: string): Promise<Record<string, unknown>> => {
     const args = argumentsFor(value, ['sessionId', 'pullRequest'])
     const { paths, meta } = await owned(args.sessionId, ownerKey)
+    if (meta.agent === 'terminal') {
+      throw new CodingBridgeError('coding_session_review_unavailable', 'A terminal session has no review: read its screen.')
+    }
     const pullRequest = args.pullRequest === undefined ? undefined : pullRequestArgument(args.pullRequest)
     const root = findCodingRoot(rootSet, meta.rootName)
     const folder = await resolveCodingFolder(root, meta.path)
@@ -431,7 +462,7 @@ export const createCodingBridge = async (loaded: LoadedCodingSessionsConfig): Pr
           argumentsFor(args, [])
           return await list(ownerKey)
         }
-        if (tool === 'session_start') return await start(args, ownerKey, commandId)
+        if (tool === 'session_start') return await start(args, ownerKey, commandId, meta.commandRules)
         if (tool === 'session_status') return await status(args, ownerKey)
         if (tool === 'session_send') return await request('send', args, ownerKey, commandId)
         if (tool === 'session_interrupt') return await request('interrupt', args, ownerKey, commandId)

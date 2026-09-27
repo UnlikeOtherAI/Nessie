@@ -111,6 +111,8 @@ const validMeta = (value: unknown): value is CodingSessionMeta => {
   return meta.version === 1 && typeof meta.sessionId === 'string' && typeof meta.ownerKey === 'string'
     && (meta.agent === 'claude' || meta.agent === 'codex' || meta.agent === 'terminal') && typeof meta.rootName === 'string'
     && typeof meta.path === 'string' && typeof meta.title === 'string' && typeof meta.createdAt === 'string'
+    && (meta.command === undefined || (Array.isArray(meta.command) && meta.command.every((arg) => typeof arg === 'string')))
+    && (meta.cwd === undefined || typeof meta.cwd === 'string')
 }
 
 export const readSessionMeta = async (paths: CodingSessionPaths): Promise<CodingSessionMeta | undefined> => {

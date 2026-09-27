@@ -2,8 +2,8 @@
 
 Nessie decides **who may use a paired executor**: people, agents, projects and
 team access. The executor decides **what this computer makes available**.
-Folder access, command rules and installed interactive programs are configured
-on the computer, separately for each paired team. Nessie's hosted UI and API
+Folder access and command rules are configured on the computer, separately for
+each paired team. Nessie's hosted UI and API
 cannot edit them. Remote desktop access to the computer is still local control.
 
 ## One console on macOS and Windows
@@ -53,7 +53,8 @@ paths remain. These are launch rules, not a restriction on subprocesses a
 permitted program may spawn.
 
 The daemon checks the local rules before accepting `command.run`, and the
-command-session manager checks them before creating a guest. The new rules
+command-session manager checks them before creating a guest. The same rules
+decide which programs an interactive terminal may start (below). The new rules
 are never included in the signed server descriptor. The descriptor still
 reports available operations and named roots. Untouched old descriptors may
 retain their legacy allowlist field; the next local edit moves those rules to
@@ -62,22 +63,21 @@ apply the rules. A CLI operator restarts the daemon after changing them.
 Allow-all is the default command policy; availability of sandboxed
 `command.run` still requires a configured guest runtime.
 
-## Interactive programs
+## Interactive terminals
 
-Under **Commands**, enter the installed executable and optional arguments
-(one per line), then select its working folder. This configures the existing
-terminal-session bridge, supporting Codex, Gemini, Claude and other interactive
-programs. Windows uses ConPTY; macOS/Linux require tmux on PATH.
-On Windows use the actual executable, or `node` with the CLI's script path as
-an argument, rather than a `.cmd`, `.bat` or `.ps1` shim.
-
-Interactive programs are an explicit local grant of the OS account's access.
-Their working folder is not an OS sandbox, and executor command allow/deny
-rules do not police commands those programs execute internally. The console
-states this distinction. Their working root must be separate from draft
-workspace roots and executor state. Existing structured coding-agent settings
-are preserved when the terminal entry changes. Nessie's Sessions surface
-continues to expose live terminal views under its existing access checks.
+Nothing is configured for them. An agent the team has given local-apps access
+can start any program the team's command rules permit in an interactive
+terminal on this computer — a shell, Codex, Gemini, Claude or any other
+installed CLI — in any folder, the home folder by default, then read its screen
+and status and type into it. The same **Commands** rules decide what may start:
+allow-all starts any program, an allowlist starts only the programs it names,
+by bare name found on PATH, and the denylist always wins. Windows uses ConPTY;
+macOS and Linux need tmux on PATH. The console states the distinction below:
+a terminal program runs with the OS account's access, its folder is not a
+sandbox, and the rules do not police what that program runs from there.
+Nessie's Sessions surface exposes live terminal views under its existing
+access checks. The full contract is
+[terminal sessions](executor-protocol/terminal-sessions.md#what-a-terminal-may-start).
 
 ## CLI
 
@@ -97,8 +97,8 @@ Installation and startup: [executor packages](running-the-apps/executor-cli.md).
 credential-free list of CLI pairings, with names read from the server and IDs
 still available offline. `--state-root` selects an alternate CLI-format root;
 `--state-dir` addresses a specific app-owned connection for local configuration.
-The existing `configure --configuration-input-stdin` handles folders, operations
-and interactive-program settings without placing their contents in argv.
+The existing `configure --configuration-input-stdin` handles folders, operations,
+command rules and coding-agent settings without placing their contents in argv.
 
 ## Verification
 

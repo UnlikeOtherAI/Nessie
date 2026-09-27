@@ -111,14 +111,9 @@ try {
     assert.match(await page.locator('#claude-channel-setup').textContent(), /dangerously-load-development-channels/)
     await page.screenshot({ path: join(output, `${host}-claude-setup.png`), fullPage: true })
     await page.locator('#claude-channel-setup summary').click()
-    await page.locator('#terminal-command').fill('node')
-    await page.locator('#terminal-arguments').fill('/installed/gemini.js\n--debug')
-    await page.getByRole('button', { name: 'Choose working folder…' }).click()
-    await page.getByRole('button', { name: 'Save interactive program' }).click()
-    const terminal = await page.evaluate(() => window.calls.filter((call) =>
-      call.command === 'executor_configure' && call.args.configurationInput.terminalProgram).at(-1))
-    assert.equal(terminal.args.executorId, 'team-1')
-    assert.deepEqual(terminal.args.configurationInput.terminalProgram.command, ['node', '/installed/gemini.js', '--debug'])
+    // Terminal sessions start any permitted command, so the console configures no program for them.
+    assert.equal(await page.locator('#terminal-form, #terminal-command').count(), 0)
+    assert.match(await page.locator('#tab-commands').textContent(), /interactive terminal on this computer/)
     await page.locator('[data-tab="folders"]').click()
     assert.match(await page.locator('#reach-folders').textContent(), /Work/)
     await page.screenshot({ path: join(output, `${host}-folders.png`), fullPage: true })
