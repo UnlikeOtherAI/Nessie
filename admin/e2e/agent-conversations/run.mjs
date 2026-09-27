@@ -822,14 +822,18 @@ const main = async () => {
       await goto(page, `${room}/threads/${alphaThreadId}`)
       await page.waitForFunction((needle) => document.body.innerText.includes(needle),
         ALPHA_QUESTION, { timeout: 60_000 })
-      // The sidebar and the DM's own conversations column list every
-      // conversation with this agent by its first message (asserted above), so
-      // the feed is everything but those lists and the rail.
+      // The sidebar and the DM's own list — its column, or on a phone the
+      // Conversations tab of the home retained beneath this pushed screen —
+      // name every conversation with this agent by its first message (asserted
+      // above), so the feed is everything but those lists and the rail.
       const body = await page.evaluate(() => {
         const feed = document.body.cloneNode(true)
-        feed.querySelectorAll(
-          '.resizable-sidebar, nav[aria-label="Main navigation"], [data-testid="agent-conversations-column"]',
-        ).forEach((node) => node.remove())
+        feed.querySelectorAll([
+          '.resizable-sidebar',
+          'nav[aria-label="Main navigation"]',
+          '[data-testid="agent-conversations-column"]',
+          '[data-testid="agent-conversations-tab"]',
+        ].join(', ')).forEach((node) => node.remove())
         return feed.textContent ?? ''
       })
       assert.equal(body.includes(BETA_QUESTION), false,
