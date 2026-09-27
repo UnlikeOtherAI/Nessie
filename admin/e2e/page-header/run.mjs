@@ -84,6 +84,14 @@ try {
 
   await mkdir(outDir, { recursive: true })
   await pinGeometry(page, { actionHeight: 31, barHeight: 43, label: 'fine pointer', toggleHeight: 22 })
+  const editorHeader = page.getByRole('heading', { name: 'Edit document' }).locator('xpath=ancestor::header')
+  const location = editorHeader.getByRole('navigation', { name: 'Document location' })
+  const headingBox = await editorHeader.getByRole('heading', { name: 'Edit document' }).boundingBox()
+  const locationBox = await location.boundingBox()
+  assert.ok(locationBox && headingBox && locationBox.x + locationBox.width <= headingBox.x,
+    'desktop: the non-interactive document location precedes Edit document')
+  assert.equal(await location.locator('a, button').count(), 0, 'the location has no interactive crumbs')
+  await editorHeader.screenshot({ path: resolve(outDir, 'document-editor.png') })
   for (const theme of ['sandstone', 'nebula', 'daylight', 'midnight', 'ocean', 'graphite']) {
     const board = page.locator(`[data-theme-board="${theme}"]`)
     await board.screenshot({ path: resolve(outDir, `${theme}.png`) })
@@ -96,7 +104,7 @@ try {
   await sandstone.locator('header').first().screenshot({ path: resolve(outDir, 'hover-secondary.png') })
   // A disabled action must not repaint under the pointer: the dimming is the
   // only cue saying it cannot be pressed.
-  const disabledEdit = sandstone.getByRole('button', { name: 'Edit' })
+  const disabledEdit = sandstone.getByRole('button', { name: 'Edit', exact: true })
   await disabledEdit.hover({ force: true })
   await sandstone.locator('header').nth(2).screenshot({ path: resolve(outDir, 'hover-disabled.png') })
   await sandstone.getByRole('button', { name: 'Configure' }).click()
@@ -158,6 +166,12 @@ try {
   })
   const phonePage = await phoneContext.newPage()
   await phonePage.goto(`${ADMIN_URL}/e2e/page-header/index.html`)
+  const phoneEditorHeader = phonePage.getByRole('heading', { name: 'Edit document' }).locator('xpath=ancestor::header')
+  const phoneHeadingBox = await phoneEditorHeader.getByRole('heading', { name: 'Edit document' }).boundingBox()
+  const phoneLocationBox = await phoneEditorHeader.getByRole('navigation', { name: 'Document location' }).boundingBox()
+  assert.ok(phoneLocationBox && phoneHeadingBox && phoneLocationBox.y + phoneLocationBox.height <= phoneHeadingBox.y,
+    'phone: the document location sits above Edit document')
+  await phoneEditorHeader.screenshot({ path: resolve(outDir, 'document-editor-phone.png') })
   const phoneMore = phonePage.getByRole('button', { name: 'More page actions' }).first()
   await phoneMore.waitFor()
   const phoneMoreBox = await phoneMore.boundingBox()
