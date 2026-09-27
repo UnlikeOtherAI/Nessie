@@ -128,7 +128,7 @@ export const AdminSidebarNav = ({
         nativeTouchShell ? 'touch-sidebar' : '',
       ].join(' ')}
     >
-      <nav className="min-h-0 flex-1 overflow-y-auto py-1">
+      <nav className="min-h-0 flex-1 overflow-y-auto py-1" data-phone-root-scroll>
         {groupsWithBadges.map((group) => (
           <AdminNavSection
             group={group}
