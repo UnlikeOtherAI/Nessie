@@ -25,6 +25,9 @@ test('every integration route copy key resolves in all supported locales', () =>
   const routeCopy = Object.values(INTEGRATIONS).flatMap((integration) => [
     integration.about,
     integration.communityNote,
+    `purpose.${integration.purpose}`,
+    ['jira', 'linear', 'github', 'trello'].includes(integration.slug)
+      ? null : `services.${integration.slug}.name`,
     integration.ways.company.sentence,
     integration.ways.project.sentence,
     integration.ways.you.sentence,

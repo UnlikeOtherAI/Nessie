@@ -51,6 +51,8 @@ The worker localizes built-in push titles and body templates per recipient for
 no-IdP accounts, using the validated `User.preferences.language` value. Dynamic
 names, channel labels, task/page titles and message content remain unchanged.
 Unknown or absent local language values use `en-GB`.
+The worker push catalog is checked by its exhaustive `UiLanguage`/key types and
+by a test for nonempty copy and matching placeholders across all seven locales.
 
 UOA recipients use `global.locale` as the sole language authority. The
 background worker currently has no safe fresh-read path: UOA locale reads need

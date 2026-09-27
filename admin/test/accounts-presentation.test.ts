@@ -95,8 +95,9 @@ test('the Integrations shelf is exactly the ten agreed slugs, each saying every 
     const integration = INTEGRATIONS[slug]
     assert.equal(integration.slug, slug)
     assert.equal(integrationPath(slug), `/admin/apps/integrations/${slug}`)
-    for (const way of [integration.ways.you, integration.ways.project, integration.ways.company]) {
-      assert.match(way.sentence, /^[A-Z].*\.$/, `${slug}: a sentence`)
+    for (const [scope, way] of Object.entries(integration.ways)) {
+      assert.match(way.sentence, /^services\.[\w-]+\.(you|project|company)$/,
+        `${slug}/${scope}: a stable catalog key`)
     }
     // Labels and headings name the service, never a protocol or a vendor behind it.
     assert.doesNotMatch(integration.name, PROTOCOL)
