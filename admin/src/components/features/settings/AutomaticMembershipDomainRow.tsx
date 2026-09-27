@@ -118,7 +118,7 @@ export const AutomaticMembershipDomainRow = ({
         <Notice role="status" size="sm" tone="warning">
           <div className="grid gap-2">
             <span>
-              {`UnlikeOtherAI no longer accepts the administrator who set `
+              {`Your sign-in provider no longer accepts the administrator who set `
                 + `${needsReauthorization.length === 1 ? 'this rule' : 'these rules'} up, so nobody `
                 + `new is being added. Nobody has lost access.`}
             </span>

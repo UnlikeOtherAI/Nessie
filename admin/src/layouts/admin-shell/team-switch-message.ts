@@ -38,12 +38,12 @@ export const teamSwitchFailureMessage = (input: {
   // authenticate them into. Saying so is the difference between a person
   // fixing it and a person retrying forever.
   if (input.code === 'SSO_TEAM_REAUTH_REQUIRED') {
-    return `${base} Sign in with UnlikeOtherAI to open it.`
+    return `${base} Sign in with your sign-in provider to open it.`
   }
   if (input.code === 'TEAM_NOT_UOA_LINKED') {
-    return `${base} It is not linked to UnlikeOtherAI, so it cannot be opened —`
+    return `${base} It is not linked to your sign-in provider, so it cannot be opened —`
       + ' signing in again will not help. An administrator has to recreate it'
-      + ' through UnlikeOtherAI.'
+      + ' there.'
   }
   return base
 }
