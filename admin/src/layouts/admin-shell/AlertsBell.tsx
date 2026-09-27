@@ -6,7 +6,7 @@ import { AlertRow } from '../../components/shared/AlertRow'
 import { SectionLabel } from '../../components/primitives/SectionLabel'
 import { UnreadBadge } from '../../components/primitives/UnreadBadge'
 import { useFocusMode } from '../../providers/FocusModeProvider'
-import { useToasts } from '../../providers/ToastProvider'
+import { notifyMutationError } from '../../providers/ToastProvider'
 import {
   getAlertLink,
   useAlertEvents,
@@ -45,7 +45,6 @@ type AlertsBellProps = {
 export const AlertsBell = ({ buttonClassName = 'admin-topbar-btn' }: AlertsBellProps) => {
   const { t } = useTranslation('inbox')
   const { focusModeEnabled } = useFocusMode()
-  const { pushToast } = useToasts()
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
   const triggerRef = useRef<HTMLButtonElement>(null)
@@ -64,7 +63,7 @@ export const AlertsBell = ({ buttonClassName = 'admin-topbar-btn' }: AlertsBellP
     setOpen(false)
     if (!alert.readAt) {
       markRead.mutate({ ids: [alert.id] }, {
-        onError: () => pushToast({ body: t('alerts.markReadFailed'), title: t('alerts.title') }),
+        onError: () => notifyMutationError(t('alerts.markReadFailed')),
       })
     }
     const link = getAlertLink(alert)
@@ -111,7 +110,7 @@ export const AlertsBell = ({ buttonClassName = 'admin-topbar-btn' }: AlertsBellP
             className="text-xs text-[color:var(--accent)] disabled:cursor-default disabled:text-[color:var(--tx3)]"
             disabled={unreadCount === 0 || markRead.isPending}
             onClick={() => markRead.mutate({ all: true }, {
-              onError: () => pushToast({ body: t('alerts.markReadFailed'), title: t('alerts.title') }),
+              onError: () => notifyMutationError(t('alerts.markReadFailed')),
             })}
             type="button"
           >
