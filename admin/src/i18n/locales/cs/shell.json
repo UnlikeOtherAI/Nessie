@@ -17,7 +17,8 @@
     "main": "Hlavní navigace",
     "title": "Navigace",
     "open": "Otevřít navigaci",
-    "skipToContent": "Přejít na obsah"
+    "skipToContent": "Přejít na obsah",
+    "knowledgeRail": "Znalosti"
   },
   "focus": {
     "turnOff": "Vypnout režim soustředění",

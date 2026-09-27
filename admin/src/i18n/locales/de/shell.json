@@ -17,7 +17,8 @@
     "main": "Hauptnavigation",
     "title": "Navigation",
     "open": "Navigation öffnen",
-    "skipToContent": "Zum Inhalt springen"
+    "skipToContent": "Zum Inhalt springen",
+    "knowledgeRail": "Wissen"
   },
   "focus": {
     "turnOff": "Fokusmodus ausschalten",

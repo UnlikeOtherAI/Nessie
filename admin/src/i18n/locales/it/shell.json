@@ -17,7 +17,8 @@
     "main": "Navigazione principale",
     "title": "Navigazione",
     "open": "Apri navigazione",
-    "skipToContent": "Vai al contenuto"
+    "skipToContent": "Vai al contenuto",
+    "knowledgeRail": "Sapere"
   },
   "focus": {
     "turnOff": "Disattiva la modalità concentrazione",
