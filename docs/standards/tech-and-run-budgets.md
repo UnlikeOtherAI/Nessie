@@ -60,6 +60,24 @@ summary and points here; **this file is the rule**.
     an owner's own price over the model service's published one;
     `cacheReadPerMillion / inputPerMillion`, clamped to [0,1]), else
     `NESSIE_CACHE_READ_WEIGHT` (0.25).
+  - **A run opens with what the run before it opened with.** `buildModelPrompt`
+    puts the stable anchor first, then the conversation, then everything that
+    is this run's alone — recalled memory, checkpoint notes, the clock, machine
+    reach, the reply plan — then the delivery fact and the request. Nothing
+    that changes per run may sit in front of the conversation: recalled memory
+    did, and no conversation ever matched a provider's prompt cache. The
+    conversation itself is the newest 20 to 39 messages
+    (`conversationWindowSize`, `worker/src/run/execute/conversation-window.ts`):
+    its first message moves 20 at a time, so between moves a run's
+    conversation is the previous run's plus what was said since. What falls
+    out of the window is reached with `message_history` or `history_lookup`,
+    not summarised: a summary is derived text and would have to carry the
+    basis of every message behind it. The Anthropic-style connector marks the
+    end of that conversation as a cache breakpoint, beside the anchor and the
+    final message; prefix-caching providers need nothing. A provider's cache
+    lasts minutes, so this pays in a live conversation and in a run's own
+    calls, never in a once-a-day schedule. Admin › Usage and limits shows the
+    share of input read from the cache.
   - Non-interactive runs (`payload.interactive !== true`) never ask and
     auto-continue up to `NESSIE_RUN_AUTO_CONTINUATIONS` (default 2), yielding to
     the per-(agent, thread) slot when busy. `delegate` sub-agents take a fixed

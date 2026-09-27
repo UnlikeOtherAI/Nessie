@@ -123,3 +123,103 @@ test('empty-answer recovery stays after the request even when the empty assistan
       + 'No answer or tool call arrived. Continue the authorized work.\n</system_instruction>',
   }])
 })
+
+const cacheMarks = (payload: ReturnType<typeof toAnthropicPayload>): string[] =>
+  payload.messages.flatMap((message) => Array.isArray(message.content)
+    ? message.content.flatMap((block) =>
+      block.cache_control ? [block.type === 'text' ? block.text : block.type] : [])
+    : [])
+
+test('with cache, the conversation a run opens with ends on its own breakpoint', () => {
+  const payload = toAnthropicPayload(
+    [
+      { role: 'system', content: ANCHOR },
+      { role: 'user', content: 'first question' },
+      { role: 'assistant', content: 'first answer' },
+      { role: 'system', content: MEMORY },
+      { role: 'system', content: 'Current date and time: 2026-09-27T20:00:00.000Z' },
+      { role: 'user', content: 'second question' },
+    ],
+    undefined,
+    { cache: true },
+  )
+
+  assert.deepEqual(systemBlocks(payload.system).map((block) => block.text), [ANCHOR])
+  assert.deepEqual(payload.messages.map((message) => message.role), ['user', 'assistant', 'user'])
+  // The end of the conversation, and the end of the request. Nothing between.
+  const marks = cacheMarks(payload)
+  assert.equal(marks.length, 2)
+  assert.equal(marks[0], 'first answer')
+  assert.ok(marks[1]?.endsWith('second question'))
+  assert.ok(marks[1]?.includes(MEMORY), 'this run\'s own context sits after the conversation')
+})
+
+test('the conversation breakpoint survives a following turn of the same role', () => {
+  const payload = toAnthropicPayload(
+    [
+      { role: 'system', content: ANCHOR },
+      { role: 'user', content: 'an earlier question nobody answered' },
+      { role: 'system', content: MEMORY },
+      { role: 'user', content: 'the question now' },
+    ],
+    undefined,
+    { cache: true },
+  )
+
+  // One user message on the wire, but the conversation's text is its own
+  // block: what is merged in after it cannot change the cached bytes.
+  assert.equal(payload.messages.length, 1)
+  const content = payload.messages[0]?.content
+  assert.ok(Array.isArray(content))
+  assert.deepEqual(content.map((block) => (block as { text: string }).text), [
+    'an earlier question nobody answered',
+    `<system_instruction>\n${MEMORY}\n</system_instruction>`,
+    'the question now',
+  ])
+  assert.deepEqual(cacheMarks(payload), ['an earlier question nobody answered', 'the question now'])
+})
+
+test('the conversation breakpoint does not move as the run goes on', () => {
+  const opening: ProviderMessage[] = [
+    { role: 'system', content: ANCHOR },
+    { role: 'user', content: 'first question' },
+    { role: 'assistant', content: 'first answer' },
+    { role: 'system', content: MEMORY },
+    { role: 'user', content: 'second question' },
+  ]
+  const later: ProviderMessage[] = [
+    ...opening,
+    {
+      role: 'assistant',
+      content: null,
+      toolCalls: [{ toolCallId: 'call_1', toolName: 'web_search', arguments: { query: 'tea' } }],
+    },
+    { role: 'tool', content: 'results', toolCallId: 'call_1' },
+    { role: 'system', content: 'Budget notice: wind down and hand over.' },
+  ]
+
+  const first = cacheMarks(toAnthropicPayload(opening, undefined, { cache: true }))
+  const second = cacheMarks(toAnthropicPayload(later, undefined, { cache: true }))
+
+  assert.equal(first[0], 'first answer')
+  assert.equal(second[0], 'first answer')
+  assert.equal(second.length, 2)
+})
+
+test('a run with no conversation behind it has no conversation breakpoint', () => {
+  const payload = toAnthropicPayload(messages, undefined, { cache: true })
+  assert.deepEqual(cacheMarks(payload), ['hi'])
+})
+
+test('without cache, a later system entry still joins the text around it', () => {
+  const payload = toAnthropicPayload([
+    { role: 'system', content: ANCHOR },
+    { role: 'user', content: 'an earlier question' },
+    { role: 'system', content: MEMORY },
+    { role: 'user', content: 'the question now' },
+  ])
+  assert.deepEqual(payload.messages, [{
+    role: 'user',
+    content: `an earlier question\n\n<system_instruction>\n${MEMORY}\n</system_instruction>\n\nthe question now`,
+  }])
+})

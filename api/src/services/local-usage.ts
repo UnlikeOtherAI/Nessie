@@ -35,18 +35,23 @@ const GROUP_COLUMN: Record<LocalUsageBy, Prisma.Sql> = {
 type GroupRow = {
   key: string | null
   input_tokens: bigint | number | null
+  cache_read_tokens: bigint | number | null
   output_tokens: bigint | number | null
   total_tokens: bigint | number | null
   estimated_cost: Prisma.Decimal | number | null
   unpriced_tokens: bigint | number | null
 }
 
-type Totals = Pick<LocalUsageRow, 'estimatedCost' | 'inputTokens' | 'outputTokens' | 'totalTokens' | 'unpricedTokens'>
+type Totals = Pick<
+  LocalUsageRow,
+  'cacheReadTokens' | 'estimatedCost' | 'inputTokens' | 'outputTokens' | 'totalTokens' | 'unpricedTokens'
+>
 
 const toNumber = (value: bigint | number | Prisma.Decimal | null): number =>
   value === null ? 0 : Number(value)
 
 const totalsOf = (row: GroupRow): Totals => ({
+  cacheReadTokens: toNumber(row.cache_read_tokens),
   estimatedCost: toNumber(row.estimated_cost),
   inputTokens: toNumber(row.input_tokens),
   outputTokens: toNumber(row.output_tokens),
@@ -55,6 +60,7 @@ const totalsOf = (row: GroupRow): Totals => ({
 })
 
 const addTotals = (left: Totals, right: Totals): Totals => ({
+  cacheReadTokens: left.cacheReadTokens + right.cacheReadTokens,
   estimatedCost: left.estimatedCost + right.estimatedCost,
   inputTokens: left.inputTokens + right.inputTokens,
   outputTokens: left.outputTokens + right.outputTokens,
@@ -62,7 +68,9 @@ const addTotals = (left: Totals, right: Totals): Totals => ({
   unpricedTokens: left.unpricedTokens + right.unpricedTokens,
 })
 
-const ZERO: Totals = { estimatedCost: 0, inputTokens: 0, outputTokens: 0, totalTokens: 0, unpricedTokens: 0 }
+const ZERO: Totals = {
+  cacheReadTokens: 0, estimatedCost: 0, inputTokens: 0, outputTokens: 0, totalTokens: 0, unpricedTokens: 0,
+}
 
 type Named = { name: string } | { privateAgent: true } | null
 
@@ -128,6 +136,7 @@ export const getLocalUsage = async (
     SELECT
       ${column}::text AS key,
       COALESCE(SUM(input_tokens), 0) AS input_tokens,
+      COALESCE(SUM(cache_read_tokens), 0) AS cache_read_tokens,
       COALESCE(SUM(output_tokens), 0) AS output_tokens,
       COALESCE(SUM(total_tokens), 0) AS total_tokens,
       COALESCE(SUM(estimated_cost_amount), 0) AS estimated_cost,
@@ -185,9 +194,11 @@ export const getLocalUsage = async (
 
   return {
     by: input.by,
+    cacheReadTokens: totals.cacheReadTokens,
     currency: 'USD',
     estimatedCost: totals.estimatedCost,
     from: from.toISOString(),
+    inputTokens: totals.inputTokens,
     period: input.period,
     rows,
     to: to.toISOString(),

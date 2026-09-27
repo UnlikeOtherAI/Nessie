@@ -163,6 +163,8 @@
       "loadFailed": "Usage could not be loaded.",
       "loading": "Loading usage…",
       "totalDescription": "{{tokens}} tokens and an estimated {{amount}} {{period}}.",
+      "fromCache": "From cache",
+      "cacheDescription": "{{share}} of what the models read came from the model service’s cache: {{tokens}} tokens.",
       "unpricedNotice": "{{count}} tokens have no known price, so the estimate leaves them out.",
       "setPrice": "Set a price on Model pricing",
       "empty": "Nothing was used {{period}} yet."
