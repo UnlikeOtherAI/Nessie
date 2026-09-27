@@ -40,6 +40,14 @@ type PendingAction = 'delete' | 'disconnect' | null
 const errorText = (cause: unknown, fallback: string): string =>
   cause instanceof Error ? cause.message : fallback
 
+/** How many of the channels and labels an import found are included, in words. */
+const includedSentence = (included: number, found: number): string => {
+  if (found === 1) return included === 1 ? 'The one found is included' : 'The one found is not included'
+  if (included === found) return `All ${found} are included`
+  if (included === 0) return `None of the ${found} are included`
+  return `${included} of ${found} are included`
+}
+
 export const CommsAccountSections = ({ connection }: { connection: CommsConnectionSummary }) => {
   const navigate = useNavigate()
   const detail = useCommsConnection(connection.id)
@@ -76,10 +84,15 @@ export const CommsAccountSections = ({ connection }: { connection: CommsConnecti
         : 'Import pending',
     },
     { label: 'Last successful sync', value: formatDate(connection.lastSuccessfulSyncAt) },
-    {
-      label: 'Included resources',
-      value: `${connection.syncedResourceCount} of ${connection.resourceCount} on`,
-    },
+    // Nothing to count until the first import finds a channel or label; the
+    // section below says so in words, so the figure only appears once it means
+    // something.
+    ...(connection.resourceCount > 0
+      ? [{
+        label: 'Channels and labels',
+        value: includedSentence(connection.syncedResourceCount, connection.resourceCount),
+      }]
+      : []),
   ]
 
   return (
