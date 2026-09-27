@@ -65,7 +65,7 @@ export const toAnthropicPayload = (
       if (before) {
         // Blocks, so what is merged in after this point cannot join its text.
         before.content = blocks(before.content)
-        boundary = before.content.findLast((block) => block.type !== 'thinking')
+        boundary = [...before.content].reverse().find((block) => block.type !== 'thinking')
       }
     }
     const role = message.role === 'assistant' ? 'assistant' : 'user'
