@@ -8,6 +8,7 @@ import { exponentialBackoffMs } from '@nessie/runtime/scheduling'
 import { GlobalAgentPlacementError } from './execute/global-agent-placement.js'
 import { PrivateAgentPlacementError } from './execute/private-agent-placement.js'
 import { EmptyProviderResponseError, ProviderOutputLimitError } from './output-finalization.js'
+import { CompletionReviewFormatError } from './follow-up-review.js'
 
 export type FailoverReason =
   | 'auth'
@@ -105,6 +106,7 @@ export const classifyError = (error: unknown): FailoverReason => {
   if (error instanceof GlobalAgentPlacementError) return 'global_agent_placement'
   if (error instanceof EmptyProviderResponseError) return 'empty_response'
   if (error instanceof ProviderOutputLimitError) return 'provider_output_limit'
+  if (error instanceof CompletionReviewFormatError) return 'format'
   if (!(error instanceof Error)) return 'unknown'
 
   if (isCreditsExhaustedError(error)) {

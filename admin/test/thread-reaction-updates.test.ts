@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { QueryClient } from '@tanstack/react-query'
+import { QueryClient, QueryObserver } from '@tanstack/react-query'
 import { applyThreadReaction } from '../src/facades/threads/reaction-updates'
 import { threadKeys } from '../src/facades/threads/keys'
 import type { ThreadMessagePages } from '../src/facades/threads/queries'
@@ -64,4 +64,29 @@ test('a delayed pre-event read cannot erase eyes; an ended session cannot patch 
   await applyThreadReaction(client, 'thread', event('remove'), () => false)
   assert.deepEqual(client.getQueryData<ThreadMessagePages>(key)!.pages[0]!.data[0]!.reactions, [reaction])
   client.clear()
+})
+
+test('a reaction restarts the cancelled post-send read when the new message is not cached yet', async () => {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  const key = threadKeys.messages('thread')
+  const older = { ...message, id: 'older' }
+  client.setQueryData(key, page([older]))
+  const delayed = Promise.withResolvers<ThreadMessagePages>()
+  let reads = 0
+  const observer = new QueryObserver(client, { queryKey: key, queryFn: () => {
+    reads += 1
+    return reads === 1 ? delayed.promise : Promise.resolve(page([older, { ...message, reactions: [reaction] }]))
+  } })
+  const unsubscribe = observer.subscribe(() => {})
+  try {
+    await applyThreadReaction(client, 'thread', event('upsert'))
+    delayed.resolve(page([older, message]))
+    await new Promise<void>((resolve) => setImmediate(resolve))
+    assert.equal(reads, 2, 'the cancelled fetch must be replaced even with older cached pages')
+    assert.deepEqual(client.getQueryData<ThreadMessagePages>(key)?.pages[0]?.data,
+      [older, { ...message, reactions: [reaction] }])
+  } finally {
+    unsubscribe()
+    client.clear()
+  }
 })
