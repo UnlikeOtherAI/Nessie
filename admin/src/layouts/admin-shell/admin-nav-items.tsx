@@ -218,6 +218,8 @@ const ADMIN_NAV_ITEM_TRANSLATION_KEYS: Record<string, string> = {
   '/admin/security': 'security',
   '/admin/advanced/tools': 'toolRegistry',
   '/admin/advanced/access-rules': 'accessRules',
+  '/admin/advanced/pricing': 'modelPricing',
+  '/admin/advanced/telemetry': 'telemetry',
   '/admin/advanced/announcements': 'announcements',
   '/admin/advanced/health': 'systemHealth',
   '/admin/advanced/push': 'mobilePush',
