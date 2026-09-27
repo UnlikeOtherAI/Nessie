@@ -11,19 +11,19 @@
  * the project runs sprints, not only when the board on screen does.
  */
 
-import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import {
-  faBook,
-  faChartColumn,
-  faChartPie,
-  faGaugeHigh,
-  faGear,
-  faListCheck,
-  faTableColumns,
-} from '@fortawesome/free-solid-svg-icons'
+  BookOpen,
+  ChartColumn,
+  ChartPie,
+  Columns3,
+  Gauge,
+  ListChecks,
+  Settings,
+  type LucideIcon,
+} from 'lucide-react'
 
 /** The glyph for a board row, shared by the Boards section and each board under it. */
-export const BOARD_ICON = faTableColumns
+export const BOARD_ICON = Columns3
 
 export type ProjectSectionId =
   | 'overview'
@@ -36,7 +36,7 @@ export type ProjectSectionId =
 
 export type ProjectSection = {
   /** The row's glyph. Every section carries one, so the column reads as a list. */
-  icon: IconDefinition
+  icon: LucideIcon
   id: ProjectSectionId
   label: string
   to: string
@@ -104,7 +104,7 @@ export const projectSections = ({
   knowledgeCount = 0,
   projectId,
 }: ProjectSectionsInput): ProjectSection[] => [
-  { icon: faGaugeHigh, id: 'overview', label: 'Overview', to: `/projects/${projectId}` },
+  { icon: Gauge, id: 'overview', label: 'Overview', to: `/projects/${projectId}` },
   {
     icon: BOARD_ICON,
     id: 'board',
@@ -118,13 +118,13 @@ export const projectSections = ({
   ...(isScrum
     ? ([
         {
-          icon: faListCheck,
+          icon: ListChecks,
           id: 'backlog',
           label: 'Backlog',
           to: `/projects/${projectId}/backlog`,
         },
         {
-          icon: faChartColumn,
+          icon: ChartColumn,
           id: 'insights',
           label: 'Insights',
           to: `/projects/${projectId}/insights`,
@@ -132,7 +132,7 @@ export const projectSections = ({
       ] satisfies ProjectSection[])
     : []),
   {
-    icon: faBook,
+    icon: BookOpen,
     id: 'docs',
     label: withCount('Docs', knowledgeCount),
     to: `/projects/${projectId}/docs`,
@@ -141,12 +141,12 @@ export const projectSections = ({
   // data sat behind a doorway that said "documents". They belong to the
   // project whose numbers they show.
   {
-    icon: faChartPie,
+    icon: ChartPie,
     id: 'dashboards',
     label: 'Dashboards',
     to: `/projects/${projectId}/dashboards`,
   },
   // Computers is not a section: machines shared with the project are
   // Settings › Computers, beside the project's other configuration.
-  { icon: faGear, id: 'settings', label: 'Settings', to: `/projects/${projectId}/settings` },
+  { icon: Settings, id: 'settings', label: 'Settings', to: `/projects/${projectId}/settings` },
 ]

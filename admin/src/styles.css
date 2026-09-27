@@ -2704,6 +2704,12 @@ html[data-desktop-platform='linux'] #root {
   width: 220px;
 }
 
+.admin-sidebar-menu.admin-sidebar-menu-project button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 .admin-sidebar-menu-channel-project {
   /* The portal anchors at the three-dot trigger. 1d places the 220px menu
      mostly over the sidebar, with its right edge extending just beyond it. */
