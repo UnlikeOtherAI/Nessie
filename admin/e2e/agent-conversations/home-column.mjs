@@ -134,14 +134,14 @@ export const exerciseHomeColumn = async ({ fixture, gallery, goto, prisma, scree
   const column = desktop.locator('[data-testid="agent-conversations-column"]')
   await columnRows(column).filter({ hasText: RENAMED_TITLE }).first().click()
   await desktop.waitForURL(/\/threads\/[0-9a-f-]{36}$/u)
-  await desktop.waitForFunction(() => document.body.innerText.includes('Alpha question one'),
-    undefined, { timeout: 60_000 })
-  await column.waitFor()
-  assert.equal(
-    await columnRows(column).filter({ hasText: RENAMED_TITLE }).first().getAttribute('aria-current'),
-    'true',
-    'the conversation on screen is marked in the column',
-  )
+  // The rows' previews quote the same words, so the feed is waited on by its
+  // own marker, and the mark by the row that carries it.
+  await desktop.locator('[data-testid="channel-content-scroll"]').getByText(ALPHA_QUESTION).first()
+    .waitFor({ timeout: 60_000 })
+  const marked = column.locator('[data-testid="agent-conversation-column-row"][aria-current="true"]')
+  await marked.waitFor({ timeout: 30_000 })
+  assert.ok((await marked.innerText()).includes(RENAMED_TITLE),
+    'the conversation on screen is marked in the column')
   await desktop.screenshot({ path: `${screenshots}/home-column/desktop-conversation.png` })
 
   // On a phone the Messages section is still the home's prompts, which now
