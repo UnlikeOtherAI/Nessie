@@ -645,6 +645,7 @@
       "queueReason": "Queued: {{reason}}.",
       "queuedForMachine": "Queued for a machine.",
       "since": " since {{time}}",
+      "endedAt": " · {{time}}",
       "machineOffline": "Paused: the machine is offline{{since}}. Work resumes when it reconnects.",
       "machineAccessNotSetUp": "Waiting for machine access: its owner has not set it up yet.",
       "machineAccessSuspended": "Waiting for machine access: it is paused until its owner confirms it again.",
