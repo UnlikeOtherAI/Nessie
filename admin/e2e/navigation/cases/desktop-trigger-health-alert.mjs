@@ -59,7 +59,8 @@ export const desktopTriggerHealthAlert = {
     const browserBackReachedChannels = /\/channels(?:\/[^/?]+)?$/u.test(page.url())
 
     await gotoPath(page, '/channels')
-    await page.getByRole('button', { name: 'Alerts', exact: true }).click()
+    // The bell says how many are unread ("Alerts, 1 unread"), and this one is.
+    await page.getByRole('button', { name: /^Alerts(?:, \d+ unread)?$/u }).click()
     await page.getByText('A scheduled task stopped running', { exact: true }).first().click()
     await page.waitForURL(new RegExp(`/admin/automations/triggers/${health.triggerId}$`, 'u'))
     await detailHeading.waitFor()
