@@ -185,7 +185,7 @@ runDatabaseTest('a fenced-out executor cannot write the run terminal', async () 
       )
 
       await assert.rejects(
-        () => updateRunStatus(prisma, runId, 'completed'),
+        () => updateRunStatus(prisma, runId, 'completed', null),
         (error: unknown) => error instanceof RunFencedError && error.runId === runId,
       )
 
@@ -196,7 +196,7 @@ runDatabaseTest('a fenced-out executor cannot write the run terminal', async () 
       // Sticky: once fenced, this executor stops writing without another round
       // trip, which is what aborts its loop at the next iteration boundary.
       await assert.rejects(
-        () => updateRunStatus(prisma, runId, 'failed'),
+        () => updateRunStatus(prisma, runId, 'failed', null),
         (error: unknown) => error instanceof RunFencedError,
       )
     })
@@ -214,7 +214,7 @@ runDatabaseTest('suspending a run releases its executor token', async () => {
     const holder = await withRunExecutorFence(runId, async () => {
       const claim = await claimRunForExecution(prisma, runId)
       assert.equal(claim.claimed, true)
-      await updateRunStatus(prisma, runId, 'waiting_approval')
+      await updateRunStatus(prisma, runId, 'waiting_approval', null)
       return claim
     })
 

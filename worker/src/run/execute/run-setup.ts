@@ -70,8 +70,6 @@ import {
 } from './agent-cards-prompt.js'
 import {
   hasDocumentsPromptTools,
-  hasKbWriteTools,
-  hasSpreadsheetPromptTools,
   resolveAgentDocumentsHome,
 } from './agent-documents.js'
 
@@ -626,9 +624,7 @@ export const prepareRunExecution = async (
       documents: documentsHome
         ? {
           ...documentsHome,
-          hasDocumentTools: hasDocumentsPromptTools(resolvedToolIds),
-          hasDocumentWriteTools: hasKbWriteTools(resolvedToolIds),
-          hasSpreadsheetTools: hasSpreadsheetPromptTools(resolvedToolIds),
+          toolIds: resolvedToolIds,
         }
         : undefined,
     }),

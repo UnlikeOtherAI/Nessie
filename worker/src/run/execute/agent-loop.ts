@@ -7,7 +7,6 @@ import {
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import { runAgenticLoop, type BudgetLimits, type LoopResult } from '../agentic-loop.js'
 import { createRunLoopLifecycle } from './run-loop-lifecycle.js'
-import { reviewFollowUp } from '../follow-up-review.js'
 import { WIND_DOWN_FRACTION } from '../loop-budget.js'
 import type { LoopResumeState } from '../loop-resume.js'
 import type { CrashCheckpointWriter } from './crash-checkpoint.js'
@@ -438,10 +437,6 @@ export const runExecutionAgentLoop = async (
   const prepared = input.resumeState ? null : await claimPreparedCardCall(deps.prisma, payload, context)
   const loopResult = await runAgenticLoop({
     ...preparedLoopInput(prepared, input.inference.decide),
-    reviewCompletion: (messages, outputText, options) => reviewFollowUp(
-      input.inference.runUtility, messages, outputText, input.invocationSink, input.inference.decide,
-      { ...options, replyPlacement: context.replyRootMessageId ? 'reply_thread' : 'channel' },
-    ),
     budget: input.budget,
     cacheReadWeight: input.cacheReadWeight,
     ...(input.drainSignal ? { drainSignal: input.drainSignal } : {}),

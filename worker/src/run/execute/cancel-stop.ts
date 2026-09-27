@@ -139,7 +139,7 @@ export const finalizeCancelledRun = async (
     id: message.id,
   }
 
-  await updateRunStatus(deps.prisma, context.run.id, 'cancelled')
+  await updateRunStatus(deps.prisma, context.run.id, 'cancelled', deps.realtimeTransport)
   await updateTaskStatus(deps.prisma, context.task.id, 'cancelled')
   if (planContext) {
     await markRunPlanFinished(deps.prisma, {
