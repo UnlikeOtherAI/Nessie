@@ -1,6 +1,7 @@
 import { faChevronRight } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { Trash2 } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import type { AgentRecord } from '../../../lib/api-client'
 import { prewarmRowHandlers } from '../../../navigation/prewarm'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
@@ -36,6 +37,7 @@ export const AgentListRow = ({
   prewarm,
   token,
 }: AgentListRowProps) => {
+  const { t } = useTranslation('agents')
   // The same answer the route resolves: never a system-managed agent, and never
   // somebody else's person-owned one unless this viewer administers the
   // organisation.
@@ -95,8 +97,8 @@ export const AgentListRow = ({
     <td className="w-9 py-2.5 pl-0 pr-1 text-right align-middle">
       {onDelete && canDelete ? (
         <SharedActionButton
-          aria-label={`Delete ${agent.name}`}
-          title={`Delete ${agent.name}`}
+          aria-label={t('list.deleteNamed', { name: agent.name })}
+          title={t('list.deleteNamed', { name: agent.name })}
           onClick={(event) => {
             // The row itself opens the agent; a delete must not do both.
             event.stopPropagation()

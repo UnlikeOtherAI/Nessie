@@ -42,7 +42,8 @@
         "description": "Agenti forniti dal sistema. Sono gestiti per te e non puoi modificarli qui.",
         "empty": "Nessun agente globale è disponibile in questo team."
       }
-    }
+    },
+    "deleteNamed": "Elimina {{name}}"
   },
   "detail": {
     "title": "Agente",
@@ -108,7 +109,7 @@
     "noneVisible": "Nessun messaggio visibile in questa pagina",
     "visibleCount_one": "{{count}} messaggio visibile in questa pagina",
     "visibleCount_other": "{{count}} messaggi visibili in questa pagina",
-    "visibleCount": "{{count}} visible messages on this page",
+    "visibleCount": "{{count}} messaggi visibili in questa pagina",
     "visibleCount_few": "{{count}} messaggi visibili in questa pagina"
   },
   "tools": {
@@ -117,7 +118,14 @@
     "running": "in corso",
     "success": "riuscito",
     "failed": "non riuscito",
-    "active": "attivo"
+    "active": "attivo",
+    "explicitAccessHelp": "Qui vengono concessi in modo esplicito gli accessi ai progetti e al browser cloud. Le app collegate si gestiscono in App.",
+    "protectedAccessOwnerOnly": "Solo i proprietari dell’organizzazione possono modificare l’accesso al browser cloud e agli altri strumenti protetti.",
+    "protectedToolsLoading": "Gli strumenti protetti si stanno ancora caricando. Attendi il catalogo, poi salva di nuovo.",
+    "missingRegistryEntry": "Manca nel registro la voce per lo strumento protetto {{tool}}.",
+    "saveFailed": "Impossibile salvare l’accesso agli strumenti.",
+    "saving": "Salvataggio…",
+    "saveChanges": "Salva modifiche"
   },
   "subAgents": {
     "title": "Albero dei sottoagenti",
@@ -408,7 +416,8 @@
         "name": "Inserisci un nome per salvare le modifiche.",
         "model": "Scegli un modello per salvare le modifiche."
       }
-    }
+    },
+    "localOllamaPrefix": "Per eseguire questo agente in locale, collega Ollama sul tuo computer in"
   },
   "email": {
     "loading": "Caricamento e-mail…",
@@ -548,7 +557,12 @@
     "scheduleCreateFailed": "Impossibile creare la pianificazione.",
     "scheduleChannel": "Canale",
     "scheduleEveryHours": "Ogni (ore)",
-    "scheduling": "Pianificazione…"
+    "scheduling": "Pianificazione…",
+    "scheduledTriggerDescription": "Esegue questo modello di attività secondo la pianificazione ricorrente.",
+    "scheduledTriggerName_one": "Ripeti l’attività ogni {{count}} ora",
+    "scheduledTriggerName_few": "Ripeti l’attività ogni {{count}} ore",
+    "scheduledTriggerName_other": "Ripeti l’attività ogni {{count}} ore",
+    "scheduledTriggerName": "Ripeti l’attività ogni {{count}} ore"
   },
   "mailbox": {
     "title": "{{name}} — casella di posta",
@@ -583,5 +597,25 @@
     "enabledTools": "Strumenti attivi:",
     "noToolOverrides": "Nessuna personalizzazione degli strumenti attiva.",
     "configUpdated": "Configurazione aggiornata:"
+  },
+  "drawer": {
+    "title": "Dettagli di {{name}}",
+    "editDetails": "Modifica dettagli",
+    "close": "Chiudi"
+  },
+  "privateHome": {
+    "open": "Apri la conversazione privata"
+  },
+  "table": {
+    "label": "Tabella degli agenti",
+    "agentColumn": "Agente"
+  },
+  "members": {
+    "noAgents": "Nessun agente",
+    "pausedPrivateAgents_one": "Agente privato in pausa ({{count}})",
+    "pausedPrivateAgents_few": "Agenti privati in pausa ({{count}})",
+    "pausedPrivateAgents_other": "Agenti privati in pausa ({{count}})",
+    "pausedPrivateAgentsExplanation": "In pausa perché i rispettivi proprietari sono disattivati. Nomi e configurazioni restano private.",
+    "pausedPrivateAgents": "Agenti privati in pausa ({{count}})"
   }
 }
