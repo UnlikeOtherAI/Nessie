@@ -77,6 +77,8 @@
     "title": "Vytvořit",
     "message": "Zpráva",
     "messageDescription": "Zahájit novou soukromou konverzaci",
+    "ticket": "Úkol",
+    "ticketDescription": "Přidat úkol na tabuli projektu",
     "channel": "Kanál",
     "channelDescription": "Zahájit skupinovou konverzaci",
     "project": "Projekt",

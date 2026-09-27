@@ -1,5 +1,6 @@
 import {
   BUILTIN_TOOL_DEFINITIONS,
+  HISTORY_LOOKUP_TOOL_ID,
   type InvocationRecord,
   type ProviderMessage,
   type ToolSchemaDescriptor,
@@ -13,6 +14,7 @@ import type { CrashCheckpointWriter } from './crash-checkpoint.js'
 import { buildContextPlan } from '../context-window.js'
 import { estimateToolSchemaTokens } from '../context-management.js'
 import { runDelegate } from '../delegate.js'
+import { runHistoryLookup } from '../history-lookup.js'
 import type { ExecutorToolset } from '../executor-toolset.js'
 import { createDelegateGate } from '../run-budget.js'
 import type { McpToolset } from '../mcp-toolset.js'
@@ -240,6 +242,43 @@ export const runExecutionAgentLoop = async (
       },
     )
 
+  // The gate a sub-agent's own calls pass: the main loop's, rebuilt for the
+  // nested tool name. `mcpNames` are the MCP tools that sub-agent was shown;
+  // a history lookup is shown none.
+  const authorizeSubAgentTool = (mcpNames: ReadonlySet<string>) =>
+    (nestedToolName: string, nestedArgs: Record<string, unknown>) =>
+      authorizeToolExecution(
+        deps.prisma,
+        payload.actorContext,
+        context,
+        nestedToolName,
+        nestedArgs,
+        'sub-agent',
+        {
+          agentKind: context.agent.agentKind,
+          allowedToolIds: input.allowedToolIds,
+          // `identityToolIds` is deliberately NOT passed to a sub-agent: a
+          // delegated turn is not the person's interactive turn, and the
+          // identity tools are the person's own authority. (The one global
+          // agent that has them denies `delegate` outright, so this arm is
+          // unreachable today — it stays correct if that ever changes.)
+          // Nor are the project-operator verbs, for the same reason.
+          resolvedBuiltinToolIds: input.resolvedToolIds,
+          unregisteredToolNames: new Set([...mcpNames, ...builtinMetaNames]),
+          externalContentToolNames: new Set(mcpNames),
+          maySuspendForApproval: false,
+          parentAgentId: context.agent.parentAgentId,
+          toolPolicy: input.toolPolicy,
+        },
+        {
+          deepWaterHandoffGuard: input.deepWaterHandoffGuard,
+          // The sub-agent's audit/ToolCall recording is out of scope for
+          // this ordering change: nested denials keep the previous
+          // silent behaviour while going through the same gate.
+          emitAudit: async () => undefined,
+        },
+      )
+
   const executeAuthorizedTool = async (
     toolName: string,
     args: Record<string, unknown>,
@@ -251,6 +290,27 @@ export const runExecutionAgentLoop = async (
     }
     if (toolName === 'react') {
       input.onReacted?.()
+    }
+    if (toolName === HISTORY_LOOKUP_TOOL_ID) {
+      if (!delegateGate.tryAcquire()) {
+        return {
+          inputSummary: summarizeToolInput(args),
+          output: delegateGate.overLimitMessage(HISTORY_LOOKUP_TOOL_ID),
+          success: false,
+        }
+      }
+      const result = await runHistoryLookup(args, {
+        authorizeSubAgentTool: authorizeSubAgentTool(new Set()),
+        channelId: typeof args['channelId'] === 'string' && args['channelId'].trim()
+          ? args['channelId'].trim()
+          : context.channel.id,
+        definitions: allowedBuiltinDefinitions,
+        executeBuiltinTool: (name, nestedArgs, id, toolActorContext) =>
+          builtinToolExecutor.execute(name, nestedArgs, toolActorContext, id),
+        runInference: input.inference.runUtility,
+      })
+      input.invocationSink.push(...result.invocations)
+      return { inputSummary: result.inputSummary, output: result.output, success: result.success }
     }
     if (toolName === 'delegate') {
       if (!delegateGate.tryAcquire()) {
@@ -267,41 +327,7 @@ export const runExecutionAgentLoop = async (
         mcpView: subAgentMcpView,
         mcpToolset: input.mcpToolset,
         runInference: input.inference.runUtility,
-        authorizeSubAgentTool: (nestedToolName, nestedArgs) =>
-          authorizeToolExecution(
-            deps.prisma,
-            payload.actorContext,
-            context,
-            nestedToolName,
-            nestedArgs,
-            'sub-agent',
-            {
-              agentKind: context.agent.agentKind,
-              allowedToolIds: input.allowedToolIds,
-              // `identityToolIds` is deliberately NOT passed to a sub-agent: a
-              // delegated turn is not the person's interactive turn, and the
-              // identity tools are the person's own authority. (The one global
-              // agent that has them denies `delegate` outright, so this arm is
-              // unreachable today — it stays correct if that ever changes.)
-              // Nor are the project-operator verbs, for the same reason.
-              resolvedBuiltinToolIds: input.resolvedToolIds,
-              unregisteredToolNames: new Set([
-                ...subAgentMcpView.handledNames,
-                ...builtinMetaNames,
-              ]),
-              externalContentToolNames: new Set(subAgentMcpView.handledNames),
-              maySuspendForApproval: false,
-              parentAgentId: context.agent.parentAgentId,
-              toolPolicy: input.toolPolicy,
-            },
-            {
-              deepWaterHandoffGuard: input.deepWaterHandoffGuard,
-              // The sub-agent's audit/ToolCall recording is out of scope for
-              // this ordering change: nested denials keep the previous
-              // silent behaviour while going through the same gate.
-              emitAudit: async () => undefined,
-            },
-          ),
+        authorizeSubAgentTool: authorizeSubAgentTool(subAgentMcpView.handledNames),
         executeBuiltinTool: (
           n,
           a,

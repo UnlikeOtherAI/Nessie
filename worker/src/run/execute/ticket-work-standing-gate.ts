@@ -34,7 +34,7 @@ export const TICKET_WORK_STANDING_WITHHELD_TOOL_IDS: ReadonlySet<string> = new S
   'http_fetch', 'web_fetch', 'web_search',
   'browser_open', 'browser_observe', 'browser_act', 'browser_download', 'browser_login_request',
   'dashboard_source_probe',
-  'delegate', 'spawn_subtask', 'agent_peer_delegate',
+  'delegate', 'spawn_subtask', 'agent_peer_delegate', 'history_lookup',
 ])
 
 export const TICKET_WORK_STANDING_REFUSAL = 'This ticket\'s work can reach its owner\'s machine, so it cannot reach '

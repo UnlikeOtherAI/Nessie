@@ -38,8 +38,17 @@ export type NativeShellPresentation = {
   attentionBadges: AttentionBadges
   background: string
   chromeSurface: string
+  /** `nessie:creation-options`: the creation sheet may offer Ticket. */
+  creationOffersTicket: boolean
   inactive: string
   listColumn: NativeListColumn | null
+  /**
+   * The navigation list the creation control floats over, read off the list by
+   * the admin. Null until an admin that publishes it says so.
+   */
+  listSurface: string | null
+  listText: string | null
+  listTextMuted: string | null
   nativeAccount: NativeAccount
   /**
    * The latest `theme` came from the admin's own chrome palette, which already
@@ -68,8 +77,12 @@ export const DEFAULT_NATIVE_SHELL_PRESENTATION: NativeShellPresentation = {
   attentionBadges: zeroAttentionBadges(),
   background: DEFAULT_BG,
   chromeSurface: '#222629',
+  creationOffersTicket: false,
   inactive: '#8a8f98',
   listColumn: null,
+  listSurface: null,
+  listText: null,
+  listTextMuted: null,
   nativeAccount: { avatarUrl: null, focusModeEnabled: false, name: null, presence: 'offline', statusEmoji: null },
   pageOwnsChrome: false,
   phoneHeaderSurface: '#2b2018',
@@ -110,6 +123,7 @@ export const isNativeShellPresentationMessage = (message: NativeShellMessage): b
   || message.type === 'theme'
   || message.type === 'nessie:account'
   || message.type === 'nessie:attention'
+  || message.type === 'nessie:creation-options'
   || message.type === 'nessie:list-column'
   || message.type === 'nessie:toolbar-state'
   || message.type === 'nessie:team'
@@ -130,6 +144,11 @@ export const reduceNativeShellPresentation = (
       accent: optionalText(message.accent) ?? current.accent,
       chromeSurface: optionalText(message.surface) ?? current.chromeSurface,
       inactive: optionalText(message.inactive) ?? current.inactive,
+      // Posted only while the list is mounted: a palette read without it keeps
+      // the last list the sheet was drawn over.
+      listSurface: optionalText(message.listSurface) ?? current.listSurface,
+      listText: optionalText(message.listText) ?? current.listText,
+      listTextMuted: optionalText(message.listTextMuted) ?? current.listTextMuted,
       pageOwnsChrome: message.chromeSource === 'page',
       phoneHeaderSurface: optionalText(message.headerSurface) ?? current.phoneHeaderSurface,
       phoneHeaderText: optionalText(message.headerText) ?? current.phoneHeaderText,
@@ -156,6 +175,9 @@ export const reduceNativeShellPresentation = (
   }
   if (message.type === 'nessie:attention') {
     return { ...current, attentionBadges: attentionBadges(message) }
+  }
+  if (message.type === 'nessie:creation-options') {
+    return { ...current, creationOffersTicket: message.ticket === true }
   }
   // A malformed column is refused rather than retiring the one on screen: the
   // chrome drawn over it would vanish on a message nobody can read.

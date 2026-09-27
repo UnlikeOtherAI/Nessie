@@ -14,7 +14,14 @@ restore selected reads before the authenticated app mounts.
 
 `lib/read-query-cache.ts` persists only the allowlist in
 `providers/read-cache-policy.ts`: project/channel/team directories, project
-boards and board cards. It hydrates the same React Query keys after a live
+boards and board cards, and every read the Channels sidebar and rail are drawn
+from — the agent lists (`agentKeys.all`, `agentKeys.allScopes`), favourites,
+the people directory, the Personal Assistant state, the current organisation
+(its name, logo and theme, and the reader's administration standing, which its
+refresh confirms like every other restored read) and each agent DM's conversation list
+(`agentKeys.roomConversations`). A reload therefore paints the whole menu,
+expanded agent conversations included, before the network answers, instead of
+growing it row by row as each read lands. It hydrates the same React Query keys after a live
 `/me` response confirms the user, API server, tenant context, roles and
 membership fingerprint. Every restored query is invalidated, including reads
 with infinite stale time, so it paints its saved result and refreshes on mount.
@@ -32,12 +39,23 @@ An explicit 401/403/404 on an authenticated read removes its old content and
 any disk copy. A transient refresh failure preserves the last successful board and
 offers Retry.
 
+A conversation list is saved by name only: its first page, each row's title,
+room and unread count, with `lastMessagePreview` and `activeRun` cleared — a
+preview is a message body and a run is live state, so a restored row shows
+neither until its refresh lands. The integration product catalogue stays off
+disk because it carries linked external accounts; a product assistant's row
+under the Personal Assistant therefore still appears when that read answers.
+Which agent DMs the reader left expanded is a per-device convenience in
+`localStorage` (`nessie.sidebar.agent-conversations-expanded`), like the
+section collapse cookies.
+
 Unused in-memory queries survive for 30 minutes, independently of freshness.
 Project/channel/team directories become stale after one minute and revalidate
 on focus; message history after 30 seconds. Existing realtime invalidations
 still refresh mounted data. `board.updated` refreshes board definitions as
-well as cards. Message/document bodies, mail, memberships, credentials and
-live execution state are deliberately excluded from disk persistence.
+well as cards. Message/document bodies, mail, memberships, credentials,
+linked external accounts and live execution state are deliberately excluded
+from disk persistence.
 
 Projects and channels reuse only the selected entity's own data. A cold
 board or message feed uses the shared skeleton until its first result arrives; a scrum board does not
@@ -46,8 +64,10 @@ never falls back to the first room when the requested room is absent.
 
 Verification: `test:e2e:read-cache` drives the real app headlessly at desktop
 and phone sizes with delayed HTTP responses, checking saved boards before
-responses arrive, background replacement, warm channel navigation, and account
-isolation. The audit and limits are recorded in
+responses arrive, background replacement, warm channel navigation, account
+isolation, and a reload whose Channels sidebar — starred rows, agent DMs and
+their expanded conversations — is identical before and after every held read
+answers. The audit and limits are recorded in
 [`../done/2026-09-26-loading-and-cache-audit.md`](../done/2026-09-26-loading-and-cache-audit.md).
 
 ### Prewarming and placeholder surfaces

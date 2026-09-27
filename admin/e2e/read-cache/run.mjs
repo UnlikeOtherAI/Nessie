@@ -4,14 +4,76 @@ import { resolve } from 'node:path'
 import { launchBrowser, openViewportContext } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
-import { channels, createReadCacheFixtures, ids } from './fixtures.mjs'
+import { channels, createReadCacheFixtures, ids, sidebar } from './fixtures.mjs'
 
 const output = resolve(REPO_ROOT, 'e2e/screenshots/read-cache')
+const savedKeys = (page) => page.evaluate(() => {
+  try { return JSON.parse(localStorage.getItem('nessie.read-cache.v1') ?? '{}').entries?.map((entry) => entry.key) } catch { return 'unreadable' }
+}).catch(() => 'page closed')
+const sidebarText = (page) => page.locator('.admin-sidebar-nav .admin-sidebar-scroll').innerText()
+
+/**
+ * A reload paints the Channels sidebar the reader left — starred colleague,
+ * agent DM, and that DM's expanded conversations — before any read answers,
+ * and the answers change nothing on screen. Also pins the tree's contents: the
+ * DM's own conversations, five of them, then "Show more" to the DM's home.
+ */
+const sidebarReload = async (browser) => {
+  const fixture = createReadCacheFixtures()
+  const context = await openViewportContext(browser, { name: 'desktop', route: fixture.respond, token: 'read-cache-fixture' })
+  const { page, errors } = await context.newPage()
+  await page.routeWebSocket('**/api/activity*', (ws) => ws.onMessage(() => {}))
+  try {
+    await page.goto(`${ADMIN_URL}/channels/${channels[0].id}`, { timeout: 120_000, waitUntil: 'domcontentloaded' })
+    await page.getByRole('button', { name: 'Expand conversations with CTO' }).click()
+    await page.getByText('Saved conversation 5', { exact: true }).waitFor()
+    assert.equal(await page.getByText('Saved conversation 6', { exact: true }).count(), 0, 'the tree stops at five')
+    await page.getByTestId('agent-conversation-show-more').waitFor()
+    assert.ok(fixture.conversationQueries.some((query) =>
+      query.includes(`channelId=${sidebar.dmId}`) && query.includes('limit=5')), 'the tree asks for the DM\'s own five')
+    await page.locator('#sidebar-nav-starred').getByText('Jakub Rafaj', { exact: true }).waitFor()
+    await page.waitForFunction(() => ['Saved conversation 5', 'Jakub Rafaj', 'Chief technology officer']
+      .every((text) => localStorage.getItem('nessie.read-cache.v1')?.includes(text)))
+    const settled = await sidebarText(page)
+    assert.ok(!(await page.evaluate(() => localStorage.getItem('nessie.read-cache.v1') ?? '')).includes('Preview 1'),
+      'a conversation preview never reaches the disk')
+
+    fixture.holdAll()
+    await page.reload({ waitUntil: 'domcontentloaded' })
+    await page.getByText('Saved conversation 5', { exact: true }).waitFor()
+    const painted = await sidebarText(page)
+    for (const held of ['/api/agents', '/api/favorites', '/api/users', `/api/agents/${sidebar.agentId}/conversations`]) {
+      assert.ok(fixture.pending.includes(held), `${held} is still held on the network`)
+    }
+    await page.screenshot({ path: resolve(output, 'desktop-cached-sidebar.png') })
+    assert.equal(painted, settled, 'the reload paints the whole sidebar before any read answers')
+    fixture.release()
+    await page.waitForTimeout(2_000)
+    assert.equal(await sidebarText(page), settled, 'the live answers change nothing on screen')
+
+    await page.getByTestId('agent-conversation-show-more').click()
+    await page.waitForURL(`**/channels/${sidebar.dmId}`)
+    const home = page.getByTestId('agent-session-home-conversations')
+    await home.getByText('Saved conversation 7', { exact: true }).waitFor()
+    await page.screenshot({ path: resolve(output, 'desktop-dm-home.png') })
+    assert.deepEqual(errors, [])
+    console.log('read-cache: desktop sidebar painted from disk, unchanged by live reads; Show more lists every conversation')
+  } catch (error) {
+    // The screen as it failed, before any held read is let through.
+    await page.screenshot({ path: resolve(output, 'desktop-sidebar-failure.png') })
+    console.error({
+      errors, pending: fixture.pending, recentCalls: fixture.calls.slice(-25), saved: await savedKeys(page),
+    })
+    fixture.release()
+    throw error
+  } finally { await context.close() }
+}
 const admin = await startAdmin({ reuseExisting: false })
 const browser = await launchBrowser()
 try {
   assert.ok((await fetch(ADMIN_URL).then((response) => response.text())).includes('@vite/client'))
   await mkdir(output, { recursive: true })
+  await sidebarReload(browser)
   for (const name of ['desktop', 'phone']) {
     const fixture = createReadCacheFixtures()
     const context = await openViewportContext(browser, { name, route: fixture.respond, token: 'read-cache-fixture' })
@@ -69,9 +131,11 @@ try {
       assert.deepEqual(errors, [])
       console.log(`read-cache: ${name} reload, background refresh, warm channel and account isolation passed`)
     } catch (error) {
-      fixture.release()
       await page.screenshot({ path: resolve(output, `${name}-failure.png`) })
-      console.error({ errors, pending: fixture.pending, recentCalls: fixture.calls.slice(-25) })
+      console.error({
+        errors, pending: fixture.pending, recentCalls: fixture.calls.slice(-25), saved: await savedKeys(page),
+      })
+      fixture.release()
       throw error
     } finally { await context.close() }
   }

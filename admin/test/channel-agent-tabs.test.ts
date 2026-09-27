@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import type { AgentRecord } from '../src/lib/api-client'
-import { CHANNEL_TABS, isAgentsTabAvailable, isConversationAgentTabAvailable, isConversationTriggersTabAvailable, isConversationTodosTabAvailable, resolveConversationAgent } from '../src/components/features/channels/channel-tabs'
+import { areConversationParticipantsSettled, CHANNEL_TABS, isAgentsTabAvailable, isConversationAgentTabAvailable, isConversationTriggersTabAvailable, isConversationTodosTabAvailable, resolveConversationAgent } from '../src/components/features/channels/channel-tabs'
 
 const agent = (overrides: Partial<AgentRecord> = {}): AgentRecord => ({
   channelIds: [],
@@ -161,4 +161,37 @@ test('a person-to-person DM shows neither an agent section nor a roster', () => 
     }),
     false,
   )
+})
+
+const settledReads = {
+  agentsPending: false,
+  channelsPending: false,
+  isPersonalAssistantConversation: false,
+  personalAssistantPending: false,
+  systemAgentsPending: false,
+}
+
+test('a global agent’s DM holds its tab until the built-in agents read lands', () => {
+  // The Agent Designer is absent from GET /api/agents and arrives with the
+  // `scope=all` read. Settling without it made the DM agent-less for a beat,
+  // and `useChannelTab` rewrote a reloaded `?tab=agent` to Messages.
+  assert.equal(
+    areConversationParticipantsSettled({ ...settledReads, systemAgentsPending: true }),
+    false,
+  )
+  assert.equal(areConversationParticipantsSettled(settledReads), true)
+})
+
+test('the Personal Assistant’s own read holds only its own DM', () => {
+  const pending = { ...settledReads, personalAssistantPending: true }
+  assert.equal(
+    areConversationParticipantsSettled({ ...pending, isPersonalAssistantConversation: true }),
+    false,
+  )
+  assert.equal(areConversationParticipantsSettled(pending), true)
+})
+
+test('the channel and ordinary agent reads hold every conversation', () => {
+  assert.equal(areConversationParticipantsSettled({ ...settledReads, channelsPending: true }), false)
+  assert.equal(areConversationParticipantsSettled({ ...settledReads, agentsPending: true }), false)
 })

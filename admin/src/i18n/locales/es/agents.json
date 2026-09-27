@@ -664,18 +664,15 @@
     "loadingMessages": "Cargando mensajes…"
   },
   "personalAssistant": {
-    "title": "Asistente personal",
-    "systemManaged": "Administrado por el sistema",
+    "title": "Asistente personal"
+  },
+  "systemAgent": {
     "dmOnly": "Solo mensajes directos",
     "sharedSurface": "Superficie compartida",
     "actsAsUser": "Actúa como usuario",
     "noDelegation": "Sin delegación",
-    "privateDmNotice": "Esta conversación directa es privada. La configuración administrada puede influir en el comportamiento, pero el asistente sigue usando tus permisos.",
-    "promptPreview": "Vista previa del prompt:",
-    "noCustomPrompt": "No hay ningún prompt del sistema personalizado configurado.",
-    "enabledTools": "Herramientas habilitadas:",
-    "noToolOverrides": "No hay ajustes de herramientas habilitados.",
-    "configUpdated": "Configuración actualizada:"
+    "personalAssistantNotice": "Esta conversación directa es privada. La configuración administrada puede influir en el comportamiento, pero el asistente sigue usando tus permisos.",
+    "globalAgentNotice": "Esta conversación directa es privada y aquí el agente trabaja con tus permisos. Lo proporciona Nessie, así que solo cambia cuando se actualiza Nessie."
   },
   "drawer": {
     "title": "Detalles de {{name}}",

@@ -664,18 +664,15 @@
     "loadingMessages": "Nachrichten werden geladen…"
   },
   "personalAssistant": {
-    "title": "Persönlicher Assistent",
-    "systemManaged": "Systemverwaltet",
+    "title": "Persönlicher Assistent"
+  },
+  "systemAgent": {
     "dmOnly": "Nur Direktnachrichten",
     "sharedSurface": "Geteilte Oberfläche",
     "actsAsUser": "Handelt als Benutzer",
     "noDelegation": "Keine Delegierung",
-    "privateDmNotice": "Diese Direktnachricht bleibt privat. Administratoreinstellungen können das Verhalten beeinflussen, aber der Assistent arbeitet weiterhin mit deinen Berechtigungen.",
-    "promptPreview": "Prompt-Vorschau:",
-    "noCustomPrompt": "Kein benutzerdefinierter System-Prompt konfiguriert.",
-    "enabledTools": "Aktivierte Tools:",
-    "noToolOverrides": "Keine Tool-Überschreibungen aktiviert.",
-    "configUpdated": "Konfiguration aktualisiert:"
+    "personalAssistantNotice": "Diese Direktnachricht bleibt privat. Administratoreinstellungen können das Verhalten beeinflussen, aber der Assistent arbeitet weiterhin mit deinen Berechtigungen.",
+    "globalAgentNotice": "Diese Direktnachricht bleibt privat, und der Agent arbeitet hier mit deinen Berechtigungen. Nessie stellt ihn bereit, daher ändert er sich nur mit einem Nessie-Update."
   },
   "drawer": {
     "title": "Details zu {{name}}",

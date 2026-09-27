@@ -93,7 +93,7 @@ import {
   androidDockGeometry,
   androidDockShowing,
 } from './src/lib/android-tablet-dock'
-import { NATIVE_CREATION_LANE_CLEARANCE } from './src/lib/native-creation-menu'
+import { NATIVE_CREATION_LANE_CLEARANCE, nativeCreationSheetPalette } from './src/lib/native-creation-menu'
 import { AndroidTabletTabBar } from './src/components/AndroidTabletTabBar'
 import { IpadNativeChrome } from './src/components/IpadNativeChrome'
 import { MobileAdminWebView } from './src/components/MobileAdminWebView'
@@ -274,8 +274,6 @@ const Shell = (): React.JSX.Element => {
     phoneHeaderSurface,
     phoneHeaderText,
     phoneOnAccent,
-    phoneText,
-    phoneTextMuted,
     statusBarStyle,
     strongAccent,
     toolbarState,
@@ -283,6 +281,7 @@ const Shell = (): React.JSX.Element => {
     teamAvatarUrl: nativeTeamAvatarUrl,
     teamName: ipadTeamName,
   } = focusedPresentation
+  const creationSheet = nativeCreationSheetPalette(focusedPresentation)
   const currentPathRef = useRef<string | null>(null)
   const pushSurfaceClientId = useRef(createNativePushSurfaceClientId())
   const nativeAppForeground = useRef(AppState.currentState === 'active')
@@ -760,7 +759,8 @@ const Shell = (): React.JSX.Element => {
           blurTarget={blurTargetRef}
           bottomInset={insets.bottom}
           creationAccentColor={strongAccent}
-          creationSheetDark={isDark(ipadChromeSurface)}
+          creationOffersTicket={focusedPresentation.creationOffersTicket}
+          creationSheetDark={isDark(creationSheet.surface)}
           dismissCreationMenuVersion={dismissCreationMenuVersion}
           dockLandscape={androidLandscape}
           headerSurface={phoneHeaderSurface}
@@ -774,9 +774,9 @@ const Shell = (): React.JSX.Element => {
           onToolbarAction={nativeActions.runToolbarAction}
           onTeamPress={() => nativeActions.toggleTeamMenu(insets.left + 16)}
           safeTop={insets.top}
-          sheetMutedText={phoneTextMuted}
-          sheetText={phoneText}
-          sheetSurface={ipadChromeSurface}
+          sheetMutedText={creationSheet.mutedText}
+          sheetText={creationSheet.text}
+          sheetSurface={creationSheet.surface}
           platform={IS_ANDROID ? 'android' : 'ios'}
           showCreationActions={showNativePhoneCreationActions}
           toolbarState={toolbarState}
@@ -824,19 +824,20 @@ const Shell = (): React.JSX.Element => {
         <NativeCreationMenu
           accentColor={strongAccent}
           blurTarget={blurTargetRef}
-          dark={isDark(ipadChromeSurface)}
+          dark={isDark(creationSheet.surface)}
           dismissVersion={dismissCreationMenuVersion}
           lane={{
             bottom: insets.bottom,
             left: ipadCreationColumn.left + IPAD_NATIVE_CREATION_LANE_INSET,
             right: windowWidth - ipadCreationColumn.right + IPAD_NATIVE_CREATION_LANE_INSET,
           }}
+          offersTicket={focusedPresentation.creationOffersTicket}
           onAccentColor={phoneOnAccent}
           onOpen={nativeActions.closeTransientMenus}
           onSelect={nativeActions.createFromNativeMenu}
-          sheetMutedText={phoneTextMuted}
-          sheetSurface={ipadChromeSurface}
-          sheetText={phoneText}
+          sheetMutedText={creationSheet.mutedText}
+          sheetSurface={creationSheet.surface}
+          sheetText={creationSheet.text}
         />
       ) : null}
     </View>
