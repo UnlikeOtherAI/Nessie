@@ -56,7 +56,9 @@ export const LocalAddToTeamDialog = ({
       pushToast(memberAddedToast(person.displayName, team.name))
       onClose()
     } catch (caught) {
-      setError(formErrorMessage(caught, 'Couldn’t add them to this team. They may already be in it.'))
+      // Somebody already in the team is the server's own sentence (a 409 that
+      // also refreshes the list); anything else keeps the general one.
+      setError(formErrorMessage(caught, 'Couldn’t add them to this team. Try again.'))
     }
   }
 
