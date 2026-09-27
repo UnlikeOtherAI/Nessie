@@ -22,7 +22,7 @@ import {
 } from '@nessie/schemas'
 import {
   BROWSER_OPEN_TOOL_ID,
-  isExplicitToolGranted,
+  agentHoldsExplicitBuiltin,
   redactExplicitToolPolicyProvenance,
 } from '@nessie/runtime'
 
@@ -318,7 +318,7 @@ export const mapAgentRecord = (agent: {
     // setup and failing the call.
     voiceName: readAgentVoiceName(agent.voiceName),
     speakingStyle: agent.speakingStyle?.trim() ? agent.speakingStyle : null,
-    browserEnabled: isExplicitToolGranted(agent.toolPolicy, BROWSER_OPEN_TOOL_ID),
+    browserEnabled: agentHoldsExplicitBuiltin(agent, BROWSER_OPEN_TOOL_ID),
     toolPolicy: toToolPolicyRecord(agent.toolPolicy),
     avatarAttachmentId: agent.avatarAttachmentId ?? undefined,
     avatarBackgroundColor: readAgentAvatarBackgroundColor(agent.avatarBackgroundColor),

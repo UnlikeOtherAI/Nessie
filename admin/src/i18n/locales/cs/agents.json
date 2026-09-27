@@ -156,6 +156,8 @@
     "active": "aktivní",
     "explicitAccessHelp": "Přístup k projektům a cloudovému prohlížeči se uděluje výslovně zde. Připojené aplikace spravujete v části Aplikace.",
     "protectedAccessOwnerOnly": "Přístup k cloudovému prohlížeči a dalším chráněným nástrojům mohou měnit pouze vlastníci organizace.",
+    "personalAssistantAllTools": "Osobní asistent má vždy všechny vestavěné nástroje, včetně těch přidaných později, takže není co zapínat.",
+    "personalAssistantAllToolsExceptTodos": "Osobní asistent má vždy všechny vestavěné nástroje, včetně těch přidaných později, kromě úkolů: agent vede jediný seznam úkolů a osobní asistent všech lidí je tentýž agent.",
     "protectedToolsLoading": "Chráněné nástroje se stále načítají. Počkejte na dokončení načítání katalogu a zkuste ukládání znovu.",
     "missingRegistryEntry": "U chráněného nástroje {{tool}} chybí záznam v registru.",
     "saveFailed": "Přístup k nástrojům se nepodařilo uložit.",

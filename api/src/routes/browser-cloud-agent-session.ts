@@ -11,7 +11,7 @@ import {
   viewerMaySeeAgentBrowser,
 } from '@nessie/browser-cloud'
 import { createMcpSecretResolver } from '@nessie/mcp-manage'
-import { BROWSER_OPEN_TOOL_ID, isExplicitToolGranted } from '@nessie/runtime'
+import { BROWSER_OPEN_TOOL_ID, agentHoldsExplicitBuiltin } from '@nessie/runtime'
 
 import {
   AgentBrowserTabsResponseSchema,
@@ -136,13 +136,13 @@ app.post(
     }
     const agent = await prisma.agent.findFirst({
       where: { id: agentId, organizationId },
-      select: { visibility: true, ownerUserId: true, toolPolicy: true },
+      select: { agentKind: true, visibility: true, ownerUserId: true, toolPolicy: true },
     });
     if (!agent) {
       sendApiError(reply, 404, "AGENT_NOT_FOUND", "Agent not found");
       return reply;
     }
-    if (!isExplicitToolGranted(agent.toolPolicy, BROWSER_OPEN_TOOL_ID)) {
+    if (!agentHoldsExplicitBuiltin(agent, BROWSER_OPEN_TOOL_ID)) {
       sendApiError(reply, 404, 'AGENT_BROWSER_NOT_ENABLED', 'Browser access is not enabled for this agent.')
       return reply
     }

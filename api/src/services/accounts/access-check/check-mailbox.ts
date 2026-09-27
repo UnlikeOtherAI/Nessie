@@ -54,7 +54,7 @@ export const checkMailbox = async (
         ? { code: 'allow_agent', href: accountHref(account), label: `Allow ${agent.name} on the mailbox` }
         : { code: 'ask_admin', href: null, label: 'Ask an owner or admin to allow it' }))
 
-  steps.push(mailboxToolsState(agent.toolPolicy) === 'on'
+  steps.push(mailboxToolsState(agent) === 'on'
     ? pass('tools', 'Agent’s own tools', 'mailbox_tools_on', `${agent.name}’s mailbox tools are on.`)
     : fail('tools', 'Agent’s own tools', 'mailbox_tools_off',
       `${agent.name}’s mailbox tools are off, so it cannot reach any mailbox.`,

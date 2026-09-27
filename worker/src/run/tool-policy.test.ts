@@ -43,11 +43,17 @@ test('explicit-grant builtin is denied by default for a shared agent', () => {
   assert.deepEqual(decision, { allowed: false, reason: 'tool_not_granted' })
 })
 
-test('explicit-grant builtin is denied by default for a personal assistant', () => {
-  const decision = authorizeToolCall(
-    'deep_water_run_update', enabled, defs, null, null, 'personal_assistant',
+test('an explicit-grant builtin is held by a personal assistant without a grant', () => {
+  // The PA holds every builtin it is eligible for (personal-assistant-tools.md);
+  // an ordinary agent still waits for its allow (below).
+  assert.deepEqual(
+    authorizeToolCall('deep_water_run_update', enabled, defs, null, null, 'personal_assistant'),
+    { allowed: true },
   )
-  assert.deepEqual(decision, { allowed: false, reason: 'tool_not_granted' })
+  assert.deepEqual(
+    authorizeToolCall('deep_water_run_update', enabled, defs, null, null, 'shared'),
+    { allowed: false, reason: 'tool_not_granted' },
+  )
 })
 
 test('explicit-grant builtin is allowed with an explicit grant (shared agent)', () => {
@@ -102,7 +108,7 @@ test('a shared agent receives a project ticket tool only from the resolved durab
   )
 })
 
-test('the personal assistant can request an app connection by default, but an owner deny wins', () => {
+test('the personal assistant can request an app connection whatever its policy says', () => {
   const enabledApps = new Set([APP_CONNECT_REQUEST_TOOL_DEFINITION.id])
   assert.deepEqual(
     authorizeToolCall(
@@ -124,7 +130,7 @@ test('the personal assistant can request an app connection by default, but an ow
       null,
       'personal_assistant',
     ),
-    { allowed: false, reason: 'agent_policy_denied' },
+    { allowed: true },
   )
 })
 

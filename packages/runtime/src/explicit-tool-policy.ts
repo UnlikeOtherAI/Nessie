@@ -1,7 +1,8 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { isPersonalAssistantToolEligible } from '@nessie/schemas'
 
 import { DEEP_WATER_RUN_UPDATE_TOOL_ID } from './builtin-integration-tools.js'
-import { SYSTEM_TOOL_DEFINITIONS } from './builtin-tools.js'
+import { BUILTIN_TOOL_DEFINITIONS, SYSTEM_TOOL_DEFINITIONS } from './builtin-tools.js'
 
 export const DEEP_WATER_BUNDLE_MARKER_PREFIX =
   '__nessie_deep_water_bundle__:'
@@ -31,6 +32,34 @@ const normalizePolicy = (value: unknown): Record<string, boolean> =>
 /** Whether an explicit-grant tool has its required per-agent allow. */
 export const isExplicitToolGranted = (value: unknown, toolId: string): boolean =>
   normalizePolicy(value)[toolId] === true
+
+/**
+ * The builtins the Personal Assistant holds whatever its policy says: every
+ * callable builtin it is eligible for. Registry rows that are no callable
+ * tool — a capability grant such as `project_operator` (the PA reaches the
+ * operator verbs on its own arm) and the workflow-only step tools — are not
+ * among them. Every surface that lists the PA's tools reads this set, through
+ * `heldByPersonalAssistant` on the API's tool records, rather than
+ * re-deriving it.
+ */
+export const PERSONAL_ASSISTANT_BUILTIN_TOOL_IDS: ReadonlySet<string> = new Set(
+  BUILTIN_TOOL_DEFINITIONS
+    .filter(isPersonalAssistantToolEligible)
+    .map((tool) => tool.id),
+)
+
+/**
+ * Whether an agent holds an explicit-grant builtin — the question every
+ * surface that reports one ("Check access", the Designer's inspection) must
+ * answer exactly as the worker's gate does. The Personal Assistant holds every
+ * builtin it is eligible for; any other agent needs its per-agent allow.
+ */
+export const agentHoldsExplicitBuiltin = (
+  agent: { agentKind: string | null; toolPolicy?: unknown },
+  toolId: string,
+): boolean =>
+  (agent.agentKind === 'personal_assistant' && PERSONAL_ASSISTANT_BUILTIN_TOOL_IDS.has(toolId))
+  || isExplicitToolGranted(agent.toolPolicy, toolId)
 
 export const isExplicitToolPolicyProvenanceKey = (key: string): boolean =>
   key === DEEP_WATER_MANUAL_UPDATER_MARKER

@@ -5,7 +5,10 @@ import { useAgentMailbox } from '../../../../facades/agent-mailbox/hooks'
 import { useAgentStatus, useAgents } from '../../../../facades/agents/hooks'
 import { useIsOwner } from '../../../../facades/auth/hooks'
 import { useChannels } from '../../../../facades/channels/hooks'
-import { isToolEnabled } from '../../../../facades/designer/tool-catalog'
+import {
+  isToolEnabled,
+  usePersonalAssistantToolCatalog,
+} from '../../../../facades/designer/tool-catalog'
 import { useProjects } from '../../../../facades/projects/hooks'
 import { useAgentTriggers } from '../../../../facades/triggers/hooks'
 import type { AgentRecord } from '../../../../lib/api-client'
@@ -163,8 +166,13 @@ export const AgentAboutTab = ({ agent, builtIn, canEdit, form, onSelectTab }: Ag
   const { data: status } = useAgentStatus(builtIn ? undefined : agent.id)
   const { data: agents = [] } = useAgents({ scope: 'all' })
   const parent = agent.parentAgentId ? agents.find((candidate) => candidate.id === agent.parentAgentId) : undefined
-  const enabledTools = form.toolCatalog.options.filter((option) =>
-    isToolEnabled(option, agent.toolPolicy ?? {})).length
+  // The Personal Assistant's count is its own list's (Access), not the
+  // shared-agent catalogue read through a policy that decides nothing for it.
+  const personalAssistantTools = usePersonalAssistantToolCatalog(agent.todosEnabled)
+  const enabledTools = agent.agentKind === 'personal_assistant'
+    ? personalAssistantTools.options.filter((option) => option.defaultEnabled).length
+    : form.toolCatalog.options.filter((option) =>
+      isToolEnabled(option, agent.toolPolicy ?? {})).length
   const state = agentStatusSentence(agent.status)
   const modelName = form.selectedModel?.displayName ?? (agent.model || null)
   const ownership = builtIn ? t('builtIn.provided') : agentOwnershipLabel(agent, viewer)
@@ -218,7 +226,8 @@ export const AgentAboutTab = ({ agent, builtIn, canEdit, form, onSelectTab }: Ag
           <button className={chipClass} onClick={() => onSelectTab('access')} type="button">
             {t(enabledTools === 1 ? 'about.oneToolOn' : 'about.toolsOn', { count: enabledTools })}
           </button>
-          {agent.browserEnabled ? (
+          {/* A built-in agent's Access tab has no browser section to open. */}
+          {agent.browserEnabled && !builtIn ? (
             <button className={chipClass} onClick={() => onSelectTab('access')} type="button">
               {t('access.cloudBrowser')}
             </button>

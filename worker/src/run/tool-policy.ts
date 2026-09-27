@@ -1,5 +1,6 @@
 import type { ToolSchemaDescriptor } from '@nessie/runtime'
 import { AGENT_HANDOFF_TOOL_ID, type BuiltinToolDefinition } from '@nessie/runtime'
+import { isPersonalAssistantToolEligible } from '@nessie/schemas'
 import {
   buildBuiltinToolsetView,
   resolveBuiltinInlineToolLimit,
@@ -56,8 +57,21 @@ export const PA_PRESENCE_PRIVATE_READ_TOOL_IDS = new Set([
   'team_search',
 ])
 
-const isWithheldFromPersonalAssistantPresence = (tool: BuiltinToolDefinition): boolean =>
-  tool.personalAssistantOnly === true || PA_PRESENCE_PRIVATE_READ_TOOL_IDS.has(tool.id)
+/**
+ * A PA presence acts as its principal while anyone in the room may be the one
+ * asking, so it keeps none of the reach the PA holds only as its person's own
+ * delegate: its person-only verbs, the owner-scoped reads above, and every
+ * explicit-grant builtin — the principal's Gmail, calendar, mailboxes, signed-in
+ * browser, sends — unless its policy explicitly allows one, exactly as before
+ * the PA held them without an allow.
+ */
+const isWithheldFromPersonalAssistantPresence = (
+  tool: BuiltinToolDefinition,
+  agentToolPolicy: ToolPolicy | null,
+): boolean =>
+  tool.personalAssistantOnly === true
+  || PA_PRESENCE_PRIVATE_READ_TOOL_IDS.has(tool.id)
+  || (tool.requiresExplicitGrant === true && agentToolPolicy?.[tool.id] !== true)
 
 export type ToolDenialReason =
   | 'agent_policy_denied'
@@ -65,6 +79,7 @@ export type ToolDenialReason =
   | 'live_requester_required'
   | 'parent_agent_subtask_denied'
   | 'personal_assistant_only'
+  | 'shared_agent_only'
   | 'tool_not_granted'
   | 'unknown_tool'
 
@@ -144,7 +159,23 @@ export const authorizeToolCall = (
     return { allowed: false, reason: 'unknown_tool' }
   }
 
-  if (hasPolicyDeny(agentToolPolicy, toolId)) {
+  // The Personal Assistant is its person's own delegate, so it holds every
+  // builtin it is eligible for whatever its policy says: no `false` takes one
+  // away, no explicit allow is needed to add one, and a builtin added later is
+  // held from the deploy that adds it. What still bounds it is structural and
+  // checked below or around this gate: the organisation's registry switch
+  // (`enabledToolIds`), the live-requester rule, a presence's withholding, a
+  // run's withheld set and a sub-agent's limits.
+  const personalAssistantHolds = agentKind === 'personal_assistant'
+    && isPersonalAssistantToolEligible(definition)
+
+  // A tool whose handler refuses anything but an ordinary agent is never
+  // offered to the PA, even where a policy written before this rule allows it.
+  if (agentKind === 'personal_assistant' && definition.sharedAgentOnly) {
+    return { allowed: false, reason: 'shared_agent_only' }
+  }
+
+  if (!personalAssistantHolds && hasPolicyDeny(agentToolPolicy, toolId)) {
     return { allowed: false, reason: 'agent_policy_denied' }
   }
 
@@ -194,11 +225,17 @@ export const authorizeToolCall = (
   // policy carries an explicit allow (`=== true`). An absent/inherited verdict
   // is a denial (the opposite of ordinary builtins, which are allowed unless the
   // policy sets `false`). This is the per-agent "allow this agent" gate for
-  // powerful integration builtins such as `deep_water_run_update`, grantable to
-  // any agent kind (PA or shared), not PA-only. On the operator arm the explicit
-  // grant is `project_operator` itself (already required to admit it), so an
-  // operator verb such as `ticket_board_create` needs no second allow of its own.
-  if (definition.requiresExplicitGrant && agentToolPolicy?.[toolId] !== true && !operatorAdmitted) {
+  // powerful integration builtins such as `deep_water_run_update` on an
+  // ordinary agent; the Personal Assistant holds them without one (above). On
+  // the operator arm the explicit grant is `project_operator` itself (already
+  // required to admit it), so an operator verb such as `ticket_board_create`
+  // needs no second allow of its own.
+  if (
+    definition.requiresExplicitGrant
+    && !personalAssistantHolds
+    && agentToolPolicy?.[toolId] !== true
+    && !operatorAdmitted
+  ) {
     return { allowed: false, reason: 'tool_not_granted' }
   }
 
@@ -239,7 +276,7 @@ export const resolveAgentTools = (
   for (const tool of allToolDefinitions) {
     if (
       !options.withheldToolIds?.has(tool.id)
-      && !(options.isPersonalAssistantPresence && isWithheldFromPersonalAssistantPresence(tool))
+      && !(options.isPersonalAssistantPresence && isWithheldFromPersonalAssistantPresence(tool, agentToolPolicy))
       &&
       // The same resolved answer the per-call gate uses, so an identity tool
       // the run may not exercise is OMITTED from the model's schema array

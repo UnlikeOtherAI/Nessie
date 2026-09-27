@@ -6,7 +6,7 @@ import {
   viewerMaySeeAgentBrowser,
 } from '@nessie/browser-cloud'
 import { browserViewportOrDefault, type BrowserViewport } from '@nessie/schemas'
-import { BROWSER_OPEN_TOOL_ID, isExplicitToolGranted } from '@nessie/runtime'
+import { BROWSER_OPEN_TOOL_ID, agentHoldsExplicitBuiltin } from '@nessie/runtime'
 import { isAgentAccessibleToActor } from '@nessie/team-admin'
 import { z } from 'zod'
 
@@ -56,10 +56,10 @@ export const agentHasBrowserOpenGrant = async (
   input: { agentId: string; organizationId: string },
 ): Promise<boolean> => {
   const agent = await prisma.agent.findFirst({
-    select: { toolPolicy: true },
+    select: { agentKind: true, toolPolicy: true },
     where: { id: input.agentId, organizationId: input.organizationId },
   })
-  return isExplicitToolGranted(agent?.toolPolicy, BROWSER_OPEN_TOOL_ID)
+  return agent ? agentHoldsExplicitBuiltin(agent, BROWSER_OPEN_TOOL_ID) : false
 }
 
 /**
