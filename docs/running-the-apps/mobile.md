@@ -521,7 +521,8 @@ included. Crashlytics remains responsible for native mobile crashes.
 - React Native Firebase 26 defaults to Swift Package Manager, which cannot
   share Firebase libraries across Expo's static iOS pod frameworks. The
   `with-firebase-cocoapods` Expo plugin selects CocoaPods before native pod
-  installation; keep it when updating the Firebase packages or Expo SDK.
+  installation and raises older dependency pod targets to the app's iOS 16
+  minimum for Xcode 27; keep it when updating Firebase packages or Expo SDK.
 - Build a release, cause one test crash on a disposable installation, relaunch
   it, and confirm that the matching app and version appear in Firebase
   Crashlytics. A dev client may suppress native crash reporting. Confirm the
