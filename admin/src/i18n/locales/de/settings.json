@@ -1001,5 +1001,17 @@
   },
   "overhaul": {
     "addToTeamFailed": "Die Person konnte nicht zum Team hinzugefügt werden. Bitte erneut versuchen."
+  },
+  "adminScope": {
+    "organisation": "Organisation",
+    "onlyOrgAdminPolicy": "Nur Administratoren der Organisation können diese Richtlinie einsehen oder ändern.",
+    "accessCheckFailed": "Ihre Berechtigung in der Organisation konnte nicht geprüft werden. Versuchen Sie es gleich noch einmal.",
+    "checkingPolicy": "Es wird geprüft, wer diese Richtlinie einsehen darf…",
+    "ownerModels": "Nur der Eigentümer der Organisation wählt ihre Modelle aus.",
+    "adminsTeamModels": "Nur Eigentümer und Administratoren der Organisation können die Modellauswahl eines Teams einschränken.",
+    "ownerKeys": "Nur der Eigentümer der Organisation verwaltet Schlüssel.",
+    "adminsConnections": "Nur Eigentümer und Administratoren der Organisation verwalten Firmenverbindungen.",
+    "ownerLocalPeople": "Nur der Eigentümer der Organisation verwaltet die Personen dieser Installation.",
+    "adminsPeople": "Nur Administratoren der Organisation können alle ihre Mitglieder sehen."
   }
 }

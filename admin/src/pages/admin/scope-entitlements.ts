@@ -1,4 +1,5 @@
 import type { OrganizationAdministrationStatus } from '../../facades/organization/hooks'
+import i18n from '../../i18n/i18n'
 import {
   ORGANISATION_SCOPE,
   teamScopedPath,
@@ -24,6 +25,9 @@ export type ScopeViewer = {
 }
 
 type ScopeTeam = Pick<TeamRecord, 'id' | 'name' | 'viewerIsMember'>
+
+const scopeCopy = (key: string, fallback: string): string =>
+  i18n.isInitialized ? i18n.t(`adminScope.${key}`, { ns: 'settings' }) : fallback
 
 const organisationOption = (unavailableReason?: string): AdminScopeOption => ({
   label: 'Organisation',
@@ -75,11 +79,11 @@ export const ownComputersDoorway = (
 ): ScopeDoorway => {
   if ('reason' in models || administration === 'allowed') return models
   if (administration === 'forbidden') {
-    return { reason: 'Only an organisation administrator sees or sets this policy.' }
+    return { reason: scopeCopy('onlyOrgAdminPolicy', 'Only an organisation administrator sees or sets this policy.') }
   }
   return administration === 'unavailable'
-    ? { reason: 'Your organisation access could not be checked. Try again in a moment.' }
-    : { reason: 'Checking who may see this policy…' }
+    ? { reason: scopeCopy('accessCheckFailed', 'Your organisation access could not be checked. Try again in a moment.') }
+    : { reason: scopeCopy('checkingPolicy', 'Checking who may see this policy…') }
 }
 
 /**
@@ -95,11 +99,11 @@ export const modelScopeOptions = (
   teams: readonly ScopeTeam[],
 ): AdminScopeOption[] => [
   organisationOption(
-    viewer.isOwner ? undefined : 'Only the organisation owner chooses the organisation’s models.',
+    viewer.isOwner ? undefined : scopeCopy('ownerModels', 'Only the organisation owner chooses the organisation’s models.'),
   ),
   ...teamOptions(
     teams,
-    viewer.isOrganizationAdmin ? undefined : 'Only organisation owners and admins narrow a team’s models.',
+    viewer.isOrganizationAdmin ? undefined : scopeCopy('adminsTeamModels', 'Only organisation owners and admins narrow a team’s models.'),
   ),
 ]
 
@@ -111,7 +115,7 @@ export const keyScopeOptions = (
   viewer: ScopeViewer,
   teams: readonly ScopeTeam[],
 ): AdminScopeOption[] => {
-  const reason = viewer.isOwner ? undefined : 'Only the organisation owner manages keys.'
+  const reason = viewer.isOwner ? undefined : scopeCopy('ownerKeys', 'Only the organisation owner manages keys.')
   return [organisationOption(reason), ...teamOptions(teams, reason)]
 }
 
@@ -127,7 +131,7 @@ export const connectionScopeOptions = (
 ): AdminScopeOption[] => {
   const reason = viewer.isOrganizationAdmin
     ? undefined
-    : 'Only organisation owners and admins manage company connections.'
+    : scopeCopy('adminsConnections', 'Only organisation owners and admins manage company connections.')
   return [organisationOption(reason), ...teamOptions(teams, reason)]
 }
 
@@ -152,12 +156,12 @@ type PeopleViewer = {
  */
 const peopleOrganisationReason = (viewer: PeopleViewer): string | undefined => {
   if (!viewer.bound) {
-    return viewer.isOwner ? undefined : 'Only the organisation owner manages the people on this install.'
+    return viewer.isOwner ? undefined : scopeCopy('ownerLocalPeople', 'Only the organisation owner manages the people on this install.')
   }
   if (viewer.administration === 'allowed') return undefined
   return viewer.administration === 'forbidden'
-    ? 'Only organisation administrators see everyone in it.'
-    : 'Your organisation access could not be checked. Try again in a moment.'
+    ? scopeCopy('adminsPeople', 'Only organisation administrators see everyone in it.')
+    : scopeCopy('accessCheckFailed', 'Your organisation access could not be checked. Try again in a moment.')
 }
 
 /**
