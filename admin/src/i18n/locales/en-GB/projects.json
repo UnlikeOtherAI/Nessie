@@ -857,7 +857,9 @@
     "closeTicket": "Close ticket",
     "ticketLoadFailed": "The ticket could not be loaded.",
     "ticketBoardUnavailable": "That ticket’s board is not available yet.",
-    "project": "Project"
+    "project": "Project",
+    "archivedColumn": "Archived",
+    "switcherLabel": "Boards"
   },
   "sourceHealth": {
     "notSynced": "not synced yet",

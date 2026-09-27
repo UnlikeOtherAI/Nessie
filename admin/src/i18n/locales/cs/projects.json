@@ -857,7 +857,9 @@
     "closeTicket": "Zavřít úkol",
     "ticketLoadFailed": "Úkol se nepodařilo načíst.",
     "ticketBoardUnavailable": "Tabule tohoto úkolu zatím není dostupná.",
-    "project": "Projekt"
+    "project": "Projekt",
+    "archivedColumn": "Archivované",
+    "switcherLabel": "Tabule"
   },
   "sourceHealth": {
     "notSynced": "dosud nesynchronizováno",

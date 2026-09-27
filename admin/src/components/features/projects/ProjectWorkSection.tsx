@@ -10,6 +10,7 @@ import { Skeleton } from '../../primitives/Skeleton'
 import { SectionOverflowHint } from '../../shared/SectionOverflowHint'
 import { statusLabel } from './kanban/kanban-config'
 import { taskStatusTone } from './kanban/task-status-presentation'
+import { formatTaskDate } from './kanban/task-meta'
 import {
   DashboardSectionCard,
   SectionNotice,
@@ -29,15 +30,8 @@ type ProjectWorkSectionProps = {
   projectId: string
 }
 
-const formatDueDate = (value: string): string | null => {
-  const parsed = new Date(value)
-  return Number.isNaN(parsed.getTime())
-    ? null
-    : parsed.toLocaleDateString(undefined, { day: 'numeric', month: 'short' })
-}
-
 const formatEndDate = (value: string | null): string | null =>
-  value === null ? null : formatDueDate(value)
+  value === null ? null : formatTaskDate(value, { day: 'numeric', month: 'short' })
 
 /**
  * Where the work is at the moment: the reader's own open tickets, newest
@@ -177,7 +171,7 @@ export const ProjectWorkSection = ({ className, projectId }: ProjectWorkSectionP
       ) : null}
 
       {queue.tasks.map((task) => {
-        const due = task.dueDate ? formatDueDate(task.dueDate) : null
+        const due = task.dueDate ? formatTaskDate(task.dueDate, { day: 'numeric', month: 'short' }) : null
         const overdue = task.dueDate !== null && Date.parse(task.dueDate) < now
         return (
           <Link
