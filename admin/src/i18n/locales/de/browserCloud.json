@@ -194,6 +194,9 @@
     "seenAndInstruction": "{{seen}} · {{instruction}}"
   },
   "resume": {
+    "connect": "Browserbase verbinden",
+    "reconnect": "Browserbase erneut verbinden",
+    "askOwner": "Bitten Sie eine Person mit Organisationsinhaberschaft, Browserbase zu verbinden oder erneut zu verbinden.",
     "noConnection": "Für diesen Agenten muss erst ein Browserbase-Konto verbunden werden, bevor sich sein Browser öffnen lässt.",
     "authFailed": "Die Browserbase-Verbindung muss wiederhergestellt werden, bevor dieser Browser geöffnet werden kann.",
     "alreadyOpen": "Der Agent verwendet seinen Browser gerade. Warte, bis er fertig ist, und versuche es erneut.",

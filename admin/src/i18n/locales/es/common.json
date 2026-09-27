@@ -3,8 +3,7 @@
     "invalidField": "Revisa este campo.",
     "actionFailed": "Se ha producido un error. Inténtalo de nuevo.",
     "signInAgain": "Tu sesión ha caducado. Vuelve a iniciar sesión.",
-    "forbidden": "No tienes permiso para realizar esta acción.",
-    "conflict": "Estos datos han cambiado en otro lugar. Actualiza la página e inténtalo de nuevo."
+    "forbidden": "No tienes permiso para realizar esta acción."
   },
   "toast": {
     "errorTitle": "Algo salió mal",

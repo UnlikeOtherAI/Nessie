@@ -3,8 +3,7 @@
     "invalidField": "Controlla questo campo.",
     "actionFailed": "Si è verificato un errore. Riprova.",
     "signInAgain": "La sessione è scaduta. Accedi di nuovo.",
-    "forbidden": "Non hai il permesso di eseguire questa azione.",
-    "conflict": "Questi dati sono stati modificati altrove. Aggiorna la pagina e riprova."
+    "forbidden": "Non hai il permesso di eseguire questa azione."
   },
   "toast": {
     "errorTitle": "Si è verificato un errore",

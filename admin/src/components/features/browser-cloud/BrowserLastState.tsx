@@ -41,10 +41,7 @@ const formatWhen = (iso: string, locale: string): string =>
     month: 'short',
   })
 
-/**
- * The 409 and the 403 are the two ordinary refusals, and the server's own
- * sentences for the rest are written for whoever asked — a person here.
- */
+/** Recoverable browser errors use stable codes; server prose is not UI copy. */
 type ResumeRecovery = {
   action?: string
   href?: string
@@ -54,23 +51,18 @@ type ResumeRecovery = {
 const describeResumeError = (error: unknown): ResumeRecovery | null => {
   if (!error) return null
   if (error instanceof ApiClientError) {
-    const recovery = error.details as { recovery?: { href?: unknown; label?: unknown; message?: unknown } } | undefined
+    const recovery = error.details as { recovery?: { href?: unknown } } | undefined
     const serverRecovery = recovery?.recovery
-    if (serverRecovery && typeof serverRecovery.href === 'string' && typeof serverRecovery.label === 'string') {
-      return { action: serverRecovery.label, href: serverRecovery.href, message: error.message }
-    }
-    if (serverRecovery && typeof serverRecovery.message === 'string') {
-      return { message: serverRecovery.message }
-    }
+    const href = typeof serverRecovery?.href === 'string' ? serverRecovery.href : undefined
     if (error.code === 'CLOUD_BROWSER_NO_CONNECTION') {
-      return {
-        message: browserCloudText('resume.noConnection'),
-      }
+      return href
+        ? { action: browserCloudText('resume.connect'), href, message: browserCloudText('resume.noConnection') }
+        : { message: browserCloudText('resume.askOwner') }
     }
     if (error.code === 'CLOUD_BROWSER_AUTH_FAILED') {
-      return {
-        message: browserCloudText('resume.authFailed'),
-      }
+      return href
+        ? { action: browserCloudText('resume.reconnect'), href, message: browserCloudText('resume.authFailed') }
+        : { message: browserCloudText('resume.askOwner') }
     }
     if (error.code === 'CLOUD_BROWSER_SESSION_ALREADY_OPEN') {
       return { message: browserCloudText('resume.alreadyOpen') }
@@ -84,7 +76,6 @@ const describeResumeError = (error: unknown): ResumeRecovery | null => {
     if (error.code === 'CLOUD_BROWSER_UNREACHABLE') {
       return { action: browserCloudText('resume.tryAgain'), message: browserCloudText('resume.unreachable') }
     }
-    if (error.message) return { message: error.message }
   }
   return { message: browserCloudText('resume.failed') }
 }

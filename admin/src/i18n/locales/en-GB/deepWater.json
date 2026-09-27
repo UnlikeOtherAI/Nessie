@@ -95,6 +95,22 @@
     "addPillarButton": "Add pillar"
   },
   "errors": {
+    "pendingAction": {
+      "briefLimit": "You have too many research briefs open. Start or cancel one, then try again.",
+      "messageLimit": "This brief has reached its message limit. Start the research, or open a new brief.",
+      "budgetExceeded": "Your organisation does not have enough credit left for this research.",
+      "forbidden": "You cannot do that on this research brief.",
+      "identityRequired": "Sign in again to continue this brief.",
+      "rejected": "DeepWater could not accept that request.",
+      "unavailable": "DeepWater could not be reached. Try again in a moment."
+    },
+    "cancelFailure": {
+      "unavailable": "DeepWater could not be reached, so this research was not cancelled. Try again in a few minutes.",
+      "identityRequired": "Your sign-in could not be confirmed, so this research was not cancelled. Sign in again, then try again.",
+      "notReady": "DeepWater is not ready for this team right now, so this research was not cancelled.",
+      "forbidden": "DeepWater did not accept this cancellation, so the research is still open.",
+      "other": "DeepWater could not cancel this research, so it is still open. Try again."
+    },
     "connection": "Check your connection, then try again.",
     "notChanged": "This brief changed. Check it and try again."
   },
@@ -266,6 +282,7 @@
     "start": "Start research"
   },
   "conversation": {
+    "plannerFailed": "DeepWater’s research planner couldn’t answer.",
     "plannerIntro": "{{planner}} will reply here with questions and a first draft of the brief.",
     "sendAgain": "Send again",
     "writeAgain": "Write your reply again below to send it.",

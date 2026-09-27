@@ -10,6 +10,7 @@ import {
 import { useActorNames } from '../../shared/ActorName'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
 import { briefActionFailure } from './brief-action-errors'
+import { cancelFailureCopy } from './deep-water-text'
 import {
   cancelOfferedAgain,
   deepWaterTeamControls,
@@ -210,7 +211,7 @@ const OpenResearch = ({ canCancel, cancelRequested, onCancelRequested, refusedAg
       </p>
       {standing === 'cancel_failed' && view?.cancelFailure ? (
         <p className="text-sm text-[color:var(--danger-text)]" data-testid="deep-water-cancel-failure">
-          {view.cancelFailure.message}
+          {cancelFailureCopy(view.cancelFailure.code)}
         </p>
       ) : null}
       {offerCancel ? (

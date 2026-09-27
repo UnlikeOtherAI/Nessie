@@ -194,6 +194,9 @@
     "seenAndInstruction": "{{seen}} · {{instruction}}"
   },
   "resume": {
+    "connect": "Conectar Browserbase",
+    "reconnect": "Volver a conectar Browserbase",
+    "askOwner": "Pide a un propietario de la organización que conecte o vuelva a conectar Browserbase.",
     "noConnection": "Hay que conectar una cuenta de Browserbase antes de poder abrir el navegador de este agente.",
     "authFailed": "Hay que restablecer la conexión con Browserbase antes de abrir este navegador.",
     "alreadyOpen": "El agente está usando el navegador. Espera a que termine e inténtalo de nuevo.",

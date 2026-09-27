@@ -95,6 +95,22 @@
     "addPillarButton": "Schwerpunkt hinzufügen"
   },
   "errors": {
+    "pendingAction": {
+      "briefLimit": "Du hast zu viele offene Recherchebriefings. Starte oder brich eines ab und versuche es erneut.",
+      "messageLimit": "Dieses Briefing hat sein Nachrichtenlimit erreicht. Starte die Recherche oder öffne ein neues Briefing.",
+      "budgetExceeded": "Deiner Organisation fehlen die Guthabenpunkte für diese Recherche.",
+      "forbidden": "Diese Aktion ist für dieses Recherchebriefing nicht erlaubt.",
+      "identityRequired": "Melde dich erneut an, um mit diesem Briefing fortzufahren.",
+      "rejected": "DeepWater konnte diese Anfrage nicht annehmen.",
+      "unavailable": "DeepWater ist nicht erreichbar. Versuche es gleich noch einmal."
+    },
+    "cancelFailure": {
+      "unavailable": "DeepWater war nicht erreichbar. Die Recherche wurde nicht abgebrochen. Versuche es in einigen Minuten erneut.",
+      "identityRequired": "Deine Anmeldung konnte nicht bestätigt werden. Die Recherche wurde nicht abgebrochen. Melde dich erneut an und versuche es noch einmal.",
+      "notReady": "DeepWater ist für dieses Team derzeit nicht bereit. Die Recherche wurde nicht abgebrochen.",
+      "forbidden": "DeepWater hat den Abbruch abgelehnt. Die Recherche ist noch offen.",
+      "other": "DeepWater konnte diese Recherche nicht abbrechen. Sie ist noch offen. Versuche es erneut."
+    },
     "connection": "Prüfe deine Verbindung und versuche es erneut.",
     "notChanged": "Dieses Briefing wurde geändert. Prüfe es und versuche es erneut."
   },
@@ -266,6 +282,7 @@
     "start": "Recherche starten"
   },
   "conversation": {
+    "plannerFailed": "Der Rechercheplaner von DeepWater konnte nicht antworten.",
     "plannerIntro": "{{planner}} antwortet hier mit Fragen und einem ersten Entwurf des Briefings.",
     "sendAgain": "Erneut senden",
     "writeAgain": "Schreibe deine Antwort unten erneut, um sie zu senden.",

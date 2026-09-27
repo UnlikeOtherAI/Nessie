@@ -41,7 +41,6 @@ const formCopy = (key: FormMessageKey): string =>
 const refusalCopy = (error: ApiClientError, fallback: string): string => {
   if (error.status === 401) return formCopy('signInAgain')
   if (error.status === 403) return formCopy('forbidden')
-  if (error.status === 409) return formCopy('conflict')
   return fallback
 }
 

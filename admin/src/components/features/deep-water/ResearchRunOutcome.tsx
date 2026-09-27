@@ -5,6 +5,7 @@ import type { DeepWaterResearchRunView } from '@nessie/schemas'
 import { useIsOwner } from '../../../facades/auth/hooks'
 import { useRetryResearchDelivery } from '../../../facades/deep-water/mutations'
 import { briefActionFailure } from './brief-action-errors'
+import { cancelFailureCopy } from './deep-water-text'
 import {
   blockedReasonCopy,
   reportNoun,
@@ -92,7 +93,7 @@ export const ResearchRunOutcome = ({
       break
     }
     case 'failed':
-      lines.push(run.failure?.message ?? t('outcome.failed'))
+      lines.push(t('outcome.failed'))
       break
     case 'cancelled':
       lines.push(t('outcome.cancelled'))
@@ -108,7 +109,7 @@ export const ResearchRunOutcome = ({
       {actionsOnly ? null : lines.map((line) => <p className="text-sm text-[color:var(--tx2)]" key={line}>{line}</p>)}
       {!actionsOnly && underway ? <ResearchProgress run={run} /> : null}
       {!actionsOnly && run.cancelFailure && run.viewer.canCancel ? (
-        <ResearchCancelFailure message={run.cancelFailure.message} />
+        <ResearchCancelFailure message={cancelFailureCopy(run.cancelFailure.code)} />
       ) : null}
       {blocked ? (
         <div className="flex flex-wrap items-center gap-2">

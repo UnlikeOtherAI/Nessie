@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 
 import {
   SETTING_KEYS,
@@ -76,7 +77,7 @@ export const LocalInferenceEnablement = ({
       value: enabled,
     }, {
       onError: (cause) =>
-        setError(cause instanceof Error ? cause.message : t('localInference.policy.saveFailed')),
+        setError(formErrorMessage(cause, t('localInference.policy.saveFailed'))),
       onSuccess: () => setSuccess(saved),
     })
   }

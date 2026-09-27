@@ -95,6 +95,22 @@
     "addPillarButton": "Añadir eje de investigación"
   },
   "errors": {
+    "pendingAction": {
+      "briefLimit": "Tienes demasiados encargos de investigación abiertos. Inicia o cancela uno y vuelve a intentarlo.",
+      "messageLimit": "Este encargo ha alcanzado el límite de mensajes. Inicia la investigación o abre un encargo nuevo.",
+      "budgetExceeded": "Tu organización no tiene créditos suficientes para esta investigación.",
+      "forbidden": "No puedes realizar esta acción en este encargo de investigación.",
+      "identityRequired": "Vuelve a iniciar sesión para continuar con este encargo.",
+      "rejected": "DeepWater no pudo aceptar esta solicitud.",
+      "unavailable": "No se pudo acceder a DeepWater. Vuelve a intentarlo en un momento."
+    },
+    "cancelFailure": {
+      "unavailable": "No se pudo acceder a DeepWater, así que la investigación no se canceló. Vuelve a intentarlo en unos minutos.",
+      "identityRequired": "No se pudo confirmar tu inicio de sesión, así que la investigación no se canceló. Vuelve a iniciar sesión e inténtalo otra vez.",
+      "notReady": "DeepWater no está listo para este equipo, así que la investigación no se canceló.",
+      "forbidden": "DeepWater rechazó la cancelación, así que la investigación sigue abierta.",
+      "other": "DeepWater no pudo cancelar esta investigación, así que sigue abierta. Vuelve a intentarlo."
+    },
     "connection": "Comprueba la conexión y vuelve a intentarlo.",
     "notChanged": "El encargo cambió. Revísalo y vuelve a intentarlo."
   },
@@ -266,6 +282,7 @@
     "start": "Iniciar investigación"
   },
   "conversation": {
+    "plannerFailed": "El planificador de investigación de DeepWater no pudo responder.",
     "plannerIntro": "{{planner}} responderá aquí con preguntas y un primer borrador del encargo.",
     "sendAgain": "Volver a enviar",
     "writeAgain": "Vuelve a escribir tu respuesta abajo para enviarla.",

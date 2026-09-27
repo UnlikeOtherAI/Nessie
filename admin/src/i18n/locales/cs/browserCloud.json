@@ -194,6 +194,9 @@
     "seenAndInstruction": "{{seen}} · {{instruction}}"
   },
   "resume": {
+    "connect": "Připojit Browserbase",
+    "reconnect": "Znovu připojit Browserbase",
+    "askOwner": "Požádejte vlastníka organizace, aby připojil nebo znovu připojil Browserbase.",
     "noConnection": "Než se prohlížeč tohoto agenta otevře, je třeba připojit účet Browserbase.",
     "authFailed": "Připojení Browserbase je třeba obnovit, než se tento prohlížeč otevře.",
     "alreadyOpen": "Agent právě používá svůj prohlížeč. Počkejte, až skončí, a zkuste to znovu.",

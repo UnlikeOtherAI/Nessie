@@ -1,3 +1,4 @@
+import type { DeepWaterPendingActionErrorCode } from '@nessie/schemas'
 import i18n from '../../../i18n/i18n'
 import enGB from '../../../i18n/locales/en-GB/deepWater.json'
 
@@ -19,3 +20,31 @@ export const deepWaterText = (
     template,
   )
 }
+
+const pendingActionKeys: Record<DeepWaterPendingActionErrorCode, string> = {
+  busy: 'brief.busyReply',
+  revision_conflict: 'brief.changed',
+  not_ready: 'brief.notReady',
+  brief_limit: 'errors.pendingAction.briefLimit',
+  message_limit: 'errors.pendingAction.messageLimit',
+  budget_exceeded: 'errors.pendingAction.budgetExceeded',
+  forbidden: 'errors.pendingAction.forbidden',
+  identity_required: 'errors.pendingAction.identityRequired',
+  not_drafting: 'brief.notEditable',
+  rejected: 'errors.pendingAction.rejected',
+  unavailable: 'errors.pendingAction.unavailable',
+}
+
+/** A persisted action failure is addressed by its stable code, never its stored English prose. */
+export const pendingActionCopy = (code: DeepWaterPendingActionErrorCode): string =>
+  deepWaterText(pendingActionKeys[code])
+
+const cancelFailureKeys: Partial<Record<DeepWaterPendingActionErrorCode, string>> = {
+  unavailable: 'errors.cancelFailure.unavailable',
+  identity_required: 'errors.cancelFailure.identityRequired',
+  not_ready: 'errors.cancelFailure.notReady',
+  forbidden: 'errors.cancelFailure.forbidden',
+}
+
+export const cancelFailureCopy = (code: DeepWaterPendingActionErrorCode): string =>
+  deepWaterText(cancelFailureKeys[code] ?? 'errors.cancelFailure.other')

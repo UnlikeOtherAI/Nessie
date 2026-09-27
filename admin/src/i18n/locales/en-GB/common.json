@@ -3,8 +3,7 @@
     "invalidField": "Check this field.",
     "actionFailed": "Something went wrong. Try again.",
     "signInAgain": "Your session has expired. Sign in again.",
-    "forbidden": "You do not have permission to do that.",
-    "conflict": "This changed elsewhere. Refresh and try again."
+    "forbidden": "You do not have permission to do that."
   },
   "toast": {
     "errorTitle": "Something went wrong",
