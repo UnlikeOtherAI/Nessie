@@ -197,10 +197,10 @@ export const ChannelMessageFeed = ({
   const isDedicatedAgentConversation =
     isPersonalAssistantConversation || isExternalAgentConversation
   const assistantFallbackName = isPersonalAssistantConversation
-    ? 'Personal Assistant'
+    ? t('child.personalAssistantName')
     : isExternalAgentConversation
-      ? externalAgentDisplayName ?? 'Agent'
-      : 'Agent'
+      ? externalAgentDisplayName ?? t('child.genericAgent')
+      : t('child.genericAgent')
   const [activeActionMessageId, setActiveActionMessageId] = useState<string | null>(null)
   // One identity resolution for both the streaming reply rows and the bubbles.
   // The identity directory is consulted for exactly the agents `agentById`
@@ -214,10 +214,10 @@ export const ChannelMessageFeed = ({
       const agent = agentById.get(agentId) ?? lookupAgentIdentity(agentId) ?? null
       return {
         agent,
-        name: isDedicatedAgentConversation ? assistantFallbackName : agent?.name ?? 'Agent',
+        name: isDedicatedAgentConversation ? assistantFallbackName : agent?.name ?? t('child.genericAgent'),
       }
     },
-    [agentById, assistantFallbackName, isDedicatedAgentConversation, lookupAgentIdentity],
+    [agentById, assistantFallbackName, isDedicatedAgentConversation, lookupAgentIdentity, t],
   )
   const messageRefs = useMemo(
     () => buildFeedMessageRefs(

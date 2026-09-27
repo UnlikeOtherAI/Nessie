@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import {
   useAddChannelMember,
@@ -61,6 +62,7 @@ export const useMentionInviteGate = (input: {
   restoreDraft: (text: string) => void
 }) => {
   const { activeChannel, currentUserId, deliver, restoreDraft } = input
+  const { t, i18n } = useTranslation('channels')
   const { data: users = [] } = useUsers()
   const checkAudience = useChannelMentionAudienceCheck()
   const addMember = useAddChannelMember()
@@ -95,12 +97,12 @@ export const useMentionInviteGate = (input: {
       } catch {
         // Unanswered is not "nobody": put the draft back rather than guess.
         restoreDraft(text)
-        throw new Error('Could not check who can see this conversation. Please try again.')
+        throw new Error(t('child.mentionInvite.checkError'))
       }
       restoreDraft(text)
       return false
     },
-    [activeChannel, checkAudience, currentUserId, restoreDraft, users],
+    [activeChannel, checkAudience, currentUserId, restoreDraft, t, users],
   )
 
   const send = useCallback(
@@ -128,14 +130,14 @@ export const useMentionInviteGate = (input: {
       }
       setPending(false)
       if (failed.length > 0) {
-        setError(
-          `Could not add ${failed.join(', ')}. You can try again or send without inviting.`,
-        )
+        setError(t('child.mentionInvite.addFailed', {
+          names: new Intl.ListFormat(i18n.resolvedLanguage ?? 'en-GB', { style: 'long', type: 'conjunction' }).format(failed),
+        }))
         return
       }
       await send(held)
     })()
-  }, [activeChannel, addMember, pending, prompt, send])
+  }, [activeChannel, addMember, i18n.resolvedLanguage, pending, prompt, send, t])
 
   const onSendWithoutInviting = useCallback(() => {
     if (prompt && !pending) void send(prompt)

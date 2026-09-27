@@ -278,7 +278,13 @@
     "stepsFinished_few": "{{complete}}/{{count}} pasos completados",
     "stepsFinished_many": "{{complete}}/{{count}} pasos completados",
     "stepsFinished_other": "{{complete}}/{{count}} pasos completados",
-    "stepsFinished": "{{complete}}/{{count}} pasos completados"
+    "stepsFinished": "{{complete}}/{{count}} pasos completados",
+    "status": {
+      "open": "Abierto",
+      "running": "En curso",
+      "completed": "Completado",
+      "cancelled": "Cancelado"
+    }
   },
   "taskPresentation": {
     "unavailable": "Ya no tienes acceso a este ticket.",
@@ -348,7 +354,13 @@
     "insertEmoji": "Insertar emoji",
     "removeAttachment": "Quitar {{name}}",
     "removeAttachmentTitle": "Quitar",
-    "uploadFailed": "Error al subir"
+    "uploadFailed": "Error al subir",
+    "attachmentLimit": "Puedes adjuntar hasta {{count}} archivos por mensaje.",
+    "fileTooLarge_one": "{{files}} supera el límite de {{maxSize}}.",
+    "fileTooLarge_other": "{{files}} superan el límite de {{maxSize}}.",
+    "fileTooLarge": "{{files}} superan el límite de {{maxSize}}.",
+    "fileTooLarge_few": "{{files}} superan el límite de {{maxSize}}.",
+    "fileTooLarge_many": "{{files}} superan el límite de {{maxSize}}."
   },
   "child": {
     "rename": {
@@ -358,7 +370,9 @@
       "cancel": "Cancelar",
       "save": "Guardar",
       "failed": "No se pudo cambiar el nombre de esta conversación.",
-      "offline": "No se pudo enviar el cambio de nombre. Comprueba tu conexión e inténtalo de nuevo."
+      "offline": "No se pudo enviar el cambio de nombre. Comprueba tu conexión e inténtalo de nuevo.",
+      "headerAction": "Cambiar nombre",
+      "headerTitle": "Cambiar el nombre de esta conversación"
     },
     "workflow": {
       "title": "Vista previa del flujo de trabajo",
@@ -502,7 +516,9 @@
       "cancelPrivateAccess": "Cancelar acceso privado",
       "privateAccessCancelled": "Se canceló el acceso privado. Pide al agente que vuelva a solicitarlo.",
       "waitingFor": "Esperando a {{names}}",
-      "waitingForAnswer": "Esperando una respuesta"
+      "waitingForAnswer": "Esperando una respuesta",
+      "secretStoredHelp": "Se guarda de forma segura en {{destination}}. Nunca se muestra en este chat.",
+      "actionBy": "{{action}} · {{name}}"
     },
     "documentTarget": {
       "aria": "Cambiar dónde se guarda este documento",
@@ -771,8 +787,48 @@
       "withoutInvite": "Si envías sin invitarles, no recibirán una notificación ni verán el mensaje.",
       "refusal": "No puedes añadir personas a este canal. Pídele a un miembro que las invite.",
       "cancel": "Cancelar",
-      "sendWithout": "Enviar sin invitar"
-    }
+      "sendWithout": "Enviar sin invitar",
+      "inviting": "Invitando…",
+      "inviteAndSend": "Invitar y enviar",
+      "checkError": "No se pudo comprobar quién puede ver esta conversación. Inténtalo de nuevo.",
+      "addFailed": "No se pudo añadir a {{names}}. Inténtalo de nuevo o envía sin invitar."
+    },
+    "documentRef": {
+      "open": "Abrir documento",
+      "openDraft": "Borrador · abrir"
+    },
+    "sendError": "No se pudo enviar este mensaje. Inténtalo de nuevo.",
+    "inviteAgentError": "No se pudo invitar a este agente. Inténtalo de nuevo.",
+    "integrationStatus": {
+      "integration": "Integración",
+      "idle": "Inactivo",
+      "queued": "En cola",
+      "running": "En curso",
+      "needs_setup": "Requiere configuración",
+      "completed": "Completado",
+      "failed": "Error",
+      "warning": "Aviso"
+    },
+    "activitySummary": {
+      "steps_one": "{{count}} paso",
+      "steps_other": "{{count}} pasos",
+      "running_one": "{{count}} en curso",
+      "running_other": "{{count}} en curso",
+      "failed_one": "{{count}} error",
+      "failed_other": "{{count}} errores",
+      "steps": "{{count}} pasos",
+      "running": "{{count}} en curso",
+      "failed": "{{count}} errores",
+      "steps_few": "{{count}} pasos",
+      "steps_many": "{{count}} pasos",
+      "running_few": "{{count}} en curso",
+      "running_many": "{{count}} en curso",
+      "failed_few": "{{count}} errores",
+      "failed_many": "{{count}} errores"
+    },
+    "genericAgent": "Agente",
+    "systemName": "Sistema",
+    "personalAssistantName": "Asistente personal"
   },
   "agentInfo": {
     "close": "Cerrar",

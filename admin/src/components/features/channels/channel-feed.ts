@@ -87,7 +87,7 @@ export const getDisplayName = (
   entry: ThreadMessageRecord,
   meDisplayName: string,
   messageAgent: Pick<AgentRecord, 'name'> | null | undefined,
-  assistantFallbackName = 'Agent',
+  assistantFallbackName = i18n.t('child.genericAgent', { ns: 'channels' }),
   personalAssistantDisplayName?: string,
 ): string => {
   if (entry.role === 'assistant') {
@@ -95,7 +95,7 @@ export const getDisplayName = (
   }
 
   if (entry.role === 'system') {
-    return 'System'
+    return i18n.t('child.systemName', { ns: 'channels' })
   }
 
   // Prefer the message's embedded author so every sender shows their own name
