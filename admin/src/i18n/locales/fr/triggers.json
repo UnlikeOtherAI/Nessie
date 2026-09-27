@@ -271,6 +271,7 @@
   "editor": {
     "editDescription": "Configuration : {{type}}",
     "createDescription": "Choisissez ce qui déclenche un agent ou un flux de travail et comment il s’exécute.",
+    "createDescriptionFor": "Choisissez ce qui déclenche {{name}} et comment il s’exécute.",
     "editTitle": "Modifier le déclencheur",
     "createTitle": "Créer un déclencheur",
     "description": "Description",
@@ -821,6 +822,8 @@
       "visibility": "est lisible uniquement par {{audience}}"
     },
     "visibility": {
+      "team": "les membres de l’équipe",
+      "channel": "les membres du canal",
       "owner": "son propriétaire",
       "project": "les membres du projet",
       "organization": "les membres de l’organisation",

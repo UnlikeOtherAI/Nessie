@@ -27,6 +27,10 @@ import {
  * What it pins (docs/standards/ticket-work.md):
  * - the picker offers the five released types and, for an agent, "Ticket
  *   change" and "Document change"; a workflow target is offered neither;
+ * - opened from an agent's own Triggers panel or a workflow's page, the editor
+ *   is locked to that agent or workflow: no target kind, no agent or workflow
+ *   to choose, the description naming it, and the create posting to it; a
+ *   conversation's panel starts on that conversation's channel;
  * - a ticket trigger's editor: public project channels only, and why; the
  *   board and its columns picked, not typed; a server refusal on the field it
  *   names (a second trigger on a column that already starts work); and the
@@ -55,6 +59,8 @@ import {
 
 const AGENT_ID = '60000000-0000-4000-8000-000000000001'
 const CHANNEL_ID = '60000000-0000-4000-8000-000000000002'
+const LEADS_ID = '60000000-0000-4000-8000-000000000005'
+const INSTALLATION = '60000000-0000-4000-8000-000000000040'
 const BOARD = '60000000-0000-4000-8000-000000000012'
 const BACKLOG = '60000000-0000-4000-8000-000000000013'
 const DOING = '60000000-0000-4000-8000-000000000014'
@@ -95,6 +101,16 @@ const assertWorkflowPicker = async (dialog) => {
   await dialog.locator('#trigger-target-kind').selectOption('workflow')
   assert.equal(await dialog.locator('input[type="radio"][value="manual"]').isChecked(), true,
     'moving a document trigger to a workflow falls back to manual')
+}
+
+const optionValues = (select) => select.locator('option').evaluateAll((nodes) => nodes.map((node) => node.value))
+
+/** Neither the kind of target nor the target itself is on offer, nor restated. */
+const assertTargetLocked = async (dialog, label) => {
+  for (const id of ['trigger-target-kind', 'trigger-agent', 'trigger-workflow-installation']) {
+    assert.equal(await dialog.locator(`#${id}`).count(), 0, `${label}: no #${id}`)
+  }
+  assert.doesNotMatch(await dialog.innerText(), /Target kind|^Target$/im, `${label}: the target is not restated`)
 }
 
 /** Pick Ticket change and check what its form offers before anything is typed. */
@@ -155,6 +171,60 @@ try {
       const { context, dialog, errors, page } = await openDialog(browser, options, 'workflow')
       await page.screenshot({ path: resolve(SHOTS, `create-workflow-${width}.png`) })
       await assertWorkflowPicker(dialog)
+      assert.deepEqual(errors, [], `${name}: no page errors`)
+      await context.close()
+    }
+
+    // 1c. From the agent's own Triggers panel (its page's Schedule tab, a
+    // conversation's Triggers tab): the editor is the CTO's and nobody else's.
+    {
+      const { context, errors, page } = await openPage(browser, options, `agent&channel=${CHANNEL_ID}`)
+      await page.getByTestId('agent-trigger-create').click()
+      const dialog = page.getByRole('dialog', { name: 'Create a trigger' })
+      await dialog.waitFor()
+      await settled(page)
+      await dialog.getByText('Choose what wakes up CTO and how it should run.').waitFor()
+      await assertTargetLocked(dialog, `${name} agent panel`)
+      await assertOffersReleasedTypes(dialog, `${name} agent panel`)
+      const channel = dialog.locator('#trigger-channel')
+      assert.deepEqual(await optionValues(channel), [LEADS_ID, CHANNEL_ID], `${name}: every room the CTO is in`)
+      assert.equal(await channel.inputValue(), CHANNEL_ID, `${name}: the conversation it was opened in, not its first room`)
+      await assertNoSidewaysScroll(page, `${name} agent panel`)
+      await page.screenshot({ path: resolve(SHOTS, `agent-panel-create-${width}.png`) })
+      if (name === 'desktop') {
+        await dialog.getByLabel('Trigger name').fill('Morning check-in')
+        await dialog.getByRole('button', { name: 'Create trigger', exact: true }).click()
+        await dialog.waitFor({ state: 'detached' })
+        const [created] = await posted(page)
+        assert.equal(created.path, `/api/agents/${AGENT_ID}/triggers`)
+        assert.equal(created.body.type, 'manual')
+        assert.equal(created.body.targetChannelId, CHANNEL_ID)
+      }
+      assert.deepEqual(errors, [], `${name}: no page errors`)
+      await context.close()
+    }
+
+    // 1d. From a workflow's page: the editor is that installation's, with the types a workflow holds.
+    {
+      const { context, errors, page } = await openPage(browser, options, 'workflow-page')
+      await page.getByRole('button', { name: 'Add trigger', exact: true }).click()
+      const dialog = page.getByRole('dialog', { name: 'Create a trigger' })
+      await dialog.waitFor()
+      await settled(page)
+      await dialog.getByText('Choose what wakes up Nightly digest and how it should run.').waitFor()
+      await assertTargetLocked(dialog, `${name} workflow page`)
+      assert.deepEqual(await radioValues(dialog), WORKFLOW_TYPES, `${name}: a workflow's types only`)
+      assert.equal(await dialog.locator('#trigger-channel').count(), 0, `${name}: a workflow posts to no agent channel`)
+      await assertNoSidewaysScroll(page, `${name} workflow page`)
+      await page.screenshot({ path: resolve(SHOTS, `workflow-page-create-${width}.png`) })
+      if (name === 'desktop') {
+        await dialog.getByLabel('Trigger name').fill('Nightly')
+        await dialog.getByRole('button', { name: 'Create trigger', exact: true }).click()
+        await dialog.waitFor({ state: 'detached' })
+        const [created] = await posted(page)
+        assert.equal(created.path, `/api/workflow-installations/${INSTALLATION}/triggers`)
+        assert.equal(created.body.type, 'manual')
+      }
       assert.deepEqual(errors, [], `${name}: no page errors`)
       await context.close()
     }
@@ -293,12 +363,14 @@ try {
       const dialog = page.getByRole('dialog', { name: 'Create a trigger' })
       await dialog.waitFor()
       await settled(page)
-      // Opened on a ticket trigger for this column: its type and target kind are fixed.
+      // Opened on a ticket trigger for this column: its type is fixed, and an
+      // agent is the only kind of target, so only which agent is asked.
       assert.equal(await dialog.locator('input[type="radio"]').count(), 0, 'no type picker from the board')
       // (The field labels are set in capitals.)
       assert.match(await dialog.innerText(), /Trigger type\s+Ticket change/i)
-      assert.match(await dialog.innerText(), /Target kind\s+Agent/i)
+      assert.doesNotMatch(await dialog.innerText(), /Target kind/i, 'no target kind from the board')
       assert.equal(await dialog.locator('#trigger-target-kind').count(), 0)
+      assert.equal(await dialog.locator('#trigger-agent').count(), 1, 'the agent is still chosen from the board')
       assert.equal(await dialog.getByLabel('Trigger name').inputValue(), 'Start work from In progress')
       assert.equal(await dialog.locator('#ticket-trigger-board').inputValue(), BOARD)
       assert.equal(await dialog.getByRole('checkbox', { name: 'In progress' }).first().isChecked(), true)

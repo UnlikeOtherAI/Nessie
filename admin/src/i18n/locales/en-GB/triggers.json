@@ -271,6 +271,7 @@
   "editor": {
     "editDescription": "{{type}} configuration",
     "createDescription": "Choose what wakes up an agent or workflow and how it should run.",
+    "createDescriptionFor": "Choose what wakes up {{name}} and how it should run.",
     "editTitle": "Edit trigger",
     "createTitle": "Create a trigger",
     "description": "Description",
@@ -821,6 +822,8 @@
       "visibility": "is readable by its {{audience}} only"
     },
     "visibility": {
+      "team": "team",
+      "channel": "channel",
       "owner": "owner",
       "project": "project members",
       "organization": "organisation members",

@@ -271,6 +271,7 @@
   "editor": {
     "editDescription": "Konfiguration: {{type}}",
     "createDescription": "Wähle, was einen Agenten oder Workflow weckt und wie er laufen soll.",
+    "createDescriptionFor": "Wähle, was {{name}} weckt und wie es laufen soll.",
     "editTitle": "Auslöser bearbeiten",
     "createTitle": "Auslöser erstellen",
     "description": "Beschreibung",
@@ -821,6 +822,8 @@
       "visibility": "ist nur für {{audience}} lesbar"
     },
     "visibility": {
+      "team": "Teammitglieder",
+      "channel": "Kanalmitglieder",
       "owner": "Eigentümer",
       "project": "Projektmitglieder",
       "organization": "Organisationsmitglieder",
