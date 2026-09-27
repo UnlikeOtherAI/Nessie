@@ -21,6 +21,7 @@ import {
   useAgentAvatarChanges,
 } from './useAgentAvatarChanges'
 import { AgentAvatarGenerationIndicator } from './AgentAvatarGenerationIndicator'
+import { agentDisplayName } from './agent-display-name'
 
 type AgentAvatarContext = {
   name: string
@@ -67,6 +68,7 @@ export const AgentAvatarQuickEdit = ({
   size = 'lg',
 }: AgentAvatarQuickEditProps) => {
   const { t } = useTranslation('agents')
+  const displayName = agentDisplayName(agent, t)
   const { token } = useAuthSession()
   const fileInputRef = useRef<HTMLInputElement | null>(null)
   const [open, setOpen] = useState(false)
@@ -159,16 +161,16 @@ export const AgentAvatarQuickEdit = ({
     close()
   }
 
-  const previewAgent = generated ? { ...agent, ...generated } : agent
+  const previewAgent = { ...agent, ...generated, name: displayName }
   const error = fileError ?? avatarChanges.error
 
   return (
     <>
       <div className="relative inline-flex">
-        <AgentAvatar agent={agent} size={size} token={token} />
+        <AgentAvatar agent={{ ...agent, name: displayName }} size={size} token={token} />
         {canEdit ? (
           <button
-            aria-label={t('avatar.editNamed', { name: agent.name })}
+            aria-label={t('avatar.editNamed', { name: displayName })}
             className="absolute -bottom-1 -right-1 grid h-7 w-7 place-items-center rounded-full border-2 border-[color:var(--sb)] bg-[color:var(--accent)] text-[color:var(--on-accent)] shadow-sm transition hover:brightness-95 focus:outline-none focus:ring-2 focus:ring-[color:var(--accent)] focus:ring-offset-2 focus:ring-offset-[color:var(--main)]"
             onClick={() => {
               setFileError(null)
@@ -183,7 +185,7 @@ export const AgentAvatarQuickEdit = ({
         ) : null}
       </div>
 
-      <Dialog onClose={close} open={open} title={t('avatar.namedTitle', { name: agent.name })}>
+      <Dialog onClose={close} open={open} title={t('avatar.namedTitle', { name: displayName })}>
         <div className="flex flex-col items-center gap-4 pt-2">
           <div
             className="ring-1 ring-[color:var(--sep)]"

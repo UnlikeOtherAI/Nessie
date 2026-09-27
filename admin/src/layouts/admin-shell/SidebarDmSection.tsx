@@ -19,6 +19,7 @@ import { SidebarAgentSessions } from './SidebarAgentSessions';
 import { useLocation } from 'react-router-dom';
 import { parseThreadIdFromPath } from '../../lib/channel-route';
 import { useTranslation } from 'react-i18next';
+import { agentDisplayName } from '../../components/features/agents/agent-display-name';
 import type {
   SidebarAgentDm,
   SidebarGroupDm,
@@ -102,10 +103,9 @@ export const SidebarDmSection = ({
   const avatarSize = nativeTouchShell ? 24 : 18;
   // The Personal Assistant is a fixed product blueprint, so its rendered name
   // follows the interface locale. Agent-authored names remain verbatim.
-  const personalAssistantName = personalAssistantAgent?.systemManaged === true
-    && personalAssistantAgent.agentKind === 'personal_assistant'
-    ? agentT('personalAssistant.title')
-    : personalAssistantAgent?.name;
+  const personalAssistantName = personalAssistantAgent
+    ? agentDisplayName(personalAssistantAgent, agentT)
+    : undefined;
   const personalAssistantDisplayAgent = personalAssistantAgent && personalAssistantName
     ? { ...personalAssistantAgent, name: personalAssistantName }
     : personalAssistantAgent;
@@ -212,6 +212,10 @@ export const SidebarDmSection = ({
         if (starredAgentIds.has(agent.id) || starredChannelIds.has(agent.dmChannelId)) return null;
 
         const unreadCount = unreadCountByChannelId.get(agent.dmChannelId) ?? 0;
+        const displayName = agentDisplayName({
+          ...(agent.displayIdentity ?? {}),
+          name: agent.label,
+        }, agentT);
         const entry = (
           <button
             aria-current={sidebarAriaCurrent(currentChannelId === agent.dmChannelId && !selectedSessionId)}
@@ -222,18 +226,18 @@ export const SidebarDmSection = ({
             {...prewarmRowHandlers(prewarm, `/channels/${agent.dmChannelId}`)}
           >
             <AgentAvatar
-              agent={{ id: agent.id, name: agent.label, role: '' }}
+              agent={{ id: agent.id, name: displayName, role: '' }}
               agentId={agent.agentId}
               size={avatarSize}
               token={token}
             />
-            <span className="min-w-0 flex-1 truncate">{agent.label}</span>
+            <span className="min-w-0 flex-1 truncate">{displayName}</span>
             {renderUnreadCount(unreadCount)}
           </button>
         );
         return agent.agentId ? <SidebarAgentSessions
           agentId={agent.agentId}
-          agentName={agent.label}
+          agentName={displayName}
           channelId={agent.dmChannelId}
           currentChannelId={currentChannelId}
           entry={entry}
