@@ -29,6 +29,7 @@ export type NativeScreenBarAction =
   | { bar: NativeScreenBar, kind: 'bar' }
   | { kind: 'transition', transition: NativeScreenBarTransition }
   | { kind: 'transition-end' }
+  | { kind: 'document-start' }
 
 // Layers are shallow and descriptors are small, but a long session should not
 // accumulate one per screen ever visited. The cap is generous enough that both
@@ -58,6 +59,10 @@ export const reduceNativeScreenBar = (
   state: NativeScreenBarState,
   action: NativeScreenBarAction,
 ): NativeScreenBarState => {
+  // A new document owns new layer identities and callbacks. An animation
+  // interrupted while iOS suspended the app must not keep its two old lanes
+  // over the freshly loaded root (or leave the band permanently empty).
+  if (action.kind === 'document-start') return DEFAULT_NATIVE_SCREEN_BAR_STATE
   if (action.kind === 'transition') {
     return {
       bars: state.bars,

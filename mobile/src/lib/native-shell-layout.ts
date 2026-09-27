@@ -112,6 +112,7 @@ export type NativeScreenBarTransition = {
 export type NativeScreenBar = {
   actions: NativeScreenBarAction[]
   back: { label: string } | null
+  hasDescriptor: boolean
   layerKey: string | null
   title: string
 }
@@ -198,7 +199,9 @@ export const shouldShowNativePhoneRootLanes = (input: NativePhoneBarInput): bool
   // No descriptor yet — a cold start, the frame after a forward push — is a
   // bare band, deliberately. Falling back to the root lanes would flash a team
   // switcher above a conversation on the way to a push notification's target.
-  if (input.platform === 'ios') return input.screenBar !== null && input.screenBar.back === null
+  if (input.platform === 'ios') {
+    return input.screenBar?.hasDescriptor === true && input.screenBar.back === null
+  }
   return input.isTabRoot
 }
 

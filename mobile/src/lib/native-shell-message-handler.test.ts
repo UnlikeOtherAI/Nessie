@@ -205,6 +205,7 @@ test('the native bar reads the admin\'s per-layer descriptor, not the screen mes
   handleNativeShellMessage({
     type: 'nessie:screen-bar',
     actions: [],
+    hasDescriptor: true,
     layerKey: 'channels:2:channels:channel',
     title: 'Design review',
     back: { label: 'Channels' },
@@ -212,6 +213,7 @@ test('the native bar reads the admin\'s per-layer descriptor, not the screen mes
   assert.deepEqual(state.screenBar, {
     actions: [],
     back: { label: 'Channels' },
+    hasDescriptor: true,
     layerKey: 'channels:2:channels:channel',
     title: 'Design review',
   })
@@ -222,6 +224,7 @@ test('the native bar reads the admin\'s per-layer descriptor, not the screen mes
   handleNativeShellMessage({
     type: 'nessie:screen-bar',
     actions: [],
+    hasDescriptor: true,
     layerKey: 'knowledge:1:stage:knowledge:editor',
     title: 'Onboarding',
     back: { label: 'Back to folder' },

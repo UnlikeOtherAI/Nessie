@@ -36,6 +36,7 @@ export type NativeShellMessage = {
   depth?: number
   hasBack?: boolean
   hasBackDepth?: boolean
+  hasDescriptor?: boolean
   haptic?: HapticKind
   color?: string
   /** `theme`: `'page'` when the admin resolved the chrome palette, focus mode included. */
@@ -186,13 +187,14 @@ export const isAttentionMessage = (message: NativeShellMessage): message is Atte
  * that owns its Back returns somewhere the route registry cannot name — so the
  * chevron calls back into the page rather than resolving anything here.
  *
- * `title` is allowed to be empty: a layer that has not published yet (a cold
- * start, the frame after a forward push) renders a bare band rather than
- * falling back to a root's team controls.
+ * `hasDescriptor` separates an intentionally empty root descriptor from a
+ * layer that has not published yet. The latter renders a bare band even though
+ * both have an empty title and no Back.
  */
 export type ScreenBarMessage = NativeShellMessage & {
   actions: NativeScreenBarAction[]
   back: { label: string } | null
+  hasDescriptor: boolean
   layerKey: string | null
   title: string
   type: 'nessie:screen-bar'
@@ -212,8 +214,9 @@ const isScreenBarAction = (value: unknown): value is NativeScreenBarAction => {
 export const isScreenBarMessage = (message: NativeShellMessage): message is ScreenBarMessage =>
   message.type === 'nessie:screen-bar'
   && typeof message.title === 'string'
+  && typeof message.hasDescriptor === 'boolean'
   // Every field is required even when empty. The bridge always sends all
-  // three, so an absent one is a malformed message rather than a bar with
+  // fields, so an absent one is a malformed message rather than a bar with
   // nothing to say — and a bar rendered from a half-message would sit there
   // until the next navigation.
   && (message.layerKey === null || typeof message.layerKey === 'string')
