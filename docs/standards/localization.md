@@ -85,6 +85,9 @@ labels. Dynamic user content, code, user-authored documents, provider output,
 protocols, logs, and system/developer prompts are data or instructions rather
 than application UI and remain untranslated. Do not translate stable machine
 identifiers, API values, or user-authored content.
+The New message address book localizes the built-in agents' displayed names
+and roles from `agentKind` or `systemSlug`; custom agent names and roles stay
+as their authors wrote them.
 When a panel displays text drawn from model context, give the displayed text
 its own catalog copy and keep decisions tied to stable identifiers rather than
 translated labels.
