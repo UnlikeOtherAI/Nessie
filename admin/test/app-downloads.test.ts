@@ -63,12 +63,9 @@ const renderDownloads = async (): Promise<string> => {
   return html
 }
 
-test('Android points at its published APK and other downloads use the latest release', () => {
-  assert.equal(
-    downloadUrl(APP_DOWNLOADS.android),
-    'https://github.com/UnlikeOtherAI/Nessie/releases/download/android-v0.1.2-4/Nessie-Android.apk',
-  )
+test('all downloads use the latest published release', () => {
   for (const download of [
+    APP_DOWNLOADS.android,
     APP_DOWNLOADS.linux,
     APP_DOWNLOADS.macAppleSilicon,
     APP_DOWNLOADS.macIntel,
