@@ -1486,6 +1486,7 @@ model Organization {
   inferenceCredentialBindings      InferenceCredentialBinding[]
   inferenceRoutingProfiles         InferenceRoutingProfile[]
   mcpCatalogEntries                McpCatalogEntry[]
+  mcpCatalogOrganizationLocks      McpCatalogOrganizationLock[]
   mcpOAuthClients                  McpOAuthClient[]
   boards                           Board[]
   boardColumns                     BoardColumn[]
@@ -5256,7 +5257,12 @@ model McpCatalogEntry {
   visibility             McpCatalogVisibility @default(private)
   // Admin lock: members cannot install (or re-register the same endpoint as)
   // a locked connector; owners/admins are exempt. Purely an install-time
-  // gate — already-installed instances keep working until removed.
+  // gate — already-installed instances keep working until removed. The flag
+  // reaches everyone the entry reaches, so on an instance-wide entry
+  // (`organizationId: null`) it is the instance administrator's; one
+  // organisation locks a shared entry for itself alone with a row in
+  // `McpCatalogOrganizationLock`. An entry is locked for an organisation when
+  // either is set (`catalogLockedForOrganizationWhere` in `@nessie/mcp-manage`).
   locked                 Boolean              @default(false)
   lockedAt               DateTime?            @map("locked_at")
   lockedBy               String?              @map("locked_by") @db.Uuid
@@ -5335,6 +5341,7 @@ model McpCatalogEntry {
   integratedProducts    IntegratedProduct[]
   health                McpServerHealth?
   appConnectionRequests AgentAppConnectionRequest[]
+  organizationLocks     McpCatalogOrganizationLock[]
 
   // Uniqueness is enforced by partial indexes (see migration): public
   // instance-global entries are unique on `name`, public tenant entries on
@@ -5354,6 +5361,32 @@ model McpCatalogEntry {
   // NULL) — hand-authored connectors leave it null and must stay unconstrained,
   // which `@@unique` cannot express. Declared in the migration.
   @@map("mcp_catalog_entries")
+}
+
+/// One organisation's own lock on an app every organisation shares.
+///
+/// The entry's `locked` flag reaches everyone the entry reaches, so on an
+/// instance-wide entry it stays the instance administrator's; this row is how
+/// an organisation's owners and admins stop their own members connecting a
+/// shared app, and it reaches that organisation alone. An organisation's own
+/// entries keep using the flag, which already reaches only them. Like the
+/// flag it is an install-time gate: accounts already connected keep working.
+///
+/// `lockedBy` is the acting person's user id and nothing else — a bare
+/// provenance reference like the entry's own `lockedBy`, resolved to a name
+/// through the people read when shown, never a copied name or email.
+model McpCatalogOrganizationLock {
+  id             String          @id @default(uuid()) @db.Uuid
+  organizationId String          @map("organization_id") @db.Uuid
+  catalogEntryId String          @map("catalog_entry_id") @db.Uuid
+  lockedAt       DateTime        @default(now()) @map("locked_at")
+  lockedBy       String          @map("locked_by") @db.Uuid
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  catalogEntry   McpCatalogEntry @relation(fields: [catalogEntryId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, catalogEntryId], map: "mcp_catalog_organization_locks_org_entry_key")
+  @@index([catalogEntryId])
+  @@map("mcp_catalog_organization_locks")
 }
 
 /// One row per registry import attempt. Kept so a failed or partial sync is

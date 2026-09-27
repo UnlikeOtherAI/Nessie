@@ -404,5 +404,68 @@
     },
     "footerLead": "Cerchi qualcos’altro?",
     "footerTail": "oppure aggiungine una con il suo indirizzo."
+  },
+  "locks": {
+    "scopeSentence": {
+      "instance": "Bloccata per tutte le organizzazioni di questa istanza Nessie",
+      "organization": "Bloccata per la tua organizzazione"
+    },
+    "openSentence": "Disponibile: chiunque può collegarla.",
+    "consequence": "I membri non possono collegarla autonomamente. Gli account esistenti continuano a funzionare.",
+    "audience": {
+      "instance": "tutte le organizzazioni",
+      "organization": "la tua organizzazione"
+    },
+    "since": "dal {{date}}",
+    "by": "da {{name}}",
+    "sentence": {
+      "instance": "Bloccata per tutte le organizzazioni di questa istanza Nessie{{datePart}}{{byPart}}.",
+      "organization": "Bloccata per la tua organizzazione{{datePart}}{{byPart}}."
+    },
+    "action": {
+      "lock": {
+        "instance": "Blocca per tutte le organizzazioni",
+        "organization": "Blocca per la tua organizzazione"
+      },
+      "unlock": {
+        "instance": "Sblocca per tutte le organizzazioni",
+        "organization": "Sblocca per la tua organizzazione"
+      }
+    },
+    "held": {
+      "integration": "Il prodotto gestisce l’app, quindi qui non è possibile modificare il blocco.",
+      "instance": "Solo l’amministratore dell’istanza può sbloccarla per tutte le organizzazioni.",
+      "organization": "Solo il proprietario o un amministratore dell’organizzazione può sbloccarla."
+    },
+    "unavailable": {
+      "integration": "Il prodotto gestisce l’app, quindi qui non è possibile bloccarla.",
+      "organization": "Solo il proprietario o un amministratore dell’organizzazione può bloccarla."
+    },
+    "accountsConnected_one": "{{count}} account ancora collegato",
+    "accountsConnected_other": "{{count}} account ancora collegati",
+    "confirm": {
+      "audience": {
+        "instance": "tutte le organizzazioni di questa istanza Nessie",
+        "organization": "la tua organizzazione"
+      },
+      "body": {
+        "instance": "I membri di tutte le organizzazioni di questa istanza Nessie non potranno più collegarla autonomamente. Gli account esistenti continueranno a funzionare finché qualcuno non li rimuoverà.",
+        "organization": "I membri della tua organizzazione non potranno più collegarla autonomamente. Gli account esistenti continueranno a funzionare finché qualcuno non li rimuoverà."
+      },
+      "title": {
+        "instance": "Bloccare {{name}} per {{audience}}?",
+        "organization": "Bloccare {{name}} per {{audience}}?"
+      }
+    },
+    "changeError": "Impossibile modificare il blocco.",
+    "unlockError": "Impossibile sbloccare {{name}}.",
+    "list": {
+      "description": "I membri non possono più collegare queste app autonomamente. Le connessioni esistenti continuano a funzionare.",
+      "title": "App bloccate",
+      "loadError": "Impossibile caricare le app bloccate.",
+      "loading": "Caricamento delle app bloccate…",
+      "empty": "Nessuna app è bloccata per la tua organizzazione. Puoi bloccare un’app dalla relativa pagina in App."
+    },
+    "you": "tu"
   }
 }

@@ -125,22 +125,20 @@ unchanged.
 
 New namespaces should keep their files feature-owned and focused. Avoid one
 global catalog per language: independent page work can then add a namespace
-without creating conflicts in unrelated features. CI verifies that every
-registered catalog has the same key paths and interpolation tokens for all
-supported languages, and that each runtime locale map imports its own catalog.
-The CI lint also rejects a non-English catalog value copied unchanged from a
-British English sentence. Stable identifiers, URLs, and short technical
-templates may remain identical; human review is still required for accuracy
-and wording that fits the control.
-For Czech count strings with `_one` and `_other` forms, CI also requires `_few`
-so counts from two through four cannot fall back to the wrong form.
+without creating conflicts in unrelated features. CI verifies matching key
+paths, nonempty values, and that each runtime locale map imports its own
+catalog. Czech may add its `_few` plural key beside `_one` and `_other`.
+Run `pnpm audit:translations` on demand for interpolation, copied English
+sentences, and missing Czech `_few` forms. These checks can flag intentional
+copy, so human review remains responsible for accuracy and wording that fits
+the control.
 `pnpm audit:raw-ui-strings` uses the TypeScript parser to find literal JSX
 text, conditional and interpolated JSX copy, and presentation attributes.
 Resolve each reported string by translating it or confirming that it is a
 technical example; `--check` exits nonzero while candidates remain. Strings
 constructed outside JSX and native wrappers need separate review.
 The root `pnpm lint` CI job runs that check and its parser tests alongside
-catalog parity, placeholder, and native-wrapper checks.
+catalog completeness and native-wrapper key checks.
 Connected accounts and their provider permissions, project-tool links, model
 subscriptions, device pairing, and settings-owned model and paired-agent
 controls use the `settingsConnections` namespace. Google capability IDs remain

@@ -34,13 +34,15 @@ test('accepts complete catalogs with matching interpolations and source keys', a
   assert.deepEqual(await checkTranslations(paths.i18n, paths.sourceRoot), []);
 });
 
-test('reports missing locale keys, empty values, and interpolation mismatch', async (t) => {
+test('reports missing locale keys and empty values, with optional interpolation review', async (t) => {
   const catalogs = { default: { greeting: 'Hello {{name}}', other: 'Other' }, fr: { greeting: 'Bonjour {{person}}', other: '   ' }, it: { greeting: 'Ciao {{name}}' } };
   const paths = await fixture(t, { catalogs });
   const errors = await checkTranslations(paths.i18n, paths.sourceRoot);
-  assert.ok(errors.some((error) => error.includes('fr/accountMenu.json: greeting interpolation tokens differ')));
   assert.ok(errors.some((error) => error.includes('fr/accountMenu.json: other has an empty translation')));
   assert.ok(errors.some((error) => error.includes('it/accountMenu.json: missing key other')));
+  assert.ok(!errors.some((error) => error.includes('interpolation tokens differ')));
+  const advanced = await checkTranslations(paths.i18n, paths.sourceRoot, { advanced: true });
+  assert.ok(advanced.some((error) => error.includes('fr/accountMenu.json: greeting interpolation tokens differ')));
 });
 
 test('requires the Czech few form for pluralized strings', async (t) => {
@@ -48,8 +50,16 @@ test('requires the Czech few form for pluralized strings', async (t) => {
   const paths = await fixture(t, {
     catalogs: { default: plural, cs: { ...plural, items_one: '{{count}} položka', items_other: '{{count}} položek', items_few: undefined } },
   });
-  const errors = await checkTranslations(paths.i18n, paths.sourceRoot);
+  const errors = await checkTranslations(paths.i18n, paths.sourceRoot, { advanced: true });
   assert.ok(errors.some((error) => error.includes('cs/accountMenu.json: missing Czech few form items_few')));
+});
+
+test('allows a Czech-only few form in the completeness check', async (t) => {
+  const base = { greeting: 'Hello {{name}}', items_one: '{{count}} item', items_other: '{{count}} items' };
+  const paths = await fixture(t, {
+    catalogs: { default: base, cs: { ...base, items_few: '{{count}} položky' } },
+  });
+  assert.deepEqual(await checkTranslations(paths.i18n, paths.sourceRoot), []);
 });
 
 test('rejects English prose left in non-English catalogs but permits stable examples', async (t) => {
@@ -59,7 +69,7 @@ test('rejects English prose left in non-English catalogs but permits stable exam
       cs: { greeting: 'No projects available yet.', address: 'https://example.com/mcp' },
     },
   });
-  const errors = await checkTranslations(paths.i18n, paths.sourceRoot);
+  const errors = await checkTranslations(paths.i18n, paths.sourceRoot, { advanced: true });
   assert.ok(errors.some((error) => error.includes('cs/accountMenu.json: greeting is still the English sentence')));
   assert.ok(!errors.some((error) => error.includes('address is still the English sentence')));
 });
@@ -111,7 +121,7 @@ test('rejects malformed JSON and mismatched namespace files', async (t) => {
   assert.ok(errors.some((error) => error.includes('missing namespace file')));
 });
 
-test('checks native wrapper catalog keys, values, and named placeholders', async (t) => {
+test('checks native wrapper catalog keys and values, with optional placeholder review', async (t) => {
   const root = await mkdtemp(join(tmpdir(), 'nessie-native-i18n-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   for (const locale of LOCALES) {
@@ -124,9 +134,11 @@ test('checks native wrapper catalog keys, values, and named placeholders', async
   await writeFile(join(root, 'fr', 'native.json'), JSON.stringify({ prompt: 'Prêt pour {release}', action: ' ' }));
   await writeFile(join(root, 'it', 'native.json'), JSON.stringify({ prompt: 'Pronto per {version}' }));
   const errors = await checkNativeCatalogs(root, 'mobile');
-  assert.ok(errors.some((error) => error.includes('fr/native.json: prompt interpolation tokens differ')));
+  assert.ok(!errors.some((error) => error.includes('interpolation tokens differ')));
   assert.ok(errors.some((error) => error.includes('fr/native.json: action has an empty translation')));
   assert.ok(errors.some((error) => error.includes('it/native.json: missing key action')));
+  const advanced = await checkNativeCatalogs(root, 'mobile', { advanced: true });
+  assert.ok(advanced.some((error) => error.includes('fr/native.json: prompt interpolation tokens differ')));
 });
 
 test('checks Windows installer locale files and required Czech NSIS strings', async (t) => {

@@ -1,14 +1,13 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { AppDetailRecord } from '@nessie/schemas'
-import { useSetAppLocked } from '../../../facades/apps/lock-hooks'
 import { useIsOwner } from '../../../facades/auth/hooks'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
+import { appText } from '../../../i18n/apps'
 import { mcpInstanceToolsPath } from '../../../facades/tools/mcp-instance-tool-filter'
 import { useMcpToolRegistry, useSetToolRegistryStatus } from '../../../facades/tool-grants/hooks'
-import { ConfirmDialog } from '../../shared/ConfirmDialog'
 import { Section } from '../../shared/PageBody'
-import { appText } from '../../../i18n/apps'
+import { AppLockControl } from './AppLockControl'
 
 const linkClass = 'text-[color:var(--lnk)] hover:underline'
 
@@ -45,7 +44,7 @@ const ReviewCapabilities = ({ app }: { app: AppDetailRecord }) => {
     setError(null)
     setStatus.mutate(
       { status, toolRegistryEntryIds: waiting.map((tool) => tool.id) },
-      { onError: (cause: unknown) => setError(formErrorMessage(cause, appText('manage.reviewSaveFailed'))) },
+      { onError: (cause) => setError(formErrorMessage(cause, appText('manage.reviewSaveFailed'))) },
     )
   }
   const firstInstance = waiting[0]?.mcpInstanceId
@@ -53,9 +52,7 @@ const ReviewCapabilities = ({ app }: { app: AppDetailRecord }) => {
   return (
     <div className="grid gap-3" data-testid="app-review-capabilities">
       <p className="text-sm text-[color:var(--tx2)]">
-        {waiting.length === 1
-          ? appText('manage.oneWaiting')
-          : appText('manage.manyWaiting', { count: waiting.length })}
+        {waiting.length === 1 ? appText('manage.oneWaiting') : appText('manage.manyWaiting', { count: waiting.length })}
       </p>
       <ul className="grid divide-y divide-[color:var(--sep)] text-sm">
         {waiting.map((tool) => (
@@ -93,69 +90,6 @@ const ReviewCapabilities = ({ app }: { app: AppDetailRecord }) => {
   )
 }
 
-/**
- * Locking stops members connecting the app themselves; accounts that already
- * exist keep working. The server decides who may (`AppDetailRecord.canLock`):
- * an organisation's own app is its administrators', an app every organisation
- * on this Nessie shares is the instance administrator's, and one a product
- * manages is nobody's here.
- */
-const LockControl = ({ app }: { app: AppDetailRecord }) => {
-  const setLocked = useSetAppLocked()
-  const [confirming, setConfirming] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-
-  const apply = (locked: boolean) => {
-    setError(null)
-    setLocked.mutate(
-      { appId: app.id, locked },
-      {
-        onError: (cause: unknown) => setError(formErrorMessage(cause, appText('manage.lockChangeFailed'))),
-        onSettled: () => setConfirming(false),
-      },
-    )
-  }
-
-  return (
-    <div className="grid gap-3" data-testid="app-lock">
-      <p className="text-sm text-[color:var(--tx2)]">
-        {app.locked
-          ? appText('manage.lockedStatus')
-          : appText('manage.openStatus')}
-      </p>
-      {app.canLock ? (
-        <div>
-          <button
-            className="admin-button admin-button-secondary"
-            data-testid="app-lock-toggle"
-            disabled={setLocked.isPending}
-            onClick={() => (app.locked ? apply(false) : setConfirming(true))}
-            type="button"
-          >
-            {app.locked ? appText('manage.unlock') : appText('manage.lock')}
-          </button>
-        </div>
-      ) : (
-        <p className="text-xs text-[color:var(--tx3)]" data-testid="app-lock-reason">
-          {app.managedByIntegration
-            ? appText('manage.productManaged')
-            : appText('manage.instanceManaged')}
-        </p>
-      )}
-      {error ? <p className="text-sm text-[color:var(--danger-text)]" role="alert">{error}</p> : null}
-      <ConfirmDialog
-        body={appText('manage.lockConfirmation')}
-        confirmLabel={appText('manage.lock')}
-        onCancel={() => setConfirming(false)}
-        onConfirm={() => apply(true)}
-        open={confirming}
-        pending={setLocked.isPending}
-        title={appText('manage.lockTitle', { name: app.displayName })}
-      />
-    </div>
-  )
-}
-
 /** Manage: what an organisation's administrators decide about this app. */
 export const AppManageTab = ({ app }: { app: AppDetailRecord }) => (
   <div className="grid gap-6" data-testid="app-manage">
@@ -163,7 +97,7 @@ export const AppManageTab = ({ app }: { app: AppDetailRecord }) => (
       <ReviewCapabilities app={app} />
     </Section>
     <Section title={appText('manage.lock')}>
-      <LockControl app={app} />
+      <AppLockControl app={app} />
     </Section>
   </div>
 )

@@ -158,8 +158,9 @@ Numbered as the task list.
    component may not import.
 6. `canLockCatalogEntry` (`@nessie/mcp-manage`): an instance-wide entry needs
    the instance administrator, an organisation's own entry its administrator.
-   **Not done:** a per-organisation lock of shared entries (needs a table) and
-   the locked-apps read (`GET /api/apps?locked=true`) for Company connections.
+   The per-organisation lock of shared entries and the locked-apps read
+   (`GET /api/apps?locked=true`) for Company connections were left here and
+   are built in the closing follow-up at the end of this file.
 7. Local apps stay on the Sessions tab, as `docs/standards/executor-sharing.md`
    has them, rather than on Overview, which says what the approved permission
    set offers. Agents is the same grant control over `computer:<id>`.
@@ -184,7 +185,6 @@ Numbered as the task list.
   `docs/standards/personal-model-subscriptions.md` ("the Agent Designer model
   picker" is now the model picker on an agent's Settings tab and in New
   agent's Configure mode).
-- Item 6's per-organisation lock and the locked-apps read.
 
 ## Closing follow-up: copy and docs
 
@@ -210,3 +210,28 @@ Six retired-screen or vendor-name fixes, plus one flagged mid-task; copy only.
   `OrganizationProfilePage`, `CreateTeamDialog`.
 - Grep sweep: only source-path/third-party-URL false positives and two
   historical records left alone — full list in the report.
+
+## Closing follow-up: per-organisation app locks
+
+- **Lock.** `McpCatalogOrganizationLock` (migration `20260927100000_mcp_catalog_organization_locks`):
+  one organisation's lock on an app every organisation shares — organisation, entry, `lockedAt`,
+  `lockedBy` (a user id only), unique on the pair. `McpCatalogEntry` is unchanged.
+- **One rule.** `mcp-catalog-effective-lock.ts` (`@nessie/mcp-manage`): locked for an organisation
+  is the flag or that organisation's row. The install and endpoint gate, the store's list, page and
+  cards, both app-connection offers, `connector_library_search` and `/api/mcp/catalog` read it.
+- **Who.** `catalogLockScopes`: `instance` for the instance administrator on a shared entry,
+  `organization` for owners and admins; `/lock` and `/unlock` take `{ scope? }` and refuse a scope
+  not held. `AppDetailRecord` gains `locks` and `lockScopes` beside `canLock`.
+- **Read.** `GET /api/apps?locked=true` (`listLockedStoreApps`): every store app locked for the
+  caller's organisation, whole, to owners and admins only (Company connections' audience).
+- **Admin.** Manage › Lock (`AppLockControl`) says "Locked for every organisation on this Nessie"
+  or "Locked for your organisation", when and by whom, offers the viewer's own lock and keeps
+  anybody else's inert with who can lift it. Locked apps (`LockedAppsList`) reads the new list
+  without the "not listed" note; rows link to the app and name each lock, the author through the
+  people directory (`useLockerName`). Words in `app-lock-presentation.ts`.
+- **Proof.** `catalog-locking` and `catalog-effective-lock` tests, `api/test/app-locks-postgres`,
+  `admin/test/app-lock-presentation`; screenshots in `e2e/screenshots/admin-overhaul-followup-lock/`.
+- **Left.** Manage is shown to organisation owners and admins only, so an instance administrator
+  who is a plain member locks for everyone through the API. The hero still disables Connect on a
+  locked app for owners and admins, who are exempt (phase 2's `appCardAction`). A lock on an entry
+  the store does not list still gates installs but, having no page, is not listed.

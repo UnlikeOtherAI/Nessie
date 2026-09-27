@@ -404,5 +404,68 @@
     },
     "footerLead": "Looking for something else?",
     "footerTail": "or add one of your own by its address."
+  },
+  "locks": {
+    "scopeSentence": {
+      "instance": "Locked for every organisation on this Nessie",
+      "organization": "Locked for your organisation"
+    },
+    "openSentence": "Open: anyone can connect it for themselves.",
+    "consequence": "Members cannot connect it themselves. Accounts that already exist keep working.",
+    "audience": {
+      "instance": "every organisation",
+      "organization": "your organisation"
+    },
+    "since": "since {{date}}",
+    "by": "by {{name}}",
+    "sentence": {
+      "instance": "Locked for every organisation on this Nessie{{datePart}}{{byPart}}.",
+      "organization": "Locked for your organisation{{datePart}}{{byPart}}."
+    },
+    "action": {
+      "lock": {
+        "instance": "Lock for every organisation",
+        "organization": "Lock for your organisation"
+      },
+      "unlock": {
+        "instance": "Unlock for every organisation",
+        "organization": "Unlock for your organisation"
+      }
+    },
+    "held": {
+      "integration": "Its product manages it, so its lock cannot be changed here.",
+      "instance": "Only the instance administrator can unlock it for every organisation.",
+      "organization": "Only an organisation owner or admin can unlock it for your organisation."
+    },
+    "unavailable": {
+      "integration": "Its product manages it, so it cannot be locked here.",
+      "organization": "Only an organisation owner or admin can lock it."
+    },
+    "accountsConnected_one": "{{count}} account still connected",
+    "accountsConnected_other": "{{count}} accounts still connected",
+    "confirm": {
+      "audience": {
+        "instance": "every organisation on this Nessie",
+        "organization": "your organisation"
+      },
+      "body": {
+        "instance": "Members of every organisation on this Nessie will no longer be able to connect it for themselves. Accounts that already exist keep working until someone removes them.",
+        "organization": "Members of your organisation will no longer be able to connect it for themselves. Accounts that already exist keep working until someone removes them."
+      },
+      "title": {
+        "instance": "Lock {{name}} for {{audience}}?",
+        "organization": "Lock {{name}} for {{audience}}?"
+      }
+    },
+    "changeError": "The lock could not be changed.",
+    "unlockError": "{{name}} could not be unlocked.",
+    "list": {
+      "description": "Apps members can no longer connect themselves. Accounts already connected keep working.",
+      "title": "Locked apps",
+      "loadError": "Locked apps could not be loaded.",
+      "loading": "Loading locked apps…",
+      "empty": "No app is locked for your organisation. An app is locked on its own page under Apps."
+    },
+    "you": "you"
   }
 }

@@ -71,7 +71,9 @@ export const createCatalogEntry = async (
       if (!isAdmin) {
         throw new McpCatalogError(
           MCP_CATALOG_ERROR_CODES.LOCKED,
-          `This endpoint belongs to "${lock.label}", which is locked by your organisation's admins`,
+          lock.scope === 'instance'
+            ? `This endpoint belongs to "${lock.label}", which is locked for every organisation on this Nessie`
+            : `This endpoint belongs to "${lock.label}", which is locked by your organisation's admins`,
         )
       }
     }

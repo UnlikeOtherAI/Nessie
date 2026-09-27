@@ -404,5 +404,69 @@
     },
     "footerLead": "Hledáte něco jiného?",
     "footerTail": "nebo přidejte vlastní aplikaci pomocí její adresy."
+  },
+  "locks": {
+    "scopeSentence": {
+      "instance": "Zamčeno pro všechny organizace v této instalaci Nessie",
+      "organization": "Zamčeno pro vaši organizaci"
+    },
+    "openSentence": "Otevřeno: připojit si ho může kdokoli.",
+    "consequence": "Členové si aplikaci nemohou připojit sami. Již existující účty zůstanou funkční.",
+    "audience": {
+      "instance": "všechny organizace",
+      "organization": "vaši organizaci"
+    },
+    "since": "od {{date}}",
+    "by": "uživatelem {{name}}",
+    "sentence": {
+      "instance": "Zamčeno pro všechny organizace v této instalaci Nessie{{datePart}}{{byPart}}.",
+      "organization": "Zamčeno pro vaši organizaci{{datePart}}{{byPart}}."
+    },
+    "action": {
+      "lock": {
+        "instance": "Zamknout pro všechny organizace",
+        "organization": "Zamknout pro vaši organizaci"
+      },
+      "unlock": {
+        "instance": "Odemknout pro všechny organizace",
+        "organization": "Odemknout pro vaši organizaci"
+      }
+    },
+    "held": {
+      "integration": "Aplikaci spravuje její produkt, proto zde nelze zámek změnit.",
+      "instance": "Zámek pro všechny organizace může odemknout pouze správce instance.",
+      "organization": "Zámek pro vaši organizaci může odemknout pouze její vlastník nebo správce."
+    },
+    "unavailable": {
+      "integration": "Aplikaci spravuje její produkt, proto ji zde nelze zamknout.",
+      "organization": "Zamknout ji může pouze vlastník nebo správce organizace."
+    },
+    "accountsConnected_one": "{{count}} připojený účet",
+    "accountsConnected_few": "{{count}} připojené účty",
+    "accountsConnected_other": "{{count}} připojených účtů",
+    "confirm": {
+      "audience": {
+        "instance": "všechny organizace v této instalaci Nessie",
+        "organization": "vaši organizaci"
+      },
+      "body": {
+        "instance": "Členové všech organizací v této instalaci Nessie si už nebudou moci aplikaci sami připojit. Stávající účty zůstanou funkční, dokud je někdo neodebere.",
+        "organization": "Členové vaší organizace si už nebudou moci aplikaci sami připojit. Stávající účty zůstanou funkční, dokud je někdo neodebere."
+      },
+      "title": {
+        "instance": "Zamknout {{name}} pro {{audience}}?",
+        "organization": "Zamknout {{name}} pro {{audience}}?"
+      }
+    },
+    "changeError": "Zámek se nepodařilo změnit.",
+    "unlockError": "Aplikaci {{name}} se nepodařilo odemknout.",
+    "list": {
+      "description": "Členové si tyto aplikace už nemohou sami připojit. Stávající připojení zůstávají funkční.",
+      "title": "Zamčené aplikace",
+      "loadError": "Zamčené aplikace se nepodařilo načíst.",
+      "loading": "Načítání zamčených aplikací…",
+      "empty": "Vaše organizace nemá zamčenou žádnou aplikaci. Aplikaci lze zamknout na její stránce v části Aplikace."
+    },
+    "you": "vy"
   }
 }

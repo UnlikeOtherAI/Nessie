@@ -88,6 +88,16 @@ accounts".
   for a project or channel, for the company, and why not where it cannot),
   starts that service's existing flow, lists its accounts, and names a
   community app of the same service once in words, never beside the sign-in.
+- **Company connections' Locked apps read the locks, not the accounts.** At
+  the organisation's scope the page also lists every app locked for the
+  organisation — the instance administrator's locks and the organisation's own
+  — from `GET /api/apps?locked=true`, whole, which answers the page's own
+  audience (organisation owners and admins) and nobody wider. Each row names
+  the app and links to its page, says how far its lock reaches, since when and
+  who set it (the lock's user id named through the people directory, never a
+  stored name), and offers an Unlock for each lock the viewer may lift; a lock
+  the viewer may not lift keeps its control on screen, inert, naming who can
+  (`InertGate`). The lock itself is [the App Store's](app-store.md) rule.
 
 Tests: `api/test/account-status.test.ts`, `api/test/accounts-routes.test.ts`,
 `api/test/access-check.test.ts` (database), `packages/schemas/src/__tests__/accounts.test.ts`,

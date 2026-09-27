@@ -311,14 +311,20 @@ rights through the same `@nessie/mcp-manage` helpers as the routes):
 | `card_post` with `connector_credential` | Open the existing masked credential form for the exact instance; test after submission. Keys never enter model context. |
 | `connector_uninstall` | Remove a manageable instance + its registry entries |
 
-**Admin locking.** Owners/admins can lock a catalog entry
-(`POST /api/mcp/catalog/:id/lock` / `/unlock`, or the Lock button on the
-entry). A locked connector cannot be installed by members — and its endpoint
-URL cannot be re-registered by them under a fresh name (`findApplicableLock`
-matches by endpoint) — while owners/admins remain exempt. Locking is an
-install-time gate: already-installed instances keep working until removed.
-Locked entries render with a 🔒 pill and a disabled Install button in the
-admin UI, and the personal assistant reports them as locked in
+**Admin locking.** Owners/admins lock an app for their own organisation, and
+the instance administrator locks an app every organisation shares for all of
+them (`POST /api/mcp/catalog/:id/lock` / `/unlock` with an optional
+`scope: 'organization' | 'instance'`, or Lock on the app page's Manage tab).
+An organisation's lock on a shared app is a row of its own
+(`McpCatalogOrganizationLock`) that reaches it alone; the entry's flag reaches
+everyone the entry reaches. A connector locked for an organisation cannot be
+installed by its members — and its endpoint URL cannot be re-registered by
+them under a fresh name (`findApplicableLock` matches by endpoint) — while
+owners/admins remain exempt. Locking is an install-time gate:
+already-installed instances keep working until removed. Locked apps render
+as unavailable with a disabled Connect in the admin, are listed on Company
+connections › Locked apps, and the personal assistant reports them as locked
+(for every organisation, or by the organisation's admins) in
 `connector_library_search` / refuses `connector_install` with the reason.
 
 Scope-management rights are role-derived and shared with the API routes

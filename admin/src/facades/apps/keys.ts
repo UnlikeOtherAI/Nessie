@@ -14,6 +14,9 @@ export const appKeys = {
   shelf: (category: string | null, installed: boolean) =>
     [...appsRoot, 'shelf', category, installed] as const,
   detail: (slug?: string) => [...appsRoot, 'detail', slug ?? null] as const,
+  // Every app locked for the viewer's organisation (`GET /api/apps?locked=true`),
+  // under the root so a lock or unlock anywhere refreshes it with the rest.
+  locked: [...appsRoot, 'locked'] as const,
   // The facade normalises before it calls this, so each field is spelled one
   // way by the time it reaches the key. The defaults restate that normal form
   // rather than inventing a second one: an absent query is the empty search,
