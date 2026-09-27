@@ -76,7 +76,7 @@ export type UseDraftResult<T> = {
    * re-renders its own text back into it.
    */
   revision: number
-  /** The server's own words for a rejected payload; never a blocking dialog. */
+  /** Localized save failure for a rejected payload; never a blocking dialog. */
   saveError: string | null
   isSaving: boolean
 }
