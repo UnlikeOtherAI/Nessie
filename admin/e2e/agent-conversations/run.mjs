@@ -56,6 +56,8 @@ const SCREENSHOTS = resolve(
  */
 const ECHO_LATENCY_MS = 15_000
 const CONVERSATION_TITLE = 'Pricing page copy'
+/** The rail's Conversations button, as `channels:child.toolRail.conversations` words it. */
+const RAIL_CONVERSATIONS_LABEL = 'Chats'
 
 const api = async (path, token, options = {}) => {
   const response = await fetch(`${API_URL}${path}`, {
@@ -188,7 +190,7 @@ const openConversationsColumn = async (page, viewport, agentName) => {
   } else {
     const rail = page.locator('aside[aria-label="Agent tools"]')
     await rail.waitFor({ timeout: 30_000 })
-    await rail.getByRole('button', { name: 'Conversations' }).click()
+    await rail.getByRole('button', { name: RAIL_CONVERSATIONS_LABEL }).click()
   }
   // A phone column is a pushed screen. Its width is not final until that
   // screen settles, and TabBar deliberately chooses its radio or listbox form
@@ -965,7 +967,7 @@ const main = async () => {
         // passed on the dev server and failed against the built bundle.
         const labels = page.locator('aside[aria-label="Agent tools"] .admin-rail-btn-label')
         await labels.first().waitFor({ timeout: 30_000 })
-        assert.deepEqual(await labels.allInnerTexts(), ['Conversations'],
+        assert.deepEqual(await labels.allInnerTexts(), [RAIL_CONVERSATIONS_LABEL],
           `an ordinary room offers the tools its one bound agent has (${viewport})`)
       }
       // Presses this width's own doorway and waits for the panel, the list and
