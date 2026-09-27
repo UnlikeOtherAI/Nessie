@@ -59,10 +59,10 @@ test('explicit-grant tools are granted right after creation, before any account 
   assert.match(prose, /A grant does not wait for an account or a key/)
   assert.match(
     prose,
-    /grant the browser tools before any Browserbase account is connected and they work the moment one is/,
+    /grant the browser tools before any Browserbase account is connected/,
   )
   // The one thing that genuinely cannot be given ahead: a machine, which its
-  // owner confirms with a password once it is paired.
+  // owner confirms on the Allow access card once it is paired.
   assert.match(prose, /set up everything else and say plainly that machine access follows once they pair one/)
   assert.doesNotMatch(prose, /never afterwards/)
   // And the grant verbs are its own, in its own home DM.

@@ -11,8 +11,9 @@ import test from 'node:test'
  * way, none of them may hand-roll a z-index of its own any more — the shared
  * layer scale (`docs/navigation/overview.md` §7) is the only source of one.
  *
- * `EditProjectDialog` landed on the shell in an earlier step; it is pinned
- * here too because it is one of the fourteen files this step named.
+ * `EditProjectDialog`, `ChannelSettingsDialog` and `MemberManagementPopup`
+ * were three of the fourteen; they are gone, replaced by pages and a sheet
+ * (the project's Settings, a conversation's Details), not by other dialogs.
  */
 
 const source = (path: string): string =>
@@ -28,13 +29,8 @@ const declaresOwnZIndex = (fileSource: string): boolean =>
 type Adopter = { mode: 'dialog' | 'overlay'; path: string }
 
 const ADOPTERS: Adopter[] = [
-  { mode: 'overlay', path: 'components/shared/MemberManagementPopup.tsx' },
-  // Renders both: the settings form on `Dialog`, and its archive confirm as
-  // the sanctioned nested `ConfirmDialog(blocking)`.
-  { mode: 'dialog', path: 'components/shared/ChannelSettingsDialog.tsx' },
   { mode: 'overlay', path: 'components/shared/SessionDebugDialog.tsx' },
   { mode: 'dialog', path: 'components/shared/CircleImageCropper.tsx' },
-  { mode: 'dialog', path: 'components/shared/EditProjectDialog.tsx' },
   { mode: 'overlay', path: 'components/shared/AttachmentViewer.tsx' },
   // Was an `overlay` carve-out for an avatar-centred card with no title row;
   // the content-system migration put it on the shell, with its destructive

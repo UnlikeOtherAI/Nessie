@@ -12,7 +12,15 @@ export const ACCOUNT_CONNECTIONS_TOOL_DEFINITION: BuiltinToolDefinition = {
     + 'Check here before saying an account is missing or asking them to connect again. '
     + 'Kimi and other personal model plans are here, not in connector_list. '
     + 'A saved connection is not an agent tool grant, and an unavailable read is not an empty list.',
-  parameters: { type: 'object', properties: {} },
+  parameters: {
+    type: 'object',
+    properties: {
+      area: {
+        type: 'string', enum: ['browser', 'model_plans', 'all'],
+        description: 'Read only the relevant account family. Omit or use all when both are needed.',
+      },
+    },
+  },
   personalAssistantOnly: true,
   requiresLiveRequester: true,
   safe: true,

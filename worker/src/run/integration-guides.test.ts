@@ -87,3 +87,19 @@ test('a PA defers even one connector until selected and drops its schema after u
   assert.equal(view.descriptors.length, 3)
   assert.equal(toolset.createView().descriptors.length, 3, 'another run/view inherits no loaded schemas')
 })
+
+test('Designer defers granted integration schemas and loads only the requested authorized schema', () => {
+  const ids = ['agent_tool_catalog', 'account_connections_list', 'executor_list', 'web_search']
+  const definitions = BUILTIN_TOOL_DEFINITIONS.filter((tool) => ids.includes(tool.id))
+  const view = resolveAgentTools(new Set(ids), definitions, Object.fromEntries(ids.map((id) => [id, true])),
+    null, 'shared', { identityToolIds: new Set(ids), liveRequester: true, inlineToolLimit: 100 })
+  for (const name of ['account_connections_list', 'executor_list']) {
+    assert.ok(view.allowedIds.has(name))
+    assert.ok(view.stubbedIds.has(name))
+  }
+  const loaded = JSON.parse(executeToolSpec({ names: ['account_connections_list'] }, definitions, view.descriptors).output)
+  assert.equal(loaded.tools.length, 1)
+  assert.deepEqual(loaded.tools[0].inputSchema.properties.area.enum, ['browser', 'model_plans', 'all'])
+  const guide = JSON.parse(executeToolSpec({ integration: 'browser' }, definitions, view.descriptors).output)
+  assert.deepEqual(guide.integration.availableTools, ['account_connections_list'])
+})

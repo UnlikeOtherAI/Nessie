@@ -370,9 +370,16 @@ never reads a key or key reference. The tool records the requesting user's
 disclosure scope even for an empty inventory. Each source can fail independently;
 failed reads mean unknown and never an empty list.
 
+`account_connections_list({ area })` accepts `browser`, `model_plans`, or
+`all` (the default). It reads only the selected family. Active browser rows
+with no error reason carry no invented health warning; failed reads remain
+unknown. Setup links appear only for a family with no active account.
+
 Both assistants check this inventory before requesting a key or claiming that
-Browserbase or Kimi is not linked. They acknowledge existing connections and
-offer access for the named agent. An accepted design already authorizes its
+Browserbase or Kimi is not linked. They reuse eligible shared or personal connections and
+report the outcome and next action. Scope, setup and permission details appear
+only when they change a decision. They preserve accepted model choices and
+complete creation and its authorised grants together. An accepted design already authorizes its
 listed tool grants. The Designer uses its existing protected grant verbs; the
 Personal Assistant offers the existing Designer handoff. A Personal Assistant
 is an editable protected-tool target, although its general configuration and
@@ -383,7 +390,7 @@ change browser scope or model billing.
 
 ## Integration setup on demand
 
-The PA's small routing instruction points to `tool_spec({ integration })` for
+The PA and conversational Agent Designer's small routing instruction points to `tool_spec({ integration })` for
 one of `email`, `calendar`, `communications`, `apps`, `browser`, `model_plans`,
 or `computers`. The returned guide contains setup steps, the existing Settings
 doorway and only tool names available in the current run. It reads no accounts,
@@ -391,7 +398,7 @@ returns no schemas and grants no access. The model then requests exact schemas
 with `tool_spec({ names })` for the next operation only. Selection follows the
 conversation; code does not classify message text.
 
-Integration builtin families remain compact stubs even when explicitly granted
+Integration builtin families for both assistants remain compact stubs even when explicitly granted
 or below the usual inline threshold. PA MCP tools always use find/load/drop.
 See [the integration map](../plans/2026-09-26-personal-assistant-integration-discovery.md)
 for provider coverage, remaining gaps and the setup flow. Existing email,

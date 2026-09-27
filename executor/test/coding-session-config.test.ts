@@ -7,6 +7,7 @@ import { test } from 'node:test'
 import {
   canonicalCodingSessionsConfig,
   CodingSessionConfigError,
+  codingSessionsConfigInput,
   codingSessionsConfigDigest,
   codingSessionsDigestMatches,
   loadCodingSessionsConfig,
@@ -47,6 +48,20 @@ test('the digest is canonical: key order does not matter, any power change does'
     agents: { claude: { command: ['/usr/local/bin/claude'], permissionMode: 'bypassPermissions' } },
   }))
   assert.notEqual(codingSessionsConfigDigest(wider), codingSessionsConfigDigest(one))
+})
+
+test('runtime configurations round-trip through input without Claude-only defaults on other agents', () => {
+  for (const agents of [
+    { terminal: { command: ['sh'], args: ['-l'] } },
+    { codex: { command: ['codex'], model: 'test-model' } },
+    { claude: { command: ['claude'], permissionMode: 'acceptEdits', allowedTools: ['Read'], disallowedTools: ['Bash'] } },
+  ]) {
+    const config = normalizeCodingSessionsConfig(minimal({ agents }))
+    const input = JSON.parse(JSON.stringify(codingSessionsConfigInput(config))) as unknown
+    const reloaded = normalizeCodingSessionsConfig({ codingSessions: input })
+    assert.deepEqual(reloaded, config)
+    assert.equal(codingSessionsConfigDigest(reloaded), codingSessionsConfigDigest(config))
+  }
 })
 
 test('an unknown key, a malformed mode or a Claude-only field on Codex is refused rather than ignored', () => {

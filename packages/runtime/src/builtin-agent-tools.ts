@@ -283,7 +283,8 @@ export const AGENT_ADMIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       + 'exact key to write in a toolPolicy and whether it is on or off by '
       + 'default. Call it before proposing or changing a tool policy so you name '
       + 'tools that actually exist here rather than ones you remember. It also '
-      + 'names the tools nobody can grant from a conversation, and why.',
+      + 'distinguishes ordinary policy keys, protected grants and delegated operations. '
+      + 'A restriction on a designed agent does not remove a tool from your own resolved toolset.',
     parameters: {
       type: 'object',
       properties: {

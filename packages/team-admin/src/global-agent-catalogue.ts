@@ -54,7 +54,6 @@ import type {
  */
 
 export type GlobalAgentCatalogueFacts = GlobalAgentModelCatalogueFacts & {
-  catalogue: AgentToolCatalog
   /**
    * Every executor the requesting person is entitled to see, with the detail
    * their own access affords. Three states, exactly as `models` has them and
@@ -63,7 +62,6 @@ export type GlobalAgentCatalogueFacts = GlobalAgentModelCatalogueFacts & {
    * reach", and an array is the live list. This is the ONLY way the page's
    * sidebar face ever learns an executor exists — it holds no read tools.
    */
-  executors: GlobalAgentExecutorFacts[] | null
   /**
    * The look this person's generated portraits are drawn in.
    *
@@ -105,7 +103,13 @@ export type GlobalAgentCatalogueFacts = GlobalAgentModelCatalogueFacts & {
    * sidebar and the shared-channel face.
    */
   heldToolIds?: ReadonlySet<string>
-}
+} & ({
+  inventory: 'deferred'
+} | {
+  inventory?: 'inline'
+  catalogue: AgentToolCatalog
+  executors: GlobalAgentExecutorFacts[] | null
+})
 
 const bullet = (line: string): string => `- ${line}`
 
@@ -312,7 +316,7 @@ const neverSection = (
   bullet(
     'Nessie\'s own agents — the Personal Assistant, and built-in ones like you '
     + '— are defined by the deployment. Nobody edits them, organisation owners '
-    + 'included.',
+    + 'included. The Personal Assistant\'s protected tool grants can be changed with the dedicated access controls.',
   ),
   bullet('visibility cannot change after an agent is created.'),
   bullet(
@@ -377,6 +381,24 @@ const WRITE_SURFACE_LINE: Record<
 export const buildGlobalAgentCatalogueBlock = (
   facts: GlobalAgentCatalogueFacts,
 ): string => {
+  const access = facts.protectedAccess ?? NO_PROTECTED_ACCESS
+  if (facts.inventory === 'deferred') {
+    return [
+      'Agent design reference:',
+      ...parametersSection(avatarLine(facts)),
+      ...triggerCatalogueSection(),
+      ...ticketWorkFactsSection(),
+      ...documentTriggerFactsSection(),
+      'Discover only what this design needs: agent_tool_catalog(query) returns available policy keys and restrictions; '
+        + 'tool_spec(names) returns exact schemas for your current tools. Inspect protected access before changing it. '
+        + 'Use account_connections_list for saved accounts and plans, executor_list/inspect for computers, '
+        + 'and tool_spec(integration) for the relevant setup guide. Inventory is not preloaded; an absent list is not an empty one.',
+      ...modelCatalogueSection(facts),
+      ...proposalCardSection(),
+      ...neverSection(access),
+      WRITE_SURFACE_LINE[facts.writeSurface],
+    ].join('\n')
+  }
   const groups = new Map<string, AgentToolCatalogEntry[]>()
   for (const entry of facts.catalogue.togglable) {
     groups.set(entry.group, [...(groups.get(entry.group) ?? []), entry])
@@ -390,7 +412,6 @@ export const buildGlobalAgentCatalogueBlock = (
   // An explicit-grant tool is only "not yours to grant" when this face cannot
   // grant it. Splitting the list by the verbs actually resolved is what keeps
   // both sentences true on the same catalogue.
-  const access = facts.protectedAccess ?? NO_PROTECTED_ACCESS
   const grantable = access.canSet
     ? facts.catalogue.restricted.filter(
         (entry) => entry.restriction === 'explicit_grant',

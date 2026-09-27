@@ -465,7 +465,7 @@ test('an executor with no activated revision says so rather than offering nothin
   const rendered = block({
     executors: [executor({ operationKeys: undefined, revision: undefined })],
   })
-  assert.match(rendered, /no capability revision has been activated on it yet/)
+  assert.match(rendered, /no active capability report is available/)
 })
 
 test('the block states that an executor grant is whole-suite, never a pick', () => {
@@ -510,7 +510,7 @@ test('each executor says whether a trigger\'s ticket work can run on it, and the
   }
   assert.match(lineAfter('Shared box'), /^ticket work: no — only a private machine you paired/)
   assert.match(lineAfter('Studio'), /^ticket work: not yet — .*offers no coding-sessions bridge/)
-  assert.equal(lineAfter('PC'), 'ticket work: yes — you paired it and its coding-sessions bridge is reviewed')
+  assert.equal(lineAfter('PC'), 'ticket work: yes — you paired it and its coding-sessions bridge is active')
   assert.match(lineAfter('Laptop'), /^ticket work: yes — .*, but it is not online/)
   // A reviewed bridge is not enough: its turns need a signed budget, from an executor new enough to sign it.
   assert.match(lineAfter('Mini'), /^ticket work: not yet — Claude Code there has no per-turn spending limit: set maxBudgetUsd/)
@@ -706,4 +706,19 @@ test('a face that resolved no restricted verb keeps the plain restriction labels
   })
   assert.match(rendered, /executor_agent_grant_prepare — Personal Assistant only/)
   assert.doesNotMatch(rendered, /Verbs you hold in this conversation/)
+})
+
+test('on-demand Designer inventory keeps discovery and model choices without copying tool lists or browser setup', () => {
+  const inline = block()
+  const deferred = buildGlobalAgentCatalogueBlock({
+    inventory: 'deferred', models: null, writeSurface: 'agent_tools',
+    protectedAccess: { canInspect: true, canSet: true, canSetDeepWater: true },
+  })
+  assert.match(deferred, /agent_tool_catalog\(query\)/)
+  assert.match(deferred, /tool_spec\(names\)/)
+  assert.match(deferred, /account_connections_list/)
+  assert.match(deferred, /executor_list\/inspect/)
+  assert.match(deferred, /model catalogue could not be read/)
+  assert.doesNotMatch(deferred, /Cloud browser setup:|Tools you can give an agent|5e1b3c8a-0000/)
+  assert.ok(deferred.length < inline.length)
 })

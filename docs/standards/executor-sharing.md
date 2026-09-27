@@ -2,7 +2,7 @@
 
 The executor detail page (a computer's page, `?tab=`) owns **Overview**,
 **Agents**, **Sharing**, **Sessions** and **Activity**. Its doorways are Admin › Computers, Your settings › Your computers and the
-project's Computers tab. Reuse these surfaces; do not add a review queue.
+project's Settings › Computers. Reuse these surfaces; do not add a review queue.
 
 ## Direct access
 

@@ -331,7 +331,7 @@ export const getExecutorForUser = async (
     executor,
   )
   if (!canViewExecutor(executor, access)) return null
-  return { executor: recordFromRow(executor), access }
+  return { executor: recordFromRow(executor, userId), access }
 }
 
 export const getExecutorForManagement = async (

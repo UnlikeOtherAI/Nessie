@@ -8,7 +8,7 @@ const source = (path: string): string => readFileSync(
   'utf8',
 )
 
-test('project navigation reuses project avatars and exposes only edit/delete in its overflow', () => {
+test('project navigation reuses project avatars and its overflow opens the project’s Settings', () => {
   // The project tile (avatar + name + "⋯" menu) lives in ProjectRow.tsx,
   // one row per project owning its own menu state; ProjectsSidebarNav.tsx is
   // the orchestrator that renders one per project (06-F5).
@@ -17,10 +17,13 @@ test('project navigation reuses project avatars and exposes only edit/delete in 
   assert.match(row, /import \{ ProjectAvatar \}/)
   assert.match(row, /<ProjectAvatar/)
   const menu = row.slice(row.indexOf('className="admin-sidebar-menu admin-sidebar-menu-project'))
-  assert.match(menu, />\s*Edit\s*</)
-  assert.match(menu, />\s*Delete\s*</)
+  // Editing a project and deleting it are Settings › General's now: the one
+  // row opens Settings, and nothing destructive sits beside opening a project.
+  assert.match(menu, />\s*Project settings\s*</)
+  assert.doesNotMatch(menu, />\s*Edit\s*</)
+  assert.doesNotMatch(menu, />\s*Delete\s*</)
   assert.doesNotMatch(menu, />\s*Members\s*</)
-  assert.doesNotMatch(menu, />\s*Settings\s*</)
+  assert.match(row, /navigate\(projectSettingsPath\(project\.id\), \{ replace: isActive \}\)/)
 })
 
 test('the Projects sidebar is built from the same rows as the Channels sidebar', () => {
@@ -84,26 +87,29 @@ test('every project section is reachable from the Projects sidebar', () => {
   // The sidebar is now the only doorway to a project's sections, so the list it
   // renders has to name every routed section (AGENTS.md -> "Rule zero").
   for (const id of [
-    'overview', 'board', 'backlog', 'insights', 'docs', 'dashboards', 'executors', 'settings',
+    'overview', 'board', 'backlog', 'insights', 'docs', 'dashboards', 'settings',
   ]) {
     assert.ok(sections.includes(`id: '${id}'`), `project-sections is missing ${id}`)
   }
+  // Computers is a section of Settings, not of the project.
+  assert.ok(!sections.includes(`id: 'executors'`), 'project-sections still lists Computers')
   // ... and the router has to answer every path the list produces.
   // The board owns a viewport-filling surface because it has two native
   // scrollers; the remaining project tabs retain the document surface. Both
   // route entries still have to cover every sidebar doorway.
   assert.ok(surfaces.includes('(?:\\/board)?$'), 'project board route is missing')
-  assert.match(surfaces, /backlog\|insights\|docs\|dashboards\|executors\|settings/)
+  assert.match(surfaces, /backlog\|insights\|docs\|dashboards\|settings\)/)
   assert.match(projectSectionRows, /projectSections\(\{ assignedWorkCount, isScrum, knowledgeCount, projectId \}\)/)
 })
 
-test('the project header is shared by both project doorways and opens the shared members popup', () => {
+test('the one project header opens Settings › People from its Members button', () => {
   const header = source('components/features/projects/ProjectPageHeader.tsx')
   const projectView = source('pages/project/ProjectView.tsx')
-  const channelOverview = source('pages/channels/ChannelProjectOverviewPage.tsx')
 
   assert.match(header, /label: `Members \(\$\{project\.memberCount\}\)`/)
-  assert.match(header, /<ProjectMembersDialog/)
+  // No members dialog: People is managed in one place.
+  assert.doesNotMatch(header, /MembersDialog/)
+  assert.match(header, /navigate\(projectSettingsPath\(projectId, 'people'\), \{ replace: onSettings \}\)/)
   // Props are asserted individually rather than as one line: the project view
   // also passes the board switcher into the header's `tabs` slot, so the call
   // spans several lines. What matters is that it is the shared header, driven
@@ -118,7 +124,6 @@ test('the project header is shared by both project doorways and opens the shared
   assert.match(header, /typeof actions === 'function' \? actions\(openMembers\) : actions/)
   assert.match(projectView, /label: `Members \(\$\{project\.memberCount\}\)`/)
   assert.match(projectView, /project=\{project\}/)
-  assert.match(channelOverview, /<ProjectPageHeader project=\{project\}/)
 })
 
 test('the project action menu stays above its portal dismiss layer', () => {
