@@ -68,12 +68,16 @@ jobs:
         with:
           deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
 
-      # Deliberately NOT narrowed by scope. Lint is the cheapest job and the
-      # one every other gate leans on, and the root lint scripts
-      # (markdown structure, breakpoints, navigation surfaces, layers,
-      # migrations) scan the whole repo rather than a package subset.
-      - name: Lint all packages
+      # Root structure and migration lint still scan the whole repository.
+      # Package lint follows the affected graph on branches.
+      - name: Determine CI scope
+        id: scope
+        run: node scripts/ci-scope.mjs
+
+      - name: Lint repository rules and affected packages
         run: pnpm lint
+        env:
+          TURBO_SCOPE: ${{ steps.scope.outputs.turbo_scope }}
 
   typecheck:
     name: Type Check
@@ -84,20 +88,23 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Determine CI scope
+        id: scope
+        run: node scripts/ci-scope.mjs
+
       - name: Setup pnpm
+        if: steps.scope.outputs.code == '1'
         uses: pnpm/action-setup@v4
 
       - name: Setup Node.js
+        if: steps.scope.outputs.code == '1'
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: pnpm
 
-      - name: Determine CI scope
-        id: scope
-        run: node scripts/ci-scope.mjs
-
       - name: Restore Turbo cache
+        if: steps.scope.outputs.code == '1'
         uses: actions/cache@v4
         with:
           path: .turbo/cache
@@ -105,17 +112,20 @@ jobs:
           restore-keys: ${{ runner.os }}-turbo-typecheck-
 
       - name: Install dependencies
+        if: steps.scope.outputs.code == '1'
         uses: ./.github/actions/install-dependencies
         with:
           deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
 
       - name: Generate Prisma client
+        if: steps.scope.outputs.code == '1'
         run: pnpm --filter @nessie/api prisma:generate
 
       # Through Turbo rather than pnpm so the result is cached like every other
       # build. These three are the only packages whose dist the typecheck graph
       # can need ahead of time.
       - name: Build shared packages
+        if: steps.scope.outputs.code == '1'
         run: pnpm exec turbo run build --filter=@nessie/schemas --filter=@nessie/config --filter=@nessie/runtime
 
       # `typecheck` keeps its `dependsOn: ["^typecheck"]` edge in turbo.json.
@@ -129,10 +139,15 @@ jobs:
       # tasks starts a wave of those at once and the runner's OOM killer ends
       # the step; 4 matches the test job (docs/standards/testing.md).
       - name: Typecheck packages
+        if: steps.scope.outputs.code == '1'
         run: pnpm typecheck
         env:
           TURBO_SCOPE: ${{ steps.scope.outputs.turbo_scope }}
           TURBO_CONCURRENCY: 4
+
+      - name: Report skip
+        if: steps.scope.outputs.code != '1'
+        run: echo "No code changed."
 
   build:
     name: Build
@@ -147,20 +162,23 @@ jobs:
           # resolve, so every feature-branch build died before compiling.
           fetch-depth: 0
 
+      - name: Determine CI scope
+        id: scope
+        run: node scripts/ci-scope.mjs
+
       - name: Setup pnpm
+        if: steps.scope.outputs.code == '1'
         uses: pnpm/action-setup@v4
 
       - name: Setup Node.js
+        if: steps.scope.outputs.code == '1'
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: pnpm
 
-      - name: Determine CI scope
-        id: scope
-        run: node scripts/ci-scope.mjs
-
       - name: Restore Turbo cache
+        if: steps.scope.outputs.code == '1'
         uses: actions/cache@v4
         with:
           path: .turbo/cache
@@ -168,6 +186,7 @@ jobs:
           restore-keys: ${{ runner.os }}-turbo-build-
 
       - name: Install dependencies
+        if: steps.scope.outputs.code == '1'
         uses: ./.github/actions/install-dependencies
         with:
           deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
@@ -177,10 +196,15 @@ jobs:
       # Same memory ceiling as the Type Check step: an uncached wave of
       # Prisma-loading tsc processes is OOM-killed at Turbo's default of 10.
       - name: Build all packages
+        if: steps.scope.outputs.code == '1'
         run: pnpm build
         env:
           TURBO_SCOPE: ${{ steps.scope.outputs.turbo_scope }}
           TURBO_CONCURRENCY: 4
+
+      - name: Report skip
+        if: steps.scope.outputs.code != '1'
+        run: echo "No code changed."
 
   # The production images, built exactly as Deploy builds them — same
   # Dockerfiles, same build args, same private-package secret. Main saves the
@@ -195,13 +219,13 @@ jobs:
   # `failed to load config from /app/admin/vite.config.ts`. The gap was
   # structural, not a fluke — the merge gate could not see the thing that ships.
   #
-  # Cost is close to free in wall clock: app is the long leg at ~9m30s against a
-  # CI run that already takes 15-21 minutes, and the three legs are parallel.
+  # Branch legs build only when that image's inputs changed. Main builds all
+  # three because Deploy needs all three exact-SHA artifacts for each revision.
   # Only main refreshes the image cache; branch builds cannot evict it.
   #
-  # Branch runs save their images too, for a day. When a merge lands exactly the
-  # tree a branch run passed, Deploy promotes that run's images instead of
-  # waiting for main to rebuild and retest the same tree
+  # Branch runs save changed images for a day. When a branch built all three
+  # and a merge lands its exact tree, Deploy promotes that run's images instead
+  # of waiting for main to rebuild and retest the same tree
   # (docs/deployment/redeploying.md). Nothing from a branch is pushed to a
   # registry; only the deploy gate can promote an artifact, and only for a main
   # commit with the identical tree.
@@ -236,11 +260,11 @@ jobs:
         run: node scripts/ci-scope.mjs
 
       - name: Set up Buildx
-        if: steps.scope.outputs.images == '1'
+        if: steps.scope.outputs[format('image_{0}', matrix.name)] == '1'
         uses: docker/setup-buildx-action@v3
 
       - name: Build ${{ matrix.name }} image
-        if: steps.scope.outputs.images == '1'
+        if: steps.scope.outputs[format('image_{0}', matrix.name)] == '1'
         uses: docker/build-push-action@v6
         with:
           context: .
@@ -256,7 +280,7 @@ jobs:
           cache-to: ${{ github.ref == 'refs/heads/main' && format('type=gha,mode=max,scope={0}', matrix.name) || '' }}
 
       - name: Save production image for gated promotion
-        if: steps.scope.outputs.images == '1'
+        if: steps.scope.outputs[format('image_{0}', matrix.name)] == '1'
         uses: actions/upload-artifact@v4
         with:
           name: production-image-${{ matrix.name }}
@@ -268,7 +292,7 @@ jobs:
 
       # The job still reports success, which is what a required check needs.
       - name: Report skip
-        if: steps.scope.outputs.images != '1'
+        if: steps.scope.outputs[format('image_{0}', matrix.name)] != '1'
         run: echo "No production image input changed — ${{ matrix.name }} image not rebuilt."
 
   # The package suites, split across runners by what dominated the one job
@@ -321,21 +345,26 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Determine CI scope
+        id: scope
+        run: node scripts/ci-scope.mjs
+        env:
+          CI_TEST_GROUP: ${{ matrix.group }}
+
       - name: Setup pnpm
+        if: steps.scope.outputs.test_leg == '1'
         uses: pnpm/action-setup@v4
 
       - name: Setup Node.js
+        if: steps.scope.outputs.test_leg == '1'
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: pnpm
 
-      - name: Determine CI scope
-        id: scope
-        run: node scripts/ci-scope.mjs
-
       # One cache per leg group: the legs of a group build the same closure.
       - name: Restore Turbo cache
+        if: steps.scope.outputs.test_leg == '1'
         uses: actions/cache@v4
         with:
           path: .turbo/cache
@@ -345,12 +374,13 @@ jobs:
             ${{ runner.os }}-turbo-test-
 
       - name: Install dependencies
+        if: steps.scope.outputs.test_leg == '1'
         uses: ./.github/actions/install-dependencies
         with:
           deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
 
       - name: Test deployment gate policy
-        if: matrix.group == 'other'
+        if: matrix.group == 'other' && steps.scope.outputs.test_leg == '1'
         run: node --test scripts/deploy-gate.test.mjs scripts/ci-tests.test.mjs scripts/promote-ci-image.test.mjs
 
       # The macOS installer's plan: the refusals that keep an unsigned image from
@@ -358,18 +388,21 @@ jobs:
       # It needs neither macOS nor a database, so it runs here rather than in the
       # Windows-native job that carries the MSI authoring tests.
       - name: Test the macOS installer authoring
-        if: matrix.group == 'other'
+        if: matrix.group == 'other' && steps.scope.outputs.test_leg == '1'
         run: node --test executor/packaging/macos/dmg-plan.test.mjs
 
       # Serialized before the build on purpose: concurrent Prisma generators can
       # temporarily erase exports while sibling packages compile.
       - name: Generate Prisma client
+        if: steps.scope.outputs.test_leg == '1'
         run: pnpm --filter @nessie/api prisma:generate
 
       - name: Apply database migrations
+        if: steps.scope.outputs.test_leg == '1'
         run: pnpm --filter @nessie/api prisma:migrate:deploy
 
       - name: Run this leg
+        if: steps.scope.outputs.test_leg == '1'
         # Interactive executor tests launch real, isolated tmux sessions.
         # The runner image is not our dependency declaration.
         run: |
@@ -381,6 +414,10 @@ jobs:
           TURBO_CONCURRENCY: 4
           CI_TEST_GROUP: ${{ matrix.group }}
           CI_TEST_SHARD: ${{ matrix.shard }}
+
+      - name: Report skip
+        if: steps.scope.outputs.test_leg != '1'
+        run: echo "No ${{ matrix.group }} test inputs changed."
 
   # The required check. It runs even when a leg failed or was cancelled, so it
   # is red unless every leg passed — a skipped required check would read green.
@@ -427,41 +464,43 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Determine CI scope
+        id: scope
+        run: node scripts/ci-scope.mjs
+
       - name: Setup pnpm
+        if: steps.scope.outputs.upgrade == '1'
         uses: pnpm/action-setup@v4
 
       - name: Setup Node.js
+        if: steps.scope.outputs.upgrade == '1'
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: pnpm
 
-      - name: Determine CI scope
-        id: scope
-        run: node scripts/ci-scope.mjs
-
       - name: Install dependencies
-        if: steps.scope.outputs.code == '1'
+        if: steps.scope.outputs.upgrade == '1'
         uses: ./.github/actions/install-dependencies
         with:
           deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
 
       - name: Generate Prisma client
-        if: steps.scope.outputs.code == '1'
+        if: steps.scope.outputs.upgrade == '1'
         run: pnpm --filter @nessie/api prisma:generate
 
       # Restore the checked-in snapshot taken N migrations behind HEAD (see
       # api/prisma/upgrade-fixtures/baseline.json), then prove the self-host
       # upgrade path: migrate deploy from HEAD must converge it.
       - name: Restore baseline fixture
-        if: steps.scope.outputs.code == '1'
+        if: steps.scope.outputs.upgrade == '1'
         run: gunzip -c api/prisma/upgrade-fixtures/baseline.sql.gz | psql -v ON_ERROR_STOP=1 -q "$DATABASE_URL"
 
       # The baseline predates the installation-channel FK. Seed the precise
       # historical shape an old direct writer could have left behind and prove
       # the migration detaches it before adding the constraint.
       - name: Seed legacy orphaned workflow installation
-        if: steps.scope.outputs.code == '1'
+        if: steps.scope.outputs.upgrade == '1'
         run: |
           psql -v ON_ERROR_STOP=1 -q "$DATABASE_URL" <<'SQL'
           INSERT INTO "organizations" ("id", "name", "updated_at")
@@ -488,20 +527,20 @@ jobs:
           SQL
 
       - name: Run migrations from HEAD
-        if: steps.scope.outputs.code == '1'
+        if: steps.scope.outputs.upgrade == '1'
         run: pnpm --filter @nessie/api prisma:migrate:deploy
 
       - name: Validate schema
-        if: steps.scope.outputs.code == '1'
+        if: steps.scope.outputs.upgrade == '1'
         run: pnpm --filter @nessie/api db:validate
 
       - name: Smoke-test upgraded database
-        if: steps.scope.outputs.code == '1'
+        if: steps.scope.outputs.upgrade == '1'
         run: cd api && node scripts/upgrade-smoke.mjs
 
       - name: Report skip
-        if: steps.scope.outputs.code != '1'
-        run: echo "Documentation-only change — no migration or schema code to replay."
+        if: steps.scope.outputs.upgrade != '1'
+        run: echo "No API upgrade-path input changed."
 
   smoke:
     name: Mock-LLM Smoke
@@ -530,20 +569,23 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Determine CI scope
+        id: scope
+        run: node scripts/ci-scope.mjs
+
       - name: Setup pnpm
+        if: steps.scope.outputs.smoke == '1'
         uses: pnpm/action-setup@v4
 
       - name: Setup Node.js
+        if: steps.scope.outputs.smoke == '1'
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: pnpm
 
-      - name: Determine CI scope
-        id: scope
-        run: node scripts/ci-scope.mjs
-
       - name: Restore Turbo cache
+        if: steps.scope.outputs.smoke == '1'
         uses: actions/cache@v4
         with:
           path: .turbo/cache
@@ -551,20 +593,20 @@ jobs:
           restore-keys: ${{ runner.os }}-turbo-smoke-
 
       - name: Install dependencies
-        if: steps.scope.outputs.code == '1'
+        if: steps.scope.outputs.smoke == '1'
         uses: ./.github/actions/install-dependencies
         with:
           deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
 
       - name: Generate Prisma client
-        if: steps.scope.outputs.code == '1'
+        if: steps.scope.outputs.smoke == '1'
         run: pnpm --filter @nessie/api prisma:generate
 
       # Only the worker's own dependency closure, not every package: the smoke
       # harness is a worker script. `@nessie/worker...` is Turbo's "this package
       # and everything it depends on".
       - name: Build worker dependencies
-        if: steps.scope.outputs.code == '1'
+        if: steps.scope.outputs.smoke == '1'
         run: pnpm exec turbo run build --filter=@nessie/worker...
         env:
           # See the Type Check step: an uncached Prisma-loading tsc wave is
@@ -572,7 +614,7 @@ jobs:
           TURBO_CONCURRENCY: 4
 
       - name: Apply database migrations
-        if: steps.scope.outputs.code == '1'
+        if: steps.scope.outputs.smoke == '1'
         run: pnpm --filter @nessie/api prisma:migrate:deploy
 
       # End-to-end smoke: seeded org → run.execute enqueue → agentic loop →
@@ -580,12 +622,12 @@ jobs:
       # by @nessie/mock-llm (no provider tokens). Asserts terminal state, the
       # tool-call row, token-ledger events, and the run.timing TaskEvent.
       - name: Run mock-LLM smoke test
-        if: steps.scope.outputs.code == '1'
+        if: steps.scope.outputs.smoke == '1'
         run: pnpm --filter @nessie/worker test:smoke
 
       - name: Report skip
-        if: steps.scope.outputs.code != '1'
-        run: echo "Documentation-only change — no runtime code for the smoke pipeline to exercise."
+        if: steps.scope.outputs.smoke != '1'
+        run: echo "No API or worker smoke input changed."
 
   # The same scenario as `smoke`, but through two API processes behind a
   # round-robin proxy with two worker processes claiming from one Postgres.
@@ -619,20 +661,23 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Determine CI scope
+        id: scope
+        run: node scripts/ci-scope.mjs
+
       - name: Setup pnpm
+        if: steps.scope.outputs.smoke == '1'
         uses: pnpm/action-setup@v4
 
       - name: Setup Node.js
+        if: steps.scope.outputs.smoke == '1'
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: pnpm
 
-      - name: Determine CI scope
-        id: scope
-        run: node scripts/ci-scope.mjs
-
       - name: Restore Turbo cache
+        if: steps.scope.outputs.smoke == '1'
         uses: actions/cache@v4
         with:
           path: .turbo/cache
@@ -640,19 +685,19 @@ jobs:
           restore-keys: ${{ runner.os }}-turbo-multi-instance-
 
       - name: Install dependencies
-        if: steps.scope.outputs.code == '1'
+        if: steps.scope.outputs.smoke == '1'
         uses: ./.github/actions/install-dependencies
         with:
           deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
 
       - name: Generate Prisma client
-        if: steps.scope.outputs.code == '1'
+        if: steps.scope.outputs.smoke == '1'
         run: pnpm --filter @nessie/api prisma:generate
 
       # The harness spawns api/dist and worker/dist as real processes, so the
       # API's closure is built here too — `smoke` only needs the worker's.
       - name: Build api and worker
-        if: steps.scope.outputs.code == '1'
+        if: steps.scope.outputs.smoke == '1'
         run: pnpm exec turbo run build --filter=@nessie/api... --filter=@nessie/worker...
         env:
           # See the Type Check step: an uncached Prisma-loading tsc wave is
@@ -660,7 +705,7 @@ jobs:
           TURBO_CONCURRENCY: 4
 
       - name: Apply database migrations
-        if: steps.scope.outputs.code == '1'
+        if: steps.scope.outputs.smoke == '1'
         run: pnpm --filter @nessie/api prisma:migrate:deploy
 
       # Two instances must share one bucket: `filesystem` storage gives each
@@ -670,7 +715,7 @@ jobs:
       # pinned releases from upstream GitHub assets, checksum-verified before
       # execution. Credentials match infrastructure/compose/docker-compose.multi.yml.
       - name: Start shared object storage
-        if: steps.scope.outputs.code == '1'
+        if: steps.scope.outputs.smoke == '1'
         run: |
           fixture="$RUNNER_TEMP/nessie-minio"
           mkdir -p "$fixture"
@@ -699,7 +744,7 @@ jobs:
           "$fixture/mc" --config-dir "$fixture/client" mb --ignore-existing local/nessie
 
       - name: Run multi-instance smoke
-        if: steps.scope.outputs.code == '1'
+        if: steps.scope.outputs.smoke == '1'
         run: pnpm --filter @nessie/worker test:smoke:multi
 
       # All four chaos assertions pass. Kept advisory because the step turns on
@@ -709,7 +754,7 @@ jobs:
       # A second database, because the harness bootstraps an owner account and the
       # run above already consumed the first one's one-time bootstrap window.
       - name: Prepare the chaos database
-        if: steps.scope.outputs.code == '1'
+        if: steps.scope.outputs.smoke == '1'
         env:
           PGPASSWORD: nessie
         run: |
@@ -719,19 +764,19 @@ jobs:
 
       - name: Run multi-instance chaos smoke (advisory)
         id: chaos
-        if: steps.scope.outputs.code == '1'
+        if: steps.scope.outputs.smoke == '1'
         continue-on-error: true
         env:
           DATABASE_URL: postgresql://nessie:nessie@localhost:5432/nessie_multi_chaos
         run: pnpm --filter @nessie/worker test:smoke:multi -- --chaos
 
       - name: Summarise chaos outcome
-        if: steps.scope.outputs.code == '1'
+        if: steps.scope.outputs.smoke == '1'
         run: |
           echo "Chaos step outcome: ${{ steps.chaos.outcome }}. Advisory only —" \
             "the kill timing it depends on can be missed on a loaded runner." \
             >> "$GITHUB_STEP_SUMMARY"
 
       - name: Report skip
-        if: steps.scope.outputs.code != '1'
-        run: echo "Documentation-only change — no runtime code for the two-instance stack to exercise."
+        if: steps.scope.outputs.smoke != '1'
+        run: echo "No API or worker smoke input changed."
