@@ -43,6 +43,15 @@ test('reports missing locale keys, empty values, and interpolation mismatch', as
   assert.ok(errors.some((error) => error.includes('it/accountMenu.json: missing key other')));
 });
 
+test('requires the Czech few form for pluralized strings', async (t) => {
+  const plural = { greeting: 'Hello {{name}}', items_one: '{{count}} item', items_other: '{{count}} items', items_few: '{{count}} items' };
+  const paths = await fixture(t, {
+    catalogs: { default: plural, cs: { ...plural, items_one: '{{count}} položka', items_other: '{{count}} položek', items_few: undefined } },
+  });
+  const errors = await checkTranslations(paths.i18n, paths.sourceRoot);
+  assert.ok(errors.some((error) => error.includes('cs/accountMenu.json: missing Czech few form items_few')));
+});
+
 test('rejects English prose left in non-English catalogs but permits stable examples', async (t) => {
   const paths = await fixture(t, {
     catalogs: {

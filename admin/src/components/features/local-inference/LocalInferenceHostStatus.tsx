@@ -89,7 +89,7 @@ export const LocalInferenceHostStatus = ({
               >
                 <div>
                   <p className="text-sm font-medium text-[color:var(--tx)]">
-                    {host.transport === 'desktop' ? 'Nessie Desktop' : t('localInference.host.pairedExecutor')} · {availabilityLabel(host)}
+                    {host.transport === 'desktop' ? t('localOllama.desktopLabel') : t('localInference.host.pairedExecutor')} · {availabilityLabel(host)}
                   </p>
                   <p className="mt-1 text-xs text-[color:var(--tx3)]">{hostCopy(host)}</p>
                   {host.resource ? <p className="mt-1 text-xs text-[color:var(--tx3)]">
