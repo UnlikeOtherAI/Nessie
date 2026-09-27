@@ -245,8 +245,9 @@ appear once in help text where a person needs them (the sign-in page they will
 be sent to), never in a label or heading.
 
 R6. **The developer layer is one collapsed group.** Tool registry, access
-rules, model pricing, system health, push certificates and session debugging
-stay, under Admin › Advanced, visible to owners and instance operators only.
+rules, model pricing, system health, push certificates and a session-debug page
+stay under Admin › Advanced, visible to owners and instance operators only.
+The avatar menu also opens a dialog showing the caller's own session debug.
 Nothing in the everyday path shows a JSON schema, an id, or a per-million
 price.
 
@@ -567,7 +568,7 @@ functions with no consumer today (§9).
 |---|---|
 | Rail Admin → `/settings` → own Profile | Rail Admin → Admin › Agents for everyone, with the Organisation group rendered whenever any of its items is visible (People for any member on an SSO session; Overview first from phase 3); Profile → avatar › Your settings |
 | Team switcher: switch org+team, Invitations with Accept, Add team (tab New organisation) | Same switcher; "Organisation › Team" as text on desktop; Add team → Admin › Teams › New team; Create an organisation… its own row and dialog |
-| Avatar menu: Availability, Status, Executors rows, Feedback, Debug, Account settings, Log out | Availability, Status, Your settings, Send feedback, Sign out; Debug → Advanced › Session debug; computers → Your settings › Your computers |
+| Avatar menu: Availability, Status, Executors rows, Feedback, Debug, Account settings, Log out | Availability, Status, Alerts, News, Your settings, Send feedback, Debug, Sign out; Debug opens the session dialog and remains in Advanced; computers → Your settings › Your computers |
 | Create menu: Message, Channel, Project, Agent | Same |
 | Alerts bell, `/alerts` page (Unread only, Mark all read, Accept invitation) | Same, and the bell added to phone home header, native roots, and kept visible in focus mode with a muted style |
 | `/feedback` (Send feedback, Your feedback list, GitHub issue link) | Avatar › Send feedback (same page, eyebrow removed) |
@@ -724,7 +725,7 @@ anything depends on it and what to do.
 | Three "Agents" settings tabs holding cloud browser, Ollama and mailboxes | The settings are real | Dissolve into Company connections and AI models |
 | Team › Settings with one field | Real field | Dissolve into Admin › Teams |
 | Muted channels listing every private conversation with a raw visibility word | Real preference | Show only muted rows with Unmute |
-| Debug (session debug) in every avatar menu | Support only | Advanced |
+| Debug (session debug) in every avatar menu | Support diagnostics | Avatar menu dialog and Advanced page |
 | Global agents tab whose rows open a disabled form | Real rows | Built-in tab with a Provided-by-Nessie note and only working tabs |
 | Two project overviews | Real page | One route |
 | Calendar & Meet tab with no list; duplicate email lists with two vocabularies | Real connections | One account list (§6.7) |

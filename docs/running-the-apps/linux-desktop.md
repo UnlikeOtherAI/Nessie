@@ -85,7 +85,8 @@ existing process rather than being lost when the second process exits.
 WSLg is the development exception: its Linux window is displayed by Windows,
 so a Windows browser sends `nessie://` to the installed Windows app. Use the
 Linux login screen's **Use Windows session** doorway, copy Session debug from
-**Admin › Advanced › Session debug** in the signed-in Windows app, and paste it there. Only the
+the avatar menu's **Debug** dialog (or **Admin › Advanced › Session debug**)
+in the signed-in Windows app, and paste it there. Only the
 same-server short-lived access token is imported; cookies, identity claims,
 storage, and refresh credentials are ignored. Repeat the transfer after that
 token expires. A normal Linux desktop browser does not need this bridge.
