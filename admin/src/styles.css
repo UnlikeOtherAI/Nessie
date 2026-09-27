@@ -589,6 +589,7 @@ a.announcement-strip-link:hover { text-decoration: underline; }
 :where([data-theme="nessie"]) .mobile-tabbar,
 :where([data-theme="nessie"]) .admin-frame > .native-chrome-palette,
 :where([data-theme="nessie"]) aside[class~='bg-[color:var(--sb)]']:not(.focus-mode *):not(.overlays-focus-mode *),
+:where([data-theme="nessie"]) .knowledge-sidebar-tree-panel:not(.focus-mode *):not(.overlays-focus-mode *),
 /* A navigational page is chrome that happens to sit in the content area — see
    `.admin-nav-surface` below. The focus-mode guards are the aside's: focus mode
    is declared on an ancestor, and an element-level rule would otherwise beat
@@ -3601,7 +3602,7 @@ html[data-desktop-platform='linux'] #root {
 .kb-document-title {
   font-family: var(--font-family-document-title);
   font-size: 3rem;
-  font-weight: 700;
+  font-weight: 400;
   letter-spacing: -0.035em;
   line-height: 1.25;
   color: var(--tx);
