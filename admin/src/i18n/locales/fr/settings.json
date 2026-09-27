@@ -289,7 +289,44 @@
     "removing": "Suppression…",
     "avatarFileHint": "PNG, JPEG ou WebP, jusqu’à 1 Mo. Les images carrées sont idéales. Une fois supprimée, l’image est remplacée par l’icône de l’équipe ou une image générée.",
     "avatarOwnerOnly": "Seuls les propriétaires et administrateurs de l’organisation peuvent modifier l’avatar de l’équipe.",
-    "avatarActiveTeamOnly": "UnlikeOtherAI n’accepte cette modification que depuis l’équipe concernée. Rejoignez-la pour changer son image."
+    "avatarActiveTeamOnly": "UnlikeOtherAI n’accepte cette modification que depuis l’équipe concernée. Rejoignez-la pour changer son image.",
+    "peopleDescription": "Personnes dans cette équipe.",
+    "openPeople": "Gérer les personnes",
+    "overrides": {
+      "loadFailed": "Impossible de charger les paramètres de l’équipe.",
+      "browserOrganization": "Accès navigateur par défaut de l’organisation",
+      "browserTeam": "Accès navigateur défini pour cette équipe",
+      "browserFallback": "Accès navigateur hérité d’un niveau supérieur",
+      "description": "Paramètres hérités par cette équipe ou définis pour elle.",
+      "title": "Paramètres de l’équipe",
+      "modelsGroup": "Modèles",
+      "modelsTitle": "Modèles disponibles",
+      "modelsValue": "Modèles autorisés par la politique",
+      "localComputersTitle": "Ordinateurs locaux",
+      "localComputersAllowed": "Autorisé",
+      "localComputersDisabled": "Non autorisé",
+      "connectionsGroup": "Connexions",
+      "mailboxesTitle": "Boîtes mail connectées",
+      "mailboxesConnected_one": "{{count}} boîte mail connectée",
+      "mailboxesConnected_other": "{{count}} boîtes mail connectées",
+      "browserTitle": "Accès navigateur",
+      "homepageTitle": "Page d’accueil",
+      "keysGroup": "Secrets",
+      "lockedKeys_one": "{{count}} clé verrouillée à un niveau supérieur",
+      "lockedKeys_other": "{{count}} clés verrouillées à un niveau supérieur",
+      "keysTitle": "Clés disponibles",
+      "ownKeys_one": "{{count}} clé disponible pour cette équipe",
+      "ownKeys_other": "{{count}} clés disponibles pour cette équipe",
+      "mailboxesConnected": "{{count}} boîtes mail connectées",
+      "lockedKeys": "{{count}} clés verrouillées à un niveau supérieur",
+      "ownKeys": "{{count}} clés disponibles pour cette équipe",
+      "mailboxesConnected_few": "{{count}} boîtes mail connectées",
+      "mailboxesConnected_many": "{{count}} boîtes mail connectées",
+      "lockedKeys_few": "{{count}} clés verrouillées à un niveau supérieur",
+      "lockedKeys_many": "{{count}} clés verrouillées à un niveau supérieur",
+      "ownKeys_few": "{{count}} clés disponibles pour cette équipe",
+      "ownKeys_many": "{{count}} clés disponibles pour cette équipe"
+    }
   },
   "organization": {
     "settingsSections": "Sections des paramètres de l’organisation",
@@ -391,7 +428,9 @@
     "accessCheckFailed": "Impossible de vérifier si vous êtes administrateur de l’organisation. Réessayez dans un instant.",
     "adminOnlyPage": "Cette page est réservée aux administrateurs de l’organisation.",
     "removeLogo": "Supprimer",
-    "logoPermission": "Seuls les propriétaires et administrateurs de l’organisation peuvent modifier le logo."
+    "logoPermission": "Seuls les propriétaires et administrateurs de l’organisation peuvent modifier le logo.",
+    "chooseAnotherScope": "Ce périmètre est indisponible. Choisissez-en un autre.",
+    "teamScopeUnavailable": "Cette équipe est introuvable. Choisissez-en une autre."
   },
   "security": {
     "title": "Sécurité",
@@ -418,7 +457,10 @@
     "revoke": "Révoquer",
     "revokeSessionTitle": "Révoquer cette session ?",
     "revokeFailed": "Impossible de révoquer la session.",
-    "revokeSessionBody": "« {{name}} » sera immédiatement déconnecté."
+    "revokeSessionBody": "« {{name}} » sera immédiatement déconnecté.",
+    "signOutDeviceTitle": "Déconnecter cet appareil ?",
+    "reenterNewPassword": "Saisissez à nouveau votre nouveau mot de passe",
+    "yourSettings": "Vos paramètres"
   },
   "secrets": {
     "saveFailed": "Impossible d’enregistrer le secret.",
@@ -505,7 +547,11 @@
     },
     "copyLabel": "Copy {{label}}",
     "project": "Projet",
-    "revokeSecret": "Révoquer le secret"
+    "revokeSecret": "Révoquer le secret",
+    "createDescription": "Créez un secret pour une intégration. Sa valeur ne s’affiche qu’une fois et ne peut pas être récupérée ensuite.",
+    "addKey": "Ajouter une clé",
+    "whereFrom": "Origine",
+    "revokeKeyTitle": "Révoquer cette clé ?"
   },
   "pairedAgents": {
     "lifecycle": {
@@ -585,20 +631,34 @@
         "detail": "Créer et modifier des brouillons. Toute publication nécessite votre approbation : l’agent peut la demander, mais ne peut pas publier lui-même."
       }
     },
-    "revokedAt": "révoqué le {{date}}"
+    "revokedAt": "révoqué le {{date}}",
+    "allowPairing": "Autoriser l’association d’agents",
+    "saveFailed": "Impossible d’enregistrer le paramètre d’association.",
+    "organizationIntro": "Un programme associé accède aux ressources en tant que la personne qui l’a créé.",
+    "organizationPairingAllowed": "Les personnes de cette organisation peuvent associer des agents.",
+    "organizationPairingUnavailable": "L’association d’agents est indisponible dans cette organisation.",
+    "orgListTitle": "Agents associés à l’organisation",
+    "userListTitle": "Vos agents associés",
+    "emptyOrganization": "Aucun agent associé dans cette organisation.",
+    "program": "Agent associé"
   },
   "settingsGate": {
     "lockedAt": "Ce paramètre a été défini au niveau {{scope}} et ne peut pas être modifié ici.",
     "locked": "Ce paramètre ne peut pas être modifié ici.",
     "scopes": {
-      "organization": "Organisation",
-      "team": "Équipe",
-      "user": "Personnel"
+      "organization": "organisation",
+      "team": "équipe",
+      "user": "personnel"
     },
-    "teamsAndPeople": "Équipes et personnes",
-    "people": "Personnes",
+    "teamsAndPeople": "équipes et personnes",
+    "people": "personnes",
     "useEverywhere": "Appliquer partout.",
-    "cannotOverride": "Les {{below}} ne peuvent pas choisir leur propre valeur ; le contrôle est désactivé et une explication s’affiche."
+    "cannotOverride": "Les personnes aux niveaux inférieurs ne peuvent pas remplacer ce paramètre.",
+    "lockedAtScope": "Ce paramètre est défini au niveau {{scope}} et ne peut pas être modifié ici.",
+    "thisOrganisation": "de cette organisation",
+    "thisTeam": "de cette équipe",
+    "preventOverridesBelow": "Empêcher les niveaux inférieurs de remplacer les paramètres de {{scope}}.",
+    "scopeUnavailable": "Ce périmètre est indisponible."
   },
   "push": {
     "platform": "Plateforme",
@@ -634,7 +694,8 @@
       "testFailed": "Le test push a échoué. Vérifiez les identifiants et réessayez.",
       "removed": "Les identifiants de notification push ont été supprimés.",
       "removeFailed": "Impossible de supprimer les identifiants push."
-    }
+    },
+    "advanced": "Paramètres avancés"
   },
   "members": {
     "active": "Actifs",
@@ -827,7 +888,8 @@
       "expired": "Expirée",
       "cancelled": "Annulée",
       "revoked": "Révoquée"
-    }
+    },
+    "teamNotLinked": "{{team}} n’est pas connecté à UnlikeOtherAI. Reconnectez-le pour afficher ses membres."
   },
   "automaticMembership": {
     "copied": "Copié",

@@ -290,5 +290,16 @@
     "clientRegistrationFailed": "Nepodařilo se zaregistrovat Nessie u aplikace {{app}}. Zkuste to znovu — pokud problém přetrvá, požádejte poskytovatele aplikace o povolení přihlášení třetích stran.",
     "clientApprovalRequired": "Aplikace {{app}} přijímá jen předem schválené přihlašovací klienty. Požádejte jejího poskytovatele o schválení Nessie a pak ji připojte znovu.",
     "connectionFailed": "Při připojování k aplikaci {{app}} se něco pokazilo. Nic se neuložilo. Zkuste to znovu."
+  },
+  "locked": {
+    "title": "Uzamčené aplikace",
+    "description": "Aplikace uzamčené správcem organizace zde nelze odebrat ani odpojit.",
+    "empty": "Žádné uzamčené aplikace.",
+    "loadError": "Uzamčené aplikace se nepodařilo načíst.",
+    "stillConnected_one": "{{count}} aplikace je stále připojena",
+    "stillConnected_few": "{{count}} aplikace jsou stále připojeny",
+    "stillConnected_many": "{{count}} aplikací je stále připojeno",
+    "stillConnected_other": "{{count}} aplikace jsou stále připojeny",
+    "stillConnected": "{{count}} aplikace jsou stále připojeny"
   }
 }

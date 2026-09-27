@@ -290,5 +290,16 @@
     "clientRegistrationFailed": "We couldn’t register Nessie with {{app}} to sign you in. Try again — if it persists, ask the app’s provider whether third-party sign-in is enabled.",
     "clientApprovalRequired": "{{app}} only accepts pre-approved sign-in clients. Ask its provider to approve Nessie, then connect again.",
     "connectionFailed": "Something went wrong while connecting to {{app}}. Nothing was saved. Try again."
+  },
+  "locked": {
+    "title": "Locked apps",
+    "description": "Apps locked by an organization administrator cannot be removed or disconnected here.",
+    "empty": "No locked apps.",
+    "loadError": "Could not load locked apps.",
+    "stillConnected_one": "{{count}} app still connected",
+    "stillConnected_other": "{{count}} apps still connected",
+    "stillConnected": "{{count}} apps still connected",
+    "stillConnected_few": "{{count}} apps still connected",
+    "stillConnected_many": "{{count}} apps still connected"
   }
 }

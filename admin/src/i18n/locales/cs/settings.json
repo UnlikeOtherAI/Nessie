@@ -289,7 +289,44 @@
     "removing": "Odebírání…",
     "avatarFileHint": "PNG, JPEG nebo WebP do 1 MB. Nejlépe fungují čtvercové obrázky. Po odebrání se zobrazí ikona týmu nebo vygenerovaný obrázek.",
     "avatarOwnerOnly": "Avatar týmu mohou změnit pouze vlastníci a správci organizace.",
-    "avatarActiveTeamOnly": "UnlikeOtherAI přijímá tuto změnu pouze přímo v daném týmu. Přepněte na něj a změňte obrázek."
+    "avatarActiveTeamOnly": "UnlikeOtherAI přijímá tuto změnu pouze přímo v daném týmu. Přepněte na něj a změňte obrázek.",
+    "peopleDescription": "Lidé v tomto týmu.",
+    "openPeople": "Spravovat členy",
+    "overrides": {
+      "loadFailed": "Nastavení týmu se nepodařilo načíst.",
+      "browserOrganization": "Výchozí přístup k prohlížeči pro organizaci",
+      "browserTeam": "Přístup k prohlížeči nastavený pro tento tým",
+      "browserFallback": "Přístup k prohlížeči převzatý z vyšší úrovně",
+      "description": "Nastavení zděděná tímto týmem nebo upravená pro něj.",
+      "title": "Nastavení týmu",
+      "modelsGroup": "Modely",
+      "modelsTitle": "Dostupné modely",
+      "modelsValue": "Modely povolené zásadami",
+      "localComputersTitle": "Místní počítače",
+      "localComputersAllowed": "Povoleno",
+      "localComputersDisabled": "Nepovoleno",
+      "connectionsGroup": "Připojení",
+      "mailboxesTitle": "Připojené schránky",
+      "mailboxesConnected_one": "Připojena {{count}} schránka",
+      "mailboxesConnected_few": "Připojeny {{count}} schránky",
+      "mailboxesConnected_many": "Připojeno {{count}} schránek",
+      "mailboxesConnected_other": "Připojeno {{count}} schránky",
+      "browserTitle": "Přístup k prohlížeči",
+      "homepageTitle": "Domovská stránka",
+      "keysGroup": "Tajné klíče",
+      "lockedKeys_one": "{{count}} klíč uzamčen na vyšší úrovni",
+      "lockedKeys_few": "{{count}} klíče uzamčené na vyšší úrovni",
+      "lockedKeys_many": "{{count}} klíčů uzamčených na vyšší úrovni",
+      "lockedKeys_other": "{{count}} klíče uzamčené na vyšší úrovni",
+      "keysTitle": "Dostupné klíče",
+      "ownKeys_one": "{{count}} klíč dostupný pro tento tým",
+      "ownKeys_few": "{{count}} klíče dostupné pro tento tým",
+      "ownKeys_many": "{{count}} klíčů dostupných pro tento tým",
+      "ownKeys_other": "{{count}} klíče dostupné pro tento tým",
+      "mailboxesConnected": "Připojeno {{count}} schránky",
+      "lockedKeys": "{{count}} klíče uzamčené na vyšší úrovni",
+      "ownKeys": "{{count}} klíče dostupné pro tento tým"
+    }
   },
   "organization": {
     "settingsSections": "Sekce nastavení organizace",
@@ -391,7 +428,9 @@
     "accessCheckFailed": "Nepodařilo se ověřit, zda jste správcem organizace. Zkuste to za chvíli znovu.",
     "adminOnlyPage": "Tuto stránku mohou zobrazit pouze správci organizace.",
     "removeLogo": "Odebrat",
-    "logoPermission": "Logo mohou změnit pouze vlastníci a správci organizace."
+    "logoPermission": "Logo mohou změnit pouze vlastníci a správci organizace.",
+    "chooseAnotherScope": "Tento rozsah není dostupný. Vyberte jiný.",
+    "teamScopeUnavailable": "Tento tým se nepodařilo najít. Vyberte jiný tým."
   },
   "security": {
     "title": "Zabezpečení",
@@ -418,7 +457,10 @@
     "revoke": "Zrušit",
     "revokeSessionTitle": "Zrušit tuto relaci?",
     "revokeFailed": "Relaci se nepodařilo zrušit.",
-    "revokeSessionBody": "Zařízení „{{name}}“ se okamžitě odhlásí."
+    "revokeSessionBody": "Zařízení „{{name}}“ se okamžitě odhlásí.",
+    "signOutDeviceTitle": "Odhlásit toto zařízení?",
+    "reenterNewPassword": "Zadejte nové heslo ještě jednou",
+    "yourSettings": "Vaše nastavení"
   },
   "secrets": {
     "saveFailed": "Tajemství se nepodařilo uložit.",
@@ -459,7 +501,7 @@
     "saved": "Tajemství uloženo.",
     "saveSecurely": "Bezpečně uložit",
     "title": "Tajemství",
-    "reference": "Reference",
+    "reference": "Označení",
     "secretReference": "Reference tajemství",
     "scope": "Rozsah",
     "precedence": "Priorita",
@@ -505,7 +547,11 @@
     },
     "copyLabel": "Copy {{label}}",
     "project": "Projekt",
-    "revokeSecret": "Zneplatnit tajný údaj"
+    "revokeSecret": "Zneplatnit tajný údaj",
+    "createDescription": "Vytvořte tajný klíč pro integraci. Jeho hodnota se zobrazí pouze jednou a později ji nelze získat.",
+    "addKey": "Přidat klíč",
+    "whereFrom": "Původ",
+    "revokeKeyTitle": "Odvolat tento klíč?"
   },
   "pairedAgents": {
     "lifecycle": {
@@ -585,20 +631,34 @@
         "detail": "Vytvářet a upravovat koncepty. Publikování stále vyžaduje vaše schválení — agent o něj může požádat, ale sám publikovat nemůže."
       }
     },
-    "revokedAt": "odvoláno {{date}}"
+    "revokedAt": "odvoláno {{date}}",
+    "allowPairing": "Povolit párování agentů",
+    "saveFailed": "Nastavení párování se nepodařilo uložit.",
+    "organizationIntro": "Spárovaný program získá přístup jako osoba, která ho vytvořila.",
+    "organizationPairingAllowed": "Lidé v této organizaci mohou párovat agenty.",
+    "organizationPairingUnavailable": "Párování v této organizaci není dostupné.",
+    "orgListTitle": "Agenti spárovaní s organizací",
+    "userListTitle": "Vaši spárovaní agenti",
+    "emptyOrganization": "V této organizaci nejsou žádní spárovaní agenti.",
+    "program": "Spárovaný agent"
   },
   "settingsGate": {
     "lockedAt": "Toto nastavení bylo určeno na úrovni {{scope}} a zde jej nelze změnit.",
-    "locked": "Toto zde nelze změnit.",
+    "locked": "Toto nastavení zde nelze změnit.",
     "scopes": {
-      "organization": "Organizace",
-      "team": "Tým",
-      "user": "Osobní"
+      "organization": "organizace",
+      "team": "týmu",
+      "user": "osobní"
     },
-    "teamsAndPeople": "Týmy a lidé",
-    "people": "Lidé",
+    "teamsAndPeople": "týmy a uživatelé",
+    "people": "uživatelé",
     "useEverywhere": "Použít všude.",
-    "cannotOverride": "Níže uvedení {{below}} si nemohou zvolit vlastní nastavení; ovládací prvek je pro ně neaktivní a zobrazuje vysvětlení."
+    "cannotOverride": "Uživatelé na nižší úrovni toto nastavení nemohou přepsat.",
+    "lockedAtScope": "Toto nastavení je určeno na úrovni {{scope}} a zde ho nelze změnit.",
+    "thisOrganisation": "této organizace",
+    "thisTeam": "tohoto týmu",
+    "preventOverridesBelow": "Zabránit přepsání nastavení pro {{scope}} na nižší úrovni.",
+    "scopeUnavailable": "Tento rozsah není dostupný."
   },
   "push": {
     "platform": "Platforma",
@@ -634,7 +694,8 @@
       "testFailed": "Test oznámení selhal. Zkontrolujte přihlašovací údaje a zkuste to znovu.",
       "removed": "Přihlašovací údaje pro oznámení byly odebrány.",
       "removeFailed": "Přihlašovací údaje pro oznámení se nepodařilo odebrat."
-    }
+    },
+    "advanced": "Pokročilá nastavení"
   },
   "members": {
     "active": "Aktivní",
@@ -827,7 +888,8 @@
       "expired": "Platnost vypršela",
       "cancelled": "Zrušeno",
       "revoked": "Odebráno"
-    }
+    },
+    "teamNotLinked": "Tým {{team}} není připojený k UnlikeOtherAI. Znovu ho připojte, abyste zobrazili jeho členy."
   },
   "automaticMembership": {
     "copied": "Zkopírováno",

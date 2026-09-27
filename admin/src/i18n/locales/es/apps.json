@@ -290,5 +290,16 @@
     "clientRegistrationFailed": "No se pudo registrar Nessie en {{app}} para iniciar sesión. Vuelve a intentarlo; si persiste, pregunta al proveedor si permite el inicio de sesión de terceros.",
     "clientApprovalRequired": "{{app}} solo acepta clientes de inicio de sesión preaprobados. Pide al proveedor que apruebe Nessie y vuelve a conectar la aplicación.",
     "connectionFailed": "Se produjo un error al conectar con {{app}}. No se guardó nada. Vuelve a intentarlo."
+  },
+  "locked": {
+    "title": "Aplicaciones bloqueadas",
+    "description": "Las aplicaciones bloqueadas por un administrador de la organización no se pueden eliminar ni desconectar aquí.",
+    "empty": "No hay aplicaciones bloqueadas.",
+    "loadError": "No se han podido cargar las aplicaciones bloqueadas.",
+    "stillConnected_one": "{{count}} aplicación sigue conectada",
+    "stillConnected_other": "{{count}} aplicaciones siguen conectadas",
+    "stillConnected": "{{count}} aplicaciones siguen conectadas",
+    "stillConnected_few": "{{count}} aplicaciones siguen conectadas",
+    "stillConnected_many": "{{count}} aplicaciones siguen conectadas"
   }
 }

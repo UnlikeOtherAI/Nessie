@@ -430,7 +430,8 @@
     "no": "Nein",
     "delete": "Löschen",
     "back": "Zurück",
-    "add": "Hinzufügen"
+    "add": "Hinzufügen",
+    "saving": "Wird gespeichert…"
   },
   "boards": {
     "create": {
@@ -564,7 +565,70 @@
     "permission": "Nur Projektmitglieder sowie Organisationsinhaber oder -administratoren können die Einstellungen ändern.",
     "sections": "Projekt-Einstellungsbereiche",
     "fields": "Felder",
-    "sources": "Quellen"
+    "sources": "Quellen",
+    "loadError": "Projekteinstellungen konnten nicht geladen werden.",
+    "unavailable": "Dieses Projekt ist nicht verfügbar.",
+    "loading": "Projekteinstellungen werden geladen…",
+    "boardsDescription": "Boards teilen die Arbeit dieses Projekts in separate Ansichten auf.",
+    "computers": {
+      "share": "Computer freigeben",
+      "noPaired": "Du hast keine gekoppelten Computer, die du freigeben kannst.",
+      "all": "Alle Computer",
+      "description": "Computer, die für dieses Projekt oder sein Team freigegeben sind.",
+      "title": "Computer",
+      "loadError": "Computer konnten nicht geladen werden.",
+      "loading": "Computer werden geladen…",
+      "empty": "Für dieses Projekt sind keine Computer freigegeben."
+    },
+    "delete": {
+      "description": "Dieses Projekt und seine Inhalte dauerhaft löschen.",
+      "title": "Projekt löschen",
+      "blocked": "Dieses Projekt kann noch nicht gelöscht werden:",
+      "action": "Projekt löschen",
+      "confirmBody": "Das Projekt und seine Inhalte werden dauerhaft gelöscht. Dies kann nicht rückgängig gemacht werden.",
+      "confirmTitle": "{{name}} löschen?",
+      "openDocuments": "Projektdokumente öffnen",
+      "hasDocuments": "Dieses Projekt enthält noch Dokumente.",
+      "openComputers": "Freigegebene Computer öffnen",
+      "hasComputers": "Für dieses Projekt sind noch Computer freigegeben.",
+      "mirrorsTeam": "Dieses Projekt bildet ein Team ab und kann nicht gelöscht werden.",
+      "genericBlock": "Etwas verhindert das Löschen dieses Projekts.",
+      "notEmpty": "Dieses Projekt ist nicht leer und kann nicht gelöscht werden.",
+      "failed": "Das Projekt konnte nicht gelöscht werden. Versuche es erneut."
+    },
+    "nameAndDescription": "Name und Beschreibung",
+    "pictureDescription": "Wähle ein Emoji oder lade ein Projektbild hoch.",
+    "picture": "Projektbild",
+    "visibilityTitle": "Sichtbarkeit",
+    "peopleDescription_one": "{{count}} Person in diesem Projekt.",
+    "peopleDescription_other": "{{count}} Personen in diesem Projekt.",
+    "searchPeople": "Personen suchen",
+    "searchPeoplePlaceholder": "Nach Name oder E-Mail suchen",
+    "peopleNoMatches": "Keine Personen entsprechen dieser Suche.",
+    "addToThisProject": "Zu diesem Projekt hinzufügen",
+    "chooseEmoji": "Projekt-Emoji auswählen",
+    "sectionLabels": {
+      "general": "Allgemein",
+      "people": "Personen",
+      "boards": "Boards",
+      "fields": "Felder",
+      "sources": "Verbundene Tools",
+      "computers": "Computer"
+    },
+    "visibility": {
+      "publicDescription": "Jede Person in der Organisation kann dieses Projekt finden und ansehen.",
+      "protectedDescription": "Nur Projektmitglieder und Administratoren können dieses Projekt ansehen.",
+      "publicConsequence": "Alle in der Organisation können dieses Projekt sehen.",
+      "protectedConsequence": "Nur Mitglieder und Administratoren können dieses Projekt sehen."
+    },
+    "peopleDescription": "{{count}} Personen in diesem Projekt.",
+    "peopleDescription_few": "{{count}} Personen in diesem Projekt.",
+    "peopleDescription_many": "{{count}} Personen in diesem Projekt.",
+    "changeRefusal": {
+      "teamNameManaged": "Der Teamname wird von deinem Anmeldeanbieter verwaltet.",
+      "membershipManaged": "Die Projektmitgliedschaft wird von deinem Anmeldeanbieter verwaltet.",
+      "generic": "Projektänderungen konnten nicht gespeichert werden. Versuche es erneut."
+    }
   },
   "sourceSettings": {
     "signInError": "Anmeldung konnte nicht gestartet werden",

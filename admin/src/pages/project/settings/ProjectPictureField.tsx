@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Popover } from '../../../components/overlays/Popover'
 import { ProjectAvatar } from '../../../components/primitives/ProjectAvatar'
 import { AvatarUploadPanel } from '../../../components/shared/AvatarUploadPanel'
@@ -32,6 +33,7 @@ export const ProjectPictureField = ({
   onChange,
   picture,
 }: ProjectPictureFieldProps) => {
+  const { t } = useTranslation('projects')
   const { token } = useAuthSession()
   const emojiButtonRef = useRef<HTMLButtonElement>(null)
   const [emojiOpen, setEmojiOpen] = useState(false)
@@ -50,7 +52,7 @@ export const ProjectPictureField = ({
       )
       onChange({ avatarAttachmentId: attachment.id, avatarEmoji: null })
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'The photo could not be uploaded.')
+      setError(t('editDialog.uploadFailed'))
       throw cause
     } finally {
       setUploading(false)
@@ -78,7 +80,7 @@ export const ProjectPictureField = ({
             ref={emojiButtonRef}
             type="button"
           >
-            {picture.avatarEmoji ? 'Change emoji' : 'Choose emoji'}
+            {t(picture.avatarEmoji ? 'editDialog.changeEmoji' : 'editDialog.chooseEmoji')}
           </button>
           {picture.avatarEmoji ? (
             <button
@@ -87,7 +89,7 @@ export const ProjectPictureField = ({
               onClick={() => onChange({ ...picture, avatarEmoji: null })}
               type="button"
             >
-              Remove emoji
+              {t('editDialog.removeEmoji')}
             </button>
           ) : null}
         </div>
@@ -95,7 +97,7 @@ export const ProjectPictureField = ({
       <Popover
         anchorRef={emojiButtonRef}
         className="w-[min(22rem,calc(100vw-2rem))] overflow-y-auto shadow-lg"
-        label="Choose a project emoji"
+        label={t('projectSettings.chooseEmoji')}
         onClose={() => setEmojiOpen(false)}
         open={emojiOpen}
         placement="bottom-start"
@@ -110,19 +112,19 @@ export const ProjectPictureField = ({
       </Popover>
       <AvatarUploadPanel
         busy={busy}
-        cropperDescription="Drag to reposition, scroll or use the slider to zoom. The rounded square becomes the project photo."
-        cropperTitle="Edit project photo"
+        cropperDescription={t('editDialog.cropperDescription')}
+        cropperTitle={t('editDialog.cropperTitle')}
         error={error}
         hasCustom={Boolean(picture.avatarAttachmentId)}
-        helperText="PNG or JPG. Square images work best."
-        hint="Uploading a photo replaces the emoji."
+        helperText={t('editDialog.fileHint')}
+        hint={t('editDialog.photoHint')}
         onRemove={() => onChange({ ...picture, avatarAttachmentId: null })}
         onSave={savePhoto}
         preview={<span aria-hidden="true" className="hidden" />}
-        replaceLabel="Replace photo"
-        saveLabel="Use photo"
-        title="Photo"
-        uploadLabel="Upload photo"
+        replaceLabel={t('editDialog.replacePhoto')}
+        saveLabel={t('editDialog.usePhoto')}
+        title={t('editDialog.photo')}
+        uploadLabel={t('editDialog.uploadPhoto')}
       />
     </div>
   )

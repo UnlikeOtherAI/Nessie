@@ -38,7 +38,7 @@ const PairedAgentDetailBody = ({ scope }: PairedAgentDetailPageProps) => {
   const [actionError, setActionError] = useState<string | null>(null)
 
   const listPath = organization ? '/admin/security?tab=programs' : '/settings/security'
-  const eyebrow = organization ? 'Programs signed in as people' : 'Programs signed in as you'
+  const eyebrow = organization ? t('pairedAgents.orgListTitle') : t('pairedAgents.userListTitle')
   const backToList = () => void navigate(listPath)
 
   const rows = credentialsQuery.data?.credentials ?? []
@@ -49,17 +49,17 @@ const PairedAgentDetailBody = ({ scope }: PairedAgentDetailPageProps) => {
     // states of this screen, and a phone with no header has no Back at all.
     return (
       <SettingsPanel
-        backLabel="Back to Security"
+        backLabel={t('security.title')}
         eyebrow={eyebrow}
         onBack={backToList}
-        title="Program"
+        title={t('pairedAgents.program')}
       >
         <QueryState
           className="py-12"
-          emptyLabel="This credential could not be found. It may already have been removed."
-          errorLabel="Could not load programs."
+          emptyLabel={t('pairedAgents.notFound')}
+          errorLabel={t('pairedAgents.loadFailed')}
           isEmpty
-          loadingLabel="Loading program…"
+          loadingLabel={t('pairedAgents.loading')}
           query={credentialsQuery}
         >
           {() => null}
@@ -87,7 +87,7 @@ const PairedAgentDetailBody = ({ scope }: PairedAgentDetailPageProps) => {
   return (
     <SettingsPanel
       actions={actions}
-      backLabel="Back to Security"
+      backLabel={t('security.title')}
       eyebrow={eyebrow}
       onBack={backToList}
       subtitle={

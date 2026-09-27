@@ -46,6 +46,7 @@ export const MemberDetailsDialog = ({
   scope,
   teamId,
 }: MemberDetailsDialogProps) => {
+  const { t } = useTranslation('settings')
   const roleMutation = useUpdateTeamMemberRole(teamId)
   const organizationRoleMutation = useUpdateOrganizationMemberRole()
   const teamMutation = useUpdateMemberTeamAccess()
@@ -229,8 +230,7 @@ export const MemberDetailsDialog = ({
             <LocalInferenceEnablement scope="user" userId={member.userId} />
           ) : (
             <Notice tone="neutral">
-              You can allow AI on their own computer after they first sign in to Nessie. Until
-              then, any team policy applies.
+              {t('members.details.localOllamaHint')}
             </Notice>
           )
         ) : null}

@@ -40,6 +40,7 @@ type MemberInvitationDialogProps = {
 
 /** One invite dialog for both roster scopes; only teams can add an existing person. */
 export const MemberInvitationDialog = ({ onClose, open, scope, team }: MemberInvitationDialogProps) => {
+  const { t } = useTranslation('settings')
   const { me, token } = useAuthSession()
   const { pushToast } = useToasts()
   const [, setSearchParams] = useSearchParams()
@@ -228,10 +229,10 @@ export const MemberInvitationDialog = ({ onClose, open, scope, team }: MemberInv
             />
             {debouncedCandidateQuery.trim() ? <QueryState
               className="py-2"
-              emptyLabel="No one to add by that name. Try inviting them by email."
-              errorLabel="People could not be searched."
+              emptyLabel={t('members.invite.searchEmpty')}
+              errorLabel={t('members.invite.searchFailed')}
               isEmpty={candidateItems.length === 0}
-              loadingLabel="Searching people…"
+              loadingLabel={t('members.invite.searching')}
               query={candidates}
             >
             {() => (
