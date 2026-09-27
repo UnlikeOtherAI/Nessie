@@ -4,6 +4,7 @@ import { useUpdatePreferences } from '../facades/auth/hooks'
 import { DEFAULT_LANGUAGE, isLanguage, type Language } from '../i18n/languages'
 import i18n, { LANGUAGE_STORAGE_KEY } from '../i18n/i18n'
 import { clearPendingLanguage, readPendingLanguage, writePendingLanguage } from '../i18n/locale-cookie'
+import { publishNativeLanguage } from '../lib/native-shell'
 import { useAuthSession } from './AuthSessionProvider'
 
 type LocalizationValue = { language: Language; setLanguage: (language: Language) => void }
@@ -29,6 +30,7 @@ export const LocalizationProvider = ({ children }: PropsWithChildren) => {
 
   useEffect(() => {
     document.documentElement.lang = language
+    publishNativeLanguage(language)
   }, [language])
 
   useEffect(() => {

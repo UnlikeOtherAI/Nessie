@@ -15,7 +15,7 @@ const compactPreview = (value: string, maxLength = 180): string => {
 }
 
 export const AgentMessagePreview = ({ messages }: AgentMessagePreviewProps) => {
-  const { t } = useTranslation('agents')
+  const { t, i18n } = useTranslation('agents')
   return (
   <section className="grid gap-3">
     {messages.length === 0 ? (
@@ -29,8 +29,8 @@ export const AgentMessagePreview = ({ messages }: AgentMessagePreviewProps) => {
               'tracking-[0.16em] text-[color:var(--tx3)]',
             ].join(' ')}
           >
-            <span>{message.role}</span>
-            <span>{new Date(message.timestamp).toLocaleString()}</span>
+            <span>{t(`messages.roles.${message.role}`)}</span>
+            <span>{new Date(message.timestamp).toLocaleString(i18n.resolvedLanguage ?? i18n.language)}</span>
           </div>
           <div className="mt-3 text-sm leading-6 text-[color:var(--tx2)]">
             {compactPreview(message.contentPreview)}

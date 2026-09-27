@@ -68,6 +68,23 @@ test('a PA mention picker projects its name but inserts the public structured ad
       type: 'agent',
     }],
   )
+  assert.equal(buildPersonalAssistantMentionEntities([{
+    agentId,
+    displayName: 'Personal Assistant',
+    id: '00000000-0000-4000-8000-000000000005',
+    isPersonalAssistant: true,
+    mentionName: 'Owner – PA',
+    principalUserId,
+  }], principalUserId, 'Asistente personal')[0]?.name, 'Asistente personal')
+  assert.equal(buildPersonalAssistantMentionEntities([{
+    agentId,
+    displayName: 'Owner’s assistant',
+    id: '00000000-0000-4000-8000-000000000005',
+    isPersonalAssistant: true,
+    mentionName: 'Owner – PA',
+    principalUserId,
+  }], '00000000-0000-4000-8000-000000000099', 'Asistente personal')[0]?.name,
+  'Owner’s assistant')
 })
 
 test('an agent mention opens its direct-message conversation rather than the agent designer', () => {

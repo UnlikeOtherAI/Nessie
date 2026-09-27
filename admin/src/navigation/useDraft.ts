@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import i18n from '../i18n/i18n'
 
 /**
  * Drafts — auto-save first, never a save button, never a confirm
@@ -209,13 +210,9 @@ export const useDraft = <T,>(
         savedSignatureRef.current = signature
         rejectedSignatureRef.current = null
         setSaveError(null)
-      } catch (error) {
+      } catch {
         rejectedSignatureRef.current = signature
-        setSaveError(
-          error instanceof Error && error.message
-            ? error.message
-            : 'This could not be saved. Your draft is kept.',
-        )
+        setSaveError(i18n.t('draft.saveFailed', { ns: 'common' }))
       } finally {
         savingRef.current = false
         setIsSaving(false)

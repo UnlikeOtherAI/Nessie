@@ -28,6 +28,14 @@ export const NATIVE_SHELL_INFO_EVENT = 'nessie:native-shell-info'
 export const isReactNativeWebView = (): boolean =>
   typeof window !== 'undefined' && 'ReactNativeWebView' in window
 
+/** Send the selected UI language even on the sign-in screen, before account chrome exists. */
+export const publishNativeLanguage = (language: string): void => {
+  if (!isReactNativeWebView()) return
+  ;(window as NativeShellWindow).ReactNativeWebView?.postMessage(
+    JSON.stringify({ type: 'nessie:locale', language }),
+  )
+}
+
 // A full refresh belongs to the native frame: it remounts the WebView with a
 // cache-busting URL instead of asking the hosted page to reload itself.
 export const requestNativeFullRefresh = (): void => {
@@ -50,4 +58,3 @@ export const readNativeShellInfo = (): NativeShellInfo | null => {
   if (typeof window === 'undefined') return null
   return (window as NativeShellWindow).__nessieNativeShell ?? null
 }
-

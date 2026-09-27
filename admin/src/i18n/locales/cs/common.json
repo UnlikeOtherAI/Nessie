@@ -5,6 +5,7 @@
     "signInAgain": "Platnost relace vypršela. Přihlaste se znovu.",
     "forbidden": "K této akci nemáte oprávnění."
   },
+  "draft": { "saveFailed": "Nepodařilo se uložit. Koncept zůstal zachován." },
   "toast": {
     "errorTitle": "Něco se nepodařilo",
     "dismiss": "Zavřít oznámení"

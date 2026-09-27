@@ -200,6 +200,7 @@ const checkForDirectAndroidUpdate = async (copy: NativeCopy): Promise<void> => {
 
 const Shell = (): React.JSX.Element => {
   const [nativeLocale, setNativeLocale] = useState<NativeLocale>('en-GB')
+  const [nativeLocaleReady, setNativeLocaleReady] = useState(false)
   const hasReceivedNativeLocale = useRef(false)
   const nativeCopy = nativeCopyFor(nativeLocale)
   const webRef = useRef<WebView>(null)
@@ -292,6 +293,7 @@ const Shell = (): React.JSX.Element => {
   useEffect(() => {
     void readNativeLocale().then((locale) => {
       if (!hasReceivedNativeLocale.current) setNativeLocale(locale)
+      setNativeLocaleReady(true)
     })
   }, [])
 
@@ -450,8 +452,9 @@ const Shell = (): React.JSX.Element => {
   // A direct APK can ask Android's package installer to replace it; store
   // builds are intentionally excluded by the build-time release channel.
   useEffect(() => {
+    if (!nativeLocaleReady) return
     void checkForDirectAndroidUpdate(nativeCopy)
-  }, [nativeCopy])
+  }, [nativeCopy, nativeLocaleReady])
 
   useEffect(
     () => subscribeToPushTokenChanges(publishNativePushRegistration),
@@ -502,11 +505,12 @@ const Shell = (): React.JSX.Element => {
     } catch {
       return
     }
-    if (msg.type === 'nessie:account') {
+    if (msg.type === 'nessie:account' || msg.type === 'nessie:locale') {
       const language = (msg as { language?: unknown }).language
       if (isNativeLocale(language)) {
         hasReceivedNativeLocale.current = true
         setNativeLocale(language)
+        setNativeLocaleReady(true)
         void AsyncStorage.setItem(NATIVE_LOCALE_STORAGE_KEY, language).catch(() => undefined)
       }
     }

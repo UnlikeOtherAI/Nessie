@@ -10,6 +10,7 @@ import { SkeletonBlock } from '../../primitives/Skeleton'
 import { UnreadBadge } from '../../primitives/UnreadBadge'
 import { AgentAvatar } from '../../shared/AgentAvatar'
 import {
+  conversationDisplayTitle,
   conversationRoomLabel,
   formatConversationTime,
 } from '../agents/conversations/conversation-presentation'
@@ -101,7 +102,7 @@ const ResolvedConversationCard = ({ threadId }: { threadId: string }) => {
         <span className="flex items-center gap-2">
           <AgentAvatar agentId={record.agentId} size="xs" token={token} />
           <span className="min-w-0 flex-1 truncate font-semibold text-[color:var(--tx)]">
-            {record.title}
+            {conversationDisplayTitle(record)}
           </span>
           <Pill tone={status.tone} uppercase={false}>
             <span className="flex items-center gap-1">

@@ -18,6 +18,7 @@ import { PaginationFooter } from '../../components/shared/PaginationFooter'
 import type { PageHeaderAction } from '../../components/shared/ResponsivePageHeader'
 import { TabBar, type TabBarItem } from '../../components/primitives/TabBar'
 import { useIsOwner } from '../../facades/auth/hooks'
+import { formErrorMessage } from '../../facades/forms/form-errors'
 import { useProjects } from '../../facades/projects/hooks'
 import {
   useCreateSecret,
@@ -144,7 +145,7 @@ export const SecretsPanel = ({ scope }: SecretsPanelProps) => {
       setFeedback({ kind: 'success', message: t('secrets.revoked') })
       setPendingRevoke(null)
     } catch (caught) {
-      setFeedback({ kind: 'error', message: caught instanceof Error ? caught.message : t('secrets.revokeFailed') })
+      setFeedback({ kind: 'error', message: formErrorMessage(caught, t('secrets.revokeFailed')) })
     }
   }
 

@@ -35,6 +35,9 @@ Native wrappers receive the same selected code in the
 existing `nessie:account` WebView message as `language: '<language-code>'`
 (for example, `language: 'en-GB'`); the message continues to include the
 existing avatar, display name, presence and focus fields.
+The `nessie:locale` message publishes the choice before authentication so
+native chrome and recovery prompts use the sign-in screen's language too.
+Native update prompts wait until the stored or bridged locale is available.
 
 Supported language codes are `en-GB` (source and default), `en-US`, `cs`,
 `de`, `fr`, `it`, and `es`. The account menu lists each with a regional emoji
@@ -70,6 +73,9 @@ Format dates and relative times with the active locale through `Intl`;
 `admin/src/i18n/formatters.ts` provides the shared short relative-time form.
 Conversation list timestamps use the same active locale for weekday and date
 labels; model-written conversation text and suggested questions remain data.
+Conversation records mark an absent stored title with `titleIsDefault`; the
+client translates that generated label while preserving every authored title,
+including one that happens to match the English default.
 
 All user-visible application text belongs in catalogs: navigation, forms,
 validation, empty/loading/error states, dialogs, notifications and accessible

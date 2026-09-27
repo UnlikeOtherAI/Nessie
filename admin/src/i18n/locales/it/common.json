@@ -5,6 +5,7 @@
     "signInAgain": "La sessione è scaduta. Accedi di nuovo.",
     "forbidden": "Non hai il permesso di eseguire questa azione."
   },
+  "draft": { "saveFailed": "Impossibile salvare. La bozza è stata conservata." },
   "toast": {
     "errorTitle": "Si è verificato un errore",
     "dismiss": "Chiudi notifica"

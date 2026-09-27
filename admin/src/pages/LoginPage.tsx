@@ -3,6 +3,7 @@ import { faLock } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { ApiClientError } from '@nessie/client-core'
 import {
   AppDownloads, SignInShowcase, SignInSurface, SIGN_IN_SHOWCASE_SLIDES,
   type AppDownloadsCopy, type ShowcaseSlide,
@@ -140,7 +141,8 @@ export const LoginPage = () => {
       await login({ email, password })
       void navigate('/channels', { replace: true })
     } catch (submitError) {
-      setError(submitError instanceof Error ? submitError.message : t('login.loginFailed'))
+      setError(submitError instanceof ApiClientError && submitError.code === 'INVALID_CREDENTIALS'
+        ? t('login.invalidCredentials') : t('login.loginFailed'))
     } finally {
       setIsSubmitting(false)
     }
@@ -153,8 +155,8 @@ export const LoginPage = () => {
     try {
       await devLogin()
       void navigate('/channels', { replace: true })
-    } catch (submitError) {
-      setError(submitError instanceof Error ? submitError.message : t('login.devLoginFailed'))
+    } catch {
+      setError(t('login.devLoginFailed'))
     } finally {
       setIsSubmitting(false)
     }
@@ -166,8 +168,8 @@ export const LoginPage = () => {
 
     try {
       await beginSsoSignIn(providerId)
-    } catch (submitError) {
-      setError(submitError instanceof Error ? submitError.message : t('login.signInFailed'))
+    } catch {
+      setError(t('login.signInFailed'))
     } finally {
       // The native shell resolves after it has posted the launch request to
       // ASWebAuthenticationSession. The callback exchange happens later, so

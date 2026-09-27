@@ -58,10 +58,11 @@ test('a project is created in the session’s active team, with no team picker',
 
 test('the create-project and project-members dialogs render the server’s refusal', () => {
   const create = source('components/shared/CreateProjectDialog.tsx')
-  assert.match(create, /catch \(error\)/)
+  assert.match(create, /catch \{[\s\S]*setFormError\(t\('createDialog\.error'\)\)/)
   assert.match(create, /role="alert"/)
   const members = source('components/shared/ProjectMembersDialog.tsx')
   assert.match(members, /addMember\.error \?\? removeMember\.error/)
+  assert.match(members, /t\('membersDialog\.changeFailed'\)/)
   assert.match(members, /role="alert"/)
 })
 

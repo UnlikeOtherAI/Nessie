@@ -25,7 +25,7 @@ import { type ChannelAgentParticipant, type MessageUserIdentity } from '../compo
 import type { ConversationRenameDoorway } from '../components/features/channels/rename-conversation'
 import { ChatToolDock } from '../components/features/channels/tool-rail/ChatToolDock'
 import { ResearchBriefHost } from '../components/features/deep-water/ResearchBriefHost'
-import { conversationRoomEyebrow } from '../components/features/agents/conversations/conversation-presentation'
+import { conversationDisplayTitle, conversationRoomEyebrow } from '../components/features/agents/conversations/conversation-presentation'
 import { conversationPath } from '../components/features/agents/conversations/AgentConversationList'
 import { focusComposerState } from '../components/features/agents/conversations/conversation-intent'
 import { availableChatTools } from '../components/features/channels/tool-rail/chat-tools'
@@ -118,7 +118,7 @@ export const ChannelsPage = () => {
   const conversationHeader = inConversation && conversationRecord
     ? {
         eyebrow: conversationRoomEyebrow(conversationRecord.channel),
-        title: conversationRecord.title,
+        title: conversationDisplayTitle(conversationRecord),
       }
     : null
   // Renaming the open conversation. The doorway is a header action and the

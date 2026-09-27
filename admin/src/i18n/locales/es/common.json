@@ -5,6 +5,7 @@
     "signInAgain": "Tu sesión ha caducado. Vuelve a iniciar sesión.",
     "forbidden": "No tienes permiso para realizar esta acción."
   },
+  "draft": { "saveFailed": "No se pudo guardar. El borrador se ha conservado." },
   "toast": {
     "errorTitle": "Algo salió mal",
     "dismiss": "Cerrar notificación"

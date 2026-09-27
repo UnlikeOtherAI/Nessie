@@ -69,8 +69,8 @@ export const BootstrapPage = () => {
         password,
       })
       void navigate('/channels', { replace: true })
-    } catch (submitError) {
-      setError(submitError instanceof Error ? submitError.message : t('bootstrap.failed'))
+    } catch {
+      setError(t('bootstrap.failed'))
     } finally {
       setIsSubmitting(false)
     }

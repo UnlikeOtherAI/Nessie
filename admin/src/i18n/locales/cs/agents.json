@@ -111,6 +111,7 @@
     "noAccess": "Tohoto agenta vidíte, ale nemáte přístup k jeho dokumentům."
   },
   "messages": {
+    "roles": { "user": "Uživatel", "assistant": "Asistent", "system": "Systém" },
     "empty": "Tento agent zatím nemá žádné nedávné zprávy.",
     "pageUnavailable": "Tato stránka zpráv už není dostupná. Začněte znovu od nejnovějších nebo to zkuste znovu.",
     "loading": "Načítání zpráv…",

@@ -111,6 +111,7 @@
     "noAccess": "Puoi vedere questo agente, ma non hai accesso ai suoi documenti."
   },
   "messages": {
+    "roles": { "user": "Utente", "assistant": "Assistente", "system": "Sistema" },
     "empty": "Nessun messaggio recente per questo agente.",
     "pageUnavailable": "Questa pagina di messaggi non è più disponibile. Riparti dai più recenti o riprova.",
     "loading": "Caricamento messaggi…",

@@ -12,6 +12,7 @@ import { MessageAuthorAvatar } from './MessageAuthorAvatar'
 import type { ResolveReactorName } from './ReactionPills'
 import type { DisclosureDuration } from './RestrictedMessageCard'
 import { formatClock, getDisplayName } from './channel-feed'
+import { personalAssistantDisplayName } from './personal-assistant-presence'
 import { type ChannelAgentParticipant, type MessageUserIdentity } from './channel-participants'
 import type { ThreadParticipant } from './thread-panel/thread-replies'
 import { isAgentCardResponseMessage, isResearchRunRefMessage } from '@nessie/schemas'
@@ -84,12 +85,15 @@ export const ChannelMessageRow = ({
   const authoringAgent = message.role === 'assistant'
     ? agentMap.get(message.agentId ?? '') ?? lookupAgentIdentity(message.agentId)
     : null
+  const assistantPresenceName = personalAssistantPresence
+    ? personalAssistantDisplayName(personalAssistantPresence, meUserId, t('child.personalAssistantName'))
+    : undefined
   const displayName = getDisplayName(
     message,
     meDisplayName,
     authoringAgent,
     assistantFallbackName,
-    personalAssistantPresence?.displayName,
+    assistantPresenceName,
   )
   const canManageOwnMessage = message.role === 'user' && message.userId === meUserId
   // A research card is the server's pointer, not the person's words: editing
@@ -108,7 +112,7 @@ export const ChannelMessageRow = ({
     ? {
         avatarAttachmentId: personalAssistantPresence.avatarAttachmentId,
         id: personalAssistantPresence.agentId,
-        name: personalAssistantPresence.displayName,
+        name: assistantPresenceName ?? personalAssistantPresence.displayName,
         role: 'Personal Assistant',
       }
     : authoringAgent ?? undefined

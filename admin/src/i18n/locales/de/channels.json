@@ -894,6 +894,7 @@
     "resize": "Größe von {{panel}} ändern"
   },
   "reactions": {
+    "you": "Du",
     "addEmoji": "Reaktion {{emoji}} hinzufügen",
     "removeEmoji": "Reaktion {{emoji}} entfernen",
     "reactedWith": "reagierte mit {{emoji}}",

@@ -111,6 +111,7 @@
     "noAccess": "You can see this agent, but you don’t have access to its documents."
   },
   "messages": {
+    "roles": { "user": "User", "assistant": "Assistant", "system": "System" },
     "empty": "No recent messages for this agent yet.",
     "pageUnavailable": "This message page is no longer available. Restart from newest or retry.",
     "loading": "Loading messages…",

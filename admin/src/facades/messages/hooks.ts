@@ -33,16 +33,17 @@ export interface SendMessageResponse {
  * Pure so the rule is checkable without a client: the title lands on a record
  * that is already there, an absent cache stays absent (the next read fetches
  * the whole record rather than inventing one from a title), and a send that
- * named nothing changes nothing. Returning the same reference when the title
- * already agrees keeps the header from re-rendering for no reason.
+ * named nothing changes nothing. A named first message clears the generated
+ * title marker even if its words equal the English default. Otherwise a title
+ * that already agrees keeps its reference and avoids an extra render.
  */
-export const applyConversationTitle = <Record extends { title: string }>(
+export const applyConversationTitle = <Record extends { title: string; titleIsDefault: boolean }>(
   cached: Record | undefined,
   title: string | undefined,
 ): Record | undefined => {
   if (!title || cached === undefined) return cached
-  if (cached.title === title) return cached
-  return { ...cached, title }
+  if (cached.title === title && !cached.titleIsDefault) return cached
+  return { ...cached, title, titleIsDefault: false }
 }
 
 /** Extra routing fields for posting a reply into a message thread (#233). */
