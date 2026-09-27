@@ -1,3 +1,4 @@
+import { replyPlacementQuestion } from './reply-placement.js'
 import type { ChannelDecisionChoice, ChannelDecisionPolicy } from '@nessie/schemas'
 
 import type { DecisionModelClient, DecisionQuestion } from './decision-model.js'
@@ -68,10 +69,7 @@ export const decideChannelActions = async (
         `${excerpt(agent.name, 120)}: ${excerpt(agent.role, 250)}. ${excerpt(agent.systemPrompt ?? '', 600)}`])),
     }),
     depth: choice('If an agent replies, how much detail does this request call for?', DEPTH),
-    placement: choice('If an agent replies, where does its answer belong?', {
-      thread: 'The answer belongs to this specific exchange, including follow-ups and corrections.',
-      channel: 'It is a standalone contribution for everyone in the channel.',
-    }),
+    placement: replyPlacementQuestion(),
   }
   if (policy.reactions.length) {
     questions.reaction = choice('If acknowledging the message, which reaction fits its meaning?', {

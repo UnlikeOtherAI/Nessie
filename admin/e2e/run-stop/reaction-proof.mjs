@@ -1,0 +1,109 @@
+import assert from 'node:assert/strict'
+import { mkdir } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
+
+const THREAD = '50000000-0000-4000-8000-000000000001'
+const ROOT = '50000000-0000-4000-8000-000000000002'
+const AGENT = '50000000-0000-4000-8000-000000000003'
+const REPLY = '50000000-0000-4000-8000-000000000004'
+const RUN = '50000000-0000-4000-8000-000000000005'
+const T0 = '2026-09-27T11:55:29.463Z'
+const root = { id: ROOT, threadId: THREAD, content: 'try again', role: 'user', createdAt: T0, reactions: [] }
+const reply = { ...root, id: REPLY, rootMessageId: ROOT, content: 'a také tady' }
+const me = {
+  auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local' },
+  context: { bootstrapMode: false, channelId: null, organizationId: AGENT, projectId: null, teamId: null },
+  session: { issuedAt: T0, sessionId: THREAD },
+  user: { id: ROOT, displayName: 'Viewer', email: 'viewer@example.test', roleIds: ['member'] },
+}
+
+// The real hook consumes real SSE frames. Only transport is controlled; no
+// fixture calls a reaction reducer or supplies reactions to the component.
+export const verifyReactionFeedback = async (browser) => {
+  const context = await browser.newContext({ viewport: { width: 1200, height: 800 } })
+  const held = []
+  const reads = new Map()
+  const errors = []
+  try {
+    await context.addInitScript(() => {
+      localStorage.setItem('nessie.admin.token', 'reaction-fixture')
+      localStorage.setItem('nessie.language', 'en')
+      const originalFetch = window.fetch.bind(window)
+      window.fetch = (input, init) => {
+        const url = String(input)
+        if (!url.endsWith('/stream')) return originalFetch(input, init)
+        const stream = new ReadableStream({ start(controller) {
+          window.__reactionStream = (frame) => controller.enqueue(new TextEncoder().encode(frame))
+          init?.signal?.addEventListener('abort', () => controller.close(), { once: true })
+        } })
+        return Promise.resolve(new Response(stream, { headers: { 'content-type': 'text/event-stream' } }))
+      }
+    })
+    await context.route('**/api/**', async (route) => {
+      const url = new URL(route.request().url())
+      if (url.pathname === '/api/auth/me') return route.fulfill({ json: { data: me } })
+      if (url.pathname.endsWith('/thinking')) return route.fulfill({ json: { data: { runs: [] } } })
+      if (url.pathname.endsWith('/document-streams')) return route.fulfill({ json: { data: [] } })
+      if (url.pathname.includes('/messages')) {
+        const key = url.pathname + url.search
+        const count = (reads.get(key) ?? 0) + 1
+        reads.set(key, count)
+        const data = url.pathname.endsWith(`/${ROOT}`) ? { data: { message: root } }
+          : { data: url.searchParams.has('rootMessageId') ? [reply] : [root], meta: { hasMore: false, nextCursor: null, prevCursor: null } }
+        if (count > 1) await new Promise((resolve) => held.push(resolve))
+        return route.fulfill({ json: data }).catch(() => undefined)
+      }
+      errors.push(`Unexpected request ${url.pathname}`)
+      return route.fulfill({ status: 404, json: {} })
+    })
+    const page = await context.newPage()
+    page.on('pageerror', (error) => errors.push(String(error)))
+    await page.goto(`${ADMIN_URL}/e2e/run-stop/reactions.html`)
+    const channel = page.getByRole('region', { name: 'Channel', exact: true })
+    const panel = page.getByRole('region', { name: 'Reply panel', exact: true })
+    await channel.getByText('try again', { exact: true }).waitFor()
+    await panel.getByText('a také tady', { exact: true }).waitFor()
+    await page.waitForFunction(() => typeof window.__reactionStream === 'function')
+    await page.getByRole('button', { name: 'Refresh messages', exact: true }).click()
+    await page.waitForTimeout(50)
+    assert.equal(held.length, 3, 'all three stale reads are held in flight')
+    const emit = (event, data) => page.evaluate(({ event, data }) => {
+      window.__reactionStream(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`)
+    }, { event, data })
+    const reaction = (messageId, suffix) => ({
+      id: `60000000-0000-4000-8000-00000000000${suffix}`, messageId, agentId: AGENT,
+      emoji: '👀', createdAt: T0, onBehalfOfUserId: null, userId: null,
+    })
+    const change = (record, operation) => ({
+      messageId: record.messageId, agentId: AGENT, emoji: '👀',
+      mutation: { operation, reaction: record },
+    })
+    const rootReaction = reaction(ROOT, '1')
+    const replyReaction = reaction(REPLY, '2')
+    await emit('message.reaction', change(rootReaction, 'upsert'))
+    await emit('stream.start', { runId: RUN, threadId: THREAD, agentId: AGENT, rootMessageId: ROOT })
+    await panel.getByTestId('thinking-bubble').waitFor({ timeout: 1000 })
+    for (const surface of [channel, panel.getByTestId('root')]) {
+      await surface.getByRole('button', { name: /👀/ }).waitFor({ timeout: 500 })
+    }
+    await emit('message.reaction', change(replyReaction, 'upsert'))
+    await panel.getByTestId('replies').getByRole('button', { name: /👀/ }).waitFor({ timeout: 500 })
+    await emit('message.reaction', change(rootReaction, 'upsert'))
+    assert.equal((await channel.getByRole('button', { name: /👀/ }).innerText()).trim(), '👀')
+    held.splice(0).forEach((release) => release())
+    await page.waitForTimeout(500)
+    assert.equal(await channel.getByRole('button', { name: /👀/ }).count(), 1, 'stale reads cannot erase eyes')
+    const screenshotDir = resolve(REPO_ROOT, 'e2e/screenshots/run-stop')
+    await mkdir(screenshotDir, { recursive: true })
+    await page.screenshot({ fullPage: true, path: resolve(screenshotDir, 'reaction-before-refetch.png') })
+    await emit('message.reaction', change(rootReaction, 'remove'))
+    await channel.getByRole('button', { name: /👀/ }).waitFor({ state: 'detached', timeout: 500 })
+    assert.equal(await panel.getByTestId('root').getByRole('button', { name: /👀/ }).count(), 0)
+    assert.equal(await panel.getByTestId('replies').getByRole('button', { name: /👀/ }).count(), 1)
+    assert.deepEqual(errors, [])
+  } finally {
+    held.splice(0).forEach((release) => release())
+    await context.close()
+  }
+}

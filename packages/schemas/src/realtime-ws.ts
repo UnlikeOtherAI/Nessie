@@ -29,7 +29,7 @@ import {
   type IntegrationRunUpdatedEvent,
 } from './integration-run-events.js'
 import { MessageRoleSchema, type MessageRole } from './messaging.js'
-import { MessageReactionEventSchema } from './realtime-sse.js'
+import { MessageReactionEventSchema, type MessageReactionEvent } from './realtime-sse.js'
 import { NonEmptyStringSchema, TimestampSchema } from './schema-primitives.js'
 
 // WebSocket half of the realtime catalog: presence, agent activity, and message
@@ -142,7 +142,7 @@ export type WsEventMap = {
     threadId: ThreadId
     deletedAt: string
   }
-  'message.reaction': { messageId: string; agentId?: AgentId; userId?: string; emoji: string }
+  'message.reaction': MessageReactionEvent
   // Message-level reply threads (#233): additive kinds so older clients
   // degrade by ignoring them.
   'message.reply': {

@@ -169,3 +169,33 @@ test('structural answers still come first: Jev is not asked about an @mention', 
   assert.equal(seen.length, 0)
   assert.equal(generative.calls(), 0)
 })
+
+// A retry's destination is in the earlier human turn. Both judge paths must
+// receive that evidence even when the previous assistant said it could not post.
+for (const [request, retry] of [
+  ['start posting here in the main chat again, not in the previous thread', 'try again'],
+  ['Piš prosím zase do hlavního chatu, ne do starého vlákna.', 'zkus to znova'],
+  ['yo put jokes in main chat dont bury em in that old thread', 'cmon retry pls'],
+]) {
+  test(`a retry carries the human destination through Jev doubt into the generative judge: ${retry}`, async () => {
+    const recentMessages = [
+      { role: 'user', content: request! },
+      { role: 'assistant', content: 'I cannot post to channels without a messaging tool.' },
+    ]
+    const { client, seen } = stub({ engagement: ['reply', 0.6] })
+    let prompt = ''
+    const generative = {
+      chat: async (messages: Array<{ content: string }>) => {
+        prompt = messages.map((message) => message.content).join('\n')
+        return JSON.stringify({ action: 'reply', agentId: aria.id, replyPlacement: 'channel' })
+      },
+    } as unknown as ModelClient
+    const decisions = await decideAgentEngagement(generative, {
+      agents: [aria], content: retry!, recentMessages, decisionClient: client, triggerIsHuman: true, usage,
+    })
+    assert.deepEqual(seen[0]!.state.recent_messages, recentMessages)
+    assert.ok(prompt.includes(request!))
+    assert.ok(prompt.includes(retry!))
+    assert.deepEqual(decisions, [{ action: 'reply', agentId: aria.id, replyPlacement: 'channel' }])
+  })
+}

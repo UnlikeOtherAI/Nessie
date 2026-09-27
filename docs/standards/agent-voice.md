@@ -92,3 +92,13 @@ into that surface. The completion reviewer knows the platform delivers accepted
 final answers automatically. Its cloud utility inference explicitly requests
 JSON object mode; the existing boolean/reason validation remains strict. A
 provider's unrelated prose is not accepted as a completion decision.
+
+Reaction events carry the committed row and an explicit `upsert` or `remove`
+mutation, including the Personal Assistant's human principal. The live thread
+hook applies that mutation to the channel pages, reply pages and single-message
+root cache immediately, before waiting for any REST read. An older in-flight
+read is cancelled so it cannot erase the working marker; withheld messages stay
+withheld. Older durable events without a mutation still invalidate all three
+surfaces. The rendered regression in `admin/e2e/run-stop` holds REST reads open
+while checking that 👀 arrives with `stream.start`, duplicate events do not
+multiply it, and a removal clears both copies of the root.

@@ -402,6 +402,11 @@ test('one-on-one work with nothing to say marks the person’s message done inst
       reactions.push(...data)
       return { count: data.length }
     },
+    findFirstOrThrow: async ({ where }: { where: Record<string, unknown> }) => {
+      const reaction = reactions.find((row) => Object.entries(where).every(([key, value]) => row[key] === value))
+      assert.ok(reaction, 'the publication reads only the reaction the transaction inserted')
+      return { ...reaction, id: REPLY_MESSAGE_ID, userId: null, createdAt: LAST_REPLY_AT }
+    },
   }
 
   await complete(deps, makeContext(), '', { markedDone: true })

@@ -1,7 +1,6 @@
-import { publishMessageEnvelope, type PgRealtimeTransport } from '@nessie/runtime'
+import { messageReactionEvent, publishMessageEnvelope, type PgRealtimeTransport } from '@nessie/runtime'
 import {
   parseAgentId,
-  parseUserId,
   type WsScope,
 } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
@@ -80,14 +79,11 @@ export const acknowledgeDecision = async ({
     skipDuplicates: true,
   })
 
-  const reactionData = {
-    messageId,
-    agentId: parseAgentId(decision.agentId),
-    ...(candidate.principalUserId
-      ? { onBehalfOfUserId: parseUserId(candidate.principalUserId) }
-      : {}),
-    emoji: decision.emoji,
-  }
+  const reaction = await prisma.messageReaction.findFirstOrThrow({ where: {
+    messageId, agentId: decision.agentId,
+    onBehalfOfUserId: candidate.principalUserId ?? null, emoji: decision.emoji,
+  } })
+  const reactionData = messageReactionEvent(reaction, 'upsert')
 
   await realtimeTransport.publishSse(threadId, 'message.reaction', reactionData)
   await realtimeTransport.publishWs(scopes, {

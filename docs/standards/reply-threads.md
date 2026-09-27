@@ -231,3 +231,10 @@ audit. Historical tool lines are presented as action labels, and JSON/code block
 are omitted from visible reasoning while surrounding prose and screenshot links
 remain. Progress prompts request short, human-readable sentences. These are
 presentation rules, not changes to tool authorization or disclosure gates.
+
+For model-judged placement of top-level human messages, an explicitly requested
+destination wins over the usual exchange/thread default, including a later retry
+that refers to that request. All three room judges use the same guidance (see
+[channel decision policy](channel-decision-policy.md#requested-reply-destination)).
+The reply panel's root is a separate single-message cache: live reaction mutations
+update it alongside channel and reply pages, so its 👀 does not wait for a remount.

@@ -147,6 +147,7 @@ export default defineConfig(({ command, mode }) => {
           } : {}),
           ...(includeRunStopFixture ? {
             runStop: resolve(__dirname, 'e2e/run-stop/index.html'),
+            runReactions: resolve(__dirname, 'e2e/run-stop/reactions.html'),
           } : {}),
           ...(includeExecutorLeaseFixture ? {
             executorLease: resolve(__dirname, 'e2e/executor-lease/index.html'),
