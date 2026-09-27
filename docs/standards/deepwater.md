@@ -127,7 +127,11 @@ file is the rule**.
   call leaves (see "Agents and briefs" below). The projected tools and `deep_water_run_update` are flagged
   `requiresExplicitGrant`, so an agent sees them ONLY when its `toolPolicy`
   explicitly allows them (`=== true`) **and** the team-scoped instance reaches
-  the run; grants never bypass tenancy, and absent/inherited denies. Owners use
+  the run; grants never bypass tenancy, and absent/inherited denies. The one
+  exception is the builtin updater on the Personal Assistant, which holds every
+  builtin ([personal-assistant-tools.md](personal-assistant-tools.md)); the
+  projected MCP tools still need its grant, and the updater only records runs
+  those tools claimed. Owners use
   the targeted `/api/mcp/tools/.../policy-targets/...` mutation (one locked
   policy-key merge, never a full-policy replacement); canonical DeepWater rows
   take the team-transition lock, re-read their projection generation, then take

@@ -156,6 +156,8 @@
     "active": "aktiv",
     "explicitAccessHelp": "Der Zugriff auf Projekte und den Cloud-Browser wird hier ausdrücklich erteilt. Verbundene Apps verwaltest du unter Apps.",
     "protectedAccessOwnerOnly": "Nur Organisationsinhaber können den Cloud-Browser und weitere geschützte Tool-Berechtigungen ändern.",
+    "personalAssistantAllTools": "Der Persönliche Assistent hat immer alle Tools, auch später hinzugefügte, daher gibt es nichts einzuschalten.",
+    "personalAssistantAllToolsExceptTodos": "Der Persönliche Assistent hat immer alle Tools, auch später hinzugefügte, außer Aufgabenlisten: Ein Agent führt eine einzige Aufgabenliste, und der Persönliche Assistent aller Personen ist derselbe Agent.",
     "protectedToolsLoading": "Geschützte Tools werden noch geladen. Warte auf den Katalog und speichere dann erneut.",
     "missingRegistryEntry": "Für das geschützte Tool {{tool}} fehlt der Registrierungseintrag.",
     "saveFailed": "Der Tool-Zugriff konnte nicht gespeichert werden.",
@@ -672,8 +674,6 @@
     "privateDmNotice": "Diese Direktnachricht bleibt privat. Administratoreinstellungen können das Verhalten beeinflussen, aber der Assistent arbeitet weiterhin mit deinen Berechtigungen.",
     "promptPreview": "Prompt-Vorschau:",
     "noCustomPrompt": "Kein benutzerdefinierter System-Prompt konfiguriert.",
-    "enabledTools": "Aktivierte Tools:",
-    "noToolOverrides": "Keine Tool-Überschreibungen aktiviert.",
     "configUpdated": "Konfiguration aktualisiert:"
   },
   "drawer": {

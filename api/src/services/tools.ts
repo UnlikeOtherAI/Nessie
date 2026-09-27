@@ -16,6 +16,10 @@ const PROJECT_DELEGATED_TOOL_IDS = new Set(
   SYSTEM_TOOL_DEFINITIONS.filter((tool) => tool.projectDelegatedOnly).map((tool) => tool.id),
 )
 
+const BUILTIN_TOOL_DEFINITIONS_BY_ID = new Map(
+  SYSTEM_TOOL_DEFINITIONS.map((tool) => [tool.id, tool]),
+)
+
 // The tool's own declared category, read from the definitions rather than
 // stored on the registry row: it is a property of the tool's code, so a
 // re-categorised tool must not need a migration to move. Resolved here, beside
@@ -86,8 +90,9 @@ const toToolDescriptor = (entry: ToolRegistryEntry): ToolDescriptor => ({
   handlerKind: entry.handlerKind,
   requiresExplicitGrant: EXPLICIT_GRANT_TOOL_IDS.has(entry.toolId) || undefined,
   projectDelegatedOnly: PROJECT_DELEGATED_TOOL_IDS.has(entry.toolId) || undefined,
-  personalAssistantOnly:
-    SYSTEM_TOOL_DEFINITIONS.find((tool) => tool.id === entry.toolId)?.personalAssistantOnly || undefined,
+  personalAssistantOnly: BUILTIN_TOOL_DEFINITIONS_BY_ID.get(entry.toolId)?.personalAssistantOnly || undefined,
+  identityDelegatedOnly: BUILTIN_TOOL_DEFINITIONS_BY_ID.get(entry.toolId)?.identityDelegatedOnly || undefined,
+  sharedAgentOnly: BUILTIN_TOOL_DEFINITIONS_BY_ID.get(entry.toolId)?.sharedAgentOnly || undefined,
   category: BUILTIN_TOOL_CATEGORIES.get(entry.toolId),
 })
 

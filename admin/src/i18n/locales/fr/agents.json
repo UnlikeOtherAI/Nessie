@@ -156,6 +156,8 @@
     "active": "actif",
     "explicitAccessHelp": "Les accès aux projets et au navigateur cloud sont accordés explicitement ici. Les applications connectées se gèrent dans Applications.",
     "protectedAccessOwnerOnly": "Seuls les propriétaires de l’organisation peuvent modifier l’accès au navigateur cloud et aux autres outils protégés.",
+    "personalAssistantAllTools": "L’assistant personnel dispose toujours de tous les outils, y compris ceux ajoutés plus tard : il n’y a donc rien à activer.",
+    "personalAssistantAllToolsExceptTodos": "L’assistant personnel dispose toujours de tous les outils, y compris ceux ajoutés plus tard, sauf les listes de tâches : un agent tient une seule liste de tâches, et l’assistant personnel de chacun est le même agent.",
     "protectedToolsLoading": "Les outils protégés sont encore en cours de chargement. Attendez le chargement du catalogue, puis réessayez.",
     "missingRegistryEntry": "L’outil protégé {{tool}} est absent du registre.",
     "saveFailed": "Impossible d’enregistrer l’accès aux outils.",
@@ -672,8 +674,6 @@
     "privateDmNotice": "Cette conversation directe reste privée. Les réglages gérés par l’administrateur peuvent modifier le comportement, mais l’assistant utilise toujours vos autorisations.",
     "promptPreview": "Aperçu du prompt :",
     "noCustomPrompt": "Aucun prompt système personnalisé configuré.",
-    "enabledTools": "Outils activés :",
-    "noToolOverrides": "Aucune surcharge d’outils activée.",
     "configUpdated": "Configuration mise à jour :"
   },
   "drawer": {

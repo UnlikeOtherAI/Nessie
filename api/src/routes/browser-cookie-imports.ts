@@ -7,7 +7,7 @@ import {
 import { authorizeExecutorDaemonControlCall, ExecutorError } from '@nessie/executor-manage'
 import { createMcpSecretResolver } from '@nessie/mcp-manage'
 import { canonicalExecutorJson } from '@nessie/schemas'
-import { BROWSER_OPEN_TOOL_ID, isExplicitToolGranted } from '@nessie/runtime'
+import { BROWSER_OPEN_TOOL_ID, agentHoldsExplicitBuiltin } from '@nessie/runtime'
 import { createHash } from 'node:crypto'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 
@@ -43,7 +43,7 @@ export const loadFreshPrivateImportTarget = async (
     isPrivateBrowserHome(prisma, input),
     prisma.agent.findFirst({
       where: { id: input.agentId, organizationId: input.organizationId },
-      select: { name: true, ownerUserId: true, toolPolicy: true },
+      select: { agentKind: true, name: true, ownerUserId: true, toolPolicy: true },
     }),
     prisma.cloudBrowserConnection.count({
       where: {
@@ -55,7 +55,7 @@ export const loadFreshPrivateImportTarget = async (
     }),
   ])
   if (!home || !agent || personalConnection < 1
-    || !isExplicitToolGranted(agent.toolPolicy, BROWSER_OPEN_TOOL_ID)) return null
+    || !agentHoldsExplicitBuiltin(agent, BROWSER_OPEN_TOOL_ID)) return null
   return { agentName: agent.name, agentOwnerUserId: agent.ownerUserId }
 }
 
