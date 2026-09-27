@@ -5,6 +5,7 @@ import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { composeKeyboardCase } from './compose-keyboard.mjs'
 
 /**
  * An overlay follows the screen it was opened from (docs/navigation/overlays.md,
@@ -359,6 +360,7 @@ await mkdir(SHOTS, { recursive: true })
 const admin = await startAdmin()
 const browser = await launchBrowser()
 try {
+  await composeKeyboardCase(browser, shot)
   const desktop = await browser.newContext({ viewport: { height: 900, width: 1440 } })
   await desktop.route('**/api/**', (route) =>
     route.fulfill({ body: '{"error":{"message":"not in fixture"}}', contentType: 'application/json', status: 404 }))
