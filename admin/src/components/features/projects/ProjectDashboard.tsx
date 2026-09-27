@@ -7,9 +7,9 @@ type ProjectDashboardProps = {
 }
 
 /**
- * The project dashboard: one component behind both entry points
- * (`/channels/projects/:id` and the Projects section's Overview tab). It renders
- * no header of its own — each host already has one.
+ * The project dashboard: the project's one Overview (`/projects/:id`), which
+ * the Projects and the Channels sidebars both open. It renders no header of
+ * its own — the project's page already has one.
  *
  * It opens with the navigation grid, because that is what Overview is for: a
  * person arriving at a project wants to get somewhere, and a wall of read-only

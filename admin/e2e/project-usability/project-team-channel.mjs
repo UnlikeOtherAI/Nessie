@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // A real-project sidebar journey: two projects may share one existing team,
-// and a channel created from the second project's menu stays in that project.
+// a channel created from the second project's menu stays in that project, and
+// the Channels sidebar reaches the one project overview and its Settings.
 
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
@@ -71,7 +72,7 @@ const main = async () => {
     browser = await launchBrowser()
     context = await openViewportContext(browser, { name: 'desktop', token: seed.token })
     page = await context.newPage()
-    await page.page.goto(`${ADMIN_URL}/channels/projects/${seed.project.id}`, { waitUntil: 'domcontentloaded' })
+    await page.page.goto(`${ADMIN_URL}/channels`, { waitUntil: 'domcontentloaded' })
     await page.page.locator('#sidebar-nav-projects').waitFor({ timeout: 60_000 })
 
     await createProjectThroughSidebar({ name: firstProjectName, page: page.page })
@@ -142,6 +143,23 @@ const main = async () => {
       fullPage: false,
       path: resolve(SCREENSHOTS, 'project-team-channel.png'),
     })
+
+    // The project's name opens its one overview — there is no second one
+    // inside Channels — and Back returns to the conversation it left.
+    await secondProjectRow.click()
+    await page.page.waitForURL(new RegExp(`/projects/${secondProject.id}$`, 'u'))
+    await page.page.getByRole('link', { name: /^Settings/u }).first().waitFor()
+    await page.page.goBack()
+    await page.page.waitForURL(new RegExp(`/channels/${createdChannel.id}$`, 'u'))
+    // The project's menu opens its Settings, where it is renamed and shared.
+    await page.page.getByLabel(`Project actions for ${secondProjectName}`).click()
+    await page.page.getByRole('button', { name: 'Project settings', exact: true }).click()
+    await page.page.waitForURL(new RegExp(`/projects/${secondProject.id}/settings$`, 'u'))
+    assert.equal(
+      await page.page.getByRole('textbox', { name: /^Name\b/u }).inputValue(),
+      secondProjectName,
+      'Project settings opens on the project it was chosen for',
+    )
     console.log(`project-team-channel e2e: passed (${secondProjectName} → ${channelName})`)
   } finally {
     if (page) await page.close()

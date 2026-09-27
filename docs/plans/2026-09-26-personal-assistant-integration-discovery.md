@@ -25,7 +25,7 @@ not a claim that every provider has been configured on the production instance.
 | Calendar, contacts, meetings | Google tools, capability permission cards, Calendar/Meet connect picker | Connected accounts → Mail and calendar | Each capability requires consent. Microsoft calendar/contacts/Meet-equivalent actions need additional implementation. |
 | Communications | `comms_connect_card` selects Slack, Google or Microsoft; card displays current active connection | Connected accounts | Slack imports permitted messages. Native Teams messaging is absent. Slack metadata is visible in the card/UI but has no dedicated agent inventory tool. |
 | Apps and custom services | `app_search`, `app_connect_request`; connector inventory, library search, endpoint discovery, install, OAuth, test and uninstall | Apps (`/admin/apps`) | Availability comes from returned catalogue/registry candidates and a successful probe. A provider name alone does not prove a usable integration. |
-| Browser | Saved Browserbase metadata, protected agent grants, secure connection card and private browser-login flow | Connected accounts → Browsers; shared Connections | Account scope and agent access are separate. Team credentials serve that team's runs. |
+| Browser | Saved Browserbase metadata, protected agent grants, secure connection card and private browser-login flow | Connected accounts → Browsers; shared Connections | Account scope and agent access are separate. Team credentials serve that team's runs, including saved browsers. Active rows with no error need no repair. |
 | Model subscriptions | Saved plan metadata, including Kimi; Designer handoff for eligible owned agents | Connected accounts → Your AI plans | Managed system agents keep their managed model. A linked plan is not an automatic model switch. |
 | Computers | Executor inventory, inspection, pairing and owner-reviewed agent/resource permission | Computers (`/admin/computers`) | Pairing alone gives no resource or conversation access. |
 | Research products | Existing DeepWater/DeepSignal integration and specialist flows | Apps/Integrations and their product conversations | Product-managed identity and credentials stay in their dedicated lifecycle. Generic connector setup cannot repair them. |
@@ -68,3 +68,9 @@ and MCP load/drop isolation. Prompt tests verify only the compact routing hint
 is injected. The headless [Designer/PA evaluation](../testing/designer-capabilities.md)
 uses the real API, worker and existing email/Slack forms with scripted inference.
 It verifies setup reachability without third-party account changes or messages.
+
+The 2026-09-27 follow-up extends integration schema deferral and setup routing
+to conversational Agent Designer. Account discovery can select one family with
+`area`; setup explanations are conditional on a missing connection, repair or
+a requested change. The [prompt review](2026-09-27-agent-prompt-review.md) records
+the broader findings and remaining opportunities.

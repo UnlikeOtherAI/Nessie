@@ -131,7 +131,7 @@ test('delegates check saved accounts before proposing a key or permission', () =
   assert.match(prompt, /call `account_connections_list`/)
   assert.match(prompt, /team Browserbase connections and personal Kimi plans/)
   assert.match(prompt, /unreadable inventory is unknown/)
-  assert.match(prompt, /Never ask them to enter a saved key again/)
+  assert.match(prompt, /never ask them to enter a saved key again/)
   assert.match(prompt, /including for the Personal Assistant itself/)
   assert.doesNotMatch(prompt, /your toolset is fixed by the deployment/)
 })

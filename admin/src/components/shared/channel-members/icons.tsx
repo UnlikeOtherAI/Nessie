@@ -1,4 +1,4 @@
-/** Inline iconography used across the channel-members popup. */
+/** Inline iconography for the member rows of a conversation's Details and a project's People. */
 
 type IconProps = { className?: string }
 
