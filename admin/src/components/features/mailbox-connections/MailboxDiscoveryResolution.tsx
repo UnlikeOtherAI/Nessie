@@ -240,7 +240,7 @@ export const MailboxDiscoveryResolution = ({
           {pending ? t('setup.connecting') : t('setup.connect')}
         </button>
         <button className="admin-button admin-button-secondary" onClick={onManual} type="button">
-          Use advanced settings
+          {t('setup.advancedSettings')}
         </button>
         <button className="admin-button admin-button-secondary" onClick={onBack} type="button">
           {t('setup.back')}

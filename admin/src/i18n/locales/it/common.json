@@ -203,5 +203,9 @@
   },
   "ownerAccessRequired": "È richiesto l’accesso come proprietario",
   "superAdminAccessRequired": "È richiesto l’accesso come amministratore dell’istanza",
-  "required": "Obbligatorio"
+  "required": "Obbligatorio",
+  "textPreview": {
+    "unavailable": "Anteprima non disponibile.",
+    "loading": "Caricamento dell’anteprima…"
+  }
 }

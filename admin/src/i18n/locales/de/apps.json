@@ -96,7 +96,8 @@
     "capability_few": "{{count}} Funktionen",
     "account_few": "{{count}} Konten",
     "statusNeedsSignIn": "muss sich erneut anmelden",
-    "statusCouldNotReach": "nicht erreicht werden konnte"
+    "statusCouldNotReach": "nicht erreicht werden konnte",
+    "capability": "{{count}} Funktionen"
   },
   "detail": {
     "back": "Zurück zu Apps",
@@ -146,7 +147,9 @@
     "disconnectTitle": "{{name}} trennen?",
     "thisAccount": "dieses Konto",
     "connectedJustNow": "Gerade verbunden",
-    "connectedOn": "Verbunden am {{date}}"
+    "connectedOn": "Verbunden am {{date}}",
+    "noProjectsYet": "Noch keine Projekte.",
+    "emptyCapabilityList": "Noch nichts anzuzeigen. Sobald diese App verbunden ist, erscheint hier alles, was sie kann."
   },
   "connect": {
     "reviewTitle": "Verbindung mit {{name}} prüfen",
@@ -198,7 +201,8 @@
     "readyToUse": "{{name}} ist verbunden und einsatzbereit.",
     "keyRequired": "Zum Verbinden von {{name}} ist ein API-Schlüssel erforderlich.",
     "scopeNamedProject": "Separate Verbindung für {{scope}}. Nach Freigabe können nur Agenten in diesem Projekt sie nutzen.",
-    "scopeNamedChannel": "Separate Verbindung für {{scope}}. Nach Freigabe können nur Agenten in diesem Kanal sie nutzen."
+    "scopeNamedChannel": "Separate Verbindung für {{scope}}. Nach Freigabe können nur Agenten in diesem Kanal sie nutzen.",
+    "done": "Fertig"
   },
   "custom": {
     "enterAddress": "Gib die App-Adresse ein.",

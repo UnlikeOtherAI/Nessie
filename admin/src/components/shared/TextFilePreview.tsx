@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useAuthedTextFromPath } from '../../lib/uploads'
 import { QueryState } from './QueryState'
 
@@ -28,12 +29,13 @@ export const TextFilePreview = ({
   render: (state: { text: string; truncated: boolean }) => ReactNode
   token: string | null
 }) => {
+  const { t } = useTranslation('common')
   const textPreview = useAuthedTextFromPath(downloadPath, token)
   return (
     <QueryState
       className="py-12"
-      errorLabel="Preview unavailable."
-      loadingLabel="Loading preview…"
+      errorLabel={t('textPreview.unavailable')}
+      loadingLabel={t('textPreview.loading')}
       query={{ isError: textPreview.error, isLoading: textPreview.loading, refetch: onRetry }}
     >
       {() => render({ text: textPreview.text ?? '', truncated: textPreview.truncated })}

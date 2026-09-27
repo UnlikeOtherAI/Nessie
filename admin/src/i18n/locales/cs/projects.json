@@ -98,7 +98,8 @@
     "files_one": "{{count}} soubor",
     "files_other": "{{count}} souborů",
     "comments": "{{count}} komentářů",
-    "files": "{{count}} souborů"
+    "files": "{{count}} souborů",
+    "pointsProgress": "{{done}}/{{total}} bodů"
   },
   "navigation": {
     "sections": "Sekce projektu",
@@ -620,7 +621,8 @@
     "connectionOwner": "vlastník připojení",
     "writeMode": "Režim zápisu",
     "writeModeError": "Režim zápisu se nepodařilo změnit",
-    "readOnly": "Pouze pro čtení"
+    "readOnly": "Pouze pro čtení",
+    "makeOneAt": "Vytvořte si ho na"
   },
   "fieldSettings": {
     "duplicateOption": "„{{label}}“ už je možností pole {{name}}.",

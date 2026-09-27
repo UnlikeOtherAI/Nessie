@@ -98,7 +98,8 @@
     "files_one": "{{count}} file",
     "files_other": "{{count}} file",
     "comments": "{{count}} commenti",
-    "files": "{{count}} file"
+    "files": "{{count}} file",
+    "pointsProgress": "{{done}}/{{total}} punti"
   },
   "directory": {
     "back": "Torna ai progetti",
@@ -620,7 +621,8 @@
     "connectionOwner": "il proprietario della connessione",
     "writeMode": "Modalità di scrittura",
     "writeModeError": "Impossibile modificare la modalità di scrittura",
-    "readOnly": "Sola lettura"
+    "readOnly": "Sola lettura",
+    "makeOneAt": "Creane uno su"
   },
   "fieldSettings": {
     "duplicateOption": "“{{label}}” è già un’opzione di {{name}}.",

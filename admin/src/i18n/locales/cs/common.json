@@ -203,5 +203,9 @@
   },
   "ownerAccessRequired": "Vyžaduje se přístup vlastníka",
   "superAdminAccessRequired": "Vyžaduje se přístup správce instance",
-  "required": "Povinné"
+  "required": "Povinné",
+  "textPreview": {
+    "unavailable": "Náhled není k dispozici.",
+    "loading": "Načítání náhledu…"
+  }
 }
