@@ -137,13 +137,13 @@ export const openCloudBrowserSession = async (
         id: input.agentBrowser.connectionId,
         organizationId: input.organizationId,
         status: 'active',
-        // An unattended run has no requester, so it may only ever ride a
-        // shared account — a schedule must not bill somebody's personal
-        // account, however its agent's browser came to live there. A team
-        // account is shared, so it qualifies alongside the organisation's.
-        ...(input.requestedByUserId
-          ? {}
-          : { scope: { in: ['organization', 'team'] as const } }),
+        // A saved context does not grant another team (or person) access to
+        // its account. An unattended run can only use a shared connection.
+        OR: [
+          { scope: 'organization' },
+          ...(input.teamId ? [{ scope: 'team' as const, teamId: input.teamId }] : []),
+          ...(input.requestedByUserId ? [{ scope: 'user' as const, userId: input.requestedByUserId }] : []),
+        ],
       },
       select: { id: true, scope: true, projectId: true, apiKeyRef: true },
     })
@@ -156,8 +156,8 @@ export const openCloudBrowserSession = async (
     throw new CloudBrowserError(
       CLOUD_BROWSER_ERROR_CODES.NO_CONNECTION,
       input.agentBrowser
-        ? 'This agent’s browser lives on an account this run may not use — a '
-          + 'scheduled run can only use the organisation’s account.'
+        ? 'This saved browser belongs to a connection unavailable for this work. '
+          + 'A scheduled run requires a matching team or company connection.'
         : 'No Browserbase account is connected for this team.',
     )
   }

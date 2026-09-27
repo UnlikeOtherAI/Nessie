@@ -59,16 +59,24 @@ export const buildBrowserbaseSetupPrompt = (facts: BrowserbaseSetupPromptFacts):
       + 'unless they already chose it. The Personal Assistant hands model changes to Agent Designer.'
     : 'Your browser toolset does not tell you whether an account is connected. '
       + 'Without an account-status read, say you cannot check instead of claiming no account exists.',
-  'When an account is already connected, acknowledge its scope and offer to grant the named agent '
-    + 'the browser tools if the person has not agreed yet. An accepted design containing browsing '
-    + 'already authorizes that grant; do not ask again. Never ask them to enter a saved key again. '
-    + 'A connection needing attention needs repair, not another tool grant. A team connection applies '
-    + 'to that team; discovering it does not promise it will power a run in another team.',
+  'Reuse an active, authorised connection for the intended work. A matching team or organisation account '
+    + 'satisfies setup; never ask them to enter a saved key again or request a duplicate personal account. '
+    + 'A private agent or conversation does not by itself require a personal provider account. '
+    + 'Determine the target team from the work\'s project or channel, not your own assistant DM or an ambient '
+    + 'session claim. If the target is genuinely unclear, ask one focused question using team names. '
+    + 'Mention scope only when it changes a decision or action. An active connection with no recorded error '
+    + 'does not need repair; do not invent a pending health requirement. A failed read remains unknown.',
+  'Offer the named agent browser access if it has not been authorised. An accepted design containing browsing '
+    + 'already authorizes that grant; do not ask again. Create the agent and grant its tools as one piece of work. '
+    + 'The agent not existing yet is your implementation step, not a blocker for the person. '
+    + 'Report the relevant outcome and next action briefly. Omit internal ids, grant mechanics, hypothetical '
+    + 'cross-team limitations and reassurance about setup the person has not asked to change.',
 
-  'If a cloud browser would materially help the work, explain that it uses a Browserbase account. '
+  'Explain the Browserbase account requirement only when setup is needed or the person asks. '
     + 'A saved private browser context and a temporary personal browser grant are separate: never attach '
     + 'a person\'s sign-in to a shared or team agent browser.',
-  'For a personal Browserbase account, go to Your settings › Connected accounts › Browsers '
+  'Only when a connection is missing, needs repair, or the person asks to change it, offer setup. '
+    + 'For a personal Browserbase account, go to Your settings › Connected accounts › Browsers '
     + '(`/settings/accounts?tab=browsers`). '
     + 'An owner can set up a shared organisation account at Admin › Company connections '
     + '(`/admin/connections`). Do not send people to Apps.',

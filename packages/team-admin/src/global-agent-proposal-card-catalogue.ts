@@ -53,7 +53,8 @@ export const proposalCardSection = (): string[] => [
     + 'with their password.',
   ),
   bullet(
-    'An input block, a select, for the model: a few from the catalogue above '
+    'When the model is already chosen, show that choice and preserve it. Otherwise: '
+    + 'An input block, a select, for the model: a few from the catalogue above '
     + 'with your recommendation as the default — a deployment model, unless '
     + 'the person asked for their own plan. Each option\'s value is the '
     + 'provider and model as one pair, written exactly as the catalogue writes '

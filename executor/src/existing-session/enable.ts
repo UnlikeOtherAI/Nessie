@@ -1,4 +1,4 @@
-import { loadCodingSessionsConfig } from '../coding-session/config.js'
+import { codingSessionsConfigInput, loadCodingSessionsConfig } from '../coding-session/config.js'
 import { codingSessionsConfigPath, type ExecutorRuntime } from '../coding-sessions-policy.js'
 import { configureExecutorLocalPolicy } from '../pair.js'
 import type { ExecutorLocalState } from '../state-store.js'
@@ -16,5 +16,8 @@ export const enableExistingSessionBridge = async (
   return configureExecutorLocalPolicy(stateDir, state,
     [...new Set([...state.descriptor.operationKeys, 'mcp.tools', 'mcp.call'])],
     undefined, undefined, undefined, undefined, undefined,
-    { requested: loaded?.config ?? { roots: [], agents: {}, existingSessions: true }, runtime })
+    {
+      requested: loaded ? codingSessionsConfigInput(loaded.config) : { roots: [], agents: {}, existingSessions: true },
+      runtime,
+    })
 }

@@ -18,7 +18,9 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
  * again it is back as it was, the same DOM node with the words typed into it.
  * Run at the desktop's `split` layout and the phone's `single` one, plus the
  * phone's nested stage: a dialog opened inside a stage stays up while the
- * stage is on top and follows the stage when a route is pushed over it.
+ * stage is on top and follows the stage when a route is pushed over it. A
+ * conversation's Details — an overlay that is a route's presentation on
+ * `split`, and the route's own screen on `single` — is walked on both.
  * Screenshots land in e2e/screenshots/overlay-layer/.
  */
 
@@ -26,6 +28,7 @@ const SHOTS = resolve(REPO_ROOT, 'e2e/screenshots/overlay-layer')
 const shot = (name) => resolve(SHOTS, name)
 
 const PROJECT = '10000000-0000-4000-8000-000000000002'
+const CHANNEL = '30000000-0000-4000-8000-000000000001'
 const BOARD = '10000000-0000-4000-8000-000000000003'
 const TASK = '10000000-0000-4000-8000-000000000006'
 const SETTINGS_PATH = `/projects/${PROJECT}/boards/${BOARD}/settings`
@@ -259,6 +262,99 @@ const stageCase = async (context) => {
   await page.close()
 }
 
+/** Choose a Details section, whether the strip shows its tabs or has folded into a menu. */
+const chooseSection = async (page, label) => {
+  const tab = page.getByRole('tab', { name: label, exact: true })
+  if (await tab.count()) return tab.click()
+  await page.locator('button.tabbar-trigger[aria-label="Details sections"]').click()
+  await page.locator('[role="listbox"][aria-label="Details sections"] .tabbar-option', { hasText: label }).click()
+}
+
+const canForward = (page) => page.evaluate(() => window.overlayLayerFixture.navigation.history.canForward)
+
+/**
+ * A conversation's Details (docs/navigation/overlays.md, "A route that is an
+ * overlay"). On `split` it is a sheet over the conversation, driven by the
+ * route: it owns Back as an overlay, a confirm opened inside it owns Back
+ * before it, a section switch replaces rather than pushes, and every close is
+ * the route's own Back — a pop to the conversation. A screen pushed from
+ * inside it leaves no sheet painted over that screen, and Back brings Details
+ * back from its address. On `single` it is no overlay at all: the pushed
+ * screen itself, whose Back is the route's.
+ */
+const detailsCase = async (context, { name }) => {
+  const { errors, page } = await open(context, 'start=details')
+  await page.getByRole('button', { name: 'Open details' }).click()
+  await page.waitForURL((url) => url.pathname === `/channels/${CHANNEL}/info`)
+  await settled(page)
+
+  if (name === 'phone') {
+    assert.equal(await page.getByRole('dialog').count(), 0, 'on a phone Details is a screen, not an overlay')
+    await page.locator('[data-phone-navigation-layer="current"] [data-testid="conversation-details"]').waitFor()
+    const action = await backAction(page)
+    assert.equal(action?.kind, 'route', `Back is the route's own (${JSON.stringify(action)})`)
+    await page.screenshot({ path: shot('phone-details-1-screen.png') })
+    await page.goBack()
+    await page.waitForURL((url) => url.pathname === `/channels/${CHANNEL}`)
+    await settled(page)
+    await page.getByRole('button', { name: 'Open details' }).waitFor()
+    assert.deepEqual(errors, [], 'no page errors')
+    await page.close()
+    return
+  }
+
+  const sheet = page.getByRole('dialog', { name: 'Details' })
+  await sheet.waitFor({ state: 'visible' })
+  const owner = await backAction(page)
+  assert.equal(owner?.kind, 'owner', 'the sheet owns Back while it is open')
+  assert.match(owner.id, /^overlay:/)
+  await page.screenshot({ path: shot('desktop-details-1-sheet.png') })
+
+  // A section switch replaces the entry: People is its own route, and still
+  // no history is added getting there or back.
+  const length = await page.evaluate(() => history.length)
+  await chooseSection(page, 'People')
+  await page.waitForURL((url) => url.pathname === `/channels/${CHANNEL}/info/members`)
+  await chooseSection(page, 'General')
+  await page.waitForURL((url) => url.pathname === `/channels/${CHANNEL}/info`)
+  assert.equal(await page.evaluate(() => history.length), length, 'switching sections pushes nothing')
+
+  // A confirm opened inside Details sits above it and owns Back first.
+  await sheet.getByRole('button', { name: 'Archive', exact: true }).click()
+  const confirm = page.getByRole('dialog', { name: 'Archive channel?' })
+  await confirm.waitFor({ state: 'visible' })
+  const confirmOwner = await backAction(page)
+  assert.notEqual(confirmOwner?.id, owner.id, 'the confirm owns Back before the sheet')
+  await page.keyboard.press('Escape')
+  await confirm.waitFor({ state: 'detached' })
+  assert.equal(await sheet.isVisible(), true, 'Escape closed the confirm, not Details')
+
+  // Every close is the route's own Back: a pop to the conversation, so the
+  // way forward still leads to Details and no entry was added.
+  await page.keyboard.press('Escape')
+  await page.waitForURL((url) => url.pathname === `/channels/${CHANNEL}`)
+  await sheet.waitFor({ state: 'detached' })
+  assert.equal(await canForward(page), true, 'closing Details popped rather than pushed')
+  assert.equal(await page.evaluate(() => history.length), length)
+
+  // A screen pushed from inside Details: no sheet stays painted over it, and
+  // Back brings Details back from its address.
+  await page.getByRole('button', { name: 'Open details' }).click()
+  await sheet.waitFor({ state: 'visible' })
+  await sheet.getByRole('button', { name: 'Open board settings' }).click()
+  await page.waitForURL((url) => url.pathname === SETTINGS_PATH)
+  await settled(page, SETTINGS_ROUTE)
+  assert.equal(await page.getByRole('dialog', { name: 'Details' }).count(), 0, 'Details is not over the pushed screen')
+  assert.ok(!(await page.locator('body').ariaSnapshot()).includes('Details sections'), 'nor in its accessibility tree')
+  await page.screenshot({ path: shot('desktop-details-2-pushed.png') })
+  await page.goBack()
+  await page.waitForURL((url) => url.pathname === `/channels/${CHANNEL}/info`)
+  await sheet.waitFor({ state: 'visible' })
+  await page.screenshot({ path: shot('desktop-details-3-back.png') })
+  assert.deepEqual(errors, [], 'no page errors')
+  await page.close()
+}
+
 await mkdir(SHOTS, { recursive: true })
 const admin = await startAdmin()
 const browser = await launchBrowser()
@@ -267,6 +363,7 @@ try {
   await desktop.route('**/api/**', (route) =>
     route.fulfill({ body: '{"error":{"message":"not in fixture"}}', contentType: 'application/json', status: 404 }))
   await boardCase(desktop, { name: 'desktop' })
+  await detailsCase(desktop, { name: 'desktop' })
   await desktop.close()
 
   const phone = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { height: 812, width: 375 } })
@@ -274,6 +371,7 @@ try {
     route.fulfill({ body: '{"error":{"message":"not in fixture"}}', contentType: 'application/json', status: 404 }))
   await boardCase(phone, { name: 'phone' })
   await stageCase(phone)
+  await detailsCase(phone, { name: 'phone' })
   await phone.close()
 
   console.log(`Overlay layer proofs passed: ${SHOTS}`)
