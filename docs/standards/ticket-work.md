@@ -579,7 +579,9 @@ routes, and none of it names a machine.
   *"CTO · working · started 14:05"*, who started it, *"Last woken 14:32: a
   comment · 3 of 30 wakes"*, the reason it stopped or waits (*"Stopped: 30
   wakes used. Move the ticket out of and back into a start-work column to
-  continue."*, *"Parked while the ticket is in review…"*, or — when the
+  continue."*, *"Parked while the ticket is in review…"*, work that ended
+  with its reason and the time it ended — *"The ticket left the flow ·
+  14:05."*, never "since", which is only for a machine still away — or — when the
   ticket's newest skip refused a move back — *"Moved back by an agent, so
   work did not resume…"* in its place, because the ticket then already sits
   in the start-work column), **(T3)** the pending reminder (*"Checking back

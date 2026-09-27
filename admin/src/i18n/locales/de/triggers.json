@@ -645,6 +645,7 @@
       "queueReason": "Warteschlange: {{reason}}.",
       "queuedForMachine": "Wartet in der Warteschlange auf einen Rechner.",
       "since": " seit {{time}}",
+      "endedAt": " · {{time}}",
       "machineOffline": "Pausiert: Der Rechner ist offline{{since}}. Die Arbeit geht weiter, sobald er wieder verbunden ist.",
       "machineAccessNotSetUp": "Wartet auf Rechnerzugriff: Der Eigentümer hat ihn noch nicht eingerichtet.",
       "machineAccessSuspended": "Wartet auf Rechnerzugriff: Er ist pausiert, bis der Eigentümer ihn erneut bestätigt.",

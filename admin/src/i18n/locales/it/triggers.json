@@ -645,6 +645,7 @@
       "queueReason": "In coda: {{reason}}.",
       "queuedForMachine": "In attesa di una macchina.",
       "since": " dalle {{time}}",
+      "endedAt": " · {{time}}",
       "machineOffline": "In pausa: la macchina è offline{{since}}. Il lavoro riprenderà quando si riconnetterà.",
       "machineAccessNotSetUp": "In attesa dell’accesso alla macchina: il proprietario non l’ha ancora configurato.",
       "machineAccessSuspended": "In attesa dell’accesso alla macchina: il proprietario deve confermarlo di nuovo.",
