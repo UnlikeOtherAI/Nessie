@@ -93,7 +93,7 @@ export const FilterPopover = ({
   }, [columnValues, search])
 
   const operands = CONDITIONS.find((condition) => condition.op === op)?.operands ?? 1
-  const title = headerLabel?.trim() || `Column ${columnIndexToLabel(column)}`
+  const title = headerLabel?.trim() || t('columnNamed', { column: columnIndexToLabel(column) })
 
   const toggleNarrowed = (next: boolean) => {
     setSelected((current) => {
