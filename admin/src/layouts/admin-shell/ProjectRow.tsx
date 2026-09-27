@@ -11,7 +11,7 @@ import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { ProjectSectionRows, type ProjectListId } from './ProjectSectionRows'
 import { sidebarAriaCurrent } from '../../components/shared/row-a11y'
 import { useSidebarRowMenu } from './useSidebarRowMenu'
-import { SidebarTreeChildren, SidebarTreeChevron } from '../../components/primitives/SidebarTree'
+import { SidebarTreeChildren, SidebarTreeChevron, SidebarTreeLeading } from '../../components/primitives/SidebarTree'
 import type { StarredItem } from './types'
 
 type ProjectRowProps = {
@@ -101,6 +101,23 @@ export const ProjectRow = ({
           isActive ? (isExpanded && currentSectionId !== 'overview' ? 'active-parent' : 'active') : '',
         ].join(' ')}
       >
+        <SidebarTreeLeading>
+          <button
+            aria-controls={sectionsId}
+            aria-expanded={isExpanded}
+            aria-label={isExpanded
+              ? t('projects.collapseSections', { name: project.name })
+              : t('projects.expandSections', { name: project.name })}
+            className="admin-sidebar-more sidebar-project-disclosure flex-shrink-0"
+            onClick={(event) => {
+              event.stopPropagation()
+              onToggleExpanded(project.id)
+            }}
+            type="button"
+          >
+            <SidebarTreeChevron expanded={isExpanded} className="h-3 w-3" />
+          </button>
+        </SidebarTreeLeading>
         <Link
           aria-current={sidebarAriaCurrent(isActive && currentSectionId === 'overview')}
           className="sidebar-project-link"
@@ -115,21 +132,6 @@ export const ProjectRow = ({
           />
           <span className="min-w-0 flex-1 truncate">{project.name}</span>
         </Link>
-        <button
-          aria-controls={sectionsId}
-          aria-expanded={isExpanded}
-          aria-label={isExpanded
-            ? t('projects.collapseSections', { name: project.name })
-            : t('projects.expandSections', { name: project.name })}
-          className="admin-sidebar-more flex-shrink-0"
-          onClick={(event) => {
-            event.stopPropagation()
-            onToggleExpanded(project.id)
-          }}
-          type="button"
-        >
-          <SidebarTreeChevron expanded={isExpanded} className="h-3 w-3" />
-        </button>
         <span
           className={[
             'sidebar-row-star flex-shrink-0 cursor-pointer px-0.5 text-sm leading-none transition-opacity',

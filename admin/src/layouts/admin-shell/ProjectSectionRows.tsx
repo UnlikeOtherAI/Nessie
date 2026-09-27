@@ -9,7 +9,7 @@ import { prewarmRowHandlers, usePrewarm } from '../../navigation/prewarm'
 import { BOARD_ICON, projectSections } from '../../navigation/project-sections'
 import { sidebarAriaCurrent } from '../../components/shared/row-a11y'
 import { SidebarEmptyNote } from './SidebarEmptyNote'
-import { SidebarTreeChildren, SidebarTreeChevron } from '../../components/primitives/SidebarTree'
+import { SidebarTreeChildren, SidebarTreeChevron, SidebarTreeLeading } from '../../components/primitives/SidebarTree'
 
 /**
  * A subordinate row's glyph, at the size and dimness the channel `#` already
@@ -132,6 +132,21 @@ export const ProjectSectionRows = ({
                   isActive ? (boardsExpanded && boards.length > 0 ? 'active-parent' : 'active') : '',
                 ].join(' ')}
               >
+                <SidebarTreeLeading>
+                  <button
+                    aria-controls={boardsId}
+                    aria-expanded={boardsExpanded}
+                    aria-label={boardsExpanded ? t('projectSections.collapseBoards') : t('projectSections.expandBoards')}
+                    className="admin-sidebar-more sidebar-project-disclosure flex-shrink-0"
+                    onClick={(event) => {
+                      event.stopPropagation()
+                      onToggleBoardsExpanded(projectId)
+                    }}
+                    type="button"
+                  >
+                    <SidebarTreeChevron expanded={boardsExpanded} className="h-3 w-3" />
+                  </button>
+                </SidebarTreeLeading>
                 <Link
                   aria-current={sidebarAriaCurrent(isActive && !boardsExpanded)}
                   className="sidebar-project-link"
@@ -140,19 +155,6 @@ export const ProjectSectionRows = ({
                   {rowIcon(section.icon)}
                   <span className="min-w-0 flex-1 truncate">{labelledSection(section.id)}</span>
                 </Link>
-                <button
-                  aria-controls={boardsId}
-                  aria-expanded={boardsExpanded}
-                  aria-label={boardsExpanded ? t('projectSections.collapseBoards') : t('projectSections.expandBoards')}
-                  className="admin-sidebar-more flex-shrink-0"
-                  onClick={(event) => {
-                    event.stopPropagation()
-                    onToggleBoardsExpanded(projectId)
-                  }}
-                  type="button"
-                >
-                  <SidebarTreeChevron expanded={boardsExpanded} className="h-3 w-3" />
-                </button>
                 {canModifyProject ? (
                   <button
                     aria-label={t('projectSections.newBoard')}

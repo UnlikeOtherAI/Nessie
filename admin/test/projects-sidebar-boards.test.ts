@@ -66,6 +66,13 @@ test('expanded project sections and boards share the theme-aware tree guide', ()
   assert.match(sectionRows, /<SidebarTreeChildren className="sidebar-project-children sidebar-project-board-tree"/)
   assert.match(projectRow, /from '\.\.\/\.\.\/components\/primitives\/SidebarTree'/)
   assert.match(sectionRows, /from '\.\.\/\.\.\/components\/primitives\/SidebarTree'/)
+  const leadingDisclosure = [
+    '<SidebarTreeLeading>',
+    '[\\s\\S]*?className="admin-sidebar-more sidebar-project-disclosure flex-shrink-0"',
+    '[\\s\\S]*?</SidebarTreeLeading>[\\s\\S]*?<Link',
+  ].join('')
+  assert.match(projectRow, new RegExp(leadingDisclosure))
+  assert.match(sectionRows, new RegExp(leadingDisclosure))
   const projectTree = styles.slice(styles.indexOf('\n.sidebar-project-children {'))
   assert.ok(projectTree.includes('margin-left: 21px;'))
   assert.ok(projectTree.includes('padding-left: 6px;'))
