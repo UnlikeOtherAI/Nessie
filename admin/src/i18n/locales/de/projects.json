@@ -98,7 +98,8 @@
     "files_one": "{{count}} Datei",
     "files_other": "{{count}} Dateien",
     "comments": "{{count}} Kommentare",
-    "files": "{{count}} Dateien"
+    "files": "{{count}} Dateien",
+    "pointsProgress": "{{done}}/{{total}} Pkt."
   },
   "directory": {
     "back": "Zurück zu Projekten",
@@ -620,7 +621,8 @@
     "connectionOwner": "der Kontoinhaber",
     "writeMode": "Schreibmodus",
     "writeModeError": "Schreibmodus konnte nicht geändert werden",
-    "readOnly": "Nur Lesen"
+    "readOnly": "Nur Lesen",
+    "makeOneAt": "Erstellen Sie einen bei"
   },
   "fieldSettings": {
     "duplicateOption": "„{{label}}“ ist bereits eine Option von {{name}}.",

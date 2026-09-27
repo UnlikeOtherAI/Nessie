@@ -203,5 +203,9 @@
   },
   "ownerAccessRequired": "Owner access required",
   "superAdminAccessRequired": "Instance super-admin access required",
-  "required": "Required"
+  "required": "Required",
+  "textPreview": {
+    "unavailable": "Preview unavailable.",
+    "loading": "Loading preview…"
+  }
 }

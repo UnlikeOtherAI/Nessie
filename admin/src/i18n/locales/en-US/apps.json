@@ -96,7 +96,8 @@
     "capability_few": "{{count}} capability",
     "account_few": "{{count}} account",
     "statusNeedsSignIn": "needs signing in again",
-    "statusCouldNotReach": "could not be reached"
+    "statusCouldNotReach": "could not be reached",
+    "capability": "{{count}} capabilities"
   },
   "detail": {
     "back": "Back to Apps",
@@ -146,7 +147,9 @@
     "disconnectTitle": "Disconnect {{name}}?",
     "thisAccount": "this account",
     "connectedJustNow": "Connected just now",
-    "connectedOn": "Connected on {{date}}"
+    "connectedOn": "Connected on {{date}}",
+    "noProjectsYet": "No projects yet.",
+    "emptyCapabilityList": "Nothing to list yet. Once this app is connected, everything it can do shows up here."
   },
   "connect": {
     "reviewTitle": "Review connection to {{name}}",
@@ -198,7 +201,8 @@
     "readyToUse": "{{name}} is connected and ready to use.",
     "keyRequired": "{{name}} needs an API key to finish connecting.",
     "scopeNamedProject": "A separate connection for {{scope}}. Only agents working in this project can use it after access is granted.",
-    "scopeNamedChannel": "A separate connection for {{scope}}. Only agents working in this channel can use it after access is granted."
+    "scopeNamedChannel": "A separate connection for {{scope}}. Only agents working in this channel can use it after access is granted.",
+    "done": "Done"
   },
   "custom": {
     "enterAddress": "Enter the app address.",

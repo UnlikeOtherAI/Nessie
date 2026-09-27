@@ -16,7 +16,8 @@
     "search": "Cerca",
     "main": "Navigazione principale",
     "title": "Navigazione",
-    "open": "Apri navigazione"
+    "open": "Apri navigazione",
+    "skipToContent": "Vai al contenuto"
   },
   "focus": {
     "turnOff": "Disattiva la modalità concentrazione",

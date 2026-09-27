@@ -203,5 +203,9 @@
   },
   "ownerAccessRequired": "Accès propriétaire requis",
   "superAdminAccessRequired": "Accès super-administrateur de l’instance requis",
-  "required": "Obligatoire"
+  "required": "Obligatoire",
+  "textPreview": {
+    "unavailable": "Aperçu indisponible.",
+    "loading": "Chargement de l’aperçu…"
+  }
 }

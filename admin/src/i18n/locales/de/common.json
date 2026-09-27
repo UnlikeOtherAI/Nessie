@@ -203,5 +203,9 @@
   },
   "ownerAccessRequired": "Zugriff als Eigentümer erforderlich",
   "superAdminAccessRequired": "Zugriff als Instanz-Superadmin erforderlich",
-  "required": "Erforderlich"
+  "required": "Erforderlich",
+  "textPreview": {
+    "unavailable": "Vorschau nicht verfügbar.",
+    "loading": "Vorschau wird geladen…"
+  }
 }

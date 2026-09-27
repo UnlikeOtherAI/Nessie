@@ -203,5 +203,9 @@
   },
   "ownerAccessRequired": "Se requiere acceso de propietario",
   "superAdminAccessRequired": "Se requiere acceso de superadministrador de la instancia",
-  "required": "Obligatorio"
+  "required": "Obligatorio",
+  "textPreview": {
+    "unavailable": "Vista previa no disponible.",
+    "loading": "Cargando vista previa…"
+  }
 }

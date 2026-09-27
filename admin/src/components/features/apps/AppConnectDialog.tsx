@@ -255,7 +255,7 @@ export const AppConnectDialog = ({
                   onClick={handleClose}
                   type="button"
                 >
-                  Done
+                  {appText('connect.done')}
                 </button>
               </div>
             ) : null}

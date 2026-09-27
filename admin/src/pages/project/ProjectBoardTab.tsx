@@ -97,7 +97,10 @@ export const ProjectBoardTab = ({ board, onOpenTask, projectId }: ProjectBoardTa
           </span>
           {activeIteration.goal ? <span>· {activeIteration.goal}</span> : null}
           <span>
-            · {activeIteration.pointsDone}/{activeIteration.pointsTotal} pts
+            · {t('board.pointsProgress', {
+              done: activeIteration.pointsDone,
+              total: activeIteration.pointsTotal,
+            })}
           </span>
         </div>
       ) : null}

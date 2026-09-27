@@ -96,7 +96,8 @@
     "capability_few": "{{count}} funkce",
     "account_few": "{{count}} účet",
     "statusNeedsSignIn": "je nutné se znovu přihlásit",
-    "statusCouldNotReach": "se nepodařilo kontaktovat"
+    "statusCouldNotReach": "se nepodařilo kontaktovat",
+    "capability": "{{count}} funkcí"
   },
   "detail": {
     "back": "Zpět na aplikace",
@@ -146,7 +147,9 @@
     "disconnectTitle": "Odpojit {{name}}?",
     "thisAccount": "tento účet",
     "connectedJustNow": "Právě připojeno",
-    "connectedOn": "Připojeno {{date}}"
+    "connectedOn": "Připojeno {{date}}",
+    "noProjectsYet": "Zatím žádné projekty.",
+    "emptyCapabilityList": "Zatím není co zobrazit. Po připojení aplikace se zde zobrazí vše, co umí."
   },
   "connect": {
     "reviewTitle": "Zkontrolovat připojení k {{name}}",
@@ -198,7 +201,8 @@
     "readyToUse": "{{name}} je připojeno a připraveno k použití.",
     "keyRequired": "K dokončení připojení {{name}} je nutný klíč API.",
     "scopeNamedProject": "Samostatné připojení pro {{scope}}. Po udělení přístupu jej mohou používat jen agenti pracující v projektu.",
-    "scopeNamedChannel": "Samostatné připojení pro {{scope}}. Po udělení přístupu jej mohou používat jen agenti pracující v kanálu."
+    "scopeNamedChannel": "Samostatné připojení pro {{scope}}. Po udělení přístupu jej mohou používat jen agenti pracující v kanálu.",
+    "done": "Hotovo"
   },
   "custom": {
     "enterAddress": "Zadejte adresu aplikace.",

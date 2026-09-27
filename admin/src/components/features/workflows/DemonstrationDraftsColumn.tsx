@@ -61,7 +61,7 @@ export const DemonstrationDraftsColumn = ({
                       onClick={() => onReview(workflowTemplateId)}
                       type="button"
                     >
-                      Review draft
+                      {t('reviewDraft')}
                     </button>
                   ) : demonstration.status === 'captured' && !demonstration.generalizationError ? (
                     <button
@@ -70,7 +70,7 @@ export const DemonstrationDraftsColumn = ({
                       onClick={() => void generalizeDemonstration.mutate(demonstration.id)}
                       type="button"
                     >
-                      Generalise → draft Workflow
+                      {t('generaliseDraft')}
                     </button>
                   ) : null
                 }

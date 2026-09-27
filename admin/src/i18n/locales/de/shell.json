@@ -16,7 +16,8 @@
     "search": "Suchen",
     "main": "Hauptnavigation",
     "title": "Navigation",
-    "open": "Navigation öffnen"
+    "open": "Navigation öffnen",
+    "skipToContent": "Zum Inhalt springen"
   },
   "focus": {
     "turnOff": "Fokusmodus ausschalten",

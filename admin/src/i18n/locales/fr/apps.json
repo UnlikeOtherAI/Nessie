@@ -96,7 +96,8 @@
     "capability_few": "{{count}} fonctionnalités",
     "account_few": "{{count}} comptes",
     "statusNeedsSignIn": "doit se reconnecter",
-    "statusCouldNotReach": "n’a pas pu être contacté"
+    "statusCouldNotReach": "n’a pas pu être contacté",
+    "capability": "{{count}} fonctionnalités"
   },
   "detail": {
     "back": "Retour aux applications",
@@ -146,7 +147,9 @@
     "disconnectTitle": "Déconnecter {{name}} ?",
     "thisAccount": "ce compte",
     "connectedJustNow": "Connecté à l’instant",
-    "connectedOn": "Connecté le {{date}}"
+    "connectedOn": "Connecté le {{date}}",
+    "noProjectsYet": "Aucun projet pour le moment.",
+    "emptyCapabilityList": "Rien à afficher pour le moment. Une fois cette application connectée, toutes ses fonctionnalités apparaîtront ici."
   },
   "connect": {
     "reviewTitle": "Vérifier la connexion à {{name}}",
@@ -198,7 +201,8 @@
     "readyToUse": "{{name}} est connecté et prêt à être utilisé.",
     "keyRequired": "Une clé API est nécessaire pour terminer la connexion à {{name}}.",
     "scopeNamedProject": "Connexion distincte pour {{scope}}. Après autorisation, seuls les agents travaillant dans ce projet peuvent l’utiliser.",
-    "scopeNamedChannel": "Connexion distincte pour {{scope}}. Après autorisation, seuls les agents travaillant dans ce canal peuvent l’utiliser."
+    "scopeNamedChannel": "Connexion distincte pour {{scope}}. Après autorisation, seuls les agents travaillant dans ce canal peuvent l’utiliser.",
+    "done": "Terminé"
   },
   "custom": {
     "enterAddress": "Saisissez l’adresse de l’application.",

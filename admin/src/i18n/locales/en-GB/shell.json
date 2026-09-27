@@ -16,7 +16,8 @@
     "search": "Search",
     "main": "Main navigation",
     "title": "Navigation",
-    "open": "Open navigation"
+    "open": "Open navigation",
+    "skipToContent": "Skip to content"
   },
   "focus": {
     "turnOff": "Turn off focus mode",

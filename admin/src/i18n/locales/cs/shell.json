@@ -16,7 +16,8 @@
     "search": "Hledat",
     "main": "Hlavní navigace",
     "title": "Navigace",
-    "open": "Otevřít navigaci"
+    "open": "Otevřít navigaci",
+    "skipToContent": "Přejít na obsah"
   },
   "focus": {
     "turnOff": "Vypnout režim soustředění",
