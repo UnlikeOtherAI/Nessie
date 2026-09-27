@@ -4,7 +4,7 @@ import {
   BROWSER_DOWNLOAD_TOOL_ID,
   BROWSER_OBSERVE_TOOL_ID,
   BROWSER_OPEN_TOOL_ID,
-  isExplicitToolGranted,
+  agentHoldsExplicitBuiltin,
   TERMINAL_RUN_STATUSES,
 } from '@nessie/runtime'
 import type { BrowserViewport } from '@nessie/schemas'
@@ -85,7 +85,13 @@ export type PersonalBrowser = {
 }
 
 type LoadedGrant = {
-  agent: { ownerUserId: string | null; systemManaged: boolean; toolPolicy: unknown; visibility: 'private' | 'team' }
+  agent: {
+    agentKind: string
+    ownerUserId: string | null
+    systemManaged: boolean
+    toolPolicy: unknown
+    visibility: 'private' | 'team'
+  }
   agentId: string
   expiresAt: Date
   id: string
@@ -112,7 +118,9 @@ const loadGrant = async (prisma: GrantDatabase, where: Record<string, unknown>):
   prisma.browserPersonalAccessGrant.findFirst({
     where,
     select: {
-      agent: { select: { ownerUserId: true, systemManaged: true, toolPolicy: true, visibility: true } },
+      agent: {
+        select: { agentKind: true, ownerUserId: true, systemManaged: true, toolPolicy: true, visibility: true },
+      },
       agentId: true,
       expiresAt: true,
       id: true,
@@ -154,9 +162,9 @@ const assertPrivateHome = async (prisma: GrantDatabase, grant: LoadedGrant): Pro
   }
 }
 
-const assertGrantedTools = (policy: unknown, toolId?: string): void => {
+const assertGrantedTools = (agent: LoadedGrant['agent'], toolId?: string): void => {
   const ids = toolId ? [BROWSER_OPEN_TOOL_ID, toolId] : PERSONAL_BROWSER_TOOL_IDS
-  if (!ids.every((id) => isExplicitToolGranted(policy, id))) {
+  if (!ids.every((id) => agentHoldsExplicitBuiltin(agent, id))) {
     throw new CloudBrowserError(CLOUD_BROWSER_ERROR_CODES.NO_CONNECTION, 'Browser access is no longer enabled for this agent.')
   }
 }
@@ -191,7 +199,7 @@ export const activatePersonalBrowserAccessGrant = async (
     throw new CloudBrowserError(CLOUD_BROWSER_ERROR_CODES.EXPIRED, 'This private browser grant is no longer available.')
   }
   await assertPrivateHome(deps.prisma, grant)
-  assertGrantedTools(grant.agent.toolPolicy, BROWSER_OPEN_TOOL_ID)
+  assertGrantedTools(grant.agent, BROWSER_OPEN_TOOL_ID)
   if (grant.status === 'active') {
     const session = grant.sessionId
       ? await deps.prisma.cloudBrowserSession.findFirst({
@@ -286,7 +294,7 @@ export const adoptPersonalBrowserAccessGrant = async (
   })
   if (!successor) return null
   await assertPrivateHome(tx, grant)
-  assertGrantedTools(grant.agent.toolPolicy, BROWSER_OPEN_TOOL_ID)
+  assertGrantedTools(grant.agent, BROWSER_OPEN_TOOL_ID)
   if (!grant.sessionId) return null
   const adopted = await tx.cloudBrowserSession.updateMany({
     where: { id: grant.sessionId, runId: null, status: 'active', expiresAt: { gt: new Date() } },
@@ -394,7 +402,7 @@ export const validatePersonalBrowserAccess = async (
   if (current?.status !== 'active') {
     throw new CloudBrowserError(CLOUD_BROWSER_ERROR_CODES.NO_SESSION, 'The private browser grant is no longer valid.')
   }
-  assertGrantedTools(grant.agent.toolPolicy, input.toolId)
+  assertGrantedTools(grant.agent, input.toolId)
   return { origins: normalizePersonalBrowserOrigins(grant.origins), userId: grant.userId }
 }
 

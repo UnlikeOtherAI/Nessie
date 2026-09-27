@@ -7,6 +7,7 @@ import type {
   ToolRegistryTransport,
 } from '@nessie/schemas'
 import { buildAgentVisibilityWhere } from '@nessie/db'
+import { PERSONAL_ASSISTANT_BUILTIN_TOOL_IDS } from '@nessie/runtime'
 import { suspendStandingPoliciesForAgentChangeInTransaction } from '@nessie/executor-manage'
 
 import {
@@ -83,6 +84,12 @@ export type ToolRegistryRow = {
   managedProductSlug: string | null
   policyKey: string
   requiresExplicitGrant: boolean
+  /**
+   * A builtin the Personal Assistant holds whatever its policy says
+   * (`PERSONAL_ASSISTANT_BUILTIN_TOOL_IDS`), so an explicit tool's per-agent
+   * list shows its row on and not switchable.
+   */
+  heldByPersonalAssistant: boolean
   createdAt: Date
   updatedAt: Date
 }
@@ -151,6 +158,7 @@ const toToolRegistryRow = (row: NonNullable<PrismaToolRegistryRow>): ToolRegistr
   managedProductSlug: resolveManagedProductSlug(row),
   policyKey: registryEntryPolicyKey(row),
   requiresExplicitGrant: registryEntryRequiresExplicitPolicy(row),
+  heldByPersonalAssistant: row.builtin && PERSONAL_ASSISTANT_BUILTIN_TOOL_IDS.has(row.toolId),
   createdAt: row.createdAt,
   updatedAt: row.updatedAt,
 })

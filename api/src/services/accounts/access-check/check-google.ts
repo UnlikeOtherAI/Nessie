@@ -79,7 +79,7 @@ export const checkGoogle = async (
   steps.push(pass('agent', 'Agent allowed', 'requester_rule',
     `Any agent you talk to may use your Google account in your own conversations, ${agent.name} included.`))
 
-  steps.push(googleToolsState(agent.toolPolicy) === 'on'
+  steps.push(googleToolsState(agent) === 'on'
     ? pass('tools', 'Agent’s own tools', 'google_tools_on', `${agent.name}’s Google tools are on.`)
     : fail('tools', 'Agent’s own tools', 'google_tools_off', `${agent.name}’s Google tools are off.`,
       viewer.isOwner

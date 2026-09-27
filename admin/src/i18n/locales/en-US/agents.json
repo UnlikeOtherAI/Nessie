@@ -156,6 +156,8 @@
     "active": "active",
     "explicitAccessHelp": "Project and cloud-browser access are granted explicitly here. Connected apps are managed on Apps.",
     "protectedAccessOwnerOnly": "Only organization owners can change cloud-browser and other protected tool grants.",
+    "personalAssistantAllTools": "The Personal Assistant always has every built-in tool, including tools added later, so there is nothing to switch on.",
+    "personalAssistantAllToolsExceptTodos": "The Personal Assistant always has every built-in tool, including tools added later, except to-dos: an agent keeps one to-do list, and everyone's Personal Assistant is the same agent.",
     "protectedToolsLoading": "Protected tools are still loading. Wait for the catalog, then save again.",
     "missingRegistryEntry": "Protected tool {{tool}} is missing its registry entry.",
     "saveFailed": "Could not save tool access.",

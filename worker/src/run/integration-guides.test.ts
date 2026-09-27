@@ -41,9 +41,11 @@ test('setup discovery returns only one guide and only tools in this run, without
 })
 
 test('guide discovery and schema lookup cannot expose a denied integration tool or revive raw credential capture', () => {
-  const enabled = new Set(BUILTIN_TOOL_DEFINITIONS.map((tool) => tool.id))
-  const policy = { email_account_connect: false, card_post: false }
-  const view = resolveAgentTools(enabled, BUILTIN_TOOL_DEFINITIONS, policy, null, 'personal_assistant')
+  // The Personal Assistant's policy removes nothing, so the tool is one the
+  // organisation switched off in its registry — the bound that still holds.
+  const enabled = new Set(BUILTIN_TOOL_DEFINITIONS.map((tool) => tool.id)
+    .filter((id) => id !== 'email_account_connect' && id !== 'card_post'))
+  const view = resolveAgentTools(enabled, BUILTIN_TOOL_DEFINITIONS, null, null, 'personal_assistant')
   const definitions = BUILTIN_TOOL_DEFINITIONS.filter((tool) => view.allowedIds.has(tool.id))
   const guide = JSON.parse(executeToolSpec({ integration: 'email' }, definitions, view.descriptors).output)
   assert.ok(!guide.integration.availableTools.includes('email_account_connect'))

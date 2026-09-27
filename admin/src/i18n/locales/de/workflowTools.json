@@ -67,6 +67,7 @@
     "revokeError": "Freigabe konnte nicht widerrufen werden",
     "createError": "Freigabe konnte nicht erteilt werden",
     "managedTitle": "Durch eine aktive Deep-Water-Freigabe verwaltet. Widerrufe zuerst die abhängigen Recherche-Tools.",
+    "personalAssistantAlwaysHeld": "Der Persönliche Assistent hat immer alle integrierten Tools.",
     "noEditableAgents": "Noch keine bearbeitbaren Agenten.",
     "noAgents": "Noch keine Agenten — erstelle einen, um dieses Tool freizugeben.",
     "explicitCount": "Für {{granted}} von {{total}} Agenten ausdrücklich freigegeben",
