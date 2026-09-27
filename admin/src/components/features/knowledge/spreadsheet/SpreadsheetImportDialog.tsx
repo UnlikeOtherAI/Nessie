@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { KNOWLEDGE_ICONS, KnowledgeGlyph } from '../knowledge-icons'
+import { useTranslation } from 'react-i18next'
 import { firstFileOnly, useFileDrop } from '../../../../hooks/useFileDrop'
 import { Dialog } from '../../../shared/Dialog'
 import { Notice } from '../../../primitives/Notice'
@@ -49,6 +50,7 @@ export const SpreadsheetImportDialog = ({
   uploading: boolean
   warnings?: SpreadsheetImportWarning[]
 }) => {
+  const { t } = useTranslation('spreadsheet')
   const inputRef = useRef<HTMLInputElement>(null)
   const [pickedName, setPickedName] = useState<string | null>(null)
 
@@ -61,11 +63,11 @@ export const SpreadsheetImportDialog = ({
 
   return (
     <Dialog
-      description="An .xlsx, .csv or .tsv file becomes a spreadsheet document here."
+      description={t('importDescription')}
       dismissDisabled={uploading}
       onClose={onClose}
       open
-      title="Import spreadsheet"
+      title={t('importSpreadsheet')}
     >
       <div className="grid gap-3" data-testid="spreadsheet-import-dialog">
         {done ? null : (
@@ -86,7 +88,7 @@ export const SpreadsheetImportDialog = ({
             {uploading ? (
               <>
                 <span className="text-sm font-medium text-[color:var(--tx)]">
-                  Importing… {progressPct}%
+                  {t('importingProgress', { progressPct })}
                 </span>
                 <div className="h-1.5 w-full overflow-hidden rounded-full bg-[color:var(--overlay)]">
                   <div
@@ -98,7 +100,7 @@ export const SpreadsheetImportDialog = ({
             ) : (
               <>
                 <span className="text-sm font-medium text-[color:var(--tx)]">
-                  Drop a spreadsheet here, or tap to choose
+                  {t('dropOrChooseSpreadsheet')}
                 </span>
                 {pickedName ? (
                   <span className="max-w-full truncate text-xs text-[color:var(--tx3)]">
@@ -126,7 +128,7 @@ export const SpreadsheetImportDialog = ({
 
         {warnings && warnings.length > 0 ? (
           <Notice data-testid="spreadsheet-import-warnings" size="sm" tone="warning">
-            <p className="font-semibold">Imported, with some things this version cannot carry:</p>
+            <p className="font-semibold">{t('importWarningsHeading')}</p>
             <ul className="mt-1 list-disc pl-4">
               {warnings.map((warning) => (
                 <li key={`${warning.kind}:${warning.detail}`}>{warning.detail}</li>
@@ -135,20 +137,20 @@ export const SpreadsheetImportDialog = ({
           </Notice>
         ) : null}
         {warnings && warnings.length === 0 ? (
-          <Notice size="sm" tone="success">Imported with nothing dropped.</Notice>
+          <Notice size="sm" tone="success">{t('importNoWarnings')}</Notice>
         ) : null}
 
         {done ? (
           <div className="flex justify-end gap-2">
             <button className="admin-button admin-button-secondary" onClick={onClose} type="button">
-              Close
+              {t('close')}
             </button>
             {importing ? (
               <span
                 className="self-center text-xs text-[color:var(--tx3)]"
                 data-testid="spreadsheet-import-reading"
               >
-                Still reading the file…
+                {t('stillReadingFile')}
               </span>
             ) : null}
             {onOpenImported ? (
@@ -158,7 +160,7 @@ export const SpreadsheetImportDialog = ({
                 onClick={onOpenImported}
                 type="button"
               >
-                Open spreadsheet
+                {t('openSpreadsheet')}
               </button>
             ) : null}
           </div>

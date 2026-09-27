@@ -1,0 +1,352 @@
+{
+  "common": {
+    "close": "Schließen",
+    "tryAgain": "Erneut versuchen",
+    "research": "Recherche",
+    "newResearch": "Neue Recherche",
+    "loading": "Recherche wird geladen …",
+    "loadFailed": "Deine Recherche konnte nicht geladen werden.",
+    "noResearch": "Noch keine Recherche",
+    "noResearchBody": "Hier erscheinen Recherchen, die du hier oder in einer Unterhaltung startest, sowie Recherchen, die ein Agent für dich startet.",
+    "signInAgain": "Erneut anmelden",
+    "sending": "Wird gesendet …",
+    "send": "Senden",
+    "starting": "Wird gestartet …",
+    "you": "Du",
+    "undo": "Rückgängig",
+    "ok": "OK",
+    "done": "Fertig"
+  },
+  "list": {
+    "startedByAgent": "Von einem Agenten gestartet",
+    "nothingFirstPage": "Auf dieser Seite gibt es nichts zu sehen. Ältere Recherchen findest du möglicherweise weiter hinten — wähle „Weiter“.",
+    "nothingOlder": "Es gibt keine älteren Recherchen. Wähle „Zurück“, um zurückzugehen."
+  },
+  "status": {
+    "cancelled": "Abgebrochen",
+    "finished": "Abgeschlossen",
+    "drafting": "Brief abstimmen",
+    "failed": "Nicht abgeschlossen",
+    "researching": "Recherche läuft",
+    "starting": "Wird gestartet",
+    "agentAgreeing": "Ein Agent stimmt das Briefing mit DeepWater ab.",
+    "youAgreeing": "Du stimmst das Briefing mit DeepWater ab.",
+    "briefAgreeing": "Das Briefing wird mit DeepWater abgestimmt.",
+    "readiness": {
+      "teamOffTitle": "DeepWater ist ausgeschaltet",
+      "teamOffOwner": "DeepWater ist für dieses Team ausgeschaltet. Schalte es ein, um Recherchen aus beliebigen Unterhaltungen zu starten.",
+      "teamOffMember": "DeepWater ist für dieses Team ausgeschaltet. Bitte eine Teameigentümerin oder einen Teameigentümer, es einzuschalten.",
+      "teamOffReason": "für dieses Team ausgeschaltet",
+      "updateTitle": "DeepWater muss aktualisiert werden",
+      "updateOwner": "DeepWater muss für dieses Team aktualisiert werden, bevor eine Recherche starten kann. Das dauert nur kurz.",
+      "updateMember": "DeepWater muss für dieses Team aktualisiert werden. Bitte eine Teameigentümerin oder einen Teameigentümer um die Aktualisierung.",
+      "updateReason": "für dieses Team aktualisiert werden muss",
+      "accountNotLinkedTitle": "Melde dich an, um DeepWater zu nutzen",
+      "accountNotLinkedMessage": "Dein Anmeldekonto ist nicht mit dem Organisationskonto dieses Teams verknüpft. Melde dich erneut mit deinem Organisationskonto an, um eine Recherche zu starten.",
+      "accountNotLinkedReason": "melde dich erneut an, um es zu nutzen",
+      "unavailableTitle": "DeepWater ist nicht verfügbar",
+      "unavailableMessage": "DeepWater ist für dieses Team gerade nicht erreichbar. Versuche es in Kürze erneut.",
+      "unavailableReason": "gerade nicht verfügbar",
+      "unreadTitle": "Der Status von DeepWater konnte nicht geladen werden",
+      "unreadMessage": "Es konnte gerade nicht geprüft werden, ob DeepWater für dieses Team recherchieren kann."
+    },
+    "buttonTitle": "Mit DeepWater recherchieren",
+    "buttonTitleReason": "Mit DeepWater recherchieren – {{reason}}",
+    "teamOn": "DeepWater ist für dieses Team eingeschaltet. Alle, die in einer Unterhaltung schreiben dürfen, können über die Schaltfläche „Recherche“ eine Recherche starten. Agenten, denen du Zugriff gibst, können für dich recherchieren.",
+    "notLinkedPrefix": "DeepWater ist für dieses Team eingeschaltet. {{message}}",
+    "readyReason": "bereit ist",
+    "researchButtonReason": "Mit DeepWater recherchieren – {{reason}}"
+  },
+  "brief": {
+    "continue": "Brief fortsetzen",
+    "view": "Brief ansehen",
+    "addPillar": "Füge mindestens einen Schwerpunkt hinzu.",
+    "maxPillars": "Ein Brief kann höchstens {{count}} Schwerpunkte enthalten.",
+    "pillarLength": "Jeder Schwerpunkt muss kürzer als {{count}} Zeichen sein.",
+    "changed": "Das Briefing wurde kurz vor dem Senden geändert. Prüfe es und versuche es erneut.",
+    "notEditable": "Dieses Briefing kann nicht mehr geändert werden.",
+    "threadForbidden": "Du kannst in dieser Unterhaltung keine Beiträge schreiben und deshalb dort keine Recherche starten.",
+    "teamMismatch": "Diese Unterhaltung gehört zu einem anderen Team. Wechsle zu diesem Team, um hier eine Recherche zu starten.",
+    "notAvailable": "Du hast keinen Zugriff mehr auf diese Recherche.",
+    "cannotCancel": "Diese Recherche kann jetzt nicht abgebrochen werden.",
+    "noRetry": "Diese Recherche muss nicht mehr wiederholt werden.",
+    "secret": "Das sieht nach einem Passwort oder Schlüssel aus. Entferne es und sende die Nachricht erneut.",
+    "noAnswer": "Nessie hat nicht geantwortet. Prüfe deine Verbindung und versuche es erneut.",
+    "busyCancel": "DeepWater öffnet dieses Briefing noch. Es kann daher noch nicht gestoppt werden. Versuche es in ein paar Minuten erneut.",
+    "busy": "DeepWater ist gerade beschäftigt. Versuche es gleich noch einmal.",
+    "busyReply": "DeepWater verarbeitet noch die letzte Änderung am Briefing. Versuche es erneut, sobald eine Antwort vorliegt.",
+    "incomplete": "Füge mindestens einen Schwerpunkt hinzu, bevor du die Recherche startest.",
+    "notReady": "DeepWater ist gerade nicht für dein Team verfügbar.",
+    "threadMissing": "Diese Unterhaltung ist nicht mehr verfügbar.",
+    "unreadableAnswer": "Nessie hat die Anfrage angenommen, aber die Antwort konnte nicht gelesen werden. Hier siehst du den aktuellen Stand.",
+    "tryAgain": "Nessie konnte das gerade nicht erledigen. Versuche es erneut.",
+    "couldNotDo": "Das konnte nicht erledigt werden. Versuche es erneut.",
+    "newNoAnswer": "Nessie hat nicht geantwortet. Prüfe deine Verbindung und wähle erneut „Mit DeepWater planen“ — falls dein Briefing bereits geöffnet wurde, wird dasselbe wieder geöffnet.",
+    "newUnreadable": "Nessie hat das Briefing geöffnet, aber die Antwort konnte nicht gelesen werden. Wähle erneut „Mit DeepWater planen“, um es zu öffnen.",
+    "pillars": "Schwerpunkte",
+    "questionsFromPlanner": "Fragen des Planers",
+    "pillarsTitle": "Schwerpunkte",
+    "pillarChapter": "Jeder Schwerpunkt wird zu einem Kapitel.",
+    "noPillars": "Noch keine Schwerpunkte.",
+    "pillarNumber": "Schwerpunkt {{number}}",
+    "movePillarUp": "Schwerpunkt {{number}} nach oben verschieben",
+    "movePillarDown": "Schwerpunkt {{number}} nach unten verschieben",
+    "removePillar": "Schwerpunkt {{number}} entfernen",
+    "addPillarButton": "Schwerpunkt hinzufügen"
+  },
+  "errors": {
+    "pendingAction": {
+      "briefLimit": "Du hast zu viele offene Recherchebriefings. Starte oder brich eines ab und versuche es erneut.",
+      "messageLimit": "Dieses Briefing hat sein Nachrichtenlimit erreicht. Starte die Recherche oder öffne ein neues Briefing.",
+      "budgetExceeded": "Deiner Organisation fehlen die Guthabenpunkte für diese Recherche.",
+      "forbidden": "Diese Aktion ist für dieses Recherchebriefing nicht erlaubt.",
+      "identityRequired": "Melde dich erneut an, um mit diesem Briefing fortzufahren.",
+      "rejected": "DeepWater konnte diese Anfrage nicht annehmen.",
+      "unavailable": "DeepWater ist nicht erreichbar. Versuche es gleich noch einmal."
+    },
+    "cancelFailure": {
+      "unavailable": "DeepWater war nicht erreichbar. Die Recherche wurde nicht abgebrochen. Versuche es in einigen Minuten erneut.",
+      "identityRequired": "Deine Anmeldung konnte nicht bestätigt werden. Die Recherche wurde nicht abgebrochen. Melde dich erneut an und versuche es noch einmal.",
+      "notReady": "DeepWater ist für dieses Team derzeit nicht bereit. Die Recherche wurde nicht abgebrochen.",
+      "forbidden": "DeepWater hat den Abbruch abgelehnt. Die Recherche ist noch offen.",
+      "other": "DeepWater konnte diese Recherche nicht abbrechen. Sie ist noch offen. Versuche es erneut."
+    },
+    "connection": "Prüfe deine Verbindung und versuche es erneut.",
+    "notChanged": "Dieses Briefing wurde geändert. Prüfe es und versuche es erneut."
+  },
+  "team": {
+    "control": {
+      "turnOff": "DeepWater ausschalten",
+      "turnOn": "DeepWater einschalten",
+      "update": "DeepWater aktualisieren"
+    },
+    "notAnswer": "Nessie hat nicht geantwortet. Prüfe deine Verbindung und versuche es erneut.",
+    "openResearch": "Für dieses Team läuft noch eine Recherche. Sie muss beendet oder in ihrer Unterhaltung abgebrochen werden, bevor DeepWater geändert werden kann.",
+    "notConfigured": "DeepWater ist auf diesem Nessie-Server noch nicht eingerichtet und kann daher nicht eingeschaltet werden. Die zuständige Person kann die Einrichtung abschließen.",
+    "ownerOnly": "Nur die Teameigentümerin oder der Teameigentümer kann DeepWater für dieses Team ändern.",
+    "changeFailed": "DeepWater konnte gerade nicht geändert werden. Versuche es erneut.",
+    "turnOffTitle": "DeepWater für dieses Team ausschalten?",
+    "turningOff": "Wird ausgeschaltet …",
+    "working": "Wird verarbeitet …",
+    "cancel": "Diese Recherche abbrechen",
+    "cancelAgain": "Erneut abbrechen",
+    "cancelling": "Wird abgebrochen …",
+    "cancelRequested": "Der Abbruch der von {{who}} gestarteten Recherche wurde angefordert. DeepWater bleibt unverändert, bis sie beendet ist. Versuche es danach erneut.",
+    "turnOffBody": "Agenten verlieren ihre Recherchetools, und niemand im Team kann Recherchen starten, bis DeepWater wieder eingeschaltet ist. Abgeschlossene Recherchen bleiben in Documents.",
+    "anAgent": "ein Agent",
+    "someone": "jemand aus diesem Team",
+    "openStatus": {
+      "drafting": "dessen Briefing abgestimmt wird",
+      "needsSetup": "wartet auf Wiederherstellung",
+      "queued": "wartet auf den Start",
+      "running": "recherchiert wird",
+      "open": "noch läuft"
+    },
+    "openCanCancel": "Eine von {{who}} gestartete Recherche {{where}}. DeepWater bleibt unverändert, bis sie beendet ist – brich sie hier ab oder warte auf den Abschluss und versuche es erneut.",
+    "openCannotCancel": "Eine von {{who}} gestartete Recherche {{where}}. DeepWater bleibt unverändert, bis sie beendet ist – versuche es danach erneut.",
+    "openCancelRequested": "Der Abbruch der von {{who}} gestarteten Recherche wurde angefordert. DeepWater bleibt unverändert, bis sie beendet ist – versuche es danach erneut.",
+    "openCancelFailed": "Die von {{who}} gestartete Recherche wurde nicht abgebrochen: Sie {{where}}. DeepWater bleibt bis zu ihrem Ende unverändert – brich sie erneut ab oder warte und versuche es dann wieder.",
+    "openCancelUnconfirmed": "Der Abbruch der von {{who}} gestarteten Recherche wurde angefordert, sie läuft aber noch – der Abbruch ist möglicherweise nicht angekommen. Brich sie erneut ab oder warte, bis sie beendet ist.",
+    "openStopped": "Die von {{who}} gestartete Recherche wurde beendet. Du kannst es jetzt erneut versuchen."
+  },
+  "run": {
+    "defaultName": "DeepWater-Recherche",
+    "notVisible": "Eine Recherche, die du nicht sehen kannst.",
+    "loadFailed": "Diese Recherche konnte nicht geladen werden.",
+    "label": "DeepWater-Recherche"
+  },
+  "report": {
+    "full": "vollständiger Bericht",
+    "summary": "Zusammenfassung der Recherche",
+    "report": "Bericht",
+    "downloadSummary": "Zusammenfassung herunterladen (.md)",
+    "download": "Bericht herunterladen (.md)",
+    "summaryNote": "Zusammenfassung der Recherche (der vollständige Bericht konnte nicht erstellt werden)"
+  },
+  "sources": {
+    "count_one": "{{count}} Quelle",
+    "count_few": "{{count}} Quellen",
+    "count_other": "{{count}} Quellen",
+    "found_one": "{{count}} Quelle gefunden",
+    "found_few": "{{count}} Quellen gefunden",
+    "found_other": "{{count}} Quellen gefunden"
+  },
+  "delivery": {
+    "requester": {
+      "destination": "Die Seite in Documents wurde vor dem Speichern des Ergebnisses gelöscht oder geändert. Mit erneutem Import wird sie wiederhergestellt.",
+      "unavailable": "DeepWater konnte den Bericht gerade nicht übergeben. Versuche den Import erneut.",
+      "identityChanged": "Deine Anmeldung hat sich geändert, seit diese Recherche angefordert wurde. Melde dich erneut an und wähle „Erneut versuchen“."
+    },
+    "reportExpired": "Der Bericht kann nicht mehr importiert werden.",
+    "reportUnreadable": "Der Bericht konnte nicht gelesen werden.",
+    "others": {
+      "destination": "Das Ergebnis konnte noch nicht in Documents gespeichert werden. Die Person, die es angefordert hat, kann es erneut versuchen.",
+      "identityChanged": "Diese Recherche wartet darauf, dass sich die anfragende Person erneut anmeldet."
+    },
+    "retry": "Erneut versuchen",
+    "retryImport": "Import erneut versuchen"
+  },
+  "progress": {
+    "planning": "Planung",
+    "readingSources": "Quellen lesen",
+    "summarising": "Zusammenfassung",
+    "checking": "Prüfung",
+    "writingReport": "Bericht verfassen",
+    "step": "Schritt {{step}} von {{total}}: {{phase}}",
+    "runningFor": "Läuft seit {{time}}",
+    "percentDone": "{{percent}} % dieses Schritts abgeschlossen"
+  },
+  "settings": {
+    "chapterDepth": "Kapiteldetail",
+    "depth": "Rechercheumfang",
+    "languages": "Quellsprachen",
+    "outputLanguage": "Berichtssprache",
+    "recency": "Zeitraum der Quellen",
+    "searchQuality": "Quellensuche",
+    "writingStyle": "Schreibstil",
+    "anyLanguage": "Beliebige Sprache",
+    "complexity": {
+      "high": "Hoch",
+      "low": "Niedrig",
+      "medium": "Mittel",
+      "very_high": "Sehr hoch"
+    },
+    "title": "Einstellungen",
+    "yourChoice": "Deine Auswahl",
+    "deepWaterChooses": "DeepWater entscheidet",
+    "notSent": "Noch nicht gesendet",
+    "letDeepWaterChoose": "DeepWater entscheiden lassen",
+    "removeLanguage": "{{language}} entfernen",
+    "addSourceLanguage": "Quellsprache hinzufügen",
+    "addLanguage": "Sprache hinzufügen …",
+    "depthOptions": {
+      "light": {
+        "label": "Kompakt",
+        "description": "Ein schneller Überblick."
+      },
+      "standard": {
+        "label": "Standard",
+        "description": "Ein vollständiger Bericht für die meisten Entscheidungen."
+      },
+      "deep": {
+        "label": "Detailliert",
+        "description": "Breitere Recherche und mehr Überprüfungen."
+      },
+      "heavy": {
+        "label": "Umfangreich",
+        "description": "Die breiteste und gründlichste Recherche."
+      }
+    },
+    "chapterDepthOptions": {
+      "brief": "Kurz",
+      "standard": "Standard",
+      "detailed": "Detailliert",
+      "exhaustive": "Ausführlich"
+    },
+    "searchQualityOptions": {
+      "standard": "Standard",
+      "premium": "Premium – liest mehr Ergebnisse pro Suche"
+    },
+    "recencyOptions": {
+      "any": "Jederzeit",
+      "day": "Letzter Tag",
+      "week": "Letzte Woche",
+      "month": "Letzter Monat",
+      "year": "Letztes Jahr"
+    },
+    "writingStyleOptions": {
+      "standard": "Standard",
+      "scientific": "Wissenschaftlich",
+      "literary": "Literarisch",
+      "newsweekly": "Wochenrückblick",
+      "plain": "Einfach",
+      "narrative": "Erzählend",
+      "explanatory": "Erklärend",
+      "executive": "Managementstil"
+    }
+  },
+  "startBar": {
+    "publish": "Auf research.deepwater.live veröffentlichen",
+    "publishHelp": "Alle mit dem Link können den fertigen Bericht lesen.",
+    "agentPrivate": "Ein Agent hat diese Recherche gestartet. Sie bleibt daher auf Personen beschränkt, die diese Unterhaltung sehen können.",
+    "ready": "DeepWater hält dieses Briefing für bereit.",
+    "discardBrief": "Briefing verwerfen",
+    "cancelResearch": "Recherche abbrechen",
+    "discarding": "Briefing wird verworfen …",
+    "stopping": "Recherche wird beendet …",
+    "confirmDiscard": "Dieses Briefing verwerfen?",
+    "confirmStop": "Diese Recherche beenden? Sie kann nicht fortgesetzt werden.",
+    "discard": "Verwerfen",
+    "stop": "Recherche beenden",
+    "keep": "Behalten",
+    "start": "Recherche starten"
+  },
+  "conversation": {
+    "plannerFailed": "Der Rechercheplaner von DeepWater konnte nicht antworten.",
+    "plannerIntro": "{{planner}} antwortet hier mit Fragen und einem ersten Entwurf des Briefings.",
+    "sendAgain": "Erneut senden",
+    "writeAgain": "Schreibe deine Antwort unten erneut, um sie zu senden.",
+    "replyTo": "Antwort an {{planner}}",
+    "placeholder": "Beantworte die Fragen oder sage, was geändert werden soll.",
+    "sendWhenReplied": "Du kannst dies senden, sobald {{planner}} geantwortet hat.",
+    "replying": "{{planner}} antwortet…"
+  },
+  "analysis": {
+    "complexity": "Komplexität",
+    "sourceFreshness": "Aktualität der Quellen",
+    "reliability": "Voraussichtliche Zuverlässigkeit",
+    "title": "Einschätzung des Planers",
+    "sources": "Gesuchte Quellen",
+    "suggestedDepth": "Vorgeschlagener Umfang",
+    "useDepth": "{{depth}} verwenden"
+  },
+  "identity": {
+    "agentSignInChanged": "Deine Anmeldung hat sich geändert. Der Agent kann dieses Briefing daher nicht fortsetzen. Melde dich erneut an.",
+    "signInAgain": "Melde dich erneut an, um dieses Briefing fortzusetzen.",
+    "retryAfterSignIn": "Ich bin wieder angemeldet – erneut versuchen"
+  },
+  "workspace": {
+    "startAfterReply": "Du kannst starten, sobald {{planner}} geantwortet hat.",
+    "waitForChange": "Warte, bis deine letzte Änderung übernommen wurde.",
+    "startAfterAnswer": "Du kannst starten, sobald {{planner}} geantwortet hat.",
+    "changedWhileEditing": "Während du bearbeitet hast, hat DeepWater {{changed}} geändert. Deine Änderungen bleiben erhalten. Prüfe alles vor dem Senden.",
+    "agentDrafting": "Ein Agent stimmt dieses Briefing mit DeepWater ab. Falls er etwas von dir braucht, fragt er in der Unterhaltung nach."
+  },
+  "artifacts": {
+    "downloadFailed": "Die Datei konnte nicht heruntergeladen werden. Versuche es erneut.",
+    "downloadSources": "Quellen herunterladen (.csv)",
+    "copied": "Kopiert",
+    "copying": "Wird kopiert …",
+    "copyMarkdown": "Markdown kopieren",
+    "openPublic": "Auf research.deepwater.live öffnen",
+    "copyFailed": "Der Bericht konnte zum Kopieren nicht gelesen werden. Versuche es erneut.",
+    "manualCopyHelp": "Dein Browser hat Nessie das Kopieren nicht erlaubt. Der Markdown-Text ist unten markiert – kopiere ihn mit Strg+C (⌘C auf dem Mac).",
+    "reportMarkdown": "Bericht als Markdown"
+  },
+  "dialog": {
+    "description": "Stimme das Thema mit DeepWaters Rechercheplaner ab und starte anschließend die Recherche.",
+    "openConversationFirst": "Öffne zuerst eine Unterhaltung: Das Ergebnis wird in die Unterhaltung zurückgegeben, aus der die Recherche gestartet wurde.",
+    "researchNotAvailable": "Diese Recherche ist für dich nicht verfügbar. Sie gehört möglicherweise zu einer Unterhaltung, die du nicht sehen kannst.",
+    "legacyNoBrief": "Diese Recherche wurde vor der Einführung von Briefings gestartet. Deshalb gibt es kein Briefing."
+  },
+  "newBrief": {
+    "topicHelp": "Stelle die Frage, die beantwortet werden soll. DeepWaters Rechercheplaner antwortet mit Fragen und einem Plan.",
+    "topicLabel": "Was möchtest du recherchieren?",
+    "backgroundHelp": "Optional: für wen es ist, was du schon weißt oder was ausgelassen werden soll.",
+    "backgroundLabel": "Hintergrund",
+    "plan": "Mit DeepWater planen"
+  },
+  "outcome": {
+    "starting": "Recherche wird gestartet …",
+    "finishedWith": "Abgeschlossen mit {{sources}}.",
+    "summaryNote": "Zusammenfassung der Recherche (der vollständige Bericht konnte nicht erstellt werden).",
+    "truncated": "Der {{report}} war zu lang, daher fehlt das Ende.",
+    "failed": "Diese Recherche wurde nicht abgeschlossen.",
+    "cancelled": "Diese Recherche wurde abgebrochen.",
+    "retrying": "Wird erneut versucht …",
+    "openDocument": "{{report}} in Documents öffnen",
+    "startAgain": "Erneut starten",
+    "resultElsewhere": "DeepWater recherchiert. Das Ergebnis erscheint in der Unterhaltung, in der die Recherche angefragt wurde.",
+    "resultHere": "DeepWater recherchiert. Das Ergebnis erscheint in dieser Unterhaltung."
+  }
+}

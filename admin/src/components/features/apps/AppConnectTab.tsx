@@ -7,6 +7,7 @@ import { AppBoardSourceAction } from './AppBoardSourceAction'
 import { appUnavailableExplanation } from './app-card-presentation'
 import type { AppConnectScopeChoice } from './app-connect-scope'
 import { appDetailCta } from './app-detail-view'
+import { appText } from '../../../i18n/apps'
 
 type AppConnectTabProps = {
   app: AppDetailRecord
@@ -34,8 +35,7 @@ export const AppConnectTab = ({ app, onConnect }: AppConnectTabProps) => {
     return (
       <div className="grid gap-6" data-testid="app-connect">
         <p className="text-sm text-[color:var(--tx2)]" data-testid="app-connect-product">
-          DeepWater is not connected account by account: a team owner turns it on for the whole team
-          with the controls at the top of this page.
+          {appText('connect.deepWaterProduct')}
         </p>
       </div>
     )
@@ -48,8 +48,8 @@ export const AppConnectTab = ({ app, onConnect }: AppConnectTabProps) => {
         <p className="text-sm text-[color:var(--tx2)]" data-testid="app-connect-blocked">{blocked.text}</p>
       ) : null}
       <Section
-        description="Only your own conversations. Any agent you talk to can use it for you, and nobody else’s can."
-        title="For you"
+        description={appText('connect.forYouDescription')}
+        title={appText('connect.forYou')}
       >
         <div>
           <button
@@ -59,16 +59,15 @@ export const AppConnectTab = ({ app, onConnect }: AppConnectTabProps) => {
             onClick={() => onConnect('user')}
             type="button"
           >
-            Connect for you
+            {appText('connect.connectForYou')}
           </button>
         </div>
       </Section>
       <Section
         description={
-          'A separate connection for one project or channel. Agents working there can use it once '
-          + 'someone gives them access on Agents with access.'
+          appText('connect.projectChannelDescription')
         }
-        title="For a project or channel"
+        title={appText('connect.projectOrChannel')}
       >
         <div>
           <button
@@ -78,28 +77,28 @@ export const AppConnectTab = ({ app, onConnect }: AppConnectTabProps) => {
             onClick={() => onConnect('project')}
             type="button"
           >
-            Connect for a project or channel
+            {appText('connect.connectProjectOrChannel')}
           </button>
         </div>
       </Section>
       {app.setupSurface ? (
         <Section
-          description="Keep a project’s board in step with this service, as well as letting agents use it."
-          title="For a project board"
+          description={appText('connect.projectBoardDescription')}
+          title={appText('connect.projectBoard')}
         >
           <div><AppBoardSourceAction setupSurface={app.setupSurface} /></div>
         </Section>
       ) : null}
-      <Section title="For the company">
+      <Section title={appText('connect.company')}>
         <p className="text-sm text-[color:var(--tx2)]">
-          An organisation administrator connects a service once for everyone.{' '}
+          {appText('connect.companyDescription')}{' '}
           {administers ? (
             <>
-              What is connected for the company is under{' '}
-              <Link className={linkClass} to="/admin/connections">Company connections</Link>.
+              {appText('connect.companyConnectionsPrefix')}{' '}
+              <Link className={linkClass} to="/admin/connections">{appText('connect.companyConnections')}</Link>.
             </>
           ) : (
-            'Ask one if the whole company needs it.'
+            appText('connect.askCompanyAdmin')
           )}
         </p>
       </Section>

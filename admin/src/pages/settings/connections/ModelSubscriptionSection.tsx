@@ -1,5 +1,6 @@
 import type { AccountRecord } from '@nessie/schemas'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { AccountsList } from '../../../components/features/accounts/AccountsList'
 import { Dialog } from '../../../components/shared/Dialog'
@@ -35,6 +36,7 @@ export const ModelSubscriptionKeyDialog = ({
   provider: ModelSubscriptionProviderOption
   subscriptionId?: string
 }) => {
+  const { t } = useTranslation('settingsConnections')
   const link = useLinkModelSubscription()
   const [apiKey, setApiKey] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -49,16 +51,16 @@ export const ModelSubscriptionKeyDialog = ({
       })
       onClose()
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'That key could not be linked.')
+      setError(cause instanceof Error ? cause.message : t('subscription.keyError'))
     }
   }
 
   return (
-    <Dialog onClose={onClose} open title={`Link ${provider.displayName}`}>
+    <Dialog onClose={onClose} open title={t('subscription.linkTitle', { provider: provider.displayName })}>
       <div className="flex flex-col gap-4">
         <p className="text-sm text-[color:var(--tx2)]">{provider.termsNote}</p>
         <label className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium text-[color:var(--tx1)]">Subscription key</span>
+          <span className="text-sm font-medium text-[color:var(--tx1)]">{t('subscription.keyLabel')}</span>
           <input
             autoComplete="off"
             className="admin-input"
@@ -68,7 +70,7 @@ export const ModelSubscriptionKeyDialog = ({
               // it clears on the next edit rather than re-announcing.
               setError(null)
             }}
-            placeholder="Paste the key from your provider console"
+            placeholder={t('subscription.pasteKey')}
             spellCheck={false}
             type="password"
             value={apiKey}
@@ -78,7 +80,7 @@ export const ModelSubscriptionKeyDialog = ({
         {renderFieldError('subscription-key', error ?? undefined)}
         <div className="flex justify-end gap-2">
           <button className="admin-button admin-button-secondary admin-button-compact" onClick={onClose} type="button">
-            Cancel
+            {t('subscription.cancel')}
           </button>
           <button
             className="admin-button admin-button-primary admin-button-compact"
@@ -86,7 +88,7 @@ export const ModelSubscriptionKeyDialog = ({
             onClick={() => void submit()}
             type="button"
           >
-            {link.isPending ? 'Checking…' : 'Link subscription'}
+            {link.isPending ? t('subscription.checking') : t('subscription.link')}
           </button>
         </div>
       </div>
@@ -114,6 +116,7 @@ export const ModelSubscriptionSection = ({
   accounts: AccountRecord[]
   loading: boolean
 }) => {
+  const { t } = useTranslation('settingsConnections')
   const providers = useModelSubscriptionProviders()
   const [linking, setLinking] = useState<ModelSubscriptionProviderOption | null>(null)
   const available = providers.data?.available ?? false
@@ -128,7 +131,7 @@ export const ModelSubscriptionSection = ({
           onClick={() => setLinking(provider)}
           type="button"
         >
-          Link {provider.displayName}
+          {t('subscription.linkProvider', { provider: provider.displayName })}
         </button>
       ))}
     </div>
@@ -137,16 +140,12 @@ export const ModelSubscriptionSection = ({
   return (
     <section className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <h2 className="text-base font-semibold text-[color:var(--tx1)]">Your AI plans</h2>
-        <p className="text-sm text-[color:var(--tx2)]">
-          Link a plan you already pay for, and the agents you own can run on it instead of your
-          organisation’s credits. Your key is stored securely so your agents can keep working while
-          you are away.
-        </p>
+        <h2 className="text-base font-semibold text-[color:var(--tx1)]">{t('subscription.title')}</h2>
+        <p className="text-sm text-[color:var(--tx2)]">{t('subscription.description')}</p>
       </div>
       <QueryState
-        errorLabel="Could not check which plans can be linked."
-        loadingLabel="Loading plans…"
+        errorLabel={t('subscription.loadError')}
+        loadingLabel={t('subscription.loading')}
         query={providers}
       >
         {() => !available ? (
@@ -155,12 +154,9 @@ export const ModelSubscriptionSection = ({
           // before stays listed, in its own status words, so nobody loses
           // sight of an account they hold.
           <div className="grid gap-4">
-            <EmptyState title="Not available on this deployment">
-              Personal subscriptions need a credential vault, which this deployment has not configured.
-              Ask an administrator to set one up.
-            </EmptyState>
+            <EmptyState title={t('subscription.notAvailable')}>{t('subscription.vaultNotice')}</EmptyState>
             {accounts.length > 0 ? (
-              <AccountsList accounts={accounts} empty={null} label="Your AI plans" loading={loading} />
+              <AccountsList accounts={accounts} empty={null} label={t('subscription.title')} loading={loading} />
             ) : null}
           </div>
         ) : (
@@ -168,11 +164,11 @@ export const ModelSubscriptionSection = ({
             <AccountsList
               accounts={accounts}
               empty={(
-                <EmptyState action={linkButtons(true)} title="No personal subscriptions linked">
-                  Your agents run on your organisation’s credits until you link one.
+                <EmptyState action={linkButtons(true)} title={t('subscription.noneTitle')}>
+                  {t('subscription.noneBody')}
                 </EmptyState>
               )}
-              label="Your AI plans"
+              label={t('subscription.title')}
               loading={loading}
             />
             {accounts.length > 0 ? linkButtons(false) : null}

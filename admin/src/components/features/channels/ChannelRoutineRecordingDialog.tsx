@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useEffect, useState } from 'react'
 import type { AgentRecord } from '../../../lib/api-client'
 import {
@@ -18,6 +19,7 @@ export const ChannelRoutineRecordingDialog = ({
   open: boolean
   recording: { id: string } | null
 }) => {
+  const { t } = useTranslation('channels')
   const [selectedRoutineAgentId, setSelectedRoutineAgentId] = useState('')
   const { data: ownDemonstrations = [] } = useDemonstrations()
   const startDemonstration = useStartDemonstration()
@@ -31,17 +33,17 @@ export const ChannelRoutineRecordingDialog = ({
   }, [boundAgents, selectedRoutineAgentId])
 
   return <Dialog
-    description="Teach an agent by doing a routine together once. Only completed, redacted structural tool calls are kept; a recording never runs automatically."
+    description={t('overhaul.routineTeach')}
     dismissDisabled={startDemonstration.isPending || stopDemonstration.isPending}
     onClose={onClose}
     open={open}
-    title={recording ? 'Routine recording' : 'Record a routine'}
+    title={recording ? t('overhaul.routineRecording') : t('overhaul.recordRoutine')}
   >
     <div className="grid gap-4">
       {recording ? (
         <>
           <p className="text-sm text-[color:var(--tx2)]">
-            Recording is visible to everyone in this channel.
+            {t('overhaul.recordingVisible')}
           </p>
           {ownRecording ? (
             <button className="admin-button admin-button-danger"
@@ -49,18 +51,18 @@ export const ChannelRoutineRecordingDialog = ({
               onClick={() => {
                 void stopDemonstration.mutateAsync(ownRecording.id).then(onClose)
               }} type="button">
-              Stop and generalise to a draft Workflow
+              {t('overhaul.stopGeneralise')}
             </button>
           ) : (
             <p className="text-sm text-[color:var(--tx3)]">
-              Another channel member started this recording.
+              {t('overhaul.otherMemberRecording')}
             </p>
           )}
         </>
       ) : (
         <>
           <label className="grid gap-1 text-sm font-medium text-[color:var(--tx)]">
-            Agent to teach
+            {t('overhaul.agentToTeach')}
             <select className="admin-input"
               onChange={(event) => setSelectedRoutineAgentId(event.target.value)}
               value={selectedRoutineAgentId}>
@@ -83,7 +85,7 @@ export const ChannelRoutineRecordingDialog = ({
                 threadId: activeThreadId,
               }).then(onClose).catch(() => undefined)
             }} type="button">
-            Start recording
+            {t('overhaul.startRecording')}
           </button>
         </>
       )}

@@ -7,6 +7,7 @@ import { Dialog } from '../../shared/Dialog'
 import { FormField } from '../../shared/FormField'
 import { Input } from '../../shared/FormControls'
 import { FormActions, FormError } from '../../shared/FormActions'
+import { appText } from '../../../i18n/apps'
 
 type CustomAppDialogProps = {
   onAdded: (app: AppDetailRecord) => void
@@ -35,7 +36,7 @@ export const CustomAppDialog = ({ onAdded, onClose, open }: CustomAppDialogProps
     event.preventDefault()
     const url = address.trim()
     if (!url) {
-      setErrors({ fieldErrors: { url: 'Enter the app address.' }, formError: undefined })
+      setErrors({ fieldErrors: { url: appText('custom.enterAddress') }, formError: undefined })
       return
     }
 
@@ -51,7 +52,7 @@ export const CustomAppDialog = ({ onAdded, onClose, open }: CustomAppDialogProps
       const mapped = toFormErrors(caught)
       setErrors({
         fieldErrors: mapped.fieldErrors,
-        formError: mapped.formError ?? 'We could not add that app.',
+        formError: mapped.formError ?? appText('custom.addError'),
       })
     }
   }
@@ -68,14 +69,14 @@ export const CustomAppDialog = ({ onAdded, onClose, open }: CustomAppDialogProps
   return (
     <Dialog
       initialFocusRef={initialFieldRef}
-      description="Paste the secure address supplied by the app. Nessie will check how it connects, then show you the sign-in details before creating an account."
+      description={appText('custom.description')}
       dismissDisabled={addCustomApp.isPending}
       onClose={close}
       open={open}
-      title="Add a custom app"
+      title={appText('custom.addApp')}
     >
       <form className="grid gap-4" onSubmit={submit}>
-        <FormField error={errors.fieldErrors.url} label="App address">
+        <FormField error={errors.fieldErrors.url} label={appText('custom.address')}>
           <Input
             autoComplete="url"
             onChange={(event) => setAddress(event.target.value)}
@@ -87,22 +88,22 @@ export const CustomAppDialog = ({ onAdded, onClose, open }: CustomAppDialogProps
         </FormField>
         <FormField
           error={errors.fieldErrors.name}
-          label={<>Name <span className="normal-case font-normal text-[color:var(--tx3)]">(optional)</span></>}
+          label={<>{appText('custom.name')} <span className="normal-case font-normal text-[color:var(--tx3)]">({appText('custom.optional')})</span></>}
         >
           <Input
             autoComplete="off"
             onChange={(event) => setName(event.target.value)}
-            placeholder="e.g. Support tools"
+            placeholder={appText('custom.namePlaceholder')}
             value={name}
           />
         </FormField>
         <FormError>{errors.formError}</FormError>
         <FormActions>
           <button className="admin-button admin-button-secondary" disabled={addCustomApp.isPending} onClick={close} type="button">
-            Cancel
+            {appText('connect.cancel')}
           </button>
           <button className="admin-button admin-button-primary" disabled={addCustomApp.isPending} type="submit">
-            {addCustomApp.isPending ? 'Adding…' : 'Add app'}
+            {addCustomApp.isPending ? appText('custom.adding') : appText('custom.addApp')}
           </button>
         </FormActions>
       </form>

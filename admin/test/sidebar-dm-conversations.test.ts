@@ -130,7 +130,12 @@ test("the Agent Designer's provisioned home DM is not listed until it is used", 
     label: 'Agent Designer',
     systemChannelType: 'system_agent',
   })
-  const systemAgents = [agent('agent-designer', 'Agent Designer', ['dm-designer'])]
+  const systemAgents = [{
+    ...agent('agent-designer', 'Agent Designer', ['dm-designer']),
+    role: 'agent designer',
+    systemManaged: true,
+    systemSlug: 'agent-designer',
+  }]
   const input = {
     agents: [],
     channels: [designerChannel],
@@ -144,7 +149,51 @@ test("the Agent Designer's provisioned home DM is not listed until it is used", 
       ...input,
       channels: [{ ...designerChannel, lastMessageAt: '2026-09-02T09:00:00.000Z' }],
     }),
-    [{ dmChannelId: 'dm-designer', id: 'agent-designer', agentId: 'agent-designer', label: 'Agent Designer' }],
+    [{
+      dmChannelId: 'dm-designer',
+      id: 'agent-designer',
+      agentId: 'agent-designer',
+      label: 'Agent Designer',
+      displayIdentity: {
+        agentKind: undefined,
+        systemManaged: true,
+        systemSlug: 'agent-designer',
+      },
+    }],
+  )
+})
+
+test("a system Dashboard Designer DM carries its structural localized identity", () => {
+  const dashboardChannel = channel({
+    id: 'dm-dashboard-designer',
+    label: 'Dashboard Designer',
+    systemChannelType: 'system_agent',
+    lastMessageAt: '2026-09-02T09:00:00.000Z',
+  })
+  const dashboardDesigner = {
+    ...agent('dashboard-designer', 'Dashboard Designer', ['dm-dashboard-designer']),
+    role: 'dashboard designer',
+    systemManaged: true,
+    systemSlug: 'dashboard-designer',
+  }
+  assert.deepEqual(
+    resolveAgentDms({
+      agents: [],
+      channels: [dashboardChannel],
+      pinnedChannelIds: new Set<string>(),
+      systemAgents: [dashboardDesigner],
+    }),
+    [{
+      dmChannelId: 'dm-dashboard-designer',
+      id: 'dashboard-designer',
+      agentId: 'dashboard-designer',
+      label: 'Dashboard Designer',
+      displayIdentity: {
+        agentKind: undefined,
+        systemManaged: true,
+        systemSlug: 'dashboard-designer',
+      },
+    }],
   )
 })
 

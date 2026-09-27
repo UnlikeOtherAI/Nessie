@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Input } from '../../../components/shared/FormControls'
 import { Section } from '../../../components/shared/PageBody'
 import {
@@ -36,6 +37,7 @@ type ProjectPeopleSectionProps = {
  * this section says in words: a project that mirrors a sign-in provider team.
  */
 export const ProjectPeopleSection = ({ canModify, project }: ProjectPeopleSectionProps) => {
+  const { t } = useTranslation('projects')
   const { me } = useAuthSession()
   const { data: members = [] } = useProjectMembers(project.id)
   const { data: users = [] } = useUsers()
@@ -62,37 +64,37 @@ export const ProjectPeopleSection = ({ canModify, project }: ProjectPeopleSectio
 
   return (
     <Section
-      description={`${members.length} ${members.length === 1 ? 'person works' : 'people work'} in this project. Everyone in it can change it, add people and remove them.`}
-      title="People"
+      description={t('projectSettings.peopleDescription', { count: members.length })}
+      title={t('navigation.tileLabels.people')}
     >
       <Input
-        aria-label="Search people"
+        aria-label={t('projectSettings.searchPeople')}
         onChange={(event) => setSearch(event.target.value)}
-        placeholder="Search by name or email"
+        placeholder={t('projectSettings.searchPeoplePlaceholder')}
         value={search}
       />
       <FormError>{refusal ?? undefined}</FormError>
 
-      <div className="grid gap-0.5" aria-label="In this project" role="group">
+      <div className="grid gap-0.5" aria-label={t('membersDialog.inProject')} role="group">
         {filteredUsers.map((user) => (
           <CurrentUserRow
             canRemove={canModify}
             currentUserId={me?.user.id ?? ''}
             key={user.id}
             onRemove={(userId) => removeMember.mutate({ projectId: project.id, userId }, onRefused)}
-            removeLabel="Remove from project"
+            removeLabel={t('membersDialog.remove')}
             removePending={removeMember.isPending}
             user={user}
           />
         ))}
         {filteredUsers.length === 0 ? (
-          <p className="px-3 py-4 text-sm text-[color:var(--tx3)]">Nobody in this project matches that search.</p>
+          <p className="px-3 py-4 text-sm text-[color:var(--tx3)]">{t('projectSettings.peopleNoMatches')}</p>
         ) : null}
       </div>
 
       {canModify && availableUsers.length > 0 ? (
-        <div className="grid gap-0.5 border-t border-[color:var(--sep)] pt-3" aria-label="Add to project" role="group">
-          <p className="px-3 text-xs font-semibold text-[color:var(--tx3)]">Add to this project</p>
+        <div className="grid gap-0.5 border-t border-[color:var(--sep)] pt-3" aria-label={t('membersDialog.add')} role="group">
+          <p className="px-3 text-xs font-semibold text-[color:var(--tx3)]">{t('projectSettings.addToThisProject')}</p>
           {availableUsers.map((user) => (
             <AvailableUserRow
               addPending={addMember.isPending}

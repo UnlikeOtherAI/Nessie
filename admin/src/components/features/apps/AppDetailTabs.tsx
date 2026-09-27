@@ -9,6 +9,7 @@ import { AppManageTab } from './AppManageTab'
 import { AppOverviewTab } from './AppOverviewTab'
 import type { AppConnectScopeChoice } from './app-connect-scope'
 import { appDetailTabs, type AppDetailTab, type AppDetailViewer } from './app-detail-view'
+import { appText } from '../../../i18n/apps'
 
 type AppDetailTabsProps = {
   activeTab: AppDetailTab
@@ -65,7 +66,7 @@ export const AppDetailTabs = ({
     <div className="grid min-w-0 gap-5">
       <div className="flex min-w-0 max-w-full items-center">
         <TabBar
-          ariaLabel="App sections"
+          ariaLabel={appText('detail.tabsAria')}
           idPrefix={TAB_ID_PREFIX}
           items={items}
           onChange={onSelectTab}

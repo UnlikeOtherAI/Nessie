@@ -3,6 +3,8 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 
 import { ApiClientError } from '@nessie/client-core'
+import i18n from '../src/i18n/i18n.js'
+import { initializeTestLocalization } from './support/localization-assertions.js'
 
 import {
   PROJECT_SETTINGS_SECTIONS,
@@ -10,10 +12,11 @@ import {
   projectSettingsPath,
 } from '../src/navigation/project-sections'
 import {
-  PROJECT_VISIBILITY_COPY,
   projectChangeRefusal,
   projectDeleteRefusal,
 } from '../src/pages/project/settings/project-settings-presentation'
+
+await initializeTestLocalization()
 
 /**
  * A project's one Settings page (admin overhaul plan §6.5): its sections, the
@@ -33,7 +36,7 @@ test('Settings holds six sections, in strip order, and General is the bare addre
   // `sources` is the value the app page's hand-off already carries
   // (`?section=sources&connect=`); its label is Connected tools.
   assert.equal(projectSettingsPath('p1', 'sources'), '/projects/p1/settings?section=sources')
-  assert.match(source('pages/project/ProjectSettingsPage.tsx'), /sources: 'Connected tools'/)
+  assert.match(source('pages/project/ProjectSettingsPage.tsx'), /projectSettings\.sectionLabels\.\$\{value\}/)
 })
 
 test('Computers left the project’s sections for Settings, and Boards opens the working board', () => {
@@ -60,17 +63,17 @@ test('every doorway into Settings is built by the one helper', () => {
   }
 })
 
-test('visibility says what it is, and what changing it does, before it is saved', () => {
-  assert.equal(PROJECT_VISIBILITY_COPY.public.label, 'Public')
-  assert.equal(PROJECT_VISIBILITY_COPY.protected.label, 'Protected')
-  assert.match(PROJECT_VISIBILITY_COPY.protected.consequence, /see only its name, description and members/)
-  assert.match(PROJECT_VISIBILITY_COPY.public.consequence, /everyone in the organisation can open/)
+test('visibility copy is presented through stable translated keys', () => {
+  const sourceText = source('pages/project/settings/ProjectGeneralSection.tsx')
+  assert.match(sourceText, /projectSettings\.visibility\.\$\{value\}Description/)
+  assert.match(sourceText, /projectSettings\.visibility\.\$\{visibility\}Consequence/)
+  assert.match(i18n.t('projectSettings.visibility.publicDescription', { ns: 'projects' }), /organisation can find and view/)
 })
 
-test('a refused change is said in the page’s words, and an unknown one in the server’s', () => {
+test('change refusals use localized copy and never expose raw server prose', async () => {
   assert.match(
     projectChangeRefusal(new ApiClientError('raw', 'TEAM_NAME_MANAGED_BY_SSO', 409)),
-    /takes its name from a team in your sign-in provider/,
+    /team name is managed by your sign-in provider/,
   )
   assert.doesNotMatch(
     projectChangeRefusal(new ApiClientError('raw', 'TEAM_NAME_MANAGED_BY_SSO', 409)),
@@ -78,9 +81,12 @@ test('a refused change is said in the page’s words, and an unknown one in the 
   )
   assert.match(
     projectChangeRefusal(new ApiClientError('raw', 'TEAM_PROJECT_MEMBERSHIP_MANAGED_BY_SSO', 409)),
-    /its people are that team’s members/,
+    /Project membership is managed by your sign-in provider/,
   )
-  assert.equal(projectChangeRefusal(new ApiClientError('Something new', 'NEW_CODE', 409)), 'Something new')
+  assert.match(projectChangeRefusal(new ApiClientError('Something new', 'NEW_CODE', 409)), /Could not save the project changes/)
+  await i18n.changeLanguage('cs')
+  assert.match(projectChangeRefusal(new ApiClientError('raw', 'TEAM_NAME_MANAGED_BY_SSO', 409)), /Název týmu spravuje/)
+  await i18n.changeLanguage('en-GB')
 })
 
 test('a refused delete lists every reason at once, each with where to fix it', () => {
@@ -93,14 +99,14 @@ test('a refused delete lists every reason at once, each with where to fix it', (
   })
   const blocks = projectDeleteRefusal('p1', refusal)
   assert.equal(blocks.length, 3)
-  assert.deepEqual(blocks[0]?.doorway, { label: 'Open Docs', to: '/projects/p1/docs' })
-  assert.deepEqual(blocks[1]?.doorway, { label: 'Open Computers', to: '/admin/computers' })
+  assert.deepEqual(blocks[0]?.doorway, { label: 'Open project documents', to: '/projects/p1/docs' })
+  assert.deepEqual(blocks[1]?.doorway, { label: 'Open shared computers', to: '/admin/computers' })
   assert.equal(blocks[2]?.doorway, undefined)
   // None of the server's own words, which name executors and the provider.
   for (const block of blocks) assert.doesNotMatch(block.sentence, /executor|UnlikeOtherAI|knowledge space/i)
   // A refusal with no list is still said.
   assert.equal(projectDeleteRefusal('p1', new ApiClientError('raw', 'PROJECT_NOT_EMPTY', 409)).length, 1)
-  assert.equal(projectDeleteRefusal('p1', new Error('Offline')).at(0)?.sentence, 'Offline')
+  assert.match(projectDeleteRefusal('p1', new Error('Offline')).at(0)?.sentence ?? '', /Could not delete this project/)
 })
 
 test('the board directory, the edit and members dialogs and the legacy redirects are gone', () => {

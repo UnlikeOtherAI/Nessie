@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { faBoxArchive, faChevronDown } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { useTranslation } from 'react-i18next'
 import { useArchiveDoneTasks } from '../../../../facades/tasks/hooks'
 import { Popover } from '../../../overlays/Popover'
 
@@ -15,6 +16,7 @@ export const ArchiveDoneMenu = ({
   boardId: string
   projectId: string
 }) => {
+  const { t } = useTranslation('projects')
   const [open, setOpen] = useState(false)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const archive = useArchiveDoneTasks()
@@ -40,23 +42,23 @@ export const ArchiveDoneMenu = ({
         type="button"
       >
         <FontAwesomeIcon className="h-3 w-3" icon={faBoxArchive} />
-        Archive
+        {t('board.archive')}
         <FontAwesomeIcon className="h-2.5 w-2.5" icon={faChevronDown} />
       </button>
       <Popover
         anchorRef={triggerRef}
         className="w-52 rounded-lg border border-[color:var(--sep)] bg-[color:var(--panel)] p-1 shadow-lg"
         id={menuId}
-        label="Archive completed tasks"
+        label={t('board.archiveCompleted')}
         onClose={() => setOpen(false)}
         open={open}
         placement="bottom-end"
       >
         <button className={item} onClick={() => run()} type="button">
-          Archive all done
+          {t('board.archiveAllDone')}
         </button>
         <button className={item} onClick={() => run(7)} type="button">
-          Archive older than a week
+          {t('board.archiveOlderThanWeek')}
         </button>
       </Popover>
     </>

@@ -1,6 +1,7 @@
 import { KNOWLEDGE_ICONS, KnowledgeGlyph } from '../knowledge-icons'
 import type { ReactNode, RefObject } from 'react'
 import { ContextMenu, type ContextMenuItem } from '../../../overlays/ContextMenu'
+import { finderText } from './finder-text'
 import type { ContextMenuAnchor } from '../../../overlays/useContextMenu'
 import {
   transferAudienceLine,
@@ -68,7 +69,7 @@ export const transferPromptItems = (
   if (props.refusal) {
     return [
       { kind: 'heading', label: transferRefusalSentence(props.refusal.code, props.refusal.message) },
-      { id: 'transfer-ok', kind: 'item', label: 'OK', onSelect: props.onClose },
+      { id: 'transfer-ok', kind: 'item', label: finderText('ok', 'OK'), onSelect: props.onClose },
     ]
   }
   const sharing = transferSharingLine(props.sharesEnding)
@@ -92,18 +93,18 @@ export const transferPromptItems = (
       outlineIcon: KNOWLEDGE_ICONS.arrowLeftRight,
       id: 'transfer-move',
       kind: 'item',
-      label: 'Move here',
+      label: finderText('moveHere', 'Move here'),
       onSelect: () => props.onChoose('move'),
     },
     {
       outlineIcon: KNOWLEDGE_ICONS.copy,
       id: 'transfer-copy',
       kind: 'item',
-      label: 'Copy here',
+      label: finderText('copyHere', 'Copy here'),
       onSelect: () => props.onChoose('copy'),
     },
     { kind: 'separator' },
-    { id: 'transfer-cancel', kind: 'item', label: 'Cancel', onSelect: props.onClose },
+    { id: 'transfer-cancel', kind: 'item', label: finderText('cancel', 'Cancel'), onSelect: props.onClose },
   ]
 }
 
@@ -133,7 +134,7 @@ export const TransferPrompt = ({
       sharesEnding,
       title,
     })}
-    label="Move or copy"
+    label={finderText('moveOrCopy', 'Move or copy')}
     onClose={onClose}
     returnFocusRef={returnFocusRef}
   />

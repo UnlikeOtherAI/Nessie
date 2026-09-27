@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import type { ExecutorMachineLeaseRecord } from '@nessie/schemas'
 import { useEndExecutorLease, useExecutorMachineLeases } from '../../../facades/executors/leases'
@@ -12,9 +13,12 @@ import { executorLeaseUntil } from './executor-lease-presentation'
 /** Mirrors the API's bound (`MACHINE_LEASE_LIMIT`), so a full list says so. */
 const MACHINE_LEASE_LIMIT = 50
 
-const Conversation = ({ lease }: { lease: ExecutorMachineLeaseRecord }) => lease.conversation
-  ? <Link className="underline-offset-2 hover:underline" to={`/channels/${lease.conversation.channelId}`}>{lease.conversation.label}</Link>
-  : <span className="text-[color:var(--tx3)]">A conversation you are not in</span>
+const Conversation = ({ lease }: { lease: ExecutorMachineLeaseRecord }) => {
+  const { t } = useTranslation('executors')
+  return lease.conversation
+    ? <Link className="underline-offset-2 hover:underline" to={`/channels/${lease.conversation.channelId}`}>{lease.conversation.label}</Link>
+    : <span className="text-[color:var(--tx3)]">{t('panel.conversationMissing')}</span>
+}
 
 /**
  * Who can still reach this machine through local apps, for the people who
@@ -26,6 +30,8 @@ const Conversation = ({ lease }: { lease: ExecutorMachineLeaseRecord }) => lease
  * it themselves, so a missing name is a boundary, not a gap.
  */
 export const ExecutorLeasesPanel = ({ executorId }: { executorId: string }) => {
+  const { t, i18n } = useTranslation('executors')
+  const locale = i18n.resolvedLanguage ?? i18n.language
   const query = useExecutorMachineLeases(executorId)
   const end = useEndExecutorLease()
   const nameOf = useActorNames()
@@ -34,58 +40,57 @@ export const ExecutorLeasesPanel = ({ executorId }: { executorId: string }) => {
   const endLease = (leaseId: string) => {
     setEndError(null)
     end.mutate(leaseId, {
-      onError: (error) => setEndError(formErrorMessage(error, 'That lease could not be ended. Try again.')),
+      onError: (error) => setEndError(formErrorMessage(error, t('lease.endFailed'))),
     })
   }
   return (
     <section aria-labelledby="executor-leases-heading" className="grid gap-3">
       <div className="grid gap-1">
-        <h2 className="text-sm font-semibold text-[color:var(--tx)]" id="executor-leases-heading">Local apps in use</h2>
+        <h2 className="text-sm font-semibold text-[color:var(--tx)]" id="executor-leases-heading">{t('panel.title')}</h2>
         <p className="text-sm text-[color:var(--tx3)]">
-          A person who starts local apps in a conversation keeps them for their own messages there
-          until the lease ends. End stops any further use.
+          {t('panel.description')}
         </p>
       </div>
-      <QueryState className="py-4" errorLabel="Local apps in use could not be loaded." loadingLabel="Loading local apps in use…" query={query}>
+      <QueryState className="py-4" errorLabel={t('panel.loadError')} loadingLabel={t('panel.loading')} query={query}>
         {() => (
           <div className="grid gap-3">
             <FormError>{endError}</FormError>
             {leases.length === MACHINE_LEASE_LIMIT
-              ? <p className="text-sm text-[color:var(--tx3)]">Showing the {MACHINE_LEASE_LIMIT} most recently used.</p>
+              ? <p className="text-sm text-[color:var(--tx3)]">{t('panel.limit', { count: MACHINE_LEASE_LIMIT })}</p>
               : null}
             <DataTable
               columns={[
-                { key: 'agent', header: 'Agent', render: (row) => <div className="grid gap-1">
-                  <span>{row.agent.name ?? 'An agent you cannot see'}</span>
+                { key: 'agent', header: t('panel.agent'), render: (row) => <div className="grid gap-1">
+                  <span>{row.agent.name ?? t('panel.agentMissing')}</span>
                   <span className="grid gap-1 text-xs text-[color:var(--tx3)] sm:hidden">
                     <span>{nameOf('user', row.holderUserId).name}</span>
                     <Conversation lease={row} />
                   </span>
                 </div> },
-                { key: 'conversation', header: 'Conversation', secondary: true, render: (row) => <Conversation lease={row} /> },
-                { key: 'person', header: 'Person', secondary: true, render: (row) => {
+                { key: 'conversation', header: t('panel.conversation'), secondary: true, render: (row) => <Conversation lease={row} /> },
+                { key: 'person', header: t('panel.person'), secondary: true, render: (row) => {
                   const holder = nameOf('user', row.holderUserId)
                   return <span title={holder.id}>{holder.name}</span>
                 } },
-                { key: 'used', header: 'Last used', secondary: true, render: (row) => <div className="grid gap-1">
-                  <time dateTime={row.lastUsedAt}>{new Date(row.lastUsedAt).toLocaleString()}</time>
-                  <span className="text-xs text-[color:var(--tx3)]">until {executorLeaseUntil(row.expiresAt)}</span>
+                { key: 'used', header: t('panel.lastUsed'), secondary: true, render: (row) => <div className="grid gap-1">
+                  <time dateTime={row.lastUsedAt}>{new Date(row.lastUsedAt).toLocaleString(locale)}</time>
+                  <span className="text-xs text-[color:var(--tx3)]">{t('lease.until', { time: executorLeaseUntil(row.expiresAt, locale) })}</span>
                 </div> },
                 { key: 'end', header: '', width: '1px', render: (row) => (
                   <button
-                    aria-label={`End local apps for ${nameOf('user', row.holderUserId).name}`}
+                    aria-label={t('panel.endForPerson', { person: nameOf('user', row.holderUserId).name })}
                     className="admin-button admin-button-secondary"
                     disabled={end.isPending}
                     onClick={() => endLease(row.id)}
                     type="button"
                   >
-                    End
+                    {t('lease.end')}
                   </button>
                 ) },
               ]}
-              empty={<p className="py-6 text-center text-sm text-[color:var(--tx3)]">Nobody is using local apps on this computer.</p>}
+              empty={<p className="py-6 text-center text-sm text-[color:var(--tx3)]">{t('panel.empty')}</p>}
               expandable={false}
-              label="Local apps in use"
+              label={t('panel.title')}
               rowKey={(row) => row.id}
               rows={leases}
             />

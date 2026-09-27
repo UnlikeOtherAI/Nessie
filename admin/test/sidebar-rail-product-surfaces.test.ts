@@ -27,10 +27,10 @@ test('Create ends with Agent, opening New agent', () => {
   const shell = readSource('../src/layouts/AdminShellLayout.tsx')
   const shellHook = readSource('../src/layouts/admin-shell/useAdminShell.ts')
 
-  assert.match(createMenu, />Agent</)
-  assert.match(createMenu, />Create a private or shared agent</)
+  assert.match(createMenu, /t\('create\.agent'\)/)
+  assert.match(createMenu, /t\('create\.agentDescription'\)/)
   // Agent is the last row of the menu.
-  assert.ok(createMenu.indexOf('>Project<') < createMenu.indexOf('>Agent<'))
+  assert.ok(createMenu.indexOf("t('create.project')") < createMenu.indexOf("t('create.agent')"))
   // Desktop and the native phone sheet reach the same flow, and so does every
   // other create-an-agent doorway the shell hands out.
   assert.equal(shell.split('onCreateAgent={shell.navigateToNewAgent}').length - 1, 2)
@@ -50,9 +50,9 @@ test('the New message composer is one address book with no agent creation', () =
   // Visibility is still chosen when creating an agent — in New agent itself.
   assert.match(fields, /<AgentVisibilityPicker/)
   assert.match(newAgent, /<AgentVisibilityField form=\{form\} readOnly=\{false\} \/>/)
-  assert.match(visibility, /label: 'Private'/)
-  assert.match(visibility, /label: 'Shared'/)
-  assert.match(visibility, /People who can see its channels can find it; people who can post there can address it/)
+  assert.match(visibility, /label: t\('visibility\.private'\)/)
+  assert.match(visibility, /label: t\('visibility\.shared'\)/)
+  assert.match(visibility, /t\('visibility\.sharedHelp'\)/)
 })
 
 test('the Create control uses the same desktop rail tooltip as Focus', () => {
@@ -70,10 +70,10 @@ test('the whole rail keeps Focus beside creation and scrolls when space is tight
   const rail = readSource('../src/layouts/admin-shell/SidebarRail.tsx')
 
   assert.match(rail, /flex h-full w-\[65px\] flex-col items-center overflow-x-hidden overflow-y-auto/)
-  assert.match(rail, /<nav aria-label="Main navigation" className="w-full shrink-0">/)
+  assert.match(rail, /<nav aria-label=\{t\('navigation\.main'\)\} className="w-full shrink-0">/)
   assert.doesNotMatch(rail, /to="\/feedback"/)
   assert.doesNotMatch(rail, /DebugTokenButton/)
-  assert.ok(rail.indexOf('>Focus</span>') < rail.indexOf('<CreateMenuTrigger'))
+  assert.ok(rail.indexOf("t('focus.label')") < rail.indexOf('<CreateMenuTrigger'))
 })
 
 test('the Focus tooltip dismisses itself after five seconds on touch devices', () => {

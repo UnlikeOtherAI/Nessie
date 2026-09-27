@@ -45,6 +45,7 @@ import {
 } from './finder-view'
 import { buildAgentOpenAction } from './finder-toolbar-actions'
 import { agentDocumentsSpaceDisplayName } from './agent-space-name'
+import { finderText } from './finder-text'
 import { FinderUploadInput, UploadLeaveGuard, useFinderUploads } from './UploadQueue'
 import { useFinderMenus } from './FinderContextMenus'
 import { MoveToDialog } from './MoveToDialog'
@@ -167,7 +168,7 @@ export const DocumentsFinder = ({
     if (!selectedSpaceId || virtualKind) return []
     // An agent's Documents home is named `${agent} — Documents`; in the
     // column's own header the suffix is furniture (agent-space-name.ts).
-    const spaceName = spaceDisplayName ?? selectedSpace?.name ?? 'Documents'
+    const spaceName = spaceDisplayName ?? selectedSpace?.name ?? finderText('documents', 'Documents')
     return [
       {
         depth: 0,
@@ -364,7 +365,8 @@ export const DocumentsFinder = ({
       query={rootQuery}
       refuseProps={uploads.refuseProps}
       resize={resizeFor('root')}
-      title={single && !virtualKind ? 'Knowledge' : 'Browse'}
+      title={single && !virtualKind
+        ? finderText('knowledgeRoot', 'Knowledge') : finderText('browse', 'Browse')}
       root={rootQuery.data}
     />
   )
@@ -553,7 +555,8 @@ export const DocumentsFinder = ({
               onOpen={(page) => openPageIn(levels.at(-1) as FinderFolderLevel, page)} onSelectSort={chooseSort}
               onSubmitFolder={(name) => submitFolder(levels.at(-1)?.parentPageId ?? null, name)} pageById={pageById}
               pathPages={pathPages}
-              rootLabel={spaceDisplayName ?? knowledge.selectedSpace?.name ?? 'Documents'}
+              rootLabel={spaceDisplayName ?? knowledge.selectedSpace?.name
+                ?? finderText('documents', 'Documents')}
               rows={rowsIn(levels.at(-1)?.parentPageId ?? null)}
               selection={selection}
               sort={sort}

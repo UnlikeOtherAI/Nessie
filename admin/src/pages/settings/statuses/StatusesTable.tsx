@@ -1,5 +1,6 @@
 import { faChevronRight } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { useTranslation } from 'react-i18next'
 import type { UserStatusRecord } from '../../../lib/api-client'
 import { Pill } from '../../../components/primitives/Pill'
 import { Skeleton } from '../../../components/primitives/Skeleton'
@@ -15,33 +16,39 @@ type StatusesTableProps = {
 const SKELETON_ROWS = 4
 const COLUMN_COUNT = 4
 
-const TableFrame = ({ children }: { children: React.ReactNode }) => (
+const TableFrame = ({ children }: { children: React.ReactNode }) => {
+  const { t } = useTranslation('settings')
+  return (
   <ExpandableTable
     className="overflow-hidden rounded-xl border border-[color:var(--sep)]"
     expandable={false}
-    label="Status table"
+    label={t('statuses.tableLabel')}
   >
     {/* `data-layout="fixed"` lifts the shared viewport's 10rem floor on every
         cell (styles.css), which held the 36px icon column at 160px and left
         the icon stranded far from its label. */}
     <table className="admin-table w-full border-collapse" data-layout="fixed">{children}</table>
   </ExpandableTable>
-)
+  )
+}
 
 const headerClass = [
   'px-3 py-2 text-left text-[11px] font-semibold uppercase',
   'tracking-[0.12em] text-[color:var(--tx3)]',
 ].join(' ')
 
-const HeaderRow = () => (
+const HeaderRow = () => {
+  const { t } = useTranslation('settings')
+  return (
   <thead>
     <tr className="border-b border-[color:var(--sep)]">
-      <th className={`${headerClass} pl-4`} colSpan={2} scope="col">Status</th>
-      <th className={`${headerClass} hidden md:table-cell`} scope="col">Schedules</th>
-      <th className={headerClass} scope="col"><span className="sr-only">Open</span></th>
+      <th className={`${headerClass} pl-4`} colSpan={2} scope="col">{t('statuses.status')}</th>
+      <th className={`${headerClass} hidden md:table-cell`} scope="col">{t('statuses.schedules')}</th>
+      <th className={headerClass} scope="col"><span className="sr-only">{t('statuses.open')}</span></th>
     </tr>
   </thead>
-)
+  )
+}
 
 // The zebra-striped, paginated status table — the same frame every other
 // browsable list in the admin uses, through the shared `.admin-table` rules in
@@ -54,6 +61,7 @@ export const StatusesTable = ({
   onOpen,
   statuses,
 }: StatusesTableProps) => {
+  const { t } = useTranslation('settings')
   if (isLoading) {
     return (
       <TableFrame>
@@ -113,7 +121,7 @@ export const StatusesTable = ({
                   {status.label}
                 </span>
                 {status.activeNow ? (
-                  <Pill height="control" tone="success" uppercase={false}>Active</Pill>
+                  <Pill height="control" tone="success" uppercase={false}>{t('statuses.active')}</Pill>
                 ) : null}
               </div>
             </td>

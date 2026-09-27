@@ -4,6 +4,7 @@ import type { AppLockScope, LockedAppRecord } from '@nessie/schemas'
 
 import { useLockedApps, useSetAppLocked } from '../../../facades/apps/lock-hooks'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
+import { appText } from '../../../i18n/apps'
 import { EmptyState } from '../../shared/EmptyState'
 import { Section } from '../../shared/PageBody'
 import { QueryState } from '../../shared/QueryState'
@@ -85,30 +86,30 @@ export const LockedAppsList = () => {
     setError(null)
     setLocked.mutate(
       { appId: app.id, locked: false, scope },
-      { onError: (cause) => setError(formErrorMessage(cause, `${app.displayName} could not be unlocked.`)) },
+      { onError: (cause) => setError(formErrorMessage(cause, appText('locks.unlockError', { name: app.displayName }))) },
     )
   }
 
   return (
     <Section
-      description="Apps members can no longer connect themselves. Accounts already connected keep working."
-      title="Locked apps"
+      description={appText('locks.list.description')}
+      title={appText('locks.list.title')}
     >
       {error ? <p className="text-sm text-[color:var(--danger-text)]" role="alert">{error}</p> : null}
       <QueryState
         className="py-4"
-        errorLabel="Locked apps could not be loaded."
-        loadingLabel="Loading locked apps…"
+        errorLabel={appText('locks.list.loadError')}
+        loadingLabel={appText('locks.list.loading')}
         query={locked}
       >
         {() => {
           const apps = locked.data?.apps ?? []
           return apps.length === 0 ? (
-            <EmptyState action={<Link className={linkClass} to="/admin/apps?tier=all">Browse all apps</Link>}>
-              No app is locked for your organisation. An app is locked on its own page under Apps.
+            <EmptyState action={<Link className={linkClass} to="/admin/apps?tier=all">{appText('catalogue.browseAll')}</Link>}>
+              {appText('locks.list.empty')}
             </EmptyState>
           ) : (
-            <RowList label="Locked apps">
+            <RowList label={appText('locks.list.title')}>
               {apps.map((app) => (
                 <LockedAppRow
                   app={app}

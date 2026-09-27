@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import type { AgentRecord, PersonalAssistantPresenceParticipant } from '../../../lib/api-client'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { getAgentScope } from '../agent-scope'
@@ -19,7 +20,6 @@ const agentActionBtnClass = [
  * than being in the channel, so a control somebody could use with that
  * standing stays on screen, disabled, rather than disappearing (plan R9).
  */
-const PLACEMENT_REASON = 'Only an organisation owner or admin can add or remove agents here'
 
 /**
  * A global agent is app-provided, so it can be placed here but never copied:
@@ -31,7 +31,7 @@ const isGlobalAgent = (agent: AgentRecord): boolean => getAgentScope(agent) === 
 
 const GlobalAgentPill = () => (
   <Pill radius="chip" size="sm" tone="outline">
-    global
+    {useTranslation('channels').t('members.global')}
   </Pill>
 )
 
@@ -64,6 +64,7 @@ export const CurrentAgentRow = ({
   onView,
   onUnbind,
 }: CurrentAgentRowProps) => {
+  const { t } = useTranslation('channels')
   const { token } = useAuthSession()
   return (
     <div className={rowClass}>
@@ -79,7 +80,7 @@ export const CurrentAgentRow = ({
       {isGlobalAgent(agent) ? <GlobalAgentPill /> : null}
       {isGlobalAgent(agent) ? null : <AgentVisibilityPill visibility={agent.visibility} />}
       <Pill className="border border-[color:var(--accent)]/30" radius="chip" size="sm" tone="accent">
-        agent
+        {t('members.agent')}
       </Pill>
       <div className="flex items-center gap-1">
         {isGlobalAgent(agent) ? null : (
@@ -87,7 +88,7 @@ export const CurrentAgentRow = ({
             className={agentActionBtnClass}
             disabled={clonePending}
             onClick={() => onClone(agent.id)}
-            title="Create a copy you own"
+            title={t('members.cloneAgent')}
             type="button"
           >
             <CloneIcon />
@@ -96,18 +97,18 @@ export const CurrentAgentRow = ({
         <button
           className={agentActionBtnClass}
           onClick={() => onView(agent.id)}
-          title="View agent details"
+          title={t('members.viewAgent')}
           type="button"
         >
           <ViewIcon />
         </button>
         <button
-          aria-label={`Remove ${agent.name} from channel`}
+          aria-label={t('overhaul.removeAgentFromChannel', { name: agent.name })}
           className={`${actionBtnClass} text-[color:var(--tx3)] hover:bg-[color:var(--danger-soft)] hover:text-[color:var(--danger-text)] disabled:opacity-40`}
           data-testid="channel-agent-remove"
           disabled={!canUnbind || unbindPending}
           onClick={() => onUnbind(agent.id, channelId)}
-          title={canUnbind ? 'Remove from channel' : PLACEMENT_REASON}
+          title={canUnbind ? t('overhaul.removeFromChannel') : t('overhaul.agentManagePermission')}
           type="button"
         >
           <CloseIcon className="h-3.5 w-3.5" />
@@ -135,6 +136,7 @@ export const CurrentPersonalAssistantRow = ({
   removePending,
   onRemove,
 }: CurrentPersonalAssistantRowProps) => {
+  const { t } = useTranslation('channels')
   const { token } = useAuthSession()
   const isMine = presence.principalUserId === currentUserId
   return (
@@ -144,17 +146,17 @@ export const CurrentPersonalAssistantRow = ({
           avatarAttachmentId: presence.avatarAttachmentId,
           id: presence.agentId,
           name: presence.displayName,
-          role: 'Personal Assistant',
+          role: t('members.personalAssistant'),
         }}
         size="sm"
         token={token}
       />
       <div className="min-w-0 flex-1">
         <div className="truncate text-sm font-medium text-[color:var(--tx)]">
-          {presence.displayName}
+          {t('members.personalAssistant')}
         </div>
         <div className="truncate text-xs text-[color:var(--tx3)]">
-          Personal Assistant
+          {t('members.personalAssistant')}
         </div>
       </div>
       <Pill className="border border-[color:var(--accent)]/30" radius="chip" size="sm" tone="accent">
@@ -167,7 +169,7 @@ export const CurrentPersonalAssistantRow = ({
           onClick={onRemove}
           type="button"
         >
-          Remove
+        {t('members.remove')}
         </button>
       ) : null}
     </div>
@@ -201,6 +203,7 @@ export const AvailableAgentRow = ({
   onClone,
   onBind,
 }: AvailableAgentRowProps) => {
+  const { t } = useTranslation('channels')
   const { token } = useAuthSession()
   return (
     <div className={rowClass}>
@@ -221,14 +224,14 @@ export const AvailableAgentRow = ({
             className={agentActionBtnClass}
             disabled={clonePending}
             onClick={() => onClone(agent.id)}
-            title="Create a copy you own"
+            title={t('members.cloneAgent')}
             type="button"
           >
             <CloneIcon />
           </button>
         )}
         <button
-          aria-label={`Add ${agent.name} to channel`}
+          aria-label={t('overhaul.addAgentToChannel', { name: agent.name })}
           className={[
             actionBtnClass,
             'border border-[color:var(--accent)]/30 text-[color:var(--thinking)]',
@@ -237,10 +240,10 @@ export const AvailableAgentRow = ({
           data-testid="channel-agent-add"
           disabled={!canBind || bindPending}
           onClick={() => onBind(agent.id, channelId)}
-          title={canBind ? undefined : PLACEMENT_REASON}
+          title={canBind ? undefined : t('overhaul.agentManagePermission')}
           type="button"
         >
-          Add
+          {t('overhaul.add')}
         </button>
       </div>
     </div>

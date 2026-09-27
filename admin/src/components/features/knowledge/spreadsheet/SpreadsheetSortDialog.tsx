@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { KNOWLEDGE_ICONS, KnowledgeGlyph } from '../knowledge-icons'
+import { useTranslation } from 'react-i18next'
 import {
   columnIndexToLabel,
   formatA1Range,
@@ -56,6 +57,7 @@ export const SpreadsheetSortDialog = ({
   sheet,
   sheetName,
 }: SpreadsheetSortDialogProps) => {
+  const { t } = useTranslation('spreadsheet')
   const [hasHeaderRow, setHasHeaderRow] = useState(true)
   const [keys, setKeys] = useState<SortKeyDraft[]>([
     { column: selection.c0, direction: 'asc' },
@@ -67,29 +69,28 @@ export const SpreadsheetSortDialog = ({
   )
   const columnLabel = (column: number): string => {
     const header = hasHeaderRow ? headerLabels?.[column]?.trim() : undefined
-    return header ? `${header} (${columnIndexToLabel(column)})` : `Column ${columnIndexToLabel(column)}`
+    return header ? `${header} (${columnIndexToLabel(column)})` : t('columnNamed', { column: columnIndexToLabel(column) })
   }
   const singleCell = selection.r0 === selection.r1 && selection.c0 === selection.c1
 
   return (
     <Dialog
-      description={`${sheetName} · ${formatA1Range(selection)}`}
+      description={t('sortRangeDescription', { sheet: sheetName, range: formatA1Range(selection) })}
       onClose={onClose}
       open={open}
       size="lg"
-      title="Sort range"
+      title={t('sortRange')}
     >
       <div className="grid gap-4 p-4" data-testid="spreadsheet-sort-dialog">
         {singleCell ? (
           <Notice tone="warning">
-            Only one cell is selected. Select the range you want sorted first —
-            sorting a single cell would reorder nothing.
+            {t('singleCellSortNotice')}
           </Notice>
         ) : null}
 
         <Checkbox
           checked={hasHeaderRow}
-          label="Data has header row"
+          label={t('dataHasHeaderRow')}
           onChange={setHasHeaderRow}
         />
 
@@ -97,10 +98,10 @@ export const SpreadsheetSortDialog = ({
           {keys.map((key, index) => (
             <div className="flex items-center gap-2" key={`${key.column}-${index}`}>
               <span className="w-16 shrink-0 text-xs text-[color:var(--tx3)]">
-                {index === 0 ? 'Sort by' : 'then by'}
+                {index === 0 ? t('sortBy') : t('thenBy')}
               </span>
               <Select
-                aria-label={index === 0 ? 'Sort by column' : `Then sort by column ${index + 1}`}
+                aria-label={index === 0 ? t('sortByColumn') : t('thenSortByColumn', { number: index + 1 })}
                 className="flex-1"
                 onChange={(event) => {
                   const column = Number(event.target.value)
@@ -115,7 +116,7 @@ export const SpreadsheetSortDialog = ({
                 ))}
               </Select>
               <Select
-                aria-label="Sort direction"
+                aria-label={t('sortDirection')}
                 onChange={(event) => {
                   const direction = event.target.value === 'desc' ? 'desc' : 'asc'
                   setKeys((current) =>
@@ -124,12 +125,12 @@ export const SpreadsheetSortDialog = ({
                 size="compact"
                 value={key.direction}
               >
-                <option value="asc">A → Z</option>
-                <option value="desc">Z → A</option>
+                <option value="asc">{t('sortAscending')}</option>
+                <option value="desc">{t('sortDescending')}</option>
               </Select>
               {keys.length > 1 ? (
                 <button
-                  aria-label={`Remove sort column ${index + 1}`}
+                  aria-label={t('removeSortColumn', { number: index + 1 })}
                   className="admin-button admin-button-secondary admin-button-compact"
                   onClick={() => setKeys((current) => current.filter((_, at) => at !== index))}
                   type="button"
@@ -155,13 +156,12 @@ export const SpreadsheetSortDialog = ({
             type="button"
           >
             <KnowledgeGlyph icon={KNOWLEDGE_ICONS.plus} />
-            Add another sort column
+            {t('addSortColumn')}
           </button>
         </div>
 
         <p className="text-xs text-[color:var(--tx3)]">
-          Formulas move with their rows the way a copy would: relative references
-          shift, absolute ones stay.
+          {t('formulaSortNote')}
         </p>
 
         <div className="flex justify-end gap-2">
@@ -170,7 +170,7 @@ export const SpreadsheetSortDialog = ({
             onClick={onClose}
             type="button"
           >
-            Cancel
+            {t('cancel')}
           </button>
           <button
             className="admin-button admin-button-primary"
@@ -179,7 +179,7 @@ export const SpreadsheetSortDialog = ({
             onClick={() => onSubmit({ hasHeaderRow, keys, range: selection, sheet })}
             type="button"
           >
-            Sort
+            {t('sort')}
           </button>
         </div>
       </div>

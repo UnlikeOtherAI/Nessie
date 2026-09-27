@@ -44,8 +44,10 @@ test('Session debug exports the dump the sign-in import reads back', () => {
   })
 })
 
-test('the export is an Advanced page and the sign-in import keeps the one session debug dialog', () => {
+test('the export is available as an Advanced page and an account-menu dialog', () => {
   const page = readSource('../src/pages/admin/SessionDebugPage.tsx')
+  const accountMenu = readSource('../src/layouts/admin-shell/UserMenuPopover.tsx')
+  const accountTrigger = readSource('../src/layouts/admin-shell/UserMenuTrigger.tsx')
   const importButton = readSource('../src/components/shared/LoginSessionImportButton.tsx')
   const dialog = readSource('../src/components/shared/SessionDebugDialog.tsx')
 
@@ -53,8 +55,11 @@ test('the export is an Advanced page and the sign-in import keeps the one sessio
   assert.match(page, /buildSessionDebugDump\(me\)/)
   assert.doesNotMatch(page, /loadStoredToken|document\.cookie/)
   assert.match(page, /fixedWidth: '10rem'/)
-  assert.match(page, /eyebrow="Advanced"/)
-  assert.match(page, /aria-label="Session debug JSON"/)
+  assert.match(page, /eyebrow=\{t\('adminPages\.advanced'\)\}/)
+  assert.match(page, /aria-label=\{t\('adminPages\.sessionDebugJson'\)\}/)
+  assert.match(accountMenu, /onDebug\(\)/)
+  assert.match(accountTrigger, /<SessionDebugDialog/)
+  assert.match(accountTrigger, /buildSessionDebugDump\(me\)/)
   assert.match(importButton, /SessionDebugDialog, SessionDebugIcon/)
   assert.doesNotMatch(importButton, /<svg/)
   assert.match(dialog, /initialFocusRef: textareaRef/)
@@ -75,9 +80,10 @@ test('the import doorway is reachable from mobile and Linux login without forkin
     /showMobileSessionImport = sessionState === 'unauthenticated' && isReactNativeWebView\(\)/,
   )
   assert.match(loginPage, /desktopPlatform\(\) === 'linux'/)
-  assert.match(loginPage, /label="Use Windows session"/)
+  assert.match(loginPage, /label=\{t\('login\.useWindowsSession'\)\}/)
   assert.match(loginPage, /variant="inline"/)
-  assert.match(loginPage, /LoginSessionImportButton onOpenChange=\{setSessionImportOpen\}/)
+  assert.match(importButton, /setOpen\(true\)/)
+  assert.match(importButton, /<SessionDebugDialog/)
   assert.match(loginPage, /paddingBottom: 'calc\(3\.5rem \+ env\(safe-area-inset-bottom, 0px\)\)'/)
   assert.match(importButton, /bottom: 'calc\(env\(safe-area-inset-bottom, 0px\) \+ 1rem\)'/)
   assert.match(importButton, /right: 'calc\(env\(safe-area-inset-right, 0px\) \+ 1rem\)'/)
@@ -102,7 +108,7 @@ test('imported bearer sessions stay nonrenewable and never register native push'
   assert.match(authProvider, /importedMutationsInFlightRef\.current > 0/)
   assert.match(authProvider, /performTerminalSessionLogout\(/)
   assert.match(authProvider, /ending\.mode === 'imported'/)
-  assert.match(teamRecovery, /IMPORTED_SESSION_SCOPE_MESSAGE/)
+  assert.match(teamRecovery, /importedSessionScopeMessage\(\)/)
   assert.match(renewal, /getAccessTokenExpiresAtMs\(token\)/)
   assert.match(
     nativeBridge,

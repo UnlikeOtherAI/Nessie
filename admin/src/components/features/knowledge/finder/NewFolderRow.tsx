@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { KNOWLEDGE_ICONS, KnowledgeGlyph } from '../knowledge-icons'
+import { useTranslation } from 'react-i18next'
 import { Input } from '../../../shared/FormControls'
 
 /**
@@ -20,6 +21,7 @@ export const NewFolderRow = ({
   onSubmit: (name: string) => void
   pending: boolean
 }) => {
+  const { t } = useTranslation('knowledgeFinder')
   const [name, setName] = useState('')
   const doneRef = useRef(false)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -48,7 +50,7 @@ export const NewFolderRow = ({
         icon={KNOWLEDGE_ICONS.folder}
       />
       <Input
-        aria-label="Folder name"
+        aria-label={t('folderName')}
         className="min-w-0 flex-1"
         disabled={pending}
         onBlur={submit}
@@ -62,7 +64,7 @@ export const NewFolderRow = ({
             finish(onCancel)
           }
         }}
-        placeholder="Folder name"
+        placeholder={t('folderName')}
         ref={inputRef}
         size="compact"
         value={name}

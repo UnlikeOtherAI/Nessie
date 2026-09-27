@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { FormError } from '../../../components/shared/FormActions'
 import { Row, RowList } from '../../../components/shared/RowList'
 import {
@@ -22,20 +23,6 @@ import { SendBoundaryEditor } from './SendBoundaryEditor'
  * action; this screen is where they edit it after seeing how it went.
  */
 
-const formatExpiry = (expiresAt: string | null): string =>
-  expiresAt === null
-    ? 'Until you revoke it'
-    : `Until ${new Date(expiresAt).toLocaleString()}`
-
-/** The running shape of a judged grant: what it did, not how confident it was. */
-const decisionShape = (grant: SendGrant): string | null => {
-  if (grant.mode !== 'judged') return null
-  if (grant.decidedCount === 0 && grant.askedCount === 0) {
-    return 'Nothing yet'
-  }
-  return `${grant.decidedCount} sent · ${grant.askedCount} asked you`
-}
-
 const GrantRow = ({
   grant,
   onRevoke,
@@ -45,6 +32,7 @@ const GrantRow = ({
   onRevoke: () => void
   revoking: boolean
 }) => {
+  const { t, i18n } = useTranslation('settingsConnections')
   const update = useGrantSendAuthorization()
   const [editing, setEditing] = useState(false)
   const [boundary, setBoundary] = useState(grant.boundary ?? '')
@@ -60,7 +48,7 @@ const GrantRow = ({
         boundary,
       },
       {
-        onError: (cause) => setError(cause instanceof Error ? cause.message : 'That did not save. Try again.'),
+        onError: () => setError(t('sendAuthorization.saveError')),
         onSuccess: () => setEditing(false),
       },
     )
@@ -85,17 +73,25 @@ const GrantRow = ({
           onClick={onRevoke}
           type="button"
         >
-          Revoke
+          {t('sendAuthorization.revoke')}
         </button>
       }
     >
       <p className="mt-1 text-[11px] text-[color:var(--tx3)]">
         {grant.mode === 'judged'
-          ? 'Decides within your note, and asks when unsure'
-          : 'Sends whenever you ask'}
+          ? t('sendAuthorization.judged')
+          : t('sendAuthorization.onRequest')}
         {' · '}
-        {formatExpiry(grant.expiresAt)}
-        {decisionShape(grant) ? ` · ${decisionShape(grant)}` : ''}
+        {grant.expiresAt === null
+          ? t('sendAuthorization.untilRevoked')
+          : t('sendAuthorization.untilDate', {
+            date: new Date(grant.expiresAt).toLocaleString(i18n.resolvedLanguage),
+          })}
+        {grant.mode === 'judged' ? (
+          grant.decidedCount === 0 && grant.askedCount === 0
+            ? ` · ${t('sendAuthorization.noDecisions')}`
+            : ` · ${t('sendAuthorization.sentCount', { count: grant.decidedCount })} · ${t('sendAuthorization.askedCount', { count: grant.askedCount })}`
+        ) : null}
       </p>
       {grant.mode === 'judged' && !editing ? (
         <p className="mt-1 text-[11px] leading-4 text-[color:var(--tx2)]">
@@ -105,7 +101,7 @@ const GrantRow = ({
             onClick={() => setEditing(true)}
             type="button"
           >
-            Edit
+            {t('sendAuthorization.edit')}
           </button>
         </p>
       ) : null}
@@ -123,7 +119,7 @@ const GrantRow = ({
               onClick={save}
               type="button"
             >
-              Save
+              {t('sendAuthorization.save')}
             </button>
             <button
               className="admin-button admin-button-secondary"
@@ -131,7 +127,7 @@ const GrantRow = ({
               onClick={() => setEditing(false)}
               type="button"
             >
-              Cancel
+              {t('sendAuthorization.cancel')}
             </button>
           </div>
         </>
@@ -147,6 +143,7 @@ const GrantRow = ({
  * they agreed to learns just as much from "Nothing yet".
  */
 export const SendAuthorizationSection = ({ connectionId }: { connectionId: string }) => {
+  const { t } = useTranslation('settingsConnections')
   const grants = useSendGrants()
   const revoke = useRevokeSendGrant()
   const [error, setError] = useState<string | null>(null)
@@ -155,14 +152,12 @@ export const SendAuthorizationSection = ({ connectionId }: { connectionId: strin
   return (
     <div className="grid gap-2" data-testid="send-authorizations">
       <p className="text-sm text-[color:var(--tx2)]">
-        These agents can act as you when you ask them to, without approving each
-        one. They can never act from an automation or a schedule, and never on
-        something other than what you saw.
+        {t('sendAuthorization.description')}
       </p>
       {rows.length === 0 ? (
-        <p className="text-sm text-[color:var(--tx3)]">Nothing yet.</p>
+        <p className="text-sm text-[color:var(--tx3)]">{t('sendAuthorization.empty')}</p>
       ) : (
-        <RowList label="Standing send permissions">
+        <RowList label={t('sendAuthorization.listLabel')}>
           {rows.map((grant) => (
             <GrantRow
               grant={grant}
@@ -170,7 +165,7 @@ export const SendAuthorizationSection = ({ connectionId }: { connectionId: strin
               onRevoke={() => {
                 setError(null)
                 revoke.mutate(grant.id, {
-                  onError: (cause) => setError(cause instanceof Error ? cause.message : 'Could not revoke it.'),
+                  onError: () => setError(t('sendAuthorization.revokeError')),
                 })
               }}
               revoking={revoke.isPending}

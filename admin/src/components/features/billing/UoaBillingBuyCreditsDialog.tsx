@@ -1,5 +1,7 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { BillingCreditsManagerV1 } from '@unlikeotherai/billing-statement-protocol'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 
 import { useUoaBillingCreditTopUp } from '../../../facades/billing/hooks'
 import { Dialog } from '../../shared/Dialog'
@@ -19,6 +21,7 @@ export const UoaBillingBuyCreditsDialog = ({
   onClose: () => void
   open: boolean
 }) => {
+  const { t } = useTranslation('billing')
   const topUp = useUoaBillingCreditTopUp()
   const offers = credits.funding_policy.offers
   const [selectedId, setSelectedId] = useState(offers[0]?.id)
@@ -84,16 +87,16 @@ export const UoaBillingBuyCreditsDialog = ({
           type="button"
         >
           {topUp.isPending
-            ? 'Redirecting…'
+            ? t('buy.redirecting')
             : selected
-              ? `Buy ${selected.credits_received.display}`
+              ? t('buy.buyAmount', { amount: selected.credits_received.display })
               : credits.funding_policy.title}
         </button>
       </div>
 
       {topUp.error instanceof Error && (
         <div className="mt-3 text-xs text-[color:var(--danger-text)]">
-          {topUp.error.message}
+          {formErrorMessage(topUp.error, t('statement.actionError'))}
         </div>
       )}
     </Dialog>

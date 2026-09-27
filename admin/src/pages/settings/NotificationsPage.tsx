@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useUpdatePreferences } from '../../facades/auth/hooks'
 import { useChannels, useSetChannelMute } from '../../facades/channels/hooks'
 import { formErrorMessage } from '../../facades/forms/form-errors'
@@ -22,6 +23,7 @@ const getBrowserTimeZone = (): string =>
   Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
 
 export const NotificationsPage = () => {
+  const { t } = useTranslation('settings')
   const { me } = useAuthSession()
   const { focusModeEnabled, setFocusModeEnabled, updating: focusModeUpdating } = useFocusMode()
   const channelsQuery = useChannels()
@@ -40,33 +42,33 @@ export const NotificationsPage = () => {
   // Unmute leaves the list at once; a failed save puts the row back and says why.
   const unmute = async (channelId: string) => {
     const channel = channels.find((candidate) => candidate.id === channelId)
-    const name = channel ? conversationName(channel) : 'The conversation'
+    const name = channel ? conversationName(channel) : t('notifications.mutedLabel')
     setChannelFeedback(null)
     setChannelMuteOverrides((current) => ({ ...current, [channelId]: false }))
 
     try {
       const result = await setChannelMute.mutateAsync({ channelId, muted: false })
       setChannelMuteOverrides((current) => ({ ...current, [channelId]: result.muted }))
-      setChannelFeedback({ kind: 'success', message: `${name} is no longer muted.` })
+      setChannelFeedback({ kind: 'success', message: t('notifications.unmutedSuccess', { name }) })
     } catch (error) {
       setChannelMuteOverrides((current) => ({ ...current, [channelId]: true }))
       setChannelFeedback({
         kind: 'error',
-        message: formErrorMessage(error, `${name} could not be unmuted.`),
+        message: formErrorMessage(error, t('notifications.unmuteFailed', { name })),
       })
     }
   }
 
   return (
     <SettingsPanel
-      eyebrow="Your settings"
-      title="Notifications"
+      eyebrow={t('security.yourSettings')}
+      title={t('notifications.title')}
       actions={[
         {
           disabled: updatePreferences.isPending,
           form: 'notification-preferences-form',
           id: 'save-preferences',
-          label: updatePreferences.isPending ? 'Saving…' : 'Save preferences',
+          label: updatePreferences.isPending ? t('common.saving') : t('notifications.savePreferences'),
           onSelect: () => undefined,
           primary: true,
           priority: 100,
@@ -80,20 +82,20 @@ export const NotificationsPage = () => {
             preferences form's `key={me.user.id}` remount boundary below. */}
         <div className="grid gap-4">
           <section className="admin-card p-4">
-            <SectionLabel>Focus mode</SectionLabel>
+            <SectionLabel>{t('notifications.focusMode')}</SectionLabel>
             <div className="mt-4 flex items-center justify-between gap-4">
               <div>
-                <div className="font-semibold text-[color:var(--tx)]">Pause distractions</div>
+                <div className="font-semibold text-[color:var(--tx)]">{t('notifications.pauseDistractions')}</div>
                 <div className="mt-1 text-sm text-[color:var(--tx2)]">
                   {focusModeEnabled
-                    ? 'Push notifications, app badges, and unread emphasis are paused on every Nessie device.'
-                    : 'Pause push notifications and mute attention cues on every device while you work.'}
+                    ? t('notifications.focusEnabledDescription')
+                    : t('notifications.focusDisabledDescription')}
                 </div>
               </div>
               <Switch
                 checked={focusModeEnabled}
                 disabled={focusModeUpdating}
-                label="Toggle focus mode"
+                label={t('notifications.toggleFocus')}
                 onChange={setFocusModeEnabled}
               />
             </div>
@@ -108,12 +110,12 @@ export const NotificationsPage = () => {
         </div>
 
         <Card variant="section">
-          <SectionLabel>Muted conversations</SectionLabel>
+          <SectionLabel>{t('notifications.mutedLabel')}</SectionLabel>
           <div className="mt-4">
             <QueryState
               className="py-4"
-              errorLabel="Muted conversations could not be loaded."
-              loadingLabel="Loading muted conversations…"
+              errorLabel={t('notifications.mutedLoadFailed')}
+              loadingLabel={t('notifications.mutedLoading')}
               query={channelsQuery}
             >
               {() => (

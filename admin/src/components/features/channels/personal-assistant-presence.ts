@@ -5,6 +5,15 @@ export const personalAssistantPresenceKey = (
   principalUserId: string,
 ): string => `${agentId}:${principalUserId}`
 
+/** Only the viewer's own system projection receives app-controlled copy. */
+export const personalAssistantDisplayName = (
+  presence: PersonalAssistantPresenceParticipant,
+  viewerUserId: string | null | undefined,
+  translatedOwnName: string,
+): string => presence.principalUserId === viewerUserId
+  ? translatedOwnName
+  : presence.displayName
+
 export const indexPersonalAssistantPresences = (
   presences: PersonalAssistantPresenceParticipant[],
 ): Map<string, PersonalAssistantPresenceParticipant> => new Map(

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
+import { catalogText } from './support/localization-assertions.js'
 
 import { JSDOM } from 'jsdom'
 import { openOverlayIn } from './support/overlay-host'
@@ -9,6 +10,9 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 
 import { ConfirmDialog } from '../src/components/shared/ConfirmDialog.js'
+import { initializeTestLocalization } from './support/localization-assertions.js'
+
+await initializeTestLocalization()
 
 /**
  * The confirm-then-act dialog that replaced four `window.confirm` calls.
@@ -216,24 +220,28 @@ const source = (path: string) => readFileSync(new URL(`../src/${path}`, import.m
 
 test('every converted confirm still says exactly what it said', () => {
   const messages = source('components/features/channels/useChannelMessageActions.tsx')
-  assert.match(messages, /title="Delete this message\?"/)
-  assert.match(messages, /: 'This cannot be undone\.'/)
-  assert.match(messages, /Deleting this announcement cancels outstanding acknowledgements and reminders/)
+  assert.match(messages, /t\('child\.messageDelete\.title'\)/)
+  assert.match(messages, /t\('overhaul\.cannotUndo'\)/)
+  assert.match(messages, /t\('overhaul\.deleteAnnouncementConsequences'\)/)
 
   // Deleting a project moved from the Projects sidebar's row menu to the
   // project's Settings › General, and its confirm moved with it, unchanged.
   const projectDelete = source('pages/project/settings/ProjectDeleteSection.tsx')
-  assert.ok(projectDelete.includes('title={`Delete project "${project.name}"?`}'))
-  assert.match(projectDelete, /body="This cannot be undone\."/)
+  assert.match(projectDelete, /title=\{t\('projectSettings\.delete\.confirmTitle', \{ name: project\.name \}\)\}/)
+  assert.match(projectDelete, /body=\{t\('projectSettings\.delete\.confirmBody'\)\}/)
 
   // The column editor moved out of ProjectSettingsPage when a project gained
-  // many boards; the confirm it owns is unchanged.
+  // many boards; its confirm names a built-in column in the viewer's locale.
   const columns = source('pages/project/settings/BoardColumnsEditor.tsx')
-  assert.ok(columns.includes('title={`Delete column "${column.name}"?`}'))
+  assert.match(
+    columns,
+    /title=\{t\('boardSettings\.deleteColumnTitle', \{ name: projectBoardColumnName\(column, t\) \}\)\}/,
+  )
 
   const iterations = source('pages/project/ProjectBacklogTab.tsx')
-  assert.ok(iterations.includes('title={`Delete "${iteration.name}"?`}'))
-  assert.match(iterations, /body="Its tasks return to the backlog\."/)
+  assert.match(iterations, /title=\{t\('backlog\.deleteSprintTitle', \{ name: iteration\.name \}\)\}/)
+  assert.match(iterations, /body=\{t\('backlog\.deleteSprintBody'\)\}/)
+  assert.equal(catalogText('projects', 'backlog.deleteSprintBody'), 'Its tasks return to the backlog.')
 })
 
 // The four destructive deletes are the reason this component exists; a fifth

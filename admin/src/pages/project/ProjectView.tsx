@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Archive, LayoutGrid, List, Plus, Settings, UsersRound } from 'lucide-react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { ApiClientError } from '@nessie/client-core'
+import { formErrorMessage } from '../../facades/forms/form-errors'
 import { ProjectDashboard } from '../../components/features/projects/ProjectDashboard'
+import { projectBoardName } from '../../components/features/projects/board-name-presentation'
 import { ProjectPageHeader } from '../../components/features/projects/ProjectPageHeader'
 import { TaskDialog } from '../../components/features/projects/kanban/TaskDialog'
 import type {
@@ -38,6 +41,7 @@ import { ProjectDashboardsTab } from './ProjectDashboardsTab'
 import { ProjectSettingsPage } from './ProjectSettingsPage'
 
 export const ProjectView = () => {
+  const { t } = useTranslation('projects')
   const { projectId } = useParams<{ projectId: string }>()
   const location = useLocation()
   const navigate = useNavigate()
@@ -198,8 +202,8 @@ export const ProjectView = () => {
       disabled: syncing,
       id: `source-${source.id}`,
       label: syncing
-        ? 'Syncing…'
-        : boardSources.length === 1 ? 'Sync' : `Sync ${source.name}`,
+        ? t('boardView.syncing')
+        : boardSources.length === 1 ? t('boardView.sync') : t('boardView.syncNamed', { name: source.name }),
       onSelect: () => {
         // A source whose health names a remedy cannot be fixed by syncing:
         // the row is the doorway to the remedy instead.
@@ -215,11 +219,8 @@ export const ProjectView = () => {
             // from a sync that has not started.
             onError: (cause) =>
               pushToast({
-                body:
-                  cause instanceof Error
-                    ? cause.message
-                    : 'The sync could not be started.',
-                title: `Could not sync ${source.name}`,
+                body: formErrorMessage(cause, t('boardView.syncStartFailed')),
+                title: t('boardView.syncFailedNamed', { name: source.name }),
               }),
           },
         )
@@ -238,7 +239,7 @@ export const ProjectView = () => {
       kind: 'custom',
       // Whose cards are on screen is the state the board is read through, and
       // a menu row cannot stand in for a picker with avatars and a search.
-      label: 'Filter board by assignee',
+      label: t('board.assigneeFilter.label'),
       pinned: true,
       priority: 90,
       render: () => (
@@ -263,16 +264,16 @@ export const ProjectView = () => {
           checked: chrome.view === 'cards',
           outlineIcon: LayoutGrid,
           id: 'view-cards',
-          label: 'Cards',
+          label: t('boardView.cards'),
           onSelect: () => chrome.setView('cards'),
         },
         {
           checked: chrome.view === 'lines',
           outlineIcon: List,
           id: 'view-lines',
-          label: 'Lines',
+          label: t('boardView.lines'),
           onSelect: () => chrome.setView('lines'),
-          title: 'One line per card: title and priority only',
+          title: t('boardView.linesHelp'),
         },
         { id: 'view-separator', kind: 'separator' } as const,
         {
@@ -280,16 +281,16 @@ export const ProjectView = () => {
           checked: chrome.showArchived,
           outlineIcon: Archive,
           id: 'show-archived',
-          label: 'Show archived',
+          label: t('boardView.showArchived'),
           onSelect: () => chrome.setShowArchived(!chrome.showArchived),
-          title: 'Add a last column for cancelled and failed work',
+          title: t('boardView.showArchivedHelp'),
         },
         ...(project
           ? [
               {
                 outlineIcon: UsersRound,
                 id: 'project-members',
-                label: `Members (${project.memberCount})`,
+                label: t('boardView.members', { count: project.memberCount }),
                 onSelect: openMembers,
               },
             ]
@@ -300,9 +301,9 @@ export const ProjectView = () => {
         ...(canAdminister
           ? [
               {
-                outlineIcon: Settings,
+                 outlineIcon: Settings,
                 id: 'edit-columns',
-                label: 'Board settings…',
+                label: t('boardView.settings'),
                 onSelect: () =>
                   void navigate(
                     board
@@ -312,9 +313,9 @@ export const ProjectView = () => {
               },
               { id: 'board-admin-separator', kind: 'separator' } as const,
               {
-                outlineIcon: Plus,
+                 outlineIcon: Plus,
                 id: 'new-board',
-                label: 'New board…',
+                label: t('boardView.newBoard'),
                 onSelect: () => void navigate(`${projectSettingsPath(projectId, 'boards')}&create=board`),
               },
             ]
@@ -327,20 +328,20 @@ export const ProjectView = () => {
           ? [{
               id: 'board-truncated',
               kind: 'note',
-              label: 'Showing the 500 most recently updated cards.',
+              label: t('boardView.truncated'),
             } as const]
           : []),
       ],
       kind: 'menu',
       // Not "Board": the title already names this board, so a second "Board"
       // here would name no decision.
-      label: 'Configure',
+      label: t('boardView.configure'),
       priority: 60,
-      title: 'Configure this board',
+      title: t('boardView.configureHelp'),
     },
     {
       id: 'new-task',
-      label: 'New task',
+      label: t('boardView.newTask'),
       onSelect: () => setTaskDialogOpen(true),
       primary: true,
       priority: 100,
@@ -373,7 +374,7 @@ export const ProjectView = () => {
         // The board names itself. The project is one row up in the sidebar and
         // one press back on a phone, and repeating it here cost the row that
         // used to carry the board's own name as a subtitle.
-        title={onBoard ? board?.name : undefined}
+        title={onBoard && board ? projectBoardName(board, t) : undefined}
       />
 
       <div className="min-h-0 flex-1">
@@ -391,10 +392,10 @@ export const ProjectView = () => {
           <ProjectDashboard projectId={projectId} />
         ) : (
           <QueryState
-            emptyLabel="This project has no boards yet."
-            errorLabel="Failed to load boards."
+            emptyLabel={t('boardView.noBoards')}
+            errorLabel={t('boardDirectory.error')}
             isEmpty={boards.length === 0}
-            loadingLabel="Loading boards…"
+            loadingLabel={t('boardDirectory.loading')}
             query={{
               isError: boardsQuery.isError && !boardsFailedWithContent,
               isLoading: boardsQuery.isLoading || !hasCurrentBoards,
@@ -405,9 +406,9 @@ export const ProjectView = () => {
               <>
                 {boardsFailedWithContent ? (
                   <Notice className="m-4" role="alert" size="sm" tone="danger">
-                    Couldn&apos;t refresh boards.
+                    {t('boardView.refreshFailed')}
                     <button className="ml-2 underline" onClick={() => void boardsQuery.refetch()} type="button">
-                      Retry
+                      {t('board.retry')}
                     </button>
                   </Notice>
                 ) : null}
@@ -419,28 +420,28 @@ export const ProjectView = () => {
       </div>
       {taskUnavailable ? (
         <Notice className="m-4" role="alert" size="sm" tone="danger">
-          That ticket is no longer available to you.
+          {t('boardView.ticketUnavailable')}
           <button className="ml-2 underline" onClick={closeTaskDetail} type="button">
-            Close ticket
+            {t('boardView.closeTicket')}
           </button>
         </Notice>
       ) : null}
       {taskReadFailed ? (
         <Notice className="m-4" role="alert" size="sm" tone="danger">
-          The ticket could not be loaded.
+          {t('boardView.ticketLoadFailed')}
           <button className="ml-2 underline" onClick={retryTaskDetail} type="button">
-            Retry
+            {t('board.retry')}
           </button>
         </Notice>
       ) : null}
       {taskBoardUnavailable ? (
         <Notice className="m-4" role="alert" size="sm" tone="danger">
-          That ticket&apos;s board is not available yet.
+          {t('boardView.ticketBoardUnavailable')}
           <button className="ml-2 underline" onClick={retryTaskDetail} type="button">
-            Retry
+            {t('board.retry')}
           </button>
           <button className="ml-2 underline" onClick={closeTaskDetail} type="button">
-            Close ticket
+            {t('boardView.closeTicket')}
           </button>
         </Notice>
       ) : null}

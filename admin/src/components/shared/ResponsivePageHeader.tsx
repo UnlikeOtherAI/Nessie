@@ -1,6 +1,7 @@
 import { faChevronDown, faEllipsis } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import type { CSSProperties, ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Popover } from '../overlays/Popover'
 import { PageHeaderMenu } from './PageHeaderMenu'
 import { SectionLabel } from '../primitives/SectionLabel'
@@ -49,7 +50,7 @@ export type ResponsivePageHeaderProps = {
   leading?: ReactNode
   onBack?: () => void
   title: string
-  titlePrefix?: ReactNode
+  titleAside?: ReactNode
   titleId?: string
   titleInput?: {
     ariaLabel: string
@@ -138,11 +139,12 @@ export const ResponsivePageHeader = ({
   leading,
   onBack,
   title,
-  titlePrefix,
+  titleAside,
   titleId,
   titleInput,
   titleTone = 'page',
 }: ResponsivePageHeaderProps) => {
+  const { t } = useTranslation('common')
   const showHeaderAccountMenu = useHeaderAccountMenuVisible() && !actionBar
   const {
     actionMeasureRefs,
@@ -285,18 +287,18 @@ export const ResponsivePageHeader = ({
               aria-controls={`${menuIdPrefix}-${MORE_ACTION_ID}`}
               aria-expanded={openMenu === MORE_ACTION_ID}
               aria-haspopup="menu"
-              aria-label="More page actions"
+              aria-label={t('header.moreActions')}
               className={actionClassName(moreAction, openMenu === MORE_ACTION_ID)}
               onClick={() => toggleMenu(MORE_ACTION_ID)}
               ref={(element) => { triggerRefs.current[MORE_ACTION_ID] = element }}
-              title="More page actions"
+              title={t('header.moreActions')}
               type="button"
             ><FontAwesomeIcon className="h-3 w-3" icon={faEllipsis} /></button>
             <Popover
               anchorRef={anchorRefFor(MORE_ACTION_ID)}
               className={menuPanelClassName}
               id={`${menuIdPrefix}-${MORE_ACTION_ID}`}
-              label="More page actions"
+              label={t('header.moreActions')}
               onClose={() => closeMenu()}
               onKeyDown={handleMenuKeys}
               open={openMenu === MORE_ACTION_ID}
@@ -339,15 +341,12 @@ export const ResponsivePageHeader = ({
             <div className="flex flex-shrink-0 items-center gap-[var(--page-header-gap)]">
               {leading}
               {onBack ? (
-                <PhoneBackButton label={`Back from ${title}`} onBack={onBack} />
+                <PhoneBackButton label={t('header.backFrom', { title })} onBack={onBack} />
               ) : null}
             </div>
           ) : null}
-          <div className={titlePrefix
-            ? 'flex min-w-0 flex-1 flex-col justify-center gap-0.5 md:flex-row md:items-center md:justify-start md:gap-4'
-            : 'flex min-w-0 flex-1 items-center gap-4'}>
-            {titlePrefix ? <div className="min-w-0 max-w-full md:flex-shrink">{titlePrefix}</div> : null}
-            <div className={titlePrefix ? 'min-w-0 max-w-full md:flex-shrink-0' : 'min-w-0 flex-1'}>
+          <div className="flex min-w-0 flex-1 items-center gap-4">
+            <div className={titleAside ? 'min-w-0 flex-1 md:flex-none' : 'min-w-0 flex-1'}>
               {eyebrow ? (
                 <div className="truncate text-[10px] font-semibold uppercase tracking-[0.2em] text-[color:var(--tx3)]">
                   {eyebrow}
@@ -371,6 +370,7 @@ export const ResponsivePageHeader = ({
                 </Heading>
               )}
             </div>
+            {titleAside ? <div className="hidden min-w-0 flex-1 md:block">{titleAside}</div> : null}
           </div>
         </div>
 
@@ -402,11 +402,11 @@ export const ResponsivePageHeader = ({
                   aria-controls={`${menuIdPrefix}-${MORE_ACTION_ID}`}
                   aria-expanded={openMenu === MORE_ACTION_ID}
                   aria-haspopup="menu"
-                  aria-label="More page actions"
+                  aria-label={t('header.moreActions')}
                   className={actionClassName(moreAction, openMenu === MORE_ACTION_ID)}
                   onClick={() => toggleMenu(MORE_ACTION_ID)}
                   ref={(element) => { triggerRefs.current[MORE_ACTION_ID] = element }}
-                  title="More page actions"
+                  title={t('header.moreActions')}
                   type="button"
                 >
                   <FontAwesomeIcon className="h-3 w-3" icon={faEllipsis} />
@@ -415,7 +415,7 @@ export const ResponsivePageHeader = ({
                   anchorRef={anchorRefFor(MORE_ACTION_ID)}
                   className={menuPanelClassName}
                   id={`${menuIdPrefix}-${MORE_ACTION_ID}`}
-                  label="More page actions"
+                  label={t('header.moreActions')}
                   onClose={() => closeMenu()}
                   onKeyDown={handleMenuKeys}
                   open={openMenu === MORE_ACTION_ID}
@@ -436,6 +436,9 @@ export const ResponsivePageHeader = ({
         ) : null}
       </div>
 
+      {titleAside ? (
+        <div className="min-w-0 px-[var(--page-gutter)] pb-2 md:hidden">{titleAside}</div>
+      ) : null}
       {below ? <div className="min-w-0 px-[var(--page-gutter)] pb-2">{below}</div> : null}
 
       <div
@@ -450,7 +453,7 @@ export const ResponsivePageHeader = ({
         <div className="flex items-center gap-[var(--page-header-gap)]" ref={leadingMeasureRef}>
           {leading}
           {onBack ? (
-            <PhoneBackButton label={`Back from ${title}`} onBack={onBack} />
+            <PhoneBackButton label={t('header.backFrom', { title })} onBack={onBack} />
           ) : null}
         </div>
         {actions.map((action) => (

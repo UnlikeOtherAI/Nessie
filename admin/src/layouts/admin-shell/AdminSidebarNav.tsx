@@ -8,8 +8,11 @@ import {
   isAdminNavGroupVisible,
   isAdminNavItemActive,
   isAdminNavItemVisible,
+  adminNavGroupTranslationKey,
+  adminNavItemTranslationKey,
 } from './admin-nav-items';
 import type { AdminNavGroup, AdminNavGroupId, AdminNavViewer } from './admin-nav-items';
+import { useTranslation } from 'react-i18next';
 
 // Re-exported so existing call sites (e.g. `admin/test/*-nav-*.test.ts`,
 // which import the nav table straight from this file) keep working without
@@ -30,6 +33,7 @@ type AdminNavSectionProps = {
   isCollapsed: boolean;
   onToggle: (id: AdminNavGroupId) => void;
   pathname: string;
+  t: (key: string) => string;
   viewer: AdminNavViewer;
 };
 
@@ -38,13 +42,14 @@ const AdminNavSection = ({
   isCollapsed,
   onToggle,
   pathname,
+  t,
   viewer,
 }: AdminNavSectionProps) => (
   <SidebarMenuSection
     id={`admin-nav-${group.id}`}
     isCollapsed={isCollapsed}
     onToggle={() => onToggle(group.id)}
-    title={group.heading}
+    title={t(adminNavGroupTranslationKey(group.id))}
   >
     {group.items
       .filter((item) => isAdminNavItemVisible(item, viewer))
@@ -56,7 +61,7 @@ const AdminNavSection = ({
             : undefined}
           icon={item.icon}
           key={item.path}
-          label={item.label}
+          label={t(adminNavItemTranslationKey(item.path) ?? item.label)}
           to={item.path}
         />
       ))}
@@ -71,6 +76,7 @@ export const AdminSidebarNav = ({
   isSuperAdmin,
   isUoaSession,
 }: AdminSidebarNavProps) => {
+  const { t } = useTranslation('shell');
   const nativeTouchShell = isReactNativeWebView();
   const viewer = useMemo<AdminNavViewer>(
     () => ({ canManageOrganization, isAdmin, isOwner, isSuperAdmin, isUoaSession }),
@@ -105,13 +111,13 @@ export const AdminSidebarNav = ({
             ? {
               ...item,
               badgeCount: failedWorkflowRuns.length,
-              badgeLabel: `${failedWorkflowRuns.length} failed workflow runs`,
+              badgeLabel: t('adminNav.failedWorkflowRuns', { total: failedWorkflowRuns.length }),
               badgeTestId: 'nav-workflows-failed-count',
             }
             : item,
         ),
       })),
-    [failedWorkflowRuns.length, visibleGroups],
+    [failedWorkflowRuns.length, t, visibleGroups],
   );
 
   return (
@@ -130,6 +136,7 @@ export const AdminSidebarNav = ({
             key={group.id}
             onToggle={toggleSection}
             pathname={pathname}
+            t={t}
             viewer={viewer}
           />
         ))}
@@ -147,7 +154,7 @@ export const AdminSidebarNav = ({
                   strokeLinejoin="round"
                 />
               </svg>
-              <span className="min-w-0 flex-1 truncate">Full refresh</span>
+              <span className="min-w-0 flex-1 truncate">{t('adminNav.fullRefresh')}</span>
             </button>
           </div>
         ) : null}

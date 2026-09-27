@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { KNOWLEDGE_ICONS, KnowledgeGlyph } from './knowledge-icons'
+import { useTranslation } from 'react-i18next'
 import { firstFileOnly, useFileDrop } from '../../../hooks/useFileDrop'
 import { Dialog } from '../../shared/Dialog'
 
@@ -21,6 +22,7 @@ export const FileVersionUploadDialog = ({
   progressPct: number
   error?: string | null
 }) => {
+  const { t } = useTranslation('knowledgeContent')
   const inputRef = useRef<HTMLInputElement>(null)
   const [pickedName, setPickedName] = useState<string | null>(null)
 
@@ -36,7 +38,7 @@ export const FileVersionUploadDialog = ({
       dismissDisabled={uploading}
       onClose={onClose}
       open
-      title="Upload a new version"
+      title={t('uploadNewVersion')}
     >
       <button
         className={[
@@ -55,7 +57,7 @@ export const FileVersionUploadDialog = ({
         {uploading ? (
           <>
             <span className="text-sm font-medium text-[color:var(--tx)]">
-              Uploading… {progressPct}%
+              {t('uploadingPercent', { percent: progressPct })}
             </span>
             <div className="h-1.5 w-full overflow-hidden rounded-full bg-[color:var(--overlay)]">
               <div
@@ -67,7 +69,7 @@ export const FileVersionUploadDialog = ({
         ) : (
           <>
             <span className="text-sm font-medium text-[color:var(--tx)]">
-              Drop a file here, or tap to choose
+              {t('dropOrChooseFile')}
             </span>
             {pickedName ? (
               <span className="max-w-full truncate text-xs text-[color:var(--tx3)]">{pickedName}</span>

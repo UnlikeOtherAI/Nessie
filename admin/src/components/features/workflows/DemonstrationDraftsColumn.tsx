@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useGeneralizeDemonstration, type DemonstrationRecord } from '../../../facades/demonstrations/hooks'
 import { ColumnBrowserColumn } from '../../shared/column-browser/ColumnBrowserColumn'
 import { EmptyState } from '../../shared/EmptyState'
@@ -19,20 +20,21 @@ export const DemonstrationDraftsColumn = ({
   onBack,
   onReview,
 }: DemonstrationDraftsColumnProps) => {
+  const { t } = useTranslation('workflows')
   const generalizeDemonstration = useGeneralizeDemonstration()
 
   return (
     <ColumnBrowserColumn
       onBack={onBack}
       showBack
-      title={`Demonstrations (${demonstrations.length})`}
+      title={`${t('demonstrations')} (${demonstrations.length})`}
     >
       {demonstrations.length === 0 ? (
         <EmptyState>
-          No recorded routines yet. Record one from its channel when work is happening.
+          {t('noDemonstrations')}
         </EmptyState>
       ) : (
-        <RowList label="Demonstrations">
+        <RowList label={t('demonstrations')}>
           {demonstrations.map((demonstration) => {
             const { workflowTemplateId } = demonstration
             return (
@@ -41,14 +43,14 @@ export const DemonstrationDraftsColumn = ({
                 title={
                   <span className="flex items-center gap-2">
                     <span className="min-w-0 flex-1 truncate">
-                      Routine with {demonstration.stepCount} captured step
-                      {demonstration.stepCount === 1 ? '' : 's'}
+                      {t('routineSteps', { count: demonstration.stepCount })}
+
                     </span>
                     <Pill
                       height="control"
                       tone={demonstration.status === 'generalized' ? 'success' : 'warning'}
                     >
-                      {demonstration.status === 'generalized' ? 'Draft ready' : demonstration.status}
+                      {demonstration.status === 'generalized' ? t('draftReady') : t(`demonstrationStatus.${demonstration.status}`, { defaultValue: demonstration.status })}
                     </Pill>
                   </span>
                 }
@@ -59,7 +61,7 @@ export const DemonstrationDraftsColumn = ({
                       onClick={() => onReview(workflowTemplateId)}
                       type="button"
                     >
-                      Review draft
+                      {t('reviewDraft')}
                     </button>
                   ) : demonstration.status === 'captured' && !demonstration.generalizationError ? (
                     <button
@@ -68,7 +70,7 @@ export const DemonstrationDraftsColumn = ({
                       onClick={() => void generalizeDemonstration.mutate(demonstration.id)}
                       type="button"
                     >
-                      Generalise → draft Workflow
+                      {t('generaliseDraft')}
                     </button>
                   ) : null
                 }

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { uploadAttachment } from '../../../lib/uploads'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
@@ -19,6 +20,7 @@ export const AgentAvatarDraftPanel = ({
   onAvatarAttachmentChange,
   role,
 }: AgentAvatarDraftPanelProps) => {
+  const { t } = useTranslation('agents')
   const { token } = useAuthSession()
   const [error, setError] = useState<string | null>(null)
   const [uploading, setUploading] = useState(false)
@@ -34,7 +36,7 @@ export const AgentAvatarDraftPanel = ({
       )
       onAvatarAttachmentChange(attachment.id)
     } catch (uploadError) {
-      setError(uploadError instanceof Error ? uploadError.message : 'Failed to upload avatar')
+      setError(uploadError instanceof Error ? uploadError.message : t('avatar.uploadFailed'))
       throw uploadError
     } finally {
       setUploading(false)
@@ -44,11 +46,11 @@ export const AgentAvatarDraftPanel = ({
   return (
     <AvatarUploadPanel
       busy={uploading}
-      cropperDescription="Drag to reposition, scroll or use the slider to zoom. The rounded square becomes this agent avatar."
-      cropperTitle="Edit agent avatar"
+      cropperDescription={t('avatar.cropDescription')}
+      cropperTitle={t('avatar.editTitle')}
       error={error}
       hasCustom={Boolean(avatarAttachmentId)}
-      hint="Optional. Leave this blank and Nessie will draw a cartoon headshot when you create the agent."
+      hint={t('avatar.draftHint')}
       preview={
         <AgentAvatar
           agent={draftAgent}
@@ -57,10 +59,10 @@ export const AgentAvatarDraftPanel = ({
           token={token}
         />
       }
-      replaceLabel="Replace avatar"
-      saveLabel="Use avatar"
-      title="Agent avatar"
-      uploadLabel="Upload avatar"
+      replaceLabel={t('avatar.replace')}
+      saveLabel={t('avatar.useAvatar')}
+      title={t('avatar.title')}
+      uploadLabel={t('avatar.uploadAvatar')}
       onRemove={() => onAvatarAttachmentChange(undefined)}
       onSave={handleSave}
     />

@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 
 import type { AuditEntry } from '../../../facades/audit/hooks'
 import { useProjects, useTeams } from '../../../facades/projects/hooks'
@@ -22,6 +23,8 @@ const metadataValue = (value: unknown) =>
  * actor's entries, and every entry of the same action.
  */
 export const AuditEntryDetails = ({ entry, enabled }: { enabled: boolean; entry: AuditEntry }) => {
+  const { t, i18n } = useTranslation('operations')
+  const locale = i18n.resolvedLanguage ?? 'en-GB'
   const resolveActor = useActorNames()
   const teams = useTeams()
   const projects = useProjects(enabled)
@@ -31,49 +34,49 @@ export const AuditEntryDetails = ({ entry, enabled }: { enabled: boolean; entry:
   const projectName = projects.data?.find((project) => project.id === entry.projectId)?.name
 
   const facts: KeyValueItem[] = [
-    { label: 'When', value: new Date(entry.createdAt).toLocaleString() },
-    { label: 'Who', value: <ActorName actor={actor} /> },
-    { label: 'What', value: auditActionLabel(entry.action) },
-    { label: 'Outcome', value: outcome.label },
-    ...(entry.reason ? [{ label: 'Why', value: entry.reason }] : []),
-    { label: 'Record', mono: true, value: [entry.resourceType, entry.resourceId].filter(Boolean).join(' ') },
-    ...(entry.teamId ? [{ label: 'Team', value: teamName ?? entry.teamId }] : []),
-    ...(entry.projectId ? [{ label: 'Project', value: projectName ?? entry.projectId }] : []),
-    ...(entry.channelId ? [{ label: 'Conversation', mono: true, value: entry.channelId }] : []),
+    { label: t('audit.when'), value: new Date(entry.createdAt).toLocaleString(locale) },
+    { label: t('audit.who'), value: <ActorName actor={actor} /> },
+    { label: t('audit.what'), value: auditActionLabel(entry.action) },
+    { label: t('audit.outcomeLabel'), value: outcome.label },
+    ...(entry.reason ? [{ label: t('audit.why'), value: entry.reason }] : []),
+    { label: t('audit.record'), mono: true, value: [entry.resourceType, entry.resourceId].filter(Boolean).join(' ') },
+    ...(entry.teamId ? [{ label: t('audit.team'), value: teamName ?? entry.teamId }] : []),
+    ...(entry.projectId ? [{ label: t('audit.project'), value: projectName ?? entry.projectId }] : []),
+    ...(entry.channelId ? [{ label: t('audit.conversation'), mono: true, value: entry.channelId }] : []),
   ]
   const technical: KeyValueItem[] = [
-    { label: 'Action code', mono: true, value: entry.action },
-    { label: 'Actor', mono: true, value: `${entry.actorType} ${entry.actorId}` },
-    { label: 'Request', mono: true, value: entry.requestId },
-    ...(entry.ipAddress ? [{ label: 'IP address', mono: true, value: entry.ipAddress }] : []),
-    ...(entry.userAgent ? [{ label: 'Browser or app', value: entry.userAgent }] : []),
-    { label: 'Entry', mono: true, value: entry.id },
+    { label: t('audit.actionCode'), mono: true, value: entry.action },
+    { label: t('audit.actor'), mono: true, value: `${entry.actorType} ${entry.actorId}` },
+    { label: t('audit.request'), mono: true, value: entry.requestId },
+    ...(entry.ipAddress ? [{ label: t('audit.ipAddress'), mono: true, value: entry.ipAddress }] : []),
+    ...(entry.userAgent ? [{ label: t('audit.browserOrApp'), value: entry.userAgent }] : []),
+    { label: t('audit.entry'), mono: true, value: entry.id },
   ]
   const metadata = Object.entries(entry.metadata ?? {})
 
   return (
     <>
-      <Section title="What happened">
+      <Section title={t('audit.whatHappened')}>
         <KeyValueList items={facts} />
       </Section>
       {metadata.length > 0 ? (
-        <Section title="Details">
+        <Section title={t('audit.details')}>
           <KeyValueList items={metadata.map(([key, value]) => ({ label: key, value: metadataValue(value) }))} />
         </Section>
       ) : null}
-      <Section title="The record">
+      <Section title={t('audit.theRecord')}>
         <KeyValueList items={technical} />
       </Section>
-      <Section title="Related">
+      <Section title={t('audit.related')}>
         <ul className="grid gap-2 text-sm">
           <li>
             <Link className="text-[color:var(--lnk)] hover:underline" to={auditLogPath({ actor: entry.actorId })}>
-              {`Everything ${actor.name} did`}
+              {t('audit.everythingNameDid', { name: actor.name })}
             </Link>
           </li>
           <li>
             <Link className="text-[color:var(--lnk)] hover:underline" to={auditLogPath({ action: entry.action })}>
-              {`Every “${auditActionLabel(entry.action)}” entry`}
+              {t('audit.everyActionEntry', { action: auditActionLabel(entry.action) })}
             </Link>
           </li>
         </ul>

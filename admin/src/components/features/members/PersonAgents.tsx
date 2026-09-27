@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import type { AgentRecord } from '../../../lib/api-client'
 import { AgentAvatar } from '../../shared/AgentAvatar'
 import { AgentVisibilityPill } from '../../shared/AgentVisibilityPill'
@@ -19,10 +20,11 @@ export const PersonAgents = ({
   agents: AgentRecord[]
   token: string | null
 }) => {
+  const { t } = useTranslation('agents')
   if (agents.length === 0) {
     return (
       <div className="mt-2 pl-[52px] text-xs text-[color:var(--tx3)]">
-        No agents
+        {t('members.noAgents')}
       </div>
     )
   }
@@ -100,15 +102,16 @@ export const UnassignedAgents = ({
 
 /** Aggregate-only operational signal: a paused private agent remains unnamed. */
 export const PausedPrivateAgentsBucket = ({ count }: { count: number }) => {
+  const { t } = useTranslation('agents')
   if (count === 0) return null
 
   return (
     <div>
       <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[color:var(--tx3)]">
-        Paused private agents ({count})
+        {t('members.pausedPrivateAgents', { count })}
       </div>
       <p className="mt-2 text-xs text-[color:var(--tx3)]">
-        Paused because their owners are deactivated. Names and configuration stay private.
+        {t('members.pausedPrivateAgentsExplanation')}
       </p>
     </div>
   )

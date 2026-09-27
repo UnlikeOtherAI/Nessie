@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import type { PointerEvent as ReactPointerEvent } from 'react'
 import {
   faBolt,
@@ -61,6 +62,7 @@ export const WorkflowCanvasNode = ({
   onConnectionStart,
   readOnly = false,
 }: WorkflowCanvasNodeProps) => {
+  const { t } = useTranslation('workflows')
   const theme = nodeThemes[node.type]
   const hasIncomingConnection = connections.some(
     (connection) => connection.toNodeId === node.id,
@@ -101,7 +103,7 @@ export const WorkflowCanvasNode = ({
     >
       {!readOnly && node.type !== 'trigger' ? (
         <button
-          aria-label={`Connect into ${node.label}`}
+          aria-label={t('connectInto', { node: node.label })}
           className="absolute -left-2 h-4 w-4 rounded-full border-2 transition-all hover:bg-current"
           data-workflow-handle-kind="input"
           data-workflow-node-id={node.id}
@@ -128,7 +130,7 @@ export const WorkflowCanvasNode = ({
       ) : null}
 
       {!readOnly ? <button
-        aria-label={`Connect from ${node.label}`}
+        aria-label={t('connectFrom', { node: node.label })}
         className="absolute -right-2 h-4 w-4 rounded-full border-2 bg-[var(--surface-inverse)] transition-all hover:bg-current"
         data-workflow-handle-kind="output"
         data-workflow-node-id={node.id}
@@ -186,11 +188,11 @@ export const WorkflowCanvasNode = ({
                   color: theme.border,
                 }}
               >
-                {theme.label}
+                {t(node.type)}
               </span>
               {node.meta ? (
                 <span className="truncate text-[10px] text-[var(--muted)]">
-                  {node.meta}
+                  {node.meta === 'safe' || node.meta === 'restricted' ? t(node.meta) : node.type === 'trigger' ? t(`triggerType.${node.meta}`, { defaultValue: node.meta }) : node.type === 'transform' ? t('transformMeta') : node.meta}
                 </span>
               ) : null}
             </div>
@@ -210,13 +212,13 @@ export const WorkflowCanvasNode = ({
                 ].join(' ')}
                 style={{ background: STEP_RUN_COLORS[stepRun.status] }}
               />
-              {stepRun.status}
-              {stepRun.errorMessage ? ' — see inspector' : ''}
+              {t(`stepStatus.${stepRun.status}`, { defaultValue: stepRun.status })}
+              {stepRun.errorMessage ? ` ${t('seeInspector')}` : ''}
             </span>
           ) : readOnly ? (
-            'Read-only workflow step.'
+            t('readonlyStep')
           ) : (
-            'Drag to position. Use the connector circles to build the workflow.'
+            t('dragToPosition')
           )}
         </div>
       </div>

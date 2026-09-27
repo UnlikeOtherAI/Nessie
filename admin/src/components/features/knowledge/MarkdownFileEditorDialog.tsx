@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useAuthedTextFromPath } from '../../../lib/uploads'
 import { Dialog } from '../../shared/Dialog'
 
@@ -24,6 +25,7 @@ export const MarkdownFileEditorDialog = ({
   onSave,
   token,
 }: MarkdownFileEditorDialogProps) => {
+  const { t } = useTranslation('knowledgeContent')
   const source = useAuthedTextFromPath(downloadPath, token, MARKDOWN_EDITOR_MAX_BYTES)
   const [draft, setDraft] = useState('')
   const [saving, setSaving] = useState(false)
@@ -43,8 +45,8 @@ export const MarkdownFileEditorDialog = ({
     try {
       await onSave(draft, baseVersionId)
       onClose()
-    } catch (error) {
-      setSaveError(error instanceof Error ? error.message : 'Markdown could not be saved')
+    } catch {
+      setSaveError(t('markdownSaveError'))
     } finally {
       setSaving(false)
     }
@@ -58,20 +60,20 @@ export const MarkdownFileEditorDialog = ({
       onClose={onClose}
       open
       size="xl"
-      title="Edit Markdown"
+      title={t('editMarkdown')}
     >
       {source.loading ? (
-        <p className="py-8 text-sm text-[color:var(--tx3)]">Loading Markdown…</p>
+        <p className="py-8 text-sm text-[color:var(--tx3)]">{t('markdownLoading')}</p>
       ) : source.error ? (
-        <p className="py-8 text-sm text-[color:var(--danger-text)]">Markdown could not be loaded.</p>
+        <p className="py-8 text-sm text-[color:var(--danger-text)]">{t('markdownLoadError')}</p>
       ) : source.truncated ? (
         <p className="py-8 text-sm text-[color:var(--tx3)]">
-          This file is too large to edit here. Download it, then upload a new version.
+          {t('markdownTooLarge')}
         </p>
       ) : (
         <>
           <textarea
-            aria-label="Markdown source"
+            aria-label={t('markdownSource')}
             className="admin-input min-h-[52vh] w-full resize-y font-mono text-sm leading-relaxed"
             disabled={saving}
             onChange={(event) => setDraft(event.target.value)}
@@ -82,10 +84,10 @@ export const MarkdownFileEditorDialog = ({
           {saveError ? <p className="mt-3 text-xs text-[color:var(--danger-text)]">{saveError}</p> : null}
           <div className="mt-4 flex justify-end gap-2">
             <button className="admin-button admin-button-secondary" disabled={saving} onClick={onClose} type="button">
-              Cancel
+              {t('cancel')}
             </button>
             <button className="admin-button admin-button-primary" disabled={saving || source.text === null} onClick={() => void save()} type="button">
-              {saving ? 'Saving…' : 'Save new version'}
+              {saving ? t('saving') : t('saveNewVersion')}
             </button>
           </div>
         </>

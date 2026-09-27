@@ -1,5 +1,7 @@
 import type { AppConnectionStatus, AppConnectionSummaryRecord } from '@nessie/schemas'
 import { connectionStatusSentence, type StatusTone } from '../../../lib/status-sentences'
+import { appText } from '../../../i18n/apps'
+import i18n from '../../../i18n/i18n'
 
 export type AppConnectionRecoveryAction = 'reconnect' | 'refresh_capabilities'
 
@@ -71,16 +73,21 @@ export const connectionConnectedLabel = (
   if (Number.isNaN(at)) return null
 
   const elapsed = Math.max(0, now - at)
-  if (elapsed < MINUTE) return 'Connected just now'
+  if (elapsed < MINUTE) return appText('detail.connectedJustNow')
+  const relative = (value: number, unit: Intl.RelativeTimeFormatUnit): string => {
+    const locale = i18n.resolvedLanguage ?? i18n.language
+    const relativeTime = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(-value, unit)
+    return appText('detail.connectedAgo', { time: relativeTime })
+  }
   if (elapsed < HOUR) {
     const minutes = Math.floor(elapsed / MINUTE)
-    return `Connected ${minutes} ${minutes === 1 ? 'minute' : 'minutes'} ago`
+    return relative(minutes, 'minute')
   }
   if (elapsed < DAY) {
     const hours = Math.floor(elapsed / HOUR)
-    return `Connected ${hours} ${hours === 1 ? 'hour' : 'hours'} ago`
+    return relative(hours, 'hour')
   }
   const days = Math.floor(elapsed / DAY)
-  if (days < 30) return `Connected ${days} ${days === 1 ? 'day' : 'days'} ago`
-  return `Connected on ${connection.lastConnectedAt.slice(0, 10)}`
+  if (days < 30) return relative(days, 'day')
+  return appText('detail.connectedOn', { date: connection.lastConnectedAt.slice(0, 10) })
 }

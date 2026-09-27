@@ -1,4 +1,6 @@
 import { KNOWLEDGE_ICONS, KnowledgeGlyph } from '../knowledge-icons'
+import { useTranslation } from 'react-i18next'
+import type { TFunction } from 'i18next'
 import { columnIndexToLabel, formatA1Range } from '@nessie/schemas'
 import type {
   SpreadsheetFilterCriterion,
@@ -17,39 +19,57 @@ import type {
 
 type ConditionOp = Extract<SpreadsheetFilterCriterion, { kind: 'condition' }>['op']
 
-const OP_LABELS: Record<ConditionOp, string> = {
-  between: 'between',
-  contains: 'contains',
-  empty: 'is empty',
-  endsWith: 'ends with',
-  eq: '=',
-  gt: '>',
-  gte: '≥',
-  lt: '<',
-  lte: '≤',
-  ne: '≠',
-  notContains: 'does not contain',
-  notEmpty: 'is not empty',
-  startsWith: 'starts with',
+const OP_LABEL_KEYS: Record<ConditionOp, string> = {
+  between: 'filterOperatorBetween',
+  contains: 'filterOperatorContains',
+  empty: 'filterOperatorEmpty',
+  endsWith: 'filterOperatorEndsWith',
+  eq: 'filterOperatorEquals',
+  gt: 'filterOperatorGreaterThan',
+  gte: 'filterOperatorGreaterThanOrEqual',
+  lt: 'filterOperatorLessThan',
+  lte: 'filterOperatorLessThanOrEqual',
+  ne: 'filterOperatorNotEquals',
+  notContains: 'filterOperatorNotContains',
+  notEmpty: 'filterOperatorNotEmpty',
+  startsWith: 'filterOperatorStartsWith',
 }
 
 export const criterionLabel = (
   column: number,
   criterion: SpreadsheetFilterCriterion,
-  headerLabel?: string,
+  headerLabel: string | undefined,
+  t: TFunction<'spreadsheet'>,
 ): string => {
-  const name = headerLabel?.trim() || columnIndexToLabel(column)
+  const name = headerLabel?.trim() || t('columnNamed', { column: columnIndexToLabel(column) })
   if (criterion.kind === 'values') {
     const shown = criterion.values.slice(0, 2).join(', ')
-    const rest = criterion.values.length - 2
-    const blanks = criterion.blanks ? ' + blanks' : ''
-    if (criterion.values.length === 0) return `${name}: blanks only`
-    return `${name}: ${shown}${rest > 0 ? ` +${rest} more` : ''}${blanks}`
+    const rest = Math.max(0, criterion.values.length - 2)
+    return criterion.values.length === 0
+      ? t('filterValuesBlanksOnly', { column: name })
+      : t('filterValuesSummary', {
+          blanks: criterion.blanks ? t('filterValuesIncludeBlanks') : '',
+          column: name,
+          rest: rest > 0 ? t('filterValuesMore', { count: rest }) : '',
+          values: shown,
+        })
   }
-  const op = OP_LABELS[criterion.op]
-  if (criterion.op === 'empty' || criterion.op === 'notEmpty') return `${name} ${op}`
-  if (criterion.op === 'between') return `${name} ${op} ${criterion.value} and ${criterion.value2 ?? ''}`
-  return `${name} ${op} ${criterion.value}`
+  const operator = t(OP_LABEL_KEYS[criterion.op])
+  if (criterion.op === 'empty' || criterion.op === 'notEmpty') {
+    return t('filterConditionNoValue', { column: name, operator })
+  }
+  if (criterion.op === 'between') {
+    return t('filterConditionBetween', {
+      column: name,
+      first: criterion.value,
+      second: criterion.value2 ?? '',
+    })
+  }
+  return t('filterConditionValue', {
+    column: name,
+    operator,
+    value: criterion.value,
+  })
 }
 
 type FilterChipsBarProps = {
@@ -69,6 +89,7 @@ export const FilterChipsBar = ({
   onReapply,
   pending = false,
 }: FilterChipsBarProps) => {
+  const { t } = useTranslation('spreadsheet')
   const entries = Object.entries(model.columns).map(([column, criterion]) => ({
     column: Number(column),
     criterion,
@@ -81,7 +102,7 @@ export const FilterChipsBar = ({
       data-testid="spreadsheet-filter-chips"
     >
       <span className="text-xs text-[color:var(--tx3)]">
-        Filtered {formatA1Range(model.range)}:
+        {t('filteredRange', { range: formatA1Range(model.range) })}:
       </span>
       {entries.map(({ column, criterion }) => (
         <span
@@ -89,9 +110,9 @@ export const FilterChipsBar = ({
           data-testid={`spreadsheet-filter-chip-${column}`}
           key={column}
         >
-          {criterionLabel(column, criterion, headerLabels?.[column])}
+          {criterionLabel(column, criterion, headerLabels?.[column], t)}
           <button
-            aria-label={`Clear the filter on column ${columnIndexToLabel(column)}`}
+            aria-label={t('clearColumnFilter', { column: columnIndexToLabel(column) })}
             className="text-[color:var(--tx3)] hover:text-[color:var(--tx)]"
             onClick={() => onClearColumn(column)}
             type="button"
@@ -106,18 +127,18 @@ export const FilterChipsBar = ({
           data-testid="spreadsheet-filter-reapply"
           disabled={pending}
           onClick={onReapply}
-          title="Re-evaluate the criteria against the current values"
+          title={t('reapplyFilterTitle')}
           type="button"
         >
           <KnowledgeGlyph icon={KNOWLEDGE_ICONS.refresh} />
-          Re-apply
+          {t('reapply')}
         </button>
         <button
           className="admin-button admin-button-secondary admin-button-compact"
           onClick={onClearAll}
           type="button"
         >
-          Clear all
+          {t('clearAll')}
         </button>
       </div>
     </div>

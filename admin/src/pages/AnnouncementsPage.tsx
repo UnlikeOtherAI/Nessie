@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useLocation, useSearchParams } from 'react-router-dom'
 import { TabBar } from '../components/primitives/TabBar'
 import { ConfirmDialog } from '../components/shared/ConfirmDialog'
@@ -23,6 +24,7 @@ const TABS = ['strip', 'news'] as const
 type AnnouncementsTab = (typeof TABS)[number]
 
 const BannerEditor = ({ banner }: { banner: Banner | null }) => {
+  const { t } = useTranslation('announcements')
   const [text, setText] = useState(banner?.text ?? '')
   const [linkUrl, setLinkUrl] = useState(banner?.linkUrl ?? '')
   const [active, setActive] = useState(banner?.active ?? false)
@@ -34,33 +36,32 @@ const BannerEditor = ({ banner }: { banner: Banner | null }) => {
     setFeedback({})
     try {
       await save.mutateAsync({ text, linkUrl: linkUrl.trim() || null, active })
-      setFeedback({ success: 'The strip is saved for this installation.' })
-    } catch (error) {
-      setFeedback({ error: error instanceof Error ? error.message : 'Could not save the strip.' })
+      setFeedback({ success: t('stripSaved') })
+    } catch {
+      setFeedback({ error: t('stripSaveFailed') })
     }
   }
 
   return (
     <form className="grid max-w-2xl gap-5" onSubmit={(event) => void submit(event)}>
       <p className="text-sm text-[color:var(--tx2)]">
-        A short message above the app. Each device can dismiss this version permanently.
+        {t('stripDescription')}
       </p>
-      <FormField label="Strip text" required>
+      <FormField label={t('stripText')} required>
         <Input maxLength={240} onChange={(event) => setText(event.target.value)} value={text} />
       </FormField>
-      <FormField help="Use a Nessie path such as /projects, or an external URL. The entire strip opens it."
-        label="Link (optional)">
+      <FormField help={t('linkHelp')} label={t('linkOptional')}>
         <Input onChange={(event) => setLinkUrl(event.target.value)} type="text" value={linkUrl} />
       </FormField>
       <label className="flex items-center gap-2 text-sm text-[color:var(--tx)]">
         <input checked={active} onChange={(event) => setActive(event.target.checked)} type="checkbox" />
-        Show this strip to everyone
+        {t('showEveryone')}
       </label>
       <FormError>{feedback.error}</FormError>
       <FormSuccess>{feedback.success}</FormSuccess>
       <FormActions>
         <button className="admin-button admin-button-primary" disabled={save.isPending} type="submit">
-          {save.isPending ? 'Saving…' : 'Save strip'}
+          {save.isPending ? t('saving') : t('saveStrip')}
         </button>
       </FormActions>
     </form>
@@ -82,6 +83,7 @@ const NewsEditor = ({
   onSaved: (id: string, published: boolean) => void
   successMessage: string | null
 }) => {
+  const { t } = useTranslation('announcements')
   const [currentId, setCurrentId] = useState(article?.id ?? null)
   const [draft, setDraft] = useState<ArticleInput>(() => article ? {
     title: article.title,
@@ -130,8 +132,8 @@ const NewsEditor = ({
         }
       }
       onSaved(saved.id, draft.published)
-    } catch (error) {
-      setFeedback({ error: error instanceof Error ? error.message : 'Could not save the article.' })
+    } catch {
+      setFeedback({ error: t('articleSaveFailed') })
     }
   }
 
@@ -141,9 +143,9 @@ const NewsEditor = ({
       await remove.mutateAsync(currentId)
       setConfirmDelete(false)
       onDeleted()
-    } catch (error) {
+    } catch {
       setConfirmDelete(false)
-      setFeedback({ error: error instanceof Error ? error.message : 'Could not delete the article.' })
+      setFeedback({ error: t('articleDeleteFailed') })
     }
   }
 
@@ -151,72 +153,70 @@ const NewsEditor = ({
     <>
       <form className="grid min-w-0 gap-4" onSubmit={(event) => void submit(event)}>
         <h2 className="text-lg font-semibold text-[color:var(--tx)]">
-          {currentId ? 'Edit article' : 'New article'}
+          {currentId ? t('editArticle') : t('newArticle')}
         </h2>
-        <FormField label="Header" required>
+        <FormField label={t('header')} required>
           <Input maxLength={180} onChange={(event) => patch({ title: event.target.value })}
             required value={draft.title} />
         </FormField>
-        <FormField help="Write text, add an image, or link a video before publishing." label="Text">
+        <FormField help={t('textHelp')} label={t('text')}>
           <Textarea onChange={(event) => patch({ body: event.target.value })}
             rows={9} value={draft.body} />
         </FormField>
-        <FormField help="Paste a public image URL. If a YouTube link is set, this image becomes its preview."
-          label="Image URL (optional)">
+        <FormField help={t('imageUrlHelp')} label={t('imageUrl')}>
           <Input onChange={(event) => patch({ imageUrl: event.target.value || null })}
             value={draft.imageUrl ?? ''} />
         </FormField>
-        <FormField help="Or upload a PNG, JPEG, WebP or GIF up to 5 MB. The file replaces the image URL when saved."
-          label="Image file (optional)">
+        <FormField help={t('imageHelp')} label={t('imageFile')}>
           <Input accept="image/png,image/jpeg,image/webp,image/gif" key={fileInputVersion}
             onChange={(event) => {
               const file = event.target.files?.[0] ?? null
               if (file && file.size > 5 * 1024 * 1024) {
                 setImageFile(null)
-                setFeedback({ error: 'Choose an image smaller than 5 MB.' })
+                setFeedback({ error: t('imageTooLarge') })
                 event.target.value = ''
                 return
               }
               setImageFile(file)
             }} type="file" />
         </FormField>
-        <FormField help="A YouTube watch, short or youtu.be link. The player loads only after someone taps the image."
-          label="YouTube link (optional)">
+        <FormField help={t('youtubeHelp')} label={t('youtube')}>
           <Input onChange={(event) => patch({ youtubeUrl: event.target.value || null })}
             value={draft.youtubeUrl ?? ''} />
         </FormField>
         <label className="flex items-center gap-2 text-sm text-[color:var(--tx)]">
           <input checked={draft.published} onChange={(event) => patch({ published: event.target.checked })}
             type="checkbox" />
-          Published for everyone
+          {t('published')}
         </label>
         <FormError>{feedback.error}</FormError>
         <FormSuccess>{successMessage}</FormSuccess>
         <FormActions destructive={currentId ? (
           <button className="admin-button admin-button-danger" onClick={() => setConfirmDelete(true)}
-            type="button">Delete</button>
+            type="button">{t('delete')}</button>
         ) : undefined}>
           <button className="admin-button admin-button-primary"
             disabled={save.isPending || uploadImage.isPending} type="submit">
-            {save.isPending || uploadImage.isPending ? 'Saving…' : 'Save article'}
+            {save.isPending || uploadImage.isPending ? t('saving') : t('saveArticle')}
           </button>
         </FormActions>
       </form>
       <ConfirmDialog
-        body="This removes the article from every account."
-        confirmLabel="Delete article"
+        body={t('deleteBody')}
+        confirmLabel={t('deleteConfirm')}
         destructive
         onCancel={() => setConfirmDelete(false)}
         onConfirm={() => void deleteArticle()}
         open={confirmDelete}
         pending={remove.isPending}
-        title="Delete this article?"
+        title={t('deleteTitle')}
       />
     </>
   )
 }
 
 export const AnnouncementsPage = () => {
+  const { t } = useTranslation('announcements')
   const isSuperAdmin = useIsSuperAdmin()
   const query = useOperatorAnnouncements(isSuperAdmin)
   const [tab, setTab] = useTabParam('tab', TABS, 'strip', { clears: ['article'] })
@@ -236,31 +236,31 @@ export const AnnouncementsPage = () => {
   const articles = query.data?.articles ?? []
   const selected = articles.find((article) => article.id === selectedId) ?? null
   const tabs = (
-    <TabBar<AnnouncementsTab> ariaLabel="Announcement types" items={[
-      { label: 'Strip', value: 'strip' }, { label: 'News', value: 'news' },
+    <TabBar<AnnouncementsTab> ariaLabel={t('tabLabel')} items={[
+      { label: t('stripTab'), value: 'strip' }, { label: t('newsTab'), value: 'news' },
     ]} onChange={setTab} value={tab} />
   )
 
   return (
     <SuperAdminGate>
-      <SettingsPanel eyebrow="Advanced" tabs={tabs} title="Announcements">
-        {query.isPending ? <p>Loading announcements…</p>
-          : query.isError ? <p role="alert">Announcements could not be loaded.</p>
+      <SettingsPanel eyebrow={t('advanced')} tabs={tabs} title={t('title')}>
+        {query.isPending ? <p>{t('loading')}</p>
+          : query.isError ? <p role="alert">{t('loadFailed')}</p>
             : tab === 'strip' ? (
               <BannerEditor banner={query.data?.banner ?? null} />
             ) : (
               <div className="grid gap-6 lg:grid-cols-[minmax(180px,0.7fr)_minmax(0,1.3fr)]">
                 <div className="min-w-0">
                   <div className="mb-3 flex items-center justify-between gap-2">
-                    <h2 className="font-semibold text-[color:var(--tx)]">Articles</h2>
+                    <h2 className="font-semibold text-[color:var(--tx)]">{t('articles')}</h2>
                     <button className="admin-button admin-button-secondary admin-button-compact"
                       onClick={() => {
                         setSelectedId(null)
                         setSavedMessage(null)
                         setNewArticleVersion((version) => version + 1)
-                      }} type="button">New article</button>
+                      }} type="button">{t('newArticle')}</button>
                   </div>
-                  {articles.length === 0 ? <p className="text-sm text-[color:var(--tx3)]">No articles yet.</p> : (
+                  {articles.length === 0 ? <p className="text-sm text-[color:var(--tx3)]">{t('noArticles')}</p> : (
                     <ul className="divide-y divide-[color:var(--sep)]">
                       {articles.map((article) => (
                         <li key={article.id}>
@@ -272,7 +272,7 @@ export const AnnouncementsPage = () => {
                             }} type="button">
                             <span className="block font-medium">{article.title}</span>
                             <span className="text-xs text-[color:var(--tx3)]">
-                              {article.publishedAt ? 'Published' : 'Draft'}
+                              {article.publishedAt ? t('published') : t('draft')}
                             </span>
                           </button>
                         </li>
@@ -284,7 +284,7 @@ export const AnnouncementsPage = () => {
                   <NewsEditor article={selected} key={selected?.id ?? `new-${newArticleVersion}`}
                     onSaved={(id, published) => {
                       setSelectedId(id)
-                      setSavedMessage(published ? 'Article published.' : 'Draft saved.')
+                      setSavedMessage(published ? t('articleSaved') : t('draftSaved'))
                     }}
                     onDeleted={() => {
                       setSelectedId(null)

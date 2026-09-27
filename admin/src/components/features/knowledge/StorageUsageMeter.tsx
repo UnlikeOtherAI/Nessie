@@ -1,10 +1,12 @@
 import { KNOWLEDGE_ICONS, KnowledgeGlyph } from './knowledge-icons'
+import { useTranslation } from 'react-i18next'
 import { useStorageUsage } from '../../../facades/knowledge/file-hooks'
 import { formatBytes } from '../../../lib/upload-xhr'
 
 // Compact organization storage usage indicator for the KB header, so users see
 // capacity (and proximity to a quota) before an upload is rejected.
 export const StorageUsageMeter = () => {
+  const { t } = useTranslation('knowledgeContent')
   const { data } = useStorageUsage('organization')
   if (!data) return null
 
@@ -16,7 +18,7 @@ export const StorageUsageMeter = () => {
   return (
     <span
       className="flex items-center gap-2 text-[11px] text-[color:var(--tx3)]"
-      title="Organisation storage used"
+      title={t('organizationStorageUsed')}
     >
       <KnowledgeGlyph className="h-3 w-3" icon={KNOWLEDGE_ICONS.database} />
       <span className={near ? 'text-[color:var(--danger-text)]' : undefined}>

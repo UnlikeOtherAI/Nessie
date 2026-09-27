@@ -1,4 +1,5 @@
 import type { UseQueryResult } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
 import type { AgentDocumentsResponse } from '@nessie/schemas'
 import { useAgentTodoTemplates } from '../../../../facades/agent-todos/hooks'
 import type { AgentRecord } from '../../../../lib/api-client'
@@ -26,18 +27,19 @@ const Checklists = ({
   canEdit,
   onSelectTab,
 }: Pick<AgentInstructionsTabProps, 'agent' | 'canEdit' | 'onSelectTab'>) => {
+  const { t } = useTranslation('agentPage')
   const templates = useAgentTodoTemplates(agent.id, { enabled: agent.todosEnabled, includeArchived: true })
   if (!agent.todosEnabled) {
     return (
       <p className="text-sm text-[color:var(--tx2)]" data-testid="agent-todos-disabled">
-        To-dos are off for this agent.{' '}
+        {t('instructions.todosOff')}{' '}
         {canEdit ? (
           <button
             className="text-[color:var(--lnk)] hover:underline"
             onClick={() => onSelectTab('settings')}
             type="button"
           >
-            Turn them on in Settings
+            {t('instructions.turnOnTodos')}
           </button>
         ) : null}
       </p>
@@ -61,6 +63,7 @@ export const AgentInstructionsTab = ({
   form,
   onSelectTab,
 }: AgentInstructionsTabProps) => {
+  const { t } = useTranslation('agentPage')
   const space = documents?.data?.space
   // Documents can be narrower than the agent: a reader who cannot open the
   // agent's own space sees that, never its instructions by another road.
@@ -68,7 +71,7 @@ export const AgentInstructionsTab = ({
     return (
       <PageBody>
         <Notice tone="neutral">
-          You can see this agent, but not its instructions or documents.
+          {t('instructions.noDocumentAccess')}
         </Notice>
       </PageBody>
     )
@@ -81,16 +84,15 @@ export const AgentInstructionsTab = ({
       {builtIn ? <BuiltInAgentNote /> : null}
       {core?.state === 'oversized' ? (
         <Notice tone="warning">
-          {`These instructions come to about ${core.estimatedTokens} tokens, above the `
-            + `${core.tokenBudget ?? 'allowed'} token limit. Shorten them before the agent can start or resume work.`}
+          {t('instructions.overTokenLimit', { estimated: core.estimatedTokens, limit: core.tokenBudget ?? t('instructions.allowed') })}
         </Notice>
       ) : null}
       <AgentInstructionsField form={form} readOnly={readOnly} />
       <AgentMannerFields form={form} readOnly={readOnly} />
       {builtIn ? null : (
         <Section
-          description="Its whole document space, AGENTS.md and personality.md among them. A document can be shared more narrowly than the agent."
-          title="Its documents"
+          description={t('instructions.documentsDescription')}
+          title={t('instructions.documents')}
         >
           <div className="h-[min(70dvh,640px)] min-h-[360px] overflow-hidden rounded-[var(--radius-md)] border border-[color:var(--sep)]">
             <AgentDocumentsTab agent={agent} />
@@ -99,8 +101,8 @@ export const AgentInstructionsTab = ({
       )}
       {builtIn ? null : (
         <Section
-          description="Reusable to-dos this agent can work through; one can repeat on a schedule."
-          title="Checklists"
+          description={t('instructions.checklistsDescription')}
+          title={t('instructions.checklists')}
         >
           <Checklists agent={agent} canEdit={canEdit} onSelectTab={onSelectTab} />
         </Section>

@@ -1,4 +1,5 @@
 import { useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { usePhoneLayout } from './mobile-shell';
 import { useLocalBackSnapshot } from './LocalBackContext';
 import { useMobileNav } from '../layouts/admin-shell/ShellStateContext';
@@ -12,6 +13,7 @@ import { usePhoneNavigation } from '../layouts/admin-shell/PhoneNavigationProvid
 // re-derives it. Desktop and tablet keep their pinned sidebar and
 // per-column controls.
 export const PhoneNavigationButton = () => {
+  const { t } = useTranslation('shell');
   const phoneLayout = usePhoneLayout();
   const location = useLocation();
   const nav = useMobileNav();
@@ -36,7 +38,7 @@ export const PhoneNavigationButton = () => {
 
   return (
     <button
-      aria-label="Open navigation"
+      aria-label={t('navigation.open')}
       className={[
         '-ml-1 mr-1 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg',
         'text-[color:var(--tx2)] transition-colors hover:bg-[color:var(--overlay-weak)]',

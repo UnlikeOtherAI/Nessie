@@ -1,0 +1,256 @@
+{
+  "unknown": {
+    "label": "Neznámý",
+    "sentence": "Jeho stav se nepodařilo načíst. Obnovte stránku a zkuste to znovu."
+  },
+  "agent": {
+    "error": {
+      "label": "Chyba",
+      "sentence": "Poslední spuštění agenta selhalo. Důvod najdete v části Aktivita."
+    },
+    "executing": {
+      "label": "Pracuje",
+      "sentence": "Právě pracuje na požadavku."
+    },
+    "idle": {
+      "label": "Nečinný",
+      "sentence": "Je nečinný a připravený na další požadavek."
+    },
+    "offline": {
+      "label": "Nepřipojeno",
+      "sentence": "Je offline, takže teď nemůže zahájit novou práci."
+    },
+    "thinking": {
+      "label": "Přemýšlí",
+      "sentence": "Přemýšlí o dalším kroku."
+    },
+    "waiting_approval": {
+      "label": "Čeká na schválení",
+      "sentence": "Čeká, až někdo schválí krok v jeho konverzaci."
+    },
+    "waiting_input": {
+      "label": "Čeká na odpověď",
+      "sentence": "Čeká, až někdo v konverzaci odpoví na jeho otázku."
+    }
+  },
+  "trigger": {
+    "active": {
+      "label": "Zapnuto",
+      "sentence": "Zapnuto: spustí se vždy v naplánovaný čas."
+    },
+    "error": {
+      "label": "Chyba",
+      "sentence": "Chyba: přestal se spouštět. Otevřete ho a zjistěte proč."
+    },
+    "needs_reauthorization": {
+      "label": "Vyžaduje pozornost",
+      "sentence": "Vyžaduje pozornost: znovu ho autorizujte, aby se mohl spouštět."
+    },
+    "paused": {
+      "label": "Vypnuto",
+      "sentence": "Vypnuto: znovu ho zapněte, aby se mohl spouštět."
+    }
+  },
+  "delivery": {
+    "delivered": {
+      "label": "Doručeno",
+      "sentence": "Doručeno: spuštění začalo."
+    },
+    "failed": {
+      "label": "Selhalo",
+      "sentence": "Selhalo: spuštění nezačalo. Důvod je uveden vedle."
+    },
+    "pending": {
+      "label": "Čeká",
+      "sentence": "Čeká na zahájení spuštění."
+    },
+    "skipped": {
+      "label": "Přeskočeno",
+      "sentence": "Přeskočeno: tentokrát nebylo co spustit."
+    },
+    "skipped_overlap": {
+      "label": "Přeskočeno",
+      "sentence": "Přeskočeno: předchozí spuštění stále probíhalo."
+    }
+  },
+  "deliverySource": {
+    "binding": "Přístup k počítači",
+    "dequeue": "Jeho pořadí ve frontě",
+    "document": "Změna dokumentu",
+    "event": "Systémová událost",
+    "follow": "Aktualizace tiketu",
+    "machine": "Jeho počítač se znovu připojil",
+    "manual": "Spustit nyní",
+    "pickup": "Tiket přesunut do stavu Zahájit práci",
+    "quiet": "Tichá kontrola",
+    "reminder": "Připomenutí",
+    "scheduler": "Plán",
+    "session": "Aktualizace programovací relace",
+    "webhook": "Volání webhooku"
+  },
+  "run": {
+    "cancelled": {
+      "label": "Spuštění zrušeno",
+      "sentence": "Spuštění bylo zrušeno."
+    },
+    "completed": {
+      "label": "Spuštění dokončeno",
+      "sentence": "Spuštění bylo dokončeno."
+    },
+    "failed": {
+      "label": "Spuštění selhalo",
+      "sentence": "Spuštění selhalo."
+    },
+    "pending": {
+      "label": "Spuštění čeká na zahájení",
+      "sentence": "Spuštění čeká na zahájení."
+    },
+    "running": {
+      "label": "Spuštění probíhá",
+      "sentence": "Spuštění právě probíhá."
+    },
+    "waiting_approval": {
+      "label": "Spuštění čeká na schválení",
+      "sentence": "Spuštění čeká, až někdo schválí další krok."
+    },
+    "waiting_input": {
+      "label": "Spuštění čeká na odpověď",
+      "sentence": "Spuštění čeká na odpověď na položenou otázku."
+    }
+  },
+  "computer": {
+    "draining": {
+      "label": "Dokončuje",
+      "sentence": "Dokončuje rozpracovanou práci, než se zastaví."
+    },
+    "error": {
+      "label": "Chyba",
+      "sentence": "Chyba: nahlásil problém. Zkontrolujte ho přímo na počítači."
+    },
+    "offline": {
+      "label": "Nepřipojeno",
+      "sentence": "Offline: práce pro něj počká, až se znovu připojí."
+    },
+    "online": {
+      "label": "Připojeno",
+      "sentence": "Je online a připravený k práci."
+    },
+    "paused": {
+      "label": "Vypnuto",
+      "sentence": "Vypnuto: správci ho mohou znovu zapnout v nabídce Počítač."
+    },
+    "pending_pairing": {
+      "label": "Nedokončeno",
+      "sentence": "Nedokončeno: potvrďte spárování na počítači."
+    },
+    "revoked": {
+      "label": "Odpojeno",
+      "sentence": "Odpojeno: pro další použití ho znovu spárujte."
+    }
+  },
+  "session": {
+    "closed": {
+      "label": "Uzavřeno",
+      "sentence": "Uzavřeno."
+    },
+    "unknown": {
+      "label": "Neznámý stav",
+      "sentence": "Neznámý stav: počítač tuto relaci našel, ale nevidí, co právě dělá."
+    },
+    "failed": {
+      "label": "Selhalo",
+      "sentence": "Selhalo: relace se zastavila kvůli chybě."
+    },
+    "interrupted": {
+      "label": "Přerušeno",
+      "sentence": "Přerušeno: relace se zastavila před dokončením."
+    },
+    "starting": {
+      "label": "Spouští se",
+      "sentence": "Spouští se na počítači."
+    },
+    "waiting_for_input": {
+      "label": "Čeká na vstup",
+      "sentence": "Relace čeká na vstup."
+    },
+    "working": {
+      "label": "Pracuje",
+      "sentence": "Pracuje."
+    }
+  },
+  "sessionReason": {
+    "access_revoked": "byl mu odebrán přístup k počítači",
+    "agent_missing": "jeho programovací agent není v počítači nainstalován",
+    "executor_paused": "počítač byl vypnut",
+    "executor_revoked": "počítač byl odpojen",
+    "host_lost": "počítač nad ním ztratil přehled",
+    "lease_ended": "konverzace využívající počítač skončila",
+    "machine_reassigned": "jeho práce byla přesunuta na jiný počítač",
+    "mover_lost_access": "osoba, která přesun zahájila, už nemůže upravovat nástěnku",
+    "person": "někdo ji uzavřel",
+    "policy_ended": "jeho trvalý přístup skončil",
+    "policy_suspended": "jeho trvalý přístup byl pozastaven",
+    "ticket_left_flow": "jeho tiket se dostal do koncového sloupce",
+    "trigger_changed": "jeho spouštěč byl změněn nebo vypnut",
+    "work_limit": "dosáhl některého ze svých pracovních limitů"
+  },
+  "companion": {
+    "awaiting_confirmation": "Čeká, až ho na tomto počítači potvrdíte",
+    "running": "Spuštěno",
+    "stopped": "Zastaveno",
+    "stopping": "Zastavuje se"
+  },
+  "availability": {
+    "credential_unavailable": "chybí přihlášení, které počítač potřebuje",
+    "descriptor_unreviewed": "jeho vlastník to na počítači zatím neschválil",
+    "executor_not_discoverable": "s tímto agentem zde není sdílen žádný počítač",
+    "executor_offline": "počítače, které by mohl použít, jsou offline",
+    "local_policy_denied": "nastavení samotného počítače to neumožňují",
+    "logical_tool_ungranted": "agent tento nástroj nedostal k dispozici",
+    "operation_ungranted": "agent to nesmí provést na žádném počítači",
+    "scope_mismatch": "s tímto projektem není sdílen žádný počítač",
+    "other": "žádný počítač, který to umí provést, není online"
+  },
+  "connection": {
+    "active": {
+      "label": "Připojeno",
+      "sentence": "Připojeno a funkční."
+    },
+    "connected": {
+      "label": "Připojeno",
+      "sentence": "Připojeno a funkční."
+    },
+    "connecting": {
+      "label": "Nedokončeno",
+      "sentence": "Nedokončeno: dokončete připojení, abyste ho mohli používat."
+    },
+    "disabled": {
+      "label": "Vypnuto",
+      "sentence": "Vypnuto: znovu ho připojte, abyste ho mohli používat."
+    },
+    "disconnected": {
+      "label": "Vypnuto",
+      "sentence": "Vypnuto: znovu ho připojte, abyste ho mohli používat."
+    },
+    "error": {
+      "label": "Chyba",
+      "sentence": "Chyba: znovu ho připojte nebo zkontrolujte jeho nastavení."
+    },
+    "expired": {
+      "label": "Vyžaduje pozornost",
+      "sentence": "Vyžaduje pozornost: znovu se přihlaste a obnovte připojení."
+    },
+    "needs_reauthorization": {
+      "label": "Vyžaduje pozornost",
+      "sentence": "Vyžaduje pozornost: znovu se přihlaste a obnovte připojení."
+    },
+    "paused": {
+      "label": "Vypnuto",
+      "sentence": "Vypnuto: znovu ho připojte, abyste ho mohli používat."
+    },
+    "pending_setup": {
+      "label": "Nedokončeno",
+      "sentence": "Nedokončeno: dokončete připojení, abyste ho mohli používat."
+    }
+  }
+}

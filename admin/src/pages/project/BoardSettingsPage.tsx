@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router-dom'
 import { BoardIconField } from '../../components/features/projects/kanban/BoardIconField'
+import { projectBoardColumnName, projectBoardName } from '../../components/features/projects/board-name-presentation'
 import { ProjectPageHeader } from '../../components/features/projects/ProjectPageHeader'
 import { TabBar } from '../../components/primitives/TabBar'
 import { ConfirmDialog } from '../../components/shared/ConfirmDialog'
@@ -44,6 +46,7 @@ const BoardGeneralSettings = ({
   onSaved: () => void
   projectId: string
 }) => {
+  const { t } = useTranslation('projects')
   const navigate = useNavigate()
   const updateBoard = useUpdateBoard(projectId)
   const deleteBoard = useDeleteBoard(projectId)
@@ -61,7 +64,7 @@ const BoardGeneralSettings = ({
     updateBoard.mutate(
       { id: board.id, ...input },
       {
-        onError: (cause) => onSaveError(formErrorMessage(cause, 'Could not save board settings')),
+        onError: (cause) => onSaveError(formErrorMessage(cause, t('boardSettings.saveError'))),
         onSuccess: onSaved,
       },
     )
@@ -71,7 +74,7 @@ const BoardGeneralSettings = ({
     const trimmed = name.trim()
     if (!trimmed) {
       setName(board.name)
-      setNameError('Board name is required.')
+      setNameError(t('boardSettings.nameRequired'))
       return
     }
     setNameError(undefined)
@@ -86,7 +89,7 @@ const BoardGeneralSettings = ({
         ...(board.isDefault && replacement ? { newDefaultBoardId: replacement.id } : {}),
       },
       {
-        onError: (cause) => onSaveError(formErrorMessage(cause, 'Could not delete board')),
+        onError: (cause) => onSaveError(formErrorMessage(cause, t('boardSettings.deleteError'))),
         // The deleted board's settings are gone: replace the entry with the
         // board list rather than leaving a Back that lands on nothing.
         onSuccess: () => void navigate(projectSettingsPath(projectId, 'boards'), { replace: true }),
@@ -96,9 +99,9 @@ const BoardGeneralSettings = ({
 
   return (
     <>
-      <Section description="Set how this board appears and which board opens first for the project." title="General">
+      <Section description={t('boardSettings.generalDescription')} title={t('boardSettings.general')}>
         <div className="grid gap-4">
-          <FormField error={nameError} label="Board name" required>
+          <FormField error={nameError} label={t('boardSettings.boardName')} required>
             <Input
               className="max-w-lg"
               disabled={updateBoard.isPending}
@@ -107,27 +110,27 @@ const BoardGeneralSettings = ({
               value={name}
             />
           </FormField>
-          <FormField label="Icon">
+          <FormField label={t('boardSettings.icon')}>
             <BoardIconField
-              boardName={board.name}
+              boardName={projectBoardName(board, t)}
               disabled={updateBoard.isPending}
               iconEmoji={board.iconEmoji}
               onChange={(iconEmoji) => update({ iconEmoji })}
             />
           </FormField>
-          <FormField label="Board style">
+          <FormField label={t('boards.create.style')}>
             <Select
               className="max-w-xs"
               disabled={updateBoard.isPending}
               onChange={(event) => update({ style: event.target.value as BoardStyle })}
               value={board.style}
             >
-              <option value="kanban">Kanban</option>
-              <option value="scrum">Iterations (Scrum)</option>
+              <option value="kanban">{t('boards.style.kanban')}</option>
+              <option value="scrum">{t('boards.style.scrum')}</option>
             </Select>
           </FormField>
           {board.isDefault ? (
-            <p className="text-sm text-[color:var(--tx2)]">This is the project's default board.</p>
+            <p className="text-sm text-[color:var(--tx2)]">{t('boardSettings.isDefault')}</p>
           ) : (
             <div>
               <button
@@ -136,26 +139,26 @@ const BoardGeneralSettings = ({
                 onClick={() => update({ isDefault: true })}
                 type="button"
               >
-                Make default
+                {t('boardSettings.makeDefault')}
               </button>
             </div>
           )}
         </div>
       </Section>
-      <Section description="Deleting a board removes its columns and card positions. Its tickets return to the project's default board." title="Delete board">
+      <Section description={t('boardSettings.deleteDescription')} title={t('boardSettings.deleteBoard')}>
         <button
           className="admin-button admin-button-danger"
           disabled={boards.length <= 1 || deleteBoard.isPending}
           onClick={() => setDeleteOpen(true)}
           type="button"
         >
-          Delete board
+          {t('boardSettings.deleteBoard')}
         </button>
-        {boards.length <= 1 ? <p className="mt-2 text-sm text-[color:var(--tx3)]">A project needs at least one board.</p> : null}
+        {boards.length <= 1 ? <p className="mt-2 text-sm text-[color:var(--tx3)]">{t('boardSettings.minimumBoard')}</p> : null}
       </Section>
       <ConfirmDialog
-        body="Its columns and card positions are deleted. Its tickets move to the project's default board."
-        confirmLabel="Delete board"
+        body={t('boardSettings.deleteConfirmBody')}
+        confirmLabel={t('boardSettings.deleteBoard')}
         destructive
         onCancel={() => setDeleteOpen(false)}
         onConfirm={() => {
@@ -163,7 +166,7 @@ const BoardGeneralSettings = ({
           remove()
         }}
         open={deleteOpen}
-        title={`Delete board “${board.name}”?`}
+        title={t('boardSettings.deleteConfirmTitle', { name: projectBoardName(board, t) })}
       />
     </>
   )
@@ -171,6 +174,7 @@ const BoardGeneralSettings = ({
 
 /** Settings for one board: each concern has one URL-backed tab instead of one long editor. */
 export const BoardSettingsPage = () => {
+  const { t } = useTranslation('projects')
   const { boardId, projectId } = useParams<{ boardId: string; projectId: string }>()
   const navigation = usePhoneNavigation()
   const { data: projects = [] } = useProjects()
@@ -218,7 +222,7 @@ export const BoardSettingsPage = () => {
   // resolver's label names Settings when that is where it goes, and says only
   // "Back" for anywhere else. A cold link falls back to the board list.
   const routeBack = navigation?.resolveBackAction()
-  const backLabel = routeBack?.kind === 'route' ? routeBack.label : 'Back to Settings'
+  const backLabel = routeBack?.kind === 'route' ? routeBack.label : t('boardSettings.backToBoards')
 
   return (
     <section className="flex h-full min-h-0 flex-col">
@@ -227,7 +231,7 @@ export const BoardSettingsPage = () => {
           href: openBoardHref,
           id: 'open-board',
           kind: 'link',
-          label: 'Open board',
+          label: t('boardSettings.openBoard'),
           primary: true,
           priority: 100,
         }] : []}
@@ -237,13 +241,13 @@ export const BoardSettingsPage = () => {
         subtitle={project?.name}
         tabs={board ? (
           <TabBar
-            ariaLabel="Board settings"
+            ariaLabel={t('boardSettings.title')}
             idPrefix="board-settings"
             items={[
-              { label: 'General', value: 'general' },
-              { label: 'Columns', value: 'columns' },
-              { label: 'Watchers', value: 'watchers' },
-              { label: 'Labels', value: 'labels' },
+              { label: t('boardSettings.general'), value: 'general' },
+              { label: t('boardSettings.columns'), value: 'columns' },
+              { label: t('boardSettings.watchers'), value: 'watchers' },
+              { label: t('taskLabels.title'), value: 'labels' },
             ]}
             onChange={selectTab}
             role="tablist"
@@ -252,21 +256,21 @@ export const BoardSettingsPage = () => {
             value={tab}
           />
         ) : undefined}
-        title={board?.name ?? 'Board settings'}
+        title={board ? projectBoardName(board, t) : t('boardSettings.title')}
       />
       <PageBody>
         <QueryState
-          errorLabel="Couldn't load board settings."
-          loadingLabel="Loading board settings…"
+          errorLabel={t('boardSettings.loadError')}
+          loadingLabel={t('boardSettings.loading')}
           query={boardsQuery}
         >
           {() => !board ? (
-            <p className="text-sm text-[color:var(--tx3)]">This board no longer exists.</p>
+            <p className="text-sm text-[color:var(--tx3)]">{t('boardSettings.missing')}</p>
           ) : (
           <>
-            <FormSuccess>{saveState.status === 'success' ? 'Saved.' : undefined}</FormSuccess>
+            <FormSuccess>{saveState.status === 'success' ? t('boardSettings.saved') : undefined}</FormSuccess>
             <FormError>{saveState.status === 'error' ? saveState.message : undefined}</FormError>
-            {!canAdminister ? <p className="text-sm text-[color:var(--tx3)]">Only members of this project, or an organisation owner or admin, can change board settings.</p> : null}
+            {!canAdminister ? <p className="text-sm text-[color:var(--tx3)]">{t('boardSettings.permission')}</p> : null}
             {canAdminister && tab === 'general' ? (
               <BoardGeneralSettings
                 board={board}
@@ -278,14 +282,14 @@ export const BoardSettingsPage = () => {
             ) : null}
             {canAdminister && tab === 'columns' ? (
               <QueryState
-                errorLabel="Couldn't load project sources."
-                loadingLabel="Loading project sources…"
+                errorLabel={t('boardSettings.sourcesError')}
+                loadingLabel={t('boardSettings.sourcesLoading')}
                 query={sourcesQuery}
               >
                 {() => (
                   <Section
-                    description="Each column maps to a lifecycle stage so agents and approvals keep working."
-                    title="Columns"
+                    description={t('boardSettings.columnsDescription')}
+                    title={t('boardSettings.columns')}
                   >
                     <BoardColumnsEditor
                       bindableStates={bindableStates}
@@ -302,7 +306,7 @@ export const BoardSettingsPage = () => {
             {canAdminister && tab === 'watchers' ? (
               <BoardWatchersEditor
                 boardId={board.id}
-                boardName={board.name}
+                boardName={projectBoardName(board, t)}
                 projectId={projectId}
               />
             ) : null}
@@ -319,40 +323,40 @@ export const BoardSettingsPage = () => {
             ) : null}
             {!canAdminister && tab === 'general' ? (
               <Section
-                description="These values describe this board for everyone in the project."
-                title="General"
+                description={t('boardSettings.readOnlyGeneralDescription')}
+                title={t('boardSettings.general')}
               >
                 <dl className="grid gap-3 text-sm sm:grid-cols-3">
                   <div>
-                    <dt className="text-[color:var(--tx3)]">Name</dt>
-                    <dd>{board.name}</dd>
+                    <dt className="text-[color:var(--tx3)]">{t('common.name')}</dt>
+                    <dd>{projectBoardName(board, t)}</dd>
                   </div>
                   <div>
-                    <dt className="text-[color:var(--tx3)]">Style</dt>
-                    <dd>{board.style === 'scrum' ? 'Iterations' : 'Kanban'}</dd>
+                    <dt className="text-[color:var(--tx3)]">{t('common.style')}</dt>
+                    <dd>{board.style === 'scrum' ? t('boardDirectory.iterations') : t('boards.style.kanban')}</dd>
                   </div>
                   <div>
-                    <dt className="text-[color:var(--tx3)]">Default</dt>
-                    <dd>{board.isDefault ? 'Yes' : 'No'}</dd>
+                    <dt className="text-[color:var(--tx3)]">{t('boardDirectory.default')}</dt>
+                    <dd>{board.isDefault ? t('common.yes') : t('common.no')}</dd>
                   </div>
                 </dl>
               </Section>
             ) : null}
             {!canAdminister && tab === 'columns' ? (
-              <Section description="Columns are managed by the project's members." title="Columns">
+              <Section description={t('boardSettings.columnsMemberDescription')} title={t('boardSettings.columns')}>
                 <ul className="grid gap-1 text-sm text-[color:var(--tx2)]">
                   {[...board.columns]
                     .sort((left, right) => left.position - right.position)
-                    .map((column) => <li key={column.id}>{column.name}</li>)}
+                    .map((column) => <li key={column.id}>{projectBoardColumnName(column, t)}</li>)}
                 </ul>
               </Section>
             ) : null}
             {!canAdminister && tab === 'watchers' ? (
               <Section
-                description="Only members of this project, or an organisation owner or admin, can view or change who receives source updates."
-                title="Watchers"
+                description={t('boardSettings.watchersPermission')}
+                title={t('boardSettings.watchers')}
               >
-                <p className="text-sm text-[color:var(--tx3)]">No watcher details are available.</p>
+                <p className="text-sm text-[color:var(--tx3)]">{t('boardSettings.noWatchers')}</p>
               </Section>
             ) : null}
           </>

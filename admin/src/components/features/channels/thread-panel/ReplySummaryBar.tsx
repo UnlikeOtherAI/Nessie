@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { UserAvatar } from '../../../shared/UserAvatar'
 import { AgentAvatar } from '../../../shared/AgentAvatar'
 import { formatRelativeTime } from '../../workflows/presentation'
@@ -25,6 +26,7 @@ export const ReplySummaryBar = ({
   token,
   onOpen,
 }: ReplySummaryBarProps) => {
+  const { t } = useTranslation('channels')
   const participants = [...new Set(participantIds)]
     .map((id) => resolveParticipant(id))
     .filter((participant): participant is ThreadParticipant => participant !== null)
@@ -77,11 +79,11 @@ export const ReplySummaryBar = ({
         </span>
       ) : null}
       <span className="flex-shrink-0 text-xs font-semibold text-[color:var(--lnk)]">
-        {replyCount} {replyCount === 1 ? 'reply' : 'replies'}
+        {t('replySummary.replyCount', { count: replyCount })}
       </span>
       {lastReplyLabel ? (
         <span className="truncate text-xs text-[color:var(--tx3)]">
-          Last reply {lastReplyLabel}
+          {t('replySummary.lastReply', { time: lastReplyLabel })}
         </span>
       ) : null}
     </button>

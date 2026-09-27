@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { ToolBadge } from '../../shared/ToolBadge'
 import { ToolPermissionPill } from '../../shared/ToolPermissionPill'
 import { ToolTransportPill } from '../../shared/ToolTransportPill'
@@ -46,8 +47,9 @@ const JsonSection = ({
   </details>
 )
 
-export const ToolDetailSection = ({ heading = true, tool }: ToolDetailDrawerProps) => (
-  <div className="grid gap-4">
+export const ToolDetailSection = ({ heading = true, tool }: ToolDetailDrawerProps) => {
+  const { t } = useTranslation('workflowTools')
+  return <div className="grid gap-4">
     <div className="rounded-xl border border-[color:var(--sep)] bg-[var(--scrim-weak)] p-4">
       {heading ? (
         <>
@@ -63,29 +65,29 @@ export const ToolDetailSection = ({ heading = true, tool }: ToolDetailDrawerProp
         </>
       ) : null}
       <dl className={`${heading ? 'mt-3 ' : ''}grid grid-cols-2 gap-y-1 text-xs`}>
-        <dt className="text-[color:var(--tx3)]">Tool ID</dt>
+        <dt className="text-[color:var(--tx3)]">{t('field.toolId')}</dt>
         <dd className="text-[var(--tx)]">{tool.toolId}</dd>
-        <dt className="text-[color:var(--tx3)]">Scope key</dt>
+        <dt className="text-[color:var(--tx3)]">{t('field.scopeKey')}</dt>
         <dd className="text-[var(--tx)]">{tool.scopeKey}</dd>
-        <dt className="text-[color:var(--tx3)]">Version</dt>
+        <dt className="text-[color:var(--tx3)]">{t('field.version')}</dt>
         <dd className="text-[var(--tx)]">{tool.version}</dd>
-        <dt className="text-[color:var(--tx3)]">Enabled</dt>
-        <dd className="text-[var(--tx)]">{tool.enabled ? 'Yes' : 'No'}</dd>
-        <dt className="text-[color:var(--tx3)]">Tags</dt>
+        <dt className="text-[color:var(--tx3)]">{t('field.enabled')}</dt>
+        <dd className="text-[var(--tx)]">{tool.enabled ? t('field.yes') : t('field.no')}</dd>
+        <dt className="text-[color:var(--tx3)]">{t('field.tags')}</dt>
         <dd className="text-[var(--tx)]">{tool.tags.length > 0 ? tool.tags.join(', ') : '—'}</dd>
-        <dt className="text-[color:var(--tx3)]">Bundle</dt>
+        <dt className="text-[color:var(--tx3)]">{t('field.bundle')}</dt>
         <dd className="text-[var(--tx)]">{tool.bundleId ?? '—'}</dd>
-        <dt className="text-[color:var(--tx3)]">MCP instance</dt>
+        <dt className="text-[color:var(--tx3)]">{t('field.mcpInstance')}</dt>
         <dd className="text-[var(--tx)]">{tool.mcpInstanceId ?? '—'}</dd>
       </dl>
     </div>
 
     <div className="grid gap-3">
-      <JsonSection title="Input schema" value={tool.inputSchema} />
+      <JsonSection title={t('field.inputSchema')} value={tool.inputSchema} />
       {tool.outputSchema ? (
-        <JsonSection title="Output schema" value={tool.outputSchema} />
+        <JsonSection title={t('field.outputSchema')} value={tool.outputSchema} />
       ) : null}
-      <JsonSection title="Transport config" value={tool.transportConfig} />
+      <JsonSection title={t('field.transportConfig')} value={tool.transportConfig} />
     </div>
   </div>
-)
+}

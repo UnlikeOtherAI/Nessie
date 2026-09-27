@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import {
   ChannelDecisionPolicySchema,
   DEFAULT_CHANNEL_DECISION_POLICY,
@@ -31,6 +32,7 @@ type DetailsResponsesProps = {
  * with every control disabled.
  */
 export const DetailsResponses = ({ boundAgents, channel }: DetailsResponsesProps) => {
+  const { t } = useTranslation('channels')
   const updateChannel = useUpdateChannel()
   const canManage = channel.viewerCanManage
   const [policy, setPolicy] = useState<ChannelDecisionPolicy>(() => livePolicy(channel))
@@ -67,8 +69,8 @@ export const DetailsResponses = ({ boundAgents, channel }: DetailsResponsesProps
       await updateChannel.mutateAsync({ channelId: channel.id, decisionPolicy: parsed.data })
       setSavedPolicy(serialize(parsed.data))
       setSaved(true)
-    } catch (cause) {
-      setFormError(cause instanceof Error ? cause.message : 'The decisions could not be saved.')
+    } catch {
+      setFormError(t('overhaul.decisionsSaveFailed'))
     }
   }
 
@@ -76,14 +78,14 @@ export const DetailsResponses = ({ boundAgents, channel }: DetailsResponsesProps
     <form className="grid min-w-0 gap-4" noValidate onSubmit={(event) => void submit(event)}>
       {!canManage ? (
         <p className="text-sm text-[color:var(--tx3)]">
-          Only members of this channel, or an organisation owner or admin, can change how its agents respond.
+          {t('overhaul.responsesPermission')}
         </p>
       ) : null}
       {conflict ? (
         <div className="grid gap-2 text-sm" role="alert">
-          <p>These decisions changed while you were editing. Load the latest version before saving.</p>
+          <p>{t('overhaul.decisionsChanged')}</p>
           <button className="admin-button admin-button-secondary justify-self-start" onClick={loadLatest} type="button">
-            Load latest decisions
+            {t('overhaul.loadLatest')}
           </button>
         </div>
       ) : null}
@@ -100,14 +102,14 @@ export const DetailsResponses = ({ boundAgents, channel }: DetailsResponsesProps
         />
       </fieldset>
       <FormError>{formError ?? undefined}</FormError>
-      <FormSuccess>{saved ? 'Saved.' : undefined}</FormSuccess>
+      <FormSuccess>{saved ? t('overhaul.saved') : undefined}</FormSuccess>
       <FormActions>
         <button
           className="admin-button admin-button-primary"
           disabled={!canManage || !changed || conflict || updateChannel.isPending}
           type="submit"
         >
-          {updateChannel.isPending ? 'Saving…' : 'Save'}
+          {updateChannel.isPending ? t('overhaul.saving') : t('overhaul.save')}
         </button>
       </FormActions>
     </form>

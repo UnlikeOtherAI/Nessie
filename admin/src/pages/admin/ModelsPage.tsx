@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { ModelAvailabilitySettings } from '../../components/features/inference-models/ModelAvailabilitySettings'
 import { AdminScopeNotice } from '../../components/features/settings/AdminScopeNotice'
@@ -23,6 +24,7 @@ const CATALOGUE_PAGE_PARAMS = ['cursor', 'direction', 'page'] as const
  * disabled and why, instead of being refused after the page has loaded.
  */
 export const ModelsPage = () => {
+  const { t } = useTranslation('operations')
   const { me } = useAuthSession()
   const isOwner = useIsOwner()
   const isOrganizationAdmin = useIsOrganizationAdmin()
@@ -32,21 +34,21 @@ export const ModelsPage = () => {
     [isOrganizationAdmin, isOwner, teams.data],
   )
   const { resolution, strip } = useAdminScope({
-    ariaLabel: 'Whose AI models',
+    ariaLabel: t('adminPages.whoseModels'),
     clears: CATALOGUE_PAGE_PARAMS,
     failed: teams.isError,
     options,
     preferredTeamId: me?.context.teamId ?? null,
   })
-  const host: SettingsTabHostProps = { eyebrow: 'Organisation', tabs: strip, title: 'AI models' }
+  const host: SettingsTabHostProps = { eyebrow: t('adminPages.organisation'), tabs: strip, title: t('adminPages.models') }
 
   if (resolution.status !== 'ready') {
     return (
       <AdminScopeNotice
         host={host}
-        refusal="Only organisation owners and admins choose AI models."
+        refusal={t('adminPages.modelsRefusal')}
         resolution={resolution}
-        title="AI models"
+        title={t('adminPages.models')}
       />
     )
   }
@@ -61,7 +63,7 @@ export const ModelsPage = () => {
       {...(scope.kind === 'team' ? { teamId: scope.teamId } : {})}
       {...(isOwner
         ? {}
-        : { testUnavailableReason: 'Only the organisation owner sends a test, because a test spends credits.' })}
+        : { testUnavailableReason: t('adminPages.modelTestRefusal') })}
     />
   )
 }

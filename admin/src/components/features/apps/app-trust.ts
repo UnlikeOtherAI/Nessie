@@ -1,5 +1,6 @@
 import type { AppTrustLevel } from '@nessie/schemas'
 import type { PillTone } from '../../primitives/Pill'
+import { appText } from '../../../i18n/apps'
 
 /**
  * How much the instance vouches for an app, said in one chip.
@@ -28,32 +29,32 @@ export type AppTrustBadgeModel = {
 const TRUST_BADGES: Record<AppTrustLevel, AppTrustBadgeModel> = {
   nessie: {
     iconId: 'shield',
-    label: 'Nessie',
-    description: 'Built and reviewed by Nessie.',
+    get label() { return appText('trust.nessie') },
+    get description() { return appText('trust.nessieHelp') },
     tone: 'accent',
   },
   verified: {
     iconId: 'verified',
-    label: 'Verified',
-    description: 'Reviewed by Nessie and confirmed with its publisher.',
+    get label() { return appText('trust.verified') },
+    get description() { return appText('trust.verifiedHelp') },
     tone: 'success',
   },
   community: {
     iconId: 'community',
-    label: 'Community',
-    description: 'Published by a community member and not reviewed by Nessie.',
+    get label() { return appText('trust.community') },
+    get description() { return appText('trust.communityHelp') },
     tone: 'warning',
   },
   unknown: {
     iconId: 'unknown',
-    label: 'Unknown',
-    description: 'Added by address, so nothing is known about who publishes it.',
+    get label() { return appText('trust.unknown') },
+    get description() { return appText('trust.unknownHelp') },
     tone: 'muted',
   },
   blocked: {
     iconId: 'blocked',
-    label: 'Blocked',
-    description: 'Turned off for this organisation.',
+    get label() { return appText('trust.blocked') },
+    get description() { return appText('trust.blockedHelp') },
     tone: 'danger',
   },
 }

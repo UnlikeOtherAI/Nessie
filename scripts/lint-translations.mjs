@@ -1,0 +1,421 @@
+import { readdir, readFile } from 'node:fs/promises';
+import { extname, join, relative, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+export const LOCALES = ['en-GB', 'en-US', 'cs', 'de', 'fr', 'it', 'es'];
+// Tauri/WiX does not support en-GB as an MSI culture; en-US is the English MSI.
+const WINDOWS_INSTALLER_LOCALES = ['en-US', 'cs-CZ', 'de-DE', 'fr-FR', 'it-IT', 'es-ES'];
+const WIX_STRING_IDS = ['LaunchApp', 'DowngradeErrorMessage', 'PathEnvVarFeature', 'InstallAppFeature'];
+const NSIS_CZECH_STRING_IDS = [
+  'addOrReinstall', 'alreadyInstalled', 'alreadyInstalledLong', 'appRunning', 'appRunningOkKill',
+  'chooseMaintenanceOption', 'choowHowToInstall', 'createDesktop', 'dontUninstall',
+  'dontUninstallDowngrade', 'failedToKillApp', 'installingWebview2', 'newerVersionInstalled',
+  'older', 'olderOrUnknownVersionInstalled', 'silentDowngrades', 'unableToUninstall',
+  'uninstallApp', 'uninstallBeforeInstalling', 'unknown', 'webview2AbortError',
+  'webview2DownloadError', 'webview2DownloadSuccess', 'webview2Downloading',
+  'webview2InstallError', 'webview2InstallSuccess', 'deleteAppData',
+];
+const SOURCE_EXTENSIONS = new Set(['.ts', '.tsx', '.js', '.jsx']);
+
+function flatten(value, prefix = '', output = new Map()) {
+  if (typeof value === 'string') {
+    output.set(prefix, value);
+  } else if (value && typeof value === 'object' && !Array.isArray(value)) {
+    for (const [key, child] of Object.entries(value)) {
+      flatten(child, prefix ? `${prefix}.${key}` : key, output);
+    }
+  }
+  return output;
+}
+
+function interpolationTokens(value) {
+  return [...value.matchAll(/{{\s*-?\s*([^{}]+?)\s*}}/g)]
+    .map((match) => match[1].trim())
+    .sort();
+}
+
+function nativeInterpolationTokens(value) {
+  return [...value.matchAll(/(?<!{){([a-zA-Z][a-zA-Z0-9_]*)}(?!})/g)]
+    .map((match) => match[1])
+    .sort();
+}
+
+// A copied English sentence is an unfinished translation even when its key and
+// placeholders are present. Technical examples and identifier-only templates
+// legitimately remain the same in every language.
+function untranslatedSentence(source, translated) {
+  if (source !== translated || source.includes('://') || /^[\w.-]+\.[a-z]{2,}$/i.test(source)) {
+    return false;
+  }
+  const prose = source.replace(/{{[^}]+}}|{[a-zA-Z][a-zA-Z0-9_]*}|<[^>]+>/g, '').trim();
+  return prose.length >= 12 && [...prose.matchAll(/\b[A-Za-z]{2,}\b/g)].length >= 3;
+}
+
+async function jsonFiles(directory) {
+  try {
+    return (await readdir(directory, { withFileTypes: true }))
+      .filter((entry) => entry.isFile() && entry.name.endsWith('.json'))
+      .map((entry) => entry.name)
+      .sort();
+  } catch (error) {
+    if (error.code === 'ENOENT') return [];
+    throw error;
+  }
+}
+
+async function sourceFiles(directory) {
+  const files = [];
+  let entries;
+  try {
+    entries = await readdir(directory, { withFileTypes: true });
+  } catch (error) {
+    if (error.code === 'ENOENT') return files;
+    throw error;
+  }
+  for (const entry of entries) {
+    if (entry.name === 'node_modules' || entry.name === 'dist' || entry.name.startsWith('.')) continue;
+    const path = join(directory, entry.name);
+    if (entry.isDirectory()) files.push(...await sourceFiles(path));
+    else if (SOURCE_EXTENSIONS.has(extname(entry.name))) files.push(path);
+  }
+  return files;
+}
+
+async function rustSourceFiles(directory) {
+  const files = [];
+  let entries;
+  try {
+    entries = await readdir(directory, { withFileTypes: true });
+  } catch (error) {
+    if (error.code === 'ENOENT') return files;
+    throw error;
+  }
+  for (const entry of entries) {
+    if (entry.name === 'target' || entry.name.startsWith('.')) continue;
+    const path = join(directory, entry.name);
+    if (entry.isDirectory()) files.push(...await rustSourceFiles(path));
+    else if (entry.isFile() && extname(entry.name) === '.rs') files.push(path);
+  }
+  return files;
+}
+
+function staticTranslationCalls(source) {
+  const namespacesByTranslator = new Map();
+  const hook = /(?:const|let)\s*\{\s*t(?:\s*:\s*([\w$]+))?\s*\}\s*=\s*useTranslation\(\s*(['"])([^'"]+)\2\s*\)/g;
+  for (const match of source.matchAll(hook)) namespacesByTranslator.set(match[1] ?? 't', match[3]);
+
+  const calls = [];
+  for (const [translator, namespace] of namespacesByTranslator) {
+    const escaped = translator.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const call = new RegExp(`\\b${escaped}\\(\\s*(['"])([^'"]+)\\1`, 'g');
+    for (const match of source.matchAll(call)) calls.push({ namespace, key: match[2] });
+  }
+  // Presentation helpers also translate outside React. Require a literal
+  // namespace there so CI can check the key against the same catalogs.
+  const directCall = /\bi18n\.t\(\s*(['"])([^'"]+)\1\s*,\s*\{([^}]*)\}/g;
+  for (const match of source.matchAll(directCall)) {
+    const namespace = match[3].match(/\bns\s*:\s*(['"])([^'"]+)\1/)?.[2];
+    if (namespace) calls.push({ namespace, key: match[2] });
+  }
+  return calls;
+}
+
+async function checkCatalogRegistration(i18nRoot, namespaces) {
+  const errors = [];
+  let source;
+  try {
+    source = await readFile(join(i18nRoot, 'catalogs.ts'), 'utf8');
+  } catch (error) {
+    if (error.code === 'ENOENT') return ['catalogs.ts: runtime catalog registry is missing'];
+    throw error;
+  }
+
+  const imports = new Map();
+  const importPattern = /import\s+(\w+)\s+from\s+['"]\.\/locales\/([^/]+)\/([^/]+)\.json['"]/g;
+  for (const match of source.matchAll(importPattern)) {
+    const [, identifier, locale, namespace] = match;
+    const key = `${locale}/${namespace}`;
+    if (imports.has(key)) errors.push(`catalogs.ts: duplicate import for ${key}`);
+    imports.set(key, identifier);
+  }
+
+  for (const locale of LOCALES) {
+    const escapedLocale = locale.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const block = source.match(new RegExp(`['"]${escapedLocale}['"]\\s*:\\s*\\{([\\s\\S]*?)^\\s{2}\\},`, 'm'))?.[1];
+    if (!block) {
+      errors.push(`catalogs.ts: missing runtime catalog map for ${locale}`);
+      continue;
+    }
+    const mappings = new Map(
+      [...block.matchAll(/^\s{4}(\w+):\s*(\w+),?\s*$/gm)]
+        .map((match) => [match[1], match[2]]),
+    );
+    for (const namespace of namespaces) {
+      const expectedImport = imports.get(`${locale}/${namespace}`);
+      const actualImport = mappings.get(namespace);
+      if (!expectedImport) errors.push(`catalogs.ts: missing import for ${locale}/${namespace}.json`);
+      if (!actualImport) errors.push(`catalogs.ts: missing runtime mapping for ${locale}/${namespace}`);
+      else if (expectedImport && actualImport !== expectedImport) {
+        errors.push(`catalogs.ts: ${locale}/${namespace} maps ${actualImport} instead of ${expectedImport}`);
+      }
+    }
+    for (const namespace of mappings.keys()) {
+      if (!namespaces.includes(namespace)) errors.push(`catalogs.ts: unexpected runtime mapping for ${locale}/${namespace}`);
+    }
+  }
+  return errors;
+}
+
+/** Validate the locale catalogs and literal keys in UI source. Returns diagnostics. */
+export async function checkTranslations(i18nRoot, sourceRoot, { advanced = false } = {}) {
+  const errors = [];
+  const registryPath = join(i18nRoot, 'namespaces.ts');
+  let registeredNamespaces = [];
+  try {
+    const registry = await readFile(registryPath, 'utf8');
+    const declaration = registry.match(/translationNamespaces\s*=\s*\[([\s\S]*?)\]/);
+    if (!declaration) errors.push('namespaces.ts: could not read translationNamespaces array');
+    else registeredNamespaces = [...declaration[1].matchAll(/['"]([^'"]+)['"]/g)].map((match) => match[1]);
+  } catch (error) {
+    if (error.code === 'ENOENT') errors.push('namespaces.ts: translation namespace registry is missing');
+    else throw error;
+  }
+  if (new Set(registeredNamespaces).size !== registeredNamespaces.length) {
+    errors.push('namespaces.ts: translationNamespaces contains duplicate names');
+  }
+  errors.push(...await checkCatalogRegistration(i18nRoot, registeredNamespaces));
+
+  const localeFiles = new Map();
+  for (const locale of LOCALES) {
+    const files = await jsonFiles(join(i18nRoot, 'locales', locale));
+    localeFiles.set(locale, files);
+    if (!files.length) errors.push(`${locale}: no namespace JSON catalogs found`);
+  }
+
+  const referenceFiles = localeFiles.get('en-GB') ?? [];
+  const registeredFiles = registeredNamespaces.map((namespace) => `${namespace}.json`).sort();
+  for (const file of registeredFiles) {
+    if (!referenceFiles.includes(file)) errors.push(`en-GB: registered namespace has no catalog: ${file}`);
+  }
+  for (const file of referenceFiles) {
+    if (!registeredFiles.includes(file)) errors.push(`en-GB: catalog is not registered in namespaces.ts: ${file}`);
+  }
+  for (const locale of LOCALES.slice(1)) {
+    const files = localeFiles.get(locale) ?? [];
+    const missing = referenceFiles.filter((file) => !files.includes(file));
+    const extra = files.filter((file) => !referenceFiles.includes(file));
+    if (missing.length) errors.push(`${locale}: missing namespace file(s): ${missing.join(', ')}`);
+    if (extra.length) errors.push(`${locale}: unexpected namespace file(s): ${extra.join(', ')}`);
+  }
+
+  const catalogs = new Map();
+  for (const locale of LOCALES) {
+    const localeCatalogs = new Map();
+    for (const file of localeFiles.get(locale) ?? []) {
+      const namespace = file.slice(0, -'.json'.length);
+      let parsed;
+      try {
+        parsed = JSON.parse(await readFile(join(i18nRoot, 'locales', locale, file), 'utf8'));
+      } catch (error) {
+        errors.push(`${locale}/${file}: invalid JSON (${error.message})`);
+        continue;
+      }
+      const leaves = flatten(parsed);
+      if (!leaves.size) errors.push(`${locale}/${file}: catalog has no string values`);
+      for (const [key, value] of leaves) {
+        if (!value.trim()) errors.push(`${locale}/${file}: ${key} has an empty translation`);
+        if (advanced && locale === 'cs' && key.endsWith('_one') && leaves.has(`${key.slice(0, -4)}_other`)
+          && !leaves.has(`${key.slice(0, -4)}_few`)) {
+          errors.push(`${locale}/${file}: missing Czech few form ${key.slice(0, -4)}_few`);
+        }
+      }
+      localeCatalogs.set(namespace, leaves);
+    }
+    catalogs.set(locale, localeCatalogs);
+  }
+
+  const sourceCatalogs = catalogs.get('en-GB') ?? new Map();
+  for (const [namespace, source] of sourceCatalogs) {
+    for (const locale of LOCALES.slice(1)) {
+      const target = catalogs.get(locale)?.get(namespace);
+      if (!target) continue;
+      for (const key of source.keys()) {
+        if (!target.has(key)) errors.push(`${locale}/${namespace}.json: missing key ${key}`);
+      }
+      for (const key of target.keys()) {
+        // Czech has a distinct plural form for counts two through four.
+        const czechFew = locale === 'cs' && key.endsWith('_few')
+          && source.has(`${key.slice(0, -4)}_one`)
+          && source.has(`${key.slice(0, -4)}_other`);
+        if (!source.has(key) && !czechFew) errors.push(`${locale}/${namespace}.json: unexpected key ${key}`);
+      }
+      if (!advanced) continue;
+      for (const [key, sourceValue] of source) {
+        if (!target.has(key)) continue;
+        if (locale !== 'en-US' && untranslatedSentence(sourceValue, target.get(key))) {
+          errors.push(`${locale}/${namespace}.json: ${key} is still the English sentence`);
+        }
+        const expected = interpolationTokens(sourceValue);
+        const actual = interpolationTokens(target.get(key));
+        if (JSON.stringify(expected) !== JSON.stringify(actual)) {
+          errors.push(`${locale}/${namespace}.json: ${key} interpolation tokens differ (expected ${expected.join(', ') || 'none'}; found ${actual.join(', ') || 'none'})`);
+        }
+      }
+    }
+  }
+
+  if (sourceRoot) {
+    for (const file of await sourceFiles(sourceRoot)) {
+      const source = await readFile(file, 'utf8');
+      for (const { namespace, key } of staticTranslationCalls(source)) {
+        const namespaceCatalog = sourceCatalogs.get(namespace);
+        const relativeFile = relative(sourceRoot, file);
+        if (!namespaceCatalog) errors.push(`${relativeFile}: useTranslation references unknown namespace ${namespace}`);
+        else if (!namespaceCatalog.has(key)) errors.push(`${relativeFile}: missing translation key ${namespace}.${key}`);
+      }
+    }
+  }
+  return errors;
+}
+
+/** Verify one native wrapper catalog across every supported language. */
+export async function checkNativeCatalogs(catalogRoot, label, { advanced = false } = {}) {
+  const errors = [];
+  const reference = new Map();
+  for (const locale of LOCALES) {
+    const path = join(catalogRoot, locale, 'native.json');
+    let parsed;
+    try {
+      parsed = JSON.parse(await readFile(path, 'utf8'));
+    } catch (error) {
+      errors.push(`${label}/${locale}/native.json: ${error.code === 'ENOENT' ? 'missing catalog' : `invalid JSON (${error.message})`}`);
+      continue;
+    }
+    const leaves = flatten(parsed);
+    if (!leaves.size) errors.push(`${label}/${locale}/native.json: catalog has no string values`);
+    for (const [key, value] of leaves) {
+      if (!value.trim()) errors.push(`${label}/${locale}/native.json: ${key} has an empty translation`);
+    }
+    if (locale === 'en-GB') {
+      for (const entry of leaves) reference.set(...entry);
+      continue;
+    }
+    for (const [key, sourceValue] of reference) {
+      if (!leaves.has(key)) {
+        errors.push(`${label}/${locale}/native.json: missing key ${key}`);
+        continue;
+      }
+      if (advanced) {
+        const expected = nativeInterpolationTokens(sourceValue);
+        const actual = nativeInterpolationTokens(leaves.get(key));
+        if (locale !== 'en-US' && untranslatedSentence(sourceValue, leaves.get(key))) {
+          errors.push(`${label}/${locale}/native.json: ${key} is still the English sentence`);
+        }
+        if (JSON.stringify(expected) !== JSON.stringify(actual)) {
+          errors.push(`${label}/${locale}/native.json: ${key} interpolation tokens differ`);
+        }
+      }
+    }
+    for (const key of leaves.keys()) {
+      if (!reference.has(key)) errors.push(`${label}/${locale}/native.json: unexpected key ${key}`);
+    }
+  }
+  return errors;
+}
+
+/** Validate all supported Windows installer resources and Czech NSIS custom strings. */
+export async function checkWindowsInstallerLocales(wixRoot, nsisRoot, { advanced = false } = {}) {
+  const errors = [];
+  let reference = null;
+  for (const culture of WINDOWS_INSTALLER_LOCALES) {
+    const path = join(wixRoot, `${culture}.wxl`);
+    let source;
+    try {
+      source = await readFile(path, 'utf8');
+    } catch (error) {
+      if (error.code === 'ENOENT') errors.push(`desktop/wix/${culture}.wxl: missing installer locale`);
+      else throw error;
+      continue;
+    }
+    const declaredCulture = source.match(/<WixLocalization\b[^>]*\bCulture="([^"]+)"/)?.[1];
+    if (declaredCulture !== culture) errors.push(`desktop/wix/${culture}.wxl: Culture must be ${culture}`);
+    const strings = new Map([...source.matchAll(/<String\s+Id="([^"]+)"\s*>([\s\S]*?)<\/String>/g)]
+      .map((match) => [match[1], match[2].trim()]));
+    if (!reference) reference = strings;
+    for (const key of WIX_STRING_IDS) {
+      const value = strings.get(key);
+      if (!value) errors.push(`desktop/wix/${culture}.wxl: missing or empty String ${key}`);
+      else if (advanced && !culture.startsWith('en-') && untranslatedSentence(reference?.get(key) ?? '', value)) {
+        errors.push(`desktop/wix/${culture}.wxl: ${key} is still the English sentence`);
+      }
+    }
+    for (const key of strings.keys()) {
+      if (!WIX_STRING_IDS.includes(key)) errors.push(`desktop/wix/${culture}.wxl: unexpected String ${key}`);
+    }
+  }
+
+  const nsisPath = join(nsisRoot, 'Czech.nsh');
+  try {
+    const source = await readFile(nsisPath, 'utf8');
+    const found = new Set([...source.matchAll(/^\s*LangString\s+(\w+)\s+\$\{LANG_CZECH\}\s+"(.+)"\s*$/gm)]
+      .filter((match) => match[2].trim()).map((match) => match[1]));
+    for (const key of NSIS_CZECH_STRING_IDS) {
+      if (!found.has(key)) errors.push(`desktop/nsis/Czech.nsh: missing or empty LangString ${key}`);
+    }
+    for (const key of found) {
+      if (!NSIS_CZECH_STRING_IDS.includes(key)) errors.push(`desktop/nsis/Czech.nsh: unexpected LangString ${key}`);
+    }
+  } catch (error) {
+    if (error.code === 'ENOENT') errors.push('desktop/nsis/Czech.nsh: missing custom language file');
+    else throw error;
+  }
+  return errors;
+}
+
+/** Check literal keys passed to the Rust desktop native localization helpers. */
+export async function checkRustNativeKeys(sourceRoot, catalogRoot) {
+  const errors = [];
+  let catalogue;
+  try {
+    catalogue = flatten(JSON.parse(await readFile(join(catalogRoot, 'en-GB', 'native.json'), 'utf8')));
+  } catch (error) {
+    if (error.code === 'ENOENT') return ['desktop/en-GB/native.json: missing catalog for Rust native key scan'];
+    return [`desktop/en-GB/native.json: invalid JSON (${error.message})`];
+  }
+  const nativeCall = /\b(?:native_i18n|i18n)::(?:text|format)\(\s*[^,]+,\s*"([^"]+)"/g;
+  for (const file of await rustSourceFiles(sourceRoot)) {
+    const source = await readFile(file, 'utf8');
+    for (const match of source.matchAll(nativeCall)) {
+      if (!catalogue.has(match[1])) {
+        errors.push(`${relative(sourceRoot, file)}: missing desktop native translation key ${match[1]}`);
+      }
+    }
+  }
+  return errors;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  const root = process.cwd();
+  const advanced = process.argv.includes('--advanced');
+  const errors = [
+    ...await checkTranslations(join(root, 'admin/src/i18n'), join(root, 'admin/src'), { advanced }),
+    ...await checkNativeCatalogs(join(root, 'mobile/src/i18n/locales'), 'mobile', { advanced }),
+    ...await checkNativeCatalogs(join(root, 'desktop/src-tauri/locales'), 'desktop', { advanced }),
+    ...await checkWindowsInstallerLocales(
+      join(root, 'desktop/src-tauri/windows/wix/locales'),
+      join(root, 'desktop/src-tauri/windows/nsis'),
+      { advanced },
+    ),
+    ...await checkRustNativeKeys(
+      join(root, 'desktop/src-tauri/src'),
+      join(root, 'desktop/src-tauri/locales'),
+    ),
+  ];
+  if (errors.length) {
+    console.error(`Translation lint failed (${errors.length} issue${errors.length === 1 ? '' : 's'}):`);
+    for (const error of errors) console.error(`  - ${error}`);
+    process.exitCode = 1;
+  } else {
+    console.log(`Translation lint passed for ${LOCALES.join(', ')}.`);
+  }
+}

@@ -4,6 +4,7 @@ import { useKnowledgePages, useKnowledgeSpace } from '../../../facades/knowledge
 import type { AgentTriggerRecord } from '../../../lib/api-client'
 import type { KeyValueItem } from '../../shared/KeyValueList'
 import { documentKindsWord, formatQuietWindow } from './document-trigger-presentation'
+import { triggerText } from '../../../lib/trigger-text'
 
 /**
  * A document trigger's facts on its own page, named: which space, which
@@ -20,31 +21,33 @@ export const useDocumentTriggerFacts = (trigger: AgentTriggerRecord): KeyValueIt
   const namesPages = Boolean(config?.folderPageId || config?.pageIds)
   const pagesQuery = useKnowledgePages(namesPages ? config?.spaceId : undefined)
   if (!isDocument) return []
-  if (!config) return [{ label: 'Watches', value: 'This trigger’s configuration needs attention.' }]
+  if (!config) return [{ label: triggerText('document.facts.watches'), value: triggerText('document.facts.configNeedsAttention') }]
 
   const unreadable = spaceQuery.isError || pagesQuery.isError
   const title = (id: string): string => {
     const page = pagesQuery.data?.find((candidate) => candidate.id === id)
     if (page) return page.title
-    return unreadable ? 'a page you cannot open' : pagesQuery.isLoading ? '…' : 'a removed page'
+    return unreadable ? triggerText('document.facts.unreadablePage') : pagesQuery.isLoading ? '…' : triggerText('document.facts.removedPage')
   }
   const kinds = documentKindsWord(config.kinds)
   return [
-    { label: 'Space', value: spaceQuery.data?.name ?? (spaceQuery.isError ? 'A space you cannot open' : '…') },
-    ...(config.folderPageId ? [{ label: 'Folder', value: title(config.folderPageId) }] : []),
-    ...(config.pageIds ? [{ label: 'Pages', value: config.pageIds.map(title).join(', ') }] : []),
-    ...(config.labels ? [{ label: 'Labels', value: `Only pages labelled ${config.labels.join(' or ')}` }] : []),
-    { label: 'Watches', value: `${kinds.charAt(0).toUpperCase()}${kinds.slice(1)}; never a spreadsheet` },
+    { label: triggerText('document.space'), value: spaceQuery.data?.name ?? (spaceQuery.isError ? triggerText('document.facts.unreadableSpace') : '…') },
+    ...(config.folderPageId ? [{ label: triggerText('document.folder'), value: title(config.folderPageId) }] : []),
+    ...(config.pageIds ? [{ label: triggerText('document.pages'), value: config.pageIds.map(title).join(', ') }] : []),
+    ...(config.labels ? [{ label: triggerText('document.labels'), value: triggerText('document.facts.labelFilter', { labels: config.labels.join(', ') }) }] : []),
+    { label: triggerText('document.facts.watches'), value: triggerText('document.facts.watchSummary', { kinds }) },
     {
-      label: 'Wakes the agent',
-      value: `${formatQuietWindow(config.quietSeconds)} after the first ${config.fireOn === 'publish' ? 'publish' : 'save'}, `
-        + 'once for every change in that window',
+      label: triggerText('document.facts.wakesAgent'),
+      value: triggerText('document.facts.wakeSummary', {
+        window: formatQuietWindow(config.quietSeconds),
+        action: triggerText(`document.action.${config.fireOn}`),
+      }),
     },
     {
-      label: 'Agent edits',
+      label: triggerText('document.facts.agentEdits'),
       value: config.includeAgentEdits
-        ? 'Another agent’s saves wake it too; its own never do'
-        : 'Only people’s saves wake it',
+        ? triggerText('document.facts.otherAgentEdits')
+        : triggerText('document.facts.peopleEdits'),
     },
   ]
 }

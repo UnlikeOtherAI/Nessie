@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNativeBarHeader } from '../../../navigation/useNativeBarHeader'
 import { useScreenBarLayer } from '../../../navigation/ScreenBarLayer'
 import { PhoneNavigationButton } from '../../../navigation/PhoneNavigationButton'
@@ -23,7 +24,7 @@ type KnowledgePaneProps = {
   children: ReactNode
   onBack?: () => void
   title: string
-  titlePrefix?: ReactNode
+  titleAside?: ReactNode
 }
 
 // Full-width chrome for the knowledge main area. Its actions use the shared
@@ -34,8 +35,9 @@ type KnowledgePaneProps = {
 // Android render the same action in this header. The route header underneath
 // the stage is retained off-screen and cannot be the visible doorway.
 export const KnowledgePane = ({
-  actions, below, bottomActionLabel = 'Item actions', bottomActions, children, onBack, title, titlePrefix,
+  actions, below, bottomActionLabel = 'Item actions', bottomActions, children, onBack, title, titleAside,
 }: KnowledgePaneProps) => {
+  const { t } = useTranslation('knowledgeContent')
   // Only a pane that *is* an open stage publishes. The same component also
   // renders in a route layer — the space's root listing beneath an open
   // folder, a project's Docs tab — and publishing there would win by mount
@@ -58,9 +60,9 @@ export const KnowledgePane = ({
         // spreadsheet's Sort, Filter, Find and Export from the desktop shell
         // and from iPad, where the header is hidden and there is no other
         // doorway to them.
-        ? (below || titlePrefix ? (
+        ? (below || titleAside ? (
             <div className="min-w-0 px-[var(--page-gutter)] py-2">
-              {titlePrefix}
+              {titleAside}
               {below}
             </div>
           ) : null)
@@ -70,11 +72,11 @@ export const KnowledgePane = ({
             leading={isStage ? <PhoneNavigationButton /> : undefined}
             onBack={onBack}
             title={title}
-            titlePrefix={titlePrefix}
+            titleAside={titleAside}
           />}
       <div className={bottomActions?.length ? 'min-h-0 flex-1 overflow-y-auto pb-24' : 'min-h-0 flex-1 overflow-y-auto'}>{children}</div>
       {bottomActions?.length ? (
-        <ResponsivePageHeader actionBar actionBarLabel={bottomActionLabel} actions={bottomActions} title={title} />
+        <ResponsivePageHeader actionBar actionBarLabel={bottomActionLabel ?? t('itemActions')} actions={bottomActions} title={title} />
       ) : null}
     </div>
   )

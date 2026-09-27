@@ -1,6 +1,6 @@
 import { type RefObject } from 'react'
 import { Link } from 'react-router-dom'
-import { Bell, CircleHelp, LogOut, Newspaper, Settings } from 'lucide-react'
+import { Bell, Bug, CircleHelp, LogOut, Newspaper, Settings } from 'lucide-react'
 import type { MeUser } from '@nessie/schemas'
 import { Popover } from '../../components/overlays/Popover'
 import { UnreadBadge } from '../../components/primitives/UnreadBadge'
@@ -9,6 +9,9 @@ import { useAttentionSummary } from '../../facades/alerts/hooks'
 import { useFocusMode } from '../../providers/FocusModeProvider'
 import { PresenceControl } from './user-menu/PresenceControl'
 import { StatusSection } from './user-menu/StatusSection'
+import { LANGUAGES } from '../../i18n/languages'
+import { useLocalization } from '../../providers/LocalizationProvider'
+import { useTranslation } from 'react-i18next'
 
 export type UserMenuPopoverPlacement = 'rail' | 'topbar'
 
@@ -20,6 +23,7 @@ type UserMenuPopoverProps = {
   onClose: () => void
   onLogout: () => void
   onNews: () => void
+  onDebug: () => void
   newsUnreadCount: number
   placement?: UserMenuPopoverPlacement
 }
@@ -29,9 +33,8 @@ type UserMenuPopoverProps = {
 // — beside it on the rail, beneath its right edge in the top bar — through the
 // one Popover primitive, so the flip and clamp are not its business.
 //
-// Availability · Status · Alerts · News · Your settings · Send feedback · Sign
-// out, and nothing else: the computers a person paired are Your settings › Your
-// computers, and the session debug is Admin › Advanced.
+// Availability · Status · Alerts · News · Your settings · Send feedback · Debug
+// · Sign out. Paired computers live under Your settings › Your computers.
 //
 // Alerts is here because this menu is the one control every shell opens — the
 // desktop rail and top bar, a phone browser's header, and the iPhone, iPad and
@@ -46,17 +49,21 @@ export const UserMenuPopover = ({
   onClose,
   onLogout,
   onNews,
+  onDebug,
   newsUnreadCount,
   placement = 'rail',
 }: UserMenuPopoverProps) => {
   const { focusModeEnabled } = useFocusMode()
   const unreadAlerts = useAttentionSummary().data?.unreadCount ?? 0
+  const { language, setLanguage } = useLocalization()
+  const { t } = useTranslation('accountMenu')
+  const { t: tCommon } = useTranslation('common')
 
   return (
     <Popover
       anchorRef={anchorRef}
       className="admin-account-menu"
-      label="Account menu"
+      label={t('accountMenu')}
       onClose={onClose}
       open={open}
       placement={placement === 'topbar' ? 'bottom-end' : 'right'}
@@ -93,11 +100,29 @@ export const UserMenuPopover = ({
 
       <div className="admin-account-menu-divider" />
 
+      <label className="flex items-center justify-between gap-3 px-2.5 py-2 text-sm text-[color:var(--tx)]">
+        <span>{t('language')}</span>
+        <select
+          aria-label={t('language')}
+          className="max-w-[150px] rounded-md border border-[color:var(--sep)] bg-[color:var(--panel)] px-2 py-1 text-xs text-[color:var(--tx)]"
+          onChange={(event) => setLanguage(event.target.value as typeof language)}
+          value={language}
+        >
+          {LANGUAGES.map((option) => (
+            <option key={option.code} value={option.code}>
+              {option.emoji} {option.nativeName}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      <div className="admin-account-menu-divider" />
+
       <Link className="admin-account-menu-row" onClick={onClose} to="/alerts">
         <Bell aria-hidden="true" strokeWidth={2} />
-        <span>Alerts</span>
+        <span>{t('overhaul.alerts')}</span>
         {unreadAlerts > 0 ? (
-          <span aria-label={`${unreadAlerts} unread alerts`} className="ml-auto">
+          <span aria-label={t('overhaul.unreadAlerts', { count: unreadAlerts })} className="ml-auto">
             <UnreadBadge muted={focusModeEnabled} value={unreadAlerts} />
           </span>
         ) : null}
@@ -105,21 +130,30 @@ export const UserMenuPopover = ({
 
       <button className="admin-account-menu-row" onClick={() => { onClose(); onNews() }} type="button">
         <Newspaper aria-hidden="true" strokeWidth={2} />
-        <span>News</span>
+        <span>{t('overhaul.news')}</span>
         {newsUnreadCount > 0 ? (
-          <span aria-label={`${newsUnreadCount} unread news articles`}
+          <span aria-label={t('overhaul.unreadNewsArticles', { count: newsUnreadCount })}
             className="news-unread-count ml-auto">{newsUnreadCount > 99 ? '99+' : newsUnreadCount}</span>
         ) : null}
       </button>
 
       <Link className="admin-account-menu-row" onClick={onClose} to="/settings">
         <Settings aria-hidden="true" strokeWidth={2} />
-        <span>Your settings</span>
+        <span>{t('overhaul.yourSettings')}</span>
       </Link>
       <Link className="admin-account-menu-row" onClick={onClose} to="/feedback">
         <CircleHelp aria-hidden="true" strokeWidth={2} />
-        <span>Send feedback</span>
+        <span>{t('overhaul.sendFeedback')}</span>
       </Link>
+      <button
+        aria-haspopup="dialog"
+        className="admin-account-menu-row"
+        onClick={() => { onClose(); onDebug() }}
+        type="button"
+      >
+        <Bug aria-hidden="true" strokeWidth={2} />
+        <span>{tCommon('sessionDebug.shortTitle')}</span>
+      </button>
 
       <div className="admin-account-menu-divider" />
 
@@ -132,7 +166,7 @@ export const UserMenuPopover = ({
         type="button"
       >
         <LogOut aria-hidden="true" strokeWidth={2} />
-        <span>Sign out</span>
+        <span>{t('overhaul.signOut')}</span>
       </button>
     </Popover>
   )

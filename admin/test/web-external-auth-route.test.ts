@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { JSDOM } from 'jsdom'
+import { initializeTestLocalization } from './support/localization-assertions.js'
 
 const settle = async (act: (callback: () => Promise<void>) => Promise<void>): Promise<void> => {
   await act(async () => {
@@ -11,6 +12,7 @@ const settle = async (act: (callback: () => Promise<void>) => Promise<void>): Pr
 }
 
 test('the web callback replaces login with a dedicated completion screen', async () => {
+  await initializeTestLocalization()
   const dom = new JSDOM('<!doctype html><html><body></body></html>', {
     pretendToBeVisual: true,
     url: 'https://app.example/login?code=flow&state=state',

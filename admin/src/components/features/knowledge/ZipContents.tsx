@@ -1,5 +1,6 @@
 import { Fragment, useState } from 'react'
 import { KNOWLEDGE_ICONS, KnowledgeGlyph } from './knowledge-icons'
+import { useTranslation } from 'react-i18next'
 import { useZipEntries, useZipEntryText } from '../../../facades/knowledge/file-hooks'
 import { SectionLabel } from '../../primitives/SectionLabel'
 import { QueryState } from '../../shared/QueryState'
@@ -20,6 +21,7 @@ type ZipContentsProps = { pageId: string; versionId: string }
 // Browse a zip's entries (listed from its central directory, no server-side
 // extraction). Text entries can be peeked inline.
 export const ZipContents = ({ pageId, versionId }: ZipContentsProps) => {
+  const { t } = useTranslation('knowledgeContent')
   const listing = useZipEntries(pageId, versionId)
   const [openPath, setOpenPath] = useState<string | null>(null)
   const entryText = useZipEntryText(pageId, versionId, openPath)
@@ -29,11 +31,11 @@ export const ZipContents = ({ pageId, versionId }: ZipContentsProps) => {
       <QueryState
         className="py-12"
         emptyLabel={listing.data?.tooLarge
-          ? 'This archive is too large to list inline — download it to inspect.'
+          ? t('archiveTooLarge')
           : undefined}
-        errorLabel="Could not read this archive."
+        errorLabel={t('archiveReadError')}
         isEmpty={Boolean(listing.data?.tooLarge)}
-        loadingLabel="Reading archive…"
+        loadingLabel={t('readingArchive')}
         query={{
           isError: listing.isError || (!listing.isLoading && !listing.data),
           isLoading: listing.isLoading,
@@ -55,7 +57,7 @@ export const ZipContents = ({ pageId, versionId }: ZipContentsProps) => {
             <>
               <div className="border-b border-[color:var(--sep)] px-4 py-2">
                 <SectionLabel size="2xs">
-                  {fileCount} {fileCount === 1 ? 'file' : 'files'} in archive
+                  {t('archiveFileCount', { count: fileCount })}
                 </SectionLabel>
               </div>
               <div className="max-h-[60vh] overflow-auto">
@@ -87,14 +89,14 @@ export const ZipContents = ({ pageId, versionId }: ZipContentsProps) => {
                           <li className="border-b border-[color:var(--sep)] px-4 pb-3">
                             <QueryState
                               className="py-0"
-                              errorLabel="Preview unavailable."
-                              loadingLabel="Loading…"
+                              errorLabel={t('previewUnavailable')}
+                              loadingLabel={t('loading')}
                               query={entryText}
                             >
                               {() => (
                                 <pre className="max-h-80 overflow-auto whitespace-pre-wrap break-words rounded-md border border-[color:var(--sep)] bg-[color:var(--sb)] p-3 font-mono text-xs leading-relaxed text-[color:var(--tx)]">
                                   {entryText.data?.text}
-                                  {entryText.data?.truncated ? '\n\n…truncated.' : ''}
+                                  {entryText.data?.truncated ? `\n\n${t('truncated')}` : ''}
                                 </pre>
                               )}
                             </QueryState>

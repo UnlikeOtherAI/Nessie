@@ -87,14 +87,14 @@ const room = (id: string, label: string, visibility: 'public' | 'protected') => 
 const channels = [room(LEADS_ID, 'leads', 'protected'), room(CHANNEL_ID, 'engineering', 'public')] as unknown as ChannelRecord[]
 
 const columns: BoardColumnView[] = [
-  { category: 'todo', id: BACKLOG, name: 'Backlog' },
-  { category: 'in_progress', id: DOING, name: 'In progress' },
-  { category: 'review', id: REVIEW, name: 'Review' },
-  { category: 'done', id: DONE, name: 'Done' },
+  { category: 'todo', id: BACKLOG, name: 'Backlog', systemNameKey: null },
+  { category: 'in_progress', id: DOING, name: 'In progress', systemNameKey: null },
+  { category: 'review', id: REVIEW, name: 'Review', systemNameKey: null },
+  { category: 'done', id: DONE, name: 'Done', systemNameKey: null },
 ]
 const board = {
   columns: columns.map((column, position) => ({ ...column, boardId: BOARD, position, stateBindings: [] })),
-  filter: { sources: 'all' }, iconEmoji: null, id: BOARD, isDefault: true, name: 'Engineering', position: 0,
+  filter: { sources: 'all' }, iconEmoji: null, id: BOARD, isDefault: true, name: 'Engineering', systemNameKey: null, position: 0,
   projectId: PROJECT, style: 'kanban',
 }
 

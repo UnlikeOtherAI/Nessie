@@ -1,0 +1,56 @@
+{
+  "accountMenu": "Menu du compte",
+  "feedback": "Commentaires",
+  "accountSettings": "Paramètres du compte",
+  "logOut": "Se déconnecter",
+  "language": "Langue",
+  "status": "Statut",
+  "setUpStatus": "Configurer un statut",
+  "active": "Actif",
+  "clearStatus": "Effacer le statut",
+  "editStatuses": "Modifier les statuts",
+  "availabilityStatus": "Disponibilité — {{status}}",
+  "availabilityChoice": {
+    "auto": "Automatique",
+    "active": "Actif",
+    "away": "Absent"
+  },
+  "availabilityState": {
+    "active": "Actif",
+    "away": "Absent",
+    "offline": "Hors ligne"
+  },
+  "executors": {
+    "none": "Aucun exécuteur",
+    "allOnline": "Tous les exécuteurs sont en ligne",
+    "allOffline": "Aucun exécuteur en ligne",
+    "someOffline": "Certains exécuteurs sont indisponibles",
+    "personal": "Exécuteurs",
+    "team": "Exécuteurs de l’équipe",
+    "addPersonal": "Ajouter un exécuteur personnel",
+    "addTeam": "Ajouter un exécuteur d’équipe",
+    "showPersonal": "Afficher les exécuteurs personnels",
+    "showTeam": "Afficher les exécuteurs de l’équipe",
+    "loading": "Chargement des exécuteurs…",
+    "unavailable": "État des exécuteurs indisponible",
+    "status": {
+      "pendingPairing": "Association en attente",
+      "online": "En ligne",
+      "offline": "Hors ligne",
+      "paused": "En pause",
+      "draining": "Termine son travail",
+      "revoked": "Révoqué",
+      "error": "Erreur"
+    }
+  },
+  "languageSaveFailed": "UnlikeOtherAI n’a pas pu enregistrer votre préférence de langue.",
+  "overhaul": {
+    "news": "Actualités",
+    "yourSettings": "Vos paramètres",
+    "sendFeedback": "Envoyer un avis",
+    "signOut": "Se déconnecter",
+    "unreadNewsArticles": "{{count}} actualités non lues",
+    "alerts": "Alertes",
+    "unreadAlerts": "{{count}} alertes non lues"
+  }
+}

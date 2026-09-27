@@ -3,6 +3,7 @@ import type {
   ApnsUploadFields,
   PushApnsEnvironment,
   PushStatusResponse,
+  UiLanguage,
 } from '@nessie/schemas'
 import {
   sendApns,
@@ -34,6 +35,37 @@ export class PushCredentialError extends Error {
     super(message)
     this.name = 'PushCredentialError'
   }
+}
+
+const PUSH_TEST_NOTICE: Record<UiLanguage, { title: string; body: string }> = {
+  'en-GB': {
+    title: 'Nessie push is connected',
+    body: 'This test was sent directly from your Nessie server.',
+  },
+  'en-US': {
+    title: 'Nessie push is connected',
+    body: 'This test came directly from your Nessie server.',
+  },
+  cs: {
+    title: 'Oznámení Nessie fungují',
+    body: 'Tento test byl odeslán přímo z vašeho serveru Nessie.',
+  },
+  de: {
+    title: 'Nessie-Push ist verbunden',
+    body: 'Dieser Test wurde direkt von Ihrem Nessie-Server gesendet.',
+  },
+  fr: {
+    title: 'Les notifications Nessie fonctionnent',
+    body: 'Ce test a été envoyé directement depuis votre serveur Nessie.',
+  },
+  it: {
+    title: 'Le notifiche push di Nessie funzionano',
+    body: 'Questo test è stato inviato direttamente dal tuo server Nessie.',
+  },
+  es: {
+    title: 'Las notificaciones push de Nessie funcionan',
+    body: 'Esta prueba se envió directamente desde tu servidor Nessie.',
+  },
 }
 
 /**
@@ -201,6 +233,7 @@ export const createPushCredentialsService = (deps: {
    */
   const test = async (input: {
     provider: 'apns' | 'fcm'
+    locale?: UiLanguage
     deviceToken?: string
     apnsEnvironment?: PushApnsEnvironment
   }): Promise<{ ok: boolean; message: string; delivered?: boolean }> => {
@@ -253,8 +286,7 @@ export const createPushCredentialsService = (deps: {
           },
           { token: input.deviceToken },
           {
-            title: 'Nessie push is connected',
-            body: 'This test was sent directly from your Nessie server.',
+            ...PUSH_TEST_NOTICE[input.locale ?? 'en-GB'],
             data: { url: '/admin/advanced/push' },
             collapseId: 'nessie-apns-test',
           },

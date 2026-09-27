@@ -143,6 +143,7 @@ type ResolveAgentDmsInput = {
   agents: AgentRecord[]
   channels: ChannelRecord[]
   currentChannelId?: string
+  displayAgentName?: (agent: AgentRecord) => string
   pinnedChannelIds: Set<string>
   systemAgents: AgentRecord[]
 }
@@ -151,6 +152,7 @@ export const resolveAgentDms = ({
   agents,
   channels,
   currentChannelId,
+  displayAgentName,
   pinnedChannelIds,
   systemAgents,
 }: ResolveAgentDmsInput): SidebarAgentDm[] =>
@@ -164,7 +166,19 @@ export const resolveAgentDms = ({
     .flatMap((channel): SidebarAgentDm[] => {
       const agent = agents.find((candidate) => candidate.channelIds.includes(channel.id))
       if (agent) {
-        return [{ dmChannelId: channel.id, id: agent.id, agentId: agent.id, label: agent.name }]
+        return [{
+          dmChannelId: channel.id,
+          id: agent.id,
+          agentId: agent.id,
+          label: displayAgentName?.(agent) ?? agent.name,
+          ...(agent.systemManaged && agent.systemSlug
+            ? { displayIdentity: {
+              agentKind: agent.agentKind,
+              systemManaged: agent.systemManaged,
+              systemSlug: agent.systemSlug,
+            } }
+            : {}),
+        }]
       }
       // External agents (DeepSignal, ...) bind a system-managed `Agent` row
       // that the general agent list excludes, so it never resolves above —
@@ -184,7 +198,16 @@ export const resolveAgentDms = ({
           dmChannelId: channel.id,
           id: globalAgent?.id ?? channel.id,
           agentId: globalAgent?.id ?? null,
-          label: globalAgent?.name ?? channel.label,
+          label: globalAgent
+            ? displayAgentName?.(globalAgent) ?? globalAgent.name
+            : channel.label,
+          ...(globalAgent?.systemManaged && globalAgent.systemSlug
+            ? { displayIdentity: {
+              agentKind: globalAgent.agentKind,
+              systemManaged: globalAgent.systemManaged,
+              systemSlug: globalAgent.systemSlug,
+            } }
+            : {}),
         }]
       }
       return []

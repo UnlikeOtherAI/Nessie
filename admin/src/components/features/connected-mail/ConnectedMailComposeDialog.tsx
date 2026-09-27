@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { ConnectedMailAccountRecord, ConnectedMailMessage } from '@nessie/schemas'
 
 import { useNavigationLayout } from '../../../navigation/mobile-shell'
@@ -45,6 +46,7 @@ export const ConnectedMailComposeDialog = ({
   open,
   replyTo,
 }: ConnectedMailComposeDialogProps) => {
+  const { t } = useTranslation('mailConnections')
   const layout = useNavigationLayout()
   const [maximized, setMaximized] = useState(false)
   const full = layout === 'single' || maximized
@@ -53,19 +55,19 @@ export const ConnectedMailComposeDialog = ({
     <Dialog
       headerActions={layout !== 'single' ? (
         <button
-          aria-label={maximized ? 'Restore email composer' : 'Maximize email composer'}
+          aria-label={maximized ? t('compose.restoreComposer') : t('compose.maximizeComposer')}
           className="admin-button admin-button-secondary admin-button-compact"
           data-testid={maximized ? 'mail-compose-dialog-restore' : 'mail-compose-dialog-maximize'}
           onClick={() => setMaximized((current) => !current)}
           type="button"
         >
-          {maximized ? 'Restore' : 'Maximize'}
+          {maximized ? t('compose.restore') : t('compose.maximize')}
         </button>
       ) : undefined}
       onClose={onClose}
       open={open}
       size={full ? 'full' : 'xl'}
-      title="Compose email"
+      title={t('mail.compose')}
     >
       <div
         className="flex min-h-0 flex-1 flex-col p-4"

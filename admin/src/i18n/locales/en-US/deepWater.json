@@ -1,0 +1,352 @@
+{
+  "common": {
+    "close": "Close",
+    "tryAgain": "Try again",
+    "research": "Research",
+    "newResearch": "New research",
+    "loading": "Loading research…",
+    "loadFailed": "Your research couldn’t be loaded.",
+    "noResearch": "No research yet",
+    "noResearchBody": "Research you start here or from a conversation — and research an agent starts for you — appears here.",
+    "signInAgain": "Sign in again",
+    "sending": "Sending…",
+    "send": "Send",
+    "starting": "Starting…",
+    "you": "You",
+    "undo": "Undo",
+    "ok": "OK",
+    "done": "Done"
+  },
+  "list": {
+    "startedByAgent": "Started by an agent",
+    "nothingFirstPage": "Nothing to show on this page. Older research may be further back — choose Next to keep looking.",
+    "nothingOlder": "There’s no older research to show. Choose Previous to go back."
+  },
+  "status": {
+    "cancelled": "Canceled",
+    "finished": "Finished",
+    "drafting": "Agreeing the brief",
+    "failed": "Didn’t finish",
+    "researching": "Researching",
+    "starting": "Starting",
+    "agentAgreeing": "An agent is agreeing the brief with DeepWater.",
+    "youAgreeing": "You’re agreeing the brief with DeepWater.",
+    "briefAgreeing": "The brief is being agreed with DeepWater.",
+    "readiness": {
+      "teamOffTitle": "DeepWater is off",
+      "teamOffOwner": "DeepWater is off for this team. Turn it on to start research from any conversation.",
+      "teamOffMember": "DeepWater is off for this team. Ask a team owner to turn it on.",
+      "teamOffReason": "it’s off for this team",
+      "updateTitle": "DeepWater needs updating",
+      "updateOwner": "DeepWater needs updating for this team before research can start. Updating takes a moment.",
+      "updateMember": "DeepWater needs updating for this team. Ask a team owner to update it.",
+      "updateReason": "it needs updating for this team",
+      "accountNotLinkedTitle": "Sign in to use DeepWater",
+      "accountNotLinkedMessage": "Your sign-in isn’t linked to your organization’s account for this team. Sign in again with your organization account to start research.",
+      "accountNotLinkedReason": "sign in again to use it",
+      "unavailableTitle": "DeepWater isn’t available",
+      "unavailableMessage": "DeepWater can’t be reached for this team right now. Try again in a little while.",
+      "unavailableReason": "it isn’t available right now",
+      "unreadTitle": "DeepWater’s status couldn’t be loaded",
+      "unreadMessage": "Whether DeepWater can research for this team couldn’t be checked just now."
+    },
+    "buttonTitle": "Research with DeepWater",
+    "buttonTitleReason": "Research with DeepWater — {{reason}}",
+    "teamOn": "DeepWater is on for this team. Anyone who can post in a conversation can start research from its Research button, and agents you give it to can research for you.",
+    "notLinkedPrefix": "DeepWater is on for this team. {{message}}",
+    "readyReason": "it’s ready",
+    "researchButtonReason": "Research with DeepWater — {{reason}}"
+  },
+  "brief": {
+    "continue": "Continue the brief",
+    "view": "View brief",
+    "addPillar": "Add at least one pillar.",
+    "maxPillars": "A brief can have at most {{count}} pillars.",
+    "pillarLength": "Keep each pillar under {{count}} characters.",
+    "changed": "The brief changed just before you sent that. Check it, then try again.",
+    "notEditable": "This brief can’t be changed any more.",
+    "threadForbidden": "You can’t post in this conversation, so research can’t be started from it.",
+    "teamMismatch": "This conversation belongs to another team. Switch to that team to start research here.",
+    "notAvailable": "This research isn’t available to you any more.",
+    "cannotCancel": "This research can’t be canceled now.",
+    "noRetry": "This research no longer needs retrying.",
+    "secret": "That looks like it contains a password or key. Remove it, then send again.",
+    "noAnswer": "Nessie didn’t answer. Check your connection, then try again.",
+    "busyCancel": "DeepWater is still opening this brief, so it can’t be stopped yet. Try again in a few minutes.",
+    "busy": "DeepWater is busy just now. Try again in a moment.",
+    "busyReply": "DeepWater is still working on the last change to this brief. Try again once it has answered.",
+    "incomplete": "Add at least one pillar before you start the research.",
+    "notReady": "DeepWater isn’t ready for your team right now.",
+    "threadMissing": "This conversation isn’t available any more.",
+    "unreadableAnswer": "Nessie took that, but its answer couldn’t be read. Here is where it stands now.",
+    "tryAgain": "Nessie couldn’t take that just now. Try again.",
+    "couldNotDo": "That couldn’t be done. Try again.",
+    "newNoAnswer": "Nessie didn’t answer. Check your connection, then press Plan with DeepWater again — if your brief was already opened, that same brief opens.",
+    "newUnreadable": "Nessie opened the brief, but its answer couldn’t be read. Press Plan with DeepWater again to open it.",
+    "pillars": "the pillars",
+    "questionsFromPlanner": "Questions from the planner",
+    "pillarsTitle": "Pillars",
+    "pillarChapter": "Each pillar becomes a chapter.",
+    "noPillars": "No pillars yet.",
+    "pillarNumber": "Pillar {{number}}",
+    "movePillarUp": "Move pillar {{number}} up",
+    "movePillarDown": "Move pillar {{number}} down",
+    "removePillar": "Remove pillar {{number}}",
+    "addPillarButton": "Add pillar"
+  },
+  "errors": {
+    "pendingAction": {
+      "briefLimit": "You have too many research briefs open. Start or cancel one, then try again.",
+      "messageLimit": "This brief has reached its message limit. Start the research, or open a new brief.",
+      "budgetExceeded": "Your organization does not have enough credit left for this research.",
+      "forbidden": "You cannot do that on this research brief.",
+      "identityRequired": "Sign in again to continue this brief.",
+      "rejected": "DeepWater could not accept that request.",
+      "unavailable": "DeepWater could not be reached. Try again in a moment."
+    },
+    "cancelFailure": {
+      "unavailable": "DeepWater could not be reached, so this research was not canceled. Try again in a few minutes.",
+      "identityRequired": "Your sign-in could not be confirmed, so this research was not canceled. Sign in again, then try again.",
+      "notReady": "DeepWater is not ready for this team right now, so this research was not canceled.",
+      "forbidden": "DeepWater did not accept this cancellation, so the research is still open.",
+      "other": "DeepWater could not cancel this research, so it is still open. Try again."
+    },
+    "connection": "Check your connection, then try again.",
+    "notChanged": "This brief changed. Check it and try again."
+  },
+  "team": {
+    "control": {
+      "turnOff": "Turn off DeepWater",
+      "turnOn": "Turn on DeepWater",
+      "update": "Update DeepWater"
+    },
+    "notAnswer": "Nessie didn’t answer. Check your connection, then try again.",
+    "openResearch": "A research is still open for this team. It has to finish, or be canceled from its conversation, before DeepWater can be changed.",
+    "notConfigured": "DeepWater isn’t set up on this Nessie server yet, so it can’t be turned on. Whoever runs your Nessie server can finish setting it up.",
+    "ownerOnly": "Only a team owner can change DeepWater for this team.",
+    "changeFailed": "DeepWater couldn’t be changed just now. Try again.",
+    "turnOffTitle": "Turn off DeepWater for this team?",
+    "turningOff": "Turning off…",
+    "working": "Working…",
+    "cancel": "Cancel this research",
+    "cancelAgain": "Cancel again",
+    "cancelling": "Canceling…",
+    "cancelRequested": "Cancel requested for the research started by {{who}}. Until it has stopped, DeepWater stays as it is — try again once it has.",
+    "turnOffBody": "Agents lose their research tools, and nobody in this team can start research until it’s turned on again. Research that has finished stays in Documents.",
+    "anAgent": "an agent",
+    "someone": "someone in this team",
+    "openStatus": {
+      "drafting": "having its brief agreed",
+      "needsSetup": "waiting to be recovered",
+      "queued": "waiting to start",
+      "running": "being researched",
+      "open": "still open"
+    },
+    "openCanCancel": "A research started by {{who}} is {{where}}. It keeps DeepWater as it is until it ends — cancel it here, or let it finish, then try again.",
+    "openCannotCancel": "A research started by {{who}} is {{where}}. It keeps DeepWater as it is until it ends — try again once it has finished.",
+    "openCancelRequested": "Cancel requested for the research started by {{who}}. Until it has stopped, DeepWater stays as it is — try again once it has.",
+    "openCancelFailed": "The research started by {{who}} wasn’t canceled: it is {{where}}, and DeepWater stays as it is until it ends — cancel it again, or let it finish, then try again.",
+    "openCancelUnconfirmed": "Cancel requested for the research started by {{who}}, but it is still open — the cancel may not have gone through. Cancel it again, or try again once it has stopped.",
+    "openStopped": "The research started by {{who}} has stopped. You can try again now."
+  },
+  "run": {
+    "defaultName": "DeepWater research",
+    "notVisible": "A research you can’t see.",
+    "loadFailed": "Couldn’t load this research.",
+    "label": "DeepWater research"
+  },
+  "report": {
+    "full": "full report",
+    "summary": "research summary",
+    "report": "report",
+    "downloadSummary": "Download summary (.md)",
+    "download": "Download report (.md)",
+    "summaryNote": "Research summary (the full report could not be written)"
+  },
+  "sources": {
+    "count_one": "{{count}} source",
+    "count_few": "{{count}} sources",
+    "count_other": "{{count}} sources",
+    "found_one": "{{count}} source found",
+    "found_few": "{{count}} sources found",
+    "found_other": "{{count}} sources found"
+  },
+  "delivery": {
+    "requester": {
+      "destination": "Its page in Documents was deleted or changed before the result could be saved. Retry import puts it back.",
+      "unavailable": "DeepWater couldn’t hand the report over just now. Retry import to try again.",
+      "identityChanged": "Your sign-in has changed since this research was asked for. Sign in again, then choose Retry."
+    },
+    "reportExpired": "The report is no longer available to import.",
+    "reportUnreadable": "The report couldn’t be read.",
+    "others": {
+      "destination": "The result couldn’t be saved to Documents yet. The person who asked for it can retry.",
+      "identityChanged": "This research is waiting for the person who asked for it to sign in again."
+    },
+    "retry": "Retry",
+    "retryImport": "Retry import"
+  },
+  "progress": {
+    "planning": "Planning",
+    "readingSources": "Reading sources",
+    "summarising": "Summarizing",
+    "checking": "Checking",
+    "writingReport": "Writing the report",
+    "step": "Step {{step}} of {{total}}: {{phase}}",
+    "runningFor": "Running for {{time}}",
+    "percentDone": "{{percent}}% of this step done"
+  },
+  "settings": {
+    "chapterDepth": "Chapter detail",
+    "depth": "How thorough",
+    "languages": "Source languages",
+    "outputLanguage": "Report language",
+    "recency": "Sources from",
+    "searchQuality": "Source search",
+    "writingStyle": "Writing style",
+    "anyLanguage": "Any language",
+    "complexity": {
+      "high": "High",
+      "low": "Low",
+      "medium": "Medium",
+      "very_high": "Very high"
+    },
+    "title": "Settings",
+    "yourChoice": "Your choice",
+    "deepWaterChooses": "DeepWater chooses",
+    "notSent": "Not sent yet",
+    "letDeepWaterChoose": "Let DeepWater choose",
+    "removeLanguage": "Remove {{language}}",
+    "addSourceLanguage": "Add a source language",
+    "addLanguage": "Add a language…",
+    "depthOptions": {
+      "light": {
+        "label": "Light",
+        "description": "A quick orientation."
+      },
+      "standard": {
+        "label": "Standard",
+        "description": "A full report for most decisions."
+      },
+      "deep": {
+        "label": "Deep",
+        "description": "Wider reading and more checking."
+      },
+      "heavy": {
+        "label": "Heavy",
+        "description": "The broadest, most thorough research."
+      }
+    },
+    "chapterDepthOptions": {
+      "brief": "Brief",
+      "standard": "Standard",
+      "detailed": "Detailed",
+      "exhaustive": "Exhaustive"
+    },
+    "searchQualityOptions": {
+      "standard": "Standard",
+      "premium": "Premium — reads more results for each search"
+    },
+    "recencyOptions": {
+      "any": "Any time",
+      "day": "The past day",
+      "week": "The past week",
+      "month": "The past month",
+      "year": "The past year"
+    },
+    "writingStyleOptions": {
+      "standard": "Standard",
+      "scientific": "Scientific",
+      "literary": "Literary",
+      "newsweekly": "News weekly",
+      "plain": "Plain",
+      "narrative": "Narrative",
+      "explanatory": "Explanatory",
+      "executive": "Executive"
+    }
+  },
+  "startBar": {
+    "publish": "Publish on research.deepwater.live",
+    "publishHelp": "Anyone with the link can read the finished report.",
+    "agentPrivate": "An agent started this research, so it stays private to the people who can see this conversation.",
+    "ready": "DeepWater thinks this brief is ready.",
+    "discardBrief": "Discard brief",
+    "cancelResearch": "Cancel research",
+    "discarding": "Discarding this brief…",
+    "stopping": "Stopping this research…",
+    "confirmDiscard": "Discard this brief?",
+    "confirmStop": "Stop this research? It can’t be resumed.",
+    "discard": "Discard",
+    "stop": "Stop research",
+    "keep": "Keep it",
+    "start": "Start research"
+  },
+  "conversation": {
+    "plannerFailed": "DeepWater’s research planner couldn’t answer.",
+    "plannerIntro": "{{planner}} will reply here with questions and a first draft of the brief.",
+    "sendAgain": "Send again",
+    "writeAgain": "Write your reply again below to send it.",
+    "replyTo": "Reply to {{planner}}",
+    "placeholder": "Answer the questions, or say what to change.",
+    "sendWhenReplied": "You can send this once {{planner}} has replied.",
+    "replying": "{{planner}} is replying…"
+  },
+  "analysis": {
+    "complexity": "Complexity",
+    "sourceFreshness": "How current the sources are",
+    "reliability": "How reliable it is likely to be",
+    "title": "The planner’s assessment",
+    "sources": "Sources it will look for",
+    "suggestedDepth": "Suggested depth",
+    "useDepth": "Use {{depth}}"
+  },
+  "identity": {
+    "agentSignInChanged": "Your sign-in has changed, so the agent can’t carry on with this brief. Sign in again to let it continue.",
+    "signInAgain": "Sign in again to continue this brief.",
+    "retryAfterSignIn": "I’ve signed in again — retry"
+  },
+  "workspace": {
+    "startAfterReply": "You can start once {{planner}} has replied.",
+    "waitForChange": "Wait for your last change to go through.",
+    "startAfterAnswer": "You can start once {{planner}} has answered.",
+    "changedWhileEditing": "While you were editing, DeepWater changed {{changed}}. Your changes are kept on top — check them before you send.",
+    "agentDrafting": "An agent is agreeing this brief with DeepWater. It will ask in the conversation if it needs anything from you."
+  },
+  "artifacts": {
+    "downloadFailed": "That file couldn’t be downloaded. Try again.",
+    "downloadSources": "Download sources (.csv)",
+    "copied": "Copied",
+    "copying": "Copying…",
+    "copyMarkdown": "Copy markdown",
+    "openPublic": "Open on research.deepwater.live",
+    "copyFailed": "The report couldn’t be read for copying. Try again.",
+    "manualCopyHelp": "Your browser didn’t let Nessie copy this. The markdown is selected below — copy it with Ctrl+C (⌘C on a Mac).",
+    "reportMarkdown": "Report markdown"
+  },
+  "dialog": {
+    "description": "Agree what to research with DeepWater’s research planner, then start it.",
+    "openConversationFirst": "Open a conversation first: the research comes back to the conversation it was started from.",
+    "researchNotAvailable": "This research isn’t available to you. It may belong to a conversation you can’t see.",
+    "legacyNoBrief": "This research was started before research briefs, so it has no brief to show."
+  },
+  "newBrief": {
+    "topicHelp": "Ask the question you want answered. DeepWater’s research planner will reply with questions and a plan.",
+    "topicLabel": "What do you want to research?",
+    "backgroundHelp": "Optional: who it’s for, what you already know, or what to leave out.",
+    "backgroundLabel": "Background",
+    "plan": "Plan with DeepWater"
+  },
+  "outcome": {
+    "starting": "Starting the research…",
+    "finishedWith": "Finished with {{sources}}.",
+    "summaryNote": "Research summary (the full report could not be written).",
+    "truncated": "The {{report}} was too long to keep in full, so the end is missing.",
+    "failed": "This research didn’t finish.",
+    "cancelled": "This research was canceled.",
+    "retrying": "Retrying…",
+    "openDocument": "Open the {{report}} in Documents",
+    "startAgain": "Start again",
+    "resultElsewhere": "DeepWater is researching. The result will come back to the conversation it was asked in.",
+    "resultHere": "DeepWater is researching. The result will come back to this conversation."
+  }
+}

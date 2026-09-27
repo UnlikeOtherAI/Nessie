@@ -105,8 +105,8 @@ describe('the rename doorway on a conversation header', () => {
     const [action] = actions
     assert.ok(action)
     assert.equal(action.id, RENAME_CONVERSATION_ACTION_ID)
-    assert.equal(action.label, 'Rename')
-    assert.equal(action.title, 'Rename this conversation')
+    assert.equal(action.label, 'child.rename.headerAction')
+    assert.equal(action.title, 'child.rename.headerTitle')
     assert.equal(action.kind ?? 'button', 'button')
     assert.ok('onSelect' in action)
     action.onSelect()
@@ -188,8 +188,8 @@ describe('saving a renamed conversation', () => {
 
   it('says what the name is for, and holds the field to the same bound', () => {
     const dialog = source('components/features/channels/RenameConversationDialog.tsx')
-    assert.match(dialog, /title="Rename conversation"/)
-    assert.match(dialog, /Anyone who can see this conversation sees the name\./)
+    assert.match(dialog, /title=\{t\('child\.rename\.title'\)\}/)
+    assert.match(dialog, /help=\{t\('child\.rename\.help'\)\}/)
     assert.match(dialog, /maxLength=\{CONVERSATION_TITLE_MAX_CHARS\}/)
     // The refusal lands on the field (`FormField`'s `error` renders
     // `FormFieldError`), and only a failure that never reached the server

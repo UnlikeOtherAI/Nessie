@@ -19,7 +19,7 @@ test('the knowledge document and editor keep their nested stage ids and prioriti
   // `single`, so a folder is a layer without this file owning one.
   const stages = [
     ['knowledge:document', 'knowledgeDocument', 'label={documentBackLabel}'],
-    ['knowledge:editor', 'knowledgeEditor', 'Back from page editor'],
+    ['knowledge:editor', 'knowledgeEditor', "label={t('backFromPageEditor')}"],
   ] as const
 
   let cursor = -1
@@ -42,7 +42,7 @@ test('the knowledge document and editor keep their nested stage ids and prioriti
 
 test('knowledge stages and the history dialog own Back through navigation primitives', () => {
   assert.doesNotMatch(team, /useLocalBack/)
-  assert.match(team, /<Dialog[\s\S]*title="Version history"/)
+  assert.match(team, /<Dialog[\s\S]*title=\{t\('versionHistory'\)\}/)
   // The document stage is inactive on split/desktop layouts. Mounting the
   // dialog there hid it despite the History action updating navigation state.
   assert.match(team, /const historyInDocumentStage = stacked && documentOpen/)
@@ -149,9 +149,9 @@ test('the agent detail page owns no Back of its own', () => {
   // this screen has a parent (docs/navigation/overview.md §9).
   assert.match(page, /<ScreenHeader/)
   assert.match(page, /onBack=\{onBack\}/)
-  assert.match(page, /backLabel="Back to Agents"/)
+  assert.match(page, /backLabel=\{t\('detail\.backToAgents'\)\}/)
   assert.match(header, /<ScreenHeader/)
-  assert.match(header, /backLabel="Back to Agents"/)
+  assert.match(header, /backLabel=\{t\('header\.backToAgents'\)\}/)
 
   assert.equal(matchSurface('/admin/agents/agent_a')?.surface.depth, 2)
   assert.deepEqual(surfaceParent('/admin/agents/agent_a'), {

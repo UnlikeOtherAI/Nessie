@@ -20,7 +20,7 @@ test('checklist saves handle failures and block a step while its write is pendin
   assert.match(checklist, /await updateStep\.mutateAsync\(/)
   assert.match(checklist, /catch \(cause\)/)
   assert.match(checklist, /disabled=\{pending\}/)
-  assert.match(checklist, /\{pending \? 'Saving…' : 'Save result'\}/)
+  assert.match(checklist, /\{pending \? t\('checklist\.saving'\) : t\('checklist\.saveResult'\)\}/)
   assert.match(checklist, /role="status"/)
 })
 

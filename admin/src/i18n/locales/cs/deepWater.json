@@ -1,0 +1,352 @@
+{
+  "common": {
+    "close": "Zavřít",
+    "tryAgain": "Zkusit znovu",
+    "research": "Výzkum",
+    "newResearch": "Nový výzkum",
+    "loading": "Načítání výzkumu…",
+    "loadFailed": "Výzkum se nepodařilo načíst.",
+    "noResearch": "Zatím žádný výzkum",
+    "noResearchBody": "Zde se zobrazí výzkum, který zahájíte tady nebo v konverzaci, i výzkum, který pro vás zahájí agent.",
+    "signInAgain": "Znovu se přihlásit",
+    "sending": "Odesílání…",
+    "send": "Odeslat",
+    "starting": "Spouštění…",
+    "you": "Vy",
+    "undo": "Vrátit",
+    "ok": "OK",
+    "done": "Hotovo"
+  },
+  "list": {
+    "startedByAgent": "Zahájil agent",
+    "nothingFirstPage": "Na této stránce nic není. Starší výzkum může být dále — pokračujte tlačítkem Další.",
+    "nothingOlder": "Žádný starší výzkum k zobrazení. Vraťte se tlačítkem Předchozí."
+  },
+  "status": {
+    "cancelled": "Zrušeno",
+    "finished": "Dokončeno",
+    "drafting": "Ladění zadání",
+    "failed": "Nedokončeno",
+    "researching": "Probíhá výzkum",
+    "starting": "Spouštění",
+    "agentAgreeing": "Agent ladí zadání s DeepWater.",
+    "youAgreeing": "Ladíte zadání s DeepWater.",
+    "briefAgreeing": "Zadání se ladí s DeepWater.",
+    "readiness": {
+      "teamOffTitle": "DeepWater je vypnutá",
+      "teamOffOwner": "DeepWater je pro tento tým vypnutá. Zapněte ji a zahajte výzkum z libovolné konverzace.",
+      "teamOffMember": "DeepWater je pro tento tým vypnutá. Požádejte vlastníka týmu, aby ji zapnul.",
+      "teamOffReason": "je pro tento tým vypnutá",
+      "updateTitle": "DeepWater potřebuje aktualizovat",
+      "updateOwner": "Před zahájením výzkumu je potřeba DeepWater pro tento tým aktualizovat. Zabere to jen chvíli.",
+      "updateMember": "DeepWater potřebuje pro tento tým aktualizovat. Požádejte vlastníka týmu o aktualizaci.",
+      "updateReason": "je potřeba ji pro tento tým aktualizovat",
+      "accountNotLinkedTitle": "Přihlaste se a použijte DeepWater",
+      "accountNotLinkedMessage": "Vaše přihlášení není propojeno s organizačním účtem tohoto týmu. Přihlaste se znovu organizačním účtem a zahajte výzkum.",
+      "accountNotLinkedReason": "znovu se přihlaste a použijte ji",
+      "unavailableTitle": "DeepWater není dostupná",
+      "unavailableMessage": "DeepWater teď pro tento tým není dostupná. Zkuste to za chvíli znovu.",
+      "unavailableReason": "teď není dostupná",
+      "unreadTitle": "Stav DeepWater se nepodařilo načíst",
+      "unreadMessage": "Teď se nepodařilo ověřit, zda může DeepWater pro tento tým provádět výzkum."
+    },
+    "buttonTitle": "Výzkum s DeepWater",
+    "buttonTitleReason": "Výzkum s DeepWater — {{reason}}",
+    "teamOn": "DeepWater je pro tento tým zapnutá. Výzkum může zahájit kdokoli, kdo může přispívat do konverzace, pomocí tlačítka Výzkum. Agenti, kterým ji povolíte, mohou zkoumat za vás.",
+    "notLinkedPrefix": "DeepWater je pro tento tým zapnutá. {{message}}",
+    "readyReason": "je připravena",
+    "researchButtonReason": "Výzkum s DeepWater — {{reason}}"
+  },
+  "brief": {
+    "continue": "Pokračovat v zadání",
+    "view": "Zobrazit zadání",
+    "addPillar": "Přidejte alespoň jeden tematický bod.",
+    "maxPillars": "Zadání může obsahovat nejvýše {{count}} tematických bodů.",
+    "pillarLength": "Každý tematický bod musí mít méně než {{count}} znaků.",
+    "changed": "Zadání se změnilo těsně před odesláním. Zkontrolujte ho a zkuste to znovu.",
+    "notEditable": "Toto zadání už nelze změnit.",
+    "threadForbidden": "Do této konverzace nemůžete přispívat, proto z ní nelze zahájit výzkum.",
+    "teamMismatch": "Tato konverzace patří jinému týmu. Přepněte se do něj a zahajte zde výzkum.",
+    "notAvailable": "K tomuto výzkumu už nemáte přístup.",
+    "cannotCancel": "Tento výzkum už nelze zrušit.",
+    "noRetry": "Tento výzkum už není potřeba opakovat.",
+    "secret": "Vypadá to, že text obsahuje heslo nebo klíč. Odstraňte ho a odešlete znovu.",
+    "noAnswer": "Nessie neodpověděla. Zkontrolujte připojení a zkuste to znovu.",
+    "busyCancel": "DeepWater toto zadání stále otevírá, takže ho zatím nelze zastavit. Zkuste to za pár minut.",
+    "busy": "DeepWater je právě zaneprázdněná. Zkuste to za chvíli.",
+    "busyReply": "DeepWater stále zpracovává poslední změnu zadání. Zkuste to, až odpoví.",
+    "incomplete": "Před zahájením výzkumu přidejte alespoň jeden tematický bod.",
+    "notReady": "DeepWater teď není pro váš tým připravená.",
+    "threadMissing": "Tato konverzace už není dostupná.",
+    "unreadableAnswer": "Nessie požadavek přijala, ale odpověď se nepodařilo přečíst. Tady vidíte aktuální stav.",
+    "tryAgain": "Nessie to teď nemohla provést. Zkuste to znovu.",
+    "couldNotDo": "To se nepodařilo provést. Zkuste to znovu.",
+    "newNoAnswer": "Nessie neodpověděla. Zkontrolujte připojení a znovu zvolte Naplánovat s DeepWater — pokud už zadání vzniklo, znovu se otevře stejné.",
+    "newUnreadable": "Nessie zadání otevřela, ale odpověď se nepodařilo přečíst. Znovu zvolte Naplánovat s DeepWater a otevřete ho.",
+    "pillars": "tematické body",
+    "questionsFromPlanner": "Otázky od plánovače",
+    "pillarsTitle": "Tematické body",
+    "pillarChapter": "Každý tematický bod tvoří jednu kapitolu.",
+    "noPillars": "Zatím žádné tematické body.",
+    "pillarNumber": "Tematický bod {{number}}",
+    "movePillarUp": "Posunout tematický bod {{number}} nahoru",
+    "movePillarDown": "Posunout tematický bod {{number}} dolů",
+    "removePillar": "Odebrat tematický bod {{number}}",
+    "addPillarButton": "Přidat tematický bod"
+  },
+  "errors": {
+    "pendingAction": {
+      "briefLimit": "Máte otevřeno příliš mnoho výzkumných zadání. Jedno spusťte nebo zrušte a zkuste to znovu.",
+      "messageLimit": "Toto zadání dosáhlo limitu zpráv. Spusťte výzkum nebo otevřete nové zadání.",
+      "budgetExceeded": "Vaší organizaci nezbývá dost kreditu na tento výzkum.",
+      "forbidden": "Tuto akci v tomto výzkumném zadání nemůžete provést.",
+      "identityRequired": "Chcete-li v tomto zadání pokračovat, přihlaste se znovu.",
+      "rejected": "DeepWater tento požadavek nepřijal.",
+      "unavailable": "DeepWater není dostupný. Zkuste to za chvíli znovu."
+    },
+    "cancelFailure": {
+      "unavailable": "DeepWater nebyl dostupný, proto výzkum nebyl zrušen. Zkuste to za několik minut znovu.",
+      "identityRequired": "Vaše přihlášení se nepodařilo ověřit, proto výzkum nebyl zrušen. Přihlaste se znovu a akci opakujte.",
+      "notReady": "DeepWater nyní není pro tento tým připraven, proto výzkum nebyl zrušen.",
+      "forbidden": "DeepWater zrušení nepřijal, proto je výzkum stále otevřený.",
+      "other": "DeepWater nemohl výzkum zrušit, proto je stále otevřený. Zkuste to znovu."
+    },
+    "connection": "Zkontrolujte připojení a zkuste to znovu.",
+    "notChanged": "Zadání se změnilo. Zkontrolujte ho a zkuste to znovu."
+  },
+  "team": {
+    "control": {
+      "turnOff": "Vypnout DeepWater",
+      "turnOn": "Zapnout DeepWater",
+      "update": "Aktualizovat DeepWater"
+    },
+    "notAnswer": "Nessie neodpověděla. Zkontrolujte připojení a zkuste to znovu.",
+    "openResearch": "V tomto týmu stále probíhá výzkum. Než bude možné DeepWater změnit, musí skončit nebo být zrušen v konverzaci.",
+    "notConfigured": "DeepWater na tomto serveru Nessie ještě není nastavená, takže ji nelze zapnout. Nastavení může dokončit správce serveru Nessie.",
+    "ownerOnly": "DeepWater pro tento tým může měnit pouze vlastník týmu.",
+    "changeFailed": "DeepWater teď nebylo možné změnit. Zkuste to znovu.",
+    "turnOffTitle": "Vypnout DeepWater pro tento tým?",
+    "turningOff": "Vypínání…",
+    "working": "Pracuji…",
+    "cancel": "Zrušit tento výzkum",
+    "cancelAgain": "Zrušit znovu",
+    "cancelling": "Rušení…",
+    "cancelRequested": "Bylo požádáno o zrušení výzkumu zahájeného osobou {{who}}. DeepWater zůstane beze změny, dokud výzkum neskončí. Pak to zkuste znovu.",
+    "turnOffBody": "Agenti přijdou o nástroje pro výzkum a nikdo z týmu nebude moci zahájit nový, dokud DeepWater znovu nezapnete. Dokončený výzkum zůstane v Dokumentech.",
+    "anAgent": "agent",
+    "someone": "někdo z tohoto týmu",
+    "openStatus": {
+      "drafting": "má rozpracované zadání",
+      "needsSetup": "čeká na obnovení",
+      "queued": "čeká na zahájení",
+      "running": "probíhá",
+      "open": "stále probíhá"
+    },
+    "openCanCancel": "Výzkum zahájený uživatelem {{who}} {{where}}. Dokud neskončí, DeepWater nelze změnit — zrušte ho zde, nebo počkejte na dokončení a zkuste to znovu.",
+    "openCannotCancel": "Výzkum zahájený uživatelem {{who}} {{where}}. DeepWater zůstane beze změny, dokud neskončí — zkuste to znovu potom.",
+    "openCancelRequested": "Bylo požádáno o zrušení výzkumu zahájeného uživatelem {{who}}. DeepWater zůstane beze změny, dokud se výzkum nezastaví — pak to zkuste znovu.",
+    "openCancelFailed": "Výzkum zahájený uživatelem {{who}} se nepodařilo zrušit: {{where}}. DeepWater zůstane beze změny do jeho konce — zrušte ho znovu, nebo počkejte a zkuste to znovu.",
+    "openCancelUnconfirmed": "Bylo požádáno o zrušení výzkumu zahájeného uživatelem {{who}}, ale stále probíhá — zrušení se nemuselo provést. Požádejte o zrušení znovu nebo počkejte, až skončí.",
+    "openStopped": "Výzkum zahájený uživatelem {{who}} byl zastaven. Teď to můžete zkusit znovu."
+  },
+  "run": {
+    "defaultName": "Výzkum DeepWater",
+    "notVisible": "Výzkum, který nevidíte.",
+    "loadFailed": "Tento výzkum se nepodařilo načíst.",
+    "label": "Výzkum DeepWater"
+  },
+  "report": {
+    "full": "úplná zpráva",
+    "summary": "shrnutí výzkumu",
+    "report": "zpráva",
+    "downloadSummary": "Stáhnout shrnutí (.md)",
+    "download": "Stáhnout zprávu (.md)",
+    "summaryNote": "Shrnutí výzkumu (úplnou zprávu se nepodařilo vytvořit)"
+  },
+  "sources": {
+    "count_one": "{{count}} zdroj",
+    "count_few": "{{count}} zdroje",
+    "count_other": "{{count}} zdrojů",
+    "found_one": "Nalezen {{count}} zdroj",
+    "found_few": "Nalezeny {{count}} zdroje",
+    "found_other": "Nalezeno {{count}} zdrojů"
+  },
+  "delivery": {
+    "requester": {
+      "destination": "Stránka v Dokumentech byla před uložením výsledku smazána nebo změněna. Opakováním importu ji obnovíte.",
+      "unavailable": "DeepWater teď nemohla předat zprávu. Zkuste importovat znovu.",
+      "identityChanged": "Od zadání výzkumu se změnilo vaše přihlášení. Přihlaste se znovu a zvolte Opakovat."
+    },
+    "reportExpired": "Zprávu už nelze importovat.",
+    "reportUnreadable": "Zprávu se nepodařilo přečíst.",
+    "others": {
+      "destination": "Výsledek se zatím nepodařilo uložit do Dokumentů. Osoba, která o něj požádala, to může zkusit znovu.",
+      "identityChanged": "Tento výzkum čeká, až se jeho žadatel znovu přihlásí."
+    },
+    "retry": "Opakovat",
+    "retryImport": "Zkusit import znovu"
+  },
+  "progress": {
+    "planning": "Plánování",
+    "readingSources": "Čtení zdrojů",
+    "summarising": "Shrnování",
+    "checking": "Ověřování",
+    "writingReport": "Psaní zprávy",
+    "step": "Krok {{step}} z {{total}}: {{phase}}",
+    "runningFor": "Probíhá {{time}}",
+    "percentDone": "{{percent}} % tohoto kroku dokončeno"
+  },
+  "settings": {
+    "chapterDepth": "Podrobnost kapitol",
+    "depth": "Hloubka výzkumu",
+    "languages": "Jazyky zdrojů",
+    "outputLanguage": "Jazyk zprávy",
+    "recency": "Období zdrojů",
+    "searchQuality": "Vyhledávání zdrojů",
+    "writingStyle": "Styl psaní",
+    "anyLanguage": "Libovolný jazyk",
+    "complexity": {
+      "high": "Vysoká",
+      "low": "Nízká",
+      "medium": "Střední",
+      "very_high": "Velmi vysoká"
+    },
+    "title": "Nastavení",
+    "yourChoice": "Vaše volba",
+    "deepWaterChooses": "Výběr DeepWater",
+    "notSent": "Zatím neodesláno",
+    "letDeepWaterChoose": "Ponechat výběr na DeepWater",
+    "removeLanguage": "Odebrat jazyk {{language}}",
+    "addSourceLanguage": "Přidat jazyk zdrojů",
+    "addLanguage": "Přidat jazyk…",
+    "depthOptions": {
+      "light": {
+        "label": "Základní",
+        "description": "Rychlá orientace."
+      },
+      "standard": {
+        "label": "Standardní",
+        "description": "Úplná zpráva pro většinu rozhodnutí."
+      },
+      "deep": {
+        "label": "Podrobný",
+        "description": "Širší záběr a více ověřování."
+      },
+      "heavy": {
+        "label": "Velmi podrobný",
+        "description": "Nejširší a nejdůkladnější výzkum."
+      }
+    },
+    "chapterDepthOptions": {
+      "brief": "Stručná",
+      "standard": "Standardní",
+      "detailed": "Podrobná",
+      "exhaustive": "Vyčerpávající"
+    },
+    "searchQualityOptions": {
+      "standard": "Standardní",
+      "premium": "Premium — načte více výsledků z každého hledání"
+    },
+    "recencyOptions": {
+      "any": "Kdykoli",
+      "day": "Poslední den",
+      "week": "Poslední týden",
+      "month": "Poslední měsíc",
+      "year": "Poslední rok"
+    },
+    "writingStyleOptions": {
+      "standard": "Standardní",
+      "scientific": "Vědecký",
+      "literary": "Literární",
+      "newsweekly": "Týdenní přehled zpráv",
+      "plain": "Jednoduchý",
+      "narrative": "Vyprávěcí",
+      "explanatory": "Vysvětlující",
+      "executive": "Pro vedení"
+    }
+  },
+  "startBar": {
+    "publish": "Zveřejnit na research.deepwater.live",
+    "publishHelp": "Dokončenou zprávu si může přečíst kdokoli s odkazem.",
+    "agentPrivate": "Výzkum zahájil agent, takže zůstává soukromý pro osoby, které vidí tuto konverzaci.",
+    "ready": "DeepWater považuje zadání za připravené.",
+    "discardBrief": "Zahodit zadání",
+    "cancelResearch": "Zrušit výzkum",
+    "discarding": "Zahazování zadání…",
+    "stopping": "Zastavování výzkumu…",
+    "confirmDiscard": "Zahodit toto zadání?",
+    "confirmStop": "Zastavit tento výzkum? Nelze jej obnovit.",
+    "discard": "Zahodit",
+    "stop": "Zastavit výzkum",
+    "keep": "Ponechat",
+    "start": "Zahájit výzkum"
+  },
+  "conversation": {
+    "plannerFailed": "Výzkumný plánovač DeepWater nemohl odpovědět.",
+    "plannerIntro": "{{planner}} zde odpoví otázkami a prvním návrhem zadání.",
+    "sendAgain": "Odeslat znovu",
+    "writeAgain": "Napište odpověď znovu níže a odešlete ji.",
+    "replyTo": "Odpověď pro {{planner}}",
+    "placeholder": "Odpovězte na otázky nebo napište, co změnit.",
+    "sendWhenReplied": "Odeslat můžete, až {{planner}} odpoví.",
+    "replying": "{{planner}} odpovídá…"
+  },
+  "analysis": {
+    "complexity": "Složitost",
+    "sourceFreshness": "Aktuálnost zdrojů",
+    "reliability": "Odhadovaná spolehlivost",
+    "title": "Posouzení plánovače",
+    "sources": "Zdroje, které bude hledat",
+    "suggestedDepth": "Navržená hloubka",
+    "useDepth": "Použít: {{depth}}"
+  },
+  "identity": {
+    "agentSignInChanged": "Vaše přihlášení se změnilo, takže agent nemůže v zadání pokračovat. Přihlaste se znovu.",
+    "signInAgain": "Přihlaste se znovu a pokračujte v zadání.",
+    "retryAfterSignIn": "Už jsem se přihlásil/a — opakovat"
+  },
+  "workspace": {
+    "startAfterReply": "Zahájit můžete, až {{planner}} odpoví.",
+    "waitForChange": "Počkejte, až se poslední změna dokončí.",
+    "startAfterAnswer": "Zahájit můžete, až {{planner}} odpoví.",
+    "changedWhileEditing": "Během úprav DeepWater změnila {{changed}}. Vaše změny zůstaly zachovány navrchu — před odesláním je zkontrolujte.",
+    "agentDrafting": "Agent ladí toto zadání s DeepWater. Pokud od vás bude něco potřebovat, zeptá se v konverzaci."
+  },
+  "artifacts": {
+    "downloadFailed": "Soubor se nepodařilo stáhnout. Zkuste to znovu.",
+    "downloadSources": "Stáhnout zdroje (.csv)",
+    "copied": "Zkopírováno",
+    "copying": "Kopírování…",
+    "copyMarkdown": "Kopírovat Markdown",
+    "openPublic": "Otevřít na research.deepwater.live",
+    "copyFailed": "Zprávu se nepodařilo načíst ke kopírování. Zkuste to znovu.",
+    "manualCopyHelp": "Prohlížeč nedovolil Nessie text zkopírovat. Markdown níže je vybraný — zkopírujte jej pomocí Ctrl+C (na Macu ⌘C).",
+    "reportMarkdown": "Markdown zprávy"
+  },
+  "dialog": {
+    "description": "Domluvte se s plánovačem DeepWater na zadání výzkumu a pak jej zahajte.",
+    "openConversationFirst": "Nejprve otevřete konverzaci: výsledek výzkumu se vrátí do konverzace, ze které byl zahájen.",
+    "researchNotAvailable": "Tento výzkum pro vás není dostupný. Může patřit do konverzace, kterou nevidíte.",
+    "legacyNoBrief": "Tento výzkum byl zahájen před zavedením zadání, proto není k dispozici žádné zadání."
+  },
+  "newBrief": {
+    "topicHelp": "Napište otázku, na kterou chcete odpověď. Plánovač výzkumu DeepWater se zeptá na podrobnosti a navrhne plán.",
+    "topicLabel": "Co chcete prozkoumat?",
+    "backgroundHelp": "Nepovinné: pro koho je výzkum určen, co už víte nebo co vynechat.",
+    "backgroundLabel": "Kontext",
+    "plan": "Naplánovat s DeepWater"
+  },
+  "outcome": {
+    "starting": "Zahajování výzkumu…",
+    "finishedWith": "Dokončeno: {{sources}}.",
+    "summaryNote": "Shrnutí výzkumu (úplnou zprávu se nepodařilo vytvořit).",
+    "truncated": "{{report}} byla příliš dlouhá, proto její konec chybí.",
+    "failed": "Tento výzkum nebyl dokončen.",
+    "cancelled": "Tento výzkum byl zrušen.",
+    "retrying": "Opakování…",
+    "openDocument": "Otevřít {{report}} v Dokumentech",
+    "startAgain": "Zahájit znovu",
+    "resultElsewhere": "DeepWater provádí výzkum. Výsledek se vrátí do konverzace, ve které byl zadán.",
+    "resultHere": "DeepWater provádí výzkum. Výsledek se vrátí do této konverzace."
+  }
+}

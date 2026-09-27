@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Dialog } from '../../../shared/Dialog'
 import { FormField } from '../../../shared/FormField'
 import { Input } from '../../../shared/FormControls'
@@ -22,6 +23,7 @@ export const SpreadsheetSaveVersionDialog = ({
   open: boolean
   pending?: boolean
 }) => {
+  const { t } = useTranslation('spreadsheet')
   const [comment, setComment] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
 
@@ -31,7 +33,7 @@ export const SpreadsheetSaveVersionDialog = ({
       initialFocusRef={inputRef}
       onClose={onClose}
       open={open}
-      title="Save a version"
+      title={t('saveVersion')}
     >
       <form
         className="grid gap-4 pt-3"
@@ -42,12 +44,12 @@ export const SpreadsheetSaveVersionDialog = ({
         }}
       >
         <FormField
-          help="What this version is, so the list is readable a month from now."
-          label="Comment"
+          help={t('versionCommentHelp')}
+          label={t('comment')}
         >
           <Input
             onChange={(event) => setComment(event.target.value)}
-            placeholder="Before the Q4 re-forecast"
+            placeholder={t('versionNameExample')}
             ref={inputRef}
             value={comment}
           />
@@ -59,7 +61,7 @@ export const SpreadsheetSaveVersionDialog = ({
             onClick={onClose}
             type="button"
           >
-            Cancel
+            {t('cancel')}
           </button>
           <button
             className="admin-button admin-button-primary"
@@ -67,7 +69,7 @@ export const SpreadsheetSaveVersionDialog = ({
             disabled={pending}
             type="submit"
           >
-            Save version
+            {t('saveVersion')}
           </button>
         </div>
       </form>

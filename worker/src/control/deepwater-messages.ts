@@ -181,7 +181,9 @@ const enqueueNoticePush = async (
       authorName: 'DeepWater',
       channelId: input.channelId,
       contentSnippet: pushSnippet(input.content),
-      ...(input.restricted ? { contentVisibility: 'generic', genericBody: noticePushBody(input.kind) } : {}),
+      ...(input.restricted ? {
+        contentVisibility: 'generic', genericBody: noticePushBody(input.kind), genericNoticeKind: input.kind,
+      } : {}),
       mentionUserIds: input.recipientUserIds,
       messageId: input.messageId,
       organizationId: input.run.organizationId,

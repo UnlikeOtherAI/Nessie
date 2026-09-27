@@ -24,9 +24,9 @@ test('the agent page keeps one full-height Design Assistant dock beside every ta
 
   // One dock, for someone who manages the agent, outside the tab switch.
   assert.match(page, /\{manages \? \(\n\s+<DesignerAssistantDock/)
-  assert.match(page, /pageContext=\{agentPageAssistantContext\(tab\)\}/)
-  assert.match(dock, /aria-label="Design Assistant"/)
-  assert.match(dock, /Open Design Assistant/)
+  assert.match(page, /pageContext=\{agentPageAssistantContext\(tab, t\)\}/)
+  assert.match(dock, /aria-label=\{t\('designer\.assistant'\)\}/)
+  assert.match(dock, /t\('designer\.openAssistant'\)/)
   assert.match(dock, /transition-\[width,height,opacity\]/)
 })
 

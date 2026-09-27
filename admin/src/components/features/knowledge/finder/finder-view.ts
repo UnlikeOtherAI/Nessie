@@ -5,6 +5,7 @@ import { KNOWLEDGE_ICONS } from '../knowledge-icons'
 import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
 import { getCookie, getStoredJson, setStoredJson } from '../../../../lib/storage'
 import type { ColumnResizeConfig } from '../../../shared/column-browser/ColumnBrowserColumn'
+import { finderText } from './finder-text'
 
 /**
  * What the URL says the browser is showing: which view, and which folder.
@@ -43,28 +44,28 @@ export const migrateStoredFinderView = (stored: string | null | undefined): Find
   }
 }
 
-export const finderViewOptions: Array<{
+export const finderViewOptions = (): Array<{
   icon: LucideIcon
   label: string
   title: string
   value: FinderView
-}> = [
+}> => [
   {
     icon: KNOWLEDGE_ICONS.listTree,
-    label: 'Tree',
-    title: 'Browse all folders in one guided tree',
+    label: finderText('viewTree', 'Tree'),
+    title: finderText('viewTreeTitle', 'Browse all folders in one guided tree'),
     value: 'tree',
   },
   {
     icon: KNOWLEDGE_ICONS.columns,
-    label: 'Columns',
-    title: 'Browse folders in sliding columns',
+    label: finderText('viewColumns', 'Columns'),
+    title: finderText('viewColumnsTitle', 'Browse folders in sliding columns'),
     value: 'columns',
   },
   {
     icon: KNOWLEDGE_ICONS.list,
-    label: 'List',
-    title: 'One folder at a time, with size, date and kind',
+    label: finderText('viewList', 'List'),
+    title: finderText('viewListTitle', 'One folder at a time, with size, date and kind'),
     value: 'list',
   },
 ]
@@ -190,8 +191,8 @@ export const finderBarTitle = ({
   spaceName: string | undefined
   virtualKind: 'latest' | 'shared-with-me' | null
 }): string => {
-  if (virtualKind || (!deepestFolderTitle && !spaceName)) return 'Knowledge'
-  return deepestFolderTitle ?? spaceName ?? 'Knowledge'
+  if (virtualKind || (!deepestFolderTitle && !spaceName)) return finderText('knowledgeRoot', 'Knowledge')
+  return deepestFolderTitle ?? spaceName ?? finderText('knowledgeRoot', 'Knowledge')
 }
 
 // ── Column widths ───────────────────────────────────────────────────────────

@@ -6,6 +6,7 @@ import { QueryState } from '../components/shared/QueryState'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { useAgents } from '../facades/agents/hooks'
 import { usePhoneNavigation } from '../layouts/admin-shell/PhoneNavigationProvider'
+import { useTranslation } from 'react-i18next'
 
 const AGENTS_PATH = '/admin/agents'
 
@@ -21,6 +22,7 @@ const AGENTS_PATH = '/admin/agents'
  * list entry the person left, `?scope=` and all, rather than pushing a bare one.
  */
 export const AgentDetailPage = () => {
+  const { t } = useTranslation('agents')
   const navigate = useNavigate()
   const navigation = usePhoneNavigation()
   const { agentId } = useParams<{ agentId?: string }>()
@@ -41,13 +43,13 @@ export const AgentDetailPage = () => {
     // states of this screen, and a phone with no header has no Back at all.
     return (
       <div className="flex h-full flex-col">
-        <ScreenHeader backLabel="Back to Agents" onBack={onBack} title="Agent" />
+        <ScreenHeader backLabel={t('detail.backToAgents')} onBack={onBack} title={t('detail.title')} />
         <QueryState
           className="flex flex-1 items-center justify-center"
-          emptyLabel="This agent could not be found. It may have been deleted, or it is not shared with you."
-          errorLabel="Agents could not be loaded."
+          emptyLabel={t('detail.notFound')}
+          errorLabel={t('detail.loadFailed')}
           isEmpty
-          loadingLabel="Loading agent…"
+          loadingLabel={t('detail.loading')}
           query={agentsQuery}
         >
           {() => null}

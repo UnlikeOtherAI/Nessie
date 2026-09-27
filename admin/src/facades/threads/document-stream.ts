@@ -355,7 +355,7 @@ export const useDocumentStreams = (threadId?: string): DocumentStreamController 
               published: data.published ?? false,
               spaceId: data.spaceId ?? '',
               spaceName: data.spaceName ?? null,
-              title: data.title ?? base.title ?? 'Document',
+              title: data.title ?? base.title,
               versionNumber: data.versionNumber ?? 1,
             },
             status: 'saved',

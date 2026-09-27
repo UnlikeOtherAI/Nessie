@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { useAgentAvailability } from '../../../facades/agents/hooks'
 import { PresenceBadge } from '../../primitives/PresenceBadge'
 
@@ -8,13 +9,6 @@ type AgentAvailabilityProps = {
   localBindingId?: string | null
   provider?: string | null
 }
-
-const availabilityText = (availability: 'online' | 'offline' | 'unknown'): string =>
-  availability === 'online'
-    ? 'Local model online'
-    : availability === 'unknown'
-      ? 'Local model availability unknown'
-      : 'Local model offline'
 
 /**
  * A local agent's availability is not a person's PresenceProvider state.  It
@@ -27,13 +21,14 @@ export const AgentAvailability = ({
   localBindingId,
   provider,
 }: AgentAvailabilityProps) => {
+  const { t } = useTranslation('agents')
   const isLocal = provider === 'local/ollama' || Boolean(localBindingId)
   const availability = useAgentAvailability(agentId, isLocal)
   if (!isLocal) return null
 
   const value = availability.data
   const state = value?.availability ?? 'unknown'
-  const label = availabilityText(state)
+  const label = t(`availability.${state}`)
   const repair = state !== 'online' && canRepair
 
   return (
@@ -45,7 +40,7 @@ export const AgentAvailability = ({
           className="text-[color:var(--lnk)] hover:underline"
           to={`/admin/agents/${agentId}?tab=settings`}
         >
-          Repair
+          {t('availability.repair')}
         </Link>
       ) : null}
     </span>

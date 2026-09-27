@@ -1,4 +1,5 @@
 import { Suspense, lazy, type CSSProperties } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { EmojiClickData, EmojiStyle, SkinTones, Theme } from 'emoji-picker-react'
 import { getCookie, setCookie } from '../../lib/storage'
 
@@ -54,6 +55,7 @@ export const EmojiPickerPanel = ({
   autoFocusSearch = true,
   onSelect,
 }: EmojiPickerPanelProps) => {
+  const { t } = useTranslation('common')
   const defaultSkinTone = readStoredSkinTone()
 
   const pickEmoji = (emojiData: EmojiClickData) => {
@@ -69,7 +71,7 @@ export const EmojiPickerPanel = ({
     <Suspense
       fallback={
         <div className="flex h-64 items-center justify-center text-sm text-[color:var(--tx3)]">
-          Loading emojis...
+          {t('emojiPicker.loading')}
         </div>
       }
     >
@@ -82,7 +84,7 @@ export const EmojiPickerPanel = ({
         onEmojiClick={pickEmoji}
         onSkinToneChange={storeSkinTone}
         previewConfig={{ showPreview: false }}
-        searchPlaceholder="Search emojis"
+        searchPlaceholder={t('emojiPicker.search')}
         style={emojiPickerThemeStyle}
         theme={'light' as Theme}
         width="100%"

@@ -1,0 +1,265 @@
+{
+  "forms": {
+    "invalidField": "Check this field.",
+    "actionFailed": "Something went wrong. Try again.",
+    "signInAgain": "Your session has expired. Sign in again.",
+    "forbidden": "You do not have permission to do that."
+  },
+  "draft": {
+    "saveFailed": "Couldn't save this. Your draft is safe."
+  },
+  "toast": {
+    "errorTitle": "Something went wrong",
+    "dismiss": "Dismiss notification"
+  },
+  "call": {
+    "startedBy": "{{name}} started a call",
+    "join": "Join"
+  },
+  "emojiPicker": {
+    "loading": "Loading emojis…",
+    "search": "Search emojis"
+  },
+  "table": {
+    "title": "Table",
+    "scrollNamed": "{{name}}. Scroll horizontally to view all columns.",
+    "expandNamed": "Expand {{name}}",
+    "scrollHint": "Scroll horizontally to view all columns."
+  },
+  "retry": "Retry",
+  "runStop": {
+    "stopping": "Stopping…",
+    "stoppingNamed": "Stopping {{name}}…",
+    "stopNamed": "Stop {{name}}",
+    "stop": "Stop",
+    "failed": "Couldn’t stop this run. Try again."
+  },
+  "oversize": {
+    "title": "That's too long for chat",
+    "description": "You pasted {{pastedCount}} characters. The chat limit is {{limit}}. Long documents are hard to read inline and fill the model's context. Send it as a file or insert a shorter version.",
+    "moreCharacters": "{{formattedCount}} more characters",
+    "moreCharacters_one": "{{formattedCount}} more character",
+    "moreCharacters_few": "{{formattedCount}} more characters",
+    "moreCharacters_many": "{{formattedCount}} more characters",
+    "moreCharacters_other": "{{formattedCount}} more characters",
+    "insertFirst": "Insert first {{formattedCount}} characters",
+    "insertFirst_one": "Insert first {{formattedCount}} character",
+    "insertFirst_few": "Insert first {{formattedCount}} characters",
+    "insertFirst_many": "Insert first {{formattedCount}} characters",
+    "insertFirst_other": "Insert first {{formattedCount}} characters",
+    "uploadFailed": "Upload failed",
+    "sending": "Sending…",
+    "sendAsFile": "Send as file"
+  },
+  "markdownEditor": {
+    "image": "image",
+    "uploadingNamed": "Uploading {{name}}…",
+    "addFailed": "Couldn’t add {{name}}. Try again."
+  },
+  "dropZone": {
+    "dropInto": "Drop {{count}} files into {{name}}",
+    "dropInto_one": "Drop {{count}} file into {{name}}",
+    "dropInto_few": "Drop {{count}} files into {{name}}",
+    "dropInto_many": "Drop {{count}} files into {{name}}",
+    "dropInto_other": "Drop {{count}} files into {{name}}",
+    "dropToUploadInto": "Drop to upload into {{name}}",
+    "dropHere": "Drop {{count}} files here",
+    "dropHere_one": "Drop {{count}} file here",
+    "dropHere_few": "Drop {{count}} files here",
+    "dropHere_many": "Drop {{count}} files here",
+    "dropHere_other": "Drop {{count}} files here",
+    "dropFileHere": "Drop the file here",
+    "uploadingProgress": "Uploading… {{percent}}%"
+  },
+  "memberManagement": {
+    "closeNamed": "Close {{name}} members",
+    "title": "{{name}} members",
+    "count": "{{count}} members",
+    "count_one": "{{count}} member",
+    "count_few": "{{count}} members",
+    "count_many": "{{count}} members",
+    "count_other": "{{count}} members",
+    "searchPlaceholder": "Search members or agents…"
+  },
+  "avatarUpload": {
+    "replacePhoto": "Replace photo",
+    "uploadPhoto": "Upload photo",
+    "remove": "Remove",
+    "fileHint": "PNG or JPG. Square images work best.",
+    "removeBody": "This photo will be removed.",
+    "removeTitle": "Remove photo?"
+  },
+  "close": "Close",
+  "closeNamed": "Close {{name}}",
+  "loading": "Loading…",
+  "noMatches": "No matches",
+  "pagination": {
+    "previousPage": "Previous page",
+    "previous": "Previous",
+    "pageOf": "Page {{page}} of {{total}}",
+    "nextPage": "Next page",
+    "next": "Next",
+    "itemsPerPage": "Items per page"
+  },
+  "assignee": {
+    "unassigned": "Unassigned",
+    "label": "Assignee",
+    "search": "Search people or agents…"
+  },
+  "person": {
+    "people": "People",
+    "add": "Add a person…",
+    "search": "Search people…"
+  },
+  "attachment": {
+    "closeNamedPreview": "Close {{name}} preview",
+    "downloading": "Downloading…",
+    "download": "Download",
+    "closePreview": "Close preview"
+  },
+  "open": "Open",
+  "visibility": {
+    "protectedChannel": "Protected channel",
+    "protectedProject": "Protected project",
+    "protectedDescription": "Protected — people outside it see only its name and members"
+  },
+  "pdf": {
+    "previewFailed": "This PDF couldn’t be previewed. Download it to open it in another app.",
+    "loading": "Loading PDF…",
+    "namedPage": "{{title}}, page {{page}}",
+    "retry": "Retry preview"
+  },
+  "screenshot": {
+    "singular": "Screenshot",
+    "viewNamed": "View {{name}}",
+    "count": "{{count}} screenshots",
+    "count_one": "Screenshot",
+    "count_few": "{{count}} screenshots",
+    "count_many": "{{count}} screenshots",
+    "count_other": "{{count}} screenshots"
+  },
+  "header": {
+    "moreActions": "More page actions",
+    "backFrom": "Back from {{title}}"
+  },
+  "cancel": "Cancel",
+  "save": "Save",
+  "saving": "Saving…",
+  "resizeColumn": "Resize column",
+  "reaction": {
+    "add": "Add emoji reaction"
+  },
+  "crop": {
+    "editImage": "Edit image",
+    "descriptionCircle": "Drag to reposition, scroll or use the slider to zoom. The circle is what gets saved.",
+    "descriptionRounded": "Drag to reposition, scroll or use the slider to zoom. The rounded square is what gets saved.",
+    "zoom": "Zoom"
+  },
+  "formatting": {
+    "label": "Formatting",
+    "bold": "Bold",
+    "italic": "Italic",
+    "heading": "Heading {{level}}",
+    "bulletList": "Bullet list",
+    "numberedList": "Numbered list",
+    "quote": "Quote",
+    "inlineCode": "Inline code",
+    "codeBlock": "Code block",
+    "link": "Link",
+    "linkUrl": "Link URL",
+    "image": "Image"
+  },
+  "actorKind": {
+    "person": "person",
+    "agent": "agent",
+    "service": "service",
+    "system": "system",
+    "identity": "{{kind}} {{id}}"
+  },
+  "codeInput": {
+    "characterPosition": "{{label}}, character {{position}} of {{total}}"
+  },
+  "colourField": {
+    "pickerNamed": "{{label}}: color picker",
+    "hexValueNamed": "{{label}}: hexadecimal color value"
+  },
+  "colourFor": "{{label}}: {{colour}}",
+  "hexColour": "Hex color",
+  "invalidHexColour": "Use # and six hex digits.",
+  "colourNames": {
+    "grey": "Gray",
+    "red": "Red",
+    "orange": "Orange",
+    "amber": "Amber",
+    "yellow": "Yellow",
+    "green": "Green",
+    "teal": "Teal",
+    "blue": "Blue",
+    "indigo": "Indigo",
+    "violet": "Violet",
+    "pink": "Pink",
+    "brown": "Brown"
+  },
+  "sessionDebug": {
+    "open": "Open session debug",
+    "title": "Session debug",
+    "shortTitle": "Debug",
+    "copied": "Copied",
+    "copy": "Copy to clipboard",
+    "description": "Token, decoded claims, localStorage and cookies. Sensitive — only share with people you trust.",
+    "jsonLabel": "Session debug JSON",
+    "importFailed": "This session could not be imported.",
+    "importJson": "Import session JSON",
+    "useOtherDevice": "Use session from another device",
+    "signInWithSession": "Sign in with session",
+    "importDescription": "Paste JSON copied from Session debug on another signed-in device. This is a bearer credential; only its access token is used, and it stops when that token expires.",
+    "checking": "Checking session…",
+    "importJsonLabel": "Session debug JSON to import",
+    "importTitle": "Import session",
+    "errors": {
+      "missingDump": "Paste a session debug JSON dump.",
+      "oversizedDump": "This session debug JSON is too large.",
+      "invalidJson": "Paste valid session debug JSON.",
+      "missingToken": "This session dump does not contain an access token.",
+      "wrongServer": "This session dump belongs to a different Nessie server.",
+      "unusableToken": "This session dump does not contain a usable access token.",
+      "conflictingTokens": "This session dump contains conflicting access tokens."
+    }
+  },
+  "ownerAccessRequired": "Owner access required",
+  "superAdminAccessRequired": "Instance super-admin access required",
+  "required": "Required",
+  "textPreview": {
+    "unavailable": "Preview unavailable.",
+    "loading": "Loading preview…"
+  },
+  "removeNamed": "Remove {{name}}",
+  "agentAvatarNamed": "{{name}} avatar",
+  "agentAvatar": "Agent avatar",
+  "attachmentImage": {
+    "loading": "Image loading",
+    "removed": "Image removed",
+    "loadFailed": "{{name}} — could not load",
+    "image": "Image"
+  },
+  "back": "Back",
+  "copied": "Copied",
+  "copy": "Copy",
+  "viewNamed": "View {{name}}",
+  "unknownUser": "Unknown user",
+  "unknownAgent": "Unknown agent",
+  "tokenInput": {
+    "createNamed": "Create “{{name}}”",
+    "createFailed": "Could not create it. Please try again.",
+    "nothingToChoose": "Nothing to choose yet",
+    "creatingNamed": "Creating “{{name}}”…"
+  },
+  "notifications": {
+    "newMessage": "New message"
+  },
+  "recipientCategory": {
+    "person": "Person",
+    "privateAgent": "Private agent",
+    "sharedAgent": "Shared agent"
+  }
+}

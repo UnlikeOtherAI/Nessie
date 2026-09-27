@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import test from 'node:test'
 
 import {
@@ -28,6 +29,42 @@ import {
   type StatusSentence,
 } from '../src/lib/status-sentences.js'
 
+const statusCatalog = JSON.parse(readFileSync(
+  new URL('../src/i18n/locales/en-GB/statusSentences.json', import.meta.url), 'utf8',
+)) as Record<string, Record<string, unknown>>
+
+test('every status and reason code has a catalog entry for translation lint', () => {
+  const sentenceSections: Record<string, readonly string[]> = {
+    agent: AgentStatusSchema.options,
+    trigger: AgentTriggerStatusSchema.options,
+    delivery: ['pending', 'delivered', 'failed', 'skipped', 'skipped_overlap'],
+    run: RunStatusSchema.options,
+    computer: ExecutorStatusSchema.options,
+    session: ExecutorCodingSessionStatusSchema.options,
+    connection: [
+      'active', 'connected', 'connecting', 'disabled', 'disconnected',
+      'error', 'expired', 'needs_reauthorization', 'paused', 'pending_setup',
+    ],
+  }
+  for (const [section, values] of Object.entries(sentenceSections)) {
+    for (const value of values) {
+      const entry = statusCatalog[section]?.[value] as { label?: string; sentence?: string } | undefined
+      assert.ok(entry?.label && entry.sentence, `${section}.${value} must have label and sentence`)
+    }
+  }
+  for (const [section, values] of Object.entries({
+    deliverySource: [...TicketTriggerDeliverySourceSchema.options, 'manual', 'scheduler', 'document', 'binding'],
+    sessionReason: [...EXECUTOR_CODING_SESSION_CLOSE_REASONS, 'host_lost', 'agent_missing'],
+    availability: [...ExecutorAvailabilityReasonSchema.options.filter((value) => value !== 'ready'), 'other'],
+    companion: ['awaiting_confirmation', 'running', 'stopped', 'stopping'],
+  })) {
+    for (const value of values) {
+      assert.ok(statusCatalog[section]?.[value], `${section}.${value} must have catalog copy`)
+    }
+  }
+  assert.ok(statusCatalog.unknown?.label && statusCatalog.unknown.sentence)
+})
+
 // A raw value on screen is the defect this module exists to remove, so the
 // shape of every answer is asserted, not only the words.
 const assertReadable = (value: string, answer: StatusSentence): void => {
@@ -51,7 +88,7 @@ test('a schedule that must be reauthorized says so and says what to do', () => {
   }
   const repair = triggerStatusSentence('needs_reauthorization')
   assert.equal(repair.label, 'Needs attention')
-  assert.match(repair.sentence, /reauthorize it/u)
+  assert.match(repair.sentence, /reauthorise it/u)
   assert.equal(triggerStatusSentence('paused').label, 'Turned off')
 })
 

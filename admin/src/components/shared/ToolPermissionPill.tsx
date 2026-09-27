@@ -1,4 +1,5 @@
 import type { ToolRegistryEntryStatus } from '@nessie/schemas'
+import { useTranslation } from 'react-i18next'
 import { Pill, type PillTone } from '../primitives/Pill'
 
 /**
@@ -28,14 +29,17 @@ const STATUS_BORDERS: Record<ToolRegistryEntryStatus, string> = {
   disabled: 'border border-[color:var(--danger-border)]',
 }
 
-const STATUS_LABELS: Record<ToolRegistryEntryStatus, string> = {
-  active: 'active',
-  pending_review: 'pending review',
-  disabled: 'disabled',
+const STATUS_KEYS: Record<ToolRegistryEntryStatus, string> = {
+  active: 'badge.active',
+  pending_review: 'badge.pendingReview',
+  disabled: 'badge.disabled',
 }
 
-export const ToolPermissionPill = ({ status }: ToolPermissionPillProps) => (
-  <Pill className={STATUS_BORDERS[status]} tone={STATUS_TONES[status]}>
-    {STATUS_LABELS[status]}
-  </Pill>
-)
+export const ToolPermissionPill = ({ status }: ToolPermissionPillProps) => {
+  const { t } = useTranslation('workflowTools')
+  return (
+    <Pill className={STATUS_BORDERS[status]} tone={STATUS_TONES[status]}>
+      {t(STATUS_KEYS[status])}
+    </Pill>
+  )
+}

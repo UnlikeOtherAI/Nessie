@@ -6,6 +6,7 @@
  * like a URL stays text, because the contract has no href slot to put it in.
  */
 
+import { useTranslation } from 'react-i18next'
 import type {
   DashboardDataset,
   StatWidgetSchema,
@@ -32,6 +33,7 @@ export const StatWidgetView = ({
   widget: StatWidget
   dataset: DashboardDataset
 }) => {
+  const { t } = useTranslation('dashboards')
   const row = latestRow(dataset)
   const value = typeof row?.[widget.binding.value] === 'number'
     ? (row[widget.binding.value] as number)
@@ -56,7 +58,7 @@ export const StatWidgetView = ({
     <div className="relative flex h-full flex-col justify-center">
       {widget.options.icon ? (
         <span
-          aria-label={`${widget.options.icon} metric`}
+          aria-label={t('metric', { icon: widget.options.icon })}
           className="absolute right-0 top-0 flex h-8 w-8 items-center justify-center rounded-full bg-[color:var(--overlay-weak)] text-[color:var(--tx3)]"
           data-testid="stat-icon"
         >
@@ -98,6 +100,7 @@ export const TableWidgetView = ({
   widget: TableWidget
   dataset: DashboardDataset
 }) => {
+  const { t } = useTranslation('dashboards')
   const { binding } = widget
   // A datetime column renders as a readable date, not a raw ISO string. The
   // declared column type is what decides — the author picks no format for it.
@@ -126,7 +129,7 @@ export const TableWidgetView = ({
       <ExpandableTable
         className="min-h-0 flex-1"
         expandable
-        label={widget.presentation.title ?? 'Dashboard table'}
+        label={widget.presentation.title ?? t('dashboardTable')}
       >
         <table className="w-full border-collapse text-xs">
           <thead>
@@ -160,18 +163,18 @@ export const TableWidgetView = ({
       </ExpandableTable>
       {rows.length > visible.length ? (
         <div className="px-2 py-1.5 text-[11px] text-[color:var(--tx3)]">
-          {rows.length - visible.length} more rows
+          {t('moreRows', { count: rows.length - visible.length })}
         </div>
       ) : null}
     </div>
   )
 }
 
-const STATE_TONE: Record<'ok' | 'warning' | 'failing' | 'unknown', { label: string; tone: PillTone }> = {
-  ok: { label: 'OK', tone: 'success' },
-  warning: { label: 'Warning', tone: 'warning' },
-  failing: { label: 'Failing', tone: 'danger' },
-  unknown: { label: 'Unknown', tone: 'muted' },
+const STATE_TONE: Record<'ok' | 'warning' | 'failing' | 'unknown', { labelKey: string; tone: PillTone }> = {
+  ok: { labelKey: 'status_ok', tone: 'success' },
+  warning: { labelKey: 'status_warning', tone: 'warning' },
+  failing: { labelKey: 'status_failing', tone: 'danger' },
+  unknown: { labelKey: 'status_unknown', tone: 'muted' },
 }
 
 export const StatusWidgetView = ({
@@ -181,6 +184,7 @@ export const StatusWidgetView = ({
   widget: StatusWidget
   dataset: DashboardDataset
 }) => {
+  const { t } = useTranslation('dashboards')
   const row = latestRow(dataset)
   const raw = row?.[widget.binding.state]
   // Mapped through the author's declared vocabulary — a lookup, never a guess
@@ -195,12 +199,12 @@ export const StatusWidgetView = ({
     <div className="flex h-full flex-col justify-center gap-1.5">
       <span className="w-fit" data-testid="status-state">
         <Pill radius="chip" tone={tone.tone} uppercase={false}>
-          {tone.label}
+          {t(tone.labelKey)}
         </Pill>
       </span>
       {since ? (
         <span className="text-xs text-[color:var(--tx3)]">
-          since {typeof since === 'string' ? formatTemporal(since) : formatCell(since)}
+          {t('since')} {typeof since === 'string' ? formatTemporal(since) : formatCell(since)}
         </span>
       ) : null}
     </div>

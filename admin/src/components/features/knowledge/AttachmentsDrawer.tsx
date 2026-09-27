@@ -1,5 +1,6 @@
 import { useRef, useState, type RefObject } from 'react'
 import { KNOWLEDGE_ICONS, KnowledgeGlyph, knowledgeIconForMime } from './knowledge-icons'
+import { useTranslation } from 'react-i18next'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { attachmentThumbnailPath, downloadAuthedPath, useAuthedObjectUrlFromPath } from '../../../lib/uploads'
 import { formatBytes, type UploadProgress } from '../../../lib/upload-xhr'
@@ -39,6 +40,7 @@ export const AttachmentsDrawer = ({
   /** Lets the detail action bar open the same native picker used by this list. */
   pickerRef?: RefObject<HTMLInputElement | null>
 }) => {
+  const { t } = useTranslation('knowledgeContent')
   const { token } = useAuthSession()
   const attachmentsQuery = usePageAttachments(inline || open ? pageId : undefined)
   const upload = useUploadPageAttachment(pageId)
@@ -67,8 +69,8 @@ export const AttachmentsDrawer = ({
   const attachmentList = inline ? (
     <QueryState
       className="py-6"
-      errorLabel="Couldn’t load attachments."
-      loadingLabel="Loading attachments…"
+      errorLabel={t('attachmentsLoadError')}
+      loadingLabel={t('attachmentsLoading')}
       query={attachmentsQuery}
     >
       {() => (
@@ -112,18 +114,18 @@ export const AttachmentsDrawer = ({
         <DropZoneOverlay active={isDragging} progressPct={progress?.pct} uploading={upload.isPending} />
         <div className="mb-3 flex flex-wrap items-center gap-3">
           <SectionLabel as="h2" className="flex-1" id="knowledge-attachments-title" size="2xs">
-            Attachments {attachments.length ? `(${attachments.length})` : ''}
+            {t('attachmentsCount', { count: attachments.length })}
           </SectionLabel>
-          <div aria-label="Attachment layout" className="flex items-center gap-1" role="group">
+          <div aria-label={t('attachmentLayout')} className="flex items-center gap-1" role="group">
             <button
-              aria-label="List view"
+              aria-label={t('listView')}
               aria-pressed={layout === 'list'}
               className="flex h-8 w-8 items-center justify-center rounded text-[color:var(--tx2)] hover:bg-[color:var(--overlay)] aria-pressed:bg-[color:var(--accent-soft)]"
               onClick={() => setLayout('list')}
               type="button"
             ><KnowledgeGlyph className="h-4 w-4" icon={KNOWLEDGE_ICONS.list} /></button>
             <button
-              aria-label="Grid view"
+              aria-label={t('gridView')}
               aria-pressed={layout === 'grid'}
               className="flex h-8 w-8 items-center justify-center rounded text-[color:var(--tx2)] hover:bg-[color:var(--overlay)] aria-pressed:bg-[color:var(--accent-soft)]"
               onClick={() => setLayout('grid')}
@@ -135,8 +137,8 @@ export const AttachmentsDrawer = ({
       </section> : null}
       {attachmentViewer}
         <ConfirmDialog
-          body={pendingDelete ? `“${pendingDelete.filename}” will be removed from this page.` : undefined}
-          confirmLabel="Delete"
+          body={pendingDelete ? t('attachmentDeleteBody', { filename: pendingDelete.filename }) : undefined}
+          confirmLabel={t('delete')}
           destructive
           onCancel={() => setPendingDelete(null)}
           onConfirm={() => {
@@ -147,10 +149,10 @@ export const AttachmentsDrawer = ({
           }}
           open={pendingDelete !== null}
           pending={remove.isPending}
-          title="Delete attachment?"
+          title={t('deleteAttachmentQuestion')}
         />
       </>
-    ) : <Sheet onClose={onClose} open={open} side="right" size="sm" title="Attachments">
+    ) : <Sheet onClose={onClose} open={open} side="right" size="sm" title={t('attachments')}>
       <div
         className={[
           'flex h-full w-full min-h-0 flex-col border-l border-[color:var(--sep)]',
@@ -159,10 +161,10 @@ export const AttachmentsDrawer = ({
       >
         <div className="flex h-[var(--page-header-height)] flex-shrink-0 items-center gap-2 border-b border-[color:var(--sep)] px-4">
           <h3 className="flex-1 text-sm font-semibold text-[color:var(--tx)]">
-            Attachments {attachments.length ? `(${attachments.length})` : ''}
+            {t('attachmentsCount', { count: attachments.length })}
           </h3>
           <button
-            aria-label="Close attachments"
+            aria-label={t('closeAttachments')}
             className="flex h-7 w-7 items-center justify-center rounded text-[color:var(--tx2)] hover:bg-[color:var(--overlay)]"
             onClick={onClose}
             type="button"
@@ -180,13 +182,11 @@ export const AttachmentsDrawer = ({
           <QueryState
             className="py-6"
             emptyLabel={
-              canWrite
-                ? 'No attachments yet. Drop a file here or use the button below.'
-                : 'No attachments yet.'
+              canWrite ? t('noAttachmentsWritable') : t('noAttachments')
             }
-            errorLabel="Couldn’t load attachments."
+            errorLabel={t('attachmentsLoadError')}
             isEmpty={attachments.length === 0}
-            loadingLabel="Loading attachments…"
+            loadingLabel={t('attachmentsLoading')}
             query={attachmentsQuery}
           >
             {() => (
@@ -206,7 +206,7 @@ export const AttachmentsDrawer = ({
                     trailing={
                       <>
                         <button
-                          aria-label={`Download ${attachment.filename}`}
+                          aria-label={t('downloadAttachmentNamed', { filename: attachment.filename })}
                           className="flex h-7 w-7 items-center justify-center rounded text-[color:var(--tx2)] hover:bg-[color:var(--overlay)]"
                           onClick={() =>
                             void downloadAuthedPath(
@@ -221,7 +221,7 @@ export const AttachmentsDrawer = ({
                         </button>
                         {canWrite ? (
                           <button
-                            aria-label={`Delete ${attachment.filename}`}
+                            aria-label={t('deleteAttachmentNamed', { filename: attachment.filename })}
                             className="flex h-7 w-7 items-center justify-center rounded text-[color:var(--tx2)] hover:bg-[color:var(--overlay)] hover:text-[color:var(--danger-text)]"
                             onClick={() => setPendingDelete(attachment)}
                             type="button"
@@ -245,7 +245,7 @@ export const AttachmentsDrawer = ({
             onClick={() => inputRef.current?.click()}
             type="button"
           >
-            {upload.isPending ? `Uploading… ${progress?.pct ?? 0}%` : 'Add attachment'}
+            {upload.isPending ? t('uploadingPercent', { percent: progress?.pct ?? 0 }) : t('addAttachment')}
           </button>
           <input
             className="hidden"
@@ -260,8 +260,8 @@ export const AttachmentsDrawer = ({
         </div> : null}
 
         <ConfirmDialog
-          body={pendingDelete ? `“${pendingDelete.filename}” will be removed from this page.` : undefined}
-          confirmLabel="Delete"
+          body={pendingDelete ? t('attachmentDeleteBody', { filename: pendingDelete.filename }) : undefined}
+          confirmLabel={t('delete')}
           destructive
           onCancel={() => setPendingDelete(null)}
           onConfirm={() => {
@@ -272,7 +272,7 @@ export const AttachmentsDrawer = ({
           }}
           open={pendingDelete !== null}
           pending={remove.isPending}
-          title="Delete attachment?"
+          title={t('deleteAttachmentQuestion')}
         />
       </div>
     </Sheet>
@@ -296,6 +296,7 @@ const AttachmentCard = ({
   onPreview: () => void
   token: string | null
 }) => {
+  const { t } = useTranslation('knowledgeContent')
   const thumbnail = useAuthedObjectUrlFromPath(
     attachment.hasThumbnail ? attachmentThumbnailPath(attachment.id) : null,
     token,
@@ -311,7 +312,7 @@ const AttachmentCard = ({
       : 'flex min-w-0 items-center gap-3 py-3 first:pt-0 last:pb-0'}>
       {layout === 'grid' ? (
         <button
-          aria-label={hasPreview ? `View ${attachment.filename}` : attachment.filename}
+          aria-label={hasPreview ? t('viewAttachmentNamed', { filename: attachment.filename }) : attachment.filename}
           className="flex h-32 w-full items-center justify-center overflow-hidden bg-[color:var(--scrim)]"
           disabled={!hasPreview}
           onClick={onPreview}
@@ -322,7 +323,7 @@ const AttachmentCard = ({
           )}
         </button>
       ) : hasPreview ? (
-        <button aria-label={`View ${attachment.filename}`} className="h-14 w-14 shrink-0 overflow-hidden rounded bg-[color:var(--scrim)]" onClick={onPreview} type="button">
+        <button aria-label={t('viewAttachmentNamed', { filename: attachment.filename })} className="h-14 w-14 shrink-0 overflow-hidden rounded bg-[color:var(--scrim)]" onClick={onPreview} type="button">
           <img alt="" className="h-full w-full object-cover" src={thumbnail ?? undefined} />
         </button>
       ) : (
@@ -334,10 +335,10 @@ const AttachmentCard = ({
       </div>
       <div className={layout === 'grid' ? 'flex items-center justify-end gap-1 border-t border-[color:var(--sep)] px-2 py-1' : 'ml-auto flex items-center gap-1'}>
         {hasPreview && layout === 'list' ? (
-          <button aria-label={`Preview ${attachment.filename}`} className="flex h-8 w-8 items-center justify-center rounded text-[color:var(--tx2)] hover:bg-[color:var(--overlay)]" onClick={onPreview} type="button"><KnowledgeGlyph className="h-3.5 w-3.5" icon={KNOWLEDGE_ICONS.eye} /></button>
+          <button aria-label={t('previewAttachmentNamed', { filename: attachment.filename })} className="flex h-8 w-8 items-center justify-center rounded text-[color:var(--tx2)] hover:bg-[color:var(--overlay)]" onClick={onPreview} type="button"><KnowledgeGlyph className="h-3.5 w-3.5" icon={KNOWLEDGE_ICONS.eye} /></button>
         ) : null}
-        <button aria-label={`Download ${attachment.filename}`} className="flex h-8 w-8 items-center justify-center rounded text-[color:var(--tx2)] hover:bg-[color:var(--overlay)]" onClick={onDownload} type="button"><KnowledgeGlyph className="h-3.5 w-3.5" icon={KNOWLEDGE_ICONS.download} /></button>
-        {canDelete ? <button aria-label={`Delete ${attachment.filename}`} className="flex h-8 w-8 items-center justify-center rounded text-[color:var(--tx2)] hover:bg-[color:var(--overlay)] hover:text-[color:var(--danger-text)]" onClick={onDelete} type="button"><KnowledgeGlyph className="h-3.5 w-3.5" icon={KNOWLEDGE_ICONS.trash} /></button> : null}
+        <button aria-label={t('downloadAttachmentNamed', { filename: attachment.filename })} className="flex h-8 w-8 items-center justify-center rounded text-[color:var(--tx2)] hover:bg-[color:var(--overlay)]" onClick={onDownload} type="button"><KnowledgeGlyph className="h-3.5 w-3.5" icon={KNOWLEDGE_ICONS.download} /></button>
+        {canDelete ? <button aria-label={t('deleteAttachmentNamed', { filename: attachment.filename })} className="flex h-8 w-8 items-center justify-center rounded text-[color:var(--tx2)] hover:bg-[color:var(--overlay)] hover:text-[color:var(--danger-text)]" onClick={onDelete} type="button"><KnowledgeGlyph className="h-3.5 w-3.5" icon={KNOWLEDGE_ICONS.trash} /></button> : null}
       </div>
     </article>
   )

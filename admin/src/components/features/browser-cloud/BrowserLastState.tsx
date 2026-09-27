@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
 import type { AgentRecord } from '../../../lib/api-client'
@@ -31,60 +32,51 @@ const hostOf = (url: string): string => {
   }
 }
 
-const formatWhen = (iso: string): string =>
-  new Date(iso).toLocaleString(undefined, {
+const formatWhen = (iso: string, locale: string): string =>
+  new Date(iso).toLocaleString(locale, {
     day: 'numeric',
     hour: 'numeric',
     minute: '2-digit',
     month: 'short',
   })
 
-/**
- * The 409 and the 403 are the two ordinary refusals, and the server's own
- * sentences for the rest are written for whoever asked — a person here.
- */
+/** Recoverable browser errors use stable codes; server prose is not UI copy. */
 type ResumeRecovery = {
   action?: string
   href?: string
   message: string
 }
 
-const describeResumeError = (error: unknown): ResumeRecovery | null => {
+const describeResumeError = (error: unknown, t: (key: string) => string): ResumeRecovery | null => {
   if (!error) return null
   if (error instanceof ApiClientError) {
-    const recovery = error.details as { recovery?: { href?: unknown; label?: unknown; message?: unknown } } | undefined
+    const recovery = error.details as { recovery?: { href?: unknown } } | undefined
     const serverRecovery = recovery?.recovery
-    if (serverRecovery && typeof serverRecovery.href === 'string' && typeof serverRecovery.label === 'string') {
-      return { action: serverRecovery.label, href: serverRecovery.href, message: error.message }
-    }
-    if (serverRecovery && typeof serverRecovery.message === 'string') {
-      return { message: serverRecovery.message }
-    }
+    const href = typeof serverRecovery?.href === 'string' ? serverRecovery.href : undefined
     if (error.code === 'CLOUD_BROWSER_NO_CONNECTION') {
-      return {
-        message: 'This agent needs a cloud browser connection before its browser can open.',
-      }
+      return { message: t('resume.noConnection') }
     }
     if (error.code === 'CLOUD_BROWSER_AUTH_FAILED') {
-      return {
-        message: 'The cloud browser connection needs to be reconnected before this browser can open.',
-      }
+      return { message: t('resume.authFailed') }
     }
     if (error.code === 'CLOUD_BROWSER_SESSION_ALREADY_OPEN') {
-      return { message: 'This agent is using its browser right now. Wait for it to finish, then try again.' }
+      return { message: t('resume.alreadyOpen') }
     }
     if (error.code === 'CLOUD_BROWSER_CAPACITY') {
-      return { message: 'All of this team’s browsers are in use. Close one and try again.' }
+      return { message: t('resume.capacity') }
     }
     if (error.code === 'AGENT_BROWSER_SIGNED_IN_BY_OTHERS') {
-      return { message: 'This browser is signed in by someone else, so only they can open it.' }
+      return { message: t('resume.signedInBySomeoneElse') }
     }
     if (error.code === 'CLOUD_BROWSER_UNREACHABLE') {
-      return { action: 'Try again', message: 'The cloud browser could not be reached. Try opening the browser again.' }
+      return {
+        action: t('resume.tryAgain'),
+        href,
+        message: t('resume.unreachable'),
+      }
     }
-    if (error.message) return { message: error.message }
   }
-  return { message: 'Couldn’t open the browser.' }
+  return { message: t('resume.failed') }
 }
 
 /**
@@ -123,6 +115,7 @@ const PlaceholderWindow = ({ address, caption }: { address: string | null; capti
  * these are remembered.
  */
 export const BrowserLastState = ({ agent, onResumed, opening, threadId }: BrowserLastStateProps) => {
+  const { t, i18n } = useTranslation('browserCloud')
   const tabs = useAgentBrowserTabs(threadId, agent.id)
   const resume = useResumeAgentBrowser(threadId, agent.id)
   const rows = tabs.data?.tabs ?? []
@@ -139,18 +132,18 @@ export const BrowserLastState = ({ agent, onResumed, opening, threadId }: Browse
     if (!canOpen) return
     resume.mutate(undefined, { onSuccess: (result) => onResumed(result.sessionId) })
   }
-  const recovery = describeResumeError(resume.error)
-  const seen = selected?.capturedAt ? `Seen ${formatWhen(selected.capturedAt)}` : null
+  const recovery = describeResumeError(resume.error, t)
+  const seen = selected?.capturedAt ? t('lastState.seen', { date: formatWhen(selected.capturedAt, i18n.language) }) : null
   const instruction = busy
-    ? 'Opening…'
-    : 'Tap to open it full screen and take control'
+    ? t('lastState.opening')
+    : t('lastState.tapToOpen')
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex flex-shrink-0 items-center gap-2 px-4 py-2">
         <span className="truncate text-sm font-medium text-[color:var(--tx)]">{agent.name}</span>
         <Pill size="sm" tone="muted">
-          {tabs.data?.hasBrowser ? 'Closed' : 'Not opened yet'}
+          {t(tabs.data?.hasBrowser ? 'viewer.pillClosed' : 'lastState.notOpened')}
         </Pill>
         <button
           className="admin-button admin-button-primary admin-button-compact ml-auto"
@@ -158,23 +151,22 @@ export const BrowserLastState = ({ agent, onResumed, opening, threadId }: Browse
           onClick={start}
           type="button"
         >
-          {busy ? 'Opening…' : 'Open browser'}
+          {busy ? t('lastState.opening') : t('lastState.openBrowser')}
         </button>
       </div>
 
       {quarantined ? (
         <FormError className="mx-3 mb-2">
-          This shared browser may contain a personal sign-in, so its pages stay private.
-          Reset it below before opening a browser for this agent.
+          {t('lastState.quarantined')}
         </FormError>
       ) : null}
 
       {rows.length > 1 ? (
         <div className="flex-shrink-0 px-3 pb-2">
           <TabBar
-            ariaLabel="Remembered tabs"
+            ariaLabel={t('lastState.rememberedTabs')}
             items={rows.map((row) => ({
-              label: row.title || hostOf(row.url) || 'Tab',
+              label: row.title || hostOf(row.url) || t('lastState.tab'),
               title: row.url,
               value: row.id,
             }))}
@@ -209,8 +201,8 @@ export const BrowserLastState = ({ agent, onResumed, opening, threadId }: Browse
         <button
           aria-label={
             selected
-              ? `Open the browser on ${selected.title || hostOf(selected.url)}${seen ? `, ${seen.toLowerCase()}` : ''}`
-              : 'Open the browser'
+              ? t('lastState.openOn', { page: selected.title || hostOf(selected.url), seen: seen ? `, ${seen}` : '' })
+              : t('lastState.open')
           }
           className="group mx-3 mb-3 block w-[calc(100%-1.5rem)] overflow-hidden border border-[color:var(--sep)] bg-[color:var(--bg2)] text-left transition-shadow hover:shadow-[0_0_0_2px_var(--accent)] disabled:opacity-60"
           disabled={!canOpen}
@@ -228,10 +220,10 @@ export const BrowserLastState = ({ agent, onResumed, opening, threadId }: Browse
               address={selected ? hostOf(selected.url) : null}
               caption={
                 selected
-                  ? 'No picture of this page'
+                  ? t('lastState.noPicture')
                   : tabs.isLoading
-                    ? 'Loading…'
-                    : 'Nothing open yet'
+                    ? t('common.loading')
+                    : t('lastState.nothingOpen')
               }
             />
           )}
@@ -247,7 +239,7 @@ export const BrowserLastState = ({ agent, onResumed, opening, threadId }: Browse
               </>
             ) : null}
             <span className="text-xs text-[color:var(--tx3)]">
-              {seen ? `${seen} · ${instruction.charAt(0).toLowerCase()}${instruction.slice(1)}` : instruction}
+                {seen ? t('lastState.seenAndInstruction', { seen, instruction }) : instruction}
             </span>
           </span>
         </button>
@@ -260,7 +252,7 @@ export const BrowserLastState = ({ agent, onResumed, opening, threadId }: Browse
                 onClick={() => setImportOpen(true)}
                 type="button"
               >
-                Import selected Chrome sign-ins
+                {t('agent.importSelected')}
               </button>
             </div>
           ) : null

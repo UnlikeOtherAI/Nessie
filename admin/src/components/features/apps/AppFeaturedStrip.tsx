@@ -1,5 +1,6 @@
 import type { AppSummaryRecord } from '@nessie/schemas'
 import { AppCard } from './AppCard'
+import { appText } from '../../../i18n/apps'
 
 type AppFeaturedStripProps = {
   apps: readonly AppSummaryRecord[]
@@ -17,7 +18,7 @@ export const AppFeaturedStrip = ({ apps }: AppFeaturedStripProps) => {
   return (
     <section className="mt-6" data-testid="apps-featured">
       <h2 className="mb-4 flex items-baseline gap-2 text-base font-semibold text-[color:var(--tx)]">
-        Featured
+        {appText('app.featured')}
         <span className="text-sm font-normal text-[color:var(--tx3)]">({apps.length})</span>
       </h2>
       <div className="-mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">

@@ -1,5 +1,6 @@
 import type { SyntheticEvent } from 'react'
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import type { AgentRecord } from '../../../lib/api-client'
 
 /**
@@ -23,6 +24,7 @@ export const PrivateAgentHomeLink = ({
   className,
   stopParentNavigation = false,
 }: PrivateAgentHomeLinkProps) => {
+  const { t } = useTranslation('agents')
   const channelId = privateAgentHomeChannelId(agent)
   if (!channelId) return null
 
@@ -37,7 +39,7 @@ export const PrivateAgentHomeLink = ({
       onKeyDown={stopPropagation}
       to={`/channels/${channelId}`}
     >
-      Open private home
+      {t('privateHome.open')}
     </Link>
   )
 }

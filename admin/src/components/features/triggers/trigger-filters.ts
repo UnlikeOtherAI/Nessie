@@ -1,3 +1,4 @@
+import { triggerText } from '../../../lib/trigger-text'
 import type { AgentRecord, AgentTriggerRecord, ChannelRecord } from '../../../lib/api-client'
 
 /**
@@ -44,7 +45,7 @@ export const triggerAgentOptions = (
   const ids = new Set(triggers.flatMap((trigger) => (trigger.agentId ? [trigger.agentId] : [])))
   if (selected) ids.add(selected)
   return [...ids]
-    .map((id) => ({ label: agentsById.get(id)?.name ?? 'An agent you cannot see', value: id }))
+    .map((id) => ({ label: agentsById.get(id)?.name ?? triggerText('filters.agentHidden'), value: id }))
     .sort(byLabel)
 }
 
@@ -61,6 +62,6 @@ export const triggerProjectOptions = (
   }))
   if (selected) ids.add(selected)
   return [...ids]
-    .map((id) => ({ label: projectNames.get(id) ?? 'A project you cannot see', value: id }))
+    .map((id) => ({ label: projectNames.get(id) ?? triggerText('filters.projectHidden'), value: id }))
     .sort(byLabel)
 }

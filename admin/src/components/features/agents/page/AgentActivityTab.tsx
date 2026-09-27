@@ -1,4 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import type { AgentMessage, AgentMessagePage } from '@nessie/schemas'
 import { useAgentMailbox } from '../../../../facades/agent-mailbox/hooks'
@@ -43,6 +44,7 @@ const TodoList = ({ agent }: { agent: AgentRecord }) => {
  * it stays reachable here rather than being deleted.
  */
 const MessageDetails = ({ agentId }: { agentId: string }) => {
+  const { t } = useTranslation('agentPage')
   const resetMessagePage = usePagedListReset('agentMessages-')
   const messageList = usePagedList<AgentMessage, AgentMessagePage>({
     items: (page) => page.items,
@@ -55,15 +57,15 @@ const MessageDetails = ({ agentId }: { agentId: string }) => {
   return (
     <div className="mt-3 grid gap-4">
       <QueryState
-        errorLabel="This message page is no longer available. Restart from newest or retry."
-        loadingLabel="Loading messages…"
+        errorLabel={t('activity.messagePageUnavailable')}
+        loadingLabel={t('activity.loadingMessages')}
         query={messageList.query}
       >
         {() => <AgentMessagePreview messages={messages} />}
       </QueryState>
       {messageList.query.isError ? (
         <button className="admin-button admin-button-secondary w-fit" onClick={resetMessagePage} type="button">
-          Restart from newest
+          {t('activity.restartNewest')}
         </button>
       ) : null}
       <PaginationFooter
@@ -72,10 +74,10 @@ const MessageDetails = ({ agentId }: { agentId: string }) => {
         className="pt-4"
         hideWhenSinglePage
         label={messageList.query.isPending
-          ? 'Loading messages'
+          ? t('activity.loadingMessagesLabel')
           : messages.length === 0
-            ? 'No visible messages on this page'
-            : `${messages.length} visible message${messages.length === 1 ? '' : 's'} on this page`}
+            ? t('activity.noVisibleMessages')
+            : t(messages.length === 1 ? 'activity.visibleMessageOne' : 'activity.visibleMessages', { count: messages.length })}
         onPageChange={messageList.onPageChange}
         onPageSizeChange={messageList.onPageSizeChange}
         page={messageList.page}
@@ -94,6 +96,7 @@ const MessageDetails = ({ agentId }: { agentId: string }) => {
  * stream placeholder that promised a feature nobody built is gone.
  */
 export const AgentActivityTab = ({ agent }: { agent: AgentRecord }) => {
+  const { t } = useTranslation('agentPage')
   const navigate = useNavigate()
   const { data: status } = useAgentStatus(agent.id)
   const { data: activity } = useAgentActivity(agent.id)
@@ -106,39 +109,39 @@ export const AgentActivityTab = ({ agent }: { agent: AgentRecord }) => {
       : activity.currentRun?.toolCalls ?? []
   }, [activity])
   const now = status?.currentToolName
-    ? `Working: using ${status.currentToolName}.`
+    ? t('about.workingUsing', { tool: status.currentToolName })
     : activity?.currentRun
-      ? 'Working on a request.'
+      ? t('activity.workingOnRequest')
       : agentStatusSentence(agent.status).sentence
 
   return (
     <PageBody>
-      <Section title="Right now">
+      <Section title={t('activity.rightNow')}>
         <p className="text-sm text-[color:var(--tx2)]">{now}</p>
       </Section>
-      <Section title="Conversations">
+      <Section title={t('activity.conversations')}>
         <AgentConversationList agentId={agent.id} />
       </Section>
       {agent.todosEnabled ? (
-        <Section title="To-dos">
+        <Section title={t('activity.todos')}>
           <TodoList agent={agent} />
         </Section>
       ) : null}
-      <Section title="Runs that failed">
+      <Section title={t('activity.failedRuns')}>
         <AgentRunFailuresPanel agentId={agent.id} />
       </Section>
       {mailbox.data ? (
-        <Section title="Mailbox">
+        <Section title={t('activity.mailbox')}>
           <p className="text-sm text-[color:var(--tx2)]">
             {mailbox.data.address}.{' '}
             <Link className="text-[color:var(--lnk)] hover:underline" to={`/admin/agents/${agent.id}/mailbox`}>
-              Open its mail
+              {t('activity.openMail')}
             </Link>
           </p>
         </Section>
       ) : null}
       {childAgents.length > 0 ? (
-        <Section title="Helpers it started">
+        <Section title={t('activity.helpersStarted')}>
           <SubAgentTree
             onSelect={(childId) => void navigate(`/admin/agents/${childId}`)}
             subAgents={childAgents}
@@ -146,12 +149,12 @@ export const AgentActivityTab = ({ agent }: { agent: AgentRecord }) => {
         </Section>
       ) : null}
       <details data-testid="agent-tool-log">
-        <summary className={foldSummaryClass}>Tool log (technical)</summary>
+        <summary className={foldSummaryClass}>{t('activity.toolLog')}</summary>
         <div className="mt-3">
           <ToolExecutionLog entries={toolEntries} />
         </div>
       </details>
-      <LazyFold summary="Message details (technical)" testId="agent-message-details">
+      <LazyFold summary={t('activity.messageDetails')} testId="agent-message-details">
         <MessageDetails agentId={agent.id} />
       </LazyFold>
     </PageBody>

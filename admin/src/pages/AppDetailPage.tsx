@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import type { AppConnectionSummaryRecord } from '@nessie/schemas'
 import { AppConnectDialog } from '../components/features/apps/AppConnectDialog'
 import { AppDetailHero } from '../components/features/apps/AppDetailHero'
@@ -8,6 +9,7 @@ import type { AppConnectScopeChoice } from '../components/features/apps/app-conn
 import { Skeleton } from '../components/primitives/Skeleton'
 import { ConfirmDialog } from '../components/shared/ConfirmDialog'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
+import { appText } from '../i18n/apps'
 import {
   appDetailTabIds,
   appDetailTabs,
@@ -36,6 +38,7 @@ import { useTabParam } from '../navigation/useTabParam'
  * before the server is contacted.
  */
 export const AppDetailPage = () => {
+  const { t } = useTranslation('apps')
   const navigate = useNavigate()
   const { slug } = useParams<{ slug?: string }>()
   const { data: app, isPending } = useApp(slug)
@@ -90,10 +93,10 @@ export const AppDetailPage = () => {
   // on a phone the shared doorway renders it. Both run the same resolver.
   const header = (
     <ScreenHeader
-      backLabel="Back to Apps"
-      eyebrow="Apps"
+      backLabel={t('detail.back')}
+      eyebrow={appText('catalogue.title')}
       onBack={backToList}
-      title={app?.displayName ?? 'App'}
+      title={app?.displayName ?? appText('detail.app')}
     />
   )
 
@@ -162,25 +165,25 @@ export const AppDetailPage = () => {
         body={(
           <>
             <p>
-              This disconnects every account for this app. Agents will no longer be able to use it.
+              {appText('detail.removeBody')}
             </p>
             {removeError ? (
               <p className="mt-3 text-sm text-[color:var(--danger-text)]" role="alert">{removeError}</p>
             ) : null}
           </>
         )}
-        confirmLabel={removeApp.isPending ? 'Removing…' : 'Remove all accounts'}
+        confirmLabel={removeApp.isPending ? appText('detail.removing') : appText('detail.removeAllAccounts')}
         destructive
         onCancel={closeRemove}
         onConfirm={() => {
           removeApp.mutate(app.connections.map((connection) => connection.id), {
-            onError: (cause) => setRemoveError(formErrorMessage(cause, 'We could not remove this app. Try again.')),
+            onError: (cause) => setRemoveError(formErrorMessage(cause, appText('detail.removeError'))),
             onSuccess: () => setRemoveOpen(false),
           })
         }}
         open={removeOpen}
         pending={removeApp.isPending}
-        title={`Remove every ${app.displayName} account?`}
+        title={appText('detail.removeTitle', { name: app.displayName })}
       />
     </div>
   )

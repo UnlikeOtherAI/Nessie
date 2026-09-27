@@ -7,6 +7,7 @@ import type {
   AppFilter,
   AppFilterOption,
 } from './app-catalogue-view'
+import { appText } from '../../../i18n/apps'
 
 type AppsToolbarProps = {
   activeCategory: AppCategory | null
@@ -47,7 +48,7 @@ export const AppsToolbar = ({
       </div>
       <div className="w-full lg:w-auto lg:min-w-[14rem]" data-testid="apps-filter">
         <TabBar
-          ariaLabel="Filter apps"
+          ariaLabel={appText('catalogue.filter')}
           fullWidth
           items={filterOptions}
           onChange={onFilterChange}

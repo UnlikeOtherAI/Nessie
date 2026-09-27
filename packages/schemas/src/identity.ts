@@ -73,7 +73,11 @@ export const PushSurfaceSchema = z.discriminatedUnion('kind', [
 ])
 export type PushSurface = z.infer<typeof PushSurfaceSchema>
 
+export const UiLanguageSchema = z.enum(['en-GB', 'en-US', 'cs', 'de', 'fr', 'it', 'es'])
+export type UiLanguage = z.infer<typeof UiLanguageSchema>
+
 export const UserPreferencesSchema = z.object({
+  language: UiLanguageSchema.optional(),
   starred: z.array(z.object({
     type: z.enum(['channel', 'project', 'user']),
     id: z.string(),

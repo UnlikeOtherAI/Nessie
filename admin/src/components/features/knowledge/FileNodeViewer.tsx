@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { KNOWLEDGE_ICONS } from './knowledge-icons'
+import { useTranslation } from 'react-i18next'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { downloadAuthedPath, useAuthedObjectUrlFromPath } from '../../../lib/uploads'
 import { versionDownloadPath } from '../../../facades/knowledge/file-hooks'
@@ -54,6 +55,7 @@ export const FileNodeViewer = ({
   onSaveMarkdown,
   onUploadVersion,
 }: FileNodeViewerProps) => {
+  const { t } = useTranslation('knowledgeContent')
   const navigate = useNavigate()
   const { token } = useAuthSession()
   const version = page.latestVersion
@@ -97,7 +99,7 @@ export const FileNodeViewer = ({
       ? [{
           outlineIcon: KNOWLEDGE_ICONS.paperclip,
           id: 'add-attachment',
-          label: 'Add attachment',
+          label: t('addAttachment'),
           onSelect: () => attachmentPickerRef.current?.click(),
           priority: 110,
         } satisfies PageHeaderAction]
@@ -106,20 +108,20 @@ export const FileNodeViewer = ({
       compact: true,
       outlineIcon: KNOWLEDGE_ICONS.history,
       id: 'history',
-      label: 'History',
+      label: t('history'),
       onSelect: onOpenHistory,
       priority: 50,
-      title: 'Version history',
+      title: t('versionHistory'),
     },
     ...(canWrite
       ? [{
           compact: true,
           outlineIcon: KNOWLEDGE_ICONS.upload,
           id: 'upload-version',
-          label: 'Upload new version',
+          label: t('uploadNewVersion'),
           onSelect: onUploadVersion,
           priority: 40,
-          title: 'Upload new version',
+          title: t('uploadNewVersion'),
         } satisfies PageHeaderAction]
       : []),
     ...(canWrite && onOpenAsSpreadsheet && isSpreadsheetSourceFilename(page.title)
@@ -127,17 +129,17 @@ export const FileNodeViewer = ({
           compact: true,
           outlineIcon: KNOWLEDGE_ICONS.spreadsheet,
           id: 'convert-to-spreadsheet',
-          label: 'Open as spreadsheet',
+          label: t('openAsSpreadsheet'),
           onSelect: onOpenAsSpreadsheet,
           priority: 80,
-          title: 'Open as spreadsheet',
+          title: t('openAsSpreadsheet'),
         } satisfies PageHeaderAction]
       : []),
     ...(canWrite && markdownPreview && downloadPath && onSaveMarkdown
       ? [{
           outlineIcon: KNOWLEDGE_ICONS.pencil,
           id: 'edit-markdown',
-          label: 'Edit',
+          label: t('edit'),
           onSelect: () => {
             if (!version) return
             setMarkdownEditorBaseVersionId(version.id)
@@ -145,7 +147,7 @@ export const FileNodeViewer = ({
           },
           primary: true,
           priority: 120,
-          title: 'Edit text file',
+          title: t('editTextFile'),
         } satisfies PageHeaderAction]
       : []),
     ...(version && taskSetSourceFormat(page.title)
@@ -161,16 +163,16 @@ export const FileNodeViewer = ({
             })),
           }],
           kind: 'menu',
-          label: 'More file actions',
+          label: t('moreFileActions'),
           priority: 10,
-          title: 'More file actions',
+          title: t('moreFileActions'),
         } satisfies PageHeaderAction]
       : []),
     {
       disabled: !downloadPath,
       outlineIcon: KNOWLEDGE_ICONS.download,
       id: 'download',
-      label: 'Download',
+      label: t('download'),
       onSelect: () => downloadPath && void downloadAuthedPath(downloadPath, page.title, token),
       primary: !(canWrite && markdownPreview && downloadPath && onSaveMarkdown),
       priority: 100,
@@ -179,7 +181,7 @@ export const FileNodeViewer = ({
 
   return (
     <KnowledgePane
-      bottomActionLabel="File actions"
+      bottomActionLabel={t('fileActions')}
       bottomActions={detailActions}
       onBack={onBack}
       title={page.title}
@@ -187,12 +189,12 @@ export const FileNodeViewer = ({
       <>
         <div className="mx-auto my-8 w-full max-w-4xl px-4">
         {version ? (
-          <p className="mb-4 text-xs text-[color:var(--tx3)]">Version {version.versionNumber}</p>
+          <p className="mb-4 text-xs text-[color:var(--tx3)]">{t('versionNumber', { number: version.versionNumber })}</p>
         ) : null}
 
         <div className="mt-6">
           {!version?.attachmentId ? (
-            <EmptyState>This file has no content yet.</EmptyState>
+            <EmptyState>{t('fileNoContent')}</EmptyState>
           ) : previewKind === 'image' && previewUrl ? (
             <img
               alt={page.title}
@@ -209,12 +211,12 @@ export const FileNodeViewer = ({
               controls
               src={previewUrl}
             >
-              Your browser can’t play this video — use Download.
+              {t('videoUnavailable')}
             </video>
           ) : previewKind === 'audio' && previewUrl ? (
             <div className="rounded-lg border border-[color:var(--sep)] bg-[color:var(--sb)] p-4">
               <audio className="w-full" controls src={previewUrl}>
-                Your browser can’t play this audio — use Download.
+                {t('audioUnavailable')}
               </audio>
             </div>
           ) : markdownPreview && downloadPath ? (
@@ -230,7 +232,7 @@ export const FileNodeViewer = ({
                   </MessageMarkdown>
                   {truncated ? (
                     <p className="mt-3 text-xs text-[color:var(--tx3)]">
-                      …truncated — download to see the rest.
+                      {t('previewTruncated')}
                     </p>
                   ) : null}
                 </div>
@@ -243,7 +245,7 @@ export const FileNodeViewer = ({
               render={({ text, truncated }) => (
                 <pre className="max-h-[70vh] overflow-auto whitespace-pre-wrap break-words rounded-lg border border-[color:var(--sep)] bg-[color:var(--sb)] p-4 font-mono text-xs leading-relaxed text-[color:var(--tx)]">
                   {text}
-                  {truncated ? '\n\n…truncated — download to see the rest.' : ''}
+                  {truncated ? `\n\n${t('previewTruncated')}` : ''}
                 </pre>
               )}
               token={token}
@@ -259,7 +261,7 @@ export const FileNodeViewer = ({
             // "not ready yet" (both read back as a null url), so this can't
             // offer a Retry without conflating a real failure with a normal
             // in-flight load — see the knowledge content-kit migration report.
-            <p className="py-12 text-center text-sm text-[color:var(--tx3)]">Loading preview…</p>
+            <p className="py-12 text-center text-sm text-[color:var(--tx3)]">{t('loadingPreview')}</p>
           ) : (
             <EmptyState
               action={
@@ -268,11 +270,11 @@ export const FileNodeViewer = ({
                   onClick={() => downloadPath && void downloadAuthedPath(downloadPath, page.title, token)}
                   type="button"
                 >
-                  Download to view
+                  {t('downloadToView')}
                 </button>
               }
             >
-              No inline preview for this file type.
+              {t('noInlinePreview')}
             </EmptyState>
           )}
         </div>

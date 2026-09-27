@@ -29,6 +29,15 @@ through Turbo `--only`. The split replaced one runner that held every suite
 and took 25-31 minutes. Tests stay uncached. No build runs while tests import
 its output.
 
+On a branch, `scripts/ci-scope.mjs` checks the changed paths before installing
+dependencies. API legs run for `api/`, `worker/` (an API dependency), and shared
+`packages/`. Worker legs run for `worker/`, `executor/`, `api/prisma/`, and shared
+packages. The other-packages leg runs for its own source trees and Prisma schema
+changes. Every leg still reports a successful explicit skip when it has no
+relevant inputs, so the required `Test` check remains present. Root-level
+workflow and build inputs force all legs. Main still runs the full suite for
+the production verification gate.
+
 Without `CI_TEST_GROUP`, `node scripts/ci-tests.mjs` is the one-runner path:
 it requires both `DATABASE_URL` and `WORKER_TEST_DATABASE_URL`, with distinct
 database names, finishes the graph's prerequisite builds, then runs worker, API

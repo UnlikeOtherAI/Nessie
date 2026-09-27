@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import type { DeepWaterBriefView } from '@nessie/schemas'
 import { useIsOwner } from '../../../facades/auth/hooks'
@@ -55,6 +56,7 @@ export const BriefWorkspace = ({
   onStartAgain: StartAgain
   shownIn: ResearchShownIn
 }) => {
+  const { t } = useTranslation('deepWater')
   const queryClient = useQueryClient()
   const scope = useDeepWaterViewerScope()
   const reply = useReplyToResearchBrief(brief.id)
@@ -182,10 +184,10 @@ export const BriefWorkspace = ({
     setEdits((current) => withSettingEdit(brief, current, key, value))
 
   const startBlockedReason = (): string | null => {
-    if (replying) return `You can start once ${brief.planner.displayName} has replied.`
-    if (!brief.viewer.canStart) return 'Wait for your last change to go through.'
-    if (brief.revision === null) return `You can start once ${brief.planner.displayName} has answered.`
-    if (pillarCountForStart(brief, edits) === 0) return 'Add at least one pillar.'
+    if (replying) return t('workspace.startAfterReply', { planner: brief.planner.displayName })
+    if (!brief.viewer.canStart) return t('workspace.waitForChange')
+    if (brief.revision === null) return t('workspace.startAfterAnswer', { planner: brief.planner.displayName })
+    if (pillarCountForStart(brief, edits) === 0) return t('brief.addPillar')
     return edits.pillars ? pillarsProblem(edits.pillars) : null
   }
 
@@ -195,16 +197,14 @@ export const BriefWorkspace = ({
       {changed.length > 0 ? (
         <Notice size="sm" tone="info">
           <span>
-            While you were editing, DeepWater changed {changed.join(', ')}. Your changes are kept on top —
-            check them before you send.
+            {t('workspace.changedWhileEditing', { changed: changed.join(', ') })}
           </span>{' '}
-          <button className="underline" onClick={dismissChanged} type="button">OK</button>
+          <button className="underline" onClick={dismissChanged} type="button">{t('common.ok')}</button>
         </Notice>
       ) : null}
       {drafting && brief.origin.kind === 'agent' ? (
         <p className="text-sm text-[color:var(--tx2)]">
-          An agent is agreeing this brief with DeepWater. It will ask in the conversation if it needs anything
-          from you.
+          {t('workspace.agentDrafting')}
         </p>
       ) : null}
       {!drafting ? (

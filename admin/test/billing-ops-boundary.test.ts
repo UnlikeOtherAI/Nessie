@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { assertTranslationCall } from './support/localization-assertions'
 
 const readSource = (relativePath: string): string =>
   readFileSync(fileURLToPath(new URL(relativePath, import.meta.url)), 'utf8')
@@ -82,8 +83,8 @@ test('local usage says what it is and never how it is built', () => {
     assert.doesNotMatch(source, /header: 'Cost'|label="Estimated Cost"|label="Total Tokens"/)
   }
   const usage = readSource('../src/components/features/usage/LocalUsageSection.tsx')
-  assert.match(usage, /header: 'Estimated cost'/)
-  assert.match(usage, /an estimated/)
+  assertTranslationCall(usage, 'operations', 'telemetry.estimatedCost', /Estimated cost/)
+  assertTranslationCall(usage, 'operations', 'telemetry.localUsage.totalDescription', /an estimated/)
 })
 
 test('integration product surfaces do not expose local usage summaries', () => {

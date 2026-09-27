@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import {
   useCallback,
   useEffect,
@@ -47,13 +48,14 @@ export const ThoughtProcessDialog = ({
   threadId,
   token,
 }: ThoughtProcessDialogProps) => {
+  const { t } = useTranslation('channels')
   const scrollRef = useRef<HTMLDivElement | null>(null)
   const [pinned, setPinned] = useState(true)
   const close = useCallback(() => onClose(), [onClose])
   const overlay = useOverlay({
     id: `thought-process-${entry.runId}`,
     kind: 'modal',
-    label: `Close ${agentName} thought process`,
+    label: `${t('child.thoughtProcess.closeThought')}: ${agentName}`,
     onClose: close,
     open: true,
   })
@@ -132,11 +134,11 @@ export const ThoughtProcessDialog = ({
                   <h2 className="truncate text-base font-semibold text-[var(--tx)]" id="thought-process-title">
                     {agentName}
                   </h2>
-                  <p className="text-xs text-[color:var(--tx3)]">Thought process</p>
+                  <p className="text-xs text-[color:var(--tx3)]">{t('child.thoughtProcess.thoughtTitle')}</p>
                 </div>
               </div>
               <button
-                aria-label="Close thought process"
+                aria-label={t('child.thoughtProcess.closeThought')}
                 className="flex h-8 w-8 shrink-0 items-center justify-center rounded text-[var(--tx3)] hover:bg-[var(--overlay)] hover:text-[var(--tx)]"
                 onClick={close}
                 type="button"
@@ -161,10 +163,10 @@ export const ThoughtProcessDialog = ({
             >
               {logQuery.data?.truncated ? (
                 <p className="mb-3 rounded-lg border border-dashed border-[color:var(--sep)] px-3 py-2 text-xs text-[color:var(--tx3)]">
-                  Earlier thinking was trimmed from this log.
+                  {t('child.thoughtProcess.truncated')}
                 </p>
               ) : null}
-              <ThoughtProcessBody blocks={blocks} onOpenScreenshot={openAttachment} token={token} />
+              <ThoughtProcessBody blocks={blocks} onOpenScreenshot={openAttachment} token={token} emptyLabel={t('child.thoughtProcess.noThought')} />
             </div>
 
             <footer className="flex flex-shrink-0 items-center gap-2 border-t border-[var(--sep)] px-5 py-3 text-xs text-[color:var(--tx3)]">
@@ -175,10 +177,10 @@ export const ThoughtProcessDialog = ({
                     <span />
                     <span />
                   </span>
-                  Still thinking — this updates live.
+                  {t('child.thoughtProcess.stillThinking')}
                 </>
               ) : (
-                <>Reply posted. This is the complete record for that run.</>
+                <>{t('child.thoughtProcess.replyPosted')}</>
               )}
             </footer>
           </div>
@@ -193,14 +195,16 @@ const ThoughtProcessBody = ({
   blocks,
   onOpenScreenshot,
   token,
+  emptyLabel,
 }: {
   blocks: ReturnType<typeof toThinkingBlocks>
   onOpenScreenshot: (attachment: ViewableAttachment) => void
   token: string | null
+  emptyLabel: string
 }): ReactNode => {
   if (blocks.length === 0) {
     return (
-      <p className="text-sm text-[color:var(--tx3)]">No thought process recorded yet.</p>
+      <p className="text-sm text-[color:var(--tx3)]">{emptyLabel}</p>
     )
   }
 

@@ -1,4 +1,5 @@
 import type { AgentTodoTemplateRecord } from '@nessie/schemas'
+import { useTranslation } from 'react-i18next'
 
 import { Pill } from '../../../primitives/Pill'
 import { ExpandableTable } from '../../../shared/ExpandableTable'
@@ -35,6 +36,7 @@ export const TodoTemplateCard = ({
   template,
   trigger,
 }: TodoTemplateCardProps) => {
+  const { t } = useTranslation('agents')
   const ownerAction = (action: () => void) => {
     if (isOwner) action()
     else onRefuseOwnerAction()
@@ -44,13 +46,13 @@ export const TodoTemplateCard = ({
     <article className="admin-card overflow-hidden">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-4 py-2.5">
         <h3 className="truncate text-sm font-semibold text-[color:var(--tx)]">{template.name}</h3>
-        <Pill size="sm" tone={templateStatusTone(template.status)}>{template.status}</Pill>
+        <Pill size="sm" tone={templateStatusTone(template.status)}>{t(`todos.templateStatus.${template.status}`)}</Pill>
         {template.authorType === 'agent' ? (
-          <Pill size="sm" tone="warning">proposed by the agent</Pill>
+          <Pill size="sm" tone="warning">{t('todos.templates.proposedByAgent')}</Pill>
         ) : null}
-        {proposal?.status === 'rejected' ? <Pill size="sm" tone="danger">rejected</Pill> : null}
+        {proposal?.status === 'rejected' ? <Pill size="sm" tone="danger">{t('todos.templates.rejected')}</Pill> : null}
         <span className="truncate text-xs text-[color:var(--tx3)]" title={template.description ?? ''}>
-          {template.steps.length} {template.steps.length === 1 ? 'step' : 'steps'}
+          {t('todos.templates.stepCount', { count: template.steps.length })}
           {template.description ? ` · ${template.description}` : ''}
         </span>
         <div className="ml-auto flex shrink-0 gap-2">
@@ -59,7 +61,7 @@ export const TodoTemplateCard = ({
             onClick={() => ownerAction(() => onEdit(template))}
             type="button"
           >
-            Edit
+            {t('todos.templates.edit')}
           </button>
           {template.status !== 'archived' ? (
             <button
@@ -67,7 +69,7 @@ export const TodoTemplateCard = ({
               onClick={() => ownerAction(() => onArchive(template))}
               type="button"
             >
-              Archive
+              {t('todos.templates.archive')}
             </button>
           ) : null}
           {/* Deliberately status, not a decision. An approval is answered on
@@ -75,12 +77,12 @@ export const TodoTemplateCard = ({
               same question offered in two places is two places to keep in
               step — the reason the approvals page went away. */}
           {proposal?.status === 'pending' ? (
-            <Pill size="sm" tone="warning">awaiting approval</Pill>
+            <Pill size="sm" tone="warning">{t('todos.templates.awaitingApproval')}</Pill>
           ) : null}
         </div>
       </div>
 
-      <ExpandableTable expandable={false} label={`Steps for ${template.name}`}>
+      <ExpandableTable expandable={false} label={t('todos.templates.stepsFor', { name: template.name })}>
         <table className="admin-table w-full border-collapse border-t border-[color:var(--sep)]">
           <tbody>
             {template.steps.map((step, index) => (

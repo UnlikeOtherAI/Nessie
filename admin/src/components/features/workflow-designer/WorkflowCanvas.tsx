@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import type {
   Dispatch,
   CSSProperties,
@@ -75,6 +76,7 @@ export const WorkflowCanvas = ({
   readOnly = false,
   style,
 }: WorkflowCanvasProps) => {
+  const { t } = useTranslation('workflows')
   return (
     <div
       ref={canvasRef}
@@ -148,11 +150,10 @@ export const WorkflowCanvas = ({
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-6">
           <div className="max-w-md rounded-2xl border border-dashed border-[var(--line)] bg-[var(--surface-inverse)] px-6 py-5 text-center shadow-[0_18px_40px_var(--scrim-weak)] backdrop-blur">
             <p className="text-[13px] font-semibold text-[var(--border-strong)]">
-              Select a trigger, tool, or agent to place it on the canvas.
+              {t('selectToPlace')}
             </p>
             <p className="mt-2 text-[11px] leading-5 text-[var(--muted)]">
-              Nodes drop into the middle of the workflow and can be dragged into
-              position. Connect them from right to left using the circular handles.
+              {t('canvasHelp')}
             </p>
           </div>
         </div>
@@ -161,6 +162,7 @@ export const WorkflowCanvas = ({
       {connectionLayouts.map((connectionLayout) =>
         !readOnly && hoveredConnectionId === connectionLayout.id ? (
           <button
+            aria-label={t('removeConnection')}
             key={connectionLayout.id}
             className="absolute z-40 flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border bg-[var(--surface-inverse)] shadow-[0_10px_24px_var(--scrim)] transition-transform hover:scale-105"
             data-connection-delete-id={connectionLayout.id}

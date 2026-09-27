@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import type { StandingPolicyMachineOption, TriggerMachineAccessView } from '@nessie/schemas'
+import i18n, { initializeLocalization } from '../src/i18n/i18n'
 
 import {
   machineAccessLimitsLine,
@@ -10,6 +11,9 @@ import {
   machineOptionRefusal,
   sharedCodingRoots,
 } from '../src/components/features/triggers/machine-access-presentation'
+
+await initializeLocalization()
+await i18n.changeLanguage('en-GB')
 
 // A ticket trigger's Machine access section and its setup form, in words
 // (docs/standards/ticket-work-machine-access.md → "What the screens show").
@@ -89,7 +93,7 @@ test('the setup form refuses a machine for what the chosen options cannot give i
 test('a ticket paused for its offline machine says since when (T5)', () => {
   const since = new Date()
   since.setHours(14, 32, 0, 0)
-  const clock = since.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  const clock = since.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
   const ticket = {
     machineLabel: 'Minis', offlineSince: since.toISOString(), position: null, projectId: POLICY.id,
     stateReason: 'machine_offline' as const, status: 'waiting_machine' as const, taskId: POLICY.id, title: 'NES-1 Fix it',

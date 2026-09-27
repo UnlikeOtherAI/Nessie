@@ -10,11 +10,12 @@ export type SaveBlockerInput = {
  * the agent is configured while Create sits dead. Return the one sentence that
  * names what the person still has to do, or `null` when nothing is missing.
  */
-export const saveBlockedReason = ({ action, hasModel, hasName }: SaveBlockerInput): string | null => {
-  const suffix = action === 'create' ? 'to create this agent.' : 'to save changes.'
-
-  if (!hasName && !hasModel) return `Add a name and pick a model ${suffix}`
-  if (!hasName) return `Add a name ${suffix}`
-  if (!hasModel) return `Pick a model ${suffix}`
+export const saveBlockedReason = (
+  { action, hasModel, hasName }: SaveBlockerInput,
+  t: (key: string) => string,
+): string | null => {
+  if (!hasName && !hasModel) return t(`designer.saveBlocked.${action}.nameAndModel`)
+  if (!hasName) return t(`designer.saveBlocked.${action}.name`)
+  if (!hasModel) return t(`designer.saveBlocked.${action}.model`)
   return null
 }

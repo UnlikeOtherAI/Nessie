@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { KNOWLEDGE_ICONS, KnowledgeGlyph } from '../knowledge-icons'
+import { useTranslation } from 'react-i18next'
 import type { TextQuoteAnchor } from '@nessie/schemas'
 import { useAuthSession } from '../../../../providers/AuthSessionProvider'
 import {
@@ -39,6 +40,7 @@ export const PageNotesLayer = ({
   body: string
   versionId: string | null
 }) => {
+  const { t } = useTranslation('knowledgeContent')
   const { me } = useAuthSession()
   const { data: notes = [] } = useKnowledgeAnnotations(pageId, 'note')
   const createNote = useCreateNote(pageId)
@@ -130,7 +132,7 @@ export const PageNotesLayer = ({
         // Non-focus-stealing affordance: the text selection stays intact (so it
         // can be copied) until the user explicitly chooses to add a note.
         <button
-          aria-label="Add note to selection"
+          aria-label={t('addNoteToSelection')}
           className="fixed z-50 flex items-center gap-1.5 rounded-md border border-[color:var(--sep)] bg-[color:var(--panel)] px-2.5 py-1.5 text-xs font-medium text-[color:var(--tx)] shadow-[0_8px_24px_var(--scrim-strong)] hover:bg-[color:var(--overlay-weak)]"
           onClick={() => setComposing(true)}
           ref={addNoteRef}
@@ -143,12 +145,12 @@ export const PageNotesLayer = ({
           type="button"
         >
           <KnowledgeGlyph className="h-3 w-3 text-[color:var(--accent)]" icon={KNOWLEDGE_ICONS.note} />
-          Add note
+          {t('addNote')}
         </button>
       ) : pending && composing ? (
         <>
           <button
-            aria-label="Dismiss note composer"
+            aria-label={t('dismissNoteComposer')}
             className="fixed inset-0 z-40 cursor-default"
             onClick={closeComposer}
             type="button"
@@ -179,8 +181,8 @@ export const PageNotesLayer = ({
                 closeComposer()
               }}
               pending={createNote.isPending}
-              placeholder="Write a note…"
-              submitLabel="Add note"
+              placeholder={t('writeNote')}
+              submitLabel={t('addNote')}
             />
           </aside>
         </>
@@ -188,14 +190,14 @@ export const PageNotesLayer = ({
         <aside className={RIGHT_CARD_CLASS}>
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[color:var(--tx3)]">
-              Note
+              {t('note')}
             </span>
             <button
               className="text-xs text-[color:var(--tx3)] hover:text-[var(--tx)]"
               onClick={() => setActiveNoteId(null)}
               type="button"
             >
-              Close
+              {t('close')}
             </button>
           </div>
           <CommentThread

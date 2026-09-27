@@ -1,4 +1,5 @@
 import type { AgentOwner } from '../../../lib/api-client'
+import { useTranslation } from 'react-i18next'
 import { memberDisplayName } from '../../../lib/member-display-name'
 import { UserAvatar } from '../../shared/UserAvatar'
 
@@ -32,22 +33,23 @@ export const AgentOwnerCell = ({
   systemManaged,
   token,
 }: AgentOwnerCellProps) => {
+  const { t } = useTranslation('agents')
   if (systemManaged) {
     return (
-      <span className="text-xs text-[color:var(--tx3)]">Provided by Nessie</span>
+      <span className="text-xs text-[color:var(--tx3)]">{t('ownership.providedByNessie')}</span>
     )
   }
 
   if (!owner) {
     return (
-      <span className="text-xs text-[color:var(--tx3)]">Managed by the team</span>
+      <span className="text-xs text-[color:var(--tx3)]">{t('overhaul.managedByTeam')}</span>
     )
   }
 
   // `AgentOwner` carries no address, so an owner who never told UOA a name
   // arrives with their e-mail *as* the display name — which is exactly the
   // value `memberDisplayName` humanises.
-  const name = memberDisplayName(owner.displayName) ?? 'Unnamed member'
+  const name = memberDisplayName(owner.displayName) ?? t('ownership.unnamedMember')
   const departed = owner.ownerState === 'deactivated'
 
   return (
@@ -71,7 +73,7 @@ export const AgentOwnerCell = ({
         </span>
         {departed ? (
           <span className="block truncate text-[10px] text-[color:var(--tx3)]">
-            No longer a member
+            {t('ownership.noLongerMember')}
           </span>
         ) : null}
       </span>

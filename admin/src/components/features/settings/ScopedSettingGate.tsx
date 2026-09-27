@@ -1,13 +1,9 @@
 import { useEffect, useRef, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import i18n from '../../../i18n/i18n'
 
 import type { ResolvedSetting, SettingScope } from '../../../facades/settings/hooks'
 import { Notice } from '../../primitives/Notice'
-
-const SCOPE_LABEL: Record<SettingScope, string> = {
-  organization: 'organisation',
-  team: 'team',
-  user: 'personal',
-}
 
 /**
  * A control somebody with more standing could use: still on screen, greyed
@@ -42,8 +38,11 @@ export const InertGate = ({ children, reason }: { children: ReactNode; reason: s
 export const scopedSettingLockReason = (setting: ResolvedSetting | undefined): string | null => {
   if (!setting || setting.canEdit) return null
   return setting.lockedAtScope
-    ? `This has been set at the ${SCOPE_LABEL[setting.lockedAtScope]} level and cannot be changed here.`
-    : 'This cannot be changed here.'
+    ? i18n.t('settingsGate.lockedAtScope', {
+      ns: 'settings',
+      scope: i18n.t(`settingsGate.scopes.${setting.lockedAtScope}`, { ns: 'settings' }),
+    })
+    : i18n.t('settingsGate.locked', { ns: 'settings' })
 }
 
 /**
@@ -60,7 +59,10 @@ export const ScopedSettingGate = ({
 }: {
   children: ReactNode
   setting: ResolvedSetting | undefined
-}) => <InertGate reason={scopedSettingLockReason(setting)}>{children}</InertGate>
+}) => {
+  useTranslation('settings')
+  return <InertGate reason={scopedSettingLockReason(setting)}>{children}</InertGate>
+}
 
 /**
  * The switch an editable level uses to stop the levels below it overriding.
@@ -77,9 +79,10 @@ export const ScopedSettingLock = ({
   locked: boolean
   scope: SettingScope
 }) => {
+  const { t } = useTranslation('settings')
   if (scope === 'user') return null
-  const below = scope === 'organization' ? 'Teams and people' : 'People'
-  const scopeName = scope === 'organization' ? 'this organisation' : 'this team'
+  const below = scope === 'organization' ? t('settingsGate.teamsAndPeople') : t('settingsGate.people')
+  const scopeName = scope === 'organization' ? t('settingsGate.thisOrganisation') : t('settingsGate.thisTeam')
   return (
     <label className="flex items-start gap-2 text-sm text-[color:var(--tx2)]">
       <input
@@ -90,10 +93,9 @@ export const ScopedSettingLock = ({
         type="checkbox"
       />
       <span>
-        Prevent overrides below {scopeName}.{' '}
+        {t('settingsGate.preventOverridesBelow', { scope: scopeName })}{' '}
         <span className="text-[color:var(--tx3)]">
-          {below} below cannot choose their own; the control is greyed out for them with an
-          explanation.
+          {t('settingsGate.cannotOverride', { below })}
         </span>
       </span>
     </label>

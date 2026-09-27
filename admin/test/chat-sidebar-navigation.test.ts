@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { catalogText } from './support/localization-assertions.js'
 
 const readSource = (relativePath: string): string =>
   readFileSync(fileURLToPath(new URL(relativePath, import.meta.url)), 'utf8').replaceAll('\r\n', '\n')
@@ -9,7 +10,8 @@ const readSource = (relativePath: string): string =>
 test('the direct-messages plus opens the recipient-addressed conversation composer', () => {
   const source = readSource('../src/layouts/admin-shell/SidebarDmSection.tsx')
 
-  assert.match(source, /aria-label="Start new chat"/)
+  assert.match(source, /aria-label=\{t\('sidebar\.startNewChat'\)\}/)
+  assert.equal(catalogText('shell', 'sidebar.startNewChat'), 'Start new chat')
   assert.match(source, /onClick=\{onStartNewConversation\}/)
   assert.doesNotMatch(source, /onNavigateSettings/)
   assert.doesNotMatch(source, /Invite people/)
@@ -36,7 +38,8 @@ test('chat navigation does not duplicate the Agents activity section', () => {
 test('the organisation-wide channel section names its shared scope', () => {
   const source = readSource('../src/layouts/admin-shell/SidebarChannelsSection.tsx')
 
-  assert.match(source, /title="Shared channels"/)
+  assert.match(source, /title=\{t\('sidebar\.sharedChannels'\)\}/)
+  assert.equal(catalogText('shell', 'sidebar.sharedChannels'), 'Shared channels')
 })
 
 test('section titles truncate instead of wrapping in a narrow Channels sidebar', () => {
@@ -145,11 +148,11 @@ test('the Channels project menu uses the 1d icon-row treatment without adding ac
 
   assert.match(menu, /<AddChannelIcon \/>/)
   assert.match(menu, /<ProjectSettingsIcon \/>/)
-  assert.match(menu, /aria-label="Add new channel within project"/)
-  assert.match(menu, />Add channel to project</)
+  assert.match(menu, /aria-label=\{t\('projects\.addChannelLabel'\)\}/)
+  assert.match(menu, /t\('projects\.addChannel'\)/)
   // A project's name, picture and people are its Settings' — the row opens
   // them rather than an edit dialog of its own.
-  assert.match(menu, />Project settings</)
+  assert.match(menu, /t\('overhaul\.projectSettings', \{ ns: 'shell' \}\)/)
   assert.match(menu, /onOpenProjectSettings\(project\.id\)/)
   assert.doesNotMatch(menu, /Rename &amp; icon|Archive project|Delete project|Move channels/)
   assert.match(
@@ -234,7 +237,8 @@ test('the new-message surface excludes the sender and keeps recipients available
 
   // Step 9: the flow's own 58px bar became the one `ScreenHeader`. Close is
   // a measured action on the split layout; the phone gets the flow's Back.
-  assert.match(source, /label: 'Close new message'/)
+  assert.match(source, /label: t\('compose\.close'\)/)
+  assert.equal(catalogText('channels', 'compose.close'), 'Close new message')
   assert.match(source, /flowOwnsBack/)
   // The address bar itself is now `components/shared/RecipientBar.tsx`, shared
   // with the board watchers editor. What it must keep doing is asserted there;
@@ -252,7 +256,8 @@ test('the new-message surface excludes the sender and keeps recipients available
   assert.match(source, /open: !phoneLayout,/)
   assert.match(source, /fixed inset-0 bg-\[color:var\(--main\)\]/)
   // One address book: people and agents together, no People/Agents switch.
-  assert.match(source, /placeholder="Search people or agents"/)
+  assert.match(source, /placeholder=\{t\('compose\.searchRecipients'\)\}/)
+  assert.match(catalogText('channels', 'compose.searchRecipients'), /Search people or agents/)
   assert.match(source, /agents=\{agents\}/)
   assert.match(source, /users=\{users\}/)
   assert.doesNotMatch(source, /role="tablist"|role="tabpanel"|useTabParam/)
