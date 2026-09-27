@@ -2,11 +2,13 @@ import type { InvocationRecord } from '@nessie/runtime'
 import { parseAgentId, parseRunId, type RunExecuteJobPayload } from '@nessie/schemas'
 import type { AgenticLoopInput } from '../agentic-loop-types.js'
 import { runContextCompaction } from '../context-compaction.js'
+import { reviewFollowUp } from '../follow-up-review.js'
 import { summarizeToolInput } from '../tool-util.js'
 import { persistCurrentRunBasis, runReplyIsRestricted } from './agent-message.js'
 import type { CrashCheckpointWriter } from './crash-checkpoint.js'
 import { setAgentStatus } from './lifecycle.js'
 import { publishAgentStatus } from './realtime.js'
+import { replyDestination } from './reply-delivery.js'
 import type { RunInference } from './run-inference.js'
 import { buildScopes } from './scopes.js'
 import type { ThinkingRecorder } from './thinking-recorder.js'
@@ -25,9 +27,19 @@ export const createRunLoopLifecycle = (
     normalizeToolName: (name: string) => string
     thinkingRecorder: ThinkingRecorder
   },
-): Pick<AgenticLoopInput, 'checkCancelled' | 'compactContext' | 'callbacks'> => {
+): Pick<AgenticLoopInput, 'checkCancelled' | 'compactContext' | 'callbacks' | 'reviewCompletion'> => {
   const { normalizeToolName } = input
+  let continuationPending = false
   return {
+    reviewCompletion: async (messages, outputText, options) => {
+      await input.thinkingRecorder.appendStatus('checking_completion')
+      const review = await reviewFollowUp(
+        input.inference.runUtility, messages, outputText, input.invocationSink, input.inference.decide,
+        { ...options, replyPlacement: replyDestination(context.replyRootMessageId) },
+      )
+      continuationPending = review.needsFollowUp
+      return review
+    },
     // Cooperative-cancel probe: a cheap status read the loop consults between
     // iterations and after each tool-call batch. `POST /api/runs/:id/cancel`
     // stamps `cancelRequestedAt`; the loop then exits and run-job terminalizes
@@ -56,6 +68,12 @@ export const createRunLoopLifecycle = (
       }),
     callbacks: {
       onIterationStart: async (iteration) => {
+        // A rejected draft may still terminate at a budget, cancellation or
+        // follow-up limit. Announce continuation only when work actually resumes.
+        if (continuationPending) {
+          continuationPending = false
+          await input.thinkingRecorder.appendStatus('continuing')
+        }
         await deps.realtimeTransport.publishWs(buildScopes(context), {
           data: {
             agentId: parseAgentId(context.agent.id),

@@ -28,10 +28,13 @@ runDatabaseTest('failure and cancellation remove working reactions over the live
     assert.equal(await harness.prisma.messageReaction.count({
       where: { messageId: reply.triggerMessageId!, agentId: room.agentId, emoji: '👀' },
     }), 0)
-    const status = await harness.prisma.runThinkingChunk.findMany({ where: { runId: reply.runId, kind: 'status' } })
+    const status = await harness.prisma.runThinkingChunk.findMany({
+      where: { runId: reply.runId, kind: 'status' }, orderBy: { id: 'asc' },
+    })
     if (outcome === 'failed') {
-      assert.ok(status.some((entry) => entry.content === 'checking_completion'))
-      assert.ok(status.some((entry) => entry.content === 'continuing'))
+      assert.deepEqual(status.map((entry) => entry.content), [
+        'checking_completion', 'continuing', 'checking_completion', 'continuing', 'checking_completion',
+      ])
     }
   }
 })
