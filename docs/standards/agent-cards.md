@@ -257,9 +257,9 @@ this standard, not an exception to it.
     fresh verification where the change needs it. Pinned by
     `api/test/agent-card-executor-review.test.ts`,
     `api/test/executor-workspace-promotion-confirm.test.ts` (a promotion
-    confirmed through its route, with fresh verification),
-    `worker/test/db/executor-review-card.test.ts` and the executor-agents
-    fixture suite, which closes the review and presses again.
+    confirmed through its route, with fresh verification) and
+    `worker/test/db/executor-review-card.test.ts`. No browser suite presses a
+    card again after its review is closed.
   - **A standing policy's card is the one composite review.**
     `executor_standing_policy_prepare`
     (`worker/src/run/pa-tools/provisioning-standing-policy.ts`) posts a

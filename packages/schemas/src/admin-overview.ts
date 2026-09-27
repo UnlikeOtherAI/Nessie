@@ -13,10 +13,13 @@ export type AdminOverviewItem =
   | { count: number; kind: 'schedules_stopped'; needsSignIn: number; triggerId?: string }
   /** Tickets an agent's standing machine access is holding because its computers are offline. */
   | { kind: 'work_waiting_for_computer'; tickets: number; triggerId: string; triggerName: string }
-  /** A team's shared mailboxes whose sign-in stopped working. */
-  | { count: number; kind: 'shared_mailboxes_signed_out'; teamId: string }
-  /** The company's cloud browser account needs attention. */
-  | { kind: 'company_cloud_browser_needs_attention' }
+  /**
+   * Accounts the company holds whose status is Needs attention, counted from
+   * the accounts read model: one team's shared accounts (with `teamId`), or
+   * the organisation's own (without) — the rows Company connections lists at
+   * that scope.
+   */
+  | { count: number; kind: 'accounts_need_attention'; teamId?: string }
   /** Automatic team access rules whose grant needs re-authorising; one names itself. */
   | { count: number; kind: 'automatic_access_needs_reauthorization'; ruleId?: string }
   /**

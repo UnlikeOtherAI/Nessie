@@ -40,14 +40,23 @@ test('one stopped schedule opens itself; several open the list, narrowed when th
   assert.equal(mixed.detail, '1 of them needs somebody to sign in again.')
 })
 
-test('held work opens its trigger’s machine access; mailboxes open their team’s connections', () => {
+test('held work opens its trigger’s machine access', () => {
   const waiting = row({ kind: 'work_waiting_for_computer', tickets: 2, triggerId: 't 1', triggerName: 'Build board' })
   assert.equal(waiting.title, 'Build board: 2 tickets are waiting for a computer')
   assert.equal(waiting.href, '/admin/automations/triggers/t%201#machine-access')
-  const mailboxes = row({ count: 1, kind: 'shared_mailboxes_signed_out', teamId: DESIGN })
-  assert.equal(mailboxes.title, 'Design: 1 shared mailbox needs signing in again')
-  assert.equal(mailboxes.href, `/admin/connections?scope=team:${DESIGN}`)
-  assert.equal(row({ kind: 'company_cloud_browser_needs_attention' }).href, '/admin/connections')
+})
+
+test('accounts needing attention open Company connections at the scope that holds them', () => {
+  const team = row({ count: 2, kind: 'accounts_need_attention', teamId: DESIGN })
+  assert.equal(team.title, 'Design: 2 accounts need attention')
+  assert.equal(team.detail, 'Agents can’t use them until they work again. Company connections says what each one needs.')
+  assert.equal(team.href, `/admin/connections?scope=team:${DESIGN}`)
+  const company = row({ count: 1, kind: 'accounts_need_attention' })
+  assert.equal(company.title, '1 company account needs attention')
+  assert.equal(company.detail, 'Agents can’t use it until it works again. Company connections says what it needs.')
+  assert.equal(company.href, '/admin/connections')
+  // One row per scope, so a team's and the organisation's never share a key.
+  assert.notEqual(team.id, company.id)
 })
 
 test('a rule to re-authorise opens itself on People’s automatic access tab', () => {

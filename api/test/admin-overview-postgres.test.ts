@@ -12,13 +12,15 @@ import {
 } from '@nessie/schemas'
 
 import { registerAdminOverviewRoutes } from '../src/routes/admin-overview.js'
+import { listAccounts } from '../src/services/accounts/account-reads.js'
 
 /**
  * Admin › Overview on an install with no sign-in provider, against a real
- * database: each count is the set the page it opens shows — a team's shared
- * mailboxes that need a new sign-in, the company cloud browser needing
- * attention, the models the organisation or one team turned off that agents
- * still run on — and each is counted for the people that page answers to.
+ * database: each count is the set the page it opens shows — the accounts a
+ * team or the organisation holds that need attention (a team's shared
+ * mailboxes and its cloud browser account alike), the models the
+ * organisation or one team turned off that agents still run on — and each is
+ * counted for the people that page answers to.
  */
 
 const suite = 'd9f3'
@@ -107,14 +109,21 @@ const seed = async (prisma: PrismaClient) => {
       mailbox(`personal-${suite}`, { ownerUserId: memberId, status: 'needs_reauthorization' }),
     ],
   })
-  await prisma.cloudBrowserConnection.create({
-    data: {
-      apiKeyRef: `secret_browserbase_${suite}`,
-      createdByUserId: ownerId,
-      organizationId: orgId,
-      scope: 'organization',
-      status: 'needs_attention',
-    },
+  const browser = (label: string, fields: Record<string, unknown>) => ({
+    apiKeyRef: `secret_browserbase_${label}_${suite}`,
+    createdByUserId: ownerId,
+    organizationId: orgId,
+    ...fields,
+  })
+  await prisma.cloudBrowserConnection.createMany({
+    data: [
+      browser('company', { scope: 'organization', status: 'needs_attention' }),
+      // A team's own account is the company's too: Sales' needs a new key.
+      browser('sales', { healthReason: 'auth_failed', scope: 'team', status: 'needs_attention', teamId: salesId }),
+      browser('design', { scope: 'team', status: 'active', teamId: designId }),
+      // A person's own account is theirs to fix, never an administrator's item.
+      browser('personal', { scope: 'user', status: 'needs_attention', userId: memberId }),
+    ],
   })
   await prisma.inferenceProvider.create({
     data: {
@@ -167,7 +176,7 @@ type Answer = { body: { data: AdminOverviewResponse; error?: { code: string } };
 
 const withApp = async (
   actor: AuthorizedActionContext,
-  run: (inject: () => Promise<Answer>) => Promise<void>,
+  run: (inject: () => Promise<Answer>, prisma: PrismaClient) => Promise<void>,
 ) => {
   const prisma = new PrismaClient()
   const app = Fastify({ logger: false })
@@ -182,7 +191,7 @@ const withApp = async (
     await run(async () => {
       const res = await app.inject({ method: 'GET', url: '/api/admin/overview' })
       return { body: res.json() as { data: AdminOverviewResponse }, status: res.statusCode }
-    })
+    }, prisma)
   } finally {
     await app.close()
     await cleanup(prisma)
@@ -196,11 +205,32 @@ dbTest('the owner is told everything that needs deciding, counted as the pages c
     assert.equal(status, 200)
     assert.deepEqual(body.data.unavailable, [])
     assert.deepEqual(body.data.items, [
-      { count: 2, kind: 'shared_mailboxes_signed_out', teamId: designId },
-      { kind: 'company_cloud_browser_needs_attention' },
+      { count: 2, kind: 'accounts_need_attention', teamId: designId },
+      // Sales' only account needing attention is its cloud browser account.
+      { count: 1, kind: 'accounts_need_attention', teamId: salesId },
+      { count: 1, kind: 'accounts_need_attention' },
       { agents: 2, kind: 'models_disabled_in_use', models: 1 },
       { agents: 1, kind: 'models_disabled_in_use', models: 1, teamId: salesId },
     ])
+  })
+})
+
+dbTest('each account count is what Company connections lists as needing attention at that scope', async () => {
+  await withApp(actorFor(ownerId, 'owner'), async (inject, prisma) => {
+    const { body } = await inject()
+    const viewer = { isManager: true, isOwner: true, organizationId: orgId, userId: ownerId }
+    const scopes = [
+      { key: designId, scope: { kind: 'team', teamId: designId } },
+      { key: salesId, scope: { kind: 'team', teamId: salesId } },
+      { key: 'organisation', scope: { kind: 'organisation' } },
+    ] as const
+    for (const { key, scope } of scopes) {
+      const listed = (await listAccounts(prisma, viewer, scope))
+        .filter((account) => account.status.word === 'needs_attention').length
+      const item = body.data.items.find((candidate) => candidate.kind === 'accounts_need_attention'
+        && (candidate.teamId ?? 'organisation') === key)
+      assert.equal(item && 'count' in item ? item.count : 0, listed, `${key}: the Overview and Company connections agree`)
+    }
   })
 })
 
@@ -209,8 +239,9 @@ dbTest('an admin is told what an admin can act on; the organisation’s models a
     const { body, status } = await inject()
     assert.equal(status, 200)
     assert.deepEqual(body.data.items.map((item) => item.kind), [
-      'shared_mailboxes_signed_out',
-      'company_cloud_browser_needs_attention',
+      'accounts_need_attention',
+      'accounts_need_attention',
+      'accounts_need_attention',
       'models_disabled_in_use',
     ])
     // The one models item an admin sees is a team's, which AI models answers them at.

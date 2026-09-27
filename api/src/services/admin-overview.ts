@@ -8,9 +8,8 @@ import type {
 
 import {
   automaticAccessNeedingReauthorization,
-  companyCloudBrowserNeedsAttention,
+  companyAccountsNeedingAttention,
   organisationModelsDisabledInUse,
-  signedOutSharedMailboxes,
   stoppedSchedules,
   teamModelsDisabledInUse,
   workWaitingForComputers,
@@ -34,8 +33,8 @@ import {
  *   re-authorise — the sign-in provider's administration standing, as People;
  * - schedules that stopped, and work waiting for an offline computer with
  *   standing access — the owner, as the trigger list;
- * - shared mailboxes signed out and the company cloud browser needing
- *   attention — an owner or admin, as Company connections;
+ * - accounts the company holds that need attention, per team and the
+ *   organisation's own — an owner or admin, as Company connections;
  * - models turned off but still in use — the organisation's for its owner, a
  *   team's for any owner or admin, as AI models at each scope.
  */
@@ -131,9 +130,12 @@ export const readAdminOverview = async (
   }
 
   if (viewer.isAdmin) {
-    items.push(...await signedOutSharedMailboxes(prisma, organizationId))
-    const browser = await companyCloudBrowserNeedsAttention(prisma, organizationId)
-    if (browser) items.push(browser)
+    items.push(...await companyAccountsNeedingAttention(prisma, {
+      isManager: viewer.isAdmin,
+      isOwner: viewer.isOwner,
+      organizationId,
+      userId: viewer.userId,
+    }))
     if (viewer.isOwner) {
       const organisationModels = await organisationModelsDisabledInUse(prisma, organizationId)
       if (organisationModels) items.push(organisationModels)

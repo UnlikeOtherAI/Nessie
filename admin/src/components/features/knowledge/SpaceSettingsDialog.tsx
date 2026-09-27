@@ -64,7 +64,7 @@ export const SpaceSettingsDialog = ({
   const usersQuery = useUsers(open && canManageAccess && !isUoaSession)
   const teamMembersQuery = useTeamMembers(open && canManageAccess && isUoaSession)
   const userOptions: KnowledgeMemberOption[] = isUoaSession
-    ? (teamMembersQuery.data?.members ?? []).flatMap((member) => member.userId
+    ? (teamMembersQuery.data ?? []).flatMap((member) => member.userId
         ? [{
             label: member.displayName ?? member.email ?? 'Team member',
             id: member.userId,

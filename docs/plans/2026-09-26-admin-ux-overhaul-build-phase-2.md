@@ -235,3 +235,26 @@ Six retired-screen or vendor-name fixes, plus one flagged mid-task; copy only.
   who is a plain member locks for everyone through the API. The hero still disables Connect on a
   locked app for owners and admins, who are exempt (phase 2's `appCardAction`). A lock on an entry
   the store does not list still gates installs but, having no page, is not listed.
+
+## Closing follow-up: code loose ends
+
+Branch `feat/admin-overhaul-followup-code`, after phases 2 to 6 landed.
+
+- **Overview** counts `listCompanyAccounts` (every team's and the
+  organisation's accounts, beside `listAccounts`) by status word: one
+  `accounts_need_attention` item per scope, so a team's cloud browser counts.
+- **`DataTable`** sizes a fixed table's Open column (4rem); `AccountsList`
+  drops its breakpoint width.
+- **Knowledge sharing** lists the team on a sign-in-provider session:
+  `useTeamMembers` reads the route's `{ items, permissions }`; the unused
+  `TeamMembersResponse` and `TeamInvitationsResponse` are gone, and the
+  access readout's Open project members opens Settings › People.
+- **Security** on a phone: Export and Verify integrity are compact.
+- **Removed** `ExecutorAgentsPanel`, its dialog, hooks, suite and flags.
+- **Suites:** tabbar-full, browser-cloud, agent-documents-disclosure,
+  connected-mail (Windows start, News) and `phone-gesture-*` (the bar's Back
+  once published).
+- **Left:** the header overflow engine budgets a fixed 152px lane against the
+  whole header width, so other phone headers still squeeze their title
+  (Connected accounts, "Connecte…" at 390px); no browser suite presses an
+  executor review card again after its review closes.

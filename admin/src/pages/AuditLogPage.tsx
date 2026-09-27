@@ -24,6 +24,7 @@ import type { SettingsTabHostProps } from '../components/shared/SettingsPanel'
 import { OwnerGate } from '../components/shared/OwnerGate'
 import { downloadAuditExport, useAuditLog, useAuditVerification } from '../facades/audit/hooks'
 import { useIsOwner } from '../facades/auth/hooks'
+import { useNavigationLayout } from '../navigation/mobile-shell'
 import { useTabParam } from '../navigation/useTabParam'
 import { useAuthSession } from '../providers/AuthSessionProvider'
 
@@ -51,6 +52,10 @@ export const AuditLogPage = ({ host }: { host?: SettingsTabHostProps }) => {
   const verification = useAuditVerification(verifyRequested)
   const [exporting, setExporting] = useState(false)
   const [exportError, setExportError] = useState<string | null>(null)
+  // On a phone the two actions are their icons, so the section and the title
+  // keep their width beside them; each keeps its name for a screen reader and
+  // its tooltip, and a wide layout shows the words.
+  const compactActions = useNavigationLayout() === 'single'
 
   // Every filter is a replace that carries the entry's state, like a tab: a
   // narrower trail is what this screen shows, not somewhere new to go Back from.
@@ -81,6 +86,7 @@ export const AuditLogPage = ({ host }: { host?: SettingsTabHostProps }) => {
       <ScreenHeader
         actions={isOwner ? [
           {
+            compact: compactActions,
             disabled: verification.isFetching,
             icon: faShieldHalved,
             id: 'verify-audit',
@@ -89,6 +95,7 @@ export const AuditLogPage = ({ host }: { host?: SettingsTabHostProps }) => {
             priority: 2,
           },
           {
+            compact: compactActions,
             disabled: exporting,
             icon: faDownload,
             id: 'export-audit',
