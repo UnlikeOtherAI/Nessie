@@ -1,30 +1,50 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import type { AppLockScope, LockedAppListResponse } from '@nessie/schemas'
 
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { APPS_QUERY_KEY } from './hooks'
+import { appKeys } from './keys'
 
 /**
  * Lock or unlock an app for member self-service — the catalogue's
- * `POST /api/mcp/catalog/:id/lock|unlock`, which had no control until the app
- * page's Manage tab. A lock stops new connections by members; accounts that
- * already exist keep working. The app's `id` is its catalogue entry's.
+ * `POST /api/mcp/catalog/:id/lock|unlock`. A lock stops new connections by
+ * members; accounts that already exist keep working. The app's `id` is its
+ * catalogue entry's.
  *
- * The server decides who may (`canLockCatalogEntry`), and the page offers the
- * control only where `AppDetailRecord.canLock` says so; everything the lock
- * changes is an app read, so the whole family refreshes.
+ * `scope` names which lock: `organization` locks the app for the viewer's
+ * organisation alone, `instance` for every organisation on this Nessie. The
+ * server decides who may set which (`catalogLockScopes`), and a surface offers
+ * only the scopes the record's `lockScopes` names; everything a lock changes
+ * is an app read, so the whole family refreshes.
  */
 export const useSetAppLocked = () => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (input: { appId: string; locked: boolean }) =>
+    mutationFn: (input: { appId: string; locked: boolean; scope: AppLockScope }) =>
       apiClient.post<unknown>(
         `/api/mcp/catalog/${encodeURIComponent(input.appId)}/${input.locked ? 'lock' : 'unlock'}`,
-        {},
+        { scope: input.scope },
       ),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: APPS_QUERY_KEY })
     },
+  })
+}
+
+/**
+ * Every app locked for the viewer's organisation, whole — by the instance
+ * administrator or by the organisation itself — with which locks hold each
+ * and which of those the viewer may lift. Company connections' Locked apps;
+ * the read answers that page's audience (owners and admins) only.
+ */
+export const useLockedApps = (enabled = true) => {
+  const apiClient = useApiClient()
+
+  return useQuery<LockedAppListResponse>({
+    enabled,
+    queryKey: appKeys.locked,
+    queryFn: () => apiClient.get<LockedAppListResponse>('/api/apps?locked=true'),
   })
 }

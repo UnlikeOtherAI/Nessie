@@ -4,7 +4,9 @@ import {
   discoverMcpEndpoint,
   listInstancesVisibleToUser,
   isManagedIntegrationInstance,
+  loadCatalogLocks,
   searchMcpLibrary,
+  type CatalogLock,
   type McpInstanceRow,
   type McpLibraryEntry,
 } from '@nessie/mcp-manage'
@@ -42,6 +44,19 @@ const formatLibraryEntry = (entry: McpLibraryEntry): string =>
   ]
     .filter((line): line is string => line !== null)
     .join('\n')
+
+/**
+ * Who locked it, in the words the refusal at install will use: the instance
+ * administrator's lock reaches every organisation, the organisation's own
+ * reaches only it. The instance lock is named when both hold.
+ */
+const lockedLine = (locks: readonly CatalogLock[]): string | null => {
+  const [inForce] = locks
+  if (!inForce) return null
+  return inForce.scope === 'instance'
+    ? '  LOCKED for every organisation on this Nessie — members cannot install this'
+    : "  LOCKED by your organisation's admins — members cannot install this"
+}
 
 const discoveredToolCount = (instance: McpInstanceRow): number =>
   Array.isArray(instance.discoveredTools) ? instance.discoveredTools.length : 0
@@ -132,20 +147,24 @@ export const runConnectorLibrarySearchTool = async (
     },
     select: {
       id: true,
+      organizationId: true,
       name: true,
       label: true,
       description: true,
       authMethod: true,
       locked: true,
+      lockedAt: true,
+      lockedBy: true,
     },
     take: 10,
   })
+  // Locked for this organisation: the entry's flag or the organisation's own lock.
+  const locks = await loadCatalogLocks(context.prisma, ctx.organizationId, catalogHits)
   const catalogLines = catalogHits.map((entry) =>
     [
       `- ${entry.label} (${entry.name}) [org catalog] catalogEntryId=${entry.id}`,
-      entry.locked
-        ? "  LOCKED by your organisation's admins — members cannot install this"
-        : `  ${describeAuth(entry.authMethod, null)} | install with connector_install`,
+      lockedLine(locks.get(entry.id) ?? [])
+        ?? `  ${describeAuth(entry.authMethod, null)} | install with connector_install`,
     ].join('\n'),
   )
 
