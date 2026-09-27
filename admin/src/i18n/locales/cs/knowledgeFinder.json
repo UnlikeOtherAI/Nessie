@@ -314,5 +314,13 @@
   "directPeopleCount_one": "{{count}} osoba",
   "directPeopleCount_other": "{{count}} lidí",
   "directAgentsCount_one": "{{count}} agent",
-  "directAgentsCount_other": "{{count}} agentů"
+  "directAgentsCount_other": "{{count}} agentů",
+  "documents": "Dokumenty",
+  "statusItems": "{{count}} položek",
+  "statusItems_one": "{{count}} položka",
+  "statusItems_few": "{{count}} položky",
+  "statusItems_other": "{{count}} položek",
+  "statusShowingMore": "Zobrazeno {{items}}; další položky jsou k dispozici",
+  "statusSelected": "Vybráno: {{count}}",
+  "statusMoreFolders": "další složky nejsou zobrazené"
 }

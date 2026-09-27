@@ -314,5 +314,13 @@
   "directPeopleCount_one": "{{count}} persona",
   "directPeopleCount_other": "{{count}} personas",
   "directAgentsCount_one": "{{count}} agente",
-  "directAgentsCount_other": "{{count}} agentes"
+  "directAgentsCount_other": "{{count}} agentes",
+  "documents": "Documentos",
+  "statusItems": "{{count}} elementos",
+  "statusItems_one": "{{count}} elemento",
+  "statusItems_few": "{{count}} elementos",
+  "statusItems_other": "{{count}} elementos",
+  "statusShowingMore": "Se muestran {{items}}; hay más",
+  "statusSelected": "{{count}} seleccionados",
+  "statusMoreFolders": "hay más carpetas sin mostrar"
 }

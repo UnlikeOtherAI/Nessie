@@ -190,5 +190,9 @@
   "deleteAttachmentNamed": "Supprimer {{filename}}",
   "viewAttachmentNamed": "Afficher {{filename}}",
   "previewAttachmentNamed": "Aperçu de {{filename}}",
-  "attachmentDeleteBody": "« {{filename}} » sera supprimé de cette page."
+  "attachmentDeleteBody": "« {{filename}} » sera supprimé de cette page.",
+  "project": "Projet",
+  "backToFolder": "Retour au dossier",
+  "backToParentPage": "Retour à la page parente",
+  "backToSpace": "Retour à l’espace"
 }

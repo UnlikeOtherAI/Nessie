@@ -97,17 +97,17 @@ export const KnowledgeWorkspace = ({
     ? () => browseTo(pagePath.slice(0, -1))
     : () => popTo(depth)
   const documentBackLabel = parentPage?.kind === 'folder'
-    ? 'Back to folder'
-    : depth > 0 ? 'Back to parent page' : 'Back to space'
+    ? t('backToFolder')
+    : depth > 0 ? t('backToParentPage') : t('backToSpace')
 
   const canWrite = selectedSpace?.canWrite ?? false
   const canManageAccess = selectedSpace?.canManageAccess ?? false
   const projectRootSelected = selectedSpace?.metadata?.projectDocuments === true
   const projectsQuery = useProjects(projectRootSelected)
   const projectRootName = projectRootSelected
-    ? projectsQuery.data?.find((project) => project.id === selectedSpace?.projectId)?.name ?? 'Project'
+    ? projectsQuery.data?.find((project) => project.id === selectedSpace?.projectId)?.name ?? t('project')
     : undefined
-  const spaceDisplayName = projectRootName ?? selectedSpace?.name ?? 'Documents'
+  const spaceDisplayName = projectRootName ?? selectedSpace?.name ?? t('documents')
   // A space administrator must retain the settings doorway after enabling
   // writeRestricted, even when that switch removes ordinary content writes.
   const canManage = (canWrite && (canManageSpace ?? true)) || canManageAccess
