@@ -24,7 +24,7 @@ type PairedAgentDetailProps = {
  * them having to decode a summary.
  */
 export const PairedAgentDetail = ({ credential }: PairedAgentDetailProps) => {
-  const { t } = useTranslation('settings')
+  const { i18n, t } = useTranslation('settings')
   const lifecycle = credentialLifecycle(credential)
 
   return (
@@ -75,12 +75,12 @@ export const PairedAgentDetail = ({ credential }: PairedAgentDetailProps) => {
               ...(credential.user
                 ? [{ label: t('pairedAgents.worksAsLabel'), value: credential.user.displayName }]
                 : [{ label: t('pairedAgents.worksAsLabel'), value: t('pairedAgents.you') }]),
-              { label: t('pairedAgents.pairedOn'), value: formatCredentialDate(credential.createdAt) },
+              { label: t('pairedAgents.pairedOn'), value: formatCredentialDate(credential.createdAt, i18n.language) },
               {
                 label: lifecycle === 'revoked' ? t('pairedAgents.revoked') : t('pairedAgents.expires'),
-                value: formatCredentialDate(credential.revokedAt ?? credential.expiresAt),
+                value: formatCredentialDate(credential.revokedAt ?? credential.expiresAt, i18n.language),
               },
-              { label: t('pairedAgents.lastUsed'), value: formatLastUsed(credential.lastUsedAt) },
+              { label: t('pairedAgents.lastUsed'), value: formatLastUsed(credential.lastUsedAt, i18n.language, t) },
             ]}
           />
         </div>

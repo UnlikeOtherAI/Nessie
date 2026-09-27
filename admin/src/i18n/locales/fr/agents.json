@@ -179,6 +179,24 @@
     "run": "Exécution {{runId}}"
   },
   "triggers": {
+    "groups": {
+      "time": {
+        "title": "Planifications",
+        "description": "Se lance à heure fixe, sans intervention."
+      },
+      "event": {
+        "title": "Événements",
+        "description": "Se lance lorsqu’un événement se produit dans l’équipe."
+      },
+      "webhook": {
+        "title": "Webhooks",
+        "description": "Se lance lorsqu’un système externe envoie une requête."
+      },
+      "manual": {
+        "title": "Manuel",
+        "description": "Se lance uniquement quand une personne le déclenche."
+      }
+    },
     "title": "Déclencheurs",
     "nextRun": "Prochaine exécution : {{time}}",
     "lastFired": "Dernier déclenchement : {{time}}",

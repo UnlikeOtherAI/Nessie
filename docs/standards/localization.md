@@ -77,6 +77,9 @@ labels. Dynamic user content, code, user-authored documents, provider output,
 protocols, logs, and system/developer prompts are data or instructions rather
 than application UI and remain untranslated. Do not translate stable machine
 identifiers, API values, or user-authored content.
+Map known API error codes to localized explanations and use a localized
+action-specific fallback for other failures; never display a raw exception or
+server error message as authored interface copy.
 When a panel displays text drawn from model context, give the displayed text
 its own catalog copy and keep decisions tied to stable identifiers rather than
 translated labels.

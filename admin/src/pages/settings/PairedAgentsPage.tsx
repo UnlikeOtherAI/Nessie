@@ -116,12 +116,7 @@ export const PairedAgentsPage = () => {
           onRevoke={(credentialId) => {
             setActionError(null)
             revoke.mutate(credentialId, {
-              onError: (error) =>
-                setActionError(
-                  error instanceof Error
-                    ? error.message
-                    : t('pairedAgents.revokeFailed'),
-                ),
+              onError: () => setActionError(t('pairedAgents.revokeFailed')),
             })
           }}
           revokePending={revoke.isPending}

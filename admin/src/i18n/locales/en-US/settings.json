@@ -508,6 +508,23 @@
     "revokeSecret": "Revoke secret"
   },
   "pairedAgents": {
+    "lifecycle": {
+      "active": "Active",
+      "expired": "Expired",
+      "revoked": "Revoked"
+    },
+    "neverUsed": "never used",
+    "usedJustNow": "used just now",
+    "usedRelative": "used {{time}}",
+    "usedOn": "last used {{date}}",
+    "scopeSummary": {
+      "none": "Nothing granted",
+      "boardsRead": "Read boards",
+      "boardsWrite": "Read and change boards",
+      "documentsRead": "Read documents",
+      "documentsWrite": "Draft documents",
+      "separator": ", "
+    },
     "pair": "Pair an agent",
     "title": "Paired agents",
     "agent": "Paired agent",

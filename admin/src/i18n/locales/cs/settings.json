@@ -508,6 +508,23 @@
     "revokeSecret": "Zneplatnit tajný údaj"
   },
   "pairedAgents": {
+    "lifecycle": {
+      "active": "Aktivní",
+      "expired": "Platnost vypršela",
+      "revoked": "Odvoláno"
+    },
+    "neverUsed": "dosud nepoužito",
+    "usedJustNow": "použito právě teď",
+    "usedRelative": "použito {{time}}",
+    "usedOn": "naposledy použito {{date}}",
+    "scopeSummary": {
+      "none": "Žádná udělená oprávnění",
+      "boardsRead": "Čtení nástěnek",
+      "boardsWrite": "Čtení a úprava nástěnek",
+      "documentsRead": "Čtení dokumentů",
+      "documentsWrite": "Příprava návrhů dokumentů",
+      "separator": ", "
+    },
     "pair": "Spárovat agenta",
     "title": "Spárovaní agenti",
     "agent": "Spárovaný agent",

@@ -179,6 +179,24 @@
     "run": "Esecuzione {{runId}}"
   },
   "triggers": {
+    "groups": {
+      "time": {
+        "title": "Pianificazioni",
+        "description": "Si avvia a orari prestabiliti, senza intervento umano."
+      },
+      "event": {
+        "title": "Eventi",
+        "description": "Si avvia quando accade qualcosa nel team."
+      },
+      "webhook": {
+        "title": "Webhook",
+        "description": "Si avvia quando un sistema esterno invia una richiesta."
+      },
+      "manual": {
+        "title": "Manuale",
+        "description": "Si avvia solo quando qualcuno lo avvia."
+      }
+    },
     "title": "Trigger",
     "nextRun": "Prossima esecuzione: {{time}}",
     "lastFired": "Ultimo avvio: {{time}}",

@@ -508,6 +508,23 @@
     "revokeSecret": "Geheimnis widerrufen"
   },
   "pairedAgents": {
+    "lifecycle": {
+      "active": "Aktiv",
+      "expired": "Abgelaufen",
+      "revoked": "Widerrufen"
+    },
+    "neverUsed": "nie verwendet",
+    "usedJustNow": "gerade verwendet",
+    "usedRelative": "{{time}} verwendet",
+    "usedOn": "zuletzt verwendet am {{date}}",
+    "scopeSummary": {
+      "none": "Keine Berechtigungen",
+      "boardsRead": "Boards lesen",
+      "boardsWrite": "Boards lesen und ändern",
+      "documentsRead": "Dokumente lesen",
+      "documentsWrite": "Dokumententwürfe erstellen",
+      "separator": ", "
+    },
     "pair": "Agent koppeln",
     "title": "Gekoppelte Agenten",
     "agent": "Gekoppelter Agent",

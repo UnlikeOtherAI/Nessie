@@ -179,6 +179,24 @@
     "run": "Ejecución {{runId}}"
   },
   "triggers": {
+    "groups": {
+      "time": {
+        "title": "Programaciones",
+        "description": "Se ejecuta según un horario, sin intervención humana."
+      },
+      "event": {
+        "title": "Eventos",
+        "description": "Se ejecuta cuando ocurre algo en el equipo."
+      },
+      "webhook": {
+        "title": "Webhooks",
+        "description": "Se ejecuta cuando un sistema externo envía una solicitud."
+      },
+      "manual": {
+        "title": "Manual",
+        "description": "Solo se ejecuta cuando alguien lo inicia."
+      }
+    },
     "title": "Activadores",
     "nextRun": "Próxima ejecución: {{time}}",
     "lastFired": "Último activador: {{time}}",
