@@ -406,6 +406,27 @@ const runJobUnderFence = async (
     // no other worker mistakes a slow run for a crashed one. Stopped in the
     // `finally` on every exit path.
     heartbeat = startExecutorHeartbeat(deps.prisma, context.run.id)
+    // Show on the message itself that this run picked it up. Cleared by the
+    // terminal status transition in `lifecycle.ts`, so no path here has to
+    // remember to take it back off.
+    await markWorking(deps.prisma, deps.realtimeTransport, {
+      agentId: context.agent.id,
+      messageId: workingMessageIdForTrigger({ ...message, id: payload.messageId }),
+      ...(context.run.principalUserId
+        ? { onBehalfOfUserId: context.run.principalUserId }
+        : {}),
+      threadId: context.run.threadId,
+    })
+    await deps.realtimeTransport.publishSse(context.run.threadId, 'stream.start', {
+      agentId: parseAgentId(context.agent.id),
+      // Where this run's reply will land, so viewers can anchor the live
+      // thinking surface to the right surface from the first token.
+      rootMessageId: context.replyRootMessageId ?? null,
+      runId: parseRunId(context.run.id),
+      threadId: parseThreadId(context.run.threadId),
+    })
+    streamStarted = true
+
     prompt = await resolveRunKickoffPrompt(deps.prisma, context, {
       messageId: payload.messageId,
       metadata: message.metadata,
@@ -439,17 +460,6 @@ const runJobUnderFence = async (
       goal: prompt,
       organizationId: context.channel.organizationId,
       runId: context.run.id,
-    })
-    // Show on the message itself that this run picked it up. Cleared by the
-    // terminal status transition in `lifecycle.ts`, so no path here has to
-    // remember to take it back off.
-    await markWorking(deps.prisma, deps.realtimeTransport, {
-      agentId: context.agent.id,
-      messageId: workingMessageIdForTrigger({ ...message, id: payload.messageId }),
-      ...(context.run.principalUserId
-        ? { onBehalfOfUserId: context.run.principalUserId }
-        : {}),
-      threadId: context.run.threadId,
     })
     await updateTaskStatus(deps.prisma, context.task.id, 'in_progress')
     await markRunPlanStarted(deps.prisma, planContext)
@@ -495,16 +505,6 @@ const runJobUnderFence = async (
         ...setup.initialMessages.slice(1),
       ]
       : setup.initialMessages
-
-    await deps.realtimeTransport.publishSse(context.run.threadId, 'stream.start', {
-      agentId: parseAgentId(context.agent.id),
-      // Where this run's reply will land, so viewers can anchor the live
-      // thinking surface to the right surface from the first token.
-      rootMessageId: context.replyRootMessageId ?? null,
-      runId: parseRunId(context.run.id),
-      threadId: parseThreadId(context.run.threadId),
-    })
-    streamStarted = true
 
     // Utility model resolution is telemetry-grade: if it cannot be confirmed on
     // the run's own provider route, the run's own model is used.

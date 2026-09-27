@@ -503,7 +503,6 @@ export const runExecutionAgentLoop = async (
         // is keyed by the provider's call id, the one its ToolCall links by.
         await input.thinkingRecorder.appendToolLine(
           normalizeToolName(toolName),
-          summarizeToolInput(_args),
           providerCallId,
         )
         await setAgentStatus(deps.prisma, context.agent.id, 'executing')

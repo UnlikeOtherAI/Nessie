@@ -4,7 +4,7 @@ import { createServer, request as httpRequest, type Server } from 'node:http'
 
 import { Prisma, type PrismaClient } from '@prisma/client'
 import type { MockScenario } from '@nessie/mock-llm'
-import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
+import { RunCompletionFollowupJobPayloadSchema, RunExecuteJobPayloadSchema } from '@nessie/schemas'
 
 // A public room with an agent and its owner's schedule, driven end to end
 // through the real trigger fire and run executor with only inference pointed
@@ -148,7 +148,9 @@ const seedRoom = async (
   }
 }
 
-export const startRoomHarness = async () => {
+export const startRoomHarness = async (options: {
+  onStreamStart?: (runId: string, prisma: PrismaClient) => Promise<void>
+} = {}) => {
   const { createMockLlmServer, parseScenario } = await import('@nessie/mock-llm')
   let reply = 'Nothing to say.'
   const requests: string[] = []
@@ -164,6 +166,13 @@ export const startRoomHarness = async () => {
   const { queueTriggerRun } = await import('../../src/control/trigger-run.js')
   const { partitionByDisclosure, resolveDisclosureViewer } = await import('@nessie/runtime')
   const prisma = pipeline.prisma
+  if (options.onStreamStart) {
+    const publish = pipeline.deps.realtimeTransport.publishSse.bind(pipeline.deps.realtimeTransport)
+    pipeline.deps.realtimeTransport.publishSse = async (threadId, event, data) => {
+      if (event === 'stream.start' && 'runId' in data) await options.onStreamStart!(String(data.runId), prisma)
+      return publish(threadId, event, data)
+    }
+  }
 
   // Runs one queued run to completion with the given reply, and returns what
   // it posted and every request the model received while it ran.
@@ -184,6 +193,15 @@ export const startRoomHarness = async () => {
   }
 
   return {
+    // A successful run commits an outbox job; with no queue workers this
+    // explicit step delivers its terminal event just as the queue consumer does.
+    deliver: async (runId: string) => {
+      const { executeRunCompletionFollowup } = await import('../../src/run/execute/completion-followup.js')
+      const job = await prisma.queueJob.findUniqueOrThrow({
+        where: { idempotencyKey: `run-completion-followup:${runId}` },
+      })
+      await executeRunCompletionFollowup(pipeline.deps, RunCompletionFollowupJobPayloadSchema.parse(job.payload))
+    },
     embeddingModel: pipeline.deps.modelClient.embeddingModel,
     execute,
     pool: pipeline.pool,

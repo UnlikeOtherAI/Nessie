@@ -8,6 +8,7 @@ import {
   isRequesterIdentityRefusal,
   providerFailureDetails,
   type ModelProviderConfig,
+  type JsonObjectResponseFormat,
   type ProviderMessage,
   type ProviderToolCall,
   type ToolSchemaDescriptor,
@@ -208,6 +209,7 @@ export const executeStage = async (
     organizationId: string
     prepareMessages?: PrepareProviderMessages
     profileId?: string
+    responseFormat?: JsonObjectResponseFormat
     reasoningEffort?: ProviderReasoningEffort
     requestHeadersForProvider?: ProviderRequestHeadersResolver
     routeSource: 'direct' | 'routing-profile'
@@ -323,6 +325,7 @@ export const executeStage = async (
         messages: providerMessages,
         model: providerConfig.model,
         promptCacheKey,
+        responseFormat: input.responseFormat,
         reasoningEffort: input.reasoningEffort,
         requestId,
         requestHeaders,
@@ -374,6 +377,7 @@ export const executeStage = async (
         messages: providerMessages,
         model: providerConfig.model,
         promptCacheKey,
+        responseFormat: input.responseFormat,
         reasoningEffort: input.reasoningEffort,
         requestId,
         requestHeaders,

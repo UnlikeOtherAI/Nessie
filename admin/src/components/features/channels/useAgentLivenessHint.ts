@@ -33,7 +33,7 @@ interface UseAgentLivenessHintResult {
 /**
  * Client-local, optimistic, anonymous "something is happening" state for one
  * message surface. Cleared on the first of: a thinking bubble appearing for any
- * run this surface renders, a message from anyone else, an agent reaction, or
+ * run this surface renders, a message from anyone else, a settled agent reaction, or
  * `LIVENESS_HINT_TIMEOUT_MS`.
  */
 export const useAgentLivenessHint = ({
@@ -59,14 +59,15 @@ export const useAgentLivenessHint = ({
   }, [surfaceKey])
 
   // Silence is a valid outcome — the orchestrator may decline to engage — so the
-  // hint expires on its own rather than pulsing until the next navigation.
+  // unclaimed hint expires. Once 👀 confirms work, hold until its bubble or
+  // result arrives, even when setup is slow.
   useEffect(() => {
-    if (!baseline) {
+    if (!baseline || signature.workingReactionCount > baseline.workingReactionCount) {
       return
     }
     const timer = setTimeout(() => setBaseline(null), LIVENESS_HINT_TIMEOUT_MS)
     return () => clearTimeout(timer)
-  }, [baseline])
+  }, [baseline, signature.workingReactionCount])
 
   // Render already decided the hint is over; release the state and its timer.
   useEffect(() => {
