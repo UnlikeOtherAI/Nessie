@@ -273,3 +273,24 @@ test('the Personal Assistant is still bounded by structure, not policy', () => {
   assert.equal(presence.allowedIds.has('send_message'), false)
   assert.equal(presence.allowedIds.has('ticket_create'), false)
 })
+
+test('a PA presence acts for its principal, so it gains none of the explicit-grant tools', () => {
+  // Anyone in the room may be the one asking, while the tools would act on
+  // the principal's own Google account, mailboxes and signed-in browser.
+  const all = new Set(BUILTIN_TOOL_DEFINITIONS.map((tool) => tool.id))
+  const presence = (policy: Record<string, boolean> | null) => resolveAgentTools(
+    all, BUILTIN_TOOL_DEFINITIONS, policy, null, 'personal_assistant', { isPersonalAssistantPresence: true },
+  )
+  const withheld = ['calendar_event_respond', 'gmail_organise', 'gmail_search', 'mailbox_read', 'browser_open']
+  for (const toolId of withheld) {
+    assert.equal(presence(null).allowedIds.has(toolId), false, toolId)
+  }
+  for (const tool of BUILTIN_TOOL_DEFINITIONS.filter((candidate) => candidate.requiresExplicitGrant)) {
+    assert.equal(presence(null).allowedIds.has(tool.id), false, tool.id)
+  }
+  // Exactly as before: an explicit per-agent allow still reaches a presence…
+  assert.equal(presence({ gmail_search: true }).allowedIds.has('gmail_search'), true)
+  // …and the PA in its own conversation holds them all without one.
+  const own = resolveAgentTools(all, BUILTIN_TOOL_DEFINITIONS, null, null, 'personal_assistant')
+  for (const toolId of withheld) assert.equal(own.allowedIds.has(toolId), true, toolId)
+})

@@ -55,8 +55,21 @@ export const PA_PRESENCE_PRIVATE_READ_TOOL_IDS = new Set([
   'team_search',
 ])
 
-const isWithheldFromPersonalAssistantPresence = (tool: BuiltinToolDefinition): boolean =>
-  tool.personalAssistantOnly === true || PA_PRESENCE_PRIVATE_READ_TOOL_IDS.has(tool.id)
+/**
+ * A PA presence acts as its principal while anyone in the room may be the one
+ * asking, so it keeps none of the reach the PA holds only as its person's own
+ * delegate: its person-only verbs, the owner-scoped reads above, and every
+ * explicit-grant builtin — the principal's Gmail, calendar, mailboxes, signed-in
+ * browser, sends — unless its policy explicitly allows one, exactly as before
+ * the PA held them without an allow.
+ */
+const isWithheldFromPersonalAssistantPresence = (
+  tool: BuiltinToolDefinition,
+  agentToolPolicy: ToolPolicy | null,
+): boolean =>
+  tool.personalAssistantOnly === true
+  || PA_PRESENCE_PRIVATE_READ_TOOL_IDS.has(tool.id)
+  || (tool.requiresExplicitGrant === true && agentToolPolicy?.[tool.id] !== true)
 
 export type ToolDenialReason =
   | 'agent_policy_denied'
@@ -261,7 +274,7 @@ export const resolveAgentTools = (
   for (const tool of allToolDefinitions) {
     if (
       !options.withheldToolIds?.has(tool.id)
-      && !(options.isPersonalAssistantPresence && isWithheldFromPersonalAssistantPresence(tool))
+      && !(options.isPersonalAssistantPresence && isWithheldFromPersonalAssistantPresence(tool, agentToolPolicy))
       &&
       // The same resolved answer the per-call gate uses, so an identity tool
       // the run may not exercise is OMITTED from the model's schema array
