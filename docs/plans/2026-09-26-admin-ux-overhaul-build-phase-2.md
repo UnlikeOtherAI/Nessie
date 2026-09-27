@@ -132,8 +132,11 @@ Numbered as the task list.
    Access opens Check access (phase 4's dialog) from its Tools and apps
    section, and a Check access remedy that says to turn a tool on opens that
    tab: `agentToolsHref` is `/admin/agents/:id?tab=access`
-   (`api/test/access-check-hrefs.test.ts`). A model list that cannot be read
-   says why in words (`page/model-catalog-error.ts`), never its error code.
+   (`api/test/access-check-hrefs.test.ts`). Its Tools and apps section is
+   the one place an agent's tools are chosen, built-in ones by category: an
+   ordinary tool's page in Advanced › Tool registry (phase 6) sends people
+   here. A model list that cannot be read says why in words
+   (`page/model-catalog-error.ts`), never its error code.
 3. As listed.
 4. The list's parameter is `?scope=mine|shared|built-in` (default Shared).
    The agents, computers and triggers tables opt out of the shared viewport's
