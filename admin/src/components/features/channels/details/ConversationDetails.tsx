@@ -1,4 +1,5 @@
 import { useLocation, useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import type {
   AgentRecord,
   ChannelRecord,
@@ -19,7 +20,7 @@ import { DetailsGeneral } from './DetailsGeneral'
 import { DetailsNotifications } from './DetailsNotifications'
 import { DetailsAddPeople, DetailsPeople, canAddPeople } from './DetailsPeople'
 import { DetailsResponses } from './DetailsResponses'
-import { DETAILS_SECTION_LABELS, detailsSections, isRoom } from './details-sections'
+import { detailsSections, isRoom } from './details-sections'
 import { useDetailsSection } from './useDetailsSection'
 
 type ConversationDetailsProps = {
@@ -73,6 +74,7 @@ export const ConversationDetails = ({
 }: ConversationDetailsProps) => {
   const location = useLocation()
   const navigate = useNavigate()
+  const { t } = useTranslation('channels')
   const layout = useNavigationLayout()
   const route = getConversationRoute(location.pathname)
   const open = route !== null && route.channelId === channel.id && route.step !== 'conversation'
@@ -84,7 +86,7 @@ export const ConversationDetails = ({
     section === 'people' && !adding && canAddPeople(channel)
       ? [{
           id: 'add-people',
-          label: 'Add people',
+          label: t('overhaul.addPeople'),
           onSelect: () => void navigate(`/channels/${channel.id}/info/members/add${location.search}`),
           primary: true,
           priority: 100,
@@ -122,7 +124,7 @@ export const ConversationDetails = ({
     />
   )
 
-  const title = adding ? 'Add people' : 'Details'
+  const title = adding ? t('overhaul.addPeople') : t('overhaul.detailsTitle')
   const panel = (
     <section
       aria-label={title}
@@ -132,14 +134,14 @@ export const ConversationDetails = ({
     >
       <ScreenHeader
         actions={addPeopleAction}
-        backLabel={adding ? 'Back to People' : 'Back to conversation'}
+        backLabel={adding ? t('overhaul.backToPeople') : t('overhaul.backToConversation')}
         eyebrow={isRoom(channel) ? `#${channel.label}` : channel.label}
         onBack={onClose}
         tabs={adding ? undefined : (
           <TabBar
-            ariaLabel="Details sections"
+            ariaLabel={t('overhaul.detailsSections')}
             idPrefix="conversation-details"
-            items={offered.map((value) => ({ label: DETAILS_SECTION_LABELS[value], value }))}
+            items={offered.map((value) => ({ label: t(`overhaul.section.${value}`), value }))}
             // In the sheet the strip folds into a menu, and a menu on the
             // ordinary popover layer (50) would open beneath the sheet (60):
             // it takes the owned layer above it, as a menu in a dialog does.

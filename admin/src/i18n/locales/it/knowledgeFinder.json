@@ -361,5 +361,6 @@
   "transferRefusalTaskBound": "Non è possibile spostare un file associato a un’attività.",
   "transferRefusalSpreadsheetCopy": "Copia i fogli di calcolo uno alla volta.",
   "transferRefusalWiderAudience": "Questo spostamento renderebbe il contenuto visibile a più persone.",
-  "transferProgressUnknownReason": " — si è verificato un errore"
+  "transferProgressUnknownReason": " — si è verificato un errore",
+  "transferProgress": "{{done}} di {{total}}"
 }

@@ -361,5 +361,6 @@
   "transferRefusalTaskBound": "No se puede mover un archivo vinculado a una tarea.",
   "transferRefusalSpreadsheetCopy": "Copia las hojas de cálculo de una en una.",
   "transferRefusalWiderAudience": "Este traslado permitiría que más personas vieran el contenido.",
-  "transferProgressUnknownReason": " — se ha producido un error"
+  "transferProgressUnknownReason": " — se ha producido un error",
+  "transferProgress": "{{done}} de {{total}}"
 }

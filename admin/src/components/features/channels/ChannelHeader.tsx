@@ -188,7 +188,7 @@ export const ChannelHeader = ({
       compact: true,
       icon: faGear,
       id: 'details',
-      label: 'Details',
+      label: t('header.details'),
       onSelect: onOpenDetails,
       priority: 60,
     } satisfies PageHeaderAction] : []),
