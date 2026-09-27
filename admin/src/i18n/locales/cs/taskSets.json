@@ -33,6 +33,7 @@
     "openOutput": "Otevřete uložený výstup",
     "openReceiver": "Otevřete konverzaci s přijímačem",
     "receiverDelivery": "Doručení příjemce: {{status}}",
+    "deliveryStatuses": { "none": "Neodesláno", "pending": "Čeká na odeslání", "delivered": "Doručeno", "blocked": "Zablokováno" },
     "processor": "Procesor · {{model}}",
     "order": "Jedna položka po druhé, v níže uvedeném pořadí.",
     "processorUnavailable": "Místní procesor je nedostupný. Před obnovením zkontrolujte jeho nastavení.",

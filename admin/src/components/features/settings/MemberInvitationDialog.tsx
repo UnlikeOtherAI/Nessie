@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import i18n from '../../../i18n/i18n'
 import { useSearchParams } from 'react-router-dom'
 
 import { Checkbox } from '../../primitives/Checkbox'
@@ -119,6 +120,8 @@ export const MemberInvitationDialog = ({ onClose, open, scope, team }: MemberInv
       pushToast(invitationSentToast(
         address,
         scope === 'organization' ? invitedNames : teamName ? [teamName] : [],
+        i18n.resolvedLanguage ?? i18n.language,
+        t,
       ))
       onClose()
       return
@@ -161,7 +164,7 @@ export const MemberInvitationDialog = ({ onClose, open, scope, team }: MemberInv
   const addCandidate = async (uoaSub: string, candidateName: string) => {
     const result = await addCandidateForm.submit({ uoaSub })
     if (!result) return
-    pushToast(memberAddedToast(candidateName, teamName))
+    pushToast(memberAddedToast(candidateName, teamName, t))
     onClose()
   }
 

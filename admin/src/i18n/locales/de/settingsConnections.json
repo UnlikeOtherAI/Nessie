@@ -361,7 +361,9 @@
       "disableModel": "{{model}} deaktivieren",
       "enableModel": "{{model}} aktivieren",
       "answeredIn": "Antwort nach {{latency}} ms",
-      "didNotAnswer": "Keine Antwort"
+      "didNotAnswer": "Keine Antwort",
+      "agents_few": "{{count}} Agents",
+      "agents_many": "{{count}} Agents"
     },
     "ownComputersChecking": "Es wird geprüft, wer KI auf eigenen Computern festlegen darf…",
     "ownComputersUnavailable": "Die Berechtigung für KI auf eigenen Computern konnte nicht geprüft werden. Bitte versuchen Sie es gleich noch einmal.",
@@ -391,7 +393,13 @@
     "policyLoading": "Richtlinie wird geladen…",
     "agentCount": "{{count}} Agents",
     "stillUsedBy": "Noch von {{count}} Agents verwendet",
-    "privateAgents": "{{count}} weitere Agents sind nur für ihre Inhaber sichtbar und werden hier nicht aufgeführt."
+    "privateAgents": "{{count}} weitere Agents sind nur für ihre Inhaber sichtbar und werden hier nicht aufgeführt.",
+    "bulkEnabled_few": "{{count}} Modelle im gesamten Katalog aktiviert.",
+    "bulkEnabled_many": "{{count}} Modelle im gesamten Katalog aktiviert.",
+    "bulkDisabled_few": "{{count}} Modelle im gesamten Katalog deaktiviert.",
+    "bulkDisabled_many": "{{count}} Modelle im gesamten Katalog deaktiviert.",
+    "matchingModels_few": "{{count}} passende Modelle",
+    "matchingModels_many": "{{count}} passende Modelle"
   },
   "localInference": {
     "policy": {

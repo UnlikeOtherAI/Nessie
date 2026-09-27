@@ -880,6 +880,7 @@
       "openingUoa": "Abriendo UnlikeOtherAI…",
       "reconnectTeam": "Reconectar equipo",
       "noTeamMembers": "Este equipo aún no tiene miembros.",
+      "noTeam": "Sin equipo",
       "noPendingInvitations": "No hay invitaciones pendientes."
     },
     "invitationStatuses": {

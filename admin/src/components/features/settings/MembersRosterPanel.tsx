@@ -57,18 +57,16 @@ const dateLabel = (value: string | undefined, locale: string) => {
 
 const disclosure = <span aria-hidden="true" className="text-xl leading-none text-[color:var(--tx3)]">›</span>
 
-const roleWord = (role: string | undefined) =>
-  role ? `${role.charAt(0).toUpperCase()}${role.slice(1)}` : undefined
-
 /**
  * A row's line of detail: the address, the role at this scope, and — on the
  * organisation's roster — the teams the person is in, which is what the
  * organisation view is for.
  */
-export const memberSubtitle = (member: ProviderPerson, scope: MemberRosterScope) => {
-  const role = roleWord(member[scope === 'organization' ? 'orgRole' : 'teamRole'])
+export const memberSubtitle = (member: ProviderPerson, scope: MemberRosterScope, t: (key: string) => string) => {
+  const rawRole = member[scope === 'organization' ? 'orgRole' : 'teamRole']
+  const role = rawRole ? t(`members.roles.${rawRole}`, { defaultValue: rawRole }) : undefined
   const teams = scope === 'organization' && member.teams
-    ? member.teams.length > 0 ? member.teams.map((team) => team.name).join(', ') : 'No team'
+    ? member.teams.length > 0 ? member.teams.map((team) => team.name).join(', ') : t('members.teamSection.noTeam')
     : undefined
   return [member.email, role, teams].filter(Boolean).join(' · ')
 }

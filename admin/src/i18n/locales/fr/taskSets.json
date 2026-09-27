@@ -33,6 +33,7 @@
     "openOutput": "Ouvrir la sortie enregistrée",
     "openReceiver": "Conversation avec le récepteur ouvert",
     "receiverDelivery": "Livraison au destinataire : {{status}}",
+    "deliveryStatuses": { "none": "Non envoyé", "pending": "En attente", "delivered": "Envoyé", "blocked": "Bloqué" },
     "processor": "Processor · {{model}}",
     "order": "Un article à la fois, dans l'ordre ci-dessous.",
     "processorUnavailable": "Le processeur local n'est pas disponible. Vérifiez sa configuration avant de reprendre.",

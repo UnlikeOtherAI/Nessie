@@ -49,7 +49,9 @@
     "matchesPublisher": "Passt zum Anbieter für „{{query}}“",
     "closeMatch": "Ähnlicher Treffer für „{{query}}“",
     "searchResults_one": "{{count}} Ergebnis für „{{query}}“",
-    "searchResults_other": "{{count}} Ergebnisse für „{{query}}“"
+    "searchResults_other": "{{count}} Ergebnisse für „{{query}}“",
+    "searchResults_few": "{{count}} Ergebnisse für „{{query}}“",
+    "searchResults_many": "{{count}} Ergebnisse für „{{query}}“"
   },
   "app": {
     "alwaysAvailable": "Immer verfügbar",
@@ -272,7 +274,9 @@
     "partialWrite": "Nur {{landed}} von {{total}} Funktionen wurden geändert. Bitte versuchen Sie es erneut.",
     "agentsCanUse_one": "{{count}} Agent kann diese App nutzen",
     "agentsCanUse_other": "{{count}} Agenten können diese App nutzen",
-    "writeFailed": "Der App-Zugriff dieses Agenten konnte nicht geändert werden. Bitte versuchen Sie es erneut."
+    "writeFailed": "Der App-Zugriff dieses Agenten konnte nicht geändert werden. Bitte versuchen Sie es erneut.",
+    "agentsCanUse_few": "{{count}} Agenten können diese App nutzen",
+    "agentsCanUse_many": "{{count}} Agenten können diese App nutzen"
   },
   "connectFlow": {
     "checkingServer": "Server wird überprüft…",

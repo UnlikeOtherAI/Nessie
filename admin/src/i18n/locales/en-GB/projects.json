@@ -106,7 +106,11 @@
     "archiveOlderThanWeek": "Archive older than a week",
     "noCancelledOrFailedWork": "No cancelled or failed work.",
     "openExternal": "Open {{key}} in {{provider}}",
-    "reorderNamed": "Reorder {{name}}"
+    "reorderNamed": "Reorder {{name}}",
+    "comments_few": "{{count}} comments",
+    "comments_many": "{{count}} comments",
+    "files_few": "{{count}} files",
+    "files_many": "{{count}} files"
   },
   "navigation": {
     "sections": "Project sections",
@@ -129,7 +133,7 @@
       "docs": "The knowledge this project writes down and searches.",
       "executors": "The machines this project’s agents run work on.",
       "insights": "Velocity, burndown and where the time goes.",
-      "settings": "Name, teams, boards, fields and custom work states."
+      "settings": "Project name and visibility, people, boards, fields, connected tools, and computers."
     },
     "tiles": {
       "channelsDescription": "Where this project talks — people and its agents together.",
@@ -767,7 +771,9 @@
     "newLabelColour": "New label colour",
     "empty": "No labels yet. Add one here, or type a new one on any ticket.",
     "loadError": "Could not load labels.",
-    "ticketCount": "{{count}} tickets"
+    "ticketCount": "{{count}} tickets",
+    "ticketCount_few": "{{count}} tickets",
+    "ticketCount_many": "{{count}} tickets"
   },
   "dashboardList": {
     "search": "Search dashboards",
