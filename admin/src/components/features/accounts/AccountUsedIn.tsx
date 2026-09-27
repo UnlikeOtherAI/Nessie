@@ -1,5 +1,6 @@
 import type { AccountDependentAgentReason, AccountUsedIn as AccountUsedInRecord } from '@nessie/schemas'
 
+import { projectSettingsPath } from '../../../navigation/project-sections'
 import { Row, RowList } from '../../shared/RowList'
 
 /**
@@ -50,7 +51,7 @@ export const AccountUsedIn = ({ usedIn }: { usedIn: AccountUsedInRecord }) => {
         <RowList label="Projects that sync through it">
           {usedIn.projects.map((project) => (
             <Row
-              href={`/projects/${project.id}/settings`}
+              href={projectSettingsPath(project.id, 'sources')}
               key={project.id}
               subtitle="Its boards sync through this account"
               title={project.name}
