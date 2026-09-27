@@ -13,6 +13,7 @@ import { SectionLabel } from '../../../components/primitives/SectionLabel'
 import { ConfirmDialog } from '../../../components/shared/ConfirmDialog'
 import { PushResultBanner, PushStatusRow, type PushFeedback } from './push-status'
 import i18n from '../../../i18n/i18n'
+import { useLocalization } from '../../../providers/LocalizationProvider'
 
 // Derive a Key ID from an `AuthKey_<KEYID>.p8` filename, matching the server's
 // auto-derivation so the field pre-fills on file pick.
@@ -27,6 +28,7 @@ type ApnsCardProps = {
 
 export const ApnsCard = ({ status }: ApnsCardProps) => {
   const { t } = useTranslation('settings')
+  const { language } = useLocalization()
   const upload = useUploadApns()
   const test = useTestPush()
   const remove = useDeletePushCredential()
@@ -71,7 +73,7 @@ export const ApnsCard = ({ status }: ApnsCardProps) => {
   const onTest = async () => {
     setResult(null)
     try {
-      const outcome = await test.mutateAsync({ provider: 'apns' })
+      const outcome = await test.mutateAsync({ provider: 'apns', locale: language })
       setResult(outcome.ok ? 'tested' : 'testFailed')
     } catch {
       setResult('testFailed')

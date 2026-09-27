@@ -93,3 +93,16 @@ test('APNs test requires a registered iOS device before it claims delivery', asy
   })
   assert.equal(calls, 0)
 })
+
+test('APNs test notification follows the selected app language', async () => {
+  let payload: PushPayload | null = null
+  await service({
+    apnsSender: async (_credentials, _target, sent): Promise<PushResult> => {
+      payload = sent
+      return { ok: true, status: 200, deadToken: false }
+    },
+  }).test({ provider: 'apns', deviceToken: 'apns-device-token', locale: 'es' })
+
+  assert.equal(payload?.title, 'Las notificaciones push de Nessie funcionan')
+  assert.equal(payload?.body, 'Esta prueba se envió directamente desde tu servidor Nessie.')
+})

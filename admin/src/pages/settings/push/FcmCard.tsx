@@ -10,6 +10,7 @@ import { SectionLabel } from '../../../components/primitives/SectionLabel'
 import { ConfirmDialog } from '../../../components/shared/ConfirmDialog'
 import { PushResultBanner, PushStatusRow, type PushFeedback } from './push-status'
 import i18n from '../../../i18n/i18n'
+import { useLocalization } from '../../../providers/LocalizationProvider'
 
 type FcmCardProps = {
   status: FcmStatus | { configured: false } | undefined
@@ -17,6 +18,7 @@ type FcmCardProps = {
 
 export const FcmCard = ({ status }: FcmCardProps) => {
   const { t } = useTranslation('settings')
+  const { language } = useLocalization()
   const upload = useUploadFcm()
   const test = useTestPush()
   const remove = useDeletePushCredential()
@@ -46,7 +48,7 @@ export const FcmCard = ({ status }: FcmCardProps) => {
   const onTest = async () => {
     setResult(null)
     try {
-      const outcome = await test.mutateAsync({ provider: 'fcm' })
+      const outcome = await test.mutateAsync({ provider: 'fcm', locale: language })
       setResult(outcome.ok ? 'tested' : 'testFailed')
     } catch {
       setResult('testFailed')

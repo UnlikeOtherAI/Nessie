@@ -236,6 +236,7 @@ export const registerPlatformPushRoutes = (
       : null
     const result = await service.test({
       provider: body.provider,
+      locale: body.locale,
       deviceToken: device?.token,
       apnsEnvironment: device?.apnsEnvironment ?? undefined,
     })
