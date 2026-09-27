@@ -137,6 +137,7 @@
   "engineStartError": "Das Tabellenmodul konnte nicht gestartet werden. Bitte versuchen Sie es erneut.",
   "loadingGrid": "Raster wird geladen …",
   "rowStructureChanged_one": "Die Zeilenstruktur wurde von {{actor}} geändert; {{count}} Änderung konnte nicht erneut angewendet werden{{where}}",
+  "rowStructureChanged_few": "Die Zeilenstruktur wurde von {{actor}} geändert; {{count}} Änderungen konnten nicht erneut angewendet werden{{where}}",
   "rowStructureChanged_other": "Die Zeilenstruktur wurde von {{actor}} geändert; {{count}} Änderungen konnten nicht erneut angewendet werden{{where}}",
   "filterOperatorBetween": "liegt zwischen",
   "filterOperatorContains": "enthält",

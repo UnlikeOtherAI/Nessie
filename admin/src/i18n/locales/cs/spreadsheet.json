@@ -137,6 +137,7 @@
   "engineStartError": "Tabulkový editor se nepodařilo spustit. Zkuste to znovu.",
   "loadingGrid": "Načítá se mřížka…",
   "rowStructureChanged_one": "{{actor}} změnil/a strukturu řádků; {{count}} změnu nelze znovu použít{{where}}",
+  "rowStructureChanged_few": "{{actor}} změnil/a strukturu řádků; {{count}} změny nelze znovu použít{{where}}",
   "rowStructureChanged_other": "{{actor}} změnil/a strukturu řádků; {{count}} změn nelze znovu použít{{where}}",
   "filterOperatorBetween": "je mezi",
   "filterOperatorContains": "obsahuje",
