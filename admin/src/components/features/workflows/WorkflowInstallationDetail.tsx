@@ -265,6 +265,8 @@ export const WorkflowInstallationDetail = ({
           targetKind: 'workflow',
           workflowInstallationId: installation.id,
         }}
+        draftId={`workflow:${installation.id}`}
+        lockTarget
         onClose={() => setTriggerDialogOpen(false)}
         onSaved={() => setTriggerDialogOpen(false)}
         open={isTriggerDialogOpen}

@@ -271,6 +271,7 @@
   "editor": {
     "editDescription": "Configuration : {{type}}",
     "createDescription": "Choisissez ce qui déclenche un agent ou un flux de travail et comment il s’exécute.",
+    "createDescriptionFor": "Choisissez ce qui déclenche {{name}} et comment il s’exécute.",
     "editTitle": "Modifier le déclencheur",
     "createTitle": "Créer un déclencheur",
     "description": "Description",
