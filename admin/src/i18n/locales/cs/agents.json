@@ -663,6 +663,15 @@
       "waiting_input": "Čeká na váš vstup",
       "error": "Chyba",
       "offline": "Offline"
+    },
+    "blueprints": {
+      "agentDesigner": "Návrhář agentů",
+      "dashboardDesigner": "Návrhář řídicích panelů"
+    },
+    "roles": {
+      "personalAssistant": "Asistent",
+      "agentDesigner": "Návrhář agentů",
+      "dashboardDesigner": "Návrhář řídicích panelů"
     }
   },
   "overhaul": {

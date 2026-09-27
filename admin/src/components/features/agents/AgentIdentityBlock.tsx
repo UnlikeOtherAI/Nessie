@@ -8,7 +8,7 @@ import { AgentStatusDot } from '../../shared/AgentStatusDot'
 import { RunStopButton } from '../../shared/RunStopButton'
 import { agentStatusTone } from '../../shared/agent-presentation'
 import { AgentAvailability } from './AgentAvailability'
-import { agentDisplayName, agentStatusLabel } from './agent-display-name'
+import { agentDisplayName, agentDisplayRole, agentStatusLabel } from './agent-display-name'
 
 type AgentIdentityBlockProps = {
   agent: AgentRecord
@@ -52,6 +52,7 @@ export const AgentIdentityBlock = ({
 }: AgentIdentityBlockProps) => {
   const { t, i18n } = useTranslation('agents')
   const displayName = agentDisplayName(agent, t)
+  const displayRole = agentDisplayRole(agent, t)
   // A Nessie-managed agent's live status is one of the closed operational
   // reads (`isAgentAccessibleToActor` hard-codes `systemManaged: false`), so
   // asking for it can only 404. Passing no id leaves the query idle; the dot,
@@ -83,7 +84,7 @@ export const AgentIdentityBlock = ({
             <RunStopButton agentName={displayName} runId={status.currentRunId} />
           ) : null}
         </div>
-        <div className="truncate text-sm text-[color:var(--tx2)]">{agent.role}</div>
+        <div className="truncate text-sm text-[color:var(--tx2)]">{displayRole}</div>
         <div className="mt-1">
           <AgentAvailability
             agentId={agent.id}
