@@ -106,7 +106,11 @@
     "archiveOlderThanWeek": "Archiver les tâches de plus d’une semaine",
     "noCancelledOrFailedWork": "Aucune tâche annulée ou échouée.",
     "openExternal": "Ouvrir {{key}} dans {{provider}}",
-    "reorderNamed": "Réorganiser {{name}}"
+    "reorderNamed": "Réorganiser {{name}}",
+    "comments_few": "{{count}} commentaires",
+    "comments_many": "{{count}} commentaires",
+    "files_few": "{{count}} fichiers",
+    "files_many": "{{count}} fichiers"
   },
   "directory": {
     "back": "Retour aux projets",
@@ -144,7 +148,7 @@
       "docs": "Les connaissances consignées et recherchées par ce projet.",
       "executors": "Les machines utilisées par les agents de ce projet.",
       "insights": "Vélocité, avancement du sprint et temps passé.",
-      "settings": "Nom, équipes, tableaux, champs et états de travail personnalisés."
+      "settings": "Nom et visibilité du projet, personnes, tableaux, champs, outils connectés et ordinateurs."
     },
     "tiles": {
       "channelsDescription": "Les personnes et les agents de ce projet échangent ici.",
@@ -767,7 +771,9 @@
     "newLabelColour": "Couleur du nouveau libellé",
     "empty": "Aucun libellé. Ajoutez-en un ici ou saisissez-en un nouveau sur un ticket.",
     "loadError": "Impossible de charger les libellés.",
-    "ticketCount": "{{count}} tickets"
+    "ticketCount": "{{count}} tickets",
+    "ticketCount_few": "{{count}} tickets",
+    "ticketCount_many": "{{count}} tickets"
   },
   "dashboardList": {
     "search": "Rechercher des tableaux de bord",

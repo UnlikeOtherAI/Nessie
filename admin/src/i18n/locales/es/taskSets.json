@@ -33,6 +33,7 @@
     "openOutput": "Abrir salida guardada",
     "openReceiver": "Abrir conversación del receptor",
     "receiverDelivery": "Entrega del receptor: {{status}}",
+    "deliveryStatuses": { "none": "No enviado", "pending": "Pendiente", "delivered": "Entregado", "blocked": "Bloqueado" },
     "processor": "Processor · {{model}}",
     "order": "Un elemento a la vez, en el orden siguiente.",
     "processorUnavailable": "El procesador local no está disponible. Revise su configuración antes de continuar.",

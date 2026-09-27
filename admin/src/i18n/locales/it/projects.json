@@ -106,7 +106,11 @@
     "archiveOlderThanWeek": "Archivia quelle di oltre una settimana",
     "noCancelledOrFailedWork": "Nessuna attività annullata o non riuscita.",
     "openExternal": "Apri {{key}} in {{provider}}",
-    "reorderNamed": "Riordina {{name}}"
+    "reorderNamed": "Riordina {{name}}",
+    "comments_few": "{{count}} commenti",
+    "comments_many": "{{count}} commenti",
+    "files_few": "{{count}} file",
+    "files_many": "{{count}} file"
   },
   "directory": {
     "back": "Torna ai progetti",
@@ -144,7 +148,7 @@
       "docs": "Le conoscenze che il progetto documenta e rende ricercabili.",
       "executors": "Le macchine su cui lavorano gli agenti del progetto.",
       "insights": "Velocità, andamento dello sprint e impiego del tempo.",
-      "settings": "Nome, team, bacheche, campi e stati di lavoro personalizzati."
+      "settings": "Nome e visibilità del progetto, persone, bacheche, campi, strumenti collegati e computer."
     },
     "tiles": {
       "channelsDescription": "Qui conversano le persone e gli agenti di questo progetto.",
@@ -767,7 +771,9 @@
     "newLabelColour": "Colore nuova etichetta",
     "empty": "Nessuna etichetta. Aggiungine una qui o scrivine una nuova in un ticket.",
     "loadError": "Impossibile caricare le etichette.",
-    "ticketCount": "{{count}} ticket"
+    "ticketCount": "{{count}} ticket",
+    "ticketCount_few": "{{count}} ticket",
+    "ticketCount_many": "{{count}} ticket"
   },
   "dashboardList": {
     "search": "Cerca dashboard",

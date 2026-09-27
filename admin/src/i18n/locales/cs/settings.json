@@ -880,6 +880,7 @@
       "openingUoa": "Otevírání UnlikeOtherAI…",
       "reconnectTeam": "Znovu připojit tým",
       "noTeamMembers": "Tento tým zatím nemá žádné členy.",
+      "noTeam": "Bez týmu",
       "noPendingInvitations": "Žádná nevyřízená pozvání."
     },
     "invitationStatuses": {

@@ -16,32 +16,33 @@ import {
 
 /** Batch jobs — the second tab of Automations. */
 export const TaskSetsPage = ({ host }: { host?: SettingsTabHostProps }) => {
+  const { t } = useTranslation('taskSets')
   const navigate = useNavigate()
   const rows = usePagedList<TaskSetRecord>({ path: '/api/task-sets', queryKey: taskSetKeys.list })
   return (
     <section className="flex h-full min-h-0 flex-col">
       <ScreenHeader
         actions={[{
-          id: 'create', label: 'New batch job', primary: true, priority: 100,
+          id: 'create', label: t('list.new'), primary: true, priority: 100,
           onSelect: () => navigate(taskSetCreatePath()),
         }]}
         eyebrow={host?.eyebrow}
-        subtitle="Process ordered work one item at a time, and keep every result."
+        subtitle={t('list.subtitle')}
         tabs={host?.tabs}
-        title={host?.title ?? 'Batch jobs'}
+        title={host?.title ?? t('list.title')}
       />
       <PageBody>
         <QueryState
-          emptyLabel="No batch jobs yet. Create one here, or choose Process with Batch Job in Documents."
-          errorLabel="Batch jobs could not be loaded."
+          emptyLabel={t('list.empty')}
+          errorLabel={t('list.loadError')}
           isEmpty={rows.items.length === 0}
-          loadingLabel="Loading batch jobs…"
+          loadingLabel={t('list.loading')}
           query={rows.query}
         >
           {() => <>
             <DataTable
               columns={[
-                { key: 'name', header: 'Batch job', render: (set) => <div>
+                { key: 'name', header: t('list.name'), render: (set) => <div>
                   <div className="font-medium">{set.name}</div>
                   <div className="text-xs text-[color:var(--tx3)]">{set.processor.model}</div>
                 </div> },
@@ -50,7 +51,7 @@ export const TaskSetsPage = ({ host }: { host?: SettingsTabHostProps }) => {
                 { key: 'updated', header: t('list.updated'), render: (set) => taskSetTimestamp(set.statusChangedAt) },
               ]}
               expandable={false}
-              label="Batch jobs"
+              label={t('list.tableLabel')}
               onRowClick={(set) => navigate(taskSetPath(set.id))}
               rowActionLabel={(set) => t('list.open', { name: set.name })}
               rowKey={(set) => set.id}

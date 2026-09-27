@@ -19,6 +19,7 @@ export const MemberInvitationDetailsDialog = ({ invitation, canManage, onClose, 
   /** The team a team-scoped roster is showing, so resend and cancel reach its invitation. */
   teamId?: string
 }) => {
+  const { t } = useTranslation('settings')
   const mutation = useMemberInvitationAction(scope, teamId)
   const { pushToast } = useToasts()
   const [error, setError] = useState<string | null>(null)

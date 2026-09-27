@@ -361,7 +361,9 @@
       "disableModel": "Disable {{model}}",
       "enableModel": "Enable {{model}}",
       "answeredIn": "Answered in {{latency}} ms",
-      "didNotAnswer": "Did not answer"
+      "didNotAnswer": "Did not answer",
+      "agents_few": "{{count}} agents",
+      "agents_many": "{{count}} agents"
     },
     "ownComputersChecking": "Checking who may set AI on people’s own computers…",
     "ownComputersUnavailable": "We couldn’t check whether you may set AI on people’s own computers. Try again in a moment.",
@@ -391,7 +393,13 @@
     "policyLoading": "Loading policy…",
     "agentCount": "{{count}} agents",
     "stillUsedBy": "Still used by {{count}} agents",
-    "privateAgents": "{{count}} more are private to their owners, so they aren’t listed here."
+    "privateAgents": "{{count}} more are private to their owners, so they aren’t listed here.",
+    "bulkEnabled_few": "Enabled {{count}} models across the full catalogue.",
+    "bulkEnabled_many": "Enabled {{count}} models across the full catalogue.",
+    "bulkDisabled_few": "Disabled {{count}} models across the full catalogue.",
+    "bulkDisabled_many": "Disabled {{count}} models across the full catalogue.",
+    "matchingModels_few": "{{count}} matching models",
+    "matchingModels_many": "{{count}} matching models"
   },
   "localInference": {
     "policy": {

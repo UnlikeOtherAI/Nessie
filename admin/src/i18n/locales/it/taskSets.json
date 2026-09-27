@@ -33,6 +33,7 @@
     "openOutput": "Apri l'output salvato",
     "openReceiver": "Apri la conversazione del destinatario",
     "receiverDelivery": "Consegna del destinatario: {{status}}",
+    "deliveryStatuses": { "none": "Non inviato", "pending": "In attesa", "delivered": "Consegnato", "blocked": "Bloccato" },
     "processor": "Processor · {{model}}",
     "order": "Un elemento alla volta, nell'ordine seguente.",
     "processorUnavailable": "Il processore locale non è disponibile. Rivedi la sua configurazione prima di riprendere.",
