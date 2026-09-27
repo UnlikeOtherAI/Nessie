@@ -598,7 +598,7 @@
     "teamsAndPeople": "Teams and people",
     "people": "People",
     "useEverywhere": "Use this everywhere.",
-    "cannotOverride": "{{below}} cannot choose their own; the control is greyed out for them with an explanation."
+    "cannotOverride": "{{below}} cannot choose their own; the control is grayed out for them with an explanation."
   },
   "push": {
     "platform": "Platform",

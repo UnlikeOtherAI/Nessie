@@ -105,7 +105,7 @@
   },
   "homepage": {
     "label": "Home page",
-    "help": "Where a browser opened with this account lands before an agent navigates anywhere. Leave it empty to follow the greyed-out address instead — the level above, or Nessie’s default when nobody has chosen one.",
+    "help": "Where a browser opened with this account lands before an agent navigates anywhere. Leave it empty to follow the grayed-out address instead — the level above, or Nessie’s default when nobody has chosen one.",
     "placeholderUrl": "https://example.com",
     "cleared": "Home page cleared.",
     "saved": "Home page saved.",
