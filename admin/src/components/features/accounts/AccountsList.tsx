@@ -16,14 +16,10 @@ import { accountPagePath, agentsSummary, ownerLine } from './account-presentatio
 
 /**
  * The list is a fixed table, so a long sentence wraps inside the frame instead
- * of pushing the table sideways. A fixed table gives every column without a
- * width an equal share of what is left, the trailing Open column included —
- * half the row on a phone — so each column here has one, and Account's depends
- * on whether Status and Agents are shown (`secondary` columns appear at `sm`).
+ * of pushing the table sideways. Status and Agents have widths; Account takes
+ * what they and the trailing Open column leave — all of it below `sm`, where
+ * those two fold into it.
  */
-const ACCOUNT_COLUMN_WIDTH = 'var(--accounts-account-width)'
-const COLUMN_WIDTHS = '[--accounts-account-width:80%] sm:[--accounts-account-width:32%]'
-
 type AccountsListProps = {
   accounts: AccountRecord[]
   empty: ReactNode
@@ -35,7 +31,6 @@ const columns: DataTableColumn<AccountRecord>[] = [
   {
     header: 'Account',
     key: 'account',
-    width: ACCOUNT_COLUMN_WIDTH,
     render: (account) => {
       const owner = ownerLine(account)
       return (
@@ -86,20 +81,18 @@ const columns: DataTableColumn<AccountRecord>[] = [
 export const AccountsList = ({ accounts, empty, label, loading = false }: AccountsListProps) => {
   const navigate = useNavigate()
   return (
-    <div className={COLUMN_WIDTHS}>
-      <DataTable
-        columns={columns}
-        empty={empty}
-        expandable={false}
-        label={label}
-        layout="fixed"
-        loading={loading}
-        onRowClick={(account) => void navigate(accountPagePath(account))}
-        rowActionLabel={(account) => `Open ${account.label}`}
-        rowKey={(account) => account.id}
-        rows={accounts}
-        skeletonRows={3}
-      />
-    </div>
+    <DataTable
+      columns={columns}
+      empty={empty}
+      expandable={false}
+      label={label}
+      layout="fixed"
+      loading={loading}
+      onRowClick={(account) => void navigate(accountPagePath(account))}
+      rowActionLabel={(account) => `Open ${account.label}`}
+      rowKey={(account) => account.id}
+      rows={accounts}
+      skeletonRows={3}
+    />
   )
 }
