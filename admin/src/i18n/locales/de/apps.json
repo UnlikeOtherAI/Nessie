@@ -404,5 +404,68 @@
     },
     "footerLead": "Suchst du etwas anderes?",
     "footerTail": "oder füge eine eigene App über ihre Adresse hinzu."
+  },
+  "locks": {
+    "scopeSentence": {
+      "instance": "Für alle Organisationen dieser Nessie-Instanz gesperrt",
+      "organization": "Für deine Organisation gesperrt"
+    },
+    "openSentence": "Offen: Alle können die App selbst verbinden.",
+    "consequence": "Mitglieder können die App nicht selbst verbinden. Bestehende Konten bleiben funktionsfähig.",
+    "audience": {
+      "instance": "alle Organisationen",
+      "organization": "deine Organisation"
+    },
+    "since": "seit {{date}}",
+    "by": "von {{name}}",
+    "sentence": {
+      "instance": "Für alle Organisationen dieser Nessie-Instanz gesperrt{{datePart}}{{byPart}}.",
+      "organization": "Für deine Organisation gesperrt{{datePart}}{{byPart}}."
+    },
+    "action": {
+      "lock": {
+        "instance": "Für alle Organisationen sperren",
+        "organization": "Für deine Organisation sperren"
+      },
+      "unlock": {
+        "instance": "Für alle Organisationen entsperren",
+        "organization": "Für deine Organisation entsperren"
+      }
+    },
+    "held": {
+      "integration": "Das Produkt verwaltet die App; die Sperre kann hier nicht geändert werden.",
+      "instance": "Nur die Instanzadministration kann sie für alle Organisationen entsperren.",
+      "organization": "Nur ein Organisationsinhaber oder -admin kann sie für deine Organisation entsperren."
+    },
+    "unavailable": {
+      "integration": "Das Produkt verwaltet die App; sie kann hier nicht gesperrt werden.",
+      "organization": "Nur ein Organisationsinhaber oder -admin kann sie sperren."
+    },
+    "accountsConnected_one": "{{count}} Konto weiterhin verbunden",
+    "accountsConnected_other": "{{count}} Konten weiterhin verbunden",
+    "confirm": {
+      "audience": {
+        "instance": "alle Organisationen dieser Nessie-Instanz",
+        "organization": "deine Organisation"
+      },
+      "body": {
+        "instance": "Mitglieder aller Organisationen dieser Nessie-Instanz können die App dann nicht mehr selbst verbinden. Bestehende Konten bleiben bestehen, bis sie jemand entfernt.",
+        "organization": "Mitglieder deiner Organisation können die App dann nicht mehr selbst verbinden. Bestehende Konten bleiben bestehen, bis sie jemand entfernt."
+      },
+      "title": {
+        "instance": "{{name}} für {{audience}} sperren?",
+        "organization": "{{name}} für {{audience}} sperren?"
+      }
+    },
+    "changeError": "Die Sperre konnte nicht geändert werden.",
+    "unlockError": "{{name}} konnte nicht entsperrt werden.",
+    "list": {
+      "description": "Mitglieder können diese Apps nicht mehr selbst verbinden. Bestehende Verbindungen bleiben bestehen.",
+      "title": "Gesperrte Apps",
+      "loadError": "Gesperrte Apps konnten nicht geladen werden.",
+      "loading": "Gesperrte Apps werden geladen…",
+      "empty": "Für deine Organisation ist keine App gesperrt. Apps können auf ihrer Seite unter Apps gesperrt werden."
+    },
+    "you": "du"
   }
 }

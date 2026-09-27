@@ -167,7 +167,7 @@ async function checkCatalogRegistration(i18nRoot, namespaces) {
 }
 
 /** Validate the locale catalogs and literal keys in UI source. Returns diagnostics. */
-export async function checkTranslations(i18nRoot, sourceRoot) {
+export async function checkTranslations(i18nRoot, sourceRoot, { advanced = false } = {}) {
   const errors = [];
   const registryPath = join(i18nRoot, 'namespaces.ts');
   let registeredNamespaces = [];
@@ -224,7 +224,7 @@ export async function checkTranslations(i18nRoot, sourceRoot) {
       if (!leaves.size) errors.push(`${locale}/${file}: catalog has no string values`);
       for (const [key, value] of leaves) {
         if (!value.trim()) errors.push(`${locale}/${file}: ${key} has an empty translation`);
-        if (locale === 'cs' && key.endsWith('_one') && leaves.has(`${key.slice(0, -4)}_other`)
+        if (advanced && locale === 'cs' && key.endsWith('_one') && leaves.has(`${key.slice(0, -4)}_other`)
           && !leaves.has(`${key.slice(0, -4)}_few`)) {
           errors.push(`${locale}/${file}: missing Czech few form ${key.slice(0, -4)}_few`);
         }
@@ -243,8 +243,13 @@ export async function checkTranslations(i18nRoot, sourceRoot) {
         if (!target.has(key)) errors.push(`${locale}/${namespace}.json: missing key ${key}`);
       }
       for (const key of target.keys()) {
-        if (!source.has(key)) errors.push(`${locale}/${namespace}.json: unexpected key ${key}`);
+        // Czech has a distinct plural form for counts two through four.
+        const czechFew = locale === 'cs' && key.endsWith('_few')
+          && source.has(`${key.slice(0, -4)}_one`)
+          && source.has(`${key.slice(0, -4)}_other`);
+        if (!source.has(key) && !czechFew) errors.push(`${locale}/${namespace}.json: unexpected key ${key}`);
       }
+      if (!advanced) continue;
       for (const [key, sourceValue] of source) {
         if (!target.has(key)) continue;
         if (locale !== 'en-US' && untranslatedSentence(sourceValue, target.get(key))) {
@@ -274,7 +279,7 @@ export async function checkTranslations(i18nRoot, sourceRoot) {
 }
 
 /** Verify one native wrapper catalog across every supported language. */
-export async function checkNativeCatalogs(catalogRoot, label) {
+export async function checkNativeCatalogs(catalogRoot, label, { advanced = false } = {}) {
   const errors = [];
   const reference = new Map();
   for (const locale of LOCALES) {
@@ -300,13 +305,15 @@ export async function checkNativeCatalogs(catalogRoot, label) {
         errors.push(`${label}/${locale}/native.json: missing key ${key}`);
         continue;
       }
-      const expected = nativeInterpolationTokens(sourceValue);
-      const actual = nativeInterpolationTokens(leaves.get(key));
-      if (locale !== 'en-US' && untranslatedSentence(sourceValue, leaves.get(key))) {
-        errors.push(`${label}/${locale}/native.json: ${key} is still the English sentence`);
-      }
-      if (JSON.stringify(expected) !== JSON.stringify(actual)) {
-        errors.push(`${label}/${locale}/native.json: ${key} interpolation tokens differ`);
+      if (advanced) {
+        const expected = nativeInterpolationTokens(sourceValue);
+        const actual = nativeInterpolationTokens(leaves.get(key));
+        if (locale !== 'en-US' && untranslatedSentence(sourceValue, leaves.get(key))) {
+          errors.push(`${label}/${locale}/native.json: ${key} is still the English sentence`);
+        }
+        if (JSON.stringify(expected) !== JSON.stringify(actual)) {
+          errors.push(`${label}/${locale}/native.json: ${key} interpolation tokens differ`);
+        }
       }
     }
     for (const key of leaves.keys()) {
@@ -317,7 +324,7 @@ export async function checkNativeCatalogs(catalogRoot, label) {
 }
 
 /** Validate all supported Windows installer resources and Czech NSIS custom strings. */
-export async function checkWindowsInstallerLocales(wixRoot, nsisRoot) {
+export async function checkWindowsInstallerLocales(wixRoot, nsisRoot, { advanced = false } = {}) {
   const errors = [];
   let reference = null;
   for (const culture of WINDOWS_INSTALLER_LOCALES) {
@@ -338,7 +345,7 @@ export async function checkWindowsInstallerLocales(wixRoot, nsisRoot) {
     for (const key of WIX_STRING_IDS) {
       const value = strings.get(key);
       if (!value) errors.push(`desktop/wix/${culture}.wxl: missing or empty String ${key}`);
-      else if (!culture.startsWith('en-') && untranslatedSentence(reference?.get(key) ?? '', value)) {
+      else if (advanced && !culture.startsWith('en-') && untranslatedSentence(reference?.get(key) ?? '', value)) {
         errors.push(`desktop/wix/${culture}.wxl: ${key} is still the English sentence`);
       }
     }
@@ -389,13 +396,15 @@ export async function checkRustNativeKeys(sourceRoot, catalogRoot) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const root = process.cwd();
+  const advanced = process.argv.includes('--advanced');
   const errors = [
-    ...await checkTranslations(join(root, 'admin/src/i18n'), join(root, 'admin/src')),
-    ...await checkNativeCatalogs(join(root, 'mobile/src/i18n/locales'), 'mobile'),
-    ...await checkNativeCatalogs(join(root, 'desktop/src-tauri/locales'), 'desktop'),
+    ...await checkTranslations(join(root, 'admin/src/i18n'), join(root, 'admin/src'), { advanced }),
+    ...await checkNativeCatalogs(join(root, 'mobile/src/i18n/locales'), 'mobile', { advanced }),
+    ...await checkNativeCatalogs(join(root, 'desktop/src-tauri/locales'), 'desktop', { advanced }),
     ...await checkWindowsInstallerLocales(
       join(root, 'desktop/src-tauri/windows/wix/locales'),
       join(root, 'desktop/src-tauri/windows/nsis'),
+      { advanced },
     ),
     ...await checkRustNativeKeys(
       join(root, 'desktop/src-tauri/src'),

@@ -404,5 +404,68 @@
     },
     "footerLead": "¿Buscas otra cosa?",
     "footerTail": "o añade una propia con su dirección."
+  },
+  "locks": {
+    "scopeSentence": {
+      "instance": "Bloqueada para todas las organizaciones de esta instancia de Nessie",
+      "organization": "Bloqueada para tu organización"
+    },
+    "openSentence": "Abierta: cualquiera puede conectarla.",
+    "consequence": "Los miembros no pueden conectarla por su cuenta. Las cuentas existentes siguen funcionando.",
+    "audience": {
+      "instance": "todas las organizaciones",
+      "organization": "tu organización"
+    },
+    "since": "desde {{date}}",
+    "by": "por {{name}}",
+    "sentence": {
+      "instance": "Bloqueada para todas las organizaciones de esta instancia de Nessie{{datePart}}{{byPart}}.",
+      "organization": "Bloqueada para tu organización{{datePart}}{{byPart}}."
+    },
+    "action": {
+      "lock": {
+        "instance": "Bloquear para todas las organizaciones",
+        "organization": "Bloquear para tu organización"
+      },
+      "unlock": {
+        "instance": "Desbloquear para todas las organizaciones",
+        "organization": "Desbloquear para tu organización"
+      }
+    },
+    "held": {
+      "integration": "El producto administra la aplicación, así que no se puede cambiar el bloqueo aquí.",
+      "instance": "Solo el administrador de la instancia puede desbloquearla para todas las organizaciones.",
+      "organization": "Solo el propietario o administrador de la organización puede desbloquearla."
+    },
+    "unavailable": {
+      "integration": "El producto administra la aplicación, así que no se puede bloquear aquí.",
+      "organization": "Solo el propietario o administrador de la organización puede bloquearla."
+    },
+    "accountsConnected_one": "{{count}} cuenta aún conectada",
+    "accountsConnected_other": "{{count}} cuentas aún conectadas",
+    "confirm": {
+      "audience": {
+        "instance": "todas las organizaciones de esta instancia de Nessie",
+        "organization": "tu organización"
+      },
+      "body": {
+        "instance": "Los miembros de todas las organizaciones de esta instancia de Nessie ya no podrán conectarla por su cuenta. Las cuentas existentes seguirán funcionando hasta que alguien las elimine.",
+        "organization": "Los miembros de tu organización ya no podrán conectarla por su cuenta. Las cuentas existentes seguirán funcionando hasta que alguien las elimine."
+      },
+      "title": {
+        "instance": "¿Bloquear {{name}} para {{audience}}?",
+        "organization": "¿Bloquear {{name}} para {{audience}}?"
+      }
+    },
+    "changeError": "No se pudo cambiar el bloqueo.",
+    "unlockError": "No se pudo desbloquear {{name}}.",
+    "list": {
+      "description": "Los miembros ya no pueden conectar estas aplicaciones por su cuenta. Las conexiones existentes siguen funcionando.",
+      "title": "Aplicaciones bloqueadas",
+      "loadError": "No se pudieron cargar las aplicaciones bloqueadas.",
+      "loading": "Cargando aplicaciones bloqueadas…",
+      "empty": "Tu organización no tiene aplicaciones bloqueadas. Puedes bloquear una en su página, en Aplicaciones."
+    },
+    "you": "tú"
   }
 }

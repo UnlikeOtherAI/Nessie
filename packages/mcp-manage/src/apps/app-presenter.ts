@@ -7,15 +7,19 @@ import type {
   AppDetailRecord,
   AppDistribution,
   AppAgentAccessRecord,
+  AppLockRecord,
+  AppLockState,
   AppSource,
   AppSummaryRecord,
   AppAuthMethod,
   AppTrustLevel,
+  LockedAppRecord,
   McpCatalogStatus,
   McpCatalogVisibility,
 } from '@nessie/schemas'
 
 import { isManagedIntegrationCatalogRecord } from '../managed-products.js'
+import type { CatalogLock, CatalogLockScope } from '../mcp-catalog-effective-lock.js'
 import { deriveAppCardState } from './app-card-state.js'
 import { appIconIsResolvable } from './app-icon-resolve.js'
 
@@ -79,7 +83,11 @@ export const STORE_CATALOG_SELECT = {
   toolCount: true,
   resourceCount: true,
   promptCount: true,
+  // The flag half of the effective lock. Whether an app is locked for the
+  // caller is `effectiveCatalogLocks`' answer, never this column read alone.
   locked: true,
+  lockedAt: true,
+  lockedBy: true,
   status: true,
   // Read by `isManagedIntegrationCatalogRecord`, never rendered.
   visibility: true,
@@ -119,6 +127,8 @@ export type StoreCatalogRow = {
   resourceCount: number | null
   promptCount: number | null
   locked: boolean
+  lockedAt: Date | null
+  lockedBy: string | null
   status: McpCatalogStatus
   visibility: McpCatalogVisibility
   organizationId: string | null
@@ -127,6 +137,12 @@ export type StoreCatalogRow = {
 
 export type AppPresentationContext = {
   connectionStatuses: readonly AppConnectionStatus[]
+  /**
+   * Every lock in force for the caller's organisation (`loadCatalogLocks`):
+   * the entry's flag or the organisation's own row. `locked` on the wire is
+   * this list being non-empty, so a card and the install gate agree.
+   */
+  locks: readonly CatalogLock[]
   serverUnreachable: boolean
 }
 
@@ -171,13 +187,13 @@ export const presentAppSummary = (
     row,
     row.integratedProducts.map((product) => product.slug),
   ),
-  locked: row.locked,
+  locked: context.locks.length > 0,
   connectionCount: context.connectionStatuses.length,
   state: deriveAppCardState(
     {
       blocked: row.trustLevel === 'blocked',
       deprecated: row.status === 'deprecated',
-      locked: row.locked,
+      locked: context.locks.length > 0,
       serverUnreachable: context.serverUnreachable,
     },
     context.connectionStatuses,
@@ -210,12 +226,46 @@ export const presentAppCapabilities = (
   }
 }
 
+/**
+ * A lock as the store shows it. An instance lock's author is withheld: it may
+ * be a person in another organisation, and a member-readable surface never
+ * names one — who may lift it is what the scope already says.
+ */
+export const presentAppLocks = (locks: readonly CatalogLock[]): AppLockRecord[] =>
+  locks.map((lock) => ({
+    scope: lock.scope,
+    lockedAt: lock.lockedAt?.toISOString() ?? null,
+    lockedBy: lock.scope === 'instance' ? null : lock.lockedBy,
+  }))
+
+/** What locks the app and which of those locks this caller may change. */
+export const presentAppLockState = (
+  locks: readonly CatalogLock[],
+  lockScopes: readonly CatalogLockScope[],
+): AppLockState => ({
+  canLock: lockScopes.length > 0,
+  locks: presentAppLocks(locks),
+  lockScopes: [...lockScopes],
+})
+
+/** One row of the locked-apps list: the card's summary and its lock state. */
+export const presentLockedApp = (
+  row: StoreCatalogRow,
+  context: AppPresentationContext & { lockScopes: readonly CatalogLockScope[] },
+): LockedAppRecord => ({
+  ...presentAppSummary(row, context),
+  ...presentAppLockState(context.locks, context.lockScopes),
+})
+
 export type AppDetailContext = AppPresentationContext & {
   agentsWithAccess: AppAgentAccessRecord[]
-  /** The caller's lock right, decided by `canLockCatalogEntry`. */
-  canLock: boolean
   capabilities: AppCapabilities
   connections: AppConnectionSummaryRecord[]
+  /**
+   * The locks the caller may set or lift (`catalogLockScopes`), empty for an
+   * app a product manages. The page's `canLock` is this being non-empty.
+   */
+  lockScopes: readonly CatalogLockScope[]
   /**
    * The non-MCP way this app is also used, when it has one. Decided by the
    * caller from the live adapter registry, so the store renders a decision
@@ -248,6 +298,6 @@ export const presentAppDetail = (
   capabilities: context.capabilities,
   connections: context.connections,
   agentsWithAccess: context.agentsWithAccess,
-  canLock: context.canLock,
+  ...presentAppLockState(context.locks, context.lockScopes),
   setupSurface: context.setupSurface ?? null,
 })

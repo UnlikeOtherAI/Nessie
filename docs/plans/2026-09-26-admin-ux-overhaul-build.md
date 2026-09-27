@@ -382,12 +382,10 @@ As built:
   `?modelProvider=`, because T3 made `?provider=` Connected accounts'
   consumed OAuth return and a name is state or consumed, never both.
 - **Company connections.** The organisation's scope holds the company cloud
-  browser and Locked apps. The lock list is read from the catalogue's
-  Installed view, the only read that reports a lock and can be read whole:
-  `/api/apps` has no lock filter and `/api/mcp/catalog` stops at 500 of the
-  roughly 6,700 entries. So a locked app nobody here connected is not listed,
-  and the section says so; a complete list needs a filtered read, held with
-  the app page's Lock for phase 2. A team's scope holds that team's shared
+  browser and Locked apps, which lists every app locked for the organisation —
+  the instance administrator's locks and its own — whole, from
+  `GET /api/apps?locked=true` (phase 2's closing follow-up, "per-organisation
+  app locks"). A team's scope holds that team's shared
   mailboxes (listed and connected for it alone) and its cloud browser; a mail
   surface's "Open mailbox settings" finds a shared mailbox's team when pressed.
 - **The team page** keeps two tabs, General and Overrides, as the route map

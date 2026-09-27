@@ -3,6 +3,7 @@ import {
   CATEGORY_PAGE_LIMIT,
   CATEGORY_PAGE_LIMIT_MAX,
   getStoreApp,
+  listLockedStoreApps,
   listStoreAppCategories,
   listStoreApps,
   resolveAppIcon,
@@ -42,6 +43,11 @@ import type { RouteDeps } from './types.js'
  * `categories[].count` remain SQL aggregates over the whole set. A client that
  * needs more of one category asks for the next page; it never infers a total
  * from what it was handed.
+ *
+ * **`GET /api/apps?locked=true` is the one whole read**, and a narrower
+ * audience: every app locked for the caller's organisation, by the instance
+ * administrator or by the organisation itself, for Company connections'
+ * Locked apps — so it answers that page's owners and admins, not every member.
  */
 
 const AppListQuerySchema = z.object({
@@ -59,6 +65,10 @@ const AppListQuerySchema = z.object({
   // (label, id), so a page boundary is stable without one, and a deep link to
   // "the third page of Development" stays a readable URL.
   offset: z.coerce.number().int().min(0).max(100_000).optional(),
+  // Every app locked for the caller's organisation, whole: Company
+  // connections' Locked apps. Its own read with its own audience, so it takes
+  // none of the catalogue's narrowing and there is no `false`.
+  locked: z.literal('true').optional(),
 })
 
 const AppSlugParamsSchema = z.object({
@@ -70,7 +80,7 @@ const AppIconParamsSchema = z.object({
 })
 
 export const registerAppRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
-  const { prisma, requireActorContext, fileService } = deps
+  const { prisma, requireActorContext, requireOrgAdmin, fileService } = deps
 
   app.get('/api/apps', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
@@ -78,6 +88,25 @@ export const registerAppRoutes = (app: FastifyInstance, deps: RouteDeps): void =
 
     const query = parseInput(AppListQuerySchema, request.query ?? {}, reply, 'query')
     if (!query) return reply
+
+    if (query.locked === 'true') {
+      // The list behind Company connections › Locked apps, answered to that
+      // page's audience — the organisation's owners and admins — rather than to
+      // every member the catalogue itself answers.
+      if (!requireOrgAdmin(actorContext, reply)) return reply
+      const narrowing = [query.query, query.category, query.installed, query.limit, query.offset]
+      if (narrowing.some((value) => value !== undefined)) {
+        sendApiError(
+          reply,
+          400,
+          'VALIDATION_ERROR',
+          'The locked apps are read whole; ask for them without a search, category, filter or page.',
+          'query',
+        )
+        return reply
+      }
+      return createApiResponse(await listLockedStoreApps(prisma, actorContext))
+    }
 
     const result = await listStoreApps(prisma, actorContext, {
       query: query.query,

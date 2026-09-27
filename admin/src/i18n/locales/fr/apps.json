@@ -404,5 +404,68 @@
     },
     "footerLead": "Vous cherchez autre chose ?",
     "footerTail": "ou ajoutez-en une avec son adresse."
+  },
+  "locks": {
+    "scopeSentence": {
+      "instance": "Verrouillée pour toutes les organisations de cette instance Nessie",
+      "organization": "Verrouillée pour votre organisation"
+    },
+    "openSentence": "Ouverte : tout le monde peut la connecter.",
+    "consequence": "Les membres ne peuvent pas la connecter eux-mêmes. Les comptes existants restent fonctionnels.",
+    "audience": {
+      "instance": "toutes les organisations",
+      "organization": "votre organisation"
+    },
+    "since": "depuis {{date}}",
+    "by": "par {{name}}",
+    "sentence": {
+      "instance": "Verrouillée pour toutes les organisations de cette instance Nessie{{datePart}}{{byPart}}.",
+      "organization": "Verrouillée pour votre organisation{{datePart}}{{byPart}}."
+    },
+    "action": {
+      "lock": {
+        "instance": "Verrouiller pour toutes les organisations",
+        "organization": "Verrouiller pour votre organisation"
+      },
+      "unlock": {
+        "instance": "Déverrouiller pour toutes les organisations",
+        "organization": "Déverrouiller pour votre organisation"
+      }
+    },
+    "held": {
+      "integration": "Le produit gère cette application ; son verrouillage ne peut pas être modifié ici.",
+      "instance": "Seul l’administrateur de l’instance peut la déverrouiller pour toutes les organisations.",
+      "organization": "Seul un propriétaire ou administrateur de l’organisation peut la déverrouiller."
+    },
+    "unavailable": {
+      "integration": "Le produit gère cette application ; elle ne peut pas être verrouillée ici.",
+      "organization": "Seul un propriétaire ou administrateur de l’organisation peut la verrouiller."
+    },
+    "accountsConnected_one": "{{count}} compte toujours connecté",
+    "accountsConnected_other": "{{count}} comptes toujours connectés",
+    "confirm": {
+      "audience": {
+        "instance": "toutes les organisations de cette instance Nessie",
+        "organization": "votre organisation"
+      },
+      "body": {
+        "instance": "Les membres de toutes les organisations de cette instance Nessie ne pourront plus la connecter eux-mêmes. Les comptes existants resteront actifs jusqu’à leur suppression.",
+        "organization": "Les membres de votre organisation ne pourront plus la connecter eux-mêmes. Les comptes existants resteront actifs jusqu’à leur suppression."
+      },
+      "title": {
+        "instance": "Verrouiller {{name}} pour {{audience}} ?",
+        "organization": "Verrouiller {{name}} pour {{audience}} ?"
+      }
+    },
+    "changeError": "Impossible de modifier le verrouillage.",
+    "unlockError": "Impossible de déverrouiller {{name}}.",
+    "list": {
+      "description": "Les membres ne peuvent plus connecter ces applications eux-mêmes. Les connexions existantes restent actives.",
+      "title": "Applications verrouillées",
+      "loadError": "Impossible de charger les applications verrouillées.",
+      "loading": "Chargement des applications verrouillées…",
+      "empty": "Aucune application n’est verrouillée pour votre organisation. Le verrouillage se règle sur la page de chaque application."
+    },
+    "you": "vous"
   }
 }
