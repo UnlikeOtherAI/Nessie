@@ -482,7 +482,7 @@ jobs:
         run: |
           set -euo pipefail
           setup="$(find windows-candidates -type f -name '*-setup.exe' -print -quit)"
-          msi="$(find windows-candidates -type f -name 'Nessie_*.msi' ! -name 'NessieExecutor_*' -print -quit)"
+          msi="$(find windows-candidates -type f -name 'Nessie_*_en-US.msi' ! -name 'NessieExecutor_*' -print -quit)"
           setup_signature="$(find windows-candidates -type f -name '*-setup.exe.sig' -print -quit)"
           executor_msi="$(find windows-candidates -maxdepth 1 -type f -name 'NessieExecutor_*_x64.msi' -print -quit)"
           test -n "$setup"
@@ -494,6 +494,11 @@ jobs:
           test "$(jq -r .signed windows-candidates/build-info.json)" = true
           cp "$setup" release-assets/Nessie-Windows-Setup.exe
           cp "$msi" release-assets/Nessie-Windows.msi
+          for culture in cs-CZ de-DE fr-FR it-IT es-ES; do
+            localized_msi="$(find windows-candidates -type f -name "Nessie_*_${culture}.msi" ! -name 'NessieExecutor_*' -print -quit)"
+            test -n "$localized_msi"
+            cp "$localized_msi" "release-assets/Nessie-Windows-${culture}.msi"
+          done
           cp "$setup_signature" release-assets/Nessie-Windows-Setup.exe.sig
           cp "$executor_msi" release-assets/Nessie-Executor-Windows.msi
           # Last gate before anything is uploaded: the executor installers are
@@ -586,7 +591,7 @@ jobs:
 
           - **macOS:** Apple Silicon and Intel desktop DMGs are Developer ID signed, notarized and stapled.
           - **Nessie Executor for macOS:** \`Nessie-Executor-macOS-*.dmg\` is the menu bar app. It is Developer ID signed, notarized and stapled: open it, drag it to Applications, and it runs with no bypass of any kind.
-          - **Windows:** the NSIS and MSI installers are Authenticode-signed by UnlikeOtherAI s.r.o. through Azure Artifact Signing.
+          - **Windows:** the NSIS installer and six WiX MSI installers are Authenticode-signed by UnlikeOtherAI s.r.o. through Azure Artifact Signing. `Nessie-Windows.msi` is en-US; `Nessie-Windows-cs-CZ.msi`, `Nessie-Windows-de-DE.msi`, `Nessie-Windows-fr-FR.msi`, `Nessie-Windows-it-IT.msi`, and `Nessie-Windows-es-ES.msi` provide localized MSI interfaces.
           - **Nessie Executor for Windows:** \`Nessie-Executor-Windows.msi\` installs the executor service and tray for a computer without the desktop app. It is signed by the same publisher.
           - **Linux:** AppImage and Debian packages are included with SHA-256 checksums.
           - **Android:** a signed, installable APK is included. Direct APK installs can open a newer signed APK in Android's package installer; Play Store builds leave updates to Google Play.
