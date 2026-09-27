@@ -290,5 +290,16 @@
     "clientRegistrationFailed": "Nessie konnte nicht bei {{app}} registriert werden. Versuch es erneut — falls es weiterhin auftritt, frag den Anbieter, ob die Anmeldung durch Drittanbieter erlaubt ist.",
     "clientApprovalRequired": "{{app}} akzeptiert nur vorab genehmigte Anmelde-Clients. Bitte den Anbieter, Nessie zu genehmigen, und verbinde die App dann erneut.",
     "connectionFailed": "Beim Verbinden mit {{app}} ist ein Fehler aufgetreten. Es wurde nichts gespeichert. Versuch es erneut."
+  },
+  "locked": {
+    "title": "Gesperrte Apps",
+    "description": "Apps, die von einem Organisationsadministrator gesperrt wurden, können hier weder entfernt noch getrennt werden.",
+    "empty": "Keine gesperrten Apps.",
+    "loadError": "Gesperrte Apps konnten nicht geladen werden.",
+    "stillConnected_one": "{{count}} App weiterhin verbunden",
+    "stillConnected_other": "{{count}} Apps weiterhin verbunden",
+    "stillConnected": "{{count}} Apps weiterhin verbunden",
+    "stillConnected_few": "{{count}} Apps weiterhin verbunden",
+    "stillConnected_many": "{{count}} Apps weiterhin verbunden"
   }
 }

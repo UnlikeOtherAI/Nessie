@@ -68,7 +68,7 @@ export const ProjectToolConnections = () => {
     <section className="grid gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-semibold text-[color:var(--tx)]">Tickets and code</h2>
+          <h2 className="font-semibold text-[color:var(--tx)]">{t('projectTools.title')}</h2>
           <p className="mt-1 text-sm text-[color:var(--tx2)]">
             {t('projectTools.description')}
           </p>
@@ -97,9 +97,8 @@ export const ProjectToolConnections = () => {
       <FormError>{error ?? undefined}</FormError>
 
       {mine.length === 0 ? (
-        <EmptyState title="Nothing connected">
-          Nothing is syncing yet. Connecting an account here does not change any board on
-          its own — a member of a project points it at that project afterwards.
+        <EmptyState title={t('projectTools.emptyTitle')}>
+          {t('projectTools.emptyBody')}
         </EmptyState>
       ) : (
         <div className="grid gap-2">

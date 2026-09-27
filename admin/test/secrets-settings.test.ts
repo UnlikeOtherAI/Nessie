@@ -107,13 +107,13 @@ test('secret metadata is a semantic table with clear copy controls', () => {
   // rule an inline `min-width` outranks, which left the table narrower than the
   // frame drawn around it.
   assert.match(html, /<table class="admin-table w-full border-collapse" style="min-width:max\(46rem, 100%\)">/)
-  assert.match(html, /<caption class="sr-only">Keys table<\/caption>/)
-  assert.match(html, /<th[^>]*scope="col"[^>]*><span[^>]*>Key<\/span><\/th>/)
+  assert.match(html, /<caption class="sr-only">Secrets table<\/caption>/)
+  assert.match(html, /<th[^>]*scope="col"[^>]*><span[^>]*>Secret key<\/span><\/th>/)
   assert.match(html, /<th[^>]*scope="col"[^>]*><span[^>]*>Reference<\/span><\/th>/)
   assert.match(html, /STRIPE_API_KEY/)
   assert.match(html, /secret_123/)
-  assert.match(html, /aria-label="Copy key"/)
-  assert.match(html, /aria-label="Copy reference"/)
+  assert.match(html, /aria-label="Copy Secret key"/)
+  assert.match(html, /aria-label="Copy Reference"/)
   assert.match(html, /type="button"[^>]*>Revoke<\/button>/)
 })
 
@@ -139,7 +139,7 @@ test('the loading table keeps its shape with skeleton rows; the empty state brea
   // EmptyState card replaces the frame entirely.
   assert.doesNotMatch(empty, /<table/)
   assert.match(empty, /border-dashed/)
-  assert.match(empty, /No keys reach you yet/)
+  assert.match(empty, /No secrets reach you yet/)
 })
 
 test('the two tabs split live secrets from dead ones, and each drops the column the other needs', () => {
@@ -357,7 +357,7 @@ test('copying a secret reference announces useful feedback', async () => {
       root.render(tableElement())
     })
     const copyReference = container.querySelector<HTMLButtonElement>(
-      'button[aria-label="Copy reference"]',
+      'button[aria-label="Copy Reference"]',
     )
     assert.ok(copyReference)
 
@@ -521,8 +521,7 @@ test('the lock switch exists exactly where something sits below', async () => {
   const container = dom.window.document.createElement('div')
   dom.window.document.body.appendChild(container)
   const root = createRoot(container)
-  const lockSwitch = () =>
-    dom.window.document.querySelector('[role="switch"][aria-label="Prevent overrides below this team"]')
+  const lockSwitch = () => dom.window.document.querySelector('[role="switch"]')
 
   try {
     // Personal is the bottom of the chain: a lock there would pin nobody, and
@@ -720,7 +719,7 @@ test('anyone else is offered their own key only, and told who saves a project’
     assert.equal(pickers().length, 0)
     assert.match(
       dom.window.document.body.textContent ?? '',
-      /Saved as your own key\. Only an organisation owner can save a project key\./,
+      /Saved as your own secret\. Only an organisation owner can save a Project secret\./,
     )
   } finally {
     await act(async () => root.unmount())

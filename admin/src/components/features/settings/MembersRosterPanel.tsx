@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import i18n from '../../../i18n/i18n'
 import { useSearchParams } from 'react-router-dom'
 import type { ProviderPerson, TeamInvitationRecord } from '@nessie/schemas'
 
@@ -45,7 +46,7 @@ const ROSTER_TABS = [
 ] as const
 
 const AUTOMATIC_TAB = {
-  label: 'Automatic team access', value: 'automatic', compactLabel: 'Access',
+  label: 'automaticMembership.title', value: 'automatic', compactLabel: 'members.access',
 } as const
 
 const dateLabel = (value: string | undefined, locale: string) => {
@@ -76,21 +77,16 @@ export const memberSubtitle = (member: ProviderPerson, scope: MemberRosterScope)
 const teamNotLinked = (error: unknown): boolean =>
   typeof error === 'object' && error !== null && 'code' in error && error.code === 'TEAM_NOT_LINKED'
 
-const invitationSubtitle = (invite: TeamInvitationRecord, scope: MemberRosterScope) => [
+const invitationSubtitle = (
+  invite: TeamInvitationRecord,
+  scope: MemberRosterScope,
+  locale: string,
+  t: (key: string, options?: Record<string, unknown>) => string,
+) => [
   invite.email,
   scope === 'organization' ? invite.team?.name : undefined,
   invite.expiresAt ? t('members.teamSection.expires', { date: dateLabel(invite.expiresAt, locale) }) : undefined,
 ].filter(Boolean).join(' · ')
-
-const rosterTitle = (tab: Exclude<RosterTab, 'automatic'>) => tab === 'active'
-  ? 'Active members'
-  : tab === 'pending' ? 'Pending invitations' : 'Deactivated members'
-
-const rosterSubtitle = (tab: Exclude<RosterTab, 'automatic'>, scope: MemberRosterScope) => {
-  if (tab === 'active') return scope === 'organization' ? 'People in your organisation.' : 'People in this team.'
-  if (tab === 'pending') return 'People you’ve invited who haven’t joined yet.'
-  return 'People whose access to your organisation is paused.'
-}
 
 /**
  * The one roster, at organisation and team scope: People, behind its scope
@@ -110,6 +106,7 @@ export const MembersRosterPanel = ({
   /** The team a team-scoped roster shows; `workingTeam` when it is the session's. */
   team?: { id: string; name: string; workingTeam: boolean }
 }) => {
+  const { t } = useTranslation('settings')
   const { me, token } = useAuthSession()
   const [searchParams] = useSearchParams()
   const [inviteOpen, setInviteOpen] = useState(false)
@@ -144,7 +141,11 @@ export const MembersRosterPanel = ({
   // permissions read cannot make it vanish under the person using it.
   const canSeeAutomatic = me?.features?.automaticMembership === true
     && (permissions?.addMember === true || tab === 'automatic')
-  const tabs = canSeeAutomatic ? [...ROSTER_TABS, AUTOMATIC_TAB] : ROSTER_TABS
+  const tabs = (canSeeAutomatic ? [...ROSTER_TABS, AUTOMATIC_TAB] : ROSTER_TABS).map((tab) => ({
+    ...tab,
+    compactLabel: t(tab.compactLabel),
+    label: t(tab.label),
+  }))
   const notLinked = teamNotLinked(roster.query.error)
 
   const members = roster.items
@@ -160,9 +161,9 @@ export const MembersRosterPanel = ({
         primary: true,
         priority: 1,
       }] : undefined}
-      eyebrow={scope === 'organization' ? 'Organisation' : 'Team'}
+      eyebrow={scope === 'organization' ? t('organization.organisation') : t('team.team')}
       host={host}
-      title="People"
+      title={t('members.title')}
     >
       <div className="grid w-full gap-8 py-4">
         <TabBar
@@ -201,13 +202,12 @@ export const MembersRosterPanel = ({
           </div>
           {notLinked && tab !== 'pending' ? (
             <Notice tone="info">
-              {`${team?.name ?? 'This team'} isn’t connected to your sign-in provider, so its people can’t be `
-                + 'listed here. It gets connected the next time somebody signs in to it there.'}
+              {t('members.teamNotLinked', { team: team?.name ?? t('team.team') })}
             </Notice>
           ) : (
           <QueryState
-            errorLabel={tab === 'pending' ? 'Invitations could not be loaded.' : 'People could not be loaded.'}
-            loadingLabel={tab === 'pending' ? 'Loading invitations…' : 'Loading people…'}
+            errorLabel={tab === 'pending' ? t('members.invitationsLoadFailed') : t('members.loadFailed')}
+            loadingLabel={tab === 'pending' ? t('members.loadingInvitations') : t('members.loadingMembers')}
             query={(current ?? roster).query}
           >
             {() => tab === 'pending' ? (
@@ -232,8 +232,8 @@ export const MembersRosterPanel = ({
               )
             ) : (
               members.length === 0 ? (
-                <EmptyState title={tab === 'active' ? 'No active members' : 'No deactivated members'}>
-                  {tab === 'active' ? 'Invite someone to add the first member.' : 'People you deactivate show up here.'}
+                <EmptyState title={tab === 'active' ? t('members.noActiveMembers') : t('members.noDeactivatedMembers')}>
+                  {tab === 'active' ? t('members.inviteFirst') : t('members.deactivatedHelp')}
                 </EmptyState>
               ) : (
                 <ul aria-label={t(tab === 'active' ? 'members.activeMembers' : 'members.deactivatedMembers')}

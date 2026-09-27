@@ -79,7 +79,7 @@ export const StatusesPage = () => {
   return (
     <SettingsPanel
       actions={actions}
-      eyebrow="Your settings"
+      eyebrow={t('security.yourSettings')}
       // Always visible: an empty or single-page list keeps its size control,
       // and the table above it does not grow and shrink as pages change.
       footer={
@@ -106,7 +106,7 @@ export const StatusesPage = () => {
           {t('statuses.description')}
         </p>
       }
-      title="Status"
+      title={t('statuses.title')}
     >
       <FormError className="mb-3">{actionError}</FormError>
 

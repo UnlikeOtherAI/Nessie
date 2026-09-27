@@ -20,20 +20,21 @@ export const OrganizationAdministrationGate = ({
   children: ReactNode
   host?: SettingsTabHostProps
 }) => {
+  const { t } = useTranslation('settings')
   const organization = useCurrentOrganization()
   const status = organization.data?.administration.status
 
   if (organization.isLoading) {
     return (
-      <SettingsPanel eyebrow="Organisation" host={host} title="Organisation">
-        <p className="text-sm text-[color:var(--tx3)]">Checking organisation access…</p>
+      <SettingsPanel eyebrow={t('organization.organisation')} host={host} title={t('organization.organisation')}>
+        <p className="text-sm text-[color:var(--tx3)]">{t('organization.checkingAccess')}</p>
       </SettingsPanel>
     )
   }
 
   if (organization.isError) {
     return (
-      <SettingsPanel eyebrow="Organisation" host={host} title="Organisation unavailable">
+      <SettingsPanel eyebrow={t('organization.organisation')} host={host} title={t('organization.unavailable')}>
         <p className="text-sm text-[color:var(--tx2)]">
           {t('organization.accessLoadFailed')}
         </p>
@@ -43,7 +44,7 @@ export const OrganizationAdministrationGate = ({
 
   if (status === 'unavailable') {
     return (
-      <SettingsPanel eyebrow="Organisation" host={host} title="Organisation unavailable">
+      <SettingsPanel eyebrow={t('organization.organisation')} host={host} title={t('organization.unavailable')}>
         <p className="text-sm text-[color:var(--tx2)]">
           {t('organization.accessCheckFailed')}
         </p>
@@ -53,9 +54,9 @@ export const OrganizationAdministrationGate = ({
 
   if (status !== 'allowed') {
     return (
-      <SettingsPanel eyebrow="Organisation" host={host} title="Organisation">
+      <SettingsPanel eyebrow={t('organization.organisation')} host={host} title={t('organization.organisation')}>
         <p className="text-sm text-[color:var(--tx2)]">
-          Only organisation admins can see this page.
+          {t('organization.adminOnlyPage')}
         </p>
       </SettingsPanel>
     )

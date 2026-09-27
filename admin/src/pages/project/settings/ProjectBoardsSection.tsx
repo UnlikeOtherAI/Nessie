@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import { BoardCreateDialog } from '../../../components/features/projects/kanban/BoardCreateDialog'
 import { BoardIcon } from '../../../components/features/projects/kanban/BoardIcon'
@@ -18,9 +19,6 @@ const boardPath = (projectId: string, board: BoardRecord): string =>
 const boardSettingsPath = (projectId: string, boardId: string): string =>
   `/projects/${projectId}/boards/${boardId}/settings`
 
-const styleLabel = (board: BoardRecord): string =>
-  board.style === 'scrum' ? 'Iterations' : 'Kanban'
-
 type ProjectBoardsSectionProps = {
   canModify: boolean
   projectId: string
@@ -37,6 +35,7 @@ type ProjectBoardsSectionProps = {
  * the create dialog and leaves the address (`useConsumedIntent`).
  */
 export const ProjectBoardsSection = ({ canModify, projectId }: ProjectBoardsSectionProps) => {
+  const { t } = useTranslation('projects')
   const navigate = useNavigate()
   const prewarm = usePrewarm()
   const boardsQuery = useProjectBoards(projectId)
@@ -62,26 +61,26 @@ export const ProjectBoardsSection = ({ canModify, projectId }: ProjectBoardsSect
       onClick={() => setCreateOpen(true)}
       type="button"
     >
-      New board
+      {t('boardDirectory.new')}
     </button>
   )
 
   return (
     <Section
       actions={boards.length > 0 ? newBoard : undefined}
-      description="Each board is its own way of looking at the project's work, with its own columns and watchers."
-      title="Boards"
+      description={t('projectSettings.boardsDescription')}
+      title={t('boardDirectory.title')}
     >
-      <QueryState errorLabel="Couldn't load boards." loadingLabel="Loading boards…" query={boardsQuery}>
+      <QueryState errorLabel={t('boardDirectory.error')} loadingLabel={t('boardDirectory.loading')} query={boardsQuery}>
         {() => boards.length === 0 ? (
-          <EmptyState action={newBoard} title="No boards yet.">
-            Create a board to organise this project&apos;s tickets.
+          <EmptyState action={newBoard} title={t('boardDirectory.empty')}>
+            {t('boardDirectory.emptyDescription')}
           </EmptyState>
         ) : (
           <DataTable
             columns={[
               {
-                header: 'Board',
+                header: t('boardDirectory.board'),
                 key: 'name',
                 render: (board) => (
                   <span className="flex min-w-0 flex-col gap-0.5">
@@ -90,13 +89,13 @@ export const ProjectBoardsSection = ({ canModify, projectId }: ProjectBoardsSect
                       <span className="break-words">{board.name}</span>
                     </span>
                     <span className="text-xs text-[color:var(--tx3)]">
-                      {styleLabel(board)} · {board.isDefault ? 'Default' : 'Not default'} · {board.columns.length} columns
+                      {t(board.style === 'scrum' ? 'boardDirectory.iterations' : 'boardDirectory.kanban')} · {board.isDefault ? t('boardDirectory.default') : t('boardDirectory.notDefault')} · {t('boardDirectory.columnCount', { count: board.columns.length })}
                     </span>
                   </span>
                 ),
               },
               {
-                header: 'Actions',
+                header: t('boardDirectory.actions'),
                 key: 'actions',
                 render: (board) => (
                   <span className="inline-flex flex-col items-start gap-0.5">
@@ -105,14 +104,14 @@ export const ProjectBoardsSection = ({ canModify, projectId }: ProjectBoardsSect
                       to={boardPath(projectId, board)}
                       {...prewarmRowHandlers(prewarm, boardPath(projectId, board))}
                     >
-                      Open board
+                      {t('boardDirectory.open')}
                     </Link>
                     <Link
                       className="admin-link inline-flex min-h-11 items-center"
                       to={boardSettingsPath(projectId, board.id)}
                       {...prewarmRowHandlers(prewarm, boardSettingsPath(projectId, board.id))}
                     >
-                      Settings
+                      {t('boardDirectory.settings')}
                     </Link>
                   </span>
                 ),
@@ -120,7 +119,7 @@ export const ProjectBoardsSection = ({ canModify, projectId }: ProjectBoardsSect
               },
             ]}
             expandable
-            label="Project boards"
+            label={t('boardDirectory.tableLabel')}
             layout="fixed"
             rowKey={(board) => board.id}
             rows={boards}

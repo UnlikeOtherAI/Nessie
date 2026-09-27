@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import type { TFunction } from 'i18next'
 
 import { Notice } from '../../primitives/Notice'
 import { SettingsPanel, type SettingsTabHostProps } from '../../shared/SettingsPanel'
@@ -14,26 +16,25 @@ type AdminScopeNoticeProps = {
   title: string
 }
 
-const body = (resolution: PendingResolution, refusal: ReactNode): ReactNode => {
+const body = (resolution: PendingResolution, refusal: ReactNode, t: TFunction<'settings'>): ReactNode => {
   switch (resolution.status) {
     case 'loading':
     case 'landing':
-      return <p className="text-sm text-[color:var(--tx3)]">Loading…</p>
+      return <p className="text-sm text-[color:var(--tx3)]">{t('common.loading')}</p>
     case 'failed':
-      return <Notice tone="danger">Teams could not be loaded. Try again in a moment.</Notice>
+      return <Notice tone="danger">{t('organization.teamsLoadFailed')}</Notice>
     case 'refused':
       return <div className="text-sm text-[color:var(--tx2)]">{refusal}</div>
     case 'unavailable':
       return (
         <Notice tone="info">
-          {`${resolution.option.unavailableReason ?? ''} Choose another scope above.`}
+          {t('organization.chooseAnotherScope')}
         </Notice>
       )
     case 'unknown':
       return (
         <Notice tone="warning">
-          This address names a team that isn’t in your organisation, or one you can’t open here.
-          Choose a scope above.
+          {t('organization.teamScopeUnavailable')}
         </Notice>
       )
   }
@@ -45,8 +46,11 @@ const body = (resolution: PendingResolution, refusal: ReactNode): ReactNode => {
  * viewer may not use or one that does not exist. Each keeps the page's header
  * and its switch, so the way to a real scope stays on screen.
  */
-export const AdminScopeNotice = ({ host, refusal, resolution, title }: AdminScopeNoticeProps) => (
-  <SettingsPanel eyebrow="Organisation" host={host} title={title}>
-    {body(resolution, refusal)}
-  </SettingsPanel>
-)
+export const AdminScopeNotice = ({ host, refusal, resolution, title }: AdminScopeNoticeProps) => {
+  const { t } = useTranslation('settings')
+  return (
+    <SettingsPanel eyebrow={t('organization.organisation')} host={host} title={title}>
+      {body(resolution, refusal, t)}
+    </SettingsPanel>
+  )
+}

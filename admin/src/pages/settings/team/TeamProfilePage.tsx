@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
 import { teamScopedPath } from '../../../lib/admin-scope'
@@ -53,6 +54,7 @@ const renameHelp = (
  */
 
 export const TeamProfilePage = ({ host, team }: { host?: SettingsTabHostProps; team?: TeamRecord }) => {
+  const { t } = useTranslation('settings')
   const rename = useRenameTeam()
   const { me, reconcileSession } = useAuthSession()
   const [name, setName] = useState('')
@@ -113,7 +115,7 @@ export const TeamProfilePage = ({ host, team }: { host?: SettingsTabHostProps; t
   }
 
   return (
-    <SettingsPanel eyebrow="Teams" host={host} title="Profile">
+    <SettingsPanel eyebrow={t('team.teams')} host={host} title={t('profile.title')}>
       <div className="grid gap-4">
         <Card as="section">
           <SectionLabel>{t('team.name')}</SectionLabel>
@@ -182,15 +184,15 @@ export const TeamProfilePage = ({ host, team }: { host?: SettingsTabHostProps; t
 
         {team ? (
           <Card as="section">
-            <SectionLabel>People</SectionLabel>
+            <SectionLabel>{t('members.local.people')}</SectionLabel>
             <p className="mt-2 text-sm text-[color:var(--tx2)]">
-              Who is in this team, and who has been invited.
+              {t('team.peopleDescription')}
             </p>
             <Link
               className="mt-3 inline-block text-sm text-[color:var(--lnk)] hover:underline"
               to={teamScopedPath('/admin/people', team.id)}
             >
-              Open this team’s people
+              {t('team.openPeople')}
             </Link>
           </Card>
         ) : null}

@@ -42,9 +42,7 @@ export type { Theme } from '../lib/theme-storage'
  */
 
 type ThemeOption = {
-  description: string
   id: Theme
-  label: string
 }
 
 type ThemeContextValue = {
@@ -64,69 +62,43 @@ type ThemeContextValue = {
 
 const BUILT_IN_THEMES = [
   {
-    description: 'Navy navigation around a white work surface.',
     id: 'nessie',
-    label: 'Nessie',
   },
   {
-    description: 'Warm sand surfaces with terracotta controls.',
     id: 'sandstone',
-    label: 'Sandstone',
   },
   {
-    description: 'Classic purple-on-dark Nessie palette.',
     id: 'nebula',
-    label: 'Classic',
   },
   {
-    description: 'Neutral slate surfaces with a clear blue accent.',
     id: 'midnight',
-    label: 'Midnight',
   },
   {
-    description: 'Light surfaces, dark text, and readable blue accents.',
     id: 'daylight',
-    label: 'Daylight',
   },
   {
-    description: 'Paper-white surfaces with black and grey controls.',
     id: 'blckwhte',
-    label: 'Blckwhte',
   },
   {
-    description: 'Deep green-charcoal surfaces with a calm emerald accent.',
     id: 'forest',
-    label: 'Forest',
   },
   {
-    description: 'Navy-teal depth with clear cyan controls and links.',
     id: 'ocean',
-    label: 'Ocean',
   },
   {
-    description: 'Warm dark brown surfaces with a grounded orange accent.',
     id: 'sunset',
-    label: 'Sunset',
   },
   {
-    description: 'Dark plum surfaces with rose and magenta emphasis.',
     id: 'rose',
-    label: 'Rose',
   },
   {
-    description: 'Neutral grayscale surfaces with restrained steel accents.',
     id: 'graphite',
-    label: 'Graphite',
   },
   {
-    description: 'Maximum separation for text, controls, and surfaces.',
     id: 'contrast',
-    label: 'High Contrast',
   },
   {
-    description: 'Follow your OS light/dark setting.',
     id: 'system',
-    label: 'System',
   },
 ] as const satisfies readonly ThemeOption[]
 
@@ -272,15 +244,13 @@ export const ThemeProvider = ({ children }: PropsWithChildren) => {
       themes: savedEvaluated
         ? [
           {
-            description: "Your organisation's colours.",
             id: 'organization' as const,
-            label: organization?.name ?? 'Organisation',
           },
           ...BUILT_IN_THEMES,
         ]
         : BUILT_IN_THEMES,
     }),
-    [applied, choice, effective, organization?.name, savedEvaluated, setTheme],
+    [applied, choice, effective, savedEvaluated, setTheme],
   )
 
   return (

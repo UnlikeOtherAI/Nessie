@@ -20,6 +20,7 @@ import { toFormErrors } from '../../../facades/forms/form-errors'
  * them.
  */
 export const OrganizationProfilePage = ({ host }: { host?: SettingsTabHostProps }) => {
+  const { t } = useTranslation('settings')
   const { data: organization, isLoading } = useCurrentOrganization()
   const updateOrganization = useUpdateOrganization()
 
@@ -56,7 +57,7 @@ export const OrganizationProfilePage = ({ host }: { host?: SettingsTabHostProps 
   const canSave = dirty && name.trim().length > 0 && !updateOrganization.isPending
 
   return (
-    <SettingsPanel eyebrow="Organisation" host={host} title="Profile">
+    <SettingsPanel eyebrow={t('organization.organisation')} host={host} title={t('profile.title')}>
       <div className="grid gap-4">
         <Card as="section">
           <SectionLabel>{t('organization.name')}</SectionLabel>

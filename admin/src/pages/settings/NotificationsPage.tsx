@@ -20,6 +20,7 @@ const getBrowserTimeZone = (): string =>
   Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
 
 export const NotificationsPage = () => {
+  const { t } = useTranslation('settings')
   const { me } = useAuthSession()
   const { focusModeEnabled, setFocusModeEnabled, updating: focusModeUpdating } = useFocusMode()
   const channelsQuery = useChannels()
@@ -58,8 +59,8 @@ export const NotificationsPage = () => {
 
   return (
     <SettingsPanel
-      eyebrow="Your settings"
-      title="Notifications"
+      eyebrow={t('security.yourSettings')}
+      title={t('notifications.title')}
       actions={[
         {
           disabled: updatePreferences.isPending,

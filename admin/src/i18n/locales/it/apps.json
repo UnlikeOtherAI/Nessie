@@ -290,5 +290,16 @@
     "clientRegistrationFailed": "Non è stato possibile registrare Nessie presso {{app}} per consentire l’accesso. Riprova: se il problema persiste, chiedi al provider se è consentito l’accesso tramite servizi di terze parti.",
     "clientApprovalRequired": "{{app}} accetta solo client di accesso approvati in precedenza. Chiedi al provider di approvare Nessie, poi riconnetti l’app.",
     "connectionFailed": "Si è verificato un errore durante la connessione a {{app}}. Non è stato salvato nulla. Riprova."
+  },
+  "locked": {
+    "title": "App bloccate",
+    "description": "Le app bloccate da un amministratore dell’organizzazione non possono essere rimosse o scollegate qui.",
+    "empty": "Nessuna app bloccata.",
+    "loadError": "Impossibile caricare le app bloccate.",
+    "stillConnected_one": "{{count}} app ancora collegata",
+    "stillConnected_other": "{{count}} app ancora collegate",
+    "stillConnected": "{{count}} app ancora collegate",
+    "stillConnected_few": "{{count}} app ancora collegate",
+    "stillConnected_many": "{{count}} app ancora collegate"
   }
 }
