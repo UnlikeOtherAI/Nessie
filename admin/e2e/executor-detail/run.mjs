@@ -11,6 +11,7 @@ import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigat
 const SECTIONS = 'Computer sections'
 
 const executorId = '33333333-3333-4333-8333-333333333333'
+const scoutId = '55555555-5555-4555-8555-555555555555'
 const userId = '11111111-1111-4111-8111-111111111111'
 const changeId = '44444444-4444-4444-8444-444444444444'
 const teamId = '77777777-7777-4777-8777-777777777777'
@@ -61,7 +62,9 @@ const openContext = async (browser, width, { policies = standing } = {}) => {
     people: [{ userId, name: 'Alex', role: 'admin' }], projects: [],
     availablePeople: [{ userId: invitedId, name: 'Sam' }],
     availableProjects: [{ projectId, name: 'Website' }] }
-  const state = { sharing: [], ended: [], policies: [...policies], prepared: null, unexpected: [] }
+  const state = {
+    sharing: [], ended: [], grants: [], scoutAllowed: false, policies: [...policies], prepared: null, unexpected: [],
+  }
   const context = await browser.newContext({ hasTouch: width === 390, viewport: { width, height: 900 } })
   await context.route('**/api/**', async (route) => {
     const path = new URL(route.request().url()).pathname
@@ -86,6 +89,19 @@ const openContext = async (browser, width, { policies = standing } = {}) => {
     }
     if (path.endsWith('/access')) return respond(access)
     if (path === `/api/executors/${executorId}/agents`) return route.fulfill({ json: { data: [], meta: { total: 0, hasMore: false, prevCursor: null, nextCursor: null } } })
+    // The Agents tab is the one grant (AllowAgents over `computer:<id>`).
+    const grantPath = decodeURIComponent(path)
+    const scout = () => ({ agentId: scoutId, allowed: state.scoutAllowed, name: 'Scout', role: null, tools: null, visibility: 'team' })
+    if (grantPath === `/api/accounts/computer:${executorId}/agents` && method === 'GET') {
+      return respond({ agents: [scout()], canManage: true, manageReason: null, rule: 'listed',
+        subjectId: `computer:${executorId}`, toolsLabel: null })
+    }
+    if (grantPath === `/api/accounts/computer:${executorId}/agents/${scoutId}` && method === 'PUT') {
+      const { allowed } = route.request().postDataJSON()
+      state.grants.push(allowed)
+      state.scoutAllowed = allowed
+      return respond({ agent: scout(), subjectId: `computer:${executorId}` })
+    }
     if (path === `/api/executors/${executorId}/leases`) return respond([])
     if (path === `/api/executors/${executorId}/standing-policies` && method === 'GET') {
       return respond({ policies: state.policies })
@@ -142,8 +158,13 @@ try {
     assert.doesNotMatch(await overview.innerText(), /_/, 'no status or operation reaches the page as its name')
     await page.screenshot({ animations: 'disabled', path: resolve(output, `overview-${width}.png`) })
     await clickTab(page, SECTIONS, 'Agents')
-    try { await page.getByRole('button', { name: 'Add agent', exact: true }).waitFor() }
+    const allowScout = page.getByRole('switch', { name: 'Let Scout use this' })
+    try { await allowScout.waitFor() }
     catch (error) { console.error(await page.locator('body').innerText(), errors, unexpected); throw error }
+    assert.equal(await allowScout.isChecked(), false)
+    await allowScout.click()
+    await page.waitForFunction(() => document.querySelector('[role="switch"][aria-checked="true"]'))
+    assert.deepEqual(state.grants, [true], 'the switch writes the one grant for this computer')
     assert.equal(await page.getByRole('dialog').count(), 0)
     assert.equal(await page.getByText('Your effective access:', { exact: false }).count(), 0)
     assert.equal(await page.getByText('Local Ollama', { exact: true }).count(), 0)

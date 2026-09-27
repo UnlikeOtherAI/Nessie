@@ -12,20 +12,11 @@
  * module stays free of React and the icon library and can be asserted as data.
  */
 
-export const INTEGRATION_SLUGS = [
-  'google-workspace',
-  'microsoft-365',
-  'slack',
-  'jira',
-  'linear',
-  'github',
-  'trello',
-  'cloud-browser',
-  'deep-water',
-  'local-ai',
-] as const
-export type IntegrationSlug = (typeof INTEGRATION_SLUGS)[number]
+import type { IntegrationSlug } from '@nessie/schemas'
 
+// The slugs are the one list in `@nessie/schemas` the integration pages answer.
+// The path is spelled here because a component may not import a page module;
+// admin/test/apps-integrations-shelf.test.ts pins it to the pages' own helper.
 export const integrationPath = (slug: IntegrationSlug): string =>
   `/admin/apps/integrations/${slug}`
 

@@ -1,8 +1,10 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useIsOwner } from '../../../../facades/auth/hooks'
 import type { AgentRecord } from '../../../../lib/api-client'
 import { COMPUTERS_PATH } from '../../../../navigation/computers'
 import { PageBody, Section } from '../../../shared/PageBody'
+import { CheckAccessDialog } from '../../accounts/CheckAccessDialog'
 import { AgentBrowserPanel } from '../../browser-cloud/AgentBrowserPanel'
 import { AgentAvailableTools } from '../AgentAvailableTools'
 import { AgentEmailSection } from '../AgentEmailSection'
@@ -43,10 +45,22 @@ export const AgentAccessTab = ({ agent, builtIn, canEdit }: AgentAccessTabProps)
   // Claiming, changing and deleting an agent's address are the organisation
   // owner's (the mailbox routes' `requireOwner`), whoever else may edit it.
   const isOwner = useIsOwner()
+  const [checkOpen, setCheckOpen] = useState(false)
   return (
     <PageBody>
       {builtIn ? <BuiltInAgentNote /> : null}
       <Section
+        // "Why can't it reach …?" answered step by step, with the page that fixes each.
+        actions={(
+          <button
+            className="admin-button admin-button-secondary admin-button-compact"
+            data-testid="agent-check-access"
+            onClick={() => setCheckOpen(true)}
+            type="button"
+          >
+            Check access
+          </button>
+        )}
         description={canEdit
           ? 'Switch tools and connected apps on or off, then save. Cloud browser, project and other protected tools are an organisation owner’s to grant.'
           : 'The tools and connected apps this agent may use. Only someone who manages it can change them.'}
@@ -56,6 +70,7 @@ export const AgentAccessTab = ({ agent, builtIn, canEdit }: AgentAccessTabProps)
             a reader and an editor never see two different catalogues. */}
         <AgentAvailableTools agent={agent} editable={!builtIn} />
       </Section>
+      <CheckAccessDialog agentId={agent.id} onClose={() => setCheckOpen(false)} open={checkOpen} />
 
       {builtIn ? null : (
         <Section title="Cloud browser">

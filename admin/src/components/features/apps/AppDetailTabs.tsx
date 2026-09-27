@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import type { AppConnectionSummaryRecord, AppDetailRecord } from '@nessie/schemas'
 import { TabBar, type TabBarItem } from '../../primitives/TabBar'
-import { AppAgentAccessList } from './AppAgentAccessList'
+import { AppAgentsWithAccess } from './AppAgentsWithAccess'
 import { AppCapabilityList } from './AppCapabilityList'
 import { AppConnectTab } from './AppConnectTab'
 import { AppConnectionsList } from './AppConnectionsList'
@@ -97,7 +97,7 @@ export const AppDetailTabs = ({
             removing={removing}
           />
         ) : null}
-        {activeTab === 'agents' ? <AppAgentAccessList app={app} /> : null}
+        {activeTab === 'agents' ? <AppAgentsWithAccess app={app} /> : null}
         {activeTab === 'manage' ? <AppManageTab app={app} /> : null}
       </div>
     </div>

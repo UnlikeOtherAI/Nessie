@@ -27,11 +27,11 @@ import { useShellEnvironment } from '../providers/ShellEnvironmentProvider'
 
 /** One machine: Overview · Agents · Sharing · Sessions · Activity, with its lifecycle in the Computer menu. */
 export const ExecutorDetailPage = () => {
-  const { token, me } = useAuthSession()
-  return <ExecutorDetailContent token={token} teamId={me?.context.teamId} />
+  const { me } = useAuthSession()
+  return <ExecutorDetailContent teamId={me?.context.teamId} />
 }
 
-export const ExecutorDetailContent = ({ token, teamId }: { token: string | null; teamId?: string }) => {
+export const ExecutorDetailContent = ({ teamId }: { teamId?: string }) => {
   const navigate = useNavigate()
   const navigation = usePhoneNavigation()
   const { executorId } = useParams<{ executorId?: string }>()
@@ -102,7 +102,7 @@ export const ExecutorDetailContent = ({ token, teamId }: { token: string | null;
           {executor.status === 'pending_pairing' ? <ExecutorPairingPendingNotice /> : null}
           <ExecutorDetailPanels teamId={teamId} accessQuery={accessQuery} executor={executor}
             hasLocalModels={hasLocalModels} onPrepared={setPrepared} onPreparedPromotion={setPromotion}
-            tab={tab} token={token} />
+            tab={tab} />
         </div>
       </div>
       {panel === 'models' ? <Dialog onClose={() => setPanel(null)} open title="Local models">
