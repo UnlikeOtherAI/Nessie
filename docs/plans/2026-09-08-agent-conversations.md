@@ -230,9 +230,10 @@ two different doors depending on who is speaking (below).
 
 ## API
 
-- `GET /api/agents/:agentId/conversations?limit&cursor` → paginated
+- `GET /api/agents/:agentId/conversations?limit&cursor&q` → paginated
   `AgentConversationRecord[]`, via `listAgentConversationsForUser`. UUID-guard
-  the id first (a malformed id reaching a uuid column is a 500).
+  the id first (a malformed id reaching a uuid column is a 500). `q` narrows
+  every page — see "The agent DM's own column" below.
 - `POST /api/agents/:agentId/conversations` → 201
   `{ conversation: AgentConversationRecord, message: MessageRecord | null }`.
   Calls `startAgentConversation`, then, when `message` is present, posts it
@@ -807,16 +808,12 @@ returns the first thread and the room still holds one, a message makes the
 button a button again, and a job, a title, and another person each open their
 own) and in the browser by `run.mjs` → `one-empty-at-a-time`.
 
-Since an agent DM's doorway moved to the sidebar
-([reply-threads.md](../standards/reply-threads.md)), a press there is still
-answered `reused` and lands the reader in that conversation, but nothing says
-why: the blink and the notice belong to the column, which a DM no longer
-offers. So the browser case proves the rule at the sidebar and proves the
-notice in a shared room's column, where it still lives. A reader already
-standing in the empty conversation who presses the sidebar's button is
-navigated to where they already are and told nothing
-(`SidebarAgentSessions` ignores `reused`) — the "broken button" this section
-was written to prevent.
+An agent DM's sidebar doorway ([reply-threads.md](../standards/reply-threads.md))
+is still answered `reused` and lands the reader in that conversation without
+saying why (`SidebarAgentSessions` ignores `reused`). The DM's own column and
+Conversations tab (below) carry the button, blink and notice again, through
+the same `useAgentConversationStart` the shared room's column uses; the
+browser case still proves the notice in a shared room's column.
 
 
 ## Cross-model review (2026-09-08)
@@ -899,3 +896,49 @@ that DM, with a durable per-person/agent cache and a one-hour generation cooldow
 Opening the home alone never regenerates unchanged history. See the
 [completed home suggestions plan](../done/2026-09-26-agent-home-suggestions.md) for activity detection,
 source privacy, failure behavior and verification.
+
+## The agent DM's own column (2026-09-27)
+
+An agent DM lists every conversation with its agent beside the one on screen,
+so a long history can be searched and paged without leaving the DM. It is one
+component, `AgentConversationBrowser`
+(`admin/src/components/features/agents/conversations/`), in two places:
+
+- **A column on the left**, on every route of the DM (its home and each
+  conversation), when the width the column and the conversation share leaves
+  the conversation at least `CONVERSATION_MIN_WIDTH_BESIDE_COLUMN` (448 px)
+  beside the 256 px column. `useConversationsColumnFit`
+  (`admin/src/pages/channels/`) measures that allocation, not the viewport, so
+  the sidebar's width and a reply panel standing beside the conversation both
+  count; it stores the answer rather than the width, so a window drag
+  re-renders only when the column appears or goes. `single` never gets the
+  column — a phone decides its layout by form factor, so rotating it cannot
+  make it multi-column.
+- **The DM's first tab, Conversations**, on the DM's home where there is no
+  column: phones and upright tablets. It is the tab the home opens on
+  (`useChannelTab` passes it as `useTabParam`'s fallback); inside a
+  conversation the way back to the list is Back, so the tab is not offered
+  there. Until the page is measured the tab is "not known yet", never
+  "unavailable", so a `?tab=conversations` link is not rewritten to Messages.
+
+Both carry "New conversation" (`AgentConversationStartButton` — the rail
+column's button, blink and notice, not a copy), a search box, and the rows of
+`AgentConversationList` in its `column` presentation: the panel's rows under
+their own test ids, paged 30 at a time by a **Show more** link. The column's
+list reads `agentKeys.conversationView(agentId, search, pageSize)`, a child
+of the shared list's key: every invalidation of the list reaches it, and
+paging it never lengthens the sidebar tree reading the shared entry.
+
+**Search is the server's.** `?q=` narrows the candidate threads before they
+are ordered and paged (`buildConversationSearchWhere`,
+`packages/team-admin/src/agent-conversation-search.ts`), so it reaches
+conversations no page has loaded. It is plain case-insensitive containment
+over what the list shows: a conversation's title, a General row's room, and
+the text of its messages — only messages with no disclosure basis and not
+`system`, the global message search's fail-closed rule, because a match on
+a withheld message would confirm words its reader is shown only as withheld.
+The clause is ANDed beside the list rule, never spread into it. A search
+opens the Tickets and Documents folds, since a folded match is not one
+anybody can see. Proved in `api/test/agent-conversations-postgres.test.ts`
+("a search narrows the list …") and `admin/test/agent-conversations-column.test.ts`.
+

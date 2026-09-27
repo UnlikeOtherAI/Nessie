@@ -1,0 +1,124 @@
+import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
+
+import { useStartAgentConversation } from '../../../../facades/agents/hooks'
+import { formErrorMessage } from '../../../../facades/forms/form-errors'
+import { Notice } from '../../../primitives/Notice'
+import { conversationPath } from './AgentConversationList'
+import { focusComposerState } from './conversation-intent'
+
+/** How long the nudge stands before the list goes quiet again. */
+const NUDGE_VISIBLE_MS = 8_000
+
+/** The conversation the button just pointed back at, and which press pointed at it. */
+export type ConversationNudge = { conversationId: string; press: number }
+
+/**
+ * "New conversation" above a list of an agent's conversations — the rail's
+ * column in a shared room, and an agent DM's own column and Conversations tab.
+ *
+ * The conversation is created empty, in the room the reader is standing in, and
+ * the caret lands in its composer. The server refuses to stack a second empty
+ * conversation (`startAgentConversation` → `reused`), and a refusal nobody can
+ * read is a button that looks broken — so the `nudge` names the one that came
+ * back: the list blinks its row (`flash`) and the notice says why, in the
+ * agent's own voice. The `press` count is what restarts the blink: pressing
+ * again on the same conversation re-keys its row, so the animation plays from
+ * the top instead of standing still on a class that never changed.
+ */
+export const useAgentConversationStart = (input: {
+  agentId: string
+  /** The room a new conversation starts in; null offers none. */
+  channelId: string | null
+  /** The conversation on screen: a press that returns it goes nowhere. */
+  activeThreadId: string | null
+}) => {
+  const { t } = useTranslation('agentConversations')
+  const navigate = useNavigate()
+  const startConversation = useStartAgentConversation()
+  const [error, setError] = useState<string | null>(null)
+  const [nudge, setNudge] = useState<ConversationNudge | null>(null)
+
+  useEffect(() => {
+    if (!nudge) return undefined
+    const timer = window.setTimeout(() => setNudge(null), NUDGE_VISIBLE_MS)
+    return () => window.clearTimeout(timer)
+  }, [nudge])
+
+  const start = () => {
+    if (!input.channelId || startConversation.isPending) return
+    setError(null)
+    startConversation.mutate(
+      { agentId: input.agentId, channelId: input.channelId },
+      {
+        onError: (cause: unknown) => {
+          setError(formErrorMessage(cause, t('panel.startFailed')))
+        },
+        onSuccess: (result) => {
+          // Nothing was opened: this person's last conversation here has still
+          // had nothing said in it, and that is the one that came back.
+          if (result.reused) {
+            setNudge((previous) => ({
+              conversationId: result.conversation.id,
+              press: (previous?.press ?? 0) + 1,
+            }))
+          } else {
+            setNudge(null)
+          }
+          // Already standing in it — the press before this one brought them
+          // here — so there is nowhere to go and no second history entry to
+          // leave behind on the way.
+          if (result.conversation.id === input.activeThreadId) return
+          // The reader is here to say the first thing, so the composer takes
+          // the caret on arrival (`conversation-intent.ts`).
+          void navigate(conversationPath(result.conversation), { state: focusComposerState() })
+        },
+      },
+    )
+  }
+
+  return {
+    disabled: startConversation.isPending || input.channelId === null,
+    error,
+    nudge,
+    pending: startConversation.isPending,
+    start,
+  }
+}
+
+export type AgentConversationStartControl = ReturnType<typeof useAgentConversationStart>
+
+type AgentConversationStartButtonProps = {
+  control: AgentConversationStartControl
+  /** The button's and the nudge's ids: each list names its own. */
+  testIds: { button: string; nudge: string }
+}
+
+/** The button, and under it whatever the last press has to say. */
+export const AgentConversationStartButton = ({ control, testIds }: AgentConversationStartButtonProps) => {
+  const { t } = useTranslation('agentConversations')
+  return (
+    <>
+      <button
+        className="admin-button admin-button-primary w-full"
+        data-testid={testIds.button}
+        disabled={control.disabled}
+        onClick={control.start}
+        type="button"
+      >
+        {control.pending ? t('starting') : t('newConversation')}
+      </button>
+      {control.error ? (
+        <Notice className="mt-2" role="alert" size="sm" tone="danger">
+          {control.error}
+        </Notice>
+      ) : null}
+      {control.nudge ? (
+        <Notice className="mt-2" data-testid={testIds.nudge} role="status" size="sm" tone="info">
+          {t('panel.emptyNudge')}
+        </Notice>
+      ) : null}
+    </>
+  )
+}

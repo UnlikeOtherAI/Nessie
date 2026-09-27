@@ -162,6 +162,7 @@
     "details": "Podrobnosti"
   },
   "tabs": {
+    "conversations": "Konverzace",
     "messages": "Zprávy",
     "files": "Soubory",
     "agent": "Agent",

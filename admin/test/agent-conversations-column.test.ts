@@ -1,0 +1,92 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+
+import { AGENT_CONVERSATIONS_COLUMN_WIDTH } from '../src/components/features/agents/conversations/AgentConversationBrowser'
+import { CHANNEL_TABS, isConversationsTabAvailable } from '../src/components/features/channels/channel-tabs'
+import { agentKeys } from '../src/facades/agents/keys'
+import { agentConversationsInfiniteQueryOptions } from '../src/facades/agents/queries'
+import type { ApiClient } from '../src/lib/api-client'
+import {
+  CONVERSATION_MIN_WIDTH_BESIDE_COLUMN,
+  decideConversationsColumnFit,
+} from '../src/pages/channels/useConversationsColumnFit'
+
+/**
+ * An agent DM's own list of conversations: a column where the page has room
+ * for one beside the conversation, the DM's first tab where it has not.
+ */
+
+const threshold = AGENT_CONVERSATIONS_COLUMN_WIDTH + CONVERSATION_MIN_WIDTH_BESIDE_COLUMN
+
+test('the column stands only where the conversation keeps a readable width beside it', () => {
+  assert.equal(decideConversationsColumnFit({ current: null, layout: 'split', width: threshold }), true)
+  assert.equal(decideConversationsColumnFit({ current: null, layout: 'split', width: threshold - 1 }), false)
+  // A desktop window, and an upright tablet with the sidebar beside it.
+  assert.equal(decideConversationsColumnFit({ current: null, layout: 'split', width: 1000 }), true)
+  assert.equal(decideConversationsColumnFit({ current: null, layout: 'split', width: 500 }), false)
+})
+
+test('a phone never gets the column, however wide it turns', () => {
+  // Landscape on a large phone is wider than the threshold; the layout is
+  // decided by form factor precisely so that rotating cannot add a column.
+  assert.equal(decideConversationsColumnFit({ current: null, layout: 'single', width: 932 }), false)
+  assert.equal(decideConversationsColumnFit({ current: true, layout: 'single', width: null }), false)
+})
+
+test('a reading that is not a width keeps the answer it had', () => {
+  assert.equal(decideConversationsColumnFit({ current: null, layout: 'split', width: null }), null)
+  assert.equal(decideConversationsColumnFit({ current: true, layout: 'split', width: 0 }), true)
+  assert.equal(decideConversationsColumnFit({ current: false, layout: 'split', width: 0 }), false)
+})
+
+test('the tab is the home’s first section, and only once the page knows it has no column', () => {
+  assert.equal(CHANNEL_TABS[0], 'conversations')
+  assert.equal(isConversationsTabAvailable({ agentHome: true, columnFits: false }), true)
+  assert.equal(isConversationsTabAvailable({ agentHome: true, columnFits: true }), false)
+  // Unmeasured is not "no room": a ?tab=conversations link must survive it.
+  assert.equal(isConversationsTabAvailable({ agentHome: true, columnFits: null }), false)
+  // Inside a conversation the list is Back, not a second tab.
+  assert.equal(isConversationsTabAvailable({ agentHome: false, columnFits: false }), false)
+})
+
+const recordingClient = () => {
+  const paths: string[] = []
+  const client = {
+    getPage: async (path: string) => {
+      paths.push(path)
+      return { data: [], meta: { hasMore: false, nextCursor: null, prevCursor: null } }
+    },
+  } as unknown as ApiClient
+  return { client, paths }
+}
+
+const firstPage = async (options: ReturnType<typeof agentConversationsInfiniteQueryOptions>) => {
+  const queryFn = options.queryFn as unknown as (context: { pageParam: string | undefined }) => Promise<unknown>
+  await queryFn({ pageParam: undefined })
+}
+
+test('the shared list keeps its one cache entry and the server’s page size', async () => {
+  const { client, paths } = recordingClient()
+  const options = agentConversationsInfiniteQueryOptions(client, 'agent-1')
+  assert.deepEqual(options.queryKey, agentKeys.conversations('agent-1'))
+  await firstPage(options)
+  assert.deepEqual(paths, ['/api/agents/agent-1/conversations'])
+})
+
+test('a search and a page size of its own are their own entry, asked of the server', async () => {
+  const { client, paths } = recordingClient()
+  const options = agentConversationsInfiniteQueryOptions(client, 'agent-1', {
+    pageSize: 30,
+    search: '  invoice march ',
+  })
+  assert.deepEqual(options.queryKey, agentKeys.conversationView('agent-1', 'invoice march', 30))
+  // Still inside the list's family, so every refresh of the list reaches it.
+  assert.deepEqual(options.queryKey.slice(0, 3), [...agentKeys.conversations('agent-1')])
+  await firstPage(options)
+  assert.deepEqual(paths, ['/api/agents/agent-1/conversations?limit=30&q=invoice+march'])
+
+  // Paging the column alone never lengthens the sidebar tree beside it.
+  const unsearched = agentConversationsInfiniteQueryOptions(client, 'agent-1', { pageSize: 30, search: '  ' })
+  assert.deepEqual(unsearched.queryKey, agentKeys.conversationView('agent-1', '', 30))
+  assert.notDeepEqual(unsearched.queryKey, agentKeys.conversations('agent-1'))
+})

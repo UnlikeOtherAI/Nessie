@@ -162,6 +162,7 @@
     "details": "Detalles"
   },
   "tabs": {
+    "conversations": "Conversaciones",
     "messages": "Mensajes",
     "files": "Archivos",
     "agent": "Agente",

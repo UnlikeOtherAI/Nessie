@@ -10,6 +10,7 @@
     "agentIdeaSummary": "Riassumi il contesto pertinente",
     "talkWith": "Parla con {{name}}",
     "description": "Scegli una conversazione a sinistra o iniziane una nuova. Ogni conversazione conserva il proprio contesto.",
+    "descriptionTab": "Scegli una conversazione nella scheda Conversazioni o iniziane una nuova. Ogni conversazione conserva il proprio contesto.",
     "tryAsking": "Prova a chiedere"
   },
   "panel": {
@@ -20,6 +21,11 @@
     "close": "Chiudi il pannello delle conversazioni",
     "agent": "Agente",
     "emptyNudge": "Questa conversazione è ancora vuota: prova prima a scrivere qui."
+  },
+  "browser": {
+    "title": "Conversazioni",
+    "searchLabel": "Cerca nelle conversazioni con {{name}}",
+    "searchPlaceholder": "Cerca conversazioni"
   },
   "sidebar": {
     "startFailed": "Impossibile avviare una conversazione.",
@@ -54,12 +60,14 @@
     "loadFailed": "Impossibile caricare queste conversazioni.",
     "tryAgain": "Riprova",
     "empty": "Ancora nessuna conversazione",
+    "noMatches": "Nessuna conversazione corrisponde alla ricerca",
     "runningNow": "In corso ora",
     "loadedSoFar": "Caricate finora: {{value}}",
     "tickets": "Ticket",
     "documents": "Documenti",
     "loading": "Caricamento…",
-    "showOlder": "Mostra le precedenti"
+    "showOlder": "Mostra le precedenti",
+    "showMore": "Mostra altre"
   },
   "card": {
     "hidden": "Una conversazione che non puoi vedere.",

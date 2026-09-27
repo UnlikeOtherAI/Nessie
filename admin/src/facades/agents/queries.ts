@@ -205,35 +205,62 @@ export const useAgentDocuments = (agentId?: string) => {
 export type AgentConversationPage = ApiResponse<AgentConversationRecord[]>
 export type AgentConversationPages = InfiniteData<AgentConversationPage, string | undefined>
 
-const agentConversationsPath = (agentId: string, cursor?: string): string => {
-  const search = new URLSearchParams()
-  if (cursor) search.set('cursor', cursor)
-  const suffix = search.size > 0 ? `?${search.toString()}` : ''
+/**
+ * How a caller reads the list. Neither set is the shared list — the rail, the
+ * sidebar tree and the agent page read one cache entry at the server's page
+ * size. A search, or a page size of the caller's own, is read under
+ * `agentKeys.conversationView` instead.
+ */
+export type AgentConversationListView = {
+  /** Text the reader typed; the server narrows every page by it. Blank is none. */
+  search?: string
+  /** Rows per page, when the caller pages in steps of its own. */
+  pageSize?: number
+}
+
+const agentConversationsPath = (
+  agentId: string,
+  cursor: string | undefined,
+  view: { search: string; pageSize: number | null },
+): string => {
+  const params = new URLSearchParams()
+  if (cursor) params.set('cursor', cursor)
+  if (view.pageSize !== null) params.set('limit', String(view.pageSize))
+  if (view.search) params.set('q', view.search)
+  const suffix = params.size > 0 ? `?${params.toString()}` : ''
   return `/api/agents/${encodeURIComponent(agentId)}/conversations${suffix}`
 }
 
 /**
  * The keyset page contract for an agent's conversations, in one place: the
- * rail's column and the agent page's tab are the same list, so they must not
- * describe it twice.
+ * rail's column, the agent page's tab and the home column are the same list,
+ * so they must not describe it twice.
  */
 export const agentConversationsInfiniteQueryOptions = (
   apiClient: ApiClient,
   agentId: string,
-) => infiniteQueryOptions<
-  AgentConversationPage,
-  Error,
-  AgentConversationPages,
-  ReturnType<typeof agentKeys.conversations>,
-  string | undefined
->({
-  getNextPageParam: (lastPage) =>
-    lastPage.meta?.hasMore ? lastPage.meta.nextCursor ?? undefined : undefined,
-  initialPageParam: undefined as string | undefined,
-  queryFn: ({ pageParam }) =>
-    apiClient.getPage<AgentConversationRecord[]>(agentConversationsPath(agentId, pageParam)),
-  queryKey: agentKeys.conversations(agentId),
-})
+  view: AgentConversationListView = {},
+) => {
+  const search = view.search?.trim() ?? ''
+  const pageSize = view.pageSize ?? null
+  return infiniteQueryOptions<
+    AgentConversationPage,
+    Error,
+    AgentConversationPages,
+    readonly unknown[],
+    string | undefined
+  >({
+    getNextPageParam: (lastPage) =>
+      lastPage.meta?.hasMore ? lastPage.meta.nextCursor ?? undefined : undefined,
+    initialPageParam: undefined as string | undefined,
+    queryFn: ({ pageParam }) => apiClient.getPage<AgentConversationRecord[]>(
+      agentConversationsPath(agentId, pageParam, { pageSize, search }),
+    ),
+    queryKey: search || pageSize !== null
+      ? agentKeys.conversationView(agentId, search, pageSize)
+      : agentKeys.conversations(agentId),
+  })
+}
 
 /** Every page fetched so far, in the order the server returned them. */
 export const flattenAgentConversationPages = (
@@ -260,7 +287,7 @@ export const flattenAgentConversationPages = (
  */
 export const useAgentConversations = (
   agentId?: string,
-  options: {
+  options: AgentConversationListView & {
     enabled?: boolean
     /**
      * A number, or a function of the rows so far — a list watches closely only
@@ -270,10 +297,13 @@ export const useAgentConversations = (
   } = {},
 ) => {
   const apiClient = useApiClient()
-  const { refetchInterval } = options
+  const { pageSize, refetchInterval, search } = options
 
   const query = useInfiniteQuery({
-    ...agentConversationsInfiniteQueryOptions(apiClient, agentId ?? ''),
+    ...agentConversationsInfiniteQueryOptions(apiClient, agentId ?? '', {
+      ...(pageSize === undefined ? {} : { pageSize }),
+      ...(search === undefined ? {} : { search }),
+    }),
     enabled: Boolean(agentId) && (options.enabled ?? true),
     placeholderData: keepPreviousData,
     ...(refetchInterval === undefined

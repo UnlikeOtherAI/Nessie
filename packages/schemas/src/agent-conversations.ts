@@ -33,6 +33,8 @@ export const CONVERSATION_PREVIEW_MAX_CHARS = 120
 export const CONVERSATION_PROGRESS_LINE_MAX_CHARS = 160
 /** The longest a conversation title may be, derived or typed. */
 export const CONVERSATION_TITLE_MAX_CHARS = 80
+/** The longest search a conversation list accepts — past any title, and past what anyone types. */
+export const CONVERSATION_SEARCH_MAX_CHARS = 200
 
 /**
  * The statuses an *active* run can hold. A run in any of them still owns the
