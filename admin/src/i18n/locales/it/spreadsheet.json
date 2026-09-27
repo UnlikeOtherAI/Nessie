@@ -158,5 +158,7 @@
   "filterConditionNoValue": "{{column}} {{operator}}",
   "filterConditionValue": "{{column}} {{operator}} {{value}}",
   "filterValuesSummary": "{{column}}: {{values}}{{rest}}{{blanks}}",
-  "columnNamed": "Colonna {{column}}"
+  "columnNamed": "Colonna {{column}}",
+  "liveStructuralConflictUnparseable": "Il foglio di calcolo è cambiato in un modo che questa pagina non può gestire.",
+  "liveBatchRefused": "Impossibile applicare questa modifica al foglio di calcolo."
 }

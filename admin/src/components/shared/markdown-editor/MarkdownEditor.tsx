@@ -200,8 +200,8 @@ export const MarkdownEditor = ({
       {failures.length > 0 ? (
         <Notice className="mt-2" role="alert" size="sm" tone="danger">
           {failures.map((failure) => (
-            <span className="block" key={`${failure.filename}:${failure.reason}`}>
-              {t('markdownEditor.addFailed', { name: failure.filename, reason: failure.reason })}
+            <span className="block" key={failure.filename}>
+              {t('markdownEditor.addFailed', { name: failure.filename })}
             </span>
           ))}
         </Notice>

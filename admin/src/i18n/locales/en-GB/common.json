@@ -22,7 +22,8 @@
     "stopping": "Stopping…",
     "stoppingNamed": "Stopping {{name}}…",
     "stopNamed": "Stop {{name}}",
-    "stop": "Stop"
+    "stop": "Stop",
+    "failed": "Could not stop this run. Try again."
   },
   "oversize": {
     "title": "That's too long for chat",
@@ -44,7 +45,7 @@
   "markdownEditor": {
     "image": "image",
     "uploadingNamed": "Uploading {{name}}…",
-    "addFailed": "Couldn’t add {{name}}: {{reason}}"
+    "addFailed": "Couldn’t add {{name}}. Try again."
   },
   "dropZone": {
     "dropInto": "Drop {{count}} files into {{name}}",
@@ -225,7 +226,7 @@
   "unknownAgent": "Unknown agent",
   "tokenInput": {
     "createNamed": "Create “{{name}}”",
-    "createFailed": "Could not create it.",
+    "createFailed": "Could not create it. Please try again.",
     "nothingToChoose": "Nothing to choose yet",
     "creatingNamed": "Creating “{{name}}”…"
   }

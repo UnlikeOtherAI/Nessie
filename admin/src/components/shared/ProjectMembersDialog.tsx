@@ -61,7 +61,7 @@ export const ProjectMembersDialog = ({ project, canManage, onClose }: ProjectMem
     >
       {mutationError ? (
         <div className="px-3 py-2 text-sm text-[color:var(--danger-text)]" role="alert">
-          {mutationError instanceof Error ? mutationError.message : t('membersDialog.changeFailed')}
+          {t('membersDialog.changeFailed')}
         </div>
       ) : null}
 

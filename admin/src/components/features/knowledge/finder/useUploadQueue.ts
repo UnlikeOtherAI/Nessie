@@ -5,7 +5,6 @@ import {
   type UploadFailureCode,
 } from '../../../../facades/knowledge/file-hooks'
 import {
-  DIRECTORIES_UNSUPPORTED_COPY,
   type FileDrop,
 } from '../../../../hooks/useFileDrop'
 import { isUploadAborted, type UploadStart } from '../../../../lib/upload-xhr'
@@ -115,7 +114,7 @@ const FAILURE_COPY: Record<UploadFailureCode | 'CANCELLED', (message: string) =>
   // inventing a number it would be wrong about the day the limit moves.
   FILE_TOO_LARGE: () => finderText('uploadTooLarge', 'Too large to upload'),
   NETWORK: () => finderText('uploadFailed', 'Not uploaded — the upload failed'),
-  REFUSED: (message) => finderText('uploadRefused', 'Not uploaded — {{message}}', { message }),
+  REFUSED: () => finderText('uploadRefusedGeneric', 'Not uploaded. Try again.'),
   CANCELLED: () => finderText('cancelled', 'Cancelled'),
 }
 
@@ -399,9 +398,16 @@ export const useUploadQueue = ({ driver, onNotice }: UseUploadQueueInput): Uploa
     // Said first and always: a browser that cannot read a dropped folder has
     // already thrown those entries away, and so has the heuristic that cannot
     // tell an empty file from one.
-    if (drop.directoriesUnsupported) noticeRef.current(DIRECTORIES_UNSUPPORTED_COPY)
+    if (drop.directoriesUnsupported) {
+      noticeRef.current(finderText('directoriesUnsupported', 'This browser cannot upload folders. Choose files inside the folder instead.'))
+    }
     if (drop.refusal) {
-      noticeRef.current(drop.refusal.message)
+      noticeRef.current(finderText(
+        drop.refusal.code === 'too_large' ? 'dropTooLarge' : 'dropTooMany',
+        drop.refusal.code === 'too_large'
+          ? 'That is over 5 GB. Choose fewer files.'
+          : 'That is over 500 files. Choose a smaller selection.',
+      ))
       return
     }
     if (drop.entries.length === 0) return
