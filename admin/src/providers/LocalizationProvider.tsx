@@ -34,14 +34,16 @@ export const LocalizationProvider = ({ children }: PropsWithChildren) => {
   }, [language])
 
   useEffect(() => {
+    if (!me) return
     if (readPendingLanguage()) return
     if (pendingLanguage.current && savedLanguage !== pendingLanguage.current) return
     if (pendingLanguage.current === savedLanguage) pendingLanguage.current = null
-    if (isLanguage(savedLanguage) && activeI18n.language !== savedLanguage) {
-      void activeI18n.changeLanguage(savedLanguage)
-      storeLanguage(savedLanguage)
+    const accountLanguage = isLanguage(savedLanguage) ? savedLanguage : DEFAULT_LANGUAGE
+    if (activeI18n.language !== accountLanguage) {
+      void activeI18n.changeLanguage(accountLanguage)
+      storeLanguage(accountLanguage)
     }
-  }, [activeI18n, savedLanguage])
+  }, [activeI18n, me, savedLanguage])
 
   useEffect(() => {
     if (!me) {
