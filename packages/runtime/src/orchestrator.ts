@@ -1,3 +1,4 @@
+import { REPLY_PLACEMENT_INSTRUCTIONS } from './reply-placement.js'
 import { parseAcknowledgeEmoji, type AgentMention } from '@nessie/schemas'
 
 import type { DecisionModelClient } from './decision-model.js'
@@ -241,8 +242,13 @@ export const decideAgentEngagement = async (
   const systemMsg: ModelMessage = {
     content: [
       'You are an invisible channel orchestrator.',
-      'Your ONLY job is to decide whether one of the available',
-      'agents should respond to the latest user message.',
+      'Decide whether an available agent should respond to the latest human',
+      'message and, if so, where that answer should be delivered.',
+      'Resolve follow-ups against the human requests in the recent conversation.',
+      'A request to retry an agent\'s earlier answer or refusal needs that agent',
+      'to reply, even without a question mark, a new @mention or a thread-follow',
+      'marker. Interpret that continuation in the human\'s language.',
+      REPLY_PLACEMENT_INSTRUCTIONS,
       '',
       'Available agents in this channel:',
       agentDescriptions,
@@ -293,16 +299,22 @@ export const decideAgentEngagement = async (
       '',
       'Every "reply" decision also carries "replyPlacement",',
       'which says where the reply belongs:',
-      '- "thread": the reply is owed to the latest message —',
+      '- "thread": when the human has not requested the main channel,',
+      '  the reply is owed to the latest message —',
       '  it answers it, continues that specific exchange, or',
       '  reports on what that message asked for — so it stays',
       '  attached to it and does not interrupt the room.',
-      '- "channel": the reply stands on its own as a',
+      '- "channel": the human requested the main chat/channel,',
+      '  including a retry of that request, or the reply stands on its own as a',
       '  contribution addressed to everyone in the room rather',
       '  than to the exchange that prompted it.',
-      'If the distinction is unclear, use "thread".',
+      'Choose the human-requested destination before applying either default.',
+      'A retry of an unfulfilled main-chat request belongs in "channel",',
+      'even though the retry is part of an exchange. A previous assistant',
+      'claim that it cannot post does not change the requested destination.',
+      'If no destination is requested and the distinction is unclear, use "thread".',
       'Shape: {"action":"reply","agentId":"<id>",',
-      '"replyPlacement":"thread"}',
+      '"replyPlacement":"<channel or thread>"}',
       '',
       'Return ONLY valid JSON. No explanation.',
     ].join('\n'),

@@ -188,15 +188,7 @@ export type UserStatusRecord = {
   userId: string
 }
 
-export type MessageReaction = {
-  id: string
-  messageId: string
-  agentId?: string | null
-  onBehalfOfUserId?: string | null
-  userId?: string | null
-  emoji: string
-  createdAt: string
-}
+export type MessageReaction = import('@nessie/schemas').MessageReactionRecord
 
 // Embedded author identity for a user-authored message, so the feed can render
 // the real sender's name + avatar. Absent for assistant/system messages.

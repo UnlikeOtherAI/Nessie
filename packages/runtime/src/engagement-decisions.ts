@@ -1,3 +1,4 @@
+import { replyPlacementQuestion } from './reply-placement.js'
 import type { DecisionModelClient, DecisionQuestion } from './decision-model.js'
 import { choice, confidentChoice, excerpt, reactionFor, reactionQuestion } from './decision-questions.js'
 import { isCreditsExhaustedError } from './inference/types.js'
@@ -45,10 +46,7 @@ const questionsFor = (agents: readonly OrchestratorAgent[]): Record<string, Deci
         }),
       }
     : {}),
-  placement: choice('If an agent replies, where does its answer belong?', {
-    thread: 'With the latest message: it answers it, continues that exchange, or reports on what it asked for.',
-    channel: 'In the room on its own: a contribution addressed to everyone rather than to that exchange.',
-  }),
+  placement: replyPlacementQuestion(),
   reaction: reactionQuestion('If an agent only reacts, which reaction fits the latest message?'),
 })
 

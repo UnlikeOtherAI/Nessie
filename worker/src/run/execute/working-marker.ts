@@ -1,7 +1,6 @@
-import { parseAgentId } from '@nessie/schemas'
-import type { PrismaClient } from '@prisma/client'
+import type { MessageReaction, PrismaClient } from '@prisma/client'
 
-import type { PgRealtimeTransport } from '@nessie/runtime'
+import { messageReactionEvent, type PgRealtimeTransport } from '@nessie/runtime'
 
 /**
  * "I'm looking at this" — an agent reaction on the message a run is working
@@ -37,20 +36,11 @@ export const workingMessageIdForTrigger = (trigger: {
 
 export const publishReactionChanged = async (
   transport: PgRealtimeTransport,
-  input: {
-    agentId: string
-    emoji: string
-    messageId: string
-    onBehalfOfUserId?: string
-    threadId: string
-  },
+  threadId: string,
+  reaction: MessageReaction,
+  operation: 'upsert' | 'remove',
 ): Promise<void> => {
-  await transport.publishSse(input.threadId, 'message.reaction', {
-    agentId: parseAgentId(input.agentId),
-    emoji: input.emoji,
-    messageId: input.messageId,
-    ...(input.onBehalfOfUserId ? { onBehalfOfUserId: input.onBehalfOfUserId } : {}),
-  })
+  await transport.publishSse(threadId, 'message.reaction', messageReactionEvent(reaction, operation))
 }
 
 type ReactionPrisma = Pick<PrismaClient, 'messageReaction'>
@@ -62,7 +52,7 @@ type ReactionPrisma = Pick<PrismaClient, 'messageReaction'>
 export const setAgentReaction = async (
   prisma: ReactionPrisma,
   input: { agentId: string; emoji: string; messageId: string; onBehalfOfUserId?: string },
-): Promise<void> => {
+): Promise<MessageReaction> => {
   await prisma.messageReaction.createMany({
     data: [{
       agentId: input.agentId,
@@ -72,6 +62,9 @@ export const setAgentReaction = async (
     }],
     skipDuplicates: true,
   })
+  return prisma.messageReaction.findFirstOrThrow({ where: {
+    ...input, onBehalfOfUserId: input.onBehalfOfUserId ?? null,
+  } })
 }
 
 /**
@@ -96,7 +89,6 @@ export const markWorking = async (
   if (!input.messageId) return
   try {
     const stale = await prisma.messageReaction.findMany({
-      select: { messageId: true },
       where: {
         agentId: input.agentId,
         emoji: WORKING_EMOJI,
@@ -106,28 +98,13 @@ export const markWorking = async (
       },
     })
     if (stale.length > 0) {
-      await prisma.messageReaction.deleteMany({
-        where: {
-          agentId: input.agentId,
-          emoji: WORKING_EMOJI,
-          messageId: { in: stale.map((row) => row.messageId) },
-          onBehalfOfUserId: input.onBehalfOfUserId ?? null,
-        },
-      })
+      await prisma.messageReaction.deleteMany({ where: { id: { in: stale.map((row) => row.id) } } })
       for (const row of stale) {
-        await publishReactionChanged(transport, {
-          agentId: input.agentId,
-          emoji: WORKING_EMOJI,
-          messageId: row.messageId,
-          ...(input.onBehalfOfUserId
-            ? { onBehalfOfUserId: input.onBehalfOfUserId }
-            : {}),
-          threadId: input.threadId,
-        })
+        await publishReactionChanged(transport, input.threadId, row, 'remove')
       }
     }
 
-    await setAgentReaction(prisma, {
+    const reaction = await setAgentReaction(prisma, {
       agentId: input.agentId,
       emoji: WORKING_EMOJI,
       messageId: input.messageId,
@@ -135,15 +112,7 @@ export const markWorking = async (
         ? { onBehalfOfUserId: input.onBehalfOfUserId }
         : {}),
     })
-    await publishReactionChanged(transport, {
-      agentId: input.agentId,
-      emoji: WORKING_EMOJI,
-      messageId: input.messageId,
-      ...(input.onBehalfOfUserId
-        ? { onBehalfOfUserId: input.onBehalfOfUserId }
-        : {}),
-      threadId: input.threadId,
-    })
+    await publishReactionChanged(transport, input.threadId, reaction, 'upsert')
   } catch (error) {
     console.warn('[worker] could not mark working reaction', error)
   }
@@ -165,7 +134,7 @@ export const clearWorking = async (
 ): Promise<void> => {
   if (!input.messageId) return
   try {
-    const { count } = await prisma.messageReaction.deleteMany({
+    const reactions = await prisma.messageReaction.findMany({
       where: {
         agentId: input.agentId,
         emoji: WORKING_EMOJI,
@@ -173,16 +142,11 @@ export const clearWorking = async (
         onBehalfOfUserId: input.onBehalfOfUserId ?? null,
       },
     })
-    if (count > 0 && transport) {
-      await publishReactionChanged(transport, {
-        agentId: input.agentId,
-        emoji: WORKING_EMOJI,
-        messageId: input.messageId,
-        ...(input.onBehalfOfUserId
-          ? { onBehalfOfUserId: input.onBehalfOfUserId }
-          : {}),
-        threadId: input.threadId,
-      })
+    await prisma.messageReaction.deleteMany({ where: { id: { in: reactions.map((row) => row.id) } } })
+    if (transport) {
+      for (const reaction of reactions) {
+        await publishReactionChanged(transport, input.threadId, reaction, 'remove')
+      }
     }
   } catch (error) {
     console.warn('[worker] could not clear working reaction', error)

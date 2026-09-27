@@ -69,13 +69,15 @@ export const executeRunCompletionFollowup = async (
     // ...and, when the platform marked the message done itself, that mark:
     // written in the run's commit, announced only now that it is durable.
     if (delivery.kind === 'reaction' && delivery.emoji) {
-      await publishReactionChanged(deps.realtimeTransport, {
+      const reaction = await deps.prisma.messageReaction.findFirst({ where: {
         agentId: context.agent.id,
         emoji: delivery.emoji,
         messageId: delivery.sourceMessageId,
-        ...(context.run.principalUserId ? { onBehalfOfUserId: context.run.principalUserId } : {}),
-        threadId: context.run.threadId,
-      })
+        onBehalfOfUserId: context.run.principalUserId ?? null,
+      } })
+      if (reaction) {
+        await publishReactionChanged(deps.realtimeTransport, context.run.threadId, reaction, 'upsert')
+      }
     }
   } else if (delivery.kind === 'watch') {
     await publishMessageUpdated(deps.realtimeTransport, context, {
