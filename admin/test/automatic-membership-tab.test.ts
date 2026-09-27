@@ -43,7 +43,18 @@ test('the tab lives in the one shared roster panel, not a second component', () 
 test('the rules panel is parameterised by scope, serving both surfaces', () => {
   assert.match(rulesPanel, /highlightedRuleId\?: string \| null/)
   assert.match(rulesPanel, /scope: AutomaticMembershipScope/)
-  assert.match(rulesPanel, /useAutomaticMembership\(scope\)/)
+  assert.match(rulesPanel, /useAutomaticMembership\(scope, true, teamId\)/)
+})
+
+test('a team’s rules are the team on screen’s, for any team, not the working team’s', () => {
+  // The roster hands the panel its team, and the panel's read, toggle and
+  // repair all name it — so the tab is offered on every team the viewer
+  // administers, and never shows the working team's rules under another name.
+  assert.match(rosterPanel, /<AutomaticMembershipRulesPanel[\s\S]*?teamId=\{teamId\}/)
+  assert.match(rulesPanel, /useSetTeamAutomaticMembership\(teamId\)/)
+  assert.match(rulesPanel, /useReauthorizeAutomaticMembershipRule\(scope, teamId\)/)
+  assert.doesNotMatch(rosterPanel, /rulesReachThisRoster|ROSTER_LIST_VALUES/)
+  assert.match(rosterPanel, /useTabParam\('tab', ROSTER_TAB_VALUES,/)
 })
 
 test('the rules panel is not gated on the roster query', () => {

@@ -717,7 +717,10 @@ answers is the organisation's binding, as everywhere else in this document:
   the definition `GET /api/teams` also reads). The organisation's roster
   answers a local owner or admin; a team's, the team's own members and the
   organisation's owners and admins. Every local write stays `requireOwner`,
-  which the page's `permissions` say rather than offer.
+  which the page's `permissions` say rather than offer. Adding somebody to a
+  team they are already in (`POST /api/teams/:teamId/members`) is
+  `409 USER_ALREADY_IN_TEAM`, never the unique index surfacing as a 500, and
+  Add to team reads its lists again when it gets one.
 
 A team named by `?team=` must be one of the organisation's own, never a
 system team: anything else is `404 TEAM_NOT_FOUND` before a request leaves for
@@ -726,8 +729,13 @@ team member routes (`/api/team/members*`, `/api/team/invitations*`) take the
 same `?team=<id>`, so a change made from a team's roster reaches that team; the
 provider authorises each target as before, and the audit entry names it
 (`metadata.targetTeamId`), since the entry's own team column is the actor's
-working team. With no team named they act on the working team, as they always
-have.
+working team. A team's automatic access rules (`/api/team/automatic-membership*`)
+take it too, so People offers a team's Automatic team access tab on every team
+the viewer administers: the provider is asked whether the caller may add
+members to that exact team, a rule is only reached through the team it
+belongs to, and the rule's own audit entries already name its team. With no
+team named they all act on the working team, as they always have
+(`api/src/routes/team-target-query.ts`).
 
 ### Nessie policy may decide placement; UOA still authorizes it
 

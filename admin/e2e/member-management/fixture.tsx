@@ -21,9 +21,41 @@ const params = new URLSearchParams(location.search)
 const scope = params.get('scope') === 'organization' ? 'organization' : 'team'
 // The team a team-scoped roster shows. By default the session's working team;
 // `?otherTeam` is a team the viewer reads without working in it, whose reads
-// and writes must name it and whose Automatic tab is not offered.
+// and writes — its automatic access rules' too — must name it.
 const DESIGN_ID = '10000000-0000-4000-8000-000000000017'
 const SALES_ID = '10000000-0000-4000-8000-000000000019'
+const SALES_RULE_ID = '10000000-0000-4000-8000-000000000020'
+
+// Every case but one runs signed out, as it always has. `?signedIn` is the one
+// that needs a session: an instance with automatic team access switched on,
+// which is what offers the Automatic team access tab at all.
+const TOKEN_KEY = 'nessie.admin.token'
+if (params.has('signedIn')) {
+  const me = {
+    auth: { autoRedirectToSso: false, providerId: 'uoa', providerType: 'local-bootstrap' as const },
+    context: {
+      bootstrapMode: false,
+      organizationId: '10000000-0000-4000-8000-000000000021',
+      projectId: '10000000-0000-4000-8000-000000000022',
+      teamId: DESIGN_ID,
+    },
+    features: { automaticMembership: true },
+    session: { issuedAt: '2026-09-12T10:00:00.000Z', sessionId: 'member-management-e2e' },
+    user: {
+      displayName: 'Ada Admin', email: 'ada@example.test', id: '10000000-0000-4000-8000-000000000023',
+      roleIds: ['member'], superAdmin: false,
+    },
+  }
+  const networkFetch = window.fetch.bind(window)
+  window.localStorage.setItem(TOKEN_KEY, 'member-management-e2e')
+  window.fetch = async (input, init) => {
+    const url = new URL(input instanceof Request ? input.url : String(input), location.origin)
+    if (url.pathname === '/api/auth/me') return Response.json({ data: me })
+    return networkFetch(input, init)
+  }
+} else {
+  window.localStorage.removeItem(TOKEN_KEY)
+}
 const team = params.has('otherTeam')
   ? { id: SALES_ID, name: 'Sales', workingTeam: false }
   : { id: DESIGN_ID, name: 'Design', workingTeam: true }
@@ -69,6 +101,21 @@ const automaticMembership: AutomaticMembershipResponse = {
   permissions: { manageDomains: true, manageReconciliation: true, manageRules: true },
   provisioningEnabled: true,
   teamOptions: [{ id: '10000000-0000-4000-8000-000000000017', name: 'Design' }],
+}
+// A team's rules, as the team route answers a team administrator: the proven
+// domains, only this team's rule on each, and no organisation-level controls.
+const salesAutomaticMembership: AutomaticMembershipResponse = {
+  domains: automaticMembership.domains.map((domain) => ({
+    ...domain,
+    rules: [{
+      createdScope: 'team', enabled: true, grantedCount: 2,
+      health: 'needs_reauthorization', healthReason: 'The original grant expired.',
+      id: SALES_RULE_ID, manageable: true, teamId: SALES_ID, teamName: 'Sales',
+    }],
+  })),
+  permissions: { manageDomains: false, manageReconciliation: false, manageRules: true },
+  provisioningEnabled: true,
+  teamOptions: [],
 }
 let alerts: UserAlertRecord[] = [{
   actorAgentId: null, actorDisplayName: null, actorUserId: null,
@@ -116,7 +163,10 @@ const getPage = async (path: string) => {
       unreadCount: alerts.filter((alert) => alert.readAt === null).length,
     }
   }
-  if (url.pathname.endsWith('/automatic-membership')) return automaticMembership
+  // The team route answers for the team it names.
+  if (url.pathname.endsWith('/automatic-membership')) {
+    return url.searchParams.get('team') === SALES_ID ? salesAutomaticMembership : automaticMembership
+  }
   if (path.includes('/candidates')) {
     if (fail === 'search') throw new Error('Directory unavailable')
     return page([{ uoaSub: 'subject-ondrej', displayName: 'Ondřej Novák' }],
