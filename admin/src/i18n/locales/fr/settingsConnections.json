@@ -43,7 +43,32 @@
     "detailTitle": "Compte connecté",
     "notFound": "Cette connexion n'a pas pu être trouvée. Il est peut-être déjà déconnecté.",
     "detailLoadError": "Impossible de charger vos comptes connectés.",
-    "detailLoading": "Chargement de la connexion…"
+    "detailLoading": "Chargement de la connexion…",
+    "chatTab": "Chat",
+    "chatDescription": "Connectez Slack séparément de vos comptes e-mail.",
+    "ticketsDescription": "Connectez les comptes utilisés par les outils de tickets et de code des projets. Ils sont partagés dans le projet.",
+    "browsersTab": "Navigateurs",
+    "browsersDescription": "Connectez le navigateur cloud utilisé par vos agents et consultez les sites où vous les avez connectés.",
+    "appsTab": "Applications",
+    "appsDescription": "Applications connectées pour vous, utilisables par tout agent auquel vous parlez.",
+    "accountListLoading": "Chargement des comptes…",
+    "accountListError": "Impossible de charger vos comptes.",
+    "mailAccountsLabel": "Vos comptes de messagerie et de calendrier",
+    "chatAccountsLabel": "Vos comptes de chat",
+    "browserAccountLabel": "Votre compte de navigateur cloud",
+    "appsAccountLabel": "Vos connexions d’applications",
+    "appsEmpty": "Aucune application n’est encore connectée pour vous.",
+    "browseAppsText": "pour connecter une application pour vous, un projet ou toute l’entreprise.",
+    "mailboxConnectedNotice": "Connecté. Choisissez ci-dessous les agents autorisés à utiliser cette boîte.",
+    "browseApps": "Parcourir les applications",
+    "serviceConnected": "{{service}} est connecté.",
+    "googleConnected": "Google est connecté. Vos agents peuvent l’utiliser sur demande, une fois leurs outils Google activés.",
+    "importedConnected": "{{service}} est connecté. Les données importées peuvent déclencher une automatisation.",
+    "serviceConnectFailed": "{{service}} n’a pas pu terminer la connexion. Réessayez.",
+    "serviceUnavailable": "{{service}} n’est pas disponible sur ce déploiement.",
+    "providerAccessBlocked": "Votre organisation n’autorise pas cette application à accéder à {{service}}.",
+    "serviceReauth": "Vous devez vous reconnecter à {{service}}.",
+    "unknownService": "Le service"
   },
   "card": {
     "healthy": "Opérationnel",
@@ -82,7 +107,15 @@
       "needs_reauthorization": "Nécessite une nouvelle autorisation",
       "disconnected": "Déconnecté",
       "error": "Erreur"
-    }
+    },
+    "resourcesOneIncluded": "L’élément trouvé est inclus",
+    "resourcesOneExcluded": "L’élément trouvé n’est pas inclus",
+    "resourcesAllIncluded": "Les {{count}} sont inclus",
+    "resourcesNoneIncluded": "Aucun des {{count}} n’est inclus",
+    "resourcesSomeIncluded": "{{included}} sur {{total}} sont inclus",
+    "disconnectPreservesImported": "Les données importées restent disponibles jusqu’à leur suppression.",
+    "statusData": "État et données",
+    "signInAgain": "Se reconnecter à {{provider}}"
   },
   "table": {
     "label": "Tableau des comptes connectés",
@@ -590,5 +623,17 @@
     "sharedMailboxDescription": "Connectez une boîte partagée comme support@ ou hello@ et choisissez les agents autorisés à l’utiliser. Ils lisent et répondent en direct; rien n’est copié dans Nessie.",
     "mailboxConnectedNotice": "Connecté. Choisissez ci-dessus la boîte partagée et les agents qui peuvent l’utiliser.",
     "companyConnectionsOnlyAdmins": "Seuls les propriétaires et administrateurs de l’organisation gèrent ces connexions."
+  },
+  "mailboxAccountControls": {
+    "live": "{{address}} · lecture en direct, sans copie dans Nessie",
+    "openMail": "Ouvrir la messagerie",
+    "testing": "Test en cours…",
+    "test": "Tester",
+    "disconnect": "Déconnecter",
+    "teamDisconnect": "Les agents perdront immédiatement l’accès à cette boîte. Son contenu ne sera pas modifié.",
+    "userDisconnect": "Vos agents perdront immédiatement l’accès à cette boîte. Son contenu ne sera pas modifié.",
+    "disconnectTitle": "Déconnecter {{name}} ?",
+    "testFailed": "Impossible de tester la boîte.",
+    "disconnectFailed": "Impossible de déconnecter."
   }
 }

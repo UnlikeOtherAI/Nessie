@@ -43,7 +43,32 @@
     "detailTitle": "Připojený účet",
     "notFound": "Toto spojení nebylo nalezeno. Možná již byla odpojena.",
     "detailLoadError": "Propojené účty nelze načíst.",
-    "detailLoading": "Načítání připojení…"
+    "detailLoading": "Načítání připojení…",
+    "chatTab": "Chat",
+    "chatDescription": "Připojte Slack odděleně od svých e-mailových účtů.",
+    "ticketsDescription": "Připojte účty pro nástroje projektů na úkoly a kód. Sdílejí se v rámci práce v projektu.",
+    "browsersTab": "Prohlížeče",
+    "browsersDescription": "Připojte cloudový prohlížeč pro běhy agentů a zobrazte weby, ke kterým jste je přihlásili.",
+    "appsTab": "Aplikace",
+    "appsDescription": "Aplikace připojené pro vás, které může používat každý agent, se kterým mluvíte.",
+    "accountListLoading": "Načítání účtů…",
+    "accountListError": "Účty se nepodařilo načíst.",
+    "mailAccountsLabel": "Vaše poštovní a kalendářové účty",
+    "chatAccountsLabel": "Vaše chatovací účty",
+    "browserAccountLabel": "Váš účet cloudového prohlížeče",
+    "appsAccountLabel": "Vaše připojené aplikace",
+    "appsEmpty": "Zatím nemáte připojenou žádnou aplikaci.",
+    "browseAppsText": "a připojte aplikaci pro sebe, projekt nebo celou společnost.",
+    "mailboxConnectedNotice": "Připojeno. Vyberte agenty, kteří mohou schránku používat: otevřete ji níže.",
+    "browseApps": "Procházet aplikace",
+    "serviceConnected": "{{service}} je připojeno.",
+    "googleConnected": "Google je připojen. Vaši agenti jej mohou používat, když je požádáte, pokud mají zapnuté nástroje Google.",
+    "importedConnected": "{{service}} je připojeno. Importované zprávy mohou spustit automatizaci.",
+    "serviceConnectFailed": "{{service}} nedokázal dokončit připojení. Zkuste to znovu.",
+    "serviceUnavailable": "{{service}} v tomto nasazení není dostupný.",
+    "providerAccessBlocked": "Vaše organizace této aplikaci nepovoluje přístup ke službě {{service}}.",
+    "serviceReauth": "Ke službě {{service}} se musíte znovu přihlásit.",
+    "unknownService": "Služba"
   },
   "card": {
     "healthy": "V pořádku",
@@ -82,7 +107,15 @@
       "needs_reauthorization": "Vyžaduje opětovnou autorizaci",
       "disconnected": "Odpojeno",
       "error": "Chyba"
-    }
+    },
+    "resourcesOneIncluded": "Nalezený prostředek je zahrnut",
+    "resourcesOneExcluded": "Nalezený prostředek není zahrnut",
+    "resourcesAllIncluded": "Zahrnuto všech {{count}}",
+    "resourcesNoneIncluded": "Není zahrnut žádný z {{count}}",
+    "resourcesSomeIncluded": "Zahrnuto {{included}} z {{total}}",
+    "disconnectPreservesImported": "Importovaná data zůstanou, dokud je nesmažete.",
+    "statusData": "Stav a data",
+    "signInAgain": "Znovu se přihlásit ke službě {{provider}}"
   },
   "table": {
     "label": "Tabulka připojených účtů",
@@ -590,5 +623,17 @@
     "sharedMailboxDescription": "Připojte sdílenou schránku, například support@ nebo hello@, a vyberte, kteří agenti s ní mohou pracovat. Čtou a odpovídají živě; do Nessie se nic nekopíruje.",
     "mailboxConnectedNotice": "Připojeno. Vyberte, který sdílený agent může schránku používat: otevřete ji výše.",
     "companyConnectionsOnlyAdmins": "Firemní připojení spravují pouze vlastníci a správci organizace."
+  },
+  "mailboxAccountControls": {
+    "live": "{{address}} · zprávy se čtou živě a do Nessie se nekopírují",
+    "openMail": "Otevřít poštu",
+    "testing": "Testování…",
+    "test": "Otestovat",
+    "disconnect": "Odpojit",
+    "teamDisconnect": "Agenti okamžitě ztratí přístup k této schránce. Obsah schránky se nezmění.",
+    "userDisconnect": "Vaši agenti okamžitě ztratí přístup k této schránce. Obsah schránky se nezmění.",
+    "disconnectTitle": "Odpojit {{name}}?",
+    "testFailed": "Schránku se nepodařilo otestovat.",
+    "disconnectFailed": "Odpojení se nezdařilo."
   }
 }
