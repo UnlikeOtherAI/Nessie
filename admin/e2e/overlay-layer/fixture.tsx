@@ -24,9 +24,11 @@ import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { useNavigationLayout } from '../../src/navigation/mobile-shell'
 import { NestedStage } from '../../src/navigation/NestedStage'
 import { BoardSettingsPage } from '../../src/pages/project/BoardSettingsPage'
+import { ChannelConversationComposePage } from '../../src/pages/ChannelConversationComposePage'
 import { useConversationDetails } from '../../src/pages/channels/useConversationDetails'
 import { AgentIdentityProvider } from '../../src/providers/AgentIdentityProvider'
 import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
+import { initializeLocalization } from '../../src/i18n/i18n'
 import '../../src/styles.css'
 
 /**
@@ -59,6 +61,7 @@ const start = params.get('start') ?? 'board'
 try {
   window.localStorage.clear()
   window.sessionStorage.clear()
+  if (start === 'compose') window.localStorage.setItem('nessie.admin.token', 'overlay-fixture')
 } catch {
   // A draft left by a previous run would change what the dialog shows.
 }
@@ -80,7 +83,8 @@ window.history.replaceState(
   '',
   start === 'stage'
     ? `/projects/${PROJECT}/docs`
-    : start === 'details' ? `/channels/${CHANNEL}` : `/projects/${PROJECT}/board`,
+    : start === 'compose' ? '/channels/new'
+      : start === 'details' ? `/channels/${CHANNEL}` : `/projects/${PROJECT}/board`,
 )
 
 const channel = ChannelRecordSchema.parse({
@@ -344,6 +348,7 @@ const Shell = () => {
   )
 }
 
+await initializeLocalization()
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={queryClient}>
     <AuthSessionProvider>
@@ -358,6 +363,7 @@ createRoot(document.getElementById('root')!).render(
                       <Route element={<BoardScreen />} path="/projects/:projectId/board" />
                       <Route element={<StageScreen />} path="/projects/:projectId/docs" />
                       <Route element={<BoardSettingsPage />} path="/projects/:projectId/boards/:boardId/settings" />
+                      <Route element={<ChannelConversationComposePage />} path="/channels/new" />
                       <Route element={<ConversationScreen />} path="/channels/:channelId/*" />
                     </Route>
                   </Routes>
