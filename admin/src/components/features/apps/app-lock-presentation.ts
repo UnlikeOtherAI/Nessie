@@ -27,21 +27,6 @@ export type LockerName = (userId: string) => string | null
 
 type LockedApp = AppLockState & Pick<AppSummaryRecord, 'managedByIntegration'>
 
-/** How far each lock reaches — the first thing every lock line says. */
-export const LOCK_SCOPE_SENTENCE: Record<AppLockScope, string> = {
-  instance: appText('locks.scopeSentence.instance'),
-  organization: appText('locks.scopeSentence.organization'),
-}
-
-export const LOCK_OPEN_SENTENCE = appText('locks.openSentence')
-
-export const LOCK_CONSEQUENCE = appText('locks.consequence')
-
-const SCOPE_AUDIENCE: Record<AppLockScope, string> = {
-  instance: appText('locks.audience.instance'),
-  organization: appText('locks.audience.organization'),
-}
-
 /** "12 Sept 2026", in the viewer's own locale. */
 export const lockDateLabel = (iso: string | null): string | null => {
   if (!iso) return null
@@ -64,7 +49,7 @@ export const lockSentence = (lock: AppLockRecord, nameOf: LockerName): string =>
 
 /** "Lock for your organisation", "Unlock for every organisation". */
 export const lockActionLabel = (scope: AppLockScope, locked: boolean): string =>
-  appText(`locks.action.${locked ? 'unlock' : 'lock'}.${scope}`, { audience: SCOPE_AUDIENCE[scope] })
+  appText(`locks.action.${locked ? 'unlock' : 'lock'}.${scope}`, { audience: appText(`locks.audience.${scope}`) })
 
 /** Who may lift a lock the viewer may not: the sentence an inert control carries. */
 export const heldLockReason = (app: Pick<AppSummaryRecord, 'managedByIntegration'>, scope: AppLockScope): string => {
@@ -112,11 +97,11 @@ export type LockControlModel = {
 export const lockControlModel = (app: LockedApp, nameOf: LockerName): LockControlModel => {
   const lines = app.locks.length > 0
     ? app.locks.map((lock) => lockSentence(lock, nameOf))
-    : [LOCK_OPEN_SENTENCE]
+    : [appText('locks.openSentence')]
   const actions = lockActions(app)
   return {
     actions,
-    consequence: app.locks.length > 0 ? LOCK_CONSEQUENCE : null,
+    consequence: app.locks.length > 0 ? appText('locks.consequence') : null,
     held: heldLocks(app),
     lines,
     unavailable: actions.length === 0 && app.locks.length === 0
