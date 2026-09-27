@@ -84,6 +84,7 @@ const pushCard = (showBudgetAlerts: boolean) => renderToStaticMarkup(createEleme
   pushEnabled: true,
   pushMentions: true,
   pushMessages: true,
+  pushShowMessagePreviews: true,
   pushPublishedKnowledge: true,
   pushTriggerHealth: true,
   setPushAssignedWork: () => undefined,
@@ -91,6 +92,7 @@ const pushCard = (showBudgetAlerts: boolean) => renderToStaticMarkup(createEleme
   setPushEnabled: () => undefined,
   setPushMentions: () => undefined,
   setPushMessages: () => undefined,
+  setPushShowMessagePreviews: () => undefined,
   setPushPublishedKnowledge: () => undefined,
   setPushTriggerHealth: () => undefined,
   showBudgetAlerts,
@@ -102,4 +104,5 @@ test('the Budget alerts toggle is offered to an owner only', () => {
   // Every other kind stays for everyone.
   assert.match(pushCard(false), />Mentions</)
   assert.match(pushCard(false), />Scheduled task failures</)
+  assert.match(pushCard(false), /Show message text/)
 })

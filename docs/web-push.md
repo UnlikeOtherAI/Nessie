@@ -42,6 +42,15 @@ Web Push is **enabled only when all three VAPID settings are configured**
 reports `enabled: false`, the SPA hides the opt-in, and the worker simply skips
 the browser fan-out.
 
+Message pushes use the sender's name as their title and the channel as their
+destination context. They carry a text preview by default, including a
+restricted agent reply only after the worker checks the addressed reader's
+current disclosure access. The reply preview comes from the current message,
+not a queued copy. **Settings › Notifications › Show message text** is a
+recipient preference shared by native and browser push. Turning it off retains
+the sender, context and deep link while replacing message text with generic
+wording. A DeepWater notice's already generic wording remains unchanged.
+
 ## Standards and crypto
 
 `@nessie/push` implements the full Web Push spec stack with **zero third-party

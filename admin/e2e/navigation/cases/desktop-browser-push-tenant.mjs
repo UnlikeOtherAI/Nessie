@@ -89,9 +89,39 @@ export const desktopBrowserPushTenant = {
 
     await gotoPath(page, '/settings/notifications')
     await page.getByText('Enabled for this organization on this browser').waitFor()
+    const messageText = page.getByRole('switch', { name: 'Toggle message text in notifications' })
+    // Keep the fixture repeatable after a run that saved the opt-out.
+    if (!(await messageText.isChecked())) {
+      await messageText.click()
+      await page.getByRole('button', { name: 'Save preferences' }).click()
+      await page.getByText('Notification preferences saved.').waitFor()
+    }
+    checks.equal('message text previews are enabled before opt-out',
+      await messageText.isChecked(), true)
+    await messageText.click()
+    await page.getByRole('button', { name: 'Save preferences' }).click()
+    await page.getByText('Notification preferences saved.').waitFor()
+    checks.equal('the preview choice is saved for the signed-in person', await page.evaluate(async () => {
+      const token = window.localStorage.getItem('nessie.admin.token')
+      const response = await fetch('/api/auth/me', {
+        headers: { authorization: `Bearer ${token}` },
+      })
+      const payload = await response.json()
+      return payload.data.user.preferences.pushShowMessagePreviews
+    }), false)
+    await messageText.scrollIntoViewIfNeeded()
+    const frames = [await shot(page, 'desktop-browser-push-tenant', '00-message-text-off')]
     await page.getByRole('switch', { name: 'Toggle browser notifications' }).click()
     await page.getByText('Disabled for this organization', { exact: true }).waitFor()
-    const frames = [await shot(page, 'desktop-browser-push-tenant', '00-disabled-current-tenant')]
+    frames.push(await shot(page, 'desktop-browser-push-tenant', '01-disabled-current-tenant'))
+    await page.setViewportSize({ height: 844, width: 390 })
+    await messageText.scrollIntoViewIfNeeded()
+    const messageTextBounds = await messageText.boundingBox()
+    checks.ok('the message text switch keeps its full width on a phone',
+      messageTextBounds && messageTextBounds.width >= 44)
+    checks.ok('the message text switch stays within the phone viewport',
+      messageTextBounds && messageTextBounds.x + messageTextBounds.width <= 390)
+    frames.push(await shot(page, 'desktop-browser-push-tenant', '02-phone-message-text-off'))
 
     checks.equal('the current tenant registration is removed once', removals, 1)
     checks.equal('the browser subscription remains for another tenant', await page.evaluate(

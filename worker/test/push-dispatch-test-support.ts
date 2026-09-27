@@ -55,6 +55,7 @@ const encrypt = (plaintext: string): Omit<SecretRow, 'ref'> =>
   encryptWithKeyRing(ENCRYPTION_KEY_RING, AT_REST_SECRET_PURPOSE.pushCredential, plaintext)
 
 type FakeMessage = {
+  content?: string
   isAnnouncement?: boolean
   deletedAt?: Date | null
   agent: { name: string } | null
@@ -133,15 +134,19 @@ const makeFakePrisma = (state: FakeState): PushDispatchPrisma =>
       findMany: async () => state.announcementDeliveries ?? [],
     },
     message: {
-      findUnique: async () => state.message ?? {
-        agent: null,
-        agentId: null,
-        basisScopes: [],
-        user: (() => {
-          const author = (state.users ?? []).find((entry) => entry.id === 'author-1')
-          return author ? { displayName: author.displayName ?? author.id } : null
-        })(),
-      },
+      findUnique: async () => ({
+        content: 'hello world',
+        deletedAt: null,
+        ...(state.message ?? {
+          agent: null,
+          agentId: null,
+          basisScopes: [],
+          user: (() => {
+            const author = (state.users ?? []).find((entry) => entry.id === 'author-1')
+            return author ? { displayName: author.displayName ?? author.id } : null
+          })(),
+        }),
+      }),
     },
     teamMember: { findMany: async () => [], count: async () => 1 },
     projectMember: { findMany: async () => [] },

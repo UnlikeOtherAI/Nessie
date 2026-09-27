@@ -29,7 +29,7 @@ export const enqueueInteractiveReplyPush = async (
   message: {
     content: string
     id: string
-    /** Restricted replies never place their text in a notification. */
+    /** Restricted replies require a live disclosure check before previewing. */
     contentVisibility?: 'full' | 'generic'
   },
   options: { required?: boolean } = {},
