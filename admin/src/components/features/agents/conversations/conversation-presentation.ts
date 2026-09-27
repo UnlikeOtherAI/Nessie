@@ -1,8 +1,15 @@
-import type { AgentConversationChannel } from '@nessie/schemas'
+import type { AgentConversationChannel, AgentConversationRecord } from '@nessie/schemas'
 import i18n from '../../../../i18n/i18n'
 
 const conversationText = (key: string, fallback: string): string =>
   i18n.isInitialized ? i18n.t(key, { ns: 'agentConversations' }) : fallback
+
+/** Preserve authored titles, including one identical to the English default. */
+export const conversationDisplayTitle = (
+  conversation: Pick<AgentConversationRecord, 'title' | 'titleIsDefault'>,
+): string => conversation.titleIsDefault
+  ? conversationText('newConversation', 'New conversation')
+  : conversation.title
 
 /**
  * How a conversation names the room it lives in, and how old it is.

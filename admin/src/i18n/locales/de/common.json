@@ -5,6 +5,7 @@
     "signInAgain": "Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an.",
     "forbidden": "Sie haben keine Berechtigung für diese Aktion."
   },
+  "draft": { "saveFailed": "Speichern fehlgeschlagen. Dein Entwurf bleibt erhalten." },
   "toast": {
     "errorTitle": "Etwas ist schiefgelaufen",
     "dismiss": "Benachrichtigung schließen"

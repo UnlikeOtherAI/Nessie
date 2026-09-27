@@ -10,6 +10,7 @@ import {
 
 import { conversationPath } from '../src/components/features/agents/conversations/AgentConversationList'
 import {
+  conversationDisplayTitle,
   conversationRoomEyebrow,
   conversationRoomLabel,
   formatConversationTime,
@@ -73,6 +74,7 @@ const record = (overrides: Partial<AgentConversationRecord> = {}): AgentConversa
   lastRunOutcome: null,
   startedByUserId: null,
   title: 'Pricing page copy',
+  titleIsDefault: false,
   unreadCount: 0,
   ...overrides,
 } as AgentConversationRecord)
@@ -278,12 +280,13 @@ describe('arriving in a new conversation', () => {
 
 describe('the name a send gives a conversation', () => {
   it('lands on the record the header is already rendering', () => {
-    const cached = record({ title: 'New conversation' })
+    const cached = record({ title: 'New conversation', titleIsDefault: true })
     const updated = applyConversationTitle(cached, 'Alpha question one')
     assert.equal(updated?.title, 'Alpha question one')
+    assert.equal(updated?.titleIsDefault, false)
     // Everything else is the record that was there: the 201 reports a title,
     // not a conversation, so nothing else may be invented from it.
-    assert.deepEqual({ ...updated, title: cached.title }, cached)
+    assert.deepEqual({ ...updated, title: cached.title, titleIsDefault: cached.titleIsDefault }, cached)
   })
 
   it('leaves an absent cache absent', () => {
@@ -300,6 +303,26 @@ describe('the name a send gives a conversation', () => {
     assert.equal(applyConversationTitle(cached, ''), cached)
     assert.equal(applyConversationTitle(cached, 'Pricing page copy'), cached)
     assert.equal(applyConversationTitle(undefined, undefined), undefined)
+  })
+
+  it('marks a matching first-message title as authored', () => {
+    const cached = record({ title: 'New conversation', titleIsDefault: true })
+    const updated = applyConversationTitle(cached, 'New conversation')
+    assert.equal(updated?.title, cached.title)
+    assert.equal(updated?.titleIsDefault, false)
+  })
+
+  it('keeps an authored title identical to the default and translates only the generated one', async () => {
+    const original = i18n.language
+    try {
+      await i18n.changeLanguage('es')
+      assert.equal(conversationDisplayTitle(record({ title: 'New conversation', titleIsDefault: true })),
+        'Nueva conversación')
+      assert.equal(conversationDisplayTitle(record({ title: 'New conversation', titleIsDefault: false })),
+        'New conversation')
+    } finally {
+      await i18n.changeLanguage(original)
+    }
   })
 })
 

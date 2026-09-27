@@ -894,6 +894,7 @@
     "resize": "Resize {{panel}}"
   },
   "reactions": {
+    "you": "You",
     "addEmoji": "Add {{emoji}} reaction",
     "removeEmoji": "Remove {{emoji}} reaction",
     "reactedWith": "reacted with {{emoji}}",

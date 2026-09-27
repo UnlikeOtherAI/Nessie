@@ -208,7 +208,7 @@ test('a failed research of your own offers Start again with its question', () =>
     run: failed,
     shownIn: 'elsewhere',
   }))
-  assert.ok(texts(doc, 'p').includes('DeepWater could not start this research.'))
+  assert.ok(texts(doc, 'p').includes(i18n.t('outcome.failed', { ns: 'deepWater' })))
   assert.ok(texts(doc, 'button').includes('Start again'))
 })
 
@@ -430,7 +430,8 @@ test('a cancel that did not go through is said to whoever can cancel, once, besi
   const own = render(createElement(ResearchRunOutcome, {
     meUserId: REQUESTER, onStartAgain: null, run: running(true), shownIn: 'its_conversation',
   }))
-  assert.equal(own.querySelector('[data-testid="research-cancel-failure"]')?.textContent, CANCEL_UNREACHED)
+  assert.equal(own.querySelector('[data-testid="research-cancel-failure"]')?.textContent,
+    i18n.t('errors.cancelFailure.unavailable', { ns: 'deepWater' }))
   // Someone who cannot cancel it has nothing to try again.
   const theirs = render(createElement(ResearchRunOutcome, {
     meUserId: COLLEAGUE, onStartAgain: null, run: running(false), shownIn: 'its_conversation',
@@ -441,7 +442,8 @@ test('a cancel that did not go through is said to whoever can cancel, once, besi
   // in the conversation, which keeps the words of every other refused action.
   const brief = researchBrief(cancelRefused)
   const bar = startBar(brief)
-  assert.equal(bar.querySelector('[data-testid="research-cancel-failure"]')?.textContent, CANCEL_UNREACHED)
+  assert.equal(bar.querySelector('[data-testid="research-cancel-failure"]')?.textContent,
+    i18n.t('errors.cancelFailure.unavailable', { ns: 'deepWater' }))
   assert.ok(texts(bar, 'button').includes('Discard brief'))
   const conversation = render(createElement(BriefConversation, {
     brief, canCompose: true, canSend: true, error: null, meUserId: REQUESTER, message: '',

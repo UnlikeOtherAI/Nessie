@@ -13,6 +13,7 @@ import { Skeleton } from '../../../primitives/Skeleton'
 import { UnreadBadge } from '../../../primitives/UnreadBadge'
 import {
   conversationRoomLabel,
+  conversationDisplayTitle,
   formatConversationTime,
 } from './conversation-presentation'
 import { conversationBodyLine } from './conversation-status'
@@ -147,7 +148,7 @@ export const AgentConversationList = ({
             blink === null ? '' : 'admin-attention-pulse',
           ].filter(Boolean).join(' ')}
           data-testid={presentation === 'sidebar' ? 'agent-session-sidebar-row' : 'agent-conversation-row'}
-          title={presentation === 'sidebar' ? `${conversation.title} · ${conversationRoomLabel(conversation.channel)}` : undefined}
+          title={presentation === 'sidebar' ? `${conversationDisplayTitle(conversation)} · ${conversationRoomLabel(conversation.channel)}` : undefined}
           onClick={() => {
             void navigate(to)
             onSelect?.(conversation)
@@ -174,7 +175,7 @@ export const AgentConversationList = ({
           </span>
           <span className="flex min-w-0 flex-1 flex-col">
             <span className={presentation === 'sidebar' ? 'truncate' : 'truncate text-sm font-semibold text-[color:var(--tx)]'}>
-              {conversation.title}
+              {conversationDisplayTitle(conversation)}
             </span>
             {presentation === 'panel' ? <span className="truncate text-xs text-[color:var(--tx2)]">
               {conversationBodyLine(conversation, t('body.noMessagesYet'))}

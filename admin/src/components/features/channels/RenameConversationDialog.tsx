@@ -9,6 +9,7 @@ import { FormActions, FormError } from '../../shared/FormActions'
 import { FormField } from '../../shared/FormField'
 import { Input } from '../../shared/FormControls'
 import { canSaveConversationTitle } from './rename-conversation'
+import { conversationDisplayTitle } from '../agents/conversations/conversation-presentation'
 
 type RenameConversationDialogProps = {
   /** The conversation on screen; null closes the dialog out of harm's way. */
@@ -38,7 +39,7 @@ export const RenameConversationDialog = ({
 }: RenameConversationDialogProps) => {
   const { t } = useTranslation('channels')
   const renameThread = useRenameThread()
-  const currentTitle = conversation?.title ?? ''
+  const currentTitle = conversation ? conversationDisplayTitle(conversation) : ''
   const [title, setTitle] = useState(currentTitle)
   const [fieldError, setFieldError] = useState<string | undefined>()
   const [noticeError, setNoticeError] = useState<string | undefined>()

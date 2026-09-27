@@ -5,6 +5,7 @@
     "signInAgain": "Votre session a expiré. Reconnectez-vous.",
     "forbidden": "Vous n’avez pas l’autorisation d’effectuer cette action."
   },
+  "draft": { "saveFailed": "Enregistrement impossible. Votre brouillon a été conservé." },
   "toast": {
     "errorTitle": "Une erreur s’est produite",
     "dismiss": "Fermer la notification"

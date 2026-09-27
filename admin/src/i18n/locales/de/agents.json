@@ -111,6 +111,7 @@
     "noAccess": "Du kannst diesen Agenten sehen, hast aber keinen Zugriff auf seine Dokumente."
   },
   "messages": {
+    "roles": { "user": "Benutzer", "assistant": "Assistent", "system": "System" },
     "empty": "Für diesen Agenten gibt es noch keine aktuellen Nachrichten.",
     "pageUnavailable": "Diese Nachrichtenseite ist nicht mehr verfügbar. Beginne erneut mit den neuesten Nachrichten oder versuche es noch einmal.",
     "loading": "Nachrichten werden geladen…",

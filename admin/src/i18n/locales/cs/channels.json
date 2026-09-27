@@ -894,6 +894,7 @@
     "resize": "Změnit velikost: {{panel}}"
   },
   "reactions": {
+    "you": "Vy",
     "addEmoji": "Přidat reakci {{emoji}}",
     "removeEmoji": "Odebrat reakci {{emoji}}",
     "reactedWith": "reagoval(a) pomocí {{emoji}}",

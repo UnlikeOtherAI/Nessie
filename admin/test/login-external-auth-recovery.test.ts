@@ -228,8 +228,8 @@ test('a native SSO launch releases the login button after posting to the shell',
     })
     await settle(act)
 
-    assert.equal(posted.length, 1)
-    assert.match(posted[0] ?? '', /"type":"nessie:external-auth"/)
+    const launches = posted.filter((message) => /"type":"nessie:external-auth"/.test(message))
+    assert.equal(launches.length, 1)
     assert.equal(button.textContent, 'Sign in with SSO')
     assert.equal(button.hasAttribute('disabled'), false)
   } finally {

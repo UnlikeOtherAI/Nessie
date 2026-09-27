@@ -5,6 +5,7 @@
     "signInAgain": "Your session has expired. Sign in again.",
     "forbidden": "You do not have permission to do that."
   },
+  "draft": { "saveFailed": "Couldn't save this. Your draft is safe." },
   "toast": {
     "errorTitle": "Something went wrong",
     "dismiss": "Dismiss notification"

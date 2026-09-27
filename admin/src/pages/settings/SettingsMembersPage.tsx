@@ -4,6 +4,7 @@ import { Navigate } from 'react-router-dom'
 import type { UserRecord } from '../../lib/api-client'
 import { UserAvatar } from '../../components/shared/UserAvatar'
 import { useIsOwner } from '../../facades/auth/hooks'
+import { formErrorMessage } from '../../facades/forms/form-errors'
 import {
   useCreateUser,
   useSetUserDeactivated,
@@ -62,7 +63,7 @@ const MemberRow = ({
     try {
       await updateRole.mutateAsync({ userId: user.id, role })
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : t('members.local.roleChangeFailed'))
+      setError(formErrorMessage(caught, t('members.local.roleChangeFailed')))
     }
   }
 
@@ -71,7 +72,7 @@ const MemberRow = ({
     try {
       await setDeactivated.mutateAsync({ userId: user.id, deactivated: !deactivated })
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : t('members.local.memberUpdateFailed'))
+      setError(formErrorMessage(caught, t('members.local.memberUpdateFailed')))
     }
   }
 
