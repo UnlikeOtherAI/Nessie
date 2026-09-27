@@ -25,6 +25,10 @@ both CI's image build and Deploy's legacy fallback, so an exact-SHA image keeps
 the same error-reporting destination. A manual Compose build reads
 `NESSIE_SENTRY_DSN` from its host-only `.env`; when absent, browser error
 reporting is off. The DSN is a public ingestion key, never an API access token.
+The admin nginx `connect-src` allows only the UnlikeOtherAI project's exact EU
+Sentry ingestion origin. Keep it aligned with the DSN when rotating the project;
+after deployment, send a synthetic sanitized browser error and confirm Sentry
+accepted it, since a successful bundle build does not prove CSP delivery.
 
 ## Android signing
 
@@ -54,6 +58,10 @@ live in `executor/windows-common`; run its tests as well as each native host.
   self-contained and may generate before its own compilation. CI must call the
   lint-gated root build; container flows that call Turbo directly must generate
   once in an earlier serialized step.
+- Tagged direct-download preflight checks the full source on a cold runner.
+  Its root typecheck passes `--concurrency=2` through `TURBO_SCOPE` so parallel
+  TypeScript workers do not exhaust runner memory; keep the full package scope
+  and the main CI gate.
 
 ## Migrations are immutable
 
