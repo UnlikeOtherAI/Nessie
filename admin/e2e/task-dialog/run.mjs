@@ -659,7 +659,7 @@ try {
       // The ticket sits in a start-work column; the chip must not say moving it back resumes it.
       ['reentry', 'parked', /^Perf agent · parked · /,
         /Moved back by an agent, so work did not resume\. A person with board access can resume it\./, true],
-      ['stopped', 'failed', /^Perf agent · failed · /,
+      ['stopped', 'failed', /^Perf agent · stopped · /,
         /Stopped: 30 wakes used\. Move the ticket out of and back into a start-work column to continue\./, true],
       ['done', 'done', /^Perf agent · finished · /, /The ticket left the flow/, true],
     ]
@@ -884,8 +884,8 @@ try {
   const OFFLINE_SINCE = String.raw`(?:\d{1,2} \p{L}+\.? |\p{L}+\.? \d{1,2},? )?\d{1,2}:\d{2}(?:\s?[AP]M)?`
   const MACHINE_CHIP_STATES = [
     ['queued', '20-work-queued', 'queued', /^Perf agent · queued · started /,
-      'Queued: position 2 — every machine is busy.',
-      / · Perf agent queued the work: every machine is busy · by Ondřej Rafaj$/],
+      'Queued: position 2 — no machine is free.',
+      / · Perf agent queued the work: no machine is free · by Ondřej Rafaj$/],
     // T5: since when its machine has been away — its time, with the day when that is not today (the
     // fixture's 38 minutes ago is yesterday just after midnight), never the machine.
     ['machine-offline', '21-work-machine-offline', 'waiting_machine', /^Perf agent · waiting for a machine · /,
@@ -893,8 +893,8 @@ try {
       / · Perf agent paused the work: the machine is offline$/],
     // T5: its own machine stayed away past waitingMachineHours; it waits for another.
     ['moved-machine', '29-work-moved-machine', 'queued', /^Perf agent · queued · started /,
-      'Queued: position 1 — every machine is busy.',
-      / · Perf agent queued the work for another machine, because its machine stayed offline: every machine is busy$/],
+      'Queued: position 1 — no machine is free.',
+      / · Perf agent queued the work for another machine, because its machine stayed offline: no machine is free$/],
     ['access-not-set-up', '22-work-access-not-set-up', 'waiting_machine', /^Perf agent · waiting for a machine · /,
       'Waiting for machine access: its owner has not set it up yet.',
       / · Perf agent started work, waiting for machine access · by Ondřej Rafaj$/],
@@ -907,7 +907,7 @@ try {
     ['stopped-cost', '25-work-stopped-cost', 'failed', /^Perf agent · stopped · /,
       'Stopped: its budget is used up. Move the ticket out of and back into a start-work column to continue.',
       / · Perf agent ended the work: its budget is used up$/],
-    ['access-ended', '26-work-access-ended', 'cancelled', /^Perf agent · ended · /,
+    ['access-ended', '26-work-access-ended', 'cancelled', /^Perf agent · cancell?ed · /,
       'Ended: its machine access ended.',
       / · Perf agent ended the work: machine access ended$/],
   ]
@@ -954,7 +954,7 @@ try {
       assert.match(await chip.getByTestId('ticket-work-headline').innerText(), /^Perf agent · working · started /)
       assert.equal(
         (await chip.getByTestId('ticket-work-machine-refusal').innerText()).trim(),
-        'Ran without a machine: the machine was offline or no longer offers its coding tools.',
+        'Ran without a machine: the machine was offline or no longer offers coding tools.',
       )
       assert.equal(await chip.getByTestId('ticket-work-state').count(), 0, 'working work has no state line')
       assert.doesNotMatch(await chip.innerText(), NAMES_A_MACHINE, 'the refusal names no machine')
@@ -966,7 +966,7 @@ try {
     // coming, and its machine going offline and coming back.
     {
       const { chip, dialog, page } = await chipOf('machine-history')
-      assert.match(await chip.innerText(), /Last woken .+: the machine came back · 6 of 30 wakes/)
+      assert.match(await chip.innerText(), /Last woken .+: the machine came back online · 6 of 30 wakes/)
       const history = dialog.getByTestId('ticket-work-history')
       assert.match(await history.locator('summary').innerText(), /^Work history \(5\)$/)
       await history.locator('summary').click()
@@ -975,7 +975,7 @@ try {
       assert.match(rows[0], / · Perf agent resumed the work: its machine is back online$/)
       assert.match(rows[1], / · Perf agent paused the work: the machine is offline$/)
       assert.match(rows[2], / · Perf agent resumed the work$/)
-      assert.match(rows[3], / · Perf agent queued the work: every machine is busy · by Ondřej Rafaj$/)
+      assert.match(rows[3], / · Perf agent queued the work: no machine is free · by Ondřej Rafaj$/)
       assert.match(rows[4], / · Perf agent started work, queued for a machine · by Ondřej Rafaj$/)
       assert.doesNotMatch(rows.join('\n'), NAMES_A_MACHINE, 'the history names no machine')
       const section = dialog.locator('section[aria-label="Agent work on this ticket"]')

@@ -1,10 +1,7 @@
 import { useState, type MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { faStop } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 
 import { useCancelRun } from '../../facades/runs/hooks'
-import { SharedActionButton } from './ActionToolbar'
 
 type RunStopButtonProps = {
   agentName: string
@@ -25,6 +22,10 @@ type RunStopButtonProps = {
  * cannot end the run on the spot. The pressed state holds until the caller
  * stops rendering this, and a refusal puts the control back with the
  * server's reason beside it.
+ *
+ * It is drawn as a media stop — a small square in a quiet rounded frame —
+ * inside a hit target sized like the message actions: 26px under a mouse,
+ * 44px under a finger (`.admin-run-stop-button` in `styles.css`).
  */
 export const RunStopButton = ({ agentName, runId }: RunStopButtonProps) => {
   const { t } = useTranslation('common')
@@ -68,17 +69,19 @@ export const RunStopButton = ({ agentName, runId }: RunStopButtonProps) => {
           {error}
         </span>
       ) : null}
-      <SharedActionButton
+      <button
         aria-disabled={stopping ? 'true' : undefined}
         aria-label={stopping ? t('runStop.stoppingNamed', { name: agentName }) : t('runStop.stopNamed', { name: agentName })}
-        className={stopping ? 'cursor-default opacity-50' : undefined}
+        className="admin-run-stop-button"
         data-testid="run-stop-button"
         onClick={stop}
         title={stopping ? t('runStop.stopping') : t('runStop.stop')}
         type="button"
       >
-        <FontAwesomeIcon aria-hidden="true" icon={faStop} />
-      </SharedActionButton>
+        <span aria-hidden="true" className="admin-run-stop-frame" data-testid="run-stop-frame">
+          <span className="admin-run-stop-glyph" />
+        </span>
+      </button>
     </span>
   )
 }
