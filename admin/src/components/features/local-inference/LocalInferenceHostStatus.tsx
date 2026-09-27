@@ -89,7 +89,7 @@ export const LocalInferenceHostStatus = ({
               >
                 <div>
                   <p className="text-sm font-medium text-[color:var(--tx)]">
-                    {host.transport === 'desktop' ? 'Nessie Desktop' : 'Paired computer'} · {host.availability}
+                    {host.transport === 'desktop' ? 'Nessie Desktop' : t('localInference.host.pairedExecutor')} · {availabilityLabel(host)}
                   </p>
                   <p className="mt-1 text-xs text-[color:var(--tx3)]">{hostCopy(host)}</p>
                   {host.resource ? <p className="mt-1 text-xs text-[color:var(--tx3)]">
@@ -110,7 +110,7 @@ export const LocalInferenceHostStatus = ({
                   </FormField> : null}
                   {executorId === undefined && host.transport === 'executor' && host.executorId ? (
                     <Link className="admin-button admin-button-secondary" to={`/admin/computers/${host.executorId}`}>
-                      Open computer
+                      {t('localInference.host.openExecutor')}
                     </Link>
                   ) : null}
                   {host.status !== 'revoked' ? (
@@ -139,8 +139,8 @@ export const LocalInferenceHostStatus = ({
       </QueryState>
       <ConfirmDialog
         blocking={confirmInDialog}
-        body="Agents will stop using this computer’s local models. The computer pairing and other computer permissions stay connected."
-        confirmLabel="Disconnect"
+        body={t('localInference.host.disconnectBody')}
+        confirmLabel={t('localInference.host.disconnect')}
         destructive
         onCancel={() => setRevokeTarget(null)}
         onConfirm={() => {

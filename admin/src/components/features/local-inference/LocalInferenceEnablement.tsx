@@ -76,8 +76,7 @@ export const LocalInferenceEnablement = ({
       userId,
       value: enabled,
     }, {
-      onError: (cause) =>
-        setError(cause instanceof Error ? cause.message : 'AI on people’s own computers could not be saved.'),
+      onError: (cause) => setError(formErrorMessage(cause, t('models.policySaveFailed'))),
       onSuccess: () => setSuccess(saved),
     })
   }
@@ -88,15 +87,15 @@ export const LocalInferenceEnablement = ({
       data-testid={`local-inference-policy-${scope}`}
     >
       <div>
-        <SectionLabel as="h2">AI on people’s own computers</SectionLabel>
+        <SectionLabel as="h2">{t('models.ownComputersTitle')}</SectionLabel>
         <p className="mt-1 max-w-3xl text-sm leading-6 text-[color:var(--tx2)]">
           {description}
         </p>
       </div>
 
       <QueryState
-        errorLabel="This policy could not be loaded."
-        loadingLabel="Loading policy…"
+        errorLabel={t('models.policyLoadFailed')}
+        loadingLabel={t('models.policyLoading')}
         query={settings}
       >
         {() => (
@@ -107,7 +106,7 @@ export const LocalInferenceEnablement = ({
             <ScopedSettingGate setting={setting}>
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <p className="text-sm font-medium text-[color:var(--tx)]">Allow AI on people’s own computers</p>
+                  <p className="text-sm font-medium text-[color:var(--tx)]">{t('models.allowOwnComputers')}</p>
                   <p className="mt-1 text-xs text-[color:var(--tx3)]">
                     {t('localInference.policy.specificComputer')}
                   </p>
@@ -115,11 +114,11 @@ export const LocalInferenceEnablement = ({
                 <Switch
                   checked={state.enabled}
                   disabled={!state.canEdit || write.isPending}
-                  label={`${state.enabled ? 'Disable' : 'Enable'} AI on people’s own computers for ${target}`}
+                  label={switchLabel}
                   onChange={(enabled) => commit(
                     enabled,
                     state.lockedHere,
-                    enabled ? 'Enabled.' : 'Disabled.',
+                    t(enabled ? 'localInference.policy.enabled' : 'localInference.policy.disabled'),
                   )}
                 />
               </div>
@@ -128,7 +127,7 @@ export const LocalInferenceEnablement = ({
               <ScopedSettingLock
                 disabled={write.isPending}
                 locked={state.lockedHere}
-                onChange={(locked) => commit(state.enabled, locked, 'Policy saved.')}
+                onChange={(locked) => commit(state.enabled, locked, t('localInference.policy.saved'))}
                 scope={scope}
               />
             ) : null}

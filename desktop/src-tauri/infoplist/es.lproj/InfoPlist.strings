@@ -1,0 +1,2 @@
+/* Microphone access powers voice dictation and Personal Assistant calls. */
+"NSMicrophoneUsageDescription" = "Nessie usa el micrófono para dictar por voz y llamar a tu asistente personal.";
