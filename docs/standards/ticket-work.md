@@ -202,7 +202,11 @@ still says "from T*n*" after T*n* merged is a false statement about the code.
   returned). It is not `createdByUserId`, because that key is what
   `resolveTriggerExecutionOrigin` and the resume check read as the identity
   a schedule's fire acts as; an author on any other trigger reconstructs
-  nobody, which `worker/src/control/trigger-identity.test.ts` pins.
+  nobody, which `worker/src/control/trigger-identity.test.ts` pins. The one
+  other trigger that carries `createdByUserId` with its `launchOrigin` is a
+  Personal Assistant trigger, of any type, which is its author's own
+  ([personal-assistant-tools.md](personal-assistant-tools.md) → "The Personal
+  Assistant's own triggers"); ticket and document triggers are never one.
 
 ## A ticket or document trigger is found by its scope
 

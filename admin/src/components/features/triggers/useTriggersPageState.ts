@@ -4,6 +4,7 @@ import type { UseQueryResult } from '@tanstack/react-query'
 import { useTriggers } from '../../../facades/triggers/hooks'
 import { useAgents } from '../../../facades/agents/hooks'
 import { useChannels } from '../../../facades/channels/hooks'
+import { usePersonalAssistant } from '../../../facades/personal-assistant/hooks'
 import {
   useWorkflowInstallations,
   useWorkflowTemplates,
@@ -79,7 +80,18 @@ export type TriggerRegistry = {
  */
 export const useTriggerRegistry = (): TriggerRegistry => {
   const isOwner = useIsOwner()
-  const { data: agents = [] } = useAgents()
+  const { data: listedAgents = [] } = useAgents()
+  // The agents list leaves out the Personal Assistant, which holds triggers
+  // too — each its author's own, in their own PA conversation — so its record
+  // comes from the viewer's own PA read, last, after every ordinary agent.
+  const { data: personalAssistant } = usePersonalAssistant()
+  const personalAssistantAgent = personalAssistant?.agent ?? null
+  const agents = useMemo(
+    () => personalAssistantAgent && !listedAgents.some((agent) => agent.id === personalAssistantAgent.id)
+      ? [...listedAgents, personalAssistantAgent]
+      : listedAgents,
+    [listedAgents, personalAssistantAgent],
+  )
   const { data: channels = [] } = useChannels()
   const { data: workflowInstallations = [] } = useWorkflowInstallations(isOwner)
   const { data: workflowTemplates = [] } = useWorkflowTemplates(isOwner)

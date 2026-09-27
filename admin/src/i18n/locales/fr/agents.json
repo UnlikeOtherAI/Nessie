@@ -254,6 +254,7 @@
     "reauthorizeFailed": "Impossible de réautoriser.",
     "resumeFailed": "Impossible de reprendre.",
     "descriptionFor": "Ce qui déclenche {{name}} et la date de sa dernière exécution.",
+    "personalDescription": "Ce qui déclenche {{name}} pour vous. Ils ne sont visibles que par vous : chacun s’exécute en votre nom et répond dans cette conversation.",
     "seeAutomations": "Voir dans Automatisations"
   },
   "triggerStatus": {

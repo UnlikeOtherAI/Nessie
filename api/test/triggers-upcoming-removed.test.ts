@@ -26,6 +26,7 @@ const buildApp = (prisma: PrismaClient) => {
   const app = Fastify({ logger: false })
   registerTriggerRoutes(app, {
     isAgentAccessibleToActor: async () => true,
+    resolveAgentTriggerHolder: async () => ({ authorUserId: null }),
     prisma,
     requireActorContext: () => actorContext,
     requireOwner: () => true,

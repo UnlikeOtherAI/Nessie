@@ -1,4 +1,5 @@
 import type { AgentRecord } from '../../../lib/api-client'
+import { holdsTriggers } from '../triggers/trigger-holders'
 
 /**
  * Which sections a conversation offers, and when.
@@ -75,7 +76,10 @@ export const resolveConversationAgent = (input: {
 // `todosEnabled` switch — the panel's "To-dos are off" card is the
 // right answer on the agent's configuration page and pure noise as a whole tab
 // in a chat. Triggers follows `GET /api/agents/:id/triggers`, which is
-// owner-only: for anyone else the tab could render nothing but a refusal.
+// owner-only and answers for the agents that hold triggers (`holdsTriggers`):
+// an ordinary agent, and the Personal Assistant, whose list is the reader's own
+// triggers on it. For anyone else, or a built-in agent that holds none, the tab
+// could render nothing but a refusal.
 export const isConversationAgentTabAvailable = (
   conversationAgent: AgentRecord | null,
 ): boolean => conversationAgent !== null
@@ -87,4 +91,5 @@ export const isConversationTodosTabAvailable = (
 export const isConversationTriggersTabAvailable = (input: {
   conversationAgent: AgentRecord | null
   isOwner: boolean
-}): boolean => Boolean(input.conversationAgent) && input.isOwner
+}): boolean =>
+  input.conversationAgent !== null && holdsTriggers(input.conversationAgent) && input.isOwner

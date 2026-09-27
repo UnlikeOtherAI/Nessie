@@ -30,6 +30,7 @@ import {
   type TriggerTargetPin,
 } from './trigger-config'
 import { DocumentTriggerFields } from './DocumentTriggerFields'
+import { agentsForTriggerType } from './trigger-holders'
 import { groupDocumentRefusals } from './document-trigger-form'
 import { EventTriggerFields } from './EventTriggerFields'
 import { IntervalTriggerFields } from './IntervalTriggerFields'
@@ -138,6 +139,11 @@ export const TriggerEditorDialog = ({
     () => agents.find((candidate) => candidate.id === form.agentId),
     [agents, form.agentId],
   )
+  // The agents this type may wake: the chooser's options and the fallback's.
+  const eligibleAgents = useMemo(
+    () => agentsForTriggerType(agents, form.triggerType),
+    [agents, form.triggerType],
+  )
 
   const isTicketTrigger = form.triggerType === 'ticket_changed'
   const isDocumentTrigger = form.triggerType === 'document_changed'
@@ -182,9 +188,9 @@ export const TriggerEditorDialog = ({
     }
 
     // A locked agent is never swapped for another, even one the list lacks.
-    if (!selectedAgent && agents.length > 0 && !targetPin?.agentId) {
+    if (!selectedAgent && eligibleAgents.length > 0 && !targetPin?.agentId) {
       const fallbackAgent =
-        agents.find((candidate) => candidate.channelIds.length > 0) ?? agents[0]
+        eligibleAgents.find((candidate) => candidate.channelIds.length > 0) ?? eligibleAgents[0]
       setForm((current) => ({
         ...current,
         agentId: fallbackAgent?.id ?? current.agentId,
@@ -207,7 +213,7 @@ export const TriggerEditorDialog = ({
     }
   }, [
     agentChannels,
-    agents,
+    eligibleAgents,
     form.targetChannelId,
     form.targetKind,
     selectedAgent,
@@ -374,7 +380,7 @@ export const TriggerEditorDialog = ({
                     ? t('meta.documentChannelHint') : t('meta.ticketChannelHint'),
                 }
               : {})}
-            agents={agents}
+            agents={eligibleAgents}
             currentTriggerLabel={currentTriggerLabel}
             form={form}
             mode={mode}
