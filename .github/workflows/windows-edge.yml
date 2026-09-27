@@ -154,7 +154,7 @@ jobs:
 
           if [ "$DESKTOP_CHANGED" = 1 ]; then
             stage '*-setup.exe' Nessie-Windows-Setup.exe
-            stage 'Nessie_*.msi' Nessie-Windows.msi
+            stage 'Nessie_*_en-US.msi' Nessie-Windows.msi
             publish desktop-edge 'Nessie Desktop' "$(jq -r .desktopVersion "$info")" \
               '`Nessie-Windows-Setup.exe` installs Nessie for the signed-in person; `Nessie-Windows.msi` is the same app for deployment tooling.' \
               Nessie-Windows-Setup.exe Nessie-Windows.msi
