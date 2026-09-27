@@ -174,7 +174,7 @@ export const DesignerChat = ({
               */}
               {pageContext
                 ? [
-                    `You’re viewing ${pageContext.title}. ${pageContext.description}`,
+                    `You’re viewing the ${pageContext.title}. ${pageContext.description}`,
                     pageContext.actions.length > 0
                       ? `On this page I can ${joinActions(pageContext.actions)}.`
                       : 'I can explain what you’re seeing here.',
