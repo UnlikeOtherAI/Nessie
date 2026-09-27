@@ -6,7 +6,7 @@ export const AGENT_BEHAVIOR_INSTRUCTIONS: string[] = [
   // Unconditional on purpose: this anchor must stay byte-identical across
   // runs for provider prompt caching, and keying the paragraph on the
   // window's contents flipped the bytes whenever another agent's turn slid
-  // in or out of the 20-message window in a mixed-agent channel.
+  // in or out of the conversation window in a mixed-agent channel.
   [
     'Threads can be shared with other agents. Any message from another',
     'agent is prefixed with its author\'s name (e.g. "Aria: ..."); your own',

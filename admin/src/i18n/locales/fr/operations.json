@@ -163,6 +163,8 @@
       "loadFailed": "Impossible de charger l’utilisation.",
       "loading": "Chargement de l’utilisation…",
       "totalDescription": "{{tokens}} tokens et un coût estimé de {{amount}} {{period}}.",
+      "fromCache": "Depuis le cache",
+      "cacheDescription": "{{share}} de ce que les modèles ont lu provenait du cache du service de modèles : {{tokens}} tokens.",
       "unpricedNotice": "Le prix de {{count}} tokens est inconnu ; ils ne sont pas inclus dans l’estimation.",
       "setPrice": "Définir un tarif dans Tarifs des modèles",
       "empty": "Aucune utilisation {{period}} pour le moment."

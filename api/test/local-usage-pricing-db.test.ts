@@ -61,6 +61,7 @@ const seed = async (prisma: PrismaClient): Promise<Fixture> => {
   const event = (input: {
     agentId?: string
     billingSource?: 'ledger' | 'personal_subscription'
+    cacheRead?: number
     cost: number | null
     occurredAt?: Date
     provider?: string
@@ -72,6 +73,7 @@ const seed = async (prisma: PrismaClient): Promise<Fixture> => {
     actorId: input.userId ?? 'system',
     agentId: input.agentId ?? null,
     billingSource: input.billingSource ?? 'ledger',
+    cacheReadTokens: input.cacheRead ?? null,
     estimatedCostAmount: input.cost,
     inputTokens: input.total,
     model: input.model ?? 'gpt-5-mini',
@@ -87,8 +89,8 @@ const seed = async (prisma: PrismaClient): Promise<Fixture> => {
   })
   await prisma.tokenLedgerEvent.createMany({
     data: [
-      event({ agentId: researcher, cost: 1, total: 1000, userId: colleague }),
-      event({ agentId: mine, cost: 0.5, total: 500, userId: viewer }),
+      event({ agentId: researcher, cacheRead: 4000, cost: 1, total: 1000, userId: colleague }),
+      event({ agentId: mine, cacheRead: 250, cost: 0.5, total: 500, userId: viewer }),
       event({ agentId: hiddenA, cost: null, total: 300, userId: colleague }),
       event({ agentId: hiddenB, cost: 0.2, total: 200, userId: colleague }),
       event({ cost: 0.1, teamId: null, total: 100 }),
@@ -135,6 +137,13 @@ runDatabaseTest('usage is named, keeps other people\'s private agents nameless, 
     assert.equal(byAgent.unpricedTokens, 300)
     assert.equal(byAgent.rows[0]?.name, 'Researcher')
     assert.equal(byAgent.rows[0]?.totalTokens, 1050)
+    // What was read from the model service's cache is counted apart from the
+    // input read afresh, per row and in total; a row with none reads zero.
+    assert.equal(byAgent.rows[0]?.cacheReadTokens, 4000)
+    assert.equal(byAgent.rows.find((row) => row.name === 'My notes')?.cacheReadTokens, 250)
+    assert.equal(byAgent.rows.find((row) => row.kind === 'private_agents')?.cacheReadTokens, 0)
+    assert.equal(byAgent.cacheReadTokens, 4250)
+    assert.equal(byAgent.inputTokens, 2150)
     const named = byAgent.rows.filter((row) => row.kind === 'named').map((row) => row.name).sort()
     assert.deepEqual(named, ['My notes', 'Researcher'])
     const folded = byAgent.rows.find((row) => row.kind === 'private_agents')
@@ -278,6 +287,11 @@ runDatabaseTest('Telemetry counts unpriced tokens per group, never a personal pl
     // Hidden A's 300 tokens have no price; the researcher's personal-plan 50
     // have no estimate by design and are not "unpriced".
     assert.equal(summary.totalUnpricedTokens, 300)
+    assert.equal(summary.totalCacheReadTokens, 4250)
+    assert.equal(
+      summary.breakdowns.find((group) => group.key === fixture.agentIds.researcher)?.cacheReadTokens,
+      4000,
+    )
     const unpriced = summary.breakdowns.filter((group) => group.unpricedTokens > 0)
     assert.equal(unpriced.length, 1)
     assert.equal(unpriced[0]?.unpricedTokens, 300)

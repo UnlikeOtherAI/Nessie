@@ -35,6 +35,12 @@ const messageContent = (message: ProviderMessage): AnthropicPayloadMessage['cont
 // Only leading system entries belong in the top-level system prompt. Later
 // application instructions stay after the answer they are correcting.
 // Native calls/results retain their IDs and block ordering across tool rounds.
+//
+// With `cache`, three breakpoints: the stable first system block, the last
+// block before the first later system entry, and the final message. The
+// middle one is the end of the conversation a run opens with — what follows it
+// is that run's own context, which the next run replaces — so the next run
+// reads the conversation back from the cache and pays only for what is new.
 export const toAnthropicPayload = (
   messages: ProviderMessage[],
   tools?: ToolSchemaDescriptor[],
@@ -46,10 +52,21 @@ export const toAnthropicPayload = (
 } => {
   const systemParts: string[] = []
   const out: AnthropicPayloadMessage[] = []
+  let boundary: AnthropicBlock | undefined
+  let boundarySought = opts?.cache === true
   for (const message of messages) {
     if (message.role === 'system' && out.length === 0) {
       systemParts.push(message.content)
       continue
+    }
+    if (boundarySought && message.role === 'system') {
+      boundarySought = false
+      const before = out.at(-1)
+      if (before) {
+        // Blocks, so what is merged in after this point cannot join its text.
+        before.content = blocks(before.content)
+        boundary = [...before.content].reverse().find((block) => block.type !== 'thinking')
+      }
     }
     const role = message.role === 'assistant' ? 'assistant' : 'user'
     const content = messageContent(message)
@@ -70,6 +87,7 @@ export const toAnthropicPayload = (
     system = systemParts.length ? systemParts.map((text, index) => ({
       type: 'text', text, ...(index === 0 ? { cache_control: { type: 'ephemeral' as const } } : {}),
     })) : undefined
+    if (boundary) boundary.cache_control = { type: 'ephemeral' }
     const tail = out.at(-1)
     if (tail) {
       tail.content = blocks(tail.content)
