@@ -1,5 +1,6 @@
 import { ANDROID_TABLET_TAB_BAR_CONTENT_CLEARANCE } from './android-tablet-dock'
 import { IPHONE_TAB_BAR_HEIGHT } from './iphone-tab-bar'
+import { NATIVE_CREATION_LANE_CLEARANCE } from './native-creation-menu'
 
 // Injected into the admin page. The Android WebView continues beneath its
 // floating dock — and beneath the hidden system bars behind it — so full-height
@@ -34,6 +35,9 @@ export const INJECTED = `
     var isIosPhone = shell && shell.platform === 'ios' && (
       shell.formFactor === 'phone' || shell.formFactor === 'large-phone-landscape'
     );
+    var isNativePhone = shell && (shell.platform === 'ios' || shell.platform === 'android') && (
+      shell.formFactor === 'phone' || shell.formFactor === 'large-phone-landscape'
+    );
     var nativeBottomInset =
       shell && typeof shell.bottomInset === 'number' && isFinite(shell.bottomInset)
         ? Math.max(0, shell.bottomInset)
@@ -46,22 +50,25 @@ export const INJECTED = `
     var iosPhoneBackgroundCss = isIosPhone
       ? 'body { background: var(--main); }'
       : '';
+    var phoneCreationClearanceCss = isNativePhone
+      ? ':root { --nessie-native-creation-clearance: ${NATIVE_CREATION_LANE_CLEARANCE}px; }'
+      : '';
     // The WebView reaches under the translucent iPhone tab bar so the bar can
-    // blur real page content rather than a separate native slab. Only the
-    // page-level scroll region receives end clearance; never shrink the screen
-    // or its background above the overlay.
+    // blur real page content rather than a separate native slab. A contextual
+    // root scrolls its sidebar instead of its page; other pages get the end
+    // spacer. Neither screen nor background is shortened above the overlay.
     var iosPhoneTabBarOverlayCss = isIosPhone
       ? [
           ':root { --nessie-native-phone-tabbar-clearance: ' +
             (${IPHONE_TAB_BAR_HEIGHT} + nativeBottomInset) +
             'px; }',
-          // Every phone-navigation route has this outer scroll owner. Its
-          // spacer covers full-height and horizontal layouts (such as the
-          // project board) that deliberately do not own a vertical scroller.
+          // Pages without a contextual list may need this outer scroll owner.
+          // Its spacer covers horizontal layouts (such as the project board)
+          // that deliberately do not own a vertical scroller.
           // A spacer, rather than padding, preserves the route's full-height
           // background beneath the native glass while making its final row
           // reachable above the tab bar.
-          '.admin-frame.has-native-phone-tabbar .phone-navigation-page::after {' +
+          '.admin-frame.has-native-phone-tabbar .phone-navigation-page:not(.phone-navigation-page--contextual)::after {' +
             ' content: "";' +
             ' display: block;' +
             ' height: var(--nessie-native-phone-tabbar-clearance);' +
@@ -85,6 +92,7 @@ export const INJECTED = `
     st.id = styleId;
     st.textContent =
       iosPhoneBackgroundCss +
+      phoneCreationClearanceCss +
       iosPhoneTabBarOverlayCss +
       androidNativeFrameCss;
     (document.head || document.documentElement).appendChild(st);

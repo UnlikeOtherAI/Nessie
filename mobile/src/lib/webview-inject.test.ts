@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import test from 'node:test'
+import { fileURLToPath } from 'node:url'
 
 import { ANDROID_TABLET_TAB_BAR_CONTENT_CLEARANCE } from './android-tablet-dock'
 import { IPHONE_TAB_BAR_HEIGHT } from './iphone-tab-bar'
+import { NATIVE_CREATION_LANE_CLEARANCE } from './native-creation-menu'
 import { INJECTED, isDark, parseRgb } from './webview-inject'
 
 type FakeElement = {
@@ -132,10 +135,12 @@ test('iOS phone injection clears the tab overlay inside the WebView', () => {
     css,
     new RegExp(`--nessie-native-phone-tabbar-clearance: ${IPHONE_TAB_BAR_HEIGHT + 34}px`),
   )
+  assert.match(css, new RegExp(`--nessie-native-creation-clearance: ${NATIVE_CREATION_LANE_CLEARANCE}px`))
   const phoneTabBarScrollSurfaces =
     '\\.admin-frame\\.has-native-phone-tabbar \\.nessie-native-phone-tabbar-scroll'
   const phoneTabBarPageShell =
-    '\\.admin-frame\\.has-native-phone-tabbar \\.phone-navigation-page::after'
+    '\\.admin-frame\\.has-native-phone-tabbar ' +
+    '\\.phone-navigation-page:not\\(\\.phone-navigation-page--contextual\\)::after'
   assert.match(
     css,
     new RegExp(
@@ -153,6 +158,14 @@ test('iOS phone injection clears the tab overlay inside the WebView', () => {
   assert.doesNotMatch(css, /phone-navigation-page \{ padding-bottom/)
   assert.doesNotMatch(css, /phone-navigation-screen > main/)
   assert.doesNotMatch(css, /touch-sidebar \\{ padding-bottom/)
+})
+
+test('hosted sidebar CSS clears the creation control in already-installed phone shells', () => {
+  const css = readFileSync(fileURLToPath(new URL('../../../admin/src/styles.css', import.meta.url).href), 'utf8')
+  assert.match(css, new RegExp(`--nessie-native-creation-clearance: ${NATIVE_CREATION_LANE_CLEARANCE}px`))
+  assert.match(css, /\.phone-navigation-page\.phone-navigation-page--contextual::after \{\s*display: none;/)
+  assert.match(css, /\.has-native-phone-tabbar \.phone-navigation-page--contextual \.admin-sidebar-scroll/)
+  assert.match(css, /\.has-native-android-shell \.phone-navigation-page--contextual \.admin-sidebar-scroll/)
 })
 
 test('iOS phone injection clears only scroll regions that reach the native tab bar', () => {
@@ -237,6 +250,7 @@ test('iPad and Android keep top safe-area ownership in the native frame', () => 
     androidCss,
     new RegExp(`--nessie-native-bottom-overlay: ${ANDROID_TABLET_TAB_BAR_CONTENT_CLEARANCE}px`),
   )
+  assert.match(androidCss, new RegExp(`--nessie-native-creation-clearance: ${NATIVE_CREATION_LANE_CLEARANCE}px`))
   assert.match(androidCss, /\.admin-topbar \{ height: var\(--topbar-h\); padding-top: 0; \}/)
   assert.match(androidCss, /\[data-testid="channel-content-scroll"\] \{ overflow-x: hidden; \}/)
   assert.match(androidCss, /\.admin-message-code-block \{ overflow-x: auto; overflow-y: hidden; \}/)

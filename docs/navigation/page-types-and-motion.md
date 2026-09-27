@@ -231,6 +231,15 @@ host's `min-height` zeroed so the inner feed scrolls rather than growing the
 column). It is only meaningful on `single` — `split` already bounds the detail
 column — and is never inferred from a breakpoint.
 
+A contextual tab root is another page with an inner scroll owner: its sidebar
+list. `phoneTabRootHasContextualList` gives its page
+`.phone-navigation-page--contextual`, which clips the outer page so an edge
+swipe cannot scroll its work-surface background behind the sidebar. The list
+itself remains scrollable. The iPhone shell omits its page-level tab-bar end
+spacer on these roots and gives the list its own bottom clearance. Each root
+list declares `data-phone-root-scroll`; pull-to-refresh listens there, so a
+gesture in a list that is partway down does not refresh the whole page.
+
 Consequences for page code:
 
 - `TabBar` scrolls its own track (`track.scrollLeft`) and never calls

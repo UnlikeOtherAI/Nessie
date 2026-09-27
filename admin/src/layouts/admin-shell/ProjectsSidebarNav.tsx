@@ -216,7 +216,7 @@ export const ProjectsSidebarNav = ({
         nativeTouchShell ? 'touch-sidebar' : '',
       ].join(' ')}
     >
-      <nav className="min-h-0 flex-1 overflow-y-auto py-1">
+      <nav className="min-h-0 flex-1 overflow-y-auto py-1" data-phone-root-scroll>
         {starredProjects.length > 0 ? (
           <SidebarMenuSection
             id="projects-nav-starred"
