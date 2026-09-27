@@ -1,5 +1,4 @@
-import { faClockRotateLeft, faXmark } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { KNOWLEDGE_ICONS, KnowledgeGlyph } from '../knowledge-icons'
 import { Notice } from '../../../primitives/Notice'
 
 /**
@@ -45,7 +44,7 @@ export const SpreadsheetVersionSavedNoticeBar = ({
     size="sm"
     tone="info"
   >
-    <FontAwesomeIcon icon={faClockRotateLeft} />
+    <KnowledgeGlyph icon={KNOWLEDGE_ICONS.history} />
     <span className="min-w-0 flex-1">
       Saved a version before {notice.action}
       {notice.actorName ? ` (${notice.actorName})` : ''} — v{notice.versionNumber}.
@@ -65,7 +64,7 @@ export const SpreadsheetVersionSavedNoticeBar = ({
       onClick={onDismiss}
       type="button"
     >
-      <FontAwesomeIcon icon={faXmark} />
+      <KnowledgeGlyph icon={KNOWLEDGE_ICONS.x} />
     </button>
   </Notice>
 )

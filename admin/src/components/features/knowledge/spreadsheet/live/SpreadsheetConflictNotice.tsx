@@ -1,5 +1,4 @@
-import { faRotate, faXmark } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { KNOWLEDGE_ICONS, KnowledgeGlyph } from '../../knowledge-icons'
 import { Notice } from '../../../../primitives/Notice'
 
 /**
@@ -36,7 +35,7 @@ export const SpreadsheetConflictNotice = ({
     size="sm"
     tone={tone}
   >
-    <FontAwesomeIcon icon={faRotate} />
+    <KnowledgeGlyph icon={KNOWLEDGE_ICONS.refresh} />
     <span className="min-w-0 flex-1">{message}</span>
     <button
       aria-label="Dismiss"
@@ -45,7 +44,7 @@ export const SpreadsheetConflictNotice = ({
       onClick={onDismiss}
       type="button"
     >
-      <FontAwesomeIcon icon={faXmark} />
+      <KnowledgeGlyph icon={KNOWLEDGE_ICONS.x} />
     </button>
   </Notice>
 )

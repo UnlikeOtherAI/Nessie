@@ -1,6 +1,5 @@
 import { useState } from 'react'
-import { faDownload, faRobot } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { KNOWLEDGE_ICONS, KnowledgeGlyph } from '../knowledge-icons'
 import type { KnowledgeVersionRecord } from '../../../../facades/knowledge/hooks'
 import { ConfirmDialog } from '../../../shared/ConfirmDialog'
 import { EmptyState } from '../../../shared/EmptyState'
@@ -87,7 +86,7 @@ export const SpreadsheetHistoryPanel = ({
                         uppercases and letter-spaces its label, and a literal
                         space between two JSX children collapses against that. */}
                     <span className="inline-flex items-center gap-1">
-                      <FontAwesomeIcon icon={faRobot} />
+                      <KnowledgeGlyph icon={KNOWLEDGE_ICONS.bot} />
                       agent
                     </span>
                   </Pill>
@@ -106,7 +105,7 @@ export const SpreadsheetHistoryPanel = ({
                 title="Download this version as an xlsx"
                 type="button"
               >
-                <FontAwesomeIcon icon={faDownload} />
+                <KnowledgeGlyph icon={KNOWLEDGE_ICONS.download} />
               </button>
               {canRestore ? (
                 <button

@@ -76,10 +76,10 @@ export const CommentActions = ({
           title="Thumbs up"
           type="button"
         >
-          <ThumbsUp aria-hidden="true" />
+          <ThumbsUp aria-hidden="true" size={16} strokeWidth={1.8} />
         </SharedActionButton>
         <EmojiReactionButton
-          icon={<Smile aria-hidden="true" />}
+          icon={<Smile aria-hidden="true" size={16} strokeWidth={1.8} />}
           onSelect={react}
           title="Add reaction"
         />
@@ -90,7 +90,7 @@ export const CommentActions = ({
             title="Reply"
             type="button"
           >
-            <Reply aria-hidden="true" />
+            <Reply aria-hidden="true" size={16} strokeWidth={1.8} />
           </SharedActionButton>
         ) : null}
         {topLevel && canResolve ? (
@@ -100,7 +100,11 @@ export const CommentActions = ({
             title={resolved ? 'Reopen' : 'Resolve'}
             type="button"
           >
-            {resolved ? <RotateCcw aria-hidden="true" /> : <Check aria-hidden="true" />}
+            {resolved ? (
+              <RotateCcw aria-hidden="true" size={16} strokeWidth={1.8} />
+            ) : (
+              <Check aria-hidden="true" size={16} strokeWidth={1.8} />
+            )}
           </SharedActionButton>
         ) : null}
         {canModify ? (
@@ -110,7 +114,7 @@ export const CommentActions = ({
             title="Edit"
             type="button"
           >
-            <Pencil aria-hidden="true" />
+            <Pencil aria-hidden="true" size={16} strokeWidth={1.8} />
           </SharedActionButton>
         ) : null}
         {canModify ? (
@@ -120,7 +124,7 @@ export const CommentActions = ({
             title="Delete"
             type="button"
           >
-            <Trash2 aria-hidden="true" />
+            <Trash2 aria-hidden="true" size={16} strokeWidth={1.8} />
           </SharedActionButton>
         ) : null}
       </SharedActionToolbar>

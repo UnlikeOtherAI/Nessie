@@ -1,14 +1,6 @@
 import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import {
-  faClockRotateLeft,
-  faDownload,
-  faEllipsis,
-  faPen,
-  faPaperclip,
-  faTable,
-  faUpload,
-} from '@fortawesome/free-solid-svg-icons'
+import { KNOWLEDGE_ICONS } from './knowledge-icons'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { downloadAuthedPath, useAuthedObjectUrlFromPath } from '../../../lib/uploads'
 import { versionDownloadPath } from '../../../facades/knowledge/file-hooks'
@@ -103,7 +95,7 @@ export const FileNodeViewer = ({
   const detailActions: PageHeaderAction[] = [
     ...(canWrite
       ? [{
-          icon: faPaperclip,
+          outlineIcon: KNOWLEDGE_ICONS.paperclip,
           id: 'add-attachment',
           label: 'Add attachment',
           onSelect: () => attachmentPickerRef.current?.click(),
@@ -112,7 +104,7 @@ export const FileNodeViewer = ({
       : []),
     {
       compact: true,
-      icon: faClockRotateLeft,
+      outlineIcon: KNOWLEDGE_ICONS.history,
       id: 'history',
       label: 'History',
       onSelect: onOpenHistory,
@@ -122,7 +114,7 @@ export const FileNodeViewer = ({
     ...(canWrite
       ? [{
           compact: true,
-          icon: faUpload,
+          outlineIcon: KNOWLEDGE_ICONS.upload,
           id: 'upload-version',
           label: 'Upload new version',
           onSelect: onUploadVersion,
@@ -133,7 +125,7 @@ export const FileNodeViewer = ({
     ...(canWrite && onOpenAsSpreadsheet && isSpreadsheetSourceFilename(page.title)
       ? [{
           compact: true,
-          icon: faTable,
+          outlineIcon: KNOWLEDGE_ICONS.spreadsheet,
           id: 'convert-to-spreadsheet',
           label: 'Open as spreadsheet',
           onSelect: onOpenAsSpreadsheet,
@@ -143,7 +135,7 @@ export const FileNodeViewer = ({
       : []),
     ...(canWrite && markdownPreview && downloadPath && onSaveMarkdown
       ? [{
-          icon: faPen,
+          outlineIcon: KNOWLEDGE_ICONS.pencil,
           id: 'edit-markdown',
           label: 'Edit',
           onSelect: () => {
@@ -159,7 +151,7 @@ export const FileNodeViewer = ({
     ...(version && taskSetSourceFormat(page.title)
       ? [{
           compact: true,
-          icon: faEllipsis,
+          outlineIcon: KNOWLEDGE_ICONS.ellipsis,
           id: 'task-set-actions',
           items: [{
             id: 'process-task-set',
@@ -176,7 +168,7 @@ export const FileNodeViewer = ({
       : []),
     {
       disabled: !downloadPath,
-      icon: faDownload,
+      outlineIcon: KNOWLEDGE_ICONS.download,
       id: 'download',
       label: 'Download',
       onSelect: () => downloadPath && void downloadAuthedPath(downloadPath, page.title, token),

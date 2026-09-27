@@ -1,5 +1,4 @@
-import { faArrowRotateRight, faXmark } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { KNOWLEDGE_ICONS, KnowledgeGlyph } from '../knowledge-icons'
 import { transferProgressSentence, type TransferProgress } from './transfer-copy'
 
 /**
@@ -77,7 +76,7 @@ export const TransferProgressRow = ({
       ) : null}
       {!running && onRetry ? (
         <button className={CONTROL_CLASS} onClick={onRetry} type="button">
-          <FontAwesomeIcon className="h-3 w-3" icon={faArrowRotateRight} />
+          <KnowledgeGlyph className="h-3 w-3" icon={KNOWLEDGE_ICONS.redo} />
           <span className="text-xs">Retry</span>
         </button>
       ) : null}
@@ -88,7 +87,7 @@ export const TransferProgressRow = ({
           onClick={onDismiss}
           type="button"
         >
-          <FontAwesomeIcon className="h-3 w-3" icon={faXmark} />
+          <KnowledgeGlyph className="h-3 w-3" icon={KNOWLEDGE_ICONS.x} />
         </button>
       )}
     </span>

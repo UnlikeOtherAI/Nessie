@@ -1,6 +1,6 @@
+import type { LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
+import { KnowledgeGlyph } from '../knowledge-icons'
 import { Input } from '../../../shared/FormControls'
 
 /**
@@ -42,7 +42,7 @@ export const RenameRow = ({
   onSubmit,
   pending = false,
   title,
-}: FinderRowRename & { icon?: IconDefinition; iconTone?: string; title: string }) => {
+}: FinderRowRename & { icon?: LucideIcon; iconTone?: string; title: string }) => {
   const [name, setName] = useState(title)
   const doneRef = useRef(false)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -71,7 +71,7 @@ export const RenameRow = ({
       <div className="finder-row flex w-full items-center gap-1.5 px-2" data-finder-rename={title}>
         {icon ? (
           <span className="finder-row-icon flex shrink-0 items-center">
-            <FontAwesomeIcon
+            <KnowledgeGlyph
               className="h-3.5 w-3.5"
               fixedWidth
               icon={icon}

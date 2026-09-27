@@ -1,6 +1,5 @@
 import { useState } from 'react'
-import { faChevronDown, faChevronRight } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { KNOWLEDGE_ICONS, KnowledgeGlyph } from '../knowledge-icons'
 import { useKnowledgeBacklinks } from '../../../../facades/knowledge/backlinks-hooks'
 import { SectionLabel } from '../../../primitives/SectionLabel'
 import { useKnowledge } from '../KnowledgeProvider'
@@ -22,7 +21,7 @@ const SectionHeader = ({
     type="button"
   >
     <SectionLabel size="2xs">{label} ({count})</SectionLabel>
-    <FontAwesomeIcon className="h-3 w-3 text-[color:var(--tx3)]" icon={expanded ? faChevronDown : faChevronRight} />
+    <KnowledgeGlyph className="h-3 w-3 text-[color:var(--tx3)]" icon={expanded ? KNOWLEDGE_ICONS.chevronDown : KNOWLEDGE_ICONS.chevronRight} />
   </button>
 )
 

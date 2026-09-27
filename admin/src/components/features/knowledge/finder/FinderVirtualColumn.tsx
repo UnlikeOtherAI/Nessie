@@ -1,6 +1,5 @@
+import { KNOWLEDGE_ICONS, KnowledgeGlyph } from '../knowledge-icons'
 import type { KeyboardEvent, MouseEvent } from 'react'
-import { faChevronDown } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import type {
   KnowledgeHome,
   KnowledgeIndexingState,
@@ -11,7 +10,8 @@ import { ActorName, useActorNames } from '../../../shared/ActorName'
 import { EmptyState } from '../../../shared/EmptyState'
 import { QueryState } from '../../../shared/QueryState'
 import { RowList } from '../../../shared/RowList'
-import { familyLabel, familyTone, iconForFamily } from '../../../shared/file-icons'
+import { familyLabel } from '../../../shared/file-icons'
+import { knowledgeIconForFamily } from '../knowledge-icons'
 import { FinderRow } from './FinderRow'
 import type {
   FinderBackgroundMenuProps,
@@ -104,8 +104,8 @@ export const FinderVirtualColumn = ({
                 <FinderRow
                   {...(rowProps ? rowProps(row) : {})}
                   columnActive={columnActive}
-                  icon={iconForFamily(family)}
-                  iconTone={familyTone[family]}
+                  icon={knowledgeIconForFamily(family)}
+                  iconTone="--tx3"
                   id={row.id}
                   indexing={row.indexing}
                   indexingFamilyLabel={familyLabel[family]}
@@ -147,7 +147,7 @@ export const FinderVirtualColumn = ({
                   onClick={onLoadMore}
                   type="button"
                 >
-                  <FontAwesomeIcon className="h-3 w-3" icon={faChevronDown} />
+                  <KnowledgeGlyph className="h-3 w-3" icon={KNOWLEDGE_ICONS.chevronDown} />
                   {loadingMore ? 'Loading…' : 'Load more'}
                 </button>
               </li>

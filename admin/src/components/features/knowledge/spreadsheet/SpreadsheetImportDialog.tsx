@@ -1,6 +1,5 @@
 import { useRef, useState } from 'react'
-import { faCloudArrowUp } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { KNOWLEDGE_ICONS, KnowledgeGlyph } from '../knowledge-icons'
 import { firstFileOnly, useFileDrop } from '../../../../hooks/useFileDrop'
 import { Dialog } from '../../../shared/Dialog'
 import { Notice } from '../../../primitives/Notice'
@@ -83,7 +82,7 @@ export const SpreadsheetImportDialog = ({
             type="button"
             {...dropHandlers}
           >
-            <FontAwesomeIcon className="h-8 w-8 text-[color:var(--accent)]" icon={faCloudArrowUp} />
+            <KnowledgeGlyph className="h-8 w-8 text-[color:var(--accent)]" icon={KNOWLEDGE_ICONS.cloudUpload} />
             {uploading ? (
               <>
                 <span className="text-sm font-medium text-[color:var(--tx)]">

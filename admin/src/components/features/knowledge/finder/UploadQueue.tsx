@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type DragEvent, type ReactNode } from 'react'
-import { faChevronDown, faChevronUp } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { KNOWLEDGE_ICONS, KnowledgeGlyph } from '../knowledge-icons'
 import { useBlocker } from 'react-router-dom'
 import {
   useIndexingRefresh,
@@ -10,7 +9,8 @@ import {
 import { readDroppedItems } from '../../../../hooks/useFileDrop'
 import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
 import { formatBytes } from '../../../../lib/upload-xhr'
-import { familyForFilename, familyTone, iconForFamily } from '../../../shared/file-icons'
+import { familyForFilename } from '../../../shared/file-icons'
+import { knowledgeIconForFamily } from '../knowledge-icons'
 import { ConfirmDialog } from '../../../shared/ConfirmDialog'
 import { hasPendingIndexing } from './indexing-copy'
 import {
@@ -58,11 +58,11 @@ const EntryRow = ({
       data-upload-entry={entry.id}
       data-upload-state={entry.state.kind}
     >
-      <FontAwesomeIcon
+      <KnowledgeGlyph
         className="h-3 w-3 shrink-0"
         fixedWidth
-        icon={iconForFamily(family)}
-        style={{ color: `var(${familyTone[family]})` }}
+        icon={knowledgeIconForFamily(family)}
+        style={{ color: 'var(--tx3)' }}
       />
       <span className="min-w-0 flex-1 truncate text-xs text-[color:var(--tx)]">{entry.title}</span>
       {error ? (
@@ -207,7 +207,7 @@ export const UploadQueueTray = ({
               onClick={onToggle}
               type="button"
             >
-              <FontAwesomeIcon className="h-3 w-3" icon={expanded ? faChevronDown : faChevronUp} />
+              <KnowledgeGlyph className="h-3 w-3" icon={expanded ? KNOWLEDGE_ICONS.chevronDown : KNOWLEDGE_ICONS.chevronUp} />
             </button>
             <button
               className="shrink-0 rounded px-1 text-[color:var(--accent)] hover:underline"
