@@ -21,6 +21,7 @@ import { parseChannelIdFromPath } from '../lib/channel-route'
 import { usePhoneLayout } from '../navigation/mobile-shell'
 import { useIsOwner } from '../facades/auth/hooks'
 import { type ChannelAgentParticipant, type MessageUserIdentity } from '../components/features/channels/channel-participants'
+import { areConversationParticipantsSettled } from '../components/features/channels/channel-tabs'
 import type { ConversationRenameDoorway } from '../components/features/channels/rename-conversation'
 import { ChatToolDock } from '../components/features/channels/tool-rail/ChatToolDock'
 import { ResearchBriefHost } from '../components/features/deep-water/ResearchBriefHost'
@@ -54,7 +55,11 @@ export const ChannelsPage = () => {
   // `GET /api/agents` omits every system-managed row — so Details' Agents,
   // the roster and the @mention typeahead would each have been blind to one
   // that is standing right there. See `useChannelPlaceableAgents`.
-  const { data: agents = [], isPending: agentsPending } = useChannelPlaceableAgents()
+  const {
+    data: agents = [],
+    isPending: agentsPending,
+    systemAgentsPending,
+  } = useChannelPlaceableAgents()
   const isOwner = useIsOwner()
   const { data: allUsers = [] } = useUsers()
 
@@ -159,15 +164,13 @@ export const ChannelsPage = () => {
     isConversationSurface,
     isOwner,
     isPersonalAssistantConversation,
-    // Until these reads land there is no honest answer to "does this
-    // conversation have one agent?", and a link straight to ?tab=to-dos must
-    // not be rewritten to Messages in that window. The Personal Assistant is
-    // absent from GET /api/agents, so its own read counts here too — on its DM
-    // it is the *only* source of the conversation's agent.
-    participantsSettled:
-      !channelsPending
-      && !agentsPending
-      && !(isPersonalAssistantConversation && personalAssistantPending),
+    participantsSettled: areConversationParticipantsSettled({
+      agentsPending,
+      channelsPending,
+      isPersonalAssistantConversation,
+      personalAssistantPending,
+      systemAgentsPending,
+    }),
     personalAssistantAgent,
   })
   const sessionHome = !threadId && activeChannel?.type === 'dm' && conversationAgent
@@ -214,8 +217,6 @@ export const ChannelsPage = () => {
     toolId,
   })
   const titleFavorite = useChannelTitleFavorite({ activeChannel, personalAssistantAgent })
-  const personalAssistantChannel =
-    personalAssistantState?.channel ?? activeChannel
   const callEligible =
     !isPersonalAssistantConversation && channelUsers.length >= 2
   // In a conversation the message reaches exactly one agent — that is what a
@@ -369,8 +370,6 @@ export const ChannelsPage = () => {
           messageActions={messageSurface.messageActions}
           me={me}
           pendingMessages={messageSurface.pendingMessages}
-          personalAssistantChannel={personalAssistantChannel}
-          personalAssistantState={personalAssistantState}
           renderContent={messageSurface.renderContent}
           replyThread={messageSurface.replyThread}
           search={messageSurface.search}

@@ -4,12 +4,12 @@ import type {
   AgentRecord,
   ChannelRecord,
   PersonalAssistantPresenceParticipant,
-  PersonalAssistantStateResponse,
 } from '../../../../lib/api-client'
+import { isGlobalAgentChannel } from '../../../../facades/personal-assistant/channel-kinds'
 import { useCanEditAgent } from '../../agents/agent-edit-authority'
 import { AgentAvailableTools } from '../../agents/AgentAvailableTools'
 import { AgentIdentityBlock } from '../../agents/AgentIdentityBlock'
-import { PersonalAssistantConfigBanner } from '../../personal-assistant/PersonalAssistantSurface'
+import { SystemAgentBanner } from '../../agents/SystemAgentBanner'
 import { SectionLabel } from '../../../primitives/SectionLabel'
 import { ChannelPersonalAssistantPresences } from './ChannelPersonalAssistantPresences'
 
@@ -33,25 +33,26 @@ export const ChannelAgentPanel = ({
   agent,
   currentUserId,
   isPersonalAssistantConversation,
-  personalAssistantChannel,
   personalAssistantPresences,
-  personalAssistantState,
 }: {
   activeChannel: ChannelRecord | null
   agent: AgentRecord
   currentUserId: string
   isPersonalAssistantConversation: boolean
-  personalAssistantChannel: ChannelRecord | null
   personalAssistantPresences: PersonalAssistantPresenceParticipant[]
-  personalAssistantState: PersonalAssistantStateResponse | null | undefined
 }) => {
   const { t } = useTranslation('channels')
   const navigate = useNavigate()
   // Who may edit is the agent's ownership state, not the organization owner
-  // role. A system-managed agent has no Designer to open either — the Personal
-  // Assistant is configured through its own banner instead — which
+  // role. A system-managed agent has no Designer to open either, which
   // `canEditAgent` already refuses.
   const canEdit = useCanEditAgent(agent)
+  // A Nessie-provided agent in its own home conversation — the Personal
+  // Assistant's DM, or a global agent's (the Agent Designer, the Dashboard
+  // Designer) — works there as the reader. Placed in any other room it is
+  // advice-only, so the banner saying otherwise stays on its home alone.
+  const systemAgentHome = agent.systemManaged === true
+    && (isPersonalAssistantConversation || isGlobalAgentChannel(activeChannel))
 
   return (
     <div className="grid gap-4 p-5" data-testid="channel-agent-panel">
@@ -81,26 +82,21 @@ export const ChannelAgentPanel = ({
           </div>
         </div>
 
-        {/* The Personal Assistant's banner below already carries its prompt
-            preview and enabled tools, so repeating it here would be the same
-            sentence twice on one screen. */}
-        {isPersonalAssistantConversation ? null : (
-          <div className="mt-4 border-t border-[color:var(--sep)] pt-4">
-            <SectionLabel>{t('agentsPanel.instructions')}</SectionLabel>
-            <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-[color:var(--tx2)]">
-              {agent.systemPrompt ?? t('agentsPanel.noSystemPrompt')}
-            </p>
-          </div>
-        )}
+        {/* Every agent's prompt is read here, the Personal Assistant's
+            included: its prompt is the one its administrators add on top of
+            its built-in behaviour, hence the "custom" wording when empty. */}
+        <div className="mt-4 border-t border-[color:var(--sep)] pt-4">
+          <SectionLabel>{t('agentsPanel.instructions')}</SectionLabel>
+          <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-[color:var(--tx2)]">
+            {agent.systemPrompt
+              ?? (agent.agentKind === 'personal_assistant'
+                ? t('agentsPanel.noCustomSystemPrompt')
+                : t('agentsPanel.noSystemPrompt'))}
+          </p>
+        </div>
       </section>
 
-      {isPersonalAssistantConversation ? (
-        <PersonalAssistantConfigBanner
-          agent={agent}
-          channel={personalAssistantChannel}
-          configSummary={personalAssistantState?.configSummary}
-        />
-      ) : null}
+      {systemAgentHome ? <SystemAgentBanner agent={agent} /> : null}
 
       {/* Deliberately not inside a card: the read-only resolution renders a
           Card per tool, and a card inside a card is the nesting the content

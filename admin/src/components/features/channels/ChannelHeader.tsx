@@ -7,6 +7,7 @@ import {
   faUsers,
 } from '@fortawesome/free-solid-svg-icons'
 import type { ExternalAgentIdentity } from '../../../facades/integrations/hooks'
+import { isGlobalAgentChannel } from '../../../facades/personal-assistant/channel-kinds'
 import type { AgentRecord, ChannelRecord, UserRecord } from '../../../lib/api-client'
 import { usePhoneLayout } from '../../../navigation/mobile-shell'
 import type { PageHeaderAction } from '../../shared/ResponsivePageHeader'
@@ -230,7 +231,10 @@ export const ChannelHeader = ({
       eyebrow={
         conversation
           ? conversation.eyebrow
-          : isPersonalAssistantConversation
+          // The Personal Assistant and a global agent (the Agent Designer,
+          // the Dashboard Designer) are both Nessie's own, and their home
+          // conversation says so in the one place it is said.
+          : isPersonalAssistantConversation || isGlobalAgentChannel(activeChannel)
             ? t('header.systemManaged')
             : isExternalAgentConversation
               ? externalAgentIdentity?.description ?? undefined
