@@ -121,9 +121,10 @@ export const SecretsPanel = ({ host, scope, teamId: namedTeamId }: SecretsPanelP
   const [pageByTab, setPageByTab] = useState<Record<SecretsTab, number>>({ active: 0, revoked: 0 })
   const [pageSize, setPageSize] = useState<number>(DEFAULT_PAGE_LIMIT)
   const copy = {
-    cascade: t(`secrets.${scope}.cascade`),
+    cascade: t(`secrets.cascade.${scope}`),
     eyebrow: t(scope === 'personal' ? 'common.user' : scope === 'team' ? 'team.team' : 'organization.organisation'),
-    intro: t(`secrets.${scope}.intro`),
+    intro: t(`secrets.intro.${scope}`),
+    title: t('secrets.title'),
   }
   const viewerIsOwner = useIsOwner()
   // Nothing this viewer may write here means no "New secret" at all: the
@@ -263,7 +264,7 @@ export const SecretsPanel = ({ host, scope, teamId: namedTeamId }: SecretsPanelP
         />
       ) : null}
       <ConfirmDialog
-        body={t('secrets.revokeConfirmation', { name: pendingRevoke?.name ?? '' })}
+        body={t('secrets.revokeConfirmation', { name: pendingRevoke ?? '' })}
         confirmLabel={t('secrets.revokeSecret')}
         destructive
         onCancel={() => setPendingRevoke(null)}

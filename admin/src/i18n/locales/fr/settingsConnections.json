@@ -361,7 +361,9 @@
       "disableModel": "Désactiver {{model}}",
       "enableModel": "Activer {{model}}",
       "answeredIn": "Réponse en {{latency}} ms",
-      "didNotAnswer": "Aucune réponse"
+      "didNotAnswer": "Aucune réponse",
+      "agents_few": "{{count}} agents",
+      "agents_many": "{{count}} agents"
     },
     "ownComputersChecking": "Vérification des personnes autorisées à configurer l’IA sur leur propre ordinateur…",
     "ownComputersUnavailable": "Impossible de vérifier qui peut configurer l’IA sur son propre ordinateur. Réessayez dans un instant.",
@@ -391,7 +393,13 @@
     "policyLoading": "Chargement de la règle…",
     "agentCount": "{{count}} agents",
     "stillUsedBy": "Encore utilisé par {{count}} agents",
-    "privateAgents": "{{count}} autres agents sont privés à leurs propriétaires et ne sont donc pas affichés ici."
+    "privateAgents": "{{count}} autres agents sont privés à leurs propriétaires et ne sont donc pas affichés ici.",
+    "bulkEnabled_few": "{{count}} modèles activés dans tout le catalogue.",
+    "bulkEnabled_many": "{{count}} modèles activés dans tout le catalogue.",
+    "bulkDisabled_few": "{{count}} modèles désactivés dans tout le catalogue.",
+    "bulkDisabled_many": "{{count}} modèles désactivés dans tout le catalogue.",
+    "matchingModels_few": "{{count}} modèles correspondants",
+    "matchingModels_many": "{{count}} modèles correspondants"
   },
   "localInference": {
     "policy": {

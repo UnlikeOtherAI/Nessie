@@ -1,4 +1,5 @@
 import type { ToastInput } from '../../../providers/ToastProvider'
+import type { TFunction } from 'i18next'
 
 /**
  * What a person is told once a change on the Members page has gone through.
@@ -19,32 +20,30 @@ export const joinNames = (names: readonly string[], locale: string): string =>
 
 // At team scope the roster names its team; a caller with no name to give
 // falls back to "your team" rather than a guess.
-const teamsPhrase = (teamNames: readonly string[]): string =>
-  teamNames.length > 0 ? joinNames(teamNames) : 'your team'
-
-type Translate = (key: string, options?: Record<string, unknown>) => string
+const teamsPhrase = (teamNames: readonly string[], locale: string, t: TFunction<'settings'>): string =>
+  teamNames.length > 0 ? joinNames(teamNames, locale) : t('members.feedback.yourTeam')
 
 export const invitationSentToast = (
   email: string,
   teamNames: readonly string[],
   locale: string,
-  t: Translate,
+  t: TFunction<'settings'>,
 ): ToastInput => ({
   body: t('members.feedback.invitationSentBody', { email, teams: teamsPhrase(teamNames, locale, t) }),
   title: t('members.feedback.invitationSent'),
 })
 
-export const invitationResentToast = (who: string, t: Translate): ToastInput => ({
+export const invitationResentToast = (who: string, t: TFunction<'settings'>): ToastInput => ({
   body: t('members.feedback.invitationResentBody', { who }),
   title: t('members.feedback.invitationResent'),
 })
 
-export const invitationCancelledToast = (who: string, t: Translate): ToastInput => ({
+export const invitationCancelledToast = (who: string, t: TFunction<'settings'>): ToastInput => ({
   body: t('members.feedback.invitationCancelledBody', { who }),
   title: t('members.feedback.invitationCancelled'),
 })
 
-export const memberAddedToast = (name: string, teamName: string | undefined, t: Translate): ToastInput => ({
+export const memberAddedToast = (name: string, teamName: string | undefined, t: TFunction<'settings'>): ToastInput => ({
   body: t('members.feedback.memberAddedBody', { name, team: teamName ?? t('members.feedback.yourTeam') }),
   title: t('members.feedback.memberAdded'),
 })

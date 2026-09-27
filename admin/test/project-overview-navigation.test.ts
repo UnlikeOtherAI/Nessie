@@ -96,7 +96,8 @@ test('People opens Settings › People; every tile but Channels stays in the pro
 
 test('the Settings tile says what Settings holds, and Computers is one of its sections', () => {
   const settings = tiles().find((tile) => tile.key === 'settings')
-  assert.match(settings?.blurb ?? '', /visibility, people, boards, fields, connected tools and computers/)
+  assert.equal(settings?.blurb, t('navigation.tileBlurbs.settings'))
+  assert.match(settings?.blurb ?? '', /computers/)
   assert.ok(!tiles().some((tile) => tile.key === ('executors' as never)))
 })
 

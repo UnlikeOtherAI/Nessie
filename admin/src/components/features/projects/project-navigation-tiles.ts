@@ -20,6 +20,7 @@
  */
 
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
+import type { TFunction } from 'i18next'
 import { faChartPie, faHashtag, faUsers } from '@fortawesome/free-solid-svg-icons'
 import {
   projectSections,
@@ -64,23 +65,13 @@ export type ProjectNavigationTile = {
   tone: ProjectTileTone
 }
 
-/**
- * A tile's own words and its colour. Exhaustive by type: a section added to
- * `projectSections` without a line of copy here fails to compile, rather than
- * rendering an unexplained coloured square.
- */
-const SECTION_COPY: Record<ProjectTileSectionId, { blurb: string; tone: ProjectTileTone }> = {
-  backlog: { blurb: 'Shape what comes next and fill the sprint.', tone: 'plan' },
-  board: { blurb: 'Every piece of work, who holds it, what is late.', tone: 'work' },
-  dashboards: { blurb: 'Live numbers from the services this project connects.', tone: 'insight' },
-  docs: { blurb: 'The knowledge this project writes down and searches.', tone: 'knowledge' },
-  insights: { blurb: 'Velocity, burndown and where the time goes.', tone: 'insight' },
-  // Said from what Settings actually holds, section by section — the old line
-  // promised "teams" and "custom work states", which it never had.
-  settings: {
-    blurb: 'Name and visibility, people, boards, fields, connected tools and computers.',
-    tone: 'config',
-  },
+const SECTION_TONE: Record<ProjectTileSectionId, ProjectTileTone> = {
+  backlog: 'plan',
+  board: 'work',
+  dashboards: 'insight',
+  docs: 'knowledge',
+  insights: 'insight',
+  settings: 'config',
 }
 
 type ProjectNavigationTilesInput = {
@@ -133,7 +124,7 @@ const sectionMeta = (
     case 'docs':
       return input.documentsUpdatedAge ? t('navigation.meta.updated', { age: input.documentsUpdatedAge }) : undefined
     case 'dashboards':
-      return count(input.dashboards.length, 'dashboard', 'dashboards')
+      return count(t, input.dashboards.length, 'dashboards')
     // Insights is a view of the counts beside it; Settings has nothing to
     // count.
     case 'insights':
@@ -171,10 +162,6 @@ export const projectNavigationTiles = (
         case 'docs':
           label = t('navigation.tileLabels.docs')
           blurb = t('navigation.tileBlurbs.docs')
-          break
-        case 'executors':
-          label = t('navigation.tileLabels.executors')
-          blurb = t('navigation.tileBlurbs.executors')
           break
         case 'insights':
           label = t('navigation.tileLabels.insights')
@@ -218,8 +205,8 @@ export const projectNavigationTiles = (
       : t('navigation.tiles.peopleDescription'),
     icon: faUsers,
     key: 'people',
-    label: 'People',
-    meta: count(input.memberCount, 'person', 'people'),
+    label: t('navigation.tileLabels.people'),
+    meta: count(t, input.memberCount, 'people'),
     to: projectSettingsPath(input.projectId, 'people'),
     tone: 'people',
   }

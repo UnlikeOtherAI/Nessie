@@ -33,6 +33,7 @@
     "openOutput": "Gespeicherte Ausgabe öffnen",
     "openReceiver": "Öffnen Sie das Gespräch mit dem Empfänger",
     "receiverDelivery": "Empfängerlieferung: {{status}}",
+    "deliveryStatuses": { "none": "Nicht gesendet", "pending": "Ausstehend", "delivered": "Zugestellt", "blocked": "Blockiert" },
     "processor": "Prozessor · {{model}}",
     "order": "Ein Artikel nach dem anderen, in der unten angegebenen Reihenfolge.",
     "processorUnavailable": "Der lokale Prozessor ist nicht verfügbar. Überprüfen Sie die Einrichtung, bevor Sie fortfahren.",
