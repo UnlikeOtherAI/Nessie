@@ -454,13 +454,39 @@ The remaining prerequisites are:
 ### Android FCM prerequisite
 
 Android uses the same in-house sender, but Firebase issues the raw FCM token.
-Before an Android production build can register or receive pushes for
-`com.unlikeotherai.nessie`, add the Firebase project's `google-services.json` to the
-mobile build configuration and upload the corresponding Firebase
-**service-account JSON** through **Admin › Advanced › Mobile push setup**. The first is
-safe client build configuration; the second is the server credential used by
-Nessie to call FCM directly and must remain in the encrypted server-side secret
-store. Both files must belong to the same Firebase project and Android app ID.
+Use the existing Google Cloud project `nessie-509313` as the production Firebase
+project for every Nessie organisation; the worker selects registered recipients
+by organisation and user. Its Firebase Android app must use
+`com.unlikeotherai.nessie`.
+
+1. In Firebase Console, add Firebase to `nessie-509313`, add its Android
+   app, and download `google-services.json` to `mobile/google-services.json`.
+   That file is ignored by Git because it contains a client API key. The
+   `android.googleServicesFile` setting in `mobile/app.json` passes it to Expo
+   prebuild. The Android release script refuses to build if the file is absent
+   or names a different package.
+2. Enable the Firebase Cloud Messaging HTTP v1 API. Give a dedicated service
+   account the Firebase Cloud Messaging API Admin role on that project, then
+   upload its private-key JSON through **Admin › Advanced › Mobile push setup**.
+   Nessie validates the
+   OAuth exchange and stores the key in its encrypted server-side secret store;
+   never put it in Git or Expo credentials. Confirm that the project ID shown
+   on the admin page matches `project_info.project_id` in the client file.
+3. For the `direct-download-release` GitHub environment, set
+   `NESSIE_ANDROID_GOOGLE_SERVICES_JSON_BASE64` to the base64-encoded client
+   file. The release job decodes it only on the runner before Expo prebuild.
+   Local builds read the ignored `mobile/google-services.json` directly.
+4. Install a newly signed APK on an Android device with Google Play services,
+   sign in with a renewable Nessie session, and allow notifications. The native
+   app registers its FCM token for that user's current organisation. Send a
+   message or use the normal attention flow while the app is in the background;
+   confirm the notification arrives and opens the exact destination. Repeat
+   with users in two organisations to verify tenant targeting. The admin
+   **Validate** button checks credential exchange only; it does not send an
+   Android test notification.
+
+This uses Nessie's direct FCM sender, not the Expo Push Service. A new Android
+binary is required for existing installations to acquire Firebase registration.
 
 Build the standalone `device` profile for a physical phone or tablet:
 
@@ -582,8 +608,9 @@ owner-held app signing keystore. Set `NESSIE_ANDROID_KEYSTORE_PATH`,
 `NESSIE_ANDROID_KEY_PASSWORD` in the build process environment. Set
 `EXPO_PUBLIC_ADMIN_URL=https://app.nessie.works` and
 `EXPO_PUBLIC_RELEASE_CHANNEL=direct` for GitHub downloads. The passwords and
-keystore stay outside the repository. No Expo login or paid cloud build is
-involved.
+keystore stay outside the repository. Place the matching Firebase client file
+at `mobile/google-services.json` before building. No Expo login or paid cloud
+build is involved.
 
 For a standalone installed APK from the repository root:
 

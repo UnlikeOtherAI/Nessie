@@ -16,5 +16,6 @@ node_modules/
 dist/
 /ios/
 /android/
+/google-services.json
 *.log
 .DS_Store

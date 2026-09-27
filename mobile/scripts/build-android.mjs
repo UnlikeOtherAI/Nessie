@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 
@@ -19,6 +20,18 @@ if (missing.length) {
 }
 
 const mobileRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const googleServicesPath = path.join(mobileRoot, 'google-services.json')
+let googleServices
+try {
+  googleServices = JSON.parse(readFileSync(googleServicesPath, 'utf8'))
+} catch {
+  throw new Error('Missing or invalid mobile/google-services.json for Android FCM')
+}
+if (googleServices.project_info?.project_id !== 'nessie-509313'
+  || !googleServices.client?.some((client) =>
+    client.client_info?.android_client_info?.package_name === 'com.unlikeotherai.nessie')) {
+  throw new Error('google-services.json must match Nessie Firebase project nessie-509313 and Android package com.unlikeotherai.nessie')
+}
 const run = (command, args, cwd) => {
   // Windows batch launchers require cmd.exe; these arguments are fixed above.
   const windows = process.platform === 'win32'
