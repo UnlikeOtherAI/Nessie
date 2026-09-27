@@ -9,7 +9,7 @@ import { prewarmRowHandlers, usePrewarm } from '../../navigation/prewarm'
 import { BOARD_ICON, projectSections } from '../../navigation/project-sections'
 import { sidebarAriaCurrent } from '../../components/shared/row-a11y'
 import { SidebarEmptyNote } from './SidebarEmptyNote'
-import { SidebarTreeChevron } from '../../components/primitives/SidebarTree'
+import { SidebarTreeChildren, SidebarTreeChevron } from '../../components/primitives/SidebarTree'
 
 /**
  * A subordinate row's glyph, at the size and dimness the channel `#` already
@@ -169,7 +169,7 @@ export const ProjectSectionRows = ({
               </div>
 
               {boardsExpanded ? (
-                <div id={boardsId}>
+                <SidebarTreeChildren className="sidebar-project-children sidebar-project-board-tree" id={boardsId}>
                   {boardsQuery.isLoading ? (
                     <SidebarEmptyNote indent="grandchild">{t('projectSections.loadingBoards')}</SidebarEmptyNote>
                   ) : null}
@@ -222,7 +222,7 @@ export const ProjectSectionRows = ({
                       </Link>
                     )
                   })}
-                </div>
+                </SidebarTreeChildren>
               ) : null}
             </Fragment>
           )
