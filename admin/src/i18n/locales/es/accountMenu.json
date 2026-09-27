@@ -49,6 +49,8 @@
     "yourSettings": "Tus ajustes",
     "sendFeedback": "Enviar comentarios",
     "signOut": "Cerrar sesión",
-    "unreadNewsArticles": "{{count}} novedades sin leer"
+    "unreadNewsArticles": "{{count}} novedades sin leer",
+    "alerts": "Alertas",
+    "unreadAlerts": "{{count}} alertas sin leer"
   }
 }

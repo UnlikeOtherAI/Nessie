@@ -49,6 +49,8 @@
     "yourSettings": "Vaše nastavení",
     "sendFeedback": "Odeslat zpětnou vazbu",
     "signOut": "Odhlásit se",
-    "unreadNewsArticles": "Nepřečtené novinky: {{count}}"
+    "unreadNewsArticles": "Nepřečtené novinky: {{count}}",
+    "alerts": "Upozornění",
+    "unreadAlerts": "{{count}} nepřečtených upozornění"
   }
 }

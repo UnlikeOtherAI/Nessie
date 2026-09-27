@@ -49,6 +49,8 @@
     "yourSettings": "Deine Einstellungen",
     "sendFeedback": "Feedback senden",
     "signOut": "Abmelden",
-    "unreadNewsArticles": "{{count}} ungelesene Neuigkeiten"
+    "unreadNewsArticles": "{{count}} ungelesene Neuigkeiten",
+    "alerts": "Meldungen",
+    "unreadAlerts": "{{count}} ungelesene Meldungen"
   }
 }

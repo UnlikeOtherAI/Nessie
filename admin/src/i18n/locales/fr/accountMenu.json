@@ -49,6 +49,8 @@
     "yourSettings": "Vos paramètres",
     "sendFeedback": "Envoyer un avis",
     "signOut": "Se déconnecter",
-    "unreadNewsArticles": "{{count}} actualités non lues"
+    "unreadNewsArticles": "{{count}} actualités non lues",
+    "alerts": "Alertes",
+    "unreadAlerts": "{{count}} alertes non lues"
   }
 }
