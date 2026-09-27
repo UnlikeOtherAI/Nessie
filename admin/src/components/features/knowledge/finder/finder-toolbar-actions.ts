@@ -127,7 +127,7 @@ const sortMenuItems = (
     ...SORT_KEYS.map((candidate): PageHeaderMenuItem => ({
       checked: candidate === key,
       id: `sort-${candidate}`,
-      label: FINDER_SORT_LABELS[candidate],
+      label: finderSortLabel(candidate),
       outlineIcon: SORT_OUTLINE_ICONS[candidate],
       // Re-picking the key you are on flips the direction, which is what a
       // column header does and what a person expects from a sort menu.
@@ -222,7 +222,9 @@ export const buildFinderToolbarActions = (input: FinderToolbarInput): PageHeader
       id: 'sort',
       items: sortMenuItems(input.sort, input.onSelectSort),
       kind: 'menu',
-      label: `Sort: ${FINDER_SORT_LABELS[finderSortKey(input.sort)]}`,
+      label: finderText('sortLabel', 'Sort: {{sort}}', {
+        sort: finderSortLabel(finderSortKey(input.sort)),
+      }),
       menuStyle: 'sidebar',
       priority: 80,
       title: input.isVirtualColumn
