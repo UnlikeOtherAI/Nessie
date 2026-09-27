@@ -30,7 +30,13 @@
     "noTriggers": "Sin activadores",
     "range": "{{start}}–{{end}} de {{total}}",
     "screenTitle": "Programaciones y activadores",
-    "screenEyebrow": "Agentes"
+    "screenEyebrow": "Agentes",
+    "filterByAgent": "Filtrar por agente",
+    "filterByProject": "Filtrar por proyecto",
+    "allAgents": "Todos los agentes",
+    "allProjects": "Todos los proyectos",
+    "on": "Activados",
+    "turnedOff": "Desactivados"
   },
   "detail": {
     "takeOverOwner": "Esta programación pertenece a otra persona. Toma el control explícitamente para ejecutarla en tu nombre.",
@@ -153,12 +159,13 @@
     "quietRuns": "Ejecuciones silenciosas",
     "webhookEndpoint": "Endpoint del webhook",
     "webhookInstructions": "Envía una solicitud POST a este endpoint con la clave de API como token Bearer para activar el activador.",
-    "endpoint": "Endpoint",
+    "endpoint": "Punto de acceso",
     "apiKey": "Clave de API",
     "noApiKey": "Todavía no se ha generado una clave de API.",
     "recentDeliveries": "Entregas recientes",
     "noDeliveries": "Todavía no hay entregas.",
-    "payload": "Contenido"
+    "payload": "Contenido",
+    "webhookDescription": "Otro servicio inicia este activador enviando una solicitud POST a esta dirección con la clave como token bearer."
   },
   "delivery": {
     "manual": "manual",
@@ -185,7 +192,8 @@
       "failed": "fallida",
       "cancelled": "cancelada",
       "blocked": "bloqueada"
-    }
+    },
+    "technicalDetails": "Detalles técnicos"
   },
   "fields": {
     "scheduleMode": "Modo de programación",
@@ -213,7 +221,21 @@
       "weekdays": "Días laborables a las 9:00",
       "weekly": "Cada lunes a las 9:00",
       "monthly": "El día 1 de cada mes a las 9:00"
-    }
+    },
+    "advanced": "Avanzado",
+    "webhookIntro": "Otro servicio inicia este activador llamando a Nessie con su propia clave.",
+    "webhookCopyAdvanced": "Abre Avanzado para copiar la dirección y la clave.",
+    "webhookKeyOnSave": "La clave se crea al guardar el activador.",
+    "webhookSummary": "Todas las llamadas de webhook usan este punto de acceso; la clave indica qué activador iniciar.",
+    "repeats": "Repeticiones",
+    "timingExpression": "Expresión de tiempo",
+    "cronHelp": "Cinco campos: minuto, hora, día del mes, mes y día de la semana.",
+    "runsSummary": "Ejecuciones: {{summary}}",
+    "chooseRepeat": "Elige cuándo se repite.",
+    "customTiming": "(un horario personalizado, definido en Avanzado)",
+    "eventIntro": "Se inicia cuando ocurre algo en Nessie, como un cambio de estado de una tarea o la finalización de un flujo de trabajo.",
+    "onePerLine": "Uno por línea.",
+    "eventFilterHelp": "Opcional: solo inicia con eventos cuyos campos coincidan."
   },
   "meta": {
     "bindAgentChannel": "Vincula primero este agente a un canal",
@@ -806,6 +828,47 @@
     "action": {
       "save": "guardado",
       "publish": "publicación"
+    }
+  },
+  "filters": {
+    "agentHidden": "Un agente que no puedes ver",
+    "projectHidden": "Un proyecto que no puedes ver"
+  },
+  "schedule": {
+    "custom": "En un horario repetitivo",
+    "days": {
+      "sunday": "domingo",
+      "monday": "lunes",
+      "tuesday": "martes",
+      "wednesday": "miércoles",
+      "thursday": "jueves",
+      "friday": "viernes",
+      "saturday": "sábado"
+    },
+    "weekdays": "Entre semana",
+    "weekends": "Los fines de semana",
+    "everyDays": "Cada {{days}}",
+    "everyMinute": "Cada minuto",
+    "everyMinutes": "Cada {{count}} minutos",
+    "everyHourOnTheHour": "Cada hora en punto",
+    "everyHourAtPast": "Cada hora, a los {{minute}} minutos",
+    "everyHour": "Cada hora",
+    "everyHours": "Cada {{count}} horas",
+    "withMinutePast": "{{schedule}}, a los {{minute}} minutos",
+    "everyDayAt": "Cada día a las {{time}}",
+    "daysAt": "{{days}} a las {{time}}",
+    "monthlyOrdinal": "El día {{ordinal}} de cada mes a las {{time}}",
+    "ordinal": "{{day}}{{suffix}}",
+    "withTimezone": "{{schedule}} ({{timezone}})"
+  },
+  "automations": {
+    "eyebrow": "Agentes",
+    "title": "Automatizaciones",
+    "ariaLabel": "Tipos de automatización",
+    "tabs": {
+      "triggers": "Programaciones y activadores",
+      "batchJobs": "Trabajos por lotes",
+      "workflows": "Flujos de trabajo"
     }
   }
 }

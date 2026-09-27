@@ -1,7 +1,7 @@
 import type { AppAuthMethod } from '@nessie/schemas'
 
 import type { AppConnectScope } from '../../../facades/apps/connect-hooks'
-import { appText } from './app-i18n'
+import { appText } from '../../../i18n/apps'
 
 /** The deliberate audiences the Apps connect dialog offers. */
 export type AppConnectScopeChoice = 'user' | 'channel' | 'project'

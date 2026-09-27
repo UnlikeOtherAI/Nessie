@@ -36,7 +36,7 @@
     "resetFailed": "No se pudo restablecer el navegador.",
     "resetError": "No se pudo restablecer el navegador.",
     "lastState": "Inicios de sesión del navegador",
-    "loginsDescription": "Servicios en los que has iniciado sesión desde el navegador de un agente. Restablece el navegador desde la pestaña Herramientas del agente para borrarlos."
+    "loginsDescription": "Servicios en los que has iniciado sesión desde el navegador de un agente. Restablece el navegador desde la pestaña Acceso del agente para borrarlos."
   },
   "cloud": {
     "section": "Navegadores en la nube",

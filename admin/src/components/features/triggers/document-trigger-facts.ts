@@ -4,7 +4,7 @@ import { useKnowledgePages, useKnowledgeSpace } from '../../../facades/knowledge
 import type { AgentTriggerRecord } from '../../../lib/api-client'
 import type { KeyValueItem } from '../../shared/KeyValueList'
 import { documentKindsWord, formatQuietWindow } from './document-trigger-presentation'
-import { triggerText } from './trigger-text'
+import { triggerText } from '../../../lib/trigger-text'
 
 /**
  * A document trigger's facts on its own page, named: which space, which

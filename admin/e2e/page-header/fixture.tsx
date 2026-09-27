@@ -120,6 +120,18 @@ const Board = ({ theme }: { theme: string }) => (
       <ResponsivePageHeader actions={projectActions} eyebrow="Project" title="Nessie" />
       <ResponsivePageHeader actions={channelActions} title="# general" />
       <ResponsivePageHeader actions={knowledgeActions} title="Knowledge" />
+      {theme === 'sandstone' ? (
+        <ResponsivePageHeader
+          actions={[{ id: 'save', label: 'Save', onSelect: () => undefined, primary: true, priority: 100 }]}
+          onBack={() => undefined}
+          title="Edit document"
+          titlePrefix={(
+            <nav aria-label="Document location" className="truncate text-sm text-[color:var(--tx3)]">
+              app launch / testing / P&amp;L 2026
+            </nav>
+          )}
+        />
+      ) : null}
       <ResponsivePageHeader
         actions={secretsActions}
         below={<p className="text-xs text-[color:var(--tx2)]">Environment secrets shared with every agent in this organization.</p>}

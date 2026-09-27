@@ -54,8 +54,10 @@ test('Personal Assistant uses its localized fixed identity while authored agents
   }
   assert.equal(agentDisplayName(assistant, translate), 'Asistente personal')
   assert.equal(agentDisplayRole(assistant, translate), 'Asistente personal')
-  assert.equal(agentDisplayName({ ...assistant, systemManaged: false }, translate), 'Personal Assistant')
-  assert.equal(agentDisplayRole({ ...assistant, systemManaged: false }, translate), 'assistant')
+  // The seeded Personal Assistant remains a fixed product identity in
+  // projections that omit systemManaged; authored names still pass through.
+  assert.equal(agentDisplayName({ ...assistant, systemManaged: false }, translate), 'Asistente personal')
+  assert.equal(agentDisplayRole({ ...assistant, systemManaged: false }, translate), 'Asistente personal')
   assert.equal(agentDisplayName({ name: 'Agent Designer', systemManaged: false, systemSlug: 'agent-designer' }, translate), 'Agent Designer')
   assert.equal(agentDisplayName({ agentKind: 'shared', name: 'Research helper', systemManaged: false }, translate), 'Research helper')
 })

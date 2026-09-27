@@ -152,7 +152,9 @@
     "connectedOn": "Connecté le {{date}}",
     "noProjectsYet": "Aucun projet pour le moment.",
     "emptyCapabilityList": "Rien à afficher pour le moment. Une fois cette application connectée, toutes ses fonctionnalités apparaîtront ici.",
-    "providerLine": "par {{vendor}} · {{category}}"
+    "providerLine": "par {{vendor}} · {{category}}",
+    "removeAllAccounts": "Supprimer tous les comptes",
+    "connectedAgo": "Connectée {{time}}"
   },
   "connect": {
     "reviewTitle": "Vérifier la connexion à {{name}}",
@@ -205,7 +207,21 @@
     "keyRequired": "Une clé API est nécessaire pour terminer la connexion à {{name}}.",
     "scopeNamedProject": "Connexion distincte pour {{scope}}. Après autorisation, seuls les agents travaillant dans ce projet peuvent l’utiliser.",
     "scopeNamedChannel": "Connexion distincte pour {{scope}}. Après autorisation, seuls les agents travaillant dans ce canal peuvent l’utiliser.",
-    "done": "Terminé"
+    "done": "Terminé",
+    "deepWaterProduct": "DeepWater ne se connecte pas compte par compte : un propriétaire d’équipe l’active pour toute l’équipe avec les commandes en haut de cette page.",
+    "forYouDescription": "Uniquement dans vos conversations. Tout agent auquel vous parlez peut l’utiliser pour vous, personne d’autre.",
+    "forYou": "Pour vous",
+    "connectForYou": "Connecter pour vous",
+    "projectChannelDescription": "Connexion distincte pour un projet ou un canal. Les agents qui y travaillent peuvent l’utiliser dès qu’un accès leur est accordé dans Agents avec accès.",
+    "projectOrChannel": "Pour un projet ou un canal",
+    "connectProjectOrChannel": "Connecter pour un projet ou un canal",
+    "projectBoardDescription": "Gardez le tableau du projet synchronisé avec ce service et permettez aux agents de l’utiliser.",
+    "projectBoard": "Pour un tableau de projet",
+    "company": "Pour l’entreprise",
+    "companyDescription": "Un administrateur de l’organisation connecte un service une seule fois pour tous.",
+    "companyConnectionsPrefix": "Les connexions de l’entreprise se trouvent dans",
+    "companyConnections": "Connexions de l’entreprise",
+    "askCompanyAdmin": "Demandez à un administrateur si toute l’entreprise en a besoin."
   },
   "custom": {
     "enterAddress": "Saisissez l’adresse de l’application.",
@@ -305,6 +321,88 @@
     "stillConnected_other": "{{count}} applications toujours connectées",
     "stillConnected": "{{count}} applications toujours connectées",
     "stillConnected_few": "{{count}} applications toujours connectées",
-    "stillConnected_many": "{{count}} applications toujours connectées"
+    "stillConnected_many": "{{count}} applications toujours connectées",
+    "connectedDescription": "Applications connectées ici que les membres ne peuvent plus ajouter. Les comptes déjà connectés restent actifs. Une application que personne n’a connectée ici n’apparaît pas.",
+    "connectedEmpty": "Aucune application connectée ici n’est verrouillée."
+  },
+  "page": {
+    "integrations": "Intégrations",
+    "allApps": "Toutes les applications",
+    "eyebrow": "Agents"
+  },
+  "manage": {
+    "ownerOnly": "Seul un propriétaire de l’organisation examine les nouvelles fonctionnalités.",
+    "checking": "Vérification des nouvelles fonctionnalités…",
+    "checkFailed": "Impossible de vérifier les nouvelles fonctionnalités.",
+    "nothingWaiting": "Aucun élément n’attend d’examen.",
+    "reviewSaveFailed": "Impossible d’enregistrer l’examen.",
+    "oneWaiting": "Une nouvelle fonctionnalité attend. Personne ne peut l’utiliser avant votre approbation.",
+    "manyWaiting": "{{count}} nouvelles fonctionnalités attendent. Personne ne peut les utiliser avant votre approbation.",
+    "approveAll": "Tout approuver",
+    "keepOff": "Les laisser désactivées",
+    "reviewOneByOne": "Examiner une par une",
+    "lockChangeFailed": "Impossible de modifier le verrouillage.",
+    "lockedStatus": "Verrouillée : les membres ne peuvent pas la connecter. Les comptes existants continuent de fonctionner.",
+    "openStatus": "Ouverte : chacun peut la connecter pour soi.",
+    "unlock": "Déverrouiller",
+    "lock": "Verrouiller",
+    "productManaged": "Son produit la gère ; elle ne peut pas être verrouillée ici.",
+    "instanceManaged": "Toutes les organisations de cette instance Nessie partagent cette application ; seul l’administrateur de l’instance peut la verrouiller.",
+    "lockConfirmation": "Les membres ne pourront plus la connecter. Les comptes existants resteront actifs jusqu’à leur suppression.",
+    "lockTitle": "Verrouiller {{name}} ?",
+    "reviewCapabilities": "Examiner les nouvelles fonctionnalités"
+  },
+  "integrations": {
+    "groups": {
+      "mail": "E-mail et calendrier",
+      "chat": "Chat",
+      "tickets": "Tickets et code",
+      "browsers": "Navigateurs",
+      "ai": "IA"
+    },
+    "items": {
+      "google-workspace": {
+        "name": "Google Workspace",
+        "description": "Gmail, Google Calendar et Meet, pour vous ou toute l’entreprise."
+      },
+      "microsoft-365": {
+        "name": "Microsoft 365",
+        "description": "E-mails et calendrier Outlook."
+      },
+      "slack": {
+        "name": "Slack",
+        "description": "Messages et canaux de votre espace de travail Slack."
+      },
+      "jira": {
+        "name": "Jira",
+        "description": "Tickets Jira sur vos tableaux de projet."
+      },
+      "linear": {
+        "name": "Linear",
+        "description": "Tickets Linear sur vos tableaux de projet."
+      },
+      "github": {
+        "name": "GitHub",
+        "description": "Tickets et demandes de fusion GitHub."
+      },
+      "trello": {
+        "name": "Trello",
+        "description": "Cartes Trello sur vos tableaux de projet."
+      },
+      "cloud-browser": {
+        "name": "Navigateur cloud",
+        "description": "Un navigateur cloud que les agents peuvent utiliser pour visiter des sites web."
+      },
+      "deep-water": {
+        "name": "Recherche DeepWater",
+        "description": "Rapports de recherche approfondis du service de recherche de Nessie."
+      },
+      "local-ai": {
+        "name": "IA sur votre ordinateur",
+        "description": "Des modèles d’IA qui tournent sur votre ordinateur et n’en sortent jamais."
+      }
+    },
+    "footerLead": "Vous cherchez autre chose ?",
+    "footerTail": "ou ajoutez-en une avec son adresse."
   }
 }

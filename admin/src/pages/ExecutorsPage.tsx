@@ -160,9 +160,8 @@ const ComputersList = ({ scope }: { scope: 'all' | 'personal' }) => {
             {personal
               ? 'The computers you paired, and the ones other people share with you. Open one to '
                 + 'choose which agents may use it and who it is shared with.'
-              : 'Pair computers and their coding sessions. A computer is separate from a connector: '
-                + 'a connector reaches a remote service, while a computer runs approved work on '
-                + 'hardware you paired, or a temporary guest runtime.'}
+              : 'The computers your agents can work on. Each one offers only what its owner approved '
+                + 'on it; open one to choose which agents may use it and who it is shared with.'}
           </p>
         }
         tabs={personal ? (

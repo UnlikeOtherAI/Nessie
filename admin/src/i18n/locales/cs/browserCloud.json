@@ -36,7 +36,7 @@
     "resetFailed": "Prohlížeč se nepodařilo resetovat.",
     "resetError": "Prohlížeč se nepodařilo resetovat.",
     "lastState": "Přihlášení v prohlížečích agentů",
-    "loginsDescription": "Služby, do kterých jste přihlásili prohlížeč agenta. Vymažete je resetováním prohlížeče na kartě Nástroje agenta."
+    "loginsDescription": "Služby, ke kterým jste se přihlásili v prohlížeči agenta. Vymažete je resetováním prohlížeče na kartě Přístup agenta."
   },
   "cloud": {
     "section": "Cloud-Browser",

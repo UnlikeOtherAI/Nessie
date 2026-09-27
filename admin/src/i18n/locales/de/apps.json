@@ -152,7 +152,9 @@
     "connectedOn": "Verbunden am {{date}}",
     "noProjectsYet": "Noch keine Projekte.",
     "emptyCapabilityList": "Noch nichts anzuzeigen. Sobald diese App verbunden ist, erscheint hier alles, was sie kann.",
-    "providerLine": "von {{vendor}} · {{category}}"
+    "providerLine": "von {{vendor}} · {{category}}",
+    "removeAllAccounts": "Alle Konten entfernen",
+    "connectedAgo": "Verbunden {{time}}"
   },
   "connect": {
     "reviewTitle": "Verbindung mit {{name}} prüfen",
@@ -205,7 +207,21 @@
     "keyRequired": "Zum Verbinden von {{name}} ist ein API-Schlüssel erforderlich.",
     "scopeNamedProject": "Separate Verbindung für {{scope}}. Nach Freigabe können nur Agenten in diesem Projekt sie nutzen.",
     "scopeNamedChannel": "Separate Verbindung für {{scope}}. Nach Freigabe können nur Agenten in diesem Kanal sie nutzen.",
-    "done": "Fertig"
+    "done": "Fertig",
+    "deepWaterProduct": "DeepWater wird nicht pro Konto verbunden: Ein Teaminhaber aktiviert es mit den Steuerelementen oben auf dieser Seite für das ganze Team.",
+    "forYouDescription": "Nur in deinen eigenen Unterhaltungen. Jeder Agent, mit dem du sprichst, kann es für dich verwenden, sonst niemand.",
+    "forYou": "Für dich",
+    "connectForYou": "Für dich verbinden",
+    "projectChannelDescription": "Separate Verbindung für ein Projekt oder einen Kanal. Mitarbeitende Agenten können sie nutzen, sobald ihnen unter „Agenten mit Zugriff“ Zugriff gewährt wurde.",
+    "projectOrChannel": "Für ein Projekt oder einen Kanal",
+    "connectProjectOrChannel": "Für ein Projekt oder einen Kanal verbinden",
+    "projectBoardDescription": "Halte das Projektboard mit diesem Dienst synchron und ermögliche Agenten die Nutzung.",
+    "projectBoard": "Für ein Projektboard",
+    "company": "Für das Unternehmen",
+    "companyDescription": "Ein Organisationsadministrator verbindet einen Dienst einmal für alle.",
+    "companyConnectionsPrefix": "Unternehmensverbindungen findest du unter",
+    "companyConnections": "Unternehmensverbindungen",
+    "askCompanyAdmin": "Frage einen Administrator, wenn das ganze Unternehmen den Dienst benötigt."
   },
   "custom": {
     "enterAddress": "Gib die App-Adresse ein.",
@@ -305,6 +321,88 @@
     "stillConnected_other": "{{count}} Apps weiterhin verbunden",
     "stillConnected": "{{count}} Apps weiterhin verbunden",
     "stillConnected_few": "{{count}} Apps weiterhin verbunden",
-    "stillConnected_many": "{{count}} Apps weiterhin verbunden"
+    "stillConnected_many": "{{count}} Apps weiterhin verbunden",
+    "connectedDescription": "Hier verbundene Apps, die Mitglieder nicht mehr hinzufügen können. Bestehende Konten funktionieren weiterhin. Apps, die hier niemand verbunden hat, werden nicht aufgeführt.",
+    "connectedEmpty": "Keine der hier verbundenen Apps ist gesperrt."
+  },
+  "page": {
+    "integrations": "Integrationen",
+    "allApps": "Alle Apps",
+    "eyebrow": "Agenten"
+  },
+  "manage": {
+    "ownerOnly": "Nur ein Organisationsinhaber prüft neue Funktionen.",
+    "checking": "Neue Funktionen werden geprüft…",
+    "checkFailed": "Neue Funktionen konnten nicht geprüft werden.",
+    "nothingWaiting": "Es wartet nichts auf Prüfung.",
+    "reviewSaveFailed": "Die Prüfung konnte nicht gespeichert werden.",
+    "oneWaiting": "Eine neue Funktion wartet. Niemand kann sie nutzen, bevor du sie genehmigst.",
+    "manyWaiting": "{{count}} neue Funktionen warten. Niemand kann sie nutzen, bevor du sie genehmigst.",
+    "approveAll": "Alle genehmigen",
+    "keepOff": "Deaktiviert lassen",
+    "reviewOneByOne": "Einzeln prüfen",
+    "lockChangeFailed": "Die Sperre konnte nicht geändert werden.",
+    "lockedStatus": "Gesperrt: Mitglieder können die App nicht selbst verbinden. Bestehende Konten funktionieren weiterhin.",
+    "openStatus": "Offen: Alle können die App selbst verbinden.",
+    "unlock": "Entsperren",
+    "lock": "Sperren",
+    "productManaged": "Das Produkt verwaltet die App; sie kann hier nicht gesperrt werden.",
+    "instanceManaged": "Alle Organisationen dieser Nessie-Instanz teilen diese App; nur der Instanzadministrator kann sie sperren.",
+    "lockConfirmation": "Mitglieder können die App nicht mehr verbinden. Bestehende Konten funktionieren weiter, bis sie entfernt werden.",
+    "lockTitle": "{{name}} sperren?",
+    "reviewCapabilities": "Neue Funktionen prüfen"
+  },
+  "integrations": {
+    "groups": {
+      "mail": "E-Mail und Kalender",
+      "chat": "Chat",
+      "tickets": "Tickets und Code",
+      "browsers": "Browser",
+      "ai": "KI"
+    },
+    "items": {
+      "google-workspace": {
+        "name": "Google Workspace",
+        "description": "Gmail, Google Kalender und Meet – für dich oder das ganze Unternehmen."
+      },
+      "microsoft-365": {
+        "name": "Microsoft 365",
+        "description": "Outlook-E-Mail und -Kalender."
+      },
+      "slack": {
+        "name": "Slack",
+        "description": "Nachrichten und Kanäle aus deinem Slack-Arbeitsbereich."
+      },
+      "jira": {
+        "name": "Jira",
+        "description": "Jira-Vorgänge in deinen Projektboards."
+      },
+      "linear": {
+        "name": "Linear",
+        "description": "Linear-Vorgänge in deinen Projektboards."
+      },
+      "github": {
+        "name": "GitHub",
+        "description": "GitHub-Vorgänge und Pull Requests."
+      },
+      "trello": {
+        "name": "Trello",
+        "description": "Trello-Karten auf deinen Projektboards."
+      },
+      "cloud-browser": {
+        "name": "Cloudbrowser",
+        "description": "Ein Cloudbrowser, den Agenten für Websites verwenden können."
+      },
+      "deep-water": {
+        "name": "DeepWater-Recherche",
+        "description": "Ausführliche Forschungsberichte aus Nessies eigenem Recherche-Dienst."
+      },
+      "local-ai": {
+        "name": "KI auf deinem Computer",
+        "description": "KI-Modelle, die auf deinem Computer laufen und ihn nie verlassen."
+      }
+    },
+    "footerLead": "Suchst du etwas anderes?",
+    "footerTail": "oder füge eine eigene App über ihre Adresse hinzu."
   }
 }

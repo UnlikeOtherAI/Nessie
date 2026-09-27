@@ -233,7 +233,7 @@ export const useWorkflowDesignerState = ({
           key: 'new-agent',
           label: t('newAgent'),
           state: { returnTo },
-          to: '/admin/agents/designer',
+          to: '/admin/agents/new',
         },
         emptyLabel: t('noAgents'),
         icon: faRobot,

@@ -278,10 +278,11 @@ matching logical executor tool policy, so `POST
 `setAgentToolPolicyForRegistryEntry` before `confirmExecutorAccessChange`
 applies the resource grants.
 
-The surface is the Operations tab of the executor detail screen: a
-"Grant this agent the whole executor" form beside the per-operation one, and a
-confirmation (`ExecutorGrantedSuite`) that names the agent and lists every
-operation it is about to be able to run. The stored change is
+The person's surface is the Agents tab of a computer's page
+(`/admin/computers/:id?tab=agents`), which assigns or removes an agent
+directly ([executor sharing](standards/executor-sharing.md)); a change prepared
+in chat opens a confirmation (`ExecutorGrantedSuite`) that names the agent and
+lists every operation it is about to be able to run. The stored change is
 `{"kind":"agent_executor_grant","agentId":"…","state":"allowed"}` — a bare kind
 string and a uuid — so this is the one kind whose JSON tells a person nothing.
 
@@ -600,23 +601,28 @@ is gone.
 - **Continue in chat** (`POST /api/designer/continue-in-chat`) hands the open
   draft to the person's own Designer DM through `deliverGlobalAgentBrief`, so it
   is the same hidden server-authored briefing a handoff writes.
-- New-agent creation presents this same assistant and the existing settings form
-  as the **Create** and **Configure** tabs. Create is the default, prompt-first
-  route; Configure exposes every setting. Both tabs stay mounted over one typed
-  draft, so switching modes never discards the conversation or produces a
-  second creation path. Editing an existing agent continues to open directly on
-  its settings because there is no creation-method decision to make.
+- New agent (`/admin/agents/new`) presents this same assistant and the agent
+  page's own fields as the **Create** and **Configure** modes (`?mode=`).
+  Create is the default, prompt-first route; Configure exposes every setting.
+  Both stay mounted over one typed draft, so switching modes never discards the
+  conversation or produces a second creation path, and **Create agent** lands
+  on the new agent's page. An existing agent's page has no creation-method
+  decision to make: the assistant is docked beside every tab for whoever
+  manages the agent, and shows the tab whose control it is about to change.
 
-## The detail surface: the ordinary one, disabled
+## The agent page: the ordinary one, with nothing to change
 
-A global agent renders **the same** agent detail page every other agent renders.
-Its Edit tab is `AgentDesignerContent` → `AgentDesignerForm` in `readOnly` mode:
-the same sections in the same order — avatar, name, role, visibility, model,
-reasoning effort, run limits, to-dos, system prompt — with every input, select,
-combobox and switch `disabled`, no Save button rendered at all (there is nothing
-to save), and no Design Assistant drawer (it exists to fill in a form this reader
-cannot submit). A lead-in note at the top of the form says the agent ships with
-Nessie and changes only when the deployment is updated.
+A global agent renders **the same** agent page every other agent renders
+(`components/features/agents/page/AgentPage.tsx`), its fields in `readOnly`
+mode: About (role, model, what it may use, its state from the record), then
+Instructions (instructions and manner), Access (tools and apps) and Settings
+(name, role, visibility, model and limits) — every input, select, combobox and
+switch `disabled`, no Save bar rendered at all (there is nothing to save), and
+no Design Assistant dock (it exists to fill in a form this reader cannot
+submit). A "Provided by Nessie" note (`BuiltInAgentNote`) leads each tab and
+stands in the header where another agent names who manages it: the agent ships
+with Nessie and changes only when the deployment is updated. Nobody is offered
+a copy, because the clone route refuses a built-in agent.
 
 This replaced a bespoke `SystemAgentConfigPanel` card, deleted 2026-09-02: it was
 a second implementation of a view that already existed, re-rendering name, role,
@@ -627,17 +633,20 @@ still answers configuration for a `systemManaged` agent through
 `readAgentRecordForActor`, and `agent_tool_catalog` still describes the reserved
 blueprint tools; the admin needs neither, because `GET /api/agents?scope=all`
 already returns the whole record — prompt, policy, model, effort, limits — for a
-system agent, and the detail page seeds the form from it.
+system agent, and the agent page seeds the form from it.
 
-**Which sections a global agent has is structural, stated once** in
-`AgentDetailTabs` (`SYSTEM_AGENT_TABS`): Edit and Tools, and nothing else.
-`isAgentAccessibleToActor` is deliberately untouched, so status, activity,
-sub-agents, messages, to-dos, documents, the mailbox and the cloud browser all
-404 on a system agent — a global agent's activity spans every member's private
-DM and must stay closed. Those tabs are not rendered and their reads are not
-issued. The Tools tab is `AgentAvailableTools`, which already resolves to its
-read-only `ToolPicker` for an agent the viewer cannot edit — the same catalogue,
-the same search, the switches disabled.
+**Which tabs a global agent has is structural, stated once** in
+`agent-page-tabs.ts` (`agentPageTabs`): About, Instructions, Access and
+Settings, and nothing else. `isAgentAccessibleToActor` is deliberately
+untouched, so status, activity, helpers, messages, to-dos, documents, the
+mailbox, schedules and the cloud browser all 404 on a system agent — a global
+agent's activity spans every member's private DM and must stay closed, and a
+schedule may never target one. Schedule and Activity are not rendered; inside
+the four tabs, where it works, its documents, checklists, cloud browser, email
+address, to-dos and ownership are left out; and their reads are not issued.
+Access's Tools and apps is `AgentAvailableTools`, which already resolves to its
+read-only `ToolPicker` for an agent the viewer cannot edit — the same
+catalogue, the same search, the switches disabled.
 
 ## Addressable, not bound — the Direct messages address book
 

@@ -1,0 +1,256 @@
+{
+  "unknown": {
+    "label": "Inconnu",
+    "sentence": "Impossible de lire son état. Actualisez la page pour réessayer."
+  },
+  "agent": {
+    "error": {
+      "label": "Erreur",
+      "sentence": "Sa dernière exécution a échoué. Consultez la raison dans Activité."
+    },
+    "executing": {
+      "label": "En cours",
+      "sentence": "Traite une demande en ce moment."
+    },
+    "idle": {
+      "label": "Inactif",
+      "sentence": "Inactif et prêt pour la prochaine demande."
+    },
+    "offline": {
+      "label": "Hors ligne",
+      "sentence": "Hors ligne : il ne peut pas commencer de nouveau travail pour le moment."
+    },
+    "thinking": {
+      "label": "Réflexion",
+      "sentence": "Réfléchit à la prochaine étape."
+    },
+    "waiting_approval": {
+      "label": "En attente d’approbation",
+      "sentence": "Attend que quelqu’un approuve une étape de sa conversation."
+    },
+    "waiting_input": {
+      "label": "En attente d’une réponse",
+      "sentence": "Attend que quelqu’un réponde à sa question dans la conversation."
+    }
+  },
+  "trigger": {
+    "active": {
+      "label": "Activé",
+      "sentence": "Activé : il s’exécute à chaque échéance."
+    },
+    "error": {
+      "label": "Erreur",
+      "sentence": "Erreur : il ne s’exécute plus. Ouvrez-le pour en connaître la raison."
+    },
+    "needs_reauthorization": {
+      "label": "Action requise",
+      "sentence": "Action requise : réautorisez-le pour qu’il s’exécute à nouveau."
+    },
+    "paused": {
+      "label": "Désactivé",
+      "sentence": "Désactivé : réactivez-le pour qu’il s’exécute à nouveau."
+    }
+  },
+  "delivery": {
+    "delivered": {
+      "label": "Transmis",
+      "sentence": "Transmis : l’exécution a commencé."
+    },
+    "failed": {
+      "label": "Échec",
+      "sentence": "Échec : l’exécution n’a pas démarré. La raison est indiquée à côté."
+    },
+    "pending": {
+      "label": "En attente",
+      "sentence": "En attente du démarrage de l’exécution."
+    },
+    "skipped": {
+      "label": "Ignoré",
+      "sentence": "Ignoré : rien ne devait être exécuté cette fois."
+    },
+    "skipped_overlap": {
+      "label": "Ignoré",
+      "sentence": "Ignoré : l’exécution précédente était toujours en cours."
+    }
+  },
+  "deliverySource": {
+    "binding": "Accès à l’ordinateur",
+    "dequeue": "Son tour dans la file d’attente",
+    "document": "Modification d’un document",
+    "event": "Événement système",
+    "follow": "Mise à jour du ticket",
+    "machine": "Son ordinateur est de nouveau en ligne",
+    "manual": "Exécuter maintenant",
+    "pickup": "Ticket déplacé vers « À faire »",
+    "quiet": "Vérification discrète",
+    "reminder": "Rappel",
+    "scheduler": "Planification",
+    "session": "Mise à jour de la session de code",
+    "webhook": "Appel webhook"
+  },
+  "run": {
+    "cancelled": {
+      "label": "Exécution annulée",
+      "sentence": "L’exécution a été annulée."
+    },
+    "completed": {
+      "label": "Exécution terminée",
+      "sentence": "L’exécution est terminée."
+    },
+    "failed": {
+      "label": "Échec de l’exécution",
+      "sentence": "L’exécution a échoué."
+    },
+    "pending": {
+      "label": "Exécution en attente de démarrage",
+      "sentence": "L’exécution est en attente de démarrage."
+    },
+    "running": {
+      "label": "Exécution en cours",
+      "sentence": "L’exécution est en cours."
+    },
+    "waiting_approval": {
+      "label": "Exécution en attente d’approbation",
+      "sentence": "L’exécution attend que quelqu’un approuve une étape."
+    },
+    "waiting_input": {
+      "label": "Exécution en attente d’une réponse",
+      "sentence": "L’exécution attend une réponse à la question posée."
+    }
+  },
+  "computer": {
+    "draining": {
+      "label": "Finalisation",
+      "sentence": "Termine le travail en cours avant de s’arrêter."
+    },
+    "error": {
+      "label": "Erreur",
+      "sentence": "Erreur : un problème a été signalé. Vérifiez l’ordinateur."
+    },
+    "offline": {
+      "label": "Hors ligne",
+      "sentence": "Hors ligne : son travail attendra qu’il se reconnecte."
+    },
+    "online": {
+      "label": "En ligne",
+      "sentence": "En ligne et prêt à travailler."
+    },
+    "paused": {
+      "label": "Désactivé",
+      "sentence": "Désactivé : ses administrateurs peuvent le réactiver dans le menu Ordinateur."
+    },
+    "pending_pairing": {
+      "label": "Incomplet",
+      "sentence": "Incomplet : confirmez l’association sur l’ordinateur."
+    },
+    "revoked": {
+      "label": "Déconnecté",
+      "sentence": "Déconnecté : associez-le à nouveau pour l’utiliser."
+    }
+  },
+  "session": {
+    "closed": {
+      "label": "Fermée",
+      "sentence": "Fermée."
+    },
+    "unknown": {
+      "label": "État inconnu",
+      "sentence": "État inconnu : l’ordinateur a trouvé cette session, mais ne peut pas voir ce qu’elle fait."
+    },
+    "failed": {
+      "label": "Échec",
+      "sentence": "Échec : la session s’est arrêtée en raison d’une erreur."
+    },
+    "interrupted": {
+      "label": "Interrompue",
+      "sentence": "Interrompue : la session s’est arrêtée avant la fin."
+    },
+    "starting": {
+      "label": "Démarrage",
+      "sentence": "Démarre sur l’ordinateur."
+    },
+    "waiting_for_input": {
+      "label": "En attente de saisie",
+      "sentence": "La session attend une saisie."
+    },
+    "working": {
+      "label": "En cours",
+      "sentence": "En cours."
+    }
+  },
+  "sessionReason": {
+    "access_revoked": "son accès à l’ordinateur a été retiré",
+    "agent_missing": "son agent de code n’est pas installé sur l’ordinateur",
+    "executor_paused": "l’ordinateur a été éteint",
+    "executor_revoked": "l’ordinateur a été déconnecté",
+    "host_lost": "l’ordinateur en a perdu la trace",
+    "lease_ended": "la conversation qui utilisait l’ordinateur a pris fin",
+    "machine_reassigned": "son travail a été déplacé vers un autre ordinateur",
+    "mover_lost_access": "la personne à l’origine du déplacement ne peut plus modifier le tableau",
+    "person": "quelqu’un l’a fermée",
+    "policy_ended": "son accès permanent a pris fin",
+    "policy_suspended": "son accès permanent a été suspendu",
+    "ticket_left_flow": "son ticket a atteint une colonne de fin",
+    "trigger_changed": "son déclencheur a été modifié ou désactivé",
+    "work_limit": "il a atteint l’une de ses limites de travail"
+  },
+  "companion": {
+    "awaiting_confirmation": "En attente de votre confirmation sur cet ordinateur",
+    "running": "En cours",
+    "stopped": "Arrêté",
+    "stopping": "Arrêt en cours"
+  },
+  "availability": {
+    "credential_unavailable": "une connexion requise par l’ordinateur est manquante",
+    "descriptor_unreviewed": "son propriétaire n’a pas encore approuvé cela sur l’ordinateur",
+    "executor_not_discoverable": "aucun ordinateur n’est partagé avec cet agent ici",
+    "executor_offline": "les ordinateurs qu’il pourrait utiliser sont hors ligne",
+    "local_policy_denied": "les paramètres de l’ordinateur ne l’autorisent pas",
+    "logical_tool_ungranted": "cet outil n’a pas été accordé à l’agent",
+    "operation_ungranted": "l’agent n’est autorisé à le faire sur aucun ordinateur",
+    "scope_mismatch": "aucun ordinateur n’est partagé avec ce projet",
+    "other": "aucun ordinateur capable de le faire n’est en ligne"
+  },
+  "connection": {
+    "active": {
+      "label": "Connecté",
+      "sentence": "Connecté et opérationnel."
+    },
+    "connected": {
+      "label": "Connecté",
+      "sentence": "Connecté et opérationnel."
+    },
+    "connecting": {
+      "label": "Incomplet",
+      "sentence": "Incomplet : terminez la connexion pour l’utiliser."
+    },
+    "disabled": {
+      "label": "Désactivé",
+      "sentence": "Désactivé : reconnectez-le pour l’utiliser."
+    },
+    "disconnected": {
+      "label": "Désactivé",
+      "sentence": "Désactivé : reconnectez-le pour l’utiliser."
+    },
+    "error": {
+      "label": "Erreur",
+      "sentence": "Erreur : reconnectez-le ou vérifiez ses paramètres."
+    },
+    "expired": {
+      "label": "Action requise",
+      "sentence": "Action requise : reconnectez-vous pour rétablir la connexion."
+    },
+    "needs_reauthorization": {
+      "label": "Action requise",
+      "sentence": "Action requise : reconnectez-vous pour rétablir la connexion."
+    },
+    "paused": {
+      "label": "Désactivé",
+      "sentence": "Désactivé : reconnectez-le pour l’utiliser."
+    },
+    "pending_setup": {
+      "label": "Incomplet",
+      "sentence": "Incomplet : terminez la connexion pour l’utiliser."
+    }
+  }
+}

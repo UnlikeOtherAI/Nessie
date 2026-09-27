@@ -4,20 +4,28 @@ import { useState } from 'react'
 import { ExecutorTerminalScreen } from '../components/features/executors/ExecutorTerminalScreen'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { QueryState } from '../components/shared/QueryState'
+import { usePhoneNavigation } from '../layouts/admin-shell/PhoneNavigationProvider'
+import { sessionStatusSentence } from '../lib/status-sentences'
 import { COMPUTER_SESSIONS_PATH } from '../navigation/computers'
 import { useExecutorSessionView } from '../facades/executors/coding-sessions'
 import { ExecutorSessionSharing } from '../components/features/executors/ExecutorSessionSharing'
 
+/**
+ * One session, view only. It is opened from Computers › Sessions and from a
+ * computer's own Sessions tab, so Back returns to whichever it came from; the
+ * registry's parent (the sessions list) answers a session opened from a link.
+ */
 export const ExecutorSessionPage = () => {
   const { executorId = '', sessionId = '' } = useParams()
   const navigate = useNavigate()
+  const navigation = usePhoneNavigation()
   const [sharing, setSharing] = useState(false)
   const view = useExecutorSessionView(executorId, sessionId)
   const session = view.data?.session
   return (
     <div className="flex h-full min-h-0 flex-col">
       <ScreenHeader title={session?.title ?? 'Session'} eyebrow="Sessions"
-        backLabel="Back to sessions" onBack={() => void navigate(COMPUTER_SESSIONS_PATH)}
+        backLabel="Back to sessions" onBack={() => navigation ? navigation.performBack() : void navigate(COMPUTER_SESSIONS_PATH)}
         actions={view.data?.canShare ? [{
           id: 'share-session', kind: 'button', label: 'Share session', priority: 80, onSelect: () => setSharing(true),
         }] : []}
@@ -31,7 +39,7 @@ export const ExecutorSessionPage = () => {
             <>
               <p className="text-sm text-[color:var(--tx2)]" role="status">
                 {view.data.online ? 'Connected to the computer' : 'Computer offline · waiting to reconnect'}
-                {session ? ` · ${session.status.replaceAll('_', ' ')}` : ''}
+                {session ? ` · ${sessionStatusSentence(session.status).label}` : ''}
               </p>
               {view.data.screen ? <>
                 <ExecutorTerminalScreen screen={view.data.screen} plainText={session?.origin === 'external'} />
@@ -39,7 +47,7 @@ export const ExecutorSessionPage = () => {
                   {session?.origin === 'external' ? 'Native session overview · Experimental provider controls and delivery limits are shown above.'
                     : view.data.screen.kind === 'terminal'
                     ? 'Live terminal · current screen and up to 500 lines of scrollback. Scroll sideways on smaller screens.'
-                    : 'Agent activity · recent projected messages and tool results. This session uses a structured CLI protocol.'}
+                    : 'Agent activity · its recent messages and tool results, as the coding agent reports them.'}
                 </p>
               </> : <p className="text-sm text-[color:var(--tx2)]">
                 Waiting for a screen from the computer. If it stays unavailable, update the computer and

@@ -1,12 +1,12 @@
 import { Notice } from '../../primitives/Notice'
 import { connectErrorPresentation } from '../../../facades/apps/connect-error-copy'
+import { appText } from '../../../i18n/apps'
 import {
   connectShowsSlowProviderNote,
   connectSteps,
   type ConnectState,
   type ConnectStep,
 } from '../../../facades/apps/connect-flow'
-import { appText } from './app-i18n'
 
 /**
  * What connecting looks like while it happens.
@@ -147,7 +147,9 @@ export const ConnectProgress = ({
 
       {waiting && !state.popupBlocked ? (
         <div className="mt-3 border-t border-[color:var(--sep)] pt-3">
-          <p className="text-sm font-medium text-[color:var(--tx)]">{appText('connect.waiting', { provider })}</p>
+          <p className="text-sm font-medium text-[color:var(--tx)]">
+            {appText('connect.waiting', { provider })}
+          </p>
           <p className="mt-1 text-sm text-[color:var(--tx2)]">
             {appText('connect.finishSignIn')}
           </p>

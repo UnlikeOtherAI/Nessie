@@ -1,0 +1,256 @@
+{
+  "unknown": {
+    "label": "Unbekannt",
+    "sentence": "Der Status konnte nicht gelesen werden. Aktualisiere die Seite und versuche es erneut."
+  },
+  "agent": {
+    "error": {
+      "label": "Fehler",
+      "sentence": "Der letzte Lauf ist fehlgeschlagen. Den Grund findest du unter „Aktivität“."
+    },
+    "executing": {
+      "label": "In Arbeit",
+      "sentence": "Bearbeitet gerade eine Anfrage."
+    },
+    "idle": {
+      "label": "Inaktiv",
+      "sentence": "Inaktiv und bereit für die nächste Anfrage."
+    },
+    "offline": {
+      "label": "Getrennt",
+      "sentence": "Offline und kann gerade keine neue Arbeit beginnen."
+    },
+    "thinking": {
+      "label": "Denkt nach",
+      "sentence": "Denkt über den nächsten Schritt nach."
+    },
+    "waiting_approval": {
+      "label": "Wartet auf Freigabe",
+      "sentence": "Wartet darauf, dass jemand einen Schritt in der Unterhaltung freigibt."
+    },
+    "waiting_input": {
+      "label": "Wartet auf Antwort",
+      "sentence": "Wartet darauf, dass jemand in der Unterhaltung seine Frage beantwortet."
+    }
+  },
+  "trigger": {
+    "active": {
+      "label": "Ein",
+      "sentence": "Ein: Wird zum vorgesehenen Zeitpunkt ausgeführt."
+    },
+    "error": {
+      "label": "Fehler",
+      "sentence": "Fehler: Die Ausführung wurde angehalten. Öffne es, um den Grund zu sehen."
+    },
+    "needs_reauthorization": {
+      "label": "Aufmerksamkeit erforderlich",
+      "sentence": "Aufmerksamkeit erforderlich: Autorisiere es erneut, damit es wieder ausgeführt wird."
+    },
+    "paused": {
+      "label": "Ausgeschaltet",
+      "sentence": "Ausgeschaltet: Aktiviere es wieder, damit es ausgeführt wird."
+    }
+  },
+  "delivery": {
+    "delivered": {
+      "label": "Übermittelt",
+      "sentence": "Übermittelt: Der Lauf wurde gestartet."
+    },
+    "failed": {
+      "label": "Fehlgeschlagen",
+      "sentence": "Fehlgeschlagen: Der Lauf wurde nicht gestartet. Der Grund steht daneben."
+    },
+    "pending": {
+      "label": "Wartet",
+      "sentence": "Wartet auf den Start des Laufs."
+    },
+    "skipped": {
+      "label": "Übersprungen",
+      "sentence": "Übersprungen: Diesmal gab es nichts auszuführen."
+    },
+    "skipped_overlap": {
+      "label": "Übersprungen",
+      "sentence": "Übersprungen: Der vorherige Lauf war noch aktiv."
+    }
+  },
+  "deliverySource": {
+    "binding": "Computerzugriff",
+    "dequeue": "Sein Platz in der Warteschlange",
+    "document": "Dokumentänderung",
+    "event": "Systemereignis",
+    "follow": "Ticketaktualisierung",
+    "machine": "Sein Computer ist wieder online",
+    "manual": "Jetzt ausführen",
+    "pickup": "Ticket zum Arbeitsbeginn verschoben",
+    "quiet": "Unauffällige Rückmeldung",
+    "reminder": "Erinnerung",
+    "scheduler": "Zeitplan",
+    "session": "Update zur Programmiersitzung",
+    "webhook": "Webhook-Aufruf"
+  },
+  "run": {
+    "cancelled": {
+      "label": "Lauf abgebrochen",
+      "sentence": "Der Lauf wurde abgebrochen."
+    },
+    "completed": {
+      "label": "Lauf abgeschlossen",
+      "sentence": "Der Lauf wurde abgeschlossen."
+    },
+    "failed": {
+      "label": "Lauf fehlgeschlagen",
+      "sentence": "Der Lauf ist fehlgeschlagen."
+    },
+    "pending": {
+      "label": "Lauf wartet auf Start",
+      "sentence": "Der Lauf wartet auf den Start."
+    },
+    "running": {
+      "label": "Lauf läuft",
+      "sentence": "Der Lauf läuft gerade."
+    },
+    "waiting_approval": {
+      "label": "Lauf wartet auf Freigabe",
+      "sentence": "Der Lauf wartet darauf, dass jemand einen Schritt freigibt."
+    },
+    "waiting_input": {
+      "label": "Lauf wartet auf Antwort",
+      "sentence": "Der Lauf wartet auf eine Antwort auf seine Frage."
+    }
+  },
+  "computer": {
+    "draining": {
+      "label": "Wird beendet",
+      "sentence": "Schließt die laufende Arbeit ab, bevor es stoppt."
+    },
+    "error": {
+      "label": "Fehler",
+      "sentence": "Fehler: Es wurde ein Problem gemeldet. Prüfe den Computer."
+    },
+    "offline": {
+      "label": "Getrennt",
+      "sentence": "Offline: Arbeit für diesen Computer wartet, bis er wieder verbunden ist."
+    },
+    "online": {
+      "label": "Verbunden",
+      "sentence": "Online und bereit für Arbeit."
+    },
+    "paused": {
+      "label": "Ausgeschaltet",
+      "sentence": "Ausgeschaltet: Die Admins können es im Menü „Computer“ wieder aktivieren."
+    },
+    "pending_pairing": {
+      "label": "Nicht abgeschlossen",
+      "sentence": "Nicht abgeschlossen: Bestätige die Kopplung am Computer."
+    },
+    "revoked": {
+      "label": "Getrennt",
+      "sentence": "Getrennt: Kopple es erneut, um es zu verwenden."
+    }
+  },
+  "session": {
+    "closed": {
+      "label": "Geschlossen",
+      "sentence": "Geschlossen."
+    },
+    "unknown": {
+      "label": "Status unbekannt",
+      "sentence": "Status unbekannt: Der Computer hat diese Sitzung gefunden, kann aber nicht sehen, was darin geschieht."
+    },
+    "failed": {
+      "label": "Fehlgeschlagen",
+      "sentence": "Fehlgeschlagen: Die Sitzung wurde wegen eines Fehlers beendet."
+    },
+    "interrupted": {
+      "label": "Unterbrochen",
+      "sentence": "Unterbrochen: Die Sitzung wurde vor dem Abschluss beendet."
+    },
+    "starting": {
+      "label": "Wird gestartet",
+      "sentence": "Wird auf dem Computer gestartet."
+    },
+    "waiting_for_input": {
+      "label": "Wartet auf Eingabe",
+      "sentence": "Die Sitzung wartet auf eine Eingabe."
+    },
+    "working": {
+      "label": "In Arbeit",
+      "sentence": "Arbeitet."
+    }
+  },
+  "sessionReason": {
+    "access_revoked": "ihm wurde der Zugriff auf den Computer entzogen",
+    "agent_missing": "sein Coding-Agent ist nicht auf dem Computer installiert",
+    "executor_paused": "der Computer wurde ausgeschaltet",
+    "executor_revoked": "der Computer wurde getrennt",
+    "host_lost": "der Computer hat den Überblick verloren",
+    "lease_ended": "die Unterhaltung, die den Computer nutzte, wurde beendet",
+    "machine_reassigned": "seine Arbeit wurde auf einen anderen Computer verschoben",
+    "mover_lost_access": "die Person, die den Verschiebevorgang gestartet hat, kann das Board nicht mehr bearbeiten",
+    "person": "jemand hat es geschlossen",
+    "policy_ended": "sein dauerhafter Zugriff ist abgelaufen",
+    "policy_suspended": "sein dauerhafter Zugriff wurde ausgesetzt",
+    "ticket_left_flow": "sein Ticket hat eine Endspalte erreicht",
+    "trigger_changed": "sein Auslöser wurde geändert oder ausgeschaltet",
+    "work_limit": "es hat eines seiner Arbeitslimits erreicht"
+  },
+  "companion": {
+    "awaiting_confirmation": "Wartet darauf, dass du es auf diesem Computer bestätigst",
+    "running": "Läuft",
+    "stopped": "Gestoppt",
+    "stopping": "Wird angehalten"
+  },
+  "availability": {
+    "credential_unavailable": "eine Anmeldung fehlt, die der Computer benötigt",
+    "descriptor_unreviewed": "der Eigentümer hat dies auf dem Computer noch nicht freigegeben",
+    "executor_not_discoverable": "hier ist kein Computer für diesen Agenten freigegeben",
+    "executor_offline": "alle Computer, die er nutzen könnte, sind offline",
+    "local_policy_denied": "die Einstellungen des Computers erlauben dies nicht",
+    "logical_tool_ungranted": "dem Agenten wurde dieses Tool nicht freigegeben",
+    "operation_ungranted": "der Agent darf dies auf keinem Computer tun",
+    "scope_mismatch": "für dieses Projekt ist kein Computer freigegeben",
+    "other": "kein Computer, der dies ausführen kann, ist online"
+  },
+  "connection": {
+    "active": {
+      "label": "Verbunden",
+      "sentence": "Verbunden und funktionsfähig."
+    },
+    "connected": {
+      "label": "Verbunden",
+      "sentence": "Verbunden und funktionsfähig."
+    },
+    "connecting": {
+      "label": "Nicht abgeschlossen",
+      "sentence": "Nicht abgeschlossen: Stelle die Verbindung fertig, um es zu verwenden."
+    },
+    "disabled": {
+      "label": "Ausgeschaltet",
+      "sentence": "Ausgeschaltet: Verbinde es erneut, um es zu verwenden."
+    },
+    "disconnected": {
+      "label": "Ausgeschaltet",
+      "sentence": "Ausgeschaltet: Verbinde es erneut, um es zu verwenden."
+    },
+    "error": {
+      "label": "Fehler",
+      "sentence": "Fehler: Verbinde es erneut oder prüfe die Einstellungen."
+    },
+    "expired": {
+      "label": "Aufmerksamkeit erforderlich",
+      "sentence": "Aufmerksamkeit erforderlich: Melde dich erneut an, um die Verbindung wiederherzustellen."
+    },
+    "needs_reauthorization": {
+      "label": "Aufmerksamkeit erforderlich",
+      "sentence": "Aufmerksamkeit erforderlich: Melde dich erneut an, um die Verbindung wiederherzustellen."
+    },
+    "paused": {
+      "label": "Ausgeschaltet",
+      "sentence": "Ausgeschaltet: Verbinde es erneut, um es zu verwenden."
+    },
+    "pending_setup": {
+      "label": "Nicht abgeschlossen",
+      "sentence": "Nicht abgeschlossen: Stelle die Verbindung fertig, um es zu verwenden."
+    }
+  }
+}

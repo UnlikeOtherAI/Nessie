@@ -30,7 +30,13 @@
     "noTriggers": "Keine Auslöser",
     "range": "{{start}}–{{end}} von {{total}}",
     "screenTitle": "Zeitpläne und Auslöser",
-    "screenEyebrow": "Agenten"
+    "screenEyebrow": "Agenten",
+    "filterByAgent": "Nach Agent filtern",
+    "filterByProject": "Nach Projekt filtern",
+    "allAgents": "Alle Agents",
+    "allProjects": "Alle Projekte",
+    "on": "Ein",
+    "turnedOff": "Ausgeschaltet"
   },
   "detail": {
     "takeOverOwner": "Dieser Zeitplan gehört einer anderen Person. Übernehmen Sie ihn ausdrücklich, um ihn als Sie selbst auszuführen.",
@@ -158,7 +164,8 @@
     "noApiKey": "Noch kein API-Schlüssel erstellt.",
     "recentDeliveries": "Letzte Zustellungen",
     "noDeliveries": "Noch keine Zustellungen.",
-    "payload": "Nutzdaten"
+    "payload": "Nutzdaten",
+    "webhookDescription": "Ein anderer Dienst startet diesen Trigger mit einer POST-Anfrage an diese Adresse und dem Schlüssel als Bearer-Token."
   },
   "delivery": {
     "manual": "manuell",
@@ -185,7 +192,8 @@
       "failed": "fehlgeschlagen",
       "cancelled": "abgebrochen",
       "blocked": "blockiert"
-    }
+    },
+    "technicalDetails": "Technische Details"
   },
   "fields": {
     "scheduleMode": "Zeitplanmodus",
@@ -213,7 +221,21 @@
       "weekdays": "Werktags 9:00",
       "weekly": "Wöchentlich Mo 9:00",
       "monthly": "Monatlich am 1. um 9:00"
-    }
+    },
+    "advanced": "Erweitert",
+    "webhookIntro": "Ein anderer Dienst startet diesen Trigger, indem er Nessie mit seinem eigenen Schlüssel aufruft.",
+    "webhookCopyAdvanced": "Öffne Erweitert, um Adresse und Schlüssel zu kopieren.",
+    "webhookKeyOnSave": "Der Schlüssel wird beim Speichern des Triggers erstellt.",
+    "webhookSummary": "Alle Webhook-Aufrufe verwenden diesen Endpunkt; der Schlüssel bestimmt, welcher Trigger startet.",
+    "repeats": "Wiederholungen",
+    "timingExpression": "Zeitangabe",
+    "cronHelp": "Fünf Felder: Minute, Stunde, Monatstag, Monat und Wochentag.",
+    "runsSummary": "Läufe: {{summary}}",
+    "chooseRepeat": "Wähle den Wiederholungszeitpunkt.",
+    "customTiming": "(benutzerdefinierter Zeitpunkt unter Erweitert)",
+    "eventIntro": "Startet bei einem Ereignis in Nessie, etwa einer Statusänderung oder dem Abschluss eines Workflows.",
+    "onePerLine": "Eine pro Zeile.",
+    "eventFilterHelp": "Optional: Nur Ereignisse mit passenden Feldern starten diesen Trigger."
   },
   "meta": {
     "bindAgentChannel": "Binde diesen Agenten zuerst an einen Kanal",
@@ -806,6 +828,47 @@
     "action": {
       "save": "Speichern",
       "publish": "Veröffentlichen"
+    }
+  },
+  "filters": {
+    "agentHidden": "Ein Agent, den du nicht sehen kannst",
+    "projectHidden": "Ein Projekt, das du nicht sehen kannst"
+  },
+  "schedule": {
+    "custom": "Nach einem wiederkehrenden Zeitplan",
+    "days": {
+      "sunday": "Sonntag",
+      "monday": "Montag",
+      "tuesday": "Dienstag",
+      "wednesday": "Mittwoch",
+      "thursday": "Donnerstag",
+      "friday": "Freitag",
+      "saturday": "Samstag"
+    },
+    "weekdays": "Wochentags",
+    "weekends": "Am Wochenende",
+    "everyDays": "Jeden {{days}}",
+    "everyMinute": "Jede Minute",
+    "everyMinutes": "Alle {{count}} Minuten",
+    "everyHourOnTheHour": "Jede Stunde zur vollen Stunde",
+    "everyHourAtPast": "Jede Stunde um {{minute}} Minuten nach",
+    "everyHour": "Jede Stunde",
+    "everyHours": "Alle {{count}} Stunden",
+    "withMinutePast": "{{schedule}}, um {{minute}} Minuten nach",
+    "everyDayAt": "Jeden Tag um {{time}}",
+    "daysAt": "{{days}} um {{time}}",
+    "monthlyOrdinal": "Am {{ordinal}} jedes Monats um {{time}}",
+    "ordinal": "{{day}}{{suffix}}",
+    "withTimezone": "{{schedule}} ({{timezone}})"
+  },
+  "automations": {
+    "eyebrow": "Agenten",
+    "title": "Automatisierungen",
+    "ariaLabel": "Arten von Automatisierungen",
+    "tabs": {
+      "triggers": "Zeitpläne und Auslöser",
+      "batchJobs": "Stapelaufträge",
+      "workflows": "Arbeitsabläufe"
     }
   }
 }

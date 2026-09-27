@@ -55,12 +55,10 @@ const REASON = 'Swallowed before the app-wide MutationCache.onError default (aud
   + 'toFormErrors/formErrorMessage here, then delete this line.'
 
 const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
-  'components/features/billing/UoaBillingRecurringAddonsPanel.tsx':
-    'The three mutation errors are read through actionError and rendered beside the offer or inside the cancellation dialog.',
   'components/features/task-sets/TaskSetItemEditor.tsx':
     'Both mutations run inside useFormSubmit; its formError and fieldErrors render beside the item fields.',
   'components/features/agents/AgentOwnershipState.tsx': REASON,
-  'components/features/agents/AgentTriggerPanel.tsx': REASON,
+  'components/features/billing/UoaBillingRecurringAddonsPanel.tsx': REASON,
   'components/features/channels/AppSetupCard.tsx': REASON,
   'components/features/channels/panels/ChannelPersonalAssistantPresences.tsx': REASON,
   'components/features/dashboards/DashboardCanvas.tsx': REASON,
@@ -78,11 +76,8 @@ const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
   'components/features/projects/kanban/TaskDocuments.tsx': REASON,
   'facades/channels/dm-navigation.ts': REASON,
   'layouts/admin-shell/user-menu/StatusSection.tsx': REASON,
-  'pages/AppDetailPage.tsx': REASON,
   'pages/OpsHealthPage.tsx': REASON,
   'pages/WorkflowsPage.tsx': REASON,
-  'pages/channels/ChannelConversationSurface.tsx':
-    'The share promise is awaited by RestrictedMessageCard.run, which catches and renders the error beside its controls.',
   'pages/channels/ThreadInboxCard.tsx': REASON,
   'pages/channels/ChannelConversationSurface.tsx':
     'The restricted-message mutation passes its rejected promise to RestrictedMessageCard, which catches it and renders an inline error.',

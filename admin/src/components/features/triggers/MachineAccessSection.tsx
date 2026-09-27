@@ -26,7 +26,7 @@ import {
   machineAccessStateLine,
   machineAccessTicketLine,
 } from './machine-access-presentation'
-import { triggerText } from './trigger-text'
+import { triggerText } from '../../../lib/trigger-text'
 import { formatTimestamp } from './trigger-presentation'
 
 /**

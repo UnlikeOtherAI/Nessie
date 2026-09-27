@@ -36,7 +36,7 @@
     "resetFailed": "Could not reset the browser.",
     "resetError": "Couldn’t reset the browser.",
     "lastState": "Your browser sign-ins",
-    "loginsDescription": "Services you have signed an agent’s browser into. Reset a browser from the agent’s Tools tab to clear them."
+    "loginsDescription": "Services you have signed an agent’s browser into. Reset a browser from the agent’s Access tab to clear them."
   },
   "cloud": {
     "section": "Cloud browsers",

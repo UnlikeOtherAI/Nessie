@@ -725,7 +725,7 @@ administer it; everyone else reads states and counts.
   answers what the save did (`machineAccess`: `limits_lowered`, or
   `suspended` with the author and the fields), and the page says it.
 - **The executor page's Standing access panel** (`ExecutorStandingAccessPanel`,
-  private machines only; `GET /api/executors/:executorId/standing-policies`,
+  on its Activity tab, private machines only; `GET /api/executors/:executorId/standing-policies`,
   for the machine's administrators): each policy not yet ended whose pool
   names the machine — its trigger, agent, author, state, the tickets working
   there now — with End. **(T5)** The row of the policy the machine is held

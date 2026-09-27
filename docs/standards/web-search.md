@@ -8,7 +8,7 @@ points here; **this file is the rule.**
 ## Ledger owns the provider; Nessie owns the shape
 
 Builtin `web_search` is Ledger-only. Ordinary agent, delegated sub-agent, and
-workflow calls, the Agent Designer's sidebar lookup, the voice tool and the
+workflow calls, the Design Assistant's lookup (docked on the agent page), the voice tool and the
 search card's pager all post to Ledger with Nessie's product-bound
 `LEDGER_PROXY_TOKEN`, a fresh signed `X-Nessie-Context`, optional linked-user
 `X-UOA-Delegation`, and a stable tool-call id. The context must contain exact

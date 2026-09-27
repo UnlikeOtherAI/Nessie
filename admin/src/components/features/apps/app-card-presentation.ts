@@ -1,6 +1,7 @@
 import type { AppSummaryRecord } from '@nessie/schemas'
+import { appText } from '../../../i18n/apps'
+import { appCategoryText } from './app-i18n'
 import type { PillTone } from '../../primitives/Pill'
-import { appCategoryText, appText } from './app-i18n'
 
 /**
  * Everything one card decides, as plain data.
@@ -66,7 +67,8 @@ export type AppCardStatus =
   /** Quiet `--tx3` text — an uppercase tracked pill saying "Available" shouts. */
   | { kind: 'quiet'; label: string }
 
-const pluralAccounts = (count: number): string => appText('app.account', { count })
+const pluralAccounts = (count: number): string =>
+  appText('app.account', { count })
 
 /**
  * The number only appears where it says something: one account is the ordinary
@@ -84,14 +86,12 @@ const accountCount = (app: AppSummaryRecord): number | null =>
  */
 const unhealthyDescription = (
   app: AppSummaryRecord,
-  singleKey: string,
-  severalKey: string,
-): string => app.connectionCount <= 1
-  ? appText(singleKey)
-  : appText('app.capabilityStatus', {
-    count: app.connectionCount,
-    status: appText(severalKey),
-  })
+  single: string,
+  several: string,
+): string =>
+  app.connectionCount > 1
+    ? appText('app.capabilityStatus', { count: app.connectionCount, status: several })
+    : single
 
 export const appCardStatus = (app: AppSummaryRecord): AppCardStatus => {
   // A built-in was never connected to anything, so "Connected" would be a
@@ -124,7 +124,7 @@ export const appCardStatus = (app: AppSummaryRecord): AppCardStatus => {
         kind: 'indicator',
         count: app.connectionCount,
         description: appText('app.multipleConnected', { count: app.connectionCount }),
-        label: `${pluralAccounts(app.connectionCount)} ${appText('app.connected').toLowerCase()}`,
+        label: `${pluralAccounts(app.connectionCount)} ${appText('app.connected').toLocaleLowerCase()}`,
         tone: 'success',
       }
     case 'auth_expired':
@@ -133,8 +133,8 @@ export const appCardStatus = (app: AppSummaryRecord): AppCardStatus => {
         count: accountCount(app),
         description: unhealthyDescription(
           app,
-          'app.expiredHelp',
-          'app.statusNeedsSignIn',
+          appText('app.expiredHelp'),
+          appText('app.statusNeedsSignIn'),
         ),
         label: appText('app.needsReconnect'),
         tone: 'warning',
@@ -145,8 +145,8 @@ export const appCardStatus = (app: AppSummaryRecord): AppCardStatus => {
         count: accountCount(app),
         description: unhealthyDescription(
           app,
-          'app.errorHelp',
-          'app.statusCouldNotReach',
+          appText('app.errorHelp'),
+          appText('app.statusCouldNotReach'),
         ),
         label: appText('app.connectionError'),
         tone: 'danger',

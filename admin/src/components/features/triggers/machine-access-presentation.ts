@@ -7,7 +7,7 @@ import {
 } from '@nessie/schemas'
 
 import i18n from '../../../i18n/i18n'
-import { triggerText } from './trigger-text'
+import { triggerText } from '../../../lib/trigger-text'
 
 /** Presentation of a ticket trigger's machine access; the server checks every choice again. */
 const t = (key: string, values: Record<string, string | number> = {}): string =>

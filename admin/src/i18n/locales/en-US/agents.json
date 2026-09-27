@@ -52,12 +52,33 @@
         "empty": "No global agents are available in this team."
       }
     },
-    "deleteNamed": "Delete {{name}}"
+    "deleteNamed": "Delete {{name}}",
+    "tabs": {
+      "ariaLabel": "Whose agents",
+      "built-in": {
+        "label": "Built-in",
+        "description": "Provided by Nessie. They are the same in every team and change only when Nessie is updated, so nobody edits them here; open one to see what it does and to talk to it.",
+        "empty": "No built-in agents are available in this team."
+      },
+      "mine": {
+        "label": "Mine",
+        "description": "Your Personal Assistant and the agents only you can see.",
+        "empty": "You have no agents of your own yet. Create a private one with New agent."
+      },
+      "shared": {
+        "label": "Shared",
+        "description": "Agents that work in shared channels, built and run by your team.",
+        "empty": "No shared agents yet. Create one to put an agent to work in your channels."
+      }
+    },
+    "conversationFailed": "A conversation with this agent could not be opened.",
+    "conversationFailedTitle": "No conversation opened",
+    "message": "Message"
   },
   "detail": {
     "title": "Agent",
     "backToAgents": "Back to Agents",
-    "notFound": "This agent could not be found.",
+    "notFound": "This agent could not be found. It may have been deleted, or it is not shared with you.",
     "loadFailed": "Agents could not be loaded.",
     "loading": "Loading agent…",
     "systemAgentNote": "This agent ships with Nessie. It is the same in every team and changes only when the deployment is updated — nobody edits it here, organization owners included."
@@ -144,7 +165,8 @@
   "subAgents": {
     "title": "Sub-agent tree",
     "empty": "This agent has no team members yet.",
-    "member": "team member"
+    "member": "team member",
+    "helper": "Helper"
   },
   "visibility": {
     "title": "Visibility",
@@ -220,7 +242,19 @@
     "configuredCount_other": "{{count}} configured",
     "new": "New trigger",
     "empty": "Nothing runs automatically for {{name}} yet.",
-    "configuredCount_few": "{{count}} configured"
+    "configuredCount_few": "{{count}} configured",
+    "notRunYet": "It has not run yet.",
+    "reauthorize": "Reauthorize",
+    "edit": "Edit",
+    "lastRun": "Last ran {{time}}",
+    "ownerCanSee": "Only an organisation owner can see and change what wakes {{name}}.",
+    "runPrompt": "Run {{name}} from its schedule.",
+    "fireFailed": "It could not be started.",
+    "pauseFailed": "It could not be turned off.",
+    "reauthorizeFailed": "It could not be reauthorized.",
+    "resumeFailed": "It could not be resumed.",
+    "descriptionFor": "What wakes {{name}}, and when it last ran.",
+    "seeAutomations": "See them in Automations"
   },
   "triggerStatus": {
     "active": "Active",
@@ -349,6 +383,14 @@
         "maxCostCents": {
           "label": "Max cost (cents)",
           "hint": "Spend ceiling for the run, in cents."
+        }
+      },
+      "pageLimits": {
+        "description": "Optional. Leave a field blank for no limit of this agent’s own — the organisation’s limits still apply.",
+        "more": "More limits",
+        "cost": {
+          "label": "Stop a task after (dollars of estimated cost)",
+          "hint": "A task is stopped once its estimated cost reaches this many dollars."
         }
       }
     },
@@ -484,15 +526,17 @@
     "sendPolicyHelpSuffix": "tool granted to this agent on the Tools page. Whatever is set here, a message built from anything this agent could reach but its correspondent cannot always waits for you.",
     "deleteMailbox": "Delete mailbox",
     "deleteBody": "{{address}} will stop receiving mail and the address is retired permanently — it can never be claimed again, so nobody inherits this agent’s correspondents. The conversation history is kept, read-only.",
-    "deleteTitle": "Delete this mailbox?"
+    "deleteTitle": "Delete this mailbox?",
+    "sendPolicyHelp": "This agent must also have the {{tool}} tool enabled on the Tools page. Whatever the policy, a message that includes information this agent can access but its recipient cannot always waits for your approval.",
+    "deleteBodyRetired": "{{address}} will stop receiving mail and the address is retired permanently — it can never be claimed again, so nobody inherits this agent’s correspondents. The conversation history is kept, read-only."
   },
   "settings": {
     "userAgentsTitle": "Agents"
   },
   "todos": {
     "disabledTitle": "To-dos are disabled",
-    "disabledOwner": "Enable to-dos in the agent designer to create reusable checklists.",
-    "disabledMember": "To-dos have not been enabled for this agent.",
+    "disabledOwner": "Turn on to-dos in the agent page’s Settings to give this agent reusable checklists.",
+    "disabledMember": "This agent does not have to-dos turned on. An organization owner can turn them on in the agent page’s Settings.",
     "title": "To-dos",
     "loading": "Loading to-dos…",
     "loadFailed": "To-dos could not be loaded.",
@@ -635,7 +679,8 @@
   "drawer": {
     "title": "Details for {{name}}",
     "editDetails": "Edit details",
-    "close": "Close"
+    "close": "Close",
+    "openPage": "Open agent page"
   },
   "privateHome": {
     "open": "Open private home"

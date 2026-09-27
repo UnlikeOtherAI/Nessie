@@ -242,7 +242,7 @@ export const PageEditor = ({
         actions={actions}
         onBack={onBack}
         title={mode === 'create' ? t('newDocument') : t('editDocument')}
-        titleAside={mode === 'edit' ? (
+        titlePrefix={mode === 'edit' ? (
           <nav aria-label={t('documentLocation')} className="truncate text-sm text-[color:var(--tx3)]" title={location}>
             {location}
           </nav>

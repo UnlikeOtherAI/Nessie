@@ -1,8 +1,7 @@
 import type { AgentVisibility } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 
-import { TabBar, type TabBarItem } from '../../primitives/TabBar'
-import { SectionLabel } from '../../primitives/SectionLabel'
+import { TabBar } from '../../primitives/TabBar'
 import { AgentVisibilityPill } from '../../shared/AgentVisibilityPill'
 
 type AgentVisibilityPickerProps = {
@@ -17,21 +16,17 @@ export const AgentVisibilityPicker = ({
   value,
 }: AgentVisibilityPickerProps) => {
   const { t } = useTranslation('agents')
-  const visibilityOptions: ReadonlyArray<TabBarItem<AgentVisibility>> = [
-    { label: t('visibility.private'), title: t('visibility.privateTitle'), value: 'private' },
-    { label: t('visibility.shared'), title: t('visibility.sharedTitle'), value: 'team' },
-  ]
   return (
+  // The section around it is titled Visibility; the picker does not repeat it.
   <div className="grid gap-2">
-    <div className="flex items-center justify-between gap-3">
-      <SectionLabel size="sm">{t('visibility.title')}</SectionLabel>
-      {readOnly ? <AgentVisibilityPill visibility={value} /> : null}
-    </div>
-    {readOnly ? null : (
+    {readOnly ? <div><AgentVisibilityPill visibility={value} /></div> : (
       <TabBar
         ariaLabel={t('visibility.ariaLabel')}
         fullWidth
-        items={visibilityOptions}
+        items={[
+          { label: t('visibility.private'), title: t('visibility.privateTitle'), value: 'private' },
+          { label: t('visibility.shared'), title: t('visibility.sharedTitle'), value: 'team' },
+        ]}
         onChange={onChange}
         role="radiogroup"
         value={value}

@@ -12,7 +12,9 @@ export const agentDisplayName = (
 ): string => {
   if (agent.systemManaged && agent.systemSlug === 'agent-designer') return t('identity.blueprints.agentDesigner')
   if (agent.systemManaged && agent.systemSlug === 'dashboard-designer') return t('identity.blueprints.dashboardDesigner')
-  if (agent.systemManaged && agent.agentKind === 'personal_assistant') return t('personalAssistant.title')
+  // `AgentKindSchema` plus the database invariant make this a fixed product
+  // blueprint even in projections that omit the `systemManaged` flag.
+  if (agent.agentKind === 'personal_assistant') return t('personalAssistant.title')
   return agent.name
 }
 
@@ -22,7 +24,7 @@ export const agentDisplayRole = (
 ): string => {
   if (agent.systemManaged && agent.systemSlug === 'agent-designer') return t('identity.roles.agentDesigner')
   if (agent.systemManaged && agent.systemSlug === 'dashboard-designer') return t('identity.roles.dashboardDesigner')
-  if (agent.systemManaged && agent.agentKind === 'personal_assistant') return t('identity.roles.personalAssistant')
+  if (agent.agentKind === 'personal_assistant') return t('identity.roles.personalAssistant')
   return agent.role ?? ''
 }
 

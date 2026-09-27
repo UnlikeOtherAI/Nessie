@@ -11,6 +11,7 @@ import {
   useLaunchExecutorRun,
 } from '../../../facades/executors/hooks'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
+import { availabilityReasonWords } from '../../../lib/status-sentences'
 import { Dialog } from '../../shared/Dialog'
 import { FormError } from '../../shared/FormActions'
 import { agentSelectionLabel } from '../../shared/AgentVisibilityPill'
@@ -37,43 +38,43 @@ type OperationOption = {
 // never infers a related privilege just because the user permitted a draft.
 const operationOptions: OperationOption[] = [
   {
-    description: 'Let the selected agent inspect the names of files in its paired workspace.',
+    description: 'The agent sees the names of the files in the folders this computer shares.',
     label: 'List workspace files',
     operationKeys: ['file.list'],
     value: 'file.list',
   },
   {
-    description: 'Let the selected agent read a named file from its paired workspace.',
+    description: 'The agent reads one file from the folders this computer shares.',
     label: 'Read a workspace file',
     operationKeys: ['file.read'],
     value: 'file.read',
   },
   {
-    description: 'Let the selected agent create a copy-on-write draft; it cannot alter the paired root.',
+    description: 'The agent writes in a separate copy of the folder; the original files stay as they are.',
     label: 'Write a draft copy',
     operationKeys: ['file.write'],
     value: 'file.write',
   },
   {
-    description: 'Let the selected agent write a draft and produce a read-only change manifest for human review.',
+    description: 'The agent writes in a separate copy and lists what it changed for you to review. Nothing reaches the original files until you apply it.',
     label: 'Write and review a draft copy',
     operationKeys: ['file.write', 'workspace.review'],
     value: 'file.write+workspace.review',
   },
   {
-    description: 'Let the selected agent open, inspect, and take accessibility-node actions on one site allowed by the computer’s owner. Confirm the site with that human owner first: the local origin ceiling is not uploaded to Nessie.',
+    description: 'The agent opens one site the computer’s owner allowed, reads it, and clicks and types in it. Check the site with the owner first: the list of allowed sites stays on the computer.',
     label: 'Act in an approved site',
     operationKeys: ['browser.open', 'browser.observe', 'browser.act', 'sandbox.stop'],
     value: 'browser.open+browser.observe+browser.act+sandbox.stop',
   },
   {
-    description: 'Let the selected agent run a shell-free argv command in an isolated copy-on-write workspace, then review its changes before any human promotion.',
+    description: 'The agent runs one of the programs this computer allows, in a separate copy of the folder, and lists what changed for you to review before anything is applied.',
     label: 'Run and review a workspace command',
     operationKeys: ['command.run', 'workspace.review', 'sandbox.stop'],
     value: 'command.run+workspace.review+sandbox.stop',
   },
   {
-    description: 'Start one isolated Codex task in the paired guest. Its ChatGPT login remains inside the guest; Nessie receives lifecycle state and a read-only workspace review, never terminal output.',
+    description: 'The agent starts one Codex task in a separate copy on the computer. Its sign-in stays on the computer; Nessie sees only how the task is going and what it changed, never what it printed.',
     label: 'Work in a managed Codex session',
     operationKeys: ['coding.launch', 'coding.observe', 'workspace.review', 'sandbox.stop'],
     value: 'coding.launch+coding.observe+workspace.review+sandbox.stop',
@@ -156,7 +157,7 @@ export const ExecutorRunLauncherDialog = ({
       setCandidates(eligible)
       setExplanation(
         eligible.length === 0
-          ? response.explanations[0]?.reason.replaceAll('_', ' ') ?? 'No eligible computer is online.'
+          ? availabilityReasonWords(response.explanations[0]?.reason)
           : null,
       )
       const onlyCandidate = eligible.length === 1 ? eligible[0] : undefined
@@ -164,7 +165,7 @@ export const ExecutorRunLauncherDialog = ({
         setSelectedHandle(onlyCandidate.handle)
       }
     }).catch((error: unknown) => {
-      if (!cancelled) setAvailabilityError(formErrorMessage(error, 'Unable to check computer availability.'))
+      if (!cancelled) setAvailabilityError(formErrorMessage(error, 'Could not check which computers are ready. Try again.'))
     })
     return () => { cancelled = true }
   }, [agentId, open, operationValue, projectId, resolveAvailability])
@@ -193,7 +194,7 @@ export const ExecutorRunLauncherDialog = ({
 
   return (
     <Dialog
-      description="Choose a channel agent and a currently eligible computer capability. The computer is selected by scope only; its identity and other people’s access remain private."
+      description="Choose an agent from this conversation and what it may do on a computer. You see only what kind of computer it is; its name and who else can use it stay private."
       dismissDisabled={launch.isPending}
       onClose={close}
       open={open}
@@ -219,7 +220,7 @@ export const ExecutorRunLauncherDialog = ({
         </label>
 
         <label className="grid gap-1 text-sm">
-          <span className="font-semibold text-[var(--tx2)]">Capability</span>
+          <span className="font-semibold text-[var(--tx2)]">What it may do</span>
           <select
             aria-label="Computer capability"
             className="admin-input"
@@ -234,8 +235,8 @@ export const ExecutorRunLauncherDialog = ({
         </label>
 
         <fieldset className="grid gap-2">
-          <legend className="text-sm font-semibold text-[var(--tx2)]">Available computer</legend>
-          {isCheckingAvailability ? <p className="text-sm text-[var(--tx3)]">Checking eligibility…</p> : null}
+          <legend className="text-sm font-semibold text-[var(--tx2)]">Computer</legend>
+          {isCheckingAvailability ? <p className="text-sm text-[var(--tx3)]">Looking for a computer that is ready…</p> : null}
           <FormError>{availabilityError}</FormError>
           {explanation ? <p className="text-sm text-[var(--tx3)]">No computer ready: {explanation}.</p> : null}
           {candidates.map((candidate, index) => (
@@ -263,12 +264,12 @@ export const ExecutorRunLauncherDialog = ({
             className="admin-input min-h-28"
             maxLength={CHAT_MESSAGE_MAX_CHARS}
             onChange={(event) => setContent(event.target.value)}
-            placeholder="Tell the selected agent what to inspect in the paired workspace."
+            placeholder="Tell the agent what to do on the computer."
             value={content}
           />
         </label>
 
-        <FormError>{launch.error ? formErrorMessage(launch.error, 'Unable to check computer availability.') : undefined}</FormError>
+        <FormError>{launch.error ? formErrorMessage(launch.error, 'The run could not be started. Try again.') : undefined}</FormError>
 
         <div className="flex justify-end gap-2">
           <button className="admin-button admin-button-secondary" onClick={close} type="button">Cancel</button>

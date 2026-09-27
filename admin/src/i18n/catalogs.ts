@@ -215,6 +215,20 @@ import deExecutors from './locales/de/executors.json'
 import frExecutors from './locales/fr/executors.json'
 import itExecutors from './locales/it/executors.json'
 import esExecutors from './locales/es/executors.json'
+import enGBStatusSentences from './locales/en-GB/statusSentences.json'
+import enGBAgentPage from './locales/en-GB/agentPage.json'
+import enUSStatusSentences from './locales/en-US/statusSentences.json'
+import enUSAgentPage from './locales/en-US/agentPage.json'
+import csStatusSentences from './locales/cs/statusSentences.json'
+import csAgentPage from './locales/cs/agentPage.json'
+import deStatusSentences from './locales/de/statusSentences.json'
+import deAgentPage from './locales/de/agentPage.json'
+import frStatusSentences from './locales/fr/statusSentences.json'
+import frAgentPage from './locales/fr/agentPage.json'
+import itStatusSentences from './locales/it/statusSentences.json'
+import itAgentPage from './locales/it/agentPage.json'
+import esStatusSentences from './locales/es/statusSentences.json'
+import esAgentPage from './locales/es/agentPage.json'
 import type { Language } from './languages'
 import { translationNamespaces, type TranslationNamespace } from './namespaces'
 
@@ -237,6 +251,7 @@ export const catalogs = {
     channels: enGBChannels,
     agentConversations: enGBAgentConversations,
     agents: enGBAgents,
+    agentPage: enGBAgentPage,
     opsBudget: enGBOpsBudget,
     operations: enGBOperations,
     billing: enGBBilling,
@@ -251,6 +266,7 @@ export const catalogs = {
     workflowTools: enGBWorkflowTools,
     settingsConnections: enGBSettingsConnections,
     executors: enGBExecutors,
+    statusSentences: enGBStatusSentences,
   },
   'en-US': {
     accountMenu: enUSAccountMenu,
@@ -270,6 +286,7 @@ export const catalogs = {
     channels: enUSChannels,
     agentConversations: enUSAgentConversations,
     agents: enUSAgents,
+    agentPage: enUSAgentPage,
     opsBudget: enUSOpsBudget,
     operations: enUSOperations,
     billing: enUSBilling,
@@ -284,6 +301,7 @@ export const catalogs = {
     workflowTools: enUSWorkflowTools,
     settingsConnections: enUSSettingsConnections,
     executors: enUSExecutors,
+    statusSentences: enUSStatusSentences,
   },
   'cs': {
     accountMenu: csAccountMenu,
@@ -303,6 +321,7 @@ export const catalogs = {
     channels: csChannels,
     agentConversations: csAgentConversations,
     agents: csAgents,
+    agentPage: csAgentPage,
     opsBudget: csOpsBudget,
     operations: csOperations,
     billing: csBilling,
@@ -317,6 +336,7 @@ export const catalogs = {
     workflowTools: csWorkflowTools,
     settingsConnections: csSettingsConnections,
     executors: csExecutors,
+    statusSentences: csStatusSentences,
   },
   'de': {
     accountMenu: deAccountMenu,
@@ -336,6 +356,7 @@ export const catalogs = {
     channels: deChannels,
     agentConversations: deAgentConversations,
     agents: deAgents,
+    agentPage: deAgentPage,
     opsBudget: deOpsBudget,
     operations: deOperations,
     billing: deBilling,
@@ -350,6 +371,7 @@ export const catalogs = {
     workflowTools: deWorkflowTools,
     settingsConnections: deSettingsConnections,
     executors: deExecutors,
+    statusSentences: deStatusSentences,
   },
   'fr': {
     accountMenu: frAccountMenu,
@@ -369,6 +391,7 @@ export const catalogs = {
     channels: frChannels,
     agentConversations: frAgentConversations,
     agents: frAgents,
+    agentPage: frAgentPage,
     opsBudget: frOpsBudget,
     operations: frOperations,
     billing: frBilling,
@@ -383,6 +406,7 @@ export const catalogs = {
     workflowTools: frWorkflowTools,
     settingsConnections: frSettingsConnections,
     executors: frExecutors,
+    statusSentences: frStatusSentences,
   },
   'it': {
     accountMenu: itAccountMenu,
@@ -402,6 +426,7 @@ export const catalogs = {
     channels: itChannels,
     agentConversations: itAgentConversations,
     agents: itAgents,
+    agentPage: itAgentPage,
     opsBudget: itOpsBudget,
     operations: itOperations,
     billing: itBilling,
@@ -416,6 +441,7 @@ export const catalogs = {
     workflowTools: itWorkflowTools,
     settingsConnections: itSettingsConnections,
     executors: itExecutors,
+    statusSentences: itStatusSentences,
   },
   'es': {
     accountMenu: esAccountMenu,
@@ -435,6 +461,7 @@ export const catalogs = {
     channels: esChannels,
     agentConversations: esAgentConversations,
     agents: esAgents,
+    agentPage: esAgentPage,
     opsBudget: esOpsBudget,
     operations: esOperations,
     billing: esBilling,
@@ -449,6 +476,7 @@ export const catalogs = {
     workflowTools: esWorkflowTools,
     settingsConnections: esSettingsConnections,
     executors: esExecutors,
+    statusSentences: esStatusSentences,
   },
 } satisfies Record<Language, Record<TranslationNamespace, unknown>>
 

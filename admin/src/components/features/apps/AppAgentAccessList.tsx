@@ -30,7 +30,7 @@ import {
   type AppAccessControl,
   type PendingAgentAccess,
 } from './agent-access-view'
-import { appText } from './app-i18n'
+import { appText } from '../../../i18n/apps'
 
 /**
  * Which agents may call this app — and, for an owner, the switch that decides
@@ -126,6 +126,7 @@ const ManagedAgentRow = ({ appName, row, toolRegistryEntryIds }: ManagedAgentRow
           setError(
             agentAccessWriteFailure({
               landed: caught instanceof AppAgentAccessWriteError ? caught.landed : 0,
+              reason: caught.message,
               total: toolRegistryEntryIds.length,
             }),
           )

@@ -18,8 +18,10 @@ import type {
 } from '../../../lib/api-client'
 import type { PillTone } from '../../primitives/Pill'
 import { TicketChangedStoredConfigSchema } from '@nessie/schemas'
+import { describeRepeatingSchedule } from '../../../lib/schedule-words'
+import { deliveryStatusSentence, triggerStatusSentence } from '../../../lib/status-sentences'
 import { getDocumentTriggerSummary } from './document-trigger-presentation'
-import { triggerText } from './trigger-text'
+import { triggerText } from '../../../lib/trigger-text'
 import i18n from '../../../i18n/i18n'
 
 /**
@@ -76,20 +78,9 @@ export const formatRelativeTime = (value?: string): string | undefined => {
   return triggerText(deltaMs >= 0 ? 'relative.inDays' : 'relative.daysAgo', { count: absDays })
 }
 
-export const getTriggerTone = (status: AgentTriggerRecord['status']) => {
-  switch (status) {
-    case 'active':
-      return 'success' as const
-    case 'paused':
-      return 'warning' as const
-    case 'error':
-      return 'danger' as const
-    case 'needs_reauthorization':
-      return 'warning' as const
-    default:
-      return 'muted' as const
-  }
-}
+/** The status pill's tone, from the same reading that words it (lib/status-sentences.ts). */
+export const getTriggerTone = (status: AgentTriggerRecord['status']): PillTone =>
+  triggerStatusSentence(status).tone
 
 /**
  * One status→{tone, dot-colour} mapping, built once from `Pill`'s own tone
@@ -114,18 +105,8 @@ const TONE_DOT_COLOR: Record<PillTone, string> = {
 export const getTriggerStatusColor = (status: AgentTriggerRecord['status']): string =>
   TONE_DOT_COLOR[getTriggerTone(status)]
 
-export const getDeliveryTone = (status: AgentTriggerDeliveryRecord['status']): PillTone => {
-  switch (status) {
-    case 'delivered':
-      return 'success'
-    case 'failed':
-      return 'danger'
-    case 'pending':
-      return 'warning'
-    default:
-      return 'muted'
-  }
-}
+export const getDeliveryTone = (status: AgentTriggerDeliveryRecord['status']): PillTone =>
+  deliveryStatusSentence(status).tone
 
 export const getDeliveryStatusColor = (status: AgentTriggerDeliveryRecord['status']): string =>
   TONE_DOT_COLOR[getDeliveryTone(status)]
@@ -146,15 +127,14 @@ const getCronExpression = (config: Record<string, unknown>): string | undefined 
     : undefined
 
 export const getTriggerTypeLabel = (trigger: AgentTriggerRecord): string => {
-  if (trigger.type === 'manual') return triggerText('typeLabels.manual')
-  if (trigger.type === 'interval') return triggerText('typeLabels.interval')
-  if (trigger.type === 'webhook') return triggerText('typeLabels.webhook')
-  if (trigger.type === 'event') return triggerText('typeLabels.event')
-  if (trigger.type === 'ticket_changed') return triggerText('typeLabels.ticketChanged')
-  if (trigger.type === 'document_changed') return triggerText('typeLabels.documentChanged')
+  if (trigger.type === 'manual') return 'Manual start'
+  if (trigger.type === 'interval') return 'Repeating interval'
+  if (trigger.type === 'webhook') return 'Webhook'
+  if (trigger.type === 'event') return 'System event'
+  if (trigger.type === 'ticket_changed') return 'Ticket change'
+  if (trigger.type === 'document_changed') return 'Document change'
 
-  return triggerText(getCronExpression(trigger.config ?? {})
-    ? 'typeLabels.cron' : 'typeLabels.oneOff')
+  return getCronExpression(trigger.config ?? {}) ? 'Repeating schedule' : 'One-off schedule'
 }
 
 /**
@@ -210,9 +190,7 @@ export const getScheduleSummary = (trigger: AgentTriggerRecord): string => {
 
   const cron = getCronExpression(config)
   if (cron) {
-    const timezone = typeof config.timezone === 'string' ? config.timezone : undefined
-    return timezone ? triggerText('summary.cronZone', { cron, timezone })
-      : triggerText('summary.cron', { cron })
+    return describeRepeatingSchedule(cron, typeof config.timezone === 'string' ? config.timezone : undefined)
   }
 
   const relative = formatRelativeTime(trigger.nextRunAt)
@@ -310,5 +288,5 @@ export const getTriggerHealthMessage = (
 ): string | null => {
   if (!trigger.healthReason) return null
   const key = TRIGGER_HEALTH_KEYS[trigger.healthReason]
-  return key ? triggerText(key) : triggerText('health.stopped')
+  return key ? triggerText(key) : trigger.healthDetail ?? triggerText('health.stopped')
 }

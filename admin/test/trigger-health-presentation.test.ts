@@ -21,7 +21,7 @@ test('a stopped schedule explains itself from its reason code', () => {
     healthReason: 'uoa_identity_unverifiable',
     healthDetail: undefined,
   })
-  assert.match(String(message), /can no longer prove the UnlikeOtherAI identity/)
+  assert.match(String(message), /can no longer prove the UnlikeOtherAI identity it was created with/)
   assert.match(String(message), /Reauthorise/)
 })
 
@@ -47,13 +47,13 @@ test('each reason names its own remedy rather than one generic failure', () => {
   assert.notEqual(channel, agent)
 })
 
-test('an unrecognized reason uses localized fallback rather than server prose', () => {
+test('an unrecognized reason falls back to the detail, then to a plain sentence', () => {
   assert.equal(
     getTriggerHealthMessage({
       healthReason: 'something_new_the_server_added',
       healthDetail: 'Scheduled task cannot run because of a newer check.',
     }),
-    'This schedule has stopped running.',
+    'Scheduled task cannot run because of a newer check.',
   )
   assert.equal(
     getTriggerHealthMessage({

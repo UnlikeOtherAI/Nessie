@@ -1,6 +1,6 @@
-import { useState } from 'react'
-import { useTranslation } from 'react-i18next'
+import { Fragment, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import type { AgentMailboxSendPolicy } from '@nessie/schemas'
 
 import { Notice } from '../../primitives/Notice'
@@ -14,8 +14,6 @@ import {
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 
-const SEND_POLICIES: AgentMailboxSendPolicy[] = ['approval', 'auto_reply', 'auto']
-
 /**
  * The agent's Email section: claim an address, see its state, set how much the
  * agent may send on its own, and get into the mailbox.
@@ -24,6 +22,8 @@ const SEND_POLICIES: AgentMailboxSendPolicy[] = ['approval', 'auto_reply', 'auto
  * this is the screen a person is standing on when the question "can this agent
  * have an email address" arises.
  */
+
+const SEND_POLICIES: AgentMailboxSendPolicy[] = ['approval', 'auto_reply', 'auto']
 
 export const AgentEmailSection = ({
   agentId,
@@ -61,7 +61,11 @@ export const AgentEmailSection = ({
           <p className="mt-1 text-xs">
             {config.reason}
             {config.missing && config.missing.length > 0 && (
-              <> {t('email.missingPrefix')} <code>{config.missing.join('</code>, <code>')}</code>.</>
+              // One `<code>` per name: joining markup into a string printed
+              // the tags themselves.
+              <> {t('email.missingPrefix')} {config.missing.map((name, index) => (
+                <Fragment key={name}>{index > 0 ? ', ' : null}<code>{name}</code></Fragment>
+              ))}.</>
             )}
           </p>
         )}
@@ -91,6 +95,7 @@ export const AgentEmailSection = ({
                 {
                   onError: (mutationError) => {
                     const details = mutationError as {
+                      message?: string
                       details?: { suggestions?: string[] }
                     }
                     setError(formErrorMessage(mutationError, t('email.claimFailed')))
@@ -170,8 +175,7 @@ export const AgentEmailSection = ({
           </label>
         ))}
         <p className="text-xs text-[color:var(--tx3)]">
-          {t('email.sendPolicyHelpPrefix')} <code>email_send</code>{' '}
-          {t('email.sendPolicyHelpSuffix')}
+          {t('email.sendPolicyHelp', { tool: 'email_send' })}
         </p>
       </fieldset>
 
@@ -186,7 +190,7 @@ export const AgentEmailSection = ({
           </button>
           <ConfirmDialog
             body={
-              t('email.deleteBody', { address: mailbox.address })
+              t('email.deleteBodyRetired', { address: mailbox.address })
             }
             confirmLabel={t('email.deleteMailbox')}
             destructive

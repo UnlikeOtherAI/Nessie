@@ -52,12 +52,33 @@
         "empty": "V tomto týmu nejsou dostupní žádní globální agenti."
       }
     },
-    "deleteNamed": "Smazat {{name}}"
+    "deleteNamed": "Smazat {{name}}",
+    "tabs": {
+      "ariaLabel": "Skupiny agentů",
+      "built-in": {
+        "label": "Vestavění",
+        "description": "Dodává je Nessie. Ve všech týmech jsou stejní a mění se jen při aktualizaci Nessie, takže je tu nikdo neupravuje. Otevřete agenta a zjistěte, co dělá, nebo si s ním promluvte.",
+        "empty": "V tomto týmu nejsou dostupní žádní vestavění agenti."
+      },
+      "mine": {
+        "label": "Moji",
+        "description": "Váš osobní asistent a agenti, které vidíte jen vy.",
+        "empty": "Zatím nemáte žádné vlastní agenty. Vytvořte soukromého pomocí tlačítka Nový agent."
+      },
+      "shared": {
+        "label": "Sdílení",
+        "description": "Agenti pracující ve sdílených kanálech, které vytváří a spouští váš tým.",
+        "empty": "Zatím tu nejsou žádní sdílení agenti. Vytvořte jednoho pro práci ve svých kanálech."
+      }
+    },
+    "conversationFailed": "S tímto agentem se nepodařilo otevřít konverzaci.",
+    "conversationFailedTitle": "Konverzace se neotevřela",
+    "message": "Napsat"
   },
   "detail": {
     "title": "Agent",
     "backToAgents": "Zpět na agenty",
-    "notFound": "Tohoto agenta se nepodařilo najít.",
+    "notFound": "Tento agent nebyl nalezen. Možná byl odstraněn nebo s vámi není sdílen.",
     "loadFailed": "Agenty se nepodařilo načíst.",
     "loading": "Načítání agenta…",
     "systemAgentNote": "Tento agent je součástí Nessie. Ve všech týmech je stejný a mění se pouze při aktualizaci nasazení — zde ho nemůže upravit nikdo, ani vlastník organizace."
@@ -144,7 +165,8 @@
   "subAgents": {
     "title": "Strom podřízených agentů",
     "empty": "Tento agent zatím nemá žádné členy týmu.",
-    "member": "člen týmu"
+    "member": "člen týmu",
+    "helper": "Pomocník"
   },
   "visibility": {
     "title": "Viditelnost",
@@ -220,7 +242,19 @@
     "configuredCount_few": "{{count}} nakonfigurováno",
     "configuredCount_other": "{{count}} nakonfigurováno",
     "new": "Nový spouštěč",
-    "empty": "Agent {{name}} zatím nic nespouští automaticky."
+    "empty": "Agent {{name}} zatím nic nespouští automaticky.",
+    "notRunYet": "Zatím neběžel.",
+    "reauthorize": "Znovu autorizovat",
+    "edit": "Upravit",
+    "lastRun": "Naposledy spuštěno: {{time}}",
+    "ownerCanSee": "Pouze vlastník organizace může zobrazit a měnit, co agenta {{name}} spouští.",
+    "runPrompt": "Spustit agenta {{name}} podle plánu.",
+    "fireFailed": "Nepodařilo se spustit.",
+    "pauseFailed": "Nepodařilo se vypnout.",
+    "reauthorizeFailed": "Nepodařilo se znovu autorizovat.",
+    "resumeFailed": "Nepodařilo se obnovit.",
+    "descriptionFor": "Co agenta {{name}} spouští a kdy běžel naposledy.",
+    "seeAutomations": "Zobrazit v Automatizacích"
   },
   "triggerStatus": {
     "active": "Aktivní",
@@ -349,6 +383,14 @@
         "maxCostCents": {
           "label": "Max. náklady (centy)",
           "hint": "Cenový strop běhu v centech."
+        }
+      },
+      "pageLimits": {
+        "description": "Volitelné. Ponechte pole prázdné, pokud agent nemá mít vlastní limit; limity organizace stále platí.",
+        "more": "Další limity",
+        "cost": {
+          "label": "Zastavit úlohu po (dolarech odhadovaných nákladů)",
+          "hint": "Úloha se zastaví, jakmile odhadované náklady dosáhnou této částky v dolarech."
         }
       }
     },
@@ -484,15 +526,17 @@
     "sendPolicyHelpSuffix": "na stránce Nástroje. Zpráva vytvořená z čehokoli, k čemu má agent přístup, ale její příjemce nikoli, vždy čeká na vaše schválení bez ohledu na toto nastavení.",
     "deleteMailbox": "Smazat schránku",
     "deleteBody": "Na adresu {{address}} už nebude možné přijímat poštu. Bude trvale zrušena a nikdo ji nebude moci znovu získat, takže nikdo nepřevezme kontakty tohoto agenta. Historie konverzací zůstane zachována pouze pro čtení.",
-    "deleteTitle": "Smazat tuto schránku?"
+    "deleteTitle": "Smazat tuto schránku?",
+    "sendPolicyHelp": "Tomuto agentovi musí být na stránce Nástroje povolen také nástroj {{tool}}. Bez ohledu na zásadu vždy čeká na vaše schválení zpráva s informacemi, ke kterým má agent přístup, ale její příjemce ne.",
+    "deleteBodyRetired": "Adresa {{address}} přestane přijímat poštu a bude trvale zrušena. Už ji nikdy nebude možné znovu přidělit, takže nikdo nepřevezme kontakty tohoto agenta. Historie konverzací zůstane zachována pouze pro čtení."
   },
   "settings": {
     "userAgentsTitle": "Agenti"
   },
   "todos": {
     "disabledTitle": "Úkoly jsou vypnuté",
-    "disabledOwner": "Zapněte úkoly v návrháři agenta a vytvářejte opakovaně použitelné kontrolní seznamy.",
-    "disabledMember": "Úkoly pro tohoto agenta nejsou zapnuté.",
+    "disabledOwner": "Zapněte úkoly v Nastavení na stránce agenta, aby mohl používat opakovaně použitelné kontrolní seznamy.",
+    "disabledMember": "Tento agent nemá zapnuté úkoly. Vlastník organizace je může zapnout v Nastavení na stránce agenta.",
     "title": "Úkoly",
     "loading": "Načítání úkolů…",
     "loadFailed": "Úkoly se nepodařilo načíst.",
@@ -635,7 +679,8 @@
   "drawer": {
     "title": "Podrobnosti agenta {{name}}",
     "editDetails": "Upravit podrobnosti",
-    "close": "Zavřít"
+    "close": "Zavřít",
+    "openPage": "Otevřít stránku agenta"
   },
   "privateHome": {
     "open": "Otevřít soukromý kanál"

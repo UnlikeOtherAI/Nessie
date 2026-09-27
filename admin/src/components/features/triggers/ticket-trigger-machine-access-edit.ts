@@ -2,7 +2,7 @@ import { TicketChangedWorkConfigSchema, type AgentTriggerMachineAccessEffect } f
 
 import type { AgentTriggerRecord } from '../../../lib/api-client'
 import { buildTicketConfig, type TicketTriggerFormState } from './ticket-trigger-form'
-import { triggerText } from './trigger-text'
+import { triggerText } from '../../../lib/trigger-text'
 
 /**
  * What saving a ticket trigger will do to the standing machine access it

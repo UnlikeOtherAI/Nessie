@@ -33,7 +33,7 @@ const PROJECT_ID = '00000000-0000-4000-8000-0000000000b7'
 const THREAD_ID = '00000000-0000-4000-8000-0000000000c7'
 const HANDLE = `candidate-${'7'.repeat(40)}`
 const LOCAL_APPS = ['mcp.tools', 'mcp.call']
-const LOCAL_APPS_DESCRIPTION = 'Programs this computer’s owner named in its reviewed policy — '
+const LOCAL_APPS_DESCRIPTION = 'Programs this computer’s owner enabled in its local configuration — '
   + 'for example a local browser or a coding agent. The agent sees each program’s own tools.'
 
 const OPTIONS = [
@@ -169,7 +169,8 @@ try {
       width: 1280,
     })
     await page.getByLabel('Computer capability').selectOption('mcp.tools+mcp.call')
-    await page.getByText('No computer ready: descriptor unreviewed.', { exact: true }).waitFor()
+    // The resolver's reason, in words rather than its name.
+    await page.getByText('No computer ready: its owner has not approved this on the computer yet.', { exact: true }).waitFor()
     assert.equal(await page.getByRole('radio').count(), 0)
     assert.ok(
       await page.getByRole('button', { name: 'Start computer run', exact: true }).isDisabled(),

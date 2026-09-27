@@ -9,6 +9,7 @@ import type { DesignerPageContext } from '../../../../facades/designer/types'
 import { VoiceDictationControl } from '../../channels/VoiceDictationControl'
 import { type VoiceDictationState, voiceDictationBlocksSubmit } from '../../channels/voice-dictation-state'
 import { formatDictationInsertion } from '../../../../lib/dictation-text'
+import { agentDisplayName } from '../agent-display-name'
 
 type DesignerChatProps = {
   error: string | null
@@ -30,7 +31,10 @@ type DesignerChatProps = {
   pageContext?: DesignerPageContext
 }
 
-/** The panel and the DM are one specialist, so the panel says whose voice it is. */
+/** "a, b and c": the page's actions as the end of one sentence. */
+const joinActions = (actions: readonly string[]): string =>
+  actions.length <= 1 ? actions.join('') : `${actions.slice(0, -1).join(', ')} and ${actions.at(-1) ?? ''}`
+
 const ThinkingIndicator = ({ status }: { status: string | null }) => (
   <div
     className={[
@@ -68,7 +72,7 @@ export const DesignerChat = ({
   const { t } = useTranslation('agents')
   const { token } = useAuthSession()
   const designer = useAgentDesignerAgent()
-  const designerName = designer?.name ?? t('designer.chat.name')
+  const designerName = designer ? agentDisplayName(designer, t) : t('designer.chat.name')
   const [input, setInput] = useState('')
   const [voiceState, setVoiceState] = useState<VoiceDictationState>('idle')
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -170,14 +174,9 @@ export const DesignerChat = ({
               */}
               {pageContext
                 ? [
-                    t('designer.chat.pageIntro', {
-                      title: pageContext.sectionId ? t(`tabs.${pageContext.sectionId}`) : t('detail.title'),
-                      description: t(`designer.context.${pageContext.sectionId ?? 'default'}.description`),
-                    }),
+                    t('designer.chat.pageIntro', pageContext),
                     pageContext.actions.length > 0
-                      ? t('designer.chat.pageAction', {
-                          action: t(`designer.context.${pageContext.sectionId ?? 'default'}.action`),
-                        })
+                      ? t('designer.chat.pageAction', { action: joinActions(pageContext.actions) })
                       : t('designer.chat.pageExplain'),
                   ].join('\n\n')
                 : guidedCreation

@@ -19,8 +19,8 @@ an operator there and no mail is stored in Nessie.
 
 The feature is **off unless configured**, and partial configuration is named
 rather than degraded: the claim flow refuses with `AGENT_MAIL_UNCONFIGURED`
-listing exactly which variables are missing, the agent's Email section shows an
-owner that same list, the inbound route answers `503`, and the worker logs
+listing exactly which variables are missing, the agent's Email address section
+(its page's Access tab) shows an owner that same list, the inbound route answers `503`, and the worker logs
 `[worker.agent-email] disabled` at boot and registers no handlers.
 
 ## AWS setup (one-time, per deployment)
@@ -155,7 +155,8 @@ curl -s -o /dev/null -w '%{http_code}\n' -X POST \
   https://api.nessie.works/api/integrations/email/inbound -d '{}'
 ```
 
-Then give an agent an address from its **Email** tab, send it a message from a
+Then give an agent an address from its page's **Access** tab (**Email address**,
+an organisation owner's to change), send it a message from a
 real mailbox, and watch the conversation appear at
 `/admin/agents/:agentId/mailbox`. Worker logs `[worker.agent-email] disabled` when the
 configuration is incomplete.
@@ -174,7 +175,7 @@ configuration is incomplete.
   the unique index keeps the local part off the market, so a recycled name can
   never inherit an old correspondent's trust.
 * **What an agent may send is three gates, not one**: the `email_send` tool must
-  be granted to that agent on the Tools page, the mailbox's send policy decides
+  be granted to that agent on its page's Access tab, the mailbox's send policy decides
   whether a person approves each message, and a run that read anything its
   recipient cannot reach always parks an approval naming those sources.
 

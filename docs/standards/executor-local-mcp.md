@@ -22,7 +22,7 @@ the browser, connected-browser, coding and command bundles. One run, one kind of
 reach.
 
 A person reaches the bundle from the conversation's executor launcher, as its
-eighth option **Local apps on this machine**
+eighth option **Local apps on this computer**
 (`admin/src/components/features/executors/ExecutorRunLauncherDialog.tsx`),
 which binds exactly the pair. The schema's bundle rule, the worker's toolset
 and this option change together; the launcher had no entry for the pair, so
@@ -33,9 +33,10 @@ executor id or label" rule is what keeps a machine's identity private (for
 this bundle, with the revision naming programs, `packages/executor-manage/test/executor-availability-resolution.test.ts`
 pins that neither a candidate nor an explanation carries a program name, the
 label or an id) — so its
-description says what the owner decided ("Programs this machine’s owner named
-in its reviewed policy…"), never what is installed. With no candidate for the
-pair, the resolver's explanation renders as it does for every bundle.
+description says what the owner decided ("Programs this computer’s owner
+enabled in its local configuration…"), never what is installed. With no
+candidate for the pair, the resolver's explanation renders as it does for every
+bundle: a sentence after "No computer ready:".
 
 `mcp.call` passes the tool's `arguments` through **untouched**. That grammar
 belongs to the server, and validating it here would guarantee drift the first
@@ -248,8 +249,8 @@ component (`admin/src/components/shared/ToolScreenshots.tsx`) in both:
   line's refs; a live line never does, so the dialog always reads the full
   log, and reads it again each time another line is known to have returned —
   something followed it, or the run stopped streaming.
-- **The agent page's tool execution log** (`ToolExecutionLog` on the Activity
-  tab, the home): the same thumbnails on the call's card, from
+- **The agent page's tool execution log** (`ToolExecutionLog` in the Activity
+  tab's "Tool log (technical)" fold, the home): the same thumbnails on the call's card, from
   `ToolCallEntry.attachments` (`/api/agents/:agentId/activity` and
   `/api/agents/:agentId/runs/:runId/tools`).
 
@@ -680,7 +681,8 @@ without Close, and the phone width; which answer a person gets is
 `api/test/executor-coding-session-routes.test.ts`.
 `test:e2e:tool-screenshots` (`NESSIE_TOOL_SCREENSHOTS_E2E_FIXTURE`, in the
 same executor step) is a pure fixture over the real thought-process
-dialog and the real agent page Activity tab, with the image Kelpie really
+dialog and the real agent page Activity tab, its "Tool log (technical)" fold
+opened, with the image Kelpie really
 returned: no thumbnail while the call runs and both once the next thought
 shows it returned, the thumbnail route or the original as each ref says, the
 original in the viewer — over the dialog in the blocking layer, Escape closing

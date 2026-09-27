@@ -1,6 +1,7 @@
 import type { AppSummaryRecord } from '@nessie/schemas'
+import { APP_CATEGORY_LABELS } from '@nessie/schemas'
 import { appCardMeta } from './app-card-presentation'
-import { appCategoryText, appText } from './app-i18n'
+import { appText } from '../../../i18n/apps'
 
 /**
  * Presentation for search results. **The server decides what matches and in
@@ -47,15 +48,15 @@ const contains = (haystack: string | null, needle: string): boolean =>
  */
 const matchTier = (app: AppSummaryRecord, needle: string): AppSearchTier => {
   if (contains(app.displayName, needle) || contains(app.name, needle)) return 'name'
-  if ((app.aliases ?? []).some((alias) => alias.toLowerCase().includes(needle))) return 'alias'
+  if (app.aliases.some((alias) => alias.toLowerCase().includes(needle))) return 'alias'
   if (contains(app.vendor, needle)) return 'provider'
-  if ((app.tags ?? []).some((tag) => tag.toLowerCase().includes(needle))) return 'tag'
+  if (app.tags.some((tag) => tag.toLowerCase().includes(needle))) return 'tag'
   // Secondary categories count here even though the card only prints the
   // primary one — this is where multi-category membership earns its keep.
-  const categoryMatch = (app.categories ?? []).some((category) =>
-    appCategoryText(category).toLowerCase().includes(needle),
+  const categoryMatch = app.categories.some((category) =>
+    APP_CATEGORY_LABELS[category].toLowerCase().includes(needle),
   )
-  if (categoryMatch || appCategoryText(app.primaryCategory).toLowerCase().includes(needle)) {
+  if (categoryMatch || APP_CATEGORY_LABELS[app.primaryCategory].toLowerCase().includes(needle)) {
     return 'category'
   }
   if (contains(app.shortDescription, needle)) return 'description'
@@ -78,7 +79,7 @@ export const searchProvenance = (
     // The publisher is on the card only while there is no capability count to
     // print instead, so the hint is needed exactly when the meta line is taken.
     const meta = appCardMeta(app)
-    return meta !== null && meta.startsWith(appText('catalogue.byPrefix', { publisher: app.vendor ?? '' }))
+    return meta !== null && app.toolCount === null && Boolean(app.vendor)
       ? null
       : appText('catalogue.matchesPublisher', { query })
   }

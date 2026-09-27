@@ -22,7 +22,7 @@ import {
   sharedCodingRoots,
   type MachineAccessChoices,
 } from './machine-access-presentation'
-import { triggerText } from './trigger-text'
+import { triggerText } from '../../../lib/trigger-text'
 
 /**
  * The author's own setup of a ticket trigger's machine access

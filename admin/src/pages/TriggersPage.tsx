@@ -122,8 +122,8 @@ export const TriggersPage = ({ host }: { host?: SettingsTabHostProps }) => {
                 ariaLabel={t('list.filterByStatus')}
                 items={[
                   { count: state.statusCounts.all, label: t('status.all'), value: 'all' },
-                  { count: state.statusCounts.active, label: t('status.active'), value: 'active' },
-                  { count: state.statusCounts.paused, label: t('status.paused'), value: 'paused' },
+                  { count: state.statusCounts.active, label: t('list.on'), value: 'active' },
+                  { count: state.statusCounts.paused, label: t('list.turnedOff'), value: 'paused' },
                   { count: state.statusCounts.error, label: t('status.error'), value: 'error' },
                 ]}
                 onChange={(next) => {
@@ -143,6 +143,34 @@ export const TriggersPage = ({ host }: { host?: SettingsTabHostProps }) => {
                 value={state.typeFilter}
               >
                 {typeOptions.map((option) => (
+                  <option key={option.value} value={option.value}>{option.label}</option>
+                ))}
+              </Select>
+              <Select
+                aria-label={t('list.filterByAgent')}
+                onChange={(event) => {
+                  state.setAgentFilter(event.target.value)
+                  setRequestedPage(0)
+                }}
+                size="compact"
+                value={state.agentFilter}
+              >
+                <option value="">{t('list.allAgents')}</option>
+                {state.agentOptions.map((option) => (
+                  <option key={option.value} value={option.value}>{option.label}</option>
+                ))}
+              </Select>
+              <Select
+                aria-label={t('list.filterByProject')}
+                onChange={(event) => {
+                  state.setProjectFilter(event.target.value)
+                  setRequestedPage(0)
+                }}
+                size="compact"
+                value={state.projectFilter}
+              >
+                <option value="">{t('list.allProjects')}</option>
+                {state.projectOptions.map((option) => (
                   <option key={option.value} value={option.value}>{option.label}</option>
                 ))}
               </Select>

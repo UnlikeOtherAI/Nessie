@@ -1,6 +1,6 @@
 import type { AppTrustLevel } from '@nessie/schemas'
 import type { PillTone } from '../../primitives/Pill'
-import { appText } from './app-i18n'
+import { appText } from '../../../i18n/apps'
 
 /**
  * How much the instance vouches for an app, said in one chip.
@@ -26,41 +26,41 @@ export type AppTrustBadgeModel = {
   tone: PillTone
 }
 
-const trustBadges = (): Record<AppTrustLevel, AppTrustBadgeModel> => ({
+const TRUST_BADGES: Record<AppTrustLevel, AppTrustBadgeModel> = {
   nessie: {
     iconId: 'shield',
-    label: appText('trust.nessie'),
-    description: appText('trust.nessieHelp'),
+    get label() { return appText('trust.nessie') },
+    get description() { return appText('trust.nessieHelp') },
     tone: 'accent',
   },
   verified: {
     iconId: 'verified',
-    label: appText('trust.verified'),
-    description: appText('trust.verifiedHelp'),
+    get label() { return appText('trust.verified') },
+    get description() { return appText('trust.verifiedHelp') },
     tone: 'success',
   },
   community: {
     iconId: 'community',
-    label: appText('trust.community'),
-    description: appText('trust.communityHelp'),
+    get label() { return appText('trust.community') },
+    get description() { return appText('trust.communityHelp') },
     tone: 'warning',
   },
   unknown: {
     iconId: 'unknown',
-    label: appText('trust.unknown'),
-    description: appText('trust.unknownHelp'),
+    get label() { return appText('trust.unknown') },
+    get description() { return appText('trust.unknownHelp') },
     tone: 'muted',
   },
   blocked: {
     iconId: 'blocked',
-    label: appText('trust.blocked'),
-    description: appText('trust.blockedHelp'),
+    get label() { return appText('trust.blocked') },
+    get description() { return appText('trust.blockedHelp') },
     tone: 'danger',
   },
-})
+}
 
 export const appTrustBadge = (trustLevel: AppTrustLevel): AppTrustBadgeModel =>
-  trustBadges()[trustLevel]
+  TRUST_BADGES[trustLevel]
 
 /**
  * A card carries at most two chips before it stops reading as a shelf item, so

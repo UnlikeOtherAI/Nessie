@@ -1,0 +1,191 @@
+{
+  "about": {
+    "askManager": "ask them to change it",
+    "chooseModel": "Choose another in Settings",
+    "emailSuspended": "Its email address is suspended",
+    "helperDescription": "a helper it created for part of its work",
+    "hiddenParent": "An agent you cannot see",
+    "inProject": "In the project",
+    "inProjects": "In the projects",
+    "lastActive": "Last active {{date}}.",
+    "modelUnavailable": "Its model is no longer available, so it cannot start new work.",
+    "needsAttention": "Needs attention",
+    "noChannels": "Not in any channel you can see yet. Add it to a channel from that channel’s members.",
+    "noModel": "No model chosen",
+    "oneScheduleStopped": "A schedule has stopped running.",
+    "schedulesStopped": "{{count}} schedules have stopped running.",
+    "openSchedule": "Open Schedule",
+    "oneToolOn": "{{count}} tool on",
+    "toolsOn": "{{count}} tools on",
+    "privateConversation": "Only in its owner’s private conversation.",
+    "recentActivity": "Recent activity",
+    "seeConversations": "See its conversations and runs",
+    "startedBy": "Started by",
+    "whatItIs": "What it is",
+    "whatItMayUse": "What it may use",
+    "whereItWorks": "Where it works",
+    "whoManages": "Who manages it",
+    "workingUsing": "Working: using {{tool}}."
+  },
+  "access": {
+    "appGrant": "Which connected apps it may use is chosen on each app’s Agents with access.",
+    "checkAccess": "Check access",
+    "cloudBrowser": "Cloud browser",
+    "computerGrant": "Which computers it may work on is chosen on each computer’s Agents tab.",
+    "computersAppsResearch": "Computers, apps and research",
+    "editDescription": "Switch tools and connected apps on or off, then save. Cloud browser, project and other protected tools are an organisation owner’s to grant.",
+    "emailAddress": "Email address",
+    "noBrowser": "This agent has no browser. An organisation owner turns one on with the browser tools under Tools and apps.",
+    "openApps": "Open Apps",
+    "openComputers": "Open Computers",
+    "openResearch": "Open research",
+    "readDescription": "The tools and connected apps this agent may use. Only someone who manages it can change them.",
+    "researchGrant": "Research is granted on the research service’s page.",
+    "toolsAndApps": "Tools and apps"
+  },
+  "activity": {
+    "conversations": "Conversations",
+    "failedRuns": "Runs that failed",
+    "helpersStarted": "Helpers it started",
+    "loadingMessages": "Loading messages…",
+    "loadingMessagesLabel": "Loading messages",
+    "mailbox": "Mailbox",
+    "messageDetails": "Message details (technical)",
+    "messagePageUnavailable": "This message page is no longer available. Restart from newest or retry.",
+    "noVisibleMessages": "No visible messages on this page",
+    "openMail": "Open its mail",
+    "restartNewest": "Restart from newest",
+    "rightNow": "Right now",
+    "todos": "To-dos",
+    "toolLog": "Tool log (technical)",
+    "visibleMessageOne": "{{count}} visible message on this page",
+    "visibleMessages": "{{count}} visible messages on this page",
+    "workingOnRequest": "Working on a request."
+  },
+  "assistant": {
+    "actions": {
+      "access": "turn its tools on or off on Access, for you to save",
+      "createAccess": "choose its tools",
+      "createInstructions": "write its instructions",
+      "createSettings": "set its name, role and model",
+      "instructions": "rewrite its instructions on Instructions",
+      "settings": "change its name, role and model on Settings"
+    },
+    "context": {
+      "about": "What this agent is, where it works, and anything about it that needs attention.",
+      "access": "The tools, apps, cloud browser and email address this agent may use.",
+      "activity": "Its conversations, its current run, its to-dos, and the runs that failed.",
+      "instructions": "Its instructions, how it talks to people, its documents, and its checklists.",
+      "schedule": "Everything that wakes this agent: schedules, intervals, board columns and document watches.",
+      "settings": "Its name, role, model, effort, run limits, voice, ownership and to-dos."
+    },
+    "continueFailedBody": "The draft stays here; try again.",
+    "continueFailedTitle": "Could not continue in chat",
+    "newDescription": "A new agent, not saved yet. Create agent saves it.",
+    "newTitle": "New agent page",
+    "tabTitle": "{{tab}} tab of the agent page"
+  },
+  "builtIn": {
+    "description": "This agent is the same in every team and changes only when Nessie is updated, so nobody changes it here, organisation owners included.",
+    "provided": "Provided by Nessie"
+  },
+  "config": {
+    "effort": "Effort",
+    "effortHelp": "How hard the model thinks. It does not limit what a task may spend.",
+    "effortHints": {
+      "high": "thorough multi-step reasoning",
+      "low": "quick, shallow reasoning",
+      "medium": "balanced — default",
+      "none": "no separate thinking where the model can switch it off",
+      "ultra": "deepest reasoning the model offers"
+    },
+    "efforts": {
+      "high": "High",
+      "low": "Low",
+      "medium": "Medium",
+      "none": "Off",
+      "ultra": "Ultra"
+    },
+    "enableTodos": "Enable to-dos for this agent",
+    "instructions": "Instructions",
+    "instructionsHelp": "What this agent does and how it should work; every run starts from it. Saved as its AGENTS.md. Keep secrets out: anyone who can read its documents can read it.",
+    "instructionsPlaceholder": "Instructions for the agent…",
+    "model": "Model",
+    "name": "Name",
+    "namePlaceholder": "e.g. Code Reviewer",
+    "role": "Role",
+    "rolePlaceholder": "e.g. assistant, reviewer, analyst",
+    "todosHelp": "Give this agent reusable checklists it can work through. Their steps are visible to everyone who can see the agent, so keep secrets out of them.",
+    "todosOwnerOnly": "Only an organisation owner can turn to-dos on or off."
+  },
+  "create": {
+    "back": "Back",
+    "cancel": "Cancel",
+    "createAgent": "Create agent",
+    "creating": "Creating…",
+    "newAgent": "New agent",
+    "toolsDescription": "Built-in tools are on unless you switch them off; connected apps and protected tools start off."
+  },
+  "errors": {
+    "approveLocalModel": "Approve this local model before saving.",
+    "createFailed": "The agent could not be created.",
+    "modelsLoadFailed": "AI models could not be loaded.",
+    "modelsUnconfigured": "AI models are not set up on this Nessie yet. An administrator connects them.",
+    "modelsUnreachable": "The AI models could not be reached. Try again in a moment.",
+    "modelsUnreadable": "The AI models could not be read. Try again in a moment.",
+    "saveFailed": "The changes could not be saved."
+  },
+  "header": {
+    "backToAgents": "Back to Agents",
+    "copyFailed": "This agent could not be copied.",
+    "copying": "Copying…",
+    "createCopy": "Create a copy you own",
+    "noConversationOpened": "No conversation opened",
+    "noCopyMade": "No copy made",
+    "openConversation": "Open conversation",
+    "openConversationFailed": "A conversation with this agent could not be opened."
+  },
+  "instructions": {
+    "allowed": "allowed",
+    "checklists": "Checklists",
+    "checklistsDescription": "Reusable to-dos this agent can work through; one can repeat on a schedule.",
+    "documents": "Its documents",
+    "documentsDescription": "Its whole document space, AGENTS.md and personality.md among them. A document can be shared more narrowly than the agent.",
+    "noDocumentAccess": "You can see this agent, but not its instructions or documents.",
+    "overTokenLimit": "These instructions come to about {{estimated}} tokens, above the {{limit}} token limit. Shorten them before the agent can start or resume work.",
+    "todosOff": "To-dos are off for this agent.",
+    "turnOnTodos": "Turn them on in Settings"
+  },
+  "save": {
+    "allSaved": "All changes saved.",
+    "saveChanges": "Save changes",
+    "saving": "Saving…",
+    "unsavedChanges": "Unsaved changes on Instructions or Settings."
+  },
+  "settings": {
+    "aiModels": "AI models",
+    "connectedAccounts": "Connected accounts",
+    "deleteAgent": "Delete agent",
+    "deleteBody": "{{name}} will stop working: it is removed from every channel it was placed in, its schedules are deleted, and any run it has in flight is cancelled. Its past work stays in the record.",
+    "deleteFailed": "Unable to delete this agent.",
+    "deleteThisAgent": "Delete this agent",
+    "deleteTitle": "Delete {{name}}?",
+    "modelAndLimits": "Model and limits",
+    "modelMissing": "Missing a model? Ask an organisation administrator to turn it on.",
+    "modelsAdminPrefix": "Which models the organisation offers is chosen in",
+    "nameAndRole": "Name and role",
+    "ownership": "Ownership",
+    "planHelpPrefix": "To run it on an AI plan you pay for, link the plan in",
+    "todos": "To-dos",
+    "visibility": "Visibility"
+  },
+  "tabs": {
+    "about": "About",
+    "access": "Access",
+    "activity": "Activity",
+    "ariaLabel": "Agent sections",
+    "instructions": "Instructions",
+    "schedule": "Schedule",
+    "settings": "Settings"
+  }
+}

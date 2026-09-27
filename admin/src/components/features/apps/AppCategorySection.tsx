@@ -1,6 +1,5 @@
 import { useAppShelfPages } from '../../../facades/apps/hooks'
 import { AppCard } from './AppCard'
-import { appText } from './app-i18n'
 import {
   APP_GRID_CLASS,
   sectionOffersShowAll,
@@ -10,6 +9,7 @@ import {
   shelfKey,
   type AppShelfModel,
 } from './app-catalogue-view'
+import { appText } from '../../../i18n/apps'
 
 type AppCategorySectionProps = {
   expanded: boolean

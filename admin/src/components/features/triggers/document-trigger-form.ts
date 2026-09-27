@@ -7,7 +7,7 @@ import {
 
 import type { KnowledgePageRecord, KnowledgeSpaceRecord } from '../../../facades/knowledge/hooks'
 import { groupTriggerRefusals, refusalFieldIn, type TriggerFieldErrors } from './trigger-refusals'
-import { triggerText } from './trigger-text'
+import { triggerText } from '../../../lib/trigger-text'
 
 /**
  * The `document_changed` half of the Triggers editor as form state, and the

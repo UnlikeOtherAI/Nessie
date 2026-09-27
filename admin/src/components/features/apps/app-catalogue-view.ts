@@ -4,8 +4,7 @@ import type {
   AppListResponse,
   AppSummaryRecord,
 } from '@nessie/schemas'
-import { appText } from './app-i18n'
-import { appCategoryText } from './app-i18n'
+import { appText } from '../../../i18n/apps'
 
 /**
  * How the catalogue arranges itself: which apps a section holds, how much of it
@@ -30,6 +29,11 @@ export const APPS_FILTER_STORAGE_KEY = 'nessie.apps.filter'
  * them anywhere else would move the two options people already aim at.
  */
 export const APP_FILTER_ORDER: readonly AppFilter[] = ['all', 'installed']
+
+export const APP_FILTER_LABELS: Record<AppFilter, string> = {
+  get all() { return appText('catalogue.all') },
+  get installed() { return appText('catalogue.installed') },
+}
 
 export const parseAppFilter = (raw: string | null): AppFilter =>
   raw === 'installed' ? 'installed' : 'all'
@@ -94,7 +98,7 @@ export const appFilterOptions = (
 ): AppFilterOption[] =>
   APP_FILTER_ORDER.map((value) => ({
     count: value === 'installed' ? totals.installedCount : totals.totalCount,
-    label: appText(value === 'all' ? 'catalogue.all' : 'catalogue.installed'),
+    label: APP_FILTER_LABELS[value],
     value,
   }))
 
@@ -194,7 +198,7 @@ export const installedShelf = (
 ): AppShelfModel => ({
   apps: [...apps],
   category: null,
-  label: appText('catalogue.installed'),
+  label: APP_FILTER_LABELS.installed,
   total: installedCount,
 })
 
@@ -221,7 +225,9 @@ export const buildCategorySections = (
   categories.map((entry) => ({
     apps: apps.filter((app) => app.primaryCategory === entry.category),
     category: entry.category,
-    label: appCategoryText(entry.category),
+    // The server labels its own counts from the one taxonomy constant, so the
+    // heading and the count it sits beside can never name different categories.
+    label: entry.label,
     total: entry.count,
   }))
 
@@ -299,9 +305,9 @@ export const sectionOffersShowAll = (
 export const sectionToggleLabel = (
   section: AppShelfModel,
   expanded: boolean,
-): string => (expanded
+): string => expanded
   ? appText('catalogue.showLess')
-  : appText('catalogue.showAll', { count: section.total }))
+  : appText('catalogue.showAll', { count: section.total })
 
 /** "Load more" only while the server says pages remain. */
 export const sectionRemainingLabel = (loaded: number, total: number): string =>
@@ -331,8 +337,6 @@ export const searchTruncationNote = (shown: number, total: number): string | nul
 
 // ─── Empty grid ─────────────────────────────────────────────────────────────
 
-const ADD_CUSTOM_LABEL = () => appText('catalogue.addCustomShort')
-
 export type AppCatalogueNudge = { actionLabel: string; message: string }
 
 /**
@@ -344,13 +348,10 @@ export type AppCatalogueNudge = { actionLabel: string; message: string }
  * stacked on an otherwise blank page read as a rendering fault rather than as
  * emphasis.
  */
-export const catalogueFooterNudge = (): AppCatalogueNudge => ({
-  actionLabel: ADD_CUSTOM_LABEL(),
-  message: appText('catalogue.footerNudge'),
-})
-
-/** British-English fixture retained for pure model tests; the page uses the locale-aware factory. */
-export const CATALOGUE_FOOTER_NUDGE = catalogueFooterNudge()
+export const CATALOGUE_FOOTER_NUDGE: AppCatalogueNudge = {
+  get actionLabel() { return appText('catalogue.addCustomShort') },
+  get message() { return appText('catalogue.footerNudge') },
+}
 
 /**
  * What an empty grid offers. `browse-all` drops the Installed narrowing and
@@ -367,10 +368,10 @@ export type AppCatalogueEmptyModel = {
   message: string
 }
 
-const addCustomAction = (): AppCatalogueEmptyAction => ({
+const ADD_CUSTOM_ACTION: AppCatalogueEmptyAction = {
   id: 'add-custom',
-  label: ADD_CUSTOM_LABEL(),
-})
+  get label() { return appText('catalogue.addCustomShort') },
+}
 
 /**
  * Which nothing this is. "No results" and "nothing published yet" and "you have
@@ -394,7 +395,7 @@ export const catalogueEmptyMessage = (input: {
   const query = input.query.trim()
   if (input.totalCount === 0) {
     return {
-      actions: [addCustomAction()],
+      actions: [ADD_CUSTOM_ACTION],
       message: appText('catalogue.catalogueEmpty'),
     }
   }
@@ -402,21 +403,21 @@ export const catalogueEmptyMessage = (input: {
     // The narrowing is half the answer: the app may well be in the catalogue,
     // it is just not one of the ones this team has connected.
     return {
-      actions: [{ id: 'browse-all', label: appText('catalogue.searchAll') }, addCustomAction()],
+      actions: [{ id: 'browse-all', label: appText('catalogue.searchAll') }, ADD_CUSTOM_ACTION],
       message: appText('catalogue.noInstalledMatches', { query }),
     }
   }
   if (query.length > 0) {
     return {
-      actions: [addCustomAction()],
+      actions: [ADD_CUSTOM_ACTION],
       message: appText('catalogue.noMatches', { query }),
     }
   }
   if (input.filter === 'installed') {
     return {
-      actions: [{ id: 'browse-all', label: appText('catalogue.browseAll') }, addCustomAction()],
+      actions: [{ id: 'browse-all', label: appText('catalogue.browseAll') }, ADD_CUSTOM_ACTION],
       message: appText('catalogue.noneInstalled'),
     }
   }
-  return { actions: [addCustomAction()], message: catalogueFooterNudge().message }
+  return { actions: [ADD_CUSTOM_ACTION], message: CATALOGUE_FOOTER_NUDGE.message }
 }

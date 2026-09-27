@@ -1,12 +1,12 @@
 import { faChevronDown } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import type { AppCategory } from '@nessie/schemas'
-import { useTranslation } from 'react-i18next'
 import {
   ALL_CATEGORIES_VALUE,
   appCategoryOptions,
   type AppCategorySectionModel,
 } from './app-catalogue-view'
+import { appText } from '../../../i18n/apps'
 
 type AppCategorySelectProps = {
   activeCategory: AppCategory | null
@@ -29,9 +29,7 @@ export const AppCategorySelect = ({
   activeCategory,
   onSelect,
   sections,
-}: AppCategorySelectProps) => {
-  const { t } = useTranslation('apps')
-  return (
+}: AppCategorySelectProps) => (
   <div className="relative w-full text-sm lg:w-auto" data-testid="apps-category-select-wrap">
     <FontAwesomeIcon
       aria-hidden
@@ -39,7 +37,7 @@ export const AppCategorySelect = ({
       icon={faChevronDown}
     />
     <select
-      aria-label={t('catalogue.filterCategory')}
+      aria-label={appText('catalogue.filterCategory')}
       className={[
         'h-9 w-full appearance-none rounded-[var(--radius-md)] border border-[color:var(--sep)]',
         'bg-[color:var(--panel)] pl-3 pr-9 text-[color:var(--tx)]',
@@ -60,5 +58,4 @@ export const AppCategorySelect = ({
       ))}
     </select>
   </div>
-  )
-}
+)

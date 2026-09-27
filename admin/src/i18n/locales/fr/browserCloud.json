@@ -36,7 +36,7 @@
     "resetFailed": "Impossible de réinitialiser le navigateur.",
     "resetError": "Impossible de réinitialiser le navigateur.",
     "lastState": "Connexions des navigateurs",
-    "loginsDescription": "Services auxquels vous avez connecté le navigateur d’un agent. Réinitialisez son navigateur depuis l’onglet Outils de l’agent pour les effacer."
+    "loginsDescription": "Services auxquels vous avez ouvert une session dans le navigateur d’un agent. Réinitialisez le navigateur depuis l’onglet Accès de l’agent pour les effacer."
   },
   "cloud": {
     "section": "Navigateurs cloud",

@@ -1,0 +1,191 @@
+{
+  "about": {
+    "askManager": "chiedi loro di cambiarlo",
+    "chooseModel": "Scegline un altro in Impostazioni",
+    "emailSuspended": "Il suo indirizzo email è sospeso",
+    "helperDescription": "un aiutante che ha creato per parte del suo lavoro",
+    "hiddenParent": "Un agente che non puoi vedere",
+    "inProject": "Nel progetto",
+    "inProjects": "Nei progetti",
+    "lastActive": "Ultimo {{date}} attivo.",
+    "modelUnavailable": "Il suo modello non è più disponibile, quindi non può iniziare un nuovo lavoro.",
+    "needsAttention": "Ha bisogno di attenzione",
+    "noChannels": "Non in nessun canale che puoi ancora vedere. Aggiungilo a un canale dai membri di quel canale.",
+    "noModel": "Nessun modello scelto",
+    "oneScheduleStopped": "Una pianificazione ha interrotto l'esecuzione.",
+    "schedulesStopped": "Le pianificazioni {{count}} hanno interrotto l'esecuzione.",
+    "openSchedule": "Apri pianificazione",
+    "oneToolOn": "{{count}} strumento attivo",
+    "toolsOn": "{{count}} strumenti attivi",
+    "privateConversation": "Solo nella conversazione privata del suo proprietario.",
+    "recentActivity": "Attività recente",
+    "seeConversations": "Vedi le sue conversazioni e le sue corse",
+    "startedBy": "Iniziato da",
+    "whatItIs": "Di cosa si tratta",
+    "whatItMayUse": "A cosa può servire",
+    "whereItWorks": "Dove funziona",
+    "whoManages": "Chi lo gestisce",
+    "workingUsing": "Funzionante: utilizzando {{tool}}."
+  },
+  "access": {
+    "appGrant": "Le app connesse che può utilizzare vengono scelte negli agenti di ciascuna app con accesso.",
+    "checkAccess": "Controlla l'accesso",
+    "cloudBrowser": "Navigatore cloud",
+    "computerGrant": "Su quali computer può funzionare viene scelto nella scheda Agenti di ciascun computer.",
+    "computersAppsResearch": "Computer, app e ricerca",
+    "editDescription": "Attiva o disattiva gli strumenti e le app connesse, quindi salva. Il browser cloud, il progetto e altri strumenti protetti devono essere concessi dal proprietario dell'organizzazione.",
+    "emailAddress": "Indirizzo e-mail",
+    "noBrowser": "Questo agente non ha browser. Il proprietario di un'organizzazione ne attiva uno con gli strumenti del browser in Strumenti e app.",
+    "openApps": "Apri App",
+    "openComputers": "Apri Computer",
+    "openResearch": "Ricerca aperta",
+    "readDescription": "Gli strumenti e le app connesse che questo agente può utilizzare. Solo chi lo gestisce può cambiarli.",
+    "researchGrant": "La ricerca viene concessa sulla pagina del servizio di ricerca.",
+    "toolsAndApps": "Strumenti e app"
+  },
+  "activity": {
+    "conversations": "Conversazioni",
+    "failedRuns": "Esecuzioni fallite",
+    "helpersStarted": "Assistenti avviati",
+    "loadingMessages": "Caricamento messaggi…",
+    "loadingMessagesLabel": "Caricamento messaggi",
+    "mailbox": "Cassetta postale",
+    "messageDetails": "Dettagli del messaggio (tecnici)",
+    "messagePageUnavailable": "Questa pagina di messaggi non è più disponibile. Riparti dai più recenti o riprova.",
+    "noVisibleMessages": "Nessun messaggio visibile in questa pagina",
+    "openMail": "Apri la sua posta",
+    "restartNewest": "Riparti dai più recenti",
+    "rightNow": "Proprio adesso",
+    "todos": "Attività",
+    "toolLog": "Registro degli strumenti (tecnico)",
+    "visibleMessageOne": "{{count}} messaggio visibile in questa pagina",
+    "visibleMessages": "{{count}} messaggi visibili in questa pagina",
+    "workingOnRequest": "Sta elaborando una richiesta."
+  },
+  "assistant": {
+    "actions": {
+      "access": "attiva o disattiva i suoi strumenti su Access, per poterli salvare",
+      "createAccess": "scegli i suoi strumenti",
+      "createInstructions": "scrivere le sue istruzioni",
+      "createSettings": "stabilirne il nome, il ruolo e il modello",
+      "instructions": "riscrivere le sue istruzioni in Istruzioni",
+      "settings": "cambiarne il nome, il ruolo e il modello nelle Impostazioni"
+    },
+    "context": {
+      "about": "Cos'è questo agente, dove funziona e tutto ciò che richiede attenzione.",
+      "access": "Gli strumenti, le app, il browser cloud e l'indirizzo e-mail che questo agente può utilizzare.",
+      "activity": "Le sue conversazioni, la sua corsa attuale, le sue cose da fare e le corse fallite.",
+      "instructions": "Le sue istruzioni, il modo in cui parla alle persone, i suoi documenti e le sue liste di controllo.",
+      "schedule": "Tutto ciò che sveglia questo agente: pianificazioni, intervalli, colonne della scheda e controlli dei documenti.",
+      "settings": "Il suo nome, ruolo, modello, impegno, limiti di esecuzione, voce, proprietà e cose da fare."
+    },
+    "continueFailedBody": "La bozza resta qui; riprova.",
+    "continueFailedTitle": "Impossibile continuare nella chat",
+    "newDescription": "Un nuovo agente, non ancora salvato. Crea agente lo salva.",
+    "newTitle": "Nuova pagina agente",
+    "tabTitle": "Scheda {{tab}} della pagina dell'agente"
+  },
+  "builtIn": {
+    "description": "Questo agente è lo stesso in ogni team e cambia solo quando Nessie viene aggiornato, quindi nessuno lo cambia qui, inclusi i proprietari dell'organizzazione.",
+    "provided": "Fornito da Nessie"
+  },
+  "config": {
+    "effort": "Sforzo",
+    "effortHelp": "Quanto pensa il modello. Non limita la spesa che un'attività può spendere.",
+    "effortHints": {
+      "high": "ragionamento approfondito in più passaggi",
+      "low": "ragionamento rapido e superficiale",
+      "medium": "bilanciato — predefinito",
+      "none": "senza ragionamento separato, se il modello può disattivarlo",
+      "ultra": "ragionamento più approfondito offerto dal modello"
+    },
+    "efforts": {
+      "high": "Alto",
+      "low": "Basso",
+      "medium": "Medio",
+      "none": "Disattivato",
+      "ultra": "Ultra"
+    },
+    "enableTodos": "Attiva le attività per questo agente",
+    "instructions": "Istruzioni",
+    "instructionsHelp": "Cosa fa questo agente e come dovrebbe funzionare; ogni corsa inizia da lì. Salvato come AGENTS.md. Tieni fuori i segreti: chiunque possa leggere i suoi documenti può leggerlo.",
+    "instructionsPlaceholder": "Istruzioni per l’agente…",
+    "model": "Modello",
+    "name": "Nome",
+    "namePlaceholder": "es. Revisore del codice",
+    "role": "Ruolo",
+    "rolePlaceholder": "es. assistente, revisore, analista",
+    "todosHelp": "Fornisci a questo agente elenchi di controllo riutilizzabili con cui può funzionare. I loro passi sono visibili a tutti coloro che possono vedere l'agente, quindi tieni lontani i loro segreti.",
+    "todosOwnerOnly": "Solo il proprietario di un'organizzazione può attivare o disattivare le cose da fare."
+  },
+  "create": {
+    "back": "Indietro",
+    "cancel": "Annulla",
+    "createAgent": "Crea agente",
+    "creating": "Creazione…",
+    "newAgent": "Nuovo agente",
+    "toolsDescription": "Gli strumenti integrati sono attivi a meno che non li disattivi; iniziano le app connesse e gli strumenti protetti."
+  },
+  "errors": {
+    "approveLocalModel": "Approva questo modello locale prima di salvare.",
+    "createFailed": "Impossibile creare l'agente.",
+    "modelsLoadFailed": "Impossibile caricare i modelli AI.",
+    "modelsUnconfigured": "I modelli AI non sono ancora configurati su questo Nessie. Un amministratore li collega.",
+    "modelsUnreachable": "Non è stato possibile raggiungere i modelli AI. Riprova tra un attimo.",
+    "modelsUnreadable": "Non è stato possibile leggere i modelli AI. Riprova tra un attimo.",
+    "saveFailed": "Impossibile salvare le modifiche."
+  },
+  "header": {
+    "backToAgents": "Torna agli agenti",
+    "copyFailed": "Impossibile copiare questo agente.",
+    "copying": "Copia…",
+    "createCopy": "Crea una copia di tua proprietà",
+    "noConversationOpened": "Nessuna conversazione aperta",
+    "noCopyMade": "Nessuna copia effettuata",
+    "openConversation": "Conversazione aperta",
+    "openConversationFailed": "Impossibile aprire una conversazione con questo agente."
+  },
+  "instructions": {
+    "allowed": "consentito",
+    "checklists": "Liste di controllo",
+    "checklistsDescription": "Cose da fare riutilizzabili su cui questo agente può lavorare; si può ripetere secondo un programma.",
+    "documents": "I suoi documenti",
+    "documentsDescription": "L'intero spazio dei documenti, AGENTS.md e personality.md tra questi. Un documento può essere condiviso in modo più ristretto rispetto all'agente.",
+    "noDocumentAccess": "Puoi vedere questo agente, ma non le sue istruzioni o i suoi documenti.",
+    "overTokenLimit": "Queste istruzioni riguardano circa i token {{estimated}}, superiori al limite di token {{limit}}. Accorciarli prima che l'agente possa iniziare o riprendere il lavoro.",
+    "todosOff": "Le cose da fare sono terminate per questo agente.",
+    "turnOnTodos": "Attivali nelle Impostazioni"
+  },
+  "save": {
+    "allSaved": "Tutte le modifiche salvate.",
+    "saveChanges": "Salva modifiche",
+    "saving": "Salvataggio…",
+    "unsavedChanges": "Modifiche non salvate nelle Istruzioni o nelle Impostazioni."
+  },
+  "settings": {
+    "aiModels": "Modelli di intelligenza artificiale",
+    "connectedAccounts": "Account collegati",
+    "deleteAgent": "Elimina agente",
+    "deleteBody": "{{name}} smetterà di funzionare: verrà rimosso da ogni canale in cui è stato inserito, le sue pianificazioni verranno eliminate e qualsiasi esecuzione che ha in volo verrà annullata. Il suo lavoro passato rimane nel registro.",
+    "deleteFailed": "Impossibile eliminare questo agente.",
+    "deleteThisAgent": "Elimina questo agente",
+    "deleteTitle": "Eliminare {{name}}?",
+    "modelAndLimits": "Modello e limiti",
+    "modelMissing": "Manca un modello? Chiedi a un amministratore dell'organizzazione di attivarlo.",
+    "modelsAdminPrefix": "I modelli offerti dall’organizzazione si scelgono in",
+    "nameAndRole": "Nome e ruolo",
+    "ownership": "Proprietà",
+    "planHelpPrefix": "Per eseguirlo su un piano AI a pagamento, collega il piano",
+    "todos": "Attività",
+    "visibility": "Visibilità"
+  },
+  "tabs": {
+    "about": "Di",
+    "access": "Accesso",
+    "activity": "Attività recente",
+    "ariaLabel": "Sezioni agente",
+    "instructions": "Istruzioni",
+    "schedule": "Programma",
+    "settings": "Impostazioni"
+  }
+}

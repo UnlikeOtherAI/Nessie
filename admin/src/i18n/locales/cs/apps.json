@@ -152,7 +152,9 @@
     "connectedOn": "Připojeno {{date}}",
     "noProjectsYet": "Zatím žádné projekty.",
     "emptyCapabilityList": "Zatím není co zobrazit. Po připojení aplikace se zde zobrazí vše, co umí.",
-    "providerLine": "{{vendor}} · {{category}}"
+    "providerLine": "{{vendor}} · {{category}}",
+    "removeAllAccounts": "Odebrat všechny účty",
+    "connectedAgo": "Připojeno {{time}}"
   },
   "connect": {
     "reviewTitle": "Zkontrolovat připojení k {{name}}",
@@ -205,7 +207,21 @@
     "keyRequired": "K dokončení připojení {{name}} je nutný klíč API.",
     "scopeNamedProject": "Samostatné připojení pro {{scope}}. Po udělení přístupu jej mohou používat jen agenti pracující v projektu.",
     "scopeNamedChannel": "Samostatné připojení pro {{scope}}. Po udělení přístupu jej mohou používat jen agenti pracující v kanálu.",
-    "done": "Hotovo"
+    "done": "Hotovo",
+    "deepWaterProduct": "DeepWater se nepřipojuje po jednotlivých účtech: vlastník týmu ho zapne pro celý tým pomocí ovládacích prvků nahoře na stránce.",
+    "forYouDescription": "Pouze ve vašich konverzacích. Každý agent, se kterým mluvíte, ho může používat za vás, nikdo jiný.",
+    "forYou": "Pro vás",
+    "connectForYou": "Připojit pro vás",
+    "projectChannelDescription": "Samostatné připojení pro projekt nebo kanál. Agenti, kteří tam pracují, ho mohou používat, jakmile jim někdo udělí přístup v části Agenti s přístupem.",
+    "projectOrChannel": "Pro projekt nebo kanál",
+    "connectProjectOrChannel": "Připojit pro projekt nebo kanál",
+    "projectBoardDescription": "Udržujte projektovou tabuli synchronizovanou s touto službou a umožněte agentům ji používat.",
+    "projectBoard": "Pro projektovou tabuli",
+    "company": "Pro společnost",
+    "companyDescription": "Správce organizace připojí službu jednou pro všechny.",
+    "companyConnectionsPrefix": "Firemní připojení najdete v části",
+    "companyConnections": "Firemní připojení",
+    "askCompanyAdmin": "Pokud službu potřebuje celá společnost, požádejte správce."
   },
   "custom": {
     "enterAddress": "Zadejte adresu aplikace.",
@@ -305,6 +321,88 @@
     "stillConnected_few": "{{count}} aplikace jsou stále připojeny",
     "stillConnected_many": "{{count}} aplikací je stále připojeno",
     "stillConnected_other": "{{count}} aplikace jsou stále připojeny",
-    "stillConnected": "{{count}} aplikace jsou stále připojeny"
+    "stillConnected": "{{count}} aplikace jsou stále připojeny",
+    "connectedDescription": "Aplikace připojené zde, které už členové nemohou přidávat. Stávající účty dál fungují. Aplikace, kterou zde nikdo nepřipojil, se nezobrazuje.",
+    "connectedEmpty": "Žádná z aplikací připojených zde není uzamčená."
+  },
+  "page": {
+    "integrations": "Integrace",
+    "allApps": "Všechny aplikace",
+    "eyebrow": "Agenti"
+  },
+  "manage": {
+    "ownerOnly": "Nové funkce kontroluje pouze vlastník organizace.",
+    "checking": "Kontrolují se nové funkce…",
+    "checkFailed": "Nové funkce se nepodařilo zkontrolovat.",
+    "nothingWaiting": "Nic nečeká na kontrolu.",
+    "reviewSaveFailed": "Kontrolu se nepodařilo uložit.",
+    "oneWaiting": "Čeká jedna nová funkce. Nikdo ji nemůže používat, dokud ji neschválíte.",
+    "manyWaiting": "Čeká {{count}} nových funkcí. Nikdo je nemůže používat, dokud je neschválíte.",
+    "approveAll": "Schválit vše",
+    "keepOff": "Ponechat vypnuté",
+    "reviewOneByOne": "Zkontrolovat jednotlivě",
+    "lockChangeFailed": "Zámek se nepodařilo změnit.",
+    "lockedStatus": "Uzamčeno: členové aplikaci nemohou sami připojit. Stávající účty dál fungují.",
+    "openStatus": "Otevřeno: kdokoli si aplikaci může připojit sám.",
+    "unlock": "Odemknout",
+    "lock": "Uzamknout",
+    "productManaged": "Spravuje ji její produkt, takže ji zde nelze uzamknout.",
+    "instanceManaged": "Aplikaci sdílejí všechny organizace této instance Nessie; uzamknout ji může pouze správce instance.",
+    "lockConfirmation": "Členové už aplikaci nebudou moci připojit. Stávající účty budou fungovat, dokud je někdo neodebere.",
+    "lockTitle": "Uzamknout {{name}}?",
+    "reviewCapabilities": "Kontrola nových funkcí"
+  },
+  "integrations": {
+    "groups": {
+      "mail": "Pošta a kalendář",
+      "chat": "Chat",
+      "tickets": "Tickety a kód",
+      "browsers": "Prohlížeče",
+      "ai": "AI"
+    },
+    "items": {
+      "google-workspace": {
+        "name": "Google Workspace",
+        "description": "Gmail, Google Kalendář a Meet pro vás nebo celou společnost."
+      },
+      "microsoft-365": {
+        "name": "Microsoft 365",
+        "description": "Pošta a kalendář Outlook."
+      },
+      "slack": {
+        "name": "Slack",
+        "description": "Zprávy a kanály z vašeho pracovního prostoru Slack."
+      },
+      "jira": {
+        "name": "Jira",
+        "description": "Úkoly Jira na vašich projektových tabulích."
+      },
+      "linear": {
+        "name": "Linear",
+        "description": "Úkoly Linear na vašich projektových tabulích."
+      },
+      "github": {
+        "name": "GitHub",
+        "description": "Úkoly a žádosti o přijetí změn na GitHubu."
+      },
+      "trello": {
+        "name": "Trello",
+        "description": "Karty Trello na vašich projektových tabulích."
+      },
+      "cloud-browser": {
+        "name": "Cloudový prohlížeč",
+        "description": "Cloudový prohlížeč, který mohou agenti používat pro webové stránky."
+      },
+      "deep-water": {
+        "name": "Výzkum DeepWater",
+        "description": "Podrobné výzkumné zprávy z výzkumné služby Nessie."
+      },
+      "local-ai": {
+        "name": "AI ve vašem počítači",
+        "description": "Modely AI, které běží ve vašem počítači a nikdy jej neopustí."
+      }
+    },
+    "footerLead": "Hledáte něco jiného?",
+    "footerTail": "nebo přidejte vlastní aplikaci pomocí její adresy."
   }
 }

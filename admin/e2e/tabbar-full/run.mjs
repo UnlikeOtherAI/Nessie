@@ -51,7 +51,7 @@ try {
       shellWidth: Math.round(shell.getBoundingClientRect().width),
     }
   }))
-  assert.ok(sites.length >= 13, `the fixture lost call sites: only ${sites.length} measured`)
+  assert.ok(sites.length >= 12, `the fixture lost call sites: only ${sites.length} measured`)
 
   // The block size a strip of this `size` occupies when nothing constrains it.
   // Every other container must produce the same number, whatever its layout

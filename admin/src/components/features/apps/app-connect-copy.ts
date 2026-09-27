@@ -1,5 +1,5 @@
 import type { AppSummaryRecord } from '@nessie/schemas'
-import { appText } from './app-i18n'
+import { appText } from '../../../i18n/apps'
 
 /**
  * What the connect dialog can honestly say about an app before it probes.

@@ -20,6 +20,7 @@ import { THREAD_PANEL_WIDTH_STORAGE_KEY } from '../../channels/thread-panel/thre
 import { AgentConversationList, conversationPath } from './AgentConversationList'
 import { focusComposerState } from './conversation-intent'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
+import { agentDisplayName } from '../agent-display-name'
 
 /**
  * One width for the column whichever agent it is showing, so switching
@@ -96,6 +97,7 @@ export const AgentConversationsPanel = ({
   onSelectAgent,
 }: AgentConversationsPanelProps) => {
   const { t } = useTranslation('agentConversations')
+  const { t: agentT } = useTranslation('agents')
   const navigate = useNavigate()
   const { token } = useAuthSession()
   const phoneLayout = useNavigationLayout() === 'single'
@@ -177,7 +179,7 @@ export const AgentConversationsPanel = ({
 
   return (
     <SidePanelShell
-      ariaLabel={t('panel.withAgent', { name: agent.name })}
+      ariaLabel={t('panel.withAgent', { name: agentDisplayName(agent, agentT) })}
       isClosing={false}
       onClose={onClose}
       panelWidth={geometry.panelWidth}

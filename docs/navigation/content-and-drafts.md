@@ -183,7 +183,7 @@ const { draft, setDraft, flush, clear, restored, revision, saveError, isSaving }
   | message inline edit | `draft:message-edit:<messageId>` |
   | task dialog | `draft:task:<taskId \| new>` |
   | task checklist result | `draft:task-checklist:<taskId>` |
-  | agent designer | `draft:agent-designer:<agentId \| new>` |
+  | an agent's page and New agent (one agent form) | `draft:agent-designer:<agentId \| new>` |
   | knowledge page editor | `draft:kb-page:<pageId \| new>` |
   | trigger editor | `draft:trigger:<triggerId \| new>` |
   | dashboard edit mode | `draft:dashboard-layout:<dashboardId>` |
@@ -222,7 +222,8 @@ const { draft, setDraft, flush, clear, restored, revision, saveError, isSaving }
   automation fires, so re-arming a live schedule on every keystroke is not a
   save. All four still buffer locally, so nothing is lost.
 - **A draft is written from a person's edit, never from a mount effect.** The
-  agent designer mirrors its reducer into the draft and once did so on mount,
+  agent form (`useAgentDesigner`, behind an agent's page and New agent) mirrors
+  its reducer into the draft and once did so on mount,
   while the reducer still held the empty baseline: that write counted as
   "nothing to store" and deleted the draft the person had come back for. The
   mirror now skips an untouched form (decided by comparison against the

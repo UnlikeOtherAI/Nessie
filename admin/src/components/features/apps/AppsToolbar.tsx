@@ -1,5 +1,4 @@
 import type { AppCategory } from '@nessie/schemas'
-import { useTranslation } from 'react-i18next'
 import { TabBar } from '../../primitives/TabBar'
 import { AppCategorySelect } from './AppCategorySelect'
 import { AppSearchInput } from './AppSearchInput'
@@ -8,6 +7,7 @@ import type {
   AppFilter,
   AppFilterOption,
 } from './app-catalogue-view'
+import { appText } from '../../../i18n/apps'
 
 type AppsToolbarProps = {
   activeCategory: AppCategory | null
@@ -34,9 +34,7 @@ export const AppsToolbar = ({
   onSelectCategory,
   query,
   sections,
-}: AppsToolbarProps) => {
-  const { t } = useTranslation('apps')
-  return (
+}: AppsToolbarProps) => (
   <div
     className={[
       'sticky top-0 z-20 -mx-4 border-b border-[color:var(--line)]',
@@ -50,7 +48,7 @@ export const AppsToolbar = ({
       </div>
       <div className="w-full lg:w-auto lg:min-w-[14rem]" data-testid="apps-filter">
         <TabBar
-          ariaLabel={t('catalogue.filter')}
+          ariaLabel={appText('catalogue.filter')}
           fullWidth
           items={filterOptions}
           onChange={onFilterChange}
@@ -65,5 +63,4 @@ export const AppsToolbar = ({
       />
     </div>
   </div>
-  )
-}
+)

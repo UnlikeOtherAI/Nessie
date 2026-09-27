@@ -38,7 +38,7 @@ The rules below are the standing implementation contract.
   generation. Unknown locality is ineligible; a tag name is never proof.
 - Native or executor consent approves one exact inactive tuple: origin,
   organisation, custodian, machine key/epoch, agent, model name, manifest
-  digest and policy version. The existing Agent Designer **Save** is the only
+  digest and policy version. The agent page's **Save** is the only
   activation action and revalidates that tuple transactionally.
 - A browser can manage an already paired executor and show setup doorways, but
   it cannot impersonate machine consent or scan the browser host.
@@ -106,7 +106,7 @@ The rules below are the standing implementation contract.
 - Availability is a separate server-derived `online | offline | unknown`
   lease. It never reuses human presence or the agent activity state. A busy
   reachable model remains online; stale or unverifiable authority is unknown.
-- The owning surfaces are Agent Designer → Model and Your settings → Connected
+- The owning surfaces are the agent page's Settings → Model and limits and Your settings → Connected
   accounts → AI plans (`/settings/accounts?tab=ai`, whether or not a computer
   is paired; a host-health alert opens it at `#local-inference-host-<id>`).
   Contextual doorways are agent list/detail availability, scoped

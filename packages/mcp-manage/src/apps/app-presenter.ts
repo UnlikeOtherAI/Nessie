@@ -212,6 +212,8 @@ export const presentAppCapabilities = (
 
 export type AppDetailContext = AppPresentationContext & {
   agentsWithAccess: AppAgentAccessRecord[]
+  /** The caller's lock right, decided by `canLockCatalogEntry`. */
+  canLock: boolean
   capabilities: AppCapabilities
   connections: AppConnectionSummaryRecord[]
   /**
@@ -246,5 +248,6 @@ export const presentAppDetail = (
   capabilities: context.capabilities,
   connections: context.connections,
   agentsWithAccess: context.agentsWithAccess,
+  canLock: context.canLock,
   setupSurface: context.setupSurface ?? null,
 })
