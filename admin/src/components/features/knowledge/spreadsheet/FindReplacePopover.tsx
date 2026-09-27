@@ -239,7 +239,7 @@ export const FindReplacePopover = ({
               onClick={() => onReplace({ ...options, all: false, replacement })}
               type="button"
             >
-              Replace
+              {t('replace')}
             </button>
             <button
               className="admin-button admin-button-primary admin-button-compact"
@@ -248,7 +248,7 @@ export const FindReplacePopover = ({
               onClick={() => onReplace({ ...options, all: true, replacement })}
               type="button"
             >
-              Replace all
+              {t('replaceAll')}
             </button>
           </div>
         ) : null}
