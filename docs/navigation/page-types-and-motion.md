@@ -112,6 +112,8 @@ shrinks.
 | the apps catalogue (`AppsPage`) | `filter` | `all` · `installed` (default: this device's last view) |
 | the agents list (`AgentsList`) | `scope` | `personal` · `team` · `global` (default: the session ledger) |
 | the tool registry (`ToolsPage`) | `source` | `all` · `builtin` · `custom` · `mcp-remote` · `interactive-session` |
+| Usage and limits (`LocalUsageSection`) | `by`, `period` | `team` · `agent` · `person`; `week` · `month` · `year` (default: `team`, `month`) |
+| Advanced › Telemetry (`TelemetrySections`) | `by`, `connectorBy` | `model` · `provider` · `channel` · `run`; `type` · `agent` · `channel` · `connector` · `operation` |
 | the trigger list (`useTriggersPageState`) | `status` | `all` · `active` · `paused` · `error` |
 | full-page search (`SearchPage`) | `mode` | `text` · `semantic` (default: this device's last mode) |
 | a knowledge space (`KnowledgeWorkspace`) | `view` | `full` · `column` · `tree` (default: the `knowledgeViewMode` cookie) |

@@ -134,6 +134,34 @@ Rules:
   - provider-reported cost when available,
   - Nessie-estimated cost under the active pricing profile.
 
+**As built.** One selector, `findActivePricingProfile` (`@nessie/runtime`
+`ledger-pricing.ts`), answers for the usage writer, historical re-pricing and
+the worker's cache-read weight: an owner's own price (exact model, then `*`)
+over the model service's published price (exact, then `*`). No team-level
+override exists yet.
+
+The published prices are the provider defaults. Ledger's `/v1/models` lists a
+`pricing` block for each direct service model, and `syncModelServicePricing`
+(`api/src/services/model-service-pricing.ts`) writes every US-dollar per-token
+rate there as a `provider-default` profile. The row is keyed as the ledger
+records usage: the service id as `provider`, which the worker writes as
+`providerConfig.providerKey`, and the model id. A model is skipped when its
+exact price is the owner's, since one active row per pattern is a partial
+unique index, and a row is replaced only when its rates change, compared at the
+column's precision. Both writers take the same per-organisation advisory lock.
+Owners cannot create or delete a `provider-default` row: an owner's price
+replaces the published one for that model, and deleting it brings the published
+one back on the next refresh.
+
+The refresh runs as the owner reading usage, prices or the token summary, when
+the organisation has no published prices yet or recent model-service usage has
+no price at all. `POST /api/ledger/tokens/pricing/sync` is the explicit refresh.
+Each refresh also values past usage that had no estimate. Re-pricing never
+touches a personal plan's or an own computer's usage (`billing_source` other
+than `ledger`), which is unpriced by design, not for want of a price. An
+estimate is therefore not $0.00 just because nobody typed a rate, and every
+admin figure is labelled estimated.
+
 ## 5) Monthly estimation and reporting
 
 Required rollups:
@@ -166,6 +194,9 @@ All endpoint paths include the `/api/` prefix per [hosted-app-architecture.md](.
   - ingest one or more token usage events
 - `GET /api/ledger/tokens/summary`
   - filters: `organizationId`, `projectId`, `teamId`, `channelId`, `agentId`, `actorId`, `provider`, `model`, `from`, `to`, `groupBy`
+  - counts model-service tokens no price covers (`totalUnpricedTokens`, and
+    `unpricedTokens` per group) as the usage read does, so Telemetry shows a
+    wholly unpriced group as "No price" rather than $0.00
 - `GET /api/ledger/tokens/events`
   - raw event stream with deterministic pagination
 - `GET /api/ledger/tokens/pricing`
@@ -177,6 +208,13 @@ All endpoint paths include the `/api/` prefix per [hosted-app-architecture.md](.
   - immutable history of changes to a pricing profile (who changed, previous/new values, effective dates)
 - `GET /api/ledger/tokens/monthly-estimate`
   - monthly estimate and forecast by scope
+- `GET /api/ledger/usage?by=team|agent|person&period=week|month|year`
+  - named usage for Usage and limits; another person's private agents are one
+    nameless row, and tokens with no known price are counted
+- `POST /api/ledger/tokens/pricing/sync`
+  - refresh the model service's published prices and value past usage
+- `POST /api/ledger/tokens/recompute-costs`
+  - value past usage that has no estimate at the current prices
 
 Suggested MCP/control actions:
 - `ledger.tokens.event.ingest`
@@ -248,12 +286,15 @@ but is not an invoice input and must never be rated locally. UOA queries
 Ledger's strict raw contract for the signed billing period, product,
 organization, and team, then produces the canonical statement below. That
 statement is Nessie's only customer service/team/user usage and billing view.
-The owner-only `/admin/usage` page is the sole admin surface for Nessie's local
-token summaries, model-pricing overrides, estimates, projections, connector
-telemetry, file usage, and budgets. The customer `/admin/billing` route is labelled
-Credits and billing and contains only UOA-authored credit, add-on, statement, and
-action view models. Local operational calculations are never rendered beside
-the customer balance or statement.
+Three owner-only pages are the admin surface for Nessie's local usage.
+Usage and limits (`/admin/usage`) has usage by team, agent and person, and the
+budgets. Advanced › Telemetry (`/admin/advanced/telemetry`) has the token,
+run-outcome, file and connection breakdowns and the monthly projection.
+Advanced › Model pricing (`/admin/advanced/pricing`) has the published and
+owner prices. The customer `/admin/billing` route is labelled Credits and
+billing and contains only UOA-authored credit, add-on, statement, and action
+view models. Local operational calculations are never rendered beside the
+customer balance or statement.
 
 ### 10.1 SSO-owned commercial billing
 

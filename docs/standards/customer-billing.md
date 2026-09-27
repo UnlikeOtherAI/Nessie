@@ -61,8 +61,10 @@ file is the rule**.
   a person's own `/settings/usage` (Usage) is the same screen's member
   projection; both contain only these UOA-authored models. Nessie's
   owner-only local token, pricing, estimate, projection, connector, file, and
-  budget telemetry is isolated at `/admin/usage` (Usage and limits); it must
-  never be rendered beside customer credits or statements.
+  budget telemetry is isolated on its own pages — Usage and limits
+  (`/admin/usage`: usage and budgets), Advanced › Telemetry and Advanced ›
+  Model pricing — and must never be rendered beside customer credits or
+  statements.
   Integrated-product APIs do not query or return local usage summaries.
   A successful direct Nessie SSO exchange confirms `nessie` access through
   UOA's exact `/billing/v1/service-access/confirm` seam before Nessie issues its

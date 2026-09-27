@@ -1,15 +1,10 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { faTrash } from '@fortawesome/free-solid-svg-icons'
 import { useNavigate, useParams } from 'react-router-dom'
-import { useAgents } from '../../facades/agents/hooks'
-import { useChannels } from '../../facades/channels/hooks'
-import { useProjects } from '../../facades/projects/hooks'
 import {
   useActivateStatus,
-  useCreateStatusRule,
   useCreateStatusSchedule,
   useDeleteStatus,
-  useDeleteStatusRule,
   useDeleteStatusSchedule,
   useStatuses,
   useUpdateStatus,
@@ -20,23 +15,26 @@ import { Card } from '../../components/shared/Card'
 import { ConfirmDialog } from '../../components/shared/ConfirmDialog'
 import { FormActions, FormError } from '../../components/shared/FormActions'
 import { FormField } from '../../components/shared/FormField'
-import { Input, Textarea } from '../../components/shared/FormControls'
+import { Input } from '../../components/shared/FormControls'
 import { QueryState } from '../../components/shared/QueryState'
 import { SettingsPanel } from '../../components/shared/SettingsPanel'
 import { Pill } from '../../components/primitives/Pill'
 import { SectionLabel } from '../../components/primitives/SectionLabel'
-import { Switch } from '../../components/primitives/Switch'
 import { StatusEmojiPicker } from './statuses/StatusEmojiPicker'
-import { StatusRuleForm } from './statuses/StatusRuleForm'
 import { StatusScheduleForm } from './statuses/StatusScheduleForm'
 
 /**
- * One status: what it is called, whether its response agent answers, and the
- * schedules and contact rules that make it worth having.
+ * One status: what it is called and the schedules that turn it on.
  *
  * Reached by opening a row in the Status table. "Set active" and Delete are
  * the screen's own header actions rather than controls buried in the editor,
  * so what changes the world sits apart from what edits a draft.
+ *
+ * A status can also store a response agent, its instructions and contact
+ * rules. Nothing reads them yet — inbound messages are not routed by them —
+ * so they are not offered here (plan §9; whether to build that or drop the
+ * fields is §12.7). They are hidden, not deleted: a save sends only what this
+ * screen edits, and the service leaves every field it is not sent alone.
  */
 export const StatusDetailPage = () => {
   const navigate = useNavigate()
@@ -45,22 +43,14 @@ export const StatusDetailPage = () => {
   const statusRows = useMemo(() => statuses.data ?? [], [statuses.data])
   const status = statusRows.find((candidate) => candidate.id === statusId)
 
-  const { data: channels = [] } = useChannels()
-  const { data: projects = [] } = useProjects()
-  const { data: agents = [] } = useAgents()
-
   const updateStatus = useUpdateStatus()
   const deleteStatus = useDeleteStatus()
   const activateStatus = useActivateStatus()
   const createSchedule = useCreateStatusSchedule()
   const deleteSchedule = useDeleteStatusSchedule()
-  const createRule = useCreateStatusRule()
-  const deleteRule = useDeleteStatusRule()
 
   const [label, setLabel] = useState('')
   const [emoji, setEmoji] = useState('')
-  const [agentEnabled, setAgentEnabled] = useState(false)
-  const [agentInstructions, setAgentInstructions] = useState('')
   const [saveError, setSaveError] = useState<string | undefined>(undefined)
   const [confirmingDelete, setConfirmingDelete] = useState(false)
 
@@ -70,11 +60,9 @@ export const StatusDetailPage = () => {
   useEffect(() => {
     setLabel(status?.label ?? '')
     setEmoji(status?.emoji ?? '')
-    setAgentEnabled(status?.agentEnabled ?? false)
-    setAgentInstructions(status?.agentInstructions ?? '')
     setSaveError(undefined)
     setConfirmingDelete(false)
-    // The four fields are read at this render, never depended on — see above.
+    // The fields are read at this render, never depended on — see above.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status?.id])
 
@@ -105,8 +93,6 @@ export const StatusDetailPage = () => {
     setSaveError(undefined)
     try {
       await updateStatus.mutateAsync({
-        agentEnabled,
-        agentInstructions: agentInstructions.trim() || null,
         emoji: emoji.trim() || null,
         label: label.trim(),
         statusId: status.id,
@@ -155,8 +141,6 @@ export const StatusDetailPage = () => {
           </Pill>
           <p className="text-sm text-[color:var(--tx3)]">
             {status.schedules.length} schedule{status.schedules.length === 1 ? '' : 's'}
-            {' · '}
-            {status.rules.length} contact rule{status.rules.length === 1 ? '' : 's'}
           </p>
         </div>
       }
@@ -178,27 +162,6 @@ export const StatusDetailPage = () => {
                 />
               </FormField>
             </div>
-            <div className="flex items-center justify-between gap-4">
-              <div>
-                <div className="font-semibold text-[color:var(--tx)]">Enable response agent</div>
-                <div className="text-sm text-[color:var(--tx3)]">
-                  Use these instructions when someone contacts you during this status.
-                </div>
-              </div>
-              <Switch
-                checked={agentEnabled}
-                label="Enable response agent"
-                onChange={setAgentEnabled}
-              />
-            </div>
-            <FormField label="Agent instructions">
-              <Textarea
-                className="min-h-28"
-                onChange={(event) => setAgentInstructions(event.target.value)}
-                placeholder="Agent instructions"
-                value={agentInstructions}
-              />
-            </FormField>
             <FormError>{saveError}</FormError>
             <FormActions>
               <button className="admin-button admin-button-primary" type="submit">
@@ -213,19 +176,12 @@ export const StatusDetailPage = () => {
           deleteSchedule={deleteSchedule}
           selectedStatus={status}
         />
-
-        <StatusRuleForm
-          agents={agents}
-          channels={channels}
-          createRule={createRule}
-          deleteRule={deleteRule}
-          projects={projects}
-          selectedStatus={status}
-        />
       </div>
 
       <ConfirmDialog
-        body="This also removes its schedules and contact rules."
+        body={status.rules.length > 0
+          ? 'This also removes its schedules and the contact rules saved with it.'
+          : 'This also removes its schedules.'}
         confirmLabel="Delete"
         destructive
         onCancel={() => setConfirmingDelete(false)}
