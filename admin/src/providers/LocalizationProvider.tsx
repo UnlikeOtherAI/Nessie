@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, type PropsWithChildren } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type PropsWithChildren } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useUpdatePreferences } from '../facades/auth/hooks'
 import { DEFAULT_LANGUAGE, isLanguage, type Language } from '../i18n/languages'
@@ -27,6 +27,13 @@ export const LocalizationProvider = ({ children }: PropsWithChildren) => {
   const selectionRevision = useRef(0)
   const pendingLanguage = useRef<Language | null>(null)
   const pendingCommit = useRef<string | null>(null)
+  const pendingFailures = useRef(0)
+  const retryTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const [retryRevision, setRetryRevision] = useState(0)
+
+  useEffect(() => () => {
+    if (retryTimer.current) clearTimeout(retryTimer.current)
+  }, [])
 
   useEffect(() => {
     document.documentElement.lang = language
@@ -54,6 +61,8 @@ export const LocalizationProvider = ({ children }: PropsWithChildren) => {
     if (!staged) return
     const commitKey = `${me.user.id}:${staged}`
     if (pendingCommit.current === commitKey) return
+    if (retryTimer.current) clearTimeout(retryTimer.current)
+    retryTimer.current = null
     pendingCommit.current = commitKey
     pendingLanguage.current = staged
     storeLanguage(staged)
@@ -61,14 +70,25 @@ export const LocalizationProvider = ({ children }: PropsWithChildren) => {
 
     const finish = (): void => {
       if (readPendingLanguage() === staged) clearPendingLanguage()
-      pendingLanguage.current = null
+      if (pendingLanguage.current === staged) pendingLanguage.current = null
+      pendingFailures.current = 0
+    }
+    const retry = (): void => {
+      if (pendingCommit.current !== commitKey) return
+      pendingCommit.current = null
+      if (readPendingLanguage() !== staged || retryTimer.current) return
+      const delay = Math.min(30_000, 5_000 * 2 ** Math.min(pendingFailures.current++, 3))
+      retryTimer.current = setTimeout(() => {
+        retryTimer.current = null
+        setRetryRevision((revision) => revision + 1)
+      }, delay)
     }
     if (me.auth.providerType === 'uoa') {
-      void setUoaLocale(staged).then(finish).catch(() => undefined)
+      void setUoaLocale(staged).then(finish).catch(retry)
     } else {
-      updatePreferences({ language: staged }, { onSuccess: finish })
+      updatePreferences({ language: staged }, { onSuccess: finish, onError: retry })
     }
-  }, [activeI18n, me, setUoaLocale, updatePreferences])
+  }, [activeI18n, me, retryRevision, setUoaLocale, updatePreferences])
 
   const setLanguage = useCallback((next: Language) => {
     // Selecting the currently displayed language before sign-in is still an
