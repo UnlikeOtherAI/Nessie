@@ -21,7 +21,7 @@ final class ExecutorController: ObservableObject {
     private var startAfterRefresh = false
     /// Whether the person last asked for this connection on. A stop clears it,
     /// so a start already on its way ends as soon as its daemon exists.
-    private var wantsDaemon = false
+    var wantsDaemon = false
 
     init(isDevelopmentBuild: Bool, stateDirectory: String, refusal: ExecutorRefusal? = nil) {
         self.isDevelopmentBuild = isDevelopmentBuild

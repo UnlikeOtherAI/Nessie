@@ -77,6 +77,8 @@ final class ExecutorConsoleBridge: NSObject, WKScriptMessageHandlerWithReply {
             if let failure = controller.failure {
                 row["detail"] = failure.code == nil && !failure.detail.isEmpty
                     ? "Couldn’t connect: \(failure.detail)" : failure.explanation
+                // The way out the failure offers, as a button on the team's row.
+                if failure.remedy != .none, let title = failure.remedyTitle { row["remedy"] = title }
             }
             return row
         }]
@@ -106,11 +108,15 @@ final class ExecutorConsoleBridge: NSObject, WKScriptMessageHandlerWithReply {
         guard let running = args["running"] as? Bool else { throw ExecutorRefusal("Choose on or off.") }
         var stillStopping = false
         for controller in connections.controllers where controller.model.description != nil {
+            // The latest request wins over a start still under way: Off waits for
+            // that start to finish, and the start then stops what it produced.
+            controller.wantsDaemon = running
             if running {
                 controller.startDaemon()
-            } else if !(await controller.stopDaemonWithoutBlocking()) {
-                stillStopping = true
+                continue
             }
+            while controller.busy { try? await Task.sleep(nanoseconds: 50_000_000) }
+            if !(await controller.stopDaemonWithoutBlocking()) { stillStopping = true }
         }
         guard !stillStopping else {
             throw ExecutorRefusal("Some connections are still stopping. Try again in a moment.")
@@ -213,6 +219,12 @@ final class ExecutorConsoleBridge: NSObject, WKScriptMessageHandlerWithReply {
         case "executor_configure": return try await configure(args, controller: controller)
         case "executor_remove": return try await remove(controller)
         case "executor_open_nessie": try await openNessie(args, controller: controller)
+        case "executor_remedy":
+            guard let failure = controller.failure, failure.remedy != .none else {
+                throw ExecutorRefusal("This team has nothing to fix right now.")
+            }
+            controller.apply(failure.remedy)
+            return view()
         default: throw ExecutorRefusal("Unknown local executor action.")
         }
         return NSNull()

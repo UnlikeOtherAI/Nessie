@@ -8,7 +8,7 @@ import { chromium } from 'playwright-core'
 const root = join(dirname(fileURLToPath(import.meta.url)), '../../..')
 const ui = join(root, 'packages/executor-console')
 const output = join(root, '.artifacts/executor-console')
-const files = ['index.html', 'style.css', 'native.js', 'autosave.js', 'main.js', 'teams.js', 'pairing.js', 'permissions.js']
+const files = ['index.html', 'style.css', 'native.js', 'autosave.js', 'main.js', 'teams.js', 'team-drafts.js', 'pairing.js', 'permissions.js']
 await mkdir(output, { recursive: true })
 const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE
   ?? (process.platform === 'win32' ? 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe' : undefined)
@@ -32,6 +32,10 @@ try {
         if (command === 'executor_view') return { kind: 'reachable', executors: window.paired }
         if (command === 'executor_set_running') {
           for (const row of window.paired) row.daemonStatus = args.running ? 'running' : 'stopped'
+          return { kind: 'reachable', executors: window.paired }
+        }
+        if (command === 'executor_remedy') {
+          window.paired.find((row) => row.executorId === id).remedy = undefined
           return { kind: 'reachable', executors: window.paired }
         }
         if (command === 'executor_remove') {
@@ -169,12 +173,13 @@ try {
     await page.getByRole('tab', { name: 'Commands' }).click()
     assert.equal(await page.getByRole('button', { name: /^save/i }).count(), 0)
     assert.equal(await page.locator('#existing-coding-sessions').isChecked(), true)
-    // A save that fails puts the switch back, says so in the window, and offers Try again.
+    // A save that fails says so in the window, keeps showing what was asked, and offers Try again.
     await page.evaluate(() => { window.failConfigure = 'Nessie Executor could not write this change.' })
     await page.locator('#existing-coding-sessions').click()
     await page.getByRole('button', { name: 'Try again' }).waitFor()
-    assert.match(await status(), /weren’t saved: Nessie Executor could not write this change\. Your previous settings still apply\./)
-    assert.equal(await page.locator('#existing-coding-sessions').isChecked(), true)
+    assert.equal(await status(), 'Existing sessions for UnlikeOtherAI / Platform weren’t saved: '
+      + 'Nessie Executor could not write this change. Your previous settings still apply.')
+    assert.equal(await page.locator('#existing-coding-sessions').isChecked(), false)
     // An unrelated save that succeeds does not hide the failure.
     await page.getByRole('tab', { name: 'Settings' }).click()
     await page.locator('#autostart').check()
@@ -205,9 +210,11 @@ try {
     await page.waitForFunction(() => /isn’t connected/.test(document.getElementById('save-status').textContent))
     assert.equal(await status(), 'Settings saved, but UnlikeOtherAI / Platform isn’t connected: The connection did not come back.')
     assert.equal(await page.locator('#existing-coding-sessions').isChecked(), false)
+    // Try again here reconnects rather than saving again.
     await page.evaluate(() => { window.failAfterWrite = null })
     await page.getByRole('button', { name: 'Try again' }).click()
-    await page.waitForFunction(() => document.getElementById('save-status').textContent === 'Settings saved')
+    await page.waitForFunction(() => document.getElementById('save-status').textContent === 'UnlikeOtherAI / Platform is connected again.')
+    assert.deepEqual((await lastCall(page, 'executor_set_running')).args, { running: true })
     await page.evaluate(() => { window.dropConnection = false })
     // A newer edit replaces an older failure and its Try again, which can no longer overwrite it.
     await page.evaluate(() => { window.failConfigure = 'The rules could not be written.' })
@@ -248,10 +255,10 @@ try {
     await page.getByRole('button', { name: 'Add folder…' }).click()
     await page.waitForFunction(() => window.folders['team-1'].some((folder) => folder.name === 'notes'))
     await page.screenshot({ path: join(output, `${host}-folders.png`), fullPage: true })
-    for (const name of ['Nessie', 'Notes']) {
-      await page.getByRole('button', { name: `Stop sharing ${name} with UnlikeOtherAI / Research` }).click()
-      await page.waitForFunction((folder) => !window.folders['team-1'].some((entry) => entry.path.endsWith(folder)), name)
-    }
+    // Two removals in a row both stick: each save sends the whole draft.
+    await page.getByRole('button', { name: 'Stop sharing Nessie with UnlikeOtherAI / Research' }).click()
+    await page.getByRole('button', { name: 'Stop sharing Notes with UnlikeOtherAI / Research' }).click()
+    await page.waitForFunction(() => window.folders['team-1'].length === 1 && window.folders['team-1'][0].name === 'shared')
     assert.equal(await page.getByRole('button', { name: 'Stop sharing Shared with UnlikeOtherAI / Research' }).isDisabled(), true)
     await page.getByText('Keep at least one folder.').waitFor()
     await page.getByRole('tab', { name: 'Settings' }).click()
@@ -268,6 +275,14 @@ try {
     await page.locator('#running-switch').click()
     await page.waitForFunction(() => document.getElementById('running').checked && !document.getElementById('running').disabled)
     assert.notEqual(await status(), 'Team connections are off until Nessie Executor next opens.')
+    // A failure's way out is a button on the team's row (macOS reports one).
+    await page.getByRole('tab', { name: 'Teams' }).click()
+    await page.evaluate(() => Object.assign(window.paired[0], {
+      detail: 'Another copy of this executor connected to Nessie after this one did.', remedy: 'Restart the executor',
+    }))
+    await page.getByRole('button', { name: 'Restart the executor for UnlikeOtherAI / Platform' }).click()
+    await page.waitForFunction(() => window.calls.some((call) => call.command === 'executor_remedy'))
+    await page.evaluate(() => { window.paired[0].detail = undefined })
     await page.evaluate(() => { window.paired[1].daemonStatus = 'running elsewhere' })
     await page.getByText('1 running in another app').waitFor()
     await page.evaluate(() => { window.paired[1].daemonStatus = 'running' })

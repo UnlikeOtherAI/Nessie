@@ -54,24 +54,12 @@ const setSaveProblem = (group, problem) => {
   if (problem) saveProblems.set(group, problem)
   renderSaveStatus()
 }
-/** A removed team's problems go with it: nothing is left to retry them against. */
+/** A removed team's problems and unsaved draft go with it: nothing is left to save them to. */
 const forgetTeamProblems = (executorId) => {
   for (const group of [...saveProblems.keys()]) if (group.startsWith(`${executorId}:`)) saveProblems.delete(group)
+  drafts.delete(executorId)
   renderSaveStatus()
 }
-
-/**
- * Every edit to a team's section gets the next revision. Only the latest
- * revision's outcome may set or clear that section's problem, so an older
- * save finishing late, or an old Try again, can never undo a newer edit.
- */
-const revisions = new Map()
-const nextRevision = (group) => {
-  const revision = (revisions.get(group) ?? 0) + 1
-  revisions.set(group, revision)
-  return revision
-}
-const isLatest = (group, revision) => revisions.get(group) === revision
 
 // The latest save that succeeded since the queue was last idle; it is
 // reported once, in the footer and as a notification, when everything is done.

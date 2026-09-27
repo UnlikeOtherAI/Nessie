@@ -56,12 +56,23 @@ const renderConnections = () => keepFocus(byId('executors-list'), () => {
       reason.textContent = connection.detail
       name.append(reason)
     }
+    // A failure that has a way out offers it here (macOS).
+    if (connection.remedy) {
+      const fix = document.createElement('button')
+      fix.textContent = connection.remedy
+      fix.setAttribute('aria-label', `${connection.remedy} for ${label}`)
+      fix.dataset.key = `${connection.executorId}:remedy`
+      fix.onclick = () => attempt(async () => {
+        applyView(await invoke('executor_remedy', { executorId: connection.executorId }))
+      })
+      row.append(name, fix)
+    } else row.append(name)
     const remove = document.createElement('button')
     remove.textContent = 'Remove'
     remove.setAttribute('aria-label', `Remove ${label} from this computer`)
     remove.dataset.key = connection.executorId
     remove.onclick = () => openRemove(connection.executorId)
-    row.append(name, remove)
+    row.append(remove)
     list.append(row)
   }
   if (!connections.some((connection) => connection.executorId === currentExecutorId)) {
@@ -112,7 +123,8 @@ const applySwitch = async (running) => {
   try {
     applyView(await invoke('executor_set_running', { running }))
     if (running) {
-      if (saveNote.startsWith('Team connections are off')) setSaveNote('')
+      // Whatever the footer said about the connections being off no longer holds.
+      if (!saveNote.startsWith('Saving')) setSaveNote('')
       return
     }
     const elsewhere = connections.filter((connection) => connection.daemonStatus === 'running elsewhere')

@@ -12,8 +12,8 @@ const renderChannel = (value) => {
 const renderFolders = (value) => keepFocus(byId('reach-folders'), () => {
   const folders = byId('reach-folders')
   folders.replaceChildren()
-  const last = value.reach.folders.length === 1
-  for (const folder of value.reach.folders) {
+  const shown = shownFolders(value)
+  for (const folder of shown) {
     const row = document.createElement('div')
     row.className = 'folder-row'
     const name = document.createElement('div')
@@ -24,17 +24,19 @@ const renderFolders = (value) => keepFocus(byId('reach-folders'), () => {
     name.append(path)
     const remove = document.createElement('button')
     remove.textContent = 'Remove'
-    remove.disabled = last
+    remove.disabled = shown.length === 1
     remove.dataset.key = folder.name
     remove.setAttribute('aria-label', `Stop sharing ${folderLabel(folder.path)} with ${teamLabel(value.executorId)}`)
-    remove.onclick = () => saveNow('folders', 'Folders', (base) => (
-      base.reach.folders.some((entry) => entry.name === folder.name)
-        ? { workspaceFolders: base.reach.folders.filter((entry) => entry.name !== folder.name) } : null
-    ))
+    remove.onclick = () => editTeam('Folders', (draft) => {
+      if (!draft.workspaceFolders.some((entry) => entry.name === folder.name)) return false
+      draft.workspaceFolders = draft.workspaceFolders.filter((entry) => entry.name !== folder.name)
+      queueMicrotask(() => renderFolders(description))
+      return true
+    }, true)
     row.append(name, remove)
     folders.append(row)
   }
-  byId('last-folder').hidden = !last
+  byId('last-folder').hidden = shown.length !== 1
 }, () => byId('add-folder'))
 
 const renderAllowlistState = () => {
@@ -64,146 +66,40 @@ const renderPermissions = (value, { fields }) => {
   renderCommandFields(value.commandPolicy)
 }
 
-/** Command rules that were refused stay in the fields when the person comes back to that team. */
+/** Coming back to a team shows what was asked of it and not yet saved. */
 const restoreDrafts = (executorId) => {
-  const draft = saveProblems.get(`${executorId}:commands`)?.input?.commandPolicy
-  if (draft) renderCommandFields(draft)
-}
-
-const sameRules = (left, right) => {
-  const normal = (rules) => JSON.stringify(rules.map((rule) => rule.replace(/\s+/g, ' ').trim()).sort())
-  return normal(left) === normal(right)
-}
-/** Whether the settings Nessie Executor now reports include this change. */
-const applied = (input, saved) => {
-  if (input.commandPolicy) {
-    return saved.commandPolicy.mode === input.commandPolicy.mode
-      && sameRules(saved.commandPolicy.allowlist, input.commandPolicy.allowlist)
-      && sameRules(saved.commandPolicy.denylist, input.commandPolicy.denylist)
+  const draft = drafts.get(executorId)
+  if (draft) {
+    byId('existing-coding-sessions').checked = draft.existingCodingSessionsEnabled
+    renderCommandFields(draft.commandPolicy)
   }
-  if (input.existingCodingSessionsEnabled !== undefined) {
-    return (saved.existingCodingSessionsEnabled !== false) === input.existingCodingSessionsEnabled
-  }
-  return sameRules(saved.reach.folders.map((folder) => folder.name), input.workspaceFolders.map((folder) => folder.name))
-}
-
-const connectionRunning = (executorId) => ['running', 'starting'].includes(
-  connections.find((connection) => connection.executorId === executorId)?.daemonStatus,
-)
-
-/**
- * One save for one team. `changes` turns that team's current settings into
- * the change — captured when the person made it, never read from the page
- * later — so a retry sends exactly what was attempted, for the team it was
- * attempted for; it answers null when the change is already in place.
- * Folders and operations are restated as the team reports them, so a change
- * in one section never narrows another. A save superseded by a newer edit to
- * the same section is skipped, and a late outcome is ignored.
- */
-const saveSection = (group, revision, executorId, section, changes) => async () => {
-  if (!isLatest(group, revision)) return
-  const label = teamLabel(executorId)
-  const wasRunning = connectionRunning(executorId)
-  const retry = () => startSave(group, executorId, section, changes, true)
-  let input
-  setSaveNote(`Saving and reconnecting ${label}…`)
-  try {
-    const base = description?.executorId === executorId ? description : await invoke('executor_describe', { executorId })
-    input = changes(base)
-    const next = input && await invoke('executor_configure', {
-      executorId,
-      configurationInput: { operationKeys: base.policy.operations, workspaceFolders: base.reach.folders, ...input },
-    })
-    if (!isLatest(group, revision)) return
-    if (next && executorId === currentExecutorId) {
-      description = next
-      renderPermissions(next, { fields: false })
-      // A switch shows what is saved (after a retry it had been put back).
-      if (input.existingCodingSessionsEnabled !== undefined) {
-        byId('existing-coding-sessions').checked = next.existingCodingSessionsEnabled !== false
-      }
-    }
-    setSaveProblem(group, null)
-    savedSinceIdle = `${section} for ${label}`
-  } catch (error) {
-    if (!isLatest(group, revision)) return
-    await reportSaveFailure({ group, executorId, section, input, retry, wasRunning, reason: error?.message ?? String(error) })
-  }
-}
-
-/**
- * A save can fail before anything was written or after it — while reading
- * the result back or reconnecting. The team's settings and connection are
- * read again so the footer says which, and the page shows what is in force.
- */
-const reportSaveFailure = async ({ group, executorId, section, input, retry, wasRunning, reason }) => {
-  const label = teamLabel(executorId)
-  let saved
-  try { saved = await invoke('executor_describe', { executorId }) } catch {
-    setSaveProblem(group, { input, retry, message: `Couldn’t confirm which settings are active for ${label}. ${reason}` })
-    return
-  }
-  if (executorId === currentExecutorId) {
-    description = saved
-    renderPermissions(saved, { fields: false })
-    byId('existing-coding-sessions').checked = saved.existingCodingSessionsEnabled !== false
-  }
-  if (!input || !applied(input, saved)) {
-    setSaveProblem(group, { input, retry, message: `${section} for ${label} weren’t saved: ${reason} Your previous settings still apply.` })
-    return
-  }
-  await refresh().catch(() => undefined)
-  if (!wasRunning || connectionRunning(executorId)) {
-    // Written and connected as before: only reading the answer back failed.
-    setSaveProblem(group, null)
-    savedSinceIdle = `${section} for ${label}`
-    return
-  }
-  setSaveProblem(group, { retry, message: `Settings saved, but ${label} isn’t connected: ${reason}` })
-}
-
-/** A new edit supersedes the section's older problem and its Try again. */
-const startSave = (group, executorId, section, changes, immediately) => {
-  const revision = nextRevision(group)
-  setSaveProblem(group, null)
-  setSaveNote('Saving…')
-  const run = saveSection(group, revision, executorId, section, changes)
-  if (immediately) return autosave.now(group, run)
-  autosave.schedule(group, run)
-  return undefined
-}
-
-const saveNow = (key, section, changes) => {
-  if (!currentExecutorId) return reportError('Add a team first.')
-  return startSave(`${currentExecutorId}:${key}`, currentExecutorId, section, changes, true)
+  const incomplete = saveProblems.get(incompleteGroup(executorId))?.commandPolicy
+  if (incomplete) renderCommandFields(incomplete)
 }
 
 /**
  * The command rules as they stand now. Only listed commands with an empty
  * list would refuse everything, so that choice waits, visibly, until the list
- * has its first command.
+ * has its first command; the rules already saved stay in force meanwhile.
  */
-const saveCommands = (immediately) => {
+const editCommands = (immediately) => {
   renderAllowlistState()
   if (!currentExecutorId) return
-  const group = `${currentExecutorId}:commands`
   const commandPolicy = {
     mode: byId('command-mode').value, allowlist: lines('command-allowlist'), denylist: lines('command-denylist'),
   }
-  if (commandPolicy.mode === 'allowlist' && !commandPolicy.allowlist.length) {
-    nextRevision(group)
-    autosave.cancel(group)
-    setSaveProblem(group, { input: { commandPolicy }, message: 'Command changes not saved. Add at least one allowed command.' })
-    return
-  }
-  startSave(group, currentExecutorId, 'Commands', () => ({ commandPolicy }), immediately)
+  const incomplete = commandPolicy.mode === 'allowlist' && !commandPolicy.allowlist.length
+  setSaveProblem(incompleteGroup(currentExecutorId), incomplete
+    ? { commandPolicy, message: 'Command changes not saved. Add at least one allowed command.' } : null)
+  if (incomplete) return
+  editTeam('Commands', (draft) => { draft.commandPolicy = commandPolicy }, immediately)
 }
 
 // A new folder is named after its directory, the way the runtime names one.
-const folderName = (path, base) => {
+const folderName = (path, folders) => {
   const stem = folderLabel(path).toLowerCase().replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '').slice(0, 40).replace(/-+$/, '') || 'folder'
-  const taken = new Set(base.reach.folders.map((folder) => folder.name))
+  const taken = new Set(folders.map((folder) => folder.name))
   let name = stem
   for (let index = 2; taken.has(name); index += 1) name = `${stem.slice(0, 36)}-${index}`
   return name
@@ -212,19 +108,21 @@ const folderName = (path, base) => {
 byId('add-folder').onclick = () => attempt(async () => {
   const path = await invoke('executor_choose_folder')
   // Native and runtime validation own path, overlap and name rules.
-  if (path) await saveNow('folders', 'Folders', (base) => (
-    base.reach.folders.some((folder) => folder.path === path) ? null
-      : { workspaceFolders: [...base.reach.folders, { name: folderName(path, base), path }] }
-  ))
+  if (path) editTeam('Folders', (draft) => {
+    if (draft.workspaceFolders.some((folder) => folder.path === path)) return false
+    draft.workspaceFolders = [...draft.workspaceFolders, { name: folderName(path, draft.workspaceFolders), path }]
+    queueMicrotask(() => renderFolders(description))
+    return true
+  }, true)
 })
-byId('command-mode').onchange = () => saveCommands(true)
+byId('command-mode').onchange = () => editCommands(true)
 for (const id of ['command-allowlist', 'command-denylist']) {
-  byId(id).oninput = () => saveCommands(false)
+  byId(id).oninput = () => editCommands(false)
   byId(id).onblur = () => autosave.flush()
 }
 byId('existing-coding-sessions').onchange = () => {
-  const existingCodingSessionsEnabled = byId('existing-coding-sessions').checked
-  saveNow('sessions', 'Existing sessions', () => ({ existingCodingSessionsEnabled }))
+  const enabled = byId('existing-coding-sessions').checked
+  editTeam('Existing sessions', (draft) => { draft.existingCodingSessionsEnabled = enabled }, true)
 }
 
 byId('open-claude-channel').onclick = () => { clearErrors(); byId('claude-dialog').showModal() }
