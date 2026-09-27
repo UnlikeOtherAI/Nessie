@@ -84,7 +84,7 @@ const ResolvedConversationCard = ({ threadId }: { threadId: string }) => {
           color: 'var(--text-muted)',
         }}
       >
-        {notVisible ? t('card.hidden') : t('card.loadFailed')}
+        {notVisible ? t('card.hidden', { ns: 'agentConversations' }) : t('card.loadFailed', { ns: 'agentConversations' })}
       </div>
     )
   }
@@ -127,7 +127,7 @@ const ResolvedConversationCard = ({ threadId }: { threadId: string }) => {
           {age ? <span>{age}</span> : null}
           <UnreadBadge value={record.unreadCount} />
           <span className="ml-auto flex-shrink-0 font-semibold text-[color:var(--accent)]">
-            {t('card.open')}
+            {t('card.open', { ns: 'agentConversations' })}
           </span>
         </span>
       </Link>

@@ -310,7 +310,7 @@ export const ThreadReplyPanel = ({
               <div ref={threadScroll.contentRef}>
                 {rootDeleted ? (
                   <div className="mx-4 mt-3 rounded-lg border border-dashed border-[color:var(--sep)] px-3 py-2 text-xs text-[color:var(--tx3)]">
-                    The root message was deleted. Replies are turned off.
+                    {t('thread.deletedRoot')}
                   </div>
                 ) : null}
                 <ChannelMessageFeed

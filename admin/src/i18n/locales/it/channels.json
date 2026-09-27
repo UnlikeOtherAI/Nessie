@@ -45,7 +45,8 @@
     "dropFiles": "Trascina qui i file per rispondere",
     "loadError": "Impossibile caricare questo thread. Potrebbe essere stato rimosso.",
     "deletedReply": "Non puoi rispondere a un messaggio eliminato.",
-    "alsoSendTo": "Invia anche a {{channel}}"
+    "alsoSendTo": "Invia anche a {{channel}}",
+    "deletedRoot": "Il messaggio principale è stato eliminato. Le risposte sono disattivate."
   },
   "createChannel": {
     "error": "Impossibile creare il canale.",
@@ -125,7 +126,10 @@
     "reply": "Rispondi nel thread",
     "edit": "Modifica messaggio",
     "delete": "Elimina messaggio",
-    "editMarkdown": "Modifica il Markdown del messaggio"
+    "editMarkdown": "Modifica il Markdown del messaggio",
+    "save": "Salva",
+    "cancel": "Annulla",
+    "fromThread": "da un thread"
   },
   "messageFeed": {
     "deleted": "Il messaggio è stato eliminato",
@@ -147,7 +151,9 @@
     "thinking": "sta pensando",
     "running": "in esecuzione",
     "namedThinking": "{{name}} sta pensando…",
-    "thinkingPlaceholder": "… sta pensando …"
+    "thinkingPlaceholder": "… sta pensando …",
+    "messageFrom": "Messaggio di {{name}}",
+    "openAuthor": "Apri {{name}}"
   },
   "header": {
     "personalAssistant": "Assistente personale",
@@ -319,7 +325,8 @@
     "instructions": "Istruzioni",
     "noSystemPrompt": "Non è ancora stato configurato un prompt di sistema per questo agente.",
     "tools": "Strumenti",
-    "toolsDescription": "Tutto ciò a cui {{name}} può accedere durante un’esecuzione."
+    "toolsDescription": "Tutto ciò a cui {{name}} può accedere durante un’esecuzione.",
+    "open": "Apri agente"
   },
   "userInfo": {
     "conversationUnavailable": "Conversazione non disponibile",
@@ -376,7 +383,8 @@
       "conversations": "Chat",
       "browser": "Browser",
       "browsingNow": "Sta navigando",
-      "conversationRunning": "È in corso un’altra conversazione"
+      "conversationRunning": "È in corso un’altra conversazione",
+      "crowdedReason": "Non c’è spazio accanto a questa conversazione. Chiudi il thread o la dashboard, oppure allarga la finestra."
     },
     "automation": {
       "startFailed": "Impossibile avviare l’esecuzione",
@@ -750,9 +758,86 @@
       "charsCount_few": "{{count}} caratteri",
       "charsCount_many": "{{count}} caratteri",
       "showAllTurns": "Mostra tutti i {{count}} turni",
-      "charsCount": "{{count}} caratteri"
+      "charsCount": "{{count}} caratteri",
+      "fullTranscript": "Trascrizione completa"
     },
     "shareThisReply": "Condividi questa risposta",
-    "alwaysAllowHere": "Consenti sempre qui"
+    "alwaysAllowHere": "Consenti sempre qui",
+    "mentionInvite": {
+      "title_one": "Invitare {{names}} in #{{channel}}?",
+      "title_other": "Invitare queste persone in #{{channel}}?",
+      "body_one": "{{names}} non è in #{{channel}} e non può vederlo. L’invito aggiungerà la persona al canale e alla cronologia.",
+      "body_other": "{{names}} non sono in #{{channel}} e non possono vederlo. L’invito le aggiungerà al canale e alla cronologia.",
+      "withoutInvite": "Se invii senza invitarle, non riceveranno una notifica e non vedranno il messaggio.",
+      "refusal": "Non puoi aggiungere persone a questo canale. Chiedi a un membro di invitarle.",
+      "cancel": "Annulla",
+      "sendWithout": "Invia senza invitare"
+    }
+  },
+  "agentInfo": {
+    "close": "Chiudi",
+    "assistantPrivate": "Questo assistente è presente nel canale. Le sue impostazioni, i suoi strumenti e la sua attività restano privati al proprietario.",
+    "openActivity": "Apri attività",
+    "participantTitle": "{{name}} · partecipante",
+    "infoTitle": "Informazioni su {{name}}"
+  },
+  "commsConnect": {
+    "connected": "Connesso",
+    "opening": "Apertura…",
+    "connectedAccounts": "Account connessi",
+    "title": "Collega i tuoi account di comunicazione",
+    "description": "Collega un account per ricevere aiuto con i tuoi messaggi. Scegli esattamente cosa importare e puoi disconnetterlo in qualsiasi momento.",
+    "startError": "Impossibile avviare la connessione. Riprova.",
+    "connectSlack": "Collega Slack",
+    "connectGmail": "Collega Gmail",
+    "connectMicrosoft": "Collega Microsoft"
+  },
+  "emailConnect": {
+    "heading": "Account e-mail",
+    "sharedTitle": "Collega in sicurezza l’e-mail condivisa",
+    "personalTitle": "Collega l’e-mail in modo sicuro",
+    "description": "Inizia dall’indirizzo. Nessie individuerà il provider e userà il metodo di connessione più sicuro disponibile."
+  },
+  "externalAgent": {
+    "tryAsking": "Prova a chiedere"
+  },
+  "googleScope": {
+    "needed": "Autorizzazione necessaria",
+    "startError": "Impossibile avviare la richiesta di autorizzazione. Riprova.",
+    "opening": "Apertura…",
+    "grant": "Concedi"
+  },
+  "workflowRun": {
+    "view": "Visualizza esecuzione",
+    "retry": "Riprova",
+    "retrying": "Nuovo tentativo…",
+    "retryTitle": "Impossibile ripetere l’esecuzione",
+    "retriedTitle": "Esecuzione ripetuta",
+    "retriedBody": "Il workflow riparte dall’inizio."
+  },
+  "replySummary": {
+    "replyCount_one": "{{count}} risposta",
+    "replyCount_other": "{{count}} risposte",
+    "replyCount_few": "{{count}} risposte",
+    "replyCount_many": "{{count}} risposte",
+    "lastReply": "Ultima risposta {{time}}",
+    "replyCount": "{{count}} risposte"
+  },
+  "messageRef": {
+    "earlierMessage": "Messaggio precedente",
+    "goToEarlierMessage": "Vai al messaggio precedente",
+    "goToEarlierMessageFrom": "Vai al messaggio precedente di {{name}}"
+  },
+  "sidePanel": {
+    "close": "Chiudi {{panel}}",
+    "resize": "Ridimensiona {{panel}}"
+  },
+  "reactions": {
+    "addEmoji": "Aggiungi la reazione {{emoji}}",
+    "removeEmoji": "Rimuovi la reazione {{emoji}}",
+    "reactedWith": "ha reagito con {{emoji}}",
+    "popoverLabel": "{{names}} hanno reagito con {{emoji}}",
+    "someone": "Qualcuno",
+    "withOthers": "{{names}} e altri {{countLabel}}"
   }
 }

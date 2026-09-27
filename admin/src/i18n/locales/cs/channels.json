@@ -45,7 +45,8 @@
     "dropFiles": "Přetáhněte soubory pro odpověď",
     "loadError": "Vlákno se nepodařilo načíst. Mohlo být odstraněno.",
     "deletedReply": "Na odstraněnou zprávu nelze odpovědět.",
-    "alsoSendTo": "Poslat také do kanálu {{channel}}"
+    "alsoSendTo": "Poslat také do kanálu {{channel}}",
+    "deletedRoot": "Kořenová zpráva byla smazána. Odpovědi jsou vypnuté."
   },
   "createChannel": {
     "error": "Kanál se nepodařilo vytvořit.",
@@ -125,7 +126,10 @@
     "reply": "Odpovědět ve vlákně",
     "edit": "Upravit zprávu",
     "delete": "Odstranit zprávu",
-    "editMarkdown": "Upravit formátování zprávy Markdown"
+    "editMarkdown": "Upravit formátování zprávy Markdown",
+    "save": "Uložit",
+    "cancel": "Zrušit",
+    "fromThread": "z vlákna"
   },
   "messageFeed": {
     "deleted": "Zpráva byla odstraněna",
@@ -147,7 +151,9 @@
     "thinking": "přemýšlí",
     "running": "pracuje",
     "namedThinking": "{{name}} přemýšlí…",
-    "thinkingPlaceholder": "… přemýšlí …"
+    "thinkingPlaceholder": "… přemýšlí …",
+    "messageFrom": "Zpráva od uživatele {{name}}",
+    "openAuthor": "Otevřít uživatele {{name}}"
   },
   "header": {
     "personalAssistant": "Osobní asistent",
@@ -319,7 +325,8 @@
     "instructions": "Pokyny",
     "noSystemPrompt": "Pro tohoto agenta zatím nejsou nakonfigurovány žádné systémové pokyny.",
     "tools": "Nástroje",
-    "toolsDescription": "Vše, k čemu má {{name}} při běhu přístup."
+    "toolsDescription": "Vše, k čemu má {{name}} při běhu přístup.",
+    "open": "Otevřít agenta"
   },
   "userInfo": {
     "conversationUnavailable": "Konverzace není dostupná",
@@ -376,7 +383,8 @@
       "conversations": "Chaty",
       "browser": "Prohlížeč",
       "browsingNow": "Právě prohlíží",
-      "conversationRunning": "Probíhá jiná konverzace"
+      "conversationRunning": "Probíhá jiná konverzace",
+      "crowdedReason": "Vedle této konverzace není místo. Zavřete vlákno nebo nástěnku, případně rozšiřte okno."
     },
     "automation": {
       "startFailed": "Spuštění se nezdařilo",
@@ -750,9 +758,86 @@
       "charsCount_few": "{{count}} znaky",
       "charsCount_many": "{{count}} znaků",
       "showAllTurns": "Zobrazit všech {{count}} tahy",
-      "charsCount": "{{count}} znaky"
+      "charsCount": "{{count}} znaky",
+      "fullTranscript": "Úplný přepis"
     },
     "shareThisReply": "Sdílet tuto odpověď",
-    "alwaysAllowHere": "Vždy povolit zde"
+    "alwaysAllowHere": "Vždy povolit zde",
+    "mentionInvite": {
+      "title_one": "Pozvat {{names}} do #{{channel}}?",
+      "title_other": "Pozvat tyto osoby do #{{channel}}?",
+      "body_one": "{{names}} není v kanálu #{{channel}} a nevidí ho. Pozváním získá přístup ke kanálu i jeho historii.",
+      "body_other": "{{names}} nejsou v kanálu #{{channel}} a nevidí ho. Pozváním získají přístup ke kanálu i jeho historii.",
+      "withoutInvite": "Pokud zprávu odešlete bez pozvání, příjemci nedostanou oznámení a zprávu neuvidí.",
+      "refusal": "Do tohoto kanálu nemůžete přidávat lidi. Požádejte některého člena o pozvání.",
+      "cancel": "Zrušit",
+      "sendWithout": "Odeslat bez pozvání"
+    }
+  },
+  "agentInfo": {
+    "close": "Zavřít",
+    "assistantPrivate": "Tento asistent je v tomto kanálu. Jeho nastavení, nástroje a aktivita zůstávají soukromé jeho vlastníkovi.",
+    "openActivity": "Otevřít aktivitu",
+    "participantTitle": "Účastník {{name}}",
+    "infoTitle": "Informace o {{name}}"
+  },
+  "commsConnect": {
+    "connected": "Připojeno",
+    "opening": "Otevírání…",
+    "connectedAccounts": "Připojené účty",
+    "title": "Připojte své komunikační účty",
+    "description": "Propojte účet, abych vám mohl pomáhat se zprávami. Sami určíte, co importovat, a účet můžete kdykoli odpojit.",
+    "startError": "Připojení se nepodařilo spustit. Zkuste to znovu.",
+    "connectSlack": "Připojit Slack",
+    "connectGmail": "Připojit Gmail",
+    "connectMicrosoft": "Připojit Microsoft"
+  },
+  "emailConnect": {
+    "heading": "E-mailový účet",
+    "sharedTitle": "Bezpečně připojit sdílený e-mail",
+    "personalTitle": "Bezpečně připojit e-mail",
+    "description": "Začněte e-mailovou adresou. Nessie najde poskytovatele a použije nejbezpečnější dostupný způsob připojení."
+  },
+  "externalAgent": {
+    "tryAsking": "Zkuste se zeptat"
+  },
+  "googleScope": {
+    "needed": "Je potřeba oprávnění",
+    "startError": "Žádost o oprávnění se nepodařilo spustit. Zkuste to znovu.",
+    "opening": "Otevírání…",
+    "grant": "Udělit"
+  },
+  "workflowRun": {
+    "view": "Zobrazit běh",
+    "retry": "Zkusit znovu",
+    "retrying": "Opakování…",
+    "retryTitle": "Běh se nepodařilo spustit znovu",
+    "retriedTitle": "Běh byl spuštěn znovu",
+    "retriedBody": "Workflow začne znovu od začátku."
+  },
+  "replySummary": {
+    "replyCount_one": "{{count}} odpověď",
+    "replyCount_other": "{{count}} odpovědí",
+    "replyCount_few": "{{count}} odpovědi",
+    "replyCount_many": "{{count}} odpovědi",
+    "lastReply": "Poslední odpověď {{time}}",
+    "replyCount": "{{count}} odpovědí"
+  },
+  "messageRef": {
+    "earlierMessage": "Předchozí zpráva",
+    "goToEarlierMessage": "Přejít na předchozí zprávu",
+    "goToEarlierMessageFrom": "Přejít na předchozí zprávu od {{name}}"
+  },
+  "sidePanel": {
+    "close": "Zavřít: {{panel}}",
+    "resize": "Změnit velikost: {{panel}}"
+  },
+  "reactions": {
+    "addEmoji": "Přidat reakci {{emoji}}",
+    "removeEmoji": "Odebrat reakci {{emoji}}",
+    "reactedWith": "reagoval(a) pomocí {{emoji}}",
+    "popoverLabel": "{{names}} reagovali pomocí {{emoji}}",
+    "someone": "Někdo",
+    "withOthers": "{{names}} a {{countLabel}} další"
   }
 }
