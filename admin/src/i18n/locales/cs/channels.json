@@ -780,7 +780,8 @@
       "charsCount_many": "{{count}} znaků",
       "showAllTurns": "Zobrazit všech {{count}} tahy",
       "charsCount": "{{count}} znaky",
-      "fullTranscript": "Úplný přepis"
+      "fullTranscript": "Úplný přepis",
+      "callError": "Hovor se nepodařilo zahájit. Zkuste to znovu."
     },
     "shareThisReply": "Sdílet tuto odpověď",
     "alwaysAllowHere": "Vždy povolit zde",

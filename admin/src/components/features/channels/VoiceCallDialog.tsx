@@ -92,7 +92,7 @@ const VoiceCallDialog = ({
       <div className="grid gap-5">
         {state.error ? (
           <p className="text-sm" style={{ color: 'var(--danger-text)' }}>
-            {state.error}
+            {t('child.voice.callError')}
           </p>
         ) : null}
 

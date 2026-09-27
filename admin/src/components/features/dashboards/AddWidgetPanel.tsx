@@ -25,6 +25,7 @@ import { useDashboardSources, type DashboardSourceRecord } from '../../../facade
 import { ChoiceGroup } from '../../shared/ChoiceGroup'
 import { SidePanel } from '../../shared/SidePanel'
 import { DASHBOARD_METRIC_ICON_LABEL_KEYS } from './DashboardMetricIcon'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 
 const CATALOGUE: { kind: DashboardWidgetKind; questionKey: string; labelKey: string }[] = [
   { kind: 'stat', labelKey: 'numberCard', questionKey: 'question_number' },
@@ -162,9 +163,9 @@ export const AddWidgetPanel = ({
       onAdded()
       onClose()
     } catch (caught) {
-      // The API returns a 400 naming the field, so show it rather than a
-      // generic failure — the point of that error is that it is actionable.
-      setError(caught instanceof Error ? caught.message : t('couldNotAdd'))
+      // Server prose is not UI copy; the form mapper retains safe field-level
+      // validation while localizing the form-level fallback.
+      setError(formErrorMessage(caught, t('couldNotAdd')))
     } finally {
       setSaving(false)
     }

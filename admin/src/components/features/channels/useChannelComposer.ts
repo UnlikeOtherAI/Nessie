@@ -302,7 +302,7 @@ export const useChannelComposer = ({
         try {
           if (!(await clearToSend(text, agentMentions))) return
         } catch (error) {
-          setSendError(error instanceof Error ? error.message : t('child.sendError'))
+          setSendError(formErrorMessage(error, t('child.sendError')))
           return
         }
       }

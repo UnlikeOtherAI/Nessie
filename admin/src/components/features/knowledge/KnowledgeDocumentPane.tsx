@@ -138,7 +138,7 @@ export const KnowledgeDocumentPane = ({
             fileVersionUpload.mutate(
               { file, onProgress: setVersionProgress },
               {
-                onError: (error) => setVersionError((error as Error).message),
+                onError: () => setVersionError(t('versionUploadFailed')),
                 onSuccess: () => setVersionDialogOpen(false),
                 onSettled: () => setVersionProgress(null),
               },

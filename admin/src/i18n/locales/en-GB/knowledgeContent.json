@@ -194,5 +194,6 @@
   "project": "Project",
   "backToFolder": "Back to folder",
   "backToParentPage": "Back to parent page",
-  "backToSpace": "Back to space"
+  "backToSpace": "Back to space",
+  "versionUploadFailed": "The version could not be uploaded. Please try again."
 }

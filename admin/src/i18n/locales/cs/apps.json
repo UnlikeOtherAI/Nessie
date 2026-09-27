@@ -269,9 +269,10 @@
     "observedConsequence": "Agenti, kteří zde nejsou uvedeni, tuto aplikaci neuvidí ani nebudou moci volat. Odebrání přístupu se projeví ihned; spuštěný agent dokončí aktuální krok.",
     "openConsequence": "Agent bez povolení může stále volat funkce, které oprávnění nevyžadují, ale z této aplikace nic jiného. {{timing}}",
     "deniedConsequence": "Agent bez povolení tuto aplikaci vůbec neuvidí ani nebude moci volat. {{timing}}",
-    "partialWrite": "Změnilo se jen {{landed}} z {{total}} funkcí — {{reason}}",
+    "partialWrite": "Změnilo se pouze {{landed}} z {{total}} funkcí. Zkuste to znovu.",
     "agentsCanUse_one": "{{count}} agent může používat tuto aplikaci",
-    "agentsCanUse_other": "{{count}} agenti mohou používat tuto aplikaci"
+    "agentsCanUse_other": "{{count}} agenti mohou používat tuto aplikaci",
+    "writeFailed": "Přístup tohoto agenta k aplikaci se nepodařilo změnit. Zkuste to znovu."
   },
   "connectFlow": {
     "checkingServer": "Kontroluje se server…",

@@ -269,9 +269,10 @@
     "observedConsequence": "Gli agenti non elencati qui non possono vedere né chiamare questa app. La revoca è immediata; un agente in esecuzione completa il passaggio corrente.",
     "openConsequence": "Un agente non autorizzato può comunque chiamare le funzionalità che non richiedono permessi, ma nient’altro di questa app. {{timing}}",
     "deniedConsequence": "Un agente non autorizzato non può vedere né chiamare questa app. {{timing}}",
-    "partialWrite": "Sono cambiate solo {{landed}} funzionalità su {{total}} — {{reason}}",
+    "partialWrite": "Sono state modificate solo {{landed}} funzionalità su {{total}}. Riprova.",
     "agentsCanUse_one": "{{count}} agente può usare questa app",
-    "agentsCanUse_other": "{{count}} agenti possono usare questa app"
+    "agentsCanUse_other": "{{count}} agenti possono usare questa app",
+    "writeFailed": "Impossibile modificare l’accesso di questo agente all’app. Riprova."
   },
   "connectFlow": {
     "checkingServer": "Verifica del server…",

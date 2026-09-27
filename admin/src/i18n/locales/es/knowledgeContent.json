@@ -194,5 +194,6 @@
   "project": "Proyecto",
   "backToFolder": "Volver a la carpeta",
   "backToParentPage": "Volver a la página superior",
-  "backToSpace": "Volver al espacio"
+  "backToSpace": "Volver al espacio",
+  "versionUploadFailed": "No se pudo subir la versión. Inténtalo de nuevo."
 }

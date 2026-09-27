@@ -319,12 +319,12 @@ export const useUploadQueue = ({ driver, onNotice }: UseUploadQueueInput): Uploa
         setEntries((prev) => prev.map((row) => (
           row.id === entry.id ? { ...row, targetParentPageId: parentPageId } : row
         )))
-      } catch (error) {
+      } catch {
         running.current.delete(entry.id)
         patch(entry.id, {
           code: 'REFUSED',
           kind: 'failed',
-          message: error instanceof Error ? error.message : finderText('folderCreateFailed', 'Folder could not be created'),
+          message: finderText('folderCreateFailed', 'Folder could not be created'),
         })
         return
       }
