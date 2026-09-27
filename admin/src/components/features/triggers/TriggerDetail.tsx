@@ -2,6 +2,7 @@ import { useTriggerHistory } from '../../../facades/triggers/hooks'
 import { useTranslation } from 'react-i18next'
 import type { AgentTriggerRecord } from '../../../lib/api-client'
 import { getBaseUrl } from '../../../lib/api-client'
+import { deliverySourceWords, deliveryStatusSentence, runStatusSentence } from '../../../lib/status-sentences'
 import { CopyField } from '../../shared/CopyField'
 import { EmptyState } from '../../shared/EmptyState'
 import { KeyValueList } from '../../shared/KeyValueList'
@@ -64,7 +65,10 @@ export const TriggerDetail = ({ registry, trigger }: TriggerDetailProps) => {
   const acts = trigger.type === 'ticket_changed' || trigger.type === 'document_changed'
 
   return (
-    <div className="grid max-w-3xl gap-5">
+    // `grid-cols-1` is a `minmax(0, 1fr)` column: an auto column grows to the
+    // widest unbroken value (a webhook address), which pushed the page past a
+    // phone's edge.
+    <div className="grid max-w-3xl grid-cols-1 gap-5">
       {trigger.description ? (
         <p className="text-sm leading-6 text-[color:var(--tx2)]">{trigger.description}</p>
       ) : null}
@@ -104,9 +108,9 @@ export const TriggerDetail = ({ registry, trigger }: TriggerDetailProps) => {
         <section>
           <SectionLabel>{t('facts.webhookEndpoint')}</SectionLabel>
           <p className="mt-1 text-xs text-[color:var(--tx3)]">
-            {t('facts.webhookInstructions')}
+            {t('facts.webhookDescription')}
           </p>
-          <div className="mt-3 grid gap-3 rounded-xl border border-[color:var(--sep)] bg-[color:var(--panel)] p-3">
+          <div className="mt-3 grid grid-cols-1 gap-3 rounded-xl border border-[color:var(--sep)] bg-[color:var(--panel)] p-3">
             <CopyField label={t('facts.endpoint')} value={`${webhookBaseUrl}/api/triggers/webhook`} />
             {trigger.webhookApiKey ? (
               <CopyField label={t('facts.apiKey')} value={trigger.webhookApiKey} />
@@ -142,18 +146,17 @@ export const TriggerDetail = ({ registry, trigger }: TriggerDetailProps) => {
                     />
                   }
                   title={
-                    <span className="flex items-center gap-2">
-                      <span>{t(`delivery.status.${delivery.status}`, { defaultValue: delivery.status })}</span>
+                    <span className="flex flex-wrap items-center gap-2">
+                      <span>{deliveryStatusSentence(delivery.status).label}</span>
                       <span className="font-normal text-xs text-[color:var(--tx3)]">
-                        {delivery.source ? t(`delivery.source.${delivery.source}`, { defaultValue: delivery.source }) : t('delivery.manual')}
-                        {delivery.runId ? ` · ${t('delivery.run', { id: delivery.runId.slice(0, 8) })}` : ''}
+                        {deliverySourceWords(delivery.source)}
                       </span>
                       {/* The delivery reached a worker; whether the run then
                           succeeded is a different question, and the one the
                           owner is actually asking when a schedule looks broken. */}
                       {delivery.runStatus && delivery.runStatus !== 'completed' ? (
-                        <Pill radius="chip" size="sm" tone="danger" uppercase={false}>
-                          {t('delivery.runStatus', { status: t(`delivery.runStatuses.${delivery.runStatus}`, { defaultValue: delivery.runStatus }) })}
+                        <Pill radius="chip" size="sm" tone={runStatusSentence(delivery.runStatus).tone} uppercase={false}>
+                          {runStatusSentence(delivery.runStatus).label}
                         </Pill>
                       ) : null}
                     </span>
@@ -176,8 +179,11 @@ export const TriggerDetail = ({ registry, trigger }: TriggerDetailProps) => {
                   ) : null}
                   <details className="mt-2">
                     <summary className="cursor-pointer select-none text-[11px] font-semibold uppercase tracking-[0.16em] text-[color:var(--tx3)] hover:text-[color:var(--tx2)]">
-                      {t('facts.payload')}
+                      {t('delivery.technicalDetails')}
                     </summary>
+                    {delivery.runId ? (
+                      <p className="mt-1 font-mono text-xs text-[color:var(--tx3)]">{t('delivery.run', { id: delivery.runId })}</p>
+                    ) : null}
                     <pre className="mt-1 max-h-48 overflow-auto whitespace-pre-wrap break-words font-mono text-xs leading-5 text-[color:var(--tx2)]">
                       {formatTriggerDeliveryPayload(delivery.payload)}
                     </pre>

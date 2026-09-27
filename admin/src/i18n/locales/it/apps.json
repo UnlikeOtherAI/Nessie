@@ -152,7 +152,9 @@
     "connectedOn": "Connesso il {{date}}",
     "noProjectsYet": "Nessun progetto per ora.",
     "emptyCapabilityList": "Non c'è ancora nulla da mostrare. Dopo aver collegato l'app, qui vedrai tutto ciò che può fare.",
-    "providerLine": "di {{vendor}} · {{category}}"
+    "providerLine": "di {{vendor}} · {{category}}",
+    "removeAllAccounts": "Rimuovi tutti gli account",
+    "connectedAgo": "Connessa {{time}}"
   },
   "connect": {
     "reviewTitle": "Verifica connessione a {{name}}",
@@ -205,7 +207,21 @@
     "keyRequired": "Serve una chiave API per completare la connessione a {{name}}.",
     "scopeNamedProject": "Connessione separata per {{scope}}. Dopo aver concesso l’accesso, solo gli agenti che lavorano in questo progetto possono usarla.",
     "scopeNamedChannel": "Connessione separata per {{scope}}. Dopo aver concesso l’accesso, solo gli agenti che lavorano in questo canale possono usarla.",
-    "done": "Fatto"
+    "done": "Fatto",
+    "deepWaterProduct": "DeepWater non si connette account per account: un proprietario del team lo attiva per tutto il team con i controlli in cima a questa pagina.",
+    "forYouDescription": "Solo le tue conversazioni. Qualsiasi agente con cui parli può usarlo per te, ma nessun altro.",
+    "forYou": "Per te",
+    "connectForYou": "Connetti per te",
+    "projectChannelDescription": "Connessione separata per un progetto o canale. Gli agenti che ci lavorano possono usarla quando qualcuno concede loro l’accesso in Agenti con accesso.",
+    "projectOrChannel": "Per un progetto o canale",
+    "connectProjectOrChannel": "Connetti per un progetto o canale",
+    "projectBoardDescription": "Mantieni aggiornato il tabellone del progetto con questo servizio e consenti agli agenti di usarlo.",
+    "projectBoard": "Per un tabellone di progetto",
+    "company": "Per l’azienda",
+    "companyDescription": "Un amministratore dell’organizzazione connette un servizio una volta per tutti.",
+    "companyConnectionsPrefix": "Le connessioni aziendali si trovano in",
+    "companyConnections": "Connessioni aziendali",
+    "askCompanyAdmin": "Chiedi a un amministratore se serve a tutta l’azienda."
   },
   "custom": {
     "enterAddress": "Inserisci l’indirizzo dell’app.",
@@ -305,6 +321,88 @@
     "stillConnected_other": "{{count}} app ancora collegate",
     "stillConnected": "{{count}} app ancora collegate",
     "stillConnected_few": "{{count}} app ancora collegate",
-    "stillConnected_many": "{{count}} app ancora collegate"
+    "stillConnected_many": "{{count}} app ancora collegate",
+    "connectedDescription": "App connesse qui che i membri non possono più aggiungere. Gli account già connessi continuano a funzionare. Le app che nessuno ha connesso qui non sono mostrate.",
+    "connectedEmpty": "Nessuna delle app connesse qui è bloccata."
+  },
+  "page": {
+    "integrations": "Integrazioni",
+    "allApps": "Tutte le app",
+    "eyebrow": "Agenti"
+  },
+  "manage": {
+    "ownerOnly": "Solo un proprietario dell’organizzazione può esaminare le nuove funzionalità.",
+    "checking": "Controllo delle nuove funzionalità…",
+    "checkFailed": "Impossibile controllare le nuove funzionalità.",
+    "nothingWaiting": "Non ci sono elementi in attesa di revisione.",
+    "reviewSaveFailed": "Impossibile salvare la revisione.",
+    "oneWaiting": "Una nuova funzionalità è in attesa. Nessuno può usarla finché non la approvi.",
+    "manyWaiting": "{{count}} nuove funzionalità sono in attesa. Nessuno può usarle finché non le approvi.",
+    "approveAll": "Approva tutte",
+    "keepOff": "Lasciale disattivate",
+    "reviewOneByOne": "Esamina una per una",
+    "lockChangeFailed": "Impossibile modificare il blocco.",
+    "lockedStatus": "Bloccata: i membri non possono connetterla. Gli account esistenti continuano a funzionare.",
+    "openStatus": "Aperta: chiunque può connetterla per sé.",
+    "unlock": "Sblocca",
+    "lock": "Blocca",
+    "productManaged": "Il prodotto la gestisce, quindi non può essere bloccata qui.",
+    "instanceManaged": "Questa app è condivisa da tutte le organizzazioni di Nessie; solo l’amministratore dell’istanza può bloccarla.",
+    "lockConfirmation": "I membri non potranno più connetterla. Gli account esistenti continueranno a funzionare finché qualcuno non li rimuove.",
+    "lockTitle": "Bloccare {{name}}?",
+    "reviewCapabilities": "Esamina le nuove funzionalità"
+  },
+  "integrations": {
+    "groups": {
+      "mail": "Posta e calendario",
+      "chat": "Chat",
+      "tickets": "Ticket e codice",
+      "browsers": "Browser",
+      "ai": "IA"
+    },
+    "items": {
+      "google-workspace": {
+        "name": "Google Workspace",
+        "description": "Gmail, Google Calendar e Meet, per te o per tutta l’azienda."
+      },
+      "microsoft-365": {
+        "name": "Microsoft 365",
+        "description": "Posta e calendario di Outlook."
+      },
+      "slack": {
+        "name": "Slack",
+        "description": "Messaggi e canali del tuo spazio di lavoro Slack."
+      },
+      "jira": {
+        "name": "Jira",
+        "description": "Issue Jira nelle tue bacheche di progetto."
+      },
+      "linear": {
+        "name": "Linear",
+        "description": "Issue Linear nelle tue bacheche di progetto."
+      },
+      "github": {
+        "name": "GitHub",
+        "description": "Issue e pull request di GitHub."
+      },
+      "trello": {
+        "name": "Trello",
+        "description": "Schede Trello nelle tue bacheche di progetto."
+      },
+      "cloud-browser": {
+        "name": "Browser cloud",
+        "description": "Un browser cloud che gli agenti possono usare per visitare i siti web."
+      },
+      "deep-water": {
+        "name": "Ricerca DeepWater",
+        "description": "Report di ricerca approfonditi dal servizio di ricerca di Nessie."
+      },
+      "local-ai": {
+        "name": "IA sul tuo computer",
+        "description": "Modelli IA che girano sul tuo computer e non ne escono mai."
+      }
+    },
+    "footerLead": "Cerchi qualcos’altro?",
+    "footerTail": "oppure aggiungine una con il suo indirizzo."
   }
 }

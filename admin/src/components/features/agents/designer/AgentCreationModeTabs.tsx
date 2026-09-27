@@ -10,28 +10,23 @@ type AgentCreationModeTabsProps = {
   value: CreationMode
 }
 
+/** New agent's two ways in, as the header's one strip. */
 export const AgentCreationModeTabs = ({
   onChange,
   value,
 }: AgentCreationModeTabsProps) => {
   const { t } = useTranslation('agents')
-  const modes: ReadonlyArray<TabBarItem<CreationMode>> = CREATION_MODE_VALUES.map((mode) => ({
-    label: t(`designer.mode.${mode}`),
-    title: t(`designer.mode.${mode}Title`),
-    value: mode,
-  }))
+  const items: ReadonlyArray<TabBarItem<CreationMode>> = [
+    { label: t('designer.mode.create'), title: t('designer.mode.createTitle'), value: 'create' },
+    { label: t('designer.mode.configure'), title: t('designer.mode.configureTitle'), value: 'configure' },
+  ]
   return (
-  <div className="flex-shrink-0 border-b border-[color:var(--sep)] px-[var(--page-gutter)] py-2.5">
-    <div className="mx-auto w-full max-w-md">
-      <TabBar
-        ariaLabel={t('designer.mode.ariaLabel')}
-        fullWidth
-        idPrefix="agent-creation-mode"
-        items={modes}
-        onChange={onChange}
-        value={value}
-      />
-    </div>
-  </div>
+    <TabBar
+      ariaLabel={t('designer.mode.ariaLabel')}
+      idPrefix="agent-creation-mode"
+      items={items}
+      onChange={onChange}
+      value={value}
+    />
   )
 }

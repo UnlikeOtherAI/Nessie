@@ -11,7 +11,7 @@ import {
 
 import type { ChannelRecord } from '../../../lib/api-client'
 import { groupTriggerRefusals, refusalFieldIn, type TriggerFieldErrors } from './trigger-refusals'
-import { triggerText } from './trigger-text'
+import { triggerText } from '../../../lib/trigger-text'
 
 /**
  * The `ticket_changed` half of the Triggers editor as form state, and the

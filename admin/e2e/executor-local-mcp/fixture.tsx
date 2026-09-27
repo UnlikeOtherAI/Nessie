@@ -10,13 +10,19 @@ import {
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter } from 'react-router-dom'
 
-import { ExecutorDetailPanels } from '../../src/components/features/executors/ExecutorDetailPanels'
+import { TabBar } from '../../src/components/primitives/TabBar'
+import {
+  EXECUTOR_TAB_VALUES,
+  EXECUTOR_TABS,
+  ExecutorDetailPanels,
+} from '../../src/components/features/executors/ExecutorDetailPanels'
 import { ExecutorGrantedSuite } from '../../src/components/features/executors/ExecutorGrantedSuite'
 import { ExecutorReviewedPolicy } from '../../src/components/features/executors/ExecutorReviewedPolicy'
 import type {
   ExecutorAccessViewWithLocalMcp,
   ExecutorDescriptorRevisionView,
 } from '../../src/facades/executors/local-mcp'
+import { useTabParam } from '../../src/navigation/useTabParam'
 import '../../src/styles.css'
 
 /**
@@ -262,6 +268,8 @@ const client = {
     if (path.startsWith('/api/agents')) {
       return [{ id: GRANT_AGENT_ID, name: 'Repo Researcher', visibility: 'team' }]
     }
+    // The Sessions tab also lists the sessions this reader may open; none here.
+    if (path === `/api/executor-sessions?executorId=${EXECUTOR_ID}`) return []
     return unavailable()
   },
   patch: unavailable,
@@ -271,12 +279,24 @@ const client = {
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 
-// The detail panel reads its tab from the URL (`useTabParam`), and the Local
-// apps section is what a machine's Sessions tab shows; the Permissions tab is
-// the sharing panel, which without a team says only "Select a team to manage
-// sharing." So the entry is the executor's own page on that tab, as a person's
-// address bar would carry it, and the runner pins that Sessions is selected.
+// The computer page's strip reads its tab from the URL (`useTabParam`) and the
+// panels render the one it names; the Local apps section is what a machine's
+// Sessions tab shows. So the entry is the executor's own page on that tab, as a
+// person's address bar would carry it, the strip here is the page's own
+// (`EXECUTOR_TABS` under `?tab=`), and the runner pins that Sessions is selected.
 const INITIAL_ENTRY = `/admin/computers/${EXECUTOR_ID}?tab=sessions`
+
+type PanelsProps = Omit<Parameters<typeof ExecutorDetailPanels>[0], 'tab'>
+
+const PanelsOnTheirTab = (props: PanelsProps) => {
+  const [tab, setTab] = useTabParam('tab', EXECUTOR_TAB_VALUES, 'overview')
+  return (
+    <div className="grid gap-4">
+      <TabBar ariaLabel="Computer sections" items={EXECUTOR_TABS} onChange={setTab} value={tab} />
+      <ExecutorDetailPanels {...props} tab={tab} />
+    </div>
+  )
+}
 
 const scenarioName = new URLSearchParams(window.location.search).get('scenario') ?? 'available'
 const grantingWholeSuite = scenarioName === 'whole-suite-grant'
@@ -314,7 +334,7 @@ createRoot(document.getElementById('root')!).render(
                 />
               </div>
             ) : view ? (
-              <ExecutorDetailPanels
+              <PanelsOnTheirTab
                 // The panel takes the *query*, not the view, so it can say
                 // when the access view could not be read rather than render a
                 // failed fetch as a finding. These scenarios are all the

@@ -3,7 +3,7 @@ import {
   DocumentTriggerDeliveryPayloadSchema,
   type DocumentTriggerKind,
 } from '@nessie/schemas'
-import { triggerText } from './trigger-text'
+import { triggerText } from '../../../lib/trigger-text'
 
 /**
  * How a `document_changed` trigger reads on the Schedules and triggers page: its one-line

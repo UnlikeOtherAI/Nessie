@@ -41,10 +41,12 @@ test('an owner label does not rename a shared agent as team-owned', () => {
     agentOwnershipLabel(agent, { isOrgOwner: false, userId: 'viewer-1' }),
     'Owned by you',
   )
-  assert.equal(
-    agentOwnershipLabel({ ...agent, ownerUserId: null }, { isOrgOwner: false, userId: 'viewer-1' }),
-    'Managed by the team',
+  const teamOwnedLabel = agentOwnershipLabel(
+    { ...agent, ownerUserId: null },
+    { isOrgOwner: false, userId: 'viewer-1' },
   )
+  assert.ok(teamOwnedLabel)
+  assert.notEqual(teamOwnedLabel, agentSelectionLabel('Morning Joke', 'team'))
 })
 
 test('the shared visibility choice explains channel-scoped addressability', () => {

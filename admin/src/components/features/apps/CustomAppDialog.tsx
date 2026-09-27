@@ -7,7 +7,7 @@ import { Dialog } from '../../shared/Dialog'
 import { FormField } from '../../shared/FormField'
 import { Input } from '../../shared/FormControls'
 import { FormActions, FormError } from '../../shared/FormActions'
-import { appText } from './app-i18n'
+import { appText } from '../../../i18n/apps'
 
 type CustomAppDialogProps = {
   onAdded: (app: AppDetailRecord) => void
@@ -73,14 +73,14 @@ export const CustomAppDialog = ({ onAdded, onClose, open }: CustomAppDialogProps
       dismissDisabled={addCustomApp.isPending}
       onClose={close}
       open={open}
-      title={appText('catalogue.addCustom')}
+      title={appText('custom.addApp')}
     >
       <form className="grid gap-4" onSubmit={submit}>
         <FormField error={errors.fieldErrors.url} label={appText('custom.address')}>
           <Input
             autoComplete="url"
             onChange={(event) => setAddress(event.target.value)}
-            placeholder={appText('custom.addressPlaceholder')}
+            placeholder="https://example.com/mcp"
             type="url"
             value={address}
             ref={initialFieldRef}

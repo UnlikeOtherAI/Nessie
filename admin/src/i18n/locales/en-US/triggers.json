@@ -30,7 +30,13 @@
     "noTriggers": "No triggers",
     "range": "{{start}}–{{end}} of {{total}}",
     "screenTitle": "Schedules and triggers",
-    "screenEyebrow": "Agents"
+    "screenEyebrow": "Agents",
+    "filterByAgent": "Filter by agent",
+    "filterByProject": "Filter by project",
+    "allAgents": "All agents",
+    "allProjects": "All projects",
+    "on": "On",
+    "turnedOff": "Turned off"
   },
   "detail": {
     "takeOverOwner": "This schedule belongs to somebody else. Take it over explicitly to run it as yourself.",
@@ -158,7 +164,8 @@
     "noApiKey": "No API key generated yet.",
     "recentDeliveries": "Recent deliveries",
     "noDeliveries": "No deliveries yet.",
-    "payload": "Payload"
+    "payload": "Payload",
+    "webhookDescription": "Another service starts this trigger by sending a POST request to this address, with the key as a bearer token."
   },
   "delivery": {
     "manual": "manual",
@@ -185,7 +192,8 @@
       "failed": "failed",
       "cancelled": "canceled",
       "blocked": "blocked"
-    }
+    },
+    "technicalDetails": "Technical details"
   },
   "fields": {
     "scheduleMode": "Schedule mode",
@@ -213,7 +221,21 @@
       "weekdays": "Weekdays 9:00",
       "weekly": "Weekly Mon 9:00",
       "monthly": "Monthly 1st 9:00"
-    }
+    },
+    "advanced": "Advanced",
+    "webhookIntro": "Another service starts this trigger by calling Nessie with this trigger’s own key.",
+    "webhookCopyAdvanced": "Open Advanced to copy the address and the key.",
+    "webhookKeyOnSave": "The key is created when the trigger is saved.",
+    "webhookSummary": "Every webhook call goes to this one endpoint; the key says which trigger it starts.",
+    "repeats": "Repeats",
+    "timingExpression": "Timing expression",
+    "cronHelp": "Five fields: minute, hour, day of the month, month, day of the week.",
+    "runsSummary": "Runs: {{summary}}",
+    "chooseRepeat": "Choose when it repeats.",
+    "customTiming": "(a custom timing, set under Advanced)",
+    "eventIntro": "Starts when something happens in Nessie, such as a task changing state or a workflow finishing.",
+    "onePerLine": "One per line.",
+    "eventFilterHelp": "Optional: only events whose fields match this start it."
   },
   "meta": {
     "bindAgentChannel": "Bind this agent to a channel first",
@@ -806,6 +828,47 @@
     "action": {
       "save": "save",
       "publish": "publication"
+    }
+  },
+  "filters": {
+    "agentHidden": "An agent you cannot see",
+    "projectHidden": "A project you cannot see"
+  },
+  "schedule": {
+    "custom": "On a repeating schedule",
+    "days": {
+      "sunday": "Sunday",
+      "monday": "Monday",
+      "tuesday": "Tuesday",
+      "wednesday": "Wednesday",
+      "thursday": "Thursday",
+      "friday": "Friday",
+      "saturday": "Saturday"
+    },
+    "weekdays": "Weekdays",
+    "weekends": "Weekends",
+    "everyDays": "Every {{days}}",
+    "everyMinute": "Every minute",
+    "everyMinutes": "Every {{count}} minutes",
+    "everyHourOnTheHour": "Every hour, on the hour",
+    "everyHourAtPast": "Every hour at {{minute}} minutes past",
+    "everyHour": "Every hour",
+    "everyHours": "Every {{count}} hours",
+    "withMinutePast": "{{schedule}}, at {{minute}} minutes past",
+    "everyDayAt": "Every day at {{time}}",
+    "daysAt": "{{days}} at {{time}}",
+    "monthlyOrdinal": "On the {{ordinal}} of every month at {{time}}",
+    "ordinal": "{{day}}{{suffix}}",
+    "withTimezone": "{{schedule}} ({{timezone}})"
+  },
+  "automations": {
+    "eyebrow": "Agents",
+    "title": "Automations",
+    "ariaLabel": "Automation kinds",
+    "tabs": {
+      "triggers": "Schedules and triggers",
+      "batchJobs": "Batch jobs",
+      "workflows": "Workflows"
     }
   }
 }

@@ -287,8 +287,8 @@ service.
 
 The feature is **off unless configured**, and partial configuration is named
 rather than degraded: the claim flow refuses with `AGENT_MAIL_UNCONFIGURED`
-listing the missing variables, the agent's Email section shows an owner that
-same list, the inbound route answers `503`, and the worker logs
+listing the missing variables, the agent's Email address section (its page's
+Access tab) shows an owner that same list, the inbound route answers `503`, and the worker logs
 `[worker.agent-email] disabled` at boot and registers no handlers. Required:
 `NESSIE_EMAIL_SES_REGION`, `NESSIE_EMAIL_DOMAIN`,
 `NESSIE_EMAIL_INBOUND_S3_BUCKET`, `NESSIE_EMAIL_SNS_TOPIC_ARN`. Credentials are

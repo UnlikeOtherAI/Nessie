@@ -14,7 +14,7 @@ Keep executor state outside a repository or worktree; it contains the machine's
 private key and must stay owned by the account that runs the executor.
 
 Pair as the person whose OS account owns the programs. Pairing uses the current
-team and starts with personal access; share it afterwards from Permissions.
+team and starts with personal access; share it afterwards from Sharing.
 API clients must use `/api/executor-pairing/options` for the selectable team
 IDs; these are UOA team identifiers, not Nessie's internal team-row IDs.
 
@@ -24,14 +24,18 @@ IDs; these are UOA team identifiers, not Nessie's internal team-row IDs.
 menu's **Your settings**) lists the machines you paired under **Mine** and the
 ones shared with you under **Shared with me**, with **Pair a computer**.
 **Admin › Computers** (`/admin/computers`) lists every machine you may see.
-Each machine opens its own detail page, `/admin/computers/:executorId`.
-Pairing starts personal; use Permissions to share it.
+Each machine opens its own detail page, `/admin/computers/:executorId`, whose
+Back returns to wherever it was opened from.
+Pairing starts personal; use its Sharing tab to share it.
 
 Presence arrives over the signed-in tab's shared WebSocket and updates the
 lists and machine detail together. A missed heartbeat expires after
 60 seconds; a background sweep announces the change within the next ten
 seconds. Reconnecting the browser re-reads the current authorized inventory.
 Online describes the machine connection, not permission for an agent to act.
+A machine's state reads as a word — Online, Offline, Turned off (paused), Not
+finished (pairing not yet confirmed), Finishing (draining), Disconnected or
+Error — and its page's Overview says it as a sentence.
 
 ## Complete both halves
 
@@ -57,7 +61,7 @@ confirm a pending attempt.
 Verify that the machine says **Paired**, names the intended organisation and
 team, and appears **Online** in Nessie's Computers list. Online proves a daemon
 connection; it does not assign an agent. Add agents in **Agents** and share the
-machine with people, projects or the whole team in **Permissions**. Both changes
+machine with people, projects or the whole team in **Sharing**. Both changes
 take effect directly. Install and sign in to Claude or kimix separately as the
 same OS user.
 
@@ -120,19 +124,27 @@ through people, projects and the whole-team switch; see
 
 ## Manage a machine
 
-The default **Agents** tab lists one row per agent in the shared table, with
+The default **Overview** tab says the machine's status in a sentence, when it
+was last heard from, and what it offers — its active capability report in
+readable terms — with a note when it runs AI models of its own.
+
+The **Agents** tab lists one row per agent in the shared table, with
 server search, cursor pagination and the standard page-size picker. Rows state
 stored grants and private assignment, never claim that every runtime condition
 is currently satisfied.
 
-**Permissions** lists people (Can use or Admin), projects (Can use), and the
+**Sharing** lists people (Can use or Admin), projects (Can use), and the
 Everyone in this team switch. Sharing with a project or the whole team also
-makes the machine manageable by the team's administrators. **Sessions** retains
-terminal views and local-app coding sessions.
+makes the machine manageable by the team's administrators. **Sessions** shows
+its administrators Local apps, with the coding sessions open there, and
+everyone the sessions they can open on this machine.
 
-**Activity** shows the 20 most recent sessions and links to their conversations
-only when the viewer can open them. It has no per-session disconnect button:
-disconnecting revokes the whole executor. The **Machine** menu owns
+**Activity** shows what is using the machine now, standing access on a private
+machine, **Changes to review** (your own reviewed drafts from this computer,
+which you see whether or not you administer it) and, as Recent work, the 20
+most recent sessions, linking to their conversations only when the viewer can
+open them. It has no per-session disconnect button:
+disconnecting revokes the whole executor. The header's **Computer** menu owns
 Pause/Resume, Disconnect, Delete, local models when
 connected, and local Desktop controls when available. Drain stays an operator
 API action; it is not a graceful finish-and-resume operation.

@@ -1,25 +1,29 @@
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import {
   useAgentTriggerActivity,
   useAgentTriggers,
   useFireTrigger,
   usePauseTrigger,
+  useReauthorizeTrigger,
   useResumeTrigger,
   useTriggerHistory,
 } from '../../../facades/triggers/hooks'
 import type {
   AgentRecord,
   AgentTriggerActivityRecord,
-  AgentTriggerDeliveryRecord,
   AgentTriggerRecord,
 } from '../../../lib/api-client'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
+import { deliveryStatusSentence, triggerStatusSentence } from '../../../lib/status-sentences'
 import { Pill } from '../../primitives/Pill'
 import { SectionLabel } from '../../primitives/SectionLabel'
 import { EmptyState } from '../../shared/EmptyState'
 import { useIsOwner } from '../../../facades/auth/hooks'
 import { triggerUrl } from '../../../facades/alerts/trigger-url'
+import { TriggerEditorDialog } from '../triggers/TriggerEditorDialog'
 import { TriggerRunState } from '../triggers/TriggerRunState'
 import { findTriggerActivity, groupTriggers } from '../triggers/trigger-groups'
 import {
@@ -28,242 +32,262 @@ import {
   formatTimestamp,
   getScheduleSummary,
   getTriggerHealthMessage,
-  getTriggerTone,
 } from '../triggers/trigger-presentation'
-
-const triggerStatusKey = (status: AgentTriggerRecord['status']): string => {
-  switch (status) {
-    case 'active': return 'triggerStatus.active'
-    case 'paused': return 'triggerStatus.paused'
-    case 'error': return 'triggerStatus.error'
-    case 'needs_reauthorization': return 'triggerStatus.needs_reauthorization'
-  }
-}
-
-const deliveryStatusKey = (status: AgentTriggerDeliveryRecord['status']): string => {
-  switch (status) {
-    case 'delivered': return 'deliveryStatus.delivered'
-    case 'failed': return 'deliveryStatus.failed'
-    case 'pending': return 'deliveryStatus.pending'
-    default: return 'deliveryStatus.pending'
-  }
-}
+import { useTriggerRegistry } from '../triggers/useTriggersPageState'
+import { agentDisplayName } from './agent-display-name'
 
 type AgentTriggerPanelProps = {
   agent: AgentRecord
   /**
-   * What this surface calls a trigger. The agent page says "Triggers" beside
-   * the rest of its configuration vocabulary; a conversation's Triggers tab
-   * says the same. One component, one label — the prop exists so a surface
-   * with different words does not fork the panel.
+   * What this surface calls the list. The agent page's Schedule tab and a
+   * conversation's Triggers tab both render this one panel; the prop exists so
+   * a surface with different words does not fork it.
    */
   title?: string
 }
 
+type RowActions = {
+  onEdit: (trigger: AgentTriggerRecord) => void
+  onFire: (trigger: AgentTriggerRecord) => void
+  onPause: (triggerId: string) => void
+  onReauthorize: (triggerId: string) => void
+  onResume: (triggerId: string) => void
+}
+
+const RecentDeliveries = ({ triggerId }: { triggerId: string }) => {
+  const { t } = useTranslation('agents')
+  const { data: history = [] } = useTriggerHistory(triggerId, 3)
+  if (history.length === 0) {
+    return <p className="text-xs text-[color:var(--tx3)]">{t('triggers.notRunYet')}</p>
+  }
+  return (
+    <ul className="grid gap-1 text-xs text-[color:var(--tx3)]">
+      {history.map((delivery) => (
+        <li className="flex flex-wrap items-center gap-2" key={delivery.id}>
+          <Pill size="sm" tone={deliveryStatusSentence(delivery.status).tone} uppercase={false}>
+            {t(`deliveryStatus.${delivery.status}`)}
+          </Pill>
+          <span>{formatTimestamp(delivery.createdAt)}</span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 const TriggerRow = ({
   activity,
-  onFire,
-  onPause,
-  onResume,
+  actions,
   trigger,
 }: {
   activity: AgentTriggerActivityRecord | undefined
-  onFire: (trigger: AgentTriggerRecord) => void
-  onPause: (triggerId: string) => void
-  onResume: (triggerId: string) => void
+  actions: RowActions
   trigger: AgentTriggerRecord
 }) => {
   const { t } = useTranslation('agents')
-  const { data: history = [] } = useTriggerHistory(trigger.id, 3)
+  const status = triggerStatusSentence(trigger.status)
   const healthMessage =
     trigger.status === 'error' || trigger.status === 'needs_reauthorization'
       ? getTriggerHealthMessage(trigger)
       : null
 
   return (
-    <div className="admin-card p-4" data-testid="agent-trigger-row">
-      <div className="flex items-start justify-between gap-4">
+    <li className="grid gap-3 py-4" data-testid="agent-trigger-row">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex min-w-0 items-start gap-3">
-          <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-[var(--overlay-weak)] text-[color:var(--tx2)]">
-            <FontAwesomeIcon className="h-3.5 w-3.5" icon={TRIGGER_TYPE_ICONS[trigger.type]} />
-          </div>
+          <FontAwesomeIcon
+            className="mt-1 h-3.5 w-3.5 flex-shrink-0 text-[color:var(--tx3)]"
+            icon={TRIGGER_TYPE_ICONS[trigger.type]}
+          />
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <Link
                 className="truncate font-semibold text-[var(--tx)] hover:underline"
                 to={triggerUrl(trigger.id)}
               >
-                {trigger.name ?? trigger.type}
+                {trigger.name ?? getScheduleSummary(trigger)}
               </Link>
-              <Pill tone={getTriggerTone(trigger.status)}>{t(triggerStatusKey(trigger.status))}</Pill>
+              <Pill title={t(`triggerStatus.${trigger.status}`)} tone={status.tone} uppercase={false}>
+                {t(`triggerStatus.${trigger.status}`)}
+              </Pill>
               {/* Configuration state and run state are two different answers —
-                  a paused trigger can still have a run finishing — so they are
-                  two chips, never one merged word. */}
+                  a trigger turned off can still have a run finishing — so they
+                  are two chips, never one merged word. */}
               <TriggerRunState activity={activity} />
             </div>
-            <div className="mt-1 text-sm text-[color:var(--tx2)]">
+            <p className="mt-1 text-sm text-[color:var(--tx2)]">
               {trigger.description ?? getScheduleSummary(trigger)}
-            </div>
+            </p>
             {healthMessage ? (
-              <div className="mt-2 text-sm text-[color:var(--danger-text)]" role="status">
-                {healthMessage}
-              </div>
+              <p className="mt-1 text-sm text-[color:var(--danger-text)]" role="status">{healthMessage}</p>
             ) : null}
-            <div className="mt-2 grid gap-1 text-xs text-[color:var(--tx3)]">
-              <div>{getScheduleSummary(trigger)}</div>
-              {trigger.status === 'active' ? (
-                <div>{t('triggers.nextRun', { time: formatTimestamp(trigger.nextRunAt) })}</div>
-              ) : null}
-              <div>{t('triggers.lastFired', { time: formatTimestamp(trigger.lastFiredAt) })}</div>
-            </div>
+            <p className="mt-1 text-xs text-[color:var(--tx3)]">
+              {trigger.status === 'active'
+                ? `${t('triggers.nextRun', { time: formatTimestamp(trigger.nextRunAt) })} · `
+                : ''}
+              {t('triggers.lastRun', { time: formatTimestamp(trigger.lastFiredAt) })}
+            </p>
           </div>
         </div>
-
-        <div className="flex shrink-0 gap-2">
+        <div className="flex shrink-0 flex-wrap gap-2">
           {canRunTriggerNow(trigger) ? (
-            <button
-              className="admin-button admin-button-secondary"
-              onClick={() => onFire(trigger)}
-              type="button"
-            >
+            <button className="admin-button admin-button-secondary" onClick={() => actions.onFire(trigger)} type="button">
               {t('triggers.runNow')}
             </button>
           ) : null}
-          {trigger.status === 'paused' || trigger.status === 'error' ? (
-            <button
-              className="admin-button admin-button-primary"
-              onClick={() => onResume(trigger.id)}
-              type="button"
-            >
+          {trigger.status === 'needs_reauthorization' ? (
+            <button className="admin-button admin-button-primary" onClick={() => actions.onReauthorize(trigger.id)} type="button">
+              {t('triggers.reauthorize')}
+            </button>
+          ) : trigger.status === 'paused' || trigger.status === 'error' ? (
+            <button className="admin-button admin-button-primary" onClick={() => actions.onResume(trigger.id)} type="button">
               {t('triggers.resume')}
             </button>
           ) : trigger.status === 'active' ? (
-            <button
-              className="admin-button admin-button-secondary"
-              onClick={() => onPause(trigger.id)}
-              type="button"
-            >
+            <button className="admin-button admin-button-secondary" onClick={() => actions.onPause(trigger.id)} type="button">
               {t('triggers.pause')}
             </button>
           ) : null}
+          <button className="admin-button admin-button-secondary" onClick={() => actions.onEdit(trigger)} type="button">
+            {t('triggers.edit')}
+          </button>
         </div>
       </div>
-
-      <div className="mt-4">
-        <SectionLabel>{t('triggers.recentDeliveries')}</SectionLabel>
-        <div className="mt-2 grid gap-2">
-          {history.length === 0 ? (
-            <div className="text-sm text-[color:var(--tx3)]">{t('triggers.noDeliveries')}</div>
-          ) : (
-            history.map((delivery) => (
-              <div
-                key={delivery.id}
-                className="rounded-xl border border-[color:var(--sep)] bg-[var(--scrim-weak)] px-3 py-2"
-              >
-                <div className="flex items-center justify-between gap-3">
-                  <Pill tone={delivery.status === 'failed' ? 'danger' : 'muted'}>
-                    {t(deliveryStatusKey(delivery.status))}
-                  </Pill>
-                  <span className="text-xs text-[color:var(--tx3)]">
-                    {formatTimestamp(delivery.createdAt)}
-                  </span>
-                </div>
-                <div className="mt-1 text-xs text-[color:var(--tx2)]">
-                  {delivery.source ?? t('triggers.manual')}
-                  {delivery.runId ? ` · ${t('triggers.run', { runId: delivery.runId.slice(0, 8) })}` : ''}
-                </div>
-              </div>
-            ))
-          )}
-        </div>
+      <div className="pl-7">
+        <SectionLabel size="sm">{t('triggers.recentDeliveries')}</SectionLabel>
+        <div className="mt-1"><RecentDeliveries triggerId={trigger.id} /></div>
       </div>
-    </div>
+    </li>
   )
 }
 
+/**
+ * Everything that wakes one agent — schedules, intervals, board columns,
+ * document watches, webhooks, events — with the controls a person runs them
+ * by. The agent page's Schedule tab and a conversation's Triggers tab are this
+ * one panel; the full trigger page stays one link away for its deliveries and
+ * machine access.
+ *
+ * Creating and editing open the editor here, over the panel, already pointed at
+ * this agent — the same way a board column or a document folder opens it — on
+ * a draft of its own, so the Automations page's unsent create is never
+ * replaced by one begun here.
+ *
+ * The trigger routes are an organisation owner's (reads included), so anybody
+ * else is told who manages them rather than shown an empty list.
+ */
 export const AgentTriggerPanel = ({ agent, title }: AgentTriggerPanelProps) => {
   const { t } = useTranslation('agents')
-  useTranslation('triggers')
-  const sectionTitle = title ?? t('triggers.title')
-  const navigate = useNavigate()
+  const displayName = agentDisplayName(agent, t)
+  const panelTitle = title ?? t('triggers.title')
   const isOwner = useIsOwner()
   const { data: triggers = [] } = useAgentTriggers(agent.id, isOwner)
   const { data: activity = [] } = useAgentTriggerActivity(agent.id, isOwner)
+  const registry = useTriggerRegistry()
   const pause = usePauseTrigger()
   const resume = useResumeTrigger()
+  const reauthorize = useReauthorizeTrigger()
   const fire = useFireTrigger()
+  const [editor, setEditor] = useState<{ trigger?: AgentTriggerRecord } | null>(null)
+  const [actionError, setActionError] = useState<string | null>(null)
 
   if (!isOwner) {
     return (
-      <section className="admin-card p-4">
-        <SectionLabel>{sectionTitle}</SectionLabel>
-        <div className="mt-3 text-sm text-[color:var(--tx3)]">{t('triggers.ownerAccessRequired')}</div>
+      <section className="grid gap-2" data-testid="agent-trigger-panel">
+        <SectionLabel>{panelTitle}</SectionLabel>
+        <p className="text-sm text-[color:var(--tx2)]">
+          {t('triggers.ownerCanSee', { name: displayName })}
+        </p>
       </section>
     )
   }
 
+  const onError = (key: string) => (error: unknown) => setActionError(formErrorMessage(error, t(key)))
+  const actions: RowActions = {
+    onEdit: (trigger) => setEditor({ trigger }),
+    onFire: (trigger) => {
+      setActionError(null)
+      fire.mutate({
+        payload: { agentId: agent.id, triggerType: trigger.type },
+        prompt: t('triggers.runPrompt', { name: displayName }),
+        triggerId: trigger.id,
+      }, { onError: onError('triggers.fireFailed') })
+    },
+    onPause: (triggerId) => {
+      setActionError(null)
+      pause.mutate(triggerId, { onError: onError('triggers.pauseFailed') })
+    },
+    onReauthorize: (triggerId) => {
+      setActionError(null)
+      reauthorize.mutate({ triggerId }, { onError: onError('triggers.reauthorizeFailed') })
+    },
+    onResume: (triggerId) => {
+      setActionError(null)
+      resume.mutate(triggerId, { onError: onError('triggers.resumeFailed') })
+    },
+  }
   const groups = groupTriggers(triggers)
 
   return (
     <section className="grid gap-6" data-testid="agent-trigger-panel">
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[color:var(--sep)] pb-3">
         <div>
-          <SectionLabel>{sectionTitle}</SectionLabel>
-          <div className="mt-1 text-sm text-[color:var(--tx2)]">
-            {t('triggers.description')}
-          </div>
-        </div>
-        {/* The doorway, present whether or not this agent already has
-            triggers: "add another" is as ordinary an intent as "add the
-            first", and a control that appears only in an empty state is one a
-            person has to empty the list to find again. It carries the agent,
-            so the Schedules and triggers page opens its create form already pointed here
-            rather than at a list to hunt through. */}
-        <div className="flex items-center gap-3">
-          <span className="text-xs text-[color:var(--tx3)]">{t('triggers.configuredCount', { count: triggers.length })}</span>
-          <button
-            className="admin-button admin-button-primary"
-            data-testid="agent-trigger-create"
-            onClick={() =>
-              void navigate(`/admin/automations?create=${encodeURIComponent(agent.id)}`)}
-            type="button"
+          <SectionLabel>{panelTitle}</SectionLabel>
+          <p className="mt-1 text-sm text-[color:var(--tx2)]">{t('triggers.descriptionFor', { name: displayName })}</p>
+          {/* The same list in Automations, narrowed to this agent, beside every other kind. */}
+          <Link
+            className="mt-1 inline-block text-sm text-[color:var(--lnk)] underline-offset-2 hover:underline"
+            data-testid="agent-trigger-automations"
+            to={`/admin/automations?agent=${encodeURIComponent(agent.id)}`}
           >
-            {t('triggers.new')}
-          </button>
+            {t('triggers.seeAutomations')}
+          </Link>
         </div>
+        {/* Present whether or not there are any: "add another" is as ordinary
+            an intent as "add the first". */}
+        <button
+          className="admin-button admin-button-primary"
+          data-testid="agent-trigger-create"
+          onClick={() => setEditor({})}
+          type="button"
+        >
+          {t('triggers.new')}
+        </button>
       </div>
+      {actionError ? <p className="text-sm text-[color:var(--danger-text)]" role="alert">{actionError}</p> : null}
 
       {groups.length === 0 ? (
-        <EmptyState>
-          {t('triggers.empty', { name: agent.name })}
-        </EmptyState>
+        <EmptyState>{t('triggers.empty', { name: displayName })}</EmptyState>
       ) : (
         groups.map((group) => (
-          <div className="grid gap-3" data-testid={`trigger-group-${group.key}`} key={group.key}>
-            <div>
-              <SectionLabel>{t(`triggers.groups.${group.key}.title`)}</SectionLabel>
-              <p className="mt-1 text-xs text-[color:var(--tx3)]">
-                {t(`triggers.groups.${group.key}.description`)}
-              </p>
-            </div>
-            {group.triggers.map((trigger) => (
-              <TriggerRow
-                activity={findTriggerActivity(activity, trigger.id)}
-                key={trigger.id}
-                onFire={(selectedTrigger) =>
-                  fire.mutate({
-                    triggerId: selectedTrigger.id,
-                    prompt: `Run ${agent.name} from the trigger control panel.`,
-                    payload: { agentId: agent.id, triggerType: selectedTrigger.type },
-                  })}
-                onPause={(triggerId) => pause.mutate(triggerId)}
-                onResume={(triggerId) => resume.mutate(triggerId)}
-                trigger={trigger}
-              />
-            ))}
+          <div className="grid gap-1" data-testid={`trigger-group-${group.key}`} key={group.key}>
+            <SectionLabel>{t(`triggers.groups.${group.key}.title`)}</SectionLabel>
+            <p className="text-xs text-[color:var(--tx3)]">{t(`triggers.groups.${group.key}.description`)}</p>
+            <ul className="grid divide-y divide-[color:var(--sep)]">
+              {group.triggers.map((trigger) => (
+                <TriggerRow
+                  actions={actions}
+                  activity={findTriggerActivity(activity, trigger.id)}
+                  key={trigger.id}
+                  trigger={trigger}
+                />
+              ))}
+            </ul>
           </div>
         ))
       )}
+
+      <TriggerEditorDialog
+        agents={registry.agents}
+        channels={registry.channels}
+        defaultTarget={{ agentId: agent.id, targetKind: 'agent' }}
+        draftId={`agent:${agent.id}`}
+        onClose={() => setEditor(null)}
+        onSaved={() => setEditor(null)}
+        open={editor !== null}
+        {...(editor?.trigger ? { trigger: editor.trigger } : {})}
+        workflowInstallations={registry.workflowInstallations}
+        workflowTemplates={registry.workflowTemplates}
+      />
     </section>
   )
 }

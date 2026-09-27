@@ -67,7 +67,8 @@ try {
 
   const text = await page.locator('body').innerText()
   for (const expected of [
-    'Executor: running · Folder: Nessie',
+    // The process's state in words (lib/status-sentences.ts), not its name.
+    'Computer: Running · Folder: Nessie',
     'Folder and command permissions are controlled only in the local Nessie Executor app or CLI.',
     'Forget pairing on this computer',
     'permanently deletes local draft copies',

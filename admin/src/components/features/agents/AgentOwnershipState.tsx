@@ -42,9 +42,9 @@ export const agentOwnershipLabel = (agent: AgentRecord, viewer: AgentEditViewer)
 
   return state === 'private' || state === 'person_owned'
     ? isViewerOwner
-      ? 'Owned by you'
-      : `Owned by ${ownerName}`
-    : 'Managed by the team'
+      ? i18n.t('ownership.ownedByYou', { ns: 'agents' })
+      : i18n.t('ownership.ownedByNamed', { ns: 'agents', name: ownerName })
+    : i18n.t('ownership.teamOwned', { ns: 'agents' })
 }
 
 export const AgentOwnershipState = ({ agent }: AgentOwnershipStateProps) => {

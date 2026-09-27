@@ -7,7 +7,7 @@ import { Dialog } from '../../shared/Dialog'
 import { FormField } from '../../shared/FormField'
 import { Input } from '../../shared/FormControls'
 import { FormActions, FormError } from '../../shared/FormActions'
-import { appText } from './app-i18n'
+import { appText } from '../../../i18n/apps'
 
 type AppSecretDialogProps = {
   canShare: boolean

@@ -536,7 +536,8 @@ merged on green; the next phase to land merges `main` again first.
 
 ### Phase 2: the Agents group
 
-_(the phase writes its task list and as-built notes here)_
+Its task list and as-built notes are in [2026-09-26-admin-ux-overhaul-build-phase-2.md](2026-09-26-admin-ux-overhaul-build-phase-2.md),
+kept apart so this brief stays under the 1000-line markdown limit.
 
 ### Phase 3: Overview, the roster, Security
 

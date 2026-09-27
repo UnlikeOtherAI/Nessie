@@ -152,7 +152,9 @@
     "connectedOn": "Conectada el {{date}}",
     "noProjectsYet": "Todavía no hay proyectos.",
     "emptyCapabilityList": "Todavía no hay nada que mostrar. Cuando conectes esta aplicación, aquí verás todo lo que puede hacer.",
-    "providerLine": "de {{vendor}} · {{category}}"
+    "providerLine": "de {{vendor}} · {{category}}",
+    "removeAllAccounts": "Quitar todas las cuentas",
+    "connectedAgo": "Conectada {{time}}"
   },
   "connect": {
     "reviewTitle": "Revisar conexión con {{name}}",
@@ -205,7 +207,21 @@
     "keyRequired": "{{name}} necesita una clave de API para terminar de conectarse.",
     "scopeNamedProject": "Conexión independiente para {{scope}}. Tras conceder el acceso, solo los agentes que trabajan en este proyecto pueden usarla.",
     "scopeNamedChannel": "Conexión independiente para {{scope}}. Tras conceder el acceso, solo los agentes que trabajan en este canal pueden usarla.",
-    "done": "Listo"
+    "done": "Listo",
+    "deepWaterProduct": "DeepWater no se conecta cuenta por cuenta: el propietario del equipo lo activa para todo el equipo con los controles de la parte superior de esta página.",
+    "forYouDescription": "Solo tus conversaciones. Cualquier agente con el que hables puede usarlo por ti, pero nadie más.",
+    "forYou": "Para ti",
+    "connectForYou": "Conectar para ti",
+    "projectChannelDescription": "Conexión independiente para un proyecto o canal. Los agentes que trabajan allí pueden usarla cuando alguien les conceda acceso en Agentes con acceso.",
+    "projectOrChannel": "Para un proyecto o canal",
+    "connectProjectOrChannel": "Conectar para un proyecto o canal",
+    "projectBoardDescription": "Mantén sincronizado el tablero del proyecto con este servicio y permite que los agentes lo usen.",
+    "projectBoard": "Para un tablero de proyecto",
+    "company": "Para la empresa",
+    "companyDescription": "Un administrador de la organización conecta un servicio una vez para todos.",
+    "companyConnectionsPrefix": "Las conexiones de empresa están en",
+    "companyConnections": "Conexiones de empresa",
+    "askCompanyAdmin": "Pídeselo a un administrador si toda la empresa lo necesita."
   },
   "custom": {
     "enterAddress": "Introduce la dirección de la aplicación.",
@@ -305,6 +321,88 @@
     "stillConnected_other": "{{count}} aplicaciones siguen conectadas",
     "stillConnected": "{{count}} aplicaciones siguen conectadas",
     "stillConnected_few": "{{count}} aplicaciones siguen conectadas",
-    "stillConnected_many": "{{count}} aplicaciones siguen conectadas"
+    "stillConnected_many": "{{count}} aplicaciones siguen conectadas",
+    "connectedDescription": "Aplicaciones conectadas aquí que los miembros ya no pueden añadir. Las cuentas existentes siguen funcionando. No se muestran las aplicaciones que nadie ha conectado aquí.",
+    "connectedEmpty": "Ninguna de las aplicaciones conectadas aquí está bloqueada."
+  },
+  "page": {
+    "integrations": "Integraciones",
+    "allApps": "Todas las aplicaciones",
+    "eyebrow": "Agentes"
+  },
+  "manage": {
+    "ownerOnly": "Solo un propietario de la organización revisa las nuevas capacidades.",
+    "checking": "Comprobando nuevas capacidades…",
+    "checkFailed": "No se pudieron comprobar las nuevas capacidades.",
+    "nothingWaiting": "No hay nada pendiente de revisión.",
+    "reviewSaveFailed": "No se pudo guardar la revisión.",
+    "oneWaiting": "Hay una nueva capacidad pendiente. Nadie puede usarla hasta que la apruebes.",
+    "manyWaiting": "Hay {{count}} nuevas capacidades pendientes. Nadie puede usarlas hasta que las apruebes.",
+    "approveAll": "Aprobar todas",
+    "keepOff": "Mantenerlas desactivadas",
+    "reviewOneByOne": "Revisar una por una",
+    "lockChangeFailed": "No se pudo cambiar el bloqueo.",
+    "lockedStatus": "Bloqueada: los miembros no pueden conectarla. Las cuentas existentes siguen funcionando.",
+    "openStatus": "Abierta: cualquiera puede conectarla para sí.",
+    "unlock": "Desbloquear",
+    "lock": "Bloquear",
+    "productManaged": "Su producto la administra; no se puede bloquear aquí.",
+    "instanceManaged": "Todas las organizaciones de esta instancia de Nessie comparten esta aplicación; solo el administrador de la instancia puede bloquearla.",
+    "lockConfirmation": "Los miembros ya no podrán conectarla. Las cuentas existentes seguirán funcionando hasta que alguien las elimine.",
+    "lockTitle": "¿Bloquear {{name}}?",
+    "reviewCapabilities": "Revisar nuevas capacidades"
+  },
+  "integrations": {
+    "groups": {
+      "mail": "Correo y calendario",
+      "chat": "Chat",
+      "tickets": "Tickets y código",
+      "browsers": "Navegadores",
+      "ai": "IA"
+    },
+    "items": {
+      "google-workspace": {
+        "name": "Google Workspace",
+        "description": "Gmail, Google Calendar y Meet, para ti o para toda la empresa."
+      },
+      "microsoft-365": {
+        "name": "Microsoft 365",
+        "description": "Correo y calendario de Outlook."
+      },
+      "slack": {
+        "name": "Slack",
+        "description": "Mensajes y canales de tu espacio de trabajo de Slack."
+      },
+      "jira": {
+        "name": "Jira",
+        "description": "Incidencias de Jira en tus tableros de proyectos."
+      },
+      "linear": {
+        "name": "Linear",
+        "description": "Incidencias de Linear en tus tableros de proyectos."
+      },
+      "github": {
+        "name": "GitHub",
+        "description": "Incidencias y solicitudes de incorporación de cambios de GitHub."
+      },
+      "trello": {
+        "name": "Trello",
+        "description": "Tarjetas de Trello en tus tableros de proyectos."
+      },
+      "cloud-browser": {
+        "name": "Navegador en la nube",
+        "description": "Un navegador en la nube que los agentes pueden usar para visitar sitios web."
+      },
+      "deep-water": {
+        "name": "Investigación de DeepWater",
+        "description": "Informes de investigación extensos del servicio de investigación de Nessie."
+      },
+      "local-ai": {
+        "name": "IA en tu ordenador",
+        "description": "Modelos de IA que se ejecutan en tu ordenador y nunca salen de él."
+      }
+    },
+    "footerLead": "¿Buscas otra cosa?",
+    "footerTail": "o añade una propia con su dirección."
   }
 }

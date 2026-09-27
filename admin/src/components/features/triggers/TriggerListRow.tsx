@@ -1,7 +1,7 @@
 import { faChevronRight } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { useTranslation } from 'react-i18next'
 import type { AgentTriggerRecord } from '../../../lib/api-client'
+import { triggerStatusSentence } from '../../../lib/status-sentences'
 import { Pill } from '../../primitives/Pill'
 import {
   TRIGGER_TYPE_ICONS,
@@ -14,6 +14,9 @@ import {
   type TriggerRegistryMaps,
 } from './trigger-presentation'
 
+// A short fact keeps its column on one line; the name takes what is left.
+const FACT_CELL = 'whitespace-nowrap px-3 py-2.5 align-middle text-xs'
+
 type TriggerListRowProps = {
   onOpen: (triggerId: string) => void
   registry: TriggerRegistryMaps
@@ -25,7 +28,6 @@ type TriggerListRowProps = {
 // of trigger it is, when it next fires, and a far-right chevron. The whole row
 // opens trigger detail, which owns running, pausing, editing and deleting it.
 export const TriggerListRow = ({ onOpen, registry, trigger }: TriggerListRowProps) => {
-  const { t } = useTranslation('triggers')
   const nextRun = trigger.status === 'active' ? formatRelativeTime(trigger.nextRunAt) : undefined
   const healthMessage =
     trigger.status === 'error' || trigger.status === 'needs_reauthorization'
@@ -50,7 +52,7 @@ export const TriggerListRow = ({ onOpen, registry, trigger }: TriggerListRowProp
           icon={TRIGGER_TYPE_ICONS[trigger.type]}
         />
       </td>
-      <td className="min-w-0 px-3 py-2.5 align-middle">
+      <td className="w-full min-w-0 max-w-0 px-3 py-2.5 align-middle">
         <div className="truncate text-sm font-medium text-[color:var(--tx)]">
           {trigger.name ?? trigger.type}
         </div>
@@ -63,15 +65,15 @@ export const TriggerListRow = ({ onOpen, registry, trigger }: TriggerListRowProp
           </div>
         ) : null}
       </td>
-      <td className="w-40 px-3 py-2.5 align-middle">
+      <td className="w-40 whitespace-nowrap px-3 py-2.5 align-middle">
         <Pill height="control" tone={getTriggerTone(trigger.status)} uppercase={false}>
-          {t(`status.${trigger.status === 'needs_reauthorization' ? 'needsReauthorization' : trigger.status}`)}
+          {triggerStatusSentence(trigger.status).label}
         </Pill>
       </td>
-      <td className="hidden w-40 px-3 py-2.5 align-middle text-xs text-[color:var(--tx2)] md:table-cell">
+      <td className={`hidden w-40 ${FACT_CELL} text-[color:var(--tx2)] md:table-cell`}>
         {getTriggerTypeLabel(trigger)}
       </td>
-      <td className="hidden w-32 px-3 py-2.5 align-middle text-xs tabular-nums text-[color:var(--tx3)] lg:table-cell">
+      <td className={`hidden w-32 ${FACT_CELL} tabular-nums text-[color:var(--tx3)] lg:table-cell`}>
         {nextRun ?? '—'}
       </td>
       <td className="w-9 py-2.5 pl-0 pr-4 text-right align-middle">

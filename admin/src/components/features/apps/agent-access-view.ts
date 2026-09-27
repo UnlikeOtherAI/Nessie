@@ -1,18 +1,6 @@
 import type { AppAgentAccessRecord, AppDetailRecord } from '@nessie/schemas'
 import { agentsAccessEmptyMessage, type AppEmptyMessage } from './app-detail-view'
-import { appText } from './app-i18n'
-
-import {
-  noteFor,
-  summarise,
-} from './agent-access-copy'
-export {
-  agentAccessConsequence,
-  agentAccessHeadline,
-  agentAccessToggleLabel,
-  agentAccessWriteFailure,
-  appAccessNotice,
-} from './agent-access-copy'
+import { appText } from '../../../i18n/apps'
 
 /**
  * "Which agents may use this app", as a row model.
@@ -162,6 +150,77 @@ export const resolveAppAccessControl = (input: {
     : { kind: 'no-capabilities' }
 }
 
+export type AppAccessNotice = {
+  body: string
+  /** An in-product doorway to the screen that resolves the notice, if there is one. */
+  href: string | null
+  hrefLabel: string | null
+}
+
+/**
+ * A notice earns its place by naming the next action, or by naming what the
+ * control on screen does *not* cover. "You are not an owner" does neither, so
+ * `owner-only` and `not-connected` say nothing here — the read-only list and
+ * the empty state already carry those.
+ */
+export const appAccessNotice = (
+  control: AppAccessControl,
+  toolsHref: (connectionId: string) => string,
+): AppAccessNotice | null => {
+  switch (control.kind) {
+    case 'awaiting-review':
+      return {
+        body: appText('agentAccess.waitingReview'),
+        href: toolsHref(control.connectionId),
+        hrefLabel: appText('agentAccess.reviewCapabilities'),
+      }
+    case 'no-capabilities':
+      return {
+        body: appText('agentAccess.noCapabilities'),
+        href: null,
+        hrefLabel: null,
+      }
+    case 'manageable':
+      // A second connection can still be waiting for review while this one
+      // has switchable rows. Keep its review doorway visible rather than
+      // letting the usable account imply every connected scope is callable.
+      if (control.waiting > 0 && control.waitingConnectionId) {
+        return {
+          body: appText('agentAccess.waitingCount', { count: control.waiting }),
+          href: toolsHref(control.waitingConnectionId),
+          hrefLabel: appText('agentAccess.reviewCapabilities'),
+        }
+      }
+      // Silent when every row is switchable; otherwise the count is the only
+      // thing that keeps the switches below from over-claiming.
+      return control.open.length === 0
+        ? null
+        : {
+          body: appText('agentAccess.openAndGrantable', {
+            open: control.open.length,
+            grantable: control.tools.length,
+          }),
+          href: null,
+          hrefLabel: null,
+        }
+    case 'open-to-everyone':
+      if (control.waiting > 0 && control.waitingConnectionId) {
+        return {
+          body: appText('agentAccess.waitingCount', { count: control.waiting }),
+          href: toolsHref(control.waitingConnectionId),
+          hrefLabel: appText('agentAccess.reviewCapabilities'),
+        }
+      }
+      return {
+        body: appText('agentAccess.openToAll', { count: control.openCount }),
+        href: null,
+        hrefLabel: null,
+      }
+    default:
+      return null
+  }
+}
+
 // ─── Rows ───────────────────────────────────────────────────────────────────
 
 export type AgentAccessRowState = 'granted' | 'none' | 'partial'
@@ -203,10 +262,50 @@ export type AgentAccessList = {
   rows: AgentAccessRow[]
 }
 
-export type AgentAccessCounts = Pick<
+type AgentAccessCounts = Pick<
   AgentAccessRow,
   'grantedCount' | 'openCount' | 'openUsableCount' | 'state' | 'toolCount'
 >
+
+/**
+ * With rows that need no grant in play, "No access" and "all N capabilities"
+ * are both false — the agent already reaches those, and there are more of them
+ * than the switch counts. One sentence over every callable row is the only
+ * summary that stays true whether or not the app has such rows.
+ */
+const summarise = (counts: AgentAccessCounts): string => {
+  if (counts.openCount > 0) {
+    const usable = counts.grantedCount + counts.openUsableCount
+    return appText('agentAccess.canUseOpen', {
+      usable,
+      total: counts.toolCount + counts.openCount,
+      open: counts.openCount,
+    })
+  }
+  if (counts.state === 'none') return appText('agentAccess.noAccess')
+  if (counts.state === 'partial') {
+    return appText('agentAccess.canUseSome', { granted: counts.grantedCount, total: counts.toolCount })
+  }
+  return counts.toolCount === 1
+    ? appText('agentAccess.canUseOne')
+    : appText('agentAccess.canUseAll', { count: counts.toolCount })
+}
+
+/**
+ * An agent can hold every allow and still not reach the app: the connection's
+ * install scope is a ceiling the policy never lifts. Saying so is the whole
+ * point of keeping the server's `agentsWithAccess` beside the policy — the
+ * switch answers "is it allowed", and only the server answers "can it".
+ */
+const noteFor = (input: {
+  hasAccess: boolean
+  openUsableCount: number
+  state: AgentAccessRowState
+}): string | null => {
+  if (input.hasAccess) return null
+  if (input.state === 'none' && input.openUsableCount === 0) return null
+  return appText('agentAccess.allowedNoAccount')
+}
 
 const managedRow = (
   target: AppAccessPolicyTarget,
@@ -343,6 +442,37 @@ export const resolveAgentAccessRow = (
 const rowIsAllowed = (row: AgentAccessRow): boolean =>
   row.state !== 'none' || row.openUsableCount > 0
 
+export const agentAccessHeadline = (list: AgentAccessList): string => {
+  if (list.mode === 'observed') {
+    const count = list.rows.length
+    return appText('agentAccess.agentsCanUse', { count })
+  }
+  const allowed = list.rows.filter(rowIsAllowed).length
+  return appText('agentAccess.agentsAllowed', { allowed, total: list.rows.length })
+}
+
+export const agentAccessToggleLabel = (row: AgentAccessRow, appName: string): string =>
+  row.state === 'none'
+    ? appText('agentAccess.letUse', { agent: row.name, app: appName })
+    : appText('agentAccess.removeAccess', { agent: row.name, app: appName })
+
+/**
+ * The consequence of the control, at the foot of the list. The managed wording
+ * says what an unchecked row means, because "why can't my agent see this tool?"
+ * is the support question this tab exists to pre-answer — and where some rows
+ * need no grant, an unchecked row does *not* mean nothing, so it says that
+ * instead of the reassuring version that would be false.
+ */
+export const agentAccessConsequence = (list: AgentAccessList): string => {
+  if (list.mode === 'observed') {
+    return appText('agentAccess.observedConsequence')
+  }
+  if (list.rows.some((row) => row.openCount > 0)) {
+    return appText('agentAccess.openConsequence', { timing: appText('agentAccess.changeTiming') })
+  }
+  return appText('agentAccess.deniedConsequence', { timing: appText('agentAccess.changeTiming') })
+}
+
 export type AgentAccessEmptyState = {
   message: AppEmptyMessage
   /** `sole` replaces the list; `notice` sits above a list that can still be used. */
@@ -374,3 +504,11 @@ export const agentAccessEmptyState = (
  * not an error to swallow: the capabilities that landed keep their new verdict
  * and the row honestly reads `partial` after the refetch.
  */
+export const agentAccessWriteFailure = (input: {
+  landed: number
+  reason: string
+  total: number
+}): string => {
+  if (input.landed === 0) return input.reason
+  return `Only ${input.landed} of ${input.total} capabilities changed — ${input.reason}`
+}

@@ -52,12 +52,33 @@
         "empty": "Aucun agent global n’est disponible dans cette équipe."
       }
     },
-    "deleteNamed": "Supprimer {{name}}"
+    "deleteNamed": "Supprimer {{name}}",
+    "tabs": {
+      "ariaLabel": "Groupes d’agents",
+      "built-in": {
+        "label": "Intégrés",
+        "description": "Fournis par Nessie, ils sont identiques dans chaque équipe et ne changent qu’avec une mise à jour de Nessie. Personne ne peut les modifier ici ; ouvrez-en un pour découvrir son rôle et lui parler.",
+        "empty": "Aucun agent intégré n’est disponible dans cette équipe."
+      },
+      "mine": {
+        "label": "Les miens",
+        "description": "Votre assistant personnel et les agents que vous seul pouvez voir.",
+        "empty": "Vous n’avez pas encore d’agents personnels. Créez-en un privé avec Nouvel agent."
+      },
+      "shared": {
+        "label": "Partagés",
+        "description": "Agents qui travaillent dans des canaux partagés, créés et exécutés par votre équipe.",
+        "empty": "Aucun agent partagé pour le moment. Créez-en un pour le faire travailler dans vos canaux."
+      }
+    },
+    "conversationFailed": "Impossible d’ouvrir une conversation avec cet agent.",
+    "conversationFailedTitle": "Aucune conversation ouverte",
+    "message": "Message"
   },
   "detail": {
     "title": "Agent",
     "backToAgents": "Retour aux agents",
-    "notFound": "Agent introuvable.",
+    "notFound": "Impossible de trouver cet agent. Il a peut-être été supprimé ou n’est pas partagé avec vous.",
     "loadFailed": "Impossible de charger les agents.",
     "loading": "Chargement de l’agent…",
     "systemAgentNote": "Cet agent est fourni avec Nessie. Il est identique dans toutes les équipes et ne change qu’avec une mise à jour du déploiement — personne ne peut le modifier ici, y compris les propriétaires de l’organisation."
@@ -144,7 +165,8 @@
   "subAgents": {
     "title": "Arborescence des sous-agents",
     "empty": "Cet agent n’a pas encore de membres d’équipe.",
-    "member": "membre de l’équipe"
+    "member": "membre de l’équipe",
+    "helper": "Assistant"
   },
   "visibility": {
     "title": "Visibilité",
@@ -220,7 +242,19 @@
     "configuredCount_other": "{{count}} configurés",
     "new": "Nouveau déclencheur",
     "empty": "{{name}} ne s’exécute encore automatiquement dans aucun cas.",
-    "configuredCount_few": "{{count}} configurés"
+    "configuredCount_few": "{{count}} configurés",
+    "notRunYet": "Aucune exécution pour le moment.",
+    "reauthorize": "Réautoriser",
+    "edit": "Modifier",
+    "lastRun": "Dernière exécution : {{time}}",
+    "ownerCanSee": "Seul un propriétaire de l’organisation peut voir et modifier ce qui déclenche {{name}}.",
+    "runPrompt": "Exécuter {{name}} selon son planning.",
+    "fireFailed": "Impossible de démarrer.",
+    "pauseFailed": "Impossible de désactiver.",
+    "reauthorizeFailed": "Impossible de réautoriser.",
+    "resumeFailed": "Impossible de reprendre.",
+    "descriptionFor": "Ce qui déclenche {{name}} et la date de sa dernière exécution.",
+    "seeAutomations": "Voir dans Automatisations"
   },
   "triggerStatus": {
     "active": "Actif",
@@ -349,6 +383,14 @@
         "maxCostCents": {
           "label": "Coût maximal (centimes)",
           "hint": "Plafond de dépenses par exécution, en centimes."
+        }
+      },
+      "pageLimits": {
+        "description": "Facultatif. Laissez un champ vide pour ne définir aucune limite propre à cet agent ; les limites de l’organisation restent applicables.",
+        "more": "Plus de limites",
+        "cost": {
+          "label": "Arrêter une tâche après (dollars de coût estimé)",
+          "hint": "La tâche s’arrête lorsque son coût estimé atteint ce montant en dollars."
         }
       }
     },
@@ -484,15 +526,17 @@
     "sendPolicyHelpSuffix": "dans la page Outils. Tout message fondé sur des éléments auxquels l’agent a accès mais pas son correspondant attend toujours votre approbation, quel que soit ce réglage.",
     "deleteMailbox": "Supprimer la boîte mail",
     "deleteBody": "{{address}} ne recevra plus de courrier et sera définitivement retirée. Elle ne pourra jamais être réservée à nouveau, afin que personne ne récupère les contacts de cet agent. L’historique des conversations est conservé en lecture seule.",
-    "deleteTitle": "Supprimer cette boîte mail ?"
+    "deleteTitle": "Supprimer cette boîte mail ?",
+    "sendPolicyHelp": "L’outil {{tool}} doit également être activé pour cet agent dans la page Outils. Quelle que soit la règle, un message contenant des informations accessibles à l’agent mais pas à son destinataire attend toujours votre approbation.",
+    "deleteBodyRetired": "{{address}} ne recevra plus de courrier et l’adresse sera définitivement retirée : elle ne pourra plus jamais être attribuée, afin que personne n’hérite des correspondants de cet agent. L’historique des conversations est conservé en lecture seule."
   },
   "settings": {
     "userAgentsTitle": "Agents"
   },
   "todos": {
     "disabledTitle": "Les tâches sont désactivées",
-    "disabledOwner": "Activez les tâches dans le concepteur d’agent pour créer des listes réutilisables.",
-    "disabledMember": "Les tâches ne sont pas activées pour cet agent.",
+    "disabledOwner": "Activez les tâches dans les paramètres de la page de l’agent pour lui donner des listes de contrôle réutilisables.",
+    "disabledMember": "Les tâches ne sont pas activées pour cet agent. Un propriétaire de l’organisation peut les activer dans les paramètres de la page de l’agent.",
     "title": "Tâches",
     "loading": "Chargement des tâches…",
     "loadFailed": "Impossible de charger les tâches.",
@@ -635,7 +679,8 @@
   "drawer": {
     "title": "Détails de {{name}}",
     "editDetails": "Modifier les détails",
-    "close": "Fermer"
+    "close": "Fermer",
+    "openPage": "Ouvrir la page de l’agent"
   },
   "privateHome": {
     "open": "Ouvrir la conversation privée"

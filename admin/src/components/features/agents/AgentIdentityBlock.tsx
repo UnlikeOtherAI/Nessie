@@ -2,13 +2,13 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAgentStatus } from '../../../facades/agents/hooks'
 import type { AgentRecord } from '../../../lib/api-client'
+import { agentStatusSentence } from '../../../lib/status-sentences'
 import { Pill } from '../../primitives/Pill'
 import { AgentAvatarQuickEdit } from './AgentAvatarQuickEdit'
 import { AgentStatusDot } from '../../shared/AgentStatusDot'
 import { RunStopButton } from '../../shared/RunStopButton'
-import { agentStatusTone } from '../../shared/agent-presentation'
 import { AgentAvailability } from './AgentAvailability'
-import { agentDisplayName, agentDisplayRole, agentStatusLabel } from './agent-display-name'
+import { agentDisplayName, agentDisplayRole } from './agent-display-name'
 
 type AgentIdentityBlockProps = {
   agent: AgentRecord
@@ -20,7 +20,7 @@ type AgentIdentityBlockProps = {
   avatar?: boolean
   avatarSize?: 'lg' | 'xl'
   canEditAvatar: boolean
-  /** Extra content under the role line — the detail page's private-home link. */
+  /** Extra content under the role line — the agent page's who-manages-it line. */
   children?: ReactNode
   /**
    * The page's own heading vs. a panel's, for correct document structure.
@@ -32,7 +32,7 @@ type AgentIdentityBlockProps = {
 }
 
 /**
- * Avatar + name + status dot + status `Pill` (with Stop while a run is live)
+ * Avatar + name + status dot + the status in words (with Stop while a run is live)
  * + role + activity line — the agent's identity, written out once. It was duplicated almost verbatim
  * between `AgentDetailPage`'s header and `AgentDetailDrawer`'s header,
  * including its own copy of the status→tone mapping.
@@ -50,7 +50,7 @@ export const AgentIdentityBlock = ({
   children,
   headingLevel = 'h2',
 }: AgentIdentityBlockProps) => {
-  const { t, i18n } = useTranslation('agents')
+  const { t } = useTranslation('agents')
   const displayName = agentDisplayName(agent, t)
   const displayRole = agentDisplayRole(agent, t)
   // A Nessie-managed agent's live status is one of the closed operational
@@ -73,7 +73,13 @@ export const AgentIdentityBlock = ({
             </Heading>
           ) : null}
           <AgentStatusDot status={agent.status} />
-          <Pill tone={agentStatusTone(agent.status)}>{agentStatusLabel(agent.status, t)}</Pill>
+          <Pill
+            title={t(`identity.status.${agent.status}`)}
+            tone={agentStatusSentence(agent.status).tone}
+            uppercase={false}
+          >
+            {t(`identity.status.${agent.status}`)}
+          </Pill>
           {/* The status read names a current run only while one the viewer
               may read is live — pending, running, or parked on a person's
               approval or answer — and drops it when that run ends, so Stop
@@ -97,9 +103,7 @@ export const AgentIdentityBlock = ({
         <div className="mt-0.5 text-xs uppercase tracking-[0.16em] text-[color:var(--tx3)]">
           {status?.currentToolName
             ? t('identity.activeTool', { tool: status.currentToolName })
-            : t('identity.lastActivity', {
-              date: new Date(agent.lastActivityAt).toLocaleString(i18n.resolvedLanguage ?? i18n.language),
-            })}
+            : t('identity.lastActivity', { date: new Date(agent.lastActivityAt).toLocaleString() })}
         </div>
       </div>
     </>

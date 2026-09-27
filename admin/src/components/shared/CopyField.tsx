@@ -44,7 +44,9 @@ export const CopyField = ({ className, label, masked = false, value }: CopyField
   }, [value])
 
   return (
-    <div className={['grid gap-1.5', className ?? ''].filter(Boolean).join(' ')}>
+    // A `minmax(0, 1fr)` column, so a long value truncates in its row instead
+    // of widening every grid around it.
+    <div className={['grid grid-cols-1 gap-1.5', className ?? ''].filter(Boolean).join(' ')}>
       <SectionLabel size="sm">{label}</SectionLabel>
       <div className="flex items-center gap-2">
         <code

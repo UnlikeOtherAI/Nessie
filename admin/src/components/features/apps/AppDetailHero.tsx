@@ -3,13 +3,10 @@ import { Link } from 'react-router-dom'
 import { DEEP_WATER_PRODUCT_SLUG } from '../../../facades/deep-water/hooks'
 import { Pill } from '../../primitives/Pill'
 import { DeepWaterTeamControls } from '../deep-water/DeepWaterTeamControls'
-import { AppBoardSourceAction } from './AppBoardSourceAction'
 import { AppIcon } from './AppIcon'
-import { appText } from './app-i18n'
 import { AppTrustBadge } from './AppTrustBadge'
 import { appCardStatus, appUnavailableExplanation } from './app-card-presentation'
 import {
-  appCanBeRemoved,
   appDetailCta,
   appHeroMeta,
   appProviderLine,
@@ -18,20 +15,15 @@ import {
 type AppDetailHeroProps = {
   app: AppDetailRecord
   onConnect: () => void
-  onRemove: () => void
-  removing: boolean
 }
 
 // The hero answers "what is this and what happens if I connect it?" — the app's
 // mark, who publishes it, how far Nessie vouches for it, what it can do, and
 // one control. Endpoints, transports and sign-in mechanics are not facts a
-// person needs to decide that, so none of them render here.
-export const AppDetailHero = ({
-  app,
-  onConnect,
-  onRemove,
-  removing,
-}: AppDetailHeroProps) => {
+// person needs to decide that, so none of them render here. It stands above
+// the tabs, so its one control — and DeepWater's team switch — is on every
+// tab; everything with a choice to make lives on Connect and Accounts.
+export const AppDetailHero = ({ app, onConnect }: AppDetailHeroProps) => {
   const cta = appDetailCta(app)
   const status = appCardStatus(app)
   const meta = appHeroMeta(app)
@@ -142,7 +134,6 @@ export const AppDetailHero = ({
                 {cta.label}
               </button>
             ) : null}
-            <AppBoardSourceAction setupSurface={app.setupSurface} />
             {blocked ? (
               <div className="flex flex-col gap-0.5" data-testid="app-detail-blocked">
                 {blocked.label ? (
@@ -170,17 +161,6 @@ export const AppDetailHero = ({
                   </span>
                 ) : null}
               </div>
-            ) : null}
-            {appCanBeRemoved(app) ? (
-              <button
-                className="admin-button admin-button-secondary admin-button-danger"
-                data-testid="app-detail-remove"
-                disabled={removing}
-                onClick={onRemove}
-                type="button"
-              >
-                {removing ? appText('detail.removing') : appText('detail.remove')}
-              </button>
             ) : null}
           </div>
 

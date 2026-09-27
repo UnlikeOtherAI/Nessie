@@ -30,7 +30,13 @@
     "noTriggers": "Aucun déclencheur",
     "range": "{{start}}–{{end}} sur {{total}}",
     "screenTitle": "Planifications et déclencheurs",
-    "screenEyebrow": "Agents"
+    "screenEyebrow": "Agents",
+    "filterByAgent": "Filtrer par agent",
+    "filterByProject": "Filtrer par projet",
+    "allAgents": "Tous les agents",
+    "allProjects": "Tous les projets",
+    "on": "Activés",
+    "turnedOff": "Désactivés"
   },
   "detail": {
     "takeOverOwner": "Cette planification appartient à une autre personne. Reprenez-la explicitement pour l’exécuter en votre nom.",
@@ -158,7 +164,8 @@
     "noApiKey": "Aucune clé API générée.",
     "recentDeliveries": "Livraisons récentes",
     "noDeliveries": "Aucune livraison pour le moment.",
-    "payload": "Contenu"
+    "payload": "Contenu",
+    "webhookDescription": "Un autre service déclenche cet automatisme en envoyant une requête POST à cette adresse avec la clé comme jeton Bearer."
   },
   "delivery": {
     "manual": "manuel",
@@ -185,7 +192,8 @@
       "failed": "échec",
       "cancelled": "annulé",
       "blocked": "bloqué"
-    }
+    },
+    "technicalDetails": "Détails techniques"
   },
   "fields": {
     "scheduleMode": "Mode de planification",
@@ -213,7 +221,21 @@
       "weekdays": "En semaine à 9 h",
       "weekly": "Chaque lundi à 9 h",
       "monthly": "Le 1er du mois à 9 h"
-    }
+    },
+    "advanced": "Avancé",
+    "webhookIntro": "Un autre service déclenche cet automatisme en appelant Nessie avec sa propre clé.",
+    "webhookCopyAdvanced": "Ouvrez Avancé pour copier l’adresse et la clé.",
+    "webhookKeyOnSave": "La clé est créée lors de l’enregistrement.",
+    "webhookSummary": "Tous les appels webhook utilisent ce point de terminaison ; la clé indique quel automatisme déclencher.",
+    "repeats": "Répétitions",
+    "timingExpression": "Expression de récurrence",
+    "cronHelp": "Cinq champs : minute, heure, jour du mois, mois et jour de la semaine.",
+    "runsSummary": "Exécutions : {{summary}}",
+    "chooseRepeat": "Choisissez la récurrence.",
+    "customTiming": "(récurrence personnalisée, définie dans Avancé)",
+    "eventIntro": "Se déclenche lorsqu’un événement survient dans Nessie, comme un changement d’état de tâche ou la fin d’un workflow.",
+    "onePerLine": "Une par ligne.",
+    "eventFilterHelp": "Facultatif : seuls les événements dont les champs correspondent déclenchent ce démarrage."
   },
   "meta": {
     "bindAgentChannel": "Associez d’abord cet agent à un canal",
@@ -806,6 +828,47 @@
     "action": {
       "save": "enregistrement",
       "publish": "publication"
+    }
+  },
+  "filters": {
+    "agentHidden": "Un agent que vous ne pouvez pas voir",
+    "projectHidden": "Un projet que vous ne pouvez pas voir"
+  },
+  "schedule": {
+    "custom": "À intervalle régulier",
+    "days": {
+      "sunday": "dimanche",
+      "monday": "lundi",
+      "tuesday": "mardi",
+      "wednesday": "mercredi",
+      "thursday": "jeudi",
+      "friday": "vendredi",
+      "saturday": "samedi"
+    },
+    "weekdays": "En semaine",
+    "weekends": "Le week-end",
+    "everyDays": "Chaque {{days}}",
+    "everyMinute": "Toutes les minutes",
+    "everyMinutes": "Toutes les {{count}} minutes",
+    "everyHourOnTheHour": "Toutes les heures, à l’heure pile",
+    "everyHourAtPast": "Toutes les heures, à {{minute}} minutes",
+    "everyHour": "Toutes les heures",
+    "everyHours": "Toutes les {{count}} heures",
+    "withMinutePast": "{{schedule}}, à {{minute}} minutes",
+    "everyDayAt": "Chaque jour à {{time}}",
+    "daysAt": "{{days}} à {{time}}",
+    "monthlyOrdinal": "Le {{ordinal}} de chaque mois à {{time}}",
+    "ordinal": "{{day}}{{suffix}}",
+    "withTimezone": "{{schedule}} ({{timezone}})"
+  },
+  "automations": {
+    "eyebrow": "Agents",
+    "title": "Automatisations",
+    "ariaLabel": "Types d’automatisation",
+    "tabs": {
+      "triggers": "Planifications et déclencheurs",
+      "batchJobs": "Traitements par lots",
+      "workflows": "Flux de travail"
     }
   }
 }

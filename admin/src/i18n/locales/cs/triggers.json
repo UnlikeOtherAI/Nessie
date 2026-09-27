@@ -30,7 +30,13 @@
     "noTriggers": "Žádné spouštěče",
     "range": "{{start}}–{{end}} z {{total}}",
     "screenTitle": "Plány a spouštěče",
-    "screenEyebrow": "Agenti"
+    "screenEyebrow": "Agenti",
+    "filterByAgent": "Filtrovat podle agenta",
+    "filterByProject": "Filtrovat podle projektu",
+    "allAgents": "Všichni agenti",
+    "allProjects": "Všechny projekty",
+    "on": "Zapnuto",
+    "turnedOff": "Vypnuto"
   },
   "detail": {
     "takeOverOwner": "Tento plán patří jiné osobě. Chcete-li jej spouštět za sebe, výslovně jej převezměte.",
@@ -158,7 +164,8 @@
     "noApiKey": "Klíč API zatím nebyl vygenerován.",
     "recentDeliveries": "Nedávná doručení",
     "noDeliveries": "Zatím žádná doručení.",
-    "payload": "Obsah"
+    "payload": "Obsah",
+    "webhookDescription": "Jiná služba spustí tento trigger odesláním požadavku POST na tuto adresu s klíčem jako bearer tokenem."
   },
   "delivery": {
     "manual": "ručně",
@@ -185,7 +192,8 @@
       "failed": "selhalo",
       "cancelled": "zrušeno",
       "blocked": "zablokováno"
-    }
+    },
+    "technicalDetails": "Technické podrobnosti"
   },
   "fields": {
     "scheduleMode": "Režim plánu",
@@ -213,7 +221,21 @@
       "weekdays": "Pracovní dny v 9:00",
       "weekly": "Každé pondělí v 9:00",
       "monthly": "Prvního v měsíci v 9:00"
-    }
+    },
+    "advanced": "Pokročilé",
+    "webhookIntro": "Jiná služba spustí tento trigger voláním Nessie s jeho vlastním klíčem.",
+    "webhookCopyAdvanced": "Otevřete Pokročilé a zkopírujte adresu a klíč.",
+    "webhookKeyOnSave": "Klíč se vytvoří při uložení triggeru.",
+    "webhookSummary": "Všechna volání webhooku používají tento endpoint; klíč určuje, který trigger spustit.",
+    "repeats": "Opakování",
+    "timingExpression": "Časový výraz",
+    "cronHelp": "Pět polí: minuta, hodina, den v měsíci, měsíc a den v týdnu.",
+    "runsSummary": "Spuštění: {{summary}}",
+    "chooseRepeat": "Vyberte, kdy se má opakovat.",
+    "customTiming": "(vlastní čas nastavený v Pokročilých)",
+    "eventIntro": "Spustí se, když se v Nessie něco stane, například se změní stav úkolu nebo dokončí workflow.",
+    "onePerLine": "Jeden na řádek.",
+    "eventFilterHelp": "Volitelné: spustí se jen u událostí s odpovídajícími poli."
   },
   "meta": {
     "bindAgentChannel": "Nejprve přiřaďte agenta ke kanálu",
@@ -806,6 +828,47 @@
     "action": {
       "save": "uložení",
       "publish": "publikování"
+    }
+  },
+  "filters": {
+    "agentHidden": "Agent, kterého nemůžete zobrazit",
+    "projectHidden": "Projekt, který nemůžete zobrazit"
+  },
+  "schedule": {
+    "custom": "Podle opakovaného plánu",
+    "days": {
+      "sunday": "neděle",
+      "monday": "pondělí",
+      "tuesday": "úterý",
+      "wednesday": "středa",
+      "thursday": "čtvrtek",
+      "friday": "pátek",
+      "saturday": "sobota"
+    },
+    "weekdays": "Ve všední dny",
+    "weekends": "O víkendech",
+    "everyDays": "Každý den: {{days}}",
+    "everyMinute": "Každou minutu",
+    "everyMinutes": "Každých {{count}} minut",
+    "everyHourOnTheHour": "Každou hodinu v celou",
+    "everyHourAtPast": "Každou hodinu v {{minute}} minut",
+    "everyHour": "Každou hodinu",
+    "everyHours": "Každých {{count}} hodin",
+    "withMinutePast": "{{schedule}}, v {{minute}} minut",
+    "everyDayAt": "Každý den v {{time}}",
+    "daysAt": "{{days}} v {{time}}",
+    "monthlyOrdinal": "Každý měsíc {{ordinal}} v {{time}}",
+    "ordinal": "{{day}}{{suffix}}",
+    "withTimezone": "{{schedule}} ({{timezone}})"
+  },
+  "automations": {
+    "eyebrow": "Agenti",
+    "title": "Automatizace",
+    "ariaLabel": "Typy automatizací",
+    "tabs": {
+      "triggers": "Plány a spouštěče",
+      "batchJobs": "Dávkové úlohy",
+      "workflows": "Pracovní postupy"
     }
   }
 }

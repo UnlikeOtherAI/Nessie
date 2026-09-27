@@ -2,7 +2,9 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import { hasBoardSourceAdapter } from '@nessie/board-sources'
 import type { AppDetailRecord, AuthorizedActionContext } from '@nessie/schemas'
 
+import { canLockCatalogEntry } from '../mcp-catalog-locking.js'
 import { listInstancesVisibleToUser, resolveMcpUserAccess } from '../mcp-instances.js'
+import { isManagedIntegrationCatalogRecord } from '../managed-products.js'
 import { canStartOAuthForInstance } from '../mcp-oauth-completion.js'
 import {
   listAgentsWithAppAccess,
@@ -53,7 +55,7 @@ type ProjectionRow = AppAccessRegistryRow & {
 
 /**
  * Every tool this app's connected accounts project, review state included:
- * the Capabilities tab answers "what can this app do", which is true of a
+ * the About tab's capabilities answer "what can this app do", which is true of a
  * projection whether or not an owner has approved it for use yet. Whether an
  * agent may *call* one is a separate question, and `listAgentsWithAppAccess`
  * is where it gets asked.
@@ -123,8 +125,16 @@ export const getStoreApp = async (
     loadUnreachableAppIds(prisma, [row.id]),
   ])
   const appName = row.displayName ?? row.label
+  // A product-managed entry refuses every generic lifecycle control, the lock
+  // included (`assertCatalogLifecycleIsUserManaged`), so nobody is offered it.
+  const managed = isManagedIntegrationCatalogRecord(
+    row,
+    row.integratedProducts.map((product) => product.slug),
+  )
+  const canLock = !managed && await canLockCatalogEntry(prisma, actorContext, row)
 
   return presentAppDetail(row, {
+    canLock,
     setupSurface: boardSourceSetupSurface(row.name ?? '', row.displayName ?? row.label),
     connectionStatuses: instances.map((instance) =>
       deriveConnectionStatus(instance.lifecycleState),

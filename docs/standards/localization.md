@@ -91,6 +91,10 @@ imports the shared `i18n` singleton and calls
 variables consistent across translations.
 Format dates and relative times with the active locale through `Intl`;
 `admin/src/i18n/formatters.ts` provides the shared short relative-time form.
+The shared `status-sentences.ts` keeps status codes and tones stable while its
+labels and remedies come from the `statusSentences` catalog at display time.
+Schedule descriptions use the trigger catalog; custom timing is detected from
+the expression, not by comparing translated copy.
 Conversation list timestamps use the same active locale for weekday and date
 labels; model-written conversation text and suggested questions remain data.
 Conversation records mark an absent stored title with `titleIsDefault`; the

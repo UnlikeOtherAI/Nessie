@@ -20,7 +20,7 @@ import {
   type TicketFormField,
   type TicketTriggerFormState,
 } from './ticket-trigger-form'
-import { triggerText } from './trigger-text'
+import { triggerText } from '../../../lib/trigger-text'
 
 export type TriggerTargetKind = 'agent' | 'workflow'
 export type ScheduleMode = 'cron' | 'once'
@@ -257,7 +257,7 @@ export const getFormTriggerTypeLabel = (input: {
 }): string => {
   if (input.type === 'manual') return triggerText('typeLabels.manual')
   if (input.type === 'scheduled') {
-    return triggerText(input.scheduleMode === 'cron' ? 'typeLabels.cron' : 'typeLabels.oneOff')
+    return input.scheduleMode === 'cron' ? 'Repeating schedule' : 'One-off schedule'
   }
   if (input.type === 'interval') return triggerText('typeLabels.interval')
   if (input.type === 'webhook') return triggerText('typeLabels.webhook')
@@ -300,7 +300,7 @@ export const buildSubmitPayload = (
     if (mode === 'edit' && trigger?.type === 'scheduled') {
       if (form.scheduleMode === 'cron') {
         if (!form.cron.trim()) {
-          return { error: triggerText('errors.cronRequired') }
+          return { error: 'Choose when it repeats, or set its timing under Advanced.' }
         }
 
         return {
@@ -334,7 +334,7 @@ export const buildSubmitPayload = (
 
     if (form.scheduleMode === 'cron') {
       if (!form.cron.trim()) {
-        return { error: triggerText('errors.cronRequired') }
+        return { error: 'Choose when it repeats, or set its timing under Advanced.' }
       }
 
       return {
@@ -432,7 +432,7 @@ export const buildSubmitPayload = (
     .map((value) => value.trim())
     .filter(Boolean)
   if (events.length === 0) {
-    return { error: triggerText('errors.eventNameRequired') }
+    return { error: 'Add at least one event name under Advanced.' }
   }
 
   let filter: Record<string, unknown> | undefined
@@ -441,11 +441,11 @@ export const buildSubmitPayload = (
     try {
       const parsed = JSON.parse(trimmedFilter) as unknown
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-        return { error: triggerText('errors.eventFilterObject') }
+        return { error: 'The event filter under Advanced must be a JSON object.' }
       }
       filter = parsed as Record<string, unknown>
     } catch {
-      return { error: triggerText('errors.eventFilterJson') }
+      return { error: 'The event filter under Advanced must be valid JSON.' }
     }
   }
 

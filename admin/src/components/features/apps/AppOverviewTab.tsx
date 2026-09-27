@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom'
 import { KeyValueList } from '../../shared/KeyValueList'
 import { StatGrid, StatTile } from '../../shared/StatTile'
 import { appDetailLinks, appDetailStats } from './app-detail-view'
-import { appText } from './app-i18n'
+import { appText } from '../../../i18n/apps'
 
 type AppOverviewTabProps = {
   app: AppDetailRecord

@@ -1,5 +1,5 @@
-import i18n from '../../../i18n/i18n'
-import enGB from '../../../i18n/locales/en-GB/triggers.json'
+import i18n from '../i18n/i18n'
+import enGB from '../i18n/locales/en-GB/triggers.json'
 
 /** Localised trigger copy for presentation helpers used outside React. */
 export const triggerText = (

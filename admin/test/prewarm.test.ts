@@ -175,7 +175,7 @@ test('every project route warms the same board, and a screen with no id does not
   for (const path of [
     '/channels', '/projects', '/admin', '/admin/apps', '/settings', '/',
     // A named screen beside the ids is not an id.
-    '/admin/agents/designer', '/admin/computers/sessions',
+    '/admin/agents/new', '/admin/computers/sessions',
     // Retired project addresses warm nothing: the board directory is Settings ›
     // Boards and Computers a section of Settings.
     '/projects/proj-7/boards', '/projects/proj-7/executors',

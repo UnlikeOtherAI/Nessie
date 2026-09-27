@@ -14,8 +14,8 @@ import {
   connectionConnectedLabel,
   connectionStatusPill,
 } from './app-connection-presentation'
-import { connectionsEmptyMessage } from './app-detail-view'
-import { appText } from './app-i18n'
+import { appCanBeRemoved, connectionsEmptyMessage } from './app-detail-view'
+import { appText } from '../../../i18n/apps'
 
 type RefreshFeedback =
   | { connectionId: string; kind: 'updated'; toolCount: number }
@@ -40,6 +40,12 @@ type AppConnectionsListProps = {
   app: AppDetailRecord
   onConnectAnother: () => void
   onReconnect: (connection: AppConnectionSummaryRecord) => void
+  /**
+   * Opens the confirmation for disconnecting every account at once. Offered
+   * only when the caller may disconnect each one (`appCanBeRemoved`).
+   */
+  onRemoveAll?: () => void
+  removing?: boolean
 }
 
 // The accounts this app is reachable through, and who each one works for.
@@ -49,7 +55,13 @@ type AppConnectionsListProps = {
 // `displayName` is already the server's wording for who the account works for,
 // so each row says it once: the name, the status pill, and — only when there is
 // one — how recently it was reached.
-export const AppConnectionsList = ({ app, onConnectAnother, onReconnect }: AppConnectionsListProps) => {
+export const AppConnectionsList = ({
+  app,
+  onConnectAnother,
+  onReconnect,
+  onRemoveAll,
+  removing = false,
+}: AppConnectionsListProps) => {
   const now = Date.now()
   const disconnect = useDisconnectAppConnection()
   const refreshCapabilities = useRefreshAppConnectionCapabilities()
@@ -65,8 +77,8 @@ export const AppConnectionsList = ({ app, onConnectAnother, onReconnect }: AppCo
   if (app.connections.length === 0) {
     return (
       <EmptyState>
-        <div className="font-medium text-[color:var(--tx2)]">{connectionsEmptyMessage().title}</div>
-        <p className="mt-1">{connectionsEmptyMessage().body}</p>
+        <div className="font-medium text-[color:var(--tx2)]">{connectionsEmptyMessage.title}</div>
+        <p className="mt-1">{connectionsEmptyMessage.body}</p>
       </EmptyState>
     )
   }
@@ -92,7 +104,7 @@ export const AppConnectionsList = ({ app, onConnectAnother, onReconnect }: AppCo
                   {connection.displayName}
                 </span>
                 <div className="flex max-w-full flex-wrap items-center justify-end gap-2">
-                  <Pill tone={pill.tone}>{pill.label}</Pill>
+                  <Pill title={pill.sentence} tone={pill.tone} uppercase={false}>{pill.label}</Pill>
                   {recoveryActions.includes('reconnect') ? (
                     <button
                       className="admin-button admin-button-secondary admin-button-compact"
@@ -177,7 +189,7 @@ export const AppConnectionsList = ({ app, onConnectAnother, onReconnect }: AppCo
           )
         })}
       </ul>
-      <div>
+      <div className="flex flex-wrap gap-2">
         <button
           className="admin-button admin-button-secondary"
           data-testid="app-connect-another"
@@ -186,6 +198,17 @@ export const AppConnectionsList = ({ app, onConnectAnother, onReconnect }: AppCo
         >
           {appText('detail.connectAnother')}
         </button>
+        {onRemoveAll && appCanBeRemoved(app) ? (
+          <button
+            className="admin-button admin-button-secondary admin-button-danger"
+            data-testid="app-detail-remove"
+            disabled={removing}
+            onClick={onRemoveAll}
+            type="button"
+          >
+            {removing ? appText('detail.removing') : appText('detail.removeAllAccounts')}
+          </button>
+        ) : null}
       </div>
       <ConfirmDialog
         body={(

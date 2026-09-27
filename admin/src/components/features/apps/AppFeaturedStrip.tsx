@@ -1,6 +1,6 @@
 import type { AppSummaryRecord } from '@nessie/schemas'
 import { AppCard } from './AppCard'
-import { appText } from './app-i18n'
+import { appText } from '../../../i18n/apps'
 
 type AppFeaturedStripProps = {
   apps: readonly AppSummaryRecord[]

@@ -52,12 +52,33 @@
         "empty": "No hay agentes globales disponibles en este equipo."
       }
     },
-    "deleteNamed": "Eliminar {{name}}"
+    "deleteNamed": "Eliminar {{name}}",
+    "tabs": {
+      "ariaLabel": "Grupos de agentes",
+      "built-in": {
+        "label": "Integrados",
+        "description": "Proporcionados por Nessie. Son iguales en todos los equipos y solo cambian cuando se actualiza Nessie, así que nadie los edita aquí; abre uno para ver qué hace y hablar con él.",
+        "empty": "No hay agentes integrados disponibles en este equipo."
+      },
+      "mine": {
+        "label": "Míos",
+        "description": "Tu Asistente personal y los agentes que solo tú puedes ver.",
+        "empty": "Aún no tienes agentes propios. Crea uno privado con Nuevo agente."
+      },
+      "shared": {
+        "label": "Compartidos",
+        "description": "Agentes que trabajan en canales compartidos, creados y ejecutados por tu equipo.",
+        "empty": "Aún no hay agentes compartidos. Crea uno para ponerlo a trabajar en tus canales."
+      }
+    },
+    "conversationFailed": "No se pudo abrir una conversación con este agente.",
+    "conversationFailedTitle": "No se abrió ninguna conversación",
+    "message": "Mensaje"
   },
   "detail": {
     "title": "Agente",
     "backToAgents": "Volver a Agentes",
-    "notFound": "No se encontró este agente.",
+    "notFound": "No se pudo encontrar este agente. Puede que se haya eliminado o que no esté compartido contigo.",
     "loadFailed": "No se pudieron cargar los agentes.",
     "loading": "Cargando agente…",
     "systemAgentNote": "Este agente viene incluido con Nessie. Es igual en todos los equipos y solo cambia al actualizar el despliegue; nadie puede editarlo aquí, incluidos los propietarios de la organización."
@@ -144,7 +165,8 @@
   "subAgents": {
     "title": "Árbol de subagentes",
     "empty": "Este agente aún no tiene miembros del equipo.",
-    "member": "miembro del equipo"
+    "member": "miembro del equipo",
+    "helper": "Ayudante"
   },
   "visibility": {
     "title": "Visibilidad",
@@ -220,7 +242,19 @@
     "configuredCount_other": "{{count}} configurados",
     "new": "Nuevo activador",
     "empty": "{{name}} aún no ejecuta nada automáticamente.",
-    "configuredCount_few": "{{count}} configurados"
+    "configuredCount_few": "{{count}} configurados",
+    "notRunYet": "Todavía no se ha ejecutado.",
+    "reauthorize": "Volver a autorizar",
+    "edit": "Editar",
+    "lastRun": "Última ejecución: {{time}}",
+    "ownerCanSee": "Solo un propietario de la organización puede ver y cambiar qué activa a {{name}}.",
+    "runPrompt": "Ejecutar {{name}} según su programación.",
+    "fireFailed": "No se pudo iniciar.",
+    "pauseFailed": "No se pudo desactivar.",
+    "reauthorizeFailed": "No se pudo volver a autorizar.",
+    "resumeFailed": "No se pudo reanudar.",
+    "descriptionFor": "Qué activa a {{name}} y cuándo se ejecutó por última vez.",
+    "seeAutomations": "Ver en Automatizaciones"
   },
   "triggerStatus": {
     "active": "Activo",
@@ -349,6 +383,14 @@
         "maxCostCents": {
           "label": "Coste máximo (céntimos)",
           "hint": "Límite de gasto por ejecución, en céntimos."
+        }
+      },
+      "pageLimits": {
+        "description": "Opcional. Deja un campo en blanco para que este agente no tenga un límite propio; se siguen aplicando los límites de la organización.",
+        "more": "Más límites",
+        "cost": {
+          "label": "Detener una tarea después de (dólares de coste estimado)",
+          "hint": "La tarea se detiene cuando el coste estimado alcanza esta cantidad de dólares."
         }
       }
     },
@@ -484,15 +526,17 @@
     "sendPolicyHelpSuffix": "en la página Herramientas. Los mensajes basados en contenido al que el agente sí puede acceder, pero su destinatario no, siempre esperan tu aprobación, sea cual sea este ajuste.",
     "deleteMailbox": "Eliminar buzón",
     "deleteBody": "{{address}} dejará de recibir correo y se retirará permanentemente. Nadie podrá volver a reservarla y heredar los contactos del agente. El historial de conversaciones se conservará en modo de solo lectura.",
-    "deleteTitle": "¿Eliminar este buzón?"
+    "deleteTitle": "¿Eliminar este buzón?",
+    "sendPolicyHelp": "Este agente también debe tener habilitada la herramienta {{tool}} en la página Herramientas. Sea cual sea la política, los mensajes que incluyan información a la que el agente pueda acceder pero su destinatario no siempre esperan tu aprobación.",
+    "deleteBodyRetired": "{{address}} dejará de recibir correo y la dirección se retirará de forma permanente: nunca podrá volver a reclamarse, para que nadie herede los contactos de este agente. El historial de conversaciones se conserva en modo de solo lectura."
   },
   "settings": {
     "userAgentsTitle": "Agentes"
   },
   "todos": {
     "disabledTitle": "Las tareas están desactivadas",
-    "disabledOwner": "Activa las tareas en el diseñador de agentes para crear listas reutilizables.",
-    "disabledMember": "Las tareas no están activadas para este agente.",
+    "disabledOwner": "Activa las tareas en Configuración, en la página del agente, para que pueda usar listas de verificación reutilizables.",
+    "disabledMember": "Este agente no tiene activadas las tareas. Un propietario de la organización puede activarlas en Configuración, en la página del agente.",
     "title": "Tareas",
     "loading": "Cargando tareas…",
     "loadFailed": "No se pudieron cargar las tareas.",
@@ -635,7 +679,8 @@
   "drawer": {
     "title": "Detalles de {{name}}",
     "editDetails": "Editar detalles",
-    "close": "Cerrar"
+    "close": "Cerrar",
+    "openPage": "Abrir la página del agente"
   },
   "privateHome": {
     "open": "Abrir la conversación privada"

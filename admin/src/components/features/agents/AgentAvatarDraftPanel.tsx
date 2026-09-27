@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next'
 
 import { uploadAttachment } from '../../../lib/uploads'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
-import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { AgentAvatar } from '../../shared/AgentAvatar'
 import { AvatarUploadPanel } from '../../shared/AvatarUploadPanel'
 
@@ -37,7 +36,7 @@ export const AgentAvatarDraftPanel = ({
       )
       onAvatarAttachmentChange(attachment.id)
     } catch (uploadError) {
-      setError(formErrorMessage(uploadError, t('avatar.uploadFailed')))
+      setError(uploadError instanceof Error ? uploadError.message : t('avatar.uploadFailed'))
       throw uploadError
     } finally {
       setUploading(false)

@@ -52,12 +52,33 @@
         "empty": "In diesem Team sind keine globalen Agenten verfügbar."
       }
     },
-    "deleteNamed": "{{name}} löschen"
+    "deleteNamed": "{{name}} löschen",
+    "tabs": {
+      "ariaLabel": "Agentengruppen",
+      "built-in": {
+        "label": "Integriert",
+        "description": "Von Nessie bereitgestellt. Diese Agenten sind in jedem Team gleich und ändern sich nur mit einem Nessie-Update. Hier kann sie niemand bearbeiten; öffne einen Agenten, um mehr über ihn zu erfahren und mit ihm zu sprechen.",
+        "empty": "In diesem Team sind keine integrierten Agenten verfügbar."
+      },
+      "mine": {
+        "label": "Meine",
+        "description": "Dein persönlicher Assistent und Agenten, die nur du sehen kannst.",
+        "empty": "Du hast noch keine eigenen Agenten. Erstelle mit „Neuer Agent“ einen privaten Agenten."
+      },
+      "shared": {
+        "label": "Geteilt",
+        "description": "Agenten, die in gemeinsamen Kanälen arbeiten und von deinem Team erstellt und ausgeführt werden.",
+        "empty": "Es gibt noch keine geteilten Agenten. Erstelle einen, damit er in deinen Kanälen arbeitet."
+      }
+    },
+    "conversationFailed": "Eine Unterhaltung mit diesem Agenten konnte nicht geöffnet werden.",
+    "conversationFailedTitle": "Keine Unterhaltung geöffnet",
+    "message": "Nachricht"
   },
   "detail": {
     "title": "Agent",
     "backToAgents": "Zurück zu Agenten",
-    "notFound": "Dieser Agent wurde nicht gefunden.",
+    "notFound": "Dieser Agent wurde nicht gefunden. Er wurde möglicherweise gelöscht oder ist nicht für dich freigegeben.",
     "loadFailed": "Agenten konnten nicht geladen werden.",
     "loading": "Agent wird geladen…",
     "systemAgentNote": "Dieser Agent gehört zu Nessie. Er ist in jedem Team gleich und ändert sich nur mit einer Aktualisierung der Bereitstellung — hier kann ihn niemand bearbeiten, auch keine Organisationsinhaber."
@@ -144,7 +165,8 @@
   "subAgents": {
     "title": "Unteragentenbaum",
     "empty": "Dieser Agent hat noch keine Teammitglieder.",
-    "member": "Teammitglied"
+    "member": "Teammitglied",
+    "helper": "Hilfskraft"
   },
   "visibility": {
     "title": "Sichtbarkeit",
@@ -220,7 +242,19 @@
     "configuredCount_other": "{{count}} konfiguriert",
     "new": "Neuer Auslöser",
     "empty": "{{name}} führt noch nichts automatisch aus.",
-    "configuredCount_few": "{{count}} konfiguriert"
+    "configuredCount_few": "{{count}} konfiguriert",
+    "notRunYet": "Bisher nicht ausgeführt.",
+    "reauthorize": "Erneut autorisieren",
+    "edit": "Bearbeiten",
+    "lastRun": "Zuletzt ausgeführt: {{time}}",
+    "ownerCanSee": "Nur ein Organisationsinhaber kann sehen und ändern, wodurch {{name}} aktiviert wird.",
+    "runPrompt": "{{name}} nach Zeitplan ausführen.",
+    "fireFailed": "Konnte nicht gestartet werden.",
+    "pauseFailed": "Konnte nicht deaktiviert werden.",
+    "reauthorizeFailed": "Konnte nicht erneut autorisiert werden.",
+    "resumeFailed": "Konnte nicht fortgesetzt werden.",
+    "descriptionFor": "Was {{name}} aktiviert und wann es zuletzt ausgeführt wurde.",
+    "seeAutomations": "In Automatisierungen anzeigen"
   },
   "triggerStatus": {
     "active": "Aktiv",
@@ -349,6 +383,14 @@
         "maxCostCents": {
           "label": "Max. Kosten (Cent)",
           "hint": "Ausgabenlimit pro Durchlauf in Cent."
+        }
+      },
+      "pageLimits": {
+        "description": "Optional. Lassen Sie ein Feld leer, wenn für diesen Agenten kein eigenes Limit gelten soll. Die Limits der Organisation gelten weiterhin.",
+        "more": "Weitere Limits",
+        "cost": {
+          "label": "Aufgabe stoppen nach (Dollar geschätzter Kosten)",
+          "hint": "Die Aufgabe wird gestoppt, sobald die geschätzten Kosten diesen Dollarbetrag erreichen."
         }
       }
     },
@@ -484,15 +526,17 @@
     "sendPolicyHelpSuffix": "auf der Tools-Seite gewährt werden. Nachrichten aus Inhalten, auf die der Agent, aber nicht der Empfänger zugreifen kann, warten unabhängig von dieser Einstellung immer auf deine Freigabe.",
     "deleteMailbox": "Postfach löschen",
     "deleteBody": "{{address}} empfängt keine E-Mails mehr und die Adresse wird dauerhaft stillgelegt. Sie kann nie erneut beansprucht werden, damit niemand die Kontakte dieses Agenten übernimmt. Der Gesprächsverlauf bleibt schreibgeschützt erhalten.",
-    "deleteTitle": "Dieses Postfach löschen?"
+    "deleteTitle": "Dieses Postfach löschen?",
+    "sendPolicyHelp": "Für diesen Agenten muss außerdem das Tool {{tool}} auf der Seite „Tools“ aktiviert sein. Unabhängig von der Richtlinie wartet eine Nachricht mit Informationen, auf die der Agent, aber nicht der Empfänger zugreifen kann, immer auf deine Freigabe.",
+    "deleteBodyRetired": "{{address}} empfängt keine E-Mails mehr und die Adresse wird dauerhaft stillgelegt. Sie kann nie wieder beansprucht werden, damit niemand die Kontakte dieses Agenten übernimmt. Der Gesprächsverlauf bleibt schreibgeschützt erhalten."
   },
   "settings": {
     "userAgentsTitle": "Agenten"
   },
   "todos": {
     "disabledTitle": "Aufgaben sind deaktiviert",
-    "disabledOwner": "Aktiviere Aufgaben im Agent-Designer, um wiederverwendbare Checklisten zu erstellen.",
-    "disabledMember": "Aufgaben sind für diesen Agenten nicht aktiviert.",
+    "disabledOwner": "Aktiviere Aufgaben in den Einstellungen auf der Agentenseite, damit dieser Agent wiederverwendbare Checklisten nutzen kann.",
+    "disabledMember": "Für diesen Agenten sind Aufgaben nicht aktiviert. Ein Organisationsinhaber kann sie in den Einstellungen auf der Agentenseite aktivieren.",
     "title": "Aufgaben",
     "loading": "Aufgaben werden geladen…",
     "loadFailed": "Aufgaben konnten nicht geladen werden.",
@@ -635,7 +679,8 @@
   "drawer": {
     "title": "Details zu {{name}}",
     "editDetails": "Details bearbeiten",
-    "close": "Schließen"
+    "close": "Schließen",
+    "openPage": "Agentenseite öffnen"
   },
   "privateHome": {
     "open": "Privaten Kanal öffnen"

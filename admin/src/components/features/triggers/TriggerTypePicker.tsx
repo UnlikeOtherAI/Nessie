@@ -35,8 +35,8 @@ const typeOptions = (t: (key: string) => string): Array<ChoiceOption<TriggerType
   },
   {
     value: 'scheduled',
-    label: t('types.schedule'),
-    description: t('picker.schedule'),
+    label: 'Schedule',
+    description: 'Runs on a repeating schedule or once at a set time.',
     icon: <FontAwesomeIcon icon={TRIGGER_TYPE_ICONS.scheduled} />,
   },
   {

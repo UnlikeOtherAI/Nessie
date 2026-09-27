@@ -1,9 +1,9 @@
 import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useTranslation } from 'react-i18next'
 import type { AppDetailRecord } from '@nessie/schemas'
 import { useProjects } from '../../../facades/projects/hooks'
 import { Popover } from '../../overlays/Popover'
+import { appText } from '../../../i18n/apps'
 
 type AppBoardSourceActionProps = {
   setupSurface: AppDetailRecord['setupSurface']
@@ -19,7 +19,6 @@ type AppBoardSourceActionProps = {
  * administering the project rather than installing the app.
  */
 export const AppBoardSourceAction = ({ setupSurface }: AppBoardSourceActionProps) => {
-  const { t } = useTranslation('apps')
   const navigate = useNavigate()
   const { data: projects = [] } = useProjects()
   const [open, setOpen] = useState(false)
@@ -48,7 +47,7 @@ export const AppBoardSourceAction = ({ setupSurface }: AppBoardSourceActionProps
         <div className="grid min-w-56 gap-1 p-1">
           {projects.length === 0 ? (
             <span className="px-2 py-1.5 text-sm text-[color:var(--tx3)]">
-              {t('detail.noProjectsYet')}
+              {appText('detail.noProjectsYet')}
             </span>
           ) : (
             projects.map((project) => (

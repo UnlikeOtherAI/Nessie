@@ -152,7 +152,9 @@
     "connectedOn": "Connected on {{date}}",
     "noProjectsYet": "No projects yet.",
     "emptyCapabilityList": "Nothing to list yet. Once this app is connected, everything it can do shows up here.",
-    "providerLine": "by {{vendor}} · {{category}}"
+    "providerLine": "by {{vendor}} · {{category}}",
+    "removeAllAccounts": "Remove all accounts",
+    "connectedAgo": "Connected {{time}}"
   },
   "connect": {
     "reviewTitle": "Review connection to {{name}}",
@@ -205,7 +207,21 @@
     "keyRequired": "{{name}} needs an API key to finish connecting.",
     "scopeNamedProject": "A separate connection for {{scope}}. Only agents working in this project can use it after access is granted.",
     "scopeNamedChannel": "A separate connection for {{scope}}. Only agents working in this channel can use it after access is granted.",
-    "done": "Done"
+    "done": "Done",
+    "deepWaterProduct": "DeepWater is not connected account by account: a team owner turns it on for the whole team with the controls at the top of this page.",
+    "forYouDescription": "Only your own conversations. Any agent you talk to can use it for you, and nobody else’s can.",
+    "forYou": "For you",
+    "connectForYou": "Connect for you",
+    "projectChannelDescription": "A separate connection for one project or channel. Agents working there can use it once someone gives them access on Agents with access.",
+    "projectOrChannel": "For a project or channel",
+    "connectProjectOrChannel": "Connect for a project or channel",
+    "projectBoardDescription": "Keep a project’s board in step with this service, as well as letting agents use it.",
+    "projectBoard": "For a project board",
+    "company": "For the company",
+    "companyDescription": "An organisation administrator connects a service once for everyone.",
+    "companyConnectionsPrefix": "What is connected for the company is under",
+    "companyConnections": "Company connections",
+    "askCompanyAdmin": "Ask one if the whole company needs it."
   },
   "custom": {
     "enterAddress": "Enter the app address.",
@@ -305,6 +321,88 @@
     "stillConnected_other": "{{count}} apps still connected",
     "stillConnected": "{{count}} apps still connected",
     "stillConnected_few": "{{count}} apps still connected",
-    "stillConnected_many": "{{count}} apps still connected"
+    "stillConnected_many": "{{count}} apps still connected",
+    "connectedDescription": "Apps connected here that members can no longer add. Accounts already connected keep working. An app nobody here has connected is not listed.",
+    "connectedEmpty": "None of the apps connected here is locked."
+  },
+  "page": {
+    "integrations": "Integrations",
+    "allApps": "All apps",
+    "eyebrow": "Agents"
+  },
+  "manage": {
+    "ownerOnly": "Only an organisation owner reviews new capabilities.",
+    "checking": "Checking for new capabilities…",
+    "checkFailed": "New capabilities could not be checked.",
+    "nothingWaiting": "Nothing is waiting for review.",
+    "reviewSaveFailed": "The review could not be saved.",
+    "oneWaiting": "One new capability is waiting. Nobody can use it until you approve it.",
+    "manyWaiting": "{{count}} new capabilities are waiting. Nobody can use them until you approve them.",
+    "approveAll": "Approve all",
+    "keepOff": "Keep them off",
+    "reviewOneByOne": "Review one by one",
+    "lockChangeFailed": "The lock could not be changed.",
+    "lockedStatus": "Locked: members cannot connect it themselves. Accounts that already exist keep working.",
+    "openStatus": "Open: anyone can connect it for themselves.",
+    "unlock": "Unlock",
+    "lock": "Lock",
+    "productManaged": "Its product manages it, so it cannot be locked here.",
+    "instanceManaged": "Every organisation on this Nessie shares this app, so only the instance administrator can lock it.",
+    "lockConfirmation": "Members will no longer be able to connect it for themselves. Accounts that already exist keep working until someone removes them.",
+    "lockTitle": "Lock {{name}}?",
+    "reviewCapabilities": "Review new capabilities"
+  },
+  "integrations": {
+    "groups": {
+      "mail": "Mail and calendar",
+      "chat": "Chat",
+      "tickets": "Tickets and code",
+      "browsers": "Browsers",
+      "ai": "AI"
+    },
+    "items": {
+      "google-workspace": {
+        "name": "Google Workspace",
+        "description": "Gmail, Google Calendar and Meet, for you or for the whole company."
+      },
+      "microsoft-365": {
+        "name": "Microsoft 365",
+        "description": "Outlook mail and calendar."
+      },
+      "slack": {
+        "name": "Slack",
+        "description": "Messages and channels from your Slack workspace."
+      },
+      "jira": {
+        "name": "Jira",
+        "description": "Jira issues, on your project boards."
+      },
+      "linear": {
+        "name": "Linear",
+        "description": "Linear issues, on your project boards."
+      },
+      "github": {
+        "name": "GitHub",
+        "description": "GitHub issues and pull requests."
+      },
+      "trello": {
+        "name": "Trello",
+        "description": "Trello cards, on your project boards."
+      },
+      "cloud-browser": {
+        "name": "Cloud browser",
+        "description": "A browser in the cloud that agents can use for websites."
+      },
+      "deep-water": {
+        "name": "DeepWater research",
+        "description": "Long research reports, from Nessie’s own research service."
+      },
+      "local-ai": {
+        "name": "AI on your computer",
+        "description": "AI models that run on your own computer and never leave it."
+      }
+    },
+    "footerLead": "Looking for something else?",
+    "footerTail": "or add one of your own by its address."
   }
 }

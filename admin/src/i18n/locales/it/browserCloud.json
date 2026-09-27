@@ -36,7 +36,7 @@
     "resetFailed": "Impossibile reimpostare il browser.",
     "resetError": "Impossibile reimpostare il browser.",
     "lastState": "Accessi del browser",
-    "loginsDescription": "Servizi a cui hai fatto accedere il browser di un agente. Reimposta il browser dalla scheda Strumenti dell’agente per cancellarli."
+    "loginsDescription": "Servizi a cui hai effettuato l’accesso dal browser di un agente. Reimposta il browser dalla scheda Accesso dell’agente per cancellarli."
   },
   "cloud": {
     "section": "Browser cloud",

@@ -1,0 +1,256 @@
+{
+  "unknown": {
+    "label": "Unknown",
+    "sentence": "Its state could not be read. Refresh the page to try again."
+  },
+  "agent": {
+    "error": {
+      "label": "Error",
+      "sentence": "Its last run failed. The reason is under Activity."
+    },
+    "executing": {
+      "label": "Working",
+      "sentence": "Working on a request right now."
+    },
+    "idle": {
+      "label": "Idle",
+      "sentence": "Idle and ready for its next request."
+    },
+    "offline": {
+      "label": "Offline",
+      "sentence": "Offline, so it cannot start new work right now."
+    },
+    "thinking": {
+      "label": "Thinking",
+      "sentence": "Thinking about its next step."
+    },
+    "waiting_approval": {
+      "label": "Waiting for approval",
+      "sentence": "Waiting for someone to approve a step in its conversation."
+    },
+    "waiting_input": {
+      "label": "Waiting for an answer",
+      "sentence": "Waiting for someone to answer its question in the conversation."
+    }
+  },
+  "trigger": {
+    "active": {
+      "label": "On",
+      "sentence": "On: it runs whenever it is due."
+    },
+    "error": {
+      "label": "Error",
+      "sentence": "Error: it has stopped running. Open it to see why."
+    },
+    "needs_reauthorization": {
+      "label": "Needs attention",
+      "sentence": "Needs attention: reauthorise it to run again."
+    },
+    "paused": {
+      "label": "Turned off",
+      "sentence": "Turned off: resume it to run again."
+    }
+  },
+  "delivery": {
+    "delivered": {
+      "label": "Delivered",
+      "sentence": "Delivered: the run started."
+    },
+    "failed": {
+      "label": "Failed",
+      "sentence": "Failed: the run did not start. The reason is beside it."
+    },
+    "pending": {
+      "label": "Waiting",
+      "sentence": "Waiting to start the run."
+    },
+    "skipped": {
+      "label": "Skipped",
+      "sentence": "Skipped: nothing needed to run this time."
+    },
+    "skipped_overlap": {
+      "label": "Skipped",
+      "sentence": "Skipped: the previous run was still going."
+    }
+  },
+  "deliverySource": {
+    "binding": "Machine access",
+    "dequeue": "Its turn in the queue",
+    "document": "Document change",
+    "event": "System event",
+    "follow": "Ticket update",
+    "machine": "Its computer came back online",
+    "manual": "Run now",
+    "pickup": "Ticket moved to start work",
+    "quiet": "Quiet check-in",
+    "reminder": "Reminder",
+    "scheduler": "Schedule",
+    "session": "Coding session update",
+    "webhook": "Webhook call"
+  },
+  "run": {
+    "cancelled": {
+      "label": "Run cancelled",
+      "sentence": "The run was cancelled."
+    },
+    "completed": {
+      "label": "Run finished",
+      "sentence": "The run finished."
+    },
+    "failed": {
+      "label": "Run failed",
+      "sentence": "The run failed."
+    },
+    "pending": {
+      "label": "Run waiting to start",
+      "sentence": "The run is waiting to start."
+    },
+    "running": {
+      "label": "Run in progress",
+      "sentence": "The run is in progress."
+    },
+    "waiting_approval": {
+      "label": "Run waiting for approval",
+      "sentence": "The run is waiting for someone to approve a step."
+    },
+    "waiting_input": {
+      "label": "Run waiting for an answer",
+      "sentence": "The run is waiting for an answer to a question it asked."
+    }
+  },
+  "computer": {
+    "draining": {
+      "label": "Finishing",
+      "sentence": "Finishing the work it has before it stops."
+    },
+    "error": {
+      "label": "Error",
+      "sentence": "Error: it reported a problem. Check it on the computer."
+    },
+    "offline": {
+      "label": "Offline",
+      "sentence": "Offline: work for it waits until it connects again."
+    },
+    "online": {
+      "label": "Online",
+      "sentence": "Online and ready for work."
+    },
+    "paused": {
+      "label": "Turned off",
+      "sentence": "Turned off: its administrators resume it from the Computer menu."
+    },
+    "pending_pairing": {
+      "label": "Not finished",
+      "sentence": "Not finished: confirm the pairing on the computer."
+    },
+    "revoked": {
+      "label": "Disconnected",
+      "sentence": "Disconnected: pair it again to use it."
+    }
+  },
+  "session": {
+    "closed": {
+      "label": "Closed",
+      "sentence": "Closed."
+    },
+    "unknown": {
+      "label": "State unknown",
+      "sentence": "State unknown: the computer found this session but cannot see what it is doing."
+    },
+    "failed": {
+      "label": "Failed",
+      "sentence": "Failed: the session stopped with an error."
+    },
+    "interrupted": {
+      "label": "Interrupted",
+      "sentence": "Interrupted: the session stopped before it finished."
+    },
+    "starting": {
+      "label": "Starting",
+      "sentence": "Starting on the computer."
+    },
+    "waiting_for_input": {
+      "label": "Waiting for input",
+      "sentence": "Waiting for input in the session."
+    },
+    "working": {
+      "label": "Working",
+      "sentence": "Working."
+    }
+  },
+  "sessionReason": {
+    "access_revoked": "its access to the computer was withdrawn",
+    "agent_missing": "its coding agent is not installed on the computer",
+    "executor_paused": "the computer was turned off",
+    "executor_revoked": "the computer was disconnected",
+    "host_lost": "the computer lost track of it",
+    "lease_ended": "the conversation using the computer ended",
+    "machine_reassigned": "its work moved to another computer",
+    "mover_lost_access": "the person whose move started it can no longer edit the board",
+    "person": "someone closed it",
+    "policy_ended": "its standing access ended",
+    "policy_suspended": "its standing access was suspended",
+    "ticket_left_flow": "its ticket reached an end column",
+    "trigger_changed": "its trigger was changed or turned off",
+    "work_limit": "it reached one of its work limits"
+  },
+  "companion": {
+    "awaiting_confirmation": "Waiting for you to confirm it on this computer",
+    "running": "Running",
+    "stopped": "Stopped",
+    "stopping": "Stopping"
+  },
+  "availability": {
+    "credential_unavailable": "a sign-in the computer needs is missing",
+    "descriptor_unreviewed": "its owner has not approved this on the computer yet",
+    "executor_not_discoverable": "no computer is shared with this agent here",
+    "executor_offline": "the computers it could use are offline",
+    "local_policy_denied": "the computer’s own settings do not allow it",
+    "logical_tool_ungranted": "the agent has not been given this tool",
+    "operation_ungranted": "the agent may not do this on any computer",
+    "scope_mismatch": "no computer is shared with this project",
+    "other": "no computer that can do this is online"
+  },
+  "connection": {
+    "active": {
+      "label": "Connected",
+      "sentence": "Connected and working."
+    },
+    "connected": {
+      "label": "Connected",
+      "sentence": "Connected and working."
+    },
+    "connecting": {
+      "label": "Not finished",
+      "sentence": "Not finished: complete the connection to use it."
+    },
+    "disabled": {
+      "label": "Turned off",
+      "sentence": "Turned off: connect it again to use it."
+    },
+    "disconnected": {
+      "label": "Turned off",
+      "sentence": "Turned off: connect it again to use it."
+    },
+    "error": {
+      "label": "Error",
+      "sentence": "Error: reconnect it, or check its settings."
+    },
+    "expired": {
+      "label": "Needs attention",
+      "sentence": "Needs attention: sign in again to reconnect it."
+    },
+    "needs_reauthorization": {
+      "label": "Needs attention",
+      "sentence": "Needs attention: sign in again to reconnect it."
+    },
+    "paused": {
+      "label": "Turned off",
+      "sentence": "Turned off: connect it again to use it."
+    },
+    "pending_setup": {
+      "label": "Not finished",
+      "sentence": "Not finished: complete the connection to use it."
+    }
+  }
+}

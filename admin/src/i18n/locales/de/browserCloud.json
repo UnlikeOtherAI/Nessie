@@ -36,7 +36,7 @@
     "resetFailed": "Der Browser konnte nicht zurückgesetzt werden.",
     "resetError": "Der Browser konnte nicht zurückgesetzt werden.",
     "lastState": "Browser-Anmeldungen",
-    "loginsDescription": "Dienste, bei denen du den Browser eines Agenten angemeldet hast. Setze den Browser im Tab „Tools“ des Agenten zurück, um die Anmeldungen zu löschen."
+    "loginsDescription": "Dienste, bei denen du dich im Browser eines Agenten angemeldet hast. Setze den Browser im Tab „Zugriff“ des Agenten zurück, um sie zu löschen."
   },
   "cloud": {
     "section": "Cloud-Browser",

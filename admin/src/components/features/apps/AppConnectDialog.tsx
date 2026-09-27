@@ -20,7 +20,7 @@ import {
 } from './app-connect-scope'
 import { AppSecretDialog } from './AppSecretDialog'
 import { ConnectProgress } from './ConnectProgress'
-import { appText } from './app-i18n'
+import { appText } from '../../../i18n/apps'
 
 /**
  * Connecting an app, without leaving the Apps page.
@@ -34,6 +34,8 @@ import { appText } from './app-i18n'
 
 type AppConnectDialogProps = {
   app: AppSummaryRecord
+  /** The audience the review opens on — the app page's Connect tab names one. */
+  initialScope?: AppConnectScopeChoice
   onClose: () => void
   open: boolean
   /** An existing row to reauthorize through the same progress surface. */
@@ -42,6 +44,7 @@ type AppConnectDialogProps = {
 
 export const AppConnectDialog = ({
   app,
+  initialScope = 'user',
   onClose,
   open,
   reconnectConnection = null,
@@ -54,7 +57,11 @@ export const AppConnectDialog = ({
   // a screen. Its value is answered once and submitted, so putting it in the
   // URL would outlive the dialog, survive its cancellation and collide with
   // the tab of whatever page the dialog was opened from.
-  const [scopeChoice, setScopeChoice] = useState<AppConnectScopeChoice>('user')
+  const [scopeChoice, setScopeChoice] = useState<AppConnectScopeChoice>(initialScope)
+  // Each opening starts on the audience its doorway asked for.
+  useEffect(() => {
+    if (open) setScopeChoice(initialScope)
+  }, [initialScope, open])
   const [channelId, setChannelId] = useState('')
   const [projectId, setProjectId] = useState('')
   const channels = useChannels({ enabled: open && scopeChoice === 'channel' })

@@ -11,7 +11,7 @@ import {
   type TicketWorkWakeReason,
 } from '@nessie/schemas'
 import i18n from '../../../i18n/i18n'
-import { triggerText } from '../triggers/trigger-text'
+import { triggerText } from '../../../lib/trigger-text'
 
 /**
  * How ticket work reads to the people on a project

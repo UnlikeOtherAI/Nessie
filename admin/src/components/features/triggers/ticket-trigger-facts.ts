@@ -9,7 +9,7 @@ import { useProjectBoards } from '../../../facades/boards/hooks'
 import type { AgentTriggerRecord } from '../../../lib/api-client'
 import type { KeyValueItem } from '../../shared/KeyValueList'
 import { TICKET_FOLLOW_KIND_OPTIONS } from './ticket-trigger-form'
-import { triggerText } from './trigger-text'
+import { triggerText } from '../../../lib/trigger-text'
 import type { TriggerRegistryMaps } from './trigger-presentation'
 
 /**

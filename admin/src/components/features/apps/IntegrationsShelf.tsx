@@ -1,0 +1,89 @@
+import {
+  faGithub,
+  faGoogle,
+  faJira,
+  faMicrosoft,
+  faSlack,
+  faTrello,
+} from '@fortawesome/free-brands-svg-icons'
+import {
+  faGlobe,
+  faListCheck,
+  faMagnifyingGlassChart,
+  faMicrochip,
+  type IconDefinition,
+} from '@fortawesome/free-solid-svg-icons'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { Link } from 'react-router-dom'
+import { PageBody, Section } from '../../shared/PageBody'
+import type { IntegrationSlug } from '@nessie/schemas'
+import { INTEGRATION_GROUPS, integrationPath } from './integrations-shelf'
+import { appText } from '../../../i18n/apps'
+
+const integrationGroupText = (group: string): string => appText(`integrations.groups.${group}`)
+const integrationName = (slug: IntegrationSlug): string => appText(`integrations.items.${slug}.name`)
+const integrationDescription = (slug: IntegrationSlug): string => appText(`integrations.items.${slug}.description`)
+
+// A service with no mark of its own in the icon set (Linear) is drawn by what
+// it is for.
+const ICONS: Record<IntegrationSlug, IconDefinition> = {
+  'cloud-browser': faGlobe,
+  'deep-water': faMagnifyingGlassChart,
+  github: faGithub,
+  'google-workspace': faGoogle,
+  jira: faJira,
+  linear: faListCheck,
+  'local-ai': faMicrochip,
+  'microsoft-365': faMicrosoft,
+  slack: faSlack,
+  trello: faTrello,
+}
+
+const cardClass = [
+  'flex min-w-0 items-start gap-3 rounded-[var(--radius-lg)] border border-[color:var(--sep)]',
+  'bg-[color:var(--panel)] p-4 transition-colors duration-[var(--duration-fast)]',
+  'hover:border-[color:var(--border-strong)] hover:bg-[color:var(--overlay-weak)]',
+].join(' ')
+
+type IntegrationsShelfProps = {
+  /** The way to the whole registry, for a service that is not on the shelf. */
+  onBrowseAll: () => void
+}
+
+/**
+ * Apps › Integrations: one card per service, grouped by purpose. A card is a
+ * doorway, not a connect button — the service's own page is where every way of
+ * connecting it, for you, a project or the company, is laid out in words.
+ */
+export const IntegrationsShelf = ({ onBrowseAll }: IntegrationsShelfProps) => (
+  <PageBody>
+    {INTEGRATION_GROUPS.map((group) => (
+      <Section key={group.id} title={integrationGroupText(group.id)}>
+        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" data-testid={`integrations-${group.id}`}>
+          {group.items.map((item) => (
+            <li key={item.slug}>
+              <Link className={cardClass} data-testid={`integration-${item.slug}`} to={integrationPath(item.slug)}>
+                <FontAwesomeIcon
+                  aria-hidden="true"
+                  className="mt-0.5 h-5 w-5 flex-shrink-0 text-[color:var(--tx2)]"
+                  icon={ICONS[item.slug]}
+                />
+                <span className="min-w-0">
+                  <span className="block text-sm font-semibold text-[color:var(--tx)]">{integrationName(item.slug)}</span>
+                  <span className="mt-0.5 block text-xs leading-5 text-[color:var(--tx3)]">{integrationDescription(item.slug)}</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </Section>
+    ))}
+    <p className="text-sm text-[color:var(--tx2)]">
+      {appText('integrations.footerLead')}{' '}
+      <button className="text-[color:var(--lnk)] hover:underline" onClick={onBrowseAll} type="button">
+        {appText('catalogue.browseAll')}
+      </button>
+      {appText('integrations.footerTail')}
+    </p>
+  </PageBody>
+)

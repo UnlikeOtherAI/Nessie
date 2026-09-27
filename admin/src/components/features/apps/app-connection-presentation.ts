@@ -1,6 +1,7 @@
 import type { AppConnectionStatus, AppConnectionSummaryRecord } from '@nessie/schemas'
+import { connectionStatusSentence, type StatusTone } from '../../../lib/status-sentences'
+import { appText } from '../../../i18n/apps'
 import i18n from '../../../i18n/i18n'
-import { appText } from './app-i18n'
 
 export type AppConnectionRecoveryAction = 'reconnect' | 'refresh_capabilities'
 
@@ -41,24 +42,18 @@ export const connectionRecoveryActions = (
 
 export type ConnectionStatusPill = {
   label: string
-  tone: 'accent' | 'danger' | 'muted' | 'success' | 'warning'
+  /** The whole sentence, with the remedy — the pill's title. */
+  sentence: string
+  tone: StatusTone
 }
 
 /**
- * Outcome, not mechanism: a person reading "Needs reconnect" knows what to do,
- * where "token expired" only tells them what broke.
+ * Outcome, not mechanism, in the five words everything connected is said in
+ * (`lib/status-sentences.ts`): a person reading "Needs attention: sign in
+ * again" knows what to do, where "token expired" only tells them what broke.
  */
-export const connectionStatusPill = (status: AppConnectionStatus): ConnectionStatusPill => {
-  const entry: Record<AppConnectionStatus, [string, ConnectionStatusPill['tone']]> = {
-    connecting: ['app.connecting', 'accent'],
-    connected: ['app.connected', 'success'],
-    expired: ['app.needsReconnect', 'warning'],
-    error: ['detail.connectionError', 'danger'],
-    disabled: ['app.turnedOff', 'muted'],
-  }
-  const [key, tone] = entry[status]
-  return { label: appText(key), tone }
-}
+export const connectionStatusPill = (status: AppConnectionStatus): ConnectionStatusPill =>
+  connectionStatusSentence(status)
 
 const MINUTE = 60_000
 const HOUR = 60 * MINUTE
@@ -79,11 +74,20 @@ export const connectionConnectedLabel = (
 
   const elapsed = Math.max(0, now - at)
   if (elapsed < MINUTE) return appText('detail.connectedJustNow')
-  const locale = i18n.language ?? 'en-GB'
-  const relative = new Intl.RelativeTimeFormat(locale, { numeric: 'auto', style: 'short' })
-  if (elapsed < HOUR) return relative.format(-Math.floor(elapsed / MINUTE), 'minute')
-  if (elapsed < DAY) return relative.format(-Math.floor(elapsed / HOUR), 'hour')
-  if (elapsed < 30 * DAY) return relative.format(-Math.floor(elapsed / DAY), 'day')
-  const date = new Date(at).toLocaleDateString(locale)
-  return appText('detail.connectedOn', { date })
+  const relative = (value: number, unit: Intl.RelativeTimeFormatUnit): string => {
+    const locale = i18n.resolvedLanguage ?? i18n.language
+    const relativeTime = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(-value, unit)
+    return appText('detail.connectedAgo', { time: relativeTime })
+  }
+  if (elapsed < HOUR) {
+    const minutes = Math.floor(elapsed / MINUTE)
+    return relative(minutes, 'minute')
+  }
+  if (elapsed < DAY) {
+    const hours = Math.floor(elapsed / HOUR)
+    return relative(hours, 'hour')
+  }
+  const days = Math.floor(elapsed / DAY)
+  if (days < 30) return relative(days, 'day')
+  return appText('detail.connectedOn', { date: connection.lastConnectedAt.slice(0, 10) })
 }

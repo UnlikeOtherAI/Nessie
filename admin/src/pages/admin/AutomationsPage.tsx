@@ -1,4 +1,5 @@
 import { TabBar } from '../../components/primitives/TabBar'
+import { useTranslation } from 'react-i18next'
 import type { SettingsTabHostProps } from '../../components/shared/SettingsPanel'
 import { useTabParam } from '../../navigation/useTabParam'
 import { TaskSetsPage } from '../TaskSetsPage'
@@ -9,18 +10,12 @@ const AUTOMATION_TABS = ['triggers', 'batch-jobs', 'workflows'] as const
 
 type AutomationTab = (typeof AUTOMATION_TABS)[number]
 
-const TABS: ReadonlyArray<{ label: string; value: AutomationTab }> = [
-  { label: 'Schedules and triggers', value: 'triggers' },
-  { label: 'Batch jobs', value: 'batch-jobs' },
-  { label: 'Workflows', value: 'workflows' },
-]
-
 // What one tab's list shows — its search, its filters, its selection, its
 // page. A tab change is a different list, so these leave with it rather than
 // narrowing the next one: `?search=` means a trigger phrase on one tab and a
 // workflow phrase on another.
 const TAB_OWNED_PARAMS = [
-  'search', 'status', 'type', 'trigger',
+  'search', 'status', 'type', 'agent', 'project', 'trigger',
   'template', 'installation', 'run', 'failedRuns', 'demonstrationDrafts',
   'cursor', 'direction', 'page',
 ]
@@ -32,21 +27,27 @@ const TAB_OWNED_PARAMS = [
  * tab is the list page it replaced, with its own filters and links intact.
  */
 export const AutomationsPage = () => {
+  const { t } = useTranslation('triggers')
   const [tab, selectTab] = useTabParam('tab', AUTOMATION_TABS, 'triggers', {
     clears: TAB_OWNED_PARAMS,
   })
+  const tabs: ReadonlyArray<{ label: string; value: AutomationTab }> = [
+    { label: t('automations.tabs.triggers'), value: 'triggers' },
+    { label: t('automations.tabs.batchJobs'), value: 'batch-jobs' },
+    { label: t('automations.tabs.workflows'), value: 'workflows' },
+  ]
 
   const host: SettingsTabHostProps = {
-    eyebrow: 'Agents',
+    eyebrow: t('automations.eyebrow'),
     tabs: (
       <TabBar
-        ariaLabel="Automation kinds"
-        items={TABS}
+        ariaLabel={t('automations.ariaLabel')}
+        items={tabs}
         onChange={selectTab}
         value={tab}
       />
     ),
-    title: 'Automations',
+    title: t('automations.title'),
   }
 
   if (tab === 'batch-jobs') return <TaskSetsPage host={host} />

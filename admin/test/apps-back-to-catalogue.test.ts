@@ -259,11 +259,11 @@ const mount = async (entries: string[], element: ReactNamespace.ReactElement) =>
   }
 }
 
-test('the catalogue answers a bare /admin/apps with the view last chosen, not the one it opened on', async () => {
+test('All apps answers its bare address with the view last chosen, not the one it opened on', async () => {
   // What a refresh on Installed leaves behind: the remembered view is
   // Installed and the URL says so.
   dom.window.localStorage.setItem('nessie.apps.filter', 'installed')
-  const screen = await mount(['/admin/apps?filter=installed'], h(
+  const screen = await mount(['/admin/apps?tier=all&filter=installed'], h(
     Routes,
     null,
     h(Route, { element: h(AppsPage), path: '/admin/apps' }),
@@ -278,7 +278,7 @@ test('the catalogue answers a bare /admin/apps with the view last chosen, not th
     // The address Back lands on when the ledger has no entry to pop. The same
     // screen instance is re-shown — the stack retains it — so a remembered
     // view frozen at mount would flip the strip back to Installed here.
-    await screen.go('/admin/apps')
+    await screen.go('/admin/apps?tier=all')
     assert.match(screen.checkedFilter() ?? '', /^All/)
   } finally {
     await screen.unmount()
@@ -287,7 +287,7 @@ test('the catalogue answers a bare /admin/apps with the view last chosen, not th
 
 test('Back from an app returns to the catalogue entry the reader left, filter and all', async () => {
   dom.window.localStorage.setItem('nessie.apps.filter', 'installed')
-  const screen = await mount(['/admin/apps?filter=all'], h(
+  const screen = await mount(['/admin/apps?tier=all&filter=all'], h(
     Routes,
     null,
     h(Route, { element: h(AppsPage), path: '/admin/apps' }),
@@ -301,7 +301,7 @@ test('Back from an app returns to the catalogue entry the reader left, filter an
     await screen.click(screen.backButton())
     // Popped, not replaced with the bare parent address: `?filter=all` is the
     // reader's own state, and the catalogue reads it back.
-    assert.equal(screen.location(), '/admin/apps?filter=all')
+    assert.equal(screen.location(), '/admin/apps?tier=all&filter=all')
     assert.match(screen.checkedFilter() ?? '', /^All/)
   } finally {
     await screen.unmount()

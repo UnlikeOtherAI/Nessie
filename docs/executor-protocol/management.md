@@ -1,7 +1,7 @@
 # Executor management reads and agent access
 
-The executor detail surface owns **Agents**, **Sessions**, **Permissions** and
-**Activity**. Its doorways are the computers lists (Admin › Computers and Your
+The executor detail surface (a computer's page, `?tab=`) owns **Overview**,
+**Agents**, **Sharing**, **Sessions** and **Activity**. Its doorways are the computers lists (Admin › Computers and Your
 settings › Your computers) and a project's Settings › Computers. [Executor sharing](../standards/executor-sharing.md) is authoritative for
 direct agent assignment, people/project/team sharing and immediate signed
 capability reports. There is no permission-review badge or queue.

@@ -23,7 +23,10 @@ const TableFrame = ({ children }: { children: React.ReactNode }) => {
     expandable={false}
     label={t('table.ariaLabel')}
   >
-    <table className="admin-table w-full border-collapse">{children}</table>
+    {/* A list, not a data grid: each cell carries its own width and the name
+        takes the rest, so `data-layout="fixed"` lifts the shared viewport's
+        10rem floor that pushed a row's actions off a phone's edge. */}
+    <table className="admin-table w-full border-collapse" data-layout="fixed">{children}</table>
   </ExpandableTable>
 }
 

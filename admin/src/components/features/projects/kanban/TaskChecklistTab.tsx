@@ -116,7 +116,7 @@ export const TaskChecklistTab = ({ taskId }: { taskId: string }) => {
         <div className="flex items-center justify-between gap-3">
           <Link
             className="text-sm underline"
-            to={selected ? `/admin/agents/${selected.agentId}?agentTab=to-dos` : '/admin/agents'}
+            to={selected ? `/admin/agents/${selected.agentId}?tab=activity` : '/admin/agents'}
           >
             {t('checklist.manageTemplates')}
           </Link>

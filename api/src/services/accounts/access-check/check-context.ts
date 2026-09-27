@@ -170,7 +170,8 @@ export const accountHref = (account: AccountRecord): string =>
     ? `/settings/accounts/${account.id}`
     : `/admin/connections/${account.id}`
 
-export const agentToolsHref = (agentId: string): string => `/admin/agents/${agentId}?agentTab=tools`
+/** An agent's tools are on its page's Access tab (`/admin/agents/:id?tab=access`). */
+export const agentToolsHref = (agentId: string): string => `/admin/agents/${agentId}?tab=access`
 
 /** The account's own status, as the first step every check starts from. */
 export const accountStep = (account: AccountRecord, viewerMayRepair: boolean): AccessCheckStep => {

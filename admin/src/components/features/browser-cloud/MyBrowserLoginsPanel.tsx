@@ -4,8 +4,8 @@ import { useTranslation } from 'react-i18next'
 import { useMyBrowserLogins } from '../../../facades/browser-cloud/hooks'
 import { SectionLabel } from '../../primitives/SectionLabel'
 
-const formatDate = (iso: string, locale: string): string =>
-  new Date(iso).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' })
+const formatDate = (iso: string): string =>
+  new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
 
 /**
  * Every sign-in this person performed, across agents.
@@ -15,7 +15,7 @@ const formatDate = (iso: string, locale: string): string =>
  * than by the agent, and each row links to the agent that holds it.
  */
 export const MyBrowserLoginsPanel = () => {
-  const { t, i18n } = useTranslation('browserCloud')
+  const { t } = useTranslation('browserCloud')
   const logins = useMyBrowserLogins()
   const rows = logins.data?.logins ?? []
   if (logins.isLoading || rows.length === 0) return null
@@ -41,7 +41,7 @@ export const MyBrowserLoginsPanel = () => {
                 {login.agentName}
               </Link>
             </span>
-            <span className="text-xs text-[color:var(--tx3)]">{formatDate(login.createdAt, i18n.language)}</span>
+            <span className="text-xs text-[color:var(--tx3)]">{formatDate(login.createdAt)}</span>
           </li>
         ))}
       </ul>

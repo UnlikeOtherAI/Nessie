@@ -143,6 +143,7 @@ type ResolveAgentDmsInput = {
   agents: AgentRecord[]
   channels: ChannelRecord[]
   currentChannelId?: string
+  displayAgentName?: (agent: AgentRecord) => string
   pinnedChannelIds: Set<string>
   systemAgents: AgentRecord[]
 }
@@ -151,6 +152,7 @@ export const resolveAgentDms = ({
   agents,
   channels,
   currentChannelId,
+  displayAgentName,
   pinnedChannelIds,
   systemAgents,
 }: ResolveAgentDmsInput): SidebarAgentDm[] =>
@@ -168,7 +170,7 @@ export const resolveAgentDms = ({
           dmChannelId: channel.id,
           id: agent.id,
           agentId: agent.id,
-          label: agent.name,
+          label: displayAgentName?.(agent) ?? agent.name,
           ...(agent.systemManaged && agent.systemSlug
             ? { displayIdentity: {
               agentKind: agent.agentKind,
@@ -196,7 +198,9 @@ export const resolveAgentDms = ({
           dmChannelId: channel.id,
           id: globalAgent?.id ?? channel.id,
           agentId: globalAgent?.id ?? null,
-          label: globalAgent?.name ?? channel.label,
+          label: globalAgent
+            ? displayAgentName?.(globalAgent) ?? globalAgent.name
+            : channel.label,
           ...(globalAgent?.systemManaged && globalAgent.systemSlug
             ? { displayIdentity: {
               agentKind: globalAgent.agentKind,

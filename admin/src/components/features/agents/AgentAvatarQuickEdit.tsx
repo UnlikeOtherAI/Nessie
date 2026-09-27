@@ -23,7 +23,7 @@ import {
 import { AgentAvatarGenerationIndicator } from './AgentAvatarGenerationIndicator'
 import { agentDisplayName } from './agent-display-name'
 
-type AgentAvatarContext = {
+export type AgentAvatarContext = {
   name: string
   role: string
   systemPrompt: string

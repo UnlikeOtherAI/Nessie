@@ -7,7 +7,7 @@ import type { BoardColumnView } from '../projects/kanban/kanban-config'
 import { TriggerEditorDialog } from '../triggers/TriggerEditorDialog'
 import { isTicketTargetChannel } from '../triggers/ticket-trigger-form'
 import type { DefaultTarget } from '../triggers/trigger-config'
-import { triggerText } from '../triggers/trigger-text'
+import { triggerText } from '../../../lib/trigger-text'
 import { projectBoardColumnName } from '../projects/board-name-presentation'
 
 /**
