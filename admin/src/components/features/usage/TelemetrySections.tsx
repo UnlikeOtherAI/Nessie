@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import {
   useConnectorUsage,
   useFileUsage,
@@ -31,13 +32,6 @@ const TOKEN_GROUP: Record<TokenBy, string> = {
   provider: 'provider',
   run: 'runId',
 }
-const TOKEN_BY_ITEMS = [
-  { label: 'Model', value: 'model' },
-  { label: 'Provider', value: 'provider' },
-  { label: 'Conversation', value: 'channel' },
-  { label: 'Run', value: 'run' },
-] as const
-
 const CONNECTOR_BY = ['type', 'agent', 'channel', 'connector', 'operation'] as const
 type ConnectorBy = (typeof CONNECTOR_BY)[number]
 const CONNECTOR_GROUP: Record<ConnectorBy, string> = {
@@ -47,23 +41,18 @@ const CONNECTOR_GROUP: Record<ConnectorBy, string> = {
   operation: 'operation',
   type: 'connectorType',
 }
-const CONNECTOR_BY_ITEMS = [
-  { label: 'Kind', value: 'type' },
-  { label: 'Agent', value: 'agent' },
-  { label: 'Conversation', value: 'channel' },
-  { label: 'Connection', value: 'connector' },
-  { label: 'Operation', value: 'operation' },
-] as const
-
-const OUTCOME_LABEL: Record<string, string> = {
-  cancelled: 'Cancelled',
-  completed: 'Completed',
-  failed: 'Failed',
-  running: 'Still running',
-  unknown: 'No run recorded',
+const OUTCOME_LABEL_KEY: Record<string, string> = {
+  cancelled: 'telemetry.outcome.cancelled',
+  completed: 'telemetry.outcome.completed',
+  failed: 'telemetry.outcome.failed',
+  running: 'telemetry.details.outcomeStillRunning',
+  unknown: 'telemetry.details.outcomeNoRun',
 }
 
-const FILE_OPERATION_LABEL: Record<string, string> = { download: 'Downloads', upload: 'Uploads' }
+const FILE_OPERATION_LABEL_KEY: Record<string, string> = {
+  download: 'telemetry.details.downloads',
+  upload: 'telemetry.details.uploads',
+}
 
 // A run or conversation id has no break in it; it may break anywhere rather
 // than push its fixed-width column wider.
@@ -76,57 +65,73 @@ const phoneDetail = (text: string) => (
 )
 
 export const TokenTelemetrySection = ({ enabled }: { enabled: boolean }) => {
+  const { t } = useTranslation('operations')
   const [by, setBy] = useTabParam('by', TOKEN_BY, 'model')
   const summary = useTokenSummary(TOKEN_GROUP[by], enabled)
   const estimate = useMonthlyEstimate(enabled)
   const data = summary.data
+  const byItems = [
+    { label: t('telemetry.details.group.model'), value: 'model' },
+    { label: t('telemetry.details.group.provider'), value: 'provider' },
+    { label: t('telemetry.details.group.conversation'), value: 'channel' },
+    { label: t('telemetry.details.group.run'), value: 'run' },
+  ] as const
   const columns: DataTableColumn<TokenSummary['breakdowns'][number]>[] = [
     {
-      header: TOKEN_BY_ITEMS.find((item) => item.value === by)?.label ?? 'Key',
+      header: byItems.find((item) => item.value === by)?.label ?? t('telemetry.details.key'),
       key: 'key',
       render: (row) => (
         <>
           {keyCell(row.key)}
-          {phoneDetail(`${formatTokens(row.totalTokens)} tokens`)}
+          {phoneDetail(t('telemetry.details.tokenCount', {
+            count: row.totalTokens, formattedCount: formatTokens(row.totalTokens),
+          }))}
         </>
       ),
     },
-    { align: 'right', header: 'Input', key: 'input', render: (row) => formatTokens(row.inputTokens), secondary: true, width: '8rem' },
-    { align: 'right', header: 'Output', key: 'output', render: (row) => formatTokens(row.outputTokens), secondary: true, width: '8rem' },
-    { align: 'right', header: 'Tokens', key: 'tokens', render: (row) => formatTokens(row.totalTokens), secondary: true, width: '8rem' },
-    { align: 'right', header: 'Estimated cost', key: 'cost', render: formatEstimate, width: '10rem' },
+    { align: 'right', header: t('telemetry.details.input'), key: 'input', render: (row) => formatTokens(row.inputTokens), secondary: true, width: '8rem' },
+    { align: 'right', header: t('telemetry.details.output'), key: 'output', render: (row) => formatTokens(row.outputTokens), secondary: true, width: '8rem' },
+    { align: 'right', header: t('telemetry.details.tokens'), key: 'tokens', render: (row) => formatTokens(row.totalTokens), secondary: true, width: '8rem' },
+    { align: 'right', header: t('telemetry.estimatedCost'), key: 'cost', render: formatEstimate, width: '10rem' },
   ]
 
   return (
-    <Section title="Tokens">
-      <QueryState errorLabel="Token usage could not be loaded." loadingLabel="Loading token usage…" query={summary}>
+    <Section title={t('telemetry.details.tokens')}>
+      <QueryState errorLabel={t('telemetry.tokenLoadFailed')} loadingLabel={t('telemetry.tokenLoading')} query={summary}>
         {() => data ? (
           <div className="grid gap-3">
             <StatGrid className="lg:grid-cols-3">
               <StatTile
-                detail={`${formatTokens(data.totalInputTokens)} in, ${formatTokens(data.totalOutputTokens)} out`}
-                label="Tokens"
+                detail={t('telemetry.inputOutput', {
+                  input: formatTokens(data.totalInputTokens), output: formatTokens(data.totalOutputTokens),
+                })}
+                label={t('telemetry.details.tokens')}
                 value={formatTokens(data.totalTokens)}
               />
               <StatTile
                 detail={data.totalUnpricedTokens > 0
-                  ? `Leaves out ${formatTokens(data.totalUnpricedTokens)} tokens with no price`
+                  ? t('telemetry.details.unpricedTokens', {
+                    count: data.totalUnpricedTokens,
+                    formattedCount: formatTokens(data.totalUnpricedTokens),
+                  })
                   : undefined}
-                label="Estimated cost"
+                label={t('telemetry.estimatedCost')}
                 value={formatUsd(data.totalEstimatedCost)}
               />
               <StatTile
-                detail={estimate.data ? `Day ${estimate.data.daysElapsed} of ${estimate.data.daysInMonth}` : undefined}
-                label="Estimated for the month"
+                detail={estimate.data
+                  ? t('telemetry.dayOf', { day: estimate.data.daysElapsed, total: estimate.data.daysInMonth })
+                  : undefined}
+                label={t('telemetry.details.estimatedMonth')}
                 value={formatUsd(estimate.data?.projectedMonthlyCost ?? 0)}
               />
             </StatGrid>
-            <TabBar ariaLabel="Break tokens down by" items={TOKEN_BY_ITEMS} onChange={setBy} role="radiogroup" value={by} />
+            <TabBar ariaLabel={t('telemetry.details.breakTokensBy')} items={byItems} onChange={setBy} role="radiogroup" value={by} />
             <DataTable
               columns={columns}
-              empty="No tokens recorded yet."
+              empty={t('telemetry.details.noTokens')}
               expandable={false}
-              label="Tokens"
+              label={t('telemetry.details.tokens')}
               layout="fixed"
               rowKey={(row) => row.key}
               rows={data.breakdowns}
@@ -139,31 +144,37 @@ export const TokenTelemetrySection = ({ enabled }: { enabled: boolean }) => {
 }
 
 export const OutcomeTelemetrySection = ({ enabled }: { enabled: boolean }) => {
+  const { t } = useTranslation('operations')
   const outcomes = useUsageByOutcome(enabled)
   const columns: DataTableColumn<OutcomeUsageSummary['outcomes'][number]>[] = [
     {
-      header: 'How the run ended',
+      header: t('telemetry.details.howRunEnded'),
       key: 'outcome',
-      render: (row) => (
-        <>
-          {OUTCOME_LABEL[row.outcome] ?? row.outcome}
-          {phoneDetail(`${formatTokens(row.runCount)} runs · ${formatTokens(row.totalTokens)} tokens`)}
+      render: (row) => {
+        const labelKey = OUTCOME_LABEL_KEY[row.outcome]
+        return <>
+          {labelKey ? t(labelKey) : row.outcome}
+          {phoneDetail(`${t('telemetry.details.runsCount', {
+            count: row.runCount, formattedCount: formatTokens(row.runCount),
+          })} · ${t('telemetry.details.tokenCount', {
+            count: row.totalTokens, formattedCount: formatTokens(row.totalTokens),
+          })}`)}
         </>
-      ),
+      },
     },
-    { align: 'right', header: 'Runs', key: 'runs', render: (row) => formatTokens(row.runCount), secondary: true, width: '6rem' },
-    { align: 'right', header: 'Tokens', key: 'tokens', render: (row) => formatTokens(row.totalTokens), secondary: true, width: '8rem' },
-    { align: 'right', header: 'Estimated cost', key: 'cost', render: (row) => formatUsd(row.estimatedCost), width: '10rem' },
+    { align: 'right', header: t('telemetry.details.runs'), key: 'runs', render: (row) => formatTokens(row.runCount), secondary: true, width: '6rem' },
+    { align: 'right', header: t('telemetry.details.tokens'), key: 'tokens', render: (row) => formatTokens(row.totalTokens), secondary: true, width: '8rem' },
+    { align: 'right', header: t('telemetry.estimatedCost'), key: 'cost', render: (row) => formatUsd(row.estimatedCost), width: '10rem' },
   ]
   return (
-    <Section description="What runs spent, by how they ended — so spend on failed runs is visible." title="Spend by run outcome">
-      <QueryState errorLabel="Spend by run outcome could not be loaded." loadingLabel="Loading…" query={outcomes}>
+    <Section description={t('telemetry.details.outcomeDescription')} title={t('telemetry.spendByOutcome')}>
+      <QueryState errorLabel={t('telemetry.details.outcomeError')} loadingLabel={t('telemetry.details.loading')} query={outcomes}>
         {() => (
           <DataTable
             columns={columns}
-            empty="No runs recorded yet."
+            empty={t('telemetry.details.noRuns')}
             expandable={false}
-            label="Spend by run outcome"
+            label={t('telemetry.spendByOutcome')}
             layout="fixed"
             rowKey={(row) => row.outcome}
             rows={outcomes.data?.outcomes ?? []}
@@ -175,29 +186,43 @@ export const OutcomeTelemetrySection = ({ enabled }: { enabled: boolean }) => {
 }
 
 export const FileTelemetrySection = ({ enabled }: { enabled: boolean }) => {
+  const { t } = useTranslation('operations')
   const files = useFileUsage(enabled)
   const data = files.data
   const columns: DataTableColumn<FileUsageSummary['breakdowns'][number]>[] = [
-    { header: 'Transfers', key: 'key', render: (row) => FILE_OPERATION_LABEL[row.key] ?? row.key },
-    { align: 'right', header: 'Events', key: 'events', render: (row) => formatTokens(row.events) },
-    { align: 'right', header: 'Size', key: 'bytes', render: (row) => formatBytes(row.bytes) },
+    {
+      header: t('telemetry.transfers'),
+      key: 'key',
+      render: (row) => {
+        const labelKey = FILE_OPERATION_LABEL_KEY[row.key]
+        return labelKey ? t(labelKey) : row.key
+      },
+    },
+    { align: 'right', header: t('telemetry.details.events'), key: 'events', render: (row) => formatTokens(row.events) },
+    { align: 'right', header: t('telemetry.details.size'), key: 'bytes', render: (row) => formatBytes(row.bytes) },
   ]
   return (
-    <Section title="Files">
-      <QueryState errorLabel="File usage could not be loaded." loadingLabel="Loading file usage…" query={files}>
+    <Section title={t('telemetry.details.files')}>
+      <QueryState errorLabel={t('telemetry.fileLoadFailed')} loadingLabel={t('telemetry.fileLoading')} query={files}>
         {() => data ? (
           <div className="grid gap-3">
             <StatGrid className="lg:grid-cols-4">
-              <StatTile detail={`${formatTokens(data.currentAttachmentCount)} files`} label="Stored" value={formatBytes(data.currentStoredBytes)} />
-              <StatTile label="Uploaded" value={formatBytes(data.uploadBytes)} />
-              <StatTile label="Downloaded" value={formatBytes(data.downloadBytes)} />
-              <StatTile detail={`${formatTokens(data.totalTransferEvents)} transfers`} label="Transferred" value={formatBytes(data.totalTransferBytes)} />
+              <StatTile detail={t('telemetry.details.fileCount', {
+                count: data.currentAttachmentCount,
+                formattedCount: formatTokens(data.currentAttachmentCount),
+              })} label={t('telemetry.stored')} value={formatBytes(data.currentStoredBytes)} />
+              <StatTile label={t('telemetry.uploaded')} value={formatBytes(data.uploadBytes)} />
+              <StatTile label={t('telemetry.downloaded')} value={formatBytes(data.downloadBytes)} />
+              <StatTile detail={t('telemetry.details.transferCount', {
+                count: data.totalTransferEvents,
+                formattedCount: formatTokens(data.totalTransferEvents),
+              })} label={t('telemetry.transfers')} value={formatBytes(data.totalTransferBytes)} />
             </StatGrid>
             {data.breakdowns.length > 0 ? (
               <DataTable
                 columns={columns}
                 expandable={false}
-                label="File transfers"
+                label={t('telemetry.details.fileTransfers')}
                 rowKey={(row) => row.key}
                 rows={data.breakdowns}
               />
@@ -210,38 +235,48 @@ export const FileTelemetrySection = ({ enabled }: { enabled: boolean }) => {
 }
 
 export const ConnectorTelemetrySection = ({ enabled }: { enabled: boolean }) => {
+  const { t } = useTranslation('operations')
   const [by, setBy] = useTabParam('connectorBy', CONNECTOR_BY, 'type')
   const connectors = useConnectorUsage(CONNECTOR_GROUP[by], enabled)
   const data = connectors.data
+  const byItems = [
+    { label: t('telemetry.details.group.kind'), value: 'type' },
+    { label: t('telemetry.details.group.agent'), value: 'agent' },
+    { label: t('telemetry.details.group.conversation'), value: 'channel' },
+    { label: t('telemetry.details.group.connection'), value: 'connector' },
+    { label: t('telemetry.details.group.operation'), value: 'operation' },
+  ] as const
   const columns: DataTableColumn<ConnectorSummary['breakdowns'][number]>[] = [
     {
-      header: CONNECTOR_BY_ITEMS.find((item) => item.value === by)?.label ?? 'Key',
+      header: byItems.find((item) => item.value === by)?.label ?? t('telemetry.details.key'),
       key: 'key',
       render: (row) => (
         <>
           {keyCell(row.key)}
-          {phoneDetail(`${formatTokens(row.calls)} calls`)}
+          {phoneDetail(t('telemetry.details.callCount', {
+            count: row.calls, formattedCount: formatTokens(row.calls),
+          }))}
         </>
       ),
     },
-    { align: 'right', header: 'Calls', key: 'calls', render: (row) => formatTokens(row.calls), secondary: true, width: '6rem' },
-    { align: 'right', header: 'Estimated cost', key: 'cost', render: (row) => formatUsd(row.cost), width: '10rem' },
+    { align: 'right', header: t('telemetry.details.calls'), key: 'calls', render: (row) => formatTokens(row.calls), secondary: true, width: '6rem' },
+    { align: 'right', header: t('telemetry.estimatedCost'), key: 'cost', render: (row) => formatUsd(row.cost), width: '10rem' },
   ]
   return (
-    <Section description="Calls agents made to connected services and tools." title="Connections">
-      <QueryState errorLabel="Connection usage could not be loaded." loadingLabel="Loading connection usage…" query={connectors}>
+    <Section description={t('telemetry.details.connectorDescription')} title={t('telemetry.details.connections')}>
+      <QueryState errorLabel={t('telemetry.connectorLoadFailed')} loadingLabel={t('telemetry.connectorLoading')} query={connectors}>
         {() => data ? (
           <div className="grid gap-3">
             <StatGrid className="lg:grid-cols-2">
-              <StatTile label="Calls" value={formatTokens(data.totalCalls)} />
-              <StatTile label="Estimated cost" value={formatUsd(data.totalCost)} />
+              <StatTile label={t('telemetry.details.calls')} value={formatTokens(data.totalCalls)} />
+              <StatTile label={t('telemetry.estimatedCost')} value={formatUsd(data.totalCost)} />
             </StatGrid>
-            <TabBar ariaLabel="Break connection calls down by" items={CONNECTOR_BY_ITEMS} onChange={setBy} role="radiogroup" value={by} />
+            <TabBar ariaLabel={t('telemetry.details.breakConnectionsBy')} items={byItems} onChange={setBy} role="radiogroup" value={by} />
             <DataTable
               columns={columns}
-              empty="No calls recorded yet."
+              empty={t('telemetry.details.noCalls')}
               expandable={false}
-              label="Connection calls"
+              label={t('telemetry.details.connectionCalls')}
               layout="fixed"
               rowKey={(row) => row.key}
               rows={data.breakdowns}
