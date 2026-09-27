@@ -1,5 +1,4 @@
-import { faFilter } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { KNOWLEDGE_ICONS, KnowledgeGlyph } from '../knowledge-icons'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Model } from '@ironcalc/wasm'
@@ -118,7 +117,7 @@ export const FilterHeaderButtons = ({
             style={{ fontSize: 9, left: entry.left, top: entry.top }}
             type="button"
           >
-            <FontAwesomeIcon icon={faFilter} />
+            <KnowledgeGlyph icon={KNOWLEDGE_ICONS.filter} />
           </button>
         )
       })}

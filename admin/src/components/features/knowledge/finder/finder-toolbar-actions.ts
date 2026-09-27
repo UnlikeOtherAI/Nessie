@@ -1,27 +1,10 @@
-import {
-  faArrowDownWideShort,
-  faFolderPlus,
-  faGear,
-  faPlus,
-} from '@fortawesome/free-solid-svg-icons'
-import {
-  ArrowDown,
-  ArrowDownAZ,
-  ArrowDownWideNarrow,
-  ArrowUp,
-  CalendarDays,
-  Clock3,
-  FolderPlus,
-  Plus,
-  Ruler,
-  Shapes,
-  type LucideIcon,
-} from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 import type {
   PageHeaderAction,
   PageHeaderButtonAction,
   PageHeaderMenuItem,
 } from '../../../shared/ResponsivePageHeader'
+import { KNOWLEDGE_ICONS } from '../knowledge-icons'
 import {
   composeFinderSort,
   finderSortLabel,
@@ -110,11 +93,11 @@ export type FinderToolbarInput = {
 
 const SORT_KEYS: FinderSortKey[] = ['name', 'modified', 'created', 'size', 'kind']
 const SORT_OUTLINE_ICONS: Record<FinderSortKey, LucideIcon> = {
-  name: ArrowDownAZ,
-  modified: Clock3,
-  created: CalendarDays,
-  size: Ruler,
-  kind: Shapes,
+  name: KNOWLEDGE_ICONS.arrowDownAZ,
+  modified: KNOWLEDGE_ICONS.clock,
+  created: KNOWLEDGE_ICONS.calendar,
+  size: KNOWLEDGE_ICONS.ruler,
+  kind: KNOWLEDGE_ICONS.shapes,
 }
 
 const sortMenuItems = (
@@ -147,14 +130,14 @@ const sortMenuItems = (
       id: 'sort-ascending',
       label: finderText('ascending', 'Ascending'),
       onSelect: () => onSelectSort(composeFinderSort(key, 'asc')),
-      outlineIcon: ArrowUp,
+      outlineIcon: KNOWLEDGE_ICONS.arrowUp,
     },
     {
       checked: direction === 'desc',
       id: 'sort-descending',
       label: finderText('descending', 'Descending'),
       onSelect: () => onSelectSort(composeFinderSort(key, 'desc')),
-      outlineIcon: ArrowDown,
+      outlineIcon: KNOWLEDGE_ICONS.arrowDown,
     },
   ]
 }
@@ -170,14 +153,12 @@ export const buildFinderToolbarActions = (input: FinderToolbarInput): PageHeader
     // makes the person answer the same question twice.
     ...(writable || input.isRootColumn
       ? [{
-          icon: faPlus,
-          outlineIcon: Plus,
+          outlineIcon: KNOWLEDGE_ICONS.plus,
           id: 'new',
           items: [
             ...(writable || input.isRootColumn
               ? [{
-                  icon: faFolderPlus,
-                  outlineIcon: FolderPlus,
+                  outlineIcon: KNOWLEDGE_ICONS.folderPlus,
                   id: 'new-folder',
                   // At the Knowledge root there is no space to create a folder
                   // in. The row being added is a space, which needs a visibility
@@ -217,8 +198,7 @@ export const buildFinderToolbarActions = (input: FinderToolbarInput): PageHeader
       : []),
     {
       disabled: input.isVirtualColumn,
-      icon: faArrowDownWideShort,
-      outlineIcon: ArrowDownWideNarrow,
+      outlineIcon: KNOWLEDGE_ICONS.arrowDownWideNarrow,
       id: 'sort',
       items: sortMenuItems(input.sort, input.onSelectSort),
       kind: 'menu',
@@ -233,13 +213,11 @@ export const buildFinderToolbarActions = (input: FinderToolbarInput): PageHeader
     },
     ...(input.showViewAction
       ? [{
-          icon: selectedView?.icon,
-          outlineIcon: selectedView?.outlineIcon,
+          outlineIcon: selectedView?.icon,
           id: 'view',
           items: views.map((option) => ({
             checked: option.value === input.view,
-            icon: option.icon,
-            outlineIcon: option.outlineIcon,
+            outlineIcon: option.icon,
             id: option.value,
             label: option.label,
             onSelect: () => input.onSelectView(option.value),
@@ -266,7 +244,7 @@ export const buildFinderToolbarActions = (input: FinderToolbarInput): PageHeader
     ...(input.canManageSpace
       ? [{
           compact: true,
-          icon: faGear,
+          outlineIcon: KNOWLEDGE_ICONS.sliders,
           id: 'sharing-settings',
           label: finderText('sharingAndSettings', 'Sharing & settings'),
           onSelect: input.onOpenSettings,

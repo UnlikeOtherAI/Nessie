@@ -1,12 +1,7 @@
+import type { LucideIcon } from 'lucide-react'
+import { KNOWLEDGE_ICONS, KnowledgeGlyph } from '../knowledge-icons'
 import type { KeyboardEvent, MouseEvent, ReactNode, Ref } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  faChevronRight,
-  faLock,
-  faUserGroup,
-  type IconDefinition,
-} from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import type { KnowledgeIndexingState } from '@nessie/schemas'
 import { isDesktopApp } from '../../../../lib/desktop'
 import { Pill } from '../../../primitives/Pill'
@@ -56,7 +51,7 @@ export type FinderRowProps = {
   elementRef?: Ref<HTMLButtonElement>
   /** A shared folder the viewer may read but not write takes a lock badge. */
   locked?: boolean
-  icon?: IconDefinition
+  icon?: LucideIcon
   /** The CSS custom property name the glyph is painted with (`--accent`). */
   iconTone?: string
   id: string
@@ -169,8 +164,8 @@ export const finderClickOpens = (
   return gesture === 'double' ? event.detail === 2 : event.detail <= 1
 }
 
-const glyph = (icon: IconDefinition, tone: string, title?: string) => (
-  <FontAwesomeIcon
+const glyph = (icon: LucideIcon, tone: string, title?: string) => (
+  <KnowledgeGlyph
     className="h-3.5 w-3.5 shrink-0"
     icon={icon}
     style={{ color: `var(${tone})` }}
@@ -201,7 +196,7 @@ const IndexingGlyph = ({
   const copy = indexingCopy(indexing, familyLabel)
   if (copy.glyph === 'none' || !copy.icon) return null
   return (
-    <FontAwesomeIcon
+    <KnowledgeGlyph
       aria-label={copy.sentence}
       className={`h-3.5 w-3.5 shrink-0${copy.spin ? ' animate-spin' : ''}`}
       icon={copy.icon}
@@ -291,7 +286,7 @@ export const FinderRow = ({
   const leadingNode = leading ?? (icon
     ? (
       <span className="relative flex h-4 w-4 items-center justify-center">
-        <FontAwesomeIcon
+        <KnowledgeGlyph
           className="h-3.5 w-3.5"
           fixedWidth
           icon={icon}
@@ -301,9 +296,9 @@ export const FinderRow = ({
           // A folder somebody shared read-only. The badge sits on the glyph
           // rather than in the trailing lane because it is a property of the
           // folder, not a thing the row can tell you about itself.
-          <FontAwesomeIcon
+          <KnowledgeGlyph
             className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 text-[color:var(--tx3)]"
-            icon={faLock}
+            icon={KNOWLEDGE_ICONS.lock}
             title={t('folderReadOnly')}
           />
         ) : null}
@@ -373,7 +368,7 @@ export const FinderRow = ({
           {gridTemplate ? null : trailing}
           {shareCount > 0
             ? glyph(
-              faUserGroup,
+              KNOWLEDGE_ICONS.users,
               '--tx3',
               t(shareCount === 1 ? 'personalShared_one' : 'personalShared_other', { count: shareCount }),
             )
@@ -382,9 +377,9 @@ export const FinderRow = ({
             ? <IndexingGlyph familyLabel={indexingFamilyLabel} indexing={indexing} />
             : null}
           {chevron ? (
-            <FontAwesomeIcon
+            <KnowledgeGlyph
               className="finder-row-chevron h-3 w-3 shrink-0 text-[color:var(--tx3)]"
-              icon={faChevronRight}
+              icon={KNOWLEDGE_ICONS.chevronRight}
             />
           ) : null}
         </>

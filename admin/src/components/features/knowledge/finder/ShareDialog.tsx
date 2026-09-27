@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react'
+import { KNOWLEDGE_ICONS, KnowledgeGlyph } from '../knowledge-icons'
 import { useTranslation } from 'react-i18next'
-import { faChevronDown } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import type { KnowledgePageShareAccess, KnowledgePageShareRecord } from '@nessie/schemas'
 import { toFormErrors } from '../../../../facades/forms/form-errors'
 import { useUsers } from '../../../../facades/users/hooks'
@@ -87,7 +86,7 @@ const ShareRow = ({
         {/* The size goes on the span: an unlayered `button { font: inherit }`
             outranks a layered `text-xs` on the control itself. */}
         <span className="text-xs">{shareLevelLabel(share.access)}</span>
-        <FontAwesomeIcon className="h-2.5 w-2.5" icon={faChevronDown} />
+        <KnowledgeGlyph className="h-2.5 w-2.5" icon={KNOWLEDGE_ICONS.chevronDown} />
       </button>
       <Popover
         anchorRef={buttonRef}

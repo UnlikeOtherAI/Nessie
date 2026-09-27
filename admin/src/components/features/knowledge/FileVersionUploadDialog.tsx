@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react'
+import { KNOWLEDGE_ICONS, KnowledgeGlyph } from './knowledge-icons'
 import { useTranslation } from 'react-i18next'
-import { faCloudArrowUp } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { firstFileOnly, useFileDrop } from '../../../hooks/useFileDrop'
 import { Dialog } from '../../shared/Dialog'
 
@@ -54,7 +53,7 @@ export const FileVersionUploadDialog = ({
         type="button"
         {...dropHandlers}
       >
-        <FontAwesomeIcon className="h-8 w-8 text-[color:var(--accent)]" icon={faCloudArrowUp} />
+        <KnowledgeGlyph className="h-8 w-8 text-[color:var(--accent)]" icon={KNOWLEDGE_ICONS.cloudUpload} />
         {uploading ? (
           <>
             <span className="text-sm font-medium text-[color:var(--tx)]">

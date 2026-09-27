@@ -1,13 +1,5 @@
 import { useRef, useState, type RefObject } from 'react'
-import {
-  faDownload,
-  faEye,
-  faGrip,
-  faList,
-  faTrash,
-  faXmark,
-} from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { KNOWLEDGE_ICONS, KnowledgeGlyph, knowledgeIconForMime } from './knowledge-icons'
 import { useTranslation } from 'react-i18next'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { attachmentThumbnailPath, downloadAuthedPath, useAuthedObjectUrlFromPath } from '../../../lib/uploads'
@@ -24,7 +16,6 @@ import { ConfirmDialog } from '../../shared/ConfirmDialog'
 import { DropZoneOverlay } from '../../shared/DropZoneOverlay'
 import { QueryState } from '../../shared/QueryState'
 import { Row, RowList } from '../../shared/RowList'
-import { iconForMime } from '../../shared/file-icons'
 import { firstFileOnly, useFileDrop } from '../../../hooks/useFileDrop'
 import { canViewAttachment, useAttachmentViewer } from '../../shared/AttachmentViewer'
 import { SectionLabel } from '../../primitives/SectionLabel'
@@ -132,14 +123,14 @@ export const AttachmentsDrawer = ({
               className="flex h-8 w-8 items-center justify-center rounded text-[color:var(--tx2)] hover:bg-[color:var(--overlay)] aria-pressed:bg-[color:var(--accent-soft)]"
               onClick={() => setLayout('list')}
               type="button"
-            ><FontAwesomeIcon className="h-4 w-4" icon={faList} /></button>
+            ><KnowledgeGlyph className="h-4 w-4" icon={KNOWLEDGE_ICONS.list} /></button>
             <button
               aria-label={t('gridView')}
               aria-pressed={layout === 'grid'}
               className="flex h-8 w-8 items-center justify-center rounded text-[color:var(--tx2)] hover:bg-[color:var(--overlay)] aria-pressed:bg-[color:var(--accent-soft)]"
               onClick={() => setLayout('grid')}
               type="button"
-            ><FontAwesomeIcon className="h-4 w-4" icon={faGrip} /></button>
+            ><KnowledgeGlyph className="h-4 w-4" icon={KNOWLEDGE_ICONS.grip} /></button>
           </div>
         </div>
         {attachmentList}
@@ -178,7 +169,7 @@ export const AttachmentsDrawer = ({
             onClick={onClose}
             type="button"
           >
-            <FontAwesomeIcon className="h-4 w-4" icon={faXmark} />
+            <KnowledgeGlyph className="h-4 w-4" icon={KNOWLEDGE_ICONS.x} />
           </button>
         </div>
 
@@ -204,10 +195,10 @@ export const AttachmentsDrawer = ({
                   <Row
                     key={attachment.id}
                     leading={
-                      <FontAwesomeIcon
+                      <KnowledgeGlyph
                         className="h-4 w-4 text-[color:var(--tx3)]"
                         fixedWidth
-                        icon={iconForMime(attachment.mime)}
+                        icon={knowledgeIconForMime(attachment.mime)}
                       />
                     }
                     subtitle={formatBytes(Number(attachment.sizeBytes))}
@@ -226,7 +217,7 @@ export const AttachmentsDrawer = ({
                           }
                           type="button"
                         >
-                          <FontAwesomeIcon className="h-3.5 w-3.5" icon={faDownload} />
+                          <KnowledgeGlyph className="h-3.5 w-3.5" icon={KNOWLEDGE_ICONS.download} />
                         </button>
                         {canWrite ? (
                           <button
@@ -235,7 +226,7 @@ export const AttachmentsDrawer = ({
                             onClick={() => setPendingDelete(attachment)}
                             type="button"
                           >
-                            <FontAwesomeIcon className="h-3.5 w-3.5" icon={faTrash} />
+                            <KnowledgeGlyph className="h-3.5 w-3.5" icon={KNOWLEDGE_ICONS.trash} />
                           </button>
                         ) : null}
                       </>
@@ -328,7 +319,7 @@ const AttachmentCard = ({
           type="button"
         >
           {thumbnail ? <img alt="" className="h-full w-full object-contain" src={thumbnail} /> : (
-            <FontAwesomeIcon className="h-8 w-8 text-[color:var(--tx3)]" fixedWidth icon={iconForMime(attachment.mime)} />
+            <KnowledgeGlyph className="h-8 w-8 text-[color:var(--tx3)]" icon={knowledgeIconForMime(attachment.mime)} />
           )}
         </button>
       ) : hasPreview ? (
@@ -336,7 +327,7 @@ const AttachmentCard = ({
           <img alt="" className="h-full w-full object-cover" src={thumbnail ?? undefined} />
         </button>
       ) : (
-        <FontAwesomeIcon className="h-5 w-5 shrink-0 text-[color:var(--tx3)]" fixedWidth icon={iconForMime(attachment.mime)} />
+        <KnowledgeGlyph className="h-5 w-5 shrink-0 text-[color:var(--tx3)]" icon={knowledgeIconForMime(attachment.mime)} />
       )}
       <div className={layout === 'grid' ? 'min-w-0 px-3 py-2' : 'min-w-0 flex-1'}>
         <p className="truncate text-sm font-medium text-[color:var(--tx)]" title={attachment.filename}>{attachment.filename}</p>
@@ -344,10 +335,10 @@ const AttachmentCard = ({
       </div>
       <div className={layout === 'grid' ? 'flex items-center justify-end gap-1 border-t border-[color:var(--sep)] px-2 py-1' : 'ml-auto flex items-center gap-1'}>
         {hasPreview && layout === 'list' ? (
-          <button aria-label={t('previewAttachmentNamed', { filename: attachment.filename })} className="flex h-8 w-8 items-center justify-center rounded text-[color:var(--tx2)] hover:bg-[color:var(--overlay)]" onClick={onPreview} type="button"><FontAwesomeIcon className="h-3.5 w-3.5" icon={faEye} /></button>
+          <button aria-label={t('previewAttachmentNamed', { filename: attachment.filename })} className="flex h-8 w-8 items-center justify-center rounded text-[color:var(--tx2)] hover:bg-[color:var(--overlay)]" onClick={onPreview} type="button"><KnowledgeGlyph className="h-3.5 w-3.5" icon={KNOWLEDGE_ICONS.eye} /></button>
         ) : null}
-        <button aria-label={t('downloadAttachmentNamed', { filename: attachment.filename })} className="flex h-8 w-8 items-center justify-center rounded text-[color:var(--tx2)] hover:bg-[color:var(--overlay)]" onClick={onDownload} type="button"><FontAwesomeIcon className="h-3.5 w-3.5" icon={faDownload} /></button>
-        {canDelete ? <button aria-label={t('deleteAttachmentNamed', { filename: attachment.filename })} className="flex h-8 w-8 items-center justify-center rounded text-[color:var(--tx2)] hover:bg-[color:var(--overlay)] hover:text-[color:var(--danger-text)]" onClick={onDelete} type="button"><FontAwesomeIcon className="h-3.5 w-3.5" icon={faTrash} /></button> : null}
+        <button aria-label={t('downloadAttachmentNamed', { filename: attachment.filename })} className="flex h-8 w-8 items-center justify-center rounded text-[color:var(--tx2)] hover:bg-[color:var(--overlay)]" onClick={onDownload} type="button"><KnowledgeGlyph className="h-3.5 w-3.5" icon={KNOWLEDGE_ICONS.download} /></button>
+        {canDelete ? <button aria-label={t('deleteAttachmentNamed', { filename: attachment.filename })} className="flex h-8 w-8 items-center justify-center rounded text-[color:var(--tx2)] hover:bg-[color:var(--overlay)] hover:text-[color:var(--danger-text)]" onClick={onDelete} type="button"><KnowledgeGlyph className="h-3.5 w-3.5" icon={KNOWLEDGE_ICONS.trash} /></button> : null}
       </div>
     </article>
   )

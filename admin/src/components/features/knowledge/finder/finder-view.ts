@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { SetURLSearchParams } from 'react-router-dom'
-import { faColumns, faList, faSitemap, type IconDefinition } from '@fortawesome/free-solid-svg-icons'
-import { Columns3, List, ListTree, type LucideIcon } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
+import { KNOWLEDGE_ICONS } from '../knowledge-icons'
 import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
 import { getCookie, getStoredJson, setStoredJson } from '../../../../lib/storage'
 import type { ColumnResizeConfig } from '../../../shared/column-browser/ColumnBrowserColumn'
@@ -45,29 +45,25 @@ export const migrateStoredFinderView = (stored: string | null | undefined): Find
 }
 
 export const finderViewOptions = (): Array<{
-  icon: IconDefinition
-  outlineIcon: LucideIcon
+  icon: LucideIcon
   label: string
   title: string
   value: FinderView
 }> => [
   {
-    icon: faSitemap,
-    outlineIcon: ListTree,
+    icon: KNOWLEDGE_ICONS.listTree,
     label: finderText('viewTree', 'Tree'),
     title: finderText('viewTreeTitle', 'Browse all folders in one guided tree'),
     value: 'tree',
   },
   {
-    icon: faColumns,
-    outlineIcon: Columns3,
+    icon: KNOWLEDGE_ICONS.columns,
     label: finderText('viewColumns', 'Columns'),
     title: finderText('viewColumnsTitle', 'Browse folders in sliding columns'),
     value: 'columns',
   },
   {
-    icon: faList,
-    outlineIcon: List,
+    icon: KNOWLEDGE_ICONS.list,
     label: finderText('viewList', 'List'),
     title: finderText('viewListTitle', 'One folder at a time, with size, date and kind'),
     value: 'list',

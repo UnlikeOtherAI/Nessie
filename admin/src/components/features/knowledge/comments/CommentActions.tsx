@@ -78,10 +78,10 @@ export const CommentActions = ({
           title={t('thumbsUp')}
           type="button"
         >
-          <ThumbsUp aria-hidden="true" />
+          <ThumbsUp aria-hidden="true" size={16} strokeWidth={1.8} />
         </SharedActionButton>
         <EmojiReactionButton
-          icon={<Smile aria-hidden="true" />}
+          icon={<Smile aria-hidden="true" size={16} strokeWidth={1.8} />}
           onSelect={react}
           title={t('addReaction')}
         />
@@ -92,7 +92,7 @@ export const CommentActions = ({
             title={t('reply')}
             type="button"
           >
-            <Reply aria-hidden="true" />
+            <Reply aria-hidden="true" size={16} strokeWidth={1.8} />
           </SharedActionButton>
         ) : null}
         {topLevel && canResolve ? (
@@ -102,7 +102,11 @@ export const CommentActions = ({
             title={resolved ? t('reopen') : t('resolve')}
             type="button"
           >
-            {resolved ? <RotateCcw aria-hidden="true" /> : <Check aria-hidden="true" />}
+            {resolved ? (
+              <RotateCcw aria-hidden="true" size={16} strokeWidth={1.8} />
+            ) : (
+              <Check aria-hidden="true" size={16} strokeWidth={1.8} />
+            )}
           </SharedActionButton>
         ) : null}
         {canModify ? (
@@ -112,7 +116,7 @@ export const CommentActions = ({
             title={t('edit')}
             type="button"
           >
-            <Pencil aria-hidden="true" />
+            <Pencil aria-hidden="true" size={16} strokeWidth={1.8} />
           </SharedActionButton>
         ) : null}
         {canModify ? (
@@ -122,7 +126,7 @@ export const CommentActions = ({
             title={t('delete')}
             type="button"
           >
-            <Trash2 aria-hidden="true" />
+            <Trash2 aria-hidden="true" size={16} strokeWidth={1.8} />
           </SharedActionButton>
         ) : null}
       </SharedActionToolbar>

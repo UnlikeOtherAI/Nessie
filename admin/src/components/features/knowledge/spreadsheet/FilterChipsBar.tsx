@@ -1,7 +1,6 @@
-import { faRotate, faXmark } from '@fortawesome/free-solid-svg-icons'
+import { KNOWLEDGE_ICONS, KnowledgeGlyph } from '../knowledge-icons'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { columnIndexToLabel, formatA1Range } from '@nessie/schemas'
 import type {
   SpreadsheetFilterCriterion,
@@ -118,7 +117,7 @@ export const FilterChipsBar = ({
             onClick={() => onClearColumn(column)}
             type="button"
           >
-            <FontAwesomeIcon icon={faXmark} />
+            <KnowledgeGlyph icon={KNOWLEDGE_ICONS.x} />
           </button>
         </span>
       ))}
@@ -131,7 +130,7 @@ export const FilterChipsBar = ({
           title={t('reapplyFilterTitle')}
           type="button"
         >
-          <FontAwesomeIcon icon={faRotate} />
+          <KnowledgeGlyph icon={KNOWLEDGE_ICONS.refresh} />
           {t('reapply')}
         </button>
         <button

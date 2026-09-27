@@ -1,15 +1,5 @@
-import {
-  faArrowDownAZ,
-  faClockRotateLeft,
-  faDownload,
-  faExpand,
-  faFilter,
-  faMagnifyingGlass,
-  faSliders,
-  faCodeCommit,
-  type IconDefinition,
-} from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import type { LucideIcon } from 'lucide-react'
+import { KNOWLEDGE_ICONS, KnowledgeGlyph } from '../knowledge-icons'
 import type { RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -37,7 +27,7 @@ export type SpreadsheetActionId =
   | 'sort'
 
 type Action = {
-  icon: IconDefinition
+  icon: LucideIcon
   id: SpreadsheetActionId
   label: string
   /** Anchors the popover this action opens. */
@@ -91,9 +81,9 @@ export const SpreadsheetActionBar = ({
 }: SpreadsheetActionBarProps) => {
   const { t } = useTranslation('spreadsheet')
   const actions: Action[] = [
-    { icon: faArrowDownAZ, id: 'sort', label: t('sort'), title: t('sortRange'), writeOnly: true },
+    { icon: KNOWLEDGE_ICONS.arrowDownAZ, id: 'sort', label: t('sort'), title: t('sortRange'), writeOnly: true },
     {
-      icon: faFilter,
+      icon: KNOWLEDGE_ICONS.filter,
       id: 'filter',
       label: t('filter'),
       pressed: filterOpen,
@@ -101,7 +91,7 @@ export const SpreadsheetActionBar = ({
       title: t('filterRowsByColumn'),
     },
     {
-      icon: faMagnifyingGlass,
+      icon: KNOWLEDGE_ICONS.search,
       id: 'find',
       label: t('findReplace'),
       pressed: findOpen,
@@ -109,22 +99,22 @@ export const SpreadsheetActionBar = ({
       title: t('findReplaceShortcut'),
     },
     {
-      icon: faCodeCommit,
+      icon: KNOWLEDGE_ICONS.code,
       id: 'save-version',
       label: t('saveVersion'),
       title: t('saveNamedVersion'),
       writeOnly: true,
     },
     {
-      icon: faClockRotateLeft,
+      icon: KNOWLEDGE_ICONS.history,
       id: 'history',
       label: t('history'),
       title: t('versionsAndRestore'),
     },
-    { icon: faDownload, id: 'export', label: t('export'), title: t('downloadAsXlsxOrCsv') },
+    { icon: KNOWLEDGE_ICONS.download, id: 'export', label: t('export'), title: t('downloadAsXlsxOrCsv') },
     ...(showFormatToggle
       ? [{
-          icon: faSliders,
+          icon: KNOWLEDGE_ICONS.sliders,
           id: 'format-bar' as const,
           label: formatBarVisible ? t('hideFormat') : t('format'),
           pressed: formatBarVisible,
@@ -132,7 +122,7 @@ export const SpreadsheetActionBar = ({
         }]
       : []),
     {
-      icon: faExpand,
+      icon: KNOWLEDGE_ICONS.expand,
       id: 'fullscreen',
       label: fullscreen ? t('exitFullscreen') : t('fullscreen'),
       pressed: fullscreen,
@@ -166,7 +156,7 @@ export const SpreadsheetActionBar = ({
             title={action.title}
             type="button"
           >
-            <FontAwesomeIcon icon={action.icon} />
+            <KnowledgeGlyph icon={action.icon} />
             {compact ? null : action.label}
           </button>
         ))}

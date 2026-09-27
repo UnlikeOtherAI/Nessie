@@ -65,7 +65,7 @@ test('an open document is a leaf without creation or child-page UI', () => {
 })
 
 test('published pages use a three-dot actions menu instead of redundant publication UI', () => {
-  assert.match(preview, /icon: faEllipsis/)
+  assert.match(preview, /outlineIcon: KNOWLEDGE_ICONS\.ellipsis/)
   assert.match(preview, /kind: 'menu'/)
   assert.match(preview, /label: t\('history'\)/)
   assert.match(preview, /label: t\('archiveDocument'\)/)

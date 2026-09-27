@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { KNOWLEDGE_ICONS, KnowledgeGlyph } from '../knowledge-icons'
 import { useTranslation } from 'react-i18next'
-import { faFolder } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { Input } from '../../../shared/FormControls'
 
 /**
@@ -45,10 +44,10 @@ export const NewFolderRow = ({
 
   return (
     <div className="flex min-h-11 items-center gap-2.5 px-3" data-finder-new-folder>
-      <FontAwesomeIcon
+      <KnowledgeGlyph
         className="h-4 w-4 flex-shrink-0 text-[color:var(--accent)]"
         fixedWidth
-        icon={faFolder}
+        icon={KNOWLEDGE_ICONS.folder}
       />
       <Input
         aria-label={t('folderName')}

@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
+import { KNOWLEDGE_ICONS, KnowledgeGlyph } from '../knowledge-icons'
 import { useTranslation } from 'react-i18next'
-import { faNoteSticky } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import type { TextQuoteAnchor } from '@nessie/schemas'
 import { useAuthSession } from '../../../../providers/AuthSessionProvider'
 import {
@@ -145,7 +144,7 @@ export const PageNotesLayer = ({
           }}
           type="button"
         >
-          <FontAwesomeIcon className="h-3 w-3 text-[color:var(--accent)]" icon={faNoteSticky} />
+          <KnowledgeGlyph className="h-3 w-3 text-[color:var(--accent)]" icon={KNOWLEDGE_ICONS.note} />
           {t('addNote')}
         </button>
       ) : pending && composing ? (

@@ -1,27 +1,5 @@
-import {
-  faArrowRightArrowLeft,
-  faArrowsRotate,
-  faCircleInfo,
-  faClockRotateLeft,
-  faCloudArrowUp,
-  faComments,
-  faDownload,
-  faFileArrowUp,
-  faFileLines,
-  faFolderOpen,
-  faFolderPlus,
-  faLink,
-  faLocationCrosshairs,
-  faPenToSquare,
-  faRobot,
-  faRotate,
-  faTable,
-  faTrash,
-  faUpRightFromSquare,
-  faUserGroup,
-  faUserMinus,
-} from '@fortawesome/free-solid-svg-icons'
-import { CloudUpload, FileText, FolderPlus } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
+import { KNOWLEDGE_ICONS } from '../knowledge-icons'
 import type {
   KnowledgeAccessSummary,
   KnowledgeIndexingState,
@@ -179,12 +157,27 @@ export const sharingSurfaceFor = (
 
 const SEPARATOR: ContextMenuItem = { kind: 'separator' }
 
+type FinderMenuItemOptions = Omit<Partial<Extract<ContextMenuItem, { kind: 'item' }>>, 'icon' | 'outlineIcon'> & {
+  icon?: LucideIcon
+  outlineIcon?: LucideIcon
+}
+
 const item = (
   id: string,
   label: string,
   onSelect: () => void,
-  extra: Partial<Extract<ContextMenuItem, { kind: 'item' }>> = {},
-): ContextMenuItem => ({ id, kind: 'item', label, onSelect, ...extra })
+  extra: FinderMenuItemOptions = {},
+): ContextMenuItem => {
+  const { icon, outlineIcon, ...props } = extra
+  return {
+    id,
+    kind: 'item',
+    label,
+    onSelect,
+    ...props,
+    ...(outlineIcon || icon ? { outlineIcon: outlineIcon ?? icon } : {}),
+  }
+}
 
 /** Drops the separators a removed group left behind, at both ends and doubled. */
 const tidy = (items: ContextMenuItem[]): ContextMenuItem[] => {
@@ -240,10 +233,10 @@ const pageItems = (
 
   return tidy([
     item('open', finderText('open', 'Open'), on.open, {
-      icon: folder ? faFolderOpen : sheet ? faTable : faFileLines,
+      icon: folder ? KNOWLEDGE_ICONS.folderOpen : sheet ? KNOWLEDGE_ICONS.spreadsheet : KNOWLEDGE_ICONS.fileText,
     }),
     ...(file ? [item('download', finderText('download', 'Download'), on.download, {
-      icon: faDownload,
+      icon: KNOWLEDGE_ICONS.download,
       shortcut: 'Mod+Shift+S',
     })] : []),
     // Building a workbook from an upload is additive — the file node stays,
@@ -258,63 +251,63 @@ const pageItems = (
         disabledReason: source === 'legacy-xls'
           ? finderText('legacyXlsReason', 'Old .xls files can’t be opened here — save it as .xlsx and upload that')
           : undefined,
-        icon: faTable,
+        icon: KNOWLEDGE_ICONS.spreadsheet,
       })]
       : []),
     // On a virtual row the second item is the way back to where the row
     // actually lives; in a folder column it is the way into the editor.
     ...(virtual
       ? [item('show-in-folder', finderText('showInFolder', 'Show in folder'), on.showInFolder, {
-        icon: faLocationCrosshairs,
+        icon: KNOWLEDGE_ICONS.search,
       })]
       : page.kind === 'document' && mayEdit
-        ? [item('edit', finderText('edit', 'Edit'), on.openEditor, { icon: faPenToSquare })]
+        ? [item('edit', finderText('edit', 'Edit'), on.openEditor, { icon: KNOWLEDGE_ICONS.pencilLine })]
         // A spreadsheet has no second "Edit": opening it *is* opening the
         // editor, and a row offering both would promise two different screens.
         : []),
     SEPARATOR,
-    item('get-info', finderText('getInfo', 'Get Info'), on.getInfo, { icon: faCircleInfo, shortcut: 'Mod+I' }),
+    item('get-info', finderText('getInfo', 'Get Info'), on.getInfo, { icon: KNOWLEDGE_ICONS.circleInfo, shortcut: 'Mod+I' }),
     ...(folder && page.taskId
-      ? [item('open-ticket', finderText('openTicket', 'Open ticket'), on.openTicket, { icon: faUpRightFromSquare })]
+      ? [item('open-ticket', finderText('openTicket', 'Open ticket'), on.openTicket, { icon: KNOWLEDGE_ICONS.arrowUpRight })]
       : []),
-    item('sharing', finderText('sharingMenu', 'Sharing…'), on.sharing, { icon: faUserGroup }),
+    item('sharing', finderText('sharingMenu', 'Sharing…'), on.sharing, { icon: KNOWLEDGE_ICONS.users }),
     ...(folder ? [] : [item('history', finderText('versionHistory', 'Version history'), on.versionHistory, {
-      icon: faClockRotateLeft,
+      icon: KNOWLEDGE_ICONS.history,
     })]),
     ...(file && mayEdit
       ? [item('upload-version', finderText('uploadNewVersion', 'Upload new version…'), on.uploadVersion, {
-        icon: faFileArrowUp,
+        icon: KNOWLEDGE_ICONS.upload,
       })]
       : []),
     ...(RETRYABLE(page.indexing) && mayEdit
-      ? [item('retry-indexing', finderText('retryIndexing', 'Retry indexing'), on.retryIndexing, { icon: faRotate })]
+      ? [item('retry-indexing', finderText('retryIndexing', 'Retry indexing'), on.retryIndexing, { icon: KNOWLEDGE_ICONS.refresh })]
       : []),
     SEPARATOR,
     // A document trigger watches a folder or a document or file where it
     // lives — never a spreadsheet, whose saves are live cell edits, and never
     // from a virtual row standing somewhere else.
     ...(!sheet && !virtual && on.openReviewThread
-      ? [item('open-review-thread', finderText('openReviewThread', 'Open review thread'), on.openReviewThread, { icon: faComments })]
+      ? [item('open-review-thread', finderText('openReviewThread', 'Open review thread'), on.openReviewThread, { icon: KNOWLEDGE_ICONS.message })]
       : []),
     ...(!sheet && !virtual && caps.canCreateDocumentTriggers && on.tellAgent
-      ? [item('tell-agent', finderText('tellAgent', 'Tell an agent when this changes…'), on.tellAgent, { icon: faRobot })]
+      ? [item('tell-agent', finderText('tellAgent', 'Tell an agent when this changes…'), on.tellAgent, { icon: KNOWLEDGE_ICONS.bot })]
       : []),
     SEPARATOR,
     // Publishing is the owner's act. An agent actor never sees it: its draft
     // goes to the approval queue, which is a different mechanism entirely.
     ...(page.kind === 'document' && mayOwn && page.status === 'draft' && caps.actorIsPerson
-      ? [item('publish', finderText('publish', 'Publish'), on.publish, { icon: faUpRightFromSquare })]
+      ? [item('publish', finderText('publish', 'Publish'), on.publish, { icon: KNOWLEDGE_ICONS.arrowUpRight })]
       : []),
     // New folder inside needs a position in a folder, which a virtual row
     // (standing somewhere else) does not have.
     ...(folder && !virtual && mayEdit
       ? [item('new-folder-inside', finderText('newFolderInside', 'New folder inside'), on.newFolderInside, {
-        icon: faFolderPlus,
-        outlineIcon: FolderPlus,
+        icon: KNOWLEDGE_ICONS.folderPlus,
+        outlineIcon: KNOWLEDGE_ICONS.folderPlus,
       })]
       : []),
     ...(mayEdit ? [item('rename', finderText('rename', 'Rename'), on.rename, {
-      icon: faPenToSquare,
+      icon: KNOWLEDGE_ICONS.pencilLine,
       shortcut: 'F2',
     })] : []),
     // Every item below is gated on its own handler as well as on permission:
@@ -322,18 +315,18 @@ const pageItems = (
     // absent rather than inert. A menu row that does nothing is worse than one
     // that is not there.
     ...(mayOwn && on.moveTo
-      ? [item('move-to', finderText('moveTo', 'Move to…'), on.moveTo, { icon: faArrowRightArrowLeft })]
+      ? [item('move-to', finderText('moveTo', 'Move to…'), on.moveTo, { icon: KNOWLEDGE_ICONS.arrowLeftRight })]
       : []),
     SEPARATOR,
-    item('copy-link', finderText('copyLink', 'Copy link'), on.copyLink, { icon: faLink }),
+    item('copy-link', finderText('copyLink', 'Copy link'), on.copyLink, { icon: KNOWLEDGE_ICONS.link }),
     SEPARATOR,
     ...(grantee
       ? [item('remove-share', finderText('removeFromShared', 'Remove from Shared with me'), on.removeShare, {
         destructive: true,
-        icon: faUserMinus,
+        icon: KNOWLEDGE_ICONS.userMinus,
       })]
       : mayOwn
-        ? [item('delete', finderText('delete', 'Delete…'), on.remove, { destructive: true, icon: faTrash })]
+        ? [item('delete', finderText('delete', 'Delete…'), on.remove, { destructive: true, icon: KNOWLEDGE_ICONS.trash })]
         : []),
   ])
 }
@@ -348,18 +341,18 @@ const selectionItems = (
   const files = pages.filter((page) => page.kind === 'file')
   const owned = pages.every((page) => page.access === undefined)
   return tidy([
-    item('get-info', finderText('getInfo', 'Get Info'), on.getInfo, { icon: faCircleInfo, shortcut: 'Mod+I' }),
+    item('get-info', finderText('getInfo', 'Get Info'), on.getInfo, { icon: KNOWLEDGE_ICONS.circleInfo, shortcut: 'Mod+I' }),
     // The design's words, not a count: the confirm and the toast carry the
     // number, and a menu item that changes width with the selection is noise.
     ...(files.length > 0
-      ? [item('download', finderText('download', 'Download'), on.download, { icon: faDownload })]
+      ? [item('download', finderText('download', 'Download'), on.download, { icon: KNOWLEDGE_ICONS.download })]
       : []),
     ...(caps.canWrite && on.moveTo && owned
-      ? [item('move-to', finderText('moveTo', 'Move to…'), on.moveTo, { icon: faArrowRightArrowLeft })]
+      ? [item('move-to', finderText('moveTo', 'Move to…'), on.moveTo, { icon: KNOWLEDGE_ICONS.arrowLeftRight })]
       : []),
     SEPARATOR,
     ...(caps.canWrite && owned
-      ? [item('delete', finderText('delete', 'Delete…'), on.remove, { destructive: true, icon: faTrash })]
+      ? [item('delete', finderText('delete', 'Delete…'), on.remove, { destructive: true, icon: KNOWLEDGE_ICONS.trash })]
       : []),
   ])
 }
@@ -370,45 +363,45 @@ const rootRowItems = (
   row: FinderMenuRootRow,
   on: FinderMenuHandlers,
 ): ContextMenuItem[] => {
-  if (row.role === 'link') return [item('open', finderText('open', 'Open'), on.open, { icon: faFolderOpen })]
+  if (row.role === 'link') return [item('open', finderText('open', 'Open'), on.open, { icon: KNOWLEDGE_ICONS.folderOpen })]
   const info = item('get-info', finderText('getInfo', 'Get Info'), on.getInfo, {
-    icon: faCircleInfo,
+    icon: KNOWLEDGE_ICONS.circleInfo,
     shortcut: 'Mod+I',
   })
   if (row.role === 'personal' || row.role === 'project') {
     return tidy([
-      item('open', finderText('open', 'Open'), on.open, { icon: faFolderOpen }),
+      item('open', finderText('open', 'Open'), on.open, { icon: KNOWLEDGE_ICONS.folderOpen }),
       ...(row.role === 'project'
-        ? [item('open-project', finderText('openProject', 'Open project'), on.openProject, { icon: faUpRightFromSquare })]
+        ? [item('open-project', finderText('openProject', 'Open project'), on.openProject, { icon: KNOWLEDGE_ICONS.arrowUpRight })]
         : []),
       SEPARATOR,
       info,
-      item('sharing', finderText('sharingMenu', 'Sharing…'), on.sharing, { icon: faUserGroup }),
+      item('sharing', finderText('sharingMenu', 'Sharing…'), on.sharing, { icon: KNOWLEDGE_ICONS.users }),
     ])
   }
   if (row.role === 'agent') {
     return tidy([
-      item('open', finderText('open', 'Open'), on.open, { icon: faFolderOpen }),
-      item('open-agent', finderText('openAgent', 'Open agent'), on.openAgent, { icon: faUpRightFromSquare }),
+      item('open', finderText('open', 'Open'), on.open, { icon: KNOWLEDGE_ICONS.folderOpen }),
+      item('open-agent', finderText('openAgent', 'Open agent'), on.openAgent, { icon: KNOWLEDGE_ICONS.arrowUpRight }),
       SEPARATOR,
       info,
-      item('sharing', finderText('sharingMenu', 'Sharing…'), on.sharing, { icon: faUserGroup }),
+      item('sharing', finderText('sharingMenu', 'Sharing…'), on.sharing, { icon: KNOWLEDGE_ICONS.users }),
     ])
   }
   return tidy([
-    item('open', finderText('open', 'Open'), on.open, { icon: faFolderOpen }),
+    item('open', finderText('open', 'Open'), on.open, { icon: KNOWLEDGE_ICONS.folderOpen }),
     SEPARATOR,
     info,
     ...(row.canManageAccess || row.canWrite
-      ? [item('space-settings', finderText('sharingSettings', 'Sharing & settings…'), on.spaceSettings, { icon: faUserGroup })]
-      : [item('sharing', finderText('sharingMenu', 'Sharing…'), on.sharing, { icon: faUserGroup })]),
+      ? [item('space-settings', finderText('sharingSettings', 'Sharing & settings…'), on.spaceSettings, { icon: KNOWLEDGE_ICONS.users })]
+      : [item('sharing', finderText('sharingMenu', 'Sharing…'), on.sharing, { icon: KNOWLEDGE_ICONS.users })]),
     ...(row.canWrite ? [item('rename', finderText('rename', 'Rename'), on.rename, {
-      icon: faPenToSquare,
+      icon: KNOWLEDGE_ICONS.pencilLine,
       shortcut: 'F2',
     })] : []),
     SEPARATOR,
     ...(row.canWrite
-      ? [item('delete', finderText('delete', 'Delete…'), on.remove, { destructive: true, icon: faTrash })]
+      ? [item('delete', finderText('delete', 'Delete…'), on.remove, { destructive: true, icon: KNOWLEDGE_ICONS.trash })]
       : []),
   ])
 }
@@ -424,18 +417,18 @@ const backgroundItems = (
     return tidy([
       ...(on.newSharedFolder
         ? [item('new-shared-folder', finderText('newSpace', 'New space…'), on.newSharedFolder, {
-          icon: faFolderPlus,
-          outlineIcon: FolderPlus,
+          icon: KNOWLEDGE_ICONS.folderPlus,
+          outlineIcon: KNOWLEDGE_ICONS.folderPlus,
         })]
         : []),
       SEPARATOR,
-      item('refresh', finderText('refresh', 'Refresh'), on.refresh, { icon: faArrowsRotate }),
+      item('refresh', finderText('refresh', 'Refresh'), on.refresh, { icon: KNOWLEDGE_ICONS.refresh }),
     ])
   }
   // A virtual folder has no other way to ask again: its rows are a listing the
   // server computed, not a folder anybody writes into.
   if (column === 'virtual') {
-    return [item('refresh', finderText('refresh', 'Refresh'), on.refresh, { icon: faArrowsRotate })]
+    return [item('refresh', finderText('refresh', 'Refresh'), on.refresh, { icon: KNOWLEDGE_ICONS.refresh })]
   }
   // "New document", "Upload files…" and every kind a later integrator adds
   // come from `new-file-types.ts` — the same array the toolbar's New menu
@@ -443,13 +436,12 @@ const backgroundItems = (
   // a host that has not wired the registry still gets a working menu.
   const newRows: ContextMenuItem[] = on.newFileTypeContext
     ? newFileTypeItems(on.newFileTypeContext, 'in-folder').map((row) =>
-      item(row.id, row.label, row.onSelect, { icon: row.icon, outlineIcon: row.outlineIcon }))
+      item(row.id, row.label, row.onSelect, { outlineIcon: row.outlineIcon }))
     : [
-      item('new-document', 'New document', on.newDocument, { icon: faFileLines, outlineIcon: FileText }),
+      item('new-document', 'New document', on.newDocument, { icon: KNOWLEDGE_ICONS.fileText }),
       ...(on.uploadFiles
         ? [item('upload-files', 'Upload files…', on.uploadFiles, {
-          icon: faCloudArrowUp,
-          outlineIcon: CloudUpload,
+          icon: KNOWLEDGE_ICONS.cloudUpload,
         })]
         : []),
     ]
@@ -458,8 +450,8 @@ const backgroundItems = (
       ? [
         ...(on.newFolder
           ? [item('new-folder', finderText('newFolder', 'New folder'), on.newFolder, {
-            icon: faFolderPlus,
-            outlineIcon: FolderPlus,
+            icon: KNOWLEDGE_ICONS.folderPlus,
+            outlineIcon: KNOWLEDGE_ICONS.folderPlus,
             shortcut: 'Mod+Shift+N',
           })]
           : []),
@@ -467,8 +459,8 @@ const backgroundItems = (
         SEPARATOR,
       ]
       : []),
-    item('get-info', finderText('getInfo', 'Get Info'), on.getInfo, { icon: faCircleInfo, shortcut: 'Mod+I' }),
-    item('sharing', finderText('sharingMenu', 'Sharing…'), on.sharing, { icon: faUserGroup }),
+    item('get-info', finderText('getInfo', 'Get Info'), on.getInfo, { icon: KNOWLEDGE_ICONS.circleInfo, shortcut: 'Mod+I' }),
+    item('sharing', finderText('sharingMenu', 'Sharing…'), on.sharing, { icon: KNOWLEDGE_ICONS.users }),
   ])
 }
 
