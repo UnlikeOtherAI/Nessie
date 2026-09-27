@@ -44,6 +44,7 @@ import { TaskPlacementField } from './TaskPlacementField'
 import { TaskPriorityField } from './TaskPriorityField'
 import { TaskChecklistTab } from './TaskChecklistTab'
 import { fromDateInputValue, toDateInputValue } from './task-meta'
+import { changedFieldValues, fieldValuesPatch, sameIds } from './task-edit-patch'
 import { TabBar } from '../../../primitives/TabBar'
 import { TicketWorkChip } from '../../ticket-work/TicketWorkChip'
 
@@ -85,32 +86,6 @@ type TaskDialogProps = {
   /** Create mode: the ticket the server just made, before the dialog closes. */
   onCreated?: (task: TaskRecord) => void
 }
-
-/**
- * Only the fields that actually changed, with a cleared one sent as `null` so
- * the server's merge removes it. Sending the whole bag would overwrite a value
- * somebody else set while this dialog was open.
- */
-const fieldValuesPatch = (
-  before: Record<string, unknown>,
-  after: Record<string, unknown>,
-): Record<string, unknown> => {
-  const patch: Record<string, unknown> = {}
-  for (const key of new Set([...Object.keys(before), ...Object.keys(after)])) {
-    const next = after[key]
-    if (JSON.stringify(next ?? null) === JSON.stringify(before[key] ?? null)) continue
-    patch[key] = next ?? null
-  }
-  return patch
-}
-
-const sameIds = (left: readonly string[], right: readonly string[]): boolean =>
-  left.length === right.length && [...left].sort().join(',') === [...right].sort().join(',')
-
-const changedFieldValues = (
-  before: Record<string, unknown>,
-  after: Record<string, unknown>,
-): boolean => Object.keys(fieldValuesPatch(before, after)).length > 0
 
 export const TaskDialog = ({
   open,

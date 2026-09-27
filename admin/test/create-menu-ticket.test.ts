@@ -70,7 +70,10 @@ test('Create offers Ticket directly after Message, and only with a project to pu
     2,
   )
   assert.match(shellHook, /canCreateTicket: projects\.length > 0,/)
-  assert.match(read('layouts/admin-shell/SidebarDialogs.tsx'), /<CreateTicketDialog onClose=\{onCloseCreateTicket\} open=\{createTicketOpen\} \/>/)
+  assert.match(
+    read('layouts/admin-shell/SidebarDialogs.tsx'),
+    /<CreateTicketDialog onClose=\{onCloseCreateTicket\} open=\{createTicketOpen\} \/>/,
+  )
 })
 
 test('the native sheet reaches the same handler and hears whether to offer Ticket', () => {
@@ -94,7 +97,10 @@ test('the ticket dialog asks where the ticket goes before anything that depends 
   assert.match(dialog, /\.\.\.\(fieldsProjectId && homeBoardId \? \{ boardId: homeBoardId \} : \{\}\)/)
   assert.match(dialog, /\(!pickDestination \|\| destination\.ready\)/)
   // A change of project or board drops the labels that belonged to the old one.
-  assert.match(dialog, /destination\.selectProject\(nextProjectId\)\n\s+patchDraft\(\{ fieldValues: \{\}, labelIds: \[\] \}\)/)
+  assert.match(
+    dialog,
+    /destination\.selectProject\(nextProjectId\)\n\s+patchDraft\(\{ fieldValues: \{\}, labelIds: \[\] \}\)/,
+  )
   assert.match(dialog, /destination\.selectBoard\(nextBoardId\)\n\s+patchDraft\(\{ labelIds: \[\] \}\)/)
 
   const fields = read('components/features/projects/kanban/TaskDestinationFields.tsx')
