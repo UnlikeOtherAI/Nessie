@@ -26,6 +26,15 @@ const RESTRICTION_REASONS: Record<AgentToolCatalogRestrictedEntry['restriction']
     'requires an organisation owner: inspect the target, then use the dedicated protected-access control (or the complete DeepWater bundle control)',
   personal_assistant_only:
     'a delegated assistant operation; an ordinary designed agent cannot receive it as a policy key',
+  turned_off:
+    'switched off for this organisation in the tool registry — no agent can use it until an '
+    + 'organisation owner switches it back on (Admin › Tool registry)',
+  machine_operation:
+    'an operation on a paired computer — an agent gets it with that computer’s access '
+    + '(executor_agent_grant_prepare, then the owner’s Allow access), never as a policy key',
+  app_tool_inactive:
+    'a connected app’s tool that is not active yet (awaiting review or switched off) — an '
+    + 'organisation owner activates it in the tool registry before any agent can use it',
 }
 
 const describeRestrictedEntry = (entry: AgentToolCatalogRestrictedEntry, heldToolIds?: ReadonlySet<string>): string =>

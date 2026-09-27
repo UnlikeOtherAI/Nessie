@@ -59,3 +59,29 @@ test('every project board tool is off until the policy grants it, and says where
   assert.doesNotMatch(ticketCreate, /on by default/)
   assert.match(rendered, /project board tools are OFF unless the policy says true/)
 })
+
+test('the Designer names every registry tool, with why an agent cannot simply have it', async () => {
+  const rows = [
+    { description: 'Run a command.', enabled: true, handlerKind: 'executor', id: 'exec-1', label: 'Run command', metadata: {}, source: 'executor', status: 'active', toolId: 'executor.run' },
+    { description: 'Pending.', enabled: true, handlerKind: 'mcp', id: 'mcp-pending', label: 'Pending tool', metadata: {}, source: 'mcp_remote', status: 'pending_review', toolId: 'app:pending' },
+    { description: 'Live.', enabled: true, handlerKind: 'mcp', id: 'mcp-live', label: 'Live tool', metadata: {}, source: 'mcp_remote', status: 'active', toolId: 'app:live' },
+  ]
+  const catalogue = await loadAgentToolCatalog({
+    toolRegistryEntry: {
+      findMany: async (query: { where: { builtin?: boolean } }) => (query.where.builtin === true
+        ? [{ enabled: false, toolId: 'web_search' }]
+        : rows),
+    },
+  } as never, { organizationId: 'org-1' })
+  const restricted = new Map(catalogue.restricted.map((entry) => [entry.key, entry.restriction]))
+
+  assert.equal(restricted.get('web_search'), 'turned_off')
+  assert.equal(restricted.get('exec-1'), 'machine_operation')
+  assert.equal(restricted.get('mcp-pending'), 'app_tool_inactive')
+  assert.ok(catalogue.togglable.some((entry) => entry.key === 'mcp-live'))
+  // Only the live app tool counts as an active connected-app tool.
+  assert.equal(catalogue.connectorCount, 1)
+  // Every builtin is named somewhere, switched off or not.
+  const named = new Set([...catalogue.togglable, ...catalogue.restricted].map((entry) => entry.key))
+  for (const tool of BUILTIN_TOOL_DEFINITIONS) assert.ok(named.has(tool.id), tool.id)
+})
