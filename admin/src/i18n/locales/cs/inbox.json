@@ -1,5 +1,6 @@
 {
   "alerts": {
+    "acceptFailed": "Pozvánku se nepodařilo přijmout. Zkuste to znovu.",
     "title": "Upozornění",
     "showAll": "Zobrazit vše",
     "unreadOnly": "Pouze nepřečtené",

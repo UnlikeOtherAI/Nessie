@@ -1,5 +1,6 @@
 import type { BillingCreditsManagerV1 } from '@unlikeotherai/billing-statement-protocol'
 import { useTranslation } from 'react-i18next'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 
 import {
   useUoaBillingAutoTopUpDisable,
@@ -144,7 +145,7 @@ export const UoaBillingAutoTopUpDialog = ({
 
       {error && (
         <div className="mt-3 text-xs text-[color:var(--danger-text)]">
-          {error.message}
+          {formErrorMessage(error, t('statement.actionError'))}
         </div>
       )}
     </Dialog>

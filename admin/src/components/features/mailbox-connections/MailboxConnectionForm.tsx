@@ -415,16 +415,13 @@ export const MailboxConnectionForm = ({ scope, onConnected }: MailboxConnectionF
       onError: (cause: unknown) => {
         const detail = mailboxConnectionDiagnosis(cause)
         setDiagnosis(detail)
-        // A refusal carrying a diagnosis was written about *these* endpoints and
-        // says which leg failed; the code-keyed sentences are the generic
-        // fallback for refusals that know less. Letting the map win here would
-        // replace "we connected to your inbox but not your outgoing server"
-        // with "we could not connect to the server", losing the only part
-        // somebody can act on.
-        if (detail && cause instanceof Error && cause.message) {
+        // The diagnosis identifies which endpoint failed and is rendered on
+        // the next step. Keep its structural detail while translating the
+        // error sentence through the stable refusal code.
+        if (detail) {
           setNotice(null)
           setErrorCode(mailboxErrorCode(cause))
-          setError(cause.message)
+          setError(mailboxErrorMessage(cause, t('setup.genericConnectError'), (key) => t(key)))
         } else {
           failWith(cause, t('setup.genericConnectError'))
         }

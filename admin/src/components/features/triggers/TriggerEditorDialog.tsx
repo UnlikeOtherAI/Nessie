@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ApiClientError } from '@nessie/client-core'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useTriggerMachineAccess } from '../../../facades/standing-policies/hooks'
 import {
   useCreateAgentTrigger,
@@ -298,7 +299,7 @@ export const TriggerEditorDialog = ({
         setFormError(refused.rest.length > 0 ? refused.rest.join(' ') : t('errors.fixMarkedFields'))
         return
       }
-      setFormError(error instanceof Error ? error.message : t('errors.saveFailed'))
+      setFormError(formErrorMessage(error, t('errors.saveFailed')))
     }
   }
 

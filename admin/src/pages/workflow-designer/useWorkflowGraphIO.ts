@@ -10,6 +10,7 @@ import {
 } from '../../facades/workflows/hooks'
 import { useIsOwner } from '../../facades/auth/hooks'
 import { workflowKeys } from '../../facades/workflows/keys'
+import { formErrorMessage } from '../../facades/forms/form-errors'
 import { usePhoneNavigation } from '../../layouts/admin-shell/PhoneNavigationProvider'
 import {
   CANVAS_NODE_INSERT_OFFSET,
@@ -298,7 +299,7 @@ export const useWorkflowGraphIo = ({
         // Surface server-side validation (400 WORKFLOW_TEMPLATE_INVALID etc.)
         // in the header instead of dying as an unhandled rejection.
         lastFailedSignatureRef.current = workflowSignature
-        setSaveError(error instanceof Error ? error.message : i18n.t('saveError', { ns: 'workflows' }))
+        setSaveError(formErrorMessage(error, i18n.t('saveError', { ns: 'workflows' })))
         throw error
       }
 

@@ -15,6 +15,7 @@ import {
   type UserAlertRecord,
 } from '../facades/alerts/hooks'
 import { useAcceptTeamInvitation } from '../facades/team/invitations'
+import { formErrorMessage } from '../facades/forms/form-errors'
 import { alertKeys } from '../facades/alerts/keys'
 import { usePagedList } from '../facades/pagination/usePagedList'
 
@@ -89,7 +90,7 @@ export const AlertsPage = () => {
                     && acceptInvitation.variables?.inviteId === invite?.inviteId
                   const acceptError = acceptInvitation.isError
                     && acceptInvitation.variables?.inviteId === invite?.inviteId
-                    ? acceptInvitation.error.message
+                    ? formErrorMessage(acceptInvitation.error, t('alerts.acceptFailed'))
                     : null
                   return (
                     <li className="px-3 py-2.5" key={alert.id}>

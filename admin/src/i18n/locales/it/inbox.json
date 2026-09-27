@@ -1,5 +1,6 @@
 {
   "alerts": {
+    "acceptFailed": "Impossibile accettare questo invito. Riprova.",
     "title": "Avvisi",
     "showAll": "Mostra tutti",
     "unreadOnly": "Solo non letti",
