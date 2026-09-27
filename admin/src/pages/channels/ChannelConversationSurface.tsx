@@ -1,4 +1,4 @@
-import { useState, type Dispatch, type SetStateAction } from 'react'
+import type { Dispatch, SetStateAction } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ExternalAgentIdentity } from '../../facades/integrations/hooks'
 import { usePersonalAssistant } from '../../facades/personal-assistant/hooks'
@@ -21,8 +21,6 @@ import {
 } from '../../components/features/channels/ChannelMessageFeed'
 import { ChannelSearchPanel } from '../../components/features/channels/ChannelSearchPanel'
 import { ChannelTabBar } from '../../components/features/channels/ChannelTabBar'
-import { Pill } from '../../components/primitives/Pill'
-import { ChannelRoutineRecordingDialog } from '../../components/features/channels/ChannelRoutineRecordingDialog'
 import { ChannelTabPanels } from '../../components/features/channels/ChannelTabPanels'
 import { ExternalAgentIntro } from '../../components/features/channels/ExternalAgentIntro'
 import { AgentSessionHome, type AgentSessionHomeProps } from '../../components/features/agents/conversations/AgentSessionHome'
@@ -37,7 +35,6 @@ import { useChannelComposer } from '../../components/features/channels/useChanne
 import { useFileDrop } from '../../hooks/useFileDrop'
 import type { useShareRestrictedMessage } from '../../facades/messages/hooks'
 import { useStickToBottom } from '../../hooks/useStickToBottom'
-import { useActiveDemonstrations } from '../../facades/demonstrations/hooks'
 import type { DocumentStreamStore } from '../../facades/threads/document-stream-store'
 import type { DocumentStreamEntry } from '../../facades/threads/document-stream-entries'
 import type { PendingStreamMessage } from '../../facades/threads/thinking'
@@ -244,11 +241,6 @@ export const ChannelConversationSurface = ({
   // can never disagree about whether this person is in the room.
   const roomControls = channelRoomControls({ activeChannel, isPersonalAssistantConversation })
   const callerName = activeCall?.startedByDisplayName ?? null
-  const [recordRoutineOpen, setRecordRoutineOpen] = useState(false)
-  const { data: activeDemonstrations = [] } = useActiveDemonstrations(activeChannel?.id)
-  const recording = activeDemonstrations.find(
-    (entry) => entry.threadId === activeThreadId && entry.status === 'recording',
-  )
 
   return (
     <div
@@ -285,9 +277,7 @@ export const ChannelConversationSurface = ({
         onJoin={onJoin}
         onOpenDetails={onOpenDetails}
         onOpenMembers={onOpenMembers}
-        onToggleRoutineRecording={() => setRecordRoutineOpen(true)}
         onToggleSearch={onToggleSearch}
-        routineRecording={Boolean(recording)}
       />
 
 
@@ -408,11 +398,6 @@ export const ChannelConversationSurface = ({
       </div>
 
       {/* The composer, or why it is not here (`ChannelPostRefusal`). */}
-      {recording ? (
-        <div className="border-b border-[color:var(--sep)] px-3 py-2" data-testid="demonstration-recording-pill">
-          <Pill tone="danger" uppercase={false}>{t('routine.recordingBadge')}</Pill>
-        </div>
-      ) : null}
       {visibleActiveTab === 'messages' && !sessionHome ? (
         <ChannelPostRefusal postRefusal={roomControls.postRefusal} workThread={workThread} />
       ) : null}
@@ -469,14 +454,6 @@ export const ChannelConversationSurface = ({
       ) : null}
 
       {deleteConfirm}
-      <ChannelRoutineRecordingDialog
-        activeChannelId={activeChannel?.id ?? null}
-        activeThreadId={activeThreadId}
-        boundAgents={boundAgents}
-        onClose={() => setRecordRoutineOpen(false)}
-        open={recordRoutineOpen}
-        recording={recording ? { id: recording.id } : null}
-      />
       <DropZoneOverlay active={chatDrop.isDragging} label={t('overhaul.dropFiles')} />
     </div>
   )

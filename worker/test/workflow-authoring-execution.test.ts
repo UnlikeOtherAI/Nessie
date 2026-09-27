@@ -41,12 +41,10 @@ const createContext = (): {
         version: 1,
       }),
       findFirst: async () => ({
-        adoptedAt: null,
         bindingSchema: {},
         graphJson: { steps: [{ id: 'read', type: 'tool_call', input: { toolName: 'state_get' } }] },
         id: workflowTemplateId,
         name: 'Hourly state check',
-        source: 'authored',
         version: 2,
       }),
       findMany: async () => [],

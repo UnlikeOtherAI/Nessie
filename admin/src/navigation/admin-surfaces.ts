@@ -176,7 +176,7 @@ export const createAdminSurfaces = (adminRoot: string): Surface[] => [
     intent: {
       state: [
         'tab', 'status', 'search', 'type', 'agent', 'project', 'trigger',
-        'template', 'installation', 'run', 'failedRuns', 'demonstrationDrafts',
+        'template', 'installation', 'run', 'failedRuns',
       ],
     },
     parentOf: toAdmin,

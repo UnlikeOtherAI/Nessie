@@ -4562,10 +4562,7 @@ button.reaction-pill-active:focus-visible {
   color: var(--danger-text);
 }
 
-/* A header action whose mark turns red under the pointer: the channel's
-   routine-recording control, where red is what a record button means. Only
-   the icon is tinted — the box keeps the neutral header treatment every
-   other action in the row shares. */
+/* A danger-tone header action tints only its icon on hover. */
 .page-header-action-danger:hover:not(:disabled) svg {
   color: var(--danger);
 }

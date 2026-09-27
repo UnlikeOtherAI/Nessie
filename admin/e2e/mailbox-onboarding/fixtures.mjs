@@ -67,7 +67,6 @@ export const createOnboardingFixtures = () => {
     if (pathname === '/api/channels' || pathname === '/api/projects') return []
     if (pathname === '/api/teams' || pathname === '/api/users' || pathname === '/api/favorites') return []
     if (pathname === '/api/alerts') return []
-    if (pathname === '/api/demonstrations') return []
     if (pathname === '/api/workflow-runs') return []
     if (pathname === '/api/alerts/summary') {
       return { assignedWork: { projects: {}, total: 0 }, knowledge: { projects: {}, total: 0 }, unreadCount: 0 }

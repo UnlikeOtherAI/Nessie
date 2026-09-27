@@ -17,9 +17,9 @@ import { buildRealtimeScopesForChannel } from './pa-tools/message-destination.js
 /**
  * Open an approval's card, in every conversation it has to appear in.
  *
- * The three approval kinds a person proposes through an agent —
- * `knowledge.page.publish`, `agent.todo_template.publish` and
- * `workflow.template.adopt` — used to create a request and post nothing, which
+ * The approval kinds a person proposes through an agent —
+ * `knowledge.page.publish` and `agent.todo_template.publish` — used to create
+ * a request and post nothing, which
  * is what made them reachable only from the approvals page. They call this.
  *
  * The run tool gate does not: it suspends the run, and posting its card is one

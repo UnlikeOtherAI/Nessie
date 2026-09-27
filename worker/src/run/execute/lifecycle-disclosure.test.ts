@@ -22,20 +22,13 @@ const coreDocumentAdmissionDelegates = {
 // client is cast — a model one omits is `undefined` at call time rather than a
 // type error. `emailConversation` arrived with hosted mailboxes and took this
 // suite down with a bare TypeError until it was modelled here too.
-test('loadRunContext resolves bindings and the active demonstration once', async () => {
+test('loadRunContext resolves channel bindings once', async () => {
   const bindingQueries: unknown[] = []
-  const demonstrationQueries: unknown[] = []
   const prisma = {
     agentBinding: {
       findMany: async (args: unknown) => {
         bindingQueries.push(args)
         return [{ agentId: 'agent-1' }, { agentId: 'agent-2' }]
-      },
-    },
-    demonstration: {
-      findFirst: async (args: unknown) => {
-        demonstrationQueries.push(args)
-        return { id: 'demonstration-1' }
       },
     },
     emailConversation: { findUnique: async () => null },
@@ -80,43 +73,16 @@ test('loadRunContext resolves bindings and the active demonstration once', async
   )
 
   assert.deepEqual(context?.boundAgentIds, ['agent-1', 'agent-2'])
-  assert.equal(context?.activeDemonstrationId, 'demonstration-1')
   assert.deepEqual(bindingQueries, [{
     select: { agentId: true },
     where: { channelId: 'channel-1' },
   }])
-  const [demonstrationQuery] = demonstrationQueries as [{
-    select: unknown
-    where: {
-      agentId: string
-      expiresAt: { gt: unknown }
-      organizationId: string
-      status: string
-      threadId: string
-    }
-  }]
-  assert.deepEqual({
-    ...demonstrationQuery,
-    where: {
-      ...demonstrationQuery.where,
-      expiresAt: { gt: demonstrationQuery.where.expiresAt.gt instanceof Date },
-    },
-  }, {
-    select: { id: true },
-    where: {
-      agentId: 'agent-1',
-      expiresAt: { gt: true },
-      organizationId: 'org-1',
-      status: 'recording',
-      threadId: 'thread-1',
-    },
-  })
+
 })
 
 test('loadRunContext carries the mailbox when the thread is an email conversation', async () => {
   const prisma = {
     agentBinding: { findMany: async () => [{ agentId: 'agent-1' }] },
-    demonstration: { findFirst: async () => null },
     // The one indexed lookup that makes reading a mailbox's own correspondence
     // unprivileged in its own operations room. Without it on the context, the
     // disclosure gate would restrict every email reply against its own thread.
@@ -170,7 +136,6 @@ test('loadRunContext carries the mailbox when the thread is an email conversatio
 test('an ordinary thread carries no mailbox, so nothing extra is implied', async () => {
   const prisma = {
     agentBinding: { findMany: async () => [] },
-    demonstration: { findFirst: async () => null },
     emailConversation: { findUnique: async () => null },
     ...coreDocumentAdmissionDelegates,
     run: {

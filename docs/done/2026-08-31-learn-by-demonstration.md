@@ -1,23 +1,22 @@
-# Learn-by-demonstration — recorded, replayable skills
+# Learn-by-demonstration — retired implementation record
 
-> Forward decision (2026-09-08): the recording-first UX and remaining recording
-> rollout are superseded by the
-> [agent documents and learning plan](2026-09-08-agent-documents-and-learning.md).
-> Ordinary descriptions, corrections and functional examples will teach
-> procedures without a Record routine button. Existing checklists and installed
-> workflows remain; retained demonstration artifacts require migration before
-> capture machinery is retired. That replacement has not shipped. The earlier
-> implementation record below explains the system being migrated.
+> Retired 2026-09-27. The Record routine UI, demonstration tools, API, capture,
+> generalization job, and recording tables were removed. The migration deletes
+> unadopted recording drafts without installations and keeps installed workflow
+> templates. The ordinary Workflow designer, installations, and To-dos remain.
+> The [agent documents and learning plan](../plans/2026-09-08-agent-documents-and-learning.md)
+> is the forward direction; its automatic learning loop has not shipped.
+> The text below records the retired design and does not describe current behavior.
 
 > Status: in delivery, revision 3 (2026-08-31). P1 capture and P2
 > generalisation-to-draft Workflow are implemented, including provenance,
 > approval-gated agent proposals, and the existing Workflows review doorway.
 > Remaining work is adoption measurement and the later to-do-template fallback.
 > Motivated by the competitive audit
-> [2026-08-31-grok-bot-vs-nessie-capability-audit.md](./2026-08-31-grok-bot-vs-nessie-capability-audit.md)
+> [2026-08-31-grok-bot-vs-nessie-capability-audit.md](../plans/2026-08-31-grok-bot-vs-nessie-capability-audit.md)
 > dimension 6: "Learn-by-demonstration is **behind — no code found**."
 > This plan is the concrete delivery of **S4.2 · Promote-a-run-to-a-playbook**
-> from [2026-08-12-workflows-first-class.md](./2026-08-12-workflows-first-class.md)
+> from [2026-08-12-workflows-first-class.md](../plans/2026-08-12-workflows-first-class.md)
 > (§6b), which already named the shape and the prerequisite ("Not before §4.2a
 > gives it a version to write into") — it is deliberately **not** a new
 > subsystem beside Playbooks. Where the two documents disagree, the workflows

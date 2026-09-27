@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { useCallback, useEffect, useMemo, type ReactNode } from 'react'
-import { useQueryClient } from '@tanstack/react-query'
+import { useCallback, useMemo, type ReactNode } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import type {
   WorkflowInstallationRecord,
@@ -8,9 +7,6 @@ import type {
   WorkflowTemplateRecord,
 } from '../lib/api-client'
 import { useInstallWorkflowTemplate } from '../facades/workflows/hooks'
-import {
-  useDemonstrations,
-} from '../facades/demonstrations/hooks'
 import { useAuthSession } from '../providers/AuthSessionProvider'
 import { usePagedList } from '../facades/pagination/usePagedList'
 import { workflowKeys } from '../facades/workflows/keys'
@@ -22,7 +18,6 @@ import { WorkflowsListColumn } from '../components/features/workflows/WorkflowsL
 import { WorkflowInstallationDetail } from '../components/features/workflows/WorkflowInstallationDetail'
 import { WorkflowRunDetail } from '../components/features/workflows/WorkflowRunDetail'
 import { WorkflowTemplateDetail } from '../components/features/workflows/WorkflowTemplateDetail'
-import { DemonstrationDraftsColumn } from '../components/features/workflows/DemonstrationDraftsColumn'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import type { SettingsTabHostProps } from '../components/shared/SettingsPanel'
 
@@ -32,7 +27,7 @@ import type { SettingsTabHostProps } from '../components/shared/SettingsPanel'
  * subordinate to their workflow instead of a parallel top-level list of UUIDs.
  *
  * Selection and search are URL state (`?search=&template=&installation=&run=
- * &failedRuns=1&demonstrationDrafts=1`), not `useState`/`location.state`: the
+ * &failedRuns=1`), not `useState`/`location.state`: the
  * registry declares Automations' filters linkable
  * (`navigation/admin-surfaces.ts`'s `/admin/automations` row), and a selection
  * that only lived in component state could not be bookmarked, shared, or
@@ -55,7 +50,6 @@ const workflowsPath = (params: URLSearchParams): string => {
 export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
   const { t } = useTranslation('workflows')
   const navigate = useNavigate()
-  const queryClient = useQueryClient()
   const { me } = useAuthSession()
   const isOwner = useIsOwner()
   const isWorkflowAdmin =
@@ -67,7 +61,6 @@ export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
   const selectedInstallationId = readParam(searchParams, 'installation')
   const selectedRunId = readParam(searchParams, 'run')
   const showFailedRuns = searchParams.get('failedRuns') === '1'
-  const showDemonstrationDrafts = searchParams.get('demonstrationDrafts') === '1'
 
   // One writer for every param this screen owns, so a selection that touches
   // several of them (choosing a template drops its installation and run) is
@@ -91,8 +84,6 @@ export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
   const setSearchQuery = (value: string) => updateParams({ search: value || null })
   const setSelectedRunId = (id: string | undefined) => updateParams({ run: id ?? null })
   const setShowFailedRuns = (value: boolean) => updateParams({ failedRuns: value ? '1' : null })
-  const setShowDemonstrationDrafts = (value: boolean) =>
-    updateParams({ demonstrationDrafts: value ? '1' : null })
 
   // W19: template authoring stays admin-gated; the member-facing read surface
   // is the installations list (entitlement-scoped server-side) plus the
@@ -112,7 +103,6 @@ export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
   })
   const failedRuns = failedRunsList.items
   const installWorkflowTemplate = useInstallWorkflowTemplate()
-  const { data: demonstrations = [] } = useDemonstrations()
 
   // Installations are read for the selected template only, through the
   // endpoint's `workflowTemplateId` filter. The page used to fetch the
@@ -128,18 +118,6 @@ export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
     queryKey: workflowKeys.installations,
   })
   const installations = installationsList.items
-
-  useEffect(() => {
-    if (
-      isWorkflowAdmin
-      && demonstrations.some((demonstration) =>
-        demonstration.workflowTemplateId
-        && !templates.some((template) => template.id === demonstration.workflowTemplateId),
-      )
-    ) {
-      void queryClient.invalidateQueries({ queryKey: workflowKeys.templates })
-    }
-  }, [demonstrations, isWorkflowAdmin, queryClient, templates])
 
   const sortedTemplates = useMemo(
     () =>
@@ -230,29 +208,9 @@ export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
     )
   }
 
-  if (showDemonstrationDrafts) {
-    addColumn(
-      'demonstration-drafts',
-      <DemonstrationDraftsColumn
-        demonstrations={demonstrations}
-        key="demonstration-drafts"
-        onBack={() => setShowDemonstrationDrafts(false)}
-        onReview={(workflowTemplateId) =>
-          updateParams({
-            demonstrationDrafts: null,
-            installation: null,
-            run: null,
-            template: workflowTemplateId,
-          })
-        }
-      />,
-    )
-  }
-
   addColumn(
     'workflows',
     <WorkflowsListColumn
-      demonstrations={demonstrations}
       failedRunsCount={failedRuns.length}
       filteredTemplates={filteredTemplates}
       key="workflows"
@@ -260,7 +218,6 @@ export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
         updateParams({ installation: null, run: null, template: template.id })
       }
       onSelectTemplate={selectTemplate}
-      onShowDemonstrationDrafts={() => setShowDemonstrationDrafts(true)}
       onShowFailedRuns={() => setShowFailedRuns(true)}
       searchQuery={searchQuery}
       selectedTemplateId={selectedTemplate?.id}
@@ -378,7 +335,6 @@ export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
     ?? (selectedInstallation ? columnIndexes.get('installation') : undefined)
     ?? (selectedTemplateId ? columnIndexes.get('template') : undefined)
     ?? columnIndexes.get('failed-runs')
-    ?? columnIndexes.get('demonstration-drafts')
     ?? columnIndexes.get('workflows')
     ?? 0
 

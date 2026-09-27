@@ -48,7 +48,6 @@ import { registerCommsWebhookRoutes } from './routes/comms-webhooks.js'
 import { registerDashboardRoutes } from './routes/dashboards.js'
 import { registerDesignerRoutes } from './routes/designer.js'
 import { registerWebSearchRoutes } from './routes/web-search.js'
-import { registerDemonstrationRoutes } from './routes/demonstrations.js'
 import { registerDeviceRoutes } from './routes/devices.js'
 import { registerDisclosureGrantRoutes } from './routes/disclosure-grants.js'
 import { registerEventRoutes } from './routes/events.js'
@@ -140,7 +139,6 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
   registerAgentsPinnedRoutes(app, deps)
   registerAgentConversationRoutes(app, deps)
   registerAgentConversationSuggestionRoutes(app, deps)
-  registerDemonstrationRoutes(app, deps)
   registerAgentTodoRoutes(app, deps)
   registerTriggerRoutes(app, deps)
   registerTriggerMachineAccessRoutes(app, deps)
