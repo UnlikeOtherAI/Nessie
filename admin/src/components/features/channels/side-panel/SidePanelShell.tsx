@@ -7,6 +7,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { useResizeHandleReveal } from '../../../../hooks/useResizeHandleReveal'
 import { useViewport } from '../../../../hooks/useViewport'
@@ -58,6 +59,7 @@ export const SidePanelShell = ({
   resizePanelWithKeyboard,
   viewportWidth,
 }: SidePanelShellProps) => {
+  const { t } = useTranslation('channels')
   const [isResizing, setIsResizing] = useState(false)
   const { capabilities: { coarsePointer } } = useViewport()
   const {
@@ -155,7 +157,7 @@ export const SidePanelShell = ({
   return (
     <>
       <button
-        aria-label={`Close ${ariaLabel.toLowerCase()}`}
+        aria-label={t('sidePanel.close', { panel: ariaLabel })}
         className="thread-panel-scrim fixed inset-0 z-[var(--layer-card)] hidden bg-[var(--scrim-strong)] min-[900px]:max-xl:block"
         data-closing={isClosing ? 'true' : 'false'}
         onClick={onClose}
@@ -189,7 +191,7 @@ export const SidePanelShell = ({
         {...containerProps}
       >
         <div
-          aria-label={`Resize ${ariaLabel.toLowerCase()}`}
+          aria-label={t('sidePanel.resize', { panel: ariaLabel })}
           aria-orientation="vertical"
           aria-valuemax={Math.floor(Math.max(viewportWidth / 2, SIDE_PANEL_MIN_WIDTH))}
           aria-valuemin={SIDE_PANEL_MIN_WIDTH}

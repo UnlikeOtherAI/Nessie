@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import type { AgentRecord } from '../../../../lib/api-client'
 import { useAgentConversations } from '../../../../facades/agents/hooks'
@@ -51,9 +52,6 @@ type ChatToolDockProps = {
   routed: boolean
   threadId: string | null
 }
-
-const CROWDED_REASON =
-  'No room beside this conversation. Close the thread or dashboard, or widen the window.'
 
 type ConversationRunWatcherProps = {
   activeThreadId: string | null
@@ -112,6 +110,7 @@ export const ChatToolDock = ({
   selectedAgent,
   threadId,
 }: ChatToolDockProps) => {
+  const { t } = useTranslation('channels')
   const single = useNavigationLayout() === 'single'
   const { atLeast } = useViewport()
   // This is the API's projection of the explicit browser_open grant, stated
@@ -207,7 +206,7 @@ export const ChatToolDock = ({
       */}
       {tools.length > 0 && chatToolDoorway({ hasToolAgents: true, single }) === 'rail' ? (
         <ChatToolRail
-          blockedReason={crowded ? CROWDED_REASON : null}
+          blockedReason={crowded ? t('child.toolRail.crowdedReason') : null}
           liveTools={liveTools}
           onToggle={onToggle}
           openTool={crowded ? null : openTool}

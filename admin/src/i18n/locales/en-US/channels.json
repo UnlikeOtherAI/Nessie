@@ -45,7 +45,8 @@
     "dropFiles": "Drop files to reply with",
     "loadError": "This thread could not be loaded. It may have been removed.",
     "deletedReply": "You can’t reply to a deleted message.",
-    "alsoSendTo": "Also send to {{channel}}"
+    "alsoSendTo": "Also send to {{channel}}",
+    "deletedRoot": "The root message was deleted. Replies are turned off."
   },
   "createChannel": {
     "error": "Unable to create channel.",
@@ -125,7 +126,10 @@
     "reply": "Reply in thread",
     "edit": "Edit message",
     "delete": "Delete message",
-    "editMarkdown": "Edit message Markdown"
+    "editMarkdown": "Edit message Markdown",
+    "save": "Save",
+    "cancel": "Cancel",
+    "fromThread": "from a thread"
   },
   "messageFeed": {
     "deleted": "Message has been deleted",
@@ -147,7 +151,9 @@
     "thinking": "thinking",
     "running": "running",
     "namedThinking": "{{name}} is thinking…",
-    "thinkingPlaceholder": "… thinking …"
+    "thinkingPlaceholder": "… thinking …",
+    "messageFrom": "Message from {{name}}",
+    "openAuthor": "Open {{name}}"
   },
   "header": {
     "personalAssistant": "Personal Assistant",
@@ -319,7 +325,8 @@
     "instructions": "Instructions",
     "noSystemPrompt": "No system prompt configured for this agent yet.",
     "tools": "Tools",
-    "toolsDescription": "Everything {{name}} can reach in a run."
+    "toolsDescription": "Everything {{name}} can reach in a run.",
+    "open": "Open agent"
   },
   "userInfo": {
     "conversationUnavailable": "Conversation unavailable",
@@ -376,7 +383,8 @@
       "conversations": "Chats",
       "browser": "Browser",
       "browsingNow": "Browsing now",
-      "conversationRunning": "Another conversation is running"
+      "conversationRunning": "Another conversation is running",
+      "crowdedReason": "No room beside this conversation. Close the thread or dashboard, or widen the window."
     },
     "automation": {
       "startFailed": "Could not start the run",
@@ -750,9 +758,86 @@
       "charsCount_few": "{{count}} characters",
       "charsCount_many": "{{count}} characters",
       "showAllTurns": "Show all {{count}} turns",
-      "charsCount": "{{count}} characters"
+      "charsCount": "{{count}} characters",
+      "fullTranscript": "Full transcript"
     },
     "shareThisReply": "Share this reply",
-    "alwaysAllowHere": "Always allow here"
+    "alwaysAllowHere": "Always allow here",
+    "mentionInvite": {
+      "title_one": "Invite {{names}} to #{{channel}}?",
+      "title_other": "Invite them to #{{channel}}?",
+      "body_one": "{{names}} is not in #{{channel}} and can’t see it. Inviting adds them to the channel, including its history.",
+      "body_other": "{{names}} are not in #{{channel}} and can’t see it. Inviting adds them to the channel, including its history.",
+      "withoutInvite": "If you send without inviting, they won’t be notified and won’t see the message.",
+      "refusal": "You can’t add people to this channel. Ask one of its members to invite them.",
+      "cancel": "Cancel",
+      "sendWithout": "Send without inviting"
+    }
+  },
+  "agentInfo": {
+    "close": "Close",
+    "assistantPrivate": "This assistant is in this channel. Its settings, tools, and activity stay private to its owner.",
+    "openActivity": "Open activity",
+    "participantTitle": "{{name}} participant",
+    "infoTitle": "{{name}} info"
+  },
+  "commsConnect": {
+    "connected": "Connected",
+    "opening": "Opening…",
+    "connectedAccounts": "Connected accounts",
+    "title": "Connect your communication accounts",
+    "description": "Link an account so I can help across your messages. You choose exactly what to import and can disconnect anytime.",
+    "startError": "Could not start the connection. Please try again.",
+    "connectSlack": "Connect Slack",
+    "connectGmail": "Connect Gmail",
+    "connectMicrosoft": "Connect Microsoft"
+  },
+  "emailConnect": {
+    "heading": "Email account",
+    "sharedTitle": "Connect shared email securely",
+    "personalTitle": "Connect email securely",
+    "description": "Start with the address. Nessie will find the provider and use the safest available connection method."
+  },
+  "externalAgent": {
+    "tryAsking": "Try asking"
+  },
+  "googleScope": {
+    "needed": "Permission needed",
+    "startError": "Could not start the permission request. Please try again.",
+    "opening": "Opening…",
+    "grant": "Grant"
+  },
+  "workflowRun": {
+    "view": "View run",
+    "retry": "Retry",
+    "retrying": "Retrying…",
+    "retryTitle": "Could not retry the run",
+    "retriedTitle": "Run retried",
+    "retriedBody": "The workflow starts over from the top."
+  },
+  "replySummary": {
+    "replyCount_one": "{{count}} reply",
+    "replyCount_other": "{{count}} replies",
+    "replyCount_few": "{{count}} replies",
+    "replyCount_many": "{{count}} replies",
+    "lastReply": "Last reply {{time}}",
+    "replyCount": "{{count}} replies"
+  },
+  "messageRef": {
+    "earlierMessage": "Earlier message",
+    "goToEarlierMessage": "Go to the earlier message",
+    "goToEarlierMessageFrom": "Go to the earlier message from {{name}}"
+  },
+  "sidePanel": {
+    "close": "Close {{panel}}",
+    "resize": "Resize {{panel}}"
+  },
+  "reactions": {
+    "addEmoji": "Add {{emoji}} reaction",
+    "removeEmoji": "Remove {{emoji}} reaction",
+    "reactedWith": "reacted with {{emoji}}",
+    "popoverLabel": "{{names}} reacted with {{emoji}}",
+    "someone": "Someone",
+    "withOthers": "{{names}} and {{countLabel}} more"
   }
 }

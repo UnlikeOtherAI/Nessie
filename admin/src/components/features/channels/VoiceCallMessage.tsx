@@ -163,6 +163,7 @@ export const VoiceCallMessage = ({
   transcriptAttachmentId,
   transcriptAttachment,
 }: VoiceCallMessageProps) => {
+  const { t } = useTranslation('channels')
   const [transcriptOpen, setTranscriptOpen] = useState(false)
 
   const lines = content.split('\n')
@@ -197,7 +198,7 @@ export const VoiceCallMessage = ({
               style={{ color: 'var(--accent)' }}
               type="button"
             >
-              Full transcript
+              {t('child.voice.fullTranscript')}
             </button>
             {transcriptAttachment ? <TranscriptDownload attachment={transcriptAttachment} /> : null}
           </div>

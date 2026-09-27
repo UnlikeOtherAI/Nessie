@@ -66,7 +66,7 @@ export const ChannelAgentPanel = ({
               onClick={() => void navigate(`/agents/${agent.id}`)}
               type="button"
             >
-              Open agent
+              {t('agentsPanel.open')}
             </button>
             {canEdit ? (
               <button

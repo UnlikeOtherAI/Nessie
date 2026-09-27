@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { UserAvatar } from '../../shared/UserAvatar'
 import { identityRingRadius } from '../../../lib/identity-shape'
 import { AgentAvatar, type AgentAvatarSource } from '../../shared/AgentAvatar'
@@ -35,6 +36,7 @@ export const MessageAuthorAvatar = ({
   token,
   user,
 }: MessageAuthorAvatarProps) => {
+  const { t } = useTranslation('channels')
   const tile = isAgent ? (
     <AgentAvatar agent={agent} agentId={agentId} size={MESSAGE_AVATAR_SIZE} token={token} />
   ) : (
@@ -54,7 +56,7 @@ export const MessageAuthorAvatar = ({
 
   return (
     <button
-      aria-label={`Open ${displayName}`}
+      aria-label={t('messageFeed.openAuthor', { name: displayName })}
       className="outline-none transition focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
       onClick={onOpen}
       style={{ borderRadius: identityRingRadius(MESSAGE_AVATAR_SIZE, 1) }}
