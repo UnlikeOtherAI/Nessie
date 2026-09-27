@@ -88,19 +88,21 @@ test('configure generates the bridge entry itself and states its power facts', a
     assert.deepEqual({ ...plan.facts, configDigest: 'x' }, {
       serverName: 'coding-sessions',
       existingSessions: true,
-      agents: ['claude', 'codex'],
-      permissionMode: { claude: 'acceptEdits', codex: 'bypassApprovalsAndSandbox' },
+      // The terminal is built in, with the host user's authority, and starts what the command rules permit.
+      agents: ['claude', 'codex', 'terminal'],
+      permissionMode: { claude: 'acceptEdits', codex: 'bypassApprovalsAndSandbox', terminal: 'hostUser' },
       allowedToolCount: 3,
       environmentNames: [],
       rootNames: ['nessie'],
       configDigest: 'x',
       // No budget configured: nothing bounds a turn of either agent, and the fact says so rather than being left out.
-      maxBudgetUsd: { claude: null, codex: null },
+      maxBudgetUsd: { claude: null, codex: null, terminal: null },
       maxLiveSessionsPerOwner: 3,
       // Bash(git *) and Bash(gh *) cover every command a ticket needs to reach a merge.
       mergeCommands: ['git push', 'gh pr create', 'gh pr checks', 'gh pr merge'],
       // Only the commands those rules name run unasked: a narrower grant than "run any command".
       unaskedCommands: 'listed',
+      terminalCommands: 'commandRules',
     })
     assert.deepEqual(written, [], 'nothing is written before the whole policy is accepted')
     await assert.rejects(plan.persist(['file.read']), /enable both to offer them/u)
@@ -240,7 +242,7 @@ test('the facts are part of the signed descriptor and of its policy digest', asy
       current: {}, mcpServers: [], stateDir: s.stateDir, workspaceFolders: [],
     })
     // Claude Code's turns get the budget; Codex has no budget flag, so nothing bounds its turns.
-    assert.deepEqual(wider.facts?.maxBudgetUsd, { claude: 500, codex: null })
+    assert.deepEqual(wider.facts?.maxBudgetUsd, { claude: 500, codex: null, terminal: null })
     assert.equal(wider.facts?.maxLiveSessionsPerOwner, 5)
     const key = generateKeyPairSync('ed25519').privateKey.export({ format: 'der', type: 'pkcs8' }).toString('base64url')
     const policy = (facts: typeof plan.facts) => ({

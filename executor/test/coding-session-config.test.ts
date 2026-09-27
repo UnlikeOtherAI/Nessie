@@ -118,7 +118,7 @@ test('an unknown key, a malformed mode or a Claude-only field on Codex is refuse
   })).agents.claude?.permissionMode, 'someNewerMode')
   refuses(minimal({ agents: { codex: { command: ['c'], allowedTools: ['Bash'] } } }), /unknown keys: allowedTools/u)
   refuses(minimal({ agents: { cursor: { command: ['c'] } } }), /unknown keys: cursor/u)
-  refuses(minimal({ agents: {} }), /at least one coding agent/u)
+  refuses(minimal({ agents: [] }), /must be an object/u)
   refuses(minimal({ roots: [{ name: 'Bad Name', path: '/x' }] }), /lowercase letters/u)
   refuses(minimal({ roots: [{ name: 'a', path: 'relative' }] }), /absolute directory/u)
   refuses(minimal({ roots: [{ name: 'a', path: '/x' }, { name: 'a', path: '/y' }] }), /unique/u)
