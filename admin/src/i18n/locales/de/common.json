@@ -29,7 +29,8 @@
     "stopping": "Wird gestoppt…",
     "stoppingNamed": "{{name}} wird gestoppt…",
     "stopNamed": "{{name}} stoppen",
-    "stop": "Stoppen"
+    "stop": "Stoppen",
+    "failed": "Der Lauf konnte nicht angehalten werden. Versuche es erneut."
   },
   "oversize": {
     "title": "Zu lang für den Chat",
@@ -51,7 +52,7 @@
   "markdownEditor": {
     "image": "Bild",
     "uploadingNamed": "{{name}} wird hochgeladen…",
-    "addFailed": "{{name}} konnte nicht hinzugefügt werden: {{reason}}"
+    "addFailed": "{{name}} konnte nicht hinzugefügt werden. Bitte versuchen Sie es erneut."
   },
   "dropZone": {
     "dropInto": "{{count}} Dateien in {{name}} ablegen",
@@ -232,7 +233,7 @@
   "unknownAgent": "Unbekannter Agent",
   "tokenInput": {
     "createNamed": "„{{name}}“ erstellen",
-    "createFailed": "Erstellen fehlgeschlagen.",
+    "createFailed": "Das Element konnte nicht erstellt werden. Bitte versuchen Sie es erneut.",
     "nothingToChoose": "Noch nichts zur Auswahl",
     "creatingNamed": "„{{name}}“ wird erstellt…"
   }

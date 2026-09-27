@@ -60,8 +60,8 @@ export const CreateChannelDialog = (
       onCreated?.(created)
       handleClose()
       void navigate(`/channels/${created.id}`)
-    } catch (error) {
-      setFormError(error instanceof Error ? error.message : t('createChannel.error'))
+    } catch {
+      setFormError(t('createChannel.error'))
     }
   }
 

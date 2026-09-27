@@ -158,5 +158,7 @@
   "filterConditionNoValue": "{{column}} {{operator}}",
   "filterConditionValue": "{{column}} {{operator}} {{value}}",
   "filterValuesSummary": "{{column}} : {{values}}{{rest}}{{blanks}}",
-  "columnNamed": "Colonne {{column}}"
+  "columnNamed": "Colonne {{column}}",
+  "liveStructuralConflictUnparseable": "Le tableur a changé d’une manière que cette page ne peut pas suivre.",
+  "liveBatchRefused": "Cette modification du tableur n’a pas pu être appliquée."
 }

@@ -84,13 +84,7 @@ const findPlaceholder = (doc: ProseMirrorNode, uploadId: string): { node: ProseM
   return found
 }
 
-const describeFailure = (error: unknown): string => {
-  const raw = error instanceof Error ? error.message : String(error)
-  if (/SECRET_INTERCEPTED/i.test(raw)) return 'it looks like it contains a secret'
-  return raw || 'the upload failed'
-}
-
-export type UploadFailure = { filename: string; reason: string }
+export type UploadFailure = { filename: string }
 
 /**
  * Put a placeholder for each file at `pos` (the drop point, or the selection),
@@ -139,7 +133,7 @@ export const insertImageUploads = (
           )
           .run()
       })
-      .catch((error: unknown) => {
+      .catch(() => {
         const current = editor.isDestroyed ? null : findPlaceholder(editor.state.doc, uploadId)
         if (current) {
           editor
@@ -147,7 +141,7 @@ export const insertImageUploads = (
             .deleteRange({ from: current.pos, to: current.pos + current.node.nodeSize })
             .run()
         }
-        onFailure({ filename: file.name, reason: describeFailure(error) })
+        onFailure({ filename: file.name })
       })
       .finally(() => store.delete(uploadId))
   })

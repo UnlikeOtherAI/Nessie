@@ -90,9 +90,7 @@ export const OversizePasteDialog = ({
               setError(null)
               setSending(true)
               onSendAsFile(pastedText)
-                .catch((err: unknown) =>
-                  setError(err instanceof Error ? err.message : t('oversize.uploadFailed')),
-                )
+                .catch(() => setError(t('oversize.uploadFailed')))
                 .finally(() => setSending(false))
             }}
             type="button"

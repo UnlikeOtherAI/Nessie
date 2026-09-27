@@ -43,9 +43,11 @@ export const RunStopButton = ({ agentName, runId }: RunStopButtonProps) => {
     setError(null)
     setStoppingRunId(runId)
     cancelRun.mutate(runId, {
-      onError: (cause) => {
+      onError: () => {
         setStoppingRunId(null)
-        setError(cause.message)
+        // Mutation messages come from API/server implementations. Keep this
+        // shared UI copy localizable instead of rendering English prose.
+        setError(t('runStop.failed'))
       },
     })
   }

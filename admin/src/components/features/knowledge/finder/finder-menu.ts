@@ -26,7 +26,7 @@ import type {
   KnowledgeIndexingState,
   KnowledgePageShareAccess,
 } from '@nessie/schemas'
-import { LEGACY_XLS_REASON, spreadsheetSourceFor } from '../../../shared/file-icons'
+import { spreadsheetSourceFor } from '../../../shared/file-icons'
 import type { ContextMenuItem } from '../../../overlays/ContextMenu'
 import { newFileTypeItems, type NewFileTypeContext } from './new-file-types'
 import { finderText } from './finder-text'
@@ -254,7 +254,9 @@ const pageItems = (
         disabled: source === 'legacy-xls',
         // `disabledReason` is what the panel puts on `title`, so a keyboard
         // user hears why the row is grey instead of finding it merely dead.
-        disabledReason: source === 'legacy-xls' ? LEGACY_XLS_REASON : undefined,
+        disabledReason: source === 'legacy-xls'
+          ? finderText('legacyXlsReason', 'Old .xls files can’t be opened here — save it as .xlsx and upload that')
+          : undefined,
         icon: faTable,
       })]
       : []),

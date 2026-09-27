@@ -7,7 +7,8 @@ import {
   type PropsWithChildren,
 } from 'react'
 import type { AuthSessionState } from '@nessie/client-core'
-import { completeExternalAuthCallback, EXPIRED_SIGN_IN_MESSAGE } from '../lib/external-auth-completion'
+import i18n from '../i18n/i18n'
+import { completeExternalAuthCallback } from '../lib/external-auth-completion'
 import { completedExternalAuthCallbackCache } from '../lib/pkce'
 import { isDesktopApp } from '../lib/desktop'
 import { isReactNativeWebView } from '../lib/native-shell'
@@ -75,11 +76,15 @@ export const ExternalAuthProvider = ({ children }: PropsWithChildren) => {
       if (result.outcome === 'completed') {
         navigateRef.current(result.returnPath)
       } else {
-        publishTerminalResult(result.message, result.returnPath, result.outcome === 'cancelled')
+        publishTerminalResult(
+          i18n.t(`externalAuth.${result.messageKey}`, { ns: 'auth' }),
+          result.returnPath,
+          result.outcome === 'cancelled',
+        )
       }
       return result.claimed
     }, completedExternalAuthCallbackCache, async () => {
-      publishTerminalResult(EXPIRED_SIGN_IN_MESSAGE, '/login')
+      publishTerminalResult(i18n.t('externalAuth.expired', { ns: 'auth' }), '/login')
     })
   }, [])
 
@@ -96,7 +101,7 @@ export const ExternalAuthProvider = ({ children }: PropsWithChildren) => {
 
   const handleWebLocation = useCallback((url: string, origin: string) => {
     void hub.handleWebUrl(url, origin).catch(() => {
-      setNotice('The external sign-in could not be completed.')
+      setNotice(i18n.t('externalAuth.failed', { ns: 'auth' }))
     })
   }, [hub])
 
@@ -125,7 +130,7 @@ export const ExternalAuthProvider = ({ children }: PropsWithChildren) => {
         })
         if (disposed) unlisten()
       })().catch(() => {
-        if (!disposed) setNotice('The external sign-in could not be completed.')
+        if (!disposed) setNotice(i18n.t('externalAuth.failed', { ns: 'auth' }))
       })
     }
 

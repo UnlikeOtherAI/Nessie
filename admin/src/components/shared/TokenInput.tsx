@@ -138,8 +138,8 @@ export const TokenInput = ({
         if (!selectedIds.includes(createdId)) onAdd(createdId)
         resetQuery()
       })
-      .catch((error: unknown) => {
-        setCreateError(error instanceof Error && error.message ? error.message : t('tokenInput.createFailed'))
+      .catch(() => {
+        setCreateError(t('tokenInput.createFailed'))
       })
       .finally(() => {
         setCreating(null)

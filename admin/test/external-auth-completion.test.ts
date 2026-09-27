@@ -67,7 +67,7 @@ test('stale callback is ignored without exchanging', async () => {
   })
   assert.deepEqual(result, {
     claimed: false,
-    message: 'Sign-in expired, please try again.',
+    messageKey: 'expired',
     outcome: 'ignored',
     returnPath: '/login',
   })
@@ -210,7 +210,7 @@ test('exchange errors are bounded and unsafe return paths fall back safely', asy
   })
   assert.equal(result.outcome, 'failed')
   if (result.outcome === 'failed') {
-    assert.equal(result.message, 'The external sign-in could not be completed.')
+    assert.equal(result.messageKey, 'failed')
     assert.equal(result.returnPath, '/channels')
   }
 })

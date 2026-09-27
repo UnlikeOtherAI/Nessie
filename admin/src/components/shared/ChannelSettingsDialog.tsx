@@ -101,8 +101,8 @@ export const ChannelSettingsDialog = (
         ...(policyChanged && parsed.success ? { decisionPolicy: parsed.data } : {}),
       })
       onClose()
-    } catch (error) {
-      setFormError(error instanceof Error ? error.message : t('settings.saveError'))
+    } catch {
+      setFormError(t('settings.saveError'))
     }
   }
 
@@ -116,11 +116,9 @@ export const ChannelSettingsDialog = (
         archived: !isArchived,
         channelId: channel.id,
       })
-    } catch (error) {
+    } catch {
       setConfirmArchive(false)
-      setFormError(
-        error instanceof Error ? error.message : t('settings.archiveError'),
-      )
+      setFormError(t('settings.archiveError'))
       return
     }
     setConfirmArchive(false)
