@@ -1,6 +1,10 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { KanbanBoard } from '../../../components/features/projects/kanban/KanbanBoard'
+import { TaskDescriptionField } from '../../../components/features/projects/kanban/TaskDescriptionField'
+import { TaskCommentsSection } from '../../../components/features/projects/kanban/TaskCommentsSection'
+import { TaskAttachmentsSection } from '../../../components/features/projects/kanban/TaskAttachmentsSection'
+import { TaskChecklistTab } from '../../../components/features/projects/kanban/TaskChecklistTab'
 import { Dialog } from '../../../components/shared/Dialog'
 import { QueryState } from '../../../components/shared/QueryState'
 import { useBoardTasks, type BoardRecord, type BoardTaskRecord } from '../../../facades/boards/hooks'
@@ -31,8 +35,20 @@ export const ArchivedBoardSection = ({ board, boards, canModify, projectId }: {
         )}
       </QueryState>
       {canModify ? <BoardRemovalSection board={board} boards={boards} projectId={projectId} /> : null}
-      <Dialog open={Boolean(selected)} onClose={() => setSelected(null)} title={selected?.title ?? t('boardRemoval.archivedBoards')}>
-        <div className="whitespace-pre-wrap break-words text-sm">{selected?.detail ?? selected?.purpose}</div>
+      <Dialog
+        open={Boolean(selected)} onClose={() => setSelected(null)} size="xl"
+        title={selected?.title ?? t('boardRemoval.archivedBoards')}
+      >
+        {selected ? <div className="grid gap-5">
+          {selected.purpose ? <p className="whitespace-pre-wrap text-sm">{selected.purpose}</p> : null}
+          <TaskDescriptionField canEdit={false} createMode={false} onChange={() => undefined} taskId={selected.id} value={selected.detail ?? ''} />
+          <TaskChecklistTab readOnly taskId={selected.id} />
+          <TaskAttachmentsSection canEdit={false} taskId={selected.id} />
+          <TaskCommentsSection
+            canComment={false} readOnly externalLink={selected.externalLink}
+            projectId={projectId} taskId={selected.id}
+          />
+        </div> : null}
       </Dialog>
     </>
   )
