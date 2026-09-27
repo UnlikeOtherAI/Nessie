@@ -1,5 +1,6 @@
 import type { AccountRecord } from '@nessie/schemas'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { AccountsList } from '../../../components/features/accounts/AccountsList'
 import { EmptyState } from '../../../components/shared/EmptyState'
@@ -27,6 +28,7 @@ export const ProjectToolConnections = ({
   accounts: AccountRecord[]
   loading: boolean
 }) => {
+  const { t } = useTranslation('settingsConnections')
   const { data: providers = [] } = useBoardSourceProviders()
   const startConnection = useStartConnection()
   const [error, setError] = useState<string | null>(null)
@@ -36,7 +38,7 @@ export const ProjectToolConnections = ({
     startConnection.mutate(
       { provider },
       {
-        onError: (cause) => setError(cause instanceof Error ? cause.message : 'Could not start the sign-in'),
+        onError: (cause) => setError(cause instanceof Error ? cause.message : t('projectTools.connectError')),
         onSuccess: ({ authorizeUrl }) => {
           window.open(authorizeUrl, 'nessie-board-source', 'width=620,height=760')
         },
@@ -55,16 +57,13 @@ export const ProjectToolConnections = ({
     <section className="grid gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-semibold text-[color:var(--tx)]">Tickets and code</h2>
-          <p className="mt-1 text-sm text-[color:var(--tx2)]">
-            Connect an account once, then bring any of its boards into a project from that
-            project&rsquo;s settings. Syncing runs as you, and sees exactly what you can see.
-          </p>
+          <h2 className="font-semibold text-[color:var(--tx)]">{t('projectTools.title')}</h2>
+          <p className="mt-1 text-sm text-[color:var(--tx2)]">{t('projectTools.description')}</p>
           {keyOnly.length > 0 ? (
             <p className="mt-1 text-sm text-[color:var(--tx3)]">
-              {keyOnly.map((entry) => PROVIDER_LABEL[entry.provider]).join(', ')}
-              {keyOnly.length === 1 ? ' connects' : ' connect'} with a key, pasted in a project&rsquo;s
-              settings. The account appears here afterwards.
+              {t('projectTools.keyOnly', {
+                providers: keyOnly.map((entry) => PROVIDER_LABEL[entry.provider]).join(', '),
+              })}
             </p>
           ) : null}
         </div>
@@ -77,7 +76,7 @@ export const ProjectToolConnections = ({
               onClick={() => connect(provider)}
               type="button"
             >
-              Connect {PROVIDER_LABEL[provider]}
+              {t('projectTools.connect', { provider: PROVIDER_LABEL[provider] })}
             </button>
           ))}
         </div>
@@ -88,12 +87,9 @@ export const ProjectToolConnections = ({
       <AccountsList
         accounts={accounts}
         empty={(
-          <EmptyState title="Nothing connected">
-            Nothing is syncing yet. Connecting an account here does not change any board on its own —
-            a member of a project points it at that project afterwards.
-          </EmptyState>
+          <EmptyState title={t('projectTools.emptyTitle')}>{t('projectTools.emptyBody')}</EmptyState>
         )}
-        label="Your ticket and code accounts"
+        label={t('table.label')}
         loading={loading}
       />
     </section>
