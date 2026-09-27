@@ -654,7 +654,16 @@
   },
   "identity": {
     "activeTool": "Aktives Werkzeug: {{tool}}",
-    "lastActivity": "Letzte Aktivität {{date}}"
+    "lastActivity": "Letzte Aktivität {{date}}",
+    "status": {
+      "idle": "Inaktiv",
+      "thinking": "Denkt nach",
+      "executing": "Arbeitet",
+      "waiting_approval": "Wartet auf Freigabe",
+      "waiting_input": "Wartet auf deine Eingabe",
+      "error": "Fehler",
+      "offline": "Offline"
+    }
   },
   "overhaul": {
     "managedByTeam": "Vom Team verwaltet",

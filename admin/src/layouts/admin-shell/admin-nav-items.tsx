@@ -191,6 +191,38 @@ export const ADMIN_NAV: AdminNavGroup[] = [
   },
 ];
 
+/** Translation lookup IDs stay alongside this registry's stable route IDs. */
+export const adminNavGroupTranslationKey = (id: AdminNavGroupId): string =>
+  `adminNav.adminNavigation.groups.${id}`
+
+const ADMIN_NAV_ITEM_TRANSLATION_KEYS: Record<string, string> = {
+  '/admin/agents': 'agents',
+  '/admin/apps': 'apps',
+  '/admin/computers': 'computers',
+  '/admin/automations': 'automations',
+  '/admin/overview': 'overview',
+  '/admin/people': 'people',
+  '/admin/teams': 'teams',
+  '/admin/organisation': 'organisation',
+  '/admin/models': 'models',
+  '/admin/connections': 'companyConnections',
+  '/admin/keys': 'keys',
+  '/admin/usage': 'usage',
+  '/admin/billing': 'billing',
+  '/admin/security': 'security',
+  '/admin/advanced/tools': 'toolRegistry',
+  '/admin/advanced/access-rules': 'accessRules',
+  '/admin/advanced/announcements': 'announcements',
+  '/admin/advanced/health': 'systemHealth',
+  '/admin/advanced/push': 'mobilePush',
+  '/admin/advanced/debug': 'sessionDebug',
+}
+
+export const adminNavItemTranslationKey = (path: string): string | undefined => {
+  const key = ADMIN_NAV_ITEM_TRANSLATION_KEYS[path]
+  return key ? `adminNav.adminNavigation.items.${key}` : undefined
+}
+
 /** One gate for every item: its own rule when it has one, else `ownerOnly`. */
 export const isAdminNavItemVisible = (item: AdminNavItem, viewer: AdminNavViewer): boolean =>
   item.visibleTo ? item.visibleTo(viewer) : !item.ownerOnly || viewer.isOwner;

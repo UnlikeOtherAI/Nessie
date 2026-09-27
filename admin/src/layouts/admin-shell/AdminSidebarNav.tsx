@@ -8,6 +8,8 @@ import {
   isAdminNavGroupVisible,
   isAdminNavItemActive,
   isAdminNavItemVisible,
+  adminNavGroupTranslationKey,
+  adminNavItemTranslationKey,
 } from './admin-nav-items';
 import type { AdminNavGroup, AdminNavGroupId, AdminNavViewer } from './admin-nav-items';
 import { useTranslation } from 'react-i18next';
@@ -31,6 +33,7 @@ type AdminNavSectionProps = {
   isCollapsed: boolean;
   onToggle: (id: AdminNavGroupId) => void;
   pathname: string;
+  t: (key: string) => string;
   viewer: AdminNavViewer;
 };
 
@@ -39,13 +42,14 @@ const AdminNavSection = ({
   isCollapsed,
   onToggle,
   pathname,
+  t,
   viewer,
 }: AdminNavSectionProps) => (
   <SidebarMenuSection
     id={`admin-nav-${group.id}`}
     isCollapsed={isCollapsed}
     onToggle={() => onToggle(group.id)}
-    title={group.heading}
+    title={t(adminNavGroupTranslationKey(group.id))}
   >
     {group.items
       .filter((item) => isAdminNavItemVisible(item, viewer))
@@ -57,7 +61,7 @@ const AdminNavSection = ({
             : undefined}
           icon={item.icon}
           key={item.path}
-          label={item.label}
+          label={t(adminNavItemTranslationKey(item.path) ?? item.label)}
           to={item.path}
         />
       ))}
@@ -132,6 +136,7 @@ export const AdminSidebarNav = ({
             key={group.id}
             onToggle={toggleSection}
             pathname={pathname}
+            t={t}
             viewer={viewer}
           />
         ))}

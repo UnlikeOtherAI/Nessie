@@ -131,7 +131,36 @@
       "operationalUsage": "Utilizzo operativo"
     },
     "fullRefresh": "Ricarica completa",
-    "failedWorkflowRuns": "Esecuzioni dei flussi di lavoro non riuscite: {{total}}"
+    "failedWorkflowRuns": "Esecuzioni dei flussi di lavoro non riuscite: {{total}}",
+    "adminNavigation": {
+      "groups": {
+        "agents": "Agenti",
+        "organisation": "Organizzazione",
+        "advanced": "Avanzate"
+      },
+      "items": {
+        "agents": "Agenti",
+        "apps": "App",
+        "computers": "Computer",
+        "automations": "Automazioni",
+        "overview": "Panoramica",
+        "people": "Persone",
+        "teams": "Team",
+        "organisation": "Organizzazione",
+        "models": "Modelli IA",
+        "companyConnections": "Connessioni aziendali",
+        "keys": "Chiavi",
+        "usage": "Utilizzo e limiti",
+        "billing": "Crediti e fatturazione",
+        "security": "Sicurezza",
+        "toolRegistry": "Registro degli strumenti",
+        "accessRules": "Regole di accesso",
+        "announcements": "Annunci",
+        "systemHealth": "Stato del sistema",
+        "mobilePush": "Configurazione notifiche mobile",
+        "sessionDebug": "Debug sessione"
+      }
+    }
   },
   "search": {
     "close": "Chiudi la ricerca",

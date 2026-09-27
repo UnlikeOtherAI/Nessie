@@ -131,7 +131,36 @@
       "operationalUsage": "Betriebsnutzung"
     },
     "fullRefresh": "Vollständig neu laden",
-    "failedWorkflowRuns": "Fehlgeschlagene Workflow-Ausführungen: {{total}}"
+    "failedWorkflowRuns": "Fehlgeschlagene Workflow-Ausführungen: {{total}}",
+    "adminNavigation": {
+      "groups": {
+        "agents": "Agenten",
+        "organisation": "Organisation",
+        "advanced": "Erweitert"
+      },
+      "items": {
+        "agents": "Agenten",
+        "apps": "Apps",
+        "computers": "Computer",
+        "automations": "Automatisierungen",
+        "overview": "Übersicht",
+        "people": "Personen",
+        "teams": "Teams",
+        "organisation": "Organisation",
+        "models": "KI-Modelle",
+        "companyConnections": "Unternehmensverbindungen",
+        "keys": "Schlüssel",
+        "usage": "Nutzung und Limits",
+        "billing": "Guthaben und Abrechnung",
+        "security": "Sicherheit",
+        "toolRegistry": "Tool-Register",
+        "accessRules": "Zugriffsregeln",
+        "announcements": "Ankündigungen",
+        "systemHealth": "Systemstatus",
+        "mobilePush": "Mobile Push-Einrichtung",
+        "sessionDebug": "Sitzungsdiagnose"
+      }
+    }
   },
   "search": {
     "close": "Suche schließen",

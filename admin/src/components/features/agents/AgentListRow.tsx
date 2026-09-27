@@ -10,6 +10,7 @@ import { AgentAvatar } from '../../shared/AgentAvatar'
 import { AgentVisibilityPill } from '../../shared/AgentVisibilityPill'
 import { AgentOwnerCell } from './AgentOwnerCell'
 import { AgentAvailability } from './AgentAvailability'
+import { agentDisplayName } from './agent-display-name'
 import { PrivateAgentHomeLink } from './PrivateAgentHomeLink'
 import { useCanDeleteAgent } from './agent-edit-authority'
 
@@ -38,6 +39,7 @@ export const AgentListRow = ({
   token,
 }: AgentListRowProps) => {
   const { t } = useTranslation('agents')
+  const displayName = agentDisplayName(agent, t)
   // The same answer the route resolves: never a system-managed agent, and never
   // somebody else's person-owned one unless this viewer administers the
   // organisation.
@@ -68,7 +70,7 @@ export const AgentListRow = ({
     <td className="min-w-0 px-3 py-2.5 align-middle">
       <div className="flex min-w-0 items-center gap-2">
         <span className="truncate text-sm font-medium text-[color:var(--tx)]">
-          {agent.name}
+          {displayName}
         </span>
         <AgentVisibilityPill visibility={agent.visibility} />
       </div>
@@ -97,8 +99,8 @@ export const AgentListRow = ({
     <td className="w-9 py-2.5 pl-0 pr-1 text-right align-middle">
       {onDelete && canDelete ? (
         <SharedActionButton
-          aria-label={t('list.deleteNamed', { name: agent.name })}
-          title={t('list.deleteNamed', { name: agent.name })}
+          aria-label={t('list.deleteNamed', { name: displayName })}
+          title={t('list.deleteNamed', { name: displayName })}
           onClick={(event) => {
             // The row itself opens the agent; a delete must not do both.
             event.stopPropagation()
