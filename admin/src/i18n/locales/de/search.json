@@ -11,6 +11,7 @@
   "enterQuery": "Gib mindestens zwei Zeichen ein, um alle Bereiche zu durchsuchen.",
   "searching": "Suche läuft…",
   "noResults": "Keine Ergebnisse",
+  "searchFailed": "Die Suche konnte nicht abgeschlossen werden. Bitte erneut versuchen.",
   "expired": "Diese Seite mit Ticket-Suchergebnissen ist abgelaufen.",
   "restartTicketSearch": "Ticketsuche neu starten",
   "ticketNoResults": "Auf dieser Seite gibt es keine Ticket-Ergebnisse.",

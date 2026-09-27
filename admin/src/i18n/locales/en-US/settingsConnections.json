@@ -214,6 +214,7 @@
   "device": {
     "startFailed": "The sign-in could not be started.",
     "expired": "The sign-in code expired. Start again.",
+    "denied": "Sign-in was declined. Please start again.",
     "checkFailed": "The sign-in could not be checked.",
     "completeFailed": "The sign-in could not be completed.",
     "clipboardDenied": "The browser denied clipboard access.",

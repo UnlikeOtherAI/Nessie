@@ -59,7 +59,6 @@ const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
     'Both mutations run inside useFormSubmit; its formError and fieldErrors render beside the item fields.',
   'components/features/agents/AgentOwnershipState.tsx': REASON,
   'components/features/agents/AgentTriggerPanel.tsx': REASON,
-  'components/features/billing/UoaBillingRecurringAddonsPanel.tsx': REASON,
   'components/features/channels/AppSetupCard.tsx': REASON,
   'components/features/channels/ConversationInfoFlow.tsx': REASON,
   'components/features/channels/panels/ChannelPersonalAssistantPresences.tsx': REASON,

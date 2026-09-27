@@ -626,7 +626,15 @@
     },
     "sendTest": "Send test to this iPhone",
     "removeApnsBody": "Push notifications through Apple will stop until a new key is uploaded.",
-    "removeApnsTitle": "Remove the APNs credential?"
+    "removeApnsTitle": "Remove the APNs credential?",
+    "feedback": {
+      "saved": "Push credential saved.",
+      "saveFailed": "Push credential could not be saved. Check the file and fields.",
+      "tested": "Push test completed successfully.",
+      "testFailed": "Push test failed. Check the credential and try again.",
+      "removed": "Push credential removed.",
+      "removeFailed": "Push credential could not be removed."
+    }
   },
   "members": {
     "active": "Active",

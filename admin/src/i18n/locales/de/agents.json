@@ -229,6 +229,7 @@
     "pending": "Ausstehend"
   },
   "designer": {
+    "chatFailed": "Der Agenten-Designer konnte nicht antworten. Bitte erneut versuchen.",
     "sections": {
       "ariaLabel": "Agentenkonfigurationsbereiche",
       "basics": "Grundlagen",

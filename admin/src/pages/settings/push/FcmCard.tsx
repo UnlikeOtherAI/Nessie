@@ -1,6 +1,6 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { FcmStatus, PushCredentialResult, PushTestResult } from '@nessie/schemas'
+import type { FcmStatus } from '@nessie/schemas'
 import {
   useDeletePushCredential,
   useTestPush,
@@ -8,7 +8,7 @@ import {
 } from '../../../facades/platform-push/hooks'
 import { SectionLabel } from '../../../components/primitives/SectionLabel'
 import { ConfirmDialog } from '../../../components/shared/ConfirmDialog'
-import { PushResultBanner, PushStatusRow } from './push-status'
+import { PushResultBanner, PushStatusRow, type PushFeedback } from './push-status'
 import i18n from '../../../i18n/i18n'
 
 type FcmCardProps = {
@@ -22,7 +22,7 @@ export const FcmCard = ({ status }: FcmCardProps) => {
   const remove = useDeletePushCredential()
 
   const [file, setFile] = useState<File | null>(null)
-  const [result, setResult] = useState<PushCredentialResult | PushTestResult | null>(null)
+  const [result, setResult] = useState<PushFeedback | null>(null)
   const [confirmingRemove, setConfirmingRemove] = useState(false)
 
   const configured = status?.configured === true
@@ -36,18 +36,20 @@ export const FcmCard = ({ status }: FcmCardProps) => {
     if (!file) return
     setResult(null)
     try {
-      setResult(await upload.mutateAsync({ file }))
-    } catch (error) {
-      setResult({ provider: 'fcm', ok: false, message: (error as Error).message })
+      const outcome = await upload.mutateAsync({ file })
+      setResult(outcome.ok ? 'saved' : 'saveFailed')
+    } catch {
+      setResult('saveFailed')
     }
   }
 
   const onTest = async () => {
     setResult(null)
     try {
-      setResult(await test.mutateAsync({ provider: 'fcm' }))
-    } catch (error) {
-      setResult({ provider: 'fcm', ok: false, message: (error as Error).message })
+      const outcome = await test.mutateAsync({ provider: 'fcm' })
+      setResult(outcome.ok ? 'tested' : 'testFailed')
+    } catch {
+      setResult('testFailed')
     }
   }
 
@@ -55,9 +57,10 @@ export const FcmCard = ({ status }: FcmCardProps) => {
     setResult(null)
     setConfirmingRemove(false)
     try {
-      setResult(await remove.mutateAsync('fcm'))
-    } catch (error) {
-      setResult({ provider: 'fcm', ok: false, message: (error as Error).message })
+      const outcome = await remove.mutateAsync('fcm')
+      setResult(outcome.ok ? 'removed' : 'removeFailed')
+    } catch {
+      setResult('removeFailed')
     }
   }
 

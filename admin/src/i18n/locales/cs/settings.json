@@ -626,7 +626,15 @@
     },
     "sendTest": "Odeslat test na tento iPhone",
     "removeApnsBody": "Push oznámení přes Apple se zastaví, dokud nenahrajete nový klíč.",
-    "removeApnsTitle": "Odebrat přihlašovací údaj APNs?"
+    "removeApnsTitle": "Odebrat přihlašovací údaj APNs?",
+    "feedback": {
+      "saved": "Přihlašovací údaje pro oznámení byly uloženy.",
+      "saveFailed": "Přihlašovací údaje pro oznámení se nepodařilo uložit. Zkontrolujte soubor a pole.",
+      "tested": "Test oznámení proběhl úspěšně.",
+      "testFailed": "Test oznámení selhal. Zkontrolujte přihlašovací údaje a zkuste to znovu.",
+      "removed": "Přihlašovací údaje pro oznámení byly odebrány.",
+      "removeFailed": "Přihlašovací údaje pro oznámení se nepodařilo odebrat."
+    }
   },
   "members": {
     "active": "Aktivní",

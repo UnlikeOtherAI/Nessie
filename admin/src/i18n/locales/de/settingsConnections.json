@@ -214,6 +214,7 @@
   "device": {
     "startFailed": "Die Anmeldung konnte nicht gestartet werden.",
     "expired": "Der Anmeldecode ist abgelaufen. Beginnen Sie erneut.",
+    "denied": "Die Anmeldung wurde abgelehnt. Beginnen Sie erneut.",
     "checkFailed": "Die Anmeldung konnte nicht überprüft werden.",
     "completeFailed": "Die Anmeldung konnte nicht abgeschlossen werden.",
     "clipboardDenied": "Der Browser hat den Zugriff auf die Zwischenablage verweigert.",

@@ -11,6 +11,7 @@
   "enterQuery": "Zadejte alespoň dva znaky a prohledejte všechny části.",
   "searching": "Hledání…",
   "noResults": "Žádné výsledky",
+  "searchFailed": "Hledání se nepodařilo dokončit. Zkuste to znovu.",
   "expired": "Platnost této stránky s výsledky hledání úkolů vypršela.",
   "restartTicketSearch": "Spustit hledání úkolů znovu",
   "ticketNoResults": "Na této stránce nejsou žádné výsledky úkolů.",

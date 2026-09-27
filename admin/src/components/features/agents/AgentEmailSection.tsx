@@ -12,6 +12,7 @@ import {
   useUpdateMailbox,
 } from '../../../facades/agent-mailbox/hooks'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 
 const SEND_POLICIES: AgentMailboxSendPolicy[] = ['approval', 'auto_reply', 'auto']
 
@@ -90,10 +91,9 @@ export const AgentEmailSection = ({
                 {
                   onError: (mutationError) => {
                     const details = mutationError as {
-                      message?: string
                       details?: { suggestions?: string[] }
                     }
-                    setError(details.message ?? t('email.claimFailed'))
+                    setError(formErrorMessage(mutationError, t('email.claimFailed')))
                     setSuggestions(details.details?.suggestions ?? [])
                   },
                 },

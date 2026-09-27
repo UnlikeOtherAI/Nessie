@@ -98,6 +98,7 @@
     "title": "Abbonamenti e componenti aggiuntivi",
     "loading": "Caricamento di abbonamenti e componenti aggiuntivi…",
     "unavailable": "Abbonamenti e componenti aggiuntivi non sono disponibili.",
+    "actionFailed": "Impossibile completare la modifica dell’abbonamento. Riprova.",
     "retry": "Riprova",
     "offer": "Offerta",
     "status": "Stato",

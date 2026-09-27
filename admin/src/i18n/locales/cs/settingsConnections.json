@@ -214,6 +214,7 @@
   "device": {
     "startFailed": "Přihlášení se nepodařilo spustit.",
     "expired": "Platnost přihlašovacího kódu vypršela. Začněte znovu.",
+    "denied": "Přihlášení bylo zamítnuto. Začněte znovu.",
     "checkFailed": "Přihlášení se nepodařilo ověřit.",
     "completeFailed": "Přihlášení se nepodařilo dokončit.",
     "clipboardDenied": "Prohlížeč odepřel přístup ke schránce.",

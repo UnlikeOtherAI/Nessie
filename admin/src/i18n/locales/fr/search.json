@@ -11,6 +11,7 @@
   "enterQuery": "Saisissez au moins deux caractères pour rechercher dans toutes les sections.",
   "searching": "Recherche…",
   "noResults": "Aucun résultat",
+  "searchFailed": "La recherche n’a pas pu aboutir. Réessayez.",
   "expired": "Cette page de résultats de recherche de tickets a expiré.",
   "restartTicketSearch": "Relancer la recherche de tickets",
   "ticketNoResults": "Aucun résultat de ticket sur cette page.",

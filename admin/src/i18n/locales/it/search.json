@@ -11,6 +11,7 @@
   "enterQuery": "Inserisci almeno due caratteri per cercare in tutte le sezioni.",
   "searching": "Ricerca in corso…",
   "noResults": "Nessun risultato",
+  "searchFailed": "Impossibile completare la ricerca. Riprova.",
   "expired": "Questa pagina dei risultati della ricerca ticket è scaduta.",
   "restartTicketSearch": "Riavvia la ricerca dei ticket",
   "ticketNoResults": "Nessun risultato per i ticket in questa pagina.",

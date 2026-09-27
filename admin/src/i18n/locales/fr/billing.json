@@ -98,6 +98,7 @@
     "title": "Abonnements et modules",
     "loading": "Chargement des abonnements et modules…",
     "unavailable": "Les abonnements et modules sont indisponibles.",
+    "actionFailed": "La modification de l’abonnement n’a pas abouti. Réessayez.",
     "retry": "Réessayer",
     "offer": "Offre",
     "status": "Statut",

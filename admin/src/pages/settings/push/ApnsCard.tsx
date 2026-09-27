@@ -3,8 +3,6 @@ import { useTranslation } from 'react-i18next'
 import type {
   ApnsStatus,
   PushApnsEnvironment,
-  PushCredentialResult,
-  PushTestResult,
 } from '@nessie/schemas'
 import {
   useDeletePushCredential,
@@ -13,7 +11,7 @@ import {
 } from '../../../facades/platform-push/hooks'
 import { SectionLabel } from '../../../components/primitives/SectionLabel'
 import { ConfirmDialog } from '../../../components/shared/ConfirmDialog'
-import { PushResultBanner, PushStatusRow } from './push-status'
+import { PushResultBanner, PushStatusRow, type PushFeedback } from './push-status'
 import i18n from '../../../i18n/i18n'
 
 // Derive a Key ID from an `AuthKey_<KEYID>.p8` filename, matching the server's
@@ -38,7 +36,7 @@ export const ApnsCard = ({ status }: ApnsCardProps) => {
   const [teamId, setTeamId] = useState('')
   const [topic, setTopic] = useState('')
   const [environment, setEnvironment] = useState<PushApnsEnvironment>('production')
-  const [result, setResult] = useState<PushCredentialResult | PushTestResult | null>(null)
+  const [result, setResult] = useState<PushFeedback | null>(null)
   const [confirmingRemove, setConfirmingRemove] = useState(false)
 
   const configured = status?.configured === true
@@ -57,25 +55,26 @@ export const ApnsCard = ({ status }: ApnsCardProps) => {
     if (!file) return
     setResult(null)
     try {
-      const res = await upload.mutateAsync({
+      const outcome = await upload.mutateAsync({
         file,
         keyId: keyId.trim() || undefined,
         teamId: teamId.trim(),
         topic: topic.trim(),
         environment,
       })
-      setResult(res)
-    } catch (error) {
-      setResult({ provider: 'apns', ok: false, message: (error as Error).message })
+      setResult(outcome.ok ? 'saved' : 'saveFailed')
+    } catch {
+      setResult('saveFailed')
     }
   }
 
   const onTest = async () => {
     setResult(null)
     try {
-      setResult(await test.mutateAsync({ provider: 'apns' }))
-    } catch (error) {
-      setResult({ provider: 'apns', ok: false, message: (error as Error).message })
+      const outcome = await test.mutateAsync({ provider: 'apns' })
+      setResult(outcome.ok ? 'tested' : 'testFailed')
+    } catch {
+      setResult('testFailed')
     }
   }
 
@@ -83,9 +82,10 @@ export const ApnsCard = ({ status }: ApnsCardProps) => {
     setResult(null)
     setConfirmingRemove(false)
     try {
-      setResult(await remove.mutateAsync('apns'))
-    } catch (error) {
-      setResult({ provider: 'apns', ok: false, message: (error as Error).message })
+      const outcome = await remove.mutateAsync('apns')
+      setResult(outcome.ok ? 'removed' : 'removeFailed')
+    } catch {
+      setResult('removeFailed')
     }
   }
 

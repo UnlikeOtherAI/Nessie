@@ -626,7 +626,15 @@
     },
     "sendTest": "Test an dieses iPhone senden",
     "removeApnsBody": "Push-Benachrichtigungen über Apple werden bis zum Upload eines neuen Schlüssels angehalten.",
-    "removeApnsTitle": "APNs-Anmeldedaten entfernen?"
+    "removeApnsTitle": "APNs-Anmeldedaten entfernen?",
+    "feedback": {
+      "saved": "Push-Zugangsdaten wurden gespeichert.",
+      "saveFailed": "Push-Zugangsdaten konnten nicht gespeichert werden. Datei und Felder prüfen.",
+      "tested": "Der Push-Test wurde erfolgreich abgeschlossen.",
+      "testFailed": "Der Push-Test ist fehlgeschlagen. Zugangsdaten prüfen und erneut versuchen.",
+      "removed": "Push-Zugangsdaten wurden entfernt.",
+      "removeFailed": "Push-Zugangsdaten konnten nicht entfernt werden."
+    }
   },
   "members": {
     "active": "Aktiv",

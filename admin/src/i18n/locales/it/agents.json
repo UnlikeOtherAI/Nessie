@@ -229,6 +229,7 @@
     "pending": "In attesa"
   },
   "designer": {
+    "chatFailed": "Il Designer degli agenti non ha potuto rispondere. Riprova.",
     "sections": {
       "ariaLabel": "Sezioni di configurazione agente",
       "basics": "Nozioni di base",

@@ -98,6 +98,7 @@
     "title": "Suscripciones y complementos",
     "loading": "Cargando suscripciones y complementos…",
     "unavailable": "Las suscripciones y los complementos no están disponibles.",
+    "actionFailed": "No se pudo completar el cambio de suscripción. Inténtalo de nuevo.",
     "retry": "Reintentar",
     "offer": "Oferta",
     "status": "Estado",

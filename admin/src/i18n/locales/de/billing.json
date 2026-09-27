@@ -98,6 +98,7 @@
     "title": "Abonnements und Extras",
     "loading": "Abonnements und Extras werden geladen…",
     "unavailable": "Abonnements und Extras sind nicht verfügbar.",
+    "actionFailed": "Die Änderung des Abonnements konnte nicht abgeschlossen werden. Bitte erneut versuchen.",
     "retry": "Erneut versuchen",
     "offer": "Angebot",
     "status": "Status",
