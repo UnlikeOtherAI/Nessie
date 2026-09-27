@@ -536,9 +536,8 @@ merged on green; the next phase to land merges `main` again first.
 
 ### Phase 2: the Agents group
 
-Branch `feat/admin-overhaul-p2`, ports 5482/5483, database `nessie_p2`. The
-task list and the as-built notes are in
-[2026-09-26-admin-ux-overhaul-phase-2.md](2026-09-26-admin-ux-overhaul-phase-2.md).
+Its task list and as-built notes are in [2026-09-26-admin-ux-overhaul-build-phase-2.md](2026-09-26-admin-ux-overhaul-build-phase-2.md),
+kept apart so this brief stays under the 1000-line markdown limit.
 
 ### Phase 3: Overview, the roster, Security
 
