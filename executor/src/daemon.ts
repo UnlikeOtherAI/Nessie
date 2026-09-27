@@ -503,6 +503,9 @@ export const waitForExecutorDaemonShutdown = async (
     parentLiveness?.off('close', stop)
     parentLiveness?.off('end', stop)
     parentLiveness?.off('error', stop)
+    // A signal stops the daemon while its parent still holds the pipe, and a
+    // resumed pipe left open keeps this process alive after its shutdown.
+    parentLiveness?.destroy()
     resolve()
   }
   process.once('SIGINT', stop)
