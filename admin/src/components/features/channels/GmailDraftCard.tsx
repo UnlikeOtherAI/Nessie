@@ -52,7 +52,7 @@ export const GmailDraftCardView = ({
   actions?: ReactNode
   data: GmailDraftView
 }) => {
-  const { t } = useTranslation('channels')
+  const { t, i18n } = useTranslation('channels')
   const [expanded, setExpanded] = useState(false)
   return (
     <ChatCardShell className="gmail-draft-card" testId="gmail-draft-card">
@@ -111,7 +111,12 @@ export const GmailDraftCardView = ({
             >
               {attachment.filename}
               {attachment.sizeBytes > 0
-                ? ` · ${Math.max(1, Math.round(attachment.sizeBytes / 1024))} KB`
+                ? ` · ${new Intl.NumberFormat(i18n.resolvedLanguage ?? 'en-GB', {
+                    style: 'unit',
+                    unit: 'kilobyte',
+                    unitDisplay: 'short',
+                    maximumFractionDigits: 0,
+                  }).format(Math.max(1, Math.round(attachment.sizeBytes / 1024)))}`
                 : ''}
             </span>
           ))}

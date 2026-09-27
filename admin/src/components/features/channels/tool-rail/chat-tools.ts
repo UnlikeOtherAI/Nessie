@@ -49,11 +49,10 @@ export type ChatTool = {
 export const CHAT_TOOLS: readonly ChatTool[] = [
   {
     available: (agents) => agents.length > 0,
-    description:
-      'Every conversation with this agent you can see — switch between them or start another.',
+    description: 'child.info.conversationsDetail',
     icon: faComments,
     id: 'conversations',
-    label: 'Conversations',
+    label: 'child.toolRail.conversations',
   },
   {
     // This is the API's projection of the explicit `browser_open` grant. A
@@ -62,10 +61,10 @@ export const CHAT_TOOLS: readonly ChatTool[] = [
     // :id/browser-sessions` is filtered by agent id — so in a room with
     // several agents it is withheld rather than guessed at.
     available: (agents) => agents.length === 1 && agents[0]?.browserEnabled === true,
-    description: 'Its own browser — watch it work, or pick up where it left off.',
+    description: 'child.info.browserDetail',
     icon: faTableColumns,
     id: 'browser',
-    label: 'Browser',
+    label: 'child.toolRail.browser',
   },
 ]
 
@@ -166,12 +165,14 @@ export const chatToolHeaderActions = ({
   hideConversations = false,
   onOpenTool,
   single,
+  t = (key) => key,
 }: {
   /** The agents whose tools this room offers (`resolveChatToolAgents`). */
   agents: readonly AgentRecord[]
   hideConversations?: boolean
   onOpenTool: (tool: ChatToolId) => void
   single: boolean
+  t?: (key: string) => string
 }): PageHeaderAction[] =>
   chatToolDoorway({ hasToolAgents: agents.length > 0, single }) === 'header'
     ? availableChatTools(agents, hideConversations).map((tool) => ({
@@ -191,11 +192,11 @@ export const chatToolHeaderActions = ({
         compact: true,
         icon: tool.icon,
         id: `chat-tool-${tool.id}`,
-        label: tool.label,
+        label: t(tool.label),
         onSelect: () => onOpenTool(tool.id),
         primary: true,
         priority: CHAT_TOOL_ACTION_PRIORITY,
-        title: tool.description,
+        title: t(tool.description),
       }))
     : []
 

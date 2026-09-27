@@ -99,7 +99,7 @@ export const MentionInviteDialog = ({ controller }: { controller: MentionInviteC
             onClick={controller.onInviteAndSend}
             type="button"
           >
-            {pending ? 'Inviting…' : 'Invite and send'}
+            {pending ? t('child.mentionInvite.inviting') : t('child.mentionInvite.inviteAndSend')}
           </button>
         ) : null}
       </div>

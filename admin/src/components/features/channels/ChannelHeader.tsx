@@ -154,7 +154,7 @@ export const ChannelHeader = ({
     } satisfies PageHeaderAction] : []),
     // Directly under the star, and above the room's own controls: it acts on
     // the thing the title names, which is what this header is showing.
-    ...renameConversationHeaderActions(conversationRename),
+    ...renameConversationHeaderActions(conversationRename, t),
     ...(canOpenConversationInfo ? [{
       compact: true,
       icon: faCircleInfo,
@@ -186,6 +186,7 @@ export const ChannelHeader = ({
       hideConversations,
       onOpenTool: onOpenChatTool,
       single,
+      t,
     }),
     ...(canManageChannel ? [{
       compact: true,

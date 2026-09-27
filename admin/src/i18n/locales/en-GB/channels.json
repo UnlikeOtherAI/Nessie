@@ -278,7 +278,13 @@
     "stepsFinished_few": "{{complete}}/{{count}} steps finished",
     "stepsFinished_many": "{{complete}}/{{count}} steps finished",
     "stepsFinished_other": "{{complete}}/{{count}} steps finished",
-    "stepsFinished": "{{complete}}/{{count}} steps finished"
+    "stepsFinished": "{{complete}}/{{count}} steps finished",
+    "status": {
+      "open": "Open",
+      "running": "Running",
+      "completed": "Completed",
+      "cancelled": "Cancelled"
+    }
   },
   "taskPresentation": {
     "unavailable": "That ticket is no longer available to you.",
@@ -348,7 +354,13 @@
     "insertEmoji": "Insert emoji",
     "removeAttachment": "Remove {{name}}",
     "removeAttachmentTitle": "Remove",
-    "uploadFailed": "Upload failed"
+    "uploadFailed": "Upload failed",
+    "attachmentLimit": "You can attach up to {{count}} files per message.",
+    "fileTooLarge_one": "{{files}} is larger than {{maxSize}}.",
+    "fileTooLarge_other": "{{files}} are larger than {{maxSize}}.",
+    "fileTooLarge": "{{files}} are larger than {{maxSize}}.",
+    "fileTooLarge_few": "{{files}} are larger than {{maxSize}}.",
+    "fileTooLarge_many": "{{files}} are larger than {{maxSize}}."
   },
   "child": {
     "rename": {
@@ -358,7 +370,9 @@
       "cancel": "Cancel",
       "save": "Save",
       "failed": "This conversation could not be renamed.",
-      "offline": "The rename could not be sent. Check your connection and try again."
+      "offline": "The rename could not be sent. Check your connection and try again.",
+      "headerAction": "Rename",
+      "headerTitle": "Rename this conversation"
     },
     "workflow": {
       "title": "Workflow preview",
@@ -502,7 +516,9 @@
       "cancelPrivateAccess": "Cancel private access",
       "privateAccessCancelled": "Private access was cancelled. Ask the agent to request it again.",
       "waitingFor": "Waiting for {{names}}",
-      "waitingForAnswer": "Waiting for an answer"
+      "waitingForAnswer": "Waiting for an answer",
+      "secretStoredHelp": "Stored securely in {{destination}}. Never shown in this chat.",
+      "actionBy": "{{action}} by {{name}}"
     },
     "documentTarget": {
       "aria": "Change where this document is saved",
@@ -771,8 +787,48 @@
       "withoutInvite": "If you send without inviting, they won’t be notified and won’t see the message.",
       "refusal": "You can’t add people to this channel. Ask one of its members to invite them.",
       "cancel": "Cancel",
-      "sendWithout": "Send without inviting"
-    }
+      "sendWithout": "Send without inviting",
+      "inviting": "Inviting…",
+      "inviteAndSend": "Invite and send",
+      "checkError": "Could not check who can see this conversation. Please try again.",
+      "addFailed": "Could not add {{names}}. You can try again or send without inviting."
+    },
+    "documentRef": {
+      "open": "Open document",
+      "openDraft": "Draft · open"
+    },
+    "sendError": "Could not send this message. Please try again.",
+    "inviteAgentError": "Could not invite this agent. Please try again.",
+    "integrationStatus": {
+      "integration": "Integration",
+      "idle": "Idle",
+      "queued": "Queued",
+      "running": "Running",
+      "needs_setup": "Needs setup",
+      "completed": "Completed",
+      "failed": "Failed",
+      "warning": "Warning"
+    },
+    "activitySummary": {
+      "steps_one": "{{count}} step",
+      "steps_other": "{{count}} steps",
+      "running_one": "{{count}} running",
+      "running_other": "{{count}} running",
+      "failed_one": "{{count}} failed",
+      "failed_other": "{{count}} failed",
+      "steps": "{{count}} steps",
+      "running": "{{count}} running",
+      "failed": "{{count}} failed",
+      "steps_few": "{{count}} steps",
+      "steps_many": "{{count}} steps",
+      "running_few": "{{count}} running",
+      "running_many": "{{count}} running",
+      "failed_few": "{{count}} failed",
+      "failed_many": "{{count}} failed"
+    },
+    "genericAgent": "Agent",
+    "systemName": "System",
+    "personalAssistantName": "Personal Assistant"
   },
   "agentInfo": {
     "close": "Close",

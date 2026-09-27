@@ -70,6 +70,7 @@ export const mayRenameConversation = ({
  */
 export const renameConversationHeaderActions = (
   doorway: ConversationRenameDoorway | null,
+  t: (key: string) => string = (key) => key,
 ): PageHeaderAction[] =>
   doorway !== null && mayRenameConversation(doorway)
     ? [
@@ -77,10 +78,10 @@ export const renameConversationHeaderActions = (
           compact: true,
           icon: faPen,
           id: RENAME_CONVERSATION_ACTION_ID,
-          label: 'Rename',
+          label: t('child.rename.headerAction'),
           onSelect: doorway.onRename,
           priority: RENAME_CONVERSATION_ACTION_PRIORITY,
-          title: 'Rename this conversation',
+          title: t('child.rename.headerTitle'),
         },
       ]
     : []

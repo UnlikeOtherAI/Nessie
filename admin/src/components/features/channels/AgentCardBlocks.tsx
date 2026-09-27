@@ -259,7 +259,7 @@ export const AgentCardBlocks = ({
               value={secrets[block.key] ?? ''}
             />
             <span className="agent-card-help">
-              {block.help ?? `Stored securely in ${block.destinationLabel}. Never shown in this chat.`}
+              {block.help ?? t('child.agentCard.secretStoredHelp', { destination: block.destinationLabel })}
             </span>
           </label>
         )

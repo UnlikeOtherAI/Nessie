@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { IntegrationUiCard, IntegrationUiCardStatus } from '@nessie/schemas'
 
 // The trust-building "what it did" view for an external-agent assistant turn.
@@ -14,16 +15,19 @@ const isDoneStatus = (status: StepStatus): boolean =>
 
 // A count-based, plain-language roll-up: "3 steps · 1 running". Kept generic so
 // it reads sensibly for any external agent, not just DeepSignal.
-const summarize = (activities: IntegrationUiCard[]): string => {
+const summarize = (
+  activities: IntegrationUiCard[],
+  t: (key: string, options?: { count: number }) => string,
+): string => {
   const total = activities.length
   const running = activities.filter(
     (activity) => activity.status === 'running' || activity.status === 'queued',
   ).length
   const failed = activities.filter((activity) => activity.status === 'failed').length
-  const stepLabel = `${total} step${total === 1 ? '' : 's'}`
+  const stepLabel = t('child.activitySummary.steps', { count: total })
   const parts: string[] = [stepLabel]
-  if (running > 0) parts.push(`${running} running`)
-  if (failed > 0) parts.push(`${failed} failed`)
+  if (running > 0) parts.push(t('child.activitySummary.running', { count: running }))
+  if (failed > 0) parts.push(t('child.activitySummary.failed', { count: failed }))
   return parts.join(' · ')
 }
 
@@ -55,10 +59,11 @@ const StepIcon = ({ status }: { status: StepStatus }) => {
   return <span className="h-2 w-2 rounded-full bg-[var(--tx3)]" />
 }
 
-const stepStatusLabel = (status: StepStatus): string =>
-  status.replace(/_/g, ' ')
+const stepStatusLabel = (status: StepStatus, t: (key: string) => string): string =>
+  t(`child.integrationStatus.${status}`)
 
 const ActivityStep = ({ activity }: { activity: IntegrationUiCard }) => {
+  const { t } = useTranslation('channels')
   const links = (activity.actions ?? []).filter((action) => Boolean(action.href))
   return (
     <li className="relative pl-6">
@@ -84,7 +89,7 @@ const ActivityStep = ({ activity }: { activity: IntegrationUiCard }) => {
           ))}
         </div>
       ) : (
-        <span className="sr-only">{stepStatusLabel(activity.status)}</span>
+        <span className="sr-only">{stepStatusLabel(activity.status, t)}</span>
       )}
     </li>
   )
@@ -95,6 +100,7 @@ export const AgentActivityTimeline = ({
 }: {
   activities: IntegrationUiCard[]
 }) => {
+  const { t } = useTranslation('channels')
   const [expanded, setExpanded] = useState(false)
   if (activities.length === 0) {
     return null
@@ -119,7 +125,7 @@ export const AgentActivityTimeline = ({
           )}
         </span>
         <span className="min-w-0 flex-1 truncate text-[11px] font-semibold uppercase tracking-wide text-[var(--tx3)]">
-          {summarize(activities)}
+          {summarize(activities, t)}
         </span>
         <svg
           className={['h-3.5 w-3.5 flex-shrink-0 text-[var(--tx3)] transition-transform', expanded ? '' : '-rotate-90'].join(' ')}
