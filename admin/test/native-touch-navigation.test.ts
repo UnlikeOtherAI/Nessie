@@ -195,7 +195,7 @@ test('the native phone home chrome delegates team, history, account, and Channel
   assert.match(account, /__nessieToggleAccountMenu/)
   assert.match(account, /__nessieToggleFocusMode/)
   assert.match(accountPopover, /to="\/feedback"/)
-  assert.match(accountPopover, /<span>Send feedback<\/span>/)
+  assert.match(accountPopover, /t\('overhaul\.sendFeedback'\)/)
   assert.match(accountPopover, /to="\/settings"/)
   assert.doesNotMatch(account, /showFeedbackLink/)
   assert.match(account, /type: 'nessie:account'/)
@@ -316,7 +316,7 @@ test('the account menu is Availability, Status, Your settings, Send feedback, Si
   const status = popover.indexOf('<StatusSection onClose={onClose} />')
   const settings = popover.indexOf('to="/settings"')
   const feedback = popover.indexOf('to="/feedback"')
-  const signOut = popover.indexOf('<span>Sign out</span>')
+  const signOut = popover.indexOf("t('overhaul.signOut')")
 
   assert.ok(availability >= 0 && availability < status)
   assert.ok(status < settings)

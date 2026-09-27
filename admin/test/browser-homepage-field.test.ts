@@ -154,7 +154,10 @@ test('a level below a lock cannot edit, still sees what is in force, and is told
   // On screen that is `ScopedSettingGate`'s sentence, not a second one written
   // here, and the control stays visible rather than disappearing.
   const html = renderField(lockedAbove, 'team')
-  assert.match(html, /This has been set at the organisation level and cannot be changed here\./)
+  assert.ok(html.includes(i18n.t('settingsGate.lockedAtScope', {
+    ns: 'settings',
+    scope: i18n.t('settingsGate.scopes.organization', { ns: 'settings' }),
+  })))
   assert.match(html, /<input[^>]*disabled=""/)
   assert.match(html, /placeholder="https:\/\/intranet\.example\.com\/start"/)
   // Nothing below a lock may set the key, so this level is offered no lock of
@@ -280,7 +283,10 @@ test('a level with an override of its own is offered the way back to the level a
 test('an editable level above people can pin the address for everyone below it', () => {
   const html = renderField(resolved({}), 'organization')
 
-  assert.match(html, /Prevent overrides below this organisation/)
+  assert.ok(html.includes(i18n.t('settingsGate.preventOverridesBelow', {
+    ns: 'settings',
+    scope: i18n.t('settingsGate.thisOrganisation', { ns: 'settings' }),
+  })))
   assert.match(html, new RegExp(`placeholder="${DEFAULT_BROWSER_HOMEPAGE}"`))
 })
 

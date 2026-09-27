@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import i18n, { initializeLocalization } from '../src/i18n/i18n.js'
 
 import {
   ORGANISATION_SCOPE,
@@ -22,6 +23,9 @@ import { teamInheritanceChips } from '../src/components/features/settings/settin
 import { scopedSettingLockReason } from '../src/components/features/settings/ScopedSettingGate.js'
 import { connectedMailSettingsPath } from '../src/facades/mail/settings-path.js'
 import type { ResolvedSetting } from '../src/facades/settings/hooks.js'
+
+await initializeLocalization()
+await i18n.changeLanguage('en-GB')
 
 // The Organisation pages' scope switch (docs/plans/2026-09-26-admin-ux-overhaul.md
 // §6.8): the scopes a page offers are decided by the API gate each one
@@ -282,10 +286,13 @@ test('a gated control says which level decided, and an editable one says nothing
   assert.equal(scopedSettingLockReason(setting({ canEdit: true })), null)
   assert.equal(
     scopedSettingLockReason(setting({ canEdit: false, lockedAtScope: 'organization' })),
-    'This has been set at the organisation level and cannot be changed here.',
+    i18n.t('settingsGate.lockedAtScope', {
+      ns: 'settings',
+      scope: i18n.t('settingsGate.scopes.organization', { ns: 'settings' }),
+    }),
   )
   assert.equal(
     scopedSettingLockReason(setting({ canEdit: false })),
-    'This cannot be changed here.',
+    i18n.t('settingsGate.locked', { ns: 'settings' }),
   )
 })

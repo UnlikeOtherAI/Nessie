@@ -164,7 +164,6 @@ test('the conversation surface renders the composer behind canPost', () => {
   assert.match(surface, /visibleActiveTab === 'messages' && !sessionHome && roomControls\.canPost/)
   assert.match(surface,
     /roomControls\.canPost && !workThread\?\.readOnly \? \(\s*<>[\s\S]*?<ChannelComposer/)
-  assert.match(surface, /Requires confirmation/)
   // …and the refusal is drawn in its place, so a person is told why rather
   // than shown a room with no way to type in it.
   assert.match(
@@ -172,6 +171,7 @@ test('the conversation surface renders the composer behind canPost', () => {
     /<ChannelPostRefusal postRefusal=\{roomControls\.postRefusal\} workThread=\{workThread\} \/>/,
   )
   const refusal = source('components/features/channels/ChannelPostRefusal.tsx')
+  assert.match(refusal, /t\('overhaul\.joinToSend'\)/)
   assert.match(refusal, /if \(postRefusal\)/)
   assert.match(refusal, /workThread \? <WorkThreadReadOnlyNotice/)
 })
