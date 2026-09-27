@@ -8,7 +8,15 @@
     "to": "A",
     "searchRecipients": "Cerca persone o agenti",
     "messagePlaceholder": "Messaggio",
-    "dropFiles": "Trascina qui i file da allegare"
+    "dropFiles": "Trascina qui i file da allegare",
+    "systemAgents": {
+      "personalAssistantName": "Assistente personale",
+      "personalAssistantRole": "assistente personale",
+      "agentDesignerName": "Progettista di agenti",
+      "agentDesignerRole": "progettista di agenti",
+      "dashboardDesignerName": "Progettista di dashboard",
+      "dashboardDesignerRole": "progettista di dashboard"
+    }
   },
   "channels": {
     "messagePersonalAssistant": "Scrivi all’assistente personale",

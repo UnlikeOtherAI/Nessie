@@ -242,5 +242,10 @@
   },
   "notifications": {
     "newMessage": "Neue Nachricht"
+  },
+  "recipientCategory": {
+    "person": "Person",
+    "privateAgent": "Privater Agent",
+    "sharedAgent": "Geteilter Agent"
   }
 }
