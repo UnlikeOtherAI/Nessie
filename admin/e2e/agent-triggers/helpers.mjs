@@ -10,10 +10,11 @@ import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 
 export const SHOTS = resolve(REPO_ROOT, 'e2e/screenshots/agent-triggers')
 // The fixture starts the admin's localisation, which follows the browser's
-// language, so the copy the runner asserts is pinned rather than the host's.
+// language, so the runner pins the source language whose copy it asserts
+// (British English: "labelled") rather than the host's.
 export const VIEWPORTS = [
-  { name: 'desktop', options: { locale: 'en-US', viewport: { height: 800, width: 1280 } } },
-  { name: 'phone', options: { hasTouch: true, isMobile: true, locale: 'en-US', viewport: { height: 844, width: 390 } } },
+  { name: 'desktop', options: { locale: 'en-GB', viewport: { height: 800, width: 1280 } } },
+  { name: 'phone', options: { hasTouch: true, isMobile: true, locale: 'en-GB', viewport: { height: 844, width: 390 } } },
 ]
 
 export const shot = (name, width) => resolve(SHOTS, `${name}-${width}.png`)
