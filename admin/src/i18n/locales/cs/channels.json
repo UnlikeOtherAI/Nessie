@@ -1013,6 +1013,9 @@
     "agentChangeFailed": "Agenty se nepodařilo změnit.",
     "add": "Přidat",
     "addAgentToChannel": "Přidat agenta {{name}} do kanálu",
-    "removeAgentFromChannel": "Odebrat agenta {{name}} z kanálu"
+    "removeAgentFromChannel": "Odebrat agenta {{name}} z kanálu",
+    "decisionsSaveFailed": "Rozhodnutí se nepodařilo uložit.",
+    "channelChangeFailed": "Kanál se nepodařilo změnit.",
+    "channelDeleteFailed": "Kanál se nepodařilo smazat."
   }
 }

@@ -181,7 +181,8 @@
     "loading": "Loading recent failures…",
     "loadFailed": "Could not load recent failures.",
     "empty": "No unattended runs have failed recently.",
-    "run": "Run {{runId}}"
+    "run": "Run {{runId}}",
+    "messageUnavailable": "This run failed. Open the run for details."
   },
   "triggers": {
     "groups": {

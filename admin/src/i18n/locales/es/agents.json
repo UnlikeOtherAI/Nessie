@@ -181,7 +181,8 @@
     "loading": "Cargando ejecuciones fallidas recientes…",
     "loadFailed": "No se pudieron cargar las ejecuciones fallidas recientes.",
     "empty": "No ha fallado recientemente ninguna ejecución desatendida.",
-    "run": "Ejecución {{runId}}"
+    "run": "Ejecución {{runId}}",
+    "messageUnavailable": "Esta ejecución ha fallado. Ábrela para ver los detalles."
   },
   "triggers": {
     "groups": {

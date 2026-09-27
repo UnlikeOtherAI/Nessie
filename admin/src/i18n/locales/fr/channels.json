@@ -1013,6 +1013,9 @@
     "agentChangeFailed": "Les agents n’ont pas pu être modifiés.",
     "add": "Ajouter",
     "addAgentToChannel": "Ajouter {{name}} au canal",
-    "removeAgentFromChannel": "Retirer {{name}} du canal"
+    "removeAgentFromChannel": "Retirer {{name}} du canal",
+    "decisionsSaveFailed": "Impossible d’enregistrer les décisions.",
+    "channelChangeFailed": "Impossible de modifier le canal.",
+    "channelDeleteFailed": "Impossible de supprimer le canal."
   }
 }

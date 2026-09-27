@@ -181,7 +181,8 @@
     "loading": "Caricamento delle esecuzioni non riuscite…",
     "loadFailed": "Impossibile caricare le esecuzioni non riuscite.",
     "empty": "Di recente non è fallita alcuna esecuzione automatica senza supervisione.",
-    "run": "Esecuzione {{runId}}"
+    "run": "Esecuzione {{runId}}",
+    "messageUnavailable": "Questa esecuzione non è riuscita. Aprila per i dettagli."
   },
   "triggers": {
     "groups": {

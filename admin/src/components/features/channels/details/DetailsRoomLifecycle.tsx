@@ -30,8 +30,8 @@ export const DetailsRoomLifecycle = ({ canManage, channel }: { canManage: boolea
     setError(null)
     try {
       await archiveChannel.mutateAsync({ archived, channelId: channel.id })
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'The channel could not be changed.')
+    } catch {
+      setError(t('overhaul.channelChangeFailed'))
     } finally {
       setPending(null)
     }
@@ -43,9 +43,9 @@ export const DetailsRoomLifecycle = ({ canManage, channel }: { canManage: boolea
       await deleteChannel.mutateAsync(channel.id)
       // The room, its Details and every address under it are gone.
       void navigate('/channels', { replace: true })
-    } catch (cause) {
+    } catch {
       setPending(null)
-      setError(cause instanceof Error ? cause.message : 'The channel could not be deleted.')
+      setError(t('overhaul.channelDeleteFailed'))
     }
   }
 

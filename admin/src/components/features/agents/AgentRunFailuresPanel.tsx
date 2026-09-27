@@ -58,7 +58,7 @@ export const AgentRunFailuresPanel = ({ agentId }: AgentRunFailuresPanelProps) =
                 {formatTimestamp(failure.failedAt)}
               </span>
             </div>
-            <div className="mt-1 text-sm text-[color:var(--tx)]">{failure.message}</div>
+            <div className="mt-1 text-sm text-[color:var(--tx)]">{t('runFailures.messageUnavailable')}</div>
           </div>
         ))}
       </div>

@@ -1013,6 +1013,9 @@
     "agentChangeFailed": "That change to the agents could not be made.",
     "add": "Add",
     "addAgentToChannel": "Add {{name}} to channel",
-    "removeAgentFromChannel": "Remove {{name}} from channel"
+    "removeAgentFromChannel": "Remove {{name}} from channel",
+    "decisionsSaveFailed": "The decisions could not be saved.",
+    "channelChangeFailed": "The channel could not be changed.",
+    "channelDeleteFailed": "The channel could not be deleted."
   }
 }
