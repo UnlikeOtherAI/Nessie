@@ -37,7 +37,10 @@
     "createChannel": "Crea canale",
     "agent": "Agente",
     "agentDescription": "Progetta un nuovo agente",
-    "createAgent": "Crea agente"
+    "createAgent": "Crea agente",
+    "ticket": "Attività",
+    "ticketDescription": "Aggiungi un’attività alla bacheca di un progetto",
+    "createTicket": "Crea attività"
   },
   "updates": {
     "title": "Aggiornare Nessie?",

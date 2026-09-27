@@ -109,6 +109,7 @@ export const useAdminShell = () => {
   const [createChannelTarget, setCreateChannelTarget] = useState<CreateChannelTarget | null>(null);
   const [revealedChannel, setRevealedChannel] = useState<RevealedChannel | null>(null);
   const [createProjectOpen, setCreateProjectOpen] = useState(false);
+  const [createTicketOpen, setCreateTicketOpen] = useState(false);
   const [sidebarMenu, setSidebarMenu] = useState<SidebarMenu>(null);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const initialStarred = useMemo<PreferenceStarredItem[]>(
@@ -255,6 +256,11 @@ export const useAdminShell = () => {
     setCreateProjectOpen(true);
   }, []);
   const closeCreateProject = useCallback(() => setCreateProjectOpen(false), []);
+  const openCreateTicket = useCallback(() => {
+    setSidebarMenu(null);
+    setCreateTicketOpen(true);
+  }, []);
+  const closeCreateTicket = useCallback(() => setCreateTicketOpen(false), []);
   // A project's name, picture, visibility and people are its Settings' now,
   // not a dialog over the sidebar.
   const openProjectSettings = useCallback((projectId: string) => {
@@ -413,12 +419,18 @@ export const useAdminShell = () => {
 
   return {
     activeDmChannelId: activeDmChannel?.id,
+    // A ticket is made on a project's board, so the Create menu offers one only
+    // to somebody with a project the create route admits them to — exactly the
+    // list `GET /api/projects` returns.
+    canCreateTicket: projects.length > 0,
     channelsCollapsed,
     closeAgentDrawer,
     closeCreateChannel,
     closeCreateProject,
+    closeCreateTicket,
     createChannelTarget,
     createProjectOpen,
+    createTicketOpen,
     currentChannelId,
     revealCreatedChannel,
     revealedChannel,
@@ -449,6 +461,7 @@ export const useAdminShell = () => {
     navigateToProject,
     openCreateChannel,
     openCreateProject,
+    openCreateTicket,
     openPersonalAssistant,
     openProjectSettings,
     pathname: location.pathname,
