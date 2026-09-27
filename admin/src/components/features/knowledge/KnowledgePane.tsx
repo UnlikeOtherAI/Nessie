@@ -24,7 +24,7 @@ type KnowledgePaneProps = {
   children: ReactNode
   onBack?: () => void
   title: string
-  titlePrefix?: ReactNode
+  titleAside?: ReactNode
 }
 
 // Full-width chrome for the knowledge main area. Its actions use the shared
@@ -35,7 +35,7 @@ type KnowledgePaneProps = {
 // Android render the same action in this header. The route header underneath
 // the stage is retained off-screen and cannot be the visible doorway.
 export const KnowledgePane = ({
-  actions, below, bottomActionLabel = 'Item actions', bottomActions, children, onBack, title, titlePrefix,
+  actions, below, bottomActionLabel = 'Item actions', bottomActions, children, onBack, title, titleAside,
 }: KnowledgePaneProps) => {
   const { t } = useTranslation('knowledgeContent')
   // Only a pane that *is* an open stage publishes. The same component also
@@ -60,9 +60,9 @@ export const KnowledgePane = ({
         // spreadsheet's Sort, Filter, Find and Export from the desktop shell
         // and from iPad, where the header is hidden and there is no other
         // doorway to them.
-        ? (below || titlePrefix ? (
+        ? (below || titleAside ? (
             <div className="min-w-0 px-[var(--page-gutter)] py-2">
-              {titlePrefix}
+              {titleAside}
               {below}
             </div>
           ) : null)
@@ -72,7 +72,7 @@ export const KnowledgePane = ({
             leading={isStage ? <PhoneNavigationButton /> : undefined}
             onBack={onBack}
             title={title}
-            titlePrefix={titlePrefix}
+            titleAside={titleAside}
           />}
       <div className={bottomActions?.length ? 'min-h-0 flex-1 overflow-y-auto pb-24' : 'min-h-0 flex-1 overflow-y-auto'}>{children}</div>
       {bottomActions?.length ? (
