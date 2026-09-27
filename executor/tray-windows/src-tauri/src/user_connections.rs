@@ -4,13 +4,16 @@ use std::{
     collections::BTreeMap, fs, path::PathBuf, process::{Child, ChildStdin, Stdio},
     sync::{Mutex, OnceLock}, time::Duration,
 };
-use nessie_windows_common::lease::unowned_daemon_is_stopping;
+use nessie_windows_common::{lease::unowned_daemon_is_stopping, unpair};
 use crate::{pipe_client::ServiceResponse, state::ExecutorStatus, user_runtime};
 
 struct Daemon { child: Child, liveness: Option<ChildStdin> }
 #[derive(Default)]
 struct Connections { daemons: BTreeMap<String, Daemon> }
 static CONNECTIONS: OnceLock<Mutex<Connections>> = OnceLock::new();
+
+/// A connection another app or CLI runs. This app neither starts nor stops it.
+pub const RUNNING_ELSEWHERE: &str = "running elsewhere";
 
 fn root() -> Result<PathBuf, String> {
     Ok(PathBuf::from(std::env::var_os("USERPROFILE").ok_or("Windows reported no user profile.")?)
@@ -55,7 +58,7 @@ impl Connections {
                     None => "stopping",
                     Some(_) => "stopped",
                 }
-            } else if unowned_daemon_is_stopping(&state_dir) { "running elsewhere" } else { "stopped" };
+            } else if unowned_daemon_is_stopping(&state_dir) { RUNNING_ELSEWHERE } else { "stopped" };
             Ok(ExecutorStatus { executor_id: id, daemon_status: state.into(), workspace_configured: true })
         }).collect()
     }
@@ -98,6 +101,29 @@ impl Connections {
         Ok(())
     }
 
+    /// The console already asked the person, so there is no dialog here. The
+    /// CLI refuses while any daemon holds the connection, signs off with Nessie
+    /// (best effort) and deletes the state directory. A removal that fails
+    /// leaves the connection stopped rather than restarting what the person
+    /// asked to remove; Start brings it back.
+    fn remove(&mut self, id: &str) -> Result<bool, String> {
+        if !owns(id) { return Err("This team is not paired on this computer.".into()); }
+        self.stop(id)?;
+        let state_dir = directory(id)?;
+        let signed_off = unpair::signed_off(&user_runtime::run(&unpair::unpair_arguments(&state_dir), None)?)?;
+        if owns(id) { return Err("The executor reported the team removed but its settings are still here.".into()); }
+        self.daemons.remove(id);
+        // No state file means no connection; an empty folder left behind would
+        // only confuse a person browsing the state root. Anything else in it is
+        // not this app's to delete.
+        match fs::remove_dir(&state_dir) {
+            Ok(()) => {}
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+            Err(_) => eprintln!("Nessie Executor removed team {id}; its folder still holds files it did not create."),
+        }
+        Ok(signed_off)
+    }
+
     fn request(&mut self, request: &serde_json::Value) -> Result<ServiceResponse, String> {
         let command = request["command"].as_str().ok_or("Missing executor command.")?;
         let id = request["executorId"].as_str();
@@ -108,6 +134,7 @@ impl Connections {
                 if command == "start" { self.start(id)?; } else { self.stop(id)?; }
                 Ok(ServiceResponse::Status(self.statuses()?))
             }
+            "remove" => Ok(ServiceResponse::Removed { signed_off: self.remove(id.ok_or("Select a paired team.")?)? }),
             "describe" | "configureInput" => {
                 let id = id.ok_or("Select a paired team.")?;
                 let path = directory(id)?.display().to_string();
@@ -140,7 +167,9 @@ impl Connections {
                     }
                     args.extend(["--api".into(), request["apiBaseUrl"].as_str().ok_or("Choose a server.")?.into(),
                         "--pairing-input-stdin".into()]);
-                    Some(serde_json::json!({"workspaceRoot": request["workspaceRoot"]}))
+                    // No folder named: the runtime grants its defaults, a
+                    // `Nessie` folder in the home directory and `%PUBLIC%`.
+                    Some(serde_json::json!({}))
                 } else { None };
                 if command == "pairingConfirm" {
                     args.extend(["--claim-digest".into(), request["claimDigest"].as_str().ok_or("Review the team first.")?.into()]);

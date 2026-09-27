@@ -24,9 +24,13 @@ mod commands;
 mod console_commands;
 mod grant;
 mod menu;
+mod nessie_desktop;
+mod notification;
 mod pairing_origin;
 mod pairing_code;
 mod pipe_client;
+#[cfg(windows)]
+mod registry;
 mod service_identity;
 mod state;
 mod user_connections;
@@ -115,7 +119,11 @@ fn handle_menu(app: &AppHandle, id: &str) {
             commands::show_status(app);
             let _ = app.emit_to("status", "tray://pair", ());
         }
-        MenuAction::OpenNessie => report(app, "Open Nessie", commands::open_nessie(app, "https://api.nessie.works")),
+        MenuAction::OpenNessie => report(
+            app,
+            "Open Nessie",
+            commands::open_nessie(app, pairing_origin::NESSIE_PRESET_ORIGIN),
+        ),
         MenuAction::OpenLogs => report(app, "Open logs folder", commands::open_logs(app)),
         // Closing this process's liveness pipes stops its user-session daemons.
         // The independent Windows service retains its own connections.
@@ -181,6 +189,7 @@ fn main() {
 
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_opener::init())
         .on_window_event(|window, event| {
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
@@ -194,6 +203,7 @@ fn main() {
             console_commands::executor_autostart,
             console_commands::executor_set_autostart,
             console_commands::executor_copy_code,
+            console_commands::executor_remove,
             commands::executor_choose_folder,
             commands::executor_hide_status,
             commands::executor_open_logs,
@@ -203,9 +213,11 @@ fn main() {
             pairing_code::executor_pairing_status,
             pairing_code::executor_pairing_confirm,
             pairing_code::executor_pairing_cancel,
+            commands::executor_set_running,
             commands::executor_start,
             commands::executor_stop,
             commands::executor_view,
+            notification::executor_notify,
         ])
         .setup(|app| {
             let handle = app.handle().clone();

@@ -1,5 +1,7 @@
-//! Pairing is machine-first. The code is display-only; the service keeps the key.
-use std::path::PathBuf;
+//! Pairing is machine-first. The code is display-only; the runtime keeps the key.
+//! No folder is chosen here: the runtime grants its default folders, a `Nessie`
+//! folder in the home directory (created when missing) and `%PUBLIC%`, and
+//! **Folders** changes them afterwards.
 use tauri::AppHandle;
 use tauri_plugin_dialog::{DialogExt, MessageDialogButtons};
 
@@ -18,15 +20,10 @@ fn request(payload: serde_json::Value) -> Result<serde_json::Value, String> {
 #[tauri::command]
 pub async fn executor_pairing_start(
     app: AppHandle,
-    workspace_root: String,
     replace: bool,
     api_base_url: String,
 ) -> Result<serde_json::Value, String> {
     let origin = pairing_origin::approve(&api_base_url, cfg!(debug_assertions))?.origin;
-    let workspace = PathBuf::from(&workspace_root);
-    if !workspace.is_absolute() || !workspace.is_dir() {
-        return Err("Choose the folder this computer may read.".to_owned());
-    }
     if replace {
         let current = request(serde_json::json!({ "command": "pairingStatus" }))?;
         let organisation = current
@@ -45,7 +42,7 @@ pub async fn executor_pairing_start(
         }
     }
     tauri::async_runtime::spawn_blocking(move || request(serde_json::json!({
-        "command": "pairingStart", "apiBaseUrl": origin, "workspaceRoot": workspace_root, "replace": replace,
+        "command": "pairingStart", "apiBaseUrl": origin, "replace": replace,
     }))).await.map_err(|_| "Pairing could not be started.".to_owned())?
 }
 

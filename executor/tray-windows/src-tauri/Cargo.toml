@@ -29,6 +29,9 @@ url = "2"
 # tampered resource cannot repaint the tray.
 tauri = { version = "2.11.2", features = ["image-png", "tray-icon"] }
 tauri-plugin-dialog = "2.7.2"
+# Windows toasts, such as the console's "Settings saved". The same version as
+# Nessie Desktop, so both apps show notifications through one implementation.
+tauri-plugin-notification = "2.3.3"
 tauri-plugin-opener = "2.5.4"
 
 # Only the Win32 surfaces the tray needs: the control pipe as a client, the
