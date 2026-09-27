@@ -137,6 +137,7 @@
   "engineStartError": "Impossibile avviare il foglio di calcolo. Riprova.",
   "loadingGrid": "Caricamento della griglia…",
   "rowStructureChanged_one": "{{actor}} ha modificato la struttura delle righe; non è stato possibile riapplicare {{count}} modifica{{where}}",
+  "rowStructureChanged_few": "{{actor}} ha modificato la struttura delle righe; non è stato possibile riapplicare {{count}} modifiche{{where}}",
   "rowStructureChanged_other": "{{actor}} ha modificato la struttura delle righe; non è stato possibile riapplicare {{count}} modifiche{{where}}",
   "filterOperatorBetween": "è compreso tra",
   "filterOperatorContains": "contiene",

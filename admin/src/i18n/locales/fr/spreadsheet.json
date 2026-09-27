@@ -137,6 +137,7 @@
   "engineStartError": "Impossible de démarrer le tableur. Réessayez.",
   "loadingGrid": "Chargement de la grille…",
   "rowStructureChanged_one": "{{actor}} a modifié la structure des lignes ; {{count}} modification n’a pas pu être réappliquée{{where}}",
+  "rowStructureChanged_few": "{{actor}} a modifié la structure des lignes ; {{count}} modifications n’ont pas pu être réappliquées{{where}}",
   "rowStructureChanged_other": "{{actor}} a modifié la structure des lignes ; {{count}} modifications n’ont pas pu être réappliquées{{where}}",
   "filterOperatorBetween": "est compris entre",
   "filterOperatorContains": "contient",

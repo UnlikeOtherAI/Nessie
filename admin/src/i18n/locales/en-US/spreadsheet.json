@@ -137,6 +137,7 @@
   "engineStartError": "The spreadsheet engine could not start. Please try again.",
   "loadingGrid": "Loading the grid…",
   "rowStructureChanged_one": "Row structure changed by {{actor}}; {{count}} edit could not be reapplied{{where}}",
+  "rowStructureChanged_few": "Row structure changed by {{actor}}; {{count}} edits could not be reapplied{{where}}",
   "rowStructureChanged_other": "Row structure changed by {{actor}}; {{count}} edits could not be reapplied{{where}}",
   "filterOperatorBetween": "is between",
   "filterOperatorContains": "contains",

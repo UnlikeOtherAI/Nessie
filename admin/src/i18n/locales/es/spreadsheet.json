@@ -137,6 +137,7 @@
   "engineStartError": "No se pudo iniciar la hoja de cálculo. Inténtalo de nuevo.",
   "loadingGrid": "Cargando la cuadrícula…",
   "rowStructureChanged_one": "{{actor}} cambió la estructura de las filas; no se pudo volver a aplicar {{count}} cambio{{where}}",
+  "rowStructureChanged_few": "{{actor}} cambió la estructura de las filas; no se pudieron volver a aplicar {{count}} cambios{{where}}",
   "rowStructureChanged_other": "{{actor}} cambió la estructura de las filas; no se pudieron volver a aplicar {{count}} cambios{{where}}",
   "filterOperatorBetween": "está entre",
   "filterOperatorContains": "contiene",
