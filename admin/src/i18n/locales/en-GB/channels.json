@@ -780,7 +780,8 @@
       "charsCount_many": "{{count}} characters",
       "showAllTurns": "Show all {{count}} turns",
       "charsCount": "{{count}} characters",
-      "fullTranscript": "Full transcript"
+      "fullTranscript": "Full transcript",
+      "callError": "The call could not be started. Please try again."
     },
     "shareThisReply": "Share this reply",
     "alwaysAllowHere": "Always allow here",

@@ -11,6 +11,7 @@ import { FormError } from '../../shared/FormActions'
 import { PaginationFooter } from '../../shared/PaginationFooter'
 import { Pill } from '../../primitives/Pill'
 import i18n from '../../../i18n/i18n'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 
 type ActiveSessionsTableProps = {
   isLoading: boolean
@@ -42,7 +43,7 @@ export const ActiveSessionsTable = ({ isLoading, sessions }: ActiveSessionsTable
     try {
       await revokeSession.mutateAsync(session.sessionId)
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : t('security.revokeFailed'))
+      setError(formErrorMessage(caught, t('security.revokeFailed')))
     }
   }
 

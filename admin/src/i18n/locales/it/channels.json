@@ -780,7 +780,8 @@
       "charsCount_many": "{{count}} caratteri",
       "showAllTurns": "Mostra tutti i {{count}} turni",
       "charsCount": "{{count}} caratteri",
-      "fullTranscript": "Trascrizione completa"
+      "fullTranscript": "Trascrizione completa",
+      "callError": "Impossibile avviare la chiamata. Riprova."
     },
     "shareThisReply": "Condividi questa risposta",
     "alwaysAllowHere": "Consenti sempre qui",
