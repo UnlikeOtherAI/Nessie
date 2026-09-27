@@ -56,4 +56,4 @@ destinations, future source imports, and invalid/last-board refusals.
 Existing label and standing-policy suites cover preserved label links and ended
 machine authority. The headless admin test:e2e:board-removal suite covers desktop
 and phone selection, cancelling the second confirmation, all three payloads,
-and the archived-board doorway.
+the archived-board doorway and readable ticket snapshot, and explicit source destinations.

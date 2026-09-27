@@ -250,7 +250,8 @@ export const KanbanCard = ({
       data-kanban-placeholder={isDragging ? 'true' : undefined}
       data-kanban-view={view}
       className={[
-        view === 'lines' ? `${LINE_CLASS} pr-12` : `${CARD_CLASS} pr-12`,
+        view === 'lines' ? LINE_CLASS : CARD_CLASS,
+        readOnly ? '' : 'pr-12',
         isDragging ? '[&>*]:invisible' : '',
         pulse ? 'admin-attention-pulse' : '',
       ].join(' ')}
@@ -264,7 +265,7 @@ export const KanbanCard = ({
           full-card activator prevented both horizontal board paging and the
           column's vertical native scroll before dnd-kit could even decide
           whether a long press was a drag. */}
-      <button
+      {!readOnly ? <button
         aria-label={t('board.reorderNamed', { name: taskLabel })}
         className={`absolute right-1 ${view === 'lines' ? 'top-1/2 -translate-y-1/2' : 'top-1'} flex h-11 w-11 cursor-grab touch-none items-center justify-center rounded-md text-[color:var(--tx3)] hover:bg-[color:var(--overlay)] hover:text-[color:var(--tx)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--accent)] active:cursor-grabbing`}
         data-kanban-drag-handle
@@ -276,7 +277,7 @@ export const KanbanCard = ({
         {...listeners}
       >
         <FontAwesomeIcon icon={faGripVertical} />
-      </button>
+      </button> : null}
       {view === 'lines' ? (
         <KanbanLineContent task={task} work={work} />
       ) : (

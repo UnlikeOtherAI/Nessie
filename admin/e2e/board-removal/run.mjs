@@ -13,6 +13,7 @@ await mkdir(screenshots, { recursive: true })
 const fixture = () => {
   const base = createConnectedBoardSourceFixtures()
   const calls = []
+  const sourceCalls = []
   let archived = false
   let removed = false
   const board = (id, name, isDefault) => ({
@@ -22,10 +23,45 @@ const fixture = () => {
     columns: [{ id: ids.column, boardId: id, category: 'todo', name: 'To do', systemNameKey: null, position: 0, stateBindings: [] }],
   })
   return {
-    calls,
+    calls, sourceCalls,
     respond: async (route, request) => {
       const url = new URL(request.url())
       const json = (data) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data }) })
+      if (url.pathname.endsWith('/99999999-9999-4999-8999-999999999999/attachments')) return json({ attachments: [] })
+      if (url.pathname.endsWith('/99999999-9999-4999-8999-999999999999/comments')) return json({
+        comments: [{ id: 'fdfdfdfd-fdfd-4dfd-8dfd-fdfdfdfdfdfd', taskId: '99999999-9999-4999-8999-999999999999',
+          author: { kind: 'external', provider: 'linear', externalUserId: 'qa', displayName: 'QA reviewer' },
+          body: 'The archived discussion remains readable.', attachments: [], external: null,
+          viewerCanEdit: true, viewerCanDelete: true, editedAt: null,
+          createdAt: '2026-09-27T12:00:00Z', updatedAt: '2026-09-27T12:00:00Z' }], total: 1, nextCursor: null,
+      })
+      if (url.pathname.endsWith('/99999999-9999-4999-8999-999999999999/checklist')) return json({
+        title: 'Preserved checklist', steps: [{ id: 'step', key: 'review', title: 'Review ticket',
+          instructions: 'Review the ticket', completedAt: null, result: 'Review evidence retained' }],
+      })
+      if (url.pathname === `/api/projects/${ids.project}/boards/${ids.localBoard}/tasks`) return json({
+        tasks: [{
+          ...Object.fromEntries(['agentId', 'parentTaskId', 'runId', 'dueDate', 'archivedAt', 'purpose',
+            'assigneeUserId', 'assigneeAgentId', 'assigneeName', 'ownerUserId', 'ownerName', 'createdByUserId',
+            'iterationId', 'storyPoints', 'externalLink'].map((key) => [key, null])),
+          id: '99999999-9999-4999-8999-999999999999', organizationId: ids.organization, projectId: ids.project,
+          boardId: ids.localBoard, columnId: ids.column, position: 0, status: 'inbox', priority: 'medium',
+          title: 'Preserved ticket', detail: 'The archived ticket remains readable.', labels: [], fieldValues: {},
+          commentCount: 0, attachmentCount: 0, viewerCanEdit: false,
+          createdAt: '2026-09-27T12:00:00Z', updatedAt: '2026-09-27T12:00:00Z',
+        }], truncated: false,
+      })
+      if (url.pathname === '/api/board-sources/providers') return json([{ provider: 'linear', methods: ['oauth'] }])
+      if (url.pathname === '/api/board-sources/connections') return json([{
+        id: ids.connection, provider: 'linear', status: 'active', isOwnedByViewer: true, externalAccountId: 'QA Linear',
+      }])
+      if (url.pathname === `/api/board-sources/connections/${ids.connection}/containers`) return json([
+        { key: 'qa', label: 'QA team', container: { teamId: 'qa' } },
+      ])
+      if (url.pathname === `/api/projects/${ids.project}/sources` && request.method() === 'POST') {
+        sourceCalls.push(request.postDataJSON())
+        return json({ id: ids.source })
+      }
       if (url.pathname === `/api/projects/${ids.project}/boards`) {
         const local = board(ids.localBoard, 'Imported work', false)
         return json(url.searchParams.get('archived') === 'true'
@@ -87,10 +123,36 @@ for (const viewport of ['desktop', 'phone']) {
           await page.getByRole('link', { name: 'Open board', exact: true }).click()
           await page.getByText('This board is archived.', { exact: false }).waitFor()
           assert.equal(await page.getByRole('button', { name: 'Make default', exact: true }).count(), 0)
+          assert.equal(await page.locator('[data-kanban-drag-handle]').count(), 0)
+          await page.getByText('Preserved ticket', { exact: true }).click()
+          await page.getByRole('dialog', { name: 'Preserved ticket', exact: true }).waitFor()
+          await page.getByRole('dialog').getByText('The archived ticket remains readable.', { exact: true }).waitFor()
+          await page.getByText('The archived discussion remains readable.', { exact: true }).waitFor()
+          assert.equal(await page.getByRole('checkbox', { name: /Review ticket/ }).isDisabled(), true)
+          assert.equal(await page.getByRole('dialog').getByRole('button', { name: /Save result|Edit comment|Delete comment/ }).count(), 0)
+          await page.screenshot({ path: resolve(screenshots, `${viewport}-archived-ticket.png`), fullPage: true })
         }
         assert.deepEqual(errors, [])
       } finally { await context.close() }
     }
+    const fixtures = fixture()
+    const context = await openViewportContext(browser, { name: viewport, route: fixtures.respond, token: 'board-source-home-test' })
+    const { page, errors } = await context.newPage()
+    try {
+      await page.goto(`${adminUrl}/projects/${ids.project}/settings?section=sources`)
+      await page.getByRole('button', { name: 'Connect a source', exact: true }).click()
+      const dialog = page.getByRole('dialog', { name: 'Connect a source', exact: true })
+      await dialog.getByLabel('What to bring in').selectOption('qa')
+      const submit = dialog.getByRole('button', { name: 'Add source', exact: true })
+      assert.equal(await submit.isDisabled(), true, 'an import needs an explicit destination')
+      await dialog.getByLabel('Destination board').selectOption(ids.localBoard)
+      await page.screenshot({ path: resolve(screenshots, `${viewport}-source-destination.png`), fullPage: true })
+      await submit.click()
+      await dialog.waitFor({ state: 'hidden' })
+      assert.equal(fixtures.sourceCalls.length, 1)
+      assert.equal(fixtures.sourceCalls[0].boardId, ids.localBoard)
+      assert.deepEqual(errors, [])
+    } finally { await context.close() }
   } finally { await browser.close() }
 }
 console.log('Board removal: desktop and phone delete confirmation, archive doorway, and explicit move passed.')
