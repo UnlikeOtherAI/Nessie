@@ -2,9 +2,11 @@
  * The team surface for automatic team access.
  *
  * Deliberately narrow, and separate from the organisation routes because the
- * gate is different: these answer only to the owners/admins of the team in the
- * caller's session, as **UOA** decides it, and they never expose anything
- * organisation-wide.
+ * gate is different: these answer only to the owners/admins of one team, as
+ * **UOA** decides it, and they never expose anything organisation-wide. The
+ * team is the one `?team=<id>` names (`team-target-query.ts`), or the session's
+ * when none is named, so Admin › People offers a team's rules on every team the
+ * viewer administers, not only the one they are working in.
  *
  * Two properties are the point, and both are enforced here rather than in the
  * client:
@@ -29,6 +31,7 @@ import {
   requireTeamAdministrator,
   resolveRuleAuthorization,
 } from './automatic-membership-access.js'
+import { requireOrganizationTeam, TeamTargetSchema } from './team-target-query.js'
 import { buildAutomaticMembershipResponse } from '../services/automatic-membership/read-model.js'
 import { reauthorizeRule, setTeamRule } from '../services/automatic-membership/rules.js'
 import { emitAuditEvent } from '../services/audit.js'
@@ -55,9 +58,16 @@ export const registerTeamAutomaticMembershipRoutes = (
   ): Promise<{ actorContext: AuthorizedActionContext; teamId: string } | null> => {
     const actorContext = guardFeature(deps, request, reply)
     if (!actorContext) return null
-    // The team comes from the session, never from the caller's body or query:
-    // accepting one would let a team admin act on a team they do not administer.
-    const teamId = actorContext.actionContext.teamId ?? actorContext.tenant.teamId
+    const target = parseInput(TeamTargetSchema, request.query ?? {}, reply, 'query')
+    if (!target) return null
+    // A named team must be the organisation's own, and naming it grants
+    // nothing: the gate below asks UOA whether this caller may add members to
+    // that exact team, the same question it asks about the session's team.
+    if (target.team && !await requireOrganizationTeam(prisma, reply, {
+      organizationId: actorContext.tenant.organizationId,
+      teamId: target.team,
+    })) return null
+    const teamId = target.team ?? actorContext.actionContext.teamId ?? actorContext.tenant.teamId
     if (!teamId) {
       sendApiError(reply, 404, 'TEAM_NOT_LINKED', 'No team is selected for this session.')
       return null
@@ -91,11 +101,11 @@ export const registerTeamAutomaticMembershipRoutes = (
   })
 
   /**
-   * A team administrator repairs their own team's rule.
+   * A team administrator repairs a rule of a team they administer.
    *
    * The organisation route exists too, but it is organisation-admin gated, so
    * without this the Re-authorize button the team surface renders could only
-   * ever 403. The rule is pinned to the caller's own team before anything is
+   * ever 403. The rule is pinned to the team just authorised before anything is
    * re-stamped, and what is stamped is the caller's own live identity — nobody
    * can be made to authorize something they did not click.
    */
