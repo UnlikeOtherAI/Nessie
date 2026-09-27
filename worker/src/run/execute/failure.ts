@@ -200,7 +200,7 @@ export const handleRunExecutionFailure = async (
     }
   }
 
-  await updateRunStatus(deps.prisma, context.run.id, 'failed')
+  await updateRunStatus(deps.prisma, context.run.id, 'failed', deps.realtimeTransport)
   await updateTaskStatus(deps.prisma, context.task.id, 'failed')
   if (input.planContext) {
     await markRunPlanFinished(deps.prisma, {

@@ -149,13 +149,17 @@ const seedRoom = async (
 }
 
 export const startRoomHarness = async (options: {
+  completionReview?: string
+  expectedStatus?: 'completed' | 'failed' | 'cancelled'
   onStreamStart?: (runId: string, prisma: PrismaClient) => Promise<void>
 } = {}) => {
   const { createMockLlmServer, parseScenario } = await import('@nessie/mock-llm')
   let reply = 'Nothing to say.'
   const requests: string[] = []
   const mock = await createMockLlmServer({
-    scenario: scenarioFor(reply, parseScenario),
+    scenario: { ...scenarioFor(reply, parseScenario), ...(options.completionReview ? {
+      completionReview: { text: options.completionReview, latencyMs: 0, usage: {} },
+    } : {}) },
     mainScenarioResolver: () => scenarioFor(reply, parseScenario),
   })
   const proxy = await startRecordingProxy(mock.url, requests)
@@ -184,12 +188,14 @@ export const startRoomHarness = async (options: {
     })
     await executeRunJob(pipeline.deps, RunExecuteJobPayloadSchema.parse(job.payload), { attempt: 1, maxAttempts: 3 })
     const run = await prisma.run.findUniqueOrThrow({ where: { id: runId } })
-    assert.equal(run.status, 'completed')
+    assert.equal(run.status, options.expectedStatus ?? 'completed')
     const posted = await prisma.message.findFirstOrThrow({
-      where: { agentId: run.agentId, content: text, role: 'assistant', threadId: run.threadId },
+      where: { agentId: run.agentId, ...(options.expectedStatus ? {} : { content: text }),
+        role: 'assistant', threadId: run.threadId },
+      orderBy: { createdAt: 'desc' },
       include: { basisScopes: true, disclosureSources: true },
     })
-    return { posted, runId, sent: requests.join('\n') }
+    return { posted, runId, triggerMessageId: run.triggerMessageId, sent: requests.join('\n') }
   }
 
   return {

@@ -258,6 +258,10 @@
     "restart": "Restartovat"
   },
   "thinking": {
+    "status": {
+      "checking_completion": "Kontroluji, zda je odpověď úplná…",
+      "continuing": "Pokračuji v požadované práci…"
+    },
     "loading": "Přemýšlí…",
     "viewProcess": "Zobrazit myšlenkový postup agenta {{name}}"
   },

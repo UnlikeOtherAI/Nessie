@@ -42,6 +42,7 @@ type StreamEventData = {
 const THINKING_EVENT_KINDS: Record<string, ThinkingEntryKind> = {
   'stream.reasoning': 'reasoning',
   'stream.thinking.tool': 'tool',
+  'stream.thinking.status': 'status',
 }
 
 const baseUrl = import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, '') ?? ''

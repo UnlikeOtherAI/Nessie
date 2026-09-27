@@ -155,7 +155,7 @@ export const applySuspendedState = async (
     invocations: input.invocations,
     runId: context.run.id,
   })
-  await updateRunStatus(deps.prisma, context.run.id, input.runStatus)
+  await updateRunStatus(deps.prisma, context.run.id, input.runStatus, deps.realtimeTransport)
   // The task-level meaning of both suspensions is the same — a person owes
   // this work an answer — so they share the one task status.
   await updateTaskStatus(deps.prisma, context.task.id, 'awaiting_approval')

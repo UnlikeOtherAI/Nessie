@@ -258,6 +258,10 @@
     "restart": "Neu starten"
   },
   "thinking": {
+    "status": {
+      "checking_completion": "Ich prüfe, ob die Antwort vollständig ist…",
+      "continuing": "Ich setze die angeforderte Arbeit fort…"
+    },
     "loading": "Denkt nach…",
     "viewProcess": "Gedankenprozess von {{name}} anzeigen"
   },

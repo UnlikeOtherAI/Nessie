@@ -441,6 +441,7 @@ const runLoop = async (input: {
       stubbedBuiltinToolIds: new Set(),
       thinkingRecorder: input.thinkingRecorder ?? {
         appendReasoning: async () => undefined,
+        appendStatus: async () => undefined,
         appendToolLine: async () => undefined,
         close: async () => undefined,
         linkToolCall: async (callId: string, toolCallId: string) => {
@@ -873,6 +874,7 @@ test('main executor: a namespaced coding wait keeps rewriting the one thought-pr
   const lines = new Map<string, string>()
   const thinkingRecorder: ThinkingRecorder = {
     appendReasoning: async () => undefined,
+        appendStatus: async () => undefined,
     appendToolLine: async (toolName, summary) => { lines.set(toolName, `${toolName}: ${summary}`) },
     close: async () => undefined,
     linkToolCall: async () => undefined,

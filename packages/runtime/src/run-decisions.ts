@@ -34,6 +34,16 @@ const DIGEST_BUDGET_BYTES = 18_000
 
 const bytes = (value: unknown): number => Buffer.byteLength(JSON.stringify(value), 'utf8')
 
+export type AnswerDestination = 'channel' | 'reply_thread' | 'current_conversation'
+
+/** Platform facts, independent of any historical assistant claim about posting. */
+export const answerDeliveryFacts = (destination: AnswerDestination = 'current_conversation') => ({
+  method: 'automatic_answer_delivery',
+  destination,
+  toolRequired: false,
+  onAcceptance: 'The platform publishes the proposed final answer at destination. Do not require it to be sent beforehand.',
+})
+
 type WorkStep = { tool: string; arguments: string; result?: string } | { said: string }
 
 /**
@@ -55,6 +65,7 @@ export const completionDigest = (
   messages: readonly ProviderMessage[],
   proposedAnswer: string,
   isPersonTurn: PersonTurnPredicate,
+  destination?: AnswerDestination,
 ): Record<string, unknown> | null => {
   const personal = (message: ProviderMessage): boolean => message.role === 'user' && isPersonTurn(message)
   let requestIndex = messages.length - 1
@@ -86,7 +97,9 @@ export const completionDigest = (
     conventions: 'An answer that is only ✅ reports that the work was done without writing about it. '
       + 'Nessie automatically publishes the accepted answer at this run\'s resolved conversation location. '
       + 'No messaging tool is needed for that answer. This does not grant access to other conversations '
-      + 'or change future schedules.',
+      + 'or change future schedules. Historical assistant claims about posting are not platform facts. '
+      + 'Judge the proposed answer at delivery.destination, not where an earlier message appeared.',
+    delivery: answerDeliveryFacts(destination),
     latest_request: excerpt(request, 4_000),
     conversation_before_it: before,
     work_this_turn: steps,
@@ -124,8 +137,9 @@ export const judgeAnswerComplete = async (
   messages: readonly ProviderMessage[],
   proposedAnswer: string,
   isPersonTurn: PersonTurnPredicate,
+  destination?: AnswerDestination,
 ): Promise<true | null> => {
-  const state = completionDigest(messages, proposedAnswer, isPersonTurn)
+  const state = completionDigest(messages, proposedAnswer, isPersonTurn, destination)
   if (!state || bytes(state) > DIGEST_BUDGET_BYTES) return null
   try {
     const answers = await evaluate({
