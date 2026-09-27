@@ -359,7 +359,9 @@ summary and points here; **this file is the rule**.
   so a redelivery writes nothing twice — then pushes through the shared pipeline
   (`worker/src/control/push-delivery-core.ts`), respecting preferences and
   deep-linking `/admin/usage`. A push preference silences the push, never the
-  bell row, so an owner with no registered device still hears. The row surfaces
+  bell row, so an owner with no registered device still hears. That preference
+  (Your settings › Notifications › Budget alerts, `pushBudgetAlerts`) is shown
+  only to an owner, the only person the alert goes to. The row surfaces
   while its recipient is still an owner (`visibleUserAlertWhere`) and reads the
   budget's kind, percentage, period and its scope's current name. A job enqueued
   by a replica of the previous build carries no `periodStart` and pushes only.

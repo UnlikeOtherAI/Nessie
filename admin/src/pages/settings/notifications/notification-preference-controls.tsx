@@ -17,6 +17,11 @@ type PushPreferenceCardProps = {
   setPushMentions: (next: boolean) => void
   setPushMessages: (next: boolean) => void
   setPushPublishedKnowledge: (next: boolean) => void
+  /**
+   * Budget alerts go to an organisation's owners only, so the toggle is shown
+   * only to one (plan §6.2); anyone else keeps their stored value untouched.
+   */
+  showBudgetAlerts: boolean
 }
 
 export const PushPreferenceCard = ({
@@ -35,6 +40,7 @@ export const PushPreferenceCard = ({
   setPushMentions,
   setPushMessages,
   setPushPublishedKnowledge,
+  showBudgetAlerts,
 }: PushPreferenceCardProps) => (
   <section className="admin-card p-4">
     <SectionLabel>Push</SectionLabel>
@@ -73,12 +79,14 @@ export const PushPreferenceCard = ({
             label: 'Mentions',
             onChange: setPushMentions,
           },
-          {
-            checked: pushBudgetAlerts,
-            description: 'Operational budget warnings and blocks for organisation owners.',
-            label: 'Budget alerts',
-            onChange: setPushBudgetAlerts,
-          },
+          ...(showBudgetAlerts
+            ? [{
+              checked: pushBudgetAlerts,
+              description: 'A budget reaching its warning level, or stopping work, this period.',
+              label: 'Budget alerts',
+              onChange: setPushBudgetAlerts,
+            }]
+            : []),
           {
             checked: pushTriggerHealth,
             description: 'A scheduled task that stopped running and needs attention.',
