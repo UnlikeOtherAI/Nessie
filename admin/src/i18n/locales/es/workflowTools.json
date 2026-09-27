@@ -25,7 +25,9 @@
     "noTools": "Ninguna herramienta",
     "emptyRegistry": "Aún no hay herramientas registradas en esta implementación.",
     "noMatches": "Ninguna herramienta coincide con los filtros actuales.",
-    "range": "{{start}}–{{end}} de {{count}}"
+    "range": "{{start}}–{{end}} de {{count}}",
+    "registryTitle": "Registro de herramientas",
+    "advanced": "Avanzado"
   },
   "detail": {
     "back": "Volver a Herramientas",

@@ -28,7 +28,9 @@
     "empty": "No triggers yet. Create one to wake an agent or workflow automatically.",
     "noMatches": "No triggers match the current filters.",
     "noTriggers": "No triggers",
-    "range": "{{start}}–{{end}} of {{total}}"
+    "range": "{{start}}–{{end}} of {{total}}",
+    "screenTitle": "Schedules and triggers",
+    "screenEyebrow": "Agents"
   },
   "detail": {
     "takeOverOwner": "This schedule belongs to somebody else. Take it over explicitly to run it as yourself.",
@@ -58,7 +60,8 @@
     "takeOver": "Take over and reauthorize",
     "fired": "Trigger fired — the run appears under recent deliveries below.",
     "deleteWarning": "Deleting a trigger cannot be undone. A trigger with delivery history cannot be deleted; pause it instead.",
-    "deleteTitle": "Delete this trigger?"
+    "deleteTitle": "Delete this trigger?",
+    "backToAutomations": "Back to Automations"
   },
   "relative": {
     "soon": "in <1 min",

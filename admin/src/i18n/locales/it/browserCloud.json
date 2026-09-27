@@ -85,7 +85,9 @@
     "openNow_few": "{{count}} aperti ora",
     "openNow_many": "{{count}} aperti ora",
     "minutesUsed": "Usati {{count}} minuti di browser",
-    "openNow": "{{count}} aperti ora"
+    "openNow": "{{count}} aperti ora",
+    "ownerOnly": "Solo il proprietario dell’organizzazione può collegare, sostituire o scollegare questo account.",
+    "accountsLoadFailed": "Impossibile verificare gli account browser salvati. Riprova prima di riconnetterti."
   },
   "connection": {
     "apiKey": "Chiave API",

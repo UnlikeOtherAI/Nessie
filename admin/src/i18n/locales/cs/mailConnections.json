@@ -185,7 +185,9 @@
     "deliveryComplained": "Příjemce označil tuto zprávu jako spam.",
     "deliveryUnknown": "Doručení není potvrzeno — zpráva možná byla odeslána. Odeslání nebylo zopakováno.",
     "remoteImagesBlocked": "Vzdálené obrázky jsou blokované, aby se odesílatel nedozvěděl, že jste zprávu otevřeli.",
-    "loadImages": "Načíst obrázky"
+    "loadImages": "Načíst obrázky",
+    "checkMailboxSettings": "Zkontrolovat nastavení schránky",
+    "openMail": "Otevřít poštu"
   },
   "compose": {
     "conversation": "Konverzace",

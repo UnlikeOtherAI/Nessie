@@ -21,47 +21,10 @@ import {
 } from '../../../facades/settings/hooks'
 import { InertGate, ScopedSettingLock, scopedSettingLockReason } from '../settings/ScopedSettingGate'
 
-const OWNER_ONLY = 'Only the organisation owner connects, replaces or disconnects this account.'
-
 type CloudBrowserPanelProps = {
   scope: CloudBrowserScope
   /** Required at team scope: which team's account this is. */
   teamId?: string | null
-}
-
-const HEALTH_COPY: Record<string, string> = {
-  auth_failed: 'The saved key was rejected. Replace it to start browsing again.',
-  unreachable: 'The cloud browser could not be reached the last time an agent tried.',
-  disabled_by_owner: 'Saved sign-ins remain in your account. Reconnect to use them again.',
-}
-
-const SCOPE_COPY: Record<CloudBrowserScope, { title: string; blurb: string; empty: string }> = {
-  organization: {
-    title: 'Company account',
-    // Browserbase is named once, here, where a person actually needs it: the
-    // account they are about to connect. Every other message in this panel
-    // says "cloud browser" or "account" instead.
-    blurb:
-      'Connect the organisation’s Browserbase account. Every agent granted the browser '
-      + 'tools can then open a browser, for anyone who asks them to.',
-    empty: 'No company account is connected, so only people with their own account can browse.',
-  },
-  team: {
-    title: 'Team account',
-    blurb:
-      'Connect a cloud browser account for this team. It sits between the company account '
-      + 'and people’s own, and agents working for this team use it by default.',
-    empty:
-      'No team account is connected, so this team falls back to the company account or to '
-      + 'people’s own.',
-  },
-  user: {
-    title: 'Your account',
-    blurb:
-      'Connect your own cloud browser account. It powers only the runs you start, and the '
-      + 'free tier is enough to try this out.',
-    empty: 'Connect your own account to let your agents browse before the company subscribes.',
-  },
 }
 
 /**
@@ -96,6 +59,7 @@ export const CloudBrowserPanel = ({ scope, teamId = null }: CloudBrowserPanelPro
   const [confirming, setConfirming] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  const ownerOnly = t('cloud.ownerOnly')
   const copy = {
     title: t(`cloud.scope.${scope}.title`),
     blurb: t(`cloud.scope.${scope}.blurb`),
@@ -140,15 +104,15 @@ export const CloudBrowserPanel = ({ scope, teamId = null }: CloudBrowserPanelPro
         <div className="max-w-xl">
           <h2 className="font-semibold text-[color:var(--tx)]">{copy.title}</h2>
           {connections.isLoading ? (
-            <p className="mt-1 text-sm text-[color:var(--tx2)]">Loading…</p>
+            <p className="mt-1 text-sm text-[color:var(--tx2)]">{t('cloud.loading')}</p>
           ) : connections.isError ? (
             <p className="mt-1 text-sm text-[color:var(--danger)]">
-              Could not check saved browser accounts. Try again before reconnecting.
+              {t('cloud.accountsLoadFailed')}
             </p>
           ) : connection ? (
             <p className="mt-1 text-sm text-[color:var(--tx2)]">
               {disconnected
-                ? 'Saved sign-ins remain in your account. Reconnect to use them again.'
+                ? t('cloud.health.disabled')
                 : <>
                     {connection.projectId ? (
                       <>{t('cloud.project')} <span className="font-mono">{connection.projectId}</span></>
@@ -183,7 +147,7 @@ export const CloudBrowserPanel = ({ scope, teamId = null }: CloudBrowserPanelPro
       {/* One gate, two reasons: a level above locked the account, or the
           account is the owner's. Either way the form stays, greyed, saying who. */}
       {!connections.isLoading && !connections.isError ? (
-        <InertGate reason={scopedSettingLockReason(setting) ?? (mayConnect ? null : OWNER_ONLY)}>
+        <InertGate reason={scopedSettingLockReason(setting) ?? (mayConnect ? null : ownerOnly)}>
           <CloudBrowserConnectionForm
             blurb={copy.blurb}
             connected={connected}
@@ -213,15 +177,13 @@ export const CloudBrowserPanel = ({ scope, teamId = null }: CloudBrowserPanelPro
             className="admin-button admin-button-danger admin-button-compact"
             disabled={!mayConnect || disconnect.isPending}
             onClick={() => setConfirming(true)}
-            title={mayConnect ? undefined : OWNER_ONLY}
+            title={mayConnect ? undefined : ownerOnly}
             type="button"
           >
             {t('cloud.disconnect')}
           </button>
           <p className="mt-2 text-xs text-[color:var(--tx3)]">
-            Disconnecting deletes the stored key but keeps saved browser sign-ins there.
-            Any browsers still open must be closed first, because nothing could tell it
-            to stop them afterwards.
+            {t('cloud.disconnectHelp')}
           </p>
         </div>
       ) : null}
@@ -229,14 +191,14 @@ export const CloudBrowserPanel = ({ scope, teamId = null }: CloudBrowserPanelPro
       <FormError className="mt-3">{error}</FormError>
 
       <ConfirmDialog
-        body="Agents will not be able to open a browser through this account until it is reconnected. Saved browser sign-ins stay there."
-        confirmLabel="Disconnect"
+        body={t('cloud.disconnectWarning')}
+        confirmLabel={t('cloud.disconnect')}
         destructive
         onCancel={() => setConfirming(false)}
         onConfirm={remove}
         open={confirming}
         pending={disconnect.isPending}
-        title="Disconnect this cloud browser account?"
+        title={t('cloud.disconnectTitle')}
       />
     </section>
   )

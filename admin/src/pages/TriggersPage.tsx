@@ -31,6 +31,7 @@ import { triggerUrl } from '../facades/alerts/trigger-url'
 const triggersListStore = createListPageStore()
 
 export const TriggersPage = ({ host }: { host?: SettingsTabHostProps }) => {
+  const { t } = useTranslation('triggers')
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const state = useTriggersPageState()
@@ -89,14 +90,14 @@ export const TriggersPage = ({ host }: { host?: SettingsTabHostProps }) => {
           primary: true,
           priority: 100,
         }]}
-        eyebrow={host?.eyebrow ?? 'Agents'}
+        eyebrow={host?.eyebrow ?? t('list.agents')}
         subtitle={
           <p className="max-w-3xl text-sm text-[color:var(--tx3)]">
             {t('list.description')}
           </p>
         }
         tabs={host?.tabs}
-        title={host?.title ?? 'Schedules and triggers'}
+        title={host?.title ?? t('list.screenTitle')}
       />
 
       <div
@@ -118,12 +119,12 @@ export const TriggersPage = ({ host }: { host?: SettingsTabHostProps }) => {
               }}
             >
               <TabBar
-                ariaLabel="Filter by status"
+                ariaLabel={t('list.filterByStatus')}
                 items={[
-                  { count: state.statusCounts.all, label: 'All', value: 'all' },
-                  { count: state.statusCounts.active, label: 'Active', value: 'active' },
-                  { count: state.statusCounts.paused, label: 'Paused', value: 'paused' },
-                  { count: state.statusCounts.error, label: 'Error', value: 'error' },
+                  { count: state.statusCounts.all, label: t('status.all'), value: 'all' },
+                  { count: state.statusCounts.active, label: t('status.active'), value: 'active' },
+                  { count: state.statusCounts.paused, label: t('status.paused'), value: 'paused' },
+                  { count: state.statusCounts.error, label: t('status.error'), value: 'error' },
                 ]}
                 onChange={(next) => {
                   state.setStatusFilter(next)

@@ -12,6 +12,7 @@ import { PaginationFooter } from '../../shared/PaginationFooter'
 import { SettingsPanel, type SettingsTabHostProps } from '../../shared/SettingsPanel'
 import { LocalInferenceEnablement } from '../local-inference/LocalInferenceEnablement'
 import { useDebouncedValue } from '../../../hooks/useDebouncedValue'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useOrganizationAdministration } from '../../../facades/organization/hooks'
 import {
   useDeploymentModelCatalog,

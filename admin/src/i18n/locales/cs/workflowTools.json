@@ -25,7 +25,9 @@
     "noTools": "Žádné nástroje",
     "emptyRegistry": "V tomto nasazení zatím nejsou zaregistrované žádné nástroje.",
     "noMatches": "Žádné nástroje neodpovídají aktuálním filtrům.",
-    "range": "{{start}}–{{end}} z {{count}}"
+    "range": "{{start}}–{{end}} z {{count}}",
+    "registryTitle": "Registr nástrojů",
+    "advanced": "Pokročilé"
   },
   "detail": {
     "back": "Zpět na nástroje",

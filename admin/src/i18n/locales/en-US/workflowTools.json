@@ -25,7 +25,9 @@
     "noTools": "No tools",
     "emptyRegistry": "No tools are registered in this deployment yet.",
     "noMatches": "No tools match the current filters.",
-    "range": "{{start}}–{{end}} of {{count}}"
+    "range": "{{start}}–{{end}} of {{count}}",
+    "registryTitle": "Tool registry",
+    "advanced": "Advanced"
   },
   "detail": {
     "back": "Back to Tools",

@@ -53,6 +53,7 @@ const workflowsPath = (params: URLSearchParams): string => {
 }
 
 export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
+  const { t } = useTranslation('workflows')
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const { me } = useAuthSession()
@@ -388,14 +389,14 @@ export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
       <ScreenHeader
         actions={isWorkflowAdmin ? [{
           id: 'new-workflow',
-          label: 'New workflow',
+          label: t('newWorkflow'),
           onSelect: openNewWorkflow,
           primary: true,
           priority: 100,
         }] : undefined}
         eyebrow={host?.eyebrow}
         tabs={host?.tabs}
-        title={host?.title ?? 'Workflows'}
+        title={host?.title ?? t('workflows')}
       />
       <div className="min-h-0 w-full flex-1">
         <ColumnBrowserViewport activeColumn={activeColumn} columns={columns} />

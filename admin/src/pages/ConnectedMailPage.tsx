@@ -24,6 +24,17 @@ import { useTabParam } from '../navigation/useTabParam'
 const PAGE_SIZES = [10, 25, 50, 100] as const
 const MAIL_FILTERS = ['all', 'unread'] as const
 
+const mailAccountError = (status: string, t: (key: string) => string): string =>
+  status === 'needs_reauthorization' ? t('mail.needReconnect')
+  : status === 'disabled' ? t('mail.accessOff')
+  : t('mail.unavailable')
+
+const mailStatusLabel = (status: string, t: (key: string) => string): string =>
+  status === 'active' ? t('mail.statusActive')
+  : status === 'needs_reauthorization' ? t('mail.statusReconnect')
+  : status === 'disabled' ? t('mail.statusDisabled')
+  : t('mail.unavailable')
+
 const sourceOf = (value: string | undefined): ConnectedMailSource | null =>
   value === 'gmail' || value === 'mailbox' ? value : null
 
@@ -247,7 +258,7 @@ export const ConnectedMailPage = () => {
       <QueryState emptyLabel={t('mail.noMatches')} errorLabel={t('mail.loadMailboxError')} isEmpty={threads.length === 0} loadingLabel={t('mail.loadingMail')} query={threadQuery}>
         {() => <MailboxThreadList ariaLabel={t('mail.conversations')} onSelect={openThread} selectedId={threadId} threads={threads.map(asMailboxThread)} />}
       </QueryState>
-      {threadQuery.isError && account ? <button className="self-start text-xs font-semibold text-[color:var(--accent)]" onClick={() => openMailSettings(account)} type="button">Check mailbox settings</button> : null}
+      {threadQuery.isError && account ? <button className="self-start text-xs font-semibold text-[color:var(--accent)]" onClick={() => openMailSettings(account)} type="button">{t('mail.checkMailboxSettings')}</button> : null}
       <MailPaging
         canPrevious={cursors.length > 0}
         next={() => {
@@ -325,8 +336,9 @@ const MailUnavailable = ({ account, message }: {
   account: { id: string; scope: 'personal' | 'shared'; source: ConnectedMailSource; status: string }
   message?: string
 }) => {
+  const { t } = useTranslation('mailConnections')
   const openMailSettings = useOpenMailSettings()
-  return <section className="px-[var(--page-gutter)] py-6"><p className="text-sm text-[color:var(--tx2)]">{message ?? errorCopy(account.status)}</p><button className="mt-3 admin-button admin-button-secondary" onClick={() => openMailSettings(account)} type="button">Open mailbox settings</button></section>
+  return <section className="px-[var(--page-gutter)] py-6"><p className="text-sm text-[color:var(--tx2)]">{message ?? mailAccountError(account.status, t)}</p><button className="mt-3 admin-button admin-button-secondary" onClick={() => openMailSettings(account)} type="button">{t('mail.openSettings')}</button></section>
 }
 
 const ConnectedMailAccounts = () => {
@@ -343,12 +355,13 @@ const ConnectedMailAccounts = () => {
 }
 
 const ConnectedMailAccountRow = ({ account }: { account: ConnectedMailAccountRecord }) => {
+  const { t } = useTranslation('mailConnections')
   const navigate = useNavigate()
   const openMailSettings = useOpenMailSettings()
   return (
     <li className="flex flex-wrap items-center justify-between gap-3 py-4">
-      <div><p className="font-medium text-[color:var(--tx)]">{account.label}</p><p className="text-sm text-[color:var(--tx2)]">{account.address} · {account.scope} · {account.status}</p>{!account.canRead ? <p className="mt-1 text-sm text-[color:var(--tx2)]">{errorCopy(account.status)}</p> : null}</div>
-      {account.canRead ? <button className="admin-button admin-button-secondary" onClick={() => navigate(mailPath({ accountId: account.id, source: account.source }))} type="button">Open mail</button> : <button className="admin-button admin-button-secondary" onClick={() => openMailSettings(account)} type="button">Open mailbox settings</button>}
+      <div><p className="font-medium text-[color:var(--tx)]">{account.label}</p><p className="text-sm text-[color:var(--tx2)]">{account.address} · {t(account.scope === 'personal' ? 'mail.scopePersonal' : 'mail.scopeShared')} · {mailStatusLabel(account.status, t)}</p>{!account.canRead ? <p className="mt-1 text-sm text-[color:var(--tx2)]">{mailAccountError(account.status, t)}</p> : null}</div>
+      {account.canRead ? <button className="admin-button admin-button-secondary" onClick={() => navigate(mailPath({ accountId: account.id, source: account.source }))} type="button">{t('mail.openMail')}</button> : <button className="admin-button admin-button-secondary" onClick={() => openMailSettings(account)} type="button">{t('mail.openSettings')}</button>}
     </li>
   )
 }

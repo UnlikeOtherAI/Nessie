@@ -1,10 +1,10 @@
+import { useTranslation } from 'react-i18next'
+
 import type { AuditEntry } from '../../../facades/audit/hooks'
 import { Pill } from '../../primitives/Pill'
-import { useTranslation } from 'react-i18next'
 import { Row, RowList } from '../../shared/RowList'
 import { ActorName, shortId, useActorNames } from '../../shared/ActorName'
 import { auditActionLabel, auditOutcome } from './audit-words'
-import { useTranslation } from 'react-i18next'
 
 /** The fields a row reads; an entry's page reads the rest. */
 export type AuditEventRow = Pick<
