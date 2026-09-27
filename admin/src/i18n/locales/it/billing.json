@@ -140,5 +140,11 @@
     "linesOf": "{{lines}} di {{total}} voci",
     "noMeteredUsage": "Nessun utilizzo misurato in questo periodo.",
     "providerGrouping": "Raggruppato per prodotto di fatturazione, chiamante e origine in Nessie. Il protocollo non traccia l’utilizzo dei singoli fornitori di IA, per esempio i fornitori di modelli."
+  },
+  "page": {
+    "organisationEyebrow": "Organizzazione",
+    "yourSettingsEyebrow": "Le tue impostazioni",
+    "creditsAndBillingTitle": "Crediti e fatturazione",
+    "usageTitle": "Utilizzo"
   }
 }

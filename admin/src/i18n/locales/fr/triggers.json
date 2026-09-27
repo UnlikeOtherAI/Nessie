@@ -28,7 +28,9 @@
     "empty": "Aucun déclencheur pour le moment. Créez-en un pour réveiller automatiquement un agent ou un flux.",
     "noMatches": "Aucun déclencheur ne correspond aux filtres actuels.",
     "noTriggers": "Aucun déclencheur",
-    "range": "{{start}}–{{end}} sur {{total}}"
+    "range": "{{start}}–{{end}} sur {{total}}",
+    "screenTitle": "Planifications et déclencheurs",
+    "screenEyebrow": "Agents"
   },
   "detail": {
     "takeOverOwner": "Cette planification appartient à une autre personne. Reprenez-la explicitement pour l’exécuter en votre nom.",
@@ -58,7 +60,8 @@
     "takeOver": "Reprendre et réautoriser",
     "fired": "Déclencheur activé : l’exécution apparaît ci-dessous dans les livraisons récentes.",
     "deleteWarning": "La suppression est définitive. Un déclencheur avec un historique de livraisons ne peut pas être supprimé ; mettez-le en pause.",
-    "deleteTitle": "Supprimer ce déclencheur ?"
+    "deleteTitle": "Supprimer ce déclencheur ?",
+    "backToAutomations": "Retour aux automatisations"
   },
   "relative": {
     "soon": "dans moins de 1 min",

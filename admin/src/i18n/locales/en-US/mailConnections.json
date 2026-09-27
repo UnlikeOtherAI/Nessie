@@ -185,7 +185,9 @@
     "deliveryComplained": "The recipient reported this message as spam.",
     "deliveryUnknown": "Delivery is unconfirmed — it may or may not have been sent. It was not retried.",
     "remoteImagesBlocked": "Remote images are blocked so the sender cannot tell you opened this.",
-    "loadImages": "Load images"
+    "loadImages": "Load images",
+    "checkMailboxSettings": "Check mailbox settings",
+    "openMail": "Open mail"
   },
   "compose": {
     "conversation": "Conversation",

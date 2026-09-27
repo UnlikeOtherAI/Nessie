@@ -87,7 +87,7 @@ export const TriggerDetailPage = () => {
     // states of this screen, and a phone with no header has no Back at all.
     return (
       <div className="flex h-full min-h-0 flex-col">
-        <ScreenHeader backLabel="Back to Automations" onBack={backToList} title="Trigger" />
+        <ScreenHeader backLabel={t('detail.backToAutomations')} onBack={backToList} title={t('detail.trigger')} />
         <QueryState
           className="flex flex-1 items-center justify-center"
           emptyLabel={t('detail.notFound')}
@@ -223,13 +223,13 @@ export const TriggerDetailPage = () => {
     <div className="flex h-full min-h-0 flex-col">
       <ScreenHeader
         actions={actions}
-        backLabel="Back to Automations"
-        eyebrow="Triggers"
+        backLabel={t('detail.backToAutomations')}
+        eyebrow={t('list.title')}
         onBack={backToList}
         subtitle={
           <div className="flex flex-wrap items-center gap-2">
             <Pill height="control" tone={getTriggerTone(trigger.status)} uppercase={false}>
-              {statusLabels[trigger.status]}
+              {t(trigger.status === 'needs_reauthorization' ? 'status.needsReauthorization' : `status.${trigger.status}`)}
             </Pill>
             <p className="text-sm text-[color:var(--tx3)]">{getTriggerTypeLabel(trigger)}</p>
           </div>

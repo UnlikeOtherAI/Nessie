@@ -25,7 +25,9 @@
     "noTools": "Nessuno strumento",
     "emptyRegistry": "In questa distribuzione non è ancora registrato alcuno strumento.",
     "noMatches": "Nessuno strumento corrisponde ai filtri attuali.",
-    "range": "{{start}}–{{end}} di {{count}}"
+    "range": "{{start}}–{{end}} di {{count}}",
+    "registryTitle": "Registro degli strumenti",
+    "advanced": "Avanzate"
   },
   "detail": {
     "back": "Torna agli strumenti",

@@ -85,7 +85,9 @@
     "openNow_few": "{{count}} právě otevřené",
     "openNow_many": "{{count}} právě otevřené",
     "minutesUsed": "Použito {{count}} minut prohlížeče",
-    "openNow": "{{count}} právě otevřených"
+    "openNow": "{{count}} právě otevřených",
+    "ownerOnly": "Tento účet může připojit, vyměnit nebo odpojit pouze vlastník organizace.",
+    "accountsLoadFailed": "Uložené účty prohlížeče se nepodařilo zkontrolovat. Před opětovným připojením to zkuste znovu."
   },
   "connection": {
     "apiKey": "Klíč API",

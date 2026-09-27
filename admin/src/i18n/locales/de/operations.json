@@ -221,5 +221,16 @@
       "admin": "Verwalten",
       "approve": "Genehmigen"
     }
+  },
+  "rootPages": {
+    "advanced": "Erweitert",
+    "organisation": "Organisation",
+    "usageTitle": "Nutzung und Limits",
+    "usageExplanation": "Diese Angaben zu Tokens, Verbindungen, Dateien, Budgets und Modellpreisen helfen Inhabern, Nessie zu betreiben. Sie sind weder Kundenguthaben noch Preisliste oder Rechnung. Kundensalden, Abrechnungen, Abos und Gebühren stellt Ihr Anmeldeanbieter unter „Guthaben und Abrechnung“ bereit.",
+    "accessRulesTitle": "Zugriffsregeln",
+    "noAccessRules": "Es sind keine Zugriffsregeln eingerichtet.",
+    "accessRulesLoadFailed": "Zugriffsregeln konnten nicht geladen werden.",
+    "accessRulesLoading": "Zugriffsregeln werden geladen…",
+    "deleteAccessRuleTitle": "Diese Zugriffsregel löschen?"
   }
 }

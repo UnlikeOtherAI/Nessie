@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   useMarkNewsRead,
   useNews,
@@ -9,6 +10,7 @@ import { useAuthedObjectUrlFromPath } from '../../../lib/uploads'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 
 const NewsArticleItem = ({ article }: { article: NewsArticle }) => {
+  const { t, i18n } = useTranslation('announcements')
   const { token } = useAuthSession()
   const [playing, setPlaying] = useState(false)
   const imagePath = article.imageUrl?.startsWith('/api/news/')
@@ -21,7 +23,7 @@ const NewsArticleItem = ({ article }: { article: NewsArticle }) => {
     <li className="py-6 first:pt-2">
       <article>
         <time className="text-xs text-[color:var(--tx3)]" dateTime={article.publishedAt ?? undefined}>
-          {article.publishedAt ? new Date(article.publishedAt).toLocaleDateString() : ''}
+          {article.publishedAt ? new Date(article.publishedAt).toLocaleDateString(i18n.resolvedLanguage ?? 'en-GB') : ''}
         </time>
         <h2 className="mt-1 text-xl font-semibold text-[color:var(--tx)]">{article.title}</h2>
         {article.youtubeId && playing ? (
@@ -37,7 +39,7 @@ const NewsArticleItem = ({ article }: { article: NewsArticle }) => {
           </div>
         ) : article.youtubeId && poster ? (
           <button
-            aria-label={`Play ${article.title}`}
+            aria-label={t('playArticle', { title: article.title })}
             className="news-media relative mt-4 block w-full overflow-hidden rounded-lg"
             onClick={() => setPlaying(true)}
             type="button"
@@ -46,7 +48,7 @@ const NewsArticleItem = ({ article }: { article: NewsArticle }) => {
             <span aria-hidden="true" className="news-play-button">▶</span>
           </button>
         ) : poster ? (
-          <img alt={`${article.title} image`} className="mt-4 aspect-video w-full rounded-lg object-cover"
+          <img alt={t('imageAlt', { title: article.title })} className="mt-4 aspect-video w-full rounded-lg object-cover"
             loading="lazy" src={poster} />
         ) : null}
         {article.body && (
@@ -60,6 +62,7 @@ const NewsArticleItem = ({ article }: { article: NewsArticle }) => {
 }
 
 export const NewsContent = () => {
+  const { t } = useTranslation('announcements')
   const news = useNews()
   const { mutate: markRead } = useMarkNewsRead()
   const mute = useSetNewsMuted()
@@ -73,18 +76,18 @@ export const NewsContent = () => {
   useEffect(() => {
     if (news.isSuccess) {
       markRead(latestVersion, {
-        onError: () => setError('Could not mark News as read. Please reopen it to try again.'),
+        onError: () => setError(t('markReadFailed')),
       })
     }
-  }, [latestVersion, markRead, news.isSuccess])
+  }, [latestVersion, markRead, news.isSuccess, t])
 
-  if (news.isPending) return <p className="py-8 text-center text-[color:var(--tx3)]">Loading news…</p>
-  if (news.isError) return <p className="py-8 text-center text-[color:var(--tx3)]">News could not be loaded.</p>
+  if (news.isPending) return <p className="py-8 text-center text-[color:var(--tx3)]">{t('newsLoading')}</p>
+  if (news.isError) return <p className="py-8 text-center text-[color:var(--tx3)]">{t('newsLoadFailed')}</p>
 
   return (
     <div className="mx-auto w-full max-w-2xl px-[var(--page-gutter)] py-5">
       <div className="mb-4 flex items-center justify-between gap-4 border-b border-[color:var(--sep)] pb-4">
-        <span className="text-sm text-[color:var(--tx2)]">Updates for everyone using Nessie</span>
+        <span className="text-sm text-[color:var(--tx2)]">{t('newsSubtitle')}</span>
         <label className="flex shrink-0 items-center gap-2 text-sm text-[color:var(--tx)]">
           <input
             checked={pendingMute ?? news.data.notificationsMuted}
@@ -94,18 +97,18 @@ export const NewsContent = () => {
               setError(null)
               setPendingMute(next)
               mute.mutate(next, {
-                onError: () => setError('Could not save the notification setting. Please try again.'),
+                onError: () => setError(t('muteSaveFailed')),
                 onSettled: () => setPendingMute(null),
               })
             }}
             type="checkbox"
           />
-          Mute notifications
+          {t('muteNotifications')}
         </label>
       </div>
       {error && <p className="mb-4 text-sm text-[color:var(--danger)]" role="alert">{error}</p>}
       {news.data.articles.length === 0 ? (
-        <p className="py-12 text-center text-[color:var(--tx3)]">No news yet.</p>
+        <p className="py-12 text-center text-[color:var(--tx3)]">{t('noNews')}</p>
       ) : (
         <ol className="divide-y divide-[color:var(--sep)]">
           {news.data.articles.map((article) => <NewsArticleItem article={article} key={article.id} />)}

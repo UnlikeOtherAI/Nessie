@@ -54,7 +54,7 @@ export const ToolDetailPage = () => {
     // states of this screen, and a phone with no header has no Back at all.
     return (
       <div className="flex h-full min-h-0 flex-col">
-        <ScreenHeader backLabel="Back to Tool registry" onBack={backToList} title="Tool" />
+        <ScreenHeader backLabel={t('detail.back')} onBack={backToList} title={t('detail.title')} />
         <OwnerGate>
           <QueryState
             className="flex flex-1 items-center justify-center"
@@ -74,8 +74,8 @@ export const ToolDetailPage = () => {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <ScreenHeader
-        backLabel="Back to Tool registry"
-        eyebrow="Tool registry"
+        backLabel={t('detail.back')}
+        eyebrow={t('page.registryTitle')}
         onBack={backToList}
         subtitle={
           <div className="flex flex-wrap items-center gap-2">

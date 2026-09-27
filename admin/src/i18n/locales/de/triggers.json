@@ -28,7 +28,9 @@
     "empty": "Noch keine Auslöser. Erstellen Sie einen, um einen Agenten oder Workflow automatisch zu starten.",
     "noMatches": "Keine Auslöser entsprechen den aktuellen Filtern.",
     "noTriggers": "Keine Auslöser",
-    "range": "{{start}}–{{end}} von {{total}}"
+    "range": "{{start}}–{{end}} von {{total}}",
+    "screenTitle": "Zeitpläne und Auslöser",
+    "screenEyebrow": "Agenten"
   },
   "detail": {
     "takeOverOwner": "Dieser Zeitplan gehört einer anderen Person. Übernehmen Sie ihn ausdrücklich, um ihn als Sie selbst auszuführen.",
@@ -58,7 +60,8 @@
     "takeOver": "Übernehmen und erneut autorisieren",
     "fired": "Auslöser gestartet — der Lauf erscheint unten unter den letzten Zustellungen.",
     "deleteWarning": "Das Löschen eines Auslösers kann nicht rückgängig gemacht werden. Ein Auslöser mit Zustellhistorie kann nicht gelöscht werden; pausieren Sie ihn stattdessen.",
-    "deleteTitle": "Diesen Auslöser löschen?"
+    "deleteTitle": "Diesen Auslöser löschen?",
+    "backToAutomations": "Zurück zu Automatisierungen"
   },
   "relative": {
     "soon": "in weniger als 1 Min.",

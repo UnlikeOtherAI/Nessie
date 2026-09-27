@@ -85,7 +85,9 @@
     "openNow_few": "{{count}} open now",
     "openNow_many": "{{count}} open now",
     "minutesUsed": "{{count}} browser minutes used",
-    "openNow": "{{count}} open now"
+    "openNow": "{{count}} open now",
+    "ownerOnly": "Only the organisation owner can connect, replace or disconnect this account.",
+    "accountsLoadFailed": "Could not check saved browser accounts. Try again before reconnecting."
   },
   "connection": {
     "apiKey": "API key",

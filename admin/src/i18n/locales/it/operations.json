@@ -221,5 +221,16 @@
       "admin": "Amministra",
       "approve": "Approva"
     }
+  },
+  "rootPages": {
+    "advanced": "Avanzate",
+    "organisation": "Organizzazione",
+    "usageTitle": "Utilizzo e limiti",
+    "usageExplanation": "Questi dati su token, connettori, file, budget e prezzi dei modelli aiutano i proprietari a gestire Nessie. Non sono crediti dei clienti, un tariffario o una fattura. Saldi, estratti, abbonamenti e addebiti dei clienti sono forniti dal provider di accesso nella sezione Crediti e fatturazione.",
+    "accessRulesTitle": "Regole di accesso",
+    "noAccessRules": "Non è configurata alcuna regola di accesso.",
+    "accessRulesLoadFailed": "Impossibile caricare le regole di accesso.",
+    "accessRulesLoading": "Caricamento delle regole di accesso…",
+    "deleteAccessRuleTitle": "Eliminare questa regola di accesso?"
   }
 }
