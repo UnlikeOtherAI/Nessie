@@ -185,3 +185,26 @@ Numbered as the task list.
   picker" is now the model picker on an agent's Settings tab and in New
   agent's Configure mode).
 - Item 6's per-organisation lock and the locked-apps read.
+
+## Closing follow-up: code loose ends
+
+Branch `feat/admin-overhaul-followup-code`, after phases 2 to 6 landed.
+
+- **Overview** counts `listCompanyAccounts` (every team's and the
+  organisation's accounts, beside `listAccounts`) by status word: one
+  `accounts_need_attention` item per scope, so a team's cloud browser counts.
+- **`DataTable`** sizes a fixed table's Open column (4rem); `AccountsList`
+  drops its breakpoint width.
+- **Knowledge sharing** lists the team on a sign-in-provider session:
+  `useTeamMembers` reads the route's `{ items, permissions }`; the unused
+  `TeamMembersResponse` and `TeamInvitationsResponse` are gone, and the
+  access readout's Open project members opens Settings › People.
+- **Security** on a phone: Export and Verify integrity are compact.
+- **Removed** `ExecutorAgentsPanel`, its dialog, hooks, suite and flags.
+- **Suites:** tabbar-full, browser-cloud, agent-documents-disclosure,
+  connected-mail (Windows start, News) and `phone-gesture-*` (the bar's Back
+  once published).
+- **Left:** the header overflow engine budgets a fixed 152px lane against the
+  whole header width, so other phone headers still squeeze their title
+  (Connected accounts, "Connecte…" at 390px); no browser suite presses an
+  executor review card again after its review closes.
