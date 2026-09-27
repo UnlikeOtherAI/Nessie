@@ -11,6 +11,7 @@ import { ConfirmDialog } from '../../../shared/ConfirmDialog'
 import { ContextMenu } from '../../../overlays/ContextMenu'
 import { useContextMenu } from '../../../overlays/useContextMenu'
 import { knowledgeKeys } from '../../../../facades/knowledge/keys'
+import { projectSettingsPath } from '../../../../navigation/project-sections'
 import { useKnowledge } from '../KnowledgeProvider'
 import { useOpenDocument } from '../useOpenDocument'
 import { AccessReadoutDialog } from './AccessReadoutDialog'
@@ -490,7 +491,8 @@ export const useFinderMenus = ({
             if (agentId) void navigate(`/admin/agents/${agentId}`)
           }}
           onOpenProjectMembers={() => {
-            if (space?.projectId) void navigate(`/projects/${space.projectId}?tab=members`)
+            // The project's people are Settings › People.
+            if (space?.projectId) void navigate(projectSettingsPath(space.projectId, 'people'))
           }}
           onRemoveShare={dialog.pageId && me?.user.id
             ? () => {
