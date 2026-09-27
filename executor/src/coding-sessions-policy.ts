@@ -13,6 +13,7 @@ import {
   codingSessionsConfigDigest,
   loadCodingSessionsConfig,
   normalizeCodingSessionsConfig,
+  offeredCodingAgents,
   type CodingSessionsConfig,
 } from './coding-session/config.js'
 import { resolveExecutorEntry } from './coding-session/host-spawn.js'
@@ -75,10 +76,15 @@ const codexStance = (args: readonly string[]): string => {
   return sandbox && /^[a-z][a-z-]{0,40}$/u.test(sandbox) ? `sandbox:${sandbox}` : 'default'
 }
 
+/**
+ * A terminal is always offered, with the host user's authority: it starts the
+ * program an agent names when this computer's command rules permit it, which
+ * `terminalCommands` states. Those rules stay on the machine.
+ */
 export const codingSessionsFacts = (
   config: CodingSessionsConfig, configDigest: string,
 ): ExecutorCodingSessionsFacts => {
-  const agents = (['claude', 'codex', 'terminal'] as const).filter((agent) => config.agents[agent] !== undefined)
+  const agents = offeredCodingAgents(config)
   return ExecutorCodingSessionsFactsSchema.parse({
     serverName: EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME,
     existingSessions: true,
@@ -99,6 +105,7 @@ export const codingSessionsFacts = (
     mergeCommands: claudeMergeCommands(config.agents.claude),
     // Standing machine access needs its author's "run any command" tick for `any`.
     unaskedCommands: claudeUnaskedCommands(config.agents.claude),
+    terminalCommands: 'commandRules',
   })
 }
 

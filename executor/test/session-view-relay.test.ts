@@ -50,7 +50,7 @@ test('terminal relay signs HTTP exchanges, uploads only demanded screens and dro
       },
     })
     const config = normalizeCodingSessionsConfig({
-      codingSessions: { roots: [{ name: 'work', path: process.cwd() }], agents: { terminal: { command: ['shell'] } } },
+      codingSessions: { roots: [{ name: 'work', path: process.cwd() }], agents: {} },
     })
     const state = {
       apiBaseUrl: `http://127.0.0.1:${address.port}`, executorId, connectionEpoch: '1',

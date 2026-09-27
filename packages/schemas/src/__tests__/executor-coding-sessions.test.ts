@@ -77,6 +77,19 @@ test('the turn budget per agent and the live-session quota are signed facts; an 
   assert.deepEqual(ExecutorCodingSessionsFactsSchema.parse(merging).mergeCommands, ['git push', 'gh pr create'])
 })
 
+test('a terminal that starts the named command says so, and only when a terminal is offered', () => {
+  const terminal = {
+    ...facts, existingSessions: true, agents: ['terminal'], permissionMode: { terminal: 'hostUser' }, rootNames: [],
+    terminalCommands: 'commandRules',
+  }
+  assert.equal(ExecutorCodingSessionsFactsSchema.parse(terminal).terminalCommands, 'commandRules')
+  assert.equal(ExecutorCodingSessionsFactsSchema.safeParse({ ...facts, terminalCommands: 'commandRules' }).success, false)
+  assert.equal(ExecutorCodingSessionsFactsSchema.safeParse({ ...terminal, terminalCommands: 'anything' }).success, false)
+  const older = { ...terminal, agents: ['claude', 'terminal'], permissionMode: { claude: 'default', terminal: 'hostUser' } }
+  delete (older as { terminalCommands?: string }).terminalCommands
+  assert.equal(ExecutorCodingSessionsFactsSchema.parse(older).terminalCommands, undefined, 'an older daemon states nothing')
+})
+
 test('the mcp.call payload stamps an owner beside runId, outside the model\'s arguments', () => {
   const args = { server: 'coding-sessions', tool: 'session_list', arguments: {} }
   assert.equal(ExecutorMcpCallPayloadSchema.safeParse({ args, runId }).success, true)

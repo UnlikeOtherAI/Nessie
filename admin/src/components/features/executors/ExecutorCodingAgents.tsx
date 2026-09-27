@@ -40,11 +40,15 @@ const CODEX_MODE_LABEL: Record<string, string> = {
   fullAuto: 'full auto',
 }
 
-const modeLabel = (agent: 'claude' | 'codex' | 'terminal', mode: string): string => {
-  if (agent === 'terminal') return 'interactive tmux session, full host user authority'
+const modeLabel = (agent: 'claude' | 'codex', mode: string): string => {
   if (agent === 'codex' && mode.startsWith('sandbox:')) return `sandbox ${mode.slice('sandbox:'.length)}`
   return (agent === 'claude' ? CLAUDE_MODE_LABEL : CODEX_MODE_LABEL)[mode] ?? mode
 }
+
+// An older executor's terminal ran one program configured on the computer.
+const terminalTerms = (facts: ExecutorCodingSessionsFacts): string => facts.terminalCommands === 'commandRules'
+  ? 'any program this computer’s command rules permit, in any folder, with full host user authority'
+  : 'one program configured on the computer, with full host user authority'
 
 const listed = (names: readonly string[]): string => names.length <= 1
   ? names.join('')
@@ -68,15 +72,20 @@ const budgetTerm = (budget: number | null | undefined): string | undefined => bu
   : budget === null ? 'no spending limit per turn' : `at most ${dollars(budget)} a turn`
 
 export const describeExecutorCodingAgents = (facts: ExecutorCodingSessionsFacts): string => {
-  const agents = facts.agents.map((agent) => {
+  const agents = facts.agents.flatMap((agent) => {
+    if (agent === 'terminal') return []
     const terms = [modeLabel(agent, facts.permissionMode[agent] ?? 'default')]
     // `allowedToolCount` counts Claude Code's `allowedTools`; Codex has none.
     if (agent === 'claude') terms.push(commandCount(facts.allowedToolCount))
     const budget = budgetTerm(facts.maxBudgetUsd?.[agent])
     if (budget) terms.push(budget)
-    return `${EXECUTOR_CODING_AGENT_LABELS[agent]} (${terms.join(', ')})`
+    return [`${EXECUTOR_CODING_AGENT_LABELS[agent]} (${terms.join(', ')})`]
   })
-  return `${listed(agents)} in ${listed(facts.rootNames)}`
+  // A terminal is not confined to the roots, so it is stated on its own.
+  return [
+    ...(agents.length ? [`${listed(agents)} in ${listed(facts.rootNames)}`] : []),
+    ...(facts.agents.includes('terminal') ? [`${EXECUTOR_CODING_AGENT_LABELS.terminal} (${terminalTerms(facts)})`] : []),
+  ].join('; ')
 }
 
 /** The live-session quota in words, or nothing for a machine too old to state it. */

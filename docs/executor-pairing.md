@@ -98,7 +98,7 @@ between OS accounts or between the Windows user and service supervisors.
 Folder and command rules are changed only on the computer. Both standalone
 apps share one console, and `nessie-executor login` / `teams` provide the CLI
 flow. See [local executor controls](executor-local-controls.md) for per-team
-rules, interactive programs and launch-at-login.
+rules, the interactive terminals they govern, and launch-at-login.
 
 ## Replacing a connection
 

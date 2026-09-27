@@ -429,7 +429,8 @@ test('a machine with no interactive terminal is still told as coding tools', asy
 
 test('a terminal-only executor is reachable through its actual descriptors on launch and follow-up', async () => {
   const machine = descriptor(['coding-sessions'], {
-    ...codingFacts, agents: ['terminal'], permissionMode: { terminal: 'hostUser' },
+    ...codingFacts, agents: ['terminal'], permissionMode: { terminal: 'hostUser' }, rootNames: [],
+    existingSessions: true, terminalCommands: 'commandRules',
   })
   const tools = new Set(codingSessionDescriptors(machine.codingSessions!).map((tool) => tool.toolName))
   assert.ok(tools.has('terminal_session_start'))
@@ -441,6 +442,7 @@ test('a terminal-only executor is reachable through its actual descriptors on la
     assert.ok(facts?.kind === 'bound' && facts.codingSessions?.terminal)
     const prompt = buildExecutorReachBlock(facts) ?? ''
     assert.match(prompt, /terminal_session_start/)
+    assert.match(prompt, /command rules allow/)
     assert.match(prompt, /coding_session_close/)
     assert.doesNotMatch(prompt, /no machine tools|offline|coding agent on|never write the code yourself/)
   }

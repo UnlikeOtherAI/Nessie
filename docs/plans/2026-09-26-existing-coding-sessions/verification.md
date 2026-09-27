@@ -77,10 +77,12 @@ unverified and are reported that way in the capability response.
 
 ## Installation regression checks
 
-Upgrading an existing terminal or Codex pairing must preserve its managed
-configuration and digest while enabling native session access. Runtime defaults
-are converted back to provider-specific input before the upgrade is persisted;
-Claude-only tool arrays must never enter terminal or Codex configuration files.
+Upgrading an existing Codex pairing must preserve its managed configuration and
+digest while enabling native session access and built-in terminal sessions.
+Runtime defaults are converted back to provider-specific input before the
+upgrade is persisted; Claude-only tool arrays must never enter Codex
+configuration files. An older configured terminal program is the one entry the
+upgrade removes ([terminal sessions](../../executor-protocol/terminal-sessions.md#what-a-terminal-may-start)).
 The executor policy test exercises the saved-state upgrade and its idempotence.
 
 On macOS, the console document uses an absolute file URL for both the WebKit
