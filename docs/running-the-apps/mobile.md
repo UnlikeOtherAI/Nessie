@@ -512,10 +512,12 @@ included. Crashlytics remains responsible for native mobile crashes.
   Android app. Keep its `GoogleService-Info.plist` at
   `mobile/GoogleService-Info.plist` for local builds; it is ignored by Git.
 - Create an EAS **file** environment variable named
-  `NESSIE_IOS_GOOGLE_SERVICES_PLIST` for the production iOS build environment,
-  containing that plist. `mobile/app.config.js` uses the EAS file path remotely
-  and the ignored local file otherwise. The Android build uses its existing
-  ignored `google-services.json` file.
+  `NESSIE_IOS_GOOGLE_SERVICES_PLIST` in the Nessie EAS project's `production`
+  and `preview` environments, containing that plist. The `production` and
+  `device` build profiles select those environments explicitly in `eas.json`.
+  `mobile/app.config.js` uses the EAS file path remotely and the ignored local
+  file otherwise. The Android build uses its existing ignored
+  `google-services.json` file.
 - Build a release, cause one test crash on a disposable installation, relaunch
   it, and confirm that the matching app and version appear in Firebase
   Crashlytics. A dev client may suppress native crash reporting. Confirm the
