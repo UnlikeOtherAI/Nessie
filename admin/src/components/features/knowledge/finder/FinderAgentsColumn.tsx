@@ -55,7 +55,7 @@ export const FinderAgentsColumn = ({
               const destination = `/knowledge-base/agents/${encodeURIComponent(agentId)}`
               return (
                 <FinderRow
-                  ariaLabel={`${agentDocumentsSpaceDisplayName(space.name)} documents`}
+                  ariaLabel={t('agentDocumentsLabel', { name: agentDocumentsSpaceDisplayName(space.name) })}
                   chevron
                   columnActive={columnActive}
                   id={agentId}

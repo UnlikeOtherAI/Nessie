@@ -125,5 +125,17 @@
   "close": "Schließen",
   "clearFiltersAction": "Filter löschen",
   "clearFilterAction": "Filter löschen",
-  "replace": "Ersetzen"
+  "replace": "Ersetzen",
+  "importingProgress": "Wird importiert … {{progressPct}} %",
+  "dropOrChooseSpreadsheet": "Ziehe eine Tabelle hierher oder tippe, um eine auszuwählen",
+  "stillReadingFile": "Datei wird noch gelesen …",
+  "openSpreadsheet": "Tabelle öffnen",
+  "replaceResultSuccess": "{{replaced}} ersetzt.",
+  "replaceResultWithRefusals": "{{replaced}} ersetzt; {{refused}} abgelehnt — {{details}}.",
+  "clearFilter": "Filter löschen",
+  "replaceAll": "Alle ersetzen",
+  "engineStartError": "Tabellenmodul konnte nicht gestartet werden: {{error}}",
+  "loadingGrid": "Raster wird geladen …",
+  "rowStructureChanged_one": "Die Zeilenstruktur wurde von {{actor}} geändert; {{count}} Änderung konnte nicht erneut angewendet werden{{where}}",
+  "rowStructureChanged_other": "Die Zeilenstruktur wurde von {{actor}} geändert; {{count}} Änderungen konnten nicht erneut angewendet werden{{where}}"
 }

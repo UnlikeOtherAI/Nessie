@@ -184,5 +184,11 @@
   "ok": "OK",
   "versionNumber": "Version {{number}}",
   "archiveFileCount": "Fichiers dans l’archive : {{count}}",
-  "productViewForProduct": "La vue {{label}} de {{product}} apparaîtra ici."
+  "productViewForProduct": "La vue {{label}} de {{product}} apparaîtra ici.",
+  "openingSpreadsheet": "Ouverture de {{title}}…",
+  "downloadAttachmentNamed": "Télécharger {{filename}}",
+  "deleteAttachmentNamed": "Supprimer {{filename}}",
+  "viewAttachmentNamed": "Afficher {{filename}}",
+  "previewAttachmentNamed": "Aperçu de {{filename}}",
+  "attachmentDeleteBody": "« {{filename}} » sera supprimé de cette page."
 }

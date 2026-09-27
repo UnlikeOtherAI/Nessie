@@ -122,7 +122,7 @@ export const CreateSpaceDialog = ({
 
         <FormActions>
           <button className="admin-button admin-button-secondary" onClick={handleClose} type="button">
-            Cancel
+            {t('cancel')}
           </button>
           <button
             className="admin-button admin-button-primary"

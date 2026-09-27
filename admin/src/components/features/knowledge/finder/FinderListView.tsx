@@ -131,6 +131,7 @@ export const FinderListView = ({
   selectedIds,
   sort,
 }: FinderListViewProps) => {
+  const { t } = useTranslation('knowledgeFinder')
   const gridRef = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(KIND_MIN)
   // One read for the folder on screen, never one per row.
@@ -231,7 +232,7 @@ export const FinderListView = ({
           // Flush: the columns view's list insets itself so a selected pill
           // stands off the column edge, but here every row has to line up with
           // the sortable header above it, to the pixel.
-          <RowList className="finder-rows-flush" label="Items" role="listbox" variant="finder">
+          <RowList className="finder-rows-flush" label={t('items')} role="listbox" variant="finder">
             {rows.map((page) => {
               const family = familyForRow(page)
               const folder = page.kind === 'folder'

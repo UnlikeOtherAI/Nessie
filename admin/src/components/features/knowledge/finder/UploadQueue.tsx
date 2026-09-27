@@ -147,6 +147,7 @@ export const UploadQueueRows = ({
  * still time to drop something smaller.
  */
 const StorageWarning = ({ queued }: { queued: number }) => {
+  const { t } = useTranslation('knowledgeFinder')
   const { data } = useStorageUsage('organization')
   if (queued === 0 || !data?.limitBytes) return null
   const remaining = Number(data.limitBytes) - Number(data.usedBytes)
@@ -155,7 +156,7 @@ const StorageWarning = ({ queued }: { queued: number }) => {
   if (used < 0.9) return null
   return (
     <span className="shrink-0 text-xs text-[color:var(--danger-text)]">
-      This may exceed your storage — {formatBytes(remaining)} left
+      {t('storageMayExceed', { remaining: formatBytes(remaining) })}
     </span>
   )
 }
