@@ -94,8 +94,10 @@ try {
     // The tab bar is one compact row.
     assert.ok((await page.locator('nav').boundingBox()).height <= 32)
 
+    await page.screenshot({ path: join(output, `${host}-empty.png`), fullPage: true })
     // Adding a team happens in a dialog, with no folder to choose.
     await page.getByRole('button', { name: 'Add team', exact: true }).click()
+    await page.screenshot({ path: join(output, `${host}-add-team.png`), fullPage: true })
     await page.getByRole('dialog').getByRole('button', { name: 'Get pairing code' }).click()
     await page.waitForFunction(() => document.getElementById('pairing-code').textContent === '01234567')
     assert.deepEqual((await lastCall(page, 'executor_pairing_start')).args, { replace: false, apiBaseUrl: 'https://api.nessie.works' })
@@ -104,6 +106,8 @@ try {
     assert.deepEqual((await lastCall(page, 'executor_copy_code')).args, { code: '01234567' })
     await page.screenshot({ path: join(output, `${host}-code.png`), fullPage: true })
     await page.evaluate(() => { window.pairStatus = 'confirmation' })
+    await page.getByRole('button', { name: 'Confirm and connect' }).waitFor()
+    await page.screenshot({ path: join(output, `${host}-confirm.png`), fullPage: true })
     await page.getByRole('button', { name: 'Confirm and connect' }).click()
     await page.waitForSelector('.connection-row')
     assert.equal(await page.locator('#pair-dialog').evaluate((dialog) => dialog.open), false)
