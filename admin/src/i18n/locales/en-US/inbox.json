@@ -6,6 +6,7 @@
     "unreadOnly": "Unread only",
     "unreadOnlyCount": "Unread only ({{count}})",
     "markAllRead": "Mark all read",
+    "markReadFailed": "Could not mark alerts as read. Try again.",
     "noUnread": "No unread alerts",
     "empty": "No alerts yet",
     "loadError": "Alerts could not be loaded.",

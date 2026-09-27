@@ -1,4 +1,22 @@
 {
+    "sendAuthorization": {
+      "saveError": "That did not save. Try again.",
+      "revoke": "Revoke",
+      "judged": "Decides within your note, and asks when unsure",
+      "onRequest": "Sends whenever you ask",
+      "untilRevoked": "Until you revoke it",
+      "untilDate": "Until {{date}}",
+      "noDecisions": "Nothing yet",
+      "sentCount": "Sent: {{count}}",
+      "askedCount": "Asked you: {{count}}",
+      "edit": "Edit",
+      "save": "Save",
+      "cancel": "Cancel",
+      "description": "These agents can act as you when you ask them to, without approving each one. They can never act from an automation or a schedule, and never on something other than what you saw.",
+      "empty": "Nothing yet.",
+      "listLabel": "Standing send permissions",
+      "revokeError": "Could not revoke it."
+    },
   "page": {
     "title": "Connected accounts",
     "eyebrow": "User",
