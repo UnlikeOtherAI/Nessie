@@ -322,5 +322,11 @@
   "statusItems_other": "{{count}} položek",
   "statusShowingMore": "Zobrazeno {{items}}; další položky jsou k dispozici",
   "statusSelected": "Vybráno: {{count}}",
-  "statusMoreFolders": "další složky nejsou zobrazené"
+  "statusMoreFolders": "další složky nejsou zobrazené",
+  "andMoreMembers": "a {{count}} další",
+  "transferSharingEnded_one": "Sdílení s {{count}} osobou skončilo.",
+  "transferSharingEnded_other": "Sdílení s {{count}} lidmi skončilo.",
+  "transferInDestination_one": "Nyní je v umístění {{destination}}.",
+  "transferInDestination_other": "Nyní jsou v umístění {{destination}}.",
+  "memberNamedYou": "{{name}} (vy)"
 }
