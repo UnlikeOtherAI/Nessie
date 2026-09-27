@@ -92,7 +92,17 @@
     "browserDisabledToast": "Browser notifications disabled for this organisation.",
     "browserUpdateFailed": "Failed to update browser notifications.",
     "browserNotifications": "Browser notifications",
-    "toggleBrowser": "Toggle browser notifications"
+    "toggleBrowser": "Toggle browser notifications",
+    "mutedEmpty": "Nothing is muted. To mute a conversation, open its Details and, under Notifications, turn on “Mute this conversation”.",
+    "mutedLabel": "Muted conversations",
+    "unmuting": "Unmuting…",
+    "unmute": "Unmute",
+    "unmuteLabel": "Unmute {{name}}",
+    "unmutedSuccess": "{{name}} is no longer muted.",
+    "unmuteFailed": "{{name}} could not be unmuted.",
+    "budgetPushDescription": "A budget reaching its warning level, or stopping work, this period.",
+    "mutedLoadFailed": "Muted conversations could not be loaded.",
+    "mutedLoading": "Loading muted conversations…"
   },
   "appearance": {
     "title": "Appearance",
@@ -259,7 +269,8 @@
     "agentInstructionsPlaceholder": "Agent instructions",
     "saveStatus": "Save status",
     "deleteConfirmation": "This also removes its schedules and contact rules.",
-    "deleteConfirmationTitle": "Delete “{{label}}”?"
+    "deleteConfirmationTitle": "Delete “{{label}}”?",
+    "deleteSchedulesConfirmation": "This also removes its schedules."
   },
   "team": {
     "settingsSections": "Team settings sections",

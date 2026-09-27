@@ -92,7 +92,17 @@
     "browserDisabledToast": "Notificaciones del navegador desactivadas para esta organización.",
     "browserUpdateFailed": "No se pudieron actualizar las notificaciones del navegador.",
     "browserNotifications": "Notificaciones del navegador",
-    "toggleBrowser": "Alternar notificaciones del navegador"
+    "toggleBrowser": "Alternar notificaciones del navegador",
+    "mutedEmpty": "No hay conversaciones silenciadas. Para silenciar una, abre sus detalles y activa «Silenciar esta conversación» en Notificaciones.",
+    "mutedLabel": "Conversaciones silenciadas",
+    "unmuting": "Quitando silencio…",
+    "unmute": "Quitar silencio",
+    "unmuteLabel": "Quitar el silencio de {{name}}",
+    "unmutedSuccess": "{{name}} ya no está silenciada.",
+    "unmuteFailed": "No se pudo quitar el silencio de {{name}}.",
+    "budgetPushDescription": "Un presupuesto alcanza el nivel de aviso o detiene el trabajo durante este período.",
+    "mutedLoadFailed": "No se pudieron cargar las conversaciones silenciadas.",
+    "mutedLoading": "Cargando conversaciones silenciadas…"
   },
   "appearance": {
     "title": "Apariencia",
@@ -259,7 +269,8 @@
     "agentInstructionsPlaceholder": "Instrucciones del agente",
     "saveStatus": "Guardar estado",
     "deleteConfirmation": "Esto también elimina sus horarios y reglas de contacto.",
-    "deleteConfirmationTitle": "¿Eliminar “{{label}}”?"
+    "deleteConfirmationTitle": "¿Eliminar “{{label}}”?",
+    "deleteSchedulesConfirmation": "También se eliminarán sus horarios."
   },
   "team": {
     "settingsSections": "Secciones de configuración del equipo",

@@ -92,7 +92,17 @@
     "browserDisabledToast": "Notifications du navigateur désactivées pour cette organisation.",
     "browserUpdateFailed": "Impossible de mettre à jour les notifications du navigateur.",
     "browserNotifications": "Notifications du navigateur",
-    "toggleBrowser": "Activer ou désactiver les notifications du navigateur"
+    "toggleBrowser": "Activer ou désactiver les notifications du navigateur",
+    "mutedEmpty": "Aucune conversation n’est masquée. Pour en masquer une, ouvrez ses détails puis activez « Masquer cette conversation » dans Notifications.",
+    "mutedLabel": "Conversations masquées",
+    "unmuting": "Affichage en cours…",
+    "unmute": "Afficher",
+    "unmuteLabel": "Afficher {{name}}",
+    "unmutedSuccess": "{{name}} n’est plus masquée.",
+    "unmuteFailed": "Impossible d’afficher {{name}}.",
+    "budgetPushDescription": "Un budget atteint son seuil d’alerte ou arrête le travail pendant cette période.",
+    "mutedLoadFailed": "Impossible de charger les conversations masquées.",
+    "mutedLoading": "Chargement des conversations masquées…"
   },
   "appearance": {
     "title": "Apparence",
@@ -259,7 +269,8 @@
     "agentInstructionsPlaceholder": "Instructions de l’agent",
     "saveStatus": "Enregistrer le statut",
     "deleteConfirmation": "Cela supprime également ses plannings et règles de contact.",
-    "deleteConfirmationTitle": "Supprimer « {{label}} » ?"
+    "deleteConfirmationTitle": "Supprimer « {{label}} » ?",
+    "deleteSchedulesConfirmation": "Ses horaires seront également supprimés."
   },
   "team": {
     "settingsSections": "Sections des paramètres de l’équipe",

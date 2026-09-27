@@ -49,6 +49,8 @@
     "yourSettings": "Le tue impostazioni",
     "sendFeedback": "Invia feedback",
     "signOut": "Esci",
-    "unreadNewsArticles": "{{count}} novità non lette"
+    "unreadNewsArticles": "{{count}} novità non lette",
+    "alerts": "Avvisi",
+    "unreadAlerts": "{{count}} avvisi non letti"
   }
 }

@@ -1,5 +1,6 @@
 import type { AccountAgentGrant, AccountAgentGrants, AgentAccountGrant } from '@nessie/schemas'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
 import {
@@ -31,24 +32,25 @@ import { accountPagePath } from './account-presentation'
 
 type AllowAgentsProps = { accountId: string } | { agentId: string }
 
-const toolsLine = (label: string | null, state: 'on' | 'off' | null): string | null =>
-  label && state ? `${label} ${state === 'on' ? 'on' : 'off'}` : null
+const toolsLine = (label: string | null, state: 'on' | 'off' | null, t: (key: string) => string): string | null =>
+  label && state ? `${label} ${state === 'on' ? t('common.enabled') : t('common.disabled')}` : null
 
 /** The row's own words where the account has no switch, by the account's rule. */
-const ruleState = (grants: AccountAgentGrants, agent: AccountAgentGrant): string | null => {
+const ruleState = (grants: AccountAgentGrants, agent: AccountAgentGrant, t: (key: string) => string): string | null => {
   switch (grants.rule) {
     case 'owned_agents':
-      return agent.allowed ? 'Runs on this' : 'Runs on another model'
+      return agent.allowed ? t('accountsPresentation.ruleRunsThis') : t('accountsPresentation.ruleOtherModel')
     case 'browser_grant':
-      return agent.allowed ? 'Has the cloud browser' : 'No cloud browser'
+      return agent.allowed ? t('accountsPresentation.ruleHasBrowser') : t('accountsPresentation.ruleNoBrowser')
     case 'requester':
-      return agent.allowed === false ? 'Turned off for this' : null
+      return agent.allowed === false ? t('accountsPresentation.ruleOff') : null
     default:
       return null
   }
 }
 
 const AccountSide = ({ accountId }: { accountId: string }) => {
+  const { t } = useTranslation(['settingsConnections', 'settings'])
   const grants = useAccountAgentGrants(accountId)
   const write = useSetAccountAgentAccess()
   const [error, setError] = useState<string | null>(null)
@@ -57,12 +59,12 @@ const AccountSide = ({ accountId }: { accountId: string }) => {
     setError(null)
     write.mutate(
       { accountId, agentId: agent.agentId, allowed },
-      { onError: (cause) => setError(cause instanceof Error ? cause.message : 'That did not save. Try again.') },
+      { onError: (cause) => setError(cause instanceof Error ? cause.message : t('common.retry')) },
     )
   }
 
   return (
-    <QueryState errorLabel="Could not load the agents." loadingLabel="Loading agents…" query={grants}>
+    <QueryState errorLabel={t('accountsPresentation.couldNotLoadAgents')} loadingLabel={t('accountsPresentation.loadingAgents')} query={grants}>
       {() => {
         const data = grants.data
         if (!data) return null
@@ -71,7 +73,7 @@ const AccountSide = ({ accountId }: { accountId: string }) => {
           <div className="grid gap-3" data-testid="allow-agents">
             <p className="max-w-3xl text-sm text-[color:var(--tx2)]">
               {switchable
-                ? 'Only the agents switched on here may use it.'
+                ? t('accountsPresentation.switchRule')
                 : data.manageReason}
             </p>
             {switchable && !data.canManage && data.manageReason ? (
@@ -79,13 +81,13 @@ const AccountSide = ({ accountId }: { accountId: string }) => {
             ) : null}
             {data.agents.length === 0 ? (
               data.rule === 'not_used' ? null : (
-                <EmptyState title="No agents yet">There are no agents to give access to yet.</EmptyState>
+              <EmptyState title={t('accountsPresentation.noAgents')}>{t('accountsPresentation.noAgentsBody')}</EmptyState>
               )
             ) : (
-              <RowList label="Agents with access">
+              <RowList label={t('accountsPresentation.agentAccessList')}>
                 {data.agents.map((agent) => {
-                  const tools = toolsLine(data.toolsLabel, agent.tools)
-                  const state = ruleState(data, agent)
+                  const tools = toolsLine(data.toolsLabel, agent.tools, (key) => t(key))
+                  const state = ruleState(data, agent, (key) => t(key))
                   return (
                     <Row
                       key={agent.agentId}
@@ -96,12 +98,12 @@ const AccountSide = ({ accountId }: { accountId: string }) => {
                         <Switch
                           checked={agent.allowed === true}
                           disabled={!data.canManage || write.isPending}
-                          label={`Let ${agent.name} use this`}
+                          label={t('accountsPresentation.allowAgent', { name: agent.name })}
                           onChange={(next) => toggle(agent, next)}
                         />
                       ) : (
                         <Link className="text-xs text-[color:var(--lnk)] hover:underline" to={`/admin/agents/${agent.agentId}`}>
-                          Open agent
+                          {t('accountsPresentation.openAgent')}
                         </Link>
                       )}
                     />
@@ -111,8 +113,7 @@ const AccountSide = ({ accountId }: { accountId: string }) => {
             )}
             {switchable && data.toolsLabel ? (
               <p className="text-xs text-[color:var(--tx3)]">
-                An agent also needs its {data.toolsLabel.toLowerCase()} on, on its own page. This switch
-                says which account; the tools say whether it may use one at all.
+                {t('accountsPresentation.needTool', { tools: data.toolsLabel.toLowerCase() })}
               </p>
             ) : null}
             <FormError>{error}</FormError>
@@ -124,6 +125,7 @@ const AccountSide = ({ accountId }: { accountId: string }) => {
 }
 
 const AgentSide = ({ agentId }: { agentId: string }) => {
+  const { t } = useTranslation(['settingsConnections', 'settings'])
   const grants = useAgentAccountGrants(agentId)
   const write = useSetAccountAgentAccess()
   const [error, setError] = useState<string | null>(null)
@@ -132,26 +134,24 @@ const AgentSide = ({ agentId }: { agentId: string }) => {
     setError(null)
     write.mutate(
       { accountId: entry.account.id, agentId, allowed },
-      { onError: (cause) => setError(cause instanceof Error ? cause.message : 'That did not save. Try again.') },
+      { onError: (cause) => setError(cause instanceof Error ? cause.message : t('common.retry')) },
     )
   }
 
   return (
-    <QueryState errorLabel="Could not load the accounts." loadingLabel="Loading accounts…" query={grants}>
+    <QueryState errorLabel={t('accountsPresentation.couldNotLoadAccounts')} loadingLabel={t('accountsPresentation.loadingAccounts')} query={grants}>
       {() => {
         const accounts = grants.data?.accounts ?? []
         return (
           <div className="grid gap-3" data-testid="allow-agents-for-agent">
             {accounts.length === 0 ? (
-              <EmptyState title="No mailboxes to allow">
-                No mailbox you can see is connected yet. Connect one from Connected accounts.
-              </EmptyState>
+              <EmptyState title={t('accountsPresentation.noMailboxes')}>{t('accountsPresentation.noMailboxBody')}</EmptyState>
             ) : (
-              <RowList label="Mailboxes this agent may use">
+              <RowList label={t('accountsPresentation.agentMailboxList')}>
                 {accounts.map((entry) => (
                   <Row
                     key={entry.account.id}
-                    subtitle={[entry.account.serviceName, toolsLine('Mailbox tools', entry.tools)]
+                    subtitle={[entry.account.serviceName, toolsLine('Mailbox tools', entry.tools, (key) => t(key))]
                       .filter(Boolean).join(' · ')}
                     // The switch sits in the row, so the row itself is not a
                     // link: the account's name is.
@@ -164,7 +164,7 @@ const AgentSide = ({ agentId }: { agentId: string }) => {
                       <Switch
                         checked={entry.allowed}
                         disabled={!entry.canManage || write.isPending}
-                        label={`Let this agent use ${entry.account.label}`}
+                        label={t('accountsPresentation.allowAgentMailbox', { name: entry.account.label })}
                         onChange={(next) => toggle(entry, next)}
                       />
                     )}

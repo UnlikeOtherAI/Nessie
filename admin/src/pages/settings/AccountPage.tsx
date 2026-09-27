@@ -1,5 +1,6 @@
 import type { AccountDetail, AccountRecord } from '@nessie/schemas'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 
 import { AccountStatusPill } from '../../components/features/accounts/AccountStatusPill'
 import { AccountUsedIn } from '../../components/features/accounts/AccountUsedIn'
@@ -55,10 +56,11 @@ const CommsKind = ({ account }: { account: AccountRecord }) => {
 }
 
 const MailboxKind = ({ account, onGone }: { account: AccountRecord; onGone: () => void }) => {
+  const { t } = useTranslation('settingsConnections')
   const connections = useMailboxConnections()
   const connection = (connections.data?.connections ?? []).find((row) => row.id === rawId(account))
   return connection ? (
-    <Section title="Status and actions">
+    <Section title={t('accountPage.statusActions')}>
       <MailboxAccountControls
         canManage={account.agents.canManage}
         connection={connection}
@@ -69,6 +71,7 @@ const MailboxKind = ({ account, onGone }: { account: AccountRecord; onGone: () =
 }
 
 const KindSections = ({ account, onGone }: { account: AccountRecord; onGone: () => void }) => {
+  const { t } = useTranslation('settingsConnections')
   switch (account.kind) {
     case 'comms':
       return <CommsKind account={account} />
@@ -76,13 +79,13 @@ const KindSections = ({ account, onGone }: { account: AccountRecord; onGone: () 
       return <MailboxKind account={account} onGone={onGone} />
     case 'tickets':
       return (
-        <Section title="Status and actions">
+        <Section title={t('accountPage.statusActions')}>
           <TicketsAccountControls connectionId={rawId(account)} onRemoved={onGone} />
         </Section>
       )
     case 'ai-plan':
       return (
-        <Section title="Status and actions">
+        <Section title={t('accountPage.statusActions')}>
           <AiPlanAccountControls onDisconnected={onGone} subscriptionId={rawId(account)} />
         </Section>
       )
@@ -97,15 +100,13 @@ const KindSections = ({ account, onGone }: { account: AccountRecord; onGone: () 
       )
     case 'app':
       return (
-        <Section title="Status and actions">
-          <p className="text-sm text-[color:var(--tx2)]">
-            Connected for you alone. Signing in again, its capabilities and disconnecting are on the app’s page.
-          </p>
+        <Section title={t('accountPage.statusActions')}>
+          <p className="text-sm text-[color:var(--tx2)]">{t('accountPage.connectedPersonal')}</p>
           <Link
             className="text-sm font-medium text-[color:var(--lnk)] hover:underline"
             to={`/admin/apps/${encodeURIComponent(account.service)}?tab=accounts`}
           >
-            Open {account.serviceName}
+            {t('accountPage.open', { name: account.serviceName })}
           </Link>
         </Section>
       )
@@ -113,6 +114,7 @@ const KindSections = ({ account, onGone }: { account: AccountRecord; onGone: () 
 }
 
 const AccountBody = ({ detail, onGone }: { detail: AccountDetail; onGone: () => void }) => {
+  const { t } = useTranslation('settingsConnections')
   const { account, usedIn } = detail
   return (
     <div className="grid gap-8">
@@ -121,18 +123,18 @@ const AccountBody = ({ detail, onGone }: { detail: AccountDetail; onGone: () => 
       )}
       <KindSections account={account} onGone={onGone} />
       {/* The component's own first line states the account's rule. */}
-      <Section title="Agents with access">
+      <Section title={t('accountPage.agents')}>
         <AllowAgents accountId={account.id} />
       </Section>
       {account.agents.rule === 'not_used' ? null : (
         <Section
-          description="Pick an agent and where it is asked from, and see each step it takes."
-          title="Check access"
+          description={t('accountPage.checkAccessDescription')}
+          title={t('accountPage.checkAccess')}
         >
           <CheckAccess accountId={account.id} />
         </Section>
       )}
-      <Section description="What stops working if this account goes." title="Used in">
+      <Section description={t('accountPage.usedInDescription')} title={t('accountPage.usedIn')}>
         <AccountUsedIn usedIn={usedIn} />
       </Section>
     </div>
@@ -140,14 +142,15 @@ const AccountBody = ({ detail, onGone }: { detail: AccountDetail; onGone: () => 
 }
 
 export const AccountPage = ({ home }: { home: Home }) => {
+  const { t } = useTranslation('settingsConnections')
   const navigate = useNavigate()
   const { accountId } = useParams<{ accountId?: string }>()
   const detail = useAccount(accountId ?? null)
   const account = detail.data?.account
   const back = () => void navigate(listPath(home, account))
   const header = {
-    backLabel: home === 'personal' ? 'Back to Connected accounts' : 'Back to Company connections',
-    eyebrow: home === 'personal' ? 'Connected accounts' : 'Company connections',
+    backLabel: t(home === 'personal' ? 'accountPage.backConnected' : 'accountPage.backCompany'),
+    eyebrow: t(home === 'personal' ? 'accountPage.connectedAccounts' : 'accountPage.companyConnections'),
     onBack: back,
   }
 
@@ -155,13 +158,13 @@ export const AccountPage = ({ home }: { home: Home }) => {
     // The header is rendered here too: loading, failure and not-found are
     // states of this screen, and a phone with no header has no Back at all.
     return (
-      <SettingsPanel {...header} title="Account">
+      <SettingsPanel {...header} title={t('accountPage.title')}>
         <QueryState
           className="py-12"
-          emptyLabel="This account could not be found. It may already have been disconnected."
-          errorLabel="Could not load this account."
+          emptyLabel={t('accountPage.notFound')}
+          errorLabel={t('accountPage.loadError')}
           isEmpty
-          loadingLabel="Loading account…"
+          loadingLabel={t('accountPage.loading')}
           query={detail}
         >
           {() => null}
