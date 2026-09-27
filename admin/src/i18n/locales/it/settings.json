@@ -626,7 +626,15 @@
     },
     "sendTest": "Invia un test a questo iPhone",
     "removeApnsBody": "Le notifiche push tramite Apple si interromperanno finché non verrà caricata una nuova chiave.",
-    "removeApnsTitle": "Rimuovere la credenziale APNs?"
+    "removeApnsTitle": "Rimuovere la credenziale APNs?",
+    "feedback": {
+      "saved": "Credenziali push salvate.",
+      "saveFailed": "Impossibile salvare le credenziali push. Controlla il file e i campi.",
+      "tested": "Test delle notifiche push completato correttamente.",
+      "testFailed": "Test delle notifiche push non riuscito. Controlla le credenziali e riprova.",
+      "removed": "Credenziali push rimosse.",
+      "removeFailed": "Impossibile rimuovere le credenziali push."
+    }
   },
   "members": {
     "active": "Attivi",

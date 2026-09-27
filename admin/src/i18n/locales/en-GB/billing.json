@@ -98,6 +98,7 @@
     "title": "Subscriptions & add-ons",
     "loading": "Loading subscriptions and add-ons…",
     "unavailable": "Subscriptions and add-ons are unavailable.",
+    "actionFailed": "This subscription change could not be completed. Try again.",
     "retry": "Retry",
     "offer": "Offer",
     "status": "Status",

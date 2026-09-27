@@ -214,6 +214,7 @@
   "device": {
     "startFailed": "Impossible de démarrer la connexion.",
     "expired": "Le code de connexion a expiré. Recommencez.",
+    "denied": "La connexion a été refusée. Recommencez.",
     "checkFailed": "Impossible de vérifier la connexion.",
     "completeFailed": "Impossible de terminer la connexion.",
     "clipboardDenied": "Le navigateur a refusé l’accès au presse-papiers.",

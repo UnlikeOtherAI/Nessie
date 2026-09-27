@@ -626,7 +626,15 @@
     },
     "sendTest": "Enviar prueba a este iPhone",
     "removeApnsBody": "Las notificaciones push de Apple se detendrán hasta que se suba una nueva clave.",
-    "removeApnsTitle": "¿Eliminar las credenciales de APNs?"
+    "removeApnsTitle": "¿Eliminar las credenciales de APNs?",
+    "feedback": {
+      "saved": "Se guardaron las credenciales de notificaciones push.",
+      "saveFailed": "No se pudieron guardar las credenciales push. Revisa el archivo y los campos.",
+      "tested": "La prueba de notificaciones push se completó correctamente.",
+      "testFailed": "Falló la prueba de notificaciones push. Revisa las credenciales e inténtalo de nuevo.",
+      "removed": "Se eliminaron las credenciales de notificaciones push.",
+      "removeFailed": "No se pudieron eliminar las credenciales push."
+    }
   },
   "members": {
     "active": "Activos",

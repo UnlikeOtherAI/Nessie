@@ -15,6 +15,7 @@ import { Dialog } from '../../shared/Dialog'
 import { KeyValueList } from '../../shared/KeyValueList'
 import { Row } from '../../shared/RowList'
 import { UoaBillingSeatsRow } from './UoaBillingSeatsSection'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 
 export const UoaBillingRecurringAddonsPanel = () => {
   const { t } = useTranslation('billing')
@@ -116,13 +117,13 @@ export const UoaBillingRecurringAddonsPanel = () => {
       </ul>
       {actionError && !preview && (
         <div className="mt-4 text-sm text-[color:var(--danger-text)]">
-          {actionError.message}
+          {formErrorMessage(actionError, t('addons.actionFailed'))}
         </div>
       )}
       {preview && (
         <AddonCancellationDialog
           confirmation={confirmation}
-          error={actionError?.message ?? null}
+          error={actionError ? formErrorMessage(actionError, t('addons.actionFailed')) : null}
           onClose={() => {
             if (cancellationConfirm.isPending) return
             setPreview(null)

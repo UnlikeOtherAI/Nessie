@@ -11,6 +11,7 @@
   "enterQuery": "Enter at least two characters to search every section.",
   "searching": "Searching…",
   "noResults": "No results",
+  "searchFailed": "Search could not be completed. Try again.",
   "expired": "This ticket-search page expired.",
   "restartTicketSearch": "Restart ticket search",
   "ticketNoResults": "No ticket results on this page.",

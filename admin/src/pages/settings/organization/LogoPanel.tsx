@@ -12,6 +12,7 @@ import { SectionLabel } from '../../../components/primitives/SectionLabel'
 import { Card } from '../../../components/shared/Card'
 import { FormError, FormSuccess } from '../../../components/shared/FormActions'
 import { IdentityTile } from '../../../components/primitives/IdentityTile'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 
 const ADMIN_ROLES = new Set(['owner', 'admin'])
 
@@ -50,7 +51,7 @@ export const LogoPanel = () => {
       setSelectedFile(null)
       setNotice(t('organization.logoSaved'))
     } catch (saveError) {
-      setError(saveError instanceof Error ? saveError.message : t('organization.logoSaveFailed'))
+      setError(formErrorMessage(saveError, t('organization.logoSaveFailed')))
     } finally {
       setUploading(false)
     }
@@ -61,7 +62,7 @@ export const LogoPanel = () => {
     setNotice(null)
     updateLogo.mutate(null, {
       onError: (removeError) =>
-        setError(removeError instanceof Error ? removeError.message : t('organization.logoRemoveFailed')),
+        setError(formErrorMessage(removeError, t('organization.logoRemoveFailed'))),
       onSuccess: () => setNotice(t('organization.logoRemoved')),
     })
   }

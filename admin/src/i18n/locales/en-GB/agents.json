@@ -229,6 +229,7 @@
     "pending": "Pending"
   },
   "designer": {
+    "chatFailed": "Agent Designer could not respond. Try again.",
     "sections": {
       "ariaLabel": "Agent configuration sections",
       "basics": "Basics",

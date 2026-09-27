@@ -117,7 +117,7 @@ export const DeviceLinkDialog = ({
       return true
     }
     if (result.status === 'denied') {
-      setPhase({ kind: 'error', message: result.reason })
+      setPhase({ kind: 'error', message: t('device.denied') })
       return true
     }
     if (result.status === 'expired') {

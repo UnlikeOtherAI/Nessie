@@ -98,6 +98,7 @@
     "title": "Předplatná a doplňky",
     "loading": "Načítání předplatných a doplňků…",
     "unavailable": "Předplatná a doplňky nejsou dostupné.",
+    "actionFailed": "Změnu předplatného se nepodařilo dokončit. Zkuste to znovu.",
     "retry": "Zkusit znovu",
     "offer": "Nabídka",
     "status": "Stav",

@@ -229,6 +229,7 @@
     "pending": "En attente"
   },
   "designer": {
+    "chatFailed": "Le concepteur d’agents n’a pas pu répondre. Réessayez.",
     "sections": {
       "ariaLabel": "Sections de configuration de l’agent",
       "basics": "Général",

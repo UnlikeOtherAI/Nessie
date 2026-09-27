@@ -626,7 +626,15 @@
     },
     "sendTest": "Envoyer un test sur cet iPhone",
     "removeApnsBody": "Les notifications push via Apple seront interrompues jusqu’au téléversement d’une nouvelle clé.",
-    "removeApnsTitle": "Supprimer l’identifiant APNs ?"
+    "removeApnsTitle": "Supprimer l’identifiant APNs ?",
+    "feedback": {
+      "saved": "Les identifiants de notification push ont été enregistrés.",
+      "saveFailed": "Impossible d’enregistrer les identifiants push. Vérifiez le fichier et les champs.",
+      "tested": "Le test des notifications push a réussi.",
+      "testFailed": "Le test push a échoué. Vérifiez les identifiants et réessayez.",
+      "removed": "Les identifiants de notification push ont été supprimés.",
+      "removeFailed": "Impossible de supprimer les identifiants push."
+    }
   },
   "members": {
     "active": "Actifs",

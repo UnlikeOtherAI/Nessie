@@ -214,6 +214,7 @@
   "device": {
     "startFailed": "Impossibile avviare l’accesso.",
     "expired": "Il codice di accesso è scaduto. Ricomincia.",
+    "denied": "L’accesso è stato rifiutato. Ricomincia.",
     "checkFailed": "Impossibile verificare l’accesso.",
     "completeFailed": "Impossibile completare l’accesso.",
     "clipboardDenied": "Il browser ha negato l’accesso agli appunti.",

@@ -214,6 +214,7 @@
   "device": {
     "startFailed": "No se pudo iniciar el inicio de sesión.",
     "expired": "El código de inicio de sesión ha caducado. Empieza de nuevo.",
+    "denied": "Se rechazó el inicio de sesión. Empieza de nuevo.",
     "checkFailed": "No se pudo verificar el inicio de sesión.",
     "completeFailed": "No se pudo completar el inicio de sesión.",
     "clipboardDenied": "El navegador denegó el acceso al portapapeles.",

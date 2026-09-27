@@ -229,6 +229,7 @@
     "pending": "Čeká"
   },
   "designer": {
+    "chatFailed": "Návrhář agentů nemohl odpovědět. Zkuste to znovu.",
     "sections": {
       "ariaLabel": "Sekce nastavení agenta",
       "basics": "Základní",

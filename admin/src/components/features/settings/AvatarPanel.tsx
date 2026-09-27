@@ -10,6 +10,7 @@ import {
 } from '../../../facades/auth/hooks'
 import { uploadAttachment } from '../../../lib/uploads'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 
 /**
  * The signed-in person's profile photo.
@@ -56,7 +57,7 @@ export const AvatarPanel = () => {
         await updateAvatar.mutateAsync(attachment.id)
       }
     } catch (saveError) {
-      setError(saveError instanceof Error ? saveError.message : t('avatar.saveFailed'))
+      setError(formErrorMessage(saveError, t('avatar.saveFailed')))
       throw saveError
     } finally {
       setUploading(false)
@@ -66,7 +67,7 @@ export const AvatarPanel = () => {
   const handleRemove = () => {
     setError(null)
     const onError = (removeError: unknown) =>
-      setError(removeError instanceof Error ? removeError.message : t('avatar.removeFailed'))
+      setError(formErrorMessage(removeError, t('avatar.removeFailed')))
     if (managedByUoa) {
       removeUoaAvatar.mutate(undefined, { onError })
       return
