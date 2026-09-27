@@ -39,6 +39,9 @@ summary and points here; **this file is the rule**.
   tokens onto the chrome elements. `:where()` keeps that rule at focus mode's
   specificity, and focus mode is declared after it, so focus mode still wins.
   Overlays render outside the shell and take the surface palette.
+  Knowledge's Tree hierarchy is navigation inside the main work area, so its
+  `.knowledge-sidebar-tree-panel` takes the same navy chrome palette while the
+  document pane beside it remains the white work surface.
   Focus mode changes those registered colour tokens over one 300ms transition.
   A pinned menu inherits that in-flight palette from its sidebar wrapper; a
   sidebar rendered as a phone root or in a portalled drawer is itself the one
@@ -70,9 +73,10 @@ summary and points here; **this file is the rule**.
   forcing one takes High Contrast away from the person who needs it. Full
   design, formulas and contrast floors:
   [docs/plans/2026-09-05-organisation-custom-theme.md](../plans/2026-09-05-organisation-custom-theme.md).
-- **Document titles** use the self-hosted Source Serif 4 variable font in
-  both editing and reading views through `--font-family-document-title` in
-  `admin/src/styles.css`. Headings inside the body retain their own styling.
+- **Document titles** use the self-hosted Source Serif 4 variable font at
+  regular (400) weight in both editing and reading views through
+  `--font-family-document-title` in `admin/src/styles.css`. Headings inside
+  the body retain their own styling.
 - **Content system (proposal, 2026-09-01).** Tables, lists, pagination, forms,
   validation, feedback, loading/empty/error states, chips, key-value views and
   confirm flows were audited across every content page; the primitives mostly
