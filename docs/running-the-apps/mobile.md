@@ -367,10 +367,10 @@ and leaves page data, URLs, and conversation state in the admin React app.
   and Admin column-browser details) reuse that one leading slot and unwind one
   local level before the route. Retained off-screen columns are inert and hidden
   from accessibility, so only the on-screen Back doorway is interactive.
-- Conversation information is addressable at
-  `/channels/:channelId/info`, with nested `/members` and `/members/add`
-  destinations. This gives a cold deep link the same deterministic Back path
-  as an in-app navigation sequence.
+- A conversation's Details are addressable at
+  `/channels/:channelId/info` (a section in `?section=`), with People at
+  `/members` and Add people at `/members/add`. This gives a cold deep link the
+  same deterministic Back path as an in-app navigation sequence.
 - **iOS** uses the translucent circular conversation Back affordance alongside
   the system Liquid Glass tab bar. **Android** uses the same routes and
   hierarchy, but keeps its normal Material-style Back affordance rather than
@@ -378,7 +378,7 @@ and leaves page data, URLs, and conversation state in the admin React app.
 - **iPad, unfolded iPhones in landscape, Android tablets or unfolded inner
   displays with a multi-column viewport, and desktop** retain
   their side navigation beside the selected detail and never mount the phone
-  transition viewport; conversation information is an inspector, not a
+  transition viewport; a conversation's Details is a sheet beside it, not a
   phone-style replacement.
 
 ## iPhone Dev Build And Direct APNs Push

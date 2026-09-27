@@ -5,37 +5,67 @@ import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT, adminMode } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 
-// Drive the production settings dialog. The fixture substitutes only storage;
-// API permissions, classification and worker execution have their own tests.
+// Drive a room's Details › How agents respond through the real panel. The
+// fixture substitutes only storage; API permissions, classification and
+// worker execution have their own tests.
 const screenshots = resolve(REPO_ROOT, 'e2e/screenshots/channel-decisions')
 const admin = await startAdmin({ reuseExisting: false })
 const browser = await launchBrowser()
 const errors = []
+const at = (page) => decodeURIComponent(new URL(page.url()).searchParams.get('at') ?? '')
+const writeCount = (page) => page.evaluate(() => window.__channelDecisionsFixture.writes.length)
+/** Press Save and wait for that save to land, never for a banner an earlier one left. */
+const saveAndLand = async (page, button) => {
+  const before = await writeCount(page)
+  await button.click()
+  await page.waitForFunction((count) => window.__channelDecisionsFixture.writes.length > count, before)
+}
 try {
   const html = await (await fetch(ADMIN_URL)).text()
   if (adminMode() === 'dev') assert.ok(html.includes('@vite/client'), 'verification must use the worktree dev server')
   await mkdir(screenshots, { recursive: true })
   const page = await browser.newPage({ viewport: { width: 1100, height: 900 } })
   page.on('pageerror', (error) => errors.push(String(error)))
-  await page.goto(`${ADMIN_URL}/e2e/channel-decisions/index.html?tab=messages`, {
-    timeout: 120_000, waitUntil: 'domcontentloaded',
-  })
-  await page.getByRole('button', { name: 'Channel settings', exact: true }).waitFor({ timeout: 120_000 })
-  const open = async () => {
-    await page.getByRole('button', { name: 'Channel settings', exact: true }).click()
-    await page.getByRole('tab', { name: 'Agent decisions', exact: true }).click()
+  await page.goto(`${ADMIN_URL}/e2e/channel-decisions/index.html`, { timeout: 120_000, waitUntil: 'domcontentloaded' })
+  await page.getByRole('button', { name: 'Details', exact: true }).waitFor({ timeout: 120_000 })
+  const details = page.getByTestId('conversation-details')
+  // The section strip, whether it shows its tabs or — in the sheet's width —
+  // has folded into a menu naming the section on screen.
+  const chooseSection = async (label) => {
+    const tab = page.getByRole('tab', { name: label, exact: true })
+    if (await tab.count()) return tab.click()
+    await page.locator('button.tabbar-trigger[aria-label="Details sections"]').click()
+    await page.locator('[role="listbox"][aria-label="Details sections"] .tabbar-option', { hasText: label }).click()
   }
-  const initialHistoryLength = await page.evaluate(() => history.length)
+  const shownSection = () => page.evaluate(() => {
+    const tab = document.querySelector('[aria-label="Details sections"] [role="tab"][aria-selected="true"]')
+    return (tab ?? document.querySelector('button.tabbar-trigger[aria-label="Details sections"]'))?.textContent?.trim()
+  })
+  const open = async () => {
+    if (await details.count() === 0) await page.getByRole('button', { name: 'Details', exact: true }).click()
+    await details.waitFor()
+    await chooseSection('How agents respond')
+  }
+
   await open()
-  await page.waitForURL((url) => url.searchParams.get('channelSettingsTab') === 'decisions')
-  assert.equal(new URL(page.url()).searchParams.get('tab'), 'messages', 'channel tab must survive settings changes')
-  assert.equal(await page.evaluate(() => history.length), initialHistoryLength, 'settings tabs replace history')
+  await page.waitForFunction(() => new URLSearchParams(
+    new URL(`http://x${decodeURIComponent(new URLSearchParams(location.search).get('at') ?? '')}`).search,
+  ).get('section') === 'responses')
+  const address = new URL(`http://x${at(page)}`)
+  assert.equal(address.pathname.endsWith('/info'), true, 'Details is its route')
+  assert.equal(address.searchParams.get('tab'), 'messages', 'the conversation tab survives opening Details')
+  assert.equal(
+    await page.evaluate(() => window.__channelDecisionsFixture.actions.at(-1)),
+    'REPLACE',
+    'a section switch replaces the entry, never pushes one',
+  )
   await page.reload({ waitUntil: 'domcontentloaded' })
-  await page.getByRole('button', { name: 'Channel settings', exact: true }).click()
-  assert.equal(await page.getByRole('tab', { name: 'Agent decisions', exact: true }).getAttribute('aria-selected'), 'true',
-    'the selected settings tab survives a reload and reopening the dialog')
-  assert.equal(await page.getByRole('checkbox', { name: 'Use Jev for this channel' }).isChecked(), false)
-  await page.getByRole('checkbox', { name: 'Use Jev for this channel' }).check()
+  await details.waitFor({ timeout: 120_000 })
+  assert.equal(await shownSection(), 'How agents respond', 'the section survives a reload')
+
+  const enable = page.getByRole('checkbox', { name: 'Use these decisions in this channel' })
+  assert.equal(await enable.isChecked(), false)
+  await enable.check()
   await page.getByLabel('Channel guidance').fill('Keep the conversation useful. Record settled decisions once.')
   await page.getByLabel('Minimum confidence (%)').fill('85')
   await page.getByText('Acknowledgements (4)', { exact: true }).click()
@@ -62,12 +92,13 @@ try {
   }
   // Invalid enums must never reach the API, and the error stays by its field.
   await outcome(4).getByLabel('Outcome name').fill('confirmed')
-  await page.getByRole('button', { name: 'Save', exact: true }).click()
+  const save = page.getByRole('button', { name: 'Save', exact: true })
+  await save.click()
   await page.getByRole('alert').filter({ hasText: 'Option IDs must be unique' }).waitFor()
   assert.equal(await page.evaluate(() => window.__channelDecisionsFixture.writes.length), 0)
   await outcome(4).getByLabel('Outcome name').fill('superseded')
-  await page.getByRole('button', { name: 'Save', exact: true }).click()
-  await page.getByRole('dialog').waitFor({ state: 'hidden' })
+  await saveAndLand(page, save)
+  await page.getByRole('status').filter({ hasText: 'Saved.' }).waitFor()
   const saved = await page.evaluate(() => window.__channelDecisionsFixture.saved())
   assert.equal(saved.topic, 'Weekly product decisions')
   assert.equal(saved.decisionPolicy.minimumProbability, 0.85)
@@ -76,8 +107,9 @@ try {
   ])
   assert.equal(saved.decisionPolicy.questions[0].options[0].followUp.agentId, agentId)
   assert.equal(saved.decisionPolicy.questions[0].options[1].followUp, undefined)
+  assert.equal('topic' in (await page.evaluate(() => window.__channelDecisionsFixture.writes.at(-1))), false,
+    'saving decisions sends the policy and nothing of the room')
 
-  await open()
   assert.equal(await outcome(1).getByLabel('Work for the agent').inputValue(),
     'Update the decision log with the decision and its reasoning.')
   await page.getByLabel('Channel guidance').fill('My unfinished channel guidance')
@@ -89,74 +121,86 @@ try {
   })
   await page.getByRole('button', { name: 'Load latest decisions', exact: true }).click()
   assert.equal(await page.getByLabel('Channel guidance').inputValue(), 'Updated by another editor')
-  await page.getByLabel('Use Jev for this channel').uncheck()
+  await enable.uncheck()
   await page.evaluate(() => window.__channelDecisionsFixture.failNextSave())
-  await page.getByRole('button', { name: 'Save', exact: true }).click()
+  await save.click()
   await page.getByRole('alert').filter({ hasText: 'Unable to save channel. Try again.' }).waitFor()
-  assert.equal(await page.getByLabel('Use Jev for this channel').isChecked(), false)
-  await page.getByRole('button', { name: 'Save', exact: true }).click()
-  await page.getByRole('dialog').waitFor({ state: 'hidden' })
+  assert.equal(await enable.isChecked(), false)
+  await saveAndLand(page, save)
   assert.equal(await page.evaluate(() => window.__channelDecisionsFixture.saved().decisionPolicy.enabled), false)
   assert.equal(await page.evaluate(() => window.__channelDecisionsFixture.saved().topic), 'A refreshed topic',
     'saving decisions must not overwrite channel metadata refreshed during editing')
 
-  await open()
-  await page.getByRole('tab', { name: 'Channel', exact: true }).click()
+  // General has its own Save, and a metadata-only save never replaces the policy.
+  await chooseSection('General')
   await page.getByLabel('Topic', { exact: true }).fill('A metadata-only edit')
-  await page.getByRole('button', { name: 'Save', exact: true }).click()
-  await page.getByRole('dialog').waitFor({ state: 'hidden' })
+  const saveGeneral = page.getByRole('button', { name: 'Save', exact: true })
+  await saveAndLand(page, saveGeneral)
   assert.equal(await page.evaluate(() => 'decisionPolicy' in window.__channelDecisionsFixture.writes.at(-1)), false,
     'metadata-only saves must not replace the policy')
-  await open()
-  await page.getByRole('tab', { name: 'Channel', exact: true }).click()
-  await page.getByRole('checkbox', { name: /Read-only for members/ }).check()
-  await page.getByRole('checkbox', { name: /Mandatory admin announcements/ }).check()
+
+  // The announcement settings share General's Save, and send only themselves.
+  const readOnly = page.getByRole('switch', { name: 'Read-only for members', exact: true })
+  const mandatory = page.getByRole('switch', { name: 'Mandatory admin announcements', exact: true })
+  await readOnly.click()
+  await mandatory.click()
   await page.evaluate(() => window.__channelDecisionsFixture.failNextSave())
-  await page.getByRole('button', { name: 'Save', exact: true }).click()
+  await saveGeneral.click()
   await page.getByRole('alert').filter({ hasText: 'Unable to save channel. Try again.' }).waitFor()
-  await page.getByRole('button', { name: 'Save', exact: true }).click()
-  await page.getByRole('dialog').waitFor({ state: 'hidden' })
+  assert.equal(await readOnly.getAttribute('aria-checked'), 'true', 'a refused save keeps what was chosen')
+  await saveAndLand(page, saveGeneral)
   const announcementSave = await page.evaluate(() => window.__channelDecisionsFixture.writes.at(-1))
   assert.equal(announcementSave.adminOnlyPosting, true)
   assert.equal(announcementSave.mandatoryAnnouncements, true)
   assert.equal('topic' in announcementSave, false, 'announcement settings must not replace metadata')
+  await readOnly.scrollIntoViewIfNeeded()
+  await page.screenshot({ path: resolve(screenshots, 'desktop-announcement-settings.png') })
 
   await open()
-  await page.getByRole('tab', { name: 'Channel', exact: true }).click()
-  await page.getByRole('checkbox', { name: /Read-only for members/ }).scrollIntoViewIfNeeded()
-  await page.screenshot({ path: resolve(screenshots, 'desktop-announcement-settings.png') })
-  await page.setViewportSize({ width: 390, height: 844 })
-  await page.getByRole('checkbox', { name: /Mandatory admin announcements/ }).scrollIntoViewIfNeeded()
-  await page.screenshot({ path: resolve(screenshots, 'phone-announcement-settings.png') })
-  await page.getByRole('tab', { name: 'Agent decisions', exact: true }).click()
   await page.getByLabel('Channel guidance').scrollIntoViewIfNeeded()
   await page.screenshot({ path: resolve(screenshots, 'desktop-channel-decisions.png') })
   await page.setViewportSize({ width: 390, height: 844 })
+  // On a phone Details is the pushed screen, not the sheet: the panel mounts
+  // anew in the single layout, and the old one's fields leave the page.
+  await page.locator('[data-testid="conversation-details"][data-layout="single"]').waitFor()
   await page.getByLabel('Channel guidance').scrollIntoViewIfNeeded()
   await page.screenshot({ path: resolve(screenshots, 'phone-channel-decisions.png') })
-  assert.ok(await page.getByRole('dialog').evaluate((dialog) => dialog.scrollWidth <= dialog.clientWidth + 1),
-    'settings must not overflow horizontally on a phone')
+  assert.ok(await page.getByTestId('conversation-details').evaluate((panel) => panel.scrollWidth <= panel.clientWidth + 1),
+    'Details must not overflow horizontally on a phone')
   await outcome(1).getByLabel('Work for the agent').scrollIntoViewIfNeeded()
   await page.screenshot({ path: resolve(screenshots, 'phone-decision-outcomes.png') })
-  await page.keyboard.press('Escape')
-  await page.getByRole('dialog').waitFor({ state: 'hidden' })
+  await chooseSection('General')
+  await mandatory.scrollIntoViewIfNeeded()
+  await page.screenshot({ path: resolve(screenshots, 'phone-announcement-settings.png') })
+
+  // A team admin may set the announcement settings and nothing else of the
+  // room: the name stays with those who manage it, and their save carries
+  // only what they may change.
   await page.evaluate(() => window.__channelDecisionsFixture.refresh({
     viewerCanManage: false, viewerCanConfigureAnnouncements: true,
   }))
-  await page.getByRole('button', { name: 'Channel settings', exact: true }).click()
-  assert.equal(await page.getByLabel('Name', { exact: true }).isDisabled(), true)
-  assert.equal(await page.getByRole('tab', { name: 'Agent decisions' }).count(), 0)
-  await page.getByRole('checkbox', { name: /Read-only for members/ }).uncheck()
-  await page.getByRole('button', { name: 'Save', exact: true }).click()
-  await page.getByRole('dialog').waitFor({ state: 'hidden' })
+  await page.getByText('Only members of this channel, or an organisation owner or admin, can change it.').waitFor()
+  assert.equal(await page.getByRole('textbox', { name: /^Name/u }).isDisabled(), true)
+  assert.equal(await readOnly.isEnabled(), true, 'a team admin keeps the announcement settings')
+  await readOnly.click()
+  await saveAndLand(page, saveGeneral)
   const teamAdminSave = await page.evaluate(() => window.__channelDecisionsFixture.writes.at(-1))
   assert.equal(teamAdminSave.adminOnlyPosting, false)
   assert.equal('label' in teamAdminSave, false)
+  assert.equal('topic' in teamAdminSave, false)
+
+  // Somebody who may change nothing reads every setting and the policy, each
+  // control disabled, and is told who can change them.
   await page.evaluate(() => window.__channelDecisionsFixture.refresh({
     viewerCanManage: false, viewerCanConfigureAnnouncements: false,
   }))
-  await page.getByRole('button', { name: 'Channel settings', exact: true }).click()
-  assert.equal(await page.getByRole('dialog').count(), 0, 'a viewer cannot reach edit controls')
+  await page.getByText('Only an organisation owner or admin, or an owner or admin of this channel’s team, can change these.').waitFor()
+  assert.equal(await readOnly.isDisabled(), true)
+  assert.equal(await saveGeneral.isDisabled(), true)
+  await open()
+  await page.getByText('Only members of this channel, or an organisation owner or admin, can change how its agents respond.').waitFor()
+  assert.equal(await enable.isDisabled(), true, 'a viewer cannot change the decisions')
+  assert.equal(await page.getByRole('button', { name: 'Save', exact: true }).isDisabled(), true)
   assert.deepEqual(errors, [], 'the settings flow must not throw browser errors')
   console.log(`Channel decision settings passed. Screenshots: ${screenshots}`)
 } catch (error) {

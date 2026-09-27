@@ -78,7 +78,7 @@ test('the board tab draws no toolbar of its own any more', () => {
   assert.match(view, /useProjectSources\(onBoard \? projectId : undefined, board\?\.id\)/)
   assert.match(view, /sourceStatusDetail\(source\)/)
   // A source whose health names a remedy navigates to it rather than syncing.
-  assert.match(view, /settings\?section=sources&source=\$\{source\.id\}/)
+  assert.match(view, /\$\{projectSettingsPath\(projectId, 'sources'\)\}&source=\$\{source\.id\}/)
 })
 
 test('one piece of state behind the header and the board', () => {

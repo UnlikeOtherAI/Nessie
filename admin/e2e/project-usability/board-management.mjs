@@ -2,11 +2,21 @@ import assert from 'node:assert/strict'
 
 const sleep = () => new Promise((resolve) => setTimeout(resolve, 250))
 
+// The board list is Settings › Boards; each board's own settings page is
+// unchanged and returns to wherever it was opened from.
+const boardListPath = (projectId) => `/projects/${projectId}/settings?section=boards`
+const boardListUrl = (projectId) => new RegExp(`/projects/${projectId}/settings\\?section=boards$`, 'u')
+
 const gotoBoardList = async (page, adminUrl, projectId) => {
-  await page.goto(`${adminUrl}/projects/${projectId}/boards`, { waitUntil: 'domcontentloaded' })
+  await page.goto(`${adminUrl}${boardListPath(projectId)}`, { waitUntil: 'domcontentloaded' })
   await page.getByRole('heading', { name: 'Boards', exact: true }).waitFor({ timeout: 60_000 })
   await page.getByRole('table', { name: 'Project boards' }).waitFor({ timeout: 60_000 })
 }
+
+// The section's own New board, not the sidebar's "+" of the same name.
+const newBoardButton = (page) => page.locator('section')
+  .filter({ has: page.getByRole('heading', { name: 'Boards', exact: true }) })
+  .getByRole('button', { name: 'New board', exact: true })
 
 const boardListRow = (page, name) => page.locator('tbody').getByRole('row').filter({ hasText: name })
 
@@ -55,7 +65,7 @@ const waitForWatcher = async (api, token, projectId, boardId, recipientId) => {
 
 const createBoardThroughUi = async ({ adminUrl, onCreated, page, projectId, sourceBoardId, name }) => {
   await gotoBoardList(page, adminUrl, projectId)
-  await page.locator('[data-page-header-action="new-board"]:visible').click()
+  await newBoardButton(page).click()
   const dialog = page.getByRole('dialog', { name: 'New board' })
   await dialog.getByRole('textbox', { name: 'Name' }).fill(name)
   await dialog.getByLabel('Starting columns').selectOption(sourceBoardId)
@@ -70,7 +80,7 @@ const createBoardThroughUi = async ({ adminUrl, onCreated, page, projectId, sour
   return decodeURIComponent(boardId)
 }
 
-/** Drives the discoverable list, create dialog, board settings and legacy links. */
+/** Drives Settings › Boards, the create dialog and its one-shot doorway, and board settings. */
 export const exerciseBoardManagement = async ({
   adminUrl,
   api,
@@ -124,7 +134,7 @@ export const exerciseBoardManagement = async ({
   await page.waitForURL(new RegExp(`/projects/${projectId}/board\\?board=${board.id}$`, 'u'))
   await page.waitForSelector('[data-kanban-board-viewport]', { timeout: 60_000 })
   await page.goBack()
-  await page.waitForURL(new RegExp(`/projects/${projectId}/boards$`, 'u'))
+  await page.waitForURL(boardListUrl(projectId))
 
   await boardListRow(page, boardName).getByRole('link', { name: 'Settings' }).click()
   await waitForSettings(page, projectId, board.id, 'general')
@@ -169,19 +179,20 @@ export const exerciseBoardManagement = async ({
   await boardListRow(page, renamedBoardName).getByRole('link', { name: 'Settings' }).click()
   await waitForSettings(page, projectId, board.id, 'general')
   await page.goBack()
-  await page.waitForURL(new RegExp(`/projects/${projectId}/boards$`, 'u'))
+  await page.waitForURL(boardListUrl(projectId))
   await page.goto(`${adminUrl}/projects/${projectId}/boards/${board.id}/settings?tab=watchers`, { waitUntil: 'domcontentloaded' })
   await page.getByRole('heading', { name: renamedBoardName, exact: true }).waitFor()
   assert.equal(await settingsTabs.getByRole('tab', { name: 'Watchers' }).getAttribute('aria-selected'), 'true', 'a settings deep link selects its stated tab')
 
-  await page.goto(`${adminUrl}/projects/${projectId}/settings?section=boards&board=${board.id}`, { waitUntil: 'domcontentloaded' })
-  await waitForSettings(page, projectId, board.id, 'general')
-  await page.goto(`${adminUrl}/projects/${projectId}/settings?section=boards&create=board`, { waitUntil: 'domcontentloaded' })
-  await page.waitForURL(new RegExp(`/projects/${projectId}/boards$`, 'u'))
-  const legacyCreateDialog = page.getByRole('dialog', { name: 'New board' })
-  await legacyCreateDialog.waitFor()
-  await legacyCreateDialog.getByRole('button', { name: 'Cancel' }).click()
-  await legacyCreateDialog.waitFor({ state: 'hidden' })
+  // The board's Configure › New board… doorway: `create=board` opens the
+  // dialog over Settings › Boards once and leaves the address.
+  await page.goto(`${adminUrl}${boardListPath(projectId)}&create=board`, { waitUntil: 'domcontentloaded' })
+  const createDialog = page.getByRole('dialog', { name: 'New board' })
+  await createDialog.waitFor()
+  await page.waitForURL(boardListUrl(projectId))
+  await createDialog.getByRole('button', { name: 'Cancel' }).click()
+  await createDialog.waitFor({ state: 'hidden' })
+  await page.getByRole('table', { name: 'Project boards' }).waitFor()
 
   return waitForBoard(call, token, projectId, renamedBoardName)
 }
@@ -218,7 +229,7 @@ export const exerciseBoardManagementTablet = async ({ adminUrl, board, page, pro
 /** Checks the management surface remains usable without horizontal panning at phone width. */
 export const exerciseBoardManagementPhone = async ({ adminUrl, board, page, projectId, shot }) => {
   await gotoBoardList(page, adminUrl, projectId)
-  const newBoard = page.locator('[data-page-header-action="new-board"]:visible')
+  const newBoard = newBoardButton(page)
   const row = boardListRow(page, board.name)
   const openBoard = row.getByRole('link', { name: 'Open board' })
   const settings = row.getByRole('link', { name: 'Settings' })
@@ -241,8 +252,10 @@ export const exerciseBoardManagementPhone = async ({ adminUrl, board, page, proj
 
   await settings.click()
   await waitForSettings(page, projectId, board.id, 'general')
-  await page.getByRole('button', { name: 'Back to boards', exact: true }).click()
-  await page.waitForURL(new RegExp(`/projects/${projectId}/boards$`, 'u'))
+  // Board settings returns to wherever it was opened from — here the list,
+  // which Back names because it is Settings.
+  await page.getByRole('button', { name: 'Back to Settings', exact: true }).click()
+  await page.waitForURL(boardListUrl(projectId))
   await boardListRow(page, board.name).getByRole('link', { name: 'Settings' }).click()
   await waitForSettings(page, projectId, board.id, 'general')
   const tabs = page.getByRole('tablist', { name: 'Board settings' })

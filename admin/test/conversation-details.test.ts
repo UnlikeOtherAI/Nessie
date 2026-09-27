@@ -1,0 +1,99 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import test from 'node:test'
+
+import {
+  DETAILS_PARAM_SECTIONS,
+  DETAILS_SECTION_LABELS,
+  detailsPath,
+  detailsSectionFromLocation,
+  detailsSections,
+} from '../src/components/features/channels/details/details-sections'
+
+/**
+ * A conversation's Details (admin overhaul plan §6.6): which sections it has,
+ * and the one address each of them lives at. The three `/info` routes stay
+ * routes; everything else is `?section=` on the first of them.
+ */
+
+const source = (path: string): string =>
+  readFileSync(new URL(`../src/${path}`, import.meta.url), 'utf8')
+
+test('a room has all six sections; a direct message has what applies to it', () => {
+  assert.deepEqual(detailsSections({ type: 'standard' }), [
+    'general', 'people', 'agents', 'notifications', 'responses', 'automations',
+  ])
+  // Agents are placed only in rooms, a decision policy is accepted only on a
+  // standard channel, and automations are installed on rooms: a direct
+  // message — one-to-one, a group, or an agent's own home — has none of them.
+  assert.deepEqual(detailsSections({ type: 'dm' }), ['general', 'people', 'notifications'])
+  assert.deepEqual(
+    detailsSections({ systemChannelType: 'global_agent', type: 'dm' } as Parameters<typeof detailsSections>[0]),
+    ['general', 'people', 'notifications'],
+  )
+})
+
+test('the decision policy is under a name a person can read', () => {
+  assert.equal(DETAILS_SECTION_LABELS.responses, 'How agents respond')
+  // No section is named after the machinery behind it.
+  for (const label of Object.values(DETAILS_SECTION_LABELS)) {
+    assert.doesNotMatch(label, /Jev|decision policy|MCP|Ledger/)
+  }
+})
+
+test('each section has exactly one address', () => {
+  assert.equal(detailsPath('c1', 'general'), '/channels/c1/info')
+  assert.equal(detailsPath('c1', 'people'), '/channels/c1/info/members')
+  assert.equal(detailsPath('c1', 'responses'), '/channels/c1/info?section=responses')
+  // People is a route, never also a `?section=` value.
+  assert.ok(!(DETAILS_PARAM_SECTIONS as readonly string[]).includes('people'))
+  // The conversation's own `?tab=` rides along, and a stale `section` does not.
+  assert.equal(detailsPath('c1', 'people', '?tab=files&section=agents'), '/channels/c1/info/members?tab=files')
+  assert.equal(detailsPath('c1', 'agents', '?tab=files'), '/channels/c1/info?tab=files&section=agents')
+})
+
+test('an address reads back as its section, and anything else as General', () => {
+  assert.equal(detailsSectionFromLocation('/channels/c1/info', ''), 'general')
+  assert.equal(detailsSectionFromLocation('/channels/c1/info', '?section=automations'), 'automations')
+  assert.equal(detailsSectionFromLocation('/channels/c1/info/members', ''), 'people')
+  assert.equal(detailsSectionFromLocation('/channels/c1/info/members/add', ''), 'people')
+  // The route wins over a param that names another section.
+  assert.equal(detailsSectionFromLocation('/channels/c1/info/members', '?section=agents'), 'people')
+  // A section the address cannot name degrades to General, never to nothing.
+  assert.equal(detailsSectionFromLocation('/channels/c1/info', '?section=people'), 'general')
+  assert.equal(detailsSectionFromLocation('/channels/c1/info', '?section=decisions'), 'general')
+})
+
+test('closing Details is the route’s own Back, which asks no owner', () => {
+  // The split layout's sheet registers as a Back owner; its close must not
+  // ask the one resolver, which would answer with the sheet itself.
+  const provider = source('layouts/admin-shell/PhoneNavigationProvider.tsx')
+  assert.match(
+    provider,
+    /performRouteBack: \(\) => \{\s*const action = resolveBack\(\{\s*ledger: currentLedger\(\),\s*owners: null,/,
+  )
+  const host = source('pages/channels/useConversationDetails.tsx')
+  assert.match(host, /onClose=\{\(\) => navigation\?\.performRouteBack\(\)\}/)
+  // One panel, a sheet on `split` and the pushed screen itself on `single`.
+  const details = source('components/features/channels/details/ConversationDetails.tsx')
+  assert.match(
+    details,
+    /if \(layout === 'split'\) \{\s*return \(\s*<Sheet onClose=\{onClose\} open=\{open\} side="right"/,
+  )
+  assert.match(details, /return open \? panel : null/)
+})
+
+test('the retired conversation surfaces are gone, and nothing renders them', () => {
+  for (const path of [
+    'components/features/channels/ConversationInfoFlow.tsx',
+    'components/shared/ChannelSettingsDialog.tsx',
+    'components/shared/ChannelMembersPopup.tsx',
+    'components/shared/MemberManagementPopup.tsx',
+  ]) {
+    assert.throws(() => source(path), /ENOENT/, `${path} still exists`)
+  }
+  const page = source('pages/ChannelsPage.tsx')
+  assert.doesNotMatch(page, /showMembersPopup|setShowChannelSettings/)
+  assert.match(page, /onOpenDetails=\{details\.openDetails\}/)
+  assert.match(page, /onOpenMembers=\{details\.openMembers\}/)
+})
