@@ -74,3 +74,8 @@ and `phone-gesture-webkit`. Install the additional renderer with
 `pnpm --filter @nessie/admin test:e2e:navigation` with `DATABASE_URL` set.
 The WebKit case uses DOM touch events because Playwright's WebKit protocol
 does not expose touch dragging; Chromium cases use real CDP touchscreen input.
+The iPhone variants press Back as the native bar does: only once the latest
+`nessie:screen-bar` for the layer the last transition reached carries a
+`back`, because `__nessieScreenBarBack` runs whatever descriptor is live and a
+layer's header publishes its Back a render after the layer becomes current.
+Every variant then waits for the address Back lands on before checking it.
