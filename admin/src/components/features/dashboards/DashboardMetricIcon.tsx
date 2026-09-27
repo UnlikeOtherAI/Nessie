@@ -35,17 +35,10 @@ const ICONS: Record<DashboardMetricIconId, IconDefinition> = {
   warning: faTriangleExclamation,
 }
 
-export const DASHBOARD_METRIC_ICON_LABELS: Record<DashboardMetricIconId, string> = {
-  chart: 'Chart',
-  users: 'Users',
-  revenue: 'Revenue',
-  cart: 'Cart',
-  clock: 'Clock',
-  server: 'Server',
-  database: 'Database',
-  bolt: 'Bolt',
-  check: 'Check',
-  warning: 'Warning',
+export const DASHBOARD_METRIC_ICON_LABEL_KEYS: Record<DashboardMetricIconId, string> = {
+  chart: 'icon_chart', users: 'icon_users', revenue: 'icon_revenue', cart: 'icon_cart',
+  clock: 'icon_clock', server: 'icon_server', database: 'icon_database', bolt: 'icon_bolt',
+  check: 'icon_check', warning: 'icon_warning',
 }
 
 export const DashboardMetricIcon = ({

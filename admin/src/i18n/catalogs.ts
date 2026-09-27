@@ -6,6 +6,7 @@ import enGBNativeShell from './locales/en-GB/nativeShell.json'
 import enGBCommon from './locales/en-GB/common.json'
 import enGBFeedback from './locales/en-GB/feedback.json'
 import enGBInbox from './locales/en-GB/inbox.json'
+import enGBDashboards from './locales/en-GB/dashboards.json'
 import enGBAuth from './locales/en-GB/auth.json'
 import enGBSearch from './locales/en-GB/search.json'
 import enGBKnowledgeFinder from './locales/en-GB/knowledgeFinder.json'
@@ -59,6 +60,7 @@ import enUSNativeShell from './locales/en-US/nativeShell.json'
 import enUSCommon from './locales/en-US/common.json'
 import enUSFeedback from './locales/en-US/feedback.json'
 import enUSInbox from './locales/en-US/inbox.json'
+import enUSDashboards from './locales/en-US/dashboards.json'
 import enUSAuth from './locales/en-US/auth.json'
 import enUSSearch from './locales/en-US/search.json'
 import enUSKnowledgeFinder from './locales/en-US/knowledgeFinder.json'
@@ -77,6 +79,7 @@ import csNativeShell from './locales/cs/nativeShell.json'
 import csCommon from './locales/cs/common.json'
 import csFeedback from './locales/cs/feedback.json'
 import csInbox from './locales/cs/inbox.json'
+import csDashboards from './locales/cs/dashboards.json'
 import csAuth from './locales/cs/auth.json'
 import csSearch from './locales/cs/search.json'
 import csKnowledgeFinder from './locales/cs/knowledgeFinder.json'
@@ -95,6 +98,7 @@ import deNativeShell from './locales/de/nativeShell.json'
 import deCommon from './locales/de/common.json'
 import deFeedback from './locales/de/feedback.json'
 import deInbox from './locales/de/inbox.json'
+import deDashboards from './locales/de/dashboards.json'
 import deAuth from './locales/de/auth.json'
 import deSearch from './locales/de/search.json'
 import deKnowledgeFinder from './locales/de/knowledgeFinder.json'
@@ -113,6 +117,7 @@ import frNativeShell from './locales/fr/nativeShell.json'
 import frCommon from './locales/fr/common.json'
 import frFeedback from './locales/fr/feedback.json'
 import frInbox from './locales/fr/inbox.json'
+import frDashboards from './locales/fr/dashboards.json'
 import frAuth from './locales/fr/auth.json'
 import frSearch from './locales/fr/search.json'
 import frKnowledgeFinder from './locales/fr/knowledgeFinder.json'
@@ -131,6 +136,7 @@ import itNativeShell from './locales/it/nativeShell.json'
 import itCommon from './locales/it/common.json'
 import itFeedback from './locales/it/feedback.json'
 import itInbox from './locales/it/inbox.json'
+import itDashboards from './locales/it/dashboards.json'
 import itAuth from './locales/it/auth.json'
 import itSearch from './locales/it/search.json'
 import itKnowledgeFinder from './locales/it/knowledgeFinder.json'
@@ -149,6 +155,7 @@ import esNativeShell from './locales/es/nativeShell.json'
 import esCommon from './locales/es/common.json'
 import esFeedback from './locales/es/feedback.json'
 import esInbox from './locales/es/inbox.json'
+import esDashboards from './locales/es/dashboards.json'
 import esAuth from './locales/es/auth.json'
 import esSearch from './locales/es/search.json'
 import esKnowledgeFinder from './locales/es/knowledgeFinder.json'
@@ -207,6 +214,7 @@ export const catalogs = {
     common: enGBCommon,
     feedback: enGBFeedback,
     inbox: enGBInbox,
+    dashboards: enGBDashboards,
     auth: enGBAuth,
     search: enGBSearch,
     knowledgeFinder: enGBKnowledgeFinder,
@@ -237,6 +245,7 @@ export const catalogs = {
     common: enUSCommon,
     feedback: enUSFeedback,
     inbox: enUSInbox,
+    dashboards: enUSDashboards,
     auth: enUSAuth,
     search: enUSSearch,
     knowledgeFinder: enUSKnowledgeFinder,
@@ -267,6 +276,7 @@ export const catalogs = {
     common: csCommon,
     feedback: csFeedback,
     inbox: csInbox,
+    dashboards: csDashboards,
     auth: csAuth,
     search: csSearch,
     knowledgeFinder: csKnowledgeFinder,
@@ -297,6 +307,7 @@ export const catalogs = {
     common: deCommon,
     feedback: deFeedback,
     inbox: deInbox,
+    dashboards: deDashboards,
     auth: deAuth,
     search: deSearch,
     knowledgeFinder: deKnowledgeFinder,
@@ -327,6 +338,7 @@ export const catalogs = {
     common: frCommon,
     feedback: frFeedback,
     inbox: frInbox,
+    dashboards: frDashboards,
     auth: frAuth,
     search: frSearch,
     knowledgeFinder: frKnowledgeFinder,
@@ -357,6 +369,7 @@ export const catalogs = {
     common: itCommon,
     feedback: itFeedback,
     inbox: itInbox,
+    dashboards: itDashboards,
     auth: itAuth,
     search: itSearch,
     knowledgeFinder: itKnowledgeFinder,
@@ -387,6 +400,7 @@ export const catalogs = {
     common: esCommon,
     feedback: esFeedback,
     inbox: esInbox,
+    dashboards: esDashboards,
     auth: esAuth,
     search: esSearch,
     knowledgeFinder: esKnowledgeFinder,

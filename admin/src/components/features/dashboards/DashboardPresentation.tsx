@@ -10,6 +10,7 @@
  */
 
 import { useCallback } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router-dom'
 import { DashboardPresentationMessageMetadataSchema } from '@nessie/schemas'
 import { useDashboard, type DashboardDetailRecord } from '../../../facades/dashboards/hooks'
@@ -19,16 +20,20 @@ import { useDashboardRealtime } from './DashboardRealtimeProvider'
 
 const PREVIEW_MAX_HEIGHT = 380
 
-const UnavailableDashboard = () => (
+const UnavailableDashboard = () => {
+  const { t } = useTranslation('dashboards')
+  return (
   <div
     className="rounded-lg border border-[color:var(--sep)] bg-[color:var(--panel)] px-3 py-2.5 text-xs text-[color:var(--tx3)]"
     data-testid="dashboard-presentation-unavailable"
   >
-    Dashboard unavailable — you may not have access to it any more.
+    {t('unavailableDashboard')}
   </div>
-)
+  )
+}
 
 const PresentedDashboard = ({ dashboard, threadId }: { dashboard: DashboardDetailRecord; threadId: string }) => {
+  const { t } = useTranslation('dashboards')
   const navigate = useNavigate()
   const { channelId } = useParams()
   const open = useCallback(() => {
@@ -39,7 +44,7 @@ const PresentedDashboard = ({ dashboard, threadId }: { dashboard: DashboardDetai
   return (
     <div className="mt-2">
       <ScaledDashboard
-        ariaLabel={`Open ${dashboard.title} in workspace`}
+        ariaLabel={t('openWorkspace', { title: dashboard.title })}
         data-testid="dashboard-presentation-preview"
         dashboard={dashboard}
         maxHeight={PREVIEW_MAX_HEIGHT}

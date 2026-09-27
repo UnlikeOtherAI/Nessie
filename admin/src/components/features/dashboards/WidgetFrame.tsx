@@ -8,6 +8,8 @@
  */
 
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import i18n from '../../../i18n/i18n'
 
 import { SkeletonBlock } from '../../primitives/Skeleton'
 import type {
@@ -35,6 +37,7 @@ const stateDot: Record<string, string> = {
 }
 
 const FreshnessFooter = ({ projection }: { projection: DashboardWidgetProjection }) => {
+  const { t } = useTranslation('dashboards')
   const { state, fetchedAt, errorCode } = projection
   // A frozen snapshot must never say "Live". It carries a snapshotId, and that
   // is the only thing separating "these numbers are current" from "these are a
@@ -44,24 +47,24 @@ const FreshnessFooter = ({ projection }: { projection: DashboardWidgetProjection
 
   const label = (() => {
     if (frozen) {
-      return `Snapshot · ${fetchedAt ? formatMoment(fetchedAt) : 'a past moment'}`
+      return t('freshness_snapshot', { time: fetchedAt ? formatMoment(fetchedAt, i18n.language) : t('freshness_pastMoment') })
     }
     switch (state) {
       case 'fresh':
-        return `Live · ${formatRelative(fetchedAt)}`
+        return t('freshness_live', { time: formatRelative(fetchedAt, i18n.language) })
       case 'stale':
-        return `Stale · updated ${formatRelative(fetchedAt)}`
+        return t('freshness_stale', { time: formatRelative(fetchedAt, i18n.language) })
       case 'empty':
-        return `No data returned · ${formatRelative(fetchedAt)}`
+        return t('freshness_empty', { time: formatRelative(fetchedAt, i18n.language) })
       case 'loading':
-        return 'Waiting for its first refresh'
+        return t('freshness_firstRefresh')
       case 'denied':
-        return 'You do not have access to this data'
+        return t('freshness_noAccess')
       case 'unsupported':
-        return 'Needs an administrator update'
+        return t('freshness_adminUpdate')
       case 'error':
       default:
-        return fetchedAt ? `Refresh failed · showing ${formatRelative(fetchedAt)}` : 'Data unavailable'
+        return fetchedAt ? t('freshness_failed', { time: formatRelative(fetchedAt, i18n.language) }) : t('freshness_unavailable')
     }
   })()
 
@@ -87,7 +90,7 @@ const FreshnessFooter = ({ projection }: { projection: DashboardWidgetProjection
         <span className="text-[color:var(--tx3)]">· {errorCode}</span>
       ) : null}
       {projection.authorityLabel ? (
-        <span className="ml-auto" title="Whose access refreshes this data">
+        <span className="ml-auto" title={t('freshness_authority')}>
           {projection.authorityLabel}
         </span>
       ) : null}
@@ -102,6 +105,7 @@ export const WidgetFrame = ({
   onRetry,
   compact,
 }: WidgetFrameProps) => {
+  const { t } = useTranslation('dashboards')
   const emphasis = presentation?.style === 'emphasis'
   const dense = compact || presentation?.density === 'compact'
   const quiet = presentation?.style === 'compact'
@@ -131,7 +135,7 @@ export const WidgetFrame = ({
           ].join(' ')}
           title={presentation?.title}
         >
-          {presentation?.title ?? 'Widget'}
+          {presentation?.title ?? t('widget')}
         </h3>
         {presentation?.subtitle && !dense ? (
           <p className="truncate text-[11px] uppercase tracking-wide text-[color:var(--tx3)]">
@@ -154,7 +158,7 @@ export const WidgetFrame = ({
           onClick={onRetry}
           type="button"
         >
-          Retry
+          {t('retry')}
         </button>
       ) : null}
 
