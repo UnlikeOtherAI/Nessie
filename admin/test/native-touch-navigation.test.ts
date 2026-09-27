@@ -303,7 +303,7 @@ test('the native phone home chrome delegates team, history, account, and Channel
   assert.match(nativeTeamAvatar, /onError=\{\(\) => setFailedRasterUrl\(source\.uri\)\}/)
 })
 
-test('the account menu is Availability, Status, Your settings, Send feedback, Sign out', () => {
+test('the account menu includes pairing and Debug doorways with the account actions', () => {
   const popover = readSource('../src/layouts/admin-shell/UserMenuPopover.tsx')
   const trigger = readSource('../src/layouts/admin-shell/UserMenuTrigger.tsx')
 
@@ -311,23 +311,26 @@ test('the account menu is Availability, Status, Your settings, Send feedback, Si
   assert.doesNotMatch(trigger, /auth=\{me\.auth\}/)
   const availability = popover.indexOf('<PresenceControl />')
   const status = popover.indexOf('<StatusSection onClose={onClose} />')
+  const personal = popover.indexOf('to="/settings/computers?create=personal"')
+  const team = popover.indexOf('to="/settings/computers?create=team"')
   const settings = popover.indexOf('to="/settings"')
   const feedback = popover.indexOf('to="/feedback"')
+  const debug = popover.indexOf('to="/admin/advanced/debug"')
   const signOut = popover.indexOf('<span>Sign out</span>')
 
   assert.ok(availability >= 0 && availability < status)
-  assert.ok(status < settings)
-  assert.ok(settings < feedback)
-  assert.ok(feedback < signOut)
+  assert.ok(status < personal && personal < team)
+  assert.ok(team < feedback && feedback < debug)
+  assert.ok(debug < settings && settings < signOut)
   assert.match(
     popover.slice(feedback, signOut),
     /<div className="admin-account-menu-divider" \/>/,
   )
   assert.match(popover, /<Settings aria-hidden="true" strokeWidth=\{2\} \/>/)
   assert.match(popover, /<CircleHelp aria-hidden="true" strokeWidth=\{2\} \/>/)
+  assert.match(popover, /<Plus aria-hidden="true" strokeWidth=\{2\} \/>/)
+  assert.match(popover, /<Bug aria-hidden="true" strokeWidth=\{2\} \/>/)
   assert.match(popover, /<LogOut aria-hidden="true" strokeWidth=\{2\} \/>/)
-  // The computers a person paired are Your settings › Your computers, and the
-  // session debug is Admin › Advanced; neither is a menu row any more.
   assert.doesNotMatch(popover, /ExecutorSection|DebugTokenButton/)
 })
 

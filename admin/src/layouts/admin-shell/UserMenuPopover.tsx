@@ -1,6 +1,6 @@
 import { type RefObject } from 'react'
 import { Link } from 'react-router-dom'
-import { CircleHelp, LogOut, Settings } from 'lucide-react'
+import { Bug, CircleHelp, LogOut, Plus, Settings } from 'lucide-react'
 import type { MeUser } from '@nessie/schemas'
 import { Popover } from '../../components/overlays/Popover'
 import { UserAvatar } from '../../components/shared/UserAvatar'
@@ -25,9 +25,8 @@ type UserMenuPopoverProps = {
 // — beside it on the rail, beneath its right edge in the top bar — through the
 // one Popover primitive, so the flip and clamp are not its business.
 //
-// Availability · Status · Your settings · Send feedback · Sign out, and
-// nothing else: the computers a person paired are Your settings › Your
-// computers, and the session debug is Admin › Advanced.
+// Pairing and session debug remain reachable here as direct actions, alongside
+// their owning pages in Your settings and Admin › Advanced.
 export const UserMenuPopover = ({
   anchorRef,
   user,
@@ -80,17 +79,32 @@ export const UserMenuPopover = ({
 
       <div className="admin-account-menu-divider" />
 
-      <Link className="admin-account-menu-row" onClick={onClose} to="/settings">
-        <Settings aria-hidden="true" strokeWidth={2} />
-        <span>Your settings</span>
+      <Link className="admin-account-menu-row" onClick={onClose} to="/settings/computers?create=personal">
+        <Plus aria-hidden="true" strokeWidth={2} />
+        <span>Add Personal Executor</span>
       </Link>
-      <Link className="admin-account-menu-row" onClick={onClose} to="/feedback">
-        <CircleHelp aria-hidden="true" strokeWidth={2} />
-        <span>Send feedback</span>
+      <Link className="admin-account-menu-row" onClick={onClose} to="/settings/computers?create=team">
+        <Plus aria-hidden="true" strokeWidth={2} />
+        <span>Add Team Executor</span>
       </Link>
 
       <div className="admin-account-menu-divider" />
 
+      <Link className="admin-account-menu-row" onClick={onClose} to="/feedback">
+        <CircleHelp aria-hidden="true" strokeWidth={2} />
+        <span>Send feedback</span>
+      </Link>
+      <Link className="admin-account-menu-row" onClick={onClose} to="/admin/advanced/debug">
+        <Bug aria-hidden="true" strokeWidth={2} />
+        <span>Debug</span>
+      </Link>
+
+      <div className="admin-account-menu-divider" />
+
+      <Link className="admin-account-menu-row" onClick={onClose} to="/settings">
+        <Settings aria-hidden="true" strokeWidth={2} />
+        <span>Your settings</span>
+      </Link>
       <button
         className="admin-account-menu-row"
         onClick={() => {

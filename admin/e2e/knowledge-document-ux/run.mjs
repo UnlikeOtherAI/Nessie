@@ -102,8 +102,24 @@ try {
   assert.ok(await settingsRow.locator('svg.lucide').count(), 'account actions use outlined icons')
   assert.equal(await settingsRow.evaluate((element) => Math.round(element.getBoundingClientRect().height)), 32,
     'account actions use the Channels menu row height')
+  for (const label of ['Add Personal Executor', 'Add Team Executor', 'Debug']) {
+    const action = accountMenu.getByRole('link', { name: label })
+    assert.ok(await action.locator('svg.lucide').count(), `${label} uses a Channels-style outline icon`)
+    assert.equal(await action.evaluate((element) => Math.round(element.getBoundingClientRect().height)), 32,
+      `${label} uses the Channels menu row height`)
+  }
   await page.screenshot({ path: '/private/tmp/nessie-account-menu-channels.png', fullPage: true })
-  await page.keyboard.press('Escape')
+  for (const audience of ['Personal', 'Team']) {
+    await accountMenu.getByRole('link', { name: `Add ${audience} Executor` }).click()
+    await page.waitForURL(/\/settings\/computers/)
+    await page.getByRole('dialog', { name: 'Pair a computer' }).waitFor()
+    await go('/knowledge-base')
+    await page.getByRole('button', { name: 'Account menu' }).first().click()
+  }
+  await accountMenu.getByRole('link', { name: 'Debug' }).click()
+  await page.waitForURL(/\/admin\/advanced\/debug/)
+  await page.getByRole('heading', { name: 'Session debug' }).waitFor()
+  await go('/knowledge-base')
   await row('virtual:agents').click()
   await page.waitForURL(/\/knowledge-base\/agents\?view=tree/)
   assert.equal(new URL(page.url()).searchParams.get('view'), 'tree')

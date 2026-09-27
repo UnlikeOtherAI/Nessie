@@ -285,10 +285,10 @@ Why: the section ids are a wire contract with the installed native shells and
 the surface registry, and this plan changes none of them. Renaming Knowledge
 to Documents, or Admin to Manage, is a separate decision (§12).
 
-Avatar menu: Availability · Status · **Your settings** · Send feedback · Sign
-out. The Executors rows leave the menu (their home is Your settings › Your
-computers and Admin › Agents › Computers); Debug moves to Advanced; Full refresh stays
-only on native shells.
+Avatar menu: Availability · Status · Add Personal Executor · Add Team Executor ·
+Send feedback · Debug · **Your settings** · Sign out. The add actions open the
+pairing dialog on Your settings › Your computers; Debug opens Advanced › Session
+debug. Full refresh stays only on native shells.
 
 Team switcher: unchanged in function, but the desktop trigger shows
 "Organisation › Team" as text beside the avatar, "Add team" opens Admin › Teams
@@ -567,7 +567,7 @@ functions with no consumer today (§9).
 |---|---|
 | Rail Admin → `/settings` → own Profile | Rail Admin → Admin › Agents for everyone, with the Organisation group rendered whenever any of its items is visible (People for any member on an SSO session; Overview first from phase 3); Profile → avatar › Your settings |
 | Team switcher: switch org+team, Invitations with Accept, Add team (tab New organisation) | Same switcher; "Organisation › Team" as text on desktop; Add team → Admin › Teams › New team; Create an organisation… its own row and dialog |
-| Avatar menu: Availability, Status, Executors rows, Feedback, Debug, Account settings, Log out | Availability, Status, Your settings, Send feedback, Sign out; Debug → Advanced › Session debug; computers → Your settings › Your computers |
+| Avatar menu: Availability, Status, Executors rows, Feedback, Debug, Account settings, Log out | Availability, Status, Add Personal Executor, Add Team Executor, Send feedback, Debug, Your settings, Sign out; pairing → Your settings › Your computers; Debug → Advanced › Session debug |
 | Create menu: Message, Channel, Project, Agent | Same |
 | Alerts bell, `/alerts` page (Unread only, Mark all read, Accept invitation) | Same, and the bell added to phone home header, native roots, and kept visible in focus mode with a muted style |
 | `/feedback` (Send feedback, Your feedback list, GitHub issue link) | Avatar › Send feedback (same page, eyebrow removed) |
@@ -724,7 +724,7 @@ anything depends on it and what to do.
 | Three "Agents" settings tabs holding cloud browser, Ollama and mailboxes | The settings are real | Dissolve into Company connections and AI models |
 | Team › Settings with one field | Real field | Dissolve into Admin › Teams |
 | Muted channels listing every private conversation with a raw visibility word | Real preference | Show only muted rows with Unmute |
-| Debug (session debug) in every avatar menu | Support only | Advanced |
+| Debug (session debug) in every avatar menu | Support only | Avatar doorway to Advanced › Session debug |
 | Global agents tab whose rows open a disabled form | Real rows | Built-in tab with a Provided-by-Nessie note and only working tabs |
 | Two project overviews | Real page | One route |
 | Calendar & Meet tab with no list; duplicate email lists with two vocabularies | Real connections | One account list (§6.7) |
