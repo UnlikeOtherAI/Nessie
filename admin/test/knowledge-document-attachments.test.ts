@@ -13,11 +13,11 @@ test('document and file details expose attachments inline with list and grid lay
   assert.match(preview, /<AttachmentsDrawer[\s\S]*?inline/)
   assert.match(file, /<AttachmentsDrawer[\s\S]*?inline/)
   assert.match(attachments, /'grid' \| 'list'/)
-  assert.match(attachments, /Add attachment/)
+  assert.match(attachments, /t\('addAttachment'\)/)
   assert.match(attachments, /attachmentThumbnailPath/)
   assert.match(attachments, /useAttachmentViewer/)
-  assert.match(attachments, /Download \$\{attachment\.filename\}/)
-  assert.match(attachments, /Delete \$\{attachment\.filename\}/)
+  assert.match(attachments, /t\('downloadAttachmentNamed', \{ filename: attachment\.filename \}\)/)
+  assert.match(attachments, /t\('deleteAttachmentNamed', \{ filename: attachment\.filename \}\)/)
 })
 
 test('document sections use matching headings inline below the body', () => {
