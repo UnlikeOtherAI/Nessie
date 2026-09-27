@@ -319,7 +319,7 @@ test('the account menu restores Debug after feedback on every shell', () => {
   const alerts = popover.indexOf('to="/alerts"')
   const settings = popover.indexOf('to="/settings"')
   const feedback = popover.indexOf('to="/feedback"')
-  const debug = popover.indexOf("t('sessionDebug.shortTitle', { ns: 'common' })")
+  const debug = popover.indexOf("tCommon('sessionDebug.shortTitle')")
   const signOut = popover.indexOf("t('overhaul.signOut')")
 
   assert.ok(availability >= 0 && availability < status)
