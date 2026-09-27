@@ -302,7 +302,12 @@
       "high": "Élevée",
       "urgent": "Urgente",
       "named": "Priorité : {{priority}}"
-    }
+    },
+    "moreChips_one": "{{count}} de plus",
+    "moreChips_few": "{{count}} de plus",
+    "moreChips_many": "{{count}} de plus",
+    "moreChips_other": "{{count}} de plus",
+    "moreChips": "{{count}} de plus"
   },
   "comments": {
     "connectionOwner": "le propriétaire de la connexion",
@@ -551,7 +556,9 @@
     },
     "saveError": "Impossible d’enregistrer les paramètres du tableau",
     "nameRequired": "Le nom du tableau est obligatoire.",
-    "deleteError": "Impossible de supprimer le tableau"
+    "deleteError": "Impossible de supprimer le tableau",
+    "openBoard": "Ouvrir le tableau",
+    "backToBoards": "Retour aux tableaux"
   },
   "projectSettings": {
     "permission": "Seuls les membres du projet, les propriétaires ou les administrateurs de l’organisation peuvent modifier ses paramètres.",
@@ -636,7 +643,8 @@
     "writeMode": "Mode d’écriture",
     "writeModeError": "Impossible de modifier le mode d’écriture",
     "readOnly": "Lecture seule",
-    "makeOneAt": "Créez-en un sur"
+    "makeOneAt": "Créez-en un sur",
+    "remotePersonTooltip": "La personne {{displayName}} sur {{provider}} n’a pas de compte Nessie. Associez-la dans Paramètres → Sources → Personnes."
   },
   "fieldSettings": {
     "duplicateOption": "« {{label}} » est déjà une option de {{name}}.",
