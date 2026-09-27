@@ -140,7 +140,18 @@ put a "create an agent" card in a private conversation. `useChannelTab`
 decides both from one `resolveConversationAgent`, and holds `?tab=` unchanged
 until the channel, agent and Personal-Assistant reads have landed — otherwise
 a deep link to a conversation's To-dos is rewritten to Messages before the
-facts that justify it arrive.
+facts that justify it arrive. The agent reads are two: `GET /api/agents` omits
+every system-managed row, so a global agent (the Agent Designer, the Dashboard
+Designer) arrives only with the `scope=all` read, and
+`useChannelPlaceableAgents` reports that one as `systemAgentsPending`. Leaving
+it out reset a Designer DM's `?tab=agent` to Messages on every reload.
+
+On an agent's own home DM — the Personal Assistant's, or a global agent's —
+the Agent section adds one banner (`SystemAgentBanner`): the conversation is
+private, the agent works there with the reader's permissions, its surface and
+delegation, and its model. It repeats nothing the section already shows (the
+identity card, the header's "System managed", Instructions, Tools), and it is
+never drawn where the agent is merely placed, because there it is advice-only.
 
 A named param is used wherever `tab` would collide: `status` on Keys and Saved
 keys because it narrows the list rather than switching a section, beside a
