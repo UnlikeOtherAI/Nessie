@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
 import {
   PROVIDER_LABEL,
@@ -66,6 +67,7 @@ export const SourcesSettingsSection = ({
   projectId,
   startWithConnect,
 }: SourcesSettingsSectionProps) => {
+  const { t } = useTranslation('projects')
   const [searchParams, setSearchParams] = useSearchParams()
   const selectedSourceId = searchParams.get('source') ?? ''
   const onSelectSource = (sourceId: string) =>
@@ -85,14 +87,12 @@ export const SourcesSettingsSection = ({
   return (
     <>
       <Section
-        description="Work from another system, mirrored onto this project's boards as ordinary
-          tasks. Agents, approvals and search treat them exactly like native work."
-        title="Connected tools"
+        description={t('sourceSettings.description')}
+        title={t('projectSettings.sectionLabels.sources')}
       >
         {sources.length === 0 ? (
-          <EmptyState title="No tools connected.">
-            Connect Jira, Linear, Trello or GitHub to bring their work onto this
-            project&rsquo;s boards.
+          <EmptyState title={t('sourceSettings.noneTitle')}>
+            {t('sourceSettings.noneBody')}
           </EmptyState>
         ) : (
           <div className="grid gap-1">
@@ -194,7 +194,7 @@ export const SourcesSettingsSection = ({
               onClick={() => setConnectOpen(true)}
               type="button"
             >
-              Connect a tool
+              {t('sourceSettings.connectTitle')}
             </button>
           </div>
         ) : null}

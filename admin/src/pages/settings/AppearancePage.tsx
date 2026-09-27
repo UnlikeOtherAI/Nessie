@@ -9,13 +9,15 @@ import { TypePanel } from './appearance/TypePanel'
  * group of choices, and a page with fewer than three concerns has sections,
  * not tabs.
  */
-export const AppearancePage = () => (
-  <SettingsPanel eyebrow="Your settings" title="Appearance">
-    <div className="grid gap-4">
-      <ColoursPanel />
-      <TypePanel />
-      <AppIconPanel />
-    </div>
-  </SettingsPanel>
+export const AppearancePage = () => {
+  const { t } = useTranslation('settings')
+  return (
+    <SettingsPanel eyebrow={t('security.yourSettings')} title={t('appearance.title')}>
+      <div className="grid gap-4">
+        <ColoursPanel />
+        <TypePanel />
+        <AppIconPanel />
+      </div>
+    </SettingsPanel>
   )
 }

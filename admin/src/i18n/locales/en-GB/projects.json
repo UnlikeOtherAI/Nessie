@@ -430,7 +430,8 @@
     "no": "No",
     "delete": "Delete",
     "back": "Back",
-    "add": "Add"
+    "add": "Add",
+    "saving": "Saving…"
   },
   "boards": {
     "create": {
@@ -564,7 +565,70 @@
     "permission": "Only members of this project, or an organisation owner or admin, can change its settings.",
     "sections": "Project settings sections",
     "fields": "Fields",
-    "sources": "Sources"
+    "sources": "Sources",
+    "loadError": "Could not load project settings.",
+    "unavailable": "This project is unavailable.",
+    "loading": "Loading project settings…",
+    "boardsDescription": "Boards organise this project’s work into separate views.",
+    "computers": {
+      "share": "Share a computer",
+      "noPaired": "You have no paired computers to share.",
+      "all": "All computers",
+      "description": "Computers shared with this project or its team.",
+      "title": "Computers",
+      "loadError": "Could not load computers.",
+      "loading": "Loading computers…",
+      "empty": "No computers are shared with this project."
+    },
+    "delete": {
+      "description": "Permanently delete this project and its contents.",
+      "title": "Delete project",
+      "blocked": "This project cannot be deleted yet:",
+      "action": "Delete project",
+      "confirmBody": "This permanently deletes the project and its contents. This cannot be undone.",
+      "confirmTitle": "Delete {{name}}?",
+      "openDocuments": "Open project documents",
+      "hasDocuments": "This project still contains documents.",
+      "openComputers": "Open shared computers",
+      "hasComputers": "This project still has shared computers.",
+      "mirrorsTeam": "This project mirrors a team and cannot be deleted.",
+      "genericBlock": "This project has something that prevents deletion.",
+      "notEmpty": "This project is not empty and cannot be deleted.",
+      "failed": "Could not delete this project. Try again."
+    },
+    "nameAndDescription": "Name and description",
+    "pictureDescription": "Choose an emoji or upload a project picture.",
+    "picture": "Project picture",
+    "visibilityTitle": "Visibility",
+    "peopleDescription_one": "{{count}} person in this project.",
+    "peopleDescription_other": "{{count}} people in this project.",
+    "searchPeople": "Search people",
+    "searchPeoplePlaceholder": "Search by name or email",
+    "peopleNoMatches": "No people match this search.",
+    "addToThisProject": "Add to this project",
+    "chooseEmoji": "Choose project emoji",
+    "sectionLabels": {
+      "general": "General",
+      "people": "People",
+      "boards": "Boards",
+      "fields": "Fields",
+      "sources": "Connected tools",
+      "computers": "Computers"
+    },
+    "visibility": {
+      "publicDescription": "Anyone in the organisation can find and view this project.",
+      "protectedDescription": "Only project members and administrators can view this project.",
+      "publicConsequence": "Everyone in the organisation can see this project.",
+      "protectedConsequence": "Only members and administrators can see this project."
+    },
+    "peopleDescription": "{{count}} people in this project.",
+    "peopleDescription_few": "{{count}} people in this project.",
+    "peopleDescription_many": "{{count}} people in this project.",
+    "changeRefusal": {
+      "teamNameManaged": "The team name is managed by your sign-in provider.",
+      "membershipManaged": "Project membership is managed by your sign-in provider.",
+      "generic": "Could not save the project changes. Try again."
+    }
   },
   "sourceSettings": {
     "signInError": "Could not start sign-in",

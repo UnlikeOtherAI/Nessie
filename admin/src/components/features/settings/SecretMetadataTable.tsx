@@ -41,27 +41,6 @@ const statusTone: Record<SecretRecord['status'], PillTone> = {
   revoked: 'danger',
 }
 
-const statusLabel: Record<SecretRecord['status'], string> = {
-  active: 'Active',
-  expired: 'Expired',
-  revoked: 'Revoked',
-}
-
-const emptyCopy: Record<SecretPageScope, Record<SecretsTab, string>> = {
-  organization: {
-    active: 'No organisation keys yet. Use “Add a key” to add one everybody inherits.',
-    revoked: 'No organisation key has been revoked.',
-  },
-  personal: {
-    active: 'No keys reach you yet. Use “Add a key” to save one of your own.',
-    revoked: 'Nothing here has been revoked.',
-  },
-  team: {
-    active: 'No keys reach this team yet. Use “Add a key” to add one.',
-    revoked: 'No key in this team has been revoked.',
-  },
-}
-
 /**
  * The rows one page shows. Each level sees itself and everything above it,
  * because that is the whole point of the cascade: the organisation page is the
@@ -224,14 +203,14 @@ export const SecretMetadataTable = ({
   const active = tab === 'active'
   const columns: (DataTableColumn<SecretRow> | null)[] = [
     {
-      header: 'Key',
+      header: t('secrets.secretKey'),
       key: 'name',
-      render: (secret) => <MetadataCell label="Key" value={secret.name} />,
+      render: (secret) => <MetadataCell label={t('secrets.secretKey')} value={secret.name} />,
     },
     {
       header: t('secrets.reference'),
       key: 'reference',
-      render: (secret) => <MetadataCell label="Reference" value={secret.reference} />,
+      render: (secret) => <MetadataCell label={t('secrets.reference')} value={secret.reference} />,
     },
     // The organisation page is a single level, so every row would read
     // "Organisation" — the page title already says it.
@@ -242,7 +221,7 @@ export const SecretMetadataTable = ({
       secondary: true,
     },
     active ? {
-      header: 'Where it comes from',
+      header: t('secrets.whereFrom'),
       key: 'precedence',
       render: (secret) => <PrecedenceCell secret={secret} />,
       secondary: true,
@@ -281,7 +260,7 @@ export const SecretMetadataTable = ({
         columns={columns.filter((column): column is DataTableColumn<SecretRow> => column !== null)}
         empty={<EmptyState>{t(`secrets.empty.${pageScope}.${tab}`)}</EmptyState>}
         expandable={false}
-        label="Keys table"
+        label={t('secrets.table')}
         loading={isLoading}
         minWidth="46rem"
         rowClassName={(secret) => (secret.lockedBy ? 'opacity-60' : undefined)}
@@ -300,7 +279,7 @@ export const SecretMetadataTable = ({
           setPendingRevoke(null)
         }}
         open={pendingRevoke !== null}
-        title="Revoke this key?"
+        title={t('secrets.revokeKeyTitle')}
       />
     </>
   )

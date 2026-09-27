@@ -290,5 +290,16 @@
     "clientRegistrationFailed": "Impossible d’enregistrer Nessie auprès de {{app}} pour vous connecter. Réessayez — si le problème persiste, demandez au fournisseur si la connexion par des services tiers est activée.",
     "clientApprovalRequired": "{{app}} accepte uniquement les clients de connexion préapprouvés. Demandez au fournisseur d’autoriser Nessie, puis reconnectez l’application.",
     "connectionFailed": "Une erreur s’est produite lors de la connexion à {{app}}. Rien n’a été enregistré. Réessayez."
+  },
+  "locked": {
+    "title": "Applications verrouillées",
+    "description": "Les applications verrouillées par un administrateur de l’organisation ne peuvent pas être supprimées ni déconnectées ici.",
+    "empty": "Aucune application verrouillée.",
+    "loadError": "Impossible de charger les applications verrouillées.",
+    "stillConnected_one": "{{count}} application toujours connectée",
+    "stillConnected_other": "{{count}} applications toujours connectées",
+    "stillConnected": "{{count}} applications toujours connectées",
+    "stillConnected_few": "{{count}} applications toujours connectées",
+    "stillConnected_many": "{{count}} applications toujours connectées"
   }
 }

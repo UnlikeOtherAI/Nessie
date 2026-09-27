@@ -38,6 +38,7 @@ const orgPairedAgentsListStore = createListPageStore()
  * needs to end somebody's credential, not to tell two of them apart.
  */
 const OrganizationPairedAgentsBody = ({ host }: { host?: SettingsTabHostProps }) => {
+  const { t } = useTranslation('settings')
   const navigate = useNavigate()
   // A revoke or a switch that silently failed would leave an owner believing
   // they had ended access they had not, which is the one outcome this surface
@@ -94,7 +95,7 @@ const OrganizationPairedAgentsBody = ({ host }: { host?: SettingsTabHostProps })
   return (
     <SettingsPanel
       actions={actions}
-      eyebrow="Organisation"
+      eyebrow={t('organization.organisation')}
       host={host}
       footer={
         <PaginationFooter
@@ -113,22 +114,20 @@ const OrganizationPairedAgentsBody = ({ host }: { host?: SettingsTabHostProps })
       }
       subtitle={
         <p className="max-w-3xl text-sm text-[color:var(--tx3)]">
-          Pairing lets a member connect an outside program — Claude Code, Codex, and others —
-          to their own account, which the program then works as for ninety days.{' '}
+          {t('pairedAgents.organizationIntro')}{' '}
           {allowed
-            ? 'People may sign in programs today.'
-            : 'Nobody can complete a new pairing. Credentials already issued keep working until '
-              + 'they are revoked or expire — revoke them below if that is not what you want.'}
+            ? t('pairedAgents.organizationPairingAllowed')
+            : t('pairedAgents.organizationPairingUnavailable')}
         </p>
       }
-      title="Programs signed in as people"
+      title={t('pairedAgents.orgListTitle')}
     >
       <div className="grid gap-3">
         <FormError>{actionError}</FormError>
 
         <PairedAgentsTable
           credentials={pageRows}
-          emptyMessage="Nothing paired. No member of this organisation has paired an outside program."
+          emptyMessage={t('pairedAgents.emptyOrganization')}
           isLoading={credentials.isPending}
           onOpen={(credentialId) =>
             void navigate(`/admin/security/programs/${credentialId}`)}

@@ -27,6 +27,7 @@ const PROVIDER_DISPLAY_KEYS: Record<string, string> = {
 // Who you are here. The session this device holds is Security's (This
 // device), beside the other sessions and the programs signed in as you.
 export const SettingsProfilePage = () => {
+  const { t } = useTranslation('settings')
   const navigate = useNavigate()
   const { me, logout } = useAuthSession()
   const statusesQuery = useStatuses()
@@ -70,8 +71,8 @@ export const SettingsProfilePage = () => {
 
   return (
     <SettingsPanel
-      eyebrow="Your settings"
-      title="Profile"
+      eyebrow={t('security.yourSettings')}
+      title={t('profile.title')}
       actions={[
         {
           id: 'sign-out',
