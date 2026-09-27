@@ -1,13 +1,13 @@
 import { faBellSlash, faBolt, faCircleStop } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { useTranslation } from 'react-i18next'
 import {
-  TICKET_WORK_THREAD_EVENT_LABELS,
   TicketWorkThreadEventSchema,
   type TicketWorkThreadEvent,
 } from '@nessie/schemas'
 
 import type { ThreadMessageRecord } from '../../../lib/api-client'
-import { formatClock } from '../channels/channel-feed'
+import { ticketWorkClock } from './ticket-work-presentation'
 
 /**
  * One compact row in a ticket's work thread for each thing that happened to
@@ -45,22 +45,32 @@ export const TicketWorkEventRow = ({
 }: {
   event: TicketWorkThreadEvent
   message: ThreadMessageRecord
-}) => (
-  <div
-    className="flex items-start gap-2 px-5 py-1 text-xs text-[color:var(--tx3)]"
-    data-testid="ticket-work-event-row"
-    data-work-event={event.kind}
-    role="status"
-  >
-    <FontAwesomeIcon
-      aria-hidden
-      className={`mt-0.5 h-3 w-3 shrink-0 ${EVENT_ICON_TONE[event.kind]}`}
-      icon={EVENT_ICON[event.kind]}
-    />
-    <span className="min-w-0 flex-1 break-words">
-      <span className="font-semibold text-[color:var(--tx2)]">{TICKET_WORK_THREAD_EVENT_LABELS[event.kind]}:</span>{' '}
-      {event.summary}
-    </span>
-    <time className="shrink-0 tabular-nums" dateTime={message.createdAt}>{formatClock(message.createdAt)}</time>
-  </div>
-)
+}) => {
+  const { t } = useTranslation('triggers')
+  const eventLabels: Record<TicketWorkThreadEvent['kind'], string> = {
+    woken: t('ticket.workUi.eventKind.woken'),
+    stopped: t('ticket.workUi.eventKind.stopped'),
+    document_woken: t('ticket.workUi.eventKind.document_woken'),
+    reminder_cancelled: t('ticket.workUi.eventKind.reminder_cancelled'),
+  }
+  const eventLabel = eventLabels[event.kind]
+  return (
+    <div
+      className="flex items-start gap-2 px-5 py-1 text-xs text-[color:var(--tx3)]"
+      data-testid="ticket-work-event-row"
+      data-work-event={event.kind}
+      role="status"
+    >
+      <FontAwesomeIcon
+        aria-hidden
+        className={`mt-0.5 h-3 w-3 shrink-0 ${EVENT_ICON_TONE[event.kind]}`}
+        icon={EVENT_ICON[event.kind]}
+      />
+      <span className="min-w-0 flex-1 break-words">
+        <span className="font-semibold text-[color:var(--tx2)]">{eventLabel}:</span>{' '}
+        {event.summary}
+      </span>
+      <time className="shrink-0 tabular-nums" dateTime={message.createdAt}>{ticketWorkClock(message.createdAt)}</time>
+    </div>
+  )
+}

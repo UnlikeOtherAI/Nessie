@@ -218,7 +218,7 @@ test('the chip says when the agent checks back, and what it waits on', () => {
     ...record, pendingReminder: { id: 'r', dueAt: due.toISOString(), note: 'waiting for CI' },
   } as never)
   // Today's time as this viewer's locale writes it.
-  const at = due.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  const at = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' }).format(due)
   assert.equal(line, `Checking back at ${at} — waiting for CI`)
   assert.equal(
     ticketWorkQuestionLine({ ...record, awaitingAnswerAt: due.toISOString() } as never),
