@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { formErrorMessage } from '../../facades/forms/form-errors'
 import { useStartAgentConversation } from '../../facades/agents/hooks'
 import { parseThreadIdFromPath } from '../../lib/channel-route'
 import { focusComposerState } from '../../components/features/agents/conversations/conversation-intent'
@@ -47,7 +48,7 @@ export const SidebarAgentSessions = ({
       const result = await start.mutateAsync({ agentId, channelId })
       void navigate(conversationPath(result.conversation), { state: focusComposerState() })
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t('sidebar.startFailed'))
+      setError(formErrorMessage(cause, t('sidebar.startFailed')))
     }
   }
 

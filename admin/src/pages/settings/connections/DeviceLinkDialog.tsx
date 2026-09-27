@@ -8,6 +8,7 @@ import {
   type DeviceStart,
   type ModelSubscriptionProviderOption,
 } from '../../../facades/subscriptions/hooks'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { Dialog } from '../../../components/shared/Dialog'
 import { renderFieldError } from '../../../components/shared/FormFieldError'
 import {
@@ -99,7 +100,7 @@ export const DeviceLinkDialog = ({
       .catch((error: unknown) => {
         setPhase({
           kind: 'error',
-          message: error instanceof Error ? error.message : t('device.startFailed'),
+          message: formErrorMessage(error, t('device.startFailed')),
         })
       })
   }, [provider.key, subscriptionId, t])
@@ -140,7 +141,7 @@ export const DeviceLinkDialog = ({
         if (cancelled) return
         setPhase({
           kind: 'error',
-          message: error instanceof Error ? error.message : t('device.checkFailed'),
+          message: formErrorMessage(error, t('device.checkFailed')),
         })
         return
       }
@@ -176,7 +177,7 @@ export const DeviceLinkDialog = ({
     } catch (error) {
       setPhase({
         kind: 'error',
-        message: error instanceof Error ? error.message : t('device.completeFailed'),
+        message: formErrorMessage(error, t('device.completeFailed')),
       })
     }
   }

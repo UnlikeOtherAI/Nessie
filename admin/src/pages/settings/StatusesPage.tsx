@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { faPlus } from '@fortawesome/free-solid-svg-icons'
 import { useNavigate } from 'react-router-dom'
+import { formErrorMessage } from '../../facades/forms/form-errors'
 import { useClearActiveStatus, useStatuses } from '../../facades/statuses/hooks'
 import type { PageHeaderAction } from '../../components/shared/ResponsivePageHeader'
 import { FormError } from '../../components/shared/FormActions'
@@ -59,9 +60,7 @@ export const StatusesPage = () => {
         clearActiveStatus.mutate(undefined, {
           onError: (error) =>
             setActionError(
-              error instanceof Error
-                ? error.message
-                : t('statuses.clearFailed'),
+              formErrorMessage(error, t('statuses.clearFailed')),
             ),
         })
       },

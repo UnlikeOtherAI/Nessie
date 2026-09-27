@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { formErrorMessage } from '../../facades/forms/form-errors'
 import { useUpdatePreferences } from '../../facades/auth/hooks'
 import { useChannels, useSetChannelMute } from '../../facades/channels/hooks'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
@@ -51,7 +52,7 @@ export const NotificationsPage = ({ tabs }: SettingsTabHostProps) => {
       setChannelMuteOverrides((current) => ({ ...current, [channelId]: previousMuted }))
       setChannelFeedback({
         kind: 'error',
-        message: error instanceof Error ? error.message : t('notifications.channelSaveFailed'),
+        message: formErrorMessage(error, t('notifications.channelSaveFailed')),
       })
     }
   }

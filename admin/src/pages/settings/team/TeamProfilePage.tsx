@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { Card } from '../../../components/shared/Card'
 import { FormActions, FormError, FormSuccess } from '../../../components/shared/FormActions'
 import { FormField } from '../../../components/shared/FormField'
@@ -107,7 +108,7 @@ export const TeamProfilePage = ({ tabs, team }: SettingsTabHostProps & { team?: 
       await reconcileSession()
       setSaved(true)
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t('team.saveFailed'))
+      setError(formErrorMessage(cause, t('team.saveFailed')))
     }
   }
 

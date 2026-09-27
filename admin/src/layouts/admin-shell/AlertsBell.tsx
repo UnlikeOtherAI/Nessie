@@ -14,6 +14,7 @@ import {
   type UserAlertRecord,
 } from '../../facades/alerts/hooks'
 import { useAcceptTeamInvitation } from '../../facades/team/invitations'
+import { formErrorMessage } from '../../facades/forms/form-errors'
 import { useTranslation } from 'react-i18next'
 
 const DROPDOWN_ALERT_COUNT = 8
@@ -113,7 +114,7 @@ export const AlertsBell = () => {
               && acceptInvitation.variables?.inviteId === invite?.inviteId
             const acceptError = acceptInvitation.isError
               && acceptInvitation.variables?.inviteId === invite?.inviteId
-              ? acceptInvitation.error.message
+              ? formErrorMessage(acceptInvitation.error, t('teams.acceptFailed'))
               : null
             return (
               <AlertRow

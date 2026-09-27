@@ -5,6 +5,7 @@ import {
   type EvaluatedTheme,
   type OrganizationTheme,
 } from '@nessie/schemas'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { Card } from '../../../components/shared/Card'
 import { ColourField } from '../../../components/shared/ColourField'
 import { ConfirmDialog } from '../../../components/shared/ConfirmDialog'
@@ -101,7 +102,7 @@ export const OrganizationAppearancePage = ({ tabs }: SettingsTabHostProps) => {
       await updateTheme.mutateAsync(draft)
       setFeedback({ success: t('organization.themeSaved', { organization: organization?.name ?? t('organization.organisation') }) })
     } catch (error) {
-      setFeedback({ error: error instanceof Error ? error.message : t('organization.themeSaveFailed') })
+      setFeedback({ error: formErrorMessage(error, t('organization.themeSaveFailed')) })
     }
   }
 
@@ -112,7 +113,7 @@ export const OrganizationAppearancePage = ({ tabs }: SettingsTabHostProps) => {
       await updateTheme.mutateAsync(null)
       setFeedback({ success: t('organization.themeRemoved') })
     } catch (error) {
-      setFeedback({ error: error instanceof Error ? error.message : t('organization.themeRemoveFailed') })
+      setFeedback({ error: formErrorMessage(error, t('organization.themeRemoveFailed')) })
     }
   }
 

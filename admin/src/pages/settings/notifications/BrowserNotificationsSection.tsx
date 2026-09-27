@@ -10,6 +10,7 @@ import {
   isWebPushSupported,
   subscribeBrowser,
 } from '../../../lib/web-push'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { SectionLabel } from '../../../components/primitives/SectionLabel'
 import { Switch } from '../../../components/primitives/Switch'
 import { FeedbackBanner, type SettingsFeedback } from '../FeedbackBanner'
@@ -98,7 +99,7 @@ export const BrowserNotificationsSection = () => {
       setFeedback({
         kind: 'error',
         message:
-          error instanceof Error ? error.message : t('notifications.browserUpdateFailed'),
+          formErrorMessage(error, t('notifications.browserUpdateFailed')),
       })
     } finally {
       setBusy(false)

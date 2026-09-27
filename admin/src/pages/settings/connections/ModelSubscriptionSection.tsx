@@ -8,6 +8,7 @@ import {
   type ModelSubscription,
   type ModelSubscriptionProviderOption,
 } from '../../../facades/subscriptions/hooks'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { DeviceLinkDialog } from './DeviceLinkDialog'
 import { ConfirmDialog } from '../../../components/shared/ConfirmDialog'
 import { Dialog } from '../../../components/shared/Dialog'
@@ -61,7 +62,7 @@ const LinkDialog = ({
       onClose()
     } catch (cause) {
       setError(
-        cause instanceof Error ? cause.message : t('subscription.keyError'),
+        formErrorMessage(cause, t('subscription.keyError')),
       )
     }
   }

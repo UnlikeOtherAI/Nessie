@@ -8,6 +8,7 @@ import {
   useStartConnection,
   type BoardSourceConnectionRecord,
 } from '../../../facades/board-sources/hooks'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { ConfirmDialog } from '../../../components/shared/ConfirmDialog'
 import { EmptyState } from '../../../components/shared/EmptyState'
 import { FormError } from '../../../components/shared/FormActions'
@@ -44,7 +45,7 @@ export const ProjectToolConnections = () => {
       { provider, ...(reconnect ? { reauthorizeConnectionId: reconnect } : {}) },
       {
         onError: (cause) =>
-          setError(cause instanceof Error ? cause.message : t('projectTools.connectError')),
+          setError(formErrorMessage(cause, t('projectTools.connectError'))),
         onSuccess: ({ authorizeUrl }) => {
           window.open(authorizeUrl, 'nessie-board-source', 'width=620,height=760')
         },
@@ -137,7 +138,7 @@ export const ProjectToolConnections = () => {
           if (!target) return
           removeConnection.mutate(target.id, {
             onError: (cause) =>
-              setError(cause instanceof Error ? cause.message : t('projectTools.removeError')),
+              setError(formErrorMessage(cause, t('projectTools.removeError'))),
           })
         }}
         open={removeTarget !== null}

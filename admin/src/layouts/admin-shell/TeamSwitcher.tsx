@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { faChevronDown } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { isAdminRole, type UoaPendingTeamInvite } from '@nessie/schemas'
+import { formErrorMessage } from '../../facades/forms/form-errors'
 import { useAuthProviders } from '../../facades/auth/hooks'
 import { useCurrentOrganization } from '../../facades/organization/hooks'
 import { teamsFromMe, type Team } from '../../lib/teams'
@@ -119,9 +120,7 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
       close()
     } catch (error) {
       setSwitchError(
-        error instanceof Error
-          ? error.message
-          : t('teams.acceptFailed'),
+        formErrorMessage(error, t('teams.acceptFailed')),
       )
     } finally {
       setBusyInviteId(null)

@@ -1,6 +1,7 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { PushQuietHours, UserPreferences } from '@nessie/schemas'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import type { useUpdatePreferences } from '../../../facades/auth/hooks'
 import { requestNotificationPermission } from '../../../facades/notifications/permission'
 import { isReactNativeWebView } from '../../../lib/native-shell'
@@ -168,7 +169,7 @@ export const NotificationPreferencesForm = ({
     } catch (error) {
       setPreferenceFeedback({
         kind: 'error',
-        message: error instanceof Error ? error.message : t('notifications.preferencesSaveFailed'),
+        message: formErrorMessage(error, t('notifications.preferencesSaveFailed')),
       })
     }
   }
