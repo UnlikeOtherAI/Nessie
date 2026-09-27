@@ -194,6 +194,10 @@ export async function checkTranslations(i18nRoot, sourceRoot) {
       if (!leaves.size) errors.push(`${locale}/${file}: catalog has no string values`);
       for (const [key, value] of leaves) {
         if (!value.trim()) errors.push(`${locale}/${file}: ${key} has an empty translation`);
+        if (locale === 'cs' && key.endsWith('_one') && leaves.has(`${key.slice(0, -4)}_other`)
+          && !leaves.has(`${key.slice(0, -4)}_few`)) {
+          errors.push(`${locale}/${file}: missing Czech few form ${key.slice(0, -4)}_few`);
+        }
       }
       localeCatalogs.set(namespace, leaves);
     }
