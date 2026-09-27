@@ -94,9 +94,13 @@
     "showPage": "Zobrazit stránku {{page}}",
     "dragTask": "Přetažením změňte pořadí nebo přesuňte tento úkol",
     "comments_one": "{{count}} komentář",
+    "comments_few": "{{count}} komentáře",
     "comments_other": "{{count}} komentářů",
+    "comments_many": "{{count}} komentáře",
     "files_one": "{{count}} soubor",
+    "files_few": "{{count}} soubory",
     "files_other": "{{count}} souborů",
+    "files_many": "{{count}} souboru",
     "comments": "{{count}} komentářů",
     "files": "{{count}} souborů",
     "pointsProgress": "{{done}}/{{total}} bodů",
@@ -129,7 +133,7 @@
       "docs": "Znalosti, které projekt zaznamenává a vyhledává.",
       "executors": "Počítače, na kterých agenti tohoto projektu pracují.",
       "insights": "Rychlost týmu, průběh sprintu a využití času.",
-      "settings": "Název, týmy, nástěnky, pole a vlastní stavy práce."
+      "settings": "Název a viditelnost projektu, lidé, nástěnky, pole, připojené nástroje a počítače."
     },
     "tiles": {
       "channelsDescription": "Prostor pro rozhovory lidí a agentů v tomto projektu.",
@@ -744,7 +748,9 @@
   },
   "labelSettings": {
     "ticketCount_one": "{{count}} úkol",
+    "ticketCount_few": "{{count}} úkoly",
     "ticketCount_other": "{{count}} úkolů",
+    "ticketCount_many": "{{count}} úkolu",
     "duplicateName": "Štítek s tímto názvem už existuje.",
     "renameError": "Štítek se nepodařilo přejmenovat",
     "nameOf": "Název štítku {{name}}",

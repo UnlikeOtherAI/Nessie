@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { TFunction } from 'i18next'
 
 import { useAppShelfPages } from '../../../facades/apps/hooks'
 import { SectionLabel } from '../../primitives/SectionLabel'
@@ -8,7 +9,7 @@ import { Row, RowList } from '../../shared/RowList'
 import { AppIcon } from './AppIcon'
 import { appDetailHref } from './app-card-presentation'
 
-const stillConnected = (count: number, t: (key: string, options?: object) => string): string | undefined =>
+const stillConnected = (count: number, t: TFunction<'apps'>): string | undefined =>
   count === 0 ? undefined : t('locked.stillConnected', { count })
 
 /**

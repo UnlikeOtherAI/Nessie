@@ -36,7 +36,7 @@ const reconcileStatus = read(
 
 test('the tab lives in the one shared roster panel, not a second component', () => {
   assert.match(rosterPanel, /'automatic'/)
-  assert.match(rosterPanel, /label: 'Automatic team access', value: 'automatic'/)
+  assert.match(rosterPanel, /label: 'automaticMembership\.title', value: 'automatic'/)
   assert.match(rosterPanel, /<AutomaticMembershipRulesPanel/)
   assert.match(rosterPanel, /highlightedRuleId=\{searchParams\.get\('automaticMembershipRule'\)\}/)
 })
@@ -84,7 +84,7 @@ test('Send invitation does not render on the Automatic team access tab', () => {
 test('a roster error cannot blank the rules panel', () => {
   // The rules panel is rendered before, and outside, the roster's QueryState.
   const panelIndex = rosterPanel.indexOf('<AutomaticMembershipRulesPanel')
-  const queryStateIndex = rosterPanel.indexOf("'People could not be loaded.'")
+  const queryStateIndex = rosterPanel.indexOf('<QueryState')
   assert.ok(panelIndex > 0 && queryStateIndex > 0)
   assert.ok(
     panelIndex < queryStateIndex,
@@ -137,7 +137,7 @@ test('narrowing and pausing say plainly that nobody is removed', () => {
 })
 
 test('the invitation dialog carries the in-context doorway', () => {
-  assert.match(invitationDialog, /Set up automatic team access/)
+  assert.match(invitationDialog, /members\.invite\.setupAutomatic/)
   assert.match(invitationDialog, /updated\.set\('tab', 'automatic'\)/)
 })
 

@@ -33,6 +33,7 @@
     "openOutput": "Open saved output",
     "openReceiver": "Open receiver conversation",
     "receiverDelivery": "Receiver delivery: {{status}}",
+    "deliveryStatuses": { "none": "Not sent", "pending": "Pending", "delivered": "Delivered", "blocked": "Blocked" },
     "processor": "Processor · {{model}}",
     "order": "One item at a time, in the order below.",
     "processorUnavailable": "The local processor is unavailable. Review its setup before resuming.",

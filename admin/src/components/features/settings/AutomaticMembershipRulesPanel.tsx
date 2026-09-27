@@ -52,6 +52,7 @@ export const AutomaticMembershipRulesPanel = ({
   /** At team scope, the team on screen; its reads and writes name it. */
   teamId?: string | undefined
 }) => {
+  const { t } = useTranslation('settings')
   const query = useAutomaticMembership(scope, true, teamId)
   const [domainInput, setDomainInput] = useState('')
   const [error, setError] = useState<string | null>(null)

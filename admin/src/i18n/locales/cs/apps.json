@@ -49,7 +49,9 @@
     "matchesPublisher": "Odpovídá vydavateli podle hledání „{{query}}“",
     "closeMatch": "Podobná shoda pro „{{query}}“",
     "searchResults_one": "{{count}} výsledek pro „{{query}}“",
-    "searchResults_other": "{{count}} výsledků pro „{{query}}“"
+    "searchResults_few": "{{count}} výsledky pro „{{query}}“",
+    "searchResults_other": "{{count}} výsledků pro „{{query}}“",
+    "searchResults_many": "{{count}} výsledku pro „{{query}}“"
   },
   "app": {
     "alwaysAvailable": "Vždy dostupné",
@@ -271,7 +273,9 @@
     "deniedConsequence": "Agent bez povolení tuto aplikaci vůbec neuvidí ani nebude moci volat. {{timing}}",
     "partialWrite": "Změnilo se pouze {{landed}} z {{total}} funkcí. Zkuste to znovu.",
     "agentsCanUse_one": "{{count}} agent může používat tuto aplikaci",
-    "agentsCanUse_other": "{{count}} agenti mohou používat tuto aplikaci",
+    "agentsCanUse_few": "{{count}} agenti mohou používat tuto aplikaci",
+    "agentsCanUse_other": "Tuto aplikaci může používat {{count}} agentů",
+    "agentsCanUse_many": "Tuto aplikaci může používat {{count}} agenta",
     "writeFailed": "Přístup tohoto agenta k aplikaci se nepodařilo změnit. Zkuste to znovu."
   },
   "connectFlow": {
