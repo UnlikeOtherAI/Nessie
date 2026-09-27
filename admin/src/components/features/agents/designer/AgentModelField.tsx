@@ -56,7 +56,7 @@ export const AgentModelField = ({
         />
       ) : null}
       <p className="text-xs leading-5 text-[color:var(--tx3)]">
-        To run this agent locally, connect Ollama on your own computer in{' '}
+        {t('designer.localOllamaPrefix')}{' '}
         <Link className="underline" to="/settings/connections?tab=inference">{t('designer.connectedAccounts')}</Link>.
         {' '}{t('designer.localNoFallback')}
       </p>

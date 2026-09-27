@@ -78,8 +78,8 @@ const ScheduledTodoTemplateForm = ({
       await createTrigger.mutateAsync({
         agentId: agent.id,
         config: { interval_minutes: Math.round(hours * 60), todoTemplateId: templateId },
-        description: 'Runs this to-do template on its recurring schedule.',
-        name: `Repeat to-do every ${hours}h`,
+        description: t('todos.scheduledTriggerDescription'),
+        name: t('todos.scheduledTriggerName', { count: hours }),
         targetChannelId: channelId,
         type: 'interval',
       })

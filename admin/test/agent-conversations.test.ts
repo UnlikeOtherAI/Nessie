@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
+import i18n, { initializeLocalization } from '../src/i18n/i18n.js'
 
 import {
   CONVERSATION_REF_SCHEMA_VERSION,
@@ -40,6 +41,19 @@ import {
  */
 
 const uuid = (tail: string): string => `00000000-0000-4000-8000-00000000${tail}`
+
+await initializeLocalization()
+const localeI18n = i18n.cloneInstance({ lng: 'cs' })
+await localeI18n.changeLanguage('cs')
+
+it('localises visible-message counts with Czech plural forms', () => {
+  assert.equal(localeI18n.t('messages.visibleCount', { ns: 'agents', count: 1 }),
+    'Na této stránce je viditelná 1 zpráva')
+  assert.equal(localeI18n.t('messages.visibleCount', { ns: 'agents', count: 2 }),
+    'Na této stránce jsou viditelné 2 zprávy')
+  assert.equal(localeI18n.t('messages.visibleCount', { ns: 'agents', count: 5 }),
+    'Na této stránce je viditelných 5 zpráv')
+})
 
 const record = (overrides: Partial<AgentConversationRecord> = {}): AgentConversationRecord => ({
   activeRun: null,
