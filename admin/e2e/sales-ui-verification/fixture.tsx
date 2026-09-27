@@ -23,7 +23,8 @@ let checklist: unknown = null
 const salesTask = {
   archivedAt: null, assigneeAgentId: null, assigneeUserId: null,
   createdAt: '2026-09-07T09:00:00.000Z', detail: 'Confirm the venue before inviting prospects.',
-  dueDate: null, fieldValues: {}, id: 'task-sales', priority: 'medium', projectId: 'project-sales',
+  // A ticket's labels are its board's; the dialog reads them on open.
+  dueDate: null, fieldValues: {}, id: 'task-sales', labels: [], priority: 'medium', projectId: 'project-sales',
   purpose: 'Book discovery event', status: 'todo', title: 'Verify the business and venue',
   updatedAt: '2026-09-07T09:00:00.000Z',
   // One cast at the seam: `TaskRecord` carries twenty-odd more fields (a
