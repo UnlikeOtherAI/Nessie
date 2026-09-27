@@ -128,7 +128,7 @@ export const BriefConversation = ({
         ))}
         {replying ? (
           <p className="text-sm text-[color:var(--tx2)]" data-testid="research-brief-replying">
-            {brief.planner.displayName} is replying…
+            {t('conversation.replying', { planner: brief.planner.displayName })}
             {elapsed ? <span className="ml-1 tabular-nums text-[color:var(--tx3)]">{elapsed}</span> : null}
           </p>
         ) : null}
