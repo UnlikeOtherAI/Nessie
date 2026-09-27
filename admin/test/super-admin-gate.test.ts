@@ -3,7 +3,7 @@ import test from 'node:test'
 
 import { JSDOM } from 'jsdom'
 import type { MeResponse } from '@nessie/schemas'
-import { catalogText, initializeTestLocalization } from './support/localization-assertions.js'
+import { initializeTestLocalization } from './support/localization-assertions.js'
 
 await initializeTestLocalization()
 

@@ -56,6 +56,8 @@
     "mentionedIn": "{{actor}} te mencionó en {{channel}}",
     "mentioned": "{{actor}} te mencionó",
     "accepting": "Aceptando…",
-    "accept": "Aceptar"
+    "accept": "Aceptar",
+    "announced": "Publicó un anuncio",
+    "announcedIn": "{{actor}} publicó un anuncio en {{channel}}"
   }
 }

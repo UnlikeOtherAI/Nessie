@@ -1,0 +1,77 @@
+{
+  "lease": {
+    "localApps": "místní aplikace",
+    "until": "do {{time}}",
+    "agent": "Agent",
+    "description": "{{agent}} může na počítači {{executor}} používat místní aplikace pro vaše vlastní zprávy v této konverzaci do {{time}} nebo do ukončení přístupu.",
+    "endOnComputer": "Ukončit přístup k místním aplikacím na počítači {{executor}}",
+    "end": "Ukončit",
+    "endFailed": "Přístup k místním aplikacím se nepodařilo ukončit. Zkuste to znovu."
+  },
+  "panel": {
+    "title": "Používání místních aplikací",
+    "description": "Kdo spustí místní aplikace v konverzaci, může je používat pro své vlastní zprávy až do konce přístupu. Ukončením zabráníte dalšímu použití.",
+    "loadError": "Používání místních aplikací se nepodařilo načíst.",
+    "loading": "Načítání místních aplikací…",
+    "limit": "Zobrazuje se {{count}} naposledy použitých.",
+    "agent": "Agent",
+    "conversation": "Konverzace",
+    "conversationMissing": "Konverzace, ke které nemáte přístup",
+    "person": "Osoba",
+    "lastUsed": "Naposledy použito",
+    "empty": "Na tomto počítači nikdo nepoužívá místní aplikace.",
+    "agentMissing": "Agent, ke kterému nemáte přístup",
+    "endForPerson": "Ukončit přístup k místním aplikacím pro osobu {{person}}"
+  },
+  "standing": {
+    "status": {
+      "preparing": "Čeká na potvrzení",
+      "live": "Aktivní",
+      "suspended": "Pozastavený",
+      "ended": "Ukončený"
+    },
+    "reason": {
+      "triggerChanged": "Spouštěč byl upraven",
+      "descriptorChanged": "Zkontrolované nastavení některého počítače se změnilo",
+      "agentChanged": "Pokyny, model, nástroje nebo konektory agenta byly upraveny",
+      "fallback": "Změnila se některá závislost"
+    },
+    "state": {
+      "suspendedLine": "{{reason}}, proto čeká na nové potvrzení od uživatele {{author}}.",
+      "preparingLine": "Dokud {{author}} vše nepotvrdí, nic se nespustí.",
+      "header": "Stav"
+    },
+    "ticketsHeader": "Tikety",
+    "holder": {
+      "working": "drží tento počítač a pracuje na něm",
+      "paused": "drží tento počítač a čeká na opětovné připojení"
+    },
+    "unreadableHolder": "Tiket, který nemůžete otevřít",
+    "trigger": {
+      "named": "„{{name}}“",
+      "deleted": "smazané aktivační pravidlo",
+      "header": "Spouštěč"
+    },
+    "agent": "Agent",
+    "agentMissing": "Nepojmenovaný agent",
+    "setUpBy": "nastavil uživatel {{author}}",
+    "title": "Trvalý přístup",
+    "description": "Spouštěče tiketů, jejichž úlohy běží na tomto počítači pod účtem jeho vlastníka po jednorázovém potvrzení.",
+    "loadError": "Trvalý přístup se nepodařilo načíst.",
+    "loading": "Načítání trvalého přístupu…",
+    "empty": "Na tomto počítači neběží úlohy žádného spouštěče.",
+    "end": {
+      "confirm": "Ukončit trvalý přístup",
+      "confirmTitle": "Ukončit trvalý přístup?",
+      "title": "Ukončit trvalý přístup pro {{trigger}}?",
+      "action": "Ukončit",
+      "aria": "Ukončit trvalý přístup pro {{trigger}}",
+      "failed": "Trvalý přístup se nepodařilo ukončit. Zkuste to znovu.",
+      "bodyNamed": "Ukončením tohoto přístupu se zruší úkoly, které právě běží nebo čekají, a zavřou se jejich relace kódování na těchto počítačích. {{author}} musí přístup k aktivačnímu pravidlu „{{trigger}}“ znovu nastavit, než bude možné na počítači spustit další úkoly.",
+      "bodyDeleted": "Ukončením tohoto přístupu se zruší úkoly, které právě běží nebo čekají, a zavřou se jejich relace kódování na těchto počítačích. {{author}} musí přístup znovu nastavit, než bude možné na počítači spustit další úkoly."
+    },
+    "tickets_one": "{{count}} úkol právě běží",
+    "tickets_few": "{{count}} úkoly právě běží",
+    "tickets_other": "{{count}} úkolů právě běží"
+  }
+}

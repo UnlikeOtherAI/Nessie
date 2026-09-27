@@ -151,7 +151,8 @@
     "connectedJustNow": "Conectada ahora",
     "connectedOn": "Conectada el {{date}}",
     "noProjectsYet": "Todavía no hay proyectos.",
-    "emptyCapabilityList": "Todavía no hay nada que mostrar. Cuando conectes esta aplicación, aquí verás todo lo que puede hacer."
+    "emptyCapabilityList": "Todavía no hay nada que mostrar. Cuando conectes esta aplicación, aquí verás todo lo que puede hacer.",
+    "providerLine": "de {{vendor}} · {{category}}"
   },
   "connect": {
     "reviewTitle": "Revisar conexión con {{name}}",
