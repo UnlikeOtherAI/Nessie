@@ -109,13 +109,13 @@ test('the registry maps each destination to its screen\'s own keys and fetchers'
 
   await runFor('/channels/chan-1', queryClient, apiClient)
   await runFor('/projects/proj-1/board', queryClient, apiClient)
-  await runFor('/projects/proj-1/boards', queryClient, apiClient)
+  await runFor('/projects/proj-1/settings?section=boards', queryClient, apiClient)
   await runFor('/projects/proj-1/boards/board-1/settings?tab=watchers', queryClient, apiClient)
-  await runFor('/agents/agent-1', queryClient, apiClient)
+  await runFor('/admin/agents/agent-1', queryClient, apiClient)
   await runFor('/knowledge-base/agents/agent-docs-1', queryClient, apiClient)
   await runFor('/projects/proj-1/dashboards/dash-1', queryClient, apiClient)
   await runFor('/knowledge-base/spaces/space-1', queryClient, apiClient)
-  await runFor('/apps/linear', queryClient, apiClient)
+  await runFor('/admin/apps/linear', queryClient, apiClient)
 
   assert.deepEqual(calls, [
     'GET /api/threads/thread-9/messages',
@@ -162,9 +162,8 @@ test('every project route warms the same board, and a screen with no id does not
     '/backlog',
     '/insights',
     '/docs',
-    '/executors',
     '/settings',
-    '/boards',
+    '/settings?section=boards',
     '/boards/board-7/settings?tab=columns',
   ]) {
     const matched = matchPrewarm(`/projects/proj-7${section}`)
@@ -173,7 +172,14 @@ test('every project route warms the same board, and a screen with no id does not
   // Query and hash are not part of the destination's identity.
   assert.equal(matchPrewarm('/channels/chan-2?tab=files')?.id, 'chan-2')
   // Roots and id-less screens have nothing to warm.
-  for (const path of ['/channels', '/projects', '/apps', '/settings', '/']) {
+  for (const path of [
+    '/channels', '/projects', '/admin', '/admin/apps', '/settings', '/',
+    // A named screen beside the ids is not an id.
+    '/admin/agents/designer', '/admin/computers/sessions',
+    // Retired project addresses warm nothing: the board directory is Settings ›
+    // Boards and Computers a section of Settings.
+    '/projects/proj-7/boards', '/projects/proj-7/executors',
+  ]) {
     assert.equal(matchPrewarm(path), null, path)
   }
 })
@@ -195,7 +201,7 @@ test("a row's pointerdown prefetches once inside the TTL", async () => {
     matched.entry.run(matched.id, { apiClient, queryClient })
   }
 
-  const handlers = prewarmRowHandlers(prewarm, '/apps/linear')
+  const handlers = prewarmRowHandlers(prewarm, '/admin/apps/linear')
   handlers.onFocus()
   handlers.onPointerDown()
   handlers.onTouchStart()
@@ -233,7 +239,7 @@ test('navigating rows prewarm before the click', () => {
     'admin/src/components/features/executors/ExecutorListRow.tsx',
     'admin/src/components/features/apps/AppCard.tsx',
     'admin/src/pages/project/ProjectDashboardsTab.tsx',
-    'admin/src/pages/project/ProjectBoardsPage.tsx',
+    'admin/src/pages/project/settings/ProjectBoardsSection.tsx',
   ]
   const tracked = new Set(
     execFileSync('git', ['ls-files', 'admin/src/*'], { cwd: repoRoot, encoding: 'utf8' })

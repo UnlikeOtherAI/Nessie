@@ -48,9 +48,9 @@ const HeaderRow = ({ t }: { t: (key: string) => string }) => (
 const formatSync = (iso: string | null, neverLabel: string): string =>
   iso ? new Date(iso).toLocaleString(i18n.resolvedLanguage ?? i18n.language) : neverLabel
 
-// The zebra-striped account table, shared by the Email and Slack tabs. Opening
-// a row lands on that connection's own screen, which owns its permissions,
-// resources and the two destructive controls.
+// The zebra-striped account table, shared by the Mail and calendar and Chat
+// tabs. Opening a row lands on that connection's own screen, which owns its
+// permissions, resources and the two destructive controls.
 export const ConnectionsTable = ({
   connections,
   emptyMessage,

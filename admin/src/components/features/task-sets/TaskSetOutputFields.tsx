@@ -20,9 +20,9 @@ export const TaskSetOutputFields = ({ value, onChange, columnsText, onColumnsTex
         if (kind === 'documents') onChange({ kind, spaceId: '', format: 'text' })
         if (kind === 'spreadsheet') onChange({ kind, spaceId: '', fields: {} })
       }} value={value.kind}>
-        <option value="journal">{t('output.journal')}</option>
-        <option value="documents">{t('output.documents')}</option>
-        <option value="spreadsheet">{t('output.spreadsheet')}</option>
+        <option value="journal">Results in this batch job</option>
+        <option value="documents">Files in Documents</option>
+        <option value="spreadsheet">A new Excel spreadsheet</option>
       </Select>
     </FormField>
     {value.kind !== 'journal' ? <TaskSetDocumentPicker label={t('output.folder')} mode="folder"
@@ -35,8 +35,8 @@ export const TaskSetOutputFields = ({ value, onChange, columnsText, onColumnsTex
         <option value="jsonl">{t('output.jsonl')}</option>
       </Select>
     </FormField> : null}
-    {value.kind === 'spreadsheet' ? <FormField help={t('output.columnsHelp')}
-      label={t('output.resultColumns')}>
+    {value.kind === 'spreadsheet' ? <FormField help="One output column per line: column name = result field. The model must return these fields."
+      label="Result columns">
       <Textarea onChange={(event) => onColumnsTextChange(event.target.value)}
         placeholder={'Summary = summary\nWebsite = website'} rows={4} value={columnsText} />
     </FormField> : null}

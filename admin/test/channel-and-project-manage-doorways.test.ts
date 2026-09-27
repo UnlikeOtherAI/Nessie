@@ -24,7 +24,7 @@ const room = (overrides: Partial<Parameters<typeof channelRoomControls>[0]['acti
   ...overrides,
 })
 
-test('the settings gear is offered only to somebody the server lets change the room', () => {
+test('Details can change a room only for somebody the server lets change it', () => {
   assert.equal(
     channelRoomControls({ activeChannel: room(), isPersonalAssistantConversation: false }).canManageChannel,
     true,
@@ -36,17 +36,43 @@ test('the settings gear is offered only to somebody the server lets change the r
   })
   assert.equal(unjoined.canManageChannel, false)
   assert.equal(unjoined.shouldJoin, true)
-  // A direct message never shows the room gear, whatever the flag says.
+  // …and still opens Details, read-only: the gear is every reader's doorway.
+  assert.equal(unjoined.canOpenDetails, true)
+  // A direct message has no room to change, whatever the flag says.
   assert.equal(
     channelRoomControls({ activeChannel: room({ type: 'dm' }), isPersonalAssistantConversation: false })
       .canManageChannel,
     false,
   )
+  // The Personal Assistant's own home has no Details at all.
+  assert.equal(
+    channelRoomControls({ activeChannel: room({ type: 'dm' }), isPersonalAssistantConversation: true })
+      .canOpenDetails,
+    false,
+  )
 })
 
-test('the header and the settings dialog both read viewerCanManage', () => {
+test('the header and Details honour ordinary and announcement management separately', () => {
   assert.match(source('components/features/channels/ChannelHeader.tsx'), /channelRoomControls\(/)
-  assert.match(source('components/shared/ChannelSettingsDialog.tsx'), /if \(!channel\.viewerCanManage\) return null/)
+  assert.match(source('components/features/channels/details/DetailsGeneral.tsx'), /channelRoomControls\(/)
+  assert.match(source('pages/channels/useConversationDetails.tsx'), /channelRoomControls\(/)
+  // A team admin may set a room's announcement settings without managing the
+  // room: they open Details like every reader, and only those two settings
+  // are theirs to change there.
+  const announcer = channelRoomControls({
+    activeChannel: room({ viewerCanConfigureAnnouncements: true, viewerCanManage: false }),
+    isPersonalAssistantConversation: false,
+  })
+  assert.equal(announcer.canOpenDetails, true)
+  assert.equal(announcer.canManageChannel, false, 'the announcement gate does not rename the room')
+  assert.match(
+    source('components/features/channels/details/DetailsGeneral.tsx'),
+    /canConfigureAnnouncements=\{channel\.viewerCanConfigureAnnouncements === true\}/,
+  )
+  const form = source('components/features/channels/details/DetailsRoomForm.tsx')
+  assert.match(form, /canManage && nextLabel !== initial\.label/)
+  assert.match(form, /canConfigureAnnouncements && draft\.adminOnlyPosting !== initial\.adminOnlyPosting/)
+  assert.match(form, /canConfigureAnnouncements && draft\.mandatoryAnnouncements !== initial\.mandatoryAnnouncements/)
 })
 
 test('a project is created in the session’s active team, with no team picker', () => {
@@ -56,14 +82,15 @@ test('a project is created in the session’s active team, with no team picker',
   assert.doesNotMatch(create, /useTeams\(/)
 })
 
-test('the create-project and project-members dialogs render the server’s refusal', () => {
+test('the create-project dialog and Settings › People render the server’s refusal', () => {
   const create = source('components/shared/CreateProjectDialog.tsx')
   assert.match(create, /catch \{[\s\S]*setFormError\(t\('createDialog\.error'\)\)/)
   assert.match(create, /role="alert"/)
-  const members = source('components/shared/ProjectMembersDialog.tsx')
-  assert.match(members, /addMember\.error \?\? removeMember\.error/)
-  assert.match(members, /t\('membersDialog\.changeFailed'\)/)
-  assert.match(members, /role="alert"/)
+  const people = source('pages/project/settings/ProjectPeopleSection.tsx')
+  // Every add and remove reads its own refusal, in the page's words, and
+  // `FormError` renders it with `role="alert"`.
+  assert.match(people, /onError: \(cause: unknown\) => setRefusal\(projectChangeRefusal\(cause\)\)/)
+  assert.match(people, /<FormError>\{refusal \?\? undefined\}<\/FormError>/)
 })
 
 
@@ -135,7 +162,9 @@ test('the conversation surface renders the composer behind canPost', () => {
   // A ticket's work thread takes it away from a member who cannot edit the
   // ticket's board, too (docs/standards/ticket-work.md → "The work thread").
   assert.match(surface, /visibleActiveTab === 'messages' && !sessionHome && roomControls\.canPost/)
-  assert.match(surface, /roomControls\.canPost && !workThread\?\.readOnly \? \(\s*<ChannelComposer/)
+  assert.match(surface,
+    /roomControls\.canPost && !workThread\?\.readOnly \? \(\s*<>[\s\S]*?<ChannelComposer/)
+  assert.match(surface, /Requires confirmation/)
   // …and the refusal is drawn in its place, so a person is told why rather
   // than shown a room with no way to type in it.
   assert.match(

@@ -19,10 +19,11 @@ type ChannelMessageActionsProps = {
   content: string
   currentUserId: string
   messageId: string
+  requiresConfirmation?: boolean
   reactions: MessageReaction[]
   resolveReactorName: ResolveReactorName
   onAddReaction: (messageId: string, emoji: string) => void
-  onConfirmDelete: (messageId: string) => void
+  onConfirmDelete: (messageId: string, requiresConfirmation?: boolean) => void
   onReply?: () => void
   onStartEdit: (messageId: string, content: string) => void
 }
@@ -42,6 +43,7 @@ export const ChannelMessageActions = ({
   content,
   currentUserId,
   messageId,
+  requiresConfirmation,
   reactions,
   resolveReactorName,
   onAddReaction,
@@ -128,9 +130,9 @@ export const ChannelMessageActions = ({
         ) : null}
         {canDelete ? (
           <SharedActionButton
-            aria-label={t('messageActions.delete')}
-            onClick={() => onConfirmDelete(messageId)}
-            title={t('messageActions.delete')}
+            aria-label="Delete message"
+            onClick={() => onConfirmDelete(messageId, requiresConfirmation)}
+            title="Delete message"
             type="button"
           >
             <Trash2 aria-hidden="true" />

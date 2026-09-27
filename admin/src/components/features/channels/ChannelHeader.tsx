@@ -1,7 +1,6 @@
 import { faCircleDot } from '@fortawesome/free-regular-svg-icons'
 import { useTranslation } from 'react-i18next'
 import {
-  faCircleInfo,
   faGear,
   faMagnifyingGlass,
   faPhone,
@@ -59,10 +58,11 @@ interface ChannelHeaderProps {
   onCallButton: () => void
   /** Opens one of the conversation agent's tools; the caller owns the route. */
   onOpenChatTool: (tool: ChatToolId) => void
-  onOpenInfo: () => void
+  /** The conversation's Details (`/channels/:id/info`). */
+  onOpenDetails: () => void
   onJoin: () => void
+  /** Details › People (`/channels/:id/info/members`). */
   onOpenMembers: () => void
-  onOpenSettings: () => void
   onToggleRoutineRecording: () => void
   onToggleSearch: () => void
   searchOpen: boolean
@@ -101,9 +101,8 @@ export const ChannelHeader = ({
   onCallButton,
   onJoin,
   onOpenChatTool,
-  onOpenInfo,
+  onOpenDetails,
   onOpenMembers,
-  onOpenSettings,
   onToggleRoutineRecording,
   onToggleSearch,
   searchOpen,
@@ -120,7 +119,7 @@ export const ChannelHeader = ({
       ? externalAgentIdentity?.name ?? activeChannel?.label ?? t('header.channels')
       : activeChannel?.label ?? t('header.channels')
   const title = conversation?.title ?? roomTitle
-  const { canManageChannel, canOpenConversationInfo, shouldJoin } = channelRoomControls({
+  const { canOpenDetails, shouldJoin } = channelRoomControls({
     activeChannel,
     isPersonalAssistantConversation,
   })
@@ -154,15 +153,10 @@ export const ChannelHeader = ({
     } satisfies PageHeaderAction] : []),
     // Directly under the star, and above the room's own controls: it acts on
     // the thing the title names, which is what this header is showing.
-    ...renameConversationHeaderActions(conversationRename, t),
-    ...(canOpenConversationInfo ? [{
-      compact: true,
-      icon: faCircleInfo,
-      id: 'conversation-info',
-      label: t('header.conversationInfo'),
-      onSelect: onOpenInfo,
-      priority: 80,
-    } satisfies PageHeaderAction] : !isPersonalAssistantConversation ? [{
+    ...renameConversationHeaderActions(conversationRename),
+    // A room's Members count opens Details at People; a direct message has no
+    // count to show, and its gear below is its one doorway.
+    ...(activeChannel?.type !== 'dm' && !isPersonalAssistantConversation ? [{
       icon: faUsers,
       id: 'members',
       label: t('header.members', { count: participantCount }),
@@ -188,12 +182,14 @@ export const ChannelHeader = ({
       single,
       t,
     }),
-    ...(canManageChannel ? [{
+    // Details, for everyone who can open the conversation: somebody who may
+    // not change it reads it there, with who can (plan R9).
+    ...(canOpenDetails ? [{
       compact: true,
       icon: faGear,
-      id: 'settings',
-      label: t('settings.title'),
-      onSelect: onOpenSettings,
+      id: 'details',
+      label: 'Details',
+      onSelect: onOpenDetails,
       priority: 60,
     } satisfies PageHeaderAction] : []),
     ...(boundAgents.length > 0 ? [{

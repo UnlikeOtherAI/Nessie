@@ -89,7 +89,7 @@ export const LocalInferenceHostStatus = ({
               >
                 <div>
                   <p className="text-sm font-medium text-[color:var(--tx)]">
-                    {host.transport === 'desktop' ? t('localOllama.desktopLabel') : t('localInference.host.pairedExecutor')} · {availabilityLabel(host)}
+                    {host.transport === 'desktop' ? 'Nessie Desktop' : 'Paired computer'} · {host.availability}
                   </p>
                   <p className="mt-1 text-xs text-[color:var(--tx3)]">{hostCopy(host)}</p>
                   {host.resource ? <p className="mt-1 text-xs text-[color:var(--tx3)]">
@@ -109,8 +109,8 @@ export const LocalInferenceHostStatus = ({
                     </Select>
                   </FormField> : null}
                   {executorId === undefined && host.transport === 'executor' && host.executorId ? (
-                    <Link className="admin-button admin-button-secondary" to={`/agents/executors/${host.executorId}`}>
-                      {t('localInference.host.openExecutor')}
+                    <Link className="admin-button admin-button-secondary" to={`/admin/computers/${host.executorId}`}>
+                      Open computer
                     </Link>
                   ) : null}
                   {host.status !== 'revoked' ? (
@@ -139,8 +139,8 @@ export const LocalInferenceHostStatus = ({
       </QueryState>
       <ConfirmDialog
         blocking={confirmInDialog}
-        body={t('localInference.host.disconnectBody')}
-        confirmLabel={t('localInference.host.disconnectConfirm')}
+        body="Agents will stop using this computer’s local models. The computer pairing and other computer permissions stay connected."
+        confirmLabel="Disconnect"
         destructive
         onCancel={() => setRevokeTarget(null)}
         onConfirm={() => {

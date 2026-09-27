@@ -156,9 +156,15 @@ runDatabaseTest('the home-DM catalogue lists the person\'s linked plan; the shar
   const home = await loadGlobalAgentCatalogueBlock(prisma, runContextFor(value), {
     actorContext: actorContextFor(value) as never,
     ledgerIdentity: null,
-    resolvedToolIds: new Set(['agent_create', 'agent_update', 'agent_tool_access_set']),
+    toolSpecEnabled: true,
+    resolvedToolIds: new Set([
+      'agent_create', 'agent_update', 'agent_tool_access_set', 'agent_tool_catalog',
+      'account_connections_list', 'executor_list', 'executor_inspect',
+    ]),
   })
   assert.ok(home)
+  assert.match(home, /Discover only what this design needs/)
+  assert.doesNotMatch(home, /Tools you can give an agent|Cloud browser setup:|Computers this person/)
   assert.match(home, /This person's own linked plans \(1\) — a personal model connection, not a connector/)
   assert.match(home, /- provider subscription\/kimi, model kimi-for-coding — Kimi for Coding/)
   // No Ledger key here: the deployment half is unreadable and is said to be,
@@ -166,11 +172,22 @@ runDatabaseTest('the home-DM catalogue lists the person\'s linked plan; the shar
   assert.match(home, /The deployment's model catalogue could not be read just now/)
   assert.doesNotMatch(home, /lists no selectable models/)
 
+  const withoutDiscovery = await loadGlobalAgentCatalogueBlock(prisma, runContextFor(value), {
+    actorContext: actorContextFor(value) as never,
+    ledgerIdentity: null,
+    toolSpecEnabled: true,
+    resolvedToolIds: new Set(['agent_create', 'agent_update']),
+  })
+  assert.ok(withoutDiscovery)
+  assert.match(withoutDiscovery, /Tools you can give an agent/)
+  assert.doesNotMatch(withoutDiscovery, /Inventory is not preloaded/)
+
   // A shared room: the Designer advises everyone there and holds no write
   // verb, so whose plan is linked is not read at all.
   const shared = await loadGlobalAgentCatalogueBlock(prisma, runContextFor(value), {
     actorContext: actorContextFor(value) as never,
     ledgerIdentity: null,
+    toolSpecEnabled: true,
     resolvedToolIds: new Set<string>(),
   })
   assert.ok(shared)
@@ -200,7 +217,7 @@ runDatabaseTest('agent_create puts an agent on the named one of two linked accou
     name: 'Pirate',
     provider: 'subscription/kimi',
   })
-  const agentId = /\]\(\/agents\/([0-9a-f-]{36})\)/.exec(created.outputPreview)?.[1]
+  const agentId = /\]\(\/admin\/agents\/([0-9a-f-]{36})\)/.exec(created.outputPreview)?.[1]
   assert.ok(agentId, created.outputPreview)
   const agent = await prisma.agent.findUniqueOrThrow({
     where: { id: agentId },

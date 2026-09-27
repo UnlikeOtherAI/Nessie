@@ -31,7 +31,7 @@ import { useBoardChrome } from './useBoardChrome'
 import { usePhoneLayout } from '../../navigation/mobile-shell'
 import { useTabParam } from '../../navigation/useTabParam'
 import { useRedirect } from '../../navigation/redirect'
-import { projectSectionIdFromPathname } from '../../navigation/project-sections'
+import { projectSectionIdFromPathname, projectSettingsPath } from '../../navigation/project-sections'
 import { useIterations } from '../../facades/iterations/hooks'
 import { useProjects } from '../../facades/projects/hooks'
 import { useCanModifyProject } from '../../facades/projects/administration'
@@ -44,7 +44,6 @@ import { ProjectBoardTab } from './ProjectBoardTab'
 import { ProjectDocsTab } from './ProjectDocsTab'
 import { ProjectInsightsTab } from './ProjectInsightsTab'
 import { ProjectDashboardsTab } from './ProjectDashboardsTab'
-import { ProjectExecutorsTab } from './ProjectExecutorsTab'
 import { ProjectSettingsPage } from './ProjectSettingsPage'
 
 export const ProjectView = () => {
@@ -215,7 +214,7 @@ export const ProjectView = () => {
         // A source whose health names a remedy cannot be fixed by syncing:
         // the row is the doorway to the remedy instead.
         if (remedy) {
-          void navigate(`/projects/${projectId}/settings?section=sources&source=${source.id}`)
+          void navigate(`${projectSettingsPath(projectId, 'sources')}&source=${source.id}`)
           return
         }
         sourceAction.mutate(
@@ -303,7 +302,8 @@ export const ProjectView = () => {
             ]
           : []),
         // The doorways to board administration, from the screen a person is
-        // standing on when they want them — not only from Settings.
+        // standing on when they want them — not only from Settings › Boards,
+        // which is where New board opens its dialog.
         ...(canAdminister
           ? [
               {
@@ -314,15 +314,15 @@ export const ProjectView = () => {
                   void navigate(
                     board
                       ? `/projects/${projectId}/boards/${board.id}/settings`
-                      : `/projects/${projectId}/boards`,
+                      : projectSettingsPath(projectId, 'boards'),
                   ),
               },
               { id: 'board-admin-separator', kind: 'separator' } as const,
               {
                 icon: faPlus,
                 id: 'new-board',
-                label: t('boardView.newBoard'),
-                onSelect: () => void navigate(`/projects/${projectId}/boards?create=board`),
+                label: 'New board…',
+                onSelect: () => void navigate(`${projectSettingsPath(projectId, 'boards')}&create=board`),
               },
             ]
           : []),
@@ -394,8 +394,6 @@ export const ProjectView = () => {
           <ProjectInsightsTab projectId={projectId} />
         ) : tab === 'dashboards' ? (
           <ProjectDashboardsTab projectId={projectId} />
-        ) : tab === 'executors' ? (
-          <ProjectExecutorsTab projectId={projectId} />
         ) : tab === 'overview' ? (
           <ProjectDashboard projectId={projectId} />
         ) : (

@@ -17,7 +17,7 @@ import type { PageHeaderAction } from '../components/shared/ResponsivePageHeader
 import { QueryState } from '../components/shared/QueryState'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { mailPath, type MailAddress, useConnectedMailAccounts, useConnectedMailConversation, useConnectedMailThreads } from '../facades/mail/hooks'
-import { connectedMailSettingsPath } from '../facades/mail/settings-path'
+import { useOpenMailSettings } from '../components/features/connected-mail/useOpenMailSettings'
 import { useNavigationLayout } from '../navigation/mobile-shell'
 import { useTabParam } from '../navigation/useTabParam'
 
@@ -79,6 +79,7 @@ export const ConnectedMailPage = () => {
   }>()
   const source = sourceOf(rawSource)
   const navigate = useNavigate()
+  const openMailSettings = useOpenMailSettings()
   const routeLocation = useLocation()
   const layout = useNavigationLayout()
   const [searchParams, setSearchParams] = useSearchParams()
@@ -183,7 +184,7 @@ export const ConnectedMailPage = () => {
       initialDraft={resolvedCardDraft ?? routedCardDraft}
       onClose={() => navigate(mailPath(address))}
       onNewComposeReady={completeNewCompose}
-      onOpenSettings={() => navigate(connectedMailSettingsPath(account))}
+      onOpenSettings={() => openMailSettings(account)}
       onSent={() => navigate(mailPath(address))}
       onStartNewEmail={(id) => navigate(`${mailPath(address)}/compose?compose=${id}&new=1`)}
       open
@@ -202,7 +203,7 @@ export const ConnectedMailPage = () => {
         newCompose={newCompose}
         onNewComposeReady={completeNewCompose}
         key={`${composeId ?? 'default'}:${gmailDraftId ?? replyMessageId ?? 'new'}`}
-        onOpenSettings={() => navigate(connectedMailSettingsPath(account))}
+        onOpenSettings={() => openMailSettings(account)}
         onSent={() => navigate(mailPath(address))}
         onStartNewEmail={(id) => navigate(`${mailPath(address)}/compose?compose=${id}&new=1`)}
         replyTo={replyTo}
@@ -246,7 +247,7 @@ export const ConnectedMailPage = () => {
       <QueryState emptyLabel={t('mail.noMatches')} errorLabel={t('mail.loadMailboxError')} isEmpty={threads.length === 0} loadingLabel={t('mail.loadingMail')} query={threadQuery}>
         {() => <MailboxThreadList ariaLabel={t('mail.conversations')} onSelect={openThread} selectedId={threadId} threads={threads.map(asMailboxThread)} />}
       </QueryState>
-      {threadQuery.isError && account ? <button className="self-start text-xs font-semibold text-[color:var(--accent)]" onClick={() => navigate(connectedMailSettingsPath(account))} type="button">{t('mail.settings')}</button> : null}
+      {threadQuery.isError && account ? <button className="self-start text-xs font-semibold text-[color:var(--accent)]" onClick={() => openMailSettings(account)} type="button">Check mailbox settings</button> : null}
       <MailPaging
         canPrevious={cursors.length > 0}
         next={() => {
@@ -324,12 +325,8 @@ const MailUnavailable = ({ account, message }: {
   account: { id: string; scope: 'personal' | 'shared'; source: ConnectedMailSource; status: string }
   message?: string
 }) => {
-  const navigate = useNavigate()
-  const { t } = useTranslation('mailConnections')
-  const errorCopy = account.status === 'needs_reauthorization'
-    ? t('mail.needReconnect')
-    : account.status === 'disabled' ? t('mail.accessOff') : t('mail.unavailable')
-  return <section className="px-[var(--page-gutter)] py-6"><p className="text-sm text-[color:var(--tx2)]">{message ?? errorCopy}</p><button className="mt-3 admin-button admin-button-secondary" onClick={() => navigate(connectedMailSettingsPath(account))} type="button">{t('mail.openSettings')}</button></section>
+  const openMailSettings = useOpenMailSettings()
+  return <section className="px-[var(--page-gutter)] py-6"><p className="text-sm text-[color:var(--tx2)]">{message ?? errorCopy(account.status)}</p><button className="mt-3 admin-button admin-button-secondary" onClick={() => openMailSettings(account)} type="button">Open mailbox settings</button></section>
 }
 
 const ConnectedMailAccounts = () => {
@@ -347,15 +344,11 @@ const ConnectedMailAccounts = () => {
 
 const ConnectedMailAccountRow = ({ account }: { account: ConnectedMailAccountRecord }) => {
   const navigate = useNavigate()
-  const { t } = useTranslation('mailConnections')
-  const scope = account.scope === 'personal' ? t('mail.scopePersonal') : t('mail.scopeShared')
-  const status = account.status === 'active'
-    ? t('mail.statusActive')
-    : account.status === 'disabled' ? t('mail.statusDisabled') : t('mail.statusReconnect')
+  const openMailSettings = useOpenMailSettings()
   return (
     <li className="flex flex-wrap items-center justify-between gap-3 py-4">
-      <div><p className="font-medium text-[color:var(--tx)]">{account.label}</p><p className="text-sm text-[color:var(--tx2)]">{account.address} · {scope} · {status}</p>{!account.canRead ? <p className="mt-1 text-sm text-[color:var(--tx2)]">{account.status === 'needs_reauthorization' ? t('mail.needReconnect') : account.status === 'disabled' ? t('mail.accessOff') : t('mail.unavailable')}</p> : null}</div>
-      {account.canRead ? <button className="admin-button admin-button-secondary" onClick={() => navigate(mailPath({ accountId: account.id, source: account.source }))} type="button">{t('panel.openMail')}</button> : <button className="admin-button admin-button-secondary" onClick={() => navigate(connectedMailSettingsPath(account))} type="button">{t('mail.openSettings')}</button>}
+      <div><p className="font-medium text-[color:var(--tx)]">{account.label}</p><p className="text-sm text-[color:var(--tx2)]">{account.address} · {account.scope} · {account.status}</p>{!account.canRead ? <p className="mt-1 text-sm text-[color:var(--tx2)]">{errorCopy(account.status)}</p> : null}</div>
+      {account.canRead ? <button className="admin-button admin-button-secondary" onClick={() => navigate(mailPath({ accountId: account.id, source: account.source }))} type="button">Open mail</button> : <button className="admin-button admin-button-secondary" onClick={() => openMailSettings(account)} type="button">Open mailbox settings</button>}
     </li>
   )
 }

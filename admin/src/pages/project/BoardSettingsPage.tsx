@@ -21,6 +21,8 @@ import {
 import { formErrorMessage } from '../../facades/forms/form-errors'
 import { useCanModifyProject } from '../../facades/projects/administration'
 import { useProjects } from '../../facades/projects/hooks'
+import { usePhoneNavigation } from '../../layouts/admin-shell/PhoneNavigationProvider'
+import { projectSettingsPath } from '../../navigation/project-sections'
 import { useTabParam } from '../../navigation/useTabParam'
 import { BoardColumnsEditor, type BindableState } from './settings/BoardColumnsEditor'
 import { BoardWatchersEditor } from './settings/BoardWatchersEditor'
@@ -86,8 +88,10 @@ const BoardGeneralSettings = ({
         ...(board.isDefault && replacement ? { newDefaultBoardId: replacement.id } : {}),
       },
       {
-        onError: (cause) => onSaveError(formErrorMessage(cause, t('boardSettings.deleteError'))),
-        onSuccess: () => void navigate(`/projects/${projectId}/boards`),
+        onError: (cause) => onSaveError(formErrorMessage(cause, 'Could not delete board')),
+        // The deleted board's settings are gone: replace the entry with the
+        // board list rather than leaving a Back that lands on nothing.
+        onSuccess: () => void navigate(projectSettingsPath(projectId, 'boards'), { replace: true }),
       },
     )
   }
@@ -171,7 +175,7 @@ const BoardGeneralSettings = ({
 export const BoardSettingsPage = () => {
   const { t } = useTranslation('projects')
   const { boardId, projectId } = useParams<{ boardId: string; projectId: string }>()
-  const navigate = useNavigate()
+  const navigation = usePhoneNavigation()
   const { data: projects = [] } = useProjects()
   const boardsQuery = useProjectBoards(projectId)
   const canAdminister = useCanModifyProject(projectId ?? '')
@@ -212,6 +216,13 @@ export const BoardSettingsPage = () => {
 
   if (!projectId) return null
 
+  // Reached from Settings › Boards, the board's Configure menu and a new
+  // board, so Back is the reader's real predecessor (`parent: 'origin'`): the
+  // resolver's label names Settings when that is where it goes, and says only
+  // "Back" for anywhere else. A cold link falls back to the board list.
+  const routeBack = navigation?.resolveBackAction()
+  const backLabel = routeBack?.kind === 'route' ? routeBack.label : 'Back to Settings'
+
   return (
     <section className="flex h-full min-h-0 flex-col">
       <ProjectPageHeader
@@ -223,8 +234,8 @@ export const BoardSettingsPage = () => {
           primary: true,
           priority: 100,
         }] : []}
-        backLabel={t('boardSettings.backToBoards')}
-        onBack={() => void navigate(`/projects/${projectId}/boards`)}
+        backLabel={backLabel}
+        onBack={() => navigation?.back({ fallback: projectSettingsPath(projectId, 'boards') })}
         project={project}
         subtitle={project?.name}
         tabs={board ? (

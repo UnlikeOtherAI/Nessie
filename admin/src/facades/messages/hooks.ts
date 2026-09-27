@@ -50,6 +50,7 @@ export const applyConversationTitle = <Record extends { title: string; titleIsDe
 export interface SendMessageThreadExtras {
   rootMessageId?: string
   alsoSendToChannel?: boolean
+  requiresConfirmation?: boolean
 }
 
 export const useSendMessage = (threadId?: string) => {

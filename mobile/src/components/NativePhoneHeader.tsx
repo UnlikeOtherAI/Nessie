@@ -115,7 +115,7 @@ const NativePhoneToolbarControls = ({
 }
 
 // Portrait reserves this bar for team identity and account access. A
-// Max-class iPhone in landscape gains the navigation controls between them,
+// An unfolded iPhone in landscape gains the navigation controls between them,
 // where its wider but shorter canvas can carry them without crowding content.
 export const NativePhoneHeader = ({
   accentColor,

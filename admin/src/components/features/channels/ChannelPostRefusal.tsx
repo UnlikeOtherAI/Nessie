@@ -11,8 +11,8 @@ import type { ChannelRoomControls } from './channel-room-controls'
  *
  * - **Membership** (`ChannelRoomControls.postRefusal`): the composer is
  *   membership, not management. An organisation admin administering a room
- *   they never joined reads it, opens its settings and its members popup, and
- *   cannot speak in it — decision 2 of the visibility spec. A public room the
+ *   they never joined reads it, changes it in its Details, and cannot speak in
+ *   it — decision 2 of the visibility spec. A public room the
  *   viewer has not joined offers Join in the header instead; a protected one
  *   offers neither.
  * - **A ticket's work thread** (docs/standards/ticket-work.md → "The work
@@ -35,9 +35,11 @@ export const ChannelPostRefusal = ({
         className="border-t border-[color:var(--bd)] px-4 py-3 text-xs text-[color:var(--tx3)]"
         role="status"
       >
-        {postRefusal === 'join-to-post'
-          ? t('postRefusal.joinToPost')
-          : t('postRefusal.notMember')}
+        {postRefusal === 'read-only'
+          ? 'This channel is read-only. Only administrators can post.'
+          : postRefusal === 'join-to-post'
+          ? 'Join this channel to send messages.'
+          : 'You are not a member of this channel, so you cannot send messages in it.'}
       </div>
     )
   }

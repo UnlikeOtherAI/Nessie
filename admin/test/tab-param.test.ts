@@ -181,7 +181,7 @@ test('a project section switch replaces and reconciles the view in place', async
   const { act, createElement: h, useRef, useState } = harness.react
   const { createMemoryRouter, RouterProvider } = await import('react-router-dom')
 
-  // The seven section routes render the same element, so React reconciles one
+  // The section routes render the same element, so React reconciles one
   // ProjectView across them: the switch swaps the section, it does not remount
   // the page. This stands in for that shape.
   let mounts = 0
@@ -196,7 +196,7 @@ test('a project section switch replaces and reconciles the view in place', async
     bump = () => setCount((value) => value + 1)
     return h('p', null, String(count))
   }
-  const sections = ['', '/board', '/backlog', '/insights', '/docs', '/executors', '/settings']
+  const sections = ['', '/board', '/backlog', '/insights', '/docs', '/dashboards', '/settings']
   const router = createMemoryRouter(
     [
       { path: '/projects', element: h('p', null, 'Projects') },
@@ -214,7 +214,7 @@ test('a project section switch replaces and reconciles the view in place', async
       await act(async () => { await router.navigate(`/projects/p1${section}`, { replace: true }) })
     }
     assert.equal(router.state.location.pathname, '/projects/p1/settings')
-    // One mount across all seven sections, and its state survived every switch.
+    // One mount across every section, and its state survived every switch.
     assert.equal(mounts, 1)
 
     // Six section switches, and Back leaves the project rather than walking them.
@@ -307,7 +307,7 @@ const COMPONENT_STATE_ALLOWLIST = [
   'admin/src/layouts/admin-shell/CreateTeamDialog.tsx',
   'admin/src/components/features/settings/MemberInvitationDialog.tsx',
   // Light/Dark on the organisation theme form: one field of an unsaved draft,
-  // on a page that IS `/settings/organization?tab=appearance`. A `tab` param
+  // on a page that IS `/admin/organisation?tab=appearance`. A `tab` param
   // here would collide with the one the organisation screen already owns.
   'admin/src/pages/settings/organization/OrganizationAppearancePage.tsx',
 ]
@@ -363,13 +363,22 @@ test('every tab host resolves its tab through the one hook', () => {
     ['../src/pages/AppsPage.tsx', 'filter'],
     ['../src/pages/SearchPage.tsx', 'mode'],
     ['../src/pages/ToolsPage.tsx', 'source'],
-    ['../src/pages/settings/UserSettingsPage.tsx', 'tab'],
-    ['../src/pages/settings/TeamSettingsPage.tsx', 'tab'],
-    ['../src/pages/settings/OrganizationSettingsPage.tsx', 'tab'],
+    ['../src/pages/admin/AutomationsPage.tsx', 'tab'],
+    ['../src/pages/admin/OrganizationPage.tsx', 'tab'],
+    ['../src/pages/admin/OrganizationSecurityPage.tsx', 'tab'],
+    ['../src/pages/AuditLogPage.tsx', 'outcome'],
+    // People, AI models, Company connections and Keys share the one switch.
+    ['../src/components/features/settings/useAdminScope.tsx', 'scope'],
+    ['../src/pages/admin/TeamPage.tsx', 'tab'],
+    ['../src/pages/ExecutorsPage.tsx', 'filter'],
+    ['../src/pages/settings/ConnectionsPage.tsx', 'tab'],
+    ['../src/pages/settings/SecretsPanel.tsx', 'status'],
     ['../src/pages/AgentDesignerPage.tsx', 'designerMode'],
     ['../src/pages/AgentDesignerPage.tsx', 'designerSection'],
     ['../src/components/features/projects/kanban/TaskDialog.tsx', 'taskTab'],
-    ['../src/components/shared/ChannelSettingsDialog.tsx', 'channelSettingsTab'],
+    // A conversation's Details: `?section=` for four of its sections; People
+    // is its own kept route and is chosen by a replacing navigation beside it.
+    ['../src/components/features/channels/details/useDetailsSection.ts', 'section'],
     ['../src/components/features/triggers/useTriggersPageState.ts', 'status'],
     ['../src/components/features/agents/AgentDetailTabs.tsx', 'agentTab'],
     ['../src/components/features/agents/AgentsList.tsx', 'scope'],
@@ -379,7 +388,8 @@ test('every tab host resolves its tab through the one hook', () => {
     ['../src/pages/project/ProjectView.tsx', 'board'],
     ['../src/pages/project/ProjectSettingsPage.tsx', 'section'],
     ['../src/components/features/triggers/useTriggersPageState.ts', 'type'],
-    ['../src/components/features/settings/MembersRosterPanel.tsx', 'membersTab'],
+    ['../src/components/features/settings/MembersRosterPanel.tsx', 'tab'],
+    ['../src/pages/admin/LocalPeopleRoster.tsx', 'tab'],
     ['../src/pages/ConnectedMailPage.tsx', 'filter'],
   ]
 

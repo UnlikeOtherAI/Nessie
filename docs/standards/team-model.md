@@ -110,7 +110,7 @@ first.
 
 **The admin does not fully obey this yet.** Roughly two dozen strings still say
 "team" — the budget scope picker offers "Team" and "Team" as *sibling*
-scopes, agent ownership says "Team-owned", `CreateSpaceDialog` says "Everyone on
+scopes, `CreateSpaceDialog` says "Everyone on
 your team". Those are the copy equivalent of `Team.projectId`: known, wrong, and
 scheduled with the vocabulary pass in the plan below. Do not add more; do not
 take an existing one as licence.
@@ -213,8 +213,9 @@ service and assistant tool asks —
 
    Two things stay closed to every role. A **direct message**, group or not, is
    reachable only by its participants. A **system channel** is
-   lifecycle-protected and refused for everybody. A **team** role is still not
-   an arm: a team owner/admin outside a channel changes nothing.
+   lifecycle-protected and refused for everybody. A **team** role does not
+   grant ordinary channel management. The announcement controls below are a
+   narrow exception.
 
    A plain organisation member outside a project or channel reads what its
    visibility allows — a **public** one in full, a **protected** one as name,
@@ -225,6 +226,20 @@ service and assistant tool asks —
 delete, `softDeleteMessage`); a fellow channel member, an organisation owner or
 admin, or a team role may not delete somebody else's message. The function takes
 no role, so no caller can hand one in.
+
+**Read-only posting and mandatory announcements have a separate admin gate.**
+An organisation owner/admin or the exact UOA team's owner/admin may configure
+these flags on a standard, non-system channel; a channel-member role alone
+never grants the gate. For a UOA-bound organisation, request admission carries
+the live subject-asserted organisation and team roles. Local installs use their
+local org/team roles. A read-only channel accepts a human message only from
+one of these administrators, who must also participate in the channel to use
+its composer. Agent and system writes cannot use the human admin path.
+Mandatory announcements require a public channel and notify the active scope
+even when a recipient has not joined the room. Confirmation-required posts
+also require a public read-only channel; the sender and current administrators
+may view its receipt roster. See [user alerts](user-alerts.md#mandatory-announcements-and-confirmations)
+for the notification and reminder behavior.
 
 **The role that decides is the verified request role.** REST callers pass
 `isAdminActor(actorContext)` into `canModifyChannel`, `updateChannel`,
@@ -279,7 +294,9 @@ team membership (`ensureTeamMemberships`), re-projects their role and removes th
 when UOA withdraws the team, so a local write there would fight the projection.
 Those routes refuse it with `409 TEAM_PROJECT_MEMBERSHIP_MANAGED_BY_SSO`; change
 the team's membership instead. A member added to a project must be an active
-member of the organisation.
+member of the organisation. The admin manages it in the project's Settings ›
+People, which the header's Members and the Overview's People tile open; that
+refusal is said there in the page's own words.
 
 ### Deleting a project or a channel
 
@@ -315,6 +332,12 @@ of a project either: any member may remove any member, themselves included.
   candidate.
 - **There is no restore yet.** Nothing unsets `deletedAt`; a restore surface is
   planned and has all the data it needs.
+- **Where the admin deletes.** A project is deleted from its Settings ›
+  General, behind a confirm; a refused delete lists every block at once, each
+  in the page's words with the doorway that clears it (Docs for knowledge, the
+  organisation's Computers for machines). A room is archived or deleted from
+  its Details › General — Delete calls `DELETE /api/channels/:channelId`, not
+  an archive under another name. A project has no archive.
 
 ### What a person outside a project may see
 
@@ -362,8 +385,9 @@ every existing project.
 
 The directory is read-only: it carries no modify controls, and the project write
 routes still answer an outsider `404 PROJECT_NOT_FOUND`. `Project.description`
-is written by the project's members through `PATCH /api/projects/:projectId`
-(Edit project), which also accepts `visibility`.
+is written by the project's members through `PATCH /api/projects/:projectId`,
+which also accepts `visibility`; the project's Settings › General offers both,
+and says what making a project protected or public does before it is saved.
 
 **Team roles reach no channel.** A team owner or admin outside a channel has no
 arm into it; the only place a team role still counts is among the participants
@@ -461,7 +485,7 @@ does: see [docs/standards/calls.md](calls.md).
 "UOA is the authority" is a rule about **where the value is stored**, not about
 where a person is allowed to stand when they change it. Refusing the edit was
 never the invariant; writing a second copy was. So a team's name and its
-company picture are both changed from `/settings/team` → Profile, and both
+company picture are both changed from the team's page (`/admin/teams/:teamId`) → General, and both
 writes are relayed to UOA and then mirrored from the record UOA echoes back —
 never written locally and hoped for. Two consequences, both load-bearing:
 
@@ -661,6 +685,55 @@ live UOA roster read.
 Other renderers and authorization checks still read the mirrors/projections
 named above, so this slice does not complete the authority migration; the
 audited sequence and upstream blockers are recorded in the unification plan.
+
+### The people read model: `GET /api/people`
+
+Admin › People reads one route at both of its scopes:
+`GET /api/people` (the organisation's roster, each person with their teams and
+their role in each) and `GET /api/people?team=<id>` (one team's roster, each
+person with their role in it) (`api/src/routes/people.ts`). Which source
+answers is the organisation's binding, as everywhere else in this document:
+
+- **Bound:** the provider's roster, relayed with the caller's own subject
+  assertion — the organisation's behind the live administration standing
+  (`requireOrganizationAdministrator`, shared with the member routes in
+  `organization-roster-access.ts`), a team's with no local gate in front, so
+  the provider decides whether this person may read that exact team. The
+  provider's organisation roster carries no teams, so each person's teams are
+  the organisation's team rosters read with the same assertion
+  (`uoa-team-memberships.ts`); a team the caller may not read adds nothing
+  rather than failing the rest, and an outage fails the read rather than
+  answering with fewer teams. That map is held in process memory only, in the
+  one live cache every relayed identity read uses (`uoa-live-cache.ts`, which
+  the `GET /api/users` directory above now shares): keyed by organisation,
+  subject, active team, credential epoch and the team list, 30 seconds,
+  bounded, never an authorization input, and dropped by every roster write on
+  the member routes. A second API instance holds its own and forgets it within
+  the same 30 seconds — the trade-off the identity directory already makes.
+- **Unbound:** the install's own `OrganizationMember` and `TeamMember` rows,
+  its teams being the organisation's non-system ones (`organizationTeamsWhere`,
+  the definition `GET /api/teams` also reads). The organisation's roster
+  answers a local owner or admin; a team's, the team's own members and the
+  organisation's owners and admins. Every local write stays `requireOwner`,
+  which the page's `permissions` say rather than offer. Adding somebody to a
+  team they are already in (`POST /api/teams/:teamId/members`) is
+  `409 USER_ALREADY_IN_TEAM`, never the unique index surfacing as a 500, and
+  Add to team reads its lists again when it gets one.
+
+A team named by `?team=` must be one of the organisation's own, never a
+system team: anything else is `404 TEAM_NOT_FOUND` before a request leaves for
+the provider, never a fall-back to the team the session is working in. The
+team member routes (`/api/team/members*`, `/api/team/invitations*`) take the
+same `?team=<id>`, so a change made from a team's roster reaches that team; the
+provider authorises each target as before, and the audit entry names it
+(`metadata.targetTeamId`), since the entry's own team column is the actor's
+working team. A team's automatic access rules (`/api/team/automatic-membership*`)
+take it too, so People offers a team's Automatic team access tab on every team
+the viewer administers: the provider is asked whether the caller may add
+members to that exact team, a rule is only reached through the team it
+belongs to, and the rule's own audit entries already name its team. With no
+team named they all act on the working team, as they always have
+(`api/src/routes/team-target-query.ts`).
 
 ### Nessie policy may decide placement; UOA still authorizes it
 

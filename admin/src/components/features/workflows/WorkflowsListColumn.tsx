@@ -2,7 +2,6 @@ import { useTranslation } from 'react-i18next'
 import type { DemonstrationRecord } from '../../../facades/demonstrations/hooks'
 import type { WorkflowTemplateRecord } from '../../../lib/api-client'
 import type { PagedList } from '../../../facades/pagination/usePagedList'
-import type { PageHeaderAction } from '../../shared/ResponsivePageHeader'
 import { Pill } from '../../primitives/Pill'
 import { Skeleton } from '../../primitives/Skeleton'
 import { ColumnBrowserColumn } from '../../shared/column-browser/ColumnBrowserColumn'
@@ -40,9 +39,7 @@ type WorkflowsListColumnProps = {
   demonstrations: DemonstrationRecord[]
   failedRunsCount: number
   filteredTemplates: WorkflowTemplateRecord[]
-  isWorkflowAdmin: boolean
   onImported: (template: WorkflowTemplateRecord) => void
-  onNewWorkflow: () => void
   onSelectTemplate: (template: WorkflowTemplateRecord) => void
   onShowDemonstrationDrafts: () => void
   onShowFailedRuns: () => void
@@ -54,17 +51,16 @@ type WorkflowsListColumnProps = {
 }
 
 /**
- * The route's own screen: the workflow templates list, with the two
+ * The Workflows tab's first column: the workflow templates list, with the two
  * cross-template drill-down doorways ("What failed?", "Demonstration
- * drafts") and the search field that narrows it.
+ * drafts") and the search field that narrows it. Automations owns the screen's
+ * header and its New workflow action, so this column is a section of it.
  */
 export const WorkflowsListColumn = ({
   demonstrations,
   failedRunsCount,
   filteredTemplates,
-  isWorkflowAdmin,
   onImported,
-  onNewWorkflow,
   onSelectTemplate,
   onShowDemonstrationDrafts,
   onShowFailedRuns,
@@ -74,25 +70,10 @@ export const WorkflowsListColumn = ({
   sortedTemplatesCount,
   templatesList,
 }: WorkflowsListColumnProps) => {
-  const { t } = useTranslation('workflows')
-  const actions: PageHeaderAction[] | undefined = isWorkflowAdmin
-    ? [
-      {
-        id: 'new-workflow',
-        label: t('newWorkflow'),
-        onSelect: onNewWorkflow,
-        primary: true,
-        priority: 100,
-      },
-    ]
-    : undefined
-
   return (
     <ColumnBrowserColumn
-      actions={actions}
       key="workflows"
-      screen
-      title={t('workflowCount', { count: templatesList.total ?? sortedTemplatesCount })}
+      title={`Workflows (${templatesList.total ?? sortedTemplatesCount})`}
     >
       <button
         className="mb-3 flex w-full items-center justify-between rounded-xl border border-[color:var(--sep)] bg-[color:var(--panel)] px-3 py-2 text-left hover:bg-[var(--overlay-weak)]"

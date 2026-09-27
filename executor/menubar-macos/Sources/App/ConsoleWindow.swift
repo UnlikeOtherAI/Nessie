@@ -33,7 +33,9 @@ final class ConsoleWindowController: NSObject, NSWindowDelegate, WKNavigationDel
             return
         }
         guard let folder = Bundle.main.resourceURL?.appendingPathComponent("executor-console") else { return }
-        let entry = folder.appendingPathComponent("index.html")
+        // WebKit reports absolute request URLs. Bundle resources may retain a
+        // base URL, which Foundation otherwise compares as a different URL.
+        let entry = folder.appendingPathComponent("index.html").absoluteURL
         let bridge = ExecutorConsoleBridge(connections: connections, entryURL: entry)
         let configuration = WKWebViewConfiguration()
         configuration.userContentController.addScriptMessageHandler(bridge, contentWorld: .page, name: "executor")
@@ -64,7 +66,7 @@ final class ConsoleWindowController: NSObject, NSWindowDelegate, WKNavigationDel
         webView?.evaluateJavaScript("window.dispatchEvent(new Event('\(event)'))")
     }
 
-    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { selectSection() }
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation?) { selectSection() }
 
     func webView(
         _ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,

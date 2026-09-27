@@ -124,6 +124,7 @@ const runOpen = async (
       const principalUserId = await resolveBrowserPrincipal(context)
       const browser = await ensureAgentBrowser(deps, {
         organizationId: context.channel.organizationId,
+        teamId: context.channel.teamId ?? null,
         agentId: context.agentId,
         agentVisibility: agent?.visibility ?? 'team',
         agentOwnerUserId: agent?.ownerUserId ?? null,

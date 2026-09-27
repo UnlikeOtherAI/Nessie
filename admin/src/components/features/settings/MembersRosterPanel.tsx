@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
-import type { TeamInvitationRecord, TeamMemberRecord } from '@nessie/schemas'
+import type { ProviderPerson, TeamInvitationRecord } from '@nessie/schemas'
 
 import { UserAvatar } from '../../shared/UserAvatar'
 import { memberDisplayName } from '../../../lib/member-display-name'
+import { Notice } from '../../primitives/Notice'
 import { TabBar } from '../../primitives/TabBar'
 import { EmptyState } from '../../shared/EmptyState'
 import { PaginationFooter } from '../../shared/PaginationFooter'
@@ -20,7 +21,7 @@ import {
 } from './AutomaticMembershipRulesPanel'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { useTabParam } from '../../../navigation/useTabParam'
-import { SettingsPanel } from '../../shared/SettingsPanel'
+import { SettingsPanel, type SettingsTabHostProps } from '../../shared/SettingsPanel'
 import { MemberInvitationDialog } from './MemberInvitationDialog'
 import { MemberDetailsDialog } from './MemberDetailsDialog'
 import { MemberInvitationDetailsDialog } from './MemberInvitationDetailsDialog'
@@ -28,11 +29,14 @@ import { MemberInvitationDetailsDialog } from './MemberInvitationDetailsDialog'
 type RosterTab = 'active' | 'pending' | 'deactivated' | 'automatic'
 
 // Every value the strip can hold, regardless of whether `canSeeAutomatic`
-// currently renders that pill — `?membersTab=automatic` must keep validating
+// currently renders that pill — `?tab=automatic` must keep validating
 // while the permissions read that would confirm it is still in flight (see
 // `canSeeAutomatic` below), the same way the ladder this replaced accepted it
 // unconditionally.
 const ROSTER_TAB_VALUES: readonly RosterTab[] = ['active', 'pending', 'deactivated', 'automatic']
+
+// A tab's own list position: its cursor and page mean nothing on another tab.
+const ROSTER_TAB_OWNED_PARAMS = ['cursor', 'direction', 'page'] as const
 
 const ROSTER_TABS = [
   { compactLabel: 'members.active', label: 'members.activeMembers', value: 'active' },
@@ -40,7 +44,9 @@ const ROSTER_TABS = [
   { compactLabel: 'members.inactive', label: 'members.deactivatedMembers', value: 'deactivated' },
 ] as const
 
-const AUTOMATIC_TAB = { label: 'members.automaticLogins', value: 'automatic', compactLabel: 'members.access' } as const
+const AUTOMATIC_TAB = {
+  label: 'Automatic team access', value: 'automatic', compactLabel: 'Access',
+} as const
 
 const dateLabel = (value: string | undefined, locale: string) => {
   if (!value) return '—'
@@ -50,38 +56,72 @@ const dateLabel = (value: string | undefined, locale: string) => {
 
 const disclosure = <span aria-hidden="true" className="text-xl leading-none text-[color:var(--tx3)]">›</span>
 
-const memberSubtitle = (
-  member: TeamMemberRecord,
-  scope: MemberRosterScope,
-  t: (key: string) => string,
-) => {
-  const role = member[scope === 'organization' ? 'orgRole' : 'teamRole']
-  return [member.email, role ? t(`members.roles.${role}`) : undefined].filter(Boolean).join(' · ')
+const roleWord = (role: string | undefined) =>
+  role ? `${role.charAt(0).toUpperCase()}${role.slice(1)}` : undefined
+
+/**
+ * A row's line of detail: the address, the role at this scope, and — on the
+ * organisation's roster — the teams the person is in, which is what the
+ * organisation view is for.
+ */
+export const memberSubtitle = (member: ProviderPerson, scope: MemberRosterScope) => {
+  const role = roleWord(member[scope === 'organization' ? 'orgRole' : 'teamRole'])
+  const teams = scope === 'organization' && member.teams
+    ? member.teams.length > 0 ? member.teams.map((team) => team.name).join(', ') : 'No team'
+    : undefined
+  return [member.email, role, teams].filter(Boolean).join(' · ')
 }
 
-const invitationSubtitle = (
-  invite: TeamInvitationRecord,
-  scope: MemberRosterScope,
-  locale: string,
-  t: (key: string, options?: Record<string, unknown>) => string,
-) => [
+/** The roster read answered that this team has no counterpart at the sign-in provider. */
+const teamNotLinked = (error: unknown): boolean =>
+  typeof error === 'object' && error !== null && 'code' in error && error.code === 'TEAM_NOT_LINKED'
+
+const invitationSubtitle = (invite: TeamInvitationRecord, scope: MemberRosterScope) => [
   invite.email,
   scope === 'organization' ? invite.team?.name : undefined,
   invite.expiresAt ? t('members.teamSection.expires', { date: dateLabel(invite.expiresAt, locale) }) : undefined,
 ].filter(Boolean).join(' · ')
 
-/** The single Members page used at organisation and team scope. */
-export const MembersRosterPanel = ({ scope }: { scope: MemberRosterScope }) => {
-  const { t, i18n } = useTranslation('settings')
+const rosterTitle = (tab: Exclude<RosterTab, 'automatic'>) => tab === 'active'
+  ? 'Active members'
+  : tab === 'pending' ? 'Pending invitations' : 'Deactivated members'
+
+const rosterSubtitle = (tab: Exclude<RosterTab, 'automatic'>, scope: MemberRosterScope) => {
+  if (tab === 'active') return scope === 'organization' ? 'People in your organisation.' : 'People in this team.'
+  if (tab === 'pending') return 'People you’ve invited who haven’t joined yet.'
+  return 'People whose access to your organisation is paused.'
+}
+
+/**
+ * The one roster, at organisation and team scope: People, behind its scope
+ * switch, on an organisation bound to the sign-in provider. The host
+ * (`PeoplePage`) owns the switch and hands it down with the screen's name, so
+ * there is still one header. A team's roster is the team the address names —
+ * any the viewer may read, not only the one they are working in — and every
+ * read and write here names it.
+ */
+export const MembersRosterPanel = ({
+  host,
+  scope,
+  team,
+}: {
+  host?: SettingsTabHostProps
+  scope: MemberRosterScope
+  /** The team a team-scoped roster shows; `workingTeam` when it is the session's. */
+  team?: { id: string; name: string; workingTeam: boolean }
+}) => {
   const { me, token } = useAuthSession()
-  const [searchParams, setSearchParams] = useSearchParams()
+  const [searchParams] = useSearchParams()
   const [inviteOpen, setInviteOpen] = useState(false)
-  const [selectedMember, setSelectedMember] = useState<TeamMemberRecord | null>(null)
+  const [selectedMember, setSelectedMember] = useState<ProviderPerson | null>(null)
+  const teamId = scope === 'team' ? team?.id : undefined
   const [selectedInvitation, setSelectedInvitation] = useState<TeamInvitationRecord | null>(null)
-  const [tab] = useTabParam('membersTab', ROSTER_TAB_VALUES, 'active')
+  // A different tab is a different list, so its cursor means nothing there —
+  // cleared in the same replace rather than left to point at the wrong page.
+  const [tab, setTab] = useTabParam('tab', ROSTER_TAB_VALUES, 'active', { clears: ROSTER_TAB_OWNED_PARAMS })
 
   // The roster read also carries UOA's live verdict on what this person may do,
-  // which is what decides whether the Automatic logins tab exists at all — so
+  // which is what decides whether the Automatic team access tab exists at all — so
   // it runs on that tab too, cheaply. What must NOT happen is the rules panel
   // being gated on it: `current` is null there, so no `QueryState` wraps the
   // panel and no pagination footer sits under it.
@@ -89,37 +129,23 @@ export const MembersRosterPanel = ({ scope }: { scope: MemberRosterScope }) => {
     scope,
     tab === 'deactivated' ? 'DEACTIVATED' : 'ACTIVE',
     tab !== 'pending',
+    teamId,
   )
-  const invitations = useMemberInvitations(scope, tab === 'pending')
+  const invitations = useMemberInvitations(scope, tab === 'pending', teamId)
   const current = tab === 'automatic' ? null : tab === 'pending' ? invitations : roster
   const permissions = (current ?? roster).query.data?.data.permissions
   const canInvite = permissions?.addMember === true && tab !== 'automatic'
 
   // The tab exists only where it can do something: the instance flag is on and
-  // this person may administer members. A tab whose every request 404s or 403s
-  // is a doorway to nothing. It also stays visible once selected, so a slow
+  // this person may administer members — of the organisation, or of the team on
+  // screen, whichever team that is, since the team's rules are read and written
+  // for the team the address names. A tab whose every request 404s or 403s is
+  // a doorway to nothing. It also stays visible once selected, so a slow
   // permissions read cannot make it vanish under the person using it.
   const canSeeAutomatic = me?.features?.automaticMembership === true
     && (permissions?.addMember === true || tab === 'automatic')
-  const tabs = (canSeeAutomatic ? [...ROSTER_TABS, AUTOMATIC_TAB] : ROSTER_TABS)
-    .map((item) => ({ ...item, compactLabel: t(item.compactLabel), label: t(item.label) }))
-
-  // A different tab is a different list, so its cursor means nothing here —
-  // cleared alongside the write rather than left to point at the wrong page.
-  // `useTabParam`'s own setter carries every other param over unchanged, so
-  // this stays a hand-written `setSearchParams` call (one replace, not two)
-  // rather than a second call chained after `useTabParam`'s.
-  const setTab = (next: RosterTab) => {
-    setSearchParams((currentParams) => {
-      const updated = new URLSearchParams(currentParams)
-      updated.delete('cursor')
-      updated.delete('direction')
-      updated.delete('page')
-      if (next === 'active') updated.delete('membersTab')
-      else updated.set('membersTab', next)
-      return updated
-    }, { replace: true })
-  }
+  const tabs = canSeeAutomatic ? [...ROSTER_TABS, AUTOMATIC_TAB] : ROSTER_TABS
+  const notLinked = teamNotLinked(roster.query.error)
 
   const members = roster.items
   const invitationsRows = invitations.items
@@ -134,10 +160,11 @@ export const MembersRosterPanel = ({ scope }: { scope: MemberRosterScope }) => {
         primary: true,
         priority: 1,
       }] : undefined}
-      eyebrow={t(scope === 'organization' ? 'organization.organisation' : 'team.team')}
-      title={t('members.title')}
+      eyebrow={scope === 'organization' ? 'Organisation' : 'Team'}
+      host={host}
+      title="People"
     >
-      <div className="mx-auto grid w-full max-w-[1040px] gap-8 py-4">
+      <div className="grid w-full gap-8 py-4">
         <TabBar
           ariaLabel={t('members.status')}
           collapse="never"
@@ -153,6 +180,7 @@ export const MembersRosterPanel = ({ scope }: { scope: MemberRosterScope }) => {
             <AutomaticMembershipRulesPanel
               highlightedRuleId={searchParams.get('automaticMembershipRule')}
               scope={scope}
+              teamId={teamId}
             />
           ) : (
             <>
@@ -171,9 +199,15 @@ export const MembersRosterPanel = ({ scope }: { scope: MemberRosterScope }) => {
               </span>
             ) : null}
           </div>
+          {notLinked && tab !== 'pending' ? (
+            <Notice tone="info">
+              {`${team?.name ?? 'This team'} isn’t connected to your sign-in provider, so its people can’t be `
+                + 'listed here. It gets connected the next time somebody signs in to it there.'}
+            </Notice>
+          ) : (
           <QueryState
-            errorLabel={t(tab === 'pending' ? 'members.invitationsLoadFailed' : 'members.loadFailed')}
-            loadingLabel={t(tab === 'pending' ? 'members.loadingInvitations' : 'members.loadingMembers')}
+            errorLabel={tab === 'pending' ? 'Invitations could not be loaded.' : 'People could not be loaded.'}
+            loadingLabel={tab === 'pending' ? 'Loading invitations…' : 'Loading people…'}
             query={(current ?? roster).query}
           >
             {() => tab === 'pending' ? (
@@ -198,8 +232,8 @@ export const MembersRosterPanel = ({ scope }: { scope: MemberRosterScope }) => {
               )
             ) : (
               members.length === 0 ? (
-                <EmptyState title={t(tab === 'active' ? 'members.noActiveMembers' : 'members.noDeactivatedMembers')}>
-                  {t(tab === 'active' ? 'members.inviteFirst' : 'members.deactivatedHelp')}
+                <EmptyState title={tab === 'active' ? 'No active members' : 'No deactivated members'}>
+                  {tab === 'active' ? 'Invite someone to add the first member.' : 'People you deactivate show up here.'}
                 </EmptyState>
               ) : (
                 <ul aria-label={t(tab === 'active' ? 'members.activeMembers' : 'members.deactivatedMembers')}
@@ -216,7 +250,9 @@ export const MembersRosterPanel = ({ scope }: { scope: MemberRosterScope }) => {
                             displayName={name}
                             size={40}
                             token={token}
-                            uoaSub={scope === 'team' ? member.uoaSub : undefined}
+                            // The subject-keyed picture relay answers for the
+                            // working team's roster only.
+                            uoaSub={team?.workingTeam ? member.uoaSub : undefined}
                             userId={member.userId}
                           />
                         )}
@@ -231,6 +267,7 @@ export const MembersRosterPanel = ({ scope }: { scope: MemberRosterScope }) => {
               )
             )}
           </QueryState>
+          )}
           {current ? (
             <PaginationFooter
               canNext={current.canNext}
@@ -249,19 +286,26 @@ export const MembersRosterPanel = ({ scope }: { scope: MemberRosterScope }) => {
           )}
         </section>
       </div>
-      <MemberInvitationDialog onClose={() => setInviteOpen(false)} open={inviteOpen} scope={scope} />
+      <MemberInvitationDialog
+        onClose={() => setInviteOpen(false)}
+        open={inviteOpen}
+        scope={scope}
+        {...(scope === 'team' && team ? { team: { id: team.id, name: team.name } } : {})}
+      />
       <MemberDetailsDialog
         member={selectedMember}
         onClose={() => setSelectedMember(null)}
         open={selectedMember !== null}
         permissions={roster.query.data?.data.permissions}
         scope={scope}
+        teamId={teamId}
       />
       <MemberInvitationDetailsDialog
         canManage={invitations.query.data?.data.permissions.addMember === true}
         invitation={selectedInvitation}
         onClose={() => setSelectedInvitation(null)}
         scope={scope}
+        teamId={teamId}
       />
     </SettingsPanel>
   )

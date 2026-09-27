@@ -1,3 +1,4 @@
+import { CONNECTOR_CREDENTIAL_CAPTURE_INSTRUCTION } from '@nessie/runtime'
 import {
   resolveMcpUserAccess,
   testInstance,
@@ -35,15 +36,6 @@ export const buildConnectorContext = async (
   }
 }
 
-export const requireMcpSecrets = (context: BuiltinToolRuntimeContext) => {
-  if (!context.mcpSecrets) {
-    throw new Error(
-      'Connector credential storage is not configured on this worker.',
-    )
-  }
-  return context.mcpSecrets
-}
-
 export const describeAuth = (authMethod: string, authHint: string | null): string => {
   if (authMethod === 'none') return 'no credential needed'
   const hint = authHint ? ` — ${authHint}` : ''
@@ -74,7 +66,7 @@ export const runTestAndDescribe = async (
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
     return `Connection test failed: ${truncate(message, 300)}. `
-      + 'If this server needs a credential, ask the user for their API key or '
-      + 'token and call connector_set_secret.'
+      + 'Check the reported error before changing credentials. OAuth uses connector_authorize; '
+      + 'if a non-OAuth credential needs repair: ' + CONNECTOR_CREDENTIAL_CAPTURE_INSTRUCTION
   }
 }

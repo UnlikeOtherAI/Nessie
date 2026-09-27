@@ -41,9 +41,12 @@ param, and the project's seven route entries. They are now one model —
 const [tab, selectTab] = useTabParam('tab', CHANNEL_TABS, 'messages')
 ```
 
-Channel settings uses its own `channelSettingsTab` parameter, so choosing Agent
-decisions preserves the channel's current `tab` and survives reopening the dialog
-or reloading. Tab changes replace the current history entry.
+A conversation's Details keeps its section in `section`, beside the
+conversation's own `tab`, so choosing How agents respond preserves the
+channel's current `tab` and survives closing Details, reopening it or
+reloading. People is the one section that is a route (`/info/members`),
+because Add people is a screen over it; switching to or from it replaces the
+entry exactly as a tab change does.
 
 It reads the param, validates it against the strip's own values (an unknown or
 absent value reads as the fallback, so an old bookmark degrades to the tab the
@@ -69,6 +72,17 @@ the tabs its cloud browser currently has open, so when the agent closes the tab
 being watched the param no longer validates and the viewer snaps back to the
 first one instead of pointing at a dead frame.
 
+Degrading is wrong in one place: a strip whose value is the **target of a
+write**. The Organisation pages' scope switch (`useAdminScope`,
+`?scope=organisation|team:<id>`, on People, AI models, Company connections and
+Keys) must not show the organisation's catalogue under a team the address
+names but the viewer may not open, so `useTabParam` also returns what the
+address itself names — its third element, `null` when it names nothing — and
+the switch treats a value it does not offer as an error on screen. Where the
+organisation is not the viewer's, the team they land on is written into the
+address with a replacing redirect before anything is shown under it. The rules
+are in [`docs/standards/scoped-settings.md`](../standards/scoped-settings.md).
+
 The exception is a strip that is a **form field** rather than a section of a
 screen. Six today: the app-connect and app-secret scope choosers, and the
 in-thread approval gate's Approve/Reject, whose answer is submitted and thrown
@@ -85,7 +99,15 @@ shrinks.
 | a conversation (`useChannelTab`) | `tab` | `messages` · `files` · `agent` · `to-dos` · `triggers` · `automations` · `agents` (as the conversation offers) |
 | an app (`AppDetailPage`) | `tab` | `overview` · `capabilities` · `accounts` · `agents` (as the app offers) |
 | an executor (`ExecutorDetailPanels`) | `tab` | `overview` · `access` · `operations` · `sessions` · `attention` |
-| Appearance (`/settings/appearance`) | `tab` | `colours` · `type` |
+| the computers list (`ExecutorsPage`, Your computers) | `filter` | `mine` · `shared` |
+| Automations (`AutomationsPage`) | `tab` | `triggers` · `batch-jobs` · `workflows`; a change clears the list's own search, filters, selection and page |
+| Admin › Security (`OrganizationSecurityPage`) | `tab` | `audit` · `programs` (default: `audit` for an owner, `programs` otherwise); a change drops the audit log's filters and page |
+| Security's audit log (`AuditLogPage`) | `outcome` | `all` · `success` · `denied` · `error`; a change drops the list's page. Its other filters (`actor`, `action`, `from`, `to`, `team`, `project`) are plain state params beside it |
+| Admin › Organisation (`OrganizationPage`) | `tab` | `profile` · `appearance` |
+| a team (`TeamPage`) | `tab` | `general` · `overrides` |
+| People, AI models, Company connections, Keys (`useAdminScope`) | `scope` | `organisation` · `team:<id>` as each page's API gates allow the viewer, the rest listed disabled with the reason; People offers every team to the organisation's administrators and the teams they are in to anybody else (`GET /api/people?team=` reads any of them, not only the working team), and a change clears its roster's `tab` and page; AI models' change clears its catalogue page |
+| Keys and Saved keys (`SecretsPanel`) | `status` | `active` · `revoked` |
+| Connected accounts (`ConnectionsPage`) | `tab` | `mail` · `chat` · `tickets` · `browsers` · `ai`; an OAuth return selects its provider's tab once its notice has been consumed |
 | an agent (`AgentDetailTabs`) | `agentTab` | `edit` · `to-dos` · `activity` · `sub-agents` · `tools` · `messages` · `documents` · `email` |
 | the apps catalogue (`AppsPage`) | `filter` | `all` · `installed` (default: this device's last view) |
 | the agents list (`AgentsList`) | `scope` | `personal` · `team` · `global` (default: the session ledger) |
@@ -95,16 +117,18 @@ shrinks.
 | a knowledge space (`KnowledgeWorkspace`) | `view` | `full` · `column` · `tree` (default: the `knowledgeViewMode` cookie) |
 | an agent's screen (`AgentScreenViewer`) | `browserTab` | one per tab the agent's cloud browser has open |
 | a project board (`ProjectView`) | `board` | one per board of the project (default: the project's default board) |
-| project settings (`ProjectSettingsPage`) | `section` | `boards`; `board` selects which board inside it |
-| the members roster (`MembersRosterPanel`) | `membersTab` | `active` · `pending` · `deactivated` · `automatic` (as the org offers) |
+| project settings (`ProjectSettingsPage`) | `section` | `general` · `people` · `boards` · `fields` · `sources` (Connected tools) · `computers`; a change clears `source`, which selects one connected tool inside Connected tools |
+| a conversation's Details (`useDetailsSection`) | `section` | `general` · `agents` · `notifications` · `responses` · `automations` (as the conversation offers); People is the `/info/members` route, not a value |
+| the members roster (`MembersRosterPanel`) | `tab` | `active` · `pending` · `deactivated` · `automatic` (as the org offers; on a team's roster only for the working team, whose rules its routes read) |
+| the local roster (`LocalPeopleRoster`, an install with no sign-in provider) | `tab` | `active` · `deactivated` |
 | connected mail (`ConnectedMailPage`) | `filter` | `all` · `unread` |
 
 A conversation offers a different half of that list depending on what it is.
 Messaging one agent is a conversation with a subject, so it carries that
 agent's own sections — **Agent** (identity, tools, the way in to edit),
 **To-dos** and **Triggers** — each rendered by the very component
-`/agents/:id` renders. A channel carries the room's sections instead —
-**Automations**, and an **Agents** roster whose rows open `/agents/:id`. The
+`/admin/agents/:id` renders. A channel carries the room's sections instead —
+**Automations**, and an **Agents** roster whose rows open `/admin/agents/:id`. The
 two sets are deliberately exclusive: an agent-shaped section on a channel has
 no single subject, and a roster of one on a DM is the shared-tab mistake that
 put a "create an agent" card in a private conversation. `useChannelTab`
@@ -115,13 +139,22 @@ facts that justify it arrive.
 
 A named param is used wherever `tab` would collide: `agentTab` because the
 agent strip also renders inside the quick-view sheet over a conversation that
-owns `?tab=`. A strip that narrows a list (`role="radiogroup"`) uses
-the same hook — `filter`, `scope`, `source`, `status` are filters, not panel
-switches.
+owns `?tab=`, and `status` on Keys and Saved keys because it narrows the list
+rather than switching a section, beside a host that may own `tab` or `scope`
+for its own strip. A strip that narrows a
+list (`role="radiogroup"`) uses the same hook — `filter`, `scope`, `source`,
+`status` are filters, not panel switches. A host whose tabs each carry their
+own list state passes `useTabParam` the params that belong to a tab
+(`{ clears: [...] }`), and a change drops them in the same replace, so one
+tab's `?search=` never narrows the next tab's list.
 
 **Projects keep seven routes.** `/projects/:id` and its `/board`, `/backlog`,
-`/insights`, `/docs`, `/executors`, `/settings` siblings stay real routes so
-each is linkable. The sections are chosen in one place — the Projects sidebar
+`/insights`, `/docs`, `/dashboards`, `/settings` siblings stay real routes so
+each is linkable. A project's computers are a section of Settings, not a route
+of their own. `/projects/:id` is the project's one Overview: the Channels
+sidebar opens it too, so a push from a conversation pops back to that
+conversation by §8's origin rule, while a cold link falls back to the
+Projects list, the row's declared parent. The sections are chosen in one place — the Projects sidebar
 draws them as the project's subpages, from the single list in
 `navigation/project-sections.ts`; the project header carries no section
 dropdown. A section link inside the project already on screen navigates with
@@ -139,15 +172,17 @@ of them is selected. Every open/closed state of that tree is remembered:
 the two section headers, which projects have their sections open, and which
 projects have their boards open.
 
-**Board administration is a nested project flow.** `/projects/:id/boards` is
-the board directory, reached from the working board's Configure menu and from
-the sidebar's creation doorway; its Back parent is `/projects/:id/board`.
+**Board administration lives in Settings.** A project's boards are listed in
+Settings › Boards (`/projects/:id/settings?section=boards`), which the working
+board's Configure menu opens: Board settings… falls back to it when no board
+is selected, and New board… adds `&create=board`, a one-shot intent that opens
+the create dialog over the list and leaves the address.
 `/projects/:id/boards/:boardId/settings` is one board's settings, with
-`?tab=general|columns|watchers` selected through `useTabParam`; its Back parent
-is the board directory. The settings strip's former
-`?section=boards[&board=…|&create=board]` forms remain redirects so bookmarks
-and existing doors reach the same flow without making the old all-in-one
-surface another home.
+`?tab=general|columns|watchers|labels` selected through `useTabParam`. It is
+reached from the list, from the board and from a board just created, so its
+row is `parent: 'origin'`: Back returns to whichever opened it, and a cold link
+falls back to the project's Settings. There is no board directory route and no
+redirect from the old addresses.
 
 **Transient radio strips are not tab hosts.** A compact form choice may render
 the shared `TabBar` in `radiogroup` mode so it gets the same sliding selection

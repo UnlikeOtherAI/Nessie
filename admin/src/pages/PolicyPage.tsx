@@ -117,7 +117,7 @@ export const PolicyPage = () => {
     <section className="flex h-full min-h-0 flex-col">
       {/* The header is always rendered: a refusal is a state of this screen,
           not a screen of its own, so Back never disappears with it. */}
-      <ScreenHeader title={t('policy.title')} />
+      <ScreenHeader eyebrow="Advanced" title="Access rules" />
       <OwnerGate>
         <PageBody>
           <Section title={t('policy.createTitle')}>
@@ -177,15 +177,15 @@ export const PolicyPage = () => {
             <FormError>{deleteErrors.formError && t('policy.deleteFailed')}</FormError>
 
             <QueryState
-              emptyLabel={t('policy.empty')}
-              errorLabel={t('policy.loadFailed')}
+              emptyLabel="No access rules configured"
+              errorLabel="Access rules could not be loaded."
               isEmpty={rows.items.length === 0}
-              loadingLabel={t('policy.loading')}
+              loadingLabel="Loading access rules…"
               query={rows.query}
             >
               {() => (
                 <>
-                  <RowList label={t('policy.title')}>
+                  <RowList label="Access rules">
                     {rows.items.map((rule) => (
                       <Row
                         key={rule.id}
@@ -256,7 +256,7 @@ export const PolicyPage = () => {
           }}
           open={pendingDeleteId !== null}
           pending={deleteRule.isPending}
-          title={t('policy.deleteTitle')}
+          title="Delete this access rule?"
         />
       </OwnerGate>
     </section>

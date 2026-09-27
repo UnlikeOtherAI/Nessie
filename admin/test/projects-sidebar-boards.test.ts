@@ -138,7 +138,8 @@ test('every project section row carries a glyph, and Board is plural', () => {
   // A list where only some rows have an icon is a list whose labels do not
   // line up, so the icon is part of the section rather than of the row.
   assert.match(sections, /icon: IconDefinition/)
-  for (const id of ['overview', 'board', 'backlog', 'insights', 'docs', 'executors', 'settings']) {
+  for (const id of ['overview', 'board', 'backlog', 'insights', 'docs', 'dashboards', 'settings']) {
+    assert.ok(sections.includes(`id: '${id}'`), `${id} is not a section`)
     const entry = sections.slice(sections.indexOf(`id: '${id}'`) - 200, sections.indexOf(`id: '${id}'`))
     assert.match(entry, /icon: (fa[A-Za-z]+|BOARD_ICON)/, `${id} has no icon`)
   }
@@ -185,13 +186,13 @@ test('a board wears its own icon everywhere it is listed, and is given one where
   )
 })
 
-test('one board-create dialog serves the sidebar and board directory', () => {
+test('one board-create dialog serves the sidebar and Settings › Boards', () => {
   assert.match(
     source('layouts/admin-shell/ProjectsNavDialogs.tsx'),
     /from '\.\.\/\.\.\/components\/features\/projects\/kanban\/BoardCreateDialog'/,
   )
   assert.match(
-    source('pages/project/ProjectBoardsPage.tsx'),
-    /from '\.\.\/\.\.\/components\/features\/projects\/kanban\/BoardCreateDialog'/,
+    source('pages/project/settings/ProjectBoardsSection.tsx'),
+    /from '\.\.\/\.\.\/\.\.\/components\/features\/projects\/kanban\/BoardCreateDialog'/,
   )
 })

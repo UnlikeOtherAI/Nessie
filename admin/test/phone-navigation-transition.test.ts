@@ -13,13 +13,13 @@ import {
 const readSource = (relativePath: string): string =>
   readFileSync(fileURLToPath(new URL(relativePath, import.meta.url)), 'utf8').replaceAll('\r\n', '\n')
 
-test('pushes channel and channel-project details forward from the Channels root', () => {
+test('pushes a conversation, and its Details, forward from the Channels root', () => {
   assert.equal(
     getPhoneNavigationDirection('/channels', '/channels/channel_a'),
     'forward',
   )
   assert.equal(
-    getPhoneNavigationDirection('/channels/', '/channels/projects/project_a'),
+    getPhoneNavigationDirection('/channels/channel_a', '/channels/channel_a/info/members'),
     'forward',
   )
 })
@@ -48,10 +48,6 @@ test('pops channel details back even when Back navigates to an explicit URL', ()
   )
   assert.equal(
     getPhoneNavigationDirection('/channels/channel_a/info/members', '/channels'),
-    'back',
-  )
-  assert.equal(
-    getPhoneNavigationDirection('/channels/projects/project_a', '/channels'),
     'back',
   )
 })
@@ -90,33 +86,40 @@ test('clears the Knowledge space highlight when a phone returns to its list', ()
 
 test('pushes Admin destinations from the Admin menu and returns to it', () => {
   assert.equal(
+    getPhoneNavigationDirection('/admin', '/admin/security'),
+    'forward',
+  )
+  assert.equal(
+    getPhoneNavigationDirection('/admin', '/admin/agents'),
+    'forward',
+  )
+  assert.equal(
+    getPhoneNavigationDirection('/admin/automations', '/admin'),
+    'back',
+  )
+  // The Your settings list does the same for its own pages.
+  assert.equal(
     getPhoneNavigationDirection('/settings', '/settings/security'),
     'forward',
-  )
-  assert.equal(
-    getPhoneNavigationDirection('/settings', '/agents'),
-    'forward',
-  )
-  assert.equal(
-    getPhoneNavigationDirection('/agents/triggers', '/settings'),
-    'back',
   )
 })
 
 test('keeps routes on the same screen from replaying a navigation transition', () => {
-  // The channel info chain stays one screen identity (channel A → B at any
-  // depth swaps content in place); deeper pages still animate by depth.
+  // A conversation's Details stay one screen identity (channel A → B at any
+  // depth swaps content in place), and its General and People sections are
+  // one depth, so switching between them never slides; adding people is the
+  // one step deeper and still animates.
   assert.equal(
     getPhoneNavigationDirection(
       '/channels/channel_a/info',
       '/channels/channel_a/info/members',
     ),
-    'forward',
+    null,
   )
   assert.equal(
     getPhoneNavigationDirection(
+      '/channels/channel_a/info/members/add',
       '/channels/channel_a/info/members',
-      '/channels/channel_a/info',
     ),
     'back',
   )
@@ -150,57 +153,45 @@ test('keeps routes on the same screen from replaying a navigation transition', (
 
 test('does not animate cross-tab or unrelated routes', () => {
   assert.equal(getPhoneNavigationDirection('/channels', '/projects'), null)
-  assert.equal(getPhoneNavigationDirection('/projects', '/settings'), null)
-  assert.equal(getPhoneNavigationDirection('/channels/chan_a', '/agents/agent_a'), null)
+  assert.equal(getPhoneNavigationDirection('/projects', '/admin'), null)
+  assert.equal(getPhoneNavigationDirection('/channels/chan_a', '/admin/agents/agent_a'), null)
   // Compose is a Flow inside Channels: it pushes over the root like any other
   // depth-1 screen, and swaps in place beside a conversation.
   assert.equal(getPhoneNavigationDirection('/channels', '/channels/new'), 'forward')
   assert.equal(getPhoneNavigationScreen('/channels/new')?.depth, 1)
 })
 
-test('pushes and pops the Agents family and the settings/ops nested details', () => {
-  assert.equal(getPhoneNavigationDirection('/agents', '/agents/agent_a'), 'forward')
-  assert.equal(getPhoneNavigationDirection('/agents/agent_a', '/agents'), 'back')
-  assert.equal(getPhoneNavigationDirection('/agents', '/agents/designer/agent_a'), 'forward')
+test('pushes and pops the Agents family and the settings nested details', () => {
+  assert.equal(getPhoneNavigationDirection('/admin/agents', '/admin/agents/agent_a'), 'forward')
+  assert.equal(getPhoneNavigationDirection('/admin/agents/agent_a', '/admin/agents'), 'back')
+  assert.equal(getPhoneNavigationDirection('/admin/agents', '/admin/agents/designer/agent_a'), 'forward')
   assert.equal(
-    getPhoneNavigationDirection('/settings/statuses', '/settings/statuses/status_a'),
+    getPhoneNavigationDirection('/settings/status', '/settings/status/status_a'),
     'forward',
   )
   assert.equal(
-    getPhoneNavigationDirection('/settings/statuses/status_a', '/settings/statuses'),
+    getPhoneNavigationDirection('/settings/status/status_a', '/settings/status'),
     'back',
   )
-  assert.equal(getPhoneNavigationDirection('/ops', '/ops/usage'), 'forward')
-  assert.equal(getPhoneNavigationDirection('/ops/usage', '/ops'), 'back')
+  assert.equal(getPhoneNavigationDirection('/admin/automations', '/admin/automations/triggers/t1'), 'forward')
+  assert.equal(getPhoneNavigationDirection('/admin/automations/triggers/t1', '/admin/automations'), 'back')
   // /threads and /unread-messages sit one step inside Channels.
   assert.equal(getPhoneNavigationDirection('/channels', '/threads'), 'forward')
   assert.equal(getPhoneNavigationDirection('/threads', '/channels'), 'back')
 })
 
-test('classifies channel project overviews before the generic channel pattern', () => {
-  assert.deepEqual(getPhoneNavigationScreen('/channels/projects/project_a'), {
-    depth: 1,
-    key: 'channels:projects',
-    section: 'channels',
-  })
-})
-
 test('gives every phone detail route a deterministic in-app Back destination', () => {
-  assert.deepEqual(
-    getPhoneNavigationBackTarget('/channels/projects/project_a'),
-    { label: 'Back to Channels', pathname: '/channels' },
-  )
   assert.deepEqual(
     getPhoneNavigationBackTarget('/channels/channel_a/info'),
     { label: 'Back to conversation', pathname: '/channels/channel_a' },
   )
   assert.deepEqual(
     getPhoneNavigationBackTarget('/channels/channel_a/info/members'),
-    { label: 'Back to channel info', pathname: '/channels/channel_a/info' },
+    { label: 'Back to conversation', pathname: '/channels/channel_a' },
   )
   assert.deepEqual(
     getPhoneNavigationBackTarget('/channels/channel_a/info/members/add'),
-    { label: 'Back to members', pathname: '/channels/channel_a/info/members' },
+    { label: 'Back to People', pathname: '/channels/channel_a/info/members' },
   )
   assert.deepEqual(
     getPhoneNavigationBackTarget('/projects/project_a/docs'),
@@ -211,12 +202,12 @@ test('gives every phone detail route a deterministic in-app Back destination', (
     { label: 'Back to Dashboards', pathname: '/projects/project_a/dashboards' },
   )
   assert.deepEqual(
-    getPhoneNavigationBackTarget('/agents/triggers'),
-    { label: 'Back to Admin', pathname: '/settings' },
+    getPhoneNavigationBackTarget('/admin/automations'),
+    { label: 'Back to Admin', pathname: '/admin' },
   )
   assert.deepEqual(
-    getPhoneNavigationBackTarget('/agents'),
-    { label: 'Back to Admin', pathname: '/settings' },
+    getPhoneNavigationBackTarget('/admin/agents'),
+    { label: 'Back to Admin', pathname: '/admin' },
   )
   assert.deepEqual(
     getPhoneNavigationBackTarget('/knowledge-base/spaces/space_a'),
@@ -224,18 +215,18 @@ test('gives every phone detail route a deterministic in-app Back destination', (
   )
   assert.deepEqual(
     getPhoneNavigationBackTarget('/settings/security'),
-    { label: 'Back to Admin', pathname: '/settings' },
+    { label: 'Back to Your settings', pathname: '/settings' },
   )
   // Feedback and Alerts are reachable from every section, so their declared
-  // parent is Admin — where both are listed — and the ledger's real
-  // predecessor wins over it whenever there is one.
+  // parent is Admin and the ledger's real predecessor wins over it whenever
+  // there is one.
   assert.deepEqual(
     getPhoneNavigationBackTarget('/feedback'),
-    { label: 'Back to Admin', pathname: '/settings' },
+    { label: 'Back to Admin', pathname: '/admin' },
   )
   assert.deepEqual(
     getPhoneNavigationBackTarget('/alerts'),
-    { label: 'Back to Admin', pathname: '/settings' },
+    { label: 'Back to Admin', pathname: '/admin' },
   )
   assert.deepEqual(
     getPhoneNavigationBackTarget('/threads'),
@@ -248,6 +239,7 @@ test('keeps the drawer control at phone section roots', () => {
     '/channels',
     '/projects',
     '/knowledge-base',
+    '/admin',
     '/settings',
     '/search',
   ]) {
@@ -300,7 +292,7 @@ test('shares the phone Back control across route headers and channel flows', () 
   const backButton = readSource('../src/navigation/PhoneBackButton.tsx')
   const channelHeader = readSource('../src/components/features/channels/ChannelHeader.tsx')
   const composePage = readSource('../src/pages/ChannelConversationComposePage.tsx')
-  const infoFlow = readSource('../src/components/features/channels/ConversationInfoFlow.tsx')
+  const details = readSource('../src/components/features/channels/details/ConversationDetails.tsx')
 
   assert.match(navigationButton, /resolveBackAction\(/)
   assert.match(navigationButton, /<PhoneBackButton/)
@@ -315,7 +307,10 @@ test('shares the phone Back control across route headers and channel flows', () 
   assert.doesNotMatch(channelHeader, /PhoneNavigationButton/)
   assert.match(composePage, /backLabel=\{t\('compose\.back'\)\}/)
   assert.match(composePage, /onBack=\{phoneLayout \? close : undefined\}/)
-  assert.match(infoFlow, /<ScreenHeader/)
+  // A conversation's Details draw the one header on both layouts: its Back
+  // is the shared doorway on `single` and the page's own on `split`.
+  assert.match(details, /<ScreenHeader/)
+  assert.doesNotMatch(details, /PhoneNavigationButton|PhoneBackButton/)
 })
 
 test('mounts the transition viewport only in the shell phone branch', () => {

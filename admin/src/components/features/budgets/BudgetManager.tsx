@@ -222,9 +222,9 @@ export const BudgetManager = ({ organizationId }: { organizationId: string }) =>
             }}
             value={scopeType}
           >
-            <option value="organization">{t('organization')}</option>
-            <option value="project">{t('project')}</option>
-            <option value="team">{t('team')}</option>
+            <option value="organization">Organisation</option>
+            <option value="project">Project</option>
+            <option value="team">Team</option>
           </select>
         </label>
         {scopeType !== 'organization' && (

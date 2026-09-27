@@ -46,7 +46,7 @@ const TableFrame = ({ children, label }: { children: React.ReactNode; label: str
   <ExpandableTable
     className="overflow-hidden rounded-xl border border-[color:var(--sep)]"
     expandable={false}
-    label={label}
+    label="Programs table"
   >
     <table className="admin-table w-full border-collapse">{children}</table>
   </ExpandableTable>
@@ -72,8 +72,8 @@ export const PairedAgentsTable = ({
   const header = (
     <thead>
       <tr className="border-b border-[color:var(--sep)]">
-        <th className={`${headerClass} pl-4`} scope="col">{t('pairedAgents.agent')}</th>
-        <th className={headerClass} scope="col">{t('pairedAgents.status')}</th>
+        <th className={`${headerClass} pl-4`} scope="col">Program</th>
+        <th className={headerClass} scope="col">Status</th>
         {showOwner ? (
           <th className={`${headerClass} hidden md:table-cell`} scope="col">{t('pairedAgents.worksAsLabel')}</th>
         ) : null}

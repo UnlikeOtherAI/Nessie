@@ -70,6 +70,7 @@ export const resumeAgentBrowser = async (
 ): Promise<{ sessionId: string; restoredTabs: number }> => {
   const browser = await ensureAgentBrowser(deps, {
     organizationId: input.organizationId,
+    teamId: input.teamId,
     agentId: input.agentId,
     agentVisibility: input.agentVisibility,
     agentOwnerUserId: input.agentOwnerUserId,

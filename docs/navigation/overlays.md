@@ -109,6 +109,20 @@ compares slots, since each direct child of the host is now one overlay's slot.
 `pnpm --filter @nessie/admin test:e2e:overlay-layer` walks the real stack on
 `split` and `single` and through a nested stage.
 
+**A conversation's Details is a sheet the route opens.** On `split` the three
+`/info` routes render inside the conversation's own page (`splitInline`), and
+`ConversationDetails` is a right-hand `Sheet` whose `open` is the route. It
+registers its Back as any sheet does, and every way out of it — its header's
+Back, Escape, the scrim, a swipe — is the route's own Back:
+`performRouteBack` on the navigation controller pops the `/info` entry without
+asking the Back owners, since the sheet is one of them and would answer with
+itself. A screen pushed from inside it covers it by the rule above, and Back
+brings it back as it was. On `single` it is not an overlay at all: the page
+renders the same panel as the pushed `/info` screen. At the sheet's width its
+section strip folds into a menu, which takes `menuLayer="modal"` so it opens
+above the sheet (60) rather than beneath it on the popover layer (50). The
+overlay-layer suite walks it on both layouts.
+
 **`useOverlay({ id, kind, label, open, onClose, … })`**
 (`components/overlays/useOverlay.ts`) is the shared work every overlay does
 once: it registers `overlay:<id>` with the Back registry while open (so
@@ -126,15 +140,12 @@ split two ways, each pinned by `admin/test/dialog-adopters.test.ts`:
 
 - **Onto `Dialog`/`ConfirmDialog`** — `CircleImageCropper` and
   `ExecutorRunLauncherDialog` fit an existing panel size outright;
-  `ChannelSettingsDialog`'s hand-rolled archive confirm became the sanctioned
-  nested `ConfirmDialog(blocking)`; `DocumentStreamLeaveConfirm` became
+  `DocumentStreamLeaveConfirm` became
   `Dialog blocking` rather than `ConfirmDialog` because its three actions
   (Cancel / Stop and discard / the mode's own "keep writing" verb) don't fit
   `ConfirmDialog`'s two-button cancel/confirm shape.
 - **Kept a carve-out on `useOverlay` alone**, each with its reason recorded
-  where it stands — `MemberManagementPopup` (a fixed-header, fixed-search,
-  independently-scrolling list none of the four geometries express),
-  `SessionDebugDialog` (phone-tuned chrome: safe-area insets, a 44px close
+  where it stands — `SessionDebugDialog` (phone-tuned chrome: safe-area insets, a 44px close
   target, a dvh scrolling flex column), `AttachmentViewer` (locks page
   scroll), `DocumentStreamDialog` (branches its scrim on phone layout),
   `ThoughtProcessDialog` (a fixed-header / scrolling-log / fixed-footer
@@ -146,6 +157,10 @@ split two ways, each pinned by `admin/test/dialog-adopters.test.ts`:
   already a full screen in the phone-navigation stack, so it registers
   `useOverlay` only on `split`, where it visually is a centred dialog over
   the channel list.
+
+`EditProjectDialog`, `ChannelSettingsDialog` and `MemberManagementPopup` were
+three of the fourteen; they have since gone, replaced by a project's Settings
+page and a conversation's Details rather than by other dialogs.
 
 **`Dialog`** (`components/shared/Dialog.tsx`) is the Modal primitive on this
 hook, unchanged in API plus `blocking` for the sanctioned nesting;
@@ -190,7 +205,9 @@ placement step, the primitive passes the trigger's position relative to the
 panel into the shared overlay motion. Its reveal grows from that point even
 after a viewport flip or clamp, and opening, closing, and reduced-motion
 behavior stay on the same timeline as other popovers. Its translucent surface
-and blur are scoped to that menu.
+and blur are shared with the account menu and the knowledge detail action bar
+through `.frosted-menu-panel`: a 70%-opaque theme panel, with text and icons
+remaining fully opaque.
 
 An anchored control inside a modal takes the modal-owned popover layer (75),
 above its owner and below `blocking` (80). It also owns Back ahead of that
@@ -261,14 +278,15 @@ Pinned by `admin/test/navigation-overlay.test.ts`,
 `admin/test/card-viewport.test.ts`.
 
 
-### Account-menu submenus
+### Submenus
 
 A submenu reuses `Popover` and its flip/clamp placement. Its anchor can be the
 whole row while `returnFocusRef` names that row's disclosure button. The shared
 `useOverlay` Escape handler selects the highest-layer, most recently opened
 popover; one press closes that submenu and returns focus to its trigger,
-leaving the account menu open. An Escape is consumed only by an overlay
+leaving the menu beneath it open. An Escape is consumed only by an overlay
 claim; a focused Finder row preventing the browser default cannot disable
 menu dismissal. It does not install a second navigation or
-positioning system. `test:e2e:executor-menu` covers both side placements and
-this keyboard path.
+positioning system. The avatar menu has no submenus since its Executors rows
+left it for Admin › Computers and Your settings › Your computers; its
+browser suite (`test:e2e:executor-menu`) went with them.

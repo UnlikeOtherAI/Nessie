@@ -244,7 +244,7 @@ test('no plan linked names the providers and the settings surface, never this ch
   assert.match(rendered, /This person has linked no plan of their own/)
   // Generated from the adapters a person can link, not remembered.
   assert.match(rendered, /Kimi for Coding/)
-  assert.match(rendered, /Settings → Connected accounts \(\/settings\/connections\)/)
+  assert.match(rendered, /Your settings › Connected accounts › AI plans \(\/settings\/accounts\?tab=ai\)/)
   assert.match(rendered, /never into this chat/)
 })
 
@@ -398,7 +398,7 @@ test('an unreadable executor list says so rather than claiming there are none', 
 test('a deployment with no reachable executor sends the person to pairing', () => {
   const rendered = block({ executors: [] })
   assert.match(rendered, /no executor you can reach/)
-  assert.match(rendered, /\/agents\/executors/)
+  assert.match(rendered, /\/admin\/computers/)
   // "None" is a fact, not a failed read.
   assert.doesNotMatch(rendered, /could not be read just now. Say/)
 })
@@ -465,7 +465,7 @@ test('an executor with no activated revision says so rather than offering nothin
   const rendered = block({
     executors: [executor({ operationKeys: undefined, revision: undefined })],
   })
-  assert.match(rendered, /no capability revision has been activated on it yet/)
+  assert.match(rendered, /no active capability report is available/)
 })
 
 test('the block states that an executor grant is whole-suite, never a pick', () => {
@@ -510,7 +510,7 @@ test('each executor says whether a trigger\'s ticket work can run on it, and the
   }
   assert.match(lineAfter('Shared box'), /^ticket work: no — only a private machine you paired/)
   assert.match(lineAfter('Studio'), /^ticket work: not yet — .*offers no coding-sessions bridge/)
-  assert.equal(lineAfter('PC'), 'ticket work: yes — you paired it and its coding-sessions bridge is reviewed')
+  assert.equal(lineAfter('PC'), 'ticket work: yes — you paired it and its coding-sessions bridge is active')
   assert.match(lineAfter('Laptop'), /^ticket work: yes — .*, but it is not online/)
   // A reviewed bridge is not enough: its turns need a signed budget, from an executor new enough to sign it.
   assert.match(lineAfter('Mini'), /^ticket work: not yet — Claude Code there has no per-turn spending limit: set maxBudgetUsd/)
@@ -530,7 +530,7 @@ test('a face that holds no tools states the rule without naming one', () => {
   for (const writeSurface of ['designer_form', 'read_only'] as const) {
     const rendered = block({ executors: [executor()], writeSurface })
     assert.match(rendered, /whole-suite and never a per-operation pick/)
-    assert.match(rendered, /confirmation happens on the Executors page or its chat card/)
+    assert.match(rendered, /confirmation happens on the Computers page or its chat card/)
     // The restricted section may still name the tool with its reason — that is
     // the catalogue doing its job. What must not appear is an instruction to
     // call it.
@@ -706,4 +706,19 @@ test('a face that resolved no restricted verb keeps the plain restriction labels
   })
   assert.match(rendered, /executor_agent_grant_prepare — Personal Assistant only/)
   assert.doesNotMatch(rendered, /Verbs you hold in this conversation/)
+})
+
+test('on-demand Designer inventory keeps discovery and model choices without copying tool lists or browser setup', () => {
+  const inline = block()
+  const deferred = buildGlobalAgentCatalogueBlock({
+    inventory: 'deferred', models: null, writeSurface: 'agent_tools',
+    protectedAccess: { canInspect: true, canSet: true, canSetDeepWater: true },
+  })
+  assert.match(deferred, /agent_tool_catalog\(query\)/)
+  assert.match(deferred, /tool_spec\(names\)/)
+  assert.match(deferred, /account_connections_list/)
+  assert.match(deferred, /executor_list\/inspect/)
+  assert.match(deferred, /model catalogue could not be read/)
+  assert.doesNotMatch(deferred, /Cloud browser setup:|Tools you can give an agent|5e1b3c8a-0000/)
+  assert.ok(deferred.length < inline.length)
 })

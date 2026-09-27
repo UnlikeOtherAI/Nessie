@@ -13,8 +13,10 @@ test('designer groups independent configuration into the shared tab bar', () => 
   assert.match(form, /ariaLabel=\{t\('designer\.sections\.ariaLabel'\)\}/)
   assert.match(form, /idPrefix="agent-designer-section"/)
   assert.match(form, /onChange=\{onSectionChange\}/)
-  assert.match(form, /'basics', 'model', 'behavior', 'todos', 'tools'/)
-  assert.match(form, /label: t\(`designer\.sections\.\$\{value\}`\)/)
+  assert.match(form, /label: 'Basics'/)
+  assert.match(form, /label: 'Behavior'/)
+  assert.match(form, /label: 'To-dos'/)
+  assert.match(form, /label: 'Built-in tools'/)
 })
 
 test('section switches retain one designer draft and keep unavailable tools out of edit mode', () => {

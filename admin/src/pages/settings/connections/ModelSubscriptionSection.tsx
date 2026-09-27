@@ -20,7 +20,7 @@ import {
 import { QueryState } from '../../../components/shared/QueryState'
 
 /**
- * "{t('subscription.title')}" — a person links their own consumer AI plan
+ * "Your AI plans" — a person links their own consumer AI plan
  * (Kimi, GLM today) so the agents they own run on it instead of the
  * organisation's credits.
  *
@@ -189,7 +189,7 @@ export const ModelSubscriptionSection = () => {
     <section className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
         <h2 className="text-base font-semibold text-[color:var(--tx1)]">
-          {t('subscription.title')}
+          Your AI plans
         </h2>
         <p className="text-sm text-[color:var(--tx2)]">
           {t('subscription.description')}

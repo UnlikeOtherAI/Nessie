@@ -155,7 +155,9 @@ export const ThreadReplyPanel = ({
   // The panel is its own drop target in every responsive mode (in-flow pane,
   // overlay, full screen) — files land on the reply composer, not the channel.
   // Disabled while there is no composer to stage them in.
-  const replyDrop = useFileDrop(attachments.addFiles, !root || Boolean(root.deletedAt))
+  const replyDrop = useFileDrop(attachments.addFiles,
+    !root || Boolean(root.deletedAt) || root.requiresConfirmation === true
+    || activeChannel.viewerCanPost === false)
   const {
     addReaction,
     cancelEdit,
@@ -236,14 +238,14 @@ export const ThreadReplyPanel = ({
   // channel underneath, with the channel's actions attached to it.
   const { hidden: nativeBarOwnsHeader } = useNativeBarHeader({
     actions: [],
-    back: { label: t('thread.backToChannel'), onBack: closeThread },
-    title: t('thread.title'),
+    back: { label: 'Back to channel', onBack: closeThread },
+    title: root?.requiresConfirmation ? 'Announcement' : 'Thread',
   })
 
   return (
     <>
       <SidePanelShell
-        ariaLabel={t('thread.title')}
+        ariaLabel={root?.requiresConfirmation ? 'Announcement' : 'Thread'}
         containerProps={replyDrop.dropHandlers}
         isClosing={isClosing}
         onClose={closeThread}
@@ -277,7 +279,9 @@ export const ThreadReplyPanel = ({
             </button>
           )}
           <div className="min-w-0">
-            <h2 className="text-sm font-semibold text-[var(--tx)]">{t('thread.title')}</h2>
+            <h2 className="text-sm font-semibold text-[var(--tx)]">
+              {root?.requiresConfirmation ? 'Announcement' : 'Thread'}
+            </h2>
             <div className="truncate text-xs text-[color:var(--tx3)]">
               {channelLabel(activeChannel)}
             </div>
@@ -314,6 +318,8 @@ export const ThreadReplyPanel = ({
                   </div>
                 ) : null}
                 <ChannelMessageFeed
+                  channelAdminOnlyPosting={activeChannel.adminOnlyPosting}
+                  viewerCanConfigureAnnouncements={activeChannel.viewerCanConfigureAnnouncements}
                   channelId={activeChannel.id}
                   agentById={agentMap}
                   agentMap={agentMap}
@@ -354,6 +360,16 @@ export const ThreadReplyPanel = ({
             {rootDeleted ? (
               <div className="flex-shrink-0 px-5 pb-[14px] text-xs text-[color:var(--tx3)]">
                 {t('thread.deletedReply')}
+              </div>
+            ) : root.requiresConfirmation ? (
+              <div className="flex-shrink-0 px-5 pb-[14px] text-xs text-[color:var(--tx3)]">
+                Confirm this announcement above. Replies are turned off.
+              </div>
+            ) : activeChannel.viewerCanPost === false ? (
+              <div className="flex-shrink-0 px-5 pb-[14px] text-xs text-[color:var(--tx3)]">
+                {activeChannel.adminOnlyPosting
+                  ? 'Only administrators can reply in this read-only channel.'
+                  : 'Join this channel to reply.'}
               </div>
             ) : (
               <>

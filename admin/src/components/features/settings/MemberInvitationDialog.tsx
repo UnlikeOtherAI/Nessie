@@ -30,16 +30,22 @@ type MemberInvitationDialogProps = {
   onClose: () => void
   open: boolean
   scope: MemberRosterScope
+  /**
+   * The team a team-scoped roster is showing. Its invitations and additions go
+   * to this team, and the confirmation names it; without one, the team the
+   * session is working in is meant, as the routes read it.
+   */
+  team?: { id: string; name: string }
 }
 
 /** One invite dialog for both roster scopes; only teams can add an existing person. */
-export const MemberInvitationDialog = ({ onClose, open, scope }: MemberInvitationDialogProps) => {
-  const { t, i18n } = useTranslation('settings')
+export const MemberInvitationDialog = ({ onClose, open, scope, team }: MemberInvitationDialogProps) => {
   const { me, token } = useAuthSession()
   const { pushToast } = useToasts()
   const [, setSearchParams] = useSearchParams()
-  const invite = useInviteMember(scope)
-  const addMember = useAddTeamMember()
+  const invite = useInviteMember(scope, team?.id)
+  const addMember = useAddTeamMember(team?.id)
+  const teamName = team?.name ?? activeTeam(me)?.label
   const inviteForm = useFormSubmit(invite.mutateAsync)
   const addCandidateForm = useFormSubmit(addMember.mutateAsync)
   const [email, setEmail] = useState('')
@@ -60,6 +66,7 @@ export const MemberInvitationDialog = ({ onClose, open, scope }: MemberInvitatio
   const candidates = useTeamMemberCandidates(
     debouncedCandidateQuery,
     open && scope === 'team',
+    team?.id,
   )
 
   useEffect(() => {
@@ -108,12 +115,9 @@ export const MemberInvitationDialog = ({ onClose, open, scope }: MemberInvitatio
     const failedTeamIds = result.failedTeamIds ?? []
     const invitedNames = targetIds.filter((id) => !failedTeamIds.includes(id)).map(nameOf)
     if (failedTeamIds.length === 0) {
-      const currentTeam = activeTeam(me)?.label
       pushToast(invitationSentToast(
         address,
-        scope === 'organization' ? invitedNames : currentTeam ? [currentTeam] : [],
-        i18n.resolvedLanguage ?? i18n.language,
-        t,
+        scope === 'organization' ? invitedNames : teamName ? [teamName] : [],
       ))
       onClose()
       return
@@ -156,7 +160,7 @@ export const MemberInvitationDialog = ({ onClose, open, scope }: MemberInvitatio
   const addCandidate = async (uoaSub: string, candidateName: string) => {
     const result = await addCandidateForm.submit({ uoaSub })
     if (!result) return
-    pushToast(memberAddedToast(candidateName, activeTeam(me)?.label, t))
+    pushToast(memberAddedToast(candidateName, teamName))
     onClose()
   }
 
@@ -187,7 +191,7 @@ export const MemberInvitationDialog = ({ onClose, open, scope }: MemberInvitatio
               onClose()
               setSearchParams((current) => {
                 const updated = new URLSearchParams(current)
-                updated.set('membersTab', 'automatic')
+                updated.set('tab', 'automatic')
                 return updated
               }, { replace: true })
             }}
@@ -224,10 +228,10 @@ export const MemberInvitationDialog = ({ onClose, open, scope }: MemberInvitatio
             />
             {debouncedCandidateQuery.trim() ? <QueryState
               className="py-2"
-              emptyLabel={t('members.invite.searchEmpty')}
-              errorLabel={t('members.invite.searchFailed')}
+              emptyLabel="No one to add by that name. Try inviting them by email."
+              errorLabel="People could not be searched."
               isEmpty={candidateItems.length === 0}
-              loadingLabel={t('members.invite.searching')}
+              loadingLabel="Searching people…"
               query={candidates}
             >
             {() => (

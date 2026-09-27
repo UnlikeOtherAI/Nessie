@@ -24,18 +24,21 @@ For real-provider testing before deployment, follow
 Agent response length is prompt-guided rather than application-capped; follow
 the run-budget standard linked from `AGENTS.md` for provider protocol limits.
 
-Jev channel decisions are configured in Channel settings or through the Personal
-Assistant's `channel_list` / `channel_update` tools. Read
+Jev channel decisions are configured in a room's Details › How agents respond
+or through the Personal Assistant's `channel_list` / `channel_update` tools. Read
 [the channel policy standard](docs/standards/channel-decision-policy.md) and
 [its browser evaluation](docs/testing/channel-decisions.md) before changing them.
 
-Executor pairing, independent account/server connections on each platform, and live account-menu presence follow [docs/executor-pairing.md](docs/executor-pairing.md) and [docs/executor-protocol/management.md](docs/executor-protocol/management.md), including their browser verification.
+Executor pairing, independent account/server connections on each platform, and live presence on the computers lists follow [docs/executor-pairing.md](docs/executor-pairing.md) and [docs/executor-protocol/management.md](docs/executor-protocol/management.md), including their browser verification.
+
+The executor macOS build runs strict SwiftLint before packaging; follow
+[macOS menu bar builds](docs/running-the-apps/executor-menu-bar-macos.md).
 
 The shared macOS/Windows console and machine-only, per-team resource permissions follow [local executor controls](docs/executor-local-controls.md).
 Direct machine access from private agent chat and its self-reminders follows [executor sharing](docs/standards/executor-sharing.md); named internal links and `nessie_link` follow [agent voice](docs/standards/agent-voice.md).
 Authorized executor access has no additional private-conversation write veto; output disclosure still follows [the disclosure standard](docs/standards/disclosure-boundaries.md).
 
-Sequential Task Sets, their native agent tools and the configured
+Sequential Task Sets (Batch jobs in the admin), their native agent tools and the configured
 `serve-ollama-search-mcp` executor bridge follow
 [docs/standards/task-sets.md](docs/standards/task-sets.md).
 
@@ -64,10 +67,15 @@ sentence changes only if the invariant itself did.
   have their own explicit-grant contract; read
   [`docs/plans/2026-09-07-private-browser-access-and-import.md`](docs/plans/2026-09-07-private-browser-access-and-import.md).
 - **Conversational Agent Designer grants** act as the live requesting member;
-  protected policy keys stay closed to generic updates, and DeepWater remains
-  an atomic bundle whose revocation waits for that agent's unlaunched briefs
+  protected policy keys stay closed to generic updates. DeepWater
+  offers an atomic bundle whose revocation waits for that agent's unlaunched briefs
   and any open launcher run. Read
   [`docs/plans/2026-09-20-agent-designer-capabilities-and-output-recovery.md`](docs/plans/2026-09-20-agent-designer-capabilities-and-output-recovery.md).
+
+Personal Assistant and conversational Agent Designer integration setup use on-demand `tool_spec` guides and
+schemas, with credentials captured only by secure forms; read
+[personal-assistant tools](docs/standards/personal-assistant-tools.md) and
+[MCP connectors](docs/standards/mcp-connectors.md).
 
 ## Notes specific to Claude Code
 
@@ -174,19 +182,22 @@ sentence changes only if the invariant itself did.
   that build. The executor flags are in [their browser guide](docs/testing/executor-attention.md).
 - **Channel agent-control coverage:** run
   `pnpm --filter @nessie/admin test:e2e:channel-agent-controls`. A pure fixture
-  suite — it drives the real members popup over each answer to
-  `ChannelRecord.viewerCanManageAgents`, so it needs no database. The manual harness runs it in
-  the same lifecycle, after the proposal-card suite. It pins that placing an
-  agent is owner-or-admin standing while adding a person is any member of the
-  channel, including the case where those pull apart: an admin outside the room
-  keeps the agent controls and loses the person Add.
+  suite — it drives the real Details › People and Details › Agents over each
+  answer to `ChannelRecord.viewerCanManageAgents`, so it needs no database. The
+  manual harness runs it in the same lifecycle, after the proposal-card suite.
+  It pins that placing an agent is owner-or-admin standing while adding a
+  person is `canModifyChannel` — any member of the channel, or an organisation
+  owner or admin — and that a control the reader lacks standing for stays on
+  screen, disabled, with who can use it: a member adds a person and cannot
+  place an agent, and an admin outside the room does both (the composer they
+  lack is the visibility suite's).
 - **Visibility affordance coverage:** run
   `pnpm --filter @nessie/admin test:e2e:visibility-affordances`. Also a pure
   fixture suite, in the same lifecycle after the agent-control one. It renders
   the lock — derived from `visibility === 'protected'`, because the wire
   carries no `locked` field — and all three composer states, including the one
-  a unit test cannot show: an organisation admin who may open a protected
-  room's settings, may not post in it, and is told why.
+  a unit test cannot show: an organisation admin who may change a protected
+  room's Details, may not post in it, and is told why.
 - **Ticket dialog coverage:** run
   `pnpm --filter @nessie/admin test:e2e:task-dialog`. A pure fixture suite
   (`NESSIE_TASK_DIALOG_E2E_FIXTURE`) that drives the real `TaskDialog` over a
@@ -228,7 +239,7 @@ sentence changes only if the invariant itself did.
 - **DeepWater research coverage:** run
   `pnpm --filter @nessie/admin test:e2e:research-brief`. A pure fixture suite
   (`NESSIE_RESEARCH_BRIEF_E2E_FIXTURE`) over the real brief dialog, research
-  card, Knowledge › Research and `/apps/deep-water` hero; The manual harness runs it after the
+  card, Knowledge › Research and `/admin/apps/deep-water` hero; The manual harness runs it after the
   agent-triggers one. The runner plays the server through `window.__research`
   (the planner answering, a launch landing, a revision conflict, DeepWater's
   progress pushes as `integration.run.updated` frames) and pins the whole
@@ -270,7 +281,10 @@ sentence changes only if the invariant itself did.
   paint, focus, the accessibility tree and Back — and is the same node, with
   what was typed, after Back. A nested stage's dialog is walked too, and a
   route pushed over an open stage owns Back rather than the stage beneath it.
-  The rule is in
+  A conversation's Details is walked on both layouts: on `split` a sheet the
+  route opens, whose section switches add no history, which a confirm inside
+  owns Back over, and which a pushed screen covers and Back restores; on
+  `single` the pushed screen itself, not a dialog. The rule is in
   [`docs/navigation/overlays.md`](docs/navigation/overlays.md).
 - **Agent triggers coverage:** run
   `pnpm --filter @nessie/admin test:e2e:agent-triggers`. A pure fixture suite
@@ -358,3 +372,9 @@ sentence changes only if the invariant itself did.
 - Executor terminal sessions use tmux on Mac/Linux and ConPTY on Windows; agent writes send exact text or a named key; read [the session guide](docs/executor-protocol/terminal-sessions.md) for setup, sharing, agent tools and native verification.
 
 Executor sharing is direct: people receive use or admin access, projects and the current team receive use access; read [executor sharing](docs/standards/executor-sharing.md) before changing it.
+
+Existing Codex/Claude session discovery and experimental Queue/Push use the
+existing executor authorization and one default-on local disable switch; see
+[existing coding sessions](docs/plans/2026-09-26-existing-coding-sessions/overview.md).
+
+Executor CLI packages, Homebrew app casks and WinGet manifests follow [package distribution](docs/releasing-executor-packages.md), including container checkout trust.

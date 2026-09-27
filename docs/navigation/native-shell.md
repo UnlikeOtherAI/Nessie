@@ -64,6 +64,13 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   list. Its screen title, Back and actions remain in the WebView. Full design and history:
   [`docs/plans/2026-09-05-ios-native-navigation-bar.md`](../plans/2026-09-05-ios-native-navigation-bar.md).
 
+- **The native account button opens the shared web menu at the top-right of
+  the WebView.** `UserMenuTrigger` keeps a fixed, hidden anchor there for iOS
+  and Android; the native button calls `__nessieToggleAccountMenu`, and the
+  shared `UserMenuPopover` opens below that anchor. The hidden trigger must not
+  also have `position: relative`, which would move the anchor to the end of
+  the page and flip the menu toward the bottom-left.
+
 - **`nessie:screen-bar` — what the bar shows, per stack layer.**
 
   ```
@@ -82,9 +89,8 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   editor over a space root reports `screenType: 'root'` and would be handed the
   team switcher; and a channel and its `/info` route share the classifier's
   bare `key` while both are alive in the stack. Within one layer the publishers
-  form a **stack, not a slot** — a full-screen overlay (the conversation-info
-  flow, a reply thread) publishes over its page's header and hands the bar back
-  when it closes. `admin/src/navigation/screen-bar.ts` owns all of it.
+  form a **stack, not a slot** — a full-screen overlay (a reply thread)
+  publishes over its page's header and hands the bar back when it closes. `admin/src/navigation/screen-bar.ts` owns all of it.
 
   `back` is the Back the screen's **own header** would run, not the resolver's
   answer: a Flow that owns its Back returns to an address the registry cannot
@@ -161,6 +167,10 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   `--nessie-native-list-column-clearance` while the control is showing and
   `admin/src/styles.css` consumes it, so the column's last row stays reachable
   above a button that never moves.
+  The expanded sheet keeps Message against that bottom edge while the three
+  creation rows extend upward with touch-sized spacing. Its panel uses the
+  WebView's native blur target and a translucent theme tint on iOS and Android;
+  Android versions below 12 use a stronger tint where live blur is unavailable.
 
 - **`nessie:attention { badges }`** carries one unread count per section, keyed
   by the same registry section names (`{ channels, knowledge, projects }`
@@ -241,9 +251,10 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   `useWindowDimensions`, so a split-screen or freeform host is answered
   honestly rather than by the physical screen. It is deliberately not
   `largePhoneLandscape`: that flag gates the admitted iOS two-column lane and
-  is false on every Android device by construction
-  (`supportsLargePhoneLandscape` requires iOS). Nothing about the compact
-  landscape header follows from this — that remains an iOS-only lane.
+  is false on every Android device by construction. Only physical displays
+  with a shorter edge of at least 600 logical points can rotate; a phone or
+  foldable cover display remains portrait. Nothing about the compact landscape
+  header follows from the Android dock shape — that remains an iOS-only lane.
 
   Only the published number changes with orientation, never the stylesheet:
   `admin/src/styles.css` spends whatever `--nessie-native-bottom-overlay`
@@ -371,7 +382,7 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   notification, not a repeating buzz — the browser path keeps its own
   repeating `navigator.vibrate` pattern via the same helper's fallback); the
   sheet-snap and tab-change triggers §4.15 describes arrive with steps 7–8.
-- **`nessie:app-icon { icon }` bridge message.** Settings → Appearance shows
+- **`nessie:app-icon { icon }` bridge message.** Your settings → Appearance shows
   an *App icon* panel (`admin/src/pages/settings/appearance/AppIconPanel.tsx`)
   only when `window.__nessieNativeShell.appIcon` is `true` — an iOS build that
   carries `mobile/modules/nessie-app-icon`. Picking *Dark* (the primary icon)

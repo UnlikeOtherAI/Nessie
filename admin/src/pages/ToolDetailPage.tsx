@@ -47,14 +47,14 @@ export const ToolDetailPage = () => {
     [allTools],
   )
 
-  const backToList = () => void navigate('/agents/tools')
+  const backToList = () => void navigate('/admin/advanced/tools')
 
   if (!tool) {
     // The header is rendered here too: loading, failure and not-found are
     // states of this screen, and a phone with no header has no Back at all.
     return (
       <div className="flex h-full min-h-0 flex-col">
-        <ScreenHeader backLabel={t('detail.back')} onBack={backToList} title={t('detail.title')} />
+        <ScreenHeader backLabel="Back to Tool registry" onBack={backToList} title="Tool" />
         <OwnerGate>
           <QueryState
             className="flex flex-1 items-center justify-center"
@@ -74,8 +74,8 @@ export const ToolDetailPage = () => {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <ScreenHeader
-        backLabel={t('detail.back')}
-        eyebrow={t('detail.eyebrow')}
+        backLabel="Back to Tool registry"
+        eyebrow="Tool registry"
         onBack={backToList}
         subtitle={
           <div className="flex flex-wrap items-center gap-2">
