@@ -1,6 +1,6 @@
 import { type RefObject } from 'react'
 import { Link } from 'react-router-dom'
-import { Bell, CircleHelp, LogOut, Newspaper, Settings } from 'lucide-react'
+import { Bell, Bug, CircleHelp, LogOut, Newspaper, Settings } from 'lucide-react'
 import type { MeUser } from '@nessie/schemas'
 import { Popover } from '../../components/overlays/Popover'
 import { UnreadBadge } from '../../components/primitives/UnreadBadge'
@@ -23,6 +23,7 @@ type UserMenuPopoverProps = {
   onClose: () => void
   onLogout: () => void
   onNews: () => void
+  onDebug: () => void
   newsUnreadCount: number
   placement?: UserMenuPopoverPlacement
 }
@@ -32,9 +33,8 @@ type UserMenuPopoverProps = {
 // — beside it on the rail, beneath its right edge in the top bar — through the
 // one Popover primitive, so the flip and clamp are not its business.
 //
-// Availability · Status · Alerts · News · Your settings · Send feedback · Sign
-// out, and nothing else: the computers a person paired are Your settings › Your
-// computers, and the session debug is Admin › Advanced.
+// Availability · Status · Alerts · News · Your settings · Send feedback · Debug
+// · Sign out. Paired computers live under Your settings › Your computers.
 //
 // Alerts is here because this menu is the one control every shell opens — the
 // desktop rail and top bar, a phone browser's header, and the iPhone, iPad and
@@ -49,6 +49,7 @@ export const UserMenuPopover = ({
   onClose,
   onLogout,
   onNews,
+  onDebug,
   newsUnreadCount,
   placement = 'rail',
 }: UserMenuPopoverProps) => {
@@ -143,6 +144,15 @@ export const UserMenuPopover = ({
         <CircleHelp aria-hidden="true" strokeWidth={2} />
         <span>{t('overhaul.sendFeedback')}</span>
       </Link>
+      <button
+        aria-haspopup="dialog"
+        className="admin-account-menu-row"
+        onClick={() => { onClose(); onDebug() }}
+        type="button"
+      >
+        <Bug aria-hidden="true" strokeWidth={2} />
+        <span>{t('sessionDebug.shortTitle', { ns: 'common' })}</span>
+      </button>
 
       <div className="admin-account-menu-divider" />
 

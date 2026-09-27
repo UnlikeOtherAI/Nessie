@@ -9,8 +9,7 @@ import { useAuthSession } from '../../providers/AuthSessionProvider'
  * Advanced › Session debug: the signed-in session as JSON — the token and its
  * decoded claims, every localStorage and cookie value — to copy for somebody
  * debugging what this person sees, or to paste into another device's sign-in
- * screen. It was a dialog behind the avatar menu's Debug row; it is a page of
- * Advanced now, and still only ever shows the reader their own session.
+ * screen. The avatar menu also opens the shared dialog for this same dump.
  */
 export const SessionDebugPage = () => {
   const { t } = useTranslation('operations')
