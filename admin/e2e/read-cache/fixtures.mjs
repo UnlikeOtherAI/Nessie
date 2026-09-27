@@ -115,6 +115,8 @@ export const createReadCacheFixtures = () => {
     if (path.endsWith('/ticket-work')) return json({ cards: [], pickups: [], viewerCanCreateTriggers: false })
     if (path.endsWith('/messages')) {
       const channel = channels.find((item) => path.includes(item.defaultThreadId))
+      // A DM's thread (or a conversation) holds nothing in this fixture.
+      if (!channel) return route.fulfill({ json: { data: [], meta: { hasMore: false, nextCursor: null, prevCursor: null } } })
       return route.fulfill({ json: { data: [{
         id: uuid(channel === channels[0] ? 30 : 31), threadId: channel.defaultThreadId,
         role: 'user', userId: ids.user, content: `${channel.label} saved message`, createdAt: timestamp,
