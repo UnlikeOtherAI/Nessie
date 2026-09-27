@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<WixLocalization Culture="en-GB" xmlns="http://schemas.microsoft.com/wix/2006/localization">
-  <String Id="LaunchApp">Launch Nessie</String>
-  <String Id="DowngradeErrorMessage">A newer version of Nessie is already installed.</String>
-  <String Id="PathEnvVarFeature">Add Nessie to PATH</String>
-  <String Id="InstallAppFeature">Install Nessie.</String>
-</WixLocalization>

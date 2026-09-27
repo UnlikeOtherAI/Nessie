@@ -3,6 +3,18 @@ import { extname, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 export const LOCALES = ['en-GB', 'en-US', 'cs', 'de', 'fr', 'it', 'es'];
+// Tauri/WiX does not support en-GB as an MSI culture; en-US is the English MSI.
+const WINDOWS_INSTALLER_LOCALES = ['en-US', 'cs-CZ', 'de-DE', 'fr-FR', 'it-IT', 'es-ES'];
+const WIX_STRING_IDS = ['LaunchApp', 'DowngradeErrorMessage', 'PathEnvVarFeature', 'InstallAppFeature'];
+const NSIS_CZECH_STRING_IDS = [
+  'addOrReinstall', 'alreadyInstalled', 'alreadyInstalledLong', 'appRunning', 'appRunningOkKill',
+  'chooseMaintenanceOption', 'choowHowToInstall', 'createDesktop', 'dontUninstall',
+  'dontUninstallDowngrade', 'failedToKillApp', 'installingWebview2', 'newerVersionInstalled',
+  'older', 'olderOrUnknownVersionInstalled', 'silentDowngrades', 'unableToUninstall',
+  'uninstallApp', 'uninstallBeforeInstalling', 'unknown', 'webview2AbortError',
+  'webview2DownloadError', 'webview2DownloadSuccess', 'webview2Downloading',
+  'webview2InstallError', 'webview2InstallSuccess', 'deleteAppData',
+];
 const SOURCE_EXTENSIONS = new Set(['.ts', '.tsx', '.js', '.jsx']);
 
 function flatten(value, prefix = '', output = new Map()) {
@@ -286,12 +298,65 @@ export async function checkNativeCatalogs(catalogRoot, label) {
   return errors;
 }
 
+/** Validate all supported Windows installer resources and Czech NSIS custom strings. */
+export async function checkWindowsInstallerLocales(wixRoot, nsisRoot) {
+  const errors = [];
+  let reference = null;
+  for (const culture of WINDOWS_INSTALLER_LOCALES) {
+    const path = join(wixRoot, `${culture}.wxl`);
+    let source;
+    try {
+      source = await readFile(path, 'utf8');
+    } catch (error) {
+      if (error.code === 'ENOENT') errors.push(`desktop/wix/${culture}.wxl: missing installer locale`);
+      else throw error;
+      continue;
+    }
+    const declaredCulture = source.match(/<WixLocalization\b[^>]*\bCulture="([^"]+)"/)?.[1];
+    if (declaredCulture !== culture) errors.push(`desktop/wix/${culture}.wxl: Culture must be ${culture}`);
+    const strings = new Map([...source.matchAll(/<String\s+Id="([^"]+)"\s*>([\s\S]*?)<\/String>/g)]
+      .map((match) => [match[1], match[2].trim()]));
+    if (!reference) reference = strings;
+    for (const key of WIX_STRING_IDS) {
+      const value = strings.get(key);
+      if (!value) errors.push(`desktop/wix/${culture}.wxl: missing or empty String ${key}`);
+      else if (!culture.startsWith('en-') && untranslatedSentence(reference?.get(key) ?? '', value)) {
+        errors.push(`desktop/wix/${culture}.wxl: ${key} is still the English sentence`);
+      }
+    }
+    for (const key of strings.keys()) {
+      if (!WIX_STRING_IDS.includes(key)) errors.push(`desktop/wix/${culture}.wxl: unexpected String ${key}`);
+    }
+  }
+
+  const nsisPath = join(nsisRoot, 'Czech.nsh');
+  try {
+    const source = await readFile(nsisPath, 'utf8');
+    const found = new Set([...source.matchAll(/^\s*LangString\s+(\w+)\s+\$\{LANG_CZECH\}\s+"(.+)"\s*$/gm)]
+      .filter((match) => match[2].trim()).map((match) => match[1]));
+    for (const key of NSIS_CZECH_STRING_IDS) {
+      if (!found.has(key)) errors.push(`desktop/nsis/Czech.nsh: missing or empty LangString ${key}`);
+    }
+    for (const key of found) {
+      if (!NSIS_CZECH_STRING_IDS.includes(key)) errors.push(`desktop/nsis/Czech.nsh: unexpected LangString ${key}`);
+    }
+  } catch (error) {
+    if (error.code === 'ENOENT') errors.push('desktop/nsis/Czech.nsh: missing custom language file');
+    else throw error;
+  }
+  return errors;
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const root = process.cwd();
   const errors = [
     ...await checkTranslations(join(root, 'admin/src/i18n'), join(root, 'admin/src')),
     ...await checkNativeCatalogs(join(root, 'mobile/src/i18n/locales'), 'mobile'),
     ...await checkNativeCatalogs(join(root, 'desktop/src-tauri/locales'), 'desktop'),
+    ...await checkWindowsInstallerLocales(
+      join(root, 'desktop/src-tauri/windows/wix/locales'),
+      join(root, 'desktop/src-tauri/windows/nsis'),
+    ),
   ];
   if (errors.length) {
     console.error(`Translation lint failed (${errors.length} issue${errors.length === 1 ? '' : 's'}):`);
