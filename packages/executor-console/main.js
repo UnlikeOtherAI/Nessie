@@ -107,9 +107,17 @@ const renderConnections = () => {
   byId('running-label').textContent = on ? 'On' : 'Off'
 }
 
+let renderedView = ''
+// The five-second refresh repaints only when something changed, so an open
+// team picker is never closed under the person's pointer.
 const applyView = (view) => {
   if (view.kind !== 'reachable') throw new Error(view.reason)
   connections = view.executors
+  const signature = JSON.stringify([connections, connections.map((connection) => [
+    teamLabel(connection.executorId), connectionNames.get(connection.executorId)?.apiBaseUrl,
+  ]), currentExecutorId, byId('running').dataset.pending])
+  if (signature === renderedView) return
+  renderedView = signature
   renderConnections()
 }
 
