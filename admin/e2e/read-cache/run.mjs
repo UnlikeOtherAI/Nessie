@@ -53,7 +53,8 @@ const sidebarReload = async (browser) => {
 
     await page.getByTestId('agent-conversation-show-more').click()
     await page.waitForURL(`**/channels/${sidebar.dmId}`)
-    const home = page.getByTestId('agent-session-home-conversations')
+    // At this width the DM lists every conversation in its own column.
+    const home = page.getByTestId('agent-conversations-column')
     await home.getByText('Saved conversation 7', { exact: true }).waitFor()
     await page.screenshot({ path: resolve(output, 'desktop-dm-home.png') })
     assert.deepEqual(errors, [])

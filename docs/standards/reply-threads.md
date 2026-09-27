@@ -135,15 +135,21 @@ room's General thread only once something has been said in it: it is there so
 the DM's older messages stay reachable, and an empty one would only be the
 room's name posing as a conversation. The tree shows the newest five
 (`SIDEBAR_CONVERSATION_LIMIT`) and, when there are more, a **Show more** row
-leading to the DM's session home, which lists them all, a page at a time, below
-its New conversation action and example requests. Both reuse
-`AgentConversationList` (`roomId`, and `preview` for the tree) and its access
-scoped query. Selecting the agent's bare DM opens that home; selecting a child
-opens that exact thread. The existing Conversations tool remains a doorway
-inside shared rooms, where agents do not have a dedicated DM row in the
-sidebar, and it still lists every room's. In an agent DM the Conversations
-rail, phone header action and info action are hidden; Browser remains
-available when the agent has that grant.
+leading to the DM itself, which lists them all. The DM lists them on every one
+of its routes as a column on the left where the conversation keeps a readable
+width beside it, otherwise as its home's first tab, Conversations, which the
+home opens on — one component, `AgentConversationBrowser`, with New
+conversation, a server-side search (`?q=`) and 30 rows a page. The placement
+rule, the search and its disclosure boundary are in the plan's "The agent DM's
+own column" ([2026-09-08-agent-conversations.md](../plans/2026-09-08-agent-conversations.md)).
+All of them reuse `AgentConversationList` (`roomId`, `preview` for the tree)
+and its access scoped query. Selecting the agent's bare DM opens its session
+home — New conversation and example requests — and selecting a child opens
+that exact thread. The existing Conversations tool remains a doorway inside
+shared rooms, where agents do not have a dedicated DM row in the sidebar, and
+it still lists every room's. In an agent DM the Conversations rail, phone
+header action and info action are hidden; Browser remains available when the
+agent has that grant.
 
 ## One-on-one rooms
 

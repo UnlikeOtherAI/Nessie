@@ -220,8 +220,10 @@ export type AgentConversationPages = InfiniteData<AgentConversationPage, string 
 /**
  * One room's conversations, `pageSize` at a time (the server default when
  * null): an agent DM's own list, never the rooms the agent merely works in.
+ * `search` narrows every page on the server (`?q=`), so it reaches rows no page
+ * has loaded; blank is none.
  */
-export type AgentConversationRoom = { channelId: string; pageSize: number | null }
+export type AgentConversationRoom = { channelId: string; pageSize: number | null; search?: string }
 
 const agentConversationsPath = (
   agentId: string,
@@ -231,6 +233,8 @@ const agentConversationsPath = (
   const search = new URLSearchParams()
   if (room) search.set('channelId', room.channelId)
   if (room?.pageSize) search.set('limit', String(room.pageSize))
+  const text = room?.search?.trim()
+  if (text) search.set('q', text)
   if (cursor) search.set('cursor', cursor)
   const suffix = search.size > 0 ? `?${search.toString()}` : ''
   return `/api/agents/${encodeURIComponent(agentId)}/conversations${suffix}`
@@ -238,8 +242,8 @@ const agentConversationsPath = (
 
 /**
  * The keyset page contract for an agent's conversations, in one place: the
- * rail's column and the agent page's tab are the same list, so they must not
- * describe it twice.
+ * rail's column, the agent page's tab and the home column are the same list,
+ * so they must not describe it twice.
  */
 export const agentConversationsInfiniteQueryOptions = (
   apiClient: ApiClient,
@@ -258,7 +262,7 @@ export const agentConversationsInfiniteQueryOptions = (
   queryFn: ({ pageParam }) =>
     apiClient.getPage<AgentConversationRecord[]>(agentConversationsPath(agentId, pageParam, room)),
   queryKey: room
-    ? agentKeys.roomConversations(agentId, room.channelId, room.pageSize)
+    ? agentKeys.roomConversations(agentId, room.channelId, room.pageSize, room.search?.trim() ?? '')
     : agentKeys.conversations(agentId),
 })
 
@@ -283,9 +287,10 @@ export const flattenAgentConversationPages = (
  * as `useThreadBrowserSessions` does: `RAIL_POLL_MS` for a rail dot,
  * `WATCHING_POLL_MS` while the column is open. `placeholderData` is
  * `keepPreviousData` because the key carries an id — switching agents must not
- * blank a list that is about to be replaced. A room's list does not keep it:
- * another room's rows under this room's heading would be a wrong answer, not a
- * stale one.
+ * blank a list that is about to be replaced. A room's list keeps only its own
+ * room's: another room's rows under this room's heading would be a wrong
+ * answer, not a stale one, while the same room's rows standing while a search
+ * is answered are only the previous answer.
  */
 export const useAgentConversations = (
   agentId?: string,
@@ -307,7 +312,13 @@ export const useAgentConversations = (
   const query = useInfiniteQuery({
     ...agentConversationsInfiniteQueryOptions(apiClient, agentId ?? '', room),
     enabled: Boolean(agentId) && (options.enabled ?? true),
-    ...(room ? {} : { placeholderData: keepPreviousData }),
+    placeholderData: room
+      ? (previousData, previousQuery) => (
+          previousQuery?.queryKey[1] === agentId && previousQuery?.queryKey[4] === room.channelId
+            ? previousData
+            : undefined
+        )
+      : keepPreviousData,
     ...(refetchInterval === undefined
       ? {}
       : {

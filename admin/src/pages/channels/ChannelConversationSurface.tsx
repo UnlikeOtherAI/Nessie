@@ -23,6 +23,7 @@ import { ChannelTabBar } from '../../components/features/channels/ChannelTabBar'
 import { ChannelTabPanels } from '../../components/features/channels/ChannelTabPanels'
 import { ExternalAgentIntro } from '../../components/features/channels/ExternalAgentIntro'
 import { AgentSessionHome, type AgentSessionHomeProps } from '../../components/features/agents/conversations/AgentSessionHome'
+import { AgentConversationBrowser } from '../../components/features/agents/conversations/AgentConversationBrowser'
 import type { ChannelTitleFavorite } from '../../components/features/channels/ChannelFavoriteButton'
 import type { ConversationRenameDoorway } from '../../components/features/channels/rename-conversation'
 import { buildFeedItems } from '../../components/features/channels/channel-feed'
@@ -47,6 +48,8 @@ import { ChannelPostRefusal } from '../../components/features/channels/ChannelPo
 import type { WorkThreadComposer } from '../../components/features/ticket-work/WorkThreadReadOnlyNotice'
 interface ChannelConversationSurfaceProps {
   sessionHome?: AgentSessionHomeProps | null
+  /** An agent DM's conversations as its first section, where no column holds them. */
+  conversationsTab: { agent: AgentRecord; channelId: string } | null
   activeCall: CallRecord | null | undefined
   activeChannel: ChannelRecord | null
   /**
@@ -180,6 +183,7 @@ export const ChannelConversationSurface = ({
   composer,
   conversationAgent,
   conversationRename,
+  conversationsTab,
   documentSessions,
   documentStore,
   executorLauncher,
@@ -303,6 +307,7 @@ export const ChannelConversationSurface = ({
 
       <ChannelTabBar
         showAgentTab={agentTabAvailable}
+        showConversationsTab={conversationsTab !== null}
         showAgentsTab={agentsTabAvailable}
         showAutomationsTab={!isConversationSurface}
         showTriggersTab={triggersTabAvailable}
@@ -373,6 +378,15 @@ export const ChannelConversationSurface = ({
               onStartEdit={startEdit}
               onSubmitEdit={(messageId) => void submitEdit(messageId)}
               resolveThreadParticipant={replyThread.resolveThreadParticipant}
+            />
+          ) : null}
+
+          {visibleActiveTab === 'conversations' && conversationsTab ? (
+            <AgentConversationBrowser
+              {...conversationsTab}
+              activeThreadId={null}
+              key={conversationsTab.agent.id}
+              layout="tab"
             />
           ) : null}
 

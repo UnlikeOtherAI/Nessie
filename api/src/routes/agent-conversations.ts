@@ -76,6 +76,7 @@ export const registerAgentConversationRoutes = (
       cursor: query.cursor,
       limit: query.limit,
       organizationId: actorContext.tenant.organizationId,
+      search: query.q,
       userId: actorContext.actor.actorId,
     })
     // Null, not an empty page: an agent this person cannot see must not be

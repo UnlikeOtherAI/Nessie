@@ -46,7 +46,9 @@ try {
   assert.ok(adminHtml.includes('@vite/client'), 'visual proof uses this worktree’s dev server')
   browser = await launchBrowser()
   gallery = await openGallery(browser, { screenshots, token })
-  const path = `/channels/${fixture.dmRoom.id}`
+  // The prompts are the home's Messages section. A tablet and a phone open
+  // the home on its Conversations tab instead, so the visit names the section.
+  const path = `/channels/${fixture.dmRoom.id}?tab=messages`
   await gallery.capture('personalized', async (page) => {
     await page.goto(`${ADMIN_URL}${path}`, { waitUntil: 'domcontentloaded' })
     const home = page.getByTestId('agent-session-home')

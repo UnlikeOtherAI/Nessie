@@ -1,13 +1,14 @@
-import { useAgentConversations, useAgentConversationSuggestions } from '../../../../facades/agents/hooks'
+import { useAgentConversationSuggestions } from '../../../../facades/agents/hooks'
 import { useTranslation } from 'react-i18next'
 import type { AgentRecord } from '../../../../lib/api-client'
 import { useAuthSession } from '../../../../providers/AuthSessionProvider'
 import { AgentAvatar } from '../../../shared/AgentAvatar'
-import { AgentConversationList } from './AgentConversationList'
 
 export type AgentSessionHomeProps = {
   channelId: string
   agent: AgentRecord
+  /** Where this page lists the agent's conversations, so the home can point at them. */
+  conversationsAt: 'column' | 'tab'
   busy: boolean
   error: string | null
   onStart: (message?: string) => void
@@ -15,17 +16,21 @@ export type AgentSessionHomeProps = {
 
 /**
  * The agent's home when no session has been selected: a way to start one, and
- * every conversation held in this DM — where the sidebar's "Show more" leads.
+ * what to ask. Every conversation held in this DM is the page's own column or
+ * first tab (`AgentConversationBrowser`) — where the sidebar's "Show more"
+ * leads — so the home points at it rather than listing them a second time.
  */
-export const AgentSessionHome = ({ agent, channelId, busy, error, onStart }: AgentSessionHomeProps) => {
+export const AgentSessionHome = ({
+  agent,
+  channelId,
+  conversationsAt,
+  busy,
+  error,
+  onStart,
+}: AgentSessionHomeProps) => {
   const { t } = useTranslation('agentConversations')
   const { token } = useAuthSession()
   const suggestions = useAgentConversationSuggestions(agent.id, channelId)
-  // The list below reads the same cache entry; this only decides whether the
-  // section has anything to say.
-  const conversations = useAgentConversations(agent.id, {
-    room: { channelId, pageSize: null },
-  })
   const genericIdeas = agent.agentKind === 'personal_assistant'
     ? [
         t('home.personalIdeaPlan'),
@@ -52,7 +57,7 @@ export const AgentSessionHome = ({ agent, channelId, busy, error, onStart }: Age
           })}
         </h2>
         <p className="mt-2 text-sm leading-6 text-[color:var(--tx2)]">
-          {t('home.description')}
+          {conversationsAt === 'column' ? t('home.description') : t('home.descriptionTab')}
         </p>
         <button
           className="admin-button admin-button-primary mt-6"
@@ -81,23 +86,6 @@ export const AgentSessionHome = ({ agent, channelId, busy, error, onStart }: Age
             ))}
           </div>
         </div>
-        {conversations.data.length > 0 ? (
-          <section
-            aria-labelledby="agent-session-home-conversations"
-            className="mt-9 w-full text-left"
-            data-testid="agent-session-home-conversations"
-          >
-            <h3
-              className="text-xs font-semibold uppercase tracking-wide text-[color:var(--tx3)]"
-              id="agent-session-home-conversations"
-            >
-              {t('home.conversations')}
-            </h3>
-            <div className="mt-3 overflow-hidden rounded-lg border border-[color:var(--sep)] [&_[role=listitem]:last-child>button]:border-b-0">
-              <AgentConversationList activeChannelId={channelId} agentId={agent.id} roomId={channelId} />
-            </div>
-          </section>
-        ) : null}
       </div>
     </div>
   )

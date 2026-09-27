@@ -1,0 +1,155 @@
+import assert from 'node:assert/strict'
+
+import { ALPHA_QUESTION, RENAMED_TITLE } from './fixture.mjs'
+
+/**
+ * An agent DM's own list of its conversations: a column on the left where the
+ * page has room for one beside the conversation (the suite's 1280 px desktop),
+ * and the home's first tab where it has not (768 px tablet, 390 px phone).
+ *
+ * Both are searched on the server and paged 30 at a time, so this seeds a
+ * history longer than one page — last in the suite, after every case that
+ * counts rows — and proves "Show more" reaches it and a search reaches rows no
+ * page has loaded.
+ */
+
+/** More than one page of history (`AGENT_CONVERSATION_BROWSER_PAGE_SIZE` is 30). */
+const ARCHIVE_COUNT = 34
+const ARCHIVE_TITLE = (index) => `Archived plan ${String(index + 1).padStart(2, '0')}`
+
+const columnRows = (scope) => scope.locator('[data-testid="agent-conversation-column-row"]')
+
+const settledCount = async (page, scope, expected, label) => {
+  await page.waitForFunction(
+    ({ count, selector }) => document.querySelectorAll(selector).length === count,
+    { count: expected, selector: `${scope} [data-testid="agent-conversation-column-row"]` },
+    { timeout: 30_000 },
+  ).catch(() => {})
+  const titles = await page.locator(`${scope} [data-testid="agent-conversation-column-row"]`).allInnerTexts()
+  assert.equal(titles.length, expected, `${label}: ${JSON.stringify(titles)}`)
+  return titles
+}
+
+/** Type a search and wait for the server's answer to it, not the previous one. */
+const searchFor = async (page, scope, text) => {
+  const answered = page.waitForResponse((response) => {
+    const url = new URL(response.url())
+    return url.pathname.endsWith('/conversations') && url.searchParams.get('q') === text.trim()
+  }, { timeout: 30_000 })
+  await page.locator(`${scope} [data-testid="agent-conversations-browser-search"]`).fill(text)
+  await answered
+}
+
+export const seedConversationArchive = async (prisma, fixture) => {
+  // Older than everything the suite has said, so they sort below it and the
+  // first page is the conversations the earlier cases made.
+  const base = Date.parse('2024-01-01T00:00:00.000Z')
+  for (let index = 0; index < ARCHIVE_COUNT; index += 1) {
+    const createdAt = new Date(base - index * 60_000)
+    await prisma.thread.create({
+      data: {
+        agentId: fixture.agent.id,
+        channelId: fixture.dmRoom.id,
+        createdAt,
+        startedByUserId: fixture.owner.id,
+        title: ARCHIVE_TITLE(index),
+        messages: {
+          create: {
+            content: index === ARCHIVE_COUNT - 1 ? 'the oldest plan mentions a zebra crossing' : `plan ${index + 1}`,
+            createdAt,
+            role: 'user',
+            userId: fixture.owner.id,
+          },
+        },
+      },
+    })
+  }
+}
+
+export const exerciseHomeColumn = async ({ fixture, gallery, goto, prisma, screenshots }) => {
+  await seedConversationArchive(prisma, fixture)
+  const home = `/channels/${fixture.dmRoom.id}`
+  const oldestTitle = ARCHIVE_TITLE(ARCHIVE_COUNT - 1)
+
+  await gallery.capture('home-column', async (page, viewport) => {
+    await goto(page, home)
+    const wide = viewport === 'desktop'
+    const scope = wide ? '[data-testid="agent-conversations-column"]' : '[data-testid="agent-conversations-tab"]'
+    const list = page.locator(scope).last()
+    await list.waitFor({ timeout: 60_000 })
+
+    if (wide) {
+      assert.equal(await page.locator('[data-testid="channel-tab-conversations"]').count(), 0,
+        'with a column there is no Conversations tab')
+      const homeText = await page.getByTestId('agent-session-home').innerText()
+      assert.match(homeText, /on the left/u, 'the home points at the column')
+    } else {
+      assert.equal(await page.locator('[data-testid="agent-conversations-column"]').count(), 0,
+        `no column on a ${viewport}`)
+      assert.equal(await page.getByTestId('agent-session-home').count(), 0,
+        `the home opens on its Conversations tab (${viewport})`)
+    }
+
+    // One page, then a link for the rest of the history. A page is 30
+    // conversations; the Tickets and Documents folds hold some of them closed,
+    // so the rows on screen are counted against each other, not against 30.
+    const more = list.getByTestId('agent-conversation-list-more')
+    await more.waitFor({ timeout: 30_000 })
+    const firstPage = await columnRows(list).allInnerTexts()
+    assert.ok(firstPage.length > 20 && firstPage.length <= 30,
+      `one page of history (${viewport}): ${firstPage.length}`)
+    assert.ok(!firstPage.some((row) => row.includes(oldestTitle)), `the oldest is not loaded yet (${viewport})`)
+    assert.equal((await more.innerText()).trim(), 'Show more', `the pager is a link (${viewport})`)
+    await more.click()
+    await page.waitForFunction(
+      ({ count, selector }) => document.querySelectorAll(selector).length > count,
+      { count: firstPage.length, selector: `${scope} [data-testid="agent-conversation-column-row"]` },
+      { timeout: 30_000 },
+    )
+    const bothPages = await columnRows(list).allInnerTexts()
+    assert.ok(bothPages.some((row) => row.includes(oldestTitle)),
+      `"Show more" reaches the oldest conversation (${viewport})`)
+
+    // A search is the server's: a name, the words said in one, and nothing.
+    await searchFor(page, scope, RENAMED_TITLE.toUpperCase())
+    const named = await settledCount(page, scope, 1, `a search by name (${viewport})`)
+    assert.ok(named[0]?.includes(RENAMED_TITLE))
+    // The renamed conversation no longer carries its first message as its
+    // name, so this match is the message itself.
+    await searchFor(page, scope, ALPHA_QUESTION.split(' ').slice(1).join(' '))
+    const said = await columnRows(list).allInnerTexts()
+    assert.ok(said.some((row) => row.includes(RENAMED_TITLE)),
+      `a search reaches what was said in a conversation (${viewport}): ${JSON.stringify(said)}`)
+    await searchFor(page, scope, 'zebra')
+    const oldest = await settledCount(page, scope, 1, `a search reaches unloaded history (${viewport})`)
+    assert.ok(oldest[0]?.includes(oldestTitle))
+    await searchFor(page, scope, 'no conversation says this')
+    await list.getByText('No conversations match your search').waitFor({ timeout: 30_000 })
+    await page.locator(`${scope} [data-testid="agent-conversations-browser-search"]`).fill('')
+    await settledCount(page, scope, bothPages.length, `clearing the search restores the list (${viewport})`)
+  })
+
+  // Opening a conversation from the column keeps the column, marking the row.
+  const desktop = gallery.pages.desktop
+  const column = desktop.locator('[data-testid="agent-conversations-column"]')
+  await columnRows(column).filter({ hasText: RENAMED_TITLE }).first().click()
+  await desktop.waitForURL(/\/threads\/[0-9a-f-]{36}$/u)
+  // The rows' previews quote the same words, so the feed is waited on by its
+  // own marker, and the mark by the row that carries it.
+  await desktop.locator('[data-testid="channel-content-scroll"]').getByText(ALPHA_QUESTION).first()
+    .waitFor({ timeout: 60_000 })
+  const marked = column.locator('[data-testid="agent-conversation-column-row"][aria-current="true"]')
+  await marked.waitFor({ timeout: 30_000 })
+  assert.ok((await marked.innerText()).includes(RENAMED_TITLE),
+    'the conversation on screen is marked in the column')
+  await desktop.screenshot({ path: `${screenshots}/home-column/desktop-conversation.png` })
+
+  // On a phone the Messages section is still the home's prompts, which now
+  // point at the tab rather than at a column.
+  const phone = gallery.pages.phone
+  await goto(phone, `${home}?tab=messages`)
+  const prompts = phone.getByTestId('agent-session-home').last()
+  await prompts.waitFor({ timeout: 60_000 })
+  assert.match(await prompts.innerText(), /under Conversations/u, 'the phone home names the tab')
+  await phone.screenshot({ path: `${screenshots}/home-column/phone-messages.png` })
+}

@@ -10,8 +10,8 @@
     "agentIdeaSummary": "Shrň důležité souvislosti",
     "talkWith": "{{name}} — konverzace",
     "description": "Vyberte konverzaci vlevo nebo začněte novou. Každá konverzace si uchovává vlastní kontext.",
-    "tryAsking": "Zkuste se zeptat",
-    "conversations": "Konverzace"
+    "descriptionTab": "Vyberte konverzaci v záložce Konverzace nebo začněte novou. Každá konverzace si uchovává vlastní kontext.",
+    "tryAsking": "Zkuste se zeptat"
   },
   "panel": {
     "back": "Zpět ke konverzaci",
@@ -21,6 +21,11 @@
     "close": "Zavřít panel konverzací",
     "agent": "Agent",
     "emptyNudge": "Tato konverzace je stále prázdná — zkuste nejdřív napsat sem."
+  },
+  "browser": {
+    "title": "Konverzace",
+    "searchLabel": "Hledat v konverzacích s {{name}}",
+    "searchPlaceholder": "Hledat konverzace"
   },
   "sidebar": {
     "startFailed": "Konverzaci se nepodařilo zahájit.",
@@ -55,6 +60,7 @@
     "loadFailed": "Konverzace se nepodařilo načíst.",
     "tryAgain": "Zkusit znovu",
     "empty": "Zatím žádné konverzace",
+    "noMatches": "Hledání neodpovídá žádná konverzace",
     "runningNow": "Právě probíhá",
     "loadedSoFar": "Dosud načteno: {{value}}",
     "tickets": "Úkoly",
