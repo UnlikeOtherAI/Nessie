@@ -24,6 +24,8 @@ const autosave = (() => {
       cancel(key)
       timers.set(key, { run, timeout: setTimeout(() => { timers.delete(key); enqueue(run) }, delay) })
     },
+    /** Drop a pending save the person has since made incomplete. */
+    cancel: (key) => { cancel(key) },
     /** Save now, replacing any pending save for the same group. */
     now: (key, run) => { cancel(key); return enqueue(run) },
     /** Start every pending save now and resolve once all of them have finished. */

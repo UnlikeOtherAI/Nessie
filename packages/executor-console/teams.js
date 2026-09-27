@@ -15,7 +15,7 @@ const renderSwitch = () => {
     : switchPending === 'off' ? 'Turning off…' : 'All team connections'
 }
 
-const renderConnections = () => {
+const renderConnections = () => keepFocus(byId('executors-list'), () => {
   const list = byId('executors-list')
   const select = byId('connection')
   list.replaceChildren()
@@ -32,8 +32,10 @@ const renderConnections = () => {
     const host = serverHost(connection.executorId)
     const option = document.createElement('option')
     option.value = connection.executorId
-    // Two teams with one name are told apart by their server.
-    option.textContent = host && labels.filter((other) => other === label).length > 1 ? `${label} (${host})` : label
+    // Two teams with one name are told apart by their server, or by their ID when the name is unknown.
+    const shared = labels.filter((other) => other === label).length > 1
+    option.textContent = !connectionNames.has(connection.executorId) ? `${label} (${connection.executorId.slice(0, 8)})`
+      : shared && host ? `${label} (${host})` : label
     select.append(option)
     const row = document.createElement('div')
     row.className = 'connection-row'
@@ -53,6 +55,7 @@ const renderConnections = () => {
     const remove = document.createElement('button')
     remove.textContent = 'Remove'
     remove.setAttribute('aria-label', `Remove ${label} from this computer`)
+    remove.dataset.key = connection.executorId
     remove.onclick = () => openRemove(connection.executorId)
     row.append(name, remove)
     list.append(row)
@@ -65,7 +68,7 @@ const renderConnections = () => {
   }
   select.value = currentExecutorId ?? ''
   renderSwitch()
-}
+}, () => byId('tab-teams').querySelector('[data-action=pair]'))
 
 // The five-second refresh repaints only when something changed, so an open
 // team picker is never closed under the person's pointer.
@@ -93,10 +96,15 @@ const refresh = async () => {
   applyView(view)
 }
 
-byId('running').onchange = () => attempt(async () => {
+// The switch waits in the same queue as saves: a save already reconnecting a
+// team finishes first, so it cannot turn that team back on afterwards.
+byId('running').onchange = () => {
   const running = byId('running').checked
   switchPending = running ? 'on' : 'off'
   renderSwitch()
+  attempt(() => autosave.now('switch', () => applySwitch(running)))
+}
+const applySwitch = async (running) => {
   try {
     applyView(await invoke('executor_set_running', { running }))
     if (running) return
@@ -105,13 +113,14 @@ byId('running').onchange = () => attempt(async () => {
     if (elsewhere.length) {
       reportError(`${elsewhere.join(', ')} ${elsewhere.length > 1 ? 'are' : 'is'} running in another app. Turn it off there.`)
     }
+    setSaveNote('Team connections are off until Nessie Executor next opens.')
     await notify('Team connections off', 'They turn on again when Nessie Executor next opens.')
   } finally {
     switchPending = null
     renderSwitch()
     await refresh()
   }
-})
+}
 
 const openRemove = (executorId) => {
   removing = executorId

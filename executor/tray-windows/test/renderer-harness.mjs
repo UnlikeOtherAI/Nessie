@@ -55,7 +55,7 @@ try {
           const executorId = id ?? `team-${window.paired.length - 1}`
           return {
             status: id ? 'paired' : window.pairStatus, code: '01234567',
-            expiresAt: new Date(Date.now() + 590000).toISOString(), claimDigest: 'displayed-claim',
+            expiresAt: window.expiresAt ?? new Date(Date.now() + 590000).toISOString(), claimDigest: 'displayed-claim',
             fingerprint: 'sha256:0123456789abcdef', machineName: 'My computer', executorId,
             organizationName: 'UnlikeOtherAI', teamName: executorId === 'team-1' ? 'Research' : 'Platform',
             apiBaseUrl: 'https://api.nessie.works',
@@ -63,10 +63,13 @@ try {
         }
         if (command === 'executor_configure' && window.failConfigure) throw new Error(window.failConfigure)
         if (command === 'executor_configure') {
+          window.configured = (window.configured ?? []).concat([{ id, input: args.configurationInput }])
           const input = args.configurationInput
           window.policies[id] = input.commandPolicy ?? window.policies[id]
           window.folders[id] = input.workspaceFolders
           if (input.existingCodingSessionsEnabled !== undefined) window.existingSessions[id] = input.existingCodingSessionsEnabled
+          // Written, then the reconnect fails: the settings are in force but the save reports an error.
+          if (window.failAfterWrite) throw new Error(window.failAfterWrite)
         }
         if (['executor_describe', 'executor_console_describe', 'executor_configure'].includes(command)) return {
           existingClaudeChannelConfiguration: { mcpServers: { nessie: {
@@ -127,6 +130,16 @@ try {
     await page.getByRole('button', { name: 'Connect', exact: true }).waitFor()
     assert.match(await page.locator('#pairing-destination').textContent(), /UnlikeOtherAI \/ Platform on api\.nessie\.works/)
     await page.screenshot({ path: join(output, `${host}-confirm.png`), fullPage: true })
+    // A code that runs out on the confirmation step offers a new code instead of a Connect that does nothing.
+    await page.evaluate(() => { window.expiresAt = new Date(Date.now() - 1000).toISOString() })
+    await page.getByRole('button', { name: 'Get new code' }).waitFor()
+    assert.equal(await page.getByRole('button', { name: 'Connect', exact: true }).isHidden(), true)
+    assert.equal(await page.locator('#pairing-instruction').textContent(), 'This code has expired.')
+    await page.evaluate(() => { window.expiresAt = undefined; window.pairStatus = 'waiting' })
+    await page.getByRole('button', { name: 'Get new code' }).click()
+    await page.waitForFunction(() => document.getElementById('pairing-code').textContent === '01234567')
+    await page.evaluate(() => { window.pairStatus = 'confirmation' })
+    await page.getByRole('button', { name: 'Connect', exact: true }).waitFor()
     await page.getByRole('button', { name: 'Connect', exact: true }).click()
     await page.waitForSelector('.connection-row')
     assert.equal(await page.locator('#pair-dialog').evaluate((dialog) => dialog.open), false)
@@ -154,15 +167,38 @@ try {
     await page.getByRole('button', { name: 'Try again' }).waitFor()
     assert.match(await status(), /weren’t saved: Nessie Executor could not write this change\. Your previous settings still apply\./)
     assert.equal(await page.locator('#existing-coding-sessions').isChecked(), true)
+    // An unrelated save that succeeds does not hide the failure.
+    await page.getByRole('tab', { name: 'Settings' }).click()
+    await page.locator('#autostart').check()
+    await page.waitForFunction(() => window.enabled)
+    assert.match(await status(), /weren’t saved/)
+    await page.getByRole('tab', { name: 'Commands' }).click()
+    // Try again resends exactly what was attempted, for the team it was attempted for, from any team.
+    await page.locator('#connection').selectOption('team-1')
+    await page.waitForFunction(() => document.getElementById('command-mode').value === 'all')
     await page.evaluate(() => { window.failConfigure = null })
-    await page.locator('#existing-coding-sessions').uncheck()
+    await page.getByRole('button', { name: 'Try again' }).click()
     await page.waitForFunction(() => window.existingSessions['team-0'] === false)
+    assert.equal(await page.evaluate(() => window.existingSessions['team-1']), undefined)
     await page.waitForFunction(() => document.getElementById('save-status').textContent === 'Settings saved')
     assert.equal(await page.getByRole('button', { name: 'Try again' }).isHidden(), true)
+    await page.locator('#connection').selectOption('team-0')
+    await page.waitForFunction(() => document.getElementById('tab-commands').hidden === false)
+    assert.equal(await page.locator('#existing-coding-sessions').isChecked(), false)
+    // A change that was written before the reconnect failed is reported as saved.
+    await page.evaluate(() => { window.failAfterWrite = 'The connection did not come back.' })
+    await page.locator('#existing-coding-sessions').click()
+    await page.waitForFunction(() => /couldn’t reconnect/.test(document.getElementById('save-status').textContent))
+    assert.match(await status(), /^Settings saved, but UnlikeOtherAI \/ Platform couldn’t reconnect: The connection did not come back\.$/)
+    assert.equal(await page.locator('#existing-coding-sessions').isChecked(), true)
+    await page.evaluate(() => { window.failAfterWrite = null })
+    await page.getByRole('button', { name: 'Try again' }).click()
+    await page.waitForFunction(() => document.getElementById('save-status').textContent === 'Settings saved')
     // Only listed commands waits for its first command instead of saving an empty list.
     const saves = await page.evaluate(() => window.calls.filter((call) => call.command === 'executor_configure').length)
     await page.locator('#command-mode').selectOption('allowlist')
-    await page.getByText('Add at least one allowed command.').waitFor()
+    await page.getByText('Add at least one allowed command.', { exact: true }).waitFor()
+    assert.equal(await status(), 'Command changes not saved. Add at least one allowed command.')
     assert.equal(await page.evaluate(() => window.calls.filter((call) => call.command === 'executor_configure').length), saves)
     await page.locator('#command-allowlist').fill('git *')
     await page.locator('#command-denylist').fill('git push *')

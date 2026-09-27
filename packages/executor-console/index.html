@@ -75,11 +75,11 @@
     <h2 id="pairing-title" tabindex="-1">Add a team</h2>
     <form id="pair-form">
       <label for="pairing-server">Nessie server address</label>
-      <input id="pairing-server" type="url" value="https://api.nessie.works" required aria-describedby="pairing-server-hint">
+      <input id="pairing-server" type="url" value="https://api.nessie.works" required aria-describedby="pairing-server-hint" aria-errormessage="pairing-form-error">
       <p id="pairing-server-hint" class="hint">Keep this as it is for Nessie. If your organisation runs its own Nessie, use the address your administrator gave you.</p>
       <p>This team will be able to read your Nessie folder and this computer’s Shared folder. You can change this in Folders.</p>
-      <p class="dialog-error" role="alert" hidden></p>
-      <div class="actions"><button type="button" class="dialog-close">Cancel</button><button type="submit" class="primary">Get pairing code</button></div>
+      <p id="pairing-form-error" class="dialog-error" role="alert" hidden></p>
+      <div class="actions"><button type="button" id="pairing-form-cancel" class="dialog-close">Cancel</button><button type="submit" class="primary">Get pairing code</button></div>
     </form>
     <section id="pairing-progress" hidden>
       <p id="pairing-destination" hidden></p>

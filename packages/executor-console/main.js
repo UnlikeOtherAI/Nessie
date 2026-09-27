@@ -25,6 +25,8 @@ const reportError = (error) => {
   const target = inDialog ?? byId('error')
   target.textContent = String(error?.message ?? error)
   target.hidden = false
+  // The address the error is about is marked as the field to correct.
+  if (target.id === 'pairing-form-error') byId('pairing-server').setAttribute('aria-invalid', 'true')
 }
 const clearErrors = () => { for (const node of document.querySelectorAll('#error, .dialog-error')) node.hidden = true }
 // Actions report their own failure and never lock the page while they run.
@@ -33,15 +35,37 @@ const attempt = (action) => {
   return Promise.resolve().then(action).catch(reportError)
 }
 
-/** The footer line that always says what happened to the last change. */
-const setSaveStatus = (text, retry = null) => {
-  byId('save-status').textContent = text
-  retrySave = retry
-  byId('retry-save').hidden = !retry
+/**
+ * The footer line. An unresolved save problem — one per team and section —
+ * outranks any later news and stays until that same change succeeds; only
+ * then does the footer go back to the latest note.
+ */
+const saveProblems = new Map()
+let saveNote = ''
+const renderSaveStatus = () => {
+  const problem = [...saveProblems.values()].at(-1)
+  byId('save-status').textContent = problem?.message ?? saveNote
+  retrySave = problem?.retry ?? null
+  byId('retry-save').hidden = !retrySave
+}
+const setSaveNote = (text) => { saveNote = text; renderSaveStatus() }
+const setSaveProblem = (group, problem) => {
+  saveProblems.delete(group)
+  if (problem) saveProblems.set(group, problem)
+  renderSaveStatus()
 }
 /** A system notification; with notifications turned off, the footer says it instead. */
 const notify = async (title, body) => {
-  try { await invoke('executor_notify', { title, body }) } catch { setSaveStatus(`${title}: ${body}`) }
+  try { await invoke('executor_notify', { title, body }) } catch { setSaveNote(`${title}: ${body}`) }
+}
+
+/** Rebuilding a list keeps keyboard focus on the same row's control, or moves it somewhere deliberate. */
+const keepFocus = (container, rebuild, fallback) => {
+  const key = container.contains(document.activeElement) ? document.activeElement.dataset.key : undefined
+  rebuild()
+  if (key === undefined) return
+  const again = [...container.querySelectorAll('[data-key]')].find((node) => node.dataset.key === key && !node.disabled)
+  ;(again ?? fallback()).focus()
 }
 
 /**
@@ -72,6 +96,7 @@ const loadDescription = async () => {
     if (id !== currentExecutorId) return
     description = next
     renderPermissions(next, { fields: true })
+    restoreDrafts(id)
   } catch (error) {
     if (id !== currentExecutorId) return
     loadFailed = true
