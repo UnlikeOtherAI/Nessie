@@ -177,7 +177,7 @@ test('the server lane saves once per distinct payload and clear() forgets the dr
   }
 })
 
-test('a payload the server rejected is surfaced, kept locally, and never auto-retried', async () => {
+test('a rejected payload shows localized feedback, stays local, and never auto-retries', async () => {
   const attempts: string[] = []
   const harness = await mountDraft<{ text: string }>('draft:dashboard:dash-3', {
     initial: { text: '' },
@@ -197,7 +197,7 @@ test('a payload the server rejected is surfaced, kept locally, and never auto-re
     await harness.run((draft) => draft.setDraft({ text: 'rejected' }))
     await harness.tick(40)
     assert.deepEqual(attempts, ['rejected'])
-    assert.equal(harness.current().saveError, 'Someone else edited this dashboard.')
+    assert.equal(harness.current().saveError, 'This could not be saved. Your draft is kept.')
     // The draft survives the rejection — that is what makes leaving safe.
     assert.equal(
       harness.storage.getItem('draft:dashboard:dash-3'),
