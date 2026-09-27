@@ -169,7 +169,8 @@
     "members": "Membri ({{count}})",
     "join": "Partecipa",
     "searchMessages": "Cerca messaggi",
-    "systemManaged": "Gestito dal sistema"
+    "systemManaged": "Gestito dal sistema",
+    "details": "Dettagli"
   },
   "tabs": {
     "messages": "Messaggi",
@@ -1018,6 +1019,39 @@
     "removeAgentFromChannel": "Rimuovi {{name}} dal canale",
     "decisionsSaveFailed": "Non è stato possibile salvare le decisioni.",
     "channelChangeFailed": "Non è stato possibile modificare il canale.",
-    "channelDeleteFailed": "Non è stato possibile eliminare il canale."
+    "channelDeleteFailed": "Non è stato possibile eliminare il canale.",
+    "detailsTitle": "Dettagli",
+    "addPeople": "Aggiungi persone",
+    "backToPeople": "Torna alle persone",
+    "backToConversation": "Torna alla conversazione",
+    "detailsSections": "Sezioni dei dettagli",
+    "filesLinksDetail": "Tutto ciò che è condiviso in questa conversazione",
+    "nameRules": "Lettere minuscole, numeri e trattini. Gli spazi diventano trattini.",
+    "publicChannel": "Canale pubblico",
+    "protectedChannel": "Canale protetto",
+    "peopleCount_one": "{{count}} persona",
+    "peopleCount_other": "{{count}} persone",
+    "agentCount_one": "{{count}} agente",
+    "agentCount_other": "{{count}} agenti",
+    "section": {
+      "general": "Generale",
+      "people": "Persone",
+      "agents": "Agenti",
+      "notifications": "Notifiche",
+      "responses": "Risposte degli agenti",
+      "automations": "Automazioni"
+    },
+    "visibility": {
+      "public": "Pubblico",
+      "publicDescription": "Tutti nell’organizzazione possono trovare il canale e parteciparvi.",
+      "publicConsequence": "Dopo il salvataggio, tutti nell’organizzazione potranno trovare il canale e parteciparvi.",
+      "protected": "Protetto",
+      "protectedDescription": "Solo i membri possono leggerlo. Tutti gli altri devono essere aggiunti.",
+      "protectedConsequence": "Dopo il salvataggio, chi è fuori dal canale non potrà più trovarlo. Terminerà anche l’accesso dei computer concesso qui dalle automazioni dei ticket."
+    },
+    "peopleCount": "{{count}} persone",
+    "peopleCount_few": "{{count}} persone",
+    "agentCount": "{{count}} agenti",
+    "agentCount_few": "{{count}} agenti"
   }
 }

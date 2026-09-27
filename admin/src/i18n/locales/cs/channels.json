@@ -169,7 +169,8 @@
     "members": "Členové ({{count}})",
     "join": "Připojit se",
     "searchMessages": "Hledat zprávy",
-    "systemManaged": "Spravováno systémem"
+    "systemManaged": "Spravováno systémem",
+    "details": "Podrobnosti"
   },
   "tabs": {
     "messages": "Zprávy",
@@ -1018,6 +1019,39 @@
     "removeAgentFromChannel": "Odebrat agenta {{name}} z kanálu",
     "decisionsSaveFailed": "Rozhodnutí se nepodařilo uložit.",
     "channelChangeFailed": "Kanál se nepodařilo změnit.",
-    "channelDeleteFailed": "Kanál se nepodařilo smazat."
+    "channelDeleteFailed": "Kanál se nepodařilo smazat.",
+    "detailsTitle": "Podrobnosti",
+    "addPeople": "Přidat lidi",
+    "backToPeople": "Zpět na lidi",
+    "backToConversation": "Zpět do konverzace",
+    "detailsSections": "Sekce podrobností",
+    "filesLinksDetail": "Vše sdílené v této konverzaci",
+    "nameRules": "Malá písmena, číslice a pomlčky. Mezery se změní na pomlčky.",
+    "publicChannel": "Veřejný kanál",
+    "protectedChannel": "Chráněný kanál",
+    "peopleCount_one": "{{count}} člověk",
+    "peopleCount_other": "{{count}} lidí",
+    "agentCount_one": "{{count}} agent",
+    "agentCount_other": "{{count}} agentů",
+    "peopleCount_few": "{{count}} lidé",
+    "agentCount_few": "{{count}} agenti",
+    "section": {
+      "general": "Obecné",
+      "people": "Lidé",
+      "agents": "Agenti",
+      "notifications": "Oznámení",
+      "responses": "Odpovědi agentů",
+      "automations": "Automatizace"
+    },
+    "visibility": {
+      "public": "Veřejný",
+      "publicDescription": "Každý v organizaci může kanál najít a připojit se.",
+      "publicConsequence": "Po uložení může kanál najít a připojit se k němu každý v organizaci.",
+      "protected": "Chráněný",
+      "protectedDescription": "Číst ho mohou jen jeho členové. Ostatní je nutné přidat.",
+      "protectedConsequence": "Po uložení lidé mimo tento kanál už kanál nenajdou a skončí zdejší přístup počítačů přes automatizace úkolů."
+    },
+    "peopleCount": "{{count}} lidí",
+    "agentCount": "{{count}} agentů"
   }
 }

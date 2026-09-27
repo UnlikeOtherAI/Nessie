@@ -169,7 +169,8 @@
     "members": "Miembros ({{count}})",
     "join": "Unirse",
     "searchMessages": "Buscar mensajes",
-    "systemManaged": "Gestionado por el sistema"
+    "systemManaged": "Gestionado por el sistema",
+    "details": "Detalles"
   },
   "tabs": {
     "messages": "Mensajes",
@@ -1018,6 +1019,39 @@
     "removeAgentFromChannel": "Quitar {{name}} del canal",
     "decisionsSaveFailed": "No se pudieron guardar las decisiones.",
     "channelChangeFailed": "No se pudo cambiar el canal.",
-    "channelDeleteFailed": "No se pudo eliminar el canal."
+    "channelDeleteFailed": "No se pudo eliminar el canal.",
+    "detailsTitle": "Detalles",
+    "addPeople": "Añadir personas",
+    "backToPeople": "Volver a personas",
+    "backToConversation": "Volver a la conversación",
+    "detailsSections": "Secciones de detalles",
+    "filesLinksDetail": "Todo lo que se comparte en esta conversación",
+    "nameRules": "Letras minúsculas, números y guiones. Los espacios se convierten en guiones.",
+    "publicChannel": "Canal público",
+    "protectedChannel": "Canal protegido",
+    "peopleCount_one": "{{count}} persona",
+    "peopleCount_other": "{{count}} personas",
+    "agentCount_one": "{{count}} agente",
+    "agentCount_other": "{{count}} agentes",
+    "section": {
+      "general": "General",
+      "people": "Personas",
+      "agents": "Agentes",
+      "notifications": "Notificaciones",
+      "responses": "Respuestas de los agentes",
+      "automations": "Automatizaciones"
+    },
+    "visibility": {
+      "public": "Público",
+      "publicDescription": "Cualquier persona de la organización puede encontrar el canal y unirse.",
+      "publicConsequence": "Al guardar, cualquier persona de la organización podrá encontrar este canal y unirse.",
+      "protected": "Protegido",
+      "protectedDescription": "Solo sus miembros pueden leerlo. Hay que añadir a las demás personas.",
+      "protectedConsequence": "Al guardar, las personas ajenas al canal ya no podrán encontrarlo. También terminará el acceso informático que las automatizaciones de tareas tengan aquí."
+    },
+    "peopleCount": "{{count}} personas",
+    "peopleCount_few": "{{count}} personas",
+    "agentCount": "{{count}} agentes",
+    "agentCount_few": "{{count}} agentes"
   }
 }

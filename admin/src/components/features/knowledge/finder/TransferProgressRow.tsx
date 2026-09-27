@@ -64,7 +64,7 @@ export const TransferProgressRow = ({
       </span>
       {running ? (
         <span
-          aria-label={`${progress.done} of ${progress.total}`}
+          aria-label={t('transferProgress', { done: progress.done, total: progress.total })}
           className={BAR_CLASS}
           role="progressbar"
           aria-valuemax={progress.total}

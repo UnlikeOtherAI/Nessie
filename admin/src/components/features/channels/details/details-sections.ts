@@ -1,6 +1,6 @@
 /**
- * A conversation's Details: which sections it has, what each is called, and
- * the address of each (plan §6.6).
+ * A conversation's Details: which sections it has and the address of each
+ * (plan §6.6). Visible section names belong to the channels catalog.
  *
  * The three `/info` routes stay routes, for Back and deep links, and the rest
  * of the sections are `?section=` on the first of them:
@@ -33,17 +33,6 @@ export const DETAILS_PARAM_SECTIONS = [
   'responses',
   'automations',
 ] as const satisfies readonly DetailsSectionId[]
-
-export const DETAILS_SECTION_LABELS: Record<DetailsSectionId, string> = {
-  agents: 'Agents',
-  automations: 'Automations',
-  general: 'General',
-  notifications: 'Notifications',
-  people: 'People',
-  // The decision policy, under a name a person can read: what it decides is
-  // how the room's agents answer — reply, react, stay out, or take on work.
-  responses: 'How agents respond',
-}
 
 type DetailsChannel = Pick<ChannelRecord, 'systemChannelType' | 'type'>
 
