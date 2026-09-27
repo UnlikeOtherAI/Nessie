@@ -39,6 +39,9 @@ summary and points here; **this file is the rule**.
   tokens onto the chrome elements. `:where()` keeps that rule at focus mode's
   specificity, and focus mode is declared after it, so focus mode still wins.
   Overlays render outside the shell and take the surface palette.
+  Knowledge's Tree hierarchy is navigation inside the main work area, so its
+  `.knowledge-sidebar-tree-panel` takes the same navy chrome palette while the
+  document pane beside it remains the white work surface.
   Focus mode changes those registered colour tokens over one 300ms transition.
   A pinned menu inherits that in-flight palette from its sidebar wrapper; a
   sidebar rendered as a phone root or in a portalled drawer is itself the one
