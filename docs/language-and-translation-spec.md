@@ -2,6 +2,10 @@
 
 > Status: target-state design.
 
+> This design concerns translation of conversation content. Application
+> interface localization and the UOA-owned locale preference are described in
+> [the localization standard](standards/localization.md).
+
 ## 1) Objective
 
 Support multilingual collaboration without fragmenting the canonical system record.
