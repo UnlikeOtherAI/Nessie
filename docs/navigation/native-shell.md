@@ -338,6 +338,16 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   off, react-native-webview also resets any offset the keyboard forces.
   `hideKeyboardAccessoryView` removes WebKit's up/down/done bar on the iPhone
   and the iPad. Android keeps its scroll view: its page resizes instead.
+  **Only a keyboard covering the window's full bottom edge shortens the
+  frame.** `keyboard-overlap.ts` checks the complete window-relative rectangle
+  supplied by React Native, including its width and bottom edge. A floating
+  or undocked keyboard leaves the frame full-height even when iPadOS reports
+  its actual on-screen coordinates on the first focus after launch/refresh.
+  Reading only its top edge cropped the whole WebView at that floating
+  keyboard's height and exposed a large band of the native blue background.
+  Window-relative coordinates also preserve the correct overlap in Split
+  View and Stage Manager. The geometry and repeated dock/float/hide sequence
+  are pinned in `mobile/src/lib/keyboard-overlap.test.ts`.
 - **iPad: the page reaches the window floor.** The shell marks the frame
   `has-native-ipad-shell`, which zeroes `.admin-shell > main`'s home-indicator
   padding. That padding left a band under every surface, and a detached
