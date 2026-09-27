@@ -482,7 +482,7 @@ jobs:
         run: |
           set -euo pipefail
           setup="$(find windows-candidates -type f -name '*-setup.exe' -print -quit)"
-          msi="$(find windows-candidates -type f -name 'Nessie_*.msi' ! -name 'NessieExecutor_*' -print -quit)"
+          msi="$(find windows-candidates -type f -name 'Nessie_*_en-US.msi' ! -name 'NessieExecutor_*' -print -quit)"
           setup_signature="$(find windows-candidates -type f -name '*-setup.exe.sig' -print -quit)"
           executor_msi="$(find windows-candidates -maxdepth 1 -type f -name 'NessieExecutor_*_x64.msi' -print -quit)"
           test -n "$setup"
