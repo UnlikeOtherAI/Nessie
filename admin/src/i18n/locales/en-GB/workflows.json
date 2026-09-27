@@ -246,5 +246,14 @@
   "untitledAgent": "Untitled agent",
   "untitledTool": "Untitled tool",
   "untitledTrigger": "Untitled trigger",
-  "untitledNode": "Untitled node"
+  "untitledNode": "Untitled node",
+  "canvasError": {
+    "mergeNamed": "“{{name}}” has more than one incoming connection — the runner cannot merge branches.",
+    "fanOutNamed": "“{{name}}” has more than one outgoing connection — the runner cannot fan out.",
+    "cycle": "The canvas has a cycle — connect the steps into a single forward chain.",
+    "disconnected": "Every step must connect into one chain — remove or link the disconnected nodes.",
+    "disconnectedNamed": "“{{name}}” is not connected — link it into the chain or remove it."
+  },
+  "expressionTooLong": "Expression exceeds {{limit}} bytes — the save-time compiler rejects it too.",
+  "invalidExpression": "Invalid expression"
 }

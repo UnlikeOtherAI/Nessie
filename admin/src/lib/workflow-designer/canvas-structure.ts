@@ -1,3 +1,4 @@
+import i18n from '../../i18n/i18n'
 import { isRecord, readRecord } from './json'
 import type {
   WorkflowCanvasNode,
@@ -70,7 +71,9 @@ export const analyzeWorkflowCanvasStructure = (
     if (count > 1) {
       return {
         kind: 'invalid',
-        error: `"${nodeById.get(nodeId)?.label ?? nodeId}" has more than one incoming connection — the runner cannot merge branches.`,
+        error: i18n.t('canvasError.mergeNamed', {
+          ns: 'workflows', name: nodeById.get(nodeId)?.label ?? nodeId,
+        }),
       }
     }
   }
@@ -78,7 +81,9 @@ export const analyzeWorkflowCanvasStructure = (
     if (targets.length > 1) {
       return {
         kind: 'invalid',
-        error: `"${nodeById.get(nodeId)?.label ?? nodeId}" has more than one outgoing connection — the runner cannot fan out.`,
+        error: i18n.t('canvasError.fanOutNamed', {
+          ns: 'workflows', name: nodeById.get(nodeId)?.label ?? nodeId,
+        }),
       }
     }
   }
@@ -89,8 +94,8 @@ export const analyzeWorkflowCanvasStructure = (
       kind: 'invalid',
       error:
         startNodes.length === 0
-          ? 'The canvas has a cycle — connect the steps into a single forward chain.'
-          : 'Every step must connect into one chain — remove or link the disconnected nodes.',
+          ? i18n.t('canvasError.cycle', { ns: 'workflows' })
+          : i18n.t('canvasError.disconnected', { ns: 'workflows' }),
     }
   }
 
@@ -101,7 +106,7 @@ export const analyzeWorkflowCanvasStructure = (
     if (visited.has(current.id)) {
       return {
         kind: 'invalid',
-        error: 'The canvas has a cycle — connect the steps into a single forward chain.',
+        error: i18n.t('canvasError.cycle', { ns: 'workflows' }),
       }
     }
     visited.add(current.id)
@@ -113,7 +118,7 @@ export const analyzeWorkflowCanvasStructure = (
   if (orderedNodes.length !== nodes.length) {
     return {
       kind: 'invalid',
-      error: 'Every step must connect into one chain — remove or link the disconnected nodes.',
+      error: i18n.t('canvasError.disconnected', { ns: 'workflows' }),
     }
   }
 

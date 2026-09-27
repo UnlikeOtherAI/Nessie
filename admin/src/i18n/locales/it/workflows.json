@@ -246,5 +246,14 @@
   "untitledAgent": "Agente senza nome",
   "untitledTool": "Strumento senza nome",
   "untitledTrigger": "Attivatore senza nome",
-  "untitledNode": "Nodo senza nome"
+  "untitledNode": "Nodo senza nome",
+  "canvasError": {
+    "mergeNamed": "“{{name}}” ha più di una connessione in ingresso: il motore non può unire i rami.",
+    "fanOutNamed": "“{{name}}” ha più di una connessione in uscita: il motore non può creare rami.",
+    "cycle": "L’area di lavoro contiene un ciclo: collega i passaggi in un’unica sequenza in avanti.",
+    "disconnected": "Tutti i passaggi devono formare un’unica sequenza: collega o rimuovi i nodi isolati.",
+    "disconnectedNamed": "“{{name}}” non è collegato: inseriscilo nella sequenza o rimuovilo."
+  },
+  "expressionTooLong": "L’espressione supera {{limit}} byte: il compilatore la rifiuterebbe anche al salvataggio.",
+  "invalidExpression": "Espressione non valida"
 }

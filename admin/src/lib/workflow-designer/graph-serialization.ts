@@ -1,3 +1,4 @@
+import i18n from '../../i18n/i18n'
 import { getWorkflowRuntimeStepType } from './node-sources'
 import { analyzeWorkflowCanvasStructure, buildExecutableNodeConfig } from './canvas-structure'
 import type { WorkflowCanvasNode, WorkflowConnection } from './types'
@@ -68,7 +69,7 @@ export const buildWorkflowGraph = (
   )
   if (disconnectedNewNode) {
     throw new WorkflowCanvasStructureError(
-      `"${disconnectedNewNode.label}" is not connected — link it into the chain or remove it.`,
+      i18n.t('canvasError.disconnectedNamed', { ns: 'workflows', name: disconnectedNewNode.label }),
     )
   }
 

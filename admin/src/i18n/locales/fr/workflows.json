@@ -246,5 +246,14 @@
   "untitledAgent": "Agent sans nom",
   "untitledTool": "Outil sans nom",
   "untitledTrigger": "Déclencheur sans nom",
-  "untitledNode": "Nœud sans nom"
+  "untitledNode": "Nœud sans nom",
+  "canvasError": {
+    "mergeNamed": "« {{name}} » a plusieurs connexions entrantes : le moteur ne peut pas fusionner les branches.",
+    "fanOutNamed": "« {{name}} » a plusieurs connexions sortantes : le moteur ne peut pas créer de branches.",
+    "cycle": "Le canevas contient une boucle : reliez les étapes en une seule chaîne orientée vers l’avant.",
+    "disconnected": "Toutes les étapes doivent former une seule chaîne : reliez ou retirez les nœuds isolés.",
+    "disconnectedNamed": "« {{name}} » n’est pas connecté : reliez ce nœud à la chaîne ou retirez-le."
+  },
+  "expressionTooLong": "L’expression dépasse {{limit}} octets : le compilateur la refuserait aussi lors de l’enregistrement.",
+  "invalidExpression": "Expression non valide"
 }

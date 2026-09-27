@@ -246,5 +246,14 @@
   "untitledAgent": "Nepojmenovaný agent",
   "untitledTool": "Nepojmenovaný nástroj",
   "untitledTrigger": "Nepojmenovaný spouštěč",
-  "untitledNode": "Nepojmenovaný uzel"
+  "untitledNode": "Nepojmenovaný uzel",
+  "canvasError": {
+    "mergeNamed": "Uzel „{{name}}“ má více než jedno vstupní spojení — běhový modul neumí sloučit větve.",
+    "fanOutNamed": "Uzel „{{name}}“ má více než jedno výstupní spojení — běhový modul neumí větvit.",
+    "cycle": "Plátno obsahuje cyklus — propojte kroky do jednoho dopředného řetězce.",
+    "disconnected": "Všechny kroky musí tvořit jeden řetězec — odpojené uzly propojte nebo odeberte.",
+    "disconnectedNamed": "Uzel „{{name}}“ není propojený — připojte jej k řetězci nebo odeberte."
+  },
+  "expressionTooLong": "Výraz přesahuje {{limit}} bajtů — při uložení by byl také odmítnut.",
+  "invalidExpression": "Neplatný výraz"
 }

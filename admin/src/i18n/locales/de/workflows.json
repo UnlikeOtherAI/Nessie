@@ -246,5 +246,14 @@
   "untitledAgent": "Unbenannter Agent",
   "untitledTool": "Unbenanntes Werkzeug",
   "untitledTrigger": "Unbenannter Auslöser",
-  "untitledNode": "Unbenannter Knoten"
+  "untitledNode": "Unbenannter Knoten",
+  "canvasError": {
+    "mergeNamed": "„{{name}}“ hat mehr als eine eingehende Verbindung — der Runner kann Zweige nicht zusammenführen.",
+    "fanOutNamed": "„{{name}}“ hat mehr als eine ausgehende Verbindung — der Runner kann sich nicht verzweigen.",
+    "cycle": "Der Canvas enthält einen Zyklus — verbinden Sie die Schritte zu einer einzigen vorwärts gerichteten Kette.",
+    "disconnected": "Alle Schritte müssen eine Kette bilden — verbinden oder entfernen Sie die getrennten Knoten.",
+    "disconnectedNamed": "„{{name}}“ ist nicht verbunden — fügen Sie den Knoten in die Kette ein oder entfernen Sie ihn."
+  },
+  "expressionTooLong": "Der Ausdruck überschreitet {{limit}} Byte — der Compiler würde ihn beim Speichern ebenfalls ablehnen.",
+  "invalidExpression": "Ungültiger Ausdruck"
 }
