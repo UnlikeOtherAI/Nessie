@@ -5,12 +5,9 @@ import * as React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 import type { TicketWorkChipRecord, TicketWorkSkipNotice } from '@nessie/schemas'
+import { catalogText } from './support/localization-assertions.js'
 
-import {
-  WORK_THREAD_WAKES_NOBODY,
-  WorkThreadReadOnlyNotice,
-  type WorkThreadComposer,
-} from '../src/components/features/ticket-work/WorkThreadReadOnlyNotice'
+import { WorkThreadReadOnlyNotice, type WorkThreadComposer } from '../src/components/features/ticket-work/WorkThreadReadOnlyNotice'
 import {
   refusedReentryOf,
   ticketWorkHistoryLine,
@@ -44,7 +41,7 @@ test('a board editor is told first when a message there would wake nobody, and w
   for (const outcome of ['work_ended', 'not_followed', 'trigger_disabled', 'config_invalid'] as const) {
     const markup = composer({ messageOutcome: outcome })
     assert.match(markup, /data-testid="work-thread-wakes-nobody"/, outcome)
-    assert.ok(markup.includes(WORK_THREAD_WAKES_NOBODY[outcome]), outcome)
+    assert.ok(markup.includes(catalogText('triggers', `ticket.workUi.noWake.${outcome}`)), outcome)
     assert.match(markup, /Open Fix login redirect/, outcome)
   }
   assert.match(composer({ messageOutcome: 'work_ended' }), /Move the ticket into a start-work column to start it again/)
@@ -53,7 +50,7 @@ test('a board editor is told first when a message there would wake nobody, and w
 test('someone who cannot edit the board gets the read-only line, whatever the work is doing', () => {
   const markup = composer({ readOnly: true, messageOutcome: 'work_ended' })
   assert.match(markup, /data-testid="work-thread-read-only"/)
-  assert.match(markup, /Comment on the ticket to give the agent more information\./)
+  assert.ok(markup.includes(catalogText('triggers', 'ticket.workUi.readOnlyNotice')))
   assert.doesNotMatch(markup, /wakes nobody/)
 })
 
@@ -84,11 +81,11 @@ const skip = (over: Partial<TicketWorkSkipNotice>): TicketWorkSkipNotice => ({
 test('parked work a move back did not resume says so, instead of promising the move resumes it', () => {
   assert.equal(
     ticketWorkStateLine(parked, skip({})),
-    'Moved back by an agent, so work did not resume. A person who can edit the board can resume it.',
+    catalogText('triggers', 'ticket.delivery.reentry.agent_origin'),
   )
   assert.equal(
     ticketWorkStateLine(parked, skip({ reason: 'not_board_editor' })),
-    'Moved back by someone who cannot edit this board, so work did not resume.',
+    catalogText('triggers', 'ticket.delivery.reentry.not_board_editor'),
   )
   // A pickup skip, or another trigger's, leaves the ordinary parked line.
   const ordinary = 'Parked while the ticket is in review. Moving it back into a start-work column resumes it.'
@@ -103,14 +100,14 @@ test('a history row names what happened, why it ended, and who caused it', () =>
   const base = { agentName: 'CTO', at, id: 'e1', status: 'done' as const }
   assert.match(
     ticketWorkHistoryLine({ ...base, byName: 'Ondrej', eventType: 'work_ended', reason: 'left_flow' }),
-    / · CTO ended the work: the ticket left the flow · by Ondrej$/,
+    /CTO ended the work: the ticket left the flow · by Ondrej$/,
   )
   assert.match(
     ticketWorkHistoryLine({ ...base, byName: null, eventType: 'work_ended', reason: 'trigger_disabled' }),
-    / · CTO ended the work: its trigger was turned off$/,
+    /CTO ended the work: the trigger was turned off$/,
   )
   assert.match(
     ticketWorkHistoryLine({ ...base, byName: 'CTO', eventType: 'work_paused', reason: null, status: 'parked' }),
-    / · CTO parked the work while the ticket is in review · by CTO$/,
+    /CTO parked the work while the ticket is in review · by CTO$/,
   )
 })
