@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import { Link } from 'react-router-dom'
 import type { AgentRecord, AgentTriggerRecord, ChannelRecord } from '../../../../lib/api-client'
 import { useCreateAgentTrigger } from '../../../../facades/triggers/hooks'
@@ -85,7 +86,7 @@ const ScheduledTodoTemplateForm = ({
       })
       onCancel()
     } catch (createError) {
-      setError(createError instanceof Error ? createError.message : t('todos.scheduleCreateFailed'))
+      setError(formErrorMessage(createError, t('todos.scheduleCreateFailed')))
     }
   }
 

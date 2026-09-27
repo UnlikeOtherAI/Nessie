@@ -6,6 +6,7 @@ import {
 } from '@nessie/schemas'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useNavigate, useParams } from 'react-router-dom'
 
 import { useViewport, type ViewportSnapshot } from '../../../hooks/useViewport'
@@ -138,7 +139,7 @@ export const AgentCardMessage = ({
         // Keep the API-authored refusal by the still-open form. A toast leaves
         // before a person can correct a masked field and offers no context.
         onError: (error) => {
-          setSubmissionError(error.message)
+          setSubmissionError(formErrorMessage(error, t('child.agentCard.actionError')))
         },
         onSuccess: (result) => {
           setSecrets({})
@@ -161,7 +162,7 @@ export const AgentCardMessage = ({
       grantId: card.browserLogin.grantId,
       viewport: personalBrowserViewport(viewport),
     }, {
-      onError: (error: Error) => setSubmissionError(error.message),
+      onError: (error: Error) => setSubmissionError(formErrorMessage(error, t('child.agentCard.browserAccessError'))),
       onSuccess: (result) => {
         setTemporarySessionId(result.sessionId)
         if (channelId) navigate(`/channels/${channelId}/tools/browser?threadId=${encodeURIComponent(card.threadId)}`)
@@ -171,7 +172,7 @@ export const AgentCardMessage = ({
   const cancelPrivateBrowser = () => {
     if (!card.browserLogin) return
     revokeBrowser.mutate(card.browserLogin.grantId, {
-      onError: (error: Error) => setSubmissionError(error.message),
+      onError: (error: Error) => setSubmissionError(formErrorMessage(error, t('child.agentCard.browserAccessError'))),
       onSuccess: () => {
         setLoginCancelled(true)
         setTemporarySessionId(null)

@@ -40,21 +40,6 @@ const newClientId = (): string =>
     ? crypto.randomUUID()
     : `${Date.now()}-${Math.random()}`
 
-// The upload helper rejects with the raw response body; surface the API's own
-// message (quota, size) when there is one instead of a JSON blob.
-const describeUploadError = (error: unknown, uploadFailed: string): string => {
-  const raw = error instanceof Error ? error.message : String(error)
-  try {
-    const payload = JSON.parse(raw) as { error?: { message?: string } }
-    if (payload.error?.message) {
-      return payload.error.message
-    }
-  } catch {
-    // Not JSON — fall through to the raw text.
-  }
-  return raw || uploadFailed
-}
-
 /**
  * Staged-attachment state for the message composer: client-side validation,
  * per-file upload with progress, and removal (which discards the uploaded
@@ -109,11 +94,11 @@ export const useComposerAttachments = (): ComposerAttachments => {
           return
         }
         patchStaged(clientId, { pct: 100, status: 'done', attachmentId: attachment.id })
-      } catch (uploadError) {
+      } catch {
         if (abandoned.current.delete(clientId)) {
           return
         }
-        patchStaged(clientId, { status: 'error', error: describeUploadError(uploadError, t('composer.uploadFailed')) })
+        patchStaged(clientId, { status: 'error', error: t('composer.uploadFailed') })
       }
     },
     [discard, patchStaged, t, token],

@@ -38,6 +38,7 @@ import { useChannelParticipants } from './channels/useChannelParticipants'
 import { useChannelChatTools } from './channels/useChannelChatTools'
 import { useChannelMessageSurface } from './channels/useChannelMessageSurface'
 import { useTicketWorkThreadGate } from '../facades/ticket-work/hooks'
+import { formErrorMessage } from '../facades/forms/form-errors'
 
 export const ChannelsPage = () => {
   const { t } = useTranslation('channels')
@@ -188,7 +189,7 @@ export const ChannelsPage = () => {
                 })
               },
               onError: (error: unknown) => setSessionStartError(
-                error instanceof Error ? error.message : t('compose.startError'),
+                formErrorMessage(error, t('compose.startError')),
               ),
             },
           )
