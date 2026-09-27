@@ -8,6 +8,7 @@ import {
   catalogOpenForOrganizationWhere,
   effectiveCatalogLocks,
   loadCatalogLocks,
+  matchedCatalogLockScope,
   presentAppLocks,
   presentAppLockState,
   type CatalogLockFlag,
@@ -130,6 +131,12 @@ test('the flag reaches every organisation that sees the entry', async () => {
     const locks = await loadCatalogLocks(prisma, organizationId, [locked])
     assert.deepEqual(locks.get('shared')?.map((lock) => lock.scope), ['instance'])
   }
+})
+
+test('an entry the locked clause matched is named by its flag, else by the organisation\'s row', () => {
+  assert.equal(matchedCatalogLockScope({ locked: true, organizationId: null }), 'instance')
+  assert.equal(matchedCatalogLockScope({ locked: true, organizationId: ORG_A }), 'organization')
+  assert.equal(matchedCatalogLockScope({ locked: false, organizationId: null }), 'organization')
 })
 
 test('the database clauses say the same rule, the tenancy floor included', () => {

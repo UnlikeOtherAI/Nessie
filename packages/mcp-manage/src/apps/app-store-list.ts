@@ -419,8 +419,8 @@ export const listStoreApps = async (
   const rendered = [...page.rows, ...featured.rows]
   const [unreachable, locks] = await Promise.all([
     loadUnreachableAppIds(prisma, rendered.map((row) => row.id)),
-    // Locked for this caller's organisation — the flag or its own row — so a
-    // card says "Unavailable" exactly where the install gate would refuse.
+    // Locked for this caller's organisation — the flag or its own row — the
+    // same lock the install gate reads, so a card never disagrees with it.
     loadCatalogLocks(prisma, actorContext.tenant.organizationId, rendered),
   ])
 
