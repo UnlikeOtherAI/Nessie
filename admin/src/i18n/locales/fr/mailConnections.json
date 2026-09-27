@@ -121,7 +121,16 @@
     "loading": "Chargement des boîtes…",
     "noConnected": "Aucune boîte connectée",
     "testError": "Impossible de tester cette boîte.",
-    "disconnectError": "Impossible de déconnecter cette boîte."
+    "disconnectError": "Impossible de déconnecter cette boîte.",
+    "teamScopedEmpty": "Aucune boîte partagée n’est encore connectée à cette équipe.",
+    "reconnectReason": "Reconnectez-vous pour rétablir la connexion à cette boîte.",
+    "testPassed": "La connexion à la boîte fonctionne.",
+    "testFailure": {
+      "CREDENTIAL_REJECTED": "L’adresse e-mail ou le mot de passe n’a pas été accepté.",
+      "INVALID_CERTIFICATE": "Impossible de se connecter à ce serveur de messagerie de manière sécurisée.",
+      "SERVER_UNAVAILABLE": "Le serveur de messagerie est temporairement indisponible.",
+      "TEST_FAILED": "Impossible de terminer le test de connexion à la boîte."
+    }
   },
   "mail": {
     "back": "Retour à la messagerie",

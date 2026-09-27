@@ -124,5 +124,82 @@
   "unavailableDashboard": "El panel no está disponible; puede que ya no tengas acceso.",
   "openWorkspace": "Abrir {{title}} en el espacio de trabajo",
   "unavailableWidget": "El widget del panel no está disponible; puede que ya no tengas acceso.",
-  "openDashboard": "Abrir panel →"
+  "openDashboard": "Abrir panel →",
+  "overview": {
+    "organisation": "Organización",
+    "title": "Resumen",
+    "subtitle": "Solo lo que requiere una decisión. Cada fila abre la página donde resolverlo.",
+    "needsDecision": "Requiere una decisión",
+    "open": "Abrir",
+    "teamPlaceholder": "Un equipo",
+    "checkingAccess": "Comprobando el acceso a la organización…",
+    "accessDenied": "Solo los propietarios y administradores de la organización ven lo que requiere una decisión.",
+    "loadFailed": "No se pudo cargar lo que requiere una decisión.",
+    "loading": "Comprobando qué requiere una decisión…",
+    "emptyTitle": "No hay decisiones pendientes",
+    "emptyDetail": "Cuando haya algo que resolver —una invitación sin aceptar, una programación detenida o un modelo desactivado que los agentes siguen usando— aparecerá aquí.",
+    "invitations": {
+      "title_one": "No se ha aceptado {{countLabel}} invitación",
+      "title_other": "No se han aceptado {{countLabel}} invitaciones",
+      "capped": "No se han aceptado más de {{countLabel}} invitaciones",
+      "approvalWaiting": "Esperando aprobación del proveedor de inicio de sesión: {{countLabel}}.",
+      "manage": "Vuelve a enviar o cancela las invitaciones en Personas.",
+      "title_few": "No se han aceptado {{countLabel}} invitaciones"
+    },
+    "schedules": {
+      "title_one": "Se ha detenido {{countLabel}} programación",
+      "title_other": "Se han detenido {{countLabel}} programaciones",
+      "runAgain_one": "Ábrela para ver por qué y vuelve a ejecutarla.",
+      "runAgain_other": "Ábrelas para ver por qué y vuelve a ejecutarlas.",
+      "signIn_one": "Hay que volver a iniciar sesión en {{countLabel}} programación.",
+      "signIn_other": "Hay que volver a iniciar sesión en {{countLabel}} programaciones.",
+      "title_few": "Se han detenido {{countLabel}} programaciones",
+      "runAgain_few": "Abre las programaciones para ver el motivo y vuelve a ejecutarlas.",
+      "signIn_few": "Alguien debe volver a iniciar sesión para {{countLabel}} programaciones."
+    },
+    "computer": {
+      "title_one": "{{triggerName}}: {{countLabel}} ticket espera un equipo",
+      "title_other": "{{triggerName}}: {{countLabel}} tickets esperan un equipo",
+      "detail": "Los equipos que puede usar su agente están desconectados. Activa uno o cambia cuáles puede usar.",
+      "title_few": "{{triggerName}}: {{countLabel}} tickets esperan a un ordenador"
+    },
+    "mailboxes": {
+      "title_one": "{{teamName}}: {{countLabel}} buzón compartido necesita volver a conectarse",
+      "title_other": "{{teamName}}: {{countLabel}} buzones compartidos necesitan volver a conectarse",
+      "detail": "Los agentes no pueden leer ni enviar desde ellos hasta que alguien vuelva a iniciar sesión.",
+      "title_few": "{{teamName}}: {{countLabel}} buzones compartidos necesitan volver a iniciar sesión"
+    },
+    "cloudBrowser": {
+      "title": "La cuenta corporativa del navegador en la nube requiere atención",
+      "detail": "Los agentes no pueden navegar con la cuenta corporativa hasta que vuelva a funcionar."
+    },
+    "automaticAccess": {
+      "title_one": "{{countLabel}} regla de acceso automático al equipo requiere autorización",
+      "title_other": "{{countLabel}} reglas de acceso automático al equipo requieren autorización",
+      "detail": "Las personas nuevas con una dirección verificada no se añadirán al equipo hasta entonces.",
+      "title_few": "{{countLabel}} reglas de acceso automático al equipo necesitan autorización de nuevo"
+    },
+    "models": {
+      "title_one": "{{countLabel}} agente sigue usando {{modelCountLabel}} modelo desactivado",
+      "title_other": "{{countLabel}} agentes siguen usando {{modelCountLabel}} modelos desactivados",
+      "teamTitle_one": "{{teamName}}: {{countLabel}} agente sigue usando {{modelCountLabel}} modelo desactivado",
+      "teamTitle_other": "{{teamName}}: {{countLabel}} agentes siguen usando {{modelCountLabel}} modelos desactivados",
+      "detail": "Seguirán funcionando hasta que alguien los cambie a otro modelo.",
+      "title_few": "{{countLabel}} agentes siguen usando {{modelCountLabel}} modelos desactivados",
+      "teamTitle_few": "{{teamName}}: {{countLabel}} agentes siguen usando {{modelCountLabel}} modelos desactivados"
+    },
+    "unchecked": {
+      "automaticAccess": "No se puede acceder al proveedor de inicio de sesión; no se pudo comprobar el acceso automático a equipos. Inténtalo de nuevo en un momento.",
+      "invitations": "No se puede acceder al proveedor de inicio de sesión; no se pudieron comprobar las invitaciones. Inténtalo de nuevo en un momento.",
+      "multiple": "No se puede acceder al proveedor de inicio de sesión; no se pudieron comprobar las invitaciones ni el acceso automático a equipos. Inténtalo de nuevo en un momento."
+    },
+    "credits": {
+      "zero": "Se han agotado los créditos",
+      "debt": "El saldo de créditos es negativo",
+      "topUp": "La recarga automática requiere atención",
+      "zeroDetail": "Se ha agotado el saldo de este periodo.",
+      "debtDetail": "Tu cuenta tiene un saldo pendiente. Revisa la facturación para restablecer el servicio.",
+      "topUpDetail": "La recarga automática necesita tu atención antes de poder continuar."
+    }
+  }
 }

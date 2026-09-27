@@ -58,7 +58,7 @@ export const LocalAddToTeamDialog = ({
     setError(null)
     try {
       await addMember.mutateAsync({ userId: chosen.userId })
-      pushToast(memberAddedToast(chosen.displayName, team.name))
+      pushToast(memberAddedToast(chosen.displayName, team.name, t))
       onClose()
     } catch (caught) {
       // Somebody already in the team is the server's own sentence (a 409 that

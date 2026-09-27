@@ -112,7 +112,7 @@ export const PdfPreview = ({ title, url }: { title: string; url: string }) => {
     <div className="flex h-full min-h-0 w-full flex-col" ref={containerRef}>
       {state.error || renderError ? (
         <div className="flex flex-col items-center gap-3 p-8 text-center text-sm text-[color:var(--tx3)]">
-          <p>This PDF couldn’t be previewed. Download it to open it in another app.</p>
+          <p>{t('pdf.previewFailed')}</p>
           <button
             className="admin-button admin-button-secondary"
             onClick={() => {
@@ -121,7 +121,7 @@ export const PdfPreview = ({ title, url }: { title: string; url: string }) => {
             }}
             type="button"
           >
-            Retry preview
+            {t('pdf.retry')}
           </button>
         </div>
       ) : state.loading ? (

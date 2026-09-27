@@ -797,7 +797,9 @@
       "inviting": "Zvaní…",
       "inviteAndSend": "Pozvat a odeslat",
       "checkError": "Nepodařilo se ověřit, kdo může tuto konverzaci zobrazit. Zkuste to znovu.",
-      "addFailed": "Nepodařilo se přidat: {{names}}. Zkuste to znovu nebo odešlete zprávu bez pozvání."
+      "addFailed": "Nepodařilo se přidat: {{names}}. Zkuste to znovu nebo odešlete zprávu bez pozvání.",
+      "title_few": "Pozvat {{names}} do #{{channel}}?",
+      "body_few": "{{names}} nejsou v kanálu #{{channel}} a nevidí ho. Pozváním získají přístup ke kanálu i jeho historii."
     },
     "documentRef": {
       "open": "Otevřít dokument",

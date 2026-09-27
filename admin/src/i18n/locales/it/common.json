@@ -124,7 +124,8 @@
   "pdf": {
     "previewFailed": "Impossibile visualizzare l’anteprima di questo PDF. Scaricalo per aprirlo in un’altra app.",
     "loading": "Caricamento PDF…",
-    "namedPage": "{{title}}, pagina {{page}}"
+    "namedPage": "{{title}}, pagina {{page}}",
+    "retry": "Riprova anteprima"
   },
   "screenshot": {
     "singular": "Schermata",

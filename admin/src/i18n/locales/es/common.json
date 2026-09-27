@@ -124,7 +124,8 @@
   "pdf": {
     "previewFailed": "No se pudo mostrar una vista previa de este PDF. Descárgalo para abrirlo en otra aplicación.",
     "loading": "Cargando PDF…",
-    "namedPage": "{{title}}, página {{page}}"
+    "namedPage": "{{title}}, página {{page}}",
+    "retry": "Reintentar vista previa"
   },
   "screenshot": {
     "singular": "Captura de pantalla",
