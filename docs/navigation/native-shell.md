@@ -171,6 +171,14 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   `--nessie-native-list-column-clearance` while the control is showing and
   `admin/src/styles.css` consumes it, so the column's last row stays reachable
   above a button that never moves.
+  On a phone's Channels root, the sidebar list is the only scroll owner. Its
+  bottom padding adds `--nessie-native-creation-clearance` (the same height as
+  `NATIVE_CREATION_LANE_CLEARANCE`) to the iPhone tab-bar or Android dock
+  clearance, so the final row can pass above the floating button. Other
+  contextual lists clear the bottom tab bar or dock without that extra space.
+  The hosted admin stylesheet also supplies this value and suppresses the
+  iPhone page-level spacer on contextual roots for already-installed app
+  versions; a native update is not required for this scroll fix to reach them.
   The expanded sheet keeps Message against that bottom edge while the three
   creation rows extend upward with touch-sized spacing. Its panel uses the
   WebView's native blur target and a translucent theme tint on iOS and Android;

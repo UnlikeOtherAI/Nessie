@@ -78,6 +78,10 @@
   /* The height of the app's live area. Full-height roots resolve this token
      rather than restating the viewport unit. */
   --app-live-height: 100dvh;
+  /* Existing native installs receive hosted CSS before a new app binary.
+     Keep this fallback equal to NATIVE_CREATION_LANE_CLEARANCE in mobile;
+     newer shells publish that same value directly into this property. */
+  --nessie-native-creation-clearance: 88px;
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 14px;
@@ -1149,6 +1153,31 @@ html:has([data-phone-navigation-layout="single"]) body {
   overscroll-behavior-y: contain;
 }
 
+/* Contextual tab roots already have a bounded list scroller inside their
+   sidebar. Keep this page from becoming a second scroll target at the right
+   edge, where its work-surface background would show beneath the list. */
+.phone-navigation-page--contextual {
+  display: flex;
+  flex-direction: column;
+  overflow: clip;
+}
+
+.phone-navigation-page--contextual > * {
+  min-height: 0;
+}
+
+/* Installed iPhone shells still inject the page-level end spacer for every
+   route. Hide it on contextual roots even when that older injection loads
+   after the admin stylesheet; the sidebar supplies the end space instead. */
+.admin-frame.has-native-phone-tabbar .phone-navigation-page.phone-navigation-page--contextual::after {
+  display: none;
+}
+
+.admin-frame.has-native-phone-tabbar .phone-navigation-page--contextual .admin-sidebar-scroll {
+  padding-bottom: calc(var(--nessie-native-phone-tabbar-clearance, 0px) + var(--nessie-native-creation-clearance));
+  scroll-padding-bottom: calc(var(--nessie-native-phone-tabbar-clearance, 0px) + var(--nessie-native-creation-clearance));
+}
+
 /* A full-height surface (the chat conversation, `Surface.fillsViewport`) owns
    its own inner scroller, so the shell must be a non-scrolling flex column it
    can fill — not the block scroller above, in which a `flex-1`/`h-full` child
@@ -1418,6 +1447,20 @@ html:has([data-phone-navigation-layout="single"]) body {
 
 .admin-frame.has-native-android-shell .admin-shell > aside.admin-sidebar-rail {
   padding-bottom: calc(24px + var(--nessie-native-dock-clearance));
+}
+
+/* On an Android phone the contextual list is inside the navigation page, not
+   a direct child of .admin-shell. Its own scroller clears the floating dock;
+   Channels also clears the creation control standing above that dock. */
+.admin-frame.has-native-android-shell .phone-navigation-page--contextual .touch-sidebar > nav,
+.admin-frame.has-native-android-shell .phone-navigation-page--contextual .admin-sidebar-scroll {
+  padding-bottom: var(--nessie-native-dock-clearance);
+  scroll-padding-bottom: var(--nessie-native-dock-clearance);
+}
+
+.admin-frame.has-native-android-shell .phone-navigation-page--contextual .admin-sidebar-scroll {
+  padding-bottom: calc(var(--nessie-native-dock-clearance) + var(--nessie-native-creation-clearance, 0px));
+  scroll-padding-bottom: calc(var(--nessie-native-dock-clearance) + var(--nessie-native-creation-clearance, 0px));
 }
 
 /* Every page that scrolls its body through `PageBody` ends above the pill
