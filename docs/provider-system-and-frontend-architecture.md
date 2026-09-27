@@ -252,11 +252,13 @@ Two rules the tree does not state on its own:
 
 ### 5.4 Dependency direction
 
-`admin/src` is ten ordered layers, and an import may only run downward. An
+`admin/src/i18n` is a self-contained base layer available to every UI layer.
+The ten UI layers remain ordered, and an import may only run downward. An
 arrow is "may import from"; a layer may always import from itself, from
 `node_modules`, and from the `@nessie/*` workspace packages.
 
 ```text
+i18n                   →  i18n (shared locale catalogs and formatters)
 lib                    →  (nothing else in admin/src)
 hooks                  →  lib
 navigation             →  lib, hooks, providers
@@ -271,6 +273,9 @@ layouts                →  everything above
 pages                  →  everything above, + layouts
 router.tsx / main.tsx  →  everything
 ```
+
+Every UI layer may also import `i18n`. Its modules depend only on each other
+and external packages; the layer checker enforces that direction too.
 
 ¹ `providers → components/overlays` is for **viewport mounts only** — a
 provider that mounts the region an ambient surface lives in

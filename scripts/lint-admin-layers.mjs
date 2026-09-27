@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 
 // Layer-direction gate (docs/provider-system-and-frontend-architecture.md §5.4):
-// admin/src is ten ordered layers, and an import may only run downward.
+// admin/src has a self-contained i18n base plus ten ordered UI layers;
+// an import may only run downward.
 // Modelled on scripts/lint-layers.mjs — same shape, same shrinking-allowlist
 // contract: every entry below is a real offender at the time this gate landed.
 // Delete a line the moment its edge is inverted; never add one back. Inverting
@@ -20,6 +21,7 @@ const SCAN_ROOT = 'admin/src'
 // outside system (the native shell, the desktop app, the notification centre)
 // to the same layers a provider may read.
 const LAYERS = [
+  ['i18n', ['i18n']],
   ['lib', ['lib']],
   ['hooks', ['lib', 'hooks']],
   ['navigation', ['lib', 'hooks', 'providers', 'navigation']],
@@ -160,7 +162,9 @@ for (const file of sourceFiles(path.join(ROOT, SCAN_ROOT)).sort()) {
   scanned += 1
   const rel = file.slice(`${SCAN_ROOT}/`.length)
   const from = layerOf(rel)
-  const allowed = allowedFrom(from)
+  // Localization is a cross-cutting base layer. It imports no UI layer and
+  // every UI layer may read its catalogs, formatter, or locale definition.
+  const allowed = [...allowedFrom(from), 'i18n']
   const extra = EXCEPTIONS.get(file) ?? []
   const content = fs.readFileSync(path.join(ROOT, file), 'utf8')
   QUOTED.lastIndex = 0
