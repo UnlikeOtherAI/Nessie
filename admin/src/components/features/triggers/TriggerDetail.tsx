@@ -63,7 +63,10 @@ export const TriggerDetail = ({ registry, trigger }: TriggerDetailProps) => {
   const acts = trigger.type === 'ticket_changed' || trigger.type === 'document_changed'
 
   return (
-    <div className="grid max-w-3xl gap-5">
+    // `grid-cols-1` is a `minmax(0, 1fr)` column: an auto column grows to the
+    // widest unbroken value (a webhook address), which pushed the page past a
+    // phone's edge.
+    <div className="grid max-w-3xl grid-cols-1 gap-5">
       {trigger.description ? (
         <p className="text-sm leading-6 text-[color:var(--tx2)]">{trigger.description}</p>
       ) : null}
@@ -106,7 +109,7 @@ export const TriggerDetail = ({ registry, trigger }: TriggerDetailProps) => {
             Another service starts this trigger by sending a POST request to this address, with the
             key as a bearer token.
           </p>
-          <div className="mt-3 grid gap-3 rounded-xl border border-[color:var(--sep)] bg-[color:var(--panel)] p-3">
+          <div className="mt-3 grid grid-cols-1 gap-3 rounded-xl border border-[color:var(--sep)] bg-[color:var(--panel)] p-3">
             <CopyField label="Endpoint" value={`${webhookBaseUrl}/api/triggers/webhook`} />
             {trigger.webhookApiKey ? (
               <CopyField label="API key" value={trigger.webhookApiKey} />
