@@ -18,6 +18,10 @@ Android APKs are built with local Gradle signing on a developer machine or in
 GitHub Actions, never Expo Cloud. Follow [Android signing](docs/standards/build-and-release.md#android-signing);
 iOS distribution is pending the approved Apple account.
 
+The hosted admin's Sentry destination is supplied at image build time from the
+`NESSIE_SENTRY_DSN` Actions secret. Follow [build and release](docs/standards/build-and-release.md#hosted-admin-diagnostics)
+before changing that path.
+
 For real-provider testing before deployment, follow
 [local CTO verification](docs/testing/local-cto.md).
 

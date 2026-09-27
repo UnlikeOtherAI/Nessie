@@ -5,10 +5,12 @@
   },
   "build": {
     "development": {
+      "environment": "development",
       "developmentClient": true,
       "distribution": "internal"
     },
     "device": {
+      "environment": "preview",
       "developmentClient": false,
       "distribution": "internal",
       "env": {
@@ -20,6 +22,7 @@
       "extends": "device"
     },
     "production": {
+      "environment": "production",
       "autoIncrement": false,
       "env": {
         "EXPO_PUBLIC_RELEASE_CHANNEL": "store"
