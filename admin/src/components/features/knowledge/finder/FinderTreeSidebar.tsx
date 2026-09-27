@@ -145,13 +145,13 @@ export const FinderTreeSidebar = ({
         {() => root ? (
           <>
             <div className="space-y-0.5">
-              {rootRow({ id: 'virtual:latest', kind: 'latest' }, 'Latest', treeIcon(History))}
+              {rootRow({ id: 'virtual:latest', kind: 'latest' }, t('latest'), treeIcon(History))}
               {rootRow(
                 { count: root.sharedWithMeCount, id: 'virtual:shared', kind: 'shared-with-me' },
-                'Shared with me',
+                t('sharedWithMe'),
                 treeIcon(Share2),
               )}
-              {personal ? spaceRow(personal, 'My Documents', treeIcon(House)) : null}
+              {personal ? spaceRow(personal, t('myDocuments'), treeIcon(House)) : null}
             </div>
             <div className="mt-2.5">
               <SidebarTreeSectionHeader
@@ -170,7 +170,7 @@ export const FinderTreeSidebar = ({
               </SidebarTreeChildren>
             </div>
             <div className="mt-3">
-              {rootRow({ id: 'virtual:agents', kind: 'agents' }, 'Agents', treeIcon(Bot), (
+              {rootRow({ id: 'virtual:agents', kind: 'agents' }, t('agents'), treeIcon(Bot), (
                 <SidebarTreeLeading>
                   <SidebarTreeChevron expanded={agentsExpanded} />
                   {treeIcon(Bot)}
