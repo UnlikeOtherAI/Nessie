@@ -46,14 +46,17 @@ export const LocalAddToTeamDialog = ({
   }, [open])
 
   const candidates = people.items.filter((person) => !person.teams.some((joined) => joined.id === team.id))
+  // The choice is only ever somebody still offered: when somebody joins the
+  // team meanwhile (a 409 reads the lists again), they leave the list and the
+  // choice with them, rather than staying selected behind an Add that can't.
+  const chosen = candidates.find((candidate) => candidate.userId === userId)
 
   const add = async () => {
-    const person = candidates.find((candidate) => candidate.userId === userId)
-    if (!person) return
+    if (!chosen) return
     setError(null)
     try {
-      await addMember.mutateAsync({ userId })
-      pushToast(memberAddedToast(person.displayName, team.name))
+      await addMember.mutateAsync({ userId: chosen.userId })
+      pushToast(memberAddedToast(chosen.displayName, team.name))
       onClose()
     } catch (caught) {
       // Somebody already in the team is the server's own sentence (a 409 that
@@ -80,7 +83,7 @@ export const LocalAddToTeamDialog = ({
         >
           {() => (
             <FormField label="Person">
-              <Select onChange={(event) => setUserId(event.target.value)} value={userId}>
+              <Select onChange={(event) => setUserId(event.target.value)} value={chosen ? userId : ''}>
                 <option value="">Choose somebody…</option>
                 {candidates.map((person) => (
                   <option key={person.userId} value={person.userId}>
@@ -103,7 +106,7 @@ export const LocalAddToTeamDialog = ({
           </button>
           <button
             className="admin-button admin-button-primary"
-            disabled={!userId || addMember.isPending}
+            disabled={!chosen || addMember.isPending}
             onClick={() => void add()}
             type="button"
           >
