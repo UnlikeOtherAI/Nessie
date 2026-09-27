@@ -45,12 +45,14 @@ export const LocalizationProvider = ({ children }: PropsWithChildren) => {
     if (readPendingLanguage()) return
     if (pendingLanguage.current && savedLanguage !== pendingLanguage.current) return
     if (pendingLanguage.current === savedLanguage) pendingLanguage.current = null
-    const accountLanguage = isLanguage(savedLanguage) ? savedLanguage : DEFAULT_LANGUAGE
+    // An account without a preference keeps the browser/GeoIP suggestion shown
+    // on sign-in. Only an explicit choice is written to the account.
+    const accountLanguage = isLanguage(savedLanguage) ? savedLanguage : language
     if (activeI18n.language !== accountLanguage) {
       void activeI18n.changeLanguage(accountLanguage)
       storeLanguage(accountLanguage)
     }
-  }, [activeI18n, me, savedLanguage])
+  }, [activeI18n, language, me, savedLanguage])
 
   useEffect(() => {
     if (!me) {
