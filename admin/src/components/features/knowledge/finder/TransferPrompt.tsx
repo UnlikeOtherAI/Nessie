@@ -1,6 +1,5 @@
+import { KNOWLEDGE_ICONS, KnowledgeGlyph } from '../knowledge-icons'
 import type { ReactNode, RefObject } from 'react'
-import { faCircleInfo, faCopy, faRightLeft } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { ContextMenu, type ContextMenuItem } from '../../../overlays/ContextMenu'
 import type { ContextMenuAnchor } from '../../../overlays/useContextMenu'
 import {
@@ -90,14 +89,14 @@ export const transferPromptItems = (
     {
       disabled: !props.canMove,
       disabledReason: props.moveDisabledReason,
-      icon: faRightLeft,
+      outlineIcon: KNOWLEDGE_ICONS.arrowLeftRight,
       id: 'transfer-move',
       kind: 'item',
       label: 'Move here',
       onSelect: () => props.onChoose('move'),
     },
     {
-      icon: faCopy,
+      outlineIcon: KNOWLEDGE_ICONS.copy,
       id: 'transfer-copy',
       kind: 'item',
       label: 'Copy here',
@@ -161,9 +160,9 @@ export const TransferConsequenceLines = ({
         text-[color:var(--tx2)]"
       data-transfer-consequences
     >
-      <FontAwesomeIcon
+      <KnowledgeGlyph
         className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[color:var(--tx3)]"
-        icon={faCircleInfo}
+        icon={KNOWLEDGE_ICONS.circleInfo}
       />
       <span className="min-w-0">
         <span className="block">{transferAudienceLine(destination, count)}</span>

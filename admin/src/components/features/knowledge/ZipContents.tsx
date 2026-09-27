@@ -1,11 +1,10 @@
 import { Fragment, useState } from 'react'
-import { faFolder } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { KNOWLEDGE_ICONS, KnowledgeGlyph } from './knowledge-icons'
 import { useZipEntries, useZipEntryText } from '../../../facades/knowledge/file-hooks'
 import { SectionLabel } from '../../primitives/SectionLabel'
 import { QueryState } from '../../shared/QueryState'
 import { Row, RowList } from '../../shared/RowList'
-import { iconForFilename } from '../../shared/file-icons'
+import { knowledgeIconForFilename } from './knowledge-icons'
 
 const formatBytes = (n: number): string => {
   if (n < 1024) return `${n} B`
@@ -68,10 +67,10 @@ export const ZipContents = ({ pageId, versionId }: ZipContentsProps) => {
                         <Row
                           depth={depthOf(entry.name)}
                           leading={
-                            <FontAwesomeIcon
+                            <KnowledgeGlyph
                               className="h-3.5 w-3.5 text-[color:var(--tx3)]"
                               fixedWidth
-                              icon={entry.isDirectory ? faFolder : iconForFilename(entry.name)}
+                              icon={entry.isDirectory ? KNOWLEDGE_ICONS.folder : knowledgeIconForFilename(entry.name)}
                             />
                           }
                           onClick={entry.isText ? () => setOpenPath(isOpen ? null : entry.name) : undefined}

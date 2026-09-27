@@ -1,9 +1,5 @@
-import {
-  faMagnifyingGlassMinus,
-  faSpinner,
-  faTriangleExclamation,
-  type IconDefinition,
-} from '@fortawesome/free-solid-svg-icons'
+import type { LucideIcon } from 'lucide-react'
+import { KNOWLEDGE_ICONS } from '../knowledge-icons'
 import {
   KNOWLEDGE_EXTRACT_MAX_ATTACHMENT_BYTES,
   type KnowledgeIndexingState,
@@ -38,8 +34,8 @@ type NotIndexedReason = Extract<KnowledgeIndexingState, { state: 'not_indexed' }
 
 export type IndexingCopy = {
   glyph: IndexingGlyphKind
-  /** The FontAwesome glyph, or null where the row says nothing. */
-  icon: IconDefinition | null
+  /** The outline glyph, or null where the row says nothing. */
+  icon: LucideIcon | null
   /** The CSS custom property *name* the glyph is painted with. */
   tone: string
   /** Spins: only ever true while the pipeline is actually working. */
@@ -71,7 +67,7 @@ const quiet = (sentence: string): IndexingCopy => ({
 
 const notIndexed = (sentence: string): IndexingCopy => ({
   glyph: 'not-indexed',
-  icon: faMagnifyingGlassMinus,
+  icon: KNOWLEDGE_ICONS.search,
   pending: false,
   retry: false,
   sentence,
@@ -81,7 +77,7 @@ const notIndexed = (sentence: string): IndexingCopy => ({
 
 const working = (sentence: string): IndexingCopy => ({
   glyph: 'pending',
-  icon: faSpinner,
+  icon: KNOWLEDGE_ICONS.loader,
   pending: true,
   retry: false,
   sentence,
@@ -91,7 +87,7 @@ const working = (sentence: string): IndexingCopy => ({
 
 const failed = (): IndexingCopy => ({
   glyph: 'failed',
-  icon: faTriangleExclamation,
+  icon: KNOWLEDGE_ICONS.circleAlert,
   pending: false,
   retry: true,
   sentence: 'Indexing failed',

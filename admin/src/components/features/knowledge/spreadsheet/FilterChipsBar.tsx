@@ -1,5 +1,4 @@
-import { faRotate, faXmark } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { KNOWLEDGE_ICONS, KnowledgeGlyph } from '../knowledge-icons'
 import { columnIndexToLabel, formatA1Range } from '@nessie/schemas'
 import type {
   SpreadsheetFilterCriterion,
@@ -97,7 +96,7 @@ export const FilterChipsBar = ({
             onClick={() => onClearColumn(column)}
             type="button"
           >
-            <FontAwesomeIcon icon={faXmark} />
+            <KnowledgeGlyph icon={KNOWLEDGE_ICONS.x} />
           </button>
         </span>
       ))}
@@ -110,7 +109,7 @@ export const FilterChipsBar = ({
           title="Re-evaluate the criteria against the current values"
           type="button"
         >
-          <FontAwesomeIcon icon={faRotate} />
+          <KnowledgeGlyph icon={KNOWLEDGE_ICONS.refresh} />
           Re-apply
         </button>
         <button

@@ -1,11 +1,5 @@
 import { useRef, useState } from 'react'
-import {
-  faBoxArchive,
-  faClockRotateLeft,
-  faEllipsis,
-  faPen,
-  faPaperclip,
-} from '@fortawesome/free-solid-svg-icons'
+import { KNOWLEDGE_ICONS } from './knowledge-icons'
 import { toFormErrors } from '../../../facades/forms/form-errors'
 import type { KnowledgePageRecord } from '../../../facades/knowledge/hooks'
 import { Pill } from '../../primitives/Pill'
@@ -69,7 +63,7 @@ export const PagePreview = ({
   const detailActions: PageHeaderAction[] = [
     ...(canWrite
       ? [{
-          icon: faPen,
+          outlineIcon: KNOWLEDGE_ICONS.pencil,
           id: 'edit',
           label: 'Edit',
           onSelect: onEdit,
@@ -80,7 +74,7 @@ export const PagePreview = ({
       : []),
     ...(canWrite
       ? [{
-          icon: faPaperclip,
+          outlineIcon: KNOWLEDGE_ICONS.paperclip,
           id: 'add-attachment',
           label: 'Add attachment',
           onSelect: () => attachmentPickerRef.current?.click(),
@@ -89,7 +83,7 @@ export const PagePreview = ({
       : []),
     {
       compact: true,
-      icon: faClockRotateLeft,
+      outlineIcon: KNOWLEDGE_ICONS.history,
       id: 'history',
       label: 'History',
       onSelect: onOpenHistory,
@@ -99,11 +93,11 @@ export const PagePreview = ({
     ...(canWrite
       ? [{
           compact: true,
-          icon: faEllipsis,
+          outlineIcon: KNOWLEDGE_ICONS.ellipsis,
           id: 'document-actions',
           items: [{
             disabled: archivePending,
-            icon: faBoxArchive,
+            outlineIcon: KNOWLEDGE_ICONS.archive,
             id: 'archive-page',
             label: 'Archive document',
             onSelect: () => {

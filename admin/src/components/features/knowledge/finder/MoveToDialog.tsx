@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { faChevronDown, faChevronRight, faFolder } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { KNOWLEDGE_ICONS, KnowledgeGlyph } from '../knowledge-icons'
 import type { KnowledgeRoot } from '@nessie/schemas'
 import { useKnowledgePages, type KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
 import { useMovePages, useTransferPages } from '../../../../facades/knowledge/finder-hooks'
@@ -187,9 +186,9 @@ export const MoveToDialog = ({
             onClick={() => setExpanded(isOpen ? null : space.spaceId)}
             type="button"
           >
-            <FontAwesomeIcon
+            <KnowledgeGlyph
               className="h-3 w-3"
-              icon={isOpen ? faChevronDown : faChevronRight}
+              icon={isOpen ? KNOWLEDGE_ICONS.chevronDown : KNOWLEDGE_ICONS.chevronRight}
             />
           </button>
           <button
@@ -205,9 +204,9 @@ export const MoveToDialog = ({
             title={current ? undefined : `Move into ${space.name}`}
             type="button"
           >
-            <FontAwesomeIcon
+            <KnowledgeGlyph
               className="h-3.5 w-3.5 shrink-0"
-              icon={faFolder}
+              icon={KNOWLEDGE_ICONS.folder}
               style={{ color: 'var(--accent)' }}
             />
             <span className={picked
@@ -245,11 +244,11 @@ export const MoveToDialog = ({
                     title={row.disabled}
                     type="button"
                   >
-                    <FontAwesomeIcon
+                    <KnowledgeGlyph
                       className={off
                         ? 'h-3.5 w-3.5 shrink-0 opacity-40'
                         : 'h-3.5 w-3.5 shrink-0'}
-                      icon={faFolder}
+                      icon={KNOWLEDGE_ICONS.folder}
                       style={{ color: 'var(--tx3)' }}
                     />
                     <span className={off

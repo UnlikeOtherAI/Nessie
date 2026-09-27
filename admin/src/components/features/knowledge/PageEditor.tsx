@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react'
-import { faXmark } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { KNOWLEDGE_ICONS, KnowledgeGlyph } from './knowledge-icons'
 import type {
   KnowledgePageRecord,
   SavePageInput,
@@ -316,7 +315,7 @@ export const PageEditor = ({
                       onClick={() => removeLabel(index)}
                       type="button"
                     >
-                      <FontAwesomeIcon icon={faXmark} />
+                      <KnowledgeGlyph icon={KNOWLEDGE_ICONS.x} />
                     </button>
                   </Pill>
                 ))}

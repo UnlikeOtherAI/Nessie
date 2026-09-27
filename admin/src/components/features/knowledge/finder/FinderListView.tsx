@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react'
-import { faChevronRight } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { KNOWLEDGE_ICONS, KnowledgeGlyph } from '../knowledge-icons'
 import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
 import { formatBytes } from '../../../../lib/upload-xhr'
 import { EmptyState } from '../../../shared/EmptyState'
 import { RowList } from '../../../shared/RowList'
-import { familyLabel, familyTone, iconForFamily } from '../../../shared/file-icons'
+import { familyLabel } from '../../../shared/file-icons'
+import { knowledgeIconForFamily } from '../knowledge-icons'
 import { useFolderDocumentReviews } from '../../../../facades/knowledge/document-trigger-hooks'
 import { finderRowBadges } from './DocumentReviewBadge'
 import { FinderRow } from './FinderRow'
@@ -91,7 +91,7 @@ const Breadcrumb = ({
     {crumbs.map((crumb, index) => (
       <span className="flex min-w-0 items-center gap-1" key={crumb.id ?? 'root'}>
         {index > 0 ? (
-          <FontAwesomeIcon className="h-2.5 w-2.5 text-[color:var(--tx3)]" icon={faChevronRight} />
+          <KnowledgeGlyph className="h-2.5 w-2.5 text-[color:var(--tx3)]" icon={KNOWLEDGE_ICONS.chevronRight} />
         ) : null}
         <button
           className="max-w-52 truncate rounded px-1.5 py-1 text-[color:var(--tx2)] hover:bg-[color:var(--overlay)] hover:text-[color:var(--tx)]"
@@ -235,8 +235,8 @@ export const FinderListView = ({
                   ariaLabel={folder ? `Open folder ${page.title}` : undefined}
                   chevron={folder}
                   columnActive={columnActive}
-                  icon={iconForFamily(family)}
-                  iconTone={familyTone[family]}
+                  icon={knowledgeIconForFamily(family)}
+                  iconTone="--tx3"
                   id={page.id}
                   indexing={page.indexing}
                   indexingFamilyLabel={familyLabel[family]}

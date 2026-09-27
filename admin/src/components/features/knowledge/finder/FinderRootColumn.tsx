@@ -1,12 +1,5 @@
 import { Fragment } from 'react'
-import {
-  faBook,
-  faClockRotateLeft,
-  faHouse,
-  faLayerGroup,
-  faRobot,
-  faShareNodes,
-} from '@fortawesome/free-solid-svg-icons'
+import { KNOWLEDGE_ICONS } from '../knowledge-icons'
 import type { KnowledgeRoot, KnowledgeRootSpace } from '@nessie/schemas'
 import { useAuthSession } from '../../../../providers/AuthSessionProvider'
 import { useProductSurfaces } from '../../../../facades/integrations/useProductSurfaces'
@@ -197,8 +190,8 @@ export const FinderRootColumn = ({
         return (
           <FinderRow
             {...shared}
-            icon={faRobot}
-            iconTone="--accent"
+            icon={KNOWLEDGE_ICONS.bot}
+            iconTone="--tx3"
             key={row.id}
             kind="virtual"
             title="Agents"
@@ -209,8 +202,8 @@ export const FinderRootColumn = ({
           <FinderRow
             {...shared}
             ariaLabel="Latest documents"
-            icon={faClockRotateLeft}
-            iconTone="--accent"
+            icon={KNOWLEDGE_ICONS.history}
+            iconTone="--tx3"
             key={row.id}
             kind="virtual"
             title="Latest"
@@ -220,8 +213,8 @@ export const FinderRootColumn = ({
         return (
           <FinderRow
             {...shared}
-            icon={faShareNodes}
-            iconTone="--accent"
+            icon={KNOWLEDGE_ICONS.share}
+            iconTone="--tx3"
             key={row.id}
             kind="virtual"
             title="Shared with me"
@@ -236,8 +229,8 @@ export const FinderRootColumn = ({
           return (
             <FinderRow
               {...shared}
-              icon={faHouse}
-              iconTone="--accent"
+              icon={KNOWLEDGE_ICONS.home}
+              iconTone="--tx3"
               key={row.id}
               kind="space"
               title="My Documents"
@@ -276,8 +269,8 @@ export const FinderRootColumn = ({
         return (
           <FinderRow
             {...shared}
-            icon={faLayerGroup}
-            iconTone="--accent"
+            icon={KNOWLEDGE_ICONS.layers}
+            iconTone="--tx3"
             key={row.id}
             kind="space"
             locked={space.writeRestricted}
@@ -290,7 +283,7 @@ export const FinderRootColumn = ({
         return (
           <FinderRow
             {...shared}
-            icon={row.glyph ? undefined : faBook}
+            icon={row.glyph ? undefined : KNOWLEDGE_ICONS.book}
             iconTone="--tx2"
             key={row.id}
             kind="link"

@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { Bot, Folder, History, House, Layers3, Share2, type LucideIcon } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 import type { KnowledgeRoot } from '@nessie/schemas'
 import type { KnowledgeRootSpace } from '@nessie/schemas'
 import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
@@ -8,6 +8,7 @@ import { useAuthSession } from '../../../../providers/AuthSessionProvider'
 import { QueryState } from '../../../shared/QueryState'
 import { ProjectAvatar } from '../../../primitives/ProjectAvatar'
 import { FinderRow } from './FinderRow'
+import { KNOWLEDGE_ICONS } from '../knowledge-icons'
 import { FinderTreeView } from './FinderTreeView'
 import { agentDocumentsSpaceDisplayName } from './agent-space-name'
 import { AgentAvatar } from '../../../shared/AgentAvatar'
@@ -143,13 +144,13 @@ export const FinderTreeSidebar = ({
         {() => root ? (
           <>
             <div className="space-y-0.5">
-              {rootRow({ id: 'virtual:latest', kind: 'latest' }, 'Latest', treeIcon(History))}
+              {rootRow({ id: 'virtual:latest', kind: 'latest' }, 'Latest', treeIcon(KNOWLEDGE_ICONS.history))}
               {rootRow(
                 { count: root.sharedWithMeCount, id: 'virtual:shared', kind: 'shared-with-me' },
                 'Shared with me',
-                treeIcon(Share2),
+                treeIcon(KNOWLEDGE_ICONS.share),
               )}
-              {personal ? spaceRow(personal, 'My Documents', treeIcon(House)) : null}
+              {personal ? spaceRow(personal, 'My Documents', treeIcon(KNOWLEDGE_ICONS.home)) : null}
             </div>
             <div className="mt-2.5">
               <SidebarTreeSectionHeader
@@ -163,15 +164,15 @@ export const FinderTreeSidebar = ({
                 {projects.map(({ space }) => spaceRow(
                   { id: space.spaceId, kind: 'space', role: 'project', space },
                   space.projectName ?? space.name,
-                  treeIcon(Folder),
+                  treeIcon(KNOWLEDGE_ICONS.folder),
                 ))}
               </SidebarTreeChildren>
             </div>
             <div className="mt-3">
-              {rootRow({ id: 'virtual:agents', kind: 'agents' }, 'Agents', treeIcon(Bot), (
+              {rootRow({ id: 'virtual:agents', kind: 'agents' }, 'Agents', treeIcon(KNOWLEDGE_ICONS.bot), (
                 <SidebarTreeLeading>
                   <SidebarTreeChevron expanded={agentsExpanded} />
-                  {treeIcon(Bot)}
+                  {treeIcon(KNOWLEDGE_ICONS.bot)}
                 </SidebarTreeLeading>
               ))}
               {agentsExpanded ? (
@@ -245,7 +246,7 @@ export const FinderTreeSidebar = ({
                 {spaces.map((space) => spaceRow(
                   { id: space.spaceId, kind: 'space', role: 'shared', space },
                   space.name,
-                  treeIcon(Layers3),
+                  treeIcon(KNOWLEDGE_ICONS.layers),
                 ))}
               </SidebarTreeChildren>
             </div>

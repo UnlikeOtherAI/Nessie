@@ -1,5 +1,4 @@
-import { faDatabase } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { KNOWLEDGE_ICONS, KnowledgeGlyph } from './knowledge-icons'
 import { useStorageUsage } from '../../../facades/knowledge/file-hooks'
 import { formatBytes } from '../../../lib/upload-xhr'
 
@@ -19,7 +18,7 @@ export const StorageUsageMeter = () => {
       className="flex items-center gap-2 text-[11px] text-[color:var(--tx3)]"
       title="Organisation storage used"
     >
-      <FontAwesomeIcon className="h-3 w-3" icon={faDatabase} />
+      <KnowledgeGlyph className="h-3 w-3" icon={KNOWLEDGE_ICONS.database} />
       <span className={near ? 'text-[color:var(--danger-text)]' : undefined}>
         {formatBytes(used)}
         {limit != null ? ` / ${formatBytes(limit)}` : ''}
