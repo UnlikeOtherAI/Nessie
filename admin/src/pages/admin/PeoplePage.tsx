@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { MembersRosterPanel } from '../../components/features/settings/MembersRosterPanel'
 import { AdminScopeNotice } from '../../components/features/settings/AdminScopeNotice'
@@ -32,6 +33,7 @@ const SCOPE_OWNED_PARAMS = ['tab', 'cursor', 'direction', 'page', 'automaticMemb
  * unbound install's is its own rows (`LocalPeopleRoster`).
  */
 export const PeoplePage = () => {
+  const { t } = useTranslation('operations')
   const { me } = useAuthSession()
   const isOwner = useIsOwner()
   const organization = useCurrentOrganization()
@@ -53,7 +55,7 @@ export const PeoplePage = () => {
     [administration, bound, isOrganizationAdmin, isOwner, settled, teams.data],
   )
   const { resolution, strip } = useAdminScope({
-    ariaLabel: 'Whose people',
+    ariaLabel: t('adminPages.whosePeople'),
     clears: SCOPE_OWNED_PARAMS,
     failed: teams.isError || organization.isError,
     options,
@@ -62,7 +64,7 @@ export const PeoplePage = () => {
     // names it.
     preferredTeamId: me?.context.teamId ?? null,
   })
-  const host: SettingsTabHostProps = { eyebrow: 'Organisation', tabs: strip, title: 'People' }
+  const host: SettingsTabHostProps = { eyebrow: t('adminPages.organisation'), tabs: strip, title: t('adminPages.people') }
 
   if (!me) return null
 
@@ -70,9 +72,9 @@ export const PeoplePage = () => {
     return (
       <AdminScopeNotice
         host={host}
-        refusal="You are not in a team yet, so there is no roster to show."
+        refusal={t('adminPages.peopleRefusal')}
         resolution={resolution}
-        title="People"
+        title={t('adminPages.people')}
       />
     )
   }

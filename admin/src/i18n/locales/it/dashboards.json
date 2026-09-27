@@ -124,5 +124,82 @@
   "unavailableDashboard": "Dashboard non disponibile: potresti non avere più accesso.",
   "openWorkspace": "Apri {{title}} nell’area di lavoro",
   "unavailableWidget": "Widget della dashboard non disponibile: potresti non avere più accesso.",
-  "openDashboard": "Apri dashboard →"
+  "openDashboard": "Apri dashboard →",
+  "overview": {
+    "organisation": "Organizzazione",
+    "title": "Panoramica",
+    "subtitle": "Solo ciò che richiede una decisione. Ogni riga apre la pagina in cui intervenire.",
+    "needsDecision": "Richiede una decisione",
+    "open": "Apri",
+    "teamPlaceholder": "Un team",
+    "checkingAccess": "Verifica dell’accesso all’organizzazione…",
+    "accessDenied": "Solo i proprietari e gli amministratori dell’organizzazione vedono le decisioni da prendere.",
+    "loadFailed": "Impossibile caricare le decisioni da prendere.",
+    "loading": "Verifica delle decisioni da prendere…",
+    "emptyTitle": "Nessuna decisione da prendere",
+    "emptyDetail": "Quando servirà intervenire — un invito senza risposta, una pianificazione interrotta o un modello disattivato ancora in uso — apparirà qui.",
+    "invitations": {
+      "title_one": "{{countLabel}} invito non è stato accettato",
+      "title_other": "{{countLabel}} inviti non sono stati accettati",
+      "capped": "Più di {{countLabel}} inviti non sono stati accettati",
+      "approvalWaiting": "In attesa di approvazione presso il provider di accesso: {{countLabel}}.",
+      "manage": "Invia di nuovo o annulla gli inviti nella sezione Persone.",
+      "title_few": "{{countLabel}} inviti non sono stati accettati"
+    },
+    "schedules": {
+      "title_one": "{{countLabel}} pianificazione ha smesso di funzionare",
+      "title_other": "{{countLabel}} pianificazioni hanno smesso di funzionare",
+      "runAgain_one": "Apri la pianificazione per capire il motivo e avviala di nuovo.",
+      "runAgain_other": "Apri le pianificazioni per capire il motivo e avviale di nuovo.",
+      "signIn_one": "Per {{countLabel}} pianificazione serve un nuovo accesso.",
+      "signIn_other": "Per {{countLabel}} pianificazioni serve un nuovo accesso.",
+      "title_few": "{{countLabel}} pianificazioni si sono interrotte",
+      "runAgain_few": "Apri le pianificazioni per capire il motivo, poi eseguirle di nuovo.",
+      "signIn_few": "Per {{countLabel}} pianificazioni è necessario accedere di nuovo."
+    },
+    "computer": {
+      "title_one": "{{triggerName}}: {{countLabel}} ticket è in attesa di un computer",
+      "title_other": "{{triggerName}}: {{countLabel}} ticket sono in attesa di un computer",
+      "detail": "I computer utilizzabili dal suo agente sono offline. Riattivane uno o modifica la selezione.",
+      "title_few": "{{triggerName}}: {{countLabel}} ticket attendono un computer"
+    },
+    "mailboxes": {
+      "title_one": "{{teamName}}: {{countLabel}} casella condivisa richiede un nuovo accesso",
+      "title_other": "{{teamName}}: {{countLabel}} caselle condivise richiedono un nuovo accesso",
+      "detail": "Gli agenti non possono leggerle o inviare messaggi finché qualcuno non accede di nuovo.",
+      "title_few": "{{teamName}}: {{countLabel}} caselle condivise richiedono un nuovo accesso"
+    },
+    "cloudBrowser": {
+      "title": "L’account del browser cloud aziendale richiede attenzione",
+      "detail": "Gli agenti non possono navigare con l’account aziendale finché non torna a funzionare."
+    },
+    "automaticAccess": {
+      "title_one": "{{countLabel}} regola di accesso automatico al team richiede una nuova autorizzazione",
+      "title_other": "{{countLabel}} regole di accesso automatico al team richiedono una nuova autorizzazione",
+      "detail": "Le nuove persone con un indirizzo verificato non vengono aggiunte al team finché non viene riautorizzata.",
+      "title_few": "{{countLabel}} regole di accesso automatico al team richiedono una nuova autorizzazione"
+    },
+    "models": {
+      "title_one": "{{countLabel}} agente usa ancora {{modelCountLabel}} modello disattivato",
+      "title_other": "{{countLabel}} agenti usano ancora {{modelCountLabel}} modelli disattivati",
+      "teamTitle_one": "{{teamName}}: {{countLabel}} agente usa ancora {{modelCountLabel}} modello disattivato",
+      "teamTitle_other": "{{teamName}}: {{countLabel}} agenti usano ancora {{modelCountLabel}} modelli disattivati",
+      "detail": "Continuano a funzionare finché qualcuno non li sposta su un altro modello.",
+      "title_few": "{{countLabel}} agenti usano ancora {{modelCountLabel}} modelli disattivati",
+      "teamTitle_few": "{{teamName}}: {{countLabel}} agenti usano ancora {{modelCountLabel}} modelli disattivati"
+    },
+    "unchecked": {
+      "automaticAccess": "Il provider di accesso non è raggiungibile. Impossibile verificare l’accesso automatico ai team. Riprova tra poco.",
+      "invitations": "Il provider di accesso non è raggiungibile. Impossibile verificare gli inviti. Riprova tra poco.",
+      "multiple": "Il provider di accesso non è raggiungibile. Impossibile verificare gli inviti e l’accesso automatico ai team. Riprova tra poco."
+    },
+    "credits": {
+      "zero": "I crediti sono esauriti",
+      "debt": "Il saldo dei crediti è negativo",
+      "topUp": "La ricarica automatica richiede attenzione",
+      "zeroDetail": "Il saldo per questo periodo è esaurito.",
+      "debtDetail": "Il tuo account ha un saldo a debito. Controlla la fatturazione per ripristinare il servizio.",
+      "topUpDetail": "La ricarica automatica richiede il tuo intervento prima di poter procedere."
+    }
+  }
 }

@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 
 import { AdminScopeNotice } from '../../components/features/settings/AdminScopeNotice'
 import { useAdminScope } from '../../components/features/settings/useAdminScope'
@@ -17,6 +18,7 @@ import { keyScopeOptions } from './scope-entitlements'
  * them are on their own Saved keys page.
  */
 export const KeysPage = () => {
+  const { t } = useTranslation('operations')
   const isOwner = useIsOwner()
   const isOrganizationAdmin = useIsOrganizationAdmin()
   const teams = useTeams()
@@ -25,11 +27,11 @@ export const KeysPage = () => {
     [isOrganizationAdmin, isOwner, teams.data],
   )
   const { resolution, strip } = useAdminScope({
-    ariaLabel: 'Whose keys',
+    ariaLabel: t('adminPages.whoseKeys'),
     failed: teams.isError,
     options,
   })
-  const host: SettingsTabHostProps = { eyebrow: 'Organisation', tabs: strip, title: 'Keys' }
+  const host: SettingsTabHostProps = { eyebrow: t('adminPages.organisation'), tabs: strip, title: t('adminPages.keys') }
 
   if (resolution.status !== 'ready') {
     return (
@@ -38,16 +40,15 @@ export const KeysPage = () => {
         refusal={(
           <div className="grid justify-items-start gap-3">
             <p>
-              Only the organisation owner manages the organisation’s and teams’ keys. The keys
-              that reach you, and your own, are on your Saved keys page.
+              {t('adminPages.keysRefusal')}
             </p>
             <Link className="admin-button admin-button-secondary admin-button-compact" to="/settings/keys">
-              Open Saved keys
+              {t('adminPages.openSavedKeys')}
             </Link>
           </div>
         )}
         resolution={resolution}
-        title="Keys"
+        title={t('adminPages.keys')}
       />
     )
   }

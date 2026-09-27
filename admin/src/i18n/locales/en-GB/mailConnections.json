@@ -121,7 +121,16 @@
     "loading": "Loading mailboxes…",
     "noConnected": "No mailbox connected",
     "testError": "Could not test the mailbox.",
-    "disconnectError": "Could not disconnect."
+    "disconnectError": "Could not disconnect.",
+    "teamScopedEmpty": "No shared mailboxes are connected for this team yet.",
+    "reconnectReason": "Sign in again to reconnect this mailbox.",
+    "testPassed": "The mailbox connection works.",
+    "testFailure": {
+      "CREDENTIAL_REJECTED": "The email address or password was not accepted.",
+      "INVALID_CERTIFICATE": "We cannot connect securely to this mail server.",
+      "SERVER_UNAVAILABLE": "The mail server is temporarily unavailable.",
+      "TEST_FAILED": "The mailbox connection test could not be completed."
+    }
   },
   "mail": {
     "back": "Back to mail",

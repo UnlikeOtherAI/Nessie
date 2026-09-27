@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { TeamAvatar } from '../../components/primitives/TeamAvatar'
 import { QueryState } from '../../components/shared/QueryState'
 import { Row, RowList } from '../../components/shared/RowList'
@@ -6,9 +7,6 @@ import { useIsOwner } from '../../facades/auth/hooks'
 import { useTeams } from '../../facades/projects/hooks'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 
-const memberCountLabel = (count: number | undefined): string | undefined =>
-  count === undefined ? undefined : `${count} ${count === 1 ? 'member' : 'members'}`
-
 /**
  * Admin › Teams: every team, each opening its own page — its name, address and
  * picture, where its calls are hosted, and what it sets over the organisation's
@@ -16,6 +14,7 @@ const memberCountLabel = (count: number | undefined): string | undefined =>
  * from a dropdown any more.
  */
 export const TeamsPage = () => {
+  const { t } = useTranslation('operations')
   const { me, token } = useAuthSession()
   const isOwner = useIsOwner()
   const canManage = isOwner || (me?.user.roleIds.includes('admin') ?? false)
@@ -23,25 +22,27 @@ export const TeamsPage = () => {
   const rows = teams.data ?? []
 
   return (
-    <SettingsPanel eyebrow="Organisation" title="Teams">
+    <SettingsPanel eyebrow={t('adminPages.organisation')} title={t('adminPages.teams')}>
       {canManage ? (
         <QueryState
-          emptyLabel="No teams yet."
-          errorLabel="Teams could not be loaded."
+          emptyLabel={t('adminPages.noTeams')}
+          errorLabel={t('adminPages.teamsLoadFailed')}
           isEmpty={rows.length === 0}
-          loadingLabel="Loading teams…"
+          loadingLabel={t('adminPages.teamsLoading')}
           query={teams}
         >
           {() => (
-            <RowList label="Teams">
+            <RowList label={t('adminPages.teams')}>
               {rows.map((team) => (
                 <Row
                   href={`/admin/teams/${encodeURIComponent(team.id)}`}
                   key={team.id}
                   leading={<TeamAvatar label={team.name} size={36} teamId={team.id} token={token} />}
-                  subtitle={memberCountLabel(team.memberCount)}
+                  subtitle={team.memberCount === undefined
+                    ? undefined
+                    : t('adminPages.memberCount', { count: team.memberCount })}
                   title={team.name}
-                  trailing={<span className="text-sm text-[color:var(--lnk)]">Open</span>}
+                  trailing={<span className="text-sm text-[color:var(--lnk)]">{t('adminPages.open')}</span>}
                 />
               ))}
             </RowList>
@@ -49,9 +50,10 @@ export const TeamsPage = () => {
         </QueryState>
       ) : (
         <p className="text-sm text-[color:var(--tx2)]">
-          Only organisation owners and admins manage teams.
+          {t('adminPages.teamsRefusal')}
         </p>
       )}
     </SettingsPanel>
   )
 }
+import { useTranslation } from 'react-i18next'

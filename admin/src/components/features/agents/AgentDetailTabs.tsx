@@ -44,14 +44,14 @@ type Tab =
 // it reads as the second tab, right beside the configuration it belongs to.
 const FIRST_DETAIL_TAB: Tab = 'to-dos'
 
-const DETAIL_TABS: ReadonlyArray<TabBarItem<Tab>> = [
-  { label: 'To-dos', value: FIRST_DETAIL_TAB },
-  { label: 'Activity', value: 'activity' },
-  { label: 'Sub-Agents', value: 'sub-agents' },
-  { label: 'Built-in tools', value: 'tools' },
-  { label: 'Messages', value: 'messages' },
-  { label: 'Documents', value: 'documents' },
-  { label: 'Email', value: 'email' },
+const DETAIL_TABS: ReadonlyArray<Tab> = [
+  FIRST_DETAIL_TAB,
+  'activity',
+  'sub-agents',
+  'tools',
+  'messages',
+  'documents',
+  'email',
 ]
 
 /**
@@ -137,7 +137,8 @@ export const AgentDetailTabs = ({ agent, editSlot, onSelectAgent }: AgentDetailT
   const assistantPanel = useDesignerAssistantPanel()
   const isSystemManaged = agent.systemManaged === true
   const tabs = useMemo(() => {
-    const all: ReadonlyArray<TabBarItem<Tab>> = (editSlot ? ['edit' as Tab, ...DETAIL_TAB_VALUES] : DETAIL_TAB_VALUES)
+    const values = editSlot ? ['edit' as Tab, ...DETAIL_TABS] : DETAIL_TABS
+    const all: ReadonlyArray<TabBarItem<Tab>> = values
       .map((value) => ({ label: t(`tabs.${value}`), value }))
     return isSystemManaged ? all.filter((item) => SYSTEM_AGENT_TABS.has(item.value)) : all
   }, [editSlot, isSystemManaged, t])

@@ -110,7 +110,11 @@ export const useTestMailboxConnection = () => {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (connectionId: string) =>
-      apiClient.post<{ ok: boolean; detail: string }>(
+      apiClient.post<{
+        ok: boolean
+        detail: string
+        failureCode?: 'CREDENTIAL_REJECTED' | 'INVALID_CERTIFICATE' | 'SERVER_UNAVAILABLE' | 'TEST_FAILED'
+      }>(
         `/api/mailbox-connections/${connectionId}/test`,
         {},
       ),

@@ -38,33 +38,6 @@ type MailboxConnectionsPanelProps = {
   teamId?: string
 }
 
-const SCOPE_COPY: Record<
-  MailboxConnectionScope,
-  { title: string; blurb: string; empty: string; disconnectBody: string }
-> = {
-  team: {
-    blurb:
-      'Connect a shared mailbox — support@, hello@, an alias a team already uses — and '
-      + 'choose which agents may work in it. They read and reply live; nothing is copied '
-      + 'into Nessie.',
-    disconnectBody:
-      'Agents will lose access to this mailbox immediately. Nothing in the mailbox itself '
-      + 'is touched.',
-    empty: 'No shared mailboxes are connected for any team yet.',
-    title: 'Shared mailboxes',
-  },
-  user: {
-    blurb:
-      'These generic mailboxes are accessed live over IMAP and SMTP. Nothing is copied '
-      + 'into Nessie, and only runs acting as you can reach a personal mailbox.',
-    disconnectBody:
-      'Your agents will lose access to this mailbox immediately. Nothing in the mailbox '
-      + 'itself is touched.',
-    empty: 'No live mailboxes are connected yet.',
-    title: 'Live mailboxes',
-  },
-}
-
 const STATUS_TONE = {
   active: 'success',
   disabled: 'muted',
@@ -91,8 +64,8 @@ const ConnectionRow = ({ connection }: { connection: MailboxConnectionRecord }) 
           <p className="text-sm text-[color:var(--tx2)]">
             {connection.address} · {t('panel.secureProtocol')}
           </p>
-          {connection.statusReason ? (
-            <p className="mt-1 text-sm text-[color:var(--danger)]">{connection.statusReason}</p>
+          {connection.status === 'needs_reauthorization' ? (
+            <p className="mt-1 text-sm text-[color:var(--danger)]">{t('panel.reconnectReason')}</p>
           ) : null}
           {result ? <p className="mt-1 text-sm text-[color:var(--tx2)]">{result}</p> : null}
         </div>
@@ -120,7 +93,9 @@ const ConnectionRow = ({ connection }: { connection: MailboxConnectionRecord }) 
             test.mutate(connection.id, {
               onError: (cause: unknown) =>
                 setError(formErrorMessage(cause, t('panel.testError'))),
-              onSuccess: (outcome) => setResult(outcome.detail),
+              onSuccess: (outcome) => setResult(outcome.ok
+                ? t('panel.testPassed')
+                : t(`panel.testFailure.${outcome.failureCode ?? 'TEST_FAILED'}`)),
             })
           }}
           type="button"
@@ -176,10 +151,10 @@ export const MailboxConnectionsPanel = ({
 }: MailboxConnectionsPanelProps) => {
   const { t } = useTranslation('mailConnections')
   const connections = useMailboxConnections()
-  const copy = SCOPE_COPY[scope]
+  const scopeKey = scope === 'team' ? 'team' : 'user'
   const rows = (connections.data?.connections ?? []).filter((row) =>
     row.scope === scope && (!teamId || row.teamId === teamId))
-  const empty = teamId ? 'No shared mailboxes are connected for this team yet.' : copy.empty
+  const empty = t(teamId ? 'panel.teamScopedEmpty' : scope === 'team' ? 'panel.teamEmpty' : 'panel.userEmpty')
 
   return (
     <section
@@ -203,7 +178,7 @@ export const MailboxConnectionsPanel = ({
         >
           {() =>
             rows.length === 0 ? (
-              <EmptyState title="No mailbox connected">{empty}</EmptyState>
+              <EmptyState title={t('panel.noConnected')}>{empty}</EmptyState>
             ) : (
               <div className="grid gap-4">
                 {rows.map((connection) => (
