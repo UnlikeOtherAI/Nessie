@@ -38,11 +38,13 @@ export const PA_PRESENCE_PRIVATE_READ_TOOL_IDS = new Set([
   'attachment_list',
   'attachment_read',
   'authored_message_search',
+  'history_lookup',
   'kb_comments_list',
   'kb_list',
   'kb_page_diff',
   'kb_page_read',
   'kb_search',
+  'message_history',
   'message_search',
   // A shared-channel PA presence can answer in the room, but it cannot use
   // owner-scoped communication mutations as side channels. The normal final

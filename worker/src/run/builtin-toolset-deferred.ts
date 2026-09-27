@@ -23,6 +23,8 @@ export const BUILTIN_HOT_TOOL_IDS = [
   'web_fetch',
   'team_search',
   'message_search',
+  'message_history',
+  'history_lookup',
   'people_search',
   'channel_find',
   'nessie_link',

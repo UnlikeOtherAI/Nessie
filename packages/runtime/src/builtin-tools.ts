@@ -1,4 +1,5 @@
 import { AGENT_ADMIN_TOOL_DEFINITIONS } from './builtin-agent-tools.js'
+import { HISTORY_TOOL_DEFINITIONS } from './builtin-history-tools.js'
 import {
   CONVERSATION_REFERENCE_TOOL_DEFINITION,
   NESSIE_LINK_TOOL_DEFINITION,
@@ -75,6 +76,7 @@ export {
 } from './builtin-tools-sandboxed.js'
 
 export { CONVERSATION_REFERENCE_TOOL_ID } from './builtin-navigation-tools.js'
+export { HISTORY_LOOKUP_TOOL_ID, MESSAGE_HISTORY_TOOL_ID } from './builtin-history-tools.js'
 
 // Fan-out to a sub-agent. Advertised to ordinary agent runs so the model can
 // push discovery legwork out of its own context; the worker dispatches it
@@ -383,6 +385,7 @@ export const BUILTIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     },
     safe: true,
   },
+  ...HISTORY_TOOL_DEFINITIONS,
   {
     id: 'message_edit',
     category: 'conversation',
