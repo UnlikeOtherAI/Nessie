@@ -19,6 +19,7 @@ import { useApiClient } from '../../providers/ApiClientProvider'
 import { gmailKeys } from '../gmail/keys'
 import type { GmailDraftActionStatus } from '../gmail/hooks'
 import { connectedMailKeys } from './keys'
+import i18n from '../../i18n/i18n'
 
 export type ConnectedMailPage<T> = {
   items: T[]
@@ -59,7 +60,7 @@ export const useConnectedMailThreads = (
     enabled: Boolean(address),
     queryKey: connectedMailKeys.threads(address ?? { accountId: '', source: 'gmail' }, input),
     queryFn: async () => {
-      if (!address) throw new Error('Choose a mailbox first.')
+      if (!address) throw new Error(i18n.t('mailErrors.chooseMailbox', { ns: 'mailConnections' }))
       const params = new URLSearchParams({ pageSize: String(input.pageSize) })
       if (input.cursor) params.set('cursor', input.cursor)
       if (input.query) params.set('query', input.query)
@@ -89,7 +90,7 @@ export const fetchConnectedMailConversation = async (
   address: MailAddress | null,
   threadId: string | undefined,
 ): Promise<ConnectedMailConversation> => {
-  if (!address || !threadId) throw new Error('Choose a conversation first.')
+  if (!address || !threadId) throw new Error(i18n.t('mailErrors.chooseConversation', { ns: 'mailConnections' }))
   return ConnectedMailConversationSchema.parse(await apiClient.get(
     `/api/mail/accounts/${address.source}/${encodeURIComponent(address.accountId)}/threads/${encodeURIComponent(threadId)}`,
   ))
@@ -131,7 +132,7 @@ export const useConnectedMailDraft = (address: MailAddress | null) => {
   const apiClient = useApiClient()
   return useMutation({
     mutationFn: (input: ConnectedMailDraftCreateInput) => {
-      if (!address) throw new Error('Choose a mailbox first.')
+      if (!address) throw new Error(i18n.t('mailErrors.chooseMailbox', { ns: 'mailConnections' }))
       return apiClient.post<ConnectedMailDraftResult>(mailMutationUrl(address, '/drafts'), input)
     },
   })
@@ -141,7 +142,7 @@ export const useUpdateConnectedMailDraft = (address: MailAddress | null) => {
   const apiClient = useApiClient()
   return useMutation({
     mutationFn: ({ draftId, input }: { draftId: string; input: ConnectedMailComposeInput }) => {
-      if (!address || address.source !== 'gmail') throw new Error('This provider draft cannot be updated.')
+      if (!address || address.source !== 'gmail') throw new Error(i18n.t('mailErrors.draftUnavailable', { ns: 'mailConnections' }))
       return apiClient.patch<ConnectedMailDraftResult>(
         mailMutationUrl(address, `/drafts/${encodeURIComponent(draftId)}`), input,
       )
@@ -154,7 +155,7 @@ export const useConnectedMailSend = (address: MailAddress | null) => {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (input: ConnectedMailboxSendInput | { draftId: string; expectedFingerprint?: string }) => {
-      if (!address) throw new Error('Choose a mailbox first.')
+      if (!address) throw new Error(i18n.t('mailErrors.chooseMailbox', { ns: 'mailConnections' }))
       return apiClient.post<ConnectedMailDraftResult>(mailMutationUrl(address, '/send'), input)
     },
     // The action identity becomes ambiguous before the request crosses the
@@ -199,7 +200,7 @@ export const useMailboxSendActionStatus = (
     queryKey: connectedMailKeys.sendAction(address, actionId),
     queryFn: async () => {
       if (!address || address.source !== 'mailbox' || !actionId) {
-        throw new Error('Choose a mailbox send action.')
+        throw new Error(i18n.t('mailErrors.chooseSendAction', { ns: 'mailConnections' }))
       }
       return apiClient.get<MailboxSendActionStatus>(
         mailMutationUrl(address, `/send-actions/${encodeURIComponent(actionId)}`),
@@ -217,7 +218,7 @@ export const useConnectedMailUndo = (address: MailAddress | null) => {
   const apiClient = useApiClient()
   return useMutation({
     mutationFn: (draftId: string) => {
-      if (!address || address.source !== 'gmail') throw new Error('This send cannot be undone.')
+      if (!address || address.source !== 'gmail') throw new Error(i18n.t('mailErrors.undoUnavailable', { ns: 'mailConnections' }))
       return apiClient.post<{ state: string }>(`/api/gmail/drafts/${encodeURIComponent(draftId)}/undo`, {})
     },
   })

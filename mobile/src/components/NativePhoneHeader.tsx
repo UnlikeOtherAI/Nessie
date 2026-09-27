@@ -163,7 +163,7 @@ export const NativePhoneHeader = ({
           <NativeTeamAvatar
             backgroundColor={withOpacity(accentColor, 0.45)}
             imageUrl={teamAvatarUrl}
-            label={teamName ?? 'Team'}
+            label={teamName ?? copy.account.team}
             size={compact ? 26 : 30}
             textColor={headerText}
           />
@@ -171,7 +171,7 @@ export const NativePhoneHeader = ({
             numberOfLines={1}
             style={[styles.teamName, compact ? styles.teamNameCompact : null, { color: headerText }]}
           >
-            {teamName ?? 'Team'}
+            {teamName ?? copy.account.team}
           </Text>
           <MaterialIcons color={headerText} name="keyboard-arrow-down" size={compact ? 20 : 24} />
         </Pressable>

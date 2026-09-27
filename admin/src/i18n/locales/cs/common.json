@@ -5,7 +5,9 @@
     "signInAgain": "Platnost relace vypršela. Přihlaste se znovu.",
     "forbidden": "K této akci nemáte oprávnění."
   },
-  "draft": { "saveFailed": "Nepodařilo se uložit. Koncept zůstal zachován." },
+  "draft": {
+    "saveFailed": "Nepodařilo se uložit. Koncept zůstal zachován."
+  },
   "toast": {
     "errorTitle": "Něco se nepodařilo",
     "dismiss": "Zavřít oznámení"
@@ -237,5 +239,8 @@
     "createFailed": "Vytvoření se nezdařilo. Zkuste to prosím znovu.",
     "nothingToChoose": "Zatím není co vybrat",
     "creatingNamed": "Vytváření „{{name}}“…"
+  },
+  "notifications": {
+    "newMessage": "Nová zpráva"
   }
 }

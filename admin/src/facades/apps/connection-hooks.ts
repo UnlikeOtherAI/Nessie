@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { APPS_QUERY_KEY } from './hooks'
+import { appText } from '../../i18n/apps'
 
 /** Remove one connection and refresh every list/detail that can name it. */
 export const useDisconnectAppConnection = () => {
@@ -72,7 +73,7 @@ export const useRemoveAppConnections = () => {
         ),
       )
       if (results.some((result) => result.status === 'rejected')) {
-        throw new Error('One or more connected accounts could not be removed')
+        throw new Error(appText('detail.disconnectError'))
       }
     },
     onSettled: () => {

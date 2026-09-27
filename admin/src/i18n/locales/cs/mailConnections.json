@@ -247,5 +247,12 @@
     "openGmailDraft": "Otevřít Gmail a odeslat koncept",
     "bcc": "Skrytá kopie",
     "thisMessage": "tato zpráva"
+  },
+  "mailErrors": {
+    "chooseMailbox": "Nejprve vyberte poštovní schránku.",
+    "chooseConversation": "Nejprve vyberte konverzaci.",
+    "draftUnavailable": "Tento koncept od poskytovatele nelze aktualizovat.",
+    "chooseSendAction": "Vyberte akci pro odeslání ze schránky.",
+    "undoUnavailable": "Toto odeslání nelze vrátit zpět."
   }
 }

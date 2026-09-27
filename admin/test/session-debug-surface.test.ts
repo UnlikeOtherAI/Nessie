@@ -103,7 +103,7 @@ test('imported bearer sessions stay nonrenewable and never register native push'
   assert.match(authProvider, /importedMutationsInFlightRef\.current > 0/)
   assert.match(authProvider, /performTerminalSessionLogout\(/)
   assert.match(authProvider, /ending\.mode === 'imported'/)
-  assert.match(teamRecovery, /IMPORTED_SESSION_SCOPE_MESSAGE/)
+  assert.match(teamRecovery, /importedSessionScopeMessage\(\)/)
   assert.match(renewal, /getAccessTokenExpiresAtMs\(token\)/)
   assert.match(
     nativeBridge,
