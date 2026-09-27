@@ -813,7 +813,15 @@ const main = async () => {
       await goto(page, `${room}/threads/${alphaThreadId}`)
       await page.waitForFunction((needle) => document.body.innerText.includes(needle),
         ALPHA_QUESTION, { timeout: 60_000 })
-      const body = await page.locator('body').innerText()
+      // The sidebar lists every conversation with this agent by its first
+      // message (asserted above), so the feed is everything but the sidebar
+      // and the rail.
+      const body = await page.evaluate(() => {
+        const feed = document.body.cloneNode(true)
+        feed.querySelectorAll('.resizable-sidebar, nav[aria-label="Main navigation"]')
+          .forEach((node) => node.remove())
+        return feed.textContent ?? ''
+      })
       assert.equal(body.includes(BETA_QUESTION), false,
         `the other conversation's turns are absent from this feed (${viewport})`)
     })
