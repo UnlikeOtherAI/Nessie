@@ -17,7 +17,8 @@
     "main": "Main navigation",
     "title": "Navigation",
     "open": "Open navigation",
-    "skipToContent": "Skip to content"
+    "skipToContent": "Skip to content",
+    "knowledgeRail": "Docs"
   },
   "focus": {
     "turnOff": "Turn off focus mode",

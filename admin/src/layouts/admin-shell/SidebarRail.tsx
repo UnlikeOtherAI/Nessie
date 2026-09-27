@@ -89,7 +89,9 @@ export const SidebarRail = ({
               <span className="admin-rail-btn-icon">
                 <Icon />
               </span>
-              <span className="admin-rail-btn-label">{navLabel(item.id)}</span>
+              <span className="admin-rail-btn-label">
+                {item.id === 'knowledge' ? t('navigation.knowledgeRail') : navLabel(item.id)}
+              </span>
             </Link>
           );
         })}
