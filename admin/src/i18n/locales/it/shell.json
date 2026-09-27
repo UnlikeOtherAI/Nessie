@@ -77,6 +77,8 @@
     "title": "Crea",
     "message": "Messaggio",
     "messageDescription": "Avvia un nuovo messaggio diretto",
+    "ticket": "Attività",
+    "ticketDescription": "Aggiungi un’attività alla bacheca di un progetto",
     "channel": "Canale",
     "channelDescription": "Avvia una conversazione di gruppo",
     "project": "Progetto",

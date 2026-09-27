@@ -1,12 +1,17 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import test from 'node:test'
 
 import {
   NATIVE_CREATION_ACTION_SIZE,
+  NATIVE_CREATION_GLYPH_SIZE,
   NATIVE_CREATION_OPTIONS,
   NATIVE_CREATION_OPTION_COLORS,
   nativeCreationMenuMetrics,
+  nativeCreationSheetPalette,
   shouldDismissNativeCreationMenu,
+  visibleNativeCreationOptions,
 } from './native-creation-menu'
 
 test('every creation row paints the web create menu hue pair, not the theme accent', () => {
@@ -18,6 +23,7 @@ test('every creation row paints the web create menu hue pair, not the theme acce
     project: { glyph: '#a96400', wash: '#d98600', washOpacity: 0.19 },
     channel: { glyph: '#258143', wash: '#3ba55c', washOpacity: 0.19 },
     agent: { glyph: '#5b3ed6', wash: '#7a5af8', washOpacity: 0.18 },
+    ticket: { glyph: '#b8285c', wash: '#e0457b', washOpacity: 0.18 },
   })
   for (const option of NATIVE_CREATION_OPTIONS) {
     assert.ok(
@@ -27,20 +33,65 @@ test('every creation row paints the web create menu hue pair, not the theme acce
   }
 })
 
-test('the phone sheet offers Agent last, directly above the Message button', () => {
+test('Ticket follows Message: the row directly above the Message button', () => {
   assert.deepEqual(
     NATIVE_CREATION_OPTIONS.map((option) => option.action),
-    ['project', 'channel', 'agent'],
+    ['project', 'channel', 'agent', 'ticket'],
   )
   // Message is the morphing compose button, never a row in the list.
   assert.equal(
     NATIVE_CREATION_OPTIONS.some((option) => (option.action as string) === 'message'),
     false,
   )
-  assert.deepEqual(NATIVE_CREATION_OPTIONS.at(-1), {
-    action: 'agent',
-    icon: 'smart-toy',
-  })
+  assert.deepEqual(NATIVE_CREATION_OPTIONS.at(-1), { action: 'ticket', icon: 'ticket' })
+})
+
+test('Ticket is a row only for somebody the admin says has a project', () => {
+  assert.deepEqual(
+    visibleNativeCreationOptions(false).map((option) => option.action),
+    ['project', 'channel', 'agent'],
+  )
+  assert.deepEqual(visibleNativeCreationOptions(true), NATIVE_CREATION_OPTIONS)
+})
+
+test('every badge draws the web menu glyph, a Font Awesome 6 solid icon, at one size', () => {
+  // The web's `CreateMenuTrigger` draws faFolderPlus, faHashtag, faRobot and
+  // faTicket at 16px in a 38px badge. A name missing from the free solid set
+  // would render nothing, so each one is checked against the shipped metadata.
+  const require = createRequire(import.meta.url)
+  const metadata = JSON.parse(readFileSync(require.resolve(
+    '@expo/vector-icons/build/vendor/react-native-vector-icons/glyphmaps/FontAwesome6Free_meta.json',
+  ), 'utf8')) as { solid: string[] }
+  assert.deepEqual(
+    Object.fromEntries(NATIVE_CREATION_OPTIONS.map((option) => [option.action, option.icon])),
+    { agent: 'robot', channel: 'hashtag', project: 'folder-plus', ticket: 'ticket' },
+  )
+  for (const option of NATIVE_CREATION_OPTIONS) {
+    assert.ok(metadata.solid.includes(option.icon), `${option.icon} is a free solid glyph`)
+  }
+  assert.equal(NATIVE_CREATION_GLYPH_SIZE, 16)
+})
+
+test('the sheet takes the colours of the list beneath it', () => {
+  const chrome = {
+    chromeSurface: '#13223b',
+    phoneText: '#ffffff',
+    phoneTextMuted: '#d5deea',
+  }
+  // A phone in focus mode: charcoal chrome, a paper list — the sheet is paper.
+  assert.deepEqual(nativeCreationSheetPalette({
+    ...chrome,
+    listSurface: 'rgb(255, 255, 255)',
+    listText: '#1d1d1d',
+    listTextMuted: '#4a4a4a',
+  }), { mutedText: '#4a4a4a', surface: 'rgb(255, 255, 255)', text: '#1d1d1d' })
+  // An admin that predates the list palette: the chrome palette it does send.
+  assert.deepEqual(nativeCreationSheetPalette({
+    ...chrome,
+    listSurface: null,
+    listText: null,
+    listTextMuted: null,
+  }), { mutedText: '#d5deea', surface: '#13223b', text: '#ffffff' })
 })
 
 test('a creation sheet stays open until an external menu dismissal arrives', () => {

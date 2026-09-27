@@ -3314,6 +3314,11 @@ html[data-desktop-platform='linux'] #root {
   color: var(--accent);
 }
 
+.create-menu-icon-ticket {
+  background: color-mix(in srgb, #e0457b 18%, transparent);
+  color: #b8285c;
+}
+
 .create-menu-icon-channel {
   background: color-mix(in srgb, #3ba55c 19%, transparent);
   color: #258143;

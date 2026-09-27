@@ -430,6 +430,7 @@ const AuthenticatedAdminShellLayout = () => {
                         onCreateChannel={() => shell.openCreateChannel()}
                         onCreateMessage={shell.navigateToNewConversation}
                         onCreateProject={shell.openCreateProject}
+                        onCreateTicket={shell.canCreateTicket ? shell.openCreateTicket : undefined}
                         onLogout={shell.logoutAndRedirect}
                         pathname={shell.pathname}
                       />
@@ -462,6 +463,7 @@ const AuthenticatedAdminShellLayout = () => {
                     onCreateChannel={shell.openCreateChannel}
                     onCreateMessage={shell.navigateToNewConversation}
                     onCreateProject={shell.openCreateProject}
+                    onCreateTicket={shell.canCreateTicket ? shell.openCreateTicket : undefined}
                   />
                 ) : null}
                 {nativeIPadApp && <NativeSearchOverlay />}
@@ -469,8 +471,10 @@ const AuthenticatedAdminShellLayout = () => {
                 <SidebarDialogs
                   createChannelTarget={shell.createChannelTarget}
                   createProjectOpen={shell.createProjectOpen}
+                  createTicketOpen={shell.createTicketOpen}
                   onCloseCreateChannel={shell.closeCreateChannel}
                   onCloseCreateProject={shell.closeCreateProject}
+                  onCloseCreateTicket={shell.closeCreateTicket}
                   onCreatedChannel={shell.revealCreatedChannel}
                 />
 

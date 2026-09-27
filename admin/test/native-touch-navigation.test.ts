@@ -246,9 +246,10 @@ test('the native phone home chrome delegates team, history, account, and Channel
   assert.match(creationMenu, /createTitle: \{ fontSize: 14, fontWeight: '700', lineHeight: 17 \}/)
   assert.match(creationMenu, /messageActionText: \{ fontSize: 15, fontWeight: '700', lineHeight: 18 \}/)
   assert.match(creationMenu, /backgroundColor: accentColor/)
-  // The sheet's rows are data now (one Pressable over NATIVE_CREATION_OPTIONS),
-  // so the copy is asserted where it lives rather than in the component.
-  assert.match(creationMenu, /NATIVE_CREATION_OPTIONS\.map/)
+  // The sheet's rows are data now (one Pressable over NATIVE_CREATION_OPTIONS,
+  // less Ticket for somebody with no project), so the copy is asserted where
+  // it lives rather than in the component.
+  assert.match(creationMenu, /visibleNativeCreationOptions\(offersTicket\)\.map/)
   assert.match(creationMenu, /Message/)
   // One control, two lanes: the phone hands it the screen, the iPad its
   // pinned channels column.
@@ -257,6 +258,8 @@ test('the native phone home chrome delegates team, history, account, and Channel
   assert.match(phoneCreationOptions, /action: 'project'/)
   assert.match(phoneCreationOptions, /action: 'channel'/)
   assert.match(phoneCreationOptions, /action: 'agent'/)
+  assert.match(phoneCreationOptions, /action: 'ticket'/)
+  assert.match(creation, /onCreateTicket\?\.\(\)/)
   // The avatar is read once and posted on both the team message and the
   // legacy workspace one, so the source shape is a local, not an inline read.
   assert.match(teamSwitcher, /const avatarImageUrl = active\?\.avatarImageUrl \?\? null/)

@@ -77,6 +77,8 @@
     "title": "Erstellen",
     "message": "Nachricht",
     "messageDescription": "Neue Direktnachricht beginnen",
+    "ticket": "Ticket",
+    "ticketDescription": "Ticket zu einem Projekt-Board hinzufügen",
     "channel": "Kanal",
     "channelDescription": "Gruppengespräch beginnen",
     "project": "Projekt",

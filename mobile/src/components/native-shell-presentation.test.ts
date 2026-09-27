@@ -102,6 +102,46 @@ test('a theme records whether the page resolved the chrome palette itself', () =
   assert.equal(legacy.pageOwnsChrome, false)
 })
 
+test('a theme carries the list the creation sheet floats over, and keeps it while unmounted', () => {
+  // The admin reads these off the channels list itself (rgb from getComputedStyle).
+  const withList = reduceNativeShellPresentation(DEFAULT_NATIVE_SHELL_PRESENTATION, {
+    type: 'theme',
+    chromeSource: 'page',
+    listSurface: 'rgb(35, 38, 70)',
+    listText: '#ffffff',
+    listTextMuted: '#d5deea',
+    surface: '#13223b',
+  })
+  assert.equal(withList.listSurface, 'rgb(35, 38, 70)')
+  assert.equal(withList.listText, '#ffffff')
+  assert.equal(withList.listTextMuted, '#d5deea')
+  assert.equal(withList.chromeSurface, '#13223b')
+
+  // A palette posted while no list is mounted says nothing about the list.
+  const withoutList = reduceNativeShellPresentation(withList, { type: 'theme', surface: '#111827' })
+  assert.equal(withoutList.listSurface, 'rgb(35, 38, 70)')
+  assert.equal(withoutList.chromeSurface, '#111827')
+})
+
+test('Ticket is offered only once the admin says the person has a project', () => {
+  assert.equal(DEFAULT_NATIVE_SHELL_PRESENTATION.creationOffersTicket, false)
+  assert.equal(isNativeShellPresentationMessage({ type: 'nessie:creation-options' }), true)
+  const offered = reduceNativeShellPresentation(DEFAULT_NATIVE_SHELL_PRESENTATION, {
+    type: 'nessie:creation-options',
+    ticket: true,
+  })
+  assert.equal(offered.creationOffersTicket, true)
+  // Anything but a literal true — sign-out's false, a malformed value — hides it.
+  assert.equal(
+    reduceNativeShellPresentation(offered, { type: 'nessie:creation-options', ticket: false }).creationOffersTicket,
+    false,
+  )
+  assert.equal(
+    reduceNativeShellPresentation(offered, { type: 'nessie:creation-options' }).creationOffersTicket,
+    false,
+  )
+})
+
 test('only presentation messages enter the native presentation reducer', () => {
   assert.equal(isNativeShellPresentationMessage({ type: 'theme' }), true)
   assert.equal(isNativeShellPresentationMessage({ type: 'nessie:team' }), true)
