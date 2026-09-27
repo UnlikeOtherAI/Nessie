@@ -6,6 +6,8 @@ import {
   type KeyboardEvent,
   type RefObject,
 } from 'react'
+import { useTranslation } from 'react-i18next'
+import i18n from '../../i18n/i18n'
 import type { AgentRecord, UserRecord } from '../../lib/api-client'
 import {
   buildRecipientOptions,
@@ -48,8 +50,8 @@ const nameOf = (
   agentsById: Map<string, AgentRecord>,
 ): string =>
   recipient.kind === 'user'
-    ? usersById.get(recipient.id)?.displayName ?? 'Unknown user'
-    : agentsById.get(recipient.id)?.name ?? 'Unknown agent'
+    ? usersById.get(recipient.id)?.displayName ?? i18n.t('unknownUser', { ns: 'common' })
+    : agentsById.get(recipient.id)?.name ?? i18n.t('unknownAgent', { ns: 'common' })
 
 /**
  * Choosing people and agents, as chips with an autocomplete beneath.
@@ -75,6 +77,7 @@ export const RecipientBar = ({
   limit = 8,
   inputRef: callerRef,
 }: RecipientBarProps) => {
+  const { t } = useTranslation('common')
   const ownRef = useRef<HTMLInputElement>(null)
   const inputRef = callerRef ?? ownRef
   const [query, setQuery] = useState('')
@@ -179,7 +182,7 @@ export const RecipientBar = ({
                 <span className="truncate">{name}</span>
                 {agent ? <AgentVisibilityPill visibility={agent.visibility} /> : null}
                 <button
-                  aria-label={`Remove ${name}`}
+                  aria-label={t('removeNamed', { name })}
                   className="flex h-4 w-4 items-center justify-center rounded text-[color:var(--tx3)] hover:bg-[color:var(--overlay-strong)] hover:text-[color:var(--tx)]"
                   disabled={disabled}
                   onClick={() => remove(recipient)}

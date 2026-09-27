@@ -9,7 +9,16 @@
     "providedByNessie": "Poskytuje Nessie",
     "teamOwned": "Ve vlastnictví týmu",
     "unnamedMember": "Neznámý člen",
-    "noLongerMember": "Již není členem"
+    "noLongerMember": "Již není členem",
+    "anotherMember": "jiný člen",
+    "ownedByYou": "Vlastníte vy",
+    "ownedByNamed": "Vlastník: {{name}}",
+    "transferTeam": "Převést vlastnictví na tým",
+    "takeOwnership": "Převzít vlastnictví",
+    "transferBody": "Každý, kdo má k tomuto agentovi přístup přes kanál, může upravovat jeho pokyny, model, nástroje a limity.",
+    "claimBody": "Poté budete agenta moci upravovat pouze vy a vlastníci organizace.",
+    "transferTitle": "Převést vlastnictví agenta {{name}} na tým?",
+    "claimTitle": "Převzít vlastnictví agenta {{name}}?"
   },
   "thoughtStream": {
     "title": "Průběh uvažování",
@@ -617,5 +626,9 @@
     "pausedPrivateAgents_other": "Pozastavených soukromých agentů ({{count}})",
     "pausedPrivateAgentsExplanation": "Agenti jsou pozastaveni, protože jejich vlastníci jsou deaktivováni. Jména a konfigurace zůstávají soukromé.",
     "pausedPrivateAgents": "Pozastavených soukromých agentů ({{count}})"
+  },
+  "identity": {
+    "activeTool": "Aktivní nástroj: {{tool}}",
+    "lastActivity": "Poslední aktivita {{date}}"
   }
 }

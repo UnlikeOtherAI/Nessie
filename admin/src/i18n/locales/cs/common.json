@@ -207,5 +207,26 @@
   "textPreview": {
     "unavailable": "Náhled není k dispozici.",
     "loading": "Načítání náhledu…"
+  },
+  "removeNamed": "Odebrat {{name}}",
+  "agentAvatarNamed": "Avatar agenta {{name}}",
+  "agentAvatar": "Avatar agenta",
+  "attachmentImage": {
+    "loading": "Načítání obrázku",
+    "removed": "Obrázek byl odebrán",
+    "loadFailed": "{{name}} — nelze načíst",
+    "image": "Obrázek"
+  },
+  "back": "Zpět",
+  "copied": "Zkopírováno",
+  "copy": "Kopírovat",
+  "viewNamed": "Zobrazit {{name}}",
+  "unknownUser": "Neznámý uživatel",
+  "unknownAgent": "Neznámý agent",
+  "tokenInput": {
+    "createNamed": "Vytvořit „{{name}}“",
+    "createFailed": "Nepodařilo se vytvořit položku.",
+    "nothingToChoose": "Zatím není co vybrat",
+    "creatingNamed": "Vytváření „{{name}}“…"
   }
 }

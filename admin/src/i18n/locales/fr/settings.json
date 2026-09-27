@@ -417,7 +417,8 @@
     "sessionRange": "{{start}}–{{end}} sur {{count}}",
     "revoke": "Révoquer",
     "revokeSessionTitle": "Révoquer cette session ?",
-    "revokeFailed": "Impossible de révoquer la session."
+    "revokeFailed": "Impossible de révoquer la session.",
+    "revokeSessionBody": "« {{name}} » sera immédiatement déconnecté."
   },
   "secrets": {
     "saveFailed": "Impossible d’enregistrer le secret.",
@@ -566,7 +567,8 @@
         "label": "Rédiger des documents",
         "detail": "Créer et modifier des brouillons. Toute publication nécessite votre approbation : l’agent peut la demander, mais ne peut pas publier lui-même."
       }
-    }
+    },
+    "revokedAt": "révoqué le {{date}}"
   },
   "settingsGate": {
     "lockedAt": "Ce paramètre a été défini au niveau {{scope}} et ne peut pas être modifié ici.",

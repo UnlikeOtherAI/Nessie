@@ -24,6 +24,7 @@ async function sourceFiles(directory) {
 
 const isTechnicalExample = (value, node) => {
   if (/^(?:https?:|[\w.-]+@[\w.-]+|[\w.-]+\.[a-z]{2,}|\{|#)/i.test(value)) return true;
+  if (/^\/\S+$/.test(value)) return true;
   if (/^[A-Z0-9/ .:_-]+$/.test(value)) return true;
   if (/^(?:Google|Microsoft|iCloud|openai|TLS|STARTTLS)$/.test(value)) return true;
   if (/^[A-Za-z]+\/[A-Za-z_]+$/.test(value)) return true;
@@ -54,14 +55,37 @@ export function rawUiCandidates(file, source) {
       value,
     });
   };
+  const addExpressionCopy = (expression, kind) => {
+    if (ts.isParenthesizedExpression(expression) || ts.isAsExpression(expression)) {
+      addExpressionCopy(expression.expression, kind);
+    } else if (ts.isStringLiteral(expression) || ts.isNoSubstitutionTemplateLiteral(expression)) {
+      add(expression, kind, expression.text);
+    } else if (ts.isTemplateExpression(expression)) {
+      const segments = [expression.head.text, ...expression.templateSpans.map((span) => span.literal.text)];
+      if (segments.some((segment) => /[a-zA-Z]{2}/.test(segment))) {
+        add(expression, kind, segments.join('{{value}}'));
+      }
+    } else if (ts.isConditionalExpression(expression)) {
+      addExpressionCopy(expression.whenTrue, kind);
+      addExpressionCopy(expression.whenFalse, kind);
+    } else if (ts.isBinaryExpression(expression)
+      && (expression.operatorToken.kind === ts.SyntaxKind.QuestionQuestionToken
+        || expression.operatorToken.kind === ts.SyntaxKind.BarBarToken
+        || expression.operatorToken.kind === ts.SyntaxKind.PlusToken)) {
+      addExpressionCopy(expression.left, kind);
+      addExpressionCopy(expression.right, kind);
+    }
+  };
   const visit = (node) => {
     if (ts.isJsxText(node)) add(node, 'JSX text', node.getText(parsed));
+    if (ts.isJsxExpression(node) && !ts.isJsxAttribute(node.parent) && node.expression) {
+      addExpressionCopy(node.expression, 'JSX expression');
+    }
     if (ts.isJsxAttribute(node) && checkedAttributes.has(node.name.text) && node.initializer) {
       const initializer = node.initializer;
       if (ts.isStringLiteral(initializer)) add(node, node.name.text, initializer.text);
-      else if (ts.isJsxExpression(initializer) && initializer.expression
-        && ts.isStringLiteral(initializer.expression)) {
-        add(node, node.name.text, initializer.expression.text);
+      else if (ts.isJsxExpression(initializer) && initializer.expression) {
+        addExpressionCopy(initializer.expression, node.name.text);
       }
     }
     ts.forEachChild(node, visit);

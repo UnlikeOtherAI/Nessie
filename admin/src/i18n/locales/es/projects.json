@@ -104,7 +104,9 @@
     "archiveCompleted": "Archivar tareas completadas",
     "archiveAllDone": "Archivar todas las completadas",
     "archiveOlderThanWeek": "Archivar las de hace más de una semana",
-    "noCancelledOrFailedWork": "No hay tareas canceladas ni fallidas."
+    "noCancelledOrFailedWork": "No hay tareas canceladas ni fallidas.",
+    "openExternal": "Abrir {{key}} en {{provider}}",
+    "reorderNamed": "Reordenar {{name}}"
   },
   "directory": {
     "back": "Volver a Proyectos",
@@ -229,7 +231,8 @@
       "done": "Completada",
       "failed": "Fallida",
       "cancelled": "Cancelada"
-    }
+    },
+    "openNamed": "Abrir {{name}}"
   },
   "projectWork": {
     "yourWork": "Tu trabajo",

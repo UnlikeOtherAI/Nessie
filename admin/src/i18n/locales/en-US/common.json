@@ -207,5 +207,26 @@
   "textPreview": {
     "unavailable": "Preview unavailable.",
     "loading": "Loading preview…"
+  },
+  "removeNamed": "Remove {{name}}",
+  "agentAvatarNamed": "{{name}} avatar",
+  "agentAvatar": "Agent avatar",
+  "attachmentImage": {
+    "loading": "Image loading",
+    "removed": "Image removed",
+    "loadFailed": "{{name}} — could not load",
+    "image": "Image"
+  },
+  "back": "Back",
+  "copied": "Copied",
+  "copy": "Copy",
+  "viewNamed": "View {{name}}",
+  "unknownUser": "Unknown user",
+  "unknownAgent": "Unknown agent",
+  "tokenInput": {
+    "createNamed": "Create “{{name}}”",
+    "createFailed": "Could not create it.",
+    "nothingToChoose": "Nothing to choose yet",
+    "creatingNamed": "Creating “{{name}}”…"
   }
 }

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { INLINE_ATTACHMENT_PATH } from '@nessie/schemas'
 import { getBaseUrl } from '../../lib/api-client'
 import {
@@ -98,6 +99,7 @@ type AuthedAttachmentImageProps = {
  */
 export const AuthedAttachmentImage = ({ alt, className, src }: AuthedAttachmentImageProps) => {
   const token = useOptionalAuthSession()?.token ?? null
+  const { t } = useTranslation('common')
   const { status, url } = useAuthedImage(isInlineAttachmentSrc(src) ? src : null, token)
   if (status === 'ready' && url) {
     return (
@@ -115,7 +117,7 @@ export const AuthedAttachmentImage = ({ alt, className, src }: AuthedAttachmentI
     // where a block element is invalid. The box is the skeleton's own token.
     return (
       <span
-        aria-label={alt || 'Image loading'}
+        aria-label={alt || t('attachmentImage.loading')}
         className="admin-attachment-image-loading"
         data-attachment-src={src}
         role="img"
@@ -130,7 +132,9 @@ export const AuthedAttachmentImage = ({ alt, className, src }: AuthedAttachmentI
     >
       <span aria-hidden="true">🖼</span>
       <span className="min-w-0 truncate">
-        {status === 'missing' ? 'Image removed' : `${alt?.trim() || 'Image'} — could not load`}
+        {status === 'missing'
+          ? t('attachmentImage.removed')
+          : t('attachmentImage.loadFailed', { name: alt?.trim() || t('attachmentImage.image') })}
       </span>
     </span>
   )

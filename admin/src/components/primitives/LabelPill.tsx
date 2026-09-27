@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { faLink, faXmark } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { useTranslation } from 'react-i18next'
 
 export type LabelPillSize = 'md' | 'sm'
 
@@ -40,6 +41,7 @@ export const LabelPill = ({
   size = 'md',
   title,
 }: LabelPillProps) => {
+  const { t } = useTranslation('common')
   const style = (HEX_COLOR.test(color) ? { '--label': color } : {}) as CSSProperties
   return (
     <span
@@ -57,7 +59,7 @@ export const LabelPill = ({
       <span className="admin-label-pill-name">{name}</span>
       {onRemove ? (
         <button
-          aria-label={`Remove ${name}`}
+          aria-label={t('removeNamed', { name })}
           className="admin-label-pill-remove"
           // Keep focus in the field the pill sits in.
           onMouseDown={(event) => event.preventDefault()}

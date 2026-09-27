@@ -417,7 +417,8 @@
     "sessionRange": "{{start}}–{{end}} de {{count}}",
     "revoke": "Revocar",
     "revokeSessionTitle": "¿Revocar esta sesión?",
-    "revokeFailed": "No se pudo revocar la sesión."
+    "revokeFailed": "No se pudo revocar la sesión.",
+    "revokeSessionBody": "Se cerrará inmediatamente la sesión de «{{name}}»."
   },
   "secrets": {
     "saveFailed": "No se pudo guardar el secreto.",
@@ -566,7 +567,8 @@
         "label": "Crear borradores de documentos",
         "detail": "Crear y editar borradores. La publicación sigue requiriendo tu aprobación: el agente puede solicitarla, pero no publicar por su cuenta."
       }
-    }
+    },
+    "revokedAt": "revocado el {{date}}"
   },
   "settingsGate": {
     "lockedAt": "Esta opción se configuró en el nivel {{scope}} y no se puede cambiar aquí.",

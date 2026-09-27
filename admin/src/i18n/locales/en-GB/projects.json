@@ -104,7 +104,9 @@
     "archiveCompleted": "Archive completed tasks",
     "archiveAllDone": "Archive all done",
     "archiveOlderThanWeek": "Archive older than a week",
-    "noCancelledOrFailedWork": "No cancelled or failed work."
+    "noCancelledOrFailedWork": "No cancelled or failed work.",
+    "openExternal": "Open {{key}} in {{provider}}",
+    "reorderNamed": "Reorder {{name}}"
   },
   "navigation": {
     "sections": "Project sections",
@@ -229,7 +231,8 @@
       "done": "Done",
       "failed": "Failed",
       "cancelled": "Cancelled"
-    }
+    },
+    "openNamed": "Open {{name}}"
   },
   "projectWork": {
     "yourWork": "Your work",

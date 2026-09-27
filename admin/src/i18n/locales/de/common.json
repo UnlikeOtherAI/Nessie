@@ -207,5 +207,26 @@
   "textPreview": {
     "unavailable": "Vorschau nicht verfügbar.",
     "loading": "Vorschau wird geladen…"
+  },
+  "removeNamed": "{{name}} entfernen",
+  "agentAvatarNamed": "Avatar von {{name}}",
+  "agentAvatar": "Agentenavatar",
+  "attachmentImage": {
+    "loading": "Bild wird geladen",
+    "removed": "Bild entfernt",
+    "loadFailed": "{{name}} — konnte nicht geladen werden",
+    "image": "Bild"
+  },
+  "back": "Zurück",
+  "copied": "Kopiert",
+  "copy": "Kopieren",
+  "viewNamed": "{{name}} ansehen",
+  "unknownUser": "Unbekannter Benutzer",
+  "unknownAgent": "Unbekannter Agent",
+  "tokenInput": {
+    "createNamed": "„{{name}}“ erstellen",
+    "createFailed": "Erstellen fehlgeschlagen.",
+    "nothingToChoose": "Noch nichts zur Auswahl",
+    "creatingNamed": "„{{name}}“ wird erstellt…"
   }
 }

@@ -417,7 +417,8 @@
     "sessionRange": "{{start}}–{{end}} von {{count}}",
     "revoke": "Widerrufen",
     "revokeSessionTitle": "Diese Sitzung widerrufen?",
-    "revokeFailed": "Sitzung konnte nicht widerrufen werden."
+    "revokeFailed": "Sitzung konnte nicht widerrufen werden.",
+    "revokeSessionBody": "„{{name}}“ wird sofort abgemeldet."
   },
   "secrets": {
     "saveFailed": "Das Geheimnis konnte nicht gespeichert werden.",
@@ -566,7 +567,8 @@
         "label": "Dokumententwürfe erstellen",
         "detail": "Dokumente als Entwurf erstellen und bearbeiten. Zum Veröffentlichen ist weiterhin Ihre Freigabe erforderlich. Der Agent kann sie anfragen, aber nicht selbst veröffentlichen."
       }
-    }
+    },
+    "revokedAt": "widerrufen {{date}}"
   },
   "settingsGate": {
     "lockedAt": "Diese Einstellung wurde auf der Ebene {{scope}} festgelegt und kann hier nicht geändert werden.",

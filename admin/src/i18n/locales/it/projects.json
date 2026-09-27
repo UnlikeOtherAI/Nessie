@@ -104,7 +104,9 @@
     "archiveCompleted": "Archivia le attività completate",
     "archiveAllDone": "Archivia tutte le attività completate",
     "archiveOlderThanWeek": "Archivia quelle di oltre una settimana",
-    "noCancelledOrFailedWork": "Nessuna attività annullata o non riuscita."
+    "noCancelledOrFailedWork": "Nessuna attività annullata o non riuscita.",
+    "openExternal": "Apri {{key}} in {{provider}}",
+    "reorderNamed": "Riordina {{name}}"
   },
   "directory": {
     "back": "Torna ai progetti",
@@ -229,7 +231,8 @@
       "done": "Completata",
       "failed": "Non riuscita",
       "cancelled": "Annullata"
-    }
+    },
+    "openNamed": "Apri {{name}}"
   },
   "projectWork": {
     "yourWork": "Il tuo lavoro",

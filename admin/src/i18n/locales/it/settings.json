@@ -417,7 +417,8 @@
     "sessionRange": "{{start}}–{{end}} di {{count}}",
     "revoke": "Revoca",
     "revokeSessionTitle": "Revocare questa sessione?",
-    "revokeFailed": "Impossibile revocare la sessione."
+    "revokeFailed": "Impossibile revocare la sessione.",
+    "revokeSessionBody": "“{{name}}” verrà disconnesso immediatamente."
   },
   "secrets": {
     "saveFailed": "Impossibile salvare il segreto.",
@@ -566,7 +567,8 @@
         "label": "Creare bozze di documenti",
         "detail": "Creare e modificare bozze. La pubblicazione richiede comunque la tua approvazione: l’agente può chiederla, ma non pubblicare."
       }
-    }
+    },
+    "revokedAt": "revocato il {{date}}"
   },
   "settingsGate": {
     "lockedAt": "Questa impostazione è stata definita a livello {{scope}} e non può essere modificata qui.",

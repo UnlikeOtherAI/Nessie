@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useAgentStatus } from '../../../facades/agents/hooks'
 import type { AgentRecord } from '../../../lib/api-client'
 import { Pill } from '../../primitives/Pill'
@@ -48,6 +49,7 @@ export const AgentIdentityBlock = ({
   children,
   headingLevel = 'h2',
 }: AgentIdentityBlockProps) => {
+  const { t, i18n } = useTranslation('agents')
   // A Nessie-managed agent's live status is one of the closed operational
   // reads (`isAgentAccessibleToActor` hard-codes `systemManaged: false`), so
   // asking for it can only 404. Passing no id leaves the query idle; the dot,
@@ -91,8 +93,10 @@ export const AgentIdentityBlock = ({
         {children}
         <div className="mt-0.5 text-xs uppercase tracking-[0.16em] text-[color:var(--tx3)]">
           {status?.currentToolName
-            ? `Active tool: ${status.currentToolName}`
-            : `Last activity ${new Date(agent.lastActivityAt).toLocaleString()}`}
+            ? t('identity.activeTool', { tool: status.currentToolName })
+            : t('identity.lastActivity', {
+              date: new Date(agent.lastActivityAt).toLocaleString(i18n.resolvedLanguage ?? i18n.language),
+            })}
         </div>
       </div>
     </>
