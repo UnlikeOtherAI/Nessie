@@ -104,5 +104,5 @@ export const NEW_AGENT_ASSISTANT_CONTEXT: DesignerPageContext = {
     'choose its tools',
   ],
   description: 'A new agent, not saved yet. Create agent saves it.',
-  title: 'New agent',
+  title: 'New agent page',
 }
