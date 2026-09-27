@@ -59,7 +59,7 @@ test('section titles truncate instead of wrapping in a narrow Channels sidebar',
   )
 })
 
-test('the Channels sidebar adopts the compact guided tree geometry', () => {
+test('the Channels and Projects sidebars share the compact guided tree geometry', () => {
   const sidebar = readSource('../src/layouts/admin-shell/SidebarNav.tsx')
   const projects = readSource('../src/layouts/admin-shell/SidebarProjectsSection.tsx')
   const styles = readSource('../src/styles.css')
@@ -72,7 +72,7 @@ test('the Channels sidebar adopts the compact guided tree geometry', () => {
     styles,
     /\.admin-sidebar-nav \.admin-sidebar-scroll\s*\{[\s\S]*?padding: 14px 16px 14px 4px;/,
   )
-  const projectChildrenStart = styles.indexOf('.admin-sidebar-nav .sidebar-project-children {')
+  const projectChildrenStart = styles.indexOf('\n.sidebar-project-children {')
   const projectChildrenRule = styles.slice(
     projectChildrenStart,
     styles.indexOf('}', projectChildrenStart),
