@@ -1,0 +1,147 @@
+let switchPending = null
+let removing = null
+let renderedView = ''
+const STATUS = {
+  running: 'Running', starting: 'Starting…', stopping: 'Stopping…', stopped: 'Off',
+  'running elsewhere': 'Running in another app',
+}
+const isRunning = (connection) => ['running', 'starting'].includes(connection.daemonStatus)
+
+const renderSwitch = () => {
+  const toggle = byId('running')
+  toggle.checked = switchPending ? switchPending === 'on' : connections.some(isRunning)
+  toggle.disabled = !connections.length || Boolean(switchPending)
+  byId('running-label').textContent = switchPending === 'on' ? 'Turning on…'
+    : switchPending === 'off' ? 'Turning off…' : 'All team connections'
+}
+
+const renderConnections = () => {
+  const list = byId('executors-list')
+  const select = byId('connection')
+  list.replaceChildren()
+  select.replaceChildren()
+  byId('team-row').hidden = !connections.length
+  if (!connections.length) {
+    const empty = document.createElement('p')
+    empty.textContent = 'Connect this computer to a team in Nessie.'
+    list.append(empty)
+  }
+  const labels = connections.map((connection) => teamLabel(connection.executorId))
+  for (const [index, connection] of connections.entries()) {
+    const label = labels[index]
+    const host = serverHost(connection.executorId)
+    const option = document.createElement('option')
+    option.value = connection.executorId
+    // Two teams with one name are told apart by their server.
+    option.textContent = host && labels.filter((other) => other === label).length > 1 ? `${label} (${host})` : label
+    select.append(option)
+    const row = document.createElement('div')
+    row.className = 'connection-row'
+    const name = document.createElement('div')
+    name.className = 'connection-name'
+    name.textContent = label
+    const details = document.createElement('small')
+    details.textContent = [STATUS[connection.daemonStatus] ?? connection.daemonStatus,
+      host ?? `ID ${connection.executorId.slice(0, 8)}`].join(' · ')
+    name.append(details)
+    if (connection.detail) {
+      const reason = document.createElement('small')
+      reason.className = 'connection-detail'
+      reason.textContent = connection.detail
+      name.append(reason)
+    }
+    const remove = document.createElement('button')
+    remove.textContent = 'Remove'
+    remove.setAttribute('aria-label', `Remove ${label} from this computer`)
+    remove.onclick = () => openRemove(connection.executorId)
+    row.append(name, remove)
+    list.append(row)
+  }
+  if (!connections.some((connection) => connection.executorId === currentExecutorId)) {
+    currentExecutorId = connections[0]?.executorId ?? null
+    description = null
+    renderTeamState()
+    if (currentExecutorId && TEAM_TABS.includes(currentTab)) attempt(loadDescription)
+  }
+  select.value = currentExecutorId ?? ''
+  renderSwitch()
+}
+
+// The five-second refresh repaints only when something changed, so an open
+// team picker is never closed under the person's pointer.
+const applyView = (view) => {
+  if (view.kind !== 'reachable') throw new Error(view.reason)
+  connections = view.executors
+  const signature = JSON.stringify([connections, connections.map((connection) => [
+    teamLabel(connection.executorId), serverHost(connection.executorId),
+  ]), currentExecutorId, switchPending])
+  if (signature === renderedView) return
+  renderedView = signature
+  renderConnections()
+}
+
+const refresh = async () => {
+  const view = await invoke('executor_view')
+  if (view.kind !== 'reachable') throw new Error(view.reason)
+  for (const connection of view.executors) {
+    if (connectionNames.has(connection.executorId)) continue
+    try {
+      connectionNames.set(connection.executorId, await invoke('executor_pairing_status', { executorId: connection.executorId }))
+      lookupFailed.delete(connection.executorId)
+    } catch { lookupFailed.add(connection.executorId) }
+  }
+  applyView(view)
+}
+
+byId('running').onchange = () => attempt(async () => {
+  const running = byId('running').checked
+  switchPending = running ? 'on' : 'off'
+  renderSwitch()
+  try {
+    applyView(await invoke('executor_set_running', { running }))
+    if (running) return
+    const elsewhere = connections.filter((connection) => connection.daemonStatus === 'running elsewhere')
+      .map((connection) => teamLabel(connection.executorId))
+    if (elsewhere.length) {
+      reportError(`${elsewhere.join(', ')} ${elsewhere.length > 1 ? 'are' : 'is'} running in another app. Turn it off there.`)
+    }
+    await notify('Team connections off', 'They turn on again when Nessie Executor next opens.')
+  } finally {
+    switchPending = null
+    renderSwitch()
+    await refresh()
+  }
+})
+
+const openRemove = (executorId) => {
+  removing = executorId
+  clearErrors()
+  byId('remove-summary').textContent = `Remove ${teamLabel(executorId)} from this computer? `
+    + 'Nessie will show this computer as disconnected for that team.'
+  byId('remove-dialog').showModal()
+  byId('remove-cancel').focus()
+}
+
+// While a removal runs, the dialog cannot be dismissed: closing it would not stop the removal.
+byId('remove-dialog').addEventListener('cancel', (event) => { if (byId('remove-confirm').disabled) event.preventDefault() })
+byId('remove-confirm').onclick = () => attempt(async () => {
+  const executorId = removing
+  const label = teamLabel(executorId)
+  const [confirm, cancel] = [byId('remove-confirm'), byId('remove-cancel')]
+  confirm.disabled = cancel.disabled = true
+  confirm.textContent = 'Removing…'
+  try {
+    await autosave.flush()
+    const result = await invoke('executor_remove', { executorId })
+    byId('remove-dialog').close()
+    connectionNames.delete(executorId)
+    await refresh()
+    byId('tab-teams').querySelector('[data-action=pair]').focus()
+    if (result?.signedOff) await notify('Team removed', `Nessie now shows this computer as disconnected for ${label}.`)
+    else reportError(`${label} was removed from this computer, but Nessie couldn’t be told. `
+      + 'It will show this computer as offline until someone removes it there.')
+  } finally {
+    confirm.disabled = cancel.disabled = false
+    confirm.textContent = 'Remove team'
+  }
+})

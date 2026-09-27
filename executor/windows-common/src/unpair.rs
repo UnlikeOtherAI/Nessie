@@ -23,7 +23,7 @@ pub fn unpair_arguments(state_dir: &Path) -> Vec<String> {
     ]
 }
 
-const UNREADABLE: &str = "The executor answered the removal in a shape this app does not understand.";
+const UNREADABLE: &str = "Couldn’t confirm whether this team was removed. Check Teams.";
 
 /// Whether Nessie acknowledged the sign-off, read from the CLI's raw output.
 /// Anything but the one documented line is a failure: an answer this reader

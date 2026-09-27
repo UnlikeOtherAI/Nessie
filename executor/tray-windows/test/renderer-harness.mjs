@@ -8,7 +8,7 @@ import { chromium } from 'playwright-core'
 const root = join(dirname(fileURLToPath(import.meta.url)), '../../..')
 const ui = join(root, 'packages/executor-console')
 const output = join(root, '.artifacts/executor-console')
-const files = ['index.html', 'style.css', 'native.js', 'autosave.js', 'main.js', 'pairing.js', 'permissions.js']
+const files = ['index.html', 'style.css', 'native.js', 'autosave.js', 'main.js', 'teams.js', 'pairing.js', 'permissions.js']
 await mkdir(output, { recursive: true })
 const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE
   ?? (process.platform === 'win32' ? 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe' : undefined)
@@ -39,7 +39,10 @@ try {
           return { signedOff: true }
         }
         if (command === 'executor_choose_folder') return window.chosen.shift() ?? null
-        if (command === 'executor_pairing_start') window.pairStatus = 'waiting'
+        if (command === 'executor_pairing_start') {
+          if (!args.apiBaseUrl.startsWith('https://')) throw new Error('The server address must start with https://.')
+          window.pairStatus = 'waiting'
+        }
         if (command === 'executor_pairing_cancel') window.pairStatus = 'cancelled'
         if (command === 'executor_pairing_confirm') {
           window.pairStatus = 'paired'
@@ -58,6 +61,7 @@ try {
             apiBaseUrl: 'https://api.nessie.works',
           }
         }
+        if (command === 'executor_configure' && window.failConfigure) throw new Error(window.failConfigure)
         if (command === 'executor_configure') {
           const input = args.configurationInput
           window.policies[id] = input.commandPolicy ?? window.policies[id]
@@ -73,7 +77,7 @@ try {
           policy: { operations: ['file.read'], permittedPrograms: [], revision: 1 },
           reach: { folders: window.folders[id] },
         }
-        if (command === 'executor_autostart') return { enabled: window.enabled, note: 'Start at login' }
+        if (command === 'executor_autostart') return { enabled: window.enabled }
         if (command === 'executor_set_autostart') window.enabled = args.enabled
         return null
       }
@@ -91,12 +95,20 @@ try {
         ? 'text/javascript' : file.endsWith('.css') ? 'text/css' : 'text/html' })
     })
     await page.goto('http://localhost:5875/')
-    // The tab bar is one compact row.
-    assert.ok((await page.locator('nav').boundingBox()).height <= 32)
-
+    const status = () => page.locator('#save-status').textContent()
+    // The tab bar is one compact row, exposed as tabs.
+    assert.ok((await page.locator('.tabs').boundingBox()).height <= 32)
+    assert.equal(await page.getByRole('tab', { name: 'Teams' }).getAttribute('aria-selected'), 'true')
+    assert.equal(await page.locator('#team-row').isHidden(), true)
     await page.screenshot({ path: join(output, `${host}-empty.png`), fullPage: true })
-    // Adding a team happens in a dialog, with no folder to choose.
+
+    // Adding a team happens in a dialog, with no folder to choose; its errors stay inside it.
     await page.getByRole('button', { name: 'Add team', exact: true }).click()
+    await page.locator('#pairing-server').fill('http://nessie.example.com')
+    await page.getByRole('dialog').getByRole('button', { name: 'Get pairing code' }).click()
+    await page.getByRole('dialog').getByText('The server address must start with https://.').waitFor()
+    assert.equal(await page.locator('#error').isHidden(), true)
+    await page.locator('#pairing-server').fill('https://api.nessie.works')
     await page.screenshot({ path: join(output, `${host}-add-team.png`), fullPage: true })
     await page.getByRole('dialog').getByRole('button', { name: 'Get pairing code' }).click()
     await page.waitForFunction(() => document.getElementById('pairing-code').textContent === '01234567')
@@ -105,31 +117,53 @@ try {
     await page.getByRole('button', { name: 'Copy pairing code' }).click()
     assert.deepEqual((await lastCall(page, 'executor_copy_code')).args, { code: '01234567' })
     await page.screenshot({ path: join(output, `${host}-code.png`), fullPage: true })
-    await page.evaluate(() => { window.pairStatus = 'confirmation' })
-    await page.getByRole('button', { name: 'Confirm and connect' }).waitFor()
-    await page.screenshot({ path: join(output, `${host}-confirm.png`), fullPage: true })
-    await page.getByRole('button', { name: 'Confirm and connect' }).click()
-    await page.waitForSelector('.connection-row')
-    assert.equal(await page.locator('#pair-dialog').evaluate((dialog) => dialog.open), false)
-    await page.waitForFunction(() => window.calls.some((call) => call.command === 'executor_notify'))
-    assert.equal((await lastCall(page, 'executor_notify')).args.title, 'Team added')
+    // Escape cancels the attempt rather than hiding a live code.
+    await page.keyboard.press('Escape')
+    await page.waitForFunction(() => window.calls.some((call) => call.command === 'executor_pairing_cancel'))
+    await page.waitForFunction(() => !document.getElementById('pair-dialog').open)
     await page.getByRole('button', { name: 'Add team', exact: true }).click()
     await page.getByRole('dialog').getByRole('button', { name: 'Get pairing code' }).click()
     await page.evaluate(() => { window.pairStatus = 'confirmation' })
-    await page.getByRole('button', { name: 'Confirm and connect' }).click()
+    await page.getByRole('button', { name: 'Connect', exact: true }).waitFor()
+    assert.match(await page.locator('#pairing-destination').textContent(), /UnlikeOtherAI \/ Platform on api\.nessie\.works/)
+    await page.screenshot({ path: join(output, `${host}-confirm.png`), fullPage: true })
+    await page.getByRole('button', { name: 'Connect', exact: true }).click()
+    await page.waitForSelector('.connection-row')
+    assert.equal(await page.locator('#pair-dialog').evaluate((dialog) => dialog.open), false)
+    await page.waitForFunction(() => window.calls.some((call) => call.command === 'executor_notify'))
+    assert.deepEqual((await lastCall(page, 'executor_notify')).args,
+      { title: 'Team added', body: 'This computer is paired with UnlikeOtherAI / Platform.' })
+    await page.getByRole('button', { name: 'Add team', exact: true }).click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Get pairing code' }).click()
+    await page.evaluate(() => { window.pairStatus = 'confirmation' })
+    await page.getByRole('button', { name: 'Connect', exact: true }).click()
     await page.waitForFunction(() => document.querySelectorAll('.connection-row').length === 2)
     assert.equal(await page.locator('#connection option').count(), 2)
     assert.equal(await page.locator('#running').isChecked(), true)
+    assert.equal(await page.getByRole('button', { name: 'Remove UnlikeOtherAI / Research from this computer' }).count(), 1)
     await page.screenshot({ path: join(output, `${host}-teams.png`), fullPage: true })
 
     // Every setting saves itself; there is no Save button anywhere.
     await page.locator('#connection').selectOption('team-0')
-    await page.locator('[data-tab="commands"]').click()
-    assert.equal(await page.getByRole('button', { name: /save/i }).count(), 0)
+    await page.getByRole('tab', { name: 'Commands' }).click()
+    assert.equal(await page.getByRole('button', { name: /^save/i }).count(), 0)
     assert.equal(await page.locator('#existing-coding-sessions').isChecked(), true)
+    // A save that fails puts the switch back, says so in the window, and offers Try again.
+    await page.evaluate(() => { window.failConfigure = 'Nessie Executor could not write this change.' })
+    await page.locator('#existing-coding-sessions').click()
+    await page.getByRole('button', { name: 'Try again' }).waitFor()
+    assert.match(await status(), /weren’t saved: Nessie Executor could not write this change\. Your previous settings still apply\./)
+    assert.equal(await page.locator('#existing-coding-sessions').isChecked(), true)
+    await page.evaluate(() => { window.failConfigure = null })
     await page.locator('#existing-coding-sessions').uncheck()
     await page.waitForFunction(() => window.existingSessions['team-0'] === false)
+    await page.waitForFunction(() => document.getElementById('save-status').textContent === 'Settings saved')
+    assert.equal(await page.getByRole('button', { name: 'Try again' }).isHidden(), true)
+    // Only listed commands waits for its first command instead of saving an empty list.
+    const saves = await page.evaluate(() => window.calls.filter((call) => call.command === 'executor_configure').length)
     await page.locator('#command-mode').selectOption('allowlist')
+    await page.getByText('Add at least one allowed command.').waitFor()
+    assert.equal(await page.evaluate(() => window.calls.filter((call) => call.command === 'executor_configure').length), saves)
     await page.locator('#command-allowlist').fill('git *')
     await page.locator('#command-denylist').fill('git push *')
     await page.waitForFunction(() => window.policies['team-0'].denylist[0] === 'git push *')
@@ -143,29 +177,39 @@ try {
     await page.waitForFunction(() => document.getElementById('command-mode').value === 'all')
     assert.equal(await page.locator('#existing-coding-sessions').isChecked(), true)
     await page.screenshot({ path: join(output, `${host}-commands.png`), fullPage: true })
-    await page.getByRole('button', { name: 'Connect a Claude channel…' }).click()
+    await page.getByRole('button', { name: 'Set up Claude Code to receive messages…' }).click()
     assert.match(await page.locator('#claude-channel-config').textContent(), /serve-existing-claude-channel/)
     assert.match(await page.locator('#claude-dialog').textContent(), /dangerously-load-development-channels/)
     await page.screenshot({ path: join(output, `${host}-claude-setup.png`), fullPage: true })
     await page.locator('#claude-dialog').getByRole('button', { name: 'Close' }).click()
 
     // New teams reach the home Nessie folder and the shared folder; adding one saves at once.
-    await page.locator('[data-tab="folders"]').click()
-    assert.match(await page.locator('#reach-folders').textContent(), /\/Users\/person\/Nessie.*\/Users\/Shared/)
+    await page.getByRole('tab', { name: 'Folders' }).click()
+    assert.match(await page.locator('#reach-folders').textContent(), /Nessie\/Users\/person\/Nessie.*Shared\/Users\/Shared/)
     await page.getByRole('button', { name: 'Add folder…' }).click()
     await page.waitForFunction(() => window.folders['team-1'].some((folder) => folder.name === 'notes'))
     await page.screenshot({ path: join(output, `${host}-folders.png`), fullPage: true })
-    await page.locator('[data-tab="settings"]').click()
+    for (const name of ['Nessie', 'Notes']) {
+      await page.getByRole('button', { name: `Stop sharing ${name} with UnlikeOtherAI / Research` }).click()
+      await page.waitForFunction((folder) => !window.folders['team-1'].some((entry) => entry.path.endsWith(folder)), name)
+    }
+    assert.equal(await page.getByRole('button', { name: 'Stop sharing Shared with UnlikeOtherAI / Research' }).isDisabled(), true)
+    await page.getByText('Keep at least one folder.').waitFor()
+    await page.getByRole('tab', { name: 'Settings' }).click()
     await page.locator('#autostart').check()
     await page.waitForFunction(() => window.enabled)
     await page.screenshot({ path: join(output, `${host}-settings.png`), fullPage: true })
 
     // One switch turns every team off; removing a team signs it off.
     await page.locator('#running-switch').click()
-    await page.waitForFunction(() => document.getElementById('running-label').textContent === 'Off')
+    await page.waitForFunction(() => !document.getElementById('running').checked && !document.getElementById('running').disabled)
     assert.deepEqual((await lastCall(page, 'executor_set_running')).args, { running: false })
-    await page.locator('[data-tab="teams"]').click()
-    await page.locator('.connection-row').first().getByRole('button', { name: 'Remove' }).click()
+    assert.equal(await page.locator('#running-label').textContent(), 'All team connections')
+    await page.waitForFunction(() => window.calls.at(-1)?.command === 'executor_notify' || window.calls.some((call) =>
+      call.command === 'executor_notify' && call.args.title === 'Team connections off'))
+    await page.getByRole('tab', { name: 'Teams' }).click()
+    await page.getByRole('button', { name: 'Remove UnlikeOtherAI / Platform from this computer' }).click()
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'remove-cancel')
     assert.match(await page.locator('#remove-summary').textContent(), /UnlikeOtherAI \/ Platform/)
     await page.screenshot({ path: join(output, `${host}-remove.png`), fullPage: true })
     await page.getByRole('button', { name: 'Remove team' }).click()

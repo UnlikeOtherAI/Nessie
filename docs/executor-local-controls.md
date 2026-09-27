@@ -15,38 +15,51 @@ bridge checks its main-frame file URL, and the Windows capability has no
 remote origins. Nessie Desktop's hosted-page bridge exposes no configure or
 change-workspace commands.
 
-The header holds the **team picker**, above a compact tab bar, and one
-**on/off switch** for every team connection on the computer. Folders and
-Commands always show the team the picker names. **Teams** is an overview: each
-paired team with its connection state (and, on macOS, why it last failed) and
-**Remove**. The switch starts or stops every connection at once, without
-per-team dialogs; it is not stored, so paired connections still start when
-the app opens.
+The header holds **All team connections**, one switch for every team
+connection on the computer, and — once a team is paired — **Folders and
+commands for**, the team picker, above a compact tab bar (real ARIA tabs with
+arrow-key movement). Folders and Commands show only after the picked team's
+settings have loaded, so a field never shows one team's values while the
+picker names another. **Teams** is an overview: each paired team with its
+connection state, its server (and, on macOS, why it last failed) and
+**Remove**. The switch starts or stops every connection this app controls at
+once, without per-team dialogs; it is not stored, so paired connections start
+again when the app opens, and turning it off says so. A connection another app
+or CLI runs is left alone and named.
 
-**Add team** opens a dialog that asks only for the Nessie address and requests
-an eight-digit code from the unauthenticated pairing start endpoint. The code
-appears in large black text with **Copy**. Paste it into Nessie's **Admin ›
-Computers › Pair a computer** popup, which explains both the app and CLI entry
-points. Review the fingerprint in Nessie, then confirm the claimed
-organisation and team in the dialog. Expiry, single use and confirmation
-bound to the displayed claim remain enforced by the runtime. A pending attempt
-reopens its dialog when it needs the computer.
+**Add team** opens a dialog that asks only for the Nessie server address and
+requests an eight-digit code from the unauthenticated pairing start endpoint.
+The code appears in large black text with **Copy** and **Open Nessie**. Select
+the team in Nessie, paste the code into **Admin › Computers › Pair a
+computer**, compare the computer fingerprint, then confirm the claimed
+organisation, team and server with **Connect**. Expiry, single use and
+confirmation bound to the displayed claim remain enforced by the runtime. An
+expired code offers **Get new code** in place; Escape cancels the attempt; an
+attempt left open when the app closed reopens its dialog. Each button says
+what it is doing while its request runs, and the countdown is not announced.
+Every dialog shows its own errors above its buttons.
 
-**Remove** asks for confirmation in a dialog, stops that team's connection and
-runs `unpair`: the computer signs off with its key, so Nessie shows it as
-Disconnected, and its local key, permissions and unapplied drafts are deleted
-(see [pairing](executor-pairing.md#platform-operation)). If Nessie cannot be
-reached the removal still completes and the console says Nessie will show the
-computer as Offline instead.
+**Remove** asks in a dialog that focuses **Cancel** first, then stops that
+team's connection and runs `unpair`: the computer signs off with its key, so
+Nessie shows it as Disconnected, and its local key, permissions and unapplied
+drafts are deleted (see [pairing](executor-pairing.md#platform-operation)).
+While it runs the dialog cannot be dismissed. If Nessie cannot be reached the
+removal still completes and the window says Nessie will show the computer as
+Offline instead.
 
 **There is no Save button.** Every change saves as soon as it is made — typing
 saves when it pauses or the field loses focus — one save at a time and without
-locking the window. Applying a change restarts that team's connection, as
-before. Each save, or burst of saves, ends with a system notification
-("Settings saved" — macOS Notification Center, a Windows toast); if
-notifications are off, the window's footer says it instead. A save the runtime
-refuses is shown in the window and nothing else changes. Closing the window
-hides it on both platforms, so a save in progress finishes.
+locking the window. Applying a change reconnects that team, which ends any
+sandboxed work it is running; the footer says "Saving and reconnecting …"
+meanwhile and "Settings saved" after. Each save, or burst of saves, also ends
+with a system notification (macOS Notification Center, a Windows toast); if
+notifications are off, the footer says it instead. A refused save stays in
+the footer with **Try again** until a save succeeds, says the previous
+settings still apply, and puts a switch it changed back. **Only listed
+commands** waits, with a note, until the list has its first command, since an
+empty list would refuse everything. The last folder cannot be removed; the
+page says to remove the team instead. Closing the window hides it on both
+platforms, so a save in progress finishes.
 
 **Open Nessie** opens the Nessie desktop app when it is installed and the team
 uses the hosted Nessie (the app only shows that service); otherwise it opens
@@ -162,8 +175,11 @@ and interactive-program settings without placing their contents in argv.
 `executor/tray-windows/test/renderer-harness.mjs` loads the shared assets in
 headless Playwright with each native transport stubbed. It checks the compact
 tab bar, pairing in a dialog with no folder choice, leading-zero codes, Copy,
-confirmation, two teams, that no Save button exists, autosave of commands,
-folders, existing sessions and login settings with their notifications,
+confirmation, Escape cancelling an attempt, errors inside dialogs, two teams,
+that no Save button exists, autosave of commands, folders, existing sessions
+and login settings with their notifications, a refused save putting its switch
+back with Try again, Only listed commands waiting for its first command, the
+last folder's disabled Remove,
 independent permissions per team, the global switch and Remove, and captures
 both platforms' screens. The existing admin `test:e2e:executor-pairing`
 checks the popup on desktop and mobile widths. Runtime tests cover local deny

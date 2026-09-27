@@ -5,7 +5,7 @@ use crate::{pipe_client::{call, ServiceResponse}, state::ServiceView};
 fn describe(executor_id: &str) -> Result<serde_json::Value, String> {
     match call(&serde_json::json!({ "command": "describe", "executorId": executor_id }))? {
         ServiceResponse::Describe(value) => Ok(value),
-        _ => Err("The executor could not describe this connection.".into()),
+        _ => Err("Couldn’t load this team’s settings. Try again.".into()),
     }
 }
 
@@ -54,7 +54,7 @@ fn remove(executor_id: &str) -> Result<serde_json::Value, String> {
     if !listed { return Err("This team is not paired on this computer.".into()); }
     match call(&serde_json::json!({ "command": "remove", "executorId": executor_id }))? {
         ServiceResponse::Removed { signed_off } => Ok(serde_json::json!({ "signedOff": signed_off })),
-        _ => Err("The executor answered the removal in a shape this app does not understand.".into()),
+        _ => Err("Couldn’t confirm whether this team was removed. Check Teams.".into()),
     }
 }
 
@@ -65,8 +65,7 @@ pub async fn executor_remove(executor_id: String) -> Result<serde_json::Value, S
 
 #[tauri::command]
 pub fn executor_autostart() -> Result<serde_json::Value, String> {
-    Ok(serde_json::json!({ "enabled": autostart::enabled()?,
-        "note": "This app and its team connections start when you sign in. Existing service connections run separately." }))
+    Ok(serde_json::json!({ "enabled": autostart::enabled()? }))
 }
 
 #[tauri::command]

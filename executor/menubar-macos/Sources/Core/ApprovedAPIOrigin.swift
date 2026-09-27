@@ -76,25 +76,20 @@ public enum ApprovedAPIOrigin {
             ))
         }
         if components.user != nil || components.password != nil {
-            return .failure(ExecutorRefusal("A pairing address carries no username or password."))
+            return .failure(ExecutorRefusal("Enter the server address without a username or password."))
         }
         let carriesMoreThanAnOrigin = components.query != nil
             || components.fragment != nil
             || !(components.path.isEmpty || components.path == "/")
         if carriesMoreThanAnOrigin {
             return .failure(ExecutorRefusal(
-                "A pairing address is an origin only — no path, query or fragment."
+                "Enter only the server address, without a page path or anything after it."
             ))
         }
         let origin = origin(scheme: scheme, host: host, port: components.port)
         if scheme == "https" { return .success(origin) }
         if isDevelopmentBuild, origin == localDevelopment { return .success(origin) }
-        return .failure(ExecutorRefusal(
-            scheme == "http"
-                ? "A pairing address must be HTTPS. Plain HTTP would expose the pairing challenge "
-                    + "on the network."
-                : "A pairing address must be HTTPS."
-        ))
+        return .failure(ExecutorRefusal("The server address must start with https://."))
     }
 
     /// How a surface names an origin to the person confirming it. A preset is

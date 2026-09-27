@@ -73,7 +73,11 @@ final class ExecutorConsoleBridge: NSObject, WKScriptMessageHandlerWithReply {
         ["kind": "reachable", "executors": connections.controllers.compactMap { controller -> [String: String]? in
             guard let description = controller.model.description else { return nil }
             var row = ["executorId": description.executorId, "daemonStatus": controller.model.daemon.rawValue]
-            if let failure = controller.failure { row["detail"] = failure.explanation }
+            // An unrecognised refusal's explanation only introduces its quote, so the quote is shown.
+            if let failure = controller.failure {
+                row["detail"] = failure.code == nil && !failure.detail.isEmpty
+                    ? "Couldn’t connect: \(failure.detail)" : failure.explanation
+            }
             return row
         }]
     }
@@ -220,8 +224,7 @@ final class ExecutorConsoleBridge: NSObject, WKScriptMessageHandlerWithReply {
             if let refusal = LaunchAtLogin.set(enabled) { throw refusal }
             return NSNull()
         }
-        return ["enabled": LaunchAtLogin.isEnabled,
-                "note": "Paired connections start when this app opens. Quitting the app stops them."]
+        return ["enabled": LaunchAtLogin.isEnabled]
     }
 
     private func chooseFolder() -> Any {

@@ -175,7 +175,7 @@ pub fn call(request: &serde_json::Value) -> Result<ServiceResponse, String> {
 /// not recognise is a failure, never an empty executor list.
 fn decode(answer: &str) -> Result<ServiceResponse, String> {
     let parsed: serde_json::Value = serde_json::from_str(answer.trim())
-        .map_err(|_| "the service answered in a shape this tray does not understand".to_owned())?;
+        .map_err(|_| "Nessie Executor couldn’t understand its service’s reply. Try again, or restart Nessie Executor.".to_owned())?;
     match parsed.get("status").and_then(serde_json::Value::as_str) {
         Some("pairing") => parsed.get("pairing").cloned().map(ServiceResponse::Pairing)
             .ok_or_else(|| "Pairing returned no answer.".to_owned()),
@@ -183,19 +183,19 @@ fn decode(answer: &str) -> Result<ServiceResponse, String> {
             let executors = serde_json::from_value(
                 parsed.get("executors").cloned().unwrap_or(serde_json::Value::Null),
             )
-            .map_err(|_| "the service answered in a shape this tray does not understand".to_owned())?;
+            .map_err(|_| "Nessie Executor couldn’t understand its service’s reply. Try again, or restart Nessie Executor.".to_owned())?;
             Ok(ServiceResponse::Status(executors))
         }
         Some("pairOk") => {
             let executor_id = parsed
                 .get("executorId")
                 .and_then(serde_json::Value::as_str)
-                .ok_or_else(|| "the service answered in a shape this tray does not understand".to_owned())?
+                .ok_or_else(|| "Nessie Executor couldn’t understand its service’s reply. Try again, or restart Nessie Executor.".to_owned())?
                 .to_owned();
             let fingerprint = parsed
                 .get("fingerprint")
                 .and_then(serde_json::Value::as_str)
-                .ok_or_else(|| "the service answered in a shape this tray does not understand".to_owned())?
+                .ok_or_else(|| "Nessie Executor couldn’t understand its service’s reply. Try again, or restart Nessie Executor.".to_owned())?
                 .to_owned();
             Ok(ServiceResponse::Pair { executor_id, fingerprint })
         }
@@ -203,20 +203,20 @@ fn decode(answer: &str) -> Result<ServiceResponse, String> {
             let description = parsed
                 .get("description")
                 .cloned()
-                .ok_or_else(|| "the service answered in a shape this tray does not understand".to_owned())?;
+                .ok_or_else(|| "Nessie Executor couldn’t understand its service’s reply. Try again, or restart Nessie Executor.".to_owned())?;
             Ok(ServiceResponse::Describe(description))
         }
         Some("removed") => parsed
             .get("signedOff")
             .and_then(serde_json::Value::as_bool)
             .map(|signed_off| ServiceResponse::Removed { signed_off })
-            .ok_or_else(|| "the service answered in a shape this tray does not understand".to_owned()),
+            .ok_or_else(|| "Nessie Executor couldn’t understand its service’s reply. Try again, or restart Nessie Executor.".to_owned()),
         Some("error") => Err(parsed
             .get("reason")
             .and_then(serde_json::Value::as_str)
             .unwrap_or("the service refused the request")
             .to_owned()),
-        _ => Err("the service answered in a shape this tray does not understand".to_owned()),
+        _ => Err("Nessie Executor couldn’t understand its service’s reply. Try again, or restart Nessie Executor.".to_owned()),
     }
 }
 

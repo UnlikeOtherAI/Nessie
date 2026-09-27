@@ -109,7 +109,7 @@ fn pairing_accepts_self_hosted_https_and_refuses_everything_else() {
     let http = pair_line_with_api("http://api.example.test", "challenge-value", absolute_workspace());
     assert_eq!(
         parse_request(&http),
-        Err("A pairing address must be HTTPS.".to_owned()),
+        Err("The server address must start with https://.".to_owned()),
     );
     let with_path = pair_line_with_api(
         "https://api.example.test/api.nessie.works",
@@ -118,7 +118,7 @@ fn pairing_accepts_self_hosted_https_and_refuses_everything_else() {
     );
     assert_eq!(
         parse_request(&with_path),
-        Err("A pairing address is an origin only — no path, query or fragment.".to_owned()),
+        Err("Enter only the server address, without a page path or anything after it.".to_owned()),
     );
 }
 

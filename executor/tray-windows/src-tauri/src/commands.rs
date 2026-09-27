@@ -30,7 +30,7 @@ pub fn view() -> ServiceView {
     match call(&serde_json::json!({ "command": "status" })) {
         Ok(ServiceResponse::Status(executors)) => ServiceView::Reachable { executors },
         Ok(_) => ServiceView::Unreachable {
-            reason: "the service answered in a shape this tray does not understand".to_owned(),
+            reason: "Nessie Executor couldn’t understand its service’s reply. Try again, or restart Nessie Executor.".to_owned(),
         },
         Err(reason) => ServiceView::Unreachable { reason },
     }
@@ -79,7 +79,7 @@ pub async fn start<R: Runtime>(app: AppHandle<R>, executor_id: String) -> Result
     }).await.map_err(|error| error.to_string())??;
     match response {
         ServiceResponse::Status(executors) => Ok(ServiceView::Reachable { executors }),
-        _ => Err("the service answered in a shape this tray does not understand".to_owned()),
+        _ => Err("Nessie Executor couldn’t understand its service’s reply. Try again, or restart Nessie Executor.".to_owned()),
     }
 }
 
@@ -101,7 +101,7 @@ pub async fn stop<R: Runtime>(app: AppHandle<R>, executor_id: String) -> Result<
     }).await.map_err(|error| error.to_string())??;
     match response {
         ServiceResponse::Status(executors) => Ok(ServiceView::Reachable { executors }),
-        _ => Err("the service answered in a shape this tray does not understand".to_owned()),
+        _ => Err("Nessie Executor couldn’t understand its service’s reply. Try again, or restart Nessie Executor.".to_owned()),
     }
 }
 

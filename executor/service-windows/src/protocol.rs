@@ -170,18 +170,18 @@ fn approved_api_base_url(value: &str) -> Result<String, String> {
         .parse::<url::Url>()
         .map_err(|_| "Choose Nessie cloud, DeepTest, an approved local API, or an HTTPS origin.".to_owned())?;
     if !parsed.username().is_empty() || parsed.password().is_some() {
-        return Err("A pairing address carries no username or password.".to_owned());
+        return Err("Enter the server address without a username or password.".to_owned());
     }
     if parsed.query().is_some()
         || parsed.fragment().is_some()
         || !(parsed.path() == "/" || parsed.path().is_empty())
     {
-        return Err("A pairing address is an origin only — no path, query or fragment.".to_owned());
+        return Err("Enter only the server address, without a page path or anything after it.".to_owned());
     }
     if parsed.scheme() == "https" {
         Ok(parsed.origin().unicode_serialization())
     } else {
-        Err("A pairing address must be HTTPS.".to_owned())
+        Err("The server address must start with https://.".to_owned())
     }
 }
 

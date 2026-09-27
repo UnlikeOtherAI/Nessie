@@ -106,7 +106,7 @@ impl Supervisor {
             "This executor's local state could not be read.",
         )?;
         serde_json::from_str(&output)
-            .map_err(|_| "the service answered in a shape this tray does not understand".to_owned())
+            .map_err(|_| "Nessie Executor couldn’t understand its service’s reply. Try again, or restart Nessie Executor.".to_owned())
     }
 
     /// Applies the full stdin-only policy representation with the same
