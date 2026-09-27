@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { useCanModifyProject } from '../../facades/projects/administration'
 import { useProjectBoards } from '../../facades/boards/hooks'
 import { BoardIcon } from '../../components/features/projects/kanban/BoardIcon'
+import { projectBoardName } from '../../components/features/projects/board-name-presentation'
 import { prewarmRowHandlers, usePrewarm } from '../../navigation/prewarm'
 import { BOARD_ICON, projectSections } from '../../navigation/project-sections'
 import { sidebarAriaCurrent } from '../../components/shared/row-a11y'
@@ -61,6 +62,7 @@ export const ProjectSectionRows = ({
   showBoardSelection,
 }: ProjectSectionRowsProps) => {
   const { t } = useTranslation('shell')
+  const { t: tProjects } = useTranslation('projects')
   const prewarm = usePrewarm()
   const boardsQuery = useProjectBoards(projectId)
   const boards = boardsQuery.data ?? []
@@ -221,7 +223,7 @@ export const ProjectSectionRows = ({
                           className="text-[color:var(--tx3)]"
                           iconEmoji={board.iconEmoji}
                         />
-                        <span className="min-w-0 flex-1 truncate">{board.name}</span>
+                        <span className="min-w-0 flex-1 truncate">{projectBoardName(board, tProjects)}</span>
                       </Link>
                     )
                   })}
