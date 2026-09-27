@@ -70,20 +70,16 @@ export const overviewRow = (item: AdminOverviewItem, teamName: TeamNames): Overv
         title: `${item.triggerName}: ${things(item.tickets, 'ticket is', 'tickets are')} waiting for a computer`,
         tone: 'stopped',
       }
-    case 'shared_mailboxes_signed_out':
+    case 'accounts_need_attention':
       return {
-        detail: 'Agents can’t read or send from them until somebody signs in again.',
-        href: teamScopedPath('/admin/connections', item.teamId),
-        id: `mailboxes:${item.teamId}`,
-        title: `${teamName(item.teamId)}: ${things(item.count, 'shared mailbox needs', 'shared mailboxes need')} signing in again`,
-        tone: 'stopped',
-      }
-    case 'company_cloud_browser_needs_attention':
-      return {
-        detail: 'Agents that browse with the company account can’t until it works again.',
-        href: '/admin/connections',
-        id: 'cloud-browser',
-        title: 'The company cloud browser account needs attention',
+        detail: item.count === 1
+          ? 'Agents can’t use it until it works again. Company connections says what it needs.'
+          : 'Agents can’t use them until they work again. Company connections says what each one needs.',
+        href: item.teamId ? teamScopedPath('/admin/connections', item.teamId) : '/admin/connections',
+        id: `accounts:${item.teamId ?? 'organisation'}`,
+        title: item.teamId
+          ? `${teamName(item.teamId)}: ${things(item.count, 'account needs', 'accounts need')} attention`
+          : `${things(item.count, 'company account needs', 'company accounts need')} attention`,
         tone: 'stopped',
       }
     case 'automatic_access_needs_reauthorization':

@@ -78,6 +78,11 @@ accounts".
   rows, standing send permissions, automations whose filter names the
   account, projects syncing through it, agents pinned to a plan, agents'
   browsers on it — and counts the rest without naming it.
+- **Admin › Overview counts the same rows, never a store.** Its "accounts
+  need attention" items count `listCompanyAccounts` — every team's and the
+  organisation's rows in one read — by status word, one item per scope, so
+  the number it shows is the number Company connections lists at the scope
+  the row opens, whatever kinds the projection gains.
 - **A finished connection says what is still missing.** The sign-in return,
   the mailbox form's success and the account page end with the step between
   the account and an agent using it, never a bare "Connected".
