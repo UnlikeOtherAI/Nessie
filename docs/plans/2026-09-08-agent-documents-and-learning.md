@@ -59,9 +59,10 @@ establish truth, confer access, or guarantee that a lesson improved a result.
   run. Search and progressively read the remaining documents and raw history.
 - **Learning follows ordinary work.** Explicit teaching and a successful example
   can produce a reusable procedure. Repetition is evidence, not a prerequisite.
-- **No Record routine button or mandatory recording mode.** Retire the capture
-  UX and its unused machinery after migrating its retained artifacts. Keep the
-  Workflows engine, existing installations and To-dos/checklist lifecycle.
+- **No Record routine button or mandatory recording mode.** The recording UI,
+  capture path and generalization jobs were retired on 2026-09-27. The removal
+  migration drops unadopted recording drafts without installations and retains
+  installed workflows. Keep the Workflow engine and To-dos/checklist lifecycle.
 - **Evidence survives distillation.** Every learned document revision links to
   its source messages, document versions, runs and observed outcomes.
 - **Visibility is not edit authority or disclosure permission.** Seeing an agent
@@ -388,9 +389,8 @@ then use existing install/run approvals. Reuse a vetted immutable skill artifact
 only for an executable instruction bundle, with source and references scanned,
 snapshots hash-bound and no runtime fetch of replacement instructions.
 
-Retire Record routine entry points and demonstration-only capture/generalization
-jobs after importing existing drafts and their provenance. Existing installed
-workflows keep running. A truncated old ToolCall preview is insufficient to
+Record routine entry points and demonstration-only capture/generalization jobs
+were removed. Existing installed workflows keep running. A truncated old ToolCall preview is insufficient to
 reconstruct executable arguments: ask for missing inputs or one authorized test
 run in normal conversation; never invent a replay trace or silently begin raw
 argument recording for every run. Persist only approved outputs and minimal
@@ -543,7 +543,7 @@ Do not claim self-improvement based only on growing memory/document counts.
 ## Relationship to existing plans
 
 This is the forward plan for agent knowledge and learning. It supersedes the
-recording-first UX in [learn-by-demonstration](2026-08-31-learn-by-demonstration.md)
+recording-first UX in [learn-by-demonstration](../done/2026-08-31-learn-by-demonstration.md)
 and the competing hidden agent-memory/document authoring direction in Phases D/E
 of [Knowledge & Memory Fabric](2026-05-30-knowledge-memory-fabric-plan.md).
 It preserves their implemented retrieval substrate and Workflow/To-do machinery;

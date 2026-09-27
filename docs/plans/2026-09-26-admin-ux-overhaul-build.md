@@ -230,7 +230,7 @@ is retitled Computers), `/knowledge-base/*`, `/documents/*`, `/mail/*`,
 | `/agents/tools?status=&source=&search=&instance=&deepWaterInstance=` | `/admin/advanced/tools?…` | app pages |
 | `/agents/task-sets/new?sourcePageId=&sourceVersionId=&format=` | `/admin/automations/batch-jobs/new?…` | Documents doorway |
 | `/agents/task-sets/:id?item=` | `/admin/automations/batch-jobs/:id?item=` | `worker/src/run/task-set-tools.ts` |
-| `/agents/workflows?template=&installation=&run=&failedRuns=&demonstrationDrafts=` | `/admin/automations?tab=workflows&…` | worker workflow-failure dispatch, channel Automations |
+| `/agents/workflows?template=&installation=&run=&failedRuns=` | `/admin/automations?tab=workflows&…` | worker workflow-failure dispatch, channel Automations |
 | `/tokens?uoa_billing=<v>` | `/admin/billing?uoa_billing=<v>` | `facades/billing/checkout-return.ts`, root redirect |
 | `/ops/usage` | `/admin/usage` | `worker/src/control/budget-alert-dispatch.ts` |
 | `/settings/push` | `/admin/advanced/push` | `api/src/services/push-credentials.ts` test push |

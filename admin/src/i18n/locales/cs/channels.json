@@ -22,17 +22,6 @@
     "openInTeamUsers": "Otevřít profil {{person}} v uživatelích týmu",
     "messageAgentInChannel": "Zpráva pro @{{agent}} v {{channel}}"
   },
-  "routine": {
-    "recordingBadge": "Nahrávání postupu · pouze strukturální kroky nástrojů",
-    "recordingDescription": "Naučte agenta postup společným provedením. Ukládají se pouze dokončená a anonymizovaná strukturální volání nástrojů; nahrávání se nikdy nespouští automaticky.",
-    "recordingTitle": "Nahrávání postupu",
-    "recordTitle": "Nahrát postup",
-    "visibleToChannel": "Záznam je viditelný všem v tomto kanálu.",
-    "stopAndGeneralise": "Zastavit a převést na koncept workflow",
-    "startedByAnother": "Tento záznam spustil jiný člen kanálu.",
-    "agentToTeach": "Agent k zaučení",
-    "startRecording": "Spustit záznam"
-  },
   "search": {
     "placeholder": "Hledat zprávy v tomto kanálu",
     "noMatches": "Žádné výsledky."
@@ -609,7 +598,6 @@
       "rejectTitle": "Zamítnout tuto akci?",
       "pageWaiting": "Čeká stránka na zveřejnění.",
       "todoWaiting": "Čeká šablona úkolů na schválení.",
-      "workflowWaiting": "Čeká naučený pracovní postup na schválení.",
       "agentWaiting": "Agent čeká, než bude moci spustit {{tool}}.",
       "today": "pro dnešek",
       "days30": "na 30 dní",
@@ -931,14 +919,6 @@
     "readOnlyAdmins": "Tento kanál je jen pro čtení. Přispívat mohou pouze správci.",
     "joinToSend": "Chcete-li posílat zprávy, připojte se ke kanálu.",
     "notMemberToSend": "Nejste členem tohoto kanálu, a proto v něm nemůžete posílat zprávy.",
-    "routineTeach": "Naučte agenta společným provedením rutiny. Ukládají se jen dokončená a anonymizovaná strukturální volání nástrojů; záznam se nikdy nespustí automaticky.",
-    "routineRecording": "Záznam rutiny",
-    "recordRoutine": "Nahrát rutinu",
-    "recordingVisible": "Záznam je viditelný všem v tomto kanálu.",
-    "stopGeneralise": "Zastavit a zobecnit do konceptu workflow",
-    "otherMemberRecording": "Tento záznam spustil jiný člen kanálu.",
-    "agentToTeach": "Agent k naučení",
-    "startRecording": "Spustit záznam",
     "agentManagePermission": "Agenty zde může přidávat nebo odebírat pouze vlastník či správce organizace.",
     "searchAgents": "Hledat agenty",
     "inChannel": "V tomto kanálu",

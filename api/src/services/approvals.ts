@@ -21,7 +21,7 @@ import { emitAuditEvent } from './audit.js'
 
 // The approval creator — the advisory-locked, deduplicating, ceiling-checked
 // open — lives in `@nessie/team-admin` so the worker's own doors (the PA
-// tools, the run's tool gate, demonstration generalisation) open requests
+// tools and the run's tool gate) open requests
 // through the same implementation instead of four drifted copies; it is
 // re-exported here so routes, MCP tools and tests keep one import site, the
 // same pattern `policy.ts` uses for `checkPolicy`.
@@ -423,4 +423,3 @@ export const sweepExpiredApprovals = async (prisma: PrismaClient) => {
 
   return expired.length
 }
-

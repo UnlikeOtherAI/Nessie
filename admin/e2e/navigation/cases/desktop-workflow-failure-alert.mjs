@@ -39,6 +39,11 @@ export const desktopWorkflowFailureAlert = {
     const reader = await proveColdLink(page, fixture.runId, '00-reader-failed-run')
     checks.ok('a channel-entitled reader opens the exact failed run cold', reader.opened)
     checks.ok('reader Back leaves the failed-run detail', reader.backClosed)
+    checks.equal(
+      'the Workflows page has no recording-drafts doorway',
+      await page.getByRole('button', { name: /demonstration drafts/i }).count(),
+      0,
+    )
 
     const frames = reader.frame ? [reader.frame] : []
     checks.close()

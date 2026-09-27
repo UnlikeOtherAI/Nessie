@@ -215,7 +215,6 @@ describe('chat tool doorway', () => {
       { id: 'favorite', priority: 90, width: 40 },
       { id: 'conversation-info', priority: 80, width: 40 },
       ...actions,
-      { id: 'record-routine', priority: 55, width: 40 },
       { id: 'call', priority: 50, width: 40 },
       { id: 'search', priority: 40, width: 40 },
     ]

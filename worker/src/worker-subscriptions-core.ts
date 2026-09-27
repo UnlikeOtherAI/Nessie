@@ -15,9 +15,7 @@ import {
   CallRingCancelJobPayloadSchema,
   CallRingDispatchJobPayloadSchema,
   DEEPSIGNAL_INSIGHT_FANOUT_TOPIC,
-  DEMONSTRATION_GENERALIZE_TOPIC,
   DeepSignalInsightFanoutJobPayloadSchema,
-  DemonstrationGeneralizeJobPayloadSchema,
   ExecutionEnvironmentAllocateJobPayloadSchema,
   ExecutionEnvironmentTerminateJobPayloadSchema,
   KNOWLEDGE_EMBED_TOPIC,
@@ -53,7 +51,6 @@ import { runDeepSignalInsightFanout } from './control/deepsignal-insight.js'
 import { MEMORY_CONSOLIDATION_TOPIC } from './run/memory-consolidation.js'
 import { allocateExecutionEnvironmentInstance, terminateExecutionEnvironmentInstance } from './control/execution.js'
 import { executeAttachmentThumbnailJob } from './control/attachment-thumbnail.js'
-import { generalizeDemonstration } from './control/demonstration-generalize.js'
 import { executeAutomaticMembershipProvisionJob } from './control/automatic-membership/provision.js'
 import { executeAutomaticMembershipReconcileJob } from './control/automatic-membership/reconcile.js'
 import { executeAutomaticMembershipRevalidateJob } from './control/automatic-membership/revalidate.js'
@@ -673,14 +670,6 @@ subscribe(
   {
     signal: abortSignal,
   },
-)
-subscribe(
-  DEMONSTRATION_GENERALIZE_TOPIC,
-  async (job) => {
-    const payload = DemonstrationGeneralizeJobPayloadSchema.parse(job.payload)
-    await generalizeDemonstration(prisma, payload, undefined, ledgerIdentity, realtimeTransport)
-  },
-  { signal: abortSignal },
 )
 subscribe(
   'execution.environment.allocate',

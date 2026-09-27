@@ -5,7 +5,7 @@ import { TimestampSchema } from './schema-primitives.js'
 /**
  * What an approval is asking for, as a closed vocabulary.
  *
- * `action` used to be free text: the four effectful actions existed only as
+ * `action` used to be free text: effectful actions existed only as
  * bare string literals scattered across the worker and the API, and the
  * effect dispatcher (`api/src/services/approval-effects.ts`) switched on the
  * same strings, ending in a silent `default: return {}`. Nothing linked a
@@ -22,8 +22,6 @@ export const APPROVAL_ACTIONS = {
   knowledgePagePublish: 'knowledge.page.publish',
   /** A run is suspended on a tool call a human must approve before it runs. */
   toolInvoke: 'tool.invoke',
-  /** A learned (demonstration-generalised) workflow wants adopting. */
-  workflowTemplateAdopt: 'workflow.template.adopt',
 } as const
 export type ApprovalAction = (typeof APPROVAL_ACTIONS)[keyof typeof APPROVAL_ACTIONS]
 
@@ -46,7 +44,6 @@ export const APPROVAL_EFFECT_ACTIONS: readonly ApprovalAction[] = [
   APPROVAL_ACTIONS.agentTodoTemplatePublish,
   APPROVAL_ACTIONS.knowledgePagePublish,
   APPROVAL_ACTIONS.toolInvoke,
-  APPROVAL_ACTIONS.workflowTemplateAdopt,
 ]
 
 /**
@@ -114,9 +111,9 @@ export type ResolveApprovalBody = z.infer<typeof ResolveApprovalBodySchema>
  * An approval lives in the conversation it came from and nowhere else: there
  * is no governance page to fall back to, so this metadata is the approval's
  * only doorway and every path that opens one writes it. It was previously
- * written inline by the run tool gate alone — the four other creators
+ * written inline by the run tool gate alone — the other creators
  * (`knowledge.page.publish` from a PA tool and from the MCP endpoint,
- * `agent.todo_template.publish`, `workflow.template.adopt`) opened a request
+ * `agent.todo_template.publish`) opened a request
  * with no card at all, which is what left them reachable only from the list
  * that no longer exists.
  *
