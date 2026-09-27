@@ -1,0 +1,820 @@
+{
+  "availability": {
+    "online": "Místní model je online",
+    "offline": "Místní model je offline",
+    "unknown": "Dostupnost místního modelu není známa",
+    "repair": "Opravit"
+  },
+  "ownership": {
+    "providedByNessie": "Poskytuje Nessie",
+    "teamOwned": "Ve vlastnictví týmu",
+    "unnamedMember": "Neznámý člen",
+    "noLongerMember": "Již není členem",
+    "anotherMember": "jiný člen",
+    "ownedByYou": "Vlastníte vy",
+    "ownedByNamed": "Vlastník: {{name}}",
+    "transferTeam": "Převést vlastnictví na tým",
+    "takeOwnership": "Převzít vlastnictví",
+    "transferBody": "Každý, kdo má k tomuto agentovi přístup přes kanál, může upravovat jeho pokyny, model, nástroje a limity.",
+    "claimBody": "Poté budete agenta moci upravovat pouze vy a vlastníci organizace.",
+    "transferTitle": "Převést vlastnictví agenta {{name}} na tým?",
+    "claimTitle": "Převzít vlastnictví agenta {{name}}?"
+  },
+  "thoughtStream": {
+    "title": "Průběh uvažování",
+    "unavailable": "Záznam uvažování bude dostupný v některé z příštích verzí."
+  },
+  "list": {
+    "title": "Agenti",
+    "newAgent": "Nový agent",
+    "noAgents": "Žádní agenti",
+    "range": "{{start}}–{{end}} z {{total}}",
+    "deleteAgent": "Smazat agenta",
+    "deleteTitle": "Smazat agenta?",
+    "deleteTitleNamed": "Smazat agenta {{name}}?",
+    "deleteBody": "Agent {{name}} přestane fungovat: bude odebrán ze všech kanálů, ve kterých je umístěn, jeho spouštěče budou smazány a právě probíhající běhy budou zrušeny. Jeho dosavadní práce zůstane v záznamech.",
+    "deleteFailed": "Agenta se nepodařilo smazat.",
+    "scope": {
+      "ariaLabel": "Rozsahy agentů",
+      "personal": {
+        "label": "Osobní agenti",
+        "description": "Váš osobní asistent a agenti, které vidíte pouze vy.",
+        "empty": "Zatím nemáte žádné osobní agenty. Začněte konverzaci s asistentem nebo vytvořte soukromého agenta."
+      },
+      "team": {
+        "label": "Sdílení agenti",
+        "description": "Sdílení agenti, které váš tým vytváří, přiřazuje ke kanálům a spouští.",
+        "empty": "Zatím nemáte žádné sdílené agenty. Vytvořte agenta a zapojte ho do svých kanálů."
+      },
+      "global": {
+        "label": "Globální agenti",
+        "description": "Agenti poskytovaní systémem. Jsou spravováni za vás a zde je nelze upravovat.",
+        "empty": "V tomto týmu nejsou dostupní žádní globální agenti."
+      }
+    },
+    "deleteNamed": "Smazat {{name}}",
+    "tabs": {
+      "ariaLabel": "Skupiny agentů",
+      "built-in": {
+        "label": "Vestavění",
+        "description": "Dodává je Nessie. Ve všech týmech jsou stejní a mění se jen při aktualizaci Nessie, takže je tu nikdo neupravuje. Otevřete agenta a zjistěte, co dělá, nebo si s ním promluvte.",
+        "empty": "V tomto týmu nejsou dostupní žádní vestavění agenti."
+      },
+      "mine": {
+        "label": "Moji",
+        "description": "Váš osobní asistent a agenti, které vidíte jen vy.",
+        "empty": "Zatím nemáte žádné vlastní agenty. Vytvořte soukromého pomocí tlačítka Nový agent."
+      },
+      "shared": {
+        "label": "Sdílení",
+        "description": "Agenti pracující ve sdílených kanálech, které vytváří a spouští váš tým.",
+        "empty": "Zatím tu nejsou žádní sdílení agenti. Vytvořte jednoho pro práci ve svých kanálech."
+      }
+    },
+    "conversationFailed": "S tímto agentem se nepodařilo otevřít konverzaci.",
+    "conversationFailedTitle": "Konverzace se neotevřela",
+    "message": "Napsat"
+  },
+  "detail": {
+    "title": "Agent",
+    "backToAgents": "Zpět na agenty",
+    "notFound": "Tento agent nebyl nalezen. Možná byl odstraněn nebo s vámi není sdílen.",
+    "loadFailed": "Agenty se nepodařilo načíst.",
+    "loading": "Načítání agenta…",
+    "systemAgentNote": "Tento agent je součástí Nessie. Ve všech týmech je stejný a mění se pouze při aktualizaci nasazení — zde ho nemůže upravit nikdo, ani vlastník organizace."
+  },
+  "avatar": {
+    "chooseImage": "Vyberte soubor obrázku, který chcete použít jako avatar.",
+    "saveStyleFailed": "Nepodařilo se uložit styl",
+    "editNamed": "Upravit avatar agenta {{name}}",
+    "change": "Změnit avatar",
+    "namedTitle": "Avatar agenta {{name}}",
+    "discard": "Zahodit",
+    "saving": "Ukládání…",
+    "useThis": "Použít",
+    "style": "Styl portrétu",
+    "stylePlaceholder": "Kreslený, fotografický, plochá ilustrace…",
+    "styleHelp": "Uloží se při generování a poté se použije pro portréty všech agentů — zde i v návrháři agentů.",
+    "describe": "Popište avatar",
+    "promptPlaceholder": "Něco konkrétního pro tento obrázek (volitelné)",
+    "generating": "Generování…",
+    "generate": "Generovat pomocí AI",
+    "uploadImage": "Nahrát obrázek",
+    "upload": "Nahrát",
+    "removeImage": "Odebrat obrázek",
+    "removeWarning": "Tím se odstraní vlastní avatar agenta. Tuto akci nelze vrátit.",
+    "removeTitle": "Odebrat obrázek avataru?",
+    "cropDescription": "Tažením změňte polohu, přibližujte posouváním nebo posuvníkem. Zaoblený čtverec bude avatarem agenta.",
+    "save": "Uložit avatar",
+    "editTitle": "Upravit avatar agenta",
+    "uploadFailed": "Avatar se nepodařilo nahrát",
+    "draftHint": "Volitelné. Nechte pole prázdné a Nessie při vytvoření agenta vygeneruje kreslený portrét pomocí Ledgeru.",
+    "replace": "Nahradit avatar",
+    "useAvatar": "Použít avatar",
+    "title": "Avatar agenta",
+    "uploadAvatar": "Nahrát avatar",
+    "generatingHeadshot": "Vytváření originálního portrétu",
+    "saveFailed": "Avatar se nepodařilo uložit",
+    "generateFailed": "Nepodařilo se vygenerovat portrét",
+    "replaceFailed": "Avatar se nepodařilo nahradit",
+    "removeFailed": "Avatar se nepodařilo odebrat"
+  },
+  "documents": {
+    "projectedReadOnly": "Požadované soubory tohoto agenta dodaného aplikací spravuje kód a jsou pouze pro čtení.",
+    "empty": "(Prázdné)",
+    "spaceUnavailable": "Tento prostor dokumentů není dostupný.",
+    "loading": "Načítání dokumentů…",
+    "overTokenLimit": "Základní pokyny mají odhadem {{estimated}} tokenů, což překračuje limit {{limit}}. Zkraťte je, než agent zahájí nebo obnoví běh.",
+    "guidance": "Publikované soubory AGENTS.md a personality.md ovlivňují každý nový běh. Přístup k dokumentům může být užší než přístup k agentovi. Neukládejte sem tajné údaje.",
+    "readOnly": "Pouze pro čtení",
+    "loadFailed": "Dokumenty tohoto agenta se nepodařilo načíst.",
+    "homeUnavailable": "Domovský prostor požadovaných dokumentů agenta {{name}} není dostupný.",
+    "noAccess": "Tohoto agenta vidíte, ale nemáte přístup k jeho dokumentům."
+  },
+  "messages": {
+    "roles": {
+      "user": "Uživatel",
+      "assistant": "Asistent",
+      "system": "Systém"
+    },
+    "empty": "Tento agent zatím nemá žádné nedávné zprávy.",
+    "pageUnavailable": "Tato stránka zpráv už není dostupná. Začněte znovu od nejnovějších nebo to zkuste znovu.",
+    "loading": "Načítání zpráv…",
+    "restartNewest": "Začít znovu od nejnovějších",
+    "noneVisible": "Na této stránce nejsou žádné viditelné zprávy",
+    "visibleCount_one": "Na této stránce je viditelná {{count}} zpráva",
+    "visibleCount_other": "Na této stránce je viditelných {{count}} zpráv",
+    "visibleCount": "Na této stránce je viditelných {{count}} zpráv",
+    "visibleCount_few": "Na této stránce jsou viditelné {{count}} zprávy"
+  },
+  "tools": {
+    "executionLog": "Záznam volání nástrojů",
+    "noCalls": "U tohoto agenta zatím nejsou zaznamenána žádná volání nástrojů.",
+    "running": "probíhá",
+    "success": "úspěch",
+    "failed": "selhalo",
+    "active": "aktivní",
+    "explicitAccessHelp": "Přístup k projektům a cloudovému prohlížeči se uděluje výslovně zde. Připojené aplikace spravujete v části Aplikace.",
+    "protectedAccessOwnerOnly": "Přístup k cloudovému prohlížeči a dalším chráněným nástrojům mohou měnit pouze vlastníci organizace.",
+    "protectedToolsLoading": "Chráněné nástroje se stále načítají. Počkejte na dokončení načítání katalogu a zkuste ukládání znovu.",
+    "missingRegistryEntry": "U chráněného nástroje {{tool}} chybí záznam v registru.",
+    "saveFailed": "Přístup k nástrojům se nepodařilo uložit.",
+    "saving": "Ukládání…",
+    "saveChanges": "Uložit změny"
+  },
+  "subAgents": {
+    "title": "Strom podřízených agentů",
+    "empty": "Tento agent zatím nemá žádné členy týmu.",
+    "member": "člen týmu",
+    "helper": "Pomocník"
+  },
+  "visibility": {
+    "title": "Viditelnost",
+    "private": "Soukromý",
+    "privateTitle": "Tohoto agenta můžete vidět a kontaktovat pouze vy",
+    "shared": "Sdílený",
+    "sharedTitle": "Tento agent může pracovat ve sdílených kanálech",
+    "ariaLabel": "Viditelnost agenta",
+    "privateHelp": "Soukromý — tohoto agenta můžete vidět a kontaktovat pouze vy.",
+    "sharedHelp": "Sdílený — agent může pracovat ve sdílených kanálech. Lidé, kteří vidí jeho kanály, ho mohou najít; ti, kteří do nich mohou přispívat, ho mohou oslovit.",
+    "lockedHelp": "Viditelnost se nastavuje při vytvoření agenta a později ji nelze změnit."
+  },
+  "tabs": {
+    "ariaLabel": "Sekce agenta",
+    "edit": "Upravit",
+    "to-dos": "Úkoly",
+    "activity": "Aktivita",
+    "sub-agents": "Podřízení agenti",
+    "tools": "Nástroje",
+    "messages": "Zprávy",
+    "documents": "Dokumenty",
+    "email": "E-mail"
+  },
+  "activity": {
+    "conversations": "Konverzace",
+    "current": "Aktuální aktivita",
+    "runningTool": "{{name}} právě používá nástroj {{tool}}.",
+    "runActive": "Běh {{runId}} je aktivní.",
+    "pending": "čeká",
+    "idle": "Tento agent je momentálně nečinný."
+  },
+  "runFailures": {
+    "title": "Nedávná selhání běhů",
+    "loading": "Načítání nedávných selhání…",
+    "loadFailed": "Nedávná selhání se nepodařilo načíst.",
+    "empty": "V poslední době neselhal žádný běh bez dozoru.",
+    "run": "Běh {{runId}}",
+    "messageUnavailable": "Toto spuštění selhalo. Podrobnosti zobrazíte po otevření spuštění."
+  },
+  "triggers": {
+    "groups": {
+      "time": {
+        "title": "Plánovaná spuštění",
+        "description": "Spouští se podle času, i když tu nikdo není."
+      },
+      "event": {
+        "title": "Události",
+        "description": "Spouští se, když se v týmu něco stane."
+      },
+      "webhook": {
+        "title": "Webhooky",
+        "description": "Spouští se na požadavek externího systému."
+      },
+      "manual": {
+        "title": "Ruční spuštění",
+        "description": "Spouští se pouze na pokyn uživatele."
+      }
+    },
+    "title": "Spouštěče",
+    "nextRun": "Další běh: {{time}}",
+    "lastFired": "Naposledy spuštěno: {{time}}",
+    "runNow": "Spustit nyní",
+    "resume": "Obnovit",
+    "pause": "Pozastavit",
+    "recentDeliveries": "Nedávná doručení",
+    "noDeliveries": "Zatím žádná doručení",
+    "run": "běh {{runId}}",
+    "manual": "ručně",
+    "ownerAccessRequired": "Vyžadován přístup vlastníka.",
+    "description": "Automatické spouštění a ruční spuštění tohoto agenta.",
+    "configuredCount": "{{count}} nakonfigurováno",
+    "configuredCount_one": "{{count}} nakonfigurováno",
+    "configuredCount_few": "{{count}} nakonfigurováno",
+    "configuredCount_other": "{{count}} nakonfigurováno",
+    "new": "Nový spouštěč",
+    "empty": "Agent {{name}} zatím nic nespouští automaticky.",
+    "notRunYet": "Zatím neběžel.",
+    "reauthorize": "Znovu autorizovat",
+    "edit": "Upravit",
+    "lastRun": "Naposledy spuštěno: {{time}}",
+    "ownerCanSee": "Pouze vlastník organizace může zobrazit a měnit, co agenta {{name}} spouští.",
+    "runPrompt": "Spustit agenta {{name}} podle plánu.",
+    "fireFailed": "Nepodařilo se spustit.",
+    "pauseFailed": "Nepodařilo se vypnout.",
+    "reauthorizeFailed": "Nepodařilo se znovu autorizovat.",
+    "resumeFailed": "Nepodařilo se obnovit.",
+    "descriptionFor": "Co agenta {{name}} spouští a kdy běžel naposledy.",
+    "seeAutomations": "Zobrazit v Automatizacích"
+  },
+  "triggerStatus": {
+    "active": "Aktivní",
+    "paused": "Pozastavený",
+    "error": "Chyba",
+    "needs_reauthorization": "Vyžaduje opětovné ověření"
+  },
+  "deliveryStatus": {
+    "delivered": "Doručeno",
+    "failed": "Selhalo",
+    "pending": "Čeká"
+  },
+  "designer": {
+    "chatFailed": "Návrhář agentů nemohl odpovědět. Zkuste to znovu.",
+    "sections": {
+      "ariaLabel": "Sekce nastavení agenta",
+      "basics": "Základní",
+      "model": "Model",
+      "behavior": "Chování",
+      "todos": "Úkoly",
+      "tools": "Nástroje"
+    },
+    "parentAgent": "Nadřazený agent",
+    "name": "Název",
+    "namePlaceholder": "např. Kontrola kódu",
+    "role": "Role",
+    "rolePlaceholder": "např. asistent, recenzent, analytik",
+    "systemPrompt": "Systémový pokyn",
+    "instructionsPlaceholder": "Pokyny pro agenta…",
+    "effort": "Náročnost uvažování",
+    "effortHelp": "Jak důkladně model uvažuje — neurčuje limit spotřeby běhu.",
+    "efforts": {
+      "none": {
+        "label": "Vypnuto",
+        "hint": "bez samostatného uvažování, pokud ho model umí vypnout"
+      },
+      "low": {
+        "label": "Nízká",
+        "hint": "rychlé, povrchní uvažování"
+      },
+      "medium": {
+        "label": "Střední",
+        "hint": "vyvážené — výchozí"
+      },
+      "high": {
+        "label": "Vysoká",
+        "hint": "důkladné uvažování v několika krocích"
+      },
+      "xhigh": {
+        "label": "Ultra",
+        "hint": "nejhlubší uvažování, které model nabízí"
+      }
+    },
+    "todos": {
+      "title": "Úkoly",
+      "description": "Dejte agentovi opakovaně použitelné kontrolní seznamy, které může plnit.",
+      "privacy": "Pokyny ke krokům vidí každý, kdo vidí tohoto agenta. Nevkládejte do nich tajné údaje.",
+      "ownerOnly": "Úkoly mohou zapínat a vypínat pouze vlastníci organizace.",
+      "enable": "Zapnout úkoly pro tohoto agenta"
+    },
+    "tools": {
+      "title": "Nástroje",
+      "accessHelp": "Přístup k projektům se uděluje výslovně. Chráněné nástroje se spravují na stránkách Nástroje a Aplikace.",
+      "protectedHelp": "Nástroje vyžadující výslovné oprávnění nelze upravovat v návrháři agentů.",
+      "manageIn": "Spravujte je v části",
+      "ownerManages": "Spravuje je vlastník organizace v části Nástroje.",
+      "executorGrantHelp": "Operace vykonavatele vyžadují samostatné přesné oprávnění pro agenta a vykonavatele.",
+      "manageExecutors": "Spravovat vykonavatele a přístup",
+      "enabledCount": "{{enabled}}/{{total}} zapnuto",
+      "enabled": "{{name}} je zapnutý",
+      "disabled": "{{name}} je vypnutý",
+      "enable": "Zapnout {{name}}",
+      "disable": "Vypnout {{name}}",
+      "noneRegistered": "Pro tuto organizaci zatím nejsou registrovány žádné nástroje.",
+      "loadFailed": "Nástroje se nepodařilo načíst.",
+      "loading": "Načítání nástrojů…",
+      "search": "Hledat nástroje…",
+      "noMatches": "Nástrojům neodpovídá „{{query}}“."
+    },
+    "model": "Model",
+    "noModelMatches": "Tomuto hledání neodpovídají žádné modely",
+    "loadingModels": "Načítání modelů…",
+    "searchModels": "Hledat modely…",
+    "runsThrough": "Běží přes {{provider}}.",
+    "connectedAccounts": "Propojené účty",
+    "localNoFallback": "Místní modely se nikdy nepřepnou na cloudového poskytovatele.",
+    "modelUnavailableNamed": "Aktuální model ({{model}}) není dostupný — mohl být vyřazen nebo vypnut pro tuto organizaci. Vyberte náhradu.",
+    "modelUnavailable": "Uložený model agenta nebylo možné rozpoznat — vyberte náhradu.",
+    "organizationModels": "Modely organizace",
+    "linkSubscription": "Propojit osobní předplatné…",
+    "modelSources": {
+      "computers": "Vaše počítače",
+      "subscriptions": "Vaše předplatná",
+      "ledger": "Modely Ledger"
+    },
+    "openAssistant": "Otevřít návrháře agentů",
+    "assistant": "Návrhář agentů",
+    "mode": {
+      "ariaLabel": "Způsob vytvoření agenta",
+      "create": "Vytvořit",
+      "createTitle": "Popište agenta a návrhář agentů připraví návrh",
+      "configure": "Nastavit",
+      "configureTitle": "Nastavte všechny možnosti agenta sami"
+    },
+    "runLimits": {
+      "title": "Limity běhu",
+      "description": "Volitelné limity jednoho běhu. Prázdné pole znamená, že není stanoven výslovný limit — záložní limit nasazení stále platí.",
+      "noLimit": "Bez limitu",
+      "fields": {
+        "maxTokens": {
+          "label": "Max. počet tokenů",
+          "hint": "Celkový počet tokenů, které může běh spotřebovat."
+        },
+        "maxToolCalls": {
+          "label": "Max. volání nástrojů",
+          "hint": "Celkový počet volání nástrojů během běhu."
+        },
+        "maxIterations": {
+          "label": "Max. kroků uvažování",
+          "hint": "Počet cyklů uvažování a akce před zastavením běhu."
+        },
+        "maxDurationMinutes": {
+          "label": "Max. doba (minuty)",
+          "hint": "Doba běhu v reálném čase."
+        },
+        "maxCostCents": {
+          "label": "Max. náklady (centy)",
+          "hint": "Cenový strop běhu v centech."
+        }
+      },
+      "pageLimits": {
+        "description": "Volitelné. Ponechte pole prázdné, pokud agent nemá mít vlastní limit; limity organizace stále platí.",
+        "more": "Další limity",
+        "cost": {
+          "label": "Zastavit úlohu po (dolarech odhadovaných nákladů)",
+          "hint": "Úloha se zastaví, jakmile odhadované náklady dosáhnou této částky v dolarech."
+        }
+      }
+    },
+    "speech": {
+      "title": "Hlas a styl",
+      "description": "Hlas při hovoru a způsob, jakým tento agent všude komunikuje.",
+      "voiceHelp": "Použije se při hovoru s agentem. Jinak se použije výchozí hlas nasazení.",
+      "voice": "Hlas",
+      "deploymentDefault": "Výchozí pro nasazení",
+      "styleHelp": "Vyberte výchozí styl a upravte jeho znění podle potřeby.",
+      "styleLabel": "Jak s vámi agent mluví",
+      "custom": "Vlastní (upraveno níže)",
+      "none": "Žádný — styl není nastaven",
+      "ariaLabel": "Styl vyjadřování",
+      "placeholder": "např. Buďte struční a vynechte zdvořilostní fráze.",
+      "presets": {
+        "warm": "Vřelý a konverzační",
+        "direct": "Stručný a přímý",
+        "formal": "Formální a přesný",
+        "playful": "Hravý",
+        "patient": "Trpělivý a vysvětlující"
+      }
+    },
+    "chat": {
+      "name": "Návrhář agentů",
+      "continueTitle": "Přesunout do vaší konverzace s agentem {{name}} včetně aktuálního návrhu",
+      "opening": "Otevírání…",
+      "continue": "Pokračovat v chatu",
+      "close": "Zavřít {{name}}",
+      "guidedIntro": "Řekněte mi, co má agent dělat, a připravím jeho návrh.",
+      "guidedDetails": "Nastavím název, roli, model, pokyny a nástroje. Před vytvořením vše zkontrolujte nebo dolaďte v části Nastavit.",
+      "configureIntro": "Mohu za vás vyplnit tento formulář — název, roli, model, systémový pokyn a nástroje.",
+      "configureDetails": "Řekněte mi, co má agent dělat, a nastavím ho. Volba „Pokračovat v chatu“ přesune návrh do vaší vlastní konverzace se mnou.",
+      "placeholder": "Popište svého agenta…",
+      "stop": "Zastavit",
+      "send": "Odeslat",
+      "pageIntro": "Stránka: {{title}}. {{description}}",
+      "pageAction": "Zde vám mohu pomoci {{action}}.",
+      "pageExplain": "Mohu vám vysvětlit, co zde vidíte."
+    },
+    "avatar": {
+      "title": "Avatar",
+      "readOnly": "Součástí tohoto agenta.",
+      "help": "Kliknutím na tužku nahrajte obrázek nebo vygenerujte portrét."
+    },
+    "context": {
+      "default": {
+        "description": "Prohlédněte si agenta a týmová nastavení, ke kterým máte přístup."
+      },
+      "edit": {
+        "description": "Nastavte identitu, model, pokyny a limity běhu tohoto agenta.",
+        "action": "upravit nastavení agenta"
+      },
+      "activity": {
+        "description": "Podívejte se na dostupné konverzace, aktuální běh, spouštěče, nedávná volání nástrojů a záznam uvažování."
+      },
+      "sub-agents": {
+        "description": "Prohlédněte si delegované podagenty tohoto agenta a přejděte na ně."
+      },
+      "tools": {
+        "description": "Prohlédněte si nástroje tohoto agenta a změňte, které smí používat.",
+        "action": "změnit přístup k nástrojům a uložit ho"
+      },
+      "messages": {
+        "description": "Prohlédněte si zprávy, které tento agent odeslal nebo přijal."
+      },
+      "documents": {
+        "description": "Prohlédněte si a upravte verzované dokumenty agenta a spravujte jeho prostor dokumentů.",
+        "action": "upravit dokumenty a spravovat jejich prostor"
+      },
+      "email": {
+        "description": "Prohlédněte si schránku agenta, oprávnění k odesílání a korespondenci.",
+        "action": "nastavit e-mailovou adresu a oprávnění k odesílání"
+      },
+      "to-dos": {
+        "description": "Prohlédněte si opakovaně použitelné kontrolní seznamy a sledované úkoly agenta."
+      }
+    },
+    "instructionsLoadFailed": "Pokyny agenta se nepodařilo načíst.",
+    "loadingInstructions": "Načítání pokynů agenta…",
+    "approveLocalModel": "Před uložením schvalte tento místní model.",
+    "modelsLoadFailed": "Modely z katalogu se nepodařilo načíst.",
+    "back": "Zpět",
+    "cancel": "Zrušit",
+    "saving": "Ukládání…",
+    "creating": "Vytváření…",
+    "saveChanges": "Uložit změny",
+    "createAgent": "Vytvořit agenta",
+    "editTitle": "Upravit agenta",
+    "createTitle": "Návrhář agentů",
+    "saveBlocked": {
+      "create": {
+        "nameAndModel": "Pro vytvoření agenta zadejte název a vyberte model.",
+        "name": "Pro vytvoření agenta zadejte název.",
+        "model": "Pro vytvoření agenta vyberte model."
+      },
+      "save": {
+        "nameAndModel": "Pro uložení změn zadejte název a vyberte model.",
+        "name": "Pro uložení změn zadejte název.",
+        "model": "Pro uložení změn vyberte model."
+      }
+    },
+    "localOllamaPrefix": "Chcete-li tohoto agenta spouštět místně, připojte Ollamu na svém počítači v části"
+  },
+  "email": {
+    "loading": "Načítání e-mailu…",
+    "unavailable": "Hostovaný e-mail není v tomto nasazení dostupný.",
+    "missingPrefix": "Chybí:",
+    "createIntro": "Dejte tomuto agentovi vlastní e-mailovou adresu. Lidé mu pak mohou psát přímo a on může odpovídat — ve výchozím nastavení s vaším schválením.",
+    "ownerCanCreate": "Adresu může tomuto agentovi přidělit vlastník organizace.",
+    "claimFailed": "Tuto adresu se nepodařilo získat.",
+    "addressPlaceholder": "podpora",
+    "claiming": "Získávání…",
+    "claimAddress": "Získat adresu",
+    "availableSuggestions": "Dostupné: {{suggestions}}",
+    "openMailbox": "Otevřít poštovní schránku",
+    "sending": "Odesílání",
+    "policy": {
+      "approval": {
+        "label": "Schválit každé odeslání",
+        "detail": "Každá zpráva čeká před odesláním na vaše schválení. Doporučeno."
+      },
+      "auto_reply": {
+        "label": "Odpovědi odesílat automaticky",
+        "detail": "Odpovědi v existující konverzaci se odešlou hned. Nová konverzace však stále čeká na vaše schválení."
+      },
+      "auto": {
+        "label": "Vše odesílat automaticky",
+        "detail": "Každá zpráva se odešle hned, i lidem, kteří na tuto adresu dosud nepsali."
+      }
+    },
+    "sendPolicyHelpPrefix": "K odesílání je také třeba agentovi povolit nástroj",
+    "sendPolicyHelpSuffix": "na stránce Nástroje. Zpráva vytvořená z čehokoli, k čemu má agent přístup, ale její příjemce nikoli, vždy čeká na vaše schválení bez ohledu na toto nastavení.",
+    "deleteMailbox": "Smazat schránku",
+    "deleteBody": "Na adresu {{address}} už nebude možné přijímat poštu. Bude trvale zrušena a nikdo ji nebude moci znovu získat, takže nikdo nepřevezme kontakty tohoto agenta. Historie konverzací zůstane zachována pouze pro čtení.",
+    "deleteTitle": "Smazat tuto schránku?",
+    "sendPolicyHelp": "Tomuto agentovi musí být na stránce Nástroje povolen také nástroj {{tool}}. Bez ohledu na zásadu vždy čeká na vaše schválení zpráva s informacemi, ke kterým má agent přístup, ale její příjemce ne.",
+    "deleteBodyRetired": "Adresa {{address}} přestane přijímat poštu a bude trvale zrušena. Už ji nikdy nebude možné znovu přidělit, takže nikdo nepřevezme kontakty tohoto agenta. Historie konverzací zůstane zachována pouze pro čtení."
+  },
+  "settings": {
+    "userAgentsTitle": "Agenti"
+  },
+  "todos": {
+    "disabledTitle": "Úkoly jsou vypnuté",
+    "disabledOwner": "Zapněte úkoly v Nastavení na stránce agenta, aby mohl používat opakovaně použitelné kontrolní seznamy.",
+    "disabledMember": "Tento agent nemá zapnuté úkoly. Vlastník organizace je může zapnout v Nastavení na stránce agenta.",
+    "title": "Úkoly",
+    "loading": "Načítání úkolů…",
+    "loadFailed": "Úkoly se nepodařilo načíst.",
+    "createFailed": "Úkol se nepodařilo vytvořit.",
+    "updateStepFailed": "Krok se nepodařilo aktualizovat.",
+    "cancelFailed": "Úkol se nepodařilo zrušit.",
+    "startFailed": "Úkol se nepodařilo spustit.",
+    "archiveFailed": "Šablonu se nepodařilo archivovat.",
+    "ownerOnly": "Šablony úkolů mohou spravovat pouze vlastníci organizace.",
+    "ownerAccessTitle": "Je vyžadován přístup vlastníka",
+    "instances": {
+      "description": "Opakovaně použitelné seznamy a jejich aktuální průběh.",
+      "channelForRun": "Kanál pro spuštění",
+      "noChannel": "Žádné dostupné kanály",
+      "templateForNewTodo": "Šablona nového úkolu",
+      "noTemplates": "Žádné aktivní šablony",
+      "creating": "Vytváření…",
+      "newTodo": "Nový úkol",
+      "noTemplatesAvailable": "Před zahájením úkolu vytvořte nebo aktivujte šablonu.",
+      "empty": "Zatím žádné úkoly.",
+      "open": "Probíhající",
+      "recent": "Nedávné",
+      "runNow": "Spustit nyní",
+      "cancelTodo": "Zrušit úkol",
+      "openThread": "Otevřít vlákno",
+      "stepsFor": "Kroky: {{name}}",
+      "progress": "Hotovo {{done}} z {{total}} · {{date}}",
+      "changedByAgent": "agent",
+      "changedByPerson": "člověk",
+      "notChangedYet": "zatím nezměněno",
+      "stepStatusLabel": "Stav kroku {{number}}: {{title}}"
+    },
+    "templates": {
+      "title": "Šablony",
+      "description": "Opakovaně použitelné seznamy pro tohoto agenta. Pokyny ke krokům vidí každý, kdo může vidět agenta, proto do nich nevkládejte tajné údaje.",
+      "new": "Nová šablona",
+      "emptyOwner": "Zatím žádné šablony. Vytvořte seznam, který bude agent opakovaně používat.",
+      "emptyMember": "Nejsou k dispozici žádné šablony.",
+      "loadFailed": "Šablony se nepodařilo načíst.",
+      "loading": "Načítání šablon…",
+      "proposedByAgent": "navrhl agent",
+      "rejected": "zamítnuto",
+      "awaitingApproval": "čeká na schválení",
+      "stepCount_one": "{{count}} krok",
+      "stepCount_few": "{{count}} kroky",
+      "stepCount_other": "{{count}} kroků",
+      "stepsFor": "Kroky: {{name}}",
+      "edit": "Upravit",
+      "archive": "Archivovat",
+      "stepCount": "{{count}} kroků"
+    },
+    "editor": {
+      "editTitle": "Upravit šablonu",
+      "newTitle": "Nová šablona",
+      "stepCount": "{{count}} / {{max}} kroků",
+      "counter": "{{length}} / {{max}}",
+      "name": "Název",
+      "description": "Popis",
+      "orderedSteps": "Seřazené kroky",
+      "addStep": "Přidat krok",
+      "step": "Krok {{number}}",
+      "moveStepUp": "Přesunout krok {{number}} nahoru",
+      "moveStepDown": "Přesunout krok {{number}} dolů",
+      "moveUp": "Posunout nahoru",
+      "moveDown": "Posunout dolů",
+      "remove": "Odebrat",
+      "title": "Název",
+      "instructions": "Pokyny",
+      "cancel": "Zrušit",
+      "saving": "Ukládání…",
+      "save": "Uložit šablonu",
+      "create": "Vytvořit šablonu"
+    },
+    "status": {
+      "open": "Otevřený",
+      "running": "Probíhá",
+      "completed": "Dokončeno",
+      "cancelled": "Zrušeno"
+    },
+    "stepStatus": {
+      "pending": "Čeká",
+      "running": "Probíhá",
+      "completed": "Dokončeno",
+      "failed": "Selhalo",
+      "skipped": "Přeskočeno"
+    },
+    "templateStatus": {
+      "active": "Aktivní",
+      "draft": "Návrh",
+      "archived": "Archivováno"
+    },
+    "repeatSchedule": "Opakovat podle plánu",
+    "scheduleNeedsRepair": "Plán vyžaduje opravu · {{status}}",
+    "scheduleRepeats": "Opakuje se: {{name}} · {{status}}",
+    "schedule": "plán",
+    "scheduleCreateFailed": "Plán se nepodařilo vytvořit.",
+    "scheduleChannel": "Kanál",
+    "scheduleEveryHours": "Každých (hodin)",
+    "scheduling": "Plánování…",
+    "scheduledTriggerDescription": "Spouští tuto šablonu úkolů podle opakujícího se plánu.",
+    "scheduledTriggerName_one": "Opakovat úkol každou {{count}} hodinu",
+    "scheduledTriggerName_few": "Opakovat úkol každé {{count}} hodiny",
+    "scheduledTriggerName_other": "Opakovat úkol každých {{count}} hodin",
+    "scheduledTriggerName": "Opakovat úkol každých {{count}} hodin"
+  },
+  "mailbox": {
+    "title": "{{name}} — poštovní schránka",
+    "policy": {
+      "approval": "odpovědi vyžadují schválení",
+      "autoReply": "odpovědi se odesílají automaticky",
+      "auto": "zprávy se odesílají automaticky"
+    },
+    "noAddress": "Zatím bez adresy",
+    "noAddressHelp": "Tento agent nemá e-mailovou adresu. Vlastník organizace mu ji může přidělit v části E-mail agenta.",
+    "filter": "Filtrovat konverzace",
+    "all": "Vše",
+    "inbox": "Přijaté",
+    "sent": "Odeslané",
+    "noConversations": "Zatím žádné konverzace.",
+    "loadFailed": "Poštovní schránku se nepodařilo načíst.",
+    "loadingConversations": "Načítání konverzací…",
+    "selectConversation": "Vyberte konverzaci, kterou chcete číst.",
+    "conversationFailed": "Konverzaci se nepodařilo načíst.",
+    "loadingMessages": "Načítání zpráv…"
+  },
+  "personalAssistant": {
+    "title": "Osobní asistent",
+    "systemManaged": "Spravováno systémem",
+    "dmOnly": "Pouze přímé zprávy",
+    "sharedSurface": "Sdílená plocha",
+    "actsAsUser": "Jedná jako uživatel",
+    "noDelegation": "Bez delegování",
+    "privateDmNotice": "Tato přímá konverzace je soukromá. Nastavení správce mohou ovlivnit chování, ale asistent stále jedná s vašimi oprávněními.",
+    "promptPreview": "Náhled systémového pokynu:",
+    "noCustomPrompt": "Není nastaven žádný vlastní systémový pokyn.",
+    "enabledTools": "Povolené nástroje:",
+    "noToolOverrides": "Nejsou povoleny žádné vlastní přepisy nástrojů.",
+    "configUpdated": "Konfigurace aktualizována:"
+  },
+  "drawer": {
+    "title": "Podrobnosti agenta {{name}}",
+    "editDetails": "Upravit podrobnosti",
+    "close": "Zavřít",
+    "openPage": "Otevřít stránku agenta"
+  },
+  "privateHome": {
+    "open": "Otevřít soukromý kanál"
+  },
+  "table": {
+    "label": "Tabulka agentů",
+    "agentColumn": "Agent"
+  },
+  "members": {
+    "noAgents": "Žádní agenti",
+    "pausedPrivateAgents_one": "Pozastavený soukromý agent ({{count}})",
+    "pausedPrivateAgents_few": "Pozastavení soukromí agenti ({{count}})",
+    "pausedPrivateAgents_other": "Pozastavených soukromých agentů ({{count}})",
+    "pausedPrivateAgentsExplanation": "Agenti jsou pozastaveni, protože jejich vlastníci jsou deaktivováni. Jména a konfigurace zůstávají soukromé.",
+    "pausedPrivateAgents": "Pozastavených soukromých agentů ({{count}})"
+  },
+  "identity": {
+    "activeTool": "Aktivní nástroj: {{tool}}",
+    "lastActivity": "Poslední aktivita {{date}}",
+    "status": {
+      "idle": "Nečinný",
+      "thinking": "Přemýšlí",
+      "executing": "Pracuje",
+      "waiting_approval": "Čeká na schválení",
+      "waiting_input": "Čeká na váš vstup",
+      "error": "Chyba",
+      "offline": "Offline"
+    },
+    "blueprints": {
+      "agentDesigner": "Návrhář agentů",
+      "dashboardDesigner": "Návrhář řídicích panelů"
+    },
+    "roles": {
+      "personalAssistant": "Asistent",
+      "agentDesigner": "Návrhář agentů",
+      "dashboardDesigner": "Návrhář řídicích panelů"
+    }
+  },
+  "overhaul": {
+    "managedByTeam": "Spravuje tým",
+    "toolRegistryLead": "Spravujte je v",
+    "toolRegistry": "Registr nástrojů",
+    "executorGrant": "Operace exekutorů vyžadují samostatné přesné oprávnění executor-agent-operation.",
+    "executorAccess": "Spravovat exekutory a přístup",
+    "localIntro": "Chcete-li tohoto agenta spouštět místně, připojte Ollama ve svém počítači v části",
+    "connectedAccounts": "Připojené účty",
+    "localNoCloud": ". Místní modely nikdy nepřecházejí na cloudového poskytovatele.",
+    "aiModels": "Modely AI →",
+    "projectDelegatedOnly": "Dostupné pouze při spuštění člověkem v projektovém kanálu, do kterého je tento agent přidán.",
+    "toolCategories": {
+      "conversation": {
+        "label": "Konverzace",
+        "description": "Čtení, psaní a reakce na zprávy."
+      },
+      "channels": {
+        "label": "Kanály",
+        "description": "Vyhledávání, připojování a správa kanálů."
+      },
+      "knowledge": {
+        "label": "Znalostní báze",
+        "description": "Čtení a úpravy znalostní báze, dokumentů a komentářů."
+      },
+      "files": {
+        "label": "Soubory a přílohy",
+        "description": "Čtení a úpravy souborů a příloh zpráv."
+      },
+      "spreadsheets": {
+        "label": "Tabulky",
+        "description": "Čtení a úpravy buněk, vzorců, listů, řazení a filtrů."
+      },
+      "web": {
+        "label": "Web a výzkum",
+        "description": "Vyhledávání na veřejném webu a hloubkový výzkum."
+      },
+      "browser": {
+        "label": "Prohlížeč",
+        "description": "Ovládání skutečného webového prohlížeče."
+      },
+      "email-calendar": {
+        "label": "E-mail a kalendář",
+        "description": "Čtení a úpravy pošty, kalendáře a kontaktů uživatele."
+      },
+      "agent-mailbox": {
+        "label": "Pošta agenta",
+        "description": "Odesílání a čtení pošty na vlastní adrese agenta."
+      },
+      "calls": {
+        "label": "Volání",
+        "description": "Vytváření odkazů na schůzky a vyzvánění v kanálu."
+      },
+      "scheduling": {
+        "label": "Plány a spouštěče",
+        "description": "Pozdější nebo opakované spouštění práce."
+      },
+      "todos": {
+        "label": "Úkoly",
+        "description": "Udržování a plnění sledovaného seznamu úkolů."
+      },
+      "projects": {
+        "label": "Projekty a tikety",
+        "description": "Vytváření projektů a správa tiketů na jejich nástěnkách."
+      },
+      "agents": {
+        "label": "Agenti a delegování",
+        "description": "Vytváření agentů, jejich přidávání do kanálů a delegování práce."
+      },
+      "apps": {
+        "label": "Aplikace a konektory",
+        "description": "Instalace a autorizace aplikací a konektorů třetích stran."
+      },
+      "connectors": {
+        "label": "Konektory (MCP)",
+        "description": "Nástroje poskytované nainstalovanými aplikacemi organizace."
+      },
+      "other": {
+        "label": "Ostatní",
+        "description": "Zaregistrováno pro organizaci bez určené kategorie."
+      },
+      "executors": {
+        "label": "Počítače",
+        "description": "Párování a ovládání počítačů, na kterých se spouští místní práce."
+      },
+      "dashboards": {
+        "label": "Nástěnky",
+        "description": "Vytváření a prohlížení nástěnek a jejich widgetů."
+      },
+      "workflows": {
+        "label": "Workflow",
+        "description": "Zaznamenávání, náhled a přenos stavu ve workflow."
+      },
+      "team": {
+        "label": "Lidé a tým",
+        "description": "Vyhledávání v adresáři týmu a změna předvoleb."
+      }
+    }
+  }
+}

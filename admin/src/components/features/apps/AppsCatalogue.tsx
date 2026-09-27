@@ -35,6 +35,7 @@ import { Notice } from '../../primitives/Notice'
 import { EmptyState } from '../../shared/EmptyState'
 import { useApps } from '../../../facades/apps/hooks'
 import { useDebouncedValue } from '../../../hooks/useDebouncedValue'
+import { appText } from '../../../i18n/apps'
 import { registerViewportMediaQuery, useViewport } from '../../../hooks/useViewport'
 
 /**
@@ -230,7 +231,7 @@ export const AppsCatalogue = ({ onAddCustomApp }: AppsCatalogueProps) => {
             // Never let a failed load render as "nothing is published" — that
             // is a different fact with a different next move.
             <Notice className="mt-8" role="alert" tone="danger">
-              We couldn&apos;t load the app catalogue. Refresh the page to try again.
+              {appText('catalogue.loadError')}
             </Notice>
           ) : empty ? (
             <div className="mt-8" data-testid="apps-empty">

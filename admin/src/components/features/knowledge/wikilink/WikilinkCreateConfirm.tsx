@@ -1,4 +1,5 @@
 import { useRef } from 'react'
+import { useTranslation } from 'react-i18next'
 import { usePopoverPlacement } from '../../../../lib/popover-placement-hook'
 
 const POPOVER_WIDTH = 260
@@ -20,6 +21,7 @@ export const WikilinkCreateConfirm = ({
   onConfirm: () => void
   title: string
 }) => {
+  const { t } = useTranslation('knowledgeContent')
   const panelRef = useRef<HTMLDivElement>(null)
   const placed = usePopoverPlacement({
     // `at` is the clicked link's centre-bottom in window coordinates.
@@ -35,7 +37,7 @@ export const WikilinkCreateConfirm = ({
   return (
     <>
       <button
-        aria-label="Dismiss"
+        aria-label={t('wikilink.dismiss')}
         className="fixed inset-0 z-40 cursor-default"
         onClick={onCancel}
         type="button"
@@ -51,21 +53,21 @@ export const WikilinkCreateConfirm = ({
             : { top: 0, left: 0, visibility: 'hidden' as const }),
         }}
       >
-        <p className="text-[color:var(--tx)]">Create document “{title}” in this space?</p>
+        <p className="text-[color:var(--tx)]">{t('wikilink.createDocument', { title })}</p>
         <div className="flex justify-end gap-2">
           <button
             className="admin-button admin-button-secondary admin-button-compact"
             onClick={onCancel}
             type="button"
           >
-            Cancel
+            {t('cancel')}
           </button>
           <button
             className="admin-button admin-button-primary admin-button-compact"
             onClick={onConfirm}
             type="button"
           >
-            Create
+            {t('wikilink.create')}
           </button>
         </div>
       </div>

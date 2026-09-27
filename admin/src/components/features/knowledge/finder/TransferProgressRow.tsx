@@ -1,4 +1,5 @@
 import { KNOWLEDGE_ICONS, KnowledgeGlyph } from '../knowledge-icons'
+import { useTranslation } from 'react-i18next'
 import { transferProgressSentence, type TransferProgress } from './transfer-copy'
 
 /**
@@ -40,6 +41,7 @@ export const TransferProgressRow = ({
   onRetry,
   progress,
 }: TransferProgressRowProps) => {
+  const { t } = useTranslation('knowledgeFinder')
   const running = progress.status === 'queued' || progress.status === 'running'
   const pct = progress.total > 0
     ? Math.min(100, Math.round((progress.done / progress.total) * 100))
@@ -61,7 +63,7 @@ export const TransferProgressRow = ({
       </span>
       {running ? (
         <span
-          aria-label={`${progress.done} of ${progress.total}`}
+          aria-label={t('transferProgress', { done: progress.done, total: progress.total })}
           className={BAR_CLASS}
           role="progressbar"
           aria-valuemax={progress.total}
@@ -76,13 +78,13 @@ export const TransferProgressRow = ({
       ) : null}
       {!running && onRetry ? (
         <button className={CONTROL_CLASS} onClick={onRetry} type="button">
-          <KnowledgeGlyph className="h-3 w-3" icon={KNOWLEDGE_ICONS.redo} />
-          <span className="text-xs">Retry</span>
+          <KnowledgeGlyph className="h-3 w-3" icon={KNOWLEDGE_ICONS.refresh} />
+          <span className="text-xs">{t('retry')}</span>
         </button>
       ) : null}
       {running ? null : (
         <button
-          aria-label="Dismiss"
+          aria-label={t('dismiss')}
           className={CONTROL_CLASS}
           onClick={onDismiss}
           type="button"

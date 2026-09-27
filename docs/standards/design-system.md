@@ -5,6 +5,9 @@ Authoritative standard, moved verbatim out of
 rather than loaded into every session. `CLAUDE.md` carries the one-line
 summary and points here; **this file is the rule**.
 
+Account-menu language selection and feature-owned translation catalogs follow
+the [localization standard](localization.md).
+
 
 - The admin is fully color-themed via CSS custom properties. **All color lives in
   `admin/src/styles.css`** — the base `:root` is the default "nebula" theme, and
@@ -410,8 +413,8 @@ summary and points here; **this file is the rule**.
   colour from the card (`currentColor`), never from the host's text tokens,
   which on a dark theme left pale type on white.
   The landing's sign-in link is `/login?launch=sso`: the PKCE verifier is
-  minted on the admin origin, so the landing hands off and the admin starts
-  the provider flow at once.
+  minted on the admin origin. The landing hands off to the admin sign-in
+  screen, where a person can choose a language before opening the provider.
   The landing has content after the doorway, so it renders the surface with
   `flow`: the document scrolls past the card (the page is at least the
   viewport, not exactly it, and the column no longer scrolls inside the card).

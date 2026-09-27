@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   useChangePassword,
   useSessions,
@@ -10,8 +11,11 @@ import { KeyValueList } from '../../components/shared/KeyValueList'
 import { Section } from '../../components/shared/PageBody'
 import { ActiveSessionsTable } from '../../components/features/settings/ActiveSessionsTable'
 import { ProgramsSignedInAsYou } from '../../components/features/paired-agents/ProgramsSignedInAsYou'
+import { formErrorMessage } from '../../facades/forms/form-errors'
+import i18n from '../../i18n/i18n'
 
 const ChangePasswordForm = () => {
+  const { t } = useTranslation('settings')
   const changePassword = useChangePassword()
   const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
@@ -22,19 +26,19 @@ const ChangePasswordForm = () => {
     event.preventDefault()
     setFeedback(null)
     if (newPassword !== confirmPassword) {
-      setFeedback({ kind: 'error', message: 'New passwords do not match.' })
+      setFeedback({ kind: 'error', message: t('security.passwordMismatch') })
       return
     }
     try {
       await changePassword.mutateAsync({ currentPassword, newPassword })
-      setFeedback({ kind: 'success', message: 'Password changed.' })
+      setFeedback({ kind: 'success', message: t('security.passwordChanged') })
       setCurrentPassword('')
       setNewPassword('')
       setConfirmPassword('')
     } catch (error) {
       setFeedback({
         kind: 'error',
-        message: error instanceof Error ? error.message : 'Failed to change password.',
+        message: formErrorMessage(error, t('security.passwordChangeFailed')),
       })
     }
   }
@@ -42,34 +46,34 @@ const ChangePasswordForm = () => {
   return (
     <form className="grid max-w-sm gap-3" onSubmit={submit}>
       <label className="grid gap-1 text-sm text-[color:var(--tx2)]">
-        Current password
+        {t('security.currentPassword')}
         <input
           autoComplete="current-password"
           className="admin-input"
           onChange={(event) => setCurrentPassword(event.target.value)}
-          placeholder="Current password"
+          placeholder={t('security.currentPassword')}
           type="password"
           value={currentPassword}
         />
       </label>
       <label className="grid gap-1 text-sm text-[color:var(--tx2)]">
-        New password
+        {t('security.newPassword')}
         <input
           autoComplete="new-password"
           className="admin-input"
           onChange={(event) => setNewPassword(event.target.value)}
-          placeholder="At least 8 characters"
+          placeholder={t('security.passwordMinimum')}
           type="password"
           value={newPassword}
         />
       </label>
       <label className="grid gap-1 text-sm text-[color:var(--tx2)]">
-        Confirm new password
+        {t('security.confirmNewPassword')}
         <input
           autoComplete="new-password"
           className="admin-input"
           onChange={(event) => setConfirmPassword(event.target.value)}
-          placeholder="Re-enter new password"
+          placeholder={t('security.reenterNewPassword')}
           type="password"
           value={confirmPassword}
         />
@@ -83,7 +87,7 @@ const ChangePasswordForm = () => {
         }
         type="submit"
       >
-        {changePassword.isPending ? 'Saving…' : 'Change password'}
+        {changePassword.isPending ? t('common.saving') : t('security.changePassword')}
       </button>
       <FeedbackBanner feedback={feedback} />
     </form>
@@ -97,6 +101,7 @@ const ChangePasswordForm = () => {
  * be two pages in two places; they answer the same question.
  */
 export const SecurityPage = () => {
+  const { t } = useTranslation('settings')
   const { me } = useAuthSession()
   const { data: sessions = [], isLoading } = useSessions()
 
@@ -107,11 +112,11 @@ export const SecurityPage = () => {
   const isLocalAccount = me.auth.providerType === 'local-bootstrap'
 
   return (
-    <SettingsPanel eyebrow="Your settings" title="Security">
+    <SettingsPanel eyebrow={t('security.yourSettings')} title={t('security.title')}>
       <div className="grid w-full gap-8">
         <Section
-          description="Devices currently signed in to your account. Signing one out ends its session."
-          title="Active sessions"
+          description={t('security.sessionsDescription')}
+          title={t('security.activeSessions')}
         >
           <ActiveSessionsTable isLoading={isLoading} sessions={sessions} />
         </Section>
@@ -121,19 +126,18 @@ export const SecurityPage = () => {
         <Section
           description={isLocalAccount
             ? undefined
-            : 'Your account signs in through an identity provider. Manage your password with that '
-              + 'provider.'}
-          title="Password"
+            : t('security.identityProviderPassword')}
+          title={t('security.password')}
         >
           {isLocalAccount ? <ChangePasswordForm /> : null}
         </Section>
 
-        <Section title="This device">
+        <Section title={t('security.thisDevice')}>
           <KeyValueList
             items={[
-              { label: 'Session ID', mono: true, value: me.session.sessionId },
-              { label: 'Issued', value: new Date(me.session.issuedAt).toLocaleString() },
-              { label: 'Auto redirect', value: me.auth.autoRedirectToSso ? 'Enabled' : 'Disabled' },
+              { label: t('profile.sessionId'), mono: true, value: me.session.sessionId },
+              { label: t('profile.issued'), value: new Date(me.session.issuedAt).toLocaleString(i18n.resolvedLanguage ?? i18n.language) },
+              { label: t('profile.autoRedirect'), value: me.auth.autoRedirectToSso ? t('common.enabled') : t('common.disabled') },
             ]}
           />
         </Section>

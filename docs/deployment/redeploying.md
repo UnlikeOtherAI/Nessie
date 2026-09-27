@@ -27,13 +27,13 @@ A commit on `main` is verified in one of two ways:
   scope left out. A commit whose own main CI run **failed** is never verified
   through a branch.
 
-Most merges land exactly the tree their branch's last run passed (38 of 89
-merges on 22–25 September did, 43%), so the tree route ships a merge on its
-push, about five minutes after merging, instead of after `main` rebuilds and
-retests the same tree for 25–30 minutes. Merging `main` into the branch before
-merging, and letting its CI finish, makes it apply. The images promoted are
-the branch run's, published under the `main` SHA; their OCI revision label
-still names the branch commit that built them.
+An identical-tree merge with all three branch image artifacts can ship on its
+push, without waiting for main CI. Branch image builds are now scoped to their
+inputs, so that fast route is available only when the branch built all three.
+Merging `main` into the branch before merging, and letting its CI finish, can
+make the tree identical. The images promoted are the branch run's, published
+under the `main` SHA; their OCI revision label still names the branch commit
+that built them.
 
 An automatic wake-up never ships the commit that is already live, nor anything
 older: the gate reads the SHA the newest successful deploy job shipped (its
@@ -120,13 +120,15 @@ data live in named Docker volumes outside the synced tree.
 
 ### Images are built on GitHub, never on the production host
 
-CI's `Production Image` matrix builds `app`, `admin`, and `web` once per run,
-exports Docker archives with an exact-SHA tag and OCI revision label, and saves
-`production-image-{app,admin,web}` artifacts: for 7 days on `main`, for 1 day
-on a branch, whenever the run's scope built them. A branch artifact is only
-ever promoted through the gate's tree rule, for a `main` commit with the
-identical tree; nothing from a branch is pushed to a registry. Only main
-refreshes the per-image `type=gha` build cache.
+CI's `Production Image` matrix builds all three images on `main`, because Deploy
+needs all three exact-SHA artifacts for each verified main revision. On a branch,
+each matrix leg builds only when its image inputs changed; a required check for
+an unaffected image reports an explicit skip. Built images are exported with an
+exact-SHA tag and OCI revision label and saved as `production-image-{app,admin,web}`
+artifacts for 7 days on `main` or 1 day on a branch. A branch run can take the
+identical-tree promotion path only when it saved **all three** images; otherwise
+Deploy waits for the full main CI run. Nothing from a branch is pushed to a
+registry. Only main refreshes the per-image `type=gha` build cache.
 
 Deploy's `build` job downloads from the **selected trusted successful CI run
 ID**, which can differ from the event that woke Deploy. It loads each image,

@@ -1,9 +1,10 @@
-import { CommsProviderSchema, type CommsProvider } from '@nessie/schemas'
+import { CommsProviderSchema } from '@nessie/schemas'
 import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 
 import { readIntentValues, useConsumedIntents } from '../../../navigation/intent'
 import { PROVIDER_LABEL, tabForProvider, type ConnectionTab } from './connection-tabs'
+import i18n from '../../../i18n/i18n'
 
 /**
  * A provider's sign-in comes back to Connected accounts with
@@ -23,30 +24,26 @@ const LANDING_INTENTS = ['connected', 'error', 'provider'] as const
  */
 const serviceName = (value: string | null): string => {
   const provider = CommsProviderSchema.safeParse(value)
-  return provider.success ? PROVIDER_LABEL[provider.data] : 'The service'
+  return provider.success
+    ? PROVIDER_LABEL[provider.data]
+    : i18n.t('page.unknownService', { ns: 'settingsConnections' })
 }
 
 const callbackErrorCopy = (service: string): Record<string, string> => ({
-  access_denied: 'Connection was not completed.',
-  account_mismatch: 'The account you chose does not match the connection you started.',
-  connect_failed: `${service} could not complete the connection. Try again.`,
-  connector_unavailable: `${service} is not available in this deployment.`,
-  invalid_callback: 'Connection was not completed. Try again.',
-  provider_access_blocked: `Your organisation does not currently allow this app to access ${service}.`,
-  reauthorization_required: `${service} needs you to sign in again.`,
-  state_invalid: 'That connection link has expired. Start again to continue.',
+  access_denied: i18n.t('page.callbackIncomplete', { ns: 'settingsConnections' }),
+  account_mismatch: i18n.t('page.accountMismatch', { ns: 'settingsConnections' }),
+  connect_failed: i18n.t('page.serviceConnectFailed', { ns: 'settingsConnections', service }),
+  connector_unavailable: i18n.t('page.serviceUnavailable', { ns: 'settingsConnections', service }),
+  invalid_callback: i18n.t('page.callbackRetry', { ns: 'settingsConnections' }),
+  provider_access_blocked: i18n.t('page.providerAccessBlocked', { ns: 'settingsConnections', service }),
+  reauthorization_required: i18n.t('page.serviceReauth', { ns: 'settingsConnections', service }),
+  state_invalid: i18n.t('page.linkExpired', { ns: 'settingsConnections' }),
 })
 
 /**
  * What is still missing once a sign-in lands (plan §6.7): never a bare
  * "connected", but the step between this account and an agent using it.
  */
-const NEXT_STEP: Record<CommsProvider, string> = {
-  google: 'Your agents can use it when you ask them, once their Google tools are on.',
-  microsoft: 'What it imports can wake an automation.',
-  slack: 'What it imports can wake an automation.',
-}
-
 export const landingMessage = (
   connected: string | null,
   error: string | null,
@@ -54,11 +51,16 @@ export const landingMessage = (
 ): string | null => {
   if (connected) {
     const known = CommsProviderSchema.safeParse(connected)
-    return known.success
-      ? `${PROVIDER_LABEL[known.data]} connected. ${NEXT_STEP[known.data]}`
-      : `${serviceName(connected)} connected.`
+    if (!known.success) {
+      return i18n.t('page.serviceConnected', { ns: 'settingsConnections', service: serviceName(connected) })
+    }
+    if (known.data === 'google') return i18n.t('page.googleConnected', { ns: 'settingsConnections' })
+    return i18n.t('page.importedConnected', { ns: 'settingsConnections', service: PROVIDER_LABEL[known.data] })
   }
-  return error ? callbackErrorCopy(serviceName(provider))[error] ?? 'Connection was not completed. Try again.' : null
+  return error
+    ? callbackErrorCopy(serviceName(provider))[error]
+      ?? i18n.t('page.callbackRetry', { ns: 'settingsConnections' })
+    : null
 }
 
 /** A line under the header, on the tab it is about; `tab: null` shows on whichever is open. */

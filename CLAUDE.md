@@ -169,7 +169,9 @@ schemas, with credentials captured only by secure forms; read
   (main for seven days, a branch for one) for gated promotion without
   rebuilding; [redeploying](docs/deployment/redeploying.md) defines the contract.
   CI splits the package suites into seven test legs on their own runners and
-  databases through `scripts/ci-tests.mjs`, behind the required `Test` check;
+  databases through `scripts/ci-tests.mjs`, behind the required `Test` check.
+  Branch runs skip test legs, smoke checks and image builds whose inputs did not
+  change; main builds every image for Deploy;
   [testing](docs/standards/testing.md) defines the local verification path and
   preserves ordinary shared-database test ordering. The Linux Desktop Bundle
   and Windows Native checks run in the separate Desktop CI workflow.

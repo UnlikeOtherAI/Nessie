@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type {
   CommsCapabilityState,
   CommsConnectionSummary,
@@ -33,10 +34,10 @@ const RISK_TONE: Record<CommsCapabilityState['risk'], PillTone> = {
   send: 'warning',
 }
 
-const RISK_LABEL: Record<CommsCapabilityState['risk'], string> = {
-  read: 'Read',
-  write: 'Write',
-  send: 'Send',
+const RISK_LABEL_KEY: Record<CommsCapabilityState['risk'], string> = {
+  read: 'permissions.read',
+  write: 'permissions.write',
+  send: 'permissions.send',
 }
 
 const CapabilityRow = ({
@@ -52,6 +53,7 @@ const CapabilityRow = ({
   busy: boolean
   onBlockChange: (next: GoogleCapabilityId[]) => void
 }) => {
+  const { t } = useTranslation('settingsConnections')
   const start = useStartCommsConnection()
   const [error, setError] = useState<string | null>(null)
 
@@ -74,7 +76,7 @@ const CapabilityRow = ({
       }
     } catch {
       popup?.close()
-      setError('Could not start the permission request. Please try again.')
+      setError(t('permissions.requestError'))
     }
   }
 
@@ -90,24 +92,24 @@ const CapabilityRow = ({
       title={
         <span className="flex flex-wrap items-center gap-2">
           <span className="text-xs font-semibold text-[color:var(--tx)]">
-            {capability.label}
+            {t(`googleCapability.${capability.id}.label`)}
           </span>
           <Pill radius="chip" size="sm" tone={RISK_TONE[capability.risk]} uppercase={false}>
-            {RISK_LABEL[capability.risk]}
+            {t(RISK_LABEL_KEY[capability.risk])}
           </Pill>
           {capability.granted && !capability.blocked ? (
             <Pill radius="chip" size="sm" tone="success" uppercase={false}>
-              Granted
+              {t('permissions.granted')}
             </Pill>
           ) : null}
           {capability.blocked ? (
             <Pill radius="chip" size="sm" tone="warning" uppercase={false}>
-              Blocked here
+              {t('permissions.blockedHere')}
             </Pill>
           ) : null}
           {capability.declined ? (
             <Pill radius="chip" size="sm" tone="danger" uppercase={false}>
-              Declined at Google
+              {t('permissions.declined')}
             </Pill>
           ) : null}
         </span>
@@ -120,7 +122,7 @@ const CapabilityRow = ({
             onClick={toggleBlock}
             type="button"
           >
-            {capability.blocked ? 'Unblock' : 'Block'}
+            {capability.blocked ? t('permissions.unblock') : t('permissions.block')}
           </button>
         ) : (
           <button
@@ -129,18 +131,21 @@ const CapabilityRow = ({
             onClick={() => void grant()}
             type="button"
           >
-            {start.isPending ? 'Opening…' : capability.declined ? 'Ask again' : 'Grant'}
+            {start.isPending
+              ? t('permissions.opening')
+              : capability.declined
+                ? t('permissions.askAgain')
+                : t('permissions.grant')}
           </button>
         )
       }
     >
       <p className="mt-1 text-xs leading-5 text-[color:var(--tx2)]">
-        {capability.explains}
+        {t(`googleCapability.${capability.id}.description`)}
       </p>
       {capability.blocked ? (
         <p className="mt-1 text-[11px] leading-4 text-[color:var(--tx3)]">
-          Blocked in Nessie. Google cannot hand back a single permission —
-          disconnect this account to revoke it at Google.
+          {t('permissions.blockedDescription')}
         </p>
       ) : null}
       <FormError className="mt-1">{error}</FormError>
@@ -155,6 +160,7 @@ export const ConnectionPermissions = ({
   connection: CommsConnectionSummary
   capabilities: CommsCapabilityState[]
 }) => {
+  const { t } = useTranslation('settingsConnections')
   const update = useUpdateCommsCapabilities()
 
   if (capabilities.length === 0) {
@@ -167,7 +173,7 @@ export const ConnectionPermissions = ({
 
   return (
     <div data-testid="connection-permissions">
-      <RowList label="Permissions">
+      <RowList label={t('permissions.rowLabel')}>
         {capabilities.map((capability) => (
           <CapabilityRow
             busy={update.isPending}

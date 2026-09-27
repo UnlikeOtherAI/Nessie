@@ -24,7 +24,10 @@
 //   code          '1' when any non-documentation file changed
 //   desktop       '1' when the Tauri desktop bundle's inputs changed
 //   windows_native '1' when Windows-native verification inputs changed
-//   images        '1' when a production container image's inputs changed
+//   image_*       '1' when that production container image's inputs changed
+//   test_*        '1' when that test group's inputs changed
+//   smoke         '1' when the API/worker smoke path changed
+//   upgrade       '1' when the API upgrade path changed
 //   turbo_scope   '--affected' when narrowing is safe; '' when it is not
 //
 // Local use: `node scripts/ci-scope.mjs` prints the decision and the reason.
@@ -77,15 +80,19 @@ const WINDOWS_NATIVE_PREFIXES = ['desktop/', 'executor/', 'packages/executor-con
 // and the test harnesses never enter a production image. Wider is not needed —
 // infrastructure/ (the Dockerfiles), scripts/ and the root manifests already
 // force `full` above, so no change to an image's build context can miss this.
-const IMAGE_PREFIXES = [
-  'admin/',
-  'web/',
-  'api/',
-  'worker/',
-  'cli/',
-  'gateway/',
-  'packages/',
-];
+const IMAGE_INPUTS = {
+  app: ['api/', 'worker/', 'cli/', 'gateway/', 'packages/'],
+  admin: ['admin/', 'packages/', 'api/prisma/'],
+  web: ['web/', 'packages/'],
+};
+
+const SHARED_TEST_PREFIXES = ['packages/'];
+const API_TEST_PREFIXES = ['api/', 'worker/']; // API imports the worker package.
+const WORKER_TEST_PREFIXES = ['worker/', 'executor/', 'api/prisma/'];
+
+function matchesPrefix(file, prefixes) {
+  return prefixes.some((prefix) => file.startsWith(prefix));
+}
 
 function git(args) {
   return execFileSync('git', args, { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 }).trim();
@@ -119,16 +126,46 @@ function isDocs(file) {
   return DOCS_PREFIXES.some((p) => file.startsWith(p)) || DOCS_SUFFIXES.some((s) => file.endsWith(s));
 }
 
-function isDesktop(file) {
-  return DESKTOP_PREFIXES.some((p) => file.startsWith(p));
-}
-
 export function isWindowsNative(file) {
   return WINDOWS_NATIVE_PREFIXES.some((p) => file.startsWith(p));
 }
 
 export function isImage(file) {
-  return IMAGE_PREFIXES.some((p) => file.startsWith(p));
+  return Object.keys(IMAGE_INPUTS).some((name) => isImageInput(name, file));
+}
+
+export function isImageInput(name, file) {
+  const prefixes = IMAGE_INPUTS[name];
+  if (!prefixes) throw new Error(`Unknown production image ${name}`);
+  // Every Dockerfile installs from the workspace manifests, even when that
+  // package's source is outside this image's build closure.
+  return file.endsWith('/package.json') || matchesPrefix(file, prefixes);
+}
+
+export function scopesForFiles(files, full = false) {
+  const changed = (prefixes) => full || files.some((file) => matchesPrefix(file, prefixes));
+  const code = full || files.some((file) => !isDocs(file));
+  const sharedTests = changed(SHARED_TEST_PREFIXES);
+  const apiTests = sharedTests || changed(API_TEST_PREFIXES);
+  const workerTests = sharedTests || changed(WORKER_TEST_PREFIXES);
+  const otherTests = full || files.some((file) => !isDocs(file)
+    && (file.startsWith('api/prisma/')
+      || (!file.startsWith('api/') && !file.startsWith('worker/'))));
+  const smoke = apiTests || workerTests;
+  return {
+    code,
+    desktop: changed(DESKTOP_PREFIXES),
+    windows_native: changed(WINDOWS_NATIVE_PREFIXES),
+    images: full || files.some(isImage),
+    image_app: full || files.some((file) => isImageInput('app', file)),
+    image_admin: full || files.some((file) => isImageInput('admin', file)),
+    image_web: full || files.some((file) => isImageInput('web', file)),
+    test_api: apiTests,
+    test_worker: workerTests,
+    test_other: otherTests,
+    smoke,
+    upgrade: changed(['api/']),
+  };
 }
 
 function decide() {
@@ -171,17 +208,13 @@ function decide() {
 function run() {
   const decision = decide();
   const files = decision.files ?? [];
-  const code = decision.full || files.some((f) => !isDocs(f));
-  const desktop = decision.full || files.some(isDesktop);
-  const windowsNative = decision.full || files.some(isWindowsNative);
-  const images = decision.full || files.some(isImage);
+  const scopes = scopesForFiles(files, decision.full);
 
   const outputs = {
     full: decision.full ? '1' : '',
-    code: code ? '1' : '',
-    desktop: desktop ? '1' : '',
-    windows_native: windowsNative ? '1' : '',
-    images: images ? '1' : '',
+    ...Object.fromEntries(Object.entries(scopes).map(([key, value]) => [key, value ? '1' : ''])),
+    test_leg: ({ api: scopes.test_api, 'worker-unit': scopes.test_worker,
+      'worker-db': scopes.test_worker, other: scopes.test_other })[process.env.CI_TEST_GROUP] ? '1' : '',
     turbo_scope: decision.full ? '' : '--affected',
   };
 

@@ -5,6 +5,7 @@ import {
   type DeepWaterResearchReadinessState,
 } from '@nessie/schemas'
 import { readinessCopy } from './research-presentation'
+import { deepWaterText } from './deep-water-text'
 
 /**
  * What the `/admin/apps/deep-water` hero says about DeepWater for this team, and
@@ -37,9 +38,9 @@ export const deepWaterTeamControls = (
 }
 
 export const TEAM_CONTROL_LABEL: Record<TeamControl, string> = {
-  turn_off: 'Turn off DeepWater',
-  turn_on: 'Turn on DeepWater',
-  update: 'Update DeepWater',
+  turn_off: deepWaterText('team.control.turnOff'),
+  turn_on: deepWaterText('team.control.turnOn'),
+  update: deepWaterText('team.control.update'),
 }
 
 /** The hero's one sentence about where DeepWater stands for this team. */
@@ -49,11 +50,10 @@ export const deepWaterTeamStatus = (
   viewerIsOwner: boolean,
 ): string => {
   if (state === 'ready') {
-    return 'DeepWater is on for this team. Anyone who can post in a conversation can start research from its '
-      + 'Research button, and agents you give it to can research for you.'
+    return deepWaterText('status.teamOn')
   }
   if (state === 'account_not_linked' && teamEnabled) {
-    return `DeepWater is on for this team. ${readinessCopy(state, viewerIsOwner).message}`
+    return deepWaterText('status.notLinkedPrefix', { message: readinessCopy(state, viewerIsOwner).message })
   }
   return readinessCopy(state, viewerIsOwner).message
 }
@@ -63,8 +63,7 @@ export type TeamChangeFailure =
   | { kind: 'open_research'; run: DeepWaterActiveRunConflict }
   | { kind: 'message'; message: string }
 
-const OPEN_RESEARCH_WITHOUT_RUN = 'A research is still open for this team. It has to finish, or be cancelled from '
-  + 'its conversation, before DeepWater can be changed.'
+const OPEN_RESEARCH_WITHOUT_RUN = deepWaterText('team.openResearch')
 
 /**
  * Why turning DeepWater on, off or updating it was refused. An open research
@@ -73,7 +72,7 @@ const OPEN_RESEARCH_WITHOUT_RUN = 'A research is still open for this team. It ha
  */
 export const teamChangeFailure = (error: unknown): TeamChangeFailure => {
   if (!(error instanceof ApiClientError)) {
-    return { kind: 'message', message: 'Nessie didn’t answer. Check your connection, then try again.' }
+    return { kind: 'message', message: deepWaterText('team.notAnswer') }
   }
   if (error.code === 'LEDGER_DEEPWATER_ACTIVE_RUNS') {
     const run = DeepWaterActiveRunConflictSchema.safeParse(error.details)
@@ -84,21 +83,17 @@ export const teamChangeFailure = (error: unknown): TeamChangeFailure => {
   if (error.status === 503) {
     return {
       kind: 'message',
-      message: 'DeepWater isn’t set up on this Nessie server yet, so it can’t be turned on. '
-        + 'Whoever runs your Nessie server can finish setting it up.',
+      message: deepWaterText('team.notConfigured'),
     }
   }
   if (error.status === 403) {
-    return { kind: 'message', message: 'Only a team owner can change DeepWater for this team.' }
+    return { kind: 'message', message: deepWaterText('team.ownerOnly') }
   }
-  return { kind: 'message', message: 'DeepWater couldn’t be changed just now. Try again.' }
+  return { kind: 'message', message: deepWaterText('team.changeFailed') }
 }
 
 const OPEN_STATUS_WORDS: Record<string, string> = {
-  drafting: 'having its brief agreed',
-  needs_setup: 'waiting to be recovered',
-  queued: 'waiting to start',
-  running: 'being researched',
+  drafting: 'drafting', needs_setup: 'needsSetup', queued: 'queued', running: 'running',
 }
 
 /**
@@ -166,26 +161,21 @@ export const openResearchSentence = (
   standing: OpenResearchStanding,
 ): string => {
   const who = run.originKind === 'agent'
-    ? 'an agent'
-    : requesterName ?? 'someone in this team'
-  const where = OPEN_STATUS_WORDS[run.status] ?? 'still open'
+    ? deepWaterText('team.anAgent')
+    : requesterName ?? deepWaterText('team.someone')
+  const where = deepWaterText(`team.openStatus.${OPEN_STATUS_WORDS[run.status] ?? 'open'}`)
   switch (standing) {
     case 'can_cancel':
-      return `A research started by ${who} is ${where}. It keeps DeepWater as it is until it ends — cancel it `
-        + 'here, or let it finish, then try again.'
+      return deepWaterText('team.openCanCancel', { who, where })
     case 'cannot_cancel':
-      return `A research started by ${who} is ${where}. It keeps DeepWater as it is until it ends — try again `
-        + 'once it has finished.'
+      return deepWaterText('team.openCannotCancel', { who, where })
     case 'cancel_requested':
-      return `Cancel requested for the research started by ${who}. Until it has stopped, DeepWater stays as it `
-        + 'is — try again once it has.'
+      return deepWaterText('team.openCancelRequested', { who })
     case 'cancel_failed':
-      return `The research started by ${who} wasn’t cancelled: it is ${where}, and DeepWater stays as it is `
-        + 'until it ends — cancel it again, or let it finish, then try again.'
+      return deepWaterText('team.openCancelFailed', { who, where })
     case 'cancel_unconfirmed':
-      return `Cancel requested for the research started by ${who}, but it is still open — the cancel may not `
-        + 'have gone through. Cancel it again, or try again once it has stopped.'
+      return deepWaterText('team.openCancelUnconfirmed', { who })
     case 'stopped':
-      return `The research started by ${who} has stopped. You can try again now.`
+      return deepWaterText('team.openStopped', { who })
   }
 }

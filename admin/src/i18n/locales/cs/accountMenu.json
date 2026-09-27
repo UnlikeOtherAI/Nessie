@@ -1,0 +1,56 @@
+{
+  "accountMenu": "Nabídka účtu",
+  "feedback": "Zpětná vazba",
+  "accountSettings": "Nastavení účtu",
+  "logOut": "Odhlásit se",
+  "language": "Jazyk",
+  "status": "Stav",
+  "setUpStatus": "Nastavit stav",
+  "active": "Aktivní",
+  "clearStatus": "Vymazat stav",
+  "editStatuses": "Upravit stavy",
+  "availabilityStatus": "Dostupnost — {{status}}",
+  "availabilityChoice": {
+    "auto": "Automaticky",
+    "active": "Aktivní",
+    "away": "Pryč"
+  },
+  "availabilityState": {
+    "active": "Aktivní",
+    "away": "Pryč",
+    "offline": "Offline"
+  },
+  "executors": {
+    "none": "Žádné executory",
+    "allOnline": "Všechny executory jsou online",
+    "allOffline": "Žádný executor není online",
+    "someOffline": "Některé executory nejsou dostupné",
+    "personal": "Executory",
+    "team": "Týmové executory",
+    "addPersonal": "Přidat osobní executor",
+    "addTeam": "Přidat týmový executor",
+    "showPersonal": "Zobrazit osobní executory",
+    "showTeam": "Zobrazit týmové executory",
+    "loading": "Načítání executorů…",
+    "unavailable": "Stav executorů není dostupný",
+    "status": {
+      "pendingPairing": "Čeká na spárování",
+      "online": "Online",
+      "offline": "Offline",
+      "paused": "Pozastaveno",
+      "draining": "Dokončuje práci",
+      "revoked": "Přístup zrušen",
+      "error": "Chyba"
+    }
+  },
+  "languageSaveFailed": "UnlikeOtherAI nemohlo uložit vaši jazykovou předvolbu.",
+  "overhaul": {
+    "news": "Novinky",
+    "yourSettings": "Vaše nastavení",
+    "sendFeedback": "Odeslat zpětnou vazbu",
+    "signOut": "Odhlásit se",
+    "unreadNewsArticles": "Nepřečtené novinky: {{count}}",
+    "alerts": "Upozornění",
+    "unreadAlerts": "{{count}} nepřečtených upozornění"
+  }
+}

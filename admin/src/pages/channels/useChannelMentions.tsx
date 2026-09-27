@@ -1,8 +1,11 @@
 import { useCallback, useMemo, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import type { MentionEntity } from '../../components/shared/MentionInput'
 import { getAgentGlyph } from '../../components/shared/AgentAvatar'
 import { useNavigateToAgentDm } from '../../facades/channels/dm-navigation'
+import { useAuthSession } from '../../providers/AuthSessionProvider'
+import { personalAssistantDisplayName } from '../../components/features/channels/personal-assistant-presence'
 import { isUserDmChannel } from '../../facades/personal-assistant/hooks'
 import type {
   AgentRecord,
@@ -88,11 +91,15 @@ export const buildAgentMentionEntities = (agents: AgentRecord[]): MentionEntity[
 
 export const buildPersonalAssistantMentionEntities = (
   presences: PersonalAssistantPresenceParticipant[],
+  viewerUserId?: string,
+  translatedOwnName?: string,
 ): MentionEntity[] =>
   presences.map((presence) => ({
     id: presence.agentId,
     insertName: presence.mentionName,
-    name: presence.displayName,
+    name: translatedOwnName
+      ? personalAssistantDisplayName(presence, viewerUserId, translatedOwnName)
+      : presence.displayName,
     principalUserId: presence.principalUserId,
     type: 'agent' as const,
     trigger: '@' as const,
@@ -133,16 +140,23 @@ export const useChannelMentions = ({
   mentionUsers,
   personalAssistantPresences = [],
 }: UseChannelMentionsParams): UseChannelMentionsResult => {
+  const { t } = useTranslation('channels')
+  const { me } = useAuthSession()
+  const viewerUserId = me?.user.id
   const navigateToAgentDm = useNavigateToAgentDm()
   const channelMentionTargets = useMemo(
-    () => buildChannelMentionTargets(channels),
-    [channels],
+    () => buildChannelMentionTargets(channels, t('channels.scope')),
+    [channels, t],
   )
 
   const mentionEntities: MentionEntity[] = useMemo(
     () => [
       ...buildAgentMentionEntities(agents),
-      ...buildPersonalAssistantMentionEntities(personalAssistantPresences),
+      ...buildPersonalAssistantMentionEntities(
+        personalAssistantPresences,
+        viewerUserId,
+        t('child.personalAssistantName'),
+      ),
       ...buildUserMentionEntities(mentionUsers),
       ...channelMentionTargets.map((target) => ({
         detail: target.detail,
@@ -152,7 +166,7 @@ export const useChannelMentions = ({
         trigger: '#' as const,
       })),
     ],
-    [agents, channelMentionTargets, mentionUsers, personalAssistantPresences],
+    [agents, channelMentionTargets, mentionUsers, personalAssistantPresences, t, viewerUserId],
   )
 
   const mentionEntityMap = useMemo(
@@ -221,14 +235,14 @@ export const useChannelMentions = ({
           // projection when available. The persisted entity still carries the
           // pair of ids; this map is only content rendering.
           .sort((left, right) =>
-            Number(left.displayName === 'Personal Assistant')
-            - Number(right.displayName === 'Personal Assistant'))
+            Number(left.principalUserId === viewerUserId)
+            - Number(right.principalUserId === viewerUserId))
           .map((presence) => [
           presence.mentionName,
-          presence.displayName,
+          personalAssistantDisplayName(presence, viewerUserId, t('child.personalAssistantName')),
           ]),
       ),
-    [personalAssistantPresences],
+    [personalAssistantPresences, t, viewerUserId],
   )
   const sortedPresenceMentionNames = useMemo(
     () => [...presenceMentionMap.keys()].sort((left, right) => right.length - left.length),
@@ -270,7 +284,7 @@ export const useChannelMentions = ({
               <Link
                 className="mention-tag mention-tag-link"
                 key={`channel:${channel.id}:${trigger.index}`}
-                title={`Open #${channel.label} in ${channelMatch.value.detail}`}
+                title={t('channels.openIn', { channel: channel.label, scope: channelMatch.value.detail })}
                 to={`/channels/${channel.id}`}
               >
                 #{channelMatch.text}
@@ -308,7 +322,9 @@ export const useChannelMentions = ({
                 <Link
                   className="mention-tag mention-tag-link"
                   key={`channel:${resolvedTarget.channel.id}:${trigger.index}`}
-                  title={`Open #${resolvedTarget.channel.label} in ${resolvedTarget.detail}`}
+                  title={t('channels.openIn', {
+                    channel: resolvedTarget.channel.label, scope: resolvedTarget.detail,
+                  })}
                   to={`/channels/${resolvedTarget.channel.id}`}
                 >
                   #{bareChannelMatch.text}
@@ -320,7 +336,9 @@ export const useChannelMentions = ({
                 <Link
                   className="mention-tag mention-tag-link"
                   key={`channel-search:${normalizeChannelLabel(bareChannelMatch.text)}:${trigger.index}`}
-                  title={`Find #${bareChannelMatch.text} (${bareChannelMatch.value.length} matches)`}
+                  title={t('channels.findMatches', {
+                    channel: bareChannelMatch.text, count: bareChannelMatch.value.length,
+                  })}
                   to={`/search?query=${query}`}
                 >
                   #{bareChannelMatch.text}
@@ -386,7 +404,7 @@ export const useChannelMentions = ({
                 event.stopPropagation()
                 navigateToAgentDm(entity.id)
               }}
-              title={`Message ${entity.name}`}
+              title={t('channels.messageRecipient', { recipient: entity.name })}
               type="button"
             >
               @{entityName}
@@ -397,8 +415,8 @@ export const useChannelMentions = ({
               key={`${entity.id}:${trigger.index}`}
               title={
                 dmChannel
-                  ? `Open chat with ${entity.name}`
-                  : `Open ${entity.name} in team users`
+                  ? t('channels.openChatWith', { person: entity.name })
+                  : t('channels.openInTeamUsers', { person: entity.name })
               }
               to={dmChannel ? `/channels/${dmChannel.id}` : '/admin/people'}
             >
@@ -426,6 +444,7 @@ export const useChannelMentions = ({
       activeChannel,
       sortedMentionNames,
       sortedPresenceMentionNames,
+      t,
     ],
   )
 

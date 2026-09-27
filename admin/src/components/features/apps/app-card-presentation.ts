@@ -1,5 +1,6 @@
 import type { AppSummaryRecord } from '@nessie/schemas'
-import { APP_CATEGORY_LABELS } from '@nessie/schemas'
+import { appText } from '../../../i18n/apps'
+import { appCategoryText } from './app-i18n'
 import type { PillTone } from '../../primitives/Pill'
 
 /**
@@ -67,7 +68,7 @@ export type AppCardStatus =
   | { kind: 'quiet'; label: string }
 
 const pluralAccounts = (count: number): string =>
-  `${count} ${count === 1 ? 'account' : 'accounts'}`
+  appText('app.account', { count })
 
 /**
  * The number only appears where it says something: one account is the ordinary
@@ -89,14 +90,14 @@ const unhealthyDescription = (
   several: string,
 ): string =>
   app.connectionCount > 1
-    ? `${pluralAccounts(app.connectionCount)} are connected, and at least one ${several}.`
+    ? appText('app.capabilityStatus', { count: app.connectionCount, status: several })
     : single
 
 export const appCardStatus = (app: AppSummaryRecord): AppCardStatus => {
   // A built-in was never connected to anything, so "Connected" would be a
   // claim about a relationship that does not exist.
   if (app.distribution === 'builtin' && app.state === 'available') {
-    return { kind: 'quiet', label: '● Always available' }
+    return { kind: 'quiet', label: `● ${appText('app.alwaysAvailable')}` }
   }
 
   switch (app.state) {
@@ -106,24 +107,24 @@ export const appCardStatus = (app: AppSummaryRecord): AppCardStatus => {
       return {
         kind: 'indicator',
         count: accountCount(app),
-        description: 'Setup has not finished. Open the app to see what it still needs.',
-        label: 'Connecting',
+        description: appText('app.connectingHelp'),
+        label: appText('app.connecting'),
         tone: 'accent',
       }
     case 'connected':
       return {
         kind: 'indicator',
         count: null,
-        description: 'One account is connected and working.',
-        label: 'Connected',
+        description: appText('app.connectedHelp'),
+        label: appText('app.connected'),
         tone: 'success',
       }
     case 'multiple_accounts':
       return {
         kind: 'indicator',
         count: app.connectionCount,
-        description: `${pluralAccounts(app.connectionCount)} are connected and working.`,
-        label: `${pluralAccounts(app.connectionCount)} connected`,
+        description: appText('app.multipleConnected', { count: app.connectionCount }),
+        label: `${pluralAccounts(app.connectionCount)} ${appText('app.connected').toLocaleLowerCase()}`,
         tone: 'success',
       }
     case 'auth_expired':
@@ -132,10 +133,10 @@ export const appCardStatus = (app: AppSummaryRecord): AppCardStatus => {
         count: accountCount(app),
         description: unhealthyDescription(
           app,
-          'Its sign-in has expired. Reconnect to put it back to work.',
-          'needs signing in again',
+          appText('app.expiredHelp'),
+          appText('app.statusNeedsSignIn'),
         ),
-        label: 'Needs reconnecting',
+        label: appText('app.needsReconnect'),
         tone: 'warning',
       }
     case 'error':
@@ -144,10 +145,10 @@ export const appCardStatus = (app: AppSummaryRecord): AppCardStatus => {
         count: accountCount(app),
         description: unhealthyDescription(
           app,
-          'Nessie could not reach this app the last time it tried.',
-          'could not be reached',
+          appText('app.errorHelp'),
+          appText('app.statusCouldNotReach'),
         ),
-        label: 'Connection error',
+        label: appText('app.connectionError'),
         tone: 'danger',
       }
     // Every account switched off — the same dot in its off position, drawn
@@ -158,15 +159,15 @@ export const appCardStatus = (app: AppSummaryRecord): AppCardStatus => {
         kind: 'indicator',
         count: accountCount(app),
         description: app.connectionCount > 1
-          ? `All ${pluralAccounts(app.connectionCount)} for this app are switched off.`
-          : 'This app\'s one account is switched off.',
-        label: 'Turned off',
+          ? appText('app.pausedMany', { count: app.connectionCount })
+          : appText('app.pausedHelp'),
+        label: appText('app.turnedOff'),
         tone: 'muted',
       }
     case 'disabled':
-      return { kind: 'quiet', label: 'Unavailable' }
+      return { kind: 'quiet', label: appText('app.unavailable') }
     case 'unavailable':
-      return { kind: 'quiet', label: 'Not available right now' }
+      return { kind: 'quiet', label: appText('app.unavailableNow') }
   }
 }
 
@@ -213,30 +214,28 @@ export const appUnavailableExplanation = (
 ): AppUnavailableExplanation | null => {
   if (app.managedByIntegration) {
     return {
-      text: 'Turned on for your team by its product, not connected here.',
+      text: appText('app.managedIntegration'),
       link: null,
     }
   }
-  if (app.locked) return { text: 'Managed by your admin.', link: null }
+  if (app.locked) return { text: appText('app.managed'), link: null }
 
   // Gated on the two action-less states rather than on the underlying flags, so
   // a verdict can never be worded over an app that is connected and working.
   if (app.state === 'disabled') {
     return app.trustLevel === 'blocked'
       ? {
-        text: 'Blocked for this organisation, so it cannot be connected. An owner can lift that.',
+        text: appText('app.blocked'),
         link: null,
       }
       : {
-        text: 'No longer offered by its publisher, so new accounts cannot be connected. '
-          + 'An owner can point you at a replacement.',
+        text: appText('app.retired'),
         link: null,
       }
   }
   if (app.state === 'unavailable') {
     return {
-      text: "Nessie could not reach this app's server when it last checked. Try again shortly; "
-        + 'if it keeps failing, an owner can look into it.',
+      text: appText('app.unreachable'),
       link: null,
     }
   }
@@ -247,7 +246,7 @@ export const appCardAction = (app: AppSummaryRecord): AppCardAction => {
   // "Open", never "Connect": there is no account to connect, only a surface to
   // visit, and the detail page is that surface.
   if (app.distribution === 'builtin' && app.state === 'available') {
-    return { kind: 'link', href: appDetailHref(app), label: 'Open', tone: 'secondary' }
+    return { kind: 'link', href: appDetailHref(app), label: appText('app.open'), tone: 'secondary' }
   }
 
   const blocked = appUnavailableExplanation(app)
@@ -258,7 +257,7 @@ export const appCardAction = (app: AppSummaryRecord): AppCardAction => {
 
   switch (app.state) {
     case 'available':
-      return connect('Connect')
+      return connect(appText('app.connect'))
     case 'connecting':
       // Not "Finishing the connection" — an install waiting on a key nobody
       // has entered is in this state indefinitely, and the card must not
@@ -269,7 +268,7 @@ export const appCardAction = (app: AppSummaryRecord): AppCardAction => {
       return {
         kind: 'link',
         href: appDetailHref(app, 'accounts'),
-        label: 'Finish setup',
+        label: appText('app.finishSetup'),
         tone: 'secondary',
       }
     case 'connected':
@@ -277,7 +276,7 @@ export const appCardAction = (app: AppSummaryRecord): AppCardAction => {
       return {
         kind: 'link',
         href: appDetailHref(app, 'accounts'),
-        label: 'Manage',
+        label: appText('app.manage'),
         tone: 'secondary',
       }
     // `paused` still belongs in the connected family — the accounts exist, and
@@ -291,13 +290,13 @@ export const appCardAction = (app: AppSummaryRecord): AppCardAction => {
       return {
         kind: 'link',
         href: appDetailHref(app, 'accounts'),
-        label: 'View accounts',
+        label: appText('app.viewAccounts'),
         tone: 'secondary',
       }
     case 'auth_expired':
-      return connect('Reconnect')
+      return connect(appText('app.reconnect'))
     case 'error':
-      return connect('Retry')
+      return connect(appText('app.retry'))
     case 'disabled':
     case 'unavailable':
       return { kind: 'none' }
@@ -332,14 +331,14 @@ export type AppKindPill = { label: string; tone: AppKindPillTone }
  * browsing a shelf acts on.
  */
 export const appKindPill = (app: AppSummaryRecord): AppKindPill | null => {
-  if (app.featured) return { label: 'Featured', tone: 'accent' }
-  if (app.distribution === 'builtin') return { label: 'Built-in', tone: 'neutral' }
-  if (app.distribution === 'remote') return { label: 'Remote', tone: 'info' }
+  if (app.featured) return { label: appText('app.featured'), tone: 'accent' }
+  if (app.distribution === 'builtin') return { label: appText('app.builtIn'), tone: 'neutral' }
+  if (app.distribution === 'remote') return { label: appText('app.remote'), tone: 'info' }
   return null
 }
 
 export const appCategoryLabel = (app: AppSummaryRecord): string =>
-  APP_CATEGORY_LABELS[app.primaryCategory]
+  appCategoryText(app.primaryCategory)
 
 // ─── Meta line ──────────────────────────────────────────────────────────────
 
@@ -350,9 +349,9 @@ export const appCategoryLabel = (app: AppSummaryRecord): string =>
  */
 export const appCardMeta = (app: AppSummaryRecord): string | null => {
   if (app.toolCount !== null) {
-    return `${app.toolCount} ${app.toolCount === 1 ? 'capability' : 'capabilities'}`
+    return appText('app.capability', { count: app.toolCount })
   }
-  return app.vendor ? `By ${app.vendor}` : null
+  return app.vendor ? appText('app.accountByVendor', { vendor: app.vendor }) : null
 }
 
 /** Stable per-app hook for the end-to-end tests; the slug when there is one. */

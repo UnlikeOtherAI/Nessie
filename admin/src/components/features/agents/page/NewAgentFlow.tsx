@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { AgentRecord } from '../../../../lib/api-client'
 import { useTabParam } from '../../../../navigation/useTabParam'
 import type { PageHeaderAction } from '../../../shared/ResponsivePageHeader'
@@ -17,7 +18,7 @@ import {
   AgentTodosSetting,
   AgentVisibilityField,
 } from './AgentConfigFields'
-import { NEW_AGENT_ASSISTANT_CONTEXT } from './agent-page-tabs'
+import { newAgentAssistantContext } from './agent-page-tabs'
 import { useAgentConfigForm } from './useAgentConfigForm'
 import { useAgentDesignAssistant } from './useAgentDesignAssistant'
 import { useIsOwner } from '../../../../facades/auth/hooks'
@@ -40,12 +41,14 @@ type NewAgentFlowProps = {
  * the very tabs these fields live on afterwards.
  */
 export const NewAgentFlow = ({ onBack, onCreated }: NewAgentFlowProps) => {
+  const { t } = useTranslation('agentPage')
   const isOwner = useIsOwner()
   const [mode, selectMode] = useTabParam('mode', CREATION_MODE_VALUES, 'create')
   const form = useAgentConfigForm({})
   // No tab to switch to: in Create the conversation stays on screen while the
   // draft fills in behind it, which is what Configure then reviews.
-  const assistant = useAgentDesignAssistant({ form, pageContext: NEW_AGENT_ASSISTANT_CONTEXT })
+  const pageContext = newAgentAssistantContext(t)
+  const assistant = useAgentDesignAssistant({ form, pageContext })
   const [dockOpen, setDockOpen] = useState(true)
 
   const create = () => {
@@ -55,11 +58,11 @@ export const NewAgentFlow = ({ onBack, onCreated }: NewAgentFlowProps) => {
   }
 
   const actions: PageHeaderAction[] = [
-    { id: 'cancel', label: 'Cancel', onSelect: onBack, priority: 60 },
+    { id: 'cancel', label: t('create.cancel'), onSelect: onBack, priority: 60 },
     {
       disabled: form.blocker !== null || form.isSaving,
       id: 'create-agent',
-      label: form.isSaving ? 'Creating…' : 'Create agent',
+      label: form.isSaving ? t('create.creating') : t('create.createAgent'),
       onSelect: create,
       primary: true,
       priority: 100,
@@ -77,7 +80,7 @@ export const NewAgentFlow = ({ onBack, onCreated }: NewAgentFlowProps) => {
       onContinueInChat={assistant.onContinueInChat}
       onSend={(message) => void assistant.chat.send(message)}
       onStop={assistant.chat.stop}
-      pageContext={NEW_AGENT_ASSISTANT_CONTEXT}
+      pageContext={pageContext}
       status={assistant.chat.status}
       streaming={assistant.chat.streaming}
       thinking={assistant.chat.thinking}
@@ -90,11 +93,11 @@ export const NewAgentFlow = ({ onBack, onCreated }: NewAgentFlowProps) => {
           New agent was pressed — so it owns its Back on every layout. */}
       <ScreenHeader
         actions={actions}
-        backLabel="Back"
+        backLabel={t('create.back')}
         flowOwnsBack
         onBack={onBack}
         tabs={<AgentCreationModeTabs onChange={selectMode} value={mode} />}
-        title="New agent"
+        title={t('create.newAgent')}
       />
       {/* The blocked Create is in the header, so its reason sits right under it. */}
       {form.blocker || form.saveError ? (
@@ -133,24 +136,24 @@ export const NewAgentFlow = ({ onBack, onCreated }: NewAgentFlowProps) => {
               onAvatarAttachmentChange={form.setAvatarAttachmentId}
               role={form.state.role.trim() || 'assistant'}
             />
-            <Section title="Name and role">
+            <Section title={t('settings.nameAndRole')}>
               <AgentNameRoleFields form={form} readOnly={false} />
             </Section>
-            <Section title="Visibility">
+            <Section title={t('settings.visibility')}>
               <AgentVisibilityField form={form} readOnly={false} />
             </Section>
-            <Section title="Model and limits">
+            <Section title={t('settings.modelAndLimits')}>
               <AgentModelFields form={form} readOnly={false} />
             </Section>
             <AgentInstructionsField form={form} readOnly={false} />
             <AgentMannerFields form={form} readOnly={false} />
             <Section
-              description="Built-in tools are on unless you switch them off; connected apps and protected tools start off."
-              title="Tools and apps"
+              description={t('create.toolsDescription')}
+              title={t('access.toolsAndApps')}
             >
               <NewAgentTools form={form} />
             </Section>
-            <Section title="To-dos">
+            <Section title={t('settings.todos')}>
               <AgentTodosSetting canManageTodos={isOwner} form={form} readOnly={false} />
             </Section>
           </PageBody>

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useAgentDocuments } from '../../../../facades/agents/hooks'
 import type { AgentRecord } from '../../../../lib/api-client'
 import { useTabParam } from '../../../../navigation/useTabParam'
@@ -42,13 +43,14 @@ type ReadyProps = {
  * instructions as an unsaved edit.
  */
 const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, onBack }: ReadyProps) => {
+  const { t } = useTranslation('agentPage')
   const tabs = useMemo(() => agentPageTabs(agent), [agent])
   const [tab, selectTab] = useTabParam('tab', tabs, 'about')
   const form = useAgentConfigForm({ agent, coreDocuments })
   const assistant = useAgentDesignAssistant({
     agentId: agent.id,
     form,
-    pageContext: agentPageAssistantContext(tab),
+    pageContext: agentPageAssistantContext(tab, t),
     showTab: selectTab,
   })
   const [dockOpen, setDockOpen] = useState(true)
@@ -98,8 +100,8 @@ const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, onB
           onBack={onBack}
           tabs={
             <TabBar
-              ariaLabel="Agent sections"
-              items={agentPageTabItems(tabs)}
+              ariaLabel={t('tabs.ariaLabel')}
+              items={agentPageTabItems(tabs, t)}
               onChange={selectTab}
               value={tab}
             />
@@ -118,7 +120,7 @@ const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, onB
             onContinueInChat={assistant.onContinueInChat}
             onSend={(message) => void assistant.chat.send(message)}
             onStop={assistant.chat.stop}
-            pageContext={agentPageAssistantContext(tab)}
+            pageContext={agentPageAssistantContext(tab, t)}
             status={assistant.chat.status}
             streaming={assistant.chat.streaming}
             thinking={assistant.chat.thinking}

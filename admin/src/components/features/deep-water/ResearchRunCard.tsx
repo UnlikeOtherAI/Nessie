@@ -2,12 +2,13 @@ import {
   DeepWaterNoticeMessageMetadataSchema,
   ResearchRunRefMessageMetadataSchema,
 } from '@nessie/schemas'
+import { useTranslation } from 'react-i18next'
 import { isResearchNotFound, useResearchRun } from '../../../facades/deep-water/hooks'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { Pill } from '../../primitives/Pill'
 import { SkeletonBlock } from '../../primitives/Skeleton'
 import { ChatCardShell } from '../channels/ChatCardShell'
-import { STATUS_LABEL, STATUS_TONE, researchName } from './research-presentation'
+import { researchStatusLabel, STATUS_TONE, researchName } from './research-presentation'
 import { useResearchBriefDoorway } from './ResearchBriefHost'
 import { ResearchRunBody } from './ResearchRunBody'
 import { ResearchRunOutcome } from './ResearchRunOutcome'
@@ -45,6 +46,7 @@ export const ResearchRunCard = ({ metadata }: { metadata: Record<string, unknown
 }
 
 const ResolvedResearchRunCard = ({ runId }: { runId: string }) => {
+  const { t } = useTranslation('deepWater')
   const { me } = useAuthSession()
   const query = useResearchRun(runId)
   const run = query.data && query.data.id === runId ? query.data : null
@@ -63,7 +65,7 @@ const ResolvedResearchRunCard = ({ runId }: { runId: string }) => {
   if (!run) {
     return (
       <Withheld>
-        {isResearchNotFound(query.error) ? 'A research you can’t see.' : 'Couldn’t load this research.'}
+        {isResearchNotFound(query.error) ? t('run.notVisible') : t('run.loadFailed')}
       </Withheld>
     )
   }
@@ -72,8 +74,8 @@ const ResolvedResearchRunCard = ({ runId }: { runId: string }) => {
     <ChatCardShell testId="research-card">
       <div className="flex flex-col gap-2" data-status={run.status}>
         <div className="flex items-center gap-2">
-          <span className="text-[11px] font-semibold uppercase text-[color:var(--tx3)]">DeepWater research</span>
-          <Pill size="sm" tone={STATUS_TONE[run.status]} uppercase={false}>{STATUS_LABEL[run.status]}</Pill>
+          <span className="text-[11px] font-semibold uppercase text-[color:var(--tx3)]">{t('run.label')}</span>
+          <Pill size="sm" tone={STATUS_TONE[run.status]} uppercase={false}>{researchStatusLabel(run.status)}</Pill>
         </div>
         <p className="text-sm font-semibold text-[color:var(--tx)]">{researchName(run)}</p>
         {/* A research card is posted in the conversation its research was asked in. */}

@@ -1,4 +1,5 @@
 import type { TaskPriority } from '../../../../facades/tasks/hooks'
+import i18n from '../../../../i18n/i18n'
 
 // Priority presentation shared by the card chip and the detail dialog control.
 export const PRIORITY_ORDER: TaskPriority[] = ['low', 'medium', 'high', 'urgent']
@@ -21,8 +22,20 @@ export const PRIORITY_SIGNAL: Record<TaskPriority, string> = {
 
 // Deadlines are date-only, stored as UTC midnight; format and compare in UTC so
 // the displayed day never drifts with the viewer's timezone.
+export const formatTaskDate = (
+  iso: string,
+  options: Intl.DateTimeFormatOptions,
+): string | null => {
+  const date = new Date(iso)
+  if (Number.isNaN(date.getTime())) return null
+  return date.toLocaleDateString(i18n.resolvedLanguage ?? i18n.language ?? 'en-GB', {
+    ...options,
+    timeZone: 'UTC',
+  })
+}
+
 export const formatDueDate = (iso: string): string =>
-  new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' })
+  formatTaskDate(iso, { month: 'short', day: 'numeric' }) ?? ''
 
 export const isOverdue = (iso: string): boolean => iso.slice(0, 10) < new Date().toISOString().slice(0, 10)
 

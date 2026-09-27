@@ -78,4 +78,3 @@ export const runAgentToolCatalogTool = async (
     toolName: 'agent_tool_catalog',
   }
 }
-

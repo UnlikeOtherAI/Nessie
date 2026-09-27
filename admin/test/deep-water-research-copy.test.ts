@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import i18n, { initializeLocalization } from '../src/i18n/i18n.js'
 
 import { ApiClientError } from '@nessie/client-core'
 
@@ -32,6 +33,9 @@ import {
   sourcesFoundLabel,
   sourcesLabel,
 } from '../src/components/features/deep-water/research-presentation.js'
+
+await initializeLocalization()
+await i18n.changeLanguage('en-GB')
 import {
   createIntentActionIds,
   reviveHeldActionId,
@@ -179,6 +183,15 @@ test('a research\'s phase reads as a numbered step in plain words, never DeepWat
   assert.equal(sourcesFoundLabel(null), null)
   assert.equal(sourcesFoundLabel(1), '1 source found')
   assert.equal(sourcesFoundLabel(23), '23 sources found')
+})
+
+test('source counts use the locale plural categories, including Czech few', async () => {
+  await i18n.changeLanguage('cs')
+  assert.equal(sourcesLabel(1), '1 zdroj')
+  assert.equal(sourcesLabel(2), '2 zdroje')
+  assert.equal(sourcesLabel(5), '5 zdrojů')
+  assert.equal(sourcesFoundLabel(2), 'Nalezeny 2 zdroje')
+  await i18n.changeLanguage('en-GB')
 })
 
 test('a one-tap answer names the question it answers', () => {

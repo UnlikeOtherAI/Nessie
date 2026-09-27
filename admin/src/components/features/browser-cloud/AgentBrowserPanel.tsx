@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import type { AgentRecord } from '../../../lib/api-client'
 import { useAgentBrowser, useResetAgentBrowser } from '../../../facades/browser-cloud/hooks'
@@ -20,8 +21,8 @@ type AgentBrowserPanelProps = {
   threadId?: string | null
 }
 
-const formatDate = (iso: string): string =>
-  new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
+const formatDate = (iso: string, locale: string): string =>
+  new Date(iso).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' })
 
 /**
  * What this agent's browser is signed in to, and the way to undo it.
@@ -31,6 +32,7 @@ const formatDate = (iso: string): string =>
  * exposed again.
  */
 export const AgentBrowserPanel = ({ agent, heading = true, threadId = null }: AgentBrowserPanelProps) => {
+  const { t, i18n } = useTranslation('browserCloud')
   const browser = useAgentBrowser(agent.id)
   const reset = useResetAgentBrowser(agent.id)
   const [confirming, setConfirming] = useState(false)
@@ -42,8 +44,8 @@ export const AgentBrowserPanel = ({ agent, heading = true, threadId = null }: Ag
   const run = () => {
     setError(null)
     reset.mutate(undefined, {
-      onError: (cause: unknown) => {
-        setError(cause instanceof Error ? cause.message : 'Could not reset the browser.')
+      onError: () => {
+        setError(t('agent.resetError'))
         setConfirming(false)
       },
       onSuccess: () => setConfirming(false),
@@ -52,35 +54,34 @@ export const AgentBrowserPanel = ({ agent, heading = true, threadId = null }: Ag
 
   return (
     <section className="admin-card p-4">
-      {heading ? <SectionLabel>Browser</SectionLabel> : null}
+      {heading ? <SectionLabel>{t('common.browser')}</SectionLabel> : null}
       {browser.isLoading ? (
-        <p className="mt-3 text-sm text-[color:var(--tx2)]">Loading…</p>
+        <p className="mt-3 text-sm text-[color:var(--tx2)]">{t('common.loading')}</p>
       ) : browser.isError ? (
         // A failed read is not an empty one. Saying "no browser yet" here
         // would be a guess presented as a fact — and it is the wrong guess on
         // a system-managed agent, whose record this route refuses to hand out.
         <div className="mt-3 flex items-baseline gap-3">
           <p className="text-sm text-[color:var(--tx2)]">
-            Couldn’t load this agent’s browser.
+            {t('agent.loadFailed')}
           </p>
           <button
             className="text-sm text-[color:var(--lnk)] hover:underline"
             onClick={() => void browser.refetch()}
             type="button"
           >
-            Try again
+            {t('common.tryAgain')}
           </button>
         </div>
       ) : !row ? (
         <div className="mt-3 grid gap-2 text-sm text-[color:var(--tx2)]">
           <p>
-            This agent has no browser yet. One is created the first time it — or you —
-            opens it, and it keeps its sign-ins between runs.
+            {t('agent.empty')}
           </p>
           {agent.visibility === 'private' && agent.browserEnabled === true && !threadId ? (
             <span className="flex flex-wrap items-center gap-1">
               <PrivateAgentHomeLink agent={agent} className="text-sm text-[color:var(--lnk)] hover:underline" />
-              <span>to import selected Chrome sign-ins.</span>
+              <span>{t('agent.importLink')}</span>
             </span>
           ) : null}
         </div>
@@ -89,32 +90,31 @@ export const AgentBrowserPanel = ({ agent, heading = true, threadId = null }: Ag
           <div className="flex items-start justify-between gap-4">
             <p className="text-sm text-[color:var(--tx2)]">
               {row.connectionScope === 'organization'
-                ? 'Runs on the company cloud browser account.'
-                : 'Runs on its owner’s personal cloud browser account.'}
-              {row.lastUsedAt ? ` Last used ${formatDate(row.lastUsedAt)}.` : ' Never used yet.'}
+                ? t('agent.companyAccount')
+                : t('agent.personalAccount')}
+              {' '}{row.lastUsedAt
+                ? t('agent.lastUsed', { date: formatDate(row.lastUsedAt, i18n.resolvedLanguage ?? 'en-GB') })
+                : t('agent.neverUsed')}
             </p>
-            {row.inUse ? <Pill size="sm" tone="success">Open now</Pill> : null}
+            {row.inUse ? <Pill size="sm" tone="success">{t('agent.openNow')}</Pill> : null}
           </div>
 
           {row.loginStatus === 'legacy_team_human' ? (
             <div className="grid gap-2 border border-[color:var(--danger)] bg-[color:var(--danger-soft)] p-3">
               <p className="text-sm font-medium text-[color:var(--tx)]">
-                This shared browser is private until it is reset.
+                {t('agent.privateLegacyTitle')}
               </p>
               <p className="text-sm text-[color:var(--tx2)]">
-                It may contain a person’s sign-in from before private browser homes were enforced.
-                Its pages cannot be opened or viewed. Reset it, then use a private agent or
-                Personal Assistant browser for sign-ins.
+                {t('agent.privateLegacyBody')}
               </p>
             </div>
           ) : row.logins.length === 0 ? (
             <p className="text-sm text-[color:var(--tx2)]">
-              Not signed in to anything. When it needs a sign-in it will ask in chat, and
-              you type into the browser yourself.
+              {t('agent.signedOut')}
             </p>
           ) : (
             <div className="grid gap-2">
-              <SectionLabel as="span" size="xs">Signed in to</SectionLabel>
+              <SectionLabel as="span" size="xs">{t('agent.signedInTo')}</SectionLabel>
               <ul className="grid gap-2">
                 {row.logins.map((login) => (
                   <li
@@ -123,7 +123,7 @@ export const AgentBrowserPanel = ({ agent, heading = true, threadId = null }: Ag
                   >
                     <span className="text-sm text-[color:var(--tx)]">{login.serviceHint}</span>
                     <span className="text-xs text-[color:var(--tx3)]">
-                      {login.signedInByName ?? 'Someone'} · {formatDate(login.createdAt)}
+                      {login.signedInByName ?? t('agent.someone')} · {formatDate(login.createdAt, i18n.language)}
                     </span>
                   </li>
                 ))}
@@ -139,7 +139,7 @@ export const AgentBrowserPanel = ({ agent, heading = true, threadId = null }: Ag
                 onClick={() => setImportOpen(true)}
                 type="button"
               >
-                Import selected Chrome sign-ins
+                {t('agent.importSelected')}
               </button>
             ) : null}
             <button
@@ -148,14 +148,12 @@ export const AgentBrowserPanel = ({ agent, heading = true, threadId = null }: Ag
               onClick={() => setConfirming(true)}
               type="button"
             >
-              Sign out &amp; reset
+              {t('agent.signOutReset')}
             </button>
             <p className="mt-2 text-xs text-[color:var(--tx3)]">
               {row.inUse
-                ? 'The browser is open right now. Close it first.'
-                : 'Clears every sign-in at once and starts the browser over. It does not '
-                  + 'sign the services themselves out: to do that fully, use each service’s '
-                  + 'own security page.'}
+                ? t('agent.closeBeforeReset')
+                : t('agent.resetDescription')}
             </p>
           </div>
         </div>
@@ -164,14 +162,14 @@ export const AgentBrowserPanel = ({ agent, heading = true, threadId = null }: Ag
       <FormError className="mt-3">{error}</FormError>
 
       <ConfirmDialog
-        body="Every sign-in in this browser is cleared, including ones other people added. The agent will have to be signed in again before it can reach those services."
-        confirmLabel="Sign out & reset"
+        body={t('agent.resetWarning')}
+        confirmLabel={t('agent.signOutReset')}
         destructive
         onCancel={() => setConfirming(false)}
         onConfirm={run}
         open={confirming}
         pending={reset.isPending}
-        title="Reset this agent’s browser?"
+        title={t('agent.resetTitle')}
       />
       {threadId ? (
         <ChromeCookieImportDialog

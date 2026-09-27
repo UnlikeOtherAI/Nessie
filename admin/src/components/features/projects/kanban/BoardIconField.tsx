@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { EmojiPickerPanel } from '../../../shared/EmojiPickerPanel'
 import { BoardIcon } from './BoardIcon'
 
@@ -24,15 +25,16 @@ export const BoardIconField = ({
   iconEmoji,
   onChange,
 }: BoardIconFieldProps) => {
+  const { t } = useTranslation('projects')
   const [open, setOpen] = useState(false)
-  const forBoard = boardName ? ` for ${boardName}` : ''
+  const iconAction = iconEmoji ? 'change' : 'choose'
 
   return (
     <div className="relative flex items-center">
       <button
         aria-expanded={open}
         aria-haspopup="dialog"
-        aria-label={`${iconEmoji ? 'Change' : 'Choose'} board icon${forBoard}`}
+        aria-label={t(`boardIcon.${iconAction}${boardName ? 'Named' : ''}`, { name: boardName })}
         className="admin-button admin-button-secondary admin-button-compact px-2"
         disabled={disabled}
         onClick={() => setOpen((value) => !value)}
@@ -59,7 +61,9 @@ export const BoardIconField = ({
                 have its names at two different left edges. */}
             {iconEmoji ? (
               <button
-                aria-label={`Remove board icon${forBoard}`}
+                aria-label={t(boardName ? 'boardIcon.removeNamed' : 'boardIcon.remove', {
+                  name: boardName,
+                })}
                 className="flex w-full items-center gap-2 rounded-t-xl border border-b-0
                   border-[color:var(--sep)] bg-[color:var(--panel)] px-3 py-2 text-left
                   text-sm text-[color:var(--tx2)] hover:bg-[color:var(--overlay-weak)]"
@@ -70,7 +74,7 @@ export const BoardIconField = ({
                 type="button"
               >
                 <BoardIcon iconEmoji={null} />
-                Use the default icon
+                {t('boardIcon.useDefault')}
               </button>
             ) : null}
             <EmojiPickerPanel

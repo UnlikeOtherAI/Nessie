@@ -1,4 +1,5 @@
 import { KNOWLEDGE_ICONS, KnowledgeGlyph } from '../knowledge-icons'
+import { useTranslation } from 'react-i18next'
 import { Notice } from '../../../primitives/Notice'
 
 /**
@@ -36,8 +37,9 @@ export const SpreadsheetVersionSavedNoticeBar = ({
   onDismiss,
   onRestore,
   pending = false,
-}: Props) => (
-  <Notice
+}: Props) => {
+  const { t } = useTranslation('spreadsheet')
+  return <Notice
     className="mx-3 mt-2 flex items-center gap-3"
     data-testid="spreadsheet-version-saved-notice"
     role="status"
@@ -46,8 +48,7 @@ export const SpreadsheetVersionSavedNoticeBar = ({
   >
     <KnowledgeGlyph icon={KNOWLEDGE_ICONS.history} />
     <span className="min-w-0 flex-1">
-      Saved a version before {notice.action}
-      {notice.actorName ? ` (${notice.actorName})` : ''} — v{notice.versionNumber}.
+      {t('savedVersionBefore', { action: notice.action, actor: notice.actorName ? ` (${notice.actorName})` : '', version: notice.versionNumber })}
     </span>
     <button
       className="admin-button admin-button-secondary admin-button-compact"
@@ -56,10 +57,10 @@ export const SpreadsheetVersionSavedNoticeBar = ({
       onClick={() => onRestore(notice.versionId)}
       type="button"
     >
-      Restore
+      {t('restore')}
     </button>
     <button
-      aria-label="Dismiss"
+      aria-label={t('dismiss')}
       className="text-[color:var(--tx3)] hover:text-[color:var(--tx)]"
       onClick={onDismiss}
       type="button"
@@ -67,4 +68,4 @@ export const SpreadsheetVersionSavedNoticeBar = ({
       <KnowledgeGlyph icon={KNOWLEDGE_ICONS.x} />
     </button>
   </Notice>
-)
+}

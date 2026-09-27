@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { ApiClientError } from '@nessie/client-core'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useTriggerMachineAccess } from '../../../facades/standing-policies/hooks'
 import {
   useCreateAgentTrigger,
@@ -26,11 +28,11 @@ import {
   type TriggerFormState,
 } from './trigger-config'
 import { DocumentTriggerFields } from './DocumentTriggerFields'
-import { DOCUMENT_TARGET_CHANNEL_HINT, groupDocumentRefusals } from './document-trigger-form'
+import { groupDocumentRefusals } from './document-trigger-form'
 import { EventTriggerFields } from './EventTriggerFields'
 import { IntervalTriggerFields } from './IntervalTriggerFields'
 import { TicketTriggerFields } from './TicketTriggerFields'
-import { groupTicketRefusals, TICKET_TARGET_CHANNEL_HINT } from './ticket-trigger-form'
+import { groupTicketRefusals } from './ticket-trigger-form'
 import { machineAccessEditWarning, ticketEditPausesMachineAccess } from './ticket-trigger-machine-access-edit'
 import type { TriggerFieldErrors } from './trigger-refusals'
 import { ScheduledTriggerFields } from './ScheduledTriggerFields'
@@ -73,6 +75,7 @@ export const TriggerEditorDialog = ({
   workflowInstallations,
   workflowTemplates,
 }: TriggerEditorDialogProps) => {
+  const { t } = useTranslation('triggers')
   const nameInputRef = useRef<HTMLInputElement>(null)
   const createAgentTrigger = useCreateAgentTrigger()
   const createWorkflowTrigger = useCreateWorkflowInstallationTrigger()
@@ -120,7 +123,7 @@ export const TriggerEditorDialog = ({
   // pinned pauses that access, so the editor says so before Save, not after.
   const ticketEdit = mode === 'edit' && trigger?.type === 'ticket_changed' ? trigger : undefined
   const machineAccess = useTriggerMachineAccess(ticketEdit?.id, open && Boolean(ticketEdit))
-  const accessAuthor = machineAccess.data?.author?.name ?? 'the person who set it up'
+  const accessAuthor = machineAccess.data?.author?.name ?? t('machineAccess.ownerFallback')
   const pausesMachineAccess = ticketEdit !== undefined && machineAccess.data?.state === 'live'
     && ticketEditPausesMachineAccess(ticketEdit, form)
   const worksInProject = isTicketTrigger || isDocumentTrigger
@@ -249,11 +252,11 @@ export const TriggerEditorDialog = ({
 
       if (form.targetKind === 'agent') {
         if (!form.agentId) {
-          setFormError('Choose an agent target.')
+          setFormError(t('errors.chooseAgent'))
           return
         }
         if (!form.targetChannelId) {
-          setFormError('Choose a channel for the agent trigger.')
+          setFormError(t('errors.chooseChannel'))
           return
         }
 
@@ -273,7 +276,7 @@ export const TriggerEditorDialog = ({
       }
 
       if (!form.workflowInstallationId) {
-        setFormError('Choose a workflow target.')
+        setFormError(t('errors.chooseWorkflow'))
         return
       }
 
@@ -293,10 +296,10 @@ export const TriggerEditorDialog = ({
         // Field by field, where the person has to change it.
         const refused = isDocumentTrigger ? groupDocumentRefusals(error.details) : groupTicketRefusals(error.details)
         setFieldErrors(refused.fields)
-        setFormError(refused.rest.length > 0 ? refused.rest.join(' ') : 'Fix the fields marked below.')
+        setFormError(refused.rest.length > 0 ? refused.rest.join(' ') : t('errors.fixMarkedFields'))
         return
       }
-      setFormError(error instanceof Error ? error.message : 'Unable to save trigger.')
+      setFormError(formErrorMessage(error, t('errors.saveFailed')))
     }
   }
 
@@ -320,24 +323,25 @@ export const TriggerEditorDialog = ({
     <Dialog
       description={
         mode === 'edit'
-          ? `${currentTriggerLabel} configuration`
-          : 'Choose what wakes up an agent or workflow and how it should run.'
+          ? t('editor.editDescription', { type: currentTriggerLabel })
+          : t('editor.createDescription')
       }
       dismissDisabled={isSubmitting}
       initialFocusRef={nameInputRef}
       onClose={handleClose}
       open={open}
       size="lg"
-      title={mode === 'edit' ? 'Edit trigger' : 'Create a trigger'}
+      title={mode === 'edit' ? t('editor.editTitle') : t('editor.createTitle')}
     >
       <form className="grid max-h-[80dvh] gap-4 overflow-y-auto pr-1" onSubmit={handleSubmit}>
           <TriggerMetaFields
             agentChannels={agentChannels}
             {...(worksInProject
               ? {
-                  channelEmptyLabel: 'Add this agent to a public project channel first',
+                  channelEmptyLabel: t('meta.addAgentToPublicChannel'),
                   channelError: fieldErrors.targetChannelId,
-                  channelHint: isDocumentTrigger ? DOCUMENT_TARGET_CHANNEL_HINT : TICKET_TARGET_CHANNEL_HINT,
+                  channelHint: isDocumentTrigger
+                    ? t('meta.documentChannelHint') : t('meta.ticketChannelHint'),
                 }
               : {})}
             agents={agents}
@@ -397,7 +401,7 @@ export const TriggerEditorDialog = ({
 
           <div className="grid gap-1.5">
             <label className={fieldLabelClass} htmlFor="trigger-description">
-              Description <span className="normal-case tracking-normal opacity-70">(optional)</span>
+              {t('editor.description')} <span className="normal-case tracking-normal opacity-70">{t('editor.optional')}</span>
             </label>
             <textarea
               className="admin-input min-h-20"
@@ -408,7 +412,7 @@ export const TriggerEditorDialog = ({
                   description: nextEvent.target.value,
                 }))
               }
-              placeholder="Notes for operators"
+              placeholder={t('editor.notesPlaceholder')}
               value={form.description}
             />
           </div>
@@ -427,12 +431,12 @@ export const TriggerEditorDialog = ({
             <label className="flex items-center gap-2 text-sm text-[color:var(--tx2)]">
               <Switch
                 checked={form.enabled}
-                label={form.enabled ? 'Disable trigger' : 'Enable trigger'}
+                label={form.enabled ? t('editor.disableTrigger') : t('editor.enableTrigger')}
                 onChange={(next) =>
                   setForm((current) => ({ ...current, enabled: next }))
                 }
               />
-              Enabled
+              {t('editor.enabled')}
             </label>
             <div className="flex gap-2">
               <button
@@ -441,7 +445,7 @@ export const TriggerEditorDialog = ({
                 onClick={handleClose}
                 type="button"
               >
-                Cancel
+                {t('editor.cancel')}
               </button>
               <button
                 className="admin-button admin-button-primary"
@@ -450,11 +454,11 @@ export const TriggerEditorDialog = ({
               >
                 {isSubmitting
                   ? mode === 'edit'
-                    ? 'Saving...'
-                    : 'Creating...'
+                    ? t('editor.saving')
+                    : t('editor.creating')
                   : mode === 'edit'
-                    ? 'Save changes'
-                    : 'Create trigger'}
+                    ? t('editor.saveChanges')
+                    : t('editor.createTrigger')}
               </button>
             </div>
           </div>

@@ -1,5 +1,6 @@
 import { faPlus } from '@fortawesome/free-solid-svg-icons'
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { TriggerEditorDialog } from '../components/features/triggers/TriggerEditorDialog'
 import { TriggersTable } from '../components/features/triggers/TriggersTable'
@@ -18,17 +19,6 @@ import { TabBar } from '../components/primitives/TabBar'
 import { useScrollMemory } from '../hooks/useScrollMemory'
 import { triggerUrl } from '../facades/alerts/trigger-url'
 
-const TYPE_OPTIONS: Array<{ label: string; value: TriggerTypeFilter }> = [
-  { label: 'All types', value: 'all' },
-  { label: 'Manual', value: 'manual' },
-  { label: 'Schedule', value: 'scheduled' },
-  { label: 'Interval', value: 'interval' },
-  { label: 'Webhook', value: 'webhook' },
-  { label: 'Event', value: 'event' },
-  { label: 'Ticket change', value: 'ticket_changed' },
-  { label: 'Document change', value: 'document_changed' },
-]
-
 /**
  * Schedules and triggers — the first tab of Automations.
  *
@@ -41,6 +31,7 @@ const TYPE_OPTIONS: Array<{ label: string; value: TriggerTypeFilter }> = [
 const triggersListStore = createListPageStore()
 
 export const TriggersPage = ({ host }: { host?: SettingsTabHostProps }) => {
+  const { t } = useTranslation('triggers')
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const state = useTriggersPageState()
@@ -71,6 +62,16 @@ export const TriggersPage = ({ host }: { host?: SettingsTabHostProps }) => {
   }, [page, pageSize])
 
   const scroll = useScrollMemory('triggers:list')
+  const typeOptions: Array<{ label: string; value: TriggerTypeFilter }> = [
+    { label: t('types.all'), value: 'all' },
+    { label: t('types.manual'), value: 'manual' },
+    { label: t('types.schedule'), value: 'scheduled' },
+    { label: t('types.interval'), value: 'interval' },
+    { label: t('types.webhook'), value: 'webhook' },
+    { label: t('types.event'), value: 'event' },
+    { label: t('types.ticketChange'), value: 'ticket_changed' },
+    { label: t('types.documentChange'), value: 'document_changed' },
+  ]
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -84,20 +85,19 @@ export const TriggersPage = ({ host }: { host?: SettingsTabHostProps }) => {
         actions={[{
           icon: faPlus,
           id: 'new-trigger',
-          label: 'New trigger',
+          label: t('list.new'),
           onSelect: () => state.setCreateDialogOpen(true),
           primary: true,
           priority: 100,
         }]}
-        eyebrow={host?.eyebrow ?? 'Agents'}
+        eyebrow={host?.eyebrow ?? t('list.agents')}
         subtitle={
           <p className="max-w-3xl text-sm text-[color:var(--tx3)]">
-            What wakes an agent or a workflow without anybody asking: a schedule, a repeating
-            interval, an incoming webhook, or a system event.
+            {t('list.description')}
           </p>
         }
         tabs={host?.tabs}
-        title={host?.title ?? 'Schedules and triggers'}
+        title={host?.title ?? t('list.screenTitle')}
       />
 
       <div
@@ -109,22 +109,22 @@ export const TriggersPage = ({ host }: { host?: SettingsTabHostProps }) => {
           <div className="grid gap-3">
             <ListToolbar
               search={{
-                label: 'Search triggers',
+                label: t('list.search'),
                 onChange: (value) => {
                   state.setSearchQuery(value)
                   setRequestedPage(0)
                 },
-                placeholder: 'Search triggers…',
+                placeholder: t('list.searchPlaceholder'),
                 value: state.searchQuery,
               }}
             >
               <TabBar
-                ariaLabel="Filter by status"
+                ariaLabel={t('list.filterByStatus')}
                 items={[
-                  { count: state.statusCounts.all, label: 'All', value: 'all' },
-                  { count: state.statusCounts.active, label: 'On', value: 'active' },
-                  { count: state.statusCounts.paused, label: 'Turned off', value: 'paused' },
-                  { count: state.statusCounts.error, label: 'Error', value: 'error' },
+                  { count: state.statusCounts.all, label: t('status.all'), value: 'all' },
+                  { count: state.statusCounts.active, label: t('list.on'), value: 'active' },
+                  { count: state.statusCounts.paused, label: t('list.turnedOff'), value: 'paused' },
+                  { count: state.statusCounts.error, label: t('status.error'), value: 'error' },
                 ]}
                 onChange={(next) => {
                   state.setStatusFilter(next)
@@ -134,7 +134,7 @@ export const TriggersPage = ({ host }: { host?: SettingsTabHostProps }) => {
                 value={state.statusFilter}
               />
               <Select
-                aria-label="Filter by type"
+                aria-label={t('list.filterByType')}
                 onChange={(event) => {
                   state.setTypeFilter(event.target.value as TriggerTypeFilter)
                   setRequestedPage(0)
@@ -142,12 +142,12 @@ export const TriggersPage = ({ host }: { host?: SettingsTabHostProps }) => {
                 size="compact"
                 value={state.typeFilter}
               >
-                {TYPE_OPTIONS.map((option) => (
+                {typeOptions.map((option) => (
                   <option key={option.value} value={option.value}>{option.label}</option>
                 ))}
               </Select>
               <Select
-                aria-label="Filter by agent"
+                aria-label={t('list.filterByAgent')}
                 onChange={(event) => {
                   state.setAgentFilter(event.target.value)
                   setRequestedPage(0)
@@ -155,13 +155,13 @@ export const TriggersPage = ({ host }: { host?: SettingsTabHostProps }) => {
                 size="compact"
                 value={state.agentFilter}
               >
-                <option value="">All agents</option>
+                <option value="">{t('list.allAgents')}</option>
                 {state.agentOptions.map((option) => (
                   <option key={option.value} value={option.value}>{option.label}</option>
                 ))}
               </Select>
               <Select
-                aria-label="Filter by project"
+                aria-label={t('list.filterByProject')}
                 onChange={(event) => {
                   state.setProjectFilter(event.target.value)
                   setRequestedPage(0)
@@ -169,7 +169,7 @@ export const TriggersPage = ({ host }: { host?: SettingsTabHostProps }) => {
                 size="compact"
                 value={state.projectFilter}
               >
-                <option value="">All projects</option>
+                <option value="">{t('list.allProjects')}</option>
                 {state.projectOptions.map((option) => (
                   <option key={option.value} value={option.value}>{option.label}</option>
                 ))}
@@ -179,8 +179,8 @@ export const TriggersPage = ({ host }: { host?: SettingsTabHostProps }) => {
             <TriggersTable
               emptyMessage={
                 state.totalCount === 0
-                  ? 'No triggers yet. Create one to wake an agent or workflow automatically.'
-                  : 'No triggers match the current filters.'
+                  ? t('list.empty')
+                  : t('list.noMatches')
               }
               isLoading={state.isPending}
               onOpen={(triggerId) => void navigate(triggerUrl(triggerId))}
@@ -199,8 +199,8 @@ export const TriggersPage = ({ host }: { host?: SettingsTabHostProps }) => {
         className="px-6 py-3"
         label={
           filteredTriggers.length === 0
-            ? 'No triggers'
-            : `${rangeStart}–${rangeEnd} of ${filteredTriggers.length}`
+            ? t('list.noTriggers')
+            : t('list.range', { start: rangeStart, end: rangeEnd, total: filteredTriggers.length })
         }
         onPageChange={setRequestedPage}
         onPageSizeChange={(next) => {

@@ -1,4 +1,6 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+import { agentDisplayName } from '../../components/features/agents/agent-display-name';
 import { isExternalAgentChannel } from '../../facades/personal-assistant/channel-kinds';
 import type { ResolvedChatAssistantSurface } from '../../facades/integrations/useProductSurfaces';
 import type { AgentRecord, ChannelRecord, MeResponse, UserRecord } from '../../lib/api-client';
@@ -62,6 +64,7 @@ export const useSidebarDms = ({
   systemAgents,
   users,
 }: UseSidebarDmsInput): UseSidebarDmsResult => {
+  const { t: agentT } = useTranslation('agents');
   const peopleDirectory = useMemo<SidebarPerson[]>(
     () => resolvePeopleDirectory(me, users, channels),
     [channels, me, users],
@@ -107,10 +110,11 @@ export const useSidebarDms = ({
         agents,
         channels,
         currentChannelId,
+        displayAgentName: (agent) => agentDisplayName(agent, agentT),
         pinnedChannelIds: productAssistantChannelIds,
         systemAgents,
       }),
-    [agents, channels, currentChannelId, productAssistantChannelIds, systemAgents],
+    [agentT, agents, channels, currentChannelId, productAssistantChannelIds, systemAgents],
   );
 
   const sidebarGroupDms = useMemo<SidebarGroupDm[]>(

@@ -155,17 +155,17 @@ test('the sharing line is singular for one person and absent for none', () => {
   assert.equal(transferSharingLine(0), null)
 })
 
-test("a refusal shows the server's sentence, curly quotes and all", () => {
+test('a refusal uses localized copy for structured codes and unknown errors', () => {
   assert.equal(
     transferRefusalSentence(
       'TRANSFER_WIDENS_BASIS',
       '“Plan” contains material that not everyone in Marketing may see.',
     ),
-    '“Plan” contains material that not everyone in Marketing may see.',
+    'This move would make the content visible to more people.',
   )
   assert.equal(
     transferRefusalSentence('TRANSFER_INTO_SELF', "A folder can't be moved into itself."),
-    "A folder can't be moved into itself.",
+    'An item cannot be moved into itself.',
   )
   // The storage layer raises the quota by its own message; the menu says the
   // one sentence the design writes for it.
@@ -175,6 +175,10 @@ test("a refusal shows the server's sentence, curly quotes and all", () => {
   )
   assert.equal(
     transferRefusalSentence(undefined, undefined),
+    'Those items could not be moved.',
+  )
+  assert.equal(
+    transferRefusalSentence(undefined, 'Internal server stack detail'),
     'Those items could not be moved.',
   )
 })
@@ -189,11 +193,11 @@ test('a failed move keeps its committed batches and a failed copy keeps nothing'
   }
   assert.equal(
     transferProgressSentence({ ...base, done: 1_200, operation: 'move', total: 1_800 }),
-    'Moved 1,200 of 1,800 — archived parent. The rest stayed in My Documents.',
+    'Moved 1,200 of 1,800 — something went wrong. The rest stayed in My Documents.',
   )
   assert.equal(
     transferProgressSentence({ ...base, done: 0, operation: 'copy', total: 1_800 }),
-    'Nothing was copied — archived parent. Everything stayed in My Documents.',
+    'Nothing was copied — something went wrong. Everything stayed in My Documents.',
   )
   assert.equal(
     transferProgressSentence({
@@ -420,13 +424,13 @@ test('a source the person cannot write offers copy and says why move is off', as
 test('a refusal replaces both operations with its sentence and OK', async () => {
   await withDomGlobals(async () => {
     const prompt = await mountPrompt({
-      refusal: {
+    refusal: {
         code: 'TRANSFER_TASK_BOUND',
-        message: '“Plan” belongs to a ticket in P and can\'t leave that project.',
+        message: 'Internal server detail',
       },
     })
     const text = prompt.menu()?.textContent ?? ''
-    assert.ok(text.includes('“Plan” belongs to a ticket in P'), text)
+    assert.ok(text.includes('A task-bound file cannot be moved.'), text)
     assert.deepEqual(prompt.items().map((item) => item.textContent?.trim()), ['OK'])
     await prompt.unmount()
   })

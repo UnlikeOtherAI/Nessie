@@ -21,6 +21,7 @@ import { useUsers } from '../users/hooks'
 import { useAgents } from '../agents/queries'
 import { useApps } from '../apps/hooks'
 import { usePagedList, usePagedListReset, type PagedList } from '../pagination/usePagedList'
+import i18n from '../../i18n/i18n'
 
 const MIN_QUERY_LENGTH = 2
 const MAX_QUERY_LENGTH = 200
@@ -128,7 +129,7 @@ export const usePersistedGlobalSearchMode = (): readonly [GlobalSearchMode, (nex
 }
 
 const queryErrorMessage = (error: unknown): string | null =>
-  error instanceof Error ? error.message : null
+  error ? i18n.t('searchFailed', { ns: 'search' }) : null
 
 export const isInvalidTaskSearchCursor = (error: unknown): boolean =>
   error instanceof ApiClientError && error.code === 'TASK_SEARCH_CURSOR_INVALID'

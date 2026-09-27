@@ -7,6 +7,9 @@ import * as React from 'react'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { JSDOM } from 'jsdom'
+import { createInstance } from 'i18next'
+import { I18nextProvider } from 'react-i18next'
+import enGBChannels from '../src/i18n/locales/en-GB/channels.json'
 
 import type { ChannelRecord, UserRecord } from '../src/lib/api-client'
 import {
@@ -98,7 +101,7 @@ const controller = (over: Partial<MentionInviteController> = {}): MentionInviteC
   ...over,
 })
 
-test('the question says who cannot see the room and what sending without inviting means', () => {
+test('the question says who cannot see the room and what sending without inviting means', async () => {
   const prompt = {
     agentMentions: [],
     canInvite: true,
@@ -106,21 +109,36 @@ test('the question says who cannot see the room and what sending without invitin
     outsiders: [outsider],
     text: '@Otto Outsider hi',
   }
-  const copy = mentionInviteCopy(prompt)
+  const enCopy: Record<string, string> = {
+    'child.mentionInvite.title_one': 'Invite {{names}} to #{{channel}}?',
+    'child.mentionInvite.title_other': 'Invite them to #{{channel}}?',
+    'child.mentionInvite.body_one': "{{names}} is not in #{{channel}} and can't see it. Inviting adds them to the channel, including its history.",
+    'child.mentionInvite.body_other': "{{names}} are not in #{{channel}} and can't see it. Inviting adds them to the channel, including its history.",
+    'child.mentionInvite.withoutInvite': "If you send without inviting, they won't be notified and won't see the message.",
+    'child.mentionInvite.refusal': "You can't add people to this channel. Ask one of its members to invite them.",
+  }
+  const translate = (key: string, options: { count?: number; names?: string; channel?: string }) =>
+    (enCopy[`${key}_${options.count === 1 ? 'one' : 'other'}`] ?? enCopy[key] ?? key)
+      .replace(/{{(count|names|channel)}}/g, (_, name: string) => String(options[name as keyof typeof options] ?? ''))
+  const copy = mentionInviteCopy(prompt, translate, 'en-GB')
   assert.equal(copy.title, 'Invite Otto Outsider to #finance?')
   assert.equal(copy.refusal, null)
 
+  const testI18n = createInstance()
+  await testI18n.init({ lng: 'en-GB', resources: { 'en-GB': { channels: enGBChannels } }, ns: ['channels'], defaultNS: 'channels' })
   const document = new JSDOM(
-    `<body>${renderToStaticMarkup(createElement(MentionInviteDialogBody, { controller: controller(), prompt }))}</body>`,
+    `<body>${renderToStaticMarkup(createElement(I18nextProvider, { i18n: testI18n }, createElement(MentionInviteDialogBody, { controller: controller(), prompt })))}</body>`,
   ).window.document
-  assert.match(document.body.textContent ?? '', /Otto Outsider is not in #finance and can't see it/)
-  assert.match(document.body.textContent ?? '', /won't be notified and won't see the message/)
+  assert.match(document.body.textContent ?? '', /Otto Outsider is not in #finance and can.?t see it/)
+  assert.match(document.body.textContent ?? '', /won.?t be notified and won.?t see the message/)
 
+  const refusedCopy = mentionInviteCopy({ ...prompt, canInvite: false, outsiders: [outsider, member] }, translate, 'en-GB')
+  assert.match(refusedCopy.refusal ?? '', /can.?t add people to this channel/)
   const refused = new JSDOM(
-    `<body>${renderToStaticMarkup(createElement(MentionInviteDialogBody, {
+    `<body>${renderToStaticMarkup(createElement(I18nextProvider, { i18n: testI18n }, createElement(MentionInviteDialogBody, {
       controller: controller({ error: 'Could not add Otto Outsider.' }),
       prompt: { ...prompt, canInvite: false, outsiders: [outsider, member] },
-    }))}</body>`,
+    })))}</body>`,
   ).window.document
   assert.ok(refused.querySelector('[data-testid="mention-invite-refusal"]'))
   assert.equal(refused.querySelector('[role="alert"]')?.textContent, 'Could not add Otto Outsider.')

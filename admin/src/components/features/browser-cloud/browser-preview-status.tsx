@@ -1,4 +1,5 @@
 import { formatCountdown } from './session-countdown'
+import { useTranslation } from 'react-i18next'
 
 type BrowserPreviewStatusProps = {
   countdown: { expired: boolean; secondsLeft: number } | null
@@ -17,7 +18,9 @@ export const BrowserPreviewStatus = ({
   pending,
   status,
   variant,
-}: BrowserPreviewStatusProps) => (
+}: BrowserPreviewStatusProps) => {
+  const { t } = useTranslation('browserCloud')
+  return (
   <div
     aria-live="polite"
     className={`pointer-events-none absolute inset-x-3 flex flex-col items-center gap-2 ${
@@ -30,7 +33,7 @@ export const BrowserPreviewStatus = ({
     {variant === 'panel' && countdown ? (
       <div className="pointer-events-auto flex max-w-full items-center gap-2 rounded-md bg-[color:var(--main)] px-2 py-1.5 text-xs text-[color:var(--tx)] shadow-sm">
         <span className="min-w-0 text-center">
-          {countdown.expired ? 'Browser is closing.' : `Closes in ${formatCountdown(countdown.secondsLeft)}.`}
+          {countdown.expired ? t('preview.closing') : t('preview.closesIn', { time: formatCountdown(countdown.secondsLeft) })}
         </span>
         <button
           className="admin-button admin-button-primary admin-button-compact shrink-0"
@@ -38,9 +41,10 @@ export const BrowserPreviewStatus = ({
           onClick={onContinue}
           type="button"
         >
-          {pending ? 'Keeping…' : 'Continue'}
+          {pending ? t('preview.keeping') : t('preview.continue')}
         </button>
       </div>
     ) : null}
   </div>
-)
+  )
+}

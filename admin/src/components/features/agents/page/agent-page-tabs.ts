@@ -1,6 +1,7 @@
 import type { TabBarItem } from '../../../primitives/TabBar'
 import type { DesignerPageContext } from '../../../../facades/designer/types'
 import type { AgentRecord } from '../../../../lib/api-client'
+import type { TFunction } from 'i18next'
 
 /**
  * The agent page's six tabs (docs/plans/2026-09-26-admin-ux-overhaul.md §6.3):
@@ -18,13 +19,13 @@ export const AGENT_PAGE_TABS = [
 ] as const
 export type AgentPageTab = (typeof AGENT_PAGE_TABS)[number]
 
-export const AGENT_PAGE_TAB_LABELS: Record<AgentPageTab, string> = {
-  about: 'About',
-  access: 'Access',
-  activity: 'Activity',
-  instructions: 'Instructions',
-  schedule: 'Schedule',
-  settings: 'Settings',
+const TAB_KEYS: Record<AgentPageTab, string> = {
+  about: 'tabs.about',
+  access: 'tabs.access',
+  activity: 'tabs.activity',
+  instructions: 'tabs.instructions',
+  schedule: 'tabs.schedule',
+  settings: 'tabs.settings',
 }
 
 /**
@@ -45,8 +46,9 @@ export const agentPageTabs = (agent: Pick<AgentRecord, 'systemManaged'>): readon
 
 export const agentPageTabItems = (
   tabs: readonly AgentPageTab[],
+  t: TFunction<'agentPage'>,
 ): ReadonlyArray<TabBarItem<AgentPageTab>> =>
-  tabs.map((tab) => ({ label: AGENT_PAGE_TAB_LABELS[tab], value: tab }))
+  tabs.map((tab) => ({ label: t(TAB_KEYS[tab]), value: tab }))
 
 /**
  * Where each Design Assistant tool's control lives. The page shows that tab
@@ -70,19 +72,13 @@ export const isAssistantToolToggle = (name: string): boolean =>
 
 // Said to the person as "On this page I can …", and to the assistant as what
 // it may change, so each reads as the end of that sentence.
-const EDITABLE_CONTROLS = [
-  'change its name, role and model on Settings',
-  'rewrite its instructions on Instructions',
-  'turn its tools on or off on Access, for you to save',
-]
-
-const DESCRIPTIONS: Record<AgentPageTab, string> = {
-  about: 'What this agent is, where it works, and anything about it that needs attention.',
-  access: 'The tools, apps, cloud browser and email address this agent may use.',
-  activity: 'Its conversations, its current run, its to-dos, and the runs that failed.',
-  instructions: 'Its instructions, how it talks to people, its documents, and its checklists.',
-  schedule: 'Everything that wakes this agent: schedules, intervals, board columns and document watches.',
-  settings: 'Its name, role, model, effort, run limits, voice, ownership and to-dos.',
+const DESCRIPTION_KEYS: Record<AgentPageTab, string> = {
+  about: 'assistant.context.about',
+  access: 'assistant.context.access',
+  activity: 'assistant.context.activity',
+  instructions: 'assistant.context.instructions',
+  schedule: 'assistant.context.schedule',
+  settings: 'assistant.context.settings',
 }
 
 /**
@@ -90,19 +86,19 @@ const DESCRIPTIONS: Record<AgentPageTab, string> = {
  * controls, because the page switches to the tab that holds the one being
  * changed.
  */
-export const agentPageAssistantContext = (tab: AgentPageTab): DesignerPageContext => ({
-  actions: EDITABLE_CONTROLS,
-  description: DESCRIPTIONS[tab],
-  title: `${AGENT_PAGE_TAB_LABELS[tab]} tab of the agent page`,
+export const agentPageAssistantContext = (tab: AgentPageTab, t: TFunction<'agentPage'>): DesignerPageContext => ({
+  actions: [t('assistant.actions.settings'), t('assistant.actions.instructions'), t('assistant.actions.access')],
+  description: t(DESCRIPTION_KEYS[tab]),
+  title: t('assistant.tabTitle', { tab: t(TAB_KEYS[tab]) }),
 })
 
 /** The create flow's context: the whole form is on one screen. */
-export const NEW_AGENT_ASSISTANT_CONTEXT: DesignerPageContext = {
+export const newAgentAssistantContext = (t: TFunction<'agentPage'>): DesignerPageContext => ({
   actions: [
-    'set its name, role and model',
-    'write its instructions',
-    'choose its tools',
+    t('assistant.actions.createSettings'),
+    t('assistant.actions.createInstructions'),
+    t('assistant.actions.createAccess'),
   ],
-  description: 'A new agent, not saved yet. Create agent saves it.',
-  title: 'New agent page',
-}
+  description: t('assistant.newDescription'),
+  title: t('assistant.newTitle'),
+})

@@ -1,6 +1,7 @@
 import { faPlus } from '@fortawesome/free-solid-svg-icons'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { useAgents, useStartAgentConversation } from '../../../facades/agents/hooks'
 import { useDeleteAgent } from '../../../facades/agents/mutations'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
@@ -16,7 +17,6 @@ import { useToasts } from '../../../providers/ToastProvider'
 import { AgentsTable } from './AgentsTable'
 import {
   AGENT_LIST_TABS,
-  AGENT_LIST_TAB_META,
   agentListTab,
   type AgentListTab,
 } from './agents-list-tabs'
@@ -31,6 +31,7 @@ const emptyBuckets = (): Record<AgentListTab, AgentRecord[]> => ({
 })
 
 export const AgentsList = () => {
+  const { t } = useTranslation('agents')
   const navigate = useNavigate()
   const { token } = useAuthSession()
   // `scope: 'all'` so the read-only system tier (the Personal Assistant + global
@@ -80,6 +81,11 @@ export const AgentsList = () => {
   const totalPages = Math.max(1, Math.ceil(scopeAgents.length / pageSize))
   const page = Math.min(pageByTab[activeTab], totalPages - 1)
   const pageAgents = scopeAgents.slice(page * pageSize, page * pageSize + pageSize)
+  const tabCopy = (tab: AgentListTab) => ({
+    description: t(`list.tabs.${tab}.description`),
+    empty: t(`list.tabs.${tab}.empty`),
+    label: t(`list.tabs.${tab}.label`),
+  })
 
   const setPage = (next: number) => {
     setPageByTab((prev) => ({ ...prev, [activeTab]: next }))
@@ -99,8 +105,8 @@ export const AgentsList = () => {
     }
     startConversation.mutate({ agentId: agent.id }, {
       onError: (error) => pushToast({
-        body: formErrorMessage(error, 'A conversation with this agent could not be opened.'),
-        title: 'No conversation opened',
+          body: formErrorMessage(error, t('list.conversationFailed')),
+          title: t('list.conversationFailedTitle'),
       }),
       onSuccess: (result) => void navigate(conversationPath(result.conversation)),
     })
@@ -120,29 +126,29 @@ export const AgentsList = () => {
         actions={[{
           icon: faPlus,
           id: 'new-agent',
-          label: 'New agent',
+          label: t('list.newAgent'),
           onSelect: () => void navigate('/admin/agents/new'),
           primary: true,
           priority: 100,
         }]}
         subtitle={
           <p className="text-sm text-[color:var(--tx3)]" data-testid="agents-tab-note">
-            {AGENT_LIST_TAB_META[activeTab].description}
+            {tabCopy(activeTab).description}
           </p>
         }
         tabs={
           <TabBar
-            ariaLabel="Whose agents"
+            ariaLabel={t('list.tabs.ariaLabel')}
             items={AGENT_LIST_TABS.map((tab) => ({
               count: buckets[tab].length,
-              label: AGENT_LIST_TAB_META[tab].label,
+              label: tabCopy(tab).label,
               value: tab,
             }))}
             onChange={setActiveTab}
             value={activeTab}
           />
         }
-        title="Agents"
+        title={t('list.title')}
       />
 
       <div
@@ -152,7 +158,7 @@ export const AgentsList = () => {
       >
         <AgentsTable
           agents={pageAgents}
-          emptyMessage={AGENT_LIST_TAB_META[activeTab].empty}
+          emptyMessage={tabCopy(activeTab).empty}
           isLoading={isPending}
           onDelete={(agent) => {
             setDeleteError(null)
@@ -169,9 +175,7 @@ export const AgentsList = () => {
           <div className="grid gap-2">
             <p>
               {pendingDelete
-                ? `${pendingDelete.name} will stop working: it is removed from every `
-                  + 'channel it was placed in, its schedules are deleted, and any run '
-                  + 'it has in flight is cancelled. Its past work stays in the record.'
+                ? t('list.deleteBody', { name: pendingDelete.name })
                 : ''}
             </p>
             {deleteError ? (
@@ -179,7 +183,7 @@ export const AgentsList = () => {
             ) : null}
           </div>
         }
-        confirmLabel="Delete agent"
+        confirmLabel={t('list.deleteAgent')}
         destructive
         onCancel={() => {
           setPendingDelete(null)
@@ -195,14 +199,16 @@ export const AgentsList = () => {
               // The server is the authority; its refusal belongs on the dialog
               // rather than in a rejected promise nobody sees.
               setDeleteError(
-                error instanceof Error ? error.message : 'Unable to delete this agent.',
+                formErrorMessage(error, t('list.deleteFailed')),
               )
             }
           })()
         }}
         open={pendingDelete !== null}
         pending={deleteAgent.isPending}
-        title={pendingDelete ? `Delete ${pendingDelete.name}?` : 'Delete agent?'}
+        title={pendingDelete
+          ? t('list.deleteTitleNamed', { name: pendingDelete.name })
+          : t('list.deleteTitle')}
       />
 
       {/* Always visible: an empty or single-page scope keeps its size control,
@@ -213,8 +219,8 @@ export const AgentsList = () => {
         className="px-6 py-3"
         label={
           scopeAgents.length === 0
-            ? 'No agents'
-            : `${rangeStart}–${rangeEnd} of ${scopeAgents.length}`
+            ? t('list.noAgents')
+            : t('list.range', { start: rangeStart, end: rangeEnd, total: scopeAgents.length })
         }
         onPageChange={setPage}
         onPageSizeChange={setPageSizeAndReset}

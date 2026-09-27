@@ -1,11 +1,14 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { initializeTestLocalization } from './support/localization-assertions.js'
 import type { KnowledgeIndexingState } from '@nessie/schemas'
 import {
   hasPendingIndexing,
   indexingCopy,
   MAX_INDEXABLE_LABEL,
 } from '../src/components/features/knowledge/finder/indexing-copy'
+
+await initializeTestLocalization()
 
 /**
  * The one rule this file exists for: **the screen never shows a spinner that
@@ -64,16 +67,16 @@ test('a draft says why it is not indexed, and never spins', () => {
 test('a file the pipeline will never read says which kind it is', () => {
   assert.equal(
     indexingCopy({ reason: 'unsupported', state: 'not_indexed' }, 'Image').sentence,
-    "Not indexed — Images aren't searchable",
+    'Not indexed — Images aren’t searchable',
   )
   assert.equal(
     indexingCopy({ reason: 'unsupported', state: 'not_indexed' }, 'Spreadsheet').sentence,
-    "Not indexed — Spreadsheets aren't searchable",
+    'Not indexed — Spreadsheets aren’t searchable',
   )
   // Without a family word the sentence still has to be a sentence.
   assert.equal(
     indexingCopy({ reason: 'unsupported', state: 'not_indexed' }).sentence,
-    "Not indexed — this kind of file isn't searchable",
+    'Not indexed — this kind of file isn’t searchable',
   )
   assert.equal(indexingCopy({ reason: 'unsupported', state: 'not_indexed' }).glyph, 'not-indexed')
 })

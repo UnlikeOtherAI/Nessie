@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { useAgentIdentityLookup } from '../../providers/AgentIdentityProvider'
 import { useUsers } from '../../facades/users/hooks'
@@ -35,15 +36,23 @@ export type ActorKind = 'user' | 'agent' | 'service' | 'system'
  * the whole point of both screens. `user` reads as "person": the audit log is
  * about people and agents, not about rows in a users table.
  */
-const KIND_WORDS: Record<string, string> = {
-  agent: 'agent',
-  service: 'service',
-  system: 'system',
-  user: 'person',
-}
+const KIND_KEYS = {
+  agent: 'actorKind.agent',
+  service: 'actorKind.service',
+  system: 'actorKind.system',
+  user: 'actorKind.person',
+} as const
+
+const knownKindKey = (kind: string) => KIND_KEYS[kind as keyof typeof KIND_KEYS]
 
 /** An `actorType` the client does not know yet still describes itself. */
-export const actorKindWord = (actorType: string): string => KIND_WORDS[actorType] ?? actorType
+export const actorKindWord = (
+  actorType: string,
+  translate: (key: typeof KIND_KEYS[keyof typeof KIND_KEYS]) => string,
+): string => {
+  const key = knownKindKey(actorType)
+  return key ? translate(key) : actorType
+}
 
 export type ResolvedActor = {
   /** The exact id, for the `title`. The trail's value depends on reaching it. */
@@ -110,11 +119,15 @@ export const useActorNames = ({ people = true }: { people?: boolean } = {}): Res
  * One actor, named. The exact id stays on the element's `title` whether or not
  * a directory could name it, so an audit row can always be tied to its subject.
  */
-export const ActorName = ({ actor }: { actor: ResolvedActor }) => (
-  <span title={`${actor.kind} ${actor.id}`}>
-    {/* The name carries the row; the kind word stays in the subtitle's own
-        muted tone so "Sales Assistant" reads first and "agent" qualifies it. */}
-    <span className="text-[color:var(--tx2)]">{actor.name}</span>
-    {` · ${actorKindWord(actor.kind)}`}
-  </span>
-)
+export const ActorName = ({ actor }: { actor: ResolvedActor }) => {
+  const { t } = useTranslation('common')
+  const kind = actorKindWord(actor.kind, t)
+  return (
+    <span title={t('actorKind.identity', { kind, id: actor.id })}>
+      {/* The name carries the row; the kind word stays in the subtitle's own
+          muted tone so "Sales Assistant" reads first and "agent" qualifies it. */}
+      <span className="text-[color:var(--tx2)]">{actor.name}</span>
+      {` · ${kind}`}
+    </span>
+  )
+}

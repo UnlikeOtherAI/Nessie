@@ -13,7 +13,7 @@ test('Sharing and settings targets the folder the Finder is standing in', () => 
   assert.match(finder, /activeParentPageId \? pageById\(activeParentPageId\) : undefined/)
   assert.match(workspace, /folder\?\.kind === 'folder'/)
   assert.match(workspace, /<FolderSettingsDialog/)
-  assert.match(dialog, /title="Folder settings"/)
+  assert.match(dialog, /title=\{t\('folderSettings'\)\}/)
   assert.match(dialog, /useRenamePage/)
   assert.doesNotMatch(dialog, /Project Documents|Space settings/)
 })

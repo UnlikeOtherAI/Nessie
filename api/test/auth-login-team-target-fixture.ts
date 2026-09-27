@@ -102,7 +102,11 @@ export type FakeUser = {
 
 export type Spy = { calls: string[] }
 export type MutationSpy = Spy & { cookieIssued: boolean }
-export type UpstreamSpy = { billingConfirms: number }
+export type UpstreamSpy = {
+  billingConfirms: number
+  localeWrites: string[]
+  localeWriteStatus?: number
+}
 
 // --- UOA upstream environment -------------------------------------------------
 const UOA_BASE_URL = 'https://authentication.unlikeotherai.com'
@@ -171,7 +175,7 @@ export const stubUoaUpstream = (
   spy: UpstreamSpy,
   token: string,
 ): void => {
-  globalThis.fetch = (async (input: RequestInfo | URL) => {
+  globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = typeof input === 'string' ? input : input.toString()
     if (url.startsWith(`${UOA_BASE_URL}/auth/token`)) {
       return json({
@@ -185,6 +189,14 @@ export const stubUoaUpstream = (
     if (url.startsWith(`${UOA_BASE_URL}/billing/v1/`)) {
       spy.billingConfirms += 1
       return new Response(null, { status: 204, headers: { 'cache-control': 'no-store' } })
+    }
+    if (url.startsWith(`${UOA_BASE_URL}/settings/me/global?`)) {
+      if (init?.method === 'PATCH') {
+        const body = JSON.parse(String(init.body)) as { settings: { locale: string } }
+        spy.localeWrites.push(body.settings.locale)
+        return json({ settings: { locale: body.settings.locale } }, spy.localeWriteStatus ?? 200)
+      }
+      return json({ settings: {} })
     }
     throw new Error(`unexpected fetch: ${url}`)
   }) as typeof globalThis.fetch
@@ -251,7 +263,7 @@ export const stubAliceExchange = (overrides?: {
   subject?: string
   tv?: number
 }): UpstreamSpy => {
-  const upstream: UpstreamSpy = { billingConfirms: 0 }
+  const upstream: UpstreamSpy = { billingConfirms: 0, localeWrites: [] }
   stubUoaUpstream(upstream, unsignedJwt({
     active: {
       orgId: overrides?.activeOrgId ?? ORG,
@@ -351,6 +363,7 @@ export const recoveryExchange = (
     codeVerifier?: string
     omitCodeVerifier?: boolean
     expectedTeam?: { organizationId: string; teamId: string }
+    locale?: string
     providerId?: string
     redirectUri?: string
   } = {},
@@ -368,6 +381,7 @@ export const recoveryExchange = (
         ? {}
         : { codeVerifier: input.codeVerifier ?? 'verifier-1' }),
       providerId: input.providerId ?? 'uoa',
+      ...(input.locale ? { locale: input.locale } : {}),
       redirectUri: input.redirectUri ?? 'nessie://auth/callback',
       ...(input.expectedTeam
         ? { expectedTeam: input.expectedTeam }

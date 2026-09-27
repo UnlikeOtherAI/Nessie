@@ -30,7 +30,7 @@ test('its files are staged the way every composer stages them, a drop included',
   assert.match(page, /attachments=\{attachments\}/)
   assert.match(page, /useFileDrop\(attachments\.addFiles\)/)
   assert.match(page, /\{\.\.\.drop\.dropHandlers\}/)
-  assert.match(page, /<DropZoneOverlay active=\{drop\.isDragging\} label="Drop files to attach" \/>/)
+  assert.match(page, /<DropZoneOverlay active=\{drop\.isDragging\} label=\{t\('compose\.dropFiles'\)\} \/>/)
 })
 
 test('the first message carries the finished uploads, and only a sent one clears them', () => {

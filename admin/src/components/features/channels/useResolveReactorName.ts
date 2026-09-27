@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { useAgentIdentityLookup } from '../../../providers/AgentIdentityProvider'
 import type {
@@ -8,7 +9,7 @@ import type {
   UserRecord,
 } from '../../../lib/api-client'
 import type { FeedItem } from './channel-feed'
-import { personalAssistantPresenceKey } from './personal-assistant-presence'
+import { personalAssistantDisplayName, personalAssistantPresenceKey } from './personal-assistant-presence'
 import type { ResolveReactorName } from './ReactionPills'
 
 type Args = {
@@ -33,6 +34,7 @@ export const useResolveReactorName = ({
   // Same directory the author chrome reads, for the same reason: a
   // system-managed agent reacts but never appears in either agent map.
   const lookupAgentIdentity = useAgentIdentityLookup()
+  const { t } = useTranslation('channels')
   return useMemo(() => {
     const userNames = new Map<string, string>()
     for (const user of channelUsers ?? []) {
@@ -45,7 +47,8 @@ export const useResolveReactorName = ({
     }
     return (reaction: MessageReaction): string => {
       if (reaction.userId) {
-        return reaction.userId === meUserId ? 'You' : userNames.get(reaction.userId) ?? 'Someone'
+        return reaction.userId === meUserId
+          ? t('reactions.you') : userNames.get(reaction.userId) ?? t('reactions.someone')
       }
       if (reaction.agentId) {
         const presence = reaction.onBehalfOfUserId
@@ -54,13 +57,15 @@ export const useResolveReactorName = ({
               reaction.onBehalfOfUserId,
             ))
           : undefined
-        if (presence) return presence.displayName
+        if (presence) return personalAssistantDisplayName(
+          presence, meUserId, t('child.personalAssistantName'),
+        )
         return agentMap.get(reaction.agentId)?.name
           ?? agentById.get(reaction.agentId)?.name
           ?? lookupAgentIdentity(reaction.agentId)?.name
           ?? assistantFallbackName
       }
-      return 'Someone'
+      return t('reactions.someone')
     }
   }, [
     agentById,
@@ -71,5 +76,6 @@ export const useResolveReactorName = ({
     lookupAgentIdentity,
     meUserId,
     personalAssistantPresenceByIdentity,
+    t,
   ])
 }

@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { KNOWLEDGE_ICONS } from './knowledge-icons'
+import { useTranslation } from 'react-i18next'
 import { toFormErrors } from '../../../facades/forms/form-errors'
 import type { KnowledgePageRecord } from '../../../facades/knowledge/hooks'
 import { Pill } from '../../primitives/Pill'
@@ -52,6 +53,7 @@ export const PagePreview = ({
   publishPending,
   spaceName,
 }: PagePreviewProps) => {
+  const { t } = useTranslation('knowledgeContent')
   const commentsComposerRef = useRef<HTMLTextAreaElement>(null)
   const attachmentPickerRef = useRef<HTMLInputElement>(null)
   const [archiveConfirmOpen, setArchiveConfirmOpen] = useState(false)
@@ -65,18 +67,18 @@ export const PagePreview = ({
       ? [{
           outlineIcon: KNOWLEDGE_ICONS.pencil,
           id: 'edit',
-          label: 'Edit',
+          label: t('edit'),
           onSelect: onEdit,
           primary: true,
           priority: 120,
-          title: 'Edit document',
+          title: t('editDocument'),
         } satisfies PageHeaderAction]
       : []),
     ...(canWrite
       ? [{
           outlineIcon: KNOWLEDGE_ICONS.paperclip,
           id: 'add-attachment',
-          label: 'Add attachment',
+          label: t('addAttachment'),
           onSelect: () => attachmentPickerRef.current?.click(),
           priority: 110,
         } satisfies PageHeaderAction]
@@ -85,10 +87,10 @@ export const PagePreview = ({
       compact: true,
       outlineIcon: KNOWLEDGE_ICONS.history,
       id: 'history',
-      label: 'History',
+      label: t('history'),
       onSelect: onOpenHistory,
       priority: 40,
-      title: 'Version history',
+      title: t('versionHistory'),
     },
     ...(canWrite
       ? [{
@@ -99,23 +101,23 @@ export const PagePreview = ({
             disabled: archivePending,
             outlineIcon: KNOWLEDGE_ICONS.archive,
             id: 'archive-page',
-            label: 'Archive document',
+            label: t('archiveDocument'),
             onSelect: () => {
               setArchiveError(null)
               setArchiveConfirmOpen(true)
             },
           }],
           kind: 'menu',
-          label: 'More document actions',
+          label: t('moreDocumentActions'),
           priority: 10,
-          title: 'More document actions',
+          title: t('moreDocumentActions'),
         } satisfies PageHeaderAction]
       : []),
     ...(canWrite && page.status !== 'published'
       ? [{
           disabled: publishPending,
           id: 'publish',
-          label: 'Publish',
+          label: t('publish'),
           onSelect: onPublish,
           priority: 100,
         } satisfies PageHeaderAction]
@@ -124,14 +126,14 @@ export const PagePreview = ({
 
   return (
     <KnowledgePane
-      bottomActionLabel="Document actions"
+      bottomActionLabel={t('moreDocumentActions')}
       bottomActions={detailActions}
       onBack={onBack}
       title={page.title}
     >
       <>
         <div className="kb-reader mx-auto my-8 w-full max-w-3xl rounded-xl px-8 py-8 shadow-sm">
-        <nav aria-label="Page breadcrumbs" className="mb-5 flex flex-wrap items-center gap-1 text-xs text-[color:var(--tx3)]">
+        <nav aria-label={t('pageBreadcrumbs')} className="mb-5 flex flex-wrap items-center gap-1 text-xs text-[color:var(--tx3)]">
           <button className="hover:text-[color:var(--tx)]" onClick={onBrowseRoot} type="button">
             {spaceName}
           </button>
@@ -178,8 +180,8 @@ export const PagePreview = ({
 
         <div className="mt-6">
           <QueryState
-            errorLabel="Couldn’t load this page."
-            loadingLabel="Loading…"
+            errorLabel={t('pageLoadError')}
+            loadingLabel={t('loading')}
             query={bodyQuery}
           >
             {() =>
@@ -192,7 +194,7 @@ export const PagePreview = ({
                 />
               ) : (
                 <p className="text-sm text-[color:var(--tx3)]">
-                  {canWrite ? 'No content yet. Press Edit to start writing.' : 'No content yet.'}
+                  {canWrite ? t('noContentEditable') : t('noContent')}
                 </p>
               )
             }
@@ -216,13 +218,13 @@ export const PagePreview = ({
       <ConfirmDialog
         body={
           <>
-            <p>The document will be removed from this space. Its version history is retained.</p>
+            <p>{t('archiveDocumentBody')}</p>
             {archiveError ? (
               <p className="mt-2 text-[color:var(--danger-text)]" role="alert">{archiveError}</p>
             ) : null}
           </>
         }
-        confirmLabel={archivePending ? 'Archiving…' : 'Archive document'}
+        confirmLabel={archivePending ? t('archiving') : t('archiveDocument')}
         destructive
         onCancel={() => {
           setArchiveConfirmOpen(false)
@@ -233,12 +235,12 @@ export const PagePreview = ({
           void onArchive()
             .then(() => setArchiveConfirmOpen(false))
             .catch((error: unknown) => {
-              setArchiveError(toFormErrors(error).formError ?? 'Unable to archive this document.')
+              setArchiveError(toFormErrors(error).formError ?? t('archiveError'))
             })
         }}
         open={archiveConfirmOpen}
         pending={archivePending}
-        title={`Archive “${page.title}”?`}
+        title={t('archiveConfirmTitle', { title: page.title })}
       />
     </KnowledgePane>
   )

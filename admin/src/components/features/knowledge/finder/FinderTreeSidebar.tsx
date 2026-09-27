@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import type { LucideIcon } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import type { KnowledgeRoot } from '@nessie/schemas'
 import type { KnowledgeRootSpace } from '@nessie/schemas'
 import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
@@ -51,6 +52,7 @@ export const FinderTreeSidebar = ({
   rowsIn,
   selectedSpaceId,
 }: FinderTreeSidebarProps) => {
+  const { t } = useTranslation('knowledgeFinder')
   const { token } = useAuthSession()
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({})
   const [expandedSpaces, setExpandedSpaces] = useState<Set<string>>(
@@ -102,8 +104,8 @@ export const FinderTreeSidebar = ({
         {expanded ? (
           <QueryState
             className="knowledge-sidebar-tree-query py-2"
-            errorLabel="Couldn’t load your documents."
-            loadingLabel="Loading documents…"
+            errorLabel={t('couldNotLoadYourDocuments')}
+            loadingLabel={t('loadingDocuments')}
             query={pagesQuery}
           >
             {() => (
@@ -137,20 +139,20 @@ export const FinderTreeSidebar = ({
     <SidebarTreePanel className="knowledge-sidebar-tree-panel">
       <QueryState
         className="knowledge-sidebar-tree-query py-2"
-        errorLabel="Couldn’t load your document spaces."
-        loadingLabel="Loading documents…"
+        errorLabel={t('couldNotLoadYourDocumentSpaces')}
+        loadingLabel={t('loadingDocuments')}
         query={rootQuery}
       >
         {() => root ? (
           <>
             <div className="space-y-0.5">
-              {rootRow({ id: 'virtual:latest', kind: 'latest' }, 'Latest', treeIcon(KNOWLEDGE_ICONS.history))}
+              {rootRow({ id: 'virtual:latest', kind: 'latest' }, t('latest'), treeIcon(KNOWLEDGE_ICONS.history))}
               {rootRow(
                 { count: root.sharedWithMeCount, id: 'virtual:shared', kind: 'shared-with-me' },
-                'Shared with me',
+                t('sharedWithMe'),
                 treeIcon(KNOWLEDGE_ICONS.share),
               )}
-              {personal ? spaceRow(personal, 'My Documents', treeIcon(KNOWLEDGE_ICONS.home)) : null}
+              {personal ? spaceRow(personal, t('myDocuments'), treeIcon(KNOWLEDGE_ICONS.home)) : null}
             </div>
             <div className="mt-2.5">
               <SidebarTreeSectionHeader
@@ -158,7 +160,7 @@ export const FinderTreeSidebar = ({
                 controls="finder-projects"
                 onToggle={() => setCollapsed((current) => ({ ...current, projects: !current.projects }))}
               >
-                Projects
+                {t('projects')}
               </SidebarTreeSectionHeader>
               <SidebarTreeChildren id="finder-projects" className={collapsed.projects ? 'hidden' : ''}>
                 {projects.map(({ space }) => spaceRow(
@@ -169,7 +171,7 @@ export const FinderTreeSidebar = ({
               </SidebarTreeChildren>
             </div>
             <div className="mt-3">
-              {rootRow({ id: 'virtual:agents', kind: 'agents' }, 'Agents', treeIcon(KNOWLEDGE_ICONS.bot), (
+              {rootRow({ id: 'virtual:agents', kind: 'agents' }, t('agents'), treeIcon(KNOWLEDGE_ICONS.bot), (
                 <SidebarTreeLeading>
                   <SidebarTreeChevron expanded={agentsExpanded} />
                   {treeIcon(KNOWLEDGE_ICONS.bot)}
@@ -201,8 +203,8 @@ export const FinderTreeSidebar = ({
                         {expanded ? (
                           <QueryState
                             className="knowledge-sidebar-tree-query py-2"
-                            errorLabel="Couldn’t load agent documents."
-                            loadingLabel="Loading documents…"
+                            errorLabel={t('couldNotLoadAgentDocuments')}
+                            loadingLabel={t('loadingDocuments')}
                             query={pagesQuery}
                           >
                             {() => (
@@ -228,7 +230,7 @@ export const FinderTreeSidebar = ({
                   })}
                   {root.agentHomesTruncated ? (
                     <p className="px-3 py-2 text-xs text-[color:var(--tx3)]">
-                      Showing the first 200 accessible agents.
+                      {t('agentsLimit')}
                     </p>
                   ) : null}
                 </SidebarTreeChildren>
@@ -240,7 +242,7 @@ export const FinderTreeSidebar = ({
                 controls="finder-spaces"
                 onToggle={() => setCollapsed((current) => ({ ...current, spaces: !current.spaces }))}
               >
-                Spaces
+                {t('spaces')}
               </SidebarTreeSectionHeader>
               <SidebarTreeChildren id="finder-spaces" className={collapsed.spaces ? 'hidden' : ''}>
                 {spaces.map((space) => spaceRow(

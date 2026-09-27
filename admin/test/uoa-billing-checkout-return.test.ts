@@ -2,7 +2,6 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import {
-  getUoaBillingCheckoutReturnNotice,
   readUoaBillingCheckoutReturn,
   resolveRootLandingPath,
 } from '../src/facades/billing/checkout-return.js'
@@ -41,7 +40,7 @@ test('only one exact checkout-return value activates billing behavior', () => {
   }
 })
 
-test('valid returns map to neutral statement-refresh notices', () => {
+test('valid returns retain their distinct checkout outcomes', () => {
   const complete = readUoaBillingCheckoutReturn(
     '?uoa_billing=checkout_complete',
   )
@@ -51,14 +50,4 @@ test('valid returns map to neutral statement-refresh notices', () => {
 
   assert.equal(complete, 'checkout_complete')
   assert.equal(cancelled, 'checkout_cancelled')
-  assert.deepEqual(getUoaBillingCheckoutReturnNotice(complete), {
-    title: 'Billing checkout',
-    message:
-      'You are back from checkout. We are refreshing your team credits and billing details so they can show confirmed changes.',
-  })
-  assert.deepEqual(getUoaBillingCheckoutReturnNotice(cancelled), {
-    title: 'Billing checkout',
-    message:
-      'You are back from checkout. We are refreshing your team credits and billing details; no billing change is assumed.',
-  })
 })

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { KNOWLEDGE_ICONS, KnowledgeGlyph } from '../knowledge-icons'
+import { useTranslation } from 'react-i18next'
 import type { KnowledgeVersionRecord } from '../../../../facades/knowledge/hooks'
 import { ConfirmDialog } from '../../../shared/ConfirmDialog'
 import { EmptyState } from '../../../shared/EmptyState'
@@ -34,8 +35,8 @@ type SpreadsheetHistoryPanelProps = {
   versions: KnowledgeVersionRecord[]
 }
 
-const authorLine = (version: KnowledgeVersionRecord): string =>
-  `${new Date(version.createdAt).toLocaleString()}`
+const authorLine = (version: KnowledgeVersionRecord, locale: string): string =>
+  new Date(version.createdAt).toLocaleString(locale)
 
 export const SpreadsheetHistoryPanel = ({
   canRestore,
@@ -44,6 +45,7 @@ export const SpreadsheetHistoryPanel = ({
   pending = false,
   versions,
 }: SpreadsheetHistoryPanelProps) => {
+  const { t, i18n } = useTranslation('spreadsheet')
   const [confirming, setConfirming] = useState<KnowledgeVersionRecord | null>(null)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const selected = versions.find((version) => version.id === selectedId) ?? versions[0] ?? null
@@ -52,8 +54,7 @@ export const SpreadsheetHistoryPanel = ({
     return (
       <div className="p-4">
         <EmptyState>
-          No versions yet. “Save version” takes one you can come back to; one is
-          also taken automatically before anything destructive.
+          {t('noVersionsYet')}
         </EmptyState>
       </div>
     )
@@ -87,22 +88,22 @@ export const SpreadsheetHistoryPanel = ({
                         space between two JSX children collapses against that. */}
                     <span className="inline-flex items-center gap-1">
                       <KnowledgeGlyph icon={KNOWLEDGE_ICONS.bot} />
-                      agent
+                      {t('agent')}
                     </span>
                   </Pill>
                 ) : null}
               </div>
-              <div className="text-xs text-[color:var(--tx3)]">{authorLine(version)}</div>
+              <div className="text-xs text-[color:var(--tx3)]">{authorLine(version, i18n.language)}</div>
               {version.changeComment ? (
                 <div className="mt-1 text-sm text-[color:var(--tx2)]">{version.changeComment}</div>
               ) : null}
             </button>
             <div className="flex shrink-0 gap-1.5">
               <button
-                aria-label={`Download v${version.versionNumber} as xlsx`}
+                aria-label={t('downloadVersionAria', { version: version.versionNumber })}
                 className="admin-button admin-button-secondary admin-button-compact"
                 onClick={() => onDownload(version.id)}
-                title="Download this version as an xlsx"
+                title={t('downloadVersionAsXlsx')}
                 type="button"
               >
                 <KnowledgeGlyph icon={KNOWLEDGE_ICONS.download} />
@@ -115,7 +116,7 @@ export const SpreadsheetHistoryPanel = ({
                   onClick={() => setConfirming(version)}
                   type="button"
                 >
-                  Restore
+                  {t('restore')}
                 </button>
               ) : null}
             </div>
@@ -132,11 +133,10 @@ export const SpreadsheetHistoryPanel = ({
             onClick={() => setConfirming(selected)}
             type="button"
           >
-            Restore this version (v{selected.versionNumber})
+            {t('restoreVersion', { version: selected.versionNumber })}
           </button>
           <p className="mt-2 text-xs text-[color:var(--tx3)]">
-            The current state is saved as its own version first, so restoring is
-            never the end of anything.
+            {t('restoreCreatesVersionNote')}
           </p>
         </div>
       ) : null}
@@ -145,12 +145,11 @@ export const SpreadsheetHistoryPanel = ({
         blocking
         body={
           confirming
-            ? `Everyone in this spreadsheet sees v${confirming.versionNumber} as it was. `
-              + 'The current state is saved as a version of its own first.'
+            ? t('restoreConfirmBody', { version: confirming.versionNumber })
             : undefined
         }
-        cancelLabel="Cancel"
-        confirmLabel="Restore"
+        cancelLabel={t('cancel')}
+        confirmLabel={t('restore')}
         onCancel={() => setConfirming(null)}
         onConfirm={() => {
           if (confirming) onRestore(confirming.id)
@@ -158,7 +157,7 @@ export const SpreadsheetHistoryPanel = ({
         }}
         open={confirming !== null}
         pending={pending}
-        title={confirming ? `Restore v${confirming.versionNumber}?` : 'Restore'}
+        title={confirming ? t('restoreVersionQuestion', { version: confirming.versionNumber }) : t('restore')}
       />
     </div>
   )

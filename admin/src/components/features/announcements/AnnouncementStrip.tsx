@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { useBanner } from '../../../facades/announcements/hooks'
 
 const DISMISSED_BANNER_KEY = 'nessie.announcement.dismissedRevision'
 
 export const AnnouncementStrip = () => {
+  const { t } = useTranslation('announcements')
   const banner = useBanner().data
   const [dismissedRevision, setDismissedRevision] = useState<string | null>(() => {
     try { return typeof window === 'undefined' ? null : window.localStorage.getItem(DISMISSED_BANNER_KEY) }
@@ -36,7 +38,7 @@ export const AnnouncementStrip = () => {
   const label = <span className="min-w-0 flex-1 text-center">{banner.text}</span>
   const linkClass = 'announcement-strip-link min-w-0 flex-1 px-3 py-2'
   return (
-    <div aria-label="Announcement" className="announcement-strip" role="region">
+    <div aria-label={t('stripRegion')} className="announcement-strip" role="region">
       {banner.linkUrl ? (
         banner.linkUrl.startsWith('/') ? (
           <Link className={linkClass} to={banner.linkUrl}>{label}</Link>
@@ -45,7 +47,7 @@ export const AnnouncementStrip = () => {
         )
       ) : <div className={linkClass}>{label}</div>}
       <button
-        aria-label="Dismiss announcement"
+        aria-label={t('dismiss')}
         className="announcement-strip-dismiss"
         onClick={dismiss}
         type="button"

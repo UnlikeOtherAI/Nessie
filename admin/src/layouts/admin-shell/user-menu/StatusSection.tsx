@@ -6,12 +6,14 @@ import {
   useClearActiveStatus,
   useStatuses,
 } from '../../../facades/statuses/hooks'
+import { useTranslation } from 'react-i18next'
 
 // Status block in the account menu: lists the user's statuses (tap to activate),
 // surfaces a clear action when one is active, and links to the full editor. With
 // no statuses yet it collapses to a single set-up link.
 export const StatusSection = ({ onClose }: { onClose: () => void }) => {
   const { data: statuses = [] } = useStatuses()
+  const { t } = useTranslation('accountMenu')
   const activate = useActivateStatus()
   const clear = useClearActiveStatus()
 
@@ -23,7 +25,7 @@ export const StatusSection = ({ onClose }: { onClose: () => void }) => {
       {statuses.length === 0 ? (
         <Link className="admin-account-menu-row" onClick={onClose} to="/settings/status">
           <SquarePen aria-hidden="true" strokeWidth={2} />
-          <span>Set up a status</span>
+          <span>{t('setUpStatus')}</span>
         </Link>
       ) : (
         <div className="max-h-44 overflow-y-auto">
@@ -47,7 +49,7 @@ export const StatusSection = ({ onClose }: { onClose: () => void }) => {
                 </span>
                 {isActive && (
                   <Pill radius="chip" size="sm" tone="success">
-                    Active
+                    {t('active')}
                   </Pill>
                 )}
               </button>
@@ -64,14 +66,14 @@ export const StatusSection = ({ onClose }: { onClose: () => void }) => {
           type="button"
         >
           <CircleX aria-hidden="true" strokeWidth={2} />
-          <span>Clear status</span>
+          <span>{t('clearStatus')}</span>
         </button>
       )}
 
       {statuses.length > 0 && (
         <Link className="admin-account-menu-row" onClick={onClose} to="/settings/status">
           <SquarePen aria-hidden="true" strokeWidth={2} />
-          <span>Edit statuses</span>
+          <span>{t('editStatuses')}</span>
         </Link>
       )}
     </div>

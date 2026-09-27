@@ -125,7 +125,7 @@ const Board = ({ theme }: { theme: string }) => (
           actions={[{ id: 'save', label: 'Save', onSelect: () => undefined, primary: true, priority: 100 }]}
           onBack={() => undefined}
           title="Edit document"
-          titlePrefix={(
+          titleAside={(
             <nav aria-label="Document location" className="truncate text-sm text-[color:var(--tx3)]">
               app launch / testing / P&amp;L 2026
             </nav>

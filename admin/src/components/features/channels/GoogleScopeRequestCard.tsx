@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { GoogleCapabilityId } from '../../../lib/api-client'
 import {
   useCommsConnections,
@@ -18,46 +19,10 @@ import {
  * act on.
  */
 
-const CAPABILITY_COPY: Record<GoogleCapabilityId, { label: string; explains: string }> = {
-  'gmail.read': {
-    label: 'Read your email',
-    explains: 'Search and read your messages, threads, labels and attachments.',
-  },
-  'gmail.compose': {
-    label: 'Write drafts and send email as you',
-    explains:
-      'Create and edit drafts, and send them as you. Google grants drafting and '
-      + 'sending together; Nessie still asks before anything is sent.',
-  },
-  'gmail.send': {
-    label: 'Send email as you',
-    explains: 'Send a message directly as you. Cannot read your mail.',
-  },
-  'gmail.modify': {
-    label: 'Organise your email',
-    explains: 'Apply labels, archive, and move messages to trash.',
-  },
-  'calendar.read': {
-    label: 'Read your calendar',
-    explains: 'List your calendars and read event details.',
-  },
-  'calendar.freebusy': {
-    label: 'See when you are free',
-    explains: 'Read only your busy/free blocks — never event titles or guests.',
-  },
-  'calendar.write': {
-    label: 'Manage calendar events',
-    explains: 'Create, update and cancel events, and invite guests.',
-  },
-  'meet.create': {
-    label: 'Create Google Meet links',
-    explains: 'Create a Meet space so a call can be started for you.',
-  },
-  'contacts.read': {
-    label: 'Look up your contacts',
-    explains: 'Resolve a name you mention to an email address.',
-  },
-}
+const CAPABILITY_IDS = new Set<GoogleCapabilityId>([
+  'gmail.read', 'gmail.compose', 'gmail.send', 'gmail.modify',
+  'calendar.read', 'calendar.freebusy', 'calendar.write', 'meet.create', 'contacts.read',
+])
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   Boolean(value) && typeof value === 'object' && !Array.isArray(value)
@@ -68,7 +33,7 @@ export const readGoogleScopeRequest = (
   const card = metadata?.card
   if (!isRecord(card) || card.kind !== 'google_scope_request') return null
   const id = card.capabilityId
-  return typeof id === 'string' && id in CAPABILITY_COPY
+  return typeof id === 'string' && CAPABILITY_IDS.has(id as GoogleCapabilityId)
     ? (id as GoogleCapabilityId)
     : null
 }
@@ -78,13 +43,15 @@ export const GoogleScopeRequestCard = ({
 }: {
   metadata: Record<string, unknown> | undefined
 }) => {
+  const { t } = useTranslation(['channels', 'settingsConnections'])
   const capabilityId = readGoogleScopeRequest(metadata)
   const connections = useCommsConnections()
   const start = useStartCommsConnection()
   const [error, setError] = useState<string | null>(null)
 
   if (!capabilityId) return null
-  const copy = CAPABILITY_COPY[capabilityId]
+  const capabilityLabel = t(`googleCapability.${capabilityId}.label`, { ns: 'settingsConnections' })
+  const capabilityDescription = t(`googleCapability.${capabilityId}.description`, { ns: 'settingsConnections' })
 
   const google = connections.data?.connections.find(
     (entry) => entry.provider === 'google' && entry.status === 'active',
@@ -111,7 +78,7 @@ export const GoogleScopeRequestCard = ({
       }
     } catch {
       popup?.close()
-      setError('Could not start the permission request. Please try again.')
+      setError(t('googleScope.startError'))
     }
   }
 
@@ -121,13 +88,13 @@ export const GoogleScopeRequestCard = ({
       data-testid="google-scope-request-card"
     >
       <span className="text-[11px] font-semibold uppercase text-[color:var(--tx3)]">
-        Permission needed
+        {t('googleScope.needed')}
       </span>
       <div className="mt-1 text-sm font-semibold text-[color:var(--tx)]">
-        {copy.label}
+        {capabilityLabel}
       </div>
       <p className="mt-1 text-sm leading-6 text-[color:var(--tx2)]">
-        {copy.explains}
+        {capabilityDescription}
       </p>
       {error ? (
         <p className="mt-1 text-[11px] text-[color:var(--danger-text)]">{error}</p>
@@ -140,7 +107,7 @@ export const GoogleScopeRequestCard = ({
           onClick={() => void grant()}
           type="button"
         >
-          {start.isPending ? 'Opening…' : 'Grant'}
+          {start.isPending ? t('googleScope.opening') : t('googleScope.grant')}
         </button>
       </div>
     </div>

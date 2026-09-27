@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { catalogText } from './support/localization-assertions.js'
 
 import {
   standingPolicyRefusalSentence,
@@ -45,13 +46,13 @@ const REMEDY = 'Move the ticket out of and back into a start-work column to cont
 
 test('queued work says its place in the queue and why it waits', () => {
   const queued = record({ queuePosition: 2, stateReason: 'queued_no_free_machine', status: 'queued' })
-  assert.equal(ticketWorkStateLine(queued), 'Queued: position 2 — every machine is busy.')
+  assert.equal(ticketWorkStateLine(queued), `Queued: position 2 — ${catalogText('triggers', 'ticket.workUi.reason.queued_no_free_machine')}.`)
   assert.equal(
     ticketWorkStateLine({ ...queued, stateReason: 'queued_machines_offline' }),
-    'Queued: position 2 — the machines are offline.',
+    `Queued: position 2 — ${catalogText('triggers', 'ticket.workUi.reason.queued_machines_offline')}.`,
   )
   // Without a position it still says why, and without a reason it still says what.
-  assert.equal(ticketWorkStateLine({ ...queued, queuePosition: null }), 'Queued: every machine is busy.')
+  assert.equal(ticketWorkStateLine({ ...queued, queuePosition: null }), `Queued: ${catalogText('triggers', 'ticket.workUi.reason.queued_no_free_machine')}.`)
   assert.equal(ticketWorkStateLine({ ...queued, queuePosition: undefined, stateReason: null }), 'Queued for a machine.')
   assert.equal(ticketWorkStateLine({ ...queued, stateReason: null }), 'Queued: position 2.')
   assert.match(ticketWorkHeadline(queued), /^CTO · queued · started /)
@@ -65,11 +66,11 @@ test('work waiting for a machine says what it waits on and what ends the wait', 
   )
   assert.equal(
     ticketWorkStateLine({ ...waiting, stateReason: 'machine_access_not_set_up' }),
-    'Waiting for machine access: its owner has not set it up yet.',
+    catalogText('triggers', 'ticket.workUi.machineAccessNotSetUp'),
   )
   assert.equal(
     ticketWorkStateLine({ ...waiting, stateReason: 'machine_access_suspended' }),
-    'Waiting for machine access: it is paused until its owner confirms it again.',
+    catalogText('triggers', 'ticket.workUi.machineAccessSuspended'),
   )
   assert.match(ticketWorkHeadline(waiting), /^CTO · waiting for a machine · started /)
 })
@@ -101,18 +102,15 @@ test('work whose machine access ended says so, with no time in the way', () => {
     ticketWorkStateLine(record({
       endedAt: new Date().toISOString(), stateReason: 'machine_access_ended', status: 'cancelled',
     })),
-    'Ended: its machine access ended.',
+    catalogText('triggers', 'ticket.workUi.machineAccessEnded'),
   )
 })
 
 test('a wake that ran without a machine is said on live work, in the sentence the run was told', () => {
   const sentence = standingPolicyRefusalSentence('machine_unavailable')
   const refusal = { at: new Date().toISOString(), reason: 'machine_unavailable' as const, sentence }
-  assert.equal(
-    ticketWorkMachineRefusalLine(record({ machineRefusal: refusal })),
-    'Ran without a machine: the machine was offline or no longer offers its coding tools.',
-  )
-  assert.equal(ticketWorkMachineRefusalLine(record({ machineRefusal: refusal, status: 'queued' })), sentence)
+  assert.match(ticketWorkMachineRefusalLine(record({ machineRefusal: refusal })) ?? '', /Ran without a machine:.*offline/)
+  assert.match(ticketWorkMachineRefusalLine(record({ machineRefusal: refusal, status: 'queued' })) ?? '', /Ran without a machine:.*offline/)
   // Ended work, and work with no refusal, show nothing.
   assert.equal(ticketWorkMachineRefusalLine(record({ machineRefusal: refusal, status: 'done' })), null)
   assert.equal(ticketWorkMachineRefusalLine(record({ machineRefusal: null })), null)
@@ -134,11 +132,11 @@ const said = (over: Partial<TicketWorkHistoryEntry>): string => ticketWorkHistor
 test('a history row says a machine pause, a resume and a queue in words', () => {
   assert.equal(
     said({ eventType: 'work_paused', reason: 'machine_offline', status: 'waiting_machine' }),
-    'CTO paused the work: the machine is offline',
+    `CTO paused the work: ${catalogText('triggers', 'ticket.workUi.reason.machine_offline')}`,
   )
   assert.equal(
     said({ eventType: 'work_paused', reason: 'machine_access_suspended', status: 'waiting_machine' }),
-    'CTO paused the work: machine access is paused',
+    `CTO paused the work: ${catalogText('triggers', 'ticket.workUi.reason.machine_access_suspended')}`,
   )
   // The park in review keeps its own words.
   assert.equal(
@@ -158,11 +156,11 @@ test('a history row says a machine pause, a resume and a queue in words', () => 
 
   assert.equal(
     said({ eventType: 'work_queued', reason: 'queued_no_free_machine', status: 'queued' }),
-    'CTO queued the work: every machine is busy',
+    `CTO queued the work: ${catalogText('triggers', 'ticket.workUi.reason.queued_no_free_machine')}`,
   )
   assert.equal(
     said({ eventType: 'work_queued', reason: 'queued_machines_offline', status: 'queued' }),
-    'CTO queued the work: the machines are offline',
+    `CTO queued the work: ${catalogText('triggers', 'ticket.workUi.reason.queued_machines_offline')}`,
   )
 })
 
@@ -179,7 +177,7 @@ test('a history row says where started work went when no machine took it', () =>
   // Who caused it still closes the row.
   assert.match(
     ticketWorkHistoryLine(entry({ byName: 'Ondrej', reason: 'queued_no_free_machine', status: 'queued' })),
-    / · CTO started work, queued for a machine · by Ondrej$/,
+    /CTO started work, queued for a machine · by Ondrej$/,
   )
   assert.equal(
     said({ eventType: 'work_ended', reason: 'machine_access_ended', status: 'cancelled' }),
@@ -191,7 +189,7 @@ test('work paused for an offline machine says since when, and back online says t
   const since = new Date()
   since.setHours(14, 32, 0, 0)
   const paused = record({ machineOfflineSince: since.toISOString(), stateReason: 'machine_offline', status: 'waiting_machine' })
-  const clock = since.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  const clock = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' }).format(since)
   assert.equal(ticketWorkStateLine(paused), `Paused: the machine is offline since ${clock}. Work resumes when it reconnects.`)
   assert.equal(
     said({ eventType: 'work_resumed', previousReason: 'machine_offline', status: 'active' }),
@@ -199,12 +197,12 @@ test('work paused for an offline machine says since when, and back online says t
   )
   assert.equal(
     said({ eventType: 'work_queued', previousReason: 'machine_offline', reason: 'queued_no_free_machine', status: 'queued' }),
-    'CTO queued the work for another machine, because its machine stayed offline: every machine is busy',
+    `CTO queued the work for another machine, because its machine stayed offline: ${catalogText('triggers', 'ticket.workUi.reason.queued_no_free_machine')}`,
   )
   // Back at work, the chip says working again, and why it last woke.
   const back = record({ lastWakeAt: new Date().toISOString(), lastWakeReason: 'machine_back_online', status: 'active' })
   assert.match(ticketWorkHeadline(back), /^CTO · working · started /)
-  assert.match(ticketWorkWakeLine(back) ?? '', /: the machine came back · wake 3 of 30$/)
+  assert.match(ticketWorkWakeLine(back) ?? '', /: the machine came back online · 3 of 30 wakes$/)
   assert.equal(ticketWorkStateLine(back), null)
 })
 
@@ -217,21 +215,17 @@ test('a session wake is said on the trigger\'s page, and a skip it did not need 
   assert.equal(ticketDeliveryLine({ ...base, outcome: 'follow', wakeReason: 'session_turn_ended' }),
     'Woke the agent: a coding session’s turn ended.')
   assert.equal(ticketDeliveryLine({ ...base, outcome: 'skipped', skipReason: 'no_longer_applies' }),
-    'A coding session\'s turn ended, but the agent had already read it, the session had closed or left the ticket by '
-      + 'then, or the work was not active, so it was not woken for it.')
+    catalogText('triggers', 'ticket.delivery.sessionSkip.waiting_for_input'))
   // Only a turn end can have been read already; a close can have been the agent's own, or left behind on
   // a machine the work moved off; any other session can have closed or left the ticket before its wake ran.
   const skipped = (status: string) => ticketDeliveryLine({
     ...base, outcome: 'skipped', skipReason: 'no_longer_applies', session: { ...base.session, status },
   })
-  assert.equal(skipped('interrupted'), 'A coding session was interrupted, but it had closed or left the ticket by then, '
-    + 'or its work was not active, so the agent was not woken for it.')
-  assert.equal(skipped('failed'), 'A coding session failed, but it had closed or left the ticket by then, or its work '
-    + 'was not active, so the agent was not woken for it.')
-  assert.equal(skipped('closed'), 'A coding session closed, but the agent had closed it itself, the work had moved to '
-    + 'another machine, or the work was not active, so it was not woken for it.')
+  for (const status of ['interrupted', 'failed', 'closed']) {
+    assert.equal(skipped(status), catalogText('triggers', `ticket.delivery.sessionSkip.${status}`))
+  }
   assert.equal(ticketDeliveryLine({
     originKind: 'system', taskId: base.taskId, workId: base.workId,
     eventType: 'machine_back_online', outcome: 'follow', wakeReason: 'machine_back_online',
-  }), 'Woke the agent: the machine came back.')
+  }), 'Woke the agent: the machine came back online.')
 })

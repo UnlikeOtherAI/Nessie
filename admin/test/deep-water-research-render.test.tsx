@@ -8,6 +8,8 @@ import * as React from 'react'
 import { createElement, type ReactElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
+import { I18nextProvider } from 'react-i18next'
+import i18n, { initializeLocalization } from '../src/i18n/i18n.js'
 
 import { BriefAnalysisSummary } from '../src/components/features/deep-water/BriefAnalysisSummary.js'
 import { BriefConversation } from '../src/components/features/deep-water/BriefConversation.js'
@@ -25,6 +27,8 @@ import { AuthSessionProvider } from '../src/providers/AuthSessionProvider.js'
 import { AGENT, COLLEAGUE, REQUESTER, completedRun, researchBrief, researchRun } from './deep-water-research-fixtures.js'
 
 ;(globalThis as typeof globalThis & { React: typeof React }).React = React
+await initializeLocalization()
+await i18n.changeLanguage('en-GB')
 
 /**
  * What the research surfaces draw for a given view: the real components,
@@ -54,6 +58,9 @@ const render = (element: ReactElement): Document => {
   try {
     const html = renderToStaticMarkup(
       createElement(
+        I18nextProvider,
+        { i18n },
+        createElement(
         QueryClientProvider,
         { client: new QueryClient() },
         createElement(
@@ -64,6 +71,7 @@ const render = (element: ReactElement): Document => {
             { client: apiClient },
             createElement(MemoryRouter, { initialEntries: ['/channels/c'] }, element),
           ),
+        ),
         ),
       ),
     )
@@ -200,7 +208,7 @@ test('a failed research of your own offers Start again with its question', () =>
     run: failed,
     shownIn: 'elsewhere',
   }))
-  assert.ok(texts(doc, 'p').includes('DeepWater could not start this research.'))
+  assert.ok(texts(doc, 'p').includes(i18n.t('outcome.failed', { ns: 'deepWater' })))
   assert.ok(texts(doc, 'button').includes('Start again'))
 })
 
@@ -422,7 +430,8 @@ test('a cancel that did not go through is said to whoever can cancel, once, besi
   const own = render(createElement(ResearchRunOutcome, {
     meUserId: REQUESTER, onStartAgain: null, run: running(true), shownIn: 'its_conversation',
   }))
-  assert.equal(own.querySelector('[data-testid="research-cancel-failure"]')?.textContent, CANCEL_UNREACHED)
+  assert.equal(own.querySelector('[data-testid="research-cancel-failure"]')?.textContent,
+    i18n.t('errors.cancelFailure.unavailable', { ns: 'deepWater' }))
   // Someone who cannot cancel it has nothing to try again.
   const theirs = render(createElement(ResearchRunOutcome, {
     meUserId: COLLEAGUE, onStartAgain: null, run: running(false), shownIn: 'its_conversation',
@@ -433,7 +442,8 @@ test('a cancel that did not go through is said to whoever can cancel, once, besi
   // in the conversation, which keeps the words of every other refused action.
   const brief = researchBrief(cancelRefused)
   const bar = startBar(brief)
-  assert.equal(bar.querySelector('[data-testid="research-cancel-failure"]')?.textContent, CANCEL_UNREACHED)
+  assert.equal(bar.querySelector('[data-testid="research-cancel-failure"]')?.textContent,
+    i18n.t('errors.cancelFailure.unavailable', { ns: 'deepWater' }))
   assert.ok(texts(bar, 'button').includes('Discard brief'))
   const conversation = render(createElement(BriefConversation, {
     brief, canCompose: true, canSend: true, error: null, meUserId: REQUESTER, message: '',

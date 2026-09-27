@@ -1,4 +1,5 @@
 import type { Dispatch, RefObject, SetStateAction } from 'react'
+import { useTranslation } from 'react-i18next'
 import type {
   AgentRecord,
   AgentTriggerRecord,
@@ -64,7 +65,7 @@ const ChannelNote = ({ error, hint }: { error?: string; hint?: string }) => (
 
 export const TriggerMetaFields = ({
   agentChannels,
-  channelEmptyLabel = 'Bind this agent to a channel first',
+  channelEmptyLabel,
   channelError,
   channelHint,
   agents,
@@ -82,11 +83,14 @@ export const TriggerMetaFields = ({
   templatesById,
   trigger,
   workflowInstallations,
-}: TriggerMetaFieldsProps) => (
+}: TriggerMetaFieldsProps) => {
+  const { t } = useTranslation('triggers')
+  const emptyChannel = channelEmptyLabel ?? t('meta.bindAgentChannel')
+  return (
   <div className="grid gap-4 md:grid-cols-2">
     <div className="grid gap-1.5 md:col-span-2">
       <label className={fieldLabelClass} htmlFor="trigger-name">
-        Trigger name
+        {t('meta.triggerName')}
       </label>
       <input
         ref={nameInputRef}
@@ -96,14 +100,14 @@ export const TriggerMetaFields = ({
         onChange={(nextEvent) =>
           setForm((current) => ({ ...current, name: nextEvent.target.value }))
         }
-        placeholder="e.g. Daily pipeline check"
+        placeholder={t('meta.nameExample')}
         value={form.name}
       />
     </div>
 
     {mode === 'create' && !typeLocked ? (
       <div className="grid gap-1.5 md:col-span-2">
-        <div className={fieldLabelClass}>Trigger type</div>
+        <div className={fieldLabelClass}>{t('picker.triggerType')}</div>
         <TriggerTypePicker
           agentTarget={form.targetKind === 'agent'}
           onChange={(nextType) =>
@@ -114,7 +118,7 @@ export const TriggerMetaFields = ({
       </div>
     ) : (
       <div className="grid content-start gap-1.5">
-        <div className={fieldLabelClass}>Trigger type</div>
+        <div className={fieldLabelClass}>{t('picker.triggerType')}</div>
         <div className="admin-input cursor-default opacity-70">
           {currentTriggerLabel}
         </div>
@@ -123,13 +127,13 @@ export const TriggerMetaFields = ({
 
     {showTargetChooser && typeLocked ? (
       <div className="grid content-start gap-1.5">
-        <div className={fieldLabelClass}>Target kind</div>
-        <div className="admin-input cursor-default opacity-70">Agent</div>
+        <div className={fieldLabelClass}>{t('meta.targetKind')}</div>
+        <div className="admin-input cursor-default opacity-70">{t('meta.agent')}</div>
       </div>
     ) : showTargetChooser ? (
       <div className="grid content-start gap-1.5">
         <label className={fieldLabelClass} htmlFor="trigger-target-kind">
-          Target kind
+          {t('meta.targetKind')}
         </label>
         <select
           className="admin-input"
@@ -147,33 +151,33 @@ export const TriggerMetaFields = ({
           value={form.targetKind}
         >
           {workflowInstallations.length > 0 ? (
-            <option value="workflow">Workflow</option>
+            <option value="workflow">{t('meta.workflow')}</option>
           ) : null}
-          {agents.length > 0 ? <option value="agent">Agent</option> : null}
+          {agents.length > 0 ? <option value="agent">{t('meta.agent')}</option> : null}
         </select>
       </div>
     ) : (
       <>
         <div className="grid content-start gap-1.5">
-          <div className={fieldLabelClass}>Target</div>
+          <div className={fieldLabelClass}>{t('facts.target')}</div>
           <div className="admin-input cursor-default opacity-70">
             {trigger?.agentId
-              ? selectedAgent?.name ?? `Agent ${trigger.agentId.slice(0, 8)}`
+              ? selectedAgent?.name ?? t('meta.agentId', { id: trigger.agentId.slice(0, 8) })
               : selectedWorkflowInstallation
                 ? getWorkflowInstallationLabel(
                     selectedWorkflowInstallation,
                     templatesById,
                   )
                 : trigger?.workflowInstallationId
-                  ? `Workflow ${trigger.workflowInstallationId.slice(0, 8)}`
-                  : 'Unknown'}
+                  ? t('meta.workflowId', { id: trigger.workflowInstallationId.slice(0, 8) })
+                  : t('meta.unknown')}
           </div>
         </div>
 
         {trigger?.agentId ? (
           <div className="grid content-start gap-1.5">
             <label className={fieldLabelClass} htmlFor="trigger-edit-channel">
-              Channel
+              {t('meta.channel')}
             </label>
             <select
               className="admin-input"
@@ -187,7 +191,7 @@ export const TriggerMetaFields = ({
               value={form.targetChannelId}
             >
               {agentChannels.length === 0 ? (
-                <option value="">{channelEmptyLabel}</option>
+                <option value="">{emptyChannel}</option>
               ) : null}
               {agentChannels.map((channel) => (
                 <option key={channel.id} value={channel.id}>
@@ -205,7 +209,7 @@ export const TriggerMetaFields = ({
       <>
         <div className="grid content-start gap-1.5">
           <label className={fieldLabelClass} htmlFor="trigger-agent">
-            Agent
+            {t('meta.agent')}
           </label>
           <select
             className="admin-input"
@@ -218,7 +222,7 @@ export const TriggerMetaFields = ({
             }
             value={form.agentId}
           >
-            {agents.length === 0 ? <option value="">No agents available</option> : null}
+            {agents.length === 0 ? <option value="">{t('meta.noAgents')}</option> : null}
             {agents.map((agent) => (
               <option key={agent.id} value={agent.id}>
                 {agentSelectionLabel(agent.name, agent.visibility)}
@@ -229,7 +233,7 @@ export const TriggerMetaFields = ({
 
         <div className="grid content-start gap-1.5">
           <label className={fieldLabelClass} htmlFor="trigger-channel">
-            Channel
+            {t('meta.channel')}
           </label>
           <select
             className="admin-input"
@@ -243,7 +247,7 @@ export const TriggerMetaFields = ({
             value={form.targetChannelId}
           >
             {agentChannels.length === 0 ? (
-              <option value="">{channelEmptyLabel}</option>
+              <option value="">{emptyChannel}</option>
             ) : null}
             {agentChannels.map((channel) => (
               <option key={channel.id} value={channel.id}>
@@ -259,7 +263,7 @@ export const TriggerMetaFields = ({
     {showWorkflowTarget ? (
       <div className="grid gap-1.5 md:col-span-2">
         <label className={fieldLabelClass} htmlFor="trigger-workflow-installation">
-          Workflow
+          {t('meta.workflow')}
         </label>
         <select
           className="admin-input"
@@ -273,7 +277,7 @@ export const TriggerMetaFields = ({
           value={form.workflowInstallationId}
         >
           {workflowInstallations.length === 0 ? (
-            <option value="">No workflow installations available</option>
+            <option value="">{t('meta.noWorkflows')}</option>
           ) : null}
           {workflowInstallations.map((installation) => (
             <option key={installation.id} value={installation.id}>
@@ -284,4 +288,5 @@ export const TriggerMetaFields = ({
       </div>
     ) : null}
   </div>
-)
+  )
+}

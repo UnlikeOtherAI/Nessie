@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { faTrash } from '@fortawesome/free-solid-svg-icons'
 import { useNavigate, useParams } from 'react-router-dom'
 import {
@@ -37,6 +38,7 @@ import { StatusScheduleForm } from './statuses/StatusScheduleForm'
  * screen edits, and the service leaves every field it is not sent alone.
  */
 export const StatusDetailPage = () => {
+  const { t } = useTranslation('settings')
   const navigate = useNavigate()
   const { statusId } = useParams<{ statusId?: string }>()
   const statuses = useStatuses()
@@ -72,13 +74,13 @@ export const StatusDetailPage = () => {
     // The header is rendered here too: loading, failure and not-found are
     // states of this screen, and a phone with no header has no Back at all.
     return (
-      <SettingsPanel backLabel="Back to Status" eyebrow="Status" onBack={backToList} title="Status">
+      <SettingsPanel backLabel={t('statuses.back')} eyebrow={t('statuses.title')} onBack={backToList} title={t('statuses.status')}>
         <QueryState
           className="py-12"
-          emptyLabel="This status could not be found. It may have been deleted."
-          errorLabel="Could not load statuses."
+          emptyLabel={t('statuses.notFound')}
+          errorLabel={t('statuses.loadFailed')}
           isEmpty
-          loadingLabel="Loading status…"
+          loadingLabel={t('statuses.loading')}
           query={statuses}
         >
           {() => null}
@@ -99,7 +101,7 @@ export const StatusDetailPage = () => {
       })
     } catch (error) {
       const { fieldErrors, formError } = toFormErrors(error)
-      setSaveError(fieldErrors.label ?? formError ?? 'Failed to save status.')
+      setSaveError(fieldErrors.label ?? formError ?? t('statuses.saveFailed'))
     }
   }
 
@@ -113,7 +115,7 @@ export const StatusDetailPage = () => {
     {
       icon: faTrash,
       id: 'delete-status',
-      label: deleteStatus.isPending ? 'Deleting…' : 'Delete status',
+      label: deleteStatus.isPending ? t('statuses.deleting') : t('statuses.deleteStatus'),
       onSelect: () => setConfirmingDelete(true),
       priority: 10,
     },
@@ -121,7 +123,7 @@ export const StatusDetailPage = () => {
       ? []
       : [{
         id: 'set-active',
-        label: 'Set active',
+        label: t('statuses.setActive'),
         onSelect: () => activateStatus.mutate(status.id),
         primary: true,
         priority: 100,
@@ -131,16 +133,16 @@ export const StatusDetailPage = () => {
   return (
     <SettingsPanel
       actions={actions}
-      backLabel="Back to Status"
-      eyebrow="Status"
+      backLabel={t('statuses.back')}
+      eyebrow={t('statuses.title')}
       onBack={backToList}
       subtitle={
         <div className="flex flex-wrap items-center gap-2">
           <Pill height="control" tone={status.activeNow ? 'success' : 'muted'} uppercase={false}>
-            {status.activeNow ? 'Currently visible' : 'Not currently visible'}
+            {status.activeNow ? t('statuses.currentlyVisible') : t('statuses.notCurrentlyVisible')}
           </Pill>
           <p className="text-sm text-[color:var(--tx3)]">
-            {status.schedules.length} schedule{status.schedules.length === 1 ? '' : 's'}
+            {t('statuses.scheduleCount', { count: status.schedules.length })}
           </p>
         </div>
       }
@@ -149,15 +151,15 @@ export const StatusDetailPage = () => {
       <div className="grid max-w-3xl gap-4">
         <Card as="section">
           <form className="grid gap-4" onSubmit={save}>
-            <SectionLabel>Status detail</SectionLabel>
+            <SectionLabel>{t('statuses.statusDetail')}</SectionLabel>
             <div className="grid gap-3 md:grid-cols-[90px_minmax(0,1fr)]">
-              <FormField label="Icon">
-                <StatusEmojiPicker label="Status icon" onChange={setEmoji} value={emoji} />
+              <FormField label={t('statuses.icon')}>
+                <StatusEmojiPicker label={t('statuses.statusIcon')} onChange={setEmoji} value={emoji} />
               </FormField>
-              <FormField label="Label">
+              <FormField label={t('statuses.label')}>
                 <Input
                   onChange={(event) => setLabel(event.target.value)}
-                  placeholder="Status label"
+                  placeholder={t('statuses.statusLabelPlaceholder')}
                   value={label}
                 />
               </FormField>
@@ -165,7 +167,7 @@ export const StatusDetailPage = () => {
             <FormError>{saveError}</FormError>
             <FormActions>
               <button className="admin-button admin-button-primary" type="submit">
-                Save status
+                {t('statuses.saveStatus')}
               </button>
             </FormActions>
           </form>
@@ -180,15 +182,15 @@ export const StatusDetailPage = () => {
 
       <ConfirmDialog
         body={status.rules.length > 0
-          ? 'This also removes its schedules and the contact rules saved with it.'
-          : 'This also removes its schedules.'}
-        confirmLabel="Delete"
+          ? t('statuses.deleteConfirmation')
+          : t('statuses.deleteSchedulesConfirmation')}
+        confirmLabel={t('common.delete')}
         destructive
         onCancel={() => setConfirmingDelete(false)}
         onConfirm={() => void remove()}
         open={confirmingDelete}
         pending={deleteStatus.isPending}
-        title={`Delete "${status.label}"?`}
+        title={t('statuses.deleteConfirmationTitle', { label: status.label })}
       />
     </SettingsPanel>
   )

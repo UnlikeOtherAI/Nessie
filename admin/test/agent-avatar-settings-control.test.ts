@@ -24,24 +24,25 @@ test('the avatar pencil opens a modal, built on the shared Dialog shell, with a 
   const source = readSource('../src/components/features/agents/AgentAvatarQuickEdit.tsx')
 
   // Pencil on the avatar itself opens the modal.
-  assert.match(source, /aria-label=\{`Edit \$\{agent\.name\} avatar`\}/)
+  assert.match(source, /aria-label=\{t\('avatar\.editNamed', \{ name: displayName \}\)\}/)
   assert.match(source, /<PencilIcon \/>/)
   // Generate with a free-text prompt. It describes THIS picture and nothing
   // after it — the durable look is the separate style field beside it.
-  assert.match(source, /Generate with AI/)
-  assert.match(source, /placeholder="Anything specific to this one picture \(optional\)"/)
+  assert.match(source, /t\('avatar\.generate'\)/)
+  assert.match(source, /placeholder=\{t\('avatar\.promptPlaceholder'\)\}/)
   assert.match(source, /avatarChanges\.generate\(prompt\)/)
   // Upload path still routes through the cropper.
-  assert.match(source, /Upload/)
+  assert.match(source, /t\('avatar\.upload'\)/)
   assert.match(source, /<CircleImageCropper/)
   // The modal shell is the shared Dialog — its own close control and focus
   // trap come for free, rather than a second hand-rolled scrim.
-  assert.match(source, /<Dialog onClose=\{close\} open=\{open\} title=\{`\$\{agent\.name\} avatar`\}>/)
+  assert.match(source, /<Dialog onClose=\{close\} open=\{open\}/)
+  assert.match(source, /title=\{t\('avatar\.namedTitle', \{ name: displayName \}\)\}/)
   // Removing the custom avatar is confirmed, not a one-click destructive action.
   assert.match(source, /onClick=\{\(\) => setRemoveConfirmOpen\(true\)\}/)
   assert.match(source, /<ConfirmDialog/)
   assert.match(source, /destructive/)
-  assert.match(source, /Remove image/)
+  assert.match(source, /t\('avatar\.removeImage'\)/)
   assert.match(source, /hasCustom && !generated/)
 })
 

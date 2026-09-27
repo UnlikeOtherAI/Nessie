@@ -1,20 +1,8 @@
 import type { AgentVisibility } from '@nessie/schemas'
+import { useTranslation } from 'react-i18next'
 
-import { TabBar, type TabBarItem } from '../../primitives/TabBar'
+import { TabBar } from '../../primitives/TabBar'
 import { AgentVisibilityPill } from '../../shared/AgentVisibilityPill'
-
-const VISIBILITY_OPTIONS: ReadonlyArray<TabBarItem<AgentVisibility>> = [
-  {
-    label: 'Private',
-    title: 'Only you can see and message this agent',
-    value: 'private',
-  },
-  {
-    label: 'Shared',
-    title: 'This agent can work in shared channels',
-    value: 'team',
-  },
-]
 
 type AgentVisibilityPickerProps = {
   onChange: (visibility: AgentVisibility) => void
@@ -26,14 +14,19 @@ export const AgentVisibilityPicker = ({
   onChange,
   readOnly = false,
   value,
-}: AgentVisibilityPickerProps) => (
+}: AgentVisibilityPickerProps) => {
+  const { t } = useTranslation('agents')
+  return (
   // The section around it is titled Visibility; the picker does not repeat it.
   <div className="grid gap-2">
     {readOnly ? <div><AgentVisibilityPill visibility={value} /></div> : (
       <TabBar
-        ariaLabel="Agent visibility"
+        ariaLabel={t('visibility.ariaLabel')}
         fullWidth
-        items={VISIBILITY_OPTIONS}
+        items={[
+          { label: t('visibility.private'), title: t('visibility.privateTitle'), value: 'private' },
+          { label: t('visibility.shared'), title: t('visibility.sharedTitle'), value: 'team' },
+        ]}
         onChange={onChange}
         role="radiogroup"
         value={value}
@@ -41,14 +34,14 @@ export const AgentVisibilityPicker = ({
     )}
     <p className="text-sm leading-6 text-[color:var(--tx2)]">
       {value === 'private'
-        ? 'Private — only you can see and message this agent.'
-        : 'Shared — this agent can work in shared channels. '
-          + 'People who can see its channels can find it; people who can post there can address it.'}
+        ? t('visibility.privateHelp')
+        : t('visibility.sharedHelp')}
     </p>
     {readOnly ? (
       <p className="text-xs leading-5 text-[color:var(--tx3)]">
-        Visibility is set when an agent is created and cannot be changed.
+        {t('visibility.lockedHelp')}
       </p>
     ) : null}
   </div>
-)
+  )
+}

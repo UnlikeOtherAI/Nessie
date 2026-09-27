@@ -21,6 +21,8 @@ import { TicketChangedStoredConfigSchema } from '@nessie/schemas'
 import { describeRepeatingSchedule } from '../../../lib/schedule-words'
 import { deliveryStatusSentence, triggerStatusSentence } from '../../../lib/status-sentences'
 import { getDocumentTriggerSummary } from './document-trigger-presentation'
+import { triggerText } from '../../../lib/trigger-text'
+import i18n from '../../../i18n/i18n'
 
 /**
  * Single source for trigger display logic: labels, tones, icons, schedule
@@ -36,7 +38,7 @@ export type TriggerRegistryMaps = {
 }
 
 export const formatTimestamp = (value?: string) =>
-  value ? new Date(value).toLocaleString() : '—'
+  value ? new Date(value).toLocaleString(i18n.resolvedLanguage || 'en-GB') : '—'
 
 /**
  * A delivery payload is the audit record for an external webhook or internal
@@ -60,17 +62,20 @@ export const formatRelativeTime = (value?: string): string | undefined => {
 
   const deltaMs = target - Date.now()
   const absMinutes = Math.round(Math.abs(deltaMs) / 60_000)
-  const suffix = deltaMs >= 0 ? 'in ' : ''
-  const prefix = deltaMs >= 0 ? '' : ' ago'
-
-  if (absMinutes < 1) return deltaMs >= 0 ? 'in <1 min' : 'just now'
-  if (absMinutes < 60) return `${suffix}${absMinutes} min${prefix}`
+  if (absMinutes < 1) return triggerText(deltaMs >= 0 ? 'relative.soon' : 'relative.now')
+  if (absMinutes < 60) return triggerText(
+    deltaMs >= 0 ? 'relative.inMinutes' : 'relative.minutesAgo',
+    { count: absMinutes },
+  )
 
   const absHours = Math.round(absMinutes / 60)
-  if (absHours < 48) return `${suffix}${absHours} h${prefix}`
+  if (absHours < 48) return triggerText(
+    deltaMs >= 0 ? 'relative.inHours' : 'relative.hoursAgo',
+    { count: absHours },
+  )
 
   const absDays = Math.round(absHours / 24)
-  return `${suffix}${absDays} d${prefix}`
+  return triggerText(deltaMs >= 0 ? 'relative.inDays' : 'relative.daysAgo', { count: absDays })
 }
 
 /** The status pill's tone, from the same reading that words it (lib/status-sentences.ts). */
@@ -139,10 +144,10 @@ export const getTriggerTypeLabel = (trigger: AgentTriggerRecord): string => {
  */
 export const getTicketTriggerSummary = (config: unknown): string => {
   const parsed = TicketChangedStoredConfigSchema.safeParse(config)
-  if (!parsed.success) return 'Configuration needs attention'
+  if (!parsed.success) return triggerText('summary.configNeedsAttention')
   const columns = parsed.data.pickup?.columnIds.length ?? 0
-  if (columns === 0) return 'Follows work on its board; starts none'
-  return `Starts work when a ticket enters ${columns === 1 ? 'a start-work column' : `one of ${columns} start-work columns`}`
+  if (columns === 0) return triggerText('summary.ticketNone')
+  return triggerText(columns === 1 ? 'summary.ticketOne' : 'summary.ticketMany', { count: columns })
 }
 
 /**
@@ -160,8 +165,8 @@ export const canRunTriggerNow = (trigger: Pick<AgentTriggerRecord, 'status' | 't
 export const getScheduleSummary = (trigger: AgentTriggerRecord): string => {
   const config = trigger.config ?? {}
 
-  if (trigger.type === 'manual') return 'Fires only when started manually'
-  if (trigger.type === 'webhook') return 'Fires on incoming webhook calls'
+  if (trigger.type === 'manual') return triggerText('summary.manual')
+  if (trigger.type === 'webhook') return triggerText('summary.webhook')
   if (trigger.type === 'ticket_changed') return getTicketTriggerSummary(trigger.config)
   if (trigger.type === 'document_changed') return getDocumentTriggerSummary(trigger.config)
 
@@ -171,13 +176,16 @@ export const getScheduleSummary = (trigger: AgentTriggerRecord): string => {
           (value): value is string => typeof value === 'string' && value.trim().length > 0,
         )
       : []
-    return events.length > 0 ? `On ${events.join(', ')}` : 'No events configured'
+    return events.length > 0
+      ? triggerText('summary.onEvents', { events: events.join(', ') })
+      : triggerText('summary.noEvents')
   }
 
   if (trigger.type === 'interval') {
     const minutes =
       typeof config.interval_minutes === 'number' ? config.interval_minutes : undefined
-    return minutes ? `Every ${minutes} min` : 'Interval not set'
+    return minutes ? triggerText('summary.everyMinutes', { count: minutes })
+      : triggerText('summary.intervalUnset')
   }
 
   const cron = getCronExpression(config)
@@ -186,7 +194,9 @@ export const getScheduleSummary = (trigger: AgentTriggerRecord): string => {
   }
 
   const relative = formatRelativeTime(trigger.nextRunAt)
-  return trigger.nextRunAt ? `Once ${relative ?? formatTimestamp(trigger.nextRunAt)}` : 'One-off (no run scheduled)'
+  return trigger.nextRunAt
+    ? triggerText('summary.once', { time: relative ?? formatTimestamp(trigger.nextRunAt) })
+    : triggerText('summary.oneOffUnscheduled')
 }
 
 export const getWorkflowInstallationLabel = (
@@ -198,7 +208,7 @@ export const getWorkflowInstallationLabel = (
     return `${template.name} · ${installation.id.slice(0, 8)}`
   }
 
-  return `Workflow ${installation.id.slice(0, 8)}`
+  return triggerText('target.workflow', { id: installation.id.slice(0, 8) })
 }
 
 export const formatTriggerTarget = (
@@ -214,12 +224,12 @@ export const formatTriggerTarget = (
       ? input.channelsById.get(trigger.targetChannelId)
       : undefined
     if (agent && channel) {
-      return `${agent.name} in #${channel.label}`
+      return triggerText('target.agentInChannel', { agent: agent.name, channel: channel.label })
     }
     if (agent) {
       return agent.name
     }
-    return `agent ${trigger.agentId.slice(0, 8)}`
+    return triggerText('target.agent', { id: trigger.agentId.slice(0, 8) })
   }
 
   if (trigger.workflowInstallationId) {
@@ -227,10 +237,10 @@ export const formatTriggerTarget = (
     if (installation) {
       return getWorkflowInstallationLabel(installation, input.workflowTemplatesById)
     }
-    return `workflow ${trigger.workflowInstallationId.slice(0, 8)}`
+    return triggerText('target.workflowLower', { id: trigger.workflowInstallationId.slice(0, 8) })
   }
 
-  return 'unassigned'
+  return triggerText('target.unassigned')
 }
 
 /** Event names configured on an event trigger (empty for other types). */
@@ -249,8 +259,8 @@ export const getTriggerEventNames = (trigger: AgentTriggerRecord): string[] =>
 export const getRollingStatusLabel = (trigger: AgentTriggerRecord): string | null => {
   if (trigger.type !== 'interval' && trigger.type !== 'scheduled') return null
   return trigger.config?.rollingStatus === true
-    ? 'Roll quiet runs into one status message'
-    : 'Post each run as a new message'
+    ? triggerText('summary.rolling')
+    : triggerText('summary.eachRun')
 }
 
 /**
@@ -262,41 +272,21 @@ export const getRollingStatusLabel = (trigger: AgentTriggerRecord): string | nul
  * buried in the newest delivery row, which is how one production sweep stayed
  * broken and unexplained for nineteen days.
  */
-export const TRIGGER_HEALTH_COPY: Record<string, string> = {
-  uoa_identity_unverifiable:
-    'This schedule can no longer confirm the sign-in it was created with, so it '
-    + 'has stopped running. Reauthorize it to resume.',
-  member_inactive:
-    'The person this schedule runs as is no longer an active member of this '
-    + 'organisation, so it has stopped running.',
-  team_unreachable:
-    'The team this schedule runs in is no longer reachable for that person, so '
-    + 'it has stopped running.',
-  channel_access_lost:
-    'The person this schedule runs as is no longer in its target channel. Add '
-    + 'them back, then resume this schedule.',
-  agent_channel_access_lost:
-    'The agent is no longer in its target channel. Add the agent back, then '
-    + 'resume this schedule.',
-  launch_origin_invalid:
-    'This schedule\'s saved launch identity is missing or inconsistent, so it '
-    + 'has stopped running.',
-  document_trigger_access_lost:
-    'The agent can no longer read a document this trigger watches, or its space, '
-    + 'or the space became narrower than the trigger\'s channel, so it has stopped. '
-    + 'Give the agent access again, or widen the space or pick another, then resume it.',
-  document_trigger_config_invalid:
-    'This document trigger\'s configuration no longer parses, so it matches nothing '
-    + 'and has stopped. Edit it and choose its space again, then resume it.',
+const TRIGGER_HEALTH_KEYS: Record<string, string> = {
+  uoa_identity_unverifiable: 'health.uoaIdentityUnverifiable',
+  member_inactive: 'health.memberInactive',
+  team_unreachable: 'health.teamUnreachable',
+  channel_access_lost: 'health.channelAccessLost',
+  agent_channel_access_lost: 'health.agentChannelAccessLost',
+  launch_origin_invalid: 'health.launchOriginInvalid',
+  document_trigger_access_lost: 'health.documentTriggerAccessLost',
+  document_trigger_config_invalid: 'health.documentTriggerConfigInvalid',
 }
 
 export const getTriggerHealthMessage = (
   trigger: Pick<AgentTriggerRecord, 'healthDetail' | 'healthReason'>,
 ): string | null => {
   if (!trigger.healthReason) return null
-  return (
-    TRIGGER_HEALTH_COPY[trigger.healthReason]
-    ?? trigger.healthDetail
-    ?? 'This schedule has stopped running.'
-  )
+  const key = TRIGGER_HEALTH_KEYS[trigger.healthReason]
+  return key ? triggerText(key) : trigger.healthDetail ?? triggerText('health.stopped')
 }

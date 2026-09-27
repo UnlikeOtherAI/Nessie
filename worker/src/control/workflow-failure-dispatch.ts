@@ -3,6 +3,7 @@ import type { WorkflowRunFailureDispatchJobPayload } from '@nessie/schemas'
 import type { PushPayload, WebPushCredentials } from '@nessie/push'
 import { shouldSuppressPushForPreferences } from './push-preferences.js'
 import { defaultPushRetryDelayMs } from './push-retry.js'
+import { formatPushCopy } from './push-notification-copy.js'
 import {
   deliverToRecipients,
   loadPushCredentials,
@@ -174,6 +175,16 @@ export const handleWorkflowRunFailureDispatch = async (
     ...(deps.senders ? { senders: deps.senders } : {}),
     retryDelayMs,
     payload: buildWorkflowFailurePayload(payload, run.installation.workflowTemplate.name ?? null),
+    payloadForLocale: (locale) => {
+      const localized = buildWorkflowFailurePayload(payload, run.installation.workflowTemplate.name ?? null)
+      return {
+        ...localized,
+        title: formatPushCopy(locale, run.installation.workflowTemplate.name ? 'workflowFailedNamedTitle' : 'workflowFailedTitle', {
+          name: run.installation.workflowTemplate.name ?? '',
+        }),
+        body: formatPushCopy(locale, 'workflowFailedBody'),
+      }
+    },
     recipientIds: pushRecipientIds,
     organizationId: payload.organizationId,
     deepLinkUrl: `/admin/automations?tab=workflows&failedRuns=1&run=${payload.workflowRunId}`,

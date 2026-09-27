@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 /**
  * The boundary a person writes for their assistant.
@@ -10,26 +11,11 @@ import { useState } from 'react'
  * they are not rules.
  */
 
-export const BOUNDARY_PRESETS: { label: string; text: string }[] = [
-  {
-    label: 'Routine only',
-    text:
-      'Handle scheduling, confirmations, and replies on internal threads '
-      + 'yourself. Ask me before anything going to a customer or anyone new.',
-  },
-  {
-    label: 'Everything except commitments',
-    text:
-      'Send freely, but ask me before anything involving money, deadlines, '
-      + 'promises, or saying no to someone.',
-  },
-  {
-    label: 'Scheduling only',
-    text:
-      'Only send meeting invitations and time proposals yourself. Ask me about '
-      + 'all other email.',
-  },
-]
+export const BOUNDARY_PRESETS = [
+  { labelKey: 'routine', textKey: 'routineText' },
+  { labelKey: 'exceptCommitments', textKey: 'exceptCommitmentsText' },
+  { labelKey: 'scheduling', textKey: 'schedulingText' },
+] as const
 
 export const SendBoundaryEditor = ({
   value,
@@ -40,6 +26,7 @@ export const SendBoundaryEditor = ({
   onChange: (next: string) => void
   disabled?: boolean
 }) => {
+  const { t } = useTranslation('settingsConnections')
   const [touched, setTouched] = useState(false)
 
   return (
@@ -49,35 +36,34 @@ export const SendBoundaryEditor = ({
           <button
             className="rounded border border-[color:var(--sep)] px-2 py-1 text-[11px] text-[color:var(--tx2)]"
             disabled={disabled}
-            key={preset.label}
+            key={preset.labelKey}
             onClick={() => {
               setTouched(true)
-              onChange(preset.text)
+              onChange(t(`boundary.${preset.textKey}`))
             }}
             type="button"
           >
-            {preset.label}
+            {t(`boundary.${preset.labelKey}`)}
           </button>
         ))}
       </div>
       <textarea
-        aria-label="What you are happy for your assistant to decide"
+        aria-label={t('boundary.ariaLabel')}
         className="mt-2 h-24 w-full rounded border border-[color:var(--sep)] bg-[color:var(--overlay-weak)] p-2 text-xs leading-5 text-[color:var(--tx)]"
         disabled={disabled}
         onChange={(event) => {
           setTouched(true)
           onChange(event.target.value)
         }}
-        placeholder="Handle the routine ones yourself. Ask me before anything going outside the company."
+        placeholder={t('boundary.placeholder')}
         value={value}
       />
       <p className="mt-1 text-[11px] leading-4 text-[color:var(--tx3)]">
-        Write it the way you would brief a person. Any language works. When your
-        assistant is not sure, it asks.
+        {t('boundary.help')}
       </p>
       {touched && value.trim().length === 0 ? (
         <p className="mt-1 text-[11px] text-[color:var(--danger-text)]">
-          Deciding for you needs a note saying what you are happy with.
+          {t('boundary.emptyError')}
         </p>
       ) : null}
     </div>

@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Settings } from 'lucide-react'
 import { createPortal } from 'react-dom'
 import { Link, useNavigate } from 'react-router-dom'
@@ -60,6 +61,7 @@ export const ProjectRow = ({
   project,
   showBoardSelection,
 }: ProjectRowProps) => {
+  const { t } = useTranslation('shell')
   const { token } = useAuthSession()
   const navigate = useNavigate()
   const prewarm = usePrewarm()
@@ -116,7 +118,9 @@ export const ProjectRow = ({
         <button
           aria-controls={sectionsId}
           aria-expanded={isExpanded}
-          aria-label={`${isExpanded ? 'Collapse' : 'Expand'} ${project.name} sections`}
+          aria-label={isExpanded
+            ? t('projects.collapseSections', { name: project.name })
+            : t('projects.expandSections', { name: project.name })}
           className="admin-sidebar-more flex-shrink-0"
           onClick={(event) => {
             event.stopPropagation()
@@ -142,7 +146,7 @@ export const ProjectRow = ({
         </span>
         <span className="relative ml-1 flex-shrink-0">
             <button
-              aria-label={`Project actions for ${project.name}`}
+              aria-label={t('projects.actionsFor', { name: project.name })}
               aria-expanded={isMenuOpen}
               aria-haspopup="menu"
               className="admin-sidebar-more"
@@ -172,7 +176,7 @@ export const ProjectRow = ({
                     >
                       <button onClick={openSettings} role="menuitem" type="button">
                         <Settings aria-hidden="true" className="h-4 w-4 flex-shrink-0 text-[color:var(--tx3)]" strokeWidth={1.8} />
-                        Project settings
+                        {t('overhaul.projectSettings', { ns: 'shell' })}
                       </button>
                     </div>
                   </>,

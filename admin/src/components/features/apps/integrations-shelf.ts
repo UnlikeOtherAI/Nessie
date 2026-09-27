@@ -21,14 +21,11 @@ export const integrationPath = (slug: IntegrationSlug): string =>
   `/admin/apps/integrations/${slug}`
 
 export type Integration = {
-  description: string
-  name: string
   slug: IntegrationSlug
 }
 
 export type IntegrationGroup = {
   id: 'ai' | 'browsers' | 'chat' | 'mail' | 'tickets'
-  label: string
   items: readonly Integration[]
 }
 
@@ -36,65 +33,36 @@ export const INTEGRATION_GROUPS: readonly IntegrationGroup[] = [
   {
     id: 'mail',
     items: [
-      {
-        description: 'Gmail, Google Calendar and Meet, for you or for the whole company.',
-        name: 'Google Workspace',
-        slug: 'google-workspace',
-      },
-      {
-        description: 'Outlook mail and calendar.',
-        name: 'Microsoft 365',
-        slug: 'microsoft-365',
-      },
+      { slug: 'google-workspace' },
+      { slug: 'microsoft-365' },
     ],
-    label: 'Mail and calendar',
   },
   {
     id: 'chat',
     items: [
-      {
-        description: 'Messages and channels from your Slack workspace.',
-        name: 'Slack',
-        slug: 'slack',
-      },
+      { slug: 'slack' },
     ],
-    label: 'Chat',
   },
   {
     id: 'tickets',
     items: [
-      { description: 'Jira issues, on your project boards.', name: 'Jira', slug: 'jira' },
-      { description: 'Linear issues, on your project boards.', name: 'Linear', slug: 'linear' },
-      { description: 'GitHub issues and pull requests.', name: 'GitHub', slug: 'github' },
-      { description: 'Trello cards, on your project boards.', name: 'Trello', slug: 'trello' },
+      { slug: 'jira' },
+      { slug: 'linear' },
+      { slug: 'github' },
+      { slug: 'trello' },
     ],
-    label: 'Tickets and code',
   },
   {
     id: 'browsers',
     items: [
-      {
-        description: 'A browser in the cloud that agents can use for websites.',
-        name: 'Cloud browser',
-        slug: 'cloud-browser',
-      },
+      { slug: 'cloud-browser' },
     ],
-    label: 'Browsers',
   },
   {
     id: 'ai',
     items: [
-      {
-        description: 'Long research reports, from Nessie’s own research service.',
-        name: 'DeepWater research',
-        slug: 'deep-water',
-      },
-      {
-        description: 'AI models that run on your own computer and never leave it.',
-        name: 'AI on your computer',
-        slug: 'local-ai',
-      },
+      { slug: 'deep-water' },
+      { slug: 'local-ai' },
     ],
-    label: 'AI',
   },
 ]

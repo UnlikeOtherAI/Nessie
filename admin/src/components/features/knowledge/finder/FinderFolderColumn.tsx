@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from 'react'
 import { KNOWLEDGE_ICONS } from '../knowledge-icons'
+import { useTranslation } from 'react-i18next'
 import type {
   KnowledgePageRecord,
   KnowledgeSpaceRecord,
@@ -28,6 +29,7 @@ import {
 import { finderRowBadges } from './DocumentReviewBadge'
 import { FinderRow, type FinderRowUpload } from './FinderRow'
 import { familyForRow } from './finder-sort'
+import { finderText } from './finder-text'
 import {
   clickModifier,
   type FinderSelection,
@@ -142,6 +144,7 @@ export const FinderFolderColumn = ({
   selectedIds,
   uploadEntries,
 }: FinderFolderColumnProps) => {
+  const { t } = useTranslation('knowledgeFinder')
   const empty = rows.length === 0 && !creatingFolder && (uploadEntries?.length ?? 0) === 0
   const firstId = rows[0]?.id
   const tabbableId = focusedRowId
@@ -173,8 +176,8 @@ export const FinderFolderColumn = ({
       {query.isError || query.isLoading ? (
         <QueryState
           className="py-6"
-          errorLabel="Couldn’t load these documents."
-          loadingLabel="Loading documents…"
+          errorLabel={t('loadError')}
+          loadingLabel={t('loading')}
           query={query}
         >
           {() => null}
@@ -182,7 +185,7 @@ export const FinderFolderColumn = ({
       ) : empty ? (
         <EmptyState className="mt-2">{emptyLabel}</EmptyState>
       ) : (
-        <RowList label="Items" role="listbox" variant="finder">
+        <RowList label={t('items')} role="listbox" variant="finder">
           {rows.map((page) => {
             const family = familyForRow(page)
             const folder = page.kind === 'folder'
@@ -191,7 +194,7 @@ export const FinderFolderColumn = ({
               : pathSelectionId === page.id
             return (
               <FinderRow
-                ariaLabel={folder ? `Open folder ${page.title}` : undefined}
+                ariaLabel={folder ? finderText('openFolder', 'Open folder {{title}}', { title: page.title }) : undefined}
                 chevron={folder}
                 columnActive={columnActive}
                 dragHandlers={{
@@ -317,6 +320,7 @@ export const FinderFolderHost = ({
   siblingSpaces,
   spaceId,
 }: FinderFolderHostProps) => {
+  const { t } = useTranslation('knowledgeFinder')
   const order = rows.map((page) => page.id)
   // One read for the folder on screen, never one per row.
   const reviews = useFolderDocumentReviews(rows)
@@ -364,13 +368,11 @@ export const FinderFolderHost = ({
         spaceId,
       })}
       dropTargetId={drag.dropTargetKey}
-      emptyLabel={canWrite
-        ? 'Nothing here yet — use New file, or drop a file to upload.'
-        : 'Nothing here yet.'}
+      emptyLabel={canWrite ? t('emptyWritable') : t('empty')}
       query={query}
       leadingRows={siblingSpaces.length > 0
         ? (
-          <RowList label="Other folders in this project" role="listbox" variant="finder">
+          <RowList label={t('otherProjectFolders')} role="listbox" variant="finder">
             {/* A sibling root folder is one of the only two places a *different*
                 root can be dropped on, so it is a cross-root transfer target
                 (transfer.md §1); the other is the root column. */}
@@ -462,6 +464,7 @@ const useColumnFileDrop = ({
   target: UploadTarget
   titleOf: (pageId: string) => string | undefined
 }) => {
+  const { t } = useTranslation('knowledgeFinder')
   // The folder row under the pointer, held in a ref as well as state: the
   // entry walk is asynchronous and reads it after the drop handler returned.
   const [hovered, setHovered] = useState<string | null>(null)
@@ -517,7 +520,7 @@ const useColumnFileDrop = ({
         onDrop: (event: DragEvent<HTMLElement>) => {
           if (!dragCarriesFiles(event)) return
           event.preventDefault()
-          onRefused?.(READ_ONLY_DROP_COPY)
+          onRefused?.(t('cannotAddFilesHere'))
         },
       },
       fileDropActive: false,

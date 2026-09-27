@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useKnowledgePage, useKnowledgeVersions } from '../../../facades/knowledge/hooks'
 import { useProjects } from '../../../facades/projects/hooks'
 import { versionDownloadPath } from '../../../facades/knowledge/file-hooks'
@@ -47,6 +48,7 @@ export const KnowledgeWorkspace = ({
   canManageSpace,
   scope = { kind: 'org' },
 }: KnowledgeWorkspaceProps = {}) => {
+  const { t } = useTranslation('knowledgeContent')
   const { token } = useAuthSession()
   const {
     activeProductView,
@@ -95,17 +97,17 @@ export const KnowledgeWorkspace = ({
     ? () => browseTo(pagePath.slice(0, -1))
     : () => popTo(depth)
   const documentBackLabel = parentPage?.kind === 'folder'
-    ? 'Back to folder'
-    : depth > 0 ? 'Back to parent page' : 'Back to space'
+    ? t('backToFolder')
+    : depth > 0 ? t('backToParentPage') : t('backToSpace')
 
   const canWrite = selectedSpace?.canWrite ?? false
   const canManageAccess = selectedSpace?.canManageAccess ?? false
   const projectRootSelected = selectedSpace?.metadata?.projectDocuments === true
   const projectsQuery = useProjects(projectRootSelected)
   const projectRootName = projectRootSelected
-    ? projectsQuery.data?.find((project) => project.id === selectedSpace?.projectId)?.name ?? 'Project'
+    ? projectsQuery.data?.find((project) => project.id === selectedSpace?.projectId)?.name ?? t('project')
     : undefined
-  const spaceDisplayName = projectRootName ?? selectedSpace?.name ?? 'Documents'
+  const spaceDisplayName = projectRootName ?? selectedSpace?.name ?? t('documents')
   // A space administrator must retain the settings doorway after enabling
   // writeRestricted, even when that switch removes ordinary content writes.
   const canManage = (canWrite && (canManageSpace ?? true)) || canManageAccess
@@ -207,8 +209,8 @@ export const KnowledgeWorkspace = ({
       {editor.mode === 'edit' ? (
         <QueryState
           className="flex h-full items-center justify-center py-0"
-          errorLabel="Couldn’t load this page."
-          loadingLabel="Loading…"
+          errorLabel={t('pageLoadError')}
+          loadingLabel={t('loading')}
           query={fullPageQuery}
         >
           {() => (
@@ -247,7 +249,7 @@ export const KnowledgeWorkspace = ({
       onClose={closeHistory}
       open
       size={historyPage.kind === 'file' ? 'md' : 'xl'}
-      title="Version history"
+      title={t('versionHistory')}
     >
       <VersionHistory
         canRestore={canWrite}
@@ -286,7 +288,7 @@ export const KnowledgeWorkspace = ({
       <NestedStage
         active={editorOpen}
         id="knowledge:editor"
-        label="Back from page editor"
+        label={t('backFromPageEditor')}
         onBack={closeEditor}
         priority={LOCAL_BACK_PRIORITY.knowledgeEditor}
         // The editor holds its draft in its own state and publishes no dirty

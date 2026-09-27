@@ -1,4 +1,5 @@
 import { useNavigationLayout } from '../navigation/mobile-shell'
+import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { usePhoneNavigation } from '../layouts/admin-shell/PhoneNavigationProvider'
 import { Dialog } from '../components/shared/Dialog'
@@ -8,6 +9,7 @@ import { NewsContent } from '../components/features/announcements/NewsContent'
 // The account menu opens the same NewsContent in a Dialog on wide screens.
 // This route owns the phone's full screen and direct links on every layout.
 export const NewsPage = () => {
+  const { t } = useTranslation('announcements')
   const layout = useNavigationLayout()
   const navigation = usePhoneNavigation()
   const location = useLocation()
@@ -27,7 +29,7 @@ export const NewsPage = () => {
         onClose={close}
         open
         size="lg"
-        title="News"
+        title={t('newsTitle')}
       >
         <NewsContent />
       </Dialog>
@@ -36,7 +38,7 @@ export const NewsPage = () => {
 
   return (
     <section className="flex h-full min-h-0 flex-col">
-      <ScreenHeader title="News" />
+      <ScreenHeader title={t('newsTitle')} />
       <div className="min-h-0 flex-1 overflow-y-auto"><NewsContent /></div>
     </section>
   )

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
 
 import type { AgentRecord } from '../../../lib/api-client'
 import { browserCloudKeys } from '../../../facades/browser-cloud/keys'
@@ -33,6 +34,7 @@ const exactHttpsOrigins = (value: string): string[] => value
  * that Chrome, the helper, or Browserbase completed an import.
  */
 export const ChromeCookieImportDialog = ({ agent, onClose, open, threadId }: Props) => {
+  const { t } = useTranslation('browserCloud')
   const apiClient = useApiClient()
   const executors = useExecutors()
   const [executorId, setExecutorId] = useState('')
@@ -74,50 +76,47 @@ export const ChromeCookieImportDialog = ({ agent, onClose, open, threadId }: Pro
 
   return (
     <Dialog
-      description="Chrome asks for its own per-site consent. Nessie never receives your Chrome profile."
+      description={t('import.description')}
       onClose={onClose}
       open={open}
       size="lg"
-      title="Import selected Chrome sign-ins"
+      title={t('import.title')}
     >
       <div className="grid gap-4 p-4">
         <div className="grid gap-1 text-sm text-[color:var(--tx2)]">
-          <span>Destination: <strong className="text-[color:var(--tx)]">{agent.name}</strong> in its private home.</span>
-          <span>Retention: selected cookies stay in this private browser until you reset or revoke them.</span>
-          <span>Request expiry: five minutes. Only the sites below are offered to Chrome.</span>
+          <span>{t('import.destination', { agent: agent.name })}</span>
+          <span>{t('import.retention')}</span>
+          <span>{t('import.expiry')}</span>
         </div>
         <label className="grid gap-1 text-sm text-[color:var(--tx)]">
-          Private executor
+          {t('import.executorLabel')}
           <select className="admin-input" disabled={active || privateOnline.length === 0} onChange={(event) => setExecutorId(event.target.value)} value={executorId}>
-            <option value="">Select your private executor</option>
+            <option value="">{t('import.executorPlaceholder')}</option>
             {privateOnline.map((executor) => <option key={executor.id} value={executor.id}>{executor.label}</option>)}
           </select>
         </label>
         <label className="grid gap-1 text-sm text-[color:var(--tx)]">
-          Exact HTTPS sites
-          <textarea className="admin-input min-h-24" disabled={active} onChange={(event) => setOriginsText(event.target.value)} placeholder={'https://accounts.example.com\nhttps://app.example.com'} value={originsText} />
-          <span className="text-xs text-[color:var(--tx3)]">One exact origin per line, up to 20. Redirects and other sites are not selected here.</span>
+          {t('import.originsLabel')}
+          <textarea className="admin-input min-h-24" disabled={active} onChange={(event) => setOriginsText(event.target.value)} placeholder={t('import.originsPlaceholder')} value={originsText} />
+          <span className="text-xs text-[color:var(--tx3)]">{t('import.originsHelp')}</span>
         </label>
         <p className="text-sm text-[color:var(--tx2)]">
-          The helper is not verified by Nessie yet. After requesting, open the installed Chrome
-          extension on this private executor. If it is not installed or does not respond, cancel
-          this five-minute request and sign in manually instead.
+          {t('import.helperNotVerified')}
         </p>
         {active && secondsLeft !== null ? (
           <p className="text-sm text-[color:var(--tx2)]">
-            Waiting for Chrome helper · expires in {Math.floor(secondsLeft / 60)}:
-            {String(secondsLeft % 60).padStart(2, '0')}.
+            {t('import.waiting', { time: `${Math.floor(secondsLeft / 60)}:${String(secondsLeft % 60).padStart(2, '0')}` })}
           </p>
         ) : null}
-        {status.data?.state === 'imported' ? <FormSuccess>Selected Chrome cookies were imported into this private browser.</FormSuccess> : null}
+        {status.data?.state === 'imported' ? <FormSuccess>{t('import.imported')}</FormSuccess> : null}
         {status.data?.state === 'failed' || status.data?.state === 'unknown' ? (
-          <FormError>The import did not complete{status.data.errorCode ? ' (' + status.data.errorCode + ')' : ''}. You can refresh after checking the helper.</FormError>
+          <FormError>{t('import.failed', { error: status.data.errorCode ? t('import.errorCode', { code: status.data.errorCode }) : '' })}</FormError>
         ) : null}
-        <FormError>{create.error instanceof Error ? create.error.message : null}</FormError>
+        <FormError>{create.isError ? t('import.requestFailed') : null}</FormError>
         <FormActions>
-          {active ? <button className="admin-button admin-button-danger" disabled={cancel.isPending} onClick={() => cancel.mutate()} type="button">{cancel.isPending ? 'Cancelling…' : 'Cancel import'}</button> : null}
-          <button className="admin-button admin-button-secondary" onClick={onClose} type="button">Close</button>
-          <button className="admin-button admin-button-primary" disabled={!canRequest} onClick={() => create.mutate()} type="button">{create.isPending ? 'Requesting…' : 'Request Chrome import'}</button>
+          {active ? <button className="admin-button admin-button-danger" disabled={cancel.isPending} onClick={() => cancel.mutate()} type="button">{cancel.isPending ? t('import.cancelling') : t('import.cancel')}</button> : null}
+          <button className="admin-button admin-button-secondary" onClick={onClose} type="button">{t('common.close')}</button>
+          <button className="admin-button admin-button-primary" disabled={!canRequest} onClick={() => create.mutate()} type="button">{create.isPending ? t('import.requesting') : t('import.request')}</button>
         </FormActions>
       </div>
     </Dialog>

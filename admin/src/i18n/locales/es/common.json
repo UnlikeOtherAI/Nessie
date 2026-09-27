@@ -1,0 +1,265 @@
+{
+  "forms": {
+    "invalidField": "Revisa este campo.",
+    "actionFailed": "Se ha producido un error. Inténtalo de nuevo.",
+    "signInAgain": "Tu sesión ha caducado. Vuelve a iniciar sesión.",
+    "forbidden": "No tienes permiso para realizar esta acción."
+  },
+  "draft": {
+    "saveFailed": "No se pudo guardar. El borrador se ha conservado."
+  },
+  "toast": {
+    "errorTitle": "Algo salió mal",
+    "dismiss": "Cerrar notificación"
+  },
+  "call": {
+    "startedBy": "{{name}} ha iniciado una llamada",
+    "join": "Unirse"
+  },
+  "emojiPicker": {
+    "loading": "Cargando emojis…",
+    "search": "Buscar emojis"
+  },
+  "table": {
+    "title": "Tabla",
+    "scrollNamed": "{{name}}. Desplázate horizontalmente para ver todas las columnas.",
+    "expandNamed": "Ampliar {{name}}",
+    "scrollHint": "Desplázate horizontalmente para ver todas las columnas."
+  },
+  "retry": "Reintentar",
+  "runStop": {
+    "stopping": "Deteniendo…",
+    "stoppingNamed": "Deteniendo a {{name}}…",
+    "stopNamed": "Detener a {{name}}",
+    "stop": "Detener",
+    "failed": "No se pudo detener esta ejecución. Inténtalo de nuevo."
+  },
+  "oversize": {
+    "title": "Texto demasiado largo para el chat",
+    "description": "Has pegado {{pastedCount}} caracteres. El límite del chat es {{limit}}. Los documentos largos son difíciles de leer aquí y llenan el contexto del modelo. Envíalos como archivo o inserta una versión más corta.",
+    "moreCharacters": "{{formattedCount}} caracteres más",
+    "moreCharacters_one": "{{formattedCount}} carácter más",
+    "moreCharacters_few": "{{formattedCount}} caracteres más",
+    "moreCharacters_many": "{{formattedCount}} caracteres más",
+    "moreCharacters_other": "{{formattedCount}} caracteres más",
+    "insertFirst": "Insertar los primeros {{formattedCount}} caracteres",
+    "insertFirst_one": "Insertar {{formattedCount}} carácter",
+    "insertFirst_few": "Insertar los primeros {{formattedCount}} caracteres",
+    "insertFirst_many": "Insertar los primeros {{formattedCount}} caracteres",
+    "insertFirst_other": "Insertar los primeros {{formattedCount}} caracteres",
+    "uploadFailed": "Error al subir el archivo",
+    "sending": "Enviando…",
+    "sendAsFile": "Enviar como archivo"
+  },
+  "markdownEditor": {
+    "image": "imagen",
+    "uploadingNamed": "Subiendo {{name}}…",
+    "addFailed": "No se pudo añadir {{name}}. Inténtalo de nuevo."
+  },
+  "dropZone": {
+    "dropInto": "Suelta {{count}} archivos en {{name}}",
+    "dropInto_one": "Suelta {{count}} archivo en {{name}}",
+    "dropInto_few": "Suelta {{count}} archivos en {{name}}",
+    "dropInto_many": "Suelta {{count}} archivos en {{name}}",
+    "dropInto_other": "Suelta {{count}} archivos en {{name}}",
+    "dropToUploadInto": "Suelta aquí para subir a {{name}}",
+    "dropHere": "Suelta {{count}} archivos aquí",
+    "dropHere_one": "Suelta {{count}} archivo aquí",
+    "dropHere_few": "Suelta {{count}} archivos aquí",
+    "dropHere_many": "Suelta {{count}} archivos aquí",
+    "dropHere_other": "Suelta {{count}} archivos aquí",
+    "dropFileHere": "Suelta el archivo aquí",
+    "uploadingProgress": "Subiendo… {{percent}}%"
+  },
+  "memberManagement": {
+    "closeNamed": "Cerrar miembros de {{name}}",
+    "title": "Miembros de {{name}}",
+    "count": "{{count}} miembros",
+    "count_one": "{{count}} miembro",
+    "count_few": "{{count}} miembros",
+    "count_many": "{{count}} miembros",
+    "count_other": "{{count}} miembros",
+    "searchPlaceholder": "Buscar miembros o agentes…"
+  },
+  "avatarUpload": {
+    "replacePhoto": "Sustituir foto",
+    "uploadPhoto": "Subir foto",
+    "remove": "Quitar",
+    "fileHint": "PNG o JPG. Las imágenes cuadradas funcionan mejor.",
+    "removeBody": "Se quitará esta foto.",
+    "removeTitle": "¿Quitar foto?"
+  },
+  "close": "Cerrar",
+  "closeNamed": "Cerrar {{name}}",
+  "loading": "Cargando…",
+  "noMatches": "Sin resultados",
+  "pagination": {
+    "previousPage": "Página anterior",
+    "previous": "Anterior",
+    "pageOf": "Página {{page}} de {{total}}",
+    "nextPage": "Página siguiente",
+    "next": "Siguiente",
+    "itemsPerPage": "Elementos por página"
+  },
+  "assignee": {
+    "unassigned": "Sin asignar",
+    "label": "Responsable",
+    "search": "Buscar personas o agentes…"
+  },
+  "person": {
+    "people": "Personas",
+    "add": "Añadir una persona…",
+    "search": "Buscar personas…"
+  },
+  "attachment": {
+    "closeNamedPreview": "Cerrar vista previa de {{name}}",
+    "downloading": "Descargando…",
+    "download": "Descargar",
+    "closePreview": "Cerrar vista previa"
+  },
+  "open": "Abrir",
+  "visibility": {
+    "protectedChannel": "Canal protegido",
+    "protectedProject": "Proyecto protegido",
+    "protectedDescription": "Protegido — quienes no pertenecen a él solo ven su nombre y sus miembros"
+  },
+  "pdf": {
+    "previewFailed": "No se pudo mostrar una vista previa de este PDF. Descárgalo para abrirlo en otra aplicación.",
+    "loading": "Cargando PDF…",
+    "namedPage": "{{title}}, página {{page}}",
+    "retry": "Reintentar vista previa"
+  },
+  "screenshot": {
+    "singular": "Captura de pantalla",
+    "viewNamed": "Ver {{name}}",
+    "count": "{{count}} capturas de pantalla",
+    "count_one": "Captura de pantalla",
+    "count_few": "{{count}} capturas de pantalla",
+    "count_many": "{{count}} capturas de pantalla",
+    "count_other": "{{count}} capturas de pantalla"
+  },
+  "header": {
+    "moreActions": "Más acciones de la página",
+    "backFrom": "Volver desde {{title}}"
+  },
+  "cancel": "Cancelar",
+  "save": "Guardar",
+  "saving": "Guardando…",
+  "resizeColumn": "Cambiar tamaño de la columna",
+  "reaction": {
+    "add": "Añadir reacción con emoji"
+  },
+  "crop": {
+    "editImage": "Editar imagen",
+    "descriptionCircle": "Arrastra para recolocar la imagen y usa la rueda o el control deslizante para acercar. Se guardará el contenido del círculo.",
+    "descriptionRounded": "Arrastra para recolocar la imagen y usa la rueda o el control deslizante para acercar. Se guardará el contenido del cuadrado redondeado.",
+    "zoom": "Zoom"
+  },
+  "formatting": {
+    "label": "Formato",
+    "bold": "Negrita",
+    "italic": "Cursiva",
+    "heading": "Encabezado {{level}}",
+    "bulletList": "Lista con viñetas",
+    "numberedList": "Lista numerada",
+    "quote": "Cita",
+    "inlineCode": "Código en línea",
+    "codeBlock": "Bloque de código",
+    "link": "Enlace",
+    "linkUrl": "URL del enlace",
+    "image": "Imagen"
+  },
+  "actorKind": {
+    "person": "persona",
+    "agent": "agente",
+    "service": "servicio",
+    "system": "sistema",
+    "identity": "{{kind}} {{id}}"
+  },
+  "codeInput": {
+    "characterPosition": "{{label}}: carácter {{position}} de {{total}}"
+  },
+  "colourField": {
+    "pickerNamed": "{{label}}: selector de color",
+    "hexValueNamed": "{{label}}: valor hexadecimal del color"
+  },
+  "colourFor": "{{label}}: {{colour}}",
+  "hexColour": "Color hexadecimal",
+  "invalidHexColour": "Usa # y seis dígitos hexadecimales.",
+  "colourNames": {
+    "grey": "Gris",
+    "red": "Rojo",
+    "orange": "Naranja",
+    "amber": "Ámbar",
+    "yellow": "Amarillo",
+    "green": "Verde",
+    "teal": "Verde azulado",
+    "blue": "Azul",
+    "indigo": "Índigo",
+    "violet": "Violeta",
+    "pink": "Rosa",
+    "brown": "Marrón"
+  },
+  "sessionDebug": {
+    "open": "Abrir diagnóstico de sesión",
+    "title": "Diagnóstico de sesión",
+    "shortTitle": "Diagnóstico",
+    "copied": "Copiado",
+    "copy": "Copiar al portapapeles",
+    "description": "Token, datos decodificados, almacenamiento local y cookies. Datos sensibles: compártelos solo con personas de confianza.",
+    "jsonLabel": "JSON del diagnóstico de sesión",
+    "importFailed": "No se pudo importar esta sesión.",
+    "importJson": "Importar JSON de sesión",
+    "useOtherDevice": "Usar una sesión de otro dispositivo",
+    "signInWithSession": "Iniciar sesión con una sesión",
+    "importDescription": "Pega el JSON copiado del diagnóstico de sesión en otro dispositivo con la sesión iniciada. Contiene una credencial de acceso; solo se usa su token de acceso, y el acceso termina cuando caduca.",
+    "checking": "Comprobando la sesión…",
+    "importJsonLabel": "JSON del diagnóstico de sesión para importar",
+    "importTitle": "Importar sesión",
+    "errors": {
+      "missingDump": "Pega un volcado JSON del diagnóstico de sesión.",
+      "oversizedDump": "Este JSON del diagnóstico de sesión es demasiado grande.",
+      "invalidJson": "Pega un JSON válido del diagnóstico de sesión.",
+      "missingToken": "Este volcado de sesión no contiene un token de acceso.",
+      "wrongServer": "Este volcado de sesión pertenece a otro servidor de Nessie.",
+      "unusableToken": "Este volcado de sesión no contiene un token de acceso utilizable.",
+      "conflictingTokens": "Este volcado de sesión contiene tokens de acceso contradictorios."
+    }
+  },
+  "ownerAccessRequired": "Se requiere acceso de propietario",
+  "superAdminAccessRequired": "Se requiere acceso de superadministrador de la instancia",
+  "required": "Obligatorio",
+  "textPreview": {
+    "unavailable": "Vista previa no disponible.",
+    "loading": "Cargando vista previa…"
+  },
+  "removeNamed": "Quitar {{name}}",
+  "agentAvatarNamed": "Avatar de {{name}}",
+  "agentAvatar": "Avatar del agente",
+  "attachmentImage": {
+    "loading": "Cargando imagen",
+    "removed": "Imagen eliminada",
+    "loadFailed": "No se pudo cargar {{name}}",
+    "image": "Imagen"
+  },
+  "back": "Volver",
+  "copied": "Copiado",
+  "copy": "Copiar",
+  "viewNamed": "Ver {{name}}",
+  "unknownUser": "Usuario desconocido",
+  "unknownAgent": "Agente desconocido",
+  "tokenInput": {
+    "createNamed": "Crear «{{name}}»",
+    "createFailed": "No se pudo crear el elemento. Inténtalo de nuevo.",
+    "nothingToChoose": "Aún no hay opciones",
+    "creatingNamed": "Creando «{{name}}»…"
+  },
+  "notifications": {
+    "newMessage": "Mensaje nuevo"
+  },
+  "recipientCategory": {
+    "person": "Persona",
+    "privateAgent": "Agente privado",
+    "sharedAgent": "Agente compartido"
+  }
+}

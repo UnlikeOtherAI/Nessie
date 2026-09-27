@@ -1,4 +1,4 @@
-import { DEFAULT_BOARD_NAME } from '@nessie/schemas'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { useProjectBoards } from '../../../facades/boards/hooks'
 import { useIterations } from '../../../facades/iterations/hooks'
@@ -9,6 +9,8 @@ import { Skeleton } from '../../primitives/Skeleton'
 import { SectionOverflowHint } from '../../shared/SectionOverflowHint'
 import { statusLabel } from './kanban/kanban-config'
 import { taskStatusTone } from './kanban/task-status-presentation'
+import { formatTaskDate } from './kanban/task-meta'
+import { projectBoardName } from './board-name-presentation'
 import {
   DashboardSectionCard,
   SectionNotice,
@@ -21,7 +23,6 @@ import {
   projectWorkQueue,
   scopeTasksToBoard,
   summarizeWork,
-  type WorkFocus,
 } from './project-dashboard-data'
 
 type ProjectWorkSectionProps = {
@@ -29,31 +30,8 @@ type ProjectWorkSectionProps = {
   projectId: string
 }
 
-/**
- * The card names the list it is showing. "Your work" and "To do" are different
- * promises, and an unlabelled column of somebody else's tickets reads as yours.
- */
-const FOCUS_TITLE: Record<WorkFocus, string> = {
-  mine: 'Your work',
-  open: 'Open work',
-  todo: 'To do',
-}
-
-const FOCUS_EMPTY: Record<WorkFocus, string> = {
-  mine: 'Nothing assigned to you.',
-  open: 'Nothing open.',
-  todo: 'Nothing waiting to be picked up.',
-}
-
-const formatDueDate = (value: string): string | null => {
-  const parsed = new Date(value)
-  return Number.isNaN(parsed.getTime())
-    ? null
-    : parsed.toLocaleDateString(undefined, { day: 'numeric', month: 'short' })
-}
-
 const formatEndDate = (value: string | null): string | null =>
-  value === null ? null : formatDueDate(value)
+  value === null ? null : formatTaskDate(value, { day: 'numeric', month: 'short' })
 
 /**
  * Where the work is at the moment: the reader's own open tickets, newest
@@ -68,6 +46,7 @@ const formatEndDate = (value: string | null): string | null =>
  * and a list ordered by recency will not surface it.
  */
 export const ProjectWorkSection = ({ className, projectId }: ProjectWorkSectionProps) => {
+  const { t } = useTranslation('projects')
   const { me } = useAuthSession()
   const { data: boards = [] } = useProjectBoards(projectId)
   // Backlog and Insights are project-level, so they show when *any* board of
@@ -94,20 +73,20 @@ export const ProjectWorkSection = ({ className, projectId }: ProjectWorkSectionP
   // reachable from the place a person is standing when they wonder about them
   // — not only from inside the board tab's own switcher.
   const boardLinks: SectionLink[] = boards.map((board) => ({
-    label: board.name,
+    label: projectBoardName(board, t),
     to: board.isDefault ? boardHref : `${boardHref}?board=${board.id}`,
   }))
   const links: SectionLink[] = boardLinks.length > 0
     ? boardLinks
-    : [{ label: DEFAULT_BOARD_NAME, to: boardHref }]
+    : [{ label: t('boardNames.board.main'), to: boardHref }]
 
   const exceptions = [
-    { key: 'overdue', label: 'Overdue', tone: 'danger' as const, value: counts.overdue },
-    { key: 'urgent', label: 'Urgent', tone: 'danger' as const, value: counts.urgent },
-    { key: 'failed', label: 'Failed', tone: 'danger' as const, value: counts.failed },
+    { key: 'overdue', label: t('projectWork.overdue'), tone: 'danger' as const, value: counts.overdue },
+    { key: 'urgent', label: t('projectWork.urgent'), tone: 'danger' as const, value: counts.urgent },
+    { key: 'failed', label: t('projectWork.failed'), tone: 'danger' as const, value: counts.failed },
     {
       key: 'awaiting',
-      label: 'Awaiting approval',
+      label: t('projectWork.awaitingApproval'),
       tone: 'warning' as const,
       value: counts.awaitingApproval,
     },
@@ -115,13 +94,23 @@ export const ProjectWorkSection = ({ className, projectId }: ProjectWorkSectionP
 
   const endDate = formatEndDate(activeIteration?.endDate ?? null)
   const now = Date.now()
+  const title = queue.focus === 'mine'
+    ? t('projectWork.yourWork')
+    : queue.focus === 'open'
+      ? t('projectWork.openWork')
+      : t('projectWork.toDo')
+  const empty = queue.focus === 'mine'
+    ? t('projectWork.nothingAssigned')
+    : queue.focus === 'open'
+      ? t('projectWork.nothingOpen')
+      : t('projectWork.nothingWaiting')
 
   return (
     <DashboardSectionCard
       className={className}
       count={isPending ? undefined : queue.matched}
       links={links}
-      title={FOCUS_TITLE[queue.focus]}
+      title={title}
     >
       {isScrum && activeIteration ? (
         <Link
@@ -136,15 +125,15 @@ export const ProjectWorkSection = ({ className, projectId }: ProjectWorkSectionP
             <span className="truncate text-[color:var(--tx3)]">{activeIteration.goal}</span>
           ) : null}
           <span className="ml-auto whitespace-nowrap text-[color:var(--tx3)]">
-            {endDate ? `ends ${endDate} · ` : ''}
-            {activeIteration.pointsDone}/{activeIteration.pointsTotal} pts
+            {endDate ? `${t('projectWork.ends', { date: endDate })} · ` : ''}
+            {t('projectWork.iterationPoints', { done: activeIteration.pointsDone, total: activeIteration.pointsTotal })}
           </span>
         </Link>
       ) : null}
 
       {isPending ? <Skeleton className="p-2" variant="list" /> : null}
 
-      {isError ? <SectionNotice>Tasks could not be loaded. Please refresh.</SectionNotice> : null}
+      {isError ? <SectionNotice>{t('projectWork.tasksError')}</SectionNotice> : null}
 
       {!isPending && !isError && exceptions.length > 0 ? (
         <div className="flex flex-wrap gap-2 px-2 pb-1 pt-2">
@@ -173,16 +162,16 @@ export const ProjectWorkSection = ({ className, projectId }: ProjectWorkSectionP
 
       {!isPending && !isError && queue.tasks.length === 0 ? (
         <SectionNotice>
-          {FOCUS_EMPTY[queue.focus]}{' '}
+          {empty}{' '}
           <Link className="text-[color:var(--tx2)] hover:text-[color:var(--tx)]" to={boardHref}>
-            Open the Board
+            {t('projectWork.openBoard')}
           </Link>{' '}
-          to add work.
+          {t('projectWork.addWork')}
         </SectionNotice>
       ) : null}
 
       {queue.tasks.map((task) => {
-        const due = task.dueDate ? formatDueDate(task.dueDate) : null
+        const due = task.dueDate ? formatTaskDate(task.dueDate, { day: 'numeric', month: 'short' }) : null
         const overdue = task.dueDate !== null && Date.parse(task.dueDate) < now
         return (
           <Link
@@ -192,11 +181,11 @@ export const ProjectWorkSection = ({ className, projectId }: ProjectWorkSectionP
           >
             <span className="project-work-row-status">
               <Pill height="control" radius="chip" size="sm" tone={taskStatusTone(task.status)}>
-                {statusLabel(task.status)}
+                {statusLabel(task.status, t)}
               </Pill>
             </span>
             <span className="project-work-row-title truncate text-sm text-[color:var(--tx)]">
-              {task.title ?? 'Untitled'}
+              {task.title ?? t('projectWork.untitled')}
             </span>
             <span
               className={[
@@ -204,12 +193,15 @@ export const ProjectWorkSection = ({ className, projectId }: ProjectWorkSectionP
                 overdue ? 'text-[color:var(--danger-text)]' : 'text-[color:var(--tx3)]',
               ].join(' ')}
             >
-              {due ? (overdue ? `due ${due}` : due) : formatRelativeAge(task.updatedAt)}
+              {due ? (overdue ? t('projectWork.due', { date: due }) : due) : formatRelativeAge(task.updatedAt, Date.now(), t)}
             </span>
           </Link>
         )
       })}
-      <SectionOverflowHint count={queue.matched - queue.tasks.length} noun="ticket" />
+      <SectionOverflowHint
+        count={queue.matched - queue.tasks.length}
+        label={t('projectWork.moreTickets', { count: queue.matched - queue.tasks.length })}
+      />
     </DashboardSectionCard>
   )
 }

@@ -7,6 +7,7 @@ import {
 
 import type { KnowledgePageRecord, KnowledgeSpaceRecord } from '../../../facades/knowledge/hooks'
 import { groupTriggerRefusals, refusalFieldIn, type TriggerFieldErrors } from './trigger-refusals'
+import { triggerText } from '../../../lib/trigger-text'
 
 /**
  * The `document_changed` half of the Triggers editor as form state, and the
@@ -43,20 +44,6 @@ export type DocumentTriggerPrefill = {
 export const DOCUMENT_TRIGGER_MAX_PAGES = 50
 export const DOCUMENT_TRIGGER_MAX_LABELS = 20
 
-export const DOCUMENT_KIND_OPTIONS: readonly { kind: DocumentTriggerKind; label: string; description: string }[] = [
-  { kind: 'document', label: 'Documents', description: 'Rich-text pages written in Nessie' },
-  { kind: 'file', label: 'Files', description: 'Markdown and other uploaded files' },
-]
-
-/** A neutral example: how an instruction reads, not what this agent should do. */
-export const DOCUMENT_INSTRUCTIONS_EXAMPLE =
-  'Read what changed with kb_page_diff. If it changes what the team agreed, say how in the document’s '
-  + 'thread and suggest what to update.'
-
-export const DOCUMENT_TARGET_CHANNEL_HINT =
-  'Only public project channels are listed: the agent reviews each change in a thread here, so everyone '
-  + 'who can read the channel has to be able to read the documents it watches.'
-
 type SpaceAudience = Pick<KnowledgeSpaceRecord, 'ownerAgentId' | 'privateToAgentId' | 'sensitivityTier' | 'visibility'>
 
 /**
@@ -67,10 +54,10 @@ type SpaceAudience = Pick<KnowledgeSpaceRecord, 'ownerAgentId' | 'privateToAgent
  * The server still asks whether the agent and the person can read it.
  */
 export const spaceNarrowerThanChannel = (space: SpaceAudience): string | null => {
-  if (space.sensitivityTier === 'restricted') return 'holds restricted documents'
-  if (space.ownerAgentId || space.privateToAgentId) return 'is an agent’s own space'
+  if (space.sensitivityTier === 'restricted') return triggerText('document.spaceRestriction.restricted')
+  if (space.ownerAgentId || space.privateToAgentId) return triggerText('document.spaceRestriction.agentOwned')
   if (space.visibility !== 'project' && space.visibility !== 'organization') {
-    return `is readable by its ${space.visibility === 'private' ? 'owner' : space.visibility} only`
+    return triggerText('document.spaceRestriction.visibility', { audience: triggerText(`document.visibility.${space.visibility === 'private' ? 'owner' : space.visibility}`) })
   }
   return null
 }
@@ -161,29 +148,28 @@ export const buildDocumentConfig = (
   mode: 'create' | 'edit' = 'create',
 ): DocumentConfigResult => {
   if (state.kinds.length === 0) {
-    return { error: 'Pick what wakes the agent: documents, files or both.', field: 'kinds' }
+    return { error: triggerText('document.errors.kinds'), field: 'kinds' }
   }
   if (state.pageIds.length > DOCUMENT_TRIGGER_MAX_PAGES) {
-    return { error: `Pick at most ${DOCUMENT_TRIGGER_MAX_PAGES} pages, or watch their folder.`, field: 'pageIds' }
+    return { error: triggerText('document.errors.pageLimit', { max: DOCUMENT_TRIGGER_MAX_PAGES }), field: 'pageIds' }
   }
   const labels = [...new Map(state.labels
     .map((label) => label.trim())
     .filter(Boolean)
     .map((label) => [label.toLowerCase(), label] as const)).values()]
   if (labels.length > DOCUMENT_TRIGGER_MAX_LABELS) {
-    return { error: `Pick at most ${DOCUMENT_TRIGGER_MAX_LABELS} labels.`, field: 'labels' }
+    return { error: triggerText('document.errors.labelLimit', { max: DOCUMENT_TRIGGER_MAX_LABELS }), field: 'labels' }
   }
   const quietSeconds = readQuietSeconds(state.quietSeconds)
   if (quietSeconds === null) {
     return {
-      error: `The quiet window is a whole number of seconds from ${DOCUMENT_TRIGGER_QUIET_SECONDS.min} `
-        + `to ${DOCUMENT_TRIGGER_QUIET_SECONDS.max}.`,
+      error: triggerText('document.errors.quietWindow', { min: DOCUMENT_TRIGGER_QUIET_SECONDS.min, max: DOCUMENT_TRIGGER_QUIET_SECONDS.max }),
       field: 'quietSeconds',
     }
   }
   const general = state.instructions.trim()
   if (!general) {
-    return { error: 'Say what the agent does with an edited document; every wake shows it.', field: 'instructions' }
+    return { error: triggerText('document.errors.instructions'), field: 'instructions' }
   }
   const narrowing = (key: 'folderPageId' | 'labels' | 'pageIds', value: unknown) =>
     value !== null ? { [key]: value } : mode === 'edit' ? { [key]: null } : {}

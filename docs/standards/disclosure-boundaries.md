@@ -303,6 +303,27 @@ Facts not restated there:
   `worker/test/db/scheduled-post-disclosure.test.ts` and
   `checkpoint-resume-scope.test.ts`; the recall depth and lineage cases by
   `project-write-recall.test.ts` and `project-write-recall-depth.test.ts`.
+- **Fixing future runs does not repair already-stamped replies.** After a
+  disclosure incident, verify the deployed revision, the affected messages'
+  persisted basis, and a fresh run separately. The September 2026 Morning Joke
+  incident had both historical stamps and a remaining explicit read: the
+  agent's duplicate check called `message_search` without `channelId`, found
+  its owner's private conversation, and correctly acquired that source's
+  restriction even after the recall fix was live. For a channel-only recurring
+  task, its saved instructions must scope duplicate searches to the destination
+  channel and use that channel's supplied history. Do not weaken deliberate-read
+  provenance or silently narrow the general search tool to solve this case.
+  Historical repair requires reviewing the exact output, its attachments,
+  metadata and source authors; back up the affected rows outside the checkout
+  and use an explicit message allowlist with exact-content and source guards.
+  Remove a stale message basis and its matching disclosure-source rows only
+  for the reviewed, authorized output. Do not clear the producing run's basis,
+  checkpoints, memories, other messages or private source conversation: those
+  records may still contain the original private context. Verify both the
+  channel and reply-thread rendering, then exercise the real scheduled path
+  and check its tool arguments, final reply and persisted basis. A code deploy
+  alone, or an expiring share grant, is not evidence that historical warnings
+  are gone.
 - **Document versions retain their source boundary.** A `KnowledgePageVersion`
   stores its own basis scopes and private-conversation source authors. A reader
   first passes the document home's ordinary entitlement, then must satisfy the

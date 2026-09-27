@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { toFormErrors } from '../../../facades/forms/form-errors'
 import { useCreateUser } from '../../../facades/users/hooks'
@@ -16,6 +17,7 @@ import { LOCAL_ROLE_OPTIONS } from './LocalPersonRow'
  * team the owner is working in, as `POST /api/users` places them.
  */
 export const LocalAddMemberDialog = ({ onClose, open }: { onClose: () => void; open: boolean }) => {
+  const { t } = useTranslation('settings')
   const createUser = useCreateUser()
   const { pushToast } = useToasts()
   const [displayName, setDisplayName] = useState('')
@@ -42,13 +44,16 @@ export const LocalAddMemberDialog = ({ onClose, open }: { onClose: () => void; o
     setFormError(undefined)
     try {
       await createUser.mutateAsync({ displayName, email, password, role })
-      pushToast({ body: `${displayName.trim() || email.trim()} can sign in now.`, title: 'Member added' })
+      pushToast({ body: t('people.memberAddedBody', { name: displayName.trim() || email.trim() }), title: t('people.memberAddedTitle') })
       onClose()
     } catch (error) {
       const { fieldErrors: nextFieldErrors, formError: nextFormError } = toFormErrors(error)
       setFieldErrors(nextFieldErrors)
-      setFormError(nextFormError
-        ?? (Object.keys(nextFieldErrors).length === 0 ? 'Couldn’t add this member. Try again.' : undefined))
+      setFormError(
+        nextFormError || Object.keys(nextFieldErrors).length === 0
+          ? t('people.addMemberFailed')
+          : undefined,
+      )
     }
   }
 
@@ -56,17 +61,17 @@ export const LocalAddMemberDialog = ({ onClose, open }: { onClose: () => void; o
 
   return (
     <Dialog
-      description="They sign in with this email and password."
+      description={t('people.localCredentials')}
       dismissDisabled={createUser.isPending}
       onClose={onClose}
       open={open}
-      title="Add member"
+      title={t('people.addMember')}
     >
       <form className="grid gap-3 p-4" onSubmit={(event) => void submit(event)}>
-        <FormField error={fieldErrors.displayName} label="Display name">
-          <Input onChange={(event) => setDisplayName(event.target.value)} placeholder="Display name" value={displayName} />
+        <FormField error={fieldErrors.displayName} label={t('people.displayName')}>
+          <Input onChange={(event) => setDisplayName(event.target.value)} placeholder={t('people.displayName')} value={displayName} />
         </FormField>
-        <FormField error={fieldErrors.email} label="Email">
+        <FormField error={fieldErrors.email} label={t('people.email')}>
           <Input
             onChange={(event) => setEmail(event.target.value)}
             placeholder="name@example.com"
@@ -74,7 +79,7 @@ export const LocalAddMemberDialog = ({ onClose, open }: { onClose: () => void; o
             value={email}
           />
         </FormField>
-        <FormField error={fieldErrors.password} help="At least 8 characters." label="Password">
+        <FormField error={fieldErrors.password} help={t('people.passwordLength')} label={t('people.password')}>
           <Input
             autoComplete="new-password"
             onChange={(event) => setPassword(event.target.value)}
@@ -82,10 +87,10 @@ export const LocalAddMemberDialog = ({ onClose, open }: { onClose: () => void; o
             value={password}
           />
         </FormField>
-        <FormField label="Role">
+        <FormField label={t('people.role')}>
           <Select onChange={(event) => setRole(event.target.value)} value={role}>
             {LOCAL_ROLE_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>{option.label}</option>
+              <option key={option.value} value={option.value}>{t(`people.${option.value}`)}</option>
             ))}
           </Select>
         </FormField>
@@ -97,10 +102,10 @@ export const LocalAddMemberDialog = ({ onClose, open }: { onClose: () => void; o
             onClick={onClose}
             type="button"
           >
-            Cancel
+            {t('people.cancel')}
           </button>
           <button className="admin-button admin-button-primary" disabled={!canSubmit} type="submit">
-            {createUser.isPending ? 'Adding…' : 'Add member'}
+            {createUser.isPending ? t('people.adding') : t('people.addMember')}
           </button>
         </FormActions>
       </form>

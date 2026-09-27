@@ -1,5 +1,9 @@
-import type { PushCredentialResult, PushTestResult } from '@nessie/schemas'
+import { useTranslation } from 'react-i18next'
 import { Notice } from '../../../components/primitives/Notice'
+
+export type PushFeedback = 'saved' | 'saveFailed' | 'tested' | 'testFailed' | 'removed' | 'removeFailed'
+
+const successfulFeedback = new Set<PushFeedback>(['saved', 'tested', 'removed'])
 
 export const PushStatusRow = ({ label, value }: { label: string; value: string }) => (
   <div className="flex justify-between gap-3">
@@ -19,16 +23,18 @@ export const PushStatusRow = ({ label, value }: { label: string; value: string }
 export const PushResultBanner = ({
   result,
 }: {
-  result: PushCredentialResult | PushTestResult | null
+  result: PushFeedback | null
 }) => {
+  const { t } = useTranslation('settings')
   if (!result) return null
+  const ok = successfulFeedback.has(result)
   return (
     <Notice
       className="mt-3"
-      role={result.ok ? 'status' : 'alert'}
-      tone={result.ok ? 'success' : 'danger'}
+      role={ok ? 'status' : 'alert'}
+      tone={ok ? 'success' : 'danger'}
     >
-      {result.message}
+      {t(`push.feedback.${result}`)}
     </Notice>
   )
 }

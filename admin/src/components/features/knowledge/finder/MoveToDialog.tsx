@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { KNOWLEDGE_ICONS, KnowledgeGlyph } from '../knowledge-icons'
+import { useTranslation } from 'react-i18next'
 import type { KnowledgeRoot } from '@nessie/schemas'
 import { useKnowledgePages, type KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
 import { useMovePages, useTransferPages } from '../../../../facades/knowledge/finder-hooks'
@@ -103,6 +104,7 @@ export const MoveToDialog = ({
   root,
   sourceSpaceId,
 }: MoveToDialogProps) => {
+  const { t } = useTranslation('knowledgeFinder')
   const destinations = useMemo(
     () => destinationsFromRoot(root).filter((space) => space.canWrite),
     [root],
@@ -127,12 +129,12 @@ export const MoveToDialog = ({
   const movingIds = useMemo(() => new Set(pages.map((page) => page.id)), [pages])
   const blocked = (spaceId: string) => (pageId: string): string | undefined => {
     if (spaceId !== sourceSpaceId) return undefined
-    if (movingIds.has(pageId)) return "Can't move a folder into itself"
+    if (movingIds.has(pageId)) return t('moveIntoSelf')
     let walk = pageById(pageId)
     const seen = new Set<string>()
     while (walk && !seen.has(walk.id)) {
       seen.add(walk.id)
-      if (movingIds.has(walk.id)) return "Can't move a folder into itself"
+      if (movingIds.has(walk.id)) return t('moveIntoSelf')
       walk = walk.parentPageId ? pageById(walk.parentPageId) : undefined
     }
     return undefined
@@ -181,7 +183,7 @@ export const MoveToDialog = ({
         <div className="flex items-center">
           <button
             aria-expanded={isOpen}
-            aria-label={`${isOpen ? 'Collapse' : 'Expand'} ${space.name}`}
+            aria-label={t(isOpen ? 'collapseNamed' : 'expandNamed', { name: space.name })}
             className="flex h-8 w-6 items-center justify-center text-[color:var(--tx3)]"
             onClick={() => setExpanded(isOpen ? null : space.spaceId)}
             type="button"
@@ -201,7 +203,7 @@ export const MoveToDialog = ({
               setRefusal(null)
               setTarget({ parentPageId: null, spaceId: space.spaceId })
             }}
-            title={current ? undefined : `Move into ${space.name}`}
+            title={current ? undefined : t('moveIntoNamed', { name: space.name })}
             type="button"
           >
             <KnowledgeGlyph
@@ -216,7 +218,7 @@ export const MoveToDialog = ({
               {space.name}
             </span>
             {current ? (
-              <span className="shrink-0 text-xs text-[color:var(--tx3)]">(current)</span>
+              <span className="shrink-0 text-xs text-[color:var(--tx3)]">{t('current')}</span>
             ) : null}
           </button>
         </div>
@@ -258,7 +260,7 @@ export const MoveToDialog = ({
                       {row.title}
                     </span>
                     {rowCurrent ? (
-                      <span className="shrink-0 text-xs text-[color:var(--tx3)]">(current)</span>
+                      <span className="shrink-0 text-xs text-[color:var(--tx3)]">{t('current')}</span>
                     ) : null}
                   </button>
                 </li>
@@ -312,7 +314,7 @@ export const MoveToDialog = ({
               onClick={onClose}
               type="button"
             >
-              Cancel
+              {t('cancel')}
             </button>
             {crossRoot ? (
               <>
@@ -322,7 +324,7 @@ export const MoveToDialog = ({
                   onClick={() => runTransfer('copy')}
                   type="button"
                 >
-                  Copy here
+                  {t('copyHere')}
                 </button>
                 <button
                   className="admin-button admin-button-secondary"
@@ -330,7 +332,7 @@ export const MoveToDialog = ({
                   onClick={() => runTransfer('move')}
                   type="button"
                 >
-                  Move here
+                  {t('moveHere')}
                 </button>
               </>
             ) : (
@@ -340,7 +342,7 @@ export const MoveToDialog = ({
                 onClick={runMove}
                 type="button"
               >
-                Move
+                {t('move')}
               </button>
             )}
           </FormActions>

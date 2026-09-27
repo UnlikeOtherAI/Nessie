@@ -1,5 +1,6 @@
 import { Notice } from '../../primitives/Notice'
 import { connectErrorPresentation } from '../../../facades/apps/connect-error-copy'
+import { appText } from '../../../i18n/apps'
 import {
   connectShowsSlowProviderNote,
   connectSteps,
@@ -66,7 +67,7 @@ const StepRow = ({ step }: { step: ConnectStep }) => (
 const TechnicalDetails = ({ code, detail }: { code: string; detail: string | null }) => (
   <details className="mt-2">
     <summary className="cursor-pointer text-xs text-[color:var(--tx3)]">
-      Technical details
+      {appText('connect.technicalDetails')}
     </summary>
     <p className="mt-1 text-xs break-words text-[color:var(--tx3)]">
       {detail ? `${code}: ${detail}` : code}
@@ -116,8 +117,7 @@ export const ConnectProgress = ({
     return (
       <Notice tone="info">
         <p>
-          {appName} signs in with a key you hold. Add it once and Nessie keeps it
-          encrypted — it is never shown again, here or anywhere else.
+          {appText('connect.keyIntro', { name: appName })}
         </p>
         {state.connectionId && onAddSecret ? (
           <button
@@ -125,7 +125,7 @@ export const ConnectProgress = ({
             onClick={() => onAddSecret(state.connectionId as string)}
             type="button"
           >
-            Add the key
+            {appText('connect.addKey')}
           </button>
         ) : null}
       </Notice>
@@ -147,14 +147,15 @@ export const ConnectProgress = ({
 
       {waiting && !state.popupBlocked ? (
         <div className="mt-3 border-t border-[color:var(--sep)] pt-3">
-          <p className="text-sm font-medium text-[color:var(--tx)]">Waiting for {provider}…</p>
+          <p className="text-sm font-medium text-[color:var(--tx)]">
+            {appText('connect.waiting', { provider })}
+          </p>
           <p className="mt-1 text-sm text-[color:var(--tx2)]">
-            Finish signing in in the window we opened. You can keep working here.
+            {appText('connect.finishSignIn')}
           </p>
           {connectShowsSlowProviderNote(state) ? (
             <p className="mt-1 text-xs text-[color:var(--tx3)]">
-              Still waiting — {provider} can be slow to respond. You can close that
-              window and try again.
+              {appText('connect.stillWaiting', { provider })}
             </p>
           ) : null}
           <div className="mt-2 flex flex-wrap items-center gap-3">
@@ -163,7 +164,7 @@ export const ConnectProgress = ({
               onClick={onReopenAuthorization}
               type="button"
             >
-              Didn’t open? Open it again ↗
+              {appText('connect.reopenSignIn')}
             </button>
             {onDismiss ? (
               <button
@@ -171,7 +172,7 @@ export const ConnectProgress = ({
                 onClick={onDismiss}
                 type="button"
               >
-                Cancel
+                {appText('connect.cancel')}
               </button>
             ) : null}
           </div>
@@ -188,8 +189,7 @@ export const ConnectProgress = ({
           role="alert"
         >
           <p>
-            Your browser blocked the sign-in window. Allow pop-ups for this site,
-            or open sign-in directly:
+            {appText('connect.popupBlocked')}
           </p>
           {/* Same rule as the popup, said in markup: the page this opens is a
               third party's, and it must not hold a reference back to this tab.
@@ -201,7 +201,7 @@ export const ConnectProgress = ({
             rel="noopener noreferrer"
             target="_blank"
           >
-            Open sign-in ↗
+            {appText('connect.openSignIn')}
           </a>
         </div>
       ) : null}

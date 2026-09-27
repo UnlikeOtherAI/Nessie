@@ -84,7 +84,7 @@ test('a project is created in the session’s active team, with no team picker',
 
 test('the create-project dialog and Settings › People render the server’s refusal', () => {
   const create = source('components/shared/CreateProjectDialog.tsx')
-  assert.match(create, /catch \(error\)/)
+  assert.match(create, /catch \{[\s\S]*setFormError\(t\('createDialog\.error'\)\)/)
   assert.match(create, /role="alert"/)
   const people = source('pages/project/settings/ProjectPeopleSection.tsx')
   // Every add and remove reads its own refusal, in the page's words, and
@@ -164,7 +164,6 @@ test('the conversation surface renders the composer behind canPost', () => {
   assert.match(surface, /visibleActiveTab === 'messages' && !sessionHome && roomControls\.canPost/)
   assert.match(surface,
     /roomControls\.canPost && !workThread\?\.readOnly \? \(\s*<>[\s\S]*?<ChannelComposer/)
-  assert.match(surface, /Requires confirmation/)
   // …and the refusal is drawn in its place, so a person is told why rather
   // than shown a room with no way to type in it.
   assert.match(
@@ -172,6 +171,7 @@ test('the conversation surface renders the composer behind canPost', () => {
     /<ChannelPostRefusal postRefusal=\{roomControls\.postRefusal\} workThread=\{workThread\} \/>/,
   )
   const refusal = source('components/features/channels/ChannelPostRefusal.tsx')
+  assert.match(refusal, /t\('overhaul\.joinToSend'\)/)
   assert.match(refusal, /if \(postRefusal\)/)
   assert.match(refusal, /workThread \? <WorkThreadReadOnlyNotice/)
 })

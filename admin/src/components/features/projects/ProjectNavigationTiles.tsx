@@ -1,4 +1,5 @@
 import { useRef, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import { useProjectBoards } from '../../../facades/boards/hooks'
 import { useChannels } from '../../../facades/channels/hooks'
@@ -40,6 +41,7 @@ type ProjectNavigationTilesProps = {
  * shell's own — so the counts cost no extra request.
  */
 export const ProjectNavigationTiles = ({ className, projectId }: ProjectNavigationTilesProps) => {
+  const { t } = useTranslation('projects')
   const { data: boards = [] } = useProjectBoards(projectId)
   const { data: members = [] } = useProjectMembers(projectId)
   const { data: channels = [] } = useChannels()
@@ -54,15 +56,15 @@ export const ProjectNavigationTiles = ({ className, projectId }: ProjectNavigati
     canManageMembers,
     channels: projectChannelRows(channels, projectId),
     dashboards,
-    documentsUpdatedAge: formatRelativeAge(pages[0]?.updatedAt),
+    documentsUpdatedAge: formatRelativeAge(pages[0]?.updatedAt, Date.now(), t),
     isScrum,
     memberCount: members.length,
     openWorkCount: tasks.filter(isOpenTask).length,
     projectId,
-  })
+  }, t)
 
   return (
-    <nav aria-label="Project sections" className={['project-nav-grid', className ?? ''].join(' ')}>
+    <nav aria-label={t('navigation.sections')} className={['project-nav-grid', className ?? ''].join(' ')}>
       {tiles.map((tile) => <Tile key={tile.key} tile={tile} />)}
     </nav>
   )
@@ -80,6 +82,7 @@ export const ProjectNavigationTiles = ({ className, projectId }: ProjectNavigati
  * readable one.
  */
 const DashboardTile = ({ tile }: { tile: ProjectNavigationTile }) => {
+  const { t } = useTranslation('projects')
   const navigate = useNavigate()
   const { data: dashboard } = useDashboard(tile.dashboardId)
   const frameRef = useRef<HTMLDivElement | null>(null)
@@ -114,7 +117,7 @@ const DashboardTile = ({ tile }: { tile: ProjectNavigationTile }) => {
     >
       {dashboard ? (
         <ScaledDashboard
-          ariaLabel={`Open ${tile.label}`}
+          ariaLabel={t('navigation.openNamed', { label: tile.label })}
           dashboard={dashboard}
           fill
           onOpen={open}

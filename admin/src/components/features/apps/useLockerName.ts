@@ -1,6 +1,7 @@
 import { useCallback } from 'react'
 
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
+import { appText } from '../../../i18n/apps'
 import { useActorNames } from '../../shared/ActorName'
 import type { LockerName } from './app-lock-presentation'
 
@@ -15,7 +16,7 @@ export const useLockerName = (): LockerName => {
   const resolveActor = useActorNames()
   const viewerId = me?.user.id ?? null
   return useCallback((userId: string) => {
-    if (userId === viewerId) return 'you'
+    if (userId === viewerId) return appText('locks.you')
     const actor = resolveActor('user', userId)
     return actor.named ? actor.name : null
   }, [resolveActor, viewerId])

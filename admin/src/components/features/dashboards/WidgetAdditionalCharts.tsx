@@ -4,6 +4,7 @@
  * only—never a chart-library configuration written by a dashboard author.
  */
 
+import { useTranslation } from 'react-i18next'
 import {
   CartesianGrid,
   Cell,
@@ -46,6 +47,7 @@ export const DonutWidgetView = ({
   widget: DonutWidget
   dataset: DashboardDataset
 }) => {
+  const { t } = useTranslation('dashboards')
   const { binding, presentation } = widget
   const rows = sortCategories(
     aggregateCategories(dataset, binding.category, [binding.value]),
@@ -62,7 +64,7 @@ export const DonutWidgetView = ({
         className="flex h-full items-center justify-center text-center text-xs text-[color:var(--tx3)]"
         data-testid="donut-empty"
       >
-        No positive values to show
+        {t('noPositiveValues')}
       </div>
     )
   }
@@ -109,6 +111,7 @@ export const GaugeWidgetView = ({
   widget: GaugeWidget
   dataset: DashboardDataset
 }) => {
+  const { t } = useTranslation('dashboards')
   const row = latestRow(dataset)
   const value = typeof row?.[widget.binding.value] === 'number'
     ? row[widget.binding.value] as number
@@ -124,7 +127,7 @@ export const GaugeWidgetView = ({
   return (
     <div className="flex h-full flex-col items-center justify-center" data-testid="gauge-value">
       <svg
-        aria-label={ratio === null ? 'No positive target' : `${Math.round(ratio * 100)} percent of target`}
+        aria-label={ratio === null ? t('noPositiveTarget') : t('percentOfTarget', { percent: Math.round(ratio * 100) })}
         className="h-auto w-full max-w-[180px]"
         role="img"
         viewBox="0 0 160 102"
@@ -159,12 +162,12 @@ export const GaugeWidgetView = ({
           {value === null ? '—' : formatNumber(value, widget.format)}
         </text>
         <text fill="var(--tx3)" fontSize="10" textAnchor="middle" x="80" y="91">
-          {target !== null ? `of ${formatNumber(target, widget.format)}` : 'No target'}
+          {target !== null ? t('ofValue', { value: formatNumber(target, widget.format) }) : t('noTarget')}
         </text>
       </svg>
       {ratio !== null ? (
         <span className="mt-1 text-xs font-medium text-[color:var(--tx2)]">
-          {formatNumber(ratio, { kind: 'percent', precision: 0 })} of target
+          {t('targetProgress', { percent: formatNumber(ratio, { kind: 'percent', precision: 0 }) })}
         </span>
       ) : null}
     </div>

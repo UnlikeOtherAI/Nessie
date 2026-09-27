@@ -490,6 +490,7 @@ const buildConversationRecords = async (
       title: isGeneral
         ? row.channel.label
         : row.title?.trim() || DEFAULT_CONVERSATION_TITLE,
+      titleIsDefault: !isGeneral && !row.title?.trim(),
       isGeneral,
       channel: {
         id: parseChannelId(row.channel.id),

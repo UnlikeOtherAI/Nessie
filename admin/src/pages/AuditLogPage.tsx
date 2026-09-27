@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useLocation, useSearchParams } from 'react-router-dom'
 import { faDownload, faShieldHalved } from '@fortawesome/free-solid-svg-icons'
 
@@ -35,6 +36,7 @@ import { useAuthSession } from '../providers/AuthSessionProvider'
  * which answers in a sentence.
  */
 export const AuditLogPage = ({ host }: { host?: SettingsTabHostProps }) => {
+  const { t } = useTranslation('operations')
   // Still the page's own flag: every read below stays disabled for a
   // non-owner, exactly as before OwnerGate wrapped the render.
   const isOwner = useIsOwner()
@@ -73,7 +75,7 @@ export const AuditLogPage = ({ host }: { host?: SettingsTabHostProps }) => {
     try {
       await downloadAuditExport(params, token)
     } catch {
-      setExportError('The export couldn’t be downloaded. Try again in a moment.')
+      setExportError(t('audit.exportError'))
     } finally {
       setExporting(false)
     }
@@ -90,7 +92,7 @@ export const AuditLogPage = ({ host }: { host?: SettingsTabHostProps }) => {
             disabled: verification.isFetching,
             icon: faShieldHalved,
             id: 'verify-audit',
-            label: verification.isFetching ? 'Verifying…' : 'Verify integrity',
+            label: verification.isFetching ? t('audit.verifying') : t('audit.verifyIntegrity'),
             onSelect: verify,
             priority: 2,
           },
@@ -99,23 +101,23 @@ export const AuditLogPage = ({ host }: { host?: SettingsTabHostProps }) => {
             disabled: exporting,
             icon: faDownload,
             id: 'export-audit',
-            label: exporting ? 'Exporting…' : 'Export',
+            label: exporting ? t('audit.exporting') : t('audit.export'),
             onSelect: () => void exportTrail(),
             priority: 1,
             title: hasAuditFilters(filters)
-              ? 'Download every entry these filters match'
-              : 'Download every entry',
+              ? t('audit.downloadMatching')
+              : t('audit.downloadAll'),
           },
         ] : undefined}
-        eyebrow={host?.eyebrow ?? 'Organisation'}
+        eyebrow={host?.eyebrow ?? t('policy.organisation')}
         tabs={host?.tabs}
-        title={host?.title ?? 'Audit log'}
+        title={host?.title ?? t('audit.title')}
       />
       <OwnerGate>
         <PageBody>
           <AuditVerificationResult verification={verification} />
           <FormError>{exportError}</FormError>
-          <Section title="Events">
+          <Section title={t('audit.events')}>
             <AuditFilters
               enabled={isOwner}
               filters={filters}
@@ -129,11 +131,11 @@ export const AuditLogPage = ({ host }: { host?: SettingsTabHostProps }) => {
 
             <QueryState
               emptyLabel={hasAuditFilters(filters)
-                ? 'Nothing in the trail matches these filters.'
-                : 'Nothing has been recorded yet.'}
-              errorLabel="Audit events could not be loaded."
+                ? t('audit.nothingMatches')
+                : t('audit.nothingRecorded')}
+              errorLabel={t('audit.loadFailed')}
               isEmpty={rows.items.length === 0}
-              loadingLabel="Loading audit events…"
+              loadingLabel={t('audit.loading')}
               query={rows.query}
             >
               {() => (

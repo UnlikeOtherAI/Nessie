@@ -1,5 +1,7 @@
+import { useTranslation } from 'react-i18next'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useRetargetDocumentStream } from '../../../facades/threads/document-stream'
 import {
   useDocumentStreamSnapshot,
@@ -27,19 +29,14 @@ type DocumentStreamDialogProps = {
   threadId?: string
 }
 
-const ERROR_COPY: Record<string, string> = {
-  budget_stopped: 'The run stopped at its budget before the document was saved.',
-  cancelled: 'You stopped this document. Nothing was saved.',
-  executor_lost: 'The machine writing this document stopped, so nothing was saved. Ask again.',
-  invalid_args: 'The location for this document was not valid, so nothing was saved.',
-  run_failed: 'The run failed before the document was saved.',
-  save_failed: 'The document could not be saved to the knowledge base.',
-  superseded: 'The agent restarted this document, so this attempt was dropped.',
-  truncated: 'The document was cut short, so nothing was saved.',
+const ERROR_KEYS: Record<string, string> = {
+  budget_stopped: 'errBudget', cancelled: 'errCancelled', executor_lost: 'errExecutor',
+  invalid_args: 'errLocation', run_failed: 'errRun', save_failed: 'errSave',
+  superseded: 'errRestart', truncated: 'errTruncated',
 }
 
-const documentFileName = (title: string | null): string =>
-  `${(title ?? 'Untitled').replace(/\.md$/i, '')}.md`
+const documentFileName = (title: string | null, fallback: string): string =>
+  `${(title ?? fallback).replace(/\.md$/i, '')}.md`
 
 /**
  * The document popup. It opens by itself when an agent starts writing, and
@@ -58,6 +55,7 @@ export const DocumentStreamDialog = ({
   store,
   threadId,
 }: DocumentStreamDialogProps) => {
+  const { t } = useTranslation('channels')
   const phoneLayout = usePhoneLayout()
   const live = useDocumentStreamSnapshot(store, entry)
   const streaming = isDocumentStreamActive(live)
@@ -74,7 +72,7 @@ export const DocumentStreamDialog = ({
   const overlay = useOverlay({
     id: `document-stream-${entry.sessionId}`,
     kind: 'modal',
-    label: 'Hide document',
+    label: t('child.documentStream.hide'),
     onClose: requestClose,
     open: true,
   })
@@ -101,12 +99,13 @@ export const DocumentStreamDialog = ({
   const stopRun = useCallback(() => {
     setActionError(null)
     cancelRun.mutate(live.runId, {
-      onError: (error) => setActionError(error.message),
+      onError: (error) => setActionError(formErrorMessage(error, t('child.documentStream.stopError'))),
     })
-  }, [cancelRun, live.runId])
+  }, [cancelRun, live.runId, t])
 
   const result = live.result
-  const errorCopy = live.errorReason ? ERROR_COPY[live.errorReason] : null
+  const errorKey = live.errorReason ? ERROR_KEYS[live.errorReason] : null
+  const errorCopy = errorKey ? t(`child.documentStream.${errorKey}`) : null
 
   return (
     <OverlayPortal>
@@ -153,14 +152,14 @@ export const DocumentStreamDialog = ({
                   className="truncate text-base font-semibold text-[var(--tx)]"
                   id="document-stream-title"
                 >
-                  {live.title ?? 'Writing document…'}
+                  {live.title ?? t('child.documentStream.writing')}
                 </h2>
                 <p className="flex items-center gap-2 text-xs text-[color:var(--tx3)]">
                   <span data-testid="document-stream-chars">
-                    {live.markdown.length.toLocaleString()} characters
+                    {t('child.documentStream.charsCount', { count: live.markdown.length })}
                   </span>
                   {streaming ? (
-                    <span aria-label="Still writing" className="thinking-dots" role="status">
+                    <span aria-label={t('child.documentStream.stillWriting')} className="thinking-dots" role="status">
                       <span />
                       <span />
                       <span />
@@ -169,7 +168,7 @@ export const DocumentStreamDialog = ({
                 </p>
               </div>
               <button
-                aria-label="Hide document"
+                aria-label={t('child.documentStream.hide')}
                 className="flex h-8 w-8 shrink-0 items-center justify-center rounded text-[var(--tx3)] hover:bg-[var(--overlay)] hover:text-[var(--tx)]"
                 onClick={requestClose}
                 type="button"
@@ -187,7 +186,7 @@ export const DocumentStreamDialog = ({
                 <div ref={cursorFollow.contentRef}>
                   {live.markdown.length === 0 ? (
                     <p className="text-sm text-[color:var(--tx3)]">
-                      Waiting for the first words…
+                      {t('child.documentStream.firstWords')}
                     </p>
                   ) : (
                     <StreamingMarkdown
@@ -210,7 +209,7 @@ export const DocumentStreamDialog = ({
                   onClick={cursorFollow.refollow}
                   type="button"
                 >
-                  Follow edit
+                  {t('child.documentStream.followEdit')}
                 </button>
               ) : null}
             </div>
@@ -220,7 +219,7 @@ export const DocumentStreamDialog = ({
                 className="flex-shrink-0 border-t border-[color:var(--sep)] px-5 py-2 text-xs text-[color:var(--danger)]"
                 data-testid="document-stream-error"
               >
-                {errorCopy} The text above stays here until you close it.
+                {errorCopy} {t('child.documentStream.errorTextRemains')}
               </p>
             ) : null}
             {actionError ? (
@@ -232,7 +231,7 @@ export const DocumentStreamDialog = ({
             <footer className="flex flex-shrink-0 flex-wrap items-center gap-2 border-t border-[color:var(--sep)] px-5 py-3">
               <DocumentTargetBar
                 disabled={Boolean(errorCopy)}
-                fileName={documentFileName(live.title ?? result?.title ?? null)}
+                fileName={documentFileName(live.title ?? result?.title ?? null, t('child.documentStream.untitled'))}
                 pending={retarget.isPending}
                 target={live.target}
                 onSelect={(input) => {
@@ -240,7 +239,7 @@ export const DocumentStreamDialog = ({
                   retarget.mutate(
                     { ...input, sessionId: live.sessionId },
                     {
-                      onError: (error) => setActionError(error.message),
+                      onError: (error) => setActionError(formErrorMessage(error, t('child.documentStream.retargetError'))),
                     },
                   )
                 }}
@@ -253,7 +252,7 @@ export const DocumentStreamDialog = ({
                     onClick={hide}
                     type="button"
                   >
-                    Hide
+                    {t('child.documentStream.hideButton')}
                   </button>
                   {confirmStop ? (
                     <button
@@ -263,7 +262,7 @@ export const DocumentStreamDialog = ({
                       onClick={stopRun}
                       type="button"
                     >
-                      Stop — nothing is saved
+                      {t('child.documentStream.stopDiscard')}
                     </button>
                   ) : (
                     <button
@@ -272,7 +271,7 @@ export const DocumentStreamDialog = ({
                       onClick={() => setConfirmStop(true)}
                       type="button"
                     >
-                      Stop
+                      {t('child.documentStream.stop')}
                     </button>
                   )}
                 </>
@@ -291,7 +290,7 @@ export const DocumentStreamDialog = ({
                       }}
                       type="button"
                     >
-                      Open document
+                      {t('child.documentStream.openDocument')}
                     </button>
                   ) : null}
                   <button
@@ -299,7 +298,7 @@ export const DocumentStreamDialog = ({
                     onClick={hide}
                     type="button"
                   >
-                    Close
+                    {t('child.documentStream.close')}
                   </button>
                 </>
               )}

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useBindAgent, useCloneAgent, useUnbindAgent } from '../../../../facades/agents/hooks'
@@ -43,6 +44,7 @@ export const DetailsAgents = ({
   currentUserId,
   personalAssistantPresences,
 }: DetailsAgentsProps) => {
+  const { t } = useTranslation('channels')
   const navigate = useNavigate()
   const bindAgent = useBindAgent()
   const unbindAgent = useUnbindAgent()
@@ -58,19 +60,19 @@ export const DetailsAgents = ({
     <div className="grid gap-3">
       {!canPlace ? (
         <p className="text-sm text-[color:var(--tx3)]">
-          Only an organisation owner or admin can add or remove agents here.
+          {t('overhaul.agentManagePermission')}
         </p>
       ) : null}
       <Input
-        aria-label="Search agents"
+        aria-label={t('overhaul.searchAgents')}
         onChange={(event) => setSearch(event.target.value)}
-        placeholder="Search agents"
+        placeholder={t('overhaul.searchAgents')}
         value={search}
       />
-      <FormError>{refusal ? formErrorMessage(refusal, 'That change to the agents could not be made.') : undefined}</FormError>
+      <FormError>{refusal ? formErrorMessage(refusal, t('overhaul.agentChangeFailed')) : undefined}</FormError>
 
       <div className="grid gap-0.5">
-        <div className={sectionHeadingClass}>In this channel</div>
+        <div className={sectionHeadingClass}>{t('overhaul.inChannel')}</div>
         {placed.map((agent) => (
           <CurrentAgentRow
             agent={agent}
@@ -86,14 +88,14 @@ export const DetailsAgents = ({
         ))}
         {placed.length === 0 ? (
           <p className="px-3 py-3 text-sm text-[color:var(--tx3)]">
-            {search ? 'No agent in this channel matches that search.' : 'No agents work in this channel yet.'}
+            {search ? t('overhaul.noMatchingAgent') : t('overhaul.noAgentsYet')}
           </p>
         ) : null}
       </div>
 
       {available.length > 0 ? (
         <div className="grid gap-0.5 border-t border-[color:var(--sep)] pt-3">
-          <div className={sectionHeadingClass}>Add to this channel</div>
+          <div className={sectionHeadingClass}>{t('overhaul.addToChannel')}</div>
           {available.map((agent) => (
             <AvailableAgentRow
               agent={agent}

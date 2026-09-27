@@ -1,5 +1,6 @@
 import type { AppAgentAccessRecord, AppDetailRecord } from '@nessie/schemas'
 import { agentsAccessEmptyMessage, type AppEmptyMessage } from './app-detail-view'
+import { appText } from '../../../i18n/apps'
 
 /**
  * "Which agents may use this app", as a row model.
@@ -169,17 +170,13 @@ export const appAccessNotice = (
   switch (control.kind) {
     case 'awaiting-review':
       return {
-        body:
-          "This app's capabilities are waiting to be reviewed. Approve them and "
-          + 'they can be given to an agent.',
+        body: appText('agentAccess.waitingReview'),
         href: toolsHref(control.connectionId),
-        hrefLabel: 'Review capabilities',
+        hrefLabel: appText('agentAccess.reviewCapabilities'),
       }
     case 'no-capabilities':
       return {
-        body:
-          "This app hasn't shared anything it can do yet, so there is nothing to "
-          + 'give an agent. Refreshing its capabilities is the next step.',
+        body: appText('agentAccess.noCapabilities'),
         href: null,
         hrefLabel: null,
       }
@@ -189,11 +186,9 @@ export const appAccessNotice = (
       // letting the usable account imply every connected scope is callable.
       if (control.waiting > 0 && control.waitingConnectionId) {
         return {
-          body:
-            `${control.waiting} of this app's capabilities are waiting to be reviewed. `
-            + 'Approve them before giving the connected account to an agent.',
+          body: appText('agentAccess.waitingCount', { count: control.waiting }),
           href: toolsHref(control.waitingConnectionId),
-          hrefLabel: 'Review capabilities',
+          hrefLabel: appText('agentAccess.reviewCapabilities'),
         }
       }
       // Silent when every row is switchable; otherwise the count is the only
@@ -201,28 +196,23 @@ export const appAccessNotice = (
       return control.open.length === 0
         ? null
         : {
-          body:
-            `${control.open.length} of this app's capabilities need no per-agent `
-            + 'grant, so any agent a connected account reaches can already use '
-            + `them. These switches cover the other ${control.tools.length}.`,
+          body: appText('agentAccess.openAndGrantable', {
+            open: control.open.length,
+            grantable: control.tools.length,
+          }),
           href: null,
           hrefLabel: null,
         }
     case 'open-to-everyone':
       if (control.waiting > 0 && control.waitingConnectionId) {
         return {
-          body:
-            `${control.waiting} of this app's capabilities are waiting to be reviewed. `
-            + 'Approve them before giving the connected account to an agent.',
+          body: appText('agentAccess.waitingCount', { count: control.waiting }),
           href: toolsHref(control.waitingConnectionId),
-          hrefLabel: 'Review capabilities',
+          hrefLabel: appText('agentAccess.reviewCapabilities'),
         }
       }
       return {
-        body:
-          `This app's ${control.openCount} capabilities need no per-agent grant, `
-          + 'so any agent a connected account reaches can already use them — '
-          + 'access cannot be given one agent at a time here.',
+        body: appText('agentAccess.openToAll', { count: control.openCount }),
         href: null,
         hrefLabel: null,
       }
@@ -286,16 +276,19 @@ type AgentAccessCounts = Pick<
 const summarise = (counts: AgentAccessCounts): string => {
   if (counts.openCount > 0) {
     const usable = counts.grantedCount + counts.openUsableCount
-    return `Can use ${usable} of ${counts.toolCount + counts.openCount} capabilities`
-      + ` · ${counts.openCount} need no grant`
+    return appText('agentAccess.canUseOpen', {
+      usable,
+      total: counts.toolCount + counts.openCount,
+      open: counts.openCount,
+    })
   }
-  if (counts.state === 'none') return 'No access'
+  if (counts.state === 'none') return appText('agentAccess.noAccess')
   if (counts.state === 'partial') {
-    return `Can use ${counts.grantedCount} of ${counts.toolCount} capabilities`
+    return appText('agentAccess.canUseSome', { granted: counts.grantedCount, total: counts.toolCount })
   }
   return counts.toolCount === 1
-    ? 'Can use the one capability'
-    : `Can use all ${counts.toolCount} capabilities`
+    ? appText('agentAccess.canUseOne')
+    : appText('agentAccess.canUseAll', { count: counts.toolCount })
 }
 
 /**
@@ -311,7 +304,7 @@ const noteFor = (input: {
 }): string | null => {
   if (input.hasAccess) return null
   if (input.state === 'none' && input.openUsableCount === 0) return null
-  return 'Allowed, but no connected account reaches this agent yet.'
+  return appText('agentAccess.allowedNoAccount')
 }
 
 const managedRow = (
@@ -366,7 +359,7 @@ const observedRow = (agent: AppAgentAccessRecord): AgentAccessRow => ({
   openUsableCount: 0,
   role: agent.role,
   state: 'granted',
-  summary: 'Can use this app',
+  summary: appText('agentAccess.canUseApp'),
   toolCount: 0,
 })
 
@@ -452,16 +445,16 @@ const rowIsAllowed = (row: AgentAccessRow): boolean =>
 export const agentAccessHeadline = (list: AgentAccessList): string => {
   if (list.mode === 'observed') {
     const count = list.rows.length
-    return `${count} ${count === 1 ? 'agent' : 'agents'} can use this app`
+    return appText('agentAccess.agentsCanUse', { count })
   }
   const allowed = list.rows.filter(rowIsAllowed).length
-  return `${allowed} of ${list.rows.length} agents allowed to use this app`
+  return appText('agentAccess.agentsAllowed', { allowed, total: list.rows.length })
 }
 
 export const agentAccessToggleLabel = (row: AgentAccessRow, appName: string): string =>
   row.state === 'none'
-    ? `Let ${row.name} use ${appName}`
-    : `Remove ${row.name}'s access to ${appName}`
+    ? appText('agentAccess.letUse', { agent: row.name, app: appName })
+    : appText('agentAccess.removeAccess', { agent: row.name, app: appName })
 
 /**
  * The consequence of the control, at the foot of the list. The managed wording
@@ -470,20 +463,14 @@ export const agentAccessToggleLabel = (row: AgentAccessRow, appName: string): st
  * need no grant, an unchecked row does *not* mean nothing, so it says that
  * instead of the reassuring version that would be false.
  */
-const CHANGE_TIMING =
-  'Changes take effect immediately; a running agent finishes its current step.'
-
 export const agentAccessConsequence = (list: AgentAccessList): string => {
   if (list.mode === 'observed') {
-    return 'Agents that are not listed here cannot see or call this app at all. '
-      + 'Removing access takes effect immediately; a running agent finishes its '
-      + 'current step.'
+    return appText('agentAccess.observedConsequence')
   }
   if (list.rows.some((row) => row.openCount > 0)) {
-    return 'An agent you do not allow can still call the capabilities that need '
-      + `no grant, and nothing else from this app. ${CHANGE_TIMING}`
+    return appText('agentAccess.openConsequence', { timing: appText('agentAccess.changeTiming') })
   }
-  return `An agent you do not allow cannot see or call this app at all. ${CHANGE_TIMING}`
+  return appText('agentAccess.deniedConsequence', { timing: appText('agentAccess.changeTiming') })
 }
 
 export type AgentAccessEmptyState = {

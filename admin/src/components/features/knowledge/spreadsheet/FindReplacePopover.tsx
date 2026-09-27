@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type RefObject } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { Model } from '@ironcalc/wasm'
 import type { SpreadsheetSelection } from '@nessie/schemas'
 import { Checkbox } from '../../../primitives/Checkbox'
@@ -61,6 +62,7 @@ export const FindReplacePopover = ({
   sheet,
   sheets,
 }: FindReplacePopoverProps) => {
+  const { t } = useTranslation('spreadsheet')
   const [query, setQuery] = useState('')
   const [debounced, setDebounced] = useState('')
   const [replacement, setReplacement] = useState('')
@@ -111,7 +113,7 @@ export const FindReplacePopover = ({
     <Popover
       anchorRef={anchorRef}
       className="w-96 overflow-auto rounded-lg border border-[color:var(--sep)] bg-[color:var(--panel)] p-3 shadow-lg"
-      label="Find and replace"
+      label={t('findReplace')}
       onClose={onClose}
       onKeyDown={(event) => {
         if (event.key === 'Enter') {
@@ -130,7 +132,7 @@ export const FindReplacePopover = ({
       <div className="grid min-w-0 gap-3" data-testid="spreadsheet-find-popover">
         <div className="flex items-center gap-2">
           <Input
-            aria-label="Find"
+            aria-label={t('find')}
             autoFocus
             // A flex item's `min-width` defaults to its intrinsic size, and an
             // `<input>`'s intrinsic size is the UA's `size=20` -- about 177px.
@@ -142,7 +144,7 @@ export const FindReplacePopover = ({
             className="flex-1"
             style={{ minWidth: 0 }}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Find"
+            placeholder={t('find')}
             size="compact"
             value={query}
           />
@@ -157,7 +159,7 @@ export const FindReplacePopover = ({
                 : `${cursor + 1} of ${list.length}${list.length >= MAX_MATCHES ? '+' : ''}`}
           </span>
           <button
-            aria-label="Previous match"
+            aria-label={t('previousMatch')}
             className="admin-button admin-button-secondary admin-button-compact"
             disabled={list.length === 0}
             onClick={() => step(-1)}
@@ -166,7 +168,7 @@ export const FindReplacePopover = ({
             ↑
           </button>
           <button
-            aria-label="Next match"
+            aria-label={t('nextMatch')}
             className="admin-button admin-button-secondary admin-button-compact"
             disabled={list.length === 0}
             onClick={() => step(1)}
@@ -177,35 +179,35 @@ export const FindReplacePopover = ({
         </div>
 
         {matches === undefined ? (
-          <Notice size="sm" tone="warning">That is not a valid regular expression yet.</Notice>
+          <Notice size="sm" tone="warning">{t('invalidRegex')}</Notice>
         ) : null}
 
         {canWrite ? (
           <Input
-            aria-label="Replace with"
+            aria-label={t('replaceWith')}
             onChange={(event) => setReplacement(event.target.value)}
-            placeholder="Replace with"
+            placeholder={t('replaceWith')}
             size="compact"
             value={replacement}
           />
         ) : null}
 
         <Select
-          aria-label="Search scope"
+          aria-label={t('searchScope')}
           onChange={(event) => setScope(event.target.value as FindOptions['scope'])}
           size="compact"
           value={scope}
         >
-          <option value="sheet">This sheet</option>
-          <option value="workbook">All sheets</option>
-          <option value="range" disabled={!selection}>Specific range</option>
+          <option value="sheet">{t('thisSheet')}</option>
+          <option value="workbook">{t('allSheets')}</option>
+          <option value="range" disabled={!selection}>{t('specificRange')}</option>
         </Select>
 
         <div className="grid gap-1">
-          <Checkbox checked={matchCase} label="Match case" onChange={setMatchCase} />
-          <Checkbox checked={wholeCell} label="Match entire cell contents" onChange={setWholeCell} />
-          <Checkbox checked={regex} label="Search using regular expressions" onChange={setRegex} />
-          <Checkbox checked={inFormulas} label="Also search within formulas" onChange={setInFormulas} />
+          <Checkbox checked={matchCase} label={t('matchCase')} onChange={setMatchCase} />
+          <Checkbox checked={wholeCell} label={t('matchEntireCell')} onChange={setWholeCell} />
+          <Checkbox checked={regex} label={t('searchRegex')} onChange={setRegex} />
+          <Checkbox checked={inFormulas} label={t('searchFormulas')} onChange={setInFormulas} />
         </div>
 
         {current ? (
@@ -216,14 +218,16 @@ export const FindReplacePopover = ({
 
         {replaceResult ? (
           <Notice size="sm" tone={replaceResult.refusals.length > 0 ? 'warning' : 'success'}>
-            Replaced {replaceResult.replaced}
             {replaceResult.refusals.length > 0
-              ? `; ${replaceResult.refusals.length} refused — `
-                + replaceResult.refusals
-                  .slice(0, 3)
-                  .map((refusal) => `${refusal.a1} (${refusal.reason})`)
-                  .join(', ')
-              : '.'}
+              ? t('replaceResultWithRefusals', {
+                  replaced: replaceResult.replaced,
+                  refused: replaceResult.refusals.length,
+                  details: replaceResult.refusals
+                    .slice(0, 3)
+                    .map((refusal) => `${refusal.a1} (${refusal.reason})`)
+                    .join(', '),
+                })
+              : t('replaceResultSuccess', { replaced: replaceResult.replaced })}
           </Notice>
         ) : null}
 
@@ -235,7 +239,7 @@ export const FindReplacePopover = ({
               onClick={() => onReplace({ ...options, all: false, replacement })}
               type="button"
             >
-              Replace
+              {t('replace')}
             </button>
             <button
               className="admin-button admin-button-primary admin-button-compact"
@@ -244,7 +248,7 @@ export const FindReplacePopover = ({
               onClick={() => onReplace({ ...options, all: true, replacement })}
               type="button"
             >
-              Replace all
+              {t('replaceAll')}
             </button>
           </div>
         ) : null}

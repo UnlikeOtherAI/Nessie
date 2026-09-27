@@ -1,0 +1,167 @@
+# Localization
+
+The admin uses one `i18next` instance, initialized in
+`admin/src/i18n/i18n.ts` and exposed through `LocalizationProvider`.
+For a UOA session, the account-level choice is UOA's ecosystem-wide
+`global.locale` setting. Nessie reads and writes it through the server using
+the verified UOA domain hash and the fresh access token produced during the
+serialized refresh. That token remains transient server memory. The refresh
+uses UOA's namespace contract: `GET /settings/me/global` reads
+`settings.locale`, and `PATCH /settings/me/global` writes
+`{ "settings": { "locale": "..." } }`; a successful write must echo the
+stored locale. The refresh
+response carries the locale to the client; a failed write still applies the
+renewed Nessie session and reports failure so the language picker can roll
+back. UOA sessions never persist `User.preferences.language`; any legacy local
+value is removed atomically when the signed-in account is read.
+
+For a deployment without UOA, the account-level choice remains
+`User.preferences.language`, validated by `UserPreferencesSchema` and saved
+through `PATCH /api/auth/me/preferences`. `nessie.language` in local storage
+is only a first-paint hint and is refreshed from the authenticated account
+preference. The root document's `lang` attribute follows the active language.
+The sign-in screen offers the same seven-language picker before sending a
+person to SSO. A pre-login choice is staged in the 30-day, SameSite=Lax
+`nessie.pending_locale` cookie on the app origin and takes precedence over
+the local-storage first-paint hint. With neither, the picker preselects the
+first supported language from the browser's ordered interface languages. If
+none match, it looks up the device's country through GeoJS and chooses a
+supported language where the country has a clear match. A failed or ambiguous
+lookup uses British English. The GeoJS request has a 1.5-second limit and
+occurs only when the browser offers no supported language. The device contacts
+GeoJS directly, so that service sees its IP; Nessie retains no lookup result.
+Automatic suggestions are not saved to the account. A person changing the
+selection explicitly stages the cookie.
+On UOA code exchange, Nessie writes the choice to UOA `global.locale` after
+verifying the login and before returning the session; the client clears the
+cookie after a successful write. If that
+write fails, the signed-in client retries and retains the cookie until UOA
+confirms it. A local login saves the staged choice through the preferences
+endpoint and clears the cookie after confirmation. The SSO provider's own
+pages are outside Nessie's localization surface. Nessie's sign-in completion
+and local bootstrap screens use the same selected language.
+Native wrappers receive the same selected code in the
+existing `nessie:account` WebView message as `language: '<language-code>'`
+(for example, `language: 'en-GB'`); the message continues to include the
+existing avatar, display name, presence and focus fields.
+The `nessie:locale` message publishes the choice before authentication so
+native chrome and recovery prompts use the sign-in screen's language too.
+Native update prompts wait until the stored or bridged locale is available.
+The platform push test request carries the selected app language, and its APNs
+notification title and body use the matching server-side copy.
+
+Supported language codes are `en-GB` (source and default), `en-US`, `cs`,
+`de`, `fr`, `it`, and `es`. The account menu lists each with a regional emoji
+flag and its native language name.
+
+## Server-generated push copy
+
+The worker localizes built-in push titles and body templates per recipient for
+no-IdP accounts, using the validated `User.preferences.language` value. Dynamic
+names, channel labels, task/page titles and message content remain unchanged.
+Unknown or absent local language values use `en-GB`.
+The worker push catalog is checked by its exhaustive `UiLanguage`/key types and
+by a test for nonempty copy and matching placeholders across all seven locales.
+
+UOA recipients use `global.locale` as the sole language authority. The
+background worker currently has no safe fresh-read path: UOA locale reads need
+an access token produced by the API's serialized session refresh, and rotating
+the stored upstream credential from a worker delivery would race that owner.
+Until the API exposes a safe recipient-locale read to queued deliveries, UOA
+push copy uses `en-GB`; it must not read or persist `User.preferences.language`
+for an SSO recipient. This is a delivery-path limitation, not a second locale
+preference.
+
+## Catalog contract
+
+Catalogs live at
+`admin/src/i18n/locales/<language>/<namespace>.json`. A namespace belongs to a
+feature, and its source catalog is British English in the `en-GB` directory.
+Every namespace must be registered in `admin/src/i18n/namespaces.ts` and every
+locale's catalog imported in `admin/src/i18n/catalogs.ts`.
+
+Catalogs are JSON objects whose leaf keys and value types match across all
+seven languages. Prefer short semantic keys, for example:
+
+```json
+{
+  "title": "Projects",
+  "created": "Created by {{name}}",
+  "item_one": "{{count}} item",
+  "item_other": "{{count}} items"
+}
+```
+
+Use `useTranslation('<namespace>')` in React components. Non-component code
+imports the shared `i18n` singleton and calls
+`i18n.t('key', { ns: '<namespace>', name })`. Interpolation uses i18next's
+`{{name}}` form; plurals use i18next's locale-aware suffixes such as `_one`,
+`_other`, `_few`, and `_many`, with the `count` option. Keep interpolation
+variables consistent across translations.
+Format dates and relative times with the active locale through `Intl`;
+`admin/src/i18n/formatters.ts` provides the shared short relative-time form.
+The shared `status-sentences.ts` keeps status codes and tones stable while its
+labels and remedies come from the `statusSentences` catalog at display time.
+Schedule descriptions use the trigger catalog; custom timing is detected from
+the expression, not by comparing translated copy.
+Conversation list timestamps use the same active locale for weekday and date
+labels; model-written conversation text and suggested questions remain data.
+Conversation records mark an absent stored title with `titleIsDefault`; the
+client translates that generated label while preserving every authored title,
+including one that happens to match the English default.
+
+All user-visible application text belongs in catalogs: navigation, forms,
+validation, empty/loading/error states, dialogs, notifications and accessible
+labels. Dynamic user content, code, user-authored documents, provider output,
+protocols, logs, and system/developer prompts are data or instructions rather
+than application UI and remain untranslated. Do not translate stable machine
+identifiers, API values, or user-authored content.
+The New message address book localizes the built-in agents' displayed names
+and roles from `agentKind` or `systemSlug`; custom agent names and roles stay
+as their authors wrote them.
+When a panel displays text drawn from model context, give the displayed text
+its own catalog copy and keep decisions tied to stable identifiers rather than
+translated labels.
+User-visible errors must map known structured error codes to catalog messages;
+unknown server or exception prose uses a localized generic fallback. Keep raw
+diagnostic detail in existing safe logs only, never as UI copy.
+Phone route-parent labels are resolved centrally by
+`PhoneNavigationProvider` through `navigation/route-back-labels.ts`; keep
+route descriptors' English labels as stable lookup values and add corresponding
+translations under `shell.navigation.parents`. Labels registered by a live
+overlay owner are already localized by that feature and must pass through
+unchanged.
+
+New namespaces should keep their files feature-owned and focused. Avoid one
+global catalog per language: independent page work can then add a namespace
+without creating conflicts in unrelated features. CI verifies matching key
+paths, nonempty values, and that each runtime locale map imports its own
+catalog. Czech may add its `_few` plural key beside `_one` and `_other`.
+Run `pnpm audit:translations` on demand for interpolation, copied English
+sentences, and missing Czech `_few` forms. These checks can flag intentional
+copy, so human review remains responsible for accuracy and wording that fits
+the control.
+`pnpm audit:raw-ui-strings` uses the TypeScript parser to find literal JSX
+text, conditional and interpolated JSX copy, and presentation attributes.
+Resolve each reported string by translating it or confirming that it is a
+technical example; `--check` exits nonzero while candidates remain. Strings
+constructed outside JSX and native wrappers need separate review.
+The root `pnpm lint` CI job runs that check and its parser tests alongside
+catalog completeness and native-wrapper key checks.
+Connected accounts and their provider permissions, project-tool links, model
+subscriptions, device pairing, and settings-owned model and paired-agent
+controls use the `settingsConnections` namespace. Google capability IDs remain
+stable keys under `googleCapability`; only their labels and descriptions are
+translated.
+The `common` namespace contains controls reused across features, such as
+dialogs, pickers, pagination and attachment previews.
+Choose idiomatic short labels for constrained controls, especially the 65px
+desktop rail. Check every supported language in a rendered browser at the
+control's real width; a complete catalog alone cannot prove the words fit.
+The English rail calls the Knowledge section “Docs”; its full section name
+remains “Knowledge” where there is room.
+The rail also uses `navigation.projectsRail` for a short visible project label;
+its link keeps the full `navigation.projects` name for accessibility and hover.
+The admin passes localized copy to the shared `@nessie/sign-in-surface`
+components, including their download links and illustrative showcase. The
+public website may continue to use the package's British English defaults.

@@ -1,4 +1,5 @@
 import { Dialog } from '../../shared/Dialog'
+import { useTranslation } from 'react-i18next'
 import { CheckAccess } from './CheckAccess'
 
 /**
@@ -14,14 +15,17 @@ export const CheckAccessDialog = ({
   agentId: string
   onClose: () => void
   open: boolean
-}) => (
+}) => {
+  const { t } = useTranslation('settingsConnections')
+  return (
   <Dialog
-    description="Pick an account and where the agent is asked from, and see each step it takes."
+    description={t('accountsPresentation.checkDescription')}
     onClose={onClose}
     open={open}
     size="lg"
-    title="Check access"
+    title={t('accountsPresentation.checkTitle')}
   >
     <div className="p-4">{open ? <CheckAccess agentId={agentId} /> : null}</div>
   </Dialog>
-)
+  )
+}

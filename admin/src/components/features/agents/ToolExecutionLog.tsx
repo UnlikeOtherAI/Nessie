@@ -1,4 +1,5 @@
 import type { ToolCallEntry } from '@nessie/schemas';
+import { useTranslation } from 'react-i18next';
 import { useAuthSession } from '../../../providers/AuthSessionProvider';
 import { toolCallOutcomeTone } from '../../shared/agent-presentation';
 import { useAttachmentViewer } from '../../shared/AttachmentViewer';
@@ -20,15 +21,16 @@ const compactPreview = (value: string, maxLength = 160): string => {
 };
 
 export const ToolExecutionLog = ({ entries }: ToolExecutionLogProps) => {
+  const { t } = useTranslation('agents');
   const { token } = useAuthSession();
   // A call's screenshots open full size in the shared viewer.
   const { attachmentViewer, openAttachment } = useAttachmentViewer(token);
 
   return (
     <section className="grid gap-3">
-      <SectionLabel>Tool execution log</SectionLabel>
+      <SectionLabel>{t('tools.executionLog')}</SectionLabel>
       {entries.length === 0 ? (
-        <EmptyState>No tool calls recorded for this agent yet.</EmptyState>
+        <EmptyState>{t('tools.noCalls')}</EmptyState>
       ) : (
         entries.map((entry, index) => (
           // An API from before the screenshots sends no id.
@@ -36,11 +38,11 @@ export const ToolExecutionLog = ({ entries }: ToolExecutionLogProps) => {
             <div className="flex items-center justify-between gap-3">
               <div className="font-mono text-sm text-[var(--thinking)]">{entry.toolName}</div>
               <Pill tone={toolCallOutcomeTone(entry.success)}>
-                {entry.success === undefined ? 'running' : entry.success ? 'success' : 'failed'}
+                {entry.success === undefined ? t('tools.running') : entry.success ? t('tools.success') : t('tools.failed')}
               </Pill>
             </div>
             <div className="mt-2 text-xs uppercase tracking-[0.16em] text-[color:var(--tx3)]">
-              {entry.durationMs ? `${entry.durationMs} ms` : 'active'}
+              {entry.durationMs ? `${entry.durationMs} ms` : t('tools.active')}
             </div>
             <div className="mt-3 text-sm leading-6 text-[color:var(--tx2)]">
               {compactPreview(entry.outputPreview ?? entry.inputSummary)}

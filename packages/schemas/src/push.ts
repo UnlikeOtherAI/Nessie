@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { UiLanguageSchema } from './identity.js'
 
 /**
  * Push-credentials platform surface — type contracts.
@@ -79,6 +80,7 @@ export type PushCredentialResult = z.infer<typeof PushCredentialResultSchema>
 /** Body for `POST /api/platform/push/test`. */
 export const PushTestRequestSchema = z.object({
   provider: PushProviderSchema,
+  locale: UiLanguageSchema.optional(),
 })
 export type PushTestRequest = z.infer<typeof PushTestRequestSchema>
 

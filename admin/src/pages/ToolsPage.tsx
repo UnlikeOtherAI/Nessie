@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import type { ToolRegistryEntryStatus, ToolRegistrySource } from '@nessie/schemas'
 import { OwnerGate } from '../components/shared/OwnerGate'
@@ -62,6 +63,7 @@ const STATUS_OPTIONS: Array<{ label: string; value: StatusFilter }> = [
  */
 export const ToolsPage = () => {
   const navigate = useNavigate()
+  const { t } = useTranslation('workflowTools')
   // Still the page's own flag: the registry read below stays disabled for a
   // non-owner, exactly as it is behind `OwnerGate`'s refusal.
   const isOwner = useIsOwner()
@@ -177,17 +179,15 @@ export const ToolsPage = () => {
           (docs/navigation/deep-links-and-headers.md §9). Only the body below
           is owner-gated. */}
       <ScreenHeader
-        eyebrow="Advanced"
+        eyebrow={t('page.advanced')}
         subtitle={
           <p className="max-w-3xl text-sm text-[color:var(--tx3)]">
-            Every tool an agent can be given: the ones Nessie ships, the ones your connected
-            apps bring, and the ones a paired session brings. Open one to read its schema,
-            review a connection’s new tools, or allow a tool that is off by default.
+            {t('page.subtitle')}
           </p>
         }
         tabs={
           <TabBar
-            ariaLabel="Filter by source"
+            ariaLabel={t('page.filterSource')}
             items={SOURCE_OPTIONS}
             onChange={(next) => {
               setSourceSegment(next)
@@ -196,7 +196,7 @@ export const ToolsPage = () => {
             value={sourceSegment}
           />
         }
-        title="Tool registry"
+        title={t('page.registryTitle')}
       />
 
       <div
@@ -208,17 +208,17 @@ export const ToolsPage = () => {
           <div className="grid gap-3">
             <ListToolbar
               search={{
-                label: 'Search tools',
+                label: t('page.search'),
                 onChange: (value) => {
                   setSearchQuery(value)
                   setRequestedPage(0)
                 },
-                placeholder: 'Search by name, id or description…',
+                placeholder: t('page.searchPlaceholder'),
                 value: searchQuery,
               }}
             >
               <Select
-                aria-label="Filter by status"
+                aria-label={t('page.filterStatus')}
                 onChange={(event) => {
                   setStatusFilter(event.target.value as StatusFilter)
                   setRequestedPage(0)
@@ -232,7 +232,7 @@ export const ToolsPage = () => {
               </Select>
               {tagOptions.length > 0 ? (
                 <Select
-                  aria-label="Filter by tag"
+                  aria-label={t('page.filterTag')}
                   onChange={(event) => {
                     setTag(event.target.value || undefined)
                     setRequestedPage(0)
@@ -240,7 +240,7 @@ export const ToolsPage = () => {
                   size="compact"
                   value={tag ?? ''}
                 >
-                  <option value="">All tags</option>
+                  <option value="">{t('page.allTags')}</option>
                   {tagOptions.map((value) => (
                     <option key={value} value={value}>{value}</option>
                   ))}
@@ -259,8 +259,8 @@ export const ToolsPage = () => {
             <ToolsTable
               emptyMessage={
                 allTools.length === 0
-                  ? 'No tools are registered in this deployment yet.'
-                  : 'No tools match the current filters.'
+                  ? t('page.emptyRegistry')
+                  : t('page.noMatches')
               }
               isLoading={toolsQuery.isPending}
               isReviewable={isReviewable}
@@ -281,8 +281,8 @@ export const ToolsPage = () => {
         className="px-6 py-3"
         label={
           filteredTools.length === 0
-            ? 'No tools'
-            : `${rangeStart}–${rangeEnd} of ${filteredTools.length}`
+            ? t('page.noTools')
+            : t('page.range', { start: rangeStart, end: rangeEnd, count: filteredTools.length })
         }
         onPageChange={setRequestedPage}
         onPageSizeChange={(next) => {

@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { useAuditSummary } from '../../../facades/audit/hooks'
 import { useProjects, useTeams } from '../../../facades/projects/hooks'
@@ -15,11 +16,11 @@ import {
 } from './audit-filters'
 import { auditActionLabel } from './audit-words'
 
-const OUTCOME_ITEMS: ReadonlyArray<{ label: string; value: AuditOutcomeFilter }> = [
-  { label: 'All', value: 'all' },
-  { label: 'Succeeded', value: 'success' },
-  { label: 'Refused', value: 'denied' },
-  { label: 'Failed', value: 'error' },
+const OUTCOME_ITEMS: ReadonlyArray<{ key: string; value: AuditOutcomeFilter }> = [
+  { key: 'all', value: 'all' },
+  { key: 'succeeded', value: 'success' },
+  { key: 'refused', value: 'denied' },
+  { key: 'failed', value: 'error' },
 ]
 
 // The Who choice lists the most active actors first. A trail can hold
@@ -55,6 +56,7 @@ export const AuditFilters = ({
   outcome,
   total,
 }: AuditFiltersProps) => {
+  const { t } = useTranslation('operations')
   const actions = useAuditSummary('action', enabled)
   const actors = useAuditSummary('actorId', enabled)
   const teams = useTeams()
@@ -82,8 +84,10 @@ export const AuditFilters = ({
   return (
     <div className="grid gap-3">
       <TabBar
-        ariaLabel="Outcome"
-        items={OUTCOME_ITEMS.filter((item) => AUDIT_OUTCOME_FILTERS.includes(item.value))}
+        ariaLabel={t('audit.outcomeLabel')}
+        items={OUTCOME_ITEMS.filter((item) => AUDIT_OUTCOME_FILTERS.includes(item.value)).map((item) => ({
+          label: t(`audit.${item.key}`), value: item.value,
+        }))}
         onChange={onOutcome}
         role="radiogroup"
         value={outcome}
@@ -92,46 +96,46 @@ export const AuditFilters = ({
         count={total === undefined ? undefined : `${total.toLocaleString('en-GB')} ${total === 1 ? 'entry' : 'entries'}`}
       >
         <Select
-          aria-label="Who"
+          aria-label={t('audit.who')}
           className="max-w-[14rem]"
           onChange={(event) => onChange('actor', event.target.value)}
           size="compact"
           value={filters.actor}
         >
-          <option value="">Anyone</option>
+          <option value="">{t('audit.anyone')}</option>
           {actorOptions.map((option) => (
             <option key={option.value} value={option.value}>{option.label}</option>
           ))}
         </Select>
         <Select
-          aria-label="What"
+          aria-label={t('audit.what')}
           className="max-w-[16rem]"
           onChange={(event) => onChange('action', event.target.value)}
           size="compact"
           value={filters.action}
         >
-          <option value="">Any action</option>
+          <option value="">{t('audit.anyAction')}</option>
           {actionOptions.map((option) => (
             <option key={option.value} value={option.value}>{option.label}</option>
           ))}
         </Select>
         <Select
-          aria-label="Where"
+          aria-label={t('audit.where')}
           className="max-w-[14rem]"
           onChange={(event) => onWhere(event.target.value)}
           size="compact"
           value={auditWhereValue(filters)}
         >
-          <option value="">Anywhere</option>
+          <option value="">{t('audit.anywhere')}</option>
           {(teams.data ?? []).length > 0 ? (
-            <optgroup label="Teams">
+            <optgroup label={t('audit.teams')}>
               {(teams.data ?? []).map((team) => (
                 <option key={team.id} value={`team:${team.id}`}>{team.name}</option>
               ))}
             </optgroup>
           ) : null}
           {(projects.data ?? []).length > 0 ? (
-            <optgroup label="Projects">
+            <optgroup label={t('audit.projects')}>
               {(projects.data ?? []).map((project) => (
                 <option key={project.id} value={`project:${project.id}`}>{project.name}</option>
               ))}
@@ -139,9 +143,9 @@ export const AuditFilters = ({
           ) : null}
         </Select>
         <label className="flex items-center gap-1.5 text-xs text-[color:var(--tx3)]">
-          From
+          {t('audit.from')}
           <Input
-            aria-label="From"
+            aria-label={t('audit.from')}
             max={filters.to || undefined}
             onChange={(event) => onChange('from', event.target.value)}
             size="compact"
@@ -150,9 +154,9 @@ export const AuditFilters = ({
           />
         </label>
         <label className="flex items-center gap-1.5 text-xs text-[color:var(--tx3)]">
-          To
+          {t('audit.to')}
           <Input
-            aria-label="To"
+            aria-label={t('audit.to')}
             min={filters.from || undefined}
             onChange={(event) => onChange('to', event.target.value)}
             size="compact"
@@ -162,7 +166,7 @@ export const AuditFilters = ({
         </label>
         {hasAuditFilters(filters) ? (
           <button className="text-sm text-[color:var(--lnk)] hover:underline" onClick={onClear} type="button">
-            Clear filters
+            {t('audit.clearFilters')}
           </button>
         ) : null}
       </ListToolbar>

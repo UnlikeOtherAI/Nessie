@@ -1,4 +1,5 @@
 import type { Dispatch, KeyboardEvent, MouseEvent, ReactNode, SetStateAction } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { AgentRecord, PersonalAssistantPresenceParticipant, ThreadMessageRecord } from '../../../lib/api-client'
 import type { AttachmentRecord } from '../../../lib/uploads'
 import { readWatchStatusSummary } from '../../../facades/channels/watch-status'
@@ -11,6 +12,7 @@ import { MessageAuthorAvatar } from './MessageAuthorAvatar'
 import type { ResolveReactorName } from './ReactionPills'
 import type { DisclosureDuration } from './RestrictedMessageCard'
 import { formatClock, getDisplayName } from './channel-feed'
+import { personalAssistantDisplayName } from './personal-assistant-presence'
 import { type ChannelAgentParticipant, type MessageUserIdentity } from './channel-participants'
 import type { ThreadParticipant } from './thread-panel/thread-replies'
 import { isAgentCardResponseMessage, isResearchRunRefMessage } from '@nessie/schemas'
@@ -81,17 +83,21 @@ export const ChannelMessageRow = ({
   resolveThreadParticipant, getPresence, activeActionMessageId,
   setActiveActionMessageId,
 }: ChannelMessageRowProps) => {
+  const { t } = useTranslation('channels')
   const watchStatus = readWatchStatusSummary(message.metadata)
   const lookupAgentIdentity = useAgentIdentityLookup()
   const authoringAgent = message.role === 'assistant'
     ? agentMap.get(message.agentId ?? '') ?? lookupAgentIdentity(message.agentId)
     : null
+  const assistantPresenceName = personalAssistantPresence
+    ? personalAssistantDisplayName(personalAssistantPresence, meUserId, t('child.personalAssistantName'))
+    : undefined
   const displayName = getDisplayName(
     message,
     meDisplayName,
     authoringAgent,
     assistantFallbackName,
-    personalAssistantPresence?.displayName,
+    assistantPresenceName,
   )
   const canManageOwnMessage = message.role === 'user' && message.userId === meUserId
     && (!channelAdminOnlyPosting || viewerCanConfigureAnnouncements === true)
@@ -112,7 +118,7 @@ export const ChannelMessageRow = ({
     ? {
         avatarAttachmentId: personalAssistantPresence.avatarAttachmentId,
         id: personalAssistantPresence.agentId,
-        name: personalAssistantPresence.displayName,
+        name: assistantPresenceName ?? personalAssistantPresence.displayName,
         role: 'Personal Assistant',
       }
     : authoringAgent ?? undefined
@@ -148,7 +154,7 @@ export const ChannelMessageRow = ({
     <article
       key={message.id}
       id={`msg-${message.id}`}
-      aria-label={`Message from ${displayName}`}
+      aria-label={t('messageFeed.messageFrom', { name: displayName })}
       className="admin-msg-row relative py-1"
       data-actions-open={activeActionMessageId === message.id}
       data-message-id={message.id}
@@ -195,13 +201,16 @@ export const ChannelMessageRow = ({
           {message.role === 'user' ? <StatusBadge presence={getPresence(message.userId)} /> : null}
           {message.role === 'assistant' && !isDedicatedAgentConversation ? (
             <span className="inline-flex items-center gap-1 rounded border border-[var(--accent)] bg-[var(--accent-soft)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--thinking)]">
-              {personalAssistantPresence ? 'PA' : 'agent'}
+              {personalAssistantPresence ? 'PA' : t('messageFeed.agentRole')}
             </span>
           ) : null}
           <span className="text-xs text-[color:var(--tx3)]">{formatClock(message.createdAt)}</span>
           {watchStatus ? (
-            <span className="text-xs text-[color:var(--tx3)]">{`checked ${watchStatus.runCount}× · last ${formatClock(watchStatus.lastRunAt)}`}</span>
-          ) : message.editedAt ? <span className="text-xs italic text-[color:var(--tx3)]">(edited)</span> : null}
+            <span className="text-xs text-[color:var(--tx3)]">{t('messageFeed.checkedLast', {
+              runs: watchStatus.runCount,
+              time: formatClock(watchStatus.lastRunAt),
+            })}</span>
+          ) : message.editedAt ? <span className="text-xs italic text-[color:var(--tx3)]">{t('messageFeed.edited')}</span> : null}
         </div>
         <ChannelMessageBody
           viewerCanConfigureAnnouncements={viewerCanConfigureAnnouncements}

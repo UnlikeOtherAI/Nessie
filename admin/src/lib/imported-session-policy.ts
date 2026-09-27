@@ -1,12 +1,13 @@
 import type { StoredTokenMode } from './storage'
+import i18n from '../i18n/i18n'
 
 export type SessionCredentialSnapshot = {
   mode: StoredTokenMode
   token: string | null
 }
 
-export const IMPORTED_SESSION_SCOPE_MESSAGE =
-  'Imported sessions cannot switch teams. Copy a session dump from the team you need.'
+export const importedSessionScopeMessage = (): string =>
+  i18n.t('teamRecovery.importedSessionCannotSwitch', { ns: 'auth' })
 
 export const createImportedSessionApplyTracker = () => {
   const counts = new Map<string, number>()

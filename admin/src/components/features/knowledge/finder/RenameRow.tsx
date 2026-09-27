@@ -1,6 +1,7 @@
 import type { LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { KnowledgeGlyph } from '../knowledge-icons'
+import { useTranslation } from 'react-i18next'
 import { Input } from '../../../shared/FormControls'
 
 /**
@@ -43,6 +44,7 @@ export const RenameRow = ({
   pending = false,
   title,
 }: FinderRowRename & { icon?: LucideIcon; iconTone?: string; title: string }) => {
+  const { t } = useTranslation('knowledgeFinder')
   const [name, setName] = useState(title)
   const doneRef = useRef(false)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -80,7 +82,7 @@ export const RenameRow = ({
           </span>
         ) : null}
         <Input
-          aria-label="Name"
+          aria-label={t('name')}
           className="min-w-0 flex-1"
           disabled={pending}
           onBlur={submit}

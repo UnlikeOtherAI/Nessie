@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router-dom'
 
 import { PairedAgentDetail } from '../../components/features/paired-agents/PairedAgentDetail'
@@ -26,6 +27,7 @@ type PairedAgentDetailPageProps = {
 }
 
 const PairedAgentDetailBody = ({ scope }: PairedAgentDetailPageProps) => {
+  const { t } = useTranslation('settings')
   const navigate = useNavigate()
   const { credentialId } = useParams<{ credentialId?: string }>()
   const organization = scope === 'organization'
@@ -36,7 +38,7 @@ const PairedAgentDetailBody = ({ scope }: PairedAgentDetailPageProps) => {
   const [actionError, setActionError] = useState<string | null>(null)
 
   const listPath = organization ? '/admin/security?tab=programs' : '/settings/security'
-  const eyebrow = organization ? 'Programs signed in as people' : 'Programs signed in as you'
+  const eyebrow = organization ? t('pairedAgents.orgListTitle') : t('pairedAgents.userListTitle')
   const backToList = () => void navigate(listPath)
 
   const rows = credentialsQuery.data?.credentials ?? []
@@ -47,17 +49,17 @@ const PairedAgentDetailBody = ({ scope }: PairedAgentDetailPageProps) => {
     // states of this screen, and a phone with no header has no Back at all.
     return (
       <SettingsPanel
-        backLabel="Back to Security"
+        backLabel={t('security.title')}
         eyebrow={eyebrow}
         onBack={backToList}
-        title="Program"
+        title={t('pairedAgents.program')}
       >
         <QueryState
           className="py-12"
-          emptyLabel="This credential could not be found. It may already have been removed."
-          errorLabel="Could not load programs."
+          emptyLabel={t('pairedAgents.notFound')}
+          errorLabel={t('pairedAgents.loadFailed')}
           isEmpty
-          loadingLabel="Loading program…"
+          loadingLabel={t('pairedAgents.loading')}
           query={credentialsQuery}
         >
           {() => null}
@@ -70,16 +72,11 @@ const PairedAgentDetailBody = ({ scope }: PairedAgentDetailPageProps) => {
   const actions: PageHeaderAction[] = lifecycle === 'active'
     ? [{
       id: 'revoke-credential',
-      label: revoke.isPending ? 'Revoking…' : 'Revoke',
+      label: revoke.isPending ? t('pairedAgents.revoking') : t('pairedAgents.revoke'),
       onSelect: () => {
         setActionError(null)
         revoke.mutate(credential.id, {
-          onError: (error) =>
-            setActionError(
-              error instanceof Error
-                ? error.message
-                : 'That credential could not be revoked. It is still live.',
-            ),
+          onError: () => setActionError(t('pairedAgents.revokeFailed')),
         })
       },
       primary: true,
@@ -90,18 +87,18 @@ const PairedAgentDetailBody = ({ scope }: PairedAgentDetailPageProps) => {
   return (
     <SettingsPanel
       actions={actions}
-      backLabel="Back to Security"
+      backLabel={t('security.title')}
       eyebrow={eyebrow}
       onBack={backToList}
       subtitle={
         <div className="flex flex-wrap items-center gap-2">
           <Pill height="control" tone={credentialTone(lifecycle)} uppercase={false}>
-            {lifecycle}
+            {t(`pairedAgents.lifecycle.${lifecycle}`)}
           </Pill>
           <p className="text-sm text-[color:var(--tx3)]">
             {'user' in credential && credential.user
-              ? `Works as ${credential.user.displayName}`
-              : 'Works as you'}
+              ? t('pairedAgents.worksAs', { name: credential.user.displayName })
+              : t('pairedAgents.worksAsYou')}
           </p>
         </div>
       }

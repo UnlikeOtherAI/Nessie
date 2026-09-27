@@ -1,6 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
-import type { BudgetAlertDispatchJobPayload } from '@nessie/schemas'
+import type { BudgetAlertDispatchJobPayload, UiLanguage } from '@nessie/schemas'
 import type { PushPayload, WebPushCredentials } from '@nessie/push'
+import { budgetPeriodLabel, budgetScopeLabel, formatBudgetSpend, formatPushCopy } from './push-notification-copy.js'
 import { shouldSuppressPushForPreferences } from './push-preferences.js'
 import { defaultPushRetryDelayMs } from './push-retry.js'
 import {
@@ -68,16 +69,33 @@ const resolveRecipientUserIds = async (
   return orgMembers.map((member) => member.userId)
 }
 
-const buildBudgetAlertPayload = (payload: BudgetAlertDispatchJobPayload): PushPayload => {
-  const title =
-    payload.kind === 'blocked'
-      ? `Budget reached — ${payload.scopeLabel} runs blocked`
-      : `Budget alert — ${payload.scopeLabel}${
-          payload.percentUsed === null ? '' : ` at ${payload.percentUsed}%`
-        }`
+const buildBudgetAlertPayload = (payload: BudgetAlertDispatchJobPayload, locale: UiLanguage = 'en-GB'): PushPayload => {
+  const scope = budgetScopeLabel(locale, payload.scopeType, payload.scopeName ?? '')
+  const title = payload.kind === 'blocked'
+    ? formatPushCopy(locale, 'budgetBlockedTitle', { scope })
+    : formatPushCopy(locale, payload.percentUsed === null ? 'budgetThresholdTitle' : 'budgetThresholdWithPercentTitle', {
+      scope,
+      percent: payload.percentUsed === null ? '' : new Intl.NumberFormat(locale).format(payload.percentUsed),
+    })
+  const hasStats = payload.scopeName !== undefined
+    && payload.spentTokens !== undefined
+    && payload.costLimitUsd !== undefined
+  const body = hasStats
+    ? formatPushCopy(locale, 'budgetThresholdBody', {
+      scope,
+      percent: payload.percentUsed === null ? '' : `${new Intl.NumberFormat(locale).format(payload.percentUsed)}% — `,
+      spend: `${payload.costLimitUsd !== null ? formatPushCopy(locale, 'budgetEstimatePrefix') : ''}${formatBudgetSpend(locale, {
+        costLimitUsd: payload.costLimitUsd ?? null,
+        spentUsd: payload.spentUsd ?? null,
+        spentTokens: payload.spentTokens ?? 0,
+        tokenLimit: payload.tokenLimit ?? null,
+      })}`,
+      period: budgetPeriodLabel(locale, payload.period),
+    })
+    : formatPushCopy(locale, 'budgetLegacyBody')
   return {
     title,
-    body: payload.reason,
+    body,
     data: {
       kind: payload.kind,
       scopeType: payload.scopeType,
@@ -167,6 +185,7 @@ export const handleBudgetAlertDispatch = async (
     ...(deps.senders ? { senders: deps.senders } : {}),
     retryDelayMs,
     payload: buildBudgetAlertPayload(payload),
+    payloadForLocale: (locale) => buildBudgetAlertPayload(payload, locale),
     recipientIds,
     organizationId: payload.organizationId,
     deepLinkUrl: '/admin/usage',

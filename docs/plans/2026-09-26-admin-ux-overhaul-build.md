@@ -196,7 +196,7 @@ component moves to the new route with its label changed as noted.
 | `/policy` | `/admin/advanced/access-rules` | `PolicyPage`, titled Access rules |
 | `/ops` | `/admin/advanced/health` | `OpsHealthPage`, titled System health |
 | `/settings/push` | `/admin/advanced/push` | `PushCredentialsPage`, titled Mobile push setup |
-| avatar menu › Debug | `/admin/advanced/debug` | The session-debug dialog's content as a page |
+| avatar menu › Debug | `/admin/advanced/debug` and avatar menu › Debug | The session-debug dialog opens from the avatar menu; its content is also an Advanced page |
 | `/workflows`, `/workflows/tools`, `/chats`, `/work`, `/settings/tools`, `/settings/agents` | removed | |
 
 Unchanged: `/channels/*`, `/projects/*` (the project section labelled Executors
@@ -314,7 +314,8 @@ components:
   General and Overrides);
   the call-provider select from `CallProviderSettingsPanel` for this team on
   General; the team's People is a link to `/admin/people?scope=team:<id>`.
-- `/admin/advanced/debug`: a page rendering the session-debug dialog's content.
+- `/admin/advanced/debug`: a page rendering the session-debug dialog's content;
+  the avatar menu also opens the dialog for the caller's own session.
 - Delete: `UserSettingsPage`, `UserAgentsPage`, `TeamSettingsPage`,
   `TeamMembersPage`, `TeamModelsPage`, `TeamSecretsPage`,
   `OrganizationSettingsPage` (replaced), `OrganizationAgentsPage`,

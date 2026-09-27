@@ -1,9 +1,11 @@
 import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { Sheet } from '../../overlays/Sheet'
 import type { AgentRecord } from '../../../lib/api-client'
 import { useAgentEditViewer, useCanEditAgent } from './agent-edit-authority'
 import { AgentIdentityBlock } from './AgentIdentityBlock'
 import { agentOwnershipLabel } from './AgentOwnershipState'
+import { agentDisplayName } from './agent-display-name'
 
 type AgentDetailDrawerProps = {
   agent: AgentRecord | null
@@ -20,12 +22,14 @@ type AgentDetailDrawerProps = {
  */
 export const AgentDetailDrawer = ({ agent, onClose }: AgentDetailDrawerProps) => {
   const navigate = useNavigate()
+  const { t } = useTranslation('agents')
   const canEdit = useCanEditAgent(agent)
   const viewer = useAgentEditViewer()
 
   if (!agent) {
     return null
   }
+  const displayName = agentDisplayName(agent, t)
 
   const openPage = () => {
     onClose()
@@ -33,7 +37,7 @@ export const AgentDetailDrawer = ({ agent, onClose }: AgentDetailDrawerProps) =>
   }
 
   return (
-    <Sheet onClose={onClose} open side="right" size="lg" title={`${agent.name} details`}>
+    <Sheet onClose={onClose} open side="right" size="lg" title={t('drawer.title', { name: displayName })}>
       <div
         className={[
           'flex h-full w-full min-h-0 flex-col overflow-hidden',
@@ -51,16 +55,16 @@ export const AgentDetailDrawer = ({ agent, onClose }: AgentDetailDrawerProps) =>
             <AgentIdentityBlock agent={agent} canEditAvatar={canEdit} />
           </div>
           <button className="admin-button admin-button-secondary" onClick={onClose} type="button">
-            Close
+            {t('drawer.close')}
           </button>
         </header>
         <div className="grid gap-4 px-6 py-5">
           <p className="text-sm text-[color:var(--tx2)]">
-            {agent.systemManaged ? 'Provided by Nessie.' : `${agentOwnershipLabel(agent, viewer)}.`}
+            {agent.systemManaged ? t('ownership.providedByNessie') : agentOwnershipLabel(agent, viewer)}
           </p>
           <div>
             <button className="admin-button admin-button-primary" onClick={openPage} type="button">
-              Open agent page
+              {t('drawer.openPage')}
             </button>
           </div>
         </div>

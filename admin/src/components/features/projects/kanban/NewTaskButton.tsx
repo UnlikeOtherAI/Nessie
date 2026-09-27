@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { TaskDialog } from './TaskDialog'
 
 type NewTaskButtonProps = {
@@ -11,11 +12,12 @@ type NewTaskButtonProps = {
 // The "new task" affordance opens the very same dialog used to edit a task, so
 // creating and editing share one form.
 export const NewTaskButton = ({ projectId, iterationId }: NewTaskButtonProps) => {
+  const { t } = useTranslation('projects')
   const [open, setOpen] = useState(false)
   return (
     <div className="self-start">
       <button className="admin-button admin-button-primary" onClick={() => setOpen(true)} type="button">
-        + New task
+        + {t('taskDialog.newTask')}
       </button>
       <TaskDialog
         iterationId={iterationId}

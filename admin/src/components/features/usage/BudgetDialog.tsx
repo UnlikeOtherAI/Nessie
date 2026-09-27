@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useAgentModelOptions } from '../../../facades/agents/hooks'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useProjects, useTeams } from '../../../facades/projects/hooks'
@@ -17,8 +18,6 @@ import { Input, Select } from '../../shared/FormControls'
 import { FormField } from '../../shared/FormField'
 import {
   BUDGET_MODE_OPTIONS,
-  BUDGET_PERIOD_LABEL,
-  BUDGET_SCOPE_LABEL,
   budgetScopeTitle,
 } from './budget-presentation'
 import { BYTES_PER_GB } from './usage-format'
@@ -32,12 +31,6 @@ type BudgetDialogProps = {
   /** Bumped per opening, so each opening starts from the budget it was opened for. */
   serial: number
 }
-
-const SCOPE_CHOICES = [
-  { label: 'Organisation', value: 'organization' },
-  { label: 'A team', value: 'team' },
-  { label: 'A project', value: 'project' },
-] as const
 
 const CAPPED_MODES: readonly BudgetMode[] = ['warn', 'enforce', 'degrade']
 
@@ -56,6 +49,7 @@ const BudgetForm = ({
   onClose,
   organizationId,
 }: Omit<BudgetDialogProps, 'open' | 'serial'>) => {
+  const { t } = useTranslation('opsBudget')
   const save = useSaveBudget()
   const { data: projects = [] } = useProjects()
   const { data: teams = [] } = useTeams()
@@ -100,23 +94,23 @@ const BudgetForm = ({
 
   const submit = () => {
     if (scopeType !== 'organization' && !scopeId) {
-      setError(`Choose the ${scopeType === 'team' ? 'team' : 'project'} this budget is for.`)
+      setError(t('chooseScope'))
       return
     }
     const cost = capped ? parseCap(costCap, false) : null
     const tokens = capped ? parseCap(tokenCap, true) : null
     const storageGb = parseCap(storageCapGb, false)
     if (cost === 'invalid' || tokens === 'invalid' || storageGb === 'invalid') {
-      setError('Caps are numbers of zero or more. Leave one empty for no cap.')
+      setError(t('invalidCap'))
       return
     }
     const warn = Math.round(Number(warnAt))
     if (capped && (!Number.isFinite(warn) || warn < 1 || warn > 100)) {
-      setError('Warn the owners at a percentage from 1 to 100.')
+      setError(t('invalidThreshold'))
       return
     }
     if (mode === 'degrade' && !cheaperModel) {
-      setError('Choose the cheaper model work switches to.')
+      setError(t('fallbackModelRequired'))
       return
     }
     const [degradeProvider, degradeModel] = mode === 'degrade' ? cheaperModel.split('\u0000') : [null, null]
@@ -140,6 +134,11 @@ const BudgetForm = ({
   }
 
   const scopeEntities = scopeType === 'team' ? teams : projects
+  const scopeChoices = [
+    { label: t('organization'), value: 'organization' },
+    { label: t('team'), value: 'team' },
+    { label: t('project'), value: 'project' },
+  ] as const
 
   return (
     <form
@@ -151,23 +150,23 @@ const BudgetForm = ({
     >
       {budget ? (
         <p className="text-sm text-[color:var(--tx2)]">
-          For {BUDGET_SCOPE_LABEL[budget.scopeType].toLowerCase()} <strong>{budgetScopeTitle(budget)}</strong>.
+          {t('form.forScope', { scope: t(budget.scopeType === 'organization' ? 'organization' : budget.scopeType).toLowerCase() })} <strong>{budgetScopeTitle(budget)}</strong>.
         </p>
       ) : (
         <>
           <ChoiceGroup
-            label="Applies to"
+            label={t('scope')}
             onChange={(next) => {
               setScopeType(next)
               setScopeId('')
             }}
-            options={[...SCOPE_CHOICES]}
+            options={[...scopeChoices]}
             value={scopeType}
           />
           {scopeType !== 'organization' ? (
-            <FormField label={scopeType === 'team' ? 'Team' : 'Project'} required>
+            <FormField label={t(scopeType)} required>
               <Select onChange={(event) => setScopeId(event.target.value)} value={scopeId}>
-                <option value="">Choose…</option>
+                <option value="">{t('select')}</option>
                 {scopeEntities.map((entity) => (
                   <option key={entity.id} value={entity.id}>{entity.name}</option>
                 ))}
@@ -178,7 +177,7 @@ const BudgetForm = ({
       )}
 
       <ChoiceGroup
-        label="What it does"
+        label={t('mode')}
         onChange={setMode}
         options={BUDGET_MODE_OPTIONS}
         value={mode}
@@ -188,46 +187,46 @@ const BudgetForm = ({
       {capped ? (
         <>
           <div className="grid items-start gap-3 sm:grid-cols-2">
-            <FormField label="Period">
+            <FormField label={t('period')}>
               <Select onChange={(event) => setPeriod(event.target.value as BudgetPeriod)} value={period}>
                 {(['weekly', 'monthly', 'yearly'] as const).map((value) => (
-                  <option key={value} value={value}>{BUDGET_PERIOD_LABEL[value]}</option>
+                  <option key={value} value={value}>{t(value)}</option>
                 ))}
               </Select>
             </FormField>
-            <FormField help="When spending reaches this share of a cap." label="Warn the owners at (%)">
+            <FormField help={t('form.warnAtHelp')} label={t('warnAt')}>
               <Input inputMode="numeric" onChange={(event) => setWarnAt(event.target.value)} value={warnAt} />
             </FormField>
-            <FormField help="In US dollars, at the prices on Model pricing." label="Estimated cost cap">
-              <Input inputMode="decimal" onChange={(event) => setCostCap(event.target.value)} placeholder="No cap" value={costCap} />
+            <FormField help={t('form.costCapHelp')} label={t('costCap')}>
+              <Input inputMode="decimal" onChange={(event) => setCostCap(event.target.value)} placeholder={t('noCap')} value={costCap} />
             </FormField>
-            <FormField label="Token cap">
-              <Input inputMode="numeric" onChange={(event) => setTokenCap(event.target.value)} placeholder="No cap" value={tokenCap} />
+            <FormField label={t('tokenCap')}>
+              <Input inputMode="numeric" onChange={(event) => setTokenCap(event.target.value)} placeholder={t('noCap')} value={tokenCap} />
             </FormField>
           </div>
           {mode === 'enforce' ? (
             <div className="flex items-start justify-between gap-4">
               <div>
-                <div className="text-sm font-semibold text-[color:var(--tx)]">Also stop people’s own requests</div>
+                <div className="text-sm font-semibold text-[color:var(--tx)]">{t('form.blockPeople')}</div>
                 <div className="text-sm text-[color:var(--tx3)]">
-                  Off, a person asking an agent directly is still answered over the cap.
+                  {t('form.blockPeopleHelp')}
                 </div>
               </div>
-              <Switch checked={stopPeople} label="Also stop people’s own requests" onChange={setStopPeople} />
+              <Switch checked={stopPeople} label={t('form.blockPeople')} onChange={setStopPeople} />
             </div>
           ) : null}
           {mode === 'degrade' ? (
             <FormField
               help={models.isError
-                ? 'The model service’s models could not be loaded, so none can be chosen right now.'
+                ? t('form.modelsUnavailable')
                 : !models.isLoading && cheaperOptions.length === 0
-                  ? 'The model service lists no models for your organisation yet.'
+                  ? t('form.noModels')
                   : undefined}
-              label="Cheaper model"
+              label={t('fallbackModel')}
               required
             >
               <Select onChange={(event) => setCheaperModel(event.target.value)} value={cheaperModel}>
-                <option value="">Choose…</option>
+                <option value="">{t('select')}</option>
                 {cheaperOptions.map((option) => (
                   <option key={option.key} value={option.key}>{option.label}</option>
                 ))}
@@ -238,21 +237,21 @@ const BudgetForm = ({
       ) : null}
 
       <FormField
-        help="Uploads stop once this stores more than this, whatever the budget does. Leave empty for no cap."
-        label="Storage cap (GB)"
+        help={t('storageCapHelp')}
+        label={t('storageCap')}
       >
-        <Input inputMode="decimal" onChange={(event) => setStorageCapGb(event.target.value)} placeholder="No cap" value={storageCapGb} />
+        <Input inputMode="decimal" onChange={(event) => setStorageCapGb(event.target.value)} placeholder={t('noCap')} value={storageCapGb} />
       </FormField>
 
       <FormError>
-        {error ?? (save.isError ? formErrorMessage(save.error, 'The budget could not be saved.') : null)}
+        {error ?? (save.isError ? formErrorMessage(save.error, t('saveFailed')) : null)}
       </FormError>
       <FormActions>
         <button className="admin-button admin-button-secondary" onClick={onClose} type="button">
-          Cancel
+          {t('form.cancel')}
         </button>
         <button className="admin-button admin-button-primary" disabled={save.isPending} type="submit">
-          {save.isPending ? 'Saving…' : 'Save budget'}
+          {save.isPending ? t('pricing.saving') : t('saveBudget')}
         </button>
       </FormActions>
     </form>
@@ -260,8 +259,11 @@ const BudgetForm = ({
 }
 
 /** New budget, and a budget's Edit, on Usage and limits. */
-export const BudgetDialog = ({ budget, onClose, open, organizationId, serial }: BudgetDialogProps) => (
-  <Dialog onClose={onClose} open={open} size="lg" title={budget ? 'Edit budget' : 'New budget'}>
-    <BudgetForm budget={budget} key={serial} onClose={onClose} organizationId={organizationId} />
-  </Dialog>
-)
+export const BudgetDialog = ({ budget, onClose, open, organizationId, serial }: BudgetDialogProps) => {
+  const { t } = useTranslation('opsBudget')
+  return (
+    <Dialog onClose={onClose} open={open} size="lg" title={budget ? t('form.editTitle') : t('form.newTitle')}>
+      <BudgetForm budget={budget} key={serial} onClose={onClose} organizationId={organizationId} />
+    </Dialog>
+  )
+}

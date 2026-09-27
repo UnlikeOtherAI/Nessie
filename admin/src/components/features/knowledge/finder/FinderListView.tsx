@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react'
 import { KNOWLEDGE_ICONS, KnowledgeGlyph } from '../knowledge-icons'
+import { useTranslation } from 'react-i18next'
 import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
 import { formatBytes } from '../../../../lib/upload-xhr'
 import { EmptyState } from '../../../shared/EmptyState'
 import { RowList } from '../../../shared/RowList'
-import { familyLabel } from '../../../shared/file-icons'
 import { knowledgeIconForFamily } from '../knowledge-icons'
 import { useFolderDocumentReviews } from '../../../../facades/knowledge/document-trigger-hooks'
 import { finderRowBadges } from './DocumentReviewBadge'
@@ -24,8 +24,9 @@ import {
 import { useFinderKeyboard } from './useFinderKeyboard'
 import {
   composeFinderSort,
+  finderFamilyLabel,
   familyForRow,
-  FINDER_SORT_LABELS,
+  finderSortLabel,
   finderSortDirection,
   finderSortKey,
   formatFinderDate,
@@ -33,6 +34,7 @@ import {
   type FinderSort,
   type FinderSortKey,
 } from './finder-sort'
+import { finderText } from './finder-text'
 
 /**
  * List view (browser-ui.md §4): one folder at a time, full width, with the
@@ -83,9 +85,11 @@ const Breadcrumb = ({
 }: {
   crumbs: FinderBreadcrumbCrumb[]
   onBrowseTo: (pageId: string | null) => void
-}) => (
+}) => {
+  const { t } = useTranslation('knowledgeFinder')
+  return (
   <nav
-    aria-label="Current folder"
+    aria-label={t('currentFolder')}
     className="flex min-w-0 flex-wrap items-center gap-1 px-[var(--page-gutter)] py-2 text-sm"
   >
     {crumbs.map((crumb, index) => (
@@ -103,7 +107,8 @@ const Breadcrumb = ({
       </span>
     ))}
   </nav>
-)
+  )
+}
 
 export const FinderListView = ({
   backgroundProps,
@@ -125,6 +130,7 @@ export const FinderListView = ({
   selectedIds,
   sort,
 }: FinderListViewProps) => {
+  const { t } = useTranslation('knowledgeFinder')
   const gridRef = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(KIND_MIN)
   // One read for the folder on screen, never one per row.
@@ -184,7 +190,7 @@ export const FinderListView = ({
       }
       type="button"
     >
-      <span className="truncate">{FINDER_SORT_LABELS[key]}</span>
+      <span className="truncate">{finderSortLabel(key)}</span>
       {activeKey === key ? (
         <span aria-hidden="true" className="text-[10px]">{direction === 'asc' ? '▲' : '▼'}</span>
       ) : null}
@@ -225,21 +231,21 @@ export const FinderListView = ({
           // Flush: the columns view's list insets itself so a selected pill
           // stands off the column edge, but here every row has to line up with
           // the sortable header above it, to the pixel.
-          <RowList className="finder-rows-flush" label="Items" role="listbox" variant="finder">
+          <RowList className="finder-rows-flush" label={t('items')} role="listbox" variant="finder">
             {rows.map((page) => {
               const family = familyForRow(page)
               const folder = page.kind === 'folder'
               return (
                 <FinderRow
                   {...(rowProps ? rowProps(page) : {})}
-                  ariaLabel={folder ? `Open folder ${page.title}` : undefined}
+                  ariaLabel={folder ? finderText('openFolder', 'Open folder {{title}}', { title: page.title }) : undefined}
                   chevron={folder}
                   columnActive={columnActive}
                   icon={knowledgeIconForFamily(family)}
                   iconTone="--tx3"
                   id={page.id}
                   indexing={page.indexing}
-                  indexingFamilyLabel={familyLabel[family]}
+                  indexingFamilyLabel={finderFamilyLabel(family)}
                   key={page.id}
                   kind={page.kind}
                   gridCells={(
@@ -336,6 +342,7 @@ export const FinderListHost = ({
   selection,
   sort,
 }: FinderListHostProps) => {
+  const { t } = useTranslation('knowledgeFinder')
   const order = rows.map((page) => page.id)
   const selectedIds = selection.columnKey === level.key ? selection.ids : []
   const onRowKeyDown = useFinderKeyboard({
@@ -372,7 +379,7 @@ export const FinderListHost = ({
           { id: null, title: rootLabel },
           ...pathPages.map((page) => ({ id: page.id, title: page.title })),
         ]}
-        emptyLabel="This folder is empty."
+        emptyLabel={t('emptyList')}
         onBrowseTo={onBrowseTo}
         onCancelFolder={onCancelFolder}
         onOpen={onOpen}

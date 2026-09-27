@@ -16,9 +16,7 @@ const STORAGE_KEY = 'nessie.fontScale'
 export type FontScale = 'small' | 'medium' | 'large'
 
 type FontScaleOption = {
-  description: string
   id: FontScale
-  label: string
 }
 
 type FontScaleContextValue = {
@@ -28,9 +26,9 @@ type FontScaleContextValue = {
 }
 
 const SCALES = [
-  { id: 'small', label: 'Small', description: 'Compact text — fit more on screen.' },
-  { id: 'medium', label: 'Medium', description: 'The balanced default size.' },
-  { id: 'large', label: 'Large', description: 'Larger text for easier reading.' },
+  { id: 'small' },
+  { id: 'medium' },
+  { id: 'large' },
 ] as const satisfies readonly FontScaleOption[]
 
 // Root html font-size per scale. All type is rem-based (Tailwind text-* and

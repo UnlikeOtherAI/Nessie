@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import i18n from '../../../../i18n/i18n'
 import { useAgentModelOptions, useCreateAgent, useUpdateAgent } from '../../../../facades/agents/hooks'
 import { useIsOwner } from '../../../../facades/auth/hooks'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
@@ -147,12 +148,12 @@ export const useAgentConfigForm = ({
   )
   const localSelection = selectedModel?.source === 'local'
   const blocker = localSelection && !localBindingId
-    ? 'Approve this local model before saving.'
+    ? i18n.t('errors.approveLocalModel', { ns: 'agentPage' })
     : saveBlockedReason({
       action: isEdit ? 'save' : 'create',
       hasModel: Boolean(selectedModel),
       hasName: Boolean(state.name.trim()),
-    })
+    }, (key) => i18n.t(key, { ns: 'agents' }))
   const isDirty = isEdit ? differs(state, initialState ?? {}) : true
   const canSave = blocker === null && !isSaving && isDirty
   const modelOptionsError = modelOptionsQuery.isError ? modelCatalogErrorWords(modelOptionsQuery.error) : undefined
@@ -214,7 +215,7 @@ export const useAgentConfigForm = ({
       clearDraft()
       return created
     } catch (error) {
-      setSaveError(formErrorMessage(error, isEdit ? 'The changes could not be saved.' : 'The agent could not be created.'))
+      setSaveError(formErrorMessage(error, i18n.t(isEdit ? 'errors.saveFailed' : 'errors.createFailed', { ns: 'agentPage' })))
       return null
     }
   }

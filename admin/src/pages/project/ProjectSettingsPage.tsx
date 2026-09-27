@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { TabBar } from '../../components/primitives/TabBar'
 import { FormError, FormSuccess } from '../../components/shared/FormActions'
 import { PageBody } from '../../components/shared/PageBody'
@@ -8,7 +9,6 @@ import { useProjects } from '../../facades/projects/hooks'
 import { useConsumedIntents } from '../../navigation/intent'
 import {
   PROJECT_SETTINGS_SECTIONS,
-  type ProjectSettingsSectionId,
 } from '../../navigation/project-sections'
 import { useTabParam } from '../../navigation/useTabParam'
 import { FieldsSettingsSection } from './settings/FieldsSettingsSection'
@@ -17,15 +17,6 @@ import { ProjectComputersSection } from './settings/ProjectComputersSection'
 import { ProjectGeneralSection } from './settings/ProjectGeneralSection'
 import { ProjectPeopleSection } from './settings/ProjectPeopleSection'
 import { SourcesSettingsSection } from './settings/SourcesSettingsSection'
-
-const SECTION_LABELS: Record<ProjectSettingsSectionId, string> = {
-  boards: 'Boards',
-  computers: 'Computers',
-  fields: 'Fields',
-  general: 'General',
-  people: 'People',
-  sources: 'Connected tools',
-}
 
 /** Declared on the project surface row in `navigation/surfaces.ts`. */
 const PROJECT_SETTINGS_INTENTS = ['connect'] as const
@@ -49,6 +40,7 @@ type ProjectSettingsPageProps = {
  * Board → Settings → Labels.
  */
 export const ProjectSettingsPage = ({ projectId }: ProjectSettingsPageProps) => {
+  const { t } = useTranslation('projects')
   // `source` belongs to Connected tools: switching away drops it in the same
   // replace, so a later visit opens on the first tool rather than a stale one.
   const [section, selectSection] = useTabParam('section', PROJECT_SETTINGS_SECTIONS, 'general', {
@@ -77,9 +69,9 @@ export const ProjectSettingsPage = ({ projectId }: ProjectSettingsPageProps) => 
   return (
     <PageBody>
       <TabBar
-        ariaLabel="Project settings sections"
+        ariaLabel={t('projectSettings.sections')}
         idPrefix="project-settings"
-        items={PROJECT_SETTINGS_SECTIONS.map((value) => ({ label: SECTION_LABELS[value], value }))}
+        items={PROJECT_SETTINGS_SECTIONS.map((value) => ({ label: t(`projectSettings.sectionLabels.${value}`), value }))}
         onChange={selectSection}
         role="tablist"
         size="sm"
@@ -88,10 +80,10 @@ export const ProjectSettingsPage = ({ projectId }: ProjectSettingsPageProps) => 
 
       {!canModify ? (
         <p className="text-sm text-[color:var(--tx3)]">
-          Only members of this project, or an organisation owner or admin, can change its settings.
+          {t('projectSettings.permission')}
         </p>
       ) : null}
-      <FormSuccess>{saveState.status === 'success' ? 'Saved.' : undefined}</FormSuccess>
+      <FormSuccess>{saveState.status === 'success' ? t('boardSettings.saved') : undefined}</FormSuccess>
       <FormError>{saveState.status === 'error' ? saveState.message : undefined}</FormError>
 
       <div
@@ -121,10 +113,10 @@ export const ProjectSettingsPage = ({ projectId }: ProjectSettingsPageProps) => 
           <ProjectComputersSection projectId={projectId} />
         ) : (
           <QueryState
-            errorLabel="Couldn't load this project."
+            errorLabel={t('projectSettings.loadError')}
             isEmpty={!project}
-            emptyLabel="This project is no longer available to you."
-            loadingLabel="Loading the project…"
+            emptyLabel={t('projectSettings.unavailable')}
+            loadingLabel={t('projectSettings.loading')}
             query={projectsQuery}
           >
             {() => project ? (

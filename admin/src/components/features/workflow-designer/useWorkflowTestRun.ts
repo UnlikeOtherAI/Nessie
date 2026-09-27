@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   useInstallWorkflowTemplate,
@@ -36,6 +38,7 @@ export const useWorkflowTestRun = ({
   persistWorkflow,
   workflowTemplateId,
 }: UseWorkflowTestRunInput) => {
+  const { t } = useTranslation('workflows')
   const isOwner = useIsOwner()
   const installationsQuery = useWorkflowInstallations(isOwner)
   const installTemplate = useInstallWorkflowTemplate()
@@ -98,7 +101,7 @@ export const useWorkflowTestRun = ({
       const saved = await persistWorkflow('manual')
       const templateId = saved?.id ?? workflowTemplateId
       if (!templateId) {
-        setError('Add at least one step and a name before running.')
+        setError(t('testRunNeedsStep'))
         return
       }
 
@@ -123,7 +126,7 @@ export const useWorkflowTestRun = ({
       })
       setRunId(startedRun.id)
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'Failed to start test run.')
+      setError(formErrorMessage(caught, t('testRunError')))
     } finally {
       setIsStarting(false)
     }
@@ -132,6 +135,7 @@ export const useWorkflowTestRun = ({
     installationsQuery.data,
     persistWorkflow,
     startRun,
+    t,
     workflowTemplateId,
   ])
 

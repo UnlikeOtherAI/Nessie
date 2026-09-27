@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { DeepWaterBriefView } from '@nessie/schemas'
 import { useIsOwner } from '../../../facades/auth/hooks'
 import { useRetryResearchDelivery } from '../../../facades/deep-water/mutations'
@@ -28,6 +29,7 @@ export const briefNeedsSignIn = (brief: DeepWaterBriefView): boolean =>
     || (brief.origin.kind === 'person' && brief.pendingAction?.error?.code === 'identity_required'))
 
 export const BriefIdentityNotice = ({ brief, meUserId }: { brief: DeepWaterBriefView; meUserId: string }) => {
+  const { t } = useTranslation('deepWater')
   const { logout } = useAuthSession()
   const retry = useRetryResearchDelivery()
   const actionId = useIntentActionId()
@@ -53,14 +55,11 @@ export const BriefIdentityNotice = ({ brief, meUserId }: { brief: DeepWaterBrief
     <Notice data-testid="research-brief-sign-in" role="status" size="sm" tone="warning">
       <div className="flex flex-col gap-2">
         <span>
-          {brief.origin.kind === 'agent'
-            ? 'Your sign-in has changed, so the agent can’t carry on with this brief. Sign in again to let it '
-              + 'continue.'
-            : 'Sign in again to continue this brief.'}
+          {t(brief.origin.kind === 'agent' ? 'identity.agentSignInChanged' : 'identity.signInAgain')}
         </span>
         <div className="flex flex-wrap gap-2">
           <button className="admin-button admin-button-primary admin-button-compact" onClick={() => void logout()} type="button">
-            Sign in again
+            {t('common.signInAgain')}
           </button>
           {brief.viewer.canRetryDelivery ? (
             <button
@@ -69,7 +68,7 @@ export const BriefIdentityNotice = ({ brief, meUserId }: { brief: DeepWaterBrief
               onClick={carryOn}
               type="button"
             >
-              I’ve signed in again — retry
+              {t('identity.retryAfterSignIn')}
             </button>
           ) : null}
         </div>

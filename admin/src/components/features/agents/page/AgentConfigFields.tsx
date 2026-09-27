@@ -1,4 +1,5 @@
 import type { AgentEffortValue } from '../../../../facades/designer/types'
+import { useTranslation } from 'react-i18next'
 import { Switch } from '../../../primitives/Switch'
 import { FormField } from '../../../shared/FormField'
 import { Input, Select, Textarea } from '../../../shared/FormControls'
@@ -28,28 +29,31 @@ type FieldsProps = {
 const highlight = (form: AgentConfigForm, field: string): string =>
   form.state.streamingField === field ? STREAMING_HIGHLIGHT_CLASS : ''
 
-export const AgentNameRoleFields = ({ form, readOnly }: FieldsProps) => (
+export const AgentNameRoleFields = ({ form, readOnly }: FieldsProps) => {
+  const { t } = useTranslation('agentPage')
+  return (
   <fieldset className="grid gap-5 border-0 p-0" disabled={readOnly}>
-    <FormField id="agent-name" label="Name">
+    <FormField id="agent-name" label={t('config.name')}>
       <Input
         autoComplete="off"
         className={highlight(form, 'name')}
         onChange={(event) => form.actions.setName(event.target.value)}
-        placeholder="e.g. Code Reviewer"
+        placeholder={t('config.namePlaceholder')}
         value={form.state.name}
       />
     </FormField>
-    <FormField id="agent-role" label="Role">
+    <FormField id="agent-role" label={t('config.role')}>
       <Input
         autoComplete="off"
         className={highlight(form, 'role')}
         onChange={(event) => form.actions.setRole(event.target.value)}
-        placeholder="e.g. assistant, reviewer, analyst"
+        placeholder={t('config.rolePlaceholder')}
         value={form.state.role}
       />
     </FormField>
   </fieldset>
-)
+  )
+}
 
 /** Chosen once, when the agent is created; an existing agent shows it fixed. */
 export const AgentVisibilityField = ({ form, readOnly }: FieldsProps) => (
@@ -60,27 +64,29 @@ export const AgentVisibilityField = ({ form, readOnly }: FieldsProps) => (
   />
 )
 
-export const AgentInstructionsField = ({ form, readOnly }: FieldsProps) => (
+export const AgentInstructionsField = ({ form, readOnly }: FieldsProps) => {
+  const { t } = useTranslation('agentPage')
+  return (
   <fieldset className="grid gap-1.5 border-0 p-0" disabled={readOnly}>
     <FormField
-      help={'What this agent does and how it should work; every run starts from it. Saved as its AGENTS.md. '
-        + 'Keep secrets out: anyone who can read its documents can read it.'}
+      help={t('config.instructionsHelp')}
       id="agent-system-prompt"
-      label="Instructions"
+      label={t('config.instructions')}
     >
       <Textarea
         autoComplete="off"
         className={['resize-none', highlight(form, 'systemPrompt')].filter(Boolean).join(' ')}
         mono
         onChange={(event) => form.actions.setSystemPrompt(event.target.value)}
-        placeholder="Instructions for the agent…"
+        placeholder={t('config.instructionsPlaceholder')}
         rows={12}
         size="compact"
         value={form.state.systemPrompt}
       />
     </FormField>
   </fieldset>
-)
+  )
+}
 
 export const AgentMannerFields = ({ form, readOnly }: FieldsProps) => (
   <AgentMannerField
@@ -92,15 +98,16 @@ export const AgentMannerFields = ({ form, readOnly }: FieldsProps) => (
 
 // Reasoning effort maps only to the provider's reasoning effort — how hard the
 // model thinks per turn. What a task may spend is Run limits' question.
-const EFFORTS: { hint: string; label: string; value: AgentEffortValue }[] = [
-  { hint: 'no separate thinking where the model can switch it off', label: 'Off', value: 'none' },
-  { hint: 'quick, shallow reasoning', label: 'Low', value: 'low' },
-  { hint: 'balanced — default', label: 'Medium', value: 'medium' },
-  { hint: 'thorough multi-step reasoning', label: 'High', value: 'high' },
-  { hint: 'deepest reasoning the model offers', label: 'Ultra', value: 'xhigh' },
-]
-
-export const AgentModelFields = ({ agentId, form, readOnly }: FieldsProps & { agentId?: string }) => (
+export const AgentModelFields = ({ agentId, form, readOnly }: FieldsProps & { agentId?: string }) => {
+  const { t } = useTranslation('agentPage')
+  const efforts: { hint: string; label: string; value: AgentEffortValue }[] = [
+    { hint: t('config.effortHints.none'), label: t('config.efforts.none'), value: 'none' },
+    { hint: t('config.effortHints.low'), label: t('config.efforts.low'), value: 'low' },
+    { hint: t('config.effortHints.medium'), label: t('config.efforts.medium'), value: 'medium' },
+    { hint: t('config.effortHints.high'), label: t('config.efforts.high'), value: 'high' },
+    { hint: t('config.effortHints.ultra'), label: t('config.efforts.ultra'), value: 'xhigh' },
+  ]
+  return (
   <div className="grid gap-5">
     <AgentModelField
       agentId={agentId}
@@ -117,14 +124,14 @@ export const AgentModelFields = ({ agentId, form, readOnly }: FieldsProps & { ag
     />
     <fieldset className="grid gap-5 border-0 p-0" disabled={readOnly}>
       <FormField
-        help="How hard the model thinks. It does not limit what a task may spend."
-        label="Effort"
+        help={t('config.effortHelp')}
+        label={t('config.effort')}
       >
         <Select
           onChange={(event) => form.actions.setEffort(event.target.value as AgentEffortValue)}
           value={form.state.effort}
         >
-          {EFFORTS.map((effort) => (
+          {efforts.map((effort) => (
             <option key={effort.value} value={effort.value}>
               {`${effort.label} — ${effort.hint}`}
             </option>
@@ -143,7 +150,8 @@ export const AgentModelFields = ({ agentId, form, readOnly }: FieldsProps & { ag
       voiceName={form.state.voiceName}
     />
   </div>
-)
+  )
+}
 
 /**
  * The to-dos switch. Turning it on or off is an organisation owner's change
@@ -154,24 +162,26 @@ export const AgentTodosSetting = ({
   canManageTodos,
   form,
   readOnly,
-}: FieldsProps & { canManageTodos: boolean }) => (
+}: FieldsProps & { canManageTodos: boolean }) => {
+  const { t } = useTranslation('agentPage')
+  return (
   <div className="flex items-start justify-between gap-4">
     <div className="min-w-0">
       <p className="text-sm leading-6 text-[color:var(--tx2)]">
-        Give this agent reusable checklists it can work through. Their steps
-        are visible to everyone who can see the agent, so keep secrets out of them.
+        {t('config.todosHelp')}
       </p>
       {!canManageTodos && !readOnly ? (
         <p className="mt-1 text-xs leading-5 text-[color:var(--tx3)]">
-          Only an organisation owner can turn to-dos on or off.
+          {t('config.todosOwnerOnly')}
         </p>
       ) : null}
     </div>
     <Switch
       checked={form.state.todosEnabled}
       disabled={!canManageTodos || readOnly}
-      label="Enable to-dos for this agent"
+      label={t('config.enableTodos')}
       onChange={form.actions.setTodosEnabled}
     />
   </div>
-)
+  )
+}

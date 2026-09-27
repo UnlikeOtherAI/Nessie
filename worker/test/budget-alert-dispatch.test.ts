@@ -53,7 +53,7 @@ type FakeState = {
   orgMembers: OrgMember[]
   teamMembers: ScopeMember[]
   projectMembers: ScopeMember[]
-  users: Array<{ id: string; preferences: unknown }>
+  users: Array<{ id: string; preferences: unknown; uoaSub?: string | null }>
   tokens: Array<{ id: string; userId: string; token: string; platform: 'ios' | 'android' }>
 }
 
@@ -181,8 +181,13 @@ const teamPayload = (): BudgetAlertDispatchJobPayload => ({
   kind: 'threshold',
   period: 'monthly',
   scopeLabel: 'Team Squad',
+  scopeName: 'Squad',
   percentUsed: 85,
   reason: 'Team Squad has used 85% — $85.00 of $100.00 this month.',
+  spentUsd: 85,
+  costLimitUsd: 100,
+  spentTokens: 850,
+  tokenLimit: 1000,
 })
 
 const tok = (userId: string): FakeState['tokens'][number] => ({
@@ -287,6 +292,37 @@ test('budget alerts include the Ops usage deep link in native payloads', async (
   )
 
   assert.equal(apnsPayloads[0]?.data?.url, '/admin/usage')
+})
+
+test('budget push copy follows local-account language and never reads a UOA preference mirror', async () => {
+  const state: FakeState = {
+    orgMembers: [
+      { userId: 'local-owner', role: 'owner', deactivatedAt: null },
+      { userId: 'uoa-owner', role: 'owner', deactivatedAt: null },
+      { userId: 'invalid-owner', role: 'owner', deactivatedAt: null },
+    ],
+    teamMembers: [],
+    projectMembers: [],
+    users: [
+      { id: 'local-owner', preferences: { language: 'cs' } },
+      { id: 'uoa-owner', preferences: { language: 'es' }, uoaSub: 'uoa-subject' },
+      { id: 'invalid-owner', preferences: { language: 'pt-BR' } },
+    ],
+    tokens: [tok('local-owner'), tok('uoa-owner'), tok('invalid-owner')],
+  }
+  const { senders, apnsPayloads } = recordingSenders()
+
+  await handleBudgetAlertDispatch(
+    { prisma: makeFakePrisma(state), encryptionKeyRing: ENCRYPTION_KEY_RING, senders, retryDelayMs: () => 0 },
+    teamPayload(),
+  )
+
+  assert.match(apnsPayloads[0]?.title ?? '', /Upozornění na rozpočet/u)
+  assert.match(apnsPayloads[0]?.body ?? '', /tento měsíc/u)
+  assert.match(apnsPayloads[1]?.title ?? '', /^Budget alert — Team Squad/u)
+  assert.match(apnsPayloads[1]?.body ?? '', /this month/u)
+  assert.equal(apnsPayloads[2]?.title, apnsPayloads[1]?.title)
+  assert.equal(apnsPayloads[2]?.body, apnsPayloads[1]?.body)
 })
 
 // Plan §10.9: budget alerts reach the bell. The row is written for every active

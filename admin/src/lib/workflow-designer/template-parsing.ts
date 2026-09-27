@@ -1,3 +1,4 @@
+import i18n from '../../i18n/i18n'
 import {
   CANVAS_NODE_INSERT_OFFSET,
   CANVAS_NODE_INSERT_STEPS,
@@ -129,7 +130,7 @@ export const parseWorkflowTemplate = (
     return [
       {
         id: step.id,
-        label: step.title?.trim() || 'Untitled node',
+        label: step.title?.trim() || i18n.t('untitledNode', { ns: 'workflows' }),
         config: readWorkflowStepConfig(step),
         meta: serializedNode.meta,
         rawStepInput: (() => {
@@ -196,10 +197,9 @@ export const parseWorkflowTemplate = (
       label:
         trigger.title?.trim()
         || trigger.name?.trim()
-        || WORKFLOW_TRIGGER_TYPE_LABELS[
-          trigger.type as keyof typeof WORKFLOW_TRIGGER_TYPE_LABELS
-        ]
-        || 'Untitled trigger',
+        || (trigger.type in WORKFLOW_TRIGGER_TYPE_LABELS
+          ? i18n.t(`triggerType.${trigger.type}`, { ns: 'workflows' })
+          : i18n.t('untitledTrigger', { ns: 'workflows' })),
       config: {
         ...trigger.config,
         ...(trigger.description ? { description: trigger.description } : {}),

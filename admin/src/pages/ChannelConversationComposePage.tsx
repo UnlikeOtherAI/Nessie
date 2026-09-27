@@ -1,8 +1,10 @@
 import { faXmark } from '@fortawesome/free-solid-svg-icons'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { CHAT_MESSAGE_MAX_CHARS } from '@nessie/schemas'
 import { useAgents } from '../facades/agents/hooks'
+import { agentDisplayName, agentDisplayRole } from '../components/features/agents/agent-display-name'
 import { useStartChannelConversation } from '../facades/channels/hooks'
 import { useSendMessageToThread } from '../facades/messages/hooks'
 import type { SecretRecord } from '../facades/secrets/hooks'
@@ -33,19 +35,25 @@ import { useComposerAttachments } from '../components/features/channels/useCompo
 import { NO_MENTION_INVITE } from '../components/features/channels/useMentionInviteGate'
 import { useSecretCapture } from '../components/features/channels/useSecretCapture'
 import { useAuthSession } from '../providers/AuthSessionProvider'
+import { formErrorMessage } from '../facades/forms/form-errors'
 
 const getRecipientName = (
   recipient: Recipient,
   usersById: Map<string, UserRecord>,
   agentsById: Map<string, AgentRecord>,
+  unknownUser: string,
+  unknownAgent: string,
 ): string => {
   if (recipient.kind === 'user') {
-    return usersById.get(recipient.id)?.displayName ?? 'Unknown user'
+    return usersById.get(recipient.id)?.displayName ?? unknownUser
   }
-  return agentsById.get(recipient.id)?.name ?? 'Unknown agent'
+  return agentsById.get(recipient.id)?.name ?? unknownAgent
 }
 
 export const ChannelConversationComposePage = () => {
+  const { t } = useTranslation('channels')
+  const { t: tCommon } = useTranslation('common')
+  const { t: tAgents } = useTranslation('agents')
   const location = useLocation()
   const navigate = useNavigate()
   const phoneLayout = usePhoneLayout()
@@ -100,7 +108,7 @@ export const ChannelConversationComposePage = () => {
     id: 'channel-conversation-compose',
     initialFocusRef: addressInputRef,
     kind: 'modal',
-    label: 'Close new message',
+    label: t('compose.close'),
     onClose: close,
     open: !phoneLayout,
   })
@@ -114,8 +122,12 @@ export const ChannelConversationComposePage = () => {
     [users],
   )
   const agents = useMemo(
-    () => selectAddressableAgents(allAgents, { isAdmin }),
-    [allAgents, isAdmin],
+    () => selectAddressableAgents(allAgents, { isAdmin }).map((agent) => ({
+      ...agent,
+      name: agentDisplayName(agent, tAgents),
+      role: agentDisplayRole(agent, tAgents),
+    })),
+    [allAgents, isAdmin, tAgents],
   )
   const agentsById = useMemo(
     () => new Map(agents.map((agent) => [agent.id, agent])),
@@ -127,11 +139,13 @@ export const ChannelConversationComposePage = () => {
       recipients.map((recipient) => ({
         detail: recipient.kind === 'user' ? 'person' : 'agent',
         id: recipient.id,
-        name: getRecipientName(recipient, usersById, agentsById),
+        name: getRecipientName(
+          recipient, usersById, agentsById, tCommon('unknownUser'), tCommon('unknownAgent'),
+        ),
         trigger: '@',
         type: recipient.kind,
       })),
-    [agentsById, recipients, usersById],
+    [agentsById, recipients, tCommon, usersById],
   )
 
   // Enter empties the editor before the send is attempted (`MentionInput`), so
@@ -153,7 +167,7 @@ export const ChannelConversationComposePage = () => {
       }
       if (recipients.length === 0) {
         restoreText(content)
-        setError('Choose at least one recipient.')
+        setError(t('compose.chooseRecipient'))
         addressInputRef.current?.focus()
         return
       }
@@ -192,12 +206,12 @@ export const ChannelConversationComposePage = () => {
         void navigate(`/channels/${channel.id}/threads/${channel.defaultThreadId}`, { replace: true })
       } catch (err) {
         restoreText(content)
-        setError(err instanceof Error ? err.message : 'Could not start chat.')
+        setError(formErrorMessage(err, t('compose.startError')))
       } finally {
         sending.current = false
       }
     },
-    [attachments, interceptSecret, navigate, recipients, restoreText, sendMessage, startConversation],
+    [attachments, interceptSecret, navigate, recipients, restoreText, sendMessage, startConversation, t],
   )
 
   // Saved to the vault: the masked text starts the conversation like any
@@ -252,14 +266,14 @@ export const ChannelConversationComposePage = () => {
                 compact: true,
                 icon: faXmark,
                 id: 'close-compose',
-                label: 'Close new message',
+                label: t('compose.close'),
                 onSelect: close,
                 priority: 100,
               }]}
-              backLabel="Back to Channels"
+              backLabel={t('compose.back')}
               flowOwnsBack
               onBack={phoneLayout ? close : undefined}
-              title="New message"
+              title={t('compose.title')}
               titleId="channel-conversation-compose-title"
             />
 
@@ -271,13 +285,13 @@ export const ChannelConversationComposePage = () => {
                   agents={agents}
                   autoFocus
                   inputRef={addressInputRef}
-                  label="To"
+                  label={t('compose.to')}
                   // People are listed first, so a short cap would push every
                   // agent out of reach until the person typed; the list
                   // scrolls instead.
                   limit={50}
                   onChange={setRecipients}
-                  placeholder="Search people or agents"
+                  placeholder={t('compose.searchRecipients')}
                   recipients={recipients}
                   token={token}
                   users={users}
@@ -311,7 +325,7 @@ export const ChannelConversationComposePage = () => {
                     )
                   }}
                   onSubmitText={(text, agentMentions) => void submit(text, agentMentions)}
-                  placeholder="Message"
+                  placeholder={t('compose.messagePlaceholder')}
                   sendError={error}
                   // The questions a send can raise in an existing conversation
                   // do not arise before one exists. Every mention here names a
@@ -342,7 +356,7 @@ export const ChannelConversationComposePage = () => {
               open={oversizePaste !== null}
               pastedText={oversizePaste ?? ''}
             />
-            <DropZoneOverlay active={drop.isDragging} label="Drop files to attach" />
+            <DropZoneOverlay active={drop.isDragging} label={t('compose.dropFiles')} />
           </OverlayOwnerProvider>
         </div>
       </div>

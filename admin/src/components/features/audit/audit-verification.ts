@@ -1,4 +1,5 @@
 import type { AuditVerification } from '../../../facades/audit/hooks'
+import i18n from '../../../i18n/i18n'
 
 /**
  * Verify integrity, answered in a sentence.
@@ -17,44 +18,43 @@ export type AuditVerificationSentence = {
   tone: 'danger' | 'info' | 'success'
 }
 
-const count = (value: number): string => value.toLocaleString('en-GB')
+const t = (key: string, options: Record<string, unknown> = {}): string =>
+  i18n.t(`audit.verification.${key}`, { ns: 'operations', ...options })
 
-const entries = (value: number): string => `${count(value)} ${value === 1 ? 'entry' : 'entries'}`
+const entries = (value: number): string => t('entries', {
+  count: value,
+  formattedCount: value.toLocaleString(i18n.resolvedLanguage ?? 'en-GB'),
+})
 
 const olderNote = (unchained: number): string | undefined =>
   unchained > 0
-    ? `${entries(unchained)} written before verification existed ${unchained === 1 ? 'has' : 'have'} no fingerprint and can’t be checked.`
+    ? t('olderNote', { count: unchained, entries: entries(unchained) })
     : undefined
-
-const BREAKS: Record<string, string> = {
-  broken_link: 'An entry was removed, added or reordered just before this one.',
-  entry_hash_mismatch: 'This entry was changed after it was written.',
-  unexpected_prev_hash: 'The first entry that can be checked points to one that isn’t there.',
-}
 
 export const auditVerificationSentence = (result: AuditVerification): AuditVerificationSentence => {
   const older = olderNote(result.unchainedCount)
   if (result.valid) {
     if (result.checkedCount === 0) {
       return result.unchainedCount > 0
-        ? { text: `None of the ${entries(result.unchainedCount)} can be checked: they were written before verification existed.`, tone: 'info' }
-        : { text: 'There are no entries to verify yet.', tone: 'info' }
+        ? { text: t('noneCheckable', { entries: entries(result.unchainedCount) }), tone: 'info' }
+        : { text: t('noneToVerify'), tone: 'info' }
     }
-    const all = result.checkedCount === 1 ? 'The one entry' : `All ${entries(result.checkedCount)}`
     return {
       ...(older ? { detail: older } : {}),
-      text: `${all} verified, none altered.`,
+      text: t('verified', { count: result.checkedCount, entries: entries(result.checkedCount) }),
       tone: 'success',
     }
   }
-  const reason = result.firstBreak ? BREAKS[result.firstBreak.reason] : undefined
+  const reason = result.firstBreak
+    ? t(`breaks.${result.firstBreak.reason}`, { defaultValue: '' }) || undefined
+    : undefined
   const intact = result.checkedCount > 0
-    ? `The ${entries(result.checkedCount)} before it ${result.checkedCount === 1 ? 'is' : 'are'} intact.`
-    : 'No entry before it could be confirmed.'
+    ? t('intact', { count: result.checkedCount, entries: entries(result.checkedCount) })
+    : t('noneIntact')
   return {
     ...(result.firstBreak ? { brokenEntryId: result.firstBreak.id } : {}),
     detail: [intact, older].filter(Boolean).join(' '),
-    text: reason ?? 'The trail does not match what was recorded.',
+    text: reason ?? t('trailMismatch'),
     tone: 'danger',
   }
 }

@@ -5,19 +5,15 @@ import type {
 } from './external-auth-callback'
 
 export type ExternalAuthCompletionResult =
-  | { claimed: true; message: string; outcome: 'cancelled'; returnPath: string }
+  | { claimed: true; messageKey: 'cancelled'; outcome: 'cancelled'; returnPath: string }
   | { claimed: true; outcome: 'completed'; returnPath: string }
-  | { claimed: true; message: string; outcome: 'failed'; returnPath: string }
-  | { claimed: false; message: string; outcome: 'ignored'; returnPath: string }
-  | { claimed: false; message: string; outcome: 'state-mismatch'; returnPath: string }
+  | { claimed: true; messageKey: 'failed'; outcome: 'failed'; returnPath: string }
+  | { claimed: false; messageKey: 'expired'; outcome: 'ignored'; returnPath: string }
+  | { claimed: false; messageKey: 'verificationFailed'; outcome: 'state-mismatch'; returnPath: string }
 
 const DEFAULT_RETURN_PATH = '/channels'
 const LOGIN_PATH = '/login'
 const MAX_RETURN_PATH_LENGTH = 512
-const FAILURE_MESSAGE = 'The external sign-in could not be completed.'
-export const EXPIRED_SIGN_IN_MESSAGE = 'Sign-in expired, please try again.'
-const VERIFICATION_MESSAGE = 'The external sign-in callback could not be verified.'
-
 const safeReturnPath = (value: string | undefined, fallback: string): string =>
   value
   && value.startsWith('/')
@@ -60,7 +56,7 @@ export const completeExternalAuthCallback = async (input: {
   if (claim.kind === 'absent') {
     return {
       claimed: false,
-      message: EXPIRED_SIGN_IN_MESSAGE,
+      messageKey: 'expired',
       outcome: 'ignored',
       returnPath: LOGIN_PATH,
     }
@@ -77,7 +73,7 @@ export const completeExternalAuthCallback = async (input: {
   if (claim.kind === 'state-mismatch') {
     return {
       claimed: false,
-      message: VERIFICATION_MESSAGE,
+      messageKey: 'verificationFailed',
       outcome: 'state-mismatch',
       returnPath: failurePath,
     }
@@ -91,14 +87,14 @@ export const completeExternalAuthCallback = async (input: {
   if (callback.kind === 'cancelled') {
     return finish({
       claimed: true,
-      message: 'Sign-in was cancelled.',
+      messageKey: 'cancelled',
       outcome: 'cancelled',
       returnPath: failurePath,
     })
   }
   if (callback.kind === 'provider-error') {
     return finish({
-      claimed: true, message: FAILURE_MESSAGE, outcome: 'failed', returnPath: failurePath,
+      claimed: true, messageKey: 'failed', outcome: 'failed', returnPath: failurePath,
     })
   }
 
@@ -118,7 +114,7 @@ export const completeExternalAuthCallback = async (input: {
       // after it has resolved unauthenticated.
       if (await input.waitForSessionReady() !== 'authenticated') {
         return finish({
-          claimed: true, message: FAILURE_MESSAGE, outcome: 'failed', returnPath: failurePath,
+          claimed: true, messageKey: 'failed', outcome: 'failed', returnPath: failurePath,
         })
       }
       await input.recoveryExchange(exchangeInput, pending.targetTeam)
@@ -127,7 +123,7 @@ export const completeExternalAuthCallback = async (input: {
     }
   } catch {
     return finish({
-      claimed: true, message: FAILURE_MESSAGE, outcome: 'failed', returnPath: failurePath,
+      claimed: true, messageKey: 'failed', outcome: 'failed', returnPath: failurePath,
     })
   }
 

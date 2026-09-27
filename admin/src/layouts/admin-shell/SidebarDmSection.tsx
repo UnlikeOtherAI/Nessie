@@ -18,6 +18,8 @@ import { GroupDmSidebarLabel } from './GroupDmSidebarLabel';
 import { SidebarAgentSessions } from './SidebarAgentSessions';
 import { useLocation } from 'react-router-dom';
 import { parseThreadIdFromPath } from '../../lib/channel-route';
+import { useTranslation } from 'react-i18next';
+import { agentDisplayName } from '../../components/features/agents/agent-display-name';
 import type {
   SidebarAgentDm,
   SidebarGroupDm,
@@ -90,6 +92,8 @@ export const SidebarDmSection = ({
   toggleDmCollapsed,
   unreadCountByChannelId,
 }: SidebarDmSectionProps) => {
+  const { t } = useTranslation('shell');
+  const { t: agentT } = useTranslation('agents');
   const { token } = useAuthSession();
   const prewarm = usePrewarm();
   const getPresence = usePresenceLookup();
@@ -97,14 +101,22 @@ export const SidebarDmSection = ({
   const { pathname } = useLocation();
   const selectedSessionId = parseThreadIdFromPath(pathname);
   const avatarSize = nativeTouchShell ? 24 : 18;
+  // The Personal Assistant is a fixed product blueprint, so its rendered name
+  // follows the interface locale. Agent-authored names remain verbatim.
+  const personalAssistantName = personalAssistantAgent
+    ? agentDisplayName(personalAssistantAgent, agentT)
+    : undefined;
+  const personalAssistantDisplayAgent = personalAssistantAgent && personalAssistantName
+    ? { ...personalAssistantAgent, name: personalAssistantName }
+    : personalAssistantAgent;
   return (
     <SidebarMenuSection
       action={
         <button
-          aria-label="Start new chat"
+          aria-label={t('sidebar.startNewChat')}
           className="admin-sidebar-plus"
           onClick={onStartNewConversation}
-          title="Start new chat"
+          title={t('sidebar.startNewChat')}
           type="button"
         >
           <SidebarPlusIcon />
@@ -114,7 +126,7 @@ export const SidebarDmSection = ({
       id="sidebar-nav-direct-messages"
       isCollapsed={dmCollapsed}
       onToggle={toggleDmCollapsed}
-      title="Direct messages"
+      title={t('sidebar.directMessages')}
     >
       {!(
         (personalAssistantAgent && starredAgentIds.has(personalAssistantAgent.id))
@@ -122,14 +134,14 @@ export const SidebarDmSection = ({
       ) ? (
         personalAssistantAgent && personalAssistantChannelId ? <SidebarAgentSessions
           agentId={personalAssistantAgent.id}
-          agentName={personalAssistantAgent.name}
+          agentName={personalAssistantName ?? personalAssistantAgent.name}
           channelId={personalAssistantChannelId}
           currentChannelId={currentChannelId}
           pathname={pathname}
           entry={<PersonalAssistantSidebarEntry
           active={personalAssistantChannelId === currentChannelId}
           activeChild={Boolean(selectedSessionId && personalAssistantChannelId === currentChannelId)}
-          agent={personalAssistantAgent}
+          agent={personalAssistantDisplayAgent}
           avatarSize={avatarSize}
           bootstrapping={personalAssistantBootstrapping}
           onClick={onOpenPersonalAssistant}
@@ -146,7 +158,7 @@ export const SidebarDmSection = ({
           />}
         /> : <PersonalAssistantSidebarEntry
           active={personalAssistantChannelId === currentChannelId}
-          agent={personalAssistantAgent}
+          agent={personalAssistantDisplayAgent}
           avatarSize={avatarSize}
           bootstrapping={personalAssistantBootstrapping}
           onClick={onOpenPersonalAssistant}
@@ -200,6 +212,10 @@ export const SidebarDmSection = ({
         if (starredAgentIds.has(agent.id) || starredChannelIds.has(agent.dmChannelId)) return null;
 
         const unreadCount = unreadCountByChannelId.get(agent.dmChannelId) ?? 0;
+        const displayName = agentDisplayName({
+          ...(agent.displayIdentity ?? {}),
+          name: agent.label,
+        }, agentT);
         const entry = (
           <button
             aria-current={sidebarAriaCurrent(currentChannelId === agent.dmChannelId && !selectedSessionId)}
@@ -210,18 +226,18 @@ export const SidebarDmSection = ({
             {...prewarmRowHandlers(prewarm, `/channels/${agent.dmChannelId}`)}
           >
             <AgentAvatar
-              agent={{ id: agent.id, name: agent.label, role: '' }}
+              agent={{ id: agent.id, name: displayName, role: '' }}
               agentId={agent.agentId}
               size={avatarSize}
               token={token}
             />
-            <span className="min-w-0 flex-1 truncate">{agent.label}</span>
+            <span className="min-w-0 flex-1 truncate">{displayName}</span>
             {renderUnreadCount(unreadCount)}
           </button>
         );
         return agent.agentId ? <SidebarAgentSessions
           agentId={agent.agentId}
-          agentName={agent.label}
+          agentName={displayName}
           channelId={agent.dmChannelId}
           currentChannelId={currentChannelId}
           entry={entry}
