@@ -1,13 +1,15 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { UserAvatar, useResolvedAvatarUrl } from '../../components/shared/UserAvatar'
 import { Dialog } from '../../components/shared/Dialog'
+import { SessionDebugDialog } from '../../components/shared/SessionDebugDialog'
 import { NewsContent } from '../../components/features/announcements/NewsContent'
 import { useNews } from '../../facades/announcements/hooks'
 import { useNavigationLayout } from '../../navigation/mobile-shell'
 import { useDataUrl } from '../../lib/native-shell-avatar'
 import { useMyAvatarRevision } from '../../facades/auth/hooks'
 import { isReactNativeWebView } from '../../lib/native-shell'
+import { buildSessionDebugDump } from '../../lib/session-debug-export'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useFocusMode } from '../../providers/FocusModeProvider'
 import { useLocalization } from '../../providers/LocalizationProvider'
@@ -40,11 +42,15 @@ export const UserMenuTrigger = ({
   ringColor = 'var(--rail)',
 }: UserMenuTriggerProps) => {
   const { t } = useTranslation('accountMenu')
+  const { t: tCommon } = useTranslation('common')
   const { me, token } = useAuthSession()
   const navigate = useNavigate()
   const layout = useNavigationLayout()
   const news = useNews()
   const [newsOpen, setNewsOpen] = useState(false)
+  const [debugOpen, setDebugOpen] = useState(false)
+  const [debugCopied, setDebugCopied] = useState(false)
+  const debugDump = useMemo(() => debugOpen ? buildSessionDebugDump(me) : '', [debugOpen, me])
   const { focusModeEnabled, toggleFocusMode, updating: focusModeUpdating } = useFocusMode()
   const { language } = useLocalization()
   // Follows a profile-photo change made on the settings page: the relay URL is
@@ -73,6 +79,13 @@ export const UserMenuTrigger = ({
   const openNews = () => {
     if (layout === 'single') navigate('/news')
     else setNewsOpen(true)
+  }
+
+  const copyDebug = () => {
+    void navigator.clipboard
+      .writeText(debugDump)
+      .then(() => setDebugCopied(true))
+      .catch(() => setDebugCopied(false))
   }
 
   useEffect(() => {
@@ -159,11 +172,25 @@ export const UserMenuTrigger = ({
         onClose={close}
         onLogout={onLogout}
         onNews={openNews}
+        onDebug={() => { setDebugCopied(false); setDebugOpen(true) }}
         newsUnreadCount={news.data?.unreadCount ?? 0}
         open={menuOpen}
         placement={placement}
         token={token}
         user={me.user}
+      />
+      <SessionDebugDialog
+        actionLabel={debugCopied ? tCommon('sessionDebug.copied') : tCommon('sessionDebug.copy')}
+        actionMinWidth="10rem"
+        description={tCommon('sessionDebug.description')}
+        onAction={copyDebug}
+        onClose={() => setDebugOpen(false)}
+        open={debugOpen}
+        readOnly
+        selectOnFocus
+        textareaLabel={tCommon('sessionDebug.jsonLabel')}
+        title={tCommon('sessionDebug.title')}
+        value={debugDump}
       />
       {newsOpen ? (
         <Dialog onClose={() => setNewsOpen(false)} open size="lg" title={t('overhaul.news', { ns: 'accountMenu' })}>

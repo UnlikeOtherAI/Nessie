@@ -44,8 +44,10 @@ test('Session debug exports the dump the sign-in import reads back', () => {
   })
 })
 
-test('the export is an Advanced page and the sign-in import keeps the one session debug dialog', () => {
+test('the export is available as an Advanced page and an account-menu dialog', () => {
   const page = readSource('../src/pages/admin/SessionDebugPage.tsx')
+  const accountMenu = readSource('../src/layouts/admin-shell/UserMenuPopover.tsx')
+  const accountTrigger = readSource('../src/layouts/admin-shell/UserMenuTrigger.tsx')
   const importButton = readSource('../src/components/shared/LoginSessionImportButton.tsx')
   const dialog = readSource('../src/components/shared/SessionDebugDialog.tsx')
 
@@ -55,6 +57,9 @@ test('the export is an Advanced page and the sign-in import keeps the one sessio
   assert.match(page, /fixedWidth: '10rem'/)
   assert.match(page, /eyebrow=\{t\('adminPages\.advanced'\)\}/)
   assert.match(page, /aria-label=\{t\('adminPages\.sessionDebugJson'\)\}/)
+  assert.match(accountMenu, /onDebug\(\)/)
+  assert.match(accountTrigger, /<SessionDebugDialog/)
+  assert.match(accountTrigger, /buildSessionDebugDump\(me\)/)
   assert.match(importButton, /SessionDebugDialog, SessionDebugIcon/)
   assert.doesNotMatch(importButton, /<svg/)
   assert.match(dialog, /initialFocusRef: textareaRef/)
