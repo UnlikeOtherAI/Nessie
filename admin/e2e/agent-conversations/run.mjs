@@ -37,6 +37,7 @@ import {
   tokenFor,
   waitForRun,
 } from './fixture.mjs'
+import { exerciseHomeColumn } from './home-column.mjs'
 import { exerciseMessageRef } from './message-ref.mjs'
 import { startMockModelServer } from './mock-server.mjs'
 import { exercisePhoneColumn } from './phone-column.mjs'
@@ -1183,12 +1184,24 @@ const main = async () => {
       waitForComposer: (page) => composer(page).waitFor({ timeout: 60_000 }),
     })
 
+    // ---- home-column ------------------------------------------------------
+    // The DM's own list: a column at 1280 px, the home's first tab below it,
+    // searched and paged on the server. Last, because it seeds a history
+    // longer than a page and every count above would move.
+    await exerciseHomeColumn({
+      fixture,
+      gallery,
+      goto,
+      prisma: pipeline.prisma,
+      screenshots: SCREENSHOTS,
+    })
+
     console.log(
       '[agent-conversations e2e] PASS: rail → two isolated conversations, named by their'
       + ' first message → one empty conversation at a time → rename → concurrent runs'
       + ' → scoped visibility → live card → phone column → agent page'
       + ' → an ordinary room’s own doorway → the agent strip → the Tickets fold and the work'
-      + ' thread’s posting rule → the Documents fold',
+      + ' thread’s posting rule → the Documents fold → the DM’s own column and first tab',
     )
   } catch (error) {
     await saveFailureEvidence({

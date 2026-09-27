@@ -10,6 +10,7 @@
     "agentIdeaSummary": "Summarise the relevant context",
     "talkWith": "Talk with {{name}}",
     "description": "Pick a conversation on the left, or start a new one. Each conversation keeps its own context.",
+    "descriptionTab": "Pick a conversation under Conversations, or start a new one. Each conversation keeps its own context.",
     "tryAsking": "Try asking"
   },
   "panel": {
@@ -20,6 +21,11 @@
     "close": "Close conversations panel",
     "agent": "Agent",
     "emptyNudge": "This one is still empty — try talking to me here first."
+  },
+  "browser": {
+    "title": "Conversations",
+    "searchLabel": "Search conversations with {{name}}",
+    "searchPlaceholder": "Search conversations"
   },
   "sidebar": {
     "startFailed": "Could not start a conversation.",
@@ -54,12 +60,14 @@
     "loadFailed": "Couldn’t load these conversations.",
     "tryAgain": "Try again",
     "empty": "No conversations yet",
+    "noMatches": "No conversations match your search",
     "runningNow": "Running now",
     "loadedSoFar": "{{value}} loaded so far",
     "tickets": "Tickets",
     "documents": "Documents",
     "loading": "Loading…",
-    "showOlder": "Show older"
+    "showOlder": "Show older",
+    "showMore": "Show more"
   },
   "card": {
     "hidden": "A conversation you can’t see.",

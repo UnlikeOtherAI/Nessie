@@ -127,7 +127,14 @@ In Channels, an agent DM is the parent of its conversations in the left
 navigation tree. The children reuse `AgentConversationList` and its access
 scoped API query, with the compact channel-tree presentation. Selecting the
 agent's bare DM opens its session home with a New conversation action and
-example requests; selecting a child opens that exact thread. The existing
+example requests; selecting a child opens that exact thread. The DM itself
+also lists every conversation, searchable (`?q=`, server-side) and paged 30 at
+a time: as a column on the left of each of its routes where the conversation
+keeps a readable width beside it, otherwise as the home's first tab,
+Conversations, which the home opens on. One component,
+`AgentConversationBrowser`, in both places; the placement rule, the search
+and its disclosure boundary are in the plan's "The agent DM's own column"
+([2026-09-08-agent-conversations.md](../plans/2026-09-08-agent-conversations.md)). The existing
 Conversations tool remains a doorway inside shared rooms, where agents do not
 have a dedicated DM row in the sidebar. In an agent DM the Conversations rail,
 phone header action and info action are hidden; Browser remains available when

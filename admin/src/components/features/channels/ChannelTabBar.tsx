@@ -5,6 +5,8 @@ import type { ChannelTab } from './channel-tabs'
 interface ChannelTabBarProps {
   visibleActiveTab: ChannelTab
   showAgentTab: boolean
+  /** An agent DM's own list of conversations, first, where no column holds it. */
+  showConversationsTab: boolean
   showAgentsTab: boolean
   showAutomationsTab: boolean
   showTriggersTab: boolean
@@ -25,6 +27,12 @@ const MESSAGES_ICON = [
   'C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z',
 ].join(' ')
 
+// Two bubbles: every conversation, beside the one bubble of the thread on screen.
+const CONVERSATIONS_ICON = [
+  'M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a1.994 1.994 0 01-1.414-.586m0 0',
+  'L11 14h4a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l.586-.586z',
+].join(' ')
+
 const FILES_ICON =
   'M15.172 7 8.586 13.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656L5.757 10.757a6 6 0 108.486 8.486L20.5 13'
 
@@ -42,6 +50,7 @@ const AGENT_ICON = 'M4 20c0-4 3.582-7 8-7s8 3 8 7'
 export const ChannelTabBar = ({
   visibleActiveTab,
   showAgentTab,
+  showConversationsTab,
   showAgentsTab,
   showAutomationsTab,
   showTriggersTab,
@@ -50,6 +59,16 @@ export const ChannelTabBar = ({
 }: ChannelTabBarProps) => {
   const { t } = useTranslation('channels')
   const items: Array<TabBarItem<ChannelTab>> = [
+    ...(showConversationsTab
+      ? [
+          {
+            icon: <TabIcon d={CONVERSATIONS_ICON} />,
+            label: t('tabs.conversations'),
+            testId: 'channel-tab-conversations',
+            value: 'conversations' as const,
+          },
+        ]
+      : []),
     { icon: <TabIcon d={MESSAGES_ICON} />, label: t('tabs.messages'), value: 'messages' },
     { icon: <TabIcon d={FILES_ICON} />, label: t('tabs.files'), value: 'files' },
     ...(showAgentTab

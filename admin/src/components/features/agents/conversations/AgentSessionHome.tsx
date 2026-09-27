@@ -7,13 +7,15 @@ import { AgentAvatar } from '../../../shared/AgentAvatar'
 export type AgentSessionHomeProps = {
   channelId: string
   agent: AgentRecord
+  /** Where this page lists the agent's conversations, so the home can point at them. */
+  conversationsAt: 'column' | 'tab'
   busy: boolean
   error: string | null
   onStart: (message?: string) => void
 }
 
 /** The agent's home when no session has been selected. */
-export const AgentSessionHome = ({ agent, channelId, busy, error, onStart }: AgentSessionHomeProps) => {
+export const AgentSessionHome = ({ agent, channelId, conversationsAt, busy, error, onStart }: AgentSessionHomeProps) => {
   const { t } = useTranslation('agentConversations')
   const { token } = useAuthSession()
   const suggestions = useAgentConversationSuggestions(agent.id, channelId)
@@ -43,7 +45,7 @@ export const AgentSessionHome = ({ agent, channelId, busy, error, onStart }: Age
           })}
         </h2>
         <p className="mt-2 text-sm leading-6 text-[color:var(--tx2)]">
-          {t('home.description')}
+          {conversationsAt === 'column' ? t('home.description') : t('home.descriptionTab')}
         </p>
         <button
           className="admin-button admin-button-primary mt-6"
