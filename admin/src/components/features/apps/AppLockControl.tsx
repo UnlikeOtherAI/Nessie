@@ -62,6 +62,13 @@ export const AppLockControl = ({ app }: { app: AppDetailRecord }) => {
         {model.lines.map((line) => <p key={line}>{line}</p>)}
         {model.consequence ? <p>{model.consequence}</p> : null}
       </div>
+      {/* A lock in force that is somebody else's comes first: it is the one
+          the sentences above describe, and the viewer's own lock is an extra. */}
+      {model.held.map((held) => (
+        <InertGate key={held.scope} reason={held.reason}>
+          <button className="admin-button admin-button-secondary" type="button">{held.label}</button>
+        </InertGate>
+      ))}
       {model.actions.length > 0 ? (
         <div className="flex flex-wrap gap-2">
           {model.actions.map((action) => (
@@ -78,11 +85,6 @@ export const AppLockControl = ({ app }: { app: AppDetailRecord }) => {
           ))}
         </div>
       ) : null}
-      {model.held.map((held) => (
-        <InertGate key={held.scope} reason={held.reason}>
-          <button className="admin-button admin-button-secondary" type="button">{held.label}</button>
-        </InertGate>
-      ))}
       {model.unavailable ? (
         <p className="text-xs text-[color:var(--tx3)]" data-testid="app-lock-reason">{model.unavailable}</p>
       ) : null}

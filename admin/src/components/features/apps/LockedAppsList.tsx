@@ -40,6 +40,15 @@ const LockedAppRow = ({ app, nameOf, onUnlock, pending }: LockedAppRowProps) => 
       <span className="mt-0.5 grid gap-0.5 text-xs text-[color:var(--tx3)]">
         {row.lines.map((line) => <span className="block whitespace-normal" key={line}>{line}</span>)}
       </span>
+      {/* In the order the lines name the locks: the one every organisation
+          shares first. */}
+      {row.held.map((held) => (
+        <span className="mt-2 block" key={held.scope}>
+          <InertGate reason={held.reason}>
+            <button className={buttonClass} type="button">{held.label}</button>
+          </InertGate>
+        </span>
+      ))}
       {row.unlock.length > 0 ? (
         <span className="mt-2 flex flex-wrap gap-2">
           {row.unlock.map((action) => (
@@ -55,13 +64,6 @@ const LockedAppRow = ({ app, nameOf, onUnlock, pending }: LockedAppRowProps) => 
           ))}
         </span>
       ) : null}
-      {row.held.map((held) => (
-        <span className="mt-2 block" key={held.scope}>
-          <InertGate reason={held.reason}>
-            <button className={buttonClass} type="button">{held.label}</button>
-          </InertGate>
-        </span>
-      ))}
     </Row>
   )
 }
