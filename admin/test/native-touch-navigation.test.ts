@@ -306,7 +306,7 @@ test('the native phone home chrome delegates team, history, account, and Channel
   assert.match(nativeTeamAvatar, /onError=\{\(\) => setFailedRasterUrl\(source\.uri\)\}/)
 })
 
-test('the account menu is Availability, Status, Alerts, Your settings, Send feedback, Sign out', () => {
+test('the account menu restores Debug after feedback on every shell', () => {
   const popover = readSource('../src/layouts/admin-shell/UserMenuPopover.tsx')
   const trigger = readSource('../src/layouts/admin-shell/UserMenuTrigger.tsx')
 
@@ -319,22 +319,25 @@ test('the account menu is Availability, Status, Alerts, Your settings, Send feed
   const alerts = popover.indexOf('to="/alerts"')
   const settings = popover.indexOf('to="/settings"')
   const feedback = popover.indexOf('to="/feedback"')
+  const debug = popover.indexOf("tCommon('sessionDebug.shortTitle')")
   const signOut = popover.indexOf("t('overhaul.signOut')")
 
   assert.ok(availability >= 0 && availability < status)
   assert.ok(status < alerts)
   assert.ok(alerts < settings)
   assert.ok(settings < feedback)
-  assert.ok(feedback < signOut)
+  assert.ok(feedback < debug)
+  assert.ok(debug < signOut)
   assert.match(
     popover.slice(feedback, signOut),
     /<div className="admin-account-menu-divider" \/>/,
   )
   assert.match(popover, /<Settings aria-hidden="true" strokeWidth=\{2\} \/>/)
   assert.match(popover, /<CircleHelp aria-hidden="true" strokeWidth=\{2\} \/>/)
+  assert.match(trigger, /<SessionDebugDialog/)
+  assert.match(trigger, /buildSessionDebugDump\(me\)/)
   assert.match(popover, /<LogOut aria-hidden="true" strokeWidth=\{2\} \/>/)
-  // The computers a person paired are Your settings › Your computers, and the
-  // session debug is Admin › Advanced; neither is a menu row any more.
+  // The computers a person paired remain under Your settings.
   assert.doesNotMatch(popover, /ExecutorSection|DebugTokenButton/)
 })
 
