@@ -246,5 +246,14 @@
   "untitledAgent": "Agente sin nombre",
   "untitledTool": "Herramienta sin nombre",
   "untitledTrigger": "Activador sin nombre",
-  "untitledNode": "Nodo sin nombre"
+  "untitledNode": "Nodo sin nombre",
+  "canvasError": {
+    "mergeNamed": "«{{name}}» tiene más de una conexión entrante: el ejecutor no puede unir ramas.",
+    "fanOutNamed": "«{{name}}» tiene más de una conexión saliente: el ejecutor no puede crear ramas.",
+    "cycle": "El lienzo contiene un ciclo: conecta los pasos en una sola cadena hacia adelante.",
+    "disconnected": "Todos los pasos deben formar una sola cadena: conecta o elimina los nodos aislados.",
+    "disconnectedNamed": "«{{name}}» no está conectado: incorpóralo a la cadena o elimínalo."
+  },
+  "expressionTooLong": "La expresión supera los {{limit}} bytes: el compilador también la rechazaría al guardar.",
+  "invalidExpression": "Expresión no válida"
 }
