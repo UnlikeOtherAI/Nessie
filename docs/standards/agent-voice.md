@@ -69,6 +69,13 @@ reply is still a message):
   on the person's message is written in the run's own commit, never by the model
   ([reply-threads.md](reply-threads.md) → "One-on-one rooms").
 
+The shared voice instruction leads with the result or next required action.
+It omits process narration, repeated decisions, configuration reassurance and
+hypothetical caveats. Scope and setup belong in the reply only when they change
+a decision. Cards serve useful structured input and secure capture; a simple
+question stays in chat unless its workflow requires a specific card. The
+Librarian uses named document links, including for drafts awaiting review.
+
 A run also paints 👀 on the message it is working from
 (`worker/src/run/execute/working-marker.ts`), so a person scrolling back can
 see which message an agent picked up — the thinking bubble only shows in the

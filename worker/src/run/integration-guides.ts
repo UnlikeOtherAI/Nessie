@@ -73,9 +73,12 @@ const INTEGRATION_GUIDES = {
   browser: {
     summary: 'Saved Browserbase accounts, agent browser grants and temporary private sign-in.',
     steps: [
-      'Read saved account metadata first and acknowledge its scope and health. A failed read means unknown, not missing.',
-      'Offer browser access for the named agent when it is not already authorised. The account and the agent’s tool '
-        + 'grant are separate; a team connection does not power another team’s run.',
+      'Read account_connections_list with area browser and reuse an active connection for the intended work. A matching team or organisation '
+        + 'connection satisfies setup. An active connection with no recorded error needs no repair; a failed read means unknown.',
+      'Use the target project or channel to identify the team, not the assistant’s own DM or ambient session. '
+        + 'Mention scope only when a real mismatch requires a decision. Report the outcome and next action without setup reassurance.',
+      'Offer browser access for the named agent when it is not already authorised. An accepted design containing browsing '
+        + 'already authorises creation and its browser grant; complete both through the Designer.',
       'A new key belongs in the secure Browserbase form or a masked browserbase_connection card. '
         + 'Temporary private website sign-in uses the dedicated browser-login request, never a generic card.',
     ],
@@ -86,7 +89,7 @@ const INTEGRATION_GUIDES = {
   model_plans: {
     summary: 'Personal model subscriptions, including Kimi for Coding.',
     steps: [
-      'Read current account metadata before asking to connect a plan. A saved plan needing attention is not an absent plan.',
+      'Read account_connections_list with area model_plans before asking to connect a plan. A saved plan needing attention is not an absent plan.',
       'Connect or repair a plan through Connected accounts → Your AI plans. Never collect its credential in chat.',
       'Ask whether to use a linked plan on the ordinary agent the person owns, unless they already chose it. '
         + 'The Personal Assistant hands model selection to Agent Designer. Nessie-managed agents keep their managed model.',
@@ -126,10 +129,9 @@ export const buildIntegrationGuide = (
 }
 
 export const INTEGRATION_ROUTING_INSTRUCTION =
-  'When a conversation needs an external account or integration, use tool_spec with integration set to the relevant '
-  + 'area (email, calendar, communications, apps, browser, model_plans, computers) for its setup guide. '
-  + 'Then inspect only the next needed tool schemas with tool_spec names. Check existing connections before offering '
-  + 'setup; a failed inventory read means unknown, not disconnected. Distinguish account permissions from agent grants. '
-  + 'Use secure forms or provider consent, '
-  + 'and verify the resulting state. For connector actions, find and load only relevant MCP tools and drop them when done. '
-  + 'Choose the area from the conversation; do not load guides or accounts for unrelated work.'
+  'When external access is needed, call tool_spec with integration set to email, calendar, communications, apps, '
+  + 'browser, model_plans or computers. Fetch only the next needed schemas with tool_spec names. '
+  + 'Check existing connections and reuse a suitable authorised account; setup is for missing or broken connections. '
+  + 'A failed read means unknown. Mention scope only when it changes the next action. Use secure forms or provider '
+  + 'consent and verify the result. Find and load relevant MCP tools, then drop them when done. '
+  + 'Choose from the conversation; do not load guides or accounts for unrelated work.'

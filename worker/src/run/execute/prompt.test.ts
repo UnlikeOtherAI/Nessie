@@ -582,8 +582,8 @@ test('an empty prompt never appends an empty trailing user turn', () => {
 
 test('the shared main prompt guides proportionate completion without a token rule', () => {
   const system = systemContent(buildModelPrompt([], makeContext('Aria'), 'hi', null))
-  assert.match(system, /Complete the requested work before replying/)
-  assert.match(system, /clear, proportionate detail/)
+  assert.match(system, /perform the authorized work with the available tools before ending/)
+  assert.match(system, /add detail when it helps the person act or when they ask for it/)
   assert.doesNotMatch(system, /output-token cap/)
 })
 
