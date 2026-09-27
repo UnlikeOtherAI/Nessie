@@ -56,9 +56,9 @@ export const AgentModelField = ({
         />
       ) : null}
       <p className="text-xs leading-5 text-[color:var(--tx3)]">
-        To run this agent locally, connect Ollama on your own computer in{' '}
-        <Link className="underline" to="/settings/accounts?tab=ai">Connected accounts</Link>.
-        Local models never fall back to a cloud provider.
+        {t('overhaul.localIntro')}{' '}
+        <Link className="underline" to="/settings/accounts?tab=ai">{t('overhaul.connectedAccounts')}</Link>
+        {t('overhaul.localNoCloud')}
       </p>
       {error ? <p className="text-xs text-[color:var(--danger-text)]" role="alert">{error}</p> : null}
     </div>

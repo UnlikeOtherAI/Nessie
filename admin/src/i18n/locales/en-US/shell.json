@@ -43,7 +43,14 @@
       "backAgent": "Back to agent",
       "taskSets": "Task Sets",
       "sessions": "Sessions",
-      "backMail": "Back to Mail"
+      "backMail": "Back to Mail",
+      "backAutomations": "Back to Automations",
+      "backComputers": "Back to Computers",
+      "backSecurity": "Back to Security",
+      "backStatus": "Back to Status",
+      "backTeams": "Back to Teams",
+      "backToolRegistry": "Back to Tool registry",
+      "backYourSettings": "Back to Your settings"
     }
   },
   "focus": {
@@ -254,5 +261,9 @@
     "title": "Page not found",
     "description": "The page you were looking for does not exist or has moved.",
     "backToChannels": "Back to channels"
+  },
+  "overhaul": {
+    "projectSettings": "Project settings",
+    "yourSettings": "Your settings"
   }
 }

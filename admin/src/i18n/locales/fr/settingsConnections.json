@@ -306,7 +306,14 @@
     "blocked": "Personne ne peut terminer un nouveau jumelage. Les identifiants déjà créés restent actifs jusqu’à leur révocation ou leur expiration. Pour les désactiver, révoquez-les ci-dessous.",
     "title": "Agents jumelés",
     "empty": "Rien de jumelé. Aucun membre de cette organisation n'a jumelé un agent extérieur.",
-    "revokeFailed": "Cette accréditation ne pouvait pas être révoquée. C'est toujours en direct."
+    "revokeFailed": "Cette accréditation ne pouvait pas être révoquée. C'est toujours en direct.",
+    "programsTable": "Tableau des programmes",
+    "program": "Programme",
+    "status": "État",
+    "pairAgent": "Associer un agent",
+    "programsSignedInAsYou": "Programmes connectés en votre nom",
+    "pairDescription": "Claude Code, Codex et d’autres programmes utilisent Nessie en votre nom. Un programme dispose exactement des mêmes accès que vous, jamais davantage, et ne peut pas publier seul un document — votre approbation reste nécessaire. Vous pouvez retirer ici tout accès accordé.",
+    "nothingPairedDescription": "Aucun programme n’est associé pour le moment. Aucun programme ne détient d’identifiant pour votre compte."
   },
   "models": {
     "catalogueFailed": "Le catalogue de modèles n'a pas pu être lu.",

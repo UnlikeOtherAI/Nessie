@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useMemo, useState } from 'react'
 import { useAddChannelMember, useRemoveChannelMember } from '../../../../facades/channels/hooks'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
@@ -31,6 +32,7 @@ type DetailsPeopleProps = {
  * looks for them here.
  */
 export const DetailsPeople = ({ channel, channelUsers, currentUserId }: DetailsPeopleProps) => {
+  const { t } = useTranslation('channels')
   const removeMember = useRemoveChannelMember()
   const [search, setSearch] = useState('')
   const { filteredUsers } = useUserMemberFilters({ allUsers: [], members: channelUsers, search })
@@ -40,17 +42,17 @@ export const DetailsPeople = ({ channel, channelUsers, currentUserId }: DetailsP
     <div className="grid gap-3">
       <p className="text-sm text-[color:var(--tx2)]">
         {room
-          ? 'Agents are placed under Agents, by an organisation owner or admin.'
-          : 'A direct message stays between the people in it. Start a channel to include more people.'}
+          ? t('overhaul.agentsUnderAgents')
+          : t('overhaul.dmPrivacy')}
       </p>
       <Input
-        aria-label="Search people"
+        aria-label={t('overhaul.searchPeople')}
         onChange={(event) => setSearch(event.target.value)}
-        placeholder="Search people"
+        placeholder={t('overhaul.searchPeople')}
         value={search}
       />
       <FormError>
-        {removeMember.error ? formErrorMessage(removeMember.error, 'That person could not be removed.') : undefined}
+        {removeMember.error ? formErrorMessage(removeMember.error, t('overhaul.removePersonFailed')) : undefined}
       </FormError>
       <div className="grid gap-0.5">
         {filteredUsers.map((person) => (
@@ -60,13 +62,13 @@ export const DetailsPeople = ({ channel, channelUsers, currentUserId }: DetailsP
             currentUserId={currentUserId}
             key={person.id}
             onRemove={(userId) => removeMember.mutate({ channelId: channel.id, userId })}
-            removeLabel="Remove from channel"
+            removeLabel={t('overhaul.removeFromChannel')}
             removePending={removeMember.isPending}
             user={person}
           />
         ))}
         {filteredUsers.length === 0 ? (
-          <p className="px-3 py-6 text-center text-sm text-[color:var(--tx3)]">Nobody here matches that search.</p>
+          <p className="px-3 py-6 text-center text-sm text-[color:var(--tx3)]">{t('overhaul.noPeopleMatch')}</p>
         ) : null}
       </div>
     </div>
@@ -82,6 +84,7 @@ type DetailsAddPeopleProps = {
 
 /** The screen over People that adds a person to a room. */
 export const DetailsAddPeople = ({ allUsers, channel, channelUsers, currentUserId }: DetailsAddPeopleProps) => {
+  const { t } = useTranslation('channels')
   const addMember = useAddChannelMember()
   const [search, setSearch] = useState('')
   const others = useMemo(
@@ -94,8 +97,8 @@ export const DetailsAddPeople = ({ allUsers, channel, channelUsers, currentUserI
     return (
       <p className="py-8 text-center text-sm text-[color:var(--tx3)]">
         {isRoom(channel)
-          ? 'Only members of this channel, or an organisation owner or admin, can add people to it.'
-          : 'A direct message stays between the people in it. Start a channel to include more people.'}
+          ? t('overhaul.peopleAddPermission')
+          : t('overhaul.dmPrivacy')}
       </p>
     )
   }
@@ -103,14 +106,14 @@ export const DetailsAddPeople = ({ allUsers, channel, channelUsers, currentUserI
   return (
     <div className="grid gap-3">
       <Input
-        aria-label="Find people to add"
+        aria-label={t('overhaul.findPeopleAdd')}
         onChange={(event) => setSearch(event.target.value)}
-        placeholder="Type a name or email address"
+        placeholder={t('overhaul.nameOrEmail')}
         value={search}
       />
-      <p className="text-xs text-[color:var(--tx3)]">People already in this conversation are not shown.</p>
+      <p className="text-xs text-[color:var(--tx3)]">{t('overhaul.alreadyInConversation')}</p>
       <FormError>
-        {addMember.error ? formErrorMessage(addMember.error, 'That person could not be added.') : undefined}
+        {addMember.error ? formErrorMessage(addMember.error, t('overhaul.addPersonFailed')) : undefined}
       </FormError>
       <div className="grid gap-0.5">
         {availableUsers.map((person) => (
@@ -122,7 +125,7 @@ export const DetailsAddPeople = ({ allUsers, channel, channelUsers, currentUserI
           />
         ))}
         {availableUsers.length === 0 ? (
-          <p className="px-3 py-6 text-center text-sm text-[color:var(--tx3)]">No people are available to add.</p>
+          <p className="px-3 py-6 text-center text-sm text-[color:var(--tx3)]">{t('overhaul.noPeopleAvailable')}</p>
         ) : null}
       </div>
     </div>

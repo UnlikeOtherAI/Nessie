@@ -306,7 +306,14 @@
     "blocked": "Nessuno può completare una nuova associazione. Le credenziali già rilasciate restano attive finché non vengono revocate o scadono. Per disattivarle, revocale qui sotto.",
     "title": "Agenti accoppiati",
     "empty": "Niente accoppiato. Nessun membro di questa organizzazione ha accoppiato un agente esterno.",
-    "revokeFailed": "Quella credenziale non poteva essere revocata. È ancora in diretta."
+    "revokeFailed": "Quella credenziale non poteva essere revocata. È ancora in diretta.",
+    "programsTable": "Tabella dei programmi",
+    "program": "Programma",
+    "status": "Stato",
+    "pairAgent": "Abbina un agente",
+    "programsSignedInAsYou": "Programmi connessi come te",
+    "pairDescription": "Claude Code, Codex e altri programmi usano Nessie per tuo conto. Un programma ha esattamente i tuoi stessi accessi, mai di più, e non può pubblicare un documento da solo: serve la tua approvazione. Puoi revocare qui ogni accesso concesso.",
+    "nothingPairedDescription": "Non c’è ancora nulla di abbinato. Nessun programma possiede una credenziale per il tuo account."
   },
   "models": {
     "catalogueFailed": "Impossibile leggere il catalogo dei modelli.",

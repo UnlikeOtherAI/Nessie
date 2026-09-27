@@ -900,5 +900,43 @@
     "pauseTitle": "Pause automatic access?",
     "removeBody": "People already in these teams keep their access — removing {{domain}} only stops new people being added. You can add the domain again later.",
     "removeDomainTitle": "Remove this domain?"
+  },
+  "people": {
+    "localCredentials": "They sign in with this email and password.",
+    "addMember": "Add member",
+    "displayName": "Display name",
+    "email": "Email",
+    "password": "Password",
+    "role": "Role",
+    "cancel": "Cancel",
+    "adding": "Adding…",
+    "addToTeam": "Add to team",
+    "addToTeamDescription": "Choose somebody in your organisation to join {{value}}.",
+    "everyoneAlreadyInTeam": "Everybody in your organisation is already in {{value}}.",
+    "peopleLoadFailed": "People could not be loaded.",
+    "loadingPeople": "Loading people…",
+    "person": "Person",
+    "chooseSomebody": "Choose somebody…",
+    "you": "(You)",
+    "deactivated": "Deactivated",
+    "roleFor": "Role for {{value}}",
+    "reactivate": "Reactivate",
+    "deactivate": "Deactivate",
+    "noTeam": "No team",
+    "roleInTeam": "{{role}} in this team",
+    "owner": "Owner",
+    "admin": "Admin",
+    "member": "Member",
+    "viewer": "Viewer",
+    "addMemberFailed": "Could not add this member. Try again.",
+    "memberAddedTitle": "Member added",
+    "memberAddedBody": "{{name}} can sign in now.",
+    "changeRoleFailed": "Could not change this member’s role. Try again.",
+    "memberUpdateFailed": "Could not update this member. Try again.",
+    "passwordLength": "At least 8 characters.",
+    "addToTeamFailed": "Couldn’t add them to this team. Try again."
+  },
+  "overhaul": {
+    "addToTeamFailed": "Couldn’t add them to this team. Try again."
   }
 }

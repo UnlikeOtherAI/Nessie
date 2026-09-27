@@ -1,4 +1,5 @@
 import type { ChannelDecisionPolicy } from '@nessie/schemas'
+import { useTranslation } from 'react-i18next'
 import type { AgentRecord } from '../../lib/api-client'
 import { ChannelDecisionQuestionEditor } from './ChannelDecisionQuestionEditor'
 import { FormField } from './FormField'
@@ -15,11 +16,12 @@ type Props = {
  * The channel's one policy editor; Details › How agents respond owns saving.
  * Its words name what the policy does, never the model that evaluates it.
  */
-export const ChannelDecisionPolicyEditor = ({ agents, errors, onChange, policy }: Props) => (
-  <section aria-label="How agents respond" className="grid min-w-0 gap-4">
+export const ChannelDecisionPolicyEditor = ({ agents, errors, onChange, policy }: Props) => {
+  const { t } = useTranslation('channels')
+  return (
+  <section aria-label={t('decisions.title')} className="grid min-w-0 gap-4">
     <p className="text-sm text-[color:var(--tx2)]">
-      Agents decide for each new message whether to reply, acknowledge it, or do follow-up work.
-      Set the choices that matter in this channel.
+      {t('decisions.intro')}
     </p>
     <label className="flex items-center gap-3 text-sm font-semibold">
       <input
@@ -27,12 +29,12 @@ export const ChannelDecisionPolicyEditor = ({ agents, errors, onChange, policy }
         onChange={(event) => onChange({ ...policy, enabled: event.target.checked })}
         type="checkbox"
       />
-      Use these decisions in this channel
+      {t('decisions.useJev')}
     </label>
     <p className="text-xs text-[color:var(--tx3)]">
       {policy.enabled
-        ? 'Saving enables these decisions for new messages. Follow-up work uses the selected agent’s existing access and approvals.'
-        : 'These choices stay saved while they are off. Agents use their usual response decisions.'}
+        ? t('decisions.enabledHelp')
+        : t('decisions.disabledHelp')}
     </p>
     <FormField error={errors.instructions} label={t('decisions.guidance')}>
       <Textarea
@@ -146,4 +148,3 @@ export const ChannelDecisionPolicyEditor = ({ agents, errors, onChange, policy }
   </section>
   )
 }
-import { useTranslation } from 'react-i18next'

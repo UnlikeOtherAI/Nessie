@@ -18,7 +18,7 @@
     "title": "Navigace",
     "open": "Otevřít navigaci",
     "skipToContent": "Přejít na obsah",
-    "knowledgeRail": "Znalosti",
+    "knowledgeRail": "Dok.",
     "parents": {
       "back": "Zpět",
       "backChannels": "Zpět na kanály",
@@ -43,7 +43,14 @@
       "backAgent": "Zpět k agentovi",
       "taskSets": "Sady úloh",
       "sessions": "Relace",
-      "backMail": "Zpět do pošty"
+      "backMail": "Zpět do pošty",
+      "backAutomations": "Zpět na automatizace",
+      "backComputers": "Zpět na počítače",
+      "backSecurity": "Zpět na zabezpečení",
+      "backStatus": "Zpět na stav",
+      "backTeams": "Zpět na týmy",
+      "backToolRegistry": "Zpět do registru nástrojů",
+      "backYourSettings": "Zpět do nastavení"
     }
   },
   "focus": {
@@ -254,5 +261,9 @@
     "title": "Stránka nenalezena",
     "description": "Stránka, kterou hledáte, neexistuje nebo byla přesunuta.",
     "backToChannels": "Zpět na kanály"
+  },
+  "overhaul": {
+    "projectSettings": "Nastavení projektu",
+    "yourSettings": "Vaše nastavení"
   }
 }

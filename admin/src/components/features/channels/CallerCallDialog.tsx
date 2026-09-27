@@ -103,7 +103,7 @@ export const CallerCallDialog = ({
     <Dialog
       description={(
         <>
-          in #{channelLabel} via {canManageCallSettings ? (
+          {t('overhaul.callIn')}{channelLabel} {t('overhaul.callVia')} {canManageCallSettings ? (
             <Link className="text-[color:var(--accent)] underline-offset-2 hover:underline" to="/admin/teams">
               {providerLabel}
             </Link>
