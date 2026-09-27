@@ -75,7 +75,7 @@ const chunk = (id, kind, content, extra = {}) => ({ content, createdAt: T0, id, 
 const thinkingLog = (returned) => ({
   entries: [
     chunk('1', 'reasoning', 'I will open the pricing page in Kelpie and look at how it renders.'),
-    chunk('2', 'tool', 'executor_mcp_call: server=kelpie, tool=navigate, url=https://example.com'),
+    chunk('2', 'tool', 'executor_mcp_call: {"server":"kelpie","tool":"navigate","url":"https://example.com"}'),
     chunk('3', 'reasoning', 'The page loaded. A screenshot will show whether the hero fits.'),
     chunk('4', 'tool', 'executor_mcp_call: server=kelpie, tool=screenshot', returned ? { attachments: images } : {}),
     ...(returned ? [chunk('5', 'reasoning', 'The hero fits; the pricing table wraps at this width.')] : []),
@@ -231,6 +231,8 @@ const thoughtSurface = async (browser, contextOptions) => {
   const toolLines = dialog.getByTestId('thought-process-tool')
   await dialog.waitFor()
   await toolLines.nth(1).waitFor()
+  assert.match(await toolLines.nth(0).innerText(), /Working with a connected app\.$/)
+  assert.doesNotMatch(await dialog.innerText(), /\{"server"|executor_mcp_call|url=https/)
   await page.waitForTimeout(300)
   assert.equal(state.logReads, 1, 'the dialog reads the full log when it opens')
   assert.equal(await dialog.getByTestId('tool-screenshot').count(), 0, 'a call still running shows nothing')

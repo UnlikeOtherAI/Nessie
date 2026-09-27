@@ -4,6 +4,7 @@ import {
   attributionFromActorContext,
   recordInferenceUsage,
   type ProviderMessage,
+  type JsonObjectResponseFormat,
   type ToolSchemaDescriptor,
 } from '@nessie/runtime'
 import type {
@@ -56,6 +57,7 @@ type RunInferenceGraphInput = {
   organizationId: string
   /** See `PrepareProviderMessages`; only the main agent loop passes one. */
   prepareMessages?: PrepareProviderMessages
+  responseFormat?: JsonObjectResponseFormat
   reasoningEffort?: ProviderReasoningEffort
   requestHeadersForProvider?: ProviderRequestHeadersResolver
   /**
@@ -158,6 +160,7 @@ const executeSingleMode = async (
     signal?: AbortSignal
     organizationId: string
     prepareMessages?: PrepareProviderMessages
+    responseFormat?: JsonObjectResponseFormat
     reasoningEffort?: ProviderReasoningEffort
     route: ResolvedRoute
     routeSource: 'direct' | 'routing-profile'
@@ -199,6 +202,7 @@ const executeSingleMode = async (
     ...(input.prepareMessages ? { prepareMessages: input.prepareMessages } : {}),
     profileId: input.route.profileId,
     signal: input.signal,
+    responseFormat: input.responseFormat,
     reasoningEffort: input.reasoningEffort,
     routeSource: input.routeSource,
     requestHeadersForProvider: input.requestHeadersForProvider,
@@ -267,6 +271,7 @@ export const runInferenceGraph = async (
     onVisibleTextDelta: input.onVisibleTextDelta,
     organizationId: input.organizationId,
     ...(input.prepareMessages ? { prepareMessages: input.prepareMessages } : {}),
+    responseFormat: input.responseFormat,
     reasoningEffort: input.reasoningEffort,
     route,
     signal: input.signal,

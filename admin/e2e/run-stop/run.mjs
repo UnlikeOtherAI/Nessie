@@ -99,11 +99,11 @@ try {
   const { context, errors, page, state } = await openCase(browser, {
     viewport: { height: 900, width: 1100 },
   })
-  const stopCto = page.getByRole('button', { name: 'Stop CTO', exact: true })
+  const stopCto = page.getByRole('region', { name: 'Channel', exact: true }).getByRole('button', { name: 'Stop CTO', exact: true })
   const stopResearcher = page.getByRole('button', { name: 'Stop Researcher', exact: true })
   const stopAgent = page.getByRole('button', { name: 'Stop Release manager', exact: true })
   const opened = page.getByTestId('opened')
-  const ctoBubble = page.getByTestId('thinking-bubble').filter({ hasText: 'CTO' })
+  const ctoBubble = page.getByRole('region', { name: 'Channel', exact: true }).getByTestId('thinking-bubble').filter({ hasText: 'CTO' })
   const agentPage = page.getByRole('region', { name: 'Agent page' })
 
   await stopCto.waitFor()
@@ -119,6 +119,38 @@ try {
   assert.ok(Math.round(desktopBox.width) === 26 && Math.round(desktopBox.height) === 26,
     `Stop is the 26px action button under a mouse, got ${desktopBox.width}×${desktopBox.height}`)
   await page.screenshot({ fullPage: true, path: resolve(screenshots, '01-live.png') })
+
+  // Preserve post -> think -> post, with the active bubble under every update.
+  for (const [runId, region] of [[RUN_CHANNEL, channel],
+    ['00000000-0000-4000-8000-0000000000a7', replyThread]]) {
+    for (const [step, text] of ['Here is the first result.', '\n\nHere is what I found next.'].entries()) {
+      await page.evaluate(({ id, delta }) => window.__runStopFixture.streamText(id, delta), { id: runId, delta: text })
+      await region.getByTestId('streaming-message').getByText(/Here is the first result/).waitFor()
+      for (let frame = 0; frame < 2; frame += 1) {
+        const row = await boxOf(region.getByTestId('streaming-message'))
+        const bubble = await boxOf(region.getByTestId('thinking-bubble').last())
+        assert.ok(bubble.y >= row.y + row.height, 'thinking stays below the latest post')
+        await region.screenshot({ path: resolve(screenshots, `progress-${runId}-${step}-${frame}.png`) })
+        await page.waitForTimeout(500)
+      }
+    }
+    assert.match(await region.getByTestId('streaming-message').innerText(), /first result[\s\S]*found next/)
+  }
+  const feedback = page.getByRole('region', { name: 'Immediate feedback' })
+  await page.clock.install()
+  await feedback.getByRole('button', { name: 'Send message', exact: true }).click()
+  await feedback.getByTestId('liveness-hint').waitFor()
+  assert.match(await feedback.getByTestId('liveness-hint').innerText(), /Waiting for a reply/)
+  await page.clock.fastForward(14_000)
+  assert.equal(await feedback.getByTestId('liveness-hint').count(), 1, 'slow engagement still shows feedback')
+  await feedback.getByRole('button', { name: 'Agent starts working' }).click()
+  await page.clock.fastForward(65_000)
+  assert.equal(await feedback.getByTestId('liveness-hint').count(), 1, 'eyes hold feedback through slow setup')
+  await feedback.getByRole('button', { name: 'Run starts', exact: true }).click()
+  await feedback.getByTestId('thinking-bubble').waitFor()
+  assert.equal(await feedback.getByTestId('liveness-hint').count(), 0, 'handoff never shows two indicators')
+  await feedback.screenshot({ path: resolve(screenshots, 'feedback-handoff.png') })
+  await page.clock.resume()
 
   // The channel bubble: the request, and the pending state before and after
   // the answer. The bubble itself must not open.
@@ -145,7 +177,7 @@ try {
   // already finished: Stop comes back and says why.
   await stopResearcher.focus()
   await page.keyboard.press('Enter')
-  await page.getByRole('alert').getByText('Run already completed', { exact: true }).waitFor()
+  await page.getByRole('alert').getByText('Couldn’t stop this run. Try again.', { exact: true }).waitFor()
   assert.deepEqual(state.cancels, [RUN_CHANNEL, RUN_THREAD])
   assert.equal(await stopResearcher.count(), 1, 'a refused Stop is offered again')
   assert.equal(await opened.innerText(), 'Nothing opened', 'Enter on Stop does not open the bubble')
@@ -166,7 +198,7 @@ try {
   // `run.updated`: the status read names no current run, so Stop leaves.
   state.agentRunId = null
   await page.evaluate(() => { window.__runStopFixture.runUpdated('idle') })
-  await agentPage.getByText('idle', { exact: true }).waitFor()
+  await agentPage.getByText('Idle', { exact: true }).waitFor()
   await agentPage.getByTestId('run-stop').waitFor({ state: 'detached' })
 
   // A later run is offered Stop afresh, never inherits the last "Stopping…".
@@ -188,7 +220,7 @@ try {
     state.agentRunId = runId
     state.agentStatus = agentStatus
     await page.evaluate((status) => { window.__runStopFixture.runUpdated(status) }, agentStatus)
-    await agentPage.getByText(agentStatus, { exact: true }).waitFor()
+    await agentPage.getByText(agentStatus === 'waiting_approval' ? 'Waiting for approval' : 'Waiting for your input', { exact: true }).waitFor()
     await stopAgent.waitFor()
     assert.equal(await agentPage.getByText('Stopping…', { exact: true }).count(), 0,
       `${agentStatus}: a new run never inherits the last Stopping…`)

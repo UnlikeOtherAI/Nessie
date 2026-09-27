@@ -78,9 +78,17 @@ Librarian uses named document links, including for drafts awaiting review.
 
 A run also paints 👀 on the message it is working from
 (`worker/src/run/execute/working-marker.ts`), so a person scrolling back can
-see which message an agent picked up — the thinking bubble only shows in the
-composer, and only while somebody is watching. The run owns that marker, not
+see which message an agent picked up — the thinking bubble follows the latest reply text
+in the conversation, and only while somebody is watching. The run owns that marker, not
 the model: removal is fused to the terminal status transition in
 `lifecycle.ts` `updateRunStatus`, so completion, failure, budget stop and
 cancellation all clear it without having to remember, and a crashed run clears
 it when the queue re-delivers it to a terminal state.
+
+
+Progress belongs in the thinking surface as short, readable sentences about what
+the agent is checking or doing. Never copy tool argument JSON or protocol dumps
+into that surface. The completion reviewer knows the platform delivers accepted
+final answers automatically. Its cloud utility inference explicitly requests
+JSON object mode; the existing boolean/reason validation remains strict. A
+provider's unrelated prose is not accepted as a completion decision.

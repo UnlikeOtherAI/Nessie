@@ -1,4 +1,4 @@
-import { Fragment, useMemo, type ReactNode } from 'react'
+import { useMemo, type ReactNode } from 'react'
 import type { AgentIdentity } from '../../shared/agent-identity'
 import type { PendingStreamMessage } from '../../../facades/threads/thinking'
 import { StreamingMessageRow } from './ChannelTransientMessageRows'
@@ -41,35 +41,34 @@ export const ChannelLiveStreamTail = ({
 
   return (
     <>
-      {bottomPendingEntries.map((entry) => {
-        const { agent: pendingAgent, name: pendingDisplayName } = resolveAgentIdentity(
-          entry.agentId,
-        )
-        // A bubble directly above already says the agent is thinking, so the
-        // streaming row waits for actual reply text instead of repeating it.
-        const showStreamingRow = entry.content.length > 0
-
+      {bottomPendingEntries.filter((entry) => entry.content.length > 0).map((entry) => {
+        const { agent, name } = resolveAgentIdentity(entry.agentId)
         return (
-          <Fragment key={entry.runId}>
-            <ThinkingBubble
-              agent={pendingAgent}
-              agentName={pendingDisplayName}
-              entry={entry}
-              token={token}
-              variant="full"
-              onOpen={onOpenThoughtProcess}
-            />
-            {showStreamingRow ? (
-              <StreamingMessageRow
-                agent={pendingAgent}
-                displayName={pendingDisplayName}
-                entry={entry}
-                isDedicatedAgentConversation={isDedicatedAgentConversation}
-                renderContent={renderContent}
-                token={token}
-              />
-            ) : null}
-          </Fragment>
+          <StreamingMessageRow
+            key={entry.runId}
+            agent={agent}
+            displayName={name}
+            entry={entry}
+            isDedicatedAgentConversation={isDedicatedAgentConversation}
+            renderContent={renderContent}
+            token={token}
+          />
+        )
+      })}
+      {/* Work can continue after a post. Every active bubble follows the latest
+          visible text, including text from another run on this surface. */}
+      {bottomPendingEntries.map((entry) => {
+        const { agent, name } = resolveAgentIdentity(entry.agentId)
+        return (
+          <ThinkingBubble
+            key={entry.runId}
+            agent={agent}
+            agentName={name}
+            entry={entry}
+            token={token}
+            variant="full"
+            onOpen={onOpenThoughtProcess}
+          />
         )
       })}
     </>

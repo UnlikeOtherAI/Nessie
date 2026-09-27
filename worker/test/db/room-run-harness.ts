@@ -148,7 +148,9 @@ const seedRoom = async (
   }
 }
 
-export const startRoomHarness = async () => {
+export const startRoomHarness = async (options: {
+  onStreamStart?: (runId: string, prisma: PrismaClient) => Promise<void>
+} = {}) => {
   const { createMockLlmServer, parseScenario } = await import('@nessie/mock-llm')
   let reply = 'Nothing to say.'
   const requests: string[] = []
@@ -164,6 +166,13 @@ export const startRoomHarness = async () => {
   const { queueTriggerRun } = await import('../../src/control/trigger-run.js')
   const { partitionByDisclosure, resolveDisclosureViewer } = await import('@nessie/runtime')
   const prisma = pipeline.prisma
+  if (options.onStreamStart) {
+    const publish = pipeline.deps.realtimeTransport.publishSse.bind(pipeline.deps.realtimeTransport)
+    pipeline.deps.realtimeTransport.publishSse = async (threadId, event, data) => {
+      if (event === 'stream.start' && 'runId' in data) await options.onStreamStart!(String(data.runId), prisma)
+      return publish(threadId, event, data)
+    }
+  }
 
   // Runs one queued run to completion with the given reply, and returns what
   // it posted and every request the model received while it ran.

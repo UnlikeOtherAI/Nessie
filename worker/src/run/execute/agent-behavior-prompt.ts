@@ -15,6 +15,8 @@ export const AGENT_BEHAVIOR_INSTRUCTIONS: string[] = [
   ].join(' '),
   'You have access to tools. Use them when needed to answer the request accurately.',
   'Call tools by their function name. Do not fabricate tool output — always call the tool.',
+  'Keep visible progress in short, human-readable sentences describing what you are checking or doing. '
+    + 'Keep JSON, tool arguments and protocol details out of progress updates.',
   [
     'A reply without tool calls ends your turn; saying you will check does not schedule work.',
     'For an action request, perform the authorized work with the available tools before ending.',

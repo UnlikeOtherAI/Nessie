@@ -21,6 +21,7 @@ import { ChannelMessageRow } from './ChannelMessageRow'
 import type { DisclosureDuration } from './RestrictedMessageCard'
 import { OptimisticMessageRow } from './ChannelTransientMessageRows'
 import { ChannelLiveStreamTail } from './ChannelLiveStreamTail'
+import { AgentLivenessHint } from './AgentLivenessHint'
 import { ThinkingBubble } from './ThinkingBubble'
 import { useAttachmentViewer } from '../../shared/AttachmentViewer'
 import { useDocumentStreamDialog } from './DocumentStreamDialog'
@@ -454,20 +455,7 @@ export const ChannelMessageFeed = ({
             anonymous by design — no avatar, no agent name — because no run exists
             yet and the engagement decision may still decline.
           */}
-          {showLivenessHint ? (
-            <div
-              aria-label={t('messageFeed.waiting')}
-              className="flex items-center py-1 pl-12 pr-5"
-              data-testid="liveness-hint"
-              role="status"
-            >
-              <span aria-hidden="true" className="liveness-dots">
-                <span />
-                <span />
-                <span />
-              </span>
-            </div>
-          ) : null}
+          {showLivenessHint ? <AgentLivenessHint /> : null}
 
           {documentChips}
 

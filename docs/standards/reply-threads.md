@@ -213,4 +213,21 @@ own room.
 
 ## Liveness (client only, no server events)
 
-The thread SSE reconnect policy lives in `admin/src/facades/threads/stream-retry.ts`: only **403/404** end the loop (the viewer cannot see this thread); every other outcome — 401 mid token rotation, any 5xx, a bodyless 200, a network error — reconnects with equal-jitter exponential backoff (1 s base, 30 s cap) that resets on each established connection. It used to `break` on any non-OK response, which killed bubbles and streaming text for the rest of the component's mount while replies kept arriving over the WebSocket refetch path. Because `stream.start` only fires after queue pickup, the engagement-decision call, a second queue hop, run claim, toolset assembly and memory retrieval, the admin also shows one **anonymous ambient line** — three muted `.liveness-dots`, no name, no avatar (`liveness-hint.ts` + `useAgentLivenessHint.ts`, `ChannelMessageFeed` `showLivenessHint`) — from the moment the viewer posts into a surface that structurally has an agent (bound agent, PA DM, or external-agent DM). It never names an actor because the engagement decision is model-judged and may decline, and it clears on the first of: a pending stream entry for that surface (the bubble *is* the indicator, so the two are never painted together — visibility is derived during render, not cleared in an effect), a message from anyone but the viewer, an agent reaction (`acknowledge`), or 10 s. Idle renders nothing; the channel feed and the reply panel share the one hook and the one feed component.
+The thread SSE reconnect policy lives in `admin/src/facades/threads/stream-retry.ts`: only **403/404** end the loop (the viewer cannot see this thread); every other outcome — 401 mid token rotation, any 5xx, a bodyless 200, a network error — reconnects with equal-jitter exponential backoff (1 s base, 30 s cap) that resets on each established connection. It used to `break` on any non-OK response, which killed bubbles and streaming text for the rest of the component's mount while replies kept arriving over the WebSocket refetch path. Because `stream.start` only fires after queue pickup, the engagement-decision call, a second queue hop, run claim, the admin also shows one **anonymous ambient line** — a translated “Waiting for a reply” label with three muted `.liveness-dots`, no name, no avatar (`liveness-hint.ts` + `useAgentLivenessHint.ts`, `ChannelMessageFeed` `showLivenessHint`) — from the moment the viewer posts into a surface that structurally has an agent (bound agent, PA DM, or external-agent DM). It never names an actor because the engagement decision is model-judged and may decline, and it clears on the first of: a pending stream entry for that surface (the bubble *is* the indicator, so the two are never painted together — visibility is derived during render, not cleared in an effect), a message from anyone but the viewer, a settled agent reaction (`acknowledge`), or 60 s without a new working marker. 👀 is work in progress, not an acknowledgement: it keeps the hint alive until the run bubble or result takes over. Idle renders nothing; the channel feed and the reply panel share the one hook and the one feed component.
+
+
+The run publishes `stream.start` immediately after its successful execution claim
+and working marker, before prompt/plan, toolset and memory setup. Setup failures
+use the same terminal stream cleanup as inference failures. A model may post,
+continue thinking, and post again: streaming text is retained, and full thinking
+bubbles follow all visible reply text at the tail of their surface. The resolved
+reply location is also passed to the model as platform context: accepted final
+answers are delivered automatically, without a separate send tool. This grants
+no authority to change saved schedules or instructions.
+
+Thinking surfaces show readable progress rather than argument JSON. Tool lines
+use the tool's display label; full arguments remain on the linked ToolCall for
+audit. Historical tool lines are presented as action labels, and JSON/code blocks
+are omitted from visible reasoning while surrounding prose and screenshot links
+remain. Progress prompts request short, human-readable sentences. These are
+presentation rules, not changes to tool authorization or disclosure gates.
