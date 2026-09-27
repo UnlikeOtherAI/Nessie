@@ -728,10 +728,6 @@
         "label": "Apps & connectors",
         "description": "Installing and authorizing third-party apps and connectors."
       },
-      "machines": {
-        "label": "Pairing & machines",
-        "description": "Pairing and controlling machines that run work locally."
-      },
       "connectors": {
         "label": "Connectors (MCP)",
         "description": "Tools provided by apps installed for this organization."
@@ -739,6 +735,22 @@
       "other": {
         "label": "Other",
         "description": "Registered for this organization without a declared category."
+      },
+      "executors": {
+        "label": "Executors",
+        "description": "Pairing and controlling machines that run work locally."
+      },
+      "dashboards": {
+        "label": "Dashboards",
+        "description": "Building and reading dashboards and their widgets."
+      },
+      "workflows": {
+        "label": "Workflows",
+        "description": "Recording, previewing, and carrying state through workflows."
+      },
+      "team": {
+        "label": "People & team",
+        "description": "Searching the team directory and changing preferences."
       }
     }
   }
