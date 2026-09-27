@@ -69,7 +69,7 @@ export type SseEventMap = {
     // withheld and the client must refetch through the gated endpoint.
     restricted?: true
   }
-  'message.reaction': { messageId: string; agentId?: AgentId; userId?: string; emoji: string }
+  'message.reaction': MessageReactionEvent
   // Live document composition (`kb_document_compose`). `stream.document.delta`
   // is EPHEMERAL — notify-only, never a `thread_stream_events` row — because a
   // per-provider-chunk durable insert is the write-amplification mistake
@@ -195,11 +195,28 @@ export const StreamDoneEventSchema = z.object({
   messageId: NonEmptyStringSchema.optional(),
 })
 export type StreamDoneEvent = z.infer<typeof StreamDoneEventSchema>
+export const MessageReactionRecordSchema = z.object({
+  id: NonEmptyStringSchema,
+  messageId: NonEmptyStringSchema,
+  agentId: NonEmptyStringSchema.nullish(),
+  onBehalfOfUserId: z.string().uuid().nullish(),
+  userId: z.string().uuid().nullish(),
+  emoji: z.string(),
+  createdAt: TimestampSchema,
+})
+export type MessageReactionRecord = z.infer<typeof MessageReactionRecordSchema>
+
 export const MessageReactionEventSchema = z.object({
   messageId: NonEmptyStringSchema,
   agentId: AgentIdSchema.optional(),
   userId: z.string().uuid().optional(),
+  onBehalfOfUserId: z.string().uuid().optional(),
   emoji: z.string(),
+  // Older durable events have no mutation and require a fresh authorized read.
+  mutation: z.object({
+    operation: z.enum(['upsert', 'remove']),
+    reaction: MessageReactionRecordSchema,
+  }).optional(),
 })
 export type MessageReactionEvent = z.infer<typeof MessageReactionEventSchema>
 const SessionIdSchema = z.string().uuid()

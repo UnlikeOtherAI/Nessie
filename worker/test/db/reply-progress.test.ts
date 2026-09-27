@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { MessageReactionEventSchema } from '@nessie/schemas'
 import { startRoomHarness } from './room-run-harness.js'
 import { runDatabaseTest } from './support.js'
 
@@ -8,6 +9,17 @@ runDatabaseTest('scheduled and interactive replies announce work before setup an
     onStreamStart: async (runId, prisma) => {
       assert.equal(await prisma.plan.count({ where: { runId } }), 0, 'feedback precedes plan and tool setup')
       assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: runId } })).status, 'running')
+      const run = await prisma.run.findUniqueOrThrow({ where: { id: runId } })
+      if (run.triggerMessageId) {
+        const events = await prisma.$queryRaw<Array<{ data: unknown }>>`
+          SELECT data FROM thread_stream_events
+          WHERE thread_id = ${run.threadId}::uuid AND event_name = 'message.reaction' ORDER BY id DESC LIMIT 1
+        `
+        const event = MessageReactionEventSchema.parse(events[0]?.data)
+        assert.equal(event.mutation?.operation, 'upsert', 'eyes are actionable before stream.start')
+        assert.equal(event.mutation?.reaction.messageId, run.triggerMessageId)
+        assert.equal(event.mutation?.reaction.emoji, '👀')
+      }
       started.push(runId)
     },
   })
@@ -30,6 +42,13 @@ runDatabaseTest('scheduled and interactive replies announce work before setup an
   const events = await harness.prisma.$queryRaw<Array<{ event_name: string }>>`
     SELECT event_name FROM thread_stream_events WHERE data->>'runId' = ${reply.runId} ORDER BY id
   `
+  const reactions = await harness.prisma.$queryRaw<Array<{ data: unknown }>>`
+    SELECT data FROM thread_stream_events WHERE thread_id = ${room.roomThreadId}::uuid
+      AND event_name = 'message.reaction' AND data->>'messageId' = ${reply.posted.rootMessageId} ORDER BY id
+  `
+  const mutations = reactions.map((event) => MessageReactionEventSchema.parse(event.data).mutation)
+  assert.deepEqual(mutations.map((mutation) => mutation?.operation), ['upsert', 'remove'])
+  assert.equal(mutations[0]?.reaction.id, mutations[1]?.reaction.id, 'clear removes the exact committed row')
   assert.equal(events.filter((event) => event.event_name === 'stream.start').length, 1)
   assert.equal(events.filter((event) => event.event_name.startsWith('stream.')).at(-1)?.event_name, 'stream.done')
 })

@@ -199,3 +199,16 @@ The reason is cost and latency, not a different judgement: the generative
 orchestrator spends a reasoning-model call on every human message in every
 shared room, most of them people talking to each other, while Jev answers in
 a few hundred milliseconds for about $0.00003.
+
+### Requested reply destination
+
+The policy judge, ordinary engagement judge and generative orchestrator share
+`runtime/reply-placement.ts`: a human's requested main-chat or thread destination
+in the visible conversation takes precedence over the default exchange/thread
+classification. A retry inherits the human request it refers to; an assistant's
+earlier refusal does not redefine that request. The choice is only between this
+room and its reply thread, never authorization to write elsewhere. Existing
+structural routing constraints still apply. The agent's delivery prompt names
+the resolved location; completion judges do not accept a missing posting tool
+as a blocker for the answer Nessie automatically publishes there. Actual access
+limits and changes to future schedules remain separate requirements.

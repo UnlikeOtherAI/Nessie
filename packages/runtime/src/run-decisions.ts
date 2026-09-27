@@ -83,7 +83,10 @@ export const completionDigest = (
     }
   }
   const digest = {
-    conventions: 'An answer that is only ✅ reports that the work was done without writing about it.',
+    conventions: 'An answer that is only ✅ reports that the work was done without writing about it. '
+      + 'Nessie automatically publishes the accepted answer at this run\'s resolved conversation location. '
+      + 'No messaging tool is needed for that answer. This does not grant access to other conversations '
+      + 'or change future schedules.',
     latest_request: excerpt(request, 4_000),
     conversation_before_it: before,
     work_this_turn: steps,
@@ -104,7 +107,9 @@ const COMPLETION_QUESTION = choice(
     complete: 'Yes. The answer gives the result, reports work that was actually done, asks a question '
       + 'the agent genuinely needs answered, or names a blocker only the person or an outside event can clear.',
     unfinished: 'No. The answer only promises, plans or announces work that was not done, says what it '
-      + 'will do next, or a tool result leaves an authorized step undone or failed without saying so.',
+      + 'will do next, or a tool result leaves an authorized step undone or failed without saying so. '
+      + 'Also unfinished: it refuses to provide the requested answer at the resolved location solely '
+      + 'because it lacks a send/post tool; the platform delivers that answer automatically.',
   },
 )
 
