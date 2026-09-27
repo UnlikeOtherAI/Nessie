@@ -507,10 +507,10 @@
     "icon": "Symbol",
     "isDefault": "Dies ist das Standardboard des Projekts.",
     "makeDefault": "Als Standard festlegen",
-    "deleteDescription": "Beim Löschen eines Boards werden seine Spalten und Kartenpositionen entfernt. Die Tickets wechseln zurück zum Standardboard des Projekts.",
+    "deleteDescription": "Wähle, was mit diesem Board und seinen Aufgaben geschehen soll.",
     "deleteBoard": "Board löschen",
     "minimumBoard": "Ein Projekt benötigt mindestens ein Board.",
-    "deleteConfirmBody": "Seine Spalten und Kartenpositionen werden gelöscht. Die Tickets wechseln zum Standardboard des Projekts.",
+    "deleteConfirmBody": "Bist du sicher? Alle Nessie-Aufgaben dieses Boards werden dauerhaft gelöscht, einschließlich archivierter Aufgaben und ihrer Kommentare. Dies kann nicht rückgängig gemacht werden. Aufgaben bei externen Anbietern werden nicht gelöscht.",
     "deleteConfirmTitle": "Board „{{name}}“ löschen?",
     "columns": "Spalten",
     "watchers": "Beobachter",
@@ -894,5 +894,26 @@
       "review": "Prüfung",
       "done": "Erledigt"
     }
+  },
+  "boardRemoval": {
+    "description": "Wähle, was mit diesem Board und seinen Aufgaben geschehen soll.",
+    "title": "„{{name}}“ entfernen?",
+    "ticketChoice": "Was soll mit den Aufgaben geschehen?",
+    "delete": "Alle Aufgaben löschen",
+    "archive": "Board archivieren",
+    "move": "Auf ein anderes Board verschieben",
+    "deleteHelp": "Das Board und alle seine Nessie-Aufgaben dauerhaft löschen und seine Quellen trennen. Aufgaben in Linear und bei anderen Anbietern werden nicht gelöscht.",
+    "archiveHelp": "Das Board und seine Aufgaben schreibgeschützt unter Projekteinstellungen → Boards archivieren. Synchronisierung und geplante Board-Arbeit stoppen.",
+    "moveHelp": "Alle Aufgaben und verbundenen Quellen auf das gewählte Board verschieben und dieses Board löschen. Aufgabenstatus bleiben erhalten.",
+    "destination": "Zielboard",
+    "replacement": "Neues Standardboard",
+    "chooseBoard": "Board wählen",
+    "continue": "Weiter",
+    "confirmTitle": "„{{name}}“ und alle seine Aufgaben löschen?",
+    "confirmBody": "Bist du sicher? Alle Nessie-Aufgaben dieses Boards werden dauerhaft gelöscht, einschließlich archivierter Aufgaben und ihrer Kommentare. Dies kann nicht rückgängig gemacht werden. Aufgaben bei externen Anbietern werden nicht gelöscht.",
+    "boardStatus": "Board-Status",
+    "activeBoards": "Aktive Boards",
+    "archivedBoards": "Archivierte Boards",
+    "archivedNotice": "Dieses Board ist archiviert. Seine Aufgaben sind schreibgeschützt. Quellenaktualisierungen und geplante Board-Arbeit sind gestoppt."
   }
 }

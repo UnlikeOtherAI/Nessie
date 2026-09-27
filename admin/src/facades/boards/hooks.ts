@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type {
+  RemoveBoardBody,
   BoardColumnRecord,
   BoardFilter,
   BoardRecord,
@@ -29,13 +30,15 @@ export const fetchProjectBoards = (
   projectId: string,
 ): Promise<BoardRecord[]> => apiClient.get(`/api/projects/${projectId}/boards`)
 
-export const useProjectBoards = (projectId?: string) => {
+export const useProjectBoards = (projectId?: string, archived = false) => {
   const apiClient = useApiClient()
   return useQuery<BoardRecord[]>({
     // Only this project's own cached boards may render under its route.
     placeholderData: undefined,
-    queryKey: projectKeys.boards(projectId ?? ''),
-    queryFn: () => fetchProjectBoards(apiClient, projectId ?? ''),
+    queryKey: archived ? projectKeys.archivedBoards(projectId ?? '') : projectKeys.boards(projectId ?? ''),
+    queryFn: () => archived
+      ? apiClient.get<BoardRecord[]>(`/api/projects/${projectId}/boards?archived=true`)
+      : fetchProjectBoards(apiClient, projectId ?? ''),
     enabled: Boolean(projectId),
   })
 }
@@ -106,20 +109,19 @@ export const useUpdateBoard = (projectId: string) => {
   })
 }
 
-export const useDeleteBoard = (projectId: string) => {
+export const useRemoveBoard = (projectId: string) => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (input: { id: string; newDefaultBoardId?: string }) =>
-      apiClient.delete<{ ok: true }>(
-        `/api/projects/${projectId}/boards/${input.id}${
-          input.newDefaultBoardId
-            ? `?newDefaultBoardId=${input.newDefaultBoardId}`
-            : ''
-        }`,
-      ),
+    mutationFn: (input: { id: string } & RemoveBoardBody) => {
+      const { id, ...body } = input
+      return apiClient.post<{ ok: true }>(`/api/projects/${projectId}/boards/${id}/remove`, body)
+    },
     onError: (error) => refreshProjectAdministrationAfterForbidden(queryClient, projectId, error),
-    onSuccess: () => invalidateBoards(queryClient, projectId),
+    onSuccess: () => {
+      invalidateBoards(queryClient, projectId)
+      void queryClient.invalidateQueries({ queryKey: projectKeys.all })
+    },
   })
 }
 

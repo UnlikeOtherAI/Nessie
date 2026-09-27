@@ -1,0 +1,59 @@
+# Board removal and archives
+
+Boards own their tickets. Removing a board never implicitly moves work to the
+default board. The home for removal is the board's General settings, reached
+from its Configure menu or Project Settings → Boards.
+
+The removal dialog asks what happens to the entire owned ticket pool, including
+tickets hidden by a filter, iteration, render limit, or ticket archive:
+
+- **Delete all tickets:** a second confirmation names the permanent deletion.
+  Delete the board, its local tickets and their dependent records, and disconnect
+  its sources. Never delete issues in Linear or another external provider.
+- **Archive board:** materialize any default-board ticket ownership, retain the
+  board and tickets read-only, pause its sources and disable scoped scheduled
+  work and machine access. Project Settings → Boards → Archived boards is the
+  directory and opens the same board renderer in read-only mode.
+- **Move to another board:** explicitly choose another active board in the
+  project. Move the entire pool and source ownership, preserve ticket statuses
+  and labels, clear obsolete column placements, then remove the old board.
+
+A project retains at least one active board. Removing or archiving its default
+requires an explicit replacement; a move uses the chosen destination. Archived
+boards cannot become default or receive new work. An archived board can later
+be deleted or its tickets moved; this does not automatically resume its sources.
+
+## Sources and concurrency
+
+A source stores its owning boardId; creating a source in the UI requires
+choosing that board. Machine callers without a board bind to the current
+default once, rather than following later default changes. Existing sources
+and their implicitly owned imported tickets are backfilled to the project's
+current default. Historical deleted board
+ownership cannot be reconstructed by that migration.
+
+Removal and inbound item application acquire the project-row lock.
+Application re-reads the live source under the lock, so a stale queued job
+cannot recreate deleted tickets. The database protects archived tickets,
+comments, checklists, placements, imported assets, links, labels and columns against writes from other
+entry points. An archived source stays paused and read-only even if an old
+sync completes or a stale client attempts to resume it. The source strip
+includes sources owned by the board even before they have tickets.
+
+The API accepts POST /api/projects/:projectId/boards/:boardId/remove with a
+discriminated delete (requiring confirmed: true), archive, or move body.
+The former implicit DELETE route is removed. All writes retain the project
+modifier gate; all reads retain project entitlement and ticket disclosure
+filtering. GET /api/projects/:projectId/boards?archived=true is the archive
+directory. Removal records the disposition and ticket count in the audit
+transaction.
+
+## Verification
+
+The board-lifecycle database suite covers destructive confirmation,
+complete-pool deletion, stale imports, archive immutability, explicit
+destinations, future source imports, and invalid/last-board refusals.
+Existing label and standing-policy suites cover preserved label links and ended
+machine authority. The headless admin test:e2e:board-removal suite covers desktop
+and phone selection, cancelling the second confirmation, all three payloads,
+and the archived-board doorway.

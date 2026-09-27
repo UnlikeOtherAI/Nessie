@@ -10,6 +10,8 @@ import { Section } from '../../../components/shared/PageBody'
 import { QueryState } from '../../../components/shared/QueryState'
 import { useProjectBoards, type BoardRecord } from '../../../facades/boards/hooks'
 import { useConsumedIntent } from '../../../navigation/intent'
+import { TabBar } from '../../../components/primitives/TabBar'
+import { useTabParam } from '../../../navigation/useTabParam'
 import { prewarmRowHandlers, usePrewarm } from '../../../navigation/prewarm'
 
 const boardPath = (projectId: string, board: BoardRecord): string =>
@@ -39,7 +41,8 @@ export const ProjectBoardsSection = ({ canModify, projectId }: ProjectBoardsSect
   const { t } = useTranslation('projects')
   const navigate = useNavigate()
   const prewarm = usePrewarm()
-  const boardsQuery = useProjectBoards(projectId)
+  const [status, setStatus] = useTabParam('boardStatus', ['active', 'archived'] as const, 'active')
+  const boardsQuery = useProjectBoards(projectId, status === 'archived')
   const createIntent = useConsumedIntent('create')
   const [createOpen, setCreateOpen] = useState(false)
   const boards = boardsQuery.data ?? []
@@ -72,6 +75,14 @@ export const ProjectBoardsSection = ({ canModify, projectId }: ProjectBoardsSect
       description={t('projectSettings.boardsDescription')}
       title={t('boardDirectory.title')}
     >
+      <TabBar
+        ariaLabel={t('boardRemoval.boardStatus')}
+        items={[
+          { value: 'active', label: t('boardRemoval.activeBoards') },
+          { value: 'archived', label: t('boardRemoval.archivedBoards') },
+        ]}
+        onChange={setStatus} value={status} role="tablist" size="sm"
+      />
       <QueryState errorLabel={t('boardDirectory.error')} loadingLabel={t('boardDirectory.loading')} query={boardsQuery}>
         {() => boards.length === 0 ? (
           <EmptyState action={newBoard} title={t('boardDirectory.empty')}>
@@ -102,7 +113,7 @@ export const ProjectBoardsSection = ({ canModify, projectId }: ProjectBoardsSect
                   <span className="inline-flex flex-col items-start gap-0.5">
                     <Link
                       className="admin-link inline-flex min-h-11 items-center"
-                      to={boardPath(projectId, board)}
+                      to={board.archivedAt ? boardSettingsPath(projectId, board.id) : boardPath(projectId, board)}
                       {...prewarmRowHandlers(prewarm, boardPath(projectId, board))}
                     >
                       {t('boardDirectory.open')}
@@ -128,7 +139,7 @@ export const ProjectBoardsSection = ({ canModify, projectId }: ProjectBoardsSect
         )}
       </QueryState>
       <BoardCreateDialog
-        boards={boards}
+        boards={boards.filter((board) => !board.archivedAt)}
         onClose={() => setCreateOpen(false)}
         onCreated={(board) => void navigate(boardSettingsPath(projectId, board.id))}
         open={createOpen}

@@ -15,7 +15,6 @@ import {
   parseProjectId,
 } from '@nessie/schemas'
 
-import { rehomeBoardLabels } from './task-labels.js'
 import { endStandingPoliciesForScopeInTransaction } from './standing-policy-fences.js'
 
 /**
@@ -24,9 +23,8 @@ import { endStandingPoliciesForScopeInTransaction } from './standing-policy-fenc
  * `ticket_board_read`.
  *
  * A board owns its tickets (`Task.boardId`, resolved by `boardTaskPoolWhere`)
- * and its own columns. Deleting one still deletes no work: the foreign key is
- * `ON DELETE SET NULL`, so its tickets fall back to the project's default
- * board along with its columns and placements.
+ * and its own columns. Removal requires an explicit delete, archive, or move
+ * disposition through board-lifecycle.ts; no default-board fallback decides it.
  */
 
 export { DEFAULT_BOARD_NAME }
@@ -74,7 +72,7 @@ export const seedDefaultBoard = async (
   tx: Prisma.TransactionClient,
   project: { id: string; organizationId: string },
 ): Promise<void> => {
-  if ((await tx.board.count({ where: { projectId: project.id } })) > 0) return
+  if ((await tx.board.count({ where: { projectId: project.id, archivedAt: null } })) > 0) return
   await tx.board.create({
     data: { projectId: project.id, ...defaultBoardCreateData(project.organizationId) },
   })
@@ -124,6 +122,7 @@ export const mapBoard = (board: BoardWithColumns): BoardRecord => ({
   iconEmoji: board.iconEmoji,
   style: board.style,
   isDefault: board.isDefault,
+  archivedAt: board.archivedAt?.toISOString() ?? null,
   position: board.position,
   filter: parseFilter(board.filter),
   columns: board.columns.map(mapBoardColumn),
@@ -140,16 +139,17 @@ export const mapBoard = (board: BoardWithColumns): BoardRecord => ({
 export const listBoards = async (
   prisma: PrismaClient,
   project: { id: string; organizationId: string },
+  archived = false,
 ): Promise<BoardRecord[]> => {
   let boards = await prisma.board.findMany({
-    where: { projectId: project.id },
+    where: { projectId: project.id, archivedAt: archived ? { not: null } : null },
     include: boardInclude,
     orderBy: { position: 'asc' },
   })
-  if (boards.length === 0) {
+  if (boards.length === 0 && !archived) {
     await seedDefaultBoard(prisma, project)
     boards = await prisma.board.findMany({
-      where: { projectId: project.id },
+      where: { projectId: project.id, archivedAt: null },
       include: boardInclude,
       orderBy: { position: 'asc' },
     })
@@ -176,7 +176,7 @@ export const findBoard = async (
 // ─── Board writes ─────────────────────────────────────────────────────────
 
 export type BoardMutationError =
-  | { error: 'BOARD_NOT_FOUND' }
+  | { error: 'BOARD_NOT_FOUND' | 'BOARD_ARCHIVED' | 'BOARD_TARGET_INVALID' }
   | { error: 'BOARD_LAST' }
   | { error: 'BOARD_DEFAULT_REPLACEMENT_REQUIRED' }
   | { error: 'COLUMN_NOT_FOUND' }
@@ -254,7 +254,7 @@ export const updateBoard = async (
   },
 ): Promise<BoardRecord | BoardMutationError> => {
   const existing = await prisma.board.findFirst({
-    where: { id: boardId, projectId },
+    where: { id: boardId, projectId, archivedAt: null },
     select: { id: true },
   })
   if (!existing) return { error: 'BOARD_NOT_FOUND' }
@@ -312,57 +312,7 @@ export const updateBoard = async (
   return mapBoard(board)
 }
 
-/**
- * Delete a board. Refuses the last one — a project always has somewhere to
- * show its work — and requires the caller to name the replacement when the
- * board being deleted is the default, so the project is never left without one.
- */
-export const deleteBoard = async (
-  prisma: PrismaClient,
-  projectId: string,
-  boardId: string,
-  newDefaultBoardId?: string,
-  /** Who deleted it, named on the machine access it ends. */
-  actorUserId?: string,
-): Promise<{ ok: true } | BoardMutationError> => {
-  const board = await prisma.board.findFirst({
-    where: { id: boardId, projectId },
-    select: { id: true, projectId: true, organizationId: true, isDefault: true },
-  })
-  if (!board) return { error: 'BOARD_NOT_FOUND' }
-  if ((await prisma.board.count({ where: { projectId } })) <= 1) {
-    return { error: 'BOARD_LAST' }
-  }
-  if (board.isDefault) {
-    if (!newDefaultBoardId || newDefaultBoardId === boardId) {
-      return { error: 'BOARD_DEFAULT_REPLACEMENT_REQUIRED' }
-    }
-    const replacement = await prisma.board.count({
-      where: { id: newDefaultBoardId, projectId },
-    })
-    if (replacement === 0) return { error: 'BOARD_DEFAULT_REPLACEMENT_REQUIRED' }
-  }
-  await prisma.$transaction(async (tx) => {
-    // Its tasks fall back to the default board (`ON DELETE SET NULL`) — the
-    // replacement when this one was the default — so its labels go there
-    // first, links and all, and the storage cascade finds nothing to take.
-    const heir = await tx.board.findFirst({
-      where: board.isDefault ? { id: newDefaultBoardId, projectId } : { projectId, isDefault: true },
-      select: { id: true, projectId: true, organizationId: true },
-    })
-    if (heir) await rehomeBoardLabels(tx, board, heir)
-    // Before the delete: the trigger's scope is SET NULL with the board.
-    await endStandingPoliciesForScopeInTransaction(tx, { actor: { userId: actorUserId ?? null }, boardId })
-    await tx.board.delete({ where: { id: boardId } })
-    if (board.isDefault && newDefaultBoardId) {
-      await tx.board.update({
-        where: { id: newDefaultBoardId },
-        data: { isDefault: true },
-      })
-    }
-  })
-  return { ok: true }
-}
+export { removeBoard } from './board-lifecycle.js'
 
 // ─── Column writes ────────────────────────────────────────────────────────
 
