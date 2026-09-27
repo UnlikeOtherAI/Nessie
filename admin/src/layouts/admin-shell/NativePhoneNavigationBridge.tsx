@@ -17,6 +17,7 @@ import {
 } from '../../navigation/screen'
 import { usePhoneNavigation } from './PhoneNavigationProvider'
 import { useLocalBackSnapshot } from '../../navigation/LocalBackContext'
+import { nativeTabRoot } from '../../navigation/native-tab-roots'
 
 type NativePhoneWindow = Window & {
   ReactNativeWebView?: { postMessage: (data: string) => void }
@@ -157,13 +158,14 @@ export const NativePhoneNavigationBridge = () => {
   // The native entry points are always present while the provider is mounted:
   // hardware Back runs the one shared performBack seam (the later local-Back
   // and interactive-gesture consumers plug into the same function), and a
-  // native tab tap selects through the shared ledger.
+  // native tab tap selects through the shared ledger, after `nativeTabRoot`
+  // maps a tab address an older installed app still sends to its section's root.
   useEffect(() => {
     const target = window as NativePhoneWindow
     target.__nessieNativeBack = () => navigation?.performBack()
     target.__nessieSelectTab = (path: string) => {
       if (typeof path === 'string' && path.startsWith('/')) {
-        navigation?.selectTab(path)
+        navigation?.selectTab(nativeTabRoot(path))
       }
     }
     return () => {
