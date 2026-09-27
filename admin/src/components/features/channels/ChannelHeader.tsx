@@ -1,4 +1,3 @@
-import { faCircleDot } from '@fortawesome/free-regular-svg-icons'
 import { useTranslation } from 'react-i18next'
 import {
   faGear,
@@ -63,10 +62,8 @@ interface ChannelHeaderProps {
   onJoin: () => void
   /** Details › People (`/channels/:id/info/members`). */
   onOpenMembers: () => void
-  onToggleRoutineRecording: () => void
   onToggleSearch: () => void
   searchOpen: boolean
-  routineRecording: boolean
   titleFavorite: ChannelTitleFavorite | null
   /** A Gemini voice call is up in this conversation. */
   voiceCallActive: boolean
@@ -103,10 +100,8 @@ export const ChannelHeader = ({
   onOpenChatTool,
   onOpenDetails,
   onOpenMembers,
-  onToggleRoutineRecording,
   onToggleSearch,
   searchOpen,
-  routineRecording,
   voiceCallActive,
   voiceCallSupported,
   titleFavorite,
@@ -191,20 +186,6 @@ export const ChannelHeader = ({
       label: t('header.details'),
       onSelect: onOpenDetails,
       priority: 60,
-    } satisfies PageHeaderAction] : []),
-    ...(boundAgents.length > 0 ? [{
-      compact: true,
-      // The record mark, and the regular set's only appearance in the admin:
-      // a hairline ring around a filled dot is what a record button looks
-      // like, and the solid set draws the same name as a filled disc with a
-      // hole punched out of it.
-      icon: faCircleDot,
-      id: 'record-routine',
-      label: routineRecording ? t('routine.recordingTitle') : t('routine.recordTitle'),
-      onSelect: onToggleRoutineRecording,
-      priority: 55,
-      selected: routineRecording,
-      tone: 'danger',
     } satisfies PageHeaderAction] : []),
     activeCall && callMeetingUri && !voiceCallSupported
       ? {

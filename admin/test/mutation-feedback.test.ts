@@ -69,7 +69,6 @@ const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
   'components/features/knowledge/useKnowledgeMutations.ts': REASON,
   'components/features/workflow-tools/ToolReviewActions.tsx': REASON,
   'components/features/workflow-tools/ToolReviewBar.tsx': REASON,
-  'components/features/workflows/DemonstrationDraftsColumn.tsx': REASON,
   'components/features/workflows/WorkflowInstallationDetail.tsx': REASON,
   'components/features/workflows/WorkflowRunDetail.tsx': REASON,
   'components/features/projects/kanban/ArchiveDoneMenu.tsx': REASON,

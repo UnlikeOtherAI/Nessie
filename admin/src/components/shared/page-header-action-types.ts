@@ -81,8 +81,8 @@ type PageHeaderActionBase = {
   selected?: boolean
   title?: string
   // The action's mark reads red under the pointer. For a control whose colour
-  // is part of what it means — the routine-recording button — rather than a
-  // warning about the click; the box itself keeps the shared treatment.
+  // is part of what it means rather than a warning about the click; the box
+  // itself keeps the shared treatment.
   tone?: 'danger'
 }
 

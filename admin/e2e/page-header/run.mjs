@@ -78,12 +78,22 @@ try {
     }
   })
   await page.goto(`${ADMIN_URL}/e2e/page-header/index.html`)
-  await page.getByRole('button', { name: 'New task' }).first().waitFor()
+  await page.getByRole('button', { name: 'New task' }).first().waitFor().catch((error) => {
+    throw new Error(`Page header did not render: ${errors.join(' | ') || error.message}`)
+  })
   await page.waitForTimeout(600)
   if (errors.length > 0) throw new Error(`Page header fixture errors: ${errors.join(' | ')}`)
 
   await mkdir(outDir, { recursive: true })
   await pinGeometry(page, { actionHeight: 31, barHeight: 43, label: 'fine pointer', toggleHeight: 22 })
+  const realChannelHeader = page.getByTestId('channel-header-real')
+  await realChannelHeader.getByRole('heading', { name: 'Channel with agent' }).waitFor()
+  assert.equal(
+    await realChannelHeader.locator('[data-page-header-action="record-routine"]').count(),
+    0,
+    'the actual channel header has no recording action when an agent is bound',
+  )
+  await realChannelHeader.screenshot({ path: resolve(outDir, 'channel-with-agent.png') })
   const editorHeader = page.getByRole('heading', { name: 'Edit document' }).locator('xpath=ancestor::header')
   const location = editorHeader.getByRole('navigation', { name: 'Document location' })
   const headingBox = await editorHeader.getByRole('heading', { name: 'Edit document' }).boundingBox()
@@ -100,7 +110,7 @@ try {
 
   // Hover and open states: the two the role classes have to survive.
   const sandstone = page.locator('[data-theme-board="sandstone"]')
-  await sandstone.getByRole('button', { name: 'Members (1)' }).hover()
+  await sandstone.getByRole('button', { name: 'Members (1)' }).first().hover()
   await sandstone.locator('header').first().screenshot({ path: resolve(outDir, 'hover-secondary.png') })
   // A disabled action must not repaint under the pointer: the dimming is the
   // only cue saying it cannot be pressed.
@@ -138,6 +148,18 @@ try {
   await moreButton.click()
   await page.waitForTimeout(200)
   await page.locator('body').screenshot({ path: resolve(outDir, 'narrow-more-open.png') })
+  await moreButton.click()
+  const realChannelMore = realChannelHeader.getByRole('button', { name: 'More page actions' })
+  if (await realChannelMore.count()) {
+    await realChannelMore.click()
+    assert.equal(
+      await page.getByRole('menuitem', { name: /record/i }).count(),
+      0,
+      'the narrow channel header overflow has no recording action',
+    )
+    await realChannelMore.click()
+  }
+  await realChannelHeader.screenshot({ path: resolve(outDir, 'channel-with-agent-narrow.png') })
   console.log(`Page header visuals written to ${outDir}`)
   await context.close()
 

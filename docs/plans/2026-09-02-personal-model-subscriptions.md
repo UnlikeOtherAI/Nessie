@@ -352,8 +352,7 @@ switch accounts, and a continuation/restart whose binding is no longer valid
 fails closed instead of sliding to Ledger. Deliberately **not** on the run's
 lane, and always deployment-billed: the engagement decision (made on the
 boot-time model client before any run exists), embeddings and memory
-operations, avatar generation, and other non-run system inference
-(demonstration generalization calls `runInferenceGraph` directly) — §6
+operations, avatar generation, and other non-run system inference — §6
 requires enumerating every such caller, and §2.6 says this plainly on the
 ops surface so a "subscription-only" agent's residual Ledger events read as
 designed, not as a bug.
@@ -663,8 +662,8 @@ re-litigate it.
 the lane (both reviewers); run-admission pinning of subscription/account/
 credential epoch on the `Run`, continuation fails closed (Sol); the
 "one lane" claim scoped to generative inference, with engagement decisions,
-embeddings/memory, avatars, and demonstration-generalize named as
-deployment-billed (both); explicit-null utility resolution (reviewer B);
+embeddings/memory, avatars, and the now-retired demonstration-generalize
+job named as deployment-billed (both); explicit-null utility resolution (reviewer B);
 dedicated vault project + worker identity scoped to it, broker as end-state
 (both — Sol showed the shared personal folder made narrow scoping
 unenforceable); `Agent.modelSubscriptionId` FK + ambiguity refusal (Sol);

@@ -51,13 +51,6 @@ export class WorkflowInstallationLifecycleError extends Error {
   }
 }
 
-export class WorkflowTemplateAdoptionRequiredError extends Error {
-  constructor() {
-    super('WORKFLOW_TEMPLATE_ADOPTION_REQUIRED')
-    this.name = 'WorkflowTemplateAdoptionRequiredError'
-  }
-}
-
 export const validateWorkflowEnvironmentTemplateIds = async (
   prisma: PrismaClient,
   organizationId: string,
@@ -138,7 +131,6 @@ export const createWorkflowTemplateForActor = async (
       bindingSchema: (input.bindingSchema ?? {}) as Prisma.InputJsonValue,
       requiredEnvironmentTemplateIds:
         (input.requiredEnvironmentTemplateIds ?? []) as unknown as Prisma.InputJsonValue,
-      source: 'authored',
       createdByActorType: actorContext.actor.actorType,
       createdByActorId: actorContext.actor.actorId,
     },
@@ -171,19 +163,13 @@ export const installWorkflowTemplateForActor = async (
     const template = await tx.workflowTemplate.findFirst({
       where: { id: workflowTemplateId, organizationId: actorContext.tenant.organizationId },
       select: {
-        adoptedAt: true,
         bindingSchema: true,
         graphJson: true,
         id: true,
-        source: true,
         version: true,
       },
     })
     if (!template) return null
-    if (template.source === 'demonstration' && !template.adoptedAt) {
-      throw new WorkflowTemplateAdoptionRequiredError()
-    }
-
     const violations = validateWorkflowSecretWrite({
       bindingSchema: template.bindingSchema,
       config: input.config,

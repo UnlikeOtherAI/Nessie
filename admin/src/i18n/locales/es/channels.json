@@ -22,17 +22,6 @@
     "openInTeamUsers": "Ver a {{person}} en usuarios del equipo",
     "messageAgentInChannel": "Escribir a @{{agent}} en {{channel}}"
   },
-  "routine": {
-    "recordingBadge": "Grabando rutina · solo pasos estructurales de herramientas",
-    "recordingDescription": "Enseña una rutina a un agente realizándola juntos una vez. Solo se guardan las llamadas estructurales completadas y depuradas; la grabación nunca se ejecuta automáticamente.",
-    "recordingTitle": "Grabación de rutina",
-    "recordTitle": "Grabar una rutina",
-    "visibleToChannel": "La grabación es visible para todos en este canal.",
-    "stopAndGeneralise": "Detener y generalizar como borrador de flujo de trabajo",
-    "startedByAnother": "Otro miembro del canal inició esta grabación.",
-    "agentToTeach": "Agente que se va a entrenar",
-    "startRecording": "Iniciar grabación"
-  },
   "search": {
     "placeholder": "Buscar mensajes en este canal",
     "noMatches": "No hay coincidencias."
@@ -609,7 +598,6 @@
       "rejectTitle": "¿Rechazar esta acción?",
       "pageWaiting": "Hay una página pendiente de publicación.",
       "todoWaiting": "Hay una plantilla de tareas pendiente de aprobación.",
-      "workflowWaiting": "Hay un flujo de trabajo aprendido pendiente de aprobación.",
       "agentWaiting": "El agente está esperando para ejecutar {{tool}}.",
       "today": "por hoy",
       "days30": "durante 30 días",
@@ -931,14 +919,6 @@
     "readOnlyAdmins": "Este canal es de solo lectura. Solo los administradores pueden publicar.",
     "joinToSend": "Únete a este canal para enviar mensajes.",
     "notMemberToSend": "No eres miembro de este canal, así que no puedes enviar mensajes.",
-    "routineTeach": "Enseña una rutina a un agente haciéndola juntos una vez. Solo se conservan las llamadas estructurales completadas y depuradas; una grabación nunca se ejecuta automáticamente.",
-    "routineRecording": "Grabación de rutina",
-    "recordRoutine": "Grabar una rutina",
-    "recordingVisible": "La grabación es visible para todas las personas de este canal.",
-    "stopGeneralise": "Detener y generalizar en un borrador de flujo de trabajo",
-    "otherMemberRecording": "Otra persona del canal inició esta grabación.",
-    "agentToTeach": "Agente al que enseñar",
-    "startRecording": "Iniciar grabación",
     "agentManagePermission": "Solo el propietario o los administradores de la organización pueden añadir o quitar agentes aquí.",
     "searchAgents": "Buscar agentes",
     "inChannel": "En este canal",

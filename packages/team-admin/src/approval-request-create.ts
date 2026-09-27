@@ -306,8 +306,7 @@ const announceApprovalCreated = async (
  * Open an approval, or hand back the one already open for the same thing.
  *
  * This is the one implementation every door — the API's routes and MCP
- * tools, and the worker's PA tools, tool gate and demonstration
- * generalisation — opens an approval through. It used to live in
+ * tools, and the worker's PA tools and tool gate — opens an approval through. It used to live in
  * `api/src/services`, which the worker cannot import, so four worker doors
  * each rolled their own and lost something different: one had no dedupe, one
  * no lock and no ceiling, one a unique-index catch and nothing else.

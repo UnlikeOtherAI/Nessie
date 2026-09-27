@@ -1,5 +1,9 @@
 # Closing the Grok-Bot gaps — combined build plan
 
+> Historical plan: the demonstration-capture Gap 3 described below was removed
+> on 2026-09-27. See the [retired implementation record](../done/2026-08-31-learn-by-demonstration.md)
+> and the [forward learning plan](2026-09-08-agent-documents-and-learning.md).
+
 > Status: in delivery. **Shipped to `main` 2026-08-31 → 09-02:** P0 honesty fix,
 > Gap 1 P1 (approval suspend/resume + hardened proof), Gap 1 P2/P3 (model-based
 > auto-review at the tool-authorization gate + in-thread approval admin
@@ -17,7 +21,7 @@
 > Per-feature deep-dives (companion docs, same folder):
 > `2026-08-31-approvals-suspend-resume-and-auto-review.md`,
 > `2026-08-31-executor-full-actuation.md`,
-> `2026-08-31-learn-by-demonstration.md`.
+> `../done/2026-08-31-learn-by-demonstration.md`.
 > This document is the **sequenced roadmap + resolved decisions**; the companions
 > carry the fine-grained per-file design. Every §7 call is settled by one test —
 > the best experience for the person using it — so the build has no ambiguity to

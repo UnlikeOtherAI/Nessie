@@ -536,7 +536,7 @@ export const runExecutionAgentLoop = async (
       },
       onToolCallEnd: async (
         toolName,
-        argumentsValue,
+        _argumentsValue,
         result,
         durationMs,
         success,
@@ -551,7 +551,6 @@ export const runExecutionAgentLoop = async (
         // before making either one observable through the activity APIs.
         await persistCurrentRunBasis(deps.prisma, context)
         const recordedId = await recordToolEnd(deps, context, payload.actorContext, {
-          argumentsValue,
           durationMs,
           inputSummary,
           outputPreview: result.slice(0, 1200),

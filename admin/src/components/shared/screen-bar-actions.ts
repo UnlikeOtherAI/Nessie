@@ -20,8 +20,8 @@ import type { ScreenBarAction, ScreenBarMenuItem } from '../../navigation/screen
 //   - a toggle inverts its own `checked` through `onChange`;
 //   - a link may have to leave through the shell rather than follow an href.
 //
-// `selected` and `checked` travel because a live call, an open search and a
-// recording routine are states the bar has to show, not just fire.
+// `selected` and `checked` travel because a live call or open search is a
+// state the bar has to show, not just an action to fire.
 
 // Separators and notes carry no press, so the native bar must never publish
 // them as rows of its own — a sheet full of hairlines and footnotes that

@@ -16,7 +16,7 @@ type AutomationTab = (typeof AUTOMATION_TABS)[number]
 // workflow phrase on another.
 const TAB_OWNED_PARAMS = [
   'search', 'status', 'type', 'agent', 'project', 'trigger',
-  'template', 'installation', 'run', 'failedRuns', 'demonstrationDrafts',
+  'template', 'installation', 'run', 'failedRuns',
   'cursor', 'direction', 'page',
 ]
 

@@ -22,17 +22,6 @@
     "openInTeamUsers": "Open {{person}} in team users",
     "messageAgentInChannel": "Message @{{agent}} in {{channel}}"
   },
-  "routine": {
-    "recordingBadge": "Recording routine · structural tool steps only",
-    "recordingDescription": "Teach an agent by doing a routine together once. Only completed, redacted structural tool calls are kept; a recording never runs automatically.",
-    "recordingTitle": "Routine recording",
-    "recordTitle": "Record a routine",
-    "visibleToChannel": "Recording is visible to everyone in this channel.",
-    "stopAndGeneralise": "Stop and generalise to a draft Workflow",
-    "startedByAnother": "Another channel member started this recording.",
-    "agentToTeach": "Agent to teach",
-    "startRecording": "Start recording"
-  },
   "search": {
     "placeholder": "Search messages in this channel",
     "noMatches": "No matches."
@@ -609,7 +598,6 @@
       "rejectTitle": "Reject this action?",
       "pageWaiting": "A page is waiting to be published.",
       "todoWaiting": "A to-do template is waiting for approval.",
-      "workflowWaiting": "A learned workflow is waiting for approval.",
       "agentWaiting": "The agent is waiting before it can run {{tool}}.",
       "today": "for today",
       "days30": "for 30 days",
@@ -931,14 +919,6 @@
     "readOnlyAdmins": "This channel is read-only. Only administrators can post.",
     "joinToSend": "Join this channel to send messages.",
     "notMemberToSend": "You are not a member of this channel, so you cannot send messages in it.",
-    "routineTeach": "Teach an agent by doing a routine together once. Only completed, redacted structural tool calls are kept; a recording never runs automatically.",
-    "routineRecording": "Routine recording",
-    "recordRoutine": "Record a routine",
-    "recordingVisible": "Recording is visible to everyone in this channel.",
-    "stopGeneralise": "Stop and generalise to a draft Workflow",
-    "otherMemberRecording": "Another channel member started this recording.",
-    "agentToTeach": "Agent to teach",
-    "startRecording": "Start recording",
     "agentManagePermission": "Only an organisation owner or admin can add or remove agents here.",
     "searchAgents": "Search agents",
     "inChannel": "In this channel",

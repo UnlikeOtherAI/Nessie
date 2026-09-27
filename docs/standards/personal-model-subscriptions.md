@@ -148,7 +148,7 @@ Facts not restated there:
 - **Generative inference only.** Main turns, delegates, compaction and
   checkpoint notes follow the run's lane. Engagement decisions (made on the
   boot-time model client before a run exists), embeddings and memory, avatar
-  generation, and demonstration generalisation stay deployment-billed — a
+  generation stay deployment-billed — a
   "subscription-only" agent still produces some Ledger events by design. The
   model-judged post-run memory extractor is part of this memory lane: it uses
   the deployment utility route and never reads or changes the source run's

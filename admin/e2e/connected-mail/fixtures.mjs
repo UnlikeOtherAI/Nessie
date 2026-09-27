@@ -210,8 +210,6 @@ export const createMailFixtures = () => {
       return json(gmailApprovalPreview)
     }
     if (pathname.startsWith('/api/users/') && pathname.endsWith('/avatar')) return route.fulfill({ status: 204 })
-    if (pathname === '/api/demonstrations') return json([])
-    if (pathname.startsWith('/api/demonstrations/active/')) return json([])
     if (pathname === '/api/voice/capability') return json({ available: false })
     if (pathname === '/api/comms/connections') return json({ connections: [] })
     if (pathname.startsWith('/api/channels/') && pathname.endsWith('/call')) return json(null)

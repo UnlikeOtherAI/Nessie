@@ -17,8 +17,8 @@ export type WorkflowStepForValidation = {
 export type WorkflowGraphForValidation = { steps: WorkflowStepForValidation[] }
 
 // This is the complete set of workflow step executors in the worker. It is
-// shared by the human save path and the demonstration job so neither can save
-// a graph that the execution engine would reject later.
+// shared by workflow authoring paths so no caller can save a graph that the
+// execution engine would reject later.
 export const WORKFLOW_EXECUTABLE_STEP_TYPES = new Set([
   'agent',
   'agent_task',
@@ -100,9 +100,9 @@ const collectStepJmespathStrings = (
 }
 
 /**
- * The one graph validator for human-authored and learned Workflow templates.
- * The caller owns how its issues are surfaced; keeping this as a list lets the
- * generalizer feed an invalid draft back to its bounded model loop.
+ * The one graph validator for authored workflow templates. The caller owns
+ * how its issues are surfaced; keeping them as a list lets the editor report
+ * every invalid step together.
  */
 export const validateWorkflowGraph = async (
   prisma: PrismaClient,

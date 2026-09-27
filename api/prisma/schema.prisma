@@ -194,18 +194,6 @@ enum AgentTodoActorType {
   agent
 }
 
-enum DemonstrationStatus {
-  recording
-  captured
-  generalized
-  discarded
-}
-
-enum WorkflowTemplateSource {
-  authored
-  demonstration
-}
-
 enum PlanStatus {
   draft
   active
@@ -1218,7 +1206,6 @@ model User {
   createdAgentTodoTemplates             AgentTodoTemplate[]                    @relation("AgentTodoTemplateCreatedBy")
   createdAgentTodos                     AgentTodo[]                            @relation("AgentTodoCreatedBy")
   createdTaskChecklists                 TaskChecklist[]                        @relation("TaskChecklistCreatedBy")
-  startedDemonstrations                 Demonstration[]                        @relation("DemonstrationStartedBy")
   agentAppConnectionRequests            AgentAppConnectionRequest[]
   avatarAttachment                      Attachment?                            @relation("UserAvatar", fields: [avatarAttachmentId], references: [id], onDelete: SetNull)
 
@@ -1549,7 +1536,6 @@ model Organization {
   agentTicketWork                  AgentTicketWork[]
   agentTodoTemplates               AgentTodoTemplate[]
   agentTodos                       AgentTodo[]
-  demonstrations                   Demonstration[]
   agentMailboxes                   AgentMailbox[]
   emailDomains                     EmailDomain[]
   emailConversations               EmailConversation[]
@@ -2688,7 +2674,6 @@ model Channel {
   userAlerts                            UserAlert[]
   productIntegrationRuns                ProductIntegrationRun[]
   pushSurfacePresences                  UserPushSurfacePresence[]
-  demonstrations                        Demonstration[]
   agentMailbox                          AgentMailbox?
   agentHandoffRequests                  AgentHandoffRequest[]
   disclosureSources                     MessageDisclosureSource[]
@@ -2751,7 +2736,6 @@ model Thread {
   productIntegrationRuns     ProductIntegrationRun[]
   pushSurfacePresences       UserPushSurfacePresence[]
   agentTodos                 AgentTodo[]
-  demonstrations             Demonstration[]
   agentAppConnectionRequests AgentAppConnectionRequest[]
   emailConversation          EmailConversation?
   agentHandoffRequests       AgentHandoffRequest[]
@@ -3578,8 +3562,6 @@ model Agent {
   runThreadPendingMessages       RunThreadPendingMessage[]
   todoTemplates                  AgentTodoTemplate[]             @relation("AgentTodoTemplateAgent")
   todos                          AgentTodo[]                     @relation("AgentTodoAgent")
-  demonstrations                 Demonstration[]                 @relation("AgentDemonstrations")
-  demonstrationSteps             DemonstrationStep[]             @relation("AgentDemonstrationSteps")
   appConnectionRequests          AgentAppConnectionRequest[]
   handoffsMade                   AgentHandoffRequest[]           @relation("AgentHandoffFromAgent")
   handoffsReceived               AgentHandoffRequest[]           @relation("AgentHandoffTargetAgent")
@@ -3851,7 +3833,6 @@ model Run {
   createdReminders                    AgentReminder[]                 @relation("AgentReminderCreatedByRun")
   proposedAgentTodoTemplates          AgentTodoTemplate[]             @relation("AgentTodoTemplateProposedByRun")
   activeAgentTodos                    AgentTodo[]                     @relation("AgentTodoActiveRun")
-  demonstrationSteps                  DemonstrationStep[]
   originAppConnectionRequests         AgentAppConnectionRequest[]     @relation("AgentAppConnectionRequestOriginRun")
   continuationForAppConnectionRequest AgentAppConnectionRequest?      @relation("AgentAppConnectionRequestContinuationRun")
   originAgentHandoffRequests          AgentHandoffRequest[]
@@ -4700,59 +4681,6 @@ model AgentTodoStep {
   @@map("agent_todo_steps")
 }
 
-/// An opt-in structural trace of work an agent performed in one conversation.
-/// Raw recordings are review-only; they are never a runnable automation.
-model Demonstration {
-  id                  String              @id @default(uuid()) @db.Uuid
-  organizationId      String              @map("organization_id") @db.Uuid
-  agentId             String              @map("agent_id") @db.Uuid
-  channelId           String              @map("channel_id") @db.Uuid
-  threadId            String              @map("thread_id") @db.Uuid
-  startedByUserId     String              @map("started_by_user_id") @db.Uuid
-  status              DemonstrationStatus @default(recording)
-  stepCount           Int                 @default(0) @map("step_count")
-  generalizationError String?             @map("generalization_error")
-  startedAt           DateTime            @default(now()) @map("started_at")
-  capturedAt          DateTime?           @map("captured_at")
-  expiresAt           DateTime            @map("expires_at")
-  workflowTemplate    WorkflowTemplate?   @relation("DemonstrationWorkflowTemplate")
-  organization        Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  agent               Agent               @relation("AgentDemonstrations", fields: [agentId], references: [id], onDelete: Cascade)
-  channel             Channel             @relation(fields: [channelId], references: [id], onDelete: Cascade)
-  thread              Thread              @relation(fields: [threadId], references: [id], onDelete: Cascade)
-  startedByUser       User                @relation("DemonstrationStartedBy", fields: [startedByUserId], references: [id], onDelete: Cascade)
-  steps               DemonstrationStep[]
-
-  @@index([organizationId, startedByUserId, startedAt(sort: Desc)])
-  @@index([agentId, threadId, status])
-  @@index([channelId])
-  @@map("demonstrations")
-}
-
-/// One completed structural tool invocation retained for an armed demonstration.
-/// Arguments are redacted at capture time; outputs are deliberately never stored.
-model DemonstrationStep {
-  id              String        @id @default(uuid()) @db.Uuid
-  demonstrationId String        @map("demonstration_id") @db.Uuid
-  runId           String?       @map("run_id") @db.Uuid
-  agentId         String        @map("agent_id") @db.Uuid
-  sequence        Int
-  toolName        String        @map("tool_name")
-  argumentsJson   Json          @map("arguments_json")
-  success         Boolean
-  startedAt       DateTime      @map("started_at")
-  endedAt         DateTime      @map("ended_at")
-  durationMs      Int           @map("duration_ms")
-  demonstration   Demonstration @relation(fields: [demonstrationId], references: [id], onDelete: Cascade)
-  run             Run?          @relation(fields: [runId], references: [id], onDelete: SetNull)
-  agent           Agent         @relation("AgentDemonstrationSteps", fields: [agentId], references: [id], onDelete: Cascade)
-
-  @@unique([demonstrationId, sequence])
-  @@index([runId])
-  @@index([agentId])
-  @@map("demonstration_steps")
-}
-
 model PlanStep {
   id              String         @id @default(uuid()) @db.Uuid
   planId          String         @map("plan_id") @db.Uuid
@@ -4841,9 +4769,6 @@ model WorkflowTemplate {
   triggersJson                   Json                   @default("{}") @map("triggers_json")
   variableSchema                 Json                   @default("{}") @map("variable_schema")
   bindingSchema                  Json                   @default("{}") @map("binding_schema")
-  source                         WorkflowTemplateSource @default(authored)
-  demonstrationId                String?                @unique @map("demonstration_id") @db.Uuid
-  adoptedAt                      DateTime?              @map("adopted_at")
   requiredEnvironmentTemplateIds Json                   @default("[]") @map("required_environment_template_ids")
   // W17 (§5): last successful designer test run's per-step output, keyed by
   // step id — a sensitive-data store (W0-redacted on write, provenance in
@@ -4855,7 +4780,6 @@ model WorkflowTemplate {
   updatedAt                      DateTime               @updatedAt @map("updated_at")
   installations                  WorkflowInstallation[]
   organization                   Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  demonstration                  Demonstration?         @relation("DemonstrationWorkflowTemplate", fields: [demonstrationId], references: [id], onDelete: SetNull)
 
   @@index([organizationId, createdAt(sort: Desc)])
   @@index([organizationId, name])

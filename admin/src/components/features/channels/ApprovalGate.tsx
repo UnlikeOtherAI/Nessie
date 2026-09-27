@@ -37,7 +37,7 @@ const readApprovalGate = (
 /**
  * What the card says when the server authored no headline.
  *
- * A tool gate always carries one; the three kinds an agent proposes do not,
+ * A tool gate always carries one; the other kinds an agent proposes do not,
  * because until this card existed they had no surface to say anything on.
  */
 const fallbackHeadline = (
@@ -46,7 +46,6 @@ const fallbackHeadline = (
 ): string => {
   if (gate.action === 'knowledge.page.publish') return t('child.approvalGate.pageWaiting')
   if (gate.action === 'agent.todo_template.publish') return t('child.approvalGate.todoWaiting')
-  if (gate.action === 'workflow.template.adopt') return t('child.approvalGate.workflowWaiting')
   return t('child.approvalGate.agentWaiting', { tool: gate.toolName ?? gate.action })
 }
 

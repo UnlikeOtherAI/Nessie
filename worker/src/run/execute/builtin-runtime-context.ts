@@ -46,14 +46,6 @@ export const createBuiltinToolExecutor = ({
     atRestEncryptionKeyRing: deps.atRestEncryptionKeyRing,
     actorContext: toolActorContext,
     ...authorization,
-    demonstrationControl: {
-      clearActive: () => {
-        context.activeDemonstrationId = null
-      },
-      setActive: (demonstrationId: string) => {
-        context.activeDemonstrationId = demonstrationId
-      },
-    },
     channel: {
       id: context.channel.id,
       organizationId: parseOrganizationId(context.channel.organizationId),
