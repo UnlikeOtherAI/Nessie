@@ -474,20 +474,22 @@ export const ExecutorsPage = () => (
       anything, because new operations arrive denied.
     </p>
     <p>
-      Agent access and sharing both take effect at once, with no approval continuation, password
-      prompt or fresh-authentication step. On the executor&rsquo;s <strong>Agents</strong> tab a
-      manager turns an agent&rsquo;s access to the machine on or off directly; on{' '}
-      <strong>Sharing</strong> they give a person Can use or Admin, or extend use to a project or to
-      everyone on the current team, the same way. The assistant can propose either change in your
-      own assistant conversation — only there, never in a shared channel, a scheduled job or another
-      agent&rsquo;s run — but it has no tool that applies one; only your own action in the interface
-      does. Chat text is never a confirmation.
+      Agent access and sharing both take effect at once on the page itself, with no approval
+      continuation, password prompt or fresh-authentication step. On the executor&rsquo;s{' '}
+      <strong>Agents</strong> tab a manager turns an agent&rsquo;s access to the machine on or off
+      directly; on <strong>Sharing</strong> they give a person Can use or Admin, or extend use to a
+      project or to everyone on the current team, the same way. In your own assistant conversation
+      — only there, never in a shared channel, a scheduled job or another agent&rsquo;s run — the
+      assistant can prepare an agent-access or assignment change instead, which posts a
+      confirmation card in that conversation; nothing changes until you press Allow access on it,
+      and chat text is never a confirmation.
     </p>
     <p>
-      Two changes still require you to re-enter your current password at the moment of confirmation:
-      activating a descriptor revision, and revoking an executor. Promotion of a reviewed draft
-      always does. The audit trail records the acting person and the assistant&rsquo;s involvement
-      separately.
+      One change still requires you to re-enter your current password at the moment of
+      confirmation: activating a descriptor revision. Disconnecting or deleting a machine
+      deliberately asks for neither, since a kill switch must never be harder to reach than what
+      it stops. Promotion of a reviewed draft always does. The audit trail records the acting
+      person and the assistant&rsquo;s involvement separately.
     </p>
     <p>An executor moves through a small, explicit set of states:</p>
     <pre><code>{`pending_pairing → online ↔ offline
@@ -496,14 +498,19 @@ export const ExecutorsPage = () => (
                          ↓
                        error`}</code></pre>
     <p>
-      The header&rsquo;s <strong>Computer</strong> menu is where a manager prepares the three
-      lifecycle changes: pause, drain and revoke. Pausing leaves an executor online but stops it
-      accepting commands. Draining accepts no new binding and cancels active commands. Revoking invalidates its client
-      certificates and every outstanding candidate handle, and cannot be undone — there is no delete
-      button, and a revoked executor is re-paired as a new one. Every confirmed access change,
-      descriptor review and lifecycle transition also advances the daemon&rsquo;s connection epoch,
-      so its next control poll — at most a second later — fails closed and stops every live guest
-      before it can reconnect. Revocation is not a request the machine may ignore.
+      The header&rsquo;s <strong>Computer</strong> menu is where a manager prepares each lifecycle
+      change: pause it, resume it once paused, disconnect it, or delete it. Pausing leaves an
+      executor online but stops it accepting commands. Disconnecting invalidates its client
+      certificates and every outstanding candidate handle, and cannot be undone — a disconnected
+      executor is re-paired as a new one. Delete does the same and also removes the executor from
+      the list; unlike disconnect, it is offered whatever the executor&rsquo;s state, pending
+      pairing and already disconnected included, because it is the only way one leaves the list.
+      Draining — finishing the work it already has before it stops taking more — is a real third
+      state in the protocol, and the interface can show a computer in it, but nothing here starts
+      one: only a direct call to the API does. Every confirmed access change, descriptor review
+      and lifecycle transition, a drain included, also advances the daemon&rsquo;s connection
+      epoch, so its next control poll — at most a second later — fails closed and stops every live
+      guest before it can reconnect. Revocation is not a request the machine may ignore.
     </p>
 
     <h2>Operating an executor</h2>
