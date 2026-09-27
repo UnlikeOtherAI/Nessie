@@ -7,6 +7,9 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { channels, createReadCacheFixtures, ids, sidebar } from './fixtures.mjs'
 
 const output = resolve(REPO_ROOT, 'e2e/screenshots/read-cache')
+const savedKeys = (page) => page.evaluate(() => {
+  try { return JSON.parse(localStorage.getItem('nessie.read-cache.v1') ?? '{}').entries?.map((entry) => entry.key) } catch { return 'unreadable' }
+}).catch(() => 'page closed')
 const sidebarText = (page) => page.locator('.admin-sidebar-nav .admin-sidebar-scroll').innerText()
 
 /**
@@ -56,9 +59,10 @@ const sidebarReload = async (browser) => {
     assert.deepEqual(errors, [])
     console.log('read-cache: desktop sidebar painted from disk, unchanged by live reads; Show more lists every conversation')
   } catch (error) {
-    fixture.release()
+    // The screen as it failed, before any held read is let through.
     await page.screenshot({ path: resolve(output, 'desktop-sidebar-failure.png') })
-    console.error({ errors, pending: fixture.pending, recentCalls: fixture.calls.slice(-25) })
+    console.error({ errors, pending: fixture.pending, recentCalls: fixture.calls.slice(-25), saved: await savedKeys(page) })
+    fixture.release()
     throw error
   } finally { await context.close() }
 }
@@ -125,9 +129,11 @@ try {
       assert.deepEqual(errors, [])
       console.log(`read-cache: ${name} reload, background refresh, warm channel and account isolation passed`)
     } catch (error) {
-      fixture.release()
       await page.screenshot({ path: resolve(output, `${name}-failure.png`) })
-      console.error({ errors, pending: fixture.pending, recentCalls: fixture.calls.slice(-25) })
+      console.error({
+        errors, pending: fixture.pending, recentCalls: fixture.calls.slice(-25), saved: await savedKeys(page),
+      })
+      fixture.release()
       throw error
     } finally { await context.close() }
   }
