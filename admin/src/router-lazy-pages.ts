@@ -66,9 +66,6 @@ export const AppDetailPage = lazy(() =>
   import('./pages/AppDetailPage').then((m) => ({ default: m.AppDetailPage })),
 )
 export const AppsPage = lazy(() => import('./pages/AppsPage').then((m) => ({ default: m.AppsPage })))
-export const OperationalTelemetryPage = lazy(() =>
-  import('./pages/OperationalTelemetryPage').then((m) => ({ default: m.OperationalTelemetryPage })),
-)
 export const OpsHealthPage = lazy(() =>
   import('./pages/OpsHealthPage').then((m) => ({ default: m.OpsHealthPage })),
 )
@@ -154,6 +151,15 @@ export const PushCredentialsPage = lazy(() =>
 )
 export const SessionDebugPage = lazy(() =>
   import('./pages/admin/SessionDebugPage').then((m) => ({ default: m.SessionDebugPage })),
+)
+export const UsagePage = lazy(() =>
+  import('./pages/admin/UsagePage').then((m) => ({ default: m.UsagePage })),
+)
+export const TelemetryPage = lazy(() =>
+  import('./pages/admin/TelemetryPage').then((m) => ({ default: m.TelemetryPage })),
+)
+export const ModelPricingPage = lazy(() =>
+  import('./pages/admin/ModelPricingPage').then((m) => ({ default: m.ModelPricingPage })),
 )
 
 // ── Your settings ───────────────────────────────────────────────────────────

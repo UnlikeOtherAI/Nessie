@@ -5,6 +5,7 @@ import type {
 } from '@unlikeotherai/billing-statement-protocol'
 
 import {
+  useUoaBillingCapability,
   useUoaBillingRecurringAddonCancellationConfirm,
   useUoaBillingRecurringAddonCancellationPreview,
   useUoaBillingRecurringAddonCheckout,
@@ -13,9 +14,12 @@ import {
 import { Dialog } from '../../shared/Dialog'
 import { KeyValueList } from '../../shared/KeyValueList'
 import { Row } from '../../shared/RowList'
-import { UoaBillingSeatsRow } from './UoaBillingSeatsSection'
 
 export const UoaBillingRecurringAddonsPanel = () => {
+  // Every billing read waits for the capability grant. When that read fails
+  // the add-ons query never runs, so this list says why it is empty instead of
+  // sitting under its heading with nothing in it.
+  const capability = useUoaBillingCapability()
   const addons = useUoaBillingRecurringAddons()
   const checkout = useUoaBillingRecurringAddonCheckout()
   const cancellationPreview = useUoaBillingRecurringAddonCancellationPreview()
@@ -40,8 +44,14 @@ export const UoaBillingRecurringAddonsPanel = () => {
         Subscriptions &amp; add-ons
       </h3>
       <ul className="divide-y divide-[color:var(--sep)]" aria-label="Subscriptions & add-ons">
-        <UoaBillingSeatsRow />
-        {addons.isLoading ? (
+        {capability.isError ? (
+          <li className="py-3 text-sm text-[color:var(--tx3)]">
+            The billing service could not be reached, so credits, plans and add-ons cannot be shown.{' '}
+            <button className="underline" onClick={() => void capability.refetch()} type="button">
+              Retry
+            </button>
+          </li>
+        ) : addons.isLoading ? (
           <li className="py-3 text-sm text-[color:var(--tx3)]">
             Loading subscriptions and add-ons…
           </li>

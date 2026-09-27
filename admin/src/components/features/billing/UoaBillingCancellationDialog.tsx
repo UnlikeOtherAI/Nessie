@@ -170,7 +170,7 @@ export const UoaBillingCancellationDialog = ({
               {preview.direct_services.length > 0 && (
                 <div className="mt-5">
                   <div className="text-xs font-semibold uppercase tracking-[0.16em] text-[color:var(--tx3)]">
-                    Direct subscriptions checked by SSO
+                    Direct subscriptions checked by your sign-in provider
                   </div>
                   {/* Flattened, not nested: this list already sits inside the
                       dialog's own bordered panel, so it draws dividers only. */}

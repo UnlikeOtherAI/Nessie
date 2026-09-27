@@ -1,6 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import type { PushQuietHours, UserPreferences } from '@nessie/schemas'
-import type { useUpdatePreferences } from '../../../facades/auth/hooks'
+import { useIsOwner, type useUpdatePreferences } from '../../../facades/auth/hooks'
 import { requestNotificationPermission } from '../../../facades/notifications/permission'
 import { isReactNativeWebView } from '../../../lib/native-shell'
 import { SectionLabel } from '../../../components/primitives/SectionLabel'
@@ -93,6 +93,7 @@ export const NotificationPreferencesForm = ({
   preferences,
   updatePreferences,
 }: NotificationPreferencesFormProps) => {
+  const isOwner = useIsOwner()
   const [pushEnabled, setPushEnabled] = useState(() => preferences.pushEnabled ?? true)
   const [pushMessages, setPushMessages] = useState(() => preferences.pushMessages ?? true)
   const [pushMentions, setPushMentions] = useState(() => preferences.pushMentions ?? true)
@@ -188,6 +189,7 @@ export const NotificationPreferencesForm = ({
         pushPublishedKnowledge={pushPublishedKnowledge}
         setPushAssignedWork={setPushAssignedWork}
         setPushBudgetAlerts={setPushBudgetAlerts}
+        showBudgetAlerts={isOwner}
         setPushTriggerHealth={setPushTriggerHealth}
         setPushEnabled={(next) => {
           setPushEnabled(next)

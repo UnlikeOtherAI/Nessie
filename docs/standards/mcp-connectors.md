@@ -125,8 +125,9 @@ Customer tariffs, statements, credits, top-ups, subscriptions, adjustments,
 and Stripe lifecycle stay in UOA; Nessie renders UOA-authored display models
 only and stores no commercial state. `/admin/billing` is the customer Credits
 and billing surface; Nessie's owner-only local token/pricing/estimate/projection/
-connector/file/budget telemetry is isolated at `/admin/usage`, and the two never
-render together. The full contract — `UOA_BILLING_APP_KEY_NESSIE` + the
+connector/file/budget telemetry is isolated on Usage and limits (`/admin/usage`)
+and, under Advanced, Telemetry and Model pricing, and the two never render
+together. The full contract — `UOA_BILLING_APP_KEY_NESSIE` + the
 45-second actor assertion, the vendored
 `@unlikeotherai/billing-statement-protocol` package with its SHA-256 lint
 gate, frozen-action relaying, Statement V2, the billing-manager vs member
