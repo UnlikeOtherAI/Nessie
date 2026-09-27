@@ -202,7 +202,7 @@ const deepWaterApp = {
 
 const Hero = () => (
   <div className="mx-auto max-w-4xl p-6">
-    <AppDetailHero app={deepWaterApp} onConnect={() => undefined} onRemove={() => undefined} removing={false} />
+    <AppDetailHero app={deepWaterApp} onConnect={() => undefined} />
   </div>
 )
 

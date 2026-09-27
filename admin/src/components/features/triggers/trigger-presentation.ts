@@ -18,6 +18,8 @@ import type {
 } from '../../../lib/api-client'
 import type { PillTone } from '../../primitives/Pill'
 import { TicketChangedStoredConfigSchema } from '@nessie/schemas'
+import { describeRepeatingSchedule } from '../../../lib/schedule-words'
+import { deliveryStatusSentence, triggerStatusSentence } from '../../../lib/status-sentences'
 import { getDocumentTriggerSummary } from './document-trigger-presentation'
 
 /**
@@ -71,20 +73,9 @@ export const formatRelativeTime = (value?: string): string | undefined => {
   return `${suffix}${absDays} d${prefix}`
 }
 
-export const getTriggerTone = (status: AgentTriggerRecord['status']) => {
-  switch (status) {
-    case 'active':
-      return 'success' as const
-    case 'paused':
-      return 'warning' as const
-    case 'error':
-      return 'danger' as const
-    case 'needs_reauthorization':
-      return 'warning' as const
-    default:
-      return 'muted' as const
-  }
-}
+/** The status pill's tone, from the same reading that words it (lib/status-sentences.ts). */
+export const getTriggerTone = (status: AgentTriggerRecord['status']): PillTone =>
+  triggerStatusSentence(status).tone
 
 /**
  * One status→{tone, dot-colour} mapping, built once from `Pill`'s own tone
@@ -109,18 +100,8 @@ const TONE_DOT_COLOR: Record<PillTone, string> = {
 export const getTriggerStatusColor = (status: AgentTriggerRecord['status']): string =>
   TONE_DOT_COLOR[getTriggerTone(status)]
 
-export const getDeliveryTone = (status: AgentTriggerDeliveryRecord['status']): PillTone => {
-  switch (status) {
-    case 'delivered':
-      return 'success'
-    case 'failed':
-      return 'danger'
-    case 'pending':
-      return 'warning'
-    default:
-      return 'muted'
-  }
-}
+export const getDeliveryTone = (status: AgentTriggerDeliveryRecord['status']): PillTone =>
+  deliveryStatusSentence(status).tone
 
 export const getDeliveryStatusColor = (status: AgentTriggerDeliveryRecord['status']): string =>
   TONE_DOT_COLOR[getDeliveryTone(status)]
@@ -148,7 +129,7 @@ export const getTriggerTypeLabel = (trigger: AgentTriggerRecord): string => {
   if (trigger.type === 'ticket_changed') return 'Ticket change'
   if (trigger.type === 'document_changed') return 'Document change'
 
-  return getCronExpression(trigger.config ?? {}) ? 'Cron schedule' : 'One-off schedule'
+  return getCronExpression(trigger.config ?? {}) ? 'Repeating schedule' : 'One-off schedule'
 }
 
 /**
@@ -201,8 +182,7 @@ export const getScheduleSummary = (trigger: AgentTriggerRecord): string => {
 
   const cron = getCronExpression(config)
   if (cron) {
-    const timezone = typeof config.timezone === 'string' ? config.timezone : undefined
-    return timezone ? `Cron ${cron} (${timezone})` : `Cron ${cron}`
+    return describeRepeatingSchedule(cron, typeof config.timezone === 'string' ? config.timezone : undefined)
   }
 
   const relative = formatRelativeTime(trigger.nextRunAt)
@@ -284,11 +264,11 @@ export const getRollingStatusLabel = (trigger: AgentTriggerRecord): string | nul
  */
 export const TRIGGER_HEALTH_COPY: Record<string, string> = {
   uoa_identity_unverifiable:
-    'This schedule can no longer prove the UnlikeOtherAI identity it was created '
-    + 'with, so it has stopped running. Reauthorize it to resume.',
+    'This schedule can no longer confirm the sign-in it was created with, so it '
+    + 'has stopped running. Reauthorize it to resume.',
   member_inactive:
     'The person this schedule runs as is no longer an active member of this '
-    + 'organization, so it has stopped running.',
+    + 'organisation, so it has stopped running.',
   team_unreachable:
     'The team this schedule runs in is no longer reachable for that person, so '
     + 'it has stopped running.',

@@ -42,7 +42,7 @@ so the suite survived the step-2 rewrite unchanged. Every frame also asserts
 | `phone-tab-switch` | 390×844 | Messages → Files moves nothing: no layer animates, the screen's rect is unchanged |
 | `tablet-select` | 768×1024 | selecting a channel in the split stack is an in-place swap: one layer, nothing animates, the columns keep their geometry |
 | `desktop-select` | 1280×800 | the same at desktop width |
-| `tablet-split-push` / `desktop-split-push` | 768×1024 / 1280×800 | Agents → the designer pushes inside the detail column: the designer travels 100 % → 0 of the column, the list 0 → -28 %, the pinned sidebar never moves |
+| `tablet-split-push` / `desktop-split-push` | 768×1024 / 1280×800 | Agents → New agent pushes inside the detail column: New agent travels 100 % → 0 of the column, the list 0 → -28 %, the pinned sidebar never moves |
 | `phone-cold-start` | 390×844 | a cold link to a conversation seeds the channel list beneath it; header Back slides the conversation away over that list (0 → 100 %, -28 % → 0) |
 | `phone-intent-strip` | 390×844 | `#trigger-<id>` and `?messageId=` are consumed and stripped with a replace: the address settles on the screen, the linkable `?tab=` stays, and browser Back lands on the stripped address |
 | `phone-knowledge-navigation` | 390×844 | a Knowledge root row opens its route listing promptly without hiding it under a duplicate column stage; document Back, space Back and a second trip restore live, clickable screens |

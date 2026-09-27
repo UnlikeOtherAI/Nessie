@@ -1,14 +1,10 @@
 import { faChevronRight } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import type { ExecutorRecordResponse } from '@nessie/schemas'
+import { computerStatusSentence } from '../../../lib/status-sentences'
 import { prewarmRowHandlers } from '../../../navigation/prewarm'
 import { Pill } from '../../primitives/Pill'
-import {
-  EXECUTOR_STATUS_LABELS,
-  executorProfilesLabel,
-  executorScopeLabel,
-  executorStatusTone,
-} from './executor-presentation'
+import { executorProfilesLabel, executorScopeLabel } from './executor-presentation'
 
 type ExecutorListRowProps = {
   executor: ExecutorRecordResponse
@@ -16,6 +12,9 @@ type ExecutorListRowProps = {
   /** From the table's own `usePrewarm()`; a row cannot call a hook itself. */
   prewarm: (to: string) => void
 }
+
+// A short fact keeps its column on one line; the name takes what is left.
+const FACT_CELL = 'whitespace-nowrap px-3 py-2.5 align-middle text-xs'
 
 const lastSeenLabel = (executor: ExecutorRecordResponse): string =>
   executor.lastSeenAt ? new Date(executor.lastSeenAt).toLocaleString() : 'Never'
@@ -38,7 +37,7 @@ export const ExecutorListRow = ({ executor, onOpen, prewarm }: ExecutorListRowPr
       }
     }}
   >
-    <td className="min-w-0 py-2.5 pl-4 pr-3 align-middle">
+    <td className="w-full min-w-0 max-w-0 py-2.5 pl-4 pr-3 align-middle">
       <div className="flex flex-wrap items-center gap-2">
         <span className="truncate text-sm font-medium text-[color:var(--tx)]">{executor.label}</span>
       </div>
@@ -46,15 +45,15 @@ export const ExecutorListRow = ({ executor, onOpen, prewarm }: ExecutorListRowPr
         {executorProfilesLabel(executor)}
       </div>
     </td>
-    <td className="w-36 px-3 py-2.5 align-middle">
-      <Pill height="control" tone={executorStatusTone(executor.status)} uppercase={false}>
-        {EXECUTOR_STATUS_LABELS[executor.status]}
+    <td className="w-36 whitespace-nowrap px-3 py-2.5 align-middle">
+      <Pill height="control" tone={computerStatusSentence(executor.status).tone} uppercase={false}>
+        {computerStatusSentence(executor.status).label}
       </Pill>
     </td>
-    <td className="hidden w-32 px-3 py-2.5 align-middle text-xs text-[color:var(--tx2)] md:table-cell">
+    <td className={`hidden w-32 ${FACT_CELL} text-[color:var(--tx2)] md:table-cell`}>
       {executorScopeLabel(executor)}
     </td>
-    <td className="hidden w-44 px-3 py-2.5 align-middle text-xs text-[color:var(--tx3)] lg:table-cell">
+    <td className={`hidden w-44 ${FACT_CELL} text-[color:var(--tx3)] lg:table-cell`}>
       {lastSeenLabel(executor)}
     </td>
     <td className="w-9 py-2.5 pl-0 pr-4 text-right align-middle">

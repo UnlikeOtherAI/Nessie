@@ -435,7 +435,7 @@ when one changes, the same turn updates it, not this section.
   before writing code here.
 - **Local Ollama agents are owner-host-only and never fall back to cloud.**
   A user/team setting permits setup but grants no machine access; an exact
-  native consent plus Agent Designer Save pins the model, and availability is
+  native consent plus the agent page's Save pins the model, and availability is
   a separate expiring agent lease. Read
   [`docs/standards/local-ollama-agents.md`](docs/standards/local-ollama-agents.md)
   before touching local discovery, bindings, host transport, presence or its

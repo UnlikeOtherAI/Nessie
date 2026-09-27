@@ -232,10 +232,12 @@ try {
   const section = owner.page.getByText('Coding sessions', { exact: true })
   assert.equal(await section.count(), 1, 'the bridge is named for a person, not by its server name')
   assert.match(await rowOf(list, pricing).innerText(),
-    /Fix the pricing page\s*working\s*Claude Code in nessie · driven by CTO · updated 1 min ago/)
-  assert.match(await rowOf(list, benchmarks).innerText(), /waiting for input[\s\S]*driven by Researcher/)
-  assert.match(await rowOf(list, billing).innerText(),
-    /interrupted\s*host lost\s*Codex in billing · driven by an agent you cannot see · updated 3 h ago/)
+    /Fix the pricing page\s*Working\s*Claude Code in nessie · driven by CTO · updated 1 min ago/)
+  assert.match(await rowOf(list, benchmarks).innerText(), /Waiting for input[\s\S]*driven by Researcher/)
+  // A categorical reason reads as words, never as its name.
+  const billingRow = await rowOf(list, billing).innerText()
+  assert.match(billingRow, /Interrupted\s*the computer lost track of it\s*Codex in billing/)
+  assert.match(billingRow, /Codex in billing · driven by an agent you cannot see · updated 3 h ago/)
   assert.equal(await list.getByRole('button', { name: /^Close / }).count(), 3, 'the pairing owner may close each one')
   assert.equal(await owner.page.getByText('Only the person who paired this machine', { exact: false }).count(), 0)
   await owner.page.screenshot({ animations: 'disabled', fullPage: true, path: resolve(output, 'owner-list-1280.png') })
@@ -351,7 +353,7 @@ try {
     assert.equal(await listed.getByTestId('executor-coding-session').count(), 2)
     const linked = rowOf(listed, invoice)
     assert.match(await linked.innerText(),
-      /Fix the invoice rounding\s*working\s*Claude Code in billing · driven by CTO/)
+      /Fix the invoice rounding\s*Working\s*Claude Code in billing · driven by CTO/)
     const link = linked.getByRole('link', { name: ticketTitle })
     assert.equal(await link.getAttribute('href'), `#/projects/${projectId}/board?task=${taskId}`,
       'the ticket opens on its own board')

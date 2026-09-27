@@ -50,7 +50,7 @@ win. Every rule here shipped in T3.
   and no Cancel yet. Setting one is visible as the tool call in the run's
   thought process, and its fire as the agent's reply in that conversation,
   but nothing lists what is still pending. The obvious home, the agent
-  page's Triggers tab, is read by the agent's managers, and a reminder's note
+  page's Schedule tab, is read by an organisation owner, and a reminder's note
   is written for its own conversation, whose audience can be narrower; a
   screen therefore needs that conversation's read rule
   (`buildViewerThreadWhere`) and Cancel for those who may manage the agent.

@@ -1,11 +1,15 @@
-// The agent Messages tab has opaque, viewer-bound cursors. A person can walk
-// both directions, then choose another agent without sending the first
-// agent's URL cursor to that second agent.
+// The agent's message details (Activity, folded) have opaque, viewer-bound
+// cursors. A person can walk both directions, then choose another agent
+// without sending the first agent's URL cursor to that second agent.
 import { createChecks } from '../lib/expect.mjs'
 import { gotoPath, pushPath, shot } from '../lib/page.mjs'
 import { seedAgentMessageHistory } from '../lib/seed.mjs'
 
-const listPath = (agentId) => `/admin/agents/${agentId}?agentTab=messages`
+const listPath = (agentId) => `/admin/agents/${agentId}?tab=activity`
+
+// The log is a technical fold; it loads once opened.
+const openMessageDetails = (page) =>
+  page.getByTestId('agent-message-details').locator('summary').click()
 
 export const desktopAgentMessageHistory = {
   name: 'desktop-agent-message-history',
@@ -13,6 +17,7 @@ export const desktopAgentMessageHistory = {
     const checks = createChecks('desktop-agent-message-history')
     const agents = await seedAgentMessageHistory(seed)
     await gotoPath(page, listPath(agents.first.id))
+    await openMessageDetails(page)
     await page.getByText('25 visible messages on this page').waitFor()
 
     const nextResponse = page.waitForResponse((candidate) => {
@@ -37,6 +42,7 @@ export const desktopAgentMessageHistory = {
       return url.pathname === `/api/agents/${agents.second.id}/messages` && candidate.ok()
     })
     await pushPath(page, `/admin/agents/${agents.second.id}${firstSearch}`)
+    await openMessageDetails(page)
     const response = await secondResponse
     await page.getByText('Agent pagination proof 30').waitFor({ state: 'hidden' })
     const secondSearch = new URL(response.url()).searchParams

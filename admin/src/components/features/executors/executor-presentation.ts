@@ -1,39 +1,12 @@
 import type {
-  ExecutorCodingAgentName, ExecutorRecordResponse, ExecutorStatus, ImplementedExecutorOperationKey,
+  ExecutorCodingAgentName, ExecutorRecordResponse, ImplementedExecutorOperationKey,
 } from '@nessie/schemas'
-import type { PillTone } from '../../primitives/Pill'
 
-// One reading of an executor's status and scope, shared by the list row, the
-// detail header and anything else that names them. They used to be spelled
-// twice — a `statusClass` ternary chain on the list and a plain `outline` chip
-// on the detail panel — so the same executor read "online" in green on one
+// One reading of an executor's scope, shared by the list row, the detail
+// header and anything else that names it. Its status is read the same way
+// everywhere through `computerStatusSentence` (lib/status-sentences.ts): it
+// used to be spelled twice, so the same machine read "online" in green on one
 // screen and in grey on the other.
-
-export const EXECUTOR_STATUS_LABELS: Record<ExecutorStatus, string> = {
-  draining: 'Draining',
-  error: 'Error',
-  offline: 'Offline',
-  online: 'Online',
-  paused: 'Paused',
-  pending_pairing: 'Pending pairing',
-  revoked: 'Disconnected',
-}
-
-export const executorStatusTone = (status: ExecutorStatus): PillTone => {
-  switch (status) {
-    case 'online':
-      return 'success'
-    case 'pending_pairing':
-    case 'draining':
-    case 'paused':
-      return 'warning'
-    case 'revoked':
-    case 'error':
-      return 'danger'
-    case 'offline':
-      return 'muted'
-  }
-}
 
 export const executorScopeLabel = (executor: ExecutorRecordResponse): string =>
   executor.sharedWithTeam ? 'Shared' : executor.scope.kind === 'private'

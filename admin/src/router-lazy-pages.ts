@@ -18,8 +18,8 @@ export const NewsPage = lazy(() => import('./pages/NewsPage').then((m) => ({ def
 export const AnnouncementsPage = lazy(() => import('./pages/AnnouncementsPage').then(
   (m) => ({ default: m.AnnouncementsPage }),
 ))
-export const AgentDesignerPage = lazy(() =>
-  import('./pages/AgentDesignerPage').then((m) => ({ default: m.AgentDesignerPage })),
+export const NewAgentPage = lazy(() =>
+  import('./pages/AgentDetailPage').then((m) => ({ default: m.NewAgentPage })),
 )
 export const AgentMailboxPage = lazy(() =>
   import('./pages/AgentMailboxPage').then((m) => ({ default: m.AgentMailboxPage })),

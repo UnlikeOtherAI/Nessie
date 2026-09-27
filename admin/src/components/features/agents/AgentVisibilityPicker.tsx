@@ -1,7 +1,6 @@
 import type { AgentVisibility } from '@nessie/schemas'
 
 import { TabBar, type TabBarItem } from '../../primitives/TabBar'
-import { SectionLabel } from '../../primitives/SectionLabel'
 import { AgentVisibilityPill } from '../../shared/AgentVisibilityPill'
 
 const VISIBILITY_OPTIONS: ReadonlyArray<TabBarItem<AgentVisibility>> = [
@@ -28,12 +27,9 @@ export const AgentVisibilityPicker = ({
   readOnly = false,
   value,
 }: AgentVisibilityPickerProps) => (
+  // The section around it is titled Visibility; the picker does not repeat it.
   <div className="grid gap-2">
-    <div className="flex items-center justify-between gap-3">
-      <SectionLabel size="sm">Visibility</SectionLabel>
-      {readOnly ? <AgentVisibilityPill visibility={value} /> : null}
-    </div>
-    {readOnly ? null : (
+    {readOnly ? <div><AgentVisibilityPill visibility={value} /></div> : (
       <TabBar
         ariaLabel="Agent visibility"
         fullWidth

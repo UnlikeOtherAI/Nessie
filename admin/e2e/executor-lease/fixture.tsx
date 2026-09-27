@@ -147,7 +147,7 @@ const ReplyView = ({ rootMessageId }: { rootMessageId: string }) => {
 const ExecutorView = () => (
   <main className="h-screen bg-[color:var(--main)] text-[color:var(--tx)]">
     <Routes>
-      <Route path="/admin/computers/:executorId" element={<ExecutorDetailContent token={null} />} />
+      <Route path="/admin/computers/:executorId" element={<ExecutorDetailContent />} />
     </Routes>
   </main>
 )

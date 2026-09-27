@@ -28,7 +28,7 @@ const mixedAccessApp: AppDetailRecord = {
   agentsWithAccess: [], aliases: [], appSource: 'nessie',
   // `authMethod` is the app's, not a connection's — it was on the rows below
   // until this file was typechecked. `setupSurface` is required and nullable.
-  authMethod: 'api_key', capabilities: { tools: [] },
+  authMethod: 'api_key', canLock: false, capabilities: { tools: [] },
   categories: ['development'], connectionCount: 2, connections: [
     // Exactly `AppConnectionSummaryRecord`: `agentCount`, `appName`,
     // `authMethod`, `capabilities` and `connectedAt` were all carried here long

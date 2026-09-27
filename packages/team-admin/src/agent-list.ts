@@ -71,8 +71,14 @@ export const buildAgentEntitlementWhere = (
     visibilityFilters.push({ organizationId, systemManaged: true })
   }
 
+  // A deleted agent is gone for every arm. It is soft-deleted and loses its
+  // bindings, so the owner's `bindings: { none: {} }` arm matched every one of
+  // them: an owner's list, and every per-agent read built on this rule, brought
+  // deleted agents back. A spawned helper stays reachable here on purpose — its
+  // page is opened from its parent's — and the Agents list leaves it out itself.
   return {
     AND: [buildAgentVisibilityWhere({ organizationId, userId })],
+    deletedAt: null,
     organizationId,
     OR: visibilityFilters,
   }

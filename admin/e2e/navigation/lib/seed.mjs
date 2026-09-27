@@ -407,7 +407,7 @@ export const seedMessageHistory = async (token, threadId) => {
   }
 }
 
-/** Seed an agent-owned history that crosses the Messages tab's first-page boundary. */
+/** Seed an agent-owned history that crosses the message details' first-page boundary. */
 export const seedAgentMessageHistory = async (seed) => {
   const suffix = Date.now().toString(36)
   const createAgent = (name) => call('/api/agents', {

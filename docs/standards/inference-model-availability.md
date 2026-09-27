@@ -120,8 +120,8 @@ It is not silent, in three places:
   through the same `countedAgentWhere`, so it can be shorter than the count
   only by other people's private agents, which the dialog says in words; a
   team's catalogue lists that team's agents.
-- **After it, where it is discovered:** the Agent Designer's model picker no
-  longer offers the pair, so the existing "selection is unavailable" branch
+- **After it, where it is discovered:** the agent model picker (an agent's
+  Settings tab and New agent) no longer offers the pair, so the existing "selection is unavailable" branch
   fires and `ModelUnavailableNotice` names both possible causes — retired
   upstream, or switched off here — with an owner-only link to the Models page.
   The two causes are indistinguishable from the client by construction: a
@@ -201,7 +201,7 @@ carrying the provider's own words.
 | Screen | Element | Goes to |
 |---|---|---|
 | Admin sidebar → Organisation | "AI models", shown to owners and admins | `/admin/models` — home |
-| Agent Designer → model picker | `ModelUnavailableNotice`, owner-only link | `/admin/models` |
+| An agent's page → Settings → Model and limits (and New agent) → model picker | `ModelUnavailableNotice`, owner-only link | `/admin/models` |
 | A team's page (Admin → Teams → the team) | Overrides → "Models this team may use" and "AI on people's own computers" | `/admin/models?scope=team:<id>` — product-policy narrowing |
 
 **One page, a scope switch.** `/admin/models` is the organisation's catalogue

@@ -88,26 +88,34 @@ const tool = (name: string): { description: string; name: string } => ({
   name,
 })
 
-test('Connected accounts appears only once there is an account to list', () => {
+test('Accounts appears only once there is an account to list', () => {
   // Before connecting, an empty tab teaches a person the app has no accounts —
-  // which they know, having not connected it.
+  // which they know, having not connected it; Connect is where they go.
   assert.deepEqual(
     appDetailTabs(detail()).map((tab) => tab.id),
-    ['overview', 'capabilities', 'agents'],
+    ['about', 'connect', 'agents'],
   )
 
   const connected = detail({ connections: [connection(), connection({ id: 'conn-2' })] })
   assert.equal(appIsConnected(connected), true)
   assert.deepEqual(appDetailTabs(connected).map((tab) => tab.id), [
-    'overview',
-    'capabilities',
+    'about',
+    'connect',
     'accounts',
     'agents',
   ])
   assert.deepEqual(
     appDetailTabs(connected).find((tab) => tab.id === 'accounts'),
-    { count: 2, id: 'accounts', label: 'Connected accounts' },
+    { count: 2, id: 'accounts', label: 'Accounts' },
   )
+})
+
+test('Manage is an organisation administrator\u2019s tab and nobody else\u2019s', () => {
+  assert.equal(appDetailTabs(detail()).some((tab) => tab.id === 'manage'), false)
+  assert.equal(appDetailTabs(detail(), { administers: false }).some((tab) => tab.id === 'manage'), false)
+  const administered = appDetailTabs(detail(), { administers: true })
+  assert.equal(administered.at(-1)?.id, 'manage')
+  assert.equal(administered.at(-1)?.label, 'Manage')
 })
 
 test('the capability count prefers the probed list and falls back to the stored one', () => {
@@ -118,14 +126,13 @@ test('the capability count prefers the probed list and falls back to the stored 
 
 test('a tab with nothing to count keeps its label alone rather than reading (0)', () => {
   const tabs = appDetailTabs(detail())
-  assert.equal(tabs.find((tab) => tab.id === 'overview')?.count, null)
-  assert.equal(tabs.find((tab) => tab.id === 'capabilities')?.count, null)
+  assert.equal(tabs.find((tab) => tab.id === 'about')?.count, null)
+  assert.equal(tabs.find((tab) => tab.id === 'connect')?.count, null)
   assert.equal(tabs.find((tab) => tab.id === 'agents')?.count, null)
 
   const populated = appDetailTabs(
     detail({ agentsWithAccess: [{ agentId: 'agent-1', name: 'Scout', role: null }], toolCount: 3 }),
   )
-  assert.equal(populated.find((tab) => tab.id === 'capabilities')?.count, 3)
   assert.equal(populated.find((tab) => tab.id === 'agents')?.count, 1)
 })
 
@@ -163,16 +170,16 @@ test('a connected-account row offers only its own server-authorized recovery act
 test('the tab ids offered are what a deep link is validated against', () => {
   // An old bookmark, or a link pasted before the app was disconnected, names a
   // tab that is simply not in this list; useTabParam then reads it as the
-  // fallback (Overview) rather than painting a blank panel — see
+  // fallback (About) rather than painting a blank panel — see
   // admin/test/tab-param.test.ts.
   assert.deepEqual(appDetailTabIds(appDetailTabs(detail())), [
-    'overview',
-    'capabilities',
+    'about',
+    'connect',
     'agents',
   ])
   assert.deepEqual(
-    appDetailTabIds(appDetailTabs(detail({ connections: [connection()] }))),
-    ['overview', 'capabilities', 'accounts', 'agents'],
+    appDetailTabIds(appDetailTabs(detail({ connections: [connection()] }), { administers: true })),
+    ['about', 'connect', 'accounts', 'agents', 'manage'],
   )
 })
 

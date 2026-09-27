@@ -1,11 +1,13 @@
 # Executor management verification
 
-The detail page owns Agents, Sessions, Permissions and Activity. Sharing follows
+The detail page owns Overview, Agents, Sharing, Sessions and Activity. Sharing follows
 [executor sharing](../standards/executor-sharing.md). There are no capability
 review badges or review dialogs on the admin assignment path.
 
 Run pnpm --filter @nessie/admin test:e2e:executor-detail on the worktree's
-fixed ports. The real page is exercised headlessly at 1280 and 390 pixels:
+fixed ports. The real page is exercised headlessly at 1280 and 390 pixels: it
+opens on Overview, with its status and what it offers in words and no raw
+status or operation name on screen; on Sharing,
 people can receive use/admin access, projects receive use access, the current
 team has one switch, and each action applies without a confirmation dialog.
 Activity, conversation links, standing ticket access — each ticket trigger's

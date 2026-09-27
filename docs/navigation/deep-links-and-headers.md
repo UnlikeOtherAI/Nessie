@@ -79,7 +79,8 @@ registry row lists what its route reads beyond the path under `intent`
   same commit: each write starts from the search string the router held when
   it was issued, so the second would put back what the first removed.
 - **`state`** — linkable params that describe what the screen shows (`tab`,
-  `view`, `filter`, `scope`, `status`, `search`, `query`, `mode`, `parentId`,
+  `view`, `filter`, `scope`, `status`, `search`, `query`, `mode`, `tier`,
+  Automations' `agent` and `project` filters, `parentId`,
   `executorId`, `accessChange`, `promotion`, `research`, …). They stay in the
   URL and read through `useTabParam` (§1) or `useSearchParams`, written with
   `replace`. `?research=<runId>` is the DeepWater brief a conversation, a
@@ -139,7 +140,7 @@ loading and not-found branches — so a phone standing on one had no Back.
   supplies an `onBack` **and** the registry says the screen has a parent — the
   page-owned "Agents" and "Apps" controls the detail pages already had, moved
   into the lane. A Flow that returns to an address the registry cannot know
-  (the designer's edit origin, the compose flow's `returnTo`) declares
+  (wherever New agent was opened, the compose flow's `returnTo`) declares
   `flowOwnsBack` and owns the control on both layouts; it is still one
   control, never a second doorway beside the shared one.
 - **Every screen has exactly one `h1`, and it is the header's title.** The

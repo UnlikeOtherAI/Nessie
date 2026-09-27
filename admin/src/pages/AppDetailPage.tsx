@@ -4,6 +4,7 @@ import type { AppConnectionSummaryRecord } from '@nessie/schemas'
 import { AppConnectDialog } from '../components/features/apps/AppConnectDialog'
 import { AppDetailHero } from '../components/features/apps/AppDetailHero'
 import { AppDetailTabs } from '../components/features/apps/AppDetailTabs'
+import type { AppConnectScopeChoice } from '../components/features/apps/app-connect-scope'
 import { Skeleton } from '../components/primitives/Skeleton'
 import { ConfirmDialog } from '../components/shared/ConfirmDialog'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
@@ -14,15 +15,18 @@ import {
 } from '../components/features/apps/app-detail-view'
 import { useRemoveAppConnections } from '../facades/apps/connection-hooks'
 import { useApp } from '../facades/apps/hooks'
+import { useIsOrganizationAdmin } from '../facades/auth/hooks'
+import { formErrorMessage } from '../facades/forms/form-errors'
 import { usePhoneNavigation } from '../layouts/admin-shell/PhoneNavigationProvider'
 import { useConsumedIntent } from '../navigation/intent'
 import { useTabParam } from '../navigation/useTabParam'
 
 /**
- * One app, as a full page at `/admin/apps/:slug`.
+ * One app, as a full page at `/admin/apps/:slug`: About · Connect · Accounts ·
+ * Agents with access, and Manage for an organisation's administrators.
  *
- * A page rather than a drawer, for the reason the agent detail page settled on
- * the same shape: a connected app is a durable object with durable substates
+ * A page rather than a drawer, for the reason the agent page settled on the
+ * same shape: a connected app is a durable object with durable substates
  * (accounts, agent access), so every one of them has to survive a refresh, work
  * in browser history, and be pasteable to a teammate.
  *
@@ -35,29 +39,32 @@ export const AppDetailPage = () => {
   const navigate = useNavigate()
   const { slug } = useParams<{ slug?: string }>()
   const { data: app, isPending } = useApp(slug)
-  const [connectOpen, setConnectOpen] = useState(false)
+  const administers = useIsOrganizationAdmin()
+  const [connectScope, setConnectScope] = useState<AppConnectScopeChoice | null>(null)
   const [reconnecting, setReconnecting] = useState<AppConnectionSummaryRecord | null>(null)
   const [removeOpen, setRemoveOpen] = useState(false)
+  const [removeError, setRemoveError] = useState<string | null>(null)
   const removeApp = useRemoveAppConnections()
   const phoneNavigation = usePhoneNavigation()
+  const viewer = useMemo(() => ({ administers }), [administers])
   // Called before the loading/absent early returns, as every hook must be.
-  // With no app yet the offered list is empty, so `?tab=` reads as Overview
+  // With no app yet the offered list is empty, so `?tab=` reads as About
   // until the record arrives and then resolves against the real tabs.
   const tabIds = useMemo(
-    () => (app ? appDetailTabIds(appDetailTabs(app)) : []),
-    [app],
+    () => (app ? appDetailTabIds(appDetailTabs(app, viewer)) : []),
+    [app, viewer],
   )
   // The tab lives in the URL so `?tab=accounts` is linkable, and it is written
   // with `replace` so flipping tabs never enters history
   // (docs/navigation/overview.md §1, "Tab hosts").
-  const [activeTab, selectTab] = useTabParam('tab', tabIds, 'overview')
+  const [activeTab, selectTab] = useTabParam('tab', tabIds, 'about')
 
   // A custom app's address is checked before it arrives here. Its first
   // connection still waits for this explicit review, so `?connect=true` opens
   // the dialog but never starts a connection by itself.
   const connectIntent = useConsumedIntent('connect')
   useEffect(() => {
-    if (connectIntent.value === 'true') setConnectOpen(true)
+    if (connectIntent.value === 'true') setConnectScope('user')
   }, [connectIntent])
 
   // Apps owns this detail's immediate parent, and every layout resolves Back
@@ -84,8 +91,9 @@ export const AppDetailPage = () => {
   const header = (
     <ScreenHeader
       backLabel="Back to Apps"
+      eyebrow="Apps"
       onBack={backToList}
-      title={app?.name ?? 'App'}
+      title={app?.displayName ?? 'App'}
     />
   )
 
@@ -108,7 +116,7 @@ export const AppDetailPage = () => {
 
   const closeRemove = () => {
     if (removeApp.isPending) return
-    removeApp.reset()
+    setRemoveError(null)
     setRemoveOpen(false)
   }
 
@@ -124,31 +132,30 @@ export const AppDetailPage = () => {
       */}
       <div className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto">
         <div className="grid min-w-0 w-full gap-6 px-[var(--page-gutter)] pb-10">
-          <AppDetailHero
-            app={app}
-            onConnect={() => setConnectOpen(true)}
-            onRemove={() => {
-              removeApp.reset()
-              setRemoveOpen(true)
-            }}
-            removing={removeApp.isPending}
-          />
+          <AppDetailHero app={app} onConnect={() => setConnectScope('user')} />
           <AppDetailTabs
             activeTab={activeTab}
             app={app}
-            onConnectAnother={() => setConnectOpen(true)}
+            onConnect={setConnectScope}
             onReconnect={(connection) => setReconnecting(connection)}
+            onRemoveAll={() => {
+              setRemoveError(null)
+              setRemoveOpen(true)
+            }}
             onSelectTab={selectTab}
+            removing={removeApp.isPending}
+            viewer={viewer}
           />
         </div>
       </div>
       <AppConnectDialog
         app={app}
+        initialScope={connectScope ?? 'user'}
         onClose={() => {
-          setConnectOpen(false)
+          setConnectScope(null)
           setReconnecting(null)
         }}
-        open={connectOpen || reconnecting !== null}
+        open={connectScope !== null || reconnecting !== null}
         reconnectConnection={reconnecting}
       />
       <ConfirmDialog
@@ -157,24 +164,23 @@ export const AppDetailPage = () => {
             <p>
               This disconnects every account for this app. Agents will no longer be able to use it.
             </p>
-            {removeApp.isError ? (
-              <p className="mt-3 text-sm text-[color:var(--danger-text)]" role="alert">
-                We couldn&apos;t remove this app. Try again.
-              </p>
+            {removeError ? (
+              <p className="mt-3 text-sm text-[color:var(--danger-text)]" role="alert">{removeError}</p>
             ) : null}
           </>
         )}
-        confirmLabel={removeApp.isPending ? 'Removing…' : 'Remove'}
+        confirmLabel={removeApp.isPending ? 'Removing…' : 'Remove all accounts'}
         destructive
         onCancel={closeRemove}
         onConfirm={() => {
           removeApp.mutate(app.connections.map((connection) => connection.id), {
+            onError: (cause) => setRemoveError(formErrorMessage(cause, 'We could not remove this app. Try again.')),
             onSuccess: () => setRemoveOpen(false),
           })
         }}
         open={removeOpen}
         pending={removeApp.isPending}
-        title={`Remove ${app.displayName}?`}
+        title={`Remove every ${app.displayName} account?`}
       />
     </div>
   )
