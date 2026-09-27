@@ -2,8 +2,8 @@
  * The tools the agents in a room put within reach.
  *
  * The rail beside the chat, the conversation header on a single-column layout
- * and the conversation info screen's list all read this table, so the doorways
- * cannot drift apart. It is not the whole of adding a tool: a new entry also
+ * and the list in a conversation's Details all read this table, so the
+ * doorways cannot drift apart. It is not the whole of adding a tool: a new entry also
  * needs its mark in `ChatToolRail` and the column it opens in `ChatToolDock`.
  *
  * The subject is a *set* of agents rather than one. A project channel with two
@@ -29,8 +29,8 @@ export type ChatTool = {
   id: ChatToolId
   label: string
   /**
-   * What opening it answers, in one line — it is the detail under the label on
-   * the conversation info screen, which truncates, so it stays short and says
+   * What opening it answers, in one line — it is the detail under the label in
+   * a conversation's Details, which truncates, so it stays short and says
    * nothing the column cannot deliver.
    */
   description: string

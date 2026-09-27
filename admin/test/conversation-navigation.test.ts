@@ -1,12 +1,19 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { conversationParentPath, getConversationRoute } from '../src/lib/conversation-navigation'
+import {
+  conversationParentPath,
+  getConversationRoute,
+  isConversationDetailsRoute,
+} from '../src/lib/conversation-navigation'
 
-test('maps conversation information routes to explicit mobile Back destinations', () => {
+test('maps a conversation’s Details routes to explicit mobile Back destinations', () => {
+  // `/info` and `/info/members` are one screen — Details at General and at
+  // People — so both return to the conversation; adding people is the one
+  // screen deeper, over People.
   const cases = [
     ['/channels/channel_a', 'conversation', '/channels'],
     ['/channels/channel_a/info', 'info', '/channels/channel_a'],
-    ['/channels/channel_a/info/members', 'members', '/channels/channel_a/info'],
+    ['/channels/channel_a/info/members', 'members', '/channels/channel_a'],
     ['/channels/channel_a/info/members/add', 'add-members', '/channels/channel_a/info/members'],
   ] as const
 
@@ -15,6 +22,7 @@ test('maps conversation information routes to explicit mobile Back destinations'
     assert.ok(route)
     assert.deepEqual(route, { channelId: 'channel_a', step })
     assert.equal(conversationParentPath(route), parent)
+    assert.equal(isConversationDetailsRoute(route), step !== 'conversation')
   }
 })
 
