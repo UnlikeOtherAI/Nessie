@@ -3,9 +3,11 @@ const uuid = (n) => `11111111-1111-4111-8111-${String(n).padStart(12, '0')}`
 export const ids = { org: uuid(1), project: uuid(2), team: uuid(3), user: uuid(4), board: uuid(5) }
 const timestamp = '2026-09-26T08:00:00.000Z'
 const board = {
-  id: ids.board, projectId: ids.project, name: 'Delivery board', iconEmoji: null,
+  id: ids.board, projectId: ids.project, name: 'Delivery board', systemNameKey: null, iconEmoji: null,
   style: 'kanban', isDefault: true, position: 0, filter: { sources: 'all' },
-  columns: [{ id: uuid(6), boardId: ids.board, name: 'To do', category: 'todo', position: 0, stateBindings: [] }],
+  columns: [{
+    id: uuid(6), boardId: ids.board, name: 'To do', systemNameKey: null, category: 'todo', position: 0, stateBindings: [],
+  }],
 }
 const task = {
   id: uuid(7), organizationId: ids.org, projectId: ids.project, boardId: ids.board,
@@ -91,7 +93,8 @@ export const createReadCacheFixtures = () => {
       avatarAttachmentId: null, memberCount: 1, channelCount: 2, teamCount: 1, createdAt: timestamp,
     }])
     if (path === '/api/teams') return json([{
-      id: ids.team, name: 'Team', projectId: ids.project, projectIds: [ids.project], memberCount: 1, createdAt: timestamp,
+      id: ids.team, name: 'Team', projectId: ids.project, projectIds: [ids.project], memberCount: 1,
+      callProvider: 'jitsi', createdAt: timestamp,
     }])
     if (path === '/api/channels') return json([...channels, ...dmChannels])
     if (path === '/api/agents') return json([agent])
