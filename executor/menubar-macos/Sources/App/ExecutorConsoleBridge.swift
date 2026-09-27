@@ -77,8 +77,6 @@ final class ExecutorConsoleBridge: NSObject, WKScriptMessageHandlerWithReply {
             if let failure = controller.failure {
                 row["detail"] = failure.code == nil && !failure.detail.isEmpty
                     ? "Couldn’t connect: \(failure.detail)" : failure.explanation
-                // The way out the failure offers, as a button on the team's row.
-                if failure.remedy != .none, let title = failure.remedyTitle { row["remedy"] = title }
             }
             return row
         }]
@@ -219,11 +217,10 @@ final class ExecutorConsoleBridge: NSObject, WKScriptMessageHandlerWithReply {
         case "executor_configure": return try await configure(args, controller: controller)
         case "executor_remove": return try await remove(controller)
         case "executor_open_nessie": try await openNessie(args, controller: controller)
-        case "executor_remedy":
-            guard let failure = controller.failure, failure.remedy != .none else {
-                throw ExecutorRefusal("This team has nothing to fix right now.")
-            }
-            controller.apply(failure.remedy)
+        case "executor_reconnect":
+            // One team back on, with no dialog: the Try again of a save whose team dropped.
+            controller.wantsDaemon = true
+            controller.startDaemon()
             return view()
         default: throw ExecutorRefusal("Unknown local executor action.")
         }

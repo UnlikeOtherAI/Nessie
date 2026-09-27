@@ -223,6 +223,18 @@ pub async fn executor_stop(app: AppHandle, executor_id: String) -> Result<Servic
     stop(app, executor_id).await
 }
 
+/// One team back on, with no dialog: the console's Try again after a saved
+/// change whose connection dropped. The team's own start, nothing else.
+#[tauri::command]
+pub async fn executor_reconnect(executor_id: String) -> Result<ServiceView, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        call(&serde_json::json!({ "command": "start", "executorId": executor_id }))?;
+        Ok(view())
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
 #[tauri::command]
 pub async fn executor_set_running(running: bool) -> Result<ServiceView, String> {
     tauri::async_runtime::spawn_blocking(move || set_running(running))

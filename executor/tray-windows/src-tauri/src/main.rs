@@ -213,6 +213,7 @@ fn main() {
             pairing_code::executor_pairing_status,
             pairing_code::executor_pairing_confirm,
             pairing_code::executor_pairing_cancel,
+            commands::executor_reconnect,
             commands::executor_set_running,
             commands::executor_start,
             commands::executor_stop,

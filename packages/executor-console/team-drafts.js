@@ -8,6 +8,17 @@
 const drafts = new Map()
 const changesGroup = (executorId) => `${executorId}:changes`
 const incompleteGroup = (executorId) => `${executorId}:incomplete`
+// A saved change whose team did not come back. Kept apart from the draft's
+// problem, so a later edit cannot hide it; it clears once the team is seen
+// connected, or when the person turns connections off.
+const connectionGroup = (executorId) => `${executorId}:connection`
+const clearRecoveredConnections = () => {
+  for (const connection of connections) {
+    if (isRunning(connection) && saveProblems.has(connectionGroup(connection.executorId))) {
+      setSaveProblem(connectionGroup(connection.executorId), null)
+    }
+  }
+}
 const connectionRunning = (executorId) => ['running', 'starting'].includes(
   connections.find((connection) => connection.executorId === executorId)?.daemonStatus,
 )
@@ -29,6 +40,7 @@ const editTeam = (section, mutate, immediately) => {
     existingCodingSessionsEnabled: description.existingCodingSessionsEnabled !== false,
   }
   if (mutate(draft) === false) return
+  // Even an edit back to what is saved is sent: a save in flight may be about to change it.
   drafts.set(executorId, draft)
   draft.revision += 1
   draft.sections.add(section)
@@ -39,6 +51,13 @@ const editTeam = (section, mutate, immediately) => {
   else autosave.schedule(changesGroup(executorId), run)
 }
 
+/** The configuration a save sends: a copy of the draft, so later edits cannot change it mid-flight. */
+const sentFrom = (draft) => ({
+  workspaceFolders: draft.workspaceFolders.map((folder) => ({ name: folder.name, path: folder.path })),
+  commandPolicy: { ...draft.commandPolicy },
+  existingCodingSessionsEnabled: draft.existingCodingSessionsEnabled,
+})
+
 const sameRules = (left, right) => {
   const normal = (rules) => JSON.stringify(rules.map((rule) => rule.replace(/\s+/g, ' ').trim()).sort())
   return normal(left) === normal(right)
@@ -48,7 +67,9 @@ const matches = (sent, saved) => (saved.existingCodingSessionsEnabled !== false)
   && saved.commandPolicy.mode === sent.commandPolicy.mode
   && sameRules(saved.commandPolicy.allowlist, sent.commandPolicy.allowlist)
   && sameRules(saved.commandPolicy.denylist, sent.commandPolicy.denylist)
-  && sameRules(saved.reach.folders.map((folder) => folder.name), sent.workspaceFolders.map((folder) => folder.name))
+  // A folder is the same only by name and path; anything unconfirmed counts as not saved.
+  && sameRules(saved.reach.folders.map((folder) => `${folder.name}=${folder.path}`),
+    sent.workspaceFolders.map((folder) => `${folder.name}=${folder.path}`))
 
 const retryDraft = (executorId) => () => {
   if (!drafts.has(executorId)) return
@@ -62,11 +83,7 @@ const saveTeam = (executorId) => async () => {
   const draft = drafts.get(executorId)
   if (!draft || draft.revision === draft.savedRevision) return
   const revision = draft.revision
-  const sent = {
-    workspaceFolders: draft.workspaceFolders.map((folder) => ({ ...folder })),
-    commandPolicy: { ...draft.commandPolicy },
-    existingCodingSessionsEnabled: draft.existingCodingSessionsEnabled,
-  }
+  const sent = sentFrom(draft)
   const sections = [...draft.sections].join(' and ')
   const label = teamLabel(executorId)
   const wasRunning = connectionRunning(executorId)
@@ -115,30 +132,30 @@ const reportSaveFailure = async ({ executorId, draft, revision, sent, sections, 
   }
   // Written. Whether the team is connected as it was decides what is left to do.
   drafts.delete(executorId)
+  setSaveProblem(group, null)
   if (executorId === currentExecutorId) byId('existing-coding-sessions').checked = saved.existingCodingSessionsEnabled !== false
-  let view = null
-  try { view = await invoke('executor_view') } catch { /* reported below as unchecked */ }
+  let view = await invoke('executor_view').catch(() => null)
+  if (view?.kind !== 'reachable') view = null
+  if (drafts.has(executorId)) return
   if (view) applyView(view)
   if (view && (!wasRunning || connectionRunning(executorId))) {
-    setSaveProblem(group, null)
     savedSinceIdle = `${sections} for ${label}`
     return
   }
-  setSaveProblem(group, { retry: reconnect(executorId), message: view
+  setSaveProblem(connectionGroup(executorId), { retry: reconnect(executorId), message: view
     ? `Settings saved, but ${label} isn’t connected: ${reason}`
     : `Settings saved for ${label}, but its connection couldn’t be checked. ${reason}` })
 }
 
 /**
- * Turns team connections on again and waits, up to ten seconds, for this
- * team to connect. It shares the switch's place in the queue, so a later Off
- * still wins.
+ * Turns this one team on again and waits, up to ten seconds, for it to
+ * connect. It shares the switch's place in the queue, so a later Off still wins.
  */
 const reconnect = (executorId) => () => attempt(() => autosave.now('switch', async () => {
   const label = teamLabel(executorId)
-  const group = changesGroup(executorId)
+  const group = connectionGroup(executorId)
   setSaveNote(`Reconnecting ${label}…`)
-  applyView(await invoke('executor_set_running', { running: true }))
+  applyView(await invoke('executor_reconnect', { executorId }))
   for (let waited = 0; !connectionRunning(executorId) && waited < 10_000; waited += 500) {
     await new Promise((resume) => setTimeout(resume, 500))
     applyView(await invoke('executor_view'))

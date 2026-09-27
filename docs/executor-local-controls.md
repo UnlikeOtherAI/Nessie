@@ -62,10 +62,13 @@ ignored, and a removed team's draft and problems go with it. Fields show the
 draft until it is saved. After a failure the team's settings and connection
 are read again, so the footer says whether the draft was not saved (the
 previous settings still apply), was saved but the team is not connected (Try
-again then reconnects), or could not be confirmed. The on/off switch waits
+again then starts only that team, and the note stays until it connects or the
+person turns connections off), or could not be confirmed. A folder counts as
+saved only by name and path together. A command list left empty in **Only
+listed commands** puts the draft back to the rules in force, so a half-typed
+list is never sent. The on/off switch waits
 behind saves in progress; on macOS the latest on/off request wins over a
-start still under way. A macOS connection that failed with a known way out
-offers it as a button on its Teams row (for example **Restart the executor**). Windows shows the
+start still under way. Windows shows the
 runtime's own refusal for connections the app runs; the Windows service keeps
 its rule of never relaying a child's output. **Only listed
 commands** waits, with a note, until the list has its first command, since an

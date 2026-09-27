@@ -251,14 +251,10 @@ final class ExecutorController: ObservableObject {
                     self.fail("Nessie Executor could not start the executor daemon.")
                     return
                 }
-                guard self.wantsDaemon else {
-                    // Turned off while it was starting: it shuts down as its parent pipe closes.
-                    kill(spawned.process.processIdentifier, SIGTERM)
-                    spawned.parentLiveness.closeFile()
-                    self.refresh()
-                    return
-                }
                 self.daemon = spawned
+                // Turned off while it was starting: it is tracked until it exits, so a
+                // stop that waited for this start also waits for the daemon to end.
+                if !self.wantsDaemon { kill(spawned.process.processIdentifier, SIGTERM) }
                 self.refresh()
             }
         }

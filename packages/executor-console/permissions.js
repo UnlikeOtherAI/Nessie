@@ -91,8 +91,15 @@ const editCommands = (immediately) => {
   const incomplete = commandPolicy.mode === 'allowlist' && !commandPolicy.allowlist.length
   setSaveProblem(incompleteGroup(currentExecutorId), incomplete
     ? { commandPolicy, message: 'Command changes not saved. Add at least one allowed command.' } : null)
-  if (incomplete) return
-  editTeam('Commands', (draft) => { draft.commandPolicy = commandPolicy }, immediately)
+  // An unfinished list is never sent: the draft goes back to the rules in force,
+  // so a save already waiting cannot send a half-typed list.
+  const commands = incomplete ? { ...description.commandPolicy } : commandPolicy
+  editTeam('Commands', (draft) => {
+    if (!incomplete) { draft.commandPolicy = commands; return true }
+    if (!drafts.has(currentExecutorId)) return false
+    draft.commandPolicy = commands
+    return true
+  }, immediately || incomplete)
 }
 
 // A new folder is named after its directory, the way the runtime names one.

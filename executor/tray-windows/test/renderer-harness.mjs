@@ -34,8 +34,8 @@ try {
           for (const row of window.paired) row.daemonStatus = args.running ? 'running' : 'stopped'
           return { kind: 'reachable', executors: window.paired }
         }
-        if (command === 'executor_remedy') {
-          window.paired.find((row) => row.executorId === id).remedy = undefined
+        if (command === 'executor_reconnect') {
+          window.paired.find((row) => row.executorId === id).daemonStatus = 'running'
           return { kind: 'reachable', executors: window.paired }
         }
         if (command === 'executor_remove') {
@@ -214,7 +214,8 @@ try {
     await page.evaluate(() => { window.failAfterWrite = null })
     await page.getByRole('button', { name: 'Try again' }).click()
     await page.waitForFunction(() => document.getElementById('save-status').textContent === 'UnlikeOtherAI / Platform is connected again.')
-    assert.deepEqual((await lastCall(page, 'executor_set_running')).args, { running: true })
+    // Only that team is started again.
+    assert.deepEqual((await lastCall(page, 'executor_reconnect')).args, { executorId: 'team-0' })
     await page.evaluate(() => { window.dropConnection = false })
     // A newer edit replaces an older failure and its Try again, which can no longer overwrite it.
     await page.evaluate(() => { window.failConfigure = 'The rules could not be written.' })
@@ -275,14 +276,6 @@ try {
     await page.locator('#running-switch').click()
     await page.waitForFunction(() => document.getElementById('running').checked && !document.getElementById('running').disabled)
     assert.notEqual(await status(), 'Team connections are off until Nessie Executor next opens.')
-    // A failure's way out is a button on the team's row (macOS reports one).
-    await page.getByRole('tab', { name: 'Teams' }).click()
-    await page.evaluate(() => Object.assign(window.paired[0], {
-      detail: 'Another copy of this executor connected to Nessie after this one did.', remedy: 'Restart the executor',
-    }))
-    await page.getByRole('button', { name: 'Restart the executor for UnlikeOtherAI / Platform' }).click()
-    await page.waitForFunction(() => window.calls.some((call) => call.command === 'executor_remedy'))
-    await page.evaluate(() => { window.paired[0].detail = undefined })
     await page.evaluate(() => { window.paired[1].daemonStatus = 'running elsewhere' })
     await page.getByText('1 running in another app').waitFor()
     await page.evaluate(() => { window.paired[1].daemonStatus = 'running' })

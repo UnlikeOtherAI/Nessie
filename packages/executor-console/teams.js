@@ -56,23 +56,12 @@ const renderConnections = () => keepFocus(byId('executors-list'), () => {
       reason.textContent = connection.detail
       name.append(reason)
     }
-    // A failure that has a way out offers it here (macOS).
-    if (connection.remedy) {
-      const fix = document.createElement('button')
-      fix.textContent = connection.remedy
-      fix.setAttribute('aria-label', `${connection.remedy} for ${label}`)
-      fix.dataset.key = `${connection.executorId}:remedy`
-      fix.onclick = () => attempt(async () => {
-        applyView(await invoke('executor_remedy', { executorId: connection.executorId }))
-      })
-      row.append(name, fix)
-    } else row.append(name)
     const remove = document.createElement('button')
     remove.textContent = 'Remove'
     remove.setAttribute('aria-label', `Remove ${label} from this computer`)
     remove.dataset.key = connection.executorId
     remove.onclick = () => openRemove(connection.executorId)
-    row.append(remove)
+    row.append(name, remove)
     list.append(row)
   }
   if (!connections.some((connection) => connection.executorId === currentExecutorId)) {
@@ -93,6 +82,7 @@ const applyView = (view) => {
   const signature = JSON.stringify([connections, connections.map((connection) => [
     teamLabel(connection.executorId), serverHost(connection.executorId),
   ]), currentExecutorId, switchPending])
+  clearRecoveredConnections()
   if (signature === renderedView) return
   renderedView = signature
   renderConnections()
@@ -127,6 +117,9 @@ const applySwitch = async (running) => {
       if (!saveNote.startsWith('Saving')) setSaveNote('')
       return
     }
+    // Turned off on purpose: a team that did not come back after a save is no longer a problem.
+    for (const group of [...saveProblems.keys()]) if (group.endsWith(':connection')) saveProblems.delete(group)
+    renderSaveStatus()
     const elsewhere = connections.filter((connection) => connection.daemonStatus === 'running elsewhere')
       .map((connection) => teamLabel(connection.executorId))
     if (elsewhere.length) {
