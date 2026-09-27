@@ -83,7 +83,7 @@ const ProjectMembers = ({ projectId }: { projectId: string }) => {
         {members.slice(0, MEMBER_CAP).map((member) => (
           <PersonRow
             displayName={member.userId === me?.user.id
-              ? `${member.displayName} (you)`
+              ? t('memberNamedYou', { name: member.displayName })
               : member.displayName}
             key={member.userId}
             token={token}
@@ -93,7 +93,7 @@ const ProjectMembers = ({ projectId }: { projectId: string }) => {
       </ul>
       {members.length > MEMBER_CAP ? (
         <p className="text-xs text-[color:var(--tx3)]">
-          {`and ${members.length - MEMBER_CAP} more`}
+              {t('andMoreMembers', { count: members.length - MEMBER_CAP })}
         </p>
       ) : null}
     </>

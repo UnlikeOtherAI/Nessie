@@ -322,5 +322,11 @@
   "statusItems_other": "{{count}} elementos",
   "statusShowingMore": "Se muestran {{items}}; hay más",
   "statusSelected": "{{count}} seleccionados",
-  "statusMoreFolders": "hay más carpetas sin mostrar"
+  "statusMoreFolders": "hay más carpetas sin mostrar",
+  "andMoreMembers": "y {{count}} más",
+  "transferSharingEnded_one": "Se ha dejado de compartir con {{count}} persona.",
+  "transferSharingEnded_other": "Se ha dejado de compartir con {{count}} personas.",
+  "transferInDestination_one": "El elemento ya está en {{destination}}.",
+  "transferInDestination_other": "Los elementos ya están en {{destination}}.",
+  "memberNamedYou": "{{name}} (tú)"
 }

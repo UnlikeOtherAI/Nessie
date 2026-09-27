@@ -352,7 +352,7 @@ export const FinderRow = ({
           : transferring
             ? (
               <span className="text-xs text-[color:var(--tx3)]">
-                {transfer === 'copy' ? 'Copying…' : 'Moving…'}
+                {transfer === 'copy' ? t('transferVerbCopy') : t('transferVerbMove')}
               </span>
             )
             : subtitle

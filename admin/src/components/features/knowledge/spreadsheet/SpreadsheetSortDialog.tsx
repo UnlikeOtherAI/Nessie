@@ -70,7 +70,7 @@ export const SpreadsheetSortDialog = ({
   )
   const columnLabel = (column: number): string => {
     const header = hasHeaderRow ? headerLabels?.[column]?.trim() : undefined
-    return header ? `${header} (${columnIndexToLabel(column)})` : `Column ${columnIndexToLabel(column)}`
+    return header ? `${header} (${columnIndexToLabel(column)})` : t('columnNamed', { column: columnIndexToLabel(column) })
   }
   const singleCell = selection.r0 === selection.r1 && selection.c0 === selection.c1
 
