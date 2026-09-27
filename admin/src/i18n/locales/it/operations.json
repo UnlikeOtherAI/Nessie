@@ -49,6 +49,59 @@
       "failed": "Non riuscito",
       "cancelled": "Annullato",
       "unknown": "Sconosciuto"
+    },
+    "localUsage": {
+      "by": {
+        "team": "Team",
+        "agent": "Agenti",
+        "person": "Persone",
+        "singular": {
+          "team": "Team",
+          "agent": "Agente",
+          "person": "Persona"
+        }
+      },
+      "period": {
+        "week": "Questa settimana",
+        "month": "Questo mese",
+        "year": "Quest’anno"
+      },
+      "periodPhrase": {
+        "week": "questa settimana",
+        "month": "questo mese",
+        "year": "quest’anno"
+      },
+      "rows": {
+        "agent": {
+          "private_agents": "Agenti privati di altre persone",
+          "removed": "Agenti rimossi",
+          "unattributed": "Nessun agente (attività di sistema)"
+        },
+        "person": {
+          "private_agents": "Agenti privati di altre persone",
+          "removed": "Persone non più presenti",
+          "unattributed": "Nessuna persona (automazioni e attività di sistema)"
+        },
+        "team": {
+          "private_agents": "Agenti privati di altre persone",
+          "removed": "Team rimossi",
+          "unattributed": "Nessun team (attività di sistema)"
+        }
+      },
+      "unnamed": "Senza nome",
+      "privateAgentsCount": "({{count}})",
+      "privateNames": "I nomi restano visibili solo ai rispettivi proprietari.",
+      "tokensCount": "{{count}} token",
+      "description": "Utilizzo dei tuoi agenti e delle persone secondo i dati registrati da Nessie. I costi sono stimati in base ai prezzi di <modelPricing>Prezzi dei modelli</modelPricing>; i crediti sono in <billing>Crediti e fatturazione</billing>.",
+      "title": "Utilizzo",
+      "breakdownBy": "Suddividi l’utilizzo per",
+      "periodLabel": "Periodo",
+      "loadFailed": "Impossibile caricare l’utilizzo.",
+      "loading": "Caricamento dell’utilizzo…",
+      "totalDescription": "{{tokens}} token e un costo stimato di {{amount}} {{period}}.",
+      "unpricedNotice": "Il prezzo di {{count}} token non è noto, quindi non sono inclusi nella stima.",
+      "setPrice": "Imposta un prezzo in Prezzi dei modelli",
+      "empty": "Nessun utilizzo {{period}}."
     }
   },
   "health": {
@@ -220,7 +273,31 @@
       "bind": "Associa",
       "admin": "Amministra",
       "approve": "Approva"
-    }
+    },
+    "role": {
+      "all": "Tutti i ruoli",
+      "owner": "Proprietari",
+      "admin": "Amministratori",
+      "member": "Membri",
+      "viewer": "Osservatori"
+    },
+    "rolePhrase": {
+      "all": "tutti i ruoli",
+      "owner": "i proprietari",
+      "admin": "gli amministratori",
+      "member": "i membri",
+      "viewer": "gli osservatori"
+    },
+    "roleLabel": "Ruolo",
+    "defaultRulesDescription": "Le regole contrassegnate come predefinite sono presenti in ogni organizzazione. Quelle che consentono a tutti i membri di lavorare non possono essere eliminate.",
+    "default": "Predefinita",
+    "cannotDelete": "Impossibile eliminare",
+    "nobody": "nessuno",
+    "wholeOrganisation": "tutta l’organizzazione",
+    "scopeNamed": "{{scope}} {{id}}",
+    "ruleApplies": "Si applica a {{roles}} in {{scope}} · priorità {{priority}}",
+    "protectedDeleteBody": "Ogni organizzazione conserva questa regola, che verrà ripristinata al prossimo aggiornamento.",
+    "ruleDeleteBody": "La regola {{resource}}.{{action}} per {{roles}} smetterà di applicarsi immediatamente."
   },
   "rootPages": {
     "advanced": "Avanzate",

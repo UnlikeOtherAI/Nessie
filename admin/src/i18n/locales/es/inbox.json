@@ -9,7 +9,8 @@
     "noUnread": "No hay alertas sin leer",
     "empty": "Aún no hay alertas",
     "loadError": "No se pudieron cargar las alertas.",
-    "loading": "Cargando alertas…"
+    "loading": "Cargando alertas…",
+    "unreadCount": "Alertas, {{count}} sin leer"
   },
   "unread": {
     "title": "Mensajes no leídos",
@@ -58,6 +59,22 @@
     "accepting": "Aceptando…",
     "accept": "Aceptar",
     "announced": "Publicó un anuncio",
-    "announcedIn": "{{actor}} publicó un anuncio en {{channel}}"
+    "announcedIn": "{{actor}} publicó un anuncio en {{channel}}",
+    "budgetNeedsAttention": "Un presupuesto requiere tu atención",
+    "budgetOrganization": "La organización",
+    "budgetNamedScope": "{{kind}}: {{name}}",
+    "budgetUnknownScope": "Un {{kind}}",
+    "budgetBlocked": "{{scope}} superó su presupuesto {{period}} y se detuvieron sus automatizaciones",
+    "budgetThreshold": "{{scope}} alcanzó el nivel de aviso de su presupuesto {{period}}",
+    "budgetPercent": "{{scope}} ha usado el {{percent}} % de su presupuesto {{period}}",
+    "budgetScope": {
+      "team": "equipo",
+      "project": "proyecto"
+    },
+    "budgetPeriod": {
+      "weekly": "esta semana",
+      "monthly": "este mes",
+      "yearly": "este año"
+    }
   }
 }

@@ -107,7 +107,8 @@
     "close": "Zavřít",
     "keep": "Ponechat doplněk",
     "confirming": "Potvrzování…",
-    "confirmCancellation": "Potvrdit zrušení"
+    "confirmCancellation": "Potvrdit zrušení",
+    "capabilityUnavailable": "Služba fakturace není dostupná, proto nelze zobrazit kredity, tarify ani doplňky."
   },
   "details": {
     "thisApp": "Tato aplikace",

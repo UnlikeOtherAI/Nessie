@@ -49,6 +49,59 @@
       "failed": "Fehlgeschlagen",
       "cancelled": "Abgebrochen",
       "unknown": "Unbekannt"
+    },
+    "localUsage": {
+      "by": {
+        "team": "Teams",
+        "agent": "Agents",
+        "person": "Personen",
+        "singular": {
+          "team": "Team",
+          "agent": "Agent",
+          "person": "Person"
+        }
+      },
+      "period": {
+        "week": "Diese Woche",
+        "month": "Diesen Monat",
+        "year": "Dieses Jahr"
+      },
+      "periodPhrase": {
+        "week": "diese Woche",
+        "month": "diesen Monat",
+        "year": "dieses Jahr"
+      },
+      "rows": {
+        "agent": {
+          "private_agents": "Private Agents anderer Personen",
+          "removed": "Entfernte Agents",
+          "unattributed": "Kein Agent (Systemarbeit)"
+        },
+        "person": {
+          "private_agents": "Private Agents anderer Personen",
+          "removed": "Nicht mehr vorhandene Personen",
+          "unattributed": "Keine Person (Automatisierungen und Systemarbeit)"
+        },
+        "team": {
+          "private_agents": "Private Agents anderer Personen",
+          "removed": "Entfernte Teams",
+          "unattributed": "Kein Team (Systemarbeit)"
+        }
+      },
+      "unnamed": "Ohne Namen",
+      "privateAgentsCount": "({{count}})",
+      "privateNames": "Ihre Namen bleiben bei den Personen, denen sie gehören.",
+      "tokensCount": "{{count}} Tokens",
+      "description": "Was deine Agents und Personen laut den eigenen Nessie-Datensätzen verwendet haben. Die Kosten sind Schätzungen zu den Preisen unter <modelPricing>Modellpreise</modelPricing>; dein Guthaben findest du unter <billing>Guthaben und Abrechnung</billing>.",
+      "title": "Nutzung",
+      "breakdownBy": "Nutzung aufschlüsseln nach",
+      "periodLabel": "Zeitraum",
+      "loadFailed": "Die Nutzung konnte nicht geladen werden.",
+      "loading": "Nutzung wird geladen…",
+      "totalDescription": "{{tokens}} Tokens, geschätzte Kosten: {{amount}} {{period}}.",
+      "unpricedNotice": "Für {{count}} Tokens ist kein Preis bekannt; sie sind nicht in der Schätzung enthalten.",
+      "setPrice": "Preis unter Modellpreise festlegen",
+      "empty": "{{period}} wurde noch nichts verwendet."
     }
   },
   "health": {
@@ -220,7 +273,31 @@
       "bind": "Binden",
       "admin": "Verwalten",
       "approve": "Genehmigen"
-    }
+    },
+    "role": {
+      "all": "Alle Rollen",
+      "owner": "Eigentümer",
+      "admin": "Admins",
+      "member": "Mitglieder",
+      "viewer": "Betrachter"
+    },
+    "rolePhrase": {
+      "all": "alle Rollen",
+      "owner": "Eigentümer",
+      "admin": "Admins",
+      "member": "Mitglieder",
+      "viewer": "Betrachter"
+    },
+    "roleLabel": "Rolle",
+    "defaultRulesDescription": "Mit „Standard“ markierte Regeln gelten in jeder Organisation. Regeln, die allen Mitgliedern die Arbeit ermöglichen, können nicht gelöscht werden.",
+    "default": "Standard",
+    "cannotDelete": "Kann nicht gelöscht werden",
+    "nobody": "niemand",
+    "wholeOrganisation": "die gesamte Organisation",
+    "scopeNamed": "{{scope}} {{id}}",
+    "ruleApplies": "Gilt für {{roles}} in {{scope}} · Priorität {{priority}}",
+    "protectedDeleteBody": "Diese Regel gilt in jeder Organisation und wird beim nächsten Update wiederhergestellt.",
+    "ruleDeleteBody": "{{resource}}.{{action}} für {{roles}} wird sofort nicht mehr angewendet."
   },
   "rootPages": {
     "advanced": "Erweitert",
