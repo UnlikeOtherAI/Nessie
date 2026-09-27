@@ -56,4 +56,3 @@ export const TeamsPage = () => {
     </SettingsPanel>
   )
 }
-import { useTranslation } from 'react-i18next'

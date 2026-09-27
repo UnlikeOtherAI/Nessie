@@ -64,7 +64,8 @@ const disclosure = <span aria-hidden="true" className="text-xl leading-none text
  */
 export const memberSubtitle = (member: ProviderPerson, scope: MemberRosterScope, t: (key: string) => string) => {
   const rawRole = member[scope === 'organization' ? 'orgRole' : 'teamRole']
-  const role = rawRole ? t(`members.roles.${rawRole}`, { defaultValue: rawRole }) : undefined
+  const roleKey = rawRole ? `members.roles.${rawRole}` : undefined
+  const role = roleKey && i18n.exists(roleKey, { ns: 'settings' }) ? t(roleKey) : rawRole
   const teams = scope === 'organization' && member.teams
     ? member.teams.length > 0 ? member.teams.map((team) => team.name).join(', ') : t('members.teamSection.noTeam')
     : undefined
