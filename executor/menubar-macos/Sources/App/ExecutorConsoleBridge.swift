@@ -241,7 +241,7 @@ final class ExecutorConsoleBridge: NSObject, WKScriptMessageHandlerWithReply {
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.allowsMultipleSelection = false
-        if panel.runModal() == .OK, let path = panel.url?.path { return path }
+        if panel.runModal() == .OK, let path = panel.url?.path { return WorkspaceFolder.resolvedPath(path) }
         return NSNull()
     }
 

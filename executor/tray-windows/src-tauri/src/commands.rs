@@ -199,13 +199,40 @@ pub async fn choose_folder<R: Runtime>(app: AppHandle<R>) -> Result<Option<Strin
             .file()
             .set_title("Choose a folder this executor may read")
             .blocking_pick_folder()?;
-        file_path
-            .into_path()
-            .ok()
-            .map(|path| path.display().to_string())
+        file_path.into_path().ok().map(|path| resolved_folder(&path))
     })
     .await
     .map_err(|_| "Nessie Executor could not open its folder picker.".to_owned())?)
+}
+
+/// The path the runtime will store for a chosen folder: fully resolved, as
+/// Node's `realpath` gives it, without the `\\?\` prefix Rust's resolution adds.
+/// The console keeps this path, so what it asked for and what is saved compare
+/// equal. A folder that cannot be resolved is returned as chosen, and the
+/// runtime's own validation explains why it is refused.
+fn resolved_folder(path: &std::path::Path) -> String {
+    std::fs::canonicalize(path)
+        .map(|resolved| without_verbatim_prefix(&resolved.display().to_string()))
+        .unwrap_or_else(|_| path.display().to_string())
+}
+
+fn without_verbatim_prefix(path: &str) -> String {
+    if let Some(share) = path.strip_prefix(r"\\?\UNC\") {
+        return format!(r"\\{share}");
+    }
+    path.strip_prefix(r"\\?\").unwrap_or(path).to_owned()
+}
+
+#[cfg(test)]
+mod resolved_folder_tests {
+    use super::without_verbatim_prefix;
+
+    #[test]
+    fn a_resolved_folder_reads_as_the_runtime_stores_it() {
+        assert_eq!(without_verbatim_prefix(r"\\?\C:\Users\Person\Nessie"), r"C:\Users\Person\Nessie");
+        assert_eq!(without_verbatim_prefix(r"\\?\UNC\server\share\work"), r"\\server\share\work");
+        assert_eq!(without_verbatim_prefix("/Users/person/Nessie"), "/Users/person/Nessie");
+    }
 }
 
 #[tauri::command]
