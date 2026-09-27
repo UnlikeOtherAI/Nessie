@@ -53,13 +53,15 @@ export const DetailsDoorways = ({ onOpenFiles, onOpenTool, threadId, tools }: De
     <nav aria-label={t('overhaul.inConversation')} className="grid">
       {tools.map((tool) => (
         <Disclosure
-          detail={tool.id === 'browser' && browsing ? 'Browsing now — watch what it sees' : tool.description}
+          detail={tool.id === 'browser' && browsing
+            ? t('child.info.browsingDetail')
+            : t(tool.description)}
           key={tool.id}
-          label={tool.label}
+          label={t(tool.label)}
           onClick={() => onOpenTool(tool.id)}
         />
       ))}
-      <Disclosure detail="Everything shared in this conversation" label={t('overhaul.filesLinks')} onClick={onOpenFiles} />
+      <Disclosure detail={t('overhaul.filesLinksDetail')} label={t('overhaul.filesLinks')} onClick={onOpenFiles} />
     </nav>
   )
 }

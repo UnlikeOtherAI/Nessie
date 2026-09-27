@@ -13,20 +13,6 @@ import { DetailsSwitchRow } from './DetailsSwitchRow'
 
 type RoomVisibility = 'public' | 'protected'
 
-const VISIBILITY_COPY: Record<RoomVisibility, { consequence: string; description: string; label: string }> = {
-  protected: {
-    consequence:
-      'Once saved, people outside this channel can no longer find it, and any computer access a ticket automation holds here ends.',
-    description: 'Only the people in it can read it. Everyone else has to be added.',
-    label: 'Protected',
-  },
-  public: {
-    consequence: 'Once saved, everyone in the organisation can find this channel and join it.',
-    description: 'Everyone in the organisation can find it and join.',
-    label: 'Public',
-  },
-}
-
 type Settings = {
   adminOnlyPosting: boolean
   description: string
@@ -134,7 +120,7 @@ export const DetailsRoomForm = ({ canConfigureAnnouncements, canManage, channel 
     <form className="grid gap-4" noValidate onSubmit={(event) => void submit(event)}>
       <FormField
         error={error?.onName ? error.message : undefined}
-        help="Lowercase letters, numbers and hyphens. Spaces become hyphens."
+        help={t('overhaul.nameRules')}
         label={t('overhaul.name')}
         required
       >
@@ -168,9 +154,9 @@ export const DetailsRoomForm = ({ canConfigureAnnouncements, canManage, channel 
         label={t('overhaul.whoCanSee')}
         onChange={(visibility) => set('visibility', visibility)}
         options={(['public', 'protected'] as const).map((value) => ({
-          description: VISIBILITY_COPY[value].description,
+          description: t(`overhaul.visibility.${value}Description`),
           disabled,
-          label: VISIBILITY_COPY[value].label,
+          label: t(`overhaul.visibility.${value}`),
           value,
         }))}
         value={draft.visibility}
@@ -178,7 +164,7 @@ export const DetailsRoomForm = ({ canConfigureAnnouncements, canManage, channel 
       />
       {draft.visibility !== initial.visibility ? (
         <p className="text-sm text-[color:var(--tx2)]" role="status">
-          {VISIBILITY_COPY[draft.visibility].consequence}
+          {t(`overhaul.visibility.${draft.visibility}Consequence`)}
         </p>
       ) : null}
 

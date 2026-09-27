@@ -169,7 +169,8 @@
     "members": "Members ({{count}})",
     "join": "Join",
     "searchMessages": "Search messages",
-    "systemManaged": "System managed"
+    "systemManaged": "System managed",
+    "details": "Details"
   },
   "tabs": {
     "messages": "Messages",
@@ -1018,6 +1019,39 @@
     "removeAgentFromChannel": "Remove {{name}} from channel",
     "decisionsSaveFailed": "The decisions could not be saved.",
     "channelChangeFailed": "The channel could not be changed.",
-    "channelDeleteFailed": "The channel could not be deleted."
+    "channelDeleteFailed": "The channel could not be deleted.",
+    "detailsTitle": "Details",
+    "addPeople": "Add people",
+    "backToPeople": "Back to People",
+    "backToConversation": "Back to conversation",
+    "detailsSections": "Details sections",
+    "filesLinksDetail": "Everything shared in this conversation",
+    "nameRules": "Lowercase letters, numbers and hyphens. Spaces become hyphens.",
+    "publicChannel": "Public channel",
+    "protectedChannel": "Protected channel",
+    "peopleCount_one": "{{count}} person",
+    "peopleCount_other": "{{count}} people",
+    "agentCount_one": "{{count}} agent",
+    "agentCount_other": "{{count}} agents",
+    "section": {
+      "general": "General",
+      "people": "People",
+      "agents": "Agents",
+      "notifications": "Notifications",
+      "responses": "How agents respond",
+      "automations": "Automations"
+    },
+    "visibility": {
+      "public": "Public",
+      "publicDescription": "Everyone in the organisation can find it and join.",
+      "publicConsequence": "Once saved, everyone in the organisation can find this channel and join it.",
+      "protected": "Protected",
+      "protectedDescription": "Only the people in it can read it. Everyone else has to be added.",
+      "protectedConsequence": "Once saved, people outside this channel can no longer find it, and any computer access a ticket automation holds here ends."
+    },
+    "peopleCount": "{{count}} people",
+    "peopleCount_few": "{{count}} people",
+    "agentCount": "{{count}} agents",
+    "agentCount_few": "{{count}} agents"
   }
 }

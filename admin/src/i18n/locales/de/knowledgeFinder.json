@@ -361,5 +361,6 @@
   "transferRefusalTaskBound": "Eine aufgabenbezogene Datei kann nicht verschoben werden.",
   "transferRefusalSpreadsheetCopy": "Kopieren Sie Tabellen einzeln.",
   "transferRefusalWiderAudience": "Durch diese Verschiebung könnten mehr Personen den Inhalt sehen.",
-  "transferProgressUnknownReason": " — etwas ist schiefgelaufen"
+  "transferProgressUnknownReason": " — etwas ist schiefgelaufen",
+  "transferProgress": "{{done}} von {{total}}"
 }

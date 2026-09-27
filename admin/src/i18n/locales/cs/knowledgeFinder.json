@@ -361,5 +361,6 @@
   "transferRefusalTaskBound": "Soubor přiřazený k úkolu nelze přesunout.",
   "transferRefusalSpreadsheetCopy": "Tabulky kopírujte po jedné.",
   "transferRefusalWiderAudience": "Tímto přesunem by obsah získalo více lidí.",
-  "transferProgressUnknownReason": " — došlo k chybě"
+  "transferProgressUnknownReason": " — došlo k chybě",
+  "transferProgress": "{{done}} z {{total}}"
 }

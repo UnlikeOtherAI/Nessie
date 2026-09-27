@@ -169,7 +169,8 @@
     "members": "Mitglieder ({{count}})",
     "join": "Beitreten",
     "searchMessages": "Nachrichten suchen",
-    "systemManaged": "Systemverwaltet"
+    "systemManaged": "Systemverwaltet",
+    "details": "Details"
   },
   "tabs": {
     "messages": "Nachrichten",
@@ -1018,6 +1019,39 @@
     "removeAgentFromChannel": "{{name}} aus Kanal entfernen",
     "decisionsSaveFailed": "Die Entscheidungen konnten nicht gespeichert werden.",
     "channelChangeFailed": "Der Kanal konnte nicht geändert werden.",
-    "channelDeleteFailed": "Der Kanal konnte nicht gelöscht werden."
+    "channelDeleteFailed": "Der Kanal konnte nicht gelöscht werden.",
+    "detailsTitle": "Details",
+    "addPeople": "Personen hinzufügen",
+    "backToPeople": "Zurück zu Personen",
+    "backToConversation": "Zurück zum Gespräch",
+    "detailsSections": "Detailbereiche",
+    "filesLinksDetail": "Alles, was in diesem Gespräch geteilt wird",
+    "nameRules": "Kleinbuchstaben, Zahlen und Bindestriche. Leerzeichen werden zu Bindestrichen.",
+    "publicChannel": "Öffentlicher Kanal",
+    "protectedChannel": "Geschützter Kanal",
+    "peopleCount_one": "{{count}} Person",
+    "peopleCount_other": "{{count}} Personen",
+    "agentCount_one": "{{count}} Agent",
+    "agentCount_other": "{{count}} Agents",
+    "section": {
+      "general": "Allgemein",
+      "people": "Personen",
+      "agents": "Agents",
+      "notifications": "Benachrichtigungen",
+      "responses": "Antworten der Agents",
+      "automations": "Automatisierungen"
+    },
+    "visibility": {
+      "public": "Öffentlich",
+      "publicDescription": "Alle in der Organisation können den Kanal finden und ihm beitreten.",
+      "publicConsequence": "Nach dem Speichern können alle in der Organisation diesen Kanal finden und ihm beitreten.",
+      "protected": "Geschützt",
+      "protectedDescription": "Nur die Mitglieder können ihn lesen. Alle anderen müssen hinzugefügt werden.",
+      "protectedConsequence": "Nach dem Speichern können Personen außerhalb dieses Kanals ihn nicht mehr finden. Auch Computerzugriffe durch Ticket-Automatisierungen hier enden."
+    },
+    "peopleCount": "{{count}} Personen",
+    "peopleCount_few": "{{count}} Personen",
+    "agentCount": "{{count}} Agents",
+    "agentCount_few": "{{count}} Agents"
   }
 }
