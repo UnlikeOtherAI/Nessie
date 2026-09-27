@@ -226,7 +226,15 @@ cookie store intact so a normal app switch does not restart session bootstrap or
 race refresh-token rotation. Recovery remains event-driven: iOS reloads only
 after WebKit reports that its content process terminated, Android remounts after
 its render process is gone, and the capped boot watchdog retries genuinely
-blank or failed page loads.
+blank or failed page loads. The hosted admin also checks its asset signature
+when the page becomes visible and reloads if a newer build was deployed while
+the app was away; local storage retains saved values, not the live DOM or React
+component state.
+When a new WebView document starts, the iPhone shell clears the previous
+document's native navigation descriptors and any interrupted header animation.
+The page then republishes its current layer, including contextual-list tab
+roots, before the native controls return. This prevents a suspended animation
+from leaving an empty header after WebKit reloads.
 
 **Feedback without motion access.** The mobile shell does not subscribe to
 accelerometer data, so iOS/iPadOS does not ask for the broad “Motion & Fitness
