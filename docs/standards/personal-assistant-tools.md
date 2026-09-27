@@ -40,9 +40,15 @@ file is the rule**.
   adds it. The rule is one predicate, `isPersonalAssistantToolEligible` in
   `@nessie/schemas`: everything except what a tool itself declares belongs to
   another kind of agent — `identityDelegatedOnly` (a specialist's verb, which
-  the PA reaches through `agent_handoff`) and `sharedAgentOnly` (an ordinary
+  the PA reaches through `agent_handoff`), `sharedAgentOnly` (an ordinary
   agent's own collaboration verb, today `agent_peer_delegate`, whose handler
-  refuses every other kind). The worker's gate (`authorizeToolCall`) applies
+  refuses every other kind). It is asked of callable builtins only
+  (`PERSONAL_ASSISTANT_BUILTIN_TOOL_IDS`, over `BUILTIN_TOOL_DEFINITIONS`): a
+  capability grant (`project_operator` — the PA reaches the operator verbs on
+  its own arm) and a workflow-only step tool are registry rows no agent holds.
+  The API resolves that set onto every `/api/tools` row as
+  `heldByPersonalAssistant`, and onto Admin › Tools' registry records under
+  the same name, so no client re-derives it. The worker's gate (`authorizeToolCall`) applies
   it; every surface that reports whether an agent holds an explicit builtin
   asks `agentHoldsExplicitBuiltin` (`@nessie/runtime`) instead of reading the
   stored policy — the cloud browser's routes and private-access grant,
@@ -57,13 +63,19 @@ file is the rule**.
   person's open to-dos into another's prompt, so its `todosEnabled` stays
   false until to-dos are scoped per person. The PA's Access list
   (`usePersonalAssistantToolCatalog`) renders the same rule from `/api/tools`,
-  which carries both declarations, every row on and no switch; Admin › Tools
+  every row on and no switch, and says "every built-in tool": connectors,
+  machines and connected-mailbox reach are decided elsewhere. Admin › Tools
   shows the PA's row on an explicit builtin on and disabled
   (`heldByPersonalAssistant` on the registry record). `ticket_board_create`
   works for the PA as `POST /api/projects/:projectId/boards` does — the named
-  project, `canModifyProject` — rather than refusing it as a non-shared agent.
+  project, through `projectFor`, the gate every ticket tool's PA arm uses —
+  rather than refusing it as a non-shared agent. Like `project_create`, which
+  already makes a project with its first board, it is not
+  `requiresLiveRequester`: adding a board reshapes nothing somebody else set
+  up, which is what the live-turn rule on the column verbs protects.
   Pinned by `packages/runtime/test/personal-assistant-toolset.test.ts`,
-  `worker/test/tool-policy.test.ts` and `admin/test/agent-tool-access-catalog.test.ts`.
+  `worker/test/tool-policy.test.ts`, `worker/test/db/personal-assistant-board-create.test.ts`
+  and `admin/test/agent-tool-access-catalog.test.ts`.
 - **Provider-linked call tools use this same route-mirroring pattern.**
   `meeting_link_create` and `call_start` are separate PA-only builtin ids:
   minting a provider link and ringing a channel have different blast radii, and

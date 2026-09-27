@@ -226,7 +226,8 @@ export const AgentAboutTab = ({ agent, builtIn, canEdit, form, onSelectTab }: Ag
           <button className={chipClass} onClick={() => onSelectTab('access')} type="button">
             {t(enabledTools === 1 ? 'about.oneToolOn' : 'about.toolsOn', { count: enabledTools })}
           </button>
-          {agent.browserEnabled ? (
+          {/* A built-in agent's Access tab has no browser section to open. */}
+          {agent.browserEnabled && !builtIn ? (
             <button className={chipClass} onClick={() => onSelectTab('access')} type="button">
               {t('access.cloudBrowser')}
             </button>

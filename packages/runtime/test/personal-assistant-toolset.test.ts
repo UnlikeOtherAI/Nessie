@@ -7,6 +7,7 @@ import {
   BUILTIN_TOOL_DEFINITIONS,
   CAPABILITY_GRANT_DEFINITIONS,
   PERSONAL_ASSISTANT_BUILTIN_TOOL_IDS,
+  SYSTEM_TOOL_DEFINITIONS,
   TODO_TOOL_DEFINITIONS,
   agentHoldsExplicitBuiltin,
 } from '../src/index.js'
@@ -42,7 +43,13 @@ test('a new builtin is held by the Personal Assistant unless it declares otherwi
   assert.equal(isPersonalAssistantToolEligible({ sharedAgentOnly: true }), false)
 })
 
-test('a capability grant is no tool, so the Personal Assistant does not hold it', () => {
+test('a registry row that is no callable tool is not the Personal Assistant’s', () => {
+  // The API resolves `heldByPersonalAssistant` from this set for every row of
+  // `/api/tools`, which also carries capability grants and workflow-only steps.
+  const callable = new Set(BUILTIN_TOOL_DEFINITIONS.map((tool) => tool.id))
+  for (const tool of SYSTEM_TOOL_DEFINITIONS.filter((candidate) => !callable.has(candidate.id))) {
+    assert.equal(PERSONAL_ASSISTANT_BUILTIN_TOOL_IDS.has(tool.id), false, tool.id)
+  }
   for (const grant of CAPABILITY_GRANT_DEFINITIONS) {
     assert.equal(PERSONAL_ASSISTANT_BUILTIN_TOOL_IDS.has(grant.id), false, grant.id)
     assert.equal(

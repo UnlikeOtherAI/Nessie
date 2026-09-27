@@ -35,9 +35,12 @@ export const isExplicitToolGranted = (value: unknown, toolId: string): boolean =
 
 /**
  * The builtins the Personal Assistant holds whatever its policy says: every
- * callable builtin it is eligible for. A capability grant such as
- * `project_operator` is not among them — it is no tool, and the PA reaches the
- * operator verbs on its own arm.
+ * callable builtin it is eligible for. Registry rows that are no callable
+ * tool — a capability grant such as `project_operator` (the PA reaches the
+ * operator verbs on its own arm) and the workflow-only step tools — are not
+ * among them. Every surface that lists the PA's tools reads this set, through
+ * `heldByPersonalAssistant` on the API's tool records, rather than
+ * re-deriving it.
  */
 export const PERSONAL_ASSISTANT_BUILTIN_TOOL_IDS: ReadonlySet<string> = new Set(
   BUILTIN_TOOL_DEFINITIONS
@@ -52,7 +55,7 @@ export const PERSONAL_ASSISTANT_BUILTIN_TOOL_IDS: ReadonlySet<string> = new Set(
  * builtin it is eligible for; any other agent needs its per-agent allow.
  */
 export const agentHoldsExplicitBuiltin = (
-  agent: { agentKind?: string | null; toolPolicy: unknown },
+  agent: { agentKind: string | null; toolPolicy?: unknown },
   toolId: string,
 ): boolean =>
   (agent.agentKind === 'personal_assistant' && PERSONAL_ASSISTANT_BUILTIN_TOOL_IDS.has(toolId))

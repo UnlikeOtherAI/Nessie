@@ -32,9 +32,10 @@ import { revealDesignerControl } from './designer/reveal-control'
 type AgentAvailableToolsProps = {
   agent: AgentRecord
   /**
-   * Whether the switches are offered. A system-managed agent (the Personal
-   * Assistant) is configured through its own surface, so listing ordinary
-   * tools is right and offering a competing Save is not.
+   * Whether the switches are offered. A built-in agent is configured through
+   * its own surface, so listing its tools is right and offering a competing
+   * Save is not. The Personal Assistant never reads it: its list has no
+   * switches to offer.
    */
   editable?: boolean
 }
