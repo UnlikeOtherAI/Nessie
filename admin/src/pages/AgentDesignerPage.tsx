@@ -1,5 +1,6 @@
 import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { formErrorMessage } from '../facades/forms/form-errors'
 import { createPortal } from 'react-dom'
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { AgentAvatarQuickEdit } from '../components/features/agents/AgentAvatarQuickEdit'
@@ -285,11 +286,9 @@ export const AgentDesignerContent = ({
   const saveBlocker = localSelection && !localBindingId
     ? t('designer.approveLocalModel')
     : ordinarySaveBlocker
-  const modelOptionsError = modelOptionsQuery.error instanceof Error
-    ? modelOptionsQuery.error.message
-    : modelOptionsQuery.isError
-      ? t('designer.modelsLoadFailed')
-      : undefined
+  const modelOptionsError = modelOptionsQuery.isError
+    ? formErrorMessage(modelOptionsQuery.error, t('designer.modelsLoadFailed'))
+    : undefined
 
   const returnTo = useMemo(() => {
     const state = location.state

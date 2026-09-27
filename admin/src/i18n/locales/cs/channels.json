@@ -498,7 +498,8 @@
         "microsoftNotConnected": "Před zahájením hovoru Microsoft Teams připojte Microsoft.",
         "alreadyRunning": "V tomto kanálu už probíhá hovor.",
         "startFailed": "Hovor teď nelze zahájit. Zkuste to znovu."
-      }
+      },
+      "actionError": "Hovor se nepodařilo upravit."
     },
     "agentCard": {
       "choose": "Vyberte…",
@@ -518,7 +519,9 @@
       "waitingFor": "Čeká na {{names}}",
       "waitingForAnswer": "Čeká na odpověď",
       "secretStoredHelp": "Bezpečně uloženo v umístění {{destination}}. V tomto chatu se nikdy nezobrazí.",
-      "actionBy": "{{action}} · {{name}}"
+      "actionBy": "{{action}} · {{name}}",
+      "actionError": "Tuto akci se nepodařilo dokončit. Zkontrolujte údaje a zkuste to znovu.",
+      "browserAccessError": "Soukromou relaci prohlížeče se nepodařilo otevřít. Zkuste to znovu."
     },
     "documentTarget": {
       "aria": "Změnit umístění uložení dokumentu",
@@ -677,7 +680,9 @@
       "saved": "Uloženo",
       "stopped": "Zastaveno",
       "notSaved": "Neuloženo",
-      "charsCount": "{{count}} znaků"
+      "charsCount": "{{count}} znaků",
+      "stopError": "Dokument se nepodařilo zastavit.",
+      "retargetError": "Místo uložení dokumentu se nepodařilo změnit."
     },
     "gmailDraft": {
       "draftTitle": "Koncept e-mailu",

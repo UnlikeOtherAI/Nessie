@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { useTranslation } from 'react-i18next'
 import { useRestartRun } from '../../../facades/runs/hooks'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useToasts } from '../../../providers/ToastProvider'
 
 const RunRestartSchema = z.object({
@@ -43,7 +44,7 @@ export const RunRestart = ({
           event.stopPropagation()
           restartRun.mutate(runRestart.runId, {
             onError: (error) => {
-              pushToast({ body: error.message, title: t('run.restartError') })
+              pushToast({ body: formErrorMessage(error, t('run.restartError')), title: t('run.restartError') })
             },
             onSuccess: () => {
               pushToast({ body: t('run.restartedBody'), title: t('run.restartedTitle') })

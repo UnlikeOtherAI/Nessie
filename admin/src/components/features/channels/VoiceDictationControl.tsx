@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import type { VoiceDictationResponse } from '@nessie/schemas'
 
@@ -116,7 +117,7 @@ export const VoiceDictationControl = ({ disabled = false, onInsertTranscript, on
       setVoiceState('idle')
     } catch (caught) {
       if (transcriptionGeneration.current !== generation) return
-      setError(caught instanceof Error ? caught.message : t('child.voice.transcriptionFailed'))
+      setError(formErrorMessage(caught, t('child.voice.transcriptionFailed')))
       setVoiceState('error')
     } finally {
       if (transcriptionGeneration.current === generation) transcriptionAbort.current = null
@@ -171,7 +172,7 @@ export const VoiceDictationControl = ({ disabled = false, onInsertTranscript, on
     } catch (caught) {
       if (captureAttempt.current !== attempt || activeOwner !== owner.current) return
       if (activeOwner === owner.current) activeOwner = null
-      setError(caught instanceof Error ? caught.message : t('child.voice.micPermission'))
+      setError(formErrorMessage(caught, t('child.voice.micPermission')))
       setVoiceState('error')
     }
   }, [disabled, setVoiceState, state, stopAndTranscribe, t])

@@ -7,6 +7,7 @@ import {
 } from '@nessie/schemas'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 
 import { GmailDraftCardView } from './GmailDraftCard'
 import { useGmailDraft, useSendGmailDraft } from '../../../facades/gmail/hooks'
@@ -80,7 +81,7 @@ const GmailDraftChatPreview = ({
                   expectedFingerprint: draft.data?.contentFingerprint,
                   id: draftId,
                 }).catch((cause: unknown) => {
-                  setError(cause instanceof Error ? cause.message : t('child.mailDoorway.sendError'))
+                  setError(formErrorMessage(cause, t('child.mailDoorway.sendError')))
                 })
               }}
               type="button"

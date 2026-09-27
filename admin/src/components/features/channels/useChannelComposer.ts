@@ -24,6 +24,7 @@ import {
 import { useComposerAttachments, type ComposerAttachments } from './useComposerAttachments'
 import type { SecretRecord } from '../../../facades/secrets/hooks'
 import { useMentionInviteGate, type MentionInviteController } from './useMentionInviteGate'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import {
   secretCaptureProjectId,
   useSecretCapture,
@@ -272,11 +273,7 @@ export const useChannelComposer = ({
             entry.clientId === clientId ? { ...entry, status: 'failed' } : entry,
           ),
         )
-        setSendError(
-          error instanceof Error && error.message
-            ? error.message
-            : t('child.sendError'),
-        )
+        setSendError(formErrorMessage(error, t('child.sendError')))
       }
     },
     [activeChannel, attachments, clearDraft, interceptSecret, sendMessage, getSendExtras, setMessage, t],
@@ -363,9 +360,7 @@ export const useChannelComposer = ({
         setInviteErrors((current) => ({
           ...current,
           [agentId]:
-            error instanceof Error && error.message
-              ? error.message
-              : t('child.inviteAgentError'),
+            formErrorMessage(error, t('child.inviteAgentError')),
         }))
       } finally {
         setInvitingAgentId(null)
@@ -410,11 +405,7 @@ export const useChannelComposer = ({
         clearDraft()
         setOversizePaste(null)
       } catch (error) {
-        setSendError(
-          error instanceof Error && error.message
-            ? error.message
-            : t('child.sendError'),
-        )
+        setSendError(formErrorMessage(error, t('child.sendError')))
       }
     },
     [activeChannel, clearDraft, interceptSecret, uploadAttachment, sendMessage, getSendExtras, t],

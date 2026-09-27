@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useState } from 'react'
 
 /**
@@ -63,7 +64,7 @@ export const RestrictedMessageCard = ({
     try {
       await onShare({ duration, expectedContent, kind })
     } catch (shareError) {
-      setError(shareError instanceof Error ? shareError.message : t('child.shareError'))
+      setError(formErrorMessage(shareError, t('child.shareError')))
     } finally {
       setBusy(false)
     }

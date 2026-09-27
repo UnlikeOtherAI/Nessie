@@ -498,7 +498,8 @@
         "microsoftNotConnected": "Collega Microsoft prima di avviare una chiamata Microsoft Teams.",
         "alreadyRunning": "È già in corso una chiamata in questo canale.",
         "startFailed": "Impossibile avviare la chiamata. Riprova."
-      }
+      },
+      "actionError": "Impossibile modificare la chiamata."
     },
     "agentCard": {
       "choose": "Scegli…",
@@ -518,7 +519,9 @@
       "waitingFor": "In attesa di {{names}}",
       "waitingForAnswer": "In attesa di una risposta",
       "secretStoredHelp": "Salvato in modo sicuro in {{destination}}. Non viene mai mostrato in questa chat.",
-      "actionBy": "{{action}} da {{name}}"
+      "actionBy": "{{action}} da {{name}}",
+      "actionError": "Impossibile completare questa azione. Controlla i dati e riprova.",
+      "browserAccessError": "Impossibile aprire la sessione privata del browser. Riprova."
     },
     "documentTarget": {
       "aria": "Cambia dove viene salvato il documento",
@@ -677,7 +680,9 @@
       "saved": "Salvato",
       "stopped": "Interrotto",
       "notSaved": "Non salvato",
-      "charsCount": "{{count}} caratteri"
+      "charsCount": "{{count}} caratteri",
+      "stopError": "Impossibile interrompere la creazione del documento.",
+      "retargetError": "Impossibile cambiare la destinazione di salvataggio del documento."
     },
     "gmailDraft": {
       "draftTitle": "Bozza email",
