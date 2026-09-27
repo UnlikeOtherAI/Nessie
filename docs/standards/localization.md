@@ -80,6 +80,12 @@ identifiers, API values, or user-authored content.
 When a panel displays text drawn from model context, give the displayed text
 its own catalog copy and keep decisions tied to stable identifiers rather than
 translated labels.
+Phone route-parent labels are resolved centrally by
+`PhoneNavigationProvider` through `navigation/route-back-labels.ts`; keep
+route descriptors' English labels as stable lookup values and add corresponding
+translations under `shell.navigation.parents`. Labels registered by a live
+overlay owner are already localized by that feature and must pass through
+unchanged.
 
 New namespaces should keep their files feature-owned and focused. Avoid one
 global catalog per language: independent page work can then add a namespace

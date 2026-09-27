@@ -1,0 +1,30 @@
+const routeBackLabelKeys: Record<string, `navigation.parents.${string}`> = {
+  Apps: 'navigation.parents.apps',
+  'Back': 'navigation.parents.back',
+  'Back to Admin': 'navigation.parents.backAdmin',
+  'Back to Agents': 'navigation.parents.backAgents',
+  'Back to Channels': 'navigation.parents.backChannels',
+  'Back to Dashboards': 'navigation.parents.backDashboards',
+  'Back to Executors': 'navigation.parents.backExecutors',
+  'Back to Knowledge': 'navigation.parents.backKnowledge',
+  'Back to Mail': 'navigation.parents.backMail',
+  'Back to Paired agents': 'navigation.parents.backPairedAgents',
+  'Back to Projects': 'navigation.parents.backProjects',
+  'Back to Statuses': 'navigation.parents.backStatuses',
+  'Back to Tools': 'navigation.parents.backTools',
+  'Back to Triggers': 'navigation.parents.backTriggers',
+  'Back to Workflows': 'navigation.parents.backWorkflows',
+  'Back to agent': 'navigation.parents.backAgent',
+  'Back to board': 'navigation.parents.backBoard',
+  'Back to boards': 'navigation.parents.backBoards',
+  'Back to channel info': 'navigation.parents.backChannelInfo',
+  'Back to conversation': 'navigation.parents.backConversation',
+  'Back to members': 'navigation.parents.backMembers',
+  'Back to mail': 'navigation.parents.backMail',
+  'Back to Connected accounts': 'navigation.parents.backConnections',
+  'Task Sets': 'navigation.parents.taskSets',
+  Sessions: 'navigation.parents.sessions',
+}
+
+export const routeBackLabelKey = (label: string): `navigation.parents.${string}` | null =>
+  routeBackLabelKeys[label] ?? null
