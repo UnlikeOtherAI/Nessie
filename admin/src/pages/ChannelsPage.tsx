@@ -54,7 +54,11 @@ export const ChannelsPage = () => {
   // `GET /api/agents` omits every system-managed row — so Details' Agents,
   // the roster and the @mention typeahead would each have been blind to one
   // that is standing right there. See `useChannelPlaceableAgents`.
-  const { data: agents = [], isPending: agentsPending } = useChannelPlaceableAgents()
+  const {
+    data: agents = [],
+    isPending: agentsPending,
+    systemAgentsPending,
+  } = useChannelPlaceableAgents()
   const isOwner = useIsOwner()
   const { data: allUsers = [] } = useUsers()
 
@@ -163,10 +167,14 @@ export const ChannelsPage = () => {
     // conversation have one agent?", and a link straight to ?tab=to-dos must
     // not be rewritten to Messages in that window. The Personal Assistant is
     // absent from GET /api/agents, so its own read counts here too — on its DM
-    // it is the *only* source of the conversation's agent.
+    // it is the *only* source of the conversation's agent. A global agent (the
+    // Agent Designer, the Dashboard Designer) is absent from it as well and
+    // arrives with the `scope=all` read: leaving that out reset a Designer
+    // DM's `?tab=agent` to Messages on every reload.
     participantsSettled:
       !channelsPending
       && !agentsPending
+      && !systemAgentsPending
       && !(isPersonalAssistantConversation && personalAssistantPending),
     personalAssistantAgent,
   })
@@ -214,8 +222,6 @@ export const ChannelsPage = () => {
     toolId,
   })
   const titleFavorite = useChannelTitleFavorite({ activeChannel, personalAssistantAgent })
-  const personalAssistantChannel =
-    personalAssistantState?.channel ?? activeChannel
   const callEligible =
     !isPersonalAssistantConversation && channelUsers.length >= 2
   // In a conversation the message reaches exactly one agent — that is what a
@@ -369,8 +375,6 @@ export const ChannelsPage = () => {
           messageActions={messageSurface.messageActions}
           me={me}
           pendingMessages={messageSurface.pendingMessages}
-          personalAssistantChannel={personalAssistantChannel}
-          personalAssistantState={personalAssistantState}
           renderContent={messageSurface.renderContent}
           replyThread={messageSurface.replyThread}
           search={messageSurface.search}
