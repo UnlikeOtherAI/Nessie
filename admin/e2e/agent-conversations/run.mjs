@@ -1147,10 +1147,11 @@ const main = async () => {
     await wakeRows.first().waitFor({ timeout: 30_000 })
     const wakeTexts = (await wakeRows.allInnerTexts()).map((text) => text.replace(/\s+/g, ' '))
     assert.equal(wakeTexts.length, 3, `the thread shows its two wake rows and a cancelled reminder: ${wakeTexts}`)
-    assert.match(wakeTexts[0], /^Woken: work started — .+ moved the ticket into a start-work column/)
-    assert.match(wakeTexts[1], /^Woken: .+ commented/)
+    // The row's label is `triggers:ticket.workUi.eventKind`'s, in either English.
+    assert.match(wakeTexts[0], /^Work resumed: work started — .+ moved the ticket into a start-work column/)
+    assert.match(wakeTexts[1], /^Work resumed: .+ commented/)
     // T3: who cancelled the agent's reminder, so its quiet is never unexplained.
-    assert.match(wakeTexts[2], /^Reminder cancelled: .+ cancelled the agent's reminder/)
+    assert.match(wakeTexts[2], /^Reminder cancell?ed: .+ cancell?ed the agent's reminder/)
     assert.equal(await desktop.locator('[data-testid="work-thread-read-only"]').count(), 0,
       'a board editor writes in the work thread')
     await desktop.screenshot({ path: resolve(SCREENSHOTS, 'tickets-fold', 'desktop-thread.png') })
