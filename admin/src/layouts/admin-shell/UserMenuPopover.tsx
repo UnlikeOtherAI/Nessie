@@ -57,6 +57,7 @@ export const UserMenuPopover = ({
   const unreadAlerts = useAttentionSummary().data?.unreadCount ?? 0
   const { language, setLanguage } = useLocalization()
   const { t } = useTranslation('accountMenu')
+  const { t: tCommon } = useTranslation('common')
 
   return (
     <Popover
@@ -151,7 +152,7 @@ export const UserMenuPopover = ({
         type="button"
       >
         <Bug aria-hidden="true" strokeWidth={2} />
-        <span>{t('sessionDebug.shortTitle', { ns: 'common' })}</span>
+        <span>{tCommon('sessionDebug.shortTitle')}</span>
       </button>
 
       <div className="admin-account-menu-divider" />
