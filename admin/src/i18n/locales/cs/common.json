@@ -124,7 +124,8 @@
   "pdf": {
     "previewFailed": "Náhled PDF se nepodařilo zobrazit. Stáhněte soubor a otevřete ho v jiné aplikaci.",
     "loading": "Načítání PDF…",
-    "namedPage": "{{title}}, strana {{page}}"
+    "namedPage": "{{title}}, strana {{page}}",
+    "retry": "Zkusit náhled znovu"
   },
   "screenshot": {
     "singular": "Snímek obrazovky",

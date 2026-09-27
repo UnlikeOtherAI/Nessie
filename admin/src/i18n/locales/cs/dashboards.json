@@ -124,5 +124,82 @@
   "unavailableDashboard": "Nástěnka není dostupná — možná k ní už nemáte přístup.",
   "openWorkspace": "Otevřít {{title}} v pracovním prostoru",
   "unavailableWidget": "Widget nástěnky není dostupný — možná k němu už nemáte přístup.",
-  "openDashboard": "Otevřít nástěnku →"
+  "openDashboard": "Otevřít nástěnku →",
+  "overview": {
+    "organisation": "Organizace",
+    "title": "Přehled",
+    "subtitle": "Jen to, o čem je třeba rozhodnout. Každý řádek otevře stránku, kde to vyřešíte.",
+    "needsDecision": "Vyžaduje rozhodnutí",
+    "open": "Otevřít",
+    "teamPlaceholder": "Tým",
+    "checkingAccess": "Ověřuje se přístup k organizaci…",
+    "accessDenied": "Co vyžaduje rozhodnutí, vidí jen vlastníci a správci organizace.",
+    "loadFailed": "Nepodařilo se načíst položky k rozhodnutí.",
+    "loading": "Zjišťuje se, co vyžaduje rozhodnutí…",
+    "emptyTitle": "Nic nevyžaduje rozhodnutí",
+    "emptyDetail": "Až bude potřeba něco řešit — nepřijatá pozvánka, zastavený plán nebo vypnutý model, který agenti stále používají — zobrazí se to zde.",
+    "invitations": {
+      "title_one": "{{countLabel}} pozvánka nebyla přijata",
+      "title_other": "{{countLabel}} pozvánek nebylo přijato",
+      "capped": "Více než {{countLabel}} pozvánek nebylo přijato",
+      "approvalWaiting": "Čeká na schválení u poskytovatele přihlášení: {{countLabel}}.",
+      "manage": "Znovu odešlete nebo zrušte pozvánky v části Lidé.",
+      "title_few": "{{countLabel}} pozvánky nebyly přijaty"
+    },
+    "schedules": {
+      "title_one": "{{countLabel}} plán přestal běžet",
+      "title_other": "{{countLabel}} plánů přestalo běžet",
+      "runAgain_one": "Otevřete plán, zjistěte proč a spusťte ho znovu.",
+      "runAgain_other": "Otevřete plány, zjistěte proč a spusťte je znovu.",
+      "signIn_one": "U {{countLabel}} plánu je potřeba se znovu přihlásit.",
+      "signIn_other": "U {{countLabel}} plánů je potřeba se znovu přihlásit.",
+      "title_few": "{{countLabel}} plány přestaly běžet",
+      "runAgain_few": "Otevřete plány, zjistěte proč a spusťte je znovu.",
+      "signIn_few": "U {{countLabel}} plánů je potřeba se znovu přihlásit."
+    },
+    "computer": {
+      "title_one": "{{triggerName}}: na počítač čeká {{countLabel}} tiket",
+      "title_other": "{{triggerName}}: na počítač čeká {{countLabel}} tiketů",
+      "detail": "Počítače, které může agent používat, jsou offline. Zprovozněte některý z nich nebo změňte jejich výběr.",
+      "title_few": "{{triggerName}}: na počítač čekají {{countLabel}} tikety"
+    },
+    "mailboxes": {
+      "title_one": "{{teamName}}: {{countLabel}} sdílená schránka vyžaduje opětovné přihlášení",
+      "title_other": "{{teamName}}: {{countLabel}} sdílených schránek vyžaduje opětovné přihlášení",
+      "detail": "Agenti z nich nemohou číst ani odesílat, dokud se někdo znovu nepřihlásí.",
+      "title_few": "{{teamName}}: {{countLabel}} sdílené schránky vyžadují opětovné přihlášení"
+    },
+    "cloudBrowser": {
+      "title": "Firemní účet cloudového prohlížeče vyžaduje pozornost",
+      "detail": "Agenti nemohou prohlížet web pomocí firemního účtu, dokud nebude znovu funkční."
+    },
+    "automaticAccess": {
+      "title_one": "{{countLabel}} pravidlo automatického přístupu do týmu vyžaduje nové ověření",
+      "title_other": "{{countLabel}} pravidel automatického přístupu do týmu vyžaduje nové ověření",
+      "detail": "Noví lidé s ověřenou adresou se do týmu nepřidají, dokud se pravidlo znovu neověří.",
+      "title_few": "{{countLabel}} pravidla automatického přístupu do týmu vyžadují nové ověření"
+    },
+    "models": {
+      "title_one": "{{countLabel}} agent stále používá {{modelCountLabel}} vypnutý model",
+      "title_other": "{{countLabel}} agentů stále používá {{modelCountLabel}} vypnutých modelů",
+      "teamTitle_one": "{{teamName}}: {{countLabel}} agent stále používá {{modelCountLabel}} vypnutý model",
+      "teamTitle_other": "{{teamName}}: {{countLabel}} agentů stále používá {{modelCountLabel}} vypnutých modelů",
+      "detail": "Používají je dál, dokud je někdo nepřepne na jiný model.",
+      "title_few": "{{countLabel}} agenti stále používají {{modelCountLabel}} vypnuté modely",
+      "teamTitle_few": "{{teamName}}: {{countLabel}} agenti stále používají {{modelCountLabel}} vypnuté modely"
+    },
+    "unchecked": {
+      "automaticAccess": "Poskytovatel přihlášení není dostupný, proto nelze ověřit automatický přístup do týmů. Zkuste to za chvíli znovu.",
+      "invitations": "Poskytovatel přihlášení není dostupný, proto nelze ověřit pozvánky. Zkuste to za chvíli znovu.",
+      "multiple": "Poskytovatel přihlášení není dostupný, proto nelze ověřit pozvánky ani automatický přístup do týmů. Zkuste to za chvíli znovu."
+    },
+    "credits": {
+      "zero": "Kredity jsou vyčerpané",
+      "debt": "Zůstatek kreditů je záporný",
+      "topUp": "Automatické dobití vyžaduje pozornost",
+      "zeroDetail": "Kredit na toto období byl vyčerpán.",
+      "debtDetail": "Na účtu je dluh. Pro obnovení služby zkontrolujte fakturaci.",
+      "topUpDetail": "Automatické dobíjení vyžaduje vaši pozornost, než může pokračovat."
+    }
+  }
 }

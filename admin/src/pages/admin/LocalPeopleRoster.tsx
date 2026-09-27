@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { buildPeopleAgentsTree } from '../../components/features/members/people-agents-tree'
 import { PausedPrivateAgentsBucket, UnassignedAgents } from '../../components/features/members/PersonAgents'
@@ -16,11 +17,6 @@ import { useTabParam } from '../../navigation/useTabParam'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 
 const LOCAL_TABS = ['active', 'deactivated'] as const
-
-const TAB_ITEMS = [
-  { compactLabel: 'Active', label: 'Active members', value: 'active' },
-  { compactLabel: 'Inactive', label: 'Deactivated members', value: 'deactivated' },
-] as const
 
 // A tab's own list position: its cursor and page mean nothing on the other.
 const TAB_OWNED_PARAMS = ['cursor', 'direction', 'page'] as const
@@ -42,6 +38,7 @@ type LocalPeopleRosterProps = {
  * roster sees those controls greyed, saying who holds them.
  */
 export const LocalPeopleRoster = ({ host, scope, team }: LocalPeopleRosterProps) => {
+  const { t } = useTranslation('operations')
   const { me, token } = useAuthSession()
   const isOwner = useIsOwner()
   const [tab, setTab] = useTabParam('tab', LOCAL_TABS, 'active', { clears: TAB_OWNED_PARAMS })
@@ -71,23 +68,23 @@ export const LocalPeopleRoster = ({ host, scope, team }: LocalPeopleRosterProps)
     ? {
         allowed: permissions?.addMember === true,
         id: 'add-member',
-        label: 'Add member',
-        refusal: 'Only the organisation owner adds people on this install.',
+        label: t('adminPages.addMember'),
+        refusal: t('adminPages.addMemberRefusal'),
       }
     : {
         allowed: permissions?.addToTeam === true,
         id: 'add-to-team',
-        label: 'Add to team',
-        refusal: 'Only the organisation owner adds people to teams on this install.',
+        label: t('adminPages.addToTeam'),
+        refusal: t('adminPages.addToTeamRefusal'),
       }
 
   if (!me) return null
 
   const emptyLabel = tab === 'deactivated'
-    ? 'People you deactivate show up here.'
+    ? t('adminPages.deactivatedEmpty')
     : scope === 'team'
-      ? `Nobody is in ${team?.name ?? 'this team'} yet.`
-      : 'No members yet.'
+      ? t('adminPages.teamPeopleEmpty', { team: team?.name ?? t('adminPages.teamPlaceholder') })
+      : t('adminPages.peopleEmpty')
 
   return (
     <SettingsPanel
@@ -100,26 +97,29 @@ export const LocalPeopleRoster = ({ host, scope, team }: LocalPeopleRosterProps)
         priority: 1,
         ...(add.allowed ? {} : { title: add.refusal }),
       }] : undefined}
-      eyebrow="Organisation"
+      eyebrow={t('adminPages.organisation')}
       host={host}
-      title="People"
+      title={t('adminPages.people')}
     >
       <div className="grid w-full grid-cols-1 gap-6 py-4">
         <TabBar
-          ariaLabel="Member status"
+          ariaLabel={t('adminPages.memberStatus')}
           collapse="never"
           fullWidth
           idPrefix={`local-members-${scope}`}
-          items={TAB_ITEMS}
+          items={[
+            { compactLabel: t('adminPages.active'), label: t('adminPages.activeMembers'), value: 'active' },
+            { compactLabel: t('adminPages.inactive'), label: t('adminPages.deactivatedMembers'), value: 'deactivated' },
+          ]}
           onChange={setTab}
           touchTarget
           value={tab}
         />
         <QueryState
           emptyLabel={emptyLabel}
-          errorLabel="People could not be loaded."
+          errorLabel={t('adminPages.peopleLoadFailed')}
           isEmpty={roster.items.length === 0}
-          loadingLabel="Loading people…"
+          loadingLabel={t('adminPages.peopleLoading')}
           query={roster.query}
         >
           {() => (
@@ -155,8 +155,8 @@ export const LocalPeopleRoster = ({ host, scope, team }: LocalPeopleRosterProps)
             {tree.teamOwned.length > 0 ? (
               <UnassignedAgents
                 agents={tree.teamOwned}
-                emptyLabel="None"
-                title="Agents managed by the team"
+                emptyLabel={t('adminPages.none')}
+                title={t('adminPages.teamManagedAgents')}
                 token={token}
               />
             ) : null}

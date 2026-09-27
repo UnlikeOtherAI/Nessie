@@ -124,7 +124,8 @@
   "pdf": {
     "previewFailed": "Dieses PDF konnte nicht als Vorschau angezeigt werden. Lade es herunter und öffne es in einer anderen App.",
     "loading": "PDF wird geladen…",
-    "namedPage": "{{title}}, Seite {{page}}"
+    "namedPage": "{{title}}, Seite {{page}}",
+    "retry": "Vorschau erneut versuchen"
   },
   "screenshot": {
     "singular": "Screenshot",

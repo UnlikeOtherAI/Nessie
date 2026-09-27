@@ -124,5 +124,82 @@
   "unavailableDashboard": "Dashboard nicht verfügbar — möglicherweise haben Sie keinen Zugriff mehr.",
   "openWorkspace": "{{title}} im Arbeitsbereich öffnen",
   "unavailableWidget": "Dashboard-Widget nicht verfügbar — möglicherweise haben Sie keinen Zugriff mehr.",
-  "openDashboard": "Dashboard öffnen →"
+  "openDashboard": "Dashboard öffnen →",
+  "overview": {
+    "organisation": "Organisation",
+    "title": "Übersicht",
+    "subtitle": "Nur offene Entscheidungen. Jede Zeile öffnet die passende Seite.",
+    "needsDecision": "Benötigt eine Entscheidung",
+    "open": "Öffnen",
+    "teamPlaceholder": "Ein Team",
+    "checkingAccess": "Organisationszugriff wird geprüft…",
+    "accessDenied": "Nur Organisationseigentümer und -admins sehen offene Entscheidungen.",
+    "loadFailed": "Offene Entscheidungen konnten nicht geladen werden.",
+    "loading": "Offene Entscheidungen werden geprüft…",
+    "emptyTitle": "Keine offenen Entscheidungen",
+    "emptyDetail": "Wenn etwas ansteht — eine unbeantwortete Einladung, ein gestoppter Zeitplan oder ein deaktiviertes, weiterhin verwendetes Modell — erscheint es hier.",
+    "invitations": {
+      "title_one": "{{countLabel}} Einladung wurde nicht angenommen",
+      "title_other": "{{countLabel}} Einladungen wurden nicht angenommen",
+      "capped": "Mehr als {{countLabel}} Einladungen wurden nicht angenommen",
+      "approvalWaiting": "Warten auf Genehmigung beim Anmeldeanbieter: {{countLabel}}.",
+      "manage": "Einladungen unter Personen erneut senden oder stornieren.",
+      "title_few": "{{countLabel}} Einladungen wurden nicht angenommen"
+    },
+    "schedules": {
+      "title_one": "{{countLabel}} Zeitplan wurde angehalten",
+      "title_other": "{{countLabel}} Zeitpläne wurden angehalten",
+      "runAgain_one": "Zeitplan öffnen, Ursache ansehen und erneut starten.",
+      "runAgain_other": "Zeitpläne öffnen, Ursachen ansehen und erneut starten.",
+      "signIn_one": "Für {{countLabel}} Zeitplan ist eine erneute Anmeldung nötig.",
+      "signIn_other": "Für {{countLabel}} Zeitpläne ist eine erneute Anmeldung nötig.",
+      "title_few": "{{countLabel}} Zeitpläne wurden angehalten",
+      "runAgain_few": "Öffne die Zeitpläne, um den Grund zu sehen, und starte sie erneut.",
+      "signIn_few": "Bei {{countLabel}} Zeitplänen muss sich jemand erneut anmelden."
+    },
+    "computer": {
+      "title_one": "{{triggerName}}: {{countLabel}} Ticket wartet auf einen Computer",
+      "title_other": "{{triggerName}}: {{countLabel}} Tickets warten auf einen Computer",
+      "detail": "Die Computer, die der Agent verwenden darf, sind offline. Schalten Sie einen wieder ein oder ändern Sie die Auswahl.",
+      "title_few": "{{triggerName}}: {{countLabel}} Tickets warten auf einen Computer"
+    },
+    "mailboxes": {
+      "title_one": "{{teamName}}: {{countLabel}} freigegebenes Postfach muss neu angemeldet werden",
+      "title_other": "{{teamName}}: {{countLabel}} freigegebene Postfächer müssen neu angemeldet werden",
+      "detail": "Agenten können daraus erst wieder lesen und senden, wenn sich jemand erneut anmeldet.",
+      "title_few": "{{teamName}}: Bei {{countLabel}} freigegebenen Postfächern ist eine erneute Anmeldung nötig"
+    },
+    "cloudBrowser": {
+      "title": "Das Cloud-Browser-Konto des Unternehmens benötigt Aufmerksamkeit",
+      "detail": "Agenten können mit dem Unternehmenskonto erst wieder browsen, wenn es funktioniert."
+    },
+    "automaticAccess": {
+      "title_one": "{{countLabel}} Regel für automatischen Teamzugriff muss erneut autorisiert werden",
+      "title_other": "{{countLabel}} Regeln für automatischen Teamzugriff müssen erneut autorisiert werden",
+      "detail": "Neue Personen mit verifizierter Adresse werden bis dahin nicht zum Team hinzugefügt.",
+      "title_few": "{{countLabel}} Regeln für automatischen Teamzugang müssen erneut autorisiert werden"
+    },
+    "models": {
+      "title_one": "{{countLabel}} Agent verwendet weiterhin {{modelCountLabel}} deaktiviertes Modell",
+      "title_other": "{{countLabel}} Agenten verwenden weiterhin {{modelCountLabel}} deaktivierte Modelle",
+      "teamTitle_one": "{{teamName}}: {{countLabel}} Agent verwendet weiterhin {{modelCountLabel}} deaktiviertes Modell",
+      "teamTitle_other": "{{teamName}}: {{countLabel}} Agenten verwenden weiterhin {{modelCountLabel}} deaktivierte Modelle",
+      "detail": "Sie laufen weiter, bis sie jemand auf ein anderes Modell umstellt.",
+      "title_few": "{{countLabel}} Agenten verwenden weiterhin {{modelCountLabel}} deaktivierte Modelle",
+      "teamTitle_few": "{{teamName}}: {{countLabel}} Agenten verwenden weiterhin {{modelCountLabel}} deaktivierte Modelle"
+    },
+    "unchecked": {
+      "automaticAccess": "Der Anmeldeanbieter ist nicht erreichbar. Der automatische Teamzugriff konnte nicht geprüft werden. Bitte versuchen Sie es gleich noch einmal.",
+      "invitations": "Der Anmeldeanbieter ist nicht erreichbar. Einladungen konnten nicht geprüft werden. Bitte versuchen Sie es gleich noch einmal.",
+      "multiple": "Der Anmeldeanbieter ist nicht erreichbar. Einladungen und automatischer Teamzugriff konnten nicht geprüft werden. Bitte versuchen Sie es gleich noch einmal."
+    },
+    "credits": {
+      "zero": "Das Guthaben ist aufgebraucht",
+      "debt": "Der Guthabenstand ist negativ",
+      "topUp": "Automatisches Aufladen benötigt Aufmerksamkeit",
+      "zeroDetail": "Dein Guthaben für diesen Zeitraum ist aufgebraucht.",
+      "debtDetail": "Dein Konto weist einen Rückstand auf. Prüfe die Abrechnung, um den Dienst wiederherzustellen.",
+      "topUpDetail": "Die automatische Aufladung benötigt deine Aufmerksamkeit, bevor sie ausgeführt werden kann."
+    }
+  }
 }

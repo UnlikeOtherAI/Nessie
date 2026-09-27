@@ -121,7 +121,16 @@
     "loading": "Caricamento caselle…",
     "noConnected": "Nessuna casella collegata",
     "testError": "Impossibile testare la casella.",
-    "disconnectError": "Impossibile disconnettere la casella."
+    "disconnectError": "Impossibile disconnettere la casella.",
+    "teamScopedEmpty": "Nessuna casella condivisa è ancora collegata a questo team.",
+    "reconnectReason": "Accedi di nuovo per riconnettere questa casella.",
+    "testPassed": "La connessione alla casella funziona.",
+    "testFailure": {
+      "CREDENTIAL_REJECTED": "L’indirizzo e-mail o la password non sono stati accettati.",
+      "INVALID_CERTIFICATE": "Impossibile connettersi in modo sicuro a questo server di posta.",
+      "SERVER_UNAVAILABLE": "Il server di posta è temporaneamente non disponibile.",
+      "TEST_FAILED": "Impossibile completare il test di connessione della casella."
+    }
   },
   "mail": {
     "back": "Torna alla posta",

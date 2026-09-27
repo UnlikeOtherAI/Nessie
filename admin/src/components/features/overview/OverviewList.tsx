@@ -1,5 +1,6 @@
 import { Row, RowList } from '../../shared/RowList'
 import type { OverviewRow } from './overview-rows'
+import { useOverviewCopy } from './useOverviewCopy'
 
 /**
  * The things to decide, each a row that opens the page where it is decided.
@@ -9,12 +10,13 @@ import type { OverviewRow } from './overview-rows'
  * short on a phone it would drop the very fact it exists to state.
  */
 export const OverviewList = ({ rows }: { rows: readonly OverviewRow[] }) => {
+  const { text, t } = useOverviewCopy()
   const ordered = [
     ...rows.filter((row) => row.tone === 'stopped'),
     ...rows.filter((row) => row.tone === 'attention'),
   ]
   return (
-    <RowList label="Needs a decision">
+    <RowList label={t('overview.needsDecision')}>
       {ordered.map((row) => (
         <Row
           data={{ 'data-overview-item': row.id }}
@@ -29,9 +31,9 @@ export const OverviewList = ({ rows }: { rows: readonly OverviewRow[] }) => {
               ].join(' ')}
             />
           )}
-          subtitle={<span className="whitespace-normal">{row.detail}</span>}
-          title={<span className="whitespace-normal font-medium">{row.title}</span>}
-          trailing={<span className="text-sm text-[color:var(--lnk)]">Open</span>}
+          subtitle={<span className="whitespace-normal">{text(row.detail)}</span>}
+          title={<span className="whitespace-normal font-medium">{text(row.title)}</span>}
+          trailing={<span className="text-sm text-[color:var(--lnk)]">{t('overview.open')}</span>}
         />
       ))}
     </RowList>

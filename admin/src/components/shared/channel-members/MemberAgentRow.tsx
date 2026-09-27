@@ -153,7 +153,7 @@ export const CurrentPersonalAssistantRow = ({
       />
       <div className="min-w-0 flex-1">
         <div className="truncate text-sm font-medium text-[color:var(--tx)]">
-          {presence.displayName}
+          {t('members.personalAssistant')}
         </div>
         <div className="truncate text-xs text-[color:var(--tx3)]">
           {t('members.personalAssistant')}

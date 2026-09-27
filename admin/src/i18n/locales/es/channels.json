@@ -797,7 +797,9 @@
       "inviting": "Invitando…",
       "inviteAndSend": "Invitar y enviar",
       "checkError": "No se pudo comprobar quién puede ver esta conversación. Inténtalo de nuevo.",
-      "addFailed": "No se pudo añadir a {{names}}. Inténtalo de nuevo o envía sin invitar."
+      "addFailed": "No se pudo añadir a {{names}}. Inténtalo de nuevo o envía sin invitar.",
+      "title_few": "¿Invitar a {{names}} a #{{channel}}?",
+      "body_few": "{{names}} no están en #{{channel}} y no pueden verlo. Al invitarlos, tendrán acceso al canal y a su historial."
     },
     "documentRef": {
       "open": "Abrir documento",

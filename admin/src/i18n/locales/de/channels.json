@@ -797,7 +797,9 @@
       "inviting": "Wird eingeladen…",
       "inviteAndSend": "Einladen und senden",
       "checkError": "Es konnte nicht geprüft werden, wer diese Unterhaltung sehen kann. Bitte versuchen Sie es erneut.",
-      "addFailed": "{{names}} konnten nicht hinzugefügt werden. Versuchen Sie es erneut oder senden Sie ohne Einladung."
+      "addFailed": "{{names}} konnten nicht hinzugefügt werden. Versuchen Sie es erneut oder senden Sie ohne Einladung.",
+      "title_few": "{{names}} in #{{channel}} einladen?",
+      "body_few": "{{names}} sind nicht in #{{channel}} und können den Kanal nicht sehen. Mit der Einladung erhalten sie Zugriff auf den Kanal und seinen Verlauf."
     },
     "documentRef": {
       "open": "Dokument öffnen",

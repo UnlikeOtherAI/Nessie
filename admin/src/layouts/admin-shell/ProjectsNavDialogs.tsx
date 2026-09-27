@@ -24,7 +24,6 @@ export const ProjectsNavDialogs = ({
   onCloseBoardCreate,
   onCloseCreate,
 }: ProjectsNavDialogsProps) => {
-  const { t } = useTranslation('shell')
   return (
     <>
       <CreateProjectDialog onClose={onCloseCreate} open={createOpen} />

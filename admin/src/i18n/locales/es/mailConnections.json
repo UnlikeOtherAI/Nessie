@@ -121,7 +121,16 @@
     "loading": "Cargando buzones…",
     "noConnected": "No hay ningún buzón conectado",
     "testError": "No se pudo probar el buzón.",
-    "disconnectError": "No se pudo desconectar el buzón."
+    "disconnectError": "No se pudo desconectar el buzón.",
+    "teamScopedEmpty": "Este equipo todavía no tiene buzones compartidos conectados.",
+    "reconnectReason": "Vuelve a iniciar sesión para conectar de nuevo este buzón.",
+    "testPassed": "La conexión al buzón funciona.",
+    "testFailure": {
+      "CREDENTIAL_REJECTED": "No se ha aceptado la dirección de correo o la contraseña.",
+      "INVALID_CERTIFICATE": "No se puede establecer una conexión segura con este servidor de correo.",
+      "SERVER_UNAVAILABLE": "El servidor de correo no está disponible temporalmente.",
+      "TEST_FAILED": "No se pudo completar la prueba de conexión del buzón."
+    }
   },
   "mail": {
     "back": "Volver al correo",

@@ -121,7 +121,16 @@
     "loading": "Postfächer werden geladen…",
     "noConnected": "Kein Postfach verbunden",
     "testError": "Postfach konnte nicht getestet werden.",
-    "disconnectError": "Verbindung konnte nicht getrennt werden."
+    "disconnectError": "Verbindung konnte nicht getrennt werden.",
+    "teamScopedEmpty": "Für dieses Team sind noch keine freigegebenen Postfächer verbunden.",
+    "reconnectReason": "Melde dich erneut an, um dieses Postfach wieder zu verbinden.",
+    "testPassed": "Die Postfachverbindung funktioniert.",
+    "testFailure": {
+      "CREDENTIAL_REJECTED": "E-Mail-Adresse oder Passwort wurden nicht akzeptiert.",
+      "INVALID_CERTIFICATE": "Es ist keine sichere Verbindung zu diesem Mailserver möglich.",
+      "SERVER_UNAVAILABLE": "Der Mailserver ist vorübergehend nicht verfügbar.",
+      "TEST_FAILED": "Der Verbindungstest für das Postfach konnte nicht abgeschlossen werden."
+    }
   },
   "mail": {
     "back": "Zurück zur E-Mail",

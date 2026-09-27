@@ -92,6 +92,7 @@ export const SidebarDmSection = ({
   unreadCountByChannelId,
 }: SidebarDmSectionProps) => {
   const { t } = useTranslation('shell');
+  const { t: agentT } = useTranslation('agents');
   const { token } = useAuthSession();
   const prewarm = usePrewarm();
   const getPresence = usePresenceLookup();
@@ -99,6 +100,15 @@ export const SidebarDmSection = ({
   const { pathname } = useLocation();
   const selectedSessionId = parseThreadIdFromPath(pathname);
   const avatarSize = nativeTouchShell ? 24 : 18;
+  // The Personal Assistant is a fixed product blueprint, so its rendered name
+  // follows the interface locale. Agent-authored names remain verbatim.
+  const personalAssistantName = personalAssistantAgent?.systemManaged === true
+    && personalAssistantAgent.agentKind === 'personal_assistant'
+    ? agentT('personalAssistant.title')
+    : personalAssistantAgent?.name;
+  const personalAssistantDisplayAgent = personalAssistantAgent && personalAssistantName
+    ? { ...personalAssistantAgent, name: personalAssistantName }
+    : personalAssistantAgent;
   return (
     <SidebarMenuSection
       action={
@@ -124,14 +134,14 @@ export const SidebarDmSection = ({
       ) ? (
         personalAssistantAgent && personalAssistantChannelId ? <SidebarAgentSessions
           agentId={personalAssistantAgent.id}
-          agentName={personalAssistantAgent.name}
+          agentName={personalAssistantName ?? personalAssistantAgent.name}
           channelId={personalAssistantChannelId}
           currentChannelId={currentChannelId}
           pathname={pathname}
           entry={<PersonalAssistantSidebarEntry
           active={personalAssistantChannelId === currentChannelId}
           activeChild={Boolean(selectedSessionId && personalAssistantChannelId === currentChannelId)}
-          agent={personalAssistantAgent}
+          agent={personalAssistantDisplayAgent}
           avatarSize={avatarSize}
           bootstrapping={personalAssistantBootstrapping}
           onClick={onOpenPersonalAssistant}
@@ -148,7 +158,7 @@ export const SidebarDmSection = ({
           />}
         /> : <PersonalAssistantSidebarEntry
           active={personalAssistantChannelId === currentChannelId}
-          agent={personalAssistantAgent}
+          agent={personalAssistantDisplayAgent}
           avatarSize={avatarSize}
           bootstrapping={personalAssistantBootstrapping}
           onClick={onOpenPersonalAssistant}
