@@ -241,5 +241,10 @@
   },
   "installationCount_few": "{{count}} Installationen",
   "stepCount_few": "{{count}} Schritte",
-  "failedRunsCount": "Fehlgeschlagene Läufe ({{count}})"
+  "failedRunsCount": "Fehlgeschlagene Läufe ({{count}})",
+  "untitledWorkflow": "Unbenannter Workflow",
+  "untitledAgent": "Unbenannter Agent",
+  "untitledTool": "Unbenanntes Werkzeug",
+  "untitledTrigger": "Unbenannter Auslöser",
+  "untitledNode": "Unbenannter Knoten"
 }

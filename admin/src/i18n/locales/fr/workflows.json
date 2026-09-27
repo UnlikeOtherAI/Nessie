@@ -241,5 +241,10 @@
   },
   "installationCount_few": "{{count}} installations",
   "stepCount_few": "{{count}} étapes",
-  "failedRunsCount": "Exécutions en échec ({{count}})"
+  "failedRunsCount": "Exécutions en échec ({{count}})",
+  "untitledWorkflow": "Workflow sans nom",
+  "untitledAgent": "Agent sans nom",
+  "untitledTool": "Outil sans nom",
+  "untitledTrigger": "Déclencheur sans nom",
+  "untitledNode": "Nœud sans nom"
 }

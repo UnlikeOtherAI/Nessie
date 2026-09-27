@@ -241,5 +241,10 @@
   "installationCount_one": "{{count}} installation",
   "installationCount_few": "{{count}} installations",
   "stepCount_few": "{{count}} steps",
-  "failedRunsCount": "Failed runs ({{count}})"
+  "failedRunsCount": "Failed runs ({{count}})",
+  "untitledWorkflow": "Untitled workflow",
+  "untitledAgent": "Untitled agent",
+  "untitledTool": "Untitled tool",
+  "untitledTrigger": "Untitled trigger",
+  "untitledNode": "Untitled node"
 }

@@ -259,7 +259,9 @@ export const useWorkflowGraphIo = ({
             preservedStepsRef.current,
             loadedStepOrderRef.current,
           ),
-          name: workflowName.trim(),
+          name: workflowName.trim() === DEFAULT_WORKFLOW_NAME
+            ? i18n.t('untitledWorkflow', { ns: 'workflows' })
+            : workflowName.trim(),
           triggers: buildWorkflowTriggers(nodes, connections),
         }
       } catch (error) {

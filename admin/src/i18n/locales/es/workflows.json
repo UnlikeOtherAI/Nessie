@@ -241,5 +241,10 @@
   },
   "installationCount_few": "{{count}} instalaciones",
   "stepCount_few": "{{count}} pasos",
-  "failedRunsCount": "Ejecuciones fallidas ({{count}})"
+  "failedRunsCount": "Ejecuciones fallidas ({{count}})",
+  "untitledWorkflow": "Flujo de trabajo sin nombre",
+  "untitledAgent": "Agente sin nombre",
+  "untitledTool": "Herramienta sin nombre",
+  "untitledTrigger": "Activador sin nombre",
+  "untitledNode": "Nodo sin nombre"
 }
