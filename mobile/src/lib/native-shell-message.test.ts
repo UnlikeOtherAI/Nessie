@@ -65,6 +65,7 @@ test('a screen-bar message carries a title and an optional named Back', () => {
   assert.equal(isScreenBarMessage({
     type: 'nessie:screen-bar',
     actions: [{ id: 'star', kind: 'button', label: 'Star', priority: 40 }],
+    hasDescriptor: true,
     layerKey: 'channels:2:channels:channel',
     title: 'Design review',
     back: { label: 'Channels' },
@@ -75,6 +76,7 @@ test('a screen-bar message carries a title and an optional named Back', () => {
   assert.equal(isScreenBarMessage({
     type: 'nessie:screen-bar',
     actions: [],
+    hasDescriptor: false,
     layerKey: null,
     title: '',
     back: null,
@@ -86,6 +88,9 @@ test('a malformed screen-bar message is refused rather than half-rendered', () =
   // Every field is required even when empty: a half-message would leave a
   // stale bar sitting over the new screen until the next navigation.
   assert.equal(isScreenBarMessage({ type: 'nessie:screen-bar', title: 'x' } as never), false)
+  assert.equal(isScreenBarMessage({
+    type: 'nessie:screen-bar', actions: [], back: null, layerKey: 'channels:0:root:channels:/channels', title: '',
+  } as never), false)
   assert.equal(isScreenBarMessage({
     type: 'nessie:screen-bar',
     title: 'x',

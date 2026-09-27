@@ -99,6 +99,7 @@ export const NativePhoneNavigationBridge = () => {
       JSON.stringify({
         type: 'nessie:screen-bar',
         layerKey,
+        hasDescriptor: bar !== null,
         title: bar?.title ?? '',
         back: bar?.back ? { label: bar.back.label } : null,
         // Everything that decides what an action looks like; what it *does*

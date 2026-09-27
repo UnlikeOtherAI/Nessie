@@ -13,6 +13,7 @@ import type { NativeScreenBar } from './native-shell-layout'
 const bar = (layerKey: string, title: string, backLabel: string | null = null): NativeScreenBar => ({
   actions: [],
   back: backLabel === null ? null : { label: backLabel },
+  hasDescriptor: true,
   layerKey,
   title,
 })
@@ -79,6 +80,22 @@ test('the bar comes to rest on one lane when the transition ends', () => {
   )
   assert.equal(nativeScreenBarTransitionLanes(state), null)
   assert.equal(currentNativeScreenBar(state)?.title, 'Design review')
+})
+
+test('a document reload retires an interrupted transition and accepts the new root', () => {
+  const previous = apply(
+    DEFAULT_NATIVE_SCREEN_BAR_STATE,
+    { bar: bar(ROOT, ''), kind: 'bar' },
+    { kind: 'transition', transition: { direction: 'forward', durationMs: 300, from: ROOT, to: DETAIL } },
+  )
+  // iOS can suspend the animation before its completion callback fires, then
+  // WebKit reloads the document. The old transition must not cover the new bar.
+  const loading = reduceNativeScreenBar(previous, { kind: 'document-start' })
+  assert.equal(nativeScreenBarTransitionLanes(loading), null)
+  assert.equal(currentNativeScreenBar(loading), null)
+  const restored = reduceNativeScreenBar(loading, { bar: bar(ROOT, ''), kind: 'bar' })
+  assert.equal(currentNativeScreenBar(restored)?.layerKey, ROOT)
+  assert.equal(nativeScreenBarTransitionLanes(restored), null)
 })
 
 test('a long session does not accumulate a descriptor per screen ever visited', () => {

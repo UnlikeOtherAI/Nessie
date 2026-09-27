@@ -74,6 +74,7 @@ export const handleNativeShellMessage = (message: NativeShellMessage, input: Inp
     input.setScreenBar({
       actions: message.actions,
       back: message.back ? { label: message.back.label } : null,
+      hasDescriptor: message.hasDescriptor,
       layerKey: message.layerKey ?? null,
       title: message.title,
     })
