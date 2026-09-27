@@ -99,7 +99,12 @@
     "files_other": "{{count}} archivos",
     "comments": "{{count}} comentarios",
     "files": "{{count}} archivos",
-    "pointsProgress": "{{done}}/{{total}} pts"
+    "pointsProgress": "{{done}}/{{total}} pts",
+    "archive": "Archivar",
+    "archiveCompleted": "Archivar tareas completadas",
+    "archiveAllDone": "Archivar todas las completadas",
+    "archiveOlderThanWeek": "Archivar las de hace más de una semana",
+    "noCancelledOrFailedWork": "No hay tareas canceladas ni fallidas."
   },
   "directory": {
     "back": "Volver a Proyectos",
@@ -252,7 +257,10 @@
   },
   "projectDocuments": {
     "title": "Documentos recientes",
-    "error": "No se pudieron cargar los documentos recientes. Actualiza la página."
+    "error": "No se pudieron cargar los documentos recientes. Actualiza la página.",
+    "emptyBefore": "Aún no hay documentos.",
+    "openDocs": "Abrir Documentos",
+    "emptyAfter": "para crear el primer espacio de este proyecto."
   },
   "taskDialog": {
     "unknownError": "Se produjo un error.",
@@ -463,7 +471,10 @@
     "noOptions": "Aún no hay opciones.",
     "addOption": "Añadir {{name}}",
     "removeOption": "Quitar {{name}}",
-    "unassigned": "Sin asignar"
+    "unassigned": "Sin asignar",
+    "manage": "Gestionar campos…",
+    "column": "Columna",
+    "columnHelp": "Al mover un ticket, su estado se adapta a la columna."
   },
   "taskLabels": {
     "title": "Etiquetas",
@@ -780,5 +791,14 @@
       "misconfigured": "Editar correspondencia",
       "error": "Reintentar"
     }
+  },
+  "boardIcon": {
+    "choose": "Elegir icono del tablero",
+    "chooseNamed": "Elegir icono del tablero {{name}}",
+    "change": "Cambiar icono del tablero",
+    "changeNamed": "Cambiar icono del tablero {{name}}",
+    "remove": "Quitar icono del tablero",
+    "removeNamed": "Quitar icono del tablero {{name}}",
+    "useDefault": "Usar el icono predeterminado"
   }
 }

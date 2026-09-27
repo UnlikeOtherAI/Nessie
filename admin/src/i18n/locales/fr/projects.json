@@ -99,7 +99,12 @@
     "files_other": "{{count}} fichiers",
     "comments": "{{count}} commentaires",
     "files": "{{count}} fichiers",
-    "pointsProgress": "{{done}}/{{total}} pts"
+    "pointsProgress": "{{done}}/{{total}} pts",
+    "archive": "Archiver",
+    "archiveCompleted": "Archiver les tâches terminées",
+    "archiveAllDone": "Archiver toutes les tâches terminées",
+    "archiveOlderThanWeek": "Archiver les tâches de plus d’une semaine",
+    "noCancelledOrFailedWork": "Aucune tâche annulée ou échouée."
   },
   "directory": {
     "back": "Retour aux projets",
@@ -252,7 +257,10 @@
   },
   "projectDocuments": {
     "title": "Documents récents",
-    "error": "Impossible de charger les documents récents. Veuillez actualiser."
+    "error": "Impossible de charger les documents récents. Veuillez actualiser.",
+    "emptyBefore": "Aucun document pour le moment.",
+    "openDocs": "Ouvrir Docs",
+    "emptyAfter": "pour créer le premier espace de ce projet."
   },
   "taskDialog": {
     "unknownError": "Une erreur est survenue.",
@@ -463,7 +471,10 @@
     "noOptions": "Aucune option pour le moment.",
     "addOption": "Ajouter {{name}}",
     "removeOption": "Supprimer {{name}}",
-    "unassigned": "Non assigné"
+    "unassigned": "Non assigné",
+    "manage": "Gérer les champs…",
+    "column": "Colonne",
+    "columnHelp": "Déplacer un ticket ajuste son statut à la colonne."
   },
   "taskLabels": {
     "title": "Libellés",
@@ -780,5 +791,14 @@
       "misconfigured": "Modifier le mappage",
       "error": "Réessayer"
     }
+  },
+  "boardIcon": {
+    "choose": "Choisir l’icône du tableau",
+    "chooseNamed": "Choisir l’icône du tableau {{name}}",
+    "change": "Changer l’icône du tableau",
+    "changeNamed": "Changer l’icône du tableau {{name}}",
+    "remove": "Supprimer l’icône du tableau",
+    "removeNamed": "Supprimer l’icône du tableau {{name}}",
+    "useDefault": "Utiliser l’icône par défaut"
   }
 }

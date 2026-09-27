@@ -1,4 +1,5 @@
 import type { TaskRecord } from '../../../../facades/tasks/hooks'
+import { useTranslation } from 'react-i18next'
 import { useProjectBoards } from '../../../../facades/boards/hooks'
 import { FormField } from '../../../shared/FormField'
 import { Select } from '../../../shared/FormControls'
@@ -23,6 +24,7 @@ export const TaskPlacementField = ({
   task,
   taskColumnId,
 }: TaskPlacementFieldProps) => {
+  const { t } = useTranslation('projects')
   const { data: projectBoards = [] } = useProjectBoards(projectId ?? undefined)
   const taskBoardId = task.boardId ?? boardId ?? null
   const taskBoard = projectBoards.find((candidate) => candidate.id === taskBoardId)
@@ -30,7 +32,7 @@ export const TaskPlacementField = ({
   if (!taskColumnId || !taskBoard) return null
 
   return (
-    <FormField help="Moving a ticket updates its status to match the column." label="Column">
+    <FormField help={t('taskFields.columnHelp')} label={t('taskFields.column')}>
       <Select disabled={disabled} onChange={(event) => onChange(event.target.value)} value={columnId ?? ''}>
         {taskBoard.columns.map((column) => (
           <option key={column.id} value={column.id}>

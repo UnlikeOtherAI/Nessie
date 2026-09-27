@@ -99,7 +99,12 @@
     "files_other": "{{count}} file",
     "comments": "{{count}} commenti",
     "files": "{{count}} file",
-    "pointsProgress": "{{done}}/{{total}} punti"
+    "pointsProgress": "{{done}}/{{total}} punti",
+    "archive": "Archivia",
+    "archiveCompleted": "Archivia le attività completate",
+    "archiveAllDone": "Archivia tutte le attività completate",
+    "archiveOlderThanWeek": "Archivia quelle di oltre una settimana",
+    "noCancelledOrFailedWork": "Nessuna attività annullata o non riuscita."
   },
   "directory": {
     "back": "Torna ai progetti",
@@ -252,7 +257,10 @@
   },
   "projectDocuments": {
     "title": "Documenti recenti",
-    "error": "Impossibile caricare i documenti recenti. Aggiorna la pagina."
+    "error": "Impossibile caricare i documenti recenti. Aggiorna la pagina.",
+    "emptyBefore": "Ancora nessun documento.",
+    "openDocs": "Apri Documenti",
+    "emptyAfter": "per creare il primo spazio di questo progetto."
   },
   "taskDialog": {
     "unknownError": "Si è verificato un errore.",
@@ -463,7 +471,10 @@
     "noOptions": "Nessuna opzione per ora.",
     "addOption": "Aggiungi {{name}}",
     "removeOption": "Rimuovi {{name}}",
-    "unassigned": "Non assegnato"
+    "unassigned": "Non assegnato",
+    "manage": "Gestisci campi…",
+    "column": "Colonna",
+    "columnHelp": "Spostando un ticket, il suo stato viene aggiornato in base alla colonna."
   },
   "taskLabels": {
     "title": "Etichette",
@@ -780,5 +791,14 @@
       "misconfigured": "Modifica mappatura",
       "error": "Riprova"
     }
+  },
+  "boardIcon": {
+    "choose": "Scegli icona della bacheca",
+    "chooseNamed": "Scegli icona della bacheca {{name}}",
+    "change": "Cambia icona della bacheca",
+    "changeNamed": "Cambia icona della bacheca {{name}}",
+    "remove": "Rimuovi icona della bacheca",
+    "removeNamed": "Rimuovi icona della bacheca {{name}}",
+    "useDefault": "Usa l’icona predefinita"
   }
 }
