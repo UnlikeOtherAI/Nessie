@@ -45,7 +45,7 @@ export const TodoProgressCardView = ({
     <section className="mt-2 rounded-xl border border-[color:var(--sep)] bg-[color:var(--overlay-weak)] p-3" data-testid="todo-progress-card">
       <div className="flex items-center justify-between gap-2">
         <span className="text-sm font-semibold text-[color:var(--tx)]">{todo.title}</span>
-        <Pill size="sm" tone={todo.status === 'completed' ? 'success' : 'accent'}>{todo.status}</Pill>
+        <Pill size="sm" tone={todo.status === 'completed' ? 'success' : 'accent'}>{t(`todo.status.${todo.status}`)}</Pill>
       </div>
       <p className="mt-1 text-xs text-[color:var(--tx3)]">{t('todo.stepsFinished', { complete, count: todo.steps.length })}</p>
     </section>
