@@ -194,6 +194,12 @@ test('pins generic Windows release assets to en-US and validates every MSI cultu
   const desktopCi = await readFile(new URL('../.github/workflows/desktop-ci.yml', import.meta.url), 'utf8');
   assert.match(edge, /stage 'Nessie_\*_en-US\.msi' Nessie-Windows\.msi/);
   assert.match(release, /-name 'Nessie_\*_en-US\.msi'/);
+  for (const culture of ['cs-CZ', 'de-DE', 'fr-FR', 'it-IT', 'es-ES']) {
+    assert.match(edge, new RegExp(`stage 'Nessie_\\*_${culture}\\.msi' Nessie-Windows-${culture}\\.msi`));
+  }
+  assert.match(release, /for culture in cs-CZ de-DE fr-FR it-IT es-ES; do/);
+  assert.match(release, /Nessie_\*_\$\{culture\}\.msi/);
+  assert.match(release, /Nessie-Windows-\$\{culture\}\.msi/);
   assert.match(desktopCi, /\$cultures = @\('en-US', 'cs-CZ', 'de-DE', 'fr-FR', 'it-IT', 'es-ES'\)/);
   assert.match(desktopCi, /foreach \(\$culture in \$cultures\)/);
   assert.match(desktopCi, /wix msi validate \$package\.FullName/);
