@@ -73,20 +73,20 @@ test('the shared list keeps its one cache entry and the server’s page size', a
   assert.deepEqual(paths, ['/api/agents/agent-1/conversations'])
 })
 
-test('a search and a page size of its own are their own entry, asked of the server', async () => {
+test('a searched room list is its own entry, asked of the server', async () => {
   const { client, paths } = recordingClient()
-  const options = agentConversationsInfiniteQueryOptions(client, 'agent-1', {
-    pageSize: 30,
-    search: '  invoice march ',
-  })
-  assert.deepEqual(options.queryKey, agentKeys.conversationView('agent-1', 'invoice march', 30))
+  const room = { channelId: 'room-1', pageSize: 30, search: '  invoice march ' }
+  const options = agentConversationsInfiniteQueryOptions(client, 'agent-1', room)
+  assert.deepEqual(options.queryKey, agentKeys.roomConversations('agent-1', 'room-1', 30, 'invoice march'))
   // Still inside the list's family, so every refresh of the list reaches it.
   assert.deepEqual(options.queryKey.slice(0, 3), [...agentKeys.conversations('agent-1')])
   await firstPage(options)
-  assert.deepEqual(paths, ['/api/agents/agent-1/conversations?limit=30&q=invoice+march'])
+  assert.deepEqual(paths, ['/api/agents/agent-1/conversations?channelId=room-1&limit=30&q=invoice+march'])
 
-  // Paging the column alone never lengthens the sidebar tree beside it.
-  const unsearched = agentConversationsInfiniteQueryOptions(client, 'agent-1', { pageSize: 30, search: '  ' })
-  assert.deepEqual(unsearched.queryKey, agentKeys.conversationView('agent-1', '', 30))
-  assert.notDeepEqual(unsearched.queryKey, agentKeys.conversations('agent-1'))
+  // Unsearched, it is the room list the read cache keeps; blank is no search.
+  const unsearched = agentConversationsInfiniteQueryOptions(client, 'agent-1', { ...room, search: '  ' })
+  assert.deepEqual(unsearched.queryKey, agentKeys.roomConversations('agent-1', 'room-1', 30))
+  // A different page size from the sidebar tree's five: paging the column
+  // never lengthens the tree.
+  assert.notDeepEqual(unsearched.queryKey, agentKeys.roomConversations('agent-1', 'room-1', 5))
 })

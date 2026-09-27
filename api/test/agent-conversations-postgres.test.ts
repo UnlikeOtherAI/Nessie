@@ -390,6 +390,91 @@ runDatabaseTest('the list is scoped to the room, and ordered by activity', async
   })
 })
 
+runDatabaseTest('one room\'s list holds its own conversations, and General once it says something', async () => {
+  await withSeed(async (prisma, s) => {
+    // The Channels sidebar draws an agent DM's children from this: a room the
+    // agent merely works in (#random, a retired #cto) is not a conversation in
+    // the DM, and neither is a conversation with the agent somewhere else.
+    const start = async (channelId: string, title: string): Promise<string> => {
+      const started = await startAgentConversation(prisma, {
+        agentId: s.agentId,
+        channelId,
+        organizationId: s.organizationId,
+        startedByUserId: s.userA,
+        title,
+      })
+      assert.equal(started.kind, 'created')
+      return started.kind === 'created' ? started.thread.id : ''
+    }
+    const privateWork = await start(s.privateChannelId, 'Private work')
+    await start(s.publicChannelId, 'Public work')
+    await postMessage(prisma, {
+      content: 'the public room talking',
+      createdAt: new Date('2026-01-01T00:00:00.000Z'),
+      threadId: await generalThreadId(prisma, s.publicChannelId),
+      userId: s.userA,
+    })
+    const inPrivate = () => listAgentConversationsForUser(prisma, {
+      agentId: s.agentId,
+      channelId: s.privateChannelId,
+      organizationId: s.organizationId,
+      userId: s.userA,
+    })
+
+    // The private room's General is silent, so it reaches nothing.
+    const quiet = await inPrivate()
+    assert.ok(quiet)
+    assert.deepEqual(quiet.data.map((row) => row.id), [privateWork])
+
+    // Once it holds a message it is the room's older history, and is listed.
+    await postMessage(prisma, {
+      content: 'said before conversations existed',
+      createdAt: new Date('2026-01-02T00:00:00.000Z'),
+      threadId: await generalThreadId(prisma, s.privateChannelId),
+      userId: s.userA,
+    })
+    const spoken = await inPrivate()
+    assert.ok(spoken)
+    assert.deepEqual(spoken.data.map((row) => [row.title, row.isGeneral]), [
+      ['Private work', false],
+      ['private', true],
+    ])
+    assert.ok(spoken.data.every((row) => row.channel.id === s.privateChannelId))
+
+    // A page of one says there is more, which is the sidebar's "Show more".
+    const first = await listAgentConversationsForUser(prisma, {
+      agentId: s.agentId,
+      channelId: s.privateChannelId,
+      limit: 1,
+      organizationId: s.organizationId,
+      userId: s.userA,
+    })
+    assert.ok(first)
+    assert.equal(first.data.length, 1)
+    assert.equal(first.meta.hasMore, true)
+
+    // B cannot read the private room: an empty list, never its rows — and not
+    // a 404, because B can still see the agent in the public room.
+    const forB = await listAgentConversationsForUser(prisma, {
+      agentId: s.agentId,
+      channelId: s.privateChannelId,
+      organizationId: s.organizationId,
+      userId: s.userB,
+    })
+    assert.ok(forB)
+    assert.deepEqual(forB.data, [])
+
+    // Unscoped, the list is unchanged: both rooms' General rows included.
+    const everywhere = await listAgentConversationsForUser(prisma, {
+      agentId: s.agentId,
+      organizationId: s.organizationId,
+      userId: s.userA,
+    })
+    assert.ok(everywhere)
+    assert.equal(everywhere.data.length, 4)
+  })
+})
+
 runDatabaseTest('a conversation with nothing in it sorts by when it was opened', async () => {
   await withSeed(async (prisma, s) => {
     // A room with history, and a conversation opened just now with nothing in

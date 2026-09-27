@@ -325,6 +325,7 @@
     "edit": "Modifica agente",
     "instructions": "Istruzioni",
     "noSystemPrompt": "Non è ancora stato configurato un prompt di sistema per questo agente.",
+    "noCustomSystemPrompt": "Nessun prompt di sistema personalizzato configurato.",
     "tools": "Strumenti",
     "toolsDescription": "Tutto ciò a cui {{name}} può accedere durante un’esecuzione.",
     "open": "Apri agente"

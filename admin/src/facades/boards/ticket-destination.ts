@@ -1,0 +1,52 @@
+import { resolveHomeBoardId } from './resolve-home-board'
+
+/**
+ * Where a ticket made from the Create menu lands: a project, and one of its
+ * boards. The menu opens the ticket dialog away from any board, so the dialog
+ * asks — and remembers the answer on this device, so the next ticket starts on
+ * the board the last one went to, with that board's labels already offered.
+ *
+ * It is a device-local convenience, like the thread inbox filter, not account
+ * data: the server never reads it, and a stored id the person can no longer
+ * reach is simply not offered again.
+ */
+export type TicketDestination = {
+  projectId: string
+  /** `null` is the project's default board, as on the server. */
+  boardId: string | null
+}
+
+export const ticketDestinationStorageKey = (organizationId: string, userId: string): string =>
+  `nessie.ticketDestination.${organizationId}.${userId}`
+
+export const parseStoredTicketDestination = (value: unknown): TicketDestination | null => {
+  if (!value || typeof value !== 'object') return null
+  const { boardId, projectId } = value as { boardId?: unknown; projectId?: unknown }
+  if (typeof projectId !== 'string' || !projectId) return null
+  return { boardId: typeof boardId === 'string' && boardId ? boardId : null, projectId }
+}
+
+/**
+ * The project the dialog starts on: the remembered one while the person can
+ * still create tickets in it, otherwise the first project they can. Null only
+ * when they have none — and then the Create menu offers no Ticket row at all.
+ */
+export const resolveTicketProjectId = (
+  stored: TicketDestination | null,
+  projects: readonly { id: string }[],
+): string | null => {
+  if (stored && projects.some((project) => project.id === stored.projectId)) return stored.projectId
+  return projects[0]?.id ?? null
+}
+
+/**
+ * The board the ticket goes to: the remembered one while it is still a live
+ * board of the chosen project, otherwise the project's default board. Null
+ * until the project's boards have loaded.
+ */
+export const resolveTicketBoardId = (
+  stored: TicketDestination | null,
+  projectId: string | null,
+  boards: readonly { id: string; isDefault: boolean }[] | null | undefined,
+): string | null =>
+  resolveHomeBoardId(boards, stored && stored.projectId === projectId ? stored.boardId : null)

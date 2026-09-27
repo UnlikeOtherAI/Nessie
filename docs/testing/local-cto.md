@@ -29,8 +29,9 @@ the separately configured deployment model.
 
 Pair an additional connection using a separate owner-only executor state
 directory and the local API origin. Do not replace a production connection or
-copy its machine key. Configure an actually installed terminal executable,
-assign the CTO through the normal machine Agents surface or its API. Pairing
+copy its machine key. Its terminal starts whatever installed program the CTO
+names, under the connection's command rules (allow-all by default); assign the
+CTO through the normal machine Agents surface or its API. Pairing
 establishes the connection; current capability reports and agent assignments
 require no second password/code or separate machine-permission approval.
 The native account-management flow remains separate from this CLI test setup.

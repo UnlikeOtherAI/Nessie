@@ -72,18 +72,32 @@ type AgentConversationListProps = {
    * its Conversations tab: panel rows, paged by a quiet link.
    */
   presentation?: 'column' | 'panel' | 'sidebar'
-  /** What the reader typed into the list's search; the server narrows by it. */
+  /**
+   * List one room's conversations only — an agent DM's own. The rooms the
+   * agent merely works in are not conversations in the DM, so the DM's sidebar
+   * entry and its own column ask for this; absent, every room is listed.
+   */
+  roomId?: string | null
+  /**
+   * The newest `limit` rows and, when there are more, a "Show more" row that
+   * goes to `moreHref` instead of paging in place: the sidebar's shape, where
+   * the full list is the agent's DM.
+   */
+  preview?: { limit: number; moreHref: string } | null
+  /** Within `roomId`: what the reader typed into its search; the server narrows by it. */
   search?: string
-  /** Rows per page, when the caller pages in steps of its own. */
+  /** Within `roomId`: rows per page, when the caller pages in steps of its own. */
   pageSize?: number
 }
 
 /**
- * Every conversation an agent is in that the reader may see.
+ * Every conversation an agent is in that the reader may see — or, with
+ * `roomId`, one room's.
  *
- * One component in the chat column, the agent page, the Channels sidebar and
- * an agent DM's own column (`AgentConversationBrowser`). The sidebar uses
- * compact tree rows; order and access scope stay shared.
+ * One component in the chat column, the agent page, an agent DM's own column
+ * (`AgentConversationBrowser`) and the Channels sidebar. The sidebar uses
+ * compact tree rows and lists only the DM's own newest five (`preview`), with
+ * the rest in the DM's column; order and access scope stay shared.
  *
  * Rows are buttons rather than links because the row is a switch between
  * conversations rather than a document to open in a new tab; the destination
@@ -104,20 +118,25 @@ export const AgentConversationList = ({
   onSelect,
   pageSize,
   presentation = 'panel',
+  preview = null,
   refetchInterval,
+  roomId = null,
   search = '',
 }: AgentConversationListProps) => {
   const { t } = useTranslation('agentConversations')
   const navigate = useNavigate()
   const prewarm = usePrewarm()
   const query = useAgentConversations(agentId, {
-    ...(pageSize === undefined ? {} : { pageSize }),
     ...(refetchInterval === undefined ? {} : { refetchInterval }),
-    search,
+    room: roomId
+      ? { channelId: roomId, pageSize: preview?.limit ?? pageSize ?? null, search }
+      : null,
   })
   const searching = search.trim().length > 0
   const compact = presentation === 'sidebar'
-  const conversations = query.data
+  const conversations = preview ? query.data.slice(0, preview.limit) : query.data
+  const hasMore = preview !== null && (query.data.length > preview.limit || query.hasNextPage)
+  const moreHref = preview?.moreHref
   const [ticketsOpen, setTicketsOpen] = useState<boolean | null>(null)
   const [documentsOpen, setDocumentsOpen] = useState<boolean | null>(null)
 
@@ -253,13 +272,13 @@ export const AgentConversationList = ({
       >
         <FontAwesomeIcon aria-hidden className="h-2.5 w-2.5" icon={input.open ? faChevronDown : faChevronRight} />
         <span className="flex-1">{input.label}</span>
-        {/* Counted over the pages loaded so far: more may sit behind "Show older". */}
+        {/* Counted over the rows loaded so far: more may sit behind "Show older". */}
         <span
           className="font-normal normal-case tracking-normal"
-          title={query.hasNextPage
+          title={hasMore || query.hasNextPage
             ? t('list.loadedSoFar', { value: input.rows.length }) : undefined}
         >
-          {input.rows.length}{query.hasNextPage ? '+' : ''}
+          {input.rows.length}{hasMore || query.hasNextPage ? '+' : ''}
         </span>
       </button>
       {input.open ? (
@@ -290,7 +309,22 @@ export const AgentConversationList = ({
         setOpen: setDocumentsOpen,
         testId: 'agent-conversation-documents',
       })}
-      {query.hasNextPage ? (
+      {moreHref && hasMore ? (
+        <button
+          className={compact
+            ? 'admin-sb-item sidebar-child group text-[color:var(--tx3)]'
+            : 'admin-button admin-button-secondary admin-button-compact m-3'}
+          data-testid="agent-conversation-show-more"
+          onClick={() => void navigate(moreHref)}
+          type="button"
+          {...prewarmRowHandlers(prewarm, moreHref)}
+        >
+          {/* The rows' status gutter, so "Show more" lines up with their titles. */}
+          {compact ? <span aria-hidden="true" className="w-3 flex-shrink-0" /> : null}
+          <span>{t('list.showMore')}</span>
+        </button>
+      ) : null}
+      {!preview && query.hasNextPage ? (
         // The column's pager is a link, and its type is set on the wrapper:
         // the admin's unlayered `button { font: inherit }` outranks any font
         // utility written on the button itself.

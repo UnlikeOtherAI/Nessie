@@ -325,6 +325,7 @@
     "edit": "Agent bearbeiten",
     "instructions": "Anweisungen",
     "noSystemPrompt": "Für diesen Agent ist noch kein System-Prompt konfiguriert.",
+    "noCustomSystemPrompt": "Kein benutzerdefinierter System-Prompt konfiguriert.",
     "tools": "Tools",
     "toolsDescription": "Alles, worauf {{name}} während einer Ausführung zugreifen kann.",
     "open": "Agent öffnen"

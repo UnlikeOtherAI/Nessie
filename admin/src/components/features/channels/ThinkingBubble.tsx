@@ -1,4 +1,5 @@
 import type { KeyboardEvent, MouseEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { AgentIdentity } from '../../shared/agent-identity'
 import {
   toThinkingLines,
@@ -6,6 +7,7 @@ import {
 } from '../../../facades/threads/thinking'
 import { AgentAvatar } from '../../shared/AgentAvatar'
 import { RunStopButton } from '../../shared/RunStopButton'
+import { useNavigationLayout } from '../../../navigation/mobile-shell'
 
 // The ticker is lossy: only this many trailing lines stay in the DOM, and the
 // viewport clips whatever no longer fits. The full record lives in the dialog.
@@ -18,30 +20,37 @@ type ThinkingBubbleProps = {
   onOpen: (runId: string) => void
   token: string | null
   // `full` sits where the reply will land (bottom of the channel or of the
-  // reply list); `compact` is the one-line marker under a thread's root row.
+  // reply list); `compact` is the marker under a thread's root row.
   variant: 'compact' | 'full'
 }
 
-const containerClass = (variant: ThinkingBubbleProps['variant']): string =>
+const containerClass = (variant: ThinkingBubbleProps['variant'], oneLine: boolean): string =>
   [
     'my-1 flex rounded-xl border border-dashed border-[color:var(--sep)]',
     'bg-[var(--overlay-weak)] transition-colors hover:bg-[color:var(--main-hover)]',
     // Compact sits under a root row, indented to the message text; full spans
     // the feed like a message row does.
-    variant === 'compact' ? 'ml-16 mr-5 items-center' : 'mx-5 items-start',
+    variant === 'compact' ? 'ml-16 mr-5' : 'mx-5',
+    oneLine ? 'items-center' : 'items-start',
   ].join(' ')
 
 // The open affordance fills the bubble, so the padding is its own and a click
 // anywhere but Stop still opens the thought process.
-const openClass = (variant: ThinkingBubbleProps['variant']): string =>
+const openClass = (variant: ThinkingBubbleProps['variant'], oneLine: boolean): string =>
   [
     'min-w-0 flex-1 cursor-pointer rounded-xl',
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]',
-    variant === 'compact' ? 'flex items-center gap-2 px-2.5 py-1' : 'px-3 py-2',
+    oneLine ? 'flex items-center gap-2' : '',
+    variant === 'compact' ? 'px-2.5 py-1' : oneLine ? 'px-3 py-1.5' : 'px-3 py-2',
   ].join(' ')
 
 // "A reply is coming": a dashed, full-width bubble — never a message row — that
 // shows the tail of an agent's live thought process while its run is in flight.
+//
+// It is one line — name, dots, the latest thought, Stop — wherever there is
+// room: always for the compact marker, and for the full bubble on `split`.
+// Only a phone (`single`) gives the full bubble a second row, two lines of the
+// ticker under the name.
 //
 // It carries the run's Stop. The bubble exists exactly while the run streams
 // (`stream.start` to `stream.done`, which a suspension and a cancel both
@@ -57,7 +66,9 @@ export const ThinkingBubble = ({
   variant,
 }: ThinkingBubbleProps) => {
   const { t } = useTranslation('channels')
+  const layout = useNavigationLayout()
   const compact = variant === 'compact'
+  const oneLine = compact || layout === 'split'
   const lines = toThinkingLines(entry.thinking, TICKER_MAX_LINES)
   const open = (event: KeyboardEvent<HTMLDivElement> | MouseEvent<HTMLDivElement>) => {
     // The feed's rows toggle their hover actions on click; the bubble is its
@@ -70,14 +81,14 @@ export const ThinkingBubble = ({
     <div
       className={[
         'thinking-ticker min-w-0 text-xs leading-4 text-[color:var(--tx3)]',
-        compact ? 'h-4 flex-1' : 'mt-1 h-8',
+        oneLine ? 'thinking-ticker-line h-4 flex-1' : 'mt-1 h-8',
       ].join(' ')}
     >
       {lines.length === 0 ? (
         <div className="italic opacity-80">{t('thinking.loading')}</div>
       ) : (
         lines.map((line) => (
-          <div className="whitespace-pre-wrap break-words" key={line.key}>
+          <div className={oneLine ? 'truncate' : 'whitespace-pre-wrap break-words'} key={line.key}>
             {line.kind === 'tool' ? (
               <span aria-hidden="true" className="mr-1 opacity-70">
                 ⚙
@@ -91,10 +102,15 @@ export const ThinkingBubble = ({
   )
 
   return (
-    <div className={containerClass(variant)} data-testid="thinking-bubble" data-variant={variant}>
+    <div
+      className={containerClass(variant, oneLine)}
+      data-one-line={oneLine ? 'true' : undefined}
+      data-testid="thinking-bubble"
+      data-variant={variant}
+    >
       <div
         aria-label={t('thinking.viewProcess', { name: agentName })}
-        className={openClass(variant)}
+        className={openClass(variant, oneLine)}
         onClick={open}
         onKeyDown={(event) => {
           if (event.key === 'Enter' || event.key === ' ') {
@@ -105,7 +121,7 @@ export const ThinkingBubble = ({
         role="button"
         tabIndex={0}
       >
-        <div className={compact ? 'flex flex-shrink-0 items-center gap-2' : 'flex items-center gap-2'}>
+        <div className={oneLine ? 'flex flex-shrink-0 items-center gap-2' : 'flex items-center gap-2'}>
           <AgentAvatar agent={agent} size="xs" token={token} />
           <span className="text-xs font-semibold text-[var(--tx2)]">{agentName}</span>
           <span className="thinking-dots" aria-hidden="true">
@@ -116,10 +132,9 @@ export const ThinkingBubble = ({
         </div>
         {ticker}
       </div>
-      <div className={compact ? 'pr-1' : 'pr-1.5 pt-1.5'}>
+      <div className={compact ? 'pr-1' : oneLine ? 'pr-1.5' : 'pr-1.5 pt-1.5'}>
         <RunStopButton agentName={agentName} runId={entry.runId} />
       </div>
     </div>
   )
 }
-import { useTranslation } from 'react-i18next'

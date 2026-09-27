@@ -14,7 +14,12 @@ export type AgentSessionHomeProps = {
   onStart: (message?: string) => void
 }
 
-/** The agent's home when no session has been selected. */
+/**
+ * The agent's home when no session has been selected: a way to start one, and
+ * what to ask. Every conversation held in this DM is the page's own column or
+ * first tab (`AgentConversationBrowser`) — where the sidebar's "Show more"
+ * leads — so the home points at it rather than listing them a second time.
+ */
 export const AgentSessionHome = ({
   agent,
   channelId,

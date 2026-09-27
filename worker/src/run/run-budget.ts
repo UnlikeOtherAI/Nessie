@@ -115,13 +115,27 @@ export const DELEGATE_BUDGET: BudgetLimits = {
   toolTimeoutMs: 25_000,
 }
 
+// A history lookup pages back through one conversation, and every page it has
+// read rides in the next call's input, so its token envelope is wider than a
+// delegate's. It is still one bounded read: the same sub-agent allowance counts
+// it, and the calling run's own budget meters what it spends.
+export const HISTORY_LOOKUP_BUDGET: BudgetLimits = {
+  maxCostCents: 100,
+  maxIterations: 8,
+  maxTokens: 60_000,
+  maxToolCalls: 12,
+  maxWallclockMs: 120_000,
+  toolTimeoutMs: 25_000,
+}
+
 export const resolveMaxDelegatesPerRun = (env: Env = process.env): number =>
   nonNegativeInt(env['NESSIE_MAX_DELEGATES_PER_RUN'], DEFAULT_MAX_DELEGATES_PER_RUN)
 
 export type DelegateGate = {
   /** False once the run has spent its sub-agent allowance or is winding down. */
   tryAcquire: () => boolean
-  overLimitMessage: () => string
+  /** Named for the sub-agent tool that was refused; `delegate` by default. */
+  overLimitMessage: (toolName?: string) => string
   /** Wind-down: no NEW fan-out once the model has been told to finish. */
   closeForWindDown: () => void
 }
@@ -137,11 +151,11 @@ export const createDelegateGate = (
     closeForWindDown: () => {
       windingDown = true
     },
-    overLimitMessage: () =>
+    overLimitMessage: (toolName = 'delegate') =>
       windingDown
-        ? 'delegate failed: this run is winding down — no new sub-agents. '
+        ? `${toolName} failed: this run is winding down — no new sub-agents. `
           + 'Deliver your answer with what you already have.'
-        : `delegate failed: this run has already used its ${max} sub-agents. `
+        : `${toolName} failed: this run has already used its ${max} sub-agents. `
           + 'Finish the work yourself with the tools you have.',
     tryAcquire: () => {
       if (windingDown || used >= max) return false

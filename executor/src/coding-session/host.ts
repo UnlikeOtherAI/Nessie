@@ -1,12 +1,17 @@
 import { randomUUID } from 'node:crypto'
-import { unlink } from 'node:fs/promises'
+import { stat, unlink } from 'node:fs/promises'
 
 import { buildAgentEnvironment } from './agent-env.js'
 import { createHostProcessControl } from './agent-guard.js'
 import { AgentStartError, type AgentDriver } from './agent-process.js'
 import { createClaudeDriver } from './claude-driver.js'
 import { codexAccountRedactions, createCodexDriver } from './codex-driver.js'
-import { codingSessionsDigestMatches, loadCodingSessionsConfig, type LoadedCodingSessionsConfig } from './config.js'
+import {
+  codingSessionsDigestMatches,
+  loadCodingSessionsConfig,
+  type CodingAgentConfig,
+  type LoadedCodingSessionsConfig,
+} from './config.js'
 import { ensureCodingSessionHost, executorRuntimeDigest, resolveExecutorEntry } from './host-spawn.js'
 import { stopOwnUserUnit } from './host-unit.js'
 import type { CodingProcessControl } from './process-control.js'
@@ -76,6 +81,16 @@ type HostContext = {
 }
 
 class HostSuperseded extends Error {}
+
+/** A terminal runs the command its start recorded, which the command rules permitted, in its own folder. */
+const terminalAgentOf = (meta: CodingSessionMeta): CodingAgentConfig | undefined => (
+  meta.command?.length ? { command: meta.command, args: [], allowedTools: [], disallowedTools: [] } : undefined
+)
+
+const terminalFolderOf = async (meta: CodingSessionMeta): Promise<string> => {
+  if (meta.cwd && await stat(meta.cwd).then((info) => info.isDirectory(), () => false)) return meta.cwd
+  throw new AgentStartError('cwd_unavailable')
+}
 
 const delay = (ms: number): Promise<void> => new Promise((settle) => { setTimeout(settle, ms) })
 
@@ -156,10 +171,13 @@ const serveSession = async (context: HostContext, lock: HeldHostLock): Promise<S
   const prepare = async (): Promise<AgentDriver> => {
     if (driver) return driver
     if (!await lock.stillOurs()) throw new AgentStartError('host_superseded')
-    const configured = loaded.config.agents[meta.agent]
-    if (!configured) throw new AgentStartError('agent_unavailable')
-    const folder = await resolveCodingFolder(findCodingRoot(context.roots, meta.rootName), meta.path)
-      .catch(() => { throw new AgentStartError('root_unavailable') })
+    const terminal = meta.agent === 'terminal'
+    // An older build's configured terminal program is never run: a terminal runs what its start recorded.
+    const configured = terminal ? terminalAgentOf(meta) : loaded.config.agents[meta.agent]
+    if (!configured) throw new AgentStartError(terminal ? 'terminal_command_missing' : 'agent_unavailable')
+    const folder = terminal ? await terminalFolderOf(meta)
+      : await resolveCodingFolder(findCodingRoot(context.roots, meta.rootName), meta.path)
+        .catch(() => { throw new AgentStartError('root_unavailable') })
     const env = await buildAgentEnvironment({ config: loaded.config.agentEnv })
     // What the host hands the agent as a credential never comes back out in its events.
     context.projector.redactSecrets([
@@ -172,7 +190,7 @@ const serveSession = async (context: HostContext, lock: HeldHostLock): Promise<S
     const program = await resolveProgramPath(configured.command[0]!, env)
     if (program === undefined) throw new AgentStartError('agent_missing')
     const agent = { ...configured, command: [program, ...configured.command.slice(1)] }
-    const check = meta.agent === 'terminal' ? { ok: true as const } : await runCodingSelfCheck({
+    const check = terminal ? { ok: true as const } : await runCodingSelfCheck({
       agent: meta.agent, config: agent, cwd: folder, env, helpCacheFile: codingAgentHelpCache(loaded.stateDir),
       ...(loaded.config.maxBudgetUsd === undefined ? {} : { maxBudgetUsd: loaded.config.maxBudgetUsd }),
     })
@@ -183,13 +201,16 @@ const serveSession = async (context: HostContext, lock: HeldHostLock): Promise<S
     }
     if (check.unverified) log(`the agent's --help lists no choices this host can read for ${check.unverified.join(', ')}; not checked`)
     if (check.agentVersion) update({ agentVersion: context.projector.line(check.agentVersion, 80) })
-    if (state.baseCommit === undefined && state.worktreesAtStart === undefined) update(await gitStartSnapshot(folder))
+    // A review baseline is for the coding agents; a terminal has no review.
+    if (!terminal && state.baseCommit === undefined && state.worktreesAtStart === undefined) {
+      update(await gitStartSnapshot(folder))
+    }
     const driverContext = {
       agent, control, env, folder, paths, projector: context.projector, log, emit, update, state: () => state,
       stillOwner: lock.stillOurs,
       ...(loaded.config.maxBudgetUsd === undefined ? {} : { maxBudgetUsd: loaded.config.maxBudgetUsd }),
     }
-    driver = meta.agent === 'terminal' ? createTerminalDriver(driverContext)
+    driver = terminal ? createTerminalDriver(driverContext)
       : meta.agent === 'claude' ? createClaudeDriver(driverContext) : createCodexDriver(driverContext)
     return driver
   }
@@ -232,7 +253,8 @@ const serveSession = async (context: HostContext, lock: HeldHostLock): Promise<S
       else update({ status: 'closed', reason: request.reason, turnStartedAt: undefined })
     } else if (request.kind === 'interrupt') {
       await driver?.interrupt()
-      if (driver?.busy()) pendingInterrupt ??= { at: Date.now(), turn: state.turn }
+      // Ctrl-C is a key the terminal's program handles as it likes: a shell stays open, so it never ends one.
+      if (driver?.busy() && meta.agent !== 'terminal') pendingInterrupt ??= { at: Date.now(), turn: state.turn }
     } else if (state.status === 'closed' || state.status === 'failed') {
       emit({ kind: 'system', subtype: 'ignored', reason: state.status })
     } else if (request.kind === 'start' && state.turn > 0) {
@@ -258,7 +280,8 @@ const serveSession = async (context: HostContext, lock: HeldHostLock): Promise<S
   // still not ended a grace later (30 s, or the turn limit when that is
   // shorter) ends the agent process instead — an agent that ignores it, or a
   // message the CLI dropped, never keeps a session working — and the session
-  // stays resumable.
+  // stays resumable. A terminal has no turns: it starts none, so neither
+  // limit applies, and it ends when its program exits or the session closes.
   const enforceLimits = async (): Promise<void> => {
     const now = Date.now()
     const limitMs = loaded.config.maxTurnMinutes * 60_000

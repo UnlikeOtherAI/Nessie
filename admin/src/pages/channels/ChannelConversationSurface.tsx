@@ -1,7 +1,6 @@
 import type { Dispatch, SetStateAction } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ExternalAgentIdentity } from '../../facades/integrations/hooks'
-import { usePersonalAssistant } from '../../facades/personal-assistant/hooks'
 import type {
   AgentRecord,
   CallRecord,
@@ -146,8 +145,6 @@ interface ChannelConversationSurfaceProps {
   onSelectMessageUser: Dispatch<SetStateAction<MessageUserIdentity | null>>
   onToggleSearch: () => void
   pendingMessages: PendingStreamMessage[]
-  personalAssistantChannel: ChannelRecord | null
-  personalAssistantState: ReturnType<typeof usePersonalAssistant>['data']
   renderContent: ReturnType<typeof useChannelMentions>['renderContent']
   replyThread: ReturnType<typeof useReplyThread>
   search: ReturnType<typeof useChannelMessageSearch>
@@ -215,8 +212,6 @@ export const ChannelConversationSurface = ({
   onSelectMessageUser,
   onToggleSearch,
   pendingMessages,
-  personalAssistantChannel,
-  personalAssistantState,
   renderContent,
   replyThread,
   search,
@@ -401,8 +396,6 @@ export const ChannelConversationSurface = ({
             conversationAgent={conversationAgent}
             isConversationSurface={isConversationSurface}
             isPersonalAssistantConversation={isPersonalAssistantConversation}
-            personalAssistantChannel={personalAssistantChannel}
-            personalAssistantState={personalAssistantState}
             personalAssistantPresences={personalAssistantPresences}
             currentUserId={me.user.id}
             visibleActiveTab={visibleActiveTab}

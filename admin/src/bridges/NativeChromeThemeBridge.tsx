@@ -5,8 +5,11 @@ import {
   isTransparentColour,
   NATIVE_CHROME_PALETTE_CLASS,
   NATIVE_CHROME_PALETTE_SELECTOR,
+  NATIVE_LIST_SURFACE_EVENT,
+  NATIVE_LIST_SURFACE_SELECTOR,
   readNativeBackdrop,
   readNativeChromeTheme,
+  readNativeListPalette,
   type NativeChromeThemeMessage,
 } from '../lib/native-chrome-theme'
 import { isDesktopApp } from '../lib/desktop'
@@ -85,7 +88,15 @@ export const NativeChromeThemeBridge = () => {
         : null
       const shellBackground = shell ? getComputedStyle(shell).backgroundColor : ''
       const focusSurface = shell && !isTransparentColour(shellBackground) ? shellBackground : null
-      postPalette(bridge, chrome, readNativeBackdrop({ focusSurface, ipad, iosPhone, palette }))
+      // Only the React Native shell floats a creation sheet over the list; a
+      // palette posted while no list is mounted leaves the last one in place.
+      const list = document.querySelector(NATIVE_LIST_SURFACE_SELECTOR)
+      const listPalette = list ? readNativeListPalette(getComputedStyle(list)) : null
+      postPalette(
+        bridge,
+        listPalette ? { ...chrome, ...listPalette } : chrome,
+        readNativeBackdrop({ focusSurface, ipad, iosPhone, palette }),
+      )
     }
 
     // Leaving the shell (sign-out) hands the shell back the document's own
@@ -124,6 +135,7 @@ export const NativeChromeThemeBridge = () => {
     const frame = document.querySelector(NATIVE_CHROME_PALETTE_SELECTOR)?.parentElement
     if (frame) frameObserver.observe(frame, { attributes: true, attributeFilter: ['class'] })
     window.addEventListener('load', schedule)
+    window.addEventListener(NATIVE_LIST_SURFACE_EVENT, schedule)
     schedule()
 
     return () => {
@@ -131,6 +143,7 @@ export const NativeChromeThemeBridge = () => {
       headObserver.disconnect()
       frameObserver.disconnect()
       window.removeEventListener('load', schedule)
+      window.removeEventListener(NATIVE_LIST_SURFACE_EVENT, schedule)
       window.clearTimeout(repost)
       delete target.__nessieChromeThemePublisher
       window.setTimeout(handBack, 0)

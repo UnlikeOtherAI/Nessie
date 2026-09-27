@@ -23,9 +23,11 @@ import {
   getDefaultCreateState,
   getEditState,
   getFormTriggerTypeLabel,
+  pinTriggerTarget,
   triggerTargetChannels,
   type DefaultTarget,
   type TriggerFormState,
+  type TriggerTargetPin,
 } from './trigger-config'
 import { DocumentTriggerFields } from './DocumentTriggerFields'
 import { groupDocumentRefusals } from './document-trigger-form'
@@ -54,6 +56,13 @@ type TriggerEditorDialogProps = {
    * the column or document it was opened for.
    */
   draftId?: string
+  /**
+   * Opened from the very agent or workflow the trigger wakes — an agent's own
+   * Triggers panel, a workflow's page — so a create keeps `defaultTarget`'s:
+   * no chooser for it, a draft cannot point it elsewhere, and the description
+   * names it instead. An edit does not restate it either.
+   */
+  lockTarget?: boolean
   onClose: () => void
   /** An edit's answer also says what it did to a ticket trigger's machine access. */
   onSaved: (trigger: SavedAgentTrigger) => void
@@ -68,6 +77,7 @@ export const TriggerEditorDialog = ({
   channels,
   defaultTarget,
   draftId,
+  lockTarget = false,
   onClose,
   onSaved,
   open,
@@ -102,10 +112,22 @@ export const TriggerEditorDialog = ({
     open ? draftKey('trigger', trigger?.id ?? draftId ?? 'new') : null,
     { initial: baseline },
   )
-  const form = triggerDraft.draft
   const setForm = triggerDraft.setDraft
 
   const mode = trigger ? 'edit' : 'create'
+
+  // Who a create wakes when the person has nothing to choose: the doorway's
+  // own agent or workflow, or the only kind of target on offer. Applied over
+  // the draft on every render rather than written into it.
+  const targetPin = useMemo<TriggerTargetPin | undefined>(() => {
+    if (trigger) return undefined
+    if (lockTarget && defaultTarget) return defaultTarget
+    if (workflowInstallations.length === 0) return { targetKind: 'agent' }
+    if (agents.length === 0) return { targetKind: 'workflow' }
+    return undefined
+  }, [agents.length, defaultTarget, lockTarget, trigger, workflowInstallations.length])
+  const form = useMemo(() => pinTriggerTarget(triggerDraft.draft, targetPin), [targetPin, triggerDraft.draft])
+  const targetLocked = lockTarget && defaultTarget !== undefined
 
   const templatesById = useMemo(
     () => new Map(workflowTemplates.map((template) => [template.id, template])),
@@ -159,7 +181,8 @@ export const TriggerEditorDialog = ({
       return
     }
 
-    if (!selectedAgent && agents.length > 0) {
+    // A locked agent is never swapped for another, even one the list lacks.
+    if (!selectedAgent && agents.length > 0 && !targetPin?.agentId) {
       const fallbackAgent =
         agents.find((candidate) => candidate.channelIds.length > 0) ?? agents[0]
       setForm((current) => ({
@@ -189,13 +212,15 @@ export const TriggerEditorDialog = ({
     form.targetKind,
     selectedAgent,
     setForm,
+    targetPin?.agentId,
   ])
 
   useEffect(() => {
     if (
       form.targetKind !== 'workflow' ||
       selectedWorkflowInstallation ||
-      workflowInstallations.length === 0
+      workflowInstallations.length === 0 ||
+      targetPin?.workflowInstallationId
     ) {
       return
     }
@@ -204,7 +229,7 @@ export const TriggerEditorDialog = ({
       ...current,
       workflowInstallationId: workflowInstallations[0]?.id ?? '',
     }))
-  }, [form.targetKind, selectedWorkflowInstallation, setForm, workflowInstallations])
+  }, [form.targetKind, selectedWorkflowInstallation, setForm, targetPin?.workflowInstallationId, workflowInstallations])
 
   // Dismissing is not discarding: the draft stays under this trigger's key.
   const handleClose = () => {
@@ -307,11 +332,14 @@ export const TriggerEditorDialog = ({
     type: form.triggerType,
     scheduleMode: form.scheduleMode,
   })
-  const showTargetChooser = mode === 'create'
   // A doorway that opened the editor on one type (a board column's menu, the Finder's) keeps it.
   const typeLocked = mode === 'create' && defaultTarget?.targetKind === 'agent' && Boolean(defaultTarget.prefill)
-  const showAgentTarget = showTargetChooser && form.targetKind === 'agent'
-  const showWorkflowTarget = showTargetChooser && form.targetKind === 'workflow'
+  // Said once, in the description, where no field names it.
+  const lockedTargetName = !targetLocked
+    ? undefined
+    : form.targetKind === 'agent'
+      ? selectedAgent?.name
+      : templatesById.get(selectedWorkflowInstallation?.workflowTemplateId ?? '')?.name
   const webhookBaseUrl = getBaseUrl() || window.location.origin.replace(/\/$/, '')
   const webhookUrl = `${webhookBaseUrl}/api/triggers/webhook`
 
@@ -324,7 +352,9 @@ export const TriggerEditorDialog = ({
       description={
         mode === 'edit'
           ? t('editor.editDescription', { type: currentTriggerLabel })
-          : t('editor.createDescription')
+          : lockedTargetName
+            ? t('editor.createDescriptionFor', { name: lockedTargetName })
+            : t('editor.createDescription')
       }
       dismissDisabled={isSubmitting}
       initialFocusRef={nameInputRef}
@@ -352,10 +382,9 @@ export const TriggerEditorDialog = ({
             selectedAgent={selectedAgent}
             selectedWorkflowInstallation={selectedWorkflowInstallation}
             setForm={setForm}
-            showAgentTarget={showAgentTarget}
-            showTargetChooser={showTargetChooser}
+            showTargetKind={mode === 'create' && !targetPin}
+            targetLocked={targetLocked}
             typeLocked={typeLocked}
-            showWorkflowTarget={showWorkflowTarget}
             templatesById={templatesById}
             trigger={trigger}
             workflowInstallations={workflowInstallations}

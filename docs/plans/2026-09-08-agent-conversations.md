@@ -899,10 +899,14 @@ source privacy, failure behavior and verification.
 
 ## The agent DM's own column (2026-09-27)
 
-An agent DM lists every conversation with its agent beside the one on screen,
-so a long history can be searched and paged without leaving the DM. It is one
-component, `AgentConversationBrowser`
-(`admin/src/components/features/agents/conversations/`), in two places:
+An agent DM lists every conversation held in it beside the one on screen, so a
+long history can be searched and paged without leaving the DM. Like the
+sidebar's children it is the DM's own room (`channelId`), never the rooms the
+agent merely works in ([reply-threads.md](../standards/reply-threads.md)), and
+it is where the sidebar's **Show more** leads; the session home points at it
+rather than listing the same rows again. It is one component,
+`AgentConversationBrowser` (`admin/src/components/features/agents/conversations/`),
+in two places:
 
 - **A column on the left**, on every route of the DM (its home and each
   conversation), when the width the column and the conversation share leaves
@@ -924,10 +928,12 @@ component, `AgentConversationBrowser`
 Both carry "New conversation" (`AgentConversationStartButton` — the rail
 column's button, blink and notice, not a copy), a search box, and the rows of
 `AgentConversationList` in its `column` presentation: the panel's rows under
-their own test ids, paged 30 at a time by a **Show more** link. The column's
-list reads `agentKeys.conversationView(agentId, search, pageSize)`, a child
-of the shared list's key: every invalidation of the list reaches it, and
-paging it never lengthens the sidebar tree reading the shared entry.
+their own test ids, paged 30 at a time by a **Show more** link. The list reads
+`agentKeys.roomConversations(agentId, channelId, 30, search)`, a child of the
+agent's list key: every invalidation of the list reaches it, and its page size
+is its own, so paging it never lengthens the sidebar tree's five. While a
+search is answered the same room's rows stay up; another room's never do. The
+read cache keeps an unsearched room list on disk and never a searched one.
 
 **Search is the server's.** `?q=` narrows the candidate threads before they
 are ordered and paged (`buildConversationSearchWhere`,
