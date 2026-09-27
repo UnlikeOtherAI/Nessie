@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 
-import { checkNativeCatalogs, checkTranslations, LOCALES } from './lint-translations.mjs';
+import { checkNativeCatalogs, checkTranslations, checkWindowsInstallerLocales, LOCALES } from './lint-translations.mjs';
 
 async function fixture(t, { catalogs = {}, source = "const { t } = useTranslation('accountMenu'); t('greeting', { name });" } = {}) {
   const root = await mkdtemp(join(tmpdir(), 'nessie-i18n-'));
@@ -127,4 +127,44 @@ test('checks native wrapper catalog keys, values, and named placeholders', async
   assert.ok(errors.some((error) => error.includes('fr/native.json: prompt interpolation tokens differ')));
   assert.ok(errors.some((error) => error.includes('fr/native.json: action has an empty translation')));
   assert.ok(errors.some((error) => error.includes('it/native.json: missing key action')));
+});
+
+test('checks Windows installer locale files and required Czech NSIS strings', async (t) => {
+  const root = await mkdtemp(join(tmpdir(), 'nessie-installer-i18n-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const wix = join(root, 'wix');
+  const nsis = join(root, 'nsis');
+  await mkdir(wix, { recursive: true });
+  await mkdir(nsis, { recursive: true });
+  const cultures = ['en-US', 'cs-CZ', 'de-DE', 'fr-FR', 'it-IT', 'es-ES'];
+  const valuesByCulture = {
+    'en-US': ['Launch Nessie now', 'A newer version of Nessie is already installed.', 'Add Nessie to PATH', 'Install Nessie now.'],
+    'cs-CZ': ['Lancer Nessie immédiatement', 'Une version plus récente de Nessie est déjà installée.', 'Ajouter Nessie au chemin du système', 'Installer Nessie immédiatement.'],
+    'de-DE': ['Lancer Nessie immédiatement', 'Une version plus récente de Nessie est déjà installée.', 'Ajouter Nessie au chemin du système', 'Installer Nessie immédiatement.'],
+    'fr-FR': ['Lancer Nessie immédiatement', 'Une version plus récente de Nessie est déjà installée.', 'Ajouter Nessie au chemin du système', 'Installer Nessie immédiatement.'],
+    'it-IT': ['Lancer Nessie immédiatement', 'Une version plus récente de Nessie est déjà installée.', 'Ajouter Nessie au chemin du système', 'Installer Nessie immédiatement.'],
+    'es-ES': ['Lancer Nessie immédiatement', 'Une version plus récente de Nessie est déjà installée.', 'Ajouter Nessie au chemin du système', 'Installer Nessie immédiatement.'],
+  };
+  for (const culture of cultures) {
+    await writeFile(join(wix, `${culture}.wxl`), `<WixLocalization Culture="${culture}">${
+      ['LaunchApp', 'DowngradeErrorMessage', 'PathEnvVarFeature', 'InstallAppFeature']
+        .map((id, index) => `<String Id="${id}">${valuesByCulture[culture][index]}</String>`).join('')
+    }</WixLocalization>`);
+  }
+  const ids = [
+    'addOrReinstall', 'alreadyInstalled', 'alreadyInstalledLong', 'appRunning', 'appRunningOkKill',
+    'chooseMaintenanceOption', 'choowHowToInstall', 'createDesktop', 'dontUninstall',
+    'dontUninstallDowngrade', 'failedToKillApp', 'installingWebview2', 'newerVersionInstalled',
+    'older', 'olderOrUnknownVersionInstalled', 'silentDowngrades', 'unableToUninstall', 'uninstallApp',
+    'uninstallBeforeInstalling', 'unknown', 'webview2AbortError', 'webview2DownloadError',
+    'webview2DownloadSuccess', 'webview2Downloading', 'webview2InstallError', 'webview2InstallSuccess',
+    'deleteAppData',
+  ];
+  await writeFile(join(nsis, 'Czech.nsh'), ids.map((id) => `LangString ${id} ${'${LANG_CZECH}'} "Přeložený text"`).join('\n'));
+  assert.deepEqual(await checkWindowsInstallerLocales(wix, nsis), []);
+  await writeFile(join(wix, 'fr-FR.wxl'), '<WixLocalization Culture="fr-FR"><String Id="LaunchApp"> </String></WixLocalization>');
+  await writeFile(join(nsis, 'Czech.nsh'), '');
+  const errors = await checkWindowsInstallerLocales(wix, nsis);
+  assert.ok(errors.some((error) => error.includes('fr-FR.wxl: missing or empty String LaunchApp')));
+  assert.ok(errors.some((error) => error.includes('Czech.nsh: missing or empty LangString addOrReinstall')));
 });
