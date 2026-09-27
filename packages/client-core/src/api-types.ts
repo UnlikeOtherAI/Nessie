@@ -322,10 +322,9 @@ export type ToolDescriptor = {
   // person-started run in a project channel where that agent is bound.
   projectDelegatedOnly?: boolean
   personalAssistantOnly?: boolean
-  // The two declarations that keep a builtin out of the Personal Assistant's
-  // otherwise complete toolset (`isPersonalAssistantToolEligible`).
-  identityDelegatedOnly?: boolean
-  sharedAgentOnly?: boolean
+  // A builtin the Personal Assistant holds whatever its policy says
+  // (`PERSONAL_ASSISTANT_BUILTIN_TOOL_IDS`): the PA's tool list is these rows.
+  heldByPersonalAssistant?: boolean
   safe: boolean
 }
 

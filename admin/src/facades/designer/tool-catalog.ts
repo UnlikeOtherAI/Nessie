@@ -2,7 +2,6 @@ import { useMemo } from 'react'
 import {
   TOOL_CATEGORIES,
   findToolCategory,
-  isPersonalAssistantToolEligible,
   isSharedAgentToolEligible,
 } from '@nessie/schemas'
 import type { ToolDescriptor } from '../../lib/api-client'
@@ -218,8 +217,9 @@ export const useDesignerToolCatalog = (
 
 /**
  * The Personal Assistant's list: every builtin it holds, read from the live
- * catalogue with the worker gate's own rule (`isPersonalAssistantToolEligible`),
- * so a builtin added later appears here, on, with no change to this file.
+ * catalogue, where the API marks each row the worker's gate lets it through
+ * (`heldByPersonalAssistant`, from `PERSONAL_ASSISTANT_BUILTIN_TOOL_IDS`) — so
+ * a builtin added later appears here, on, with no change to this file.
  *
  * Every row is on because the assistant's policy decides nothing for a
  * builtin. The one group that can read off is to-dos: the worker withholds
@@ -230,11 +230,11 @@ export const useDesignerToolCatalog = (
 export const personalAssistantToolOptions = (
   tools: readonly Pick<
     ToolDescriptor,
-    'builtin' | 'category' | 'description' | 'enabled' | 'id' | 'identityDelegatedOnly' | 'label' | 'sharedAgentOnly'
+    'category' | 'description' | 'enabled' | 'heldByPersonalAssistant' | 'id' | 'label'
   >[],
   todosEnabled: boolean,
 ): DesignerToolOption[] => tools
-  .filter((tool) => tool.builtin !== false && tool.enabled !== false && isPersonalAssistantToolEligible(tool))
+  .filter((tool) => tool.heldByPersonalAssistant === true && tool.enabled !== false)
   .map((tool) => ({
     key: tool.id,
     label: tool.label,

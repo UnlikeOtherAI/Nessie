@@ -118,7 +118,9 @@ const loadGrant = async (prisma: GrantDatabase, where: Record<string, unknown>):
   prisma.browserPersonalAccessGrant.findFirst({
     where,
     select: {
-      agent: { select: { agentKind: true, ownerUserId: true, systemManaged: true, toolPolicy: true, visibility: true } },
+      agent: {
+        select: { agentKind: true, ownerUserId: true, systemManaged: true, toolPolicy: true, visibility: true },
+      },
       agentId: true,
       expiresAt: true,
       id: true,

@@ -7,7 +7,6 @@ import {
   MAILBOX_READ_TOOL_ID,
   MAILBOX_SEARCH_TOOL_ID,
   agentHoldsExplicitBuiltin,
-  isExplicitToolGranted,
 } from '@nessie/runtime'
 import {
   ExecutorAgentAccessListQuerySchema,
@@ -38,6 +37,7 @@ import type { AccountViewer } from './account-sources.js'
  */
 
 type AgentRow = {
+  agentKind: 'personal_assistant' | 'shared'
   id: string
   modelSubscriptionId: string | null
   name: string
@@ -55,6 +55,7 @@ const listVisibleAgents = async (
   prisma.agent.findMany({
     orderBy: { name: 'asc' },
     select: {
+      agentKind: true,
       id: true,
       modelSubscriptionId: true,
       name: true,
@@ -88,7 +89,7 @@ const grant = (
 })
 
 /** The agent whose own tool switch a row reads; the Personal Assistant holds every switch. */
-type ToolHolder = { agentKind?: string | null; toolPolicy: unknown }
+type ToolHolder = { agentKind: string | null; toolPolicy: unknown }
 
 /** The agent's own switch for connected mailboxes: may it search or read one at all. */
 export const mailboxToolsState = (agent: ToolHolder): 'on' | 'off' =>
@@ -301,7 +302,7 @@ export const readAccountAgentGrants = async (
     return {
       agents: agents.map((agent) => grant(
         agent,
-        isExplicitToolGranted(agent.toolPolicy, BROWSER_OPEN_TOOL_ID),
+        agentHoldsExplicitBuiltin(agent, BROWSER_OPEN_TOOL_ID),
         null,
       )),
       canManage: false,

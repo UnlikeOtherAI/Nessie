@@ -10,7 +10,7 @@ import {
 import { resolveActingMember } from './access.js'
 import { actingFaceOf, resolveOperatorProjectCall } from './project-operator.js'
 import { formatBoardStructureLines } from './tool-output.js'
-import { assertProjectWriteDestination, ticketProjectIdFor } from './ticket-context.js'
+import { assertProjectWriteDestination, projectFor, ticketProjectIdFor } from './ticket-context.js'
 import { requireConsumedSources } from './tool-message-basis.js'
 
 const MAX_PEER_DELEGATION_DEPTH = 4
@@ -113,8 +113,10 @@ export const runAgentPeerDelegateTool = async (
 
 /**
  * The Personal Assistant works across projects, so it names one (from
- * project_list) and makes the board as the person asking, behind exactly the
- * gate of `POST /api/projects/:projectId/boards` (`requireProjectModifier`).
+ * project_list) and makes the board as the person asking, through the gate
+ * every ticket tool's PA arm uses (`projectFor`) — which is
+ * `POST /api/projects/:projectId/boards`'s `requireProjectModifier`, since the
+ * people who may change a project are the people who may read it.
  */
 const personalAssistantBoardProject = async (
   context: BuiltinToolRuntimeContext,
@@ -122,11 +124,7 @@ const personalAssistantBoardProject = async (
 ) => {
   const projectId = ticketProjectIdFor(context, named)
   const member = await resolveActingMember(context)
-  if (!(await canModifyProject(context.prisma, member, projectId))) {
-    throw new Error(
-      'Project not found, or the person you are acting for cannot change it. Resolve a project they are in with project_list.',
-    )
-  }
+  await projectFor(context, member, projectId)
   return { member, projectId }
 }
 

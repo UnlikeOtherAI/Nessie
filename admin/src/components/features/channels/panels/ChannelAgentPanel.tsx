@@ -82,8 +82,8 @@ export const ChannelAgentPanel = ({
         </div>
 
         {/* The Personal Assistant's banner below already carries its prompt
-            preview and enabled tools, so repeating it here would be the same
-            sentence twice on one screen. */}
+            preview, so repeating it here would be the same sentence twice on
+            one screen. */}
         {isPersonalAssistantConversation ? null : (
           <div className="mt-4 border-t border-[color:var(--sep)] pt-4">
             <SectionLabel>{t('agentsPanel.instructions')}</SectionLabel>

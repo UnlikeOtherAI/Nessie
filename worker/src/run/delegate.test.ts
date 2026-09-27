@@ -50,10 +50,12 @@ test('delegate is an ordinary builtin, not an explicit-grant tool', () => {
 })
 
 test('a toolPolicy deny removes delegate like any other builtin', () => {
-  const names = advertisedToolNames({ delegate: false }, 'personal_assistant')
+  const names = advertisedToolNames({ delegate: false }, 'shared')
   assert.ok(!names.includes('delegate'))
   // Unrelated builtins are untouched by the deny.
   assert.ok(names.includes('web_search'))
+  // The Personal Assistant holds every builtin whatever its policy says.
+  assert.ok(advertisedToolNames({ delegate: false }, 'personal_assistant').includes('delegate'))
 })
 
 const webSearchDescriptor: ToolSchemaDescriptor = {

@@ -25,11 +25,9 @@ export const ToolDescriptorSchema = z.object({
   // person-started run in a project channel where that agent is bound.
   projectDelegatedOnly: z.boolean().optional(),
   personalAssistantOnly: z.boolean().optional(),
-  // The two declarations that keep a builtin out of the Personal Assistant's
-  // otherwise complete toolset (`isPersonalAssistantToolEligible`): a
-  // built-in specialist's verb, and an ordinary agent's own collaboration verb.
-  identityDelegatedOnly: z.boolean().optional(),
-  sharedAgentOnly: z.boolean().optional(),
+  // A builtin the Personal Assistant holds whatever its policy says
+  // (`PERSONAL_ASSISTANT_BUILTIN_TOOL_IDS`): the PA's tool list is these rows.
+  heldByPersonalAssistant: z.boolean().optional(),
   // Where the tool belongs in every surface that lists tools, declared by the
   // tool itself. Optional on the wire only because an organization-local
   // registry entry (a custom or executor-projected tool) is not a
