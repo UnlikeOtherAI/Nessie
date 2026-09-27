@@ -17,10 +17,11 @@ use tauri_plugin_dialog::{DialogExt, MessageDialogButtons};
 use tauri_plugin_opener::OpenerExt;
 
 use crate::{
-    pairing_origin,
+    nessie_desktop, pairing_origin,
     pipe_client::{call, ServiceResponse},
     service_identity::{executors_url_for_api, service_root},
-    state::ServiceView,
+    state::{short_id, ExecutorStatus, ServiceView},
+    user_connections::RUNNING_ELSEWHERE,
 };
 
 /// The service's answer, with a failure turned into the view that says so
@@ -104,14 +105,69 @@ pub async fn stop<R: Runtime>(app: AppHandle<R>, executor_id: String) -> Result<
     }
 }
 
-fn executors_url_for_backend(backend: &str) -> Result<&'static str, String> {
-    let origin = pairing_origin::resolve(backend, None, cfg!(debug_assertions))?;
-    executors_url_for_api(&origin.origin)
+/// Applies one switch to every connection, attempting all of them before
+/// answering. A connection another app or CLI runs is that app's to control,
+/// so it is skipped rather than reported. `act` is the per-connection start or
+/// stop, passed in so the policy is tested without a service.
+fn apply_to_every_connection(
+    executors: &[ExecutorStatus],
+    running: bool,
+    mut act: impl FnMut(&str) -> Result<(), String>,
+) -> Result<(), String> {
+    let failures: Vec<String> = executors
+        .iter()
+        .filter(|executor| executor.daemon_status != RUNNING_ELSEWHERE)
+        .filter_map(|executor| {
+            act(&executor.executor_id)
+                .err()
+                .map(|reason| format!("Connection {}: {reason}", short_id(&executor.executor_id)))
+        })
+        .collect();
+    if failures.is_empty() {
+        return Ok(());
+    }
+    let verb = if running { "started" } else { "stopped" };
+    Err(format!("Some teams could not be {verb}. {}", failures.join(" ")))
 }
 
+/// The console's global switch. The switch itself is the person's
+/// confirmation, so unlike the menu's per-team Start and Stop there is no
+/// dialog. Nothing is remembered: the next launch starts every paired
+/// connection, as it always has.
+pub fn set_running(running: bool) -> Result<ServiceView, String> {
+    let executors = match view() {
+        ServiceView::Reachable { executors } => executors,
+        ServiceView::Unreachable { reason } => return Err(reason),
+    };
+    let command = if running { "start" } else { "stop" };
+    apply_to_every_connection(&executors, running, |executor_id| {
+        call(&serde_json::json!({ "command": command, "executorId": executor_id })).map(|_| ())
+    })?;
+    Ok(view())
+}
+
+/// Production Nessie opens in Nessie Desktop when this person has it
+/// installed; everything else opens the web console. Which branch fired, and
+/// why, is logged: a person asking why the browser opened deserves an answer.
 pub fn open_nessie<R: Runtime>(app: &AppHandle<R>, backend: &str) -> Result<(), String> {
+    let origin = pairing_origin::resolve(backend, None, cfg!(debug_assertions))?.origin;
+    if origin == pairing_origin::NESSIE_PRESET_ORIGIN {
+        match nessie_desktop::installed().and_then(|executable| {
+            nessie_desktop::launch(&executable).map(|()| executable)
+        }) {
+            Ok(executable) => {
+                eprintln!("Open Nessie: launched Nessie Desktop at {}.", executable.display());
+                return Ok(());
+            }
+            // The web console is the same destination, so a person who asked
+            // to open Nessie still gets there when Desktop cannot be used.
+            Err(reason) => eprintln!("Open Nessie: opening the web console. {reason}"),
+        }
+    } else {
+        eprintln!("Open Nessie: opening the web console for {origin}; Nessie Desktop serves production only.");
+    }
     app.opener()
-        .open_url(executors_url_for_backend(backend)?, None::<&str>)
+        .open_url(executors_url_for_api(&origin)?, None::<&str>)
         .map_err(|_| "Nessie Executor could not open your browser.".to_owned())
 }
 
@@ -168,19 +224,87 @@ pub async fn executor_stop(app: AppHandle, executor_id: String) -> Result<Servic
 }
 
 #[tauri::command]
+pub async fn executor_set_running(running: bool) -> Result<ServiceView, String> {
+    tauri::async_runtime::spawn_blocking(move || set_running(running))
+        .await
+        .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
 pub fn executor_open_nessie(app: AppHandle, api_base_url: String) -> Result<(), String> {
     open_nessie(&app, &api_base_url)
 }
 
 #[cfg(test)]
 mod open_nessie_tests {
-    use super::executors_url_for_backend;
+    use crate::{pairing_origin, service_identity::executors_url_for_api};
 
+    /// The console may send the preset id or the origin; both resolve to the
+    /// production origin, which is the one Nessie Desktop is chosen for.
     #[test]
     fn the_status_window_nessie_preset_resolves_before_opening() {
+        for backend in ["nessie", "https://api.nessie.works"] {
+            let origin = pairing_origin::resolve(backend, None, false).expect("production resolves").origin;
+            assert_eq!(origin, pairing_origin::NESSIE_PRESET_ORIGIN);
+            assert_eq!(executors_url_for_api(&origin), Ok("https://app.nessie.works/admin/computers"));
+        }
+        let deeptest = pairing_origin::resolve("deeptest", None, false).expect("DeepTest resolves").origin;
+        assert_ne!(deeptest, pairing_origin::NESSIE_PRESET_ORIGIN);
+    }
+}
+
+#[cfg(test)]
+mod set_running_tests {
+    use super::apply_to_every_connection;
+    use crate::state::ExecutorStatus;
+
+    fn connection(id: &str, daemon_status: &str) -> ExecutorStatus {
+        ExecutorStatus {
+            daemon_status: daemon_status.to_owned(),
+            executor_id: id.to_owned(),
+            workspace_configured: true,
+        }
+    }
+
+    #[test]
+    fn every_connection_this_app_controls_is_switched_and_one_run_elsewhere_is_left_alone() {
+        let executors = [
+            connection("aaaaaaaa-0000-4000-8000-000000000001", "stopped"),
+            connection("bbbbbbbb-0000-4000-8000-000000000002", "running elsewhere"),
+            connection("cccccccc-0000-4000-8000-000000000003", "running"),
+        ];
+        let mut switched = Vec::new();
         assert_eq!(
-            executors_url_for_backend("nessie"),
-            Ok("https://app.nessie.works/admin/computers"),
+            apply_to_every_connection(&executors, true, |id| {
+                switched.push(id.to_owned());
+                Ok(())
+            }),
+            Ok(()),
+        );
+        assert_eq!(
+            switched,
+            ["aaaaaaaa-0000-4000-8000-000000000001", "cccccccc-0000-4000-8000-000000000003"],
+        );
+    }
+
+    #[test]
+    fn a_failure_does_not_stop_the_rest_and_every_failure_is_named() {
+        let executors = [
+            connection("aaaaaaaa-0000-4000-8000-000000000001", "running"),
+            connection("bbbbbbbb-0000-4000-8000-000000000002", "running"),
+            connection("cccccccc-0000-4000-8000-000000000003", "running"),
+        ];
+        let mut attempted = 0;
+        let outcome = apply_to_every_connection(&executors, false, |id| {
+            attempted += 1;
+            if id.starts_with('b') { Ok(()) } else { Err("The executor is still stopping.".to_owned()) }
+        });
+        assert_eq!(attempted, 3);
+        assert_eq!(
+            outcome,
+            Err("Some teams could not be stopped. Connection aaaaaaaa: The executor is still stopping. \
+                 Connection cccccccc: The executor is still stopping."
+                .to_owned()),
         );
     }
 }

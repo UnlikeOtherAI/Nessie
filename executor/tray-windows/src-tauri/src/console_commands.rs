@@ -1,6 +1,6 @@
 //! Commands reachable only from the bundled, local executor console.
 use tauri::AppHandle;
-use crate::pipe_client::{call, ServiceResponse};
+use crate::{pipe_client::{call, ServiceResponse}, state::ServiceView};
 
 fn describe(executor_id: &str) -> Result<serde_json::Value, String> {
     match call(&serde_json::json!({ "command": "describe", "executorId": executor_id }))? {
@@ -42,6 +42,27 @@ pub async fn executor_configure(
     }).await.map_err(|error| error.to_string())?
 }
 
+/// Removes one team's connection from this computer after the console's own
+/// confirmation. Only a connection this computer lists can be removed; the
+/// route (this app's session or the service) follows who owns it, and the
+/// answer says whether Nessie heard the sign-off.
+fn remove(executor_id: &str) -> Result<serde_json::Value, String> {
+    let listed = match crate::commands::view() {
+        ServiceView::Reachable { executors } => executors.iter().any(|executor| executor.executor_id == executor_id),
+        ServiceView::Unreachable { reason } => return Err(reason),
+    };
+    if !listed { return Err("This team is not paired on this computer.".into()); }
+    match call(&serde_json::json!({ "command": "remove", "executorId": executor_id }))? {
+        ServiceResponse::Removed { signed_off } => Ok(serde_json::json!({ "signedOff": signed_off })),
+        _ => Err("The executor answered the removal in a shape this app does not understand.".into()),
+    }
+}
+
+#[tauri::command]
+pub async fn executor_remove(executor_id: String) -> Result<serde_json::Value, String> {
+    tauri::async_runtime::spawn_blocking(move || remove(&executor_id)).await.map_err(|error| error.to_string())?
+}
+
 #[tauri::command]
 pub fn executor_autostart() -> Result<serde_json::Value, String> {
     Ok(serde_json::json!({ "enabled": autostart::enabled()?,
@@ -73,35 +94,23 @@ pub fn executor_copy_code(code: String) -> Result<(), String> {
 
 #[cfg(windows)]
 mod autostart {
-    use windows_sys::Win32::System::Registry::{HKEY_CURRENT_USER, RegDeleteKeyValueW, RegGetValueW, RegSetKeyValueW, REG_SZ, RRF_RT_REG_SZ};
+    use windows_sys::Win32::System::Registry::HKEY_CURRENT_USER;
+    use crate::registry;
     const KEY: &str = "Software\\Microsoft\\Windows\\CurrentVersion\\Run";
     const NAME: &str = "NessieExecutorTray";
-    fn wide(value: &str) -> Vec<u16> { value.encode_utf16().chain(Some(0)).collect() }
     fn launch() -> Result<String, String> {
         Ok(format!("\"{}\"", std::env::current_exe().map_err(|e| e.to_string())?.display()))
     }
     pub fn enabled() -> Result<bool, String> {
-        let mut size = 0;
-        let status = unsafe { RegGetValueW(HKEY_CURRENT_USER, wide(KEY).as_ptr(), wide(NAME).as_ptr(),
-            RRF_RT_REG_SZ, std::ptr::null_mut(), std::ptr::null_mut(), &mut size) };
-        if status == 2 { return Ok(false); }
-        if status != 0 { return Err("Could not read the Windows login setting.".into()); }
-        let mut buffer = vec![0u16; (size as usize / 2) + 1];
-        let status = unsafe { RegGetValueW(HKEY_CURRENT_USER, wide(KEY).as_ptr(), wide(NAME).as_ptr(),
-            RRF_RT_REG_SZ, std::ptr::null_mut(), buffer.as_mut_ptr().cast(), &mut size) };
-        if status != 0 { return Err("Could not read the Windows login setting.".into()); }
-        Ok(String::from_utf16_lossy(&buffer).trim_end_matches('\0') == launch()?)
+        let value = registry::read_string(HKEY_CURRENT_USER, KEY, Some(NAME))
+            .map_err(|_| "Could not read the Windows login setting.".to_owned())?;
+        let launch = launch()?;
+        Ok(value.is_some_and(|value| value == launch))
     }
     pub fn set(enabled: bool) -> Result<(), String> {
-        let status = if enabled {
-            let value = wide(&launch()?);
-            unsafe { RegSetKeyValueW(HKEY_CURRENT_USER, wide(KEY).as_ptr(), wide(NAME).as_ptr(), REG_SZ,
-                value.as_ptr().cast(), (value.len() * 2) as u32) }
-        } else {
-            unsafe { RegDeleteKeyValueW(HKEY_CURRENT_USER, wide(KEY).as_ptr(), wide(NAME).as_ptr()) }
-        };
-        if status == 0 || (!enabled && status == 2) { Ok(()) }
-        else { Err("Could not change the Windows login setting.".into()) }
+        let outcome = if enabled { registry::write_string(HKEY_CURRENT_USER, KEY, Some(NAME), &launch()?) }
+            else { registry::delete_value(HKEY_CURRENT_USER, KEY, NAME) };
+        outcome.map_err(|_| "Could not change the Windows login setting.".to_owned())
     }
 }
 

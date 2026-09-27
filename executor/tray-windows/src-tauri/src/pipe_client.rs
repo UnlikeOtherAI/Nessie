@@ -24,16 +24,17 @@ pub const SERVICE_NOT_RUNNING: &str =
 pub const NOT_ADMITTED: &str =
     "this account may not control the executor — pair one from this tray to be admitted";
 
-/// The three useful answers the service can give, plus an error it already
-/// worded. The tray never sees a path, a key, or a challenge unless it asked
-/// for a describe, and even then the answer is the CLI's credential-free
-/// projection.
+/// The useful answers the service can give, plus an error it already worded.
+/// The tray never sees a path, a key, or a challenge unless it asked for a
+/// describe, and even then the answer is the CLI's credential-free projection.
+/// A removal answers only whether Nessie heard the connection sign off.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ServiceResponse {
     Status(Vec<ExecutorStatus>),
     Pair { executor_id: String, fingerprint: String },
     Describe(serde_json::Value),
     Pairing(serde_json::Value),
+    Removed { signed_off: bool },
 }
 
 /// Reads one complete line from a pipe response. A named-pipe server may close
@@ -205,6 +206,11 @@ fn decode(answer: &str) -> Result<ServiceResponse, String> {
                 .ok_or_else(|| "the service answered in a shape this tray does not understand".to_owned())?;
             Ok(ServiceResponse::Describe(description))
         }
+        Some("removed") => parsed
+            .get("signedOff")
+            .and_then(serde_json::Value::as_bool)
+            .map(|signed_off| ServiceResponse::Removed { signed_off })
+            .ok_or_else(|| "the service answered in a shape this tray does not understand".to_owned()),
         Some("error") => Err(parsed
             .get("reason")
             .and_then(serde_json::Value::as_str)
@@ -251,6 +257,21 @@ mod tests {
             .expect("describe answer must decode");
         let ServiceResponse::Describe(description) = response else { panic!("expected describe response") };
         assert_eq!(description["executorId"], "a-1");
+    }
+
+    #[test]
+    fn a_removed_answer_carries_only_whether_the_sign_off_reached_nessie() {
+        assert_eq!(
+            decode(r#"{"status":"removed","signedOff":true}"#),
+            Ok(ServiceResponse::Removed { signed_off: true }),
+        );
+        assert_eq!(
+            decode(r#"{"status":"removed","signedOff":false}"#),
+            Ok(ServiceResponse::Removed { signed_off: false }),
+        );
+        for answer in [r#"{"status":"removed"}"#, r#"{"status":"removed","signedOff":"true"}"#] {
+            assert!(decode(answer).is_err(), "answer {answer:?} must be a failure");
+        }
     }
 
     #[test]
