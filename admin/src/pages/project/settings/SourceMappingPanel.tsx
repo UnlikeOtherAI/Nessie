@@ -16,6 +16,7 @@ import { Select } from '../../../components/shared/FormControls'
 import { Pill } from '../../../components/primitives/Pill'
 import { Section } from '../../../components/shared/PageBody'
 import { CATEGORY_ORDER } from '../../../components/features/projects/kanban/kanban-config'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 
 type SourceMappingPanelProps = {
   canAdminister: boolean
@@ -123,7 +124,7 @@ export const SourceMappingPanel = ({
       {
         onError: (cause) => {
           restoreMappings()
-          onSaveError(cause instanceof Error ? cause.message : t('sourceSettings.mappingSaveError'))
+          onSaveError(formErrorMessage(cause, t('sourceSettings.mappingSaveError')))
         },
         onSuccess: onSaved,
       },
@@ -356,7 +357,7 @@ export const SourceMappingPanel = ({
               {
                 onError: (cause) =>
                   onSaveError(
-                    cause instanceof Error ? cause.message : t('sourceSettings.writeModeError'),
+                    formErrorMessage(cause, t('sourceSettings.writeModeError')),
                   ),
                 onSuccess: onSaved,
               },

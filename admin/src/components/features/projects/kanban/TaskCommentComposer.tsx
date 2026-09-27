@@ -10,6 +10,7 @@ import { useComposerAttachments } from '../../channels/useComposerAttachments'
 import { useCreateTaskComment } from '../../../../facades/task-comments/hooks'
 import { useTaskImageUpload } from '../../../../facades/task-attachments/hooks'
 import { draftKey, useDraft } from '../../../../navigation/useDraft'
+import { formErrorMessage } from '../../../../facades/forms/form-errors'
 
 type TaskCommentComposerProps = {
   /** Called with the new comment's id once it posted, so the list can bring it into view. */
@@ -49,7 +50,7 @@ export const TaskCommentComposer = ({ onPosted, taskId }: TaskCommentComposerPro
         ...(attachments.attachmentIds.length > 0 ? { attachmentIds: attachments.attachmentIds } : {}),
       },
       {
-        onError: (cause) => setError(cause.message || t('comments.postError')),
+        onError: (cause) => setError(formErrorMessage(cause, t('comments.postError'))),
         onSuccess: (comment) => {
           commentDraft.clear()
           attachments.clearStaged()

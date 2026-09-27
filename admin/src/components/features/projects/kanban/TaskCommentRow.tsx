@@ -18,6 +18,7 @@ import { MessageMarkdown } from '../../channels/MessageMarkdown'
 import { PROVIDER_LABEL, type BoardSourceProvider } from '../../../../facades/board-sources/hooks'
 import { useDeleteTaskComment, useUpdateTaskComment } from '../../../../facades/task-comments/hooks'
 import type { AttachmentRecord } from '../../../../lib/uploads'
+import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import { useAuthSession } from '../../../../providers/AuthSessionProvider'
 
 /** "3 min ago" — the row's glance; the exact time rides on `title`. */
@@ -120,7 +121,7 @@ export const TaskCommentRow = ({ comment, mirrored, onOpenAttachment, taskId }: 
     updateComment.mutate(
       { body, commentId: comment.id },
       {
-        onError: (cause) => setError(cause.message || t('comments.saveError')),
+        onError: (cause) => setError(formErrorMessage(cause, t('comments.saveError'))),
         onSuccess: () => setEditing(false),
       },
     )
@@ -253,7 +254,7 @@ export const TaskCommentRow = ({ comment, mirrored, onOpenAttachment, taskId }: 
         onConfirm={() => {
           setConfirmDelete(false)
           deleteComment.mutate(comment.id, {
-            onError: (cause) => setError(cause.message || t('comments.deleteError')),
+            onError: (cause) => setError(formErrorMessage(cause, t('comments.deleteError'))),
           })
         }}
         open={confirmDelete}
