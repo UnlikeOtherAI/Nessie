@@ -40,6 +40,7 @@
     "test:e2e:knowledge-tree-ux": "node e2e/knowledge-tree-ux/run.mjs",
     "test:e2e:knowledge-document-ux": "node e2e/knowledge-document-ux/run.mjs",
     "test:e2e:local-ollama-agents": "node e2e/local-ollama-agents/run.mjs",
+    "test:e2e:accounts": "node e2e/accounts/run.mjs",
     "test:e2e:mailbox-onboarding": "node e2e/mailbox-onboarding/run.mjs",
     "test:e2e:member-management": "node e2e/member-management/run.mjs",
     "test:e2e:model-subscription-device-link": "node e2e/model-subscription-device-link/run.mjs",

@@ -1,6 +1,7 @@
 import type { Surface } from './page-types'
 import {
   toAdmin,
+  toCompanyConnections,
   toOrganizationSecurity,
   toTeams,
   toToolRegistry,
@@ -67,6 +68,19 @@ export const createAdminOrganizationSurfaces = (adminRoot: string): Surface[] =>
     intent: { state: ['scope', 'status', 'model', 'modelProvider'] },
     parentOf: toAdmin,
     pattern: /^\/admin\/(?:models|connections|keys)$/,
+    root: adminRoot,
+    section: 'admin',
+    type: 'detail',
+  },
+  {
+    // One company or team account — a shared mailbox, a cloud browser
+    // account — pushed from Company connections: the same account page a
+    // person's own account has under Your settings.
+    depth: 2,
+    identityOf: (match) => `company-account:${match[1]}`,
+    keyScope: () => 'company-account',
+    parentOf: toCompanyConnections,
+    pattern: /^\/admin\/connections\/([^/]+)$/,
     root: adminRoot,
     section: 'admin',
     type: 'detail',
