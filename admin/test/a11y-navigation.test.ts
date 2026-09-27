@@ -1,17 +1,12 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { JSDOM } from 'jsdom'
-import {
-  attachKeyboardInsetListener,
-  KEYBOARD_INSET_PROPERTY,
-} from '../src/navigation/keyboard'
 import { SHELL_MAIN_ID } from '../src/navigation/SkipToContentLink'
 
 const source = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
 
 // docs/navigation/overview.md §12 — aria-current, the skip link, forced-colors, the
-// keyboard inset and split scroll memory (step 11's remainder).
+// viewport and split scroll memory (step 11's remainder).
 
 test('the shared helper marks aria-current="page" only when active', () => {
   const helper = source('../src/components/shared/row-a11y.ts')
@@ -173,9 +168,9 @@ test('the message composer editable region hints a send key on the soft keyboard
   assert.match(mentionInput, /enterKeyHint="send"/)
 })
 
-test('the channel composer container reserves space for the keyboard inset', () => {
+test('the channel composer clears native chrome without adding a second keyboard inset', () => {
   const composer = source('../src/components/features/channels/ChannelComposer.tsx')
-  assert.match(composer, /\+ var\(--keyboard-inset, 0px\)/)
+  assert.doesNotMatch(composer, /var\(--keyboard-inset/)
   // The installed iPad shell lets the page reach the window floor, so the
   // base padding grows to the home indicator's inset there; the property is
   // unset elsewhere and the base stays 14px (styles.css).
@@ -205,73 +200,4 @@ test('the channel list and the Finder columns carry a stable scroll-memory key',
 test('the agents list already remembers its scroll position per tab', () => {
   const agentsList = source('../src/components/features/agents/AgentsList.tsx')
   assert.match(agentsList, /useScrollMemory\(`agents:list:\$\{activeTab\}`\)/)
-})
-
-// --- jsdom: the visualViewport listener itself ---
-
-const fakeWindow = (innerHeight: number) => {
-  const { window } = new JSDOM('<!doctype html><html><body></body></html>', { pretendToBeVisual: true })
-  Object.defineProperty(window, 'innerHeight', { value: innerHeight, configurable: true })
-  const listeners = new Map<string, () => void>()
-  const viewport = {
-    addEventListener: (type: string, cb: () => void) => listeners.set(type, cb),
-    removeEventListener: (type: string) => listeners.delete(type),
-    height: innerHeight,
-    offsetTop: 0,
-  }
-  Object.defineProperty(window, 'visualViewport', { value: viewport, configurable: true })
-  return {
-    fireResize: () => listeners.get('resize')?.(),
-    inset: () => window.document.documentElement.style.getPropertyValue(KEYBOARD_INSET_PROPERTY),
-    viewport,
-    window,
-  }
-}
-
-test('a visualViewport resize below the keyboard height sets --keyboard-inset', () => {
-  const { fireResize, inset, viewport, window } = fakeWindow(800)
-  const detach = attachKeyboardInsetListener(window as unknown as Window)
-  assert.equal(inset(), '0px')
-
-  viewport.height = 500 // keyboard opened, ~300px tall
-  fireResize()
-  assert.equal(inset(), '300px')
-
-  viewport.height = 800 // keyboard closed
-  fireResize()
-  assert.equal(inset(), '0px')
-
-  detach()
-})
-
-test('a small visualViewport delta (browser chrome, not a keyboard) is ignored', () => {
-  const { fireResize, inset, viewport, window } = fakeWindow(800)
-  const detach = attachKeyboardInsetListener(window as unknown as Window)
-
-  viewport.height = 770 // 30px — under the keyboard threshold
-  fireResize()
-  assert.equal(inset(), '0px')
-
-  detach()
-})
-
-test('detaching the listener clears the inset and removes the event listeners', () => {
-  const { fireResize, inset, viewport, window } = fakeWindow(800)
-  const detach = attachKeyboardInsetListener(window as unknown as Window)
-  viewport.height = 400
-  fireResize()
-  assert.equal(inset(), '400px')
-
-  detach()
-  assert.equal(inset(), '0px')
-})
-
-test('with no visualViewport at all, the listener is a harmless no-op', () => {
-  const { window } = new JSDOM('<!doctype html><html><body></body></html>')
-  const detach = attachKeyboardInsetListener(window as unknown as Window)
-  assert.equal(
-    window.document.documentElement.style.getPropertyValue(KEYBOARD_INSET_PROPERTY),
-    '0px',
-  )
-  assert.doesNotThrow(() => detach())
 })
