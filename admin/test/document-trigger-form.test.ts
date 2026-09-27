@@ -204,7 +204,7 @@ test('a document trigger reads as what it watches, and each delivery says what i
   )
   assert.match(
     documentDeliveryLine({ ...base, authorKinds: [], outcome: 'skipped', skipReason: 'agent_edits_only' }) ?? '',
-    /^Only agents saved this document, so nobody was woken\.$/,
+    /^Only agents saved this document — .* so nobody was woken\.$/,
   )
   assert.equal(documentDeliveryLine({ prompt: 'webhook payload' }), null, 'any other trigger keeps its raw payload')
 })
