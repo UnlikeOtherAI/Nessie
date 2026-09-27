@@ -3,6 +3,7 @@ import type { TriggerHealthAlertJobPayload } from '@nessie/schemas'
 import type { PushPayload, WebPushCredentials } from '@nessie/push'
 import { shouldSuppressPushForPreferences } from './push-preferences.js'
 import { defaultPushRetryDelayMs } from './push-retry.js'
+import { formatPushCopy } from './push-notification-copy.js'
 import {
   deliverToRecipients,
   loadPushCredentials,
@@ -217,6 +218,13 @@ export const handleTriggerHealthAlert = async (
     ...(deps.senders ? { senders: deps.senders } : {}),
     retryDelayMs: deps.retryDelayMs ?? defaultPushRetryDelayMs,
     payload: buildAlertPayload(payload, context),
+    payloadForLocale: (locale) => ({
+      ...buildAlertPayload(payload, context),
+      title: formatPushCopy(locale, payload.status === 'needs_reauthorization' ? 'triggerReauthTitle' : 'triggerStoppedTitle', {
+        name: context.name,
+      }),
+      body: formatPushCopy(locale, payload.status === 'needs_reauthorization' ? 'triggerReauthBody' : 'triggerStoppedBody'),
+    }),
     recipientIds: pushableIds,
     organizationId: context.organizationId,
     deepLinkUrl: '/admin/automations?tab=triggers',

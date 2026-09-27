@@ -60,6 +60,8 @@ export type DeliverWebPushInput = {
   recipientIds: string[]
   /** The base notification already built for native delivery (title/body/data). */
   payload: PushPayload
+  /** Optional per-recipient copy prepared by the shared delivery core. */
+  payloadByRecipient?: ReadonlyMap<string, PushPayload>
   organizationId: string
   /** Optional source message; null for non-message notifications (budget alerts). */
   messageId: string | null
@@ -178,7 +180,11 @@ export const deliverWebPush = async (
           p256dh: subscription.p256dh,
           auth: subscription.auth,
         },
-        buildWebPayload(input.payload, input.deepLinkUrl, subscription.userId),
+        buildWebPayload(
+          input.payloadByRecipient?.get(subscription.userId) ?? input.payload,
+          input.deepLinkUrl,
+          subscription.userId,
+        ),
       )
     } catch (err) {
       // A guard failure means we simply do NOT POST (SSRF-safe either way). Do
