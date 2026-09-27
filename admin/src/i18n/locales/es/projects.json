@@ -302,7 +302,12 @@
       "high": "Alta",
       "urgent": "Urgente",
       "named": "Prioridad: {{priority}}"
-    }
+    },
+    "moreChips_one": "{{count}} más",
+    "moreChips_few": "{{count}} más",
+    "moreChips_many": "{{count}} más",
+    "moreChips_other": "{{count}} más",
+    "moreChips": "{{count}} más"
   },
   "comments": {
     "connectionOwner": "la persona propietaria de la conexión",
@@ -551,7 +556,9 @@
     },
     "saveError": "No se pudo guardar la configuración del tablero",
     "nameRequired": "El nombre del tablero es obligatorio.",
-    "deleteError": "No se pudo eliminar el tablero"
+    "deleteError": "No se pudo eliminar el tablero",
+    "openBoard": "Abrir el tablero",
+    "backToBoards": "Volver a los tableros"
   },
   "projectSettings": {
     "permission": "Solo los miembros del proyecto, los propietarios o los administradores de la organización pueden cambiar su configuración.",
@@ -636,7 +643,8 @@
     "writeMode": "Modo de escritura",
     "writeModeError": "No se pudo cambiar el modo de escritura",
     "readOnly": "Solo lectura",
-    "makeOneAt": "Crea uno en"
+    "makeOneAt": "Crea uno en",
+    "remotePersonTooltip": "La persona {{displayName}} de {{provider}} no tiene una cuenta de Nessie. Vincúlala en Ajustes → Fuentes → Personas."
   },
   "fieldSettings": {
     "duplicateOption": "«{{label}}» ya es una opción de {{name}}.",

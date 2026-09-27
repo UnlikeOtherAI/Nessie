@@ -302,7 +302,12 @@
       "high": "High",
       "urgent": "Urgent",
       "named": "{{priority}} priority"
-    }
+    },
+    "moreChips_one": "{{count}} more",
+    "moreChips_few": "{{count}} more",
+    "moreChips_many": "{{count}} more",
+    "moreChips_other": "{{count}} more",
+    "moreChips": "{{count}} more"
   },
   "comments": {
     "connectionOwner": "the connection owner",
@@ -551,7 +556,9 @@
     "watchersPlaceholder": "Type a name",
     "watchersAgentHint": "Agents start work from the column menu: “Start work with an agent…” on a board column.",
     "watchersSaving": "Saving…",
-    "watchersSave": "Save watchers"
+    "watchersSave": "Save watchers",
+    "openBoard": "Open board",
+    "backToBoards": "Back to boards"
   },
   "projectSettings": {
     "permission": "Only members of this project, or an organisation owner or admin, can change its settings.",
@@ -636,7 +643,8 @@
     "writeMode": "Write mode",
     "writeModeError": "Could not change the write mode",
     "readOnly": "Read only",
-    "makeOneAt": "Make one at"
+    "makeOneAt": "Make one at",
+    "remotePersonTooltip": "{{displayName}} is a {{provider}} user without a Nessie account. Link them in Settings → Sources → People."
   },
   "fieldSettings": {
     "duplicateOption": "“{{label}}” is already an option of {{name}}.",

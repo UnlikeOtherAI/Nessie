@@ -302,7 +302,12 @@
       "high": "Vysoká",
       "urgent": "Naléhavá",
       "named": "Priorita: {{priority}}"
-    }
+    },
+    "moreChips_one": "o {{count}} více",
+    "moreChips_few": "o {{count}} více",
+    "moreChips_many": "o {{count}} více",
+    "moreChips_other": "o {{count}} více",
+    "moreChips": "o {{count}} více"
   },
   "comments": {
     "connectionOwner": "vlastník připojení",
@@ -551,7 +556,9 @@
     },
     "saveError": "Nastavení tabule se nepodařilo uložit",
     "nameRequired": "Název tabule je povinný.",
-    "deleteError": "Tabuli se nepodařilo smazat"
+    "deleteError": "Tabuli se nepodařilo smazat",
+    "openBoard": "Otevřít tabuli",
+    "backToBoards": "Zpět na tabule"
   },
   "projectSettings": {
     "permission": "Nastavení mohou měnit pouze členové projektu nebo vlastník či správce organizace.",
@@ -636,7 +643,8 @@
     "writeMode": "Režim zápisu",
     "writeModeError": "Režim zápisu se nepodařilo změnit",
     "readOnly": "Pouze pro čtení",
-    "makeOneAt": "Vytvořte si ho na"
+    "makeOneAt": "Vytvořte si ho na",
+    "remotePersonTooltip": "Uživatel {{displayName}} ze služby {{provider}} nemá účet Nessie. Propojte ho v Nastavení → Zdroje → Lidé."
   },
   "fieldSettings": {
     "duplicateOption": "„{{label}}“ už je možností pole {{name}}.",

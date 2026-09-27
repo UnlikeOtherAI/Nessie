@@ -302,7 +302,12 @@
       "high": "Hoch",
       "urgent": "Dringend",
       "named": "Priorität: {{priority}}"
-    }
+    },
+    "moreChips_one": "{{count}} mehr",
+    "moreChips_few": "{{count}} mehr",
+    "moreChips_many": "{{count}} mehr",
+    "moreChips_other": "{{count}} mehr",
+    "moreChips": "{{count}} mehr"
   },
   "comments": {
     "connectionOwner": "der Inhaber der Verbindung",
@@ -551,7 +556,9 @@
     },
     "saveError": "Board-Einstellungen konnten nicht gespeichert werden",
     "nameRequired": "Ein Boardname ist erforderlich.",
-    "deleteError": "Board konnte nicht gelöscht werden"
+    "deleteError": "Board konnte nicht gelöscht werden",
+    "openBoard": "Board öffnen",
+    "backToBoards": "Zurück zu den Boards"
   },
   "projectSettings": {
     "permission": "Nur Projektmitglieder sowie Organisationsinhaber oder -administratoren können die Einstellungen ändern.",
@@ -636,7 +643,8 @@
     "writeMode": "Schreibmodus",
     "writeModeError": "Schreibmodus konnte nicht geändert werden",
     "readOnly": "Nur Lesen",
-    "makeOneAt": "Erstellen Sie einen bei"
+    "makeOneAt": "Erstellen Sie einen bei",
+    "remotePersonTooltip": "{{displayName}} bei {{provider}} hat kein Nessie-Konto. Verknüpfe die Person unter Einstellungen → Quellen → Personen."
   },
   "fieldSettings": {
     "duplicateOption": "„{{label}}“ ist bereits eine Option von {{name}}.",

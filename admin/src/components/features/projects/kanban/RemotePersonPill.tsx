@@ -2,6 +2,7 @@ import { faUserSlash } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { PROVIDER_LABEL, type BoardSourceProvider } from '../../../../facades/board-sources/hooks'
 import { Pill } from '../../../primitives/Pill'
+import { useTranslation } from 'react-i18next'
 
 type RemotePersonPillProps = {
   className?: string
@@ -24,15 +25,16 @@ export const RemotePersonPill = ({
   className,
   displayName,
   provider,
-}: RemotePersonPillProps) => (
-  <Pill
+}: RemotePersonPillProps) => {
+  const { t } = useTranslation('projects')
+  return <Pill
     className={`gap-1.5 truncate ${className ?? ''}`}
     size="sm"
-    title={`${displayName} is a ${PROVIDER_LABEL[provider]} user with no Nessie account. Link them in Settings → Sources → People.`}
+    title={t('sourceSettings.remotePersonTooltip', { displayName, provider: PROVIDER_LABEL[provider] })}
     tone="outline"
     uppercase={false}
   >
     <FontAwesomeIcon className="shrink-0 text-[9px]" icon={faUserSlash} />
     <span className="truncate">{displayName}</span>
   </Pill>
-)
+}

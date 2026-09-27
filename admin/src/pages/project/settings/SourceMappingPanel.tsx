@@ -30,7 +30,7 @@ type SourceMappingPanelProps = {
  * declares a `labels` field, so the row is supplied here — every provider's
  * items carry labels except a GitHub Projects board, whose items have none.
  */
-const LABELS_FIELD = { key: 'labels', label: 'Labels', type: 'labels' } as const
+const LABELS_FIELD = { key: 'labels', type: 'labels' } as const
 
 const carriesLabels = (source: { provider: string; container: Record<string, unknown> }): boolean =>
   !(source.provider === 'github' && source.container.kind === 'project')
@@ -78,7 +78,7 @@ export const SourceMappingPanel = ({
   const fieldRows: { key: string; label: string; type: string }[] =
     source.fields.some((field) => field.key === LABELS_FIELD.key) || !carriesLabels(source)
       ? source.fields
-      : [...source.fields, LABELS_FIELD]
+      : [...source.fields, { ...LABELS_FIELD, label: t('sourceSettings.nativeLabels') }]
 
   const linkByExternalUserId = new Map(
     source.identityLinks.map((link) => [link.externalUserId, link]),
