@@ -3,12 +3,11 @@ import test from 'node:test'
 
 import type { AppLockRecord, LockedAppRecord } from '@nessie/schemas'
 import { appText } from '../src/i18n/apps.js'
+import i18n, { initializeLocalization } from '../src/i18n/i18n.js'
 
 import {
   heldLockReason,
   heldLocks,
-  LOCK_CONSEQUENCE,
-  LOCK_OPEN_SENTENCE,
   lockActionLabel,
   lockActions,
   lockControlModel,
@@ -94,7 +93,7 @@ test('each control says which way it goes and for whom', () => {
 
 test('Manage: an organisation admin on an open shared app locks it for their organisation', () => {
   const model = lockControlModel(lockedApp({ canLock: true, locked: false, locks: [] }), names)
-  assert.deepEqual(model.lines, [LOCK_OPEN_SENTENCE])
+  assert.deepEqual(model.lines, [appText('locks.openSentence')])
   assert.equal(model.consequence, null)
   assert.deepEqual(model.actions, [{ label: appText('locks.action.lock.organization'), locked: false, scope: 'organization' }])
   assert.deepEqual(model.held, [])
@@ -104,7 +103,7 @@ test('Manage: an organisation admin on an open shared app locks it for their org
 test('Manage: after locking, it says so and offers the unlock', () => {
   const model = lockControlModel(lockedApp(), names)
   assert.deepEqual(model.lines, [lockSentence(organisationLock, names)])
-  assert.equal(model.consequence, LOCK_CONSEQUENCE)
+  assert.equal(model.consequence, appText('locks.consequence'))
   assert.deepEqual(model.actions, [{ label: appText('locks.action.unlock.organization'), locked: true, scope: 'organization' }])
 })
 
@@ -175,4 +174,20 @@ test('what is held and what is the viewer\'s never overlap', () => {
   const app = lockedApp({ lockScopes: ['organization'], locks: [instanceLock, organisationLock] })
   const mine = new Set(lockActions(app).map((action) => action.scope))
   for (const held of heldLocks(app)) assert.equal(mine.has(held.scope), false)
+})
+
+test('lock copy follows a language change without reloading the module', async () => {
+  await initializeLocalization()
+  const original = i18n.language
+  const open = lockedApp({ locked: false, locks: [] })
+  try {
+    await i18n.changeLanguage('en-GB')
+    const english = lockControlModel(open, names)
+    await i18n.changeLanguage('cs')
+    const czech = lockControlModel(open, names)
+    assert.notEqual(czech.lines[0], english.lines[0])
+    assert.notEqual(czech.actions[0]?.label, english.actions[0]?.label)
+  } finally {
+    await i18n.changeLanguage(original)
+  }
 })
