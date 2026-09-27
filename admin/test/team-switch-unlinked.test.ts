@@ -11,20 +11,20 @@ const readSource = (relativePath: string): string =>
 const message = (code: string): string =>
   teamSwitchFailureMessage({ code, currentTeam: 'Alpha', targetTeam: 'Beta' })
 
-test('a team with no UnlikeOtherAI identity says so, and does not promise sign-in', () => {
+test('a team with no linked sign-in-provider identity says so, and does not promise sign-in', () => {
   const text = message('TEAM_NOT_UOA_LINKED')
 
-  assert.match(text, /not linked to UnlikeOtherAI/)
+  assert.match(text, /not linked to your sign-in provider/)
   assert.match(text, /cannot be opened/)
   // The whole point: signing in again returns the person to this same message,
   // because there is nothing on the other side to authenticate them into.
   assert.match(text, /signing in again will not help/i)
 })
 
-test('a team that is in UnlikeOtherAI but needs fresh proof says to sign in', () => {
+test('a team that is linked but needs fresh proof says to sign in', () => {
   const text = message('SSO_TEAM_REAUTH_REQUIRED')
 
-  assert.match(text, /Sign in with UnlikeOtherAI/)
+  assert.match(text, /Sign in with your sign-in provider/)
   assert.doesNotMatch(text, /not linked/)
 })
 

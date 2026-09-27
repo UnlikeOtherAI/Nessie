@@ -27,7 +27,7 @@ connections and a specific executor ID when starting, stopping or replacing one.
    that the destination is production rather than its local-server option.
 3. Complete the [website claim and local confirmation](../executor-pairing.md#complete-both-halves).
    Use private access for personal local programs. Review the live team name.
-4. Check Online in Nessie, review Permissions and grant agents access separately.
+4. Check Online in Nessie, review Sharing and grant agents access on the Agents tab.
    Use the real `claude.exe`, not an npm/PowerShell shim; Windows supplies ConPTY.
 
 The service starts at boot. The tray's **Settings** tab has a launch-at-login
