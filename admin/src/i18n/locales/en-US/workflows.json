@@ -48,7 +48,7 @@
   "input": "Input",
   "output": "Output",
   "cancel": "Cancel",
-  "cancelling": "Cancelling…",
+  "cancelling": "Canceling…",
   "retry": "Retry",
   "retrying": "Retrying…",
   "runFinished": "Finished {{date}}",
@@ -160,7 +160,7 @@
     "running": "Running",
     "completed": "Completed",
     "failed": "Failed",
-    "cancelled": "Cancelled"
+    "cancelled": "Canceled"
   },
   "stepStatus": {
     "pending": "Pending",

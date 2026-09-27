@@ -230,7 +230,7 @@
       "awaiting_approval": "Awaiting approval",
       "done": "Done",
       "failed": "Failed",
-      "cancelled": "Cancelled"
+      "cancelled": "Canceled"
     },
     "openNamed": "Open {{name}}"
   },
@@ -524,7 +524,7 @@
     "columnsDescription": "Each column maps to a lifecycle stage so agents and approvals keep working.",
     "readOnlyGeneralDescription": "These values describe this board for everyone in the project.",
     "columnsMemberDescription": "Columns are managed by the project's members.",
-    "watchersPermission": "Only members of this project, or an organisation owner or admin, can view or change who receives source updates.",
+    "watchersPermission": "Only members of this project, or an organization owner or admin, can view or change who receives source updates.",
     "noWatchers": "No watcher details are available.",
     "renameColumnError": "Could not rename column",
     "changeCategoryError": "Could not change column category",
