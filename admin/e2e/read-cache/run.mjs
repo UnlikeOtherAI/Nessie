@@ -61,7 +61,9 @@ const sidebarReload = async (browser) => {
   } catch (error) {
     // The screen as it failed, before any held read is let through.
     await page.screenshot({ path: resolve(output, 'desktop-sidebar-failure.png') })
-    console.error({ errors, pending: fixture.pending, recentCalls: fixture.calls.slice(-25), saved: await savedKeys(page) })
+    console.error({
+      errors, pending: fixture.pending, recentCalls: fixture.calls.slice(-25), saved: await savedKeys(page),
+    })
     fixture.release()
     throw error
   } finally { await context.close() }
