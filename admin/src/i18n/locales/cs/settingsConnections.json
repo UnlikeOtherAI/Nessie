@@ -635,5 +635,107 @@
     "disconnectTitle": "Odpojit {{name}}?",
     "testFailed": "Schránku se nepodařilo otestovat.",
     "disconnectFailed": "Odpojení se nezdařilo."
+  },
+  "integrations": {
+    "waysTitle": "Možnosti připojení",
+    "for": {
+      "company": "Pro společnost",
+      "project": "Pro projekt nebo kanál",
+      "you": "Pro vás"
+    },
+    "back": "Zpět do aplikací",
+    "eyebrow": "Aplikace",
+    "integration": "Integrace",
+    "notFound": "Integrace nebyla nalezena",
+    "renamed": "Možná byla přejmenována.",
+    "browseApps": "Procházet aplikace",
+    "accounts": "Účty",
+    "noAccounts": "Zatím není připojen žádný účet {{service}}.",
+    "accountsLabel": "Účty {{service}}",
+    "purpose": {
+      "AI": "AI",
+      "Browsers": "Prohlížeče",
+      "Chat": "Chat",
+      "Mail and calendar": "E-mail a kalendář",
+      "Research": "Výzkum",
+      "Tickets and code": "Úkoly a kód"
+    },
+    "openProject": "Otevřít projekt",
+    "openCompanyConnections": "Otevřít firemní připojení",
+    "openAiModels": "Otevřít AI modely",
+    "notConfigured": "{{service}} není v tomto nasazení nastaveno. Obraťte se na správce.",
+    "connectFailed": "Připojení ke službě {{service}} nelze zahájit. Zkuste to znovu.",
+    "connectService": "Připojit {{service}}",
+    "connectSlack": "Připojit Slack",
+    "signInMicrosoft": "Přihlásit se přes Microsoft",
+    "keyConnection": "{{service}} používá klíč API zadaný v nastavení projektu při přidání jeho tabulí. Účet se pak zobrazí zde a v připojených účtech.",
+    "enableForTeam": "Zapnout pro tým",
+    "signInGoogle": "Přihlásit se přes Google",
+    "googleDescription": "Vyberte, co mohou agenti používat. Oprávnění můžete později změnit.",
+    "googleNotConfigured": "Přihlášení přes Google zde není dostupné. Obraťte se na správce nebo níže připojte e-mailovou adresu.",
+    "googleChoicesLabel": "Co mohou agenti dělat",
+    "openingGoogle": "Otevírání Google…",
+    "continueGoogle": "Pokračovat přes Google",
+    "googleSignInFailed": "Přihlášení přes Google nelze zahájit. Zkuste to znovu.",
+    "permissions": "Oprávnění",
+    "googlePermissionsBody": "U každého účtu Google uvidíte udělená oprávnění i ta, která jste zablokovali. O další můžete požádat po jednom, nebo je zablokovat bez žádosti Googlu.",
+    "googleActingTitle": "Povolit agentovi jednat bez dotazu",
+    "googleActingBody": "V nastavení „Jednání vaším jménem“ účtu Google můžete jednomu agentovi povolit odesílat zprávy bez schvalování každé z nich. Neplatí to pro naplánovanou práci ani zprávy, které jste nezkontrolovali.",
+    "otherEmail": "Jiný poskytovatel e-mailu",
+    "otherEmailDescription": "Pro adresu, kterou Google nepodporuje, se připojte heslem přes poskytovatele s IMAP a SMTP. Nessie najde poštovní servery a čte zprávy živě, aniž by je kopírovala.",
+    "services": {
+      "tickets": {
+        "about": "Přidejte tabule {{service}} do projektu a udržujte je synchronizované.",
+        "community": "Komunitní aplikace {{service}} je také v nabídce Aplikace. Tabule se synchronizují přes účet připojený zde.",
+        "company": "Není k dispozici: tabule se synchronizují jako osoba, která připojila účet.",
+        "project": "Člen projektu přidá tabuli v nastavení projektu pomocí účtu připojeného zde.",
+        "you": "Níže připojte svůj účet {{service}}."
+      },
+      "cloud-browser": {
+        "name": "Cloud browser",
+        "about": "Skutečný cloudový prohlížeč, ve kterém mohou agenti navštěvovat weby a jednat.",
+        "company": "Vlastník připojí firemní nebo týmový účet v části Firemní připojení.",
+        "project": "Běh používá váš účet, týmový účet nebo firemní účet.",
+        "you": "Níže připojte svůj účet. Použije se jen při bězích, které spustíte."
+      },
+      "deep-water": {
+        "name": "Výzkum DeepWater",
+        "about": "Hloubkový výzkum, který si s vámi nejprve upřesní zadání a vrátí se do původní konverzace.",
+        "company": "Vlastník ji níže zapne pro jednotlivé týmy a poté ji zpřístupní agentům.",
+        "project": "Není k dispozici: výzkum se zapíná pro celý tým.",
+        "you": "Není co připojovat. Jakmile tým výzkum zapne, požádejte o něj v konverzaci."
+      },
+      "google-workspace": {
+        "name": "Google Workspace",
+        "about": "Vaše pošta Google, kalendář a Meet pro agenty, se kterými mluvíte; každé oprávnění se uděluje zvlášť.",
+        "community": "Komunitní aplikace Gmail je také v nabídce Aplikace. Pro účet Google připojený zde ji nepotřebujete.",
+        "company": "Sdílená schránka se připojuje jako firemní poštovní schránka v části Firemní připojení.",
+        "project": "Není k dispozici: účet Google patří jedné osobě a používá se jen na její žádost.",
+        "you": "Níže se přihlaste přes Google a vyberte, co mohou agenti dělat."
+      },
+      "local-ai": {
+        "name": "Lokální AI",
+        "about": "Modely AI ve vašem počítači pro vaše agenty; nikdy se neposílají do cloudu.",
+        "company": "Možnost spouštět AI na vlastních počítačích se nastavuje v části AI modely.",
+        "project": "Není k dispozici: model počítače slouží jen agentům jeho vlastníka.",
+        "you": "Modely v tomto počítači najdete níže."
+      },
+      "microsoft-365": {
+        "name": "Microsoft 365",
+        "about": "Pošta Microsoft se importuje, aby s ní mohly pracovat automatizace a váš Chief of Staff.",
+        "community": "Komunitní aplikace Outlook může být také v nabídce Aplikace. Pro účet připojený zde ji nepotřebujete.",
+        "company": "Sdílená schránka se připojuje jako firemní poštovní schránka v části Firemní připojení.",
+        "project": "Není k dispozici: účet Microsoft patří jedné osobě.",
+        "you": "Níže se přihlaste přes Microsoft."
+      },
+      "slack": {
+        "name": "Slack",
+        "about": "Zprávy ze Slacku se importují, aby s nimi mohly pracovat automatizace a váš Chief of Staff.",
+        "community": "Komunitní aplikace Slack je také v nabídce Aplikace. Pro účet připojený zde ji nepotřebujete.",
+        "company": "Zatím není k dispozici: každý si připojuje vlastní účet Slack.",
+        "project": "Není k dispozici: účet Slack patří jedné osobě.",
+        "you": "Níže připojte svůj účet Slack."
+      }
+    }
   }
 }
