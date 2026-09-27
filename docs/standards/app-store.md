@@ -61,19 +61,32 @@ file is the rule**.
   existing `McpServerInstance`; it never creates a duplicate, and capability
   refresh preserves `requiresExplicitToolGrant` so newly discovered tools stay
   unavailable until someone grants them.
-- **A lock reaches everyone the entry reaches, so the entry's reach decides who
-  may set it.** Locking stops members connecting an app themselves; accounts
-  that already exist keep working. An organisation's own entry is its owners'
-  and admins' to lock; an instance-wide entry (`organizationId: null` — every
-  registry-synced and first-party app) reaches every organisation on this
-  Nessie, so only the instance administrator (`User.superAdmin`) may lock it
-  (`canLockCatalogEntry`, the same split `canManageEntry` draws for editing).
-  A product-managed entry refuses every generic lifecycle control, the lock
-  included (`assertCatalogLifecycleIsUserManaged`).
-  `AppDetailRecord.canLock` carries the decision, so the page says why Lock is
-  missing rather than offering a control the server refuses. A
-  per-organisation lock of a shared entry would need a table of its own and is
-  not built.
+- **A lock reaches everyone its holder reaches, so the entry's reach decides
+  who may set which lock.** Locking stops members connecting an app
+  themselves; accounts that already exist keep working. The entry's flag on an
+  instance-wide entry (`organizationId: null` — every registry-synced and
+  first-party app) reaches every organisation on this Nessie, so only the
+  instance administrator (`User.superAdmin`) sets it: the `instance` lock. An
+  organisation's owners and admins lock any app they can see for their own
+  organisation — their own entry through its flag, an instance-wide one through
+  a `McpCatalogOrganizationLock` row that reaches them alone: the
+  `organization` lock (`catalogLockScopes`, the same split `canManageEntry`
+  draws for editing). **An app is locked for an organisation when the flag is
+  set or that organisation has a row**, one organisation's row never reaches
+  another, and `mcp-catalog-effective-lock.ts` is the only place that says so:
+  the install gate, every store read and every offer reads it, so a card, the
+  app page and the refusal at install always agree. A product-managed entry
+  refuses every generic lifecycle control, the lock included
+  (`assertCatalogLifecycleIsUserManaged`). `AppDetailRecord` carries the locks
+  in force (`locks`, the `instance` one first, its author never named because
+  that may be a person in another organisation), the locks the caller may
+  change (`lockScopes`) and `canLock`, so Manage › Lock says "Locked for every
+  organisation on this Nessie" or "Locked for your organisation", offers the
+  caller's own control, and keeps anybody else's on screen inert with who can
+  lift it. `GET /api/apps?locked=true` (organisation owners and admins, the
+  audience of Company connections) returns every app the store lists that is
+  locked for the caller's organisation, whole, in the same shape
+  (`LockedAppRecordSchema`).
 
 ## Detail
 
@@ -108,7 +121,9 @@ Facts not restated there:
   (Reconnect, Refresh capabilities, Disconnect, Connect another account, Remove
   all accounts); Agents with access; and Manage, for organisation
   administrators only (Review new capabilities — approve all, keep them off, or
-  one by one — and Lock).
+  one by one — and Lock: "Lock for your organisation", and for the instance
+  administrator "Lock for every organisation"). Every locked app is listed
+  on Company connections › Locked apps, each row linking back to its page.
 - **Installed is one flat shelf; categories are a catalogue affordance.**
   `?installed=true` with no category returns a single alphabetical page spanning
   every category (`loadInstalledPage`), paged on `offset` against

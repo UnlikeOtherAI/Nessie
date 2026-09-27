@@ -11,6 +11,7 @@ import {
   type AppSummaryRecord,
 } from '@nessie/schemas'
 import {
+  catalogOpenForOrganizationWhere,
   listStoreApps,
   presentAppSummary,
   STORE_CATALOG_SELECT,
@@ -56,9 +57,12 @@ const toSafePresentation = (
   trustLevel: app.trustLevel,
 })
 
+// Only candidates `loadVisibleCandidates` found open for the organisation reach
+// here, so no lock is in force on any of them.
 const presentCandidate = (row: StoreCatalogRow): AppStoreSafePresentation =>
   toSafePresentation(presentAppSummary(row, {
     connectionStatuses: [],
+    locks: [],
     serverUnreachable: false,
   }))
 
@@ -150,9 +154,10 @@ const loadVisibleCandidates = async (
     where: {
       AND: [
         storeCatalogWhere(actorContext),
+        // Not locked for this organisation: no flag, and no lock of its own.
+        catalogOpenForOrganizationWhere(actorContext.tenant.organizationId),
         {
           id: { in: [...candidateCatalogEntryIds] },
-          locked: false,
           status: { not: 'deprecated' },
         },
       ],
