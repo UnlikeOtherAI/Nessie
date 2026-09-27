@@ -14,6 +14,7 @@ import {
   type TriggerTargetKind,
 } from './trigger-config'
 import { getWorkflowInstallationLabel } from './trigger-presentation'
+import { holdsAgentOnlyTriggerTypes } from './trigger-holders'
 import { TriggerTypePicker } from './TriggerTypePicker'
 import { agentSelectionLabel } from '../../shared/AgentVisibilityPill'
 
@@ -95,6 +96,8 @@ export const TriggerMetaFields = ({
   const creating = mode === 'create'
   // An edit keeps the target it was saved with; only its channel may move.
   const agentTarget = creating ? form.targetKind === 'agent' : Boolean(trigger?.agentId)
+  // The agent-only types are offered only to an agent that may hold them.
+  const offerAgentOnlyTypes = agentTarget && holdsAgentOnlyTriggerTypes(selectedAgent)
   const chooseAgent = creating && agentTarget && !targetLocked
   const chooseWorkflow = creating && !agentTarget && !targetLocked
   const showSavedTarget = !creating && !targetLocked
@@ -121,7 +124,7 @@ export const TriggerMetaFields = ({
       <div className="grid gap-1.5 md:col-span-2">
         <div className={fieldLabelClass}>{t('picker.triggerType')}</div>
         <TriggerTypePicker
-          agentTarget={agentTarget}
+          agentTarget={offerAgentOnlyTypes}
           onChange={(nextType) =>
             setForm((current) => ({ ...current, triggerType: nextType }))
           }
