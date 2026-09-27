@@ -599,10 +599,10 @@
         "bind_failed": "Exécuté sans machine : la machine était injoignable cette fois-ci."
       },
       "sessionSkip": {
-        "waiting_for_input": "Le tour de la session de programmation s’est terminé, mais l’agent avait déjà lu le ticket, la session était fermée ou le travail inactif.",
-        "interrupted": "La session de programmation a été interrompue, mais elle était déjà fermée ou avait quitté le ticket, ou le travail était inactif.",
-        "failed": "La session de programmation a échoué, mais elle était déjà fermée ou avait quitté le ticket, ou le travail était inactif.",
-        "closed": "La session de programmation s’est fermée, s’était fermée elle-même, le travail avait changé de machine ou était inactif."
+        "waiting_for_input": "Le tour de la session de programmation s’est terminé, mais l’agent l’avait déjà lu, la session était entre-temps fermée ou avait quitté le ticket, ou le travail était inactif ; l’agent n’a donc pas été réveillé.",
+        "interrupted": "La session de programmation a été interrompue, mais elle était déjà fermée ou avait quitté le ticket, ou le travail était inactif ; l’agent n’a donc pas été réveillé.",
+        "failed": "La session de programmation a échoué, mais elle était déjà fermée ou avait quitté le ticket, ou le travail était inactif ; l’agent n’a donc pas été réveillé.",
+        "closed": "La session de programmation s’est fermée, mais l’agent l’avait fermée lui-même, le travail avait changé de machine ou était inactif ; l’agent n’a donc pas été réveillé."
       },
       "pickup": "Le travail sur le ticket a démarré.",
       "reentryWake": "Le ticket est revenu dans une colonne de démarrage ; le travail a repris.",
@@ -785,7 +785,7 @@
       "ticketWork": "Le travail du ticket a été réveillé pour examiner {{versions}}{{saves}}.",
       "agentReview": "L’agent a été réveillé pour examiner {{versions}}{{saves}} dans le fil du document.",
       "skipped": {
-        "agent_edits_only": "Seuls des agents ont enregistré ce document ; personne n’a été réveillé.",
+        "agent_edits_only": "Seuls des agents ont enregistré ce document (l’agent lui-même, un autre relecteur, ou un autre agent tant que les enregistrements d’autres agents ne le réveillent pas) ; personne n’a donc été réveillé.",
         "out_of_scope": "Le document a quitté le périmètre surveillé avant la fin de la période de calme ; personne n’a été réveillé.",
         "page_gone": "Le document a été supprimé avant la fin de la période de calme ; personne n’a été réveillé.",
         "access_lost": "L’agent a perdu l’accès à l’espace, ou celui-ci est devenu trop restreint pour le canal ; le déclencheur a été mis en pause.",

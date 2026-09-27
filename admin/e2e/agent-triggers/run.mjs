@@ -393,9 +393,9 @@ try {
       assert.deepEqual(await lines.allInnerTexts(), [
         'A coding session closed, but the agent had closed it itself, the work had moved to another machine, or the '
           + 'work was not active, so it was not woken for it.',
-        'Woke the agent: the machine came back.',
+        'Woke the agent: the machine came back online.',
         'Woke the agent: a coding session’s turn ended.',
-        'Ran without a machine: the machine was offline or no longer offers its coding tools.',
+        'Ran without a machine: the machine was offline or no longer offers coding tools.',
         'Woke the agent: nothing else was scheduled.',
         'Woke the agent: a reminder.',
         'Woke the agent: a comment.',

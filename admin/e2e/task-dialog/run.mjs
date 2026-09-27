@@ -658,7 +658,7 @@ try {
       ['parked', 'parked', /^Perf agent · parked · /, /Parked while the ticket is in review\./, true],
       // The ticket sits in a start-work column; the chip must not say moving it back resumes it.
       ['reentry', 'parked', /^Perf agent · parked · /,
-        /Moved back by an agent, so work did not resume\. A person with board access can resume it\./, true],
+        /Moved back by an agent, so work did not resume\. A person who can edit the board can resume it\./, true],
       ['stopped', 'failed', /^Perf agent · stopped · /,
         /Stopped: 30 wakes used\. Move the ticket out of and back into a start-work column to continue\./, true],
       ['done', 'done', /^Perf agent · finished · /, /The ticket left the flow/, true],
@@ -720,7 +720,7 @@ try {
     await skip.waitFor()
     assert.equal(
       (await skip.innerText()).trim(),
-      'Perf agent: Moved by an agent; a person with board access can start the work.',
+      'Perf agent: Moved by an agent, so work did not start. A person who can edit the board can start it.',
     )
     assert.equal(await page.getByTestId('ticket-work-chip').count(), 0, 'no work, so no chip, only the reason')
     await settled(page)

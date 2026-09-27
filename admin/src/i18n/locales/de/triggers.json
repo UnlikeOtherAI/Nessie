@@ -539,9 +539,9 @@
     },
     "delivery": {
       "skipped": {
-        "agent_origin": "Von einem Agenten verschoben; eine Person mit Board-Zugriff kann die Arbeit starten.",
-        "token_origin": "Über einen API-Schlüssel geändert; eine Person mit Board-Zugriff kann die Arbeit starten.",
-        "source_origin": "Auf dem verbundenen Board geändert; eine Person mit Board-Zugriff kann die Arbeit starten.",
+        "agent_origin": "Von einem Agenten verschoben, daher wurde die Arbeit nicht gestartet. Eine Person mit Board-Bearbeitungsrechten kann sie starten.",
+        "token_origin": "Über einen API-Schlüssel geändert, daher wurde die Arbeit nicht gestartet. Eine Person mit Board-Bearbeitungsrechten kann sie starten.",
+        "source_origin": "Auf dem verbundenen Board geändert, daher wurde die Arbeit nicht gestartet. Eine Person mit Board-Bearbeitungsrechten kann sie starten.",
         "system_origin": "Von Nessie selbst geändert, daher wurde die Arbeit nicht gestartet.",
         "not_board_editor": "Von einer Person ohne Board-Bearbeitungsrechte geändert, daher wurde die Arbeit nicht gestartet.",
         "own_agent_event": "Der Agent hat sein eigenes Ticket verschoben und wurde deshalb nicht ausgelöst.",
@@ -561,9 +561,9 @@
         "limit_cost": "Die Arbeit hat ihr Maschinenzugriffsbudget ausgeschöpft und wurde gestoppt. Zum Fortsetzen aus einer Startspalte heraus und zurück verschieben."
       },
       "reentry": {
-        "agent_origin": "Von einem Agenten zurückverschoben; die Arbeit wurde nicht fortgesetzt. Eine Person mit Board-Zugriff kann sie fortsetzen.",
-        "token_origin": "Über einen API-Schlüssel zurückverschoben; die Arbeit wurde nicht fortgesetzt. Eine Person mit Board-Zugriff kann sie fortsetzen.",
-        "source_origin": "Auf dem verbundenen Board zurückverschoben; die Arbeit wurde nicht fortgesetzt. Eine Person mit Board-Zugriff kann sie fortsetzen.",
+        "agent_origin": "Von einem Agenten zurückverschoben; die Arbeit wurde nicht fortgesetzt. Eine Person mit Board-Bearbeitungsrechten kann sie fortsetzen.",
+        "token_origin": "Über einen API-Schlüssel zurückverschoben; die Arbeit wurde nicht fortgesetzt. Eine Person mit Board-Bearbeitungsrechten kann sie fortsetzen.",
+        "source_origin": "Auf dem verbundenen Board zurückverschoben; die Arbeit wurde nicht fortgesetzt. Eine Person mit Board-Bearbeitungsrechten kann sie fortsetzen.",
         "system_origin": "Von Nessie selbst zurückverschoben; die Arbeit wurde nicht fortgesetzt.",
         "not_board_editor": "Von einer Person ohne Board-Bearbeitungsrechte zurückverschoben; die Arbeit wurde nicht fortgesetzt."
       },
@@ -599,10 +599,10 @@
         "bind_failed": "Ohne Rechner ausgeführt: Der Rechner war in diesem Durchlauf nicht erreichbar."
       },
       "sessionSkip": {
-        "waiting_for_input": "Der Zug der Codingsitzung endete, aber der Agent hatte das Ticket bereits gelesen, die Sitzung war beendet oder die Arbeit inaktiv.",
-        "interrupted": "Die Codingsitzung wurde unterbrochen, war aber bereits beendet oder hatte das Ticket verlassen, oder die Arbeit war inaktiv.",
-        "failed": "Die Codingsitzung schlug fehl, war aber bereits beendet oder hatte das Ticket verlassen, oder die Arbeit war inaktiv.",
-        "closed": "Die Codingsitzung wurde geschlossen, hatte sich selbst beendet, die Arbeit war auf einen anderen Rechner gewechselt oder inaktiv."
+        "waiting_for_input": "Der Zug der Codingsitzung endete, aber der Agent hatte ihn bereits gelesen, die Sitzung war inzwischen beendet oder hatte das Ticket verlassen, oder die Arbeit war inaktiv, daher wurde der Agent nicht ausgelöst.",
+        "interrupted": "Die Codingsitzung wurde unterbrochen, war aber inzwischen beendet oder hatte das Ticket verlassen, oder die Arbeit war inaktiv, daher wurde der Agent nicht ausgelöst.",
+        "failed": "Die Codingsitzung schlug fehl, war aber inzwischen beendet oder hatte das Ticket verlassen, oder die Arbeit war inaktiv, daher wurde der Agent nicht ausgelöst.",
+        "closed": "Die Codingsitzung wurde geschlossen, aber der Agent hatte sie selbst geschlossen, die Arbeit war auf einen anderen Rechner gewechselt oder inaktiv, daher wurde der Agent nicht ausgelöst."
       },
       "pickup": "Arbeit am Ticket gestartet.",
       "reentryWake": "Das Ticket kehrte in eine Startspalte zurück; die Arbeit wurde fortgesetzt.",
@@ -785,7 +785,7 @@
       "ticketWork": "Die Ticketarbeit wurde geweckt, um {{versions}}{{saves}} zu prüfen.",
       "agentReview": "Der Agent wurde geweckt, um {{versions}}{{saves}} im Dokument-Thread zu prüfen.",
       "skipped": {
-        "agent_edits_only": "Nur Agenten haben das Dokument gespeichert; niemand wurde ausgelöst.",
+        "agent_edits_only": "Nur Agenten haben das Dokument gespeichert (der Agent selbst, ein anderer Prüfer oder ein anderer Agent, solange Speicherungen anderer Agenten nicht auslösen), daher wurde niemand ausgelöst.",
         "out_of_scope": "Das Dokument verließ den überwachten Bereich vor Ende des Ruhefensters; niemand wurde ausgelöst.",
         "page_gone": "Das Dokument wurde vor Ende des Ruhefensters gelöscht; niemand wurde ausgelöst.",
         "access_lost": "Der Agent verlor den Zugriff auf den Bereich oder dieser ist für den Kanal zu eingeschränkt; der Trigger wurde pausiert.",
