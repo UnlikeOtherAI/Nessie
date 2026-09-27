@@ -152,7 +152,7 @@ export const DeploymentModelsTable = ({
                     onClick={() => onShowAgents(model)}
                     type="button"
                   >
-                    {modelUsageLabel(model)}
+                    {modelUsageLabel(model, (key, options) => t(key, options))}
                   </button>
                 ) : null}
               </td>

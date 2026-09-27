@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Row, RowList } from '../../shared/RowList'
 import { ActorName, shortId, useActorNames } from '../../shared/ActorName'
 import { auditActionLabel, auditOutcome } from './audit-words'
+import { useTranslation } from 'react-i18next'
 
 /** The fields a row reads; an entry's page reads the rest. */
 export type AuditEventRow = Pick<
@@ -23,16 +24,18 @@ export const auditEntryPath = (entryId: string): string =>
  * exact code is on the entry's page), who did it, what it touched, and when.
  */
 export const AuditEventList = ({ entries }: { entries: AuditEventRow[] }) => {
+  const { t, i18n } = useTranslation('operations')
   const resolveActor = useActorNames()
+  const locale = i18n.resolvedLanguage ?? 'en-GB'
 
   return (
-    <RowList label="Audit events">
+    <RowList label={t('audit.events')}>
       {entries.map((entry) => {
         const outcome = auditOutcome(entry.outcome)
         const action = auditActionLabel(entry.action)
         return (
           <Row
-            ariaLabel={`Open ${action}, ${new Date(entry.createdAt).toLocaleString()}`}
+            ariaLabel={t('audit.openEvent', { action, date: new Date(entry.createdAt).toLocaleString(locale) })}
             href={auditEntryPath(entry.id)}
             key={entry.id}
             subtitle={
@@ -57,7 +60,7 @@ export const AuditEventList = ({ entries }: { entries: AuditEventRow[] }) => {
             }
             trailing={
               <span className="text-xs text-[color:var(--tx3)]">
-                {new Date(entry.createdAt).toLocaleString()}
+                {new Date(entry.createdAt).toLocaleString(locale)}
               </span>
             }
           />
