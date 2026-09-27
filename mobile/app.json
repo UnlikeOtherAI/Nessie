@@ -69,6 +69,7 @@
       "expo-notifications",
       "@react-native-firebase/app",
       "@react-native-firebase/crashlytics",
+      "./plugins/with-firebase-cocoapods",
       "react-native-bottom-tabs",
       "expo-web-browser",
       "./plugins/with-android-release-signing",
