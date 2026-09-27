@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { MailboxConnectionForm } from '../mailbox-connections/MailboxConnectionForm'
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -27,6 +28,7 @@ export const EmailAccountConnectCard = ({
 }: {
   metadata: Record<string, unknown> | undefined
 }) => {
+  const { t } = useTranslation('channels')
   const scope = readEmailAccountConnectScope(metadata)
   if (!scope) return null
   const shared = scope === 'team'
@@ -34,14 +36,13 @@ export const EmailAccountConnectCard = ({
   return (
     <div className="mt-2 max-w-2xl rounded-lg border border-[var(--sep)] bg-[var(--panel)] p-3">
       <span className="text-[11px] font-semibold uppercase text-[var(--tx3)]">
-        Email account
+        {t('emailConnect.heading')}
       </span>
       <div className="mt-1 text-sm font-semibold text-[var(--tx)]">
-        {shared ? 'Connect shared email securely' : 'Connect email securely'}
+        {shared ? t('emailConnect.sharedTitle') : t('emailConnect.personalTitle')}
       </div>
       <p className="mt-1 text-sm leading-6 text-[var(--tx2)]">
-        Start with the address. Nessie will find the provider and use the safest
-        available connection method.
+        {t('emailConnect.description')}
       </p>
       <div className="mt-3">
         <MailboxConnectionForm scope={scope} />

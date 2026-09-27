@@ -45,7 +45,8 @@
     "dropFiles": "Déposez les fichiers pour répondre",
     "loadError": "Impossible de charger ce fil. Il a peut-être été supprimé.",
     "deletedReply": "Vous ne pouvez pas répondre à un message supprimé.",
-    "alsoSendTo": "Envoyer aussi dans {{channel}}"
+    "alsoSendTo": "Envoyer aussi dans {{channel}}",
+    "deletedRoot": "Le message d’origine a été supprimé. Les réponses sont désactivées."
   },
   "createChannel": {
     "error": "Impossible de créer le canal.",
@@ -125,7 +126,10 @@
     "reply": "Répondre dans le fil",
     "edit": "Modifier le message",
     "delete": "Supprimer le message",
-    "editMarkdown": "Modifier le Markdown du message"
+    "editMarkdown": "Modifier le Markdown du message",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "fromThread": "depuis un fil"
   },
   "messageFeed": {
     "deleted": "Le message a été supprimé",
@@ -147,7 +151,9 @@
     "thinking": "réfléchit",
     "running": "en cours",
     "namedThinking": "{{name}} réfléchit…",
-    "thinkingPlaceholder": "… réflexion en cours …"
+    "thinkingPlaceholder": "… réflexion en cours …",
+    "messageFrom": "Message de {{name}}",
+    "openAuthor": "Ouvrir {{name}}"
   },
   "header": {
     "personalAssistant": "Assistant personnel",
@@ -319,7 +325,8 @@
     "instructions": "Instructions",
     "noSystemPrompt": "Aucun prompt système n’est encore configuré pour cet agent.",
     "tools": "Outils",
-    "toolsDescription": "Tout ce à quoi {{name}} peut accéder pendant une exécution."
+    "toolsDescription": "Tout ce à quoi {{name}} peut accéder pendant une exécution.",
+    "open": "Ouvrir l’agent"
   },
   "userInfo": {
     "conversationUnavailable": "Conversation indisponible",
@@ -376,7 +383,8 @@
       "conversations": "Chats",
       "browser": "Navigateur",
       "browsingNow": "Navigation en cours",
-      "conversationRunning": "Une autre conversation est en cours"
+      "conversationRunning": "Une autre conversation est en cours",
+      "crowdedReason": "Il n’y a pas assez de place à côté de cette conversation. Fermez le fil ou le tableau de bord, ou élargissez la fenêtre."
     },
     "automation": {
       "startFailed": "Impossible de démarrer l’exécution",
@@ -750,9 +758,86 @@
       "charsCount_few": "{{count}} caractères",
       "charsCount_many": "{{count}} caractères",
       "showAllTurns": "Afficher les {{count}} tours",
-      "charsCount": "{{count}} caractères"
+      "charsCount": "{{count}} caractères",
+      "fullTranscript": "Transcription complète"
     },
     "shareThisReply": "Partager cette réponse",
-    "alwaysAllowHere": "Toujours autoriser ici"
+    "alwaysAllowHere": "Toujours autoriser ici",
+    "mentionInvite": {
+      "title_one": "Inviter {{names}} dans #{{channel}} ?",
+      "title_other": "Les inviter dans #{{channel}} ?",
+      "body_one": "{{names}} ne fait pas partie de #{{channel}} et ne peut pas le voir. L’invitation lui donnera accès au canal et à son historique.",
+      "body_other": "{{names}} ne font pas partie de #{{channel}} et ne peuvent pas le voir. L’invitation leur donnera accès au canal et à son historique.",
+      "withoutInvite": "Si vous envoyez sans inviter, ces personnes ne seront pas averties et ne verront pas le message.",
+      "refusal": "Vous ne pouvez pas ajouter de personnes à ce canal. Demandez à un membre de les inviter.",
+      "cancel": "Annuler",
+      "sendWithout": "Envoyer sans inviter"
+    }
+  },
+  "agentInfo": {
+    "close": "Fermer",
+    "assistantPrivate": "Cet assistant est présent dans ce canal. Ses paramètres, outils et son activité restent privés à son propriétaire.",
+    "openActivity": "Ouvrir l’activité",
+    "participantTitle": "Participant : {{name}}",
+    "infoTitle": "À propos de {{name}}"
+  },
+  "commsConnect": {
+    "connected": "Connecté",
+    "opening": "Ouverture…",
+    "connectedAccounts": "Comptes connectés",
+    "title": "Connectez vos comptes de communication",
+    "description": "Associez un compte pour que je puisse vous aider dans vos messages. Vous choisissez exactement ce qui est importé et pouvez vous déconnecter à tout moment.",
+    "startError": "Impossible de démarrer la connexion. Réessayez.",
+    "connectSlack": "Connecter Slack",
+    "connectGmail": "Connecter Gmail",
+    "connectMicrosoft": "Connecter Microsoft"
+  },
+  "emailConnect": {
+    "heading": "Compte e-mail",
+    "sharedTitle": "Connecter un e-mail partagé en toute sécurité",
+    "personalTitle": "Connecter un e-mail en toute sécurité",
+    "description": "Commencez par l’adresse. Nessie trouvera le fournisseur et utilisera la méthode de connexion la plus sûre disponible."
+  },
+  "externalAgent": {
+    "tryAsking": "Essayez de demander"
+  },
+  "googleScope": {
+    "needed": "Autorisation requise",
+    "startError": "Impossible de lancer la demande d’autorisation. Réessayez.",
+    "opening": "Ouverture…",
+    "grant": "Autoriser"
+  },
+  "workflowRun": {
+    "view": "Afficher l’exécution",
+    "retry": "Réessayer",
+    "retrying": "Nouvelle tentative…",
+    "retryTitle": "Impossible de relancer l’exécution",
+    "retriedTitle": "Exécution relancée",
+    "retriedBody": "Le workflow repart du début."
+  },
+  "replySummary": {
+    "replyCount_one": "{{count}} réponse",
+    "replyCount_other": "{{count}} réponses",
+    "replyCount_few": "{{count}} réponses",
+    "replyCount_many": "{{count}} réponses",
+    "lastReply": "Dernière réponse {{time}}",
+    "replyCount": "{{count}} réponses"
+  },
+  "messageRef": {
+    "earlierMessage": "Message précédent",
+    "goToEarlierMessage": "Aller au message précédent",
+    "goToEarlierMessageFrom": "Aller au message précédent de {{name}}"
+  },
+  "sidePanel": {
+    "close": "Fermer {{panel}}",
+    "resize": "Redimensionner {{panel}}"
+  },
+  "reactions": {
+    "addEmoji": "Ajouter la réaction {{emoji}}",
+    "removeEmoji": "Retirer la réaction {{emoji}}",
+    "reactedWith": "a réagi avec {{emoji}}",
+    "popoverLabel": "{{names}} ont réagi avec {{emoji}}",
+    "someone": "Quelqu’un",
+    "withOthers": "{{names}} et {{countLabel}} de plus"
   }
 }

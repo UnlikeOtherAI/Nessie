@@ -240,7 +240,7 @@ export const ChannelAgentInfoDrawer = ({
         open
         side="right"
         size="md"
-        title={`${agent.displayName} participant`}
+        title={t('agentInfo.participantTitle', { name: agent.displayName })}
       >
         <div
           className={[
@@ -264,12 +264,11 @@ export const ChannelAgentInfoDrawer = ({
               onClick={onClose}
               type="button"
             >
-              Close
+              {t('agentInfo.close')}
             </button>
           </header>
           <div className="p-5 text-sm leading-6 text-[color:var(--tx2)]">
-            This assistant is present in this channel. Its settings, tools, and activity
-            remain private to its owner.
+            {t('agentInfo.assistantPrivate')}
           </div>
         </div>
       </Sheet>
@@ -280,7 +279,7 @@ export const ChannelAgentInfoDrawer = ({
 
   return (
     <>
-      <Sheet onClose={onClose} open side="right" size="md" title={`${agent.name} info`}>
+      <Sheet onClose={onClose} open side="right" size="md" title={t('agentInfo.infoTitle', { name: agent.name })}>
         <div
           className={[
             'admin-chat-surface flex h-full w-full min-h-0 flex-col',
@@ -328,7 +327,7 @@ export const ChannelAgentInfoDrawer = ({
                 onClick={onClose}
                 type="button"
               >
-                Close
+                {t('agentInfo.close')}
               </button>
             </div>
             {agent.systemPrompt ? (
@@ -341,7 +340,7 @@ export const ChannelAgentInfoDrawer = ({
               onClick={() => onOpenActivity(agent.id)}
               type="button"
             >
-              Open activity
+              {t('agentInfo.openActivity')}
             </button>
           </header>
 

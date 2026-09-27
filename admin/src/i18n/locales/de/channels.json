@@ -45,7 +45,8 @@
     "dropFiles": "Dateien für die Antwort hier ablegen",
     "loadError": "Dieser Thread konnte nicht geladen werden. Möglicherweise wurde er entfernt.",
     "deletedReply": "Auf eine gelöschte Nachricht kannst du nicht antworten.",
-    "alsoSendTo": "Auch an {{channel}} senden"
+    "alsoSendTo": "Auch an {{channel}} senden",
+    "deletedRoot": "Die Stammnachricht wurde gelöscht. Antworten sind deaktiviert."
   },
   "createChannel": {
     "error": "Kanal konnte nicht erstellt werden.",
@@ -125,7 +126,10 @@
     "reply": "Im Thread antworten",
     "edit": "Nachricht bearbeiten",
     "delete": "Nachricht löschen",
-    "editMarkdown": "Markdown der Nachricht bearbeiten"
+    "editMarkdown": "Markdown der Nachricht bearbeiten",
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "fromThread": "aus einem Thread"
   },
   "messageFeed": {
     "deleted": "Nachricht wurde gelöscht",
@@ -147,7 +151,9 @@
     "thinking": "denkt nach",
     "running": "arbeitet",
     "namedThinking": "{{name}} denkt nach…",
-    "thinkingPlaceholder": "… denkt nach …"
+    "thinkingPlaceholder": "… denkt nach …",
+    "messageFrom": "Nachricht von {{name}}",
+    "openAuthor": "{{name}} öffnen"
   },
   "header": {
     "personalAssistant": "Persönlicher Assistent",
@@ -319,7 +325,8 @@
     "instructions": "Anweisungen",
     "noSystemPrompt": "Für diesen Agent ist noch kein System-Prompt konfiguriert.",
     "tools": "Tools",
-    "toolsDescription": "Alles, worauf {{name}} während einer Ausführung zugreifen kann."
+    "toolsDescription": "Alles, worauf {{name}} während einer Ausführung zugreifen kann.",
+    "open": "Agent öffnen"
   },
   "userInfo": {
     "conversationUnavailable": "Unterhaltung nicht verfügbar",
@@ -376,7 +383,8 @@
       "conversations": "Chats",
       "browser": "Browser",
       "browsingNow": "Durchsucht gerade",
-      "conversationRunning": "Eine andere Unterhaltung läuft"
+      "conversationRunning": "Eine andere Unterhaltung läuft",
+      "crowdedReason": "Neben dieser Unterhaltung ist kein Platz. Schließen Sie den Thread oder das Dashboard oder verbreitern Sie das Fenster."
     },
     "automation": {
       "startFailed": "Ausführung konnte nicht gestartet werden",
@@ -750,9 +758,86 @@
       "charsCount_few": "{{count}} Zeichen",
       "charsCount_many": "{{count}} Zeichen",
       "showAllTurns": "Alle {{count}} Gesprächsbeiträge anzeigen",
-      "charsCount": "{{count}} Zeichen"
+      "charsCount": "{{count}} Zeichen",
+      "fullTranscript": "Vollständiges Transkript"
     },
     "shareThisReply": "Diese Antwort teilen",
-    "alwaysAllowHere": "Hier immer erlauben"
+    "alwaysAllowHere": "Hier immer erlauben",
+    "mentionInvite": {
+      "title_one": "{{names}} zu #{{channel}} einladen?",
+      "title_other": "Diese Personen zu #{{channel}} einladen?",
+      "body_one": "{{names}} ist nicht in #{{channel}} und kann den Kanal nicht sehen. Durch die Einladung erhält die Person Zugriff auf den Kanal und seinen Verlauf.",
+      "body_other": "{{names}} sind nicht in #{{channel}} und können den Kanal nicht sehen. Durch die Einladung erhalten sie Zugriff auf den Kanal und seinen Verlauf.",
+      "withoutInvite": "Wenn Sie ohne Einladung senden, werden die Personen nicht benachrichtigt und sehen die Nachricht nicht.",
+      "refusal": "Sie können in diesen Kanal keine Personen einladen. Bitten Sie ein Mitglied darum.",
+      "cancel": "Abbrechen",
+      "sendWithout": "Ohne Einladung senden"
+    }
+  },
+  "agentInfo": {
+    "close": "Schließen",
+    "assistantPrivate": "Dieser Assistent ist in diesem Kanal vorhanden. Seine Einstellungen, Tools und Aktivitäten bleiben für den Besitzer privat.",
+    "openActivity": "Aktivität öffnen",
+    "participantTitle": "{{name}} · Teilnehmer",
+    "infoTitle": "Info zu {{name}}"
+  },
+  "commsConnect": {
+    "connected": "Verbunden",
+    "opening": "Wird geöffnet…",
+    "connectedAccounts": "Verbundene Konten",
+    "title": "Kommunikationskonten verbinden",
+    "description": "Verknüpfen Sie ein Konto, damit ich Ihnen bei Ihren Nachrichten helfen kann. Sie bestimmen genau, was importiert wird, und können die Verbindung jederzeit trennen.",
+    "startError": "Verbindung konnte nicht gestartet werden. Bitte versuchen Sie es erneut.",
+    "connectSlack": "Slack verbinden",
+    "connectGmail": "Gmail verbinden",
+    "connectMicrosoft": "Microsoft verbinden"
+  },
+  "emailConnect": {
+    "heading": "E-Mail-Konto",
+    "sharedTitle": "Gemeinsame E-Mail sicher verbinden",
+    "personalTitle": "E-Mail sicher verbinden",
+    "description": "Beginnen Sie mit der Adresse. Nessie findet den Anbieter und verwendet die sicherste verfügbare Verbindungsmethode."
+  },
+  "externalAgent": {
+    "tryAsking": "Fragen Sie zum Beispiel"
+  },
+  "googleScope": {
+    "needed": "Berechtigung erforderlich",
+    "startError": "Berechtigungsanfrage konnte nicht gestartet werden. Bitte versuchen Sie es erneut.",
+    "opening": "Wird geöffnet…",
+    "grant": "Zugriff gewähren"
+  },
+  "workflowRun": {
+    "view": "Lauf anzeigen",
+    "retry": "Erneut versuchen",
+    "retrying": "Wird erneut gestartet…",
+    "retryTitle": "Lauf konnte nicht erneut gestartet werden",
+    "retriedTitle": "Lauf erneut gestartet",
+    "retriedBody": "Der Workflow beginnt wieder von vorn."
+  },
+  "replySummary": {
+    "replyCount_one": "{{count}} Antwort",
+    "replyCount_other": "{{count}} Antworten",
+    "replyCount_few": "{{count}} Antworten",
+    "replyCount_many": "{{count}} Antworten",
+    "lastReply": "Letzte Antwort {{time}}",
+    "replyCount": "{{count}} Antworten"
+  },
+  "messageRef": {
+    "earlierMessage": "Vorherige Nachricht",
+    "goToEarlierMessage": "Zur vorherigen Nachricht springen",
+    "goToEarlierMessageFrom": "Zur vorherigen Nachricht von {{name}} springen"
+  },
+  "sidePanel": {
+    "close": "{{panel}} schließen",
+    "resize": "Größe von {{panel}} ändern"
+  },
+  "reactions": {
+    "addEmoji": "Reaktion {{emoji}} hinzufügen",
+    "removeEmoji": "Reaktion {{emoji}} entfernen",
+    "reactedWith": "reagierte mit {{emoji}}",
+    "popoverLabel": "{{names}} reagierten mit {{emoji}}",
+    "someone": "Jemand",
+    "withOthers": "{{names}} und {{countLabel}} weitere"
   }
 }

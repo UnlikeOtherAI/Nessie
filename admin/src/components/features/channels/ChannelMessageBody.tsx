@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { isResearchRunRefMessage } from '@nessie/schemas'
 import type { ThreadMessageRecord } from '../../../lib/api-client'
 import type { AttachmentRecord } from '../../../lib/uploads'
@@ -90,6 +91,7 @@ export const ChannelMessageBody = ({
   resolveReactorName,
   resolveThreadParticipant,
 }: ChannelMessageBodyProps) => {
+  const { t } = useTranslation('channels')
   const voiceCall = readVoiceCallRecord(message.metadata)
   const attachments = useMessageAttachments((message.attachmentCount ?? 1) > 0 ? message.id : null)
   const transcriptAttachment = voiceCall?.transcriptAttachmentId
@@ -132,14 +134,14 @@ export const ChannelMessageBody = ({
               onClick={() => onSubmitEdit(message.id)}
               type="button"
             >
-              Save
+              {t('messageActions.save')}
             </button>
             <button
               className="admin-button admin-button-secondary"
               onClick={onCancelEdit}
               type="button"
             >
-              Cancel
+              {t('messageActions.cancel')}
             </button>
           </div>
         </div>
@@ -238,7 +240,7 @@ export const ChannelMessageBody = ({
           }}
           type="button"
         >
-          from a thread
+          {t('messageActions.fromThread')}
         </button>
       ) : null}
       {!isEditingMessage ? (
