@@ -181,7 +181,8 @@
     "loading": "Fehlgeschlagene Durchläufe werden geladen…",
     "loadFailed": "Fehlgeschlagene Durchläufe konnten nicht geladen werden.",
     "empty": "Kürzlich ist kein unbeaufsichtigter Durchlauf fehlgeschlagen.",
-    "run": "Durchlauf {{runId}}"
+    "run": "Durchlauf {{runId}}",
+    "messageUnavailable": "Dieser Lauf ist fehlgeschlagen. Öffnen Sie den Lauf für weitere Details."
   },
   "triggers": {
     "groups": {

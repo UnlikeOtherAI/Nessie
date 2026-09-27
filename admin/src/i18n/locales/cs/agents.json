@@ -181,7 +181,8 @@
     "loading": "Načítání nedávných selhání…",
     "loadFailed": "Nedávná selhání se nepodařilo načíst.",
     "empty": "V poslední době neselhal žádný běh bez dozoru.",
-    "run": "Běh {{runId}}"
+    "run": "Běh {{runId}}",
+    "messageUnavailable": "Toto spuštění selhalo. Podrobnosti zobrazíte po otevření spuštění."
   },
   "triggers": {
     "groups": {

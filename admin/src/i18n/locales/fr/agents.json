@@ -181,7 +181,8 @@
     "loading": "Chargement des échecs récents…",
     "loadFailed": "Impossible de charger les échecs récents.",
     "empty": "Aucune exécution sans surveillance n’a échoué récemment.",
-    "run": "Exécution {{runId}}"
+    "run": "Exécution {{runId}}",
+    "messageUnavailable": "Cette exécution a échoué. Ouvrez-la pour en savoir plus."
   },
   "triggers": {
     "groups": {

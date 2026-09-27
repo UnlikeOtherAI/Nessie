@@ -69,8 +69,8 @@ export const DetailsResponses = ({ boundAgents, channel }: DetailsResponsesProps
       await updateChannel.mutateAsync({ channelId: channel.id, decisionPolicy: parsed.data })
       setSavedPolicy(serialize(parsed.data))
       setSaved(true)
-    } catch (cause) {
-      setFormError(cause instanceof Error ? cause.message : 'The decisions could not be saved.')
+    } catch {
+      setFormError(t('overhaul.decisionsSaveFailed'))
     }
   }
 
