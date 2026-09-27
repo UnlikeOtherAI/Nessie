@@ -126,7 +126,7 @@ export const appConnectInFlight = (phase: ConnectPhase): boolean =>
 /** "by GitHub, Inc. · Development", or just the category when nobody claims it. */
 export const appProviderLine = (app: AppDetailRecord): string => {
   const category = appCategoryLabel(app)
-  return app.vendor ? `by ${app.vendor} · ${category}` : category
+  return app.vendor ? appText('detail.providerLine', { vendor: app.vendor, category }) : category
 }
 
 /** The line under the CTA: what you get, in the store's own vocabulary. */

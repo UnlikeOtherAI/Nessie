@@ -151,7 +151,8 @@
     "connectedJustNow": "Gerade verbunden",
     "connectedOn": "Verbunden am {{date}}",
     "noProjectsYet": "Noch keine Projekte.",
-    "emptyCapabilityList": "Noch nichts anzuzeigen. Sobald diese App verbunden ist, erscheint hier alles, was sie kann."
+    "emptyCapabilityList": "Noch nichts anzuzeigen. Sobald diese App verbunden ist, erscheint hier alles, was sie kann.",
+    "providerLine": "von {{vendor}} · {{category}}"
   },
   "connect": {
     "reviewTitle": "Verbindung mit {{name}} prüfen",

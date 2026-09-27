@@ -1,0 +1,77 @@
+{
+  "lease": {
+    "localApps": "local apps",
+    "until": "until {{time}}",
+    "agent": "The agent",
+    "description": "{{agent}} can use local apps on {{executor}} for your own messages in this conversation until {{time}}, or until you end it.",
+    "endOnComputer": "End local apps on {{executor}}",
+    "end": "End",
+    "endFailed": "Local apps could not be ended. Try again."
+  },
+  "panel": {
+    "title": "Local apps in use",
+    "description": "A person who starts local apps in a conversation keeps them for their own messages there until the lease ends. End stops any further use.",
+    "loadError": "Local apps in use could not be loaded.",
+    "loading": "Loading local apps in use…",
+    "limit": "Showing the {{count}} most recently used.",
+    "agent": "Agent",
+    "conversation": "Conversation",
+    "conversationMissing": "A conversation you are not in",
+    "person": "Person",
+    "lastUsed": "Last used",
+    "empty": "Nobody is using local apps on this computer.",
+    "agentMissing": "An agent you cannot see",
+    "endForPerson": "End local apps for {{person}}"
+  },
+  "standing": {
+    "status": {
+      "preparing": "Awaiting confirmation",
+      "live": "Live",
+      "suspended": "Suspended",
+      "ended": "Ended"
+    },
+    "reason": {
+      "triggerChanged": "The trigger was edited",
+      "descriptorChanged": "The reviewed setup of one of its machines changed",
+      "agentChanged": "The agent’s instructions, model, tools or connectors were edited",
+      "fallback": "Something it relies on changed"
+    },
+    "state": {
+      "suspendedLine": "{{reason}}, so it waits until {{author}} confirms again.",
+      "preparingLine": "Nothing runs here until {{author}} confirms it.",
+      "header": "State"
+    },
+    "ticketsHeader": "Tickets",
+    "holder": {
+      "working": "holds this machine, working",
+      "paused": "holds this machine, paused until it reconnects"
+    },
+    "unreadableHolder": "A ticket you cannot open",
+    "trigger": {
+      "named": "“{{name}}”",
+      "deleted": "a deleted trigger",
+      "header": "Trigger"
+    },
+    "agent": "Agent",
+    "agentMissing": "An unnamed agent",
+    "setUpBy": "set up by {{author}}",
+    "title": "Standing access",
+    "description": "Ticket triggers whose work runs on this machine as its owner, confirmed once.",
+    "loadError": "Standing access could not be loaded.",
+    "loading": "Loading standing access…",
+    "empty": "No trigger’s work runs on this machine.",
+    "end": {
+      "confirm": "End standing access",
+      "confirmTitle": "End standing access?",
+      "title": "End standing access for {{trigger}}?",
+      "action": "End",
+      "aria": "End standing access for {{trigger}}",
+      "failed": "That standing access could not be ended. Try again.",
+      "bodyNamed": "Ending this access cancels tickets that are working or waiting and closes their coding sessions on these machines. {{author}} must set up access for “{{trigger}}” again before any tickets can run on a machine.",
+      "bodyDeleted": "Ending this access cancels tickets that are working or waiting and closes their coding sessions on these machines. {{author}} must set up access again before any tickets can run on a machine."
+    },
+    "tickets_one": "{{count}} ticket working here",
+    "tickets_other": "{{count}} tickets working here",
+    "tickets_few": "{{count}} tickets working here"
+  }
+}

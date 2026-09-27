@@ -7,10 +7,13 @@ import { renderToStaticMarkup } from 'react-dom/server'
 
 import { AlertRow } from '../src/components/shared/AlertRow.js'
 import { getAlertLink, type UserAlertRecord } from '../src/facades/alerts/hooks.js'
+import { initializeTestLocalization } from './support/localization-assertions.js'
 
 // The production Vite transform injects the JSX runtime. Node's lightweight
 // tsx loader uses the classic transform for imported TSX modules.
 ;(globalThis as typeof globalThis & { React: typeof ReactNamespace }).React = ReactNamespace
+
+await initializeTestLocalization()
 
 const missedCall: UserAlertRecord = {
   actorAgentId: null,
