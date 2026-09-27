@@ -1,4 +1,6 @@
+import { useEffect } from 'react';
 import type { AgentRecord, ChannelRecord } from '../../lib/api-client';
+import { NATIVE_LIST_SURFACE_EVENT } from '../../lib/native-chrome-theme';
 import { useLocation } from 'react-router-dom';
 import { useScrollMemory } from '../../hooks/useScrollMemory';
 import { isReactNativeWebView } from '../../lib/native-shell';
@@ -128,6 +130,12 @@ export const SidebarNav = (props: SidebarNavProps) => {
     unreadDirectMessageCount,
   } = props;
   const nativeTouchShell = isReactNativeWebView();
+  // The native creation control floats over this list and tints its sheet with
+  // the list's own colours, which the chrome publisher reads when it posts. A
+  // list that mounts after that post (a tab change) asks it to read again.
+  useEffect(() => {
+    if (nativeTouchShell) window.dispatchEvent(new Event(NATIVE_LIST_SURFACE_EVENT));
+  }, [nativeTouchShell]);
   // This one channel-list scroller is shared across every route in the
   // section (channel A -> B never remounts it), so its remembered position
   // only needs to survive it swapping out for another section's sidebar and
