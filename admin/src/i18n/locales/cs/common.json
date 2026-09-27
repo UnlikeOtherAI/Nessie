@@ -242,5 +242,10 @@
   },
   "notifications": {
     "newMessage": "Nová zpráva"
+  },
+  "recipientCategory": {
+    "person": "Osoba",
+    "privateAgent": "Soukromý agent",
+    "sharedAgent": "Sdílený agent"
   }
 }

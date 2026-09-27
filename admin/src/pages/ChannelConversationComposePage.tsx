@@ -4,6 +4,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { CHAT_MESSAGE_MAX_CHARS } from '@nessie/schemas'
 import { useAgents } from '../facades/agents/hooks'
+import { AGENT_DESIGNER_SLUG, DASHBOARD_DESIGNER_SLUG } from '../facades/global-agents/hooks'
 import { useStartChannelConversation } from '../facades/channels/hooks'
 import { useSendMessageToThread } from '../facades/messages/hooks'
 import type { SecretRecord } from '../facades/secrets/hooks'
@@ -40,15 +41,18 @@ const getRecipientName = (
   recipient: Recipient,
   usersById: Map<string, UserRecord>,
   agentsById: Map<string, AgentRecord>,
+  unknownUser: string,
+  unknownAgent: string,
 ): string => {
   if (recipient.kind === 'user') {
-    return usersById.get(recipient.id)?.displayName ?? 'Unknown user'
+    return usersById.get(recipient.id)?.displayName ?? unknownUser
   }
-  return agentsById.get(recipient.id)?.name ?? 'Unknown agent'
+  return agentsById.get(recipient.id)?.name ?? unknownAgent
 }
 
 export const ChannelConversationComposePage = () => {
   const { t } = useTranslation('channels')
+  const { t: tCommon } = useTranslation('common')
   const location = useLocation()
   const navigate = useNavigate()
   const phoneLayout = usePhoneLayout()
@@ -117,8 +121,31 @@ export const ChannelConversationComposePage = () => {
     [users],
   )
   const agents = useMemo(
-    () => selectAddressableAgents(allAgents, { isAdmin }),
-    [allAgents, isAdmin],
+    () => selectAddressableAgents(allAgents, { isAdmin }).map((agent) => {
+      if (agent.agentKind === 'personal_assistant') {
+        return {
+          ...agent,
+          name: t('compose.systemAgents.personalAssistantName'),
+          role: t('compose.systemAgents.personalAssistantRole'),
+        }
+      }
+      if (agent.systemSlug === AGENT_DESIGNER_SLUG) {
+        return {
+          ...agent,
+          name: t('compose.systemAgents.agentDesignerName'),
+          role: t('compose.systemAgents.agentDesignerRole'),
+        }
+      }
+      if (agent.systemSlug === DASHBOARD_DESIGNER_SLUG) {
+        return {
+          ...agent,
+          name: t('compose.systemAgents.dashboardDesignerName'),
+          role: t('compose.systemAgents.dashboardDesignerRole'),
+        }
+      }
+      return agent
+    }),
+    [allAgents, isAdmin, t],
   )
   const agentsById = useMemo(
     () => new Map(agents.map((agent) => [agent.id, agent])),
@@ -130,11 +157,13 @@ export const ChannelConversationComposePage = () => {
       recipients.map((recipient) => ({
         detail: recipient.kind === 'user' ? 'person' : 'agent',
         id: recipient.id,
-        name: getRecipientName(recipient, usersById, agentsById),
+        name: getRecipientName(
+          recipient, usersById, agentsById, tCommon('unknownUser'), tCommon('unknownAgent'),
+        ),
         trigger: '@',
         type: recipient.kind,
       })),
-    [agentsById, recipients, usersById],
+    [agentsById, recipients, tCommon, usersById],
   )
 
   // Enter empties the editor before the send is attempted (`MentionInput`), so

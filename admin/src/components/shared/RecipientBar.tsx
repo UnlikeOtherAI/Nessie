@@ -78,6 +78,11 @@ export const RecipientBar = ({
   inputRef: callerRef,
 }: RecipientBarProps) => {
   const { t } = useTranslation('common')
+  const categoryLabels: Record<RecipientOption['category'], string> = {
+    person: t('recipientCategory.person'),
+    'private agent': t('recipientCategory.privateAgent'),
+    'shared agent': t('recipientCategory.sharedAgent'),
+  }
   const ownRef = useRef<HTMLInputElement>(null)
   const inputRef = callerRef ?? ownRef
   const [query, setQuery] = useState('')
@@ -257,7 +262,7 @@ export const RecipientBar = ({
                 {option.kind === 'agent' && option.agentVisibility ? (
                   <AgentVisibilityPill visibility={option.agentVisibility} />
                 ) : (
-                  <span className="text-xs opacity-60">{option.category}</span>
+                  <span className="text-xs opacity-60">{categoryLabels[option.category]}</span>
                 )}
               </span>
             </button>

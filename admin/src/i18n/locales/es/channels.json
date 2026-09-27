@@ -8,7 +8,15 @@
     "to": "Para",
     "searchRecipients": "Buscar personas o agentes",
     "messagePlaceholder": "Mensaje",
-    "dropFiles": "Suelta los archivos para adjuntarlos"
+    "dropFiles": "Suelta los archivos para adjuntarlos",
+    "systemAgents": {
+      "personalAssistantName": "Asistente personal",
+      "personalAssistantRole": "asistente personal",
+      "agentDesignerName": "Diseñador de agentes",
+      "agentDesignerRole": "diseñador de agentes",
+      "dashboardDesignerName": "Diseñador de paneles",
+      "dashboardDesignerRole": "diseñador de paneles"
+    }
   },
   "channels": {
     "messagePersonalAssistant": "Escribir al asistente personal",
