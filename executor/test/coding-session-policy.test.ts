@@ -257,7 +257,7 @@ test('the facts are part of the signed descriptor and of its policy digest', asy
     assert.deepEqual(ExecutorCapabilityDescriptorSchema.parse(signed.descriptor).codingSessions, plan.facts)
     const widened = buildSignedDescriptor(key, policy(wider.facts), noSandboxHost)
     assert.deepEqual(ExecutorCapabilityDescriptorSchema.parse(widened.descriptor).codingSessions?.maxBudgetUsd, {
-      claude: 500, codex: null,
+      claude: 500, codex: null, terminal: null,
     }, 'the signed facts name the budget, so the server can check it')
     assert.notEqual(widened.descriptor.localPolicyDigest, signed.descriptor.localPolicyDigest)
     // A bare Bash lets Claude Code run any command unasked, and the signed facts say so.
