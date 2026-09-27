@@ -5,6 +5,7 @@ import {
   faPenToSquare,
   faPlus,
   faRobot,
+  faTicket,
 } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { Popover } from '../../components/overlays/Popover'
@@ -17,6 +18,8 @@ type CreateMenuTriggerProps = {
   onCreateChannel: () => void
   onCreateMessage: () => void
   onCreateProject: () => void
+  /** Absent when the person has no project to put a ticket in: no row then. */
+  onCreateTicket?: () => void
 }
 
 type CreateMenuPopoverProps = CreateMenuTriggerProps & {
@@ -41,6 +44,7 @@ const CreateMenuPopover = ({
   onCreateChannel,
   onCreateMessage,
   onCreateProject,
+  onCreateTicket,
   open,
 }: CreateMenuPopoverProps) => {
   const { t } = useTranslation('shell')
@@ -70,6 +74,17 @@ const CreateMenuPopover = ({
           <span className="block text-xs text-[color:var(--tx3)]">{t('create.messageDescription')}</span>
         </span>
       </button>
+      {onCreateTicket ? (
+        <button className={actionRowClassName} onClick={() => select(onCreateTicket)} type="button">
+          <span className="create-menu-icon create-menu-icon-ticket" aria-hidden="true">
+            <FontAwesomeIcon icon={faTicket} />
+          </span>
+          <span className="min-w-0">
+            <span className="block text-sm font-semibold text-[color:var(--tx)]">{t('create.ticket')}</span>
+            <span className="block text-xs text-[color:var(--tx3)]">{t('create.ticketDescription')}</span>
+          </span>
+        </button>
+      ) : null}
       <button className={actionRowClassName} onClick={() => select(onCreateChannel)} type="button">
         <span className="create-menu-icon create-menu-icon-channel" aria-hidden="true">
           <FontAwesomeIcon icon={faHashtag} />
@@ -109,6 +124,7 @@ export const CreateMenuTrigger = ({
   onCreateChannel,
   onCreateMessage,
   onCreateProject,
+  onCreateTicket,
 }: CreateMenuTriggerProps) => {
   const { t } = useTranslation('shell')
   const buttonRef = useRef<HTMLButtonElement>(null)
@@ -152,6 +168,7 @@ export const CreateMenuTrigger = ({
         onCreateChannel={onCreateChannel}
         onCreateMessage={onCreateMessage}
         onCreateProject={onCreateProject}
+        onCreateTicket={onCreateTicket}
         open={isOpen}
       />
       <RailTooltip

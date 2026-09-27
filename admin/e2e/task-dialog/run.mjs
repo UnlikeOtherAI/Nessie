@@ -75,6 +75,8 @@ const uploads = { hold: false, count: 0 }
 
 const PROJECT = '10000000-0000-4000-8000-000000000002'
 const BOARD = '10000000-0000-4000-8000-000000000003'
+const OTHER_BOARD = '10000000-0000-4000-8000-000000000008'
+const OTHER_PROJECT = '10000000-0000-4000-8000-000000000009'
 const PERSON = '20000000-0000-4000-8000-000000000001'
 const IMAGE_ID = '40000000-0000-4000-8000-000000000001'
 const REMOVED_ID = '40000000-0000-4000-8000-000000000005'
@@ -237,7 +239,7 @@ const assertDetails = async (page) => {
   assert.equal(await attachments.locator('li[data-attachment-id]').count(), 4)
   await attachments.getByText('in description').waitFor()
   await attachments.getByText('Checkout redesign — Figma').waitFor()
-  await attachments.getByText("Couldn't copy from Linear").waitFor()
+  await attachments.getByText('Could not copy from Linear').waitFor()
   assert.equal(await attachments.getByRole('link', { name: 'Open in Linear ↗' }).count(), 1)
   await assertRemovedRow(attachments, { byName: 'Jana Nováková', reason: '“Superseded by v2”' })
   // The header counts live rows, then the removed ones.
@@ -397,7 +399,7 @@ try {
   {
     const page = await open(desktop, 'scenario=mirrored-readonly')
     const dialog = page.getByRole('dialog', { name: 'Task details' })
-    await dialog.getByText(/Linear owns its status, assignee and\s+title here/).waitFor()
+    await dialog.getByText(/Linear owns this task’s status, assignee,? and\s+title/).waitFor()
     const field = dialog.locator('.admin-token-input').first()
     await field.getByText('Bug', { exact: true }).waitFor()
     assert.equal(await field.getByRole('button', { name: 'Remove Bug' }).count(), 0, 'a source-owned pill is locked')
@@ -439,6 +441,81 @@ try {
     assert.equal(await dialog.getByTestId('task-comments').count(), 0)
     assert.equal(await dialog.getByTestId('task-attachments').count(), 0)
     await page.close()
+  }
+
+  // 31–33 — the Create menu's Ticket: no project given, so the dialog asks
+  // where the ticket goes, offers that board's labels, and remembers the
+  // choice on this device for the next ticket.
+  {
+    const stored = `nessie.ticketDestination.${me.context.organizationId}.${PERSON}`
+    const labelOptions = async (page, dialog) => {
+      await dialog.getByRole('combobox', { name: 'Labels' }).focus()
+      const list = page.getByRole('listbox', { name: 'Labels' })
+      await list.waitFor()
+      const names = await list.getByRole('option').allInnerTexts()
+      await page.keyboard.press('Escape')
+      await list.waitFor({ state: 'hidden' })
+      return names
+    }
+    const page = await open(desktop, 'scenario=ticket')
+    const dialog = page.getByRole('dialog', { name: 'New task' })
+    const project = dialog.getByRole('combobox', { name: 'Project' })
+    const boardField = dialog.getByRole('combobox', { name: 'Board' })
+    await boardField.waitFor()
+    assert.equal(await project.inputValue(), PROJECT, 'the first project is offered')
+    assert.deepEqual(await project.locator('option').allInnerTexts(), ['Checkout', 'Research lab'])
+    assert.deepEqual(await boardField.locator('option').allInnerTexts(), ['Engineering', 'Research'])
+    assert.equal(await boardField.inputValue(), BOARD, "the project's default board is offered first")
+    assert.equal((await labelOptions(page, dialog)).length, 7, "the default board's labels")
+    await settled(page)
+    await page.screenshot({ path: shot('31-ticket-destination.png') })
+
+    await boardField.selectOption(OTHER_BOARD)
+    assert.deepEqual(
+      (await labelOptions(page, dialog)).map((name) => name.trim()),
+      ['Research', 'Interview'],
+      "the chosen board's labels, and only those",
+    )
+    assert.deepEqual(
+      JSON.parse(await page.evaluate((key) => localStorage.getItem(key), stored)),
+      { boardId: OTHER_BOARD, projectId: PROJECT },
+      'the choice is kept for the next ticket',
+    )
+    await dialog.getByRole('textbox', { name: 'Title' }).fill('Interview three checkout users')
+    await dialog.getByRole('button', { name: 'Create task' }).click()
+    await page.waitForFunction(() => window.taskDialogCreated)
+    const created = (await calls(page)).find((call) => call.method === 'POST' && call.path === '/api/tasks')
+    assert.equal(created?.body?.projectId, PROJECT)
+    assert.equal(created?.body?.boardId, OTHER_BOARD, 'the ticket lands on the board the dialog showed')
+    await page.close()
+
+    // The next ticket starts where the last one went.
+    const again = await open(desktop, 'scenario=ticket&keep=1')
+    const next = again.getByRole('dialog', { name: 'New task' })
+    const nextBoard = next.getByRole('combobox', { name: 'Board' })
+    await nextBoard.waitFor()
+    // The session restores before the stored choice can be read as this person's.
+    await again.waitForFunction(
+      (board) => [...document.querySelectorAll('[role="dialog"] select')].some((node) => node.value === board),
+      OTHER_BOARD,
+    )
+    assert.equal(await next.getByRole('combobox', { name: 'Project' }).inputValue(), PROJECT)
+    assert.equal(await nextBoard.inputValue(), OTHER_BOARD, 'the remembered board is preselected')
+    assert.equal(await next.getByRole('textbox', { name: 'Title' }).inputValue(), '', 'the sent ticket left no draft')
+    await settled(again)
+    await again.screenshot({ path: shot('32-ticket-remembered.png') })
+
+    // A project with one board names no board decision.
+    await next.getByRole('combobox', { name: 'Project' }).selectOption(OTHER_PROJECT)
+    await nextBoard.waitFor({ state: 'detached' })
+    assert.deepEqual(
+      JSON.parse(await again.evaluate((key) => localStorage.getItem(key), stored)),
+      { boardId: null, projectId: OTHER_PROJECT },
+      "a new project starts on its own default board",
+    )
+    await settled(again)
+    await again.screenshot({ path: shot('33-ticket-single-board.png') })
+    await again.close()
   }
 
   // 12, 13 — removing a file asks why, and the row stays, saying so.
@@ -679,6 +756,21 @@ try {
     assert.ok(popover.height <= 812 * 0.4 + 60, 'and stays within 40vh plus its footer')
     await settled(page)
     await page.screenshot({ path: shot('09-phone-labels-open.png') })
+    await page.close()
+  }
+  // 34 — Ticket on a phone: where it goes, first in the meta group.
+  {
+    const page = await open(phone, 'scenario=ticket')
+    const dialog = page.getByRole('dialog', { name: 'New task' })
+    await dialog.getByRole('combobox', { name: 'Board' }).waitFor()
+    const destination = await box(dialog.getByRole('combobox', { name: 'Project' }))
+    const priority = await box(dialog.getByRole('radiogroup', { name: 'Priority' }))
+    assert.ok(destination.y < priority.y, 'project and board come before the fields that depend on them')
+    const scroll = await page.evaluate(() => document.documentElement.scrollWidth)
+    assert.ok(scroll <= 375, `no sideways scroll on a phone (${scroll})`)
+    await dialog.getByRole('combobox', { name: 'Project' }).scrollIntoViewIfNeeded()
+    await settled(page)
+    await page.screenshot({ path: shot('34-phone-ticket.png') })
     await page.close()
   }
   // 18 — the work chip on a phone: first in the meta group, under the title.

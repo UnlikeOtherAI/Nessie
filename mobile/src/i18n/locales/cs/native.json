@@ -37,7 +37,10 @@
     "createChannel": "Vytvořit kanál",
     "agent": "Agent",
     "agentDescription": "Navrhnout nového agenta",
-    "createAgent": "Vytvořit agenta"
+    "createAgent": "Vytvořit agenta",
+    "ticket": "Úkol",
+    "ticketDescription": "Přidat úkol na tabuli projektu",
+    "createTicket": "Vytvořit úkol"
   },
   "updates": {
     "title": "Aktualizovat Nessie?",

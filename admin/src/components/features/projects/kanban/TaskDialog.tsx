@@ -12,13 +12,13 @@ import { FormField } from '../../../shared/FormField'
 import { PROVIDER_LABEL } from '../../../../facades/board-sources/hooks'
 import { TaskFieldsSection } from './TaskFieldsSection'
 import { useTaskFields } from '../../../../facades/task-fields/hooks'
-import { Input, Select, Textarea } from '../../../shared/FormControls'
+import { Input, Textarea } from '../../../shared/FormControls'
 import { useAgents } from '../../../../facades/agents/queries'
 import { useTabParam } from '../../../../navigation/useTabParam'
-import { useProjects } from '../../../../facades/projects/hooks'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import { useProjectBoards } from '../../../../facades/boards/hooks'
 import { resolveHomeBoardId } from '../../../../facades/boards/resolve-home-board'
+import { useTicketDestination } from '../../../../facades/boards/ticket-destination-hooks'
 import {
   type CreateTaskInput,
   type TaskPriority,
@@ -37,6 +37,7 @@ import { TaskDialogActions } from './TaskDialogActions'
 import { TaskAttachmentsSection } from './TaskAttachmentsSection'
 import { TaskCommentsSection } from './TaskCommentsSection'
 import { TaskDescriptionField } from './TaskDescriptionField'
+import { TaskDestinationFields } from './TaskDestinationFields'
 import { TaskDocuments } from './TaskDocuments'
 import { TaskLabelsField } from './TaskLabelsField'
 import { TaskPlacementField } from './TaskPlacementField'
@@ -54,7 +55,6 @@ type TaskDraft = {
   detail: string
   due: string
   fieldValues: Record<string, unknown>
-  formProjectId: string
   /** The ticket's labels, replace-set on save. */
   labelIds: string[]
   /** Create mode: images uploaded into the description before the ticket exists. */
@@ -73,6 +73,8 @@ type TaskDialogProps = {
   // When set, the dialog edits this task; otherwise it creates a new one.
   task?: TaskRecord | null
   // Create-mode context: pin the new task to a project / board / iteration.
+  // Without a project the dialog asks where the ticket goes (project, then
+  // board) and remembers the answer — the Create menu's Ticket opens it so.
   projectId?: string
   // The board the card is created on. A board owns its tasks, so a card made
   // while looking at "Dev" belongs to Dev and appears on no other board.
@@ -80,6 +82,8 @@ type TaskDialogProps = {
   /** The card's current column when details opened from a board. */
   taskColumnId?: string | null
   iterationId?: string
+  /** Create mode: the ticket the server just made, before the dialog closes. */
+  onCreated?: (task: TaskRecord) => void
 }
 
 /**
@@ -116,11 +120,13 @@ export const TaskDialog = ({
   boardId,
   taskColumnId,
   iterationId,
+  onCreated,
 }: TaskDialogProps) => {
   const { t } = useTranslation('projects')
   const isEdit = Boolean(task)
   const location = useLocation()
-  const { data: projects = [] } = useProjects()
+  const pickDestination = !task && !projectId
+  const destination = useTicketDestination(open && pickDestination)
   const { data: assignees = [] } = useTaskAssignees()
   const { data: agents = [] } = useAgents()
   const createTask = useCreateTask()
@@ -130,8 +136,13 @@ export const TaskDialog = ({
   const transition = useTransitionTask()
 
   // Custom fields belong to the project, which for an existing task is the
-  // task's own and for a new one the project the dialog was opened in.
-  const fieldsProjectId = task?.projectId ?? projectId ?? null
+  // task's own and for a new one the project the dialog was opened in — or,
+  // opened from nowhere, the project it was told to put the ticket in.
+  const fieldsProjectId = task?.projectId ?? projectId ?? (pickDestination ? destination.projectId : null)
+  // The board a ticket's labels live on and a create lands on: an existing
+  // ticket's own (null is the default board, as on the server), else the board
+  // the dialog was opened on or told to use.
+  const homeBoardId = task ? task.boardId : pickDestination ? destination.boardId : boardId ?? null
   const { data: fieldDefinitions = [] } = useTaskFields(fieldsProjectId ?? undefined)
 
   const titleRef = useRef<HTMLInputElement>(null)
@@ -161,7 +172,6 @@ export const TaskDialog = ({
       detail: task?.detail ?? '',
       due: toDateInputValue(task?.dueDate ?? null),
       fieldValues: task?.fieldValues ?? {},
-      formProjectId: '',
       labelIds: task?.labels.map((label) => label.id) ?? [],
       pendingAttachmentIds: [],
       priority: task?.priority ?? 'medium',
@@ -173,9 +183,11 @@ export const TaskDialog = ({
 
   // Drafts (docs/navigation/overview.md → "Drafts"): a task draft is keyed by the task,
   // so dismissing this dialog — by Escape, the scrim or the close cross — keeps
-  // the words instead of asking whether to discard them.
+  // the words instead of asking whether to discard them. A ticket whose
+  // destination is chosen here keeps a draft of its own: one begun on a board
+  // carries that board's labels, which mean nothing on another board.
   const taskDraft = useDraft<TaskDraft>(
-    open ? draftKey('task', task?.id ?? 'new') : null,
+    open ? draftKey('task', task?.id ?? (pickDestination ? 'new-ticket' : 'new')) : null,
     { initial: baseline },
   )
   const {
@@ -184,7 +196,6 @@ export const TaskDialog = ({
     detail,
     due,
     fieldValues,
-    formProjectId,
     // A draft stored before labels existed has no such key; the ticket's own
     // labels stand in, not an empty set that would clear them on save.
     labelIds = baseline.labelIds,
@@ -199,7 +210,7 @@ export const TaskDialog = ({
     [setDraft],
   )
   // The project's boards answer which board a ticket's labels live on.
-  const boardsQuery = useProjectBoards(fieldsProjectId ?? (formProjectId || undefined))
+  const boardsQuery = useProjectBoards(fieldsProjectId ?? undefined)
 
   // Who the provider says is on it, when that is nobody Nessie knows. Hidden as
   // soon as the draft names somebody, because choosing a colleague is the
@@ -254,19 +265,18 @@ export const TaskDialog = ({
   const archived = task ? isArchivedStatus(task.status) : false
   // The server decides; a viewer outside the project reads the ticket only.
   const canEdit = task ? task.viewerCanEdit : true
-  const labelsProjectId = fieldsProjectId ?? (formProjectId || null)
   // A label belongs to a board: the ticket's own, or — for a ticket on no
   // board, and for a create from the backlog — the project's default board,
   // which is also where such a create lands. Null until the boards load.
-  const labelsBoardId = labelsProjectId && !boardsQuery.isPlaceholderData
-    // An existing ticket's `boardId` alone decides (null is the default
-    // board, as on the server); only a create takes the board it was opened on.
-    ? resolveHomeBoardId(boardsQuery.data, task ? task.boardId : boardId ?? null)
+  const labelsBoardId = fieldsProjectId && !boardsQuery.isPlaceholderData
+    ? resolveHomeBoardId(boardsQuery.data, homeBoardId)
     : null
   const readOnlySourceName = task?.externalLink?.writeMode === 'read_only'
     ? PROVIDER_LABEL[task.externalLink.provider]
     : null
-  const canSubmit = title.trim().length > 0 && !pending
+  // A chosen destination must be known in full, or the ticket would land on
+  // the default board rather than the one the dialog shows.
+  const canSubmit = title.trim().length > 0 && !pending && (!pickDestination || destination.ready)
 
   const handleSubmit = async () => {
     setError(null)
@@ -309,10 +319,9 @@ export const TaskDialog = ({
           title: trimmedTitle,
           purpose: trimmedPurpose || undefined,
           detail: trimmedDetail || undefined,
-          projectId: projectId ?? (formProjectId || undefined),
-          // Only meaningful together with the project it belongs to: the
-          // project picker in the dialog names no board.
-          ...(projectId && boardId ? { boardId } : {}),
+          projectId: fieldsProjectId ?? undefined,
+          // Only meaningful together with the project it belongs to.
+          ...(fieldsProjectId && homeBoardId ? { boardId: homeBoardId } : {}),
           iterationId: iterationId || undefined,
           priority,
           dueDate: fromDateInputValue(due),
@@ -321,7 +330,7 @@ export const TaskDialog = ({
           ...(labelIds.length > 0 ? { labelIds } : {}),
           ...(pendingAttachmentIds.length > 0 ? { attachmentIds: pendingAttachmentIds } : {}),
         }
-        await createTask.mutateAsync(create)
+        onCreated?.(await createTask.mutateAsync(create))
       }
       taskDraft.clear()
       onClose()
@@ -427,6 +436,27 @@ export const TaskDialog = ({
         </div>
 
         <div className="task-dialog-meta">
+          {/* Where the ticket goes decides everything after it: the board's
+              labels and the project's fields. */}
+          {pickDestination ? (
+            <TaskDestinationFields
+              boardId={destination.boardId}
+              boards={destination.boards}
+              boardsFailed={destination.boardsFailed}
+              disabled={pending}
+              onBoardChange={(nextBoardId) => {
+                destination.selectBoard(nextBoardId)
+                patchDraft({ labelIds: [] })
+              }}
+              onProjectChange={(nextProjectId) => {
+                destination.selectProject(nextProjectId)
+                patchDraft({ fieldValues: {}, labelIds: [] })
+              }}
+              projectId={destination.projectId}
+              projects={destination.projects}
+            />
+          ) : null}
+
           {/* What an agent's work on this ticket is doing, for everyone who reads it. */}
           {isEdit && task ? <TicketWorkChip taskId={task.id} /> : null}
 
@@ -469,13 +499,13 @@ export const TaskDialog = ({
             />
           ) : null}
 
-          {labelsProjectId ? (
+          {fieldsProjectId ? (
             <TaskLabelsField
               boardId={labelsBoardId}
               disabled={!canEdit || pending}
               onChange={(next) => patchDraft({ labelIds: next })}
               onLeave={onClose}
-              projectId={labelsProjectId}
+              projectId={fieldsProjectId}
               readOnlySourceName={readOnlySourceName}
               taskLabels={task?.labels}
               value={labelIds}
@@ -495,22 +525,6 @@ export const TaskDialog = ({
             people={assignees}
             values={fieldValues}
           />
-
-          {!isEdit && !projectId ? (
-            <FormField label={t('taskDialog.project')}>
-              <Select
-                onChange={(event) => patchDraft({ formProjectId: event.target.value, labelIds: [] })}
-                value={formProjectId}
-              >
-                <option value="">{t('taskDialog.noProject')}</option>
-                {projects.map((project) => (
-                  <option key={project.id} value={project.id}>
-                    {project.name}
-                  </option>
-                ))}
-              </Select>
-            </FormField>
-          ) : null}
         </div>
 
         <div className="task-dialog-body">
