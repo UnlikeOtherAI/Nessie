@@ -1,4 +1,5 @@
 import {
+  AppLockScopeSchema,
   McpCatalogAuthMethodSchema,
   McpCatalogProtocolSchema,
   McpCatalogStatusSchema,
@@ -76,6 +77,13 @@ const RejectSubmissionBodySchema = z.object({
   reason: z.string().min(1).max(2000),
 })
 
+// Which lock to set or lift: `instance` (the entry's flag on an app every
+// organisation shares, the instance administrator's) or `organization` (the
+// caller's organisation's own). Absent, the widest lock the caller holds.
+const LockBodySchema = z.object({
+  scope: AppLockScopeSchema.optional(),
+})
+
 const CatalogViewSchema = z.enum(['store', 'mine', 'queue', 'all'])
 
 const notFound = (reply: FastifyReply): FastifyReply => {
@@ -141,7 +149,7 @@ export const registerMcpCatalogRoutes = (
       view,
       status: statusParsed?.success ? statusParsed.data : undefined,
     })
-    return createApiResponse(await presentCatalogEntries(prisma, entries))
+    return createApiResponse(await presentCatalogEntries(prisma, entries, actorContext.tenant.organizationId))
   })
 
   // Any signed-in user can author a connector; it starts private + draft, owned
@@ -156,7 +164,7 @@ export const registerMcpCatalogRoutes = (
     try {
       const entry = await createCatalogEntry(prisma, actorContext, body)
       return reply.code(201).send(
-        createApiResponse(await presentCatalogEntry(prisma, entry)),
+        createApiResponse(await presentCatalogEntry(prisma, entry, actorContext.tenant.organizationId)),
       )
     } catch (error) {
       if (sendMcpError(reply, error)) return reply
@@ -171,7 +179,7 @@ export const registerMcpCatalogRoutes = (
     const { catalogEntryId } = request.params as { catalogEntryId: string }
     const entry = await getAccessibleCatalogEntry(prisma, actorContext, catalogEntryId)
     if (!entry) return notFound(reply)
-    return createApiResponse(await presentCatalogEntry(prisma, entry))
+    return createApiResponse(await presentCatalogEntry(prisma, entry, actorContext.tenant.organizationId))
   })
 
   app.patch('/api/mcp/catalog/:catalogEntryId', async (request, reply) => {
@@ -185,7 +193,7 @@ export const registerMcpCatalogRoutes = (
     try {
       const entry = await updateCatalogEntry(prisma, actorContext, catalogEntryId, body)
       if (!entry) return notFound(reply)
-      return createApiResponse(await presentCatalogEntry(prisma, entry))
+      return createApiResponse(await presentCatalogEntry(prisma, entry, actorContext.tenant.organizationId))
     } catch (error) {
       if (sendMcpError(reply, error)) return reply
       throw error
@@ -216,23 +224,26 @@ export const registerMcpCatalogRoutes = (
     try {
       const entry = await publishCatalogEntry(prisma, actorContext, catalogEntryId)
       if (!entry) return notFound(reply)
-      return createApiResponse(await presentCatalogEntry(prisma, entry))
+      return createApiResponse(await presentCatalogEntry(prisma, entry, actorContext.tenant.organizationId))
     } catch (error) {
       if (sendMcpError(reply, error)) return reply
       throw error
     }
   })
 
-  // ─── Admin lock / unlock (owner or org admin) ───────────────────────────
+  // ─── Lock / unlock: the instance administrator for every organisation, an
+  // organisation's owners and admins for their own (`catalogLockScopes`) ────
   app.post('/api/mcp/catalog/:catalogEntryId/lock', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
     const { catalogEntryId } = request.params as { catalogEntryId: string }
+    const body = parseInput(LockBodySchema, request.body ?? {}, reply)
+    if (!body) return reply
     try {
-      const entry = await setCatalogEntryLocked(prisma, actorContext, catalogEntryId, true)
+      const entry = await setCatalogEntryLocked(prisma, actorContext, catalogEntryId, true, body.scope)
       if (!entry) return notFound(reply)
-      return createApiResponse(await presentCatalogEntry(prisma, entry))
+      return createApiResponse(await presentCatalogEntry(prisma, entry, actorContext.tenant.organizationId))
     } catch (error) {
       if (sendMcpError(reply, error)) return reply
       throw error
@@ -244,10 +255,12 @@ export const registerMcpCatalogRoutes = (
     if (!actorContext) return reply
 
     const { catalogEntryId } = request.params as { catalogEntryId: string }
+    const body = parseInput(LockBodySchema, request.body ?? {}, reply)
+    if (!body) return reply
     try {
-      const entry = await setCatalogEntryLocked(prisma, actorContext, catalogEntryId, false)
+      const entry = await setCatalogEntryLocked(prisma, actorContext, catalogEntryId, false, body.scope)
       if (!entry) return notFound(reply)
-      return createApiResponse(await presentCatalogEntry(prisma, entry))
+      return createApiResponse(await presentCatalogEntry(prisma, entry, actorContext.tenant.organizationId))
     } catch (error) {
       if (sendMcpError(reply, error)) return reply
       throw error
@@ -262,7 +275,7 @@ export const registerMcpCatalogRoutes = (
     try {
       const entry = await deprecateCatalogEntry(prisma, actorContext, catalogEntryId)
       if (!entry) return notFound(reply)
-      return createApiResponse(await presentCatalogEntry(prisma, entry))
+      return createApiResponse(await presentCatalogEntry(prisma, entry, actorContext.tenant.organizationId))
     } catch (error) {
       if (sendMcpError(reply, error)) return reply
       throw error
@@ -279,7 +292,7 @@ export const registerMcpCatalogRoutes = (
     try {
       const entry = await submitForReview(prisma, actorContext, catalogEntryId)
       if (!entry) return notFound(reply)
-      return createApiResponse(await presentCatalogEntry(prisma, entry))
+      return createApiResponse(await presentCatalogEntry(prisma, entry, actorContext.tenant.organizationId))
     } catch (error) {
       if (sendMcpError(reply, error)) return reply
       throw error
@@ -298,7 +311,7 @@ export const registerMcpCatalogRoutes = (
     try {
       const entry = await approveSubmission(prisma, actorContext, catalogEntryId)
       if (!entry) return notFound(reply)
-      return createApiResponse(await presentCatalogEntry(prisma, entry))
+      return createApiResponse(await presentCatalogEntry(prisma, entry, actorContext.tenant.organizationId))
     } catch (error) {
       if (sendMcpError(reply, error)) return reply
       throw error
@@ -322,7 +335,7 @@ export const registerMcpCatalogRoutes = (
         body.reason,
       )
       if (!entry) return notFound(reply)
-      return createApiResponse(await presentCatalogEntry(prisma, entry))
+      return createApiResponse(await presentCatalogEntry(prisma, entry, actorContext.tenant.organizationId))
     } catch (error) {
       if (sendMcpError(reply, error)) return reply
       throw error

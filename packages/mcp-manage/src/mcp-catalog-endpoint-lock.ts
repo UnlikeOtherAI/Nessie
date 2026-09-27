@@ -1,6 +1,10 @@
 import type { PrismaClient } from '@prisma/client'
 
 import type { McpCatalogEntryRow } from './mcp-catalog.js'
+import {
+  catalogLockedForOrganizationWhere,
+  type CatalogLockScope,
+} from './mcp-catalog-effective-lock.js'
 import { normalizeEndpoint } from './registry/registry-mapper.js'
 
 const endpointUrlOf = (
@@ -22,32 +26,49 @@ const endpointUrlOf = (
   return null
 }
 
+/** A lock that refuses a member, named for the refusal: the app and its reach. */
+export type ApplicableLock = { label: string; scope: CatalogLockScope }
+
+const lockScopeOf = (entry: Pick<McpCatalogEntryRow, 'locked' | 'organizationId'>): CatalogLockScope =>
+  entry.locked && entry.organizationId === null ? 'instance' : 'organization'
+
 /**
- * Resolve an entry lock or an org/global lock for the same normalized endpoint.
+ * The lock that stops a member of `organizationId` installing `entry`, or
+ * registering `endpointUrl` again under a fresh name: the entry's own lock, or
+ * the lock on any entry this organisation sees that serves the same
+ * normalized endpoint. "Locked" is the effective lock for this organisation —
+ * the entry's flag or the organisation's own row (`catalogLockedForOrganizationWhere`).
  */
 export const findApplicableLock = async (
   prisma: PrismaClient,
   organizationId: string,
   entry: Pick<
     McpCatalogEntryRow,
-    'locked' | 'label' | 'defaultTransportConfig'
+    'id' | 'organizationId' | 'locked' | 'label' | 'defaultTransportConfig'
   > | null,
   endpointUrl?: string | null,
-): Promise<{ label: string } | null> => {
-  if (entry?.locked) return { label: entry.label }
+): Promise<ApplicableLock | null> => {
+  if (entry?.locked) return { label: entry.label, scope: lockScopeOf(entry) }
   const url = endpointUrl?.replace(/\/+$/, '')
     ?? (entry ? endpointUrlOf(entry) : null)
-  if (!url) return null
+  // Read even without an endpoint: an entry with no flag may still carry this
+  // organisation's own row, which only this read sees.
   const lockedEntries = await prisma.mcpCatalogEntry.findMany({
-    where: {
+    where: catalogLockedForOrganizationWhere(organizationId),
+    select: {
+      id: true,
+      label: true,
+      defaultTransportConfig: true,
       locked: true,
-      OR: [{ organizationId }, { organizationId: null }],
+      organizationId: true,
     },
-    select: { label: true, defaultTransportConfig: true },
   })
   for (const candidate of lockedEntries) {
-    if (endpointUrlOf(candidate) === url) {
-      return { label: candidate.label }
+    if (
+      (entry !== null && candidate.id === entry.id)
+      || (url !== null && endpointUrlOf(candidate) === url)
+    ) {
+      return { label: candidate.label, scope: lockScopeOf(candidate) }
     }
   }
   return null

@@ -10,6 +10,7 @@ import {
   type McpServerLifecycleState,
 } from '@nessie/schemas'
 
+import { loadCatalogLocks, type CatalogLock } from '../mcp-catalog-effective-lock.js'
 import { listInstancesVisibleToUser } from '../mcp-instances.js'
 import { deriveConnectionStatus, groupConnectionsByApp } from './app-connections.js'
 import { loadUnreachableAppIds } from './app-health.js'
@@ -89,7 +90,7 @@ const FEATURED_LIMIT = 5
  * un-renamed registry app after every curated one. `id` breaks ties so two apps
  * sharing a label cannot swap places between two pages of the same list.
  */
-const SHELF_ORDER: Prisma.McpCatalogEntryOrderByWithRelationInput[] = [
+export const SHELF_ORDER: Prisma.McpCatalogEntryOrderByWithRelationInput[] = [
   { label: 'asc' },
   { id: 'asc' },
 ]
@@ -156,19 +157,22 @@ export const listStoreAppCategories = async (
 type ConnectionsByApp = Map<string, Array<{ lifecycleState: McpServerLifecycleState }>>
 
 /**
- * Rows → wire records. Health is asked about the rendered slice only: the state
- * of an app nobody is looking at is not this request's business.
+ * Rows → wire records. Health and locks are asked about the rendered slice
+ * only: the state of an app nobody is looking at is not this request's
+ * business.
  */
 const presentRows = (
   rows: readonly StoreCatalogRow[],
   connections: ConnectionsByApp,
   unreachable: ReadonlySet<string>,
+  locks: ReadonlyMap<string, CatalogLock[]>,
 ): AppSummaryRecord[] =>
   rows.map((row) =>
     presentAppSummary(row, {
       connectionStatuses: (connections.get(row.id) ?? []).map((instance) =>
         deriveConnectionStatus(instance.lifecycleState),
       ),
+      locks: locks.get(row.id) ?? [],
       serverUnreachable: unreachable.has(row.id),
     }),
   )
@@ -413,14 +417,19 @@ export const listStoreApps = async (
   ])
 
   const rendered = [...page.rows, ...featured.rows]
-  const unreachable = await loadUnreachableAppIds(prisma, rendered.map((row) => row.id))
+  const [unreachable, locks] = await Promise.all([
+    loadUnreachableAppIds(prisma, rendered.map((row) => row.id)),
+    // Locked for this caller's organisation — the flag or its own row — so a
+    // card says "Unavailable" exactly where the install gate would refuse.
+    loadCatalogLocks(prisma, actorContext.tenant.organizationId, rendered),
+  ])
 
   return {
-    apps: presentRows(page.rows, connections, unreachable),
+    apps: presentRows(page.rows, connections, unreachable, locks),
     // Drawn from everything visible, so the strip survives a search or a
     // category filter narrowing the grid to nothing.
     featured: orderFeatured(
-      presentRows(featured.rows, connections, unreachable),
+      presentRows(featured.rows, connections, unreachable, locks),
       featured.curated,
     ),
     categories: page.categories,
