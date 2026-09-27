@@ -26,6 +26,7 @@ runDatabaseTest('scheduled and interactive replies announce work before setup an
   assert.ok(reply.posted.rootMessageId)
   assert.match(reply.sent, /inside the current message reply thread/)
   assert.deepEqual(started, [scheduled.runId, reply.runId])
+  await harness.deliver(reply.runId)
   const events = await harness.prisma.$queryRaw<Array<{ event_name: string }>>`
     SELECT event_name FROM thread_stream_events WHERE data->>'runId' = ${reply.runId} ORDER BY id
   `
