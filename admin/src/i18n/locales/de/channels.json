@@ -780,7 +780,8 @@
       "charsCount_many": "{{count}} Zeichen",
       "showAllTurns": "Alle {{count}} Gesprächsbeiträge anzeigen",
       "charsCount": "{{count}} Zeichen",
-      "fullTranscript": "Vollständiges Transkript"
+      "fullTranscript": "Vollständiges Transkript",
+      "callError": "Der Anruf konnte nicht gestartet werden. Bitte versuchen Sie es erneut."
     },
     "shareThisReply": "Diese Antwort teilen",
     "alwaysAllowHere": "Hier immer erlauben",

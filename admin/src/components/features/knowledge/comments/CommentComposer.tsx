@@ -42,8 +42,8 @@ export const CommentComposer = ({
       await onSubmit(body)
       // Keep edit drafts (initialValue set); clear the new-comment/reply box.
       if (!initialValue) setValue('')
-    } catch (err) {
-      setError(err instanceof Error && err.message ? err.message : t('saveError'))
+    } catch {
+      setError(t('saveError'))
     } finally {
       setBusy(false)
     }

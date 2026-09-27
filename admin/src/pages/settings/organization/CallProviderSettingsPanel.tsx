@@ -9,6 +9,7 @@ import { Card } from '../../../components/shared/Card'
 import { FormError } from '../../../components/shared/FormActions'
 import { QueryState } from '../../../components/shared/QueryState'
 import { RowList, Row } from '../../../components/shared/RowList'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 
 type CallProvider = TeamRecord['callProvider']
 
@@ -82,7 +83,7 @@ const CallProviderRow = ({ team }: { team: TeamRecord }) => {
     try {
       await updateProvider.mutateAsync({ callProvider, teamId: team.id })
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : t('organization.providerSaveFailed'))
+      setError(formErrorMessage(caught, t('organization.providerSaveFailed')))
     }
   }
 

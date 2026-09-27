@@ -269,9 +269,10 @@
     "observedConsequence": "Los agentes que no aparecen aquí no pueden ver ni usar esta aplicación. La retirada es inmediata; un agente en ejecución termina el paso actual.",
     "openConsequence": "Un agente sin permiso aún puede usar las capacidades que no necesitan autorización, pero nada más de esta aplicación. {{timing}}",
     "deniedConsequence": "Un agente sin permiso no puede ver ni usar esta aplicación. {{timing}}",
-    "partialWrite": "Solo cambiaron {{landed}} de {{total}} capacidades — {{reason}}",
+    "partialWrite": "Solo se cambiaron {{landed}} de {{total}} capacidades. Inténtalo de nuevo.",
     "agentsCanUse_one": "{{count}} agente puede usar esta aplicación",
-    "agentsCanUse_other": "{{count}} agentes pueden usar esta aplicación"
+    "agentsCanUse_other": "{{count}} agentes pueden usar esta aplicación",
+    "writeFailed": "No se pudo cambiar el acceso de este agente a la aplicación. Inténtalo de nuevo."
   },
   "connectFlow": {
     "checkingServer": "Comprobando el servidor…",

@@ -269,9 +269,10 @@
     "observedConsequence": "Les agents absents de cette liste ne peuvent ni voir ni appeler cette application. Le retrait prend effet immédiatement ; un agent en cours termine son étape.",
     "openConsequence": "Un agent non autorisé peut toujours appeler les fonctionnalités sans autorisation, mais rien d’autre de cette application. {{timing}}",
     "deniedConsequence": "Un agent non autorisé ne peut ni voir ni appeler cette application. {{timing}}",
-    "partialWrite": "Seules {{landed}} fonctionnalités sur {{total}} ont changé — {{reason}}",
+    "partialWrite": "Seules {{landed}} fonctionnalités sur {{total}} ont été modifiées. Réessayez.",
     "agentsCanUse_one": "{{count}} agent peut utiliser cette application",
-    "agentsCanUse_other": "{{count}} agents peuvent utiliser cette application"
+    "agentsCanUse_other": "{{count}} agents peuvent utiliser cette application",
+    "writeFailed": "Impossible de modifier l’accès de cet agent à l’application. Réessayez."
   },
   "connectFlow": {
     "checkingServer": "Vérification du serveur…",

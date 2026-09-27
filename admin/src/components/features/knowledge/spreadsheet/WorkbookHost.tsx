@@ -118,8 +118,8 @@ export const WorkbookHost = ({
         if (cancelled) return
         setBuilt(buildWorkbook(bootstrap))
       })
-      .catch((cause: unknown) => {
-        if (!cancelled) setError(cause instanceof Error ? cause.message : String(cause))
+      .catch(() => {
+        if (!cancelled) setError(t('engineStartError'))
       })
     return () => { cancelled = true }
     // Rebuilding on every `bootstrap` identity would throw away local edits on
@@ -210,7 +210,7 @@ export const WorkbookHost = ({
         className="flex h-full items-center justify-center p-6 text-sm text-[color:var(--danger-text)]"
         data-testid="spreadsheet-engine-error"
       >
-        {t('engineStartError', { error })}
+        {error}
       </div>
     )
   }

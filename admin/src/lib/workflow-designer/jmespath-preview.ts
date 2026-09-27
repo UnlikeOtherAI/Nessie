@@ -43,10 +43,10 @@ export const previewWorkflowJmespath = (
   try {
     const value = jmespathSearch(sample, trimmed)
     return { kind: 'value', value: value === undefined ? null : value }
-  } catch (error) {
+  } catch {
     return {
       kind: 'error',
-      message: error instanceof Error ? error.message : i18n.t('invalidExpression', { ns: 'workflows' }),
+      message: i18n.t('invalidExpression', { ns: 'workflows' }),
     }
   }
 }

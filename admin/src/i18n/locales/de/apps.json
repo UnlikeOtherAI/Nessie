@@ -269,9 +269,10 @@
     "observedConsequence": "Hier nicht aufgeführte Agenten können diese App weder sehen noch aufrufen. Der Entzug gilt sofort; ein laufender Agent beendet seinen aktuellen Schritt.",
     "openConsequence": "Ein Agent ohne Freigabe kann weiterhin Funktionen ohne Freigabe nutzen, aber sonst nichts aus dieser App. {{timing}}",
     "deniedConsequence": "Ein Agent ohne Freigabe kann diese App weder sehen noch aufrufen. {{timing}}",
-    "partialWrite": "Nur {{landed}} von {{total}} Funktionen geändert — {{reason}}",
+    "partialWrite": "Nur {{landed}} von {{total}} Funktionen wurden geändert. Bitte versuchen Sie es erneut.",
     "agentsCanUse_one": "{{count}} Agent kann diese App nutzen",
-    "agentsCanUse_other": "{{count}} Agenten können diese App nutzen"
+    "agentsCanUse_other": "{{count}} Agenten können diese App nutzen",
+    "writeFailed": "Der App-Zugriff dieses Agenten konnte nicht geändert werden. Bitte versuchen Sie es erneut."
   },
   "connectFlow": {
     "checkingServer": "Server wird überprüft…",

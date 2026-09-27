@@ -126,7 +126,6 @@ const ManagedAgentRow = ({ appName, row, toolRegistryEntryIds }: ManagedAgentRow
           setError(
             agentAccessWriteFailure({
               landed: caught instanceof AppAgentAccessWriteError ? caught.landed : 0,
-              reason: caught.message,
               total: toolRegistryEntryIds.length,
             }),
           )

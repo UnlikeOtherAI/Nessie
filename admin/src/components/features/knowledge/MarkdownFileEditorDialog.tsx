@@ -45,8 +45,8 @@ export const MarkdownFileEditorDialog = ({
     try {
       await onSave(draft, baseVersionId)
       onClose()
-    } catch (error) {
-      setSaveError(error instanceof Error ? error.message : t('markdownSaveError'))
+    } catch {
+      setSaveError(t('markdownSaveError'))
     } finally {
       setSaving(false)
     }
