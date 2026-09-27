@@ -31,9 +31,16 @@ file is the rule**.
   accounts → Mail and calendar → **Connect Calendar or Meet** opens a capability
   picker that sends only selected Calendar and Meet capability ids to the
   existing Google OAuth start route. The same tab's **Connect email** → Google
-  keeps its Gmail-read and Meet default. Either way the account is one row in
-  that tab's table, and its page's Permissions rows and in-chat grant cards
-  widen one capability at a time.
+  keeps its Gmail-read and Meet default, and the Google Workspace integration
+  page (`/admin/apps/integrations/google-workspace`) signs in with read mail,
+  send mail, calendar and Meet as checkboxes through the same route. Every way
+  in, the account is one row of the one accounts list, and its page
+  (`/settings/accounts/comms:<id>`) holds its Permissions rows — which, with
+  in-chat grant cards, widen one capability at a time — and Acting on your
+  behalf, the standing send permissions for that account alone. Check access on
+  that page asks `selectUserGoogleConnection`, the selection
+  `loadUserGoogleCommsCredential` makes before it opens anything, and
+  `hasStandingSendAuthorization` with the requester the worker passes it.
 - **An approval over provider content binds the content, not its handle, and
   the gate is code rather than data.** Hashing a Gmail draft's *id* authorises
   nothing useful: the draft stays mutable through the chat card, through Gmail,

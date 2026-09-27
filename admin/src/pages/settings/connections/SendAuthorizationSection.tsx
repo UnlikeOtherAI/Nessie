@@ -1,6 +1,6 @@
 import { useState } from 'react'
+import { FormError } from '../../../components/shared/FormActions'
 import { Row, RowList } from '../../../components/shared/RowList'
-import { sectionTitleClass } from '../settings-presentation'
 import {
   useGrantSendAuthorization,
   useRevokeSendGrant,
@@ -48,6 +48,7 @@ const GrantRow = ({
   const update = useGrantSendAuthorization()
   const [editing, setEditing] = useState(false)
   const [boundary, setBoundary] = useState(grant.boundary ?? '')
+  const [error, setError] = useState<string | null>(null)
 
   const save = () => {
     update.mutate(
@@ -58,7 +59,10 @@ const GrantRow = ({
         mode: 'judged',
         boundary,
       },
-      { onSuccess: () => setEditing(false) },
+      {
+        onError: (cause) => setError(cause instanceof Error ? cause.message : 'That did not save. Try again.'),
+        onSuccess: () => setEditing(false),
+      },
     )
   }
 
@@ -132,38 +136,49 @@ const GrantRow = ({
           </div>
         </>
       ) : null}
+      <FormError>{error}</FormError>
     </Row>
   )
 }
 
-export const SendAuthorizationSection = () => {
+/**
+ * One Google account's standing permissions, on that account's page under
+ * "Acting on your behalf". Empty is said, not hidden: a person checking what
+ * they agreed to learns just as much from "Nothing yet".
+ */
+export const SendAuthorizationSection = ({ connectionId }: { connectionId: string }) => {
   const grants = useSendGrants()
   const revoke = useRevokeSendGrant()
-  const rows = grants.data?.grants ?? []
-
-  // Nothing granted is the normal state; an empty section would be noise.
-  if (rows.length === 0) return null
+  const [error, setError] = useState<string | null>(null)
+  const rows = (grants.data?.grants ?? []).filter((grant) => grant.connectionId === connectionId)
 
   return (
-    <section className="admin-card p-4" data-testid="send-authorizations">
-      <h2 className={sectionTitleClass}>Acting on your behalf</h2>
-      <p className="mt-1 text-xs leading-5 text-[color:var(--tx3)]">
+    <div className="grid gap-2" data-testid="send-authorizations">
+      <p className="text-sm text-[color:var(--tx2)]">
         These agents can act as you when you ask them to, without approving each
         one. They can never act from an automation or a schedule, and never on
         something other than what you saw.
       </p>
-      <div className="mt-2">
+      {rows.length === 0 ? (
+        <p className="text-sm text-[color:var(--tx3)]">Nothing yet.</p>
+      ) : (
         <RowList label="Standing send permissions">
           {rows.map((grant) => (
             <GrantRow
               grant={grant}
               key={grant.id}
-              onRevoke={() => revoke.mutate(grant.id)}
+              onRevoke={() => {
+                setError(null)
+                revoke.mutate(grant.id, {
+                  onError: (cause) => setError(cause instanceof Error ? cause.message : 'Could not revoke it.'),
+                })
+              }}
               revoking={revoke.isPending}
             />
           ))}
         </RowList>
-      </div>
-    </section>
+      )}
+      <FormError>{error}</FormError>
+    </div>
   )
 }

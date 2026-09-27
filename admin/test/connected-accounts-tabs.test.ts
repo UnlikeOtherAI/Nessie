@@ -12,16 +12,16 @@ import {
 } from '../src/pages/settings/connections/connection-tabs'
 import { landingMessage } from '../src/pages/settings/connections/useConnectionLanding'
 
-// Connected accounts groups a person's accounts by what they are for, in five
+// Connected accounts groups a person's accounts by what they are for, in six
 // tabs addressed by `?tab=`. A synced account is listed on its provider's tab
 // and its page returns there, and a provider's sign-in comes back with a
 // notice that lands on that same tab.
 
-test('five tabs, in the order people reach for them', () => {
-  assert.deepEqual([...CONNECTION_TABS], ['mail', 'chat', 'tickets', 'browsers', 'ai'])
+test('six tabs, in the order people reach for them', () => {
+  assert.deepEqual([...CONNECTION_TABS], ['mail', 'chat', 'tickets', 'browsers', 'ai', 'apps'])
   assert.deepEqual(
     CONNECTION_TABS.map((tab) => CONNECTION_TAB_META[tab].label),
-    ['Mail and calendar', 'Chat', 'Tickets and code', 'Browsers', 'AI plans'],
+    ['Mail and calendar', 'Chat', 'Tickets and code', 'Browsers', 'AI plans', 'Apps'],
   )
   assert.equal(DEFAULT_CONNECTION_TAB, 'mail')
 })
@@ -50,13 +50,18 @@ test('an OAuth return names a tab only through a provider this admin knows', () 
   assert.equal(tabForProvider('toString'), null)
 })
 
-test('the return’s notice copy names the service, never a capability or a protocol', () => {
+test('the return’s notice names the service and what is still missing, never a capability or a protocol', () => {
   // A calendar-only "Connect Calendar or Meet" doorway also returns
   // `?connected=google` and grants no mail, so the notice must not claim
-  // "Email connected." — it names the service instead.
-  assert.equal(landingMessage('slack', null), 'Slack connected.')
-  assert.equal(landingMessage('google', null), 'Google connected.')
-  assert.equal(landingMessage('microsoft', null), 'Microsoft connected.')
+  // "Email connected." — it names the service instead, and then the step
+  // between the account and an agent using it (plan §6.7), never a bare tick.
+  assert.equal(landingMessage('slack', null), 'Slack connected. What it imports can wake an automation.')
+  assert.equal(
+    landingMessage('google', null),
+    'Google connected. Your agents can use it when you ask them, once their Google tools are on.',
+  )
+  assert.equal(landingMessage('microsoft', null), 'Microsoft connected. What it imports can wake an automation.')
+  assert.equal(landingMessage('toString', null), 'The service connected.')
   assert.equal(
     landingMessage(null, 'state_invalid'),
     'That connection link has expired. Start again to continue.',
@@ -152,7 +157,7 @@ test('Slack’s return lands on Chat with its notice, and leaves no entry behind
   const landed = await landOn('/settings/accounts?connected=slack')
   assert.equal(landed.search, '?tab=chat')
   assert.equal(landed.tab, 'chat')
-  assert.deepEqual(landed.notice, { message: 'Slack connected.', tab: 'chat' })
+  assert.deepEqual(landed.notice, { message: 'Slack connected. What it imports can wake an automation.', tab: 'chat' })
   // The strip and the tab both replaced the landing entry: Back leaves.
   assert.equal(landed.afterBack, '/before')
 })
@@ -161,7 +166,10 @@ test('a Google return lands on Mail and calendar naming Google, even from a cale
   const landed = await landOn('/settings/accounts?connected=google')
   assert.equal(landed.search, '')
   assert.equal(landed.tab, 'mail')
-  assert.deepEqual(landed.notice, { message: 'Google connected.', tab: 'mail' })
+  assert.deepEqual(landed.notice, {
+    message: 'Google connected. Your agents can use it when you ask them, once their Google tools are on.',
+    tab: 'mail',
+  })
 })
 
 test('a Google refusal lands on Mail and calendar, the bare address', async () => {

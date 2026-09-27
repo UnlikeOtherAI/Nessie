@@ -7,16 +7,15 @@ import type {
 import { Pill, type PillTone } from '../../../components/primitives/Pill'
 import { FormError } from '../../../components/shared/FormActions'
 import { Row, RowList } from '../../../components/shared/RowList'
-import { sectionTitleClass } from '../settings-presentation'
 import {
   useStartCommsConnection,
   useUpdateCommsCapabilities,
 } from '../../../facades/connections/hooks'
 
 /**
- * The Permissions section of a Google connection: one row per capability, with
- * what it lets an agent do in plain words, whether the provider granted it, and
- * the controls to grant or block it.
+ * The rows of a Google account's Permissions section, whose heading the account
+ * page gives: one row per capability, with what it lets an agent do in plain
+ * words, whether the provider granted it, and the controls to grant or block it.
  *
  * Three states, deliberately distinct because their remedies differ:
  *   granted  — usable now
@@ -167,28 +166,21 @@ export const ConnectionPermissions = ({
     .map((capability) => capability.id)
 
   return (
-    <div className="mt-4" data-testid="connection-permissions">
-      <h3 className={sectionTitleClass}>Permissions</h3>
-      <p className="mt-1 text-xs leading-5 text-[color:var(--tx3)]">
-        What an agent can do with this account. Each permission is asked for
-        separately, so you can add one later without reconnecting.
-      </p>
-      <div className="mt-2">
-        <RowList label="Permissions">
-          {capabilities.map((capability) => (
-            <CapabilityRow
-              busy={update.isPending}
-              capability={capability}
-              connection={connection}
-              disabledCapabilities={disabledCapabilities}
-              key={capability.id}
-              onBlockChange={(next) =>
-                update.mutate({ id: connection.id, disabledCapabilities: next })
-              }
-            />
-          ))}
-        </RowList>
-      </div>
+    <div data-testid="connection-permissions">
+      <RowList label="Permissions">
+        {capabilities.map((capability) => (
+          <CapabilityRow
+            busy={update.isPending}
+            capability={capability}
+            connection={connection}
+            disabledCapabilities={disabledCapabilities}
+            key={capability.id}
+            onBlockChange={(next) =>
+              update.mutate({ id: connection.id, disabledCapabilities: next })
+            }
+          />
+        ))}
+      </RowList>
     </div>
   )
 }

@@ -36,8 +36,10 @@ const shot = (page, name) =>
  * asserting about the wrong panel entirely.
  */
 const openConnectDialog = async (page) => {
-  await page.goto(`${adminUrl}/settings/accounts`)
-  await page.getByRole('button', { name: 'Connect email' }).click()
+  // A cold dev server compiles the whole shell for the first page it serves,
+  // which takes longer than the default timeout; every later page is quick.
+  await page.goto(`${adminUrl}/settings/accounts`, { timeout: 120_000 })
+  await page.getByRole('button', { name: 'Connect email' }).click({ timeout: 120_000 })
   const dialog = page.getByRole('dialog', { name: 'Connect email' })
   await dialog.waitFor()
   return dialog
