@@ -77,6 +77,7 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   nessie:screen-bar {
     type: 'nessie:screen-bar',
     layerKey: string | null,
+    hasDescriptor: boolean,
     title: string,
     back: { label: string } | null,
     actions: Array<{ id, label, kind, priority, disabled, primary, selected, tone, checked, items }>,
@@ -100,9 +101,12 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   action's work is in its form, a toggle inverts itself, and a link may leave
   through the shell.
 
-  A layer that has not published yet — a cold start, the frame after a forward
+  A layer with `hasDescriptor: false` — a cold start, the frame after a forward
   push — is a **bare band**, never the root lanes: a team switcher flashing
   above a conversation is worse than an empty band.
+  Contextual-list tab roots publish an empty descriptor for their own layer,
+  so a newly loaded document restores the workspace and account controls even
+  though those roots have no web page header.
 
 - **`nessie:screen-transition { from, to, direction, durationMs }`** — the
   stack is moving, so the bar moves with it. Posted from

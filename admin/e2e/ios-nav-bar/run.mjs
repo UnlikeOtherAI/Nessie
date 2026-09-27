@@ -141,8 +141,23 @@ const main = async () => {
       'a tab root publishes a bar naming a layer, with no Back',
       // Not merely `back === null`: the bridge posts that for *no* descriptor
       // too, so without the layer key this passes when nothing published.
-      rootBar !== null && rootBar.back === null && typeof rootBar.layerKey === 'string',
+      rootBar?.hasDescriptor === true && rootBar.back === null && typeof rootBar.layerKey === 'string',
       JSON.stringify(rootBar),
+    )
+
+    // Reload the hosted document as WebKit does after content-process death.
+    // The native shell survives; the new page must publish its root layer
+    // again so the workspace/account controls can return.
+    await app.page.reload()
+    await app.page.waitForFunction(() =>
+      (window.__nessieScreenBarMessages ?? []).some((message) =>
+        typeof message.layerKey === 'string' && message.back === null))
+    const reloadedRootBar = await lastBar(app.page)
+    check(
+      'a document reload republishes the root bar',
+      reloadedRootBar?.hasDescriptor === true
+        && reloadedRootBar.layerKey === rootBar?.layerKey && reloadedRootBar.back === null,
+      JSON.stringify(reloadedRootBar),
     )
 
     // The native avatar sits above the WebView. Its shared web menu must

@@ -120,7 +120,7 @@ test('an admitted phone keeps a shorter native header on every landscape page', 
     largePhoneLandscape: false,
     platform: 'ios',
     pastAuthGate: true,
-    screenBar: { actions: [], back: null, layerKey: 'channels:0:root:channels:/channels', title: '' },
+    screenBar: { actions: [], back: null, hasDescriptor: true, layerKey: 'channels:0:root:channels:/channels', title: '' },
     showBar: true,
   }), true)
   assert.equal(getNativePhoneHeaderHeight(true) < getNativePhoneHeaderHeight(false), true)
@@ -281,6 +281,7 @@ test('the iOS lanes follow the published descriptor, never the screen type', () 
     screenBar: {
       actions: [],
       back: { label: 'Back to folder' },
+      hasDescriptor: true,
       layerKey: 'knowledge:1:stage:knowledge:editor',
       title: 'Onboarding',
     },
@@ -290,9 +291,15 @@ test('the iOS lanes follow the published descriptor, never the screen type', () 
   const trueRoot = {
     ...base,
     isTabRoot: true,
-    screenBar: { actions: [], back: null, layerKey: 'channels:0:root:channels:/channels', title: '' },
+    screenBar: { actions: [], back: null, hasDescriptor: true, layerKey: 'channels:0:root:channels:/channels', title: '' },
   }
   assert.equal(shouldShowNativePhoneRootLanes(trueRoot), true)
+
+  // A known layer without a published descriptor is still a bare band.
+  assert.equal(shouldShowNativePhoneRootLanes({
+    ...trueRoot,
+    screenBar: { ...trueRoot.screenBar, hasDescriptor: false },
+  }), false)
 
   // A detail whose route still says root — and the reverse — both follow the
   // descriptor.

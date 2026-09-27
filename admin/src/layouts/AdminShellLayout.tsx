@@ -27,6 +27,7 @@ import { LocalBackProvider } from '../navigation/LocalBackContext';
 import { MobileTabBar } from './admin-shell/MobileTabBar';
 import { MobileWebHomeHeader } from './admin-shell/MobileWebHomeHeader';
 import { PhoneNavigationViewport } from './admin-shell/PhoneNavigationViewport';
+import { PhoneContextualRoot } from './admin-shell/PhoneContextualRoot';
 import { useKeyboardInset } from '../navigation/keyboard';
 import { SeededRoute, useShellRoutes } from '../navigation/SeededRoute';
 import { SHELL_MAIN_ID, SkipToContentLink } from '../navigation/SkipToContentLink';
@@ -314,14 +315,9 @@ const AuthenticatedAdminShellLayout = () => {
   // The section's contextual list as a phone page: the root screen, and
   // what a cold start seeds beneath a section's details.
   const rootListElement = (
-    <div
-      className={[
-        'flex h-full min-w-0 flex-1 overflow-clip bg-[color:var(--main)]',
-        '[&>aside]:w-full [&>aside]:border-r-0',
-      ].join(' ')}
-    >
+    <PhoneContextualRoot>
       {drawerNavElement}
-    </div>
+    </PhoneContextualRoot>
   );
 
   // A cold start seeds the screens beneath the landed route

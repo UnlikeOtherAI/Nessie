@@ -702,7 +702,10 @@ const Shell = (): React.JSX.Element => {
           onError={bootRecovery.recoverBlankWebView}
           onHttpError={bootRecovery.recoverBlankWebView}
           onLoadEnd={() => { flushExternalAuthDelivery(); bootRecovery.noteLoadEnd() }}
-          onLoadStart={bootRecovery.noteLoadStart}
+          onLoadStart={() => {
+            dispatchScreenBar({ kind: 'document-start' })
+            bootRecovery.noteLoadStart()
+          }}
           onMessage={onMessage}
           onRenderProcessGone={bootRecovery.remountWebView}
           onShouldStartLoadWithRequest={onShouldStartLoadWithRequest}
