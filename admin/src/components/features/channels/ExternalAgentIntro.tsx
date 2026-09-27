@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import type { ExternalAgentIdentity } from '../../../facades/integrations/hooks'
 import { IdentityTile } from '../../primitives/IdentityTile'
 
@@ -15,7 +16,9 @@ type ExternalAgentIntroProps = {
 export const ExternalAgentIntro = ({
   identity,
   onSelectStarter,
-}: ExternalAgentIntroProps) => (
+}: ExternalAgentIntroProps) => {
+  const { t } = useTranslation('channels')
+  return (
   <div className="p-5">
     <div className="admin-card flex flex-col gap-4 p-5">
       <div className="flex items-start gap-3">
@@ -43,7 +46,7 @@ export const ExternalAgentIntro = ({
       {identity.conversationStarters.length > 0 ? (
         <div className="flex flex-col gap-2">
           <span className="text-[11px] font-semibold uppercase tracking-wide text-[var(--tx3)]">
-            Try asking
+            {t('externalAgent.tryAsking')}
           </span>
           <div className="flex flex-wrap gap-2">
             {identity.conversationStarters.map((prompt) => (
@@ -66,4 +69,5 @@ export const ExternalAgentIntro = ({
       ) : null}
     </div>
   </div>
-)
+  )
+}

@@ -144,7 +144,7 @@ export const ChannelMessageRow = ({
     <article
       key={message.id}
       id={`msg-${message.id}`}
-      aria-label={`Message from ${displayName}`}
+      aria-label={t('messageFeed.messageFrom', { name: displayName })}
       className="admin-msg-row relative py-1"
       data-actions-open={activeActionMessageId === message.id}
       data-message-id={message.id}
