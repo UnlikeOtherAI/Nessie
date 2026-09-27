@@ -55,7 +55,10 @@ file is the rule**.
   `browserEnabled`, Check access's Gmail/Calendar, mailbox and browser steps,
   and the Designer's `agent_tool_access_inspect`. What still bounds the PA is
   structural: the organisation's registry switch, `requiresLiveRequester`, a
-  presence's withholding in a shared room, a sub-agent's limits, and the
+  presence's withholding in a shared room — a presence acts as its principal
+  while anyone in the room may be asking, so it keeps the old rule and an
+  explicit-grant builtin still waits for an explicit per-agent allow there
+  (`isWithheldFromPersonalAssistantPresence`) — a sub-agent's limits, and the
   second decision a resource keeps for itself (a connected mailbox's access
   row, which `setMailboxAgentAccess` refuses a system agent). To-dos stay off:
   a to-do list belongs to one agent, the PA is one agent row shared by every
@@ -72,7 +75,11 @@ file is the rule**.
   rather than refusing it as a non-shared agent. Like `project_create`, which
   already makes a project with its first board, it is not
   `requiresLiveRequester`: adding a board reshapes nothing somebody else set
-  up, which is what the live-turn rule on the column verbs protects.
+  up, which is what the live-turn rule on the column verbs protects. A PA
+  schedule holds the explicit-grant builtins too (it runs as the person who set
+  it up, on their own instruction): `send_message` posts as them, Gmail and
+  Calendar act on their account, and the sends each tool declares
+  `requiresApproval` still wait for their approval.
   Pinned by `packages/runtime/test/personal-assistant-toolset.test.ts`,
   `worker/test/tool-policy.test.ts`, `worker/test/db/personal-assistant-board-create.test.ts`
   and `admin/test/agent-tool-access-catalog.test.ts`.
