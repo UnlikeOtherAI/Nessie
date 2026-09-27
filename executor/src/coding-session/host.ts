@@ -253,7 +253,8 @@ const serveSession = async (context: HostContext, lock: HeldHostLock): Promise<S
       else update({ status: 'closed', reason: request.reason, turnStartedAt: undefined })
     } else if (request.kind === 'interrupt') {
       await driver?.interrupt()
-      if (driver?.busy()) pendingInterrupt ??= { at: Date.now(), turn: state.turn }
+      // Ctrl-C is a key the terminal's program handles as it likes: a shell stays open, so it never ends one.
+      if (driver?.busy() && meta.agent !== 'terminal') pendingInterrupt ??= { at: Date.now(), turn: state.turn }
     } else if (state.status === 'closed' || state.status === 'failed') {
       emit({ kind: 'system', subtype: 'ignored', reason: state.status })
     } else if (request.kind === 'start' && state.turn > 0) {
@@ -279,7 +280,8 @@ const serveSession = async (context: HostContext, lock: HeldHostLock): Promise<S
   // still not ended a grace later (30 s, or the turn limit when that is
   // shorter) ends the agent process instead — an agent that ignores it, or a
   // message the CLI dropped, never keeps a session working — and the session
-  // stays resumable.
+  // stays resumable. A terminal has no turns: it starts none, so neither
+  // limit applies, and it ends when its program exits or the session closes.
   const enforceLimits = async (): Promise<void> => {
     const now = Date.now()
     const limitMs = loaded.config.maxTurnMinutes * 60_000

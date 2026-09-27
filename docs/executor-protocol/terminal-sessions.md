@@ -21,9 +21,11 @@ scrollback, not a recording of every intermediate animation or keystroke.
 
 The existing detached coding-session host owns one session ID, owner key,
 reviewed configuration, inbox, quota and process tree. It outlives the MCP
-bridge, executor reconnect and viewer. Closing the session, losing authority,
-the configured maximum turn duration or the existing prolonged-disconnection
-teardown still ends it. A killed terminal process is never silently restarted
+bridge, executor reconnect and viewer. Its program exiting, closing the
+session, losing authority or the existing prolonged-disconnection teardown
+ends it. A terminal has no turns, so the coding agents' `maxTurnMinutes` and
+idle limits never apply, and an interrupt only presses Ctrl-C: a shell that
+handles it stays open. A killed terminal process is never silently restarted
 or replayed; start a new session. A reboot does not preserve a live PTY.
 
 On macOS and Linux each terminal host owns a separate foreground **tmux**

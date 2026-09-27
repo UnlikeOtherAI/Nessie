@@ -45,9 +45,8 @@ export const createTerminalDriver = (context: AgentDriverContext): AgentDriver =
       } catch { /* A malformed helper frame never becomes terminal content. */ }
     })
     process = child
-    context.update({
-      agentIdentity: child.identity, status: 'working', turn: 1, turnStartedAt: new Date().toISOString(),
-    })
+    // One program for the session's whole life, not a turn: no turn limit applies to it (host.ts).
+    context.update({ agentIdentity: child.identity, status: 'working', turn: 1 })
     const argv = [...context.agent.command, ...context.agent.args]
     if (globalThis.process.platform === 'win32') {
       const helper = packagedJobHelper() ?? (globalThis.process.env.NESSIE_EXECUTOR_PACKAGED_CLI === '1'

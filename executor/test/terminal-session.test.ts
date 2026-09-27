@@ -12,7 +12,8 @@ test('the PTY launcher passes configured arguments literally after tmux end-of-o
   assert.deepEqual(args.slice(args.indexOf('--') + 1), ['/usr/bin/env', '--', '/bin/echo', "a'; touch /tmp/nope; '"])
 })
 
-const terminalHarness = () => createCodingHarness({
+const terminalHarness = (codingSessions: Record<string, unknown> = {}) => createCodingHarness({
+  codingSessions,
   agentEnv: { inheritUserSession: false, set: {
     PATH: process.env.PATH ?? '/usr/bin:/bin',
     ...(process.env.LD_LIBRARY_PATH ? { LD_LIBRARY_PATH: process.env.LD_LIBRARY_PATH } : {}),
@@ -120,5 +121,34 @@ test('two real PTYs stay isolated, survive a bridge restart, render ANSI and clo
   } finally {
     await harness.cleanup()
     if (programDir) await rm(programDir, { recursive: true, force: true })
+  }
+})
+
+test('a terminal has no turn: the turn limit and an interrupt never end it', { timeout: 90_000 }, async () => {
+  // 1.2 seconds, which would end a coding agent's turn many times over while this runs.
+  const harness = await terminalHarness({ maxTurnMinutes: 0.02 })
+  try {
+    const shell = process.platform === 'win32' ? ['C:\\Windows\\System32\\cmd.exe'] : ['/bin/sh']
+    const started = await harness.call('session_start', { agent: 'terminal', command: shell, cwd: harness.root })
+    assert.equal(started.ok, true, JSON.stringify(started.body))
+    const sessionId = String(started.body.sessionId)
+    await harness.waitForStatus(sessionId, (body) => body.status === 'working')
+    const echo = async (marker: string) => {
+      assert.equal((await harness.call('session_send', { sessionId, message: `echo ${marker}\r`, terminal: true })).ok, true)
+      await waitUntil(async () => {
+        const read = await harness.call('terminal_read', { sessionId })
+        return typeof read.body.text === 'string' && read.body.text.includes(marker) ? true : undefined
+      }, 30_000, marker)
+    }
+    await echo('BEFORE_LIMIT')
+    await new Promise((resolve) => setTimeout(resolve, 4_000))
+    await echo('AFTER_LIMIT')
+    assert.equal((await harness.call('session_interrupt', { sessionId })).ok, true)
+    await new Promise((resolve) => setTimeout(resolve, 4_000))
+    await echo('AFTER_INTERRUPT')
+    const read = await harness.call('terminal_read', { sessionId })
+    assert.equal(read.body.status, 'working', JSON.stringify(read.body))
+  } finally {
+    await harness.cleanup()
   }
 })
