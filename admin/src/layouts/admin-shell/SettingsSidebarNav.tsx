@@ -48,7 +48,7 @@ export const SettingsSidebarNav = ({ pathname }: { pathname: string }) => {
               active={isSettingsNavItemActive(item, pathname)}
               icon={item.icon}
               key={item.path}
-              label={item.label}
+              label={t(`overhaul.settingsNav.${item.labelKey}`)}
               to={item.path}
             />
           ))}
