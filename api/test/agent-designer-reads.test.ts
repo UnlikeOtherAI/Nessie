@@ -124,7 +124,17 @@ const seed = async (prisma: PrismaClient) => {
 const cleanup = async (prisma: PrismaClient) => {
   await prisma.toolRegistryEntry.deleteMany({
     where: {
-      id: { in: [connectorEntryId, grantedConnectorEntryId, foreignConnectorEntryId] },
+      id: {
+        in: [
+          connectorEntryId,
+          grantedConnectorEntryId,
+          foreignConnectorEntryId,
+          // The machine operation and the inactive app tools.
+          `00000000-0000-4000-8000-${suite}0000e001`,
+          `00000000-0000-4000-8000-${suite}0000e002`,
+          `00000000-0000-4000-8000-${suite}0000e003`,
+        ],
+      },
     },
   })
   await prisma.agentBinding.deleteMany({ where: { channelId: publicChannelId } })
@@ -206,21 +216,30 @@ dbTest('an agent in another organization is not readable', async () => {
 
 const seedRegistryEntry = (
   prisma: PrismaClient,
-  input: { id: string; organizationId: string; label: string; metadata?: unknown },
+  input: {
+    id: string
+    organizationId: string
+    label: string
+    metadata?: unknown
+    enabled?: boolean
+    handlerKind?: string
+    source?: 'mcp_remote' | 'executor'
+    status?: 'active' | 'pending_review' | 'disabled'
+  },
 ) =>
   prisma.toolRegistryEntry.create({
     data: {
       description: 'Create a ticket in the tracker.',
-      enabled: true,
-      handlerKind: 'mcp',
+      enabled: input.enabled ?? true,
+      handlerKind: input.handlerKind ?? 'mcp',
       id: input.id,
       label: input.label,
       ...(input.metadata === undefined ? {} : { metadata: input.metadata as never }),
       organizationId: input.organizationId,
       overview: 'Ticket creation.',
       scopeKey: `scope-${suite}-${input.id.slice(-4)}`,
-      source: 'mcp_remote',
-      status: 'active',
+      source: input.source ?? 'mcp_remote',
+      status: input.status ?? 'active',
       toolId: `ticket_create_${suite}_${input.id.slice(-4)}`,
       transport: 'mcp',
       transportConfig: {
@@ -356,7 +375,7 @@ dbTest('personal-assistant-only and explicit-grant builtins are named, not offer
   })
 })
 
-dbTest('a builtin disabled for the organization leaves the catalogue', async () => {
+dbTest('a builtin disabled for the organization is named as switched off, never offered', async () => {
   await withDb(async (prisma) => {
     const entry = await prisma.toolRegistryEntry.create({
       data: {
@@ -377,8 +396,39 @@ dbTest('a builtin disabled for the organization leaves the catalogue', async () 
         catalogue.togglable.some((tool) => tool.key === 'web_search'),
         false,
       )
+      // The Designer still knows it exists, and why nobody can have it.
+      assert.equal(
+        catalogue.restricted.find((tool) => tool.key === 'web_search')?.restriction,
+        'turned_off',
+      )
     } finally {
       await prisma.toolRegistryEntry.delete({ where: { id: entry.id } })
+    }
+  })
+})
+
+dbTest('a machine operation and an inactive app tool are named with why, never offered as policy keys', async () => {
+  await withDb(async (prisma) => {
+    const machineId = `00000000-0000-4000-8000-${suite}0000e001`
+    const pendingId = `00000000-0000-4000-8000-${suite}0000e002`
+    const offId = `00000000-0000-4000-8000-${suite}0000e003`
+    await seedRegistryEntry(prisma, {
+      handlerKind: 'executor', id: machineId, label: `Run command ${suite}`, organizationId: orgId, source: 'executor',
+    })
+    await seedRegistryEntry(prisma, {
+      id: pendingId, label: `Pending tool ${suite}`, organizationId: orgId, status: 'pending_review',
+    })
+    await seedRegistryEntry(prisma, {
+      enabled: false, id: offId, label: `Off tool ${suite}`, organizationId: orgId,
+    })
+    const catalogue = await loadAgentToolCatalog(prisma, { organizationId: orgId })
+    const restricted = new Map(catalogue.restricted.map((entry) => [entry.key, entry]))
+    assert.equal(restricted.get(machineId)?.restriction, 'machine_operation')
+    assert.equal(restricted.get(machineId)?.group, 'Computers')
+    assert.equal(restricted.get(pendingId)?.restriction, 'app_tool_inactive')
+    assert.equal(restricted.get(offId)?.restriction, 'app_tool_inactive')
+    for (const key of [machineId, pendingId, offId]) {
+      assert.equal(catalogue.togglable.some((entry) => entry.key === key), false, key)
     }
   })
 })
