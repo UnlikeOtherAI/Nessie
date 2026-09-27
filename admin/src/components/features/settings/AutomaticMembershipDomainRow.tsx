@@ -111,7 +111,7 @@ export const AutomaticMembershipDomainRow = ({
         <Notice role="status" size="sm" tone="warning">
           <div className="grid gap-2">
             <span>
-              {t('automaticMembership.reauthorizationNeeded', { count: needsReauthorization.length })}
+              {t('automaticMembership.reauthorizationNeeded')}
             </span>
             {needsReauthorization.map((rule) => (
               <div

@@ -1,4 +1,3 @@
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
@@ -136,10 +135,11 @@ const DashboardTile = ({ tile }: { tile: ProjectNavigationTile }) => {
 const Tile = ({ tile }: { tile: ProjectNavigationTile }) => {
   if (tile.dashboardId) return <DashboardTile tile={tile} />
 
+  const Icon = tile.icon
   const body: ReactNode = (
     <>
       <span aria-hidden="true" className="project-nav-tile-art">
-        <FontAwesomeIcon icon={tile.icon} />
+        <Icon className="h-6 w-6" strokeWidth={1.8} />
       </span>
       <span className="project-nav-tile-title">
         {tile.label}

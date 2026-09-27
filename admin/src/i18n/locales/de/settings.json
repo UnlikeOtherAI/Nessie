@@ -940,7 +940,7 @@
     "notAddingPeople": "Keine Personen werden hinzugefügt",
     "addFromDomain": "Personen von {{domain}} automatisch hinzufügen",
     "pausedNotice": "Pausiert. Niemand wird hinzugefügt oder entfernt. Personen mit bestehendem Zugriff behalten ihn.",
-    "reauthorizationNeeded": "UnlikeOtherAI akzeptiert die Verwaltungsperson, die {{count}} Regel(n) eingerichtet hat, nicht mehr. Es werden keine neuen Personen hinzugefügt und niemand verliert den Zugriff.",
+    "reauthorizationNeeded": "Ihr Anmeldeanbieter akzeptiert die Verwaltungsperson, die diesen Zugriff eingerichtet hat, nicht mehr. Es werden keine neuen Personen hinzugefügt; niemand hat den Zugriff verloren.",
     "reauthorizeTeam": "{{team}} erneut autorisieren",
     "addToTeam": "Personen von {{domain}} zu diesem Team hinzufügen",
     "addDomainToTeam": "Personen von dieser Domain zum Team hinzufügen",

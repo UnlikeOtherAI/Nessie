@@ -287,8 +287,8 @@
     "base": "Wechsel zu {{target}} fehlgeschlagen. Sie sind noch in {{current}}.",
     "verification": "Für dieses Team ist eine weitere Anmeldebestätigung erforderlich.",
     "conflict": "Eine andere Sitzungsaktualisierung wurde zuerst abgeschlossen. Versuchen Sie es erneut.",
-    "signInUoa": "Melden Sie sich mit UnlikeOtherAI an, um es zu öffnen.",
-    "unlinked": "Dieses Team ist nicht mit UnlikeOtherAI verknüpft und kann daher nicht geöffnet werden. Eine erneute Anmeldung hilft nicht. Ein Administrator muss es über UnlikeOtherAI neu erstellen."
+    "signInUoa": "Melden Sie sich bei Ihrem Anmeldeanbieter an, um das Team zu öffnen.",
+    "unlinked": "Dieses Team ist nicht mit Ihrem Anmeldeanbieter verknüpft und kann daher nicht geöffnet werden. Eine erneute Anmeldung hilft nicht. Ein Administrator muss es dort neu erstellen."
   },
   "notFound": {
     "title": "Seite nicht gefunden",

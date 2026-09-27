@@ -287,8 +287,8 @@
     "base": "Nepodařilo se přepnout na {{target}}. Stále máte otevřený tým {{current}}.",
     "verification": "Tento tým vyžaduje další ověření při přihlášení.",
     "conflict": "Jiná aktualizace relace se dokončila dříve. Zkuste to znovu.",
-    "signInUoa": "Chcete-li ho otevřít, přihlaste se přes UnlikeOtherAI.",
-    "unlinked": "Tým není propojen s UnlikeOtherAI, takže ho nelze otevřít. Opětovné přihlášení nepomůže. Správce ho musí znovu vytvořit přes UnlikeOtherAI."
+    "signInUoa": "Chcete-li tým otevřít, přihlaste se u svého poskytovatele přihlášení.",
+    "unlinked": "Tým není propojen s vaším poskytovatelem přihlášení, takže ho nelze otevřít. Opětovné přihlášení nepomůže. Správce ho musí znovu vytvořit tam."
   },
   "notFound": {
     "title": "Stránka nenalezena",

@@ -44,24 +44,24 @@
     "scope": {
       "organization": {
         "title": "Company account",
-        "blurb": "Connect the organization’s Browserbase account. Every agent granted the browser tools can then open a browser, for anyone who asks them to.",
+        "blurb": "Connect the organization’s cloud browser account.",
         "empty": "No company account is connected, so only people with their own account can browse."
       },
       "team": {
         "title": "Team account",
-        "blurb": "Connect a Browserbase account for this team. It sits between the company account and people’s own, and agents working for this team use it by default.",
+        "blurb": "Connect a cloud browser account for this team. It sits between the company account and people’s own, and agents working for this team use it by default.",
         "empty": "No team account is connected, so this team falls back to the company account or to people’s own."
       },
       "user": {
         "title": "Your account",
-        "blurb": "Connect your own Browserbase account. It powers only the runs you start, and the free tier is enough to try this out.",
+        "blurb": "Connect your own cloud browser account. It powers only the runs you start, and the free tier is enough to try this out.",
         "empty": "Connect your own account to let your agents browse before the company subscribes."
       }
     },
     "health": {
-      "authFailed": "Browserbase rejected the stored key. Replace it to start browsing again.",
-      "unreachable": "Browserbase could not be reached the last time an agent tried.",
-      "disabled": "Saved sign-ins remain in your Browserbase account. Reconnect to use them again.",
+      "authFailed": "The saved key was rejected. Replace it to start browsing again.",
+      "unreachable": "The cloud browser could not be reached the last time an agent tried.",
+      "disabled": "Saved sign-ins remain in your account. Reconnect to use them again.",
       "attention": "This connection needs attention."
     },
     "loading": "Loading…",
