@@ -70,13 +70,12 @@ const resolveRecipientUserIds = async (
 }
 
 const buildBudgetAlertPayload = (payload: BudgetAlertDispatchJobPayload, locale: UiLanguage = 'en-GB'): PushPayload => {
-  const scope = payload.scopeName === undefined
-    ? payload.scopeLabel
-    : budgetScopeLabel(locale, payload.scopeType, payload.scopeName)
+  const scope = budgetScopeLabel(locale, payload.scopeType, payload.scopeName ?? '')
   const title = payload.kind === 'blocked'
     ? formatPushCopy(locale, 'budgetBlockedTitle', { scope })
-    : formatPushCopy(locale, 'budgetThresholdTitle', {
-      scope: `${scope}${payload.percentUsed === null ? '' : ` at ${payload.percentUsed}%`}`,
+    : formatPushCopy(locale, payload.percentUsed === null ? 'budgetThresholdTitle' : 'budgetThresholdWithPercentTitle', {
+      scope,
+      percent: payload.percentUsed === null ? '' : new Intl.NumberFormat(locale).format(payload.percentUsed),
     })
   const hasStats = payload.scopeName !== undefined
     && payload.spentTokens !== undefined
@@ -93,7 +92,7 @@ const buildBudgetAlertPayload = (payload: BudgetAlertDispatchJobPayload, locale:
       })}`,
       period: budgetPeriodLabel(locale, payload.period),
     })
-    : payload.reason
+    : formatPushCopy(locale, 'budgetLegacyBody')
   return {
     title,
     body,

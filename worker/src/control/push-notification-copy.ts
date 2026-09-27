@@ -6,9 +6,13 @@ export type PushCopyKey =
   | 'newMessage'
   | 'mentionedChannel'
   | 'budgetThresholdTitle'
+  | 'budgetThresholdWithPercentTitle'
   | 'budgetBlockedTitle'
   | 'budgetThresholdBody'
   | 'budgetEstimatePrefix'
+  | 'budgetSpendUsd'
+  | 'budgetSpendTokens'
+  | 'budgetLegacyBody'
   | 'budgetTeamScope'
   | 'budgetProjectScope'
   | 'budgetOrganizationScope'
@@ -46,8 +50,11 @@ const catalogs: Record<UiLanguage, Record<PushCopyKey, string>> = {
   'en-GB': {
     genericReply: 'An agent reply is ready.', newMessage: 'New message', mentionedChannel: 'mentioned you in # {{channel}}',
     budgetThresholdTitle: 'Budget alert — {{scope}}', budgetBlockedTitle: 'Budget reached — {{scope}} runs blocked',
+    budgetThresholdWithPercentTitle: 'Budget alert — {{scope}} at {{percent}}%',
     budgetThresholdBody: '{{scope}} has used {{percent}}{{spend}} {{period}}.',
     budgetEstimatePrefix: 'an estimated ', budgetTeamScope: 'Team {{name}}', budgetProjectScope: 'Project {{name}}', budgetOrganizationScope: '{{name}}',
+    budgetSpendUsd: '{{spent}} of {{limit}}', budgetSpendTokens: '{{spent}} of {{limit}} tokens',
+    budgetLegacyBody: 'Open Usage and limits to review this budget.',
     budgetTeamDefault: 'Team budget', budgetProjectDefault: 'Project budget', budgetOrganizationDefault: 'Organisation budget',
     workAssignedTitle: 'Work assigned to you', workAssignedBody: '{{actor}} assigned “{{title}}” to you',
     workAssignedUntitledBody: '{{actor}} assigned work to you',
@@ -67,8 +74,11 @@ const catalogs: Record<UiLanguage, Record<PushCopyKey, string>> = {
   'en-US': {
     genericReply: 'An agent reply is ready.', newMessage: 'New message', mentionedChannel: 'mentioned you in # {{channel}}',
     budgetThresholdTitle: 'Budget alert — {{scope}}', budgetBlockedTitle: 'Budget reached — {{scope}} runs blocked',
+    budgetThresholdWithPercentTitle: 'Budget alert — {{scope}} at {{percent}}%',
     budgetThresholdBody: '{{scope}} has used {{percent}}{{spend}} {{period}}.',
     budgetEstimatePrefix: 'an estimated ', budgetTeamScope: 'Team {{name}}', budgetProjectScope: 'Project {{name}}', budgetOrganizationScope: '{{name}}',
+    budgetSpendUsd: '{{spent}} of {{limit}}', budgetSpendTokens: '{{spent}} of {{limit}} tokens',
+    budgetLegacyBody: 'Open Usage and limits to review this budget.',
     budgetTeamDefault: 'Team budget', budgetProjectDefault: 'Project budget', budgetOrganizationDefault: 'Organization budget',
     workAssignedTitle: 'Work assigned to you', workAssignedBody: '{{actor}} assigned “{{title}}” to you',
     workAssignedUntitledBody: '{{actor}} assigned work to you',
@@ -87,9 +97,12 @@ const catalogs: Record<UiLanguage, Record<PushCopyKey, string>> = {
   },
   cs: {
     genericReply: 'Odpověď agenta je připravena.', newMessage: 'Nová zpráva', mentionedChannel: 'zmínil/a vás v kanálu # {{channel}}',
-    budgetThresholdTitle: 'Upozornění na rozpočet — {{scope}}', budgetBlockedTitle: 'Rozpočet dosažen — běhy {{scope}} jsou blokovány',
-    budgetThresholdBody: '{{scope}} využil {{percent}}{{spend}} {{period}}.',
+    budgetThresholdTitle: 'Upozornění na rozpočet — {{scope}}', budgetBlockedTitle: 'Rozpočet vyčerpán — {{scope}}: běhy blokovány',
+    budgetThresholdWithPercentTitle: 'Upozornění na rozpočet — {{scope}} při {{percent}} %',
+    budgetThresholdBody: 'Čerpání rozpočtu: {{scope}} — {{percent}}{{spend}} {{period}}.',
     budgetEstimatePrefix: 'odhadovaných ', budgetTeamScope: 'Tým {{name}}', budgetProjectScope: 'Projekt {{name}}', budgetOrganizationScope: '{{name}}',
+    budgetSpendUsd: '{{spent}} z {{limit}}', budgetSpendTokens: '{{spent}} z {{limit}} tokenů',
+    budgetLegacyBody: 'Podrobnosti o rozpočtu najdete ve Využití a limitech.',
     budgetTeamDefault: 'Rozpočet týmu', budgetProjectDefault: 'Rozpočet projektu', budgetOrganizationDefault: 'Rozpočet organizace',
     workAssignedTitle: 'Byla vám přiřazena práce', workAssignedBody: '{{actor}} vám přiřadil/a „{{title}}“',
     workAssignedUntitledBody: '{{actor}} vám přiřadil/a práci',
@@ -109,8 +122,11 @@ const catalogs: Record<UiLanguage, Record<PushCopyKey, string>> = {
   de: {
     genericReply: 'Eine Agentenantwort ist verfügbar.', newMessage: 'Neue Nachricht', mentionedChannel: 'hat dich in # {{channel}} erwähnt',
     budgetThresholdTitle: 'Budgetwarnung — {{scope}}', budgetBlockedTitle: 'Budget erreicht — Läufe für {{scope}} blockiert',
+    budgetThresholdWithPercentTitle: 'Budgetwarnung — {{scope}} bei {{percent}} %',
     budgetThresholdBody: '{{scope}} hat {{percent}}{{spend}} {{period}} verbraucht.',
     budgetEstimatePrefix: 'geschätzt ', budgetTeamScope: 'Team {{name}}', budgetProjectScope: 'Projekt {{name}}', budgetOrganizationScope: '{{name}}',
+    budgetSpendUsd: '{{spent}} von {{limit}}', budgetSpendTokens: '{{spent}} von {{limit}} Token',
+    budgetLegacyBody: 'Öffnen Sie Nutzung und Limits, um dieses Budget zu prüfen.',
     budgetTeamDefault: 'Team-Budget', budgetProjectDefault: 'Projektbudget', budgetOrganizationDefault: 'Organisationsbudget',
     workAssignedTitle: 'Arbeit wurde dir zugewiesen', workAssignedBody: '{{actor}} hat dir „{{title}}“ zugewiesen',
     workAssignedUntitledBody: '{{actor}} hat dir Arbeit zugewiesen',
@@ -129,9 +145,12 @@ const catalogs: Record<UiLanguage, Record<PushCopyKey, string>> = {
   },
   fr: {
     genericReply: 'Une réponse de l’agent est prête.', newMessage: 'Nouveau message', mentionedChannel: 'vous a mentionné dans # {{channel}}',
-    budgetThresholdTitle: 'Alerte de budget — {{scope}}', budgetBlockedTitle: 'Budget atteint — exécutions de {{scope}} bloquées',
+    budgetThresholdTitle: 'Alerte de budget — {{scope}}', budgetBlockedTitle: 'Budget atteint — {{scope}} : exécutions bloquées',
+    budgetThresholdWithPercentTitle: 'Alerte de budget — {{scope}} à {{percent}} %',
     budgetThresholdBody: '{{scope}} a utilisé {{percent}}{{spend}} {{period}}.',
     budgetEstimatePrefix: 'environ ', budgetTeamScope: 'Équipe {{name}}', budgetProjectScope: 'Projet {{name}}', budgetOrganizationScope: '{{name}}',
+    budgetSpendUsd: '{{spent}} sur {{limit}}', budgetSpendTokens: '{{spent}} sur {{limit}} jetons',
+    budgetLegacyBody: 'Ouvrez Utilisation et limites pour consulter ce budget.',
     budgetTeamDefault: 'Budget de l’équipe', budgetProjectDefault: 'Budget du projet', budgetOrganizationDefault: 'Budget de l’organisation',
     workAssignedTitle: 'Travail qui vous est attribué', workAssignedBody: '{{actor}} vous a attribué « {{title}} »',
     workAssignedUntitledBody: '{{actor}} vous a attribué du travail',
@@ -150,9 +169,12 @@ const catalogs: Record<UiLanguage, Record<PushCopyKey, string>> = {
   },
   it: {
     genericReply: 'La risposta dell’agente è pronta.', newMessage: 'Nuovo messaggio', mentionedChannel: 'ti ha menzionato in # {{channel}}',
-    budgetThresholdTitle: 'Avviso budget — {{scope}}', budgetBlockedTitle: 'Budget raggiunto — esecuzioni di {{scope}} bloccate',
+    budgetThresholdTitle: 'Avviso budget — {{scope}}', budgetBlockedTitle: 'Budget raggiunto — {{scope}}: esecuzioni bloccate',
+    budgetThresholdWithPercentTitle: 'Avviso budget — {{scope}} al {{percent}}%',
     budgetThresholdBody: '{{scope}} ha utilizzato {{percent}}{{spend}} {{period}}.',
     budgetEstimatePrefix: 'circa ', budgetTeamScope: 'Team {{name}}', budgetProjectScope: 'Progetto {{name}}', budgetOrganizationScope: '{{name}}',
+    budgetSpendUsd: '{{spent}} su {{limit}}', budgetSpendTokens: '{{spent}} su {{limit}} token',
+    budgetLegacyBody: 'Apri Utilizzo e limiti per controllare questo budget.',
     budgetTeamDefault: 'Budget del team', budgetProjectDefault: 'Budget del progetto', budgetOrganizationDefault: 'Budget dell’organizzazione',
     workAssignedTitle: 'Lavoro assegnato a te', workAssignedBody: '{{actor}} ti ha assegnato “{{title}}”',
     workAssignedUntitledBody: '{{actor}} ti ha assegnato del lavoro',
@@ -171,9 +193,12 @@ const catalogs: Record<UiLanguage, Record<PushCopyKey, string>> = {
   },
   es: {
     genericReply: 'La respuesta del agente está lista.', newMessage: 'Mensaje nuevo', mentionedChannel: 'te mencionó en # {{channel}}',
-    budgetThresholdTitle: 'Aviso de presupuesto — {{scope}}', budgetBlockedTitle: 'Presupuesto alcanzado — ejecuciones de {{scope}} bloqueadas',
+    budgetThresholdTitle: 'Aviso de presupuesto — {{scope}}', budgetBlockedTitle: 'Presupuesto alcanzado — {{scope}}: ejecuciones bloqueadas',
+    budgetThresholdWithPercentTitle: 'Aviso de presupuesto — {{scope}} al {{percent}} %',
     budgetThresholdBody: '{{scope}} ha usado {{percent}}{{spend}} {{period}}.',
     budgetEstimatePrefix: 'unos ', budgetTeamScope: 'Equipo {{name}}', budgetProjectScope: 'Proyecto {{name}}', budgetOrganizationScope: '{{name}}',
+    budgetSpendUsd: '{{spent}} de {{limit}}', budgetSpendTokens: '{{spent}} de {{limit}} tokens',
+    budgetLegacyBody: 'Abre Uso y límites para revisar este presupuesto.',
     budgetTeamDefault: 'Presupuesto del equipo', budgetProjectDefault: 'Presupuesto del proyecto', budgetOrganizationDefault: 'Presupuesto de la organización',
     workAssignedTitle: 'Trabajo asignado a ti', workAssignedBody: '{{actor}} te asignó «{{title}}»',
     workAssignedUntitledBody: '{{actor}} te asignó trabajo',
@@ -192,6 +217,8 @@ const catalogs: Record<UiLanguage, Record<PushCopyKey, string>> = {
   },
 }
 
+export const pushCopyKeys = Object.keys(catalogs['en-GB']) as PushCopyKey[]
+
 export const formatPushCopy = (
   locale: UiLanguage,
   key: PushCopyKey,
@@ -205,13 +232,16 @@ export const formatBudgetSpend = (
 ): string => {
   if (input.costLimitUsd !== null && input.spentUsd !== null) {
     const currency = new Intl.NumberFormat(locale, { style: 'currency', currency: 'USD' })
-    return `${currency.format(input.spentUsd)} of ${currency.format(input.costLimitUsd)}`
+    return formatPushCopy(locale, 'budgetSpendUsd', {
+      spent: currency.format(input.spentUsd),
+      limit: currency.format(input.costLimitUsd),
+    })
   }
   const tokens = new Intl.NumberFormat(locale)
-  const tokenWord: Record<UiLanguage, string> = {
-    'en-GB': 'tokens', 'en-US': 'tokens', cs: 'tokenů', de: 'Tokens', fr: 'jetons', it: 'token', es: 'tokens',
-  }
-  return `${tokens.format(input.spentTokens)} of ${tokens.format(input.tokenLimit ?? 0)} ${tokenWord[locale]}`
+  return formatPushCopy(locale, 'budgetSpendTokens', {
+    spent: tokens.format(input.spentTokens),
+    limit: tokens.format(input.tokenLimit ?? 0),
+  })
 }
 
 export const budgetScopeLabel = (locale: UiLanguage, scopeType: 'organization' | 'project' | 'team', name: string): string => {
