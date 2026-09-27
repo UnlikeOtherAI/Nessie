@@ -104,4 +104,4 @@ is `private`; it no longer means that a machine has no sharing entries.
 No daemon wire change is required: existing Linux, Windows and macOS executors
 already understand an active signed report. Database tests cover direct roles,
 project-only work, team administration, membership loss and tenant isolation.
-Headless executor-detail and executor-agents evaluations cover the direct UI.
+The headless executor-detail evaluation covers the direct UI.

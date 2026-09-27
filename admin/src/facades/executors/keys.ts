@@ -13,7 +13,6 @@ export const executorKeys = {
     ['executors', executorId ?? 'none', 'access'] as const,
   accessChange: (accessChangeId?: string) =>
     ['executors', 'access-change', accessChangeId ?? 'none'] as const,
-  agents: (executorId: string) => ['executors', executorId, 'agents'] as const,
   /** The coding sessions open on one machine, for its administrators. */
   codingSessions: (executorId: string) => ['executors', executorId, 'coding-sessions'] as const,
   sessionView: (executorId: string, sessionId: string) => ['executors', executorId, 'session-view', sessionId] as const,
@@ -27,7 +26,6 @@ export const executorKeys = {
     ['executors', 'conversation-leases', threadId ?? 'none'] as const,
   /** Every live lease on one machine, for its administrators. */
   machineLeases: (executorId: string) => ['executors', executorId, 'leases'] as const,
-  agentCandidates: (executorId: string) => ['executors', executorId, 'agent-candidates'] as const,
   myWorkspaceReviews: ['executors', 'workspace-reviews', 'mine'] as const,
   pairingOptions: ['executors', 'pairing-options'] as const,
   pairingStatus: (executorId: string | null) =>
