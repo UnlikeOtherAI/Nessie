@@ -124,15 +124,26 @@ can point at one with `conversation_reference`; what those write is the
 browser proof is `admin/e2e/agent-conversations/`.
 
 In Channels, an agent DM is the parent of its conversations in the left
-navigation tree. The children reuse `AgentConversationList` and its access
-scoped API query, with the compact channel-tree presentation. Selecting the
-agent's bare DM opens its session home with a New conversation action and
-example requests; selecting a child opens that exact thread. The existing
-Conversations tool remains a doorway inside shared rooms, where agents do not
-have a dedicated DM row in the sidebar. In an agent DM the Conversations rail,
-phone header action and info action are hidden; Browser remains available when
-the agent has that grant. An agent DM's General thread remains in the list, so
-its older messages stay reachable.
+navigation tree, and its children are **the DM's own conversations and nothing
+else**: the list asks for one room (`GET /api/agents/:agentId/conversations?channelId=`,
+`listAgentConversationsForUser`'s `channelId`), so the rooms the agent merely
+works in — the second arm of the list rule, a `#random` it posts jokes to or a
+channel since retired — never appear under the DM as if they were
+conversations, and neither does a conversation with the agent held in another
+room (that room's Conversations tool lists it). A room-scoped list names the
+room's General thread only once something has been said in it: it is there so
+the DM's older messages stay reachable, and an empty one would only be the
+room's name posing as a conversation. The tree shows the newest five
+(`SIDEBAR_CONVERSATION_LIMIT`) and, when there are more, a **Show more** row
+leading to the DM's session home, which lists them all, a page at a time, below
+its New conversation action and example requests. Both reuse
+`AgentConversationList` (`roomId`, and `preview` for the tree) and its access
+scoped query. Selecting the agent's bare DM opens that home; selecting a child
+opens that exact thread. The existing Conversations tool remains a doorway
+inside shared rooms, where agents do not have a dedicated DM row in the
+sidebar, and it still lists every room's. In an agent DM the Conversations
+rail, phone header action and info action are hidden; Browser remains
+available when the agent has that grant.
 
 ## One-on-one rooms
 

@@ -10,7 +10,8 @@
     "agentIdeaSummary": "Riassumi il contesto pertinente",
     "talkWith": "Parla con {{name}}",
     "description": "Scegli una conversazione a sinistra o iniziane una nuova. Ogni conversazione conserva il proprio contesto.",
-    "tryAsking": "Prova a chiedere"
+    "tryAsking": "Prova a chiedere",
+    "conversations": "Conversazioni"
   },
   "panel": {
     "back": "Torna alla conversazione",
@@ -59,7 +60,8 @@
     "tickets": "Ticket",
     "documents": "Documenti",
     "loading": "Caricamento…",
-    "showOlder": "Mostra le precedenti"
+    "showOlder": "Mostra le precedenti",
+    "showMore": "Mostra altro"
   },
   "card": {
     "hidden": "Una conversazione che non puoi vedere.",

@@ -51,13 +51,28 @@ type AgentConversationListProps = {
   /** Selected after the navigation — the panel focuses its composer with it. */
   onSelect?: (conversation: AgentConversationRecord) => void
   presentation?: 'panel' | 'sidebar'
+  /**
+   * List one room's conversations only — an agent DM's own. The rooms the
+   * agent merely works in are not conversations in the DM, so the DM's sidebar
+   * entry and its home page ask for this; absent, every room is listed.
+   */
+  roomId?: string | null
+  /**
+   * The newest `limit` rows and, when there are more, a "Show more" row that
+   * goes to `moreHref` instead of paging in place: the sidebar's shape, where
+   * the full list is the agent's home.
+   */
+  preview?: { limit: number; moreHref: string } | null
 }
 
 /**
- * Every conversation an agent is in that the reader may see.
+ * Every conversation an agent is in that the reader may see — or, with
+ * `roomId`, one room's.
  *
- * One component in the chat column, the agent page and the Channels sidebar.
- * The sidebar uses compact tree rows; order and access scope stay shared.
+ * One component in the chat column, the agent page, an agent DM's home and the
+ * Channels sidebar. The sidebar uses compact tree rows and lists only the DM's
+ * own newest five (`preview`), with the rest on the DM's home; order and
+ * access scope stay shared.
  *
  * Rows are buttons rather than links because the row is a switch between
  * conversations rather than a document to open in a new tab; the destination
@@ -77,15 +92,20 @@ export const AgentConversationList = ({
   flash = null,
   onSelect,
   presentation = 'panel',
+  preview = null,
   refetchInterval,
+  roomId = null,
 }: AgentConversationListProps) => {
   const { t } = useTranslation('agentConversations')
   const navigate = useNavigate()
   const prewarm = usePrewarm()
   const query = useAgentConversations(agentId, {
     ...(refetchInterval === undefined ? {} : { refetchInterval }),
+    room: roomId ? { channelId: roomId, pageSize: preview?.limit ?? null } : null,
   })
-  const conversations = query.data
+  const conversations = preview ? query.data.slice(0, preview.limit) : query.data
+  const hasMore = preview !== null && (query.data.length > preview.limit || query.hasNextPage)
+  const moreHref = preview?.moreHref
   const [ticketsOpen, setTicketsOpen] = useState<boolean | null>(null)
   const [documentsOpen, setDocumentsOpen] = useState<boolean | null>(null)
 
@@ -221,13 +241,13 @@ export const AgentConversationList = ({
       >
         <FontAwesomeIcon aria-hidden className="h-2.5 w-2.5" icon={input.open ? faChevronDown : faChevronRight} />
         <span className="flex-1">{input.label}</span>
-        {/* Counted over the pages loaded so far: more may sit behind "Show older". */}
+        {/* Counted over the rows loaded so far: more may sit behind "Show older". */}
         <span
           className="font-normal normal-case tracking-normal"
-          title={query.hasNextPage
+          title={hasMore || query.hasNextPage
             ? t('list.loadedSoFar', { value: input.rows.length }) : undefined}
         >
-          {input.rows.length}{query.hasNextPage ? '+' : ''}
+          {input.rows.length}{hasMore || query.hasNextPage ? '+' : ''}
         </span>
       </button>
       {input.open ? (
@@ -257,7 +277,20 @@ export const AgentConversationList = ({
         setOpen: setDocumentsOpen,
         testId: 'agent-conversation-documents',
       })}
-      {query.hasNextPage ? (
+      {moreHref && hasMore ? (
+        <button
+          className={presentation === 'sidebar'
+            ? 'admin-sb-item sidebar-child group text-[color:var(--tx3)]'
+            : 'admin-button admin-button-secondary admin-button-compact m-3'}
+          data-testid="agent-conversation-show-more"
+          onClick={() => void navigate(moreHref)}
+          type="button"
+          {...prewarmRowHandlers(prewarm, moreHref)}
+        >
+          {t('list.showMore')}
+        </button>
+      ) : null}
+      {!preview && query.hasNextPage ? (
         <div className="p-3">
           <button
             className="admin-button admin-button-secondary admin-button-compact"

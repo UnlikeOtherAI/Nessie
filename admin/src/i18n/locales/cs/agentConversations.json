@@ -10,7 +10,8 @@
     "agentIdeaSummary": "Shrň důležité souvislosti",
     "talkWith": "{{name}} — konverzace",
     "description": "Vyberte konverzaci vlevo nebo začněte novou. Každá konverzace si uchovává vlastní kontext.",
-    "tryAsking": "Zkuste se zeptat"
+    "tryAsking": "Zkuste se zeptat",
+    "conversations": "Konverzace"
   },
   "panel": {
     "back": "Zpět ke konverzaci",
@@ -59,7 +60,8 @@
     "tickets": "Úkoly",
     "documents": "Dokumenty",
     "loading": "Načítání…",
-    "showOlder": "Zobrazit starší"
+    "showOlder": "Zobrazit starší",
+    "showMore": "Zobrazit další"
   },
   "card": {
     "hidden": "Konverzace, kterou nemůžete zobrazit.",

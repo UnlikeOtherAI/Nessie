@@ -72,6 +72,7 @@ export const registerAgentConversationRoutes = (
     const page = await listAgentConversationsForUser(prisma, {
       uoaIdentity: actorContext.actionContext.uoaIdentity,
       agentId,
+      channelId: query.channelId,
       cursor: query.cursor,
       limit: query.limit,
       organizationId: actorContext.tenant.organizationId,

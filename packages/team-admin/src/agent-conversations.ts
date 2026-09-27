@@ -562,6 +562,12 @@ export const listAgentConversationRecordsForUser = async (
   prisma: PrismaClient,
   input: {
     agentId: string
+    /**
+     * One room's conversations with this agent — an agent DM's own list, which
+     * the Channels sidebar draws under the DM and its home page lists in full.
+     * An explicit filter the caller asks for; absent, every room is listed.
+     */
+    channelId?: string | undefined
     cursor?: string | undefined
     limit?: number | undefined
     organizationId: string
@@ -584,12 +590,26 @@ export const listAgentConversationRecordsForUser = async (
   })
   if (!agent) return null
 
-  const candidates = await prisma.thread.findMany({
-    where: buildAgentConversationWhere(input),
+  const found = await prisma.thread.findMany({
+    where: input.channelId
+      ? { AND: [buildAgentConversationWhere(input), { channelId: input.channelId }] }
+      : buildAgentConversationWhere(input),
     orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
     take: AGENT_CONVERSATION_CANDIDATE_LIMIT,
     select: conversationThreadSelect,
   })
+
+  const lastActivityByThread = await loadLastMessageAtByThread(
+    prisma,
+    found.map((row) => row.id),
+  )
+  // A room's own list names the room's General thread only once something has
+  // been said in it: it is listed so an agent DM's older messages stay
+  // reachable, and an empty one reaches nothing — it would only be the room's
+  // name posing as a conversation.
+  const candidates = input.channelId
+    ? found.filter((row) => row.agentId !== null || lastActivityByThread.has(row.id))
+    : found
 
   if (candidates.length === 0) {
     const visible = await prisma.agent.count({
@@ -601,10 +621,6 @@ export const listAgentConversationRecordsForUser = async (
     if (visible === 0) return null
   }
 
-  const lastActivityByThread = await loadLastMessageAtByThread(
-    prisma,
-    candidates.map((row) => row.id),
-  )
   // An empty conversation sorts by its own creation, so the row the "New
   // conversation" button just made is at the top of the list it came from
   // rather than at the bottom. The record still reports `lastActivityAt: null`.

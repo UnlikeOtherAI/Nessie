@@ -9,6 +9,7 @@ import {
   RunIdSchema,
   RunStatusSchema,
   ThreadIdSchema,
+  ThreadRecordSchema,
   ToolCallAttachmentSchema,
 } from '@nessie/schemas'
 import { z } from 'zod'
@@ -81,13 +82,8 @@ export const ThreadMessageRecordSchema = z.object({
 })
 export type ThreadMessageRecord = z.infer<typeof ThreadMessageRecordSchema>
 
-export const ThreadRecordSchema = z.object({
-  id: ThreadIdSchema,
-  channelId: ChannelIdSchema,
-  title: z.string(),
-  createdAt: TimestampSchema,
-  updatedAt: TimestampSchema.optional(),
-})
+// Shared with the Personal Assistant state the admin saves (`@nessie/schemas`).
+export { ThreadRecordSchema }
 export type ThreadRecord = z.infer<typeof ThreadRecordSchema>
 
 // ─── File uploads / attachments (Slack-parity files slice) ──────────────────
