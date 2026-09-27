@@ -22,14 +22,3 @@ export const useUpdateExecutorSharing = () => {
     onSuccess: () => cache.invalidateQueries({ queryKey: executorKeys.all }),
   })
 }
-
-export const useSetExecutorAgentAccess = () => {
-  const client = useApiClient()
-  const cache = useQueryClient()
-  return useMutation({
-    mutationFn: ({ executorId, change }: {
-      executorId: string; change: { agentId: string; state: 'allowed' | 'denied' },
-    }) => client.put(`/api/executors/${executorId}/agents`, change),
-    onSuccess: () => cache.invalidateQueries({ queryKey: executorKeys.all }),
-  })
-}

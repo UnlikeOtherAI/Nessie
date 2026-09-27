@@ -158,7 +158,7 @@ export const ShareDialog = ({
   const [formError, setFormError] = useState<string | undefined>()
 
   const people: PersonOption[] = isUoaSession
-    ? (teamMembersQuery.data?.members ?? []).flatMap((member) => (member.userId
+    ? (teamMembersQuery.data ?? []).flatMap((member) => (member.userId
       ? [{ id: member.userId, name: member.displayName ?? member.email ?? 'Team member' }]
       : []))
     : (usersQuery.data ?? []).map((user) => ({ id: user.id, name: user.displayName }))

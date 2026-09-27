@@ -165,6 +165,27 @@ test('a detail row has the standard trailing chevron action', () => {
   assert.match(markup, /tabindex="0"/)
 })
 
+test('a fixed table gives its trailing Open column a width of its own', () => {
+  const table = (layout: 'auto' | 'fixed') => render(
+    createElement(DataTable<{ id: string }>, {
+      columns: [{ header: 'Id', key: 'id', render: (row) => row.id }],
+      expandable: false,
+      label: 'Rows',
+      layout,
+      onRowClick: () => undefined,
+      rowActionLabel: (row) => `Open ${row.id}`,
+      rowKey: (row) => row.id,
+      rows: [{ id: 'one' }],
+    }),
+  )
+  const openHeader = /<th[^>]*style="width:([^"]+)"[^>]*><span class="sr-only">Open<\/span><\/th>/
+  // A fixed table shares what is left between the columns without a width, so
+  // an unsized Open column would take an equal share — half the row on a phone.
+  assert.equal(openHeader.exec(table('fixed'))?.[1], '4rem')
+  // An auto table sizes it to the chevron already.
+  assert.doesNotMatch(table('auto'), openHeader)
+})
+
 test('a loading DataTable draws its shape, an empty one says so', () => {
   const columns = [{ header: 'Id', key: 'id', render: (row: { id: string }) => row.id }]
 
