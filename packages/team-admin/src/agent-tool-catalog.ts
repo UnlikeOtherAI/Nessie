@@ -39,6 +39,21 @@ export type AgentToolRestriction =
   | 'built_in_specialist_only'
   /** `requiresExplicitGrant` — granted from an owner surface, never from a design conversation. */
   | 'explicit_grant'
+  /**
+   * The organisation switched the tool off in its registry (Admin › Tool
+   * registry): no agent can call it until an owner switches it back on. Named
+   * rather than dropped, so the Designer never tells a person a tool does not
+   * exist when it is only off.
+   */
+  | 'turned_off'
+  /**
+   * An operation on a paired machine (`source: 'executor'`): reached through
+   * that machine's access grant (`executor_agent_grant_prepare`, the owner's
+   * Allow access), never a policy key.
+   */
+  | 'machine_operation'
+  /** A connected app's tool that is not active yet — awaiting review, or switched off. */
+  | 'app_tool_inactive'
 
 export type AgentToolCatalogEntry = {
   /**
@@ -69,7 +84,7 @@ export type AgentToolCatalogRestrictedEntry = AgentToolCatalogEntry & {
 }
 
 export type AgentToolCatalog = {
-  /** Connector rows exist for this organization but none are active. */
+  /** Active connected-app tool rows (machine operations are not counted). */
   connectorCount: number
   /** Tools a designed agent's `toolPolicy` may switch on or off. */
   togglable: AgentToolCatalogEntry[]
@@ -78,6 +93,7 @@ export type AgentToolCatalog = {
 }
 
 const CONNECTOR_GROUP = 'Connectors (MCP)'
+const MACHINE_GROUP = 'Computers'
 const UNCATEGORISED_GROUP = 'Other'
 
 /** Builtins whose availability additionally depends on `Agent.todosEnabled`. */
@@ -101,10 +117,13 @@ const byLabel = (
  */
 const CONNECTOR_ENTRY_SELECT = {
   description: true,
+  enabled: true,
   handlerKind: true,
   id: true,
   label: true,
   metadata: true,
+  source: true,
+  status: true,
   toolId: true,
 } satisfies Prisma.ToolRegistryEntrySelect
 
@@ -120,7 +139,7 @@ const summarise = (value: string): string => {
 const toConnectorEntry = (row: ConnectorEntryRow): AgentToolCatalogEntry => ({
   allowMode: true,
   defaultEnabled: false,
-  group: CONNECTOR_GROUP,
+  group: row.source === 'executor' ? MACHINE_GROUP : CONNECTOR_GROUP,
   key: registryEntryPolicyKey(row),
   kind: 'connector',
   label: row.label,
@@ -139,12 +158,13 @@ export const loadAgentToolCatalog = async (
       where: { builtin: true, organizationId: input.organizationId },
       select: { enabled: true, toolId: true },
     }),
+    // Every non-builtin row, whatever its state: an app tool awaiting review,
+    // one switched off and a machine's operations are all tools an agent could
+    // be given one day, so they are named with why rather than left out.
     prisma.toolRegistryEntry.findMany({
       where: {
-        enabled: true,
         handlerKind: { not: 'builtin' },
         organizationId: input.organizationId,
-        status: 'active',
       },
       select: CONNECTOR_ENTRY_SELECT,
       orderBy: { label: 'asc' },
@@ -161,7 +181,6 @@ export const loadAgentToolCatalog = async (
   // The capability grants (`project_operator`) are explicit grants like any
   // other, so they list beside the builtins with their own summary.
   for (const tool of [...BUILTIN_TOOL_DEFINITIONS, ...CAPABILITY_GRANT_DEFINITIONS]) {
-    if (disabledBuiltinIds.has(tool.id)) continue
     // A project board tool is lent to a run only when the policy says `true`
     // (`resolveProjectDelegatedToolIds`), so it is allow-mode like an
     // explicit grant. Deriving this from `requiresExplicitGrant` alone had the
@@ -181,6 +200,12 @@ export const loadAgentToolCatalog = async (
       ...(TODO_GATED_TOOL_IDS.has(tool.id) ? { requiresTodos: true } : {}),
       summary: summarise(tool.summary),
     }
+    // Switched off for the organisation outranks every other reason: nothing
+    // grants it back but an owner's registry switch.
+    if (disabledBuiltinIds.has(tool.id)) {
+      restricted.push({ ...entry, restriction: 'turned_off' })
+      continue
+    }
     if (!isSharedAgentToolEligible(tool)) {
       restricted.push({
         ...entry,
@@ -197,8 +222,21 @@ export const loadAgentToolCatalog = async (
     togglable.push(entry)
   }
 
+  const activeConnectorRows = connectorRows.filter(
+    (row) => row.source !== 'executor' && row.enabled && row.status === 'active',
+  )
   for (const row of connectorRows) {
     const entry = toConnectorEntry(row)
+    if (row.source === 'executor') {
+      // A machine's operation is granted with the machine, never by policy key
+      // (`agent_tool_access_set` refuses it for the same reason).
+      restricted.push({ ...entry, restriction: 'machine_operation' })
+      continue
+    }
+    if (!row.enabled || row.status !== 'active') {
+      restricted.push({ ...entry, restriction: 'app_tool_inactive' })
+      continue
+    }
     if (registryEntryRequiresExplicitPolicy(row)) {
       restricted.push({ ...entry, restriction: 'explicit_grant' })
       continue
@@ -207,7 +245,7 @@ export const loadAgentToolCatalog = async (
   }
 
   return {
-    connectorCount: connectorRows.length,
+    connectorCount: activeConnectorRows.length,
     restricted: restricted.sort(byLabel),
     togglable: togglable.sort(byLabel),
   }

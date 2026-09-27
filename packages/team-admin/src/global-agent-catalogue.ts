@@ -125,6 +125,9 @@ const RESTRICTION_LABEL: Record<AgentToolRestriction, string> = {
   built_in_specialist_only: 'reserved for Nessie\'s built-in specialists',
   explicit_grant: 'owner approval required (the agent page\'s Access tab or an app access surface)',
   personal_assistant_only: 'Personal Assistant only',
+  turned_off: 'switched off for this organisation (an owner turns it back on in the tool registry)',
+  machine_operation: 'a computer operation, granted with that computer\'s access (Allow access), never a policy key',
+  app_tool_inactive: 'app tool not active yet (awaiting review or switched off)',
 }
 
 const describeRestricted = (entry: AgentToolCatalogRestrictedEntry): string =>
