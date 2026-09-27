@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { agentKeys } from '../agents/keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { subscriptionKeys } from './keys'
+import { accountKeys } from '../accounts/keys'
 
 /**
  * React-Query facade for personal model subscriptions.
@@ -61,6 +62,7 @@ export const useLinkModelSubscription = () => {
       apiClient.post<ModelSubscription>('/api/model-subscriptions', input),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: subscriptionKeys.list })
+      void queryClient.invalidateQueries({ queryKey: accountKeys.all })
       // The Agent Designer picker composes its options from these links, so a
       // new link has to invalidate the model list too or the option a person
       // just created stays missing until the next reload.
@@ -76,6 +78,7 @@ export const useDisconnectModelSubscription = () => {
     mutationFn: (id: string) => apiClient.delete(`/api/model-subscriptions/${id}`),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: subscriptionKeys.list })
+      void queryClient.invalidateQueries({ queryKey: accountKeys.all })
       void queryClient.invalidateQueries({ queryKey: agentKeys.models })
     },
   })
@@ -128,6 +131,7 @@ export const useConfirmDeviceLink = () => {
       ),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: subscriptionKeys.list })
+      void queryClient.invalidateQueries({ queryKey: accountKeys.all })
       void queryClient.invalidateQueries({ queryKey: agentKeys.models })
     },
   })
