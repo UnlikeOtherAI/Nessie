@@ -43,9 +43,10 @@ inner scroller — see `page-types-and-motion.md` §2). Everything else derives 
   `/admin/keys`, `/admin/usage`, `/admin/billing`, `/admin/security`) and the
   Advanced pages (`/admin/advanced/tools`, `access-rules`, `health`, `push`,
   `debug`). One thing each page lists is depth 2: `/admin/agents/:id`,
-  `/admin/apps/:slug`, `/admin/computers/:id`, `/admin/computers/sessions`,
-  `/admin/automations/triggers/:id`, `/admin/automations/batch-jobs/:id`,
-  `/admin/teams/:teamId`, `/admin/security/programs/:id`,
+  `/admin/apps/:slug`, `/admin/apps/integrations/:slug`, `/admin/computers/:id`,
+  `/admin/computers/sessions`, `/admin/automations/triggers/:id`,
+  `/admin/automations/batch-jobs/:id`, `/admin/teams/:teamId`,
+  `/admin/connections/:accountId`, `/admin/security/programs/:id`,
   `/admin/security/audit/:entryId` and
   `/admin/advanced/tools/:toolId`; New agent (`/admin/agents/new`, which
   returns to wherever it was opened), the workflow designer and a new batch
@@ -54,8 +55,9 @@ inner scroller — see `page-types-and-motion.md` §2). Everything else derives 
   its own, `/settings`, under the same `admin` section id (the section ids are
   a wire contract with the native shells), and a `contextualList` root too
   (its first page is Profile); its nine pages are depth 1 and
-  `parent: 'origin'`, with `/settings/status/:id`, `/settings/accounts/:id`
-  and `/settings/security/programs/:id` at 2. Connected
+  `parent: 'origin'`, with `/settings/status/:id`, `/settings/accounts/:accountId`
+  (an account of any kind, addressed `<kind>:<id>`) and
+  `/settings/security/programs/:id` at 2. Connected
   mail is `/mail` 1 (the entitled account chooser),
   `/mail/:source/:accountId` 2, `/mail/:source/:accountId/threads/:threadId` 3
   (a nested screen on `single`, the inline reading pane on `split`), and

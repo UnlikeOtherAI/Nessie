@@ -29,7 +29,10 @@ export const buildNessieResourcePath = (input: Record<string, unknown>): string 
     case 'space': return `/knowledge-base/spaces/${id}`
     case 'document': return `/knowledge-base/spaces/${value('spaceId')}?pageId=${id}`
     case 'app': return `/admin/apps/${id}`
-    case 'connection': return `/settings/accounts/${id}`
+    // An account's page is addressed `<kind>:<id>`. The email account list
+    // names a Google or Microsoft account `provider` and a connected mailbox
+    // `mailbox`; with no kind the id is a Google or Microsoft account's.
+    case 'connection': return `/settings/accounts/${input.accountKind === 'mailbox' ? 'mailbox' : 'comms'}:${id}`
     default: throw new Error('Choose a supported Nessie resource kind.')
   }
 }

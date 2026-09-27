@@ -8,6 +8,7 @@ import type {
   MailboxTransportSecurity,
 } from '../../lib/api-client'
 import { mailboxConnectionKeys } from './keys'
+import { accountKeys } from '../accounts/keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
 
 export type MailboxConnectionList = { connections: MailboxConnectionRecord[] }
@@ -72,6 +73,7 @@ export const useConnectMailbox = () => {
     onError: () => undefined,
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: mailboxConnectionKeys.list })
+      void queryClient.invalidateQueries({ queryKey: accountKeys.all })
     },
   })
 }
@@ -116,6 +118,7 @@ export const useTestMailboxConnection = () => {
       ),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: mailboxConnectionKeys.list })
+      void queryClient.invalidateQueries({ queryKey: accountKeys.all })
     },
   })
 }
@@ -128,6 +131,7 @@ export const useDisconnectMailbox = () => {
       apiClient.delete<void>(`/api/mailbox-connections/${connectionId}`),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: mailboxConnectionKeys.list })
+      void queryClient.invalidateQueries({ queryKey: accountKeys.all })
     },
   })
 }
@@ -143,6 +147,7 @@ export const useSetMailboxAgentAccess = () => {
       ),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: mailboxConnectionKeys.list })
+      void queryClient.invalidateQueries({ queryKey: accountKeys.all })
     },
   })
 }

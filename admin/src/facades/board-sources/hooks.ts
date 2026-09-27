@@ -13,6 +13,7 @@ import type {
 import { projectKeys } from '../projects/keys'
 import { taskKeys } from '../tasks/keys'
 import { boardSourceKeys } from './keys'
+import { accountKeys } from '../accounts/keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
 
 export type {
@@ -73,6 +74,7 @@ export const useConnectWithApiKey = () => {
       ),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: boardSourceKeys.connections })
+      void queryClient.invalidateQueries({ queryKey: accountKeys.all })
     },
   })
 }
@@ -116,8 +118,10 @@ export const useDeleteConnection = () => {
   return useMutation({
     mutationFn: (connectionId: string) =>
       apiClient.delete<{ ok: true }>(`/api/board-sources/connections/${connectionId}`),
-    onSuccess: () =>
+    onSuccess: () => Promise.all([
       queryClient.invalidateQueries({ queryKey: boardSourceKeys.connections }),
+      queryClient.invalidateQueries({ queryKey: accountKeys.all }),
+    ]),
   })
 }
 

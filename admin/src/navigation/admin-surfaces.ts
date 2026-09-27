@@ -101,6 +101,21 @@ export const createAdminSurfaces = (adminRoot: string): Surface[] => [
     type: 'nested',
   },
 
+  {
+    // One integration (Google Workspace, Slack, Jira, …): every way it can be
+    // connected and its accounts, pushed from the Apps catalogue's shelf.
+    // `integrations` is never an app's slug: the app row above takes one
+    // segment, this one two.
+    depth: 2,
+    identityOf: (match) => `integration:${match[1]}`,
+    keyScope: () => 'integration',
+    parentOf: toApps,
+    pattern: /^\/admin\/apps\/integrations\/([^/]+)$/,
+    root: adminRoot,
+    section: 'admin',
+    type: 'detail',
+  },
+
   // ── Computers ────────────────────────────────────────────────────────────
   {
     // The pairing doorways (`?create=`, a project's `scopeProjectId`, a
