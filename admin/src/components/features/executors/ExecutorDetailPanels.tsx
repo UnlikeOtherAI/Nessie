@@ -1,12 +1,16 @@
 import type { ReactNode } from 'react'
 import type { UseQueryResult } from '@tanstack/react-query'
 import { ApiClientError } from '@nessie/client-core'
-import type { ExecutorRecordResponse, PreparedExecutorAccessChangeResponse } from '@nessie/schemas'
+import {
+  formatAccountId,
+  type ExecutorRecordResponse,
+  type PreparedExecutorAccessChangeResponse,
+} from '@nessie/schemas'
 import type { ExecutorAccessViewWithLocalMcp } from '../../../facades/executors/local-mcp'
 import { QueryState } from '../../shared/QueryState'
 import { Section } from '../../shared/PageBody'
 import { ExecutorActivityPanel } from './ExecutorActivityPanel'
-import { ExecutorAgentsPanel } from './ExecutorAgentsPanel'
+import { AllowAgents } from '../accounts/AllowAgents'
 import { ExecutorDraftsList, type PreparedExecutorPromotion } from './ExecutorDraftsDialog'
 import { ExecutorHostSessionList } from './ExecutorHostSessionList'
 import { ExecutorLeasesPanel } from './ExecutorLeasesPanel'
@@ -49,13 +53,12 @@ type ExecutorDetailPanelsProps = {
   onPreparedPromotion?: (prepared: PreparedExecutorPromotion) => void
   tab: ExecutorTab
   teamId?: string
-  token?: string | null
 }
 
 const MANAGERS_ONLY = 'Only this computer’s administrators can choose its agents and sharing, and see its activity.'
 
 export const ExecutorDetailPanels = ({
-  accessQuery, executor, hasLocalModels = false, onPreparedPromotion, tab, teamId, token = null,
+  accessQuery, executor, hasLocalModels = false, onPreparedPromotion, tab, teamId,
 }: ExecutorDetailPanelsProps) => {
   // A previous machine's cached result must never describe this one's grants.
   const access = accessQuery.data?.executorId === executor.id ? accessQuery.data : undefined
@@ -113,9 +116,9 @@ export const ExecutorDetailPanels = ({
       )
     }
     if (!loaded.canManage) return managersOnly
-    if (tab === 'agents') {
-      return <ExecutorAgentsPanel executorId={executor.id} scopeKind={executor.scope.kind} token={token} />
-    }
+    // Which agents may use it is the one grant (plan §6.7, §10.2): the same
+    // control an account's page and an agent's Access tab show.
+    if (tab === 'agents') return <AllowAgents accountId={formatAccountId('computer', executor.id)} />
     return <ExecutorPermissionsPanel executorId={executor.id} teamId={teamId} />
   })
 }

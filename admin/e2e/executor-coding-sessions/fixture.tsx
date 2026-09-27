@@ -43,7 +43,7 @@ createRoot(root).render(
           <PhoneNavigationProvider>
           <main className="h-screen bg-[color:var(--main)] text-[color:var(--tx)]">
             <Routes>
-              <Route path="/admin/computers/:executorId" element={<ExecutorDetailContent token={null} />} />
+              <Route path="/admin/computers/:executorId" element={<ExecutorDetailContent />} />
               <Route path="/admin/computers/:executorId/sessions/:sessionId" element={<ExecutorSessionPage />} />
               <Route path="/admin/computers/sessions" element={<ExecutorSessionsPage />} />
             </Routes>

@@ -3,11 +3,13 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
+import { INTEGRATION_SLUGS } from '@nessie/schemas'
+
 import {
   INTEGRATION_GROUPS,
-  INTEGRATION_SLUGS,
   integrationPath,
 } from '../src/components/features/apps/integrations-shelf.js'
+import { integrationPath as integrationPagePath } from '../src/pages/admin/integrations/integrations.js'
 
 const readSource = (relativePath: string): string =>
   readFileSync(fileURLToPath(new URL(relativePath, import.meta.url)), 'utf8')
@@ -23,6 +25,14 @@ test('the Integrations shelf links the ten agreed services, each once', () => {
   const shelved = INTEGRATION_GROUPS.flatMap((group) => group.items.map((item) => item.slug))
   assert.deepEqual([...shelved].sort(), [...INTEGRATION_SLUGS].sort(), 'every slug has one card')
   assert.equal(integrationPath('google-workspace'), '/admin/apps/integrations/google-workspace')
+})
+
+test('each card opens the address its integration page answers', () => {
+  // A component may not import a page module, so the shelf spells the path
+  // itself; it must never drift from the pages' own helper.
+  for (const slug of INTEGRATION_SLUGS) {
+    assert.equal(integrationPath(slug), integrationPagePath(slug), slug)
+  }
 })
 
 test('the shelf is grouped by purpose, in the plan’s order', () => {

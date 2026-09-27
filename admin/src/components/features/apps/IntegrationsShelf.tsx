@@ -16,11 +16,8 @@ import {
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { Link } from 'react-router-dom'
 import { PageBody, Section } from '../../shared/PageBody'
-import {
-  INTEGRATION_GROUPS,
-  integrationPath,
-  type IntegrationSlug,
-} from './integrations-shelf'
+import type { IntegrationSlug } from '@nessie/schemas'
+import { INTEGRATION_GROUPS, integrationPath } from './integrations-shelf'
 
 // A service with no mark of its own in the icon set (Linear) is drawn by what
 // it is for.
