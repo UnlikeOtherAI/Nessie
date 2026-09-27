@@ -539,9 +539,9 @@
     },
     "delivery": {
       "skipped": {
-        "agent_origin": "Moved by an agent; a person with board access can start the work.",
-        "token_origin": "Changed through an API credential; a person with board access can start the work.",
-        "source_origin": "Changed on the connected board; a person with board access can start the work.",
+        "agent_origin": "Moved by an agent, so work did not start. A person who can edit the board can start it.",
+        "token_origin": "Changed through an API credential, so work did not start. A person who can edit the board can start it.",
+        "source_origin": "Changed on the connected board, so work did not start. A person who can edit the board can start it.",
         "system_origin": "Changed by Nessie itself, so work did not start.",
         "not_board_editor": "Changed by someone without board edit access, so work did not start.",
         "own_agent_event": "The agent moved its own ticket, so it was not woken.",
@@ -561,9 +561,9 @@
         "limit_cost": "The ticket used its machine-access budget, so work stopped. Move it out of and back into a start-work column to continue."
       },
       "reentry": {
-        "agent_origin": "Moved back by an agent, so work did not resume. A person with board access can resume it.",
-        "token_origin": "Moved back through an API credential, so work did not resume. A person with board access can resume it.",
-        "source_origin": "Moved back on the connected board, so work did not resume. A person with board access can resume it.",
+        "agent_origin": "Moved back by an agent, so work did not resume. A person who can edit the board can resume it.",
+        "token_origin": "Moved back through an API credential, so work did not resume. A person who can edit the board can resume it.",
+        "source_origin": "Moved back on the connected board, so work did not resume. A person who can edit the board can resume it.",
         "system_origin": "Moved back by Nessie itself, so work did not resume.",
         "not_board_editor": "Moved back by someone without board edit access, so work did not resume."
       },
@@ -599,10 +599,10 @@
         "bind_failed": "Ran without a machine: the machine could not be reached this turn."
       },
       "sessionSkip": {
-        "waiting_for_input": "The coding session ended its turn, but it had already read the ticket, closed, or left it, or the work was inactive.",
-        "interrupted": "The coding session was interrupted, but it had already closed or left the ticket, or the work was inactive.",
-        "failed": "The coding session failed, but it had already closed or left the ticket, or the work was inactive.",
-        "closed": "The coding session closed, but it had closed itself, moved to another machine, or the work was inactive."
+        "waiting_for_input": "A coding session’s turn ended, but the agent had already read it, the session had closed or left the ticket by then, or the work was not active, so it was not woken for it.",
+        "interrupted": "A coding session was interrupted, but it had closed or left the ticket by then, or its work was not active, so the agent was not woken for it.",
+        "failed": "A coding session failed, but it had closed or left the ticket by then, or its work was not active, so the agent was not woken for it.",
+        "closed": "A coding session closed, but the agent had closed it itself, the work had moved to another machine, or the work was not active, so it was not woken for it."
       },
       "pickup": "Started work on the ticket.",
       "reentryWake": "The ticket returned to a start-work column and its work resumed.",
@@ -785,7 +785,7 @@
       "ticketWork": "Woke the ticket’s work to review {{versions}}{{saves}}.",
       "agentReview": "Woke the agent to review {{versions}}{{saves}} in the document’s thread.",
       "skipped": {
-        "agent_edits_only": "Only agents saved this document, so nobody was woken.",
+        "agent_edits_only": "Only agents saved this document — the agent itself, another reviewer, or another agent while agent edits are left out — so nobody was woken.",
         "out_of_scope": "The document left the watched scope before the quiet window ended, so nobody was woken.",
         "page_gone": "The document was deleted before the quiet window ended, so nobody was woken.",
         "access_lost": "The agent lost access to the document space, or it became too narrow for the channel, so the trigger was paused.",
