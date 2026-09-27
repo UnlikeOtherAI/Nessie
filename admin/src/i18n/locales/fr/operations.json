@@ -49,6 +49,59 @@
       "failed": "Échec",
       "cancelled": "Annulé",
       "unknown": "Inconnu"
+    },
+    "localUsage": {
+      "by": {
+        "team": "Équipes",
+        "agent": "Agents",
+        "person": "Personnes",
+        "singular": {
+          "team": "Équipe",
+          "agent": "Agent",
+          "person": "Personne"
+        }
+      },
+      "period": {
+        "week": "Cette semaine",
+        "month": "Ce mois-ci",
+        "year": "Cette année"
+      },
+      "periodPhrase": {
+        "week": "cette semaine",
+        "month": "ce mois-ci",
+        "year": "cette année"
+      },
+      "rows": {
+        "agent": {
+          "private_agents": "Agents privés d’autres personnes",
+          "removed": "Agents supprimés",
+          "unattributed": "Aucun agent (activité système)"
+        },
+        "person": {
+          "private_agents": "Agents privés d’autres personnes",
+          "removed": "Personnes ayant quitté l’organisation",
+          "unattributed": "Aucune personne (automatisations et activité système)"
+        },
+        "team": {
+          "private_agents": "Agents privés d’autres personnes",
+          "removed": "Équipes supprimées",
+          "unattributed": "Aucune équipe (activité système)"
+        }
+      },
+      "unnamed": "Sans nom",
+      "privateAgentsCount": "({{count}})",
+      "privateNames": "Leurs noms restent réservés à leurs propriétaires.",
+      "tokensCount": "{{count}} tokens",
+      "description": "Utilisation de vos agents et des personnes, d’après les propres données de Nessie. Les coûts sont estimés selon les tarifs de <modelPricing>Tarifs des modèles</modelPricing> ; vos crédits se trouvent dans <billing>Crédits et facturation</billing>.",
+      "title": "Utilisation",
+      "breakdownBy": "Ventiler l’utilisation par",
+      "periodLabel": "Période",
+      "loadFailed": "Impossible de charger l’utilisation.",
+      "loading": "Chargement de l’utilisation…",
+      "totalDescription": "{{tokens}} tokens et un coût estimé de {{amount}} {{period}}.",
+      "unpricedNotice": "Le prix de {{count}} tokens est inconnu ; ils ne sont pas inclus dans l’estimation.",
+      "setPrice": "Définir un tarif dans Tarifs des modèles",
+      "empty": "Aucune utilisation {{period}} pour le moment."
     }
   },
   "health": {

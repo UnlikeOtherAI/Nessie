@@ -62,9 +62,9 @@
     "announcedIn": "{{actor}} zveřejnil/a oznámení v kanálu {{channel}}",
     "budgetNeedsAttention": "Rozpočet vyžaduje vaši pozornost",
     "budgetOrganization": "Organizace",
-    "budgetNamedScope": "{{kind}} {{name}}",
+    "budgetNamedScope": "{{kind}}: {{name}}",
     "budgetUnknownScope": "{{kind}}",
-    "budgetBlocked": "Rozpočet pro {{scope}} je {{period}} překročen, automatizace se zastavily",
+    "budgetBlocked": "Limit rozpočtu pro {{scope}} byl překročen {{period}} a automatizace se zastavily.",
     "budgetThreshold": "{{scope}} {{period}} dosáhl varovné hranice rozpočtu",
     "budgetPercent": "{{scope}} {{period}} využil {{percent}} % rozpočtu",
     "budgetScope": {

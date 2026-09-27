@@ -29,9 +29,7 @@ const describeAlert = (
     const scope = budget.scopeType === 'organization'
       ? budget.scopeName ?? scopeKind
       : budget.scopeName
-        ? /\b(?:team|project)$/i.test(budget.scopeName.trim())
-          ? budget.scopeName
-          : translate('alertRow.budgetNamedScope', { name: budget.scopeName, kind: scopeKind })
+        ? translate('alertRow.budgetNamedScope', { name: budget.scopeName, kind: scopeKind })
         : translate('alertRow.budgetUnknownScope', { kind: scopeKind })
     const period = translate(`alertRow.budgetPeriod.${budget.period}`)
     if (budget.kind === 'blocked') {

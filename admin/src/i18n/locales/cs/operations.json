@@ -49,6 +49,59 @@
       "failed": "Selhalo",
       "cancelled": "Zrušeno",
       "unknown": "Neznámý"
+    },
+    "localUsage": {
+      "by": {
+        "team": "Týmy",
+        "agent": "Agenti",
+        "person": "Lidé",
+        "singular": {
+          "team": "Tým",
+          "agent": "Agent",
+          "person": "Osoba"
+        }
+      },
+      "period": {
+        "week": "Tento týden",
+        "month": "Tento měsíc",
+        "year": "Tento rok"
+      },
+      "periodPhrase": {
+        "week": "tento týden",
+        "month": "tento měsíc",
+        "year": "tento rok"
+      },
+      "rows": {
+        "agent": {
+          "private_agents": "Soukromí agenti jiných lidí",
+          "removed": "Odebraní agenti",
+          "unattributed": "Bez agenta (systémová práce)"
+        },
+        "person": {
+          "private_agents": "Soukromí agenti jiných lidí",
+          "removed": "Bývalí členové",
+          "unattributed": "Bez osoby (automatizace a systémová práce)"
+        },
+        "team": {
+          "private_agents": "Soukromí agenti jiných lidí",
+          "removed": "Odebrané týmy",
+          "unattributed": "Bez týmu (systémová práce)"
+        }
+      },
+      "unnamed": "Bez názvu",
+      "privateAgentsCount": "({{count}})",
+      "privateNames": "Jejich názvy zůstávají soukromé jejich vlastníkům.",
+      "tokensCount": "{{count}} tokenů",
+      "description": "Co vaši agenti a lidé využili podle vlastních záznamů Nessie. Náklady jsou odhadem podle cen na stránce <modelPricing>Ceny modelů</modelPricing>; kredity najdete v části <billing>Kredity a fakturace</billing>.",
+      "title": "Využití",
+      "breakdownBy": "Rozdělit využití podle",
+      "periodLabel": "Období",
+      "loadFailed": "Využití se nepodařilo načíst.",
+      "loading": "Načítání využití…",
+      "totalDescription": "{{tokens}} tokenů a odhadované náklady {{amount}} {{period}}.",
+      "unpricedNotice": "U {{count}} tokenů není známá cena, proto je odhad nezahrnuje.",
+      "setPrice": "Nastavit cenu na stránce Ceny modelů",
+      "empty": "{{period}} zatím nebylo nic využito."
     }
   },
   "health": {

@@ -62,7 +62,7 @@
     "announcedIn": "{{actor}} a publié une annonce dans {{channel}}",
     "budgetNeedsAttention": "Un budget nécessite votre attention",
     "budgetOrganization": "L’organisation",
-    "budgetNamedScope": "{{kind}} {{name}}",
+    "budgetNamedScope": "{{kind}} : {{name}}",
     "budgetUnknownScope": "Une {{kind}}",
     "budgetBlocked": "{{scope}} a dépassé son budget {{period}} ; ses automatisations sont arrêtées",
     "budgetThreshold": "{{scope}} a atteint le seuil d’alerte de son budget {{period}}",

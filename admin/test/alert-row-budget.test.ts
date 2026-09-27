@@ -7,10 +7,13 @@ import { renderToStaticMarkup } from 'react-dom/server'
 
 import { AlertRow } from '../src/components/shared/AlertRow.js'
 import { getAlertLink, type UserAlertRecord } from '../src/facades/alerts/hooks.js'
+import i18n, { initializeLocalization } from '../src/i18n/i18n.js'
 
 // The production Vite transform injects the JSX runtime. Node's lightweight
 // tsx loader uses the classic transform for imported TSX modules.
 ;(globalThis as typeof globalThis & { React: typeof ReactNamespace }).React = ReactNamespace
+await initializeLocalization()
+const previousLanguage = i18n.language
 
 // Plan §10.9: a budget alert is a bell row. It says which budget, what
 // happened and when, and opens Usage and limits, where budgets are changed.
@@ -42,13 +45,13 @@ test('a budget alert names the budget, how far it went and when', () => {
   const threshold = renderToStaticMarkup(createElement(AlertRow, {
     alert: budgetAlert({ kind: 'threshold', percentUsed: 85, period: 'monthly', scopeName: 'Design', scopeType: 'team' }),
   }))
-  assert.match(threshold, />The Design team has used 85% of its budget this month</)
+  assert.match(threshold, />team: Design has used 85% of its budget this month</)
 
-  // A name that already says what it is is not repeated.
+  // The type remains explicit even when a user-authored name includes a type word.
   const named = renderToStaticMarkup(createElement(AlertRow, {
     alert: budgetAlert({ kind: 'blocked', percentUsed: 100, period: 'weekly', scopeName: 'Default Team', scopeType: 'team' }),
   }))
-  assert.match(named, />Default Team is over its budget this week, so its automations have stopped</)
+  assert.match(named, />team: Default Team is over its budget this week, so its automations have stopped</)
 
   const blocked = renderToStaticMarkup(createElement(AlertRow, {
     alert: budgetAlert({ kind: 'blocked', percentUsed: 104, period: 'weekly', scopeName: 'Acme', scopeType: 'organization' }),
@@ -63,6 +66,18 @@ test('a budget alert names the budget, how far it went and when', () => {
   // A row whose marker could not be read still says what kind of thing it is.
   const bare = renderToStaticMarkup(createElement(AlertRow, { alert: budgetAlert(null) }))
   assert.match(bare, />A budget needs your attention</)
+})
+
+test('budget alert scope and message follow the active locale', async () => {
+  try {
+    await i18n.changeLanguage('cs')
+    const rendered = renderToStaticMarkup(createElement(AlertRow, {
+      alert: budgetAlert({ kind: 'blocked', percentUsed: 100, period: 'weekly', scopeName: 'Design', scopeType: 'team' }),
+    }))
+    assert.match(rendered, />Limit rozpočtu pro tým: Design byl překročen tento týden a automatizace se zastavily\.</)
+  } finally {
+    await i18n.changeLanguage(previousLanguage)
+  }
 })
 
 test('a budget alert opens Usage and limits', () => {
