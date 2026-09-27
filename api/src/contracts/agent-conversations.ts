@@ -1,4 +1,4 @@
-import { MAX_PAGE_LIMIT } from '@nessie/schemas'
+import { ChannelIdSchema, MAX_PAGE_LIMIT } from '@nessie/schemas'
 import { z } from 'zod'
 
 /**
@@ -10,6 +10,8 @@ import { z } from 'zod'
  * it can be a limit.
  */
 export const ListAgentConversationsQuerySchema = z.object({
+  /** One room's conversations only (an agent DM's own list); UUID-guarded. */
+  channelId: ChannelIdSchema.optional(),
   cursor: z.string().min(1).optional(),
   limit: z.coerce.number().int().min(1).max(MAX_PAGE_LIMIT).optional(),
 })
