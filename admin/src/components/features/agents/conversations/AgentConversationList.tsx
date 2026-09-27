@@ -287,7 +287,9 @@ export const AgentConversationList = ({
           type="button"
           {...prewarmRowHandlers(prewarm, moreHref)}
         >
-          {t('list.showMore')}
+          {/* The rows' status gutter, so "Show more" lines up with their titles. */}
+          {presentation === 'sidebar' ? <span aria-hidden="true" className="w-3 flex-shrink-0" /> : null}
+          <span>{t('list.showMore')}</span>
         </button>
       ) : null}
       {!preview && query.hasNextPage ? (
