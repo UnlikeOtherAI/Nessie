@@ -37,12 +37,11 @@ const HEALTH_COPY: Record<string, string> = {
 const SCOPE_COPY: Record<CloudBrowserScope, { title: string; blurb: string; empty: string }> = {
   organization: {
     title: 'Company account',
-    // Browserbase is named once, here, where a person actually needs it: the
-    // account they are about to connect. Every other message in this panel
-    // says "cloud browser" or "account" instead.
-    blurb:
-      'Connect the organisation’s Browserbase account. Every agent granted the browser '
-      + 'tools can then open a browser, for anyone who asks them to.',
+    // No vendor name here: the plan's vocabulary rule (§7) allows one only in
+    // help text, and this blurb is the section's lead sentence, not help text.
+    // The key field below names it if a person needs to know where the key
+    // comes from.
+    blurb: 'Connect the organisation’s cloud browser account.',
     empty: 'No company account is connected, so only people with their own account can browse.',
   },
   team: {
