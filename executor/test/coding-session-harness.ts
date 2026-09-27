@@ -30,7 +30,9 @@ export const OWNER_B = 'owner-b-fedcba9876543210'
 export type BridgeAnswer = { ok: boolean; body: Record<string, unknown>; code?: string }
 
 /** `commandRules: null` sends none, as a bridge reached other than through the daemon would have. */
-export type CallOptions = { owner?: string; command?: string; daemon?: true; commandRules?: Record<string, unknown> | null }
+export type CallOptions = {
+  owner?: string; command?: string; daemon?: true; commandRules?: Record<string, unknown> | null
+}
 
 export type CodingHarness = {
   dir: string

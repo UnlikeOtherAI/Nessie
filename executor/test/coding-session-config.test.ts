@@ -68,7 +68,8 @@ test('runtime configurations round-trip through input without Claude-only defaul
 test('a terminal is built in: a new configuration may not name its program, and needs no root without a coding agent', () => {
   assert.throws(
     () => normalizeCodingSessionsConfig(minimal({ agents: { terminal: { command: ['sh'] } } })),
-    (error: unknown) => error instanceof CodingSessionConfigError && /agents\.terminal is built in/u.test(error.message),
+    (error: unknown) => error instanceof CodingSessionConfigError
+      && /agents\.terminal is built in/u.test(error.message),
   )
   const terminalOnly = normalizeCodingSessionsConfig({ codingSessions: { roots: [], agents: {} } })
   assert.deepEqual(offeredCodingAgents(terminalOnly), ['terminal'])

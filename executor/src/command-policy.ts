@@ -68,7 +68,8 @@ const terminalRulesMatch = (
   rules: readonly string[], name: string, args: readonly string[], platform: NodeJS.Platform,
 ): boolean => executorCommandAllowlistPermits(rules.map((rule) => {
   const pattern = parseExecutorCommandPattern(rule)
-  return pattern ? formatExecutorCommandPattern({ ...pattern, program: terminalCommandName(pattern.program, platform) }) : rule
+  if (!pattern) return rule
+  return formatExecutorCommandPattern({ ...pattern, program: terminalCommandName(pattern.program, platform) })
 }), name, args)
 
 /**

@@ -25,7 +25,8 @@ test('a terminal starts only what the command rules permit, in an existing folde
 }, async () => {
   const harness = await terminalHarness()
   try {
-    const refused = async (args: Record<string, unknown>, options: Parameters<typeof harness.call>[2], code: string) => {
+    type Options = Parameters<typeof harness.call>[2]
+    const refused = async (args: Record<string, unknown>, options: Options, code: string) => {
       const answer = await harness.call('session_start', { agent: 'terminal', ...args }, options)
       assert.equal(answer.ok, false, JSON.stringify(answer.body))
       assert.equal(answer.body.code, code, JSON.stringify(answer.body))

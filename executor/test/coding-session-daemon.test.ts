@@ -173,7 +173,9 @@ test('the bridge alone is started with the daemon\'s supervisor marker, which th
 test('a coding-sessions entry that is not the executor\'s own bridge gets no _meta', async () => {
   const imposter: ExecutorLocalMcpServer = { ...otherSpec, name: 'coding-sessions' }
   const mcpSessions = createExecutorMcpSessionManager([imposter], { maxResultBytes: 65_536 }, { log: () => undefined })
-  const codingBridge = createCodingSessionsDaemon({ executorId, commandRules, facts, servers: [imposter], sessions: mcpSessions })
+  const codingBridge = createCodingSessionsDaemon({
+    executorId, commandRules, facts, servers: [imposter], sessions: mcpSessions,
+  })
   assert.equal(codingBridge.callMeta('coding-sessions', { commandId: 'c', owner: { agentId, actorUserId } }), undefined)
   await mcpSessions.stopAll()
 })
@@ -235,7 +237,9 @@ test('the heartbeat\'s codingSessionClose closes those owners\' sessions, and no
   await daemon.close(undefined)
   assert.equal(calls.length, 2)
   const without = recording()
-  await createCodingSessionsDaemon({ executorId, commandRules, facts: undefined, servers: [], sessions: without.sessions })
+  await createCodingSessionsDaemon({
+    executorId, commandRules, facts: undefined, servers: [], sessions: without.sessions,
+  })
     .close([{ ownerKey, reason: 'lease_ended' }])
   assert.equal(without.calls.length, 0, 'an executor that offers no bridge has nothing to close')
 })
@@ -300,7 +304,9 @@ test('the local-MCP report lists the bridge\'s open sessions, and drops anything
     good, costed, { ...good, transcript: 'I edited…' }, { ...good, ownerKey: 'owner-a' },
     { ...costed, totalCostUsd: -1 },
   ] }))
-  const daemon = createCodingSessionsDaemon({ executorId, commandRules, facts, servers: [bridgeSpec(), otherSpec], sessions })
+  const daemon = createCodingSessionsDaemon({
+    executorId, commandRules, facts, servers: [bridgeSpec(), otherSpec], sessions,
+  })
   const reporter = createLocalMcpReporter([bridgeSpec(), otherSpec], sessions, { codingSessions: daemon.report })
   try {
     const report = await reporter.refresh()

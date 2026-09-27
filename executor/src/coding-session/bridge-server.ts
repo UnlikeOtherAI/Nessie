@@ -23,8 +23,9 @@ import type { PathRewriter } from './path-rewrite.js'
  * `_meta` keys the model cannot reach, on calls to this built-in bridge only:
  * the owner key, the executor command id (which makes a replayed call a no-op),
  * the daemon-control marker that only the daemon's own teardown calls carry,
- * and this computer's command rules, which decide what a terminal may start. Every answer is rewritten once more on its way out, string by string,
- * so no host path survives even in text the bridge itself composed.
+ * and this computer's command rules, which decide what a terminal may start.
+ * Every answer is rewritten once more on its way out, string by string, so no
+ * host path survives even in text the bridge itself composed.
  */
 export { CODING_SESSION_COMMAND_META, CODING_SESSION_DAEMON_CONTROL_META, CODING_SESSION_OWNER_META }
 

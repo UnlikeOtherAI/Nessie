@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import {
-  localCommandPolicyOf, localCommandPolicyPermits, localTerminalCommandRefusal, newLocalCommandPolicy, parseLocalCommandPolicy,
+  localCommandPolicyOf, localCommandPolicyPermits, localTerminalCommandRefusal, newLocalCommandPolicy,
+  parseLocalCommandPolicy,
 } from '../src/command-policy.js'
 import { parseConfigurationInput } from '../src/configuration-input.js'
 
