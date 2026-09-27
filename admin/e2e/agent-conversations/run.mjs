@@ -818,25 +818,21 @@ const main = async () => {
       + ` (alpha ${alphaRow.startedAt?.toISOString()}–${alphaRow.finishedAt?.toISOString()},`
       + ` beta ${betaRow.startedAt?.toISOString()}–${betaRow.finishedAt?.toISOString()})`)
 
+    // The feed of the screen on top, and nothing else: the sidebar, the DM's
+    // own column and — on a phone — the Channels list and the DM home retained
+    // beneath a pushed conversation all name every conversation with this agent
+    // by its first message (asserted above).
+    const topFeedIncludes = (needle) => {
+      const current = document.querySelector(
+        '[data-phone-navigation-layer="current"] [data-testid="channel-content-scroll"]',
+      )
+      const feeds = document.querySelectorAll('[data-testid="channel-content-scroll"]')
+      return ((current ?? feeds[feeds.length - 1])?.textContent ?? '').includes(needle)
+    }
     await gallery.capture('isolation', async (page, viewport) => {
       await goto(page, `${room}/threads/${alphaThreadId}`)
-      await page.waitForFunction((needle) => document.body.innerText.includes(needle),
-        ALPHA_QUESTION, { timeout: 60_000 })
-      // The sidebar and the DM's own list — its column, or on a phone the
-      // Conversations tab of the home retained beneath this pushed screen —
-      // name every conversation with this agent by its first message (asserted
-      // above), so the feed is everything but those lists and the rail.
-      const body = await page.evaluate(() => {
-        const feed = document.body.cloneNode(true)
-        feed.querySelectorAll([
-          '.resizable-sidebar',
-          'nav[aria-label="Main navigation"]',
-          '[data-testid="agent-conversations-column"]',
-          '[data-testid="agent-conversations-tab"]',
-        ].join(', ')).forEach((node) => node.remove())
-        return feed.textContent ?? ''
-      })
-      assert.equal(body.includes(BETA_QUESTION), false,
+      await page.waitForFunction(topFeedIncludes, ALPHA_QUESTION, { timeout: 60_000 })
+      assert.equal(await page.evaluate(topFeedIncludes, BETA_QUESTION), false,
         `the other conversation's turns are absent from this feed (${viewport})`)
     })
 
