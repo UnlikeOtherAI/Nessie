@@ -63,6 +63,8 @@ export type NativeShellMessage = {
   // Null-able because `nessie:list-column` says "no pinned column" with it.
   section?: string | null
   state?: string
+  /** `nessie:creation-options`: a web dialog covers the page, so the creation control stands down. */
+  suspended?: boolean
   surface?: string
   text?: string
   textMuted?: string

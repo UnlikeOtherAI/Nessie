@@ -40,6 +40,8 @@ export type NativeShellPresentation = {
   chromeSurface: string
   /** `nessie:creation-options`: the creation sheet may offer Ticket. */
   creationOffersTicket: boolean
+  /** `nessie:creation-options`: a web dialog covers the page, so the control is hidden. */
+  creationSuspended: boolean
   inactive: string
   listColumn: NativeListColumn | null
   /**
@@ -78,6 +80,7 @@ export const DEFAULT_NATIVE_SHELL_PRESENTATION: NativeShellPresentation = {
   background: DEFAULT_BG,
   chromeSurface: '#222629',
   creationOffersTicket: false,
+  creationSuspended: false,
   inactive: '#8a8f98',
   listColumn: null,
   listSurface: null,
@@ -177,7 +180,11 @@ export const reduceNativeShellPresentation = (
     return { ...current, attentionBadges: attentionBadges(message) }
   }
   if (message.type === 'nessie:creation-options') {
-    return { ...current, creationOffersTicket: message.ticket === true }
+    return {
+      ...current,
+      creationOffersTicket: message.ticket === true,
+      creationSuspended: message.suspended === true,
+    }
   }
   // A malformed column is refused rather than retiring the one on screen: the
   // chrome drawn over it would vanish on a message nobody can read.

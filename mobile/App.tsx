@@ -606,9 +606,12 @@ const Shell = (): React.JSX.Element => {
   }
   const showNativePhoneNavBar = shouldShowNativePhoneNavBar(nativePhoneBarInput)
   const showNativePhoneRootLanes = shouldShowNativePhoneRootLanes(nativePhoneBarInput)
+  // A web dialog covering the page takes the floating control away: over a
+  // dialog it hides the dialog's own fields and acts on a list nobody sees.
   const showNativePhoneCreationActions = showNativePhoneRootLanes
     && isTabRoot
     && lastKnownScreen.section === 'channels'
+    && !focusedPresentation.creationSuspended
   // The iPad keeps its list column pinned beside the conversation, so the same
   // creation control belongs to that column rather than to the window. Which
   // section the column belongs to is the column's own answer (`nessie:list-column`),
