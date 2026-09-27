@@ -518,6 +518,10 @@ included. Crashlytics remains responsible for native mobile crashes.
   `mobile/app.config.js` uses the EAS file path remotely and the ignored local
   file otherwise. The Android build uses its existing ignored
   `google-services.json` file.
+- React Native Firebase 26 defaults to Swift Package Manager, which cannot
+  share Firebase libraries across Expo's static iOS pod frameworks. The
+  `with-firebase-cocoapods` Expo plugin selects CocoaPods before native pod
+  installation; keep it when updating the Firebase packages or Expo SDK.
 - Build a release, cause one test crash on a disposable installation, relaunch
   it, and confirm that the matching app and version appear in Firebase
   Crashlytics. A dev client may suppress native crash reporting. Confirm the
