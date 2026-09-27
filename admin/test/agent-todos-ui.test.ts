@@ -6,6 +6,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { JSDOM } from 'jsdom'
 import { MemoryRouter } from 'react-router-dom'
+import { I18nextProvider } from 'react-i18next'
 import {
   AGENT_TODO_MAX_STEPS,
   AGENT_TODO_STEP_INSTRUCTIONS_MAX,
@@ -27,8 +28,26 @@ import type {
 } from '../src/facades/designer/types.js'
 import { agentTodoKeys } from '../src/facades/agent-todos/keys.js'
 import type { AgentRecord } from '../src/lib/api-client.js'
+import i18n, { initializeLocalization } from '../src/i18n/i18n.js'
 
 ;(globalThis as typeof globalThis & { React: typeof React }).React = React
+await initializeLocalization()
+const testI18n = i18n.cloneInstance({ lng: 'en-US' })
+await testI18n.changeLanguage('en-US')
+
+const withLocalization = (element: React.ReactElement) =>
+  createElement(I18nextProvider, { i18n: testI18n }, element)
+
+test('scheduled to-do names use Czech one, few and other hour forms', async () => {
+  await testI18n.changeLanguage('cs')
+  assert.equal(testI18n.t('todos.scheduledTriggerName', { ns: 'agents', count: 1 }),
+    'Opakovat úkol každou 1 hodinu')
+  assert.equal(testI18n.t('todos.scheduledTriggerName', { ns: 'agents', count: 2 }),
+    'Opakovat úkol každé 2 hodiny')
+  assert.equal(testI18n.t('todos.scheduledTriggerName', { ns: 'agents', count: 5 }),
+    'Opakovat úkol každých 5 hodin')
+  await testI18n.changeLanguage('en-US')
+})
 
 const actions: AgentDesignerActions = {
   applyToolCall: () => undefined,
@@ -62,7 +81,7 @@ const state: AgentFormState = {
 
 test('the Designer renders the persisted to-dos switch and visibility caveat', () => {
   const html = renderToStaticMarkup(
-    createElement(MemoryRouter, null, createElement(AgentDesignerForm, {
+    withLocalization(createElement(MemoryRouter, null, createElement(AgentDesignerForm, {
       actions,
       canManageExplicitTools: true,
       canManageTodos: true,
@@ -74,7 +93,7 @@ test('the Designer renders the persisted to-dos switch and visibility caveat', (
       state,
       toolGroups: [],
       toolsLoading: false,
-    })),
+    }))),
   )
 
   assert.match(html, /role="switch"/)
@@ -85,7 +104,7 @@ test('the Designer renders the persisted to-dos switch and visibility caveat', (
 
 test('a member sees the to-dos switch but cannot change it', () => {
   const html = renderToStaticMarkup(
-    createElement(MemoryRouter, null, createElement(AgentDesignerForm, {
+    withLocalization(createElement(MemoryRouter, null, createElement(AgentDesignerForm, {
       actions,
       canManageExplicitTools: false,
       canManageTodos: false,
@@ -97,7 +116,7 @@ test('a member sees the to-dos switch but cannot change it', () => {
       state,
       toolGroups: [],
       toolsLoading: false,
-    })),
+    }))),
   )
 
   assert.match(html, /aria-label="Enable to-dos for this agent"[^>]*disabled=""/)
@@ -106,11 +125,11 @@ test('a member sees the to-dos switch but cannot change it', () => {
 
 test('the template editor takes every persisted bound from the shared schema', () => {
   const html = renderToStaticMarkup(
-    createElement(TodoTemplateEditor, {
+    withLocalization(createElement(TodoTemplateEditor, {
       onCancel: () => undefined,
       onSave: async () => undefined,
       saving: false,
-    }),
+    })),
   )
 
   assert.match(html, new RegExp(`1 / ${AGENT_TODO_MAX_STEPS} steps`))
@@ -225,7 +244,7 @@ const mount = async (element: React.ReactElement) => {
   dom.window.document.body.appendChild(container)
   const root = createRoot(container)
   await React.act(async () => {
-    root.render(element)
+    root.render(withLocalization(element))
   })
 
   return {
@@ -335,7 +354,7 @@ test('template cards let owners edit and archive but refuse the same buttons to 
 
 test('to-do cards render sane step copy and only expose changes to entitled people', () => {
   const renderTodoCard = (currentUserId: string, isOwner: boolean): string =>
-    renderToStaticMarkup(
+    renderToStaticMarkup(withLocalization(
       createElement(TodoInstanceCard, {
         agent,
         currentUserId,
@@ -345,7 +364,7 @@ test('to-do cards render sane step copy and only expose changes to entitled peop
         onUpdateStep: () => undefined,
         todo,
       }),
-    )
+    ))
 
   assert.equal(canChangeTodo(todo, agent, creatorId, false), true)
   assert.equal(canChangeTodo(todo, agent, stewardId, false), true)
@@ -396,27 +415,27 @@ test('agent proposals show their review state and never a second decision', () =
     status: 'pending',
   }
   const proposedTemplate = { ...template, authorType: 'agent' as const, status: 'draft' as const }
-  const owner = renderToStaticMarkup(createElement(TodoTemplateCard, {
+  const owner = renderToStaticMarkup(withLocalization(createElement(TodoTemplateCard, {
     isOwner: true,
     onArchive: () => undefined,
     onEdit: () => undefined,
     onRefuseOwnerAction: () => undefined,
     proposal,
     template: proposedTemplate,
-  }))
+  })))
   assert.match(owner, /proposed by the agent/)
   assert.match(owner, /awaiting approval/)
   assert.doesNotMatch(owner, />Approve<\/button>/)
   assert.doesNotMatch(owner, />Reject<\/button>/)
 
-  const member = renderToStaticMarkup(createElement(TodoTemplateCard, {
+  const member = renderToStaticMarkup(withLocalization(createElement(TodoTemplateCard, {
     isOwner: false,
     onArchive: () => undefined,
     onEdit: () => undefined,
     onRefuseOwnerAction: () => undefined,
     proposal,
     template: proposedTemplate,
-  }))
+  })))
   assert.match(member, /proposed by the agent/)
   assert.match(member, /awaiting approval/)
   assert.doesNotMatch(member, />Approve<\/button>/)

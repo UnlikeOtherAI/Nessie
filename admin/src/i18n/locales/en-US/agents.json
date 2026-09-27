@@ -42,7 +42,8 @@
         "description": "System-provided agents. These are managed for you and cannot be edited here.",
         "empty": "No global agents are available in this team."
       }
-    }
+    },
+    "deleteNamed": "Delete {{name}}"
   },
   "detail": {
     "title": "Agent",
@@ -117,7 +118,14 @@
     "running": "running",
     "success": "success",
     "failed": "failed",
-    "active": "active"
+    "active": "active",
+    "explicitAccessHelp": "Project and cloud-browser access are granted explicitly here. Connected apps are managed on Apps.",
+    "protectedAccessOwnerOnly": "Only organization owners can change cloud-browser and other protected tool grants.",
+    "protectedToolsLoading": "Protected tools are still loading. Wait for the catalog, then save again.",
+    "missingRegistryEntry": "Protected tool {{tool}} is missing its registry entry.",
+    "saveFailed": "Could not save tool access.",
+    "saving": "Saving…",
+    "saveChanges": "Save changes"
   },
   "subAgents": {
     "title": "Sub-agent tree",
@@ -408,7 +416,8 @@
         "name": "Add a name to save changes.",
         "model": "Pick a model to save changes."
       }
-    }
+    },
+    "localOllamaPrefix": "To run this agent locally, connect Ollama on your own computer in"
   },
   "email": {
     "loading": "Loading email…",
@@ -548,7 +557,12 @@
     "scheduleCreateFailed": "Could not create schedule.",
     "scheduleChannel": "Channel",
     "scheduleEveryHours": "Every (hours)",
-    "scheduling": "Scheduling…"
+    "scheduling": "Scheduling…",
+    "scheduledTriggerDescription": "Runs this to-do template on its recurring schedule.",
+    "scheduledTriggerName_one": "Repeat to-do every {{count}} hour",
+    "scheduledTriggerName_few": "Repeat to-do every {{count}} hours",
+    "scheduledTriggerName_other": "Repeat to-do every {{count}} hours",
+    "scheduledTriggerName": "Repeat to-do every {{count}} hours"
   },
   "mailbox": {
     "title": "{{name}} — Mailbox",
@@ -583,5 +597,25 @@
     "enabledTools": "Enabled tools:",
     "noToolOverrides": "No tool overrides enabled.",
     "configUpdated": "Config updated:"
+  },
+  "drawer": {
+    "title": "Details for {{name}}",
+    "editDetails": "Edit details",
+    "close": "Close"
+  },
+  "privateHome": {
+    "open": "Open private home"
+  },
+  "table": {
+    "label": "Agents table",
+    "agentColumn": "Agent"
+  },
+  "members": {
+    "noAgents": "No agents",
+    "pausedPrivateAgents_one": "Paused private agent ({{count}})",
+    "pausedPrivateAgents_few": "Paused private agents ({{count}})",
+    "pausedPrivateAgents_other": "Paused private agents ({{count}})",
+    "pausedPrivateAgentsExplanation": "Paused because their owners are deactivated. Names and configuration stay private.",
+    "pausedPrivateAgents": "Paused private agents ({{count}})"
   }
 }

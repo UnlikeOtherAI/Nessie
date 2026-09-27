@@ -42,7 +42,8 @@
         "description": "Vom System bereitgestellte Agenten. Sie werden für dich verwaltet und können hier nicht bearbeitet werden.",
         "empty": "In diesem Team sind keine globalen Agenten verfügbar."
       }
-    }
+    },
+    "deleteNamed": "{{name}} löschen"
   },
   "detail": {
     "title": "Agent",
@@ -108,7 +109,7 @@
     "noneVisible": "Auf dieser Seite sind keine Nachrichten sichtbar",
     "visibleCount_one": "{{count}} sichtbare Nachricht auf dieser Seite",
     "visibleCount_other": "{{count}} sichtbare Nachrichten auf dieser Seite",
-    "visibleCount": "{{count}} visible messages on this page",
+    "visibleCount": "{{count}} sichtbare Nachrichten auf dieser Seite",
     "visibleCount_few": "{{count}} sichtbare Nachrichten auf dieser Seite"
   },
   "tools": {
@@ -117,7 +118,14 @@
     "running": "läuft",
     "success": "erfolgreich",
     "failed": "fehlgeschlagen",
-    "active": "aktiv"
+    "active": "aktiv",
+    "explicitAccessHelp": "Der Zugriff auf Projekte und den Cloud-Browser wird hier ausdrücklich erteilt. Verbundene Apps verwaltest du unter Apps.",
+    "protectedAccessOwnerOnly": "Nur Organisationsinhaber können den Cloud-Browser und weitere geschützte Tool-Berechtigungen ändern.",
+    "protectedToolsLoading": "Geschützte Tools werden noch geladen. Warte auf den Katalog und speichere dann erneut.",
+    "missingRegistryEntry": "Für das geschützte Tool {{tool}} fehlt der Registrierungseintrag.",
+    "saveFailed": "Der Tool-Zugriff konnte nicht gespeichert werden.",
+    "saving": "Wird gespeichert…",
+    "saveChanges": "Änderungen speichern"
   },
   "subAgents": {
     "title": "Unteragentenbaum",
@@ -408,7 +416,8 @@
         "name": "Geben Sie einen Namen ein, um die Änderungen zu speichern.",
         "model": "Wählen Sie ein Modell, um die Änderungen zu speichern."
       }
-    }
+    },
+    "localOllamaPrefix": "Um diesen Agenten lokal auszuführen, verbinde Ollama auf deinem Computer unter"
   },
   "email": {
     "loading": "E-Mail wird geladen…",
@@ -548,7 +557,12 @@
     "scheduleCreateFailed": "Zeitplan konnte nicht erstellt werden.",
     "scheduleChannel": "Kanal",
     "scheduleEveryHours": "Alle (Stunden)",
-    "scheduling": "Wird geplant…"
+    "scheduling": "Wird geplant…",
+    "scheduledTriggerDescription": "Führt diese To-do-Vorlage nach ihrem wiederkehrenden Zeitplan aus.",
+    "scheduledTriggerName_one": "To-do alle {{count}} Stunde wiederholen",
+    "scheduledTriggerName_few": "To-do alle {{count}} Stunden wiederholen",
+    "scheduledTriggerName_other": "To-do alle {{count}} Stunden wiederholen",
+    "scheduledTriggerName": "To-do alle {{count}} Stunden wiederholen"
   },
   "mailbox": {
     "title": "{{name}} — Postfach",
@@ -583,5 +597,25 @@
     "enabledTools": "Aktivierte Tools:",
     "noToolOverrides": "Keine Tool-Überschreibungen aktiviert.",
     "configUpdated": "Konfiguration aktualisiert:"
+  },
+  "drawer": {
+    "title": "Details zu {{name}}",
+    "editDetails": "Details bearbeiten",
+    "close": "Schließen"
+  },
+  "privateHome": {
+    "open": "Privaten Kanal öffnen"
+  },
+  "table": {
+    "label": "Agententabelle",
+    "agentColumn": "Agent"
+  },
+  "members": {
+    "noAgents": "Keine Agenten",
+    "pausedPrivateAgents_one": "Pausierter privater Agent ({{count}})",
+    "pausedPrivateAgents_few": "Pausierte private Agenten ({{count}})",
+    "pausedPrivateAgents_other": "Pausierte private Agenten ({{count}})",
+    "pausedPrivateAgentsExplanation": "Pausiert, weil die jeweiligen Besitzer deaktiviert wurden. Namen und Konfiguration bleiben privat.",
+    "pausedPrivateAgents": "Pausierte private Agenten ({{count}})"
   }
 }

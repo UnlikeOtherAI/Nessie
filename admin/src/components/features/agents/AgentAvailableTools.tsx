@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { AgentRecord } from '../../../lib/api-client'
 import {
   buildToolPolicy,
@@ -43,6 +44,7 @@ const sortedPolicy = (policy: Record<string, boolean>): string =>
   )
 
 const AgentToolsEditor = ({ agent }: { agent: AgentRecord }) => {
+  const { t } = useTranslation('agents')
   const isOwner = useIsOwner()
   const toolCatalog = useDesignerToolCatalog(isOwner, isOwner)
   const { groups, options } = toolCatalog
@@ -84,14 +86,14 @@ const AgentToolsEditor = ({ agent }: { agent: AgentRecord }) => {
 
   const save = () => {
     if (hasMissingExplicitRegistry) {
-      setSaveError('Protected tools are still loading. Wait for the catalog, then save again.')
+      setSaveError(t('tools.protectedToolsLoading'))
       return
     }
     setSaveError(null)
     void (async () => {
       for (const option of explicitChanges) {
         if (!option.registryEntryId) {
-          throw new Error(`Explicit tool ${option.key} has no registry entry.`)
+          throw new Error(t('tools.missingRegistryEntry', { tool: option.key }))
         }
         await setExplicitPolicy.mutateAsync({
           agentId: agent.id,
@@ -103,7 +105,7 @@ const AgentToolsEditor = ({ agent }: { agent: AgentRecord }) => {
         await updateAgent.mutateAsync({ agentId: agent.id, toolPolicy: nextPolicy })
       }
     })().catch((error) => setSaveError(
-      error instanceof Error ? error.message : 'Could not save tool access.',
+      error instanceof Error ? error.message : t('tools.saveFailed'),
     ))
   }
 
@@ -160,7 +162,7 @@ const AgentToolsEditor = ({ agent }: { agent: AgentRecord }) => {
     <div className="grid gap-4">
       <div className="flex items-center justify-between gap-3">
         <p className="text-xs text-[color:var(--tx3)]">
-          Project and cloud-browser access are granted explicitly here. Connected apps are managed on Apps.
+          {t('tools.explicitAccessHelp')}
         </p>
         <button
           className="admin-button admin-button-primary flex-shrink-0"
@@ -169,12 +171,12 @@ const AgentToolsEditor = ({ agent }: { agent: AgentRecord }) => {
           onClick={save}
           type="button"
         >
-          {updateAgent.isPending ? 'Saving…' : 'Save changes'}
+          {updateAgent.isPending ? t('tools.saving') : t('tools.saveChanges')}
         </button>
       </div>
       {!isOwner ? (
         <p className="text-xs text-[color:var(--tx3)]">
-          Only organization owners can change cloud-browser and other protected tool grants.
+          {t('tools.protectedAccessOwnerOnly')}
         </p>
       ) : null}
       {saveError ? <p className="text-sm text-[color:var(--danger)]" role="alert">{saveError}</p> : null}
