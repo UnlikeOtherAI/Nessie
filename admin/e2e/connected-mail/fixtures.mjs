@@ -162,6 +162,10 @@ export const createMailFixtures = () => {
     if (pathname === '/api/personal-assistant') return null
     if (pathname === '/api/alerts') return []
     if (pathname === '/api/events/stream') return null
+    // The shell reads the announcement banner and the News feed on every page,
+    // as the mailbox-onboarding fixture answers them; News is an object.
+    if (pathname === '/api/announcements/banner') return null
+    if (pathname === '/api/news') return { articles: [], notificationsMuted: false, unreadCount: 0 }
     return undefined
   }
 
