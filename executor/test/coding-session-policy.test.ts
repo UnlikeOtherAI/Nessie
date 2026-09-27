@@ -19,6 +19,7 @@ import {
 import { parseConfigurationInput } from '../src/configuration-input.js'
 import { buildSignedDescriptor } from '../src/descriptor.js'
 import { describeExecutor } from '../src/describe.js'
+import { enableExistingSessionBridge } from '../src/existing-session/enable.js'
 import type { ExecutorHost } from '../src/host-platform.js'
 import { configureExecutorLocalPolicy } from '../src/pair.js'
 import { assertOwnerOnlyStatePath } from '../src/state-security.js'
@@ -328,6 +329,45 @@ test('configure saves the bridge, the state loads it back, and describe states i
       persisted.mcpServers?.[0]?.env?.[CODING_SESSIONS_CONFIG_DIGEST_ENV],
       updated.descriptor.codingSessions?.configDigest,
     )
+  } finally {
+    await rm(s.dir, { recursive: true, force: true })
+  }
+})
+
+test('older terminal and Codex pairings gain existing sessions without changing their managed configuration', {
+  skip: WINDOWS_STATE_HELPER_SKIP,
+}, async () => {
+  const s = await scratch()
+  try {
+    const state: ExecutorLocalState = {
+      apiBaseUrl: 'https://api.example.test',
+      descriptor: {
+        limits: { maxCommandRuntimeSeconds: 30, maxResultBytes: 65_536, maxSessions: 1 },
+        operationKeys: ['file.read'], profiles: ['workspace_sandbox'], revision: 1, workspaceFolders: ['docs'],
+      },
+      executorId: '00000000-0000-4000-8000-000000000602',
+      machinePrivateKey: 'private', machinePublicKey: 'public',
+      workspaceFolders: [{ name: 'docs', path: s.folder }],
+    }
+    await saveExecutorState(s.stateDir, state)
+    const configured = await configureExecutorLocalPolicy(
+      s.stateDir, state, ['file.read', 'mcp.tools', 'mcp.call'], undefined, noSandboxHost,
+      state.workspaceFolders, undefined, undefined, { requested: request(s.root, { agents: {
+        terminal: { command: ['sh'], args: ['-l'] }, codex: { command: ['codex'], model: 'test-model' },
+      } }), runtime },
+    )
+    const legacy = structuredClone(configured)
+    delete legacy.descriptor.codingSessions!.existingSessions
+    await saveExecutorState(s.stateDir, legacy, configured)
+    const before = await loadCodingSessionsConfig(codingSessionsConfigPath(s.stateDir))
+    const upgraded = await enableExistingSessionBridge(s.stateDir, legacy, runtime)
+    const after = await loadCodingSessionsConfig(codingSessionsConfigPath(s.stateDir))
+    assert.equal(upgraded.executorId, state.executorId)
+    assert.equal(upgraded.descriptor.codingSessions?.existingSessions, true)
+    assert.equal(upgraded.descriptor.revision, configured.descriptor.revision + 1)
+    assert.deepEqual(after.config, before.config)
+    assert.equal(after.digest, before.digest)
+    assert.equal(await enableExistingSessionBridge(s.stateDir, upgraded, runtime), upgraded)
   } finally {
     await rm(s.dir, { recursive: true, force: true })
   }

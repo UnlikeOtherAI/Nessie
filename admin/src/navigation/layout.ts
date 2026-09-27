@@ -16,7 +16,7 @@ export type NavigationLayoutInput = {
   // The native tablet lane: both dimensions at least 600 px.
   tabletMin: boolean
   reactNativeWebView: boolean
-  // A Max-class iPhone reporting landscape: adjacent columns while it lasts.
+  // An unfolded iPhone reporting landscape: adjacent columns while it lasts.
   largePhoneLandscape: boolean
 }
 

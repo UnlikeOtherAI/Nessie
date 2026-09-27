@@ -20,7 +20,7 @@ export const connectorManagementTool = (
 ): ConnectorToolThunk | null => {
   switch (toolName) {
     case 'account_connections_list':
-      return () => runAccountConnectionsListTool(context)
+      return () => runAccountConnectionsListTool(context, args)
     case 'connector_list':
       return () => runConnectorListTool(context)
     case 'connector_library_search':

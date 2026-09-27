@@ -1,4 +1,4 @@
-/** Shared layout class strings for channel-members popup rows. */
+/** Shared layout class strings for the member rows of Details › People and › Agents. */
 export const rowClass = [
   'flex items-center gap-3 rounded-lg px-3 py-2',
   'hover:bg-[var(--overlay-weak)] transition-colors',

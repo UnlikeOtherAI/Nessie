@@ -283,7 +283,7 @@ export const resolveAgentTools = (
       promotedIds,
       // The PA handles many unrelated services. An access grant must not load
       // all their schemas into every conversation; summaries remain discoverable.
-      deferredIds: agentKind === 'personal_assistant'
+      deferredIds: agentKind === 'personal_assistant' || allowedIds.has('agent_tool_catalog')
         ? new Set(allowedDefinitions.filter((tool) => [
           'apps', 'email-calendar', 'agent-mailbox', 'browser', 'calls', 'executors',
         ].includes(tool.category)).map((tool) => tool.id))
