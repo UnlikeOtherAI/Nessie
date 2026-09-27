@@ -2733,6 +2733,53 @@ html[data-desktop-platform='linux'] #root {
   color: var(--tx2);
 }
 
+/* Unlayered like the row itself: Tailwind's layered weight utilities lose to
+   the row's `font-weight: 400`. */
+.admin-account-menu-row-heading {
+  font-weight: 600;
+}
+
+/* A row that holds a control rather than being one — the active status, whose
+   only action is its clear button — neither points nor lights on hover. */
+.admin-account-menu-row.admin-account-menu-row-static {
+  cursor: default;
+}
+
+.admin-account-menu-row.admin-account-menu-row-static:hover {
+  background: transparent;
+}
+
+/* An icon-only button at a row's trailing edge. The negative margins keep the
+   glyph where a trailing row icon sits, and the row at its usual height,
+   while the hit area stays 22px. */
+.admin-account-menu-row-action {
+  display: inline-flex;
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  align-items: center;
+  justify-content: center;
+  margin: -4px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+}
+
+.admin-account-menu-row-action:hover:not(:disabled) {
+  background: var(--overlay-weak);
+}
+
+.admin-account-menu-row-action:hover:not(:disabled) svg {
+  color: var(--tx);
+}
+
+.admin-account-menu-row-action:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 /* Project menus render through a portal with a full-screen dismiss control at
    z-60. This unlayered rule otherwise wins over Tailwind's z-[61] utility and
    leaves the dismiss control above the menu, making Edit impossible to click. */
