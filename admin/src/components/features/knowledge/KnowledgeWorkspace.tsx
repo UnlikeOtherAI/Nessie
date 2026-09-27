@@ -206,8 +206,8 @@ export const KnowledgeWorkspace = ({
       {editor.mode === 'edit' ? (
         <QueryState
           className="flex h-full items-center justify-center py-0"
-          errorLabel="Couldn’t load this page."
-          loadingLabel="Loading…"
+          errorLabel={t('pageLoadError')}
+          loadingLabel={t('loading')}
           query={fullPageQuery}
         >
           {() => (

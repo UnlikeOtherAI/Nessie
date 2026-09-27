@@ -125,5 +125,17 @@
   "close": "Chiudi",
   "clearFiltersAction": "Cancella filtri",
   "clearFilterAction": "Cancella filtro",
-  "replace": "Sostituisci"
+  "replace": "Sostituisci",
+  "importingProgress": "Importazione… {{progressPct}}%",
+  "dropOrChooseSpreadsheet": "Trascina qui un foglio di calcolo oppure tocca per sceglierne uno",
+  "stillReadingFile": "Lettura del file in corso…",
+  "openSpreadsheet": "Apri foglio di calcolo",
+  "replaceResultSuccess": "Sostituzioni effettuate: {{replaced}}.",
+  "replaceResultWithRefusals": "Sostituzioni effettuate: {{replaced}}; rifiutate: {{refused}} — {{details}}.",
+  "clearFilter": "Cancella filtro",
+  "replaceAll": "Sostituisci tutto",
+  "engineStartError": "Impossibile avviare il motore del foglio di calcolo: {{error}}",
+  "loadingGrid": "Caricamento della griglia…",
+  "rowStructureChanged_one": "{{actor}} ha modificato la struttura delle righe; non è stato possibile riapplicare {{count}} modifica{{where}}",
+  "rowStructureChanged_other": "{{actor}} ha modificato la struttura delle righe; non è stato possibile riapplicare {{count}} modifiche{{where}}"
 }

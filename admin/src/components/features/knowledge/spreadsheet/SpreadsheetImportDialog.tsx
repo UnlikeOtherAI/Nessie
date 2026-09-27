@@ -89,7 +89,7 @@ export const SpreadsheetImportDialog = ({
             {uploading ? (
               <>
                 <span className="text-sm font-medium text-[color:var(--tx)]">
-                  Importing… {progressPct}%
+                  {t('importingProgress', { progressPct })}
                 </span>
                 <div className="h-1.5 w-full overflow-hidden rounded-full bg-[color:var(--overlay)]">
                   <div
@@ -101,7 +101,7 @@ export const SpreadsheetImportDialog = ({
             ) : (
               <>
                 <span className="text-sm font-medium text-[color:var(--tx)]">
-                  Drop a spreadsheet here, or tap to choose
+                  {t('dropOrChooseSpreadsheet')}
                 </span>
                 {pickedName ? (
                   <span className="max-w-full truncate text-xs text-[color:var(--tx3)]">
@@ -144,14 +144,14 @@ export const SpreadsheetImportDialog = ({
         {done ? (
           <div className="flex justify-end gap-2">
             <button className="admin-button admin-button-secondary" onClick={onClose} type="button">
-              Close
+              {t('close')}
             </button>
             {importing ? (
               <span
                 className="self-center text-xs text-[color:var(--tx3)]"
                 data-testid="spreadsheet-import-reading"
               >
-                Still reading the file…
+                {t('stillReadingFile')}
               </span>
             ) : null}
             {onOpenImported ? (
@@ -161,7 +161,7 @@ export const SpreadsheetImportDialog = ({
                 onClick={onOpenImported}
                 type="button"
               >
-                Open spreadsheet
+                {t('openSpreadsheet')}
               </button>
             ) : null}
           </div>

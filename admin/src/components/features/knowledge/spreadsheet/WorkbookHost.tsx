@@ -1,5 +1,6 @@
 import { IronCalc, type IronCalcHandle, type Model } from '@ironcalc/workbook'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { SpreadsheetBootstrap } from '@nessie/schemas'
 import '@ironcalc/workbook/style.css'
 import './spreadsheet.css'
@@ -91,6 +92,7 @@ export const WorkbookHost = ({
   onPresence,
   onSession,
 }: WorkbookHostProps) => {
+  const { t } = useTranslation('spreadsheet')
   const hostRef = useRef<HTMLDivElement>(null)
   const handleRef = useRef<IronCalcHandle>(null)
   const [built, setBuilt] = useState<{ appliedSeq: number; missingSeqs: number[]; model: Model }>()
@@ -208,7 +210,7 @@ export const WorkbookHost = ({
         className="flex h-full items-center justify-center p-6 text-sm text-[color:var(--danger-text)]"
         data-testid="spreadsheet-engine-error"
       >
-        The spreadsheet engine could not start: {error}
+        {t('engineStartError', { error })}
       </div>
     )
   }
@@ -220,7 +222,7 @@ export const WorkbookHost = ({
           className="flex h-full w-full items-center justify-center text-sm text-[color:var(--tx3)]"
           data-testid="spreadsheet-engine-loading"
         >
-          Loading the grid…
+          {t('loadingGrid')}
         </div>
       )}
     </div>

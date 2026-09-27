@@ -184,5 +184,11 @@
   "ok": "OK",
   "versionNumber": "Verze {{number}}",
   "archiveFileCount": "Počet souborů v archivu: {{count}}",
-  "productViewForProduct": "Zde se zobrazí zobrazení {{label}} od {{product}}."
+  "productViewForProduct": "Zde se zobrazí zobrazení {{label}} od {{product}}.",
+  "openingSpreadsheet": "Otevírá se {{title}}…",
+  "downloadAttachmentNamed": "Stáhnout {{filename}}",
+  "deleteAttachmentNamed": "Smazat {{filename}}",
+  "viewAttachmentNamed": "Zobrazit {{filename}}",
+  "previewAttachmentNamed": "Náhled souboru {{filename}}",
+  "attachmentDeleteBody": "Soubor „{{filename}}“ bude z této stránky odstraněn."
 }

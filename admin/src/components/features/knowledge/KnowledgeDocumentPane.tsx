@@ -1,4 +1,5 @@
 import { lazy, Suspense, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { getCookie } from '../../../lib/storage'
 import { useTabParam } from '../../../navigation/useTabParam'
 import { useUploadFileVersion } from '../../../facades/knowledge/file-hooks'
@@ -47,6 +48,7 @@ export const KnowledgeDocumentPane = ({
   selectedSpaceId,
   spaceName,
 }: KnowledgeDocumentPaneProps) => {
+  const { t } = useTranslation('knowledgeContent')
   const {
     archivePage,
     archivePending,
@@ -78,7 +80,7 @@ export const KnowledgeDocumentPane = ({
               className="flex h-full items-center justify-center text-sm text-[color:var(--tx3)]"
               data-testid="spreadsheet-chunk-loading"
             >
-              Opening {page.title}…
+              {t('openingSpreadsheet', { title: page.title })}
             </div>
           }
         >
