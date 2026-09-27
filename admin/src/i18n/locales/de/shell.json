@@ -265,6 +265,17 @@
   },
   "overhaul": {
     "projectSettings": "Projekteinstellungen",
-    "yourSettings": "Deine Einstellungen"
+    "yourSettings": "Deine Einstellungen",
+    "settingsNav": {
+      "profile": "Profil",
+      "notifications": "Benachrichtigungen",
+      "appearance": "Darstellung",
+      "status": "Status",
+      "accounts": "Verbundene Konten",
+      "computers": "Deine Computer",
+      "keys": "Gespeicherte Schlüssel",
+      "usage": "Nutzung",
+      "security": "Sicherheit"
+    }
   }
 }

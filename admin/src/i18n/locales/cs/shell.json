@@ -265,6 +265,17 @@
   },
   "overhaul": {
     "projectSettings": "Nastavení projektu",
-    "yourSettings": "Vaše nastavení"
+    "yourSettings": "Vaše nastavení",
+    "settingsNav": {
+      "profile": "Profil",
+      "notifications": "Oznámení",
+      "appearance": "Vzhled",
+      "status": "Stav",
+      "accounts": "Připojené účty",
+      "computers": "Vaše počítače",
+      "keys": "Uložené klíče",
+      "usage": "Využití",
+      "security": "Zabezpečení"
+    }
   }
 }
