@@ -82,6 +82,18 @@ export const catalogOpenForOrganizationWhere = (
   organizationLocks: { none: { organizationId } },
 })
 
+/** How far an entry's own flag reaches: everyone the entry reaches. */
+const flagScope = (entry: Pick<CatalogLockFlag, 'organizationId'>): CatalogLockScope =>
+  entry.organizationId === null ? 'instance' : 'organization'
+
+/**
+ * How far the lock reaches on an entry `catalogLockedForOrganizationWhere`
+ * matched: its own flag when that is set, otherwise the organisation's row.
+ */
+export const matchedCatalogLockScope = (
+  entry: Pick<CatalogLockFlag, 'locked' | 'organizationId'>,
+): CatalogLockScope => (entry.locked ? flagScope(entry) : 'organization')
+
 /**
  * The locks in force on one entry for one organisation, the one that reaches
  * every organisation first. Empty when its members may connect it.
@@ -98,7 +110,7 @@ export const effectiveCatalogLocks = (
   const locks: CatalogLock[] = []
   if (entry.locked) {
     locks.push({
-      scope: entry.organizationId === null ? 'instance' : 'organization',
+      scope: flagScope(entry),
       lockedAt: entry.lockedAt,
       lockedBy: entry.lockedBy,
     })

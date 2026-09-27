@@ -3,6 +3,8 @@ import type { PrismaClient } from '@prisma/client'
 import type { McpCatalogEntryRow } from './mcp-catalog.js'
 import {
   catalogLockedForOrganizationWhere,
+  effectiveCatalogLocks,
+  matchedCatalogLockScope,
   type CatalogLockScope,
 } from './mcp-catalog-effective-lock.js'
 import { normalizeEndpoint } from './registry/registry-mapper.js'
@@ -29,9 +31,6 @@ const endpointUrlOf = (
 /** A lock that refuses a member, named for the refusal: the app and its reach. */
 export type ApplicableLock = { label: string; scope: CatalogLockScope }
 
-const lockScopeOf = (entry: Pick<McpCatalogEntryRow, 'locked' | 'organizationId'>): CatalogLockScope =>
-  entry.locked && entry.organizationId === null ? 'instance' : 'organization'
-
 /**
  * The lock that stops a member of `organizationId` installing `entry`, or
  * registering `endpointUrl` again under a fresh name: the entry's own lock, or
@@ -44,11 +43,14 @@ export const findApplicableLock = async (
   organizationId: string,
   entry: Pick<
     McpCatalogEntryRow,
-    'id' | 'organizationId' | 'locked' | 'label' | 'defaultTransportConfig'
+    'id' | 'organizationId' | 'locked' | 'lockedAt' | 'lockedBy' | 'label' | 'defaultTransportConfig'
   > | null,
   endpointUrl?: string | null,
 ): Promise<ApplicableLock | null> => {
-  if (entry?.locked) return { label: entry.label, scope: lockScopeOf(entry) }
+  // The entry's own flag answers without a read; its row, and the endpoint
+  // match, need the one below.
+  const [flagLock] = entry ? effectiveCatalogLocks(entry, null) : []
+  if (entry && flagLock) return { label: entry.label, scope: flagLock.scope }
   const url = endpointUrl?.replace(/\/+$/, '')
     ?? (entry ? endpointUrlOf(entry) : null)
   // Read even without an endpoint: an entry with no flag may still carry this
@@ -68,7 +70,7 @@ export const findApplicableLock = async (
       (entry !== null && candidate.id === entry.id)
       || (url !== null && endpointUrlOf(candidate) === url)
     ) {
-      return { label: candidate.label, scope: lockScopeOf(candidate) }
+      return { label: candidate.label, scope: matchedCatalogLockScope(candidate) }
     }
   }
   return null
