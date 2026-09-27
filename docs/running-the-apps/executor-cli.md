@@ -68,11 +68,18 @@ user-session connection, where their login credentials are available.
 Run the CLI as your ordinary account, without sudo:
 
 ```sh
-nessie-executor login --api nessie --workspace "/path/to/work"
+nessie-executor login --api nessie
 ```
 
 For your own Nessie server, replace `nessie` with its HTTPS API URL.
 The desktop executor's **Add team** starts the same flow.
+
+A new team may reach two folders unless you name one with `--workspace`:
+`nessie`, a `Nessie` folder in your home folder (created if missing), and
+`shared`, the computer's shared folder — `/Users/Shared` on macOS, `%PUBLIC%`
+on Windows, the XDG public-share folder (usually `~/Public`) on Linux. A Linux
+account without that folder gets the Nessie folder alone. Change the folders
+at any time, as below.
 
 1. Copy the eight-digit code shown on the computer.
 2. In Nessie, open **Admin › Computers › Pair a computer**. Paste the code,
@@ -92,7 +99,9 @@ nessie-executor permissions --executor <executor-id> --allow-all --deny "git pus
 nessie-executor permissions --executor <executor-id> --allow "git *,pnpm *"
 ```
 
-All commands are allowed by default, subject to structural safety checks;
+All commands are allowed by default for every team, subject to structural
+safety checks — including a team paired before local rules existed, unless it
+still names programs from that older allowlist;
 the local denylist wins over the allowlist. Folder and command permissions are
 stored only on this computer and cannot be changed through Nessie. Nessie
 controls which people and agents may use the connection within its team.
@@ -142,11 +151,24 @@ CLI pairing keys and local permissions live at
 application data directory. Both are outside the installed package, so upgrades
 preserve them.
 
-To remove the software, disable every CLI service or turn off the app's login
-setting and quit it, then uninstall through the same package manager.
-Uninstalling preserves pairing state. **Disconnect** or **Delete** the executor
-in Nessie to revoke access; deleting local files alone does not revoke the
-server record.
+## Remove a team
+
+```sh
+nessie-executor unpair --executor <executor-id>
+```
+
+`unpair` turns the team's startup service off, then signs off with Nessie using
+the connection's own key, so Nessie shows the computer as **Disconnected** for
+that team straight away. It then deletes the connection's key, local
+permissions and any file drafts not yet applied; your folders are untouched.
+If Nessie cannot be reached, the local removal still happens and `unpair` says
+so: Nessie then shows the computer as Offline until someone disconnects or
+deletes it there. The desktop apps' **Remove** on the Teams tab does the same.
+
+To remove the software, remove each team (or disable every CLI service, or turn
+off the app's login setting and quit it), then uninstall through the same
+package manager. Uninstalling alone preserves pairing state and does not
+revoke the server record.
 
 For local configuration details, see [local controls](../executor-local-controls.md).
 For release operators, see [package distribution](../releasing-executor-packages.md).

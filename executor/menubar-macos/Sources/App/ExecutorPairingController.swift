@@ -29,7 +29,7 @@ final class ExecutorPairingController: ObservableObject {
         perform(ExecutorCLI.pairingStatus(stateDirectory: stateDirectory))
     }
 
-    func begin(origin: String, workspace: String, replace: Bool) {
+    func begin(origin: String, replace: Bool) {
         guard !busy else { return }
         guard beforeStart?() != false else { return }
         guard !replace || beforeReplace?() == true else { return }
@@ -38,12 +38,11 @@ final class ExecutorPairingController: ObservableObject {
             try ExecutorPaths.prepare(stateDirectory)
             perform(try ExecutorCLI.pairingStart(
                 apiBaseUrl: approved,
-                workspaceRoot: workspace,
                 replace: replace,
                 stateDirectory: stateDirectory
             ))
         } catch {
-            failure = "Nessie could not start pairing. Check the address and selected folder, then try again."
+            failure = "Nessie could not start pairing. Check the address, then try again."
         }
     }
 

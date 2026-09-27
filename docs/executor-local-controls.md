@@ -15,17 +15,77 @@ bridge checks its main-frame file URL, and the Windows capability has no
 remote origins. Nessie Desktop's hosted-page bridge exposes no configure or
 change-workspace commands.
 
-The console's home is **Paired teams**, reachable from the menu bar/tray.
-**Add team** requests an eight-digit code from the unauthenticated pairing
-start endpoint. The code appears in large black text with **Copy**. Paste it
-into Nessie's **Admin › Computers › Pair a computer** popup, which explains both
-the app and CLI entry points. Review the fingerprint in Nessie, then confirm
-the claimed organisation and team on the computer. Expiry, single use and
-confirmation bound to the displayed claim remain enforced by the runtime.
+The header holds **All team connections**, one switch for every team
+connection on the computer, and — once a team is paired — **Folders and
+commands for**, the team picker, above a compact tab bar (real ARIA tabs with
+arrow-key movement). Folders and Commands show only after the picked team's
+settings have loaded, so a field never shows one team's values while the
+picker names another. **Teams** is an overview: each paired team with its
+connection state, its server (and, on macOS, why it last failed) and
+**Remove**. The switch starts or stops every connection this app controls at
+once, without per-team dialogs; it is not stored, so paired connections start
+again when the app opens, and turning it off says so. A connection another app
+or CLI runs is left alone and named.
 
-Each team row has Start, Stop and Permissions. **Folders** and **Commands**
-have an explicit team selector. **Settings → Open Nessie Executor when I log
-in** controls macOS's login item or Windows's per-user Run registration.
+**Add team** opens a dialog that asks only for the Nessie server address and
+requests an eight-digit code from the unauthenticated pairing start endpoint.
+The code appears in large black text with **Copy** and **Open Nessie**. Select
+the team in Nessie, paste the code into **Admin › Computers › Pair a
+computer**, compare the computer fingerprint, then confirm the claimed
+organisation, team and server with **Connect**. Expiry, single use and
+confirmation bound to the displayed claim remain enforced by the runtime. An
+expired code offers **Get new code** in place; Escape cancels the attempt; an
+attempt left open when the app closed reopens its dialog. Each button says
+what it is doing while its request runs, and the countdown is not announced.
+Every dialog shows its own errors above its buttons.
+
+**Remove** asks in a dialog that focuses **Cancel** first, then stops that
+team's connection and runs `unpair`: the computer signs off with its key, so
+Nessie shows it as Disconnected, and its local key, permissions and unapplied
+drafts are deleted (see [pairing](executor-pairing.md#platform-operation)).
+While it runs the dialog cannot be dismissed. If Nessie cannot be reached the
+removal still completes and the window says Nessie will show the computer as
+Offline instead.
+
+**There is no Save button.** Every change saves as soon as it is made — typing
+saves when it pauses or the field loses focus — one save at a time and without
+locking the window. Applying a change reconnects that team, which ends any
+sandboxed work it is running; the footer says "Saving and reconnecting …"
+meanwhile and "Settings saved" after. Each save, or burst of saves, also ends
+with a system notification (macOS Notification Center, a Windows toast); if
+notifications are off, the footer says it instead. Each team has one
+**draft**: the whole configuration the person has asked for, which every edit
+changes (`team-drafts.js`). A save sends the draft as it then stands and
+**Try again** sends it again, so no save or retry can carry stale values, lose
+an earlier edit or undo a newer one; a late outcome for an older version is
+ignored, and a removed team's draft and problems go with it. Fields show the
+draft until it is saved. The footer lists every open problem, each with its
+own **Try again**, so none hides another. After a failure the team's settings
+and connection are always read again — even if the person has edited since —
+so the footer says whether the draft was not saved (the previous settings
+still apply), could not be confirmed (including a folder the runtime stored
+under its resolved path), or was saved while a team that had been connected is
+not now (Try again then starts only that team, and the note stays until an
+answer requested after it shows the team connected, or the person turns
+connections off). Only an edit that changes something counts as newer. A command list left empty in **Only
+listed commands** puts the draft back to the rules in force, so a half-typed
+list is never sent. The on/off switch waits
+behind saves in progress; on macOS the latest on/off request wins over a
+start still under way. Windows shows the
+runtime's own refusal for connections the app runs; the Windows service keeps
+its rule of never relaying a child's output. **Only listed
+commands** waits, with a note, until the list has its first command, since an
+empty list would refuse everything. The last folder cannot be removed; the
+page says to remove the team instead. Closing the window hides it on both
+platforms, so a save in progress finishes.
+
+**Open Nessie** opens the Nessie desktop app when it is installed and the team
+uses the hosted Nessie (the app only shows that service); otherwise it opens
+the computers page in the browser. macOS finds the app by bundle identifier;
+Windows by the `nessie://` handler the app registers.
+
+**Settings → Open Nessie Executor when I log in** controls macOS's login item
+or Windows's per-user Run registration.
 It starts the app and its paired connections; quitting stops app-owned daemons.
 
 New Windows tray pairings run as the signed-in person and share the CLI's
@@ -34,18 +94,41 @@ coding tools use that person's login. The tray still controls existing
 service-account connections over the authenticated pipe; it never copies their
 keys or changes their owner. Service connections remain independent of login.
 A connection running in another CLI/app must be stopped there before this app
-can reconfigure it. Both Windows supervisors share runtime-integrity and daemon
+can reconfigure it.
+
+On Windows the on/off switch also starts and stops the service's connections,
+over the pipe, and leaves one running in another app or CLI alone. **Remove**
+of a service connection is done by the service, which runs `unpair` as its own
+account and records the requesting Windows account in `service.log`; a removal
+that fails leaves the connection stopped. Toasts appear under "Nessie
+Executor": the tray registers that name for the person's account
+(`HKCU\Software\Classes\AppUserModelId\com.unlikeotherai.nessie.executor.tray`)
+because the MSI adds no Start-menu shortcut. Nessie Desktop is found through
+its `nessie://` handler, per-user first and then machine-wide, and only a
+quoted, absolute `nessie-desktop.exe` counts; if it is found but cannot start,
+the browser opens instead and the tray logs why. Both Windows supervisors share runtime-integrity and daemon
 lease verification in `executor/windows-common`.
 
 ## Folder and command rules
 
 Folders grant the executor's file tools named roots. Draft-file and guest
 workspace checks continue to enforce those roots. The last file-tool folder
-cannot be removed; pause or disconnect the connection to stop all its work.
+cannot be removed; turn the connection off or remove the team to stop all its
+work.
+
+A pairing that names no folder — every app pairing, and `login` without
+`--workspace` — gets two: `nessie`, a `Nessie` folder in the home directory
+(created if missing), and `shared`, the platform's shared folder
+(`/Users/Shared`, `%PUBLIC%`, or the XDG public-share folder on Linux, skipped
+when that account has none). `executor/src/default-workspace-folders.ts` owns
+the choice. A guest VM session mounts one folder, so sandboxed `command.run`
+and `coding.launch` need the list narrowed to one.
 
 New pairings store `commandPolicy: { mode: "all", allowlist: [], denylist: [] }`
-in their owner-only local state. Existing pairings retain their old allowlist
-until changed locally. **Only allowlisted commands** restricts launch requests;
+in their owner-only local state. A pairing from before local rules resolves to
+the same allow-all default unless its old descriptor allowlist names programs,
+which it keeps until changed locally: an empty list was never a restriction
+anyone chose. **Only allowlisted commands** restricts launch requests;
 denials win in either mode. Each rule is a bare executable with optional
 argument prefixes and an optional trailing `*`, for example `git *` and
 `git push *`. Existing structural restrictions on shell launchers and program
@@ -58,7 +141,7 @@ decide which programs an interactive terminal may start (below). The new rules
 are never included in the signed server descriptor. The descriptor still
 reports available operations and named roots. Untouched old descriptors may
 retain their legacy allowlist field; the next local edit moves those rules to
-local state without widening them. Saving locally restarts an app-owned connection to
+local state without widening them. Each save restarts an app-owned connection to
 apply the rules. A CLI operator restarts the daemon after changing them.
 Allow-all is the default command policy; availability of sandboxed
 `command.run` still requires a configured guest runtime.
@@ -82,8 +165,9 @@ access checks. The full contract is
 ## CLI
 
 ```sh
-nessie-executor login --api nessie --workspace /path/to/work
+nessie-executor login --api nessie [--workspace /path/to/work]
 nessie-executor teams
+nessie-executor unpair --executor <executor-id>
 nessie-executor daemon --executor <executor-id>
 nessie-executor permissions --executor <executor-id>
 nessie-executor permissions --executor <executor-id> --allow-all --deny "git push *"
@@ -93,6 +177,10 @@ nessie-executor permissions --executor <executor-id> --allow "git *,pnpm *"
 `login` uses the interactive code flow on every platform. After confirmation,
 interactive CLI login enables a per-team launchd agent on macOS or a systemd
 user service on Linux. `enable`, `disable` and `status` manage those services.
+`unpair` turns the team's service off, signs off with Nessie and deletes the
+connection's local state; the apps call `unpair --json --state-dir <dir>`,
+which answers `{"status":"removed","signedOff":true|false}` and refuses while
+that connection's daemon runs.
 Installation and startup: [executor packages](running-the-apps/executor-cli.md). `teams --json` provides the
 credential-free list of CLI pairings, with names read from the server and IDs
 still available offline. `--state-root` selects an alternate CLI-format root;
@@ -103,12 +191,19 @@ command rules and coding-agent settings without placing their contents in argv.
 ## Verification
 
 `executor/tray-windows/test/renderer-harness.mjs` loads the shared assets in
-headless Playwright with each native transport stubbed. It checks leading-zero
-codes, Copy, confirmation, two teams, independent permissions and login
-settings, and captures both platforms' screens. The existing admin
-`test:e2e:executor-pairing` checks the popup on desktop and mobile widths.
-Runtime tests cover local deny precedence, legacy policy preservation, refusal
-before guest launch, and exclusion of new rules from pairing network payloads.
+headless Playwright with each native transport stubbed. It checks the compact
+tab bar, pairing in a dialog with no folder choice, leading-zero codes, Copy,
+confirmation, Escape cancelling an attempt, errors inside dialogs, two teams,
+that no Save button exists, autosave of commands, folders, existing sessions
+and login settings with their notifications, a refused save putting its switch
+back with Try again, Only listed commands waiting for its first command, the
+last folder's disabled Remove,
+independent permissions per team, the global switch and Remove, and captures
+both platforms' screens. The existing admin `test:e2e:executor-pairing`
+checks the popup on desktop and mobile widths. Runtime tests cover local deny
+precedence, the allow-all default for unset legacy policies, default folders
+per platform, refusal before guest launch, and exclusion of new rules from
+pairing network payloads; `executor-manage` covers the signed sign-off.
 
 ## Existing coding sessions
 

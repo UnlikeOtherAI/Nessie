@@ -141,4 +141,11 @@ final class WorkspaceFolderTests: XCTestCase {
             ).get()
         )
     }
+
+    /// The chooser keeps the path the runtime stores, so a later comparison is exact.
+    func testAChosenFolderIsKeptByItsResolvedPath() {
+        XCTAssertEqual(WorkspaceFolder.resolvedPath("/tmp"), "/private/tmp")
+        XCTAssertEqual(WorkspaceFolder.resolvedPath("/Users/Shared"), "/Users/Shared")
+        XCTAssertEqual(WorkspaceFolder.resolvedPath("/no/such/folder/here"), "/no/such/folder/here")
+    }
 }

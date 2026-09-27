@@ -31,7 +31,7 @@ pub(crate) const MENU_BAR_APP_NAME: &str = "Nessie Executor.app";
 /// Desktop's, and the daemon lease inside it is what says whether that app is
 /// supervising this Mac right now. The two components are the ones
 /// `ExecutorPaths.stateDirectory` in
-/// `executor/menubar-macos/Sources/App/ExecutorController.swift` appends — named
+/// `executor/menubar-macos/Sources/App/ExecutorPaths.swift` appends — named
 /// after the product, never derived from a bundle identifier.
 const MENU_BAR_STATE_COMPONENTS: [&str; 2] = ["Nessie Executor", "executor"];
 
@@ -281,7 +281,7 @@ mod tests {
     use std::path::{Path, PathBuf};
 
     const MENU_BAR_STATE_PATH_SOURCE: &str = include_str!(
-        "../../../../../executor/menubar-macos/Sources/App/ExecutorController.swift"
+        "../../../../../executor/menubar-macos/Sources/App/ExecutorPaths.swift"
     );
 
     const EXECUTORS_PANEL_SOURCE: &str = include_str!(

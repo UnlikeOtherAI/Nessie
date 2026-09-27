@@ -286,6 +286,8 @@ export const AuditActionSchema = z.enum([
   'executor.pairing.rejected',
   'executor.pairing.replaced',
   'executor.pairing.expired',
+  // The computer removed this team's connection and signed off with its key.
+  'executor.pairing.signed_off',
   'executor.workspace_promotion.prepared',
   'executor.workspace_promotion.confirmed',
   'executor.workspace_promotion.rejected',

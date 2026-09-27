@@ -51,7 +51,7 @@ final class ConsoleWindowController: NSObject, NSWindowDelegate, WKNavigationDel
         window.isReleasedWhenClosed = false
         window.delegate = self
         window.center()
-        bridge.close = { [weak window] in window?.close() }
+        bridge.close = { [weak self] in self?.hide() }
         self.bridge = bridge
         self.webView = webView
         self.window = window
@@ -73,6 +73,18 @@ final class ConsoleWindowController: NSObject, NSWindowDelegate, WKNavigationDel
         decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
     ) {
         decisionHandler(navigationAction.request.url == entryURL ? .allow : .cancel)
+    }
+
+    /// Closing hides the window rather than tearing the page down, as on
+    /// Windows, so a setting still saving finishes and the page keeps its state.
+    func hide() {
+        window?.orderOut(nil)
+        connections.controllers.forEach { $0.pairing.restore() }
+    }
+
+    func windowShouldClose(_ sender: NSWindow) -> Bool {
+        hide()
+        return false
     }
 
     func windowWillClose(_ notification: Notification) {

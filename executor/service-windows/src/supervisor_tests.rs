@@ -3,6 +3,8 @@ use crate::supervisor::{
     parse_fingerprint, serve_arguments,
 };
 use crate::{manifest::VerifiedRuntime, paths::EXECUTOR_STATE_FILE, supervisor::Supervisor};
+#[cfg(windows)]
+use crate::paths::{has_executor_state, PAIRED_BY_FILE};
 use std::{fs, path::Path};
 
 const EXECUTOR_ID: &str = "00000000-0000-4000-8000-000000000001";
@@ -35,7 +37,7 @@ fn scripted_supervisor(root: &Path) -> Supervisor {
     let script = root.join("nessie-executor.cjs");
     fs::write(
         &script,
-        "const fs=require('fs');const a=process.argv.slice(2);const d=a[a.indexOf('--state-dir')+1];if(a[0]==='connect'){fs.writeFileSync(d+'/connect.marker','');const go=()=>{if(fs.existsSync(d+'/connect-block.marker'))return setTimeout(go,5);process.exit(fs.existsSync(d+'/offline.marker')?1:0)};go()}else{fs.writeFileSync(d+'/serve.marker','');setInterval(()=>{if(fs.existsSync(d+'/crash.marker'))process.exit(0)},5);process.stdin.on('end',()=>process.exit(0));}",
+        "const fs=require('fs');const a=process.argv.slice(2);const d=a[a.indexOf('--state-dir')+1];if(a[0]==='unpair'){if(fs.existsSync(d+'/unpair-refuse.marker'))process.exit(1);fs.rmSync(d+'/executor-state.json');process.stdout.write('{\"status\":\"removed\",\"signedOff\":false}\\n')}else if(a[0]==='connect'){fs.writeFileSync(d+'/connect.marker','');const go=()=>{if(fs.existsSync(d+'/connect-block.marker'))return setTimeout(go,5);process.exit(fs.existsSync(d+'/offline.marker')?1:0)};go()}else{fs.writeFileSync(d+'/serve.marker','');setInterval(()=>{if(fs.existsSync(d+'/crash.marker'))process.exit(0)},5);process.stdin.on('end',()=>process.exit(0)).resume();}",
     )
     .expect("script");
     supervisor.runtime.node_executable =
@@ -228,4 +230,55 @@ fn recovery_retries_an_offline_connect_then_recovers_and_shutdown_cancels_a_pend
         !blocked_state.join("serve.marker").exists(),
         "shutdown must not launch serve"
     );
+}
+
+#[cfg(windows)]
+#[test]
+fn remove_signs_off_deletes_the_state_and_forgets_the_pairing_account() {
+    let directory = tempfile::tempdir().expect("temporary state");
+    let state = directory.path().join("executors").join(EXECUTOR_ID);
+    let mut supervisor = scripted_supervisor(directory.path());
+    // The fixture CLI lives in the root, not the state directory, so an
+    // emptied state directory is what the CLI would leave behind.
+    let sid = "S-1-5-21-1004336348-1177238915-682003330-1001";
+    fs::write(state.join(PAIRED_BY_FILE), format!("{sid}\n")).expect("pairing account");
+    assert_eq!(supervisor.remove(EXECUTOR_ID, Some(sid)), Ok(false));
+    assert!(!state.exists(), "the emptied state directory is removed");
+    assert!(supervisor.statuses().is_empty());
+    let log = fs::read_to_string(directory.path().join("logs").join("service.log")).expect("service log");
+    assert!(log.contains(&format!("executor {EXECUTOR_ID} removed from this computer by {sid}")));
+}
+
+#[cfg(windows)]
+#[test]
+fn remove_stops_a_running_daemon_before_unpairing_and_leaves_unknown_files() {
+    let directory = tempfile::tempdir().expect("temporary state");
+    let state = directory.path().join("executors").join(EXECUTOR_ID);
+    let mut supervisor = scripted_supervisor(directory.path());
+    supervisor.start(EXECUTOR_ID).expect("queue start");
+    until(|| {
+        supervisor.recover_due();
+        state.join("serve.marker").exists()
+    });
+    assert_eq!(supervisor.status(EXECUTOR_ID), Ok("running".to_owned()));
+    assert_eq!(supervisor.remove(EXECUTOR_ID, None), Ok(false));
+    assert!(supervisor.children.is_empty() && supervisor.desired.is_empty());
+    assert!(!has_executor_state(&state), "the connection is no longer paired");
+    assert!(state.join("serve.marker").exists(), "files nobody named are left for a person to inspect");
+    assert!(supervisor.statuses().is_empty());
+}
+
+#[cfg(windows)]
+#[test]
+fn a_refused_unpair_keeps_the_pairing_and_leaves_it_stopped() {
+    let directory = tempfile::tempdir().expect("temporary state");
+    let state = directory.path().join("executors").join(EXECUTOR_ID);
+    let mut supervisor = scripted_supervisor(directory.path());
+    fs::write(state.join("unpair-refuse.marker"), b"").expect("refusal fixture");
+    assert_eq!(
+        supervisor.remove(EXECUTOR_ID, None),
+        Err("The Nessie Executor service couldn’t remove this team. Try again.".to_owned()),
+    );
+    assert!(has_executor_state(&state));
+    assert_eq!(supervisor.status(EXECUTOR_ID), Ok("stopped".to_owned()));
 }

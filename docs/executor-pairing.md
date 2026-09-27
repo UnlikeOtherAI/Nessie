@@ -39,8 +39,10 @@ Error — and its page's Overview says it as a sentence.
 
 ## Complete both halves
 
-Open **Nessie Executor** on the machine and choose **Add team**.
-Choose the folder it may work with. The app displays eight digits, a
+Open **Nessie Executor** on the machine and choose **Add team**. A dialog
+asks only for the Nessie address; the team may reach the computer's default
+folders (a `Nessie` folder in the home folder and the shared folder), which
+the Folders tab changes afterwards. The dialog displays eight digits, a
 fingerprint and the time remaining.
 
 In Nessie, open **Admin › Computers › Pair a computer** (or the same action on
@@ -170,17 +172,25 @@ server record and uninstalling the program are different operations:
 | Action | Result | Use again |
 | --- | --- | --- |
 | Stop local daemon / quit owning app | Local connection stops; pairing remains | Start the same daemon/app |
+| Remove the team on the computer | The computer signs off: Nessie shows it Disconnected at once; local key, permissions and drafts are deleted | Pair again with a new key |
 | Pause in Nessie | Server stops accepting work under the paused executor | Resume after reviewing its state |
 | Disconnect in Nessie | Pairing is revoked; work stops; history remains visible | Pair again with a new key |
 | Delete in Nessie | Revokes and hides the record; audit references remain | Pair again |
 | Uninstall | Removes local software; does not itself revoke server access | Reinstall and inspect retained state |
 
-To unpair completely, **Disconnect** or **Delete** in Nessie first, then stop
-the platform's local supervisor and disable its startup entry. Only remove
-private state after revocation and after preserving any outputs you need.
-Deleting a local key first can strand a server record and prevents the signed
-replacement flow from proving ownership of the old connection. Unpairing is
-not a way to preserve running terminal sessions.
+To unpair from the computer, use **Remove** on the executor's Teams tab or
+`nessie-executor unpair --executor <id>`. Before deleting the key, the
+computer signs `POST /api/executor-pairing/sign-off` with it (domain
+`nessie.executor.pairing.sign-off.v1`). Nessie then revokes the executor with
+the same fence as a replacement — sessions stop, leases and standing policies
+end — records `executor.pairing.signed_off`, sets the status detail to "This
+computer removed the team." and publishes the change, so every list shows
+**Disconnected** rather than letting the machine age into Offline. A retry
+after a lost answer, or a sign-off from an already disconnected machine,
+answers the same way without a second revocation. If Nessie cannot be reached
+the local removal still completes and says so; **Disconnect** or **Delete** in
+Nessie then. Preserve any outputs you need first: unpairing deletes drafts not
+yet applied and does not preserve running terminal sessions.
 
 If a code is expired or claimed for the wrong destination, cancel on the
 machine and request another. If a paired machine is offline, check its local

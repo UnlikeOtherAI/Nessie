@@ -6,7 +6,7 @@ import {
 } from '@nessie/schemas'
 import {
   assertPairingProof, assertPairingTimestamp, lockPairing, pairingDigest,
-  pairingUnavailable, revokePairingExecutor,
+  pairingUnavailable, revokePairingExecutor, type ExecutorPairingLeaseNotice,
 } from './executor-code-proof.js'
 import { canonicalExecutorJson } from './executor-canonical-json.js'
 import type { PairingAudit } from './executor-code-pairing.js'
@@ -127,4 +127,39 @@ export const readExecutorPairingConnection = async (
   return claimFor(executor, pairingDigest(canonicalExecutorJson({
     executorId: executor.id, organizationId: executor.organizationId, teamId: executor.pairingTeamId,
   })), names)
+}
+
+/** What a removed connection's row says, so Nessie reads "Disconnected" with the reason. */
+export const EXECUTOR_SIGNED_OFF_DETAIL = 'This computer removed the team.'
+
+/**
+ * The computer removed this team's connection and says so with the machine
+ * key it is about to delete. The row is revoked with the same fence as a
+ * replacement — sessions stop, leases and standing policies end — so Nessie
+ * shows the computer as Disconnected instead of letting it age into Offline.
+ * An already revoked row answers the same way: the computer is gone either way.
+ */
+export const signOffExecutorPairing = async (
+  prisma: PrismaClient, input: ExecutorPairingConnectionRequest, audit: PairingAudit,
+  onLeasesEnded?: ExecutorPairingLeaseNotice, now = new Date(),
+): Promise<{ signedOff: true }> => {
+  assertPairingTimestamp(input.timestamp, now)
+  const executor = await prisma.executor.findUnique({ where: { id: input.executorId } })
+  if (!executor?.machinePublicKey) pairingUnavailable()
+  const { signature, ...payload } = input
+  assertPairingProof(executor.machinePublicKey, 'nessie.executor.pairing.sign-off.v1', payload, signature)
+  const ended = await prisma.$transaction(async (tx) => {
+    // Decided under the executor's lock, so concurrent sign-offs revoke once.
+    await tx.$executeRaw(Prisma.sql`SELECT pg_advisory_xact_lock(hashtextextended(${`executor:${executor.id}`}, 0))`)
+    const current = await tx.executor.findUniqueOrThrow({ where: { id: executor.id } })
+    if (current.status === 'revoked') return []
+    const leases = await revokePairingExecutor(tx, executor.id, EXECUTOR_SIGNED_OFF_DETAIL)
+    await audit(tx, {
+      action: 'executor.pairing.signed_off', executorId: executor.id,
+      organizationId: executor.organizationId, userId: executor.pairingOwnerUserId,
+    })
+    return leases
+  })
+  if (ended.length > 0) await onLeasesEnded?.(ended)
+  return { signedOff: true }
 }
