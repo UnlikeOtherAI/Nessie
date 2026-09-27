@@ -143,9 +143,8 @@ export const agentAccessConsequence = (list: AgentAccessList): string => {
 
 export const agentAccessWriteFailure = (input: {
   landed: number
-  reason: string
   total: number
 }): string => {
-  if (input.landed === 0) return input.reason
-  return appText('agentAccess.partialWrite', { landed: input.landed, total: input.total, reason: input.reason })
+  if (input.landed === 0) return appText('agentAccess.writeFailed')
+  return appText('agentAccess.partialWrite', { landed: input.landed, total: input.total })
 }

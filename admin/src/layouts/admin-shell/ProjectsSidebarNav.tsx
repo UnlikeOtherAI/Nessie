@@ -185,9 +185,9 @@ export const ProjectsSidebarNav = ({
   const runDelete = (project: ProjectRecord) => {
     setDeleteTarget(null)
     deleteProject.mutate(project.id, {
-      onError: (error) =>
+      onError: () =>
         pushToast({
-          body: error instanceof Error ? error.message : t('projects.deleteFailed'),
+          body: t('projects.deleteFailed'),
           title: t('projects.deleteError'),
         }),
     })

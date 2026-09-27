@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   useInstallWorkflowTemplate,
@@ -125,7 +126,7 @@ export const useWorkflowTestRun = ({
       })
       setRunId(startedRun.id)
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : t('testRunError'))
+      setError(formErrorMessage(caught, t('testRunError')))
     } finally {
       setIsStarting(false)
     }

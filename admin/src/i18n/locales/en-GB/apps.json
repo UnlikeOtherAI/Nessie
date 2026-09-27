@@ -269,9 +269,10 @@
     "observedConsequence": "Agents that are not listed here cannot see or call this app at all. Removing access takes effect immediately; a running agent finishes its current step.",
     "openConsequence": "An agent you do not allow can still call the capabilities that need no grant, and nothing else from this app. {{timing}}",
     "deniedConsequence": "An agent you do not allow cannot see or call this app at all. {{timing}}",
-    "partialWrite": "Only {{landed}} of {{total}} capabilities changed — {{reason}}",
+    "partialWrite": "Only {{landed}} of {{total}} capabilities changed. Please try again.",
     "agentsCanUse_one": "{{count}} agent can use this app",
-    "agentsCanUse_other": "{{count}} agents can use this app"
+    "agentsCanUse_other": "{{count}} agents can use this app",
+    "writeFailed": "Could not update this agent’s app access. Please try again."
   },
   "connectFlow": {
     "checkingServer": "Checking the server…",

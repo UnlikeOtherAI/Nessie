@@ -130,8 +130,8 @@ export const SpreadsheetPane = ({
   // nothing here is a form with a field to hang an error on, so a refusal that
   // is not said out loud is a refusal nobody sees. One line, last error wins.
   const [actionError, setActionError] = useState<string | null>(null)
-  const onActionError = (what: string) => (error: unknown) =>
-    setActionError(t('actionFailed', { action: what, error: error instanceof Error ? error.message : String(error) }))
+  const onActionError = (what: string) => () =>
+    setActionError(t('actionFailed', { action: what }))
 
   // Read by the fullscreen Escape handler, which must not re-subscribe on every
   // surface toggle.

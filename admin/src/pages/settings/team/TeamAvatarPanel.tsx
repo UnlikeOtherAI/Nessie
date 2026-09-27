@@ -12,6 +12,7 @@ import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { SectionLabel } from '../../../components/primitives/SectionLabel'
 import { Card } from '../../../components/shared/Card'
 import { FormError, FormSuccess } from '../../../components/shared/FormActions'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 
 const ADMIN_ROLES = new Set(['owner', 'admin'])
 
@@ -80,9 +81,7 @@ export const TeamAvatarPanel = ({ team }: TeamAvatarPanelProps = {}) => {
       await uploadAvatar.mutateAsync(file)
       setNotice(t('team.avatarUpdated'))
     } catch (uploadError) {
-      setError(
-        uploadError instanceof Error ? uploadError.message : t('team.avatarSaveFailed'),
-      )
+      setError(formErrorMessage(uploadError, t('team.avatarSaveFailed')))
     }
   }
 
@@ -93,9 +92,7 @@ export const TeamAvatarPanel = ({ team }: TeamAvatarPanelProps = {}) => {
       await removeAvatar.mutateAsync()
       setNotice(t('team.avatarRemoved'))
     } catch (removeError) {
-      setError(
-        removeError instanceof Error ? removeError.message : t('team.avatarRemoveFailed'),
-      )
+      setError(formErrorMessage(removeError, t('team.avatarRemoveFailed')))
     }
   }
 

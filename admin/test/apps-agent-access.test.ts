@@ -419,11 +419,11 @@ test('the preview stands only while the server still says what it said', () => {
 
 test('a fan-out that stops part way says how far it got', () => {
   assert.equal(
-    agentAccessWriteFailure({ landed: 0, reason: 'Request failed.', total: 42 }),
-    'Request failed.',
+    agentAccessWriteFailure({ landed: 0, total: 42 }),
+    'Could not update this agent’s app access. Please try again.',
   )
   assert.match(
-    agentAccessWriteFailure({ landed: 7, reason: 'Request failed.', total: 42 }),
+    agentAccessWriteFailure({ landed: 7, total: 42 }),
     /Only 7 of 42 capabilities changed/,
   )
 })

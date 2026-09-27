@@ -34,6 +34,7 @@ import { useComposerAttachments } from '../components/features/channels/useCompo
 import { NO_MENTION_INVITE } from '../components/features/channels/useMentionInviteGate'
 import { useSecretCapture } from '../components/features/channels/useSecretCapture'
 import { useAuthSession } from '../providers/AuthSessionProvider'
+import { formErrorMessage } from '../facades/forms/form-errors'
 
 const getRecipientName = (
   recipient: Recipient,
@@ -194,7 +195,7 @@ export const ChannelConversationComposePage = () => {
         void navigate(`/channels/${channel.id}/threads/${channel.defaultThreadId}`, { replace: true })
       } catch (err) {
         restoreText(content)
-        setError(err instanceof Error ? err.message : t('compose.startError'))
+        setError(formErrorMessage(err, t('compose.startError')))
       } finally {
         sending.current = false
       }
