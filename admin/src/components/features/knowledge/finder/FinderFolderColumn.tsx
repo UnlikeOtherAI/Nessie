@@ -8,8 +8,8 @@ import {
   type MouseEvent,
   type ReactNode,
 } from 'react'
+import { KNOWLEDGE_ICONS } from '../knowledge-icons'
 import { useTranslation } from 'react-i18next'
-import { faLayerGroup } from '@fortawesome/free-solid-svg-icons'
 import type {
   KnowledgePageRecord,
   KnowledgeSpaceRecord,
@@ -20,7 +20,8 @@ import { DropZoneOverlay } from '../../../shared/DropZoneOverlay'
 import { QueryState } from '../../../shared/QueryState'
 import { EmptyState } from '../../../shared/EmptyState'
 import { RowList } from '../../../shared/RowList'
-import { familyForFilename, familyTone, iconForFamily } from '../../../shared/file-icons'
+import { familyForFilename } from '../../../shared/file-icons'
+import { knowledgeIconForFamily } from '../knowledge-icons'
 import {
   useFolderDocumentReviews,
   type DocumentReviewRecord,
@@ -204,8 +205,8 @@ export const FinderFolderColumn = ({
                 draggable={Boolean(dragStartFor)}
                 dragging={draggingIds?.includes(page.id)}
                 dropTarget={dropTargetId === page.id}
-                icon={iconForFamily(family)}
-                iconTone={familyTone[family]}
+                icon={knowledgeIconForFamily(family)}
+                iconTone="--tx3"
                 id={page.id}
                 indexing={page.indexing}
                 key={page.id}
@@ -235,8 +236,8 @@ export const FinderFolderColumn = ({
             <FinderRow
               columnActive={columnActive}
               disabled
-              icon={iconForFamily(familyForFilename(entry.title))}
-              iconTone={familyTone[familyForFilename(entry.title)]}
+              icon={knowledgeIconForFamily(familyForFilename(entry.title))}
+              iconTone="--tx3"
               id={entry.id}
               key={entry.id}
               tabIndex={-1}
@@ -386,8 +387,8 @@ export const FinderFolderHost = ({
                     spaceId: space.id,
                   })}
                   dropTarget={drag.dropTargetKey === space.id}
-                  icon={faLayerGroup}
-                  iconTone="--accent"
+                  icon={KNOWLEDGE_ICONS.layers}
+                  iconTone="--tx3"
                   id={space.id}
                   kind="space"
                   onOpen={() => onOpenSiblingSpace(space.id)}

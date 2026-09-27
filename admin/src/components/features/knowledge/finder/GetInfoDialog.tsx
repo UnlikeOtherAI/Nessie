@@ -1,18 +1,17 @@
 import type { ReactNode } from 'react'
+import { KnowledgeGlyph } from '../knowledge-icons'
 import { useTranslation } from 'react-i18next'
 import i18n from '../../../../i18n/i18n'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import type { KnowledgeIndexingState, KnowledgeItemInfo } from '@nessie/schemas'
 import { ActorName, useActorNames } from '../../../shared/ActorName'
 import { Dialog } from '../../../shared/Dialog'
 import { QueryState } from '../../../shared/QueryState'
 import {
   familyForFilename,
-  familyTone,
-  iconForFamily,
   type FileFamily,
 } from '../../../shared/file-icons'
 import { formatBytes } from '../../../../lib/upload-xhr'
+import { knowledgeIconForFamily } from '../knowledge-icons'
 import { usePageInfo, useSpaceInfo } from '../../../../facades/knowledge/finder-hooks'
 import {
   personalReadout,
@@ -189,11 +188,11 @@ const InfoBody = ({
     <div className="grid gap-4">
       {/* The name is the dialog's own h2; a second copy beside the icon would
           be the same word twice in one glance. */}
-      <FontAwesomeIcon
+      <KnowledgeGlyph
         aria-hidden="true"
         className="h-10 w-10"
-        icon={iconForFamily(family)}
-        style={{ color: `var(${familyTone[family]})` }}
+        icon={knowledgeIconForFamily(family)}
+        style={{ color: 'var(--tx3)' }}
       />
 
       <dl

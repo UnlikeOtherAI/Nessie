@@ -1,7 +1,6 @@
 import { useState } from 'react'
+import { KNOWLEDGE_ICONS, KnowledgeGlyph } from '../knowledge-icons'
 import { useTranslation } from 'react-i18next'
-import { faPlus, faXmark } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
   columnIndexToLabel,
   formatA1Range,
@@ -136,7 +135,7 @@ export const SpreadsheetSortDialog = ({
                   onClick={() => setKeys((current) => current.filter((_, at) => at !== index))}
                   type="button"
                 >
-                  <FontAwesomeIcon icon={faXmark} />
+                  <KnowledgeGlyph icon={KNOWLEDGE_ICONS.x} />
                 </button>
               ) : null}
             </div>
@@ -156,7 +155,7 @@ export const SpreadsheetSortDialog = ({
             }
             type="button"
           >
-            <FontAwesomeIcon icon={faPlus} />
+            <KnowledgeGlyph icon={KNOWLEDGE_ICONS.plus} />
             {t('addSortColumn')}
           </button>
         </div>
