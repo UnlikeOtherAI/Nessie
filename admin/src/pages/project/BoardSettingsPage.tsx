@@ -88,7 +88,7 @@ const BoardGeneralSettings = ({
         ...(board.isDefault && replacement ? { newDefaultBoardId: replacement.id } : {}),
       },
       {
-        onError: (cause) => onSaveError(formErrorMessage(cause, 'Could not delete board')),
+        onError: (cause) => onSaveError(formErrorMessage(cause, t('boardSettings.deleteError'))),
         // The deleted board's settings are gone: replace the entry with the
         // board list rather than leaving a Back that lands on nothing.
         onSuccess: () => void navigate(projectSettingsPath(projectId, 'boards'), { replace: true }),
@@ -221,7 +221,7 @@ export const BoardSettingsPage = () => {
   // resolver's label names Settings when that is where it goes, and says only
   // "Back" for anywhere else. A cold link falls back to the board list.
   const routeBack = navigation?.resolveBackAction()
-  const backLabel = routeBack?.kind === 'route' ? routeBack.label : 'Back to Settings'
+  const backLabel = routeBack?.kind === 'route' ? routeBack.label : t('boardSettings.backToBoards')
 
   return (
     <section className="flex h-full min-h-0 flex-col">
@@ -240,7 +240,7 @@ export const BoardSettingsPage = () => {
         subtitle={project?.name}
         tabs={board ? (
           <TabBar
-            ariaLabel="Board settings"
+            ariaLabel={t('boardSettings.title')}
             idPrefix="board-settings"
             items={[
               { label: t('boardSettings.general'), value: 'general' },
