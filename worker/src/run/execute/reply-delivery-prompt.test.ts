@@ -38,7 +38,6 @@ const makeContext = (name: string, id: string = '00000000-0000-0000-0000-0000000
 
 test('delivery location is platform context and never requires a sending tool', () => {
   const channel = makeContext('Morning Joke')
-  channel.replyRootMessageId = null
   const reply = { ...channel, replyRootMessageId: 'reply-root' }
   const mainMessages = buildModelPrompt([], channel, 'Post here.', null)
   const replyMessages = buildModelPrompt([], reply, 'Reply here.', null)

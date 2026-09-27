@@ -14,6 +14,7 @@ import {
   type RunExecuteJobPayload,
 } from '@nessie/schemas'
 import { KB_DOCUMENT_COMPOSE_TOOL_ID } from '@nessie/runtime'
+import type { DelegateToolResultCapture } from '../delegate.js'
 import { runInferenceGraph, type PrepareProviderMessages } from '../inference.js'
 import {
   startCancellationPoll,
@@ -64,7 +65,7 @@ export type RunInference = {
   runUtility: (
     messages: ProviderMessage[],
     tools: ToolSchemaDescriptor[],
-    options?: { responseFormat: JsonObjectResponseFormat },
+    options?: { responseFormat?: JsonObjectResponseFormat; toolResults?: DelegateToolResultCapture[] },
   ) => Promise<InferenceResult>
   /**
    * Jev, for the utility judgements it can answer first. Null when the
