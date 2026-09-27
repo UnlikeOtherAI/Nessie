@@ -549,6 +549,12 @@ inline catalogue: they do not have the same authorised lookup tools.
 
 The callable tool catalogue distinguishes what an ordinary agent can receive
 from operations this run can perform with the requesting person's authority.
+It names every tool the organisation has and never drops one: a builtin
+switched off in the tool registry is `turned_off`, a connected app's tool
+awaiting review or switched off is `app_tool_inactive`, and a paired
+computer's operation is `machine_operation` under Computers — granted with that
+computer's access, never offered as a policy key (`loadAgentToolCatalog`), so
+the Designer never tells a person a tool does not exist when it is only off.
 Restricted tool labels never override the resolved callable toolset. Integration
 schemas stay deferred even when Designer's blueprint grants them explicitly.
 
