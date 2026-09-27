@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Bot, Folder, History, House, Layers3, Share2, type LucideIcon } from 'lucide-react'
 import type { KnowledgeRoot } from '@nessie/schemas'
 import type { KnowledgeRootSpace } from '@nessie/schemas'
