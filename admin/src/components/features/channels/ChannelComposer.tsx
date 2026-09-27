@@ -253,10 +253,10 @@ export const ChannelComposer = ({
             ) : null}
             {onOpenExecutorRun ? (
               <button
-                aria-label="Run on a computer"
+                aria-label={t('overhaul.runOnComputer')}
                 className={`${toolbarButtonClass} admin-compose-executor`}
                 onClick={onOpenExecutorRun}
-                title="Run on a computer"
+                title={t('overhaul.runOnComputer')}
                 type="button"
               >
                 <svg

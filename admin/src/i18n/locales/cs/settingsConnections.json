@@ -306,7 +306,14 @@
     "blocked": "Nikdo nemůže dokončit nové spárování. Již vydané přístupové údaje zůstávají aktivní, dokud nejsou odvolány nebo nevyprší — pokud to nechcete, níže je odvolejte.",
     "title": "Spárovaní agenti",
     "empty": "Nic spárováno. Žádný člen této organizace nespároval externího agenta.",
-    "revokeFailed": "Toto pověření nebylo možné zrušit. Je to stále živé."
+    "revokeFailed": "Toto pověření nebylo možné zrušit. Je to stále živé.",
+    "programsTable": "Tabulka programů",
+    "program": "Program",
+    "status": "Stav",
+    "pairAgent": "Spárovat agenta",
+    "programsSignedInAsYou": "Programy přihlášené jako vy",
+    "pairDescription": "Claude Code, Codex a další programy pracují v Nessie vaším jménem. Program má přesně stejný přístup jako vy, nikdy větší, a nemůže sám publikovat dokument — k tomu je potřeba vaše schválení. Veškerý přístup, který zde udělíte, můžete zase odebrat.",
+    "nothingPairedDescription": "Zatím není spárováno nic. Žádný program nemá přihlašovací údaj k vašemu účtu."
   },
   "models": {
     "catalogueFailed": "Katalog modelů nelze přečíst.",

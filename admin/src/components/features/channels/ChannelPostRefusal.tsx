@@ -36,10 +36,10 @@ export const ChannelPostRefusal = ({
         role="status"
       >
         {postRefusal === 'read-only'
-          ? 'This channel is read-only. Only administrators can post.'
+          ? t('overhaul.readOnlyAdmins')
           : postRefusal === 'join-to-post'
-          ? 'Join this channel to send messages.'
-          : 'You are not a member of this channel, so you cannot send messages in it.'}
+          ? t('overhaul.joinToSend')
+          : t('overhaul.notMemberToSend')}
       </div>
     )
   }

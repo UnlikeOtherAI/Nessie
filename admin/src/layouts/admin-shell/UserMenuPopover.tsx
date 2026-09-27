@@ -52,7 +52,7 @@ export const UserMenuPopover = ({
     <Popover
       anchorRef={anchorRef}
       className="admin-account-menu"
-      label="Account menu"
+      label={t('accountMenu')}
       onClose={onClose}
       open={open}
       placement={placement === 'topbar' ? 'bottom-end' : 'right'}
@@ -89,22 +89,40 @@ export const UserMenuPopover = ({
 
       <div className="admin-account-menu-divider" />
 
+      <label className="flex items-center justify-between gap-3 px-2.5 py-2 text-sm text-[color:var(--tx)]">
+        <span>{t('language')}</span>
+        <select
+          aria-label={t('language')}
+          className="max-w-[150px] rounded-md border border-[color:var(--sep)] bg-[color:var(--panel)] px-2 py-1 text-xs text-[color:var(--tx)]"
+          onChange={(event) => setLanguage(event.target.value as typeof language)}
+          value={language}
+        >
+          {LANGUAGES.map((option) => (
+            <option key={option.code} value={option.code}>
+              {option.emoji} {option.nativeName}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      <div className="admin-account-menu-divider" />
+
       <button className="admin-account-menu-row" onClick={() => { onClose(); onNews() }} type="button">
         <Newspaper aria-hidden="true" strokeWidth={2} />
-        <span>News</span>
+        <span>{t('overhaul.news')}</span>
         {newsUnreadCount > 0 ? (
-          <span aria-label={`${newsUnreadCount} unread news articles`}
+          <span aria-label={t('overhaul.unreadNewsArticles', { count: newsUnreadCount })}
             className="news-unread-count ml-auto">{newsUnreadCount > 99 ? '99+' : newsUnreadCount}</span>
         ) : null}
       </button>
 
       <Link className="admin-account-menu-row" onClick={onClose} to="/settings">
         <Settings aria-hidden="true" strokeWidth={2} />
-        <span>Your settings</span>
+        <span>{t('overhaul.yourSettings')}</span>
       </Link>
       <Link className="admin-account-menu-row" onClick={onClose} to="/feedback">
         <CircleHelp aria-hidden="true" strokeWidth={2} />
-        <span>Send feedback</span>
+        <span>{t('overhaul.sendFeedback')}</span>
       </Link>
 
       <div className="admin-account-menu-divider" />
@@ -118,7 +136,7 @@ export const UserMenuPopover = ({
         type="button"
       >
         <LogOut aria-hidden="true" strokeWidth={2} />
-        <span>Sign out</span>
+        <span>{t('overhaul.signOut')}</span>
       </button>
     </Popover>
   )

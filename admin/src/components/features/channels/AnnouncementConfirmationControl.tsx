@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useApiClient } from '../../../providers/ApiClientProvider'
@@ -12,6 +13,7 @@ type ConfirmationStatus = { canRemind: boolean; acknowledged: Person[];
 export const AnnouncementConfirmationControl = ({
   messageId, isAuthor, canViewStatus,
 }: { messageId: string; isAuthor: boolean; canViewStatus: boolean }) => {
+  const { t } = useTranslation('channels')
   const api = useApiClient()
   const queryClient = useQueryClient()
   const [open, setOpen] = useState(false)
@@ -81,42 +83,42 @@ export const AnnouncementConfirmationControl = ({
     {canViewStatus ? <div>
       <button aria-expanded={open} className="admin-button admin-button-secondary"
         onClick={() => setOpen((value) => !value)} type="button">
-        {open ? 'Hide confirmations' : 'View confirmations'}
+        {open ? t('overhaul.hideConfirmations') : t('overhaul.viewConfirmations')}
       </button>
       {open ? (
-        <div className="admin-card mt-2 grid gap-3 p-3" role="region" aria-label="Confirmation status">
-          {status.isLoading ? <p>Loading confirmation status…</p> : null}
-          {status.isError ? <p role="alert">Confirmation status is unavailable.</p> : null}
+        <div className="admin-card mt-2 grid gap-3 p-3" role="region" aria-label={t('overhaul.confirmationStatus')}>
+          {status.isLoading ? <p>{t('overhaul.loadingConfirmationStatus')}</p> : null}
+          {status.isError ? <p role="alert">{t('overhaul.confirmationUnavailable')}</p> : null}
           {status.data ? (
             <>
               {([
-                ['Acknowledged', status.data.acknowledged],
-                ['Seen, awaiting confirmation', status.data.seen],
-                ['Not seen', status.data.unseen],
+                [t('overhaul.acknowledged'), status.data.acknowledged],
+                [t('overhaul.otherState'), status.data.seen],
+                [t('overhaul.notSeen'), status.data.unseen],
               ] as const).map(([label, people]) => (
                 <section key={label}>
                   <h4 className="font-semibold">{label} ({people.length})</h4>
                   {people.length ? <ul className="list-disc pl-5">
                     {people.map((person) => <li key={person.id}>
-                      {person.displayName}{person.reminderSent ? ' · reminded' : ''}
-                      {person.reminderError ? ` · ${person.reminderError}` : ''}
+                      {person.displayName}{person.reminderSent ? t('overhaul.reminded') : ''}
+                      {person.reminderError ? ` · ${t('overhaul.reminderSendFailed')}` : ''}
                     </li>)}
-                  </ul> : <p className="text-[color:var(--tx3)]">Nobody</p>}
+                  </ul> : <p className="text-[color:var(--tx3)]">{t('overhaul.nobody')}</p>}
                 </section>
               ))}
               <p className="text-[color:var(--tx3)]">
-                Reminders: {remindedCount} sent, {failedCount} failed,
-                {' '}{outstanding.length - remindedCount - failedCount} pending or not requested.
+                {t('overhaul.reminders')} {remindedCount} {t('overhaul.reminderSent')} {failedCount} {t('overhaul.reminderFailed')}
+                {' '}{outstanding.length - remindedCount - failedCount} {t('overhaul.reminderPending')}
               </p>
               {status.data.canRemind && canRequestReminder ? (
                 <button className="admin-button admin-button-primary justify-self-start"
                   disabled={remind.isPending} onClick={() => remind.mutate()} type="button">
-                  {remind.isPending ? 'Queueing reminders…' : 'Remind unconfirmed'}
+                  {remind.isPending ? t('overhaul.queueingReminders') : t('overhaul.remindUnconfirmed')}
                 </button>
               ) : null}
               {remind.isSuccess ? <p role="status">{remind.data.queued > 0
-                ? 'Reminders queued for eligible people.' : 'No new reminders were needed.'}</p> : null}
-              {remind.isError ? <p role="alert">Reminders could not be queued. Try again.</p> : null}
+                ? t('overhaul.remindersQueued') : t('overhaul.noRemindersNeeded')}</p> : null}
+              {remind.isError ? <p role="alert">{t('overhaul.remindersFailed')}</p> : null}
             </>
           ) : null}
         </div>
@@ -126,12 +128,12 @@ export const AnnouncementConfirmationControl = ({
     <button className="admin-button admin-button-primary" type="button"
       disabled={own.data.acknowledged || acknowledge.isPending}
       onClick={() => acknowledge.mutate()}>
-      {own.data.acknowledged ? 'Acknowledged' : 'Acknowledge'}
+      {own.data.acknowledged ? t('overhaul.acknowledged') : t('overhaul.acknowledge')}
     </button>
-    <span className="text-[color:var(--tx3)]">Opening this post reports that you have seen it.</span>
+    <span className="text-[color:var(--tx3)]">{t('overhaul.acknowledgeHint')}</span>
     {seen.isError && !own.data.seen
-      ? <span role="alert">Could not report this post as seen. Reopen it to retry.</span> : null}
-    {acknowledge.isError ? <span role="alert">Could not acknowledge. Try again.</span> : null}
+      ? <span role="alert">{t('overhaul.acknowledgeReportFailed')}</span> : null}
+    {acknowledge.isError ? <span role="alert">{t('overhaul.acknowledgeFailed')}</span> : null}
     </div> : null}
   </div>
 }

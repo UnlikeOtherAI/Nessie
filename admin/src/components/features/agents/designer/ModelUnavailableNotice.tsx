@@ -30,7 +30,7 @@ export const ModelUnavailableNotice = ({ model }: { model: string }) => {
         <>
           {' '}
           <Link className="underline" to="/admin/models">
-            AI models →
+            {t('overhaul.aiModels')}
           </Link>
         </>
       ) : null}

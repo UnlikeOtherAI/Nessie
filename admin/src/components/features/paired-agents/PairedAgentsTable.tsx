@@ -46,7 +46,7 @@ const TableFrame = ({ children, label }: { children: React.ReactNode; label: str
   <ExpandableTable
     className="overflow-hidden rounded-xl border border-[color:var(--sep)]"
     expandable={false}
-    label="Programs table"
+    label={label}
   >
     <table className="admin-table w-full border-collapse">{children}</table>
   </ExpandableTable>
@@ -67,13 +67,14 @@ export const PairedAgentsTable = ({
   showOwner,
 }: PairedAgentsTableProps) => {
   const { i18n, t } = useTranslation('settings')
+  const { t: pairedT } = useTranslation('settingsConnections')
   const columnCount = showOwner ? 6 : 5
 
   const header = (
     <thead>
       <tr className="border-b border-[color:var(--sep)]">
-        <th className={`${headerClass} pl-4`} scope="col">Program</th>
-        <th className={headerClass} scope="col">Status</th>
+        <th className={`${headerClass} pl-4`} scope="col">{pairedT('pairedAgents.program')}</th>
+        <th className={headerClass} scope="col">{pairedT('pairedAgents.status')}</th>
         {showOwner ? (
           <th className={`${headerClass} hidden md:table-cell`} scope="col">{t('pairedAgents.worksAsLabel')}</th>
         ) : null}

@@ -34,6 +34,7 @@ export type DesignerToolOption = {
   key: string
   label: string
   description: string
+  projectDelegatedOnly?: boolean
   kind: 'builtin' | 'mcp'
   /** Effective state when the agent's policy does not mention the key. */
   defaultEnabled: boolean
@@ -55,6 +56,7 @@ export type DesignerToolGroup = {
   /** One line on what belongs here, so a closed section still explains itself. */
   description?: string
   name: string
+  translationKey?: string
   tools: DesignerToolOption[]
 }
 
@@ -75,18 +77,21 @@ export type DesignerToolGroup = {
 const CONNECTOR_GROUP = 'Connectors (MCP)'
 const UNCATEGORISED_GROUP = 'Other'
 
-const GROUP_ORDER: ReadonlyArray<{ description?: string; name: string }> = [
+const GROUP_ORDER: ReadonlyArray<{ description?: string; name: string; translationKey: string }> = [
   ...TOOL_CATEGORIES.map((category) => ({
     description: category.description,
     name: category.label,
+    translationKey: category.id,
   })),
   {
     description: 'Tools projected from the apps this organisation has installed.',
     name: CONNECTOR_GROUP,
+    translationKey: 'connectors',
   },
   {
     description: 'Registered for this organisation without a declared category.',
     name: UNCATEGORISED_GROUP,
+    translationKey: 'other',
   },
 ]
 
@@ -136,9 +141,8 @@ export const useDesignerToolCatalog = (
       .map((tool) => ({
         key: tool.id,
         label: tool.label,
-        description: tool.projectDelegatedOnly
-          ? `${tool.description} Available only for a person-started run in a project channel where this agent is bound.`
-          : tool.description,
+        description: tool.description,
+        projectDelegatedOnly: tool.projectDelegatedOnly,
         kind: 'builtin' as const,
         // Explicit-grant builtins are off by default and grant via an explicit
         // allow, exactly like connectors.
@@ -188,6 +192,7 @@ export const useDesignerToolCatalog = (
       return [{
         description: group.description,
         name: group.name,
+        translationKey: group.translationKey,
         tools: [...tools].sort((a, b) => a.label.localeCompare(b.label)),
       }]
     })

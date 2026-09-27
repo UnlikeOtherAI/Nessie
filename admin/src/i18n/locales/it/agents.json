@@ -111,7 +111,11 @@
     "noAccess": "Puoi vedere questo agente, ma non hai accesso ai suoi documenti."
   },
   "messages": {
-    "roles": { "user": "Utente", "assistant": "Assistente", "system": "Sistema" },
+    "roles": {
+      "user": "Utente",
+      "assistant": "Assistente",
+      "system": "Sistema"
+    },
     "empty": "Nessun messaggio recente per questo agente.",
     "pageUnavailable": "Questa pagina di messaggi non è più disponibile. Riparti dai più recenti o riprova.",
     "loading": "Caricamento messaggi…",
@@ -177,7 +181,8 @@
     "loading": "Caricamento delle esecuzioni non riuscite…",
     "loadFailed": "Impossibile caricare le esecuzioni non riuscite.",
     "empty": "Di recente non è fallita alcuna esecuzione automatica senza supervisione.",
-    "run": "Esecuzione {{runId}}"
+    "run": "Esecuzione {{runId}}",
+    "messageUnavailable": "Questa esecuzione non è riuscita. Aprila per i dettagli."
   },
   "triggers": {
     "groups": {
@@ -650,5 +655,91 @@
   "identity": {
     "activeTool": "Strumento attivo: {{tool}}",
     "lastActivity": "Ultima attività {{date}}"
+  },
+  "overhaul": {
+    "managedByTeam": "Gestito dal team",
+    "toolRegistryLead": "Gestiscili nel",
+    "toolRegistry": "Registro degli strumenti",
+    "executorGrant": "Le operazioni dell’esecutore richiedono un’autorizzazione executor-agent-operation specifica e separata.",
+    "executorAccess": "Gestisci esecutori e accessi",
+    "localIntro": "Per eseguire questo agente in locale, collega Ollama sul tuo computer in",
+    "connectedAccounts": "Account collegati",
+    "localNoCloud": ". I modelli locali non passano mai a un provider cloud.",
+    "aiModels": "Modelli IA →",
+    "projectDelegatedOnly": "Disponibile solo in un’esecuzione avviata da una persona in un canale di progetto a cui è associato questo agente.",
+    "toolCategories": {
+      "conversation": {
+        "label": "Conversazione",
+        "description": "Leggere, scrivere e reagire ai messaggi."
+      },
+      "channels": {
+        "label": "Canali",
+        "description": "Trovare, raggiungere e gestire i canali."
+      },
+      "knowledge": {
+        "label": "Base di conoscenza",
+        "description": "Leggere e modificare la base, i documenti e i commenti."
+      },
+      "files": {
+        "label": "File e allegati",
+        "description": "Leggere e modificare file e allegati dei messaggi."
+      },
+      "spreadsheets": {
+        "label": "Fogli di calcolo",
+        "description": "Modificare celle, formule, fogli, ordinamenti e filtri."
+      },
+      "web": {
+        "label": "Web e ricerca",
+        "description": "Cercare sul Web pubblico e svolgere ricerche approfondite."
+      },
+      "browser": {
+        "label": "Browser",
+        "description": "Usare un browser reale su una pagina."
+      },
+      "email-calendar": {
+        "label": "E-mail e calendario",
+        "description": "Leggere e modificare posta, calendario e contatti della persona."
+      },
+      "agent-mailbox": {
+        "label": "Casella dell’agente",
+        "description": "Inviare e leggere la posta all’indirizzo dell’agente."
+      },
+      "calls": {
+        "label": "Chiamate",
+        "description": "Creare link per riunioni e chiamare un canale."
+      },
+      "scheduling": {
+        "label": "Programmazioni e trigger",
+        "description": "Avviare il lavoro più tardi o a intervalli regolari."
+      },
+      "todos": {
+        "label": "Liste di attività",
+        "description": "Mantenere e completare una lista di attività."
+      },
+      "projects": {
+        "label": "Progetti e ticket",
+        "description": "Creare progetti e gestire i ticket nelle relative bacheche."
+      },
+      "agents": {
+        "label": "Agenti e delega",
+        "description": "Creare agenti, associarli ai canali e delegare il lavoro."
+      },
+      "apps": {
+        "label": "App e connettori",
+        "description": "Installare e autorizzare app e connettori di terze parti."
+      },
+      "machines": {
+        "label": "Abbinamento e macchine",
+        "description": "Abbinare e controllare le macchine che eseguono il lavoro in locale."
+      },
+      "connectors": {
+        "label": "Connettori (MCP)",
+        "description": "Strumenti forniti dalle app installate per questa organizzazione."
+      },
+      "other": {
+        "label": "Altro",
+        "description": "Registrato per questa organizzazione senza una categoria dichiarata."
+      }
+    }
   }
 }

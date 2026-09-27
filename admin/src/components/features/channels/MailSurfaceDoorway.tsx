@@ -306,7 +306,7 @@ export const MailSurfaceDoorwayChip = ({ messageId, metadata }: {
       <span className="text-xs text-[color:var(--tx2)]">{title}</span>
       {!isGmailDraftDoorway ? <button className="admin-button admin-button-secondary admin-button-compact" onClick={() => void checkAndOpen()} type="button">{doorway.mode === 'compose' ? t('child.mailDoorway.edit') : t('child.mailDoorway.openMail')}</button> : null}
       {accessError ? <span aria-live="polite" className="text-xs text-[color:var(--danger)]">{accessError}</span> : null}
-      {accessError && matchingAccount ? <button className="text-xs font-semibold text-[color:var(--accent)]" onClick={() => openMailSettings(matchingAccount)} type="button">Open mailbox settings</button> : null}
+      {accessError && matchingAccount ? <button className="text-xs font-semibold text-[color:var(--accent)]" onClick={() => openMailSettings(matchingAccount)} type="button">{t('overhaul.openMailboxSettings')}</button> : null}
       {isGmailDraftDoorway && doorway.draftId && authorizedDoorwayAccount ? (
         <GmailDraftChatPreview
           canSend={authorizedDoorwayAccount.canSend}

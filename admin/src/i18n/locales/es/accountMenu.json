@@ -43,5 +43,12 @@
       "error": "Error"
     }
   },
-  "languageSaveFailed": "UnlikeOtherAI no pudo guardar tu preferencia de idioma."
+  "languageSaveFailed": "UnlikeOtherAI no pudo guardar tu preferencia de idioma.",
+  "overhaul": {
+    "news": "Novedades",
+    "yourSettings": "Tus ajustes",
+    "sendFeedback": "Enviar comentarios",
+    "signOut": "Cerrar sesión",
+    "unreadNewsArticles": "{{count}} novedades sin leer"
+  }
 }

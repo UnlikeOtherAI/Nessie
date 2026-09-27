@@ -245,7 +245,7 @@ export const ThreadReplyPanel = ({
   return (
     <>
       <SidePanelShell
-        ariaLabel={root?.requiresConfirmation ? 'Announcement' : 'Thread'}
+        ariaLabel={root?.requiresConfirmation ? t('overhaul.announcement') : t('overhaul.thread')}
         containerProps={replyDrop.dropHandlers}
         isClosing={isClosing}
         onClose={closeThread}
@@ -280,7 +280,7 @@ export const ThreadReplyPanel = ({
           )}
           <div className="min-w-0">
             <h2 className="text-sm font-semibold text-[var(--tx)]">
-              {root?.requiresConfirmation ? 'Announcement' : 'Thread'}
+              {root?.requiresConfirmation ? t('overhaul.announcement') : t('overhaul.thread')}
             </h2>
             <div className="truncate text-xs text-[color:var(--tx3)]">
               {channelLabel(activeChannel)}
@@ -363,13 +363,13 @@ export const ThreadReplyPanel = ({
               </div>
             ) : root.requiresConfirmation ? (
               <div className="flex-shrink-0 px-5 pb-[14px] text-xs text-[color:var(--tx3)]">
-                Confirm this announcement above. Replies are turned off.
+                {t('overhaul.confirmAnnouncement')}
               </div>
             ) : activeChannel.viewerCanPost === false ? (
               <div className="flex-shrink-0 px-5 pb-[14px] text-xs text-[color:var(--tx3)]">
                 {activeChannel.adminOnlyPosting
-                  ? 'Only administrators can reply in this read-only channel.'
-                  : 'Join this channel to reply.'}
+                  ? t('overhaul.adminsReplyOnly')
+                  : t('overhaul.joinToReply')}
               </div>
             ) : (
               <>

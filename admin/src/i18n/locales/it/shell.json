@@ -18,7 +18,7 @@
     "title": "Navigazione",
     "open": "Apri navigazione",
     "skipToContent": "Vai al contenuto",
-    "knowledgeRail": "Sapere",
+    "knowledgeRail": "Docs",
     "parents": {
       "back": "Indietro",
       "backChannels": "Torna ai canali",
@@ -43,7 +43,14 @@
       "backAgent": "Torna all’agente",
       "taskSets": "Set di attività",
       "sessions": "Sessioni",
-      "backMail": "Torna alla posta"
+      "backMail": "Torna alla posta",
+      "backAutomations": "Torna alle automazioni",
+      "backComputers": "Torna ai computer",
+      "backSecurity": "Torna alla sicurezza",
+      "backStatus": "Torna allo stato",
+      "backTeams": "Torna ai team",
+      "backToolRegistry": "Torna al registro strumenti",
+      "backYourSettings": "Torna alle impostazioni"
     }
   },
   "focus": {
@@ -254,5 +261,9 @@
     "title": "Pagina non trovata",
     "description": "La pagina cercata non esiste o è stata spostata.",
     "backToChannels": "Torna ai canali"
+  },
+  "overhaul": {
+    "projectSettings": "Impostazioni del progetto",
+    "yourSettings": "Le tue impostazioni"
   }
 }
