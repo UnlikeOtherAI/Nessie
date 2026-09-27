@@ -11,6 +11,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 
 import { LocalInferenceHostStatus } from '../src/components/features/local-inference/LocalInferenceHostStatus.js'
+import i18n, { initializeLocalization } from '../src/i18n/i18n.js'
 import type { LocalInferenceHost } from '../src/facades/local-inference/hooks.js'
 import { localInferenceKeys } from '../src/facades/local-inference/keys.js'
 import { openOverlayIn } from './support/overlay-host.js'
@@ -22,6 +23,7 @@ import { openOverlayIn } from './support/overlay-host.js'
  */
 
 ;(globalThis as typeof globalThis & { React: typeof React }).React = React
+await initializeLocalization()
 
 const unavailable = async (): Promise<never> => { throw new Error('unexpected API call') }
 const apiClient = {
@@ -92,8 +94,20 @@ test('an executor detail gets its own host status and real repairs', () => {
 test('Connections keeps the doorway into the same scoped executor surface', () => {
   const html = render()
 
-  assert.match(html, /Open computer/)
+  assert.match(html, /Open executor/)
   assert.match(html, /href="\/admin\/computers\/executor-a"/)
+})
+
+test('host status and controls follow the selected language', async () => {
+  await i18n.changeLanguage('de')
+  try {
+    const html = render('executor-a')
+    assert.match(html, /bereit für ein ausgewähltes lokales Modell/)
+    assert.match(html, /Lokale Modelle pausieren/)
+    assert.doesNotMatch(html, /Online — ready for a selected local model/)
+  } finally {
+    await i18n.changeLanguage('en-GB')
+  }
 })
 
 // The status surface has two doorways, but one destructive action. Exercise it
@@ -195,7 +209,7 @@ test('revocation remains a shared repair but only reaches the server after expli
     assert.match(view.dialogText(), /Agents will stop using this computer’s local models/)
     assert.match(
       view.dialogText(),
-      /computer pairing and other computer permissions stay connected/,
+      /executor pairing and other machine permissions stay connected/,
     )
     assert.equal(view.calls.length, 0, 'opening the destructive confirmation must not revoke')
 
@@ -220,7 +234,13 @@ test('the native discovery control says it will look for Ollama, not prepare a v
     new URL('../src/pages/settings/connections/LocalOllamaSection.tsx', import.meta.url),
     'utf8',
   )
-  assert.match(source, /Find Ollama on this computer/)
-  assert.match(source, /Looking for Ollama…/)
+  assert.match(source, /t\('localOllama\.find'\)/)
+  assert.match(source, /t\('localOllama\.finding'\)/)
+  const copy = JSON.parse(readFileSync(
+    new URL('../src/i18n/locales/en-GB/settingsConnections.json', import.meta.url),
+    'utf8',
+  )) as { localOllama: { find: string; finding: string } }
+  assert.equal(copy.localOllama.find, 'Find Ollama on this computer')
+  assert.equal(copy.localOllama.finding, 'Looking for Ollama…')
   assert.doesNotMatch(source, /Prepare this computer|Preparing this computer…/)
 })

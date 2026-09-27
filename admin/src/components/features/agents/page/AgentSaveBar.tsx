@@ -1,4 +1,5 @@
 import type { AgentConfigForm } from './useAgentConfigForm'
+import { useTranslation } from 'react-i18next'
 
 type AgentSaveBarProps = {
   form: AgentConfigForm
@@ -12,8 +13,9 @@ type AgentSaveBarProps = {
  * explains nothing, and a failed save used to vanish without a word.
  */
 export const AgentSaveBar = ({ form, onSave }: AgentSaveBarProps) => {
+  const { t } = useTranslation('agentPage')
   const note = form.saveError
-    ?? (form.isDirty ? form.blocker ?? 'Unsaved changes on Instructions or Settings.' : 'All changes saved.')
+    ?? (form.isDirty ? form.blocker ?? t('save.unsavedChanges') : t('save.allSaved'))
   return (
     <div
       className={[
@@ -36,7 +38,7 @@ export const AgentSaveBar = ({ form, onSave }: AgentSaveBarProps) => {
         onClick={onSave}
         type="button"
       >
-        {form.isSaving ? 'Saving…' : 'Save changes'}
+        {form.isSaving ? t('save.saving') : t('save.saveChanges')}
       </button>
     </div>
   )

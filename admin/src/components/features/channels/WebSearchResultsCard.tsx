@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 import {
   readWebSearchCard,
@@ -112,6 +113,7 @@ export const WebSearchResultsCard = ({
 }: {
   metadata: Record<string, unknown> | undefined
 }) => {
+  const { t } = useTranslation('channels')
   const posted = readWebSearchCard(metadata)
   // The query can move off the posted one when a related search is followed,
   // so both halves of "which search am I looking at" are held together.
@@ -151,11 +153,11 @@ export const WebSearchResultsCard = ({
               ))}
             </ul>
           ) : (
-            <p className="text-xs text-[color:var(--tx2)]">No results on this page.</p>
+            <p className="text-xs text-[color:var(--tx2)]">{t('child.webSearch.searchNoResults')}</p>
           )}
           {card.related?.length ? (
             <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-[color:var(--sep)] pt-2.5">
-              <span className="text-[11px] text-[color:var(--tx3)]">Related</span>
+              <span className="text-[11px] text-[color:var(--tx3)]">{t('child.webSearch.related')}</span>
               {card.related.map((related) => (
                 <button
                   className={`${pagerButtonClass} font-normal`}
@@ -171,10 +173,10 @@ export const WebSearchResultsCard = ({
         </>
       ) : fetched.isError ? (
         <p className="text-xs text-[color:var(--danger)]">
-          That page could not be loaded. Try again, or go back to page {posted.page}.
+          {t('child.webSearch.pageLoadError', { page: posted.page })}
         </p>
       ) : (
-        <p className="text-xs text-[color:var(--tx2)]">Searching…</p>
+        <p className="text-xs text-[color:var(--tx2)]">{t('child.webSearch.searching')}</p>
       )}
 
       <div className="mt-3 flex items-center gap-2 border-t border-[color:var(--sep)] pt-2.5">
@@ -184,16 +186,16 @@ export const WebSearchResultsCard = ({
           onClick={() => setView({ page: page - 1, query })}
           type="button"
         >
-          ‹ Previous
+          {t('child.webSearch.previous')}
         </button>
-        <span className="text-[11px] text-[color:var(--tx3)]">Page {page}</span>
+        <span className="text-[11px] text-[color:var(--tx3)]">{t('child.webSearch.pageNumber', { page })}</span>
         <button
           className={pagerButtonClass}
           disabled={!canGoOn || fetched.isFetching}
           onClick={() => setView({ page: page + 1, query })}
           type="button"
         >
-          Next ›
+          {t('child.webSearch.next')}
         </button>
       </div>
     </div>

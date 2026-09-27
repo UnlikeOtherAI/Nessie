@@ -81,7 +81,8 @@ creating files, moving code, reusing logic, or widening an existing service.
   for the small number of headers with navigation context or an editable
   title; do not add page-specific breakpoint hiding or arbitrary React-node
   action slots.
-- `admin/src` is ten ordered layers and every import runs downward: `lib` →
+- `admin/src/i18n` is a self-contained base available to every UI layer.
+  The ten ordered UI layers still import downward: `lib` →
   `hooks` → `navigation`/`facades` → `providers`/`bridges` →
   `components/primitives` → `components/overlays` → `components/shared` →
   `components/features` → `layouts` → `pages` (with `router.tsx`/`main.tsx`

@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { faPlus } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useNavigate } from 'react-router-dom'
 
 import { FormError } from '../../shared/FormActions'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { Section } from '../../shared/PageBody'
 import { PaginationFooter } from '../../shared/PaginationFooter'
 import { createListPageStore } from '../../shared/list-page-state'
@@ -33,6 +35,7 @@ const pairedAgentsListStore = createListPageStore()
  * never type anything, because the program prints a link that carries the code.
  */
 export const ProgramsSignedInAsYou = () => {
+  const { t } = useTranslation('settingsConnections')
   const navigate = useNavigate()
   const credentials = useAgentAccessCredentials()
   const revoke = useRevokeAgentAccessCredential()
@@ -77,33 +80,23 @@ export const ProgramsSignedInAsYou = () => {
           type="button"
         >
           <FontAwesomeIcon className="h-3 w-3" icon={faPlus} />
-          Pair an agent
+          {t('pairedAgents.pairAgent')}
         </button>
       )}
-      description={
-        'Claude Code, Codex and other programs, working in Nessie as you. A program '
-        + 'reaches exactly what you reach and never more, and it cannot publish a document on '
-        + 'its own — that comes back to you as an approval. Everything you lend here you can '
-        + 'take back here.'
-      }
-      title="Programs signed in as you"
+      description={t('pairedAgents.pairDescription')}
+      title={t('pairedAgents.programsSignedInAsYou')}
     >
       <FormError>{actionError}</FormError>
 
       <PairedAgentsTable
         credentials={pageRows}
-        emptyMessage="Nothing paired yet. No program is holding a credential for your account."
+        emptyMessage={t('pairedAgents.nothingPairedDescription')}
         isLoading={credentials.isPending}
         onOpen={(credentialId) => void navigate(`/settings/security/programs/${credentialId}`)}
         onRevoke={(credentialId) => {
           setActionError(null)
           revoke.mutate(credentialId, {
-            onError: (error) =>
-              setActionError(
-                error instanceof Error
-                  ? error.message
-                  : 'That credential could not be revoked. It is still live.',
-              ),
+            onError: (error) => setActionError(formErrorMessage(error, t('pairedAgents.revokeFailed'))),
           })
         }}
         revokePending={revoke.isPending}
@@ -114,7 +107,7 @@ export const ProgramsSignedInAsYou = () => {
         canNext={page < totalPages - 1}
         canPrevious={page > 0}
         hideWhenSinglePage
-        label={rows.length === 0 ? 'Nothing paired' : `${rangeStart}–${rangeEnd} of ${rows.length}`}
+        label={rows.length === 0 ? t('pairedAgents.nothingPaired') : t('pairedAgents.range', { start: rangeStart, end: rangeEnd, total: rows.length })}
         onPageChange={setRequestedPage}
         onPageSizeChange={(next) => {
           setPageSize(next)

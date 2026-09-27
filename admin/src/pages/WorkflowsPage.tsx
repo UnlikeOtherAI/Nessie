@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useCallback, useEffect, useMemo, type ReactNode } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate, useSearchParams } from 'react-router-dom'
@@ -52,6 +53,7 @@ const workflowsPath = (params: URLSearchParams): string => {
 }
 
 export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
+  const { t } = useTranslation('workflows')
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const { me } = useAuthSession()
@@ -317,7 +319,7 @@ export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
         key={`installation-${selectedInstallation.id}`}
         onBack={() => updateParams({ installation: null, run: null })}
         showBack
-        title={`Installation ${selectedInstallation.id.slice(0, 8)}`}
+        title={t('installationTitle', { id: selectedInstallation.id.slice(0, 8) })}
       >
         <WorkflowInstallationDetail
           installation={selectedInstallation}
@@ -339,7 +341,7 @@ export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
         key={`run-${selectedRunId}`}
         onBack={() => setSelectedRunId(undefined)}
         showBack
-        title={`Run ${selectedRunId.slice(0, 8)}`}
+        title={t('runTitle', { id: selectedRunId.slice(0, 8) })}
       >
         <WorkflowRunDetail
           isWorkflowAdmin={isWorkflowAdmin}
@@ -355,7 +357,7 @@ export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
         key={`failed-run-${selectedRunId}`}
         onBack={() => setSelectedRunId(undefined)}
         showBack
-        title={`Run ${selectedRunId.slice(0, 8)}`}
+        title={t('runTitle', { id: selectedRunId.slice(0, 8) })}
       >
         <WorkflowRunDetail
           isWorkflowAdmin={isWorkflowAdmin}
@@ -387,14 +389,14 @@ export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
       <ScreenHeader
         actions={isWorkflowAdmin ? [{
           id: 'new-workflow',
-          label: 'New workflow',
+          label: t('newWorkflow'),
           onSelect: openNewWorkflow,
           primary: true,
           priority: 100,
         }] : undefined}
         eyebrow={host?.eyebrow}
         tabs={host?.tabs}
-        title={host?.title ?? 'Workflows'}
+        title={host?.title ?? t('workflows')}
       />
       <div className="min-h-0 w-full flex-1">
         <ColumnBrowserViewport activeColumn={activeColumn} columns={columns} />

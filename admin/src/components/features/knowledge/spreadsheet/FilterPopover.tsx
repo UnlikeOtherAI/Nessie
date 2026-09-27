@@ -1,4 +1,5 @@
 import { useMemo, useState, type RefObject } from 'react'
+import { useTranslation } from 'react-i18next'
 import { columnIndexToLabel } from '@nessie/schemas'
 import { Checkbox } from '../../../primitives/Checkbox'
 import { Input, Select } from '../../../shared/FormControls'
@@ -24,20 +25,20 @@ import type { SpreadsheetFilterCriterion } from '../../../../facades/knowledge/s
  * so a row never vanishes under the cursor.
  */
 
-const CONDITIONS: { label: string; op: Extract<SpreadsheetFilterCriterion, { kind: 'condition' }>['op']; operands: 0 | 1 | 2 }[] = [
-  { label: 'Is empty', op: 'empty', operands: 0 },
-  { label: 'Is not empty', op: 'notEmpty', operands: 0 },
-  { label: 'Text contains', op: 'contains', operands: 1 },
-  { label: 'Text does not contain', op: 'notContains', operands: 1 },
-  { label: 'Text starts with', op: 'startsWith', operands: 1 },
-  { label: 'Text ends with', op: 'endsWith', operands: 1 },
-  { label: 'Is equal to', op: 'eq', operands: 1 },
-  { label: 'Is not equal to', op: 'ne', operands: 1 },
-  { label: 'Greater than', op: 'gt', operands: 1 },
-  { label: 'Greater than or equal to', op: 'gte', operands: 1 },
-  { label: 'Less than', op: 'lt', operands: 1 },
-  { label: 'Less than or equal to', op: 'lte', operands: 1 },
-  { label: 'Is between', op: 'between', operands: 2 },
+const CONDITIONS: { key: string; op: Extract<SpreadsheetFilterCriterion, { kind: 'condition' }>['op']; operands: 0 | 1 | 2 }[] = [
+  { key: 'isEmpty', op: 'empty', operands: 0 },
+  { key: 'isNotEmpty', op: 'notEmpty', operands: 0 },
+  { key: 'textContains', op: 'contains', operands: 1 },
+  { key: 'textDoesNotContain', op: 'notContains', operands: 1 },
+  { key: 'textStartsWith', op: 'startsWith', operands: 1 },
+  { key: 'textEndsWith', op: 'endsWith', operands: 1 },
+  { key: 'isEqualTo', op: 'eq', operands: 1 },
+  { key: 'isNotEqualTo', op: 'ne', operands: 1 },
+  { key: 'greaterThan', op: 'gt', operands: 1 },
+  { key: 'greaterThanOrEqual', op: 'gte', operands: 1 },
+  { key: 'lessThan', op: 'lt', operands: 1 },
+  { key: 'lessThanOrEqual', op: 'lte', operands: 1 },
+  { key: 'isBetween', op: 'between', operands: 2 },
 ]
 
 type FilterPopoverProps = {
@@ -67,6 +68,7 @@ export const FilterPopover = ({
   onSort,
   open,
 }: FilterPopoverProps) => {
+  const { t } = useTranslation('spreadsheet')
   const [mode, setMode] = useState<'condition' | 'values'>(
     criterion?.kind === 'condition' ? 'condition' : 'values',
   )
@@ -91,7 +93,7 @@ export const FilterPopover = ({
   }, [columnValues, search])
 
   const operands = CONDITIONS.find((condition) => condition.op === op)?.operands ?? 1
-  const title = headerLabel?.trim() || `Column ${columnIndexToLabel(column)}`
+  const title = headerLabel?.trim() || t('columnNamed', { column: columnIndexToLabel(column) })
 
   const toggleNarrowed = (next: boolean) => {
     setSelected((current) => {
@@ -113,7 +115,7 @@ export const FilterPopover = ({
       // as it is at every other call site. Without it the panel is transparent
       // and the grid reads straight through the checklist.
       className="w-80 overflow-auto rounded-lg border border-[color:var(--sep)] bg-[color:var(--panel)] p-3 shadow-lg"
-      label={`Filter ${title}`}
+      label={t('filterTitle', { title })}
       onClose={onClose}
       open={open}
       placement="bottom-start"
@@ -133,34 +135,34 @@ export const FilterPopover = ({
               onClick={() => onSort('asc')}
               type="button"
             >
-              Sort A → Z
+              {t('sortAscending')}
             </button>
             <button
               className="admin-button admin-button-secondary admin-button-compact flex-1"
               onClick={() => onSort('desc')}
               type="button"
             >
-              Sort Z → A
+              {t('sortDescending')}
             </button>
           </div>
         ) : null}
 
         <Select
-          aria-label="Filter kind"
+          aria-label={t('filterKind')}
           onChange={(event) => setMode(event.target.value === 'condition' ? 'condition' : 'values')}
           size="compact"
           value={mode}
         >
-          <option value="values">Filter by values</option>
-          <option value="condition">Filter by condition</option>
+          <option value="values">{t('filterByValues')}</option>
+          <option value="condition">{t('filterByCondition')}</option>
         </Select>
 
         {mode === 'values' ? (
           <div className="grid gap-2">
             <Input
-              aria-label="Search values"
+              aria-label={t('searchValues')}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search…"
+              placeholder={t('search')}
               size="compact"
               type="search"
               value={search}
@@ -171,14 +173,14 @@ export const FilterPopover = ({
                 onClick={() => toggleNarrowed(true)}
                 type="button"
               >
-                Select all
+                {t('selectAll')}
               </button>
               <button
                 className="underline text-[color:var(--accent)]"
                 onClick={() => toggleNarrowed(false)}
                 type="button"
               >
-                Clear
+                {t('clear')}
               </button>
             </div>
             <div className="grid max-h-56 gap-1 overflow-y-auto rounded border border-[color:var(--sep)] p-2">
@@ -198,40 +200,40 @@ export const FilterPopover = ({
                 />
               ))}
               {search.trim() ? null : (
-                <Checkbox checked={blanks} label="(Blanks)" onChange={setBlanks} />
+                <Checkbox checked={blanks} label={t('blanks')} onChange={setBlanks} />
               )}
               {narrowed.length === 0 ? (
-                <p className="text-xs text-[color:var(--tx3)]">No matching values</p>
+                <p className="text-xs text-[color:var(--tx3)]">{t('noMatchingValues')}</p>
               ) : null}
             </div>
           </div>
         ) : (
           <div className="grid gap-2">
             <Select
-              aria-label="Condition"
+              aria-label={t('condition')}
               onChange={(event) =>
                 setOp(event.target.value as typeof op)}
               size="compact"
               value={op}
             >
               {CONDITIONS.map((condition) => (
-                <option key={condition.op} value={condition.op}>{condition.label}</option>
+                <option key={condition.op} value={condition.op}>{t(condition.key)}</option>
               ))}
             </Select>
             {operands >= 1 ? (
               <Input
-                aria-label="Value"
+              aria-label={t('value')}
                 onChange={(event) => setValue(event.target.value)}
-                placeholder="Value"
+              placeholder={t('value')}
                 size="compact"
                 value={value}
               />
             ) : null}
             {operands === 2 ? (
               <Input
-                aria-label="And value"
+              aria-label={t('andValue')}
                 onChange={(event) => setValue2(event.target.value)}
-                placeholder="and"
+              placeholder={t('and')}
                 size="compact"
                 value={value2}
               />
@@ -246,7 +248,7 @@ export const FilterPopover = ({
               onClick={onClear}
               type="button"
             >
-              Clear filter
+              {t('clearFilter')}
             </button>
           ) : null}
           <button
@@ -254,7 +256,7 @@ export const FilterPopover = ({
             onClick={onClose}
             type="button"
           >
-            Cancel
+            {t('cancel')}
           </button>
           <button
             className="admin-button admin-button-primary admin-button-compact"

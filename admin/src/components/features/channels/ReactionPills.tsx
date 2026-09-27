@@ -12,6 +12,7 @@ import {
 import { useViewport } from '../../../hooks/useViewport'
 import { Popover } from '../../overlays/Popover'
 import type { MessageReaction } from '../../../lib/api-client'
+import { useTranslation } from 'react-i18next'
 
 // Resolves the human-readable name of one reaction's author (user or agent).
 // Built once per feed (channel members + message authors + agent map + "You").
@@ -49,16 +50,20 @@ const summarizeReactions = (
 }
 
 // "Alice", "Alice and Bob", "Alice, Bob and Cara", "Alice, ... and 3 others".
-const formatReactorNames = (names: string[]): string => {
+const formatReactorNames = (
+  names: string[],
+  formatList: Intl.ListFormat,
+  t: (key: string, options?: Record<string, unknown>) => string,
+): string => {
   const shown = names.slice(0, MAX_NAMED_REACTORS)
   const hidden = names.length - shown.length
   if (hidden > 0) {
-    return `${shown.join(', ')} and ${hidden} ${hidden === 1 ? 'other' : 'others'}`
+    return t('reactions.withOthers', { names: formatList.format(shown), countLabel: hidden })
   }
   if (shown.length <= 1) {
-    return shown[0] ?? 'Someone'
+    return shown[0] ?? t('reactions.someone')
   }
-  return `${shown.slice(0, -1).join(', ')} and ${shown[shown.length - 1]}`
+  return formatList.format(shown)
 }
 
 type ReactionPillProps = {
@@ -72,6 +77,7 @@ type ReactionPillProps = {
 // below when the pill sits near the top of the window, clamped horizontally
 // — belongs to the Popover primitive.
 const ReactionPill = ({ summary, onToggle }: ReactionPillProps) => {
+  const { t, i18n } = useTranslation('channels')
   const { count, emoji, names, reactedByMe } = summary
   const popoverId = useId()
   const pillRef = useRef<HTMLButtonElement>(null)
@@ -81,9 +87,9 @@ const ReactionPill = ({ summary, onToggle }: ReactionPillProps) => {
   // Hover is a pointer capability, not a width: the viewport store owns it.
   const canHover = useViewport().capabilities.hover
 
-  const toggleLabel = reactedByMe
-    ? `Remove ${emoji} reaction`
-    : `Add ${emoji} reaction`
+  const toggleLabel = t(reactedByMe ? 'reactions.removeEmoji' : 'reactions.addEmoji', { emoji })
+  const formatList = new Intl.ListFormat(i18n.resolvedLanguage ?? 'en-GB', { style: 'long', type: 'conjunction' })
+  const reactorNames = formatReactorNames(names, formatList, t)
 
   const clearPressTimer = () => {
     if (pressTimer.current !== null) {
@@ -172,7 +178,7 @@ const ReactionPill = ({ summary, onToggle }: ReactionPillProps) => {
         anchorRef={pillRef}
         className="reaction-pill-popover"
         id={popoverId}
-        label={`${formatReactorNames(names)} reacted with ${emoji}`}
+        label={t('reactions.popoverLabel', { names: reactorNames, emoji })}
         onClose={() => setOpen(false)}
         open={open}
         placement="top-start"
@@ -181,10 +187,10 @@ const ReactionPill = ({ summary, onToggle }: ReactionPillProps) => {
         <span className="reaction-pill-popover-emoji">{emoji}</span>
         <span>
           <span className="font-semibold text-[color:var(--tx)]">
-            {formatReactorNames(names)}
+            {reactorNames}
           </span>
           <span className="text-[color:var(--tx3)]">
-            {` reacted with ${emoji}`}
+            {` ${t('reactions.reactedWith', { emoji })}`}
           </span>
         </span>
       </Popover>

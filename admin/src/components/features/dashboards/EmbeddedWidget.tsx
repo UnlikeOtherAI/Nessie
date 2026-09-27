@@ -13,6 +13,7 @@
  */
 
 import { useQuery } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import type { DashboardWidgetProjection } from '@nessie/schemas'
 import { dashboardKeys } from '../../../facades/dashboards/keys'
@@ -24,15 +25,18 @@ type EmbedResponse =
   | { visible: false }
   | { visible: true; mode: 'live' | 'static'; projection: DashboardWidgetProjection }
 
-const UnavailableCard = ({ surface }: { surface: WidgetSurface }) => (
+const UnavailableCard = ({ surface }: { surface: WidgetSurface }) => {
+  const { t } = useTranslation('dashboards')
+  return (
   <div
     className="rounded-lg border border-[color:var(--sep)] bg-[color:var(--panel)] px-3 py-2.5 text-xs text-[color:var(--tx3)]"
     style={{ maxWidth: surface === 'message' ? 520 : undefined }}
     data-testid="embedded-widget-unavailable"
   >
-    Dashboard widget unavailable — you may not have access to it any more.
+    {t('unavailableWidget')}
   </div>
-)
+  )
+}
 
 export const EmbeddedWidget = ({
   embedId,
@@ -41,6 +45,7 @@ export const EmbeddedWidget = ({
   embedId: string
   surface: WidgetSurface
 }) => {
+  const { t } = useTranslation('dashboards')
   const client = useApiClient()
   const { data, isLoading } = useQuery({
     queryKey: dashboardKeys.embed(embedId),
@@ -76,7 +81,7 @@ export const EmbeddedWidget = ({
           className="ml-auto text-[color:var(--lnk)] underline"
           to={`/projects/${data.projection.projectId}/dashboards/${data.projection.dashboardId}`}
         >
-          Open dashboard →
+          {t('openDashboard')}
         </Link>
       </div>
     </div>

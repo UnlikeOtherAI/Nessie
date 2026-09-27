@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import {
   useTenantHost,
@@ -188,25 +189,28 @@ const TeamHostUnavailable = ({
 }: {
   organisation: TenantOrganisation
   signInOrigin: string | null
-}) => (
-  <TenantBrandFrame organisation={organisation}>
-    <p className="max-w-sm text-center text-sm text-[color:var(--tx3)]">
-      This address could not be opened with your current session.
-    </p>
-    {/*
-      * Always a way out. With no canonical origin configured there is nowhere
-      * else to send anybody, so the action reloads this address — which is the
-      * one thing that can help when the cause was UOA being briefly
-      * unreachable, and the only alternative is a dead end.
-      */}
-    <a
-      className={[
-        'rounded-[var(--radius-md)] border border-[color:var(--bd)] px-4 py-2',
-        'text-sm hover:border-[color:var(--accent)]',
-      ].join(' ')}
-      href={signInOrigin ? new URL(TEAM_LANDING_PATH, signInOrigin).href : TEAM_LANDING_PATH}
-    >
-      {signInOrigin ? 'Open Nessie' : 'Try again'}
-    </a>
-  </TenantBrandFrame>
-)
+}) => {
+  const { t } = useTranslation('shell')
+  return (
+    <TenantBrandFrame organisation={organisation}>
+      <p className="max-w-sm text-center text-sm text-[color:var(--tx3)]">
+        {t('tenantPortal.addressUnavailable')}
+      </p>
+      {/*
+        * Always a way out. With no canonical origin configured there is nowhere
+        * else to send anybody, so the action reloads this address — which is the
+        * one thing that can help when the cause was UOA being briefly
+        * unreachable, and the only alternative is a dead end.
+        */}
+      <a
+        className={[
+          'rounded-[var(--radius-md)] border border-[color:var(--bd)] px-4 py-2',
+          'text-sm hover:border-[color:var(--accent)]',
+        ].join(' ')}
+        href={signInOrigin ? new URL(TEAM_LANDING_PATH, signInOrigin).href : TEAM_LANDING_PATH}
+      >
+        {signInOrigin ? t('tenantPortal.openNessie') : t('tenantPortal.tryAgain')}
+      </a>
+    </TenantBrandFrame>
+  )
+}

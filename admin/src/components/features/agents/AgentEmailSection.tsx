@@ -1,5 +1,6 @@
 import { Fragment, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import type { AgentMailboxSendPolicy } from '@nessie/schemas'
 
 import { Notice } from '../../primitives/Notice'
@@ -11,6 +12,7 @@ import {
   useUpdateMailbox,
 } from '../../../facades/agent-mailbox/hooks'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 
 /**
  * The agent's Email section: claim an address, see its state, set how much the
@@ -21,24 +23,7 @@ import { ConfirmDialog } from '../../shared/ConfirmDialog'
  * have an email address" arises.
  */
 
-const POLICY_COPY: Record<AgentMailboxSendPolicy, { label: string; detail: string }> = {
-  approval: {
-    detail: 'Every message waits for you before it leaves. Recommended.',
-    label: 'Approve every send',
-  },
-  auto_reply: {
-    detail:
-      'Replies within an existing conversation send immediately. Starting a new '
-      + 'conversation still waits for you.',
-    label: 'Replies send automatically',
-  },
-  auto: {
-    detail:
-      'Every message sends immediately, including messages to people who have never '
-      + 'written to this address.',
-    label: 'Everything sends automatically',
-  },
-}
+const SEND_POLICIES: AgentMailboxSendPolicy[] = ['approval', 'auto_reply', 'auto']
 
 export const AgentEmailSection = ({
   agentId,
@@ -47,6 +32,7 @@ export const AgentEmailSection = ({
   agentId: string
   canManage: boolean
 }) => {
+  const { t } = useTranslation('agents')
   const configQuery = useAgentEmailConfig()
   const mailboxQuery = useAgentMailbox(agentId)
   const createMailbox = useCreateMailbox(agentId)
@@ -62,7 +48,7 @@ export const AgentEmailSection = ({
   const mailbox = mailboxQuery.data
 
   if (configQuery.isLoading || mailboxQuery.isLoading) {
-    return <p className="text-sm text-[color:var(--tx3)]">Loading email…</p>
+    return <p className="text-sm text-[color:var(--tx3)]">{t('email.loading')}</p>
   }
 
   // Unconfigured deployment. An owner is told exactly which variables are
@@ -70,14 +56,14 @@ export const AgentEmailSection = ({
   if (config && !config.available) {
     return (
       <Notice tone="info">
-        <p>Hosted email is not available on this deployment.</p>
+        <p>{t('email.unavailable')}</p>
         {config.reason && (
           <p className="mt-1 text-xs">
             {config.reason}
             {config.missing && config.missing.length > 0 && (
               // One `<code>` per name: joining markup into a string printed
               // the tags themselves.
-              <> Missing: {config.missing.map((name, index) => (
+              <> {t('email.missingPrefix')} {config.missing.map((name, index) => (
                 <Fragment key={name}>{index > 0 ? ', ' : null}<code>{name}</code></Fragment>
               ))}.</>
             )}
@@ -91,12 +77,11 @@ export const AgentEmailSection = ({
     return (
       <div className="flex flex-col gap-3">
         <p className="text-sm text-[color:var(--tx2)]">
-          Give this agent its own email address. People can then write to it directly, and
-          it can reply — with your approval by default.
+          {t('email.createIntro')}
         </p>
         {!canManage ? (
           <Notice tone="info">
-            An organisation owner can give this agent an address.
+            {t('email.ownerCanCreate')}
           </Notice>
         ) : (
           <form
@@ -113,7 +98,7 @@ export const AgentEmailSection = ({
                       message?: string
                       details?: { suggestions?: string[] }
                     }
-                    setError(details.message ?? 'That address could not be claimed.')
+                    setError(formErrorMessage(mutationError, t('email.claimFailed')))
                     setSuggestions(details.details?.suggestions ?? [])
                   },
                 },
@@ -126,7 +111,7 @@ export const AgentEmailSection = ({
                 className="w-48 rounded-md border border-[var(--border)] bg-[var(--surface-1)] px-2 py-1.5 text-sm"
                 id="mailbox-local-part"
                 onChange={(event) => setLocalPart(event.target.value)}
-                placeholder="support"
+                placeholder={t('email.addressPlaceholder')}
                 value={localPart}
               />
               <span className="text-[color:var(--tx3)]">@{config?.domain}</span>
@@ -137,14 +122,14 @@ export const AgentEmailSection = ({
                 disabled={localPart.trim().length < 3 || createMailbox.isPending}
                 type="submit"
               >
-                {createMailbox.isPending ? 'Claiming…' : 'Claim address'}
+                {createMailbox.isPending ? t('email.claiming') : t('email.claimAddress')}
               </button>
             </div>
             {error && (
               <Notice tone="danger">
                 <p>{error}</p>
                 {suggestions.length > 0 && (
-                  <p className="mt-1 text-xs">Available: {suggestions.join(', ')}</p>
+                  <p className="mt-1 text-xs">{t('email.availableSuggestions', { suggestions: suggestions.join(', ') })}</p>
                 )}
               </Notice>
             )}
@@ -165,13 +150,13 @@ export const AgentEmailSection = ({
           className="mt-1 inline-flex text-sm text-[color:var(--lnk)] hover:underline"
           to={`/admin/agents/${agentId}/mailbox`}
         >
-          Open mailbox
+          {t('email.openMailbox')}
         </Link>
       </div>
 
       <fieldset className="flex flex-col gap-2" disabled={!canManage}>
-        <legend className="text-sm font-medium text-[color:var(--tx1)]">Sending</legend>
-        {(Object.keys(POLICY_COPY) as AgentMailboxSendPolicy[]).map((policy) => (
+        <legend className="text-sm font-medium text-[color:var(--tx1)]">{t('email.sending')}</legend>
+        {SEND_POLICIES.map((policy) => (
           <label className="flex items-start gap-2 text-sm" key={policy}>
             <input
               checked={mailbox.sendPolicy === policy}
@@ -182,17 +167,15 @@ export const AgentEmailSection = ({
               value={policy}
             />
             <span>
-              <span className="text-[color:var(--tx1)]">{POLICY_COPY[policy].label}</span>
+              <span className="text-[color:var(--tx1)]">{t(`email.policy.${policy}.label`)}</span>
               <span className="block text-xs text-[color:var(--tx3)]">
-                {POLICY_COPY[policy].detail}
+                {t(`email.policy.${policy}.detail`)}
               </span>
             </span>
           </label>
         ))}
         <p className="text-xs text-[color:var(--tx3)]">
-          Sending also needs the <code>email_send</code> tool granted to this agent on the
-          Tools page. Whatever is set here, a message built from anything this agent could
-          reach but its correspondent cannot always waits for you.
+          {t('email.sendPolicyHelp', { tool: 'email_send' })}
         </p>
       </fieldset>
 
@@ -203,15 +186,13 @@ export const AgentEmailSection = ({
             onClick={() => setConfirmingDelete(true)}
             type="button"
           >
-            Delete mailbox
+            {t('email.deleteMailbox')}
           </button>
           <ConfirmDialog
             body={
-              `${mailbox.address} will stop receiving mail and the address is retired `
-              + 'permanently — it can never be claimed again, so nobody inherits this '
-              + 'agent’s correspondents. The conversation history is kept, read-only.'
+              t('email.deleteBodyRetired', { address: mailbox.address })
             }
-            confirmLabel="Delete mailbox"
+            confirmLabel={t('email.deleteMailbox')}
             destructive
             onCancel={() => setConfirmingDelete(false)}
             onConfirm={() => {
@@ -219,7 +200,7 @@ export const AgentEmailSection = ({
             }}
             open={confirmingDelete}
             pending={deleteMailbox.isPending}
-            title="Delete this mailbox?"
+            title={t('email.deleteTitle')}
           />
         </div>
       )}

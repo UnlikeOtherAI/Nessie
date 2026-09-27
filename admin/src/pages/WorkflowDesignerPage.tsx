@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useRef } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { WorkflowCanvas } from '../components/features/workflow-designer/WorkflowCanvas'
@@ -15,6 +16,7 @@ const normalizeReturnTo = (pathname: string, search: string, hash: string) =>
   `${pathname}${search}${hash}`
 
 export const WorkflowDesignerPage = () => {
+  const { t } = useTranslation('workflows')
   const navigate = useNavigate()
   const location = useLocation()
 
@@ -79,7 +81,7 @@ export const WorkflowDesignerPage = () => {
 
   return (
     <div
-      aria-label="Workflow Designer"
+      aria-label={t('workflowDesignerAria')}
       className="flex h-full w-full flex-col bg-[color:var(--surface-inverse)]"
     >
       <WorkflowDesignerHeader

@@ -1,3 +1,4 @@
+import i18n from '../../i18n/i18n'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
@@ -9,6 +10,7 @@ import {
 } from '../../facades/workflows/hooks'
 import { useIsOwner } from '../../facades/auth/hooks'
 import { workflowKeys } from '../../facades/workflows/keys'
+import { formErrorMessage } from '../../facades/forms/form-errors'
 import { usePhoneNavigation } from '../../layouts/admin-shell/PhoneNavigationProvider'
 import {
   CANVAS_NODE_INSERT_OFFSET,
@@ -258,7 +260,9 @@ export const useWorkflowGraphIo = ({
             preservedStepsRef.current,
             loadedStepOrderRef.current,
           ),
-          name: workflowName.trim(),
+          name: workflowName.trim() === DEFAULT_WORKFLOW_NAME
+            ? i18n.t('untitledWorkflow', { ns: 'workflows' })
+            : workflowName.trim(),
           triggers: buildWorkflowTriggers(nodes, connections),
         }
       } catch (error) {
@@ -295,7 +299,7 @@ export const useWorkflowGraphIo = ({
         // Surface server-side validation (400 WORKFLOW_TEMPLATE_INVALID etc.)
         // in the header instead of dying as an unhandled rejection.
         lastFailedSignatureRef.current = workflowSignature
-        setSaveError(error instanceof Error ? error.message : 'Failed to save workflow.')
+        setSaveError(formErrorMessage(error, i18n.t('saveError', { ns: 'workflows' })))
         throw error
       }
 
@@ -310,7 +314,7 @@ export const useWorkflowGraphIo = ({
       })
       lastStoredDraftSignatureRef.current = workflowSignature
       clearWorkflowDraft(workflowTemplateId)
-      setSaveMessage(mode === 'auto' ? 'Draft saved' : 'Workflow saved')
+      setSaveMessage(mode === 'auto' ? i18n.t('draftSaved', { ns: 'workflows' }) : i18n.t('workflowSaved', { ns: 'workflows' }))
 
       if (!workflowTemplateId) {
         void navigate(`/admin/automations/workflows/designer/${savedWorkflow.id}`, {
@@ -379,7 +383,7 @@ export const useWorkflowGraphIo = ({
           workflowTemplateId,
         )
         lastStoredDraftSignatureRef.current = workflowSignature
-        setSaveMessage('Draft cached')
+        setSaveMessage(i18n.t('draftCached', { ns: 'workflows' }))
       }, 450)
 
       return () => {

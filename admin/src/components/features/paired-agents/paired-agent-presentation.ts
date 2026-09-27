@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next'
 import type { AgentAccessScope } from '../../../facades/agent-access/hooks'
 import type { PillTone } from '../../primitives/Pill'
 
@@ -7,27 +8,6 @@ import type { PillTone } from '../../primitives/Pill'
  * three spelled the same facts three ways — "read boards" here, "Read boards"
  * there, and a hand-rolled active/expired/revoked ternary in each.
  */
-
-export const SCOPE_COPY: Record<AgentAccessScope, { detail: string; label: string }> = {
-  boards_read: {
-    detail: 'See your boards and the tasks on them, including boards mirrored from Linear.',
-    label: 'Read boards',
-  },
-  boards_write: {
-    detail: 'Create tasks, edit them, and move them between columns.',
-    label: 'Change boards',
-  },
-  documents_read: {
-    detail: 'Read the knowledge spaces and documents you can read.',
-    label: 'Read documents',
-  },
-  documents_write: {
-    detail:
-      'Create and edit documents as drafts. Publishing one still comes to you as '
-      + 'an approval — an agent can ask, but it cannot publish.',
-    label: 'Write documents as drafts',
-  },
-}
 
 export const SCOPE_ORDER: AgentAccessScope[] = [
   'boards_read',
@@ -50,39 +30,54 @@ export const credentialLifecycle = (credential: {
 export const credentialTone = (lifecycle: CredentialLifecycle): PillTone =>
   lifecycle === 'active' ? 'success' : 'muted'
 
-export const formatCredentialDate = (value: string): string =>
-  new Date(value).toLocaleDateString(undefined, {
+export const formatCredentialDate = (value: string, locale: string): string =>
+  new Date(value).toLocaleDateString(locale, {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
   })
 
-export const formatLastUsed = (value: string | null): string => {
-  if (!value) return 'never used'
+export const formatLastUsed = (
+  value: string | null,
+  locale: string,
+  t: TFunction<'settings'>,
+): string => {
+  if (!value) return t('pairedAgents.neverUsed')
   const elapsed = Date.now() - new Date(value).getTime()
   const minutes = Math.floor(elapsed / 60_000)
-  if (minutes < 1) return 'used just now'
-  if (minutes < 60) return `used ${minutes} minute${minutes === 1 ? '' : 's'} ago`
+  if (minutes < 1) return t('pairedAgents.usedJustNow')
+  const relative = new Intl.RelativeTimeFormat(locale, { numeric: 'always' })
+  if (minutes < 60) {
+    return t('pairedAgents.usedRelative', { time: relative.format(-minutes, 'minute') })
+  }
   const hours = Math.floor(minutes / 60)
-  if (hours < 24) return `used ${hours} hour${hours === 1 ? '' : 's'} ago`
+  if (hours < 24) {
+    return t('pairedAgents.usedRelative', { time: relative.format(-hours, 'hour') })
+  }
   const days = Math.floor(hours / 24)
-  if (days < 30) return `used ${days} day${days === 1 ? '' : 's'} ago`
-  return `last used ${formatCredentialDate(value)}`
+  if (days < 30) {
+    return t('pairedAgents.usedRelative', { time: relative.format(-days, 'day') })
+  }
+  return t('pairedAgents.usedOn', { date: formatCredentialDate(value, locale) })
 }
 
 /** What a credential's scopes amount to, in a phrase rather than a list. */
-export const describeScopes = (scopes: AgentAccessScope[]): string => {
-  if (scopes.length === 0) return 'Nothing granted'
+export const describeScopes = (
+  scopes: AgentAccessScope[],
+  t: TFunction<'settings'>,
+): string => {
   const boards = scopes.includes('boards_write')
-    ? 'read and change boards'
+    ? t('pairedAgents.scopeSummary.boardsWrite')
     : scopes.includes('boards_read')
-      ? 'read boards'
+      ? t('pairedAgents.scopeSummary.boardsRead')
       : null
   const documents = scopes.includes('documents_write')
-    ? 'draft documents'
+    ? t('pairedAgents.scopeSummary.documentsWrite')
     : scopes.includes('documents_read')
-      ? 'read documents'
+      ? t('pairedAgents.scopeSummary.documentsRead')
       : null
-  const sentence = [boards, documents].filter((part): part is string => part !== null).join(', ')
-  return sentence.charAt(0).toUpperCase() + sentence.slice(1)
+  const labels = [boards, documents].filter((part): part is string => part !== null)
+  return labels.length === 0
+    ? t('pairedAgents.scopeSummary.none')
+    : labels.join(t('pairedAgents.scopeSummary.separator'))
 }

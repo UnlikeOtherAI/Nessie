@@ -1,5 +1,6 @@
 import type { DeepWaterResearchRunView } from '@nessie/schemas'
-import { briefDoorwayLabel, researchStatusLine } from './research-presentation'
+import { useTranslation } from 'react-i18next'
+import { researchStatusLine } from './research-presentation'
 import { useResearchBriefDoorway } from './ResearchBriefHost'
 import type { ResearchShownIn } from './research-brief-origin'
 import { ResearchRunOutcome } from './ResearchRunOutcome'
@@ -20,6 +21,7 @@ export const ResearchRunBody = ({
   /** The card sits in the research's own conversation; a Knowledge › Research row does not. */
   shownIn: ResearchShownIn
 }) => {
+  const { t } = useTranslation('deepWater')
   const doorway = useResearchBriefDoorway()
   const line = researchStatusLine(run, meUserId)
   return (
@@ -33,7 +35,7 @@ export const ResearchRunBody = ({
           onClick={() => doorway.open(run)}
           type="button"
         >
-          {briefDoorwayLabel(run)}
+          {t(run.status === 'drafting' && run.viewer.canEdit ? 'brief.continue' : 'brief.view')}
         </button>
       </div>
     </div>

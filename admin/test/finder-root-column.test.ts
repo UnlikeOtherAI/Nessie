@@ -7,7 +7,11 @@ import { finderRootGroups } from '../src/components/features/knowledge/finder/Fi
 import { agentDocumentsSpaceDisplayName } from '../src/components/features/knowledge/finder/agent-space-name'
 import { buildFinderToolbarActions } from '../src/components/features/knowledge/finder/finder-toolbar-actions'
 import { finderRouteColumns } from '../src/components/features/knowledge/finder/finder-route-columns'
-import { migrateStoredFinderView } from '../src/components/features/knowledge/finder/finder-view'
+import { finderViewOptions, migrateStoredFinderView } from '../src/components/features/knowledge/finder/finder-view'
+import i18n from '../src/i18n/i18n.js'
+import { initializeTestLocalization } from './support/localization-assertions.js'
+
+await initializeTestLocalization()
 
 /**
  * The root column and the toolbar that sits over it (browser-ui.md §3, §6,
@@ -102,6 +106,16 @@ test('phone Knowledge routes never stack the root picker over their detail colum
     }),
     { columns: ['detail'], slots: ['depth:0'] },
   )
+})
+
+test('Finder view options use the active locale for labels and guidance', async () => {
+  await i18n.changeLanguage('es')
+  assert.deepEqual(finderViewOptions().map(({ label, title }) => [label, title]), [
+    ['Árbol', 'Explorar todas las carpetas en un árbol guiado'],
+    ['Columnas', 'Explorar carpetas en columnas deslizantes'],
+    ['Lista', 'Una carpeta a la vez, con tamaño, fecha y tipo'],
+  ])
+  await i18n.changeLanguage('en-GB')
 })
 
 test('the first group is continuous: virtual folders, My Documents and projects, no hairline', () => {

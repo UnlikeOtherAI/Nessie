@@ -1,4 +1,5 @@
 import { useState, type RefObject } from 'react'
+import { useTranslation } from 'react-i18next'
 
 type CommentComposerProps = {
   // May return a promise; the composer clears/keeps text based on its outcome.
@@ -27,6 +28,7 @@ export const CommentComposer = ({
   onCancel,
   textareaRef,
 }: CommentComposerProps) => {
+  const { t } = useTranslation('knowledgeContent')
   const [value, setValue] = useState(initialValue)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -40,8 +42,8 @@ export const CommentComposer = ({
       await onSubmit(body)
       // Keep edit drafts (initialValue set); clear the new-comment/reply box.
       if (!initialValue) setValue('')
-    } catch (err) {
-      setError(err instanceof Error && err.message ? err.message : 'Could not save — please try again.')
+    } catch {
+      setError(t('saveError'))
     } finally {
       setBusy(false)
     }
@@ -57,7 +59,7 @@ export const CommentComposer = ({
         onKeyDown={(event) => {
           if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') void submit()
         }}
-        placeholder={placeholder ?? 'Add a comment…'}
+        placeholder={placeholder ?? t('addComment')}
         ref={textareaRef}
         value={value}
       />
@@ -69,7 +71,7 @@ export const CommentComposer = ({
           onClick={() => void submit()}
           type="button"
         >
-          {submitLabel}
+          {submitLabel ?? t('comment')}
         </button>
         {onCancel ? (
           <button
@@ -77,7 +79,7 @@ export const CommentComposer = ({
             onClick={onCancel}
             type="button"
           >
-            Cancel
+            {t('cancel')}
           </button>
         ) : null}
       </div>

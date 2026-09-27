@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ApiClientError } from '@nessie/client-core'
 import { CONVERSATION_TITLE_MAX_CHARS, type AgentConversationRecord } from '@nessie/schemas'
@@ -7,6 +9,7 @@ import { FormActions, FormError } from '../../shared/FormActions'
 import { FormField } from '../../shared/FormField'
 import { Input } from '../../shared/FormControls'
 import { canSaveConversationTitle } from './rename-conversation'
+import { conversationDisplayTitle } from '../agents/conversations/conversation-presentation'
 
 type RenameConversationDialogProps = {
   /** The conversation on screen; null closes the dialog out of harm's way. */
@@ -34,8 +37,9 @@ export const RenameConversationDialog = ({
   onClose,
   open,
 }: RenameConversationDialogProps) => {
+  const { t } = useTranslation('channels')
   const renameThread = useRenameThread()
-  const currentTitle = conversation?.title ?? ''
+  const currentTitle = conversation ? conversationDisplayTitle(conversation) : ''
   const [title, setTitle] = useState(currentTitle)
   const [fieldError, setFieldError] = useState<string | undefined>()
   const [noticeError, setNoticeError] = useState<string | undefined>()
@@ -78,10 +82,10 @@ export const RenameConversationDialog = ({
       // never reached the server (offline, a dropped connection) is not about
       // the field at all.
       if (error instanceof ApiClientError) {
-        setFieldError(error.message || 'This conversation could not be renamed.')
+        setFieldError(formErrorMessage(error, t('child.rename.failed')))
         return
       }
-      setNoticeError('The rename could not be sent. Check your connection and try again.')
+      setNoticeError(t('child.rename.offline'))
     }
   }
 
@@ -90,13 +94,13 @@ export const RenameConversationDialog = ({
       initialFocusRef={inputRef}
       onClose={onClose}
       open={open && conversation !== null}
-      title="Rename conversation"
+      title={t('child.rename.title')}
     >
       <form className="grid gap-4" onSubmit={handleSubmit}>
         <FormField
           error={fieldError}
-          help="Anyone who can see this conversation sees the name."
-          label="Name"
+          help={t('child.rename.help')}
+          label={t('child.rename.name')}
           required
         >
           <Input
@@ -116,14 +120,14 @@ export const RenameConversationDialog = ({
 
         <FormActions>
           <button className="admin-button admin-button-secondary" onClick={onClose} type="button">
-            Cancel
+            {t('child.rename.cancel')}
           </button>
           <button
             className="admin-button admin-button-primary"
             disabled={!saveEnabled}
             type="submit"
           >
-            Save
+            {t('child.rename.save')}
           </button>
         </FormActions>
       </form>

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
   faBolt,
@@ -56,6 +57,7 @@ export const WorkflowTemplateDetail = ({
   selectedInstallationId,
   template,
 }: WorkflowTemplateDetailProps) => {
+  const { t } = useTranslation('workflows')
   const steps = template.graph.steps
 
   return (
@@ -68,12 +70,11 @@ export const WorkflowTemplateDetail = ({
                 {template.name}
               </h2>
               <Pill tone={installations.length > 0 ? 'accent' : 'muted'}>
-                {installations.length > 0 ? 'installed' : 'draft'}
+                {installations.length > 0 ? t('installed') : t('draft')}
               </Pill>
             </div>
             <div className="mt-0.5 text-xs text-[color:var(--tx3)]">
-              v{template.version} · {steps.length} step{steps.length === 1 ? '' : 's'} ·
-              updated {formatRelativeTime(template.updatedAt) ?? formatTimestamp(template.updatedAt)}
+              {t('templateSummary', { version: template.version, count: steps.length, date: formatRelativeTime(template.updatedAt) ?? formatTimestamp(template.updatedAt) })}
             </div>
           </div>
           <div className="flex flex-shrink-0 items-center gap-2">
@@ -83,21 +84,21 @@ export const WorkflowTemplateDetail = ({
               onClick={onInstall}
               type="button"
             >
-              {isInstalling ? 'Installing…' : 'Install'}
+              {isInstalling ? t('installing') : t('install')}
             </button>
             <button
               className="admin-button admin-button-secondary"
               onClick={onEdit}
               type="button"
             >
-              Open in designer
+              {t('openDesigner')}
             </button>
             <button
               className="admin-button admin-button-secondary"
               onClick={() => downloadWorkflowExport(template)}
               type="button"
             >
-              Export
+              {t('export')}
             </button>
           </div>
         </div>
@@ -109,13 +110,13 @@ export const WorkflowTemplateDetail = ({
       </div>
 
       <section>
-        <SectionLabel>Steps</SectionLabel>
+        <SectionLabel>{t('steps')}</SectionLabel>
         {steps.length === 0 ? (
           <EmptyState className="mt-3">
-            No steps defined yet — open the designer to build this workflow.
+            {t('noStepsDefined')}
           </EmptyState>
         ) : (
-          <RowList className="mt-3" label="Steps">
+          <RowList className="mt-3" label={t('steps')}>
             {steps.map((step, index) => (
               <Row
                 key={step.id}
@@ -132,7 +133,7 @@ export const WorkflowTemplateDetail = ({
                 }
                 title={step.title ?? step.type}
                 trailing={
-                  <span className="text-xs text-[color:var(--tx3)]">{step.type}</span>
+                  <span className="text-xs text-[color:var(--tx3)]">{t(`stepType.${step.type}`, { defaultValue: step.type })}</span>
                 }
               />
             ))}
@@ -142,31 +143,29 @@ export const WorkflowTemplateDetail = ({
 
       <section>
         <div className="flex items-baseline justify-between gap-3">
-          <SectionLabel>Installations</SectionLabel>
+          <SectionLabel>{t('installations')}</SectionLabel>
           <div className="text-xs text-[color:var(--tx3)]">
-            {installations.length} total
+            {t('total', { count: installations.length })}
           </div>
         </div>
         {installations.length === 0 ? (
           <EmptyState className="mt-3">
-            Not installed yet. Install to attach triggers and start runs.
+            {t('notInstalled')}
           </EmptyState>
         ) : (
-          <RowList className="mt-3" label="Installations">
+          <RowList className="mt-3" label={t('installations')}>
             {installations.map((installation) => (
               <Row
                 key={installation.id}
                 onClick={() => onSelectInstallation(installation.id)}
                 selected={installation.id === selectedInstallationId}
                 subtitle={
-                  `v${installation.workflowTemplateVersion} · updated `
-                  + `${formatRelativeTime(installation.updatedAt)
-                    ?? formatTimestamp(installation.updatedAt)}`
+                  t('installationUpdated', { version: installation.workflowTemplateVersion, date: formatRelativeTime(installation.updatedAt) ?? formatTimestamp(installation.updatedAt) })
                 }
-                title={`Installation ${installation.id.slice(0, 8)}`}
+                title={t('installationTitle', { id: installation.id.slice(0, 8) })}
                 trailing={
                   <Pill height="control" tone={getInstallationTone(installation.status)}>
-                    {installation.status}
+                    {t(`installationStatus.${installation.status}`, { defaultValue: installation.status })}
                   </Pill>
                 }
               />

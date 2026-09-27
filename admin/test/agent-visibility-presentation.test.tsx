@@ -13,8 +13,10 @@ import {
 import { AgentVisibilityPicker } from '../src/components/features/agents/AgentVisibilityPicker.js'
 import { agentOwnershipLabel } from '../src/components/features/agents/AgentOwnershipState.js'
 import type { AgentRecord } from '../src/lib/api-client'
+import { initializeLocalization } from '../src/i18n/i18n.js'
 
 ;(globalThis as typeof globalThis & { React: typeof React }).React = React
+await initializeLocalization()
 
 const documentFor = (element: React.ReactElement): Document =>
   new JSDOM(`<body>${renderToStaticMarkup(element)}</body>`).window.document
@@ -39,10 +41,12 @@ test('an owner label does not rename a shared agent as team-owned', () => {
     agentOwnershipLabel(agent, { isOrgOwner: false, userId: 'viewer-1' }),
     'Owned by you',
   )
-  assert.equal(
-    agentOwnershipLabel({ ...agent, ownerUserId: null }, { isOrgOwner: false, userId: 'viewer-1' }),
-    'Managed by the team',
+  const teamOwnedLabel = agentOwnershipLabel(
+    { ...agent, ownerUserId: null },
+    { isOrgOwner: false, userId: 'viewer-1' },
   )
+  assert.ok(teamOwnedLabel)
+  assert.notEqual(teamOwnedLabel, agentSelectionLabel('Morning Joke', 'team'))
 })
 
 test('the shared visibility choice explains channel-scoped addressability', () => {

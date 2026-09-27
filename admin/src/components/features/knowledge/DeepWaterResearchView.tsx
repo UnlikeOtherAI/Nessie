@@ -1,4 +1,5 @@
 import type { DeepWaterBriefOriginRequest, DeepWaterResearchRunView } from '@nessie/schemas'
+import { useTranslation } from 'react-i18next'
 import { useResearchRunList } from '../../../facades/deep-water/hooks'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { Pill } from '../../primitives/Pill'
@@ -8,9 +9,9 @@ import { QueryState } from '../../shared/QueryState'
 import { Row, RowList } from '../../shared/RowList'
 import type { PageHeaderAction } from '../../shared/ResponsivePageHeader'
 import {
-  STATUS_LABEL,
   STATUS_TONE,
   formatResearchDate,
+  researchStatusLabel,
   researchListPage,
   researchName,
 } from '../deep-water/research-presentation'
@@ -45,37 +46,41 @@ export const DeepWaterResearchView = () => (
   </ResearchBriefHost>
 )
 
-const rowSubtitle = (run: DeepWaterResearchRunView): string =>
+const rowSubtitle = (
+  run: DeepWaterResearchRunView,
+  t: (key: string, options?: Record<string, unknown>) => string,
+  locale: string,
+): string =>
   [
-    formatResearchDate(run.createdAt),
-    run.origin.kind === 'agent' ? 'Started by an agent' : null,
+    formatResearchDate(run.createdAt, locale),
+    run.origin.kind === 'agent' ? t('list.startedByAgent') : null,
   ].filter(Boolean).join(' · ')
 
 const ResearchList = () => {
+  const { t, i18n } = useTranslation('deepWater')
   const { me } = useAuthSession()
   const doorway = useResearchBriefDoorway()
   const list = useResearchRunList()
   const openNew = doorway.openNew
 
   const actions: PageHeaderAction[] = openNew
-    ? [{ id: 'new-research', label: 'New research', onSelect: () => openNew(), primary: true, priority: 100 }]
+    ? [{ id: 'new-research', label: t('common.newResearch'), onSelect: () => openNew(), primary: true, priority: 100 }]
     : []
 
   return (
-    <KnowledgePane actions={actions} title="Research">
+    <KnowledgePane actions={actions} title={t('common.research')}>
       <QueryState
         className="py-16"
-        errorLabel="Your research couldn’t be loaded."
-        loadingLabel="Loading research…"
+        errorLabel={t('common.loadFailed')}
+        loadingLabel={t('common.loading')}
         query={list.query}
       >
         {() => {
           const shown = researchListPage({ count: list.items.length, hasMore: list.canNext, index: list.page })
           return shown.kind === 'no_research' ? (
             <div className="mx-auto max-w-md px-6 py-16">
-              <EmptyState title="No research yet">
-                Research you start here or from a conversation — and research an agent starts for you — appears
-                here.
+              <EmptyState title={t('common.noResearch')}>
+                {t('common.noResearchBody')}
               </EmptyState>
             </div>
           ) : (
@@ -85,16 +90,16 @@ const ResearchList = () => {
                   {shown.note}
                 </p>
               ) : (
-                <RowList label="Research">
+                <RowList label={t('common.research')}>
                   {list.items.map((run) => (
                     <Row
                       data={{ 'data-research-run': run.id }}
                       key={run.id}
-                      subtitle={rowSubtitle(run)}
+                      subtitle={rowSubtitle(run, t, i18n.language)}
                       title={researchName(run)}
                       trailing={(
                         <Pill size="sm" tone={STATUS_TONE[run.status]} uppercase={false}>
-                          {STATUS_LABEL[run.status]}
+                          {researchStatusLabel(run.status)}
                         </Pill>
                       )}
                     >

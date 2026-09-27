@@ -138,6 +138,9 @@ const [
   import('@ironcalc/wasm'),
 ])
 
+const { initializeLocalization } = await import('../src/i18n/i18n')
+await initializeLocalization()
+
 const { attachModelBridge, intentFromCall, isEmptyFlush, mutatingMethodNames } = bridgeModule
 const { SPREADSHEET_THEME_KEYS, spreadsheetThemeVariables } = themeModule
 const { HEADER_COLUMN_WIDTH, HEADER_ROW_HEIGHT, cellRect } = geometryModule

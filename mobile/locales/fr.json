@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "Nessie utilise l’appareil photo pour vous permettre de prendre une photo de profil.",
+    "NSMicrophoneUsageDescription": "Nessie utilise le microphone pour la dictée vocale et les appels avec votre assistant personnel.",
+    "NSPhotoLibraryUsageDescription": "Nessie a besoin d’accéder à vos photos pour que vous puissiez choisir une photo de profil.",
+    "NSLocalNetworkUsageDescription": "AppReveal expose un serveur MCP de débogage sur le réseau local pour les tests assistés par l’IA."
+  }
+}

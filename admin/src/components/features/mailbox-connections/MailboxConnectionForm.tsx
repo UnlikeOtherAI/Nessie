@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 
 import type {
@@ -123,6 +124,7 @@ const discoveryKey = (input: {
  * host to a password form on its own.
  */
 export const MailboxConnectionForm = ({ scope, teamId: namedTeamId, onConnected }: MailboxConnectionFormProps) => {
+  const { t } = useTranslation('mailConnections')
   const connect = useConnectMailbox()
   const { mutateAsync: discoverMailbox } = useDiscoverMailbox()
   const startComms = useStartCommsConnection()
@@ -173,8 +175,8 @@ export const MailboxConnectionForm = ({ scope, teamId: namedTeamId, onConnected 
   const failWith = useCallback((cause: unknown, fallback: string) => {
     setNotice(null)
     setErrorCode(mailboxErrorCode(cause))
-    setError(mailboxErrorMessage(cause, fallback))
-  }, [])
+    setError(mailboxErrorMessage(cause, fallback, (key) => t(key)))
+  }, [t])
 
   const reset = useCallback(() => {
     activeDiscoveryKey.current = ''
@@ -222,7 +224,7 @@ export const MailboxConnectionForm = ({ scope, teamId: namedTeamId, onConnected 
       .catch((cause: unknown) => {
         if (activeDiscoveryKey.current === key) {
           setDiscovery(null)
-          failWith(cause, 'We could not find the settings automatically.')
+          failWith(cause, t('setup.discoveryFailed'))
         }
         return null
       })
@@ -233,7 +235,7 @@ export const MailboxConnectionForm = ({ scope, teamId: namedTeamId, onConnected 
 
     inFlightDiscovery.current = { key, promise }
     return promise
-  }, [discoverMailbox, failWith, form.teamId, scope])
+  }, [discoverMailbox, failWith, form.teamId, scope, t])
 
   useEffect(() => {
     if (!shouldDiscoverMailbox(screen)) {
@@ -276,7 +278,7 @@ export const MailboxConnectionForm = ({ scope, teamId: namedTeamId, onConnected 
       window.location.assign(result.authorizeUrl)
     } catch (cause) {
       setScreen('start')
-      failWith(cause, 'Connection wasn\'t completed. Please try again.')
+      failWith(cause, t('setup.connectionRetry'))
       window.requestAnimationFrame(() => emailInput.current?.focus({ preventScroll: true }))
     }
   }
@@ -321,7 +323,7 @@ export const MailboxConnectionForm = ({ scope, teamId: namedTeamId, onConnected 
     if (!isUsableEmailAddress(address)) {
       setNotice(null)
       setErrorCode('INVALID_EMAIL_ADDRESS')
-      setError('Enter a valid email address.')
+      setError(t('setup.validEmail'))
       return
     }
     clearFeedback()
@@ -416,18 +418,15 @@ export const MailboxConnectionForm = ({ scope, teamId: namedTeamId, onConnected 
       onError: (cause: unknown) => {
         const detail = mailboxConnectionDiagnosis(cause)
         setDiagnosis(detail)
-        // A refusal carrying a diagnosis was written about *these* endpoints and
-        // says which leg failed; the code-keyed sentences are the generic
-        // fallback for refusals that know less. Letting the map win here would
-        // replace "we connected to your inbox but not your outgoing server"
-        // with "we could not connect to the server", losing the only part
-        // somebody can act on.
-        if (detail && cause instanceof Error && cause.message) {
+        // The diagnosis identifies which endpoint failed and is rendered on
+        // the next step. Keep its structural detail while translating the
+        // error sentence through the stable refusal code.
+        if (detail) {
           setNotice(null)
           setErrorCode(mailboxErrorCode(cause))
-          setError(cause.message)
+          setError(mailboxErrorMessage(cause, t('setup.genericConnectError'), (key) => t(key)))
         } else {
-          failWith(cause, 'Could not connect this mailbox.')
+          failWith(cause, t('setup.genericConnectError'))
         }
         const next = nextStepAfterConnectFailure(from, detail)
         if (next !== from) setScreen(next)
@@ -485,7 +484,7 @@ export const MailboxConnectionForm = ({ scope, teamId: namedTeamId, onConnected 
         onClick={() => setOpen(true)}
         type="button"
       >
-        Connect email
+        {t('setup.connectEmail')}
       </button>
     )
   }
@@ -496,7 +495,7 @@ export const MailboxConnectionForm = ({ scope, teamId: namedTeamId, onConnected 
       onClose={close}
       open={open}
       size="lg"
-      title="Connect email"
+      title={t('setup.connectEmail')}
     >
       {screen === 'start' ? (
         <MailboxAddressStart
@@ -514,8 +513,7 @@ export const MailboxConnectionForm = ({ scope, teamId: namedTeamId, onConnected 
           onICloud={() => {
             clearError()
             setNotice(
-              'Enter your iCloud email address and continue. We will guide you to an app-specific '
-              + 'password if it is needed.',
+              t('setup.icloudNotice'),
             )
             emailInput.current?.focus({ preventScroll: true })
           }}
@@ -525,7 +523,7 @@ export const MailboxConnectionForm = ({ scope, teamId: namedTeamId, onConnected 
             // and every other provider goes through the address too.
             clearError()
             setNotice(
-              'Enter your email address and continue. We will find the settings for it.',
+              t('setup.otherNotice'),
             )
             emailInput.current?.focus({ preventScroll: true })
           }}
@@ -536,8 +534,7 @@ export const MailboxConnectionForm = ({ scope, teamId: namedTeamId, onConnected 
             }
             clearError()
             setNotice(
-              'A shared mailbox connects with its own secure server credential. Enter its address '
-              + 'and continue.',
+              t('setup.sharedNotice'),
             )
             emailInput.current?.focus({ preventScroll: true })
           }}

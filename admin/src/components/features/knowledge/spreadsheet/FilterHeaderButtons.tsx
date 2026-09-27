@@ -1,6 +1,7 @@
 import { faFilter } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { Model } from '@ironcalc/wasm'
 import { columnIndexToLabel, type SpreadsheetSelection } from '@nessie/schemas'
 import { cellRect, HEADER_COLUMN_WIDTH, HEADER_ROW_HEIGHT } from './spreadsheet-geometry'
@@ -53,6 +54,7 @@ export const FilterHeaderButtons = ({
   revision,
   sheet,
 }: FilterHeaderButtonsProps) => {
+  const { t } = useTranslation('spreadsheet')
   const [placed, setPlaced] = useState<Placed[]>([])
 
   useEffect(() => {
@@ -88,7 +90,7 @@ export const FilterHeaderButtons = ({
 
   return (
     <div
-      aria-label="Column filters"
+      aria-label={t('columnFilters')}
       className="pointer-events-none absolute inset-0"
       data-testid="spreadsheet-filter-headers"
     >
@@ -96,7 +98,7 @@ export const FilterHeaderButtons = ({
         const active = activeColumns.has(entry.column)
         return (
           <button
-            aria-label={`Filter column ${columnIndexToLabel(entry.column)}`}
+            aria-label={t('filterColumn', { column: columnIndexToLabel(entry.column) })}
             aria-pressed={active}
             className={[
               'pointer-events-auto absolute flex h-4 w-4 items-center justify-center rounded-sm',

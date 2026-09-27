@@ -4,6 +4,7 @@ import type {
   AppListResponse,
   AppSummaryRecord,
 } from '@nessie/schemas'
+import { appText } from '../../../i18n/apps'
 
 /**
  * How the catalogue arranges itself: which apps a section holds, how much of it
@@ -30,8 +31,8 @@ export const APPS_FILTER_STORAGE_KEY = 'nessie.apps.filter'
 export const APP_FILTER_ORDER: readonly AppFilter[] = ['all', 'installed']
 
 export const APP_FILTER_LABELS: Record<AppFilter, string> = {
-  all: 'All',
-  installed: 'Installed',
+  get all() { return appText('catalogue.all') },
+  get installed() { return appText('catalogue.installed') },
 }
 
 export const parseAppFilter = (raw: string | null): AppFilter =>
@@ -272,7 +273,7 @@ export type AppCategoryOption = {
 export const appCategoryOptions = (
   sections: readonly AppCategorySectionModel[],
 ): AppCategoryOption[] => [
-  { label: 'All categories', value: ALL_CATEGORIES_VALUE },
+  { label: appText('catalogue.allCategories'), value: ALL_CATEGORIES_VALUE },
   ...sections.map((section) => ({
     label: `${section.label} (${section.total})`,
     value: section.category,
@@ -304,11 +305,13 @@ export const sectionOffersShowAll = (
 export const sectionToggleLabel = (
   section: AppShelfModel,
   expanded: boolean,
-): string => (expanded ? 'Show less ↑' : `Show all ${section.total} →`)
+): string => expanded
+  ? appText('catalogue.showLess')
+  : appText('catalogue.showAll', { count: section.total })
 
 /** "Load more" only while the server says pages remain. */
 export const sectionRemainingLabel = (loaded: number, total: number): string =>
-  `Load more (${Math.max(0, total - loaded)} left)`
+  appText('catalogue.loadMore', { count: Math.max(0, total - loaded) })
 
 // ─── Search results ─────────────────────────────────────────────────────────
 
@@ -329,12 +332,10 @@ export const catalogueMatchTotal = (
  */
 export const searchTruncationNote = (shown: number, total: number): string | null =>
   total > shown
-    ? `Showing the ${shown} closest matches — narrow the search to see the rest.`
+    ? appText('catalogue.truncation', { shown })
     : null
 
 // ─── Empty grid ─────────────────────────────────────────────────────────────
-
-const ADD_CUSTOM_LABEL = 'Add custom app'
 
 export type AppCatalogueNudge = { actionLabel: string; message: string }
 
@@ -348,8 +349,8 @@ export type AppCatalogueNudge = { actionLabel: string; message: string }
  * emphasis.
  */
 export const CATALOGUE_FOOTER_NUDGE: AppCatalogueNudge = {
-  actionLabel: ADD_CUSTOM_LABEL,
-  message: "Can't find what you need? Connect a tool by its address.",
+  get actionLabel() { return appText('catalogue.addCustomShort') },
+  get message() { return appText('catalogue.footerNudge') },
 }
 
 /**
@@ -369,7 +370,7 @@ export type AppCatalogueEmptyModel = {
 
 const ADD_CUSTOM_ACTION: AppCatalogueEmptyAction = {
   id: 'add-custom',
-  label: ADD_CUSTOM_LABEL,
+  get label() { return appText('catalogue.addCustomShort') },
 }
 
 /**
@@ -395,31 +396,27 @@ export const catalogueEmptyMessage = (input: {
   if (input.totalCount === 0) {
     return {
       actions: [ADD_CUSTOM_ACTION],
-      message:
-        'No apps have been published to your catalogue yet. '
-        + 'Connect a tool by its address to add the first one.',
+      message: appText('catalogue.catalogueEmpty'),
     }
   }
   if (query.length > 0 && input.filter === 'installed') {
     // The narrowing is half the answer: the app may well be in the catalogue,
     // it is just not one of the ones this team has connected.
     return {
-      actions: [{ id: 'browse-all', label: 'Search all apps' }, ADD_CUSTOM_ACTION],
-      message: `None of your installed apps match "${query}".`,
+      actions: [{ id: 'browse-all', label: appText('catalogue.searchAll') }, ADD_CUSTOM_ACTION],
+      message: appText('catalogue.noInstalledMatches', { query }),
     }
   }
   if (query.length > 0) {
     return {
       actions: [ADD_CUSTOM_ACTION],
-      message:
-        `No apps match "${query}". Try a different word — `
-        + 'or connect a tool by its address.',
+      message: appText('catalogue.noMatches', { query }),
     }
   }
   if (input.filter === 'installed') {
     return {
-      actions: [{ id: 'browse-all', label: 'Browse all apps' }, ADD_CUSTOM_ACTION],
-      message: "You haven't connected any apps yet.",
+      actions: [{ id: 'browse-all', label: appText('catalogue.browseAll') }, ADD_CUSTOM_ACTION],
+      message: appText('catalogue.noneInstalled'),
     }
   }
   return { actions: [ADD_CUSTOM_ACTION], message: CATALOGUE_FOOTER_NUDGE.message }

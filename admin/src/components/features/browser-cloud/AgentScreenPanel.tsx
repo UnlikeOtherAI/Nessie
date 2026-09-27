@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
 
 import type { AgentRecord } from '../../../lib/api-client'
 import { useSidePanelGeometry } from '../../../hooks/useSidePanelGeometry'
@@ -50,6 +51,7 @@ type AgentScreenPanelProps = {
  * thought from the caller.
  */
 export const AgentScreenPanel = ({ agent, sessionId, onClose, threadId }: AgentScreenPanelProps) => {
+  const { t } = useTranslation('browserCloud')
   // The reply thread stands immediately to this panel's left, and the handle
   // between them belongs to this panel. The hook links the two only while
   // both are on screen, so naming the thread's key costs nothing when there
@@ -115,7 +117,7 @@ export const AgentScreenPanel = ({ agent, sessionId, onClose, threadId }: AgentS
   const overlay = useOverlay({
     id: 'agent-screen-fullscreen',
     kind: 'modal',
-    label: 'Exit full screen',
+    label: t('navigation.exitFullscreen'),
     onClose: exitFullscreen,
     open: fullscreen,
   })
@@ -137,7 +139,7 @@ export const AgentScreenPanel = ({ agent, sessionId, onClose, threadId }: AgentS
   useLocalBack({
     active: !overlay.mounted,
     id: 'chat-tool:browser',
-    label: 'Back to conversation',
+    label: t('navigation.backToConversation'),
     onBack: onClose,
     priority: LOCAL_BACK_PRIORITY.chatToolPanel,
   })
@@ -149,7 +151,7 @@ export const AgentScreenPanel = ({ agent, sessionId, onClose, threadId }: AgentS
       id: 'agent-screen-fullscreen-toggle',
       items: null,
       kind: 'button' as const,
-      label: overlay.mounted ? 'Exit full screen' : 'Full screen',
+      label: t(overlay.mounted ? 'navigation.exitFullscreen' : 'navigation.fullscreen'),
       perform: overlay.mounted ? overlay.requestClose : () => setFullscreen(true),
       primary: true,
       priority: 100,
@@ -157,15 +159,15 @@ export const AgentScreenPanel = ({ agent, sessionId, onClose, threadId }: AgentS
       submit: false,
       tone: null,
     }],
-    back: { label: 'Back to conversation', onBack: onClose },
-    title: 'Browser',
+    back: { label: t('navigation.backToConversation'), onBack: onClose },
+    title: t('common.browser'),
   })
 
   if (overlay.mounted) {
     return (
       <OverlayPortal>
         <div
-          aria-label="Browser"
+          aria-label={t('common.browser')}
           aria-modal="true"
           className="fixed inset-0 flex flex-col bg-[color:var(--main)] pb-[env(safe-area-inset-bottom,0px)] pt-[env(safe-area-inset-top,0px)]"
           ref={overlay.panelRef}
@@ -175,21 +177,21 @@ export const AgentScreenPanel = ({ agent, sessionId, onClose, threadId }: AgentS
         >
           {nativeBarOwnsHeader ? null : (
           <header className="flex flex-shrink-0 items-center justify-between gap-2 border-b border-[color:var(--sep)] px-4 py-3">
-            <h2 className="text-sm font-semibold text-[color:var(--tx)]">Browser</h2>
+            <h2 className="text-sm font-semibold text-[color:var(--tx)]">{t('common.browser')}</h2>
             <div className="flex items-center gap-2">
               <button
                 className="admin-button admin-button-secondary admin-button-compact"
                 onClick={overlay.requestClose}
                 type="button"
               >
-                Exit full screen
+                {t('navigation.exitFullscreen')}
               </button>
               <button
                 className="admin-button admin-button-secondary admin-button-compact"
                 onClick={onClose}
                 type="button"
               >
-                Close
+                {t('common.close')}
               </button>
             </div>
           </header>
@@ -212,7 +214,7 @@ export const AgentScreenPanel = ({ agent, sessionId, onClose, threadId }: AgentS
 
   return (
     <SidePanelShell
-      ariaLabel="Browser"
+      ariaLabel={t('common.browser')}
       isClosing={false}
       onClose={onClose}
       panelWidth={geometry.panelWidth}
@@ -224,21 +226,21 @@ export const AgentScreenPanel = ({ agent, sessionId, onClose, threadId }: AgentS
       {nativeBarOwnsHeader ? null : (
       <header className="flex flex-shrink-0 items-center gap-2 border-b border-[color:var(--sep)] px-4 py-3">
         {phoneLayout ? (
-          <PhoneBackButton label="Back to conversation" onBack={onClose} />
+        <PhoneBackButton label={t('navigation.backToConversation')} onBack={onClose} />
         ) : null}
-        <h2 className="flex-1 truncate text-sm font-semibold text-[color:var(--tx)]">Browser</h2>
+        <h2 className="flex-1 truncate text-sm font-semibold text-[color:var(--tx)]">{t('common.browser')}</h2>
         {sessionId === null ? null : (
           <button
             className="admin-button admin-button-secondary admin-button-compact"
             onClick={() => setFullscreen(true)}
             type="button"
           >
-            Full screen
+            {t('navigation.fullscreen')}
           </button>
         )}
         {phoneLayout ? null : (
           <button
-            aria-label="Close browser panel"
+            aria-label={t('navigation.closePanel')}
             className="admin-icon-button"
             onClick={onClose}
             type="button"

@@ -1,5 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { UoaBillingCreditsPanel } from '../components/features/billing/UoaBillingCreditsPanel'
 import { UoaBillingRecurringAddonsPanel } from '../components/features/billing/UoaBillingRecurringAddonsPanel'
 import {
@@ -9,7 +10,6 @@ import {
 import { Notice } from '../components/primitives/Notice'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import {
-  getUoaBillingCheckoutReturnNotice,
   parseUoaBillingCheckoutReturn,
   UOA_BILLING_CHECKOUT_RETURN_PARAMETER,
 } from '../facades/billing/checkout-return'
@@ -30,7 +30,8 @@ import { useAuthSession } from '../providers/AuthSessionProvider'
  * component and only its name changes. Local telemetry is never rendered here
  * (Admin › Usage and limits is that).
  */
-const CreditsScreen = ({ eyebrow, title }: { eyebrow: string; title: string }) => {
+const CreditsScreen = ({ eyebrowKey, titleKey }: { eyebrowKey: string; titleKey: string }) => {
+  const { t } = useTranslation('billing')
   const { me } = useAuthSession()
   const billingCapability = useUoaBillingCapability()
   const queryClient = useQueryClient()
@@ -46,7 +47,11 @@ const CreditsScreen = ({ eyebrow, title }: { eyebrow: string; title: string }) =
   const checkoutIntent = useConsumedIntent(UOA_BILLING_CHECKOUT_RETURN_PARAMETER)
   const checkoutReturn = parseUoaBillingCheckoutReturn(checkoutIntent.value)
   const checkoutNotice = checkoutReturn
-    ? getUoaBillingCheckoutReturnNotice(checkoutReturn)
+    ? {
+      title: t('checkout.title'),
+      message: checkoutReturn === 'checkout_cancelled'
+        ? t('checkout.cancelled') : t('checkout.complete'),
+    }
     : null
 
   useEffect(() => {
@@ -75,7 +80,7 @@ const CreditsScreen = ({ eyebrow, title }: { eyebrow: string; title: string }) =
   if (!me) {
     return (
       <section className="flex h-full items-center justify-center text-[color:var(--tx3)]">
-        Sign in to view team credits
+        {t('signInRequired')}
       </section>
     )
   }
@@ -85,8 +90,8 @@ const CreditsScreen = ({ eyebrow, title }: { eyebrow: string; title: string }) =
       <ScreenHeader
         flowOwnsBack={view === 'statement'}
         onBack={view === 'statement' ? () => setView('usage') : undefined}
-        eyebrow={view === 'statement' ? title : eyebrow}
-        title={view === 'statement' ? 'Statement' : title}
+        eyebrow={view === 'statement' ? t(titleKey) : t(eyebrowKey)}
+        title={view === 'statement' ? t('statement.title') : t(titleKey)}
       />
 
       <div className="min-h-0 flex-1 overflow-y-auto px-10 py-9">
@@ -124,7 +129,7 @@ const CreditsScreen = ({ eyebrow, title }: { eyebrow: string; title: string }) =
 }
 
 /** Admin › Credits and billing — where a billing checkout returns. */
-export const BillingPage = () => <CreditsScreen eyebrow="Organisation" title="Credits and billing" />
+export const BillingPage = () => <CreditsScreen eyebrowKey="page.organisationEyebrow" titleKey="page.creditsAndBillingTitle" />
 
 /** Your settings › Usage — the member's projection of the same page. */
-export const PersonalUsagePage = () => <CreditsScreen eyebrow="Your settings" title="Usage" />
+export const PersonalUsagePage = () => <CreditsScreen eyebrowKey="page.yourSettingsEyebrow" titleKey="page.usageTitle" />

@@ -1,11 +1,12 @@
 import type { TicketWorkCardRecord } from '@nessie/schemas'
+import { useTranslation } from 'react-i18next'
 
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { AgentAvatar } from '../../shared/AgentAvatar'
 import {
-  TICKET_WORK_STATE_REASON_LABEL,
   TICKET_WORK_STATUS_DOT,
-  TICKET_WORK_STATUS_LABEL,
+  ticketWorkStateReasonLabel,
+  ticketWorkStatusLabel,
 } from './ticket-work-presentation'
 
 /**
@@ -15,8 +16,9 @@ import {
  */
 export const TicketWorkCardDot = ({ work }: { work: TicketWorkCardRecord }) => {
   const { token } = useAuthSession()
-  const reason = work.stateReason ? ` — ${TICKET_WORK_STATE_REASON_LABEL[work.stateReason]}` : ''
-  const label = `${work.agentName} · ${TICKET_WORK_STATUS_LABEL[work.status]}${reason}`
+  const { t } = useTranslation('triggers')
+  const reason = work.stateReason ? ` — ${ticketWorkStateReasonLabel(work.stateReason)}` : ''
+  const label = t('ticket.workUi.cardLabel', { agent: work.agentName, status: ticketWorkStatusLabel(work.status), reason })
   return (
     <span
       aria-label={label}

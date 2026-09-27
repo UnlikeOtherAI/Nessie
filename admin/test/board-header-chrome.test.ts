@@ -26,7 +26,7 @@ const column = source('components/features/projects/kanban/KanbanColumn.tsx')
 
 test('the board names itself, and the project is not repeated above it', () => {
   // The project is one row up in the sidebar and one press back on a phone.
-  assert.match(view, /title=\{onBoard \? board\?\.name : undefined\}/)
+  assert.match(view, /title=\{onBoard && board \? projectBoardName\(board, t\) : undefined\}/)
   assert.doesNotMatch(view, /subtitle=/, 'the board name was the subtitle; it is the title now')
 })
 
@@ -50,13 +50,13 @@ test('the assignee filter is a control in the row, not a menu row in it', () => 
 })
 
 test('Configure carries the view, the archived toggle and Members', () => {
-  for (const [id, label] of [
-    ['view-cards', 'Cards'],
-    ['view-lines', 'Lines'],
-    ['show-archived', 'Show archived'],
-    ['project-members', 'Members'],
+  for (const [id, key] of [
+    ['view-cards', 'boardView.cards'],
+    ['view-lines', 'boardView.lines'],
+    ['show-archived', 'boardView.showArchived'],
+    ['project-members', 'boardView.members'],
   ]) {
-    assert.match(view, new RegExp(`id: '${id}',\\s*\\n\\s*label: \`?'?${label}`), `${id} is a Configure row`)
+    assert.match(view, new RegExp(`id: '${id}',[\\s\\S]*?label: t\\('${key}'`), `${id} is a Configure row`)
   }
   // Checked rows, so the menu says which view is on and whether archived work
   // is shown — a menu that only fired would leave both unanswerable.
@@ -104,7 +104,11 @@ test('the board opens on cards, with archived work not shown', () => {
 
 test('archived work is the last column, and nothing can be dropped in it', () => {
   // Appended after the real columns, so it is last and pages with them.
-  assert.match(kanban, /if \(showArchived\) \{\s*\n\s*drawn\.push\(\{ archived: true/)
+  assert.ok(kanban.indexOf('const drawnColumns') < kanban.indexOf('drawn.push({'))
+  assert.match(
+    kanban,
+    /if \(showArchived\) \{\s*drawn\.push\(\{[\s\S]*?archived: true,[\s\S]*?name: t\('boardView\.archivedColumn'\)/,
+  )
   assert.match(kanban, /droppable=\{false\}/)
   assert.match(kanban, /itemIds=\{\[\]\}/)
   // It is not one of `columns`, so no drag can resolve to it: the drop model
@@ -121,5 +125,5 @@ test('the archived drawer under the board is gone', () => {
   assert.doesNotMatch(kanban, /setShowArchived/, 'the toggle is the header’s, not the board’s')
   // The cards themselves are unchanged — they moved, they were not rewritten.
   assert.match(kanban, /<ArchivedTaskCard/)
-  assert.match(kanban, /No cancelled or failed work\./)
+  assert.match(kanban, /t\('board\.noCancelledOrFailedWork'\)/)
 })

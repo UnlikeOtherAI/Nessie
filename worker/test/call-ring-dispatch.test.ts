@@ -60,7 +60,10 @@ test('a ring bypasses foreground surface suppression and native payloads never c
       }],
     },
     pushDelivery: { create: async () => ({ id: 'delivery' }) },
-    user: { findUnique: async () => ({ preferences: {} }) },
+    user: {
+      findMany: async () => [{ id: ids.user, preferences: {}, uoaSub: null }],
+      findUnique: async () => ({ preferences: {} }),
+    },
     // A ring must skip every surface-presence check. Throwing covers the
     // pre-fanout and per-native-token bypasses; this test has no web delivery.
     userPushSurfacePresence: { findMany: async () => { throw new Error('ring checked foreground surface') } },

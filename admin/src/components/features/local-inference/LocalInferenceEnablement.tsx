@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 
 import {
   SETTING_KEYS,
@@ -23,10 +25,6 @@ type LocalInferenceEnablementProps = {
   userId?: string | null
 }
 
-const targetLabel = (scope: SettingScope) => scope === 'organization'
-  ? 'this organisation'
-  : scope === 'team' ? 'this team' : 'this person'
-
 /**
  * The one policy control at the organisation, team and selected-person homes.
  *
@@ -39,6 +37,7 @@ export const LocalInferenceEnablement = ({
   teamId = null,
   userId = null,
 }: LocalInferenceEnablementProps) => {
+  const { t } = useTranslation('settingsConnections')
   const settings = useScopedSettings(
     scope,
     [SETTING_KEYS.localInferenceEnabled],
@@ -50,7 +49,21 @@ export const LocalInferenceEnablement = ({
   const [success, setSuccess] = useState<string | null>(null)
   const setting = settingFor(settings.data, SETTING_KEYS.localInferenceEnabled)
   const state = localInferenceEnablementState(setting)
-  const target = targetLabel(scope)
+  const description = scope === 'organization' ? t('localInference.policy.descriptionOrganisation')
+    : scope === 'team' ? t('localInference.policy.descriptionTeam')
+      : t('localInference.policy.descriptionPerson')
+  const switchLabel = state.enabled
+    ? (scope === 'organization' ? t('localInference.policy.disableOrganisation')
+      : scope === 'team' ? t('localInference.policy.disableTeam') : t('localInference.policy.disablePerson'))
+    : (scope === 'organization' ? t('localInference.policy.enableOrganisation')
+      : scope === 'team' ? t('localInference.policy.enableTeam') : t('localInference.policy.enablePerson'))
+  const summary = state.setAtScope
+    ? (state.setAtScope === 'organization'
+      ? t(state.enabled ? 'localInference.policy.enabledAtOrganisation' : 'localInference.policy.disabledAtOrganisation')
+      : state.setAtScope === 'team'
+        ? t(state.enabled ? 'localInference.policy.enabledAtTeam' : 'localInference.policy.disabledAtTeam')
+        : t(state.enabled ? 'localInference.policy.enabledAtPerson' : 'localInference.policy.disabledAtPerson'))
+    : t('localInference.policy.disabledUntilAdmin')
 
   const commit = (enabled: boolean, locked: boolean, saved: string) => {
     setError(null)
@@ -63,8 +76,7 @@ export const LocalInferenceEnablement = ({
       userId,
       value: enabled,
     }, {
-      onError: (cause) =>
-        setError(cause instanceof Error ? cause.message : 'AI on people’s own computers could not be saved.'),
+      onError: (cause) => setError(formErrorMessage(cause, t('models.policySaveFailed'))),
       onSuccess: () => setSuccess(saved),
     })
   }
@@ -75,39 +87,38 @@ export const LocalInferenceEnablement = ({
       data-testid={`local-inference-policy-${scope}`}
     >
       <div>
-        <SectionLabel as="h2">AI on people’s own computers</SectionLabel>
+        <SectionLabel as="h2">{t('models.ownComputersTitle')}</SectionLabel>
         <p className="mt-1 max-w-3xl text-sm leading-6 text-[color:var(--tx2)]">
-          Permit {target} to use a model installed on their own computer. This only permits
-          setup; it does not discover, inspect, or activate anyone’s computer.
+          {description}
         </p>
       </div>
 
       <QueryState
-        errorLabel="This policy could not be loaded."
-        loadingLabel="Loading policy…"
+        errorLabel={t('models.policyLoadFailed')}
+        loadingLabel={t('models.policyLoading')}
         query={settings}
       >
         {() => (
           <div className="grid gap-3">
             <Notice tone={state.enabled ? 'success' : 'neutral'}>
-              {state.summary}
+              {summary}
             </Notice>
             <ScopedSettingGate setting={setting}>
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <p className="text-sm font-medium text-[color:var(--tx)]">Allow AI on people’s own computers</p>
+                  <p className="text-sm font-medium text-[color:var(--tx)]">{t('models.allowOwnComputers')}</p>
                   <p className="mt-1 text-xs text-[color:var(--tx3)]">
-                    People still choose a specific computer and model for each agent.
+                    {t('localInference.policy.specificComputer')}
                   </p>
                 </div>
                 <Switch
                   checked={state.enabled}
                   disabled={!state.canEdit || write.isPending}
-                  label={`${state.enabled ? 'Disable' : 'Enable'} AI on people’s own computers for ${target}`}
+                  label={switchLabel}
                   onChange={(enabled) => commit(
                     enabled,
                     state.lockedHere,
-                    enabled ? 'Enabled.' : 'Disabled.',
+                    t(enabled ? 'localInference.policy.enabled' : 'localInference.policy.disabled'),
                   )}
                 />
               </div>
@@ -116,7 +127,7 @@ export const LocalInferenceEnablement = ({
               <ScopedSettingLock
                 disabled={write.isPending}
                 locked={state.lockedHere}
-                onChange={(locked) => commit(state.enabled, locked, 'Policy saved.')}
+                onChange={(locked) => commit(state.enabled, locked, t('localInference.policy.saved'))}
                 scope={scope}
               />
             ) : null}

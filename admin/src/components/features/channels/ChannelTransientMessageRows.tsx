@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { AgentIdentity } from '../../shared/agent-identity'
 import type { PendingStreamMessage } from '../../../facades/threads/thinking'
 import type { PresenceView } from '../../../providers/PresenceProvider'
@@ -27,40 +28,43 @@ export const OptimisticMessageRow = ({
   meUserId,
   renderContent,
   token,
-}: OptimisticMessageRowProps) => (
-  <article className="admin-msg-row relative py-1" data-testid="optimistic-message">
-    <UserAvatar
-      avatarAttachmentId={meAvatar.avatarAttachmentId}
-      avatarUrl={meAvatar.avatarUrl}
-      displayName={meDisplayName}
-      size={36}
-      token={token}
-      userId={meUserId}
-    />
-    <div className="min-w-0 flex-1">
-      <div className="flex items-baseline gap-2">
-        <span className="text-sm font-bold text-[var(--tx)]">{meDisplayName}</span>
-        <StatusBadge presence={getPresence(meUserId)} />
-        {entry.status === 'failed' ? (
-          <Pill className="font-semibold" radius="chip" size="sm" tone="danger" uppercase={false}>
-            failed
-          </Pill>
-        ) : (
-          <span
-            className="inline-flex items-center gap-1 text-xs text-[color:var(--tx3)]"
-            title="Sending…"
-          >
-            sending
-            <span className="streaming-dot" />
-          </span>
-        )}
+}: OptimisticMessageRowProps) => {
+  const { t } = useTranslation('channels')
+  return (
+    <article className="admin-msg-row relative py-1" data-testid="optimistic-message">
+      <UserAvatar
+        avatarAttachmentId={meAvatar.avatarAttachmentId}
+        avatarUrl={meAvatar.avatarUrl}
+        displayName={meDisplayName}
+        size={36}
+        token={token}
+        userId={meUserId}
+      />
+      <div className="min-w-0 flex-1">
+        <div className="flex items-baseline gap-2">
+          <span className="text-sm font-bold text-[var(--tx)]">{meDisplayName}</span>
+          <StatusBadge presence={getPresence(meUserId)} />
+          {entry.status === 'failed' ? (
+            <Pill className="font-semibold" radius="chip" size="sm" tone="danger" uppercase={false}>
+              {t('messageFeed.failed')}
+            </Pill>
+          ) : (
+            <span
+              className="inline-flex items-center gap-1 text-xs text-[color:var(--tx3)]"
+              title={t('messageFeed.sending')}
+            >
+              {t('messageFeed.sendingShort')}
+              <span className="streaming-dot" />
+            </span>
+          )}
+        </div>
+        <div className="mt-0.5">
+          <MessageMarkdown renderInlineText={renderContent}>{entry.content}</MessageMarkdown>
+        </div>
       </div>
-      <div className="mt-0.5">
-        <MessageMarkdown renderInlineText={renderContent}>{entry.content}</MessageMarkdown>
-      </div>
-    </div>
-  </article>
-)
+    </article>
+  )
+}
 
 type StreamingMessageRowProps = {
   agent: AgentIdentity | null
@@ -78,32 +82,35 @@ export const StreamingMessageRow = ({
   isDedicatedAgentConversation,
   renderContent,
   token,
-}: StreamingMessageRowProps) => (
-  <article className="admin-msg-row relative py-1">
-    <ChannelAgentGlyph agent={agent} token={token} />
-    <div className="min-w-0 flex-1">
-      <div className="flex items-baseline gap-2">
-        <span className="text-sm font-bold text-[var(--tx)]">{displayName}</span>
-        <span
-          className={[
-            'inline-flex items-center rounded',
-            'bg-[var(--accent-soft)] px-2 py-0.5',
-            'text-[11px] font-semibold text-[var(--thinking)]',
-          ].join(' ')}
-        >
-          {isDedicatedAgentConversation ? 'thinking' : 'running'}
-        </span>
+}: StreamingMessageRowProps) => {
+  const { t } = useTranslation('channels')
+  return (
+    <article className="admin-msg-row relative py-1">
+      <ChannelAgentGlyph agent={agent} token={token} />
+      <div className="min-w-0 flex-1">
+        <div className="flex items-baseline gap-2">
+          <span className="text-sm font-bold text-[var(--tx)]">{displayName}</span>
+          <span
+            className={[
+              'inline-flex items-center rounded',
+              'bg-[var(--accent-soft)] px-2 py-0.5',
+              'text-[11px] font-semibold text-[var(--thinking)]',
+            ].join(' ')}
+          >
+            {isDedicatedAgentConversation ? t('messageFeed.thinking') : t('messageFeed.running')}
+          </span>
+        </div>
+        <div className="mt-0.5 border-l-2 border-[var(--accent)] pl-3">
+          <MessageMarkdown renderInlineText={renderContent}>
+            {entry.content
+              ? entry.content
+              : isDedicatedAgentConversation
+                ? t('messageFeed.namedThinking', { name: displayName })
+                : t('messageFeed.thinkingPlaceholder')}
+          </MessageMarkdown>
+          <span className="streaming-dot" />
+        </div>
       </div>
-      <div className="mt-0.5 border-l-2 border-[var(--accent)] pl-3">
-        <MessageMarkdown renderInlineText={renderContent}>
-          {entry.content
-            ? entry.content
-            : isDedicatedAgentConversation
-              ? `${displayName} is thinking…`
-              : '... thinking ...'}
-        </MessageMarkdown>
-        <span className="streaming-dot" />
-      </div>
-    </div>
-  </article>
-)
+    </article>
+  )
+}

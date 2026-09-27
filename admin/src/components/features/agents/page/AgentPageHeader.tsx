@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { useCloneAgent, useStartAgentConversation } from '../../../../facades/agents/hooks'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
@@ -37,6 +38,7 @@ export const AgentPageHeader = ({
   onBack,
   tabs,
 }: AgentPageHeaderProps) => {
+  const { t } = useTranslation('agentPage')
   const navigate = useNavigate()
   const viewer = useAgentEditViewer()
   const { pushToast } = useToasts()
@@ -51,8 +53,8 @@ export const AgentPageHeader = ({
     }
     startConversation.mutate({ agentId: agent.id }, {
       onError: (error) => pushToast({
-        body: formErrorMessage(error, 'A conversation with this agent could not be opened.'),
-        title: 'No conversation opened',
+        body: formErrorMessage(error, t('header.openConversationFailed')),
+        title: t('header.noConversationOpened'),
       }),
       onSuccess: (result) => void navigate(conversationPath(result.conversation)),
     })
@@ -60,8 +62,8 @@ export const AgentPageHeader = ({
   const copyAgent = () => {
     cloneAgent.mutate(agent.id, {
       onError: (error) => pushToast({
-        body: formErrorMessage(error, 'This agent could not be copied.'),
-        title: 'No copy made',
+        body: formErrorMessage(error, t('header.copyFailed')),
+        title: t('header.noCopyMade'),
       }),
       onSuccess: (copy) => void navigate(`/admin/agents/${copy.id}`),
     })
@@ -73,26 +75,26 @@ export const AgentPageHeader = ({
     ...(!canEdit && !builtIn && agent.visibility !== 'private' ? [{
       disabled: cloneAgent.isPending,
       id: 'copy-agent',
-      label: cloneAgent.isPending ? 'Copying…' : 'Create a copy you own',
+      label: cloneAgent.isPending ? t('header.copying') : t('header.createCopy'),
       onSelect: copyAgent,
       priority: 60,
     } satisfies PageHeaderAction] : []),
     ...(!builtIn || agent.dmAddressable ? [{
       disabled: startConversation.isPending,
       id: 'open-conversation',
-      label: 'Open conversation',
+      label: t('header.openConversation'),
       onSelect: openConversation,
       primary: true,
       priority: 100,
     } satisfies PageHeaderAction] : []),
   ]
 
-  const manager = builtIn ? 'Provided by Nessie' : agentOwnershipLabel(agent, viewer)
+  const manager = builtIn ? t('builtIn.provided') : agentOwnershipLabel(agent, viewer)
 
   return (
     <ScreenHeader
       actions={actions}
-      backLabel="Back to Agents"
+      backLabel={t('header.backToAgents')}
       leading={<AgentAvatarQuickEdit agent={agent} avatarContext={avatarContext} canEdit={canEdit} />}
       onBack={onBack}
       subtitle={
@@ -101,7 +103,7 @@ export const AgentPageHeader = ({
         <AgentIdentityBlock agent={agent} avatar={false} canEditAvatar={canEdit} headingLevel="none">
           <p className="mt-1 text-xs text-[color:var(--tx3)]" data-testid="agent-manager">
             {manager}
-            {!canEdit && !builtIn ? ' · ask them to change it' : ''}
+            {!canEdit && !builtIn ? ` · ${t('about.askManager')}` : ''}
           </p>
         </AgentIdentityBlock>
       }

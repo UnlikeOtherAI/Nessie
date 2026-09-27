@@ -1,4 +1,5 @@
 import { useEffect, useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { MailConversation } from '../components/features/mailbox/MailConversation'
 import { MailboxThreadList, MailboxWorkspace } from '../components/features/mailbox/MailboxWorkspace'
@@ -26,6 +27,7 @@ type MailboxFilter = 'all' | 'inbox' | 'sent'
  * correspondence.
  */
 export const AgentMailboxPage = () => {
+  const { t } = useTranslation('agents')
   const { agentId } = useParams<{ agentId: string }>()
   const [searchParams, setSearchParams] = useSearchParams()
   // In the URL, not component state: a filtered mailbox is a place, so it
@@ -64,7 +66,7 @@ export const AgentMailboxPage = () => {
 
   const mailbox = mailboxQuery.data
   const agentName =
-    agentsQuery.data?.find((agent) => agent.id === agentId)?.name ?? 'Agent'
+    agentsQuery.data?.find((agent) => agent.id === agentId)?.name ?? t('detail.title')
 
   return (
     <div className="flex h-full flex-col">
@@ -73,20 +75,19 @@ export const AgentMailboxPage = () => {
           mailbox
             ? `${mailbox.address}${
               mailbox.sendPolicy === 'approval'
-                ? ' · replies need approval'
+                ? ` · ${t('mailbox.policy.approval')}`
                 : mailbox.sendPolicy === 'auto_reply'
-                  ? ' · replies send automatically'
-                  : ' · sends automatically'
+                  ? ` · ${t('mailbox.policy.autoReply')}`
+                  : ` · ${t('mailbox.policy.auto')}`
             }`
-            : 'No address yet'
+            : t('mailbox.noAddress')
         }
-        title={`${agentName} — Mailbox`}
+        title={t('mailbox.title', { name: agentName })}
       />
 
       {mailboxQuery.isSuccess && !mailbox ? (
         <p className="px-6 py-8 text-center text-sm text-[color:var(--tx3)]">
-          This agent has no address. An organisation owner can give it one from the agent’s
-          Email section.
+          {t('mailbox.noAddressHelp')}
         </p>
       ) : (
         <MailboxWorkspace
@@ -94,12 +95,12 @@ export const AgentMailboxPage = () => {
           conversationList={(
             <aside className="flex min-h-0 flex-col gap-3 overflow-hidden" data-testid="mailbox-conversation-list">
               <TabBar
-                ariaLabel="Filter conversations"
+                ariaLabel={t('mailbox.filter')}
                 fullWidth
                 items={[
-                  { label: 'All', value: 'all' },
-                  { label: 'Inbox', value: 'inbox' },
-                  { label: 'Sent', value: 'sent' },
+                  { label: t('mailbox.all'), value: 'all' },
+                  { label: t('mailbox.inbox'), value: 'inbox' },
+                  { label: t('mailbox.sent'), value: 'sent' },
                 ]}
                 onChange={(value) => setFilter(value)}
                 role="radiogroup"
@@ -107,10 +108,10 @@ export const AgentMailboxPage = () => {
                 value={filter}
               />
               <QueryState
-                emptyLabel="No conversations yet."
-                errorLabel="Could not load this mailbox."
+                emptyLabel={t('mailbox.noConversations')}
+                errorLabel={t('mailbox.loadFailed')}
                 isEmpty={conversations.length === 0}
-                loadingLabel="Loading conversations…"
+                loadingLabel={t('mailbox.loadingConversations')}
                 query={conversationsQuery}
               >
                 {() => (
@@ -129,10 +130,10 @@ export const AgentMailboxPage = () => {
           )}
           conversation={(
             <QueryState
-              emptyLabel="Select a conversation to read it."
-              errorLabel="Could not load this conversation."
+              emptyLabel={t('mailbox.selectConversation')}
+              errorLabel={t('mailbox.conversationFailed')}
               isEmpty={!selectedId || (messagesQuery.data?.length ?? 0) === 0}
-              loadingLabel="Loading messages…"
+              loadingLabel={t('mailbox.loadingMessages')}
               query={messagesQuery}
             >
               {() => <MailConversation messages={messagesQuery.data ?? []} thread={selected} />}

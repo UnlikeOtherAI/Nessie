@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import i18n from '../../../i18n/i18n'
 import type { AgentRecord } from '../../../lib/api-client'
 import { useUpdateAgent } from '../../../facades/agents/hooks'
 import { memberDisplayName } from '../../../lib/member-display-name'
@@ -34,17 +36,19 @@ type AgentOwnershipStateProps = {
 
 export const agentOwnershipLabel = (agent: AgentRecord, viewer: AgentEditViewer): string => {
   const state = agentOwnershipState(agent)
-  const ownerName = memberDisplayName(agent.owner?.displayName) ?? 'another member'
+  const ownerName = memberDisplayName(agent.owner?.displayName)
+    ?? i18n.t('ownership.anotherMember', { ns: 'agents' })
   const isViewerOwner = Boolean(viewer.userId) && agent.ownerUserId === viewer.userId
 
   return state === 'private' || state === 'person_owned'
     ? isViewerOwner
-      ? 'Owned by you'
-      : `Owned by ${ownerName}`
-    : 'Managed by the team'
+      ? i18n.t('ownership.ownedByYou', { ns: 'agents' })
+      : i18n.t('ownership.ownedByNamed', { ns: 'agents', name: ownerName })
+    : i18n.t('ownership.teamOwned', { ns: 'agents' })
 }
 
 export const AgentOwnershipState = ({ agent }: AgentOwnershipStateProps) => {
+  const { t } = useTranslation('agents')
   const viewer = useAgentEditViewer()
   const updateAgent = useUpdateAgent()
   const [pendingAction, setPendingAction] = useState<'transfer' | 'claim' | null>(null)
@@ -89,25 +93,24 @@ export const AgentOwnershipState = ({ agent }: AgentOwnershipStateProps) => {
           onClick={() => setPendingAction(action)}
           type="button"
         >
-          {action === 'transfer' ? 'Transfer ownership to team' : 'Take ownership'}
+          {action === 'transfer' ? t('ownership.transferTeam') : t('ownership.takeOwnership')}
         </button>
       ) : null}
       <ConfirmDialog
         body={
           pendingAction === 'transfer'
-            ? 'Everyone who can access this agent through a channel can edit its instructions, '
-              + 'model, tools and limits.'
-            : 'Only you and organisation owners will be able to edit this agent afterwards.'
+            ? t('ownership.transferBody')
+            : t('ownership.claimBody')
         }
-        confirmLabel={pendingAction === 'transfer' ? 'Transfer ownership to team' : 'Take ownership'}
+        confirmLabel={pendingAction === 'transfer' ? t('ownership.transferTeam') : t('ownership.takeOwnership')}
         onCancel={() => setPendingAction(null)}
         onConfirm={confirm}
         open={pendingAction !== null}
         pending={updateAgent.isPending}
         title={
           pendingAction === 'transfer'
-            ? `Transfer ownership of ${agent.name} to the team?`
-            : `Take ownership of ${agent.name}?`
+            ? t('ownership.transferTitle', { name: agent.name })
+            : t('ownership.claimTitle', { name: agent.name })
         }
       />
     </span>

@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Check, Pencil, Reply, RotateCcw, Smile, ThumbsUp, Trash2 } from 'lucide-react'
 import type { KnowledgeAnnotationReaction } from '../../../../facades/knowledge/comment-hooks'
 import { EmojiReactionButton } from '../../../shared/EmojiReactionButton'
@@ -35,6 +36,7 @@ export const CommentActions = ({
   onEdit,
   onDelete,
 }: CommentActionsProps) => {
+  const { t } = useTranslation('knowledgeContent')
   const reactionSummary = useMemo(() => {
     const counts = new Map<string, { count: number; emoji: string; reactedByMe: boolean }>()
     for (const reaction of reactions) {
@@ -71,9 +73,9 @@ export const CommentActions = ({
 
       <SharedActionToolbar onClick={stop} onPointerDown={stop}>
         <SharedActionButton
-          aria-label="Add thumbs up reaction"
+          aria-label={t('addThumbsUpReaction')}
           onClick={() => react(THUMBS_UP)}
-          title="Thumbs up"
+          title={t('thumbsUp')}
           type="button"
         >
           <ThumbsUp aria-hidden="true" />
@@ -81,13 +83,13 @@ export const CommentActions = ({
         <EmojiReactionButton
           icon={<Smile aria-hidden="true" />}
           onSelect={react}
-          title="Add reaction"
+          title={t('addReaction')}
         />
         {topLevel ? (
           <SharedActionButton
-            aria-label="Reply"
+            aria-label={t('reply')}
             onClick={onReply}
-            title="Reply"
+            title={t('reply')}
             type="button"
           >
             <Reply aria-hidden="true" />
@@ -95,9 +97,9 @@ export const CommentActions = ({
         ) : null}
         {topLevel && canResolve ? (
           <SharedActionButton
-            aria-label={resolved ? 'Reopen' : 'Resolve'}
+            aria-label={resolved ? t('reopen') : t('resolve')}
             onClick={onResolveToggle}
-            title={resolved ? 'Reopen' : 'Resolve'}
+            title={resolved ? t('reopen') : t('resolve')}
             type="button"
           >
             {resolved ? <RotateCcw aria-hidden="true" /> : <Check aria-hidden="true" />}
@@ -105,9 +107,9 @@ export const CommentActions = ({
         ) : null}
         {canModify ? (
           <SharedActionButton
-            aria-label="Edit"
+            aria-label={t('edit')}
             onClick={onEdit}
-            title="Edit"
+            title={t('edit')}
             type="button"
           >
             <Pencil aria-hidden="true" />
@@ -115,9 +117,9 @@ export const CommentActions = ({
         ) : null}
         {canModify ? (
           <SharedActionButton
-            aria-label="Delete"
+            aria-label={t('delete')}
             onClick={onDelete}
-            title="Delete"
+            title={t('delete')}
             type="button"
           >
             <Trash2 aria-hidden="true" />

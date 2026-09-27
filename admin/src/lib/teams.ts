@@ -1,3 +1,4 @@
+import i18n from '../i18n/i18n'
 import type { MeResponse } from '@nessie/schemas'
 
 /**
@@ -48,7 +49,7 @@ export const teamsFromMe = (me: MeResponse | null): Team[] => {
           organizationId: org.organizationId,
           projectId: project.projectId,
           teamId: team.teamId,
-          label: team.teamName ?? project.projectName ?? 'Team',
+          label: team.teamName ?? project.projectName ?? i18n.t('teams.team', { ns: 'shell' }),
           orgName: org.organizationName,
         })
       }

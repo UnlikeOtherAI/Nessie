@@ -12,6 +12,7 @@ import { MemoryRouter } from 'react-router-dom'
 
 import { DetailsAgents } from '../src/components/features/channels/details/DetailsAgents'
 import { AuthSessionProvider } from '../src/providers/AuthSessionProvider'
+import { initializeTestLocalization, catalogText } from './support/localization-assertions.js'
 
 ;(globalThis as typeof globalThis & { React: typeof React }).React = React
 
@@ -37,7 +38,7 @@ if (!('localStorage' in globalThis)) {
 }
 
 const VIEWER = '11111111-1111-4111-8111-111111111111'
-const REASON = 'Only an organisation owner or admin can add or remove agents here'
+const REASON_KEY = 'overhaul.agentManagePermission'
 
 const agent = (id: string, name: string): AgentRecord =>
   ({
@@ -113,14 +114,16 @@ const render = (flags: { viewerCanManageAgents?: boolean; viewerIsMember?: boole
 const buttonAttributes = (html: string, testId: string): string =>
   new RegExp(`<button[^>]*data-testid="${testId}"[^>]*>`).exec(html)?.[0] ?? ''
 
+await initializeTestLocalization()
+
 test('an owner or admin gets working agent Add and Remove controls', () => {
   const html = render({ viewerCanManageAgents: true })
   assert.doesNotMatch(buttonAttributes(html, 'channel-agent-add'), /disabled=""/)
   assert.doesNotMatch(buttonAttributes(html, 'channel-agent-remove'), /disabled=""/)
-  assert.doesNotMatch(html, new RegExp(REASON))
+  assert.doesNotMatch(html, new RegExp(REASON_KEY))
 })
 
-test('a member without that standing sees the agent controls disabled, and who can use them', () => {
+test('a member without that standing sees the agent controls disabled, and who can use them', async () => {
   // The exact shape of the reported defect: a member of the channel, whom the
   // binding routes still refuse. The controls stay on screen, disabled, rather
   // than pressed into a 403 or silently gone (plan R9).
@@ -129,14 +132,14 @@ test('a member without that standing sees the agent controls disabled, and who c
   const remove = buttonAttributes(html, 'channel-agent-remove')
   assert.match(add, /disabled=""/)
   assert.match(remove, /disabled=""/)
-  assert.match(add, new RegExp(`title="${REASON}"`))
-  assert.match(html, /Only an organisation owner or admin can add or remove agents here\./)
+  assert.match(add, new RegExp(`title="${catalogText('channels', REASON_KEY)}"`))
+  assert.ok(html.includes(catalogText('channels', REASON_KEY)))
 
   // The rows themselves stay: seeing which agents are in a channel, and
   // copying one, are wider permissions than placing one.
   assert.match(html, /Bound agent/)
   assert.match(html, /Available agent/)
-  assert.match(html, /title="Create a copy you own"/)
+  assert.ok(html.includes(`title="${catalogText('channels', 'members.cloneAgent')}"`))
 })
 
 test('an admin outside the room keeps the agent controls: management is not participation', () => {
@@ -144,9 +147,9 @@ test('an admin outside the room keeps the agent controls: management is not part
   assert.doesNotMatch(buttonAttributes(html, 'channel-agent-add'), /disabled=""/)
 })
 
-test('the personal assistant offer is withheld from somebody who has not joined', () => {
+test('the personal assistant offer is withheld from somebody who has not joined', async () => {
   // Its route resolves the channel through `getChannelIfMember`, and Details
   // opens on a public channel the reader has not joined.
-  assert.match(render({ viewerIsMember: true }), /Add my assistant/)
-  assert.doesNotMatch(render({ viewerIsMember: false }), /Add my assistant/)
+  assert.ok(render({ viewerIsMember: true }).includes(catalogText('channels', 'assistantPresences.addMine')))
+  assert.ok(!render({ viewerIsMember: false }).includes(catalogText('channels', 'assistantPresences.addMine')))
 })

@@ -3,6 +3,8 @@ import type {
   ChannelRecord,
   PersonalAssistantConfigSummary,
 } from '../../../lib/api-client'
+import type { TFunction } from 'i18next'
+import { useTranslation } from 'react-i18next'
 import { isPersonalAssistantChannel } from '../../../facades/personal-assistant/hooks'
 import { sidebarAriaCurrent } from '../../shared/row-a11y'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
@@ -52,6 +54,7 @@ const AssistantMark = ({ size }: { size: number }) => (
 )
 
 const assistantPills = (
+  t: TFunction,
   agent?: AgentRecord | null,
   channel?: ChannelRecord | null,
   configSummary?: PersonalAssistantConfigSummary,
@@ -59,18 +62,20 @@ const assistantPills = (
   const pills: Array<string> = []
 
   if (agent?.systemManaged) {
-    pills.push('System managed')
+    pills.push(t('personalAssistant.systemManaged'))
   }
 
   if (agent?.surfacePolicy) {
-    pills.push(agent.surfacePolicy === 'dm_only' ? 'DM only' : 'Shared surface')
+    pills.push(agent.surfacePolicy === 'dm_only' ? t('personalAssistant.dmOnly') : t('personalAssistant.sharedSurface'))
   } else if (isPersonalAssistantChannel(channel)) {
-    pills.push('DM only')
+    pills.push(t('personalAssistant.dmOnly'))
   }
 
   if (agent?.delegationMode) {
     pills.push(
-      agent.delegationMode === 'act_as_requesting_user' ? 'Acts as user' : 'No delegation',
+      agent.delegationMode === 'act_as_requesting_user'
+        ? t('personalAssistant.actsAsUser')
+        : t('personalAssistant.noDelegation'),
     )
   }
 
@@ -98,6 +103,7 @@ export const PersonalAssistantSidebarEntry = ({
   token,
   unreadCount = 0,
 }: PersonalAssistantSidebarEntryProps) => {
+  const { t } = useTranslation('agents')
   return (
     <button
       aria-current={sidebarAriaCurrent(active && !activeChild)}
@@ -113,12 +119,12 @@ export const PersonalAssistantSidebarEntry = ({
           color="var(--thinking)"
           fallback={{ kind: 'icon', icon: <AssistantMark size={avatarSize} /> }}
           imageUrl={null}
-          label="Personal Assistant"
+          label={t('personalAssistant.title')}
           size={avatarSize}
         />
       )}
       <span className="min-w-0 flex-1 truncate text-current">
-        Personal Assistant
+        {t('personalAssistant.title')}
       </span>
       {bootstrapping ? (
         <span className="ml-1 h-4 w-4 animate-spin rounded-full border border-[var(--overlay-strong)] border-t-[var(--on-accent)]" />
@@ -152,13 +158,14 @@ export const PersonalAssistantConfigBanner = ({
   channel,
   configSummary,
 }: PersonalAssistantConfigBannerProps) => {
+  const { t, i18n } = useTranslation('agents')
   const { token } = useAuthSession()
 
   if (!isPersonalAssistantChannel(channel)) {
     return null
   }
 
-  const pills = assistantPills(agent, channel, configSummary)
+  const pills = assistantPills(t, agent, channel, configSummary)
 
   return (
     <Notice className="mx-5 mt-3" padding="lg" radius="xl" tone="info">
@@ -167,15 +174,14 @@ export const PersonalAssistantConfigBanner = ({
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-sm font-semibold text-[var(--tx)]">
-              {agent?.name ?? 'Personal Assistant'}
+              {agent?.name ?? t('personalAssistant.title')}
             </span>
             <Pill radius="chip" size="sm" tone="muted">
-              system managed
+              {t('personalAssistant.systemManaged')}
             </Pill>
           </div>
           <p className="mt-1 text-xs leading-5 text-[color:var(--tx2)]">
-            This DM stays private to you. Admin-managed settings can shape behavior,
-            but the assistant still runs with your permissions.
+            {t('personalAssistant.privateDmNotice')}
           </p>
           {pills.length > 0 && (
             <div className="mt-2 flex flex-wrap gap-2">
@@ -189,16 +195,18 @@ export const PersonalAssistantConfigBanner = ({
           {configSummary ? (
             <div className="mt-3 grid gap-2 text-xs leading-5 text-[color:var(--tx2)]">
               <div>
-                <span className="font-semibold text-[var(--tx)]">Prompt preview:</span>{' '}
-                {configSummary.systemPromptPreview?.trim() || 'No custom system prompt configured.'}
+                <span className="font-semibold text-[var(--tx)]">{t('personalAssistant.promptPreview')}</span>{' '}
+                {configSummary.systemPromptPreview?.trim() || t('personalAssistant.noCustomPrompt')}
               </div>
               <div>
-                <span className="font-semibold text-[var(--tx)]">Enabled tools:</span>{' '}
-                {configSummary.toolIds.length > 0 ? configSummary.toolIds.join(', ') : 'No tool overrides enabled.'}
+                <span className="font-semibold text-[var(--tx)]">{t('personalAssistant.enabledTools')}</span>{' '}
+                {configSummary.toolIds.length > 0 ? configSummary.toolIds.join(', ') : t('personalAssistant.noToolOverrides')}
               </div>
               <div>
-                <span className="font-semibold text-[var(--tx)]">Config updated:</span>{' '}
-                {new Date(configSummary.updatedAt).toLocaleString()}
+                <span className="font-semibold text-[var(--tx)]">{t('personalAssistant.configUpdated')}</span>{' '}
+                {new Intl.DateTimeFormat(i18n.resolvedLanguage ?? i18n.language, {
+                  dateStyle: 'medium', timeStyle: 'short',
+                }).format(new Date(configSummary.updatedAt))}
               </div>
             </div>
           ) : null}

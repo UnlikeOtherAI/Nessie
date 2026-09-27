@@ -18,6 +18,11 @@ import { Link } from 'react-router-dom'
 import { PageBody, Section } from '../../shared/PageBody'
 import type { IntegrationSlug } from '@nessie/schemas'
 import { INTEGRATION_GROUPS, integrationPath } from './integrations-shelf'
+import { appText } from '../../../i18n/apps'
+
+const integrationGroupText = (group: string): string => appText(`integrations.groups.${group}`)
+const integrationName = (slug: IntegrationSlug): string => appText(`integrations.items.${slug}.name`)
+const integrationDescription = (slug: IntegrationSlug): string => appText(`integrations.items.${slug}.description`)
 
 // A service with no mark of its own in the icon set (Linear) is drawn by what
 // it is for.
@@ -53,7 +58,7 @@ type IntegrationsShelfProps = {
 export const IntegrationsShelf = ({ onBrowseAll }: IntegrationsShelfProps) => (
   <PageBody>
     {INTEGRATION_GROUPS.map((group) => (
-      <Section key={group.id} title={group.label}>
+      <Section key={group.id} title={integrationGroupText(group.id)}>
         <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" data-testid={`integrations-${group.id}`}>
           {group.items.map((item) => (
             <li key={item.slug}>
@@ -64,8 +69,8 @@ export const IntegrationsShelf = ({ onBrowseAll }: IntegrationsShelfProps) => (
                   icon={ICONS[item.slug]}
                 />
                 <span className="min-w-0">
-                  <span className="block text-sm font-semibold text-[color:var(--tx)]">{item.name}</span>
-                  <span className="mt-0.5 block text-xs leading-5 text-[color:var(--tx3)]">{item.description}</span>
+                  <span className="block text-sm font-semibold text-[color:var(--tx)]">{integrationName(item.slug)}</span>
+                  <span className="mt-0.5 block text-xs leading-5 text-[color:var(--tx3)]">{integrationDescription(item.slug)}</span>
                 </span>
               </Link>
             </li>
@@ -74,11 +79,11 @@ export const IntegrationsShelf = ({ onBrowseAll }: IntegrationsShelfProps) => (
       </Section>
     ))}
     <p className="text-sm text-[color:var(--tx2)]">
-      Looking for something else?{' '}
+      {appText('integrations.footerLead')}{' '}
       <button className="text-[color:var(--lnk)] hover:underline" onClick={onBrowseAll} type="button">
-        Browse all apps
+        {appText('catalogue.browseAll')}
       </button>
-      , or add one of your own by its address.
+      {appText('integrations.footerTail')}
     </p>
   </PageBody>
 )

@@ -1,5 +1,6 @@
 import { faMagnifyingGlass, faXmark } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { appText } from '../../../i18n/apps'
 
 type AppSearchInputProps = {
   onChange: (value: string) => void
@@ -19,7 +20,7 @@ export const AppSearchInput = ({ onChange, value }: AppSearchInputProps) => (
       icon={faMagnifyingGlass}
     />
     <input
-      aria-label="Search apps"
+      aria-label={appText('catalogue.search')}
       className={[
         'h-9 w-full rounded-[var(--radius-md)] border border-[color:var(--sep)]',
         'bg-[color:var(--panel)] pl-9 pr-9 text-[color:var(--tx)]',
@@ -28,13 +29,13 @@ export const AppSearchInput = ({ onChange, value }: AppSearchInputProps) => (
       ].join(' ')}
       data-testid="apps-search-input"
       onChange={(event) => onChange(event.target.value)}
-      placeholder="Search apps…"
+      placeholder={appText('catalogue.searchPlaceholder')}
       type="text"
       value={value}
     />
     {value ? (
       <button
-        aria-label="Clear search"
+        aria-label={appText('catalogue.clearSearch')}
         className={[
           'absolute right-2 top-1/2 flex h-6 w-6 -translate-y-1/2',
           'items-center justify-center rounded-full text-[color:var(--tx3)]',

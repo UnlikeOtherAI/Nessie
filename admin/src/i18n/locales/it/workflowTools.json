@@ -1,0 +1,129 @@
+{
+  "source": {
+    "all": "Tutti",
+    "builtin": "Integrati",
+    "custom": "Su misura",
+    "mcp": "MCP",
+    "session": "Sessione"
+  },
+  "status": {
+    "any": "Qualsiasi stato",
+    "active": "Attivo",
+    "pendingReview": "In attesa di revisione",
+    "disabled": "Disattivato",
+    "tagAll": "Tutti i tag"
+  },
+  "page": {
+    "eyebrow": "Agenti",
+    "title": "Strumenti",
+    "subtitle": "Tutti gli strumenti che puoi assegnare a un agente: quelli forniti da Nessie, quelli dei tuoi connettori e quelli disponibili in una sessione collegata. Aprine uno per esaminarne lo schema e decidere quali agenti possono usarlo.",
+    "filterSource": "Filtra per origine",
+    "filterStatus": "Filtra per stato",
+    "filterTag": "Filtra per tag",
+    "search": "Cerca strumenti",
+    "searchPlaceholder": "Cerca per nome, ID o descrizione…",
+    "noTools": "Nessuno strumento",
+    "emptyRegistry": "In questa distribuzione non è ancora registrato alcuno strumento.",
+    "noMatches": "Nessuno strumento corrisponde ai filtri attuali.",
+    "range": "{{start}}–{{end}} di {{count}}",
+    "registryTitle": "Registro degli strumenti",
+    "advanced": "Avanzate",
+    "allTags": "Tutti i tag"
+  },
+  "detail": {
+    "back": "Torna agli strumenti",
+    "title": "Strumento",
+    "notFound": "Questo strumento non è nel registro. Il relativo connettore potrebbe essere stato rimosso.",
+    "loadToolsError": "Impossibile caricare gli strumenti.",
+    "loadingTool": "Caricamento dello strumento…",
+    "eyebrow": "Strumenti",
+    "agentAccess": "Accesso degli agenti",
+    "explicitHint": "Questo strumento è disattivato per impostazione predefinita. Attiva una riga per concedere esattamente questa autorizzazione all’agente; disattivala per revocare solo quell’autorizzazione.",
+    "standardHint": "Attiva una riga per consentire all’agente di usare questo strumento; disattivala per revocare l’accesso. Un’autorizzazione negata è di sola lettura e ha sempre la precedenza.",
+    "loadAgentsError": "Impossibile caricare gli agenti.",
+    "loadingAgents": "Caricamento degli agenti…",
+    "agentChoiceHint": "Gli strumenti usati da un agente si scelgono nella sua pagina, insieme agli altri. Aprila da",
+    "agentsLink": "Agenti"
+  },
+  "field": {
+    "toolId": "ID strumento",
+    "scopeKey": "Chiave ambito",
+    "version": "Versione",
+    "enabled": "Abilitato",
+    "yes": "Sì",
+    "no": "No",
+    "tags": "Tag",
+    "bundle": "Pacchetto",
+    "mcpInstance": "Istanza MCP",
+    "inputSchema": "Schema di input",
+    "outputSchema": "Schema di output",
+    "transportConfig": "Configurazione trasporto"
+  },
+  "access": {
+    "personalAssistant": "Assistente personale",
+    "grant": "Concedi {{tool}} a {{agent}}",
+    "revoke": "Revoca {{tool}} per {{agent}}",
+    "grantError": "Impossibile modificare l’accesso dell’agente",
+    "revokeError": "Impossibile revocare l’autorizzazione",
+    "createError": "Impossibile concedere l’autorizzazione",
+    "managedTitle": "Gestito da un’autorizzazione Deep Water attiva. Revoca prima gli strumenti di ricerca dipendenti.",
+    "noEditableAgents": "Nessun agente modificabile al momento.",
+    "noAgents": "Nessun agente: creane uno per concedergli questo strumento.",
+    "explicitCount": "Autorizzato esplicitamente per {{granted}} agenti su {{total}}",
+    "count": "Autorizzato per {{granted}} agenti su {{total}}",
+    "explicitLabel": "Accesso esplicito degli agenti",
+    "label": "Accesso degli agenti",
+    "explicitHelp": "Gli strumenti con autorizzazione esplicita restano disattivati finché non viene attivata questa specifica regola. L’ambito di installazione e l’isolamento del tenant vengono comunque verificati in esecuzione.",
+    "denied": "negato"
+  },
+  "review": {
+    "title": "Revisione",
+    "pending": "In attesa di revisione: gli agenti non possono usare questo strumento finché non viene approvato.",
+    "approved": "Approvato. Gli agenti autorizzati qui sotto possono usare questo strumento.",
+    "disabled": "Disattivato. Nessun agente può usare questo strumento.",
+    "approve": "Approva",
+    "disable": "Disattiva",
+    "error": "Impossibile aggiornare questo strumento. Riprova.",
+    "selectedCount": "{{selected}} di {{total}} selezionati",
+    "availableCount_one": "{{count}} strumento del connettore da rivedere",
+    "availableCount_other": "{{count}} strumenti del connettore da rivedere",
+    "clear": "Cancella selezione",
+    "selectAll": "Seleziona tutti quelli mostrati",
+    "applying": "Applicazione…",
+    "approveSelected": "Approva selezionati",
+    "disableSelected": "Disattiva selezionati",
+    "help": "L’approvazione consente agli agenti autorizzati di usare uno strumento. Controlla prima cosa fa ciascuno: un connettore può esporre azioni distruttive insieme a quelle di sola lettura.",
+    "batchError": "Impossibile aggiornare questi strumenti. Riprova.",
+    "availableCount": "{{count}} strumento del connettore da rivedere",
+    "availableCount_few": "{{count}} strumenti del connettore da rivedere"
+  },
+  "table": {
+    "label": "Tabella degli strumenti",
+    "select": "Seleziona per revisione",
+    "open": "Apri",
+    "tool": "Strumento",
+    "source": "Origine",
+    "tags": "Tag",
+    "selectTool": "Seleziona {{tool}} per la revisione"
+  },
+  "badge": {
+    "active": "attivo",
+    "pendingReview": "in attesa di revisione",
+    "disabled": "disattivato",
+    "source": {
+      "builtin": "Integrato",
+      "custom": "Su misura",
+      "executor": "Executor",
+      "mcp": "MCP",
+      "session": "Sessione"
+    }
+  },
+  "transport": {
+    "direct": "Diretto",
+    "executor": "Esecutore",
+    "mcp": "MCP",
+    "http": "HTTP",
+    "stdio": "stdio",
+    "pty": "PTY"
+  }
+}

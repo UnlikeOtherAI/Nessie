@@ -85,6 +85,8 @@ export const AgentConversationRecordSchema = z.object({
   agentId: AgentIdSchema,
   /** Never empty: a General row carries the room's own name. */
   title: NonEmptyStringSchema,
+  /** The stored title is absent; clients translate the generated display title. */
+  titleIsDefault: z.boolean(),
   /** The room's own thread (`agent_id NULL`), listed through the binding arm. */
   isGeneral: z.boolean(),
   channel: AgentConversationChannelSchema,

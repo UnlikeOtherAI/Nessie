@@ -1,6 +1,7 @@
 import type { PropsWithChildren } from 'react'
 import { createQueryClient, QueryProvider as BaseQueryProvider } from '@nessie/client-core'
 import { formErrorMessage } from '../facades/forms/form-errors'
+import i18n from '../i18n/i18n'
 import { notifyMutationError } from './ToastProvider'
 
 /**
@@ -16,7 +17,7 @@ import { notifyMutationError } from './ToastProvider'
  */
 export const adminQueryClient = createQueryClient({
   onMutationError: (error) => {
-    notifyMutationError(formErrorMessage(error, 'Something went wrong'))
+    notifyMutationError(formErrorMessage(error, i18n.t('forms.actionFailed', { ns: 'common' })))
   },
 })
 

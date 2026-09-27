@@ -1,11 +1,11 @@
 import type {
-  AgentTodoActorType,
   AgentTodoStatus,
   AgentTodoStepStatus,
   AgentTodoTemplateStatus,
 } from '@nessie/schemas'
 
 import type { PillTone } from '../../../primitives/Pill'
+import i18n from '../../../../i18n/i18n'
 
 export const todoStatusTone = (status: AgentTodoStatus): PillTone => {
   switch (status) {
@@ -46,10 +46,5 @@ export const stepStatusTone = (status: AgentTodoStepStatus): PillTone => {
   }
 }
 
-export const changedByLabel = (actorType: AgentTodoActorType): string => {
-  if (actorType === 'agent') return 'the agent'
-  return 'a person'
-}
-
 export const formatTodoTimestamp = (value: string): string =>
-  new Date(value).toLocaleString()
+  new Date(value).toLocaleString(i18n.resolvedLanguage ?? i18n.language)

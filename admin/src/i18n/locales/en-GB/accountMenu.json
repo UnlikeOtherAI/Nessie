@@ -1,0 +1,56 @@
+{
+  "accountMenu": "Account menu",
+  "feedback": "Feedback",
+  "accountSettings": "Account settings",
+  "logOut": "Log out",
+  "language": "Language",
+  "status": "Status",
+  "setUpStatus": "Set up a status",
+  "active": "Active",
+  "clearStatus": "Clear status",
+  "editStatuses": "Edit statuses",
+  "availabilityStatus": "Availability — {{status}}",
+  "availabilityChoice": {
+    "auto": "Auto",
+    "active": "Active",
+    "away": "Away"
+  },
+  "availabilityState": {
+    "active": "Active",
+    "away": "Away",
+    "offline": "Offline"
+  },
+  "executors": {
+    "none": "No executors",
+    "allOnline": "All executors online",
+    "allOffline": "No executors online",
+    "someOffline": "Some executors unavailable",
+    "personal": "Executors",
+    "team": "Team executors",
+    "addPersonal": "Add Personal Executor",
+    "addTeam": "Add Team Executor",
+    "showPersonal": "Show personal executors",
+    "showTeam": "Show team executors",
+    "loading": "Loading executors…",
+    "unavailable": "Executor status unavailable",
+    "status": {
+      "pendingPairing": "Pending pairing",
+      "online": "Online",
+      "offline": "Offline",
+      "paused": "Paused",
+      "draining": "Finishing work",
+      "revoked": "Revoked",
+      "error": "Error"
+    }
+  },
+  "languageSaveFailed": "UnlikeOtherAI could not save your language preference.",
+  "overhaul": {
+    "news": "News",
+    "yourSettings": "Your settings",
+    "sendFeedback": "Send feedback",
+    "signOut": "Sign out",
+    "unreadNewsArticles": "{{count}} unread news articles",
+    "alerts": "Alerts",
+    "unreadAlerts": "{{count}} unread alerts"
+  }
+}

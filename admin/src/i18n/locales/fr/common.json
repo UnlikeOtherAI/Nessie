@@ -1,0 +1,265 @@
+{
+  "forms": {
+    "invalidField": "Vérifiez ce champ.",
+    "actionFailed": "Une erreur s’est produite. Réessayez.",
+    "signInAgain": "Votre session a expiré. Reconnectez-vous.",
+    "forbidden": "Vous n’avez pas l’autorisation d’effectuer cette action."
+  },
+  "draft": {
+    "saveFailed": "Enregistrement impossible. Votre brouillon a été conservé."
+  },
+  "toast": {
+    "errorTitle": "Une erreur s’est produite",
+    "dismiss": "Fermer la notification"
+  },
+  "call": {
+    "startedBy": "{{name}} a lancé un appel",
+    "join": "Rejoindre"
+  },
+  "emojiPicker": {
+    "loading": "Chargement des emojis…",
+    "search": "Rechercher des emojis"
+  },
+  "table": {
+    "title": "Tableau",
+    "scrollNamed": "{{name}}. Faites défiler horizontalement pour voir toutes les colonnes.",
+    "expandNamed": "Agrandir {{name}}",
+    "scrollHint": "Faites défiler horizontalement pour voir toutes les colonnes."
+  },
+  "retry": "Réessayer",
+  "runStop": {
+    "stopping": "Arrêt en cours…",
+    "stoppingNamed": "Arrêt de {{name}} en cours…",
+    "stopNamed": "Arrêter {{name}}",
+    "stop": "Arrêter",
+    "failed": "Impossible d’arrêter cette exécution. Réessayez."
+  },
+  "oversize": {
+    "title": "Texte trop long pour le chat",
+    "description": "Vous avez collé {{pastedCount}} caractères. La limite du chat est de {{limit}}. Les longs documents sont difficiles à lire ici et remplissent le contexte du modèle. Envoyez le texte en fichier ou insérez une version plus courte.",
+    "moreCharacters": "{{formattedCount}} caractères supplémentaires",
+    "moreCharacters_one": "{{formattedCount}} caractère supplémentaire",
+    "moreCharacters_few": "{{formattedCount}} caractères supplémentaires",
+    "moreCharacters_many": "{{formattedCount}} caractères supplémentaires",
+    "moreCharacters_other": "{{formattedCount}} caractères supplémentaires",
+    "insertFirst": "Insérer les {{formattedCount}} premiers caractères",
+    "insertFirst_one": "Insérer {{formattedCount}} caractère",
+    "insertFirst_few": "Insérer les {{formattedCount}} premiers caractères",
+    "insertFirst_many": "Insérer les {{formattedCount}} premiers caractères",
+    "insertFirst_other": "Insérer les {{formattedCount}} premiers caractères",
+    "uploadFailed": "Échec de l’importation",
+    "sending": "Envoi en cours…",
+    "sendAsFile": "Envoyer en fichier"
+  },
+  "markdownEditor": {
+    "image": "image",
+    "uploadingNamed": "Importation de {{name}}…",
+    "addFailed": "Impossible d’ajouter {{name}}. Veuillez réessayer."
+  },
+  "dropZone": {
+    "dropInto": "Déposez {{count}} fichiers dans {{name}}",
+    "dropInto_one": "Déposez {{count}} fichier dans {{name}}",
+    "dropInto_few": "Déposez {{count}} fichiers dans {{name}}",
+    "dropInto_many": "Déposez {{count}} fichiers dans {{name}}",
+    "dropInto_other": "Déposez {{count}} fichiers dans {{name}}",
+    "dropToUploadInto": "Déposez ici pour importer dans {{name}}",
+    "dropHere": "Déposez {{count}} fichiers ici",
+    "dropHere_one": "Déposez {{count}} fichier ici",
+    "dropHere_few": "Déposez {{count}} fichiers ici",
+    "dropHere_many": "Déposez {{count}} fichiers ici",
+    "dropHere_other": "Déposez {{count}} fichiers ici",
+    "dropFileHere": "Déposez le fichier ici",
+    "uploadingProgress": "Importation… {{percent}}%"
+  },
+  "memberManagement": {
+    "closeNamed": "Fermer les membres de {{name}}",
+    "title": "Membres de {{name}}",
+    "count": "{{count}} membres",
+    "count_one": "{{count}} membre",
+    "count_few": "{{count}} membres",
+    "count_many": "{{count}} membres",
+    "count_other": "{{count}} membres",
+    "searchPlaceholder": "Rechercher des membres ou des agents…"
+  },
+  "avatarUpload": {
+    "replacePhoto": "Remplacer la photo",
+    "uploadPhoto": "Importer une photo",
+    "remove": "Supprimer",
+    "fileHint": "PNG ou JPG. Les images carrées donnent les meilleurs résultats.",
+    "removeBody": "Cette photo sera supprimée.",
+    "removeTitle": "Supprimer la photo ?"
+  },
+  "close": "Fermer",
+  "closeNamed": "Fermer {{name}}",
+  "loading": "Chargement…",
+  "noMatches": "Aucun résultat",
+  "pagination": {
+    "previousPage": "Page précédente",
+    "previous": "Précédent",
+    "pageOf": "Page {{page}} sur {{total}}",
+    "nextPage": "Page suivante",
+    "next": "Suivant",
+    "itemsPerPage": "Éléments par page"
+  },
+  "assignee": {
+    "unassigned": "Non attribué",
+    "label": "Responsable",
+    "search": "Rechercher des personnes ou des agents…"
+  },
+  "person": {
+    "people": "Personnes",
+    "add": "Ajouter une personne…",
+    "search": "Rechercher des personnes…"
+  },
+  "attachment": {
+    "closeNamedPreview": "Fermer l’aperçu de {{name}}",
+    "downloading": "Téléchargement…",
+    "download": "Télécharger",
+    "closePreview": "Fermer l’aperçu"
+  },
+  "open": "Ouvrir",
+  "visibility": {
+    "protectedChannel": "Canal protégé",
+    "protectedProject": "Projet protégé",
+    "protectedDescription": "Protégé — les personnes extérieures ne voient que son nom et ses membres"
+  },
+  "pdf": {
+    "previewFailed": "Impossible de prévisualiser ce PDF. Téléchargez-le pour l’ouvrir dans une autre application.",
+    "loading": "Chargement du PDF…",
+    "namedPage": "{{title}}, page {{page}}",
+    "retry": "Réessayer l’aperçu"
+  },
+  "screenshot": {
+    "singular": "Capture d’écran",
+    "viewNamed": "Afficher {{name}}",
+    "count": "{{count}} captures d’écran",
+    "count_one": "Capture d’écran",
+    "count_few": "{{count}} captures d’écran",
+    "count_many": "{{count}} captures d’écran",
+    "count_other": "{{count}} captures d’écran"
+  },
+  "header": {
+    "moreActions": "Autres actions de la page",
+    "backFrom": "Retour depuis {{title}}"
+  },
+  "cancel": "Annuler",
+  "save": "Enregistrer",
+  "saving": "Enregistrement…",
+  "resizeColumn": "Redimensionner la colonne",
+  "reaction": {
+    "add": "Ajouter une réaction emoji"
+  },
+  "crop": {
+    "editImage": "Modifier l’image",
+    "descriptionCircle": "Faites glisser l’image pour la repositionner et utilisez la molette ou le curseur pour zoomer. Le cercle sera enregistré.",
+    "descriptionRounded": "Faites glisser l’image pour la repositionner et utilisez la molette ou le curseur pour zoomer. Le carré arrondi sera enregistré.",
+    "zoom": "Zoom"
+  },
+  "formatting": {
+    "label": "Mise en forme",
+    "bold": "Gras",
+    "italic": "Italique",
+    "heading": "Titre {{level}}",
+    "bulletList": "Liste à puces",
+    "numberedList": "Liste numérotée",
+    "quote": "Citation",
+    "inlineCode": "Code en ligne",
+    "codeBlock": "Bloc de code",
+    "link": "Lien",
+    "linkUrl": "URL du lien",
+    "image": "Image"
+  },
+  "actorKind": {
+    "person": "personne",
+    "agent": "agent",
+    "service": "service",
+    "system": "système",
+    "identity": "{{kind}} {{id}}"
+  },
+  "codeInput": {
+    "characterPosition": "{{label}} : caractère {{position}} sur {{total}}"
+  },
+  "colourField": {
+    "pickerNamed": "{{label}} : sélecteur de couleur",
+    "hexValueNamed": "{{label}} : valeur hexadécimale de la couleur"
+  },
+  "colourFor": "{{label}} : {{colour}}",
+  "hexColour": "Couleur hexadécimale",
+  "invalidHexColour": "Utilisez # suivi de six chiffres hexadécimaux.",
+  "colourNames": {
+    "grey": "Gris",
+    "red": "Rouge",
+    "orange": "Orange",
+    "amber": "Ambre",
+    "yellow": "Jaune",
+    "green": "Vert",
+    "teal": "Turquoise",
+    "blue": "Bleu",
+    "indigo": "Indigo",
+    "violet": "Violet",
+    "pink": "Rose",
+    "brown": "Marron"
+  },
+  "sessionDebug": {
+    "open": "Ouvrir le diagnostic de session",
+    "title": "Diagnostic de session",
+    "shortTitle": "Diagnostic",
+    "copied": "Copié",
+    "copy": "Copier dans le presse-papiers",
+    "description": "Jeton, données décodées, stockage local et cookies. Données sensibles — ne les partagez qu’avec des personnes de confiance.",
+    "jsonLabel": "JSON du diagnostic de session",
+    "importFailed": "Impossible d’importer cette session.",
+    "importJson": "Importer le JSON de session",
+    "useOtherDevice": "Utiliser une session d’un autre appareil",
+    "signInWithSession": "Se connecter avec une session",
+    "importDescription": "Collez le JSON copié depuis le diagnostic de session d’un autre appareil connecté. Il contient un identifiant d’accès ; seul son jeton d’accès est utilisé, jusqu’à son expiration.",
+    "checking": "Vérification de la session…",
+    "importJsonLabel": "JSON du diagnostic de session à importer",
+    "importTitle": "Importer une session",
+    "errors": {
+      "missingDump": "Collez un extrait JSON du diagnostic de session.",
+      "oversizedDump": "Ce JSON de diagnostic de session est trop volumineux.",
+      "invalidJson": "Collez un JSON de diagnostic de session valide.",
+      "missingToken": "Cet extrait de session ne contient aucun jeton d’accès.",
+      "wrongServer": "Cet extrait de session appartient à un autre serveur Nessie.",
+      "unusableToken": "Cet extrait de session ne contient aucun jeton d’accès utilisable.",
+      "conflictingTokens": "Cet extrait de session contient des jetons d’accès contradictoires."
+    }
+  },
+  "ownerAccessRequired": "Accès propriétaire requis",
+  "superAdminAccessRequired": "Accès super-administrateur de l’instance requis",
+  "required": "Obligatoire",
+  "textPreview": {
+    "unavailable": "Aperçu indisponible.",
+    "loading": "Chargement de l’aperçu…"
+  },
+  "removeNamed": "Retirer {{name}}",
+  "agentAvatarNamed": "Avatar de {{name}}",
+  "agentAvatar": "Avatar de l’agent",
+  "attachmentImage": {
+    "loading": "Chargement de l’image",
+    "removed": "Image supprimée",
+    "loadFailed": "Impossible de charger {{name}}",
+    "image": "Image"
+  },
+  "back": "Retour",
+  "copied": "Copié",
+  "copy": "Copier",
+  "viewNamed": "Voir {{name}}",
+  "unknownUser": "Utilisateur inconnu",
+  "unknownAgent": "Agent inconnu",
+  "tokenInput": {
+    "createNamed": "Créer « {{name}} »",
+    "createFailed": "Impossible de créer cet élément. Veuillez réessayer.",
+    "nothingToChoose": "Aucun choix pour le moment",
+    "creatingNamed": "Création de « {{name}} »…"
+  },
+  "notifications": {
+    "newMessage": "Nouveau message"
+  },
+  "recipientCategory": {
+    "person": "Personne",
+    "privateAgent": "Agent privé",
+    "sharedAgent": "Agent partagé"
+  }
+}

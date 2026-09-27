@@ -15,14 +15,16 @@ import { INTEGRATION_SLUGS, type IntegrationSlug } from '@nessie/schemas'
 export type IntegrationWay = {
   /** Where it is done, when it is done on another page. */
   href?: string
+  /** Key under settingsConnections.integrations. */
   hrefLabel?: string
   /** Offered here, on this page. */
   here?: boolean
+  /** Key under settingsConnections.integrations. */
   sentence: string
 }
 
 export type Integration = {
-  /** One line on what it is, in the words a person uses. */
+  /** Catalog key for the one-line description. */
   about: string
   /**
    * The community app of the same service in All apps, said once in words so
@@ -35,28 +37,28 @@ export type Integration = {
   ways: { company: IntegrationWay; project: IntegrationWay; you: IntegrationWay }
 }
 
-const NOT_FOR_A_PROJECT = (why: string): IntegrationWay => ({ sentence: `Not offered: ${why}` })
+const NOT_FOR_A_PROJECT = (sentence: string): IntegrationWay => ({ sentence })
 
 const ticketsTool = (slug: 'jira' | 'linear' | 'github' | 'trello', name: string): Integration => ({
-  about: `Bring ${name} boards into a project, kept in sync with ${name}.`,
-  communityNote: `A community ${name} app is also listed in All apps; boards sync through the account connected here.`,
+  about: 'services.tickets.about',
+  communityNote: 'services.tickets.community',
   name,
   purpose: 'Tickets and code',
   slug,
   ways: {
-    company: { sentence: 'Not offered: a board syncs as the person who connected the account.' },
+    company: { sentence: 'services.tickets.company' },
     project: {
       href: '/projects',
-      hrefLabel: 'Open a project',
-      sentence: 'A member brings a board in from the project’s settings, through an account connected here.',
+      hrefLabel: 'openProject',
+      sentence: 'services.tickets.project',
     },
-    you: { here: true, sentence: `Connect your own ${name} account below.` },
+    you: { here: true, sentence: 'services.tickets.you' },
   },
 })
 
 export const INTEGRATIONS: Record<IntegrationSlug, Integration> = {
   'cloud-browser': {
-    about: 'A real browser in the cloud that agents can use to look things up and act on websites.',
+    about: 'services.cloud-browser.about',
     communityNote: null,
     name: 'Cloud browser',
     purpose: 'Browsers',
@@ -64,47 +66,46 @@ export const INTEGRATIONS: Record<IntegrationSlug, Integration> = {
     ways: {
       company: {
         href: '/admin/connections',
-        hrefLabel: 'Open Company connections',
-        sentence: 'An owner connects the company’s or a team’s account on Company connections.',
+        hrefLabel: 'openCompanyConnections',
+        sentence: 'services.cloud-browser.company',
       },
-      project: NOT_FOR_A_PROJECT('a run uses your own, your team’s or the company’s account.'),
-      you: { here: true, sentence: 'Connect your own account below. It powers only the runs you start.' },
+      project: NOT_FOR_A_PROJECT('services.cloud-browser.project'),
+      you: { here: true, sentence: 'services.cloud-browser.you' },
     },
   },
   'deep-water': {
-    about: 'Deep research that agrees a brief with you first and comes back to the conversation it came from.',
+    about: 'services.deep-water.about',
     communityNote: null,
     name: 'DeepWater research',
     purpose: 'Research',
     slug: 'deep-water',
     ways: {
-      company: { here: true, sentence: 'Team by team: an owner turns it on below, then gives it to each agent.' },
-      project: NOT_FOR_A_PROJECT('research is turned on for a whole team.'),
-      you: { sentence: 'Nothing to connect: ask for research in a conversation once your team has it on.' },
+      company: { here: true, sentence: 'services.deep-water.company' },
+      project: NOT_FOR_A_PROJECT('services.deep-water.project'),
+      you: { sentence: 'services.deep-water.you' },
     },
   },
   github: ticketsTool('github', 'GitHub'),
   'google-workspace': {
-    about: 'Your Google mail, calendar and Meet, for the agents you talk to — each capability granted on its own.',
-    communityNote:
-      'A community Gmail app is also listed in All apps. It is not needed for a Google account connected here.',
+    about: 'services.google-workspace.about',
+    communityNote: 'services.google-workspace.community',
     name: 'Google Workspace',
     purpose: 'Mail and calendar',
     slug: 'google-workspace',
     ways: {
       company: {
         href: '/admin/connections',
-        hrefLabel: 'Open Company connections',
-        sentence: 'A shared inbox connects as a shared mailbox on Company connections.',
+        hrefLabel: 'openCompanyConnections',
+        sentence: 'services.google-workspace.company',
       },
-      project: NOT_FOR_A_PROJECT('a Google account is always one person’s, used only when that person asks.'),
-      you: { here: true, sentence: 'Sign in with Google below and choose what agents may do.' },
+      project: NOT_FOR_A_PROJECT('services.google-workspace.project'),
+      you: { here: true, sentence: 'services.google-workspace.you' },
     },
   },
   jira: ticketsTool('jira', 'Jira'),
   linear: ticketsTool('linear', 'Linear'),
   'local-ai': {
-    about: 'AI models on your own computer, for the agents you own — never sent to the cloud.',
+    about: 'services.local-ai.about',
     communityNote: null,
     name: 'Local AI',
     purpose: 'AI',
@@ -112,39 +113,39 @@ export const INTEGRATIONS: Record<IntegrationSlug, Integration> = {
     ways: {
       company: {
         href: '/admin/models',
-        hrefLabel: 'Open AI models',
-        sentence: 'Whether people may run AI on their own computers is set on AI models.',
+        hrefLabel: 'openAiModels',
+        sentence: 'services.local-ai.company',
       },
-      project: NOT_FOR_A_PROJECT('a model on a computer serves the agents its owner owns.'),
-      you: { here: true, sentence: 'Find the models on this computer below.' },
+      project: NOT_FOR_A_PROJECT('services.local-ai.project'),
+      you: { here: true, sentence: 'services.local-ai.you' },
     },
   },
   'microsoft-365': {
-    about: 'Your Microsoft mail, imported so your automations and your Chief of Staff can work with it.',
-    communityNote: 'A community Outlook app may be listed in All apps. It is not needed for an account connected here.',
+    about: 'services.microsoft-365.about',
+    communityNote: 'services.microsoft-365.community',
     name: 'Microsoft 365',
     purpose: 'Mail and calendar',
     slug: 'microsoft-365',
     ways: {
       company: {
         href: '/admin/connections',
-        hrefLabel: 'Open Company connections',
-        sentence: 'A shared inbox connects as a shared mailbox on Company connections.',
+        hrefLabel: 'openCompanyConnections',
+        sentence: 'services.microsoft-365.company',
       },
-      project: NOT_FOR_A_PROJECT('a Microsoft account is always one person’s.'),
-      you: { here: true, sentence: 'Sign in with Microsoft below.' },
+      project: NOT_FOR_A_PROJECT('services.microsoft-365.project'),
+      you: { here: true, sentence: 'services.microsoft-365.you' },
     },
   },
   slack: {
-    about: 'Your Slack messages, imported so your automations and your Chief of Staff can work across them.',
-    communityNote: 'A community Slack app is also listed in All apps. It is not needed for an account connected here.',
+    about: 'services.slack.about',
+    communityNote: 'services.slack.community',
     name: 'Slack',
     purpose: 'Chat',
     slug: 'slack',
     ways: {
-      company: { sentence: 'Not yet: each person connects their own Slack.' },
-      project: NOT_FOR_A_PROJECT('a Slack account is always one person’s.'),
-      you: { here: true, sentence: 'Connect your own Slack account below.' },
+      company: { sentence: 'services.slack.company' },
+      project: NOT_FOR_A_PROJECT('services.slack.project'),
+      you: { here: true, sentence: 'services.slack.you' },
     },
   },
   trello: ticketsTool('trello', 'Trello'),

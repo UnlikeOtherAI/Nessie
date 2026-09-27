@@ -1217,6 +1217,12 @@ const openEmptyConversation = async (
 runDatabaseTest('the first message in an empty conversation becomes its title', async () => {
   await withSeed(async (prisma, s) => {
     const threadId = await openEmptyConversation(prisma, s)
+    const unnamed = await loadConversationForUser(prisma, {
+      organizationId: s.organizationId,
+      threadId,
+      userId: s.userA,
+    })
+    assert.equal(unnamed?.titleIsDefault, true)
 
     const first = await createThreadMessage(prisma, {
       content: 'Check the Q3 pricing sheet\nand the deck that goes with it',
@@ -1248,6 +1254,7 @@ runDatabaseTest('the first message in an empty conversation becomes its title', 
       userId: s.userA,
     })
     assert.equal(record?.title, 'Check the Q3 pricing sheet')
+    assert.equal(record?.titleIsDefault, false)
   })
 })
 
@@ -1265,6 +1272,12 @@ runDatabaseTest('a conversation somebody named "New conversation" keeps that nam
     // Stored, not projected: this row carries a title because a person gave it
     // one, and it happens to read the same as the placeholder.
     assert.equal(await threadTitle(prisma, started.thread.id), DEFAULT_CONVERSATION_TITLE)
+    const authored = await loadConversationForUser(prisma, {
+      organizationId: s.organizationId,
+      threadId: started.thread.id,
+      userId: s.userA,
+    })
+    assert.equal(authored?.titleIsDefault, false)
 
     const first = await createThreadMessage(prisma, {
       content: 'Payroll escalation',

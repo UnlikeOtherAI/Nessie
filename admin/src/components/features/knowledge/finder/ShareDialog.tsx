@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { faChevronDown } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import type { KnowledgePageShareAccess, KnowledgePageShareRecord } from '@nessie/schemas'
@@ -19,7 +20,7 @@ import {
   useRemovePageShare,
   useSetPageShareAccess,
 } from './share-hooks'
-import { shareIntroSentence, SHARED_SEARCH_SENTENCE, shareLevelLabel, type ShareSubjectKind } from './sharing-copy'
+import { shareIntroSentence, sharedSearchSentence, shareLevelLabel, type ShareSubjectKind } from './sharing-copy'
 
 /**
  * Share — the one surface in the Finder that actually grants access
@@ -49,9 +50,9 @@ type ShareDialogProps = {
   title: string
 }
 
-const LEVEL_OPTIONS: { value: KnowledgePageShareAccess; label: string; description: string }[] = [
-  { description: 'Read and download', label: 'Can view', value: 'view' },
-  { description: 'Also change what is in it', label: 'Can edit', value: 'edit' },
+const levelOptions = (translate: (key: string) => string) => [
+  { description: translate('shareViewDescription'), label: translate('shareCanView'), value: 'view' as const },
+  { description: translate('shareEditDescription'), label: translate('shareCanEdit'), value: 'edit' as const },
 ]
 
 /** One grantee: who they are, and the level button that changes or revokes it. */
@@ -68,6 +69,7 @@ const ShareRow = ({
   share: KnowledgePageShareRecord
   token: string | null
 }) => {
+  const { t } = useTranslation('knowledgeFinder')
   const [open, setOpen] = useState(false)
   const buttonRef = useRef<HTMLButtonElement>(null)
 
@@ -84,20 +86,20 @@ const ShareRow = ({
       >
         {/* The size goes on the span: an unlayered `button { font: inherit }`
             outranks a layered `text-xs` on the control itself. */}
-        <span className="text-xs">{shareLevelLabel[share.access]}</span>
+        <span className="text-xs">{shareLevelLabel(share.access)}</span>
         <FontAwesomeIcon className="h-2.5 w-2.5" icon={faChevronDown} />
       </button>
       <Popover
         anchorRef={buttonRef}
         className="min-w-[180px] rounded-[var(--radius-md)] border border-[color:var(--sep)] bg-[color:var(--panel)] py-1 shadow-[0_16px_40px_var(--scrim-strong)]"
-        label={`Access for ${name}`}
+        label={t('accessFor', { name })}
         layer="modal"
         onClose={() => setOpen(false)}
         open={open}
         placement="bottom-end"
         role="menu"
       >
-        {LEVEL_OPTIONS.map((option) => (
+        {levelOptions(t).map((option) => (
           <button
             aria-checked={share.access === option.value}
             className="flex w-full items-center px-3 py-2 text-left text-[color:var(--tx)] hover:bg-[color:var(--accent)] hover:text-[color:var(--on-accent)]"
@@ -122,7 +124,7 @@ const ShareRow = ({
           role="menuitem"
           type="button"
         >
-          <span className="text-sm">Remove</span>
+          <span className="text-sm">{t('sharingRemove')}</span>
         </button>
       </Popover>
     </li>
@@ -138,6 +140,7 @@ export const ShareDialog = ({
   subjectKind,
   title,
 }: ShareDialogProps) => {
+  const { t } = useTranslation('knowledgeFinder')
   // Optional on purpose: this dialog is rendered in isolation by its own
   // suite, and a hook that throws outside the provider would make the copy
   // untestable without a whole signed-in shell around it.
@@ -179,7 +182,7 @@ export const ShareDialog = ({
   }
 
   return (
-    <Dialog onClose={onClose} open={open} title={`Share “${title}”`}>
+    <Dialog onClose={onClose} open={open} title={t('shareTitle', { title })}>
       <div className="grid gap-4">
         <p className="text-sm text-[color:var(--tx2)]" data-testid="share-intro">
           {shareIntroSentence(subjectKind)}
@@ -187,23 +190,23 @@ export const ShareDialog = ({
 
         <div className="grid gap-2">
           <PersonPicker
-            label="People to share with"
+            label={t('peopleToShareWith')}
             layer="modal"
             onSelect={add}
             options={options}
-            placeholder="Add a person…"
+            placeholder={t('addPerson')}
           />
           <ChoiceGroup
-            label="Access"
+            label={t('shareAccess')}
             onChange={setLevel}
-            options={LEVEL_OPTIONS}
+            options={levelOptions(t)}
             value={level}
           />
           <FormError>{formError}</FormError>
         </div>
 
         <div className="grid gap-1.5">
-          <SectionLabel size="sm">Has access</SectionLabel>
+          <SectionLabel size="sm">{t('hasAccess')}</SectionLabel>
           <ul>
             <li className="flex items-center gap-2 py-1">
               <UserAvatar
@@ -213,7 +216,7 @@ export const ShareDialog = ({
                 userId={me?.user.id}
               />
               <span className="min-w-0 flex-1 truncate text-sm text-[color:var(--tx)]">
-                {`${me?.user.displayName ?? 'You'} — Owner`}
+                {`${me?.user.displayName ?? 'You'} — ${t('owner')}`}
               </span>
             </li>
             {shares.map((share) => (
@@ -237,25 +240,25 @@ export const ShareDialog = ({
             ))}
           </ul>
           {shares.length === 0 ? (
-            <p className="text-sm text-[color:var(--tx3)]">Only you, so far.</p>
+            <p className="text-sm text-[color:var(--tx3)]">{t('onlyYouSoFar')}</p>
           ) : null}
         </div>
 
         {/* The honest limit, said at both levels: a shared page opens from
             Shared with me and is not in the recipient's search. */}
         <p className="text-xs text-[color:var(--tx3)]" data-testid="share-search-note">
-          {SHARED_SEARCH_SENTENCE}
+          {sharedSearchSentence()}
         </p>
       </div>
 
       <div className="flex justify-end gap-2 pt-5">
         {onCopyLink ? (
           <button className="admin-button admin-button-secondary" onClick={onCopyLink} type="button">
-            Copy link
+            {t('copyLink')}
           </button>
         ) : null}
         <button className="admin-button admin-button-primary" onClick={onClose} type="button">
-          Done
+          {t('done')}
         </button>
       </div>
     </Dialog>

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import type { AppDetailRecord } from '@nessie/schemas'
 import { useIsOwner } from '../../../facades/auth/hooks'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
+import { appText } from '../../../i18n/apps'
 import { mcpInstanceToolsPath } from '../../../facades/tools/mcp-instance-tool-filter'
 import { useMcpToolRegistry, useSetToolRegistryStatus } from '../../../facades/tool-grants/hooks'
 import { Section } from '../../shared/PageBody'
@@ -29,21 +30,21 @@ const ReviewCapabilities = ({ app }: { app: AppDetailRecord }) => {
   )
 
   if (!isOwner) {
-    return <p className="text-sm text-[color:var(--tx2)]">Only an organisation owner reviews new capabilities.</p>
+    return <p className="text-sm text-[color:var(--tx2)]">{appText('manage.ownerOnly')}</p>
   }
-  if (registry.isPending) return <p className="text-sm text-[color:var(--tx3)]">Checking for new capabilities…</p>
+  if (registry.isPending) return <p className="text-sm text-[color:var(--tx3)]">{appText('manage.checking')}</p>
   if (registry.isError) {
-    return <p className="text-sm text-[color:var(--danger-text)]" role="alert">New capabilities could not be checked.</p>
+    return <p className="text-sm text-[color:var(--danger-text)]" role="alert">{appText('manage.checkFailed')}</p>
   }
   if (waiting.length === 0) {
-    return <p className="text-sm text-[color:var(--tx2)]">Nothing is waiting for review.</p>
+    return <p className="text-sm text-[color:var(--tx2)]">{appText('manage.nothingWaiting')}</p>
   }
 
   const decide = (status: 'active' | 'disabled') => {
     setError(null)
     setStatus.mutate(
       { status, toolRegistryEntryIds: waiting.map((tool) => tool.id) },
-      { onError: (cause) => setError(formErrorMessage(cause, 'The review could not be saved.')) },
+      { onError: (cause) => setError(formErrorMessage(cause, appText('manage.reviewSaveFailed'))) },
     )
   }
   const firstInstance = waiting[0]?.mcpInstanceId
@@ -51,9 +52,7 @@ const ReviewCapabilities = ({ app }: { app: AppDetailRecord }) => {
   return (
     <div className="grid gap-3" data-testid="app-review-capabilities">
       <p className="text-sm text-[color:var(--tx2)]">
-        {waiting.length === 1
-          ? 'One new capability is waiting. Nobody can use it until you approve it.'
-          : `${waiting.length} new capabilities are waiting. Nobody can use them until you approve them.`}
+        {waiting.length === 1 ? appText('manage.oneWaiting') : appText('manage.manyWaiting', { count: waiting.length })}
       </p>
       <ul className="grid divide-y divide-[color:var(--sep)] text-sm">
         {waiting.map((tool) => (
@@ -71,7 +70,7 @@ const ReviewCapabilities = ({ app }: { app: AppDetailRecord }) => {
           onClick={() => decide('active')}
           type="button"
         >
-          Approve all
+          {appText('manage.approveAll')}
         </button>
         <button
           className="admin-button admin-button-secondary"
@@ -79,11 +78,11 @@ const ReviewCapabilities = ({ app }: { app: AppDetailRecord }) => {
           onClick={() => decide('disabled')}
           type="button"
         >
-          Keep them off
+          {appText('manage.keepOff')}
         </button>
         {firstInstance ? (
           <Link className={`${linkClass} text-sm`} to={mcpInstanceToolsPath(firstInstance)}>
-            Review one by one
+            {appText('manage.reviewOneByOne')}
           </Link>
         ) : null}
       </div>
@@ -94,10 +93,10 @@ const ReviewCapabilities = ({ app }: { app: AppDetailRecord }) => {
 /** Manage: what an organisation's administrators decide about this app. */
 export const AppManageTab = ({ app }: { app: AppDetailRecord }) => (
   <div className="grid gap-6" data-testid="app-manage">
-    <Section title="Review new capabilities">
+    <Section title={appText('manage.reviewCapabilities')}>
       <ReviewCapabilities app={app} />
     </Section>
-    <Section title="Lock">
+    <Section title={appText('manage.lock')}>
       <AppLockControl app={app} />
     </Section>
   </div>

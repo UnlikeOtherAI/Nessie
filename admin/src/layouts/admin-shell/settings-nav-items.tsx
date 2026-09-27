@@ -22,7 +22,16 @@ export type SettingsNavViewer = {
 
 export type SettingsNavItem = {
   path: string;
-  label: string;
+  labelKey:
+    | 'profile'
+    | 'notifications'
+    | 'appearance'
+    | 'status'
+    | 'accounts'
+    | 'computers'
+    | 'keys'
+    | 'usage'
+    | 'security';
   icon: ReactNode;
   visibleTo?: (viewer: SettingsNavViewer) => boolean;
 };
@@ -33,22 +42,22 @@ export type SettingsNavItem = {
  * `/settings` is this list.
  */
 export const SETTINGS_NAV: SettingsNavItem[] = [
-  { path: '/settings/profile', label: 'Profile', icon: personIcon },
-  { path: '/settings/notifications', label: 'Notifications', icon: bellIcon },
-  { path: '/settings/appearance', label: 'Appearance', icon: paletteIcon },
-  { path: '/settings/status', label: 'Status', icon: statusIcon },
-  { path: '/settings/accounts', label: 'Connected accounts', icon: connectionsIcon },
-  { path: '/settings/computers', label: 'Your computers', icon: computerIcon },
-  { path: '/settings/keys', label: 'Saved keys', icon: keyIcon },
+  { path: '/settings/profile', labelKey: 'profile', icon: personIcon },
+  { path: '/settings/notifications', labelKey: 'notifications', icon: bellIcon },
+  { path: '/settings/appearance', labelKey: 'appearance', icon: paletteIcon },
+  { path: '/settings/status', labelKey: 'status', icon: statusIcon },
+  { path: '/settings/accounts', labelKey: 'accounts', icon: connectionsIcon },
+  { path: '/settings/computers', labelKey: 'computers', icon: computerIcon },
+  { path: '/settings/keys', labelKey: 'keys', icon: keyIcon },
   {
     // A person's own usage of the billing service's credits. Present only
     // where the billing service is configured and answers for this person.
     path: '/settings/usage',
-    label: 'Usage',
+    labelKey: 'usage',
     visibleTo: ({ billingAvailable }) => billingAvailable,
     icon: creditsIcon,
   },
-  { path: '/settings/security', label: 'Security', icon: shieldIcon },
+  { path: '/settings/security', labelKey: 'security', icon: shieldIcon },
 ];
 
 export const isSettingsNavItemVisible = (

@@ -1,4 +1,5 @@
 import { fallbackAgentBackgroundColor } from '@nessie/schemas'
+import { useTranslation } from 'react-i18next'
 
 import { useAuthedObjectUrl } from '../../lib/uploads'
 import { useAgentIdentity } from '../../providers/AgentIdentityProvider'
@@ -50,6 +51,7 @@ export const AgentAvatar = ({
   size = 'md',
   token,
 }: AgentAvatarProps) => {
+  const { t } = useTranslation('common')
   const resolvedId = agentId ?? agent?.id ?? null
   const directoryEntry = useAgentIdentity(resolvedId)
   // The directory wins on the picture, the caller wins on the label: a call
@@ -68,7 +70,7 @@ export const AgentAvatar = ({
       className={className}
       fallback={{ kind: 'glyph', glyph: getAgentGlyph(identity) }}
       imageUrl={attachmentId ? objectUrl : null}
-      label={identity?.name ? `${identity.name} avatar` : 'Agent avatar'}
+      label={identity?.name ? t('agentAvatarNamed', { name: identity.name }) : t('agentAvatar')}
       muted={muted}
       size={dimension}
     />

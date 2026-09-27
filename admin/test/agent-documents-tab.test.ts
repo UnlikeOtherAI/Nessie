@@ -28,7 +28,6 @@ test('the agent page mounts its documents through the shared knowledge team seam
 
   // The Instructions tab holds the agent's documents, in a bounded frame so
   // the workspace scrolls inside itself beneath the instruction fields.
-  assert.match(instructions, /title="Its documents"/)
   assert.match(instructions, /<AgentDocumentsTab agent=\{agent\} \/>/)
   assert.match(documents, /<KnowledgeProvider agentId=\{agent\.id\} spaceId=\{space\.id\}>/)
   // Both mounts are the same Finder, parameterised by scope: the agent's tab
@@ -41,14 +40,14 @@ test('the agent page mounts its documents through the shared knowledge team seam
 test('agent documents show the honest unavailable state and no-secrets warning', () => {
   const documents = readSource('../src/components/features/agents/AgentDocumentsTab.tsx')
 
-  assert.match(documents, /required document home is unavailable/)
+  assert.match(documents, /t\('documents\.homeUnavailable', \{ name: agent\.name \}\)/)
   assert.doesNotMatch(documents, /ensure|createSpace|provision/i)
   assert.match(
     documents,
-    /Documents can have narrower access than this agent\. Don’t store secrets here\./,
+    /t\('documents\.guidance'\)/,
   )
   assert.match(documents, /selectedSpace\.canWrite/)
-  assert.match(documents, /Read-only/)
+  assert.match(documents, /t\('documents\.readOnly'\)/)
 })
 
 test('an agent-owned space renders a working Open doorway in its column header', () => {

@@ -1,3 +1,4 @@
+import i18n from '../../i18n/i18n'
 import {
   CANVAS_PADDING,
   DEFAULT_WORKFLOW_NAME,
@@ -72,7 +73,7 @@ export const loadWorkflowDraft = (
               label:
                 typeof entry.label === 'string' && entry.label.trim()
                   ? entry.label
-                  : 'Untitled node',
+                  : i18n.t('untitledNode', { ns: 'workflows' }),
               config: isRecord(entry.config) ? entry.config : {},
               meta: typeof entry.meta === 'string' ? entry.meta : undefined,
               sourceId:

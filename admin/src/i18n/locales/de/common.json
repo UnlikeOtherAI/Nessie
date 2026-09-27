@@ -1,0 +1,265 @@
+{
+  "forms": {
+    "invalidField": "Prüfen Sie dieses Feld.",
+    "actionFailed": "Etwas ist schiefgelaufen. Versuchen Sie es erneut.",
+    "signInAgain": "Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an.",
+    "forbidden": "Sie haben keine Berechtigung für diese Aktion."
+  },
+  "draft": {
+    "saveFailed": "Speichern fehlgeschlagen. Dein Entwurf bleibt erhalten."
+  },
+  "toast": {
+    "errorTitle": "Etwas ist schiefgelaufen",
+    "dismiss": "Benachrichtigung schließen"
+  },
+  "call": {
+    "startedBy": "{{name}} hat einen Anruf gestartet",
+    "join": "Beitreten"
+  },
+  "emojiPicker": {
+    "loading": "Emojis werden geladen…",
+    "search": "Emojis suchen"
+  },
+  "table": {
+    "title": "Tabelle",
+    "scrollNamed": "{{name}}. Horizontal scrollen, um alle Spalten zu sehen.",
+    "expandNamed": "{{name}} vergrößern",
+    "scrollHint": "Horizontal scrollen, um alle Spalten zu sehen."
+  },
+  "retry": "Erneut versuchen",
+  "runStop": {
+    "stopping": "Wird gestoppt…",
+    "stoppingNamed": "{{name}} wird gestoppt…",
+    "stopNamed": "{{name}} stoppen",
+    "stop": "Stoppen",
+    "failed": "Der Lauf konnte nicht angehalten werden. Versuche es erneut."
+  },
+  "oversize": {
+    "title": "Zu lang für den Chat",
+    "description": "Du hast {{pastedCount}} Zeichen eingefügt. Das Chatlimit beträgt {{limit}}. Lange Dokumente sind im Chat schwer lesbar und füllen den Modellkontext. Sende den Text als Datei oder füge eine gekürzte Version ein.",
+    "moreCharacters": "{{formattedCount}} weitere Zeichen",
+    "moreCharacters_one": "{{formattedCount}} weiteres Zeichen",
+    "moreCharacters_few": "{{formattedCount}} weitere Zeichen",
+    "moreCharacters_many": "{{formattedCount}} weitere Zeichen",
+    "moreCharacters_other": "{{formattedCount}} weitere Zeichen",
+    "insertFirst": "Erste {{formattedCount}} Zeichen einfügen",
+    "insertFirst_one": "Erste {{formattedCount}} Zeichen einfügen",
+    "insertFirst_few": "Erste {{formattedCount}} Zeichen einfügen",
+    "insertFirst_many": "Erste {{formattedCount}} Zeichen einfügen",
+    "insertFirst_other": "Erste {{formattedCount}} Zeichen einfügen",
+    "uploadFailed": "Hochladen fehlgeschlagen",
+    "sending": "Wird gesendet…",
+    "sendAsFile": "Als Datei senden"
+  },
+  "markdownEditor": {
+    "image": "Bild",
+    "uploadingNamed": "{{name}} wird hochgeladen…",
+    "addFailed": "{{name}} konnte nicht hinzugefügt werden. Bitte versuchen Sie es erneut."
+  },
+  "dropZone": {
+    "dropInto": "{{count}} Dateien in {{name}} ablegen",
+    "dropInto_one": "{{count}} Datei in {{name}} ablegen",
+    "dropInto_few": "{{count}} Dateien in {{name}} ablegen",
+    "dropInto_many": "{{count}} Dateien in {{name}} ablegen",
+    "dropInto_other": "{{count}} Dateien in {{name}} ablegen",
+    "dropToUploadInto": "Zum Hochladen in {{name}} ablegen",
+    "dropHere": "{{count}} Dateien hier ablegen",
+    "dropHere_one": "{{count}} Datei hier ablegen",
+    "dropHere_few": "{{count}} Dateien hier ablegen",
+    "dropHere_many": "{{count}} Dateien hier ablegen",
+    "dropHere_other": "{{count}} Dateien hier ablegen",
+    "dropFileHere": "Datei hier ablegen",
+    "uploadingProgress": "Hochladen… {{percent}}%"
+  },
+  "memberManagement": {
+    "closeNamed": "Mitglieder von {{name}} schließen",
+    "title": "Mitglieder von {{name}}",
+    "count": "{{count}} Mitglieder",
+    "count_one": "{{count}} Mitglied",
+    "count_few": "{{count}} Mitglieder",
+    "count_many": "{{count}} Mitglieder",
+    "count_other": "{{count}} Mitglieder",
+    "searchPlaceholder": "Mitglieder oder Agenten suchen…"
+  },
+  "avatarUpload": {
+    "replacePhoto": "Foto ersetzen",
+    "uploadPhoto": "Foto hochladen",
+    "remove": "Entfernen",
+    "fileHint": "PNG oder JPG. Quadratische Bilder eignen sich am besten.",
+    "removeBody": "Dieses Foto wird entfernt.",
+    "removeTitle": "Foto entfernen?"
+  },
+  "close": "Schließen",
+  "closeNamed": "{{name}} schließen",
+  "loading": "Wird geladen…",
+  "noMatches": "Keine Treffer",
+  "pagination": {
+    "previousPage": "Vorherige Seite",
+    "previous": "Zurück",
+    "pageOf": "Seite {{page}} von {{total}}",
+    "nextPage": "Nächste Seite",
+    "next": "Weiter",
+    "itemsPerPage": "Einträge pro Seite"
+  },
+  "assignee": {
+    "unassigned": "Nicht zugewiesen",
+    "label": "Zuständige Person",
+    "search": "Personen oder Agenten suchen…"
+  },
+  "person": {
+    "people": "Personen",
+    "add": "Person hinzufügen…",
+    "search": "Personen suchen…"
+  },
+  "attachment": {
+    "closeNamedPreview": "Vorschau für {{name}} schließen",
+    "downloading": "Wird heruntergeladen…",
+    "download": "Herunterladen",
+    "closePreview": "Vorschau schließen"
+  },
+  "open": "Öffnen",
+  "visibility": {
+    "protectedChannel": "Geschützter Kanal",
+    "protectedProject": "Geschütztes Projekt",
+    "protectedDescription": "Geschützt — Außenstehende sehen nur den Namen und die Mitglieder"
+  },
+  "pdf": {
+    "previewFailed": "Dieses PDF konnte nicht als Vorschau angezeigt werden. Lade es herunter und öffne es in einer anderen App.",
+    "loading": "PDF wird geladen…",
+    "namedPage": "{{title}}, Seite {{page}}",
+    "retry": "Vorschau erneut versuchen"
+  },
+  "screenshot": {
+    "singular": "Screenshot",
+    "viewNamed": "{{name}} anzeigen",
+    "count": "{{count}} Screenshots",
+    "count_one": "Screenshot",
+    "count_few": "{{count}} Screenshots",
+    "count_many": "{{count}} Screenshots",
+    "count_other": "{{count}} Screenshots"
+  },
+  "header": {
+    "moreActions": "Weitere Seitenaktionen",
+    "backFrom": "Zurück von {{title}}"
+  },
+  "cancel": "Abbrechen",
+  "save": "Speichern",
+  "saving": "Wird gespeichert…",
+  "resizeColumn": "Spaltenbreite ändern",
+  "reaction": {
+    "add": "Emoji-Reaktion hinzufügen"
+  },
+  "crop": {
+    "editImage": "Bild bearbeiten",
+    "descriptionCircle": "Ziehe das Bild an die gewünschte Stelle und zoome mit dem Mausrad oder Regler. Der Kreis wird gespeichert.",
+    "descriptionRounded": "Ziehe das Bild an die gewünschte Stelle und zoome mit dem Mausrad oder Regler. Das abgerundete Quadrat wird gespeichert.",
+    "zoom": "Zoom"
+  },
+  "formatting": {
+    "label": "Formatierung",
+    "bold": "Fett",
+    "italic": "Kursiv",
+    "heading": "Überschrift {{level}}",
+    "bulletList": "Aufzählung",
+    "numberedList": "Nummerierte Liste",
+    "quote": "Zitat",
+    "inlineCode": "Code im Text",
+    "codeBlock": "Codeblock",
+    "link": "Link",
+    "linkUrl": "Link-URL",
+    "image": "Bild"
+  },
+  "actorKind": {
+    "person": "Person",
+    "agent": "Agent",
+    "service": "Dienst",
+    "system": "System",
+    "identity": "{{kind}} {{id}}"
+  },
+  "codeInput": {
+    "characterPosition": "{{label}}: Zeichen {{position}} von {{total}}"
+  },
+  "colourField": {
+    "pickerNamed": "{{label}}: Farbauswahl",
+    "hexValueNamed": "{{label}}: hexadezimaler Farbwert"
+  },
+  "colourFor": "{{label}}: {{colour}}",
+  "hexColour": "Hex-Farbe",
+  "invalidHexColour": "Verwende # und sechs Hex-Ziffern.",
+  "colourNames": {
+    "grey": "Grau",
+    "red": "Rot",
+    "orange": "Orange",
+    "amber": "Bernstein",
+    "yellow": "Gelb",
+    "green": "Grün",
+    "teal": "Türkis",
+    "blue": "Blau",
+    "indigo": "Indigo",
+    "violet": "Violett",
+    "pink": "Rosa",
+    "brown": "Braun"
+  },
+  "sessionDebug": {
+    "open": "Sitzungsdiagnose öffnen",
+    "title": "Sitzungsdiagnose",
+    "shortTitle": "Diagnose",
+    "copied": "Kopiert",
+    "copy": "In die Zwischenablage kopieren",
+    "description": "Token, dekodierte Ansprüche, localStorage und Cookies. Sensible Daten — nur mit vertrauenswürdigen Personen teilen.",
+    "jsonLabel": "JSON der Sitzungsdiagnose",
+    "importFailed": "Diese Sitzung konnte nicht importiert werden.",
+    "importJson": "Sitzungs-JSON importieren",
+    "useOtherDevice": "Sitzung von einem anderen Gerät verwenden",
+    "signInWithSession": "Mit Sitzung anmelden",
+    "importDescription": "Füge das JSON aus der Sitzungsdiagnose eines anderen angemeldeten Geräts ein. Es enthält Zugangsdaten; verwendet wird nur das Zugriffstoken, und der Zugriff endet, wenn dieses abläuft.",
+    "checking": "Sitzung wird geprüft…",
+    "importJsonLabel": "Sitzungsdiagnose-JSON zum Importieren",
+    "importTitle": "Sitzung importieren",
+    "errors": {
+      "missingDump": "Füge einen JSON-Auszug der Sitzungsdiagnose ein.",
+      "oversizedDump": "Dieses Sitzungsdiagnose-JSON ist zu groß.",
+      "invalidJson": "Füge gültiges Sitzungsdiagnose-JSON ein.",
+      "missingToken": "Dieser Sitzungsauszug enthält kein Zugriffstoken.",
+      "wrongServer": "Dieser Sitzungsauszug gehört zu einem anderen Nessie-Server.",
+      "unusableToken": "Dieser Sitzungsauszug enthält kein verwendbares Zugriffstoken.",
+      "conflictingTokens": "Dieser Sitzungsauszug enthält widersprüchliche Zugriffstoken."
+    }
+  },
+  "ownerAccessRequired": "Zugriff als Eigentümer erforderlich",
+  "superAdminAccessRequired": "Zugriff als Instanz-Superadmin erforderlich",
+  "required": "Erforderlich",
+  "textPreview": {
+    "unavailable": "Vorschau nicht verfügbar.",
+    "loading": "Vorschau wird geladen…"
+  },
+  "removeNamed": "{{name}} entfernen",
+  "agentAvatarNamed": "Avatar von {{name}}",
+  "agentAvatar": "Agentenavatar",
+  "attachmentImage": {
+    "loading": "Bild wird geladen",
+    "removed": "Bild entfernt",
+    "loadFailed": "{{name}} — konnte nicht geladen werden",
+    "image": "Bild"
+  },
+  "back": "Zurück",
+  "copied": "Kopiert",
+  "copy": "Kopieren",
+  "viewNamed": "{{name}} ansehen",
+  "unknownUser": "Unbekannter Benutzer",
+  "unknownAgent": "Unbekannter Agent",
+  "tokenInput": {
+    "createNamed": "„{{name}}“ erstellen",
+    "createFailed": "Das Element konnte nicht erstellt werden. Bitte versuchen Sie es erneut.",
+    "nothingToChoose": "Noch nichts zur Auswahl",
+    "creatingNamed": "„{{name}}“ wird erstellt…"
+  },
+  "notifications": {
+    "newMessage": "Neue Nachricht"
+  },
+  "recipientCategory": {
+    "person": "Person",
+    "privateAgent": "Privater Agent",
+    "sharedAgent": "Geteilter Agent"
+  }
+}

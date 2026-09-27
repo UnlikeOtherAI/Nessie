@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
 import {
@@ -57,18 +58,19 @@ const readString = (config: Record<string, unknown>, key: string): string => {
 }
 
 /** Primary argument fields per workflow tool, mirroring the worker runtime. */
-const TOOL_FIELDS: Record<string, Array<{ key: string; label: string; placeholder: string }>> = {
+type ToolField = { key: string; labelKey: string; placeholder?: string; placeholderKey?: string }
+const TOOL_FIELDS: Record<string, ToolField[]> = {
   change_detect: [
-    { key: 'key', label: 'State key', placeholder: 'e.g. last-price' },
-    { key: 'value', label: 'Value to compare', placeholder: '{{steps.<id>.output.result}}' },
+    { key: 'key', labelKey: 'stateKey', placeholderKey: 'exampleLastPrice' },
+    { key: 'value', labelKey: 'valueCompare', placeholder: '{{steps.<id>.output.result}}' },
   ],
-  state_get: [{ key: 'key', label: 'State key', placeholder: 'e.g. last-price' }],
+  state_get: [{ key: 'key', labelKey: 'stateKey', placeholderKey: 'exampleLastPrice' }],
   state_put: [
-    { key: 'key', label: 'State key', placeholder: 'e.g. last-price' },
-    { key: 'value', label: 'Value', placeholder: '{{steps.<id>.output.result}}' },
+    { key: 'key', labelKey: 'stateKey', placeholderKey: 'exampleLastPrice' },
+    { key: 'value', labelKey: 'value', placeholder: '{{steps.<id>.output.result}}' },
   ],
-  web_fetch: [{ key: 'url', label: 'URL', placeholder: 'https://…' }],
-  web_search: [{ key: 'query', label: 'Search query', placeholder: 'what to search for' }],
+  web_fetch: [{ key: 'url', labelKey: 'url', placeholder: 'https://…' }],
+  web_search: [{ key: 'query', labelKey: 'searchQuery', placeholderKey: 'searchPlaceholder' }],
 }
 
 const TextField = ({
@@ -115,18 +117,19 @@ const NodeConfigFields = ({
   node: WorkflowCanvasNode
   onConfigPatch: (patch: Record<string, unknown>) => void
 }) => {
+  const { t } = useTranslation('workflows')
   if (node.type === 'agent') {
     const channelId = readString(config, 'channelId')
     return (
       <div className="grid gap-3">
         <label className="grid gap-1.5">
-          <span className={fieldLabelClass}>Channel</span>
+          <span className={fieldLabelClass}>{t('channel')}</span>
           <select
             className={inspectorInputClass}
             onChange={(event) => onConfigPatch({ channelId: event.target.value })}
             value={channelId}
           >
-            <option value="">Choose a channel…</option>
+            <option value="">{t('chooseChannel')}</option>
             {channels.map((channel) => (
               <option key={channel.id} value={channel.id}>
                 {channel.label}
@@ -136,20 +139,20 @@ const NodeConfigFields = ({
         </label>
         {!channelId ? (
           <Notice size="sm" tone="warning">
-            Agent steps need a channel — the run will fail without one.
+            {t('agentNeedsChannel')}
           </Notice>
         ) : null}
         <TextField
-          label="Instruction"
+          label={t('instruction')}
           multiline
           onChange={(value) => onConfigPatch({ prompt: value })}
-          placeholder="What should the agent do in this step?"
+          placeholder={t('instructionPlaceholder')}
           value={readString(config, 'prompt')}
         />
         <TextField
-          label="Subject (optional)"
+          label={t('subjectOptional')}
           onChange={(value) => onConfigPatch({ subject: value })}
-          placeholder="Thread subject"
+          placeholder={t('threadSubject')}
           value={readString(config, 'subject')}
         />
       </div>
@@ -167,15 +170,15 @@ const NodeConfigFields = ({
         {fields.map((field) => (
           <TextField
             key={field.key}
-            label={field.label}
+            label={t(field.labelKey)}
             onChange={(value) => onConfigPatch({ [field.key]: value })}
-            placeholder={field.placeholder}
+            placeholder={field.placeholderKey ? t(field.placeholderKey) : field.placeholder}
             value={readString(config, field.key)}
           />
         ))}
         {missingPrimary && primaryField ? (
           <Notice size="sm" tone="warning">
-            “{primaryField.label}” is required — the run will fail without it.
+            {t('sourceRequired', { label: t(primaryField.labelKey) })}
           </Notice>
         ) : null}
       </div>
@@ -189,21 +192,21 @@ const NodeConfigFields = ({
     return (
       <div className="grid gap-3">
         <TextField
-          label="Expression (JMESPath)"
+          label={t('expression')}
           multiline
           onChange={(value) => onConfigPatch({ expression: value })}
           placeholder="steps.fetch.output.result.items[].{name: title}"
           value={readString(config, 'expression')}
         />
         <TextField
-          label="Source (optional — defaults to the full context)"
+          label={t('sourceContext')}
           onChange={(value) => onConfigPatch({ source: value })}
           placeholder="{{steps.<id>.output}}"
           value={readString(config, 'source')}
         />
         {missingExpression ? (
           <Notice size="sm" tone="warning">
-            “Expression” is required — the save will fail without it.
+            {t('expressionRequired')}
           </Notice>
         ) : null}
       </div>
@@ -218,19 +221,17 @@ const NodeConfigFields = ({
   const triggerLabel =
     WORKFLOW_TRIGGER_TYPE_LABELS[
       triggerType as keyof typeof WORKFLOW_TRIGGER_TYPE_LABELS
-    ] ?? 'Trigger'
+    ] ?? t('trigger')
   return (
     <div className="grid gap-3 text-xs leading-5 text-[var(--muted)]">
       <p>
-        “{node.label}” marks where a {triggerLabel.toLowerCase()} starts this
-        workflow. Schedules, webhooks and events are created on the
-        installation — nothing typed on the canvas becomes a real trigger.
+        {t('triggerIntro', { label: node.label, trigger: t(`triggerType.${triggerType}`, { defaultValue: triggerLabel.toLowerCase() }) })}
       </p>
       <Link
         className="inline-flex items-center gap-1.5 text-[var(--accent)] hover:underline"
         to="/admin/automations"
       >
-        Manage triggers
+        {t('manageTriggers')}
       </Link>
     </div>
   )
@@ -251,6 +252,7 @@ export const WorkflowNodeInspector = ({
   onConfigChange,
   onConfigPatch,
 }: WorkflowNodeInspectorProps) => {
+  const { t } = useTranslation('workflows')
   const config =
     selectedNode && typeof selectedNode.config === 'object' && selectedNode.config
       ? (selectedNode.config as Record<string, unknown>)
@@ -259,7 +261,7 @@ export const WorkflowNodeInspector = ({
   return (
     <aside className="hidden w-[352px] shrink-0 border-l border-[var(--line)] bg-[var(--surface-inverse)] lg:flex lg:flex-col">
       <div className="border-b border-[var(--line)] px-4 py-3">
-        <div className={sectionLabelClass}>Node inspector</div>
+        <div className={sectionLabelClass}>{t('nodeInspector')}</div>
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto p-4">
@@ -283,12 +285,12 @@ export const WorkflowNodeInspector = ({
                   color: nodeThemes[selectedNode.type].border,
                 }}
               >
-                {nodeThemes[selectedNode.type].label}
+                {t(selectedNode.type)}
               </span>
             </div>
 
             <label className="grid gap-1.5">
-              <span className={fieldLabelClass}>Label</span>
+              <span className={fieldLabelClass}>{t('label')}</span>
               <input
                 className={inspectorInputClass}
                 onChange={(event) => onLabelChange(event.target.value)}
@@ -299,12 +301,12 @@ export const WorkflowNodeInspector = ({
             <label className="grid gap-1.5">
               <span className={fieldLabelClass}>
                 {selectedNode.type === 'agent'
-                  ? 'Agent'
+                  ? t('agent')
                   : selectedNode.type === 'tool'
-                    ? 'Tool'
+                    ? t('tool')
                     : selectedNode.type === 'transform'
-                      ? 'Transform'
-                      : 'Trigger type'}
+                      ? t('transform')
+                      : t('triggerTypeLabel')}
               </span>
               <select
                 className={inspectorInputClass}
@@ -320,8 +322,8 @@ export const WorkflowNodeInspector = ({
                 )}
                 {selectedNodeSourceOptions.map((source) => (
                   <option key={source.sourceId} value={source.sourceId}>
-                    {source.label}
-                    {source.meta ? ` · ${source.meta}` : ''}
+                    {selectedNode.type === 'trigger' ? t(`triggerType.${source.sourceId}`, { defaultValue: source.label }) : source.label}
+                    {source.meta ? ` · ${selectedNode.type === 'tool' && ['safe', 'restricted'].includes(source.meta) ? t(source.meta) : source.meta}` : ''}
                   </option>
                 ))}
               </select>
@@ -348,9 +350,9 @@ export const WorkflowNodeInspector = ({
 
             {selectedNodeStepRun ? (
               <div className="rounded-lg border border-[var(--line)] bg-[var(--surface-inverse)] px-3 py-2.5">
-                <div className={fieldLabelClass}>Last test run</div>
+                <div className={fieldLabelClass}>{t('lastTestRun')}</div>
                 <div className="mt-1.5 text-sm text-[var(--ink)]">
-                  {selectedNodeStepRun.status}
+                  {t(`stepStatus.${selectedNodeStepRun.status}`, { defaultValue: selectedNodeStepRun.status })}
                 </div>
                 {selectedNodeStepRun.errorMessage ? (
                   <div className="mt-1 text-xs text-[var(--danger-text)]">
@@ -363,7 +365,7 @@ export const WorkflowNodeInspector = ({
                     <summary
                       className={`cursor-pointer select-none ${fieldLabelClass}`}
                     >
-                      Output
+                      {t('output')}
                     </summary>
                     <pre className="mt-1.5 max-h-48 overflow-auto whitespace-pre-wrap break-words rounded-md border border-[var(--line)] bg-[var(--surface-inverse-2)] p-2 text-[11px] leading-4 text-[var(--ink)]">
                       {JSON.stringify(selectedNodeStepRun.output, null, 2)}
@@ -375,7 +377,7 @@ export const WorkflowNodeInspector = ({
 
             {selectedNodeUpstreamSteps.length > 0 ? (
               <div className="rounded-lg border border-[var(--line)] bg-[var(--surface-inverse)] px-3 py-2.5">
-                <div className={fieldLabelClass}>Use earlier step output</div>
+                <div className={fieldLabelClass}>{t('useEarlierOutput')}</div>
                 <div className="mt-1.5 grid gap-1 text-xs text-[var(--muted)]">
                   {selectedNodeUpstreamSteps.map((step) => (
                     <div className="truncate" key={step.id}>
@@ -384,7 +386,7 @@ export const WorkflowNodeInspector = ({
                     </div>
                   ))}
                   <div className="mt-1">
-                    Paste a token into any field; it resolves when the run executes.
+                    {t('tokenHelp')}
                   </div>
                 </div>
               </div>
@@ -394,7 +396,7 @@ export const WorkflowNodeInspector = ({
               <summary
                 className={`cursor-pointer select-none ${fieldLabelClass} hover:text-[var(--ink)]`}
               >
-                Advanced JSON
+                {t('advancedJson')}
               </summary>
               <textarea
                 className={`${inspectorInputClass} mt-2 min-h-48 resize-y font-mono text-xs`}
@@ -414,7 +416,7 @@ export const WorkflowNodeInspector = ({
           </div>
         ) : (
           <div className="rounded-2xl border border-dashed border-[var(--line)] px-5 py-6 text-center text-sm text-[var(--muted)]">
-            Select a node to configure it.
+            {t('selectNode')}
           </div>
         )}
       </div>

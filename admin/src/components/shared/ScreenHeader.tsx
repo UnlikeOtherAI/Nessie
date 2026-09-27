@@ -1,4 +1,5 @@
 import { useEffect, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router-dom'
 import { useLocalBackSnapshot } from '../../navigation/LocalBackContext'
 import { usePhoneNavigation } from '../../layouts/admin-shell/PhoneNavigationProvider'
@@ -87,6 +88,7 @@ export const ScreenHeader = ({
   titleId,
   titleInput,
 }: ScreenHeaderProps) => {
+  const { t } = useTranslation('common')
   const location = useLocation()
   const layout = useNavigationLayout()
   const single = layout === 'single'
@@ -117,7 +119,7 @@ export const ScreenHeader = ({
   // root instead of where the reader came from.
   const resolvedBack = navigation?.resolveBackAction(pathname) ?? null
   const effectiveBack: ScreenBarBack | null = flowOwnsBack && onBack
-    ? { label: backLabel ?? `Back from ${title}`, onBack }
+    ? { label: backLabel ?? t('header.backFrom', { title }), onBack }
     : resolvedBack
       ? { label: resolvedBack.label, onBack: () => navigation?.performBack() }
       : null
@@ -139,7 +141,7 @@ export const ScreenHeader = ({
   const pageBack = onBack && (flowOwnsBack || surfaceParent(pathname) !== null)
     ? (
       <PhoneBackButton
-        label={backLabel ?? `Back from ${title}`}
+        label={backLabel ?? t('header.backFrom', { title })}
         onBack={onBack}
       />
     )

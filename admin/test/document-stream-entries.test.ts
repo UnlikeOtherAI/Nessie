@@ -5,6 +5,7 @@ import {
   applyDocumentDelta,
   applyDocumentEdit,
   createDocumentStreamEntry,
+  entryFromSummary,
   mergeBootstrap,
   reconcileDocumentSessions,
   type DocumentStreamEntry,
@@ -36,6 +37,17 @@ const summary = (overrides: Record<string, unknown> = {}) =>
     ...overrides,
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
   }) as any
+
+test('an absent document title stays absent for localized presentation', () => {
+  const entry = entryFromSummary(summary({
+    pageId: 'page-1',
+    status: 'saved',
+    target: { parentPageId: null, parentTitle: null, spaceId: 'space-1', spaceName: 'Notes' },
+    versionNumber: 1,
+  }))
+
+  assert.equal(entry.result?.title, null)
+})
 
 // --- composing: the degenerate case where every insertion lands at the end ---
 

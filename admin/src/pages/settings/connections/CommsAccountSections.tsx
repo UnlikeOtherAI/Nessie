@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 
 import type { CommsConnectionSummary } from '../../../lib/api-client'
 import { connectionAnchorId } from '../../../lib/connection-anchor'
@@ -33,7 +34,8 @@ import { SendAuthorizationSection } from './SendAuthorizationSection'
  * imported.
  */
 
-const formatDate = (iso: string | null): string => (iso ? new Date(iso).toLocaleString() : 'Never')
+const formatDate = (iso: string | null, locale: string): string =>
+  iso ? new Date(iso).toLocaleString(locale) : 'Never'
 
 type PendingAction = 'delete' | 'disconnect' | null
 
@@ -41,14 +43,8 @@ const errorText = (cause: unknown, fallback: string): string =>
   cause instanceof Error ? cause.message : fallback
 
 /** How many of the channels and labels an import found are included, in words. */
-const includedSentence = (included: number, found: number): string => {
-  if (found === 1) return included === 1 ? 'The one found is included' : 'The one found is not included'
-  if (included === found) return `All ${found} are included`
-  if (included === 0) return `None of the ${found} are included`
-  return `${included} of ${found} are included`
-}
-
 export const CommsAccountSections = ({ connection }: { connection: CommsConnectionSummary }) => {
+  const { t, i18n } = useTranslation('settingsConnections')
   const navigate = useNavigate()
   const detail = useCommsConnection(connection.id)
   const sendGrants = useSendGrants()
@@ -78,26 +74,40 @@ export const CommsAccountSections = ({ connection }: { connection: CommsConnecti
 
   const keyValueItems = [
     {
-      label: 'Imported history',
+      label: t('card.importedHistory'),
       value: connection.initialSyncCompletedAt
-        ? `Imported ${formatDate(connection.initialSyncCompletedAt)}`
-        : 'Import pending',
+        ? t('card.importedAt', { date: formatDate(connection.initialSyncCompletedAt, i18n.resolvedLanguage ?? 'en-GB') })
+        : t('card.importPending'),
     },
-    { label: 'Last successful sync', value: formatDate(connection.lastSuccessfulSyncAt) },
+    {
+      label: t('card.lastSync'),
+      value: connection.lastSuccessfulSyncAt
+        ? formatDate(connection.lastSuccessfulSyncAt, i18n.resolvedLanguage ?? 'en-GB')
+        : t('card.never'),
+    },
     // Nothing to count until the first import finds a channel or label; the
     // section below says so in words, so the figure only appears once it means
     // something.
     ...(connection.resourceCount > 0
       ? [{
-        label: 'Channels and labels',
-        value: includedSentence(connection.syncedResourceCount, connection.resourceCount),
+        label: t('card.includedResources'),
+        value: connection.resourceCount === 1
+          ? connection.syncedResourceCount === 1 ? t('card.resourcesOneIncluded') : t('card.resourcesOneExcluded')
+          : connection.syncedResourceCount === connection.resourceCount
+            ? t('card.resourcesAllIncluded', { count: connection.resourceCount })
+            : connection.syncedResourceCount === 0
+              ? t('card.resourcesNoneIncluded', { count: connection.resourceCount })
+              : t('card.resourcesSomeIncluded', {
+                included: connection.syncedResourceCount,
+                total: connection.resourceCount,
+              }),
       }]
       : []),
   ]
 
   return (
     <div className="grid gap-8" id={connectionAnchorId(connection.id)}>
-      <Section title="Status and data">
+      <Section title={t('card.statusData')}>
         <div className="flex flex-wrap gap-2">
           {isGoogle && connection.status === 'active' && gmailReadAvailable ? (
             <button
@@ -105,7 +115,7 @@ export const CommsAccountSections = ({ connection }: { connection: CommsConnecti
               onClick={() => void navigate(`/mail/gmail/${encodeURIComponent(connection.id)}`)}
               type="button"
             >
-              Open mail
+              {t('card.openMail')}
             </button>
           ) : null}
           {connection.status !== 'active' ? (
@@ -115,7 +125,7 @@ export const CommsAccountSections = ({ connection }: { connection: CommsConnecti
               onClick={() => void signInAgain()}
               type="button"
             >
-              Sign in to {providerLabel} again
+              {t('card.signInAgain', { provider: providerLabel })}
             </button>
           ) : null}
           <button
@@ -127,7 +137,7 @@ export const CommsAccountSections = ({ connection }: { connection: CommsConnecti
             }}
             type="button"
           >
-            {resync.isPending ? 'Resyncing…' : 'Resync'}
+            {resync.isPending ? t('card.resyncing') : t('card.resync')}
           </button>
           <button
             className="admin-button admin-button-secondary admin-button-danger admin-button-compact"
@@ -135,7 +145,7 @@ export const CommsAccountSections = ({ connection }: { connection: CommsConnecti
             onClick={() => setPendingAction('disconnect')}
             type="button"
           >
-            Disconnect
+            {t('card.disconnect')}
           </button>
           <button
             className="admin-button admin-button-secondary admin-button-danger admin-button-compact"
@@ -143,7 +153,7 @@ export const CommsAccountSections = ({ connection }: { connection: CommsConnecti
             onClick={() => setPendingAction('delete')}
             type="button"
           >
-            Delete imported data
+            {t('card.deleteImported')}
           </button>
         </div>
         <KeyValueList items={keyValueItems} layout="grid" />
@@ -159,30 +169,29 @@ export const CommsAccountSections = ({ connection }: { connection: CommsConnecti
         <>
           {detail.data.capabilities.length > 0 ? (
             <Section
-              description={'What an agent can do with this account. Each permission is asked for '
-                + 'separately, so you can add one later without reconnecting.'}
-              title="Permissions"
+              description={t('permissions.description')}
+              title={t('permissions.title')}
             >
               <ConnectionPermissions capabilities={detail.data.capabilities} connection={connection} />
             </Section>
           ) : null}
-          <Section title="Acting on your behalf">
+          <Section title={t('send.acting')}>
             <SendAuthorizationSection connectionId={connection.id} />
             <AddSendAuthorization connection={connection} existing={sendGrants.data?.grants ?? []} />
           </Section>
         </>
       ) : null}
 
-      <Section title="Included channels and labels">
+      <Section title={t('card.includedResources')}>
         <QueryState
-          emptyLabel="Nothing discovered yet. Resync once the first import has finished."
-          errorLabel="Could not load what it includes."
+          emptyLabel={t('card.resourcesEmpty')}
+          errorLabel={t('card.resourcesError')}
           isEmpty={(detail.data?.resources.length ?? 0) === 0}
-          loadingLabel="Loading…"
+          loadingLabel={t('card.resourcesLoading')}
           query={detail}
         >
           {() => (
-            <RowList label={`${providerLabel} channels and labels`}>
+            <RowList label={t('card.resourcesLabel', { provider: providerLabel })}>
               {(detail.data?.resources ?? []).map((resource) => (
                 <Row
                   key={resource.id}
@@ -192,7 +201,7 @@ export const CommsAccountSections = ({ connection }: { connection: CommsConnecti
                     <Switch
                       checked={resource.syncEnabled}
                       disabled={updateResources.isPending || !resource.userHasAccess}
-                      label={`Include ${resource.name ?? resource.externalId}`}
+                      label={t('card.includeResource', { resource: resource.name ?? resource.externalId })}
                       onChange={(next) => updateResources.mutate(
                         { id: connection.id, resources: [{ resourceId: resource.id, syncEnabled: next }] },
                         { onError: (cause) => setError(errorText(cause, 'That did not save. Try again.')) },
@@ -208,9 +217,9 @@ export const CommsAccountSections = ({ connection }: { connection: CommsConnecti
 
       <ConfirmDialog
         body={pendingAction === 'disconnect'
-          ? `${providerLabel} stops syncing until you reconnect it. What was imported stays until you delete it.`
-          : 'Everything imported from this account is permanently removed.'}
-        confirmLabel={pendingAction === 'disconnect' ? 'Disconnect' : 'Delete imported data'}
+          ? `${t('card.disconnectBody', { provider: providerLabel })} ${t('card.disconnectPreservesImported')}`
+          : t('card.deleteBody')}
+        confirmLabel={pendingAction === 'disconnect' ? t('card.disconnect') : t('card.deleteImported')}
         destructive
         onCancel={() => setPendingAction(null)}
         onConfirm={() => {
@@ -220,7 +229,9 @@ export const CommsAccountSections = ({ connection }: { connection: CommsConnecti
           setPendingAction(null)
         }}
         open={pendingAction !== null}
-        title={pendingAction === 'disconnect' ? `Disconnect ${providerLabel}?` : 'Delete imported data?'}
+        title={pendingAction === 'disconnect'
+          ? t('card.disconnectTitle', { provider: providerLabel })
+          : t('card.deleteTitle')}
       />
     </div>
   )

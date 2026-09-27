@@ -1,4 +1,5 @@
 import type { AgentTriggerActivityRecord } from '../../../lib/api-client'
+import { useTranslation } from 'react-i18next'
 import { Pill } from '../../primitives/Pill'
 
 /**
@@ -28,6 +29,7 @@ export const TriggerRunState = ({
 }: {
   activity: AgentTriggerActivityRecord | undefined
 }) => {
+  const { t } = useTranslation('triggers')
   if (!activity) return null
 
   const runningCount = activity.running.length
@@ -36,7 +38,7 @@ export const TriggerRunState = ({
       <Pill data-testid="trigger-run-state" tone="accent">
         <span className="inline-flex items-center gap-1.5">
           <Spinner />
-          {runningCount > 1 ? `${runningCount} running` : 'Running'}
+          {runningCount > 1 ? t('runState.runningCount', { count: runningCount }) : t('runState.running')}
         </span>
       </Pill>
     )
@@ -50,10 +52,10 @@ export const TriggerRunState = ({
       ? 'danger'
       : 'muted'
   const label = activity.lastOutcome === 'completed'
-    ? 'Succeeded'
+    ? t('runState.succeeded')
     : activity.lastOutcome === 'failed'
-      ? 'Failed'
-      : 'Cancelled'
+      ? t('runState.failed')
+      : t('runState.cancelled')
 
   return (
     <Pill data-testid="trigger-run-state" tone={tone}>

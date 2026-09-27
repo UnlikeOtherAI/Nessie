@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { DeepWaterResearchRunView } from '@nessie/schemas'
 import { faArrowUpRightFromSquare, faCopy, faDownload } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
@@ -34,6 +35,7 @@ export const hasResearchArtifacts = (run: DeepWaterResearchRunView): boolean =>
   Boolean(run.artifacts?.report || run.artifacts?.sources || run.publicUrl)
 
 export const ResearchArtifactActions = ({ run }: { run: DeepWaterResearchRunView }) => {
+  const { t } = useTranslation('deepWater')
   const api = useApiClient()
   const { token } = useAuthSession()
   const [copy, setCopy] = useState<CopyState>({ kind: 'idle' })
@@ -51,7 +53,7 @@ export const ResearchArtifactActions = ({ run }: { run: DeepWaterResearchRunView
     setDownloadError(null)
     downloadResearchArtifact(run, artifact, token).catch((error: unknown) => {
       console.error('[deep-water] artifact download failed', { artifact, error, runId: run.id })
-      setDownloadError('That file couldn’t be downloaded. Try again.')
+      setDownloadError(t('artifacts.downloadFailed'))
     })
   }
 
@@ -85,7 +87,7 @@ export const ResearchArtifactActions = ({ run }: { run: DeepWaterResearchRunView
         {run.artifacts?.sources ? (
           <button className={buttonClass} onClick={() => download('sources')} type="button">
             <FontAwesomeIcon aria-hidden="true" className="h-3 w-3" icon={faDownload} />
-            Download sources (.csv)
+            {t('artifacts.downloadSources')}
           </button>
         ) : null}
         {run.artifacts?.report ? (
@@ -96,7 +98,7 @@ export const ResearchArtifactActions = ({ run }: { run: DeepWaterResearchRunView
             type="button"
           >
             <FontAwesomeIcon aria-hidden="true" className="h-3 w-3" icon={faCopy} />
-            {copy.kind === 'copied' ? 'Copied' : copy.kind === 'copying' ? 'Copying…' : 'Copy markdown'}
+            {copy.kind === 'copied' ? t('artifacts.copied') : copy.kind === 'copying' ? t('artifacts.copying') : t('artifacts.copyMarkdown')}
           </button>
         ) : null}
         {run.publicUrl ? (
@@ -108,7 +110,7 @@ export const ResearchArtifactActions = ({ run }: { run: DeepWaterResearchRunView
             target="_blank"
           >
             <FontAwesomeIcon aria-hidden="true" className="h-3 w-3" icon={faArrowUpRightFromSquare} />
-            Open on research.deepwater.live
+            {t('artifacts.openPublic')}
           </a>
         ) : null}
       </div>
@@ -117,7 +119,7 @@ export const ResearchArtifactActions = ({ run }: { run: DeepWaterResearchRunView
       ) : null}
       {copy.kind === 'failed' ? (
         <p className="text-xs text-[color:var(--danger-text)]" role="alert">
-          The report couldn’t be read for copying. Try again.
+          {t('artifacts.copyFailed')}
         </p>
       ) : null}
       {copy.kind === 'manual' ? (
@@ -132,6 +134,7 @@ export const ResearchArtifactActions = ({ run }: { run: DeepWaterResearchRunView
  * markdown is shown selected so the person can copy it themselves.
  */
 const ManualCopy = ({ markdown, onDone }: { markdown: string; onDone: () => void }) => {
+  const { t } = useTranslation('deepWater')
   const field = useRef<HTMLTextAreaElement>(null)
   useEffect(() => {
     field.current?.focus()
@@ -140,11 +143,10 @@ const ManualCopy = ({ markdown, onDone }: { markdown: string; onDone: () => void
   return (
     <div className="flex flex-col gap-2" data-testid="research-manual-copy">
       <p className="text-xs text-[color:var(--tx2)]">
-        Your browser didn’t let Nessie copy this. The markdown is selected below — copy it with
-        Ctrl+C (⌘C on a Mac).
+        {t('artifacts.manualCopyHelp')}
       </p>
       <textarea
-        aria-label="Report markdown"
+        aria-label={t('artifacts.reportMarkdown')}
         className="admin-input h-40 w-full font-mono text-xs"
         onFocus={(event) => event.currentTarget.select()}
         readOnly
@@ -153,7 +155,7 @@ const ManualCopy = ({ markdown, onDone }: { markdown: string; onDone: () => void
       />
       <div>
         <button className="admin-button admin-button-secondary admin-button-compact" onClick={onDone} type="button">
-          Done
+          {t('common.done')}
         </button>
       </div>
     </div>

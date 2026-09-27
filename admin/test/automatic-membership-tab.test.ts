@@ -20,6 +20,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { catalogText } from './support/localization-assertions.js'
 
 const read = (relativePath: string): string =>
   readFileSync(fileURLToPath(new URL(relativePath, import.meta.url)), 'utf8')
@@ -35,7 +36,7 @@ const reconcileStatus = read(
 
 test('the tab lives in the one shared roster panel, not a second component', () => {
   assert.match(rosterPanel, /'automatic'/)
-  assert.match(rosterPanel, /label: 'Automatic team access', value: 'automatic'/)
+  assert.match(rosterPanel, /label: 'automaticMembership\.title', value: 'automatic'/)
   assert.match(rosterPanel, /<AutomaticMembershipRulesPanel/)
   assert.match(rosterPanel, /highlightedRuleId=\{searchParams\.get\('automaticMembershipRule'\)\}/)
 })
@@ -70,7 +71,7 @@ test('the rules panel is not gated on the roster query', () => {
 test('the tab is hidden unless the flag is on and the caller may administer', () => {
   assert.match(rosterPanel, /me\?\.features\?\.automaticMembership === true/)
   assert.match(rosterPanel, /permissions\?\.addMember === true \|\| tab === 'automatic'/)
-  assert.match(rosterPanel, /const tabs = canSeeAutomatic \? \[\.\.\.ROSTER_TABS, AUTOMATIC_TAB\] : ROSTER_TABS/)
+  assert.match(rosterPanel, /const tabs = \(canSeeAutomatic \? \[\.\.\.ROSTER_TABS, AUTOMATIC_TAB\] : ROSTER_TABS\)/)
 })
 
 test('Send invitation does not render on the Automatic team access tab', () => {
@@ -83,7 +84,7 @@ test('Send invitation does not render on the Automatic team access tab', () => {
 test('a roster error cannot blank the rules panel', () => {
   // The rules panel is rendered before, and outside, the roster's QueryState.
   const panelIndex = rosterPanel.indexOf('<AutomaticMembershipRulesPanel')
-  const queryStateIndex = rosterPanel.indexOf("'People could not be loaded.'")
+  const queryStateIndex = rosterPanel.indexOf('<QueryState')
   assert.ok(panelIndex > 0 && queryStateIndex > 0)
   assert.ok(
     panelIndex < queryStateIndex,
@@ -111,11 +112,8 @@ test('the copy never suggests a domain authenticates anybody', () => {
     assert.doesNotMatch(rulesPanel, pattern)
     assert.doesNotMatch(domainRow, pattern)
   }
-  // The lede is a concatenated literal, so assert its halves rather than
-  // trying to match across the join.
-  assert.match(rulesPanel, /Sign-in always verifies who someone is/)
-  assert.match(rulesPanel, /a domain never/)
-  assert.match(rulesPanel, /signs anyone in/)
+  assert.match(rulesPanel, /automaticMembership\.lede/)
+  assert.match(catalogText('settings', 'automaticMembership.lede'), /verifies who someone is/)
 })
 
 test('the tab label is the agreed wording', () => {
@@ -127,32 +125,35 @@ test('the member status choices stay as adjacent taps on narrow screens', () => 
   assert.match(rosterPanel, /collapse="never"/)
   assert.match(rosterPanel, /fullWidth/)
   assert.match(rosterPanel, /touchTarget/)
-  assert.match(rosterPanel, /compactLabel: 'Pending'/)
+  assert.match(rosterPanel, /compactLabel: 'members\.pending'/)
   assert.doesNotMatch(rosterPanel, /<DataTable/)
 })
 
 test('narrowing and pausing say plainly that nobody is removed', () => {
-  assert.match(rulesPanel, /Nobody is removed|nobody has been removed/)
-  assert.match(domainRow, /nobody has been removed/)
-  assert.match(rulesPanel, /keep their access/)
+  assert.match(rulesPanel, /automaticMembership\.(turnOffHelp|pausedOrganization)/)
+  assert.match(catalogText('settings', 'automaticMembership.turnOffHelp'), /Nobody is removed/)
+  assert.match(catalogText('settings', 'automaticMembership.pausedNotice'), /nobody has been removed/)
+  assert.match(catalogText('settings', 'automaticMembership.pausedNotice'), /keep it/)
 })
 
 test('the invitation dialog carries the in-context doorway', () => {
-  assert.match(invitationDialog, /Set up automatic team access/)
+  assert.match(invitationDialog, /members\.invite\.setupAutomatic/)
   assert.match(invitationDialog, /updated\.set\('tab', 'automatic'\)/)
 })
 
 test('reconciliation shows counters, never a list of matching people', () => {
   assert.match(reconcileStatus, /role="status"/)
   assert.match(reconcileStatus, /aria-live="polite"/)
-  assert.match(reconcileStatus, /checked · .* matched · .* added/)
+  assert.match(reconcileStatus, /automaticMembership\.runSummary/)
+  assert.match(catalogText('settings', 'automaticMembership.runSummary'), /Checked: .*matched: .*added:/)
   assert.doesNotMatch(reconcileStatus, /\.email|displayName|uoaSub/)
 })
 
 test('a rule that lost its authorization offers the remedy, not a bare error', () => {
   assert.match(domainRow, /needs_reauthorization/)
-  assert.match(domainRow, /Re-authorize \$\{rule\.teamName\}/)
-  assert.match(domainRow, /Nobody has lost access/)
+  assert.match(domainRow, /automaticMembership\.reauthorizeTeam/)
+  assert.match(catalogText('settings', 'automaticMembership.reauthorizeTeam'), /Re-authorize/)
+  assert.match(catalogText('settings', 'automaticMembership.reauthorizationNeeded'), /Nobody has lost access/)
 })
 
 test('an automatic-access alert selects its exact reauthorization control', () => {
@@ -161,8 +162,8 @@ test('an automatic-access alert selects its exact reauthorization control', () =
 })
 
 test('status is conveyed by text, not colour alone', () => {
-  assert.match(domainRow, /STATUS_LABEL: Record<AutomaticMembershipDomainStatus, string>/)
-  assert.match(reconcileStatus, /STATUS_LABEL: Record</)
+  assert.match(domainRow, /automaticMembership\.domainStatuses\.\$\{domain\.status\}/)
+  assert.match(reconcileStatus, /automaticMembership\.runStatuses\.\$\{run\.status\}/)
 })
 
 test('the team picker is a labelled fieldset of checkboxes', () => {

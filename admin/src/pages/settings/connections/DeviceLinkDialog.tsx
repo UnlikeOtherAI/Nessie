@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   useCancelDeviceLink,
   useConfirmDeviceLink,
@@ -7,6 +8,7 @@ import {
   type DeviceStart,
   type ModelSubscriptionProviderOption,
 } from '../../../facades/subscriptions/hooks'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { Dialog } from '../../../components/shared/Dialog'
 import { renderFieldError } from '../../../components/shared/FormFieldError'
 import {
@@ -59,6 +61,7 @@ export const DeviceLinkDialog = ({
   provider: ModelSubscriptionProviderOption
   subscriptionId?: string
 }) => {
+  const { t } = useTranslation('settingsConnections')
   const startLink = useStartDeviceLink()
   const pollLink = usePollDeviceLink()
   const confirmLink = useConfirmDeviceLink()
@@ -97,10 +100,10 @@ export const DeviceLinkDialog = ({
       .catch((error: unknown) => {
         setPhase({
           kind: 'error',
-          message: error instanceof Error ? error.message : 'The sign-in could not be started.',
+          message: formErrorMessage(error, t('device.startFailed')),
         })
       })
-  }, [provider.key, subscriptionId])
+  }, [provider.key, subscriptionId, t])
 
   const poll = useCallback(async (start: DeviceStart) => {
     const result = await links.current.poll.mutateAsync(start.stateToken)
@@ -114,15 +117,15 @@ export const DeviceLinkDialog = ({
       return true
     }
     if (result.status === 'denied') {
-      setPhase({ kind: 'error', message: result.reason })
+      setPhase({ kind: 'error', message: t('device.denied') })
       return true
     }
     if (result.status === 'expired') {
-      setPhase({ kind: 'error', message: 'The sign-in code expired. Start again.' })
+      setPhase({ kind: 'error', message: t('device.expired') })
       return true
     }
     return false
-  }, [])
+  }, [t])
 
   useEffect(() => {
     if (phase.kind !== 'waiting') return
@@ -138,7 +141,7 @@ export const DeviceLinkDialog = ({
         if (cancelled) return
         setPhase({
           kind: 'error',
-          message: error instanceof Error ? error.message : 'The sign-in could not be checked.',
+          message: formErrorMessage(error, t('device.checkFailed')),
         })
         return
       }
@@ -152,7 +155,7 @@ export const DeviceLinkDialog = ({
       cancelled = true
       clearTimeout(timer)
     }
-  }, [phase, poll])
+  }, [phase, poll, t])
 
   // Abandoning the dialog abandons the flow: the parked credential is
   // tombstoned rather than left waiting for a confirmation that never comes.
@@ -174,7 +177,7 @@ export const DeviceLinkDialog = ({
     } catch (error) {
       setPhase({
         kind: 'error',
-        message: error instanceof Error ? error.message : 'The sign-in could not be completed.',
+        message: formErrorMessage(error, t('device.completeFailed')),
       })
     }
   }
@@ -185,28 +188,28 @@ export const DeviceLinkDialog = ({
       // iOS WebKit can leave the old button label painted behind a replacement
       // label inside an inline WebView. Keep the visible control stable and
       // announce success to assistive technology instead.
-      setCopyAnnouncement('Code copied.')
+      setCopyAnnouncement(t('device.copied'))
     } catch {
       // A WebView can deny the modern API even while supporting the legacy
       // user-gesture copy command. The code stays visible either way, so a
       // denied clipboard permission never changes the dialog's layout.
-      setCopyAnnouncement('Could not copy the code. Select it and copy manually.')
+      setCopyAnnouncement(t('device.copyFailed'))
     }
   }
 
   return (
-    <Dialog onClose={dismiss} open title={`Connect ${provider.displayName}`}>
+    <Dialog onClose={dismiss} open title={t('device.title', { provider: provider.displayName })}>
       <div className="flex flex-col gap-4">
         <p className="text-sm text-[color:var(--tx2)]">{provider.termsNote}</p>
 
         {phase.kind === 'starting' ? (
-          <p className="text-sm text-[color:var(--tx3)]">Starting sign-in…</p>
+          <p className="text-sm text-[color:var(--tx3)]">{t('device.starting')}</p>
         ) : null}
 
         {phase.kind === 'waiting' ? (
           <div className="flex flex-col gap-3">
             <p className="text-sm text-[color:var(--tx1)]">
-              Open the link below and enter this code. You can do it on any device.
+              {t('device.instructions')}
             </p>
             <div className="flex flex-wrap items-center gap-2">
               <code className="shrink-0 whitespace-nowrap rounded-[var(--radius-md)] bg-[color:var(--overlay)] px-3 py-2 text-lg font-semibold tracking-[0.2em] text-[color:var(--tx1)]">
@@ -217,7 +220,7 @@ export const DeviceLinkDialog = ({
                 onClick={() => void copyCode(phase.start.userCode)}
                 type="button"
               >
-                Copy code
+                {t('device.copyCode')}
               </button>
               <span aria-live="polite" className="sr-only" role="status">
                 {copyAnnouncement}
@@ -236,10 +239,10 @@ export const DeviceLinkDialog = ({
               rel="noopener noreferrer"
               target="_blank"
             >
-              Open sign-in page
+              {t('device.openPage')}
             </a>
             <p className="text-xs text-[color:var(--tx3)]">
-              Only enter a code you started here. Waiting for you to finish…
+              {t('device.onlyStarted')}
             </p>
           </div>
         ) : null}
@@ -247,12 +250,10 @@ export const DeviceLinkDialog = ({
         {phase.kind === 'confirm' ? (
           <div className="flex flex-col gap-3">
             <p className="text-sm text-[color:var(--tx1)]">
-              Signed in as{' '}
-              <strong>{phase.accountLabel ?? phase.accountId}</strong>.
+              {t('device.signedInAs', { account: phase.accountLabel ?? phase.accountId })}
             </p>
             <p className="text-xs text-[color:var(--tx3)]">
-              Confirm only if this is your own account. Your agents will run on
-              its plan.
+              {t('device.confirmOnly')}
             </p>
             <div className="flex justify-end gap-2">
               <button
@@ -260,7 +261,7 @@ export const DeviceLinkDialog = ({
                 onClick={dismiss}
                 type="button"
               >
-                Cancel
+                {t('send.cancel')}
               </button>
               <button
                 className="admin-button admin-button-primary admin-button-compact"
@@ -268,7 +269,7 @@ export const DeviceLinkDialog = ({
                 onClick={() => void confirm()}
                 type="button"
               >
-                {confirmLink.isPending ? 'Connecting…' : 'Yes, connect it'}
+                {confirmLink.isPending ? t('device.connecting') : t('device.yesConnect')}
               </button>
             </div>
           </div>
@@ -283,7 +284,7 @@ export const DeviceLinkDialog = ({
                 onClick={dismiss}
                 type="button"
               >
-                Close
+                {t('device.close')}
               </button>
             </div>
           </>

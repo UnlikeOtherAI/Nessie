@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { useEffect, useState } from 'react'
 import { ApiClientError } from '@nessie/client-core'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useEnrollLocalInferenceDesktopHost, useLocalInferenceHosts } from '../../../facades/local-inference/hooks'
 import { LocalInferenceHostStatus } from '../../../components/features/local-inference/LocalInferenceHostStatus'
 import { SectionLabel } from '../../../components/primitives/SectionLabel'
@@ -13,6 +15,7 @@ import {
 
 /** Own-host status and repairs. A browser is deliberately never offered a local scan. */
 export const LocalOllamaSection = () => {
+  const { t } = useTranslation('settingsConnections')
   const hosts = useLocalInferenceHosts()
   const enroll = useEnrollLocalInferenceDesktopHost()
   const [actionError, setActionError] = useState<string | null>(null)
@@ -30,33 +33,29 @@ export const LocalOllamaSection = () => {
       let enrollment = await prepareLocalInferenceDesktopEnrollment()
       let host
       try {
-        host = await enroll.mutateAsync({ displayLabel: 'Nessie Desktop', publicKey: enrollment.publicKey })
+        host = await enroll.mutateAsync({ displayLabel: t('localOllama.desktopLabel'), publicKey: enrollment.publicKey })
       } catch (error) {
         if (!(error instanceof ApiClientError) || error.code !== 'KEY_ROTATION_REQUIRED') throw error
         enrollment = await rotateLocalInferenceDesktopMachineKey()
-        host = await enroll.mutateAsync({ displayLabel: 'Nessie Desktop', publicKey: enrollment.publicKey })
+        host = await enroll.mutateAsync({ displayLabel: t('localOllama.desktopLabel'), publicKey: enrollment.publicKey })
       }
       await startLocalInferenceDirectHost(host)
       setStartingHostId(host.hostId)
       await hosts.refetch()
     } catch (error) {
-      setActionError(error instanceof Error ? error.message : 'Nessie could not prepare this computer.')
+      setActionError(formErrorMessage(error, t('localOllama.prepareFailed')))
     }
   }
 
   return (
     <section className="grid gap-4">
       <div>
-        <SectionLabel as="h2">AI on your computer</SectionLabel>
-        <p className="mt-1 text-sm leading-6 text-[color:var(--tx2)]">
-          Run your own agents on a model installed on your own computer. Nessie Desktop or a paired computer
-          discovers Ollama there after you give that computer permission; this browser never scans your device.
-        </p>
+        <SectionLabel as="h2">{t('localOllama.title')}</SectionLabel>
+        <p className="mt-1 text-sm leading-6 text-[color:var(--tx2)]">{t('localOllama.description')}</p>
       </div>
       {startingHostId ? (
         <p className="text-sm text-[color:var(--tx2)]" role="status">
-          Looking for local Ollama models on this computer. Keep Nessie Desktop and Ollama open; this connection
-          will appear when a local chat model is verified.
+          {t('localOllama.looking')}
         </p>
       ) : null}
       <div className="flex flex-wrap items-center gap-3">
@@ -67,20 +66,18 @@ export const LocalOllamaSection = () => {
             onClick={() => void prepareDesktop()}
             type="button"
           >
-            {enroll.isPending ? 'Looking for Ollama…' : 'Find Ollama on this computer'}
+            {enroll.isPending ? t('localOllama.finding') : t('localOllama.find')}
           </button>
         ) : null}
         <Link className="text-sm text-[color:var(--lnk)] hover:underline" to="/admin/computers">
-          Open paired computers
+          {t('localOllama.pairedExecutors')}
         </Link>
       </div>
       {actionError ? <p className="text-sm text-[color:var(--danger-text)]" role="alert">{actionError}</p> : null}
       <LocalInferenceHostStatus
         empty={(
           <p className="text-sm text-[color:var(--tx2)]">
-            No local computer is connected yet. On this computer, prepare Nessie Desktop; on another computer,
-            {' '}<Link className="underline" to="/admin/computers">open its paired computer</Link>. Once it reports a
-            local model, select it from an <Link className="underline" to="/admin/agents">agent’s Model section</Link>.
+            {t('localOllama.notConnected')}
           </p>
         )}
       />

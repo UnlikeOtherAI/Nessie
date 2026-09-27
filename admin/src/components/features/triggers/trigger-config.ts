@@ -20,6 +20,7 @@ import {
   type TicketFormField,
   type TicketTriggerFormState,
 } from './ticket-trigger-form'
+import { triggerText } from '../../../lib/trigger-text'
 
 export type TriggerTargetKind = 'agent' | 'workflow'
 export type ScheduleMode = 'cron' | 'once'
@@ -254,15 +255,15 @@ export const getFormTriggerTypeLabel = (input: {
   scheduleMode?: ScheduleMode
   type: AgentTriggerRecord['type']
 }): string => {
-  if (input.type === 'manual') return 'Manual start'
+  if (input.type === 'manual') return triggerText('typeLabels.manual')
   if (input.type === 'scheduled') {
     return input.scheduleMode === 'cron' ? 'Repeating schedule' : 'One-off schedule'
   }
-  if (input.type === 'interval') return 'Repeating interval'
-  if (input.type === 'webhook') return 'Webhook'
-  if (input.type === 'ticket_changed') return 'Ticket change'
-  if (input.type === 'document_changed') return 'Document change'
-  return 'System event'
+  if (input.type === 'interval') return triggerText('typeLabels.interval')
+  if (input.type === 'webhook') return triggerText('typeLabels.webhook')
+  if (input.type === 'ticket_changed') return triggerText('typeLabels.ticketChanged')
+  if (input.type === 'document_changed') return triggerText('typeLabels.documentChanged')
+  return triggerText('typeLabels.event')
 }
 
 export type BuildSubmitResult =
@@ -280,7 +281,7 @@ export const buildSubmitPayload = (
 ): BuildSubmitResult => {
   const name = form.name.trim()
   if (!name) {
-    return { error: 'Trigger name is required.' }
+    return { error: triggerText('errors.nameRequired') }
   }
 
   const description = form.description.trim()
@@ -318,7 +319,7 @@ export const buildSubmitPayload = (
 
       const editNextRunAt = toIsoString(form.nextRunAt)
       if (!editNextRunAt) {
-        return { error: 'Choose a date and time for the one-off schedule.' }
+        return { error: triggerText('errors.oneOffTimeRequired') }
       }
 
       return {
@@ -352,7 +353,7 @@ export const buildSubmitPayload = (
 
     const nextRunAt = toIsoString(form.nextRunAt)
     if (!nextRunAt) {
-      return { error: 'Choose a date and time for the one-off schedule.' }
+      return { error: triggerText('errors.oneOffTimeRequired') }
     }
 
     return {
@@ -368,7 +369,7 @@ export const buildSubmitPayload = (
   if (form.triggerType === 'interval') {
     const intervalMinutes = Number.parseInt(form.intervalMinutes, 10)
     if (!Number.isFinite(intervalMinutes) || intervalMinutes <= 0) {
-      return { error: 'Interval must be a whole number of minutes.' }
+      return { error: triggerText('errors.intervalWholeMinutes') }
     }
 
     const nextRunAt = toIsoString(form.nextRunAt)

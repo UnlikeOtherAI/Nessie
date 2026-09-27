@@ -1,4 +1,5 @@
 import { useCallback, useMemo, type FormEvent, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { CHAT_MESSAGE_MAX_CHARS } from '@nessie/schemas'
 import type {
   AgentRecord,
@@ -125,6 +126,7 @@ export const ChannelAgentInfoDrawer = ({
   threadMessageLoader,
   token,
 }: ChannelAgentInfoDrawerProps) => {
+  const { t, i18n } = useTranslation('channels')
   const {
     message,
     setMessage,
@@ -189,7 +191,7 @@ export const ChannelAgentInfoDrawer = ({
       : [],
     [selectedAgentRecord, pendingMessages],
   )
-  const feedItems = useMemo(() => buildFeedItems(agentMessages), [agentMessages])
+  const feedItems = useMemo(() => buildFeedItems(agentMessages, i18n.language), [agentMessages, i18n.language])
 
   const sendAddressedText = useCallback(
     async (rawText: string) => {
@@ -230,7 +232,7 @@ export const ChannelAgentInfoDrawer = ({
       avatarAttachmentId: agent.avatarAttachmentId,
       id: agent.agentId,
       name: agent.displayName,
-      role: 'Personal Assistant',
+      role: t('members.personalAssistant'),
     }
     return (
       <Sheet
@@ -238,7 +240,7 @@ export const ChannelAgentInfoDrawer = ({
         open
         side="right"
         size="md"
-        title={`${agent.displayName} participant`}
+        title={t('agentInfo.participantTitle', { name: agent.displayName })}
       >
         <div
           className={[
@@ -254,7 +256,7 @@ export const ChannelAgentInfoDrawer = ({
                 <h2 className="truncate text-lg font-semibold text-[var(--tx)]">
                   {agent.displayName}
                 </h2>
-                <div className="text-xs text-[color:var(--tx3)]">Personal Assistant</div>
+                <div className="text-xs text-[color:var(--tx3)]">{t('members.personalAssistant')}</div>
               </div>
             </div>
             <button
@@ -262,12 +264,11 @@ export const ChannelAgentInfoDrawer = ({
               onClick={onClose}
               type="button"
             >
-              Close
+              {t('agentInfo.close')}
             </button>
           </header>
           <div className="p-5 text-sm leading-6 text-[color:var(--tx2)]">
-            This assistant is present in this channel. Its settings, tools, and activity
-            remain private to its owner.
+            {t('agentInfo.assistantPrivate')}
           </div>
         </div>
       </Sheet>
@@ -278,7 +279,7 @@ export const ChannelAgentInfoDrawer = ({
 
   return (
     <>
-      <Sheet onClose={onClose} open side="right" size="md" title={`${agent.name} info`}>
+      <Sheet onClose={onClose} open side="right" size="md" title={t('agentInfo.infoTitle', { name: agent.name })}>
         <div
           className={[
             'admin-chat-surface flex h-full w-full min-h-0 flex-col',
@@ -326,7 +327,7 @@ export const ChannelAgentInfoDrawer = ({
                 onClick={onClose}
                 type="button"
               >
-                Close
+                {t('agentInfo.close')}
               </button>
             </div>
             {agent.systemPrompt ? (
@@ -339,7 +340,7 @@ export const ChannelAgentInfoDrawer = ({
               onClick={() => onOpenActivity(agent.id)}
               type="button"
             >
-              Open activity
+              {t('agentInfo.openActivity')}
             </button>
           </header>
 
@@ -387,7 +388,9 @@ export const ChannelAgentInfoDrawer = ({
             mentionEntities={mentionEntities}
             mentionRef={mentionRef}
             message={message}
-            placeholder={`Message @${agent.name} in ${channelLabel(activeChannel)}`}
+            placeholder={t('channels.messageAgentInChannel', {
+              agent: agent.name, channel: channelLabel(activeChannel),
+            })}
             onChangeMessage={setMessage}
             onInsertAtSign={() => mentionRef.current?.insertAtSign()}
             onInsertEmoji={insertEmoji}

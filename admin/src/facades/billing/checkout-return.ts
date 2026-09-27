@@ -4,11 +4,6 @@ export type UoaBillingCheckoutReturn =
   | 'checkout_complete'
   | 'checkout_cancelled'
 
-export type UoaBillingCheckoutReturnNotice = {
-  message: string
-  title: string
-}
-
 const checkoutReturnValues: ReadonlySet<string> = new Set([
   'checkout_complete',
   'checkout_cancelled',
@@ -46,13 +41,3 @@ export const resolveRootLandingPath = (
     ?? (readUoaBillingCheckoutReturn(search)
       ? `/admin/billing${normaliseSearch(search)}`
       : '/channels')
-
-export const getUoaBillingCheckoutReturnNotice = (
-  checkoutReturn: UoaBillingCheckoutReturn,
-): UoaBillingCheckoutReturnNotice => ({
-  title: 'Billing checkout',
-  message:
-    checkoutReturn === 'checkout_cancelled'
-      ? 'You are back from checkout. We are refreshing your team credits and billing details; no billing change is assumed.'
-      : 'You are back from checkout. We are refreshing your team credits and billing details so they can show confirmed changes.',
-})

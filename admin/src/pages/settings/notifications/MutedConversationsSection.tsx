@@ -1,4 +1,5 @@
 import type { ChannelRecord } from '@nessie/schemas'
+import { useTranslation } from 'react-i18next'
 import { EmptyState } from '../../../components/shared/EmptyState'
 import { Row, RowList } from '../../../components/shared/RowList'
 
@@ -36,14 +37,12 @@ type MutedConversationsListProps = {
  * Muting is done where the conversation is: Details › Notifications
  * (`DetailsNotifications`), whose switch this names.
  */
-export const MutedConversationsList = ({ conversations, onUnmute, pendingId }: MutedConversationsListProps) =>
-  conversations.length === 0 ? (
-    <EmptyState>
-      Nothing is muted. To mute a conversation, open its Details and, under Notifications, turn on
-      “Mute this conversation”.
-    </EmptyState>
+export const MutedConversationsList = ({ conversations, onUnmute, pendingId }: MutedConversationsListProps) => {
+  const { t } = useTranslation('settings')
+  return conversations.length === 0 ? (
+    <EmptyState>{t('notifications.mutedEmpty')}</EmptyState>
   ) : (
-    <RowList label="Muted conversations">
+    <RowList label={t('notifications.mutedLabel')}>
       {conversations.map((conversation) => {
         const pending = pendingId === conversation.id
         return (
@@ -52,13 +51,13 @@ export const MutedConversationsList = ({ conversations, onUnmute, pendingId }: M
             title={conversationName(conversation)}
             trailing={(
               <button
-                aria-label={`Unmute ${conversationName(conversation)}`}
+                aria-label={t('notifications.unmuteLabel', { name: conversationName(conversation) })}
                 className="admin-button admin-button-secondary admin-button-compact"
                 disabled={pending}
                 onClick={() => onUnmute(conversation.id)}
                 type="button"
               >
-                {pending ? 'Unmuting…' : 'Unmute'}
+                {pending ? t('notifications.unmuting') : t('notifications.unmute')}
               </button>
             )}
           />
@@ -66,3 +65,4 @@ export const MutedConversationsList = ({ conversations, onUnmute, pendingId }: M
       })}
     </RowList>
   )
+}

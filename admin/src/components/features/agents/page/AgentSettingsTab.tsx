@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import { useDeleteAgent } from '../../../../facades/agents/mutations'
 import { useIsOwner } from '../../../../facades/auth/hooks'
@@ -28,22 +29,24 @@ const linkClass = 'text-[color:var(--lnk)] hover:underline'
 
 /** Where a missing model is decided, said to the person who can decide it. */
 const ModelDoorways = () => {
+  const { t } = useTranslation('agentPage')
   const organization = useCurrentOrganization()
   const canManageModels = organization.data?.administration.status === 'allowed'
   return (
     <p className="text-xs leading-5 text-[color:var(--tx3)]">
-      To run it on an AI plan you pay for, link the plan in{' '}
-      <Link className={linkClass} to="/settings/accounts?tab=ai">Connected accounts</Link>.{' '}
+      {t('settings.planHelpPrefix')}{' '}
+      <Link className={linkClass} to="/settings/accounts?tab=ai">{t('settings.connectedAccounts')}</Link>.{' '}
       {canManageModels ? (
-        <>Which models the organisation offers is chosen in <Link className={linkClass} to="/admin/models">AI models</Link>.</>
+        <>{t('settings.modelsAdminPrefix')} <Link className={linkClass} to="/admin/models">{t('settings.aiModels')}</Link>.</>
       ) : (
-        'Missing a model? Ask an organisation administrator to turn it on.'
+        t('settings.modelMissing')
       )}
     </p>
   )
 }
 
 const DeleteAgent = ({ agent }: { agent: AgentRecord }) => {
+  const { t } = useTranslation('agentPage')
   const navigate = useNavigate()
   const deleteAgent = useDeleteAgent()
   const [open, setOpen] = useState(false)
@@ -60,33 +63,31 @@ const DeleteAgent = ({ agent }: { agent: AgentRecord }) => {
           }}
           type="button"
         >
-          Delete agent
+          {t('settings.deleteAgent')}
         </button>
       </div>
       <ConfirmDialog
         body={
           <div className="grid gap-2">
             <p>
-              {`${agent.name} will stop working: it is removed from every channel it was placed in, `
-                + 'its schedules are deleted, and any run it has in flight is cancelled. '
-                + 'Its past work stays in the record.'}
+              {t('settings.deleteBody', { name: agent.name })}
             </p>
             {error ? <p className="text-[color:var(--danger-text)]" role="alert">{error}</p> : null}
           </div>
         }
-        confirmLabel="Delete agent"
+        confirmLabel={t('settings.deleteAgent')}
         destructive
         onCancel={() => setOpen(false)}
         onConfirm={() => {
           deleteAgent.mutate(agent.id, {
             // The server is the authority; its refusal belongs on the dialog.
-            onError: (cause) => setError(formErrorMessage(cause, 'Unable to delete this agent.')),
+            onError: (cause) => setError(formErrorMessage(cause, t('settings.deleteFailed'))),
             onSuccess: () => void navigate('/admin/agents', { replace: true }),
           })
         }}
         open={open}
         pending={deleteAgent.isPending}
-        title={`Delete ${agent.name}?`}
+        title={t('settings.deleteTitle', { name: agent.name })}
       />
     </>
   )
@@ -99,33 +100,34 @@ const DeleteAgent = ({ agent }: { agent: AgentRecord }) => {
  * form fields save with Instructions through the page's one Save.
  */
 export const AgentSettingsTab = ({ agent, builtIn, canEdit, form }: AgentSettingsTabProps) => {
+  const { t } = useTranslation('agentPage')
   const isOwner = useIsOwner()
   const readOnly = builtIn || !canEdit
   return (
     <PageBody>
       {builtIn ? <BuiltInAgentNote /> : null}
-      <Section title="Name and role">
+      <Section title={t('settings.nameAndRole')}>
         <AgentNameRoleFields form={form} readOnly={readOnly} />
       </Section>
-      <Section title="Visibility">
+      <Section title={t('settings.visibility')}>
         <AgentVisibilityField form={form} readOnly />
       </Section>
-      <Section title="Model and limits">
+      <Section title={t('settings.modelAndLimits')}>
         <AgentModelFields agentId={agent.id} form={form} readOnly={readOnly} />
         {readOnly ? null : <ModelDoorways />}
       </Section>
       {builtIn ? null : (
-        <Section title="To-dos">
+        <Section title={t('settings.todos')}>
           <AgentTodosSetting canManageTodos={isOwner} form={form} readOnly={readOnly} />
         </Section>
       )}
       {builtIn ? null : (
-        <Section title="Ownership">
+        <Section title={t('settings.ownership')}>
           <AgentOwnershipState agent={agent} />
         </Section>
       )}
       {canEdit && !builtIn ? (
-        <Section title="Delete this agent">
+        <Section title={t('settings.deleteThisAgent')}>
           <DeleteAgent agent={agent} />
         </Section>
       ) : null}

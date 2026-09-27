@@ -18,29 +18,22 @@ export const callProviderLabel = (provider: CallProvider): string => {
 
 export type StartCallFailure = {
   connection: 'google' | 'microsoft' | null
-  message: string
 }
 
 export const presentStartCallFailure = (code: string | undefined): StartCallFailure => {
   switch (code) {
     case 'GOOGLE_NOT_CONNECTED':
-      return { connection: 'google', message: 'Connect Google before starting a Google Meet call.' }
+      return { connection: 'google' }
     case 'MEET_SCOPE_MISSING':
-      return {
-        connection: 'google',
-        message: 'Reconnect Google to allow Nessie to create Google Meet links.',
-      }
+      return { connection: 'google' }
     case 'GOOGLE_REAUTH_REQUIRED':
-      return { connection: 'google', message: 'Reconnect Google before starting this call.' }
+      return { connection: 'google' }
     case 'MICROSOFT_NOT_CONNECTED':
-      return {
-        connection: 'microsoft',
-        message: 'Connect Microsoft before starting a Microsoft Teams call.',
-      }
+      return { connection: 'microsoft' }
     case 'ACTIVE_CALL_EXISTS':
-      return { connection: null, message: 'A call is already happening in this channel.' }
+      return { connection: null }
     default:
-      return { connection: null, message: 'Unable to start a call right now. Try again.' }
+      return { connection: null }
   }
 }
 

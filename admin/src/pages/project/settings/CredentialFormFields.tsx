@@ -1,4 +1,5 @@
 import type { CredentialForm } from '../../../facades/board-sources/hooks'
+import { useTranslation } from 'react-i18next'
 import { Input } from '../../../components/shared/FormControls'
 import { FormField } from '../../../components/shared/FormField'
 
@@ -24,40 +25,43 @@ export const CredentialFormFields = ({
   values,
   onChange,
   disabled = false,
-}: CredentialFormFieldsProps) => (
-  <div className="grid gap-3">
-    {form.fields.map((field) => (
-      <FormField help={field.help} key={field.key} label={field.label}>
-        <Input
-          autoComplete="off"
-          disabled={disabled}
-          onChange={(event) => onChange(field.key, event.target.value)}
-          placeholder={field.placeholder}
-          spellCheck={false}
-          type={
-            field.kind === 'secret'
-              ? 'password'
-              : field.kind === 'email'
-                ? 'email'
-                : field.kind === 'url'
-                  ? 'url'
-                  : 'text'
-          }
-          value={values[field.key] ?? ''}
-        />
-      </FormField>
-    ))}
-    <p className="text-sm text-[color:var(--tx3)]">
-      Make one at{' '}
-      <a
-        className="underline"
-        href={form.createUrl}
-        rel="noreferrer noopener"
-        target="_blank"
-      >
-        {form.createLabel}
-      </a>
-      .
-    </p>
-  </div>
-)
+}: CredentialFormFieldsProps) => {
+  const { t } = useTranslation('projects')
+  return (
+    <div className="grid gap-3">
+      {form.fields.map((field) => (
+        <FormField help={field.help} key={field.key} label={field.label}>
+          <Input
+            autoComplete="off"
+            disabled={disabled}
+            onChange={(event) => onChange(field.key, event.target.value)}
+            placeholder={field.placeholder}
+            spellCheck={false}
+            type={
+              field.kind === 'secret'
+                ? 'password'
+                : field.kind === 'email'
+                  ? 'email'
+                  : field.kind === 'url'
+                    ? 'url'
+                    : 'text'
+            }
+            value={values[field.key] ?? ''}
+          />
+        </FormField>
+      ))}
+      <p className="text-sm text-[color:var(--tx3)]">
+        {t('sourceSettings.makeOneAt')}{' '}
+        <a
+          className="underline"
+          href={form.createUrl}
+          rel="noreferrer noopener"
+          target="_blank"
+        >
+          {form.createLabel}
+        </a>
+        .
+      </p>
+    </div>
+  )
+}

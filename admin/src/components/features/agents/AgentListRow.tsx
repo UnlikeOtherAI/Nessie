@@ -1,8 +1,8 @@
 import { faChevronRight } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { Trash2 } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import type { AgentRecord } from '../../../lib/api-client'
-import { agentStatusSentence } from '../../../lib/status-sentences'
 import { prewarmRowHandlers } from '../../../navigation/prewarm'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { SharedActionButton } from '../../shared/ActionToolbar'
@@ -11,6 +11,7 @@ import { AgentVisibilityPill } from '../../shared/AgentVisibilityPill'
 import { AgentOwnerCell } from './AgentOwnerCell'
 import { AgentAvailability } from './AgentAvailability'
 import { useCanDeleteAgent } from './agent-edit-authority'
+import { agentDisplayName, agentDisplayRole } from './agent-display-name'
 
 type AgentListRowProps = {
   agent: AgentRecord
@@ -38,6 +39,9 @@ export const AgentListRow = ({
   prewarm,
   token,
 }: AgentListRowProps) => {
+  const { t } = useTranslation('agents')
+  const displayName = agentDisplayName(agent, t)
+  const displayRole = agentDisplayRole(agent, t)
   // The same answer the route resolves: never a system-managed agent, and never
   // somebody else's person-owned one unless this viewer administers the
   // organisation.
@@ -68,12 +72,12 @@ export const AgentListRow = ({
     <td className="w-full min-w-0 max-w-0 px-3 py-2.5 align-middle">
       <div className="flex min-w-0 items-center gap-2">
         <span className="truncate text-sm font-medium text-[color:var(--tx)]">
-          {agent.name}
+          {displayName}
         </span>
         <AgentVisibilityPill visibility={agent.visibility} />
       </div>
       <div className="truncate text-xs text-[color:var(--tx3)]">
-        {agent.role} · <span data-testid="agent-row-state">{agentStatusSentence(agent.status).label}</span>
+        {displayRole} · <span data-testid="agent-row-state">{t(`identity.status.${agent.status}`)}</span>
       </div>
       <AgentAvailability
         agentId={agent.id}
@@ -106,15 +110,15 @@ export const AgentListRow = ({
           onKeyDown={(event) => event.stopPropagation()}
           type="button"
         >
-          Message
+          {t('list.message')}
         </button>
       ) : null}
     </td>
     <td className="w-9 py-2.5 pl-0 pr-1 text-right align-middle">
       {onDelete && canDelete ? (
         <SharedActionButton
-          aria-label={`Delete ${agent.name}`}
-          title={`Delete ${agent.name}`}
+          aria-label={t('list.deleteNamed', { name: displayName })}
+          title={t('list.deleteNamed', { name: displayName })}
           onClick={(event) => {
             // The row itself opens the agent; a delete must not do both.
             event.stopPropagation()

@@ -1,5 +1,6 @@
 import { AppSetupCardSchema, type AppSetupCardPresenter } from '@nessie/schemas'
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import {
   useAppConnectionRequestCard,
@@ -9,18 +10,10 @@ import { createAppConnectAuthorizationLauncher } from '../../../facades/apps/con
 import { AppIcon } from '../apps/AppIcon'
 import { Pill, type PillTone } from '../../primitives/Pill'
 
-const statusCopy: Record<AppSetupCardPresenter['status'], string> = {
-  awaiting_grant: 'Needs permission',
-  awaiting_scope_upgrade: 'Needs a wider scope',
-  cancelled: 'Cancelled',
-  connecting: 'Signing in',
-  expired: 'Expired',
-  failed: 'Could not connect',
-  needs_secret: 'Needs an API key',
-  offered: 'Ready to connect',
-  ready: 'Connected',
-  selecting_resources: 'Choose what to connect',
-  superseded: 'Replaced by a newer request',
+const statusKey: Record<AppSetupCardPresenter['status'], string> = {
+  awaiting_grant: 'needsPermission', awaiting_scope_upgrade: 'widerScope', cancelled: 'cancelled',
+  connecting: 'signingIn', expired: 'expired', failed: 'couldNotConnect', needs_secret: 'needsApiKey',
+  offered: 'readyToConnect', ready: 'connected', selecting_resources: 'chooseResources', superseded: 'superseded',
 }
 
 const statusTone: Record<AppSetupCardPresenter['status'], PillTone> = {
@@ -37,16 +30,7 @@ const statusTone: Record<AppSetupCardPresenter['status'], PillTone> = {
   superseded: 'muted',
 }
 
-const detailFor = (card: AppSetupCardPresenter): string => {
-  if (card.detail) return card.detail
-  if (card.status === 'offered') {
-    return `Choose an app for ${card.agent.name}. ${card.scope?.label ?? 'The selected scope'} stays visible before you connect.`
-  }
-  if (card.status === 'expired') return 'This connection request expired before an app was selected.'
-  if (card.status === 'failed') return 'The connection did not finish. Open Apps to review the available connection.'
-  if (card.status === 'ready') return `${card.agent.name} can now use the approved app access.`
-  return 'This connection request is being updated.'
-}
+
 
 /**
  * First-party app setup card. Its message metadata holds only a request id;
@@ -112,15 +96,16 @@ export const AppSetupCardView = ({
   requestId?: string
   unavailable: boolean
 }) => {
+  const { t } = useTranslation('channels')
   if (!requestId) return null
   if (unavailable) {
     return (
       <div className="mt-2 text-xs text-[color:var(--tx3)]" data-testid="app-setup-unavailable">
-        App connection details are unavailable.
+        {t('child.appSetup.unavailable')}
       </div>
     )
   }
-  if (!card) return <div className="mt-2 text-xs text-[color:var(--tx3)]">Loading app connection…</div>
+  if (!card) return <div className="mt-2 text-xs text-[color:var(--tx3)]">{t('child.appSetup.loading')}</div>
 
   return (
     <section
@@ -129,12 +114,17 @@ export const AppSetupCardView = ({
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p className="text-sm font-semibold text-[color:var(--tx)]">Connect an app</p>
-          <p className="mt-0.5 text-xs text-[color:var(--tx3)]">For {card.agent.name} · {card.scope?.label ?? 'No scope selected'}</p>
+          <p className="text-sm font-semibold text-[color:var(--tx)]">{t('child.appSetup.title')}</p>
+          <p className="mt-0.5 text-xs text-[color:var(--tx3)]">{t('child.appSetup.forAgent', { name: card.agent.name, scope: card.scope?.label ?? t('child.appSetup.noScope') })}</p>
         </div>
-        <Pill size="sm" tone={statusTone[card.status]}>{statusCopy[card.status]}</Pill>
+        <Pill size="sm" tone={statusTone[card.status]}>{t(`child.appSetup.${statusKey[card.status]}`)}</Pill>
       </div>
-      <p className="mt-2 text-sm leading-5 text-[color:var(--tx2)]">{detailFor(card)}</p>
+      <p className="mt-2 text-sm leading-5 text-[color:var(--tx2)]">{card.detail || (card.status === 'offered'
+        ? t('child.appSetup.offeredDetail', { name: card.agent.name, scope: card.scope?.label ?? t('child.appSetup.noScope') })
+        : card.status === 'expired' ? t('child.appSetup.expiredDetail')
+          : card.status === 'failed' ? t('child.appSetup.failedDetail')
+            : card.status === 'ready' ? t('child.appSetup.readyDetail', { name: card.agent.name })
+              : t('child.appSetup.updatingDetail'))}</p>
       <div className="mt-3 grid gap-2 sm:grid-cols-2">
         {card.candidates.map((candidate) => (
           <div
@@ -146,8 +136,8 @@ export const AppSetupCardView = ({
               <p className="truncate text-sm font-semibold text-[color:var(--tx)]">{candidate.displayName}</p>
               <p className="mt-0.5 line-clamp-2 text-xs leading-4 text-[color:var(--tx3)]">{candidate.shortDescription}</p>
               <p className="mt-1 text-[11px] text-[color:var(--tx3)]">
-                {candidate.authMethod === 'oauth2' ? 'Sign-in required' : candidate.authMethod === 'none' ? 'No sign-in required' : 'API key required'}
-                {candidate.capabilityCount === null ? '' : ` · ${candidate.capabilityCount} capabilities`}
+                {candidate.authMethod === 'oauth2' ? t('child.appSetup.oauth') : candidate.authMethod === 'none' ? t('child.appSetup.noAuth') : t('child.appSetup.apiKey')}
+                {candidate.capabilityCount === null ? '' : ` · ${t('child.appSetup.capabilities', { count: candidate.capabilityCount })}`}
               </p>
               {card.action === 'begin' && onConnect ? (
                 <button
@@ -160,8 +150,8 @@ export const AppSetupCardView = ({
                   type="button"
                 >
                   {connectingCatalogEntryId === candidate.catalogEntryId
-                    ? 'Starting sign-in…'
-                    : `Connect ${candidate.displayName}`}
+                    ? t('child.appSetup.starting')
+                    : t('child.appSetup.connect', { name: candidate.displayName })}
                 </button>
               ) : null}
             </div>
@@ -174,14 +164,14 @@ export const AppSetupCardView = ({
           data-testid="app-setup-popup-blocked"
           role="alert"
         >
-          <p>Your browser blocked the sign-in window. Open the sign-in directly instead.</p>
+          <p>{t('child.appSetup.popupBlocked')}</p>
           <a
             className="admin-button admin-button-secondary admin-button-compact mt-2"
             href={blockedAuthorizationUrl}
             rel="noopener noreferrer"
             target="_blank"
           >
-            Open sign-in ↗
+            {t('child.appSetup.openSignIn')}
           </a>
         </div>
       ) : null}
@@ -190,12 +180,12 @@ export const AppSetupCardView = ({
           className="admin-button admin-button-secondary admin-button-compact mt-3"
           href="/admin/apps"
         >
-          Manage app access
+          {t('child.appSetup.manageAccess')}
         </a>
       ) : null}
       {card.status === 'failed' && card.failureCode ? (
         <details className="mt-3 text-xs text-[color:var(--tx3)]">
-          <summary className="cursor-pointer">Connection details</summary>
+          <summary className="cursor-pointer">{t('child.appSetup.connectionDetails')}</summary>
           <p className="mt-1 break-words">{card.failureCode}</p>
         </details>
       ) : null}

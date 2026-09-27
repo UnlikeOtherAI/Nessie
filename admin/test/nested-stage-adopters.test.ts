@@ -52,11 +52,11 @@ test('ProjectDashboardPage wraps its side panels in NestedStage with the shared 
   )
   assert.match(
     source,
-    /id="dashboard:add-widget"[\s\S]{0,200}label="Back to dashboard"/,
+    /id="dashboard:add-widget"[\s\S]{0,200}label=\{t\('dashboardDetail\.back'\)\}/,
   )
   assert.match(
     source,
-    /id="dashboard:versions"[\s\S]{0,200}label="Back to dashboard"/,
+    /id="dashboard:versions"[\s\S]{0,200}label=\{t\('dashboardDetail\.back'\)\}/,
   )
   // Both stages close through the same handler the panel's own ✕ uses —
   // `onBack` is the panel's close, not a second dismissal path.

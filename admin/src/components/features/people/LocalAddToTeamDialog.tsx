@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useAddLocalTeamMember, useLocalRoster } from '../../../facades/users/member-roster'
@@ -30,6 +31,7 @@ export const LocalAddToTeamDialog = ({
   open: boolean
   team: { id: string; name: string }
 }) => {
+  const { t } = useTranslation('settings')
   const people = useLocalRoster('organization', 'ACTIVE', open, undefined, {
     limit: CANDIDATE_LIMIT,
     paramPrefix: 'add-',
@@ -56,35 +58,35 @@ export const LocalAddToTeamDialog = ({
     setError(null)
     try {
       await addMember.mutateAsync({ userId: chosen.userId })
-      pushToast(memberAddedToast(chosen.displayName, team.name))
+      pushToast(memberAddedToast(chosen.displayName, team.name, t))
       onClose()
     } catch (caught) {
       // Somebody already in the team is the server's own sentence (a 409 that
       // also refreshes the list); anything else keeps the general one.
-      setError(formErrorMessage(caught, 'Couldn’t add them to this team. Try again.'))
+      setError(formErrorMessage(caught, t('people.addToTeamFailed')))
     }
   }
 
   return (
     <Dialog
-      description={`Choose somebody in your organisation to join ${team.name}.`}
+      description={t('people.addToTeamDescription', { value: team.name })}
       dismissDisabled={addMember.isPending}
       onClose={onClose}
       open={open}
-      title="Add to team"
+      title={t('people.addToTeam')}
     >
       <div className="grid gap-3 p-4">
         <QueryState
-          emptyLabel={`Everybody in your organisation is already in ${team.name}.`}
-          errorLabel="People could not be loaded."
+          emptyLabel={t('people.everyoneAlreadyInTeam', { value: team.name })}
+          errorLabel={t('people.peopleLoadFailed')}
           isEmpty={candidates.length === 0}
-          loadingLabel="Loading people…"
+          loadingLabel={t('people.loadingPeople')}
           query={people.query}
         >
           {() => (
-            <FormField label="Person">
+            <FormField label={t('people.person')}>
               <Select onChange={(event) => setUserId(event.target.value)} value={chosen ? userId : ''}>
-                <option value="">Choose somebody…</option>
+                <option value="">{t('people.chooseSomebody')}</option>
                 {candidates.map((person) => (
                   <option key={person.userId} value={person.userId}>
                     {`${person.displayName} · ${person.email}`}
@@ -102,7 +104,7 @@ export const LocalAddToTeamDialog = ({
             onClick={onClose}
             type="button"
           >
-            Cancel
+            {t('people.cancel')}
           </button>
           <button
             className="admin-button admin-button-primary"
@@ -110,7 +112,7 @@ export const LocalAddToTeamDialog = ({
             onClick={() => void add()}
             type="button"
           >
-            {addMember.isPending ? 'Adding…' : 'Add to team'}
+            {addMember.isPending ? t('people.adding') : t('people.addToTeam')}
           </button>
         </FormActions>
       </div>

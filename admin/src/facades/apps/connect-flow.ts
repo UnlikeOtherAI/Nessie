@@ -14,6 +14,7 @@
  */
 
 import type { ConnectErrorCode } from './connect-error-copy'
+import { appText } from '../../i18n/apps'
 
 // ─── The server's answer ────────────────────────────────────────────────────
 
@@ -298,7 +299,7 @@ export const connectSteps = (state: ConnectState, providerName: string): Connect
   const steps: ConnectStep[] = [
     {
       id: 'check',
-      label: 'Checking the server…',
+      label: appText('connectFlow.checkingServer'),
       status: state.phase === 'probing' ? 'active' : 'done',
     },
   ]
@@ -306,7 +307,7 @@ export const connectSteps = (state: ConnectState, providerName: string): Connect
   if (state.requiresAuthorization) {
     steps.push({
       id: 'authorize',
-      label: `Signing in to ${providerName}…`,
+      label: appText('connectFlow.signingIn', { provider: providerName }),
       status:
         state.phase === 'awaiting_authorization'
           ? 'active'
@@ -318,7 +319,7 @@ export const connectSteps = (state: ConnectState, providerName: string): Connect
 
   steps.push({
     id: 'capabilities',
-    label: 'Loading what it can do…',
+    label: appText('connectFlow.loadingCapabilities'),
     status:
       state.phase === 'connected' ? 'done' : state.phase === 'verifying' ? 'active' : 'pending',
   })

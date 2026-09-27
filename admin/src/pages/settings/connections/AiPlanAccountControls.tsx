@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { ConfirmDialog } from '../../../components/shared/ConfirmDialog'
 import { FormError } from '../../../components/shared/FormActions'
@@ -21,6 +22,7 @@ export const AiPlanAccountControls = ({
   onDisconnected: () => void
   subscriptionId: string
 }) => {
+  const { t } = useTranslation('settingsConnections')
   const subscriptions = useModelSubscriptions()
   const providers = useModelSubscriptionProviders()
   const disconnect = useDisconnectModelSubscription()
@@ -40,7 +42,7 @@ export const AiPlanAccountControls = ({
             onClick={() => setRelinking(true)}
             type="button"
           >
-            Link it again
+            {t('subscription.link')}
           </button>
         ) : null}
         <button
@@ -49,7 +51,7 @@ export const AiPlanAccountControls = ({
           onClick={() => setConfirming(true)}
           type="button"
         >
-          Disconnect
+          {t('subscription.disconnect')}
         </button>
       </div>
       <FormError>{error}</FormError>
@@ -61,8 +63,8 @@ export const AiPlanAccountControls = ({
         />
       ) : null}
       <ConfirmDialog
-        body="Agents set to run on this subscription will stop until you reconnect it or choose another model."
-        confirmLabel="Disconnect"
+        body={t('subscription.disconnectBody')}
+        confirmLabel={t('subscription.disconnect')}
         destructive
         onCancel={() => setConfirming(false)}
         onConfirm={() => {
@@ -79,7 +81,7 @@ export const AiPlanAccountControls = ({
         }}
         open={confirming}
         pending={disconnect.isPending}
-        title={`Disconnect ${subscription.displayName}?`}
+        title={t('subscription.disconnectTitle', { provider: subscription.displayName })}
       />
     </div>
   )

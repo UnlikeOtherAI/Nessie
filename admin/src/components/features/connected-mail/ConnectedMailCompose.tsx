@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { ApiClientError } from '@nessie/client-core'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import {
   ConnectedMailComposeInputSchema,
   type ConnectedMailAccountRecord,
@@ -61,6 +63,7 @@ export const ConnectedMailCompose = ({
   onNewComposeReady, onOpenSettings, onSent, onStartNewEmail,
   replyTo,
 }: ConnectedMailComposeProps) => {
+  const { t } = useTranslation('mailConnections')
   const { me } = useAuthSession()
   const principalScope = me ? `${me.user.id}:${me.context.organizationId}` : 'unresolved-session'
   const [activeGmailDraftId, setActiveGmailDraftId] = useState<string | undefined>(gmailDraftId)
@@ -220,7 +223,7 @@ export const ConnectedMailCompose = ({
   const submit = async () => {
     setError(null)
     if (!account.canSend) {
-      setError('Sending is not available for this account. Check its connection settings.')
+      setError(t('compose.sendUnavailable'))
       return
     }
     const current = draft.draft
@@ -235,11 +238,11 @@ export const ConnectedMailCompose = ({
     const fieldErrors = validateMailComposeRecipients(current)
     setRecipientErrors(fieldErrors)
     if (Object.keys(fieldErrors).length > 0) {
-      setError('Correct the recipient addresses before sending.')
+      setError(t('compose.fixRecipients'))
       return
     }
     if (!parsedInput.success) {
-      setError('Add at least one recipient and a message body.')
+      setError(t('compose.recipientAndBody'))
       return
     }
     const validInput = parsedInput.data
@@ -307,10 +310,10 @@ export const ConnectedMailCompose = ({
       if (address.source === 'mailbox' && !(cause instanceof ApiClientError)) {
         setComposeDraft({ ...current, mailboxSendNeedsCheck: true, requestId })
         await draft.flush()
-        setError('We could not confirm whether this email was sent. It will not be resent automatically. Check the provider’s Sent mail before composing a new message.')
+        setError(t('compose.unknownDelivery'))
       } else if (cause instanceof ApiClientError && cause.code === 'DRAFT_CHANGED' && !providerDraftRef.current) {
         setRecreateGmailDraft(true)
-        setError('An earlier version may already be a Gmail draft. Retry the original text to recover it, or explicitly create a new draft before sending these edits.')
+        setError(t('compose.draftConflict'))
       } else if (cause instanceof ApiClientError && cause.code === 'DELIVERY_UNKNOWN') {
         const details = cause.details
         const actionId = details && typeof details === 'object' && !Array.isArray(details)
@@ -321,11 +324,11 @@ export const ConnectedMailCompose = ({
           setComposeDraft({ ...current, mailboxSendActionId: actionId, requestId })
           await draft.flush()
         }
-        setError('We could not confirm whether this email was sent. It will not be resent automatically. Check the provider’s Sent mail before composing a new message.')
+        setError(t('compose.unknownDelivery'))
       } else {
         setError(cause instanceof ApiClientError && cause.code === 'DELIVERY_UNKNOWN'
-          ? 'We could not confirm whether this email was sent. It will not be resent automatically.'
-          : cause instanceof Error ? cause.message : 'Could not send this email.')
+          ? t('compose.deliveryCheck')
+          : formErrorMessage(cause, t('compose.sendFailed')))
       }
     }
   }
@@ -352,7 +355,7 @@ export const ConnectedMailCompose = ({
     try {
       await undo.mutateAsync(draftId)
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Could not undo this send.')
+      setError(formErrorMessage(cause, t('compose.undoFailed')))
       return
     }
     if (heldGmailSend) {
@@ -365,7 +368,7 @@ export const ConnectedMailCompose = ({
       // and hydrate directly so cached data with the same id cannot strand an
       // existing-draft composer on its pre-Undo content.
       const refreshed = await providerDraft.refetch()
-      if (!refreshed.data) throw new Error('Could not reload the restored Gmail draft.')
+      if (!refreshed.data) throw new Error(t('compose.draftReloadFailed'))
       hydratedDraftRef.current = refreshed.data.id
       providerDraftRef.current = {
         contentFingerprint: refreshed.data.contentFingerprint,
@@ -416,12 +419,12 @@ export const ConnectedMailCompose = ({
   if (existingProviderDraft && hydratedDraftRef.current !== activeGmailDraftId) {
     if (providerDraft.isError) return (
       <section className="px-[var(--page-gutter)] py-6">
-        <p aria-live="polite" className="text-sm text-[color:var(--danger)]">Could not load this Gmail draft. It may no longer be available.</p>
-        <button className="mt-3 admin-button admin-button-secondary" onClick={() => void providerDraft.refetch()} type="button">Retry</button>
-        {onOpenSettings ? <button className="ml-2 mt-3 admin-button admin-button-secondary" onClick={onOpenSettings} type="button">Open mailbox settings</button> : null}
+        <p aria-live="polite" className="text-sm text-[color:var(--danger)]">{t('compose.gmailDraftLoadFailed')}</p>
+        <button className="mt-3 admin-button admin-button-secondary" onClick={() => void providerDraft.refetch()} type="button">{t('compose.retry')}</button>
+        {onOpenSettings ? <button className="ml-2 mt-3 admin-button admin-button-secondary" onClick={onOpenSettings} type="button">{t('mail.openSettings')}</button> : null}
       </section>
     )
-    return <p className="px-[var(--page-gutter)] py-6 text-sm text-[color:var(--tx2)]">Loading Gmail draft…</p>
+    return <p className="px-[var(--page-gutter)] py-6 text-sm text-[color:var(--tx2)]">{t('compose.loadingGmailDraft')}</p>
   }
   if (unsupportedProviderDraft && providerDraft.data) return <GmailUnsupportedDraftPanel
     attachments={providerDraft.data.attachments} reason={providerDraft.data.unsupportedReason}
@@ -429,33 +432,34 @@ export const ConnectedMailCompose = ({
 
   return (
     <form className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-[var(--page-gutter)] py-4" onSubmit={(event) => { event.preventDefault(); void submit() }}>
-      <label className="grid gap-1 text-sm text-[color:var(--tx2)]">From
-        <input aria-label="From" className="admin-input" disabled value={account.address} />
+      <label className="grid gap-1 text-sm text-[color:var(--tx2)]">{t('compose.from')}
+        <input aria-label={t('compose.from')} className="admin-input" disabled value={account.address} />
       </label>
-      <MailField error={recipientErrors.to} label="To" onChange={(to) => updateRecipient('to', to)} value={draft.draft.to} />
-      <MailField error={recipientErrors.cc} label="Cc" onChange={(cc) => updateRecipient('cc', cc)} value={draft.draft.cc} />
-      <MailField error={recipientErrors.bcc} label="Bcc" onChange={(bcc) => updateRecipient('bcc', bcc)} value={draft.draft.bcc} />
-      <MailField label="Subject" onChange={(subject) => updateComposeDraft((value) => ({ ...value, subject }))} value={draft.draft.subject} />
-      <label className="grid gap-1 text-sm text-[color:var(--tx2)]">Message
-        <textarea aria-label="Message" className="admin-input min-h-44 resize-y" onChange={(event) => updateComposeDraft((value) => ({ ...value, body: event.target.value }))} value={draft.draft.body} />
+      <MailField error={recipientErrors.to} label={t('compose.to')} onChange={(to) => updateRecipient('to', to)} required value={draft.draft.to} />
+      <MailField error={recipientErrors.cc} label={t('compose.cc')} onChange={(cc) => updateRecipient('cc', cc)} value={draft.draft.cc} />
+      <MailField error={recipientErrors.bcc} label={t('compose.bcc')} onChange={(bcc) => updateRecipient('bcc', bcc)} value={draft.draft.bcc} />
+      <MailField label={t('compose.subject')} onChange={(subject) => updateComposeDraft((value) => ({ ...value, subject }))} value={draft.draft.subject} />
+      <label className="grid gap-1 text-sm text-[color:var(--tx2)]">{t('compose.message')}
+        <textarea aria-label={t('compose.message')} className="admin-input min-h-44 resize-y" onChange={(event) => updateComposeDraft((value) => ({ ...value, body: event.target.value }))} value={draft.draft.body} />
       </label>
-      {replyTo ? <p className="text-xs text-[color:var(--tx3)]">Replying to {replyTo.from ?? 'this message'}. Previous messages are not saved in this draft.</p> : null}
-      {gmailActionStatus.isError ? <p aria-live="polite" className="text-sm text-[color:var(--danger)]" data-testid="gmail-action-status-error">We could not confirm this email’s delivery state. It will not be sent again. <button className="font-semibold text-[color:var(--accent)]" onClick={() => void refetchGmailAction()} type="button">Retry</button></p> : null}
-      {mailboxAction.data?.state === 'delivery_unknown' ? <p aria-live="polite" className="text-sm text-[color:var(--danger)]" data-testid="mailbox-delivery-unknown">Delivery is unconfirmed. Check the provider’s Sent mail before composing a new message; this action will not be resent.</p> : null}
+      {replyTo ? <p className="text-xs text-[color:var(--tx3)]">{t('compose.replyingTo', { sender: replyTo.from ?? t('compose.thisMessage') })}</p> : null}
+      {gmailActionStatus.isError ? <p aria-live="polite" className="text-sm text-[color:var(--danger)]" data-testid="gmail-action-status-error">{t('compose.deliveryCheck')} <button className="font-semibold text-[color:var(--accent)]" onClick={() => void refetchGmailAction()} type="button">{t('compose.retry')}</button></p> : null}
+      {mailboxAction.data?.state === 'delivery_unknown' ? <p aria-live="polite" className="text-sm text-[color:var(--danger)]" data-testid="mailbox-delivery-unknown">{t('compose.deliveryUnknown')}</p> : null}
       {error ? <p aria-live="polite" className="text-sm text-[color:var(--danger)]">{error}</p> : null}
-      {recreateGmailDraft ? <button className="admin-button admin-button-secondary" onClick={startNewGmailDraft} type="button">Create a new Gmail draft</button> : null}
-      {!account.canSend ? <p className="text-sm text-[color:var(--tx2)]">You can prepare this email, but this account cannot send. {onOpenSettings ? <button className="font-semibold text-[color:var(--accent)]" onClick={onOpenSettings} type="button">Open mailbox settings</button> : 'Check its connection settings.'}</p> : null}
-      <div><button className="admin-button admin-button-primary" disabled={!account.canSend || gmailActionLocked || mailboxSendLocked || send.isPending || createDraft.isPending || updateDraft.isPending} type="submit">{send.isPending ? 'Sending…' : 'Send email'}</button></div>
+      {recreateGmailDraft ? <button className="admin-button admin-button-secondary" onClick={startNewGmailDraft} type="button">{t('compose.newGmailDraft')}</button> : null}
+      {!account.canSend ? <p className="text-sm text-[color:var(--tx2)]">{t('compose.cannotSend')} {onOpenSettings ? <button className="font-semibold text-[color:var(--accent)]" onClick={onOpenSettings} type="button">{t('mail.openSettings')}</button> : t('compose.checkSettings')}</p> : null}
+      <div><button className="admin-button admin-button-primary" disabled={!account.canSend || gmailActionLocked || mailboxSendLocked || send.isPending || createDraft.isPending || updateDraft.isPending} type="submit">{send.isPending ? t('compose.sending') : t('compose.send')}</button></div>
     </form>
   )
 }
-const MailField = ({ error, label, onChange, value }: {
+const MailField = ({ error, label, onChange, required = false, value }: {
   error?: string
   label: string
   onChange: (value: string) => void
+  required?: boolean
   value: string
 }) => (
-  <FormField error={error} label={label} required={label === 'To'}>
+  <FormField error={error} label={label} required={required}>
     <Input aria-label={label} onChange={(event) => onChange(event.target.value)} value={value} />
   </FormField>
 )

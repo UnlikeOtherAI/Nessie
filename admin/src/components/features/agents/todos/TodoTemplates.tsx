@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { UseQueryResult } from '@tanstack/react-query'
 import type { AgentTodoTemplateRecord, AgentTodoTemplateStepInput } from '@nessie/schemas'
 
@@ -24,6 +25,7 @@ type TodoTemplatesProps = {
 }
 
 export const TodoTemplates = ({ agent, query }: TodoTemplatesProps) => {
+  const { t } = useTranslation('agents')
   const isOwner = useIsOwner()
   const templates = query.data ?? []
   const { pushToast } = useToasts()
@@ -37,8 +39,8 @@ export const TodoTemplates = ({ agent, query }: TodoTemplatesProps) => {
 
   const refuseOwnerAction = () => {
     pushToast({
-      body: 'Only organisation owners can create, edit, or archive to-do templates.',
-      title: 'Template changes need owner access',
+      body: t('todos.ownerOnly'),
+      title: t('todos.ownerAccessTitle'),
     })
   }
 
@@ -76,7 +78,7 @@ export const TodoTemplates = ({ agent, query }: TodoTemplatesProps) => {
       {
         onError: (error) => pushToast({
           body: error.message,
-          title: 'Could not archive template',
+          title: t('todos.archiveFailed'),
         }),
       },
     )
@@ -94,10 +96,9 @@ export const TodoTemplates = ({ agent, query }: TodoTemplatesProps) => {
     <section className="grid gap-4" data-testid="agent-todo-templates">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <SectionLabel>Templates</SectionLabel>
+          <SectionLabel>{t('todos.templates.title')}</SectionLabel>
           <p className="mt-1 text-sm leading-6 text-[color:var(--tx2)]">
-            Reusable checklists for this agent. Step instructions are visible to everyone
-            who can see the agent, so never put secrets in them.
+            {t('todos.templates.description')}
           </p>
         </div>
         <button
@@ -108,7 +109,7 @@ export const TodoTemplates = ({ agent, query }: TodoTemplatesProps) => {
           }}
           type="button"
         >
-          New template
+          {t('todos.templates.new')}
         </button>
       </div>
 
@@ -125,12 +126,12 @@ export const TodoTemplates = ({ agent, query }: TodoTemplatesProps) => {
         className="py-4"
         emptyLabel={
           isOwner
-            ? 'Create a template to give this agent a reusable checklist.'
-            : 'No templates exist yet. An organisation owner can add a reusable checklist here.'
+            ? t('todos.templates.emptyOwner')
+            : t('todos.templates.emptyMember')
         }
-        errorLabel="Templates could not be loaded."
+        errorLabel={t('todos.templates.loadFailed')}
         isEmpty={templates.length === 0}
-        loadingLabel="Loading templates…"
+        loadingLabel={t('todos.templates.loading')}
         query={query}
       >
         {() => (

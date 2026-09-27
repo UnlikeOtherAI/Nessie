@@ -1,14 +1,14 @@
 import type { GoogleCapabilityId } from '../../../lib/api-client'
 
 export const GOOGLE_WORKSPACE_CAPABILITIES: ReadonlyArray<{
-  description: string
+  descriptionKey: string
   id: GoogleCapabilityId
-  label: string
+  labelKey: string
 }> = [
-  { description: 'List calendars and read event details.', id: 'calendar.read', label: 'Read calendar events' },
-  { description: 'See busy and free time without event titles or guests.', id: 'calendar.freebusy', label: 'See availability' },
-  { description: 'Create, update and cancel events, including invitations.', id: 'calendar.write', label: 'Manage calendar events' },
-  { description: 'Create a standalone Google Meet space for a call.', id: 'meet.create', label: 'Create Google Meet links' },
+  { descriptionKey: 'readCalendarDescription', id: 'calendar.read', labelKey: 'readCalendarLabel' },
+  { descriptionKey: 'availabilityDescription', id: 'calendar.freebusy', labelKey: 'availabilityLabel' },
+  { descriptionKey: 'manageEventsDescription', id: 'calendar.write', labelKey: 'manageEventsLabel' },
+  { descriptionKey: 'meetDescription', id: 'meet.create', labelKey: 'meetLabel' },
 ]
 
 export const googleWorkspaceStartInput = (capabilities: readonly GoogleCapabilityId[]) => ({

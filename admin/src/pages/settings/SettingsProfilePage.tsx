@@ -1,4 +1,6 @@
 import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
+import i18n from '../../i18n/i18n'
 import { useAuthProviders } from '../../facades/auth/hooks'
 import { useCurrentOrganization } from '../../facades/organization/hooks'
 import { useTeams } from '../../facades/projects/hooks'
@@ -15,17 +17,18 @@ import { SettingsPanel } from '../../components/shared/SettingsPanel'
 // Friendly names for the authenticator a user signed in through. Keyed by the
 // provider *type* so the brand shows even when the configured label is a login
 // call-to-action ("Sign in with SSO") rather than the product name.
-const PROVIDER_DISPLAY_NAMES: Record<string, string> = {
-  uoa: 'UnlikeOtherAuthenticator',
-  oidc: 'OpenID Connect',
-  saml: 'SAML',
-  'local-bootstrap': 'Local account',
-  custom: 'Custom provider',
+const PROVIDER_DISPLAY_KEYS: Record<string, string> = {
+  uoa: 'profileProvider.unlikeOtherAuthenticator',
+  oidc: 'profileProvider.openIdConnect',
+  saml: 'profileProvider.saml',
+  'local-bootstrap': 'profileProvider.localAccount',
+  custom: 'profileProvider.custom',
 }
 
 // Who you are here. The session this device holds is Security's (This
 // device), beside the other sessions and the programs signed in as you.
 export const SettingsProfilePage = () => {
+  const { t } = useTranslation('settings')
   const navigate = useNavigate()
   const { me, logout } = useAuthSession()
   const statusesQuery = useStatuses()
@@ -57,20 +60,24 @@ export const SettingsProfilePage = () => {
   const providerDescriptor = providers?.find(
     (provider) => provider.providerId === me.auth.providerId,
   )
-  const providerName =
-    PROVIDER_DISPLAY_NAMES[me.auth.providerType] ??
+  const providerDisplayKey = PROVIDER_DISPLAY_KEYS[me.auth.providerType]
+  const providerName = me.auth.providerType === 'uoa'
+    ? 'UnlikeOtherAuthenticator'
+    : (providerDisplayKey
+      ? i18n.t(providerDisplayKey, { ns: 'settingsConnections' })
+      : undefined) ??
     providerDescriptor?.label ??
     me.auth.providerId
   const providerUrl = providerDescriptor?.url
 
   return (
     <SettingsPanel
-      eyebrow="Your settings"
-      title="Profile"
+      eyebrow={t('security.yourSettings')}
+      title={t('profile.title')}
       actions={[
         {
           id: 'sign-out',
-          label: 'Sign out',
+          label: t('profile.signOut'),
           onSelect: () => void logout().then(() => navigate('/login', { replace: true })),
           priority: 100,
         } satisfies PageHeaderAction,
@@ -78,7 +85,7 @@ export const SettingsProfilePage = () => {
     >
       {hasLoadError && (
         <Notice className="mb-4" role="alert" tone="danger">
-          Some account details failed to load.{' '}
+          {t('profile.loadFailed')}{' '}
           <button
             className="underline"
             onClick={() => {
@@ -89,7 +96,7 @@ export const SettingsProfilePage = () => {
             }}
             type="button"
           >
-            Retry
+            {t('common.retry')}
           </button>
         </Notice>
       )}
@@ -100,7 +107,7 @@ export const SettingsProfilePage = () => {
 
       <div className="grid gap-4">
         <Card variant="section">
-          <SectionLabel>Profile</SectionLabel>
+          <SectionLabel>{t('profile.title')}</SectionLabel>
           <div className="mt-4 text-2xl font-semibold text-[color:var(--tx)]">
             {me.user.displayName}
             {activeStatus?.emoji && (
@@ -118,10 +125,10 @@ export const SettingsProfilePage = () => {
           <KeyValueList
             className="mt-4"
             items={[
-              { label: 'Organisation', value: organizationName },
-              { label: 'Team', value: teamName },
+              { label: t('profile.organisation'), value: organizationName },
+              { label: t('profile.team'), value: teamName },
               {
-                label: 'Provider',
+                label: t('profile.provider'),
                 value: providerUrl ? (
                   <>
                     {providerName}

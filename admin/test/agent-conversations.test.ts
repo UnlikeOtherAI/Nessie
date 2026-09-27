@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
+import i18n, { initializeLocalization } from '../src/i18n/i18n.js'
 
 import {
   CONVERSATION_REF_SCHEMA_VERSION,
@@ -9,6 +10,7 @@ import {
 
 import { conversationPath } from '../src/components/features/agents/conversations/AgentConversationList'
 import {
+  conversationDisplayTitle,
   conversationRoomEyebrow,
   conversationRoomLabel,
   formatConversationTime,
@@ -41,6 +43,19 @@ import {
 
 const uuid = (tail: string): string => `00000000-0000-4000-8000-00000000${tail}`
 
+await initializeLocalization()
+const localeI18n = i18n.cloneInstance({ lng: 'cs' })
+await localeI18n.changeLanguage('cs')
+
+it('localises visible-message counts with Czech plural forms', () => {
+  assert.equal(localeI18n.t('messages.visibleCount', { ns: 'agents', count: 1 }),
+    'Na této stránce je viditelná 1 zpráva')
+  assert.equal(localeI18n.t('messages.visibleCount', { ns: 'agents', count: 2 }),
+    'Na této stránce jsou viditelné 2 zprávy')
+  assert.equal(localeI18n.t('messages.visibleCount', { ns: 'agents', count: 5 }),
+    'Na této stránce je viditelných 5 zpráv')
+})
+
 const record = (overrides: Partial<AgentConversationRecord> = {}): AgentConversationRecord => ({
   activeRun: null,
   agentId: uuid('0002'),
@@ -59,6 +74,7 @@ const record = (overrides: Partial<AgentConversationRecord> = {}): AgentConversa
   lastRunOutcome: null,
   startedByUserId: null,
   title: 'Pricing page copy',
+  titleIsDefault: false,
   unreadCount: 0,
   ...overrides,
 } as AgentConversationRecord)
@@ -184,9 +200,16 @@ describe('conversation presentation', () => {
     )
     // Exactly a week old is already a date: the weekday would be this weekday,
     // which reads as today.
-    assert.equal(at('2026-09-01T12:00:00.000Z'), `${new Date('2026-09-01T12:00:00.000Z').getDate()} Sep`)
+    assert.equal(
+      at('2026-09-01T12:00:00.000Z'),
+      new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' })
+        .format(new Date('2026-09-01T12:00:00.000Z')),
+    )
     const older = new Date('2026-08-03T12:00:00.000Z')
-    assert.equal(at('2026-08-03T12:00:00.000Z'), `${older.getDate()} Aug`)
+    assert.equal(
+      at('2026-08-03T12:00:00.000Z'),
+      new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' }).format(older),
+    )
   })
 
   it('never fabricates an age', () => {
@@ -257,12 +280,13 @@ describe('arriving in a new conversation', () => {
 
 describe('the name a send gives a conversation', () => {
   it('lands on the record the header is already rendering', () => {
-    const cached = record({ title: 'New conversation' })
+    const cached = record({ title: 'New conversation', titleIsDefault: true })
     const updated = applyConversationTitle(cached, 'Alpha question one')
     assert.equal(updated?.title, 'Alpha question one')
+    assert.equal(updated?.titleIsDefault, false)
     // Everything else is the record that was there: the 201 reports a title,
     // not a conversation, so nothing else may be invented from it.
-    assert.deepEqual({ ...updated, title: cached.title }, cached)
+    assert.deepEqual({ ...updated, title: cached.title, titleIsDefault: cached.titleIsDefault }, cached)
   })
 
   it('leaves an absent cache absent', () => {
@@ -279,6 +303,26 @@ describe('the name a send gives a conversation', () => {
     assert.equal(applyConversationTitle(cached, ''), cached)
     assert.equal(applyConversationTitle(cached, 'Pricing page copy'), cached)
     assert.equal(applyConversationTitle(undefined, undefined), undefined)
+  })
+
+  it('marks a matching first-message title as authored', () => {
+    const cached = record({ title: 'New conversation', titleIsDefault: true })
+    const updated = applyConversationTitle(cached, 'New conversation')
+    assert.equal(updated?.title, cached.title)
+    assert.equal(updated?.titleIsDefault, false)
+  })
+
+  it('keeps an authored title identical to the default and translates only the generated one', async () => {
+    const original = i18n.language
+    try {
+      await i18n.changeLanguage('es')
+      assert.equal(conversationDisplayTitle(record({ title: 'New conversation', titleIsDefault: true })),
+        'Nueva conversación')
+      assert.equal(conversationDisplayTitle(record({ title: 'New conversation', titleIsDefault: false })),
+        'New conversation')
+    } finally {
+      await i18n.changeLanguage(original)
+    }
   })
 })
 

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { CHAT_MESSAGE_MAX_CHARS, detectSecrets } from '@nessie/schemas'
 import type { AgentMention, MentionInputHandle } from '../../shared/MentionInput'
 import {
@@ -23,6 +24,7 @@ import {
 import { useComposerAttachments, type ComposerAttachments } from './useComposerAttachments'
 import type { SecretRecord } from '../../../facades/secrets/hooks'
 import { useMentionInviteGate, type MentionInviteController } from './useMentionInviteGate'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import {
   secretCaptureProjectId,
   useSecretCapture,
@@ -92,6 +94,7 @@ export const useChannelComposer = ({
   draftKey,
   getSendExtras,
 }: UseChannelComposerParams): UseChannelComposerResult => {
+  const { t } = useTranslation('channels')
   const sendMessage = useSendMessage(activeThreadId)
   const uploadAttachment = useUploadAttachment()
   const attachments = useComposerAttachments()
@@ -277,15 +280,11 @@ export const useChannelComposer = ({
             entry.clientId === clientId ? { ...entry, status: 'failed' } : entry,
           ),
         )
-        setSendError(
-          error instanceof Error && error.message
-            ? error.message
-            : 'Could not send this message. Please try again.',
-        )
+        setSendError(formErrorMessage(error, t('child.sendError')))
       }
     },
     [activeChannel, attachments, clearDraft, interceptSecret, sendMessage,
-      getSendExtras, setMessage, requiresConfirmation],
+      getSendExtras, setMessage, requiresConfirmation, t],
   )
 
   // A held draft goes back into the editor, so Cancel leaves it where it was.
@@ -311,13 +310,13 @@ export const useChannelComposer = ({
         try {
           if (!(await clearToSend(text, agentMentions))) return
         } catch (error) {
-          setSendError(error instanceof Error ? error.message : 'Could not send this message.')
+          setSendError(formErrorMessage(error, t('child.sendError')))
           return
         }
       }
       await deliverText(rawText, agentMentions)
     },
-    [clearToSend, deliverText],
+    [clearToSend, deliverText, t],
   )
 
   const insertEmoji = useCallback((emoji: string) => {
@@ -369,15 +368,13 @@ export const useChannelComposer = ({
         setInviteErrors((current) => ({
           ...current,
           [agentId]:
-            error instanceof Error && error.message
-              ? error.message
-              : 'Could not invite this agent. Please try again.',
+            formErrorMessage(error, t('child.inviteAgentError')),
         }))
       } finally {
         setInvitingAgentId(null)
       }
     },
-    [activeChannel, bindAgent, pendingInviteMessageIds],
+    [activeChannel, bindAgent, pendingInviteMessageIds, t],
   )
 
   const sendMessageSubmit = async (event?: FormEvent<HTMLFormElement>) => {
@@ -419,14 +416,10 @@ export const useChannelComposer = ({
         setRequiresConfirmation(false)
         setOversizePaste(null)
       } catch (error) {
-        setSendError(
-          error instanceof Error && error.message
-            ? error.message
-            : 'Could not send this message. Please try again.',
-        )
+        setSendError(formErrorMessage(error, t('child.sendError')))
       }
     },
-    [activeChannel, clearDraft, interceptSecret, uploadAttachment, sendMessage, getSendExtras, requiresConfirmation],
+    [activeChannel, clearDraft, interceptSecret, uploadAttachment, sendMessage, getSendExtras, requiresConfirmation, t],
   )
 
   const confirmSecretCapture = useCallback(

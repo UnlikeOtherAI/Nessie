@@ -1,4 +1,5 @@
 import { useDeepWaterReadiness } from '../../../facades/deep-water/hooks'
+import { useTranslation } from 'react-i18next'
 import type { NewBriefPlace } from './research-brief-origin'
 import { researchButtonTitle } from './research-presentation'
 import { useResearchBriefDoorway } from './ResearchBriefHost'
@@ -24,6 +25,7 @@ export const useResearchComposerButton = (
   message: string,
   place?: NewBriefPlace,
 ): ResearchComposerButton | undefined => {
+  useTranslation('deepWater')
   const readiness = useDeepWaterReadiness()
   const doorway = useResearchBriefDoorway()
   const openNew = doorway.openNew

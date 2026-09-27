@@ -4,6 +4,7 @@ import { getBaseUrl, type AgentModelOption } from '../../lib/api-client'
 import { readSseStream } from '../../lib/sse'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import type { DesignerPageContext } from './types'
+import i18n from '../../i18n/i18n'
 
 export type ChatMessage = {
   content: string
@@ -188,7 +189,7 @@ export const useDesignerChat = (
         if ((err as Error).name === 'AbortError') return
         setState((prev) => ({
           ...prev,
-          error: (err as Error).message,
+          error: i18n.t('designer.chatFailed', { ns: 'agents' }),
           status: null,
           streaming: false,
           thinking: false,
@@ -353,10 +354,9 @@ const processEvent = (
     }
 
     case 'error': {
-      const message = String(data.message ?? 'Unknown error')
       setState((prev) => ({
         ...prev,
-        error: message,
+        error: i18n.t('designer.chatFailed', { ns: 'agents' }),
         status: null,
         thinking: false,
       }))

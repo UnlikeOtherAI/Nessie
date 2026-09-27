@@ -1,0 +1,77 @@
+{
+  "lease": {
+    "localApps": "apps locales",
+    "until": "hasta las {{time}}",
+    "agent": "El agente",
+    "description": "{{agent}} puede usar apps locales en {{executor}} para tus propios mensajes en esta conversación hasta las {{time}} o hasta que finalices el acceso.",
+    "endOnComputer": "Finalizar las apps locales en {{executor}}",
+    "end": "Finalizar",
+    "endFailed": "No se pudieron finalizar las apps locales. Inténtalo de nuevo."
+  },
+  "panel": {
+    "title": "Apps locales en uso",
+    "description": "Quien inicia apps locales en una conversación puede seguir usándolas para sus propios mensajes hasta que termine el acceso. Finalizarlo impide que se sigan usando.",
+    "loadError": "No se pudo cargar el estado de las apps locales.",
+    "loading": "Cargando apps locales…",
+    "limit": "Se muestran las {{count}} usadas más recientemente.",
+    "agent": "Agente",
+    "conversation": "Conversación",
+    "conversationMissing": "Una conversación a la que no tienes acceso",
+    "person": "Persona",
+    "lastUsed": "Último uso",
+    "empty": "Nadie está usando apps locales en este ordenador.",
+    "agentMissing": "Un agente que no puedes ver",
+    "endForPerson": "Finalizar las apps locales de {{person}}"
+  },
+  "standing": {
+    "status": {
+      "preparing": "Pendiente de confirmación",
+      "live": "Activo",
+      "suspended": "Suspendido",
+      "ended": "Finalizado"
+    },
+    "reason": {
+      "triggerChanged": "Se ha editado el activador",
+      "descriptorChanged": "Ha cambiado la configuración revisada de uno de sus ordenadores",
+      "agentChanged": "Se han editado las instrucciones, el modelo, las herramientas o los conectores del agente",
+      "fallback": "Ha cambiado algo necesario"
+    },
+    "state": {
+      "suspendedLine": "{{reason}}. {{author}} debe volver a confirmarlo.",
+      "preparingLine": "No se ejecutará nada hasta que {{author}} lo confirme.",
+      "header": "Estado"
+    },
+    "ticketsHeader": "Tickets",
+    "holder": {
+      "working": "usa este ordenador para trabajar",
+      "paused": "mantiene este ordenador a la espera de que vuelva la conexión"
+    },
+    "unreadableHolder": "Un ticket que no puedes abrir",
+    "trigger": {
+      "named": "«{{name}}»",
+      "deleted": "activador eliminado",
+      "header": "Activador"
+    },
+    "agent": "Agente",
+    "agentMissing": "Agente sin nombre",
+    "setUpBy": "configurado por {{author}}",
+    "title": "Acceso permanente",
+    "description": "Activadores de tickets cuyo trabajo se ejecuta en este ordenador con los permisos de su propietario tras una sola confirmación.",
+    "loadError": "No se pudo cargar el acceso permanente.",
+    "loading": "Cargando el acceso permanente…",
+    "empty": "Ningún activador ejecuta trabajo en este ordenador.",
+    "end": {
+      "confirm": "Finalizar el acceso permanente",
+      "confirmTitle": "¿Finalizar el acceso permanente?",
+      "title": "¿Finalizar el acceso permanente para {{trigger}}?",
+      "action": "Finalizar",
+      "aria": "Finalizar el acceso permanente para {{trigger}}",
+      "failed": "No se pudo finalizar el acceso permanente. Inténtalo de nuevo.",
+      "bodyNamed": "Al finalizar este acceso se cancelan las tareas en curso o en espera y se cierran sus sesiones de programación en estos ordenadores. {{author}} tendrá que configurar de nuevo el acceso de «{{trigger}}» antes de que se puedan ejecutar tareas en un ordenador.",
+      "bodyDeleted": "Al finalizar este acceso se cancelan las tareas en curso o en espera y se cierran sus sesiones de programación en estos ordenadores. {{author}} tendrá que configurar de nuevo el acceso antes de que se puedan ejecutar tareas en un ordenador."
+    },
+    "tickets_one": "{{count}} tarea en curso aquí",
+    "tickets_other": "{{count}} tareas en curso aquí",
+    "tickets_few": "{{count}} tareas en curso aquí"
+  }
+}

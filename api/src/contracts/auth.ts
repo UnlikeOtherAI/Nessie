@@ -1,4 +1,4 @@
-import { AuthProviderResponseTypeSchema } from '@nessie/schemas'
+import { AuthProviderResponseTypeSchema, UserPreferencesSchema } from '@nessie/schemas'
 import { z } from 'zod'
 
 import { NonEmptyStringSchema } from './shared.js'
@@ -58,6 +58,7 @@ export const LoginRequestSchema = z.object({
   code: z.string().min(1).optional(),
   codeVerifier: z.string().min(1).optional(),
   email: z.string().email().optional(),
+  locale: UserPreferencesSchema.shape.language.optional(),
   // Strict discriminant for a team-switch reauthorization: the exact UOA
   // org/team the renewed session must land on. Valid ONLY as a complete
   // providerId=uoa code exchange accompanied by a current Bearer Nessie

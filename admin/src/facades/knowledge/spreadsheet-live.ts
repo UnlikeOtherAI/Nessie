@@ -19,6 +19,7 @@ import {
   type StreamAttemptOutcome,
 } from '../threads/stream-retry'
 import { useApiClient } from '../../providers/ApiClientProvider'
+import i18n from '../../i18n/i18n'
 
 /**
  * The spreadsheet live lane's wire, and nothing else.
@@ -135,7 +136,7 @@ export const submitSpreadsheetBatch = async (
       // repair. Re-bootstrapping is the only honest answer, and `refused` is
       // what asks for one.
       if (!details.success) {
-        return { kind: 'refused', message: 'The spreadsheet changed in a way this page could not follow' }
+        return { kind: 'refused', message: i18n.t('liveStructuralConflictUnparseable', { ns: 'spreadsheet' }) }
       }
       return { kind: 'conflict', headSeq: details.data.headSeq, since: details.data.since }
     }
@@ -143,7 +144,7 @@ export const submitSpreadsheetBatch = async (
     // A 5xx, a 401 mid-rotation or a dropped connection are all transient by
     // nature; only a verdict about *this batch* is terminal for it.
     if (error.status >= 500 || error.status === 401 || error.status === 0) return { kind: 'offline' }
-    return { kind: 'refused', message: error.message }
+    return { kind: 'refused', message: i18n.t('liveBatchRefused', { ns: 'spreadsheet' }) }
   }
 }
 

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { faChevronRight } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import type { McpToolRegistryRecord } from '../../../facades/tool-grants/hooks'
@@ -29,8 +30,16 @@ export const ToolListRow = ({
   reviewable,
   selectedForReview,
   tool,
-}: ToolListRowProps) => (
-  <tr
+}: ToolListRowProps) => {
+  const { t } = useTranslation('workflowTools')
+  const sourceKey: Record<string, string> = {
+    builtin: 'badge.source.builtin',
+    custom: 'badge.source.custom',
+    executor: 'badge.source.executor',
+    'mcp-remote': 'badge.source.mcp',
+    'interactive-session': 'badge.source.session',
+  }
+  return <tr
     className="cursor-pointer"
     onClick={() => onOpen(tool.id)}
     tabIndex={0}
@@ -44,7 +53,7 @@ export const ToolListRow = ({
     <td className="w-9 py-2.5 pl-4 pr-0 align-middle">
       {reviewable && onToggleSelected ? (
         <input
-          aria-label={`Select ${tool.label} for review`}
+          aria-label={t('table.selectTool', { tool: tool.label })}
           checked={selectedForReview}
           className="h-4 w-4 accent-[var(--accent)]"
           onChange={() => onToggleSelected(tool.id)}
@@ -77,7 +86,7 @@ export const ToolListRow = ({
       </div>
     </td>
     <td className="hidden w-32 px-3 py-2.5 align-middle text-xs text-[color:var(--tx2)] md:table-cell">
-      {tool.source}
+      {t(sourceKey[tool.source] ?? tool.source)}
     </td>
     <td className="hidden w-40 px-3 py-2.5 align-middle text-xs text-[color:var(--tx3)] lg:table-cell">
       {tool.tags.join(', ') || '—'}
@@ -86,4 +95,4 @@ export const ToolListRow = ({
       <FontAwesomeIcon className="h-3 w-3 text-[color:var(--tx3)]" icon={faChevronRight} />
     </td>
   </tr>
-)
+}

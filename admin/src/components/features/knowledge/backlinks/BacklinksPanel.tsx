@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { faChevronDown, faChevronRight } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useKnowledgeBacklinks } from '../../../../facades/knowledge/backlinks-hooks'
@@ -29,6 +30,7 @@ const SectionHeader = ({
 // "Linked from" shows pages that explicitly link to this page. It is
 // lazy-fetched and collapsed by default; an empty section takes no space.
 export const BacklinksPanel = ({ pageId }: { pageId: string }) => {
+  const { t } = useTranslation('knowledgeContent')
   const { openPageDeepLink } = useKnowledge()
   const backlinksQuery = useKnowledgeBacklinks(pageId)
   const [backlinksOpen, setBacklinksOpen] = useState(false)
@@ -43,7 +45,7 @@ export const BacklinksPanel = ({ pageId }: { pageId: string }) => {
       <SectionHeader
         count={backlinks.length}
         expanded={backlinksOpen}
-        label="Linked from"
+        label={t('linkedFrom')}
         onToggle={() => setBacklinksOpen((value) => !value)}
       />
       {backlinksOpen ? (

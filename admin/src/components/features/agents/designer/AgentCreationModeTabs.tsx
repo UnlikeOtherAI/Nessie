@@ -1,21 +1,9 @@
 import { TabBar, type TabBarItem } from '../../../primitives/TabBar'
+import { useTranslation } from 'react-i18next'
 
 export type CreationMode = 'create' | 'configure'
 
-const CREATION_MODES: ReadonlyArray<TabBarItem<CreationMode>> = [
-  {
-    label: 'Create',
-    title: 'Describe the agent and let the Agent Designer build the draft',
-    value: 'create',
-  },
-  {
-    label: 'Configure',
-    title: 'Set every agent option yourself',
-    value: 'configure',
-  },
-]
-
-export const CREATION_MODE_VALUES = CREATION_MODES.map((mode) => mode.value)
+export const CREATION_MODE_VALUES: CreationMode[] = ['create', 'configure']
 
 type AgentCreationModeTabsProps = {
   onChange: (mode: CreationMode) => void
@@ -26,12 +14,19 @@ type AgentCreationModeTabsProps = {
 export const AgentCreationModeTabs = ({
   onChange,
   value,
-}: AgentCreationModeTabsProps) => (
-  <TabBar
-    ariaLabel="Agent creation method"
-    idPrefix="agent-creation-mode"
-    items={CREATION_MODES}
-    onChange={onChange}
-    value={value}
-  />
-)
+}: AgentCreationModeTabsProps) => {
+  const { t } = useTranslation('agents')
+  const items: ReadonlyArray<TabBarItem<CreationMode>> = [
+    { label: t('designer.mode.create'), title: t('designer.mode.createTitle'), value: 'create' },
+    { label: t('designer.mode.configure'), title: t('designer.mode.configureTitle'), value: 'configure' },
+  ]
+  return (
+    <TabBar
+      ariaLabel={t('designer.mode.ariaLabel')}
+      idPrefix="agent-creation-mode"
+      items={items}
+      onChange={onChange}
+      value={value}
+    />
+  )
+}

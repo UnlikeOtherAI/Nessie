@@ -3,6 +3,7 @@ import type { AppDetailRecord, AppLockScope } from '@nessie/schemas'
 
 import { useSetAppLocked } from '../../../facades/apps/lock-hooks'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
+import { appText } from '../../../i18n/apps'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
 import { InertGate } from '../settings/ScopedSettingGate'
 import { lockActionLabel, lockControlModel, type LockAction } from './app-lock-presentation'
@@ -10,14 +11,12 @@ import { useLockerName } from './useLockerName'
 
 const CONFIRM: Record<AppLockScope, { audience: string; body: string }> = {
   instance: {
-    audience: 'every organisation on this Nessie',
-    body: 'Members of every organisation on this Nessie will no longer be able to connect it for themselves. '
-      + 'Accounts that already exist keep working until someone removes them.',
+    audience: appText('locks.confirm.audience.instance'),
+    body: appText('locks.confirm.body.instance'),
   },
   organization: {
-    audience: 'your organisation',
-    body: 'Members of your organisation will no longer be able to connect it for themselves. '
-      + 'Accounts that already exist keep working until someone removes them.',
+    audience: appText('locks.confirm.audience.organization'),
+    body: appText('locks.confirm.body.organization'),
   },
 }
 
@@ -47,7 +46,7 @@ export const AppLockControl = ({ app }: { app: AppDetailRecord }) => {
     setLocked.mutate(
       { appId: app.id, locked, scope },
       {
-        onError: (cause) => setError(formErrorMessage(cause, 'The lock could not be changed.')),
+        onError: (cause) => setError(formErrorMessage(cause, appText('locks.changeError'))),
         onSettled: close,
       },
     )
@@ -96,7 +95,7 @@ export const AppLockControl = ({ app }: { app: AppDetailRecord }) => {
         onConfirm={() => apply(confirm.scope, true)}
         open={confirm.open}
         pending={setLocked.isPending}
-        title={`Lock ${app.displayName} for ${CONFIRM[confirm.scope].audience}?`}
+        title={appText(`locks.confirm.title.${confirm.scope}`, { name: app.displayName, audience: CONFIRM[confirm.scope].audience })}
       />
     </div>
   )

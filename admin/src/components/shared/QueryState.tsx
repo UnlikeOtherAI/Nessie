@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import i18n from '../../i18n/i18n'
 
 /**
  * The structural minimum a caller must hand over: whether the fetch is in
@@ -86,7 +87,7 @@ export const QueryState = ({
       <div className={line('text-[color:var(--danger-text)]')}>
         {errorLabel}{' '}
         <button className="underline" onClick={() => void query.refetch()} type="button">
-          Retry
+          {i18n.t('retry', { ns: 'common' })}
         </button>
       </div>
     )

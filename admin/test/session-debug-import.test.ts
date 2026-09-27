@@ -5,7 +5,6 @@ import type { AuthSessionApi } from '@nessie/client-core'
 import {
   parseSessionDebugImport,
   resolveImportedSession,
-  shouldStartAutomaticSignIn,
 } from '../src/lib/session-debug-import'
 
 const accessToken = 'header.payload.signature'
@@ -115,13 +114,4 @@ test('expired and bootstrap sessions never produce an importable payload', async
     ),
     /cannot be imported/,
   )
-})
-
-test('an open import dialog suppresses automatic SSO until it closes', () => {
-  const ready = {
-    hasAutoRedirectProvider: true,
-    unauthenticated: true,
-  }
-  assert.equal(shouldStartAutomaticSignIn({ ...ready, sessionImportOpen: false }), true)
-  assert.equal(shouldStartAutomaticSignIn({ ...ready, sessionImportOpen: true }), false)
 })

@@ -2,6 +2,7 @@ import type { AppDetailRecord } from '@nessie/schemas'
 import { EmptyState } from '../../shared/EmptyState'
 import { ToolCategoryIcon } from '../../shared/ToolCategoryIcon'
 import { appCapabilityCount, capabilitiesNote } from './app-detail-view'
+import { appText } from '../../../i18n/apps'
 
 type AppCapabilityListProps = {
   app: AppDetailRecord
@@ -19,7 +20,7 @@ export const AppCapabilityList = ({ app }: AppCapabilityListProps) => {
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         {count !== null ? (
           <span className="text-sm text-[color:var(--tx2)]">
-            {count} {count === 1 ? 'capability' : 'capabilities'}
+            {appText('app.capability', { count })}
           </span>
         ) : null}
         {note ? <span className="text-xs text-[color:var(--tx3)]">{note}</span> : null}
@@ -27,7 +28,7 @@ export const AppCapabilityList = ({ app }: AppCapabilityListProps) => {
 
       {app.capabilities.tools.length === 0 ? (
         <EmptyState>
-          Nothing to list yet. Once this app is connected, everything it can do shows up here.
+          {appText('detail.emptyCapabilityList')}
         </EmptyState>
       ) : (
         <ul className="grid gap-2">

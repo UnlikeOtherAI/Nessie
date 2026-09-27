@@ -1,4 +1,5 @@
 import { useMemo, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { useAgentMailbox } from '../../../../facades/agent-mailbox/hooks'
 import { useAgentStatus, useAgents } from '../../../../facades/agents/hooks'
@@ -40,6 +41,7 @@ const chipClass = [
 
 /** Where the agent works: its rooms, and the projects they belong to. */
 const WhereItLives = ({ agent }: { agent: AgentRecord }) => {
+  const { t } = useTranslation('agentPage')
   const channels = useChannels()
   const projects = useProjects()
   const rooms = useMemo(
@@ -55,7 +57,7 @@ const WhereItLives = ({ agent }: { agent: AgentRecord }) => {
   if (agent.visibility === 'private') {
     return (
       <p className="text-sm text-[color:var(--tx2)]">
-        Only in its owner’s private conversation.{' '}
+        {t('about.privateConversation')}{' '}
         <PrivateAgentHomeLink agent={agent} className={tabLinkClass} />
       </p>
     )
@@ -63,7 +65,7 @@ const WhereItLives = ({ agent }: { agent: AgentRecord }) => {
   if (rooms.length === 0) {
     return (
       <p className="text-sm text-[color:var(--tx2)]">
-        Not in any channel you can see yet. Add it to a channel from that channel’s members.
+        {t('about.noChannels')}
       </p>
     )
   }
@@ -76,7 +78,7 @@ const WhereItLives = ({ agent }: { agent: AgentRecord }) => {
       </div>
       {projectRows.length > 0 ? (
         <p>
-          In {projectRows.length === 1 ? 'the project' : 'the projects'}{' '}
+          {t(projectRows.length === 1 ? 'about.inProject' : 'about.inProjects')}{' '}
           {projectRows.map((project, index) => (
             <span key={project.id}>
               {index > 0 ? ', ' : ''}
@@ -97,6 +99,7 @@ const AttentionItems = ({
   form,
   onSelectTab,
 }: Pick<AgentAboutTabProps, 'agent' | 'builtIn' | 'form' | 'onSelectTab'>) => {
+  const { t } = useTranslation('agentPage')
   const isOwner = useIsOwner()
   const mailbox = useAgentMailbox(builtIn ? undefined : agent.id)
   const triggers = useAgentTriggers(agent.id, isOwner && !builtIn)
@@ -109,8 +112,8 @@ const AttentionItems = ({
       id: 'model',
       node: (
         <>
-          Its model is no longer available, so it cannot start new work.{' '}
-          <TabButton onClick={() => onSelectTab('settings')}>Choose another in Settings</TabButton>
+        {t('about.modelUnavailable')}{' '}
+          <TabButton onClick={() => onSelectTab('settings')}>{t('about.chooseModel')}</TabButton>
         </>
       ),
     })
@@ -118,7 +121,7 @@ const AttentionItems = ({
   if (mailbox.data?.status === 'suspended') {
     items.push({
       id: 'mailbox',
-      node: <>Its email address is suspended{mailbox.data.statusReason ? `: ${mailbox.data.statusReason}` : '.'}</>,
+      node: <>{t('about.emailSuspended')}{mailbox.data.statusReason ? `: ${mailbox.data.statusReason}` : '.'}</>,
     })
   }
   if (stopped.length > 0) {
@@ -126,15 +129,15 @@ const AttentionItems = ({
       id: 'schedules',
       node: (
         <>
-          {stopped.length === 1 ? 'A schedule has stopped running.' : `${stopped.length} schedules have stopped running.`}{' '}
-          <TabButton onClick={() => onSelectTab('schedule')}>Open Schedule</TabButton>
+          {t(stopped.length === 1 ? 'about.oneScheduleStopped' : 'about.schedulesStopped', { count: stopped.length })}{' '}
+          <TabButton onClick={() => onSelectTab('schedule')}>{t('about.openSchedule')}</TabButton>
         </>
       ),
     })
   }
   if (items.length === 0) return null
   return (
-    <Section title="Needs attention">
+    <Section title={t('about.needsAttention')}>
       <ul className="grid gap-2">
         {items.map((item) => (
           <li key={item.id}>
@@ -153,6 +156,7 @@ const AttentionItems = ({
  * tab or page they can open.
  */
 export const AgentAboutTab = ({ agent, builtIn, canEdit, form, onSelectTab }: AgentAboutTabProps) => {
+  const { t } = useTranslation('agentPage')
   const viewer = useAgentEditViewer()
   // A built-in agent's live status read is closed (it 404s); the record alone
   // says what state it was last in.
@@ -163,34 +167,34 @@ export const AgentAboutTab = ({ agent, builtIn, canEdit, form, onSelectTab }: Ag
     isToolEnabled(option, agent.toolPolicy ?? {})).length
   const state = agentStatusSentence(agent.status)
   const modelName = form.selectedModel?.displayName ?? (agent.model || null)
-  const ownership = builtIn ? 'Provided by Nessie' : agentOwnershipLabel(agent, viewer)
+  const ownership = builtIn ? t('builtIn.provided') : agentOwnershipLabel(agent, viewer)
 
   return (
     <PageBody>
       {builtIn ? <BuiltInAgentNote /> : null}
       <AttentionItems agent={agent} builtIn={builtIn} form={form} onSelectTab={onSelectTab} />
 
-      <Section title="What it is">
+      <Section title={t('about.whatItIs')}>
         <dl className="grid gap-2 text-sm sm:grid-cols-[10rem_1fr]">
-          <dt className="text-[color:var(--tx3)]">Role</dt>
+          <dt className="text-[color:var(--tx3)]">{t('config.role')}</dt>
           <dd className="text-[color:var(--tx)]">{agent.role}</dd>
-          <dt className="text-[color:var(--tx3)]">Who manages it</dt>
+          <dt className="text-[color:var(--tx3)]">{t('about.whoManages')}</dt>
           <dd className="text-[color:var(--tx)]">
             {ownership}
             {!canEdit && !builtIn ? (
-              <span className="text-[color:var(--tx3)]"> · ask them to change it</span>
+              <span className="text-[color:var(--tx3)]">{` · ${t('about.askManager')}`}</span>
             ) : null}
           </dd>
-          <dt className="text-[color:var(--tx3)]">Model</dt>
-          <dd className="text-[color:var(--tx)]">{modelName ?? 'No model chosen'}</dd>
+          <dt className="text-[color:var(--tx3)]">{t('config.model')}</dt>
+          <dd className="text-[color:var(--tx)]">{modelName ?? t('about.noModel')}</dd>
           {agent.parentAgentId ? (
             <>
-              <dt className="text-[color:var(--tx3)]">Started by</dt>
+              <dt className="text-[color:var(--tx3)]">{t('about.startedBy')}</dt>
               <dd className="text-[color:var(--tx)]">
                 {parent
                   ? <Link className={tabLinkClass} to={`/admin/agents/${parent.id}`}>{parent.name}</Link>
-                  : 'An agent you cannot see'}
-                <span className="text-[color:var(--tx3)]"> · a helper it created for part of its work</span>
+                  : t('about.hiddenParent')}
+                <span className="text-[color:var(--tx3)]">{` · ${t('about.helperDescription')}`}</span>
               </dd>
             </>
           ) : null}
@@ -204,32 +208,32 @@ export const AgentAboutTab = ({ agent, builtIn, canEdit, form, onSelectTab }: Ag
       </Section>
 
       {builtIn ? null : (
-        <Section title="Where it works">
+        <Section title={t('about.whereItWorks')}>
           <WhereItLives agent={agent} />
         </Section>
       )}
 
-      <Section title="What it may use">
+      <Section title={t('about.whatItMayUse')}>
         <div className="flex flex-wrap gap-2">
           <button className={chipClass} onClick={() => onSelectTab('access')} type="button">
-            {`${enabledTools} ${enabledTools === 1 ? 'tool' : 'tools'} on`}
+            {t(enabledTools === 1 ? 'about.oneToolOn' : 'about.toolsOn', { count: enabledTools })}
           </button>
           {agent.browserEnabled ? (
             <button className={chipClass} onClick={() => onSelectTab('access')} type="button">
-              Cloud browser
+              {t('access.cloudBrowser')}
             </button>
           ) : null}
         </div>
       </Section>
 
-      <Section title="Recent activity">
+      <Section title={t('about.recentActivity')}>
         <p className="text-sm text-[color:var(--tx2)]">
-          {status?.currentToolName ? `Working: using ${status.currentToolName}.` : state.sentence}{' '}
-          Last active {new Date(agent.lastActivityAt).toLocaleString()}.
+          {status?.currentToolName ? t('about.workingUsing', { tool: status.currentToolName }) : state.sentence}{' '}
+          {t('about.lastActive', { date: new Date(agent.lastActivityAt).toLocaleString() })}
         </p>
         {builtIn ? null : (
           <p className="text-sm">
-            <TabButton onClick={() => onSelectTab('activity')}>See its conversations and runs</TabButton>
+            <TabButton onClick={() => onSelectTab('activity')}>{t('about.seeConversations')}</TabButton>
           </p>
         )}
       </Section>

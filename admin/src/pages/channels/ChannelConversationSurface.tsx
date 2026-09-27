@@ -1,4 +1,5 @@
 import { useState, type Dispatch, type SetStateAction } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { ExternalAgentIdentity } from '../../facades/integrations/hooks'
 import { usePersonalAssistant } from '../../facades/personal-assistant/hooks'
 import type {
@@ -225,6 +226,7 @@ export const ChannelConversationSurface = ({
   visibleActiveTab,
   workThread,
 }: ChannelConversationSurfaceProps) => {
+  const { t } = useTranslation('channels')
   const {
     addReaction,
     cancelEdit,
@@ -288,11 +290,6 @@ export const ChannelConversationSurface = ({
         routineRecording={Boolean(recording)}
       />
 
-      {recording ? (
-        <div className="border-b border-[color:var(--sep)] px-3 py-2" data-testid="demonstration-recording-pill">
-          <Pill tone="danger" uppercase={false}>Recording routine · structural tool steps only</Pill>
-        </div>
-      ) : null}
 
       {search.searchOpen ? (
         <ChannelSearchPanel
@@ -315,7 +312,7 @@ export const ChannelConversationSurface = ({
         && !isConversationSurface ? (
           <div className="border-b border-[color:var(--bd)] px-5 py-2 text-xs text-[color:var(--tx2)]"
             role="status">
-            Admin announcements notify everyone in this channel’s scope. These alerts are always on.
+            {t('overhaul.adminAnnouncementNote')}
           </div>
         ) : null}
 
@@ -411,6 +408,11 @@ export const ChannelConversationSurface = ({
       </div>
 
       {/* The composer, or why it is not here (`ChannelPostRefusal`). */}
+      {recording ? (
+        <div className="border-b border-[color:var(--sep)] px-3 py-2" data-testid="demonstration-recording-pill">
+          <Pill tone="danger" uppercase={false}>{t('routine.recordingBadge')}</Pill>
+        </div>
+      ) : null}
       {visibleActiveTab === 'messages' && !sessionHome ? (
         <ChannelPostRefusal postRefusal={roomControls.postRefusal} workThread={workThread} />
       ) : null}
@@ -424,7 +426,7 @@ export const ChannelConversationSurface = ({
                   className="accent-[var(--accent)]"
                   onChange={(event) => composer.setRequiresConfirmation(event.target.checked)}
                   type="checkbox" />
-                Requires confirmation
+                {t('overhaul.requiresConfirmation')}
               </label>
             ) : null}
         <ChannelComposer
@@ -475,7 +477,7 @@ export const ChannelConversationSurface = ({
         open={recordRoutineOpen}
         recording={recording ? { id: recording.id } : null}
       />
-      <DropZoneOverlay active={chatDrop.isDragging} label="Drop files to attach" />
+      <DropZoneOverlay active={chatDrop.isDragging} label={t('overhaul.dropFiles')} />
     </div>
   )
 }

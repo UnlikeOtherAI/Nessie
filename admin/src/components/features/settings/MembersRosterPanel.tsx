@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import i18n from '../../../i18n/i18n'
 import { useSearchParams } from 'react-router-dom'
 import type { ProviderPerson, TeamInvitationRecord } from '@nessie/schemas'
 
@@ -38,35 +40,34 @@ const ROSTER_TAB_VALUES: readonly RosterTab[] = ['active', 'pending', 'deactivat
 const ROSTER_TAB_OWNED_PARAMS = ['cursor', 'direction', 'page'] as const
 
 const ROSTER_TABS = [
-  { compactLabel: 'Active', label: 'Active members', value: 'active' },
-  { compactLabel: 'Pending', label: 'Pending invitations', value: 'pending' },
-  { compactLabel: 'Inactive', label: 'Deactivated members', value: 'deactivated' },
+  { compactLabel: 'members.active', label: 'members.activeMembers', value: 'active' },
+  { compactLabel: 'members.pending', label: 'members.pendingInvitations', value: 'pending' },
+  { compactLabel: 'members.inactive', label: 'members.deactivatedMembers', value: 'deactivated' },
 ] as const
 
 const AUTOMATIC_TAB = {
-  label: 'Automatic team access', value: 'automatic', compactLabel: 'Access',
+  label: 'automaticMembership.title', value: 'automatic', compactLabel: 'members.access',
 } as const
 
-const dateLabel = (value: string | undefined) => {
+const dateLabel = (value: string | undefined, locale: string) => {
   if (!value) return '—'
   const date = new Date(value)
-  return Number.isNaN(date.valueOf()) ? '—' : date.toLocaleDateString()
+  return Number.isNaN(date.valueOf()) ? '—' : date.toLocaleDateString(locale)
 }
 
 const disclosure = <span aria-hidden="true" className="text-xl leading-none text-[color:var(--tx3)]">›</span>
-
-const roleWord = (role: string | undefined) =>
-  role ? `${role.charAt(0).toUpperCase()}${role.slice(1)}` : undefined
 
 /**
  * A row's line of detail: the address, the role at this scope, and — on the
  * organisation's roster — the teams the person is in, which is what the
  * organisation view is for.
  */
-export const memberSubtitle = (member: ProviderPerson, scope: MemberRosterScope) => {
-  const role = roleWord(member[scope === 'organization' ? 'orgRole' : 'teamRole'])
+export const memberSubtitle = (member: ProviderPerson, scope: MemberRosterScope, t: (key: string) => string) => {
+  const rawRole = member[scope === 'organization' ? 'orgRole' : 'teamRole']
+  const roleKey = rawRole ? `members.roles.${rawRole}` : undefined
+  const role = roleKey && i18n.exists(roleKey, { ns: 'settings' }) ? t(roleKey) : rawRole
   const teams = scope === 'organization' && member.teams
-    ? member.teams.length > 0 ? member.teams.map((team) => team.name).join(', ') : 'No team'
+    ? member.teams.length > 0 ? member.teams.map((team) => team.name).join(', ') : t('members.teamSection.noTeam')
     : undefined
   return [member.email, role, teams].filter(Boolean).join(' · ')
 }
@@ -75,21 +76,16 @@ export const memberSubtitle = (member: ProviderPerson, scope: MemberRosterScope)
 const teamNotLinked = (error: unknown): boolean =>
   typeof error === 'object' && error !== null && 'code' in error && error.code === 'TEAM_NOT_LINKED'
 
-const invitationSubtitle = (invite: TeamInvitationRecord, scope: MemberRosterScope) => [
+const invitationSubtitle = (
+  invite: TeamInvitationRecord,
+  scope: MemberRosterScope,
+  locale: string,
+  t: (key: string, options?: Record<string, unknown>) => string,
+) => [
   invite.email,
   scope === 'organization' ? invite.team?.name : undefined,
-  invite.expiresAt ? `Expires ${dateLabel(invite.expiresAt)}` : undefined,
+  invite.expiresAt ? t('members.teamSection.expires', { date: dateLabel(invite.expiresAt, locale) }) : undefined,
 ].filter(Boolean).join(' · ')
-
-const rosterTitle = (tab: Exclude<RosterTab, 'automatic'>) => tab === 'active'
-  ? 'Active members'
-  : tab === 'pending' ? 'Pending invitations' : 'Deactivated members'
-
-const rosterSubtitle = (tab: Exclude<RosterTab, 'automatic'>, scope: MemberRosterScope) => {
-  if (tab === 'active') return scope === 'organization' ? 'People in your organisation.' : 'People in this team.'
-  if (tab === 'pending') return 'People you’ve invited who haven’t joined yet.'
-  return 'People whose access to your organisation is paused.'
-}
 
 /**
  * The one roster, at organisation and team scope: People, behind its scope
@@ -109,6 +105,7 @@ export const MembersRosterPanel = ({
   /** The team a team-scoped roster shows; `workingTeam` when it is the session's. */
   team?: { id: string; name: string; workingTeam: boolean }
 }) => {
+  const { t } = useTranslation('settings')
   const { me, token } = useAuthSession()
   const [searchParams] = useSearchParams()
   const [inviteOpen, setInviteOpen] = useState(false)
@@ -143,7 +140,11 @@ export const MembersRosterPanel = ({
   // permissions read cannot make it vanish under the person using it.
   const canSeeAutomatic = me?.features?.automaticMembership === true
     && (permissions?.addMember === true || tab === 'automatic')
-  const tabs = canSeeAutomatic ? [...ROSTER_TABS, AUTOMATIC_TAB] : ROSTER_TABS
+  const tabs = (canSeeAutomatic ? [...ROSTER_TABS, AUTOMATIC_TAB] : ROSTER_TABS).map((tab) => ({
+    ...tab,
+    compactLabel: t(tab.compactLabel),
+    label: t(tab.label),
+  }))
   const notLinked = teamNotLinked(roster.query.error)
 
   const members = roster.items
@@ -154,18 +155,18 @@ export const MembersRosterPanel = ({
     <SettingsPanel
       actions={canInvite ? [{
         id: 'invite-member',
-        label: 'Invite people',
+        label: t('members.invitePeople'),
         onSelect: () => setInviteOpen(true),
         primary: true,
         priority: 1,
       }] : undefined}
-      eyebrow={scope === 'organization' ? 'Organisation' : 'Team'}
+      eyebrow={scope === 'organization' ? t('organization.organisation') : t('team.team')}
       host={host}
-      title="People"
+      title={t('members.title')}
     >
       <div className="grid w-full gap-8 py-4">
         <TabBar
-          ariaLabel="Member status"
+          ariaLabel={t('members.status')}
           collapse="never"
           fullWidth
           idPrefix={`members-${scope}`}
@@ -186,42 +187,41 @@ export const MembersRosterPanel = ({
           <div className="mb-3.5 flex items-end justify-between gap-4">
             <div>
               <h2 className="text-[17px] font-semibold text-[color:var(--tx)]">
-                {visibleTab ? rosterTitle(visibleTab) : null}
+                {visibleTab ? t(visibleTab === 'active' ? 'members.activeMembers' : visibleTab === 'pending' ? 'members.pendingInvitations' : 'members.deactivatedMembers') : null}
               </h2>
               <p className="mt-1 text-sm text-[color:var(--tx2)]">
-                {visibleTab ? rosterSubtitle(visibleTab, scope) : null}
+                {visibleTab ? t(`members.descriptions.${visibleTab}.${scope}`) : null}
               </p>
             </div>
             {current?.total !== undefined ? (
               <span className="shrink-0 text-sm tabular-nums text-[color:var(--tx3)]">
-                {current.total} total
+                {t('members.total', { count: current.total })}
               </span>
             ) : null}
           </div>
           {notLinked && tab !== 'pending' ? (
             <Notice tone="info">
-              {`${team?.name ?? 'This team'} isn’t connected to your sign-in provider, so its people can’t be `
-                + 'listed here. It gets connected the next time somebody signs in to it there.'}
+              {t('members.teamNotLinked', { team: team?.name ?? t('team.team') })}
             </Notice>
           ) : (
           <QueryState
-            errorLabel={tab === 'pending' ? 'Invitations could not be loaded.' : 'People could not be loaded.'}
-            loadingLabel={tab === 'pending' ? 'Loading invitations…' : 'Loading people…'}
+            errorLabel={tab === 'pending' ? t('members.invitationsLoadFailed') : t('members.loadFailed')}
+            loadingLabel={tab === 'pending' ? t('members.loadingInvitations') : t('members.loadingMembers')}
             query={(current ?? roster).query}
           >
             {() => tab === 'pending' ? (
               invitationsRows.length === 0 ? (
-                <EmptyState title="No pending invitations">Invitations show up here until they’re accepted.</EmptyState>
+                <EmptyState title={t('members.noPendingInvitations')}>{t('members.pendingHelp')}</EmptyState>
               ) : (
-                <ul aria-label="Pending invitations" className="divide-y divide-[color:var(--sep)] border-y border-[color:var(--sep)]">
+                <ul aria-label={t('members.pendingInvitations')} className="divide-y divide-[color:var(--sep)] border-y border-[color:var(--sep)]">
                   {invitationsRows.map((invite) => {
-                    const name = memberDisplayName(invite.name, invite.email) ?? 'Invitation'
+                    const name = memberDisplayName(invite.name, invite.email) ?? t('members.invitation')
                     return (
                       <Row
-                        ariaLabel={`Open invitation for ${invite.name ?? invite.email ?? 'member'}`}
+                        ariaLabel={t('members.openInvitation', { name: invite.name ?? invite.email ?? t('members.member') })}
                         key={invite.inviteId}
                         onClick={() => setSelectedInvitation(invite)}
-                        subtitle={invitationSubtitle(invite, scope)}
+                        subtitle={invitationSubtitle(invite, scope, i18n.resolvedLanguage ?? i18n.language, t)}
                         title={<span className="font-medium">{name}</span>}
                         trailing={disclosure}
                       />
@@ -231,17 +231,17 @@ export const MembersRosterPanel = ({
               )
             ) : (
               members.length === 0 ? (
-                <EmptyState title={tab === 'active' ? 'No active members' : 'No deactivated members'}>
-                  {tab === 'active' ? 'Invite someone to add the first member.' : 'People you deactivate show up here.'}
+                <EmptyState title={tab === 'active' ? t('members.noActiveMembers') : t('members.noDeactivatedMembers')}>
+                  {tab === 'active' ? t('members.inviteFirst') : t('members.deactivatedHelp')}
                 </EmptyState>
               ) : (
-                <ul aria-label={tab === 'active' ? 'Active members' : 'Deactivated members'}
+                <ul aria-label={t(tab === 'active' ? 'members.activeMembers' : 'members.deactivatedMembers')}
                   className="divide-y divide-[color:var(--sep)] border-y border-[color:var(--sep)]">
                   {members.map((member) => {
-                    const name = memberDisplayName(member.displayName, member.email) ?? 'Unnamed member'
+                    const name = memberDisplayName(member.displayName, member.email) ?? t('members.unnamed')
                     return (
                       <Row
-                        ariaLabel={`Open ${name}`}
+                        ariaLabel={t('members.openMember', { name })}
                         key={member.uoaSub}
                         leading={(
                           <UserAvatar
@@ -256,7 +256,7 @@ export const MembersRosterPanel = ({
                           />
                         )}
                         onClick={() => setSelectedMember(member)}
-                        subtitle={memberSubtitle(member, scope)}
+                        subtitle={memberSubtitle(member, scope, t)}
                         title={<span className="font-medium">{name}</span>}
                         trailing={disclosure}
                       />

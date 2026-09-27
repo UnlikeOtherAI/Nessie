@@ -12,7 +12,8 @@ Hosted Nessie should default to:
 - SSO-based login,
 - optional step-up verification for privileged actions.
 
-If the deployment is configured for a single upstream identity path, login may auto-redirect to the SSO provider instead of showing a chooser page.
+The login page remains visible before SSO so a person can choose the app
+language. The SSO provider's own pages retain their provider-controlled copy.
 
 ### 4.2 Self-hosted auth model
 
@@ -22,9 +23,8 @@ That means:
 
 - one or more SSO providers may be configured,
 - local deployments can choose their own identity provider,
-- the login experience may either:
-  - show a provider chooser,
-  - or auto-redirect directly when exactly one provider is configured and `autoRedirectToSso=true`.
+- the login experience shows a language picker and the configured providers
+  before opening SSO, including when a provider advertises `autoRedirect`.
 
 Supported auth-provider concept shape:
 
@@ -52,18 +52,19 @@ Target provider types:
 
 ### 4.3 Local login-page behavior
 
-Local deployments must be able to disable forced auto-redirect.
+The login page stays visible before any configured provider is opened.
 
 Reason:
 
 - when running locally, operators may want a visible login page with multiple configured SSO choices,
-- they may not want browser flow to jump away immediately,
+- a person needs to choose the app language before leaving for SSO,
 - local installs may also need a simpler bootstrap/admin onboarding flow.
 
 Required config behavior:
 
 - `auth.mode = hosted | selfHosted | local`
-- `auth.autoRedirectToSso = true | false`
+- `auth.autoRedirectToSso = true | false` remains a provider descriptor setting;
+  the login screen still waits for a person to select a provider.
 - `auth.providers = [...]`
 
 ### 4.3a Local bootstrap path

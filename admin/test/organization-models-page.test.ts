@@ -7,6 +7,10 @@ const source = readFileSync(
   join(process.cwd(), 'src', 'components', 'features', 'inference-models', 'ModelAvailabilitySettings.tsx'),
   'utf8',
 )
+const copy = JSON.parse(readFileSync(
+  join(process.cwd(), 'src', 'i18n', 'locales', 'en-GB', 'settingsConnections.json'),
+  'utf8',
+)) as { models: { bulkDialogBody: string } }
 
 test('deployment model filters are server-side URL state', () => {
   assert.match(source, /searchParams\.get\('model'\)/)
@@ -21,7 +25,7 @@ test('the shared surface uses team-scoped catalogue controls when given a team',
   assert.match(source, /useSetDeploymentModelsEnabled\(teamId\)/)
   assert.match(source, /useSetDeploymentModelEnabled\(teamId\)/)
   // One page in the Organisation group at either scope; the switch names which.
-  assert.match(source, /eyebrow="Organisation"/)
+  assert.match(source, /eyebrow=\{t\('models\.organisation'\)\}/)
   assert.doesNotMatch(source, /Every model this deployment can run, as the model service/)
 })
 
@@ -66,8 +70,9 @@ test('the administration standing is the server’s one answer, local installs i
 test('bulk availability acts on the filtered catalogue rather than shown rows', () => {
   assert.match(source, /useSetDeploymentModelsEnabled\(teamId\)/)
   assert.match(source, /setBulkEnabled\.mutate\(\s*\{ \.\.\.filters, enabled \}/)
-  assert.match(source, /across the full catalogue/)
-  assert.match(source, /not only the rows on this page/)
+  assert.match(source, /t\('models\.bulkDialogBody'/)
+  assert.match(copy.models.bulkDialogBody, /across the full catalogue/)
+  assert.match(copy.models.bulkDialogBody, /not only the rows on this page/)
   assert.doesNotMatch(source, /catalog\.items\.map\([^)]*setEnabled/)
 })
 

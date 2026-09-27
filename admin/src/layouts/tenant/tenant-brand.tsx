@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import type { TenantOrganisation } from '../../facades/team/tenant-host'
 import { TENANT_RETURN_PARAM } from '../../lib/tenant-return'
@@ -91,15 +92,18 @@ export const TenantBrandFrame = ({
   </main>
 )
 
-export const TenantSignInButton = ({ signInOrigin }: { signInOrigin: string | null }) => (
-  <button
-    className={[
-      'rounded-[var(--radius-md)] bg-[color:var(--accent)] px-5 py-2.5',
-      'text-sm font-medium text-[color:var(--accent-tx)]',
-    ].join(' ')}
-    onClick={() => startTenantSignIn(signInOrigin)}
-    type="button"
-  >
-    Sign in
-  </button>
-)
+export const TenantSignInButton = ({ signInOrigin }: { signInOrigin: string | null }) => {
+  const { t } = useTranslation('shell')
+  return (
+    <button
+      className={[
+        'rounded-[var(--radius-md)] bg-[color:var(--accent)] px-5 py-2.5',
+        'text-sm font-medium text-[color:var(--accent-tx)]',
+      ].join(' ')}
+      onClick={() => startTenantSignIn(signInOrigin)}
+      type="button"
+    >
+      {t('tenantPortal.signIn')}
+    </button>
+  )
+}

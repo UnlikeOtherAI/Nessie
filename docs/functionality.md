@@ -1452,13 +1452,11 @@ type ControlCommandDefinition = {
 - Hosted and self-hosted installations must share the same control-plane and data model.
 - Hosted auth default:
   - `authentication.unlikeotherai.com` as the primary login entrypoint,
-  - optional direct auto-redirect to SSO when exactly one auth path is configured.
+  - an app-language picker on Nessie's sign-in screen before opening SSO.
 - Self-hosted/local auth:
   - configurable provider system,
   - one or more SSO providers,
-  - provider chooser page by default,
-  - optional `autoRedirectToSso`,
-  - local installs must be able to disable auto-redirect.
+  - a visible language picker and provider choices before redirecting to SSO.
 - Model/provider credentials are separate from user authentication and stay in the secret system.
 - Local install requirement:
   - Docker-first startup,

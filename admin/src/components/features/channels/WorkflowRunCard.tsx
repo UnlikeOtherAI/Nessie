@@ -1,7 +1,9 @@
 import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
 
 import { useRetryWorkflowRun } from '../../../facades/workflows/hooks'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useToasts } from '../../../providers/ToastProvider'
 
 /**
@@ -31,6 +33,7 @@ export const WorkflowRunCard = ({
 }: {
   metadata: Record<string, unknown> | undefined
 }) => {
+  const { t } = useTranslation('channels')
   const card = readWorkflowRunCard(metadata)
   const navigate = useNavigate()
   const retryRun = useRetryWorkflowRun()
@@ -68,15 +71,15 @@ export const WorkflowRunCard = ({
               { workflowRunId: card.workflowRunId },
               {
                 onError: (error) =>
-                  pushToast({ body: error.message, title: 'Could not retry the run' }),
+                  pushToast({ body: formErrorMessage(error, t('workflowRun.retryTitle')), title: t('workflowRun.retryTitle') }),
                 onSuccess: () =>
-                  pushToast({ body: 'The workflow starts over from the top.', title: 'Run retried' }),
+                  pushToast({ body: t('workflowRun.retriedBody'), title: t('workflowRun.retriedTitle') }),
               },
             )
           }}
           type="button"
         >
-          {retryRun.isPending ? 'Retrying…' : 'Retry'}
+          {retryRun.isPending ? t('workflowRun.retrying') : t('workflowRun.retry')}
         </button>
       ) : null}
       <button
@@ -85,7 +88,7 @@ export const WorkflowRunCard = ({
         onClick={openRun}
         type="button"
       >
-        View run
+        {t('workflowRun.view')}
       </button>
     </div>
   )
