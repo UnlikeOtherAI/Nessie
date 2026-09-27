@@ -122,9 +122,23 @@ export const transferSharingLine = (shareCount: number): string | null =>
  */
 export const transferRefusalSentence = (
   code: string | undefined,
-  message: string | undefined,
+  _message: string | undefined,
 ): string => {
   switch (code) {
+    case 'KNOWLEDGE_PAGE_NOT_FOUND':
+      return finderText('transferRefusalNotFound', 'One or more items could not be found.')
+    case 'KNOWLEDGE_MUTATION_CONFLICT':
+      return finderText('transferRefusalBusy', 'An item is already being moved. Try again when it finishes.')
+    case 'TRANSFER_INTO_SELF':
+      return finderText('transferRefusalIntoSelf', 'A folder can’t be moved into itself.')
+    case 'TRANSFER_AGENT_CORE_DOCUMENT':
+      return finderText('transferRefusalAgentCore', 'An agent’s active instructions must stay with the agent.')
+    case 'TRANSFER_TASK_BOUND':
+      return finderText('transferRefusalTaskBound', 'Documents attached to a ticket must stay in its project.')
+    case 'TRANSFER_COPY_SPREADSHEET':
+      return finderText('transferRefusalSpreadsheetCopy', 'Spreadsheets can be moved, but can’t be copied yet.')
+    case 'TRANSFER_WIDENS_BASIS':
+      return finderText('transferRefusalWiderAudience', 'This would make restricted content visible to a wider audience.')
     case 'STORAGE_QUOTA_EXCEEDED':
       return finderText('transferRefusalQuota', 'Not copied — storage is full.')
     case 'TRANSFER_NOT_ACKNOWLEDGED':
@@ -132,9 +146,7 @@ export const transferRefusalSentence = (
     case 'TRANSFER_MIXED_SOURCES':
       return finderText('transferRefusalMixed', 'Move or copy items from one root folder at a time.')
     default:
-      return message && message.trim().length > 0
-        ? message
-        : finderText('transferRefusalDefault', 'Those items could not be moved.')
+      return finderText('transferRefusalDefault', 'Those items could not be moved.')
   }
 }
 
@@ -179,7 +191,7 @@ export const transferProgressSentence = (progress: TransferProgress): string => 
     default:
       break
   }
-  const reason = progress.error ? ` — ${progress.error}` : ''
+  const reason = progress.error ? finderText('transferProgressUnknownReason', ' — something went wrong') : ''
   if (progress.operation === 'copy') {
     return finderText('transferProgressFailedCopy', 'Nothing was copied{{reason}}. Everything stayed in {{source}}.', { reason, source: progress.sourceName })
   }

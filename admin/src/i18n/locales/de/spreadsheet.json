@@ -158,5 +158,7 @@
   "filterConditionNoValue": "{{column}} {{operator}}",
   "filterConditionValue": "{{column}} {{operator}} {{value}}",
   "filterValuesSummary": "{{column}}: {{values}}{{rest}}{{blanks}}",
-  "columnNamed": "Spalte {{column}}"
+  "columnNamed": "Spalte {{column}}",
+  "liveStructuralConflictUnparseable": "Die Tabelle wurde auf eine Weise geändert, die diese Seite nicht verarbeiten kann.",
+  "liveBatchRefused": "Diese Tabellenänderung konnte nicht übernommen werden."
 }

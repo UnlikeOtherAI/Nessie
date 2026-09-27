@@ -67,10 +67,8 @@ export const useFinderMove = ({
           // The rows go back where they were (the facade reverts the
           // optimistic write); a move that silently undid itself would read
           // as a drag that missed.
-          onError: (error) => pushToast({
-            body: error instanceof Error
-              ? error.message
-              : t('moveChanged'),
+          onError: () => pushToast({
+            body: t('moveFailedTryAgain'),
             title: t('couldNotMove'),
           }),
         },

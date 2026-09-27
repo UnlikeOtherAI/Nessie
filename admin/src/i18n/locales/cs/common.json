@@ -22,7 +22,8 @@
     "stopping": "Zastavování…",
     "stoppingNamed": "Zastavování agenta {{name}}…",
     "stopNamed": "Zastavit agenta {{name}}",
-    "stop": "Zastavit"
+    "stop": "Zastavit",
+    "failed": "Spuštění se nepodařilo zastavit. Zkuste to znovu."
   },
   "oversize": {
     "title": "Text je pro chat příliš dlouhý",
@@ -44,7 +45,7 @@
   "markdownEditor": {
     "image": "obrázek",
     "uploadingNamed": "Nahrávání {{name}}…",
-    "addFailed": "Soubor {{name}} se nepodařilo přidat: {{reason}}"
+    "addFailed": "{{name}} se nepodařilo přidat. Zkuste to znovu."
   },
   "dropZone": {
     "dropInto": "Přetáhněte {{count}} souborů do složky {{name}}",
@@ -225,7 +226,7 @@
   "unknownAgent": "Neznámý agent",
   "tokenInput": {
     "createNamed": "Vytvořit „{{name}}“",
-    "createFailed": "Nepodařilo se vytvořit položku.",
+    "createFailed": "Vytvoření se nezdařilo. Zkuste to prosím znovu.",
     "nothingToChoose": "Zatím není co vybrat",
     "creatingNamed": "Vytváření „{{name}}“…"
   }

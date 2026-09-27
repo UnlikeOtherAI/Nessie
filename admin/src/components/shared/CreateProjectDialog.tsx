@@ -41,10 +41,10 @@ export const CreateProjectDialog = ({ onClose, open }: CreateProjectDialogProps)
     setFormError(null)
     try {
       await createProject.mutateAsync({ name: trimmedName, teamId, visibility })
-    } catch (error) {
+    } catch {
       // The server is the authority on placement; its refusal belongs on the
       // form rather than in a rejected promise nobody sees.
-      setFormError(error instanceof Error ? error.message : t('createDialog.error'))
+      setFormError(t('createDialog.error'))
       return
     }
     handleClose()

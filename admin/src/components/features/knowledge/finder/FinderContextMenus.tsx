@@ -89,8 +89,8 @@ export const useFinderMenus = ({
 
   // Every write a menu starts says so when it fails: a row that silently
   // snapped back reads as a gesture that missed, not as a refusal.
-  const failed = useCallback((title: string) => (error: unknown) => pushToast({
-    body: error instanceof Error ? error.message : t('pleaseTryAgain'),
+  const failed = useCallback((title: string) => () => pushToast({
+    body: t('pleaseTryAgain'),
     title,
   }), [pushToast, t])
 

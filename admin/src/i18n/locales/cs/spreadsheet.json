@@ -158,5 +158,7 @@
   "filterConditionNoValue": "{{column}} {{operator}}",
   "filterConditionValue": "{{column}} {{operator}} {{value}}",
   "filterValuesSummary": "{{column}}: {{values}}{{rest}}{{blanks}}",
-  "columnNamed": "Sloupec {{column}}"
+  "columnNamed": "Sloupec {{column}}",
+  "liveStructuralConflictUnparseable": "Tabulka se změnila způsobem, který tato stránka nedokáže zpracovat.",
+  "liveBatchRefused": "Změnu v tabulce se nepodařilo použít."
 }

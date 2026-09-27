@@ -1,5 +1,6 @@
 import { useCallback } from 'react'
 import type { MeResponse } from '@nessie/schemas'
+import i18n from '../i18n/i18n'
 import {
   captureTeamSessionSource,
   classifyTeamSessionPayload,
@@ -46,7 +47,7 @@ export const useTeamSessionRecovery = ({
     expectedTeam: ExpectedTeamTarget,
   ): Promise<SessionPayload> => {
     if (input.providerId !== 'uoa') {
-      throw new Error('Team session recovery is only supported for the UOA provider.')
+      throw new Error(i18n.t('teamRecovery.uoaOnly', { ns: 'auth' }))
     }
     // The bearer AND the source session are captured lexically inside the
     // queued thunk — immediately before the request is sent — so the
@@ -64,15 +65,15 @@ export const useTeamSessionRecovery = ({
       () => {
         const currentToken = tokenRef.current
         if (typeof currentToken !== 'string' || currentToken.length === 0) {
-          throw new Error('Team session recovery requires an active session.')
+          throw new Error(i18n.t('teamRecovery.activeSessionRequired', { ns: 'auth' }))
         }
         const currentMe = meRef.current
         if (!currentMe) {
-          throw new Error('Team session recovery requires an active session.')
+          throw new Error(i18n.t('teamRecovery.activeSessionRequired', { ns: 'auth' }))
         }
         const source = captureTeamSessionSource(currentMe)
         if (!source) {
-          throw new Error('Team session recovery is only supported for the UOA provider.')
+          throw new Error(i18n.t('teamRecovery.uoaOnly', { ns: 'auth' }))
         }
         capturedSource = source
         const recoveryInput: RecoverTeamSessionInput = {
@@ -94,10 +95,18 @@ export const useTeamSessionRecovery = ({
         if (!capturedSource) {
           return {
             kind: 'foreign',
-            message: 'The renewed session could not be verified. Try switching again.',
+            message: i18n.t('teamRecovery.unverifiedRenewal', { ns: 'auth' }),
           }
         }
-        return classifyTeamSessionPayload(payload, expectedTeam, capturedSource)
+        const outcome = classifyTeamSessionPayload(payload, expectedTeam, capturedSource)
+        if (outcome.kind === 'target') return outcome
+        return {
+          ...outcome,
+          message: i18n.t(
+            outcome.kind === 'source' ? 'teamRecovery.switchDidNotComplete' : 'teamRecovery.wrongTeam',
+            { ns: 'auth' },
+          ),
+        }
       },
     )
     const payload = await recovered

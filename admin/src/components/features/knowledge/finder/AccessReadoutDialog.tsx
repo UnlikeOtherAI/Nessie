@@ -14,6 +14,7 @@ import {
   spaceReadout,
   type AccessReadout,
 } from './sharing-copy'
+import { finderText } from './finder-text'
 
 /**
  * "Who can see this" — the sharing surface for everything a person cannot
@@ -121,8 +122,8 @@ const readoutFor = (
       return sharedToMeReadout(sharerName, access.access)
     default:
       return {
-        body: 'Use Sharing to add a person.',
-        headline: 'Only you can see this.',
+        body: finderText('accessReadoutDefaultBody', 'Use Sharing to add a person.'),
+        headline: finderText('accessReadoutDefaultHeadline', 'Only you can see this.'),
       }
   }
 }

@@ -80,6 +80,9 @@ identifiers, API values, or user-authored content.
 When a panel displays text drawn from model context, give the displayed text
 its own catalog copy and keep decisions tied to stable identifiers rather than
 translated labels.
+User-visible errors must map known structured error codes to catalog messages;
+unknown server or exception prose uses a localized generic fallback. Keep raw
+diagnostic detail in existing safe logs only, never as UI copy.
 Phone route-parent labels are resolved centrally by
 `PhoneNavigationProvider` through `navigation/route-back-labels.ts`; keep
 route descriptors' English labels as stable lookup values and add corresponding

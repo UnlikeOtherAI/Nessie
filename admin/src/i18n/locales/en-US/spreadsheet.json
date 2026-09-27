@@ -158,5 +158,7 @@
   "filterConditionNoValue": "{{column}} {{operator}}",
   "filterConditionValue": "{{column}} {{operator}} {{value}}",
   "filterValuesSummary": "{{column}}: {{values}}{{rest}}{{blanks}}",
-  "columnNamed": "Column {{column}}"
+  "columnNamed": "Column {{column}}",
+  "liveStructuralConflictUnparseable": "The spreadsheet changed in a way this page cannot follow.",
+  "liveBatchRefused": "The spreadsheet could not apply this change."
 }
