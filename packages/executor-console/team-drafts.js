@@ -25,6 +25,7 @@ const clearRecoveredConnections = (asked) => {
 // outcome can tell whether the person has changed anything since it was sent.
 const teamEdits = new Map()
 const editsOf = (executorId) => teamEdits.get(executorId) ?? 0
+const noteEdit = (executorId) => { teamEdits.set(executorId, editsOf(executorId) + 1) }
 const connectionRunning = (executorId) => ['running', 'starting'].includes(
   connections.find((connection) => connection.executorId === executorId)?.daemonStatus,
 )
@@ -39,7 +40,6 @@ const shownFolders = (value) => drafts.get(value.executorId)?.workspaceFolders ?
 const editTeam = (section, mutate, immediately) => {
   const executorId = currentExecutorId
   if (!executorId || description?.executorId !== executorId) return
-  teamEdits.set(executorId, editsOf(executorId) + 1)
   const draft = drafts.get(executorId) ?? {
     revision: 0, savedRevision: 0, sections: new Set(),
     workspaceFolders: description.reach.folders.map((folder) => ({ name: folder.name, path: folder.path })),
@@ -47,6 +47,7 @@ const editTeam = (section, mutate, immediately) => {
     existingCodingSessionsEnabled: description.existingCodingSessionsEnabled !== false,
   }
   if (mutate(draft) === false) return
+  noteEdit(executorId)
   // Even an edit back to what is saved is sent: a save in flight may be about to change it.
   drafts.set(executorId, draft)
   draft.revision += 1
@@ -69,14 +70,22 @@ const sameRules = (left, right) => {
   const normal = (rules) => JSON.stringify(rules.map((rule) => rule.replace(/\s+/g, ' ').trim()).sort())
   return normal(left) === normal(right)
 }
-/** Whether what the team now reports is what was sent. */
-const matches = (sent, saved) => (saved.existingCodingSessionsEnabled !== false) === sent.existingCodingSessionsEnabled
-  && saved.commandPolicy.mode === sent.commandPolicy.mode
-  && sameRules(saved.commandPolicy.allowlist, sent.commandPolicy.allowlist)
-  && sameRules(saved.commandPolicy.denylist, sent.commandPolicy.denylist)
-  // A folder is the same only by exact name and path; anything unconfirmed counts as not saved.
-  && JSON.stringify(saved.reach.folders.map((folder) => `${folder.name}=${folder.path}`).sort())
-    === JSON.stringify(sent.workspaceFolders.map((folder) => `${folder.name}=${folder.path}`).sort())
+/**
+ * Whether what the team now reports is what was sent: 'same', 'different', or
+ * 'unknown' when only folder paths differ — the runtime stores a folder by
+ * its resolved path, so a picked path can differ without being a different
+ * folder, and the page cannot tell which.
+ */
+const comparison = (sent, saved) => {
+  const others = (saved.existingCodingSessionsEnabled !== false) === sent.existingCodingSessionsEnabled
+    && saved.commandPolicy.mode === sent.commandPolicy.mode
+    && sameRules(saved.commandPolicy.allowlist, sent.commandPolicy.allowlist)
+    && sameRules(saved.commandPolicy.denylist, sent.commandPolicy.denylist)
+  const pairs = (folders) => JSON.stringify(folders.map((folder) => `${folder.name}=${folder.path}`).sort())
+  const names = (folders) => JSON.stringify(folders.map((folder) => folder.name).sort())
+  if (!others || names(saved.reach.folders) !== names(sent.workspaceFolders)) return 'different'
+  return pairs(saved.reach.folders) === pairs(sent.workspaceFolders) ? 'same' : 'unknown'
+}
 
 const retryDraft = (executorId) => () => {
   if (!drafts.has(executorId)) return
@@ -112,6 +121,7 @@ const saveTeam = (executorId) => async () => {
     setSaveProblem(changesGroup(executorId), null)
     savedSinceIdle = `${sections} for ${label}`
   } catch (error) {
+    // Reconciled even when newer edits exist: the connection may need reconnecting either way.
     await reportSaveFailure({
       executorId, draft, revision, generation, sent, sections, wasRunning, reason: error?.message ?? String(error),
     })
@@ -127,38 +137,38 @@ const saveTeam = (executorId) => async () => {
 const reportSaveFailure = async ({ executorId, draft, revision, generation, sent, sections, wasRunning, reason }) => {
   const label = teamLabel(executorId)
   const group = changesGroup(executorId)
-  // Anything edited since this save was sent has its own save, which reports for itself.
+  // Anything edited since this save was sent has its own save, which reports for
+  // itself; the connection is checked here regardless, since that save would
+  // find a stopped team and leave it stopped.
   const superseded = () => editsOf(executorId) !== generation
-  if (superseded()) return
-  let saved
-  try { saved = await invoke('executor_describe', { executorId }) } catch {
-    if (!superseded()) setSaveProblem(group, { retry: retryDraft(executorId), message: `Couldn’t confirm which settings are active for ${label}. ${reason}` })
-    return
-  }
-  if (executorId === currentExecutorId) { description = saved; renderPermissions(saved, { fields: false }) }
-  if (!matches(sent, saved)) {
-    if (!superseded()) setSaveProblem(group, { retry: retryDraft(executorId), message: `${sections} for ${label} weren’t saved: ${reason} Your previous settings still apply.` })
-    return
-  }
-  // Written. Whether the team is connected as it was decides what is left to do.
-  if (drafts.get(executorId) === draft && draft.revision === revision) drafts.delete(executorId)
-  if (!superseded()) setSaveProblem(group, null)
-  if (executorId === currentExecutorId && !drafts.has(executorId)) {
-    byId('existing-coding-sessions').checked = saved.existingCodingSessionsEnabled !== false
+  const saved = await invoke('executor_describe', { executorId }).catch(() => null)
+  const outcome = saved ? comparison(sent, saved) : 'unknown'
+  if (saved && executorId === currentExecutorId) { description = saved; renderPermissions(saved, { fields: false }) }
+  if (outcome !== 'same') {
+    if (!superseded()) {
+      setSaveProblem(group, { retry: retryDraft(executorId), message: outcome === 'different'
+        ? `${sections} for ${label} weren’t saved: ${reason} Your previous settings still apply.`
+        : `Couldn’t confirm whether ${sections.toLowerCase()} for ${label} were saved. ${reason}` })
+    }
+  } else {
+    if (drafts.get(executorId) === draft && draft.revision === revision) drafts.delete(executorId)
+    if (!superseded()) setSaveProblem(group, null)
+    if (executorId === currentExecutorId && !drafts.has(executorId)) {
+      byId('existing-coding-sessions').checked = saved.existingCodingSessionsEnabled !== false
+    }
   }
   const asked = beginStatusRequest()
   let view = await invoke('executor_view').catch(() => null)
   if (view?.kind !== 'reachable') view = null
   if (view) applyView(view, asked)
   if (view && (!wasRunning || connectionRunning(executorId))) {
-    if (!superseded()) savedSinceIdle = `${sections} for ${label}`
+    if (outcome === 'same' && !superseded()) savedSinceIdle = `${sections} for ${label}`
     return
   }
-  // A team that did not come back needs reconnecting whatever was edited since:
-  // a later save would find it stopped and leave it so.
+  // A team that was connected and is not now needs reconnecting, whatever else happened.
   setSaveProblem(connectionGroup(executorId), { since: statusRequests, retry: reconnect(executorId), message: view
-    ? `Settings saved, but ${label} isn’t connected: ${reason}`
-    : `Settings saved for ${label}, but its connection couldn’t be checked. ${reason}` })
+    ? `${label} isn’t connected after saving: ${reason}`
+    : `${label}’s connection couldn’t be checked after saving. ${reason}` })
 }
 
 /**

@@ -177,7 +177,7 @@ try {
     await page.evaluate(() => { window.failConfigure = 'Nessie Executor could not write this change.' })
     await page.locator('#existing-coding-sessions').click()
     await page.getByRole('button', { name: 'Try again' }).waitFor()
-    assert.equal(await status(), 'Existing sessions for UnlikeOtherAI / Platform weren’t saved: '
+    assert.equal(await page.locator('.save-problem > span').first().textContent(), 'Existing sessions for UnlikeOtherAI / Platform weren’t saved: '
       + 'Nessie Executor could not write this change. Your previous settings still apply.')
     assert.equal(await page.locator('#existing-coding-sessions').isChecked(), false)
     // An unrelated save that succeeds does not hide the failure.
@@ -207,8 +207,9 @@ try {
     // Written, and the team did not come back: it says exactly that.
     await page.evaluate(() => { window.failAfterWrite = 'The connection did not come back.'; window.dropConnection = true })
     await page.locator('#existing-coding-sessions').click()
-    await page.waitForFunction(() => /isn’t connected/.test(document.getElementById('save-status').textContent))
-    assert.equal(await status(), 'Settings saved, but UnlikeOtherAI / Platform isn’t connected: The connection did not come back.')
+    await page.waitForFunction(() => /isn’t connected after saving/.test(document.getElementById('save-status').textContent))
+    assert.equal(await page.locator('.save-problem > span').first().textContent(),
+      'UnlikeOtherAI / Platform isn’t connected after saving: The connection did not come back.')
     assert.equal(await page.locator('#existing-coding-sessions').isChecked(), false)
     // Try again here reconnects rather than saving again.
     await page.evaluate(() => { window.failAfterWrite = null })

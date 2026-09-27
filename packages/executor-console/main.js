@@ -5,7 +5,6 @@ let currentExecutorId = null
 let description = null
 let loadFailed = false
 let currentTab = 'teams'
-let retrySave = null
 const TEAM_TABS = ['folders', 'commands']
 const connectionNames = new Map()
 const lookupFailed = new Set()
@@ -43,10 +42,29 @@ const attempt = (action) => {
 const saveProblems = new Map()
 let saveNote = ''
 const renderSaveStatus = () => {
-  const problem = [...saveProblems.values()].at(-1)
-  byId('save-status').textContent = problem?.message ?? saveNote
-  retrySave = problem?.retry ?? null
-  byId('retry-save').hidden = !retrySave
+  const status = byId('save-status')
+  status.replaceChildren()
+  if (!saveProblems.size) {
+    status.textContent = saveNote
+    return
+  }
+  // Every open problem is listed, newest last, so none hides another.
+  for (const [index, problem] of [...saveProblems.values()].entries()) {
+    const line = document.createElement('span')
+    line.className = 'save-problem'
+    const message = document.createElement('span')
+    message.id = `save-problem-${index}`
+    message.textContent = problem.message
+    line.append(message)
+    if (problem.retry) {
+      const retry = document.createElement('button')
+      retry.textContent = 'Try again'
+      retry.setAttribute('aria-describedby', message.id)
+      retry.onclick = () => problem.retry()
+      line.append(' ', retry)
+    }
+    status.append(line)
+  }
 }
 const setSaveNote = (text) => { saveNote = text; renderSaveStatus() }
 const setSaveProblem = (group, problem) => {
@@ -164,7 +182,6 @@ for (const button of document.querySelectorAll('.dialog-close')) button.onclick 
 for (const button of document.querySelectorAll('[data-action=pair]')) button.onclick = () => attempt(openPairDialog)
 byId('connection').onchange = () => attempt(() => selectTeam(byId('connection').value))
 byId('team-reload').onclick = () => attempt(loadDescription)
-byId('retry-save').onclick = () => { if (retrySave) retrySave() }
 byId('hide').onclick = () => attempt(async () => { await autosave.flush(); await invoke('executor_hide_status') })
 byId('open-nessie').onclick = () => attempt(() => invoke('executor_open_nessie', {
   apiBaseUrl: connectionNames.get(currentExecutorId)?.apiBaseUrl ?? 'nessie',

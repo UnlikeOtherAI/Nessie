@@ -89,6 +89,8 @@ const editCommands = (immediately) => {
     mode: byId('command-mode').value, allowlist: lines('command-allowlist'), denylist: lines('command-denylist'),
   }
   const incomplete = commandPolicy.mode === 'allowlist' && !commandPolicy.allowlist.length
+  // An unfinished list is an edit too: a save sent before it no longer speaks for the page.
+  if (incomplete) noteEdit(currentExecutorId)
   setSaveProblem(incompleteGroup(currentExecutorId), incomplete
     ? { commandPolicy, message: 'Command changes not saved. Add at least one allowed command.' } : null)
   // An unfinished list is never sent: the draft goes back to the rules in force,

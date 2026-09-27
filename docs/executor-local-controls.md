@@ -59,12 +59,15 @@ changes (`team-drafts.js`). A save sends the draft as it then stands and
 **Try again** sends it again, so no save or retry can carry stale values, lose
 an earlier edit or undo a newer one; a late outcome for an older version is
 ignored, and a removed team's draft and problems go with it. Fields show the
-draft until it is saved. After a failure the team's settings and connection
-are read again, so the footer says whether the draft was not saved (the
-previous settings still apply), was saved but the team is not connected (Try
-again then starts only that team, and the note stays until it connects or the
-person turns connections off), or could not be confirmed. A folder counts as
-saved only by name and path together. A command list left empty in **Only
+draft until it is saved. The footer lists every open problem, each with its
+own **Try again**, so none hides another. After a failure the team's settings
+and connection are always read again — even if the person has edited since —
+so the footer says whether the draft was not saved (the previous settings
+still apply), could not be confirmed (including a folder the runtime stored
+under its resolved path), or was saved while a team that had been connected is
+not now (Try again then starts only that team, and the note stays until an
+answer requested after it shows the team connected, or the person turns
+connections off). Only an edit that changes something counts as newer. A command list left empty in **Only
 listed commands** puts the draft back to the rules in force, so a half-typed
 list is never sent. The on/off switch waits
 behind saves in progress; on macOS the latest on/off request wins over a

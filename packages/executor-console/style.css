@@ -66,7 +66,10 @@ dialog::backdrop { background: #14182066; }
 pre.code { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--soft); border-radius: 6px; padding: 10px; font-size: 12px; margin: 6px 0; user-select: all; }
 #claude-steps button[data-copy] { padding: 4px 9px; font-size: 12px; }
 #error { flex-shrink: 0; color: var(--error); background: #fbeff0; padding: 10px 24px; margin: 10px 0 0; overflow-wrap: anywhere; }
-#save-status { color: var(--muted); font-size: 12px; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+#save-status { color: var(--muted); font-size: 12px; flex: 1; min-width: 0; overflow-wrap: anywhere; max-height: 96px; overflow-y: auto; }
+.save-problem { display: block; color: var(--error); }
+.save-problem + .save-problem { margin-top: 4px; }
+.save-problem button { padding: 2px 8px; font-size: 12px; }
 hr { border: 0; border-top: 1px solid var(--line); margin: 20px 0; }
 footer { flex-shrink: 0; border-top: 1px solid var(--line); padding: 12px 24px; display: flex; align-items: center; gap: 14px; }
 .toggle { display: flex; align-items: center; gap: 8px; }
