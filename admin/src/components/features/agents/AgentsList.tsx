@@ -98,7 +98,7 @@ export const AgentsList = () => {
         actions={[{
           icon: faPlus,
           id: 'new-agent',
-          label: 'New agent',
+          label: t('list.newAgent'),
           onSelect: () => void navigate('/admin/agents/designer'),
           primary: true,
           priority: 100,

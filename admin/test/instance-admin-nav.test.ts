@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import test from 'node:test'
+import { fileURLToPath } from 'node:url'
 
 import {
   ADMIN_NAV,
@@ -7,6 +9,11 @@ import {
   isAdminNavItemVisible,
   type AdminNavViewer,
 } from '../src/layouts/admin-shell/AdminSidebarNav.js'
+import {
+  adminNavGroupTranslationKey,
+  adminNavItemTranslationKey,
+} from '../src/layouts/admin-shell/admin-nav-items.js'
+import { assertTranslationCall, catalogText } from './support/localization-assertions.js'
 
 /**
  * Instance administration is `User.superAdmin`, not "owner of the shared
@@ -103,4 +110,23 @@ test('the organisation page is also reachable by an organisation admin', () => {
     true,
   )
   assert.equal(isAdminNavItemVisible(navItem('/admin/organisation'), viewer({ isAdmin: true })), false)
+})
+
+test('every current Admin navigation heading and route has a source catalog label', () => {
+  for (const group of ADMIN_NAV) {
+    assert.ok(catalogText('shell', adminNavGroupTranslationKey(group.id)))
+    for (const item of group.items) {
+      const key = adminNavItemTranslationKey(item.path)
+      assert.ok(key, `missing translation key mapping for ${item.path}`)
+      assert.ok(catalogText('shell', key))
+    }
+  }
+})
+
+test('the Agents page creation action uses its localized label', () => {
+  const source = readFileSync(fileURLToPath(new URL(
+    '../src/components/features/agents/AgentsList.tsx',
+    import.meta.url,
+  )), 'utf8')
+  assertTranslationCall(source, 'agents', 'list.newAgent')
 })

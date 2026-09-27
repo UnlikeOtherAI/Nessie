@@ -654,7 +654,25 @@
   },
   "identity": {
     "activeTool": "Strumento attivo: {{tool}}",
-    "lastActivity": "Ultima attività {{date}}"
+    "lastActivity": "Ultima attività {{date}}",
+    "status": {
+      "idle": "Inattivo",
+      "thinking": "Sta pensando",
+      "executing": "In corso",
+      "waiting_approval": "In attesa di approvazione",
+      "waiting_input": "In attesa di una risposta",
+      "error": "Errore",
+      "offline": "Offline"
+    },
+    "blueprints": {
+      "agentDesigner": "Progettista di agenti",
+      "dashboardDesigner": "Progettista di dashboard"
+    },
+    "roles": {
+      "personalAssistant": "Assistente",
+      "agentDesigner": "Progettista di agenti",
+      "dashboardDesigner": "Progettista di dashboard"
+    }
   },
   "overhaul": {
     "managedByTeam": "Gestito dal team",

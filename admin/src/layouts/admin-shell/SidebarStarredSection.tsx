@@ -17,6 +17,7 @@ import { useLocation } from 'react-router-dom';
 import { parseThreadIdFromPath } from '../../lib/channel-route';
 import { useTranslation } from 'react-i18next';
 import type { SidebarAgentDm, StarredItem, VisibleStarredEntry } from './types';
+import { agentDisplayName } from '../../components/features/agents/agent-display-name';
 
 type SidebarStarredSectionProps = {
   activeDmChannelId?: string;
@@ -54,6 +55,7 @@ export const SidebarStarredSection = ({
   unreadCountByChannelId,
 }: SidebarStarredSectionProps) => {
   const { t } = useTranslation('shell');
+  const { t: agentT } = useTranslation('agents');
   const { token } = useAuthSession();
   const { pathname } = useLocation();
   const selectedSessionId = parseThreadIdFromPath(pathname);
@@ -88,6 +90,7 @@ export const SidebarStarredSection = ({
       {entries.map((item) => {
         if (item.type === 'agent') {
           const { agent } = item;
+          const displayName = agentDisplayName(agent, agentT);
           const dmChannelId = agent.agentKind === 'personal_assistant'
             ? personalAssistantChannelId
             : agent.homeChannelId ?? sidebarAgentDms.find((dm) => dm.agentId === agent.id)?.dmChannelId;
@@ -100,8 +103,8 @@ export const SidebarStarredSection = ({
               type="button"
               {...prewarmRowHandlers(prewarm, dmChannelId ? `/channels/${dmChannelId}` : `/admin/agents/${agent.id}`)}
             >
-              <AgentAvatar agent={agent} size={avatarSize} token={token} />
-              <span className="min-w-0 flex-1 truncate">{agent.name}</span>
+              <AgentAvatar agent={{ ...agent, name: displayName }} size={avatarSize} token={token} />
+              <span className="min-w-0 flex-1 truncate">{displayName}</span>
               <span
                 className="sidebar-row-star ml-1 flex-shrink-0 cursor-pointer px-0.5 text-sm leading-none text-[color:var(--warning-text)]"
                 onClick={(e) => {
@@ -115,7 +118,7 @@ export const SidebarStarredSection = ({
           );
           return dmChannelId ? <SidebarAgentSessions
             agentId={agent.id}
-            agentName={agent.name}
+            agentName={displayName}
             channelId={dmChannelId}
             currentChannelId={currentChannelId}
             entry={entry}

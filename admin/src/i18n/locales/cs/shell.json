@@ -131,7 +131,36 @@
       "operationalUsage": "Provozní využití"
     },
     "fullRefresh": "Úplně obnovit",
-    "failedWorkflowRuns": "Neúspěšné běhy pracovních postupů: {{total}}"
+    "failedWorkflowRuns": "Neúspěšné běhy pracovních postupů: {{total}}",
+    "adminNavigation": {
+      "groups": {
+        "agents": "Agenti",
+        "organisation": "Organizace",
+        "advanced": "Pokročilé"
+      },
+      "items": {
+        "agents": "Agenti",
+        "apps": "Aplikace",
+        "computers": "Počítače",
+        "automations": "Automatizace",
+        "overview": "Přehled",
+        "people": "Lidé",
+        "teams": "Týmy",
+        "organisation": "Organizace",
+        "models": "Modely AI",
+        "companyConnections": "Firemní propojení",
+        "keys": "Klíče",
+        "usage": "Využití a limity",
+        "billing": "Kredity a fakturace",
+        "security": "Zabezpečení",
+        "toolRegistry": "Registr nástrojů",
+        "accessRules": "Pravidla přístupu",
+        "announcements": "Oznámení",
+        "systemHealth": "Stav systému",
+        "mobilePush": "Nastavení mobilních oznámení",
+        "sessionDebug": "Ladění relace"
+      }
+    }
   },
   "search": {
     "close": "Zavřít hledání",
