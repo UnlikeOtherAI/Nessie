@@ -454,13 +454,83 @@ The remaining prerequisites are:
 ### Android FCM prerequisite
 
 Android uses the same in-house sender, but Firebase issues the raw FCM token.
-Before an Android production build can register or receive pushes for
-`com.unlikeotherai.nessie`, add the Firebase project's `google-services.json` to the
-mobile build configuration and upload the corresponding Firebase
-**service-account JSON** through **Admin › Advanced › Mobile push setup**. The first is
-safe client build configuration; the second is the server credential used by
-Nessie to call FCM directly and must remain in the encrypted server-side secret
-store. Both files must belong to the same Firebase project and Android app ID.
+Use the existing Google Cloud project `nessie-509313` as the production Firebase
+project for every Nessie organisation; the worker selects registered recipients
+by organisation and user. Its Firebase Android app must use
+`com.unlikeotherai.nessie`.
+
+The project is under the business Google Cloud organisation and currently uses
+a Blaze free trial ending 21 December 2026. Firebase lists FCM and Crashlytics
+as no-cost products on both Spark and Blaze, including production use. The
+project needs no paid Firebase features for this flow. Other Google Cloud
+services on Blaze can incur charges; avoid enabling them for push or crash
+reporting. The Android and iOS apps were registered on 27 September 2026;
+their local client files remain outside Git.
+
+1. In Firebase Console, add Firebase to `nessie-509313`, add its Android
+   app, and download `google-services.json` to `mobile/google-services.json`.
+   That file is ignored by Git because it contains a client API key. The
+   `android.googleServicesFile` setting in `mobile/app.json` passes it to Expo
+   prebuild. The Android release script refuses to build if the file is absent
+   or names a different package.
+2. Enable the Firebase Cloud Messaging HTTP v1 API. Give a dedicated service
+   account the Firebase Cloud Messaging API Admin role on that project, then
+   upload its private-key JSON through **Admin › Advanced › Mobile push setup**.
+   Nessie validates the
+   OAuth exchange and stores the key in its encrypted server-side secret store;
+   never put it in Git or Expo credentials. Confirm that the project ID shown
+   on the admin page matches `project_info.project_id` in the client file.
+3. For the `direct-download-release` GitHub environment, set
+   `NESSIE_ANDROID_GOOGLE_SERVICES_JSON_BASE64` to the base64-encoded client
+   file. The release job decodes it only on the runner before Expo prebuild.
+   Local builds read the ignored `mobile/google-services.json` directly.
+4. Install a newly signed APK on an Android device with Google Play services,
+   sign in with a renewable Nessie session, and allow notifications. The native
+   app registers its FCM token for that user's current organisation. Send a
+   message or use the normal attention flow while the app is in the background;
+   confirm the notification arrives and opens the exact destination. Repeat
+   with users in two organisations to verify tenant targeting. The admin
+   **Validate** button checks credential exchange only; it does not send an
+   Android test notification.
+
+This uses Nessie's direct FCM sender, not the Expo Push Service. A new Android
+binary is required for existing installations to acquire Firebase registration.
+
+### Native crash reporting prerequisite
+
+The iOS and Android shells include React Native Firebase Crashlytics. Its native
+SDK records app crashes and unhandled React Native exceptions in release builds.
+The hosted admin page runs inside a WebView, so its JavaScript exceptions are
+outside this native reporter. The shared admin page reports sanitized JavaScript,
+promise and uncaught React faults to the separate UnlikeOtherAI Sentry
+`nessie-admin` project on iOS, Android, desktop and the browser. It sends the
+standard error class and same-origin build asset coordinates only; error text,
+stack contents, page URLs and Nessie user or organisation identifiers are not
+included. Crashlytics remains responsible for native mobile crashes.
+
+- Register the iOS app as `com.km.nessie` in the same Firebase project as the
+  Android app. Keep its `GoogleService-Info.plist` at
+  `mobile/GoogleService-Info.plist` for local builds; it is ignored by Git.
+- Create an EAS **file** environment variable named
+  `NESSIE_IOS_GOOGLE_SERVICES_PLIST` in the Nessie EAS project's `production`
+  and `preview` environments, containing that plist. The `production` and
+  `device` build profiles select those environments explicitly in `eas.json`.
+  `mobile/app.config.js` uses the EAS file path remotely and the ignored local
+  file otherwise. The Android build uses its existing ignored
+  `google-services.json` file.
+- React Native Firebase 26 defaults to Swift Package Manager, which cannot
+  share Firebase libraries across Expo's static iOS pod frameworks. The
+  `with-firebase-cocoapods` Expo plugin selects CocoaPods before native pod
+  installation and raises older dependency pod targets to the app's iOS 16
+  minimum for Xcode 27; keep it when updating Firebase packages or Expo SDK.
+- Build a release, cause one test crash on a disposable installation, relaunch
+  it, and confirm that the matching app and version appear in Firebase
+  Crashlytics. A dev client may suppress native crash reporting. Confirm the
+  iOS dSYM and Android mapping files are uploaded so reports are readable.
+
+Google Analytics is optional for Crashlytics. If it is enabled for automatic
+breadcrumbs, set its reporting location to Czech Republic; that setting does
+not select a storage region for Firebase crash data.
 
 Build the standalone `device` profile for a physical phone or tablet:
 
@@ -588,8 +658,9 @@ owner-held app signing keystore. Set `NESSIE_ANDROID_KEYSTORE_PATH`,
 `NESSIE_ANDROID_KEY_PASSWORD` in the build process environment. Set
 `EXPO_PUBLIC_ADMIN_URL=https://app.nessie.works` and
 `EXPO_PUBLIC_RELEASE_CHANNEL=direct` for GitHub downloads. The passwords and
-keystore stay outside the repository. No Expo login or paid cloud build is
-involved.
+keystore stay outside the repository. Place the matching Firebase client file
+at `mobile/google-services.json` before building. No Expo login or paid cloud
+build is involved.
 
 For a standalone installed APK from the repository root:
 
