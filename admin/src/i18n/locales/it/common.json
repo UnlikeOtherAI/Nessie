@@ -169,6 +169,20 @@
     "linkUrl": "URL del collegamento",
     "image": "Immagine"
   },
+  "actorKind": {
+    "person": "persona",
+    "agent": "agente",
+    "service": "servizio",
+    "system": "sistema",
+    "identity": "{{kind}}: {{id}}"
+  },
+  "codeInput": {
+    "characterPosition": "{{label}}: carattere {{position}} di {{total}}"
+  },
+  "colourField": {
+    "pickerNamed": "{{label}}: selettore del colore",
+    "hexValueNamed": "{{label}}: valore esadecimale del colore"
+  },
   "colourFor": "{{label}}: {{colour}}",
   "hexColour": "Colore esadecimale",
   "invalidHexColour": "Usa # e sei cifre esadecimali.",

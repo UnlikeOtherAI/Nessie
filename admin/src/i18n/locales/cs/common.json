@@ -169,6 +169,20 @@
     "linkUrl": "URL odkazu",
     "image": "Obrázek"
   },
+  "actorKind": {
+    "person": "osoba",
+    "agent": "agent",
+    "service": "služba",
+    "system": "systém",
+    "identity": "{{kind}}: {{id}}"
+  },
+  "codeInput": {
+    "characterPosition": "{{label}}: znak {{position}} z {{total}}"
+  },
+  "colourField": {
+    "pickerNamed": "{{label}}: výběr barvy",
+    "hexValueNamed": "{{label}}: šestnáctková hodnota barvy"
+  },
   "colourFor": "{{label}}: {{colour}}",
   "hexColour": "Hexadecimální barva",
   "invalidHexColour": "Zadejte # a šest hexadecimálních číslic.",
