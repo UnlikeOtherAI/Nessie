@@ -20,7 +20,7 @@ import { AgentAvatar } from '../../../shared/AgentAvatar'
 import { DropZoneOverlay } from '../../../shared/DropZoneOverlay'
 import { UserAvatar } from '../../../shared/UserAvatar'
 import { iconForFilename } from '../../../shared/file-icons'
-import { useActorNames } from '../../../shared/ActorName'
+import { actorKindWord, useActorNames } from '../../../shared/ActorName'
 import { PROVIDER_LABEL } from '../../../../facades/board-sources/hooks'
 import {
   useRemoveTaskAttachment,
@@ -86,6 +86,7 @@ const hostOf = (url: string): string => {
  */
 export const TaskAttachmentsSection = ({ canEdit, taskId }: { canEdit: boolean; taskId: string }) => {
   const { t, i18n } = useTranslation('projects')
+  const { t: tCommon } = useTranslation('common')
   const { token } = useAuthSession()
   const resolveActor = useActorNames()
   const attachmentsQuery = useTaskAttachments(taskId)
@@ -99,6 +100,8 @@ export const TaskAttachmentsSection = ({ canEdit, taskId }: { canEdit: boolean; 
   const [confirming, setConfirming] = useState<TaskAttachmentRecord | null>(null)
   const [removeError, setRemoveError] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const actorTitle = (kind: string, id: string) =>
+    tCommon('actorKind.identity', { kind: actorKindWord(kind, tCommon), id })
 
   const patch = (key: string, next: Partial<Uploading> | null) =>
     setUploading((rows) => next === null
@@ -156,7 +159,7 @@ export const TaskAttachmentsSection = ({ canEdit, taskId }: { canEdit: boolean; 
     if (removal.byUserId) {
       const actor = resolveActor('user', removal.byUserId)
       return (
-        <span className="inline-flex items-center gap-1.5" title={`${actor.kind} ${actor.id}`}>
+        <span className="inline-flex items-center gap-1.5" title={actorTitle(actor.kind, actor.id)}>
           <UserAvatar displayName={actor.name} size={16} token={token} userId={removal.byUserId} />
           <span>{actor.name}</span>
         </span>
@@ -165,7 +168,7 @@ export const TaskAttachmentsSection = ({ canEdit, taskId }: { canEdit: boolean; 
     if (removal.byAgentId) {
       const actor = resolveActor('agent', removal.byAgentId)
       return (
-        <span className="inline-flex items-center gap-1.5" title={`${actor.kind} ${actor.id}`}>
+        <span className="inline-flex items-center gap-1.5" title={actorTitle(actor.kind, actor.id)}>
           <AgentAvatar agentId={removal.byAgentId} size={16} token={token} />
           <span>{actor.name}</span>
         </span>
@@ -204,7 +207,7 @@ export const TaskAttachmentsSection = ({ canEdit, taskId }: { canEdit: boolean; 
     if (!attachment.uploaderUserId) return null
     const actor = resolveActor('user', attachment.uploaderUserId)
     return (
-      <span className="flex items-center gap-1.5" title={`${actor.kind} ${actor.id}`}>
+      <span className="flex items-center gap-1.5" title={actorTitle(actor.kind, actor.id)}>
         <UserAvatar displayName={actor.name} size={16} token={token} userId={attachment.uploaderUserId} />
         {actor.name}
       </span>

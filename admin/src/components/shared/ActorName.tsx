@@ -46,7 +46,10 @@ const KIND_KEYS = {
 const knownKindKey = (kind: string) => KIND_KEYS[kind as keyof typeof KIND_KEYS]
 
 /** An `actorType` the client does not know yet still describes itself. */
-export const actorKindWord = (actorType: string, translate: (key: typeof KIND_KEYS[keyof typeof KIND_KEYS]) => string): string => {
+export const actorKindWord = (
+  actorType: string,
+  translate: (key: typeof KIND_KEYS[keyof typeof KIND_KEYS]) => string,
+): string => {
   const key = knownKindKey(actorType)
   return key ? translate(key) : actorType
 }

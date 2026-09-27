@@ -174,7 +174,7 @@
     "agent": "agent",
     "service": "služba",
     "system": "systém",
-    "identity": "{{kind}}: {{id}}"
+    "identity": "{{kind}} {{id}}"
   },
   "codeInput": {
     "characterPosition": "{{label}}: znak {{position}} z {{total}}"
