@@ -271,6 +271,7 @@
   "editor": {
     "editDescription": "Configuración de {{type}}",
     "createDescription": "Elige qué activa a un agente o flujo de trabajo y cómo debe ejecutarse.",
+    "createDescriptionFor": "Elige qué activa a {{name}} y cómo debe ejecutarse.",
     "editTitle": "Editar activador",
     "createTitle": "Crear un activador",
     "description": "Descripción",
@@ -598,10 +599,10 @@
         "bind_failed": "Se ejecutó sin máquina: no se pudo acceder a ella en este turno."
       },
       "sessionSkip": {
-        "waiting_for_input": "Terminó el turno de la sesión de programación, pero el agente ya había leído el ticket, la sesión se cerró o el trabajo estaba inactivo.",
-        "interrupted": "La sesión de programación se interrumpió, pero ya se había cerrado o había dejado el ticket, o el trabajo estaba inactivo.",
-        "failed": "La sesión de programación falló, pero ya se había cerrado o había dejado el ticket, o el trabajo estaba inactivo.",
-        "closed": "La sesión de programación se cerró, se había cerrado sola, el trabajo había pasado a otra máquina o estaba inactivo."
+        "waiting_for_input": "Terminó el turno de la sesión de programación, pero el agente ya lo había leído, la sesión ya se había cerrado o había dejado el ticket, o el trabajo estaba inactivo, así que no se activó al agente.",
+        "interrupted": "La sesión de programación se interrumpió, pero ya se había cerrado o había dejado el ticket, o el trabajo estaba inactivo, así que no se activó al agente.",
+        "failed": "La sesión de programación falló, pero ya se había cerrado o había dejado el ticket, o el trabajo estaba inactivo, así que no se activó al agente.",
+        "closed": "La sesión de programación se cerró, pero la había cerrado el propio agente, el trabajo había pasado a otra máquina o estaba inactivo, así que no se activó al agente."
       },
       "pickup": "Se inició el trabajo en el ticket.",
       "reentryWake": "El ticket volvió a una columna inicial y se reanudó su trabajo.",
@@ -618,20 +619,20 @@
         "waiting_machine": "esperando una máquina",
         "done": "completado",
         "cancelled": "cancelado",
-        "failed": "fallido"
+        "failed": "detenido"
       },
       "reason": {
         "queued_no_free_machine": "no hay ninguna máquina disponible",
         "queued_machines_offline": "todas las máquinas están desconectadas",
-        "queued_daily_limit": "se alcanzó el límite diario de inicios",
+        "queued_daily_limit": "se agotó el límite de gasto de hoy, hasta las 00:00 UTC",
         "machine_access_not_set_up": "el acceso a la máquina no está configurado",
         "machine_access_suspended": "el acceso a la máquina está suspendido",
         "machine_access_ended": "el acceso a la máquina terminó",
         "machine_offline": "la máquina está desconectada",
-        "limit_wakes": "se alcanzó el límite de activaciones",
+        "limit_wakes": "se agotaron las activaciones permitidas",
         "limit_hours": "se agotaron las horas permitidas",
         "limit_cost": "se agotó el presupuesto",
-        "limit_daily": "se alcanzó el límite diario",
+        "limit_daily": "el activador inició hoy el máximo de tickets permitido",
         "left_flow": "el ticket salió del flujo",
         "merged": "el ticket se fusionó",
         "mover_lost_access": "la persona que lo movió perdió el acceso",
@@ -645,6 +646,7 @@
       "queueReason": "En cola: {{reason}}.",
       "queuedForMachine": "En espera de una máquina.",
       "since": " desde {{time}}",
+      "endedAt": " · {{time}}",
       "machineOffline": "En pausa: la máquina está desconectada{{since}}. El trabajo continuará cuando se vuelva a conectar.",
       "machineAccessNotSetUp": "Esperando acceso a la máquina: su propietario aún no lo ha configurado.",
       "machineAccessSuspended": "Esperando acceso a la máquina: está en pausa hasta que su propietario lo confirme de nuevo.",
@@ -783,7 +785,7 @@
       "ticketWork": "Se activó el trabajo del ticket para revisar {{versions}}{{saves}}.",
       "agentReview": "Se activó el agente para revisar {{versions}}{{saves}} en el hilo del documento.",
       "skipped": {
-        "agent_edits_only": "Solo los agentes guardaron este documento, así que no se activó nadie.",
+        "agent_edits_only": "Solo los agentes guardaron este documento (el propio agente, otro revisor u otro agente mientras los guardados de otros agentes no lo activan), así que no se activó nadie.",
         "out_of_scope": "El documento salió del ámbito supervisado antes de que terminara la ventana de calma, así que no se activó nadie.",
         "page_gone": "El documento se eliminó antes de que terminara la ventana de calma, así que no se activó nadie.",
         "access_lost": "El agente perdió el acceso al espacio o este se volvió demasiado restringido para el canal; el activador se pausó.",
@@ -820,6 +822,8 @@
       "visibility": "solo es legible para {{audience}}"
     },
     "visibility": {
+      "team": "los miembros del equipo",
+      "channel": "los miembros del canal",
       "owner": "su propietario",
       "project": "los miembros del proyecto",
       "organization": "los miembros de la organización",

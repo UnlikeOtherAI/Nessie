@@ -70,15 +70,20 @@ export const useNativeIOSPhoneApp = (): boolean => {
 // hiding of their own). "Narrow" is `!atLeast.md` from the viewport store — a
 // minimum-query complement, so there is no 767/768 fractional gap (plan §B).
 
-// A tablet-sized viewport: both dimensions are large enough to keep the secondary
-// sidebar pinned. The explicit unfolded-iPhone landscape shell is the only exception:
-// its native frame names the form factor, so ordinary phones still cannot become
-// multi-column merely by rotating. An iPad in a narrow Split View correctly drops
-// below this query and gets the drawer. This is a two-dimensional device-physics
-// fact the band scale cannot express, so it lives as a named one-off lane on the
-// viewport store.
+// An unidentified tablet needs room in both dimensions, so rotating an ordinary
+// phone cannot pin its sidebar. A known iPad needs only the width: its wrapper
+// shortens the WebView for the keyboard, and using that height would switch the
+// navigation tree mid-focus, remount the editor and dismiss the keyboard. Narrow
+// Split View still gets the drawer. Both facts live in the viewport store.
 const TABLET_MIN_QUERY = '(min-width: 600px) and (min-height: 600px)'
 registerViewportMediaQuery('tabletMin', TABLET_MIN_QUERY)
+registerViewportMediaQuery('tabletWidth', '(min-width: 600px)')
+
+const useTabletViewport = (): boolean => {
+  const viewport = useViewport()
+  const nativeIPad = useNativeIPadApp()
+  return (nativeIPad ? viewport.media?.tabletWidth : viewport.media?.tabletMin) ?? false
+}
 
 // True when the UI should use the mobile layout: either a narrow viewport (mobile
 // web) or the native mobile shell (which is always mobile-laid-out regardless of
@@ -92,7 +97,7 @@ export const useMobileLayout = (): boolean => {
 // the rail, but the screen is wide enough to keep the secondary sidebar pinned open
 // rather than behind a hamburger drawer.
 export const useTabletShell = (): boolean => {
-  const tablet = useViewport().media?.tabletMin ?? false
+  const tablet = useTabletViewport()
   const largePhoneLandscape = useNativeLargePhoneLandscapeApp()
   return isReactNativeWebView() && (tablet || largePhoneLandscape)
 }
@@ -104,10 +109,11 @@ export const useTabletShell = (): boolean => {
 // changes the hook count (React error #310).
 export const useNavigationLayout = (): NavigationLayout => {
   const viewport = useViewport()
+  const tabletMin = useTabletViewport()
   const largePhoneLandscape = useNativeLargePhoneLandscapeApp()
   return deriveNavigationLayout({
     narrow: !viewport.atLeast.md,
-    tabletMin: viewport.media?.tabletMin ?? false,
+    tabletMin,
     reactNativeWebView: isReactNativeWebView(),
     largePhoneLandscape,
   })

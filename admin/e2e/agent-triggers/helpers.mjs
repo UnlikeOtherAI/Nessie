@@ -9,9 +9,12 @@ import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
  */
 
 export const SHOTS = resolve(REPO_ROOT, 'e2e/screenshots/agent-triggers')
+// The fixture starts the admin's localisation, which follows the browser's
+// language, so the runner pins the source language whose copy it asserts
+// (British English: "labelled") rather than the host's.
 export const VIEWPORTS = [
-  { name: 'desktop', options: { viewport: { height: 800, width: 1280 } } },
-  { name: 'phone', options: { hasTouch: true, isMobile: true, viewport: { height: 844, width: 390 } } },
+  { name: 'desktop', options: { locale: 'en-GB', viewport: { height: 800, width: 1280 } } },
+  { name: 'phone', options: { hasTouch: true, isMobile: true, locale: 'en-GB', viewport: { height: 844, width: 390 } } },
 ]
 
 export const shot = (name, width) => resolve(SHOTS, `${name}-${width}.png`)
@@ -31,7 +34,9 @@ export const openPage = async (browser, options, scenario) => {
   const page = await context.newPage()
   const errors = []
   page.on('pageerror', (error) => errors.push(String(error)))
-  await page.goto(`${ADMIN_URL}/e2e/agent-triggers/index.html?scenario=${scenario}`)
+  // A fresh dev server's first page transforms the whole fixture graph, every
+  // locale catalogue included: 37 s on an idle 96 GB machine, past the 30 s default.
+  await page.goto(`${ADMIN_URL}/e2e/agent-triggers/index.html?scenario=${scenario}`, { timeout: 120_000 })
   await page.locator('[data-ready="true"]').waitFor()
   return { context, errors, page }
 }
