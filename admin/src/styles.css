@@ -2413,6 +2413,11 @@ html[data-desktop-platform='linux'] #root {
   color: var(--tx);
 }
 
+:where([data-theme="blckwhte"]) .knowledge-sidebar-tree-panel
+  .finder-row[data-finder-tree-row='true'][aria-selected='true'] {
+  background: color-mix(in srgb, var(--accent) 12%, var(--sb));
+}
+
 .finder-row[data-finder-tree-row='true'][aria-selected='true'] :is(
   .finder-row-title,
   .finder-row-sub,
@@ -2697,6 +2702,12 @@ html[data-desktop-platform='linux'] #root {
   left: 0;
   right: auto;
   width: 220px;
+}
+
+.admin-sidebar-menu.admin-sidebar-menu-project button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .admin-sidebar-menu-channel-project {
