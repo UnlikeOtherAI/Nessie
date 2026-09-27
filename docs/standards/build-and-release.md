@@ -54,6 +54,10 @@ live in `executor/windows-common`; run its tests as well as each native host.
   self-contained and may generate before its own compilation. CI must call the
   lint-gated root build; container flows that call Turbo directly must generate
   once in an earlier serialized step.
+- Tagged direct-download preflight checks the full source on a cold runner.
+  Its root typecheck passes `--concurrency=2` through `TURBO_SCOPE` so parallel
+  TypeScript workers do not exhaust runner memory; keep the full package scope
+  and the main CI gate.
 
 ## Migrations are immutable
 

@@ -57,7 +57,7 @@ jobs:
       - name: Lint and typecheck the release source
         run: |
           pnpm lint
-          pnpm typecheck
+          TURBO_SCOPE='--concurrency=2' pnpm typecheck
 
       - name: Test the mobile release shell
         run: pnpm exec turbo run test --filter=@nessie/mobile
