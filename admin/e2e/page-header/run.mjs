@@ -88,8 +88,10 @@ try {
   const location = editorHeader.getByRole('navigation', { name: 'Document location' })
   const headingBox = await editorHeader.getByRole('heading', { name: 'Edit document' }).boundingBox()
   const locationBox = await location.boundingBox()
-  assert.ok(locationBox && headingBox && locationBox.x + locationBox.width <= headingBox.x,
-    'desktop: the non-interactive document location precedes Edit document')
+  assert.ok(locationBox && headingBox && headingBox.x + headingBox.width <= locationBox.x,
+    'desktop: the non-interactive document location follows Edit document')
+  assert.ok(locationBox.x - headingBox.x - headingBox.width <= 32,
+    'desktop: the document location starts beside Edit document')
   assert.equal(await location.locator('a, button').count(), 0, 'the location has no interactive crumbs')
   await editorHeader.screenshot({ path: resolve(outDir, 'document-editor.png') })
   for (const theme of ['sandstone', 'nebula', 'daylight', 'midnight', 'ocean', 'graphite']) {
@@ -169,8 +171,8 @@ try {
   const phoneEditorHeader = phonePage.getByRole('heading', { name: 'Edit document' }).locator('xpath=ancestor::header')
   const phoneHeadingBox = await phoneEditorHeader.getByRole('heading', { name: 'Edit document' }).boundingBox()
   const phoneLocationBox = await phoneEditorHeader.getByRole('navigation', { name: 'Document location' }).boundingBox()
-  assert.ok(phoneLocationBox && phoneHeadingBox && phoneLocationBox.y + phoneLocationBox.height <= phoneHeadingBox.y,
-    'phone: the document location sits above Edit document')
+  assert.ok(phoneLocationBox && phoneHeadingBox && phoneHeadingBox.y + phoneHeadingBox.height <= phoneLocationBox.y,
+    'phone: the document location sits below Edit document')
   await phoneEditorHeader.screenshot({ path: resolve(outDir, 'document-editor-phone.png') })
   const phoneMore = phonePage.getByRole('button', { name: 'More page actions' }).first()
   await phoneMore.waitFor()

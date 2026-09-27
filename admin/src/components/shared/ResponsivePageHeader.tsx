@@ -50,7 +50,7 @@ export type ResponsivePageHeaderProps = {
   leading?: ReactNode
   onBack?: () => void
   title: string
-  titlePrefix?: ReactNode
+  titleAside?: ReactNode
   titleId?: string
   titleInput?: {
     ariaLabel: string
@@ -139,7 +139,7 @@ export const ResponsivePageHeader = ({
   leading,
   onBack,
   title,
-  titlePrefix,
+  titleAside,
   titleId,
   titleInput,
   titleTone = 'page',
@@ -345,11 +345,8 @@ export const ResponsivePageHeader = ({
               ) : null}
             </div>
           ) : null}
-          <div className={titlePrefix
-            ? 'flex min-w-0 flex-1 flex-col justify-center gap-0.5 md:flex-row md:items-center md:justify-start md:gap-4'
-            : 'flex min-w-0 flex-1 items-center gap-4'}>
-            {titlePrefix ? <div className="min-w-0 max-w-full md:flex-shrink">{titlePrefix}</div> : null}
-            <div className={titlePrefix ? 'min-w-0 max-w-full md:flex-shrink-0' : 'min-w-0 flex-1'}>
+          <div className="flex min-w-0 flex-1 items-center gap-4">
+            <div className={titleAside ? 'min-w-0 flex-1 md:flex-none' : 'min-w-0 flex-1'}>
               {eyebrow ? (
                 <div className="truncate text-[10px] font-semibold uppercase tracking-[0.2em] text-[color:var(--tx3)]">
                   {eyebrow}
@@ -373,6 +370,7 @@ export const ResponsivePageHeader = ({
                 </Heading>
               )}
             </div>
+            {titleAside ? <div className="hidden min-w-0 flex-1 md:block">{titleAside}</div> : null}
           </div>
         </div>
 
@@ -438,6 +436,9 @@ export const ResponsivePageHeader = ({
         ) : null}
       </div>
 
+      {titleAside ? (
+        <div className="min-w-0 px-[var(--page-gutter)] pb-2 md:hidden">{titleAside}</div>
+      ) : null}
       {below ? <div className="min-w-0 px-[var(--page-gutter)] pb-2">{below}</div> : null}
 
       <div
