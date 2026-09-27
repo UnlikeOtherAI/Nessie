@@ -137,7 +137,7 @@ describe('the rename doorway on a conversation header', () => {
 
   it('is spread into the one header action list rather than drawn as a second bar', () => {
     const header = source('components/features/channels/ChannelHeader.tsx')
-    assert.match(header, /\.\.\.renameConversationHeaderActions\(conversationRename, t\)/)
+    assert.match(header, /\.\.\.renameConversationHeaderActions\(conversationRename\)/)
     assert.doesNotMatch(header, /<header[\s>]/, 'the header is still ScreenHeader\'s')
   })
 })

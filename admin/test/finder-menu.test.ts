@@ -223,7 +223,7 @@ test('an edit grantee of a shared file may upload a new version', () => {
 
 test('a writable folder’s background is the three ways to make something', () => {
   assert.deepEqual(labels({ column: 'folder', kind: 'background' }), [
-    'New folder', 'New document', 'Upload…', 'Get Info', 'Sharing…',
+    'New folder', 'New document', 'Upload files…', 'Get Info', 'Sharing…',
   ])
 })
 

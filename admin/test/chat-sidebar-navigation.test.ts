@@ -144,11 +144,11 @@ test('the Channels project menu uses the 1d icon-row treatment without adding ac
 
   assert.match(menu, /<AddChannelIcon \/>/)
   assert.match(menu, /<ProjectSettingsIcon \/>/)
-  assert.match(menu, /aria-label="Add new channel within project"/)
-  assert.match(menu, />Add channel to project</)
+  assert.match(menu, /aria-label=\{t\('projects\.addChannelLabel'\)\}/)
+  assert.match(menu, /t\('projects\.addChannel'\)/)
   // A project's name, picture and people are its Settings' — the row opens
   // them rather than an edit dialog of its own.
-  assert.match(menu, />Project settings</)
+  assert.match(menu, /t\('overhaul\.projectSettings', \{ ns: 'shell' \}\)/)
   assert.match(menu, /onOpenProjectSettings\(project\.id\)/)
   assert.doesNotMatch(menu, /Rename &amp; icon|Archive project|Delete project|Move channels/)
   assert.match(

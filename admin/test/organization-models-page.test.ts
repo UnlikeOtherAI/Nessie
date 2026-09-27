@@ -25,7 +25,7 @@ test('the shared surface uses team-scoped catalogue controls when given a team',
   assert.match(source, /useSetDeploymentModelsEnabled\(teamId\)/)
   assert.match(source, /useSetDeploymentModelEnabled\(teamId\)/)
   // One page in the Organisation group at either scope; the switch names which.
-  assert.match(source, /eyebrow="Organisation"/)
+  assert.match(source, /eyebrow=\{t\('models\.organisation'\)\}/)
   assert.doesNotMatch(source, /Every model this deployment can run, as the model service/)
 })
 

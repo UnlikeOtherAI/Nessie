@@ -42,7 +42,7 @@ test('the knowledge document and editor keep their nested stage ids and prioriti
 
 test('knowledge stages and the history dialog own Back through navigation primitives', () => {
   assert.doesNotMatch(team, /useLocalBack/)
-  assert.match(team, /<Dialog[\s\S]*title="Version history"/)
+  assert.match(team, /<Dialog[\s\S]*title=\{t\('versionHistory'\)\}/)
   // The document stage is inactive on split/desktop layouts. Mounting the
   // dialog there hid it despite the History action updating navigation state.
   assert.match(team, /const historyInDocumentStage = stacked && documentOpen/)
