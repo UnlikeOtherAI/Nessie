@@ -645,6 +645,7 @@
       "queueReason": "En cola: {{reason}}.",
       "queuedForMachine": "En espera de una máquina.",
       "since": " desde {{time}}",
+      "endedAt": " · {{time}}",
       "machineOffline": "En pausa: la máquina está desconectada{{since}}. El trabajo continuará cuando se vuelva a conectar.",
       "machineAccessNotSetUp": "Esperando acceso a la máquina: su propietario aún no lo ha configurado.",
       "machineAccessSuspended": "Esperando acceso a la máquina: está en pausa hasta que su propietario lo confirme de nuevo.",

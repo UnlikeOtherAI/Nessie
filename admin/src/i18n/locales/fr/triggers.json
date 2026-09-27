@@ -645,6 +645,7 @@
       "queueReason": "En attente : {{reason}}.",
       "queuedForMachine": "En attente d’une machine.",
       "since": " depuis {{time}}",
+      "endedAt": " · {{time}}",
       "machineOffline": "En pause : la machine est hors ligne{{since}}. Le travail reprendra à sa reconnexion.",
       "machineAccessNotSetUp": "En attente d’accès à la machine : son propriétaire ne l’a pas encore configuré.",
       "machineAccessSuspended": "En attente d’accès à la machine : son propriétaire doit le confirmer à nouveau.",

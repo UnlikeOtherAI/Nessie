@@ -645,6 +645,7 @@
       "queueReason": "Ve frontě: {{reason}}.",
       "queuedForMachine": "Čeká ve frontě na počítač.",
       "since": " od {{time}}",
+      "endedAt": " · {{time}}",
       "machineOffline": "Pozastaveno: počítač je offline{{since}}. Práce bude pokračovat po opětovném připojení.",
       "machineAccessNotSetUp": "Čeká se na přístup k počítači: jeho vlastník jej zatím nenastavil.",
       "machineAccessSuspended": "Čeká se na přístup k počítači: je pozastaven, dokud jej jeho vlastník znovu nepotvrdí.",
