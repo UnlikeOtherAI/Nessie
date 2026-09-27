@@ -13,7 +13,6 @@ import { Input } from '../components/shared/FormControls'
 import { LoginSessionImportButton } from '../components/shared/LoginSessionImportButton'
 import { useAuthProviders } from '../facades/auth/hooks'
 import { LANGUAGES, type Language } from '../i18n/languages'
-import { readPendingLanguage } from '../i18n/locale-cookie'
 import { getBaseUrl } from '../lib/api-client'
 import { startExternalSignIn } from '../lib/external-auth'
 import { desktopPlatform, isDesktopApp } from '../lib/desktop'
@@ -37,7 +36,7 @@ export const SSO_LAUNCH_VALUE = 'sso'
 
 export const LoginPage = () => {
   const { t } = useTranslation('auth')
-  const { setLanguage } = useLocalization()
+  const { language, setLanguage } = useLocalization()
   const navigate = useNavigate()
   const location = useLocation()
   const redirect = useRedirect()
@@ -54,9 +53,6 @@ export const LoginPage = () => {
   const [password, setPassword] = useState(LOCAL_DEMO_PASSWORD)
   const [error, setError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [preLoginLanguage, setPreLoginLanguage] = useState<Language | ''>(
-    () => readPendingLanguage() ?? '',
-  )
   const showMobileSessionImport = sessionState === 'unauthenticated' && isReactNativeWebView()
   const showWindowsSessionImport = sessionState === 'unauthenticated'
     && desktopPlatform() === 'linux'
@@ -284,12 +280,10 @@ export const LoginPage = () => {
             className="admin-input"
             onChange={(event) => {
               const next = event.target.value as Language
-              setPreLoginLanguage(next)
               setLanguage(next)
             }}
-            value={preLoginLanguage}
+            value={language}
           >
-            <option value="">{t('login.chooseLanguage')}</option>
             {LANGUAGES.map((option) => (
               <option key={option.code} value={option.code}>
                 {option.emoji} {option.nativeName}
