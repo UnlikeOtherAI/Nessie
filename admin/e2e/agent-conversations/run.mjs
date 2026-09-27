@@ -491,7 +491,13 @@ const main = async () => {
           'aside[aria-label="Agent tools"] .admin-rail-btn-label',
         ).allInnerTexts()
         assert.deepEqual(labels, [], `the agent DM has no duplicate tool rail (${viewport})`)
-        await page.getByTestId('agent-session-sidebar-row').first().waitFor({ timeout: 30_000 })
+        // The DM's tree is open under its row, and lists the DM's own
+        // conversations only: none yet, and its General thread not until
+        // something has been said in it (docs/standards/reply-threads.md).
+        await sidebarNewConversation(page, fixture.agent.name).waitFor({ timeout: 30_000 })
+        await page.waitForLoadState('load')
+        assert.equal(await page.getByTestId('agent-session-sidebar-row').count(), 0,
+          `a DM with nothing said in it lists no conversations under it (${viewport})`)
       }
       await openConversationsColumn(page, viewport, fixture.agent.name)
       // Three General rows and no conversations yet: the list rule's second arm
