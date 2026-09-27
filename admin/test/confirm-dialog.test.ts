@@ -220,17 +220,15 @@ const source = (path: string) => readFileSync(new URL(`../src/${path}`, import.m
 
 test('every converted confirm still says exactly what it said', () => {
   const messages = source('components/features/channels/useChannelMessageActions.tsx')
-  assert.match(messages, /title=\{t\('child\.messageDelete\.title'\)\}/)
-  assert.match(messages, /body=\{t\('child\.messageDelete\.body'\)\}/)
-  assert.equal(catalogText('channels', 'child.messageDelete.title'), 'Delete this message?')
-  assert.equal(catalogText('channels', 'child.messageDelete.body'), 'This cannot be undone.')
+  assert.match(messages, /title="Delete this message\?"/)
+  assert.match(messages, /: 'This cannot be undone\.'/)
+  assert.match(messages, /Deleting this announcement cancels outstanding acknowledgements and reminders/)
 
-  // The four Projects-sidebar dialogs (including this ConfirmDialog) moved
-  // to ProjectsNavDialogs.tsx, mirroring SidebarDialogs.tsx (06-F5).
-  const projectDialogs = source('layouts/admin-shell/ProjectsNavDialogs.tsx')
-  assert.match(projectDialogs, /title=\{t\('projects\.deleteNamed', \{ name: deleteTarget\.name \}\)\}/)
-  assert.match(projectDialogs, /body=\{t\('projects\.deleteWarning'\)\}/)
-  assert.equal(catalogText('shell', 'projects.deleteWarning'), 'This cannot be undone.')
+  // Deleting a project moved from the Projects sidebar's row menu to the
+  // project's Settings › General, and its confirm moved with it, unchanged.
+  const projectDelete = source('pages/project/settings/ProjectDeleteSection.tsx')
+  assert.ok(projectDelete.includes('title={`Delete project "${project.name}"?`}'))
+  assert.match(projectDelete, /body="This cannot be undone\."/)
 
   // The column editor moved out of ProjectSettingsPage when a project gained
   // many boards; the confirm it owns is unchanged.
@@ -252,6 +250,7 @@ test('no admin surface asks through the browser any more', () => {
     'layouts/admin-shell/ProjectRow.tsx',
     'layouts/admin-shell/ProjectsNavDialogs.tsx',
     'pages/project/ProjectSettingsPage.tsx',
+    'pages/project/settings/ProjectDeleteSection.tsx',
     'pages/project/ProjectBacklogTab.tsx',
   ].filter((path) => source(path).includes('window.confirm('))
   assert.deepEqual(offenders, [])

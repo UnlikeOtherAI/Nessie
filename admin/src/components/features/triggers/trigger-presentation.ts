@@ -24,7 +24,7 @@ import i18n from '../../../i18n/i18n'
 
 /**
  * Single source for trigger display logic: labels, tones, icons, schedule
- * summaries and target formatting. Used by the Triggers page, the trigger
+ * summaries and target formatting. Used by the Schedules and triggers page, the trigger
  * editor and the per-agent trigger panel.
  */
 

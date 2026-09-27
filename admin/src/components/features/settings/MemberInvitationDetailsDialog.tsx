@@ -11,14 +11,15 @@ import { useToasts } from '../../../providers/ToastProvider'
 import { invitationCancelledToast, invitationResentToast } from './member-roster-feedback'
 
 /** The pending invitation's actions share its exact team target at either scope. */
-export const MemberInvitationDetailsDialog = ({ invitation, canManage, onClose, scope }: {
+export const MemberInvitationDetailsDialog = ({ invitation, canManage, onClose, scope, teamId }: {
   invitation: TeamInvitationRecord | null
   canManage: boolean
   onClose: () => void
   scope: MemberRosterScope
+  /** The team a team-scoped roster is showing, so resend and cancel reach its invitation. */
+  teamId?: string
 }) => {
-  const { t } = useTranslation('settings')
-  const mutation = useMemberInvitationAction(scope)
+  const mutation = useMemberInvitationAction(scope, teamId)
   const { pushToast } = useToasts()
   const [error, setError] = useState<string | null>(null)
   const [confirmCancel, setConfirmCancel] = useState(false)

@@ -2,9 +2,13 @@ import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
-import { REPO_ROOT } from '../navigation/lib/config.mjs'
+import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 
 const output = resolve(REPO_ROOT, 'e2e/screenshots/member-management')
+// The fixture's teams: the working team a team roster shows by default, and
+// one the viewer reads without working in it (`?otherTeam`).
+const DESIGN_ID = '10000000-0000-4000-8000-000000000017'
+const SALES_ID = '10000000-0000-4000-8000-000000000019'
 const browser = await launchBrowser()
 await mkdir(output, { recursive: true })
 const calls = (page) => page.evaluate(() => window.memberManagementCalls)
@@ -25,8 +29,8 @@ try {
     const errors = []
     page.on('pageerror', (error) => errors.push(error.message))
     const open = async (params = '') => {
-      await page.goto(`http://localhost:5455/e2e/member-management/index.html${params}`)
-      await page.getByRole('heading', { name: 'Members', exact: true }).waitFor()
+      await page.goto(`${ADMIN_URL}/e2e/member-management/index.html${params}`)
+      await page.getByRole('heading', { name: 'People', exact: true }).waitFor()
     }
     const member = () => page.getByRole('button', { name: 'Open Jakub Rafaj', exact: true })
     const dialogClosed = () => page.getByRole('dialog').waitFor({ state: 'hidden' })
@@ -49,8 +53,8 @@ try {
     await page.locator('button[aria-label="Alerts"]').click()
     await page.getByText('Automatic access to Design needs reauthorization', { exact: true }).click()
     await page.waitForFunction(() => (
-      window.location.pathname === '/settings/members'
-      && new URLSearchParams(window.location.search).get('membersTab') === 'automatic'
+      window.location.pathname === '/admin/people'
+      && new URLSearchParams(window.location.search).get('tab') === 'automatic'
     ))
     const repair = page.getByRole('button', { name: 'Re-authorize Design', exact: true })
     await repair.waitFor()
@@ -58,7 +62,9 @@ try {
     assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('data-alert-target')), 'true')
     await page.screenshot({ path: resolve(output, `${width}-automatic-membership-alert-repair.png`) })
     await repair.click()
-    assert.ok((await calls(page)).some((call) => call.path.endsWith('/rules/10000000-0000-4000-8000-000000000015/reauthorize')))
+    // A team's repair names the team on screen, the working team here.
+    assert.ok((await calls(page)).some((call) => call.path.endsWith('/rules/10000000-0000-4000-8000-000000000015/reauthorize')
+      && call.team === DESIGN_ID))
     // The repair stays on its owning Automatic access tab; resume the
     // pre-existing roster assertions from their Active users home.
     await open()
@@ -68,7 +74,9 @@ try {
     await page.screenshot({ path: resolve(output, `${width}-role-change.png`) })
     await page.getByRole('button', { name: 'Save changes', exact: true }).click()
     await dialogClosed()
-    assert.ok((await calls(page)).some((call) => call.path.endsWith('/subject-jakub/role') && call.body.role === 'admin'))
+    // A team roster's write names its team, so it reaches the team on screen.
+    assert.ok((await calls(page)).some((call) => call.path.endsWith('/subject-jakub/role')
+      && call.body.role === 'admin' && call.team === DESIGN_ID))
     await member().click()
     assert.equal(await page.getByLabel('Role', { exact: true }).inputValue(), 'admin')
     await page.getByRole('button', { name: 'Deactivate in organisation', exact: true }).click()
@@ -98,8 +106,8 @@ try {
     await page.getByRole('button', { name: /Ondřej Novák/ }).click()
     await dialogClosed()
     assert.ok((await calls(page)).some((call) => call.method === 'POST'
-      && call.path === '/api/team/members' && call.body?.uoaSub === 'subject-ondrej'))
-    await confirmation('Member added', 'Ondřej Novák is now in your team.')
+      && call.path === '/api/team/members' && call.body?.uoaSub === 'subject-ondrej' && call.team === DESIGN_ID))
+    await confirmation('Member added', 'Ondřej Novák is now in Design.')
     await page.screenshot({ path: resolve(output, `${width}-member-added-confirmation.png`) })
 
     for (const scope of ['team', 'organization']) {
@@ -135,7 +143,7 @@ try {
       // Sending names the address and, at organisation scope, every team.
       await confirmation('Invitation sent', scope === 'organization'
         ? 'new@example.test is invited to Design and Research.'
-        : 'new@example.test is invited to your team.')
+        : 'new@example.test is invited to Design.')
       await page.screenshot({ path: resolve(output, `${width}-${scope}-invitation-sent.png`) })
       if (scope === 'organization') assert.deepEqual([...sent.body.teamIds].sort(), ['team-external', 'team-research'])
       else assert.equal(sent.body.teamIds, undefined)
@@ -285,9 +293,54 @@ try {
     await open('?fail=search')
     await page.getByRole('button', { name: 'Invite people', exact: true }).click()
     await page.getByLabel('Search your organisation').fill('Ondřej')
-    await page.getByText('Members could not be searched.', { exact: false }).waitFor()
+    await page.getByText('People could not be searched.', { exact: false }).waitFor()
     assert.equal(await page.getByText('No one to add by that name. Try inviting them by email.', { exact: true }).count(), 0)
     await page.getByRole('button', { name: 'Retry', exact: true }).click()
+
+    // A team the viewer reads without working in it: the roster is that
+    // team's, every write names it, and the confirmation names it.
+    await open('?otherTeam=1')
+    const peopleRead = (await calls(page)).find((call) => call.method === 'GET'
+      && new URL(call.path, 'http://localhost').pathname === '/api/people')
+    assert.equal(new URL(peopleRead?.path ?? '/', 'http://localhost').searchParams.get('team'), SALES_ID)
+    await settled()
+    await page.screenshot({ path: resolve(output, `${width}-other-team-roster.png`) })
+    await member().click()
+    await page.getByLabel('Role', { exact: true }).selectOption('admin')
+    await page.getByRole('button', { name: 'Save changes', exact: true }).click()
+    await dialogClosed()
+    assert.ok((await calls(page)).some((call) => call.path.endsWith('/subject-jakub/role') && call.team === SALES_ID))
+    await page.getByRole('button', { name: 'Invite people', exact: true }).click()
+    await page.getByRole('tab', { name: 'Invite by email', exact: true }).click()
+    await page.getByLabel('Email', { exact: true }).fill('sales@example.test')
+    await page.getByRole('button', { name: 'Send invitation', exact: true }).last().click()
+    await dialogClosed()
+    assert.ok((await calls(page)).some((call) => call.method === 'POST'
+      && call.path === '/api/team/invitations' && call.team === SALES_ID))
+    await confirmation('Invitation sent', 'sales@example.test is invited to Sales.')
+
+    // Its automatic access rules are that team's too. Signed in on an instance
+    // with automatic team access, somebody who administers Sales is offered
+    // the tab there without working in it; the rules read and the repair both
+    // name Sales, and what is on screen is Sales's rule, not the working team's.
+    await open('?otherTeam=1&signedIn=1')
+    const automaticTab = page.getByRole('tab', { name: 'Automatic team access', exact: true })
+    await automaticTab.waitFor()
+    await tab(page, 'Automatic team access')
+    const salesRepair = page.getByRole('button', { name: 'Re-authorize Sales', exact: true })
+    await salesRepair.waitFor()
+    assert.equal(await page.getByRole('button', { name: 'Re-authorize Design', exact: true }).count(), 0)
+    const rulesRead = (await calls(page)).find((call) => call.method === 'GET'
+      && new URL(call.path, 'http://localhost').pathname === '/api/team/automatic-membership')
+    assert.equal(new URL(rulesRead?.path ?? '/', 'http://localhost').searchParams.get('team'), SALES_ID)
+    await settled()
+    await page.screenshot({ path: resolve(output, `${width}-other-team-automatic-access.png`) })
+    await salesRepair.click()
+    await page.waitForFunction(() => window.memberManagementCalls.some((call) => call.method === 'POST'
+      && call.path.endsWith('/reauthorize')))
+    assert.ok((await calls(page)).some((call) => call.method === 'POST'
+      && call.path === '/api/team/automatic-membership/rules/10000000-0000-4000-8000-000000000020/reauthorize'
+      && call.team === SALES_ID))
     assert.deepEqual(errors, [])
     console.log(`Member management ${width}px: role, activation, removal, invitations, confirmations, team access, permissions and failures passed`)
     await context.close()

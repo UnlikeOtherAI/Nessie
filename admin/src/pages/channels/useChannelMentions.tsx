@@ -418,7 +418,7 @@ export const useChannelMentions = ({
                   ? t('channels.openChatWith', { person: entity.name })
                   : t('channels.openInTeamUsers', { person: entity.name })
               }
-              to={dmChannel ? `/channels/${dmChannel.id}` : '/settings/members'}
+              to={dmChannel ? `/channels/${dmChannel.id}` : '/admin/people'}
             >
               @{entityName}
             </Link>

@@ -129,7 +129,7 @@ file is the rule**.
   policy half is written first. Revoking a laptop once cut an agent off the
   server it was still granted on, and recovery needed a fresh prepare, confirm
   and password on the other machine. The per-operation kind and its tool
-  stay: a *person* may still pick one capability on the Executors page. What no
+  stay: a *person* may still pick one capability on the Computers page. What no
   agent may do is issue that pick, because one confirmation per operation key
   is how an ordinary "let the researcher use my Mac" became a dozen reviews.
   `docs/global-agents.md`.
@@ -221,8 +221,9 @@ file is the rule**.
   `agent_create`, `agent_bind_channel`, `agent_list`, `channel_create`,
   `project_create`, `project_list`, `team_create`, `agent_trigger_create`,
   `agent_trigger_list` and `agent_trigger_update` answer with markdown links —
-  `[CTO](/agents/<id>)`, `[#sales](/channels/<id>)`,
-  `[Marketing](/projects/<id>)`, `[Daily digest](/agents/triggers/<id>)`,
+  `[CTO](/admin/agents/<id>)`, `[#sales](/channels/<id>)`,
+  `[Marketing](/projects/<id>)`,
+  `[Daily digest](/admin/automations/triggers/<id>)`,
   built by the `format…MarkdownLink` helpers in
   `worker/src/run/pa-tools/tool-output.ts` — and `portrait: none (reason:
   "…")`, never `agentId=`/`channelId=`/`projectId=`/`triggerId=` pairs or an
@@ -231,10 +232,11 @@ file is the rule**.
   id from the link's last segment, and the model is told so — in the
   Designer's prompt and in each of those tools' own descriptions — rather than
   left to guess; every tool that takes one of those ids takes it exactly as
-  before. A trigger's `/agents/triggers/<id>` also reads as "an `/agents/…`
-  link", and `agent_trigger_create` prints it before the agent's, so the
-  prompt and the descriptions name the agent's as `/agents/<id>` and say a
-  trigger link is never an agent's. A team has no page to link, so
+  before. Trigger and agent links once shared one prefix, and
+  `agent_trigger_create` prints the trigger's before the agent's, so the
+  prompt and the descriptions name the agent's as `/admin/agents/<id>` and the
+  trigger's as `/admin/automations/triggers/<id>`, and say a trigger link is
+  never an agent's. A team has no page to link, so
   `project_create`, `project_list` and `team_create` name it as
   `"Core" (teamId=<id>)` — the one raw id they still print, because
   `channel_create` takes it — and `project_create` keeps it in its result so
@@ -531,3 +533,31 @@ and creates a new one after the person explicitly chooses **Private** or
 channel; Private means owner-only and DM-only. **Create → Message** and
 **Create → Agent**, including the native phone sheet, deep-link to the matching
 tab of that same flow rather than maintaining another creation path.
+
+## Designer discovery and communication
+
+The conversational Designer reads tools and computers on demand through
+`agent_tool_catalog(query)` and `executor_list`/`executor_inspect`. Its initial
+reference keeps parameter/workflow guidance and live model choices, because
+there is no equivalent deployment-model lookup tool. It includes a compact
+discovery index instead of every tool, computer and a repeated Browserbase
+setup block. The form sidebar and shared-room advisory face retain their
+inline catalogue: they do not have the same authorised lookup tools.
+
+The callable tool catalogue distinguishes what an ordinary agent can receive
+from operations this run can perform with the requesting person's authority.
+Restricted tool labels never override the resolved callable toolset. Integration
+schemas stay deferred even when Designer's blueprint grants them explicitly.
+
+The Designer preserves accepted choices and completes creation and grants in
+one workflow. Full DeepWater setup uses its bundle control; individual protected
+grants follow the existing dependency checks. See the
+[prompt review](../plans/2026-09-27-agent-prompt-review.md) for the remaining
+workflow-guide and sidebar-discovery work.
+
+On-demand computer inspection uses the same ticket-work eligibility projection
+as the inline catalogue. It retains pairing ownership, active capabilities,
+per-turn spending limits and online state. Inventory is deferred only when the
+run actually holds the lookup tools and schema discovery is enabled. Ordinary
+computer grants use the Allow access card; separate standing ticket policies
+retain their own verification. Signed capability reports activate automatically.

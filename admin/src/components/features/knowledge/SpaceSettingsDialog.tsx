@@ -35,6 +35,18 @@ type SpaceSettingsDialogProps = {
   space: KnowledgeSpaceRecord
 }
 
+const VISIBILITY_OPTIONS: {
+  value: KnowledgeSpaceRecord['visibility']
+  label: string
+  description: string
+}[] = [
+  { description: 'Only you and people or agents you add', label: 'Private', value: 'private' },
+  { description: 'Everyone in a channel you pick', label: 'Channel', value: 'channel' },
+  { description: 'Everyone on your team', label: 'Team', value: 'team' },
+  { description: 'Everyone on the project', label: 'Project', value: 'project' },
+  { description: 'Everyone in the organisation', label: 'Organisation', value: 'organization' },
+]
+
 // The API supplies the access-administration entitlement independently of the
 // ordinary content-write verdict. A writer may still edit the descriptive
 // fields without gaining control of restriction or membership.

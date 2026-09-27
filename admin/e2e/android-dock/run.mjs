@@ -132,8 +132,8 @@ const main = async () => {
     const accountMenu = app.page.getByRole('menu', { name: 'Account menu', exact: true })
     await accountMenu.waitFor({ state: 'visible' })
     await app.page.screenshot({ path: `${SHOTS}android-channel-account-menu.png` })
-    await accountMenu.getByRole('link', { name: 'Account settings', exact: true }).click()
-    await app.page.waitForURL('**/settings/account')
+    await accountMenu.getByRole('link', { name: 'Your settings', exact: true }).click()
+    await app.page.waitForURL('**/settings/profile')
     check('the native account control opens settings from a loaded chat', true)
     await gotoPath(app.page, channelPath)
     await app.page.waitForSelector('form')
@@ -172,7 +172,7 @@ const main = async () => {
     // A settings page, where the body is a scroller of its own rather than a
     // conversation: the surface still reaches the floor, and the scrolling body
     // is what ends above the dock.
-    await gotoPath(app.page, '/audit')
+    await gotoPath(app.page, '/admin/security?tab=audit')
     await app.page.waitForSelector('.admin-page-body')
     await app.page.waitForTimeout(400)
     const settings = await measure(app.page)
@@ -191,6 +191,30 @@ const main = async () => {
     if (app.errors.length > 0) console.log(`      page errors: ${app.errors.slice(0, 3).join(' | ')}`)
     await app.close()
     await shell.close()
+
+    // A phone uses the same native account bridge as the tablet. Check the
+    // actual phone viewport too: the menu should sit under the native avatar,
+    // never beside the bottom dock.
+    const phone = await openViewportContext(browser, { name: 'phone', token: seed.token })
+    const phoneApp = await phone.newPage()
+    await installShell(phoneApp.page, CLEARANCE)
+    await gotoChannels(phoneApp.page)
+    await phoneApp.page.waitForFunction(() => typeof window.__nessieToggleAccountMenu === 'function')
+    await phoneApp.page.evaluate(() => window.__nessieToggleAccountMenu())
+    const phoneMenu = phoneApp.page.getByRole('menu', { name: 'Account menu', exact: true })
+    await phoneMenu.waitFor({ state: 'visible' })
+    const phoneMenuBounds = await phoneMenu.evaluate((element) => {
+      const rect = element.getBoundingClientRect()
+      return { right: rect.right, top: rect.top, viewportWidth: window.innerWidth }
+    })
+    await phoneApp.page.screenshot({ path: `${SHOTS}android-phone-account-menu.png` })
+    check(
+      'the Android phone account menu opens at the top-right of the WebView',
+      phoneMenuBounds.top <= 24 && phoneMenuBounds.right >= phoneMenuBounds.viewportWidth - 16,
+      JSON.stringify(phoneMenuBounds),
+    )
+    await phoneApp.close()
+    await phone.close()
 
     // ---- 2. The same screen on the web, untouched ------------------------
     const web = await openViewportContext(browser, { name: 'desktop', token: seed.token })

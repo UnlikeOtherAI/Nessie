@@ -22,11 +22,11 @@ export const TaskSetCreatePage = () => {
   }
   return (
     <section className="flex h-full min-h-0 flex-col">
-      <ScreenHeader title={t('create.title')} />
+      <ScreenHeader title="New batch job" />
       <PageBody>
         <TaskSetForm identity={`new:${pageId ?? 'manual'}:${versionId ?? ''}`} initial={initial}
           onSave={create.mutateAsync} onSaved={(set) => navigate(taskSetPath(set.id), { replace: true })}
-          submitLabel={t('create.submit')} />
+          submitLabel="Create batch job" />
       </PageBody>
     </section>
   )

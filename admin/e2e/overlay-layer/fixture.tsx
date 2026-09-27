@@ -12,7 +12,7 @@ import {
   useOutlet,
   useSearchParams,
 } from 'react-router-dom'
-import type { TaskLabelRecord, TaskRecord } from '@nessie/schemas'
+import { ChannelRecordSchema, type TaskLabelRecord, type TaskRecord } from '@nessie/schemas'
 
 import { TaskDialog } from '../../src/components/features/projects/kanban/TaskDialog'
 import { Dialog } from '../../src/components/shared/Dialog'
@@ -24,6 +24,7 @@ import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { useNavigationLayout } from '../../src/navigation/mobile-shell'
 import { NestedStage } from '../../src/navigation/NestedStage'
 import { BoardSettingsPage } from '../../src/pages/project/BoardSettingsPage'
+import { useConversationDetails } from '../../src/pages/channels/useConversationDetails'
 import { AgentIdentityProvider } from '../../src/providers/AgentIdentityProvider'
 import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
 import '../../src/styles.css'
@@ -46,6 +47,11 @@ import '../../src/styles.css'
  * `window.overlayLayerFixture` exposes the one navigation controller, so the
  * runner can ask the Back resolver what Back would do and press the history
  * control the desktop top bar uses.
+ *
+ * `?start=details` opens a conversation whose Details are the real panel,
+ * composed by the Channels page's own `useConversationDetails`: a sheet over
+ * the conversation on `split`, the pushed screen itself on `single`, closed by
+ * the route's own Back.
  */
 
 const params = new URLSearchParams(location.search)
@@ -63,12 +69,28 @@ const BOARD = '10000000-0000-4000-8000-000000000003'
 const COLUMN = '10000000-0000-4000-8000-000000000004'
 const TASK = '10000000-0000-4000-8000-000000000006'
 const PERSON = '20000000-0000-4000-8000-000000000001'
+const CHANNEL = '30000000-0000-4000-8000-000000000001'
 const T0 = '2026-09-20T09:00:00.000Z'
 const SETTINGS = `/projects/${PROJECT}/boards/${BOARD}/settings?tab=labels`
 
 // The fixture's own document is the stack's first route. Replaced before the
 // router mounts, so the router starts there and browser Back never leaves it.
-window.history.replaceState(null, '', start === 'stage' ? `/projects/${PROJECT}/docs` : `/projects/${PROJECT}/board`)
+window.history.replaceState(
+  null,
+  '',
+  start === 'stage'
+    ? `/projects/${PROJECT}/docs`
+    : start === 'details' ? `/channels/${CHANNEL}` : `/projects/${PROJECT}/board`,
+)
+
+const channel = ChannelRecordSchema.parse({
+  createdAt: T0, defaultThreadId: '30000000-0000-4000-8000-000000000002', id: CHANNEL,
+  label: 'launch-room', organizationId: ORG, projectId: PROJECT, projectName: 'Checkout',
+  scope: 'project', teamId: '30000000-0000-4000-8000-000000000003', teamName: 'Checkout team',
+  topic: 'Launch week', type: 'standard', updatedAt: T0, viewerCanManage: true,
+  viewerCanManageAgents: true, viewerIsMember: true, visibility: 'public',
+})
+const person = { displayName: 'Ondřej Rafaj', email: 'ondrej@example.test', id: PERSON } as never
 
 const labels: TaskLabelRecord[] = [
   {
@@ -262,6 +284,36 @@ const StageScreen = () => {
   )
 }
 
+/**
+ * A conversation, as far as Details needs one: the header's gear stands in as
+ * a button, and Details is composed exactly as the Channels page composes it.
+ */
+const ConversationScreen = () => {
+  const details = useConversationDetails({
+    activeChannel: channel,
+    agents: [],
+    allUsers: [person],
+    boundAgents: [],
+    channelUsers: [person],
+    chatToolAgents: [],
+    currentUserId: PERSON,
+    isPersonalAssistantConversation: false,
+    onOpenTool: () => {},
+    threadId: null,
+  })
+  if (details.screen) return <div data-screen="details">{details.screen}</div>
+  return (
+    <div className="p-6" data-screen="conversation">
+      <h1 className="text-lg font-bold">#launch-room</h1>
+      <button className="admin-btn admin-btn-primary mt-4" onClick={details.openDetails} type="button">
+        Open details
+      </button>
+      {details.sheet}
+      <DialogDoorway dialogName="Details" label="Open board settings" to={SETTINGS} />
+    </div>
+  )
+}
+
 const SeedScreen = ({ pathname }: { pathname: string }) => (
   <div className="p-6" data-screen="seed">Seeded {pathname}</div>
 )
@@ -306,6 +358,7 @@ createRoot(document.getElementById('root')!).render(
                       <Route element={<BoardScreen />} path="/projects/:projectId/board" />
                       <Route element={<StageScreen />} path="/projects/:projectId/docs" />
                       <Route element={<BoardSettingsPage />} path="/projects/:projectId/boards/:boardId/settings" />
+                      <Route element={<ConversationScreen />} path="/channels/:channelId/*" />
                     </Route>
                   </Routes>
                 </div>

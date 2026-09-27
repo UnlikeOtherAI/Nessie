@@ -32,6 +32,7 @@ the [localization standard](localization.md).
   `UserPreferencesSchema` in `@nessie/schemas`, and `SsoThemeSchema` +
   `UOA_SIGN_IN_THEMES` in the API, which hand the hosted sign-in page concrete
   colours.
+  `blckwhte` is the paper-white, near-black and grey built-in palette.
 - **The default theme is `nessie`** (`DEFAULT_THEME`, `theme-resolution.ts`):
   the icon's navy (`#0b172a`) for the top bar and rail, a lighter violet-leaning
   navy (`#232646`) for the sidebars, and a white work surface. The text tokens are global — the sidebar draws `--tx` on `--sb`
@@ -48,7 +49,7 @@ the [localization standard](localization.md).
   owner — it must not add a second background transition, which doubles and
   lengthens the curve while text, icons and separators finish on time.
 - **One theme is data, not CSS: the organisation's own.** An organisation
-  administrator authors a palette on `/settings/organization?tab=appearance`; it
+  administrator authors a palette on `/admin/organisation?tab=appearance`; it
   appears as one more card on the per-user Colours panel, labelled with the
   organisation's name, and is the default for anyone who has not chosen. It is
   **colours only** — type, radii, spacing and motion are `:root`
@@ -72,6 +73,9 @@ the [localization standard](localization.md).
   forcing one takes High Contrast away from the person who needs it. Full
   design, formulas and contrast floors:
   [docs/plans/2026-09-05-organisation-custom-theme.md](../plans/2026-09-05-organisation-custom-theme.md).
+- **Document titles** use the self-hosted Source Serif 4 variable font in
+  both editing and reading views through `--font-family-document-title` in
+  `admin/src/styles.css`. Headings inside the body retain their own styling.
 - **Content system (proposal, 2026-09-01).** Tables, lists, pagination, forms,
   validation, feedback, loading/empty/error states, chips, key-value views and
   confirm flows were audited across every content page; the primitives mostly
@@ -209,7 +213,8 @@ the [localization standard](localization.md).
   Assistant was a portrait in the sidebar and a `⚡` in the thread panel; see
   [identity avatars](../plans/2026-09-02-identity-avatars.md).
 - **One actor name, and it is never an id.** The two governance surfaces —
-  `/approvals` ("which agent is asking") and `/audit` ("which agent did this")
+  `/approvals` ("which agent is asking") and the audit log on
+  `/admin/security` ("which agent did this")
   — name their actor through `components/shared/ActorName.tsx`
   (`useActorNames` + `<ActorName>`), which resolves an agent through
   `providers/AgentIdentityProvider.tsx` for the reason above and a person
@@ -314,9 +319,12 @@ the [localization standard](localization.md).
   (AGENTS.md → "Rule zero"). Copy for a section is an exhaustive
   `Record<ProjectTileSectionId, …>`, so a new section fails to compile rather
   than rendering an unexplained coloured square. Channels and People are the
-  two deliberate non-sections in that grid: they have no route of their own,
-  and the page below no longer lists them, so the grid is where they live or
-  they are nowhere.
+  two deliberate non-sections in that grid: Channels opens the project's most
+  active room and People opens Settings › People, where the roster is
+  managed; the page below no longer lists either, so the grid is where the
+  Overview offers them or it offers them nowhere. Settings' blurb is written
+  from what its sections hold — name and visibility, people, boards, fields,
+  connected tools and computers.
 - **A live thing in a tile is the live thing, scaled — never a picture of
   one.** A project's dashboards are tiles in its Overview grid, continuing the
   coloured navigation cards rather than forming a band of their own: going to a
@@ -351,9 +359,10 @@ the [localization standard](localization.md).
   and a summary card — because a card was the only way a count reached the
   screen. Each tile now states its own ("12 open", "4 people", "2 channels"),
   and only where the number is *true*: a capped read knows the newest document
-  but not how many exist, so Docs says `updated 2h`, and Executors are an
-  organisation-wide pool, so a project-scoped count would be invented. Nothing
-  shows a zero — a tile still loading and a tile with nothing behind it both
+  but not how many exist, so Docs says `updated 2h`, and Settings has nothing
+  to count. A project's computers are shared into it from an
+  organisation-wide pool, so they are a section of Settings rather than a tile
+  with an invented count. Nothing shows a zero — a tile still loading and a tile with nothing behind it both
   say nothing rather than "0 people".
   What is left below is the two things a count cannot say, in two columns:
   **where the work is** (`projectWorkQueue` — the reader's own open tickets,

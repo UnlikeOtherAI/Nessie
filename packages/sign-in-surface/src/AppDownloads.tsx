@@ -121,13 +121,6 @@ export const AppDownloads = ({ copy = DEFAULT_COPY }: { copy?: AppDownloadsCopy 
             label={copy.executorLabel}
           />
         </a>
-        <a className="signin-app" href={downloadUrl(EXECUTOR_DOWNLOADS.macIntel)}>
-          <FontAwesomeIcon aria-hidden="true" className="signin-app-icon" icon={faApple} />
-          <Description
-            detail={copy.intel}
-            label={copy.executorLabel}
-          />
-        </a>
       </div>
       <a className="signin-app-releases" href={RELEASES_PAGE} rel="noreferrer" target="_blank">
         {copy.releases}

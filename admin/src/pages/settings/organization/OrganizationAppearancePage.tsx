@@ -42,8 +42,12 @@ const STARTING_THEME: OrganizationTheme = {
   sidebar: null,
 }
 
-export const OrganizationAppearancePage = ({ tabs }: SettingsTabHostProps) => {
-  const { t } = useTranslation('settings')
+const APPEARANCES = [
+  { label: 'Light', value: 'light' as const },
+  { label: 'Dark', value: 'dark' as const },
+]
+
+export const OrganizationAppearancePage = ({ host }: { host?: SettingsTabHostProps }) => {
   const { data: organization, isLoading } = useCurrentOrganization()
   const updateTheme = useUpdateOrganizationTheme()
   const { setPreview } = useTheme()
@@ -139,8 +143,7 @@ export const OrganizationAppearancePage = ({ tabs }: SettingsTabHostProps) => {
   ]
 
   return (
-    <SettingsPanel actions={actions} eyebrow={t('organization.organisation')} title={t('organization.appearance')}>
-      {tabs}
+    <SettingsPanel actions={actions} eyebrow="Organisation" host={host} title="Appearance">
       <div className="grid gap-4 lg:grid-cols-2">
         <Card as="section">
           <SectionLabel>{t('appearance.theme.title')}</SectionLabel>

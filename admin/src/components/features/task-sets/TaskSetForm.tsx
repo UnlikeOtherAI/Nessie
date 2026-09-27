@@ -91,11 +91,11 @@ export const TaskSetForm = ({ initial, identity, onSave, onSaved, submitLabel, s
           </FormField>
         </div>
       </Section>
-      <Section title={t('form.processor')}>
+      <Section title="Runs on">
         <div className="grid gap-4">
-          <QueryState errorLabel={t('form.processorsError')} loadingLabel={t('form.processorsLoading')} query={processors}>
-            {() => <FormField error={errorFor('processor')} help={t('form.processorHelp')}
-              label={t('form.processorModel')} required>
+          <QueryState errorLabel="Models could not be loaded." loadingLabel="Loading models…" query={processors}>
+            {() => <FormField error={errorFor('processor')} help="One item runs at a time. Other batch jobs share the model's available capacity."
+              label="Model" required>
               <Select onChange={(event) => {
                 const option = processors.data?.find((item) => item.id === event.target.value)
                 if (!option) return
@@ -105,7 +105,7 @@ export const TaskSetForm = ({ initial, identity, onSave, onSaved, submitLabel, s
                   localInferenceBindingId: option.localInferenceBindingId,
                 } })
               }} value={selected?.id ?? ''}>
-                <option value="">{t('form.chooseProcessor')}</option>
+                <option value="">Choose a model</option>
                 {(processors.data ?? []).map((option) => <option
                   disabled={Boolean(option.setupUrl) && !option.localInferenceBindingId}
                   key={option.id} value={option.id}>
@@ -116,15 +116,15 @@ export const TaskSetForm = ({ initial, identity, onSave, onSaved, submitLabel, s
           </QueryState>
           {selected?.reason ? <p className="text-sm text-[color:var(--tx2)]">{selected.reason}</p> : null}
           {(processors.data ?? []).some((option) => option.source === 'local' && option.setupUrl) ?
-            <Link className="text-sm text-[color:var(--accent)] underline" to="/agents/executors">{t('form.localSetup')}</Link> : null}
-          <FormField label={t('form.researchTools')}>
+            <Link className="text-sm text-[color:var(--accent)] underline" to="/admin/computers">Set up a local model</Link> : null}
+          <FormField label="Research tools">
             <Select onChange={(event) => patch({ search: event.target.value as 'none' | 'processor' })} value={draft.search ?? 'none'}>
-              <option value="none">{t('form.noResearch')}</option>
-              <option value="processor">{t('form.configuredSearch')}</option>
+              <option value="none">No web research</option>
+              <option value="processor">The model's configured search</option>
             </Select>
           </FormField>
-          <FormField error={errorFor('maxParallelRequests')} label={t('form.parallel')}
-            help={t('form.parallelHelp')}>
+          <FormField error={errorFor('maxParallelRequests')} label="Parallel requests across batch jobs"
+            help="Each set still runs one item at a time. The lowest active set limit applies to this model; local device capacity may be lower.">
             <Input max={32} min={1} onChange={(event) => patch({ maxParallelRequests: Number(event.target.value) })}
               type="number" value={draft.maxParallelRequests ?? 1} />
           </FormField>
@@ -149,15 +149,15 @@ export const TaskSetForm = ({ initial, identity, onSave, onSaved, submitLabel, s
           onChange={(output) => patch({ output })} value={draft.output} />
         <FormError>{errorFor('output')}</FormError>
       </Section>
-      <Section title={t('form.receiverOptional')}>
+      <Section title="Hand results to (optional)">
         <div className="grid gap-4">
-          <QueryState errorLabel={t('form.agentsError')} loadingLabel={t('form.agentsLoading')} query={agents}>
-            {() => <FormField help={t('form.receiverHelp')} label={t('form.receiverAgent')}>
+          <QueryState errorLabel="Agents could not be loaded." loadingLabel="Loading agents…" query={agents}>
+            {() => <FormField help="Choose an agent to continue the work after processing. Leave empty to save the results only." label="Agent">
               <Select onChange={(event) => patch({ receiver: event.target.value ? {
                 agentId: event.target.value, channelId: draft.receiver?.channelId ?? '',
                 instructions: draft.receiver?.instructions ?? '',
               } : null })} value={draft.receiver?.agentId ?? ''}>
-                <option value="">{t('form.noReceiver')}</option>
+                <option value="">None</option>
                 {(agents.data ?? []).map((agent) => <option key={agent.id} value={agent.id}>
                   {agent.name} · {agent.id.slice(0, 8)}
                 </option>)}
@@ -165,8 +165,8 @@ export const TaskSetForm = ({ initial, identity, onSave, onSaved, submitLabel, s
             </FormField>}
           </QueryState>
           {draft.receiver ? <>
-            <QueryState errorLabel={t('form.conversationsError')} loadingLabel={t('form.conversationsLoading')} query={channels}>
-              {() => <FormField label={t('form.receiverConversation')} required>
+            <QueryState errorLabel="Conversations could not be loaded." loadingLabel="Loading conversations…" query={channels}>
+              {() => <FormField label="Conversation" required>
                 <Select onChange={(event) => {
                   patch({ receiver: { ...draft.receiver!, channelId: event.target.value } })
                 }}
@@ -177,7 +177,7 @@ export const TaskSetForm = ({ initial, identity, onSave, onSaved, submitLabel, s
                 </Select>
               </FormField>}
             </QueryState>
-            <FormField label={t('form.receiverInstructions')} required>
+            <FormField label="Instructions" required>
               <Textarea onChange={(event) => {
                 patch({ receiver: { ...draft.receiver!, instructions: event.target.value } })
               }}

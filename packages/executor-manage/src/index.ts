@@ -153,6 +153,7 @@ export {
   type PrivateAssignmentRemoval,
 } from './executor-access-mutations.js'
 export {
+  buildExecutorCatalogueFact,
   listExecutorCatalogueFacts,
   type GlobalAgentExecutorFacts,
 } from './executor-catalogue-facts.js'

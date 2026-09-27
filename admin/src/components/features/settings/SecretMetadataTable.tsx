@@ -41,6 +41,27 @@ const statusTone: Record<SecretRecord['status'], PillTone> = {
   revoked: 'danger',
 }
 
+const statusLabel: Record<SecretRecord['status'], string> = {
+  active: 'Active',
+  expired: 'Expired',
+  revoked: 'Revoked',
+}
+
+const emptyCopy: Record<SecretPageScope, Record<SecretsTab, string>> = {
+  organization: {
+    active: 'No organisation keys yet. Use “Add a key” to add one everybody inherits.',
+    revoked: 'No organisation key has been revoked.',
+  },
+  personal: {
+    active: 'No keys reach you yet. Use “Add a key” to save one of your own.',
+    revoked: 'Nothing here has been revoked.',
+  },
+  team: {
+    active: 'No keys reach this team yet. Use “Add a key” to add one.',
+    revoked: 'No key in this team has been revoked.',
+  },
+}
+
 /**
  * The rows one page shows. Each level sees itself and everything above it,
  * because that is the whole point of the cascade: the organisation page is the
@@ -110,7 +131,7 @@ const CopySecretMetadataButton = ({ label, value }: CopySecretMetadataButtonProp
   const buttonLabel = t(feedback === 'copied' ? 'secrets.copyCopied' : feedback === 'error' ? 'secrets.copyFailed' : 'secrets.copyLabel', { label })
   // The visible label is just "Copy": the column header beside it already says
   // *what* is being copied, and spelling it out twice per row pushed the
-  // Precedence and Actions columns off the side of a 1440px viewport. The full
+  // Where-it-comes-from and Actions columns off the side of a 1440px viewport. The full
   // sentence stays in the accessible name and the tooltip.
   const visibleLabel = feedback === 'copied'
     ? t('secrets.copied')
@@ -203,14 +224,14 @@ export const SecretMetadataTable = ({
   const active = tab === 'active'
   const columns: (DataTableColumn<SecretRow> | null)[] = [
     {
-      header: t('secrets.secretKey'),
+      header: 'Key',
       key: 'name',
-      render: (secret) => <MetadataCell label={t('secrets.secretKey')} value={secret.name} />,
+      render: (secret) => <MetadataCell label="Key" value={secret.name} />,
     },
     {
       header: t('secrets.reference'),
       key: 'reference',
-      render: (secret) => <MetadataCell label={t('secrets.secretReference')} value={secret.reference} />,
+      render: (secret) => <MetadataCell label="Reference" value={secret.reference} />,
     },
     // The organisation page is a single level, so every row would read
     // "Organisation" — the page title already says it.
@@ -221,7 +242,7 @@ export const SecretMetadataTable = ({
       secondary: true,
     },
     active ? {
-      header: t('secrets.precedence'),
+      header: 'Where it comes from',
       key: 'precedence',
       render: (secret) => <PrecedenceCell secret={secret} />,
       secondary: true,
@@ -260,7 +281,7 @@ export const SecretMetadataTable = ({
         columns={columns.filter((column): column is DataTableColumn<SecretRow> => column !== null)}
         empty={<EmptyState>{t(`secrets.empty.${pageScope}.${tab}`)}</EmptyState>}
         expandable={false}
-        label={t('secrets.table')}
+        label="Keys table"
         loading={isLoading}
         minWidth="46rem"
         rowClassName={(secret) => (secret.lockedBy ? 'opacity-60' : undefined)}
@@ -279,7 +300,7 @@ export const SecretMetadataTable = ({
           setPendingRevoke(null)
         }}
         open={pendingRevoke !== null}
-        title={t('secrets.revokeTitle')}
+        title="Revoke this key?"
       />
     </>
   )

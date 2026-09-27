@@ -20,7 +20,7 @@ const TableFrame = ({ children, label }: { children: React.ReactNode; label: str
   <ExpandableTable
     className="overflow-hidden rounded-xl border border-[color:var(--sep)]"
     expandable={false}
-    label={label}
+    label="Status table"
   >
     <table className="admin-table w-full border-collapse">{children}</table>
   </ExpandableTable>

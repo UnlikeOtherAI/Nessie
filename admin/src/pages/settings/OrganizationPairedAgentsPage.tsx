@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { PairedAgentsTable } from '../../components/features/paired-agents/PairedAgentsTable'
 import { FormError } from '../../components/shared/FormActions'
 import { PaginationFooter } from '../../components/shared/PaginationFooter'
-import { SettingsPanel } from '../../components/shared/SettingsPanel'
+import { SettingsPanel, type SettingsTabHostProps } from '../../components/shared/SettingsPanel'
 import { createListPageStore } from '../../components/shared/list-page-state'
 import type { PageHeaderAction } from '../../components/shared/ResponsivePageHeader'
 import { OrganizationAdministrationGate } from './OrganizationAdministrationGate'
@@ -37,8 +37,7 @@ const orgPairedAgentsListStore = createListPageStore()
  * and it can revoke. It deliberately does not show token prefixes: an owner
  * needs to end somebody's credential, not to tell two of them apart.
  */
-const OrganizationPairedAgentsBody = () => {
-  const { t } = useTranslation('settingsConnections')
+const OrganizationPairedAgentsBody = ({ host }: { host?: SettingsTabHostProps }) => {
   const navigate = useNavigate()
   // A revoke or a switch that silently failed would leave an owner believing
   // they had ended access they had not, which is the one outcome this surface
@@ -95,7 +94,8 @@ const OrganizationPairedAgentsBody = () => {
   return (
     <SettingsPanel
       actions={actions}
-      eyebrow={t('pairedAgents.organisation')}
+      eyebrow="Organisation"
+      host={host}
       footer={
         <PaginationFooter
           canNext={page < totalPages - 1}
@@ -113,23 +113,25 @@ const OrganizationPairedAgentsBody = () => {
       }
       subtitle={
         <p className="max-w-3xl text-sm text-[color:var(--tx3)]">
-          {t('pairedAgents.description')}{' '}
+          Pairing lets a member connect an outside program — Claude Code, Codex, and others —
+          to their own account, which the program then works as for ninety days.{' '}
           {allowed
-            ? t('pairedAgents.allowed')
-            : t('pairedAgents.blocked')}
+            ? 'People may sign in programs today.'
+            : 'Nobody can complete a new pairing. Credentials already issued keep working until '
+              + 'they are revoked or expire — revoke them below if that is not what you want.'}
         </p>
       }
-      title={t('pairedAgents.title')}
+      title="Programs signed in as people"
     >
       <div className="grid gap-3">
         <FormError>{actionError}</FormError>
 
         <PairedAgentsTable
           credentials={pageRows}
-          emptyMessage={t('pairedAgents.empty')}
+          emptyMessage="Nothing paired. No member of this organisation has paired an outside program."
           isLoading={credentials.isPending}
           onOpen={(credentialId) =>
-            void navigate(`/settings/organization/paired-agents/${credentialId}`)}
+            void navigate(`/admin/security/programs/${credentialId}`)}
           onRevoke={(credentialId) => {
             setActionError(null)
             revoke.mutate(credentialId, {
@@ -144,8 +146,8 @@ const OrganizationPairedAgentsBody = () => {
   )
 }
 
-export const OrganizationPairedAgentsPage = () => (
-  <OrganizationAdministrationGate>
-    <OrganizationPairedAgentsBody />
+export const OrganizationPairedAgentsPage = ({ host }: { host?: SettingsTabHostProps }) => (
+  <OrganizationAdministrationGate host={host}>
+    <OrganizationPairedAgentsBody host={host} />
   </OrganizationAdministrationGate>
 )

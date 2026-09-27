@@ -1,5 +1,6 @@
 import {
   EXECUTOR_REVIEW_CARD_ACTION_KEY,
+  buildExecutorCatalogueFact,
   formatExecutorLocalMcp,
   getExecutorAccessView,
   getExecutorForUser,
@@ -8,6 +9,7 @@ import {
   prepareExecutorWorkspacePromotion,
   type ExecutorAccessChange,
 } from '@nessie/executor-manage'
+import { formatExecutorTicketWork } from '@nessie/team-admin'
 import { writeAuditEntry } from '@nessie/db'
 import {
   ImplementedExecutorOperationKeySchema,
@@ -260,19 +262,11 @@ export const runExecutorListTool = async (
     inputSummary: '',
     outputPreview:
       formatSection(`Executors (${executors.length})`, executors.map(formatExecutor))
-      || 'No executors are available to you. Open /agents/executors to pair one.',
+      || 'No executors are available to you. Open /admin/computers to pair one.',
     toolName: 'executor_list',
   }
 }
 
-/**
- * The local MCP summary, from the one definition in `@nessie/executor-manage`.
- *
- * Re-exported under its established name because it is not only this tool's
- * answer any more: the Agent Designer's generated design catalogue renders the
- * same three states, and two copies is how one of them quietly loses the
- * difference between "has never reported" and "reports nothing".
- */
 export const formatLocalMcp = formatExecutorLocalMcp
 
 export const runExecutorInspectTool = async (
@@ -306,6 +300,7 @@ export const runExecutorInspectTool = async (
     inputSummary: `executorId=${executorId}`,
     outputPreview:
       `${formatExecutor(found.executor)}\n  access=your entitlement only\n  manage=${access?.canManage === true}`
+      + `\n${formatExecutorTicketWork(buildExecutorCatalogueFact(found.executor, access))}`
       + (descriptorRevisions ? `\n${descriptorRevisions}` : '')
       + (access?.canManage === true
         ? `\n${formatLocalMcp(access.localMcp, access.localMcpObservedAt)}`
@@ -321,7 +316,7 @@ export const runExecutorPairTool = async (
   return {
     inputSummary: '',
     outputPreview:
-      'Open /agents/executors to pair an executor. You will choose its immutable private, project, or organization scope; '
+      'Open /admin/computers to pair an executor. You will choose its immutable private, project, or organization scope; '
       + 'private pairing also requires exact human and agent assignments. The companion then completes the signed pairing.',
     toolName: 'executor_pair',
   }

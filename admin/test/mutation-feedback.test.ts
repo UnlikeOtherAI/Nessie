@@ -60,7 +60,6 @@ const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
   'components/features/agents/AgentOwnershipState.tsx': REASON,
   'components/features/agents/AgentTriggerPanel.tsx': REASON,
   'components/features/channels/AppSetupCard.tsx': REASON,
-  'components/features/channels/ConversationInfoFlow.tsx': REASON,
   'components/features/channels/panels/ChannelPersonalAssistantPresences.tsx': REASON,
   'components/features/dashboards/DashboardCanvas.tsx': REASON,
   'components/features/knowledge/AttachmentsDrawer.tsx': REASON,
@@ -76,8 +75,6 @@ const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
   'components/features/workflows/WorkflowRunDetail.tsx': REASON,
   'components/features/projects/kanban/ArchiveDoneMenu.tsx': REASON,
   'components/features/projects/kanban/TaskDocuments.tsx': REASON,
-  'components/shared/ChannelMembersPopup.tsx': REASON,
-  'components/shared/ProjectMembersDialog.tsx': REASON,
   'facades/channels/dm-navigation.ts': REASON,
   'layouts/admin-shell/user-menu/StatusSection.tsx': REASON,
   'pages/AppDetailPage.tsx': REASON,
@@ -86,6 +83,8 @@ const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
   'pages/channels/ChannelConversationSurface.tsx':
     'The share promise is awaited by RestrictedMessageCard.run, which catches and renders the error beside its controls.',
   'pages/channels/ThreadInboxCard.tsx': REASON,
+  'pages/channels/ChannelConversationSurface.tsx':
+    'The restricted-message mutation passes its rejected promise to RestrictedMessageCard, which catches it and renders an inline error.',
   'pages/channels/useChannelTitleFavorite.ts': REASON,
   'pages/project/ProjectBacklogTab.tsx': REASON,
   'pages/project/ProjectBoardTab.tsx': REASON,

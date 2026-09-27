@@ -34,7 +34,7 @@ export const AgentModelField = ({
         emptyLabel={t('designer.noModelMatches')}
         highlighted={streaming}
         id="agent-model"
-        onLinkSubscription={() => { window.open('/settings/connections?tab=inference', '_blank', 'noopener,noreferrer') }}
+        onLinkSubscription={() => { window.open('/settings/accounts?tab=ai', '_blank', 'noopener,noreferrer') }}
         onSelect={onSelect}
         options={options}
         placeholder={loading ? t('designer.loadingModels') : t('designer.searchModels')}
@@ -56,9 +56,9 @@ export const AgentModelField = ({
         />
       ) : null}
       <p className="text-xs leading-5 text-[color:var(--tx3)]">
-        {t('designer.localOllamaPrefix')}{' '}
-        <Link className="underline" to="/settings/connections?tab=inference">{t('designer.connectedAccounts')}</Link>.
-        {' '}{t('designer.localNoFallback')}
+        To run this agent locally, connect Ollama on your own computer in{' '}
+        <Link className="underline" to="/settings/accounts?tab=ai">Connected accounts</Link>.
+        Local models never fall back to a cloud provider.
       </p>
       {error ? <p className="text-xs text-[color:var(--danger-text)]" role="alert">{error}</p> : null}
     </div>

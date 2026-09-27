@@ -2,21 +2,22 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
+import { ChannelRecordSchema } from '@nessie/schemas'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import type { AgentRecord, UserRecord } from '../src/lib/api-client'
+import type { AgentRecord } from '../src/lib/api-client'
 import * as React from 'react'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 
-import { ChannelMembersPopup } from '../src/components/shared/ChannelMembersPopup'
+import { DetailsAgents } from '../src/components/features/channels/details/DetailsAgents'
 import { AuthSessionProvider } from '../src/providers/AuthSessionProvider'
 
 ;(globalThis as typeof globalThis & { React: typeof React }).React = React
 
 // `AuthSessionProvider` reads a stored token on its first render; the avatar
-// components below need its context, so the popup cannot be rendered without
-// one. A bare in-memory shim is enough — nothing here reads a real session.
+// components below need its context, so the section cannot be rendered
+// without one. A bare in-memory shim is enough — nothing here reads a session.
 //
 // Installed only when nothing else has: the admin suite runs with
 // `--experimental-test-isolation=none`, so every test file shares one global,
@@ -36,9 +37,7 @@ if (!('localStorage' in globalThis)) {
 }
 
 const VIEWER = '11111111-1111-4111-8111-111111111111'
-
-const user = (id: string, name: string): UserRecord =>
-  ({ displayName: name, email: `${name}@example.com`, id } as unknown as UserRecord)
+const REASON = 'Only an organisation owner or admin can add or remove agents here'
 
 const agent = (id: string, name: string): AgentRecord =>
   ({
@@ -61,60 +60,77 @@ const stubClient = {
 const BOUND = agent('22222222-2222-4222-8222-222222222222', 'Bound agent')
 const AVAILABLE = agent('33333333-3333-4333-8333-333333333333', 'Available agent')
 
-const render = (overrides: {
-  viewerCanManage?: boolean
-  viewerCanManageAgents?: boolean
-  channelUsers?: UserRecord[]
-} = {}): string =>
+const room = (flags: { viewerCanManageAgents: boolean; viewerIsMember: boolean }) =>
+  ChannelRecordSchema.parse({
+    createdAt: '2026-09-21T10:00:00.000Z',
+    defaultThreadId: '66666666-6666-4666-8666-666666666666',
+    id: '55555555-5555-4555-8555-555555555555',
+    label: 'sales',
+    organizationId: '77777777-7777-4777-8777-777777777777',
+    projectId: '88888888-8888-4888-8888-888888888888',
+    projectName: 'Sales',
+    teamId: '99999999-9999-4999-8999-999999999999',
+    teamName: 'Revenue',
+    type: 'standard',
+    updatedAt: '2026-09-21T10:00:00.000Z',
+    viewerCanManage: flags.viewerIsMember,
+    viewerCanManageAgents: flags.viewerCanManageAgents,
+    viewerIsMember: flags.viewerIsMember,
+    visibility: 'public',
+  })
+
+const render = (flags: { viewerCanManageAgents?: boolean; viewerIsMember?: boolean } = {}): string =>
   renderToStaticMarkup(
     createElement(
       QueryClientProvider,
       { client: new QueryClient({ defaultOptions: { queries: { retry: false } } }) },
       createElement(
-      AuthSessionProvider,
-      null,
-      createElement(
-      ApiClientProvider,
-      { client: stubClient },
-      createElement(
-      MemoryRouter,
-      { initialEntries: ['/'] },
-      createElement(ChannelMembersPopup, {
-        allAgents: [BOUND, AVAILABLE],
-        allUsers: [user(VIEWER, 'Viewer'), user('44444444-4444-4444-8444-444444444444', 'Colleague')],
-        boundAgents: [BOUND],
-        channelId: '55555555-5555-4555-8555-555555555555',
-        channelLabel: 'sales',
-        channelUsers: overrides.channelUsers ?? [user(VIEWER, 'Viewer')],
-        currentUserId: VIEWER,
-        personalAssistantPresences: [],
-        viewerCanManage: overrides.viewerCanManage ?? true,
-        viewerCanManageAgents: overrides.viewerCanManageAgents ?? false,
-        onClose: () => {},
-        onSelectAgent: () => {},
-      }),
-      ),
-      ),
+        AuthSessionProvider,
+        null,
+        createElement(
+          ApiClientProvider,
+          { client: stubClient },
+          createElement(
+            MemoryRouter,
+            { initialEntries: ['/'] },
+            createElement(DetailsAgents, {
+              agents: [BOUND, AVAILABLE],
+              boundAgents: [BOUND],
+              channel: room({
+                viewerCanManageAgents: flags.viewerCanManageAgents ?? false,
+                viewerIsMember: flags.viewerIsMember ?? true,
+              }),
+              currentUserId: VIEWER,
+              personalAssistantPresences: [],
+            }),
+          ),
+        ),
       ),
     ),
   )
 
-test('an owner gets the agent Add and Remove controls', () => {
+/** The attributes of the one button a test id names. */
+const buttonAttributes = (html: string, testId: string): string =>
+  new RegExp(`<button[^>]*data-testid="${testId}"[^>]*>`).exec(html)?.[0] ?? ''
+
+test('an owner or admin gets working agent Add and Remove controls', () => {
   const html = render({ viewerCanManageAgents: true })
-  assert.match(html, /data-testid="channel-agent-add"/)
-  assert.match(html, /data-testid="channel-agent-remove"/)
+  assert.doesNotMatch(buttonAttributes(html, 'channel-agent-add'), /disabled=""/)
+  assert.doesNotMatch(buttonAttributes(html, 'channel-agent-remove'), /disabled=""/)
+  assert.doesNotMatch(html, new RegExp(REASON))
 })
 
-test('a member who may manage the channel still gets no agent Add or Remove', () => {
-  // The exact shape of the reported defect: `viewerCanManage` is true (any
-  // member of the channel), the binding routes still refuse, so neither agent
-  // control may be drawn.
-  const html = render({ viewerCanManage: true, viewerCanManageAgents: false })
-  assert.doesNotMatch(html, /data-testid="channel-agent-add"/)
-  assert.doesNotMatch(html, /data-testid="channel-agent-remove"/)
-  // The people rows beside them are untouched: adding a person really is any
-  // member of the channel, and that authority has not changed.
-  assert.match(html, /Colleague/)
+test('a member without that standing sees the agent controls disabled, and who can use them', () => {
+  // The exact shape of the reported defect: a member of the channel, whom the
+  // binding routes still refuse. The controls stay on screen, disabled, rather
+  // than pressed into a 403 or silently gone (plan R9).
+  const html = render({ viewerCanManageAgents: false, viewerIsMember: true })
+  const add = buttonAttributes(html, 'channel-agent-add')
+  const remove = buttonAttributes(html, 'channel-agent-remove')
+  assert.match(add, /disabled=""/)
+  assert.match(remove, /disabled=""/)
+  assert.match(add, new RegExp(`title="${REASON}"`))
+  assert.match(html, /Only an organisation owner or admin can add or remove agents here\./)
 
   // The rows themselves stay: seeing which agents are in a channel, and
   // copying one, are wider permissions than placing one.
@@ -123,12 +139,14 @@ test('a member who may manage the channel still gets no agent Add or Remove', ()
   assert.match(html, /title="Create a copy you own"/)
 })
 
+test('an admin outside the room keeps the agent controls: management is not participation', () => {
+  const html = render({ viewerCanManageAgents: true, viewerIsMember: false })
+  assert.doesNotMatch(buttonAttributes(html, 'channel-agent-add'), /disabled=""/)
+})
+
 test('the personal assistant offer is withheld from somebody who has not joined', () => {
-  // Its route resolves the channel through `getChannelIfMember`, and the
-  // header offers Members on an unjoined public channel.
-  assert.match(render({ channelUsers: [user(VIEWER, 'Viewer')] }), /data-testid="channel-pa-offer"/)
-  assert.doesNotMatch(
-    render({ channelUsers: [user('44444444-4444-4444-8444-444444444444', 'Colleague')] }),
-    /data-testid="channel-pa-offer"/,
-  )
+  // Its route resolves the channel through `getChannelIfMember`, and Details
+  // opens on a public channel the reader has not joined.
+  assert.match(render({ viewerIsMember: true }), /Add my assistant/)
+  assert.doesNotMatch(render({ viewerIsMember: false }), /Add my assistant/)
 })

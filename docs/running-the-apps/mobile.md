@@ -134,8 +134,8 @@ transparent iPad tab controls, and its controls use the theme's `--tx` colour;
 in particular, the default Sandstone header is the same warm light beige as
 that iPad background. On a portrait phone, the team/workspace switcher is at
 the leading edge and the signed-in account is pinned at the trailing edge;
-navigation controls stay out of that constrained header. An eligible Max-class
-iPhone in landscape shows a shorter 46-point header on **every** page, including
+navigation controls stay out of that constrained header. An unfolded iPhone
+with a tablet-sized inner display in landscape shows a shorter 46-point header on **every** page, including
 detail pages alongside the fixed menu: workspace, Back, Forward, Recent Channels,
 then account. Search is still deliberately not duplicated there: it remains the
 dedicated bottom-tab destination. The workspace control opens the existing
@@ -336,13 +336,17 @@ and leaves page data, URLs, and conversation state in the admin React app.
   and only then starts the paired transforms. Navigation does not wait for
   network data: the destination's own loading state is prepainted instead of
   flashing into existence during its first moving frame.
-- **Max-class iPhones** (a screen long edge of at least 900dp, such as iPhone
-  16 Pro Max) permit landscape. While rotated, the native shell reports a
-  dedicated large-phone landscape form factor: it retains the phone's bottom
-  tab bar and Search destination, but the web workspace uses the adjacent
-  iPad-style secondary menu and page columns. That secondary menu is a fixed
-  260px column with no resize affordance. Smaller iPhones are locked to upright
-  portrait, so they never enter a cramped two-column layout.
+- **Phone orientation** follows the physical display, not the length of a
+  handset or its current window. iPhones and Android phones whose screen's
+  shorter edge is under 600 logical points are locked upright in portrait;
+  this includes Max-class phones and foldable cover displays. Tablet-sized
+  displays and unfolded inner displays with a shorter edge of at least 600
+  logical points may rotate. Folding back to the cover display restores the
+  portrait lock. iPad keeps its system orientation policy. An eligible iPhone
+  inner display in landscape reports the large-phone landscape form factor:
+  it retains the phone's bottom tab bar and Search destination, while the web
+  workspace uses the adjacent iPad-style secondary menu and page columns.
+  That secondary menu is a fixed 260px column with no resize affordance.
 - A phone edge-swipe is owned by that same admin stack. The prior React screen
   remains mounted underneath the current one, so it is visible continuously
   under the finger with its scroll and component state intact. Native WebView
@@ -363,18 +367,18 @@ and leaves page data, URLs, and conversation state in the admin React app.
   and Admin column-browser details) reuse that one leading slot and unwind one
   local level before the route. Retained off-screen columns are inert and hidden
   from accessibility, so only the on-screen Back doorway is interactive.
-- Conversation information is addressable at
-  `/channels/:channelId/info`, with nested `/members` and `/members/add`
-  destinations. This gives a cold deep link the same deterministic Back path
-  as an in-app navigation sequence.
+- A conversation's Details are addressable at
+  `/channels/:channelId/info` (a section in `?section=`), with People at
+  `/members` and Add people at `/members/add`. This gives a cold deep link the
+  same deterministic Back path as an in-app navigation sequence.
 - **iOS** uses the translucent circular conversation Back affordance alongside
   the system Liquid Glass tab bar. **Android** uses the same routes and
   hierarchy, but keeps its normal Material-style Back affordance rather than
   imitating iOS glass.
-- **iPad, Max-class iPhones in landscape, Android tablets with a multi-column
-  viewport, and desktop** retain
+- **iPad, unfolded iPhones in landscape, Android tablets or unfolded inner
+  displays with a multi-column viewport, and desktop** retain
   their side navigation beside the selected detail and never mount the phone
-  transition viewport; conversation information is an inspector, not a
+  transition viewport; a conversation's Details is a sheet beside it, not a
   phone-style replacement.
 
 ## iPhone Dev Build And Direct APNs Push
@@ -450,7 +454,7 @@ Android uses the same in-house sender, but Firebase issues the raw FCM token.
 Before an Android production build can register or receive pushes for
 `com.unlikeotherai.nessie`, add the Firebase project's `google-services.json` to the
 mobile build configuration and upload the corresponding Firebase
-**service-account JSON** through **Settings → Push credentials**. The first is
+**service-account JSON** through **Admin › Advanced › Mobile push setup**. The first is
 safe client build configuration; the second is the server credential used by
 Nessie to call FCM directly and must remain in the encrypted server-side secret
 store. Both files must belong to the same Firebase project and Android app ID.
@@ -485,7 +489,7 @@ The iOS `preview` profile extends `device`; Android distribution uses Gradle.
    requests — including those from a former account — cannot reclaim it. Logout
    retains a non-deliverable tombstone with a newer generation for the same
    reason. A simulator cannot prove APNs delivery.
-2. Sign in as a platform super-admin, open **Settings → Push credentials**, and
+2. Sign in as a platform super-admin, open **Admin › Advanced › Mobile push setup**, and
    upload the `.p8` key with its Key ID, Team ID, topic
    `com.km.nessie`, and either environment. The secret is encrypted
    in Nessie's server-side secret store and is never returned to a client.
@@ -519,7 +523,7 @@ the production APNs host; a sandbox development token must not be sent there.
 
 ### Per-user delivery controls and open-page suppression
 
-Each person controls their own delivery at **Settings → Notifications**. All
+Each person controls their own delivery at **Your settings › Notifications**. All
 important categories start enabled: channel messages, direct mentions, and
 operational budget warnings/blocks for organisation owners. The account-level switch and quiet hours
 remain a higher-priority stop for every category; a muted channel continues to
@@ -534,8 +538,8 @@ the window to have focus. Under the same per-user lock used for session
 revocation, the API also verifies the heartbeat's exact refresh session is
 still live. Before delivering, the in-house worker checks whether any of that
 user's active sessions is already displaying the exact channel feed, reply
-conversation, or
-operational-usage page the notification would open. If so, it does not send an
+conversation, operational-usage page, or Automations' Schedules and triggers
+list the notification would open. If so, it does not send an
 APNs/FCM/browser push—the realtime stream is already updating that destination.
 A foreground **desktop or browser** client elsewhere in Nessie is not
 suppressed: it receives its in-app banner and registered devices receive the

@@ -17,14 +17,10 @@ import type { ToastInput } from '../../../providers/ToastProvider'
 export const joinNames = (names: readonly string[], locale: string): string =>
   new Intl.ListFormat(locale, { style: 'long', type: 'conjunction' }).format(names)
 
-// At team scope the roster is always the viewer's current team, whose name is
-// known only when the session lists it.
-const teamsPhrase = (
-  teamNames: readonly string[],
-  locale: string,
-  t: (key: string, options?: Record<string, unknown>) => string,
-): string =>
-  teamNames.length > 0 ? joinNames(teamNames, locale) : t('members.feedback.yourTeam')
+// At team scope the roster names its team; a caller with no name to give
+// falls back to "your team" rather than a guess.
+const teamsPhrase = (teamNames: readonly string[]): string =>
+  teamNames.length > 0 ? joinNames(teamNames) : 'your team'
 
 type Translate = (key: string, options?: Record<string, unknown>) => string
 

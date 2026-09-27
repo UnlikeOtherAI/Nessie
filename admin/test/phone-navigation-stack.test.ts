@@ -33,7 +33,7 @@ test('a cold deep link seeds exactly one entry at its semantic depth', () => {
   assert.equal(stack.entries.length, 1)
   assert.equal(stack.currentIndex, 0)
   assert.equal(currentPhoneNavigationEntry(stack).key, 'channels:channel')
-  assert.equal(currentPhoneNavigationEntry(stack).depth, 4)
+  assert.equal(currentPhoneNavigationEntry(stack).depth, 3)
 })
 
 test('a forward push preserves the exact live lower entry', () => {
@@ -57,8 +57,8 @@ test('deeper pushes keep each lower route even when the screen key repeats', () 
   const stack = stackAt(
     '/channels',
     '/channels/channel_a',
-    '/channels/channel_a/info',
     '/channels/channel_a/info/members',
+    '/channels/channel_a/info/members/add',
   )
   assert.deepEqual(keys(stack), [
     'root:channels:/channels',
@@ -162,8 +162,8 @@ test('Back across levels retains the outgoing chain until cleanup', () => {
   const deep = stackAt(
     '/channels',
     '/channels/channel_a',
-    '/channels/channel_a/info',
     '/channels/channel_a/info/members',
+    '/channels/channel_a/info/members/add',
   )
   const back = advancePhoneNavigationStack(deep, '/channels', 'payload:root')
   assert.equal(back.currentIndex, 0)
@@ -201,8 +201,20 @@ test('Back from a cold deep link never fabricates an unseen predecessor', () => 
   )
   assert.equal(parent.entries.length, 1)
   assert.equal(parent.currentIndex, 0)
-  assert.equal(parent.entries[0]?.depth, 3)
+  assert.equal(parent.entries[0]?.depth, 2)
   assert.equal(parent.entries[0]?.payload, 'payload:members')
+})
+
+// A conversation's Details are one screen: General at `/info`, People at
+// `/info/members`. Switching between them is a section switch — it refreshes
+// the one layer in place, and never pushes a screen or grows the stack.
+test('a Details section switch refreshes one layer in place', () => {
+  const details = stackAt('/channels', '/channels/channel_a', '/channels/channel_a/info')
+  const people = advancePhoneNavigationStack(details, '/channels/channel_a/info/members', 'payload:people')
+  assert.equal(people.entries.length, 3)
+  assert.equal(people.currentIndex, 2)
+  assert.equal(people.entries[2]?.layerKey, details.entries[2]?.layerKey)
+  assert.equal(people.entries[2]?.payload, 'payload:people')
 })
 
 // The registry is total, so compose is a screen like any other: it swaps in
@@ -305,8 +317,8 @@ test('with a seed, a fresh stack carries the parent chain as render-only entries
   assert.equal(back.entries.length, 3, 'the outgoing info screen is retained for its slide')
   // A section change seeds again.
   // A section change seeds the origin the person came from beneath the route.
-  const elsewhere = advancePhoneNavigationStack(cold, '/agents/a1', 'payload:agent', 'single', seed)
-  assert.deepEqual(elsewhere.entries.map((entry) => entry.pathname), ['/channels/channel_a/info', '/agents/a1'])
+  const elsewhere = advancePhoneNavigationStack(cold, '/admin/agents/a1', 'payload:agent', 'single', seed)
+  assert.deepEqual(elsewhere.entries.map((entry) => entry.pathname), ['/channels/channel_a/info', '/admin/agents/a1'])
   // Without a seed a cold start is a single entry, as before.
   assert.equal(createPhoneNavigationStack('/channels/channel_a/info', 'p').entries.length, 1)
 })

@@ -46,8 +46,8 @@ const wholeSuiteRule = (
   'Giving an agent an executor is whole-suite and never a per-operation pick. '
   + (writeSurface === 'agent_tools'
     ? 'executor_agent_grant_prepare prepares ONE change covering every '
-      + "operation that executor's active reviewed policy offers"
-    : "One change covers every operation that executor's active reviewed "
+      + "operation that executor's active policy offers"
+    : "One change covers every operation that executor's active "
       + 'policy offers')
   + ', minus workspace.promote, which only a person can issue. There is no way '
   + 'to grant a subset, and no agent is ever granted an executor without the '
@@ -55,7 +55,7 @@ const wholeSuiteRule = (
   + (writeSurface === 'agent_tools'
     ? 'The prepare posts an Allow access card in this conversation and alerts the person with a link to it. '
       + 'Their press applies the grant and wakes you to continue; you and other agents cannot press it.'
-    : 'That confirmation happens on the Executors page or its chat card.'),
+    : 'That confirmation happens on the Computers page or its chat card.'),
 ]
 
 /**
@@ -65,7 +65,7 @@ const wholeSuiteRule = (
  */
 const standingAccessRule = (writeSurface: GlobalAgentCatalogueWriteSurface): string[] => [
   "A ticket trigger's work runs on machines only under standing machine access, which only the person who "
-  + 'set the trigger up can give, for private machines they paired whose coding-sessions bridge is reviewed '
+  + 'set the trigger up can give, for private machines they paired whose coding-sessions bridge is active '
   + '("ticket work: yes" above). '
   + (writeSurface === 'agent_tools'
     ? 'executor_standing_policy_prepare prepares ONE confirmation card for the trigger and one or two such '
@@ -86,12 +86,12 @@ const standingAccessRule = (writeSurface: GlobalAgentCatalogueWriteSurface): str
 const TICKET_WORK_BLOCKERS: Record<NonNullable<GlobalAgentExecutorFacts['ticketWorkBlocker']>, string> = {
   no_claude: 'it offers only Codex, which has no per-turn spending limit',
   no_turn_budget: 'Claude Code there has no per-turn spending limit: set maxBudgetUsd in its coding-sessions '
-    + 'configuration and approve the new revision',
+    + 'configuration and let the executor report it',
   older_executor: 'its executor is too old to sign its per-turn budget, session limit and which commands run '
-    + 'unasked: update it and approve the new revision',
+    + 'unasked: update the executor and let it report its capabilities',
 }
 
-const ticketWorkLine = (executor: GlobalAgentExecutorFacts): string => {
+export const formatExecutorTicketWork = (executor: GlobalAgentExecutorFacts): string => {
   if (!executor.pairedByYou) {
     return "    ticket work: no — only a private machine you paired can run a trigger's ticket work as you"
   }
@@ -99,9 +99,9 @@ const ticketWorkLine = (executor: GlobalAgentExecutorFacts): string => {
     return `    ticket work: not yet — ${TICKET_WORK_BLOCKERS[executor.ticketWorkBlocker]}`
   }
   return executor.codingSessionsReviewed
-    ? `    ticket work: yes — you paired it and its coding-sessions bridge is reviewed${executor.status === 'online'
+    ? `    ticket work: yes — you paired it and its coding-sessions bridge is active${executor.status === 'online'
       ? '' : ', but it is not online, so bring it online before offering it'}`
-    : '    ticket work: not yet — you paired it, but its active reviewed policy offers no coding-sessions bridge'
+    : '    ticket work: not yet — you paired it, but its active policy offers no coding-sessions bridge'
 }
 
 const executorLines = (executor: GlobalAgentExecutorFacts): string[] => [
@@ -111,7 +111,7 @@ const executorLines = (executor: GlobalAgentExecutorFacts): string[] => [
     + `${executor.projectId ? ` project=${executor.projectId}` : ''} `
     + `| status=${executor.status}`,
   ),
-  ticketWorkLine(executor),
+  formatExecutorTicketWork(executor),
   `    profiles=${executor.profiles.join(', ') || 'none approved yet'}`,
   `    last seen: ${executor.lastSeenAt ?? 'never'}`,
   ...(executor.statusDetail ? [`    status detail: ${executor.statusDetail}`] : []),
@@ -125,7 +125,7 @@ const executorLines = (executor: GlobalAgentExecutorFacts): string[] => [
           // A machine nobody has activated a policy on offers nothing yet. It
           // is a different fact from one whose policy you cannot read, and a
           // different action: somebody reviews the pending revision.
-          : ['    no capability revision has been activated on it yet, so it offers nothing to grant']),
+          : ['    no active capability report is available, so it offers nothing to grant']),
         ...indent(formatExecutorLocalMcp(executor.localMcp, executor.localMcpObservedAt)),
       ]
     // Not a redaction to apologise for: the reviewed policy and what a daemon
@@ -133,7 +133,7 @@ const executorLines = (executor: GlobalAgentExecutorFacts): string[] => [
     // not one on this machine. Saying "unreadable" rather than staying silent
     // is what stops it being read as "reports nothing".
     : [
-        '    you can reach this executor but not administer it, so its reviewed policy and '
+        '    you can reach this executor but not administer it, so its active policy and '
         + 'local MCP report are not readable with your access, and you cannot grant it to an agent',
       ]),
 ]
@@ -152,7 +152,7 @@ export const executorSection = (
   if (executors.length === 0) {
     return [
       'There is no executor you can reach in this deployment. An executor is a '
-      + 'machine somebody pairs on the Executors page (/agents/executors); until '
+      + 'machine somebody pairs on the Computers page (/admin/computers); until '
       + 'one is paired there is nothing for an agent to run on, so send them '
       + 'there rather than designing around a machine that does not exist.',
     ]

@@ -30,6 +30,39 @@ type MailboxConnectionsPanelProps = {
   embedded?: boolean
   scope: MailboxConnectionScope
   showConnectAction?: boolean
+  /**
+   * The one team whose shared mailboxes these are, named by the page that
+   * shows it (Company connections at that team's scope): only its mailboxes
+   * are listed, and a mailbox connected here is shared with it and no other.
+   */
+  teamId?: string
+}
+
+const SCOPE_COPY: Record<
+  MailboxConnectionScope,
+  { title: string; blurb: string; empty: string; disconnectBody: string }
+> = {
+  team: {
+    blurb:
+      'Connect a shared mailbox — support@, hello@, an alias a team already uses — and '
+      + 'choose which agents may work in it. They read and reply live; nothing is copied '
+      + 'into Nessie.',
+    disconnectBody:
+      'Agents will lose access to this mailbox immediately. Nothing in the mailbox itself '
+      + 'is touched.',
+    empty: 'No shared mailboxes are connected for any team yet.',
+    title: 'Shared mailboxes',
+  },
+  user: {
+    blurb:
+      'These generic mailboxes are accessed live over IMAP and SMTP. Nothing is copied '
+      + 'into Nessie, and only runs acting as you can reach a personal mailbox.',
+    disconnectBody:
+      'Your agents will lose access to this mailbox immediately. Nothing in the mailbox '
+      + 'itself is touched.',
+    empty: 'No live mailboxes are connected yet.',
+    title: 'Live mailboxes',
+  },
 }
 
 const STATUS_TONE = {
@@ -139,11 +172,14 @@ export const MailboxConnectionsPanel = ({
   embedded = false,
   scope,
   showConnectAction = true,
+  teamId,
 }: MailboxConnectionsPanelProps) => {
   const { t } = useTranslation('mailConnections')
   const connections = useMailboxConnections()
-  const scopeKey = scope === 'team' ? 'team' : 'user'
-  const rows = (connections.data?.connections ?? []).filter((row) => row.scope === scope)
+  const copy = SCOPE_COPY[scope]
+  const rows = (connections.data?.connections ?? []).filter((row) =>
+    row.scope === scope && (!teamId || row.teamId === teamId))
+  const empty = teamId ? 'No shared mailboxes are connected for this team yet.' : copy.empty
 
   return (
     <section
@@ -167,7 +203,7 @@ export const MailboxConnectionsPanel = ({
         >
           {() =>
             rows.length === 0 ? (
-              <EmptyState title={t('panel.noConnected')}>{t(`panel.${scopeKey}Empty`)}</EmptyState>
+              <EmptyState title="No mailbox connected">{empty}</EmptyState>
             ) : (
               <div className="grid gap-4">
                 {rows.map((connection) => (
@@ -178,7 +214,9 @@ export const MailboxConnectionsPanel = ({
         </QueryState>
       </div>
 
-      {showConnectAction ? <MailboxConnectionForm scope={scope} /> : null}
+      {showConnectAction ? (
+        <MailboxConnectionForm scope={scope} {...(teamId ? { teamId } : {})} />
+      ) : null}
     </section>
   )
 }

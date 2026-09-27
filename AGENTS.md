@@ -27,7 +27,7 @@ Four checks, applied to every change that adds or alters a capability:
    decision or action a number, row, or chip enables, cut it. Prefer a short
    screen that is all signal. Owner-only operational telemetry never appears on
    a member-facing surface, and customer billing never renders beside local
-   ops telemetry (see the `/tokens` vs `/ops/usage` split).
+   ops telemetry (see the `/admin/billing` vs `/admin/usage` split).
 4. **Reuse the surface; never fork it.** When the same thing must appear in two
    places, it is one component parameterised by scope — as the project Docs tab
    reuses the knowledge team. A second implementation of the same view is a
@@ -121,6 +121,9 @@ It is the only way, and adding a second one is the defect Rule zero names.
 
 ## Build (production / CI)
 
+- Executor CLI packages, Homebrew app casks and WinGet manifests follow [package distribution](docs/releasing-executor-packages.md), including container checkout trust; build candidates separately from publication.
+
+
 - `pnpm --filter @nessie/admin build` produces the static admin bundle
   (`dist/`); `pnpm --filter @nessie/admin preview` serves it. Prod/CI only —
   use `pnpm dev` for the local loop.
@@ -153,7 +156,7 @@ It is the only way, and adding a second one is the defect Rule zero names.
 
 - **TypeScript**: strict mode (`strict: true` in tsconfig), ESLint with `max-len`, `noImplicitAny`, `noUnusedLocals`
 - **React hooks**: `react-hooks/rules-of-hooks` and `react-hooks/exhaustive-deps` run as errors over `admin/src`, `admin/test` and `packages/sign-in-surface/src`; a deliberate omission needs an `eslint-disable-next-line` with the reason beside it, never a silent one.
-- **Swift**: SwiftLint with strict mode, warning treated as error in CI
+- **Swift**: SwiftLint with strict mode, warnings treated as errors; the executor macOS build checks it before packaging (see [macOS menu bar builds](docs/running-the-apps/executor-menu-bar-macos.md)).
 
 ## Natural-language intent is model-judged — never string-matched
 
@@ -200,7 +203,7 @@ Every change must keep documentation and stated goals in sync with the code. Thi
 - Every UI change must be visually verified using Playwright before considering the work complete.
 - Use Playwright (`mcp__plugin_playwright`, or a local Playwright script) to load `http://localhost:<admin port>/<path>` — 5455 unless this worktree set `NESSIE_ADMIN_PORT` — screenshot the affected page, and confirm the feature renders correctly.
 - Always run Playwright headless unless the user explicitly requests otherwise.
-- Executor pairing, independent account/server connections on each platform, live account-menu presence, and their browser verification are documented in [docs/executor-pairing.md](docs/executor-pairing.md) and [docs/executor-protocol/management.md](docs/executor-protocol/management.md).
+- Executor pairing, independent account/server connections on each platform, live presence on the computers lists, and their browser verification are documented in [docs/executor-pairing.md](docs/executor-pairing.md) and [docs/executor-protocol/management.md](docs/executor-protocol/management.md).
   The shared macOS/Windows console and machine-only, per-team resource permissions follow [local executor controls](docs/executor-local-controls.md).
 - Direct machine access from private agent chat and its self-reminders follows [executor sharing](docs/standards/executor-sharing.md); named internal links and the `nessie_link` tool follow [agent voice](docs/standards/agent-voice.md).
 - This applies to all frontend work: new components, layout changes, styling fixes, and interaction flows.
@@ -240,8 +243,8 @@ when one changes, the same turn updates it, not this section.
   but no answer, and paint 👀 on the message a run is working from.
   Read [`docs/standards/agent-voice.md`](docs/standards/agent-voice.md)
   before writing code here.
-- **Jev channel decisions.** Channel settings and the Personal Assistant share
-  the enum policy; configured work carries its authorizer through queued runs.
+- **Jev channel decisions.** A room's Details (How agents respond) and the
+  Personal Assistant share the enum policy; configured work carries its authorizer through queued runs.
   A room without a policy asks Jev first and the generative orchestrator only
   on Jev's doubt; a run's completion review and watch disposition do the same.
   Read [`docs/standards/channel-decision-policy.md`](docs/standards/channel-decision-policy.md)
@@ -488,14 +491,15 @@ when one changes, the same turn updates it, not this section.
   the horizontal-scaling block in the root `eslint.config.js` is the ratchet.
   Read [`docs/standards/horizontal-scaling/overview.md`](docs/standards/horizontal-scaling/overview.md)
   before writing code here.
-- **The App Store (`/apps`).** One row is one app on `McpCatalogEntry`; the store
+- **The App Store (`/admin/apps`).** One row is one app on `McpCatalogEntry`; the store
   reads a decision rather than re-deriving one, and connect orchestrates the
   existing OAuth/instance machinery.
   Read [`docs/standards/app-store.md`](docs/standards/app-store.md)
   before writing code here.
 - **MCP connector management and external-agent products.** Catalog, instances,
   probe, projection, credentials, secret store, library, discovery and OAuth
-  live in `@nessie/mcp-manage` and are never forked.
+  live in `@nessie/mcp-manage` and are never forked; PA and conversational Designer setup guides and schemas
+  load on demand, and credentials enter through secure forms.
   Read [`docs/standards/mcp-connectors.md`](docs/standards/mcp-connectors.md)
   before writing code here.
 - **DeepWater — default OFF, explicit per-agent grant, always via Ledger.**
@@ -538,7 +542,7 @@ when one changes, the same turn updates it, not this section.
   Read [`docs/standards/google-workspace.md`](docs/standards/google-workspace.md)
   before writing code here.
 
-## Personal model subscriptions
+## Personal model subscriptions (Your AI plans on Connected accounts)
 
 A person links a consumer AI plan they already pay for and the agents **they
 own** run on it instead of the organisation's Ledger credits. The lane is
@@ -658,4 +662,8 @@ before writing code here.
 - Executor terminal sessions use tmux on Mac/Linux and ConPTY on Windows; agent writes send exact text or a named key; read [the session guide](docs/executor-protocol/terminal-sessions.md) for setup, sharing, agent tools and native verification.
 
 Executor sharing is direct: people receive use or admin access, projects and the current team receive use access; read [executor sharing](docs/standards/executor-sharing.md) before changing it.
+
+Existing Codex/Claude session discovery and experimental Queue/Push use the
+existing executor authorization and one default-on local disable switch; see
+[existing coding sessions](docs/plans/2026-09-26-existing-coding-sessions/overview.md).
 Every user-visible string must have an accurate translation for each supported language; CI must reject missing translations.

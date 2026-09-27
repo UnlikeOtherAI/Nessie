@@ -67,7 +67,16 @@ export const AGENT_DESIGNER_SECTION_VALUES: readonly AgentDesignerSection[] = [
   'tools',
 ]
 
-const DESIGNER_SECTIONS: readonly AgentDesignerSection[] = ['basics', 'model', 'behavior', 'todos', 'tools']
+const DESIGNER_SECTIONS: ReadonlyArray<{
+  label: string
+  value: AgentDesignerSection
+}> = [
+  { label: 'Basics', value: 'basics' },
+  { label: 'Model', value: 'model' },
+  { label: 'Behavior', value: 'behavior' },
+  { label: 'To-dos', value: 'todos' },
+  { label: 'Built-in tools', value: 'tools' },
+]
 
 export const AgentDesignerForm = ({
   actions,
@@ -260,15 +269,15 @@ export const AgentDesignerForm = ({
               {t('designer.tools.protectedHelp')}{' '}
               {canManageExplicitTools ? (
                 <>
-                  {t('designer.tools.manageIn')} <Link className="underline" to="/agents/tools">{t('designer.tools.title')}</Link>.
+                  Manage them in the <Link className="underline" to="/admin/advanced/tools">Tool registry</Link>.
                 </>
               ) : (
                 t('designer.tools.ownerManages')
               )}
             </p>
             <p className="text-xs text-[color:var(--tx3)]">
-              {t('designer.tools.executorGrantHelp')}{' '}
-              <Link className="underline" to="/agents/executors">{t('designer.tools.manageExecutors')}</Link>.
+              Executor operations require a separate exact executor-agent-operation grant.{' '}
+              <Link className="underline" to="/admin/computers">Manage executors and access</Link>.
             </p>
             <ToolPicker
               groups={toolGroups}

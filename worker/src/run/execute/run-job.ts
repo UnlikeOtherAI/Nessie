@@ -483,6 +483,7 @@ const runJobUnderFence = async (
       actorContext: payload.actorContext,
       ledgerIdentity: deps.ledgerIdentity ?? null,
       resolvedToolIds: setup.resolvedToolIds,
+      toolSpecEnabled: setup.toolSpecEnabled,
     })
     const initialMessages = catalogueBlock
       ? [

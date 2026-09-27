@@ -4,6 +4,15 @@
 
 > **Voice layer note:** The brief references both Minimax (in the voice mode section) and OpenAI Realtime API (in the architecture section) — this contradiction reflects the exploratory state of the original brief. The shipping codebase uses OpenAI Realtime API in the legacy macOS client only; voice is not implemented in the `api/` server stack.
 
+## Current executor distribution scope
+
+The executor is installed through Homebrew on Apple Silicon macOS, native APT
+and RPM packages on x86_64 Linux, and WinGet for the signed Windows connector.
+Homebrew also installs the Mac desktop and standalone executor apps. Every team
+has separate resource permissions stored only on the computer; Nessie controls
+access within the team. [Installation](running-the-apps/executor-cli.md) and
+[release operations](releasing-executor-packages.md) own the details.
+
 ## Current SSO identity invariant
 
 For every deployment that uses UnlikeOtherAI (UOA) SSO, UOA is the sole
@@ -62,6 +71,14 @@ separately for each paired team; Nessie controls who may use it. The CLI and
 matching macOS/Windows consoles use machine-issued pairing codes. See
 [local executor controls](executor-local-controls.md).
 
+Existing Codex/Claude session control covers all three CLI executors
+(macOS, Windows, Linux) and both GUI executors (macOS, Windows). Existing
+executor authorization is sufficient, with one default-on local toggle to
+disable the feature; no additional session grants or consent flow. Codex uses
+its native queue; Claude Push requires its native channel connection. Unsupported
+controls remain explicit. See [existing coding sessions](plans/2026-09-26-existing-coding-sessions/overview.md)
+and the [native verification matrix](plans/2026-09-26-existing-coding-sessions/verification.md).
+
 ## Local model agents direction (2026-09-20)
 
 An existing agent may explicitly use an installed Ollama model through a paired
@@ -80,7 +97,7 @@ Channels can use Jev through Ledger to choose among named outcomes for response
 engagement, acknowledgements, reply detail and custom decisions. Configured
 outcomes can ask a bound agent to record decisions, update documentation or do
 other authorized work. The classifier chooses; a normal agent run performs
-the work. Channel settings and the Personal Assistant share one policy and
+the work. A room's Details and the Personal Assistant share one policy and
 its authorization rules. See the
 [channel decision policy standard](standards/channel-decision-policy.md).
 

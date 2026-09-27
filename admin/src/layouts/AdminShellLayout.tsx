@@ -44,6 +44,7 @@ import {
   ResizableSidebar,
   type SidebarSection,
 } from './admin-shell/ResizableSidebar';
+import { SettingsSidebarNav } from './admin-shell/SettingsSidebarNav';
 import { SidebarDialogs } from './admin-shell/SidebarDialogs';
 import { SidebarNav } from './admin-shell/SidebarNav';
 import { SidebarRail } from './admin-shell/SidebarRail';
@@ -59,6 +60,8 @@ import { useRealtimeGapRecovery } from '../facades/realtime/realtime-gap';
 import { useDeepWaterRunEvents } from '../facades/deep-water/events';
 import { useUnreadDirectMessages } from '../facades/threads/unread-direct-messages';
 import { useFocusMode } from '../providers/FocusModeProvider';
+import { AnnouncementStrip } from '../components/features/announcements/AnnouncementStrip';
+import { NewsNotificationBridge } from '../components/features/announcements/NewsNotificationBridge';
 
 import { ShellStateProvider, type ShellState } from './admin-shell/ShellStateContext';
 export type { ShellActions } from './admin-shell/types';
@@ -224,7 +227,7 @@ const AuthenticatedAdminShellLayout = () => {
       onOpenCreateChannel={shell.openCreateChannel}
       onOpenCreateProject={shell.openCreateProject}
       onOpenPersonalAssistant={() => void shell.openPersonalAssistant()}
-      onOpenEditProject={shell.openEditProject}
+      onOpenProjectSettings={shell.openProjectSettings}
       onToggleStar={shell.toggleStar}
       personalAssistantAgent={shell.personalAssistantAgent}
       personalAssistantBootstrapping={shell.personalAssistantBootstrapping}
@@ -261,12 +264,14 @@ const AuthenticatedAdminShellLayout = () => {
 
   // Which section that column belongs to. Its width is persisted per section
   // (ResizableSidebar's SidebarSection), so this branch and secNavElement's
-  // below have to keep agreeing on which section is active.
+  // below have to keep agreeing on which section is active. Your settings
+  // shares Admin's width: it is the same kind of page list, and the section
+  // names travel to the native shell, which knows no sixth.
   const sidebarSection: SidebarSection = shell.isKnowledgeRoute
     ? 'knowledge'
     : shell.isProjectsRoute
       ? 'projects'
-      : shell.isAdminRoute
+      : shell.isAdminRoute || shell.isSettingsRoute
         ? 'admin'
         : 'channels';
 
@@ -296,6 +301,8 @@ const AuthenticatedAdminShellLayout = () => {
       isUoaSession={shell.isUoaSession}
       pathname={shell.pathname}
     />
+  ) : shell.isSettingsRoute ? (
+    <SettingsSidebarNav pathname={shell.pathname} />
   ) : shell.isFeedbackRoute ? null : (
     sidebarNavElement
   );
@@ -405,12 +412,14 @@ const AuthenticatedAdminShellLayout = () => {
       <AttentionDisplayManager />
       <PushSurfacePresenceHeartbeat />
       <ToastProvider>
+        <NewsNotificationBridge />
         <MessageNotificationBridge>
           <TransientMenuProvider>
             <ShellStateProvider value={shellState}>
                 <SkipToContentLink />
                 <div className={frameClassName} data-navigation={navigationLayout}>
                   {nativeShell || desktopApp ? <NativeChromeThemeBridge /> : null}
+                  <AnnouncementStrip />
                   {showMobileWebHomeHeader ? <MobileWebHomeHeader onLogout={shell.logoutAndRedirect} /> : null}
                   {hideTopBar ? null : (
                     <TopBar
@@ -469,8 +478,6 @@ const AuthenticatedAdminShellLayout = () => {
                   onCloseCreateChannel={shell.closeCreateChannel}
                   onCloseCreateProject={shell.closeCreateProject}
                   onCreatedChannel={shell.revealCreatedChannel}
-                  editProjectTarget={shell.editProjectTarget}
-                  onCloseEditProject={shell.closeEditProject}
                 />
 
                 <AgentDetailDrawer

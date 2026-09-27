@@ -11,13 +11,15 @@ type Props = {
   policy: ChannelDecisionPolicy
 }
 
-/** The channel's one policy editor; the settings dialog owns saving. */
-export const ChannelDecisionPolicyEditor = ({ agents, errors, onChange, policy }: Props) => {
-  const { t } = useTranslation('channels')
-  return (
-  <section aria-label={t('decisions.title')} className="grid min-w-0 gap-4">
+/**
+ * The channel's one policy editor; Details › How agents respond owns saving.
+ * Its words name what the policy does, never the model that evaluates it.
+ */
+export const ChannelDecisionPolicyEditor = ({ agents, errors, onChange, policy }: Props) => (
+  <section aria-label="How agents respond" className="grid min-w-0 gap-4">
     <p className="text-sm text-[color:var(--tx2)]">
-      {t('decisions.intro')}
+      Agents decide for each new message whether to reply, acknowledge it, or do follow-up work.
+      Set the choices that matter in this channel.
     </p>
     <label className="flex items-center gap-3 text-sm font-semibold">
       <input
@@ -25,12 +27,12 @@ export const ChannelDecisionPolicyEditor = ({ agents, errors, onChange, policy }
         onChange={(event) => onChange({ ...policy, enabled: event.target.checked })}
         type="checkbox"
       />
-      {t('decisions.useJev')}
+      Use these decisions in this channel
     </label>
     <p className="text-xs text-[color:var(--tx3)]">
       {policy.enabled
-        ? t('decisions.enabledHelp')
-        : t('decisions.disabledHelp')}
+        ? 'Saving enables these decisions for new messages. Follow-up work uses the selected agent’s existing access and approvals.'
+        : 'These choices stay saved while they are off. Agents use their usual response decisions.'}
     </p>
     <FormField error={errors.instructions} label={t('decisions.guidance')}>
       <Textarea

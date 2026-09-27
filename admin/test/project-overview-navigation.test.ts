@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
@@ -73,22 +73,31 @@ test('the tiles keep the sidebar order, with Channels and People before the mana
   const keys = tiles({ isScrum: true }).map((tile) => tile.key)
   assert.deepEqual(keys, [
     'board', 'backlog', 'insights', 'docs', 'dashboards',
-    'channels', 'people', 'executors', 'settings',
+    'channels', 'people', 'settings',
   ])
 })
 
-test('People opens the members dialog; every section tile is a route', () => {
+test('People opens Settings › People; every tile but Channels stays in the project', () => {
   const found = tiles()
   const people = found.find((tile) => tile.key === 'people')
   assert.ok(people)
-  assert.equal(people.to, undefined)
-  assert.equal(people.opensMembers, true)
+  assert.equal(people.to, '/projects/p1/settings?section=people')
+  // Boards opens the working board — the board list with New board is
+  // Settings › Boards — and Settings opens on General.
+  assert.equal(found.find((tile) => tile.key === 'board')?.to, '/projects/p1/board')
+  assert.equal(found.find((tile) => tile.key === 'settings')?.to, '/projects/p1/settings')
   // Every other tile goes somewhere, or it is a coloured square that does
   // nothing. Channels leaves the project, so it is checked on its own below.
   for (const tile of found) {
-    if (tile.key === 'people' || tile.key === 'channels') continue
-    assert.match(tile.to ?? '', /^\/projects\/p1(\/|$)/)
+    if (tile.key === 'channels') continue
+    assert.match(tile.to ?? '', /^\/projects\/p1(\/|\?|$)/)
   }
+})
+
+test('the Settings tile says what Settings holds, and Computers is one of its sections', () => {
+  const settings = tiles().find((tile) => tile.key === 'settings')
+  assert.match(settings?.blurb ?? '', /visibility, people, boards, fields, connected tools and computers/)
+  assert.ok(!tiles().some((tile) => tile.key === ('executors' as never)))
 })
 
 test('Channels opens the busiest room, and says so when there is none', () => {
@@ -124,8 +133,7 @@ test('each tile says what is in it — once, and only where a number is honest',
   // The recent-pages read is capped, so it knows when the newest document
   // changed but not how many exist. Recency is the honest signal.
   assert.equal(meta('docs'), 'updated 2h')
-  // Nothing project-scoped to count: executors are an organisation-wide pool.
-  assert.equal(meta('executors'), undefined)
+  // Settings has nothing to count.
   assert.equal(meta('settings'), undefined)
   assert.equal(meta('insights'), undefined)
 
@@ -160,14 +168,14 @@ test('the sidebar’s label counts stay out of the tiles', () => {
 
 test('Overview is painted as navigation, and only Overview is', () => {
   const view = source('pages/project/ProjectView.tsx')
-  const channelsHost = source('pages/channels/ChannelProjectOverviewPage.tsx')
   const dashboard = source('components/features/projects/ProjectDashboard.tsx')
 
-  // The surface class is on each host's outer section, so the project header
-  // is painted with the body it titles rather than left as a white band above
-  // a navy page.
+  // The surface class is on the one host's outer section, so the project
+  // header is painted with the body it titles rather than left as a white
+  // band above a navy page. There is one Overview route: the Channels-side
+  // host is gone.
   assert.match(view, /tab === 'overview' \? 'admin-nav-surface' : ''/)
-  assert.match(channelsHost, /className="admin-nav-surface flex h-full min-h-0 flex-col"/)
+  assert.equal(existsSync(fileURLToPath(new URL('../src/pages/channels/ChannelProjectOverviewPage.tsx', import.meta.url))), false)
   // Not on the dashboard itself: it would then paint the settings and board
   // tabs too, which are work surfaces.
   assert.doesNotMatch(dashboard, /className=[^\n]*admin-nav-surface/)
@@ -186,7 +194,7 @@ test('the navigational palette is scoped with the chrome it borrows', () => {
   assert.match(styles, /\.focus-mode \.project-nav-tile,/)
   // Every tone resolves to a token — no raw colour on this surface.
   const tones = [...styles.matchAll(/\.project-nav-tile\[data-tone='([a-z]+)'\] \{ --tile: ([^;]+); \}/g)]
-  assert.equal(tones.length, 8)
+  assert.equal(tones.length, 7)
   for (const [, , value] of tones) assert.match(value, /^var\(--[a-z0-9-]+\)$/)
 })
 

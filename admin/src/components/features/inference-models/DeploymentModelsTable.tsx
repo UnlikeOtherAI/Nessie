@@ -2,10 +2,10 @@ import { Fragment } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { DeploymentModelRecord } from '../../../facades/inference-models/hooks'
-import { Pill } from '../../primitives/Pill'
 import { Skeleton } from '../../primitives/Skeleton'
 import { Switch } from '../../primitives/Switch'
 import { ExpandableTable } from '../../shared/ExpandableTable'
+import { modelUsageLabel } from './ModelAgentsDialog'
 
 /**
  * Every model this deployment can run, and whether this organisation allows it.
@@ -21,11 +21,15 @@ export type DeploymentModelsTableProps = {
   emptyMessage: string
   isLoading: boolean
   models: DeploymentModelRecord[]
+  /** Opens the agents behind a row's count: every count is a doorway to them. */
+  onShowAgents: (model: DeploymentModelRecord) => void
   onTest: (model: DeploymentModelRecord) => void
   onToggle: (model: DeploymentModelRecord, enabled: boolean) => void
   pendingPair: string | null
   /** The last test result, keyed `provider/model`, rendered in its own row. */
   testResults: Record<string, { latencyMs: number; message: string; ok: boolean }>
+  /** Present when Test is not this viewer's: the button stays, disabled, saying who can. */
+  testUnavailableReason?: string
   testingPair: string | null
   togglePending: boolean
 }
@@ -68,10 +72,12 @@ export const DeploymentModelsTable = ({
   emptyMessage,
   isLoading,
   models,
+  onShowAgents,
   onTest,
   onToggle,
   pendingPair,
   testResults,
+  testUnavailableReason,
   testingPair,
   togglePending,
 }: DeploymentModelsTableProps) => {
@@ -132,21 +138,30 @@ export const DeploymentModelsTable = ({
               <td className="hidden w-48 px-3 py-2.5 align-middle text-xs text-[color:var(--tx2)] md:table-cell">
                 {model.providerDisplayName}
               </td>
-              <td className="w-28 px-3 py-2.5 align-middle">
+              <td className="w-36 px-3 py-2.5 align-middle">
                 {/* Nothing shows a zero: a pair nobody uses says nothing rather
                     than "0 agents", so the column reads as a list of the rows
-                    that need care before a switch is flipped. */}
+                    that need care before a switch is flipped. A count opens its
+                    agents; on a pair that is off it says they still run on it. */}
                 {model.agentCount > 0 ? (
-                  <Pill height="control" tone="info" uppercase={false}>
-                    {t(model.agentCount === 1 ? 'models.table.agents_one' : 'models.table.agents_other', { count: model.agentCount })}
-                  </Pill>
+                  <button
+                    className={[
+                      'text-left text-xs hover:underline',
+                      model.enabled ? 'text-[color:var(--lnk)]' : 'font-medium text-[color:var(--warning-text)]',
+                    ].join(' ')}
+                    onClick={() => onShowAgents(model)}
+                    type="button"
+                  >
+                    {modelUsageLabel(model)}
+                  </button>
                 ) : null}
               </td>
               <td className="w-24 px-3 py-2.5 align-middle">
                 <button
                   className="admin-button admin-button-secondary admin-button-compact"
-                  disabled={testingPair !== null}
+                  disabled={testingPair !== null || Boolean(testUnavailableReason)}
                   onClick={() => onTest(model)}
+                  title={testUnavailableReason}
                   type="button"
                 >
                   {testingPair === id ? t('models.table.testing') : t('models.table.test')}

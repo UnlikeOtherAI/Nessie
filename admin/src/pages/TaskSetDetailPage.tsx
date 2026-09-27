@@ -8,6 +8,7 @@ import { localInferenceKeys } from '../facades/local-inference/keys'
 import { taskSetKeys } from '../facades/task-sets/keys'
 import { useTaskSet, useTaskSetAction, useTaskSetProcessors, useUpdateTaskSet } from '../facades/task-sets/hooks'
 import { formErrorMessage } from '../facades/forms/form-errors'
+import { BATCH_JOBS_PATH } from '../navigation/task-sets'
 import { PageBody, Section } from '../components/shared/PageBody'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import type { PageHeaderAction } from '../components/shared/ResponsivePageHeader'
@@ -59,11 +60,11 @@ export const TaskSetDetailPage = () => {
     id: value, label, primary, priority: primary ? 100 : 70, disabled: action.isPending,
     onSelect: () => action.mutate({ action: value }),
   })
-  if (set?.status === 'draft' || set?.status === 'ready') addAction('start', t('detail.start'), true)
-  if (set?.status === 'paused' || set?.status === 'blocked') addAction('resume', t('detail.resume'), true)
-  if (set?.status === 'completed' && set.deliveryStatus === 'blocked') addAction('retry', t('detail.retryDelivery'), true)
-  if (set && ['running', 'waiting', 'importing'].includes(set.status)) addAction('pause', t('detail.pause'))
-  if (set && !['completed', 'cancelled'].includes(set.status)) addAction('cancel', t('detail.cancel'))
+  if (set?.status === 'draft' || set?.status === 'ready') addAction('start', 'Start processing', true)
+  if (set?.status === 'paused' || set?.status === 'blocked') addAction('resume', 'Resume batch job', true)
+  if (set?.status === 'completed' && set.deliveryStatus === 'blocked') addAction('retry', 'Retry delivery', true)
+  if (set && ['running', 'waiting', 'importing'].includes(set.status)) addAction('pause', 'Pause batch job')
+  if (set && !['completed', 'cancelled'].includes(set.status)) addAction('cancel', 'Cancel batch job')
   if (set?.status === 'draft' && !set.source) actions.push({
     id: 'add-item', label: t('detail.addItem'), priority: 80, onSelect: () => setAdding(true),
   })
@@ -77,10 +78,10 @@ export const TaskSetDetailPage = () => {
   )
   return (
     <section className="flex h-full min-h-0 flex-col">
-      <ScreenHeader actions={actions} backLabel={t('detail.back')} onBack={() => navigate('/agents/task-sets')}
-        title={set?.name ?? t('detail.fallbackTitle')} />
+      <ScreenHeader actions={actions} backLabel="Batch jobs" onBack={() => navigate(BATCH_JOBS_PATH)}
+        title={set?.name ?? 'Batch job'} />
       <PageBody className="grid gap-6">
-        <QueryState errorLabel={t('detail.loadError')} loadingLabel={t('detail.loading')} query={query}>
+        <QueryState errorLabel="This batch job could not be loaded." loadingLabel="Loading batch job…" query={query}>
           {() => set ? <>
             <Section title={<span className="flex flex-wrap items-center gap-3"><TaskSetStatus status={set.status} />{taskSetProgress(set)}</span>}>
               <div className="grid gap-3 text-sm">
@@ -91,21 +92,21 @@ export const TaskSetDetailPage = () => {
                 <p className="text-[color:var(--tx3)]">{t('detail.updated', { date: taskSetTimestamp(set.statusChangedAt) })}
                   {set.skippedItems ? ` · ${t('detail.skipped', { count: set.skippedItems })}` : ''}</p>
                 {set.reason ? <FormError>{taskSetReason(set.reason)}</FormError> : null}
-                <FormError>{action.error ? formErrorMessage(action.error, t('detail.taskSetUpdateError')) : null}</FormError>
+                <FormError>{action.error ? formErrorMessage(action.error, 'The batch job could not be updated.') : null}</FormError>
                 {set.currentItemId ? <button className="admin-button admin-button-secondary justify-self-start"
                   onClick={() => selectItem(set.currentItemId ?? undefined)} type="button">{t('detail.openCurrent')}</button> : null}
                 <div className="flex flex-wrap gap-4">
-                  {set.source ? <Link className="text-[color:var(--accent)] underline" to={taskSetDocumentPath(set.source.pageId)}>{t('detail.openInput')}</Link> : null}
-                  {set.outputPageId ? <Link className="text-[color:var(--accent)] underline" to={taskSetDocumentPath(set.outputPageId)}>{t('detail.openOutput')}</Link> : null}
-                  {set.receiver ? <Link className="text-[color:var(--accent)] underline" to={`/channels/${set.receiver.channelId}`}>{t('detail.openReceiver')}</Link> : null}
+                  {set.source ? <Link className="text-[color:var(--accent)] underline" to={taskSetDocumentPath(set.source.pageId)}>Open input file</Link> : null}
+                  {set.outputPageId ? <Link className="text-[color:var(--accent)] underline" to={taskSetDocumentPath(set.outputPageId)}>Open saved output</Link> : null}
+                  {set.receiver ? <Link className="text-[color:var(--accent)] underline" to={`/channels/${set.receiver.channelId}`}>Open results conversation</Link> : null}
                 </div>
-                {set.receiver ? <p className="text-[color:var(--tx2)]">{t('detail.receiverDelivery', { status: set.deliveryStatus })}</p> : null}
+                {set.receiver ? <p className="text-[color:var(--tx2)]">Results delivery: {set.deliveryStatus}</p> : null}
               </div>
             </Section>
-            <Section title={t('detail.processor', { model: set.processor.model })}>
-              <p className="text-sm text-[color:var(--tx2)]">{t('detail.order')}</p>
+            <Section title={`Runs on · ${set.processor.model}`}>
+              <p className="text-sm text-[color:var(--tx2)]">One item at a time, in the order below.</p>
               {processor?.localInferenceHostId ? <LocalInferenceHostStatus
-                empty={<p className="text-sm">{t('detail.processorUnavailable')}</p>}
+                empty={<p className="text-sm">The local model is unavailable. Review its setup before resuming.</p>}
                 hostId={processor.localInferenceHostId} /> : null}
             </Section>
             <Section title={t('detail.items')}>
@@ -117,17 +118,17 @@ export const TaskSetDetailPage = () => {
                       <p className="truncate">{item.prompt || item.sourceLocator || t('detail.sourceRecord')}</p>
                       {item.sourceLocator ? <p className="text-xs text-[color:var(--tx3)]">{item.sourceLocator}</p> : null}
                     </div> },
-                    { key: 'status', header: t('detail.status'), render: (item) => <TaskSetStatus status={item.status} /> },
-                    { key: 'updated', header: t('detail.updatedHeader'), render: (item) => taskSetTimestamp(item.statusChangedAt) },
-                  ]} empty={t('detail.emptyItems')} expandable={false} label={t('detail.tableLabel')}
-                    onRowClick={(item) => selectItem(item.id)} rowActionLabel={(item) => t('detail.openItem', { sequence: item.sequence })}
+                    { key: 'status', header: 'Status', render: (item) => <TaskSetStatus status={item.status} /> },
+                    { key: 'updated', header: 'Status updated', render: (item) => taskSetTimestamp(item.statusChangedAt) },
+                  ]} empty="No items yet. Add the first item before starting." expandable={false} label="Batch job items"
+                    onRowClick={(item) => selectItem(item.id)} rowActionLabel={(item) => `Open item ${item.sequence}`}
                     rowKey={(item) => item.id} rows={rows.items} />
                   <PaginationFooter {...rows} />
                 </>}
               </QueryState>
             </Section>
             <details>
-              <summary className="cursor-pointer font-semibold">{editable ? t('detail.edit') : t('detail.configuration')}</summary>
+              <summary className="cursor-pointer font-semibold">{editable ? 'Edit batch job' : 'Configuration'}</summary>
               <div className="pt-5">
                 {editable ? <TaskSetForm identity={set.id} sourceLocked={set.totalItems > 0 || set.status !== 'draft'} initial={{
                   name: set.name, objective: set.objective, instructions: set.instructions,
@@ -148,7 +149,7 @@ export const TaskSetDetailPage = () => {
       <Dialog onClose={() => setAdding(false)} open={adding} size="lg" title={t('detail.addItemDialog')}>
         <TaskSetItemEditor onSaved={() => setAdding(false)} setId={taskSetId} />
       </Dialog>
-      <Dialog onClose={() => selectItem()} open={Boolean(itemId)} size="lg" title={t('detail.itemDialog')}>
+      <Dialog onClose={() => selectItem()} open={Boolean(itemId)} size="lg" title="Batch job item">
         {itemId ? <TaskSetItemDetail editable={editable} itemId={itemId} setId={taskSetId} /> : null}
       </Dialog>
     </section>

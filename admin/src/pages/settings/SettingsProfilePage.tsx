@@ -11,8 +11,7 @@ import { Notice } from '../../components/primitives/Notice'
 import { SectionLabel } from '../../components/primitives/SectionLabel'
 import { Card } from '../../components/shared/Card'
 import { KeyValueList } from '../../components/shared/KeyValueList'
-import { SettingsPanel, type SettingsTabHostProps } from '../../components/shared/SettingsPanel'
-import i18n from '../../i18n/i18n'
+import { SettingsPanel } from '../../components/shared/SettingsPanel'
 
 // Friendly names for the authenticator a user signed in through. Keyed by the
 // provider *type* so the brand shows even when the configured label is a login
@@ -25,8 +24,9 @@ const PROVIDER_DISPLAY_KEYS: Record<string, string> = {
   custom: 'profileProvider.custom',
 }
 
-export const SettingsProfilePage = ({ tabs }: SettingsTabHostProps) => {
-  const { t } = useTranslation('settings')
+// Who you are here. The session this device holds is Security's (This
+// device), beside the other sessions and the programs signed in as you.
+export const SettingsProfilePage = () => {
   const navigate = useNavigate()
   const { me, logout } = useAuthSession()
   const statusesQuery = useStatuses()
@@ -70,8 +70,8 @@ export const SettingsProfilePage = ({ tabs }: SettingsTabHostProps) => {
 
   return (
     <SettingsPanel
-      eyebrow={t('common.user')}
-      title={t('profile.title')}
+      eyebrow="Your settings"
+      title="Profile"
       actions={[
         {
           id: 'sign-out',
@@ -81,7 +81,6 @@ export const SettingsProfilePage = ({ tabs }: SettingsTabHostProps) => {
         } satisfies PageHeaderAction,
       ]}
     >
-      {tabs}
       {hasLoadError && (
         <Notice className="mb-4" role="alert" tone="danger">
           {t('profile.loadFailed')}{' '}
@@ -104,7 +103,7 @@ export const SettingsProfilePage = ({ tabs }: SettingsTabHostProps) => {
         <AvatarPanel />
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-2">
+      <div className="grid gap-4">
         <Card variant="section">
           <SectionLabel>{t('profile.title')}</SectionLabel>
           <div className="mt-4 text-2xl font-semibold text-[color:var(--tx)]">
@@ -137,18 +136,6 @@ export const SettingsProfilePage = ({ tabs }: SettingsTabHostProps) => {
               },
             ]}
             layout="grid"
-          />
-        </Card>
-
-        <Card variant="section">
-          <SectionLabel>{t('profile.session')}</SectionLabel>
-          <KeyValueList
-            className="mt-4"
-            items={[
-              { label: t('profile.sessionId'), mono: true, value: me.session.sessionId },
-              { label: t('profile.issued'), value: new Date(me.session.issuedAt).toLocaleString(i18n.resolvedLanguage ?? i18n.language) },
-              { label: t('profile.autoRedirect'), value: me.auth.autoRedirectToSso ? t('common.enabled') : t('common.disabled') },
-            ]}
           />
         </Card>
       </div>

@@ -1,7 +1,8 @@
 # Channel decision policy
 
-Channel settings owns the policy; the channel header opens that surface. The
-Personal Assistant reads it through `channel_list` with `channelId` and edits
+A room's Details owns the policy, in its **How agents respond** section
+(`/channels/:channelId/info?section=responses`), which the channel header's
+gear opens; saving it sends the policy alone. The Personal Assistant reads it through `channel_list` with `channelId` and edits
 the same policy through `channel_update`. Both writes call
 `@nessie/team-admin` `updateChannel`, as does `PATCH /api/channels/:channelId`.
 

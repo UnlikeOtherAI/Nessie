@@ -55,14 +55,14 @@ const describeResumeError = (error: unknown): ResumeRecovery | null => {
     const serverRecovery = recovery?.recovery
     const href = typeof serverRecovery?.href === 'string' ? serverRecovery.href : undefined
     if (error.code === 'CLOUD_BROWSER_NO_CONNECTION') {
-      return href
-        ? { action: browserCloudText('resume.connect'), href, message: browserCloudText('resume.noConnection') }
-        : { message: browserCloudText('resume.askOwner') }
+      return {
+        message: 'This agent needs a cloud browser connection before its browser can open.',
+      }
     }
     if (error.code === 'CLOUD_BROWSER_AUTH_FAILED') {
-      return href
-        ? { action: browserCloudText('resume.reconnect'), href, message: browserCloudText('resume.authFailed') }
-        : { message: browserCloudText('resume.askOwner') }
+      return {
+        message: 'The cloud browser connection needs to be reconnected before this browser can open.',
+      }
     }
     if (error.code === 'CLOUD_BROWSER_SESSION_ALREADY_OPEN') {
       return { message: browserCloudText('resume.alreadyOpen') }
@@ -74,7 +74,7 @@ const describeResumeError = (error: unknown): ResumeRecovery | null => {
       return { message: browserCloudText('resume.signedInBySomeoneElse') }
     }
     if (error.code === 'CLOUD_BROWSER_UNREACHABLE') {
-      return { action: browserCloudText('resume.tryAgain'), message: browserCloudText('resume.unreachable') }
+      return { action: 'Try again', message: 'The cloud browser could not be reached. Try opening the browser again.' }
     }
   }
   return { message: browserCloudText('resume.failed') }

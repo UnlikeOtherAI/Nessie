@@ -29,8 +29,8 @@ export const ModelUnavailableNotice = ({ model }: { model: string }) => {
       {canManageOrganization ? (
         <>
           {' '}
-          <Link className="underline" to="/settings/organization/models">
-            {t('designer.organizationModels')} →
+          <Link className="underline" to="/admin/models">
+            AI models →
           </Link>
         </>
       ) : null}

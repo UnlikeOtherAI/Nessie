@@ -10,4 +10,7 @@ export const inferenceModelKeys = {
   // a toggle invalidating the root reaches every page of it.
   catalog: ['inference-models', 'catalog'] as const,
   teamCatalog: (teamId: string) => ['inference-models', 'team-catalog', teamId] as const,
+  // The agents still running on one pair, behind a row's "Still used by".
+  pinnedAgents: (provider: string, model: string, teamId: string | null) =>
+    ['inference-models', 'pinned-agents', provider, model, teamId] as const,
 }

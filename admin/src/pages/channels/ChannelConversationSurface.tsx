@@ -1,5 +1,4 @@
 import { useState, type Dispatch, type SetStateAction } from 'react'
-import { useTranslation } from 'react-i18next'
 import type { ExternalAgentIdentity } from '../../facades/integrations/hooks'
 import { usePersonalAssistant } from '../../facades/personal-assistant/hooks'
 import type {
@@ -22,7 +21,7 @@ import {
 import { ChannelSearchPanel } from '../../components/features/channels/ChannelSearchPanel'
 import { ChannelTabBar } from '../../components/features/channels/ChannelTabBar'
 import { Pill } from '../../components/primitives/Pill'
-import { useActiveDemonstrations } from '../../facades/demonstrations/hooks'
+import { ChannelRoutineRecordingDialog } from '../../components/features/channels/ChannelRoutineRecordingDialog'
 import { ChannelTabPanels } from '../../components/features/channels/ChannelTabPanels'
 import { ExternalAgentIntro } from '../../components/features/channels/ExternalAgentIntro'
 import { AgentSessionHome, type AgentSessionHomeProps } from '../../components/features/agents/conversations/AgentSessionHome'
@@ -37,6 +36,7 @@ import { useChannelComposer } from '../../components/features/channels/useChanne
 import { useFileDrop } from '../../hooks/useFileDrop'
 import type { useShareRestrictedMessage } from '../../facades/messages/hooks'
 import { useStickToBottom } from '../../hooks/useStickToBottom'
+import { useActiveDemonstrations } from '../../facades/demonstrations/hooks'
 import type { DocumentStreamStore } from '../../facades/threads/document-stream-store'
 import type { DocumentStreamEntry } from '../../facades/threads/document-stream-entries'
 import type { PendingStreamMessage } from '../../facades/threads/thinking'
@@ -95,6 +95,8 @@ interface ChannelConversationSurfaceProps {
     | 'sendError'
     | 'mentionRef'
     | 'message'
+    | 'requiresConfirmation'
+    | 'setRequiresConfirmation'
     | 'optimisticMessages'
     | 'pendingAgentInvites'
     | 'sendMessageSubmit'
@@ -138,9 +140,8 @@ interface ChannelConversationSurfaceProps {
   onOpenChatTool: (tool: ChatToolId) => void
   onCreateAgent: () => void
   onJoin: () => void
-  onOpenInfo: () => void
+  onOpenDetails: () => void
   onOpenMembers: () => void
-  onOpenSettings: () => void
   onSelectMessageAgent: (agent: ChannelAgentParticipant) => void
   onSelectMessageUser: Dispatch<SetStateAction<MessageUserIdentity | null>>
   onToggleSearch: () => void
@@ -207,9 +208,8 @@ export const ChannelConversationSurface = ({
   onOpenChatTool,
   onCreateAgent,
   onJoin,
-  onOpenInfo,
+  onOpenDetails,
   onOpenMembers,
-  onOpenSettings,
   onSelectMessageAgent,
   onSelectMessageUser,
   onToggleSearch,
@@ -283,9 +283,8 @@ export const ChannelConversationSurface = ({
         onCallButton={onCallButton}
         onOpenChatTool={onOpenChatTool}
         onJoin={onJoin}
-        onOpenInfo={onOpenInfo}
+        onOpenDetails={onOpenDetails}
         onOpenMembers={onOpenMembers}
-        onOpenSettings={onOpenSettings}
         onToggleRoutineRecording={() => setRecordRoutineOpen(true)}
         onToggleSearch={onToggleSearch}
         routineRecording={Boolean(recording)}
@@ -309,6 +308,14 @@ export const ChannelConversationSurface = ({
         <CallBanner callerName={callerName} meetingUri={activeCall.meetingUri} />
       ) : null}
 
+      {activeChannel?.type === 'standard' && activeChannel.mandatoryAnnouncements
+        && !isConversationSurface ? (
+          <div className="border-b border-[color:var(--bd)] px-5 py-2 text-xs text-[color:var(--tx2)]"
+            role="status">
+            Admin announcements notify everyone in this channel’s scope. These alerts are always on.
+          </div>
+        ) : null}
+
       <ChannelTabBar
         showAgentTab={agentTabAvailable}
         showAgentsTab={agentsTabAvailable}
@@ -328,6 +335,8 @@ export const ChannelConversationSurface = ({
           {visibleActiveTab === 'messages' && sessionHome ? <AgentSessionHome {...sessionHome} />
             : visibleActiveTab === 'messages' ? (
             <ChannelMessageFeed
+              channelAdminOnlyPosting={activeChannel?.adminOnlyPosting}
+              viewerCanConfigureAnnouncements={activeChannel?.viewerCanConfigureAnnouncements}
               channelId={activeChannel?.id ?? null}
               documentSessions={documentSessions}
               documentStore={documentStore}
@@ -409,6 +418,17 @@ export const ChannelConversationSurface = ({
       ) : null}
 
       {visibleActiveTab === 'messages' && !sessionHome && roomControls.canPost && !workThread?.readOnly ? (
+        <>
+          {activeChannel?.adminOnlyPosting && activeChannel.visibility === 'public'
+            && !isConversationSurface ? (
+              <label className="flex items-center gap-2 px-5 pb-1 text-xs text-[color:var(--tx2)]">
+                <input checked={composer.requiresConfirmation}
+                  className="accent-[var(--accent)]"
+                  onChange={(event) => composer.setRequiresConfirmation(event.target.checked)}
+                  type="checkbox" />
+                Requires confirmation
+              </label>
+            ) : null}
         <ChannelComposer
           attachments={composer.attachments}
           inviteErrors={composer.inviteErrors}
@@ -445,17 +465,19 @@ export const ChannelConversationSurface = ({
           }}
           secretCapture={composer.secretCapture}
         />
+        </>
       ) : null}
 
       {deleteConfirm}
-      <RoutineRecordingDialog
-        activeChannel={activeChannel}
+      <ChannelRoutineRecordingDialog
+        activeChannelId={activeChannel?.id ?? null}
         activeThreadId={activeThreadId}
         boundAgents={boundAgents}
         onClose={() => setRecordRoutineOpen(false)}
         open={recordRoutineOpen}
+        recording={recording ? { id: recording.id } : null}
       />
-      <DropZoneOverlay active={chatDrop.isDragging} label={t('compose.dropFiles')} />
+      <DropZoneOverlay active={chatDrop.isDragging} label="Drop files to attach" />
     </div>
   )
 }

@@ -1,10 +1,10 @@
+import { runAccountConnectionsListTool } from './account-connections.js'
 import {
   runConnectorAuthorizeTool,
   runConnectorDiscoverTool,
   runConnectorInstallTool,
   runConnectorLibrarySearchTool,
   runConnectorListTool,
-  runConnectorSetSecretTool,
   runConnectorTestTool,
   runConnectorUninstallTool,
 } from './connectors.js'
@@ -19,6 +19,8 @@ export const connectorManagementTool = (
   context: BuiltinToolRuntimeContext,
 ): ConnectorToolThunk | null => {
   switch (toolName) {
+    case 'account_connections_list':
+      return () => runAccountConnectionsListTool(context, args)
     case 'connector_list':
       return () => runConnectorListTool(context)
     case 'connector_library_search':
@@ -41,12 +43,6 @@ export const connectorManagementTool = (
       return () => runConnectorAuthorizeTool(context, { instanceId: String(args.instanceId ?? '') })
     case 'connector_test':
       return () => runConnectorTestTool(context, { instanceId: String(args.instanceId ?? '') })
-    case 'connector_set_secret':
-      return () => runConnectorSetSecretTool(context, {
-        instanceId: String(args.instanceId ?? ''),
-        secret: String(args.secret ?? ''),
-        shared: typeof args.shared === 'boolean' ? args.shared : undefined,
-      })
     case 'connector_uninstall':
       return () => runConnectorUninstallTool(context, { instanceId: String(args.instanceId ?? '') })
     default:

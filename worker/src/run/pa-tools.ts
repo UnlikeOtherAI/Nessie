@@ -47,7 +47,6 @@ export {
   runConnectorInstallTool,
   runConnectorLibrarySearchTool,
   runConnectorListTool,
-  runConnectorSetSecretTool,
   runConnectorTestTool,
   runConnectorUninstallTool,
 } from './pa-tools/connectors.js'
