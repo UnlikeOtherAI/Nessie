@@ -76,19 +76,24 @@ const renderConnections = () => keepFocus(byId('executors-list'), () => {
 
 // The five-second refresh repaints only when something changed, so an open
 // team picker is never closed under the person's pointer.
-const applyView = (view) => {
+// Numbers each status request, so an answer can be told apart from one asked for later.
+let statusRequests = 0
+const beginStatusRequest = () => { statusRequests += 1; return statusRequests }
+
+const applyView = (view, asked = 0) => {
   if (view.kind !== 'reachable') throw new Error(view.reason)
   connections = view.executors
   const signature = JSON.stringify([connections, connections.map((connection) => [
     teamLabel(connection.executorId), serverHost(connection.executorId),
   ]), currentExecutorId, switchPending])
-  clearRecoveredConnections()
+  clearRecoveredConnections(asked)
   if (signature === renderedView) return
   renderedView = signature
   renderConnections()
 }
 
 const refresh = async () => {
+  const asked = beginStatusRequest()
   const view = await invoke('executor_view')
   if (view.kind !== 'reachable') throw new Error(view.reason)
   for (const connection of view.executors) {
@@ -98,7 +103,7 @@ const refresh = async () => {
       lookupFailed.delete(connection.executorId)
     } catch { lookupFailed.add(connection.executorId) }
   }
-  applyView(view)
+  applyView(view, asked)
 }
 
 // The switch waits in the same queue as saves: a save already reconnecting a
@@ -111,7 +116,8 @@ byId('running').onchange = () => {
 }
 const applySwitch = async (running) => {
   try {
-    applyView(await invoke('executor_set_running', { running }))
+    const asked = beginStatusRequest()
+    applyView(await invoke('executor_set_running', { running }), asked)
     if (running) {
       // Whatever the footer said about the connections being off no longer holds.
       if (!saveNote.startsWith('Saving')) setSaveNote('')

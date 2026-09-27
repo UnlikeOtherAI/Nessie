@@ -22,6 +22,9 @@ final class ExecutorController: ObservableObject {
     /// Whether the person last asked for this connection on. A stop clears it,
     /// so a start already on its way ends as soon as its daemon exists.
     var wantsDaemon = false
+    /// The daemon already asked to stop. A second SIGTERM could cut its
+    /// graceful teardown short, so each daemon is signalled once.
+    private var signalledDaemon: Int32?
 
     init(isDevelopmentBuild: Bool, stateDirectory: String, refusal: ExecutorRefusal? = nil) {
         self.isDevelopmentBuild = isDevelopmentBuild
@@ -254,7 +257,7 @@ final class ExecutorController: ObservableObject {
                 self.daemon = spawned
                 // Turned off while it was starting: it is tracked until it exits, so a
                 // stop that waited for this start also waits for the daemon to end.
-                if !self.wantsDaemon { kill(spawned.process.processIdentifier, SIGTERM) }
+                if !self.wantsDaemon { self.signalStop(spawned.process) }
                 self.refresh()
             }
         }
@@ -284,8 +287,14 @@ final class ExecutorController: ObservableObject {
         startAfterRefresh = false
         wantsDaemon = false
         guard let daemon else { return nil }
-        if daemon.process.isRunning { kill(daemon.process.processIdentifier, SIGTERM) }
+        signalStop(daemon.process)
         return daemon.process
+    }
+
+    private func signalStop(_ process: Process) {
+        guard process.isRunning, signalledDaemon != process.processIdentifier else { return }
+        signalledDaemon = process.processIdentifier
+        kill(process.processIdentifier, SIGTERM)
     }
 
     private func finishStop(_ process: Process) -> Bool {
