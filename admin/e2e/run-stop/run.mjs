@@ -47,7 +47,9 @@ const screenshots = resolve(REPO_ROOT, 'e2e/screenshots/run-stop')
 // status read reports.
 const openCase = async (browser, contextOptions) => {
   const state = { agentRunId: RUN_AGENT, agentStatus: 'thinking', cancels: [] }
-  const context = await browser.newContext(contextOptions)
+  // The copy asserted below is en-US; pin it so a host browser in another
+  // English locale (en-GB says "Could not stop…") runs the same suite.
+  const context = await browser.newContext({ locale: 'en-US', ...contextOptions })
   await context.route('**/api/**', async (route) => {
     const request = route.request()
     const path = new URL(request.url()).pathname
