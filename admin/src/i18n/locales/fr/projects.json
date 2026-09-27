@@ -883,5 +883,16 @@
     "remove": "Supprimer l’icône du tableau",
     "removeNamed": "Supprimer l’icône du tableau {{name}}",
     "useDefault": "Utiliser l’icône par défaut"
+  },
+  "boardNames": {
+    "board": {
+      "main": "Tableau principal"
+    },
+    "column": {
+      "todo": "À faire",
+      "in_progress": "En cours",
+      "review": "À vérifier",
+      "done": "Terminé"
+    }
   }
 }

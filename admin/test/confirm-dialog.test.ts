@@ -231,9 +231,12 @@ test('every converted confirm still says exactly what it said', () => {
   assert.match(projectDelete, /body=\{t\('projectSettings\.delete\.confirmBody'\)\}/)
 
   // The column editor moved out of ProjectSettingsPage when a project gained
-  // many boards; the confirm it owns is unchanged.
+  // many boards; its confirm names a built-in column in the viewer's locale.
   const columns = source('pages/project/settings/BoardColumnsEditor.tsx')
-  assert.match(columns, /title=\{t\('boardSettings\.deleteColumnTitle', \{ name: column\.name \}\)\}/)
+  assert.match(
+    columns,
+    /title=\{t\('boardSettings\.deleteColumnTitle', \{ name: projectBoardColumnName\(column, t\) \}\)\}/,
+  )
 
   const iterations = source('pages/project/ProjectBacklogTab.tsx')
   assert.match(iterations, /title=\{t\('backlog\.deleteSprintTitle', \{ name: iteration\.name \}\)\}/)

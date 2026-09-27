@@ -883,5 +883,16 @@
     "remove": "Remove board icon",
     "removeNamed": "Remove board icon for {{name}}",
     "useDefault": "Use the default icon"
+  },
+  "boardNames": {
+    "board": {
+      "main": "Main board"
+    },
+    "column": {
+      "todo": "To do",
+      "in_progress": "In progress",
+      "review": "Review",
+      "done": "Done"
+    }
   }
 }
