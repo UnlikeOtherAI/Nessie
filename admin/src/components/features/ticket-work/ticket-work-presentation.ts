@@ -128,7 +128,7 @@ export const ticketWorkStateLine = (
   if (!record.stateReason) return null
   return ui('stateReasonLine', {
     reason: ticketWorkStateReasonLabel(record.stateReason).replace(/^./u, (first) => first.toLocaleUpperCase(locale())),
-    time: record.endedAt ? ui('since', { time: day(record.endedAt) }) : '',
+    time: record.endedAt ? ui('endedAt', { time: day(record.endedAt) }) : '',
   })
 }
 
