@@ -1,6 +1,7 @@
 /** The normal-size dashboard shares the conversation's URL-driven side panel. */
 
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { ApiClientError } from '@nessie/client-core'
 import type { DashboardWidgetKind } from '@nessie/schemas'
 import { useSidePanelGeometry } from '../../../hooks/useSidePanelGeometry'
@@ -22,6 +23,7 @@ export const DashboardWorkspacePanel = ({
   dashboardId: string
   onClose: () => void
 }) => {
+  const { t } = useTranslation('dashboards')
   const geometry = useSidePanelGeometry(PANEL_WIDTH_KEY)
   const phoneLayout = usePhoneLayout()
   const dashboard = useDashboard(dashboardId)
@@ -96,7 +98,7 @@ export const DashboardWorkspacePanel = ({
         id: 'dashboard-edit-layout',
         items: null,
         kind: 'button' as const,
-        label: editing ? (saveLayout.isPending ? 'Saving…' : 'Done') : 'Edit layout',
+        label: editing ? (saveLayout.isPending ? t('saving') : t('done')) : t('editLayout'),
         perform: editing ? saveEditedLayout : beginEditingLayout,
         primary: true,
         priority: 100,
@@ -105,13 +107,13 @@ export const DashboardWorkspacePanel = ({
         tone: null,
       }]
       : [],
-    back: { label: 'Back to channel', onBack: onClose },
-    title: dashboard.data?.title ?? 'Dashboard',
+    back: { label: t('backToChannel'), onBack: onClose },
+    title: dashboard.data?.title ?? t('dashboard'),
   })
 
   return (
     <SidePanelShell
-      ariaLabel="Dashboard workspace"
+      ariaLabel={t('workspace')}
       isClosing={false}
       onClose={onClose}
       panelWidth={geometry.panelWidth}
@@ -123,17 +125,17 @@ export const DashboardWorkspacePanel = ({
       {nativeBarOwnsHeader ? (
         // The revision and realtime line is content the bar has no lane for.
         <p className="shrink-0 truncate px-4 pb-2 pt-3 text-xs text-[color:var(--tx3)]">
-          {dashboard.data ? `Revision ${dashboard.data.revision} · ${realtime}` : 'Loading dashboard'}
+          {dashboard.data ? t('revision', { revision: dashboard.data.revision, status: realtime }) : t('loadingDashboard')}
         </p>
       ) : (
       <header className="flex shrink-0 items-center gap-2 border-b border-[color:var(--sep)] px-4 py-3">
-        {phoneLayout ? <PhoneBackButton label="Back to channel" onBack={onClose} /> : null}
+        {phoneLayout ? <PhoneBackButton label={t('backToChannel')} onBack={onClose} /> : null}
         <div className="min-w-0 flex-1">
           <h2 className="truncate text-sm font-semibold text-[color:var(--tx)]">
-            {dashboard.data?.title ?? 'Dashboard'}
+            {dashboard.data?.title ?? t('dashboard')}
           </h2>
           <p className="truncate text-xs text-[color:var(--tx3)]">
-            {dashboard.data ? `Revision ${dashboard.data.revision} · ${realtime}` : 'Loading dashboard'}
+            {dashboard.data ? t('revision', { revision: dashboard.data.revision, status: realtime }) : t('loadingDashboard')}
           </p>
         </div>
         {(() => {
@@ -146,7 +148,7 @@ export const DashboardWorkspacePanel = ({
               onClick={saveEditedLayout}
               type="button"
             >
-              {saveLayout.isPending ? 'Saving…' : 'Done'}
+              {saveLayout.isPending ? t('saving') : t('done')}
             </button>
           ) : (
             <button
@@ -154,13 +156,13 @@ export const DashboardWorkspacePanel = ({
               onClick={beginEditingLayout}
               type="button"
             >
-              Edit layout
+              {t('editLayout')}
             </button>
           )
         })()}
         {phoneLayout ? null : (
           <button
-            aria-label="Close dashboard workspace"
+            aria-label={t('closeWorkspace')}
             className="admin-icon-button"
             onClick={onClose}
             type="button"
@@ -178,8 +180,8 @@ export const DashboardWorkspacePanel = ({
           >
             <p>
               {isRevisionConflict
-                ? 'This dashboard changed while you were editing. Your layout draft is still here.'
-                : 'The dashboard layout could not be saved. Your layout draft is still here.'}
+                ? t('conflict')
+                : t('saveError')}
             </p>
             <div className="mt-2 flex flex-wrap gap-2">
               <button
@@ -190,7 +192,7 @@ export const DashboardWorkspacePanel = ({
                 }}
                 type="button"
               >
-                Reload current layout
+                {t('reloadLayout')}
               </button>
               <button
                 className="admin-button admin-button-primary text-xs"
@@ -198,14 +200,14 @@ export const DashboardWorkspacePanel = ({
                 onClick={retryDraftAgainstCurrentRevision}
                 type="button"
               >
-                Keep and retry
+                {t('keepRetry')}
               </button>
             </div>
           </section>
         ) : null}
         {dashboard.isError ? (
           <div className="rounded-lg border border-[color:var(--sep)] bg-[color:var(--panel)] p-3 text-sm text-[color:var(--tx3)]">
-            This dashboard is unavailable. Check your access or return to the conversation and try again.
+            {t('dashboardUnavailable')}
           </div>
         ) : dashboard.data ? (
           <DashboardCanvas
@@ -219,8 +221,8 @@ export const DashboardWorkspacePanel = ({
           <SkeletonBlock className="h-64 w-full rounded-lg" />
         )}
         {sourceNotes.data && sourceNotes.data.length > 0 ? (
-          <section aria-label="Source notes" className="mt-5 border-t border-[color:var(--sep)] pt-3">
-            <h3 className="text-xs font-semibold text-[color:var(--tx)]">Source notes</h3>
+          <section aria-label={t('sourceNotes')} className="mt-5 border-t border-[color:var(--sep)] pt-3">
+            <h3 className="text-xs font-semibold text-[color:var(--tx)]">{t('sourceNotes')}</h3>
             <ul className="mt-2 space-y-1 text-xs text-[color:var(--tx3)]">
               {sourceNotes.data.map((source) => {
                 const attribution = dashboard.data?.presentation.attributions.find(
@@ -230,10 +232,10 @@ export const DashboardWorkspacePanel = ({
                 return (
                   <li key={source.id}>
                     <span className="text-[color:var(--tx2)]">{attribution?.label ?? source.name}</span>
-                    {' · '}{source.kind === 'static' ? 'static import' : 'HTTPS source'}
+                    {' · '}{source.kind === 'static' ? t('staticImport') : t('httpsSource')}
                     {source.sourceReference ? ` · ${source.sourceReference}` : ''}
                     {source.canonicalUrl ? ` · ${source.canonicalUrl}` : ''}
-                    {source.contentDigest ? ` · digest ${source.contentDigest.slice(0, 12)}` : ''}
+                    {source.contentDigest ? ` · ${t('digest')} ${source.contentDigest.slice(0, 12)}` : ''}
                   </li>
                 )
               })}

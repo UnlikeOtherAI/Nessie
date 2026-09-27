@@ -6,6 +6,7 @@
  * and widget cards, not a dashboard-shaped second implementation.
  */
 
+import { useTranslation } from 'react-i18next'
 import type { DashboardLayout, DashboardWidgetKind } from '@nessie/schemas'
 
 import {
@@ -28,6 +29,7 @@ const DashboardWidgetSlot = ({
   editable: boolean
   widget: DashboardWidgetRecord
 }) => {
+  const { t } = useTranslation('dashboards')
   const { data: projection, refetch } = useWidgetData(widget.id, { compact })
   const refreshWidget = useRefreshWidgetData()
   const retry = () => {
@@ -44,7 +46,7 @@ const DashboardWidgetSlot = ({
         <div
           className="dashboard-widget-handle absolute inset-x-0 top-0 h-6 cursor-move"
           style={{ zIndex: OVERLAY_LAYER.stack }}
-          title="Drag to move"
+          title={t('dragToMove')}
         />
       ) : null}
       {projection ? (
@@ -112,13 +114,14 @@ export const DashboardCanvas = ({
   onLayoutChange?: (layout: DashboardLayout) => void
   widgetKinds: Map<string, DashboardWidgetKind>
 }) => {
+  const { t } = useTranslation('dashboards')
   const completeLayout = completeDashboardLayout(layout, dashboard.widgets, widgetKinds)
   const insights = dashboard.presentation.insights
 
   return (
     <div className={dashboard.presentation.style === 'executive' ? 'space-y-3' : undefined}>
       {insights.length > 0 ? (
-        <section aria-label="Dashboard insights" className="grid gap-2 sm:grid-cols-2">
+        <section aria-label={t('insights')} className="grid gap-2 sm:grid-cols-2">
           {insights.map((insight) => (
             <p
               className="rounded-md border border-[color:var(--sep)] bg-[color:var(--panel-soft)] px-3 py-2 text-xs text-[color:var(--tx2)]"
@@ -131,7 +134,7 @@ export const DashboardCanvas = ({
       ) : null}
       {dashboard.presentation.filters.length > 0 ? (
         <p className="text-xs text-[color:var(--tx3)]" data-testid="dashboard-active-filters">
-          Filtered: {dashboard.presentation.filters.map((filter) => filter.label).join(', ')}
+          {t('filtered', { filters: dashboard.presentation.filters.map((filter) => filter.label).join(', ') })}
         </p>
       ) : null}
       <DashboardGrid
