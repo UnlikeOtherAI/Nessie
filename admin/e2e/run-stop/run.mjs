@@ -23,8 +23,11 @@ import { verifyReactionFeedback } from './reaction-proof.mjs'
  *   Stop is cooperative, and ends only when the run leaves its live state
  *   (the bubble's `stream.done`, the header's `run.updated`);
  * - a refusal puts Stop back with the server's reason;
- * - the target is the design system's action button: 26px under a mouse, 44px
- *   under a finger.
+ * - the target is sized like the message actions — 26px under a mouse, 44px
+ *   under a finger — and draws a 22px framed stop inside it at either size;
+ * - on a bigger screen (`split`) every bubble is one line — name, the latest
+ *   thought and Stop on one row — and only a phone gives the full bubble its
+ *   second row.
  *
  * It refuses to adopt an admin already listening, so a run beside another
  * checkout's dev server cannot drive that checkout's components.
@@ -92,6 +95,15 @@ const boxOf = async (locator) => {
   return box
 }
 
+const middleOf = (box) => box.y + box.height / 2
+
+// The bubble's name, ticker and Stop, measured together.
+const bubbleParts = async (bubble, name) => ({
+  name: await boxOf(bubble.getByText(name, { exact: true })),
+  stop: await boxOf(bubble.getByTestId('run-stop-frame')),
+  ticker: await boxOf(bubble.locator('.thinking-ticker')),
+})
+
 const admin = await startAdmin({ reuseExisting: false })
 const browser = await launchBrowser()
 try {
@@ -119,7 +131,24 @@ try {
     'the reply-thread thinking bubble has no Live separator')
   const desktopBox = await boxOf(stopCto)
   assert.ok(Math.round(desktopBox.width) === 26 && Math.round(desktopBox.height) === 26,
-    `Stop is the 26px action button under a mouse, got ${desktopBox.width}×${desktopBox.height}`)
+    `Stop is a 26px target under a mouse, got ${desktopBox.width}×${desktopBox.height}`)
+  const desktopFrame = await boxOf(stopCto.getByTestId('run-stop-frame'))
+  assert.ok(Math.round(desktopFrame.width) === 22 && Math.round(desktopFrame.height) === 22,
+    `Stop draws a 22px frame under a mouse, got ${desktopFrame.width}×${desktopFrame.height}`)
+  for (const [bubble, name] of [
+    [ctoBubble, 'CTO'],
+    [replyThread.getByTestId('thinking-bubble'), 'Agent Designer'],
+    [channel.getByTestId('thinking-bubble').filter({ hasText: 'Researcher' }), 'Researcher'],
+  ]) {
+    assert.equal(await bubble.getAttribute('data-one-line'), 'true', `${name}: one line on a bigger screen`)
+    const parts = await bubbleParts(bubble, name)
+    for (const part of ['ticker', 'stop']) {
+      assert.ok(Math.abs(middleOf(parts[part]) - middleOf(parts.name)) <= 2,
+        `${name}: the ${part} shares the name's row, ${middleOf(parts[part])} vs ${middleOf(parts.name)}`)
+    }
+    assert.ok(parts.ticker.x >= parts.name.x + parts.name.width,
+      `${name}: the ticker follows the name on its row`)
+  }
   await page.screenshot({ fullPage: true, path: resolve(screenshots, '01-live.png') })
 
   // Preserve post -> think -> post, with the active bubble under every update.
@@ -245,10 +274,21 @@ try {
     viewport: { height: 844, width: 390 },
   })
   for (const name of ['Stop CTO', 'Stop Researcher', 'Stop Release manager']) {
-    const phoneBox = await boxOf(phone.page.getByRole('button', { name, exact: true }))
+    const phoneStop = phone.page.getByRole('button', { name, exact: true })
+    const phoneBox = await boxOf(phoneStop)
     assert.ok(phoneBox.width >= 44 && phoneBox.height >= 44,
       `${name} is a 44px target under a finger, got ${phoneBox.width}×${phoneBox.height}`)
+    const phoneFrame = await boxOf(phoneStop.getByTestId('run-stop-frame'))
+    assert.ok(Math.round(phoneFrame.width) === 22 && Math.round(phoneFrame.height) === 22,
+      `${name} draws the same 22px frame under a finger, got ${phoneFrame.width}×${phoneFrame.height}`)
   }
+  // A phone gives the full bubble a second row: the ticker under the name.
+  const phoneCto = phone.page.getByRole('region', { name: 'Channel', exact: true })
+    .getByTestId('thinking-bubble').filter({ hasText: 'CTO' })
+  assert.equal(await phoneCto.getAttribute('data-one-line'), null, 'the full bubble has two rows on a phone')
+  const phoneParts = await bubbleParts(phoneCto, 'CTO')
+  assert.ok(phoneParts.ticker.y >= phoneParts.name.y + phoneParts.name.height,
+    'on a phone the ticker sits under the name')
   await phone.page.screenshot({ fullPage: true, path: resolve(screenshots, '08-phone.png') })
   assert.deepEqual(phone.errors, [])
   await phone.context.close()
