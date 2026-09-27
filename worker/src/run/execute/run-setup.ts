@@ -619,7 +619,8 @@ export const prepareRunExecution = async (
       canGrantBrowserTools: resolvedToolIds.has('agent_tool_access_set'),
       ownToolsetFixed: Boolean(context.agent.systemSlug),
       hasAccountConnectionsTool: resolvedToolIds.has('account_connections_list'),
-      hasIntegrationGuide: context.agent.agentKind === 'personal_assistant' && toolSpecEnabled,
+      hasIntegrationGuide: toolSpecEnabled
+        && (context.agent.agentKind === 'personal_assistant' || resolvedToolIds.has('agent_tool_catalog')),
       temporaryBrowserAccess,
       todoFacts,
       documents: documentsHome

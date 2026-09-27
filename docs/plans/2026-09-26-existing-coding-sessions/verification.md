@@ -74,3 +74,17 @@ has promoted the change. Required CI checks and PR merge are separate release
 gates. Claude Desktop channel support, attaching a channel to a client already
 running without one, and exact-turn Steer/Interrupt remain unsupported or
 unverified and are reported that way in the capability response.
+
+## Installation regression checks
+
+Upgrading an existing terminal or Codex pairing must preserve its managed
+configuration and digest while enabling native session access. Runtime defaults
+are converted back to provider-specific input before the upgrade is persisted;
+Claude-only tool arrays must never enter terminal or Codex configuration files.
+The executor policy test exercises the saved-state upgrade and its idempotence.
+
+On macOS, the console document uses an absolute file URL for both the WebKit
+navigation guard and its native message bridge. A bundle-relative URL can refer
+to the same file yet fail Foundation equality, leaving the settings window blank.
+Verify the installed app renders its settings and reports the paired daemon as
+running before calling a Mac installation complete.

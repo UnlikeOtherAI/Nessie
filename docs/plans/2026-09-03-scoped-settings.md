@@ -146,7 +146,13 @@ Shipped on `claude/settings-scopes`. Deltas from the sketch above:
 - **The cloud browser flipped precedence.** Most specific wins
   (user > team > org) unless a level above locked `browser.connection`.
   Connections gained a `team` scope; an unattended run may use it, because a
-  team account is shared, but still never a personal one.
+  team account is shared, but still never a personal one. Saved browsers use
+  this same cascade (corrected 2026-09-27), with the authorised work channel
+  supplying the team. Shared agents never select personal accounts; private
+  agent visibility alone does not require one. Contexts remain keyed by
+  connection, and opening a saved session rechecks its team/person scope.
+  Private website sign-in and cookie import keep their separate personal-account
+  and private-home requirements.
 - **Team names are refused where UOA owns them.** `PATCH /api/teams/:id`
   answers `TEAM_NAME_OWNED_BY_IDP` when `externalWorkspaceId` is set; a local
   install with no IdP may rename. Writing the mirror would have been the second

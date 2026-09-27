@@ -1,4 +1,5 @@
 export const GRANTED_ANSWER = 'CTO now has browser access and speaks with the Puck voice.'
+export const ACCOUNTS_ANSWER = 'Browserbase and Kimi are connected.'
 export const EMAIL_ANSWER = 'Use the secure email form below to connect your account.'
 export const SLACK_ANSWER = 'The Slack card shows your connection state and lets you sign in.'
 export const REVOKED_ANSWER = 'I removed CTO browser access. Its voice remains Puck.'
@@ -20,9 +21,10 @@ export const buildDesignerScenarios = (parseScenario, { scope, browserTool }) =>
         usage: { inputTokens: 100, outputTokens: 2_048 },
       },
       toolTurn('tool_spec', {
-        names: ['account_connections_list', 'agent_tool_access_inspect', 'agent_tool_access_set', 'agent_update'],
+        names: ['account_connections_list', 'agent_tool_catalog', 'agent_tool_access_inspect', 'agent_tool_access_set', 'agent_update'],
       }, 0),
       toolTurn('account_connections_list', {}, 'accounts'),
+      toolTurn('agent_tool_catalog', { query: 'executor_agent_grant_prepare' }, 'catalogue'),
       toolTurn('agent_tool_access_inspect', { agentId: scope.agentId }, 1),
       toolTurn('agent_tool_access_set', {
         agentId: scope.agentId, toolRegistryEntryId: browserTool.id, enabled: true,
@@ -37,7 +39,7 @@ export const buildDesignerScenarios = (parseScenario, { scope, browserTool }) =>
     turns: [
       toolTurn('tool_spec', { names: ['account_connections_list'] }, 'pa-spec'),
       toolTurn('account_connections_list', {}, 'pa-accounts'),
-      { text: 'Your team browser account and Kimi plan are saved. Shall I ask Agent Designer to arrange access?' },
+      { text: ACCOUNTS_ANSWER },
     ],
     utility: { text: '{}' },
   }),

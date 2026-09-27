@@ -41,9 +41,12 @@ param, and the project's seven route entries. They are now one model —
 const [tab, selectTab] = useTabParam('tab', CHANNEL_TABS, 'messages')
 ```
 
-Channel settings uses its own `channelSettingsTab` parameter, so choosing Agent
-decisions preserves the channel's current `tab` and survives reopening the dialog
-or reloading. Tab changes replace the current history entry.
+A conversation's Details keeps its section in `section`, beside the
+conversation's own `tab`, so choosing How agents respond preserves the
+channel's current `tab` and survives closing Details, reopening it or
+reloading. People is the one section that is a route (`/info/members`),
+because Add people is a screen over it; switching to or from it replaces the
+entry exactly as a tab change does.
 
 It reads the param, validates it against the strip's own values (an unknown or
 absent value reads as the fallback, so an old bookmark degrades to the tab the
@@ -116,7 +119,8 @@ shrinks.
 | a knowledge space (`KnowledgeWorkspace`) | `view` | `full` · `column` · `tree` (default: the `knowledgeViewMode` cookie) |
 | an agent's screen (`AgentScreenViewer`) | `browserTab` | one per tab the agent's cloud browser has open |
 | a project board (`ProjectView`) | `board` | one per board of the project (default: the project's default board) |
-| project settings (`ProjectSettingsPage`) | `section` | `boards`; `board` selects which board inside it |
+| project settings (`ProjectSettingsPage`) | `section` | `general` · `people` · `boards` · `fields` · `sources` (Connected tools) · `computers`; a change clears `source`, which selects one connected tool inside Connected tools |
+| a conversation's Details (`useDetailsSection`) | `section` | `general` · `agents` · `notifications` · `responses` · `automations` (as the conversation offers); People is the `/info/members` route, not a value |
 | the members roster (`MembersRosterPanel`) | `tab` | `active` · `pending` · `deactivated` · `automatic` (as the org offers; on a team's roster only for the working team, whose rules its routes read) |
 | the local roster (`LocalPeopleRoster`, an install with no sign-in provider) | `tab` | `active` · `deactivated` |
 | connected mail (`ConnectedMailPage`) | `filter` | `all` · `unread` |
@@ -147,8 +151,12 @@ own list state passes `useTabParam` the params that belong to a tab
 tab's `?search=` never narrows the next tab's list.
 
 **Projects keep seven routes.** `/projects/:id` and its `/board`, `/backlog`,
-`/insights`, `/docs`, `/executors`, `/settings` siblings stay real routes so
-each is linkable. The sections are chosen in one place — the Projects sidebar
+`/insights`, `/docs`, `/dashboards`, `/settings` siblings stay real routes so
+each is linkable. A project's computers are a section of Settings, not a route
+of their own. `/projects/:id` is the project's one Overview: the Channels
+sidebar opens it too, so a push from a conversation pops back to that
+conversation by §8's origin rule, while a cold link falls back to the
+Projects list, the row's declared parent. The sections are chosen in one place — the Projects sidebar
 draws them as the project's subpages, from the single list in
 `navigation/project-sections.ts`; the project header carries no section
 dropdown. A section link inside the project already on screen navigates with
@@ -166,15 +174,17 @@ of them is selected. Every open/closed state of that tree is remembered:
 the two section headers, which projects have their sections open, and which
 projects have their boards open.
 
-**Board administration is a nested project flow.** `/projects/:id/boards` is
-the board directory, reached from the working board's Configure menu and from
-the sidebar's creation doorway; its Back parent is `/projects/:id/board`.
+**Board administration lives in Settings.** A project's boards are listed in
+Settings › Boards (`/projects/:id/settings?section=boards`), which the working
+board's Configure menu opens: Board settings… falls back to it when no board
+is selected, and New board… adds `&create=board`, a one-shot intent that opens
+the create dialog over the list and leaves the address.
 `/projects/:id/boards/:boardId/settings` is one board's settings, with
-`?tab=general|columns|watchers` selected through `useTabParam`; its Back parent
-is the board directory. The settings strip's former
-`?section=boards[&board=…|&create=board]` forms remain redirects so bookmarks
-and existing doors reach the same flow without making the old all-in-one
-surface another home.
+`?tab=general|columns|watchers|labels` selected through `useTabParam`. It is
+reached from the list, from the board and from a board just created, so its
+row is `parent: 'origin'`: Back returns to whichever opened it, and a cold link
+falls back to the project's Settings. There is no board directory route and no
+redirect from the old addresses.
 
 **Transient radio strips are not tab hosts.** A compact form choice may render
 the shared `TabBar` in `radiogroup` mode so it gets the same sliding selection

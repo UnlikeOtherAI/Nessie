@@ -150,7 +150,7 @@ export const EXECUTOR_AGENT_GRANT_PREPARE_TOOL_DEFINITION: BuiltinToolDefinition
     + 'operation its active reviewed policy names, except workspace.promote, which only a person can '
     + 'issue. There is no per-operation pick here — access to an executor is access to everything on '
     + 'it. It posts a confirmation card in this conversation, where the requesting person reviews and '
-    + 'confirms the exact change, and an allow requires fresh account verification; an agent can '
+    + 'confirms the exact change by pressing Allow access; no additional code is required. An agent can '
     + 'never grant executor access to itself or to another agent.',
   parameters: {
     type: 'object',

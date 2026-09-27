@@ -1,27 +1,22 @@
-export const LARGE_PHONE_LANDSCAPE_MIN_LONG_EDGE_DP = 900
+export const LARGE_DISPLAY_MIN_SHORT_EDGE_DP = 600
 
 type PhoneDimensions = {
   height: number
   width: number
 }
 
-type NativePhoneOrientationTarget = PhoneDimensions & {
+type NativeDisplayOrientationTarget = PhoneDimensions & {
   isPad: boolean
-  platform: string
 }
 
-// The 900dp long-edge gate admits the current Max-class iPhones (for example,
-// iPhone 16 Pro Max at 956dp) without making ordinary 6.1–6.7 inch phones
-// rotate into a cramped two-column team.
-export const supportsLargePhoneLandscape = ({
+// Use the physical display's shorter edge so a tall phone or foldable cover
+// stays portrait while an unfolded inner display can rotate in either posture.
+export const supportsLargeDisplayRotation = ({
   height,
   isPad,
-  platform,
   width,
-}: NativePhoneOrientationTarget): boolean => (
-  platform === 'ios'
-  && !isPad
-  && Math.max(width, height) >= LARGE_PHONE_LANDSCAPE_MIN_LONG_EDGE_DP
+}: NativeDisplayOrientationTarget): boolean => (
+  isPad || Math.min(width, height) >= LARGE_DISPLAY_MIN_SHORT_EDGE_DP
 )
 
 export const isLandscape = ({ height, width }: PhoneDimensions): boolean => width > height

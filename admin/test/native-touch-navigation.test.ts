@@ -214,7 +214,8 @@ test('the native phone home chrome delegates team, history, account, and Channel
   // account lanes still belong to a tab root.
   assert.match(nativeApp, /shouldShowNativePhoneNavBar\(/)
   assert.match(nativeApp, /shouldShowNativePhoneRootLanes\(/)
-  assert.match(nativeApp, /largePhoneLandscapeCapable/)
+  assert.match(nativeApp, /supportsLargeDisplayRotation\(/)
+  assert.match(nativeApp, /displayCanRotate && isLandscape\(/)
   assert.match(nativeApp, /large-phone-landscape/)
   assert.match(
     nativeApp,

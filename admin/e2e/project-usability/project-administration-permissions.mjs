@@ -97,6 +97,8 @@ export const exerciseProjectAdministrationPermissions = async ({
       await page.getByRole('menuitem', { name: 'New board…', exact: true }).click()
       const boardDialog = page.getByRole('dialog', { name: 'New board' })
       await boardDialog.waitFor()
+      // The board list lives in Settings › Boards, which the dialog opens over.
+      await page.waitForURL(new RegExp(`/projects/${project.id}/settings\\?section=boards$`, 'u'))
       await boardDialog.getByRole('button', { name: 'Cancel', exact: true }).click()
       await boardDialog.waitFor({ state: 'hidden' })
 

@@ -21,29 +21,29 @@ const CHANNEL = 'channels:2:channels:channel'
 
 test('a layer holds a stack of publishers, and the topmost one is the bar', () => {
   resetScreenBars()
-  // The exact shape of `/channels/:id/info`: the channel's own header and a
-  // full-screen overlay drawn over it, both in one layer. Keyed as a slot,
-  // last-writer-wins would put the channel's title over the info screen.
+  // The shape of a reply thread on a phone: the channel's own header and a
+  // full-screen thread drawn over it, both in one layer. Keyed as a slot,
+  // last-writer-wins would put the channel's title over the thread.
   publishScreenBar(CHANNEL, 'channel-header', bar('#design', 'Channels'))
-  publishScreenBar(CHANNEL, 'info-overlay', bar('Conversation info', 'Back'))
-  assert.equal(screenBarFor(CHANNEL)?.title, 'Conversation info')
+  publishScreenBar(CHANNEL, 'thread-overlay', bar('Thread', 'Back'))
+  assert.equal(screenBarFor(CHANNEL)?.title, 'Thread')
 
-  unpublishScreenBar(CHANNEL, 'info-overlay')
+  unpublishScreenBar(CHANNEL, 'thread-overlay')
   assert.equal(screenBarFor(CHANNEL)?.title, '#design')
 })
 
 test('a re-publish updates in place and never climbs over the overlay above it', () => {
   resetScreenBars()
   publishScreenBar(CHANNEL, 'channel-header', bar('#design', 'Channels'))
-  publishScreenBar(CHANNEL, 'info-overlay', bar('Conversation info', 'Back'))
+  publishScreenBar(CHANNEL, 'thread-overlay', bar('Thread', 'Back'))
 
   // The channel header re-renders constantly under an open overlay — presence,
   // unread counts, call state. A publisher that removed and re-appended itself
-  // would take the top and put the channel's title back over the info screen.
+  // would take the top and put the channel's title back over the thread.
   publishScreenBar(CHANNEL, 'channel-header', bar('#design (2 unread)', 'Channels'))
-  assert.equal(screenBarFor(CHANNEL)?.title, 'Conversation info')
+  assert.equal(screenBarFor(CHANNEL)?.title, 'Thread')
 
-  unpublishScreenBar(CHANNEL, 'info-overlay')
+  unpublishScreenBar(CHANNEL, 'thread-overlay')
   assert.equal(screenBarFor(CHANNEL)?.title, '#design (2 unread)')
 })
 
@@ -58,14 +58,14 @@ test('a re-publish replaces the handlers even when nothing visible changed', () 
   assert.equal(ran, 'second')
 })
 
-test('bars are keyed by layer, so a channel and its info route do not collide', () => {
+test('bars are keyed by layer, so a channel and its Details routes do not collide', () => {
   resetScreenBars()
   // Both are `channels:channel` by the classifier's key and both are alive in
   // the stack; only the depth in `layerKey` tells them apart.
   publishScreenBar('channels:2:channels:channel', 'a', bar('#design', 'Channels'))
-  publishScreenBar('channels:3:channels:channel', 'b', bar('Members', 'Conversation info'))
+  publishScreenBar('channels:3:channels:channel', 'b', bar('Add people', 'Back to People'))
   assert.equal(screenBarFor('channels:2:channels:channel')?.title, '#design')
-  assert.equal(screenBarFor('channels:3:channels:channel')?.title, 'Members')
+  assert.equal(screenBarFor('channels:3:channels:channel')?.title, 'Add people')
 })
 
 test('a stage fallback shows only while nothing in the layer has published', () => {
