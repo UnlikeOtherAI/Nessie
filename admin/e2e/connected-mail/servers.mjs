@@ -1,14 +1,18 @@
-import { spawn } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { ADMIN_PORT, ADMIN_URL } from '../navigation/lib/config.mjs'
+import { ADMIN_PORT, ADMIN_URL, adminMode } from '../navigation/lib/config.mjs'
+import { startAdmin as startHarnessAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const adminRoot = resolve(here, '..', '..')
 const repoRoot = resolve(adminRoot, '..')
-const vite = resolve(repoRoot, 'node_modules', '.bin', 'vite')
+
+// How long a probe waits for an answer: the navigation harness's own, since a
+// dev server that is up but busy compiling can take more than a second to
+// answer — and a probe that gives up early reads it as nothing listening.
+const PROBE_TIMEOUT_MS = 2_000
 
 // The port is decided in one place for every browser suite
 // (`../navigation/lib/config.mjs`), so `NAV_E2E_ADMIN_PORT` moves this suite
@@ -54,7 +58,7 @@ const refusedProbe = nearestPackageAbove()
 const probeStatus = async (absolutePath) => {
   try {
     const response = await fetch(`${adminUrl}/@fs/${absolutePath}`, {
-      signal: AbortSignal.timeout(2_000),
+      signal: AbortSignal.timeout(PROBE_TIMEOUT_MS),
     })
     return response.status
   } catch {
@@ -76,7 +80,7 @@ const probeStatus = async (absolutePath) => {
 const identify = async () => {
   let index
   try {
-    index = await fetch(adminUrl, { signal: AbortSignal.timeout(1_000) })
+    index = await fetch(adminUrl, { signal: AbortSignal.timeout(PROBE_TIMEOUT_MS) })
   } catch {
     return 'unreachable'
   }
@@ -111,22 +115,17 @@ export const startAdmin = async () => {
   const owner = await identify()
   if (owner === 'ours') return { adopted: true, stop: async () => {} }
   if (owner === 'foreign') throw new Error(occupiedMessage())
-  if (!existsSync(vite)) throw new Error('Vite is missing — run pnpm install first.')
-  const child = spawn(vite, ['--port', String(ADMIN_PORT), '--strictPort'], {
-    cwd: adminRoot, detached: true, env: process.env, stdio: ['ignore', 'pipe', 'pipe'],
-  })
-  const output = []
-  child.stdout.on('data', (chunk) => output.push(String(chunk)))
-  child.stderr.on('data', (chunk) => output.push(String(chunk)))
+  if (adminMode() === 'preview') {
+    throw new Error('This suite needs Vite\'s development server; unset NAV_E2E_ADMIN_MODE=preview.')
+  }
+  // Started as every other browser suite starts it: node running Vite's own
+  // entry in a process group of its own, stopped with its whole tree
+  // (`taskkill /t` on Windows). A direct spawn of `node_modules/.bin/vite`
+  // runs a shell shim, which Windows cannot execute (ENOENT).
+  const server = await startHarnessAdmin({ reuseExisting: false })
   if (!await waitForOurs()) {
-    try { process.kill(-child.pid, 'SIGKILL') } catch { /* process already exited */ }
-    throw new Error(`Vite did not start on ${ADMIN_PORT}:\n${output.join('').slice(-3_000)}`)
+    await stopProcess(server)
+    throw new Error(`The admin on ${ADMIN_PORT} is not this worktree's:\n${server.output().slice(-3_000)}`)
   }
-  return {
-    adopted: false,
-    stop: async () => {
-      if (child.exitCode !== null) return
-      try { process.kill(-child.pid, 'SIGTERM') } catch { child.kill('SIGTERM') }
-    },
-  }
+  return { adopted: false, stop: () => stopProcess(server) }
 }

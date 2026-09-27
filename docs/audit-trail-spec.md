@@ -444,6 +444,9 @@ people.
   sentence: "All 12,431 entries verified, none altered", the entries older
   than the chain counted separately, or the kind of break and how many
   entries before it are intact, with a link to the entry it stopped at.
+- **On a phone** Export and Verify integrity are their icons (`compact` on the
+  `single` layout), each still named for a screen reader and in its tooltip,
+  so the header keeps "Organisation" and "Security" whole beside them.
 
 ### Domain facade
 

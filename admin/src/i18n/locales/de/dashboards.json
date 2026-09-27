@@ -163,15 +163,13 @@
       "detail": "Die Computer, die der Agent verwenden darf, sind offline. Schalten Sie einen wieder ein oder ändern Sie die Auswahl.",
       "title_few": "{{triggerName}}: {{countLabel}} Tickets warten auf einen Computer"
     },
-    "mailboxes": {
-      "title_one": "{{teamName}}: {{countLabel}} freigegebenes Postfach muss neu angemeldet werden",
-      "title_other": "{{teamName}}: {{countLabel}} freigegebene Postfächer müssen neu angemeldet werden",
-      "detail": "Agenten können daraus erst wieder lesen und senden, wenn sich jemand erneut anmeldet.",
-      "title_few": "{{teamName}}: Bei {{countLabel}} freigegebenen Postfächern ist eine erneute Anmeldung nötig"
-    },
-    "cloudBrowser": {
-      "title": "Das Cloud-Browser-Konto des Unternehmens benötigt Aufmerksamkeit",
-      "detail": "Agenten können mit dem Unternehmenskonto erst wieder browsen, wenn es funktioniert."
+    "accounts": {
+      "teamTitle_one": "{{teamName}}: {{countLabel}} Konto erfordert Aufmerksamkeit",
+      "teamTitle_other": "{{teamName}}: {{countLabel}} Konten erfordern Aufmerksamkeit",
+      "companyTitle_one": "{{countLabel}} Unternehmenskonto erfordert Aufmerksamkeit",
+      "companyTitle_other": "{{countLabel}} Unternehmenskonten erfordern Aufmerksamkeit",
+      "detail_one": "Agenten können es erst wieder nutzen, wenn es funktioniert. Unter Firmenverbindungen steht, was zu tun ist.",
+      "detail_other": "Agenten können sie erst wieder nutzen, wenn sie funktionieren. Unter Firmenverbindungen steht, was zu tun ist."
     },
     "automaticAccess": {
       "title_one": "{{countLabel}} Regel für automatischen Teamzugriff muss erneut autorisiert werden",

@@ -1,13 +1,16 @@
 import { useQuery } from '@tanstack/react-query'
-import type { TeamMembersResponse } from '@nessie/schemas'
+import type { MemberRosterPage, TeamMemberRecord } from '@nessie/schemas'
 import { teamKeys } from '../team/keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
 
 /**
- * The working team's roster on an UnlikeOtherAI session, as the knowledge
- * sharing dialogs read it. Every record is served live from UOA and nothing is
- * persisted locally. People are addressed by their UOA subject, never a local
- * user id.
+ * The working team's people on an UnlikeOtherAI session, as the knowledge
+ * sharing dialogs read them. `GET /api/team/members` answers one page of the
+ * provider's roster as `{ items, permissions }`; the dialogs need the people
+ * alone, so this hands them `items`. Every record is served live from UOA and
+ * nothing is persisted locally. People are addressed by their UOA subject,
+ * never a local user id; `userId` is the local id a grant names, where one
+ * exists.
  *
  * Admin › People does not read this: it reads the people model
  * (`GET /api/people`) through `./member-roster`, which names its team.
@@ -15,9 +18,10 @@ import { useApiClient } from '../../providers/ApiClientProvider'
 export const useTeamMembers = (enabled = true) => {
   const apiClient = useApiClient()
 
-  return useQuery<TeamMembersResponse>({
+  return useQuery({
     enabled,
+    queryFn: () => apiClient.get<MemberRosterPage<TeamMemberRecord>>('/api/team/members'),
     queryKey: teamKeys.members,
-    queryFn: () => apiClient.get('/api/team/members'),
+    select: (page): TeamMemberRecord[] => page.items,
   })
 }
