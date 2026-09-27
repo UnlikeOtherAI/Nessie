@@ -21,6 +21,7 @@ import { DOCUMENT_TRIGGER_NEEDS_A_PERSON, resolveDocumentChangedTrigger } from '
 import { resolveTicketChangedTrigger } from './trigger-ticket-config.js'
 import { unreleasedTriggerTypeRefusal } from './trigger-type-availability.js'
 import { acquireAgentTodoAgentLock } from './agent-todo-lock.js'
+import { isOwnPersonalAssistantChannel, personalAssistantTriggerTypeRefusal } from './personal-assistant-triggers.js'
 
 /**
  * The config JSON is otherwise open-ended. This named check is the one place
@@ -69,7 +70,9 @@ type CreateAgentTriggerInput = {
  *
  * `authorUserId` is who set the trigger up, recorded for every type. It is
  * authorship only and grants nothing: no fire path reads it as the identity a
- * run acts as (docs/standards/ticket-work.md).
+ * run acts as (docs/standards/ticket-work.md). The identity a fire acts as is
+ * `launchOrigin`, stamped as `createdByUserId` with it: on a schedule, and on
+ * every type of Personal Assistant trigger, which is its author's own.
  *
  * A `ticket_changed` or `document_changed` config is resolved and checked
  * field by field (`resolveTicketChangedTrigger`, `resolveDocumentChangedTrigger`),
@@ -90,41 +93,6 @@ export const createAgentTrigger = async (
   // The surfaces refuse an unreleased type with its own sentence first; this
   // is the floor under them, before anything is read or written.
   if (unreleasedTriggerTypeRefusal(input.type)) return null
-  const clientConfig = stripServerOwnedTriggerConfig(input.config)
-  const isScheduled = SCHEDULER_TRIGGER_TYPES.includes(input.type)
-  const parsedLaunchOrigin = isScheduled
-    ? ScheduledTriggerLaunchOriginSchema.safeParse(trusted.launchOrigin)
-    : null
-  if (parsedLaunchOrigin && !parsedLaunchOrigin.success) {
-    return null
-  }
-  const launchOrigin = parsedLaunchOrigin?.success
-    ? parsedLaunchOrigin.data
-    : undefined
-  const authorUserId = launchOrigin?.userId ?? trusted.authorUserId
-  const authorship = authorUserId ? { authorUserId } : {}
-  const normalizedConfig = input.type === 'webhook'
-    ? { ...ensureWebhookConfig(clientConfig), ...authorship }
-    : {
-        ...clientConfig,
-        ...authorship,
-        ...(launchOrigin
-          ? {
-              createdByUserId: launchOrigin.userId,
-              launchOrigin,
-            }
-          : {}),
-      }
-
-  const normalizedNextRunAt = normalizeNextRunAt({
-    config: normalizedConfig,
-    nextRunAt: input.nextRunAt,
-    type: input.type,
-  })
-  if (SCHEDULER_TRIGGER_TYPES.includes(input.type) && !normalizedNextRunAt) {
-    return null
-  }
-
   const agent = await prisma.agent.findUnique({
     where: { id: agentId },
     select: {
@@ -141,9 +109,45 @@ export const createAgentTrigger = async (
   // delegates from — so an unattended fire would wield an absent person's
   // authority. Every blueprint declares `allowsSelfTriggers: false`; this is
   // that declaration enforced where triggers are actually written.
-  if (!agent || agent.agentKind === 'personal_assistant' || agent.systemSlug) {
+  if (!agent || agent.systemSlug) {
     return null
   }
+  // The Personal Assistant's triggers are its author's own
+  // (`personal-assistant-triggers.ts`): a type that needs no project channel,
+  // a launch identity on every type rather than only on a schedule, and its
+  // author's own PA conversation as the only target (checked in `create`).
+  const isPersonalAssistant = agent.agentKind === 'personal_assistant'
+  if (isPersonalAssistant && personalAssistantTriggerTypeRefusal(input.type)) {
+    return null
+  }
+  const clientConfig = stripServerOwnedTriggerConfig(input.config)
+  const isScheduled = SCHEDULER_TRIGGER_TYPES.includes(input.type)
+  const carriesLaunchOrigin = isScheduled || isPersonalAssistant
+  const parsedLaunchOrigin = carriesLaunchOrigin
+    ? ScheduledTriggerLaunchOriginSchema.safeParse(trusted.launchOrigin)
+    : null
+  if (parsedLaunchOrigin && !parsedLaunchOrigin.success) {
+    return null
+  }
+  const launchOrigin = parsedLaunchOrigin?.success
+    ? parsedLaunchOrigin.data
+    : undefined
+  const authorUserId = launchOrigin?.userId ?? trusted.authorUserId
+  const authorship = authorUserId ? { authorUserId } : {}
+  const launchIdentity = launchOrigin ? { createdByUserId: launchOrigin.userId, launchOrigin } : {}
+  const normalizedConfig = input.type === 'webhook'
+    ? { ...ensureWebhookConfig(clientConfig), ...authorship, ...launchIdentity }
+    : { ...clientConfig, ...authorship, ...launchIdentity }
+
+  const normalizedNextRunAt = normalizeNextRunAt({
+    config: normalizedConfig,
+    nextRunAt: input.nextRunAt,
+    type: input.type,
+  })
+  if (SCHEDULER_TRIGGER_TYPES.includes(input.type) && !normalizedNextRunAt) {
+    return null
+  }
+
   if (input.type === 'ticket_changed') {
     if (!agent.organizationId) return null
     return createTicketChangedTrigger(prisma, {
@@ -165,7 +169,7 @@ export const createAgentTrigger = async (
       input,
     })
   }
-  if (isScheduled) {
+  if (carriesLaunchOrigin) {
     if (!launchOrigin) {
       return null
     }
@@ -197,6 +201,11 @@ export const createAgentTrigger = async (
       targetThreadId: input.targetThreadId,
     })
     if (!target) return null
+    if (isPersonalAssistant && !(launchOrigin && await isOwnPersonalAssistantChannel(tx, {
+      channelId: target.channelId,
+      organizationId: launchOrigin.organizationId,
+      userId: launchOrigin.userId,
+    }))) return null
     const trigger = await tx.agentTrigger.create({
       data: {
         agentId,

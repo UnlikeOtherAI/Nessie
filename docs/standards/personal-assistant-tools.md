@@ -359,6 +359,51 @@ records those functions return (`ChannelRecord`, `AgentRecord`,
 `AgentTriggerRecord`, `CreateAgentTriggerBody`) moved to `@nessie/schemas` for
 the same reason; `api/src/contracts` re-exports them.
 
+## The Personal Assistant's own triggers
+
+The Personal Assistant holds triggers like any other agent: a schedule, an
+interval, a webhook, an event, or a manual run. One PA row serves the whole
+organisation, and every fire of a PA trigger acts as the person who set it
+up, so **a PA trigger is its author's own**. The rules live in
+`@nessie/team-admin` `personal-assistant-triggers.ts`, and every surface reads
+them from there:
+
+- **It acts as its author, whatever wakes it.** `createAgentTrigger` stamps
+  `createdByUserId` with the captured `launchOrigin` on every PA type, not
+  only on a schedule, and the worker's `resolveTriggerExecutionOrigin`
+  reconstructs that person for a webhook or an event exactly as for a
+  schedule (`worker/src/control/trigger-identity.test.ts`). The fire is still
+  not a live turn: `requiresLiveRequester` tools stay closed to it, as they
+  do on a `schedule_task` fire. `POST /api/triggers/:id/reauthorize` repairs
+  a PA trigger of any type, since each carries the identity it re-stamps.
+- **Only its author sees or changes it.** `resolveAgentTriggerHolder` answers
+  the PA with the caller's own triggers on it (`config.createdByUserId`), and
+  `isAgentTriggerAccessibleToActor` gives every by-id route the same answer,
+  so another owner's read, edit, pause or delete is "not found".
+  `GET /api/triggers`, `/api/triggers/scheduled` and the admin overview list a
+  viewer's own PA triggers and nobody else's. Anyone else changing one would
+  steer somebody's assistant as them. Managing triggers stays an
+  organisation owner's action, as it is for every agent.
+- **It posts only into its author's own PA conversation, and holds no
+  agent-only type.** A create or a retarget anywhere else is refused
+  (`TRIGGER_TARGET_INVALID` on `targetChannelId`), and so is a
+  `ticket_changed` or `document_changed` trigger (`TRIGGER_TYPE_UNAVAILABLE`
+  on `type`): those start work in a project channel.
+- **Where a person reaches it.** The Triggers tab of their own PA
+  conversation (`AgentTriggerPanel`, offered to an owner by
+  `isConversationTriggersTabAvailable`, which mirrors the holder rule through
+  `holdsTriggers`), and Automations, where the registry adds the viewer's
+  own PA record because `GET /api/agents` leaves it out. The editor offers
+  the PA only the types it may hold, and a board column's or a folder's
+  doorway never offers it (`agentsForTriggerType`). A global agent holds no
+  trigger, so its conversation offers no Triggers tab. The PA's shared agent
+  page has no Schedule tab: its triggers are personal and live in each
+  person's own conversation.
+
+`schedule_task` still writes the same rows from chat, for any member, and
+they appear on their author's Triggers tab. `agent_trigger_*` still refuse
+the PA: they act on another agent.
+
 ## Saved browser accounts and model plans
 
 `account_connections_list` is a metadata-only read for the Personal Assistant

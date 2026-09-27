@@ -5,6 +5,7 @@ import * as React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 
 import { TriggerMetaFields } from '../src/components/features/triggers/TriggerMetaFields'
+import { agentsForTriggerType } from '../src/components/features/triggers/trigger-holders'
 import {
   getDefaultCreateState,
   pinTriggerTarget,
@@ -112,4 +113,25 @@ test("an edit restates its saved target, except from that target's own panel", (
   const panel = render({ mode: 'edit', targetLocked: true, trigger })
   assert.doesNotMatch(panel, />CTO</)
   assert.match(panel, /id="trigger-channel"/)
+})
+
+// The Personal Assistant holds triggers too, each its author's own in their own
+// PA conversation — so never a ticket or document trigger, which start work in a
+// project channel (server: `personalAssistantTriggerTypeRefusal`).
+const PA = {
+  agentKind: 'personal_assistant', channelIds: ['room-pa'], id: 'agent-pa', name: 'Personal Assistant',
+  systemManaged: true, visibility: 'team',
+} as unknown as AgentRecord
+
+test('opened from the Personal Assistant\'s own panel, only the types it may hold are offered', () => {
+  const html = render({ agents: [CTO, PA], form: draft({ agentId: PA.id }), selectedAgent: PA, targetLocked: true })
+  assert.match(html, /value="webhook"/)
+  assert.match(html, /value="scheduled"/)
+  assert.doesNotMatch(html, /value="ticket_changed"|value="document_changed"/)
+})
+
+test('a ticket or document trigger never offers, or falls back to, the Personal Assistant', () => {
+  assert.deepEqual(agentsForTriggerType([PA, CTO], 'ticket_changed').map((agent) => agent.id), [CTO.id])
+  assert.deepEqual(agentsForTriggerType([PA, CTO], 'document_changed').map((agent) => agent.id), [CTO.id])
+  assert.deepEqual(agentsForTriggerType([PA, CTO], 'webhook').map((agent) => agent.id), [PA.id, CTO.id])
 })

@@ -254,6 +254,7 @@
     "reauthorizeFailed": "Impossibile autorizzare di nuovo.",
     "resumeFailed": "Impossibile riprendere.",
     "descriptionFor": "Cosa attiva {{name}} e quando è stato eseguito l’ultima volta.",
+    "personalDescription": "Cosa attiva {{name}} per te. Li vedi solo tu: ognuno viene eseguito a tuo nome e risponde in questa conversazione.",
     "seeAutomations": "Vedi in Automazioni"
   },
   "triggerStatus": {

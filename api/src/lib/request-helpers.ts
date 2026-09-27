@@ -21,11 +21,13 @@ import {
   ensureDefaultThread,
   getChannelIfMember as getChannelIfMemberShared,
   isAgentAccessibleToActor as isAgentAccessibleToActorShared,
+  isAgentTriggerAccessibleToActor,
   isAgentVisibleToUser as isAgentVisibleToUserShared,
   isProjectAccessibleToUser,
   listAccessibleProjectIds as listAccessibleProjectIdsShared,
   loadLastMessageAtByThread,
   readAgentVoiceName,
+  resolveAgentTriggerHolder as resolveAgentTriggerHolderShared,
 } from '@nessie/team-admin'
 import {
   assertDashboardAccess,
@@ -395,12 +397,19 @@ export const createRequestHelpers = (prisma: PrismaClient) => {
     return isChannelMember(actorContext.actor.actorId, trigger.targetChannelId)
   }
 
+  // Whose triggers on an agent the caller may manage — on the Personal
+  // Assistant only their own (`@nessie/team-admin` personal-assistant-triggers).
+  const resolveAgentTriggerHolder = (
+    actorContext: AuthorizedActionContext,
+    agentId: string,
+  ) => resolveAgentTriggerHolderShared(prisma, actorContext, agentId)
+
   const isTriggerAccessibleToActor = async (
     actorContext: AuthorizedActionContext,
-    trigger: { agentId?: string; workflowInstallationId?: string },
+    trigger: { agentId?: string; id: string; workflowInstallationId?: string },
   ): Promise<boolean> => {
     if (trigger.agentId) {
-      return isAgentAccessibleToActor(actorContext, trigger.agentId)
+      return isAgentTriggerAccessibleToActor(prisma, actorContext, { agentId: trigger.agentId, id: trigger.id })
     }
     if (trigger.workflowInstallationId) {
       return isWorkflowInstallationAccessibleToActor(
@@ -552,6 +561,7 @@ export const createRequestHelpers = (prisma: PrismaClient) => {
     isWorkflowInstallationAccessibleToActor,
     isTriggerTargetWritableByActor,
     isTriggerAccessibleToActor,
+    resolveAgentTriggerHolder,
     canAccessChannelRealtimeEvent,
     canAccessDashboardRealtimeEvent,
     createAgentVisibilityScope,

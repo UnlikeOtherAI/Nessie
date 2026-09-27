@@ -66,6 +66,7 @@ const buildApp = () => {
   const app = Fastify({ logger: false })
   registerTriggerRoutes(app, {
     isAgentAccessibleToActor: async () => true,
+    resolveAgentTriggerHolder: async () => ({ authorUserId: null }),
     isTriggerAccessibleToActor: async () => true,
     prisma,
     requireActorContext: () => actorContext,

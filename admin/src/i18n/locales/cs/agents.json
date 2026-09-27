@@ -254,6 +254,7 @@
     "reauthorizeFailed": "Nepodařilo se znovu autorizovat.",
     "resumeFailed": "Nepodařilo se obnovit.",
     "descriptionFor": "Co agenta {{name}} spouští a kdy běžel naposledy.",
+    "personalDescription": "Co spouští {{name}} pro vás. Vidíte je jen vy: každý běží vaším jménem a odpovídá v této konverzaci.",
     "seeAutomations": "Zobrazit v Automatizacích"
   },
   "triggerStatus": {
