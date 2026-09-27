@@ -80,9 +80,9 @@ test('Deploy downloads from the selected trusted run, with no rebuild on artifac
   assert.equal(publish.env.IMAGE_SOURCE_SHA, '${{ needs.gate.outputs.source_sha }}')
   const ci = parse(await readFile(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8'))
   const upload = ci.jobs.images.steps.find((step) => step.uses === 'actions/upload-artifact@v4')
-  // Every run that built its images saves them — main for a week, a branch for
-  // a day, long enough for its merge to be promoted from them.
-  assert.equal(upload.if, "steps.scope.outputs.images == '1'")
+  // Each built image is saved. Main always builds all three; a branch can
+  // provide tree-verification artifacts only when all three inputs changed.
+  assert.equal(upload.if, "steps.scope.outputs[format('image_{0}', matrix.name)] == '1'")
   assert.equal(upload.with['retention-days'], "${{ github.ref == 'refs/heads/main' && 7 || 1 }}")
   assert.equal(upload.with.name, download.with.name)
   assert.equal(upload.with.overwrite, true) // full and failed-job reruns both work
