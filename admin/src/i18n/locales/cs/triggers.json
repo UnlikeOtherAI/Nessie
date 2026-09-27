@@ -598,10 +598,10 @@
         "bind_failed": "Spuštění bez počítače: počítač se tentokrát nepodařilo kontaktovat."
       },
       "sessionSkip": {
-        "waiting_for_input": "Tah relace kódování skončil, ale agent už úkol přečetl, relace se ukončila či opustila úkol, nebo práce nebyla aktivní.",
-        "interrupted": "Relace kódování byla přerušena, ale už se ukončila či opustila úkol, nebo práce nebyla aktivní.",
-        "failed": "Relace kódování selhala, ale už se ukončila či opustila úkol, nebo práce nebyla aktivní.",
-        "closed": "Relace kódování se ukončila, sama ji zavřela, práce přešla na jiný počítač nebo nebyla aktivní."
+        "waiting_for_input": "Tah relace kódování skončil, ale agent ho už přečetl, relace se mezitím ukončila či opustila úkol, nebo práce nebyla aktivní, takže agent nebyl probuzen.",
+        "interrupted": "Relace kódování byla přerušena, ale mezitím se už ukončila či opustila úkol, nebo práce nebyla aktivní, takže agent nebyl probuzen.",
+        "failed": "Relace kódování selhala, ale mezitím se už ukončila či opustila úkol, nebo práce nebyla aktivní, takže agent nebyl probuzen.",
+        "closed": "Relace kódování se ukončila, ale agent ji zavřel sám, práce přešla na jiný počítač, nebo nebyla aktivní, takže agent nebyl probuzen."
       },
       "pickup": "Práce na úkolu byla zahájena.",
       "reentryWake": "Úkol se vrátil do počátečního sloupce a jeho práce byla obnovena.",
@@ -784,7 +784,7 @@
       "ticketWork": "Probudil práci na úkolu ke kontrole {{versions}}{{saves}}.",
       "agentReview": "Probudil agenta ke kontrole {{versions}}{{saves}} ve vlákně dokumentu.",
       "skipped": {
-        "agent_edits_only": "Dokument uložili pouze agenti, proto nebyl nikdo probuzen.",
+        "agent_edits_only": "Dokument uložili pouze agenti — sám agent, jiný recenzent nebo jiný agent, dokud se uložení jiných agentů nezapočítávají — proto nebyl nikdo probuzen.",
         "out_of_scope": "Dokument před koncem doby klidu opustil sledovaný rozsah, proto nebyl nikdo probuzen.",
         "page_gone": "Dokument byl před koncem doby klidu smazán, proto nebyl nikdo probuzen.",
         "access_lost": "Agent ztratil přístup k prostoru nebo je prostor pro kanál příliš úzký, proto byl spouštěč pozastaven.",

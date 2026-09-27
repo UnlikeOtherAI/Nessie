@@ -97,7 +97,7 @@ const states = async (browser, { name, options }) => {
     }
     // The last wakes, in the words the deliveries say them — a machine back and a session's turn (T5) among them.
     const wakes = await section.getByTestId('machine-access-wakes').innerText()
-    assert.match(wakes, /Woke the agent: the machine came back\./)
+    assert.match(wakes, /Woke the agent: the machine came back online\./)
     assert.match(wakes, /Woke the agent: a coding session’s turn ended\./)
     // A skipped session wake says what the session did (T5).
     assert.match(wakes,
