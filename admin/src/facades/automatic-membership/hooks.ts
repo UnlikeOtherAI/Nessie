@@ -3,9 +3,14 @@
  *
  * The read is parameterised by scope, because the organisation and team
  * endpoints answer the same shape from different subsets of the data. The
- * mutations are not: every one of them except the team toggle is an
- * organisation-level act, so its path is fixed and a scope argument would only
- * be a place to make a mistake.
+ * mutations are not: every one of them except the team toggle and the team's
+ * repair is an organisation-level act, so its path is fixed and a scope
+ * argument would only be a place to make a mistake.
+ *
+ * A team's reads and writes name the team (`?team=<id>`), the way the team
+ * roster's do: Admin › People offers a team's rules on every team the viewer
+ * administers, not only the one they are working in. With no team named, the
+ * working team is meant.
  *
  * Nothing is optimistic. DNS results and UOA's verdict are the authority, so
  * every mutation invalidates and re-reads rather than guessing.
@@ -15,16 +20,16 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { AutomaticMembershipResponse } from '@nessie/schemas'
 
 import { automaticMembershipKeys } from './keys'
+import { withTeamTarget } from '../users/member-roster'
 import { useApiClient } from '../../providers/ApiClientProvider'
 
 export type AutomaticMembershipScope = 'organization' | 'team'
 
-const basePath = (scope: AutomaticMembershipScope): string =>
-  scope === 'organization'
-    ? '/api/organization/automatic-membership'
-    : '/api/team/automatic-membership'
-
 const ORG_PATH = '/api/organization/automatic-membership'
+const TEAM_PATH = '/api/team/automatic-membership'
+
+const basePath = (scope: AutomaticMembershipScope, teamId: string | undefined): string =>
+  scope === 'organization' ? ORG_PATH : withTeamTarget(TEAM_PATH, teamId)
 
 /**
  * A reconciliation run is the one thing here that changes without the person
@@ -38,13 +43,19 @@ const POLL_INTERVAL_MS = 4_000
 export const useAutomaticMembership = (
   scope: AutomaticMembershipScope,
   enabled = true,
+  teamId?: string,
 ) => {
   const apiClient = useApiClient()
+  const team = scope === 'team' ? teamId : undefined
 
   return useQuery<AutomaticMembershipResponse>({
     enabled,
-    queryFn: () => apiClient.get(basePath(scope)),
-    queryKey: automaticMembershipKeys.forScope(scope),
+    // Never another team's rules while this team's load: each row's toggle and
+    // Re-authorize write to the team on screen, so a row carried over from the
+    // previous team would act on this one under that one's name.
+    placeholderData: undefined,
+    queryFn: () => apiClient.get(basePath(scope, team)),
+    queryKey: automaticMembershipKeys.forScope(scope, team),
     refetchInterval: (query) => {
       const running = query.state.data?.domains.some(
         (domain) => domain.reconciliation?.status === 'queued'
@@ -110,26 +121,29 @@ export const useSetAutomaticMembershipTeams = () =>
       apiClient.put(`${ORG_PATH}/domains/${input.id}/teams`, { teamIds: input.teamIds }),
   )
 
-/** The team surface's single toggle: this team, on or off, for one domain. */
-export const useSetTeamAutomaticMembership = () =>
+/** The team surface's single toggle: the team on screen, on or off, for one domain. */
+export const useSetTeamAutomaticMembership = (teamId?: string) =>
   useAutomaticMembershipMutation<{ id: string; enabled: boolean }, { enabled: boolean }>(
     (apiClient, input) =>
-      apiClient.put(`/api/team/automatic-membership/domains/${input.id}`, {
+      apiClient.put(withTeamTarget(`${TEAM_PATH}/domains/${input.id}`, teamId), {
         enabled: input.enabled,
       }),
   )
 
 /**
- * Scoped, unlike the other mutations: a team administrator repairs their own
- * team's rule through the team route, because the organisation one is
+ * Scoped, unlike the other mutations: a team administrator repairs a rule of
+ * the team on screen through the team route, because the organisation one is
  * organisation-admin gated and would only ever refuse them.
  */
-export const useReauthorizeAutomaticMembershipRule = (scope: AutomaticMembershipScope) =>
+export const useReauthorizeAutomaticMembershipRule = (
+  scope: AutomaticMembershipScope,
+  teamId?: string,
+) =>
   useAutomaticMembershipMutation<{ ruleId: string }, { ok: boolean }>(
     (apiClient, input) => apiClient.post(
       scope === 'organization'
         ? `${ORG_PATH}/rules/${input.ruleId}/reauthorize`
-        : `/api/team/automatic-membership/rules/${input.ruleId}/reauthorize`,
+        : withTeamTarget(`${TEAM_PATH}/rules/${input.ruleId}/reauthorize`, teamId),
     ),
   )
 
