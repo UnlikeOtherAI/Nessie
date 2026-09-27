@@ -125,10 +125,15 @@ export const KanbanBoard = ({
       name: column.name,
     }))
     if (showArchived) {
-      drawn.push({ archived: true, dot: ARCHIVED_DOT, id: ARCHIVED_COLUMN_ID, name: 'Archived' })
+      drawn.push({
+        archived: true,
+        dot: ARCHIVED_DOT,
+        id: ARCHIVED_COLUMN_ID,
+        name: t('boardView.archivedColumn'),
+      })
     }
     return drawn
-  }, [columns, showArchived])
+  }, [columns, showArchived, t])
 
   // How many columns fit at >= MIN_COLUMN_PX, and how that splits into pages.
   const columnCount = Math.max(drawnColumns.length, 1)

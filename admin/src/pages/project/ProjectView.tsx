@@ -321,7 +321,7 @@ export const ProjectView = () => {
               {
                 icon: faPlus,
                 id: 'new-board',
-                label: 'New board…',
+                label: t('boardView.newBoard'),
                 onSelect: () => void navigate(`${projectSettingsPath(projectId, 'boards')}&create=board`),
               },
             ]

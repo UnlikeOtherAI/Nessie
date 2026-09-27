@@ -857,7 +857,9 @@
     "closeTicket": "Chiudi attività",
     "ticketLoadFailed": "Impossibile caricare l’attività.",
     "ticketBoardUnavailable": "La bacheca di questa attività non è ancora disponibile.",
-    "project": "Progetto"
+    "project": "Progetto",
+    "archivedColumn": "Archiviate",
+    "switcherLabel": "Bacheche"
   },
   "sourceHealth": {
     "notSynced": "non ancora sincronizzato",
