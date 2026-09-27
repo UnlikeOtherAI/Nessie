@@ -8,15 +8,7 @@
     "to": "Komu",
     "searchRecipients": "Hledat lidi nebo agenty",
     "messagePlaceholder": "Zpráva",
-    "dropFiles": "Přetáhněte soubory sem",
-    "systemAgents": {
-      "personalAssistantName": "Osobní asistent",
-      "personalAssistantRole": "osobní asistent",
-      "agentDesignerName": "Návrhář agentů",
-      "agentDesignerRole": "návrhář agentů",
-      "dashboardDesignerName": "Návrhář přehledů",
-      "dashboardDesignerRole": "návrhář přehledů"
-    }
+    "dropFiles": "Přetáhněte soubory sem"
   },
   "channels": {
     "messagePersonalAssistant": "Napsat osobnímu asistentovi",
