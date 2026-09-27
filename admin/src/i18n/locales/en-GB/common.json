@@ -5,7 +5,9 @@
     "signInAgain": "Your session has expired. Sign in again.",
     "forbidden": "You do not have permission to do that."
   },
-  "draft": { "saveFailed": "This could not be saved. Your draft is kept." },
+  "draft": {
+    "saveFailed": "This could not be saved. Your draft is kept."
+  },
   "toast": {
     "errorTitle": "Something went wrong",
     "dismiss": "Dismiss notification"
@@ -237,5 +239,8 @@
     "createFailed": "Could not create it. Please try again.",
     "nothingToChoose": "Nothing to choose yet",
     "creatingNamed": "Creating “{{name}}”…"
+  },
+  "notifications": {
+    "newMessage": "New message"
   }
 }

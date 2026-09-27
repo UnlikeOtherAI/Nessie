@@ -247,5 +247,12 @@
     "openGmailDraft": "Abrir Gmail para enviar el borrador",
     "bcc": "Cco",
     "thisMessage": "este mensaje"
+  },
+  "mailErrors": {
+    "chooseMailbox": "Selecciona primero un buzón.",
+    "chooseConversation": "Selecciona primero una conversación.",
+    "draftUnavailable": "Este borrador del proveedor no se puede actualizar.",
+    "chooseSendAction": "Selecciona una acción de envío del buzón.",
+    "undoUnavailable": "Este envío no se puede deshacer."
   }
 }

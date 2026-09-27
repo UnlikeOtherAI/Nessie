@@ -1,5 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { ChannelRecordSchema } from '@nessie/schemas'
+import i18n from '../../i18n/i18n'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useChannels } from '../channels/hooks'
@@ -430,8 +431,9 @@ export const useMessageNotifications = (input: {
       return
     }
 
-    const title = channel?.label ?? payload.authorName ?? 'New message'
-    const body = payload.contentPreview.trim() || 'New message'
+    const newMessage = i18n.t('notifications.newMessage', { ns: 'common' })
+    const title = channel?.label ?? payload.authorName ?? newMessage
+    const body = payload.contentPreview.trim() || newMessage
     const rootMessageId = payload.rootMessageId ?? payload.messageId
     const notificationInput = {
       body,
