@@ -1,8 +1,6 @@
 import { useMemo } from 'react'
-import { useTranslation } from 'react-i18next'
-import { useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ExplicitToolAgentAccessPanel } from '../components/features/workflow-tools/ExplicitToolAgentAccessPanel'
-import { ToolAgentAccessPanel } from '../components/features/workflow-tools/ToolAgentAccessPanel'
 import { ToolDetailSection } from '../components/features/workflow-tools/ToolDetailSection'
 import { ToolReviewActions } from '../components/features/workflow-tools/ToolReviewActions'
 import { OwnerGate } from '../components/shared/OwnerGate'
@@ -11,7 +9,6 @@ import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { ToolBadge } from '../components/shared/ToolBadge'
 import { ToolPermissionPill } from '../components/shared/ToolPermissionPill'
 import { ToolTransportPill } from '../components/shared/ToolTransportPill'
-import { useAgents } from '../facades/agents/hooks'
 import { useIsOwner } from '../facades/auth/hooks'
 import {
   useAgentToolPolicyTargets,
@@ -28,11 +25,9 @@ import {
  */
 export const ToolDetailPage = () => {
   const navigate = useNavigate()
-  const { t } = useTranslation('workflowTools')
   const { toolId } = useParams<{ toolId?: string }>()
   const isOwner = useIsOwner()
   const toolsQuery = useMcpToolRegistry({}, isOwner)
-  const agentsQuery = useAgents()
   const policyTargetsQuery = useAgentToolPolicyTargets(isOwner)
 
   const allTools = useMemo(() => toolsQuery.data ?? [], [toolsQuery.data])
@@ -54,14 +49,14 @@ export const ToolDetailPage = () => {
     // states of this screen, and a phone with no header has no Back at all.
     return (
       <div className="flex h-full min-h-0 flex-col">
-        <ScreenHeader backLabel={t('detail.back')} onBack={backToList} title={t('detail.title')} />
+        <ScreenHeader backLabel="Back to Tool registry" onBack={backToList} title="Tool" />
         <OwnerGate>
           <QueryState
             className="flex flex-1 items-center justify-center"
-            emptyLabel={t('detail.notFound')}
-            errorLabel={t('detail.loadToolsError')}
+            emptyLabel="This tool is not in the registry. Its connector may have been removed."
+            errorLabel="Failed to load tools."
             isEmpty
-            loadingLabel={t('detail.loadingTool')}
+            loadingLabel="Loading tool…"
             query={toolsQuery}
           >
             {() => null}
@@ -74,8 +69,8 @@ export const ToolDetailPage = () => {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <ScreenHeader
-        backLabel={t('detail.back')}
-        eyebrow={t('page.registryTitle')}
+        backLabel="Back to Tool registry"
+        eyebrow="Tool registry"
         onBack={backToList}
         subtitle={
           <div className="flex flex-wrap items-center gap-2">
@@ -103,33 +98,43 @@ export const ToolDetailPage = () => {
             <ToolReviewActions tool={tool} />
 
             <section>
-              <h2 className="text-sm font-semibold text-[color:var(--tx)]">{t('detail.agentAccess')}</h2>
-              <p className="mt-1 text-xs text-[color:var(--tx3)]">
-                {tool.requiresExplicitGrant
-                  ? t('detail.explicitHint')
-                  : t('detail.standardHint')}
-              </p>
-              {/* `py-6`, not the default `py-8`: these states swap with the two
-                  access panels, whose own "no agents yet" line is py-6. */}
-              <div className="mt-3">
-                <QueryState
-                  className="py-6"
-                  errorLabel={t('detail.loadAgentsError')}
-                  loadingLabel={t('detail.loadingAgents')}
-                  query={tool.requiresExplicitGrant ? policyTargetsQuery : agentsQuery}
-                >
-                  {() =>
-                    tool.requiresExplicitGrant ? (
-                      <ExplicitToolAgentAccessPanel
-                        deepWaterDependencyPolicyKeys={deepWaterDependencyPolicyKeys}
-                        targets={policyTargetsQuery.data ?? []}
-                        tool={tool}
-                      />
-                    ) : (
-                      <ToolAgentAccessPanel agents={agentsQuery.data ?? []} tool={tool} />
-                    )}
-                </QueryState>
-              </div>
+              <h2 className="text-sm font-semibold text-[color:var(--tx)]">Agent access</h2>
+              {tool.requiresExplicitGrant ? (
+                <>
+                  <p className="mt-1 text-xs text-[color:var(--tx3)]">
+                    This tool is off by default. Switch a row on to allow that agent to use it;
+                    switch it off to withdraw only that allow.
+                  </p>
+                  {/* `py-6`, not the default `py-8`: these states swap with the
+                      access panel, whose own "no agents yet" line is py-6. */}
+                  <div className="mt-3">
+                    <QueryState
+                      className="py-6"
+                      errorLabel="Failed to load agents."
+                      loadingLabel="Loading agents…"
+                      query={policyTargetsQuery}
+                    >
+                      {() => (
+                        <ExplicitToolAgentAccessPanel
+                          deepWaterDependencyPolicyKeys={deepWaterDependencyPolicyKeys}
+                          targets={policyTargetsQuery.data ?? []}
+                          tool={tool}
+                        />
+                      )}
+                    </QueryState>
+                  </div>
+                </>
+              ) : (
+                // An ordinary tool's reach is the agent's own tool choice. The
+                // per-tool switch that used to be here wrote grants nothing
+                // read (plan §9), so it said an agent could use a tool when
+                // nothing had changed.
+                <p className="mt-1 text-sm text-[color:var(--tx2)]">
+                  Which agents use this tool is chosen on each agent’s own page, with the rest
+                  of its tools. Open one from{' '}
+                  <Link className="text-[color:var(--lnk)] hover:underline" to="/admin/agents">Agents</Link>.
+                </p>
+              )}
             </section>
           </div>
         </OwnerGate>

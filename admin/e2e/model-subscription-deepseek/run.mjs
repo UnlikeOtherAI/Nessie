@@ -3,7 +3,7 @@ import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
 import { launchBrowser } from '../navigation/lib/browser.mjs'
-import { REPO_ROOT } from '../navigation/lib/config.mjs'
+import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 
 const screenshots = resolve(REPO_ROOT, 'e2e/screenshots/model-subscription-deepseek')
 const browser = await launchBrowser()
@@ -16,7 +16,9 @@ page.on('console', (message) => {
 })
 
 try {
-  await page.goto('http://localhost:5455/e2e/model-subscription-deepseek/index.html')
+  // This worktree's own admin (NAV_E2E_ADMIN_PORT or its resolved dev port),
+  // never whichever server happens to hold the default port.
+  await page.goto(`${ADMIN_URL}/e2e/model-subscription-deepseek/index.html`)
   await page.waitForTimeout(250)
   if (!await page.getByRole('button', { name: 'Link DeepSeek API' }).count()) {
     throw new Error(`DeepSeek fixture did not render: ${errors.join(' | ')}\n${await page.locator('body').innerText()}`)

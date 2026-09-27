@@ -1,12 +1,11 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
-import { useTranslation } from 'react-i18next'
 import { Pill } from '../components/primitives/Pill'
 import { Card } from '../components/shared/Card'
 import { ConfirmDialog } from '../components/shared/ConfirmDialog'
 import { FormActions, FormError } from '../components/shared/FormActions'
 import { FormField } from '../components/shared/FormField'
-import { Select, Input } from '../components/shared/FormControls'
+import { Select } from '../components/shared/FormControls'
 import { PageBody, Section } from '../components/shared/PageBody'
 import { PaginationFooter } from '../components/shared/PaginationFooter'
 import { QueryState } from '../components/shared/QueryState'
@@ -30,14 +29,49 @@ type PolicyRule = {
   priority: number
   conditions: Record<string, unknown> | null
   bindings: Array<{ id: string; actorType: string; actorId: string }>
+  /**
+   * A rule every organisation starts with: `restored` comes back with the next
+   * update if deleted; `protected` cannot be deleted (the API refuses).
+   */
+  defaultRule: 'protected' | 'restored' | null
   createdAt: string
 }
 
 const RESOURCE_TYPES = ['agent', 'channel', 'project', 'tool', 'session', 'task', 'admin']
 const ACTIONS = ['view', 'invoke', 'create', 'edit', 'bind', 'admin', 'approve']
 
+// A binding names a role; `*` is every role. The picker offers exactly the
+// roles a member can hold, so a rule can no longer be bound to a typo that
+// matches nobody.
+const ROLE_LABEL: Record<string, string> = {
+  '*': 'Every role',
+  admin: 'Admins',
+  member: 'Members',
+  owner: 'Owners',
+  viewer: 'Viewers',
+}
+const ROLES = ['*', 'owner', 'admin', 'member', 'viewer'] as const
+// The same roles inside a sentence ("Applies to every role").
+const ROLE_PHRASE: Record<string, string> = {
+  '*': 'every role',
+  admin: 'admins',
+  member: 'members',
+  owner: 'owners',
+  viewer: 'viewers',
+}
+
+const bindingPhrase = (rule: PolicyRule): string => {
+  const roles = rule.bindings.map((binding) =>
+    binding.actorType === 'role'
+      ? ROLE_PHRASE[binding.actorId] ?? binding.actorId
+      : `${binding.actorType} ${binding.actorId}`)
+  return roles.length === 0 ? 'nobody' : roles.join(', ')
+}
+
+const describeScope = (rule: PolicyRule): string =>
+  rule.scope === 'organization' ? 'the whole organisation' : `${rule.scope} ${rule.scopeId.slice(0, 8)}`
+
 export const PolicyPage = () => {
-  const { t } = useTranslation('operations')
   const { me } = useAuthSession()
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
@@ -48,7 +82,7 @@ export const PolicyPage = () => {
   const [newResourceType, setNewResourceType] = useState('agent')
   const [newAction, setNewAction] = useState('view')
   const [newEffect, setNewEffect] = useState('allow')
-  const [newActorId, setNewActorId] = useState('*')
+  const [newRole, setNewRole] = useState<(typeof ROLES)[number]>('*')
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null)
 
   // Not a raw key: `policyKeys.rules` is the factory; 'page' only distinguishes
@@ -93,131 +127,125 @@ export const PolicyPage = () => {
       resourceType: newResourceType,
       action: newAction,
       effect: newEffect,
-      bindings: [{ actorType: 'role', actorId: newActorId }],
+      bindings: [{ actorType: 'role', actorId: newRole }],
     })
   }
 
   const createErrors = createRule.isError ? toFormErrors(createRule.error) : EMPTY_FORM_ERRORS
   const deleteErrors = deleteRule.isError ? toFormErrors(deleteRule.error) : EMPTY_FORM_ERRORS
   const pendingDeleteRule = rows.items.find((rule) => rule.id === pendingDeleteId) ?? null
-  const resourceLabels: Record<string, string> = {
-    agent: t('policy.resource.agent'), channel: t('policy.resource.channel'),
-    project: t('policy.resource.project'), tool: t('policy.resource.tool'),
-    session: t('policy.resource.session'), task: t('policy.resource.task'),
-    admin: t('policy.resource.admin'),
-  }
-  const actionLabels: Record<string, string> = {
-    view: t('policy.action.view'), invoke: t('policy.action.invoke'),
-    create: t('policy.action.create'), edit: t('policy.action.edit'),
-    bind: t('policy.action.bind'), admin: t('policy.action.admin'),
-    approve: t('policy.action.approve'),
-  }
 
   return (
     <section className="flex h-full min-h-0 flex-col">
       {/* The header is always rendered: a refusal is a state of this screen,
           not a screen of its own, so Back never disappears with it. */}
-      <ScreenHeader eyebrow={t('rootPages.advanced')} title={t('rootPages.accessRulesTitle')} />
+      <ScreenHeader eyebrow="Advanced" title="Access rules" />
       <OwnerGate>
         <PageBody>
-          <Section title={t('policy.createTitle')}>
+          <Section title="Create rule">
             <Card variant="section">
               <form className="grid gap-3" onSubmit={handleCreate}>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
-                  <FormField error={createErrors.fieldErrors.resourceType && t('policy.invalidResource')} label={t('policy.resourceType')} required>
+                  <FormField error={createErrors.fieldErrors.resourceType} label="Resource type" required>
                     <Select onChange={(e) => setNewResourceType(e.target.value)} value={newResourceType}>
-                      {RESOURCE_TYPES.map((resource) => (
-                        <option key={resource} value={resource}>
-                          {resourceLabels[resource]}
+                      {RESOURCE_TYPES.map((t) => (
+                        <option key={t} value={t}>
+                          {t}
                         </option>
                       ))}
                     </Select>
                   </FormField>
-                  <FormField error={createErrors.fieldErrors.action && t('policy.invalidAction')} label={t('policy.actionLabel')} required>
+                  <FormField error={createErrors.fieldErrors.action} label="Action" required>
                     <Select onChange={(e) => setNewAction(e.target.value)} value={newAction}>
                       {ACTIONS.map((a) => (
                         <option key={a} value={a}>
-                          {actionLabels[a]}
+                          {a}
                         </option>
                       ))}
                     </Select>
                   </FormField>
-                  <FormField error={createErrors.fieldErrors.effect && t('policy.invalidEffect')} label={t('policy.effect')} required>
+                  <FormField error={createErrors.fieldErrors.effect} label="Effect" required>
                     <Select onChange={(e) => setNewEffect(e.target.value)} value={newEffect}>
-                      <option value="allow">{t('policy.allow')}</option>
-                      <option value="deny">{t('policy.deny')}</option>
+                      <option value="allow">Allow</option>
+                      <option value="deny">Deny</option>
                     </Select>
                   </FormField>
-                  <FormField
-                    error={createErrors.fieldErrors.bindings && t('policy.invalidActor')}
-                    help={t('policy.actorHelp')}
-                    label={t('policy.actorId')}
-                    required
-                  >
-                    <Input
-                      onChange={(e) => setNewActorId(e.target.value)}
-                      placeholder={t('policy.actorPlaceholder')}
-                      value={newActorId}
-                    />
+                  <FormField error={createErrors.fieldErrors.bindings} label="Role" required>
+                    <Select
+                      onChange={(e) => setNewRole(e.target.value as (typeof ROLES)[number])}
+                      value={newRole}
+                    >
+                      {ROLES.map((role) => (
+                        <option key={role} value={role}>
+                          {ROLE_LABEL[role]}
+                        </option>
+                      ))}
+                    </Select>
                   </FormField>
                 </div>
 
-                <FormError>{createErrors.formError && t('policy.createFailed')}</FormError>
+                <FormError>{createErrors.formError}</FormError>
 
                 <FormActions>
                   <button className="admin-button admin-button-primary" disabled={createRule.isPending} type="submit">
-                    {t('policy.create')}
+                    Create rule
                   </button>
                 </FormActions>
               </form>
             </Card>
           </Section>
 
-          <Section title={t('policy.rules')}>
-            <FormError>{deleteErrors.formError && t('policy.deleteFailed')}</FormError>
+          <Section
+            description="Rules marked Default are the ones every organisation starts with. The ones that keep every member able to work cannot be deleted."
+            title="Rules"
+          >
+            <FormError>{deleteErrors.formError}</FormError>
 
             <QueryState
-              emptyLabel={t('rootPages.noAccessRules')}
-              errorLabel={t('rootPages.accessRulesLoadFailed')}
+              emptyLabel="No access rules configured"
+              errorLabel="Access rules could not be loaded."
               isEmpty={rows.items.length === 0}
-              loadingLabel={t('rootPages.accessRulesLoading')}
+              loadingLabel="Loading access rules…"
               query={rows.query}
             >
               {() => (
                 <>
-                  <RowList label={t('rootPages.accessRulesTitle')}>
+                  <RowList label="Access rules">
                     {rows.items.map((rule) => (
                       <Row
                         key={rule.id}
-                        subtitle={
-                          t('policy.ruleSubtitle', {
-                            scope: rule.scope === 'organization' ? t('policy.organisation') : rule.scope,
-                            id: rule.scopeId.slice(0, 8),
-                            bindings: rule.bindings.map((binding) => `${binding.actorType}:${binding.actorId}`).join(', '),
-                            priority: rule.priority,
-                          })
-                        }
                         title={
-                          <span className="flex items-center gap-2">
+                          <span className="flex flex-wrap items-center gap-2">
                             <Pill radius="chip" size="sm" tone={rule.effect === 'allow' ? 'success' : 'danger'}>
-                              {rule.effect === 'allow' ? t('policy.allow') : t('policy.deny')}
+                              {rule.effect}
                             </Pill>
                             <span className="font-mono text-[color:var(--tx)]">
-                              {resourceLabels[rule.resourceType] ?? rule.resourceType}
-                              .{actionLabels[rule.action] ?? rule.action}
+                              {rule.resourceType}.{rule.action}
                             </span>
+                            {rule.defaultRule ? (
+                              <Pill radius="chip" size="sm" tone="muted" uppercase={false}>Default</Pill>
+                            ) : null}
                           </span>
                         }
                         trailing={
-                          <button
-                            className="text-xs text-[color:var(--danger-text)] hover:text-[color:var(--danger)]"
-                            onClick={() => setPendingDeleteId(rule.id)}
-                            type="button"
-                          >
-                            {t('policy.delete')}
-                          </button>
+                          rule.defaultRule === 'protected' ? (
+                            <span className="text-xs text-[color:var(--tx3)]">Cannot be deleted</span>
+                          ) : (
+                            <button
+                              className="admin-button admin-button-secondary admin-button-compact admin-button-danger"
+                              onClick={() => setPendingDeleteId(rule.id)}
+                              type="button"
+                            >
+                              Delete
+                            </button>
+                          )
                         }
-                      />
+                      >
+                        {/* A sentence, so it wraps on a phone rather than being cut off. */}
+                        <span className="mt-0.5 block text-xs text-[color:var(--tx3)]">
+                          Applies to {bindingPhrase(rule)} across {describeScope(rule)} · priority {rule.priority}
+                        </span>
+                      </Row>
                     ))}
                   </RowList>
                   <PaginationFooter
@@ -240,15 +268,13 @@ export const PolicyPage = () => {
         <ConfirmDialog
           body={
             pendingDeleteRule
-              ? t('policy.deleteBody', {
-                resource: resourceLabels[pendingDeleteRule.resourceType] ?? pendingDeleteRule.resourceType,
-                action: actionLabels[pendingDeleteRule.action] ?? pendingDeleteRule.action,
-                scope: pendingDeleteRule.scope === 'organization' ? t('policy.organisation') : pendingDeleteRule.scope,
-                id: pendingDeleteRule.scopeId.slice(0, 8),
-              })
+              ? `${pendingDeleteRule.resourceType}.${pendingDeleteRule.action} for ${bindingPhrase(pendingDeleteRule)} will stop applying immediately.`
+                + (pendingDeleteRule.defaultRule === 'restored'
+                  ? ' Every organisation keeps this rule, so it comes back with the next update.'
+                  : '')
               : undefined
           }
-          confirmLabel={t('policy.deleteRule')}
+          confirmLabel="Delete rule"
           destructive
           onCancel={() => setPendingDeleteId(null)}
           onConfirm={() => {
@@ -256,7 +282,7 @@ export const PolicyPage = () => {
           }}
           open={pendingDeleteId !== null}
           pending={deleteRule.isPending}
-          title={t('rootPages.deleteAccessRuleTitle')}
+          title="Delete this access rule?"
         />
       </OwnerGate>
     </section>

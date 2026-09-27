@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import { useTranslation } from 'react-i18next'
 import type {
   BillingRecurringAddonCancellationConfirmationV1,
   BillingRecurringAddonCancellationPreviewV1,
 } from '@unlikeotherai/billing-statement-protocol'
 
 import {
+  useUoaBillingCapability,
   useUoaBillingRecurringAddonCancellationConfirm,
   useUoaBillingRecurringAddonCancellationPreview,
   useUoaBillingRecurringAddonCheckout,
@@ -14,11 +14,12 @@ import {
 import { Dialog } from '../../shared/Dialog'
 import { KeyValueList } from '../../shared/KeyValueList'
 import { Row } from '../../shared/RowList'
-import { UoaBillingSeatsRow } from './UoaBillingSeatsSection'
-import { formErrorMessage } from '../../../facades/forms/form-errors'
 
 export const UoaBillingRecurringAddonsPanel = () => {
-  const { t } = useTranslation('billing')
+  // Every billing read waits for the capability grant. When that read fails
+  // the add-ons query never runs, so this list says why it is empty instead of
+  // sitting under its heading with nothing in it.
+  const capability = useUoaBillingCapability()
   const addons = useUoaBillingRecurringAddons()
   const checkout = useUoaBillingRecurringAddonCheckout()
   const cancellationPreview = useUoaBillingRecurringAddonCancellationPreview()
@@ -40,19 +41,25 @@ export const UoaBillingRecurringAddonsPanel = () => {
   return (
     <section data-testid="uoa-billing-recurring-addons">
       <h3 className="mb-1 text-sm font-medium text-[color:var(--tx3)]">
-        {t('addons.title')}
+        Subscriptions &amp; add-ons
       </h3>
-      <ul className="divide-y divide-[color:var(--sep)]" aria-label={t('addons.title')}>
-        <UoaBillingSeatsRow />
-        {addons.isLoading ? (
+      <ul className="divide-y divide-[color:var(--sep)]" aria-label="Subscriptions & add-ons">
+        {capability.isError ? (
           <li className="py-3 text-sm text-[color:var(--tx3)]">
-            {t('addons.loading')}
+            The billing service could not be reached, so credits, plans and add-ons cannot be shown.{' '}
+            <button className="underline" onClick={() => void capability.refetch()} type="button">
+              Retry
+            </button>
+          </li>
+        ) : addons.isLoading ? (
+          <li className="py-3 text-sm text-[color:var(--tx3)]">
+            Loading subscriptions and add-ons…
           </li>
         ) : addons.isError ? (
           <li className="py-3 text-sm text-[color:var(--danger-text)]">
-            {t('addons.unavailable')}{' '}
+            Subscriptions and add-ons are unavailable.{' '}
             <button className="underline" onClick={() => void addons.refetch()} type="button">
-              {t('addons.retry')}
+              Retry
             </button>
           </li>
         ) : data?.offers.map((offer) => (
@@ -117,13 +124,13 @@ export const UoaBillingRecurringAddonsPanel = () => {
       </ul>
       {actionError && !preview && (
         <div className="mt-4 text-sm text-[color:var(--danger-text)]">
-          {formErrorMessage(actionError, t('addons.actionFailed'))}
+          {actionError.message}
         </div>
       )}
       {preview && (
         <AddonCancellationDialog
           confirmation={confirmation}
-          error={actionError ? formErrorMessage(actionError, t('addons.actionFailed')) : null}
+          error={actionError?.message ?? null}
           onClose={() => {
             if (cancellationConfirm.isPending) return
             setPreview(null)
@@ -162,9 +169,8 @@ const AddonCancellationDialog = ({
   onConfirm: () => void
   pending: boolean
   preview: BillingRecurringAddonCancellationPreviewV1
-}) => {
-  const { t, i18n } = useTranslation('billing')
-  return <Dialog
+}) => (
+  <Dialog
     dismissDisabled={pending}
     onClose={onClose}
     open
@@ -177,14 +183,13 @@ const AddonCancellationDialog = ({
       <KeyValueList
         className="mt-4"
         items={[
-          { label: t('addons.offer'), value: preview.subscription.offer_name },
-          { label: t('addons.status'), value: preview.subscription.display_status },
+          { label: 'Offer', value: preview.subscription.offer_name },
+          { label: 'Status', value: preview.subscription.display_status },
           {
-            label: t('addons.ends'),
+            label: 'Ends',
             value: preview.subscription.cancellation_effective_at
-              ? new Date(preview.subscription.cancellation_effective_at)
-                .toLocaleString(i18n.resolvedLanguage ?? 'en-GB')
-              : t('addons.periodBoundary'),
+              ? new Date(preview.subscription.cancellation_effective_at).toLocaleString()
+              : 'At the current billing period boundary',
           },
         ]}
       />
@@ -201,7 +206,7 @@ const AddonCancellationDialog = ({
         onClick={onClose}
         type="button"
       >
-        {confirmation ? t('addons.close') : t('addons.keep')}
+        {confirmation ? 'Close' : 'Keep add-on'}
       </button>
       {!confirmation && (
         <button
@@ -210,9 +215,9 @@ const AddonCancellationDialog = ({
           onClick={onConfirm}
           type="button"
         >
-          {pending ? t('addons.confirming') : t('addons.confirmCancellation')}
+          {pending ? 'Confirming…' : 'Confirm cancellation'}
         </button>
       )}
     </div>
   </Dialog>
-}
+)

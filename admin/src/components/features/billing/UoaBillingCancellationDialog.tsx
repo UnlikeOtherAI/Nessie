@@ -2,7 +2,6 @@ import {
   useEffect,
   useState,
 } from 'react'
-import { useTranslation } from 'react-i18next'
 import type {
   BillingCancellationConfirmationV1,
   BillingCancellationPreviewV1,
@@ -32,10 +31,9 @@ const CloseButton = ({
 }: {
   disabled: boolean
   onClose: () => void
-}) => {
-  const { t } = useTranslation('billing')
-  return <button
-    aria-label={t('cancellation.close')}
+}) => (
+  <button
+    aria-label="Close"
     className={[
       'flex h-7 w-7 items-center justify-center rounded',
       'text-[color:var(--tx3)] hover:bg-[color:var(--overlay)]',
@@ -59,7 +57,7 @@ const CloseButton = ({
       />
     </svg>
   </button>
-}
+)
 
 export const UoaBillingCancellationDialog = ({
   confirmation,
@@ -69,12 +67,11 @@ export const UoaBillingCancellationDialog = ({
   pending,
   preview,
 }: UoaBillingCancellationDialogProps) => {
-  const { t, i18n } = useTranslation('billing')
   const overlay = useOverlay({
     dismissDisabled: pending,
     id: 'uoa-billing-cancellation',
     kind: 'modal',
-    label: t('cancellation.close'),
+    label: 'Close',
     onClose,
     open: true,
   })
@@ -85,7 +82,7 @@ export const UoaBillingCancellationDialog = ({
     setSelection(preview?.confirm_action.default_selection ?? null)
   }, [preview])
 
-  const title = confirmation?.title ?? preview?.title ?? t('cancellation.subscription')
+  const title = confirmation?.title ?? preview?.title ?? 'Subscription'
   const message = confirmation?.message ?? preview?.message ?? ''
 
   return (
@@ -137,7 +134,7 @@ export const UoaBillingCancellationDialog = ({
               {preview.choices.length > 0 && (
                 <fieldset className="mt-5 grid gap-2">
                   <legend className="text-xs font-semibold uppercase tracking-[0.16em] text-[color:var(--tx3)]">
-                    {t('cancellation.chooseWhatToCancel')}
+                    Choose what to cancel
                   </legend>
                   {preview.choices.map((choice) => (
                     <label
@@ -173,7 +170,7 @@ export const UoaBillingCancellationDialog = ({
               {preview.direct_services.length > 0 && (
                 <div className="mt-5">
                   <div className="text-xs font-semibold uppercase tracking-[0.16em] text-[color:var(--tx3)]">
-                    {t('cancellation.directSubscriptions')}
+                    Direct subscriptions checked by your sign-in provider
                   </div>
                   {/* Flattened, not nested: this list already sits inside the
                       dialog's own bordered panel, so it draws dividers only. */}
@@ -184,7 +181,8 @@ export const UoaBillingCancellationDialog = ({
                           {service.display_name}
                         </div>
                         <div className="mt-1 text-xs text-[color:var(--tx2)]">
-                          {t('cancellation.directUsers', { count: service.direct_user_count })}
+                          {service.direct_user_count} direct{' '}
+                          {service.direct_user_count === 1 ? 'user' : 'users'}
                         </div>
                       </li>
                     ))}
@@ -195,7 +193,7 @@ export const UoaBillingCancellationDialog = ({
               {preview.indirect_services.length > 0 && (
                 <div className="mt-5">
                   <div className="text-xs font-semibold uppercase tracking-[0.16em] text-[color:var(--tx3)]">
-                    {t('cancellation.indirectServices')}
+                    Indirect services
                   </div>
                   <ul className="mt-2 divide-y divide-[color:var(--sep)]">
                     {preview.indirect_services.map((service) => (
@@ -225,7 +223,7 @@ export const UoaBillingCancellationDialog = ({
                   onClick={onClose}
                   type="button"
                 >
-                  {t('cancellation.keepSubscription')}
+                  Keep subscription
                 </button>
                 <button
                   className={[
@@ -240,7 +238,7 @@ export const UoaBillingCancellationDialog = ({
                   onClick={() => onConfirm(selection)}
                   type="button"
                 >
-                  {pending ? t('cancellation.confirming') : preview.confirm_action.label}
+                  {pending ? 'Confirming…' : preview.confirm_action.label}
                 </button>
               </div>
             </>
@@ -256,11 +254,7 @@ export const UoaBillingCancellationDialog = ({
                     </div>
                     {service.effective_at && (
                       <div className="mt-1 text-xs text-[color:var(--tx2)]">
-                        {t('cancellation.effective', {
-                          date: new Date(service.effective_at).toLocaleDateString(
-                            i18n.resolvedLanguage ?? 'en-GB',
-                          ),
-                        })}
+                        Effective {new Date(service.effective_at).toLocaleDateString()}
                       </div>
                     )}
                   </li>
@@ -282,7 +276,7 @@ export const UoaBillingCancellationDialog = ({
                   onClick={onClose}
                   type="button"
                 >
-                  {t('cancellation.close')}
+                  Close
                 </button>
               </div>
             </>

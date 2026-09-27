@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { useTranslation } from 'react-i18next'
 import type {
   CommsCapabilityState,
   CommsConnectionSummary,
@@ -8,16 +7,15 @@ import type {
 import { Pill, type PillTone } from '../../../components/primitives/Pill'
 import { FormError } from '../../../components/shared/FormActions'
 import { Row, RowList } from '../../../components/shared/RowList'
-import { sectionTitleClass } from '../settings-presentation'
 import {
   useStartCommsConnection,
   useUpdateCommsCapabilities,
 } from '../../../facades/connections/hooks'
 
 /**
- * The Permissions section of a Google connection: one row per capability, with
- * what it lets an agent do in plain words, whether the provider granted it, and
- * the controls to grant or block it.
+ * The rows of a Google account's Permissions section, whose heading the account
+ * page gives: one row per capability, with what it lets an agent do in plain
+ * words, whether the provider granted it, and the controls to grant or block it.
  *
  * Three states, deliberately distinct because their remedies differ:
  *   granted  — usable now
@@ -35,6 +33,11 @@ const RISK_TONE: Record<CommsCapabilityState['risk'], PillTone> = {
   send: 'warning',
 }
 
+const RISK_LABEL: Record<CommsCapabilityState['risk'], string> = {
+  read: 'Read',
+  write: 'Write',
+  send: 'Send',
+}
 
 const CapabilityRow = ({
   capability,
@@ -49,7 +52,6 @@ const CapabilityRow = ({
   busy: boolean
   onBlockChange: (next: GoogleCapabilityId[]) => void
 }) => {
-  const { t } = useTranslation('settingsConnections')
   const start = useStartCommsConnection()
   const [error, setError] = useState<string | null>(null)
 
@@ -72,7 +74,7 @@ const CapabilityRow = ({
       }
     } catch {
       popup?.close()
-      setError(t('permissions.requestError'))
+      setError('Could not start the permission request. Please try again.')
     }
   }
 
@@ -88,24 +90,24 @@ const CapabilityRow = ({
       title={
         <span className="flex flex-wrap items-center gap-2">
           <span className="text-xs font-semibold text-[color:var(--tx)]">
-            {t(`googleCapability.${capability.id}.label`)}
+            {capability.label}
           </span>
           <Pill radius="chip" size="sm" tone={RISK_TONE[capability.risk]} uppercase={false}>
-            {t(`permissions.${capability.risk}`)}
+            {RISK_LABEL[capability.risk]}
           </Pill>
           {capability.granted && !capability.blocked ? (
             <Pill radius="chip" size="sm" tone="success" uppercase={false}>
-              {t('permissions.granted')}
+              Granted
             </Pill>
           ) : null}
           {capability.blocked ? (
             <Pill radius="chip" size="sm" tone="warning" uppercase={false}>
-              {t('permissions.blockedHere')}
+              Blocked here
             </Pill>
           ) : null}
           {capability.declined ? (
             <Pill radius="chip" size="sm" tone="danger" uppercase={false}>
-              {t('permissions.declined')}
+              Declined at Google
             </Pill>
           ) : null}
         </span>
@@ -118,7 +120,7 @@ const CapabilityRow = ({
             onClick={toggleBlock}
             type="button"
           >
-            {capability.blocked ? t('permissions.unblock') : t('permissions.block')}
+            {capability.blocked ? 'Unblock' : 'Block'}
           </button>
         ) : (
           <button
@@ -127,17 +129,18 @@ const CapabilityRow = ({
             onClick={() => void grant()}
             type="button"
           >
-            {start.isPending ? t('permissions.opening') : capability.declined ? t('permissions.askAgain') : t('permissions.grant')}
+            {start.isPending ? 'Opening…' : capability.declined ? 'Ask again' : 'Grant'}
           </button>
         )
       }
     >
       <p className="mt-1 text-xs leading-5 text-[color:var(--tx2)]">
-        {t(`googleCapability.${capability.id}.description`)}
+        {capability.explains}
       </p>
       {capability.blocked ? (
         <p className="mt-1 text-[11px] leading-4 text-[color:var(--tx3)]">
-          {t('permissions.blockedDescription')}
+          Blocked in Nessie. Google cannot hand back a single permission —
+          disconnect this account to revoke it at Google.
         </p>
       ) : null}
       <FormError className="mt-1">{error}</FormError>
@@ -152,7 +155,6 @@ export const ConnectionPermissions = ({
   connection: CommsConnectionSummary
   capabilities: CommsCapabilityState[]
 }) => {
-  const { t } = useTranslation('settingsConnections')
   const update = useUpdateCommsCapabilities()
 
   if (capabilities.length === 0) {
@@ -164,27 +166,21 @@ export const ConnectionPermissions = ({
     .map((capability) => capability.id)
 
   return (
-    <div className="mt-4" data-testid="connection-permissions">
-      <h3 className={sectionTitleClass}>{t('permissions.title')}</h3>
-      <p className="mt-1 text-xs leading-5 text-[color:var(--tx3)]">
-        {t('permissions.description')}
-      </p>
-      <div className="mt-2">
-        <RowList label={t('permissions.rowLabel')}>
-          {capabilities.map((capability) => (
-            <CapabilityRow
-              busy={update.isPending}
-              capability={capability}
-              connection={connection}
-              disabledCapabilities={disabledCapabilities}
-              key={capability.id}
-              onBlockChange={(next) =>
-                update.mutate({ id: connection.id, disabledCapabilities: next })
-              }
-            />
-          ))}
-        </RowList>
-      </div>
+    <div data-testid="connection-permissions">
+      <RowList label="Permissions">
+        {capabilities.map((capability) => (
+          <CapabilityRow
+            busy={update.isPending}
+            capability={capability}
+            connection={connection}
+            disabledCapabilities={disabledCapabilities}
+            key={capability.id}
+            onBlockChange={(next) =>
+              update.mutate({ id: connection.id, disabledCapabilities: next })
+            }
+          />
+        ))}
+      </RowList>
     </div>
   )
 }

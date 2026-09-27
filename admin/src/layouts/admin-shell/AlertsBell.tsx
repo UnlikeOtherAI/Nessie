@@ -14,8 +14,6 @@ import {
   type UserAlertRecord,
 } from '../../facades/alerts/hooks'
 import { useAcceptTeamInvitation } from '../../facades/team/invitations'
-import { formErrorMessage } from '../../facades/forms/form-errors'
-import { useTranslation } from 'react-i18next'
 
 const DROPDOWN_ALERT_COUNT = 8
 
@@ -30,11 +28,19 @@ const Bell = () => (
   </svg>
 )
 
+type AlertsBellProps = {
+  /** The trigger's box: the desktop top bar's by default, or the mobile-web header's. */
+  buttonClassName?: string
+}
+
 // Durable-attention bell: badge with the unread count plus a dropdown of
 // recent alerts. Channel-derived alert frames invalidate immediately while the
 // private categories use the shared short refresh interval.
-export const AlertsBell = () => {
-  const { t } = useTranslation('shell')
+//
+// It stays in focus mode, quieter: an invitation or a stopped schedule still
+// has to be findable while a person is heads-down (plan §6.1, R7), so focus
+// mode mutes the bell rather than hiding the one doorway to it.
+export const AlertsBell = ({ buttonClassName = 'admin-topbar-btn' }: AlertsBellProps) => {
   const { focusModeEnabled } = useFocusMode()
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
@@ -61,33 +67,32 @@ export const AlertsBell = () => {
     }
   }
 
-  if (focusModeEnabled) {
-    return null
-  }
-
   return (
     <div className="relative">
       <button
         aria-expanded={open}
         aria-haspopup="menu"
-        aria-label={t('alerts.title')}
-        className="admin-topbar-btn relative"
+        aria-label={unreadCount > 0 ? `Alerts, ${unreadCount} unread` : 'Alerts'}
+        className={[buttonClassName, 'relative', focusModeEnabled ? 'opacity-60' : '']
+          .filter(Boolean)
+          .join(' ')}
+        data-focus-muted={focusModeEnabled ? 'true' : undefined}
         onClick={() => setOpen((value) => !value)}
         ref={triggerRef}
-        title={t('alerts.title')}
+        title="Alerts"
         type="button"
       >
         <Bell />
         {unreadCount > 0 ? (
           <span className="absolute -right-1 -top-1">
-            <UnreadBadge value={unreadCount} />
+            <UnreadBadge muted={focusModeEnabled} value={unreadCount} />
           </span>
         ) : null}
       </button>
       <Popover
         anchorRef={triggerRef}
         className="admin-topbar-menu max-h-96 overflow-y-auto"
-        label={t('alerts.title')}
+        label="Alerts"
         onClose={() => setOpen(false)}
         open={open}
         placement="bottom-end"
@@ -95,18 +100,18 @@ export const AlertsBell = () => {
         style={{ width: 320 }}
       >
         <div className="flex items-center justify-between px-2 py-1">
-          <SectionLabel as="span">{t('alerts.title')}</SectionLabel>
+          <SectionLabel as="span">Alerts</SectionLabel>
           <button
             className="text-xs text-[color:var(--accent)] disabled:cursor-default disabled:text-[color:var(--tx3)]"
             disabled={unreadCount === 0 || markRead.isPending}
             onClick={() => markRead.mutate({ all: true })}
             type="button"
           >
-            {t('alerts.markAllRead')}
+            Mark all read
           </button>
         </div>
         {alerts.length === 0 ? (
-          <p className="px-3 py-2 text-xs text-[color:var(--tx3)]">{t('alerts.empty')}</p>
+          <p className="px-3 py-2 text-xs text-[color:var(--tx3)]">No alerts yet</p>
         ) : (
           alerts.map((alert) => {
             const invite = alert.metadata
@@ -114,7 +119,7 @@ export const AlertsBell = () => {
               && acceptInvitation.variables?.inviteId === invite?.inviteId
             const acceptError = acceptInvitation.isError
               && acceptInvitation.variables?.inviteId === invite?.inviteId
-              ? formErrorMessage(acceptInvitation.error, t('teams.acceptFailed'))
+              ? acceptInvitation.error.message
               : null
             return (
               <AlertRow
@@ -139,7 +144,7 @@ export const AlertsBell = () => {
           }}
           type="button"
         >
-          {t('alerts.seeAll')}
+          See all
         </button>
       </Popover>
     </div>

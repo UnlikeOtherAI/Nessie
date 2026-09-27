@@ -1,8 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useTranslation } from 'react-i18next'
 import { faPlus } from '@fortawesome/free-solid-svg-icons'
 import { useNavigate } from 'react-router-dom'
-import { formErrorMessage } from '../../facades/forms/form-errors'
 import { useClearActiveStatus, useStatuses } from '../../facades/statuses/hooks'
 import type { PageHeaderAction } from '../../components/shared/ResponsivePageHeader'
 import { FormError } from '../../components/shared/FormActions'
@@ -24,7 +22,6 @@ const statusesListStore = createListPageStore()
  * the route it already had.
  */
 export const StatusesPage = () => {
-  const { t } = useTranslation('settings')
   const navigate = useNavigate()
   const statuses = useStatuses()
   // Memoised so the empty-array fallback is not a fresh literal every render.
@@ -54,13 +51,15 @@ export const StatusesPage = () => {
     {
       disabled: clearActiveStatus.isPending,
       id: 'clear-active',
-      label: t('statuses.clearActive'),
+      label: 'Clear active',
       onSelect: () => {
         setActionError(null)
         clearActiveStatus.mutate(undefined, {
           onError: (error) =>
             setActionError(
-              formErrorMessage(error, t('statuses.clearFailed')),
+              error instanceof Error
+                ? error.message
+                : 'Your active status could not be cleared. It is still showing.',
             ),
         })
       },
@@ -69,7 +68,7 @@ export const StatusesPage = () => {
     {
       icon: faPlus,
       id: 'new-status',
-      label: t('statuses.newStatus'),
+      label: 'New status',
       onSelect: () => setCreateOpen(true),
       primary: true,
       priority: 100,
@@ -79,7 +78,7 @@ export const StatusesPage = () => {
   return (
     <SettingsPanel
       actions={actions}
-      eyebrow={t('security.yourSettings')}
+      eyebrow="Your settings"
       // Always visible: an empty or single-page list keeps its size control,
       // and the table above it does not grow and shrink as pages change.
       footer={
@@ -88,8 +87,8 @@ export const StatusesPage = () => {
           canPrevious={page > 0}
           label={
             statusRows.length === 0
-              ? t('statuses.noStatuses')
-              : t('statuses.pageRange', { start: rangeStart, end: rangeEnd, count: statusRows.length })
+              ? 'No statuses'
+              : `${rangeStart}–${rangeEnd} of ${statusRows.length}`
           }
           onPageChange={setRequestedPage}
           onPageSizeChange={(next) => {
@@ -103,15 +102,16 @@ export const StatusesPage = () => {
       }
       subtitle={
         <p className="max-w-3xl text-sm text-[color:var(--tx3)]">
-          {t('statuses.description')}
+          What you are doing, shown beside your name. Each one can carry a schedule that turns
+          it on by itself.
         </p>
       }
-      title={t('statuses.title')}
+      title="Status"
     >
       <FormError className="mb-3">{actionError}</FormError>
 
       <StatusesTable
-        emptyMessage={t('statuses.empty')}
+        emptyMessage="No statuses yet. Add one to say what you are doing."
         isLoading={statuses.isPending}
         onOpen={(statusId) => void navigate(`/settings/status/${statusId}`)}
         statuses={pageStatuses}

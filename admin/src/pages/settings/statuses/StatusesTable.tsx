@@ -1,5 +1,4 @@
 import { faChevronRight } from '@fortawesome/free-solid-svg-icons'
-import { useTranslation } from 'react-i18next'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import type { UserStatusRecord } from '../../../lib/api-client'
 import { Pill } from '../../../components/primitives/Pill'
@@ -14,15 +13,18 @@ type StatusesTableProps = {
 }
 
 const SKELETON_ROWS = 4
-const COLUMN_COUNT = 5
+const COLUMN_COUNT = 4
 
-const TableFrame = ({ children, label }: { children: React.ReactNode; label: string }) => (
+const TableFrame = ({ children }: { children: React.ReactNode }) => (
   <ExpandableTable
     className="overflow-hidden rounded-xl border border-[color:var(--sep)]"
     expandable={false}
-    label={label}
+    label="Status table"
   >
-    <table className="admin-table w-full border-collapse">{children}</table>
+    {/* `data-layout="fixed"` lifts the shared viewport's 10rem floor on every
+        cell (styles.css), which held the 36px icon column at 160px and left
+        the icon stranded far from its label. */}
+    <table className="admin-table w-full border-collapse" data-layout="fixed">{children}</table>
   </ExpandableTable>
 )
 
@@ -31,32 +33,31 @@ const headerClass = [
   'tracking-[0.12em] text-[color:var(--tx3)]',
 ].join(' ')
 
-const HeaderRow = ({ t }: { t: (key: string) => string }) => (
+const HeaderRow = () => (
   <thead>
     <tr className="border-b border-[color:var(--sep)]">
-      <th className={`${headerClass} pl-4`} colSpan={2} scope="col">{t('statuses.status')}</th>
-      <th className={`${headerClass} hidden md:table-cell`} scope="col">{t('statuses.schedules')}</th>
-      <th className={`${headerClass} hidden md:table-cell`} scope="col">{t('statuses.contactRules')}</th>
-      <th className={headerClass} scope="col"><span className="sr-only">{t('statuses.open')}</span></th>
+      <th className={`${headerClass} pl-4`} colSpan={2} scope="col">Status</th>
+      <th className={`${headerClass} hidden md:table-cell`} scope="col">Schedules</th>
+      <th className={headerClass} scope="col"><span className="sr-only">Open</span></th>
     </tr>
   </thead>
 )
 
 // The zebra-striped, paginated status table — the same frame every other
 // browsable list in the admin uses, through the shared `.admin-table` rules in
-// styles.css.
+// styles.css. The response agent and contact rules a status can store are not
+// shown: nothing acts on them yet (plan §9, §12.7), so a column counting them
+// would promise behaviour that does not happen. Their data is kept.
 export const StatusesTable = ({
   emptyMessage,
   isLoading,
   onOpen,
   statuses,
 }: StatusesTableProps) => {
-  const { t } = useTranslation('settings')
-  const label = t('statuses.tableLabel')
   if (isLoading) {
     return (
-      <TableFrame label={label}>
-        <HeaderRow t={t} />
+      <TableFrame>
+        <HeaderRow />
         <tbody>
           <tr>
             <td className="px-4 py-4" colSpan={COLUMN_COUNT}>
@@ -70,8 +71,8 @@ export const StatusesTable = ({
 
   if (statuses.length === 0) {
     return (
-      <TableFrame label={label}>
-        <HeaderRow t={t} />
+      <TableFrame>
+        <HeaderRow />
         <tbody>
           <tr>
             <td
@@ -87,8 +88,8 @@ export const StatusesTable = ({
   }
 
   return (
-    <TableFrame label={label}>
-      <HeaderRow t={t} />
+    <TableFrame>
+      <HeaderRow />
       <tbody>
         {statuses.map((status) => (
           <tr
@@ -112,20 +113,12 @@ export const StatusesTable = ({
                   {status.label}
                 </span>
                 {status.activeNow ? (
-                  <Pill height="control" tone="success" uppercase={false}>{t('statuses.active')}</Pill>
+                  <Pill height="control" tone="success" uppercase={false}>Active</Pill>
                 ) : null}
               </div>
-              {status.agentEnabled ? (
-                <div className="truncate text-xs text-[color:var(--tx3)]">
-                  {t('statuses.responseAgentActive')}
-                </div>
-              ) : null}
             </td>
             <td className="hidden w-28 px-3 py-2.5 align-middle text-xs tabular-nums text-[color:var(--tx2)] md:table-cell">
               {status.schedules.length}
-            </td>
-            <td className="hidden w-32 px-3 py-2.5 align-middle text-xs tabular-nums text-[color:var(--tx2)] md:table-cell">
-              {status.rules.length}
             </td>
             <td className="w-9 py-2.5 pl-0 pr-4 text-right align-middle">
               <FontAwesomeIcon className="h-3 w-3 text-[color:var(--tx3)]" icon={faChevronRight} />

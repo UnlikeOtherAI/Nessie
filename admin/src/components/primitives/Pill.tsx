@@ -113,8 +113,7 @@ const radiusClasses: Record<PillRadius, string> = {
  * kanban chips and the member-row chips. The uppercase labels that shipped at
  * regular weight (`ToolPermissionPill`, `MemberUserRow`, `StatusSection`,
  * `ApprovalsPage`, `AuditLogPage`, `PolicyPage`, `ProjectBacklogTab`,
- * `OpsHealthPage`, `SettingsMembersPage`, `TeamMembersSection`,
- * `BudgetManager`) gain it.
+ * `OpsHealthPage`, `SettingsMembersPage`, `TeamMembersSection`) gain it.
  *
  * A sentence-case pill carries a real word or a person's name and gets none of
  * the three: tracking would push it past the width it has to fit in, and the
