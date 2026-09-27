@@ -1,6 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import { faChevronDown, faUser, faUserSlash, faUsers } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { ChevronDown, UserRound, UserRoundX, UsersRound, type LucideIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { PROVIDER_LABEL } from '../../../../facades/board-sources/hooks'
 import type { AssignableUser } from '../../../../facades/tasks/hooks'
@@ -27,20 +26,24 @@ type BoardAssigneeFilterProps = {
 }
 
 type StaticChoice = {
-  icon: typeof faUser
+  icon: LucideIcon
   key: 'allAssignees' | 'unassigned' | 'myIssues'
   value: Extract<AssigneeFilter, 'all' | 'me' | 'unassigned'>
 }
 
-const allAssigneesChoice: StaticChoice = { icon: faUsers, key: 'allAssignees', value: 'all' }
-const unassignedChoice: StaticChoice = { icon: faUser, key: 'unassigned', value: 'unassigned' }
+const allAssigneesChoice: StaticChoice = { icon: UsersRound, key: 'allAssignees', value: 'all' }
+const unassignedChoice: StaticChoice = { icon: UserRound, key: 'unassigned', value: 'unassigned' }
 const initialChoices: StaticChoice[] = [allAssigneesChoice, unassignedChoice]
+
+const FilterIcon = ({ icon: Icon }: { icon: LucideIcon }) => (
+  <Icon aria-hidden="true" className="h-4 w-4 shrink-0 text-[color:var(--tx3)]" strokeWidth={1.8} />
+)
 
 const RemoteAssigneeAvatar = ({ label, size }: { label: string; size: number }) => (
   <IdentityTile
     background="var(--panel-soft)"
     color="var(--tx2)"
-    fallback={{ kind: 'icon', icon: <FontAwesomeIcon icon={faUserSlash} /> }}
+    fallback={{ kind: 'icon', icon: <UserRoundX aria-hidden="true" className="h-4 w-4" strokeWidth={1.8} /> }}
     imageUrl={null}
     label={label}
     size={size}
@@ -81,7 +84,7 @@ export const BoardAssigneeFilter = ({
     () => currentUserId
       ? [
           allAssigneesChoice,
-          { icon: faUser, key: 'myIssues', value: 'me' },
+          { icon: UserRound, key: 'myIssues', value: 'me' },
           unassignedChoice,
         ]
       : initialChoices,
@@ -191,7 +194,7 @@ export const BoardAssigneeFilter = ({
     </>
   ) : (
     <>
-      <FontAwesomeIcon className="w-4 shrink-0 text-[color:var(--tx3)]" icon={selectedStatic?.icon ?? faUsers} />
+      <FilterIcon icon={selectedStatic?.icon ?? UsersRound} />
       <span className="truncate">{(selectedStatic ? t(`board.assigneeFilter.${selectedStatic.key}`) : t('board.assigneeFilter.allAssignees'))}</span>
     </>
   )
@@ -201,7 +204,7 @@ export const BoardAssigneeFilter = ({
   ) : selectedRemote ? (
     <RemoteAssigneeAvatar label={`${selectedRemote.label} — ${t('board.assigneeFilter.notMapped')}`} size={24} />
   ) : (
-    <FontAwesomeIcon className="w-4 text-[color:var(--tx3)]" icon={selectedStatic?.icon ?? faUsers} />
+    <FilterIcon icon={selectedStatic?.icon ?? UsersRound} />
   )
 
   const selectedLabel = selectedPerson?.displayName
@@ -261,7 +264,7 @@ export const BoardAssigneeFilter = ({
             {selectedMark}
           </span>
         ) : (
-          <FontAwesomeIcon className="shrink-0 text-[10px] text-[color:var(--tx3)]" icon={faChevronDown} />
+          <ChevronDown aria-hidden="true" className="h-3 w-3 shrink-0 text-[color:var(--tx3)]" strokeWidth={1.8} />
         )}
       </button>
 
@@ -310,7 +313,7 @@ export const BoardAssigneeFilter = ({
               type="button"
               value={choice.value}
             >
-              <FontAwesomeIcon className="w-4 shrink-0 text-[color:var(--tx3)]" icon={choice.icon} />
+              <FilterIcon icon={choice.icon} />
               <span className="truncate">{t(`board.assigneeFilter.${choice.key}`)}</span>
             </button>
           ))}

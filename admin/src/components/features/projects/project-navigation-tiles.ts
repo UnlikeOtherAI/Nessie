@@ -19,9 +19,8 @@
  * worth testing, and they are testable without rendering React.
  */
 
-import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import type { TFunction } from 'i18next'
-import { faChartPie, faHashtag, faUsers } from '@fortawesome/free-solid-svg-icons'
+import { ChartPie, Hash, UsersRound, type LucideIcon } from 'lucide-react'
 import {
   projectSections,
   projectSettingsPath,
@@ -55,7 +54,7 @@ export type ProjectNavigationTile = {
    * navigation, and it belongs with the other places a person can go.
    */
   dashboardId?: string
-  icon: IconDefinition
+  icon: LucideIcon
   key: ProjectTileKey
   label: string
   /** What is in there, said once: "12 open", "4 people", "updated 2h". */
@@ -188,7 +187,7 @@ export const projectNavigationTiles = (
     blurb: firstChannel
       ? t('navigation.tiles.channelsDescription')
       : t('navigation.tiles.noChannelsDescription'),
-    icon: faHashtag,
+    icon: Hash,
     key: 'channels',
     label: t('navigation.tileLabels.channels'),
     meta: count(t, input.channels.length, 'channels'),
@@ -203,7 +202,7 @@ export const projectNavigationTiles = (
     blurb: input.canManageMembers
       ? t('navigation.tiles.peopleCanManageDescription')
       : t('navigation.tiles.peopleDescription'),
-    icon: faUsers,
+    icon: UsersRound,
     key: 'people',
     label: t('navigation.tileLabels.people'),
     meta: count(t, input.memberCount, 'people'),
@@ -217,7 +216,7 @@ export const projectNavigationTiles = (
   const dashboards: ProjectNavigationTile[] = input.dashboards.map((dashboard) => ({
     blurb: '',
     dashboardId: dashboard.id,
-    icon: faChartPie,
+    icon: ChartPie,
     key: `dashboard:${dashboard.id}`,
     label: dashboard.title,
     to: `/projects/${input.projectId}/dashboards/${dashboard.id}`,

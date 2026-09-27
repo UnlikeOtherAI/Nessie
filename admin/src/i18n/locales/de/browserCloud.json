@@ -44,24 +44,24 @@
     "scope": {
       "organization": {
         "title": "Unternehmenskonto",
-        "blurb": "Verbinde das Browserbase-Konto des Unternehmens. Jeder Agent mit Browser-Tools kann dann für alle, die ihn darum bitten, einen Browser öffnen.",
+        "blurb": "Verbinden Sie das Cloud-Browser-Konto des Unternehmens.",
         "empty": "Es ist kein Unternehmenskonto verbunden. Daher können nur Personen mit eigenem Konto browsen."
       },
       "team": {
         "title": "Teamkonto",
-        "blurb": "Verbinde ein Browserbase-Konto für dieses Team. Es liegt zwischen dem Unternehmenskonto und den persönlichen Konten und wird von Agenten dieses Teams standardmäßig verwendet.",
+        "blurb": "Verbinden Sie ein Cloud-Browser-Konto für dieses Team. Es hat Vorrang vor dem Unternehmenskonto und den persönlichen Konten; Agenten dieses Teams verwenden es standardmäßig.",
         "empty": "Es ist kein Teamkonto verbunden. Das Team greift daher auf das Unternehmenskonto oder persönliche Konten zurück."
       },
       "user": {
         "title": "Dein Konto",
-        "blurb": "Verbinde dein eigenes Browserbase-Konto. Es wird nur für deine gestarteten Durchläufe verwendet; zum Ausprobieren reicht der kostenlose Tarif.",
+        "blurb": "Verbinden Sie Ihr eigenes Cloud-Browser-Konto. Es wird nur für von Ihnen gestartete Läufe verwendet; zum Ausprobieren reicht der kostenlose Tarif.",
         "empty": "Verbinde dein eigenes Konto, damit deine Agenten browsen können, bevor das Unternehmen ein Abo abschließt."
       }
     },
     "health": {
-      "authFailed": "Browserbase hat den gespeicherten Schlüssel abgelehnt. Ersetze ihn, um wieder browsen zu können.",
-      "unreachable": "Browserbase war beim letzten Versuch eines Agenten nicht erreichbar.",
-      "disabled": "Gespeicherte Anmeldungen bleiben in deinem Browserbase-Konto. Verbinde es erneut, um sie wieder zu verwenden.",
+      "authFailed": "Der gespeicherte Schlüssel wurde abgelehnt. Ersetzen Sie ihn, um wieder im Web zu suchen.",
+      "unreachable": "Der Cloud-Browser war beim letzten Versuch eines Agenten nicht erreichbar.",
+      "disabled": "Gespeicherte Anmeldungen bleiben in Ihrem Konto. Verbinden Sie es erneut, um sie wieder zu nutzen.",
       "attention": "Diese Verbindung erfordert Aufmerksamkeit."
     },
     "loading": "Wird geladen…",

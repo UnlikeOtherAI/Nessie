@@ -287,8 +287,8 @@
     "base": "Impossible de passer à {{target}}. Vous êtes toujours dans {{current}}.",
     "verification": "Cette équipe exige une nouvelle vérification de connexion.",
     "conflict": "Une autre mise à jour de session s’est terminée en premier. Réessayez.",
-    "signInUoa": "Connectez-vous avec UnlikeOtherAI pour l’ouvrir.",
-    "unlinked": "Cette équipe n’est pas liée à UnlikeOtherAI et ne peut pas être ouverte. Une nouvelle connexion n’y changera rien. Un administrateur doit la recréer dans UnlikeOtherAI."
+    "signInUoa": "Connectez-vous avec votre fournisseur de connexion pour ouvrir l’équipe.",
+    "unlinked": "Cette équipe n’est pas liée à votre fournisseur de connexion et ne peut pas être ouverte. Une nouvelle connexion n’y changera rien. Un administrateur doit la recréer auprès de ce fournisseur."
   },
   "notFound": {
     "title": "Page introuvable",

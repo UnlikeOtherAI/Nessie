@@ -44,24 +44,24 @@
     "scope": {
       "organization": {
         "title": "Cuenta de la empresa",
-        "blurb": "Conecta la cuenta de Browserbase de la empresa. Cualquier agente con permiso para usar las herramientas del navegador podrá abrirlo para quien se lo pida.",
+        "blurb": "Conecta la cuenta de navegador en la nube de la empresa.",
         "empty": "No hay ninguna cuenta de empresa conectada, así que solo pueden navegar quienes tengan su propia cuenta."
       },
       "team": {
         "title": "Cuenta del equipo",
-        "blurb": "Conecta una cuenta de Browserbase para este equipo. Se sitúa entre la cuenta de empresa y las personales; los agentes del equipo la usan de forma predeterminada.",
+        "blurb": "Conecta una cuenta de navegador en la nube para este equipo. Tiene prioridad sobre la cuenta de la empresa y las cuentas personales; los agentes de este equipo la usan de forma predeterminada.",
         "empty": "No hay ninguna cuenta de equipo conectada, así que el equipo recurrirá a la cuenta de empresa o a las personales."
       },
       "user": {
         "title": "Tu cuenta",
-        "blurb": "Conecta tu propia cuenta de Browserbase. Solo se usa en las ejecuciones que inicias y el plan gratuito basta para probarlo.",
+        "blurb": "Conecta tu propia cuenta de navegador en la nube. Solo sirve para las ejecuciones que tú inicies; el plan gratuito basta para probarla.",
         "empty": "Conecta tu cuenta para que tus agentes puedan navegar antes de que la empresa se suscriba."
       }
     },
     "health": {
-      "authFailed": "Browserbase rechazó la clave guardada. Sustitúyela para volver a navegar.",
-      "unreachable": "No se pudo acceder a Browserbase en el último intento del agente.",
-      "disabled": "Los inicios de sesión guardados siguen en tu cuenta de Browserbase. Vuelve a conectarla para usarlos.",
+      "authFailed": "La clave guardada fue rechazada. Sustitúyela para volver a navegar.",
+      "unreachable": "El navegador en la nube no estuvo disponible en el último intento de un agente.",
+      "disabled": "Los inicios de sesión guardados permanecen en tu cuenta. Vuelve a conectarla para usarlos de nuevo.",
       "attention": "Esta conexión requiere atención."
     },
     "loading": "Cargando…",

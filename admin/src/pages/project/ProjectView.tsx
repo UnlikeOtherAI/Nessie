@@ -1,13 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  faBoxArchive,
-  faGear,
-  faList,
-  faPlus,
-  faTableCellsLarge,
-  faUsers,
-} from '@fortawesome/free-solid-svg-icons'
+import { Archive, LayoutGrid, List, Plus, Settings, UsersRound } from 'lucide-react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { ApiClientError } from '@nessie/client-core'
 import { formErrorMessage } from '../../facades/forms/form-errors'
@@ -269,14 +262,14 @@ export const ProjectView = () => {
           : []),
         {
           checked: chrome.view === 'cards',
-          icon: faTableCellsLarge,
+          outlineIcon: LayoutGrid,
           id: 'view-cards',
           label: t('boardView.cards'),
           onSelect: () => chrome.setView('cards'),
         },
         {
           checked: chrome.view === 'lines',
-          icon: faList,
+          outlineIcon: List,
           id: 'view-lines',
           label: t('boardView.lines'),
           onSelect: () => chrome.setView('lines'),
@@ -286,7 +279,7 @@ export const ProjectView = () => {
         {
           checkbox: true,
           checked: chrome.showArchived,
-          icon: faBoxArchive,
+          outlineIcon: Archive,
           id: 'show-archived',
           label: t('boardView.showArchived'),
           onSelect: () => chrome.setShowArchived(!chrome.showArchived),
@@ -295,7 +288,7 @@ export const ProjectView = () => {
         ...(project
           ? [
               {
-                icon: faUsers,
+                outlineIcon: UsersRound,
                 id: 'project-members',
                 label: t('boardView.members', { count: project.memberCount }),
                 onSelect: openMembers,
@@ -308,7 +301,7 @@ export const ProjectView = () => {
         ...(canAdminister
           ? [
               {
-                icon: faGear,
+                 outlineIcon: Settings,
                 id: 'edit-columns',
                 label: t('boardView.settings'),
                 onSelect: () =>
@@ -320,7 +313,7 @@ export const ProjectView = () => {
               },
               { id: 'board-admin-separator', kind: 'separator' } as const,
               {
-                icon: faPlus,
+                 outlineIcon: Plus,
                 id: 'new-board',
                 label: t('boardView.newBoard'),
                 onSelect: () => void navigate(`${projectSettingsPath(projectId, 'boards')}&create=board`),

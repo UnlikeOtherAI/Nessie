@@ -134,7 +134,11 @@ test('Channels and Knowledge reuse the sidebar tree presentation primitives', ()
   assert.ok(styles.includes('display: flex;'))
   assert.ok(styles.includes('height: 32px;'))
   assert.ok(styles.includes('padding: 0 10px;'))
-  assert.doesNotMatch(styles, /\.knowledge-sidebar-tree-panel[^}]*#[0-9a-fA-F]{3,8}/)
+  const panelRuleStart = styles.indexOf('.knowledge-sidebar-tree-panel {')
+  const panelRule = styles.slice(panelRuleStart, styles.indexOf('}', panelRuleStart))
+  assert.doesNotMatch(panelRule, /#[0-9a-fA-F]{3,8}/)
+  const knowledgeChromeSelector = ':where([data-theme="nessie"]) .knowledge-sidebar-tree-panel'
+  assert.ok(styles.includes(`${knowledgeChromeSelector}:not(.focus-mode *):not(.overlays-focus-mode *)`))
 })
 
 test('the Channels project menu uses the 1d icon-row treatment without adding actions', () => {

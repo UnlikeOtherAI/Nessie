@@ -33,6 +33,8 @@ the [localization standard](localization.md).
   `UOA_SIGN_IN_THEMES` in the API, which hand the hosted sign-in page concrete
   colours.
   `blckwhte` is the paper-white, near-black and grey built-in palette.
+  Its selected Knowledge tree row uses a stronger grey fill so it remains
+  visible against the white sidebar without an outline.
 - **The default theme is `nessie`** (`DEFAULT_THEME`, `theme-resolution.ts`):
   the icon's navy (`#0b172a`) for the top bar and rail, a lighter violet-leaning
   navy (`#232646`) for the sidebars, and a white work surface. The text tokens are global — the sidebar draws `--tx` on `--sb`
@@ -42,6 +44,9 @@ the [localization standard](localization.md).
   tokens onto the chrome elements. `:where()` keeps that rule at focus mode's
   specificity, and focus mode is declared after it, so focus mode still wins.
   Overlays render outside the shell and take the surface palette.
+  Knowledge's Tree hierarchy is navigation inside the main work area, so its
+  `.knowledge-sidebar-tree-panel` takes the same navy chrome palette while the
+  document pane beside it remains the white work surface.
   Focus mode changes those registered colour tokens over one 300ms transition.
   A pinned menu inherits that in-flight palette from its sidebar wrapper; a
   sidebar rendered as a phone root or in a portalled drawer is itself the one
@@ -77,6 +82,14 @@ the [localization standard](localization.md).
   regular (400) weight in both editing and reading views through
   `--font-family-document-title` in `admin/src/styles.css`. Headings inside
   the body retain their own styling.
+- **Navigation and action marks are one outline family.** Sidebar destinations
+  and menu actions use a 24×24 outline glyph at a `1.8` stroke, rendered at
+  16px unless the owning surface deliberately provides a larger illustration
+  slot. Their resting colour is `--tx3`; selection and interaction may lift it
+  through the surface's existing state treatment. Identity marks are the
+  exception: project pictures, people, agents and user-chosen emoji keep their
+  own imagery because they identify an object rather than an action. Menu
+  groups keep their headings and `--sep` dividers when their icons change.
 - **Content system (proposal, 2026-09-01).** Tables, lists, pagination, forms,
   validation, feedback, loading/empty/error states, chips, key-value views and
   confirm flows were audited across every content page; the primitives mostly

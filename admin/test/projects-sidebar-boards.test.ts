@@ -138,11 +138,11 @@ test('every project section row carries a glyph, and Board is plural', () => {
 
   // A list where only some rows have an icon is a list whose labels do not
   // line up, so the icon is part of the section rather than of the row.
-  assert.match(sections, /icon: IconDefinition/)
+  assert.match(sections, /icon: LucideIcon/)
   for (const id of ['overview', 'board', 'backlog', 'insights', 'docs', 'dashboards', 'settings']) {
     assert.ok(sections.includes(`id: '${id}'`), `${id} is not a section`)
     const entry = sections.slice(sections.indexOf(`id: '${id}'`) - 200, sections.indexOf(`id: '${id}'`))
-    assert.match(entry, /icon: (fa[A-Za-z]+|BOARD_ICON)/, `${id} has no icon`)
+    assert.match(entry, /icon: ([A-Z][A-Za-z]+|BOARD_ICON)/, `${id} has no icon`)
   }
   assert.match(sections, /withCount\('Boards', assignedWorkCount\)/)
   assert.doesNotMatch(sections, /withCount\('Board', /)
@@ -154,7 +154,7 @@ test('every project section row carries a glyph, and Board is plural', () => {
   assert.match(sectionRows, /<BoardIcon/)
   assert.match(
     source('components/features/projects/kanban/BoardIcon.tsx'),
-    /icon=\{BOARD_ICON\}/,
+    /<BOARD_ICON[^>]*strokeWidth=\{1\.8\}/,
   )
 })
 

@@ -44,24 +44,24 @@
     "scope": {
       "organization": {
         "title": "Compte de l’entreprise",
-        "blurb": "Connectez le compte Browserbase de l’entreprise. Tout agent autorisé à utiliser les outils de navigation pourra alors ouvrir un navigateur à la demande de n’importe qui.",
+        "blurb": "Connectez le compte de navigateur cloud de l’entreprise.",
         "empty": "Aucun compte d’entreprise n’est connecté. Seules les personnes ayant leur propre compte peuvent donc naviguer."
       },
       "team": {
         "title": "Compte d’équipe",
-        "blurb": "Connectez un compte Browserbase pour cette équipe. Il se situe entre le compte de l’entreprise et les comptes personnels ; les agents de l’équipe l’utilisent par défaut.",
+        "blurb": "Connectez un compte de navigateur cloud pour cette équipe. Il prend le relais entre le compte de l’entreprise et les comptes personnels; les agents de cette équipe l’utilisent par défaut.",
         "empty": "Aucun compte d’équipe n’est connecté. L’équipe utilise donc le compte de l’entreprise ou les comptes personnels."
       },
       "user": {
         "title": "Votre compte",
-        "blurb": "Connectez votre compte Browserbase personnel. Il ne sert qu’aux exécutions que vous lancez, et l’offre gratuite suffit pour essayer.",
+        "blurb": "Connectez votre propre compte de navigateur cloud. Il sert uniquement aux exécutions que vous lancez; l’offre gratuite suffit pour l’essayer.",
         "empty": "Connectez votre compte pour permettre à vos agents de naviguer avant que l’entreprise ne souscrive un abonnement."
       }
     },
     "health": {
-      "authFailed": "Browserbase a refusé la clé enregistrée. Remplacez-la pour reprendre la navigation.",
-      "unreachable": "Browserbase était inaccessible lors de la dernière tentative d’un agent.",
-      "disabled": "Les connexions enregistrées restent dans votre compte Browserbase. Reconnectez-vous pour les réutiliser.",
+      "authFailed": "La clé enregistrée a été refusée. Remplacez-la pour reprendre la navigation.",
+      "unreachable": "Le navigateur cloud était inaccessible lors de la dernière tentative d’un agent.",
+      "disabled": "Les connexions enregistrées restent dans votre compte. Reconnectez-le pour les utiliser à nouveau.",
       "attention": "Cette connexion nécessite votre attention."
     },
     "loading": "Chargement…",

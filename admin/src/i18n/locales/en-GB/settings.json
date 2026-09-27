@@ -940,7 +940,7 @@
     "notAddingPeople": "Not adding people",
     "addFromDomain": "Add people from {{domain}} automatically",
     "pausedNotice": "Paused. Nobody is being added, and nobody has been removed — people who already have access keep it.",
-    "reauthorizationNeeded": "UnlikeOtherAI no longer accepts the administrator who set up {{count}} rule(s), so nobody new is being added. Nobody has lost access.",
+    "reauthorizationNeeded": "Your sign-in provider no longer accepts the administrator who configured this access, so no new people are being added. Nobody has lost access.",
     "reauthorizeTeam": "Re-authorize {{team}}",
     "addToTeam": "Add people from {{domain}} to this team",
     "addDomainToTeam": "Add people from this domain to this team",

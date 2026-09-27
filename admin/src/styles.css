@@ -589,6 +589,7 @@ a.announcement-strip-link:hover { text-decoration: underline; }
 :where([data-theme="nessie"]) .mobile-tabbar,
 :where([data-theme="nessie"]) .admin-frame > .native-chrome-palette,
 :where([data-theme="nessie"]) aside[class~='bg-[color:var(--sb)]']:not(.focus-mode *):not(.overlays-focus-mode *),
+:where([data-theme="nessie"]) .knowledge-sidebar-tree-panel:not(.focus-mode *):not(.overlays-focus-mode *),
 /* A navigational page is chrome that happens to sit in the content area — see
    `.admin-nav-surface` below. The focus-mode guards are the aside's: focus mode
    is declared on an ancestor, and an element-level rule would otherwise beat
@@ -2412,6 +2413,11 @@ html[data-desktop-platform='linux'] #root {
   color: var(--tx);
 }
 
+:where([data-theme="blckwhte"]) .knowledge-sidebar-tree-panel
+  .finder-row[data-finder-tree-row='true'][aria-selected='true'] {
+  background: color-mix(in srgb, var(--accent) 12%, var(--sb));
+}
+
 .finder-row[data-finder-tree-row='true'][aria-selected='true'] :is(
   .finder-row-title,
   .finder-row-sub,
@@ -2696,6 +2702,12 @@ html[data-desktop-platform='linux'] #root {
   left: 0;
   right: auto;
   width: 220px;
+}
+
+.admin-sidebar-menu.admin-sidebar-menu-project button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .admin-sidebar-menu-channel-project {
@@ -2990,11 +3002,10 @@ html[data-desktop-platform='linux'] #root {
   font-size: 16px;
 }
 
-/* Keep one small nesting step on tablet and desktop. On a phone, align the
-   channel content with the shared-channel list to preserve the narrow lane. */
+/* Keep project channels nested on phones without stacking the full child indent. */
 @media (max-width: 639px) {
   .touch-sidebar .sidebar-project-children > .admin-sb-item.sidebar-child {
-    transform: translateX(-7px);
+    transform: translateX(-1px);
   }
 }
 

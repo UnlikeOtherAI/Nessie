@@ -15,9 +15,9 @@ import { BoardIcon } from '../src/components/features/projects/kanban/BoardIcon.
  * A board wears its own emoji, or the icon every board has always worn.
  *
  * The fallback is the point: `null` is by far the common case — every board
- * that existed before this field did — so a board with no emoji has to look
- * exactly like it did before, and the two have to occupy the same square or a
- * list of boards loses its straight left edge.
+ * that existed before this field did — so a board with no emoji and one with a
+ * chosen emoji have to occupy the same 16px navigation square or a list of
+ * boards loses its straight left edge.
  */
 
 test('a board with an emoji shows it instead of the default glyph', () => {
@@ -38,7 +38,7 @@ test('either way it is the same fixed square, so the names line up', () => {
   const fallback = renderToStaticMarkup(createElement(BoardIcon, { iconEmoji: null }))
 
   for (const html of [emoji, fallback]) {
-    assert.match(html, /h-3\.5 w-3\.5/)
+    assert.match(html, /h-4 w-4/)
     assert.match(html, /flex-shrink-0/)
   }
 })

@@ -44,24 +44,24 @@
     "scope": {
       "organization": {
         "title": "Firemní účet",
-        "blurb": "Připojte firemní účet Browserbase. Každý agent s uděleným oprávněním k nástrojům prohlížeče pak může prohlížeč otevřít pro kohokoli, kdo jej o to požádá.",
+        "blurb": "Připojte firemní účet cloudového prohlížeče.",
         "empty": "Není připojen firemní účet, takže prohlížet mohou pouze lidé s vlastním účtem."
       },
       "team": {
         "title": "Týmový účet",
-        "blurb": "Připojte účet Browserbase pro tento tým. Má přednost před osobními účty, ale podnikovým účtem může být překryt; agenti týmu jej standardně používají.",
+        "blurb": "Připojte pro tento tým účet cloudového prohlížeče. Má přednost před firemním i osobními účty a agenti tohoto týmu ho používají ve výchozím nastavení.",
         "empty": "Není připojen týmový účet, takže tým použije firemní účet nebo osobní účty."
       },
       "user": {
         "title": "Váš účet",
-        "blurb": "Připojte vlastní účet Browserbase. Používá se jen pro spuštění, která zahájíte vy, a bezplatná úroveň stačí na vyzkoušení.",
+        "blurb": "Připojte vlastní účet cloudového prohlížeče. Slouží jen pro vámi spuštěné běhy a na vyzkoušení stačí bezplatný tarif.",
         "empty": "Připojte vlastní účet, aby agenti mohli prohlížet stránky ještě před firemním předplatným."
       }
     },
     "health": {
-      "authFailed": "Browserbase odmítl uložený klíč. Pro obnovení prohlížení jej nahraďte.",
-      "unreachable": "Při posledním pokusu agenta se nepodařilo spojit s Browserbase.",
-      "disabled": "Uložená přihlášení zůstávají ve vašem účtu Browserbase. Znovu se připojte, chcete-li je opět používat.",
+      "authFailed": "Uložený klíč byl odmítnut. Vyměňte ho, aby bylo možné znovu procházet web.",
+      "unreachable": "Při posledním pokusu agenta nebyl cloudový prohlížeč dostupný.",
+      "disabled": "Uložená přihlášení zůstávají ve vašem účtu. Znovu se připojte, abyste je mohli používat.",
       "attention": "Toto připojení vyžaduje pozornost."
     },
     "loading": "Načítání…",

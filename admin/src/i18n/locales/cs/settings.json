@@ -940,7 +940,7 @@
     "notAddingPeople": "Lidé se nepřidávají",
     "addFromDomain": "Automaticky přidávat lidi z domény {{domain}}",
     "pausedNotice": "Pozastaveno. Nikdo se nepřidává ani neodebírá; lidé, kteří už přístup mají, si ho ponechají.",
-    "reauthorizationNeeded": "UnlikeOtherAI už nepřijímá správce, který nastavil {{count}} pravidel. Nikdo nový se nepřidává a nikdo nepřišel o přístup.",
+    "reauthorizationNeeded": "Poskytovatel přihlášení už nepřijímá správce, který nastavil tento přístup, takže se nepřidávají noví lidé. Nikdo o přístup nepřišel.",
     "reauthorizeTeam": "Znovu autorizovat {{team}}",
     "addToTeam": "Přidávat lidi z domény {{domain}} do tohoto týmu",
     "addDomainToTeam": "Přidávat lidi z této domény do tohoto týmu",

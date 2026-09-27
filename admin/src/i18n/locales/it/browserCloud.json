@@ -44,24 +44,24 @@
     "scope": {
       "organization": {
         "title": "Account aziendale",
-        "blurb": "Collega l’account Browserbase aziendale. Ogni agente a cui sono concessi gli strumenti browser potrà aprire un browser per chiunque glielo chieda.",
+        "blurb": "Collega l’account aziendale del browser cloud.",
         "empty": "Non è collegato alcun account aziendale: solo chi ha un proprio account può navigare."
       },
       "team": {
         "title": "Account del team",
-        "blurb": "Collega un account Browserbase per questo team. Si colloca tra l’account aziendale e quelli personali; per impostazione predefinita lo usano gli agenti del team.",
+        "blurb": "Collega un account del browser cloud per questo team. Ha priorità sull’account aziendale e su quelli personali; gli agenti di questo team lo usano per impostazione predefinita.",
         "empty": "Non è collegato alcun account del team: verrà usato l’account aziendale o quello personale."
       },
       "user": {
         "title": "Il tuo account",
-        "blurb": "Collega il tuo account Browserbase. Verrà usato solo per le esecuzioni che avvii tu; il piano gratuito basta per provarlo.",
+        "blurb": "Collega il tuo account del browser cloud. Serve solo per le esecuzioni che avvii tu; il piano gratuito basta per provarlo.",
         "empty": "Collega il tuo account per consentire agli agenti di navigare prima che l’azienda sottoscriva un abbonamento."
       }
     },
     "health": {
-      "authFailed": "Browserbase ha rifiutato la chiave salvata. Sostituiscila per riprendere la navigazione.",
-      "unreachable": "Browserbase non era raggiungibile durante l’ultimo tentativo di un agente.",
-      "disabled": "Gli accessi salvati restano nel tuo account Browserbase. Ricollegalo per usarli di nuovo.",
+      "authFailed": "La chiave salvata è stata rifiutata. Sostituiscila per riprendere la navigazione.",
+      "unreachable": "Il browser cloud non era raggiungibile all’ultimo tentativo di un agente.",
+      "disabled": "Gli accessi salvati restano nel tuo account. Ricollegalo per usarli di nuovo.",
       "attention": "Questa connessione richiede attenzione."
     },
     "loading": "Caricamento…",
