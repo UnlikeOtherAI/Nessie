@@ -1,4 +1,5 @@
 import type { AccountDependentAgentReason, AccountUsedIn as AccountUsedInRecord } from '@nessie/schemas'
+import { useTranslation } from 'react-i18next'
 
 import { projectSettingsPath } from '../../../navigation/project-sections'
 import { Row, RowList } from '../../shared/RowList'
@@ -9,20 +10,21 @@ import { Row, RowList } from '../../shared/RowList'
  * thing itself; what the viewer may not see is counted and never named.
  */
 
-const REASON: Record<AccountDependentAgentReason, string> = {
-  acts_without_asking: 'May send without asking',
-  browser: 'Keeps its own browser on it',
-  may_use: 'Allowed to use it',
-  runs_on: 'Runs on it',
+const REASON_KEY: Record<AccountDependentAgentReason, string> = {
+  acts_without_asking: 'usedAgentReasonSend',
+  browser: 'usedAgentReasonBrowser',
+  may_use: 'usedAgentReasonAllowed',
+  runs_on: 'usedAgentReasonModel',
 }
 
 export const AccountUsedIn = ({ usedIn }: { usedIn: AccountUsedInRecord }) => {
+  const { t } = useTranslation('settingsConnections')
   const nothing = usedIn.agents.length === 0 && usedIn.projects.length === 0
     && usedIn.automations.length === 0 && usedIn.browsers.length === 0 && usedIn.hiddenCount === 0
   if (nothing) {
     return (
       <p className="text-sm text-[color:var(--tx2)]" data-testid="account-used-in">
-        Nothing depends on it yet. Disconnecting it changes nothing else.
+        {t('accountsPresentation.usedNone')}
       </p>
     )
   }
@@ -30,17 +32,17 @@ export const AccountUsedIn = ({ usedIn }: { usedIn: AccountUsedInRecord }) => {
   return (
     <div className="grid gap-3" data-testid="account-used-in">
       {usedIn.agents.length > 0 ? (
-        <RowList label="Agents that depend on it">
+        <RowList label={t('accountsPresentation.usedAgents')}>
           {usedIn.agents.map((agent) => {
             const browser = browsersByAgent.get(agent.id)
             const sites = browser && browser.signedInSites > 0
-              ? ` · signed in to ${browser.signedInSites} site${browser.signedInSites === 1 ? '' : 's'}`
+              ? t('accountsPresentation.usedSites', { count: browser.signedInSites })
               : ''
             return (
               <Row
                 href={`/admin/agents/${agent.id}`}
                 key={`${agent.id}-${agent.reason}`}
-                subtitle={`${REASON[agent.reason]}${sites}`}
+                subtitle={`${t(`accountsPresentation.${REASON_KEY[agent.reason]}`)}${sites}`}
                 title={agent.name}
               />
             )
@@ -48,24 +50,24 @@ export const AccountUsedIn = ({ usedIn }: { usedIn: AccountUsedInRecord }) => {
         </RowList>
       ) : null}
       {usedIn.projects.length > 0 ? (
-        <RowList label="Projects that sync through it">
+        <RowList label={t('accountsPresentation.usedProjects')}>
           {usedIn.projects.map((project) => (
             <Row
               href={projectSettingsPath(project.id, 'sources')}
               key={project.id}
-              subtitle="Its boards sync through this account"
+              subtitle={t('accountsPresentation.projectBoards')}
               title={project.name}
             />
           ))}
         </RowList>
       ) : null}
       {usedIn.automations.length > 0 ? (
-        <RowList label="Automations that wait for it">
+        <RowList label={t('accountsPresentation.usedAutomations')}>
           {usedIn.automations.map((automation) => (
             <Row
               href={`/admin/automations/triggers/${automation.id}`}
               key={automation.id}
-              subtitle="Wakes when mail arrives in this account"
+              subtitle={t('accountsPresentation.automationMail')}
               title={automation.name}
             />
           ))}
@@ -74,8 +76,8 @@ export const AccountUsedIn = ({ usedIn }: { usedIn: AccountUsedInRecord }) => {
       {usedIn.hiddenCount > 0 ? (
         <p className="text-sm text-[color:var(--tx3)]">
           {usedIn.hiddenCount === 1
-            ? 'And 1 more you cannot see.'
-            : `And ${usedIn.hiddenCount} more you cannot see.`}
+            ? t('accountsPresentation.hiddenOne')
+            : t('accountsPresentation.hiddenMany', { count: usedIn.hiddenCount })}
         </p>
       ) : null}
     </div>

@@ -1,5 +1,6 @@
 import type { AccountRecord } from '@nessie/schemas'
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { AccountsList } from '../../components/features/accounts/AccountsList'
 import { LockedAppsList } from '../../components/features/apps/LockedAppsList'
@@ -19,15 +20,18 @@ import { connectionScopeOptions } from './scope-entitlements'
 
 type Listed = { accounts: AccountRecord[]; query: ReturnType<typeof useAccounts> }
 
-const AccountsSection = ({ empty, listed }: { empty: string; listed: Listed }) => (
-  <Section title="Accounts">
-    <QueryState errorLabel="Could not load these accounts." loadingLabel="Loading accounts…" query={listed.query}>
+const AccountsSection = ({ empty, listed, label }: { empty: string; label: string; listed: Listed }) => {
+  const { t } = useTranslation('settingsConnections')
+  return (
+  <Section title={t('accountPage.accountsTitle')}>
+    <QueryState errorLabel={t('accountPage.accountsLoadError')} loadingLabel={t('accountPage.accountsLoading')} query={listed.query}>
       {() => (
-        <AccountsList accounts={listed.accounts} empty={<EmptyState>{empty}</EmptyState>} label="Company accounts" />
+        <AccountsList accounts={listed.accounts} empty={<EmptyState>{empty}</EmptyState>} label={label} />
       )}
     </QueryState>
   </Section>
-)
+  )
+}
 
 /**
  * A team's side: its shared mailboxes and its cloud browser account as rows of
@@ -35,22 +39,20 @@ const AccountsSection = ({ empty, listed }: { empty: string; listed: Listed }) =
  * until the team has one — the form that connects its cloud browser account.
  */
 const TeamConnections = ({ listed, teamId }: { listed: Listed; teamId: string }) => {
+  const { t } = useTranslation('settingsConnections')
   const [notice, setNotice] = useState<string | null>(null)
   const hasBrowser = listed.accounts.some((account) => account.kind === 'browser')
   return (
     <div className="grid gap-8">
       {notice ? <p aria-live="polite" className="text-sm text-[color:var(--tx2)]">{notice}</p> : null}
-      <AccountsSection empty="Nothing is connected for this team yet." listed={listed} />
+      <AccountsSection empty={t('accountPage.teamEmpty')} label={t('accountPage.companyAccounts')} listed={listed} />
       <Section
-        description={
-          'Connect a shared mailbox — support@, hello@, an alias a team already uses — and choose which agents '
-          + 'may work in it. They read and reply live; nothing is copied into Nessie.'
-        }
-        title="Shared mailboxes"
+        description={t('accountPage.sharedMailboxDescription')}
+        title={t('accountPage.sharedMailboxes')}
       >
         <div>
           <MailboxConnectionForm
-            onConnected={() => setNotice('Connected. Choose which shared agent may use this mailbox: open it above.')}
+            onConnected={() => setNotice(t('accountPage.mailboxConnectedNotice'))}
             scope="team"
             teamId={teamId}
           />
@@ -68,10 +70,11 @@ const TeamConnections = ({ listed, teamId }: { listed: Listed; teamId: string })
  * greyed and saying so; its lock and home page are theirs to set.
  */
 const OrganisationConnections = ({ listed }: { listed: Listed }) => {
+  const { t } = useTranslation('settingsConnections')
   const hasBrowser = listed.accounts.some((account) => account.kind === 'browser')
   return (
     <div className="grid gap-8">
-      <AccountsSection empty="No company account is connected yet." listed={listed} />
+      <AccountsSection empty={t('accountPage.companyEmpty')} label={t('accountPage.companyAccounts')} listed={listed} />
       {listed.query.isSuccess && !hasBrowser ? <CloudBrowserPanel scope="organization" /> : null}
       <LockedAppsList />
     </div>
@@ -88,6 +91,8 @@ const OrganisationConnections = ({ listed }: { listed: Listed }) => {
  * team's own setting, on its page under Teams.
  */
 export const CompanyConnectionsPage = () => {
+  const { t: operationsT } = useTranslation('operations')
+  const { t } = useTranslation('settingsConnections')
   const { me } = useAuthSession()
   const isOwner = useIsOwner()
   const isOrganizationAdmin = useIsOrganizationAdmin()
@@ -97,7 +102,7 @@ export const CompanyConnectionsPage = () => {
     [isOrganizationAdmin, isOwner, teams.data],
   )
   const { resolution, strip } = useAdminScope({
-    ariaLabel: 'Whose connections',
+    ariaLabel: operationsT('adminPages.whoseConnections'),
     failed: teams.isError,
     options,
     preferredTeamId: me?.context.teamId ?? null,
@@ -106,18 +111,18 @@ export const CompanyConnectionsPage = () => {
   // The address's own scope, never the session's: `organisation` or `team:<id>`.
   const query = useAccounts(ready ? resolution.option.value : 'organisation', ready)
   const host: SettingsTabHostProps = {
-    eyebrow: 'Organisation',
+    eyebrow: operationsT('adminPages.organisation'),
     tabs: strip,
-    title: 'Company connections',
+    title: operationsT('adminPages.companyConnections'),
   }
 
   if (resolution.status !== 'ready') {
     return (
       <AdminScopeNotice
         host={host}
-        refusal="Only organisation owners and admins manage company connections."
+        refusal={t('accountPage.companyConnectionsOnlyAdmins')}
         resolution={resolution}
-        title="Company connections"
+        title={operationsT('adminPages.companyConnections')}
       />
     )
   }
@@ -125,7 +130,12 @@ export const CompanyConnectionsPage = () => {
   const { option, scope } = resolution
   const listed: Listed = { accounts: query.data?.accounts ?? [], query }
   return (
-    <SettingsPanel eyebrow="Organisation" host={host} key={option.value} title="Company connections">
+    <SettingsPanel
+      eyebrow={operationsT('adminPages.organisation')}
+      host={host}
+      key={option.value}
+      title={operationsT('adminPages.companyConnections')}
+    >
       {scope.kind === 'team'
         ? <TeamConnections listed={listed} teamId={scope.teamId} />
         : <OrganisationConnections listed={listed} />}

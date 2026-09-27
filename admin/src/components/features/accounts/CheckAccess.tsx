@@ -1,5 +1,6 @@
 import type { AccessCheckOutcome, AccessCheckStep } from '@nessie/schemas'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
 import { useAccessCheck, useAccounts } from '../../../facades/accounts/hooks'
@@ -21,11 +22,11 @@ import { QueryState } from '../../shared/QueryState'
 
 type CheckAccessProps = { accountId: string; agentId?: never } | { accountId?: never; agentId: string }
 
-const OUTCOME: Record<AccessCheckOutcome, { label: string; tone: PillTone }> = {
-  fail: { label: 'Stops here', tone: 'danger' },
-  pass: { label: 'Passes', tone: 'success' },
-  skip: { label: 'Not needed', tone: 'muted' },
-  warn: { label: 'Note', tone: 'warning' },
+const OUTCOME: Record<AccessCheckOutcome, { key: string; tone: PillTone }> = {
+  fail: { key: 'outcomeFail', tone: 'danger' },
+  pass: { key: 'outcomePass', tone: 'success' },
+  skip: { key: 'outcomeSkip', tone: 'muted' },
+  warn: { key: 'outcomeWarn', tone: 'warning' },
 }
 
 /**
@@ -33,16 +34,24 @@ const OUTCOME: Record<AccessCheckOutcome, { label: string; tone: PillTone }> = {
  * not been checked. And the check stops at its first failing step; one that
  * fails after it also stops the agent, but it is not where the check stopped.
  */
-const outcomeLabel = (step: AccessCheckStep, laterFailure: boolean): string => {
-  if (step.outcome === 'skip' && step.reason.code === 'after_earlier_steps') return 'Not checked yet'
-  if (step.outcome === 'fail' && laterFailure) return 'Also stops it'
-  return OUTCOME[step.outcome].label
+const outcomeLabel = (
+  step: AccessCheckStep,
+  laterFailure: boolean,
+  t: (key: string) => string,
+): string => {
+  if (step.outcome === 'skip' && step.reason.code === 'after_earlier_steps') return t('accountsPresentation.notChecked')
+  if (step.outcome === 'fail' && laterFailure) return t('accountsPresentation.alsoStops')
+  return t(`accountsPresentation.${OUTCOME[step.outcome].key}`)
 }
 
-const StepRow = ({ laterFailure, step }: { laterFailure: boolean; step: AccessCheckStep }) => (
+const StepRow = ({ laterFailure, step, t }: {
+  laterFailure: boolean
+  step: AccessCheckStep
+  t: (key: string) => string
+}) => (
   <li className="grid gap-1 border-t border-[color:var(--sep)] py-3 first:border-t-0">
     <div className="flex flex-wrap items-center gap-2">
-      <Pill size="sm" tone={OUTCOME[step.outcome].tone} uppercase={false}>{outcomeLabel(step, laterFailure)}</Pill>
+      <Pill size="sm" tone={OUTCOME[step.outcome].tone} uppercase={false}>{outcomeLabel(step, laterFailure, t)}</Pill>
       <span className="text-sm font-medium text-[color:var(--tx)]">{step.label}</span>
     </div>
     <p className="text-sm text-[color:var(--tx2)]">{step.reason.sentence}</p>
@@ -59,6 +68,7 @@ const StepRow = ({ laterFailure, step }: { laterFailure: boolean; step: AccessCh
 )
 
 export const CheckAccess = (props: CheckAccessProps) => {
+  const { t } = useTranslation('settingsConnections')
   const agents = useAgents({ enabled: !props.agentId })
   // From an agent's side, the accounts to check are the viewer's own that an
   // agent can use at all — an account no agent uses has nothing to check.
@@ -77,13 +87,13 @@ export const CheckAccess = (props: CheckAccessProps) => {
       <div className="flex flex-wrap items-end gap-3">
         {props.agentId ? null : (
           <label className="grid gap-1 text-sm">
-            <span className="text-[color:var(--tx2)]">Agent</span>
+            <span className="text-[color:var(--tx2)]">{t('accountsPresentation.agent')}</span>
             <select
               className="admin-input"
               onChange={(event) => setAgentId(event.target.value)}
               value={agentId}
             >
-              <option value="">Choose an agent</option>
+              <option value="">{t('accountsPresentation.chooseAgent')}</option>
               {(agents.data ?? []).map((agent) => (
                 <option key={agent.id} value={agent.id}>{agentSelectionLabel(agent.name, agent.visibility)}</option>
               ))}
@@ -92,13 +102,13 @@ export const CheckAccess = (props: CheckAccessProps) => {
         )}
         {props.accountId ? null : (
           <label className="grid gap-1 text-sm">
-            <span className="text-[color:var(--tx2)]">Account</span>
+            <span className="text-[color:var(--tx2)]">{t('accountsPresentation.account')}</span>
             <select
               className="admin-input"
               onChange={(event) => setAccountId(event.target.value)}
               value={accountId}
             >
-              <option value="">Choose an account</option>
+              <option value="">{t('accountsPresentation.chooseAccount')}</option>
               {usable.map((account) => (
                 <option key={account.id} value={account.id}>{`${account.label} — ${account.serviceName}`}</option>
               ))}
@@ -106,21 +116,21 @@ export const CheckAccess = (props: CheckAccessProps) => {
           </label>
         )}
         <label className="grid gap-1 text-sm">
-          <span className="text-[color:var(--tx2)]">Asked from</span>
+          <span className="text-[color:var(--tx2)]">{t('accountsPresentation.askedFrom')}</span>
           <select className="admin-input" onChange={(event) => setContext(event.target.value)} value={context}>
-            <option value="direct">You ask it directly</option>
+            <option value="direct">{t('accountsPresentation.direct')}</option>
             {rooms.map((room) => (
-              <option key={room.id} value={`channel:${room.id}`}>{`You ask it in ${room.label}`}</option>
+              <option key={room.id} value={`channel:${room.id}`}>{t('accountsPresentation.inChannel', { name: room.label })}</option>
             ))}
-            <option value="unattended">Nobody is asking (a schedule, a ticket, its own reminder)</option>
+            <option value="unattended">{t('accountsPresentation.unattended')}</option>
           </select>
         </label>
       </div>
 
       {agentId && accountId ? (
         <QueryState
-          errorLabel="Could not check access."
-          loadingLabel="Checking…"
+          errorLabel={t('accountsPresentation.checkFailed')}
+          loadingLabel={t('accountsPresentation.checking')}
           query={check}
         >
           {() => {
@@ -129,9 +139,14 @@ export const CheckAccess = (props: CheckAccessProps) => {
             return (
               <div className="grid gap-2">
                 <p className="text-sm font-medium text-[color:var(--tx)]" role="status">{check.data.summary}</p>
-                <ol className="grid" aria-label="Access steps">
+                <ol className="grid" aria-label={t('accountsPresentation.accessSteps')}>
                   {check.data.steps.map((step, index) => (
-                    <StepRow key={step.id} laterFailure={firstFailure >= 0 && index > firstFailure} step={step} />
+                    <StepRow
+                      key={step.id}
+                      laterFailure={firstFailure >= 0 && index > firstFailure}
+                      step={step}
+                      t={(key) => t(key)}
+                    />
                   ))}
                 </ol>
               </div>
@@ -140,7 +155,9 @@ export const CheckAccess = (props: CheckAccessProps) => {
         </QueryState>
       ) : (
         <p className="text-sm text-[color:var(--tx3)]">
-          Choose {props.agentId ? 'an account' : 'an agent'} to see each step it takes, in order.
+          {t('accountsPresentation.chooseSteps', {
+            item: t(props.agentId ? 'accountsPresentation.accountItem' : 'accountsPresentation.agentItem'),
+          })}
         </p>
       )}
     </div>
