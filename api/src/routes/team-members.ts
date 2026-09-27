@@ -34,10 +34,10 @@ import {
   type UoaRosterPage,
   type UoaRosterTeam,
 } from '../services/uoa-org-roster.js'
-import { organizationTeamsWhere } from '@nessie/team-admin'
 import { uoaIdentityDirectory } from '../services/uoa-identity-directory.js'
 import { uoaTeamMembershipDirectory } from '../services/uoa-team-memberships.js'
 import { sendMemberManagementError } from './member-management-errors.js'
+import { requireOrganizationTeam, TeamTargetSchema } from './team-target-query.js'
 import type { RouteDeps } from './types.js'
 
 /**
@@ -96,15 +96,7 @@ const AddTeamMemberSchema = z.object({
   teamRole: z.string().trim().min(1).max(100).optional(),
 })
 
-// `?team=<id>` names the team a read or a write is about. Admin › People shows
-// any team the viewer may read, so its actions must reach that team rather
-// than whichever one the session is working in. Absent, the working team is
-// meant, as before; a named team that is not the organisation's is a 404,
-// never a quiet fall-back to the working team.
-const TeamTargetSchema = z.object({
-  team: z.string().uuid().optional(),
-})
-
+// `?team=<id>` names the team a read or a write is about (`team-target-query.ts`).
 const RosterQuerySchema = TeamTargetSchema.extend({
   cursor: z.string().optional(),
   direction: z.enum(['forward', 'backward']).optional(),
@@ -123,16 +115,10 @@ const requireTeam = async (
   options: { cacheableMiss?: boolean; teamId?: string } = {},
 ): Promise<TargetTeam | null> => {
   const organizationId = actorContext.tenant.organizationId
-  if (options.teamId) {
-    const named = await deps.prisma.team.findFirst({
-      where: { id: options.teamId, ...organizationTeamsWhere(organizationId) },
-      select: { id: true },
-    })
-    if (!named) {
-      sendApiError(reply, 404, 'TEAM_NOT_FOUND', "This team isn't in your organisation.")
-      return null
-    }
-  }
+  if (options.teamId && !await requireOrganizationTeam(deps.prisma, reply, {
+    organizationId,
+    teamId: options.teamId,
+  })) return null
   const teamId = options.teamId ?? actorContext.tenant.teamId ?? actorContext.actionContext.teamId
   const team = teamId ? await resolveUoaRosterTeam(deps.prisma, { organizationId, teamId }) : null
   if (!team || !teamId) {
