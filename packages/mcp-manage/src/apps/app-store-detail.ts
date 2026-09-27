@@ -2,7 +2,8 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import { hasBoardSourceAdapter } from '@nessie/board-sources'
 import type { AppDetailRecord, AuthorizedActionContext } from '@nessie/schemas'
 
-import { canLockCatalogEntry } from '../mcp-catalog-locking.js'
+import { loadCatalogLocks } from '../mcp-catalog-effective-lock.js'
+import { catalogLockScopes, loadCatalogLockStanding } from '../mcp-catalog-locking.js'
 import { listInstancesVisibleToUser, resolveMcpUserAccess } from '../mcp-instances.js'
 import { isManagedIntegrationCatalogRecord } from '../managed-products.js'
 import { canStartOAuthForInstance } from '../mcp-oauth-completion.js'
@@ -120,9 +121,11 @@ export const getStoreApp = async (
   const instances = visibleInstances.filter(
     (instance) => instance.catalogEntryId === row.id,
   )
-  const [projections, unreachable] = await Promise.all([
+  const [projections, unreachable, locks, standing] = await Promise.all([
     loadProjections(prisma, organizationId, instances.map((i) => i.id)),
     loadUnreachableAppIds(prisma, [row.id]),
+    loadCatalogLocks(prisma, organizationId, [row]),
+    loadCatalogLockStanding(prisma, actorContext),
   ])
   const appName = row.displayName ?? row.label
   // A product-managed entry refuses every generic lifecycle control, the lock
@@ -131,10 +134,12 @@ export const getStoreApp = async (
     row,
     row.integratedProducts.map((product) => product.slug),
   )
-  const canLock = !managed && await canLockCatalogEntry(prisma, actorContext, row)
 
   return presentAppDetail(row, {
-    canLock,
+    // What locks it for this caller's organisation, and which of those locks
+    // this caller's own control sets or lifts.
+    locks: locks.get(row.id) ?? [],
+    lockScopes: managed ? [] : catalogLockScopes(standing, row),
     setupSurface: boardSourceSetupSurface(row.name ?? '', row.displayName ?? row.label),
     connectionStatuses: instances.map((instance) =>
       deriveConnectionStatus(instance.lifecycleState),

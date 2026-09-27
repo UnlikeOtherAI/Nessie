@@ -249,6 +249,48 @@ export type AppConnectionSummaryRecord = z.infer<
   typeof AppConnectionSummaryRecordSchema
 >
 
+// ─── Locks ──────────────────────────────────────────────────────────────────
+
+/**
+ * How far a lock reaches, which is also who may lift it. `instance`: the
+ * instance administrator's lock on an app every organisation shares, reaching
+ * every organisation on this Nessie. `organization`: the caller's own
+ * organisation's lock, set by its owners and admins and reaching only them.
+ */
+export const AppLockScopeSchema = z.enum(['instance', 'organization'])
+export type AppLockScope = z.infer<typeof AppLockScopeSchema>
+
+export const AppLockRecordSchema = z.object({
+  scope: AppLockScopeSchema,
+  lockedAt: TimestampSchema.nullable(),
+  /**
+   * Who set it, by user id only; the admin names them through the people
+   * read. Always null for an instance lock: its author may be a person in
+   * another organisation, and the store never names one.
+   */
+  lockedBy: z.string().uuid().nullable(),
+})
+export type AppLockRecord = z.infer<typeof AppLockRecordSchema>
+
+/** The lock fields the app page and the locked-apps list both carry. */
+const AppLockStateShape = {
+  /**
+   * Whether this caller may lock or unlock the app for member self-service —
+   * decided server-side (`catalogLockScopes`), so it is exactly
+   * `lockScopes.length > 0`: nobody may for an app a product manages.
+   */
+  canLock: z.boolean().default(false),
+  /** Every lock in force for the caller's organisation, `instance` first; empty when open. */
+  locks: z.array(AppLockRecordSchema).default([]),
+  /**
+   * The locks this caller's control sets or lifts: `instance` for the instance
+   * administrator on an app every organisation shares, `organization` for an
+   * organisation owner or admin. A lock in force that is not listed here is
+   * somebody else's to change.
+   */
+  lockScopes: z.array(AppLockScopeSchema).default([]),
+}
+
 // ─── Detail page ────────────────────────────────────────────────────────────
 
 export const AppCapabilityToolSchema = z.object({
@@ -281,13 +323,7 @@ export const AppDetailRecordSchema = AppSummaryRecordSchema.extend({
   capabilities: AppCapabilitiesSchema,
   connections: z.array(AppConnectionSummaryRecordSchema),
   agentsWithAccess: z.array(AppAgentAccessRecordSchema),
-  /**
-   * Whether this caller may lock or unlock the app for member self-service —
-   * decided server-side (`canLockCatalogEntry`): an organisation admin for
-   * their own organisation's apps, the instance administrator for an app
-   * every organisation shares, and nobody for one a product manages.
-   */
-  canLock: z.boolean().default(false),
+  ...AppLockStateShape,
   /**
    * A second, non-MCP way this app is used, when it has one — decided
    * server-side from the registered adapters rather than inferred from the
@@ -331,6 +367,24 @@ export const AppListResponseSchema = z.object({
   totalCount: z.number().int().nonnegative(),
 })
 export type AppListResponse = z.infer<typeof AppListResponseSchema>
+
+/** One app locked for the caller's organisation, with what locks it and who may lift which. */
+export const LockedAppRecordSchema = AppSummaryRecordSchema.extend(AppLockStateShape)
+export type LockedAppRecord = z.infer<typeof LockedAppRecordSchema>
+
+/**
+ * `GET /api/apps?locked=true`: every app the store lists that is locked for
+ * the caller's organisation, by the instance administrator or by the
+ * organisation itself. Whole rather than paged — the locked set is a handful
+ * of decisions, not a catalogue.
+ */
+export const LockedAppListResponseSchema = z.object({
+  apps: z.array(LockedAppRecordSchema),
+})
+export type LockedAppListResponse = z.infer<typeof LockedAppListResponseSchema>
+
+/** The lock fields a surface reads, whichever record carries them. */
+export type AppLockState = Pick<LockedAppRecord, 'canLock' | 'locks' | 'lockScopes'>
 
 // ─── Registry sync ──────────────────────────────────────────────────────────
 
