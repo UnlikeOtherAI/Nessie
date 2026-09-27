@@ -243,8 +243,8 @@ when one changes, the same turn updates it, not this section.
   but no answer, and paint 👀 on the message a run is working from.
   Read [`docs/standards/agent-voice.md`](docs/standards/agent-voice.md)
   before writing code here.
-- **Jev channel decisions.** Channel settings and the Personal Assistant share
-  the enum policy; configured work carries its authorizer through queued runs.
+- **Jev channel decisions.** A room's Details (How agents respond) and the
+  Personal Assistant share the enum policy; configured work carries its authorizer through queued runs.
   A room without a policy asks Jev first and the generative orchestrator only
   on Jev's doubt; a run's completion review and watch disposition do the same.
   Read [`docs/standards/channel-decision-policy.md`](docs/standards/channel-decision-policy.md)
@@ -498,7 +498,7 @@ when one changes, the same turn updates it, not this section.
   before writing code here.
 - **MCP connector management and external-agent products.** Catalog, instances,
   probe, projection, credentials, secret store, library, discovery and OAuth
-  live in `@nessie/mcp-manage` and are never forked; PA setup guides and schemas
+  live in `@nessie/mcp-manage` and are never forked; PA and conversational Designer setup guides and schemas
   load on demand, and credentials enter through secure forms.
   Read [`docs/standards/mcp-connectors.md`](docs/standards/mcp-connectors.md)
   before writing code here.

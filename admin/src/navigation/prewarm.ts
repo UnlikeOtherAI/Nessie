@@ -120,10 +120,10 @@ export const PREWARM_REGISTRY: PrewarmEntry[] = [
     },
   },
   {
-    // Project sections and the nested board-management flow all read the same
-    // small board directory before rendering their first decision.
+    // Project sections and a board's own settings all read the project's
+    // small list of boards before rendering their first decision.
     pattern: new RegExp(
-      '^/projects/([^/]+)(?:/(?:board|backlog|insights|docs|executors|settings|boards(?:/[^/]+/settings)?))?$',
+      '^/projects/([^/]+)(?:/(?:board|backlog|insights|docs|settings|boards/[^/]+/settings))?$',
     ),
     run: (projectId, context, destination = `/projects/${projectId}/board`) => {
       const url = new URL(destination, 'https://navigation.invalid')

@@ -536,3 +536,31 @@ explicitly chooses **Private** or **Shared**. Shared means organisation-visible
 and inviteable to any normal channel; Private means owner-only and DM-only.
 **Create → Message** opens the same address book rather than maintaining
 another creation path.
+
+## Designer discovery and communication
+
+The conversational Designer reads tools and computers on demand through
+`agent_tool_catalog(query)` and `executor_list`/`executor_inspect`. Its initial
+reference keeps parameter/workflow guidance and live model choices, because
+there is no equivalent deployment-model lookup tool. It includes a compact
+discovery index instead of every tool, computer and a repeated Browserbase
+setup block. The form sidebar and shared-room advisory face retain their
+inline catalogue: they do not have the same authorised lookup tools.
+
+The callable tool catalogue distinguishes what an ordinary agent can receive
+from operations this run can perform with the requesting person's authority.
+Restricted tool labels never override the resolved callable toolset. Integration
+schemas stay deferred even when Designer's blueprint grants them explicitly.
+
+The Designer preserves accepted choices and completes creation and grants in
+one workflow. Full DeepWater setup uses its bundle control; individual protected
+grants follow the existing dependency checks. See the
+[prompt review](../plans/2026-09-27-agent-prompt-review.md) for the remaining
+workflow-guide and sidebar-discovery work.
+
+On-demand computer inspection uses the same ticket-work eligibility projection
+as the inline catalogue. It retains pairing ownership, active capabilities,
+per-turn spending limits and online state. Inventory is deferred only when the
+run actually holds the lookup tools and schema discovery is enabled. Ordinary
+computer grants use the Allow access card; separate standing ticket policies
+retain their own verification. Signed capability reports activate automatically.

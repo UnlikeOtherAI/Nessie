@@ -140,11 +140,14 @@ test('the Channels project menu uses the 1d icon-row treatment without adding ac
   const menu = projects.slice(projects.indexOf('admin-sidebar-menu-channel-project'))
 
   assert.match(menu, /<AddChannelIcon \/>/)
-  assert.match(menu, /<EditProjectIcon \/>/)
+  assert.match(menu, /<ProjectSettingsIcon \/>/)
   assert.match(menu, /aria-label="Add new channel within project"/)
   assert.match(menu, />Add channel to project</)
-  assert.match(menu, />Rename &amp; icon</)
-  assert.doesNotMatch(menu, /Archive project|Delete project|Move channels/)
+  // A project's name, picture and people are its Settings' — the row opens
+  // them rather than an edit dialog of its own.
+  assert.match(menu, />Project settings</)
+  assert.match(menu, /onOpenProjectSettings\(project\.id\)/)
+  assert.doesNotMatch(menu, /Rename &amp; icon|Archive project|Delete project|Move channels/)
   assert.match(
     styles,
     /\.admin-sidebar-menu\.admin-sidebar-menu-channel-project \[role="button"\]/,

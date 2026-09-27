@@ -40,6 +40,7 @@ export const loadGlobalAgentCatalogueBlock = async (
   input: {
     actorContext: AuthorizedActionContext
     ledgerIdentity: LedgerIdentityService | null
+    toolSpecEnabled: boolean
     resolvedToolIds: ReadonlySet<string>
   },
 ): Promise<string | null> => {
@@ -68,14 +69,19 @@ export const loadGlobalAgentCatalogueBlock = async (
     ? 'agent_tools'
     : 'read_only'
 
+  // Defer only when this run can retrieve every omitted inventory.
+  const deferredInventory = writeSurface === 'agent_tools' && input.toolSpecEnabled
+    && ['agent_tool_catalog', 'account_connections_list', 'executor_list', 'executor_inspect']
+      .every((toolId) => input.resolvedToolIds.has(toolId))
+
   const [catalogue, executors, modelOptions, avatarStyle] = await Promise.all([
-    loadAgentToolCatalog(prisma, {
+    deferredInventory ? null : loadAgentToolCatalog(prisma, {
       organizationId: context.channel.organizationId,
     }),
     // Best-effort in exactly the model catalogue's sense: a design
     // conversation is still worth having when a read fails, and `null` is the
     // block's own word for "could not be read", never for "there are none".
-    listExecutorCatalogueFacts(prisma, input.actorContext).catch(() => null),
+    deferredInventory ? null : listExecutorCatalogueFacts(prisma, input.actorContext).catch(() => null),
     // The same two sources the model picker composes (`GET /api/agents/models`):
     // the deployment's Ledger catalogue, minus the pairs the organisation or
     // team switched off, and the person's own linked plans. Reading Ledger
@@ -115,8 +121,7 @@ export const loadGlobalAgentCatalogueBlock = async (
       canSetDeepWater: input.resolvedToolIds.has('agent_deepwater_access_set'),
     },
     avatarStyle,
-    catalogue,
-    executors,
+    ...(catalogue ? { catalogue, executors } : { inventory: 'deferred' as const }),
     // A restricted verb this run resolved is one of its OWN, and the block
     // must say so: the restricted list's "Personal Assistant only" label is
     // about what a designed agent may hold, and reading it as "not usable

@@ -33,9 +33,10 @@ pnpm --filter @nessie/admin test:e2e:channel-decisions
 pnpm --filter @nessie/admin test:e2e:channel-confirmations
 ```
 
-The first suite uses the production Channel settings dialog and checks both
-flag writes, a team admin who may configure only announcement settings, and
-desktop/phone screenshots. The second mounts the production confirmation
+The first suite uses the production Details panel, whose General section
+holds both settings, and checks both flag writes (after a refused save), a
+team admin who may configure only announcement settings, a reader who may
+change neither, and desktop/phone screenshots. The second mounts the production confirmation
 control with a fake API: it checks the three status groups, manual reminder
 request, foreground seen report, acknowledgement, and desktop/phone layouts.
 The fake API deliberately isolates rendered behavior; it does not prove that

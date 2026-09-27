@@ -59,7 +59,7 @@ export const useUserMemberFilters = <T extends MemberUser>({
 }
 
 /**
- * Pure list-shaping for the channel-members popup: derives the
+ * Pure list-shaping for a conversation's People and Agents: derives the
  * already-in-channel and available-to-add user/agent lists from the search
  * term and the source collections.
  */

@@ -195,9 +195,8 @@ Everything else keeps today's header exactly: mobile Safari at any width, the
 Android app, iPad, the large-phone landscape lane and desktop. The switch is
 `useNativeIOSPhoneApp() && layout === 'single'` and nothing else reads it.
 
-A screen that draws its own header rather than `ScreenHeader` — the
-conversation-info flow, a reply thread, the two full-screen panels, a Knowledge
-pane, the workflow designer, a column-browser column — goes through
+A screen that draws its own header rather than `ScreenHeader` — a reply
+thread, the two full-screen panels, a Knowledge pane, the workflow designer, a column-browser column — goes through
 `useNativeBarHeader`, which publishes the bar and says whether to draw the web
 header. Two of those render in a route layer *and* in a stage, so they publish
 only from the stage: publishing from the route layer would win by mount order
