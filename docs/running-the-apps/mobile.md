@@ -505,17 +505,23 @@ The iOS `preview` profile extends `device`; Android distribution uses Gradle.
    title and the destination as a `# channel` context (an APNs subtitle, composed
    into the Android/browser title); a direct mention keeps its explicit
    “mentioned you in # channel” subtitle. This is followed by a whitespace-normalized,
-   truncated message preview (at most 140 characters). It coalesces bursts by
+   truncated message preview (at most 140 characters for ordinary queued posts).
+   It coalesces bursts by
    the main channel feed or the individual reply conversation and carries that
    exact `/channels/:channelId/threads/:threadId/replies/:rootMessageId` link.
    Muted channels and quiet-hours remain suppressed. Tokens from another
    organization are never selected. For a live agent turn, leave that exact
    thread before its terminal reply: the requester receives one completion
    notification per run. A reply based on restricted sources is rechecked
-   against live membership and disclosure grants immediately before delivery
-   and uses only a generic body: “An agent reply is ready.”, or a DeepWater
-   notice's own wording (“Your DeepWater research has finished.”), still framed
-   as a mention of the person it addresses. Every native and
+   against live membership and disclosure grants immediately before delivery.
+   The addressed person sees a preview of the current message by default,
+   up to 300 Unicode characters; a revoked recipient receives no push.
+   **Settings › Notifications › Show message text** turns previews off across
+   devices while retaining the sender and destination, so an agent reply then
+   says “An agent reply is ready.” A DeepWater notice keeps its own generic
+   wording (“Your DeepWater research has finished.”) and mention framing.
+   The iOS system's Show Previews setting controls whether the delivered text
+   appears while the device is locked. Every native and
    browser push also carries that recipient's current total badge: unread
    channel messages plus visible assigned-work and knowledge attention. This is
    an absolute total, never a per-notification increment, so a later

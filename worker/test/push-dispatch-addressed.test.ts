@@ -128,10 +128,12 @@ test('a restricted DeepWater notice follows the mention preference, not the mess
   assert.equal(await ring({ pushMentions: false }), 0, 'mentions off keeps it quiet')
 })
 
-test('an agent reply withheld from the lock screen keeps the agent-reply wording', async () => {
+test('an agent reply uses the current message after access is checked', async () => {
   const { senders, apnsPayloads } = recordingSenders()
   const state = restrictedState(null)
-  state.message = { agent: { name: 'Smith' }, agentId: 'agent-1', basisScopes: [{ scopeId: 'channel-1', scopeType: 'channel' }], user: null }
+  state.message = { agent: { name: 'Smith' }, agentId: 'agent-1',
+    content: 'The current answer is ready.',
+    basisScopes: [{ scopeId: 'channel-1', scopeType: 'channel' }], user: null }
   await handlePushDispatch(
     { prisma: makeFakePrisma(state), encryptionKeyRing: ENCRYPTION_KEY_RING, senders },
     payload({
@@ -141,6 +143,6 @@ test('an agent reply withheld from the lock screen keeps the agent-reply wording
       recipientUserIds: ['requester'],
     }),
   )
-  assert.equal(apnsPayloads[0]?.body, 'An agent reply is ready.')
+  assert.equal(apnsPayloads[0]?.body, 'The current answer is ready.')
   assert.equal(apnsPayloads[0]?.subtitle, '# Deals')
 })

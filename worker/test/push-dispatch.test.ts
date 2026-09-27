@@ -183,40 +183,6 @@ test('sends an interactive agent reply to its explicit requester', async () => {
   assert.deepEqual(apnsCalls.map((target) => target.token), ['tok-asking'])
 })
 
-test('sends a generic protected reply only when its requester still has access', async () => {
-  const state: FakeState = {
-    channel: { label: 'General' },
-    creds: [apnsCred()],
-    deleted: [],
-    members: [member('asking-user')],
-    message: {
-      agent: { name: 'Smith' },
-      agentId: 'agent-1',
-      basisScopes: [{ scopeId: 'channel-1', scopeType: 'channel' }],
-      user: null,
-    },
-    secrets: [apnsSecret()],
-    tokens: [{ id: 'asking-token', userId: 'asking-user', token: 'tok-asking', platform: 'ios' }],
-  }
-  const { senders, apnsCalls, apnsPayloads } = recordingSenders()
-
-  await handlePushDispatch(
-    { prisma: makeFakePrisma(state), encryptionKeyRing: ENCRYPTION_KEY_RING, senders },
-    payload({
-      authorUserId: undefined,
-      contentSnippet: 'Restricted source text must not reach the lock screen.',
-      contentVisibility: 'generic',
-      mentionUserIds: [],
-      recipientUserIds: ['asking-user'],
-    }),
-  )
-
-  assert.deepEqual(apnsCalls.map((target) => target.token), ['tok-asking'])
-  assert.equal(apnsPayloads[0]?.title, 'Smith')
-  assert.equal(apnsPayloads[0]?.subtitle, '# General')
-  assert.equal(apnsPayloads[0]?.body, 'An agent reply is ready.')
-})
-
 test('withholds a generic protected reply after its source access is revoked', async () => {
   const state: FakeState = {
     channel: { label: 'General' },

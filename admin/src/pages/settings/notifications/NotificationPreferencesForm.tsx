@@ -53,6 +53,7 @@ const buildPreferencesPayload = (
     pushEnabled: boolean
     pushMentions: boolean
     pushMessages: boolean
+    pushShowMessagePreviews: boolean
     pushPublishedKnowledge: boolean
     quietHours: PushQuietHours | null
   },
@@ -63,6 +64,7 @@ const buildPreferencesPayload = (
   pushEnabled: input.pushEnabled,
   pushMentions: input.pushMentions,
   pushMessages: input.pushMessages,
+  pushShowMessagePreviews: input.pushShowMessagePreviews,
   pushPublishedKnowledge: input.pushPublishedKnowledge,
   pushQuietHours: input.quietHours,
 })
@@ -98,6 +100,9 @@ export const NotificationPreferencesForm = ({
   const isOwner = useIsOwner()
   const [pushEnabled, setPushEnabled] = useState(() => preferences.pushEnabled ?? true)
   const [pushMessages, setPushMessages] = useState(() => preferences.pushMessages ?? true)
+  const [pushShowMessagePreviews, setPushShowMessagePreviews] = useState(
+    () => preferences.pushShowMessagePreviews ?? true,
+  )
   const [pushMentions, setPushMentions] = useState(() => preferences.pushMentions ?? true)
   const [pushBudgetAlerts, setPushBudgetAlerts] = useState(
     () => preferences.pushBudgetAlerts ?? true,
@@ -162,6 +167,7 @@ export const NotificationPreferencesForm = ({
         pushEnabled,
         pushMentions,
         pushMessages,
+        pushShowMessagePreviews,
         pushPublishedKnowledge,
         quietHours,
       }))
@@ -188,6 +194,7 @@ export const NotificationPreferencesForm = ({
         pushEnabled={pushEnabled}
         pushMentions={pushMentions}
         pushMessages={pushMessages}
+        pushShowMessagePreviews={pushShowMessagePreviews}
         pushPublishedKnowledge={pushPublishedKnowledge}
         setPushAssignedWork={setPushAssignedWork}
         setPushBudgetAlerts={setPushBudgetAlerts}
@@ -203,6 +210,7 @@ export const NotificationPreferencesForm = ({
         }}
         setPushMentions={setPushMentions}
         setPushMessages={setPushMessages}
+        setPushShowMessagePreviews={setPushShowMessagePreviews}
         setPushPublishedKnowledge={setPushPublishedKnowledge}
       />
 

@@ -10,7 +10,7 @@ export const Switch = ({ checked, disabled = false, label, onChange }: SwitchPro
     aria-checked={checked}
     aria-label={label}
     className={[
-      'inline-flex h-6 w-11 items-center rounded-full border transition-colors',
+      'inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors',
       checked
         ? 'border-[color:var(--accent)] bg-[color:var(--accent)]'
         : 'border-[color:var(--border-strong)] bg-[color:var(--overlay-weak)]',

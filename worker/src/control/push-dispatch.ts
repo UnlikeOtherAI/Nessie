@@ -7,7 +7,10 @@ import {
 } from '@nessie/runtime'
 import { buildChannelMessagePath, type PushDispatchJobPayload, type UiLanguage } from '@nessie/schemas'
 import type { PushPayload, WebPushCredentials } from '@nessie/push'
-import { shouldSuppressPushForPreferences } from './push-preferences.js'
+import {
+  shouldShowPushMessagePreview,
+  shouldSuppressPushForPreferences,
+} from './push-preferences.js'
 import { loadPushBadgeCount, type PushBadgePrisma } from './push-badge.js'
 import { defaultPushRetryDelayMs } from './push-retry.js'
 import { formatDeepWaterNoticePush, formatPushCopy } from './push-notification-copy.js'
@@ -81,12 +84,17 @@ export type PushDispatchDeps = {
 
 type PushMessage = {
   isAnnouncement: boolean
+  content: string
+  deletedAt: Date | null
   agentId: string | null
   agent: { name: string } | null
   basisScopes: BasisScopeRow[]
   disclosureSources: Array<{ sourceAuthorUserId: string | null; sourceChannelId: string }>
   user: { displayName: string } | null
 }
+
+const previewOf = (content: string): string =>
+  Array.from(content.replace(/\s+/gu, ' ').trim()).slice(0, 300).join('')
 
 export const handlePushDispatch = async (
   deps: PushDispatchDeps,
@@ -209,11 +217,10 @@ export const handlePushDispatch = async (
     where: { id: { in: [...new Set(unmutedRecipientIds)] } },
     select: { id: true, preferences: true },
   })
-  // A protected reply never contains content in a notification. Its requester
-  // receives a generic completion only if they still pass the exact same
-  // basis + grant predicate that gates the conversation feed at this moment.
-  // That makes membership and grant revocation effective before a queued push
-  // can reach a lock screen.
+  // A protected reply is delivered only to a requester who still passes the
+  // same basis + grant predicate that gates the conversation feed. A preview
+  // may be sent only after this current check, and uses the durable message
+  // instead of a possibly stale snippet from the queued job.
   const protectedReply = payload.contentVisibility === 'generic'
   // Resolve the durable author, not an enqueue-time label. Agent replies do
   // not have a user author, while ordinary messages may have either source.
@@ -222,6 +229,8 @@ export const handlePushDispatch = async (
     where: { id: payload.messageId },
     select: {
       agentId: true,
+      content: true,
+      deletedAt: true,
       isAnnouncement: true,
       agent: { select: { name: true } },
       basisScopes: { select: { scopeId: true, scopeType: true } },
@@ -229,7 +238,7 @@ export const handlePushDispatch = async (
       user: { select: { displayName: true } },
     },
   })
-  if (protectedReply && !replyMessage) {
+  if (!replyMessage || replyMessage.deletedAt) {
     return summary
   }
   const entitledUsers = protectedReply && replyMessage
@@ -258,8 +267,8 @@ export const handlePushDispatch = async (
   // even mention pushes, but the durable UserAlert row + bell badge are still
   // created API-side, so a mention is never lost, just quiet.
   const channelLabel = channel?.label ?? 'New message'
-  const authorName = payload.authorName
-    ?? replyMessage?.agent?.name
+  const authorName = replyMessage.agent?.name
+    ?? payload.authorName
     ?? replyMessage?.user?.displayName
     ?? 'Nessie'
   // A mention keeps its framing — and its preference class — when its content
@@ -287,15 +296,22 @@ export const handlePushDispatch = async (
     ? `/channels/${payload.channelId}/threads/${payload.threadId}/replies/${payload.messageId}`
     : buildChannelMessagePath(payload)
 
-  const buildPayload = (subtitle: string, badge: number, locale: UiLanguage = 'en-GB'): PushPayload => ({
+  const buildPayload = (
+    subtitle: string,
+    badge: number,
+    showPreview: boolean,
+    locale: UiLanguage = 'en-GB',
+  ): PushPayload => ({
     badge,
     title: authorName,
     subtitle,
-    body: protectedReply
-      ? payload.genericNoticeKind
-        ? formatDeepWaterNoticePush(locale, payload.genericNoticeKind)
-        : payload.genericBody ?? formatPushCopy(locale, 'genericReply')
-      : payload.contentSnippet.replace(/\s+/gu, ' ').trim() || formatPushCopy(locale, 'newMessage'),
+    body: payload.genericNoticeKind
+      ? formatDeepWaterNoticePush(locale, payload.genericNoticeKind)
+      : payload.genericBody
+        ?? (showPreview
+          ? previewOf(protectedReply ? replyMessage.content : payload.contentSnippet)
+            || formatPushCopy(locale, 'newMessage')
+          : formatPushCopy(locale, replyMessage.agentId ? 'genericReply' : 'newMessage')),
     data: {
       channelId: payload.channelId,
       threadId: payload.threadId,
@@ -312,6 +328,9 @@ export const handlePushDispatch = async (
   // grouped, but each recipient gets their own current icon total.
   const deliver = async (ids: string[], subtitle: string, mentioned = false): Promise<PushDispatchSummary> => {
     const results = await Promise.all(ids.map(async (userId) => {
+      const showPreview = shouldShowPushMessagePreview(
+        users.find((user) => user.id === userId)?.preferences,
+      )
       const badge = await loadPushBadgeCount(deps.prisma, {
         organizationId: payload.organizationId,
         userId,
@@ -323,12 +342,13 @@ export const handlePushDispatch = async (
         ...(deps.webPush ? { webPush: deps.webPush } : {}),
         ...(deps.senders ? { senders: deps.senders } : {}),
         retryDelayMs,
-        payload: buildPayload(subtitle, badge),
+        payload: buildPayload(subtitle, badge, showPreview),
         payloadForLocale: (locale) => buildPayload(
           mentioned
             ? formatPushCopy(locale, 'mentionedChannel', { channel: channelLabel })
             : `# ${channelLabel}`,
           badge,
+          showPreview,
           locale,
         ),
         recipientIds: [userId],
