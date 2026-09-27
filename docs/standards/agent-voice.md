@@ -91,14 +91,39 @@ the agent is checking or doing. Never copy tool argument JSON or protocol dumps
 into that surface. The completion reviewer knows the platform delivers accepted
 final answers automatically. Its cloud utility inference explicitly requests
 JSON object mode; the existing boolean/reason validation remains strict. A
-provider's unrelated prose is not accepted as a completion decision.
+provider's unrelated prose is not accepted as a completion decision. A malformed
+review gets one protocol repair using the original transcript, within the same
+run's budget and cancellation checks. A second malformed response fails visibly
+as a provider format error. Usage records contain the attempt and format category,
+never the review's raw output; the redacted output is held only in memory for the
+repair. A valid unfinished decision still continues the authorized work.
+The reviewer assesses the proposed answer and observed actions as evidence; it
+cannot substitute an imagined improved answer or promise future work itself.
+Known persona, prompt configuration, recalled memory, catalogue and wind-down
+blocks stay out of review evidence. Selection uses provenance rather than role,
+so an admitted email transcript remains even though it is a system turn.
+Conversation, tool work, compaction, earlier loop instructions and opaque crash
+checkpoints remain evidence; the latter have lost their original turn adapters
+and must retain the request and completed work. Uncovered system turns are
+excluded; uncovered conversation/tool turns remain. The resolved delivery
+destination is a separate platform fact, and automatic publication requires no
+completed sending-tool call.
+
+The current reply destination is an authoritative system fact immediately before
+the person's current request, after historical assistant turns. It explains that
+writing the answer posts it to the selected conversation surface, without a
+messaging tool, and corrects old assistant claims to the contrary. It neither
+grants access to another conversation nor edits an agent's saved instructions.
 
 Reaction events carry the committed row and an explicit `upsert` or `remove`
 mutation, including the Personal Assistant's human principal. The live thread
 hook applies that mutation to the channel pages, reply pages and single-message
 root cache immediately, before waiting for any REST read. An older in-flight
-read is cancelled so it cannot erase the working marker; withheld messages stay
-withheld. Older durable events without a mutation still invalidate all three
+read is cancelled so it cannot erase the working marker. Cancelled active reads
+restart, including when cached pages do not yet contain a newly sent message;
+otherwise the optimistic row can remain stuck with nowhere to paint its eyes.
+Withheld messages stay withheld. Older durable events without a mutation still invalidate all three
 surfaces. The rendered regression in `admin/e2e/run-stop` holds REST reads open
 while checking that 👀 arrives with `stream.start`, duplicate events do not
-multiply it, and a removal clears both copies of the root.
+multiply it, a removal clears both copies of the root, and a new message missing
+from the cache arrives with its working marker after the cancelled read restarts.

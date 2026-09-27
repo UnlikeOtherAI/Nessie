@@ -8,7 +8,7 @@ import type {
 import type { BudgetExhaustionReason, BudgetLimits } from './loop-budget.js'
 import type { LoopResumeState } from './loop-resume.js'
 import type { ContextPlan } from './context-window.js'
-import type { FollowUpDecision } from './follow-up-review.js'
+import type { CompletionReviewOptions, FollowUpDecision } from './follow-up-review.js'
 import type {
   AgentCardSuspension,
   ExecuteToolFn,
@@ -72,7 +72,9 @@ export type AgenticLoopInput = {
   prepareTool?: PrepareToolFn
   initialMessages: ProviderMessage[]
   invocationSink?: InvocationRecord[]
-  reviewCompletion?: (messages: ProviderMessage[], outputText: string) => Promise<FollowUpDecision>
+  reviewCompletion?: (
+    messages: ProviderMessage[], outputText: string, options?: CompletionReviewOptions,
+  ) => Promise<FollowUpDecision>
   runInference: (
     messages: ProviderMessage[],
     captured?: { toolResults: ExecutedToolResult[] },

@@ -1,0 +1,168 @@
+import type { InvocationRecord } from '@nessie/runtime'
+import { parseAgentId, parseRunId, type RunExecuteJobPayload } from '@nessie/schemas'
+import type { AgenticLoopInput } from '../agentic-loop-types.js'
+import { runContextCompaction } from '../context-compaction.js'
+import { summarizeToolInput } from '../tool-util.js'
+import { persistCurrentRunBasis, runReplyIsRestricted } from './agent-message.js'
+import type { CrashCheckpointWriter } from './crash-checkpoint.js'
+import { setAgentStatus } from './lifecycle.js'
+import { publishAgentStatus } from './realtime.js'
+import type { RunInference } from './run-inference.js'
+import { buildScopes } from './scopes.js'
+import type { ThinkingRecorder } from './thinking-recorder.js'
+import { recordToolEnd } from './tool-events.js'
+import type { ExecutionDependencies, RunContext } from './types.js'
+
+/** Run-owned lifecycle hooks: cancellation, retained context, progress and checkpoints. */
+export const createRunLoopLifecycle = (
+  deps: ExecutionDependencies,
+  payload: RunExecuteJobPayload,
+  context: RunContext,
+  input: {
+    crashCheckpoint: CrashCheckpointWriter
+    inference: RunInference
+    invocationSink: InvocationRecord[]
+    normalizeToolName: (name: string) => string
+    thinkingRecorder: ThinkingRecorder
+  },
+): Pick<AgenticLoopInput, 'checkCancelled' | 'compactContext' | 'callbacks'> => {
+  const { normalizeToolName } = input
+  return {
+    // Cooperative-cancel probe: a cheap status read the loop consults between
+    // iterations and after each tool-call batch. `POST /api/runs/:id/cancel`
+    // stamps `cancelRequestedAt`; the loop then exits and run-job terminalizes
+    // the run as `cancelled` via the classified-stop machinery.
+    checkCancelled: async () => {
+      const row = await deps.prisma.run.findUnique({
+        where: { id: context.run.id },
+        select: { cancelRequestedAt: true },
+      })
+      return row?.cancelRequestedAt != null
+    },
+    compactContext: async ({ messages, targetTokens }) =>
+      runContextCompaction({
+        generateNote: async (prompt) => {
+          const result = await input.inference.runUtility(
+            [{ content: prompt, role: 'user' }],
+            [],
+          )
+          // Compaction is inference the run paid for: it counts in the run's
+          // totals and against the backstop like any other call.
+          input.invocationSink.push(...result.invocations)
+          return result.outputText
+        },
+        messages,
+        targetTokens,
+      }),
+    callbacks: {
+      onIterationStart: async (iteration) => {
+        await deps.realtimeTransport.publishWs(buildScopes(context), {
+          data: {
+            agentId: parseAgentId(context.agent.id),
+            iteration,
+            runId: parseRunId(context.run.id),
+          },
+          event: 'agent.iteration',
+        })
+      },
+      onToolCallStart: async (toolName, _args, providerCallId) => {
+        const startedAt = new Date()
+        // Tool activity is part of the thought process, not a separate feed.
+        // The line goes under the offered name, the one a watching call
+        // rewrites it by, whatever prefix the provider put on the call, and
+        // is keyed by the provider's call id, the one its ToolCall links by.
+        await input.thinkingRecorder.appendToolLine(
+          normalizeToolName(toolName),
+          providerCallId,
+        )
+        await setAgentStatus(deps.prisma, context.agent.id, 'executing')
+        await publishAgentStatus(deps.realtimeTransport, context, {
+          currentRunId: context.run.id,
+          currentToolName: toolName,
+          currentToolStartedAt: startedAt.toISOString(),
+          status: 'executing',
+        })
+        // Tool arguments are model-visible content. A restricted run can carry
+        // private reply bytes into a later `send_message` or other tool call,
+        // so channel-wide WebSocket subscribers receive the same content-free
+        // marker as they do for a restricted message rather than its summary.
+        const restricted = runReplyIsRestricted(context)
+        await deps.realtimeTransport.publishWs(buildScopes(context), {
+          data: restricted
+            ? {
+                agentId: parseAgentId(context.agent.id),
+                restricted: true as const,
+                runId: parseRunId(context.run.id),
+              }
+            : {
+                agentId: parseAgentId(context.agent.id),
+                inputSummary: summarizeToolInput(_args),
+                runId: parseRunId(context.run.id),
+                toolName,
+              },
+          event: 'agent.tool.start',
+        })
+      },
+      onToolCallEnd: async (
+        toolName,
+        _argumentsValue,
+        result,
+        durationMs,
+        success,
+        inputSummary,
+        startedAt,
+        connectorUsage,
+        toolCallRecordId,
+        providerCallId,
+      ) => {
+        // A read tool may have just added source provenance to the live sink.
+        // Tool summaries and previews are durable, so record that provenance
+        // before making either one observable through the activity APIs.
+        await persistCurrentRunBasis(deps.prisma, context)
+        const recordedId = await recordToolEnd(deps, context, payload.actorContext, {
+          durationMs,
+          inputSummary,
+          outputPreview: result.slice(0, 1200),
+          startedAt,
+          success,
+          toolName,
+          connectorUsage,
+          toolCallRecordId,
+        })
+        // The thought log's line for this call names its ToolCall, which is
+        // how the thought-process dialog finds the call's screenshots.
+        await input.thinkingRecorder.linkToolCall(providerCallId, recordedId)
+        await setAgentStatus(deps.prisma, context.agent.id, 'thinking')
+        await publishAgentStatus(deps.realtimeTransport, context, {
+          currentRunId: context.run.id,
+          status: 'thinking',
+        })
+      },
+      onTextDelta: async (delta) => {
+        if (input.inference.consumeStreamedFlag()) {
+          return
+        }
+        // Same gate as the streaming path in `run-inference.ts`: the live lane
+        // is a thread-wide broadcast and cannot withhold per viewer.
+        if (runReplyIsRestricted(context)) {
+          return
+        }
+        await deps.realtimeTransport.publishSse(context.run.threadId, 'stream.delta', {
+          content: delta,
+          runId: parseRunId(context.run.id),
+        })
+      },
+      onBudgetExhausted: async (reason) => {
+        console.warn(`[worker] Agentic loop budget exhausted: ${reason} for run ${context.run.id}`)
+      },
+      // The writer says whether the state actually became durable; the loop has
+      // nothing to do with the answer beyond not proceeding as if it had (the
+      // per-iteration fence probe below is what stops a fenced-out execution),
+      // and the writer has already said so in the log.
+      onCheckpoint: async (state) => {
+        await persistCurrentRunBasis(deps.prisma, context)
+        await input.crashCheckpoint.write(state)
+      },
+    },
+  }
+}
