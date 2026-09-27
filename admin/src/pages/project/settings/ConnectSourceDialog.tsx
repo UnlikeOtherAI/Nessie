@@ -16,6 +16,7 @@ import { FormError } from '../../../components/shared/FormActions'
 import { Select } from '../../../components/shared/FormControls'
 import { FormField } from '../../../components/shared/FormField'
 import { CredentialFormFields } from './CredentialFormFields'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 
 type ConnectSourceDialogProps = {
   onClose: () => void
@@ -73,7 +74,7 @@ export const ConnectSourceDialog = ({
       { provider },
       {
         onError: (cause) =>
-          setError(cause instanceof Error ? cause.message : t('sourceSettings.signInError')),
+          setError(formErrorMessage(cause, t('sourceSettings.signInError'))),
         onSuccess: ({ authorizeUrl }) => {
           // A popup so the person keeps this dialog and its project context;
           // the callback page posts back to it and closes.
@@ -90,7 +91,7 @@ export const ConnectSourceDialog = ({
       { provider: keyProvider, values },
       {
         onError: (cause) =>
-          setError(cause instanceof Error ? cause.message : t('sourceSettings.keyError')),
+          setError(formErrorMessage(cause, t('sourceSettings.keyError'))),
         onSuccess: ({ connectionId: created }) => {
           // The key itself is not kept here for a moment longer than the
           // request needed it.
@@ -128,7 +129,7 @@ export const ConnectSourceDialog = ({
       { connectionId, container: container.container, name: container.label },
       {
         onError: (cause) =>
-          setError(cause instanceof Error ? cause.message : t('sourceSettings.attachError')),
+          setError(formErrorMessage(cause, t('sourceSettings.attachError'))),
         onSuccess: (source) => {
           onCreated(source.id)
           onClose()

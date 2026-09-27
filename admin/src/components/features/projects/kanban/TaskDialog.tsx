@@ -16,6 +16,7 @@ import { Input, Select, Textarea } from '../../../shared/FormControls'
 import { useAgents } from '../../../../facades/agents/queries'
 import { useTabParam } from '../../../../navigation/useTabParam'
 import { useProjects } from '../../../../facades/projects/hooks'
+import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import { useProjectBoards } from '../../../../facades/boards/hooks'
 import { resolveHomeBoardId } from '../../../../facades/boards/resolve-home-board'
 import {
@@ -325,7 +326,7 @@ export const TaskDialog = ({
       taskDraft.clear()
       onClose()
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t('taskDialog.unknownError'))
+      setError(formErrorMessage(cause, t('taskDialog.unknownError')))
     }
   }
 
@@ -336,7 +337,7 @@ export const TaskDialog = ({
       await transition.mutateAsync({ id: task.id, status })
       onClose()
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t('taskDialog.updateStatusError'))
+      setError(formErrorMessage(cause, t('taskDialog.updateStatusError')))
     }
   }
 
@@ -347,7 +348,7 @@ export const TaskDialog = ({
       await updateTask.mutateAsync({ id: task.id, archivedAt: null })
       onClose()
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t('taskDialog.unarchiveError'))
+      setError(formErrorMessage(cause, t('taskDialog.unarchiveError')))
     }
   }
 
