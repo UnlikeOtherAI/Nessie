@@ -1440,3 +1440,104 @@ runDatabaseTest('a room’s General thread and a renamed conversation keep their
     assert.equal(await threadTitle(prisma, started.thread.id), 'Pricing review')
   })
 })
+
+runDatabaseTest('a search narrows the list by name, room and readable words, and never widens it', async () => {
+  await withSeed(async (prisma, s) => {
+    const start = async (channelId: string, title: string): Promise<string> => {
+      const outcome = await startAgentConversation(prisma, {
+        agentId: s.agentId,
+        channelId,
+        organizationId: s.organizationId,
+        startedByUserId: s.userA,
+        title,
+      })
+      assert.equal(outcome.kind, 'created')
+      if (outcome.kind !== 'created') throw new Error('not created')
+      return outcome.thread.id
+    }
+    const pricing = await start(s.privateChannelId, 'Pricing review')
+    const roadmap = await start(s.privateChannelId, 'Roadmap')
+    const hidden = await start(s.privateChannelId, 'Unrelated')
+    const kickoff = await start(s.privateChannelId, 'Another')
+    const shared = await start(s.publicChannelId, 'Shared launch pricing')
+
+    await postMessage(prisma, {
+      content: 'Can you compare the INVOICE totals for March?',
+      createdAt: new Date('2026-01-01T00:00:00.000Z'),
+      threadId: roadmap,
+      userId: s.userA,
+    })
+    // Words the reader may be shown only as withheld: they carry a basis, so a
+    // match on them would confirm what the feed hides.
+    const restricted = await postMessage(prisma, {
+      content: 'the invoice for the secret client',
+      createdAt: new Date('2026-01-02T00:00:00.000Z'),
+      threadId: hidden,
+      userId: s.userA,
+    })
+    await prisma.messageBasisScope.create({
+      data: {
+        messageId: restricted,
+        organizationId: s.organizationId,
+        scopeId: s.paChannelB,
+        scopeType: 'channel',
+      },
+    })
+    // An internal prompt that drives a run but never renders.
+    await prisma.message.create({
+      data: {
+        content: 'system kickoff: reconcile every invoice',
+        role: 'system',
+        threadId: kickoff,
+      },
+    })
+
+    const titlesFor = async (userId: string, search: string): Promise<string[]> => {
+      const page = await listAgentConversationsForUser(prisma, {
+        agentId: s.agentId,
+        organizationId: s.organizationId,
+        search,
+        userId,
+      })
+      assert.ok(page, 'a visible agent with no match is an empty page, never a 404')
+      return page.data.map((row) => row.title).sort()
+    }
+
+    // Its name, in any case.
+    assert.deepEqual(await titlesFor(s.userA, 'PRICING'), ['Pricing review', 'Shared launch pricing'])
+    // A General row by the room that names it.
+    assert.deepEqual(await titlesFor(s.userA, 'publ'), ['public'])
+    // What was said in it, whatever the case — but only what every reader of
+    // the thread may read: neither the withheld message nor the kickoff.
+    assert.deepEqual(await titlesFor(s.userA, 'invoice'), ['Roadmap'])
+    assert.deepEqual(await titlesFor(s.userA, 'nothing like this'), [])
+    // Blank is no filter at all.
+    assert.equal((await titlesFor(s.userA, '   ')).length, 7)
+    // B cannot see the private room, so a match there is not B's to find.
+    assert.deepEqual(await titlesFor(s.userB, 'pricing'), ['Shared launch pricing'])
+
+    // A search pages like the list it narrows.
+    const first = await listAgentConversationsForUser(prisma, {
+      agentId: s.agentId,
+      limit: 1,
+      organizationId: s.organizationId,
+      search: 'pricing',
+      userId: s.userA,
+    })
+    assert.ok(first?.meta.hasMore && first.meta.nextCursor)
+    const second = await listAgentConversationsForUser(prisma, {
+      agentId: s.agentId,
+      cursor: first.meta.nextCursor,
+      limit: 1,
+      organizationId: s.organizationId,
+      search: 'pricing',
+      userId: s.userA,
+    })
+    assert.ok(second)
+    assert.equal(second.meta.hasMore, false)
+    assert.deepEqual(
+      [...first.data, ...second.data].map((row) => row.id).sort(),
+      [pricing, shared].sort(),
+    )
+  })
+})

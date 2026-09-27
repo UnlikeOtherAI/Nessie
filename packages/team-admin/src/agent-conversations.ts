@@ -27,6 +27,7 @@ import {
 } from '@nessie/schemas'
 
 import { isAgentVisibleToUser } from './access-checks.js'
+import { buildConversationSearchWhere, normalizeConversationSearch } from './agent-conversation-search.js'
 import { buildAccessibleChannelWhere } from './agent-record.js'
 import { canModifyChannel } from './resource-authority.js'
 import {
@@ -571,6 +572,11 @@ export const listAgentConversationRecordsForUser = async (
     cursor?: string | undefined
     limit?: number | undefined
     organizationId: string
+    /**
+     * What the reader typed into the list's search, when anything
+     * (`buildConversationSearchWhere`). Blank is no filter.
+     */
+    search?: string | undefined
     /** The caller's live UOA assertion, when the request carried one. */
     uoaIdentity?: UoaSessionIdentity | undefined
     userId: string
@@ -590,10 +596,18 @@ export const listAgentConversationRecordsForUser = async (
   })
   if (!agent) return null
 
+  // The room and the search each narrow the list, never widen it: every
+  // clause is ANDed beside the list rule rather than spread into it, which
+  // carries an OR of its own.
+  const search = normalizeConversationSearch(input.search)
   const found = await prisma.thread.findMany({
-    where: input.channelId
-      ? { AND: [buildAgentConversationWhere(input), { channelId: input.channelId }] }
-      : buildAgentConversationWhere(input),
+    where: {
+      AND: [
+        buildAgentConversationWhere(input),
+        ...(input.channelId ? [{ channelId: input.channelId }] : []),
+        ...(search ? [buildConversationSearchWhere(search)] : []),
+      ],
+    },
     orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
     take: AGENT_CONVERSATION_CANDIDATE_LIMIT,
     select: conversationThreadSelect,

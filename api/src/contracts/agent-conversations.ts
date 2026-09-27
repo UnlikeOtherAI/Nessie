@@ -1,4 +1,4 @@
-import { ChannelIdSchema, MAX_PAGE_LIMIT } from '@nessie/schemas'
+import { ChannelIdSchema, CONVERSATION_SEARCH_MAX_CHARS, MAX_PAGE_LIMIT } from '@nessie/schemas'
 import { z } from 'zod'
 
 /**
@@ -14,5 +14,7 @@ export const ListAgentConversationsQuerySchema = z.object({
   channelId: ChannelIdSchema.optional(),
   cursor: z.string().min(1).optional(),
   limit: z.coerce.number().int().min(1).max(MAX_PAGE_LIMIT).optional(),
+  /** Narrows the list to conversations whose name or readable messages hold this text. */
+  q: z.string().max(CONVERSATION_SEARCH_MAX_CHARS).optional(),
 })
 export type ListAgentConversationsQuery = z.infer<typeof ListAgentConversationsQuerySchema>

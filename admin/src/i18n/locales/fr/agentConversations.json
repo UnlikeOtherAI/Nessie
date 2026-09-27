@@ -10,8 +10,8 @@
     "agentIdeaSummary": "Résume le contexte pertinent",
     "talkWith": "Parler à {{name}}",
     "description": "Choisissez une conversation à gauche ou commencez-en une nouvelle. Chaque conversation garde son propre contexte.",
-    "tryAsking": "Essayez de demander",
-    "conversations": "Conversations"
+    "descriptionTab": "Choisissez une conversation dans l’onglet Conversations ou commencez-en une nouvelle. Chaque conversation garde son propre contexte.",
+    "tryAsking": "Essayez de demander"
   },
   "panel": {
     "back": "Retour à la conversation",
@@ -21,6 +21,11 @@
     "close": "Fermer le panneau des conversations",
     "agent": "Agent",
     "emptyNudge": "Cette conversation est encore vide — essayez d’écrire ici d’abord."
+  },
+  "browser": {
+    "title": "Conversations",
+    "searchLabel": "Rechercher dans les conversations avec {{name}}",
+    "searchPlaceholder": "Rechercher des conversations"
   },
   "sidebar": {
     "startFailed": "Impossible de démarrer une conversation.",
@@ -55,6 +60,7 @@
     "loadFailed": "Impossible de charger ces conversations.",
     "tryAgain": "Réessayer",
     "empty": "Aucune conversation pour le moment",
+    "noMatches": "Aucune conversation ne correspond à votre recherche",
     "runningNow": "En cours actuellement",
     "loadedSoFar": "Déjà chargées : {{value}}",
     "tickets": "Tickets",

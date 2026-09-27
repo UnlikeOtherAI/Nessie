@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import type { AgentConversationRecord } from '@nessie/schemas'
 
 import { useAgentConversations } from '../../../../facades/agents/hooks'
+import { RAIL_POLL_MS, WATCHING_POLL_MS } from '../../../../facades/browser-cloud/hooks'
 import { prewarmRowHandlers, usePrewarm } from '../../../../navigation/prewarm'
 import { Notice } from '../../../primitives/Notice'
 import { Pill } from '../../../primitives/Pill'
@@ -16,7 +17,22 @@ import {
   conversationDisplayTitle,
   formatConversationTime,
 } from './conversation-presentation'
-import { conversationBodyLine } from './conversation-status'
+import { conversationBodyLine, conversationListCadence } from './conversation-status'
+
+/**
+ * Each presentation's row id. The column's are its own: an agent DM can show
+ * the column and a saved-link rail column at once, and a count of either must
+ * not include the other.
+ */
+const ROW_TEST_IDS = {
+  column: 'agent-conversation-column-row',
+  panel: 'agent-conversation-row',
+  sidebar: 'agent-session-sidebar-row',
+} as const
+
+/** How often an open list asks again: closely only while a listed row is running. */
+export const openListCadence = (conversations: readonly { activeRun: unknown }[]): number =>
+  conversationListCadence({ conversations, railPollMs: RAIL_POLL_MS, watchingPollMs: WATCHING_POLL_MS })
 
 /** Where a conversation lives — one spelling of the route, for every caller. */
 export const conversationPath = (conversation: AgentConversationRecord): string =>
@@ -50,29 +66,38 @@ type AgentConversationListProps = {
   refetchInterval?: number | ((conversations: AgentConversationRecord[]) => number)
   /** Selected after the navigation — the panel focuses its composer with it. */
   onSelect?: (conversation: AgentConversationRecord) => void
-  presentation?: 'panel' | 'sidebar'
+  /**
+   * `panel` for the rail's column and the agent page, `sidebar` for the
+   * channel tree's compact children, `column` for an agent DM's own column and
+   * its Conversations tab: panel rows, paged by a quiet link.
+   */
+  presentation?: 'column' | 'panel' | 'sidebar'
   /**
    * List one room's conversations only — an agent DM's own. The rooms the
    * agent merely works in are not conversations in the DM, so the DM's sidebar
-   * entry and its home page ask for this; absent, every room is listed.
+   * entry and its own column ask for this; absent, every room is listed.
    */
   roomId?: string | null
   /**
    * The newest `limit` rows and, when there are more, a "Show more" row that
    * goes to `moreHref` instead of paging in place: the sidebar's shape, where
-   * the full list is the agent's home.
+   * the full list is the agent's DM.
    */
   preview?: { limit: number; moreHref: string } | null
+  /** Within `roomId`: what the reader typed into its search; the server narrows by it. */
+  search?: string
+  /** Within `roomId`: rows per page, when the caller pages in steps of its own. */
+  pageSize?: number
 }
 
 /**
  * Every conversation an agent is in that the reader may see — or, with
  * `roomId`, one room's.
  *
- * One component in the chat column, the agent page, an agent DM's home and the
- * Channels sidebar. The sidebar uses compact tree rows and lists only the DM's
- * own newest five (`preview`), with the rest on the DM's home; order and
- * access scope stay shared.
+ * One component in the chat column, the agent page, an agent DM's own column
+ * (`AgentConversationBrowser`) and the Channels sidebar. The sidebar uses
+ * compact tree rows and lists only the DM's own newest five (`preview`), with
+ * the rest in the DM's column; order and access scope stay shared.
  *
  * Rows are buttons rather than links because the row is a switch between
  * conversations rather than a document to open in a new tab; the destination
@@ -91,18 +116,24 @@ export const AgentConversationList = ({
   agentId,
   flash = null,
   onSelect,
+  pageSize,
   presentation = 'panel',
   preview = null,
   refetchInterval,
   roomId = null,
+  search = '',
 }: AgentConversationListProps) => {
   const { t } = useTranslation('agentConversations')
   const navigate = useNavigate()
   const prewarm = usePrewarm()
   const query = useAgentConversations(agentId, {
     ...(refetchInterval === undefined ? {} : { refetchInterval }),
-    room: roomId ? { channelId: roomId, pageSize: preview?.limit ?? null } : null,
+    room: roomId
+      ? { channelId: roomId, pageSize: preview?.limit ?? pageSize ?? null, search }
+      : null,
   })
+  const searching = search.trim().length > 0
+  const compact = presentation === 'sidebar'
   const conversations = preview ? query.data.slice(0, preview.limit) : query.data
   const hasMore = preview !== null && (query.data.length > preview.limit || query.hasNextPage)
   const moreHref = preview?.moreHref
@@ -110,7 +141,7 @@ export const AgentConversationList = ({
   const [documentsOpen, setDocumentsOpen] = useState<boolean | null>(null)
 
   if (query.isPending) {
-    return presentation === 'sidebar' ? null : <Skeleton className="p-3" count={3} variant="list" />
+    return compact ? null : <Skeleton className="p-3" count={3} variant="list" />
   }
 
   if (query.isError) {
@@ -133,10 +164,10 @@ export const AgentConversationList = ({
   }
 
   if (conversations.length === 0) {
-    if (presentation === 'sidebar') return null
+    if (compact) return null
     return (
       <p className="px-3 py-6 text-center text-sm text-[color:var(--tx3)]">
-        {t('list.empty')}
+        {searching ? t('list.noMatches') : t('list.empty')}
       </p>
     )
   }
@@ -159,16 +190,16 @@ export const AgentConversationList = ({
         <button
           aria-current={current ? 'true' : undefined}
           className={[
-            presentation === 'sidebar'
+            compact
               ? 'admin-sb-item sidebar-child group'
               : 'flex w-full items-start gap-2 px-3 py-2 text-left transition-colors border-b border-[color:var(--sep)]',
             current
-              ? presentation === 'sidebar' ? 'active' : 'bg-[color:var(--main-hover)]'
-              : presentation === 'sidebar' ? '' : 'hover:bg-[color:var(--main-hover)] focus-visible:bg-[color:var(--main-hover)]',
+              ? compact ? 'active' : 'bg-[color:var(--main-hover)]'
+              : compact ? '' : 'hover:bg-[color:var(--main-hover)] focus-visible:bg-[color:var(--main-hover)]',
             blink === null ? '' : 'admin-attention-pulse',
           ].filter(Boolean).join(' ')}
-          data-testid={presentation === 'sidebar' ? 'agent-session-sidebar-row' : 'agent-conversation-row'}
-          title={presentation === 'sidebar' ? `${conversationDisplayTitle(conversation)} · ${conversationRoomLabel(conversation.channel)}` : undefined}
+          data-testid={ROW_TEST_IDS[presentation]}
+          title={compact ? `${conversationDisplayTitle(conversation)} · ${conversationRoomLabel(conversation.channel)}` : undefined}
           onClick={() => {
             void navigate(to)
             onSelect?.(conversation)
@@ -183,7 +214,7 @@ export const AgentConversationList = ({
             a badge that grew the slot would undo the alignment the slot
             exists for.
           */}
-          <span className={presentation === 'sidebar' ? 'flex w-3 flex-shrink-0 justify-center' : 'flex w-6 flex-shrink-0 justify-center pt-1.5'}>
+          <span className={compact ? 'flex w-3 flex-shrink-0 justify-center' : 'flex w-6 flex-shrink-0 justify-center pt-1.5'}>
             {running ? (
               <span
                 aria-hidden="true"
@@ -194,14 +225,14 @@ export const AgentConversationList = ({
             )}
           </span>
           <span className="flex min-w-0 flex-1 flex-col">
-            <span className={presentation === 'sidebar' ? 'truncate' : 'truncate text-sm font-semibold text-[color:var(--tx)]'}>
+            <span className={compact ? 'truncate' : 'truncate text-sm font-semibold text-[color:var(--tx)]'}>
               {conversationDisplayTitle(conversation)}
             </span>
-            {presentation === 'panel' ? <span className="truncate text-xs text-[color:var(--tx2)]">
+            {compact ? null : <span className="truncate text-xs text-[color:var(--tx2)]">
               {conversationBodyLine(conversation, t('body.noMessagesYet'))}
-            </span> : null}
+            </span>}
           </span>
-          {presentation === 'panel' ? <span className="flex flex-shrink-0 flex-col items-end gap-1 pt-0.5">
+          {compact ? null : <span className="flex flex-shrink-0 flex-col items-end gap-1 pt-0.5">
             {age ? (
               <span className="text-[11px] text-[color:var(--tx3)]">{age}</span>
             ) : null}
@@ -210,7 +241,7 @@ export const AgentConversationList = ({
                 {conversationRoomLabel(conversation.channel)}
               </Pill>
             ) : null}
-          </span> : null}
+          </span>}
           {running ? <span className="sr-only">{t('list.runningNow')}</span> : null}
         </button>
       </div>
@@ -233,7 +264,7 @@ export const AgentConversationList = ({
     <div className="flex flex-col" data-testid={input.testId}>
       <button
         aria-expanded={input.open}
-        className={presentation === 'sidebar'
+        className={compact
           ? 'admin-sb-item sidebar-child group text-xs text-[color:var(--tx3)]'
           : 'flex min-h-11 w-full items-center gap-2 border-b border-[color:var(--sep)] px-3 text-left text-xs font-semibold uppercase tracking-[0.16em] text-[color:var(--tx3)] hover:bg-[color:var(--main-hover)]'}
         onClick={() => input.setOpen(!input.open)}
@@ -263,23 +294,24 @@ export const AgentConversationList = ({
       <div className="flex flex-col" role="list">
         {otherRows.map(renderRow)}
       </div>
+      {/* A search opens both folds: a match nobody can see is not a match. */}
       {fold({
         label: t('list.tickets'),
-        open: ticketsOpen ?? onScreen(ticketRows),
+        open: ticketsOpen ?? (searching || onScreen(ticketRows)),
         rows: ticketRows,
         setOpen: setTicketsOpen,
         testId: 'agent-conversation-tickets',
       })}
       {fold({
         label: t('list.documents'),
-        open: documentsOpen ?? onScreen(documentRows),
+        open: documentsOpen ?? (searching || onScreen(documentRows)),
         rows: documentRows,
         setOpen: setDocumentsOpen,
         testId: 'agent-conversation-documents',
       })}
       {moreHref && hasMore ? (
         <button
-          className={presentation === 'sidebar'
+          className={compact
             ? 'admin-sb-item sidebar-child group text-[color:var(--tx3)]'
             : 'admin-button admin-button-secondary admin-button-compact m-3'}
           data-testid="agent-conversation-show-more"
@@ -288,19 +320,27 @@ export const AgentConversationList = ({
           {...prewarmRowHandlers(prewarm, moreHref)}
         >
           {/* The rows' status gutter, so "Show more" lines up with their titles. */}
-          {presentation === 'sidebar' ? <span aria-hidden="true" className="w-3 flex-shrink-0" /> : null}
+          {compact ? <span aria-hidden="true" className="w-3 flex-shrink-0" /> : null}
           <span>{t('list.showMore')}</span>
         </button>
       ) : null}
       {!preview && query.hasNextPage ? (
-        <div className="p-3">
+        // The column's pager is a link, and its type is set on the wrapper:
+        // the admin's unlayered `button { font: inherit }` outranks any font
+        // utility written on the button itself.
+        <div className={presentation === 'column' ? 'px-3 py-3 text-sm font-medium' : 'p-3'}>
           <button
-            className="admin-button admin-button-secondary admin-button-compact"
+            className={presentation === 'column'
+              ? 'text-[color:var(--lnk)] hover:underline disabled:text-[color:var(--tx3)] disabled:no-underline'
+              : 'admin-button admin-button-secondary admin-button-compact'}
+            data-testid="agent-conversation-list-more"
             disabled={query.isFetchingNextPage}
             onClick={() => void query.fetchNextPage()}
             type="button"
           >
-            {query.isFetchingNextPage ? t('list.loading') : t('list.showOlder')}
+            {query.isFetchingNextPage
+              ? t('list.loading')
+              : presentation === 'column' ? t('list.showMore') : t('list.showOlder')}
           </button>
         </div>
       ) : null}

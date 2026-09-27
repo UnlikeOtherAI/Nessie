@@ -17,11 +17,14 @@ export const agentKeys = {
   // that is what the list is *of*: the rail beside a conversation and the
   // agent page's own tab read the same rows, so they share one cache entry.
   conversations: (agentId?: string) => ['agents', agentId, 'conversations'] as const,
-  // One room's conversations, read a page of `pageSize` at a time: the agent
-  // DM's home lists them in full, its sidebar entry the newest few. Children
-  // of `conversations`, so every invalidation of the agent's list reaches them.
-  roomConversations: (agentId: string, channelId: string, pageSize: number | null) =>
-    ['agents', agentId, 'conversations', 'room', channelId, pageSize] as const,
+  // One room's conversations, read a page of `pageSize` at a time and, in the
+  // agent DM's own column, narrowed by what the reader searched for: the DM's
+  // column and tab list them in full, its sidebar entry the newest few.
+  // Children of `conversations`, so every invalidation of the agent's list
+  // reaches them. An unsearched room list is what the read cache keeps on disk
+  // (`read-cache-policy.ts`); a search never is.
+  roomConversations: (agentId: string, channelId: string, pageSize: number | null, search = '') =>
+    ['agents', agentId, 'conversations', 'room', channelId, pageSize, search] as const,
   suggestions: (agentId: string, channelId: string) =>
     ['agents', agentId, 'conversations', 'suggestions', channelId] as const,
   documents: (agentId?: string) => ['agents', agentId, 'documents'] as const,

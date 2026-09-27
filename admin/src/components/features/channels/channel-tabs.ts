@@ -15,6 +15,7 @@ import { holdsTriggers } from '../triggers/trigger-holders'
 // what `useTabParam` validates `?tab=` against; the type is derived from it so
 // a new section cannot be added to one and forgotten in the other.
 export const CHANNEL_TABS = [
+  'conversations',
   'messages',
   'files',
   'agent',
@@ -113,3 +114,16 @@ export const areConversationParticipantsSettled = (input: {
   && !input.agentsPending
   && !input.systemAgentsPending
   && !(input.isPersonalAssistantConversation && input.personalAssistantPending)
+
+// An agent DM lists its conversations beside the one on screen when the page
+// has room for a column (`useConversationsColumnFit`). Where it has not — a
+// phone, a tablet held upright — the same list is the DM's first section, on
+// its home: inside a conversation the way back to the list is Back, and a
+// second list there would stack one conversation on another.
+//
+// `columnFits` is null until the page has been measured, and "not measured"
+// is not "no room": the tab is decided only once there is an answer.
+export const isConversationsTabAvailable = (input: {
+  agentHome: boolean
+  columnFits: boolean | null
+}): boolean => input.agentHome && input.columnFits === false

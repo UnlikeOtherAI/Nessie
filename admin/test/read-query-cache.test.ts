@@ -105,9 +105,12 @@ test('an agent DM\'s conversations restore by name only, as the first page of th
   // Another agent-family read with a room-like shape that is not the list.
   first.queryClient.setQueryData(agentKeys.suggestions(agentId, channelId), { questions: ['Private idea'] },
     { updatedAt: NOW })
+  // What a person typed into the DM column's search is theirs, not the menu's.
+  const searchedKey = agentKeys.roomConversations(agentId, channelId, 30, 'Private search')
+  first.queryClient.setQueryData(searchedKey, { pages: [pages(1)], pageParams: [undefined] }, { updatedAt: NOW })
   first.cache.stop()
   const raw = first.storage.getItem(READ_CACHE_KEY) ?? ''
-  assert.ok(!raw.includes('Private'), 'no preview, progress line or suggestion reaches the disk')
+  assert.ok(!raw.includes('Private'), 'no preview, progress line, suggestion or search reaches the disk')
 
   const reloaded = harness(first.storage)
   const restored = reloaded.queryClient.getQueryData(sidebarKey) as {
