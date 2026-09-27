@@ -186,7 +186,11 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   `{ type: 'nessie:creation-options', ticket: true }` (`NativeCreationBridge`,
   sent while the person has a project `GET /api/projects` returns, and `false`
   on sign-out); a shell that never hears it — an admin predating Ticket — draws
-  no row, because that admin's handler would ignore it. Choosing it calls
+  no row, because that admin's handler would ignore it. The same message
+  carries `suspended`, true while any web `kind: 'modal'` overlay is open (the
+  `full-bleed-layers.ts` count that also retires the iPad's list column): the
+  phone hides the floating control then, because over a dialog it covered the
+  dialog's own fields and acted on a list nobody could see. Choosing it calls
   `__nessieCreateFromPhoneMenu('ticket')`, which opens the same ticket dialog
   as the web menu (project, then board, remembered on the device). Every badge
   draws the web menu's own Font Awesome 6 solid glyph at one size (16 pt in a
