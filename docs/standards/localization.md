@@ -128,6 +128,8 @@ desktop rail. Check every supported language in a rendered browser at the
 control's real width; a complete catalog alone cannot prove the words fit.
 The English rail calls the Knowledge section “Docs”; its full section name
 remains “Knowledge” where there is room.
+The rail also uses `navigation.projectsRail` for a short visible project label;
+its link keeps the full `navigation.projects` name for accessibility and hover.
 The admin passes localized copy to the shared `@nessie/sign-in-surface`
 components, including their download links and illustrative showcase. The
 public website may continue to use the package's British English defaults.

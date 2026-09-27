@@ -51,7 +51,8 @@
       "backTeams": "Torna ai team",
       "backToolRegistry": "Torna al registro strumenti",
       "backYourSettings": "Torna alle impostazioni"
-    }
+    },
+    "projectsRail": "Progetti"
   },
   "focus": {
     "turnOff": "Disattiva la modalità concentrazione",

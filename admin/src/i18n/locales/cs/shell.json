@@ -51,7 +51,8 @@
       "backTeams": "Zpět na týmy",
       "backToolRegistry": "Zpět do registru nástrojů",
       "backYourSettings": "Zpět do nastavení"
-    }
+    },
+    "projectsRail": "Projekty"
   },
   "focus": {
     "turnOff": "Vypnout režim soustředění",
