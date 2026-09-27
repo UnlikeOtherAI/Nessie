@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { DocumentRefMetadataSchema, type DocumentRefMetadata } from '@nessie/schemas'
 
 const readDocumentRef = (
@@ -19,6 +20,7 @@ export const DocumentRefChip = ({
 }: {
   metadata: Record<string, unknown> | undefined
 }) => {
+  const { t } = useTranslation('channels')
   const documentRef = readDocumentRef(metadata)
   if (!documentRef) {
     return null
@@ -43,7 +45,7 @@ export const DocumentRefChip = ({
           {documentRef.title}
         </span>
         <span className="flex-shrink-0 text-[color:var(--tx3)]">
-          {documentRef.published ? 'Open document' : 'Draft — open'}
+          {t(documentRef.published ? 'child.documentRef.open' : 'child.documentRef.openDraft')}
         </span>
       </Link>
     </div>

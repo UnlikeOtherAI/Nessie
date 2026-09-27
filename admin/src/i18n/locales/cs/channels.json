@@ -278,7 +278,13 @@
     "stepsFinished_few": "Dokončeny {{complete}}/{{count}} kroky",
     "stepsFinished_many": "Dokončeno {{complete}}/{{count}} kroků",
     "stepsFinished_other": "Dokončeno {{complete}}/{{count}} kroků",
-    "stepsFinished": "Dokončeno {{complete}}/{{count}} kroků"
+    "stepsFinished": "Dokončeno {{complete}}/{{count}} kroků",
+    "status": {
+      "open": "Otevřeno",
+      "running": "Probíhá",
+      "completed": "Dokončeno",
+      "cancelled": "Zrušeno"
+    }
   },
   "taskPresentation": {
     "unavailable": "Tento úkol už pro vás není dostupný.",
@@ -348,7 +354,13 @@
     "insertEmoji": "Vložit emoji",
     "removeAttachment": "Odebrat {{name}}",
     "removeAttachmentTitle": "Odebrat",
-    "uploadFailed": "Nahrání se nezdařilo"
+    "uploadFailed": "Nahrání se nezdařilo",
+    "attachmentLimit": "Na jednu zprávu můžete připojit nejvýše {{count}} souborů.",
+    "fileTooLarge_one": "Soubor {{files}} překračuje limit {{maxSize}}.",
+    "fileTooLarge_other": "Soubory {{files}} překračují limit {{maxSize}}.",
+    "fileTooLarge": "Soubory {{files}} překračují limit {{maxSize}}.",
+    "fileTooLarge_few": "Soubory {{files}} překračují limit {{maxSize}}.",
+    "fileTooLarge_many": "Souborů {{files}} překračuje limit {{maxSize}}."
   },
   "child": {
     "rename": {
@@ -358,7 +370,9 @@
       "cancel": "Zrušit",
       "save": "Uložit",
       "failed": "Konverzaci se nepodařilo přejmenovat.",
-      "offline": "Přejmenování se nepodařilo odeslat. Zkontrolujte připojení a zkuste to znovu."
+      "offline": "Přejmenování se nepodařilo odeslat. Zkontrolujte připojení a zkuste to znovu.",
+      "headerAction": "Přejmenovat",
+      "headerTitle": "Přejmenovat tuto konverzaci"
     },
     "workflow": {
       "title": "Náhled workflow",
@@ -502,7 +516,9 @@
       "cancelPrivateAccess": "Zrušit soukromý přístup",
       "privateAccessCancelled": "Soukromý přístup byl zrušen. Požádejte agenta o jeho opětovné vyžádání.",
       "waitingFor": "Čeká na {{names}}",
-      "waitingForAnswer": "Čeká na odpověď"
+      "waitingForAnswer": "Čeká na odpověď",
+      "secretStoredHelp": "Bezpečně uloženo v umístění {{destination}}. V tomto chatu se nikdy nezobrazí.",
+      "actionBy": "{{action}} · {{name}}"
     },
     "documentTarget": {
       "aria": "Změnit umístění uložení dokumentu",
@@ -771,8 +787,48 @@
       "withoutInvite": "Pokud zprávu odešlete bez pozvání, příjemci nedostanou oznámení a zprávu neuvidí.",
       "refusal": "Do tohoto kanálu nemůžete přidávat lidi. Požádejte některého člena o pozvání.",
       "cancel": "Zrušit",
-      "sendWithout": "Odeslat bez pozvání"
-    }
+      "sendWithout": "Odeslat bez pozvání",
+      "inviting": "Zvaní…",
+      "inviteAndSend": "Pozvat a odeslat",
+      "checkError": "Nepodařilo se ověřit, kdo může tuto konverzaci zobrazit. Zkuste to znovu.",
+      "addFailed": "Nepodařilo se přidat: {{names}}. Zkuste to znovu nebo odešlete zprávu bez pozvání."
+    },
+    "documentRef": {
+      "open": "Otevřít dokument",
+      "openDraft": "Koncept · otevřít"
+    },
+    "sendError": "Zprávu se nepodařilo odeslat. Zkuste to znovu.",
+    "inviteAgentError": "Agenta se nepodařilo pozvat. Zkuste to znovu.",
+    "integrationStatus": {
+      "integration": "Integrace",
+      "idle": "Nečinné",
+      "queued": "Ve frontě",
+      "running": "Probíhá",
+      "needs_setup": "Vyžaduje nastavení",
+      "completed": "Dokončeno",
+      "failed": "Selhalo",
+      "warning": "Upozornění"
+    },
+    "activitySummary": {
+      "steps_one": "{{count}} krok",
+      "steps_other": "{{count}} kroků",
+      "running_one": "{{count}} probíhá",
+      "running_other": "{{count}} probíhá",
+      "failed_one": "{{count}} selhal",
+      "failed_other": "{{count}} selhalo",
+      "steps": "{{count}} kroků",
+      "running": "{{count}} probíhá",
+      "failed": "{{count}} selhalo",
+      "steps_few": "{{count}} kroky",
+      "steps_many": "{{count}} kroků",
+      "running_few": "{{count}} probíhají",
+      "running_many": "{{count}} probíhá",
+      "failed_few": "{{count}} selhaly",
+      "failed_many": "{{count}} selhalo"
+    },
+    "genericAgent": "Agent",
+    "systemName": "Systém",
+    "personalAssistantName": "Osobní asistent"
   },
   "agentInfo": {
     "close": "Zavřít",

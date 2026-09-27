@@ -278,7 +278,13 @@
     "stepsFinished_few": "{{complete}}/{{count}} Schritte erledigt",
     "stepsFinished_many": "{{complete}}/{{count}} Schritte erledigt",
     "stepsFinished_other": "{{complete}}/{{count}} Schritte erledigt",
-    "stepsFinished": "{{complete}}/{{count}} Schritte erledigt"
+    "stepsFinished": "{{complete}}/{{count}} Schritte erledigt",
+    "status": {
+      "open": "Offen",
+      "running": "Läuft",
+      "completed": "Abgeschlossen",
+      "cancelled": "Abgebrochen"
+    }
   },
   "taskPresentation": {
     "unavailable": "Dieses Ticket ist für dich nicht mehr verfügbar.",
@@ -348,7 +354,13 @@
     "insertEmoji": "Emoji einfügen",
     "removeAttachment": "{{name}} entfernen",
     "removeAttachmentTitle": "Entfernen",
-    "uploadFailed": "Upload fehlgeschlagen"
+    "uploadFailed": "Upload fehlgeschlagen",
+    "attachmentLimit": "Sie können pro Nachricht höchstens {{count}} Dateien anhängen.",
+    "fileTooLarge_one": "{{files}} ist größer als {{maxSize}}.",
+    "fileTooLarge_other": "{{files}} sind größer als {{maxSize}}.",
+    "fileTooLarge": "{{files}} sind größer als {{maxSize}}.",
+    "fileTooLarge_few": "{{files}} sind größer als {{maxSize}}.",
+    "fileTooLarge_many": "{{files}} sind größer als {{maxSize}}."
   },
   "child": {
     "rename": {
@@ -358,7 +370,9 @@
       "cancel": "Abbrechen",
       "save": "Speichern",
       "failed": "Diese Unterhaltung konnte nicht umbenannt werden.",
-      "offline": "Die Umbenennung konnte nicht gesendet werden. Prüfe deine Verbindung und versuche es erneut."
+      "offline": "Die Umbenennung konnte nicht gesendet werden. Prüfe deine Verbindung und versuche es erneut.",
+      "headerAction": "Umbenennen",
+      "headerTitle": "Diese Unterhaltung umbenennen"
     },
     "workflow": {
       "title": "Workflow-Vorschau",
@@ -502,7 +516,9 @@
       "cancelPrivateAccess": "Privaten Zugriff abbrechen",
       "privateAccessCancelled": "Privater Zugriff wurde abgebrochen. Bitte den Agenten, ihn erneut anzufordern.",
       "waitingFor": "Wartet auf {{names}}",
-      "waitingForAnswer": "Wartet auf eine Antwort"
+      "waitingForAnswer": "Wartet auf eine Antwort",
+      "secretStoredHelp": "Sicher unter {{destination}} gespeichert. Wird in diesem Chat nie angezeigt.",
+      "actionBy": "{{action}} von {{name}}"
     },
     "documentTarget": {
       "aria": "Speicherort dieses Dokuments ändern",
@@ -771,8 +787,48 @@
       "withoutInvite": "Wenn Sie ohne Einladung senden, werden die Personen nicht benachrichtigt und sehen die Nachricht nicht.",
       "refusal": "Sie können in diesen Kanal keine Personen einladen. Bitten Sie ein Mitglied darum.",
       "cancel": "Abbrechen",
-      "sendWithout": "Ohne Einladung senden"
-    }
+      "sendWithout": "Ohne Einladung senden",
+      "inviting": "Wird eingeladen…",
+      "inviteAndSend": "Einladen und senden",
+      "checkError": "Es konnte nicht geprüft werden, wer diese Unterhaltung sehen kann. Bitte versuchen Sie es erneut.",
+      "addFailed": "{{names}} konnten nicht hinzugefügt werden. Versuchen Sie es erneut oder senden Sie ohne Einladung."
+    },
+    "documentRef": {
+      "open": "Dokument öffnen",
+      "openDraft": "Entwurf · öffnen"
+    },
+    "sendError": "Diese Nachricht konnte nicht gesendet werden. Bitte versuchen Sie es erneut.",
+    "inviteAgentError": "Dieser Agent konnte nicht eingeladen werden. Bitte versuchen Sie es erneut.",
+    "integrationStatus": {
+      "integration": "Integration",
+      "idle": "Inaktiv",
+      "queued": "In Warteschlange",
+      "running": "Läuft",
+      "needs_setup": "Einrichtung erforderlich",
+      "completed": "Abgeschlossen",
+      "failed": "Fehlgeschlagen",
+      "warning": "Warnung"
+    },
+    "activitySummary": {
+      "steps_one": "{{count}} Schritt",
+      "steps_other": "{{count}} Schritte",
+      "running_one": "{{count}} läuft",
+      "running_other": "{{count}} laufen",
+      "failed_one": "{{count}} fehlgeschlagen",
+      "failed_other": "{{count}} fehlgeschlagen",
+      "steps": "{{count}} Schritte",
+      "running": "{{count}} laufen",
+      "failed": "{{count}} fehlgeschlagen",
+      "steps_few": "{{count}} Schritte",
+      "steps_many": "{{count}} Schritte",
+      "running_few": "{{count}} laufen",
+      "running_many": "{{count}} laufen",
+      "failed_few": "{{count}} fehlgeschlagen",
+      "failed_many": "{{count}} fehlgeschlagen"
+    },
+    "genericAgent": "Agent",
+    "systemName": "System",
+    "personalAssistantName": "Persönlicher Assistent"
   },
   "agentInfo": {
     "close": "Schließen",

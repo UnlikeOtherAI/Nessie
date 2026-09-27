@@ -298,9 +298,9 @@ export const AgentCardMessage = ({
           // repeating them here would say everything twice.
           <span className="text-xs text-[color:var(--tx2)]">
             {card.resolution.byName
-              ? `${card.resolution.actionLabel} by ${card.resolution.byName}`
+              ? t('child.agentCard.actionBy', { action: card.resolution.actionLabel, name: card.resolution.byName })
               : card.resolution.actionLabel}
-            {` · ${new Date(card.resolution.at).toLocaleTimeString([], {
+            {` · ${new Date(card.resolution.at).toLocaleTimeString(i18n.resolvedLanguage ?? 'en-GB', {
               hour: '2-digit',
               minute: '2-digit',
             })}`}
