@@ -442,6 +442,12 @@ The agent column browser, agent designer studio, and agent categories UI are alr
 
 ## Phase 3: Tooling and Knowledge Platform MVP
 
+> The translation steps below describe a target for translating conversation
+> content. The seven-language application interface and account-level locale
+> preference use the separate [localization standard](standards/localization.md);
+> UOA owns that preference for SSO accounts. This historical phase inventory
+> predates the interface work and is not its implementation contract.
+
 ### Goal
 
 Ship the shared platform primitives that the agent system depends on.
