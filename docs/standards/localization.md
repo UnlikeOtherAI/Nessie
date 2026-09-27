@@ -38,6 +38,8 @@ existing avatar, display name, presence and focus fields.
 The `nessie:locale` message publishes the choice before authentication so
 native chrome and recovery prompts use the sign-in screen's language too.
 Native update prompts wait until the stored or bridged locale is available.
+The platform push test request carries the selected app language, and its APNs
+notification title and body use the matching server-side copy.
 
 Supported language codes are `en-GB` (source and default), `en-US`, `cs`,
 `de`, `fr`, `it`, and `es`. The account menu lists each with a regional emoji
