@@ -1,4 +1,5 @@
 import type { AgentRecord } from '../../../lib/api-client'
+import { useTranslation } from 'react-i18next'
 import { usePrewarm } from '../../../navigation/prewarm'
 import { Skeleton } from '../../primitives/Skeleton'
 import { ExpandableTable } from '../../shared/ExpandableTable'
@@ -16,17 +17,22 @@ type AgentsTableProps = {
 
 const SKELETON_ROWS = 4
 
-const TableFrame = ({ children }: { children: React.ReactNode }) => (
+const TableFrame = ({ children }: { children: React.ReactNode }) => {
+  const { t } = useTranslation('agents')
+  return (
   <ExpandableTable
     className="overflow-hidden rounded-xl border border-[color:var(--sep)]"
     expandable={false}
-    label="Agents table"
+    label={t('table.label')}
   >
     <table className="agents-table w-full border-collapse">{children}</table>
   </ExpandableTable>
-)
+  )
+}
 
-const HeaderRow = () => (
+const HeaderRow = () => {
+  const { t } = useTranslation('agents')
+  return (
   <thead>
     <tr className="border-b border-[color:var(--sep)]">
       <th
@@ -34,11 +40,12 @@ const HeaderRow = () => (
         colSpan={4}
         scope="col"
       >
-        Agent
+        {t('table.agentColumn')}
       </th>
     </tr>
   </thead>
-)
+  )
+}
 
 // The zebra-striped, paginated agent table. Striping and row hover are owned by
 // the `.agents-table` rules in styles.css so hover reliably wins over the

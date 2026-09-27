@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { Sheet } from '../../overlays/Sheet'
 import type { AgentRecord } from '../../../lib/api-client'
 import { useCanEditAgent } from './agent-edit-authority'
@@ -16,6 +17,7 @@ export const AgentDetailDrawer = ({
   onClose,
   onSelectAgent,
 }: AgentDetailDrawerProps) => {
+  const { t } = useTranslation('agents')
   const navigate = useNavigate()
   const canEdit = useCanEditAgent(agent)
 
@@ -24,7 +26,7 @@ export const AgentDetailDrawer = ({
   }
 
   return (
-    <Sheet onClose={onClose} open side="right" size="lg" title={`${agent.name} details`}>
+    <Sheet onClose={onClose} open side="right" size="lg" title={t('drawer.title', { name: agent.name })}>
       <div
         className={[
           'flex h-full w-full min-h-0 flex-col overflow-hidden',
@@ -48,7 +50,7 @@ export const AgentDetailDrawer = ({
                 onClick={() => void navigate(`/agents/designer/${agent.id}`)}
                 type="button"
               >
-                Edit details
+                {t('drawer.editDetails')}
               </button>
             ) : null}
             <button
@@ -56,7 +58,7 @@ export const AgentDetailDrawer = ({
               onClick={onClose}
               type="button"
             >
-              Close
+              {t('drawer.close')}
             </button>
           </div>
         </header>

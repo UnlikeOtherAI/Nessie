@@ -42,7 +42,8 @@
         "description": "Agenti poskytovaní systémem. Jsou spravováni za vás a zde je nelze upravovat.",
         "empty": "V tomto týmu nejsou dostupní žádní globální agenti."
       }
-    }
+    },
+    "deleteNamed": "Smazat {{name}}"
   },
   "detail": {
     "title": "Agent",
@@ -108,7 +109,7 @@
     "noneVisible": "Na této stránce nejsou žádné viditelné zprávy",
     "visibleCount_one": "Na této stránce je viditelná {{count}} zpráva",
     "visibleCount_other": "Na této stránce je viditelných {{count}} zpráv",
-    "visibleCount": "{{count}} visible messages on this page",
+    "visibleCount": "Na této stránce je viditelných {{count}} zpráv",
     "visibleCount_few": "Na této stránce jsou viditelné {{count}} zprávy"
   },
   "tools": {
@@ -117,7 +118,14 @@
     "running": "probíhá",
     "success": "úspěch",
     "failed": "selhalo",
-    "active": "aktivní"
+    "active": "aktivní",
+    "explicitAccessHelp": "Přístup k projektům a cloudovému prohlížeči se uděluje výslovně zde. Připojené aplikace spravujete v části Aplikace.",
+    "protectedAccessOwnerOnly": "Přístup k cloudovému prohlížeči a dalším chráněným nástrojům mohou měnit pouze vlastníci organizace.",
+    "protectedToolsLoading": "Chráněné nástroje se stále načítají. Počkejte na dokončení načítání katalogu a zkuste ukládání znovu.",
+    "missingRegistryEntry": "U chráněného nástroje {{tool}} chybí záznam v registru.",
+    "saveFailed": "Přístup k nástrojům se nepodařilo uložit.",
+    "saving": "Ukládání…",
+    "saveChanges": "Uložit změny"
   },
   "subAgents": {
     "title": "Strom podřízených agentů",
@@ -408,7 +416,8 @@
         "name": "Pro uložení změn zadejte název.",
         "model": "Pro uložení změn vyberte model."
       }
-    }
+    },
+    "localOllamaPrefix": "Chcete-li tohoto agenta spouštět místně, připojte Ollamu na svém počítači v části"
   },
   "email": {
     "loading": "Načítání e-mailu…",
@@ -548,7 +557,12 @@
     "scheduleCreateFailed": "Plán se nepodařilo vytvořit.",
     "scheduleChannel": "Kanál",
     "scheduleEveryHours": "Každých (hodin)",
-    "scheduling": "Plánování…"
+    "scheduling": "Plánování…",
+    "scheduledTriggerDescription": "Spouští tuto šablonu úkolů podle opakujícího se plánu.",
+    "scheduledTriggerName_one": "Opakovat úkol každou {{count}} hodinu",
+    "scheduledTriggerName_few": "Opakovat úkol každé {{count}} hodiny",
+    "scheduledTriggerName_other": "Opakovat úkol každých {{count}} hodin",
+    "scheduledTriggerName": "Opakovat úkol každých {{count}} hodin"
   },
   "mailbox": {
     "title": "{{name}} — poštovní schránka",
@@ -569,5 +583,25 @@
     "selectConversation": "Vyberte konverzaci, kterou chcete číst.",
     "conversationFailed": "Konverzaci se nepodařilo načíst.",
     "loadingMessages": "Načítání zpráv…"
+  },
+  "drawer": {
+    "title": "Podrobnosti agenta {{name}}",
+    "editDetails": "Upravit podrobnosti",
+    "close": "Zavřít"
+  },
+  "privateHome": {
+    "open": "Otevřít soukromý kanál"
+  },
+  "table": {
+    "label": "Tabulka agentů",
+    "agentColumn": "Agent"
+  },
+  "members": {
+    "noAgents": "Žádní agenti",
+    "pausedPrivateAgents_one": "Pozastavený soukromý agent ({{count}})",
+    "pausedPrivateAgents_few": "Pozastavení soukromí agenti ({{count}})",
+    "pausedPrivateAgents_other": "Pozastavených soukromých agentů ({{count}})",
+    "pausedPrivateAgentsExplanation": "Agenti jsou pozastaveni, protože jejich vlastníci jsou deaktivováni. Jména a konfigurace zůstávají soukromé.",
+    "pausedPrivateAgents": "Pozastavených soukromých agentů ({{count}})"
   }
 }
