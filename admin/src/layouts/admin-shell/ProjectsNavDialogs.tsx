@@ -1,5 +1,4 @@
 import { BoardCreateDialog } from '../../components/features/projects/kanban/BoardCreateDialog'
-import { useTranslation } from 'react-i18next'
 import type { BoardRecord } from '../../facades/boards/hooks'
 import { CreateProjectDialog } from '../../components/shared/CreateProjectDialog'
 
@@ -25,7 +24,6 @@ export const ProjectsNavDialogs = ({
   onCloseBoardCreate,
   onCloseCreate,
 }: ProjectsNavDialogsProps) => {
-  const { t } = useTranslation('shell')
   return (
     <>
       <CreateProjectDialog onClose={onCloseCreate} open={createOpen} />

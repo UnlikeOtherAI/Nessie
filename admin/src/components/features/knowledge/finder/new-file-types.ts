@@ -6,6 +6,7 @@ import {
   type IconDefinition,
 } from '@fortawesome/free-solid-svg-icons'
 import { CloudUpload, FileInput, FileText, Table2, type LucideIcon } from 'lucide-react'
+import { finderText } from './finder-text'
 
 /**
  * "What are you making?" — the one question the Finder's New control asks, and
