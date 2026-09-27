@@ -20,6 +20,7 @@ export type { ColumnCategory }
 export type BoardColumnView = {
   id: string
   name: string
+  systemNameKey: 'todo' | 'in_progress' | 'review' | 'done' | null
   category: ColumnCategory
 }
 

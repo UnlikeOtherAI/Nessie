@@ -6,7 +6,7 @@ import { useProjectBoards } from '../../../facades/boards/hooks'
 import { PROVIDER_LABEL, useProjectSources } from '../../../facades/board-sources/hooks'
 import { Checkbox } from '../../primitives/Checkbox'
 import { Switch } from '../../primitives/Switch'
-import { CATEGORY_LABEL } from '../projects/kanban/kanban-config'
+import { projectBoardColumnName, projectBoardName } from '../projects/board-name-presentation'
 import { fieldLabelClass, type TriggerFormState } from './trigger-config'
 import { TriggerFieldError, TriggerFieldSection } from './TriggerFieldParts'
 import {
@@ -112,7 +112,7 @@ export const TicketTriggerFields = ({ errors, form, projectId, setForm }: Ticket
         >
           {boards.length === 0 ? <option value="">{t('ticket.noBoard')}</option> : null}
           {boards.map((candidate) => (
-            <option key={candidate.id} value={candidate.id}>{candidate.name}</option>
+            <option key={candidate.id} value={candidate.id}>{projectBoardName(candidate, t)}</option>
           ))}
         </select>
         <FieldError field="boardId" message={errors.boardId} />
@@ -125,18 +125,19 @@ export const TicketTriggerFields = ({ errors, form, projectId, setForm }: Ticket
         <div className="grid gap-2 sm:grid-cols-2">
           {columns.map((column) => {
             const ends = columnEndsWork(ticket, column)
+            const columnName = projectBoardColumnName(column, t)
             return (
               <Checkbox
                 checked={ticket.pickupColumnIds.includes(column.id)}
                 description={ends
                   ? t('ticket.endsWorkCannotStart')
                   // The category, when the name does not already say it.
-                  : column.name.trim().toLowerCase() === CATEGORY_LABEL[column.category].toLowerCase()
+                  : columnName.trim().toLocaleLowerCase() === t(`ticket.categories.${column.category}`).toLocaleLowerCase()
                     ? undefined
                     : t(`ticket.categories.${column.category}`)}
                 disabled={ends && !ticket.pickupColumnIds.includes(column.id)}
                 key={column.id}
-                label={column.name}
+                label={columnName}
                 onChange={(on) => patch({ pickupColumnIds: toggle(ticket.pickupColumnIds, column.id, on) })}
               />
             )
@@ -192,7 +193,7 @@ export const TicketTriggerFields = ({ errors, form, projectId, setForm }: Ticket
                 checked={ticket.endOnColumnIds.includes(column.id)}
                 disabled={ticket.pickupColumnIds.includes(column.id)}
                 key={column.id}
-                label={column.name}
+                label={projectBoardColumnName(column, t)}
                 onChange={(on) => patch({ endOnColumnIds: toggle(ticket.endOnColumnIds, column.id, on) })}
               />
             ))}

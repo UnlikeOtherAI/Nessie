@@ -12,6 +12,7 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { ApiClientError } from '@nessie/client-core'
 import { formErrorMessage } from '../../facades/forms/form-errors'
 import { ProjectDashboard } from '../../components/features/projects/ProjectDashboard'
+import { projectBoardName } from '../../components/features/projects/board-name-presentation'
 import { ProjectPageHeader } from '../../components/features/projects/ProjectPageHeader'
 import { TaskDialog } from '../../components/features/projects/kanban/TaskDialog'
 import type {
@@ -380,7 +381,7 @@ export const ProjectView = () => {
         // The board names itself. The project is one row up in the sidebar and
         // one press back on a phone, and repeating it here cost the row that
         // used to carry the board's own name as a subtitle.
-        title={onBoard ? board?.name : undefined}
+        title={onBoard && board ? projectBoardName(board, t) : undefined}
       />
 
       <div className="min-h-0 flex-1">

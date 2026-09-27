@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useProjectBoards } from '../../../../facades/boards/hooks'
 import { FormField } from '../../../shared/FormField'
 import { Select } from '../../../shared/FormControls'
+import { projectBoardColumnName } from '../board-name-presentation'
 
 type TaskPlacementFieldProps = {
   boardId?: string
@@ -36,7 +37,7 @@ export const TaskPlacementField = ({
       <Select disabled={disabled} onChange={(event) => onChange(event.target.value)} value={columnId ?? ''}>
         {taskBoard.columns.map((column) => (
           <option key={column.id} value={column.id}>
-            {column.name}
+            {projectBoardColumnName(column, t)}
           </option>
         ))}
       </Select>

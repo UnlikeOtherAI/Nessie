@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router-dom'
 import { BoardIconField } from '../../components/features/projects/kanban/BoardIconField'
+import { projectBoardColumnName, projectBoardName } from '../../components/features/projects/board-name-presentation'
 import { ProjectPageHeader } from '../../components/features/projects/ProjectPageHeader'
 import { TabBar } from '../../components/primitives/TabBar'
 import { ConfirmDialog } from '../../components/shared/ConfirmDialog'
@@ -111,7 +112,7 @@ const BoardGeneralSettings = ({
           </FormField>
           <FormField label={t('boardSettings.icon')}>
             <BoardIconField
-              boardName={board.name}
+              boardName={projectBoardName(board, t)}
               disabled={updateBoard.isPending}
               iconEmoji={board.iconEmoji}
               onChange={(iconEmoji) => update({ iconEmoji })}
@@ -165,7 +166,7 @@ const BoardGeneralSettings = ({
           remove()
         }}
         open={deleteOpen}
-        title={t('boardSettings.deleteConfirmTitle', { name: board.name })}
+        title={t('boardSettings.deleteConfirmTitle', { name: projectBoardName(board, t) })}
       />
     </>
   )
@@ -255,7 +256,7 @@ export const BoardSettingsPage = () => {
             value={tab}
           />
         ) : undefined}
-        title={board?.name ?? t('boardSettings.title')}
+        title={board ? projectBoardName(board, t) : t('boardSettings.title')}
       />
       <PageBody>
         <QueryState
@@ -305,7 +306,7 @@ export const BoardSettingsPage = () => {
             {canAdminister && tab === 'watchers' ? (
               <BoardWatchersEditor
                 boardId={board.id}
-                boardName={board.name}
+                boardName={projectBoardName(board, t)}
                 projectId={projectId}
               />
             ) : null}
@@ -328,7 +329,7 @@ export const BoardSettingsPage = () => {
                 <dl className="grid gap-3 text-sm sm:grid-cols-3">
                   <div>
                     <dt className="text-[color:var(--tx3)]">{t('common.name')}</dt>
-                    <dd>{board.name}</dd>
+                    <dd>{projectBoardName(board, t)}</dd>
                   </div>
                   <div>
                     <dt className="text-[color:var(--tx3)]">{t('common.style')}</dt>
@@ -346,7 +347,7 @@ export const BoardSettingsPage = () => {
                 <ul className="grid gap-1 text-sm text-[color:var(--tx2)]">
                   {[...board.columns]
                     .sort((left, right) => left.position - right.position)
-                    .map((column) => <li key={column.id}>{column.name}</li>)}
+                    .map((column) => <li key={column.id}>{projectBoardColumnName(column, t)}</li>)}
                 </ul>
               </Section>
             ) : null}

@@ -34,17 +34,19 @@ export { DEFAULT_BOARD_NAME }
 export const DEFAULT_BOARD_COLUMNS: {
   name: string
   category: ColumnCategory
+  systemNameKey: 'todo' | 'in_progress' | 'review' | 'done'
 }[] = [
-  { name: 'To do', category: 'todo' },
-  { name: 'In progress', category: 'in_progress' },
-  { name: 'Review', category: 'review' },
-  { name: 'Done', category: 'done' },
+  { name: 'To do', category: 'todo', systemNameKey: 'todo' },
+  { name: 'In progress', category: 'in_progress', systemNameKey: 'in_progress' },
+  { name: 'Review', category: 'review', systemNameKey: 'review' },
+  { name: 'Done', category: 'done', systemNameKey: 'done' },
 ]
 
 const defaultColumnRows = (organizationId: string) =>
   DEFAULT_BOARD_COLUMNS.map((column, index) => ({
     organizationId,
     name: column.name,
+    systemNameKey: column.systemNameKey,
     category: column.category,
     position: index,
   }))
@@ -58,6 +60,7 @@ const defaultColumnRows = (organizationId: string) =>
 export const defaultBoardCreateData = (organizationId: string) => ({
   organizationId,
   name: DEFAULT_BOARD_NAME,
+  systemNameKey: 'main' as const,
   isDefault: true,
   position: 0,
   columns: { create: defaultColumnRows(organizationId) },
@@ -99,6 +102,7 @@ export const mapBoardColumn = (column: {
   id: string
   boardId: string
   name: string
+  systemNameKey: 'todo' | 'in_progress' | 'review' | 'done' | null
   category: ColumnCategory
   position: number
   stateBindings: unknown
@@ -106,6 +110,7 @@ export const mapBoardColumn = (column: {
   id: parseBoardColumnId(column.id),
   boardId: parseBoardId(column.boardId),
   name: column.name,
+  systemNameKey: column.systemNameKey,
   category: column.category,
   position: column.position,
   stateBindings: parseStateBindings(column.stateBindings),
@@ -115,6 +120,7 @@ export const mapBoard = (board: BoardWithColumns): BoardRecord => ({
   id: parseBoardId(board.id),
   projectId: parseProjectId(board.projectId),
   name: board.name,
+  systemNameKey: board.systemNameKey,
   iconEmoji: board.iconEmoji,
   style: board.style,
   isDefault: board.isDefault,
@@ -190,7 +196,7 @@ export const createBoard = async (
     createdByUserId?: string
   },
 ): Promise<BoardRecord | BoardMutationError> => {
-  let columns = defaultColumnRows(project.organizationId)
+  let columns: Prisma.BoardColumnUncheckedCreateWithoutBoardInput[] = defaultColumnRows(project.organizationId)
   if (input.copyColumnsFromBoardId) {
     const source = await prisma.board.findFirst({
       where: { id: input.copyColumnsFromBoardId, projectId: project.id },
@@ -203,6 +209,7 @@ export const createBoard = async (
       organizationId: project.organizationId,
       name: column.name,
       category: column.category,
+      systemNameKey: column.systemNameKey,
       position: index,
       stateBindings: column.stateBindings as Prisma.InputJsonValue,
     }))
@@ -219,6 +226,7 @@ export const createBoard = async (
       projectId: project.id,
       organizationId: project.organizationId,
       name: input.name,
+      systemNameKey: null,
       iconEmoji: input.iconEmoji ?? null,
       style: input.style ?? 'kanban',
       position,
@@ -289,6 +297,7 @@ export const updateBoard = async (
       where: { id: boardId },
       data: {
         ...(input.name !== undefined ? { name: input.name } : {}),
+        ...(input.name !== undefined ? { systemNameKey: null } : {}),
         ...(input.iconEmoji !== undefined ? { iconEmoji: input.iconEmoji } : {}),
         ...(input.style !== undefined ? { style: input.style } : {}),
         ...(input.filter !== undefined
@@ -380,6 +389,7 @@ export const createBoardColumn = async (
       boardId: board.id,
       organizationId: board.organizationId,
       name: input.name,
+      systemNameKey: null,
       category: input.category,
       position,
       stateBindings: (input.stateBindings ?? []) as unknown as Prisma.InputJsonValue,
@@ -409,6 +419,7 @@ export const updateBoardColumn = async (
       where: { id: columnId },
       data: {
         ...(input.name !== undefined ? { name: input.name } : {}),
+        ...(input.name !== undefined ? { systemNameKey: null } : {}),
         ...(input.category !== undefined ? { category: input.category } : {}),
         ...(input.position !== undefined ? { position: input.position } : {}),
         ...(input.stateBindings !== undefined
