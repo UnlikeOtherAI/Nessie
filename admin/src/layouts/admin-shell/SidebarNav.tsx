@@ -145,6 +145,7 @@ export const SidebarNav = (props: SidebarNavProps) => {
       <SidebarTreePanel className="min-h-0 flex-1 overflow-hidden">
         <div
           className="admin-sidebar-scroll min-h-0 h-full overflow-y-auto"
+          data-phone-root-scroll
           onScroll={channelListScroll.onScroll}
           ref={channelListScroll.ref}
         >
