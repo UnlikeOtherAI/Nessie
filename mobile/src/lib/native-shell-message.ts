@@ -50,6 +50,10 @@ export type NativeShellMessage = {
   language?: string
   id?: number
   left?: number
+  /** `theme`: the navigation list the creation control floats over. */
+  listSurface?: string
+  listText?: string
+  listTextMuted?: string
   right?: number
   name?: string
   path?: string
@@ -62,6 +66,8 @@ export type NativeShellMessage = {
   surface?: string
   text?: string
   textMuted?: string
+  /** `nessie:creation-options`: the person has a project to put a ticket in. */
+  ticket?: boolean
   title?: string
   onAccent?: string
   type?: string

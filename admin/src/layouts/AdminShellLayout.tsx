@@ -28,7 +28,7 @@ import { MobileTabBar } from './admin-shell/MobileTabBar';
 import { MobileWebHomeHeader } from './admin-shell/MobileWebHomeHeader';
 import { PhoneNavigationViewport } from './admin-shell/PhoneNavigationViewport';
 import { PhoneContextualRoot } from './admin-shell/PhoneContextualRoot';
-import { useKeyboardInset } from '../navigation/keyboard';
+import { useAppViewport } from '../navigation/app-viewport';
 import { SeededRoute, useShellRoutes } from '../navigation/SeededRoute';
 import { SHELL_MAIN_ID, SkipToContentLink } from '../navigation/SkipToContentLink';
 import {
@@ -125,9 +125,7 @@ const AuthenticatedAdminShellLayout = () => {
   }, [focusModeEnabled]);
   const shell = useAdminShell();
   useRecordRecentChannelVisits();
-  // One listener for the whole shell — every composer reads --keyboard-inset
-  // rather than each mounting its own visualViewport watcher.
-  useKeyboardInset();
+  useAppViewport();
   const attention = useAttentionSummary();
   const threadActivity = useThreadActivity();
   const unreadDirectMessages = useUnreadDirectMessages();
@@ -432,6 +430,7 @@ const AuthenticatedAdminShellLayout = () => {
                         onCreateChannel={() => shell.openCreateChannel()}
                         onCreateMessage={shell.navigateToNewConversation}
                         onCreateProject={shell.openCreateProject}
+                        onCreateTicket={shell.canCreateTicket ? shell.openCreateTicket : undefined}
                         onLogout={shell.logoutAndRedirect}
                         pathname={shell.pathname}
                       />
@@ -464,6 +463,7 @@ const AuthenticatedAdminShellLayout = () => {
                     onCreateChannel={shell.openCreateChannel}
                     onCreateMessage={shell.navigateToNewConversation}
                     onCreateProject={shell.openCreateProject}
+                    onCreateTicket={shell.canCreateTicket ? shell.openCreateTicket : undefined}
                   />
                 ) : null}
                 {nativeIPadApp && <NativeSearchOverlay />}
@@ -471,8 +471,10 @@ const AuthenticatedAdminShellLayout = () => {
                 <SidebarDialogs
                   createChannelTarget={shell.createChannelTarget}
                   createProjectOpen={shell.createProjectOpen}
+                  createTicketOpen={shell.createTicketOpen}
                   onCloseCreateChannel={shell.closeCreateChannel}
                   onCloseCreateProject={shell.closeCreateProject}
+                  onCloseCreateTicket={shell.closeCreateTicket}
                   onCreatedChannel={shell.revealCreatedChannel}
                 />
 

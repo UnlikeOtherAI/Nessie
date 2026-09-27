@@ -18,6 +18,8 @@ type SidebarRailProps = {
   onCreateChannel: () => void;
   onCreateMessage: () => void;
   onCreateProject: () => void;
+  /** Absent when the person has no project to put a ticket in. */
+  onCreateTicket?: () => void;
   onLogout: () => void;
   pathname: string;
 };
@@ -27,6 +29,7 @@ export const SidebarRail = ({
   onCreateChannel,
   onCreateMessage,
   onCreateProject,
+  onCreateTicket,
   onLogout,
   pathname,
 }: SidebarRailProps) => {
@@ -141,6 +144,7 @@ export const SidebarRail = ({
           onCreateChannel={onCreateChannel}
           onCreateMessage={onCreateMessage}
           onCreateProject={onCreateProject}
+          onCreateTicket={onCreateTicket}
         />
 
         <UserMenuTrigger onLogout={onLogout} />

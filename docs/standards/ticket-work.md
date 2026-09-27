@@ -581,9 +581,11 @@ routes, and none of it names a machine.
     (`ticketWorkThreadMessageOutcome`, the dispatcher's own rule).
 - **The ticket dialog's chip** (`TicketWorkChip`, first in the meta column):
   *"CTO · working · started 14:05"*, who started it, *"Last woken 14:32: a
-  comment · wake 3 of 30"*, the reason it stopped or waits (*"Stopped: 30
+  comment · 3 of 30 wakes"*, the reason it stopped or waits (*"Stopped: 30
   wakes used. Move the ticket out of and back into a start-work column to
-  continue."*, *"Parked while the ticket is in review…"*, or — when the
+  continue."*, *"Parked while the ticket is in review…"*, work that ended
+  with its reason and the time it ended — *"The ticket left the flow ·
+  14:05."*, never "since", which is only for a machine still away — or — when the
   ticket's newest skip refused a move back — *"Moved back by an agent, so
   work did not resume…"* in its place, because the ticket then already sits
   in the start-work column), **(T3)** the pending reminder (*"Checking back
@@ -593,7 +595,11 @@ routes, and none of it names a machine.
   and a closed **Work history** fold listing the `work_*` rows (*"14:05 · CTO
   started work · by Ondrej"*, `ticketWorkHistoryLine`). The board card
   (`KanbanCard`) shows the agent's avatar with a state dot
-  (`TicketWorkCardDot`). Both re-read while work is live, and twice after the
+  (`TicketWorkCardDot`), named in the chip's words (*"CTO · stopped — its
+  wakes are used up"*). Work a limit ended is `failed` on the wire but reads
+  **stopped**, never "failed", in every locale: it is a deliberate stop with a
+  remedy, and each limit reason says what was used up, as the chip's own
+  *"Stopped: …"* line does. Both re-read while work is live, and twice after the
   viewer's own move or status change (`followTicketWorkAfterMove`), because
   work moves in the worker after the move has answered; a board with no live
   work polls nothing, however many columns could start it.
