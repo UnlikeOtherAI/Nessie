@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { useTranslation } from 'react-i18next'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useContinueRun } from '../../../facades/runs/hooks'
 import { useToasts } from '../../../providers/ToastProvider'
 
@@ -49,7 +50,7 @@ export const RunStopContinue = ({
   const onContinue = () => {
     continueRun.mutate(runStop.runId, {
       onError: (error) => {
-        pushToast({ body: error.message, title: t('run.continueError') })
+        pushToast({ body: formErrorMessage(error, t('run.continueError')), title: t('run.continueError') })
       },
       onSuccess: () => {
         pushToast({ body: t('run.continuedBody'), title: t('run.continuedTitle') })

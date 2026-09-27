@@ -7,6 +7,7 @@ import {
 import type { AgentRecord } from '../../../lib/api-client'
 import { uploadAttachment } from '../../../lib/uploads'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 
 type AgentAvatarContext = {
   name: string
@@ -18,9 +19,6 @@ export type GeneratedAgentAvatar = {
   avatarAttachmentId: string
   avatarBackgroundColor: NonNullable<AgentRecord['avatarBackgroundColor']>
 }
-
-const messageFor = (error: unknown, fallback: string): string =>
-  error instanceof Error ? error.message : fallback
 
 // Both the full Agent Designer panel and the compact settings control use this
 // one mutation flow. That keeps uploads, generation previews, and the PATCH
@@ -49,7 +47,7 @@ export const useAgentAvatarChanges = (
         avatarAttachmentId: attachment.id,
       })
     } catch (uploadError) {
-      setError(messageFor(uploadError, t('avatar.saveFailed')))
+      setError(formErrorMessage(uploadError, t('avatar.saveFailed')))
       throw uploadError
     } finally {
       setUploading(false)
@@ -67,7 +65,7 @@ export const useAgentAvatarChanges = (
         instructions: instructions?.trim() || undefined,
       })
     } catch (generationError) {
-      setError(messageFor(generationError, t('avatar.generateFailed')))
+      setError(formErrorMessage(generationError, t('avatar.generateFailed')))
       return null
     }
   }
@@ -78,7 +76,7 @@ export const useAgentAvatarChanges = (
       await updateAvatar.mutateAsync({ agentId, ...generatedAvatar })
       return true
     } catch (replacementError) {
-      setError(messageFor(replacementError, t('avatar.replaceFailed')))
+      setError(formErrorMessage(replacementError, t('avatar.replaceFailed')))
       return false
     }
   }
@@ -88,7 +86,7 @@ export const useAgentAvatarChanges = (
     try {
       await updateAvatar.mutateAsync({ agentId, avatarAttachmentId: null })
     } catch (removeError) {
-      setError(messageFor(removeError, t('avatar.removeFailed')))
+      setError(formErrorMessage(removeError, t('avatar.removeFailed')))
     }
   }
 

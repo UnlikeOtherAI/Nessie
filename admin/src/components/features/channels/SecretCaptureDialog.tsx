@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useRef, useState, type FormEvent } from 'react'
 import { maskSecretValue } from '@nessie/schemas'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 
 import {
   useCreateSecret,
@@ -57,7 +58,7 @@ export const SecretCaptureDialog = ({
       })
       await onSaved(secret)
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : t('child.saveSecretError'))
+      setError(formErrorMessage(caught, t('child.saveSecretError')))
     }
   }
 

@@ -9,6 +9,7 @@ import {
 } from '../../../facades/workflows/hooks'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { useToasts } from '../../../providers/ToastProvider'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { Pill } from '../../primitives/Pill'
 import { useIsOwner } from '../../../facades/auth/hooks'
 import {
@@ -50,7 +51,7 @@ const InstallationAutomationRow = ({
       { installationId },
       {
         onError: (error) =>
-          pushToast({ body: error.message, title: t('child.automation.startFailed') }),
+          pushToast({ body: formErrorMessage(error, t('child.automation.startFailed')), title: t('child.automation.startFailed') }),
         onSuccess: () =>
           pushToast({ body: t('child.automation.startedBody', { name }), title: t('child.automation.startedTitle') }),
       },
@@ -63,7 +64,7 @@ const InstallationAutomationRow = ({
       { installationId, status: nextStatus },
       {
         onError: (error) =>
-          pushToast({ body: error.message, title: t('child.automation.updateFailed') }),
+          pushToast({ body: formErrorMessage(error, t('child.automation.updateFailed')), title: t('child.automation.updateFailed') }),
         onSuccess: () =>
           pushToast({
             body: t(nextStatus === 'paused' ? 'child.automation.pausedBody' : 'child.automation.resumedBody', { name }),

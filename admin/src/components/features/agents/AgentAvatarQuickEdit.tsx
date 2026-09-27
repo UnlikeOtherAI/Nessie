@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import type { DragEvent } from 'react'
 import type { AgentRecord } from '../../../lib/api-client'
 import {
@@ -133,7 +134,7 @@ export const AgentAvatarQuickEdit = ({
         })
       } catch (styleError) {
         setFileError(
-          styleError instanceof Error ? styleError.message : t('avatar.saveStyleFailed'),
+          formErrorMessage(styleError, t('avatar.saveStyleFailed')),
         )
         return
       }

@@ -498,7 +498,8 @@
         "microsoftNotConnected": "Connect Microsoft before starting a Microsoft Teams call.",
         "alreadyRunning": "A call is already happening in this channel.",
         "startFailed": "Unable to start a call right now. Try again."
-      }
+      },
+      "actionError": "Could not update the call."
     },
     "agentCard": {
       "choose": "Choose…",
@@ -518,7 +519,9 @@
       "waitingFor": "Waiting for {{names}}",
       "waitingForAnswer": "Waiting for an answer",
       "secretStoredHelp": "Stored securely in {{destination}}. Never shown in this chat.",
-      "actionBy": "{{action}} by {{name}}"
+      "actionBy": "{{action}} by {{name}}",
+      "actionError": "Could not complete this action. Check the details and try again.",
+      "browserAccessError": "Could not open the private browser session. Try again."
     },
     "documentTarget": {
       "aria": "Change where this document is saved",
@@ -677,7 +680,9 @@
       "saved": "Saved",
       "stopped": "Stopped",
       "notSaved": "Not saved",
-      "charsCount": "{{count}} characters"
+      "charsCount": "{{count}} characters",
+      "stopError": "Could not stop this document run.",
+      "retargetError": "Could not change where this document is saved."
     },
     "gmailDraft": {
       "draftTitle": "Email draft",

@@ -498,7 +498,8 @@
         "microsoftNotConnected": "Connectez Microsoft avant de lancer un appel Microsoft Teams.",
         "alreadyRunning": "Un appel est déjà en cours dans ce canal.",
         "startFailed": "Impossible de lancer l’appel pour le moment. Réessayez."
-      }
+      },
+      "actionError": "Impossible de modifier l’appel."
     },
     "agentCard": {
       "choose": "Choisir…",
@@ -518,7 +519,9 @@
       "waitingFor": "En attente de {{names}}",
       "waitingForAnswer": "En attente d’une réponse",
       "secretStoredHelp": "Enregistré en toute sécurité dans {{destination}}. Jamais affiché dans cette conversation.",
-      "actionBy": "{{action}} par {{name}}"
+      "actionBy": "{{action}} par {{name}}",
+      "actionError": "Impossible de terminer cette action. Vérifiez les informations et réessayez.",
+      "browserAccessError": "Impossible d’ouvrir la session de navigateur privée. Réessayez."
     },
     "documentTarget": {
       "aria": "Changer l’emplacement d’enregistrement du document",
@@ -677,7 +680,9 @@
       "saved": "Enregistré",
       "stopped": "Arrêté",
       "notSaved": "Non enregistré",
-      "charsCount": "{{count}} caractères"
+      "charsCount": "{{count}} caractères",
+      "stopError": "Impossible d’arrêter la rédaction du document.",
+      "retargetError": "Impossible de modifier l’emplacement d’enregistrement du document."
     },
     "gmailDraft": {
       "draftTitle": "Brouillon d’e-mail",

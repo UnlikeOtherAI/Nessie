@@ -19,6 +19,7 @@ import { SidePanelShell } from '../../channels/side-panel/SidePanelShell'
 import { THREAD_PANEL_WIDTH_STORAGE_KEY } from '../../channels/thread-panel/thread-panel-layout'
 import { AgentConversationList, conversationPath } from './AgentConversationList'
 import { focusComposerState } from './conversation-intent'
+import { formErrorMessage } from '../../../../facades/forms/form-errors'
 
 /**
  * One width for the column whichever agent it is showing, so switching
@@ -147,11 +148,7 @@ export const AgentConversationsPanel = ({
       { agentId: agent.id, channelId: activeChannelId },
       {
         onError: (error: unknown) => {
-          setStartError(
-            error instanceof Error && error.message
-              ? error.message
-              : t('panel.startFailed'),
-          )
+          setStartError(formErrorMessage(error, t('panel.startFailed')))
         },
         onSuccess: (result) => {
           // Nothing was opened: this person's last conversation here has still
