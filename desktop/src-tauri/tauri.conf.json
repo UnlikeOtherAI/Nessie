@@ -64,7 +64,6 @@
     "windows": {
       "wix": {
         "language": {
-          "en-GB": { "localePath": "./windows/wix/locales/en-GB.wxl" },
           "en-US": { "localePath": "./windows/wix/locales/en-US.wxl" },
           "cs-CZ": { "localePath": "./windows/wix/locales/cs-CZ.wxl" },
           "de-DE": { "localePath": "./windows/wix/locales/de-DE.wxl" },
