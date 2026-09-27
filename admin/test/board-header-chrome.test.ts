@@ -121,5 +121,5 @@ test('the archived drawer under the board is gone', () => {
   assert.doesNotMatch(kanban, /setShowArchived/, 'the toggle is the header’s, not the board’s')
   // The cards themselves are unchanged — they moved, they were not rewritten.
   assert.match(kanban, /<ArchivedTaskCard/)
-  assert.match(kanban, /No cancelled or failed work\./)
+  assert.match(kanban, /t\('board\.noCancelledOrFailedWork'\)/)
 })
