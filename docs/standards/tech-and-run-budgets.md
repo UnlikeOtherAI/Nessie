@@ -65,7 +65,11 @@ summary and points here; **this file is the rule**.
     the per-(agent, thread) slot when busy. `delegate` sub-agents take a fixed
     small budget capped by `NESSIE_MAX_DELEGATES_PER_RUN` (16) and — like
     compaction — use `NESSIE_UTILITY_MODEL` when it resolves through the run's
-    own org provider.
+    own org provider. A `history_lookup` sub-agent counts against the same
+    allowance and runs on the same model, under its own envelope
+    (`HISTORY_LOOKUP_BUDGET`: 8 iterations, 12 tool calls, 60,000 tokens,
+    120 s), wider than a delegate's because each page it has read rides in
+    its next call.
   - Tool results (builtin, MCP, `delegate`) are truncated **middle-out** at the
     single loop chokepoint (head ~70% / tail ~30%, idempotent). Per-tool caps:
     4,000 chars for `web_search`/`web_fetch`/`document_read`, 12,000 for raw

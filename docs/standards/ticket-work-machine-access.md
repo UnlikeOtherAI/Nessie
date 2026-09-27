@@ -763,7 +763,7 @@ administer it; everyone else reads states and counts.
   — and `authorizeToolExecution` refuses (`ticketWorkStandingRefusal`,
   reason `ticket_work_standing`) — `http_fetch`, `web_fetch`, `web_search`,
   the browser tools, `dashboard_source_probe`, `delegate`, `spawn_subtask`,
-  `agent_peer_delegate`, and every MCP connector tool: its MCP toolset is
+  `agent_peer_delegate`, `history_lookup`, and every MCP connector tool: its MCP toolset is
   empty (`withoutMcpTools`), and any name that is neither a builtin nor one
   of its coding tools is refused at the gate.
 - **A record that has held a session is stamped with host output at setup**,
