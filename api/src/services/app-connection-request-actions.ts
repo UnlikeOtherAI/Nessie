@@ -2,6 +2,7 @@ import type { PrismaClient } from '@prisma/client'
 import {
   APP_CONNECT_ERROR_CODES,
   AppConnectError,
+  catalogOpenForOrganizationWhere,
   connectApp,
   storeCatalogWhere,
   type AppConnectContext,
@@ -98,9 +99,10 @@ export const beginAppConnectionRequest = async (
       where: {
         AND: [
           storeCatalogWhere(actorContext),
+          // Not locked for this organisation: no flag, and no lock of its own.
+          catalogOpenForOrganizationWhere(actorContext.tenant.organizationId),
           {
             id: catalogEntryId,
-            locked: false,
             status: { not: 'deprecated' },
           },
         ],

@@ -1,13 +1,12 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { AppDetailRecord } from '@nessie/schemas'
-import { useSetAppLocked } from '../../../facades/apps/lock-hooks'
 import { useIsOwner } from '../../../facades/auth/hooks'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { mcpInstanceToolsPath } from '../../../facades/tools/mcp-instance-tool-filter'
 import { useMcpToolRegistry, useSetToolRegistryStatus } from '../../../facades/tool-grants/hooks'
-import { ConfirmDialog } from '../../shared/ConfirmDialog'
 import { Section } from '../../shared/PageBody'
+import { AppLockControl } from './AppLockControl'
 
 const linkClass = 'text-[color:var(--lnk)] hover:underline'
 
@@ -92,69 +91,6 @@ const ReviewCapabilities = ({ app }: { app: AppDetailRecord }) => {
   )
 }
 
-/**
- * Locking stops members connecting the app themselves; accounts that already
- * exist keep working. The server decides who may (`AppDetailRecord.canLock`):
- * an organisation's own app is its administrators', an app every organisation
- * on this Nessie shares is the instance administrator's, and one a product
- * manages is nobody's here.
- */
-const LockControl = ({ app }: { app: AppDetailRecord }) => {
-  const setLocked = useSetAppLocked()
-  const [confirming, setConfirming] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-
-  const apply = (locked: boolean) => {
-    setError(null)
-    setLocked.mutate(
-      { appId: app.id, locked },
-      {
-        onError: (cause) => setError(formErrorMessage(cause, 'The lock could not be changed.')),
-        onSettled: () => setConfirming(false),
-      },
-    )
-  }
-
-  return (
-    <div className="grid gap-3" data-testid="app-lock">
-      <p className="text-sm text-[color:var(--tx2)]">
-        {app.locked
-          ? 'Locked: members cannot connect it themselves. Accounts that already exist keep working.'
-          : 'Open: anyone can connect it for themselves.'}
-      </p>
-      {app.canLock ? (
-        <div>
-          <button
-            className="admin-button admin-button-secondary"
-            data-testid="app-lock-toggle"
-            disabled={setLocked.isPending}
-            onClick={() => (app.locked ? apply(false) : setConfirming(true))}
-            type="button"
-          >
-            {app.locked ? 'Unlock' : 'Lock'}
-          </button>
-        </div>
-      ) : (
-        <p className="text-xs text-[color:var(--tx3)]" data-testid="app-lock-reason">
-          {app.managedByIntegration
-            ? 'Its product manages it, so it cannot be locked here.'
-            : 'Every organisation on this Nessie shares this app, so only the instance administrator can lock it.'}
-        </p>
-      )}
-      {error ? <p className="text-sm text-[color:var(--danger-text)]" role="alert">{error}</p> : null}
-      <ConfirmDialog
-        body="Members will no longer be able to connect it for themselves. Accounts that already exist keep working until someone removes them."
-        confirmLabel="Lock"
-        onCancel={() => setConfirming(false)}
-        onConfirm={() => apply(true)}
-        open={confirming}
-        pending={setLocked.isPending}
-        title={`Lock ${app.displayName}?`}
-      />
-    </div>
-  )
-}
-
 /** Manage: what an organisation's administrators decide about this app. */
 export const AppManageTab = ({ app }: { app: AppDetailRecord }) => (
   <div className="grid gap-6" data-testid="app-manage">
@@ -162,7 +98,7 @@ export const AppManageTab = ({ app }: { app: AppDetailRecord }) => (
       <ReviewCapabilities app={app} />
     </Section>
     <Section title="Lock">
-      <LockControl app={app} />
+      <AppLockControl app={app} />
     </Section>
   </div>
 )

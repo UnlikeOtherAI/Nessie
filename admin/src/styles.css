@@ -3002,11 +3002,10 @@ html[data-desktop-platform='linux'] #root {
   font-size: 16px;
 }
 
-/* Keep one small nesting step on tablet and desktop. On a phone, align the
-   channel content with the shared-channel list to preserve the narrow lane. */
+/* Keep project channels nested on phones without stacking the full child indent. */
 @media (max-width: 639px) {
   .touch-sidebar .sidebar-project-children > .admin-sb-item.sidebar-child {
-    transform: translateX(-7px);
+    transform: translateX(-1px);
   }
 }
 
