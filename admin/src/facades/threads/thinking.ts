@@ -3,6 +3,7 @@
 // and the channel feed. Deliberately React-free so it is unit-testable.
 
 import type { ToolCallAttachment } from '@nessie/schemas'
+import { readableThinking, readableToolProgress } from './thinking-presentation'
 
 export type ThinkingEntryKind = 'reasoning' | 'tool'
 
@@ -163,7 +164,7 @@ export const toThinkingBlocks = (entries: ThinkingEntry[]): ThinkingBlock[] => {
   let bufferKey: string | null = null
 
   const flushReasoning = () => {
-    const text = buffer.trim()
+    const text = readableThinking(buffer)
     if (text && bufferKey) {
       blocks.push({ key: bufferKey, kind: 'reasoning', text })
     }
@@ -180,7 +181,7 @@ export const toThinkingBlocks = (entries: ThinkingEntry[]): ThinkingBlock[] => {
     }
 
     flushReasoning()
-    const text = entry.content.trim()
+    const text = readableToolProgress(entry.content.trim())
     if (text) {
       blocks.push({
         ...(entry.attachments?.length ? { attachments: entry.attachments } : {}),

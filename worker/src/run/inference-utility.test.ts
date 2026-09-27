@@ -25,7 +25,7 @@ test('a cloud utility call requests non-streaming inference and returns its JSON
   }) as typeof fetch
   try {
     const result = await runInferenceGraph({ $queryRaw: async () => [] } as unknown as PrismaClient, {
-      actorContext, organizationId, stream: false,
+      actorContext, organizationId, stream: false, responseFormat: { type: 'json_object' },
       agent: { id: '44444444-4444-4444-8444-444444444444', model: 'model', provider: 'openai', routingProfileId: null },
       baseMessages: [{ role: 'user', content: 'Return the completion decision as JSON.' }],
       modelConfig: { apiKey: 'test', backends: [], baseUrl: 'https://provider.example/v1', maxTokens: 2048,
@@ -33,6 +33,7 @@ test('a cloud utility call requests non-streaming inference and returns its JSON
     })
     assert.equal(result.status, 'completed')
     assert.deepEqual(JSON.parse(result.finalAnswer!), { needsFollowUp: false, reason: 'Done' })
+    assert.deepEqual(request?.response_format, { type: 'json_object' })
     assert.notEqual(request?.stream, true)
     assert.equal(request?.reasoning_effort, undefined)
   } finally {

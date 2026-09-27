@@ -297,6 +297,17 @@ export const buildModelPrompt = (
     ))
   }
 
+  messages.push(coverProviderInputComponent({
+    role: 'system',
+    content: 'Reply delivery for this run: Nessie automatically posts your final answer '
+      + (context.replyRootMessageId
+        ? 'inside the current message reply thread. '
+        : 'as a new top-level message in the current conversation\'s main chat. ')
+      + 'No message-sending tool is needed for this reply. Missing that tool does not prevent you '
+      + 'from answering here. This delivery does not change future schedules or saved instructions; '
+      + 'claim those changes only after an authorized tool successfully makes them.',
+  }, 'prompt_system'))
+
   if (conversation.length > 0) {
     messages.push(
       ...conversation.map((message) =>

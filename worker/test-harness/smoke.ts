@@ -102,7 +102,7 @@ const main = async (): Promise<void> => {
     )
     const toolChunks = thinking.filter((chunk) => chunk.kind === 'tool')
     assert.equal(toolChunks.length, 1, 'one tool line per tool call')
-    assert.match(toolChunks[0]?.content ?? '', /^channel_list/)
+    assert.equal(toolChunks[0]?.content, 'Using List Channels.')
     // Ordering is the log: the reasoning that led to the call precedes it.
     assert.equal(thinking[0]?.kind, 'reasoning')
     assert.ok(

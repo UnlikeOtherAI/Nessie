@@ -1,11 +1,17 @@
 import type { PrismaClient, RunThinkingChunkKind } from '@prisma/client'
 import { parseRunId } from '@nessie/schemas'
-import type { PgRealtimeTransport } from '@nessie/runtime'
+import { BUILTIN_TOOL_DEFINITIONS, type PgRealtimeTransport } from '@nessie/runtime'
 
 // Flush thresholds for coalescing visible reasoning. Provider reasoning arrives
 // token-by-token; writing a row + an SSE event per token would be pure spam, so
 // deltas are buffered until either enough text has accumulated or the buffer has
 // been waiting long enough for the bubble to look live.
+/** Tool arguments remain in ToolCall; the conversation gets an action label. */
+export const describeToolProgress = (toolName: string): string => {
+  const label = BUILTIN_TOOL_DEFINITIONS.find((tool) => tool.id === toolName)?.label
+  return label ? `Using ${label}.` : 'Working with a connected app.'
+}
+
 export const REASONING_FLUSH_BYTES = 2048
 export const REASONING_FLUSH_MS = 250
 
@@ -17,7 +23,7 @@ export type ThinkingRecorder = {
    * is the provider's id for the call, under which `linkToolCall` finds the
    * line again once the call has ended.
    */
-  appendToolLine: (toolName: string, inputSummary: string, callId?: string) => Promise<void>
+  appendToolLine: (toolName: string, callId?: string) => Promise<void>
   /**
    * Name the `ToolCall` the call recorded as `callId` became on its tool line
    * (`run_thinking_chunks.tool_call_id`), which is how the thought log finds
@@ -151,9 +157,9 @@ export const createThinkingRecorder = (input: RecorderInput): ThinkingRecorder =
       }
       scheduleFlush()
     },
-    appendToolLine: async (toolName, inputSummary, callId) => {
+    appendToolLine: async (toolName, callId) => {
       if (closed) return
-      const line = inputSummary ? `${toolName}: ${inputSummary}` : toolName
+      const line = describeToolProgress(toolName)
       await enqueue(async () => {
         // Reasoning that led to this call belongs before it in the log.
         await flushReasoning()
@@ -185,7 +191,7 @@ export const createThinkingRecorder = (input: RecorderInput): ThinkingRecorder =
     },
     replaceToolLine: async (toolName, text) => {
       if (closed) return
-      const content = text ? `${toolName}: ${text}` : toolName
+      const content = text || describeToolProgress(toolName)
       await enqueue(async () => {
         const chunkId = latestToolLines.get(toolName)
         if (chunkId === undefined) return

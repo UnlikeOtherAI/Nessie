@@ -6,12 +6,15 @@ import { BrowserRouter } from 'react-router-dom'
 
 import { AgentIdentityBlock } from '../../src/components/features/agents/AgentIdentityBlock'
 import { ChannelLiveStreamTail } from '../../src/components/features/channels/ChannelLiveStreamTail'
+import { AgentLivenessHint } from '../../src/components/features/channels/AgentLivenessHint'
+import { useAgentLivenessHint } from '../../src/components/features/channels/useAgentLivenessHint'
 import { ThinkingBubble } from '../../src/components/features/channels/ThinkingBubble'
 import type { AgentIdentity } from '../../src/components/shared/agent-identity'
 import { agentKeys } from '../../src/facades/agents/keys'
 import type { PendingStreamMessage } from '../../src/facades/threads/thinking'
-import type { AgentRecord } from '../../src/lib/api-client'
+import type { AgentRecord, ThreadMessageRecord } from '../../src/lib/api-client'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
+import { initializeLocalization } from '../../src/i18n/i18n'
 import '../../src/styles.css'
 
 /**
@@ -78,6 +81,31 @@ const agentRecord = (status: AgentStatus) => ({
 const client = createApiClient({ baseUrl: '', token: 'run-stop-fixture' })
 const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 
+const LivenessFixture = () => {
+  const [messages, setMessages] = useState<ThreadMessageRecord[]>([])
+  const [pending, setPending] = useState<PendingStreamMessage[]>([])
+  const { markSent, visible } = useAgentLivenessHint({
+    hasRespondingAgent: true, meUserId: 'me', messages, pendingMessages: pending, surfaceKey: 'liveness',
+  })
+  const react = (emoji: string) => setMessages([{
+    content: 'ahoj, mrkneš na to?', createdAt: '2026-09-27T10:00:00Z', id: 'message',
+    role: 'user', threadId: 'liveness', userId: 'me',
+    reactions: [{ agentId: cto.id, createdAt: '2026-09-27T10:00:00Z', emoji, id: 'reaction', messageId: 'message' }],
+  }])
+  return <section aria-label="Immediate feedback" className="grid gap-1">
+    <button onClick={markSent}>Send message</button>
+    <button onClick={() => react('👀')}>Agent starts working</button>
+    <button onClick={() => react('👍')}>Agent acknowledges</button>
+    <button onClick={() => setPending([initialEntries[0]!])}>Run starts</button>
+    {visible ? <AgentLivenessHint /> : null}
+    <ChannelLiveStreamTail
+      isDedicatedAgentConversation={false} onOpenThoughtProcess={() => undefined}
+      pendingMessages={pending} renderContent={(text) => text}
+      resolveAgentIdentity={() => ({ agent: cto, name: cto.name })} thinkingSurface="channel" token={null}
+    />
+  </section>
+}
+
 const Fixture = () => {
   const [entries, setEntries] = useState(initialEntries)
   const [agentStatus, setAgentStatus] = useState<AgentStatus>('thinking')
@@ -85,6 +113,10 @@ const Fixture = () => {
 
   useEffect(() => {
     ;(window as typeof window & { __runStopFixture: unknown }).__runStopFixture = {
+      streamText: (runId: string, delta: string) => {
+        setEntries((current) => current.map((entry) => entry.runId === runId
+          ? { ...entry, content: entry.content + delta } : entry))
+      },
       // `stream.done` for that run: the bubble is removed.
       streamDone: (runId: string) => {
         setEntries((current) => current.filter((entry) => entry.runId !== runId))
@@ -150,6 +182,8 @@ const Fixture = () => {
         />
       </section>
 
+      <LivenessFixture />
+
       <section aria-label="Agent page" className="flex items-start gap-3 px-5">
         <AgentIdentityBlock
           agent={agentRecord(agentStatus)}
@@ -166,6 +200,7 @@ const Fixture = () => {
   )
 }
 
+await initializeLocalization()
 const root = document.querySelector('#root')
 if (!(root instanceof HTMLElement)) throw new Error('Run stop fixture root is missing.')
 createRoot(root).render(

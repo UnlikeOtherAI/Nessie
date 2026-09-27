@@ -11,6 +11,7 @@ import type { ThinkingEntry } from '../../src/facades/threads/thinking'
 import type { AgentRecord } from '../../src/lib/api-client'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { AuthSessionProvider, useAuthSession } from '../../src/providers/AuthSessionProvider'
+import { initializeLocalization } from '../../src/i18n/i18n'
 import '../../src/styles.css'
 
 /**
@@ -38,7 +39,7 @@ const cto: AgentIdentity = { id: AGENT_ID, name: 'CTO', role: 'Chief technology 
 
 const liveThinking: ThinkingEntry[] = [
   { content: 'I will open the pricing page in Kelpie and look at how it renders.', id: '1', kind: 'reasoning' },
-  { content: 'executor_mcp_call: server=kelpie, tool=navigate, url=https://example.com', id: '2', kind: 'tool' },
+  { content: 'executor_mcp_call: {"server":"kelpie","tool":"navigate","url":"https://example.com"}', id: '2', kind: 'tool' },
   { content: 'The page loaded. A screenshot will show whether the hero fits.', id: '3', kind: 'reasoning' },
   { content: 'executor_mcp_call: server=kelpie, tool=screenshot', id: '4', kind: 'tool' },
 ]
@@ -107,6 +108,7 @@ const AgentSurface = () => (
   </main>
 )
 
+await initializeLocalization()
 const root = document.querySelector('#root')
 if (!(root instanceof HTMLElement)) throw new Error('Tool screenshots fixture root is missing.')
 createRoot(root).render(
