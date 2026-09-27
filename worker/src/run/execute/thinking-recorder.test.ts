@@ -120,11 +120,11 @@ test('a tool line flushes pending reasoning first, then records the tool chunk',
   const { published, recorder, written } = makeHarness()
 
   await recorder.appendReasoning('I should look at the channels.')
-  await recorder.appendToolLine('channel_list', 'limit=5')
+  await recorder.appendToolLine('channel_list')
 
   assert.deepEqual(written, [
     { content: 'I should look at the channels.', kind: 'reasoning' },
-    { content: 'channel_list: limit=5', kind: 'tool' },
+    { content: 'Using List Channels.', kind: 'tool' },
   ])
   assert.deepEqual(published.map((call) => call.event), [
     'stream.reasoning',
@@ -134,11 +134,11 @@ test('a tool line flushes pending reasoning first, then records the tool chunk',
   assert.deepEqual(published.map((call) => call.data.chunkId), ['1', '2'])
 })
 
-test('a tool line with no input summary records just the tool name', async () => {
+test('tool lines describe the action without including its arguments', async () => {
   const { recorder, written } = makeHarness()
 
-  await recorder.appendToolLine('channel_list', '')
-  assert.deepEqual(written, [{ content: 'channel_list', kind: 'tool' }])
+  await recorder.appendToolLine('channel_list')
+  assert.deepEqual(written, [{ content: 'Using List Channels.', kind: 'tool' }])
 })
 
 test('close is idempotent and stops later appends', async () => {
@@ -151,7 +151,7 @@ test('close is idempotent and stops later appends', async () => {
   assert.equal(written.length, 1)
 
   await recorder.appendReasoning('too late')
-  await recorder.appendToolLine('channel_list', 'limit=5')
+  await recorder.appendToolLine('channel_list')
   await recorder.close()
   assert.equal(written.length, 1, 'a closed recorder records nothing further')
 })
@@ -160,7 +160,7 @@ test('recorder failures are swallowed — thinking capture never fails a run', a
   const { published, recorder, written } = makeHarness({ failWrites: true })
 
   await recorder.appendReasoning('x'.repeat(REASONING_FLUSH_BYTES))
-  await recorder.appendToolLine('channel_list', 'limit=5')
+  await recorder.appendToolLine('channel_list')
   await recorder.close()
 
   assert.equal(written.length, 0)
@@ -170,14 +170,14 @@ test('recorder failures are swallowed — thinking capture never fails a run', a
 test('a watching call rewrites its own tool line in place, under the same chunk id', async () => {
   const { published, recorder, written } = makeHarness()
 
-  await recorder.appendToolLine('coding_session_wait', 'sessionId=a')
-  await recorder.appendToolLine('kb_search', 'q=pricing')
+  await recorder.appendToolLine('coding_session_wait')
+  await recorder.appendToolLine('kb_search')
   await recorder.replaceToolLine('coding_session_wait', 'Claude Code: working — 3 steps (Bash 2, Edit 1)')
   await recorder.replaceToolLine('coding_session_wait', 'Claude Code: working — 14 steps (Bash 7, Edit 3)')
 
   assert.deepEqual(written, [
-    { content: 'coding_session_wait: Claude Code: working — 14 steps (Bash 7, Edit 3)', kind: 'tool' },
-    { content: 'kb_search: q=pricing', kind: 'tool' },
+    { content: 'Claude Code: working — 14 steps (Bash 7, Edit 3)', kind: 'tool' },
+    { content: 'Using KB Search.', kind: 'tool' },
   ], 'one row for the wait, however often it looks; the other tool’s line is untouched')
   assert.deepEqual(published.map((call) => [call.event, call.data.chunkId]), [
     ['stream.thinking.tool', '1'],
@@ -185,7 +185,7 @@ test('a watching call rewrites its own tool line in place, under the same chunk 
     ['stream.thinking.tool', '1'],
     ['stream.thinking.tool', '1'],
   ])
-  assert.equal(published.at(-1)?.data.content, 'coding_session_wait: Claude Code: working — 14 steps (Bash 7, Edit 3)')
+  assert.equal(published.at(-1)?.data.content, 'Claude Code: working — 14 steps (Bash 7, Edit 3)')
 
   // A tool that never had a line gets none.
   await recorder.replaceToolLine('coding_session_list', 'anything')
@@ -196,12 +196,12 @@ test('a watching call rewrites its own tool line in place, under the same chunk 
 test('a rewritten tool line still names the ToolCall its call became', async () => {
   const { linked, recorder, written } = makeHarness()
 
-  await recorder.appendToolLine('coding_session_wait', 'sessionId=a', 'call_wait')
+  await recorder.appendToolLine('coding_session_wait', 'call_wait')
   await recorder.replaceToolLine('coding_session_wait', 'Claude Code: finished — 5 steps (Bash 5)')
   await recorder.linkToolCall('call_wait', 'tool-call-wait')
 
   assert.deepEqual(written, [
-    { content: 'coding_session_wait: Claude Code: finished — 5 steps (Bash 5)', kind: 'tool' },
+    { content: 'Claude Code: finished — 5 steps (Bash 5)', kind: 'tool' },
   ])
   assert.deepEqual(linked, [{ chunkId: 1n, runId: RUN_ID, toolCallId: 'tool-call-wait' }])
 })
@@ -210,8 +210,8 @@ test('a tool line names the ToolCall it became, by the provider call id, once th
   const { linked, recorder } = makeHarness()
 
   // Two calls of one batch in flight at once, ending in the other order.
-  await recorder.appendToolLine('kelpie_screenshot', '', 'call_a')
-  await recorder.appendToolLine('web_search', 'query=release notes', 'call_b')
+  await recorder.appendToolLine('kelpie_screenshot', 'call_a')
+  await recorder.appendToolLine('web_search', 'call_b')
   await recorder.linkToolCall('call_b', 'tool-call-b')
   await recorder.linkToolCall('call_a', 'tool-call-a')
   // A call whose line was never written links nothing, nor does a second end.
@@ -227,8 +227,8 @@ test('a tool line names the ToolCall it became, by the provider call id, once th
 test('a provider call id two calls in flight share links neither line', async () => {
   const { linked, recorder, written } = makeHarness()
 
-  await recorder.appendToolLine('kelpie_screenshot', '', 'call_0')
-  await recorder.appendToolLine('kelpie_navigate', 'url=https://example.com', 'call_0')
+  await recorder.appendToolLine('kelpie_screenshot', 'call_0')
+  await recorder.appendToolLine('kelpie_navigate', 'call_0')
   await recorder.linkToolCall('call_0', 'tool-call-1')
   await recorder.linkToolCall('call_0', 'tool-call-2')
 
@@ -236,7 +236,7 @@ test('a provider call id two calls in flight share links neither line', async ()
   assert.deepEqual(linked, [], 'neither line is guessed at')
 
   // Once both have ended, the id is free for the next iteration's call.
-  await recorder.appendToolLine('kelpie_screenshot', '', 'call_0')
+  await recorder.appendToolLine('kelpie_screenshot', 'call_0')
   await recorder.linkToolCall('call_0', 'tool-call-3')
   assert.deepEqual(linked, [{ chunkId: 3n, runId: RUN_ID, toolCallId: 'tool-call-3' }])
 })

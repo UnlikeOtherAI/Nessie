@@ -60,7 +60,7 @@ test('toThinkingBlocks joins consecutive reasoning flushes into one passage', ()
     blocks.map((block) => [block.kind, block.text]),
     [
       ['reasoning', 'Checking the schema for the reply anchor.'],
-      ['tool', 'kb_search: reply anchor'],
+      ['tool', 'Using kb search.'],
       ['reasoning', 'Found it.'],
     ],
   )
@@ -77,7 +77,7 @@ test('toThinkingLines splits reasoning on newlines and keeps tool lines whole', 
     [
       ['reasoning', 'first line'],
       ['reasoning', 'second line'],
-      ['tool', 'web_search: où est le rapport'],
+      ['tool', 'Using web search.'],
     ],
   )
 })
@@ -87,7 +87,7 @@ test('toThinkingLines keeps only the tail and gives every line a distinct key', 
 
   assert.deepEqual(
     lines.map((line) => line.text),
-    ['d', 'e', 'run_task: x'],
+    ['d', 'e', 'Using run task.'],
   )
   assert.equal(new Set(lines.map((line) => line.key)).size, 3)
 })
@@ -100,7 +100,7 @@ test('toThinkingLines survives entries without chunk ids', () => {
 
   assert.deepEqual(
     lines.map((line) => line.text),
-    ['no id here', 'tool_call: y'],
+    ['no id here', 'Using tool call.'],
   )
   assert.equal(new Set(lines.map((line) => line.key)).size, 2)
 })

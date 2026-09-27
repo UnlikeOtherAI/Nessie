@@ -160,7 +160,7 @@ test('review spend stops continuation at the original run budget', async () => {
 test('the completion decision must be an actual boolean and a reason', async () => {
   const sink: InvocationRecord[] = []
   const messages = [{ role: 'user' as const, content: 'Read the disk once.' }]
-  for (const output of ['Done', '{"needsFollowUp":"false","reason":"done"}', '{}']) {
+  for (const output of ['User Safety: safe', 'Done', '{"needsFollowUp":"false","reason":"done"}', '{}']) {
     await assert.rejects(reviewFollowUp(async () => response(output), messages, 'I will check.', sink),
       /could not verify/)
   }
@@ -223,4 +223,15 @@ test('a tool\u2019s pictures are not the request, and with no request left the f
   }, [pictures], 'Hotovo.', [], gate.decide)
   assert.equal(gate.asked(), 0)
   assert.equal(reviewed, 1)
+})
+
+
+test('completion review requests JSON mode and knows the platform delivers the answer', async () => {
+  const result = await reviewFollowUp(async (messages, _tools, options) => {
+    assert.deepEqual(options, { responseFormat: { type: 'json_object' } })
+    assert.match(messages[0]?.content ?? '', /automatically publishes an accepted final answer/)
+    assert.match(messages[0]?.content ?? '', /requires no send_message tool/)
+    return response('{"needsFollowUp":false,"reason":"The reply is ready for automatic delivery."}')
+  }, asked('Post a new joke here.'), 'A new joke.', [])
+  assert.equal(result.needsFollowUp, false)
 })

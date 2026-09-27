@@ -36,7 +36,7 @@ test('readLivenessSignature ignores the viewer’s own messages', () => {
     ME,
   )
 
-  assert.deepEqual(signature, { agentReactionCount: 0, foreignMessageId: null })
+  assert.deepEqual(signature, { workingReactionCount: 0, agentReactionCount: 0, foreignMessageId: null })
 })
 
 test('readLivenessSignature takes the newest message from anyone else', () => {
@@ -56,7 +56,7 @@ test('readLivenessSignature takes the newest message from anyone else', () => {
 test('readLivenessSignature counts agent reactions only', () => {
   const reaction = (id: string, actor: { agentId?: string; userId?: string }) => ({
     createdAt: '2026-08-11T10:00:01.000Z',
-    emoji: '👀',
+    emoji: '👍',
     id,
     messageId: 'msg-1',
     ...actor,
@@ -79,32 +79,32 @@ test('readLivenessSignature counts agent reactions only', () => {
 })
 
 test('no hint before the viewer has sent anything', () => {
-  const now: LivenessSignature = { agentReactionCount: 0, foreignMessageId: null }
+  const now: LivenessSignature = { workingReactionCount: 0, agentReactionCount: 0, foreignMessageId: null }
 
   assert.equal(show(null, now), false)
 })
 
 test('the hint holds while nothing at all has happened', () => {
-  const baseline: LivenessSignature = { agentReactionCount: 0, foreignMessageId: 'msg-9' }
+  const baseline: LivenessSignature = { workingReactionCount: 0, agentReactionCount: 0, foreignMessageId: 'msg-9' }
 
   assert.equal(show(baseline, { ...baseline }), true)
 })
 
 test('a pending run clears the hint — the bubble is the indicator', () => {
-  const baseline: LivenessSignature = { agentReactionCount: 0, foreignMessageId: null }
+  const baseline: LivenessSignature = { workingReactionCount: 0, agentReactionCount: 0, foreignMessageId: null }
 
   assert.equal(show(baseline, { ...baseline }, true), false)
 })
 
 test('a message from anyone else clears the hint', () => {
-  const baseline: LivenessSignature = { agentReactionCount: 0, foreignMessageId: 'msg-9' }
+  const baseline: LivenessSignature = { workingReactionCount: 0, agentReactionCount: 0, foreignMessageId: 'msg-9' }
 
   assert.equal(show(baseline, { ...baseline, foreignMessageId: 'msg-10' }), false)
 })
 
 test('an agent reaction clears the hint', () => {
   // `acknowledge` is a complete engagement outcome: a reaction, never a reply.
-  const baseline: LivenessSignature = { agentReactionCount: 1, foreignMessageId: null }
+  const baseline: LivenessSignature = { workingReactionCount: 0, agentReactionCount: 1, foreignMessageId: null }
 
   assert.equal(show(baseline, { ...baseline, agentReactionCount: 2 }), false)
 })
@@ -130,4 +130,15 @@ test('an agent reply clears the hint end to end', () => {
   )
 
   assert.equal(show(before, after), false)
+})
+
+
+test('the working marker keeps feedback visible until the run bubble takes over', () => {
+  const baseline = readLivenessSignature([message()], ME)
+  const working = readLivenessSignature([message({ reactions: [{
+    id: 'eyes', agentId: 'agent-1', emoji: '👀', messageId: 'msg-1', createdAt: '2026-09-27T10:00:00Z',
+  }] })], ME)
+  assert.equal(working.workingReactionCount, 1)
+  assert.equal(show(baseline, working), true)
+  assert.equal(show(baseline, working, true), false)
 })

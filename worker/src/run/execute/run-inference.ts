@@ -2,6 +2,7 @@ import { loadConfig } from '@nessie/config'
 import {
   attributionFromActorContext,
   type InferenceResult,
+  type JsonObjectResponseFormat,
   type RunDecisionEvaluator,
   type InvocationRecord,
   type ProviderMessage,
@@ -63,6 +64,7 @@ export type RunInference = {
   runUtility: (
     messages: ProviderMessage[],
     tools: ToolSchemaDescriptor[],
+    options?: { responseFormat: JsonObjectResponseFormat },
   ) => Promise<InferenceResult>
   /**
    * Jev, for the utility judgements it can answer first. Null when the
@@ -121,6 +123,7 @@ export const createRunInference = (
     maxOutputTokens?: number,
     signal?: AbortSignal,
     prepareMessages?: PrepareProviderMessages,
+    responseFormat?: JsonObjectResponseFormat,
   ): Promise<InferenceResult> => {
     if (options.local) {
       let localTextReceived = false
@@ -238,6 +241,7 @@ export const createRunInference = (
         ...(prepareMessages ? { prepareMessages } : {}),
         reasoningEffort,
         stream: streaming,
+        responseFormat,
         requestHeadersForProvider,
         signal: signal && controller ? AbortSignal.any([signal, controller.signal]) : controller?.signal ?? signal,
         // Note/compaction calls carry no tools at all; providers reject an empty
@@ -288,7 +292,7 @@ export const createRunInference = (
         callOptions?.maxOutputTokens, callOptions?.signal, callOptions?.prepareMessages,
       )
     },
-    runUtility: (messages, tools) =>
+    runUtility: (messages, tools, utilityOptions) =>
       call(
         // Utility calls assemble model-generated prompts outside the main
         // transcript adapters. Mark them at their one construction boundary;
@@ -300,6 +304,7 @@ export const createRunInference = (
           : runModel,
         false,
         false,
+        undefined, undefined, undefined, utilityOptions?.responseFormat,
       ),
   }
 }

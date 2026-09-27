@@ -85,7 +85,7 @@ export const StreamingMessageRow = ({
 }: StreamingMessageRowProps) => {
   const { t } = useTranslation('channels')
   return (
-    <article className="admin-msg-row relative py-1">
+    <article className="admin-msg-row relative py-1" data-testid="streaming-message">
       <ChannelAgentGlyph agent={agent} token={token} />
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline gap-2">
