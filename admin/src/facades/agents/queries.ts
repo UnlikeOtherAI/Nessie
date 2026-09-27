@@ -314,7 +314,7 @@ export const useAgentConversations = (
     enabled: Boolean(agentId) && (options.enabled ?? true),
     placeholderData: room
       ? (previousData, previousQuery) => (
-          previousQuery?.queryKey[1] === agentId && previousQuery.queryKey[4] === room.channelId
+          previousQuery?.queryKey[1] === agentId && previousQuery?.queryKey[4] === room.channelId
             ? previousData
             : undefined
         )
