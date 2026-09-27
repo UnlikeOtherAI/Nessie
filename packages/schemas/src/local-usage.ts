@@ -42,7 +42,14 @@ export const LocalUsageRowSchema = z.object({
   name: z.string().nullable(),
   /** For `private_agents`, how many agents the row folds together. */
   count: z.number().int().nonnegative().nullable(),
+  /** Input the model service read afresh. Input read from its cache is apart. */
   inputTokens: z.number().int().nonnegative(),
+  /**
+   * Input the model service read back from its prompt cache rather than
+   * afresh. Defaults to zero so a page newer than the API it asks still reads
+   * the answer.
+   */
+  cacheReadTokens: z.number().int().nonnegative().default(0),
   outputTokens: z.number().int().nonnegative(),
   totalTokens: z.number().int().nonnegative(),
   /** US dollars, estimated at the active prices. */
@@ -61,6 +68,8 @@ export const LocalUsageResponseSchema = z.object({
   from: z.string().datetime(),
   to: z.string().datetime(),
   currency: z.literal('USD'),
+  inputTokens: z.number().int().nonnegative().default(0),
+  cacheReadTokens: z.number().int().nonnegative().default(0),
   totalTokens: z.number().int().nonnegative(),
   estimatedCost: z.number().nonnegative(),
   unpricedTokens: z.number().int().nonnegative(),
