@@ -177,9 +177,8 @@ const configuredOperationKeys = (
   browserConfigured: boolean,
   codexConfigured: boolean,
   host: ExecutorHost,
-  commandAllowlist: readonly string[],
+  commandPolicy: LocalCommandPolicy,
   mcpServerCount: number,
-  hasLocalCommandRules = false,
 ): string[] => {
   const requested = new Set(requestedOperationKeys)
   if (requested.size === 0 || requested.size !== requestedOperationKeys.length) {
@@ -226,7 +225,7 @@ const configuredOperationKeys = (
   // An enabled operation that can never succeed is a misconfiguration, not a
   // policy: with no permitted program, every command.run would be refused at
   // dispatch while the executor advertised the capability.
-  if (requested.has(COMMAND_OPERATION_KEY) && commandAllowlist.length === 0 && !hasLocalCommandRules) {
+  if (requested.has(COMMAND_OPERATION_KEY) && commandPolicy.mode === 'allowlist' && commandPolicy.allowlist.length === 0) {
     throw new Error('Name at least one permitted program before enabling command.run.')
   }
   const requestedMcpOperations = MCP_OPERATION_KEYS.filter((operationKey) => requested.has(operationKey))
@@ -310,9 +309,8 @@ export const configureExecutorLocalPolicy = async (
     Boolean(state.browserSandbox),
     Boolean(state.codexSandbox),
     host,
-    localRules.allowlist,
+    localRules,
     namedMcpServers.length,
-    commandPolicy !== undefined || state.commandPolicy !== undefined,
   )
   const helper = nativeHelperPath
     ? await verifyNativeHelperPath(nativeHelperPath)
@@ -387,8 +385,7 @@ export const configureExecutorBrowserSandbox = async (
     ...currentNonBrowserOperations,
     'sandbox.stop',
     ...BROWSER_OPERATION_KEYS,
-  ])], true, Boolean(state.codexSandbox), host, localCommandPolicyOf(state).allowlist,
-  state.mcpServers?.length ?? 0, state.commandPolicy !== undefined)
+  ])], true, Boolean(state.codexSandbox), host, localCommandPolicyOf(state), state.mcpServers?.length ?? 0)
   const next: ExecutorLocalState = {
     ...state,
     browserSandbox,
@@ -438,8 +435,7 @@ export const configureExecutorCodexSandbox = async (
     'workspace.review',
     'sandbox.stop',
     ...CODING_OPERATION_KEYS,
-  ])], Boolean(state.browserSandbox), true, host,
-  localCommandPolicyOf(state).allowlist, state.mcpServers?.length ?? 0, state.commandPolicy !== undefined)
+  ])], Boolean(state.browserSandbox), true, host, localCommandPolicyOf(state), state.mcpServers?.length ?? 0)
   const next: ExecutorLocalState = {
     ...state,
     codexSandbox,

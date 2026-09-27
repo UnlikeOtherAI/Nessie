@@ -132,6 +132,18 @@ const unitProperty = async (
   return result.stdout.trim().split('\n')[0]?.trim() || 'unknown'
 }
 
+/** Stops and disables one executor's user unit when it is enabled or running; otherwise does nothing. */
+export const disableExecutorServiceIfPresent = async (
+  options: { executorId: string },
+  environment: ExecutorServiceEnvironment = createExecutorServiceEnvironment(),
+): Promise<void> => {
+  const executorId = assertExecutorIdentifier(options.executorId)
+  const enabled = await unitProperty(environment, 'is-enabled', executorId)
+  const active = await unitProperty(environment, 'is-active', executorId)
+  if (!['enabled', 'enabled-runtime'].includes(enabled) && !['active', 'activating', 'reloading'].includes(active)) return
+  await runOrThrow(environment, 'systemctl', ['--user', 'disable', '--now', unitName(executorId)])
+}
+
 const lingerState = async (environment: ExecutorServiceEnvironment): Promise<string> => {
   const result = await environment.run('loginctl', ['show-user', environment.username, '-p', 'Linger'])
   if (result.code !== 0) return 'unknown'

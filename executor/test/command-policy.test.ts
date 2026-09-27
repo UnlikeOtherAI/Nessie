@@ -18,10 +18,11 @@ test('new connections allow commands; a denylist always wins', () => {
   assert.equal(localCommandPolicyPermits(state, 'node', []), false)
 })
 
-test('legacy restrictions remain and separate team policies cannot mutate one another', () => {
+test('legacy restrictions remain, an unset legacy list allows all, and team policies stay separate', () => {
   const legacy = { descriptor: { commandAllowlist: ['git status *'] } }
   assert.equal(localCommandPolicyPermits(legacy, 'git', ['push']), false)
-  assert.equal(localCommandPolicyPermits({ descriptor: {} }, 'git', ['status']), false)
+  assert.equal(localCommandPolicyPermits({ descriptor: {} }, 'git', ['status']), true)
+  assert.deepEqual(localCommandPolicyOf({ descriptor: { commandAllowlist: [] } }), newLocalCommandPolicy())
   const first = newLocalCommandPolicy()
   const second = newLocalCommandPolicy()
   first.denylist.push('git *')
