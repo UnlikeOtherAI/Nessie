@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useMemo, useRef, type ClipboardEvent, type KeyboardEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 
 /**
  * A short code, one character per box.
@@ -45,6 +46,7 @@ export const CodeInput = ({
   onComplete,
   value,
 }: CodeInputProps) => {
+  const { t } = useTranslation('common')
   const groupId = useId()
   const inputs = useRef<Array<HTMLInputElement | null>>([])
   const characters = useMemo(
@@ -111,7 +113,7 @@ export const CodeInput = ({
         {characters.map((character, index) => (
           <span className="contents" key={index}>
             <input
-              aria-label={`${label}, character ${index + 1} of ${length}`}
+              aria-label={t('codeInput.characterPosition', { label, position: index + 1, total: length })}
               autoComplete={index === 0 ? 'one-time-code' : 'off'}
               className={[
                 'h-11 w-9 rounded-lg border text-center text-base font-medium uppercase',

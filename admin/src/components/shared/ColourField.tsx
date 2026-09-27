@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { normaliseHex } from '@nessie/schemas'
+import { useTranslation } from 'react-i18next'
 import { Input } from './FormControls'
 
 /**
@@ -30,6 +31,7 @@ export const ColourField = ({
   onChange: (hex: string) => void
   value: string
 }) => {
+  const { t } = useTranslation('common')
   // The text box holds what is being typed, which is not yet a colour. It
   // re-seeds whenever the committed value changes underneath it — the picker
   // moving, or "Derive from the accent" filling the sidebar in.
@@ -45,7 +47,7 @@ export const ColourField = ({
   return (
     <div className="flex items-center gap-2">
       <input
-        aria-label={`${label} colour picker`}
+        aria-label={t('colourField.pickerNamed', { label })}
         className="admin-input admin-input-colour"
         disabled={disabled}
         onChange={(event) => onChange(event.target.value.toLowerCase())}
@@ -53,7 +55,7 @@ export const ColourField = ({
         value={value}
       />
       <Input
-        aria-label={`${label} hex value`}
+        aria-label={t('colourField.hexValueNamed', { label })}
         className="max-w-[9rem]"
         disabled={disabled}
         mono
