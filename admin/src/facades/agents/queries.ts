@@ -87,7 +87,18 @@ export const useChannelPlaceableAgents = () => {
   // Only the ordinary list decides pending/error: the system tier is additive,
   // so a failed `scope=all` read must degrade to today's list rather than blank
   // a channel roster that has nothing to do with global agents.
-  return { data, isError: visible.isError, isPending: visible.isPending }
+  //
+  // `systemAgentsPending` is the one question the tier still has to answer on
+  // its own: a global agent's home DM is bound to that agent alone, so until
+  // this read lands the conversation has no agent at all. A caller that
+  // decides from the agent — which conversation sections exist — waits on it;
+  // a failed read settles it (`isPending` is false on error) and degrades.
+  return {
+    data,
+    isError: visible.isError,
+    isPending: visible.isPending,
+    systemAgentsPending: allScopes.isPending,
+  }
 }
 
 /** Owner-only aggregate for the Members tree; it never fetches private rows. */
