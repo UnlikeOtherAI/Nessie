@@ -56,7 +56,14 @@ test('Announcements is visible to the instance super-admin only', () => {
 test('org-scoped operational surfaces retain their owner doorway', () => {
   // The neighbouring items read org-filtered data, so they are deliberately
   // NOT swept into the instance role along with System health.
-  for (const path of ['/admin/usage', '/admin/security', '/admin/advanced/tools', '/admin/advanced/access-rules']) {
+  for (const path of [
+    '/admin/usage',
+    '/admin/security',
+    '/admin/advanced/tools',
+    '/admin/advanced/access-rules',
+    '/admin/advanced/pricing',
+    '/admin/advanced/telemetry',
+  ]) {
     assert.equal(
       isAdminNavItemVisible(navItem(path), viewer({ isOwner: true })),
       true,
@@ -76,6 +83,8 @@ test('Advanced holds the rarely used controls, folded, for owners and instance o
     [
       ['/admin/advanced/tools', 'Tool registry'],
       ['/admin/advanced/access-rules', 'Access rules'],
+      ['/admin/advanced/pricing', 'Model pricing'],
+      ['/admin/advanced/telemetry', 'Telemetry'],
       ['/admin/advanced/announcements', 'Announcements'],
       ['/admin/advanced/health', 'System health'],
       ['/admin/advanced/push', 'Mobile push setup'],

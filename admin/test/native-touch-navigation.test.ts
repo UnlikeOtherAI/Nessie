@@ -304,7 +304,7 @@ test('the native phone home chrome delegates team, history, account, and Channel
   assert.match(nativeTeamAvatar, /onError=\{\(\) => setFailedRasterUrl\(source\.uri\)\}/)
 })
 
-test('the account menu is Availability, Status, Your settings, Send feedback, Sign out', () => {
+test('the account menu is Availability, Status, Alerts, Your settings, Send feedback, Sign out', () => {
   const popover = readSource('../src/layouts/admin-shell/UserMenuPopover.tsx')
   const trigger = readSource('../src/layouts/admin-shell/UserMenuTrigger.tsx')
 
@@ -312,12 +312,16 @@ test('the account menu is Availability, Status, Your settings, Send feedback, Si
   assert.doesNotMatch(trigger, /auth=\{me\.auth\}/)
   const availability = popover.indexOf('<PresenceControl />')
   const status = popover.indexOf('<StatusSection onClose={onClose} />')
+  // Alerts sits in the one menu every shell opens: on a phone and in the
+  // native apps there is no top bar to hold the bell (plan §6.1).
+  const alerts = popover.indexOf('to="/alerts"')
   const settings = popover.indexOf('to="/settings"')
   const feedback = popover.indexOf('to="/feedback"')
   const signOut = popover.indexOf('<span>Sign out</span>')
 
   assert.ok(availability >= 0 && availability < status)
-  assert.ok(status < settings)
+  assert.ok(status < alerts)
+  assert.ok(alerts < settings)
   assert.ok(settings < feedback)
   assert.ok(feedback < signOut)
   assert.match(
@@ -382,6 +386,8 @@ test('Safari and Android browser tab roots reuse the mobile team, recents, and a
   assert.match(shell, /<MobileWebHomeHeader onLogout=\{shell.logoutAndRedirect\} \/>/)
   assert.match(header, /<TeamSwitcher variant="mobile-header" \/>/)
   assert.match(header, /<RecentChannelsControl/)
+  // A phone browser has no top bar, so the bell stands in its home header.
+  assert.match(header, /<AlertsBell buttonClassName="mobile-web-home-action" \/>/)
   assert.match(header, /<UserMenuTrigger/)
   assert.doesNotMatch(header, /showFeedbackLink/)
   assert.match(team, /variant\?: 'mobile-header' \| 'native-bridge' \| 'rail'/)

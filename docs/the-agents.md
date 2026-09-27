@@ -1817,7 +1817,6 @@ DELETE /api/webhooks/{id}                   — revoke webhook
 POST   /api/webhooks/{id}/rotate           — rotate secret (returns new secret ONCE)
 
 GET    /api/triggers/scheduled              — list all scheduled agents (admin view)
-GET    /api/triggers/upcoming               — next N scheduled activations across all agents
 ```
 
 ### What "currently executing" means

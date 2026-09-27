@@ -906,7 +906,8 @@ room with mandatory announcements, where the info screen did.
 
 ### Phase 6: Usage and limits, Advanced, the deletions, Alerts
 
-_(the phase writes its task list and as-built notes here)_
+Its task list and as-built notes are in [2026-09-26-admin-ux-overhaul-build-phase-6.md](2026-09-26-admin-ux-overhaul-build-phase-6.md),
+kept apart so this brief stays under the 1000-line markdown limit.
 
 ## Verification of a phase
 

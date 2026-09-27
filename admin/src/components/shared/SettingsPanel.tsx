@@ -19,7 +19,8 @@ export type SettingsTabHostProps = {
 }
 
 interface SettingsPanelProps {
-  eyebrow: string
+  /** The group the page sits in. A page reached from no group (Feedback) has none. */
+  eyebrow?: string
   title: string
   actions?: PageHeaderAction[]
   /** A settings page pushed from another one: Status → one status. */

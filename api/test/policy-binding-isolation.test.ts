@@ -27,6 +27,16 @@ const prisma = {
         : null,
   },
   policyBinding: {
+    // The lookup that reads the rule's seed key (a protected default's binding
+    // is refused) is org-scoped exactly like the delete below.
+    findFirst: async ({
+      where,
+    }: {
+      where: { id: string; policyRule: { is: { organizationId: string } } }
+    }) =>
+      bindings.find((b) => b.id === where.id && b.organizationId === where.policyRule.is.organizationId)
+        ? { policyRule: { seedKey: null } }
+        : null,
     create: async ({ data }: { data: { policyRuleId: string; actorType: string; actorId: string } }) => {
       created += 1
       return { id: 'new-binding', actorType: data.actorType, actorId: data.actorId }

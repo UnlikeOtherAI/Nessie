@@ -175,6 +175,9 @@ export const reduceNativeShellPresentation = (
         canBack: Boolean(message.canBack),
         canForward: Boolean(message.canForward),
         recentOpen: Boolean(message.recentOpen),
+        // Absent from an admin that predates it, and malformed values read
+        // as none rather than a badge nobody can explain.
+        unreadAlerts: badgeCount(message.unreadAlerts),
       },
     }
   }
