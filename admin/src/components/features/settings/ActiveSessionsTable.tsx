@@ -134,7 +134,7 @@ export const ActiveSessionsTable = ({ isLoading, sessions }: ActiveSessionsTable
       <ConfirmDialog
         body={
           pendingRevoke
-            ? `This signs "${describeSessionDevice(pendingRevoke).name}" out immediately.`
+            ? t('security.revokeSessionBody', { name: describeSessionDevice(pendingRevoke).name })
             : undefined
         }
           confirmLabel={t('security.revoke')}

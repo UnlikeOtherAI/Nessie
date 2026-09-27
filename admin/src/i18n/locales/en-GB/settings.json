@@ -417,7 +417,8 @@
     "sessionRange": "{{start}}–{{end}} of {{count}}",
     "revoke": "Revoke",
     "revokeSessionTitle": "Revoke this session?",
-    "revokeFailed": "Failed to revoke session."
+    "revokeFailed": "Failed to revoke session.",
+    "revokeSessionBody": "This signs “{{name}}” out immediately."
   },
   "secrets": {
     "saveFailed": "Could not save this secret.",
@@ -566,7 +567,8 @@
         "label": "Write documents as drafts",
         "detail": "Create and edit documents as drafts. Publishing one still comes to you as an approval — an agent can ask, but it cannot publish."
       }
-    }
+    },
+    "revokedAt": "revoked {{date}}"
   },
   "settingsGate": {
     "lockedAt": "This has been set at the {{scope}} level and cannot be changed here.",

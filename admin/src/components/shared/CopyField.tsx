@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { SectionLabel } from '../primitives/SectionLabel'
 
 /**
@@ -24,6 +25,7 @@ type CopyFieldProps = {
 }
 
 export const CopyField = ({ className, label, masked = false, value }: CopyFieldProps) => {
+  const { t } = useTranslation('common')
   const [copied, setCopied] = useState(false)
 
   useEffect(() => {
@@ -58,7 +60,7 @@ export const CopyField = ({ className, label, masked = false, value }: CopyField
           onClick={copy}
           type="button"
         >
-          {copied ? 'Copied' : 'Copy'}
+          {copied ? t('copied') : t('copy')}
         </button>
       </div>
     </div>

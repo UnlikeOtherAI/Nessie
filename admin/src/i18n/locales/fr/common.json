@@ -207,5 +207,26 @@
   "textPreview": {
     "unavailable": "Aperçu indisponible.",
     "loading": "Chargement de l’aperçu…"
+  },
+  "removeNamed": "Retirer {{name}}",
+  "agentAvatarNamed": "Avatar de {{name}}",
+  "agentAvatar": "Avatar de l’agent",
+  "attachmentImage": {
+    "loading": "Chargement de l’image",
+    "removed": "Image supprimée",
+    "loadFailed": "Impossible de charger {{name}}",
+    "image": "Image"
+  },
+  "back": "Retour",
+  "copied": "Copié",
+  "copy": "Copier",
+  "viewNamed": "Voir {{name}}",
+  "unknownUser": "Utilisateur inconnu",
+  "unknownAgent": "Agent inconnu",
+  "tokenInput": {
+    "createNamed": "Créer « {{name}} »",
+    "createFailed": "Impossible de créer cet élément.",
+    "nothingToChoose": "Aucun choix pour le moment",
+    "creatingNamed": "Création de « {{name}} »…"
   }
 }

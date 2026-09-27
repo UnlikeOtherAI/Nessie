@@ -9,7 +9,16 @@
     "providedByNessie": "Proporcionado por Nessie",
     "teamOwned": "Propiedad del equipo",
     "unnamedMember": "Miembro sin nombre",
-    "noLongerMember": "Ya no es miembro"
+    "noLongerMember": "Ya no es miembro",
+    "anotherMember": "otro miembro",
+    "ownedByYou": "De tu propiedad",
+    "ownedByNamed": "Propietario: {{name}}",
+    "transferTeam": "Transferir la propiedad al equipo",
+    "takeOwnership": "Asumir la propiedad",
+    "transferBody": "Cualquier persona con acceso a este agente a través de un canal puede editar sus instrucciones, modelo, herramientas y límites.",
+    "claimBody": "Después, solo tú y los propietarios de la organización podréis editar este agente.",
+    "transferTitle": "¿Transferir la propiedad de {{name}} al equipo?",
+    "claimTitle": "¿Asumir la propiedad de {{name}}?"
   },
   "thoughtStream": {
     "title": "Flujo de razonamiento",
@@ -617,5 +626,9 @@
     "pausedPrivateAgents_other": "Agentes privados pausados ({{count}})",
     "pausedPrivateAgentsExplanation": "En pausa porque sus propietarios están desactivados. Los nombres y la configuración siguen siendo privados.",
     "pausedPrivateAgents": "Agentes privados pausados ({{count}})"
+  },
+  "identity": {
+    "activeTool": "Herramienta activa: {{tool}}",
+    "lastActivity": "Última actividad {{date}}"
   }
 }

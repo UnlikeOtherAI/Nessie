@@ -156,7 +156,7 @@ export const PairedAgentsTable = ({
               ) : null}
               <td className="hidden w-40 px-3 py-2.5 align-middle text-xs text-[color:var(--tx3)] lg:table-cell">
                 {credential.revokedAt
-                  ? `revoked ${formatCredentialDate(credential.revokedAt)}`
+                  ? t('pairedAgents.revokedAt', { date: formatCredentialDate(credential.revokedAt) })
                   : formatCredentialDate(credential.expiresAt)}
               </td>
               <td className="w-24 px-3 py-2.5 text-right align-middle">

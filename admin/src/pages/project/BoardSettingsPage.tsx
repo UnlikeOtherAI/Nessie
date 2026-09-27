@@ -321,7 +321,7 @@ export const BoardSettingsPage = () => {
                   </div>
                   <div>
                     <dt className="text-[color:var(--tx3)]">{t('common.style')}</dt>
-                    <dd>{board.style === 'scrum' ? t('boardDirectory.iterations') : 'Kanban'}</dd>
+                    <dd>{board.style === 'scrum' ? t('boardDirectory.iterations') : t('boards.style.kanban')}</dd>
                   </div>
                   <div>
                     <dt className="text-[color:var(--tx3)]">{t('boardDirectory.default')}</dt>

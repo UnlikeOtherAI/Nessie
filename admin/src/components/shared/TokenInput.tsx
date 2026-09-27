@@ -9,6 +9,7 @@ import {
 } from 'react'
 import { faCheck, faPlus } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { useTranslation } from 'react-i18next'
 import { Popover } from '../overlays/Popover'
 import {
   buildTokenRows,
@@ -50,8 +51,6 @@ export type TokenInputProps = {
   tokens: TokenInputToken[]
 }
 
-const defaultCreateLabel = (text: string) => `Create “${text}”`
-
 const rowKey = (row: TokenInputRow) =>
   row.kind === 'create' ? `create:${row.text}` : `option:${row.option.id}`
 
@@ -67,7 +66,7 @@ const rowKey = (row: TokenInputRow) =>
  */
 export const TokenInput = ({
   ariaLabel,
-  createLabel = defaultCreateLabel,
+  createLabel,
   disabled = false,
   footer,
   id,
@@ -80,6 +79,8 @@ export const TokenInput = ({
   renderToken,
   tokens,
 }: TokenInputProps) => {
+  const { t } = useTranslation('common')
+  const formatCreateLabel = createLabel ?? ((text: string) => t('tokenInput.createNamed', { name: text }))
   const generatedId = useId()
   const inputId = id ?? `${generatedId}-input`
   const listboxId = `${generatedId}-listbox`
@@ -138,7 +139,7 @@ export const TokenInput = ({
         resetQuery()
       })
       .catch((error: unknown) => {
-        setCreateError(error instanceof Error && error.message ? error.message : 'Could not create it.')
+        setCreateError(error instanceof Error && error.message ? error.message : t('tokenInput.createFailed'))
       })
       .finally(() => {
         setCreating(null)
@@ -299,7 +300,7 @@ export const TokenInput = ({
         >
           {rows.length === 0 ? (
             <div className="admin-token-input-empty" role="presentation">
-              {query.trim() ? 'No matches' : 'Nothing to choose yet'}
+              {query.trim() ? t('noMatches') : t('tokenInput.nothingToChoose')}
             </div>
           ) : null}
           {rows.map((row, index) => {
@@ -324,7 +325,7 @@ export const TokenInput = ({
                     <FontAwesomeIcon icon={faPlus} />
                   </span>
                   <span className="min-w-0 truncate">
-                    {pending ? `Creating “${row.text}”…` : createLabel(row.text)}
+                    {pending ? t('tokenInput.creatingNamed', { name: row.text }) : formatCreateLabel(row.text)}
                   </span>
                 </div>
               )

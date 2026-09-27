@@ -417,7 +417,8 @@
     "sessionRange": "{{start}}–{{end}} z {{count}}",
     "revoke": "Zrušit",
     "revokeSessionTitle": "Zrušit tuto relaci?",
-    "revokeFailed": "Relaci se nepodařilo zrušit."
+    "revokeFailed": "Relaci se nepodařilo zrušit.",
+    "revokeSessionBody": "Zařízení „{{name}}“ se okamžitě odhlásí."
   },
   "secrets": {
     "saveFailed": "Tajemství se nepodařilo uložit.",
@@ -566,7 +567,8 @@
         "label": "Vytvářet koncepty dokumentů",
         "detail": "Vytvářet a upravovat koncepty. Publikování stále vyžaduje vaše schválení — agent o něj může požádat, ale sám publikovat nemůže."
       }
-    }
+    },
+    "revokedAt": "odvoláno {{date}}"
   },
   "settingsGate": {
     "lockedAt": "Toto nastavení bylo určeno na úrovni {{scope}} a zde jej nelze změnit.",

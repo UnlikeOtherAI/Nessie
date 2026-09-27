@@ -91,10 +91,10 @@ British English sentence. Stable identifiers, URLs, and short technical
 templates may remain identical; human review is still required for accuracy
 and wording that fits the control.
 `pnpm audit:raw-ui-strings` uses the TypeScript parser to find literal JSX
-text and presentation attributes. Resolve each reported string by translating
-it or confirming that it is a technical example; `--check` exits nonzero while
-candidates remain. Dynamic expressions and native wrappers need separate
-review.
+text, conditional and interpolated JSX copy, and presentation attributes.
+Resolve each reported string by translating it or confirming that it is a
+technical example; `--check` exits nonzero while candidates remain. Strings
+constructed outside JSX and native wrappers need separate review.
 Connected accounts and their provider permissions, project-tool links, model
 subscriptions, device pairing, and settings-owned model and paired-agent
 controls use the `settingsConnections` namespace. Google capability IDs remain

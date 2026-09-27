@@ -104,7 +104,9 @@
     "archiveCompleted": "Abgeschlossene Aufgaben archivieren",
     "archiveAllDone": "Alle erledigten archivieren",
     "archiveOlderThanWeek": "Älter als eine Woche archivieren",
-    "noCancelledOrFailedWork": "Keine abgebrochenen oder fehlgeschlagenen Aufgaben."
+    "noCancelledOrFailedWork": "Keine abgebrochenen oder fehlgeschlagenen Aufgaben.",
+    "openExternal": "{{key}} in {{provider}} öffnen",
+    "reorderNamed": "{{name}} neu anordnen"
   },
   "directory": {
     "back": "Zurück zu Projekten",
@@ -229,7 +231,8 @@
       "done": "Erledigt",
       "failed": "Fehlgeschlagen",
       "cancelled": "Abgebrochen"
-    }
+    },
+    "openNamed": "{{name}} öffnen"
   },
   "projectWork": {
     "yourWork": "Deine Arbeit",

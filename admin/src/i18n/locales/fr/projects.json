@@ -104,7 +104,9 @@
     "archiveCompleted": "Archiver les tâches terminées",
     "archiveAllDone": "Archiver toutes les tâches terminées",
     "archiveOlderThanWeek": "Archiver les tâches de plus d’une semaine",
-    "noCancelledOrFailedWork": "Aucune tâche annulée ou échouée."
+    "noCancelledOrFailedWork": "Aucune tâche annulée ou échouée.",
+    "openExternal": "Ouvrir {{key}} dans {{provider}}",
+    "reorderNamed": "Réorganiser {{name}}"
   },
   "directory": {
     "back": "Retour aux projets",
@@ -229,7 +231,8 @@
       "done": "Terminé",
       "failed": "Échec",
       "cancelled": "Annulé"
-    }
+    },
+    "openNamed": "Ouvrir {{name}}"
   },
   "projectWork": {
     "yourWork": "Votre travail",

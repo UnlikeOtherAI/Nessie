@@ -9,7 +9,16 @@
     "providedByNessie": "Von Nessie bereitgestellt",
     "teamOwned": "Im Besitz des Teams",
     "unnamedMember": "Mitglied ohne Namen",
-    "noLongerMember": "Kein Mitglied mehr"
+    "noLongerMember": "Kein Mitglied mehr",
+    "anotherMember": "ein anderes Mitglied",
+    "ownedByYou": "In Ihrem Besitz",
+    "ownedByNamed": "Im Besitz von {{name}}",
+    "transferTeam": "Besitz an das Team übertragen",
+    "takeOwnership": "Besitz übernehmen",
+    "transferBody": "Alle, die über einen Kanal Zugriff auf diesen Agenten haben, können seine Anweisungen, sein Modell, seine Werkzeuge und seine Grenzen bearbeiten.",
+    "claimBody": "Danach können nur Sie und die Eigentümer der Organisation diesen Agenten bearbeiten.",
+    "transferTitle": "Besitz von {{name}} an das Team übertragen?",
+    "claimTitle": "Besitz von {{name}} übernehmen?"
   },
   "thoughtStream": {
     "title": "Gedankenverlauf",
@@ -617,5 +626,9 @@
     "pausedPrivateAgents_other": "Pausierte private Agenten ({{count}})",
     "pausedPrivateAgentsExplanation": "Pausiert, weil die jeweiligen Besitzer deaktiviert wurden. Namen und Konfiguration bleiben privat.",
     "pausedPrivateAgents": "Pausierte private Agenten ({{count}})"
+  },
+  "identity": {
+    "activeTool": "Aktives Werkzeug: {{tool}}",
+    "lastActivity": "Letzte Aktivität {{date}}"
   }
 }

@@ -104,7 +104,9 @@
     "archiveCompleted": "Archivovat dokončené úkoly",
     "archiveAllDone": "Archivovat vše hotové",
     "archiveOlderThanWeek": "Archivovat starší než týden",
-    "noCancelledOrFailedWork": "Žádné zrušené ani neúspěšné úkoly."
+    "noCancelledOrFailedWork": "Žádné zrušené ani neúspěšné úkoly.",
+    "openExternal": "Otevřít {{key}} v {{provider}}",
+    "reorderNamed": "Změnit pořadí: {{name}}"
   },
   "navigation": {
     "sections": "Sekce projektu",
@@ -229,7 +231,8 @@
       "done": "Hotovo",
       "failed": "Selhalo",
       "cancelled": "Zrušeno"
-    }
+    },
+    "openNamed": "Otevřít {{name}}"
   },
   "projectWork": {
     "yourWork": "Vaše práce",

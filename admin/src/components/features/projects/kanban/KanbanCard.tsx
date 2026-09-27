@@ -262,7 +262,7 @@ export const KanbanCard = ({
           column's vertical native scroll before dnd-kit could even decide
           whether a long press was a drag. */}
       <button
-        aria-label={`Reorder ${taskLabel}`}
+        aria-label={t('board.reorderNamed', { name: taskLabel })}
         className={`absolute right-1 ${view === 'lines' ? 'top-1/2 -translate-y-1/2' : 'top-1'} flex h-11 w-11 cursor-grab touch-none items-center justify-center rounded-md text-[color:var(--tx3)] hover:bg-[color:var(--overlay)] hover:text-[color:var(--tx)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--accent)] active:cursor-grabbing`}
         data-kanban-drag-handle
         onClick={(event) => event.stopPropagation()}
@@ -291,9 +291,11 @@ export const ArchivedTaskCard = ({
   projectName,
   onOpen,
   view = 'cards',
-}: Pick<KanbanCardProps, 'task' | 'showProject' | 'projectName' | 'onOpen' | 'view'>) => (
+}: Pick<KanbanCardProps, 'task' | 'showProject' | 'projectName' | 'onOpen' | 'view'>) => {
+  const { t } = useTranslation('projects')
+  return (
   <div
-    aria-label={`Open ${task.title ?? task.purpose ?? 'task'}`}
+    aria-label={t('task.openNamed', { name: task.title ?? task.purpose ?? t('task.untitled') })}
     className={`${view === 'lines' ? `${LINE_CLASS} pr-3` : CARD_CLASS} cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--accent)]`}
     data-kanban-card
     data-kanban-view={view}
@@ -312,4 +314,5 @@ export const ArchivedTaskCard = ({
       <KanbanCardContent archived projectName={projectName} showProject={showProject} task={task} />
     )}
   </div>
-)
+  )
+}

@@ -29,3 +29,19 @@ test('ignores protocol examples and code while retaining real controls', () => {
   `;
   assert.deepEqual(rawUiCandidates('Page.tsx', source).map((candidate) => candidate.value), ['Save']);
 });
+
+test('finds conditional copy and interpolated labels in JSX expressions', () => {
+  const source = `
+    export const Page = ({ busy, name, amount }) => <div>
+      <button aria-label={busy ? 'Saving now' : \`Save \${name}\`}>
+        {busy ? 'Saving…' : 'Save'}
+      </button>
+      <span>{\`Used \${amount} credits\`}</span>
+      <span>{\`· \${amount}\`}</span>
+    </div>
+  `;
+  assert.deepEqual(
+    rawUiCandidates('Page.tsx', source).map((candidate) => candidate.value),
+    ['Saving now', 'Save {{value}}', 'Saving…', 'Save', 'Used {{value}} credits'],
+  );
+});
