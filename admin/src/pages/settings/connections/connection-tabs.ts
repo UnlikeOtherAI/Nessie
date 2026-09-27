@@ -10,10 +10,12 @@ import type { CommsProvider } from '../../../lib/api-client'
  * calendar, whichever of that tab's two connect actions made it — before, a
  * calendar-only connection was started on a Calendar tab and then listed under
  * Email. Slack is Chat, a project's board accounts are Tickets and code, the
- * cloud browser is Browsers, and the plans and local models the agents you own
- * run on are AI plans.
+ * cloud browser is Browsers, the plans and local models the agents you own
+ * run on are AI plans, and the apps you connected for yourself are Apps. Every
+ * tab lists its rows from the one accounts read (`GET /api/accounts?scope=me`)
+ * and keeps the connect actions it always had.
  */
-export const CONNECTION_TABS = ['mail', 'chat', 'tickets', 'browsers', 'ai'] as const
+export const CONNECTION_TABS = ['mail', 'chat', 'tickets', 'browsers', 'ai', 'apps'] as const
 export type ConnectionTab = (typeof CONNECTION_TABS)[number]
 
 /** The tab the bare address opens on; selecting it drops `?tab=` (`useTabParam`). */
@@ -30,6 +32,10 @@ export const CONNECTION_TAB_META: Record<ConnectionTab, { description: string; l
       'Link an AI plan you already pay for, or a model on your own computer, for the agents you '
       + 'own to run on.',
     label: 'AI plans',
+  },
+  apps: {
+    description: 'The apps you connected for yourself, which any agent you talk to may use for you.',
+    label: 'Apps',
   },
   browsers: {
     description:
@@ -51,6 +57,13 @@ export const CONNECTION_TAB_META: Record<ConnectionTab, { description: string; l
       + 'in each project.',
     label: 'Tickets and code',
   },
+}
+
+/** A Google, Microsoft or Slack account's service, by the name people know it by. */
+export const PROVIDER_LABEL: Record<CommsProvider, string> = {
+  google: 'Google',
+  microsoft: 'Microsoft',
+  slack: 'Slack',
 }
 
 /** The tab a synced account is listed on — where its row is, and where its page returns. */

@@ -1,10 +1,9 @@
-import { CommsProviderSchema } from '@nessie/schemas'
+import { CommsProviderSchema, type CommsProvider } from '@nessie/schemas'
 import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 
 import { readIntentValues, useConsumedIntents } from '../../../navigation/intent'
-import { PROVIDER_LABEL } from './ConnectionCard'
-import { tabForProvider, type ConnectionTab } from './connection-tabs'
+import { PROVIDER_LABEL, tabForProvider, type ConnectionTab } from './connection-tabs'
 
 /**
  * A provider's sign-in comes back to Connected accounts with
@@ -38,12 +37,27 @@ const callbackErrorCopy = (service: string): Record<string, string> => ({
   state_invalid: 'That connection link has expired. Start again to continue.',
 })
 
+/**
+ * What is still missing once a sign-in lands (plan §6.7): never a bare
+ * "connected", but the step between this account and an agent using it.
+ */
+const NEXT_STEP: Record<CommsProvider, string> = {
+  google: 'Your agents can use it when you ask them, once their Google tools are on.',
+  microsoft: 'What it imports can wake an automation.',
+  slack: 'What it imports can wake an automation.',
+}
+
 export const landingMessage = (
   connected: string | null,
   error: string | null,
   provider: string | null = null,
 ): string | null => {
-  if (connected) return `${serviceName(connected)} connected.`
+  if (connected) {
+    const known = CommsProviderSchema.safeParse(connected)
+    return known.success
+      ? `${PROVIDER_LABEL[known.data]} connected. ${NEXT_STEP[known.data]}`
+      : `${serviceName(connected)} connected.`
+  }
   return error ? callbackErrorCopy(serviceName(provider))[error] ?? 'Connection was not completed. Try again.' : null
 }
 

@@ -1,78 +1,75 @@
-import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import type { AccountRecord } from '@nessie/schemas'
+import { useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 
-import {
-  useCommsConnections,
-  useStartCommsConnection,
-} from '../../facades/connections/hooks'
-import { useAuthSession } from '../../providers/AuthSessionProvider'
+import { AccountsList } from '../../components/features/accounts/AccountsList'
 import { CloudBrowserPanel } from '../../components/features/browser-cloud/CloudBrowserPanel'
 import { MyBrowserLoginsPanel } from '../../components/features/browser-cloud/MyBrowserLoginsPanel'
-import {
-  MailboxConnectionForm,
-} from '../../components/features/mailbox-connections/MailboxConnectionForm'
-import {
-  MailboxConnectionsPanel,
-} from '../../components/features/mailbox-connections/MailboxConnectionsPanel'
+import { MailboxConnectionForm } from '../../components/features/mailbox-connections/MailboxConnectionForm'
+import { TabBar } from '../../components/primitives/TabBar'
+import { EmptyState } from '../../components/shared/EmptyState'
 import { PaginationFooter } from '../../components/shared/PaginationFooter'
 import { QueryState } from '../../components/shared/QueryState'
+import type { PageHeaderAction } from '../../components/shared/ResponsivePageHeader'
 import { SettingsPanel } from '../../components/shared/SettingsPanel'
 import { createListPageStore } from '../../components/shared/list-page-state'
-import type { PageHeaderAction } from '../../components/shared/ResponsivePageHeader'
-import { TabBar } from '../../components/primitives/TabBar'
+import { useAccounts } from '../../facades/accounts/hooks'
+import { useStartCommsConnection } from '../../facades/connections/hooks'
 import { useTabParam } from '../../navigation/useTabParam'
+import { useAuthSession } from '../../providers/AuthSessionProvider'
 import {
   CONNECTION_TABS,
   CONNECTION_TAB_META,
   DEFAULT_CONNECTION_TAB,
-  PROVIDER_TAB,
+  type ConnectionTab,
 } from './connections/connection-tabs'
-import { ConnectionsTable } from './connections/ConnectionsTable'
 import { GoogleWorkspaceConnectDialog } from './connections/GoogleWorkspaceConnectDialog'
-import { ModelSubscriptionSection } from './connections/ModelSubscriptionSection'
 import { LocalOllamaSection } from './connections/LocalOllamaSection'
+import { ModelSubscriptionSection } from './connections/ModelSubscriptionSection'
 import { ProjectToolConnections } from './connections/ProjectToolConnections'
-import { SendAuthorizationSection } from './connections/SendAuthorizationSection'
 import { useConnectionLanding } from './connections/useConnectionLanding'
 
 const accountsListStore = createListPageStore()
 
+/** Which rows each tab lists: its purpose in the one accounts read. */
+const PURPOSE_OF_TAB: Record<ConnectionTab, AccountRecord['purpose']> = {
+  ai: 'ai',
+  apps: 'apps',
+  browsers: 'browsers',
+  chat: 'chat',
+  mail: 'mail',
+  tickets: 'tickets',
+}
+
 /**
- * Connected accounts — one screen, five tabs grouped by what an account is for
- * (`connections/connection-tabs.ts`).
+ * Connected accounts — every login a person holds at another service, in one
+ * list with one status vocabulary (`GET /api/accounts?scope=me`), grouped into
+ * tabs by what an account is for (`connections/connection-tabs.ts`). Each row
+ * opens the account's own page, where its controls, Agents with access, Check
+ * access and Used in live; each tab keeps its own ways to connect one.
  *
- * It was five stacked sections separated by hairlines, so the model provider a
- * person came to change sat four scroll-lengths below a Slack panel they were
- * not looking for. The sections are tabs in the one header now, mail first.
- *
- * Mail and calendar is one surface for every mail account and a Google
- * account's calendar. Google and Microsoft sync natively while other mail
- * stays live and is never imported, so the one email doorway must not promise
- * either behaviour for every provider; Calendar or Meet connects without mail,
- * and the account it makes is listed in the same table as the mail accounts,
- * where its page shows every capability it holds. Chat is Slack, its own
- * communications lane.
- *
- * Browsers is the cloud browser your agents borrow for the runs you start, and
- * the sign-ins you gave them there. Your sign-ins list stands on its own: it is
- * keyed by what you did, not by whether you still have an account of your own
- * connected.
- *
- * AI plans holds the subscriptions the agents you own run on, and the local
- * models on your own computer, present whether or not a computer is paired.
+ * Mail and calendar is every mail account and a Google account's calendar:
+ * Google and Microsoft sync natively while another provider's mail stays live
+ * and is never imported, so the one email doorway promises neither behaviour
+ * for every provider. Browsers is the cloud browser your agents borrow for the
+ * runs you start, and the sign-ins you gave them there. AI plans holds the
+ * plans the agents you own run on, and the local models on your own computer,
+ * present whether or not a computer is paired. Apps is what you connected for
+ * yourself from the catalogue.
  */
 export const ConnectionsPage = () => {
-  const navigate = useNavigate()
   const { me } = useAuthSession()
-  const connections = useCommsConnections()
+  const accounts = useAccounts('me')
   const start = useStartCommsConnection()
   const [googleWorkspaceOpen, setGoogleWorkspaceOpen] = useState(false)
   const [tab, setTab] = useTabParam('tab', CONNECTION_TABS, DEFAULT_CONNECTION_TAB)
   const { notice, showNotice } = useConnectionLanding(tab, setTab)
 
-  const rows = connections.data?.connections ?? []
-  const chatConnections = rows.filter((connection) => PROVIDER_TAB[connection.provider] === 'chat')
-  const mailConnections = rows.filter((connection) => PROVIDER_TAB[connection.provider] === 'mail')
+  const all = accounts.data?.accounts
+  const rows = useMemo(
+    () => (all ?? []).filter((account) => account.purpose === PURPOSE_OF_TAB[tab]),
+    [all, tab],
+  )
 
   const connectSlack = async () => {
     try {
@@ -83,72 +80,74 @@ export const ConnectionsPage = () => {
     }
   }
 
-  // Only the two synced-account lanes are lists, so only they page.
-  const accountRows = tab === 'chat' ? chatConnections : mailConnections
-  const paged = tab === 'chat' || tab === 'mail'
-
   const [initialState] = useState(accountsListStore.load)
   const [pageSize, setPageSize] = useState(initialState.pageSize)
   const [requestedPage, setRequestedPage] = useState(initialState.page)
-
-  const totalPages = Math.max(1, Math.ceil(accountRows.length / pageSize))
+  const totalPages = Math.max(1, Math.ceil(rows.length / pageSize))
   const page = Math.min(requestedPage, totalPages - 1)
-  const pageRows = accountRows.slice(page * pageSize, page * pageSize + pageSize)
-  const rangeStart = accountRows.length === 0 ? 0 : page * pageSize + 1
-  const rangeEnd = Math.min((page + 1) * pageSize, accountRows.length)
+  const pageRows = rows.slice(page * pageSize, page * pageSize + pageSize)
+  const rangeStart = rows.length === 0 ? 0 : page * pageSize + 1
+  const rangeEnd = Math.min((page + 1) * pageSize, rows.length)
 
   useEffect(() => {
     accountsListStore.save({ page, pageSize })
   }, [page, pageSize])
 
-  // Each lane brings its own way in, so the header's actions are the ones that
-  // belong to what is on screen rather than a row of every connect button.
+  // Each lane brings its own ways in, so the header's actions are the ones
+  // that belong to what is on screen rather than a row of every connect button.
   // Mail and calendar has two ways in — a mailbox, or Calendar or Meet without
   // mail — and neither outranks the other, so neither is the filled one.
   const actions: PageHeaderAction[] = tab === 'chat'
     ? [{
-      disabled: start.isPending,
-      id: 'connect-slack',
-      label: 'Connect Slack',
-      onSelect: () => void connectSlack(),
-      primary: true,
-      priority: 100,
-    }]
+        disabled: start.isPending,
+        id: 'connect-slack',
+        label: 'Connect Slack',
+        onSelect: () => void connectSlack(),
+        primary: true,
+        priority: 100,
+      }]
     : tab === 'mail'
       ? [
-        {
-          id: 'connect-mailbox',
-          kind: 'custom',
-          label: 'Connect mailbox',
-          pinned: true,
-          priority: 100,
-          render: () => <MailboxConnectionForm scope="user" />,
-        },
-        {
-          id: 'connect-google-workspace',
-          label: 'Connect Calendar or Meet',
-          onSelect: () => setGoogleWorkspaceOpen(true),
-          priority: 90,
-        },
-      ]
+          {
+            id: 'connect-mailbox',
+            kind: 'custom',
+            label: 'Connect mailbox',
+            pinned: true,
+            priority: 100,
+            render: () => (
+              <MailboxConnectionForm
+                onConnected={() => showNotice({
+                  message: 'Connected. Choose which agents may use this mailbox: open it below.',
+                  tab: 'mail',
+                })}
+                scope="user"
+              />
+            ),
+          },
+          {
+            id: 'connect-google-workspace',
+            label: 'Connect Calendar or Meet',
+            onSelect: () => setGoogleWorkspaceOpen(true),
+            priority: 90,
+          },
+        ]
       : []
 
-  const openConnection = (connectionId: string) =>
-    void navigate(`/settings/accounts/${connectionId}`)
+  const list = (label: string, empty: string) => (
+    <QueryState errorLabel="Could not load your accounts." loadingLabel="Loading your accounts…" query={accounts}>
+      {() => <AccountsList accounts={pageRows} empty={<EmptyState>{empty}</EmptyState>} label={label} />}
+    </QueryState>
+  )
 
   return (
     <SettingsPanel
       actions={actions}
       eyebrow="Your settings"
-      footer={paged ? (
+      footer={rows.length > 0 && (tab === 'mail' || tab === 'chat' || tab === 'apps') ? (
         <PaginationFooter
           canNext={page < totalPages - 1}
           canPrevious={page > 0}
-          label={
-            accountRows.length === 0
-              ? 'No accounts'
-              : `${rangeStart}–${rangeEnd} of ${accountRows.length}`
-          }
+          label={`${rangeStart}–${rangeEnd} of ${rows.length}`}
           onPageChange={setRequestedPage}
           onPageSizeChange={(next) => {
             setPageSize(next)
@@ -159,12 +158,8 @@ export const ConnectionsPage = () => {
           pageSize={pageSize}
         />
       ) : null}
-      subtitle={
-        <p className="max-w-3xl text-sm text-[color:var(--tx3)]">
-          {CONNECTION_TAB_META[tab].description}
-        </p>
-      }
-      tabs={
+      subtitle={<p className="max-w-3xl text-sm text-[color:var(--tx3)]">{CONNECTION_TAB_META[tab].description}</p>}
+      tabs={(
         <TabBar
           ariaLabel="Connected account sections"
           items={CONNECTION_TABS.map((value) => ({ label: CONNECTION_TAB_META[value].label, value }))}
@@ -174,7 +169,7 @@ export const ConnectionsPage = () => {
           }}
           value={tab}
         />
-      }
+      )}
       title="Connected accounts"
     >
       <div className="flex flex-col gap-4">
@@ -184,63 +179,51 @@ export const ConnectionsPage = () => {
 
         {tab === 'mail' ? (
           <>
-            <QueryState
-              errorLabel="Could not load synced email accounts."
-              loadingLabel="Loading synced email accounts…"
-              query={connections}
-            >
-              {() => (
-                <ConnectionsTable
-                  connections={pageRows}
-                  emptyMessage="No mail or calendar account connected yet."
-                  isLoading={false}
-                  onOpen={openConnection}
-                />
-              )}
-            </QueryState>
+            {list('Your mail and calendar accounts', 'No mail or calendar account connected yet.')}
             <p className="max-w-3xl text-sm text-[color:var(--tx2)]">
               Calendar and Meet are granted per permission. Connecting one does not give Nessie
               access to your mail.
             </p>
-            {mailConnections.length > 0 ? <SendAuthorizationSection /> : null}
-            <MailboxConnectionsPanel embedded scope="user" showConnectAction={false} />
           </>
         ) : null}
 
-        {tab === 'chat' ? (
-          <QueryState
-            errorLabel="Could not load your Slack connections."
-            loadingLabel="Loading Slack connections…"
-            query={connections}
-          >
-            {() => (
-              <ConnectionsTable
-                connections={pageRows}
-                emptyMessage="No Slack account connected. Connect Slack to let your Chief of Staff work across your messages."
-                isLoading={false}
-                onOpen={openConnection}
-              />
-            )}
-          </QueryState>
-        ) : null}
+        {tab === 'chat'
+          ? list('Your chat accounts', 'No Slack account connected. Connect Slack to let your Chief of Staff work across your messages.')
+          : null}
 
-        {tab === 'tickets' ? <ProjectToolConnections /> : null}
+        {tab === 'tickets' ? <ProjectToolConnections accounts={rows} loading={accounts.isLoading} /> : null}
 
         {/* The session's team is passed down so a lock set by the team — not
-            only one set by the organisation — greys the control and says so. */}
+            only one set by the organisation — greys the control and says so.
+            Once a personal account exists, its row opens its own page, where
+            the key, the home page and Disconnect live. */}
         {tab === 'browsers' ? (
           <>
-            <CloudBrowserPanel scope="user" teamId={me?.context.teamId ?? null} />
+            {accounts.isLoading || accounts.isError || rows.length > 0
+              ? list('Your cloud browser account', '')
+              : <CloudBrowserPanel scope="user" teamId={me?.context.teamId ?? null} />}
             <MyBrowserLoginsPanel />
           </>
         ) : null}
 
-        {tab === 'ai' ? <><ModelSubscriptionSection /><LocalOllamaSection /></> : null}
+        {tab === 'ai' ? (
+          <>
+            <ModelSubscriptionSection accounts={rows} loading={accounts.isLoading} />
+            <LocalOllamaSection />
+          </>
+        ) : null}
 
-        <GoogleWorkspaceConnectDialog
-          onClose={() => setGoogleWorkspaceOpen(false)}
-          open={googleWorkspaceOpen}
-        />
+        {tab === 'apps' ? (
+          <>
+            {list('Your app connections', 'No app connected for you yet.')}
+            <p className="text-sm text-[color:var(--tx2)]">
+              <Link className="text-[color:var(--lnk)] hover:underline" to="/admin/apps">Browse apps</Link>
+              {' '}to connect one for yourself, a project or the whole company.
+            </p>
+          </>
+        ) : null}
+
+        <GoogleWorkspaceConnectDialog onClose={() => setGoogleWorkspaceOpen(false)} open={googleWorkspaceOpen} />
       </div>
     </SettingsPanel>
   )
