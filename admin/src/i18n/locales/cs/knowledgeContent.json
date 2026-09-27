@@ -190,5 +190,9 @@
   "deleteAttachmentNamed": "Smazat {{filename}}",
   "viewAttachmentNamed": "Zobrazit {{filename}}",
   "previewAttachmentNamed": "Náhled souboru {{filename}}",
-  "attachmentDeleteBody": "Soubor „{{filename}}“ bude z této stránky odstraněn."
+  "attachmentDeleteBody": "Soubor „{{filename}}“ bude z této stránky odstraněn.",
+  "project": "Projekt",
+  "backToFolder": "Zpět do složky",
+  "backToParentPage": "Zpět na nadřazenou stránku",
+  "backToSpace": "Zpět do prostoru"
 }
