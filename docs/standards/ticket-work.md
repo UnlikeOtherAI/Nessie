@@ -624,12 +624,6 @@ routes, and none of it names a machine.
   board and columns (`useTicketTriggerFacts`) and its quiet wake, and says
   what each delivery decided and why (`ticketDeliveryLine`: the skip
   sentence, or the wake reason — a reminder and a quiet wake included).
-  The admin says these from `triggers.json` (`ticket.delivery.*`), and a
-  line may be shorter than `TICKET_TRIGGER_SKIP_SENTENCES` but never says
-  less: who acted, that nothing started or nobody was woken, and — for a
-  refused origin — that a person who can **edit** the board can start it
-  (board *access* is not enough). A session skip names who closed what,
-  and an agents-only document skip which agents' saves do not count.
 - **The work thread** renders each `metadata.ticketWorkEvent` row compactly
   (`TicketWorkEventRow`: *"Woken: Ondrej commented"*, time, no author). A room
   member who cannot edit the ticket's board gets `ChannelPostRefusal`'s line
