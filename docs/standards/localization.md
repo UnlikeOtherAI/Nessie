@@ -23,9 +23,18 @@ preference. The root document's `lang` attribute follows the active language.
 The sign-in screen offers the same seven-language picker before sending a
 person to SSO. A pre-login choice is staged in the 30-day, SameSite=Lax
 `nessie.pending_locale` cookie on the app origin and takes precedence over
-the local-storage first-paint hint. On UOA code exchange, Nessie writes the
-choice to UOA `global.locale` after verifying the login and before returning
-the session; the client clears the cookie after a successful write. If that
+the local-storage first-paint hint. With neither, the picker preselects the
+first supported language from the browser's ordered interface languages. If
+none match, it looks up the device's country through GeoJS and chooses a
+supported language where the country has a clear match. A failed or ambiguous
+lookup uses British English. The GeoJS request has a 1.5-second limit and
+occurs only when the browser offers no supported language. The device contacts
+GeoJS directly, so that service sees its IP; Nessie retains no lookup result.
+Automatic suggestions are not saved to the account. A person changing the
+selection explicitly stages the cookie.
+On UOA code exchange, Nessie writes the choice to UOA `global.locale` after
+verifying the login and before returning the session; the client clears the
+cookie after a successful write. If that
 write fails, the signed-in client retries and retains the cookie until UOA
 confirms it. A local login saves the staged choice through the preferences
 endpoint and clears the cookie after confirmation. The SSO provider's own
