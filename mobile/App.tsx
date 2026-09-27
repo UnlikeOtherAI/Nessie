@@ -352,7 +352,7 @@ const Shell = (): React.JSX.Element => {
     return () => subscription.remove()
   }, [androidScreenShape])
 
-  const keyboardOverlap = useIosKeyboardOverlap(windowHeight)
+  const keyboardOverlap = useIosKeyboardOverlap(windowWidth, windowHeight)
   const keyboardOpen = keyboardOverlap > 0
   const androidKeyboardOpen = useAndroidKeyboardOpen()
 
