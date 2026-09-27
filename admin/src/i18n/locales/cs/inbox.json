@@ -6,6 +6,7 @@
     "unreadOnly": "Pouze nepřečtené",
     "unreadOnlyCount": "Pouze nepřečtené ({{count}})",
     "markAllRead": "Označit vše jako přečtené",
+    "markReadFailed": "Upozornění se nepodařilo označit jako přečtená. Zkuste to znovu.",
     "noUnread": "Žádná nepřečtená upozornění",
     "empty": "Zatím žádná upozornění",
     "loadError": "Upozornění se nepodařilo načíst.",

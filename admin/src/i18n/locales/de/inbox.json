@@ -6,6 +6,7 @@
     "unreadOnly": "Nur ungelesene",
     "unreadOnlyCount": "Nur ungelesene ({{count}})",
     "markAllRead": "Alle als gelesen markieren",
+    "markReadFailed": "Benachrichtigungen konnten nicht als gelesen markiert werden. Versuchen Sie es erneut.",
     "noUnread": "Keine ungelesenen Benachrichtigungen",
     "empty": "Noch keine Benachrichtigungen",
     "loadError": "Benachrichtigungen konnten nicht geladen werden.",

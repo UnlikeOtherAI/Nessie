@@ -1,4 +1,22 @@
 {
+    "sendAuthorization": {
+      "saveError": "No se pudo guardar. Inténtalo de nuevo.",
+      "revoke": "Revocar",
+      "judged": "Sigue tus indicaciones y pregunta si tiene dudas",
+      "onRequest": "Envía cuando se lo pides",
+      "untilRevoked": "Hasta que revoques el permiso",
+      "untilDate": "Hasta el {{date}}",
+      "noDecisions": "Todavía nada",
+      "sentCount": "Envíos: {{count}}",
+      "askedCount": "Consultas: {{count}}",
+      "edit": "Editar",
+      "save": "Guardar",
+      "cancel": "Cancelar",
+      "description": "Estos agentes pueden actuar en tu nombre cuando se lo pides, sin aprobar cada acción. Nunca pueden hacerlo desde una automatización o una programación, ni sobre contenido que no hayas visto.",
+      "empty": "Todavía nada.",
+      "listLabel": "Permisos permanentes de envío",
+      "revokeError": "No se pudo revocar el permiso."
+    },
   "page": {
     "title": "Cuentas conectadas",
     "eyebrow": "Usuario",

@@ -4,12 +4,13 @@ import test from 'node:test'
 import { INTEGRATION_SLUGS, type AccountRecord } from '@nessie/schemas'
 
 import {
-  STATUS_WORD_LABEL,
   accountPagePath,
   agentsSummary,
   nextStepSentence,
   ownerLine,
+  statusWordLabel,
 } from '../src/components/features/accounts/account-presentation'
+import i18n, { initializeLocalization } from '../src/i18n/i18n'
 import { INTEGRATIONS, integrationFor, integrationPath } from '../src/pages/admin/integrations/integrations'
 
 // How an account is said on screen, and the Integrations shelf's registry:
@@ -39,10 +40,20 @@ const account = (overrides: Partial<AccountRecord> = {}): AccountRecord => ({
   ...overrides,
 })
 
-test('the five status words, each in plain words', () => {
-  assert.deepEqual(Object.values(STATUS_WORD_LABEL).sort(), [
-    'Connected', 'Error', 'Needs attention', 'Not finished', 'Turned off',
-  ])
+await initializeLocalization()
+
+test('the five status words follow the viewer language', async () => {
+  const previousLanguage = i18n.language
+  try {
+    await i18n.changeLanguage('en-GB')
+    assert.deepEqual((['connected', 'error', 'needs_attention', 'not_finished', 'turned_off'] as const)
+      .map(statusWordLabel), ['Connected', 'Error', 'Needs attention', 'Not finished', 'Turned off'])
+    await i18n.changeLanguage('cs')
+    assert.deepEqual((['connected', 'error', 'needs_attention', 'not_finished', 'turned_off'] as const)
+      .map(statusWordLabel), ['Připojeno', 'Chyba', 'Vyžaduje pozornost', 'Nedokončeno', 'Vypnuto'])
+  } finally {
+    await i18n.changeLanguage(previousLanguage)
+  }
 })
 
 test('who may use an account is said by its own rule, never as a raw count alone', () => {

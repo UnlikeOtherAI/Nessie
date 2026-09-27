@@ -6,6 +6,7 @@
     "unreadOnly": "Non lues uniquement",
     "unreadOnlyCount": "Non lues uniquement ({{count}})",
     "markAllRead": "Tout marquer comme lu",
+    "markReadFailed": "Impossible de marquer les alertes comme lues. Réessayez.",
     "noUnread": "Aucune alerte non lue",
     "empty": "Aucune alerte pour le moment",
     "loadError": "Impossible de charger les alertes.",

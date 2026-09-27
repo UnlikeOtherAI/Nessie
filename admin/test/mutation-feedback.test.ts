@@ -55,6 +55,8 @@ const REASON = 'Swallowed before the app-wide MutationCache.onError default (aud
   + 'toFormErrors/formErrorMessage here, then delete this line.'
 
 const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
+  'components/features/billing/UoaBillingRecurringAddonsPanel.tsx':
+    'The three mutation errors are read through actionError and rendered beside the offer or inside the cancellation dialog.',
   'components/features/task-sets/TaskSetItemEditor.tsx':
     'Both mutations run inside useFormSubmit; its formError and fieldErrors render beside the item fields.',
   'components/features/agents/AgentOwnershipState.tsx': REASON,

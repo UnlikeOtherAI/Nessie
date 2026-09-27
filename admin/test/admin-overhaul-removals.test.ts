@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { assertTranslationCall } from './support/localization-assertions'
 
 // The surfaces the admin overhaul's §9 removed or held back because nothing
 // depends on them, and the doorways §6.1 added so Alerts is reachable on every
@@ -30,7 +31,7 @@ test('an ordinary tool has no per-agent switch; explicit-grant tools keep theirs
   const detail = readSource('../src/pages/ToolDetailPage.tsx')
   assert.match(detail, /tool\.requiresExplicitGrant \? \(/)
   assert.match(detail, /<ExplicitToolAgentAccessPanel/)
-  assert.match(detail, /chosen on each agent’s own page/)
+  assertTranslationCall(detail, 'workflowTools', 'detail.agentChoiceHint', /chosen on each agent’s own page/)
   const facade = readSource('../src/facades/tool-grants/hooks.ts')
   assert.doesNotMatch(facade, /useCreateToolGrant|useDeleteToolGrant/)
   // No protocol name in the registry's source strip.
@@ -60,9 +61,9 @@ test('Status hides the response agent and contact rules, and a save leaves them 
 test('Access rules pick a role, and a default nothing restores offers no Delete', () => {
   const page = readSource('../src/pages/PolicyPage.tsx')
   assert.doesNotMatch(page, /Actor ID/)
-  assert.match(page, /label="Role"/)
+  assertTranslationCall(page, 'operations', 'policy.roleLabel', /^Role$/)
   assert.match(page, /rule\.defaultRule === 'protected' \? \(/)
-  assert.match(page, /Cannot be deleted/)
+  assertTranslationCall(page, 'operations', 'policy.cannotDelete', /Cannot be deleted/)
 })
 
 test('Alerts is reachable on every shell', () => {

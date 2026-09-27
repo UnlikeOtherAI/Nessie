@@ -1,4 +1,22 @@
 {
+    "sendAuthorization": {
+      "saveError": "Impossibile salvare. Riprova.",
+      "revoke": "Revoca",
+      "judged": "Segue le tue indicazioni e chiede se ha dubbi",
+      "onRequest": "Invia quando glielo chiedi",
+      "untilRevoked": "Finché non revochi il permesso",
+      "untilDate": "Fino al {{date}}",
+      "noDecisions": "Ancora nessuna attività",
+      "sentCount": "Invii: {{count}}",
+      "askedCount": "Richieste di conferma: {{count}}",
+      "edit": "Modifica",
+      "save": "Salva",
+      "cancel": "Annulla",
+      "description": "Questi agenti possono agire per tuo conto quando glielo chiedi, senza approvare ogni azione. Non possono farlo da un’automazione o da una pianificazione, né su contenuti che non hai visto.",
+      "empty": "Ancora nessuna attività.",
+      "listLabel": "Permessi permanenti di invio",
+      "revokeError": "Impossibile revocare il permesso."
+    },
   "page": {
     "title": "Conti collegati",
     "eyebrow": "Utente",

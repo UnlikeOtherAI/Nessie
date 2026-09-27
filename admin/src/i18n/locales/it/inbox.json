@@ -6,6 +6,7 @@
     "unreadOnly": "Solo non letti",
     "unreadOnlyCount": "Solo non letti ({{count}})",
     "markAllRead": "Segna tutti come letti",
+    "markReadFailed": "Impossibile segnare gli avvisi come letti. Riprova.",
     "noUnread": "Nessun avviso non letto",
     "empty": "Nessun avviso per ora",
     "loadError": "Impossibile caricare gli avvisi.",
