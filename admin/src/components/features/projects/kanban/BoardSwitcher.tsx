@@ -1,6 +1,7 @@
 import type { BoardRecord } from '../../../../facades/boards/hooks'
 import { useTranslation } from 'react-i18next'
 import { TabBar } from '../../../primitives/TabBar'
+import { projectBoardName } from '../board-name-presentation'
 
 type BoardSwitcherProps = {
   boards: BoardRecord[]
@@ -34,7 +35,7 @@ export const BoardSwitcher = ({ boards, activeBoardId, onSelect }: BoardSwitcher
         // The strip takes a plain string, so a board's emoji rides in front of
         // its name — the same glyph the sidebar row shows, in the one place a
         // board is chosen without the sidebar.
-        label: board.iconEmoji ? `${board.iconEmoji} ${board.name}` : board.name,
+        label: board.iconEmoji ? `${board.iconEmoji} ${projectBoardName(board, t)}` : projectBoardName(board, t),
         testId: `board-tab-${board.id}`,
         value: board.id,
       }))}

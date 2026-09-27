@@ -7,6 +7,7 @@ import { Input, Select } from '../../../components/shared/FormControls'
 import { CATEGORY_ORDER } from '../../../components/features/projects/kanban/kanban-config'
 import { Pill } from '../../../components/primitives/Pill'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
+import { projectBoardColumnName } from '../../../components/features/projects/board-name-presentation'
 
 const CategorySelect = ({
   value,
@@ -231,7 +232,7 @@ const ColumnRow = ({
           remove.mutate(column.id)
         }}
         open={deleteOpen}
-        title={t('boardSettings.deleteColumnTitle', { name: column.name })}
+        title={t('boardSettings.deleteColumnTitle', { name: projectBoardColumnName(column, t) })}
       />
     </>
   )

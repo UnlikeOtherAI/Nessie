@@ -25,4 +25,8 @@ test('the default board is the project default, first in the strip', () => {
   const data = defaultBoardCreateData('00000000-0000-4000-8000-000000000001')
   assert.equal(data.isDefault, true)
   assert.equal(data.position, 0)
+  assert.equal(data.systemNameKey, 'main')
+  assert.deepEqual(data.columns.create.map((column) => column.systemNameKey), [
+    'todo', 'in_progress', 'review', 'done',
+  ])
 })

@@ -883,5 +883,16 @@
     "remove": "Rimuovi icona della bacheca",
     "removeNamed": "Rimuovi icona della bacheca {{name}}",
     "useDefault": "Usa l’icona predefinita"
+  },
+  "boardNames": {
+    "board": {
+      "main": "Bacheca principale"
+    },
+    "column": {
+      "todo": "Da fare",
+      "in_progress": "In corso",
+      "review": "Revisione",
+      "done": "Completato"
+    }
   }
 }

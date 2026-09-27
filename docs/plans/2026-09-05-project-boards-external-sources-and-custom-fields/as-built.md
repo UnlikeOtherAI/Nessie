@@ -10,6 +10,17 @@ fact. Read this before treating any section above as a description of the code.
 
 ### Deltas
 
+- **Built-in board labels are localized without rewriting authored names.**
+  `Board.systemNameKey` and `BoardColumn.systemNameKey` identify an unrenamed
+  product-provided label independently of its stored English seed copy. The
+  API returns those nullable keys, and project surfaces translate only a
+  present key for the current viewer. Editing a name clears its key; a custom
+  name remains verbatim even if it matches one of the built-in labels. The
+  migration backfills only the untouched default board with its exact four
+  default columns, no board icon or filter changes, unchanged create/update
+  timestamps, and no recorded creator; all other historical rows keep a null
+  key.
+
 - **Board administration now has its own project flow.**
   `/projects/:projectId/boards` is the table of every board, and its one
   primary action opens the shared New board dialog. A new board lands on

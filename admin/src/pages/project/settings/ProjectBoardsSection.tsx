@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import { BoardCreateDialog } from '../../../components/features/projects/kanban/BoardCreateDialog'
 import { BoardIcon } from '../../../components/features/projects/kanban/BoardIcon'
+import { projectBoardName } from '../../../components/features/projects/board-name-presentation'
 import { DataTable } from '../../../components/shared/DataTable'
 import { EmptyState } from '../../../components/shared/EmptyState'
 import { Section } from '../../../components/shared/PageBody'
@@ -86,7 +87,7 @@ export const ProjectBoardsSection = ({ canModify, projectId }: ProjectBoardsSect
                   <span className="flex min-w-0 flex-col gap-0.5">
                     <span className="flex min-w-0 items-center gap-2 font-medium">
                       <BoardIcon iconEmoji={board.iconEmoji} size="md" />
-                      <span className="break-words">{board.name}</span>
+                      <span className="break-words">{projectBoardName(board, t)}</span>
                     </span>
                     <span className="text-xs text-[color:var(--tx3)]">
                       {t(board.style === 'scrum' ? 'boardDirectory.iterations' : 'boardDirectory.kanban')} · {board.isDefault ? t('boardDirectory.default') : t('boardDirectory.notDefault')} · {t('boardDirectory.columnCount', { count: board.columns.length })}

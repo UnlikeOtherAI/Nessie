@@ -883,5 +883,16 @@
     "remove": "Quitar icono del tablero",
     "removeNamed": "Quitar icono del tablero {{name}}",
     "useDefault": "Usar el icono predeterminado"
+  },
+  "boardNames": {
+    "board": {
+      "main": "Tablero principal"
+    },
+    "column": {
+      "todo": "Por hacer",
+      "in_progress": "En curso",
+      "review": "Revisión",
+      "done": "Hecho"
+    }
   }
 }
