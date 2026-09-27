@@ -1,5 +1,4 @@
 import { Fragment } from 'react'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { Link } from 'react-router-dom'
 import { useCanModifyProject } from '../../facades/projects/administration'
 import { useProjectBoards } from '../../facades/boards/hooks'
@@ -15,12 +14,8 @@ import { SidebarTreeChevron } from '../../components/primitives/SidebarTree'
  * uses. `.admin-sb-item.active svg` lifts it to the readable foreground when
  * the row is selected, so nothing here has to know about selection.
  */
-const rowIcon = (icon: typeof BOARD_ICON) => (
-  <FontAwesomeIcon
-    className="h-3.5 w-3.5 flex-shrink-0 text-[color:var(--tx3)]"
-    fixedWidth
-    icon={icon}
-  />
+const rowIcon = (Icon: typeof BOARD_ICON) => (
+  <Icon aria-hidden="true" className="h-4 w-4 flex-shrink-0 text-[color:var(--tx3)]" strokeWidth={1.8} />
 )
 
 /** Which list a row belongs to, so Starred and Projects can show one project twice. */

@@ -1,4 +1,3 @@
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { BOARD_ICON } from '../../../../navigation/project-sections'
 
 type BoardIconProps = {
@@ -10,7 +9,7 @@ type BoardIconProps = {
 }
 
 const BOX = {
-  sm: 'h-3.5 w-3.5 text-[13px]',
+  sm: 'h-4 w-4 text-[16px]',
   md: 'h-5 w-5 text-[17px]',
 } as const
 
@@ -32,6 +31,6 @@ export const BoardIcon = ({ className, iconEmoji, size = 'sm' }: BoardIconProps)
       className,
     ].filter(Boolean).join(' ')}
   >
-    {iconEmoji ?? <FontAwesomeIcon className="h-full w-full" fixedWidth icon={BOARD_ICON} />}
+    {iconEmoji ?? <BOARD_ICON aria-hidden="true" className="h-full w-full" strokeWidth={1.8} />}
   </span>
 )
