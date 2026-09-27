@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from 'react'
+import { Settings } from 'lucide-react'
 import { createPortal } from 'react-dom'
 import { Link, useNavigate } from 'react-router-dom'
 import { ProjectAvatar } from '../../components/primitives/ProjectAvatar'
@@ -170,6 +171,7 @@ export const ProjectRow = ({
                       style={menuPosition}
                     >
                       <button onClick={openSettings} role="menuitem" type="button">
+                        <Settings aria-hidden="true" className="h-4 w-4 flex-shrink-0 text-[color:var(--tx3)]" strokeWidth={1.8} />
                         Project settings
                       </button>
                     </div>
