@@ -17,5 +17,6 @@ dist/
 /ios/
 /android/
 /google-services.json
+/GoogleService-Info.plist
 *.log
 .DS_Store
