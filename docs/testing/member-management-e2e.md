@@ -15,8 +15,12 @@ access, live permission withdrawal, request refusal and list refreshes.
 A team roster is a named team: every team-scoped write carries it, and the
 confirmations name it ("Ondřej Novák is now in Design."). `?otherTeam=1` shows
 a team the viewer reads without working in it — its roster read, a role
-change and an invitation all name that team, and its Automatic team access tab
-is not offered, because a team's rules routes read the working team only.
+change and an invitation all name that team. Every case runs signed out except
+`&signedIn=1`, which gives the fixture a session on an instance with automatic
+team access switched on: on that other team the Automatic team access tab is
+offered, its rules read and the repair of its own rule both name the team, and
+the working team's rule is not shown under its name. The working team's repair
+names its team too.
 
 Each action that closes its dialog — adding an existing member, sending,
 resending and cancelling an invitation — is confirmed by a toast in the shell's
