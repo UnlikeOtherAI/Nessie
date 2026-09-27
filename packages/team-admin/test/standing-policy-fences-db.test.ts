@@ -13,7 +13,7 @@ import {
 import { ExecutorCapabilityDescriptorSchema, ticketWorkCodingSessionContext } from '@nessie/schemas'
 
 import { unbindAgentFromChannel } from '../src/agent-bindings.js'
-import { deleteBoard, deleteBoardColumn } from '../src/board-structure.js'
+import { removeBoard, deleteBoardColumn } from '../src/board-structure.js'
 import { deleteChannel, setChannelArchived, updateChannel } from '../src/channel-manage.js'
 import { deleteProject } from '../src/project-delete.js'
 import { endStandingPoliciesForAuthorInTransaction } from '../src/standing-policy-fences.js'
@@ -218,7 +218,7 @@ dbTest('the project, the board or a start-work column gone ends it', async () =>
       data: { name: 'Spare', organizationId: fence.world.organizationId, position: 1, projectId: fence.world.projectId },
     })
     const { board, projectId } = fence.world
-    assert.deepEqual(await deleteBoard(prisma, projectId, board, spare.id, fence.world.authorId), { ok: true })
+    assert.deepEqual(await removeBoard(prisma, projectId, board, { action: 'move', targetBoardId: spare.id }, fence.world.authorId), { ok: true })
     await assertEnded(prisma, fence, 'scope_archived', fence.world.authorId)
   })
   await withFence(async (fence, prisma) => {

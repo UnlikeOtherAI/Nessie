@@ -1,11 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { BoardIconField } from '../../components/features/projects/kanban/BoardIconField'
 import { projectBoardColumnName, projectBoardName } from '../../components/features/projects/board-name-presentation'
 import { ProjectPageHeader } from '../../components/features/projects/ProjectPageHeader'
 import { TabBar } from '../../components/primitives/TabBar'
-import { ConfirmDialog } from '../../components/shared/ConfirmDialog'
 import { FormError, FormSuccess } from '../../components/shared/FormActions'
 import { FormField } from '../../components/shared/FormField'
 import { Input, Select } from '../../components/shared/FormControls'
@@ -13,7 +12,6 @@ import { PageBody, Section } from '../../components/shared/PageBody'
 import { QueryState } from '../../components/shared/QueryState'
 import { useProjectSources } from '../../facades/board-sources/hooks'
 import {
-  useDeleteBoard,
   useProjectBoards,
   useUpdateBoard,
   type BoardRecord,
@@ -25,6 +23,8 @@ import { useProjects } from '../../facades/projects/hooks'
 import { usePhoneNavigation } from '../../layouts/admin-shell/PhoneNavigationProvider'
 import { projectSettingsPath } from '../../navigation/project-sections'
 import { useTabParam } from '../../navigation/useTabParam'
+import { ArchivedBoardSection } from './settings/ArchivedBoardSection'
+import { BoardRemovalSection } from './settings/BoardRemovalSection'
 import { BoardColumnsEditor, type BindableState } from './settings/BoardColumnsEditor'
 import { BoardWatchersEditor } from './settings/BoardWatchersEditor'
 import { LabelsSettingsSection } from './settings/LabelsSettingsSection'
@@ -47,13 +47,9 @@ const BoardGeneralSettings = ({
   projectId: string
 }) => {
   const { t } = useTranslation('projects')
-  const navigate = useNavigate()
   const updateBoard = useUpdateBoard(projectId)
-  const deleteBoard = useDeleteBoard(projectId)
   const [name, setName] = useState(board.name)
   const [nameError, setNameError] = useState<string | undefined>()
-  const [deleteOpen, setDeleteOpen] = useState(false)
-  const replacement = boards.find((item) => item.id !== board.id)
 
   useEffect(() => {
     setName(board.name)
@@ -80,21 +76,6 @@ const BoardGeneralSettings = ({
     setNameError(undefined)
     if (trimmed === board.name) return
     update({ name: trimmed })
-  }
-
-  const remove = () => {
-    deleteBoard.mutate(
-      {
-        id: board.id,
-        ...(board.isDefault && replacement ? { newDefaultBoardId: replacement.id } : {}),
-      },
-      {
-        onError: (cause) => onSaveError(formErrorMessage(cause, t('boardSettings.deleteError'))),
-        // The deleted board's settings are gone: replace the entry with the
-        // board list rather than leaving a Back that lands on nothing.
-        onSuccess: () => void navigate(projectSettingsPath(projectId, 'boards'), { replace: true }),
-      },
-    )
   }
 
   return (
@@ -145,29 +126,7 @@ const BoardGeneralSettings = ({
           )}
         </div>
       </Section>
-      <Section description={t('boardSettings.deleteDescription')} title={t('boardSettings.deleteBoard')}>
-        <button
-          className="admin-button admin-button-danger"
-          disabled={boards.length <= 1 || deleteBoard.isPending}
-          onClick={() => setDeleteOpen(true)}
-          type="button"
-        >
-          {t('boardSettings.deleteBoard')}
-        </button>
-        {boards.length <= 1 ? <p className="mt-2 text-sm text-[color:var(--tx3)]">{t('boardSettings.minimumBoard')}</p> : null}
-      </Section>
-      <ConfirmDialog
-        body={t('boardSettings.deleteConfirmBody')}
-        confirmLabel={t('boardSettings.deleteBoard')}
-        destructive
-        onCancel={() => setDeleteOpen(false)}
-        onConfirm={() => {
-          setDeleteOpen(false)
-          remove()
-        }}
-        open={deleteOpen}
-        title={t('boardSettings.deleteConfirmTitle', { name: projectBoardName(board, t) })}
-      />
+      <BoardRemovalSection board={board} boards={boards} projectId={projectId} />
     </>
   )
 }
@@ -179,6 +138,7 @@ export const BoardSettingsPage = () => {
   const navigation = usePhoneNavigation()
   const { data: projects = [] } = useProjects()
   const boardsQuery = useProjectBoards(projectId)
+  const archivedBoardsQuery = useProjectBoards(projectId, true)
   const canAdminister = useCanModifyProject(projectId ?? '')
   const [tab, selectTab] = useTabParam('tab', TABS, 'general')
   const sourcesQuery = useProjectSources(
@@ -186,9 +146,10 @@ export const BoardSettingsPage = () => {
   )
   const [saveState, setSaveState] = useState<SaveState>({ status: 'idle' })
   const boards = boardsQuery.data ?? []
-  const board = boards.find((item) => item.id === boardId) ?? null
+  const board = boards.find((item) => item.id === boardId)
+    ?? archivedBoardsQuery.data?.find((item) => item.id === boardId) ?? null
   const project = projects.find((item) => item.id === projectId)
-  const openBoardHref = board && projectId
+  const openBoardHref = board && !board.archivedAt && projectId
     ? board.isDefault
       ? `/projects/${projectId}/board`
       : `/projects/${projectId}/board?board=${encodeURIComponent(board.id)}`
@@ -239,7 +200,7 @@ export const BoardSettingsPage = () => {
         onBack={() => navigation?.back({ fallback: projectSettingsPath(projectId, 'boards') })}
         project={project}
         subtitle={project?.name}
-        tabs={board ? (
+        tabs={board && !board.archivedAt ? (
           <TabBar
             ariaLabel={t('boardSettings.title')}
             idPrefix="board-settings"
@@ -262,10 +223,12 @@ export const BoardSettingsPage = () => {
         <QueryState
           errorLabel={t('boardSettings.loadError')}
           loadingLabel={t('boardSettings.loading')}
-          query={boardsQuery}
+          query={boardsQuery.data?.some((item) => item.id === boardId) ? boardsQuery : archivedBoardsQuery}
         >
           {() => !board ? (
             <p className="text-sm text-[color:var(--tx3)]">{t('boardSettings.missing')}</p>
+          ) : board.archivedAt ? (
+            <ArchivedBoardSection board={board} boards={boards} canModify={canAdminister} projectId={projectId} />
           ) : (
           <>
             <FormSuccess>{saveState.status === 'success' ? t('boardSettings.saved') : undefined}</FormSuccess>

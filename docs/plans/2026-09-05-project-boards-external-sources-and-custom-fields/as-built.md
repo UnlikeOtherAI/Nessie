@@ -29,8 +29,8 @@ fact. Read this before treating any section above as a description of the code.
   removed; legacy `/settings?section=boards` links replace to the directory or
   selected board, preserving `board` and `create=board`. The directory returns
   to the working board and an individual board settings page returns to the
-  directory. Boards own their tickets and their columns; deleting a board
-  moves its tickets to the project's default board.
+  directory. Boards own their tickets and their columns. Removal now asks for
+  an explicit ticket disposition; see [board lifecycle](../../standards/board-lifecycle.md).
 
 - **Changing the default no longer moves existing work.** `Task.boardId = null`
   means the default board at the time a board-unaware writer creates the task.
@@ -120,8 +120,8 @@ fact. Read this before treating any section above as a description of the code.
   waiting for the next poll (*every 5 min*). The sync action already existed;
   the only door to it was Settings, which is not where "is this current?" is
   asked. Its board-scoped source read uses the complete server-side task pool,
-  not the 500 rendered cards; the default board still keeps connected sources
-  visible before they have a card, while an explicit native/source filter wins.
+  not the 500 rendered cards; each source stays visible on its owning board
+  before it has a card, while an explicit native/source filter wins.
 - **Source controls now stay usable on touch screens.** Source rows, the board
   strip and Connect source dialog actions expose 44px settings, sync and
   connection targets. State, field and people mappings stack their name above

@@ -183,6 +183,7 @@ export const BoardSourceConnectionRecordSchema = z.object({
 export type BoardSourceConnectionRecord = z.infer<typeof BoardSourceConnectionRecordSchema>
 
 export const BoardSourceRecordSchema = z.object({
+  boardId: z.string().uuid().nullable().optional(),
   id: z.string().uuid(),
   projectId: ProjectIdSchema,
   connectionId: z.string().uuid(),
@@ -265,6 +266,7 @@ export type TaskExternalLinkRecord = z.infer<typeof TaskExternalLinkRecordSchema
 
 export const CreateBoardSourceBodySchema = z
   .object({
+    boardId: z.string().uuid().optional(),
     connectionId: z.string().uuid(),
     container: z.record(z.string(), z.unknown()),
     name: NonEmptyStringSchema.max(120).optional(),

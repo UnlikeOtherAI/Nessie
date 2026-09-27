@@ -180,6 +180,7 @@ export const useCreateProjectSource = (projectId: string) => {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (input: {
+      boardId?: string
       connectionId: string
       container: Record<string, unknown>
       name?: string

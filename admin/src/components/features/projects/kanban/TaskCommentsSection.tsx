@@ -13,6 +13,7 @@ import { TaskCommentRow } from './TaskCommentRow'
 
 type TaskCommentsSectionProps = {
   canComment: boolean
+  readOnly?: boolean
   externalLink: TaskExternalLinkRecord | null
   projectId: string | null
   taskId: string
@@ -49,7 +50,9 @@ const AudienceLine = ({
  * `task.activity` refreshes the list, so a colleague's comment arrives
  * without a reload.
  */
-export const TaskCommentsSection = ({ canComment, externalLink, projectId, taskId }: TaskCommentsSectionProps) => {
+export const TaskCommentsSection = ({
+  canComment, readOnly = false, externalLink, projectId, taskId,
+}: TaskCommentsSectionProps) => {
   const { t } = useTranslation('projects')
   const { token } = useAuthSession()
   const commentsQuery = useTaskComments(taskId)
@@ -88,7 +91,7 @@ export const TaskCommentsSection = ({ canComment, externalLink, projectId, taskI
         <ul className="grid divide-y divide-[color:var(--sep)]" ref={listRef}>
           {comments.map((comment) => (
             <TaskCommentRow
-              comment={comment}
+              comment={readOnly ? { ...comment, viewerCanEdit: false, viewerCanDelete: false } : comment}
               key={comment.id}
               mirrored={Boolean(externalLink)}
               onOpenAttachment={openAttachment}

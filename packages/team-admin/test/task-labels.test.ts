@@ -6,7 +6,7 @@ import { PrismaClient } from '@prisma/client'
 import {
   createBoardLabel,
   createProjectTask,
-  deleteBoard,
+  removeBoard,
   deleteBoardLabel,
   listBoardLabels,
   listProjectLabels,
@@ -366,10 +366,10 @@ runDatabaseTest('deleting a board leaves its labels, and their links, on the def
     data: [devOnly, devBug].map((label) => ({ taskId: s.nativeTaskId, labelId: label.id })),
   })
 
-  assert.deepEqual(await deleteBoard(prisma, s.projectId, s.devBoard.id), { ok: true })
+  assert.deepEqual(await removeBoard(prisma, s.projectId, s.devBoard.id, { action: 'move', targetBoardId: s.board.id }), { ok: true })
 
   const task = await prisma.task.findUniqueOrThrow({ where: { id: s.nativeTaskId } })
-  assert.equal(task.boardId, null, 'the ticket fell back to the default board')
+  assert.equal(task.boardId, s.board.id, 'the ticket moved explicitly to the chosen board')
   const labels = await labelRowsOf(prisma, s.nativeTaskId)
   assert.deepEqual(labels.map((label) => [label.name, label.boardId]), [['bug', s.board.id], ['Dev only', s.board.id]])
   // A label with no equivalent moves as the same row; a same-name one merges.

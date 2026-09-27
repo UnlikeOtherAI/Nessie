@@ -25,7 +25,7 @@ type TemplateChoice = {
   template: AgentTodoTemplateRecord
 }
 
-export const TaskChecklistTab = ({ taskId }: { taskId: string }) => {
+export const TaskChecklistTab = ({ taskId, readOnly = false }: { taskId: string; readOnly?: boolean }) => {
   const { t } = useTranslation('projects')
   const apiClient = useApiClient()
   const { data: agents = [] } = useAgents()
@@ -58,7 +58,7 @@ export const TaskChecklistTab = ({ taskId }: { taskId: string }) => {
   }, [taskId])
 
   const templates = useQuery<TemplateChoice[]>({
-    enabled: agents.length > 0,
+    enabled: !readOnly && agents.length > 0,
     queryFn: async () => {
       const choices = await Promise.all(
         agents
@@ -87,6 +87,7 @@ export const TaskChecklistTab = ({ taskId }: { taskId: string }) => {
   if (checklist.isError) {
     return <Notice tone="danger">{t('checklist.loadError')}</Notice>
   }
+  if (!checklist.data && readOnly) return <EmptyState>{t('checklist.empty')}</EmptyState>
   if (!checklist.data) {
     return (
       <section className="grid gap-4">
@@ -153,10 +154,10 @@ export const TaskChecklistTab = ({ taskId }: { taskId: string }) => {
     <section className="grid gap-4" data-testid="task-checklist">
       <h3 className="text-sm font-semibold text-[color:var(--tx)]">{checklist.data.title}</h3>
       {checklist.data.steps.map((step) => {
-        const result = resultsDraft.draft[step.key] ?? step.result ?? ''
+        const result = (readOnly ? step.result : resultsDraft.draft[step.key] ?? step.result) ?? ''
         const pending = pendingStepKeys.has(step.key)
         const save = (completed = Boolean(step.completedAt)) => {
-          if (pendingStepKeysRef.current.has(step.key)) return
+          if (readOnly || pendingStepKeysRef.current.has(step.key)) return
 
           const savedResult = result
           const nextPending = new Set(pendingStepKeysRef.current).add(step.key)
@@ -223,7 +224,7 @@ export const TaskChecklistTab = ({ taskId }: { taskId: string }) => {
                 aria-label={t('checklist.completeStep', { title: step.title })}
                 checked={Boolean(step.completedAt)}
                 className="mt-0.5 h-4 w-4 flex-none accent-[color:var(--accent)]"
-                disabled={pending}
+                disabled={readOnly || pending}
                 onChange={(event) => save(event.target.checked)}
                 type="checkbox"
               />
@@ -249,19 +250,20 @@ export const TaskChecklistTab = ({ taskId }: { taskId: string }) => {
                 })
               }}
               placeholder={t('checklist.resultPlaceholder')}
+              readOnly={readOnly}
               rows={2}
               value={result}
             />
-            <div>
+            {!readOnly ? <div>
               <button
                 className="admin-button"
-                disabled={pending}
+                disabled={readOnly || pending}
                 onClick={() => save()}
                 type="button"
               >
                 {pending ? t('checklist.saving') : t('checklist.saveResult')}
               </button>
-            </div>
+            </div> : null}
             {saveStatus[step.key] ? (
               <p className="text-sm text-[color:var(--tx2)]" role="status">
                 {saveStatus[step.key]}

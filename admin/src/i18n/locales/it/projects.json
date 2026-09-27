@@ -507,10 +507,10 @@
     "icon": "Icona",
     "isDefault": "Questa è la board predefinita del progetto.",
     "makeDefault": "Imposta come predefinita",
-    "deleteDescription": "Eliminando una board rimuovi le colonne e le posizioni delle schede. I ticket tornano alla board predefinita del progetto.",
+    "deleteDescription": "Scegli cosa fare di questa bacheca e delle sue attività.",
     "deleteBoard": "Elimina board",
     "minimumBoard": "Un progetto deve avere almeno una board.",
-    "deleteConfirmBody": "Le colonne e le posizioni delle schede verranno eliminate. I ticket passeranno alla board predefinita del progetto.",
+    "deleteConfirmBody": "Confermi? Tutte le attività Nessie di questa bacheca verranno eliminate definitivamente, comprese quelle archiviate e i relativi commenti. Questa azione non può essere annullata. Le attività dei fornitori esterni non vengono eliminate.",
     "deleteConfirmTitle": "Eliminare la board “{{name}}”?",
     "columns": "Colonne",
     "watchers": "Osservatori",
@@ -894,5 +894,26 @@
       "review": "Revisione",
       "done": "Completato"
     }
+  },
+  "boardRemoval": {
+    "description": "Scegli cosa fare di questa bacheca e delle sue attività.",
+    "title": "Rimuovere “{{name}}”?",
+    "ticketChoice": "Cosa fare delle attività?",
+    "delete": "Elimina tutte le attività",
+    "archive": "Archivia bacheca",
+    "move": "Sposta in un’altra bacheca",
+    "deleteHelp": "Elimina definitivamente la bacheca e tutte le sue attività Nessie. Scollega le sue fonti. Le attività in Linear e presso altri fornitori non vengono eliminate.",
+    "archiveHelp": "Conserva la bacheca e le sue attività in sola lettura in Impostazioni progetto → Bacheche. Interrompi la sincronizzazione e il lavoro pianificato della bacheca.",
+    "moveHelp": "Sposta tutte le attività e le fonti collegate nella bacheca scelta, poi elimina questa bacheca. Gli stati delle attività vengono mantenuti.",
+    "destination": "Bacheca di destinazione",
+    "replacement": "Nuova bacheca predefinita",
+    "chooseBoard": "Scegli una bacheca",
+    "continue": "Continua",
+    "confirmTitle": "Eliminare “{{name}}” e tutte le sue attività?",
+    "confirmBody": "Confermi? Tutte le attività Nessie di questa bacheca verranno eliminate definitivamente, comprese quelle archiviate e i relativi commenti. Questa azione non può essere annullata. Le attività dei fornitori esterni non vengono eliminate.",
+    "boardStatus": "Stato della bacheca",
+    "activeBoards": "Bacheche attive",
+    "archivedBoards": "Bacheche archiviate",
+    "archivedNotice": "Questa bacheca è archiviata. Le attività sono in sola lettura. Gli aggiornamenti delle fonti e il lavoro pianificato della bacheca sono interrotti."
   }
 }

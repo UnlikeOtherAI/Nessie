@@ -6,7 +6,7 @@ import { PrismaClient } from '@prisma/client'
 
 import {
   createBoard,
-  deleteBoard,
+  removeBoard,
   listBoardTasks,
   listBoards,
   moveProjectTaskToColumn,
@@ -384,7 +384,7 @@ runDatabaseTest('dropping a ticket on another board’s column moves it there', 
   }
 })
 
-runDatabaseTest('deleting a board returns its tickets to the default board', async () => {
+runDatabaseTest('explicitly moving a deleted board sends its tickets to the chosen board', async () => {
   const prisma = new PrismaClient()
   const seeded = await seed(prisma)
   try {
@@ -398,7 +398,7 @@ runDatabaseTest('deleting a board returns its tickets to the default board', asy
       data: { boardId: second.id },
     })
 
-    const deleted = await deleteBoard(prisma, seeded.projectId, second.id)
+    const deleted = await removeBoard(prisma, seeded.projectId, second.id, { action: 'move', targetBoardId: defaultBoard.id })
     assert.ok(!('error' in deleted), JSON.stringify(deleted))
 
     // ON DELETE SET NULL, never CASCADE: deleting a board has never deleted

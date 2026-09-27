@@ -196,10 +196,9 @@ export const resolveTaskHomeBoard = async (
  *
  * `Task.boardId` names the board; `null` is "the project's default board", so
  * every task written by something that knows nothing about boards — an agent
- * run, a trigger, an inbound email, an external source sync — lands on the
- * board the project opens on rather than nowhere. Deleting a board sets its
- * tasks' `board_id` back to NULL (`ON DELETE SET NULL`), which returns the
- * work to the default board instead of destroying it.
+ * run, a trigger, an inbound email — lands on the board the project opens on.
+ * External sync uses its source's fixed board. Removal explicitly deletes,
+ * archives or moves the entire pool before the board can disappear.
  */
 export const boardTaskPoolWhere = (board: {
   id: string

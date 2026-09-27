@@ -89,11 +89,15 @@ export const createBoardSourceWriteBack = (deps: WriteBackDeps): BoardSourceWrit
     const link = await prisma.taskExternalLink.findUnique({
       where: { taskId },
       include: {
+        task: { select: { board: { select: { archivedAt: true } } } },
         source: { include: { connection: { select: { externalTenantId: true } } } },
       },
     })
     // Not mirrored: nothing to write back, and the caller proceeds normally.
     if (!link) return null
+    if (link.task.board?.archivedAt) {
+      return { error: 'SOURCE_UNAVAILABLE', detail: 'This board is archived.' }
+    }
 
     const source = link.source
     const stateMapping = parseStateMapping(source.stateMapping)
@@ -314,19 +318,23 @@ export const createBoardSourceCommentWriteBack = (
   const loadImported = async (commentId: string) => {
     const comment = await prisma.taskComment.findUnique({
       where: { id: commentId },
-      select: { externalId: true, source: true },
+      select: { externalId: true, source: true, task: { select: { board: { select: { archivedAt: true } } } } },
     })
     if (!comment?.externalId || !comment.source) return null
-    return { externalId: comment.externalId, source: comment.source }
+    return { externalId: comment.externalId, source: comment.source, archived: Boolean(comment.task.board?.archivedAt) }
   }
 
   return {
     create: async ({ taskId, body }) => {
       const link = await prisma.taskExternalLink.findUnique({
         where: { taskId },
-        select: { externalId: true, externalKey: true, source: true },
+        select: {
+          externalId: true, externalKey: true, source: true,
+          task: { select: { board: { select: { archivedAt: true } } } },
+        },
       })
       if (!link) return { propagated: false, reason: 'not_mirrored' }
+      if (link.task.board?.archivedAt) return { error: 'SOURCE_UNAVAILABLE', detail: 'This board is archived.' }
       const source = link.source
       if (source.writeMode === 'read_only') return { propagated: false, reason: 'read_only' }
       const prepared = await prepare(source)
@@ -348,6 +356,7 @@ export const createBoardSourceCommentWriteBack = (
     update: async ({ commentId, body }) => {
       const imported = await loadImported(commentId)
       if (!imported) return null
+      if (imported.archived) return { error: 'SOURCE_UNAVAILABLE', detail: 'This board is archived.' }
       const { source } = imported
       if (source.writeMode === 'read_only') return readOnly(source.provider)
       const prepared = await prepare(source)
@@ -369,6 +378,7 @@ export const createBoardSourceCommentWriteBack = (
     remove: async ({ commentId }) => {
       const imported = await loadImported(commentId)
       if (!imported) return null
+      if (imported.archived) return { error: 'SOURCE_UNAVAILABLE', detail: 'This board is archived.' }
       const { source } = imported
       if (source.writeMode === 'read_only') return readOnly(source.provider)
       const prepared = await prepare(source)
