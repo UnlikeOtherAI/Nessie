@@ -271,6 +271,7 @@
   "editor": {
     "editDescription": "Configurazione: {{type}}",
     "createDescription": "Scegli cosa attiva un agente o un flusso di lavoro e come deve essere eseguito.",
+    "createDescriptionFor": "Scegli cosa attiva {{name}} e come deve essere eseguito.",
     "editTitle": "Modifica trigger",
     "createTitle": "Crea un trigger",
     "description": "Descrizione",
@@ -820,6 +821,8 @@
       "visibility": "è leggibile solo da {{audience}}"
     },
     "visibility": {
+      "team": "membri del team",
+      "channel": "membri del canale",
       "owner": "proprietario",
       "project": "membri del progetto",
       "organization": "membri dell’organizzazione",

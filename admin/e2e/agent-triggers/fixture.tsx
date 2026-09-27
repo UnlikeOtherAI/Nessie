@@ -4,11 +4,14 @@ import { useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 
+import { AgentTriggerPanel } from '../../src/components/features/agents/AgentTriggerPanel'
 import { KanbanBoard } from '../../src/components/features/projects/kanban/KanbanBoard'
 import type { BoardColumnView } from '../../src/components/features/projects/kanban/kanban-config'
 import { BoardStartWorkDialog } from '../../src/components/features/ticket-work/BoardStartWorkDialog'
 import { TriggerDetail } from '../../src/components/features/triggers/TriggerDetail'
 import { TriggerEditorDialog } from '../../src/components/features/triggers/TriggerEditorDialog'
+import { WorkflowInstallationDetail } from '../../src/components/features/workflows/WorkflowInstallationDetail'
+import { initializeLocalization } from '../../src/i18n/i18n'
 import type { AgentRecord, AgentTriggerRecord, ChannelRecord } from '../../src/lib/api-client'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { DocsScenario, DocumentDetailScenario, documentGet, refuseDocumentCreate } from './documents'
@@ -26,7 +29,10 @@ import '../../src/styles.css'
  * `TriggerDetail` render; only the transport is fake, and every write lands on
  * `window.__agentTriggersFixture` for the runner to read. `?scenario=` picks:
  * `create` (the type picker, and a webhook create), `workflow` (the picker for
- * a workflow target), `ticket` (a ticket trigger refused on a field, then
+ * a workflow target), `agent` (the real `AgentTriggerPanel` of the CTO, whose
+ * editor is locked to it; `&channel=` is the conversation it sits in),
+ * `workflow-page` (the real `WorkflowInstallationDetail`, whose editor is
+ * locked to its installation), `ticket` (a ticket trigger refused on a field, then
  * created), `document` (a document trigger refused on its space, then
  * created), `board` (the column badge, card dots and the column menu that
  * opens the editor prefilled), `detail` and `document-detail` (a ticket or
@@ -66,7 +72,7 @@ try {
 } catch {
   // A draft left by a previous run would change what the dialog shows.
 }
-if (scenario === 'page') installTriggerPageSession(params.get('viewer') ?? 'owner')
+if (scenario === 'page' || scenario === 'agent') installTriggerPageSession(params.get('viewer') ?? 'owner')
 
 const agents = [
   {
@@ -288,14 +294,35 @@ const BoardScenario = () => {
 }
 
 // `workflow`: the editor opens on a workflow target, which can hold neither agent-only type.
-const workflowInstallations = scenario === 'workflow'
-  ? [{ id: '60000000-0000-4000-8000-000000000040', status: 'active', workflowTemplateId: 'tpl' }] as never[]
-  : []
-const workflowTemplates = scenario === 'workflow' ? [{ id: 'tpl', name: 'Nightly digest' }] as never[] : []
+const installation = {
+  active: true, channelId: null, createdAt: T0, id: '60000000-0000-4000-8000-000000000040', status: 'active',
+  updatedAt: T0, workflowTemplateId: 'tpl', workflowTemplateVersion: 1,
+}
+const workflowInstallations = scenario.startsWith('workflow') ? [installation] as never[] : []
+const workflowTemplates = scenario.startsWith('workflow') ? [{ id: 'tpl', name: 'Nightly digest' }] as never[] : []
 
 const Scenario = () => {
   const [open, setOpen] = useState(true)
   if (scenario === 'board') return <BoardScenario />
+  if (scenario === 'agent') {
+    return (
+      <div className="p-6">
+        <AgentTriggerPanel agent={agents[0]!} channelId={params.get('channel') ?? undefined} />
+      </div>
+    )
+  }
+  if (scenario === 'workflow-page') {
+    return (
+      <div className="p-6">
+        <WorkflowInstallationDetail
+          installation={workflowInstallations[0]!}
+          onSelectRun={() => {}}
+          template={workflowTemplates[0]}
+          templates={workflowTemplates}
+        />
+      </div>
+    )
+  }
   if (scenario === 'docs') return <DocsScenario state={fixture} />
   if (scenario === 'document-detail') return <DocumentDetailScenario agents={agents} channels={channels} />
   if (scenario === 'detail') {
@@ -345,6 +372,9 @@ const router = createMemoryRouter([
     : scenario === 'page' ? `/admin/automations/triggers/${TICKET_TRIGGER}` : '/admin/automations?tab=triggers'],
 })
 
+// The editor's copy is catalogued: without the admin's own start-up, every
+// label would render as its key.
+await initializeLocalization()
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={queryClient}>
     <AuthSessionProvider>
