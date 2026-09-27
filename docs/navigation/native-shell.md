@@ -179,10 +179,24 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   The hosted admin stylesheet also supplies this value and suppresses the
   iPhone page-level spacer on contextual roots for already-installed app
   versions; a native update is not required for this scroll fix to reach them.
-  The expanded sheet keeps Message against that bottom edge while the three
-  creation rows extend upward with touch-sized spacing. Its panel uses the
-  WebView's native blur target and a translucent theme tint on iOS and Android;
-  Android versions below 12 use a stronger tint where live blur is unavailable.
+  The expanded sheet keeps Message against that bottom edge while the
+  creation rows extend upward with touch-sized spacing: Project, Channel,
+  Agent, then **Ticket directly above Message** — Ticket follows Message in the
+  web menu too. Ticket is offered only when the admin posts
+  `{ type: 'nessie:creation-options', ticket: true }` (`NativeCreationBridge`,
+  sent while the person has a project `GET /api/projects` returns, and `false`
+  on sign-out); a shell that never hears it — an admin predating Ticket — draws
+  no row, because that admin's handler would ignore it. Choosing it calls
+  `__nessieCreateFromPhoneMenu('ticket')`, which opens the same ticket dialog
+  as the web menu (project, then board, remembered on the device). Every badge
+  draws the web menu's own Font Awesome 6 solid glyph at one size (16 pt in a
+  38 pt badge), so no icon reads larger than its neighbours. The panel is glass
+  over the channels list, so it is tinted with **the list's own colour and
+  text colours** (`listSurface`/`listText`/`listTextMuted` on `theme`, below)
+  rather than the chrome `--panel`, which under the Nessie theme is a navy the
+  violet list does not share; it uses the WebView's native blur target on iOS
+  and Android, and Android versions below 12 use a stronger tint where live
+  blur is unavailable.
 
 - **Alerts is reachable on every shell.** The bell stands where there is chrome
   to hold it: the desktop top bar (the Tauri app draws the same bar) and a
@@ -348,6 +362,17 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   iPhone and iPad top bars stayed white under Nessie.
   `admin/test/native-chrome-theme.test.ts` fails a chrome rule that forgets
   the element.
+
+  `theme` also carries `listSurface`, `listText` and `listTextMuted`: the
+  background, `--tx` and `--tx2` of the navigation list the creation control
+  floats over (`.admin-sidebar-nav`), read off **the list itself** rather than
+  the probe. The list is not always painted from the chrome palette — on a
+  phone in focus mode it is the paper work surface while the chrome stays
+  charcoal — and the creation sheet must match what is under it. The fields
+  ride only while that list is mounted; the shell keeps the last values
+  otherwise, and a list that mounts later dispatches `nessie:native-list-surface`
+  so the bridge reads it again. A shell whose admin never sends them tints the
+  sheet with the chrome palette, as before.
 
   The iPad section strip uses the published `--accent` as a filled selected
   pill and the published `--on-accent` as its selected label/icon colour.

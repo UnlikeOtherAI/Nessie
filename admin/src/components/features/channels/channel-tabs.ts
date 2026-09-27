@@ -88,3 +88,23 @@ export const isConversationTriggersTabAvailable = (input: {
   conversationAgent: AgentRecord | null
   isOwner: boolean
 }): boolean => Boolean(input.conversationAgent) && input.isOwner
+
+// Whether the reads every section above is decided from have landed. Until
+// they have, "unavailable" only means "not known yet", so `useChannelTab` holds
+// `?tab=` instead of rewriting a deep link — or a reload — to Messages. Each
+// read is the only source of some conversation's agent: the ordinary list for
+// an agent a person made, the system tier (`scope=all`) for a global agent's
+// home DM, which `GET /api/agents` omits, and the Personal Assistant's own read
+// for its DM. Leaving the system tier out reset a Designer DM's `?tab=agent`
+// on every reload.
+export const areConversationParticipantsSettled = (input: {
+  agentsPending: boolean
+  channelsPending: boolean
+  isPersonalAssistantConversation: boolean
+  personalAssistantPending: boolean
+  systemAgentsPending: boolean
+}): boolean =>
+  !input.channelsPending
+  && !input.agentsPending
+  && !input.systemAgentsPending
+  && !(input.isPersonalAssistantConversation && input.personalAssistantPending)

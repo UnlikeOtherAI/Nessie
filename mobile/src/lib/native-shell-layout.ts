@@ -10,7 +10,7 @@ export const NATIVE_PHONE_LANDSCAPE_HEADER_HEIGHT = 46
 // rather than letting its team and account actions crowd the corners.
 export const NATIVE_PHONE_LANDSCAPE_HORIZONTAL_GUTTER = 32
 
-export type NativeCreationAction = 'project' | 'channel' | 'agent' | 'message'
+export type NativeCreationAction = 'project' | 'channel' | 'agent' | 'ticket' | 'message'
 
 export type NativeSafeAreaInsets = {
   bottom: number

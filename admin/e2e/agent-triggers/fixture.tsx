@@ -9,6 +9,7 @@ import type { BoardColumnView } from '../../src/components/features/projects/kan
 import { BoardStartWorkDialog } from '../../src/components/features/ticket-work/BoardStartWorkDialog'
 import { TriggerDetail } from '../../src/components/features/triggers/TriggerDetail'
 import { TriggerEditorDialog } from '../../src/components/features/triggers/TriggerEditorDialog'
+import { initializeLocalization } from '../../src/i18n/i18n'
 import type { AgentRecord, AgentTriggerRecord, ChannelRecord } from '../../src/lib/api-client'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { DocsScenario, DocumentDetailScenario, documentGet, refuseDocumentCreate } from './documents'
@@ -345,6 +346,7 @@ const router = createMemoryRouter([
     : scenario === 'page' ? `/admin/automations/triggers/${TICKET_TRIGGER}` : '/admin/automations?tab=triggers'],
 })
 
+await initializeLocalization()
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={queryClient}>
     <AuthSessionProvider>
