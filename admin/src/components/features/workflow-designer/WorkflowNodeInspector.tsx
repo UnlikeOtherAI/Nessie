@@ -58,18 +58,19 @@ const readString = (config: Record<string, unknown>, key: string): string => {
 }
 
 /** Primary argument fields per workflow tool, mirroring the worker runtime. */
-const TOOL_FIELDS: Record<string, Array<{ key: string; label: string; placeholder: string }>> = {
+type ToolField = { key: string; labelKey: string; placeholder?: string; placeholderKey?: string }
+const TOOL_FIELDS: Record<string, ToolField[]> = {
   change_detect: [
-    { key: 'key', label: 'State key', placeholder: 'e.g. last-price' },
-    { key: 'value', label: 'Value to compare', placeholder: '{{steps.<id>.output.result}}' },
+    { key: 'key', labelKey: 'stateKey', placeholderKey: 'exampleLastPrice' },
+    { key: 'value', labelKey: 'valueCompare', placeholder: '{{steps.<id>.output.result}}' },
   ],
-  state_get: [{ key: 'key', label: 'State key', placeholder: 'e.g. last-price' }],
+  state_get: [{ key: 'key', labelKey: 'stateKey', placeholderKey: 'exampleLastPrice' }],
   state_put: [
-    { key: 'key', label: 'State key', placeholder: 'e.g. last-price' },
-    { key: 'value', label: 'Value', placeholder: '{{steps.<id>.output.result}}' },
+    { key: 'key', labelKey: 'stateKey', placeholderKey: 'exampleLastPrice' },
+    { key: 'value', labelKey: 'value', placeholder: '{{steps.<id>.output.result}}' },
   ],
-  web_fetch: [{ key: 'url', label: 'URL', placeholder: 'https://…' }],
-  web_search: [{ key: 'query', label: 'Search query', placeholder: 'what to search for' }],
+  web_fetch: [{ key: 'url', labelKey: 'url', placeholder: 'https://…' }],
+  web_search: [{ key: 'query', labelKey: 'searchQuery', placeholderKey: 'searchPlaceholder' }],
 }
 
 const TextField = ({
@@ -169,15 +170,15 @@ const NodeConfigFields = ({
         {fields.map((field) => (
           <TextField
             key={field.key}
-            label={t(field.label === 'State key' ? 'stateKey' : field.label === 'Value to compare' ? 'valueCompare' : field.label === 'Search query' ? 'searchQuery' : field.label === 'Value' ? 'value' : field.label === 'URL' ? 'url' : field.label)}
+            label={t(field.labelKey)}
             onChange={(value) => onConfigPatch({ [field.key]: value })}
-            placeholder={field.placeholder === 'what to search for' ? t('searchPlaceholder') : field.placeholder === 'e.g. last-price' ? t('exampleLastPrice') : field.placeholder}
+            placeholder={field.placeholderKey ? t(field.placeholderKey) : field.placeholder}
             value={readString(config, field.key)}
           />
         ))}
         {missingPrimary && primaryField ? (
           <Notice size="sm" tone="warning">
-            {t('sourceRequired', { label: t(primaryField.label === 'State key' ? 'stateKey' : primaryField.label === 'Search query' ? 'searchQuery' : primaryField.label === 'Value' ? 'value' : primaryField.label === 'URL' ? 'url' : primaryField.label) })}
+            {t('sourceRequired', { label: t(primaryField.labelKey) })}
           </Notice>
         ) : null}
       </div>
