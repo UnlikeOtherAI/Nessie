@@ -6,6 +6,7 @@ import {
   useInfiniteQuery,
   useQuery,
   type InfiniteData,
+  type QueryKey,
 } from '@tanstack/react-query'
 import type {
   AgentModelOption,
@@ -216,8 +217,20 @@ export const useAgentDocuments = (agentId?: string) => {
 export type AgentConversationPage = ApiResponse<AgentConversationRecord[]>
 export type AgentConversationPages = InfiniteData<AgentConversationPage, string | undefined>
 
-const agentConversationsPath = (agentId: string, cursor?: string): string => {
+/**
+ * One room's conversations, `pageSize` at a time (the server default when
+ * null): an agent DM's own list, never the rooms the agent merely works in.
+ */
+export type AgentConversationRoom = { channelId: string; pageSize: number | null }
+
+const agentConversationsPath = (
+  agentId: string,
+  cursor: string | undefined,
+  room: AgentConversationRoom | null,
+): string => {
   const search = new URLSearchParams()
+  if (room) search.set('channelId', room.channelId)
+  if (room?.pageSize) search.set('limit', String(room.pageSize))
   if (cursor) search.set('cursor', cursor)
   const suffix = search.size > 0 ? `?${search.toString()}` : ''
   return `/api/agents/${encodeURIComponent(agentId)}/conversations${suffix}`
@@ -231,19 +244,22 @@ const agentConversationsPath = (agentId: string, cursor?: string): string => {
 export const agentConversationsInfiniteQueryOptions = (
   apiClient: ApiClient,
   agentId: string,
+  room: AgentConversationRoom | null = null,
 ) => infiniteQueryOptions<
   AgentConversationPage,
   Error,
   AgentConversationPages,
-  ReturnType<typeof agentKeys.conversations>,
+  QueryKey,
   string | undefined
 >({
   getNextPageParam: (lastPage) =>
     lastPage.meta?.hasMore ? lastPage.meta.nextCursor ?? undefined : undefined,
   initialPageParam: undefined as string | undefined,
   queryFn: ({ pageParam }) =>
-    apiClient.getPage<AgentConversationRecord[]>(agentConversationsPath(agentId, pageParam)),
-  queryKey: agentKeys.conversations(agentId),
+    apiClient.getPage<AgentConversationRecord[]>(agentConversationsPath(agentId, pageParam, room)),
+  queryKey: room
+    ? agentKeys.roomConversations(agentId, room.channelId, room.pageSize)
+    : agentKeys.conversations(agentId),
 })
 
 /** Every page fetched so far, in the order the server returned them. */
@@ -267,7 +283,9 @@ export const flattenAgentConversationPages = (
  * as `useThreadBrowserSessions` does: `RAIL_POLL_MS` for a rail dot,
  * `WATCHING_POLL_MS` while the column is open. `placeholderData` is
  * `keepPreviousData` because the key carries an id — switching agents must not
- * blank a list that is about to be replaced.
+ * blank a list that is about to be replaced. A room's list does not keep it:
+ * another room's rows under this room's heading would be a wrong answer, not a
+ * stale one.
  */
 export const useAgentConversations = (
   agentId?: string,
@@ -278,15 +296,18 @@ export const useAgentConversations = (
      * while a row is running (`conversationListCadence`).
      */
     refetchInterval?: number | ((conversations: AgentConversationRecord[]) => number)
+    /** Narrow the list to one room's conversations (an agent DM's own). */
+    room?: AgentConversationRoom | null
   } = {},
 ) => {
   const apiClient = useApiClient()
   const { refetchInterval } = options
+  const room = options.room ?? null
 
   const query = useInfiniteQuery({
-    ...agentConversationsInfiniteQueryOptions(apiClient, agentId ?? ''),
+    ...agentConversationsInfiniteQueryOptions(apiClient, agentId ?? '', room),
     enabled: Boolean(agentId) && (options.enabled ?? true),
-    placeholderData: keepPreviousData,
+    ...(room ? {} : { placeholderData: keepPreviousData }),
     ...(refetchInterval === undefined
       ? {}
       : {
