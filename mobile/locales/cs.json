@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "Nessie používá fotoaparát k pořízení profilové fotografie.",
+    "NSMicrophoneUsageDescription": "Nessie používá mikrofon k hlasovému diktování a hovorům s osobním asistentem.",
+    "NSPhotoLibraryUsageDescription": "Nessie potřebuje přístup k vašim fotkám, abyste mohli vybrat profilovou fotografii.",
+    "NSLocalNetworkUsageDescription": "AppReveal zpřístupňuje v místní síti ladicí server MCP pro testování s pomocí AI."
+  }
+}

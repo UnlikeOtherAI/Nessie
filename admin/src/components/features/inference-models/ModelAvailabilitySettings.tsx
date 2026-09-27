@@ -70,14 +70,15 @@ type ModelAvailabilitySettingsProps = {
  */
 const OwnComputersPolicy = ({ teamId }: { teamId?: string }) => {
   const status = useOrganizationAdministration()
+  const { t } = useTranslation('settingsConnections')
   if (status !== 'allowed') {
     return (
       <section className="border-y border-[color:var(--sep)] py-4 text-sm text-[color:var(--tx2)]">
         {status === undefined
-          ? 'Checking who may set AI on people’s own computers…'
+          ? t('models.ownComputersChecking')
           : status === 'unavailable'
-            ? 'We couldn’t check whether you may set AI on people’s own computers. Try again in a moment.'
-            : 'Only an organisation administrator sets whether people may use AI models on their own computers.'}
+            ? t('models.ownComputersUnavailable')
+            : t('models.ownComputersAdminOnly')}
       </section>
     )
   }
@@ -85,9 +86,9 @@ const OwnComputersPolicy = ({ teamId }: { teamId?: string }) => {
     <>
       <LocalInferenceEnablement scope={teamId ? 'team' : 'organization'} teamId={teamId ?? null} />
       <section className="border-b border-[color:var(--sep)] pb-4 text-sm text-[color:var(--tx2)]">
-        Choose a person’s own policy from their{' '}
-        <Link className="underline" to="/admin/people">member details</Link>
-        {teamId ? '.' : ', or a team’s from its scope above.'}
+        {t('models.ownComputersChoose')}{' '}
+        <Link className="underline" to="/admin/people">{t('models.memberDetails')}</Link>
+        {teamId ? '.' : t('models.ownComputersTeam')}
       </section>
     </>
   )
@@ -227,7 +228,7 @@ export const ModelAvailabilitySettings = ({
 
   return (
     <SettingsPanel
-      eyebrow="Organisation"
+      eyebrow={t('models.organisation')}
       host={host}
       footer={
         <PaginationFooter
@@ -241,7 +242,7 @@ export const ModelAvailabilitySettings = ({
           pageSize={catalog.pageSize}
         />
       }
-      title="AI models"
+      title={t('models.title')}
     >
       <div className="grid gap-3">
         <FormError>{actionError}</FormError>
@@ -263,9 +264,9 @@ export const ModelAvailabilitySettings = ({
         >
           <div className="w-full max-w-xs">
             <Input
-              aria-label="Filter by inference provider"
+              aria-label={t('models.filterProvider')}
               onChange={(event) => setFilter('modelProvider', event.target.value)}
-              placeholder="Provider contains…"
+              placeholder={t('models.providerContains')}
               type="search"
               value={providerFilter}
             />

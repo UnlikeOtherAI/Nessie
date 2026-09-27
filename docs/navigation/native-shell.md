@@ -458,3 +458,17 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   `mobile/src/i18n/locales/<locale>/native.json`; desktop catalogues live in
   `desktop/src-tauri/locales/<locale>/native.json`. CI checks each set for
   matching keys.
+
+## Native shell localization
+
+Native chrome strings use the seven matching catalogs at
+`mobile/src/i18n/locales/<language>/native.json` and
+`desktop/src-tauri/locales/<language>/native.json`. The mobile bridge publishes
+`language` from the selected admin locale, and the native wrapper persists it
+for startup UI. iOS permission prompt copy is supplied to Expo through
+`mobile/app.json` → `expo.locales`, with one metadata JSON file per language at
+`mobile/locales/<language>.json`; prebuild generates the platform
+`InfoPlist.strings`. Desktop microphone permission strings are in
+`desktop/src-tauri/infoplist/<language>.lproj/InfoPlist.strings`; Tauri bundles
+these into the macOS app's Resources directory for both Developer ID and App
+Store builds.
