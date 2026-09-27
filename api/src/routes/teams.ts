@@ -74,6 +74,10 @@ const UpdateTeamSettingsBodySchema = z.object({
   callProvider: CallLinkProviderSchema,
 }).strict()
 
+/** Prisma's unique-constraint refusal (P2002), read without importing the client at runtime. */
+const isUniqueViolation = (error: unknown): boolean =>
+  typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2002'
+
 const configuredCallProviders = (): Record<CallLinkProvider, boolean> => ({
   google_meet: isCallLinkProviderConfigured('google_meet'),
   jitsi: isCallLinkProviderConfigured('jitsi'),
@@ -313,13 +317,22 @@ export const registerTeamRoutes = (
       return reply
     }
 
-    await prisma.teamMember.create({
-      data: {
-        teamId,
-        userId: body.userId,
-        role,
-      },
-    })
+    try {
+      await prisma.teamMember.create({
+        data: {
+          teamId,
+          userId: body.userId,
+          role,
+        },
+      })
+    } catch (error) {
+      // A person is in a team once (`@@unique([teamId, userId])`). Somebody
+      // already there — added by someone else, or by a second click racing the
+      // first — is a conflict the caller can act on, not an unexpected error.
+      if (!isUniqueViolation(error)) throw error
+      sendApiError(reply, 409, 'USER_ALREADY_IN_TEAM', 'This person is already in this team.')
+      return reply
+    }
 
     return reply.code(201).send(createApiResponse({ ok: true }))
   })

@@ -48,11 +48,14 @@ const LEDE = 'When someone signs in with an email address at a domain you contro
 export const AutomaticMembershipRulesPanel = ({
   highlightedRuleId,
   scope,
+  teamId,
 }: {
   highlightedRuleId?: string | null
   scope: AutomaticMembershipScope
+  /** At team scope, the team on screen; its reads and writes name it. */
+  teamId?: string | undefined
 }) => {
-  const query = useAutomaticMembership(scope)
+  const query = useAutomaticMembership(scope, true, teamId)
   const [domainInput, setDomainInput] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [pendingRevoke, setPendingRevoke] = useState<AutomaticMembershipDomainRecord | null>(null)
@@ -66,8 +69,8 @@ export const AutomaticMembershipRulesPanel = ({
   const setStatus = useSetAutomaticMembershipDomainStatus()
   const revokeDomain = useRevokeAutomaticMembershipDomain()
   const setTeams = useSetAutomaticMembershipTeams()
-  const setTeamRule = useSetTeamAutomaticMembership()
-  const reauthorize = useReauthorizeAutomaticMembershipRule(scope)
+  const setTeamRule = useSetTeamAutomaticMembership(teamId)
+  const reauthorize = useReauthorizeAutomaticMembershipRule(scope, teamId)
   const startRun = useStartAutomaticMembershipReconciliation()
   const cancelRun = useCancelAutomaticMembershipReconciliation()
   const setEnabled = useSetAutomaticMembershipEnabled()

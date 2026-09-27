@@ -700,7 +700,10 @@ Plan, in build order; each step lands with its tests and docs.
    `uoa-identity-directory.ts` and shared, not copied); on an unbound
    install the local rows. `/api/team/members*` and `/api/team/invitations*`
    take `?team=<id>` naming the team a read or write targets (absent: the
-   working team, as before; unknown: 404), and their audit rows name it.
+   working team, as before; unknown: 404), and their audit rows name it; a
+   team's automatic access rules (`/api/team/automatic-membership*`) take it
+   too, so People offers a team's Automatic team access tab on every team the
+   viewer administers.
 3. **People.** `/admin/people` reads the model at both scopes: an
    organisation administrator can open every team, anybody else their own,
    and the "listed while you are working in it" notice is gone. The provider
@@ -710,6 +713,8 @@ Plan, in build order; each step lands with its tests and docs.
    person's agents; a team: its people and Add to team, no agents, since an
    agent record names no team), replacing `LocalTeamRoster` /
    `TeamMembersSection`, which read the provider relay and could only fail.
+   Adding somebody already in the team is `409 USER_ALREADY_IN_TEAM`, and
+   Add to team reads its lists again on it.
 4. **"Still using this model."** `GET /api/agents/pinned?provider=&model=[&teamId=]`
    (`api/src/routes/agents-pinned.ts`): the caller's entitled agents on one
    pair, excluding deleted agents and subtask helpers, which the catalogue's

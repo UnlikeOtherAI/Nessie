@@ -34,9 +34,6 @@ type RosterTab = 'active' | 'pending' | 'deactivated' | 'automatic'
 // unconditionally.
 const ROSTER_TAB_VALUES: readonly RosterTab[] = ['active', 'pending', 'deactivated', 'automatic']
 
-// The lists alone, for a roster the automatic-access rules do not reach.
-const ROSTER_LIST_VALUES: readonly RosterTab[] = ['active', 'pending', 'deactivated']
-
 // A tab's own list position: its cursor and page mean nothing on another tab.
 const ROSTER_TAB_OWNED_PARAMS = ['cursor', 'direction', 'page'] as const
 
@@ -118,20 +115,9 @@ export const MembersRosterPanel = ({
   const [selectedMember, setSelectedMember] = useState<ProviderPerson | null>(null)
   const teamId = scope === 'team' ? team?.id : undefined
   const [selectedInvitation, setSelectedInvitation] = useState<TeamInvitationRecord | null>(null)
-  // A team's automatic-access rules are read for the team the session is
-  // working in (their routes name no other), so on another team's roster the
-  // tab is not a value the address can hold: `?tab=automatic` there reads as
-  // the active list, never as the working team's rules under this team's name.
-  // The organisation's Automatic team access tab manages every team's rules.
-  const rulesReachThisRoster = scope === 'organization' || team?.workingTeam === true
   // A different tab is a different list, so its cursor means nothing there —
   // cleared in the same replace rather than left to point at the wrong page.
-  const [tab, setTab] = useTabParam(
-    'tab',
-    rulesReachThisRoster ? ROSTER_TAB_VALUES : ROSTER_LIST_VALUES,
-    'active',
-    { clears: ROSTER_TAB_OWNED_PARAMS },
-  )
+  const [tab, setTab] = useTabParam('tab', ROSTER_TAB_VALUES, 'active', { clears: ROSTER_TAB_OWNED_PARAMS })
 
   // The roster read also carries UOA's live verdict on what this person may do,
   // which is what decides whether the Automatic team access tab exists at all — so
@@ -150,11 +136,12 @@ export const MembersRosterPanel = ({
   const canInvite = permissions?.addMember === true && tab !== 'automatic'
 
   // The tab exists only where it can do something: the instance flag is on and
-  // this person may administer members. A tab whose every request 404s or 403s
-  // is a doorway to nothing. It also stays visible once selected, so a slow
+  // this person may administer members — of the organisation, or of the team on
+  // screen, whichever team that is, since the team's rules are read and written
+  // for the team the address names. A tab whose every request 404s or 403s is
+  // a doorway to nothing. It also stays visible once selected, so a slow
   // permissions read cannot make it vanish under the person using it.
   const canSeeAutomatic = me?.features?.automaticMembership === true
-    && rulesReachThisRoster
     && (permissions?.addMember === true || tab === 'automatic')
   const tabs = canSeeAutomatic ? [...ROSTER_TABS, AUTOMATIC_TAB] : ROSTER_TABS
   const notLinked = teamNotLinked(roster.query.error)
@@ -192,6 +179,7 @@ export const MembersRosterPanel = ({
             <AutomaticMembershipRulesPanel
               highlightedRuleId={searchParams.get('automaticMembershipRule')}
               scope={scope}
+              teamId={teamId}
             />
           ) : (
             <>

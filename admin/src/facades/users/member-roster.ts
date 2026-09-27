@@ -1,3 +1,4 @@
+import { ApiClientError } from '@nessie/client-core'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type {
   CreateMemberInvitationRequest,
@@ -170,11 +171,16 @@ export type MemberInvitationResult = {
 
 const useRosterMutation = <TInput, TResult = unknown>(
   run: (api: ReturnType<typeof useApiClient>, input: TInput) => Promise<TResult>,
+  // A refusal that means the lists on screen are out of date, so they are read again.
+  staleOnError?: (error: unknown) => boolean,
 ) => {
   const api = useApiClient()
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (input: TInput) => run(api, input),
+    onError: (error) => {
+      if (staleOnError?.(error)) invalidateRosters(queryClient)
+    },
     onSuccess: () => invalidateRosters(queryClient),
   })
 }
@@ -236,7 +242,14 @@ export const useMemberInvitationAction = (scope: MemberRosterScope, teamId?: str
           teamId: input.teamId,
         }))
 
-/** A local install's Add to team: an existing member of the organisation, into one of its teams. */
+/**
+ * A local install's Add to team: an existing member of the organisation, into
+ * one of its teams. `409 USER_ALREADY_IN_TEAM` means somebody added them first,
+ * so the lists are read again and they leave the people offered.
+ */
 export const useAddLocalTeamMember = (teamId: string) =>
-  useRosterMutation<{ userId: string }>((api, input) =>
-    api.post(`/api/teams/${encodeURIComponent(teamId)}/members`, { role: 'member', userId: input.userId }))
+  useRosterMutation<{ userId: string }>(
+    (api, input) =>
+      api.post(`/api/teams/${encodeURIComponent(teamId)}/members`, { role: 'member', userId: input.userId }),
+    (error) => error instanceof ApiClientError && error.code === 'USER_ALREADY_IN_TEAM',
+  )
