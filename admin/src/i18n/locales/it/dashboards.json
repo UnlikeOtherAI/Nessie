@@ -163,15 +163,13 @@
       "detail": "I computer utilizzabili dal suo agente sono offline. Riattivane uno o modifica la selezione.",
       "title_few": "{{triggerName}}: {{countLabel}} ticket attendono un computer"
     },
-    "mailboxes": {
-      "title_one": "{{teamName}}: {{countLabel}} casella condivisa richiede un nuovo accesso",
-      "title_other": "{{teamName}}: {{countLabel}} caselle condivise richiedono un nuovo accesso",
-      "detail": "Gli agenti non possono leggerle o inviare messaggi finché qualcuno non accede di nuovo.",
-      "title_few": "{{teamName}}: {{countLabel}} caselle condivise richiedono un nuovo accesso"
-    },
-    "cloudBrowser": {
-      "title": "L’account del browser cloud aziendale richiede attenzione",
-      "detail": "Gli agenti non possono navigare con l’account aziendale finché non torna a funzionare."
+    "accounts": {
+      "teamTitle_one": "{{teamName}}: {{countLabel}} account richiede attenzione",
+      "teamTitle_other": "{{teamName}}: {{countLabel}} account richiedono attenzione",
+      "companyTitle_one": "{{countLabel}} account aziendale richiede attenzione",
+      "companyTitle_other": "{{countLabel}} account aziendali richiedono attenzione",
+      "detail_one": "Gli agenti non possono usarlo finché non torna a funzionare. In Connessioni aziendali trovi cosa fare.",
+      "detail_other": "Gli agenti non possono usarli finché non tornano a funzionare. In Connessioni aziendali trovi cosa fare."
     },
     "automaticAccess": {
       "title_one": "{{countLabel}} regola di accesso automatico al team richiede una nuova autorizzazione",

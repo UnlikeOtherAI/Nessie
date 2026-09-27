@@ -163,15 +163,13 @@
       "detail": "The computers its agent may use are offline. Bring one back, or change which it may use.",
       "title_few": "{{triggerName}}: {{countLabel}} tickets are waiting for a computer"
     },
-    "mailboxes": {
-      "title_one": "{{teamName}}: {{countLabel}} shared mailbox needs signing in again",
-      "title_other": "{{teamName}}: {{countLabel}} shared mailboxes need signing in again",
-      "detail": "Agents can’t read or send from them until someone signs in again.",
-      "title_few": "{{teamName}}: {{countLabel}} shared mailboxes need signing in again"
-    },
-    "cloudBrowser": {
-      "title": "The company cloud browser account needs attention",
-      "detail": "Agents that browse with the company account can’t until it works again."
+    "accounts": {
+      "teamTitle_one": "{{teamName}}: {{countLabel}} account needs attention",
+      "teamTitle_other": "{{teamName}}: {{countLabel}} accounts need attention",
+      "companyTitle_one": "{{countLabel}} company account needs attention",
+      "companyTitle_other": "{{countLabel}} company accounts need attention",
+      "detail_one": "Agents can’t use it until it works again. Company connections says what it needs.",
+      "detail_other": "Agents can’t use them until they work again. Company connections says what each one needs."
     },
     "automaticAccess": {
       "title_one": "{{countLabel}} automatic team access rule needs reauthorizing",

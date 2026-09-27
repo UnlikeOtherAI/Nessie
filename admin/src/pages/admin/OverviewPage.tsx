@@ -20,8 +20,9 @@ import { useAuthSession } from '../../providers/AuthSessionProvider'
 /**
  * Admin › Overview: only what needs a decision, each a doorway to the page that
  * acts on it — invitations nobody accepted, schedules that stopped, work
- * waiting for an offline computer, sign-ins to redo, credits that ran out,
- * models turned off that agents still run on. Empty when nothing does. It is
+ * waiting for an offline computer, company accounts that need attention,
+ * credits that ran out, models turned off that agents still run on. Empty
+ * when nothing does. It is
  * the Organisation group's first row, never Admin's landing: Admin still opens
  * on Agents.
  */

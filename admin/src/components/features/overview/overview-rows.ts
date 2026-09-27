@@ -63,23 +63,15 @@ export const overviewRow = (item: AdminOverviewItem, teamName: TeamNames): Overv
         title: copy('overview.computer.title', { count: item.tickets, triggerName: item.triggerName }),
         tone: 'stopped',
       }
-    case 'shared_mailboxes_signed_out':
+    case 'accounts_need_attention':
       return {
-        detail: copy('overview.mailboxes.detail'),
-        href: teamScopedPath('/admin/connections', item.teamId),
-        id: `mailboxes:${item.teamId}`,
-        title: copy('overview.mailboxes.title', {
+        detail: copy('overview.accounts.detail', { count: item.count }),
+        href: item.teamId ? teamScopedPath('/admin/connections', item.teamId) : '/admin/connections',
+        id: `accounts:${item.teamId ?? 'organisation'}`,
+        title: copy(item.teamId ? 'overview.accounts.teamTitle' : 'overview.accounts.companyTitle', {
           count: item.count,
-          teamName: teamName(item.teamId),
+          ...(item.teamId ? { teamName: teamName(item.teamId) } : {}),
         }),
-        tone: 'stopped',
-      }
-    case 'company_cloud_browser_needs_attention':
-      return {
-        detail: copy('overview.cloudBrowser.detail'),
-        href: '/admin/connections',
-        id: 'cloud-browser',
-        title: copy('overview.cloudBrowser.title'),
         tone: 'stopped',
       }
     case 'automatic_access_needs_reauthorization':

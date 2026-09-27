@@ -54,7 +54,11 @@ type DataTableProps<T> = {
   expandable: boolean
   /** Names the table for assistive tech and titles the expand dialog. */
   label: string
-  /** Fixed columns let a dense, responsive table bound long cell content. */
+  /**
+   * Fixed columns let a dense, responsive table bound long cell content. The
+   * trailing Open column carries its own width there, so the columns without
+   * one share the rest.
+   */
   layout?: 'auto' | 'fixed'
   loading?: boolean
   /**
@@ -88,6 +92,14 @@ type DataTableProps<T> = {
 const headCellClass = 'px-4 py-2 text-left'
 
 const cellClass = 'px-4 py-3 align-middle text-sm text-[color:var(--tx)]'
+
+/**
+ * The trailing Open column's width in a fixed table: the 2rem chevron button
+ * and the cell's own 1rem of padding either side. Without one, a fixed table
+ * gives it an equal share of what the other columns leave, like any column
+ * with no width — half the row on a phone.
+ */
+const ROW_ACTION_COLUMN_WIDTH = '4rem'
 
 const SortIndicator = ({ order }: { order: SortOrder }) => (
   <span aria-hidden="true" className="ml-1 text-[color:var(--tx3)]">
@@ -166,7 +178,15 @@ export const DataTable = <T,>({
               </th>
             )
           })}
-          {onRowClick && rowActionLabel ? <th className={headCellClass} scope="col"><span className="sr-only">{t('open')}</span></th> : null}
+          {onRowClick && rowActionLabel ? (
+            <th
+              className={headCellClass}
+              scope="col"
+              style={layout === 'fixed' ? { width: ROW_ACTION_COLUMN_WIDTH } : undefined}
+            >
+              <span className="sr-only">{t('open')}</span>
+            </th>
+          ) : null}
         </tr>
       </thead>
       <tbody>

@@ -52,8 +52,6 @@ const SITES: ReadonlyArray<{
   { className: 'flex min-h-0 flex-col gap-3 overflow-hidden', filler: 12, height: 420, name: 'connected-mail-aside-full', width: 280 },
   // admin/src/components/features/workflow-tools/ToolFilterBar.tsx
   { className: 'grid gap-2', name: 'tool-filter-bar', width: 360 },
-  // admin/src/components/features/triggers/TriggerListColumn.tsx
-  { className: 'grid gap-3', name: 'trigger-list-column', width: 360 },
   // admin/src/components/features/projects/kanban/TaskPriorityField.tsx
   { className: 'grid gap-1.5', name: 'task-priority-field', width: 360 },
   // admin/src/components/features/agents/AgentVisibilityPicker.tsx
@@ -63,9 +61,11 @@ const SITES: ReadonlyArray<{
   // admin/src/layouts/admin-shell/CreateTeamDialog.tsx
   { className: 'grid gap-4', name: 'create-team-dialog', width: 420 },
   // admin/src/layouts/admin-shell/user-menu/PresenceControl.tsx
-  { className: 'px-2 py-1.5', name: 'presence-control', width: 260 },
+  { className: 'px-2.5 py-1', name: 'presence-control', width: 260 },
   // admin/src/components/features/settings/MembersRosterPanel.tsx
-  { className: 'w-full', name: 'members-roster', width: 342 },
+  { className: 'grid w-full gap-8 py-4', name: 'members-roster', width: 342 },
+  // admin/src/pages/admin/LocalPeopleRoster.tsx — People on an install with no sign-in provider.
+  { className: 'grid w-full grid-cols-1 gap-6 py-4', name: 'local-people-roster', width: 342 },
 ]
 
 const Fixture = () => (

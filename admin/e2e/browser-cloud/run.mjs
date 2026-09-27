@@ -5,7 +5,7 @@ import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { call, seedTeam } from '../navigation/lib/seed.mjs'
-import { startAdmin, startApi } from '../navigation/lib/servers.mjs'
+import { startAdmin, startApi, stopProcess } from '../navigation/lib/servers.mjs'
 
 const SESSION_ID = '00000000-0000-4000-8000-000000000002'
 const screenshots = resolve(REPO_ROOT, 'e2e/screenshots/browser-cloud')
@@ -165,9 +165,11 @@ const waitForChannelRealtimeSubscription = (page, channelId, timeoutMs = 10_000)
 
 const main = async () => {
   const api = await startApi()
-  await startAdmin()
-  const browser = await launchBrowser()
+  let admin = null
+  let browser = null
   try {
+    admin = await startAdmin()
+    browser = await launchBrowser()
     const seed = await seedTeam(api)
     const agent = await createPrivateAgent(seed.token, 'Browser grant gate E2E')
     assert.ok(agent.homeChannelId, 'private agent creation did not provision its home DM')
@@ -361,7 +363,11 @@ const main = async () => {
     }
     await context.close()
   } finally {
-    await browser.close()
+    await browser?.close()
+    // The servers this run started, or nothing for a pair it adopted: left
+    // running, they hold the process open after a pass.
+    await stopProcess(admin)
+    await stopProcess(api)
   }
 }
 

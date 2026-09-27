@@ -163,15 +163,13 @@
       "detail": "Les ordinateurs accessibles à son agent sont hors ligne. Rétablissez-en un ou modifiez la sélection.",
       "title_few": "{{triggerName}} : {{countLabel}} tickets attendent un ordinateur"
     },
-    "mailboxes": {
-      "title_one": "{{teamName}} : {{countLabel}} boîte partagée doit être reconnectée",
-      "title_other": "{{teamName}} : {{countLabel}} boîtes partagées doivent être reconnectées",
-      "detail": "Les agents ne peuvent plus lire ni envoyer de messages avant une nouvelle connexion.",
-      "title_few": "{{teamName}} : une nouvelle connexion est nécessaire pour {{countLabel}} boîtes partagées"
-    },
-    "cloudBrowser": {
-      "title": "Le compte de navigateur cloud de l’entreprise nécessite une action",
-      "detail": "Les agents ne peuvent plus naviguer avec le compte de l’entreprise tant qu’il ne fonctionne pas."
+    "accounts": {
+      "teamTitle_one": "{{teamName}} : {{countLabel}} compte nécessite une intervention",
+      "teamTitle_other": "{{teamName}} : {{countLabel}} comptes nécessitent une intervention",
+      "companyTitle_one": "{{countLabel}} compte de l’entreprise nécessite une intervention",
+      "companyTitle_other": "{{countLabel}} comptes de l’entreprise nécessitent une intervention",
+      "detail_one": "Les agents ne peuvent plus l’utiliser tant qu’il ne fonctionne pas. Consultez Connexions de l’entreprise pour savoir quoi faire.",
+      "detail_other": "Les agents ne peuvent plus les utiliser tant qu’ils ne fonctionnent pas. Consultez Connexions de l’entreprise pour savoir quoi faire."
     },
     "automaticAccess": {
       "title_one": "{{countLabel}} règle d’accès automatique à l’équipe doit être réautorisée",

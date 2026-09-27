@@ -6,7 +6,11 @@ import type { PrismaClient } from '@prisma/client'
 import type { AgentTriggerRecord, AuthorizedActionContext } from '@nessie/schemas'
 
 import { registerAdminOverviewRoutes } from '../src/routes/admin-overview.js'
-import { stoppedSchedules, workWaitingForComputers } from '../src/services/admin-overview-counts.js'
+import {
+  companyAccountsNeedingAttention,
+  stoppedSchedules,
+  workWaitingForComputers,
+} from '../src/services/admin-overview-counts.js'
 import {
   externalOrgId,
   json,
@@ -67,6 +71,96 @@ test('work held for offline computers is counted per visible trigger, busiest fi
   assert.deepEqual(await workWaitingForComputers(prisma, organizationId, []), [])
 })
 
+const OTHER_TEAM = '00000000-0000-4000-8000-0000000000b2'
+
+/** A team's shared mailbox as the accounts read model selects it. */
+const sharedMailbox = (id: string, status: 'active' | 'needs_reauthorization', team = teamId) => ({
+  address: `${id}@acme.test`,
+  agentAccess: [],
+  createdAt: new Date('2026-09-01T00:00:00Z'),
+  id,
+  label: id,
+  lastVerifiedAt: null,
+  ownerUserId: null,
+  status,
+  team: { id: team, name: team === teamId ? 'Design' : 'Sales' },
+})
+
+/** A cloud browser account as the accounts read model selects it. */
+const cloudBrowser = (
+  id: string,
+  status: 'active' | 'needs_attention',
+  scope: { scope: 'organization' } | { scope: 'team'; teamId: string },
+) => ({
+  createdAt: new Date('2026-09-01T00:00:00Z'),
+  healthCheckedAt: null,
+  healthReason: status === 'needs_attention' ? 'auth_failed' : null,
+  id,
+  status,
+  teamId: scope.scope === 'team' ? scope.teamId : null,
+  userId: null,
+  ...scope,
+})
+
+const accountStores = (
+  mailboxes: ReturnType<typeof sharedMailbox>[],
+  browsers: ReturnType<typeof cloudBrowser>[],
+  wheres: Record<string, unknown> = {},
+) => ({
+  cloudBrowserConnection: {
+    findMany: async (args: { where: unknown }) => {
+      wheres.browsers = args.where
+      return browsers
+    },
+  },
+  mailboxConnection: {
+    findMany: async (args: { where: unknown }) => {
+      wheres.mailboxes = args.where
+      return mailboxes
+    },
+  },
+  team: {
+    findMany: async () => [{ id: teamId, name: 'Design' }, { id: OTHER_TEAM, name: 'Sales' }],
+  },
+})
+
+const overviewViewer = { isManager: true, isOwner: true, organizationId, userId: '00000000-0000-4000-8000-00000000000a' }
+
+test('a team’s cloud browser account needing attention is counted with that team’s shared accounts', async () => {
+  const wheres: Record<string, unknown> = {}
+  const prisma = accountStores(
+    [sharedMailbox('m1', 'needs_reauthorization'), sharedMailbox('m2', 'active')],
+    [cloudBrowser('b1', 'needs_attention', { scope: 'team', teamId })],
+    wheres,
+  ) as unknown as PrismaClient
+  assert.deepEqual(await companyAccountsNeedingAttention(prisma, overviewViewer), [
+    { count: 2, kind: 'accounts_need_attention', teamId },
+  ])
+  // Only the company's accounts are read — a person's own are theirs to fix,
+  // never an administrator's item.
+  assert.deepEqual(wheres.mailboxes, { organizationId, teamId: { not: null } })
+  assert.deepEqual(wheres.browsers, { organizationId, scope: { in: ['team', 'organization'] } })
+})
+
+test('each team gets its own item and the organisation’s own account comes last; a connected one is no item', async () => {
+  const prisma = accountStores(
+    [sharedMailbox('m1', 'active')],
+    [
+      cloudBrowser('company', 'needs_attention', { scope: 'organization' }),
+      cloudBrowser('sales', 'needs_attention', { scope: 'team', teamId: OTHER_TEAM }),
+      cloudBrowser('design', 'active', { scope: 'team', teamId }),
+    ],
+  ) as unknown as PrismaClient
+  assert.deepEqual(await companyAccountsNeedingAttention(prisma, overviewViewer), [
+    { count: 1, kind: 'accounts_need_attention', teamId: OTHER_TEAM },
+    { count: 1, kind: 'accounts_need_attention' },
+  ])
+  assert.deepEqual(
+    await companyAccountsNeedingAttention(accountStores([], []) as unknown as PrismaClient, overviewViewer),
+    [],
+  )
+})
+
 type Reads = string[]
 
 /** Every source empty, and every read recorded, so a test can say which gates opened. */
@@ -83,9 +177,14 @@ const makePrisma = (reads: Reads): PrismaClient => {
       count: read('automaticMembershipRule.count', 0),
       findMany: read('automaticMembershipRule.findMany', []),
     },
-    cloudBrowserConnection: { findFirst: read('cloudBrowserConnection.findFirst', null) },
+    cloudBrowserConnection: { findMany: read('cloudBrowserConnection.findMany', []) },
     inferenceModel: { findMany: read('inferenceModel.findMany', []) },
-    mailboxConnection: { groupBy: read('mailboxConnection.groupBy', [{ _count: { _all: 2 }, teamId }]) },
+    mailboxConnection: {
+      findMany: read('mailboxConnection.findMany', [
+        sharedMailbox('signed-out-1', 'needs_reauthorization'),
+        sharedMailbox('signed-out-2', 'needs_reauthorization'),
+      ]),
+    },
     organization: {
       findUnique: async () => ({ externalOrgId }),
     },
@@ -172,7 +271,7 @@ test('the provider’s administrator without a local admin role sees only the pr
     // Triggers are the owner's and Company connections an owner's or admin's:
     // neither was even read.
     assert.equal(reads.includes('agentTrigger.findMany'), false)
-    assert.equal(reads.includes('mailboxConnection.groupBy'), false)
+    assert.equal(reads.includes('mailboxConnection.findMany'), false)
     assert.ok(reads.includes('automaticMembershipRule.findMany'))
     await app.close()
   })
@@ -184,7 +283,7 @@ test('an owner gets every item that is theirs, and nothing shows a zero', async 
     const app = makeApp(['owner'], [], reads)
     const res = await app.inject({ method: 'GET', url: '/api/admin/overview' })
     const body = res.json() as Body
-    assert.deepEqual(body.data.items, [{ count: 2, kind: 'shared_mailboxes_signed_out', teamId }])
+    assert.deepEqual(body.data.items, [{ count: 2, kind: 'accounts_need_attention', teamId }])
     assert.deepEqual(body.data.unavailable, [])
     for (const source of ['agentTrigger.findMany', 'inferenceModel.findMany', 'teamInferenceModelAvailability.findMany']) {
       assert.ok(reads.includes(source), source)
@@ -202,7 +301,7 @@ test('a provider that cannot be asked is named as unchecked, not read as nothing
     const body = res.json() as Body
     assert.deepEqual(body.data.unavailable.sort(), ['automatic_access', 'invitations'])
     // What the local role alone decides is still answered.
-    assert.ok(body.data.items.some((item) => item.kind === 'shared_mailboxes_signed_out'))
+    assert.ok(body.data.items.some((item) => item.kind === 'accounts_need_attention'))
     await app.close()
   })
 })

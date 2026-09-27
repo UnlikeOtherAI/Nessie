@@ -163,15 +163,16 @@
       "detail": "Počítače, které může agent používat, jsou offline. Zprovozněte některý z nich nebo změňte jejich výběr.",
       "title_few": "{{triggerName}}: na počítač čekají {{countLabel}} tikety"
     },
-    "mailboxes": {
-      "title_one": "{{teamName}}: {{countLabel}} sdílená schránka vyžaduje opětovné přihlášení",
-      "title_other": "{{teamName}}: {{countLabel}} sdílených schránek vyžaduje opětovné přihlášení",
-      "detail": "Agenti z nich nemohou číst ani odesílat, dokud se někdo znovu nepřihlásí.",
-      "title_few": "{{teamName}}: {{countLabel}} sdílené schránky vyžadují opětovné přihlášení"
-    },
-    "cloudBrowser": {
-      "title": "Firemní účet cloudového prohlížeče vyžaduje pozornost",
-      "detail": "Agenti nemohou prohlížet web pomocí firemního účtu, dokud nebude znovu funkční."
+    "accounts": {
+      "teamTitle_one": "{{teamName}}: {{countLabel}} účet vyžaduje pozornost",
+      "teamTitle_few": "{{teamName}}: {{countLabel}} účty vyžadují pozornost",
+      "teamTitle_other": "{{teamName}}: {{countLabel}} účtů vyžaduje pozornost",
+      "companyTitle_one": "{{countLabel}} firemní účet vyžaduje pozornost",
+      "companyTitle_few": "{{countLabel}} firemní účty vyžadují pozornost",
+      "companyTitle_other": "{{countLabel}} firemních účtů vyžaduje pozornost",
+      "detail_one": "Agenti jej nemohou používat, dokud nebude znovu funkční. Podrobnosti najdete ve Firemních připojeních.",
+      "detail_few": "Agenti je nemohou používat, dokud nebudou znovu funkční. Podrobnosti najdete ve Firemních připojeních.",
+      "detail_other": "Agenti je nemohou používat, dokud nebudou znovu funkční. Podrobnosti najdete ve Firemních připojeních."
     },
     "automaticAccess": {
       "title_one": "{{countLabel}} pravidlo automatického přístupu do týmu vyžaduje nové ověření",

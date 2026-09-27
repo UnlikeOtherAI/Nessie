@@ -43,7 +43,6 @@ export default defineConfig(({ command, mode }) => {
   const includeChannelDecisionsFixture = env.NESSIE_CHANNEL_DECISIONS_E2E_FIXTURE === '1'
   const includeExecutorLocalMcpFixture = env.NESSIE_EXECUTOR_LOCAL_MCP_E2E_FIXTURE === '1'
   const includeExecutorPairingFixture = env.NESSIE_EXECUTOR_PAIRING_E2E_FIXTURE === '1'
-  const includeExecutorAgentsFixture = env.NESSIE_EXECUTOR_AGENTS_E2E_FIXTURE === '1'
   const includeExecutorDetailFixture = env.NESSIE_EXECUTOR_DETAIL_E2E_FIXTURE === '1'
   const includeExecutorAttentionFixture = env.NESSIE_EXECUTOR_ATTENTION_E2E_FIXTURE === '1'
   const includeExecutorRunLauncherFixture =
@@ -84,7 +83,6 @@ export default defineConfig(({ command, mode }) => {
     || includeResearchBriefFixture
     || includeExecutorLocalMcpFixture
     || includeExecutorPairingFixture
-    || includeExecutorAgentsFixture
     || includeExecutorDetailFixture
     || includeExecutorAttentionFixture
     || includeExecutorRunLauncherFixture
@@ -137,9 +135,6 @@ export default defineConfig(({ command, mode }) => {
           } : {}),
           ...(includeExecutorPairingFixture ? {
             executorPairing: resolve(__dirname, 'e2e/executor-pairing/index.html'),
-          } : {}),
-          ...(includeExecutorAgentsFixture ? {
-            executorAgents: resolve(__dirname, 'e2e/executor-agents/index.html'),
           } : {}),
           ...(includeExecutorDetailFixture ? {
             executorDetail: resolve(__dirname, 'e2e/executor-detail/index.html'),

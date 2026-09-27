@@ -40,18 +40,27 @@ test('one stopped schedule opens itself; several open the list, narrowed when th
   assert.deepEqual(mixed.detail, { key: 'overview.schedules.signIn', values: { count: 1 } })
 })
 
-test('held work opens its trigger’s machine access; mailboxes open their team’s connections', () => {
+test('held work opens its trigger’s machine access', () => {
   const waiting = row({ kind: 'work_waiting_for_computer', tickets: 2, triggerId: 't 1', triggerName: 'Build board' })
   assert.deepEqual(waiting.title, {
     key: 'overview.computer.title', values: { count: 2, triggerName: 'Build board' },
   })
   assert.equal(waiting.href, '/admin/automations/triggers/t%201#machine-access')
-  const mailboxes = row({ count: 1, kind: 'shared_mailboxes_signed_out', teamId: DESIGN })
-  assert.deepEqual(mailboxes.title, {
-    key: 'overview.mailboxes.title', values: { count: 1, teamName: 'Design' },
+})
+
+test('accounts needing attention open Company connections at the scope that holds them', () => {
+  const team = row({ count: 2, kind: 'accounts_need_attention', teamId: DESIGN })
+  assert.deepEqual(team.title, {
+    key: 'overview.accounts.teamTitle', values: { count: 2, teamName: 'Design' },
   })
-  assert.equal(mailboxes.href, `/admin/connections?scope=team:${DESIGN}`)
-  assert.equal(row({ kind: 'company_cloud_browser_needs_attention' }).href, '/admin/connections')
+  assert.deepEqual(team.detail, { key: 'overview.accounts.detail', values: { count: 2 } })
+  assert.equal(team.href, `/admin/connections?scope=team:${DESIGN}`)
+  const company = row({ count: 1, kind: 'accounts_need_attention' })
+  assert.deepEqual(company.title, { key: 'overview.accounts.companyTitle', values: { count: 1 } })
+  assert.deepEqual(company.detail, { key: 'overview.accounts.detail', values: { count: 1 } })
+  assert.equal(company.href, '/admin/connections')
+  // One row per scope, so a team's and the organisation's never share a key.
+  assert.notEqual(team.id, company.id)
 })
 
 test('a rule to re-authorise opens itself on People’s automatic access tab', () => {

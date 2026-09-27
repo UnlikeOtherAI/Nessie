@@ -163,15 +163,13 @@
       "detail": "Los equipos que puede usar su agente están desconectados. Activa uno o cambia cuáles puede usar.",
       "title_few": "{{triggerName}}: {{countLabel}} tickets esperan a un ordenador"
     },
-    "mailboxes": {
-      "title_one": "{{teamName}}: {{countLabel}} buzón compartido necesita volver a conectarse",
-      "title_other": "{{teamName}}: {{countLabel}} buzones compartidos necesitan volver a conectarse",
-      "detail": "Los agentes no pueden leer ni enviar desde ellos hasta que alguien vuelva a iniciar sesión.",
-      "title_few": "{{teamName}}: {{countLabel}} buzones compartidos necesitan volver a iniciar sesión"
-    },
-    "cloudBrowser": {
-      "title": "La cuenta corporativa del navegador en la nube requiere atención",
-      "detail": "Los agentes no pueden navegar con la cuenta corporativa hasta que vuelva a funcionar."
+    "accounts": {
+      "teamTitle_one": "{{teamName}}: {{countLabel}} cuenta requiere atención",
+      "teamTitle_other": "{{teamName}}: {{countLabel}} cuentas requieren atención",
+      "companyTitle_one": "{{countLabel}} cuenta corporativa requiere atención",
+      "companyTitle_other": "{{countLabel}} cuentas corporativas requieren atención",
+      "detail_one": "Los agentes no pueden usarla hasta que vuelva a funcionar. Consulta Conexiones de la empresa para saber qué hacer.",
+      "detail_other": "Los agentes no pueden usarlas hasta que vuelvan a funcionar. Consulta Conexiones de la empresa para saber qué hacer."
     },
     "automaticAccess": {
       "title_one": "{{countLabel}} regla de acceso automático al equipo requiere autorización",

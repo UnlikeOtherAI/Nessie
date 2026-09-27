@@ -2,6 +2,8 @@ import type { PrismaClient } from '@prisma/client'
 import type { AdminOverviewItem, AgentTriggerRecord } from '@nessie/schemas'
 import { loadDisabledModelPairs, modelPairKey, organizationTeamsWhere } from '@nessie/team-admin'
 
+import { listCompanyAccounts } from './accounts/account-reads.js'
+import type { AccountViewer } from './accounts/account-sources.js'
 import { countedAgentWhere } from './agent-model-pins.js'
 
 /**
@@ -71,31 +73,30 @@ export const workWaitingForComputers = async (
     .slice(0, MAX_WAITING_TRIGGERS)
 }
 
-/** Each team's shared mailboxes whose sign-in stopped working. */
-export const signedOutSharedMailboxes = async (
+/**
+ * The company's accounts whose status word is Needs attention, one item per
+ * team and one for the organisation's own. Read through the accounts read
+ * model rather than its stores, so every kind it projects at a team's or the
+ * organisation's scope is counted — a team's cloud browser account as much as
+ * its shared mailboxes — and each count is what Company connections lists
+ * at the scope the row opens.
+ */
+export const companyAccountsNeedingAttention = async (
   prisma: PrismaClient,
-  organizationId: string,
-): Promise<Array<OverviewItem<'shared_mailboxes_signed_out'>>> => {
-  const grouped = await prisma.mailboxConnection.groupBy({
-    _count: { _all: true },
-    by: ['teamId'],
-    where: { organizationId, status: 'needs_reauthorization', teamId: { not: null } },
-  })
-  return grouped.flatMap((row) => (row.teamId
-    ? [{ count: row._count._all, kind: 'shared_mailboxes_signed_out' as const, teamId: row.teamId }]
+  viewer: AccountViewer,
+): Promise<Array<OverviewItem<'accounts_need_attention'>>> => {
+  const counts = new Map<string | null, number>()
+  for (const account of await listCompanyAccounts(prisma, viewer)) {
+    if (account.status.word !== 'needs_attention') continue
+    const teamId = account.owner.kind === 'team' ? account.owner.teamId : null
+    counts.set(teamId, (counts.get(teamId) ?? 0) + 1)
+  }
+  // Each team's item, then the organisation's own.
+  const teams = [...counts].flatMap(([teamId, count]) => (teamId
+    ? [{ count, kind: 'accounts_need_attention' as const, teamId }]
     : []))
-}
-
-/** The organisation's own cloud browser account, when it needs attention. */
-export const companyCloudBrowserNeedsAttention = async (
-  prisma: PrismaClient,
-  organizationId: string,
-): Promise<OverviewItem<'company_cloud_browser_needs_attention'> | null> => {
-  const connection = await prisma.cloudBrowserConnection.findFirst({
-    select: { id: true },
-    where: { organizationId, scope: 'organization', status: 'needs_attention' },
-  })
-  return connection ? { kind: 'company_cloud_browser_needs_attention' } : null
+  const organisation = counts.get(null)
+  return organisation ? [...teams, { count: organisation, kind: 'accounts_need_attention' }] : teams
 }
 
 /** Automatic team access rules still on, whose grant needs re-authorising. */

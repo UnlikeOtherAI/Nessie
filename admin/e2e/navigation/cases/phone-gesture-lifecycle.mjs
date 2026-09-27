@@ -17,16 +17,38 @@ const settle = async (page) => {
 const shell = (page, platform) => page.addInitScript((platform) => {
   window.__nessieNativeShell = { formFactor: 'phone', platform }
   window.__navigationTransitions = []
+  window.__nessieScreenBarMessages = []
   window.ReactNativeWebView = { postMessage: (raw) => {
     const message = JSON.parse(raw)
     if (message.type === 'nessie:screen-transition') window.__navigationTransitions.push(message)
+    if (message.type === 'nessie:screen-bar') window.__nessieScreenBarMessages.push(message)
   } }
 }, platform)
-const back = async (page, platform) => {
+/**
+ * Back the way each shell presses it, then wait for the address it lands on.
+ *
+ * The iPhone bar shows its chevron only once `nessie:screen-bar` arrives with
+ * a `back` for the layer the reader stands on, and `__nessieScreenBarBack`
+ * runs the Back of whatever descriptor is live at that instant — so it is
+ * pressed no sooner than that message, for the layer the last transition
+ * moved to. A layer's header publishes its Back a render after the layer
+ * becomes current; pressed in between (WebKit's timing allows it), the call
+ * lands on a descriptor with no Back and does nothing. Android's hardware
+ * Back runs the shared `performBack` and needs no descriptor.
+ */
+const back = async (page, platform, expectedPath) => {
+  if (platform !== 'android') {
+    await page.waitForFunction(() => {
+      const bar = window.__nessieScreenBarMessages.at(-1)
+      const transition = window.__navigationTransitions.at(-1)
+      return Boolean(bar?.back) && (!transition || bar.layerKey === transition.to)
+    })
+  }
   await page.evaluate((platform) => {
     if (platform === 'android') window.__nessieNativeBack()
     else window.__nessieScreenBarBack()
   }, platform)
+  await page.waitForURL((url) => url.pathname === expectedPath)
   await settle(page)
 }
 
@@ -97,7 +119,7 @@ const runJourney = async (page, seed, name, platform) => {
 
   // Native Back (including Android hardware Back's exact bridge) uses the
   // same paired route animation as the visible Back control.
-  await back(page, platform)
+  await back(page, platform, channelPath)
   check('native Back returns from thread to channel', new URL(page.url()).pathname === channelPath)
   // A history traversal completes in a later task. Hold that task back to
   // expose any frame where the released detail returns before popstate.
@@ -126,7 +148,7 @@ const runJourney = async (page, seed, name, platform) => {
   await pushPath(page, `/projects/${seed.project.id}`)
   await settle(page)
   frames.push(await shot(page, name, 'project'))
-  await back(page, platform)
+  await back(page, platform, '/projects')
   check('project Back returns to Projects', new URL(page.url()).pathname === '/projects')
   await pushPath(page, `/projects/${seed.project.id}`)
   await settle(page)
