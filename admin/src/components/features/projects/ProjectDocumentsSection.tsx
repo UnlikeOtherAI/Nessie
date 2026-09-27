@@ -37,7 +37,7 @@ export const ProjectDocumentsSection = ({
     <DashboardSectionCard
       className={className}
       count={isPending ? undefined : (pages ?? []).length}
-      links={[{ label: 'Open docs', to: docsHref }]}
+      links={[{ label: t('projectDocuments.openDocs'), to: docsHref }]}
       title={t('projectDocuments.title')}
     >
       {isPending ? <Skeleton className="p-2" variant="list" /> : null}
@@ -46,11 +46,11 @@ export const ProjectDocumentsSection = ({
       ) : null}
       {!isPending && !isError && (pages ?? []).length === 0 ? (
         <SectionNotice>
-          No documents yet.{' '}
+          {t('projectDocuments.emptyBefore')}{' '}
           <Link className="text-[color:var(--tx2)] hover:text-[color:var(--tx)]" to={docsHref}>
-            Open Docs
+            {t('projectDocuments.openDocs')}
           </Link>{' '}
-          to create this project’s first space.
+          {t('projectDocuments.emptyAfter')}
         </SectionNotice>
       ) : null}
       {(pages ?? []).map((page) => (

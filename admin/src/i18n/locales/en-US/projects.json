@@ -99,7 +99,12 @@
     "files_other": "{{count}} files",
     "comments": "{{count}} comments",
     "files": "{{count}} files",
-    "pointsProgress": "{{done}}/{{total}} pts"
+    "pointsProgress": "{{done}}/{{total}} pts",
+    "archive": "Archive",
+    "archiveCompleted": "Archive completed tasks",
+    "archiveAllDone": "Archive all done",
+    "archiveOlderThanWeek": "Archive older than a week",
+    "noCancelledOrFailedWork": "No canceled or failed work."
   },
   "navigation": {
     "sections": "Project sections",
@@ -252,7 +257,10 @@
   },
   "projectDocuments": {
     "title": "Latest documents",
-    "error": "Recent documents could not be loaded. Please refresh."
+    "error": "Recent documents could not be loaded. Please refresh.",
+    "emptyBefore": "No documents yet.",
+    "openDocs": "Open Docs",
+    "emptyAfter": "to create this project's first space."
   },
   "taskDialog": {
     "unknownError": "Something went wrong",
@@ -463,7 +471,10 @@
     "noOptions": "No options yet.",
     "addOption": "Add {{name}}",
     "removeOption": "Remove {{name}}",
-    "unassigned": "Unassigned"
+    "unassigned": "Unassigned",
+    "manage": "Manage fields…",
+    "column": "Column",
+    "columnHelp": "Moving a ticket updates its status to match the column."
   },
   "taskLabels": {
     "title": "Labels",
@@ -780,5 +791,14 @@
       "misconfigured": "Edit mapping",
       "error": "Retry"
     }
+  },
+  "boardIcon": {
+    "choose": "Choose board icon",
+    "chooseNamed": "Choose board icon for {{name}}",
+    "change": "Change board icon",
+    "changeNamed": "Change board icon for {{name}}",
+    "remove": "Remove board icon",
+    "removeNamed": "Remove board icon for {{name}}",
+    "useDefault": "Use the default icon"
   }
 }

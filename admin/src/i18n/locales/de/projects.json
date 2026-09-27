@@ -99,7 +99,12 @@
     "files_other": "{{count}} Dateien",
     "comments": "{{count}} Kommentare",
     "files": "{{count}} Dateien",
-    "pointsProgress": "{{done}}/{{total}} Pkt."
+    "pointsProgress": "{{done}}/{{total}} Pkt.",
+    "archive": "Archivieren",
+    "archiveCompleted": "Abgeschlossene Aufgaben archivieren",
+    "archiveAllDone": "Alle erledigten archivieren",
+    "archiveOlderThanWeek": "Älter als eine Woche archivieren",
+    "noCancelledOrFailedWork": "Keine abgebrochenen oder fehlgeschlagenen Aufgaben."
   },
   "directory": {
     "back": "Zurück zu Projekten",
@@ -252,7 +257,10 @@
   },
   "projectDocuments": {
     "title": "Neueste Dokumente",
-    "error": "Aktuelle Dokumente konnten nicht geladen werden. Bitte aktualisieren."
+    "error": "Aktuelle Dokumente konnten nicht geladen werden. Bitte aktualisieren.",
+    "emptyBefore": "Noch keine Dokumente.",
+    "openDocs": "Docs öffnen",
+    "emptyAfter": "und den ersten Bereich für dieses Projekt erstellen."
   },
   "taskDialog": {
     "unknownError": "Ein Fehler ist aufgetreten.",
@@ -463,7 +471,10 @@
     "noOptions": "Noch keine Optionen.",
     "addOption": "{{name}} hinzufügen",
     "removeOption": "{{name}} entfernen",
-    "unassigned": "Nicht zugewiesen"
+    "unassigned": "Nicht zugewiesen",
+    "manage": "Felder verwalten…",
+    "column": "Spalte",
+    "columnHelp": "Beim Verschieben eines Tickets wird sein Status an die Spalte angepasst."
   },
   "taskLabels": {
     "title": "Labels",
@@ -780,5 +791,14 @@
       "misconfigured": "Zuordnung bearbeiten",
       "error": "Erneut versuchen"
     }
+  },
+  "boardIcon": {
+    "choose": "Board-Symbol auswählen",
+    "chooseNamed": "Symbol für Board {{name}} auswählen",
+    "change": "Board-Symbol ändern",
+    "changeNamed": "Symbol für Board {{name}} ändern",
+    "remove": "Board-Symbol entfernen",
+    "removeNamed": "Symbol für Board {{name}} entfernen",
+    "useDefault": "Standardsymbol verwenden"
   }
 }

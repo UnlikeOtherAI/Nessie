@@ -1,4 +1,5 @@
 import type { TaskFieldDefinitionRecord } from '../../../../facades/task-fields/hooks'
+import { useTranslation } from 'react-i18next'
 import { FormField } from '../../../shared/FormField'
 import { TaskFieldControl } from './TaskFieldControl'
 
@@ -24,6 +25,7 @@ export const TaskFieldsSection = ({
   people,
   values,
 }: TaskFieldsSectionProps) => {
+  const { t } = useTranslation('projects')
   if (definitions.length === 0) return null
   const ordered = [...definitions].sort((a, b) => a.position - b.position)
 
@@ -45,7 +47,7 @@ export const TaskFieldsSection = ({
           className="text-xs text-[color:var(--tx3)] hover:text-[color:var(--tx)]"
           href={manageHref}
         >
-          Manage fields…
+          {t('taskFields.manage')}
         </a>
       ) : null}
     </>

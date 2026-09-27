@@ -99,7 +99,12 @@
     "files_other": "{{count}} souborů",
     "comments": "{{count}} komentářů",
     "files": "{{count}} souborů",
-    "pointsProgress": "{{done}}/{{total}} bodů"
+    "pointsProgress": "{{done}}/{{total}} bodů",
+    "archive": "Archivovat",
+    "archiveCompleted": "Archivovat dokončené úkoly",
+    "archiveAllDone": "Archivovat vše hotové",
+    "archiveOlderThanWeek": "Archivovat starší než týden",
+    "noCancelledOrFailedWork": "Žádné zrušené ani neúspěšné úkoly."
   },
   "navigation": {
     "sections": "Sekce projektu",
@@ -252,7 +257,10 @@
   },
   "projectDocuments": {
     "title": "Nejnovější dokumenty",
-    "error": "Nedávné dokumenty se nepodařilo načíst. Obnovte stránku."
+    "error": "Nedávné dokumenty se nepodařilo načíst. Obnovte stránku.",
+    "emptyBefore": "Zatím žádné dokumenty.",
+    "openDocs": "Otevřete Dokumenty",
+    "emptyAfter": "a vytvořte první prostor projektu."
   },
   "taskDialog": {
     "unknownError": "Došlo k neočekávané chybě.",
@@ -463,7 +471,10 @@
     "noOptions": "Zatím žádné možnosti.",
     "addOption": "Přidat: {{name}}",
     "removeOption": "Odebrat: {{name}}",
-    "unassigned": "Nepřiřazeno"
+    "unassigned": "Nepřiřazeno",
+    "manage": "Spravovat pole…",
+    "column": "Sloupec",
+    "columnHelp": "Přesunutím úkolu se jeho stav přizpůsobí sloupci."
   },
   "taskLabels": {
     "title": "Štítky",
@@ -780,5 +791,14 @@
       "misconfigured": "Upravit mapování",
       "error": "Zkusit znovu"
     }
+  },
+  "boardIcon": {
+    "choose": "Vybrat ikonu nástěnky",
+    "chooseNamed": "Vybrat ikonu pro nástěnku {{name}}",
+    "change": "Změnit ikonu nástěnky",
+    "changeNamed": "Změnit ikonu nástěnky {{name}}",
+    "remove": "Odebrat ikonu nástěnky",
+    "removeNamed": "Odebrat ikonu nástěnky {{name}}",
+    "useDefault": "Použít výchozí ikonu"
   }
 }

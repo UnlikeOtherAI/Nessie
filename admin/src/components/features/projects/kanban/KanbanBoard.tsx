@@ -420,7 +420,7 @@ export const KanbanBoard = ({
                       >
                         {archived.length === 0 ? (
                           <div className="px-1 text-xs text-[color:var(--tx3)]">
-                            No cancelled or failed work.
+                            {t('board.noCancelledOrFailedWork')}
                           </div>
                         ) : (
                           archived.map((task) => (
