@@ -5177,6 +5177,68 @@ button.reaction-pill-active:focus-visible {
   }
 }
 
+/* Stop for a live run (RunStopButton): a small square in a quiet rounded
+   frame, so it reads as a media stop rather than a toolbar glyph. The button
+   is the hit target — 44px under a finger, 26px under a mouse — and the frame
+   is drawn inside it, so the target never shrinks with the look. */
+.admin-run-stop-button {
+  display: inline-flex;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: var(--tx2);
+}
+
+.admin-run-stop-frame {
+  display: flex;
+  width: 22px;
+  height: 22px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--sep);
+  border-radius: 6px;
+  background: var(--panel);
+  transition: background 120ms, border-color 120ms, color 120ms;
+}
+
+.admin-run-stop-glyph {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+.admin-run-stop-button:not([aria-disabled="true"]):hover .admin-run-stop-frame {
+  border-color: var(--border-strong);
+  background: var(--overlay);
+  color: var(--tx);
+}
+
+.admin-run-stop-button:focus-visible {
+  outline: none;
+}
+
+.admin-run-stop-button:focus-visible .admin-run-stop-frame {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+/* Pending: "Stopping…" beside it says why it no longer answers. */
+.admin-run-stop-button[aria-disabled="true"] {
+  cursor: default;
+  opacity: 0.5;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .admin-run-stop-button {
+    width: 26px;
+    height: 26px;
+  }
+}
+
 @media (hover: none), (pointer: coarse), (any-pointer: coarse) {
   /* Chat message controls are explicit. Native selection would conflict with
      the tap-on-message action bar; knowledge and project text never receives
@@ -5394,6 +5456,13 @@ button.reaction-pill-active:focus-visible {
 
 .thinking-ticker > * {
   flex: 0 0 auto;
+}
+
+/* One-line ticker: the viewport is exactly one line tall, so the latest line
+   is shown whole (truncated) and the fade would only wash it out. */
+.thinking-ticker.thinking-ticker-line {
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 
 .create-channel-panel {
