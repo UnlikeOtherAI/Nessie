@@ -728,10 +728,6 @@
         "label": "Aplicaciones y conectores",
         "description": "Instalar y autorizar aplicaciones y conectores de terceros."
       },
-      "machines": {
-        "label": "Emparejamiento y equipos",
-        "description": "Emparejar y controlar equipos que ejecutan tareas localmente."
-      },
       "connectors": {
         "label": "Conectores (MCP)",
         "description": "Herramientas proporcionadas por las aplicaciones instaladas en esta organización."
@@ -739,6 +735,22 @@
       "other": {
         "label": "Otros",
         "description": "Registrado para esta organización sin una categoría declarada."
+      },
+      "executors": {
+        "label": "Equipos de ejecución",
+        "description": "Emparejar y controlar equipos que ejecutan tareas localmente."
+      },
+      "dashboards": {
+        "label": "Paneles",
+        "description": "Crear y consultar paneles y sus widgets."
+      },
+      "workflows": {
+        "label": "Flujos de trabajo",
+        "description": "Registrar, previsualizar y mantener el estado de los flujos."
+      },
+      "team": {
+        "label": "Personas y equipo",
+        "description": "Buscar en el directorio del equipo y cambiar las preferencias."
       }
     }
   }
