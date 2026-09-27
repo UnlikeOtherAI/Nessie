@@ -1,11 +1,12 @@
 import type { Readable } from 'node:stream'
-import { enableExistingSessionBridge } from './existing-session/enable.js'
+import { enableLocalSessionBridge } from './local-session-bridge.js'
 import type { ExecutorRuntime } from './coding-sessions-policy.js'
 
 import { executorApi } from './api-client.js'
 import { createExecutorBrowserSessionManager } from './browser-session-manager.js'
 import { createExecutorCodingSessionManager } from './coding-session-manager.js'
 import { createCodingSessionsDaemon, withDaemonSupervisor } from './coding-sessions-daemon.js'
+import { localCommandPolicyOf } from './command-policy.js'
 import { createExecutorCommandSessionManager } from './command-session-manager.js'
 import {
   claimExecutor,
@@ -44,7 +45,7 @@ export const serveExecutor = async (
 ): Promise<void> => {
   const daemonLease = await acquireExecutorDaemonLease(stateDir)
   try {
-    let live = await claimExecutor(stateDir, await enableExistingSessionBridge(stateDir, state, options.runtime))
+    let live = await claimExecutor(stateDir, await enableLocalSessionBridge(stateDir, state, options.runtime))
     const localInference = await startExecutorLocalInferenceSupervisor(stateDir, live)
     live = localInference.state
     const browserSessions = createExecutorBrowserSessionManager(stateDir, live)
@@ -56,6 +57,7 @@ export const serveExecutor = async (
     // them itself wherever it ends its other sessions.
     const codingBridge = createCodingSessionsDaemon({
       executorId: live.executorId,
+      commandRules: localCommandPolicyOf(live),
       facts: live.descriptor.codingSessions,
       servers: namedMcpServers,
       sessions: mcpSessions,

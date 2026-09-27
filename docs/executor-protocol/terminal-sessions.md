@@ -41,73 +41,89 @@ the same signed helper and hash manifest; no extra native Node module is
 loaded. A development checkout first builds `executor/native` with
 `cargo build --release --manifest-path executor/native/Cargo.toml`.
 
-## Configure and connect
+## What a terminal may start
 
-Install and pair the executor using [executor pairing](../executor-pairing.md),
-as the logged-in machine owner, choosing a **private** executor. Review its
-local-apps capability in Nessie and give the supervising agent access.
-The host CLI must already be installed and authenticated as that OS user.
-Never put login tokens into this configuration.
+Terminal sessions are built into every paired executor. There is nothing to
+configure: when its daemon starts, every pairing's reviewed descriptor offers
+the `coding-sessions` bridge with a `terminal` agent, `permissionMode.terminal:
+hostUser` and `terminalCommands: commandRules`
+(`executor/src/local-session-bridge.ts`). A descriptor revision the executor
+reports takes effect at once, like the existing-session upgrade beside it.
+Nessie still decides who may use it: a private executor, its pairing owner, and
+an agent given local-apps access.
+
+The agent names the program and its arguments when it starts a session, and
+this computer's command rules for the team decide whether it may start
+(`localTerminalCommandRefusal` in `executor/src/command-policy.ts`, the rules
+set under **Commands** in the executor console):
+
+* **Allow all commands** (the default) starts any program: a shell, Claude,
+  Codex, Gemini or any other installed CLI, by name or by absolute path.
+* **Only allowlisted commands** starts a program an allowlist rule names, by
+  bare name only. The session resolves it through the absolute entries of the
+  person's PATH; an absolute path is refused, because a permitted tool could
+  leave an executable of that name anywhere. Rules cannot name shells.
+* A denylist rule always wins, matched on the program's name however it is
+  spelled — `/usr/bin/git push` matches `git push *`, and on macOS and Windows
+  so do `Git` and `git.exe`.
+
+These are launch rules. A started program runs with the OS account's full
+authority, and the rules do not reach what it runs from there, exactly as when
+the person starts it in a terminal of their own. The rules never leave the
+machine: the daemon hands them to the bridge in reserved `_meta`
+(`nessie/command-rules`) that the model cannot write, and a start without them
+is refused. Changing them restarts an app-owned connection; a CLI operator
+restarts the daemon.
+
+The session starts in the absolute folder the agent names, or the person's
+home folder, as a new terminal window does. Neither is a sandbox, and no
+reviewed root need contain it. Arguments are passed as argv, never
+shell-joined: a pipe, a redirect or several commands need a shell started as
+the program. tmux launches through `/usr/bin/env --`, so a lone executable,
+including a path containing spaces, stays in direct-argv mode. On Windows name
+an executable, not a `.cmd`, `.bat` or `.ps1` script, which the bridge refuses;
+start its interpreter instead (`cmd.exe /c`, `powershell -File`).
+
+A pairing made before terminal sessions took their command from the agent may
+hold `codingSessions.agents.terminal` with one configured program. That file
+keeps loading with its reviewed digest, the program is never run, and the
+daemon removes the entry at its next start, keeping every other reviewed
+setting. `configure` refuses a new `agents.terminal`. The worker offers the
+terminal tools only to a descriptor stating `terminalCommands`, so an executor
+not yet updated offers none until it is.
 
 For the development LAN, SSH is available at `dictator@dictator.local`,
 `ondre@Minis.local` and `umac@umac.local`. Use isolated worktrees and external
 state directories as described in AGENTS.md. macOS noninteractive shells may
 need `/Users/dictator/.homebrew/bin` and `/Users/dictator/.local/bin` on PATH.
 
-* macOS: install tmux with `brew install tmux`; use the installed Claude
-  executable, for example `/Users/dictator/.local/bin/claude`.
-* Linux: install tmux with `sudo apt-get install tmux`; use
-  `/home/umac/.local/bin/kimix` on umac (the Kimi K3 CLI wrapper).
-  A user-local tmux installation also works when its library path and PATH
-  are present in the reviewed `agentEnv.set`.
-* Windows: use Claude's executable rather than a PowerShell/npm shim, for
-  example `C:/Users/ondre/AppData/Roaming/npm/node_modules/@anthropic-ai/claude-code/bin/claude.exe`.
-  ConPTY is supplied by Windows; tmux is not required.
-
-The local policy's `codingSessions` supports this additional agent:
-
-```json
-{
-  "operationKeys": ["mcp.tools", "mcp.call"],
-  "workspaceFolders": [{ "name": "workspace", "path": "/absolute/separate/workspace" }],
-  "codingSessions": {
-    "roots": [{ "name": "work", "path": "/absolute/working/folder" }],
-    "agents": {
-      "terminal": { "command": ["/absolute/path/to/claude"], "args": [] }
-    },
-    "agentEnv": { "inheritUserSession": true },
-    "maxLiveSessionsPerOwner": 3,
-    "maxTurnMinutes": 45,
-    "closeOnDaemonShutdown": false
-  }
-}
-```
-
-Supply this JSON through `configure --configuration-input-stdin` with the
-executor's `--state-dir`, then `connect` and approve the resulting descriptor
-revision in Nessie. Preserve other operations/folders in an existing policy;
-the example is a standalone terminal-only proposal. A coding root may not
-overlap executor state or a copy-on-write workspace root.
-The reviewed descriptor explicitly declares `terminal: hostUser` authority.
-Arguments are passed as argv, not shell-joined. tmux launches through `/usr/bin/env
---` so a lone executable, including a path containing spaces, stays in direct-argv
-mode. Select the desired program
-locally; the agent cannot supply a different executable to the start tool.
+* macOS: install tmux with `brew install tmux`.
+* Linux: install tmux with `sudo apt-get install tmux`. A user-local tmux
+  installation also works when its library path and PATH are present in the
+  reviewed `agentEnv.set`. `kimix` (the Kimi K3 CLI wrapper) is at
+  `/home/umac/.local/bin/kimix` on umac.
+* Windows: ConPTY is supplied by Windows; tmux is not required. Claude's
+  executable is, for example,
+  `C:/Users/ondre/AppData/Roaming/npm/node_modules/@anthropic-ai/claude-code/bin/claude.exe`.
 
 ## Agent tools
 
-`terminal_session_start({root, path?, title?})` starts the configured program.
-`terminal_session_read({sessionId})` reads a bounded plain-text screen through
-the normal owner and disclosure gates. `terminal_session_write({sessionId,
-data})` sends exact text without adding a newline; `{sessionId, key}` presses
-one named key. Supply exactly one of `data` or `key`. Send text and the key in
-separate calls so interactive applications do not treat the pair as paste.
-Use `Enter` for a shell and `Submit` for Claude on Windows (CSI-u Enter).
-`CtrlC`, `Escape`, `Tab`, `Backspace`, `Up` and `Down` are also supported.
-The worker encodes keys into control bytes; it never unescapes command text.
-`coding_session_list`, `coding_session_interrupt` and
+`terminal_session_start({command, cwd?, title?})` starts `command` — the
+program, then each argument — in `cwd`. The title defaults to the program's
+name, never a path or an argument. `terminal_session_read({sessionId})` reads a
+bounded plain-text screen and the status through the normal owner and
+disclosure gates: `working` while the program runs, then `closed` (exit 0) or
+`failed` with reason `terminal_process_ended` and its `exitCode`.
+`terminal_session_write({sessionId, data})` sends exact text without adding a
+newline; `{sessionId, key}` presses one named key. Supply exactly one of `data`
+or `key`. Send text and the key in separate calls so interactive applications
+do not treat the pair as paste. Use `Enter` for a shell and `Submit` for Claude
+on Windows (CSI-u Enter). `CtrlC`, `Escape`, `Tab`, `Backspace`, `Up` and
+`Down` are also supported. The worker encodes keys into control bytes; it never
+unescapes command text. `coding_session_list`, `coding_session_interrupt` and
 `coding_session_close` also cover these sessions. Results include a viewer
 link the agent can give the person on request. A link does not grant access.
+Sessions report the root `terminal`, which names no reviewed folder.
 
 The model reads the application screen to decide how to proceed. Nessie does
 not classify prompts, infer completion or answer approvals with keyword rules.
@@ -145,8 +161,8 @@ sharing and revocation. Set DATABASE_URL even on hosts selecting only the
 executor tests. Windows requires the native helper build above.
 
 The explicit operator-run `executor/scripts/terminal-host-smoke.ts` starts
-two real configured CLIs through the executor's MCP transport. Set
-`NESSIE_TERMINAL_SMOKE_COMMAND` to a JSON argv array and run it with
+two real CLIs through the executor's MCP transport, naming the command as an
+agent does. Set `NESSIE_TERMINAL_SMOKE_COMMAND` to a JSON argv array and run it with
 `node --import tsx executor/scripts/terminal-host-smoke.ts`. Its stdin accepts
 JSON lines: `{"index":0,"data":"text"}`, `{"action":"reconnect"}`,
 `{"index":0,"action":"close"}`, and `{"action":"finish"}`.

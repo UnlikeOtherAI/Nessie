@@ -40,6 +40,7 @@ const agentId = '00000000-0000-4000-8000-000000000802'
 const actorUserId = '00000000-0000-4000-8000-000000000803'
 const runId = '00000000-0000-4000-8000-000000000804'
 const digest = `sha256:${'c'.repeat(64)}`
+const commandRules = { mode: 'allowlist' as const, allowlist: ['claude *'], denylist: ['git push *'] }
 
 const facts: ExecutorCodingSessionsFacts = {
   serverName: 'coding-sessions', agents: ['claude'], permissionMode: { claude: 'acceptEdits' },
@@ -85,11 +86,11 @@ const echoOf = (result: Record<string, unknown>): Echo => {
   return JSON.parse((result as { content: { text: string }[] }).content[0]!.text) as Echo
 }
 
-test('owner and command id reach the built-in bridge as reserved _meta, and no other server', async () => {
+test('owner, command id and command rules reach the built-in bridge as reserved _meta, and no other server', async () => {
   const servers = [bridgeSpec(), otherSpec]
   const state = stateWith(servers)
   const mcpSessions = createExecutorMcpSessionManager(servers, { maxResultBytes: 65_536 }, { log: () => undefined })
-  const codingBridge = createCodingSessionsDaemon({ executorId, facts, servers, sessions: mcpSessions })
+  const codingBridge = createCodingSessionsDaemon({ executorId, commandRules, facts, servers, sessions: mcpSessions })
   const run = (commandId: string, payload: Record<string, unknown>) => executeExecutorCommand(
     tmpdir(), state, envelope(commandId, payload), { mcpSessions, codingBridge },
   )
@@ -101,7 +102,9 @@ test('owner and command id reach the built-in bridge as reserved _meta, and no o
     }))
     const ownerKey = `sha256:${createHash('sha256').update(`${executorId}|${agentId}|${actorUserId}`).digest('hex')}`
     assert.equal(codingSessionOwnerKey(executorId, owner), ownerKey)
-    assert.deepEqual(toBridge.meta, { 'nessie/command': 'command-a', 'nessie/owner': ownerKey })
+    assert.deepEqual(toBridge.meta, {
+      'nessie/command': 'command-a', 'nessie/owner': ownerKey, 'nessie/command-rules': commandRules,
+    }, 'the rules this daemon runs under decide what a terminal may start')
     assert.deepEqual(toBridge.echoed, modelArguments, 'the model\'s arguments pass through untouched')
 
     const toOther = echoOf(await run('command-b', {
@@ -111,7 +114,8 @@ test('owner and command id reach the built-in bridge as reserved _meta, and no o
     assert.deepEqual(toOther.echoed, modelArguments)
 
     const unowned = echoOf(await run('command-c', { args: { server: 'coding-sessions', tool: 'echo' }, runId }))
-    assert.deepEqual(unowned.meta, { 'nessie/command': 'command-c' }, 'without a stamped owner the bridge refuses')
+    assert.deepEqual(unowned.meta, { 'nessie/command': 'command-c', 'nessie/command-rules': commandRules },
+      'without a stamped owner the bridge refuses')
 
     for (const payload of [
       { args: { server: 'coding-sessions', tool: 'echo', owner }, runId },
@@ -139,16 +143,16 @@ test('a ticket context is part of the owner key, and without one the key is the 
   assert.equal(codingSessionOwnerKey(executorId, { agentId, actorUserId, contextId }), ticket)
   const servers = [bridgeSpec()]
   const mcpSessions = createExecutorMcpSessionManager(servers, { maxResultBytes: 65_536 }, { log: () => undefined })
-  const codingBridge = createCodingSessionsDaemon({ executorId, facts, servers, sessions: mcpSessions })
+  const codingBridge = createCodingSessionsDaemon({ executorId, commandRules, facts, servers, sessions: mcpSessions })
   const run = (commandId: string, payload: Record<string, unknown>) => executeExecutorCommand(
     tmpdir(), stateWith(servers), envelope(commandId, payload), { mcpSessions, codingBridge },
   )
   const args = { server: 'coding-sessions', tool: 'echo', arguments: {} }
   try {
     const withContext = echoOf(await run('command-t1', { args, owner: { agentId, actorUserId, contextId }, runId }))
-    assert.deepEqual(withContext.meta, { 'nessie/command': 'command-t1', 'nessie/owner': ticket })
+    assert.deepEqual(withContext.meta, { 'nessie/command': 'command-t1', 'nessie/owner': ticket, 'nessie/command-rules': commandRules })
     const without = echoOf(await run('command-t2', { args, owner: { agentId, actorUserId }, runId }))
-    assert.deepEqual(without.meta, { 'nessie/command': 'command-t2', 'nessie/owner': plain })
+    assert.deepEqual(without.meta, { 'nessie/command': 'command-t2', 'nessie/owner': plain, 'nessie/command-rules': commandRules })
     // A context in any other spelling never becomes a key: the envelope refuses it by name.
     const refused = await run('command-t3', { args, owner: { agentId, actorUserId, contextId: contextId.toUpperCase() }, runId })
     assert.equal(refused.code, 'EXECUTOR_COMMAND_ARGUMENTS_INVALID')
@@ -169,7 +173,7 @@ test('the bridge alone is started with the daemon\'s supervisor marker, which th
 test('a coding-sessions entry that is not the executor\'s own bridge gets no _meta', async () => {
   const imposter: ExecutorLocalMcpServer = { ...otherSpec, name: 'coding-sessions' }
   const mcpSessions = createExecutorMcpSessionManager([imposter], { maxResultBytes: 65_536 }, { log: () => undefined })
-  const codingBridge = createCodingSessionsDaemon({ executorId, facts, servers: [imposter], sessions: mcpSessions })
+  const codingBridge = createCodingSessionsDaemon({ executorId, commandRules, facts, servers: [imposter], sessions: mcpSessions })
   assert.equal(codingBridge.callMeta('coding-sessions', { commandId: 'c', owner: { agentId, actorUserId } }), undefined)
   await mcpSessions.stopAll()
 })
@@ -196,7 +200,7 @@ const recording = (answer: (call: Call) => Record<string, unknown> = () => ({ cl
 test('teardown closes everything once, then only when an owner was dispatched since', async () => {
   const { calls, sessions, fail, recover } = recording()
   const daemon = createCodingSessionsDaemon({
-    executorId, facts, servers: [bridgeSpec()], sessions, log: () => undefined,
+    executorId, commandRules, facts, servers: [bridgeSpec()], sessions, log: () => undefined,
   })
   await daemon.closeAll('heartbeat_failed')
   assert.equal(calls.length, 1, 'sessions from an earlier daemon life may exist')
@@ -218,7 +222,7 @@ test('teardown closes everything once, then only when an owner was dispatched si
 
 test('the heartbeat\'s codingSessionClose closes those owners\' sessions, and nothing when malformed', async () => {
   const { calls, sessions } = recording()
-  const daemon = createCodingSessionsDaemon({ executorId, facts, servers: [bridgeSpec()], sessions })
+  const daemon = createCodingSessionsDaemon({ executorId, commandRules, facts, servers: [bridgeSpec()], sessions })
   const ownerKey = codingSessionOwnerKey(executorId, { agentId, actorUserId })
   const sessionId = '00000000-0000-4000-8000-000000000806'
   await daemon.close([{ ownerKey, reason: 'lease_ended' }, { ownerKey, sessionId, reason: 'closed_by_person' }])
@@ -231,7 +235,7 @@ test('the heartbeat\'s codingSessionClose closes those owners\' sessions, and no
   await daemon.close(undefined)
   assert.equal(calls.length, 2)
   const without = recording()
-  await createCodingSessionsDaemon({ executorId, facts: undefined, servers: [], sessions: without.sessions })
+  await createCodingSessionsDaemon({ executorId, commandRules, facts: undefined, servers: [], sessions: without.sessions })
     .close([{ ownerKey, reason: 'lease_ended' }])
   assert.equal(without.calls.length, 0, 'an executor that offers no bridge has nothing to close')
 })
@@ -270,7 +274,7 @@ test('shutdown closes sessions only when the reviewed configuration opts in', as
       const { calls, sessions } = recording()
       const spec = { ...bridgeSpec(configPath), env: { [CODING_SESSIONS_CONFIG_DIGEST_ENV]: reviewed } }
       await createCodingSessionsDaemon({
-        executorId, facts: { ...facts, configDigest: reviewed }, servers: [spec], sessions,
+        executorId, commandRules, facts: { ...facts, configDigest: reviewed }, servers: [spec], sessions,
       }).shutdown()
       return calls.map((call) => call.args)
     }
@@ -296,7 +300,7 @@ test('the local-MCP report lists the bridge\'s open sessions, and drops anything
     good, costed, { ...good, transcript: 'I edited…' }, { ...good, ownerKey: 'owner-a' },
     { ...costed, totalCostUsd: -1 },
   ] }))
-  const daemon = createCodingSessionsDaemon({ executorId, facts, servers: [bridgeSpec(), otherSpec], sessions })
+  const daemon = createCodingSessionsDaemon({ executorId, commandRules, facts, servers: [bridgeSpec(), otherSpec], sessions })
   const reporter = createLocalMcpReporter([bridgeSpec(), otherSpec], sessions, { codingSessions: daemon.report })
   try {
     const report = await reporter.refresh()
@@ -312,7 +316,7 @@ test('a failed poll or heartbeat closes no coding session unless the failure is 
   const { calls, sessions } = recording()
   let clock = 1_000_000
   const daemon = createCodingSessionsDaemon({
-    executorId, facts, servers: [bridgeSpec()], sessions, log: () => undefined, now: () => clock,
+    executorId, commandRules, facts, servers: [bridgeSpec()], sessions, log: () => undefined, now: () => clock,
   })
   const blip = new ExecutorApiError('Executor API request timed out.', { code: 'EXECUTOR_API_TIMEOUT' })
   await daemon.connectionFailed('heartbeat_failed', blip)
@@ -332,7 +336,7 @@ test('a failed poll or heartbeat closes no coding session unless the failure is 
   const revoked = recording()
   const unknown = new ExecutorApiError('Executor is unavailable.', { code: 'EXECUTOR_NOT_FOUND', status: 404 })
   await createCodingSessionsDaemon({
-    executorId, facts, servers: [bridgeSpec()], sessions: revoked.sessions, log: () => undefined,
+    executorId, commandRules, facts, servers: [bridgeSpec()], sessions: revoked.sessions, log: () => undefined,
   }).connectionFailed('heartbeat_failed', unknown)
   assert.deepEqual(revoked.calls.map((call) => call.args), [{ reason: 'heartbeat_failed' }], 'a revoked executor closes at once')
 })
@@ -340,7 +344,7 @@ test('a failed poll or heartbeat closes no coding session unless the failure is 
 test('a close the bridge could not carry out is tried again while the heartbeat still lists it', async () => {
   const { calls, sessions, fail, recover } = recording()
   const daemon = createCodingSessionsDaemon({
-    executorId, facts, servers: [bridgeSpec()], sessions, log: () => undefined,
+    executorId, commandRules, facts, servers: [bridgeSpec()], sessions, log: () => undefined,
   })
   const ownerKey = codingSessionOwnerKey(executorId, { agentId, actorUserId })
   const other = codingSessionOwnerKey(executorId, { agentId, actorUserId: runId })
@@ -365,7 +369,7 @@ test('a close the bridge could not carry out is tried again while the heartbeat 
 test('a close the heartbeat no longer lists is dropped, not retried into the owner’s new session', async () => {
   const { calls, sessions, fail, recover } = recording()
   const daemon = createCodingSessionsDaemon({
-    executorId, facts, servers: [bridgeSpec()], sessions, log: () => undefined,
+    executorId, commandRules, facts, servers: [bridgeSpec()], sessions, log: () => undefined,
   })
   const ownerKey = codingSessionOwnerKey(executorId, { agentId, actorUserId })
   fail()

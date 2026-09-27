@@ -12,6 +12,7 @@ import {
   codingSessionsDigestMatches,
   loadCodingSessionsConfig,
   normalizeCodingSessionsConfig,
+  offeredCodingAgents,
 } from '../src/coding-session/config.js'
 import { normalizeCodingPath, resolveCodingFolder, resolveCodingRoots } from '../src/coding-session/roots.js'
 
@@ -52,7 +53,7 @@ test('the digest is canonical: key order does not matter, any power change does'
 
 test('runtime configurations round-trip through input without Claude-only defaults on other agents', () => {
   for (const agents of [
-    { terminal: { command: ['sh'], args: ['-l'] } },
+    {},
     { codex: { command: ['codex'], model: 'test-model' } },
     { claude: { command: ['claude'], permissionMode: 'acceptEdits', allowedTools: ['Read'], disallowedTools: ['Bash'] } },
   ]) {
@@ -61,6 +62,44 @@ test('runtime configurations round-trip through input without Claude-only defaul
     const reloaded = normalizeCodingSessionsConfig({ codingSessions: input })
     assert.deepEqual(reloaded, config)
     assert.equal(codingSessionsConfigDigest(reloaded), codingSessionsConfigDigest(config))
+  }
+})
+
+test('a terminal is built in: a new configuration may not name its program, and needs no root without a coding agent', () => {
+  assert.throws(
+    () => normalizeCodingSessionsConfig(minimal({ agents: { terminal: { command: ['sh'] } } })),
+    (error: unknown) => error instanceof CodingSessionConfigError && /agents\.terminal is built in/u.test(error.message),
+  )
+  const terminalOnly = normalizeCodingSessionsConfig({ codingSessions: { roots: [], agents: {} } })
+  assert.deepEqual(offeredCodingAgents(terminalOnly), ['terminal'])
+  assert.throws(() => normalizeCodingSessionsConfig({ codingSessions: { roots: [], agents: { codex: { command: ['codex'] } } } }),
+    /between 1 and 16 folders/u)
+})
+
+// Computed by the build before terminals became built in (6f0274c30) from the file below.
+const LEGACY_TERMINAL_DIGEST = 'sha256:6d4523f757011bd30dd5aa46561515c2d2dc9962e175ea9d9bdf93f0e3632745'
+
+test('an older build\'s terminal program still loads with its reviewed digest, and never leaves as input', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'nessie-legacy-terminal-'))
+  try {
+    const configPath = join(dir, 'coding-sessions.json')
+    const legacy = { codingSessions: {
+      roots: [{ name: 'projects', path: '/srv/projects' }],
+      agents: { terminal: { command: ['/usr/bin/claude'], args: ['--verbose'] }, codex: { command: ['codex'] } },
+    } }
+    await writeFile(configPath, JSON.stringify(legacy))
+    const loaded = await loadCodingSessionsConfig(configPath)
+    // What the build that wrote it computed, and what its descriptor was signed with.
+    assert.equal(loaded.digest, LEGACY_TERMINAL_DIGEST)
+    assert.deepEqual(loaded.config.agents.terminal, {
+      command: ['/usr/bin/claude'], args: ['--verbose'], allowedTools: [], disallowedTools: [],
+    }, 'the older normalised form, so the digest a person reviewed is unchanged')
+    assert.deepEqual(offeredCodingAgents(loaded.config), ['codex', 'terminal'])
+    const input = codingSessionsConfigInput(loaded.config) as { agents: Record<string, unknown> }
+    assert.deepEqual(Object.keys(input.agents), ['codex'])
+    assert.doesNotThrow(() => normalizeCodingSessionsConfig({ codingSessions: input }))
+  } finally {
+    await rm(dir, { recursive: true, force: true })
   }
 })
 

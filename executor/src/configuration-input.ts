@@ -1,6 +1,5 @@
 import type { Readable } from 'node:stream'
 import { parseLocalCommandPolicy, type LocalCommandPolicy } from './command-policy.js'
-import { parseTerminalProgramInput, type TerminalProgramInput } from './terminal-program-configuration.js'
 
 import type { ExecutorLocalMcpServer } from './mcp-servers.js'
 import { workspaceFoldersFromInput, type ExecutorWorkspaceFolder } from './workspace-folder-arguments.js'
@@ -18,7 +17,6 @@ import { workspaceFoldersFromInput, type ExecutorWorkspaceFolder } from './works
  */
 export type ExecutorConfigurationInput = {
   existingCodingSessionsEnabled?: boolean
-  terminalProgram?: TerminalProgramInput
   commandPolicy?: LocalCommandPolicy
   codingSessions?: unknown
   commandAllowlist?: string[]
@@ -47,7 +45,6 @@ export const parseConfigurationInput = (text: string): ExecutorConfigurationInpu
   const allowlist = input.commandAllowlist
   const servers = input.mcpServers
   const codingSessions = input.codingSessions
-  if (codingSessions !== undefined && input.terminalProgram !== undefined) return malformed()
   if (
     (input.existingCodingSessionsEnabled !== undefined && typeof input.existingCodingSessionsEnabled !== 'boolean')
     || !Array.isArray(input.operationKeys)
@@ -78,9 +75,6 @@ export const parseConfigurationInput = (text: string): ExecutorConfigurationInpu
     return malformed()
   }
   return {
-    ...(input.terminalProgram === undefined ? {} : {
-      terminalProgram: parseTerminalProgramInput(input.terminalProgram),
-    }),
     ...(input.commandPolicy === undefined ? {} : { commandPolicy: parseLocalCommandPolicy(input.commandPolicy) }),
     ...(input.existingCodingSessionsEnabled === undefined ? {}
       : { existingCodingSessionsEnabled: input.existingCodingSessionsEnabled as boolean }),

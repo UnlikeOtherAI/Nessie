@@ -60,7 +60,7 @@ export const createTerminalDriver = (context: AgentDriverContext): AgentDriver =
       await writer.flush()
       if (!ending) context.update({
         status: code === 0 ? 'closed' : 'failed', reason: code === 0 ? undefined : 'terminal_process_ended',
-        agentIdentity: undefined, turnStartedAt: undefined,
+        ...(code === null ? {} : { exitCode: code }), agentIdentity: undefined, turnStartedAt: undefined,
       })
     })
     return child
