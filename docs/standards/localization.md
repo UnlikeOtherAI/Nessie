@@ -107,6 +107,8 @@ The CI lint also rejects a non-English catalog value copied unchanged from a
 British English sentence. Stable identifiers, URLs, and short technical
 templates may remain identical; human review is still required for accuracy
 and wording that fits the control.
+For Czech count strings with `_one` and `_other` forms, CI also requires `_few`
+so counts from two through four cannot fall back to the wrong form.
 `pnpm audit:raw-ui-strings` uses the TypeScript parser to find literal JSX
 text, conditional and interpolated JSX copy, and presentation attributes.
 Resolve each reported string by translating it or confirming that it is a
