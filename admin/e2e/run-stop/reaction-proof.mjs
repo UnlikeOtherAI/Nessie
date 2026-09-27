@@ -8,6 +8,7 @@ const ROOT = '50000000-0000-4000-8000-000000000002'
 const AGENT = '50000000-0000-4000-8000-000000000003'
 const REPLY = '50000000-0000-4000-8000-000000000004'
 const RUN = '50000000-0000-4000-8000-000000000005'
+const NEW = '50000000-0000-4000-8000-000000000006'
 const T0 = '2026-09-27T11:55:29.463Z'
 const root = { id: ROOT, threadId: THREAD, content: 'try again', role: 'user', createdAt: T0, reactions: [] }
 const reply = { ...root, id: REPLY, rootMessageId: ROOT, content: 'a také tady' }
@@ -23,8 +24,9 @@ const me = {
 export const verifyReactionFeedback = async (browser) => {
   const context = await browser.newContext({ viewport: { width: 1200, height: 800 } })
   const held = []
-  const reads = new Map()
   const errors = []
+  const records = new Map([[ROOT, structuredClone(root)], [REPLY, structuredClone(reply)]])
+  let holdNextReads = false
   try {
     await context.addInitScript(() => {
       localStorage.setItem('nessie.admin.token', 'reaction-fixture')
@@ -46,12 +48,11 @@ export const verifyReactionFeedback = async (browser) => {
       if (url.pathname.endsWith('/thinking')) return route.fulfill({ json: { data: { runs: [] } } })
       if (url.pathname.endsWith('/document-streams')) return route.fulfill({ json: { data: [] } })
       if (url.pathname.includes('/messages')) {
-        const key = url.pathname + url.search
-        const count = (reads.get(key) ?? 0) + 1
-        reads.set(key, count)
-        const data = url.pathname.endsWith(`/${ROOT}`) ? { data: { message: root } }
-          : { data: url.searchParams.has('rootMessageId') ? [reply] : [root], meta: { hasMore: false, nextCursor: null, prevCursor: null } }
-        if (count > 1) await new Promise((resolve) => held.push(resolve))
+        const data = structuredClone(url.pathname.endsWith(`/${ROOT}`) ? { data: { message: records.get(ROOT) } }
+          : { data: url.searchParams.has('rootMessageId') ? [records.get(REPLY)]
+            : [...records.values()].filter((record) => !record.rootMessageId),
+          meta: { hasMore: false, nextCursor: null, prevCursor: null } })
+        if (holdNextReads) await new Promise((resolve) => held.push(resolve))
         return route.fulfill({ json: data }).catch(() => undefined)
       }
       errors.push(`Unexpected request ${url.pathname}`)
@@ -65,12 +66,21 @@ export const verifyReactionFeedback = async (browser) => {
     await channel.getByText('try again', { exact: true }).waitFor()
     await panel.getByText('a také tady', { exact: true }).waitFor()
     await page.waitForFunction(() => typeof window.__reactionStream === 'function')
+    holdNextReads = true
     await page.getByRole('button', { name: 'Refresh messages', exact: true }).click()
     await page.waitForTimeout(50)
     assert.equal(held.length, 3, 'all three stale reads are held in flight')
-    const emit = (event, data) => page.evaluate(({ event, data }) => {
-      window.__reactionStream(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`)
-    }, { event, data })
+    holdNextReads = false
+    const emit = (event, data) => {
+      if (event === 'message.reaction') {
+        const { operation, reaction } = data.mutation
+        const record = records.get(reaction.messageId)
+        record.reactions = operation === 'remove' ? [] : [reaction]
+      }
+      return page.evaluate(({ event, data }) => {
+        window.__reactionStream(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`)
+      }, { event, data })
+    }
     const reaction = (messageId, suffix) => ({
       id: `60000000-0000-4000-8000-00000000000${suffix}`, messageId, agentId: AGENT,
       emoji: '👀', createdAt: T0, onBehalfOfUserId: null, userId: null,
@@ -101,6 +111,20 @@ export const verifyReactionFeedback = async (browser) => {
     await channel.getByRole('button', { name: /👀/ }).waitFor({ state: 'detached', timeout: 500 })
     assert.equal(await panel.getByTestId('root').getByRole('button', { name: /👀/ }).count(), 0)
     assert.equal(await panel.getByTestId('replies').getByRole('button', { name: /👀/ }).count(), 1)
+    // Reproduce a post-send refresh that has not yet delivered the new row.
+    holdNextReads = true
+    await page.getByRole('button', { name: 'Refresh messages', exact: true }).click()
+    await page.waitForTimeout(50)
+    assert.equal(held.length, 3)
+    holdNextReads = false
+    records.set(NEW, { ...root, id: NEW, content: 'a fresh request', reactions: [] })
+    await emit('message.reaction', change(reaction(NEW, '3'), 'upsert'))
+    const newRow = channel.getByRole('article').filter({ hasText: 'a fresh request' })
+    await newRow.getByRole('button', { name: /👀/ }).waitFor({ timeout: 1000 })
+    held.splice(0).forEach((release) => release())
+    await page.waitForTimeout(100)
+    assert.equal(await newRow.count(), 1, 'cancelled refresh restarts and reconciles the new message')
+    await page.screenshot({ fullPage: true, path: resolve(screenshotDir, 'reaction-new-message.png') })
     assert.deepEqual(errors, [])
   } finally {
     held.splice(0).forEach((release) => release())

@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import type { InferenceResult, InvocationRecord } from '@nessie/runtime'
+import type { InferenceResult, InvocationRecord, ProviderMessage } from '@nessie/runtime'
 import { runAgenticLoop } from './agentic-loop.js'
 import { coverProviderInputComponent } from './execute/provenanced-provider-input.js'
-import { FOLLOW_UP_LIMIT_MESSAGE, reviewFollowUp } from './follow-up-review.js'
+import { CompletionReviewFormatError, FOLLOW_UP_LIMIT_MESSAGE, reviewFollowUp } from './follow-up-review.js'
+import { classifyError } from './error-classification.js'
 import type { LoopResumeState } from './loop-resume.js'
 
 const response = (outputText: string, toolCalls: InferenceResult['toolCalls'] = []): InferenceResult => ({
@@ -162,17 +163,145 @@ test('the completion decision must be an actual boolean and a reason', async () 
   const messages = [{ role: 'user' as const, content: 'Read the disk once.' }]
   for (const output of ['User Safety: safe', 'Done', '{"needsFollowUp":"false","reason":"done"}', '{}']) {
     await assert.rejects(reviewFollowUp(async () => response(output), messages, 'I will check.', sink),
-      /could not verify/)
+      CompletionReviewFormatError)
   }
   const decision = await reviewFollowUp(
     async () => response('{"needsFollowUp":true,"reason":"The requested read was not performed."}'),
     messages, 'I will check.', sink,
   )
   assert.equal(decision.needsFollowUp, true)
+  const error = new CompletionReviewFormatError('private conversation excerpt')
+  assert.equal(error.output, 'private conversation excerpt')
+  assert.ok(!JSON.stringify(error).includes('private conversation excerpt'), 'error telemetry cannot copy review evidence')
 })
+
+for (const invalid of ['User Safety: safe', '```json\n{"needsFollowUp":false,"reason":"done"}\n```',
+  '{"needsFollowUp":false,"reason":"done","extra":true}', '']) {
+  test(`one strict protocol repair, with both calls metered: ${invalid || 'empty'}`, async () => {
+    const sink: InvocationRecord[] = []
+    let reviews = 0
+    const result = await runAgenticLoop({
+      ...base(), invocationSink: sink, runInference: async () => response('Disk: 1 TB.'),
+      reviewCompletion: (messages, answer, options) => reviewFollowUp(async (reviewMessages) => {
+        reviews += 1
+        if (reviews === 2) {
+          assert.ok(reviewMessages.at(-1)?.content?.includes(JSON.stringify({ previousOutput: invalid })))
+        }
+        return { ...response(reviews === 1 ? invalid : '{"needsFollowUp":false,"reason":"Done."}'),
+          invocations: [{ invocationId: `review-${reviews}`, requestId: 'test', provider: 'openai',
+            model: 'test', operationType: 'chat', latencyMs: 0, usage: { totalTokens: 10 } }] }
+      }, messages, answer, sink, null, options),
+    })
+    assert.equal(result.finalText, 'Disk: 1 TB.')
+    assert.equal(reviews, 2)
+    assert.equal(result.totalTokensUsed, 20)
+    assert.deepEqual(sink.map((call) => call.metadata?.completionReviewAttempt), [1, 2])
+    assert.ok(sink[0]?.metadata?.completionReviewFormat)
+    assert.equal(sink[1]?.metadata?.completionReviewFormat, undefined)
+  })
+}
+
+test('two malformed reviews fail closed as a provider format error', async () => {
+  let reviews = 0
+  const sink: InvocationRecord[] = []
+  await assert.rejects(runAgenticLoop({
+    ...base(), invocationSink: sink, runInference: async () => response('I will check.'),
+    reviewCompletion: (messages, answer, options) => reviewFollowUp(async () => {
+      reviews += 1
+      return response('not a decision')
+    }, messages, answer, sink, null, options),
+  }), (error: unknown) => error instanceof CompletionReviewFormatError && classifyError(error) === 'format')
+  assert.equal(reviews, 2)
+})
+
+test('a repaired review can correct a false posting-tool refusal and finish the requested answer', async () => {
+  let turns = 0
+  let reviews = 0
+  const sink: InvocationRecord[] = []
+  const result = await runAgenticLoop({
+    ...base(), invocationSink: sink,
+    initialMessages: [{ role: 'user', content: 'tak ten vtip pošli sem, do hlavního chatu' }],
+    runInference: async (messages) => {
+      turns += 1
+      if (turns === 1) return response('I cannot post without a sending tool.')
+      assert.match(messages.at(-1)?.content ?? '', /Nessie delivers the answer automatically/)
+      return response('Proč kniha matematiky plakala? Měla příliš mnoho problémů.')
+    },
+    reviewCompletion: (messages, answer, options) => reviewFollowUp(async () => {
+      reviews += 1
+      return response(reviews === 1 ? 'User Safety: safe' : JSON.stringify({
+        needsFollowUp: reviews === 2,
+        reason: reviews === 2 ? 'Nessie delivers the answer automatically. Tell the requested joke.' : 'Joke delivered.',
+      }))
+    }, messages, answer, sink, null, options),
+  })
+  assert.equal(turns, 2)
+  assert.equal(reviews, 3)
+  assert.equal(result.finalText, 'Proč kniha matematiky plakala? Měla příliš mnoho problémů.')
+})
+
+for (const stop of ['cancel', 'budget'] as const) {
+  test(`${stop} takes precedence before a malformed review can be retried`, async () => {
+    let reviews = 0
+    let cancelled = false
+    const sink: InvocationRecord[] = []
+    const result = await runAgenticLoop({
+      ...base(), invocationSink: sink, checkCancelled: async () => cancelled,
+      runInference: async () => response('I will check.'),
+      reviewCompletion: (messages, answer, options) => reviewFollowUp(async () => {
+        reviews += 1
+        cancelled = stop === 'cancel'
+        return { ...response('invalid'), invocations: [{ invocationId: 'review', requestId: 'test',
+          provider: 'openai', model: 'test', operationType: 'chat', latencyMs: 0,
+          usage: { totalTokens: stop === 'budget' ? 100_000 : 1 } }] }
+      }, messages, answer, sink, null, options),
+    })
+    assert.equal(reviews, 1)
+    if (stop === 'cancel') assert.equal(result.cancelled, true)
+    else assert.equal(result.exhaustedBudget, 'tokens')
+  })
+}
 
 /** The person's own turn, admitted as stored conversation. */
 const asked = (content: string) => [coverProviderInputComponent({ role: 'user' as const, content }, 'conversation')]
+
+for (const replyPlacement of ['channel', 'reply_thread'] as const) {
+  test(`review evidence preserves email, tools and resumed work without adopting persona: ${replyPlacement}`, async () => {
+    const messages: ProviderMessage[] = [
+      coverProviderInputComponent({ role: 'system', content: 'You are Morning Joke. Tell jokes.' }, 'prompt_system'),
+      coverProviderInputComponent({ role: 'system', content: 'Email: Please check the disk.' }, 'conversation'),
+      coverProviderInputComponent({ role: 'system', content: 'Older unrelated recalled task' }, 'memory'),
+      coverProviderInputComponent({ role: 'system', content: 'Disk read completed before restart' }, 'admitted_checkpoint'),
+      coverProviderInputComponent({ role: 'user', content: 'Summarized completed work' }, 'compaction'),
+      ...asked('tak to dokonči'),
+      coverProviderInputComponent({ role: 'assistant', content: 'Checking the disk.' }, 'assistant_output'),
+      coverProviderInputComponent({ role: 'tool', content: '1 TB', toolCallId: 'disk-1' }, 'tool_result'),
+      coverProviderInputComponent({ role: 'user', content: 'Finish the authorized request.' }, 'loop_instruction'),
+      { role: 'system', content: 'Uncovered persona' },
+      { role: 'user', content: 'Uncovered conversation evidence' },
+    ]
+    let decisions = 0
+    const result = await runAgenticLoop({
+      ...base(), initialMessages: messages, runInference: async () => response('Disk: 1 TB.'),
+      reviewCompletion: (transcript, answer, options) => reviewFollowUp(async (input) => {
+        const evidence = JSON.parse(input[1]!.content!)
+        assert.deepEqual(evidence.transcript.map((turn: { content: string }) => turn.content), [
+          'Email: Please check the disk.', 'Disk read completed before restart', 'Summarized completed work',
+          'tak to dokonči', 'Checking the disk.', '1 TB', 'Finish the authorized request.', 'Uncovered conversation evidence',
+        ])
+        assert.equal(evidence.transcript.find((turn: { content: string }) => turn.content === '1 TB').toolCallId, 'disk-1')
+        assert.deepEqual(evidence.delivery, { method: 'automatic_answer_delivery', destination: replyPlacement, toolRequired: false })
+        assert.equal(evidence.proposedFinalAnswer, 'Disk: 1 TB.')
+        return response('{"needsFollowUp":false,"reason":"Result present."}')
+      }, transcript, answer, [], async () => {
+        decisions += 1
+        return { completion: { type: 'choice', choice: 'unfinished', probabilities: { unfinished: 0.99 } } }
+      }, { ...options, replyPlacement }),
+    })
+    assert.equal(decisions, 1, 'the actual loop reaches Jev before the generative reviewer')
+    assert.equal(result.finalText, 'Disk: 1 TB.')
+  })
+}
 
 const jev = (choice: 'complete' | 'unfinished', probability: number) => {
   let asked = 0
@@ -184,6 +313,19 @@ const jev = (choice: 'complete' | 'unfinished', probability: number) => {
     },
   }
 }
+
+test('loop redaction preserves the person turn so Jev can actually judge completion', async () => {
+  const gate = jev('complete', 0.99)
+  const result = await runAgenticLoop({
+    ...base(), initialMessages: asked('Kolik máme místa na disku?'),
+    runInference: async () => response('Na disku zbývá 1 TB.'),
+    reviewCompletion: (messages, answer, options) => reviewFollowUp(async () => {
+      throw new Error('a confident Jev completion must not call the slower generative reviewer')
+    }, messages, answer, [], gate.decide, options),
+  })
+  assert.equal(gate.asked(), 1)
+  assert.equal(result.finalText, 'Na disku zbývá 1 TB.')
+})
 
 test('a sure "complete" from Jev ends the turn without the generative review', async () => {
   const sink: InvocationRecord[] = []

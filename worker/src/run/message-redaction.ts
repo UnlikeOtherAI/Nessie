@@ -1,5 +1,6 @@
 import type { ProviderMessage } from '@nessie/runtime'
 import { redactDetectedSecrets } from '@nessie/schemas'
+import { retainProviderInputComponent } from './execute/provenanced-provider-input.js'
 
 /**
  * Keep detected secrets out of the transcript the loop retains.
@@ -45,9 +46,11 @@ const redactReasoning = (message: ProviderMessage): ProviderMessage => {
 
 export const redactMessageContent = (message: ProviderMessage): ProviderMessage => {
   const withSafeCalls = redactReasoning(redactToolCalls(message))
-  if (typeof withSafeCalls.content !== 'string') return withSafeCalls
-  return {
+  if (typeof withSafeCalls.content !== 'string') return retainProviderInputComponent(message, withSafeCalls)
+  // Object spread drops the non-enumerable source marker. Redaction changes
+  // bytes, not who supplied them; an uncovered input must remain uncovered.
+  return retainProviderInputComponent(message, {
     ...withSafeCalls,
     content: redactDetectedSecrets(withSafeCalls.content),
-  } as ProviderMessage
+  } as ProviderMessage)
 }

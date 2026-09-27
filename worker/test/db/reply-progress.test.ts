@@ -27,11 +27,16 @@ runDatabaseTest('scheduled and interactive replies announce work before setup an
   const room = await harness.seedRoom(t, ['Owner', 'Colleague'])
   const scheduled = await harness.fire(room, 'Here is a new joke.')
   assert.equal(scheduled.posted.rootMessageId, null)
-  assert.match(scheduled.sent, /automatically posts your final answer/)
+  assert.match(scheduled.sent, /Writing the requested content as your answer is how you post it there/)
   assert.match(scheduled.sent, /new top-level message/)
   const requests = scheduled.sent.split('\n').map((line) => JSON.parse(line) as Record<string, unknown>)
   assert.ok(requests.some((request) => (request.response_format as { type?: string })?.type === 'json_object'),
     'the actual completion reviewer request enables JSON mode')
+  const review = requests.find((request) => (request.response_format as { type?: string })?.type === 'json_object')!
+  const reviewMessages = review.messages as Array<{ role: string; content: string }>
+  const evidence = JSON.parse(reviewMessages.find((message) => message.role === 'user')!.content)
+  assert.equal(evidence.delivery.destination, 'channel', 'the live execution wires its resolved destination into review')
+  assert.equal(evidence.delivery.toolRequired, false)
   const reply = await harness.ask(room, {
     asUserId: room.ownerId, question: 'Můžeš mi to vysvětlit?', text: 'Here is the explanation.',
   })
