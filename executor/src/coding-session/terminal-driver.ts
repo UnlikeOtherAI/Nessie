@@ -15,6 +15,11 @@ export const createTerminalDriver = (context: AgentDriverContext): AgentDriver =
     ansi: '', cols: 120, rows: 36, capturedAt: new Date().toISOString(), kind: 'terminal',
   }
   let ending = false
+  // Whether the started program's ending is recorded yet. Until it is, the
+  // session still counts as running, so its host cannot leave in the moment
+  // after the exit and leave the session reading as lost rather than closed or
+  // failed with its exit code.
+  let settled = true
   const writer = createDebouncedJsonWriter(
     join(context.paths.dir, 'terminal.json'), () => screen, context.log, 100, context.stillOwner,
   )
@@ -55,13 +60,14 @@ export const createTerminalDriver = (context: AgentDriverContext): AgentDriver =
       argv.unshift(helper, 'terminal-run', '--')
     }
     child.write(`${JSON.stringify(argv)}\n`)
+    settled = false
     void child.exited.then(async ({ code }) => {
       await writer.flush()
       if (!ending) context.update({
         status: code === 0 ? 'closed' : 'failed', reason: code === 0 ? undefined : 'terminal_process_ended',
         ...(code === null ? {} : { exitCode: code }), agentIdentity: undefined, turnStartedAt: undefined,
       })
-    })
+    }).finally(() => { settled = true })
     return child
   }
   const stop = async (): Promise<void> => {
@@ -82,7 +88,7 @@ export const createTerminalDriver = (context: AgentDriverContext): AgentDriver =
     interrupt: async () => { process?.write(`${JSON.stringify('\u0003')}\n`) },
     close: async (reason) => { await stop(); context.update({ status: 'closed', reason }) },
     endIdle: stop,
-    running: () => process?.alive() === true,
-    busy: () => process?.alive() === true,
+    running: () => process?.alive() === true || !settled,
+    busy: () => process?.alive() === true || !settled,
   }
 }
