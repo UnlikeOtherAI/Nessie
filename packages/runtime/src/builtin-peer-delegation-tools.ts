@@ -10,4 +10,6 @@ export const AGENT_PEER_DELEGATE_TOOL_DEFINITION: BuiltinToolDefinition = {
   parameters: { type: 'object', properties: { agentId: { type: 'string' }, brief: { type: 'string' } }, required: ['agentId', 'brief'] },
   safe: false,
   requiresExplicitGrant: true,
+  // The handler refuses anything but an ordinary agent (`peer-delegation.ts`).
+  sharedAgentOnly: true,
 }

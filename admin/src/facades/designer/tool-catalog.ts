@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import {
   TOOL_CATEGORIES,
   findToolCategory,
+  isPersonalAssistantToolEligible,
   isSharedAgentToolEligible,
 } from '@nessie/schemas'
 import type { ToolDescriptor } from '../../lib/api-client'
@@ -76,6 +77,8 @@ export type DesignerToolGroup = {
  */
 const CONNECTOR_GROUP = 'Connected apps'
 const UNCATEGORISED_GROUP = 'Other'
+// The category whose tools an agent's `todosEnabled` switch withholds.
+const TODOS_CATEGORY_ID = 'todos'
 
 const GROUP_ORDER: ReadonlyArray<{ description?: string; name: string; translationKey: string }> = [
   ...TOOL_CATEGORIES.map((category) => ({
@@ -97,6 +100,27 @@ const GROUP_ORDER: ReadonlyArray<{ description?: string; name: string; translati
 
 const groupForBuiltin = (category: string | undefined): string =>
   (category ? findToolCategory(category)?.label : undefined) ?? UNCATEGORISED_GROUP
+
+/** Options into the ordered sections every tool list renders, each sorted by label. */
+const groupToolOptions = (options: readonly DesignerToolOption[]): DesignerToolGroup[] => {
+  const byName = new Map<string, DesignerToolOption[]>()
+  for (const option of options) {
+    const bucket = byName.get(option.group) ?? []
+    bucket.push(option)
+    byName.set(option.group, bucket)
+  }
+
+  return GROUP_ORDER.flatMap((group) => {
+    const tools = byName.get(group.name)
+    if (!tools || tools.length === 0) return []
+    return [{
+      description: group.description,
+      name: group.name,
+      translationKey: group.translationKey,
+      tools: [...tools].sort((a, b) => a.label.localeCompare(b.label)),
+    }]
+  })
+}
 
 // Explicit grants decide a tool's default state; they do not make a tool
 // ineligible for an ordinary shared agent. The Access tab is where an owner
@@ -178,25 +202,7 @@ export const useDesignerToolCatalog = (
     return [...builtin, ...connectors]
   }, [builtinQuery.data, includeConnectors, includeProtectedExplicit, registryQuery.data])
 
-  const groups = useMemo<DesignerToolGroup[]>(() => {
-    const byName = new Map<string, DesignerToolOption[]>()
-    for (const option of options) {
-      const bucket = byName.get(option.group) ?? []
-      bucket.push(option)
-      byName.set(option.group, bucket)
-    }
-
-    return GROUP_ORDER.flatMap((group) => {
-      const tools = byName.get(group.name)
-      if (!tools || tools.length === 0) return []
-      return [{
-        description: group.description,
-        name: group.name,
-        translationKey: group.translationKey,
-        tools: [...tools].sort((a, b) => a.label.localeCompare(b.label)),
-      }]
-    })
-  }, [options])
+  const groups = useMemo<DesignerToolGroup[]>(() => groupToolOptions(options), [options])
 
   return {
     groups,
@@ -207,6 +213,55 @@ export const useDesignerToolCatalog = (
       void builtinQuery.refetch()
       if (includeConnectors) void registryQuery.refetch()
     },
+  }
+}
+
+/**
+ * The Personal Assistant's list: every builtin it holds, read from the live
+ * catalogue with the worker gate's own rule (`isPersonalAssistantToolEligible`),
+ * so a builtin added later appears here, on, with no change to this file.
+ *
+ * Every row is on because the assistant's policy decides nothing for a
+ * builtin. The one group that can read off is to-dos: the worker withholds
+ * them from any agent whose `todosEnabled` is off, and the assistant's is.
+ * A builtin the organisation switched off in its tool registry is absent, as
+ * it is for every agent.
+ */
+export const personalAssistantToolOptions = (
+  tools: readonly Pick<
+    ToolDescriptor,
+    'builtin' | 'category' | 'description' | 'enabled' | 'id' | 'identityDelegatedOnly' | 'label' | 'sharedAgentOnly'
+  >[],
+  todosEnabled: boolean,
+): DesignerToolOption[] => tools
+  .filter((tool) => tool.builtin !== false && tool.enabled !== false && isPersonalAssistantToolEligible(tool))
+  .map((tool) => ({
+    key: tool.id,
+    label: tool.label,
+    description: tool.description,
+    kind: 'builtin' as const,
+    defaultEnabled: todosEnabled || tool.category !== TODOS_CATEGORY_ID,
+    allowMode: false,
+    group: groupForBuiltin(tool.category),
+  }))
+
+/** {@link personalAssistantToolOptions} over the live catalogue, grouped. */
+export const usePersonalAssistantToolCatalog = (todosEnabled: boolean) => {
+  const builtinQuery = useTools()
+
+  const options = useMemo<DesignerToolOption[]>(
+    () => personalAssistantToolOptions(builtinQuery.data ?? [], todosEnabled),
+    [builtinQuery.data, todosEnabled],
+  )
+
+  const groups = useMemo<DesignerToolGroup[]>(() => groupToolOptions(options), [options])
+
+  return {
+    groups,
+    isError: builtinQuery.isError,
+    isLoading: builtinQuery.isLoading,
+    options,
+    refetch: () => void builtinQuery.refetch(),
   }
 }
 

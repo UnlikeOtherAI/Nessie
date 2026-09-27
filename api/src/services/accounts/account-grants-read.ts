@@ -6,6 +6,7 @@ import {
   GMAIL_SEARCH_TOOL_ID,
   MAILBOX_READ_TOOL_ID,
   MAILBOX_SEARCH_TOOL_ID,
+  agentHoldsExplicitBuiltin,
   isExplicitToolGranted,
 } from '@nessie/runtime'
 import {
@@ -86,17 +87,20 @@ const grant = (
   visibility: agent.visibility,
 })
 
+/** The agent whose own tool switch a row reads; the Personal Assistant holds every switch. */
+type ToolHolder = { agentKind?: string | null; toolPolicy: unknown }
+
 /** The agent's own switch for connected mailboxes: may it search or read one at all. */
-export const mailboxToolsState = (toolPolicy: unknown): 'on' | 'off' =>
-  isExplicitToolGranted(toolPolicy, MAILBOX_READ_TOOL_ID)
-    || isExplicitToolGranted(toolPolicy, MAILBOX_SEARCH_TOOL_ID)
+export const mailboxToolsState = (agent: ToolHolder): 'on' | 'off' =>
+  agentHoldsExplicitBuiltin(agent, MAILBOX_READ_TOOL_ID)
+    || agentHoldsExplicitBuiltin(agent, MAILBOX_SEARCH_TOOL_ID)
     ? 'on'
     : 'off'
 
 /** The agent's own switch for a Google account: may it read mail or a calendar. */
-export const googleToolsState = (toolPolicy: unknown): 'on' | 'off' =>
-  isExplicitToolGranted(toolPolicy, GMAIL_SEARCH_TOOL_ID)
-    || isExplicitToolGranted(toolPolicy, CALENDAR_EVENTS_LIST_TOOL_ID)
+export const googleToolsState = (agent: ToolHolder): 'on' | 'off' =>
+  agentHoldsExplicitBuiltin(agent, GMAIL_SEARCH_TOOL_ID)
+    || agentHoldsExplicitBuiltin(agent, CALENDAR_EVENTS_LIST_TOOL_ID)
     ? 'on'
     : 'off'
 
@@ -123,7 +127,7 @@ const readMailboxGrants = async (
   const allowed = new Set(connection.agentAccess.map((row) => row.agentId))
   const agents = await listVisibleAgents(prisma, viewer)
   return {
-    agents: agents.map((agent) => grant(agent, allowed.has(agent.id), mailboxToolsState(agent.toolPolicy))),
+    agents: agents.map((agent) => grant(agent, allowed.has(agent.id), mailboxToolsState(agent))),
     canManage,
     manageReason: canManage
       ? null
@@ -272,7 +276,7 @@ export const readAccountAgentGrants = async (
     }
     const agents = await listVisibleAgents(prisma, viewer)
     return {
-      agents: agents.map((agent) => grant(agent, null, googleToolsState(agent.toolPolicy))),
+      agents: agents.map((agent) => grant(agent, null, googleToolsState(agent))),
       canManage: false,
       manageReason:
         'Any agent you talk to may use your Google account in your own conversations when its Google tools are on.',

@@ -199,10 +199,6 @@ export const PersonalAssistantConfigBanner = ({
                 {configSummary.systemPromptPreview?.trim() || t('personalAssistant.noCustomPrompt')}
               </div>
               <div>
-                <span className="font-semibold text-[var(--tx)]">{t('personalAssistant.enabledTools')}</span>{' '}
-                {configSummary.toolIds.length > 0 ? configSummary.toolIds.join(', ') : t('personalAssistant.noToolOverrides')}
-              </div>
-              <div>
                 <span className="font-semibold text-[var(--tx)]">{t('personalAssistant.configUpdated')}</span>{' '}
                 {new Intl.DateTimeFormat(i18n.resolvedLanguage ?? i18n.language, {
                   dateStyle: 'medium', timeStyle: 'short',

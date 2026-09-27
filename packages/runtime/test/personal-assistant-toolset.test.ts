@@ -1,0 +1,85 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+
+import { isPersonalAssistantToolEligible } from '@nessie/schemas'
+
+import {
+  BUILTIN_TOOL_DEFINITIONS,
+  CAPABILITY_GRANT_DEFINITIONS,
+  PERSONAL_ASSISTANT_BUILTIN_TOOL_IDS,
+  TODO_TOOL_DEFINITIONS,
+  agentHoldsExplicitBuiltin,
+} from '../src/index.js'
+
+/**
+ * The Personal Assistant holds the whole builtin catalogue. These pin that the
+ * rule is "everything except what a tool itself declares belongs to another
+ * kind of agent", so a builtin added later is held without anyone listing it.
+ */
+
+test('the Personal Assistant holds every builtin but a specialist’s or an ordinary agent’s own verbs', () => {
+  const excluded = BUILTIN_TOOL_DEFINITIONS
+    .filter((tool) => !PERSONAL_ASSISTANT_BUILTIN_TOOL_IDS.has(tool.id))
+  for (const tool of excluded) {
+    assert.ok(
+      tool.identityDelegatedOnly === true || tool.sharedAgentOnly === true,
+      `${tool.id} is missing from the Personal Assistant's toolset without declaring why`,
+    )
+  }
+  assert.equal(
+    PERSONAL_ASSISTANT_BUILTIN_TOOL_IDS.size + excluded.length,
+    BUILTIN_TOOL_DEFINITIONS.length,
+  )
+  // Project and ticket work is the assistant's everyday job.
+  for (const toolId of ['ticket_create', 'ticket_move', 'ticket_board_create', 'project_create', 'project_list']) {
+    assert.ok(PERSONAL_ASSISTANT_BUILTIN_TOOL_IDS.has(toolId), toolId)
+  }
+})
+
+test('a new builtin is held by the Personal Assistant unless it declares otherwise', () => {
+  assert.equal(isPersonalAssistantToolEligible({}), true)
+  assert.equal(isPersonalAssistantToolEligible({ identityDelegatedOnly: true }), false)
+  assert.equal(isPersonalAssistantToolEligible({ sharedAgentOnly: true }), false)
+})
+
+test('a capability grant is no tool, so the Personal Assistant does not hold it', () => {
+  for (const grant of CAPABILITY_GRANT_DEFINITIONS) {
+    assert.equal(PERSONAL_ASSISTANT_BUILTIN_TOOL_IDS.has(grant.id), false, grant.id)
+    assert.equal(
+      agentHoldsExplicitBuiltin({ agentKind: 'personal_assistant', toolPolicy: null }, grant.id),
+      false,
+      grant.id,
+    )
+  }
+})
+
+test('an explicit-grant builtin: held by the Personal Assistant, allowed per ordinary agent', () => {
+  const explicit = BUILTIN_TOOL_DEFINITIONS.filter(
+    (tool) => tool.requiresExplicitGrant && isPersonalAssistantToolEligible(tool),
+  )
+  assert.ok(explicit.length > 0)
+  for (const tool of explicit) {
+    // No allow needed, and a stored `false` takes nothing away.
+    assert.equal(agentHoldsExplicitBuiltin({ agentKind: 'personal_assistant', toolPolicy: null }, tool.id), true)
+    assert.equal(
+      agentHoldsExplicitBuiltin({ agentKind: 'personal_assistant', toolPolicy: { [tool.id]: false } }, tool.id),
+      true,
+    )
+    assert.equal(agentHoldsExplicitBuiltin({ agentKind: 'shared', toolPolicy: null }, tool.id), false)
+    assert.equal(agentHoldsExplicitBuiltin({ agentKind: 'shared', toolPolicy: { [tool.id]: true } }, tool.id), true)
+  }
+  // An ordinary agent's own verb stays behind its per-agent allow, for anyone.
+  assert.equal(
+    agentHoldsExplicitBuiltin({ agentKind: 'personal_assistant', toolPolicy: null }, 'agent_peer_delegate'),
+    false,
+  )
+})
+
+test('the to-dos category is exactly the tools an agent’s todosEnabled switch withholds', () => {
+  // The admin reads the category to show them off for an agent whose switch
+  // is off (the Personal Assistant's is); the worker withholds these ids.
+  assert.deepEqual(
+    BUILTIN_TOOL_DEFINITIONS.filter((tool) => tool.category === 'todos').map((tool) => tool.id).sort(),
+    TODO_TOOL_DEFINITIONS.map((tool) => tool.id).sort(),
+  )
+})

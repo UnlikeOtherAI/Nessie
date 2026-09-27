@@ -67,6 +67,7 @@
     "revokeError": "Impossibile revocare l’autorizzazione",
     "createError": "Impossibile concedere l’autorizzazione",
     "managedTitle": "Gestito da un’autorizzazione Deep Water attiva. Revoca prima gli strumenti di ricerca dipendenti.",
+    "personalAssistantAlwaysHeld": "L’assistente personale ha sempre tutti gli strumenti integrati.",
     "noEditableAgents": "Nessun agente modificabile al momento.",
     "noAgents": "Nessun agente: creane uno per concedergli questo strumento.",
     "explicitCount": "Autorizzato esplicitamente per {{granted}} agenti su {{total}}",

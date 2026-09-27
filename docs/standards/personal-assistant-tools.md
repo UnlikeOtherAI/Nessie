@@ -33,6 +33,37 @@ file is the rule**.
   scoping) is what makes `agent_bind_channel` / `agent_trigger_create` usable on
   an agent the user merely named. Details: `CLAUDE.md` → "Personal assistant —
   team provisioning".
+- **The Personal Assistant holds every builtin, whatever its policy says.**
+  It is its person's own delegate, so its policy neither removes a builtin
+  (a stored `false` is ignored) nor has to add one (`requiresExplicitGrant`
+  needs no allow), and a builtin added later is held from the deploy that
+  adds it. The rule is one predicate, `isPersonalAssistantToolEligible` in
+  `@nessie/schemas`: everything except what a tool itself declares belongs to
+  another kind of agent — `identityDelegatedOnly` (a specialist's verb, which
+  the PA reaches through `agent_handoff`) and `sharedAgentOnly` (an ordinary
+  agent's own collaboration verb, today `agent_peer_delegate`, whose handler
+  refuses every other kind). The worker's gate (`authorizeToolCall`) applies
+  it; every surface that reports whether an agent holds an explicit builtin
+  asks `agentHoldsExplicitBuiltin` (`@nessie/runtime`) instead of reading the
+  stored policy — the cloud browser's routes and private-access grant,
+  `browserEnabled`, Check access's Gmail/Calendar, mailbox and browser steps,
+  and the Designer's `agent_tool_access_inspect`. What still bounds the PA is
+  structural: the organisation's registry switch, `requiresLiveRequester`, a
+  presence's withholding in a shared room, a sub-agent's limits, and the
+  second decision a resource keeps for itself (a connected mailbox's access
+  row, which `setMailboxAgentAccess` refuses a system agent). To-dos stay off:
+  a to-do list belongs to one agent, the PA is one agent row shared by every
+  person in the organisation, and `loadAgentTodoPromptFacts` would put one
+  person's open to-dos into another's prompt, so its `todosEnabled` stays
+  false until to-dos are scoped per person. The PA's Access list
+  (`usePersonalAssistantToolCatalog`) renders the same rule from `/api/tools`,
+  which carries both declarations, every row on and no switch; Admin › Tools
+  shows the PA's row on an explicit builtin on and disabled
+  (`heldByPersonalAssistant` on the registry record). `ticket_board_create`
+  works for the PA as `POST /api/projects/:projectId/boards` does — the named
+  project, `canModifyProject` — rather than refusing it as a non-shared agent.
+  Pinned by `packages/runtime/test/personal-assistant-toolset.test.ts`,
+  `worker/test/tool-policy.test.ts` and `admin/test/agent-tool-access-catalog.test.ts`.
 - **Provider-linked call tools use this same route-mirroring pattern.**
   `meeting_link_create` and `call_start` are separate PA-only builtin ids:
   minting a provider link and ringing a channel have different blast radii, and
