@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import type { TicketWorkThreadMessageOutcome } from '@nessie/schemas'
 
 /**
@@ -22,28 +23,28 @@ export type WorkThreadComposer = {
   messageOutcome: TicketWorkThreadMessageOutcome
 }
 
-export const WORK_THREAD_READ_ONLY_LINE = 'Comment on the ticket to give the agent more information.'
-
-/** Said above a board editor's composer when a message would wake nobody — the skip it would be. */
-export const WORK_THREAD_WAKES_NOBODY: Record<Exclude<TicketWorkThreadMessageOutcome, 'wakes'>, string> = {
-  work_ended: 'This ticket’s work has ended, so a message here wakes nobody. '
-    + 'Move the ticket into a start-work column to start it again.',
-  not_followed: 'This ticket’s trigger does not read messages in its work thread, so a message here wakes nobody. '
-    + 'Comment on the ticket instead.',
-  trigger_disabled: 'This ticket’s trigger is off, so a message here wakes nobody.',
-  config_invalid: 'This ticket’s trigger no longer matches its board, so a message here wakes nobody.',
+const TicketLink = ({ taskTitle, ticketHref }: Pick<WorkThreadComposer, 'taskTitle' | 'ticketHref'>) => {
+  const { t } = useTranslation('triggers')
+  return (
+    <Link className="font-semibold text-[color:var(--lnk)] hover:underline" to={ticketHref}>
+      {t('ticket.workUi.openTicket', { title: taskTitle })}
+    </Link>
+  )
 }
 
-const TicketLink = ({ taskTitle, ticketHref }: Pick<WorkThreadComposer, 'taskTitle' | 'ticketHref'>) => (
-  <Link className="font-semibold text-[color:var(--lnk)] hover:underline" to={ticketHref}>
-    Open {taskTitle}
-  </Link>
-)
-
 export const WorkThreadReadOnlyNotice = ({ messageOutcome, readOnly, taskTitle, ticketHref }: WorkThreadComposer) => {
-  const line = readOnly
-    ? `Only people who can edit this ticket’s board write in its work thread. ${WORK_THREAD_READ_ONLY_LINE}`
-    : messageOutcome === 'wakes' ? null : WORK_THREAD_WAKES_NOBODY[messageOutcome]
+  const { t } = useTranslation('triggers')
+  let line: string | null = null
+  if (readOnly) line = t('ticket.workUi.readOnlyNotice')
+  else {
+    switch (messageOutcome) {
+      case 'wakes': break
+      case 'work_ended': line = t('ticket.workUi.noWake.work_ended'); break
+      case 'not_followed': line = t('ticket.workUi.noWake.not_followed'); break
+      case 'trigger_disabled': line = t('ticket.workUi.noWake.trigger_disabled'); break
+      case 'config_invalid': line = t('ticket.workUi.noWake.config_invalid'); break
+    }
+  }
   if (!line) return null
   return (
     <div

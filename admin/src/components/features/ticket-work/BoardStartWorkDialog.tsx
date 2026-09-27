@@ -6,6 +6,7 @@ import type { BoardColumnView } from '../projects/kanban/kanban-config'
 import { TriggerEditorDialog } from '../triggers/TriggerEditorDialog'
 import { isTicketTargetChannel } from '../triggers/ticket-trigger-form'
 import type { DefaultTarget } from '../triggers/trigger-config'
+import { triggerText } from '../triggers/trigger-text'
 
 /**
  * "Start work with an agent…" from a board column's menu
@@ -46,7 +47,7 @@ export const BoardStartWorkDialog = ({ boardId, column, onClose, projectId }: Bo
         targetChannelId: workRooms.find((room) => first.channelIds.includes(room.id))?.id,
         targetKind: 'agent',
         prefill: {
-          name: `Start work from ${column.name}`,
+          name: triggerText('ticket.workUi.triggerName', { column: column.name }),
           ticket: { boardId, pickupColumnIds: [column.id] },
           triggerType: 'ticket_changed',
         },

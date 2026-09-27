@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { catalogText } from './support/localization-assertions.js'
 
 import * as React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -103,6 +104,6 @@ test('a document review thread’s wake row reads as a wake', () => {
   assert.ok(event, 'the feed admits it as an event row')
   const markup = render(<TicketWorkEventRow event={event} message={message} />)
   assert.match(markup, /data-work-event="document_woken"/)
-  assert.match(markup, /Woken:<\/span> Plan was saved: v4 → v5/)
+  assert.ok(markup.includes(`${catalogText('triggers', 'ticket.workUi.eventKind.document_woken')}:</span> Plan was saved: v4 → v5`))
   assert.doesNotMatch(markup, /Stopped/)
 })
