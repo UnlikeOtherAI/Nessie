@@ -286,8 +286,7 @@ export const createPushCredentialsService = (deps: {
           },
           { token: input.deviceToken },
           {
-            title: 'Nessie push is connected',
-            body: 'This test was sent directly from your Nessie server.',
+            ...PUSH_TEST_NOTICE[input.locale ?? 'en-GB'],
             data: { url: '/admin/advanced/push' },
             collapseId: 'nessie-apns-test',
           },
