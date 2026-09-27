@@ -91,6 +91,21 @@ export const enableMacExecutorService = async (
   environment.write(`Enabled ${plan.label}. It starts when you log in. Logs: ${plan.log}`)
 }
 
+/** Stops and removes one executor's login agent; nothing to do when it was never enabled. */
+export const disableMacExecutorService = async (
+  options: { executorId: string }, environment: MacServiceEnvironment,
+): Promise<void> => {
+  const plan = macServicePlan(options, environment)
+  await checkPlist(plan.path, environment.uid)
+  const target = `${plan.domain}/${plan.label}`
+  if ((await environment.run('/bin/launchctl', ['print', target])).code === 0) {
+    await launchctl(environment, ['bootout', target])
+  }
+  await unlink(plan.path).catch((error: unknown) => {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
+  })
+}
+
 export const runMacServiceCli = async (args: string[]): Promise<boolean> => {
   if (process.platform !== 'darwin' || !['enable', 'disable', 'status'].includes(args[0] ?? '')) return false
   const environment = createMacServiceEnvironment()
@@ -116,16 +131,8 @@ export const runMacServiceCli = async (args: string[]): Promise<boolean> => {
     if (!id) throw new Error('Choose an executor id from nessie-executor teams.')
     if (args[0] === 'enable') await enableMacExecutorService({ executorId: id, stateDir: option('--state-dir') }, environment)
     else {
-      const plan = macServicePlan({ executorId: id }, environment)
-      await checkPlist(plan.path, environment.uid)
-      const target = `${plan.domain}/${plan.label}`
-      if ((await environment.run('/bin/launchctl', ['print', target])).code === 0) {
-        await launchctl(environment, ['bootout', target])
-      }
-      await unlink(plan.path).catch((error: unknown) => {
-        if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
-      })
-      environment.write(`Disabled ${plan.label}. Pairing and local permissions remain on this computer.`)
+      await disableMacExecutorService({ executorId: id }, environment)
+      environment.write(`Disabled works.nessie.executor.${id}. Pairing and local permissions remain on this computer.`)
     }
   }
   return true

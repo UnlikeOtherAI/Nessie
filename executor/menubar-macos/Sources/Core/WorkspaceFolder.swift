@@ -22,6 +22,17 @@ public enum WorkspaceFolder {
     ]
     public static let fallbackName = "workspace"
 
+    /// The path the runtime will store for a chosen folder: every symbolic link
+    /// resolved, as `realpath` does (`/tmp/work` is `/private/tmp/work`). The
+    /// console keeps this path, so what it asked for and what is saved compare
+    /// equal. A path that cannot be resolved is returned as chosen, and the
+    /// runtime's own validation explains why it is refused.
+    public static func resolvedPath(_ path: String) -> String {
+        guard let resolved = realpath(path, nil) else { return path }
+        defer { free(resolved) }
+        return String(cString: resolved)
+    }
+
     public static let nameRefusal =
         "A workspace folder name is 1 to \(maximumNameLength) lowercase letters, digits and interior "
         + "hyphens. It starts every path an agent writes, so it carries no slash, no dot and no case."

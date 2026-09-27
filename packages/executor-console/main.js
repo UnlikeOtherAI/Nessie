@@ -3,138 +3,198 @@ const byId = (id) => document.getElementById(id)
 let connections = []
 let currentExecutorId = null
 let description = null
+let loadFailed = false
 let currentTab = 'teams'
-let busy = false
+const TEAM_TABS = ['folders', 'commands']
 const connectionNames = new Map()
+const lookupFailed = new Set()
 const connectionLabel = (connection) => [connection?.organizationName, connection?.teamName].filter(Boolean).join(' / ')
-const reportError = (error) => { byId('error').textContent = String(error); byId('error').hidden = false }
-
-const act = async (action) => {
-  if (busy) return
-  busy = true
-  byId('error').hidden = true
-  byId('saved').textContent = ''
-  document.body.inert = true
-  try { return await action() } catch (error) { reportError(error) } finally {
-    busy = false
-    document.body.inert = false
-  }
+const teamLabel = (executorId) => connectionLabel(connectionNames.get(executorId))
+  || (lookupFailed.has(executorId) ? 'Team name unavailable' : 'Checking team…')
+const serverHost = (executorId) => {
+  const url = connectionNames.get(executorId)?.apiBaseUrl
+  return url ? new URL(url).host : null
 }
 
-const showTab = async (tab) => {
-  currentTab = tab
-  for (const button of document.querySelectorAll('[data-tab]')) {
-    if (button.dataset.tab === tab) button.setAttribute('aria-current', 'page')
-    else button.removeAttribute('aria-current')
-    byId(`tab-${button.dataset.tab}`).hidden = button.dataset.tab !== tab
-  }
-  const needsConnection = ['folders', 'commands'].includes(tab)
-  byId('connection-picker').hidden = !needsConnection
-  if (needsConnection) {
-    if (!currentExecutorId) { reportError('Pair a team first to configure its permissions.'); return }
-    await loadDescription()
-  }
+/** A failure shows where the person is looking: in the open dialog, above its buttons, or under the tabs. */
+const reportError = (error) => {
+  const dialog = document.querySelector('dialog[open]')
+  const inDialog = dialog && [...dialog.querySelectorAll('.dialog-error')]
+    .find((node) => !node.parentElement.closest('[hidden]'))
+  const target = inDialog ?? byId('error')
+  target.textContent = String(error?.message ?? error)
+  target.hidden = false
+  // The address the error is about is marked as the field to correct.
+  if (target.id === 'pairing-form-error') byId('pairing-server').setAttribute('aria-invalid', 'true')
+}
+const clearErrors = () => { for (const node of document.querySelectorAll('#error, .dialog-error')) node.hidden = true }
+// Actions report their own failure and never lock the page while they run.
+const attempt = (action) => {
+  clearErrors()
+  return Promise.resolve().then(action).catch(reportError)
 }
 
-const renderConnections = () => {
-  const list = byId('executors-list')
-  list.replaceChildren()
-  const select = byId('connection')
-  select.replaceChildren()
-  if (!connections.length) {
-    const empty = document.createElement('p')
-    empty.textContent = 'No teams paired yet. Add a team to get your pairing code.'
-    list.append(empty)
+/**
+ * The footer line. An unresolved save problem — one per team and section —
+ * outranks any later news and stays until that same change succeeds; only
+ * then does the footer go back to the latest note.
+ */
+const saveProblems = new Map()
+let saveNote = ''
+const renderSaveStatus = () => {
+  const status = byId('save-status')
+  status.replaceChildren()
+  if (!saveProblems.size) {
+    status.textContent = saveNote
+    return
   }
-  for (const connection of connections) {
-    const identity = connectionNames.get(connection.executorId)
-    const label = connectionLabel(identity) || `Connection ${connection.executorId.slice(0, 8)}`
-    const option = document.createElement('option')
-    option.value = connection.executorId
-    option.textContent = `${label} · ${identity?.apiBaseUrl ?? connection.executorId.slice(0, 8)}`
-    select.append(option)
-    const row = document.createElement('div')
-    row.className = 'connection-row'
-    const name = document.createElement('div')
-    name.className = 'connection-name'
-    name.textContent = label
-    const details = document.createElement('small')
-    details.textContent = `${connection.daemonStatus} · ${identity?.apiBaseUrl ?? 'Checking team…'}`
-    name.append(details)
-    const running = ['running', 'starting'].includes(connection.daemonStatus)
-    const toggle = document.createElement('button')
-    toggle.textContent = running ? 'Stop' : 'Start'
-    toggle.onclick = () => act(async () => {
-      await invoke(running ? 'executor_stop' : 'executor_start', { executorId: connection.executorId })
-      await refresh()
-    })
-    const settings = document.createElement('button')
-    settings.textContent = 'Permissions'
-    settings.onclick = () => act(async () => { currentExecutorId = connection.executorId; await showTab('folders') })
-    row.append(name, toggle, settings)
-    list.append(row)
-  }
-  if (!connections.some((connection) => connection.executorId === currentExecutorId)) {
-    currentExecutorId = connections[0]?.executorId ?? null
-    description = null
-  }
-  select.value = currentExecutorId ?? ''
-}
-
-const refresh = async () => {
-  const view = await invoke('executor_view')
-  if (view.kind !== 'reachable') throw new Error(view.reason)
-  connections = view.executors
-  byId('headline').textContent = connections.length
-    ? `${connections.filter((item) => item.daemonStatus === 'running').length} of ${connections.length} team connections running`
-    : 'Ready to pair this computer'
-  for (const connection of connections) {
-    if (!connectionNames.has(connection.executorId)) {
-      try { connectionNames.set(connection.executorId, await invoke('executor_pairing_status', { executorId: connection.executorId })) }
-      catch { /* Preserve the local connection row when its server is offline. */ }
+  // Every open problem is listed, newest last, so none hides another.
+  for (const [index, problem] of [...saveProblems.values()].entries()) {
+    const line = document.createElement('span')
+    line.className = 'save-problem'
+    const message = document.createElement('span')
+    message.id = `save-problem-${index}`
+    message.textContent = problem.message
+    line.append(message)
+    if (problem.retry) {
+      const retry = document.createElement('button')
+      retry.textContent = 'Try again'
+      retry.setAttribute('aria-describedby', message.id)
+      retry.onclick = () => problem.retry()
+      line.append(' ', retry)
     }
+    status.append(line)
   }
-  renderConnections()
+}
+const setSaveNote = (text) => { saveNote = text; renderSaveStatus() }
+const setSaveProblem = (group, problem) => {
+  saveProblems.delete(group)
+  if (problem) saveProblems.set(group, problem)
+  renderSaveStatus()
+}
+/** A removed team's problems and unsaved draft go with it: nothing is left to save them to. */
+const forgetTeamProblems = (executorId) => {
+  for (const group of [...saveProblems.keys()]) if (group.startsWith(`${executorId}:`)) saveProblems.delete(group)
+  drafts.delete(executorId)
+  renderSaveStatus()
+}
+
+// The latest save that succeeded since the queue was last idle; it is
+// reported once, in the footer and as a notification, when everything is done.
+let savedSinceIdle = null
+autosave.onIdle(async () => {
+  const saved = savedSinceIdle
+  savedSinceIdle = null
+  if (!saved) {
+    if (saveNote.startsWith('Saving')) setSaveNote('')
+    return
+  }
+  setSaveNote('Settings saved')
+  await notify('Settings saved', saved)
+})
+
+/** A system notification; with notifications turned off, the footer says it instead. */
+const notify = async (title, body) => {
+  try { await invoke('executor_notify', { title, body }) } catch { setSaveNote(`${title}: ${body}`) }
+}
+
+/** Rebuilding a list keeps keyboard focus on the same row's control, or moves it somewhere deliberate. */
+const keepFocus = (container, rebuild, fallback) => {
+  const key = container.contains(document.activeElement) ? document.activeElement.dataset.key : undefined
+  rebuild()
+  if (key === undefined) return
+  const again = [...container.querySelectorAll('[data-key]')].find((node) => node.dataset.key === key && !node.disabled)
+  ;(again ?? fallback()).focus()
+}
+
+/**
+ * Folders and Commands appear only once the picked team's settings have
+ * loaded, so a field can never show one team's values while the picker names
+ * another.
+ */
+const renderTeamState = () => {
+  const scoped = TEAM_TABS.includes(currentTab)
+  const loading = scoped && Boolean(currentExecutorId) && description?.executorId !== currentExecutorId
+  byId('no-team').hidden = !(scoped && !currentExecutorId)
+  byId('team-loading').hidden = !loading
+  byId('team-loading-text').textContent = !loading ? ''
+    : loadFailed ? `Couldn’t load settings for ${teamLabel(currentExecutorId)}.`
+      : `Loading settings for ${teamLabel(currentExecutorId)}…`
+  byId('team-reload').hidden = !loadFailed
+  for (const tab of TEAM_TABS) byId(`tab-${tab}`).hidden = currentTab !== tab || !currentExecutorId || loading
 }
 
 const loadDescription = async () => {
-  description = null
   const id = currentExecutorId
-  const next = await invoke('executor_describe', { executorId: id })
-  if (id !== currentExecutorId) return
-  description = next
-  renderPermissions(next)
+  loadFailed = false
+  renderTeamState()
+  // Saves still waiting read the fields as they are; they finish before new values replace them.
+  await autosave.flush()
+  try {
+    const next = await invoke('executor_describe', { executorId: id })
+    if (id !== currentExecutorId) return
+    description = next
+    renderPermissions(next, { fields: true })
+    restoreDrafts(id)
+  } catch (error) {
+    if (id !== currentExecutorId) return
+    loadFailed = true
+    throw new Error(`Couldn’t load settings for ${teamLabel(id)}. ${error?.message ?? error}`)
+  } finally { renderTeamState() }
 }
 
-const saveConfiguration = async (changes) => {
-  if (!description || description.executorId !== currentExecutorId) throw new Error('Select a paired team first.')
-  description = await invoke('executor_configure', {
-    executorId: currentExecutorId,
-    configurationInput: { operationKeys: description.policy.operations, workspaceFolders: description.reach.folders, ...changes },
-  })
-  renderPermissions(description)
-  byId('saved').textContent = 'Saved on this computer.'
+const selectTeam = async (executorId) => {
+  if (executorId === currentExecutorId) return
+  currentExecutorId = executorId
+  description = null
+  byId('connection').value = executorId ?? ''
+  renderTeamState()
+  if (executorId && TEAM_TABS.includes(currentTab)) await loadDescription()
 }
 
-for (const button of document.querySelectorAll('[data-tab]')) button.onclick = () => act(() => showTab(button.dataset.tab))
-byId('connection').onchange = () => act(async () => { currentExecutorId = byId('connection').value; await loadDescription() })
-byId('hide').onclick = () => invoke('executor_hide_status').catch(reportError)
-byId('open-nessie').onclick = () => invoke('executor_open_nessie', {
+const tabs = [...document.querySelectorAll('[role=tab]')]
+const showTab = async (tab) => {
+  currentTab = tab
+  for (const button of tabs) {
+    const selected = button.dataset.tab === tab
+    button.setAttribute('aria-selected', String(selected))
+    button.tabIndex = selected ? 0 : -1
+  }
+  byId('tab-teams').hidden = tab !== 'teams'
+  byId('tab-settings').hidden = tab !== 'settings'
+  renderTeamState()
+  if (TEAM_TABS.includes(tab) && currentExecutorId && description?.executorId !== currentExecutorId) await loadDescription()
+}
+for (const button of tabs) {
+  button.onclick = () => attempt(() => showTab(button.dataset.tab))
+  button.onkeydown = (event) => {
+    const index = tabs.indexOf(button)
+    const next = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: tabs.length - 1 }[event.key]
+    if (next === undefined) return
+    event.preventDefault()
+    const target = tabs[(next + tabs.length) % tabs.length]
+    target.focus()
+    attempt(() => showTab(target.dataset.tab))
+  }
+}
+
+for (const button of document.querySelectorAll('.dialog-close')) button.onclick = () => button.closest('dialog').close()
+for (const button of document.querySelectorAll('[data-action=pair]')) button.onclick = () => attempt(openPairDialog)
+byId('connection').onchange = () => attempt(() => selectTeam(byId('connection').value))
+byId('team-reload').onclick = () => attempt(loadDescription)
+byId('hide').onclick = () => attempt(async () => { await autosave.flush(); await invoke('executor_hide_status') })
+byId('open-nessie').onclick = () => attempt(() => invoke('executor_open_nessie', {
   apiBaseUrl: connectionNames.get(currentExecutorId)?.apiBaseUrl ?? 'nessie',
-}).catch(reportError)
-const navigate = async (action) => {
-  while (busy) await new Promise((finish) => setTimeout(finish, 50))
-  await act(action)
-}
+}))
 for (const [event, tab] of [['teams', 'teams'], ['settings', 'settings'], ['reach', 'folders'], ['tools', 'commands']]) {
-  listen(`tray://section/${event}`, () => navigate(() => showTab(tab)))
+  listen(`tray://section/${event}`, () => attempt(() => showTab(tab)))
 }
-listen('tray://pair', () => navigate(openPairForm))
+listen('tray://pair', () => attempt(openPairDialog))
 window.addEventListener('DOMContentLoaded', () => {
-  act(async () => {
+  attempt(async () => {
     for (const load of [refresh, restorePairing, loadAutostart]) {
       try { await load() } catch (error) { reportError(error) }
     }
   })
-  setInterval(() => { if (!busy) refresh().catch(reportError) }, 5000)
+  setInterval(() => { refresh().catch(reportError) }, 5000)
 })

@@ -64,6 +64,25 @@ final class ExecutorConnections: ObservableObject {
         controller.start()
     }
 
+    /// Forgets a connection whose team was removed. The list is never empty:
+    /// an unpaired placeholder at the preferred directory takes its place.
+    func remove(_ controller: ExecutorController) {
+        controller.retire()
+        controllers.removeAll { $0 === controller }
+        if controllers.isEmpty {
+            let placeholder = ExecutorController(
+                isDevelopmentBuild: isDevelopmentBuild,
+                stateDirectory: ExecutorPaths.stateDirectory(isDevelopmentBuild: isDevelopmentBuild)
+            )
+            controllers.append(placeholder)
+            observe(placeholder)
+            placeholder.start()
+        }
+        if !controllers.contains(where: { $0.stateDirectory == selectedDirectory }) {
+            selectedDirectory = controllers[0].stateDirectory
+        }
+    }
+
     func start() { controllers.forEach { $0.start() } }
     func shutdown() { controllers.forEach { $0.shutdown() } }
 }

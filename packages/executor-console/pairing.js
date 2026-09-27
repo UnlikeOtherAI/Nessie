@@ -1,84 +1,171 @@
 let pairingView = null
-let chosenWorkspace = null
-let pairingPolling = false
+let pairingBusy = false
+let pairingPoll = null
+// Each attempt has a number; an answer for an attempt that was cancelled is ignored.
+let pairingAttempt = 0
+const pairingOpen = (view) => ['waiting', 'confirmation', 'expired'].includes(view?.status)
+const pairingActions = ['pairing-form-cancel', 'pairing-open-nessie', 'pairing-stop', 'pairing-renew', 'pairing-confirm', 'copy-code']
+const secondsLeft = () => Math.max(0, Math.ceil((Date.parse(pairingView?.expiresAt ?? '') - Date.now()) / 1000) || 0)
+const announcePairing = (text) => { byId('pairing-announce').textContent = text }
 
+// A code that runs out while shown, on either step, is treated as expired.
+const pairingExpired = (view) => view?.status === 'expired'
+  || (['waiting', 'confirmation'].includes(view?.status) && Boolean(view.expiresAt) && Date.parse(view.expiresAt) <= Date.now())
+let pairingStep = null
 const renderPairing = (view) => {
+  const expired = pairingExpired(view)
+  const step = expired ? 'expired' : view.status
+  const stepChanged = step !== pairingStep
+  pairingStep = step
   pairingView = view
-  const open = ['waiting', 'confirmation', 'expired'].includes(view.status)
+  const open = pairingOpen(view)
+  byId('pair-form').hidden = open
   byId('pairing-progress').hidden = !open
-  if (open) byId('pair-form').hidden = true
   byId('pairing-code').textContent = view.status === 'waiting' ? view.code ?? '' : ''
-  byId('code-row').hidden = view.status !== 'waiting'
+  byId('code-row').hidden = view.status !== 'waiting' || expired
   byId('copy-code').textContent = 'Copy'
-  byId('pairing-title').textContent = view.status === 'confirmation' ? 'Confirm this team' : 'Pair this computer'
-  byId('pairing-instruction').textContent = {
-    waiting: 'In Nessie, select your team, then open Admin › Computers › Pair a computer and paste this code.',
-    confirmation: 'Connect only if this is the organisation and team you selected in Nessie.',
-    expired: 'This code expired. Cancel this attempt, then get a new code.',
+  byId('pairing-title').textContent = view.status === 'confirmation' && !expired ? 'Confirm this team' : 'Add a team'
+  byId('pairing-instruction').textContent = expired ? 'This code has expired.' : {
+    waiting: 'In Nessie, select the team you want to connect, then open Admin › Computers › Pair a computer '
+      + 'and paste this code.',
+    confirmation: 'Only connect if this is the team you chose in Nessie.',
   }[view.status] ?? ''
-  byId('pairing-destination').textContent = view.status === 'confirmation' ? connectionLabel(view) : ''
-  byId('pairing-fingerprint').textContent = view.fingerprint ? `${view.machineName ?? 'This computer'} · ${view.fingerprint}` : ''
-  byId('pairing-confirm').hidden = view.status !== 'confirmation'
+  const destination = byId('pairing-destination')
+  destination.hidden = view.status !== 'confirmation' || expired
+  destination.replaceChildren()
+  if (!destination.hidden) {
+    const team = document.createElement('strong')
+    team.textContent = connectionLabel(view)
+    destination.append('Connect this computer to ', team, view.apiBaseUrl ? ` on ${new URL(view.apiBaseUrl).host}?` : '?')
+  }
+  byId('pairing-fingerprint-block').hidden = !view.fingerprint || expired
+  byId('pairing-fingerprint').textContent = view.fingerprint ?? ''
+  byId('pairing-confirm').hidden = view.status !== 'confirmation' || expired
+  byId('pairing-renew').hidden = !expired
+  byId('pairing-open-nessie').hidden = view.status !== 'waiting' || expired
   updatePairingTime()
+  if (open && stepChanged && byId('pair-dialog').open) {
+    byId('pairing-title').focus()
+    announcePairing(byId('pairing-instruction').textContent)
+  }
 }
 
+// The countdown is quiet for screen readers; only step changes are announced.
 const updatePairingTime = () => {
-  if (!pairingView?.expiresAt) { byId('pairing-time').textContent = ''; return }
-  const seconds = Math.max(0, Math.ceil((Date.parse(pairingView.expiresAt) - Date.now()) / 1000))
-  byId('pairing-time').textContent = seconds
-    ? `Expires in ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}` : 'Code expired — request a new code.'
-  byId('pairing-confirm').disabled = busy || seconds === 0
-  byId('copy-code').disabled = busy || seconds === 0
+  const counting = pairingView?.status === 'waiting' && secondsLeft() > 0
+  const seconds = secondsLeft()
+  byId('pairing-time').textContent = counting ? `Expires in ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}` : ''
+  // A code that runs out while shown turns into the expired step once.
+  if (pairingStep !== 'expired' && pairingExpired(pairingView)) renderPairing(pairingView)
+  if (!pairingBusy) for (const id of pairingActions) byId(id).disabled = false
 }
 
+/** An attempt left open when the app last closed reopens its dialog. */
 const restorePairing = async () => {
   const view = await invoke('executor_pairing_status')
   renderPairing(view)
-  if (view.status === 'paired') await refresh()
+  if (pairingOpen(view)) byId('pair-dialog').showModal()
+  return view
 }
 
-const openPairForm = async () => {
+const openPairDialog = async () => {
   await showTab('teams')
-  if (['waiting', 'confirmation'].includes(pairingView?.status)) return
-  byId('pairing-progress').hidden = true
-  byId('pair-form').hidden = false
-  byId('pairing-server').focus()
+  clearErrors()
+  if (!pairingOpen(pairingView)) renderPairing({ status: 'idle' })
+  if (!byId('pair-dialog').open) byId('pair-dialog').showModal()
+  if (!pairingOpen(pairingView)) byId('pairing-server').focus()
 }
 
-byId('pair').onclick = () => act(openPairForm)
-byId('pair-cancel').onclick = () => { byId('pair-form').hidden = true }
-byId('choose-workspace').onclick = () => act(async () => {
-  const selected = await invoke('executor_choose_folder')
-  if (selected) { chosenWorkspace = selected; byId('chosen-workspace').textContent = selected }
+const finishPairing = async (view) => {
+  renderPairing(view)
+  if (view.status !== 'paired') return
+  byId('pair-dialog').close()
+  await refresh()
+  if (view.executorId) await selectTeam(view.executorId)
+  await notify('Team added', `This computer is paired with ${connectionLabel(view) || 'the team'}.`)
+}
+
+/**
+ * One pairing request at a time. The pressed button says what is happening,
+ * every other action waits, and neither the countdown nor polling can re-enable
+ * them meanwhile.
+ */
+const runPairing = (button, pendingLabel, action) => attempt(async () => {
+  const label = button.textContent
+  const attemptId = pairingAttempt
+  pairingBusy = true
+  for (const id of pairingActions) byId(id).disabled = true
+  button.disabled = true
+  button.textContent = pendingLabel
+  try {
+    // A status check already on its way finishes first; two requests never race.
+    await pairingPoll
+    const view = await action()
+    if (view && attemptId === pairingAttempt) await finishPairing(view)
+  } finally {
+    pairingBusy = false
+    button.disabled = false
+    button.textContent = label
+    updatePairingTime()
+  }
 })
+
+const startPairing = (button, apiBaseUrl) => runPairing(button, 'Getting code…', () => (
+  invoke('executor_pairing_start', { replace: false, apiBaseUrl })
+))
+
+const cancelPairing = (button) => runPairing(button, 'Cancelling…', async () => {
+  pairingAttempt += 1
+  renderPairing(await invoke('executor_pairing_cancel'))
+  byId('pair-dialog').close()
+  await refresh()
+})
+
 byId('pair-form').onsubmit = (event) => {
   event.preventDefault()
-  act(async () => {
-    if (!chosenWorkspace) chosenWorkspace = await invoke('executor_choose_folder')
-    if (!chosenWorkspace) return
-    renderPairing(await invoke('executor_pairing_start', {
-      workspaceRoot: chosenWorkspace, replace: false, apiBaseUrl: byId('pairing-server').value,
-    }))
-  })
+  byId('pairing-server').removeAttribute('aria-invalid')
+  startPairing(byId('pair-form').querySelector('[type=submit]'), byId('pairing-server').value)
 }
-byId('copy-code').onclick = () => act(async () => {
-  if (pairingView?.status !== 'waiting' || Date.parse(pairingView.expiresAt) <= Date.now()) return
+byId('copy-code').onclick = () => attempt(async () => {
+  if (pairingView?.status !== 'waiting' || secondsLeft() === 0) return
   await invoke('executor_copy_code', { code: pairingView.code })
   byId('copy-code').textContent = 'Copied'
+  announcePairing('Pairing code copied.')
 })
-byId('pairing-confirm').onclick = () => act(async () => {
+byId('pairing-open-nessie').onclick = () => attempt(() => invoke('executor_open_nessie', {
+  apiBaseUrl: pairingView?.apiBaseUrl ?? byId('pairing-server').value,
+}))
+byId('pairing-confirm').onclick = () => {
   const displayed = pairingView
-  if (displayed?.status !== 'confirmation' || Date.parse(displayed.expiresAt) <= Date.now()) return
-  renderPairing(await invoke('executor_pairing_confirm', { claimDigest: displayed.claimDigest }))
-  await refresh()
-})
-byId('pairing-stop').onclick = () => act(async () => {
-  renderPairing(await invoke('executor_pairing_cancel'))
-  await refresh()
+  if (displayed?.status !== 'confirmation' || pairingExpired(displayed)) return
+  runPairing(byId('pairing-confirm'), 'Connecting…', () => invoke('executor_pairing_confirm', { claimDigest: displayed.claimDigest }))
+}
+byId('pairing-stop').onclick = () => cancelPairing(byId('pairing-stop'))
+byId('pairing-renew').onclick = () => {
+  const server = pairingView?.apiBaseUrl ?? byId('pairing-server').value
+  runPairing(byId('pairing-renew'), 'Getting code…', async () => {
+    // A pairing Nessie already confirmed is finished, not replaced.
+    const current = await invoke('executor_pairing_status')
+    if (current.status === 'paired') return current
+    await invoke('executor_pairing_cancel')
+    return invoke('executor_pairing_start', { replace: false, apiBaseUrl: server })
+  })
+}
+// Escape during an attempt cancels it, rather than hiding a code that stays valid.
+byId('pair-dialog').addEventListener('cancel', (event) => {
+  if (pairingBusy) { event.preventDefault(); return }
+  if (!pairingOpen(pairingView)) return
+  event.preventDefault()
+  cancelPairing(byId('pairing-stop'))
 })
 setInterval(updatePairingTime, 1000)
-setInterval(async () => {
-  if (busy || pairingPolling || !['waiting', 'confirmation'].includes(pairingView?.status)) return
-  pairingPolling = true
-  try { await restorePairing() } catch (error) { reportError(error) } finally { pairingPolling = false }
+setInterval(() => {
+  // Checks continue after the code runs out here: a Connect whose answer was lost still completes.
+  if (pairingBusy || pairingPoll || !byId('pair-dialog').open
+    || !['waiting', 'confirmation'].includes(pairingView?.status)) return
+  const attemptId = pairingAttempt
+  pairingPoll = invoke('executor_pairing_status')
+    .then((view) => (attemptId === pairingAttempt && !pairingBusy ? finishPairing(view) : undefined))
+    .catch(reportError)
+    .finally(() => { pairingPoll = null })
 }, 3000)

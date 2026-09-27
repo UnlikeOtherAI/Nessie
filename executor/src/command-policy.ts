@@ -38,10 +38,16 @@ export const parseLocalCommandPolicy = (value: unknown): LocalCommandPolicy => {
 
 type CommandPolicyState = { commandPolicy?: LocalCommandPolicy; descriptor: { commandAllowlist?: string[] } }
 
-/** Old connections retain their exact allowlist until the owner changes it locally. */
-export const localCommandPolicyOf = (state: CommandPolicyState): LocalCommandPolicy => state.commandPolicy
-  ? parseLocalCommandPolicy(state.commandPolicy)
-  : { mode: 'allowlist', allowlist: [...(state.descriptor.commandAllowlist ?? [])], denylist: [] }
+/**
+ * Allow-all is the default for every team. A connection paired before local
+ * rules existed keeps an allowlist only when it actually names programs: that
+ * list was someone's restriction, while an empty one was never a choice.
+ */
+export const localCommandPolicyOf = (state: CommandPolicyState): LocalCommandPolicy => {
+  if (state.commandPolicy) return parseLocalCommandPolicy(state.commandPolicy)
+  const legacy = state.descriptor.commandAllowlist ?? []
+  return legacy.length ? { mode: 'allowlist', allowlist: [...legacy], denylist: [] } : newLocalCommandPolicy()
+}
 
 export const localCommandPolicyPermits = (state: CommandPolicyState, program: string, args: string[]): boolean => {
   if (!ExecutorCommandRunArgumentsSchema.safeParse({ program, args }).success) return false

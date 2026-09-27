@@ -32,6 +32,9 @@ export const ExecutorPairingDecisionRequestSchema = ExecutorPairingPollRequestSc
 export const ExecutorPairingConnectionRequestSchema = z.object({
   executorId: z.string().uuid(), timestamp: z.string().datetime(), signature: Signature,
 }).strict()
+/** The same signed identity proof as a connection read, under its own domain. */
+export const ExecutorPairingSignOffRequestSchema = ExecutorPairingConnectionRequestSchema
+export const ExecutorPairingSignOffResponseSchema = z.object({ signedOff: z.literal(true) }).strict()
 export const ExecutorPairingClaimSchema = z.object({
   executorId: z.string().uuid(), machineName: z.string(), organization: NamedReference,
   team: NamedReference.nullable(), scope: ExecutorScopeSchema, claimDigest: Digest,
@@ -63,6 +66,7 @@ export type ExecutorPairingStartResponse = z.infer<typeof ExecutorPairingStartRe
 export type ExecutorPairingPollRequest = z.infer<typeof ExecutorPairingPollRequestSchema>
 export type ExecutorPairingDecisionRequest = z.infer<typeof ExecutorPairingDecisionRequestSchema>
 export type ExecutorPairingConnectionRequest = z.infer<typeof ExecutorPairingConnectionRequestSchema>
+export type ExecutorPairingSignOffResponse = z.infer<typeof ExecutorPairingSignOffResponseSchema>
 export type ExecutorPairingPollResponse = z.infer<typeof ExecutorPairingPollResponseSchema>
 export type ExecutorPairingClaim = z.infer<typeof ExecutorPairingClaimSchema>
 export type ExecutorPairingPreview = z.infer<typeof ExecutorPairingPreviewSchema>
