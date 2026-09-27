@@ -46,10 +46,8 @@ export type AgentDocumentsHome = {
 }
 
 export type AgentDocumentsPromptFacts = AgentDocumentsHome & {
-  hasDocumentTools: boolean
-  hasDocumentWriteTools?: boolean
-  /** Whether the assembled toolset can work in spreadsheets. */
-  hasSpreadsheetTools?: boolean
+  /** The actual assembled capabilities, after policy and grants. */
+  toolIds: ReadonlySet<string>
 }
 
 export const hasKbWriteTools = (toolIds: ReadonlySet<string>): boolean =>
@@ -90,25 +88,27 @@ export const resolveAgentDocumentsHome = async (
 export const buildAgentDocumentsBlock = (
   facts: AgentDocumentsPromptFacts,
 ): string | null => {
-  if (!facts.hasDocumentTools) return null
+  if (!hasDocumentsPromptTools(facts.toolIds) && !hasKbWriteTools(facts.toolIds)) return null
+  const guidance: Record<string, string> = {
+    kb_list: 'Find files in your home with `kb_list`.',
+    kb_search: 'Search your files with `kb_search`.',
+    kb_page_read: 'Read files with `kb_page_read`; continue long files with the returned versionId and nextOffset.',
+    kb_document_compose: 'Write new documents with `kb_document_compose`.',
+    kb_document_edit: 'Revise Markdown files with `kb_document_edit`.',
+    sheet_create: 'Create spreadsheets with `sheet_create` in this home.',
+    sheet_describe: 'Inspect a spreadsheet and its tabs with `sheet_describe` before choosing a range.',
+    sheet_read_range: 'Read spreadsheet cells with `sheet_read_range` before changing them.',
+    sheet_write_range: 'Update spreadsheet cells with `sheet_write_range`; ranges are A1 and the sheet is a separate argument.',
+    sheet_versions: 'Recover a spreadsheet version with `sheet_versions` restore.',
+  }
   return [
     'Your documents:',
-    `- Home space: \`${facts.spaceId}\` (${facts.title}). Find files with \`kb_list\` / \`kb_search\` `
-      + 'and read them with `kb_page_read`; continue long files with the returned versionId and nextOffset. '
-      + 'Use this injected id; never guess a space id.',
-    ...(facts.hasDocumentWriteTools
-      ? [
-        '- Write new documents with `kb_document_compose` and revise Markdown files with '
-          + '`kb_document_edit`. Keep AGENTS.md and personality.md in place; they are always loaded into new runs.',
-      ]
-      : []),
-    ...(facts.hasSpreadsheetTools
-      ? [
-        '- Spreadsheets: create one with `sheet_create` in the same home. Describe, then '
-          + 'read, before you write; ranges are A1 and the sheet is a separate argument. A '
-          + 'version is saved before anything destructive, and `sheet_versions restore` '
-          + 'undoes it.',
-      ]
-      : []),
+    `- Home space: \`${facts.spaceId}\` (${facts.title}). Use this injected id; never guess a space id.`,
+    ...Object.entries(guidance).filter(([id]) => facts.toolIds.has(id)).map(([, line]) => `- ${line}`),
+    ...(hasKbWriteTools(facts.toolIds) ? [
+      '- When the task needs tracking across runs, keep a small record in your documents or a spreadsheet. '
+        + 'Check existing records before acting, and record only actions that actually succeeded. '
+        + 'Keep AGENTS.md and personality.md in place; they are always loaded into new runs.',
+    ] : []),
   ].join('\n')
 }

@@ -285,15 +285,20 @@ for (const replyPlacement of ['channel', 'reply_thread'] as const) {
       ...base(), initialMessages: messages, runInference: async () => response('Disk: 1 TB.'),
       reviewCompletion: (transcript, answer, options) => reviewFollowUp(async (input) => {
         const evidence = JSON.parse(input[1]!.content!)
-        assert.deepEqual(evidence.transcript.map((turn: { content: string }) => turn.content), [
+        assert.deepEqual(evidence.conversationBeforeRequest.map((turn: { content: string }) => turn.content), [
           'Email: Please check the disk.', 'Disk read completed before restart', 'Summarized completed work',
-          'tak to dokonči', 'Checking the disk.', '1 TB', 'Finish the authorized request.', 'Uncovered conversation evidence',
         ])
-        assert.equal(evidence.transcript.find((turn: { content: string }) => turn.content === '1 TB').toolCallId, 'disk-1')
-        assert.deepEqual(evidence.delivery, { method: 'automatic_answer_delivery', destination: replyPlacement, toolRequired: false })
+        assert.equal(evidence.latestRequest.content, 'tak to dokonči')
+        assert.deepEqual(evidence.workThisTurn.map((turn: { content: string }) => turn.content), [
+          'Checking the disk.', '1 TB', 'Uncovered conversation evidence',
+        ])
+        assert.equal(evidence.workThisTurn.find((turn: { content: string }) => turn.content === '1 TB').toolCallId, 'disk-1')
+        assert.equal(evidence.delivery.destination, replyPlacement)
+        assert.equal(evidence.delivery.toolRequired, false)
         assert.equal(evidence.proposedFinalAnswer, 'Disk: 1 TB.')
         return response('{"needsFollowUp":false,"reason":"Result present."}')
-      }, transcript, answer, [], async () => {
+      }, transcript, answer, [], async ({ state }) => {
+        assert.equal((state.delivery as { destination: string }).destination, replyPlacement)
         decisions += 1
         return { completion: { type: 'choice', choice: 'unfinished', probabilities: { unfinished: 0.99 } } }
       }, { ...options, replyPlacement }),

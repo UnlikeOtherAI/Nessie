@@ -198,10 +198,9 @@ export const updateRunStatus = async (
   prisma: PrismaClient,
   runId: string,
   status: RunStatus,
-  // Supplied wherever the caller has one, so the cleared working marker
-  // reaches open clients immediately. Its absence only delays the repaint to
-  // the next refetch — the row is already gone either way.
-  transport?: PgRealtimeTransport,
+  // Runtime callers must carry their transport so every visible copy of the
+  // working marker clears. A transport-free caller must explicitly say so.
+  transport: PgRealtimeTransport | null,
 ): Promise<void> => {
   const terminal =
     status === 'completed' || status === 'failed' || status === 'cancelled'

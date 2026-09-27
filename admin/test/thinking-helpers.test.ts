@@ -329,3 +329,21 @@ test('a tool line counts as returned once something follows it, or once the run 
   assert.equal(countSettledToolLines(answered, true), 1)
   assert.equal(countSettledToolLines([], true), 0)
 })
+
+test('platform status replaces stale live reasoning while the full log preserves it', () => {
+  const entries: ThinkingEntry[] = [
+    reasoning('1', 'I will choose a joke.'),
+    { id: '2', kind: 'status', content: 'checking_completion' },
+  ]
+  assert.deepEqual(toThinkingLines(entries).map((line) => line.text), ['checking_completion'])
+  assert.deepEqual(toThinkingBlocks(entries).map((line) => line.text), [
+    'I will choose a joke.', 'checking_completion',
+  ])
+  entries.push(reasoning('3', 'I need to update the requested log.'))
+  assert.deepEqual(toThinkingLines(entries).map((line) => line.text), ['I need to update the requested log.'])
+  const restored = reconcileThreadThinking([], [{
+    agentId: 'agent', rootMessageId: null, runId: 'run', startedAt: null, lastChunkId: '2',
+    entries: entries.slice(0, 2).map((entry) => ({ ...entry, id: entry.id!, createdAt: '2026-09-27T00:00:00Z' })),
+  }])
+  assert.deepEqual(toThinkingLines(restored[0]!.thinking).map((line) => line.text), ['checking_completion'])
+})

@@ -83,7 +83,7 @@ export const ThinkingBubble = ({
                 ⚙
               </span>
             ) : null}
-            {line.text}
+            {line.kind === 'status' ? t(`thinking.status.${line.text}`, { defaultValue: t('thinking.loading') }) : line.text}
           </div>
         ))
       )}

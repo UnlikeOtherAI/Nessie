@@ -186,7 +186,8 @@ export const processTaskSetItem = async (
     subscription: subscription.kind === 'subscription' ? subscription.binding : null,
     utilityModel: null,
     thinkingRecorder: {
-      appendReasoning: async () => undefined, appendToolLine: async () => undefined, close: async () => undefined,
+      appendReasoning: async () => undefined,
+      appendStatus: async () => undefined, appendToolLine: async () => undefined, close: async () => undefined,
       linkToolCall: async () => undefined, replaceToolLine: async () => undefined,
     },
   })
