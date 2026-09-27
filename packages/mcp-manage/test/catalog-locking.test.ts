@@ -5,6 +5,7 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 
 import {
+  canLockCatalogEntry,
   createCatalogEntry,
   createInstance,
   findApplicableLock,
@@ -25,6 +26,7 @@ import {
 const ORG = '00000000-0000-4000-8000-00000000000a'
 const MEMBER = '00000000-0000-4000-8000-0000000000c1'
 const ADMIN = '00000000-0000-4000-8000-0000000000c2'
+const OPERATOR = '00000000-0000-4000-8000-0000000000c3'
 
 const actor = (userId: string, roles: string[]): AuthorizedActionContext =>
   ({
@@ -57,17 +59,19 @@ const makePrisma = (options: {
   entry?: McpCatalogEntryRow
   lockedEntries?: McpCatalogEntryRow[]
   roles?: MemberRoleByUser
-}): { prisma: PrismaClient; created: Record<string, unknown>[] } => {
+  superAdmins?: string[]
+}): { prisma: PrismaClient; created: Record<string, unknown>[]; updates: Record<string, unknown>[] } => {
   const created: Record<string, unknown>[] = []
+  const updates: Record<string, unknown>[] = []
   const roles: MemberRoleByUser = options.roles ?? { [MEMBER]: 'member', [ADMIN]: 'admin' }
   const prisma = {
     mcpCatalogEntry: {
       findFirst: async () => options.entry ?? lockedEntry,
       findMany: async () => options.lockedEntries ?? [lockedEntry],
-      update: async (args: { data: Record<string, unknown> }) => ({
-        ...(options.entry ?? lockedEntry),
-        ...args.data,
-      }),
+      update: async (args: { data: Record<string, unknown> }) => {
+        updates.push(args.data)
+        return { ...(options.entry ?? lockedEntry), ...args.data }
+      },
       create: async (args: { data: Record<string, unknown> }) => {
         created.push(args.data)
         return { id: 'new-entry', ...args.data }
@@ -79,6 +83,10 @@ const makePrisma = (options: {
         return role ? { role, deactivatedAt: null, id: 'm1' } : null
       },
     },
+    user: {
+      findUnique: async ({ where }: { where: { id: string } }) =>
+        ({ superAdmin: (options.superAdmins ?? []).includes(where.id) }),
+    },
     mcpServerInstance: {
       create: async (args: { data: Record<string, unknown> }) => {
         created.push(args.data)
@@ -86,7 +94,7 @@ const makePrisma = (options: {
       },
     },
   } as unknown as PrismaClient
-  return { prisma, created }
+  return { created, prisma, updates }
 }
 
 test('setCatalogEntryLocked rejects non-admin actors', async () => {
@@ -109,6 +117,49 @@ test('setCatalogEntryLocked allows org admins and stamps lock metadata', async (
   // Idempotent when already in the requested state.
   const already = await setCatalogEntryLocked(prisma, actor(ADMIN, ['admin']), 'entry-1', true)
   assert.equal(already?.locked, true)
+})
+
+// Every registry app is instance-wide (`organizationId: null`) and one lock
+// flag serves every organisation, so a tenant admin must not flip it.
+const sharedEntry = {
+  ...lockedEntry,
+  id: 'shared-entry',
+  locked: false,
+  lockedAt: null,
+  lockedBy: null,
+  organizationId: null,
+} as unknown as McpCatalogEntryRow
+
+test('an organisation admin cannot lock an app every organisation shares', async () => {
+  const { prisma, updates } = makePrisma({ entry: sharedEntry })
+  await assert.rejects(
+    setCatalogEntryLocked(prisma, actor(ADMIN, ['admin']), 'shared-entry', true),
+    (error: unknown) =>
+      error instanceof McpCatalogError
+      && error.code === MCP_CATALOG_ERROR_CODES.FORBIDDEN
+      && /instance administrator/.test(error.message),
+  )
+  assert.deepEqual(updates, [], 'nothing was written')
+})
+
+test('the instance administrator locks an app every organisation shares', async () => {
+  const { prisma, updates } = makePrisma({ entry: sharedEntry, superAdmins: [OPERATOR] })
+  const result = await setCatalogEntryLocked(prisma, actor(OPERATOR, ['member']), 'shared-entry', true)
+  assert.equal(result?.locked, true)
+  assert.equal(updates.length, 1)
+})
+
+test('canLockCatalogEntry is the answer both the page and the write read', async () => {
+  const { prisma } = makePrisma({ superAdmins: [OPERATOR] })
+  assert.equal(await canLockCatalogEntry(prisma, actor(ADMIN, ['admin']), { organizationId: ORG }), true)
+  assert.equal(await canLockCatalogEntry(prisma, actor(MEMBER, []), { organizationId: ORG }), false)
+  assert.equal(await canLockCatalogEntry(prisma, actor(ADMIN, ['admin']), { organizationId: null }), false)
+  assert.equal(await canLockCatalogEntry(prisma, actor(OPERATOR, []), { organizationId: null }), true)
+  // Another organisation's own entry is never this admin's to lock.
+  assert.equal(
+    await canLockCatalogEntry(prisma, actor(ADMIN, ['admin']), { organizationId: '00000000-0000-4000-8000-00000000000b' }),
+    false,
+  )
 })
 
 test('createInstance refuses a member installing a locked connector', async () => {

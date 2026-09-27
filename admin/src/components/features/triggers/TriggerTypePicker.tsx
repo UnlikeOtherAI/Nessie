@@ -35,7 +35,7 @@ const TYPE_OPTIONS: Array<ChoiceOption<TriggerType>> = [
   {
     value: 'scheduled',
     label: 'Schedule',
-    description: 'Runs on a cron schedule or once at a set time.',
+    description: 'Runs on a repeating schedule or once at a set time.',
     icon: <FontAwesomeIcon icon={TRIGGER_TYPE_ICONS.scheduled} />,
   },
   {

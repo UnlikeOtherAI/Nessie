@@ -282,6 +282,13 @@ export const AppDetailRecordSchema = AppSummaryRecordSchema.extend({
   connections: z.array(AppConnectionSummaryRecordSchema),
   agentsWithAccess: z.array(AppAgentAccessRecordSchema),
   /**
+   * Whether this caller may lock or unlock the app for member self-service —
+   * decided server-side (`canLockCatalogEntry`): an organisation admin for
+   * their own organisation's apps, the instance administrator for an app
+   * every organisation shares, and nobody for one a product manages.
+   */
+  canLock: z.boolean().default(false),
+  /**
    * A second, non-MCP way this app is used, when it has one — decided
    * server-side from the registered adapters rather than inferred from the
    * slug, so the store reads a decision instead of re-deriving one. Today the

@@ -587,6 +587,12 @@ who may manage the machine (404 for everyone else), as `{canClose, sessions}`:
   can; on a shared machine, which runs no session anyone drove, nobody has
   Close.
 
+Each row says its status in words — Starting, Working, Waiting for input,
+Interrupted, Failed or Closed — and why it stopped as a sentence ("the
+computer was turned off"), never the categorical value
+(`sessionStatusSentence` and `sessionReasonWords` in
+`admin/src/lib/status-sentences.ts`).
+
 Close posts `POST /api/executors/:executorId/coding-sessions/close {ownerKey,
 sessionId}`, the pair exactly as the list gave it. Anyone else who manages the
 machine — on a shared machine, everyone — is refused with

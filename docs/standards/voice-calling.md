@@ -70,8 +70,9 @@ glyph. Spec and phasing:
   small on purpose: Gemini Live re-bills accumulated context on *every* turn.
 - **The voice and the manner are per-agent.** `Agent.voiceName` is one of the
   eight curated `GEMINI_LIVE_VOICES`; `Agent.speakingStyle` is the person's own
-  words for how the agent talks. Both are set in the Agent Designer ("Voice and
-  manner"), and both lists live once in `@nessie/schemas` — Google publishes no
+  words for how the agent talks. Both are set on the agent's page (the voice
+  under Settings → Model and limits, the manner under Instructions → Manner),
+  and both lists live once in `@nessie/schemas` — Google publishes no
   API enumerating Live voices, so the picker reads the constant and never an
   endpoint. `resolveVoiceName(agent.voiceName)` prefers the agent, then
   `NESSIE_VOICE_GEMINI_VOICE`, then `Charon`, validating each against that list

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { AgentMailboxSendPolicy } from '@nessie/schemas'
 
@@ -75,7 +75,11 @@ export const AgentEmailSection = ({
           <p className="mt-1 text-xs">
             {config.reason}
             {config.missing && config.missing.length > 0 && (
-              <> Missing: <code>{config.missing.join('</code>, <code>')}</code>.</>
+              // One `<code>` per name: joining markup into a string printed
+              // the tags themselves.
+              <> Missing: {config.missing.map((name, index) => (
+                <Fragment key={name}>{index > 0 ? ', ' : null}<code>{name}</code></Fragment>
+              ))}.</>
             )}
           </p>
         )}

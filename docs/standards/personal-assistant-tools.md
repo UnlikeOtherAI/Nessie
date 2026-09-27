@@ -73,9 +73,9 @@ sets up new projects and flows for the person talking to it.
   `CAPABILITY_GRANT_DEFINITIONS`, which `SYSTEM_TOOL_DEFINITIONS` includes and
   `BUILTIN_TOOL_DEFINITIONS` does not. So it is seeded in every organisation's
   tool registry, protected from generic policy writes like every
-  `requiresExplicitGrant` key, listed on the agent's Tools page and by
+  `requiresExplicitGrant` key, listed on the agent page's Access tab and by
   `agent_tool_access_inspect` (with what it lets the agent do), and written only
-  by the one explicit-grant writer — the owner's protected Tools switch or the
+  by the one explicit-grant writer — the owner's protected switch on that tab or the
   Designer's `agent_tool_access_set` — while no run is ever offered it as a
   function. An owner who switches its registry row off switches the arm off for
   the organisation.
@@ -202,8 +202,8 @@ verb as the requester and refused beyond their rights, the Mobile board set up
 from the one it starts with, the trigger scope and the attention item),
 `worker/test/workflow-authoring-regression.test.ts` (a PA schedule starts no
 workflow), `api/test/project-operator-workflow-grants-migration-postgres.test.ts`
-and `admin/test/alert-row-trigger-machine-access.test.ts`; the Tools page entry
-is screenshotted by `admin/e2e/tool-access-ui-proof`.
+and `admin/test/alert-row-trigger-machine-access.test.ts`; the Access tab entry
+(`/admin/agents/:id?tab=access`) is screenshotted by `admin/e2e/tool-access-ui-proof`.
 
 ## Detail
 

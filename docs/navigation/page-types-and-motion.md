@@ -97,8 +97,8 @@ shrinks.
 | host | param | values |
 | --- | --- | --- |
 | a conversation (`useChannelTab`) | `tab` | `messages` · `files` · `agent` · `to-dos` · `triggers` · `automations` · `agents` (as the conversation offers) |
-| an app (`AppDetailPage`) | `tab` | `overview` · `capabilities` · `accounts` · `agents` (as the app offers) |
-| an executor (`ExecutorDetailPanels`) | `tab` | `overview` · `access` · `operations` · `sessions` · `attention` |
+| an app (`AppDetailPage`) | `tab` | `about` · `connect` · `accounts` · `agents` · `manage` (as the app offers: Accounts once an account is connected, Manage for an organisation's administrators) |
+| a computer (`ExecutorDetailPage`) | `tab` | `overview` · `agents` · `sharing` · `sessions` · `activity` |
 | the computers list (`ExecutorsPage`, Your computers) | `filter` | `mine` · `shared` |
 | Automations (`AutomationsPage`) | `tab` | `triggers` · `batch-jobs` · `workflows`; a change clears the list's own search, filters, selection and page |
 | Admin › Security (`OrganizationSecurityPage`) | `tab` | `audit` · `programs` (default: `audit` for an owner, `programs` otherwise); a change drops the audit log's filters and page |
@@ -108,9 +108,11 @@ shrinks.
 | People, AI models, Company connections, Keys (`useAdminScope`) | `scope` | `organisation` · `team:<id>` as each page's API gates allow the viewer, the rest listed disabled with the reason; People offers every team to the organisation's administrators and the teams they are in to anybody else (`GET /api/people?team=` reads any of them, not only the working team), and a change clears its roster's `tab` and page; AI models' change clears its catalogue page |
 | Keys and Saved keys (`SecretsPanel`) | `status` | `active` · `revoked` |
 | Connected accounts (`ConnectionsPage`) | `tab` | `mail` · `chat` · `tickets` · `browsers` · `ai` · `apps`; an OAuth return selects its provider's tab once its notice has been consumed |
-| an agent (`AgentDetailTabs`) | `agentTab` | `edit` · `to-dos` · `activity` · `sub-agents` · `tools` · `messages` · `documents` · `email` |
-| the apps catalogue (`AppsPage`) | `filter` | `all` · `installed` (default: this device's last view) |
-| the agents list (`AgentsList`) | `scope` | `personal` · `team` · `global` (default: the session ledger) |
+| an agent (`AgentPage`) | `tab` | `about` · `instructions` · `access` · `schedule` · `activity` · `settings`; a built-in agent offers `about` · `instructions` · `access` · `settings` |
+| New agent (`NewAgentFlow`) | `mode` | `create` · `configure` |
+| Apps (`AppsPage`) | `tier` | `integrations` · `all`; a change clears `filter` |
+| All apps (`AppsCatalogue`) | `filter` | `all` · `installed` (default: this device's last view) |
+| the agents list (`AgentsList`) | `scope` | `mine` · `shared` · `built-in` (default: the session ledger) |
 | the tool registry (`ToolsPage`) | `source` | `all` · `builtin` · `custom` · `mcp-remote` · `interactive-session` |
 | Usage and limits (`LocalUsageSection`) | `by`, `period` | `team` · `agent` · `person`; `week` · `month` · `year` (default: `team`, `month`) |
 | Advanced › Telemetry (`TelemetrySections`) | `by`, `connectorBy` | `model` · `provider` · `channel` · `run`; `type` · `agent` · `channel` · `connector` · `operation` |
@@ -128,8 +130,9 @@ shrinks.
 A conversation offers a different half of that list depending on what it is.
 Messaging one agent is a conversation with a subject, so it carries that
 agent's own sections — **Agent** (identity, tools, the way in to edit),
-**To-dos** and **Triggers** — each rendered by the very component
-`/admin/agents/:id` renders. A channel carries the room's sections instead —
+**To-dos** and **Triggers** — each built from the very components
+`/admin/agents/:id` renders (its Access tab's tools, its Checklists and To-dos,
+its Schedule tab's list). A channel carries the room's sections instead —
 **Automations**, and an **Agents** roster whose rows open `/admin/agents/:id`. The
 two sets are deliberately exclusive: an agent-shaped section on a channel has
 no single subject, and a roster of one on a DM is the shared-tab mistake that
@@ -139,11 +142,12 @@ until the channel, agent and Personal-Assistant reads have landed — otherwise
 a deep link to a conversation's To-dos is rewritten to Messages before the
 facts that justify it arrive.
 
-A named param is used wherever `tab` would collide: `agentTab` because the
-agent strip also renders inside the quick-view sheet over a conversation that
-owns `?tab=`, and `status` on Keys and Saved keys because it narrows the list
-rather than switching a section, beside a host that may own `tab` or `scope`
-for its own strip. A strip that narrows a
+A named param is used wherever `tab` would collide: `status` on Keys and Saved
+keys because it narrows the list rather than switching a section, beside a
+host that may own `tab` or `scope` for its own strip. An agent's page uses
+plain `tab`: the quick-view sheet over a conversation that owns `?tab=` is a
+summary with "Open agent page", not a second copy of the strip, so the
+`agentTab` param that kept the two apart is gone. A strip that narrows a
 list (`role="radiogroup"`) uses the same hook — `filter`, `scope`, `source`,
 `status` are filters, not panel switches. A host whose tabs each carry their
 own list state passes `useTabParam` the params that belong to a tab

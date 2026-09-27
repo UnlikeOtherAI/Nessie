@@ -27,6 +27,7 @@ const listWhere = async (includeUnbound: boolean, includeSystemManaged: boolean)
 test('the ordinary agent list keeps the shared non-system visibility fragment intact', async () => {
   assert.deepEqual(await listWhere(false, false), {
     AND: [buildAgentVisibilityWhere({ organizationId, userId })],
+    deletedAt: null,
     organizationId,
     OR: [buildVisibleAgentWhere({ organizationId, userId })],
   })
@@ -40,10 +41,23 @@ test('scope=all adds the whole system tier without widening the ordinary tier', 
   // (non-system) arm is untouched, and per-agent reads still 404 on these rows.
   assert.deepEqual(await listWhere(false, true), {
     AND: [buildAgentVisibilityWhere({ organizationId, userId })],
+    deletedAt: null,
     organizationId,
     OR: [
       buildVisibleAgentWhere({ organizationId, userId }),
       { organizationId, systemManaged: true },
     ],
   })
+})
+
+test('an owner’s widening arms never reach past a deletion', async () => {
+  // A deleted agent loses its bindings, so the owner's unbound arm alone would
+  // match it; the exclusion sits beside the arms, over all of them.
+  const where = await listWhere(true, true) as { deletedAt?: unknown; OR: unknown[] }
+  assert.equal(where.deletedAt, null)
+  assert.deepEqual(where.OR.slice(1), [
+    { systemManaged: false, bindings: { some: { channel: { organizationId } } } },
+    { systemManaged: false, bindings: { none: {} } },
+    { organizationId, systemManaged: true },
+  ])
 })

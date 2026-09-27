@@ -394,7 +394,7 @@ export const reconnectAppConnection = async (
 }
 
 /**
- * Re-probe and re-project, so the Capabilities tab reflects what the server
+ * Re-probe and re-project, so the app page's capabilities (its About tab) reflect what the server
  * offers today. `refreshInstance` returns the row even when the probe failed,
  * which is what lets this answer "still unreachable" instead of throwing at
  * somebody who asked a maintenance question.

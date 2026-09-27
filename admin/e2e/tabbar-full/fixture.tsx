@@ -58,10 +58,6 @@ const SITES: ReadonlyArray<{
   { className: 'grid gap-1.5', name: 'task-priority-field', width: 360 },
   // admin/src/components/features/agents/AgentVisibilityPicker.tsx
   { className: 'grid gap-2', name: 'agent-visibility-picker', width: 360 },
-  // admin/src/components/features/agents/designer/AgentCreationModeTabs.tsx
-  { className: 'mx-auto w-full max-w-md', name: 'agent-creation-mode-tabs', width: 500 },
-  // admin/src/components/features/agents/AgentDetailTabs.tsx
-  { className: 'flex-shrink-0 border-b border-[color:var(--sep)] px-4 py-2', name: 'agent-detail-tabs', width: 500 },
   // admin/src/components/features/apps/AppsToolbar.tsx
   { className: 'w-full lg:w-auto lg:min-w-[14rem]', name: 'apps-toolbar', width: 300 },
   // admin/src/layouts/admin-shell/CreateTeamDialog.tsx

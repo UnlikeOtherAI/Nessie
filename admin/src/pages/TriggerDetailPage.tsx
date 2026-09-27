@@ -18,6 +18,7 @@ import type { PageHeaderAction } from '../components/shared/ResponsivePageHeader
 import { Notice } from '../components/primitives/Notice'
 import { Pill } from '../components/primitives/Pill'
 import { useIsOwner } from '../facades/auth/hooks'
+import { triggerStatusSentence } from '../lib/status-sentences'
 import {
   useDeleteTrigger,
   useFireTrigger,
@@ -221,7 +222,7 @@ export const TriggerDetailPage = () => {
         subtitle={
           <div className="flex flex-wrap items-center gap-2">
             <Pill height="control" tone={getTriggerTone(trigger.status)} uppercase={false}>
-              {trigger.status}
+              {triggerStatusSentence(trigger.status).label}
             </Pill>
             <p className="text-sm text-[color:var(--tx3)]">{getTriggerTypeLabel(trigger)}</p>
           </div>

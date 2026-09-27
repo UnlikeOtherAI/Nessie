@@ -256,7 +256,7 @@ export const getFormTriggerTypeLabel = (input: {
 }): string => {
   if (input.type === 'manual') return 'Manual start'
   if (input.type === 'scheduled') {
-    return input.scheduleMode === 'cron' ? 'Cron schedule' : 'One-off schedule'
+    return input.scheduleMode === 'cron' ? 'Repeating schedule' : 'One-off schedule'
   }
   if (input.type === 'interval') return 'Repeating interval'
   if (input.type === 'webhook') return 'Webhook'
@@ -299,7 +299,7 @@ export const buildSubmitPayload = (
     if (mode === 'edit' && trigger?.type === 'scheduled') {
       if (form.scheduleMode === 'cron') {
         if (!form.cron.trim()) {
-          return { error: 'Cron expression is required.' }
+          return { error: 'Choose when it repeats, or set its timing under Advanced.' }
         }
 
         return {
@@ -333,7 +333,7 @@ export const buildSubmitPayload = (
 
     if (form.scheduleMode === 'cron') {
       if (!form.cron.trim()) {
-        return { error: 'Cron expression is required.' }
+        return { error: 'Choose when it repeats, or set its timing under Advanced.' }
       }
 
       return {
@@ -431,7 +431,7 @@ export const buildSubmitPayload = (
     .map((value) => value.trim())
     .filter(Boolean)
   if (events.length === 0) {
-    return { error: 'Add at least one event name.' }
+    return { error: 'Add at least one event name under Advanced.' }
   }
 
   let filter: Record<string, unknown> | undefined
@@ -440,11 +440,11 @@ export const buildSubmitPayload = (
     try {
       const parsed = JSON.parse(trimmedFilter) as unknown
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-        return { error: 'Event filter must be a JSON object.' }
+        return { error: 'The event filter under Advanced must be a JSON object.' }
       }
       filter = parsed as Record<string, unknown>
     } catch {
-      return { error: 'Event filter must be valid JSON.' }
+      return { error: 'The event filter under Advanced must be valid JSON.' }
     }
   }
 

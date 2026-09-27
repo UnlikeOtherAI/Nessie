@@ -50,7 +50,7 @@ import type { FindMatch, FindOptions } from './spreadsheet-find'
  * Rule zero is satisfied without a new route or a new surface row: this is what
  * `KnowledgeDocumentPane` renders when `page.kind === 'spreadsheet'`, so every
  * existing knowledge doorway — My Docs, a space, a project's Docs tab, an
- * agent's Documents tab, a ticket's documents, a `kb_search` hit — already
+ * agent's own documents (its Instructions tab), a ticket's documents, a `kb_search` hit — already
  * reaches it.
  *
  * Phase 3a owns everything here except the live lane. The seams left for

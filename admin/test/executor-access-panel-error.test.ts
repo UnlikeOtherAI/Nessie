@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import test, { after } from 'node:test'
+import { fileURLToPath } from 'node:url'
 
 import { JSDOM } from 'jsdom'
 import * as ReactNamespace from 'react'
@@ -119,12 +121,14 @@ const render = (accessQuery: unknown): Promise<string> => withDom(async () => {
         { client },
         h(
           MemoryRouter,
-          { initialEntries: ['/admin/computers?tab=permissions'] },
+          { initialEntries: ['/admin/computers/c1?tab=sharing'] },
+          // The page's strip holds `?tab=`; the panels render the one it names.
           h(ExecutorDetailPanels, {
             accessQuery: accessQuery as never,
             executor,
-            teamId: 'team',
             onPrepared: () => {},
+            tab: 'sharing',
+            teamId: 'team',
           }),
         ),
       ),
@@ -160,11 +164,22 @@ test('a payload this build cannot read is said out loud, not rendered as a lack 
   assert.match(text, /Update or reinstall/, 'and the remedy Retry cannot reach')
   // The lie the panel used to tell.
   assert.doesNotMatch(text, /private=unknown/)
-  // The tabs still work: a failed fetch must not throw away the place the
-  // person had navigated to. Naming the executor is the screen header's job on
+  // Naming the executor is the screen header's job on
   // `/admin/computers/:executorId`, not this panel's — it used to repeat the
   // label and status inside its own card, one heading below the screen's.
-  assert.match(text, /Permissions/)
+  assert.doesNotMatch(text, /MINIS - Ondra Windows/)
+})
+
+test('the strip is the page header’s, so a failed read never takes it away', () => {
+  // A failed fetch must not throw away the place the person had navigated
+  // to: the tabs live in the screen header, outside the panels that read.
+  const page = readFileSync(fileURLToPath(new URL('../src/pages/ExecutorDetailPage.tsx', import.meta.url)), 'utf8')
+  assert.match(page, /tabs=\{<TabBar ariaLabel="Computer sections" items=\{EXECUTOR_TABS\}/)
+  const panels = readFileSync(
+    fileURLToPath(new URL('../src/components/features/executors/ExecutorDetailPanels.tsx', import.meta.url)),
+    'utf8',
+  )
+  assert.doesNotMatch(panels, /<TabBar/)
 })
 
 test('an ordinary failure keeps the ordinary sentence and the Retry', async () => {

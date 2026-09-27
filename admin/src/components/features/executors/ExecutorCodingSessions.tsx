@@ -1,7 +1,6 @@
 import {
   EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME,
   type ExecutorCodingSessionRecord,
-  type ExecutorCodingSessionStatus,
   type ExecutorLocalMcpStatus,
 } from '@nessie/schemas'
 import { useState } from 'react'
@@ -9,7 +8,8 @@ import { Link } from 'react-router-dom'
 
 import { useCloseExecutorCodingSession, useExecutorCodingSessions } from '../../../facades/executors/coding-sessions'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
-import { Pill, type PillTone } from '../../primitives/Pill'
+import { sessionReasonWords, sessionStatusSentence } from '../../../lib/status-sentences'
+import { Pill } from '../../primitives/Pill'
 import { FormError } from '../../shared/FormActions'
 import { QueryState } from '../../shared/QueryState'
 import { EXECUTOR_CODING_AGENT_LABELS, executorObservedAge } from './executor-presentation'
@@ -29,16 +29,6 @@ import { EXECUTOR_CODING_AGENT_LABELS, executorObservedAge } from './executor-pr
  * heartbeat — so the row reads "Closing…" until a report no longer carries
  * the session. Nothing a session said or did is here; the report has none.
  */
-
-const STATUS: Record<ExecutorCodingSessionStatus, { label: string; tone: PillTone }> = {
-  unknown: { label: 'live state unknown', tone: 'muted' },
-  closed: { label: 'closed', tone: 'muted' },
-  failed: { label: 'failed', tone: 'danger' },
-  interrupted: { label: 'interrupted', tone: 'warning' },
-  starting: { label: 'starting', tone: 'muted' },
-  waiting_for_input: { label: 'waiting for input', tone: 'info' },
-  working: { label: 'working', tone: 'accent' },
-}
 
 /**
  * A ticket's own session runs under its trigger's standing access, as the
@@ -77,9 +67,11 @@ const SessionRow = ({ executorId, canClose, closing, onClose, pending, readAt, s
     <div className="grid min-w-0 flex-1 gap-0.5">
       <div className="flex flex-wrap items-center gap-2">
         <span className="min-w-0 break-words font-medium text-[color:var(--tx)]">{session.title}</span>
-        <Pill size="sm" tone={STATUS[session.status].tone} uppercase={false}>{STATUS[session.status].label}</Pill>
+        <Pill size="sm" tone={sessionStatusSentence(session.status).tone} uppercase={false}>
+          {sessionStatusSentence(session.status).label}
+        </Pill>
         {/* A categorical reason (`host_lost`, `agent_missing`), never free text. */}
-        {session.reason ? <span className="text-[color:var(--tx3)]">{session.reason.replaceAll('_', ' ')}</span> : null}
+        {session.reason ? <span className="text-[color:var(--tx3)]">{sessionReasonWords(session.reason)}</span> : null}
       </div>
       <p className="text-[color:var(--tx3)]">
         {EXECUTOR_CODING_AGENT_LABELS[session.agent]} in {session.root}
