@@ -33,7 +33,9 @@ export const openPage = async (browser, options, scenario) => {
   const page = await context.newPage()
   const errors = []
   page.on('pageerror', (error) => errors.push(String(error)))
-  await page.goto(`${ADMIN_URL}/e2e/agent-triggers/index.html?scenario=${scenario}`)
+  // A fresh dev server's first page transforms the whole fixture graph, every
+  // locale catalogue included: 37 s on an idle 96 GB machine, past the 30 s default.
+  await page.goto(`${ADMIN_URL}/e2e/agent-triggers/index.html?scenario=${scenario}`, { timeout: 120_000 })
   await page.locator('[data-ready="true"]').waitFor()
   return { context, errors, page }
 }
