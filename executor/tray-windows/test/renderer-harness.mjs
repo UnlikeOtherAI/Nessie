@@ -8,10 +8,12 @@ import { chromium } from 'playwright-core'
 const root = join(dirname(fileURLToPath(import.meta.url)), '../../..')
 const ui = join(root, 'packages/executor-console')
 const output = join(root, '.artifacts/executor-console')
+const files = ['index.html', 'style.css', 'native.js', 'autosave.js', 'main.js', 'pairing.js', 'permissions.js']
 await mkdir(output, { recursive: true })
 const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE
   ?? (process.platform === 'win32' ? 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe' : undefined)
 const browser = await chromium.launch({ executablePath, headless: true })
+const lastCall = (page, command) => page.evaluate((name) => window.calls.filter((call) => call.command === name).at(-1), command)
 try {
   for (const host of ['windows', 'macos']) {
     const context = await browser.newContext({ viewport: { width: 640, height: 680 } })
@@ -20,13 +22,23 @@ try {
       window.pairStatus = 'idle'
       window.paired = []
       window.policies = {}
+      window.folders = {}
       window.existingSessions = {}
       window.enabled = false
+      window.chosen = ['/Users/person/Notes']
       const invoke = async (command, args = {}) => {
         window.calls.push({ command, args })
         const id = args.executorId
         if (command === 'executor_view') return { kind: 'reachable', executors: window.paired }
-        if (command === 'executor_choose_folder') return '/Users/person/Work'
+        if (command === 'executor_set_running') {
+          for (const row of window.paired) row.daemonStatus = args.running ? 'running' : 'stopped'
+          return { kind: 'reachable', executors: window.paired }
+        }
+        if (command === 'executor_remove') {
+          window.paired = window.paired.filter((row) => row.executorId !== id)
+          return { signedOff: true }
+        }
+        if (command === 'executor_choose_folder') return window.chosen.shift() ?? null
         if (command === 'executor_pairing_start') window.pairStatus = 'waiting'
         if (command === 'executor_pairing_cancel') window.pairStatus = 'cancelled'
         if (command === 'executor_pairing_confirm') {
@@ -34,19 +46,23 @@ try {
           const executorId = `team-${window.paired.length}`
           window.paired.push({ executorId, daemonStatus: 'running' })
           window.policies[executorId] = { mode: 'all', allowlist: [], denylist: [] }
+          window.folders[executorId] = [{ name: 'nessie', path: '/Users/person/Nessie' }, { name: 'shared', path: '/Users/Shared' }]
         }
-        if (command.startsWith('executor_pairing_')) return {
-          status: id ? 'paired' : window.pairStatus, code: '01234567',
-          expiresAt: new Date(Date.now() + 590000).toISOString(), claimDigest: 'displayed-claim',
-          fingerprint: 'sha256:0123456789abcdef', machineName: 'My computer',
-          organizationName: 'UnlikeOtherAI', teamName: id === 'team-1' ? 'Research' : 'Platform',
-          apiBaseUrl: 'https://api.nessie.works',
+        if (command.startsWith('executor_pairing_')) {
+          const executorId = id ?? `team-${window.paired.length - 1}`
+          return {
+            status: id ? 'paired' : window.pairStatus, code: '01234567',
+            expiresAt: new Date(Date.now() + 590000).toISOString(), claimDigest: 'displayed-claim',
+            fingerprint: 'sha256:0123456789abcdef', machineName: 'My computer', executorId,
+            organizationName: 'UnlikeOtherAI', teamName: executorId === 'team-1' ? 'Research' : 'Platform',
+            apiBaseUrl: 'https://api.nessie.works',
+          }
         }
         if (command === 'executor_configure') {
-          window.policies[id] = args.configurationInput.commandPolicy ?? window.policies[id]
-          if (args.configurationInput.existingCodingSessionsEnabled !== undefined) {
-            window.existingSessions[id] = args.configurationInput.existingCodingSessionsEnabled
-          }
+          const input = args.configurationInput
+          window.policies[id] = input.commandPolicy ?? window.policies[id]
+          window.folders[id] = input.workspaceFolders
+          if (input.existingCodingSessionsEnabled !== undefined) window.existingSessions[id] = input.existingCodingSessionsEnabled
         }
         if (['executor_describe', 'executor_console_describe', 'executor_configure'].includes(command)) return {
           existingClaudeChannelConfiguration: { mcpServers: { nessie: {
@@ -55,7 +71,7 @@ try {
           existingCodingSessionsEnabled: window.existingSessions[id] !== false,
           executorId: id, apiBaseUrl: 'https://api.nessie.works', commandPolicy: window.policies[id],
           policy: { operations: ['file.read'], permittedPrograms: [], revision: 1 },
-          reach: { folders: [{ name: 'work', path: '/Users/person/Work' }] },
+          reach: { folders: window.folders[id] },
         }
         if (command === 'executor_autostart') return { enabled: window.enabled, note: 'Start at login' }
         if (command === 'executor_set_autostart') window.enabled = args.enabled
@@ -70,62 +86,89 @@ try {
     page.setDefaultTimeout(12000)
     await page.route('http://localhost:5875/**', async (route) => {
       const file = new URL(route.request().url()).pathname.slice(1) || 'index.html'
-      assert.ok(['index.html', 'style.css', 'native.js', 'main.js', 'pairing.js', 'permissions.js'].includes(file))
+      assert.ok(files.includes(file), file)
       await route.fulfill({ body: await readFile(join(ui, file)), contentType: file.endsWith('.js')
         ? 'text/javascript' : file.endsWith('.css') ? 'text/css' : 'text/html' })
     })
     await page.goto('http://localhost:5875/')
+    // The tab bar is one compact row.
+    assert.ok((await page.locator('nav').boundingBox()).height <= 32)
+
+    // Adding a team happens in a dialog, with no folder to choose.
     await page.getByRole('button', { name: 'Add team', exact: true }).click()
-    await page.getByRole('button', { name: 'Get pairing code' }).click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Get pairing code' }).click()
     await page.waitForFunction(() => document.getElementById('pairing-code').textContent === '01234567')
+    assert.deepEqual((await lastCall(page, 'executor_pairing_start')).args, { replace: false, apiBaseUrl: 'https://api.nessie.works' })
     assert.equal(await page.locator('#pairing-code').evaluate((node) => getComputedStyle(node).color), 'rgb(0, 0, 0)')
     await page.getByRole('button', { name: 'Copy pairing code' }).click()
-    assert.deepEqual(await page.evaluate(() => window.calls.find((call) => call.command === 'executor_copy_code').args), { code: '01234567' })
+    assert.deepEqual((await lastCall(page, 'executor_copy_code')).args, { code: '01234567' })
     await page.screenshot({ path: join(output, `${host}-code.png`), fullPage: true })
     await page.evaluate(() => { window.pairStatus = 'confirmation' })
     await page.getByRole('button', { name: 'Confirm and connect' }).click()
     await page.waitForSelector('.connection-row')
+    assert.equal(await page.locator('#pair-dialog').evaluate((dialog) => dialog.open), false)
+    await page.waitForFunction(() => window.calls.some((call) => call.command === 'executor_notify'))
+    assert.equal((await lastCall(page, 'executor_notify')).args.title, 'Team added')
     await page.getByRole('button', { name: 'Add team', exact: true }).click()
-    await page.getByRole('button', { name: 'Get pairing code' }).click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Get pairing code' }).click()
     await page.evaluate(() => { window.pairStatus = 'confirmation' })
     await page.getByRole('button', { name: 'Confirm and connect' }).click()
     await page.waitForFunction(() => document.querySelectorAll('.connection-row').length === 2)
+    assert.equal(await page.locator('#connection option').count(), 2)
+    assert.equal(await page.locator('#running').isChecked(), true)
     await page.screenshot({ path: join(output, `${host}-teams.png`), fullPage: true })
+
+    // Every setting saves itself; there is no Save button anywhere.
+    await page.locator('#connection').selectOption('team-0')
     await page.locator('[data-tab="commands"]').click()
+    assert.equal(await page.getByRole('button', { name: /save/i }).count(), 0)
     assert.equal(await page.locator('#existing-coding-sessions').isChecked(), true)
     await page.locator('#existing-coding-sessions').uncheck()
     await page.waitForFunction(() => window.existingSessions['team-0'] === false)
-    assert.equal(await page.locator('#existing-coding-sessions').isChecked(), false)
     await page.locator('#command-mode').selectOption('allowlist')
     await page.locator('#command-allowlist').fill('git *')
     await page.locator('#command-denylist').fill('git push *')
-    await page.getByRole('button', { name: 'Save command permissions' }).click()
-    await page.waitForFunction(() => window.policies['team-0'].mode === 'allowlist')
+    await page.waitForFunction(() => window.policies['team-0'].denylist[0] === 'git push *')
+    assert.deepEqual(await page.evaluate(() => window.policies['team-0']), { mode: 'allowlist', allowlist: ['git *'], denylist: ['git push *'] })
+    await page.waitForFunction(() => window.calls.at(-1)?.command === 'executor_notify')
+    assert.deepEqual((await lastCall(page, 'executor_notify')).args, { title: 'Settings saved', body: 'Commands for UnlikeOtherAI / Platform' })
     assert.deepEqual(await page.evaluate(() => window.policies['team-1']), { mode: 'all', allowlist: [], denylist: [] })
+    assert.equal(await page.locator('#terminal-form, #terminal-command').count(), 0)
+    assert.match(await page.locator('#tab-commands').textContent(), /interactive terminal on this computer/)
     await page.locator('#connection').selectOption('team-1')
     await page.waitForFunction(() => document.getElementById('command-mode').value === 'all')
     assert.equal(await page.locator('#existing-coding-sessions').isChecked(), true)
     await page.screenshot({ path: join(output, `${host}-commands.png`), fullPage: true })
-    await page.locator('#claude-channel-setup summary').click()
+    await page.getByRole('button', { name: 'Connect a Claude channel…' }).click()
     assert.match(await page.locator('#claude-channel-config').textContent(), /serve-existing-claude-channel/)
-    assert.match(await page.locator('#claude-channel-setup').textContent(), /dangerously-load-development-channels/)
+    assert.match(await page.locator('#claude-dialog').textContent(), /dangerously-load-development-channels/)
     await page.screenshot({ path: join(output, `${host}-claude-setup.png`), fullPage: true })
-    await page.locator('#claude-channel-setup summary').click()
-    await page.locator('#terminal-command').fill('node')
-    await page.locator('#terminal-arguments').fill('/installed/gemini.js\n--debug')
-    await page.getByRole('button', { name: 'Choose working folder…' }).click()
-    await page.getByRole('button', { name: 'Save interactive program' }).click()
-    const terminal = await page.evaluate(() => window.calls.filter((call) =>
-      call.command === 'executor_configure' && call.args.configurationInput.terminalProgram).at(-1))
-    assert.equal(terminal.args.executorId, 'team-1')
-    assert.deepEqual(terminal.args.configurationInput.terminalProgram.command, ['node', '/installed/gemini.js', '--debug'])
+    await page.locator('#claude-dialog').getByRole('button', { name: 'Close' }).click()
+
+    // New teams reach the home Nessie folder and the shared folder; adding one saves at once.
     await page.locator('[data-tab="folders"]').click()
-    assert.match(await page.locator('#reach-folders').textContent(), /Work/)
+    assert.match(await page.locator('#reach-folders').textContent(), /\/Users\/person\/Nessie.*\/Users\/Shared/)
+    await page.getByRole('button', { name: 'Add folder…' }).click()
+    await page.waitForFunction(() => window.folders['team-1'].some((folder) => folder.name === 'notes'))
     await page.screenshot({ path: join(output, `${host}-folders.png`), fullPage: true })
     await page.locator('[data-tab="settings"]').click()
     await page.locator('#autostart').check()
     await page.waitForFunction(() => window.enabled)
     await page.screenshot({ path: join(output, `${host}-settings.png`), fullPage: true })
+
+    // One switch turns every team off; removing a team signs it off.
+    await page.locator('#running-switch').click()
+    await page.waitForFunction(() => document.getElementById('running-label').textContent === 'Off')
+    assert.deepEqual((await lastCall(page, 'executor_set_running')).args, { running: false })
+    await page.locator('[data-tab="teams"]').click()
+    await page.locator('.connection-row').first().getByRole('button', { name: 'Remove' }).click()
+    assert.match(await page.locator('#remove-summary').textContent(), /UnlikeOtherAI \/ Platform/)
+    await page.screenshot({ path: join(output, `${host}-remove.png`), fullPage: true })
+    await page.getByRole('button', { name: 'Remove team' }).click()
+    await page.waitForFunction(() => document.querySelectorAll('.connection-row').length === 1)
+    assert.deepEqual((await lastCall(page, 'executor_remove')).args, { executorId: 'team-0' })
+    await page.waitForFunction(() => window.calls.at(-1)?.command === 'executor_notify')
+    assert.equal((await lastCall(page, 'executor_notify')).args.title, 'Team removed')
     assert.deepEqual(errors, [])
     await context.close()
   }

@@ -4,21 +4,26 @@ let connections = []
 let currentExecutorId = null
 let description = null
 let currentTab = 'teams'
-let busy = false
+let removing = null
 const connectionNames = new Map()
 const connectionLabel = (connection) => [connection?.organizationName, connection?.teamName].filter(Boolean).join(' / ')
-const reportError = (error) => { byId('error').textContent = String(error); byId('error').hidden = false }
-
-const act = async (action) => {
-  if (busy) return
-  busy = true
+const teamLabel = (executorId) => connectionLabel(connectionNames.get(executorId)) || `Team ${executorId.slice(0, 8)}`
+const STATUS = {
+  running: 'Running', starting: 'Starting…', stopping: 'Stopping…', stopped: 'Stopped',
+  'running elsewhere': 'Running in another app',
+}
+const isRunning = (connection) => ['running', 'starting'].includes(connection.daemonStatus)
+const reportError = (error) => { byId('error').textContent = String(error?.message ?? error); byId('error').hidden = false }
+// Actions report their own failure and never lock the page while they run.
+const attempt = (action) => {
   byId('error').hidden = true
+  return Promise.resolve().then(action).catch(reportError)
+}
+
+/** A system notification; with notifications turned off, the footer says it instead. */
+const notify = async (title, body) => {
   byId('saved').textContent = ''
-  document.body.inert = true
-  try { return await action() } catch (error) { reportError(error) } finally {
-    busy = false
-    document.body.inert = false
-  }
+  try { await invoke('executor_notify', { title, body }) } catch { byId('saved').textContent = `${title}: ${body}` }
 }
 
 const showTab = async (tab) => {
@@ -28,113 +33,146 @@ const showTab = async (tab) => {
     else button.removeAttribute('aria-current')
     byId(`tab-${button.dataset.tab}`).hidden = button.dataset.tab !== tab
   }
-  const needsConnection = ['folders', 'commands'].includes(tab)
-  byId('connection-picker').hidden = !needsConnection
-  if (needsConnection) {
-    if (!currentExecutorId) { reportError('Pair a team first to configure its permissions.'); return }
-    await loadDescription()
-  }
+  if (!['folders', 'commands'].includes(tab)) return
+  if (!currentExecutorId) { reportError('Add a team first, then choose its folders and commands.'); return }
+  if (description?.executorId !== currentExecutorId) await loadDescription()
+}
+
+const loadDescription = async () => {
+  const id = currentExecutorId
+  const next = await invoke('executor_describe', { executorId: id })
+  if (id !== currentExecutorId) return
+  description = next
+  renderPermissions(next, { fields: true })
+}
+
+const selectTeam = async (executorId) => {
+  if (executorId === currentExecutorId) return
+  // Pending edits belong to the team whose fields are still on screen.
+  await autosave.flush()
+  currentExecutorId = executorId
+  description = null
+  byId('connection').value = executorId ?? ''
+  if (executorId && ['folders', 'commands'].includes(currentTab)) await loadDescription()
 }
 
 const renderConnections = () => {
   const list = byId('executors-list')
-  list.replaceChildren()
   const select = byId('connection')
+  list.replaceChildren()
   select.replaceChildren()
+  select.hidden = !connections.length
+  byId('no-teams').hidden = connections.length > 0
   if (!connections.length) {
     const empty = document.createElement('p')
-    empty.textContent = 'No teams paired yet. Add a team to get your pairing code.'
+    empty.textContent = 'No teams paired yet. Add a team to get a pairing code.'
     list.append(empty)
   }
   for (const connection of connections) {
     const identity = connectionNames.get(connection.executorId)
-    const label = connectionLabel(identity) || `Connection ${connection.executorId.slice(0, 8)}`
     const option = document.createElement('option')
     option.value = connection.executorId
-    option.textContent = `${label} · ${identity?.apiBaseUrl ?? connection.executorId.slice(0, 8)}`
+    option.textContent = teamLabel(connection.executorId)
     select.append(option)
     const row = document.createElement('div')
     row.className = 'connection-row'
     const name = document.createElement('div')
     name.className = 'connection-name'
-    name.textContent = label
+    name.textContent = teamLabel(connection.executorId)
     const details = document.createElement('small')
-    details.textContent = `${connection.daemonStatus} · ${identity?.apiBaseUrl ?? 'Checking team…'}`
+    const server = identity?.apiBaseUrl ? new URL(identity.apiBaseUrl).host : 'Checking team…'
+    details.textContent = `${STATUS[connection.daemonStatus] ?? connection.daemonStatus} · ${server}`
     name.append(details)
-    const running = ['running', 'starting'].includes(connection.daemonStatus)
-    const toggle = document.createElement('button')
-    toggle.textContent = running ? 'Stop' : 'Start'
-    toggle.onclick = () => act(async () => {
-      await invoke(running ? 'executor_stop' : 'executor_start', { executorId: connection.executorId })
-      await refresh()
-    })
-    const settings = document.createElement('button')
-    settings.textContent = 'Permissions'
-    settings.onclick = () => act(async () => { currentExecutorId = connection.executorId; await showTab('folders') })
-    row.append(name, toggle, settings)
+    if (connection.detail) {
+      const reason = document.createElement('small')
+      reason.className = 'connection-detail'
+      reason.textContent = connection.detail
+      name.append(reason)
+    }
+    const remove = document.createElement('button')
+    remove.textContent = 'Remove'
+    remove.onclick = () => openRemove(connection.executorId)
+    row.append(name, remove)
     list.append(row)
   }
   if (!connections.some((connection) => connection.executorId === currentExecutorId)) {
     currentExecutorId = connections[0]?.executorId ?? null
     description = null
+    if (currentExecutorId && ['folders', 'commands'].includes(currentTab)) attempt(loadDescription)
   }
   select.value = currentExecutorId ?? ''
+  const on = connections.some(isRunning)
+  byId('running').checked = on
+  byId('running').disabled = !connections.length || byId('running').dataset.pending === 'true'
+  byId('running-label').textContent = on ? 'On' : 'Off'
+}
+
+const applyView = (view) => {
+  if (view.kind !== 'reachable') throw new Error(view.reason)
+  connections = view.executors
+  renderConnections()
 }
 
 const refresh = async () => {
   const view = await invoke('executor_view')
   if (view.kind !== 'reachable') throw new Error(view.reason)
-  connections = view.executors
-  byId('headline').textContent = connections.length
-    ? `${connections.filter((item) => item.daemonStatus === 'running').length} of ${connections.length} team connections running`
-    : 'Ready to pair this computer'
-  for (const connection of connections) {
-    if (!connectionNames.has(connection.executorId)) {
-      try { connectionNames.set(connection.executorId, await invoke('executor_pairing_status', { executorId: connection.executorId })) }
-      catch { /* Preserve the local connection row when its server is offline. */ }
-    }
+  for (const connection of view.executors) {
+    if (connectionNames.has(connection.executorId)) continue
+    try {
+      connectionNames.set(connection.executorId, await invoke('executor_pairing_status', { executorId: connection.executorId }))
+    } catch { /* Offline servers keep the local row; the next refresh asks again. */ }
   }
-  renderConnections()
+  applyView(view)
 }
 
-const loadDescription = async () => {
-  description = null
-  const id = currentExecutorId
-  const next = await invoke('executor_describe', { executorId: id })
-  if (id !== currentExecutorId) return
-  description = next
-  renderPermissions(next)
+const openRemove = (executorId) => {
+  removing = executorId
+  byId('remove-summary').textContent = `Remove ${teamLabel(executorId)} from this computer? `
+    + 'Nessie will show this computer as disconnected for that team.'
+  byId('remove-dialog').showModal()
 }
 
-const saveConfiguration = async (changes) => {
-  if (!description || description.executorId !== currentExecutorId) throw new Error('Select a paired team first.')
-  description = await invoke('executor_configure', {
-    executorId: currentExecutorId,
-    configurationInput: { operationKeys: description.policy.operations, workspaceFolders: description.reach.folders, ...changes },
-  })
-  renderPermissions(description)
-  byId('saved').textContent = 'Saved on this computer.'
-}
+byId('remove-confirm').onclick = () => attempt(async () => {
+  const executorId = removing
+  const label = teamLabel(executorId)
+  byId('remove-confirm').disabled = true
+  try {
+    await autosave.flush()
+    const result = await invoke('executor_remove', { executorId })
+    byId('remove-dialog').close()
+    connectionNames.delete(executorId)
+    await refresh()
+    if (result?.signedOff) await notify('Team removed', `${label}: Nessie now shows this computer as disconnected.`)
+    else reportError(`${label} was removed from this computer, but Nessie could not be told. `
+      + 'It will show this computer as offline until someone removes it there.')
+  } finally { byId('remove-confirm').disabled = false }
+})
 
-for (const button of document.querySelectorAll('[data-tab]')) button.onclick = () => act(() => showTab(button.dataset.tab))
-byId('connection').onchange = () => act(async () => { currentExecutorId = byId('connection').value; await loadDescription() })
-byId('hide').onclick = () => invoke('executor_hide_status').catch(reportError)
-byId('open-nessie').onclick = () => invoke('executor_open_nessie', {
+byId('running').onchange = () => attempt(async () => {
+  const toggle = byId('running')
+  toggle.dataset.pending = 'true'
+  toggle.disabled = true
+  try { applyView(await invoke('executor_set_running', { running: toggle.checked })) } finally {
+    delete toggle.dataset.pending
+    await refresh()
+  }
+})
+for (const button of document.querySelectorAll('.dialog-close')) button.onclick = () => button.closest('dialog').close()
+for (const button of document.querySelectorAll('[data-tab]')) button.onclick = () => attempt(() => showTab(button.dataset.tab))
+byId('connection').onchange = () => attempt(() => selectTeam(byId('connection').value))
+byId('hide').onclick = () => attempt(async () => { await autosave.flush(); await invoke('executor_hide_status') })
+byId('open-nessie').onclick = () => attempt(() => invoke('executor_open_nessie', {
   apiBaseUrl: connectionNames.get(currentExecutorId)?.apiBaseUrl ?? 'nessie',
-}).catch(reportError)
-const navigate = async (action) => {
-  while (busy) await new Promise((finish) => setTimeout(finish, 50))
-  await act(action)
-}
+}))
 for (const [event, tab] of [['teams', 'teams'], ['settings', 'settings'], ['reach', 'folders'], ['tools', 'commands']]) {
-  listen(`tray://section/${event}`, () => navigate(() => showTab(tab)))
+  listen(`tray://section/${event}`, () => attempt(() => showTab(tab)))
 }
-listen('tray://pair', () => navigate(openPairForm))
+listen('tray://pair', () => attempt(openPairDialog))
 window.addEventListener('DOMContentLoaded', () => {
-  act(async () => {
+  attempt(async () => {
     for (const load of [refresh, restorePairing, loadAutostart]) {
       try { await load() } catch (error) { reportError(error) }
     }
   })
-  setInterval(() => { if (!busy) refresh().catch(reportError) }, 5000)
+  setInterval(() => { refresh().catch(reportError) }, 5000)
 })

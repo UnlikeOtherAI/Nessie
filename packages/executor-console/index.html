@@ -7,78 +7,91 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header><div><h1>Nessie Executor</h1><p id="headline" role="status">Checking connections…</p></div><button id="hide" aria-label="Close window">Close</button></header>
+  <header>
+    <div class="title-row">
+      <h1>Nessie Executor</h1>
+      <label class="switch" id="running-switch" title="Turn every team connection on this computer on or off">
+        <span id="running-label">Off</span>
+        <input type="checkbox" id="running" role="switch" aria-label="Team connections on this computer">
+        <span class="track" aria-hidden="true"></span>
+      </label>
+      <button id="hide" aria-label="Close window">Close</button>
+    </div>
+    <div class="team-row">
+      <label for="connection">Team</label>
+      <select id="connection"></select>
+      <span id="no-teams" class="hint" hidden>No teams yet</span>
+    </div>
+  </header>
   <nav aria-label="Executor settings">
-    <button data-tab="teams" aria-current="page">Paired teams</button>
+    <button data-tab="teams" aria-current="page">Teams</button>
     <button data-tab="folders">Folders</button>
     <button data-tab="commands">Commands</button>
     <button data-tab="settings">Settings</button>
   </nav>
   <p id="error" role="alert" hidden></p>
   <main>
-    <div id="connection-picker" hidden><label for="connection">Settings for team</label><select id="connection"></select><p class="hint">These permissions are stored on this computer. Only someone using this computer can change them.</p></div>
     <section id="tab-teams">
       <div class="section-heading"><h2>Paired teams</h2><button id="pair" class="primary">Add team</button></div>
       <div id="executors-list"></div>
-      <form id="pair-form" hidden>
-        <h2>Connect a team</h2><p>Your existing team connections stay online.</p>
-        <label for="pairing-server">Nessie API address</label><input id="pairing-server" type="url" value="https://api.nessie.works" required>
-        <div class="row"><button type="button" id="choose-workspace">Choose folder…</button><span id="chosen-workspace" class="path">No folder chosen</span></div>
-        <p class="hint">Choose a folder to make available to this team. Add or remove folders after pairing.</p>
-        <div class="actions"><button type="submit" class="primary">Get pairing code</button><button type="button" id="pair-cancel">Cancel</button></div>
-      </form>
-      <section id="pairing-progress" hidden aria-live="polite">
-        <h2 id="pairing-title">Pair this computer</h2><p id="pairing-instruction"></p>
-        <div id="code-row"><output id="pairing-code" aria-label="Pairing code"></output><button id="copy-code" aria-label="Copy pairing code" title="Copy pairing code">Copy</button></div>
-        <p id="pairing-time" class="hint"></p><p id="pairing-destination"></p><p id="pairing-fingerprint" class="hint path"></p>
-        <div class="actions"><button id="pairing-confirm" class="primary" hidden>Confirm and connect</button><button id="pairing-stop">Cancel pairing</button></div>
-      </section>
+      <p class="hint">Who can use this computer is managed in Nessie. Folders and commands are set here, separately for each team.</p>
     </section>
     <section id="tab-folders" hidden>
       <div class="section-heading"><h2>Allowed folders</h2><button id="add-folder">Add folder…</button></div>
-      <p>Files outside these folders are unavailable to the executor’s file tools. File edits are prepared as drafts.</p>
+      <p class="hint">The executor’s file tools can only reach these folders. File edits arrive as drafts for you to apply.</p>
       <div id="reach-folders"></div>
-      <p class="hint">Interactive programs have their own working folders, configured under Commands.</p>
     </section>
     <section id="tab-commands" hidden>
-      <h2>Command permissions</h2>
-      <section aria-label="Existing coding sessions">
-        <label><input id="existing-coding-sessions" type="checkbox" checked> Existing coding sessions</label>
-        <p class="hint">Let Nessie find and interact with your existing Codex and Claude sessions through experimental native interfaces. Turning this off keeps those sessions running.</p>
-        <details id="claude-channel-setup">
-          <summary>Connect a Claude channel</summary>
-          <p class="hint">Claude needs this channel when the conversation starts. Save the configuration below as <code>nessie-channel.json</code>, then run:</p>
-          <pre style="white-space:pre-wrap;overflow-wrap:anywhere">claude --mcp-config nessie-channel.json --dangerously-load-development-channels server:nessie</pre>
-          <pre id="claude-channel-config" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>
-          <p class="hint">Claude controls its channel opt-in and permission prompts. Conversations started without the channel remain available for inspection.</p>
-        </details>
-      </section>
-      <form id="command-form">
-        <label for="command-mode">Commands this team may run</label><select id="command-mode"><option value="all">Allow all commands</option><option value="allowlist">Only allowlisted commands</option></select>
-        <label for="command-allowlist">Allowlist</label><textarea id="command-allowlist" placeholder="git *&#10;pnpm run *" rows="3"></textarea>
-        <label for="command-denylist">Denylist — always blocked</label><textarea id="command-denylist" placeholder="git push *" rows="3"></textarea>
-        <p class="hint">One program and optional arguments per line. A trailing * allows further arguments. Denials take priority. These rules apply to executor commands; installed interactive programs run with your OS account’s access.</p>
-        <button class="primary" type="submit">Save command permissions</button>
-      </form>
+      <label class="toggle"><input id="existing-coding-sessions" type="checkbox" checked> Existing coding sessions</label>
+      <p class="hint">Let Nessie find and talk to Codex and Claude sessions already running on this computer. Turning this off leaves them running.
+        <button type="button" id="open-claude-channel" class="link">Connect a Claude channel…</button></p>
+      <hr>
+      <h2>Commands</h2>
+      <label for="command-mode">This team may run</label>
+      <select id="command-mode"><option value="all">All commands</option><option value="allowlist">Only allowlisted commands</option></select>
+      <label for="command-allowlist">Allowlist</label><textarea id="command-allowlist" placeholder="git *&#10;pnpm run *" rows="3"></textarea>
+      <label for="command-denylist">Denylist — always blocked</label><textarea id="command-denylist" placeholder="git push *" rows="3"></textarea>
+      <p class="hint">One program and optional arguments per line. A trailing * allows further arguments. Denials take priority.</p>
       <p id="command-availability" class="hint"></p>
-      <hr><h2>Interactive programs</h2>
-      <p>Run Codex, Gemini, Claude, or another terminal program installed and signed in on this computer.</p>
-      <p id="terminal-current" class="hint"></p>
-      <form id="terminal-form">
-        <label for="terminal-command">Program</label><input id="terminal-command" placeholder="claude, codex, gemini, or the executable’s full path" required>
-        <label for="terminal-arguments">Arguments (optional, one per line)</label><textarea id="terminal-arguments" rows="2"></textarea>
-        <div class="row"><button id="choose-terminal-folder" type="button">Choose working folder…</button><span id="terminal-folder" class="path">No folder chosen</span></div>
-        <p class="hint">Choose a separate folder from the draft folders above. Interactive programs can edit this folder directly. macOS and Linux require tmux on PATH.</p>
-        <button class="primary" type="submit">Save interactive program</button>
-      </form>
+      <p class="hint">These rules also decide which programs this team’s agents may start in an interactive terminal on this computer — a shell, Claude, Codex, Gemini or any other installed program. A terminal program runs with your OS account’s access, and the rules do not limit what it runs from there. macOS and Linux need tmux on PATH.</p>
     </section>
     <section id="tab-settings" hidden>
-      <h2>Start at login</h2><label class="toggle"><input type="checkbox" id="autostart"> Open Nessie Executor when I log in</label>
+      <label class="toggle"><input type="checkbox" id="autostart"> Open Nessie Executor when I log in</label>
       <p id="autostart-note" class="hint"></p>
-      <hr><h2>Team access</h2><p>Choose who can use this executor in Nessie. Folder and command permissions are controlled here on this computer, separately for each team.</p>
     </section>
   </main>
   <footer><button id="open-nessie">Open Nessie</button><span id="saved" role="status"></span></footer>
-  <script src="native.js"></script><script src="main.js"></script><script src="pairing.js"></script><script src="permissions.js"></script>
+
+  <dialog id="pair-dialog" aria-labelledby="pairing-title">
+    <h2 id="pairing-title">Add a team</h2>
+    <form id="pair-form" method="dialog">
+      <label for="pairing-server">Nessie address</label><input id="pairing-server" type="url" value="https://api.nessie.works" required>
+      <p class="hint">This team gets a Nessie folder in your home folder and this computer’s shared folder. You can change folders after pairing.</p>
+      <div class="actions"><button type="submit" class="primary">Get pairing code</button><button type="button" class="dialog-close">Cancel</button></div>
+    </form>
+    <section id="pairing-progress" hidden aria-live="polite">
+      <p id="pairing-instruction"></p>
+      <div id="code-row"><output id="pairing-code" aria-label="Pairing code"></output><button id="copy-code" aria-label="Copy pairing code" title="Copy pairing code">Copy</button></div>
+      <p id="pairing-time" class="hint"></p><p id="pairing-destination"></p><p id="pairing-fingerprint" class="hint path"></p>
+      <div class="actions"><button id="pairing-confirm" class="primary" hidden>Confirm and connect</button><button id="pairing-stop">Cancel pairing</button></div>
+    </section>
+  </dialog>
+
+  <dialog id="remove-dialog" aria-labelledby="remove-title">
+    <h2 id="remove-title">Remove team</h2>
+    <p id="remove-summary"></p>
+    <p class="hint">Its folder and command settings on this computer are deleted, with any file drafts not yet applied. Your own files stay where they are.</p>
+    <div class="actions"><button id="remove-confirm" class="danger">Remove team</button><button type="button" class="dialog-close">Cancel</button></div>
+  </dialog>
+
+  <dialog id="claude-dialog" aria-labelledby="claude-title">
+    <h2 id="claude-title">Connect a Claude channel</h2>
+    <p class="hint">Claude needs this channel when the conversation starts. Save the configuration below as <code>nessie-channel.json</code>, then run:</p>
+    <pre class="code">claude --mcp-config nessie-channel.json --dangerously-load-development-channels server:nessie</pre>
+    <pre id="claude-channel-config" class="code"></pre>
+    <p class="hint">Claude controls its channel opt-in and permission prompts. Conversations started without the channel stay available to inspect.</p>
+    <div class="actions"><button type="button" class="dialog-close">Close</button></div>
+  </dialog>
+  <script src="native.js"></script><script src="autosave.js"></script><script src="main.js"></script><script src="pairing.js"></script><script src="permissions.js"></script>
 </body>
 </html>
