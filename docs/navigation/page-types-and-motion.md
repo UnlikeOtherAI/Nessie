@@ -107,11 +107,13 @@ shrinks.
 | a team (`TeamPage`) | `tab` | `general` · `overrides` |
 | People, AI models, Company connections, Keys (`useAdminScope`) | `scope` | `organisation` · `team:<id>` as each page's API gates allow the viewer, the rest listed disabled with the reason; People offers every team to the organisation's administrators and the teams they are in to anybody else (`GET /api/people?team=` reads any of them, not only the working team), and a change clears its roster's `tab` and page; AI models' change clears its catalogue page |
 | Keys and Saved keys (`SecretsPanel`) | `status` | `active` · `revoked` |
-| Connected accounts (`ConnectionsPage`) | `tab` | `mail` · `chat` · `tickets` · `browsers` · `ai`; an OAuth return selects its provider's tab once its notice has been consumed |
+| Connected accounts (`ConnectionsPage`) | `tab` | `mail` · `chat` · `tickets` · `browsers` · `ai` · `apps`; an OAuth return selects its provider's tab once its notice has been consumed |
 | an agent (`AgentDetailTabs`) | `agentTab` | `edit` · `to-dos` · `activity` · `sub-agents` · `tools` · `messages` · `documents` · `email` |
 | the apps catalogue (`AppsPage`) | `filter` | `all` · `installed` (default: this device's last view) |
 | the agents list (`AgentsList`) | `scope` | `personal` · `team` · `global` (default: the session ledger) |
 | the tool registry (`ToolsPage`) | `source` | `all` · `builtin` · `custom` · `mcp-remote` · `interactive-session` |
+| Usage and limits (`LocalUsageSection`) | `by`, `period` | `team` · `agent` · `person`; `week` · `month` · `year` (default: `team`, `month`) |
+| Advanced › Telemetry (`TelemetrySections`) | `by`, `connectorBy` | `model` · `provider` · `channel` · `run`; `type` · `agent` · `channel` · `connector` · `operation` |
 | the trigger list (`useTriggersPageState`) | `status` | `all` · `active` · `paused` · `error` |
 | full-page search (`SearchPage`) | `mode` | `text` · `semantic` (default: this device's last mode) |
 | a knowledge space (`KnowledgeWorkspace`) | `view` | `full` · `column` · `tree` (default: the `knowledgeViewMode` cookie) |

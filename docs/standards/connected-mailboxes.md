@@ -48,13 +48,23 @@ Plan and as-built deltas:
   the agent's own hosted mailbox and takes no handle at all. An agent holding
   two of them must never have an ambiguous send path, which is why they are
   three families rather than one with a mode.
-- **One panel, two homes** (`components/features/mailbox-connections/`): personal
-  mailboxes on `/settings/accounts`, shared ones on `/admin/connections` at
-  their team's scope (`?scope=team:<id>`, which lists that team's mailboxes and
-  shares a new one with it), scope as a parameter — the `CloudBrowserPanel`
-  shape. A mail surface's "Open mailbox settings" finds a shared mailbox's team
-  when it is pressed and opens that scope. Both carry per-agent
-  access rows: a connection no agent may use does nothing. Connecting resolves
+- **One list, one page, two homes.** A mailbox is a row of the one accounts
+  list (`GET /api/accounts`, [accounts](accounts.md)): personal ones on
+  `/settings/accounts` (Mail and calendar), shared ones on `/admin/connections`
+  at their team's scope (`?scope=team:<id>`, which lists that team's accounts
+  and shares a new mailbox with it). A row opens the one account page —
+  `/settings/accounts/mailbox:<id>` or `/admin/connections/mailbox:<id>` —
+  with its own controls (`MailboxAccountControls`: Open mail, Test,
+  Disconnect), Agents with access, Check access and Used in. A mail surface's
+  "Open mailbox settings" finds a shared mailbox's team when it is pressed and
+  opens that scope. Agents with access is `AllowAgents`: the per-agent access
+  row, written through the one grant route (`PUT
+  /api/accounts/mailbox:<id>/agents/:agentId`, which calls
+  `setMailboxAgentAccess` under `loadManageableMailboxConnection`, exactly as
+  the mailbox route does), with the agent's own mailbox tools shown beside
+  each row as they stand and never written by it — the two decisions stay
+  two. A connection no agent may use does nothing, and the page says so
+  after connecting. Connecting resolves
   and proves both legs before it stores, and only a provider rejection
   (`auth`-kind) flips a connection to `needs_reauthorization`. The personal
   doorway, Connect email on Connected accounts' Mail and calendar tab, is

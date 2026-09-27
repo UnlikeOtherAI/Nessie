@@ -1,8 +1,6 @@
 import { useState } from 'react'
-import { useTranslation } from 'react-i18next'
-import i18n from '../../../i18n/i18n'
+import { FormError } from '../../../components/shared/FormActions'
 import { Row, RowList } from '../../../components/shared/RowList'
-import { sectionTitleClass } from '../settings-presentation'
 import {
   useGrantSendAuthorization,
   useRevokeSendGrant,
@@ -24,26 +22,18 @@ import { SendBoundaryEditor } from './SendBoundaryEditor'
  * action; this screen is where they edit it after seeing how it went.
  */
 
-const formatExpiry = (
-  expiresAt: string | null,
-  t: (key: string, options?: Record<string, unknown>) => string,
-): string =>
+const formatExpiry = (expiresAt: string | null): string =>
   expiresAt === null
-    ? t('send.untilRevoke')
-    : t('send.until', {
-      date: new Date(expiresAt).toLocaleString(i18n.resolvedLanguage ?? i18n.language),
-    })
+    ? 'Until you revoke it'
+    : `Until ${new Date(expiresAt).toLocaleString()}`
 
 /** The running shape of a judged grant: what it did, not how confident it was. */
-const decisionShape = (
-  grant: SendGrant,
-  t: (key: string, options?: Record<string, unknown>) => string,
-): string | null => {
+const decisionShape = (grant: SendGrant): string | null => {
   if (grant.mode !== 'judged') return null
   if (grant.decidedCount === 0 && grant.askedCount === 0) {
-    return t('send.nothingYet')
+    return 'Nothing yet'
   }
-  return t('send.decidedAndAsked', { sent: grant.decidedCount, asked: grant.askedCount })
+  return `${grant.decidedCount} sent · ${grant.askedCount} asked you`
 }
 
 const GrantRow = ({
@@ -55,10 +45,10 @@ const GrantRow = ({
   onRevoke: () => void
   revoking: boolean
 }) => {
-  const { t } = useTranslation('settingsConnections')
   const update = useGrantSendAuthorization()
   const [editing, setEditing] = useState(false)
   const [boundary, setBoundary] = useState(grant.boundary ?? '')
+  const [error, setError] = useState<string | null>(null)
 
   const save = () => {
     update.mutate(
@@ -69,7 +59,10 @@ const GrantRow = ({
         mode: 'judged',
         boundary,
       },
-      { onSuccess: () => setEditing(false) },
+      {
+        onError: (cause) => setError(cause instanceof Error ? cause.message : 'That did not save. Try again.'),
+        onSuccess: () => setEditing(false),
+      },
     )
   }
 
@@ -92,17 +85,17 @@ const GrantRow = ({
           onClick={onRevoke}
           type="button"
         >
-          {t('send.revoke')}
+          Revoke
         </button>
       }
     >
       <p className="mt-1 text-[11px] text-[color:var(--tx3)]">
         {grant.mode === 'judged'
-          ? t('send.decidesWithin')
-          : t('send.sendsWhenAsked')}
+          ? 'Decides within your note, and asks when unsure'
+          : 'Sends whenever you ask'}
         {' · '}
-        {formatExpiry(grant.expiresAt, t)}
-        {decisionShape(grant, t) ? ` · ${decisionShape(grant, t)}` : ''}
+        {formatExpiry(grant.expiresAt)}
+        {decisionShape(grant) ? ` · ${decisionShape(grant)}` : ''}
       </p>
       {grant.mode === 'judged' && !editing ? (
         <p className="mt-1 text-[11px] leading-4 text-[color:var(--tx2)]">
@@ -112,7 +105,7 @@ const GrantRow = ({
             onClick={() => setEditing(true)}
             type="button"
           >
-            {t('send.edit')}
+            Edit
           </button>
         </p>
       ) : null}
@@ -130,7 +123,7 @@ const GrantRow = ({
               onClick={save}
               type="button"
             >
-              {t('send.save')}
+              Save
             </button>
             <button
               className="admin-button admin-button-secondary"
@@ -138,42 +131,54 @@ const GrantRow = ({
               onClick={() => setEditing(false)}
               type="button"
             >
-              {t('send.cancel')}
+              Cancel
             </button>
           </div>
         </>
       ) : null}
+      <FormError>{error}</FormError>
     </Row>
   )
 }
 
-export const SendAuthorizationSection = () => {
-  const { t } = useTranslation('settingsConnections')
+/**
+ * One Google account's standing permissions, on that account's page under
+ * "Acting on your behalf". Empty is said, not hidden: a person checking what
+ * they agreed to learns just as much from "Nothing yet".
+ */
+export const SendAuthorizationSection = ({ connectionId }: { connectionId: string }) => {
   const grants = useSendGrants()
   const revoke = useRevokeSendGrant()
-  const rows = grants.data?.grants ?? []
-
-  // Nothing granted is the normal state; an empty section would be noise.
-  if (rows.length === 0) return null
+  const [error, setError] = useState<string | null>(null)
+  const rows = (grants.data?.grants ?? []).filter((grant) => grant.connectionId === connectionId)
 
   return (
-    <section className="admin-card p-4" data-testid="send-authorizations">
-      <h2 className={sectionTitleClass}>{t('send.acting')}</h2>
-      <p className="mt-1 text-xs leading-5 text-[color:var(--tx3)]">
-        {t('send.description')}
+    <div className="grid gap-2" data-testid="send-authorizations">
+      <p className="text-sm text-[color:var(--tx2)]">
+        These agents can act as you when you ask them to, without approving each
+        one. They can never act from an automation or a schedule, and never on
+        something other than what you saw.
       </p>
-      <div className="mt-2">
-        <RowList label={t('send.rowLabel')}>
+      {rows.length === 0 ? (
+        <p className="text-sm text-[color:var(--tx3)]">Nothing yet.</p>
+      ) : (
+        <RowList label="Standing send permissions">
           {rows.map((grant) => (
             <GrantRow
               grant={grant}
               key={grant.id}
-              onRevoke={() => revoke.mutate(grant.id)}
+              onRevoke={() => {
+                setError(null)
+                revoke.mutate(grant.id, {
+                  onError: (cause) => setError(cause instanceof Error ? cause.message : 'Could not revoke it.'),
+                })
+              }}
               revoking={revoke.isPending}
             />
           ))}
         </RowList>
-      </div>
-    </section>
+      )}
+      <FormError>{error}</FormError>
+    </div>
   )
 }

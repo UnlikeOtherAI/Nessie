@@ -14,7 +14,8 @@ file is the rule**.
   in runs the installing user requested — there any agent they talk to (their
   PA or a shared agent) may use them without a per-agent grant, unless a tool is
   explicitly denied; nobody else's run reaches them
-  (`worker/src/run/mcp-tool-access.ts`). OAuth is dynamic by default (RFC 9728/8414
+  (`isMcpRegistryRowExposed` in `@nessie/mcp-manage`, which the worker and
+  Check access both call). OAuth is dynamic by default (RFC 9728/8414
   discovery, RFC 7591 client registration, PKCE, pg-backed state, auto-refresh);
   static client configs remain supported. Owners/admins can lock catalog
   entries against member self-service (install-time gate, endpoint-match
@@ -123,8 +124,9 @@ Customer tariffs, statements, credits, top-ups, subscriptions, adjustments,
 and Stripe lifecycle stay in UOA; Nessie renders UOA-authored display models
 only and stores no commercial state. `/admin/billing` is the customer Credits
 and billing surface; Nessie's owner-only local token/pricing/estimate/projection/
-connector/file/budget telemetry is isolated at `/admin/usage`, and the two never
-render together. The full contract — `UOA_BILLING_APP_KEY_NESSIE` + the
+connector/file/budget telemetry is isolated on Usage and limits (`/admin/usage`)
+and, under Advanced, Telemetry and Model pricing, and the two never render
+together. The full contract — `UOA_BILLING_APP_KEY_NESSIE` + the
 45-second actor assertion, the vendored
 `@unlikeotherai/billing-statement-protocol` package with its SHA-256 lint
 gate, frozen-action relaying, Statement V2, the billing-manager vs member

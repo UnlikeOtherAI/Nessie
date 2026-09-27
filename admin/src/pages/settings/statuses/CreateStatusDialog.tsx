@@ -1,5 +1,4 @@
 import { useState, type FormEvent } from 'react'
-import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { useCreateStatus } from '../../../facades/statuses/hooks'
 import { toFormErrors } from '../../../facades/forms/form-errors'
@@ -17,11 +16,10 @@ type CreateStatusDialogProps = {
 /**
  * Adding a status. It was an inline form pinned above the list, which put a
  * form somebody uses once above the list they came to read; a new status opens
- * its own screen anyway, where the schedules and contact rules that make it
- * worth having actually live.
+ * its own screen anyway, where the schedules that make it worth having
+ * actually live.
  */
 export const CreateStatusDialog = ({ onClose, open }: CreateStatusDialogProps) => {
-  const { t } = useTranslation('settings')
   const navigate = useNavigate()
   const createStatus = useCreateStatus()
   const [label, setLabel] = useState('')
@@ -48,27 +46,27 @@ export const CreateStatusDialog = ({ onClose, open }: CreateStatusDialogProps) =
       void navigate(`/settings/status/${created.id}`)
     } catch (cause) {
       const { fieldErrors, formError } = toFormErrors(cause)
-      setError(fieldErrors.label ?? formError ?? t('statuses.createFailed'))
+      setError(fieldErrors.label ?? formError ?? 'Failed to create status.')
     }
   }
 
   return (
     <Dialog
-      description={t('statuses.createDescription')}
+      description="A status says what you are doing. Its schedules are set on its own screen."
       dismissDisabled={createStatus.isPending}
       onClose={close}
       open={open}
-      title={t('statuses.newStatus')}
+      title="New status"
     >
       <form className="grid gap-4" onSubmit={submit}>
         <div className="grid grid-cols-[90px_minmax(0,1fr)] gap-2">
-          <FormField label={t('statuses.icon')}>
-            <StatusEmojiPicker label={t('statuses.newStatusIcon')} onChange={setEmoji} value={emoji} />
+          <FormField label="Icon">
+            <StatusEmojiPicker label="New status icon" onChange={setEmoji} value={emoji} />
           </FormField>
-          <FormField label={t('statuses.label')}>
+          <FormField label="Label">
             <Input
               onChange={(event) => setLabel(event.target.value)}
-              placeholder={t('statuses.labelPlaceholder')}
+              placeholder="e.g. Heads down"
               value={label}
             />
           </FormField>
@@ -76,14 +74,14 @@ export const CreateStatusDialog = ({ onClose, open }: CreateStatusDialogProps) =
         <FormError>{error}</FormError>
         <FormActions>
           <button className="admin-button admin-button-secondary" onClick={close} type="button">
-            {t('common.cancel')}
+            Cancel
           </button>
           <button
             className="admin-button admin-button-primary"
             disabled={!label.trim() || createStatus.isPending}
             type="submit"
           >
-            {createStatus.isPending ? t('statuses.adding') : t('statuses.addStatus')}
+            {createStatus.isPending ? 'Adding…' : 'Add status'}
           </button>
         </FormActions>
       </form>

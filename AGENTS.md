@@ -468,6 +468,13 @@ when one changes, the same turn updates it, not this section.
   viewer-scoped Mail surface authorizes their live read or edit.
   Read [`docs/standards/connected-mailboxes.md`](docs/standards/connected-mailboxes.md)
   before writing code here.
+- **Accounts are one list, one grant and one explanation.** `GET /api/accounts`
+  projects the stores that hold logins into one row with one status mapper;
+  the one grant write fans out to the table that already decides, through its
+  own writer and guard, and never writes a mailbox's second decision; Check
+  access composes the runtime's own evaluators and never restates them.
+  Read [`docs/standards/accounts.md`](docs/standards/accounts.md)
+  before writing code here.
 - User-authored MCP connectors may use HTTP/SSE remote endpoints only. Cloud-side stdio process execution is disabled at catalog, instance, dispatch, and worker boundaries; HTTP/SSE/OAuth URLs must pass the SSRF guard. Use remote MCP runners for private networks or local machines.
 - **Model availability — the owner decides, and the decision is real.** The
   Models page lists Ledger's live catalogue left-joined to the organisation's

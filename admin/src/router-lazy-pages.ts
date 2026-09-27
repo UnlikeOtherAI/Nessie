@@ -66,9 +66,6 @@ export const AppDetailPage = lazy(() =>
   import('./pages/AppDetailPage').then((m) => ({ default: m.AppDetailPage })),
 )
 export const AppsPage = lazy(() => import('./pages/AppsPage').then((m) => ({ default: m.AppsPage })))
-export const OperationalTelemetryPage = lazy(() =>
-  import('./pages/OperationalTelemetryPage').then((m) => ({ default: m.OperationalTelemetryPage })),
-)
 export const OpsHealthPage = lazy(() =>
   import('./pages/OpsHealthPage').then((m) => ({ default: m.OpsHealthPage })),
 )
@@ -124,6 +121,9 @@ export const OrganizationPage = lazy(() =>
 export const ModelsPage = lazy(() =>
   import('./pages/admin/ModelsPage').then((m) => ({ default: m.ModelsPage })),
 )
+export const IntegrationPage = lazy(() =>
+  import('./pages/admin/integrations/IntegrationPage').then((m) => ({ default: m.IntegrationPage })),
+)
 export const CompanyConnectionsPage = lazy(() =>
   import('./pages/admin/CompanyConnectionsPage').then((m) => ({ default: m.CompanyConnectionsPage })),
 )
@@ -152,6 +152,15 @@ export const PushCredentialsPage = lazy(() =>
 export const SessionDebugPage = lazy(() =>
   import('./pages/admin/SessionDebugPage').then((m) => ({ default: m.SessionDebugPage })),
 )
+export const UsagePage = lazy(() =>
+  import('./pages/admin/UsagePage').then((m) => ({ default: m.UsagePage })),
+)
+export const TelemetryPage = lazy(() =>
+  import('./pages/admin/TelemetryPage').then((m) => ({ default: m.TelemetryPage })),
+)
+export const ModelPricingPage = lazy(() =>
+  import('./pages/admin/ModelPricingPage').then((m) => ({ default: m.ModelPricingPage })),
+)
 
 // ── Your settings ───────────────────────────────────────────────────────────
 export const SettingsProfilePage = lazy(() =>
@@ -172,8 +181,11 @@ export const StatusDetailPage = lazy(() =>
 export const ConnectionsPage = lazy(() =>
   import('./pages/settings/ConnectionsPage').then((m) => ({ default: m.ConnectionsPage })),
 )
-export const ConnectionDetailPage = lazy(() =>
-  import('./pages/settings/ConnectionDetailPage').then((m) => ({ default: m.ConnectionDetailPage })),
+export const PersonalAccountPage = lazy(() =>
+  import('./pages/settings/AccountPage').then((m) => ({ default: m.PersonalAccountPage })),
+)
+export const CompanyAccountPage = lazy(() =>
+  import('./pages/settings/AccountPage').then((m) => ({ default: m.CompanyAccountPage })),
 )
 export const SecretsPage = lazy(() =>
   import('./pages/settings/SecretsPage').then((m) => ({ default: m.SecretsPage })),

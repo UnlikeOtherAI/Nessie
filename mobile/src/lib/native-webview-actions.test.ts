@@ -24,3 +24,15 @@ test('native focus control delegates to the hosted focus-mode action', () => {
     'window.__nessieToggleFocusMode && window.__nessieToggleFocusMode();',
   ])
 })
+
+
+test('a native bell opens the hosted alerts through the toolbar action', () => {
+  const scripts: string[] = []
+  const actions = createNativeWebviewActions((script) => scripts.push(script))
+
+  actions.runToolbarAction('alerts')
+
+  assert.deepEqual(scripts, [
+    'window.__nessieToolbarAction && window.__nessieToolbarAction("alerts");',
+  ])
+})

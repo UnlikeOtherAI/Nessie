@@ -64,6 +64,8 @@ export type NativeShellMessage = {
   title?: string
   onAccent?: string
   type?: string
+  /** `nessie:toolbar-state`: the reader's unread alerts. */
+  unreadAlerts?: number
   url?: string
   userAvatarUrl?: string
   userFocusMode?: boolean

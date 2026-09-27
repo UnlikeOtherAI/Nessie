@@ -1,7 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type {
   UserStatusRecord,
-  UserStatusRuleScope,
   UserStatusScheduleKind,
 } from '../../lib/api-client'
 import { presenceKeys } from '../presence/keys'
@@ -125,41 +124,6 @@ export const useDeleteStatusSchedule = () => {
     mutationFn: (input: { scheduleId: string; statusId: string }) =>
       apiClient.delete<UserStatusRecord>(
         `/api/statuses/${input.statusId}/schedules/${input.scheduleId}`,
-      ),
-    onSuccess: invalidate,
-  })
-}
-
-export const useCreateStatusRule = () => {
-  const apiClient = useApiClient()
-  const invalidate = useStatusInvalidation()
-
-  return useMutation({
-    mutationFn: (input: {
-      agentEnabled?: boolean
-      agentId?: string | null
-      channelId?: string | null
-      instructions: string
-      priority?: number
-      projectId?: string | null
-      scope: UserStatusRuleScope
-      statusId: string
-    }) => {
-      const { statusId, ...body } = input
-      return apiClient.post<UserStatusRecord>(`/api/statuses/${statusId}/rules`, body)
-    },
-    onSuccess: invalidate,
-  })
-}
-
-export const useDeleteStatusRule = () => {
-  const apiClient = useApiClient()
-  const invalidate = useStatusInvalidation()
-
-  return useMutation({
-    mutationFn: (input: { ruleId: string; statusId: string }) =>
-      apiClient.delete<UserStatusRecord>(
-        `/api/statuses/${input.statusId}/rules/${input.ruleId}`,
       ),
     onSuccess: invalidate,
   })

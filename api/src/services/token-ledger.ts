@@ -108,6 +108,15 @@ export const getTokenUsageSummary = async (
       }[filters.groupBy] ?? '"provider"'
     : null
 
+  // Tokens the model service bills that no price covers. The estimate leaves
+  // them out, so a total of $0 is "no price", not "free" — the same count
+  // Usage and limits shows (`local-usage.ts`). Personal-plan and own-computer
+  // usage has no estimate by design and is not counted.
+  const unpricedTokensSql = `COALESCE(SUM(CASE
+         WHEN estimated_cost_amount IS NULL AND billing_source = 'ledger' THEN total_tokens
+         ELSE 0
+       END), 0)`
+
   // Totals
   const totals = await prisma.$queryRawUnsafe<
     Array<{
@@ -116,6 +125,7 @@ export const getTokenUsageSummary = async (
       total_tokens: bigint
       total_estimated: number
       total_provider: number
+      total_unpriced: bigint
     }>
   >(
     `SELECT
@@ -123,7 +133,8 @@ export const getTokenUsageSummary = async (
        COALESCE(SUM(output_tokens), 0) as total_output,
        COALESCE(SUM(total_tokens), 0) as total_tokens,
        COALESCE(SUM(estimated_cost_amount), 0) as total_estimated,
-       COALESCE(SUM(provider_cost_amount), 0) as total_provider
+       COALESCE(SUM(provider_cost_amount), 0) as total_provider,
+       ${unpricedTokensSql} as total_unpriced
      FROM token_ledger_events
      WHERE ${whereClause}`,
     ...params,
@@ -139,6 +150,7 @@ export const getTokenUsageSummary = async (
     totalTokens: number
     estimatedCost: number
     providerReportedCost: number
+    unpricedTokens: number
   }> = []
 
   if (groupByColumn) {
@@ -150,6 +162,7 @@ export const getTokenUsageSummary = async (
         total_tokens: bigint
         estimated_cost: number
         provider_cost: number
+        unpriced_tokens: bigint
       }>
     >(
       `SELECT
@@ -158,7 +171,8 @@ export const getTokenUsageSummary = async (
          COALESCE(SUM(output_tokens), 0) as output_tokens,
          COALESCE(SUM(total_tokens), 0) as total_tokens,
          COALESCE(SUM(estimated_cost_amount), 0) as estimated_cost,
-         COALESCE(SUM(provider_cost_amount), 0) as provider_cost
+         COALESCE(SUM(provider_cost_amount), 0) as provider_cost,
+         ${unpricedTokensSql} as unpriced_tokens
        FROM token_ledger_events
        WHERE ${whereClause}
        GROUP BY ${groupByColumn}
@@ -174,6 +188,7 @@ export const getTokenUsageSummary = async (
         totalTokens: Number(g.total_tokens),
         estimatedCost: Number(g.estimated_cost),
         providerReportedCost: Number(g.provider_cost),
+        unpricedTokens: Number(g.unpriced_tokens),
       })
     }
   }
@@ -183,6 +198,7 @@ export const getTokenUsageSummary = async (
     totalOutputTokens: Number(row?.total_output ?? 0),
     totalTokens: Number(row?.total_tokens ?? 0),
     totalEstimatedCost: Number(row?.total_estimated ?? 0),
+    totalUnpricedTokens: Number(row?.total_unpriced ?? 0),
     totalProviderReportedCost: Number(row?.total_provider ?? 0),
     currency: 'USD',
     breakdowns,

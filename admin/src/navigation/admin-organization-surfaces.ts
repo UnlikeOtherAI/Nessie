@@ -1,6 +1,7 @@
 import type { Surface } from './page-types'
 import {
   toAdmin,
+  toCompanyConnections,
   toOrganizationSecurity,
   toTeams,
   toToolRegistry,
@@ -8,10 +9,11 @@ import {
 
 // The Admin section's second and third sidebar groups: the organisation's
 // administration (Overview, People, Teams, Organisation, AI models, Company
-// connections, Keys, Usage and limits, Credits and billing, Security) and the collapsed
-// Advanced group (Tool registry, Access rules, System health, Mobile push
-// setup, Session debug). Every page is one step in from Admin; the three that
-// open a record push one step further.
+// connections, Keys, Usage and limits, Credits and billing, Security) and the
+// collapsed Advanced group (Tool registry, Access rules, Announcements, Model
+// pricing, Telemetry, System health, Mobile push setup, Session debug). Every
+// page is one step in from Admin; the ones that open a record push one step
+// further.
 export const createAdminOrganizationSurfaces = (adminRoot: string): Surface[] => [
   {
     // What needs a decision, each row a doorway into the page that acts on it.
@@ -72,10 +74,34 @@ export const createAdminOrganizationSurfaces = (adminRoot: string): Surface[] =>
     type: 'detail',
   },
   {
+    // One company or team account — a shared mailbox, a cloud browser
+    // account — pushed from Company connections: the same account page a
+    // person's own account has under Your settings.
+    depth: 2,
+    identityOf: (match) => `company-account:${match[1]}`,
+    keyScope: () => 'company-account',
+    parentOf: toCompanyConnections,
+    pattern: /^\/admin\/connections\/([^/]+)$/,
+    root: adminRoot,
+    section: 'admin',
+    type: 'detail',
+  },
+  {
     depth: 1,
     intent: { state: ['tab'] },
     parentOf: toAdmin,
-    pattern: /^\/admin\/(?:organisation|usage)$/,
+    pattern: /^\/admin\/organisation$/,
+    root: adminRoot,
+    section: 'admin',
+    type: 'detail',
+  },
+  {
+    // Usage and limits: its usage breaks down by team, agent or person for a
+    // week, month or year, and both choices are linkable.
+    depth: 1,
+    intent: { state: ['by', 'period'] },
+    parentOf: toAdmin,
+    pattern: /^\/admin\/usage$/,
     root: adminRoot,
     section: 'admin',
     type: 'detail',
@@ -149,7 +175,18 @@ export const createAdminOrganizationSurfaces = (adminRoot: string): Surface[] =>
   {
     depth: 1,
     parentOf: toAdmin,
-    pattern: /^\/admin\/advanced\/(?:access-rules|announcements|health|push|debug)$/,
+    pattern: /^\/admin\/advanced\/(?:access-rules|announcements|pricing|health|push|debug)$/,
+    root: adminRoot,
+    section: 'admin',
+    type: 'detail',
+  },
+  {
+    // Telemetry: the token breakdown and the connection calls each break down
+    // by a strip of their own.
+    depth: 1,
+    intent: { state: ['by', 'connectorBy'] },
+    parentOf: toAdmin,
+    pattern: /^\/admin\/advanced\/telemetry$/,
     root: adminRoot,
     section: 'admin',
     type: 'detail',

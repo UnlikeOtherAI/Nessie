@@ -5,6 +5,7 @@ import {
 } from '@tanstack/react-query'
 
 import { useApiClient } from '../../providers/ApiClientProvider'
+import { accountKeys } from '../accounts/keys'
 import { gmailKeys } from './keys'
 
 /**
@@ -141,6 +142,8 @@ export const useGrantSendAuthorization = () => {
       ),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: gmailKeys.sendGrants })
+      // An account page's Used in names the agents allowed to send without asking.
+      void queryClient.invalidateQueries({ queryKey: accountKeys.all })
     },
   })
 }
@@ -161,6 +164,8 @@ export const useRevokeSendGrant = () => {
       apiClient.delete<{ revoked: boolean }>(`/api/gmail/send-grants/${id}`),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: gmailKeys.sendGrants })
+      // An account page's Used in names the agents allowed to send without asking.
+      void queryClient.invalidateQueries({ queryKey: accountKeys.all })
     },
   })
 }
