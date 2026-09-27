@@ -12,7 +12,7 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.km.nessie",
       "appleTeamId": "59S95D279D",
-      "buildNumber": "17",
+      "buildNumber": "18",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "NSAppTransportSecurity": {
@@ -58,7 +58,8 @@
         "expo-build-properties",
         {
           "ios": {
-            "deploymentTarget": "16.0"
+            "deploymentTarget": "16.0",
+            "useFrameworks": "static"
           },
           "android": {
             "usesCleartextTraffic": true
@@ -66,6 +67,8 @@
         }
       ],
       "expo-notifications",
+      "@react-native-firebase/app",
+      "@react-native-firebase/crashlytics",
       "react-native-bottom-tabs",
       "expo-web-browser",
       "./plugins/with-android-release-signing",

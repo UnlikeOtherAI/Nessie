@@ -488,6 +488,31 @@ by organisation and user. Its Firebase Android app must use
 This uses Nessie's direct FCM sender, not the Expo Push Service. A new Android
 binary is required for existing installations to acquire Firebase registration.
 
+### Native crash reporting prerequisite
+
+The iOS and Android shells include React Native Firebase Crashlytics. Its native
+SDK records app crashes and unhandled React Native exceptions in release builds.
+The hosted admin page runs inside a WebView, so its JavaScript exceptions are
+outside this native reporter. The app does not attach Nessie user or organisation
+identifiers to crash reports.
+
+- Register the iOS app as `com.km.nessie` in the same Firebase project as the
+  Android app. Keep its `GoogleService-Info.plist` at
+  `mobile/GoogleService-Info.plist` for local builds; it is ignored by Git.
+- Create an EAS **file** environment variable named
+  `NESSIE_IOS_GOOGLE_SERVICES_PLIST` for the production iOS build environment,
+  containing that plist. `mobile/app.config.js` uses the EAS file path remotely
+  and the ignored local file otherwise. The Android build uses its existing
+  ignored `google-services.json` file.
+- Build a release, cause one test crash on a disposable installation, relaunch
+  it, and confirm that the matching app and version appear in Firebase
+  Crashlytics. A dev client may suppress native crash reporting. Confirm the
+  iOS dSYM and Android mapping files are uploaded so reports are readable.
+
+Google Analytics is optional for Crashlytics. If it is enabled for automatic
+breadcrumbs, set its reporting location to Czech Republic; that setting does
+not select a storage region for Firebase crash data.
+
 Build the standalone `device` profile for a physical phone or tablet:
 
 ```sh
