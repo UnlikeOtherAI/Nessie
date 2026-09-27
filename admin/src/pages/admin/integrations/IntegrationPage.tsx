@@ -6,6 +6,7 @@ import { Section } from '../../../components/shared/PageBody'
 import { SettingsPanel } from '../../../components/shared/SettingsPanel'
 import { useAccounts } from '../../../facades/accounts/hooks'
 import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
+import { useTranslation } from 'react-i18next'
 import { IntegrationConnect } from './IntegrationConnect'
 import { integrationFor, type Integration, type IntegrationWay } from './integrations'
 
@@ -18,29 +19,47 @@ import { integrationFor, type Integration, type IntegrationWay } from './integra
  * the first-party sign-in.
  */
 
-const WAY_LABEL = { company: 'For the company', project: 'For a project or channel', you: 'For you' } as const
+const WAY_LABEL = { company: 'company', project: 'project', you: 'you' } as const
 
-const WayRow = ({ label, way }: { label: string; way: IntegrationWay }) => (
+type Translate = (key: string, options?: Record<string, string>) => string
+
+const WayRow = ({ label, way, t }: { label: string; way: IntegrationWay; t: Translate }) => (
   <li className="grid gap-0.5 border-t border-[color:var(--sep)] py-2 first:border-t-0">
     <span className="text-sm font-medium text-[color:var(--tx)]">{label}</span>
     <span className="text-sm text-[color:var(--tx2)]">
-      {way.sentence}
+      {t(`integrations.${way.sentence}`, { service: label })}
       {way.href ? (
         <>
           {' '}
-          <Link className="text-[color:var(--lnk)] hover:underline" to={way.href}>{way.hrefLabel}</Link>
+          <Link className="text-[color:var(--lnk)] hover:underline" to={way.href}>{t(`integrations.${way.hrefLabel}`)}</Link>
         </>
       ) : null}
     </span>
   </li>
 )
 
-const Ways = ({ integration }: { integration: Integration }) => (
-  <Section title="Ways to connect">
+const Ways = ({ integration, integrationName, t }: {
+  integration: Integration
+  integrationName: string
+  t: Translate
+}) => (
+  <Section title={t('integrations.waysTitle')}>
     <ul className="grid" data-testid="integration-ways">
-      <WayRow label={WAY_LABEL.you} way={integration.ways.you} />
-      <WayRow label={WAY_LABEL.project} way={integration.ways.project} />
-      <WayRow label={WAY_LABEL.company} way={integration.ways.company} />
+      <WayRow
+        label={t(`integrations.for.${WAY_LABEL.you}`)}
+        way={integration.ways.you}
+        t={(key) => t(key, { service: integrationName })}
+      />
+      <WayRow
+        label={t(`integrations.for.${WAY_LABEL.project}`)}
+        way={integration.ways.project}
+        t={(key) => t(key, { service: integrationName })}
+      />
+      <WayRow
+        label={t(`integrations.for.${WAY_LABEL.company}`)}
+        way={integration.ways.company}
+        t={(key) => t(key, { service: integrationName })}
+      />
     </ul>
   </Section>
 )
@@ -51,6 +70,7 @@ const HAS_ACCOUNTS = (integration: Integration): boolean =>
 
 export const IntegrationPage = () => {
   const navigate = useNavigate()
+  const { t } = useTranslation('settingsConnections')
   const { slug } = useParams<{ slug?: string }>()
   const integration = integrationFor(slug)
   const isManager = useIsOrganizationAdmin()
@@ -61,9 +81,9 @@ export const IntegrationPage = () => {
 
   if (!integration) {
     return (
-      <SettingsPanel backLabel="Back to Apps" eyebrow="Apps" onBack={back} title="Integration">
-        <EmptyState title="No such integration">
-          It may have been renamed. <Link className="text-[color:var(--lnk)] hover:underline" to="/admin/apps">Browse apps</Link>
+      <SettingsPanel backLabel={t('integrations.back')} eyebrow={t('integrations.eyebrow')} onBack={back} title={t('integrations.integration')}>
+        <EmptyState title={t('integrations.notFound')}>
+          {t('integrations.renamed')} <Link className="text-[color:var(--lnk)] hover:underline" to="/admin/apps">{t('integrations.browseApps')}</Link>
         </EmptyState>
       </SettingsPanel>
     )
@@ -71,30 +91,35 @@ export const IntegrationPage = () => {
 
   const accounts = [...(mine.data?.accounts ?? []), ...(company.data?.accounts ?? [])]
     .filter((account) => account.integration === integration.slug)
+  const isTicketProvider = ['jira', 'linear', 'github', 'trello'].includes(integration.slug)
+  const integrationName = isTicketProvider ? integration.name : t(`integrations.services.${integration.slug}.name`)
+  const communityNote = integration.communityNote
+    ? t(`integrations.${integration.communityNote}`, { service: integrationName })
+    : null
 
   return (
     <SettingsPanel
-      backLabel="Back to Apps"
-      eyebrow={`Apps · ${integration.purpose}`}
+      backLabel={t('integrations.back')}
+      eyebrow={`${t('integrations.eyebrow')} · ${t(`integrations.purpose.${integration.purpose}`)}`}
       onBack={back}
-      subtitle={<p className="max-w-3xl text-sm text-[color:var(--tx3)]">{integration.about}</p>}
-      title={integration.name}
+      subtitle={<p className="max-w-3xl text-sm text-[color:var(--tx3)]">{t(`integrations.${integration.about}`, { service: integrationName })}</p>}
+      title={integrationName}
     >
       <div className="grid gap-8" data-testid={`integration-${integration.slug}`}>
-        <Ways integration={integration} />
+        <Ways integration={integration} integrationName={integrationName} t={t} />
         <IntegrationConnect accounts={accounts} slug={integration.slug} />
         {HAS_ACCOUNTS(integration) ? (
-          <Section title="Accounts">
+          <Section title={t('integrations.accounts')}>
             <AccountsList
               accounts={accounts}
-              empty={<EmptyState>No {integration.name} account is connected yet.</EmptyState>}
-              label={`${integration.name} accounts`}
+              empty={<EmptyState>{t('integrations.noAccounts', { service: integrationName })}</EmptyState>}
+              label={t('integrations.accountsLabel', { service: integrationName })}
               loading={mine.isLoading}
             />
           </Section>
         ) : null}
-        {integration.communityNote ? (
-          <p className="text-xs text-[color:var(--tx3)]">{integration.communityNote}</p>
+        {communityNote ? (
+          <p className="text-xs text-[color:var(--tx3)]">{communityNote}</p>
         ) : null}
       </div>
     </SettingsPanel>

@@ -1,5 +1,6 @@
 import type { AccountRecord, IntegrationSlug } from '@nessie/schemas'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { CloudBrowserPanel } from '../../../components/features/browser-cloud/CloudBrowserPanel'
 import { DeepWaterTeamControls } from '../../../components/features/deep-water/DeepWaterTeamControls'
@@ -19,16 +20,17 @@ import { GoogleWorkspaceIntegration } from './GoogleWorkspaceIntegration'
  */
 
 const CommsSignIn = ({ provider }: { provider: 'microsoft' | 'slack' }) => {
+  const { t } = useTranslation('settingsConnections')
   const providers = useCommsProviders()
   const start = useStartCommsConnection()
   const [error, setError] = useState<string | null>(null)
   const name = provider === 'slack' ? 'Slack' : 'Microsoft'
   const available = providers.data?.providers.some((entry) => entry.provider === provider && entry.available) ?? false
   return (
-    <Section title={provider === 'slack' ? 'Connect Slack' : 'Sign in with Microsoft'}>
+    <Section title={t(provider === 'slack' ? 'integrations.connectSlack' : 'integrations.signInMicrosoft')}>
       {providers.isSuccess && !available ? (
         <p className="text-sm text-[color:var(--tx2)]">
-          {name} is not set up on this deployment. Ask an administrator.
+          {t('integrations.notConfigured', { service: name })}
         </p>
       ) : (
         <div>
@@ -38,13 +40,13 @@ const CommsSignIn = ({ provider }: { provider: 'microsoft' | 'slack' }) => {
             onClick={() => {
               setError(null)
               start.mutate(provider, {
-                onError: () => setError(`${name} could not start the connection. Try again.`),
+                onError: () => setError(t('integrations.connectFailed', { service: name })),
                 onSuccess: (result) => window.location.assign(result.authorizeUrl),
               })
             }}
             type="button"
           >
-            {provider === 'slack' ? 'Connect Slack' : 'Sign in with Microsoft'}
+            {t(provider === 'slack' ? 'integrations.connectSlack' : 'integrations.signInMicrosoft')}
           </button>
         </div>
       )}
@@ -54,19 +56,19 @@ const CommsSignIn = ({ provider }: { provider: 'microsoft' | 'slack' }) => {
 }
 
 const TicketsSignIn = ({ provider }: { provider: 'jira' | 'linear' | 'github' | 'trello' }) => {
+  const { t } = useTranslation('settingsConnections')
   const providers = useBoardSourceProviders()
   const start = useStartConnection()
   const [error, setError] = useState<string | null>(null)
   const entry = (providers.data ?? []).find((candidate) => candidate.provider === provider)
   const name = PROVIDER_LABEL[provider]
   return (
-    <Section title={`Connect ${name}`}>
+    <Section title={t('integrations.connectService', { service: name })}>
       {providers.isSuccess && !entry ? (
-        <p className="text-sm text-[color:var(--tx2)]">{name} is not set up on this deployment. Ask an administrator.</p>
+        <p className="text-sm text-[color:var(--tx2)]">{t('integrations.notConfigured', { service: name })}</p>
       ) : entry && !entry.methods.includes('oauth') ? (
         <p className="text-sm text-[color:var(--tx2)]">
-          {name} connects with a key, pasted in a project’s settings where its boards are brought in. The account
-          then appears here and on Connected accounts.
+          {t('integrations.keyConnection', { service: name })}
         </p>
       ) : (
         <div>
@@ -76,7 +78,7 @@ const TicketsSignIn = ({ provider }: { provider: 'jira' | 'linear' | 'github' | 
             onClick={() => {
               setError(null)
               start.mutate({ provider }, {
-                onError: (cause) => setError(cause instanceof Error ? cause.message : 'Could not start the sign-in.'),
+                onError: () => setError(t('integrations.connectFailed', { service: name })),
                 onSuccess: ({ authorizeUrl }) => {
                   window.open(authorizeUrl, 'nessie-board-source', 'width=620,height=760')
                 },
@@ -84,7 +86,7 @@ const TicketsSignIn = ({ provider }: { provider: 'jira' | 'linear' | 'github' | 
             }}
             type="button"
           >
-            Connect {name}
+            {t('integrations.connectService', { service: name })}
           </button>
         </div>
       )}
@@ -100,6 +102,7 @@ export const IntegrationConnect = ({
   accounts: AccountRecord[]
   slug: IntegrationSlug
 }) => {
+  const { t } = useTranslation('settingsConnections')
   const { me } = useAuthSession()
   switch (slug) {
     case 'google-workspace':
@@ -115,7 +118,7 @@ export const IntegrationConnect = ({
       return <TicketsSignIn provider={slug} />
     case 'deep-water':
       return (
-        <Section title="Turn it on for your team">
+        <Section title={t('integrations.enableForTeam')}>
           <DeepWaterTeamControls />
         </Section>
       )
