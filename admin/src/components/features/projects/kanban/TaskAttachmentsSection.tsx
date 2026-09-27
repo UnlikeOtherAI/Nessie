@@ -9,6 +9,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { ApiClientError } from '@nessie/client-core'
+import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import { COMMENT_REMOVAL_REASON, type TaskAttachmentRecord } from '@nessie/schemas'
 import { Notice } from '../../../primitives/Notice'
 import { Pill } from '../../../primitives/Pill'
@@ -116,7 +117,7 @@ export const TaskAttachmentsSection = ({ canEdit, taskId }: { canEdit: boolean; 
         .then(() => patch(key, null))
         .catch((cause: unknown) => {
           if (isUploadAborted(cause)) patch(key, null)
-          else patch(key, { error: cause instanceof Error ? cause.message : t('attachments.uploadFailed') })
+          else patch(key, { error: formErrorMessage(cause, t('attachments.uploadFailed')) })
         })
     }
   }, [startUpload, t, taskId])
@@ -139,7 +140,7 @@ export const TaskAttachmentsSection = ({ canEdit, taskId }: { canEdit: boolean; 
         // Somebody else got there first: the refetch the mutation settles
         // with shows who, so there is nothing left to ask.
         if (cause instanceof ApiClientError && cause.status === 409) setConfirming(null)
-        else setRemoveError(cause.message || t('attachments.removeError', { name: attachment.filename }))
+        else setRemoveError(formErrorMessage(cause, t('attachments.removeError', { name: attachment.filename })))
       },
       onSuccess: () => setConfirming(null),
     })

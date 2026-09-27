@@ -11,6 +11,7 @@ import { QueryState } from '../../../components/shared/QueryState'
 import { RecipientBar } from '../../../components/shared/RecipientBar'
 import { Section } from '../../../components/shared/PageBody'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 
 type BoardWatchersEditorProps = {
   projectId: string
@@ -68,7 +69,7 @@ export const BoardWatchersEditor = ({
       recipients.map((recipient) => ({ kind: recipient.kind, id: recipient.id })),
       {
         onError: (cause) =>
-          setError(cause instanceof Error ? cause.message : t('boardSettings.watchersSaveError')),
+          setError(formErrorMessage(cause, t('boardSettings.watchersSaveError'))),
       },
     )
   }

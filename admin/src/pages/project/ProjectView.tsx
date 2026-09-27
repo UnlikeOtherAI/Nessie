@@ -10,6 +10,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { ApiClientError } from '@nessie/client-core'
+import { formErrorMessage } from '../../facades/forms/form-errors'
 import { ProjectDashboard } from '../../components/features/projects/ProjectDashboard'
 import { ProjectPageHeader } from '../../components/features/projects/ProjectPageHeader'
 import { TaskDialog } from '../../components/features/projects/kanban/TaskDialog'
@@ -225,10 +226,7 @@ export const ProjectView = () => {
             // from a sync that has not started.
             onError: (cause) =>
               pushToast({
-                body:
-                  cause instanceof Error
-                    ? cause.message
-                    : t('boardView.syncStartFailed'),
+                body: formErrorMessage(cause, t('boardView.syncStartFailed')),
                 title: t('boardView.syncFailedNamed', { name: source.name }),
               }),
           },
