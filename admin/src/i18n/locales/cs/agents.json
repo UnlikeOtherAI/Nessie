@@ -728,10 +728,6 @@
         "label": "Aplikace a konektory",
         "description": "Instalace a autorizace aplikací a konektorů třetích stran."
       },
-      "machines": {
-        "label": "Párování a zařízení",
-        "description": "Párování a ovládání zařízení pro místní spouštění práce."
-      },
       "connectors": {
         "label": "Konektory (MCP)",
         "description": "Nástroje poskytované nainstalovanými aplikacemi organizace."
@@ -739,6 +735,22 @@
       "other": {
         "label": "Ostatní",
         "description": "Zaregistrováno pro organizaci bez určené kategorie."
+      },
+      "executors": {
+        "label": "Počítače",
+        "description": "Párování a ovládání počítačů, na kterých se spouští místní práce."
+      },
+      "dashboards": {
+        "label": "Nástěnky",
+        "description": "Vytváření a prohlížení nástěnek a jejich widgetů."
+      },
+      "workflows": {
+        "label": "Workflow",
+        "description": "Zaznamenávání, náhled a přenos stavu ve workflow."
+      },
+      "team": {
+        "label": "Lidé a tým",
+        "description": "Vyhledávání v adresáři týmu a změna předvoleb."
       }
     }
   }

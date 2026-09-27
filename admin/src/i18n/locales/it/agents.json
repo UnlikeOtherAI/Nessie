@@ -728,10 +728,6 @@
         "label": "App e connettori",
         "description": "Installare e autorizzare app e connettori di terze parti."
       },
-      "machines": {
-        "label": "Abbinamento e macchine",
-        "description": "Abbinare e controllare le macchine che eseguono il lavoro in locale."
-      },
       "connectors": {
         "label": "Connettori (MCP)",
         "description": "Strumenti forniti dalle app installate per questa organizzazione."
@@ -739,6 +735,22 @@
       "other": {
         "label": "Altro",
         "description": "Registrato per questa organizzazione senza una categoria dichiarata."
+      },
+      "executors": {
+        "label": "Dispositivi",
+        "description": "Abbinare e controllare le macchine che eseguono il lavoro in locale."
+      },
+      "dashboards": {
+        "label": "Dashboard",
+        "description": "Creare e consultare dashboard e relativi widget."
+      },
+      "workflows": {
+        "label": "Workflow",
+        "description": "Registrare, visualizzare e trasferire lo stato nei workflow."
+      },
+      "team": {
+        "label": "Persone e team",
+        "description": "Cercare nell’elenco del team e modificare le preferenze."
       }
     }
   }

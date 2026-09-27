@@ -728,10 +728,6 @@
         "label": "Apps und Verbindungen",
         "description": "Apps und Verbindungen von Drittanbietern installieren und autorisieren."
       },
-      "machines": {
-        "label": "Kopplung und Geräte",
-        "description": "Geräte für lokale Ausführungen koppeln und steuern."
-      },
       "connectors": {
         "label": "Verbindungen (MCP)",
         "description": "Von installierten Apps dieser Organisation bereitgestellte Tools."
@@ -739,6 +735,22 @@
       "other": {
         "label": "Sonstiges",
         "description": "Für diese Organisation ohne festgelegte Kategorie registriert."
+      },
+      "executors": {
+        "label": "Ausführungsgeräte",
+        "description": "Geräte koppeln und steuern, auf denen Arbeit lokal ausgeführt wird."
+      },
+      "dashboards": {
+        "label": "Dashboards",
+        "description": "Dashboards und ihre Widgets erstellen und ansehen."
+      },
+      "workflows": {
+        "label": "Workflows",
+        "description": "Zustände in Workflows erfassen, anzeigen und weitergeben."
+      },
+      "team": {
+        "label": "Personen und Team",
+        "description": "Im Teamverzeichnis suchen und Einstellungen ändern."
       }
     }
   }

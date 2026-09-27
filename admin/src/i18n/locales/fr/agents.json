@@ -728,10 +728,6 @@
         "label": "Applications et connecteurs",
         "description": "Installer et autoriser des applications et connecteurs tiers."
       },
-      "machines": {
-        "label": "Appairage et machines",
-        "description": "Appairer et contrôler les machines qui exécutent le travail localement."
-      },
       "connectors": {
         "label": "Connecteurs (MCP)",
         "description": "Outils fournis par les applications installées pour cette organisation."
@@ -739,6 +735,22 @@
       "other": {
         "label": "Autres",
         "description": "Enregistré pour cette organisation sans catégorie déclarée."
+      },
+      "executors": {
+        "label": "Machines d’exécution",
+        "description": "Appairer et contrôler les machines qui exécutent le travail localement."
+      },
+      "dashboards": {
+        "label": "Tableaux de bord",
+        "description": "Créer et consulter des tableaux de bord et leurs widgets."
+      },
+      "workflows": {
+        "label": "Workflows",
+        "description": "Enregistrer, prévisualiser et transmettre l’état des workflows."
+      },
+      "team": {
+        "label": "Personnes et équipe",
+        "description": "Rechercher dans l’annuaire de l’équipe et modifier les préférences."
       }
     }
   }
