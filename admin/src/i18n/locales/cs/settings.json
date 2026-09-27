@@ -389,7 +389,9 @@
     "unavailable": "Organizace není dostupná",
     "accessLoadFailed": "Přístup k organizaci se nepodařilo načíst. Zkuste to za chvíli znovu.",
     "accessCheckFailed": "Nepodařilo se ověřit, zda jste správcem organizace. Zkuste to za chvíli znovu.",
-    "adminOnlyPage": "Tuto stránku mohou zobrazit pouze správci organizace."
+    "adminOnlyPage": "Tuto stránku mohou zobrazit pouze správci organizace.",
+    "removeLogo": "Odebrat",
+    "logoPermission": "Logo mohou změnit pouze vlastníci a správci organizace."
   },
   "security": {
     "title": "Zabezpečení",
@@ -767,7 +769,8 @@
       "password": "Heslo",
       "memberAdded": "Člen přidán.",
       "adding": "Přidávání…",
-      "addFailed": "Člena se nepodařilo přidat. Zkuste to znovu."
+      "addFailed": "Člena se nepodařilo přidat. Zkuste to znovu.",
+      "deactivated": "Neaktivní"
     },
     "teamSection": {
       "invitedBy": "pozval {{name}}",

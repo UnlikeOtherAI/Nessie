@@ -191,9 +191,7 @@ export const ModelSubscriptionSection = () => {
           {t('subscription.title')}
         </h2>
         <p className="text-sm text-[color:var(--tx2)]">
-          Link a plan you already pay for, and the agents you own can run on it
-          instead of your organisation’s credits. Your key is stored securely so
-          your agents can keep working while you are away.
+          {t('subscription.description')}
         </p>
       </div>
 

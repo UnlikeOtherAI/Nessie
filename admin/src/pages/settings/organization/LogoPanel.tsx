@@ -111,7 +111,7 @@ export const LogoPanel = () => {
                   onClick={handleRemove}
                   type="button"
                 >
-                  Remove
+                  {t('organization.removeLogo')}
                 </button>
               )}
             </div>
@@ -126,7 +126,7 @@ export const LogoPanel = () => {
           </div>
         ) : (
           <div className="text-sm text-[color:var(--tx3)]">
-            Only organisation owners and admins can change the logo.
+            {t('organization.logoPermission')}
           </div>
         )}
       </div>

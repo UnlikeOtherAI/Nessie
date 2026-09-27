@@ -389,7 +389,9 @@
     "unavailable": "Organisation nicht verfügbar",
     "accessLoadFailed": "Ihr Organisationszugriff konnte nicht geladen werden. Versuchen Sie es gleich erneut.",
     "accessCheckFailed": "Es konnte nicht überprüft werden, ob Sie Organisationsadministrator sind. Versuchen Sie es gleich erneut.",
-    "adminOnlyPage": "Nur Organisationsadministratoren können diese Seite sehen."
+    "adminOnlyPage": "Nur Organisationsadministratoren können diese Seite sehen.",
+    "removeLogo": "Entfernen",
+    "logoPermission": "Nur Inhaber und Administratoren der Organisation können das Logo ändern."
   },
   "security": {
     "title": "Sicherheit",
@@ -767,7 +769,8 @@
       "password": "Passwort",
       "memberAdded": "Mitglied hinzugefügt.",
       "adding": "Wird hinzugefügt…",
-      "addFailed": "Das Mitglied konnte nicht hinzugefügt werden. Versuchen Sie es erneut."
+      "addFailed": "Das Mitglied konnte nicht hinzugefügt werden. Versuchen Sie es erneut.",
+      "deactivated": "Deaktiviert"
     },
     "teamSection": {
       "invitedBy": "eingeladen von {{name}}",

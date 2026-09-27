@@ -389,7 +389,9 @@
     "unavailable": "Organisation indisponible",
     "accessLoadFailed": "Impossible de charger votre accès à l’organisation. Réessayez dans un instant.",
     "accessCheckFailed": "Impossible de vérifier si vous êtes administrateur de l’organisation. Réessayez dans un instant.",
-    "adminOnlyPage": "Cette page est réservée aux administrateurs de l’organisation."
+    "adminOnlyPage": "Cette page est réservée aux administrateurs de l’organisation.",
+    "removeLogo": "Supprimer",
+    "logoPermission": "Seuls les propriétaires et administrateurs de l’organisation peuvent modifier le logo."
   },
   "security": {
     "title": "Sécurité",
@@ -767,7 +769,8 @@
       "password": "Mot de passe",
       "memberAdded": "Membre ajouté.",
       "adding": "Ajout…",
-      "addFailed": "Impossible d’ajouter ce membre. Réessayez."
+      "addFailed": "Impossible d’ajouter ce membre. Réessayez.",
+      "deactivated": "Compte désactivé"
     },
     "teamSection": {
       "invitedBy": "invité par {{name}}",

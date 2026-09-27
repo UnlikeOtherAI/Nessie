@@ -76,7 +76,7 @@ export const AddSendAuthorization = ({
           onClick={() => setOpen(true)}
           type="button"
         >
-          Let an agent act without asking…
+          {t('send.add')}
         </button>
       </div>
     )
@@ -113,7 +113,7 @@ export const AddSendAuthorization = ({
       data-testid="add-send-authorization-form"
     >
       <label className="block text-[11px] font-semibold text-[color:var(--tx3)]">
-        Agent
+        {t('send.agent')}
         <select
           className="mt-1 block w-full rounded border border-[color:var(--sep)] bg-[color:var(--overlay-weak)] px-2 py-1 text-xs text-[color:var(--tx)]"
           onChange={(event) => setAgentId(event.target.value)}
@@ -141,9 +141,9 @@ export const AddSendAuthorization = ({
             type="radio"
           />
           <span>
-            Decide within a note I write
+            {t('send.judged')}
             <span className="block text-[11px] text-[color:var(--tx3)]">
-              It handles what you describe and checks with you on anything else.
+              {t('send.judgedDescription')}
             </span>
           </span>
         </label>
@@ -156,9 +156,9 @@ export const AddSendAuthorization = ({
             type="radio"
           />
           <span>
-            Act whenever I ask, without confirming
+            {t('send.always')}
             <span className="block text-[11px] text-[color:var(--tx3)]">
-              No approval prompts — including for calendar events with guests.
+              {t('send.alwaysDescription')}
             </span>
           </span>
         </label>
@@ -173,8 +173,7 @@ export const AddSendAuthorization = ({
       ) : null}
 
       <p className="mt-2 text-[11px] leading-4 text-[color:var(--tx3)]">
-        Either way this only applies when you ask — never to a schedule or an
-        automation — and never to an account other than this one.
+        {t('send.scopeNotice')}
       </p>
 
       {error ? (
@@ -192,7 +191,7 @@ export const AddSendAuthorization = ({
           onClick={save}
           type="button"
         >
-          Save
+          {t('send.save')}
         </button>
         <button
           className="admin-button admin-button-secondary"
@@ -200,7 +199,7 @@ export const AddSendAuthorization = ({
           onClick={() => setOpen(false)}
           type="button"
         >
-          Cancel
+          {t('send.cancel')}
         </button>
       </div>
     </div>
