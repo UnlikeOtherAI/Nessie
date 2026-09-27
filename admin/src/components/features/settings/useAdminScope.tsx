@@ -88,8 +88,8 @@ export const useAdminScope = ({
       ariaLabel={ariaLabel}
       items={options.map((option) => ({
         disabled: Boolean(option.unavailableReason),
-        label: option.label,
-        ...(option.unavailableReason ? { title: t('settingsGate.scopeUnavailable') } : {}),
+        label: option.value === ORGANISATION_SCOPE ? t('adminScope.organisation') : option.label,
+        ...(option.unavailableReason ? { title: option.unavailableReason } : {}),
         value: option.value,
       }))}
       onChange={select}

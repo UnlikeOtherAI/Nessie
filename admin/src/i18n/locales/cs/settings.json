@@ -1001,5 +1001,17 @@
   },
   "overhaul": {
     "addToTeamFailed": "Osobu se nepodařilo přidat do týmu. Zkuste to znovu."
+  },
+  "adminScope": {
+    "organisation": "Organizace",
+    "onlyOrgAdminPolicy": "Tyto zásady může zobrazit nebo změnit jen správce organizace.",
+    "accessCheckFailed": "Vaše oprávnění v organizaci se nepodařilo ověřit. Zkuste to za chvíli znovu.",
+    "checkingPolicy": "Ověřuje se, kdo může tyto zásady zobrazit…",
+    "ownerModels": "Modely organizace vybírá jen její vlastník.",
+    "adminsTeamModels": "Výběr modelů týmu mohou omezit jen vlastníci a správci organizace.",
+    "ownerKeys": "Klíče spravuje jen vlastník organizace.",
+    "adminsConnections": "Firemní připojení spravují jen vlastníci a správci organizace.",
+    "ownerLocalPeople": "Uživatele v této instalaci spravuje jen vlastník organizace.",
+    "adminsPeople": "Všechny uživatele organizace vidí jen její správci."
   }
 }

@@ -1001,5 +1001,17 @@
   },
   "overhaul": {
     "addToTeamFailed": "Couldn’t add them to this team. Try again."
+  },
+  "adminScope": {
+    "organisation": "Organization",
+    "onlyOrgAdminPolicy": "Only an organization administrator sees or sets this policy.",
+    "accessCheckFailed": "Your organization access could not be checked. Try again in a moment.",
+    "checkingPolicy": "Checking who may see this policy…",
+    "ownerModels": "Only the organization owner chooses the organization’s models.",
+    "adminsTeamModels": "Only organization owners and admins narrow a team’s models.",
+    "ownerKeys": "Only the organization owner manages keys.",
+    "adminsConnections": "Only organization owners and admins manage company connections.",
+    "ownerLocalPeople": "Only the organization owner manages the people on this install.",
+    "adminsPeople": "Only organization administrators see everyone in it."
   }
 }
