@@ -35,6 +35,7 @@ import {
 
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
 import type { RouteDeps } from '../types.js'
+import { unregisterBoardSourceWebhook, webhookRemovalSelect } from '../../services/board-source-webhook-removal.js'
 
 /**
  * A project's data sources. Reading them is part of reading the project;
@@ -121,44 +122,6 @@ export const registerBoardSourceRoutes = (app: FastifyInstance, deps: RouteDeps)
     }
   }
 
-  /**
-   * Take this source's webhook down with it.
-   *
-   * Best-effort by design: a source must stay removable when the provider is
-   * unreachable or the credential has already been revoked. What it prevents is
-   * the person's Linear or GitHub accumulating a callback per removed source,
-   * each pointed at a URL that will answer 202 and drop the delivery forever.
-   */
-  const unregisterWebhook = async (projectId: string, sourceId: string): Promise<void> => {
-    const source = await prisma.boardSource.findFirst({
-      where: { id: sourceId, projectId },
-      select: {
-        connectionId: true,
-        container: true,
-        provider: true,
-        webhookExternalId: true,
-      },
-    })
-    if (!source?.webhookExternalId) return
-    try {
-      const adapter = resolveBoardSourceAdapter(source.provider)
-      if (!adapter.removeWebhook) return
-      const context = await loadBoardSourceConnectionContext(
-        prisma,
-        source.connectionId,
-        encryptionKeyRing,
-      )
-      if (isBoardSourceCredentialError(context)) return
-      await adapter.removeWebhook(
-        context,
-        source.container as Record<string, unknown>,
-        source.webhookExternalId,
-      )
-    } catch {
-      // Deliberately swallowed: see above.
-    }
-  }
-
   app.get('/api/projects/:projectId/sources', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
@@ -180,6 +143,7 @@ export const registerBoardSourceRoutes = (app: FastifyInstance, deps: RouteDeps)
       sendApiError(reply, 404, 'BOARD_NOT_FOUND', 'Board not found')
       return reply
     }
+    if (board.filter.sources === 'native') return createApiResponse([])
     let iterationId: string | null | undefined
     if (board.style === 'scrum') {
       const active = await prisma.iteration.findFirst({
@@ -188,16 +152,15 @@ export const registerBoardSourceRoutes = (app: FastifyInstance, deps: RouteDeps)
       })
       iterationId = active?.id ?? null
     }
-    // The default board is the project's home. Its strip keeps project sources
-    // visible before they have cards, unless its explicit source filter says
-    // native-only or names a smaller source set.
-    const sourceIds = board.isDefault
-      ? board.filter.sources === 'native'
-        ? []
-        : Array.isArray(board.filter.sources)
-          ? board.filter.sources
-          : undefined
-      : await listBoardSourceIds(prisma, board, { iterationId })
+    const represented = await listBoardSourceIds(prisma, board, { iterationId })
+    const owned = await prisma.boardSource.findMany({
+      where: { boardId: board.id }, select: { id: true },
+    })
+    const candidates = [...new Set([...represented, ...owned.map((source) => source.id)])]
+    const filterSources = board.filter.sources
+    const sourceIds = Array.isArray(filterSources)
+        ? candidates.filter((id) => filterSources.includes(id))
+        : candidates
     return createApiResponse(
       BoardSourceRecordSchema.array().parse(await listBoardSources(prisma, project.id, sourceIds)),
     )
@@ -215,6 +178,15 @@ export const registerBoardSourceRoutes = (app: FastifyInstance, deps: RouteDeps)
     if (!(await requireProjectModifier(actorContext, projectId, reply))) return reply
     const body = parseInput(CreateBoardSourceBodySchema, request.body, reply)
     if (!body) return reply
+    if (body.boardId) {
+      const home = await prisma.board.findFirst({
+        where: { id: body.boardId, projectId: project.id, archivedAt: null }, select: { id: true },
+      })
+      if (!home) {
+        sendApiError(reply, 404, 'BOARD_NOT_FOUND', 'Board not found')
+        return reply
+      }
+    }
 
     const connection = await prisma.boardSourceConnection.findFirst({
       where: { id: body.connectionId, organizationId: project.organizationId },
@@ -310,6 +282,7 @@ export const registerBoardSourceRoutes = (app: FastifyInstance, deps: RouteDeps)
     }
 
     const result = await createBoardSource(prisma, {
+      boardId: body.boardId,
       projectId: project.id,
       organizationId: project.organizationId,
       connectionId: connection.id,
@@ -481,7 +454,10 @@ export const registerBoardSourceRoutes = (app: FastifyInstance, deps: RouteDeps)
     }
     if (!(await requireProjectModifier(actorContext, projectId, reply))) return reply
 
-    await unregisterWebhook(project.id, sourceId)
+    const source = await prisma.boardSource.findFirst({
+      where: { id: sourceId, projectId: project.id }, select: webhookRemovalSelect,
+    })
+    await unregisterBoardSourceWebhook(deps, source)
     const result = await deleteBoardSource(prisma, project.id, sourceId)
     if (isBoardSourceError(result)) {
       sourceError(reply, result)

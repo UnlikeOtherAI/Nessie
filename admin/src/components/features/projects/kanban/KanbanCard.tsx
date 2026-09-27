@@ -18,6 +18,7 @@ import { statusLabel } from './kanban-config'
 import { PRIORITY_SIGNAL, formatDueDate, isOverdue } from './task-meta'
 
 type KanbanCardProps = {
+  readOnly?: boolean
   task: TaskRecord
   showProject: boolean
   projectName: string | null
@@ -190,6 +191,7 @@ const CARD_CLASS = 'admin-card relative grid select-none gap-2 p-3'
 // A board card: sortable within its column (vertical priority order) and
 // draggable to another column via dnd-kit. Must live inside a SortableContext.
 export const KanbanCard = ({
+  readOnly = false,
   task,
   showProject,
   projectName,
@@ -209,6 +211,7 @@ export const KanbanCard = ({
     transition,
     isDragging,
   } = useSortable({
+    disabled: readOnly,
     id: task.id,
   })
 

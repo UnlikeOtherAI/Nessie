@@ -28,6 +28,7 @@ const ENCRYPTION_KEY_RING = {
 
 const sourceRow = (over: Record<string, unknown> = {}) => ({
   id: sourceId,
+  boardId,
   projectId,
   organizationId,
   connectionId,
@@ -99,9 +100,10 @@ const buildApp = async (input: {
   const prisma = {
     project: { findFirst: async () => ({ id: projectId, organizationId }) },
     boardSource: {
-      findMany: async (query: { where?: { id?: { in?: string[] } } }) => {
+      findMany: async (query: { where?: { boardId?: string; id?: { in?: string[] } } }) => {
         const sourceIds = query.where?.id?.in
-        return sourceIds ? input.rows.filter((row) => sourceIds.includes(row.id)) : input.rows
+        return input.rows.filter((row) => (!sourceIds || sourceIds.includes(row.id))
+          && (!query.where?.boardId || row.boardId === query.where.boardId))
       },
       findFirst: async () => input.rows[0] ?? null,
       deleteMany: async () => ({ count: input.deleted ?? 1 }),
@@ -240,7 +242,7 @@ test('a non-default board finds a connected source beyond the card render cap', 
   let taskQuery: { take?: number } | null = null
   const app = await buildApp({
     removals: [],
-    rows: [sourceRow(), sourceRow({ id: otherSourceId, name: 'Second source' })],
+    rows: [sourceRow({ boardId: connectionId }), sourceRow({ boardId: connectionId, id: otherSourceId, name: 'Second source' })],
     board: boardRow({ isDefault: false }),
     taskRows: [
       ...Array.from({ length: 500 }, () => ({ externalLink: null })),

@@ -510,10 +510,10 @@
     "icon": "Icon",
     "isDefault": "This is the project's default board.",
     "makeDefault": "Make default",
-    "deleteDescription": "Deleting a board removes its columns and card positions. Its tickets return to the project's default board.",
+    "deleteDescription": "Choose what happens to this board and its tickets.",
     "deleteBoard": "Delete board",
     "minimumBoard": "A project needs at least one board.",
-    "deleteConfirmBody": "Its columns and card positions are deleted. Its tickets move to the project's default board.",
+    "deleteConfirmBody": "Are you sure? This permanently deletes all Nessie tickets on this board, including archived tickets and their comments. This cannot be undone. Issues in external providers are not deleted.",
     "deleteConfirmTitle": "Delete board “{{name}}”?",
     "columns": "Columns",
     "watchers": "Watchers",
@@ -894,5 +894,26 @@
       "review": "Review",
       "done": "Done"
     }
+  },
+  "boardRemoval": {
+    "description": "Choose what happens to this board and its tickets.",
+    "title": "Remove “{{name}}”?",
+    "ticketChoice": "What should happen to the tickets?",
+    "delete": "Delete all tickets",
+    "archive": "Archive board",
+    "move": "Move to another board",
+    "deleteHelp": "Permanently delete the board and all its Nessie tickets. Disconnect its sources. Issues in Linear and other providers are not deleted.",
+    "archiveHelp": "Keep the board and its tickets as a read-only archive in Project Settings → Boards. Stop syncing and scheduled board work.",
+    "moveHelp": "Move every ticket and connected source to the selected board, then delete this board. Ticket statuses are preserved.",
+    "destination": "Destination board",
+    "replacement": "New default board",
+    "chooseBoard": "Choose a board",
+    "continue": "Continue",
+    "confirmTitle": "Delete “{{name}}” and all its tickets?",
+    "confirmBody": "Are you sure? This permanently deletes all Nessie tickets on this board, including archived tickets and their comments. This cannot be undone. Issues in external providers are not deleted.",
+    "boardStatus": "Board status",
+    "activeBoards": "Active boards",
+    "archivedBoards": "Archived boards",
+    "archivedNotice": "This board is archived. Its tickets are read-only, and source updates and scheduled board work are stopped."
   }
 }

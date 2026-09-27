@@ -360,7 +360,9 @@ when one changes, the same turn updates it, not this section.
 - **A board owns its tickets and its columns.** A project has many `Board`s,
   and `Task.boardId` says which one a ticket is on — `null` meaning the
   project's default board, which is where every writer that knows nothing about
-  boards (agent runs, triggers, inbound mail, source sync) lands. One board's
+  boards (agent runs, triggers, inbound mail) lands. External sources pin one
+  owning board. Removal requires an explicit delete, archive, or move choice;
+  read [board lifecycle](docs/standards/board-lifecycle.md). One board's
   work never appears on another; `boardTaskPoolWhere` is the only place that
   decides. `Task.status` stays the single lifecycle truth and a board placement
   is a `TaskBoardPlacement` pin over it that is ignored once its column's

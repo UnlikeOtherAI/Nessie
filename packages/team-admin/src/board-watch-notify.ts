@@ -77,7 +77,7 @@ const watchedBoardsShowingTask = async (
   event: { taskId: string; projectId: string },
 ): Promise<string[]> => {
   const boards = await prisma.board.findMany({
-    where: {
+    where: { archivedAt: null,
       projectId: event.projectId,
       watchers: { some: { userId: { not: null } } },
     },

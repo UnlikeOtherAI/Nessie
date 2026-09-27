@@ -97,6 +97,7 @@ export const BoardRecordSchema = z.object({
   iconEmoji: BoardIconEmojiSchema.nullable(),
   style: BoardStyleSchema,
   isDefault: z.boolean(),
+  archivedAt: TimestampSchema.nullable().optional(),
   position: z.number().int(),
   filter: BoardFilterSchema,
   columns: BoardColumnRecordSchema.array(),
@@ -187,3 +188,29 @@ export const SetBoardWatchersBodySchema = z.object({
   watchers: BoardWatcherSchema.array().max(50),
 })
 export type SetBoardWatchersBody = z.infer<typeof SetBoardWatchersBodySchema>
+
+/** No implicit ticket disposition: old DELETE callers fail closed. */
+export const RemoveBoardBodySchema = z.discriminatedUnion('action', [
+  z.object({
+    action: z.literal('delete'),
+    confirmed: z.literal(true),
+    newDefaultBoardId: z.string().uuid().optional(),
+  }).strict(),
+  z.object({
+    action: z.literal('archive'),
+    newDefaultBoardId: z.string().uuid().optional(),
+  }).strict(),
+  z.object({
+    action: z.literal('move'),
+    targetBoardId: z.string().uuid(),
+    newDefaultBoardId: z.string().uuid().optional(),
+  }).strict(),
+])
+export type RemoveBoardBody = z.infer<typeof RemoveBoardBodySchema>
+export const BoardListQuerySchema = z.object({
+  archived: z.enum(['true', 'false']).optional(),
+}).strict()
+export const BoardRouteParamsSchema = z.object({
+  projectId: z.string().uuid(),
+  boardId: z.string().uuid(),
+})
