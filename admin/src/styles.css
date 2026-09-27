@@ -2520,7 +2520,7 @@ html[data-desktop-platform='linux'] #root {
   height: 10px;
 }
 
-.admin-sidebar-nav .sidebar-project-children {
+.sidebar-project-children {
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -2529,7 +2529,7 @@ html[data-desktop-platform='linux'] #root {
   border-left: 1px solid var(--sep);
 }
 
-.admin-sidebar-nav .sidebar-project-children .admin-sb-item {
+.sidebar-project-children .admin-sb-item {
   width: 100%;
   min-height: 30px;
   margin: 0;
@@ -2931,6 +2931,12 @@ html[data-desktop-platform='linux'] #root {
   padding-left: 44px;
 }
 
+.sidebar-project-children > .admin-sb-item:is(.sidebar-child, .sidebar-grandchild) {
+  /* The guide gutter supplies this level's indent, so don't add the generic
+     child-row indent a second time. */
+  padding-left: 8px;
+}
+
 .knowledge-sidebar-tree {
   margin-left: 20px;
   border-left: 1px solid var(--sep);
@@ -2983,6 +2989,10 @@ html[data-desktop-platform='linux'] #root {
 .touch-sidebar .sidebar-project-children > .admin-sb-item.sidebar-child {
   /* The project tree already owns its gutter. Do not stack the generic touch
      child indent on top of it at phone or tablet sizes. */
+  padding-left: 8px;
+}
+
+.touch-sidebar .sidebar-project-children > .admin-sb-item.sidebar-grandchild {
   padding-left: 8px;
 }
 

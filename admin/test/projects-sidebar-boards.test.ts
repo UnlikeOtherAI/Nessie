@@ -57,6 +57,24 @@ test('the boards under Board are open until the reader closes them', () => {
   assert.match(sidebar, /boardsExpanded=\{!collapsedBoardProjectIds\.has\(project\.id\)\}/)
 })
 
+test('expanded project sections and boards share the theme-aware tree guide', () => {
+  const projectRow = source('layouts/admin-shell/ProjectRow.tsx')
+  const sectionRows = source('layouts/admin-shell/ProjectSectionRows.tsx')
+  const styles = source('styles.css')
+
+  assert.match(projectRow, /<SidebarTreeChildren className="sidebar-project-children sidebar-project-section-tree"/)
+  assert.match(sectionRows, /<SidebarTreeChildren className="sidebar-project-children sidebar-project-board-tree"/)
+  assert.match(projectRow, /from '\.\.\/\.\.\/components\/primitives\/SidebarTree'/)
+  assert.match(sectionRows, /from '\.\.\/\.\.\/components\/primitives\/SidebarTree'/)
+  const projectTree = styles.slice(styles.indexOf('\n.sidebar-project-children {'))
+  assert.ok(projectTree.includes('margin-left: 21px;'))
+  assert.ok(projectTree.includes('padding-left: 6px;'))
+  assert.ok(projectTree.includes('border-left: 1px solid var(--sep);'))
+  assert.ok(projectTree.includes('padding: 0 8px;'))
+  assert.ok(styles.includes('.sidebar-project-children > .admin-sb-item:is(.sidebar-child, .sidebar-grandchild)'))
+  assert.ok(styles.includes('.touch-sidebar .sidebar-project-children > .admin-sb-item.sidebar-grandchild'))
+})
+
 test('the header board strip is the single column’s doorway and nowhere else', () => {
   const view = source('pages/project/ProjectView.tsx')
   assert.match(view, /const singleColumn = usePhoneLayout\(\)/)
