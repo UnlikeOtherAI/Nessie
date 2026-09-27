@@ -1,0 +1,121 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+
+import { handlePushDispatch } from '../src/control/push-dispatch.js'
+import {
+  ENCRYPTION_KEY_RING,
+  apnsCred,
+  apnsSecret,
+  makeFakePrisma,
+  member,
+  payload,
+  recordingSenders,
+} from './push-dispatch-test-support.js'
+
+test('message previews default on and may be hidden for one recipient', async () => {
+  const state: FakeState = {
+    channel: { label: 'General' },
+    creds: [apnsCred()],
+    deleted: [],
+    members: [member('u2'), member('u3')],
+    secrets: [apnsSecret()],
+    tokens: [
+      { id: 't2', userId: 'u2', token: 'tok-u2', platform: 'ios' },
+      { id: 't3', userId: 'u3', token: 'tok-u3', platform: 'ios' },
+    ],
+    users: [
+      { id: 'u2', preferences: null },
+      { id: 'u3', preferences: { pushShowMessagePreviews: false } },
+    ],
+  }
+  const { apnsCalls, apnsPayloads, senders } = recordingSenders()
+  await handlePushDispatch(
+    { prisma: makeFakePrisma(state), encryptionKeyRing: ENCRYPTION_KEY_RING, senders },
+    payload({ contentSnippet: 'Here is the requested update.' }),
+  )
+  const bodies = new Map(apnsCalls.map((call, index) => [call.token, apnsPayloads[index]?.body]))
+  assert.equal(bodies.get('tok-u2'), 'Here is the requested update.')
+  assert.equal(bodies.get('tok-u3'), 'New message')
+})
+
+test('a preview opt-out keeps a protected agent reply generic', async () => {
+  const state: FakeState = {
+    channel: { label: 'General' },
+    creds: [apnsCred()],
+    deleted: [],
+    members: [member('asking-user')],
+    message: {
+      agent: { name: 'Smith' }, agentId: 'agent-1',
+      basisScopes: [{ scopeId: 'channel-1', scopeType: 'channel' }],
+      content: 'Private answer', user: null,
+    },
+    secrets: [apnsSecret()],
+    tokens: [{ id: 't1', userId: 'asking-user', token: 'tok-asking', platform: 'ios' }],
+    users: [{ id: 'asking-user', preferences: { pushShowMessagePreviews: false } }],
+  }
+  const { apnsPayloads, senders } = recordingSenders()
+  await handlePushDispatch(
+    { prisma: makeFakePrisma(state), encryptionKeyRing: ENCRYPTION_KEY_RING, senders },
+    payload({ authorUserId: undefined, contentVisibility: 'generic',
+      recipientUserIds: ['asking-user'] }),
+  )
+  assert.equal(apnsPayloads[0]?.body, 'An agent reply is ready.')
+})
+
+test('a deleted agent reply does not send its queued preview', async () => {
+  const state: FakeState = {
+    channel: { label: 'General' },
+    creds: [apnsCred()],
+    deleted: [],
+    members: [member('asking-user')],
+    message: {
+      agent: { name: 'Smith' }, agentId: 'agent-1',
+      basisScopes: [], content: 'Deleted answer', deletedAt: new Date(), user: null,
+    },
+    secrets: [apnsSecret()],
+    tokens: [{ id: 't1', userId: 'asking-user', token: 'tok-asking', platform: 'ios' }],
+  }
+  const { apnsCalls, senders } = recordingSenders()
+  await handlePushDispatch(
+    { prisma: makeFakePrisma(state), encryptionKeyRing: ENCRYPTION_KEY_RING, senders },
+    payload({ authorUserId: undefined, contentVisibility: 'generic',
+      recipientUserIds: ['asking-user'] }),
+  )
+  assert.equal(apnsCalls.length, 0)
+})
+
+test('previews a protected reply only when its requester still has access', async () => {
+  const state: FakeState = {
+    channel: { label: 'General' },
+    creds: [apnsCred()],
+    deleted: [],
+    members: [member('asking-user')],
+    message: {
+      agent: { name: 'Smith' },
+      agentId: 'agent-1',
+      content: 'The private source says the answer is 42.',
+      basisScopes: [{ scopeId: 'channel-1', scopeType: 'channel' }],
+      user: null,
+    },
+    secrets: [apnsSecret()],
+    tokens: [{ id: 'asking-token', userId: 'asking-user', token: 'tok-asking', platform: 'ios' }],
+  }
+  const { senders, apnsCalls, apnsPayloads } = recordingSenders()
+
+  await handlePushDispatch(
+    { prisma: makeFakePrisma(state), encryptionKeyRing: ENCRYPTION_KEY_RING, senders },
+    payload({
+      authorName: 'Stale agent label',
+      authorUserId: undefined,
+      contentSnippet: 'Stale queued text must not reach the lock screen.',
+      contentVisibility: 'generic',
+      mentionUserIds: [],
+      recipientUserIds: ['asking-user'],
+    }),
+  )
+
+  assert.deepEqual(apnsCalls.map((target) => target.token), ['tok-asking'])
+  assert.equal(apnsPayloads[0]?.title, 'Smith')
+  assert.equal(apnsPayloads[0]?.subtitle, '# General')
+  assert.equal(apnsPayloads[0]?.body, 'The private source says the answer is 42.')
+})

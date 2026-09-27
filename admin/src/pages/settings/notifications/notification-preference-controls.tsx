@@ -11,12 +11,14 @@ type PushPreferenceCardProps = {
   pushEnabled: boolean
   pushMentions: boolean
   pushMessages: boolean
+  pushShowMessagePreviews: boolean
   pushPublishedKnowledge: boolean
   setPushAssignedWork: (next: boolean) => void
   setPushBudgetAlerts: (next: boolean) => void
   setPushEnabled: (next: boolean) => void
   setPushMentions: (next: boolean) => void
   setPushMessages: (next: boolean) => void
+  setPushShowMessagePreviews: (next: boolean) => void
   setPushPublishedKnowledge: (next: boolean) => void
   /**
    * Budget alerts go to an organisation's owners only, so the toggle is shown
@@ -34,12 +36,14 @@ export const PushPreferenceCard = ({
   pushEnabled,
   pushMentions,
   pushMessages,
+  pushShowMessagePreviews,
   pushPublishedKnowledge,
   setPushAssignedWork,
   setPushBudgetAlerts,
   setPushEnabled,
   setPushMentions,
   setPushMessages,
+  setPushShowMessagePreviews,
   setPushPublishedKnowledge,
   showBudgetAlerts,
 }: PushPreferenceCardProps) => {
@@ -122,6 +126,22 @@ export const PushPreferenceCard = ({
             />
           </div>
         ))}
+      </div>
+      <div className="mt-5 flex items-center justify-between gap-4 border-t border-[color:var(--sep)] pt-4">
+        <div>
+          <div className="font-medium text-[color:var(--tx)]">
+            {t('notifications.showMessagePreviews')}
+          </div>
+          <div className="mt-0.5 text-sm text-[color:var(--tx2)]">
+            {t('notifications.showMessagePreviewsDescription')}
+          </div>
+        </div>
+        <Switch
+          checked={pushShowMessagePreviews}
+          disabled={!pushEnabled || disabled}
+          label={t('notifications.toggleMessagePreviews')}
+          onChange={setPushShowMessagePreviews}
+        />
       </div>
     </div>
   </section>
