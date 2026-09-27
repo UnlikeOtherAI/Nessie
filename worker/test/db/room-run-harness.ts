@@ -4,7 +4,7 @@ import { createServer, request as httpRequest, type Server } from 'node:http'
 
 import { Prisma, type PrismaClient } from '@prisma/client'
 import type { MockScenario } from '@nessie/mock-llm'
-import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
+import { RunCompletionFollowupJobPayloadSchema, RunExecuteJobPayloadSchema } from '@nessie/schemas'
 
 // A public room with an agent and its owner's schedule, driven end to end
 // through the real trigger fire and run executor with only inference pointed
@@ -193,6 +193,15 @@ export const startRoomHarness = async (options: {
   }
 
   return {
+    // A successful run commits an outbox job; with no queue workers this
+    // explicit step delivers its terminal event just as the queue consumer does.
+    deliver: async (runId: string) => {
+      const { executeRunCompletionFollowup } = await import('../../src/run/execute/completion-followup.js')
+      const job = await prisma.queueJob.findUniqueOrThrow({
+        where: { idempotencyKey: `run-completion-followup:${runId}` },
+      })
+      await executeRunCompletionFollowup(pipeline.deps, RunCompletionFollowupJobPayloadSchema.parse(job.payload))
+    },
     embeddingModel: pipeline.deps.modelClient.embeddingModel,
     execute,
     pool: pipeline.pool,
