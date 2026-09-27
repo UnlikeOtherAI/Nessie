@@ -124,5 +124,82 @@
   "unavailableDashboard": "Tableau de bord indisponible — vous n’y avez peut-être plus accès.",
   "openWorkspace": "Ouvrir {{title}} dans l’espace de travail",
   "unavailableWidget": "Widget du tableau de bord indisponible — vous n’y avez peut-être plus accès.",
-  "openDashboard": "Ouvrir le tableau de bord →"
+  "openDashboard": "Ouvrir le tableau de bord →",
+  "overview": {
+    "organisation": "Organisation",
+    "title": "Vue d’ensemble",
+    "subtitle": "Uniquement les décisions à prendre. Chaque ligne ouvre la page correspondante.",
+    "needsDecision": "Décision requise",
+    "open": "Ouvrir",
+    "teamPlaceholder": "Une équipe",
+    "checkingAccess": "Vérification de l’accès à l’organisation…",
+    "accessDenied": "Seuls les propriétaires et administrateurs de l’organisation voient les décisions à prendre.",
+    "loadFailed": "Impossible de charger les décisions à prendre.",
+    "loading": "Recherche des décisions à prendre…",
+    "emptyTitle": "Aucune décision à prendre",
+    "emptyDetail": "Lorsqu’un élément demande une action — une invitation sans réponse, un planning arrêté ou un modèle désactivé encore utilisé — il apparaîtra ici.",
+    "invitations": {
+      "title_one": "{{countLabel}} invitation n’a pas été acceptée",
+      "title_other": "{{countLabel}} invitations n’ont pas été acceptées",
+      "capped": "Plus de {{countLabel}} invitations n’ont pas été acceptées",
+      "approvalWaiting": "En attente d’approbation auprès du fournisseur de connexion : {{countLabel}}.",
+      "manage": "Renvoyez ou annulez les invitations dans Personnes.",
+      "title_few": "{{countLabel}} invitations n’ont pas été acceptées"
+    },
+    "schedules": {
+      "title_one": "{{countLabel}} planning a été arrêté",
+      "title_other": "{{countLabel}} plannings ont été arrêtés",
+      "runAgain_one": "Ouvrez le planning pour comprendre pourquoi, puis relancez-le.",
+      "runAgain_other": "Ouvrez les plannings pour comprendre pourquoi, puis relancez-les.",
+      "signIn_one": "Une nouvelle connexion est nécessaire pour {{countLabel}} planning.",
+      "signIn_other": "Une nouvelle connexion est nécessaire pour {{countLabel}} plannings.",
+      "title_few": "{{countLabel}} programmations sont arrêtées",
+      "runAgain_few": "Ouvrez les programmations pour voir pourquoi, puis relancez-les.",
+      "signIn_few": "Une nouvelle connexion est nécessaire pour {{countLabel}} programmations."
+    },
+    "computer": {
+      "title_one": "{{triggerName}} : {{countLabel}} ticket attend un ordinateur",
+      "title_other": "{{triggerName}} : {{countLabel}} tickets attendent un ordinateur",
+      "detail": "Les ordinateurs accessibles à son agent sont hors ligne. Rétablissez-en un ou modifiez la sélection.",
+      "title_few": "{{triggerName}} : {{countLabel}} tickets attendent un ordinateur"
+    },
+    "mailboxes": {
+      "title_one": "{{teamName}} : {{countLabel}} boîte partagée doit être reconnectée",
+      "title_other": "{{teamName}} : {{countLabel}} boîtes partagées doivent être reconnectées",
+      "detail": "Les agents ne peuvent plus lire ni envoyer de messages avant une nouvelle connexion.",
+      "title_few": "{{teamName}} : une nouvelle connexion est nécessaire pour {{countLabel}} boîtes partagées"
+    },
+    "cloudBrowser": {
+      "title": "Le compte de navigateur cloud de l’entreprise nécessite une action",
+      "detail": "Les agents ne peuvent plus naviguer avec le compte de l’entreprise tant qu’il ne fonctionne pas."
+    },
+    "automaticAccess": {
+      "title_one": "{{countLabel}} règle d’accès automatique à l’équipe doit être réautorisée",
+      "title_other": "{{countLabel}} règles d’accès automatique à l’équipe doivent être réautorisées",
+      "detail": "Les nouvelles personnes avec une adresse vérifiée ne seront pas ajoutées à leur équipe avant cela.",
+      "title_few": "{{countLabel}} règles d’accès automatique à l’équipe doivent être réautorisées"
+    },
+    "models": {
+      "title_one": "{{countLabel}} agent utilise toujours {{modelCountLabel}} modèle désactivé",
+      "title_other": "{{countLabel}} agents utilisent toujours {{modelCountLabel}} modèles désactivés",
+      "teamTitle_one": "{{teamName}} : {{countLabel}} agent utilise toujours {{modelCountLabel}} modèle désactivé",
+      "teamTitle_other": "{{teamName}} : {{countLabel}} agents utilisent toujours {{modelCountLabel}} modèles désactivés",
+      "detail": "Ils continueront de fonctionner jusqu’à ce que quelqu’un les déplace vers un autre modèle.",
+      "title_few": "{{countLabel}} agents utilisent encore {{modelCountLabel}} modèles désactivés",
+      "teamTitle_few": "{{teamName}} : {{countLabel}} agents utilisent encore {{modelCountLabel}} modèles désactivés"
+    },
+    "unchecked": {
+      "automaticAccess": "Le fournisseur de connexion est inaccessible. L’accès automatique aux équipes n’a pas pu être vérifié. Réessayez dans un instant.",
+      "invitations": "Le fournisseur de connexion est inaccessible. Les invitations n’ont pas pu être vérifiées. Réessayez dans un instant.",
+      "multiple": "Le fournisseur de connexion est inaccessible. Les invitations et l’accès automatique aux équipes n’ont pas pu être vérifiés. Réessayez dans un instant."
+    },
+    "credits": {
+      "zero": "Les crédits sont épuisés",
+      "debt": "Le solde de crédits est négatif",
+      "topUp": "Le rechargement automatique nécessite une action",
+      "zeroDetail": "Votre solde est épuisé pour cette période.",
+      "debtDetail": "Votre compte présente un solde dû. Consultez la facturation pour rétablir le service.",
+      "topUpDetail": "Le rechargement automatique nécessite votre attention avant de pouvoir continuer."
+    }
+  }
 }

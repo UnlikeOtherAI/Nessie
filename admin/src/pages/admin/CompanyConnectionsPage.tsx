@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { LockedAppsList } from '../../components/features/apps/LockedAppsList'
 import { CloudBrowserPanel } from '../../components/features/browser-cloud/CloudBrowserPanel'
@@ -35,6 +36,7 @@ const OrganisationConnections = () => (
  * under Teams.
  */
 export const CompanyConnectionsPage = () => {
+  const { t } = useTranslation('operations')
   const { me } = useAuthSession()
   const isOwner = useIsOwner()
   const isOrganizationAdmin = useIsOrganizationAdmin()
@@ -44,31 +46,31 @@ export const CompanyConnectionsPage = () => {
     [isOrganizationAdmin, isOwner, teams.data],
   )
   const { resolution, strip } = useAdminScope({
-    ariaLabel: 'Whose connections',
+    ariaLabel: t('adminPages.whoseConnections'),
     failed: teams.isError,
     options,
     preferredTeamId: me?.context.teamId ?? null,
   })
   const host: SettingsTabHostProps = {
-    eyebrow: 'Organisation',
+    eyebrow: t('adminPages.organisation'),
     tabs: strip,
-    title: 'Company connections',
+    title: t('adminPages.companyConnections'),
   }
 
   if (resolution.status !== 'ready') {
     return (
       <AdminScopeNotice
         host={host}
-        refusal="Only organisation owners and admins manage company connections."
+        refusal={t('adminPages.companyConnectionsRefusal')}
         resolution={resolution}
-        title="Company connections"
+        title={t('adminPages.companyConnections')}
       />
     )
   }
 
   const { option, scope } = resolution
   return (
-    <SettingsPanel eyebrow="Organisation" host={host} key={option.value} title="Company connections">
+    <SettingsPanel eyebrow={t('adminPages.organisation')} host={host} key={option.value} title={t('adminPages.companyConnections')}>
       {scope.kind === 'team' ? (
         <div className="grid gap-4">
           <MailboxConnectionsPanel scope="team" teamId={scope.teamId} />

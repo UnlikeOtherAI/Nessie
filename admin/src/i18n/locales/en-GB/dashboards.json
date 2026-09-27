@@ -124,5 +124,82 @@
   "unavailableDashboard": "Dashboard unavailable — you may not have access to it any more.",
   "openWorkspace": "Open {{title}} in workspace",
   "unavailableWidget": "Dashboard widget unavailable — you may not have access to it any more.",
-  "openDashboard": "Open dashboard →"
+  "openDashboard": "Open dashboard →",
+  "overview": {
+    "organisation": "Organisation",
+    "title": "Overview",
+    "subtitle": "Only what needs a decision. Each row opens the page where it’s decided.",
+    "needsDecision": "Needs a decision",
+    "open": "Open",
+    "teamPlaceholder": "A team",
+    "checkingAccess": "Checking your organisation access…",
+    "accessDenied": "Only organisation owners and admins see what needs deciding.",
+    "loadFailed": "What needs deciding couldn’t be loaded.",
+    "loading": "Checking what needs a decision…",
+    "emptyTitle": "Nothing needs a decision",
+    "emptyDetail": "When something does — an invitation nobody accepted, a schedule that stopped, or a model turned off that agents still use — it shows up here.",
+    "invitations": {
+      "title_one": "{{countLabel}} invitation hasn’t been accepted",
+      "title_other": "{{countLabel}} invitations haven’t been accepted",
+      "capped": "More than {{countLabel}} invitations haven’t been accepted",
+      "approvalWaiting": "Awaiting approval through your sign-in provider: {{countLabel}}.",
+      "manage": "Resend or cancel them from People.",
+      "title_few": "{{countLabel}} invitations haven’t been accepted"
+    },
+    "schedules": {
+      "title_one": "{{countLabel}} schedule has stopped running",
+      "title_other": "{{countLabel}} schedules have stopped running",
+      "runAgain_one": "Open the schedule to see why, then run it again.",
+      "runAgain_other": "Open the schedules to see why, then run them again.",
+      "signIn_one": "{{countLabel}} schedule needs someone to sign in again.",
+      "signIn_other": "{{countLabel}} schedules need someone to sign in again.",
+      "title_few": "{{countLabel}} schedules have stopped running",
+      "runAgain_few": "Open the schedules to see why, then run them again.",
+      "signIn_few": "{{countLabel}} schedules need someone to sign in again."
+    },
+    "computer": {
+      "title_one": "{{triggerName}}: {{countLabel}} ticket is waiting for a computer",
+      "title_other": "{{triggerName}}: {{countLabel}} tickets are waiting for a computer",
+      "detail": "The computers its agent may use are offline. Bring one back, or change which it may use.",
+      "title_few": "{{triggerName}}: {{countLabel}} tickets are waiting for a computer"
+    },
+    "mailboxes": {
+      "title_one": "{{teamName}}: {{countLabel}} shared mailbox needs signing in again",
+      "title_other": "{{teamName}}: {{countLabel}} shared mailboxes need signing in again",
+      "detail": "Agents can’t read or send from them until somebody signs in again.",
+      "title_few": "{{teamName}}: {{countLabel}} shared mailboxes need signing in again"
+    },
+    "cloudBrowser": {
+      "title": "The company cloud browser account needs attention",
+      "detail": "Agents that browse with the company account can’t until it works again."
+    },
+    "automaticAccess": {
+      "title_one": "{{countLabel}} automatic team access rule needs re-authorising",
+      "title_other": "{{countLabel}} automatic team access rules need re-authorising",
+      "detail": "New people with a verified address aren’t added to their team until it is.",
+      "title_few": "{{countLabel}} automatic team access rules need re-authorising"
+    },
+    "models": {
+      "title_one": "{{countLabel}} agent is still using {{modelCountLabel}} disabled model",
+      "title_other": "{{countLabel}} agents are still using {{modelCountLabel}} disabled models",
+      "teamTitle_one": "{{teamName}}: {{countLabel}} agent is still using {{modelCountLabel}} disabled model",
+      "teamTitle_other": "{{teamName}}: {{countLabel}} agents are still using {{modelCountLabel}} disabled models",
+      "detail": "They keep running until somebody moves them to another model.",
+      "title_few": "{{countLabel}} agents are still using {{modelCountLabel}} disabled models",
+      "teamTitle_few": "{{teamName}}: {{countLabel}} agents are still using {{modelCountLabel}} disabled models"
+    },
+    "unchecked": {
+      "automaticAccess": "Your sign-in provider couldn’t be reached, so automatic team access couldn’t be checked. Try again in a moment.",
+      "invitations": "Your sign-in provider couldn’t be reached, so invitations couldn’t be checked. Try again in a moment.",
+      "multiple": "Your sign-in provider couldn’t be reached, so invitations and automatic team access couldn’t be checked. Try again in a moment."
+    },
+    "credits": {
+      "zero": "Credits have run out",
+      "debt": "The credit balance is below zero",
+      "topUp": "Automatic top-up needs attention",
+      "zeroDetail": "Your balance has run out for this period.",
+      "debtDetail": "Your account is in debt. Review billing to restore service.",
+      "topUpDetail": "Automatic top-up needs your attention before it can run."
+    }
+  }
 }

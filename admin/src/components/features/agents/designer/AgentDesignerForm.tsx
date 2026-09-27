@@ -111,7 +111,7 @@ export const AgentDesignerForm = ({
       <TabBar<AgentDesignerSection>
         ariaLabel={t('designer.sections.ariaLabel')}
         idPrefix="agent-designer-section"
-        items={(showTools ? DESIGNER_SECTIONS : DESIGNER_SECTIONS.slice(0, -1)).map((value) => ({
+        items={(showTools ? DESIGNER_SECTIONS : DESIGNER_SECTIONS.slice(0, -1)).map(({ value }) => ({
           label: t(`designer.sections.${value}`), value,
         }))}
         onChange={onSectionChange}

@@ -124,7 +124,8 @@
   "pdf": {
     "previewFailed": "This PDF couldn’t be previewed. Download it to open it in another app.",
     "loading": "Loading PDF…",
-    "namedPage": "{{title}}, page {{page}}"
+    "namedPage": "{{title}}, page {{page}}",
+    "retry": "Retry preview"
   },
   "screenshot": {
     "singular": "Screenshot",

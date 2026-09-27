@@ -121,7 +121,16 @@
     "loading": "Načítání schránek…",
     "noConnected": "Není připojena žádná schránka",
     "testError": "Schránku se nepodařilo otestovat.",
-    "disconnectError": "Odpojení se nezdařilo."
+    "disconnectError": "Odpojení se nezdařilo.",
+    "teamScopedEmpty": "Tento tým zatím nemá připojenou žádnou sdílenou schránku.",
+    "reconnectReason": "Znovu se přihlaste a obnovte připojení této schránky.",
+    "testPassed": "Připojení ke schránce funguje.",
+    "testFailure": {
+      "CREDENTIAL_REJECTED": "E-mailová adresa nebo heslo nebyly přijaty.",
+      "INVALID_CERTIFICATE": "K tomuto poštovnímu serveru se nelze bezpečně připojit.",
+      "SERVER_UNAVAILABLE": "Poštovní server je dočasně nedostupný.",
+      "TEST_FAILED": "Test připojení ke schránce se nepodařilo dokončit."
+    }
   },
   "mail": {
     "back": "Zpět na poštu",

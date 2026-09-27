@@ -124,7 +124,8 @@
   "pdf": {
     "previewFailed": "Impossible de prévisualiser ce PDF. Téléchargez-le pour l’ouvrir dans une autre application.",
     "loading": "Chargement du PDF…",
-    "namedPage": "{{title}}, page {{page}}"
+    "namedPage": "{{title}}, page {{page}}",
+    "retry": "Réessayer l’aperçu"
   },
   "screenshot": {
     "singular": "Capture d’écran",

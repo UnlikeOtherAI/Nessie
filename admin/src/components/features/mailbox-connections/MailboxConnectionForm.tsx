@@ -124,6 +124,7 @@ const discoveryKey = (input: {
  * host to a password form on its own.
  */
 export const MailboxConnectionForm = ({ scope, teamId: namedTeamId, onConnected }: MailboxConnectionFormProps) => {
+  const { t } = useTranslation('mailConnections')
   const connect = useConnectMailbox()
   const { mutateAsync: discoverMailbox } = useDiscoverMailbox()
   const startComms = useStartCommsConnection()
