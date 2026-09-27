@@ -271,7 +271,8 @@
     "writeAgain": "Napište odpověď znovu níže a odešlete ji.",
     "replyTo": "Odpověď pro {{planner}}",
     "placeholder": "Odpovězte na otázky nebo napište, co změnit.",
-    "sendWhenReplied": "Odeslat můžete, až {{planner}} odpoví."
+    "sendWhenReplied": "Odeslat můžete, až {{planner}} odpoví.",
+    "replying": "{{planner}} odpovídá…"
   },
   "analysis": {
     "complexity": "Složitost",

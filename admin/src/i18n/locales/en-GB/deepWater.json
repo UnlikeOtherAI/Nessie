@@ -271,7 +271,8 @@
     "writeAgain": "Write your reply again below to send it.",
     "replyTo": "Reply to {{planner}}",
     "placeholder": "Answer the questions, or say what to change.",
-    "sendWhenReplied": "You can send this once {{planner}} has replied."
+    "sendWhenReplied": "You can send this once {{planner}} has replied.",
+    "replying": "{{planner}} is replying…"
   },
   "analysis": {
     "complexity": "Complexity",
