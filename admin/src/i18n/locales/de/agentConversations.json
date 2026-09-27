@@ -10,7 +10,8 @@
     "agentIdeaSummary": "Fasse den relevanten Kontext zusammen",
     "talkWith": "Mit {{name}} sprechen",
     "description": "Wähle links eine Unterhaltung oder beginne eine neue. Jede Unterhaltung behält ihren eigenen Kontext.",
-    "tryAsking": "Frag zum Beispiel"
+    "tryAsking": "Frag zum Beispiel",
+    "conversations": "Unterhaltungen"
   },
   "panel": {
     "back": "Zurück zur Unterhaltung",
@@ -59,7 +60,8 @@
     "tickets": "Tickets",
     "documents": "Dokumente",
     "loading": "Wird geladen…",
-    "showOlder": "Ältere anzeigen"
+    "showOlder": "Ältere anzeigen",
+    "showMore": "Mehr anzeigen"
   },
   "card": {
     "hidden": "Eine Unterhaltung, auf die du keinen Zugriff hast.",

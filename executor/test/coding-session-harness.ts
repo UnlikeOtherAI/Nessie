@@ -29,7 +29,10 @@ export const OWNER_B = 'owner-b-fedcba9876543210'
 
 export type BridgeAnswer = { ok: boolean; body: Record<string, unknown>; code?: string }
 
-export type CallOptions = { owner?: string; command?: string; daemon?: true }
+/** `commandRules: null` sends none, as a bridge reached other than through the daemon would have. */
+export type CallOptions = {
+  owner?: string; command?: string; daemon?: true; commandRules?: Record<string, unknown> | null
+}
 
 export type CodingHarness = {
   dir: string
@@ -190,6 +193,8 @@ export const createCodingHarness = async (options: {
       'nessie/command': callOptions.command ?? randomUUID(),
       ...(callOptions.owner === '' ? {} : { 'nessie/owner': callOptions.owner ?? OWNER_A }),
       ...(callOptions.daemon ? { 'nessie/daemon-control': true } : {}),
+      ...(callOptions.commandRules === null ? {}
+        : { 'nessie/command-rules': callOptions.commandRules ?? { mode: 'all', allowlist: [], denylist: [] } }),
     }
     const result = await manager.callTool('coding-sessions', tool, args, meta) as {
       code?: string; content?: { text?: string }[]; success: boolean

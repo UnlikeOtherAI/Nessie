@@ -22,9 +22,6 @@ pub async fn executor_configure(
         let current = describe(&executor_id)?;
         // Only legacy service connections need an explicit service-account ACL.
         if !crate::user_connections::owns(&executor_id) {
-        if configuration_input.get("terminalProgram").is_some() {
-            return Err("Interactive programs need a user-session connection. Add a team in this app first.".into());
-        }
         if let Some(folders) = configuration_input.get("workspaceFolders").and_then(|v| v.as_array()) {
             for folder in folders {
                 if let Some(path) = folder.get("path").and_then(|v| v.as_str()) {

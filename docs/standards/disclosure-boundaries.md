@@ -313,6 +313,12 @@ Facts not restated there:
   task, its saved instructions must scope duplicate searches to the destination
   channel and use that channel's supplied history. Do not weaken deliberate-read
   provenance or silently narrow the general search tool to solve this case.
+  `message_history` reads one conversation in order and defaults to the run's
+  own, and a `history_lookup` sub-agent is bound to one conversation: the
+  runner sets `channelId` on each of its reads, whatever the model wrote. Both
+  return only what `message_search` may return and stamp the run the same way
+  (`worker/src/run/pa-tools/message-history.ts`,
+  `worker/src/run/history-lookup.ts`).
   Historical repair requires reviewing the exact output, its attachments,
   metadata and source authors; back up the affected rows outside the checkout
   and use an explicit message allowlist with exact-content and source guards.

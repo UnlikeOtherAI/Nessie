@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import {
-  localCommandPolicyOf, localCommandPolicyPermits, newLocalCommandPolicy, parseLocalCommandPolicy,
+  localCommandPolicyOf, localCommandPolicyPermits, localTerminalCommandRefusal, newLocalCommandPolicy,
+  parseLocalCommandPolicy,
 } from '../src/command-policy.js'
 import { parseConfigurationInput } from '../src/configuration-input.js'
 
@@ -45,5 +46,32 @@ test('local configuration parses machine rules and preserves omitted settings', 
   const policy = { mode: 'all', allowlist: [], denylist: ['git push *'] }
   assert.deepEqual(parseConfigurationInput(JSON.stringify({ ...base, commandPolicy: policy })).commandPolicy, policy)
   assert.throws(() => parseConfigurationInput(JSON.stringify({ ...base, commandPolicy: null })))
-  assert.throws(() => parseConfigurationInput(JSON.stringify({ ...base, codingSessions: {}, terminalProgram: {} })))
+})
+
+test('allow-all starts any terminal program, a shell or an absolute path included; denials still win', () => {
+  const policy = { ...newLocalCommandPolicy(), denylist: ['git push *', 'rm *'] }
+  for (const argv of [['bash', '-l'], ['/bin/zsh'], ['claude', '--model', 'opus'], ['/usr/local/bin/gemini']]) {
+    assert.equal(localTerminalCommandRefusal(policy, argv, 'linux'), undefined, argv.join(' '))
+  }
+  assert.equal(localTerminalCommandRefusal(policy, ['git', 'push', 'origin'], 'linux'), 'denied')
+  assert.equal(localTerminalCommandRefusal(policy, ['/usr/bin/git', 'push'], 'linux'), 'denied', 'a path does not hide a name')
+  assert.equal(localTerminalCommandRefusal(policy, ['/opt/homebrew/bin/Git', 'push'], 'darwin'), 'denied', 'macOS finds Git as git')
+  assert.equal(localTerminalCommandRefusal(policy, ['C:\\Program Files\\Git\\cmd\\GIT.EXE', 'push'], 'win32'), 'denied')
+  assert.equal(localTerminalCommandRefusal({ ...policy, denylist: ['Git.exe push *'] }, ['git', 'push'], 'win32'), 'denied')
+  assert.equal(localTerminalCommandRefusal(policy, ['git', 'status'], 'linux'), undefined)
+  assert.equal(localTerminalCommandRefusal(policy, ['bin/claude'], 'linux'), 'invalid_program', 'relative paths depend on the folder')
+  assert.equal(localTerminalCommandRefusal(policy, [''], 'linux'), 'invalid_program')
+  assert.equal(localTerminalCommandRefusal(policy, [], 'linux'), 'invalid_program')
+})
+
+test('an allowlist starts only the named programs, found on PATH, never a shell or a path', () => {
+  const policy = { mode: 'allowlist' as const, allowlist: ['claude *', 'git status *'], denylist: [] }
+  assert.equal(localTerminalCommandRefusal(policy, ['claude'], 'linux'), undefined)
+  assert.equal(localTerminalCommandRefusal(policy, ['claude', '--continue'], 'linux'), undefined)
+  assert.equal(localTerminalCommandRefusal(policy, ['git', 'status', '-s'], 'linux'), undefined)
+  assert.equal(localTerminalCommandRefusal(policy, ['git', 'push'], 'linux'), 'not_allowlisted')
+  assert.equal(localTerminalCommandRefusal(policy, ['bash'], 'linux'), 'not_allowlisted')
+  assert.equal(localTerminalCommandRefusal(policy, ['/tmp/checkout/claude'], 'linux'), 'path_needs_allow_all',
+    'a permitted tool could leave an executable of that name anywhere')
+  assert.equal(localTerminalCommandRefusal(policy, ['Claude.exe'], 'win32'), undefined)
 })

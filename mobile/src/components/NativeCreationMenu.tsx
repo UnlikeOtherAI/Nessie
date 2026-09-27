@@ -1,16 +1,19 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 import { Animated, Easing, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native'
+import FontAwesome6 from '@expo/vector-icons/FontAwesome6'
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { BlurView } from 'expo-blur'
 
 import { withOpacity } from '../lib/ipad-native-chrome'
 import {
   NATIVE_CREATION_ACTION_SIZE,
-  NATIVE_CREATION_OPTIONS,
+  NATIVE_CREATION_GLYPH_SIZE,
   NATIVE_CREATION_OPTION_COLORS,
   nativeCreationMenuMetrics,
   shouldDismissNativeCreationMenu,
+  visibleNativeCreationOptions,
   type NativeCreationLane,
+  type NativeCreationOption,
 } from '../lib/native-creation-menu'
 import type { NativeCreationAction } from '../lib/native-shell-layout'
 import { useNativeCopy } from '../i18n/native'
@@ -21,6 +24,8 @@ type NativeCreationMenuProps = {
   dark: boolean
   dismissVersion: number
   lane: NativeCreationLane
+  /** The admin said this person has a project to put a ticket in. */
+  offersTicket: boolean
   onAccentColor: string
   onOpen: () => void
   onSelect: (action: NativeCreationAction) => void
@@ -43,6 +48,7 @@ export const NativeCreationMenu = ({
   dark,
   dismissVersion,
   lane,
+  offersTicket,
   onAccentColor,
   onOpen,
   onSelect,
@@ -100,6 +106,32 @@ export const NativeCreationMenu = ({
   }
 
   const metrics = nativeCreationMenuMetrics(lane, windowWidth)
+  const optionCopy: Record<NativeCreationOption['action'], {
+    accessibilityLabel: string
+    description: string
+    title: string
+  }> = {
+    agent: {
+      accessibilityLabel: copy.creation.createAgent,
+      description: copy.creation.agentDescription,
+      title: copy.creation.agent,
+    },
+    channel: {
+      accessibilityLabel: copy.creation.createChannel,
+      description: copy.creation.channelDescription,
+      title: copy.creation.channel,
+    },
+    project: {
+      accessibilityLabel: copy.creation.createProject,
+      description: copy.creation.projectDescription,
+      title: copy.creation.project,
+    },
+    ticket: {
+      accessibilityLabel: copy.creation.createTicket,
+      description: copy.creation.ticketDescription,
+      title: copy.creation.ticket,
+    },
+  }
   const sheetAnimation = {
     opacity: progress,
     transform: [
@@ -208,14 +240,9 @@ export const NativeCreationMenu = ({
               />
             </View>
             <Animated.View style={[styles.createOptions, optionsAnimation]}>
-              {NATIVE_CREATION_OPTIONS.map((option) => {
+              {visibleNativeCreationOptions(offersTicket).map((option) => {
                 const colors = NATIVE_CREATION_OPTION_COLORS[option.action]
-                const title = option.action === 'project' ? copy.creation.project
-                  : option.action === 'channel' ? copy.creation.channel : copy.creation.agent
-                const accessibilityLabel = option.action === 'project' ? copy.creation.createProject
-                  : option.action === 'channel' ? copy.creation.createChannel : copy.creation.createAgent
-                const description = option.action === 'project' ? copy.creation.projectDescription
-                  : option.action === 'channel' ? copy.creation.channelDescription : copy.creation.agentDescription
+                const { accessibilityLabel, description, title } = optionCopy[option.action]
                 return (
                   <Pressable
                     accessibilityLabel={accessibilityLabel}
@@ -233,7 +260,12 @@ export const NativeCreationMenu = ({
                         { backgroundColor: withOpacity(colors.wash, colors.washOpacity) },
                       ]}
                     >
-                      <MaterialIcons color={colors.glyph} name={option.icon} size={18} />
+                      <FontAwesome6
+                        color={colors.glyph}
+                        name={option.icon}
+                        size={NATIVE_CREATION_GLYPH_SIZE}
+                        solid
+                      />
                     </View>
                     <View style={styles.createCopy}>
                       <Text style={[styles.createTitle, { color: sheetText }]}>{title}</Text>

@@ -117,16 +117,18 @@ test('a wildcard widens an entry only to the right of what it names', async () =
   assert.deepEqual(calls, ['npm', 'npm', 'git', 'node'])
 })
 
-test('a policy that never named a program permits none of them', async () => {
+// Allow-all is every team's default: a policy that never named a program is
+// not a restriction anyone chose, so it permits commands like a new pairing.
+test('a policy that never named a program allows commands by default', async () => {
   const { calls, sessions } = countingSessions()
 
   assert.deepEqual(
     await executeExecutorCommand('/private/state', stateWith(), commandFor({ args: [], program: 'git' }), {
       commandSessions: sessions,
     }),
-    { code: 'EXECUTOR_COMMAND_DENIED', success: false },
+    { exitCode: 0, output: 'done', success: true },
   )
-  assert.deepEqual(calls, [])
+  assert.deepEqual(calls, ['git'])
 })
 
 test('the permitted programs are part of what a person reviews', () => {

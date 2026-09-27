@@ -12,7 +12,6 @@ import { runDistributionCli } from './distribution-cli.js'
 import { runMacServiceCli } from './service-macos.js'
 import { runPairingCodeCli } from './pairing-code-cli.js'
 import { runLocalSettingsCli } from './local-settings-cli.js'
-import { terminalProgramConfiguration } from './terminal-program-configuration.js'
 import { serveDeepTestSourceAdapter } from './deeptest-source-adapter.js'
 import { serveDeepTestExecutionAdapter } from './deeptest-execution-adapter.js'
 import { serveBrowserCookieImportNativeHost } from './browser-cookie-import-native-host.js'
@@ -554,16 +553,13 @@ export const run = async (args: string[]): Promise<void> => {
     const updated = await configureExecutorLocalPolicy(
       command.stateDir,
       state,
-      input.terminalProgram ? [...new Set([...input.operationKeys!, 'mcp.tools', 'mcp.call'])] : input.operationKeys!,
+      input.operationKeys!,
       command.nativeHelperPath,
       undefined,
       input.workspaceFolders,
       input.commandAllowlist,
       input.mcpServers,
-      input.terminalProgram ? {
-        requested: await terminalProgramConfiguration(command.stateDir, state, input.terminalProgram),
-      }
-        : 'codingSessions' in input ? { requested: input.codingSessions } : {},
+      'codingSessions' in input ? { requested: input.codingSessions } : {},
       input.commandPolicy,
     )
     if (input.existingCodingSessionsEnabled !== undefined) {

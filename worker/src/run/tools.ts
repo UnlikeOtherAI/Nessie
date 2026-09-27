@@ -32,7 +32,6 @@ import {
   runMessageDeleteTool,
   runReactTool,
   runMessageEditTool,
-  runMessageSearchTool,
   runMeetingLinkCreateTool,
   runPeopleSearchTool,
   runPersonalAssistantJoinChannelTool,
@@ -90,6 +89,7 @@ import {
 import { runSpawnSubtaskTool } from './subtask-tools.js'
 import { summarizeToolInput, wrapTool } from './tool-util.js'
 import { dispatchKbTool } from './kb-tool-dispatch.js'
+import { dispatchMessageReadTool } from './message-read-dispatch.js'
 import { dispatchSheetTool } from './sheet-tool-dispatch.js'
 import { TICKET_ACTIVITY_TOOL_RUNNERS } from './pa-tools/tickets.js'
 import { ticketWorkHostOutputRefusal, ticketWorkToolRefusal } from './execute/ticket-work-setup.js'
@@ -154,6 +154,8 @@ const executeBuiltinToolUncorrected = async (
   if (browserResult) return browserResult
   const knowledgeBaseResult = dispatchKbTool(toolName, args, context, inputSummary)
   if (knowledgeBaseResult) return knowledgeBaseResult
+  const messageReadResult = dispatchMessageReadTool(toolName, args, context, inputSummary)
+  if (messageReadResult) return messageReadResult
   const spreadsheetResult = dispatchSheetTool(toolName, args, context, inputSummary)
   if (spreadsheetResult) return spreadsheetResult
   const mailResult = await dispatchMailTool(toolName, args, context, inputSummary)
@@ -425,15 +427,6 @@ const executeBuiltinToolUncorrected = async (
     case 'cancel_scheduled_task':
       return wrapTool(inputSummary, () =>
         runCancelScheduledTaskTool(context, { id: args.id, name: args.name }),
-      )
-    case 'message_search':
-      return wrapTool(inputSummary, () =>
-        runMessageSearchTool(context, {
-          channelId:
-            typeof args.channelId === 'string' ? args.channelId : undefined,
-          limit: args.limit,
-          query: String(args.query ?? ''),
-        }),
       )
     case 'message_edit':
       return wrapTool(inputSummary, () =>

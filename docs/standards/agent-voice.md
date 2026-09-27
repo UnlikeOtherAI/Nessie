@@ -45,6 +45,15 @@ This resembles Codex's optional Stop-hook continuation, not a guarantee that
 model judgement is infallible. Verify follow-through with a real model; an
 assertion against prompt text alone cannot establish that work is finished.
 
+The shared prompt also carries one line against repeated low-value tool calls:
+before a similar call, the agent weighs whether it can add anything the earlier
+ones did not, and otherwise changes approach or answers with what it has and
+names what is unconfirmed. It is deliberately a single sentence, because the
+anchor is sent on every run. It is guidance, not a call cap: reading ten files
+or writing several ranges is still ordinary work. It does not replace giving an
+agent a cheaper way to get the fact — a run that must check a channel's history
+through `message_search` can only confirm one guessed phrase per call.
+
 Agents react rather than reply when a message needs registering but no answer.
 Two paths, both producing real `MessageReaction` rows (an emoji typed into a
 reply is still a message):

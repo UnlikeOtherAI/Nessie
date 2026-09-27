@@ -60,7 +60,7 @@ winget install --exact --id UnlikeOtherAI.NessieExecutor
 
 Open **Nessie Executor** from Start or the tray. New team connections run as
 your signed-in Windows account. The installer also provides the independent
-service-account supervisor. Personal interactive programs belong in a
+service-account supervisor. Interactive terminal programs run only in a
 user-session connection, where their login credentials are available.
 
 ## Pair a team
@@ -107,10 +107,12 @@ stored only on this computer and cannot be changed through Nessie. Nessie
 controls which people and agents may use the connection within its team.
 Stop the local daemon before changing permissions, then start it again.
 
-Codex, Gemini, Claude and other interactive programs must already be installed
-and signed in under the same account. Configure their executable and working
-folder locally. An interactive program has the OS account's access; its working
-folder is not a sandbox. Sandboxed `command.run` separately requires the
+Agents can also start Codex, Gemini, Claude, a shell or any other installed
+program in an interactive terminal on this computer, as far as these command
+rules allow; nothing else is configured. Such programs must already be
+installed and signed in under the same account, and macOS and Linux need tmux.
+A terminal program has the OS account's access, and its folder is not a
+sandbox. Sandboxed `command.run` separately requires the
 [guest runtime](../executor-protocol/sandbox-forced-egress-and-credentials.md).
 
 ## Startup, status and updates

@@ -4,12 +4,12 @@ import { createInterface } from 'node:readline'
 import { createCodingHarness } from '../test/coding-session-harness.js'
 
 // Explicit operator-run smoke, never an automatic test that spends a subscription.
-// Launch two instances of the configured real CLI and control them over the
-// executor's actual MCP transport. All state and work are temporary.
+// Start two instances of the named real CLI, as an agent names it, under
+// allow-all command rules, and control them over the executor's actual MCP
+// transport. All state and work are temporary.
 const command: unknown = JSON.parse(process.env.NESSIE_TERMINAL_SMOKE_COMMAND ?? 'null')
 assert(Array.isArray(command) && command.length && command.every((part) => typeof part === 'string'))
 const harness = await createCodingHarness({
-  codingSessions: { agents: { terminal: { command } } },
   agentEnv: { inheritUserSession: true, set: {
     PATH: process.env.PATH ?? '',
     ...(process.env.LD_LIBRARY_PATH ? { LD_LIBRARY_PATH: process.env.LD_LIBRARY_PATH } : {}),
@@ -20,7 +20,7 @@ const ids: string[] = []
 let stopped = false
 try {
   for (const title of ['Live CLI one', 'Live CLI two']) {
-    const result = await harness.call('session_start', { agent: 'terminal', root: 'work', prompt: '', title })
+    const result = await harness.call('session_start', { agent: 'terminal', command, cwd: harness.root, title })
     assert.equal(result.ok, true, JSON.stringify(result.body))
     ids.push(String(result.body.sessionId))
   }

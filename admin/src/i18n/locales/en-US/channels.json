@@ -324,6 +324,7 @@
     "edit": "Edit agent",
     "instructions": "Instructions",
     "noSystemPrompt": "No system prompt configured for this agent yet.",
+    "noCustomSystemPrompt": "No custom system prompt configured.",
     "tools": "Tools",
     "toolsDescription": "Everything {{name}} can reach in a run.",
     "open": "Open agent"
