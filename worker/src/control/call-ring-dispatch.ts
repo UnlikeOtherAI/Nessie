@@ -7,9 +7,11 @@ import type {
   CallRingDispatchJobPayload,
 } from '@nessie/schemas'
 import type { PushPayload, WebPushCredentials } from '@nessie/push'
+import type { UiLanguage } from '@nessie/schemas'
 
 import { shouldSuppressPushForPreferences } from './push-preferences.js'
 import { defaultPushRetryDelayMs } from './push-retry.js'
+import { formatPushCopy } from './push-notification-copy.js'
 import {
   deliverToRecipients,
   loadPushCredentials,
@@ -109,8 +111,8 @@ const loadCallPushContext = async (
 const ringPath = (context: CallPushContext): string =>
   `/channels/${context.channelId}?incomingCall=${context.callId}`
 
-const nativeRingPayload = (context: CallPushContext): PushPayload => ({
-  body: `${context.startedByDisplayName} is calling in ${context.channelLabel}`,
+const nativeRingPayload = (context: CallPushContext, locale: UiLanguage = 'en-GB'): PushPayload => ({
+  body: formatPushCopy(locale, 'incomingCallBody', { actor: context.startedByDisplayName, channel: context.channelLabel }),
   category: CALL_PUSH_CATEGORY,
   collapseId: context.callId,
   data: {
@@ -121,16 +123,16 @@ const nativeRingPayload = (context: CallPushContext): PushPayload => ({
     version: CALL_PUSH_PROTOCOL_VERSION,
   },
   priority: 'high',
-  title: 'Incoming call',
+  title: formatPushCopy(locale, 'incomingCallTitle'),
 })
 
-const webRingPayload = (context: CallPushContext, authSecret: string): PushPayload => {
+const webRingPayload = (context: CallPushContext, authSecret: string, locale: UiLanguage = 'en-GB'): PushPayload => {
   if (!context.meetingUri || !context.ringExpiresAt) {
     throw new Error('A ringing call must have a meeting URI and expiry')
   }
   const expiresAt = Math.floor(context.ringExpiresAt.getTime() / 1000)
   return {
-    ...nativeRingPayload(context),
+    ...nativeRingPayload(context, locale),
     data: {
       ...nativeRingPayload(context).data,
       acceptToken: issueCallActionToken({
@@ -182,6 +184,8 @@ const deliver = async (
     now: deps.now ?? (() => new Date()),
     organizationId: context.organizationId,
     payload,
+    ...(kind === 'ring' ? { payloadForLocale: (locale: UiLanguage) => nativeRingPayload(context, locale) } : {}),
+    ...(kind === 'ring' ? { webPayloadForLocale: (locale: UiLanguage) => webRingPayload(context, deps.authSecret, locale) } : {}),
     prisma: deps.prisma,
     recipientIds: [context.userId],
     retryDelayMs: deps.retryDelayMs ?? defaultPushRetryDelayMs,
