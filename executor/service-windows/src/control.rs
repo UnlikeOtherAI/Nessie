@@ -87,6 +87,10 @@ impl Control {
                 Ok(_) => Response::Ok { executors: supervisor.statuses() },
                 Err(reason) => Response::error(reason),
             },
+            Command::Remove { executor_id } => match supervisor.remove(&executor_id, client_sid) {
+                Ok(signed_off) => Response::Removed { signed_off },
+                Err(reason) => Response::error(reason),
+            },
             Command::Configure { executor_id, operation_keys } => match supervisor.configure(&executor_id, &operation_keys) {
                 Ok(_) => Response::Ok { executors: supervisor.statuses() },
                 Err(reason) => Response::error(reason),
@@ -151,6 +155,21 @@ mod tests {
         );
     }
 
+    /// Removing refuses in words before anything runs: an unpaired id never
+    /// spawns the packaged CLI, and nothing on disk changes.
+    #[test]
+    fn removing_an_unpaired_executor_is_refused_before_anything_runs() {
+        let directory = tempfile::tempdir().expect("a temporary directory");
+        assert_eq!(
+            control(directory.path()).handle(
+                Command::Remove { executor_id: "00000000-0000-4000-8000-000000000001".to_owned() },
+                None,
+            ),
+            Response::error("This executor has not been paired on this computer."),
+        );
+        assert!(!directory.path().join("executors").exists());
+    }
+
     #[test]
     fn stopping_something_that_is_not_running_is_not_an_error() {
         let directory = tempfile::tempdir().expect("a temporary directory");
@@ -177,6 +196,7 @@ mod tests {
             Command::PairingConfirm { claim_digest: format!("sha256:{}", "0".repeat(64)) },
             Command::Start { executor_id: "00000000-0000-4000-8000-000000000001".to_owned() },
             Command::Stop { executor_id: "00000000-0000-4000-8000-000000000001".to_owned() },
+            Command::Remove { executor_id: "00000000-0000-4000-8000-000000000001".to_owned() },
         ] {
             assert_eq!(control.handle(command, None), Response::error(refusal));
         }
