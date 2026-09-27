@@ -93,9 +93,13 @@ const describeAlert = (
       : translate('alertRow.missedCall', { actor })
   }
   if (alert.isAnnouncement) {
-    return `${actor} posted an announcement${alert.channelLabel ? ` in ${alert.channelLabel}` : ''}`
+    return alert.channelLabel
+      ? translate('alertRow.announcedIn', { actor, channel: alert.channelLabel })
+      : translate('alertRow.announced')
   }
-  return `${actor} mentioned you${alert.channelLabel ? ` in ${alert.channelLabel}` : ''}`
+  return alert.channelLabel
+    ? translate('alertRow.mentionedIn', { actor, channel: alert.channelLabel })
+    : translate('alertRow.mentioned', { actor })
 }
 
 export const AlertRow = ({

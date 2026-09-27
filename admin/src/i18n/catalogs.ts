@@ -208,6 +208,13 @@ import deAnnouncements from './locales/de/announcements.json'
 import frAnnouncements from './locales/fr/announcements.json'
 import itAnnouncements from './locales/it/announcements.json'
 import esAnnouncements from './locales/es/announcements.json'
+import enGBExecutors from './locales/en-GB/executors.json'
+import enUSExecutors from './locales/en-US/executors.json'
+import csExecutors from './locales/cs/executors.json'
+import deExecutors from './locales/de/executors.json'
+import frExecutors from './locales/fr/executors.json'
+import itExecutors from './locales/it/executors.json'
+import esExecutors from './locales/es/executors.json'
 import type { Language } from './languages'
 import { translationNamespaces, type TranslationNamespace } from './namespaces'
 
@@ -243,6 +250,7 @@ export const catalogs = {
     deepWater: enGBDeepWater,
     workflowTools: enGBWorkflowTools,
     settingsConnections: enGBSettingsConnections,
+    executors: enGBExecutors,
   },
   'en-US': {
     accountMenu: enUSAccountMenu,
@@ -275,6 +283,7 @@ export const catalogs = {
     deepWater: enUSDeepWater,
     workflowTools: enUSWorkflowTools,
     settingsConnections: enUSSettingsConnections,
+    executors: enUSExecutors,
   },
   'cs': {
     accountMenu: csAccountMenu,
@@ -307,6 +316,7 @@ export const catalogs = {
     deepWater: csDeepWater,
     workflowTools: csWorkflowTools,
     settingsConnections: csSettingsConnections,
+    executors: csExecutors,
   },
   'de': {
     accountMenu: deAccountMenu,
@@ -339,6 +349,7 @@ export const catalogs = {
     deepWater: deDeepWater,
     workflowTools: deWorkflowTools,
     settingsConnections: deSettingsConnections,
+    executors: deExecutors,
   },
   'fr': {
     accountMenu: frAccountMenu,
@@ -371,6 +382,7 @@ export const catalogs = {
     deepWater: frDeepWater,
     workflowTools: frWorkflowTools,
     settingsConnections: frSettingsConnections,
+    executors: frExecutors,
   },
   'it': {
     accountMenu: itAccountMenu,
@@ -403,6 +415,7 @@ export const catalogs = {
     deepWater: itDeepWater,
     workflowTools: itWorkflowTools,
     settingsConnections: itSettingsConnections,
+    executors: itExecutors,
   },
   'es': {
     accountMenu: esAccountMenu,
@@ -435,6 +448,7 @@ export const catalogs = {
     deepWater: esDeepWater,
     workflowTools: esWorkflowTools,
     settingsConnections: esSettingsConnections,
+    executors: esExecutors,
   },
 } satisfies Record<Language, Record<TranslationNamespace, unknown>>
 

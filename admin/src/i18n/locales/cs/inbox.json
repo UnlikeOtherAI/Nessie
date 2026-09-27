@@ -56,6 +56,8 @@
     "mentionedIn": "Máte zmínku od {{actor}} v {{channel}}",
     "mentioned": "Máte zmínku od {{actor}}",
     "accepting": "Přijímání…",
-    "accept": "Přijmout"
+    "accept": "Přijmout",
+    "announced": "Zveřejnil/a oznámení",
+    "announcedIn": "{{actor}} zveřejnil/a oznámení v kanálu {{channel}}"
   }
 }

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { AgentRecord } from '../../../lib/api-client'
 import { useEndExecutorLease, useOwnExecutorLeases } from '../../../facades/executors/leases'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
@@ -11,8 +12,6 @@ type ExecutorLeaseProps = {
   threadId: string
 }
 
-const END_FAILED = 'Local apps could not be ended. Try again.'
-
 const agentNameOf = (agents: ExecutorLeaseProps['agents'], agentId: string): string | null =>
   agents.find((agent) => agent.id === agentId)?.name ?? null
 
@@ -22,13 +21,14 @@ const agentNameOf = (agents: ExecutorLeaseProps['agents'], agentId: string): str
  * the machine is out of reach while it is not.
  */
 const useEndLease = () => {
+  const { t } = useTranslation('executors')
   const end = useEndExecutorLease()
   const [failed, setFailed] = useState<{ leaseId: string; message: string } | null>(null)
   return {
     end: (leaseId: string) => {
       setFailed(null)
       end.mutate(leaseId, {
-        onError: (error) => setFailed({ leaseId, message: formErrorMessage(error, END_FAILED) }),
+        onError: (error) => setFailed({ leaseId, message: formErrorMessage(error, t('lease.endFailed')) }),
       })
     },
     failureFor: (leaseId: string) => (failed?.leaseId === leaseId ? failed.message : null),
@@ -53,6 +53,7 @@ export const ExecutorLeaseIndicator = ({
   rootMessageId,
   threadId,
 }: ExecutorLeaseProps & { rootMessageId: string | null }) => {
+  const { t, i18n } = useTranslation('executors')
   const { data: threadLeases = [] } = useOwnExecutorLeases(threadId)
   const leases = executorLeasesCarriedFrom(threadLeases, rootMessageId)
   const { end, failureFor, pending } = useEndLease()
@@ -69,21 +70,25 @@ export const ExecutorLeaseIndicator = ({
             height="control"
             key={lease.id}
             radius="chip"
-            title={failure ?? executorLeaseDescription(lease, agentName)}
+            title={failure ?? executorLeaseDescription(
+              lease, agentName, t, i18n.resolvedLanguage ?? i18n.language,
+            )}
             tone={failure ? 'danger' : 'accent'}
             uppercase={false}
           >
             <span className="admin-compose-lease-label" role={failure ? 'alert' : undefined}>
-              {failure ?? executorLeaseLabel(lease, severalAgents ? agentName : null)}
+              {failure ?? executorLeaseLabel(
+                lease, severalAgents ? agentName : null, t, i18n.resolvedLanguage ?? i18n.language,
+              )}
             </span>
             <button
-              aria-label={`End local apps on ${lease.executorLabel}`}
+              aria-label={t('lease.endOnComputer', { executor: lease.executorLabel })}
               className="admin-compose-lease-end"
               disabled={pending}
               onClick={() => end(lease.id)}
               type="button"
             >
-              End
+              {t('lease.end')}
             </button>
           </Pill>
         )
@@ -100,6 +105,7 @@ export const ExecutorLeaseIndicator = ({
  * indicator, can read and end it.
  */
 export const ExecutorLeaseLauncherNotice = ({ agents, threadId }: ExecutorLeaseProps) => {
+  const { t, i18n } = useTranslation('executors')
   const { data: leases = [] } = useOwnExecutorLeases(threadId)
   const { end, failureFor, pending } = useEndLease()
   if (leases.length === 0) return null
@@ -109,16 +115,18 @@ export const ExecutorLeaseLauncherNotice = ({ agents, threadId }: ExecutorLeaseP
         <div className="grid gap-2" key={lease.id}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="min-w-0 flex-1 text-sm text-[color:var(--tx2)]">
-              {executorLeaseDescription(lease, agentNameOf(agents, lease.agentId))}
+              {executorLeaseDescription(
+                lease, agentNameOf(agents, lease.agentId), t, i18n.resolvedLanguage ?? i18n.language,
+              )}
             </p>
             <button
-              aria-label={`End local apps on ${lease.executorLabel}`}
+              aria-label={t('lease.endOnComputer', { executor: lease.executorLabel })}
               className="admin-button admin-button-secondary"
               disabled={pending}
               onClick={() => end(lease.id)}
               type="button"
             >
-              End
+              {t('lease.end')}
             </button>
           </div>
           <FormError>{failureFor(lease.id)}</FormError>

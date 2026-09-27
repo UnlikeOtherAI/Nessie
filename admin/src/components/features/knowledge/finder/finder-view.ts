@@ -54,22 +54,22 @@ export const finderViewOptions = (): Array<{
   {
     icon: faSitemap,
     outlineIcon: ListTree,
-    label: 'Tree',
-    title: 'Browse all folders in one guided tree',
+    label: finderText('viewTree', 'Tree'),
+    title: finderText('viewTreeTitle', 'Browse all folders in one guided tree'),
     value: 'tree',
   },
   {
     icon: faColumns,
     outlineIcon: Columns3,
-    label: 'Columns',
-    title: 'Browse folders in sliding columns',
+    label: finderText('viewColumns', 'Columns'),
+    title: finderText('viewColumnsTitle', 'Browse folders in sliding columns'),
     value: 'columns',
   },
   {
     icon: faList,
     outlineIcon: List,
-    label: 'List',
-    title: 'One folder at a time, with size, date and kind',
+    label: finderText('viewList', 'List'),
+    title: finderText('viewListTitle', 'One folder at a time, with size, date and kind'),
     value: 'list',
   },
 ]

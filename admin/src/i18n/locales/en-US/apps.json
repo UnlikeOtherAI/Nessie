@@ -151,7 +151,8 @@
     "connectedJustNow": "Connected just now",
     "connectedOn": "Connected on {{date}}",
     "noProjectsYet": "No projects yet.",
-    "emptyCapabilityList": "Nothing to list yet. Once this app is connected, everything it can do shows up here."
+    "emptyCapabilityList": "Nothing to list yet. Once this app is connected, everything it can do shows up here.",
+    "providerLine": "by {{vendor}} · {{category}}"
   },
   "connect": {
     "reviewTitle": "Review connection to {{name}}",
