@@ -167,6 +167,17 @@ a phone cannot become multi-column by rotating. The shell frame carries
 `navigation === 'single'`; no page reads a breakpoint to decide its
 container. Pinned by `admin/test/navigation-layout.test.ts`.
 
+For an explicitly identified native iPad, the tablet lane uses the available
+width (at least 600px), never the current height. The iOS wrapper shortens its
+WebView when a keyboard opens or moves; that must not switch navigation trees,
+recreate the composer and dismiss the keyboard. `useTabletShell` and
+`useNavigationLayout` share this predicate. Narrow Split View still selects
+`single`; other native devices keep the two-dimensional tablet gate and the
+explicit large-phone-landscape exception. The headless `test:e2e:overlay-layer`
+suite drives the real New message screen through repeated keyboard-frame
+resizes, checking editor identity, focus and typed content on iPad and iPhone.
+It models the wrapper's viewport changes, not the OS keyboard itself.
+
 On `split` the shell's detail column (`main`) mounts the same stack
 (`PhoneNavigationViewport layout="split"`), and the registry reads
 differently there (`surfaceScreen(pathname, layout)`):

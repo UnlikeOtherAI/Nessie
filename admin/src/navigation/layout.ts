@@ -13,7 +13,7 @@ export type NavigationLayout = 'single' | 'split'
 export type NavigationLayoutInput = {
   // Below the `md` band (the viewport store's `!atLeast.md`).
   narrow: boolean
-  // The native tablet lane: both dimensions at least 600 px.
+  // The native tablet lane: 600px width on a known iPad, both axes otherwise.
   tabletMin: boolean
   reactNativeWebView: boolean
   // An unfolded iPhone reporting landscape: adjacent columns while it lasts.
