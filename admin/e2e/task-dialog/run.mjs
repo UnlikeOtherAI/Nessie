@@ -518,6 +518,26 @@ try {
     await again.close()
   }
 
+  // 34 — Ticket on a phone: where it goes, first in the meta group.
+  {
+    const phoneTicket = await browser.newContext({
+      hasTouch: true, isMobile: true, viewport: { height: 812, width: 375 },
+    })
+    await routeBytes(phoneTicket)
+    const page = await open(phoneTicket, 'scenario=ticket')
+    const dialog = page.getByRole('dialog', { name: 'New task' })
+    await dialog.getByRole('combobox', { name: 'Board' }).waitFor()
+    const destination = await box(dialog.getByRole('combobox', { name: 'Project' }))
+    const priority = await box(dialog.locator('.task-dialog-meta').getByText('Priority', { exact: true }))
+    assert.ok(destination.y < priority.y, 'project and board come before the fields that depend on them')
+    const scroll = await page.evaluate(() => document.documentElement.scrollWidth)
+    assert.ok(scroll <= 375, `no sideways scroll on a phone (${scroll})`)
+    await dialog.getByRole('combobox', { name: 'Project' }).scrollIntoViewIfNeeded()
+    await settled(page)
+    await page.screenshot({ path: shot('34-phone-ticket.png') })
+    await phoneTicket.close()
+  }
+
   // 12, 13 — removing a file asks why, and the row stays, saying so.
   {
     const page = await open(desktop, 'scenario=details')
@@ -525,8 +545,8 @@ try {
     const attachments = dialog.getByTestId('task-attachments')
     await attachments.getByRole('button', { name: 'Remove profile.png' }).click()
     const confirm = page.getByRole('dialog', { name: 'Remove “profile.png”?' })
-    await confirm.getByText('It stays on the ticket, marked as removed by you, and can still be downloaded.').waitFor()
-    await confirm.getByText('It is shown in the description and keeps rendering there.').waitFor()
+    await confirm.getByText('The file stays on the ticket, marked as removed by you, and can still be downloaded.').waitFor()
+    await confirm.getByText('It is shown in the description and continues to appear there.').waitFor()
     await confirm.getByText('Optional — why it is being removed').waitFor()
     const reasonBox = confirm.getByRole('textbox', { name: 'Reason' })
     assert.ok(await reasonBox.evaluate((node) => node === document.activeElement), 'the reason has focus')
@@ -592,7 +612,7 @@ try {
     await page.getByRole('button', { name: 'Cancel' }).click()
     // A source-owned label: the name is locked, the colour is not.
     assert.equal(await page.getByRole('button', { name: 'Rename Bug' }).count(), 0)
-    await page.getByText('Linear owns the name; colour is yours.').first().waitFor()
+    await page.getByText('Linear owns the name; colour is yours').first().waitFor()
     assert.ok(await page.getByRole('button', { name: /Colour of Bug/ }).isEnabled())
     await page.getByRole('button', { name: 'Rename Performance' }).click()
     const nameInput = page.getByRole('textbox', { name: 'Name of Performance' })
@@ -633,15 +653,15 @@ try {
   // nothing said on the ticket, and the card's avatar with its state dot.
   {
     const CHIP_STATES = [
-      ['active', 'active', /^Perf agent · working · started /, /Last woken .+: a comment · wake 3 of 30/, true],
+      ['active', 'active', /^Perf agent · working · started /, /Last woken .+: a comment · 3 of 30 wakes/, true],
       ['nolink', 'active', /^Perf agent · working · started /, /Last woken .+: a comment/, false],
       ['parked', 'parked', /^Perf agent · parked · /, /Parked while the ticket is in review\./, true],
       // The ticket sits in a start-work column; the chip must not say moving it back resumes it.
       ['reentry', 'parked', /^Perf agent · parked · /,
-        /Moved back by an agent, so work did not resume\. A person who can edit the board can resume it\./, true],
-      ['stopped', 'failed', /^Perf agent · stopped · /,
+        /Moved back by an agent, so work did not resume\. A person with board access can resume it\./, true],
+      ['stopped', 'failed', /^Perf agent · failed · /,
         /Stopped: 30 wakes used\. Move the ticket out of and back into a start-work column to continue\./, true],
-      ['done', 'done', /^Perf agent · done · /, /The ticket left the flow/, true],
+      ['done', 'done', /^Perf agent · finished · /, /The ticket left the flow/, true],
     ]
     for (const [state, status, headline, line, linked] of CHIP_STATES) {
       const page = await open(desktop, `scenario=details&work=${state}`)
@@ -700,7 +720,7 @@ try {
     await skip.waitFor()
     assert.equal(
       (await skip.innerText()).trim(),
-      'Perf agent: Moved by an agent, so work did not start. A person who can edit the board can start it.',
+      'Perf agent: Moved by an agent; a person with board access can start the work.',
     )
     assert.equal(await page.getByTestId('ticket-work-chip').count(), 0, 'no work, so no chip, only the reason')
     await settled(page)
@@ -758,21 +778,6 @@ try {
     await page.screenshot({ path: shot('09-phone-labels-open.png') })
     await page.close()
   }
-  // 34 — Ticket on a phone: where it goes, first in the meta group.
-  {
-    const page = await open(phone, 'scenario=ticket')
-    const dialog = page.getByRole('dialog', { name: 'New task' })
-    await dialog.getByRole('combobox', { name: 'Board' }).waitFor()
-    const destination = await box(dialog.getByRole('combobox', { name: 'Project' }))
-    const priority = await box(dialog.getByRole('radiogroup', { name: 'Priority' }))
-    assert.ok(destination.y < priority.y, 'project and board come before the fields that depend on them')
-    const scroll = await page.evaluate(() => document.documentElement.scrollWidth)
-    assert.ok(scroll <= 375, `no sideways scroll on a phone (${scroll})`)
-    await dialog.getByRole('combobox', { name: 'Project' }).scrollIntoViewIfNeeded()
-    await settled(page)
-    await page.screenshot({ path: shot('34-phone-ticket.png') })
-    await page.close()
-  }
   // 18 — the work chip on a phone: first in the meta group, under the title.
   {
     const page = await open(phone, 'scenario=details&work=active')
@@ -824,7 +829,7 @@ try {
       const { chip, page } = await chipOf('scenario=details&work=reminder')
       const reminder = chip.getByTestId('ticket-work-reminder')
       assert.match(await reminder.innerText(), /^Checking back at \S.* — waiting for CI\s*Cancel$/)
-      assert.match(await chip.innerText(), /Last woken .+: nothing else was scheduled · wake 3 of 30/)
+      assert.match(await chip.innerText(), /Last woken .+: nothing else was scheduled · 3 of 30 wakes/)
       const cancel = reminder.getByRole('button', { name: 'Cancel' })
       const target = await box(cancel)
       assert.ok(target.x + target.width <= width, 'Cancel is on screen')
@@ -961,7 +966,7 @@ try {
     // coming, and its machine going offline and coming back.
     {
       const { chip, dialog, page } = await chipOf('machine-history')
-      assert.match(await chip.innerText(), /Last woken .+: the machine came back · wake 6 of 30/)
+      assert.match(await chip.innerText(), /Last woken .+: the machine came back · 6 of 30 wakes/)
       const history = dialog.getByTestId('ticket-work-history')
       assert.match(await history.locator('summary').innerText(), /^Work history \(5\)$/)
       await history.locator('summary').click()
@@ -986,7 +991,7 @@ try {
       const { chip, page } = await chipOf('session-wake')
       assert.equal(await chip.getAttribute('data-work-status'), 'active')
       assert.match(await chip.getByTestId('ticket-work-headline').innerText(), /^Perf agent · working · started /)
-      assert.match(await chip.innerText(), /Last woken .+: a coding session’s turn ended · wake 7 of 30/)
+      assert.match(await chip.innerText(), /Last woken .+: a coding session’s turn ended · 7 of 30 wakes/)
       assert.equal(await chip.getByTestId('ticket-work-state').count(), 0, 'working work has no state line')
       assert.doesNotMatch(await chip.innerText(), NAMES_A_MACHINE, 'the wake names no machine')
       await settled(page)

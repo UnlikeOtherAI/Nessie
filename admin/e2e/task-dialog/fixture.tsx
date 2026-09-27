@@ -14,7 +14,7 @@ import type {
 
 import { KanbanCard } from '../../src/components/features/projects/kanban/KanbanCard'
 import { TaskDialog } from '../../src/components/features/projects/kanban/TaskDialog'
-import { initializeLocalization } from '../../src/i18n/i18n'
+import { initializeLocalization, LANGUAGE_STORAGE_KEY } from '../../src/i18n/i18n'
 import { LocalBackProvider, useLocalBackSnapshot } from '../../src/navigation/LocalBackContext'
 import { BoardSettingsPage } from '../../src/pages/project/BoardSettingsPage'
 import { AgentIdentityProvider } from '../../src/providers/AgentIdentityProvider'
@@ -535,7 +535,13 @@ const Scenario = () => {
 }
 
 // The dialog's words come from the catalogues; without them every label is its
-// key, and the runner finds nothing by the name a person reads.
+// key, and the runner finds nothing by the name a person reads. The product's
+// default language, not the machine's: the runner reads British copy.
+try {
+  window.localStorage.setItem(LANGUAGE_STORAGE_KEY, 'en-GB')
+} catch {
+  // Without storage the machine's language decides, and British copy may not match.
+}
 await initializeLocalization()
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={queryClient}>
