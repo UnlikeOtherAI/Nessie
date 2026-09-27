@@ -1,18 +1,22 @@
 import { useMemo, useState } from 'react'
 import { useUpdatePreferences } from '../../facades/auth/hooks'
 import { useChannels, useSetChannelMute } from '../../facades/channels/hooks'
+import { formErrorMessage } from '../../facades/forms/form-errors'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useFocusMode } from '../../providers/FocusModeProvider'
 import type { PageHeaderAction } from '../../components/shared/ResponsivePageHeader'
+import {
+  conversationName,
+  MutedConversationsList,
+  mutedConversations,
+} from './notifications/MutedConversationsSection'
 import { NotificationPreferencesForm } from './notifications/NotificationPreferencesForm'
 import { FeedbackBanner, type SettingsFeedback } from './FeedbackBanner'
 import { SettingsPanel } from '../../components/shared/SettingsPanel'
 import { SectionLabel } from '../../components/primitives/SectionLabel'
 import { Switch } from '../../components/primitives/Switch'
 import { Card } from '../../components/shared/Card'
-import { EmptyState } from '../../components/shared/EmptyState'
 import { QueryState } from '../../components/shared/QueryState'
-import { Row, RowList } from '../../components/shared/RowList'
 
 const getBrowserTimeZone = (): string =>
   Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
@@ -33,23 +37,22 @@ export const NotificationsPage = () => {
     return null
   }
 
-  const saveChannelMute = async (
-    channelId: string,
-    previousMuted: boolean,
-    nextMuted: boolean,
-  ) => {
+  // Unmute leaves the list at once; a failed save puts the row back and says why.
+  const unmute = async (channelId: string) => {
+    const channel = channels.find((candidate) => candidate.id === channelId)
+    const name = channel ? conversationName(channel) : 'The conversation'
     setChannelFeedback(null)
-    setChannelMuteOverrides((current) => ({ ...current, [channelId]: nextMuted }))
+    setChannelMuteOverrides((current) => ({ ...current, [channelId]: false }))
 
     try {
-      const result = await setChannelMute.mutateAsync({ channelId, muted: nextMuted })
+      const result = await setChannelMute.mutateAsync({ channelId, muted: false })
       setChannelMuteOverrides((current) => ({ ...current, [channelId]: result.muted }))
-      setChannelFeedback({ kind: 'success', message: 'Channel notification setting saved.' })
+      setChannelFeedback({ kind: 'success', message: `${name} is no longer muted.` })
     } catch (error) {
-      setChannelMuteOverrides((current) => ({ ...current, [channelId]: previousMuted }))
+      setChannelMuteOverrides((current) => ({ ...current, [channelId]: true }))
       setChannelFeedback({
         kind: 'error',
-        message: error instanceof Error ? error.message : 'Failed to save channel setting.',
+        message: formErrorMessage(error, `${name} could not be unmuted.`),
       })
     }
   }
@@ -105,52 +108,21 @@ export const NotificationsPage = () => {
         </div>
 
         <Card variant="section">
-          <SectionLabel>Muted channels</SectionLabel>
+          <SectionLabel>Muted conversations</SectionLabel>
           <div className="mt-4">
             <QueryState
               className="py-4"
-              errorLabel="Failed to load channels."
-              loadingLabel="Loading channels…"
+              errorLabel="Muted conversations could not be loaded."
+              loadingLabel="Loading muted conversations…"
               query={channelsQuery}
             >
-              {() =>
-                channels.length === 0 ? (
-                  <EmptyState>No channels available.</EmptyState>
-                ) : (
-                  <RowList label="Muted channels">
-                    {channels.map((channel) => {
-                      const muted = channelMuteOverrides[channel.id] ?? channel.muted ?? false
-                      const pending =
-                        setChannelMute.isPending
-                        && setChannelMute.variables?.channelId === channel.id
-
-                      return (
-                        <Row
-                          key={channel.id}
-                          subtitle={muted ? 'Muted' : channel.visibility}
-                          title={`#${channel.label}`}
-                          trailing={
-                            <>
-                              <Switch
-                                checked={muted}
-                                disabled={pending}
-                                label={`Toggle ${channel.label} notifications`}
-                                onChange={(nextMuted) =>
-                                  void saveChannelMute(channel.id, muted, nextMuted)}
-                              />
-                              {pending ? (
-                                <span className="sr-only" role="status">
-                                  Saving channel notification setting
-                                </span>
-                              ) : null}
-                            </>
-                          }
-                        />
-                      )
-                    })}
-                  </RowList>
-                )
-              }
+              {() => (
+                <MutedConversationsList
+                  conversations={mutedConversations(channels, channelMuteOverrides)}
+                  onUnmute={(channelId) => void unmute(channelId)}
+                  pendingId={setChannelMute.isPending ? setChannelMute.variables?.channelId ?? null : null}
+                />
+              )}
             </QueryState>
           </div>
           <div className="mt-3">

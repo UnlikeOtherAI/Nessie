@@ -35,12 +35,11 @@ const actionButtonClass = (
     : 'admin-button admin-button-secondary admin-button-compact'
 
 /**
- * The prototype's "Your plan" box, on the usage view. Reads the same
+ * The "Your plan" box, on the usage view. Reads the same
  * `useUoaBillingStatement()` query `UoaBillingStatementPanel` uses (same
  * cache key, so switching between the usage and statement views never
- * double-fetches) — "Compare plans" and "Upgrade plan" both run the real
- * `upgrade` hosted action; there is no separate in-app plan-comparison
- * screen to route "Compare plans" to.
+ * double-fetches). Its one action is the billing service's own `upgrade`,
+ * under the label the service gives it.
  */
 export const UoaBillingPlanSummary = () => {
   const statement = useUoaBillingStatement()
@@ -74,15 +73,6 @@ export const UoaBillingPlanSummary = () => {
         </div>
         {upgrade && (
           <div className="flex flex-none items-center gap-3">
-            <button
-              className="text-sm text-[color:var(--tx2)] hover:text-[color:var(--tx)]"
-              disabled={!upgrade.enabled || hostedAction.isPending}
-              onClick={runUpgrade}
-              title={upgrade.disabled_reason ?? undefined}
-              type="button"
-            >
-              Compare plans
-            </button>
             <button
               className="admin-button admin-button-primary"
               disabled={!upgrade.enabled || hostedAction.isPending}
@@ -160,12 +150,7 @@ export const UoaBillingStatementPanel = () => {
   return (
     <section data-testid="uoa-billing-statement" className="grid gap-8">
       <div>
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <p className="max-w-2xl text-[color:var(--tx2)]">
-            UnlikeOtherAI billing (SSO) supplies this complete statement — plan terms, usage
-            rating, service attribution, line items, and actions. Nessie does not calculate
-            commercial billing.
-          </p>
+        <div className="flex flex-wrap items-start justify-end gap-4">
           {data && (
             <Pill tone="outline">
               {data.period.key} · {data.period.state}
@@ -229,7 +214,7 @@ export const UoaBillingStatementPanel = () => {
                     {data.subscription?.cancel_at_period_end
                       ? 'Cancellation is scheduled'
                       : data.subscription
-                        ? 'Subscription managed by SSO'
+                        ? 'Managed by your sign-in provider'
                         : 'No direct subscription'}
                   </div>
                 </div>

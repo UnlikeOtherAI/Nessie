@@ -13,7 +13,7 @@ type StatusesTableProps = {
 }
 
 const SKELETON_ROWS = 4
-const COLUMN_COUNT = 5
+const COLUMN_COUNT = 4
 
 const TableFrame = ({ children }: { children: React.ReactNode }) => (
   <ExpandableTable
@@ -21,7 +21,10 @@ const TableFrame = ({ children }: { children: React.ReactNode }) => (
     expandable={false}
     label="Status table"
   >
-    <table className="admin-table w-full border-collapse">{children}</table>
+    {/* `data-layout="fixed"` lifts the shared viewport's 10rem floor on every
+        cell (styles.css), which held the 36px icon column at 160px and left
+        the icon stranded far from its label. */}
+    <table className="admin-table w-full border-collapse" data-layout="fixed">{children}</table>
   </ExpandableTable>
 )
 
@@ -35,7 +38,6 @@ const HeaderRow = () => (
     <tr className="border-b border-[color:var(--sep)]">
       <th className={`${headerClass} pl-4`} colSpan={2} scope="col">Status</th>
       <th className={`${headerClass} hidden md:table-cell`} scope="col">Schedules</th>
-      <th className={`${headerClass} hidden md:table-cell`} scope="col">Contact rules</th>
       <th className={headerClass} scope="col"><span className="sr-only">Open</span></th>
     </tr>
   </thead>
@@ -43,7 +45,9 @@ const HeaderRow = () => (
 
 // The zebra-striped, paginated status table — the same frame every other
 // browsable list in the admin uses, through the shared `.admin-table` rules in
-// styles.css.
+// styles.css. The response agent and contact rules a status can store are not
+// shown: nothing acts on them yet (plan §9, §12.7), so a column counting them
+// would promise behaviour that does not happen. Their data is kept.
 export const StatusesTable = ({
   emptyMessage,
   isLoading,
@@ -112,17 +116,9 @@ export const StatusesTable = ({
                   <Pill height="control" tone="success" uppercase={false}>Active</Pill>
                 ) : null}
               </div>
-              {status.agentEnabled ? (
-                <div className="truncate text-xs text-[color:var(--tx3)]">
-                  Response agent answers during this status
-                </div>
-              ) : null}
             </td>
             <td className="hidden w-28 px-3 py-2.5 align-middle text-xs tabular-nums text-[color:var(--tx2)] md:table-cell">
               {status.schedules.length}
-            </td>
-            <td className="hidden w-32 px-3 py-2.5 align-middle text-xs tabular-nums text-[color:var(--tx2)] md:table-cell">
-              {status.rules.length}
             </td>
             <td className="w-9 py-2.5 pl-0 pr-4 text-right align-middle">
               <FontAwesomeIcon className="h-3 w-3 text-[color:var(--tx3)]" icon={faChevronRight} />

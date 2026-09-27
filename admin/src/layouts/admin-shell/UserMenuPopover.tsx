@@ -1,9 +1,11 @@
 import { type RefObject } from 'react'
 import { Link } from 'react-router-dom'
-import { CircleHelp, LogOut, Newspaper, Settings } from 'lucide-react'
+import { Bell, CircleHelp, LogOut, Newspaper, Settings } from 'lucide-react'
 import type { MeUser } from '@nessie/schemas'
 import { Popover } from '../../components/overlays/Popover'
+import { UnreadBadge } from '../../components/primitives/UnreadBadge'
 import { UserAvatar } from '../../components/shared/UserAvatar'
+import { useAttentionSummary } from '../../facades/alerts/hooks'
 import { useFocusMode } from '../../providers/FocusModeProvider'
 import { PresenceControl } from './user-menu/PresenceControl'
 import { StatusSection } from './user-menu/StatusSection'
@@ -27,9 +29,15 @@ type UserMenuPopoverProps = {
 // — beside it on the rail, beneath its right edge in the top bar — through the
 // one Popover primitive, so the flip and clamp are not its business.
 //
-// Availability · Status · News · Your settings · Send feedback · Sign out, and
-// nothing else: the computers a person paired are Your settings › Your
+// Availability · Status · Alerts · News · Your settings · Send feedback · Sign
+// out, and nothing else: the computers a person paired are Your settings › Your
 // computers, and the session debug is Admin › Advanced.
+//
+// Alerts is here because this menu is the one control every shell opens — the
+// desktop rail and top bar, a phone browser's header, and the iPhone, iPad and
+// Android apps' own avatars — while the bell stands only where there is a top
+// bar or a phone header to hold it. It is how `/alerts` is reachable on every
+// shell (plan §6.1, R7), with no native release.
 export const UserMenuPopover = ({
   anchorRef,
   user,
@@ -42,6 +50,7 @@ export const UserMenuPopover = ({
   placement = 'rail',
 }: UserMenuPopoverProps) => {
   const { focusModeEnabled } = useFocusMode()
+  const unreadAlerts = useAttentionSummary().data?.unreadCount ?? 0
 
   return (
     <Popover
@@ -83,6 +92,16 @@ export const UserMenuPopover = ({
       <StatusSection onClose={onClose} />
 
       <div className="admin-account-menu-divider" />
+
+      <Link className="admin-account-menu-row" onClick={onClose} to="/alerts">
+        <Bell aria-hidden="true" strokeWidth={2} />
+        <span>Alerts</span>
+        {unreadAlerts > 0 ? (
+          <span aria-label={`${unreadAlerts} unread alerts`} className="ml-auto">
+            <UnreadBadge muted={focusModeEnabled} value={unreadAlerts} />
+          </span>
+        ) : null}
+      </Link>
 
       <button className="admin-account-menu-row" onClick={() => { onClose(); onNews() }} type="button">
         <Newspaper aria-hidden="true" strokeWidth={2} />

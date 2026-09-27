@@ -9,7 +9,9 @@ export const FeedbackPage = () => {
   const [page, setPage] = useState(1)
 
   return (
-    <SettingsPanel eyebrow="General" title="Feedback">
+    // No eyebrow: reached from the account menu, it belongs to no group, and the
+    // "General" it used to wear named one that does not exist (plan §9).
+    <SettingsPanel title="Feedback">
       <div className="@container">
         <div
           className={[
