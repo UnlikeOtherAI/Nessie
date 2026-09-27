@@ -653,5 +653,107 @@
     "disconnectTitle": "Déconnecter {{name}} ?",
     "testFailed": "Impossible de tester la boîte.",
     "disconnectFailed": "Impossible de déconnecter."
+  },
+  "integrations": {
+    "waysTitle": "Options de connexion",
+    "for": {
+      "company": "Pour l’entreprise",
+      "project": "Pour un projet ou un canal",
+      "you": "Pour vous"
+    },
+    "back": "Retour aux applications",
+    "eyebrow": "Applications",
+    "integration": "Intégration",
+    "notFound": "Intégration introuvable",
+    "renamed": "Elle a peut-être été renommée.",
+    "browseApps": "Parcourir les applications",
+    "accounts": "Comptes",
+    "noAccounts": "Aucun compte {{service}} n’est encore connecté.",
+    "accountsLabel": "Comptes {{service}}",
+    "purpose": {
+      "AI": "IA",
+      "Browsers": "Navigateurs",
+      "Chat": "Chat",
+      "Mail and calendar": "E-mail et agenda",
+      "Research": "Recherche",
+      "Tickets and code": "Tickets et code"
+    },
+    "openProject": "Ouvrir un projet",
+    "openCompanyConnections": "Ouvrir les connexions de l’entreprise",
+    "openAiModels": "Ouvrir les modèles d’IA",
+    "notConfigured": "{{service}} n’est pas configuré sur ce déploiement. Contactez un administrateur.",
+    "connectFailed": "Impossible de démarrer la connexion à {{service}}. Réessayez.",
+    "connectService": "Connecter {{service}}",
+    "connectSlack": "Connecter Slack",
+    "signInMicrosoft": "Se connecter avec Microsoft",
+    "keyConnection": "{{service}} utilise une clé API saisie dans les paramètres du projet lors de l’ajout de ses tableaux. Le compte apparaît ensuite ici et dans les comptes connectés.",
+    "enableForTeam": "Activer pour votre équipe",
+    "signInGoogle": "Se connecter avec Google",
+    "googleDescription": "Choisissez ce que vos agents peuvent utiliser. Vous pourrez modifier ces autorisations plus tard.",
+    "googleNotConfigured": "La connexion Google n’est pas disponible ici. Contactez un administrateur ou connectez une adresse e-mail ci-dessous.",
+    "googleChoicesLabel": "Ce que les agents peuvent faire",
+    "openingGoogle": "Ouverture de Google…",
+    "continueGoogle": "Continuer avec Google",
+    "googleSignInFailed": "La connexion Google n’a pas pu démarrer. Réessayez.",
+    "permissions": "Autorisations",
+    "googlePermissionsBody": "Chaque compte Google indique les autorisations accordées et celles que vous avez bloquées. Vous pouvez en demander une autre à la fois ou en bloquer une sans solliciter Google.",
+    "googleActingTitle": "Autoriser un agent à agir sans demander",
+    "googleActingBody": "Dans les paramètres « Agir en votre nom » d’un compte Google, vous pouvez autoriser un agent à envoyer des messages sans validation individuelle. Cela ne concerne ni les tâches planifiées ni les messages non vérifiés.",
+    "otherEmail": "Autre fournisseur de messagerie",
+    "otherEmailDescription": "Pour une adresse non prise en charge par Google, connectez son mot de passe via un fournisseur IMAP et SMTP. Nessie trouve les serveurs et lit les messages en direct sans les copier.",
+    "services": {
+      "tickets": {
+        "about": "Ajoutez les tableaux {{service}} à un projet et gardez-les synchronisés.",
+        "community": "L’application communautaire {{service}} figure aussi dans Toutes les applications. Les tableaux se synchronisent via le compte connecté ici.",
+        "company": "Non proposé : les tableaux sont synchronisés au nom de la personne qui a connecté le compte.",
+        "project": "Un membre du projet ajoute un tableau dans les paramètres du projet avec un compte connecté ici.",
+        "you": "Connectez votre compte {{service}} ci-dessous."
+      },
+      "cloud-browser": {
+        "name": "Navigateur cloud",
+        "about": "Un vrai navigateur cloud que les agents peuvent utiliser pour consulter des sites et agir.",
+        "company": "Un propriétaire connecte un compte d’entreprise ou d’équipe dans Connexions de l’entreprise.",
+        "project": "Une exécution utilise votre compte, celui de l’équipe ou celui de l’entreprise.",
+        "you": "Connectez votre compte ci-dessous. Il ne sert qu’aux exécutions que vous lancez."
+      },
+      "deep-water": {
+        "name": "Recherche DeepWater",
+        "about": "Une recherche approfondie qui définit d’abord le brief avec vous et revient à la conversation d’origine.",
+        "company": "Un propriétaire l’active ci-dessous pour chaque équipe, puis l’accorde aux agents.",
+        "project": "Non proposé : la recherche est activée pour toute une équipe.",
+        "you": "Rien à connecter. Demandez une recherche dans une conversation une fois que votre équipe l’a activée."
+      },
+      "google-workspace": {
+        "name": "Google Workspace",
+        "about": "Votre messagerie, agenda et Meet Google pour vos agents, avec des autorisations accordées séparément.",
+        "community": "L’application communautaire Gmail figure aussi dans Toutes les applications. Elle n’est pas nécessaire pour un compte Google connecté ici.",
+        "company": "Une boîte partagée se connecte comme boîte partagée dans Connexions de l’entreprise.",
+        "project": "Non proposé : un compte Google appartient à une personne et n’est utilisé qu’à sa demande.",
+        "you": "Connectez-vous à Google ci-dessous et choisissez ce que les agents peuvent faire."
+      },
+      "local-ai": {
+        "name": "IA locale",
+        "about": "Des modèles d’IA sur votre ordinateur pour vos agents, jamais envoyés dans le cloud.",
+        "company": "L’autorisation d’exécuter l’IA sur son ordinateur se règle dans Modèles d’IA.",
+        "project": "Non proposé : le modèle d’un ordinateur sert uniquement les agents de son propriétaire.",
+        "you": "Retrouvez ci-dessous les modèles de cet ordinateur."
+      },
+      "microsoft-365": {
+        "name": "Microsoft 365",
+        "about": "Votre messagerie Microsoft est importée pour vos automatisations et votre Chief of Staff.",
+        "community": "L’application communautaire Outlook peut aussi figurer dans Toutes les applications. Elle n’est pas nécessaire pour un compte connecté ici.",
+        "company": "Une boîte partagée se connecte comme boîte partagée dans Connexions de l’entreprise.",
+        "project": "Non proposé : un compte Microsoft appartient à une personne.",
+        "you": "Connectez-vous avec Microsoft ci-dessous."
+      },
+      "slack": {
+        "name": "Slack",
+        "about": "Vos messages Slack sont importés pour vos automatisations et votre Chief of Staff.",
+        "community": "L’application communautaire Slack figure aussi dans Toutes les applications. Elle n’est pas nécessaire pour un compte connecté ici.",
+        "company": "Pas encore disponible : chaque personne connecte son propre compte Slack.",
+        "project": "Non proposé : un compte Slack appartient à une personne.",
+        "you": "Connectez votre compte Slack ci-dessous."
+      }
+    }
   }
 }

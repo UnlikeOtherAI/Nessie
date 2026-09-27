@@ -653,5 +653,107 @@
     "disconnectTitle": "Disconnettere {{name}}?",
     "testFailed": "Impossibile testare la casella.",
     "disconnectFailed": "Impossibile disconnettere."
+  },
+  "integrations": {
+    "waysTitle": "Modalità di connessione",
+    "for": {
+      "company": "Per l’azienda",
+      "project": "Per un progetto o canale",
+      "you": "Per te"
+    },
+    "back": "Torna alle app",
+    "eyebrow": "App",
+    "integration": "Integrazione",
+    "notFound": "Integrazione non trovata",
+    "renamed": "Potrebbe essere stata rinominata.",
+    "browseApps": "Sfoglia le app",
+    "accounts": "Account",
+    "noAccounts": "Nessun account {{service}} è ancora collegato.",
+    "accountsLabel": "Account {{service}}",
+    "purpose": {
+      "AI": "IA",
+      "Browsers": "Browser",
+      "Chat": "Chat",
+      "Mail and calendar": "Posta e calendario",
+      "Research": "Ricerca",
+      "Tickets and code": "Ticket e codice"
+    },
+    "openProject": "Apri un progetto",
+    "openCompanyConnections": "Apri connessioni aziendali",
+    "openAiModels": "Apri modelli IA",
+    "notConfigured": "{{service}} non è configurato in questa installazione. Contatta un amministratore.",
+    "connectFailed": "Impossibile avviare la connessione a {{service}}. Riprova.",
+    "connectService": "Collega {{service}}",
+    "connectSlack": "Collega Slack",
+    "signInMicrosoft": "Accedi con Microsoft",
+    "keyConnection": "{{service}} usa una chiave API inserita nelle impostazioni del progetto quando aggiungi le sue bacheche. L’account apparirà qui e tra gli account collegati.",
+    "enableForTeam": "Attiva per il tuo team",
+    "signInGoogle": "Accedi con Google",
+    "googleDescription": "Scegli cosa possono usare i tuoi agenti. Potrai modificare queste autorizzazioni in seguito.",
+    "googleNotConfigured": "L’accesso Google non è disponibile qui. Contatta un amministratore oppure collega un indirizzo e-mail qui sotto.",
+    "googleChoicesLabel": "Cosa possono fare gli agenti",
+    "openingGoogle": "Apertura di Google…",
+    "continueGoogle": "Continua con Google",
+    "googleSignInFailed": "Impossibile avviare l’accesso Google. Riprova.",
+    "permissions": "Autorizzazioni",
+    "googlePermissionsBody": "Ogni account Google mostra le autorizzazioni concesse e quelle bloccate. Puoi richiederne altre una alla volta oppure bloccarle senza chiedere a Google.",
+    "googleActingTitle": "Consenti a un agente di agire senza chiedere",
+    "googleActingBody": "Nelle impostazioni «Agire per tuo conto» di un account Google, puoi consentire a un agente di inviare messaggi senza approvarli uno per uno. Non vale per le attività pianificate o i messaggi non esaminati.",
+    "otherEmail": "Altro provider email",
+    "otherEmailDescription": "Per un indirizzo non supportato da Google, collega la password tramite un provider IMAP e SMTP. Nessie individua i server e legge i messaggi in tempo reale senza copiarli.",
+    "services": {
+      "tickets": {
+        "about": "Aggiungi le bacheche {{service}} a un progetto e mantienile sincronizzate.",
+        "community": "L’app della community {{service}} è anche in Tutte le app. Le bacheche si sincronizzano tramite l’account collegato qui.",
+        "company": "Non disponibile: le bacheche si sincronizzano come la persona che ha collegato l’account.",
+        "project": "Un membro del progetto aggiunge una bacheca nelle impostazioni del progetto usando un account collegato qui.",
+        "you": "Collega il tuo account {{service}} qui sotto."
+      },
+      "cloud-browser": {
+        "name": "Browser cloud",
+        "about": "Un vero browser cloud che gli agenti possono usare per visitare siti e agire.",
+        "company": "Un proprietario collega un account aziendale o del team in Connessioni aziendali.",
+        "project": "Un’esecuzione usa il tuo account, quello del team o quello aziendale.",
+        "you": "Collega il tuo account qui sotto. Sarà usato solo per le esecuzioni che avvii."
+      },
+      "deep-water": {
+        "name": "Ricerca DeepWater",
+        "about": "Una ricerca approfondita che concorda prima il brief con te e torna alla conversazione originale.",
+        "company": "Un proprietario la attiva qui sotto per ogni team, poi la concede agli agenti.",
+        "project": "Non disponibile: la ricerca si attiva per un intero team.",
+        "you": "Non c’è nulla da collegare. Chiedi una ricerca in una conversazione quando il team l’avrà attivata."
+      },
+      "google-workspace": {
+        "name": "Google Workspace",
+        "about": "La tua posta, il calendario e Meet di Google per i tuoi agenti, con autorizzazioni concesse separatamente.",
+        "community": "L’app Gmail della community è anche in Tutte le app. Non serve per un account Google collegato qui.",
+        "company": "Una casella condivisa si collega come casella condivisa in Connessioni aziendali.",
+        "project": "Non disponibile: un account Google appartiene a una persona e si usa solo su sua richiesta.",
+        "you": "Accedi a Google qui sotto e scegli cosa possono fare gli agenti."
+      },
+      "local-ai": {
+        "name": "IA locale",
+        "about": "Modelli IA sul tuo computer per i tuoi agenti; non vengono mai inviati al cloud.",
+        "company": "La possibilità di eseguire l’IA sui propri computer si imposta in Modelli IA.",
+        "project": "Non disponibile: il modello di un computer serve solo gli agenti del suo proprietario.",
+        "you": "Trovi qui sotto i modelli presenti su questo computer."
+      },
+      "microsoft-365": {
+        "name": "Microsoft 365",
+        "about": "La posta Microsoft viene importata per permettere alle automazioni e al tuo Chief of Staff di usarla.",
+        "community": "L’app Outlook della community potrebbe essere in Tutte le app. Non serve per un account collegato qui.",
+        "company": "Una casella condivisa si collega come casella condivisa in Connessioni aziendali.",
+        "project": "Non disponibile: un account Microsoft appartiene a una persona.",
+        "you": "Accedi con Microsoft qui sotto."
+      },
+      "slack": {
+        "name": "Slack",
+        "about": "I messaggi Slack vengono importati per le automazioni e il tuo Chief of Staff.",
+        "community": "L’app Slack della community è anche in Tutte le app. Non serve per un account collegato qui.",
+        "company": "Non ancora disponibile: ogni persona collega il proprio account Slack.",
+        "project": "Non disponibile: un account Slack appartiene a una persona.",
+        "you": "Collega il tuo account Slack qui sotto."
+      }
+    }
   }
 }

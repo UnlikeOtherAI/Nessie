@@ -653,5 +653,107 @@
     "disconnectTitle": "{{name}} trennen?",
     "testFailed": "Postfach konnte nicht getestet werden.",
     "disconnectFailed": "Trennen fehlgeschlagen."
+  },
+  "integrations": {
+    "waysTitle": "Verbindungsmöglichkeiten",
+    "for": {
+      "company": "Für das Unternehmen",
+      "project": "Für ein Projekt oder einen Kanal",
+      "you": "Für dich"
+    },
+    "back": "Zurück zu Apps",
+    "eyebrow": "Apps",
+    "integration": "Integration",
+    "notFound": "Integration nicht gefunden",
+    "renamed": "Sie wurde möglicherweise umbenannt.",
+    "browseApps": "Apps durchsuchen",
+    "accounts": "Konten",
+    "noAccounts": "Noch ist kein {{service}}-Konto verbunden.",
+    "accountsLabel": "{{service}}-Konten",
+    "purpose": {
+      "AI": "KI",
+      "Browsers": "Browser",
+      "Chat": "Chat",
+      "Mail and calendar": "E-Mail und Kalender",
+      "Research": "Recherche",
+      "Tickets and code": "Tickets und Code"
+    },
+    "openProject": "Projekt öffnen",
+    "openCompanyConnections": "Unternehmensverbindungen öffnen",
+    "openAiModels": "KI-Modelle öffnen",
+    "notConfigured": "{{service}} ist in dieser Bereitstellung nicht eingerichtet. Bitte wende dich an einen Administrator.",
+    "connectFailed": "Die Verbindung zu {{service}} konnte nicht gestartet werden. Versuche es erneut.",
+    "connectService": "{{service}} verbinden",
+    "connectSlack": "Slack verbinden",
+    "signInMicrosoft": "Mit Microsoft anmelden",
+    "keyConnection": "{{service}} wird mit einem API-Schlüssel verbunden, den du beim Hinzufügen der Boards in den Projekteinstellungen eingibst. Das Konto erscheint danach hier und unter Verbundene Konten.",
+    "enableForTeam": "Für dein Team aktivieren",
+    "signInGoogle": "Mit Google anmelden",
+    "googleDescription": "Wähle aus, was deine Agenten nutzen dürfen. Du kannst diese Berechtigungen später ändern.",
+    "googleNotConfigured": "Die Google-Anmeldung ist hier nicht verfügbar. Bitte wende dich an einen Administrator oder verbinde unten eine E-Mail-Adresse.",
+    "googleChoicesLabel": "Was Agenten tun dürfen",
+    "openingGoogle": "Google wird geöffnet…",
+    "continueGoogle": "Mit Google fortfahren",
+    "googleSignInFailed": "Die Google-Anmeldung konnte nicht gestartet werden. Versuche es erneut.",
+    "permissions": "Berechtigungen",
+    "googlePermissionsBody": "Bei jedem Google-Konto siehst du gewährte und gesperrte Berechtigungen. Du kannst einzelne zusätzliche Berechtigungen anfordern oder sie ohne Anfrage bei Google sperren.",
+    "googleActingTitle": "Agent ohne Rückfrage handeln lassen",
+    "googleActingBody": "In den Einstellungen „In deinem Namen handeln“ eines Google-Kontos kannst du einem Agenten erlauben, Nachrichten ohne Einzelgenehmigung zu senden. Das gilt nicht für geplante Aufgaben oder ungelesene Nachrichten.",
+    "otherEmail": "Anderer E-Mail-Anbieter",
+    "otherEmailDescription": "Verbinde eine von Google nicht unterstützte Adresse mit ihrem Passwort über einen Anbieter mit IMAP und SMTP. Nessie findet die Mailserver und liest Nachrichten live, ohne sie zu kopieren.",
+    "services": {
+      "tickets": {
+        "about": "Füge {{service}}-Boards zu einem Projekt hinzu und halte sie synchron.",
+        "community": "Die Community-App {{service}} ist auch unter Alle Apps zu finden. Boards werden über das hier verbundene Konto synchronisiert.",
+        "company": "Nicht verfügbar: Boards werden als die Person synchronisiert, die das Konto verbunden hat.",
+        "project": "Ein Projektmitglied fügt in den Projekteinstellungen mit einem hier verbundenen Konto ein Board hinzu.",
+        "you": "Verbinde unten dein eigenes {{service}}-Konto."
+      },
+      "cloud-browser": {
+        "name": "Cloud-Browser",
+        "about": "Ein echter Cloud-Browser, mit dem Agenten Websites besuchen und Aktionen ausführen können.",
+        "company": "Ein Eigentümer verbindet ein Unternehmens- oder Teamkonto unter Unternehmensverbindungen.",
+        "project": "Ein Lauf verwendet dein Konto, das Teamkonto oder das Unternehmenskonto.",
+        "you": "Verbinde unten dein eigenes Konto. Es wird nur für deine gestarteten Läufe verwendet."
+      },
+      "deep-water": {
+        "name": "DeepWater-Recherche",
+        "about": "Tiefgehende Recherche, die zuerst das Briefing mit dir abstimmt und im ursprünglichen Gespräch fortgesetzt wird.",
+        "company": "Ein Eigentümer aktiviert es unten für jedes Team und gibt es dann für Agenten frei.",
+        "project": "Nicht verfügbar: Recherche wird für ein ganzes Team aktiviert.",
+        "you": "Es muss nichts verbunden werden. Bitte in einem Gespräch um Recherche, sobald dein Team sie aktiviert hat."
+      },
+      "google-workspace": {
+        "name": "Google Workspace",
+        "about": "Deine Google-Mail, dein Kalender und Meet für deine Agenten, mit einzeln erteilten Berechtigungen.",
+        "community": "Die Community-Gmail-App ist auch unter Alle Apps. Für ein hier verbundenes Google-Konto brauchst du sie nicht.",
+        "company": "Ein gemeinsames Postfach wird unter Unternehmensverbindungen als freigegebenes Postfach verbunden.",
+        "project": "Nicht verfügbar: Ein Google-Konto gehört einer Person und wird nur auf deren Anfrage genutzt.",
+        "you": "Melde dich unten bei Google an und wähle aus, was Agenten tun dürfen."
+      },
+      "local-ai": {
+        "name": "Lokale KI",
+        "about": "KI-Modelle auf deinem Computer für deine Agenten; sie werden nie in die Cloud übertragen.",
+        "company": "Ob Nutzer KI auf ihren Computern ausführen dürfen, wird unter KI-Modelle festgelegt.",
+        "project": "Nicht verfügbar: Das Modell eines Computers dient nur den Agenten seines Eigentümers.",
+        "you": "Die Modelle auf diesem Computer findest du unten."
+      },
+      "microsoft-365": {
+        "name": "Microsoft 365",
+        "about": "Deine Microsoft-Mail wird importiert, damit Automatisierungen und dein Chief of Staff damit arbeiten können.",
+        "community": "Die Community-Outlook-App ist möglicherweise auch unter Alle Apps. Für ein hier verbundenes Konto brauchst du sie nicht.",
+        "company": "Ein gemeinsames Postfach wird unter Unternehmensverbindungen als freigegebenes Postfach verbunden.",
+        "project": "Nicht verfügbar: Ein Microsoft-Konto gehört einer Person.",
+        "you": "Melde dich unten bei Microsoft an."
+      },
+      "slack": {
+        "name": "Slack",
+        "about": "Deine Slack-Nachrichten werden importiert, damit Automatisierungen und dein Chief of Staff damit arbeiten können.",
+        "community": "Die Community-Slack-App ist auch unter Alle Apps. Für ein hier verbundenes Konto brauchst du sie nicht.",
+        "company": "Noch nicht verfügbar: Jede Person verbindet ihr eigenes Slack-Konto.",
+        "project": "Nicht verfügbar: Ein Slack-Konto gehört einer Person.",
+        "you": "Verbinde unten dein eigenes Slack-Konto."
+      }
+    }
   }
 }

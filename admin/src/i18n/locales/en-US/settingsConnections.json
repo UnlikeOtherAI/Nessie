@@ -653,5 +653,107 @@
     "disconnectTitle": "Disconnect {{name}}?",
     "testFailed": "Could not test the mailbox.",
     "disconnectFailed": "Could not disconnect."
+  },
+  "integrations": {
+    "waysTitle": "Ways to connect",
+    "for": {
+      "company": "For the company",
+      "project": "For a project or channel",
+      "you": "For you"
+    },
+    "back": "Back to Apps",
+    "eyebrow": "Apps",
+    "integration": "Integration",
+    "notFound": "Integration not found",
+    "renamed": "It may have been renamed.",
+    "browseApps": "Browse apps",
+    "accounts": "Accounts",
+    "noAccounts": "No {{service}} account is connected yet.",
+    "accountsLabel": "{{service}} accounts",
+    "purpose": {
+      "AI": "AI",
+      "Browsers": "Browsers",
+      "Chat": "Chat",
+      "Mail and calendar": "Mail and calendar",
+      "Research": "Research",
+      "Tickets and code": "Tickets and code"
+    },
+    "openProject": "Open a project",
+    "openCompanyConnections": "Open Company connections",
+    "openAiModels": "Open AI models",
+    "notConfigured": "{{service}} is not set up on this deployment. Ask an administrator.",
+    "connectFailed": "Could not start the {{service}} connection. Try again.",
+    "connectService": "Connect {{service}}",
+    "connectSlack": "Connect Slack",
+    "signInMicrosoft": "Sign in with Microsoft",
+    "keyConnection": "{{service}} uses an API key entered in project settings when you add its boards. The account then appears here and under Connected accounts.",
+    "enableForTeam": "Turn it on for your team",
+    "signInGoogle": "Sign in with Google",
+    "googleDescription": "Choose what your agents may use. You can change these permissions later.",
+    "googleNotConfigured": "Google sign-in is unavailable here. Ask an administrator, or connect an email address below.",
+    "googleChoicesLabel": "What agents may do",
+    "openingGoogle": "Opening Google…",
+    "continueGoogle": "Continue with Google",
+    "googleSignInFailed": "Google sign-in could not start. Try again.",
+    "permissions": "Permissions",
+    "googlePermissionsBody": "Each Google account lists what Google granted and what you blocked. You can request one additional permission at a time, or block one without asking Google.",
+    "googleActingTitle": "Let an agent act without asking",
+    "googleActingBody": "In a Google account’s Acting on your behalf settings, you can let one agent send messages for you without approving each one. This never applies to scheduled work or messages you have not reviewed.",
+    "otherEmail": "Other email provider",
+    "otherEmailDescription": "For an address Google does not support, connect its password through a provider with IMAP and SMTP. Nessie discovers the mail servers and reads messages live without copying them.",
+    "services": {
+      "tickets": {
+        "about": "Bring {{service}} boards into a project and keep them in sync.",
+        "community": "The community {{service}} app is also in All apps. Boards sync through the account connected here.",
+        "company": "Not offered: boards sync as the person who connected the account.",
+        "project": "A project member adds a board in project settings using an account connected here.",
+        "you": "Connect your own {{service}} account below."
+      },
+      "cloud-browser": {
+        "name": "Cloud browser",
+        "about": "A real browser in the cloud that agents can use to visit websites and take action.",
+        "company": "An owner connects a company or team account in Company connections.",
+        "project": "A run uses your account, your team’s account or the company account.",
+        "you": "Connect your own account below. It powers only the runs you start."
+      },
+      "deep-water": {
+        "name": "DeepWater research",
+        "about": "Deep research that agrees a brief with you first and returns to its original conversation.",
+        "company": "An owner enables it for each team below, then grants it to agents.",
+        "project": "Not offered: research is enabled for an entire team.",
+        "you": "Nothing to connect. Ask for research in a conversation once your team has enabled it."
+      },
+      "google-workspace": {
+        "name": "Google Workspace",
+        "about": "Your Google mail, calendar and Meet for the agents you talk to, with each capability granted separately.",
+        "community": "The community Gmail app is also in All apps. You do not need it for a Google account connected here.",
+        "company": "A shared inbox connects as a shared mailbox in Company connections.",
+        "project": "Not offered: a Google account belongs to one person and is used only when they ask.",
+        "you": "Sign in with Google below and choose what agents may do."
+      },
+      "local-ai": {
+        "name": "Local AI",
+        "about": "AI models on your computer for agents you own; they are never sent to the cloud.",
+        "company": "Whether people can run AI on their computers is set under AI models.",
+        "project": "Not offered: a computer’s model serves only the agents its owner owns.",
+        "you": "Find the models on this computer below."
+      },
+      "microsoft-365": {
+        "name": "Microsoft 365",
+        "about": "Your Microsoft mail, imported so automations and your Chief of Staff can work with it.",
+        "community": "The community Outlook app may also be in All apps. You do not need it for an account connected here.",
+        "company": "A shared inbox connects as a shared mailbox in Company connections.",
+        "project": "Not offered: a Microsoft account belongs to one person.",
+        "you": "Sign in with Microsoft below."
+      },
+      "slack": {
+        "name": "Slack",
+        "about": "Your Slack messages are imported so automations and your Chief of Staff can work across them.",
+        "community": "The community Slack app is also in All apps. You do not need it for an account connected here.",
+        "company": "Not available yet: each person connects their own Slack account.",
+        "project": "Not offered: a Slack account belongs to one person.",
+        "you": "Connect your own Slack account below."
+      }
+    }
   }
 }
