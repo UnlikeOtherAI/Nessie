@@ -174,10 +174,10 @@
     "agent": "agent",
     "service": "service",
     "system": "system",
-    "identity": "{{kind}}: {{id}}"
+    "identity": "{{kind}} {{id}}"
   },
   "codeInput": {
-    "characterPosition": "Character {{position}} of {{total}} for {{label}}"
+    "characterPosition": "{{label}}, character {{position}} of {{total}}"
   },
   "colourField": {
     "pickerNamed": "{{label}}: color picker",

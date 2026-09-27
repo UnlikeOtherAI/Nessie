@@ -26,7 +26,7 @@ const column = source('components/features/projects/kanban/KanbanColumn.tsx')
 
 test('the board names itself, and the project is not repeated above it', () => {
   // The project is one row up in the sidebar and one press back on a phone.
-  assert.match(view, /title=\{onBoard \? board\?\.name : undefined\}/)
+  assert.match(view, /title=\{onBoard && board \? projectBoardName\(board, t\) : undefined\}/)
   assert.doesNotMatch(view, /subtitle=/, 'the board name was the subtitle; it is the title now')
 })
 
