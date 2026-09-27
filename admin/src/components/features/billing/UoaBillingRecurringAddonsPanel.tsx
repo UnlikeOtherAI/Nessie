@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type {
   BillingRecurringAddonCancellationConfirmationV1,
   BillingRecurringAddonCancellationPreviewV1,
@@ -16,6 +17,7 @@ import { KeyValueList } from '../../shared/KeyValueList'
 import { Row } from '../../shared/RowList'
 
 export const UoaBillingRecurringAddonsPanel = () => {
+  const { t } = useTranslation('billing')
   // Every billing read waits for the capability grant. When that read fails
   // the add-ons query never runs, so this list says why it is empty instead of
   // sitting under its heading with nothing in it.
@@ -41,25 +43,25 @@ export const UoaBillingRecurringAddonsPanel = () => {
   return (
     <section data-testid="uoa-billing-recurring-addons">
       <h3 className="mb-1 text-sm font-medium text-[color:var(--tx3)]">
-        Subscriptions &amp; add-ons
+        {t('addons.title')}
       </h3>
-      <ul className="divide-y divide-[color:var(--sep)]" aria-label="Subscriptions & add-ons">
+      <ul className="divide-y divide-[color:var(--sep)]" aria-label={t('addons.title')}>
         {capability.isError ? (
           <li className="py-3 text-sm text-[color:var(--tx3)]">
-            The billing service could not be reached, so credits, plans and add-ons cannot be shown.{' '}
+            {t('addons.capabilityUnavailable')}{' '}
             <button className="underline" onClick={() => void capability.refetch()} type="button">
-              Retry
+              {t('addons.retry')}
             </button>
           </li>
         ) : addons.isLoading ? (
           <li className="py-3 text-sm text-[color:var(--tx3)]">
-            Loading subscriptions and add-ons…
+            {t('addons.loading')}
           </li>
         ) : addons.isError ? (
           <li className="py-3 text-sm text-[color:var(--danger-text)]">
-            Subscriptions and add-ons are unavailable.{' '}
+            {t('addons.unavailable')}{' '}
             <button className="underline" onClick={() => void addons.refetch()} type="button">
-              Retry
+              {t('addons.retry')}
             </button>
           </li>
         ) : data?.offers.map((offer) => (
@@ -169,7 +171,9 @@ const AddonCancellationDialog = ({
   onConfirm: () => void
   pending: boolean
   preview: BillingRecurringAddonCancellationPreviewV1
-}) => (
+}) => {
+  const { t, i18n } = useTranslation('billing')
+  return (
   <Dialog
     dismissDisabled={pending}
     onClose={onClose}
@@ -183,13 +187,14 @@ const AddonCancellationDialog = ({
       <KeyValueList
         className="mt-4"
         items={[
-          { label: 'Offer', value: preview.subscription.offer_name },
-          { label: 'Status', value: preview.subscription.display_status },
+          { label: t('addons.offer'), value: preview.subscription.offer_name },
+          { label: t('addons.status'), value: preview.subscription.display_status },
           {
-            label: 'Ends',
+            label: t('addons.ends'),
             value: preview.subscription.cancellation_effective_at
-              ? new Date(preview.subscription.cancellation_effective_at).toLocaleString()
-              : 'At the current billing period boundary',
+              ? new Date(preview.subscription.cancellation_effective_at)
+                .toLocaleString(i18n.resolvedLanguage ?? i18n.language)
+              : t('addons.periodBoundary'),
           },
         ]}
       />
@@ -206,7 +211,7 @@ const AddonCancellationDialog = ({
         onClick={onClose}
         type="button"
       >
-        {confirmation ? 'Close' : 'Keep add-on'}
+        {confirmation ? t('addons.close') : t('addons.keep')}
       </button>
       {!confirmation && (
         <button
@@ -215,9 +220,10 @@ const AddonCancellationDialog = ({
           onClick={onConfirm}
           type="button"
         >
-          {pending ? 'Confirming…' : 'Confirm cancellation'}
+          {pending ? t('addons.confirming') : t('addons.confirmCancellation')}
         </button>
       )}
     </div>
   </Dialog>
-)
+  )
+}

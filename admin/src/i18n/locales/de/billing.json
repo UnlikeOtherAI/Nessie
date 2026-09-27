@@ -107,7 +107,8 @@
     "close": "Schließen",
     "keep": "Extra behalten",
     "confirming": "Wird bestätigt…",
-    "confirmCancellation": "Kündigung bestätigen"
+    "confirmCancellation": "Kündigung bestätigen",
+    "capabilityUnavailable": "Der Abrechnungsdienst ist nicht erreichbar. Guthaben, Tarife und Zusatzangebote können nicht angezeigt werden."
   },
   "details": {
     "thisApp": "Diese App",

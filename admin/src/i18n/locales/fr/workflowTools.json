@@ -27,7 +27,8 @@
     "noMatches": "Aucun outil ne correspond aux filtres actuels.",
     "range": "{{start}}–{{end}} sur {{count}}",
     "registryTitle": "Registre des outils",
-    "advanced": "Avancé"
+    "advanced": "Avancé",
+    "allTags": "Tous les tags"
   },
   "detail": {
     "back": "Retour aux outils",
@@ -40,7 +41,9 @@
     "explicitHint": "Cet outil est désactivé par défaut. Activez une ligne pour ajouter cette autorisation précise à l’agent ; désactivez-la pour révoquer uniquement cette autorisation.",
     "standardHint": "Activez une ligne pour autoriser cet agent à utiliser l’outil ; désactivez-la pour retirer l’accès. Un refus est en lecture seule et prévaut toujours.",
     "loadAgentsError": "Impossible de charger les agents.",
-    "loadingAgents": "Chargement des agents…"
+    "loadingAgents": "Chargement des agents…",
+    "agentChoiceHint": "Les outils utilisés par un agent se choisissent sur sa propre page, avec ses autres outils. Ouvrez-la depuis",
+    "agentsLink": "Agents"
   },
   "field": {
     "toolId": "Identifiant de l’outil",

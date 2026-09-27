@@ -27,7 +27,8 @@
     "noMatches": "Keine Tools entsprechen den aktuellen Filtern.",
     "range": "{{start}}–{{end}} von {{count}}",
     "registryTitle": "Tool-Register",
-    "advanced": "Erweitert"
+    "advanced": "Erweitert",
+    "allTags": "Alle Tags"
   },
   "detail": {
     "back": "Zurück zu Tools",
@@ -40,7 +41,9 @@
     "explicitHint": "Dieses Tool ist standardmäßig deaktiviert. Aktiviere eine Zeile, um genau diese Freigabe für den Agenten zu setzen; deaktiviere sie, um nur diese Freigabe zu widerrufen.",
     "standardHint": "Aktiviere eine Zeile, um diesem Agenten das Tool freizugeben; deaktiviere sie, um den Zugriff zu widerrufen. Eine verweigerte Freigabe ist schreibgeschützt und hat immer Vorrang.",
     "loadAgentsError": "Agenten konnten nicht geladen werden.",
-    "loadingAgents": "Agenten werden geladen…"
+    "loadingAgents": "Agenten werden geladen…",
+    "agentChoiceHint": "Welche Tools ein Agent nutzt, legst du auf seiner eigenen Seite zusammen mit den übrigen Tools fest. Öffne die Seite über",
+    "agentsLink": "Agents"
   },
   "field": {
     "toolId": "Tool-ID",

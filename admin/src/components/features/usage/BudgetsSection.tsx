@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { UseQueryResult } from '@tanstack/react-query'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useDeleteBudget } from '../../../facades/usage/hooks'
@@ -38,28 +39,25 @@ type BudgetsSectionProps = {
  * dollars — never the billing service's credits.
  */
 export const BudgetsSection = ({ budgets, onEdit }: BudgetsSectionProps) => {
+  const { t } = useTranslation('opsBudget')
   const remove = useDeleteBudget()
   const [pendingDelete, setPendingDelete] = useState<BudgetStatus | null>(null)
   const rows = [...(budgets.data ?? [])].sort(byHierarchy)
 
   return (
     <Section
-      description={
-        'A budget caps what the organisation, a team or a project may spend each week, month or '
-        + 'year. The most specific one applies: a project’s own budget, then its team’s, then the '
-        + 'organisation’s.'
-      }
-      title="Budgets"
+      description={t('description')}
+      title={t('title')}
     >
       <QueryState
-        emptyLabel="No budgets yet. New budget sets a cap for the organisation, a team or a project."
-        errorLabel="Budgets could not be loaded."
+        emptyLabel={t('noBudgets')}
+        errorLabel={t('loadFailed')}
         isEmpty={rows.length === 0}
-        loadingLabel="Loading budgets…"
+        loadingLabel={t('loading')}
         query={budgets}
       >
         {() => (
-          <RowList label="Budgets">
+          <RowList label={t('configuredBudgets', { count: rows.length })}>
             {rows.map((budget) => {
               const standing = budgetStanding(budget)
               const actions = (
@@ -69,7 +67,7 @@ export const BudgetsSection = ({ budgets, onEdit }: BudgetsSectionProps) => {
                     onClick={() => onEdit(budget)}
                     type="button"
                   >
-                    Edit
+                    {t('edit')}
                   </button>
                   <button
                     className="admin-button admin-button-secondary admin-button-compact"
@@ -77,7 +75,7 @@ export const BudgetsSection = ({ budgets, onEdit }: BudgetsSectionProps) => {
                     onClick={() => setPendingDelete(budget)}
                     type="button"
                   >
-                    Delete
+                    {t('delete')}
                   </button>
                 </>
               )
@@ -122,7 +120,7 @@ export const BudgetsSection = ({ budgets, onEdit }: BudgetsSectionProps) => {
 
       <ConfirmDialog
         body={pendingDelete
-          ? `${budgetScopeTitle(pendingDelete)} will follow the budget above it, if there is one. You can set a new budget later.`
+          ? t('form.deleteBody', { scope: budgetScopeTitle(pendingDelete) })
           : undefined}
         confirmLabel="Delete budget"
         destructive
@@ -136,7 +134,7 @@ export const BudgetsSection = ({ budgets, onEdit }: BudgetsSectionProps) => {
         }}
         open={pendingDelete !== null}
         pending={remove.isPending}
-        title="Delete this budget?"
+        title={t('deleteTitle')}
       />
     </Section>
   )

@@ -220,7 +220,31 @@
       "bind": "Vincular",
       "admin": "Administrar",
       "approve": "Aprobar"
-    }
+    },
+    "role": {
+      "all": "Todos los roles",
+      "owner": "Propietarios",
+      "admin": "Administradores",
+      "member": "Miembros",
+      "viewer": "Observadores"
+    },
+    "rolePhrase": {
+      "all": "todos los roles",
+      "owner": "propietarios",
+      "admin": "administradores",
+      "member": "miembros",
+      "viewer": "observadores"
+    },
+    "roleLabel": "Rol",
+    "defaultRulesDescription": "Las reglas marcadas como predeterminadas están en todas las organizaciones. Las que permiten trabajar a todos los miembros no se pueden eliminar.",
+    "default": "Predeterminada",
+    "cannotDelete": "No se puede eliminar",
+    "nobody": "nadie",
+    "wholeOrganisation": "toda la organización",
+    "scopeNamed": "{{scope}} {{id}}",
+    "ruleApplies": "Se aplica a {{roles}} en {{scope}} · prioridad {{priority}}",
+    "protectedDeleteBody": "Todas las organizaciones conservan esta regla y se restaurará con la próxima actualización.",
+    "ruleDeleteBody": "La regla {{resource}}.{{action}} para {{roles}} dejará de aplicarse de inmediato."
   },
   "rootPages": {
     "advanced": "Avanzado",
