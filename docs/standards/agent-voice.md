@@ -100,6 +100,9 @@ log keeps both, and a late joiner recovers the same status through the thinking
 bootstrap. These chunks use the same run disclosure gate as reasoning. The
 bubble remains below streamed answers until the run ends, including when the
 agent legitimately continues after output.
+“Continuing” is recorded when the next work iteration starts, never merely
+because a review requested one: cancellation, budgets or the follow-up limit
+may end the run before it can continue.
 
 The completion reviewer knows the platform delivers accepted
 final answers automatically. Its cloud utility inference explicitly requests
