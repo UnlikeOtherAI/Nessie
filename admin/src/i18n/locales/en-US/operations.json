@@ -47,7 +47,7 @@
       "waitingInput": "Waiting for input",
       "completed": "Completed",
       "failed": "Failed",
-      "cancelled": "Cancelled",
+      "cancelled": "Canceled",
       "unknown": "Unknown"
     }
   },

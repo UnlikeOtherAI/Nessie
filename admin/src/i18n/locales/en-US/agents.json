@@ -32,7 +32,7 @@
     "deleteAgent": "Delete agent",
     "deleteTitle": "Delete agent?",
     "deleteTitleNamed": "Delete {{name}}?",
-    "deleteBody": "{{name}} will stop working: it will be removed from every channel it is in, its triggers will be deleted, and any run in progress will be cancelled. Its past work will remain in the record.",
+    "deleteBody": "{{name}} will stop working: it will be removed from every channel it is in, its triggers will be deleted, and any run in progress will be canceled. Its past work will remain in the record.",
     "deleteFailed": "Unable to delete this agent.",
     "scope": {
       "ariaLabel": "Agent scopes",
@@ -60,7 +60,7 @@
     "notFound": "This agent could not be found.",
     "loadFailed": "Agents could not be loaded.",
     "loading": "Loading agent…",
-    "systemAgentNote": "This agent ships with Nessie. It is the same in every team and changes only when the deployment is updated — nobody edits it here, organisation owners included."
+    "systemAgentNote": "This agent ships with Nessie. It is the same in every team and changes only when the deployment is updated — nobody edits it here, organization owners included."
   },
   "avatar": {
     "chooseImage": "Choose an image file to use as this avatar.",
@@ -269,7 +269,7 @@
       "disabled": "{{name}} is off",
       "enable": "Enable {{name}}",
       "disable": "Disable {{name}}",
-      "noneRegistered": "No tools are registered for this organisation yet.",
+      "noneRegistered": "No tools are registered for this organization yet.",
       "loadFailed": "Tools could not be loaded.",
       "loading": "Loading tools…",
       "search": "Search tools…",
@@ -282,7 +282,7 @@
     "runsThrough": "Runs through {{provider}}.",
     "connectedAccounts": "Connected accounts",
     "localNoFallback": "Local models never fall back to a cloud provider.",
-    "modelUnavailableNamed": "Current model ({{model}}) is unavailable — it may have been retired or switched off for this organisation. Select a replacement.",
+    "modelUnavailableNamed": "Current model ({{model}}) is unavailable — it may have been retired or switched off for this organization. Select a replacement.",
     "modelUnavailable": "This agent’s stored model could not be matched — select a replacement.",
     "organizationModels": "Organization models",
     "linkSubscription": "Link a personal subscription…",

@@ -14,7 +14,7 @@
     "title": "Profile",
     "signOut": "Sign out",
     "loadFailed": "Some account details failed to load.",
-    "organisation": "Organisation",
+    "organisation": "Organization",
     "team": "Team",
     "provider": "Provider",
     "session": "Session",
@@ -74,7 +74,7 @@
     "mentions": "Mentions",
     "mentionsDescription": "Messages that explicitly @mention you.",
     "budgetAlerts": "Budget alerts",
-    "budgetAlertsDescription": "Operational budget warnings and blocks for organisation owners.",
+    "budgetAlertsDescription": "Operational budget warnings and blocks for organization owners.",
     "scheduledFailures": "Scheduled task failures",
     "scheduledFailuresDescription": "A scheduled task that stopped running and needs attention.",
     "assignedWork": "Assigned work",
@@ -86,10 +86,10 @@
     "checkingAvailability": "Checking availability…",
     "browserNotConfigured": "Browser notifications are not configured on this instance.",
     "browserBlocked": "Notifications are blocked. Allow them in your browser settings to enable.",
-    "browserEnabled": "Enabled for this organisation on this browser",
-    "browserDisabled": "Disabled for this organisation",
+    "browserEnabled": "Enabled for this organization on this browser",
+    "browserDisabled": "Disabled for this organization",
     "browserEnabledToast": "Browser notifications enabled.",
-    "browserDisabledToast": "Browser notifications disabled for this organisation.",
+    "browserDisabledToast": "Browser notifications disabled for this organization.",
     "browserUpdateFailed": "Failed to update browser notifications.",
     "browserNotifications": "Browser notifications",
     "toggleBrowser": "Toggle browser notifications"
@@ -98,7 +98,7 @@
     "title": "Appearance",
     "default": "Default",
     "editOrganisationTheme": "Edit your organization's theme →",
-    "setupOrganisationTheme": "Set up a theme in your organization's colours →",
+    "setupOrganisationTheme": "Set up a theme in your organization's colors →",
     "theme": {
       "title": "Theme",
       "description": "Choose the admin color palette for your account.",
@@ -362,11 +362,11 @@
       },
       "surface-chroma": {
         "label": "Background",
-        "detail": "The background is too colourful for text to sit on. Keep it near neutral and put the colour in the accent or the sidebar."
+        "detail": "The background is too colorful for text to sit on. Keep it near neutral and put the color in the accent or the sidebar."
       },
       "sidebar-band": {
         "label": "Sidebar",
-        "detail": "The sidebar must be as dark (or light) as the background — they share the same text colours."
+        "detail": "The sidebar must be as dark (or light) as the background — they share the same text colors."
       },
       "accent-on-main": {
         "label": "Accent on background",
@@ -697,7 +697,7 @@
       "keep": "Keep invitation",
       "sending": "Sending…",
       "resend": "Resend",
-      "cancelling": "Cancelling…",
+      "cancelling": "Canceling…",
       "cancel": "Cancel invitation"
     },
     "details": {

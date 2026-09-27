@@ -422,7 +422,7 @@
         "waiting_input": "Waiting for input",
         "completed": "Completed",
         "failed": "Failed",
-        "cancelled": "Cancelled"
+        "cancelled": "Canceled"
       },
       "lastRun": "Last run: {{status}} {{time}}",
       "neverRun": "Never run",

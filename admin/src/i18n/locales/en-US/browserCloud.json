@@ -232,7 +232,7 @@
     "imported": "Selected Chrome cookies were imported into this private browser.",
     "failed": "The import did not complete{{error}}. You can refresh after checking the helper.",
     "errorCode": " ({{code}})",
-    "cancelling": "Cancelling…",
+    "cancelling": "Canceling…",
     "cancel": "Cancel import",
     "requesting": "Requesting…",
     "request": "Request Chrome import",

@@ -297,7 +297,7 @@
   "pairedAgents": {
     "allowPairing": "Allow pairing",
     "saveFailed": "That setting could not be saved. Nothing changed.",
-    "organisation": "Organisation",
+    "organisation": "Organization",
     "nothingPaired": "Nothing paired",
     "range": "{{start}}–{{end}} of {{total}}",
     "description": "Pairing lets a member connect an outside agent — Claude Code, Codex, any MCP client — to their own account, which the agent then works as for ninety days.",
@@ -322,7 +322,7 @@
     "matchingModels_one": "{{count}} matching model",
     "matchingModels_other": "{{count}} matching models",
     "team": "Team",
-    "organisation": "Organisation",
+    "organisation": "Organization",
     "title": "Models",
     "filterName": "Filter by model name",
     "nameContains": "Model name contains…",
