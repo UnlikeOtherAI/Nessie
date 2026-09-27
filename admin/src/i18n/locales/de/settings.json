@@ -92,7 +92,17 @@
     "browserDisabledToast": "Browserbenachrichtigungen für diese Organisation deaktiviert.",
     "browserUpdateFailed": "Browserbenachrichtigungen konnten nicht aktualisiert werden.",
     "browserNotifications": "Browserbenachrichtigungen",
-    "toggleBrowser": "Browserbenachrichtigungen umschalten"
+    "toggleBrowser": "Browserbenachrichtigungen umschalten",
+    "mutedEmpty": "Es ist nichts stummgeschaltet. Öffne zum Stummschalten die Details der Unterhaltung und aktiviere unter Benachrichtigungen „Diese Unterhaltung stummschalten“.",
+    "mutedLabel": "Stummgeschaltete Unterhaltungen",
+    "unmuting": "Stummschaltung wird aufgehoben…",
+    "unmute": "Stummschaltung aufheben",
+    "unmuteLabel": "Stummschaltung für {{name}} aufheben",
+    "unmutedSuccess": "{{name}} ist nicht mehr stummgeschaltet.",
+    "unmuteFailed": "Die Stummschaltung für {{name}} konnte nicht aufgehoben werden.",
+    "budgetPushDescription": "Ein Budget erreicht die Warnstufe oder stoppt die Arbeit in diesem Zeitraum.",
+    "mutedLoadFailed": "Stummgeschaltete Unterhaltungen konnten nicht geladen werden.",
+    "mutedLoading": "Stummgeschaltete Unterhaltungen werden geladen…"
   },
   "appearance": {
     "title": "Darstellung",
@@ -259,7 +269,8 @@
     "agentInstructionsPlaceholder": "Agentenanweisungen",
     "saveStatus": "Status speichern",
     "deleteConfirmation": "Dadurch werden auch Zeitpläne und Kontaktregeln entfernt.",
-    "deleteConfirmationTitle": "„{{label}}“ löschen?"
+    "deleteConfirmationTitle": "„{{label}}“ löschen?",
+    "deleteSchedulesConfirmation": "Dadurch werden auch die Zeitpläne entfernt."
   },
   "team": {
     "settingsSections": "Team-Einstellungsbereiche",

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import {
   PROVIDER_LABEL,
@@ -23,6 +24,7 @@ export const TicketsAccountControls = ({
   connectionId: string
   onRemoved: () => void
 }) => {
+  const { t } = useTranslation('settingsConnections')
   const connections = useBoardSourceConnections()
   const start = useStartConnection()
   const remove = useDeleteConnection()
@@ -44,7 +46,7 @@ export const TicketsAccountControls = ({
               start.mutate(
                 { provider: connection.provider, reauthorizeConnectionId: connection.id },
                 {
-                  onError: (cause) => setError(cause instanceof Error ? cause.message : 'Could not start the sign-in.'),
+                  onError: (cause) => setError(cause instanceof Error ? cause.message : t('projectTools.connectError')),
                   onSuccess: ({ authorizeUrl }) => {
                     window.open(authorizeUrl, 'nessie-board-source', 'width=620,height=760')
                   },
@@ -53,7 +55,7 @@ export const TicketsAccountControls = ({
             }}
             type="button"
           >
-            Sign in to {name} again
+            {t('projectTools.reconnect')}
           </button>
         ) : null}
         <button
@@ -61,24 +63,24 @@ export const TicketsAccountControls = ({
           onClick={() => setConfirming(true)}
           type="button"
         >
-          Remove
+          {t('projectTools.remove')}
         </button>
       </div>
       <FormError>{error}</FormError>
       <ConfirmDialog
-        body="A project still syncing through this account refuses the removal and names itself, so nothing stops updating without somebody deciding it should."
-        confirmLabel="Remove"
+        body={t('projectTools.removeBody')}
+        confirmLabel={t('projectTools.remove')}
         destructive
         onCancel={() => setConfirming(false)}
         onConfirm={() => {
           setConfirming(false)
           remove.mutate(connection.id, {
-            onError: (cause) => setError(cause instanceof Error ? cause.message : 'Could not remove the account.'),
+            onError: (cause) => setError(cause instanceof Error ? cause.message : t('projectTools.removeError')),
             onSuccess: onRemoved,
           })
         }}
         open={confirming}
-        title={`Remove your ${name} account?`}
+        title={t('projectTools.removeTitle', { provider: name })}
       />
     </div>
   )

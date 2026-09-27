@@ -1,6 +1,7 @@
 import type { AccountRecord } from '@nessie/schemas'
 import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 
 import { DataTable, type DataTableColumn } from '../../shared/DataTable'
 import { AccountStatusPill } from './AccountStatusPill'
@@ -31,9 +32,9 @@ type AccountsListProps = {
   loading?: boolean
 }
 
-const columns: DataTableColumn<AccountRecord>[] = [
+const columns = (t: (key: string) => string): DataTableColumn<AccountRecord>[] => [
   {
-    header: 'Account',
+    header: t('accountsPresentation.accountColumn'),
     key: 'account',
     width: ACCOUNT_COLUMN_WIDTH,
     render: (account) => {
@@ -59,7 +60,7 @@ const columns: DataTableColumn<AccountRecord>[] = [
     },
   },
   {
-    header: 'Status',
+    header: t('accountsPresentation.statusColumn'),
     key: 'status',
     render: (account) => (
       <div className="grid gap-1">
@@ -73,7 +74,7 @@ const columns: DataTableColumn<AccountRecord>[] = [
     width: '34%',
   },
   {
-    header: 'Agents',
+    header: t('accountsPresentation.agentsColumn'),
     key: 'agents',
     render: (account) => (
       <span className="text-xs text-[color:var(--tx2)]">{agentsSummary(account.agents)}</span>
@@ -84,18 +85,19 @@ const columns: DataTableColumn<AccountRecord>[] = [
 ]
 
 export const AccountsList = ({ accounts, empty, label, loading = false }: AccountsListProps) => {
+  const { t } = useTranslation('settingsConnections')
   const navigate = useNavigate()
   return (
     <div className={COLUMN_WIDTHS}>
       <DataTable
-        columns={columns}
+        columns={columns((key) => t(key))}
         empty={empty}
         expandable={false}
         label={label}
         layout="fixed"
         loading={loading}
         onRowClick={(account) => void navigate(accountPagePath(account))}
-        rowActionLabel={(account) => `Open ${account.label}`}
+        rowActionLabel={(account) => t('accountsPresentation.openAccount', { name: account.label })}
         rowKey={(account) => account.id}
         rows={accounts}
         skeletonRows={3}

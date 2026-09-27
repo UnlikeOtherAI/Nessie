@@ -49,6 +49,8 @@
     "yourSettings": "Your settings",
     "sendFeedback": "Send feedback",
     "signOut": "Sign out",
-    "unreadNewsArticles": "{{count}} unread news articles"
+    "unreadNewsArticles": "{{count}} unread news articles",
+    "alerts": "Alerts",
+    "unreadAlerts": "{{count}} unread alerts"
   }
 }
