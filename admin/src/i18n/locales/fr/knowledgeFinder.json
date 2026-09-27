@@ -322,5 +322,11 @@
   "statusItems_other": "{{count}} éléments",
   "statusShowingMore": "{{items}} affichés ; d’autres sont disponibles",
   "statusSelected": "{{count}} sélectionnés",
-  "statusMoreFolders": "d’autres dossiers ne sont pas affichés"
+  "statusMoreFolders": "d’autres dossiers ne sont pas affichés",
+  "andMoreMembers": "et {{count}} de plus",
+  "transferSharingEnded_one": "Le partage avec {{count}} personne a pris fin.",
+  "transferSharingEnded_other": "Le partage avec {{count}} personnes a pris fin.",
+  "transferInDestination_one": "L’élément se trouve maintenant dans {{destination}}.",
+  "transferInDestination_other": "Les éléments se trouvent maintenant dans {{destination}}.",
+  "memberNamedYou": "{{name}} (vous)"
 }

@@ -322,5 +322,11 @@
   "statusItems_other": "{{count}} items",
   "statusShowingMore": "Showing {{items}} of more",
   "statusSelected": "{{count}} selected",
-  "statusMoreFolders": "more folders than shown"
+  "statusMoreFolders": "more folders than shown",
+  "andMoreMembers": "and {{count}} more",
+  "transferSharingEnded_one": "Sharing with {{count}} person ended.",
+  "transferSharingEnded_other": "Sharing with {{count}} people ended.",
+  "transferInDestination_one": "It is in {{destination}} now.",
+  "transferInDestination_other": "They are in {{destination}} now.",
+  "memberNamedYou": "{{name}} (you)"
 }

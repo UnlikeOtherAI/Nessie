@@ -309,8 +309,8 @@
   "agentDocumentsLabel": "Dokumente von {{name}}",
   "infoItems_one": " für {{count}} Element",
   "infoItems_other": " für {{count}} Elemente",
-  "infoEarlierVersions_one": " einschliesslich {{count}} älterer Version",
-  "infoEarlierVersions_other": " einschliesslich {{count}} älterer Versionen",
+  "infoEarlierVersions_one": " einschließlich {{count}} älterer Version",
+  "infoEarlierVersions_other": " einschließlich {{count}} älterer Versionen",
   "directPeopleCount_one": "{{count}} Person",
   "directPeopleCount_other": "{{count}} Personen",
   "directAgentsCount_one": "{{count}} Agent",
@@ -322,5 +322,11 @@
   "statusItems_other": "{{count}} Elemente",
   "statusShowingMore": "{{items}} werden angezeigt; weitere sind verfügbar",
   "statusSelected": "{{count}} ausgewählt",
-  "statusMoreFolders": "weitere Ordner sind ausgeblendet"
+  "statusMoreFolders": "weitere Ordner sind ausgeblendet",
+  "andMoreMembers": "und {{count}} weitere",
+  "transferSharingEnded_one": "Die Freigabe für {{count}} Person wurde beendet.",
+  "transferSharingEnded_other": "Die Freigabe für {{count}} Personen wurde beendet.",
+  "transferInDestination_one": "Das Element befindet sich jetzt in {{destination}}.",
+  "transferInDestination_other": "Die Elemente befinden sich jetzt in {{destination}}.",
+  "memberNamedYou": "{{name}} (du)"
 }
