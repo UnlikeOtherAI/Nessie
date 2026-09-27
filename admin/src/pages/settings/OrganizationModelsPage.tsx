@@ -6,6 +6,7 @@ import {
   DeploymentModelsTable,
   pairId,
 } from '../../components/features/inference-models/DeploymentModelsTable'
+import { formErrorMessage } from '../../facades/forms/form-errors'
 import { FormError, FormSuccess } from '../../components/shared/FormActions'
 import { ConfirmDialog } from '../../components/shared/ConfirmDialog'
 import { Input } from '../../components/shared/FormControls'
@@ -85,9 +86,7 @@ export const ModelAvailabilitySettings = ({
   const testModel = useTestDeploymentModel()
 
   const catalogError = catalog.query.isError
-    ? catalog.query.error instanceof Error
-      ? catalog.query.error.message
-      : t('models.catalogueFailed')
+    ? formErrorMessage(catalog.query.error, t('models.catalogueFailed'))
     : null
 
   const setFilter = useCallback((key: 'model' | 'provider', value: string) => {
@@ -113,9 +112,7 @@ export const ModelAvailabilitySettings = ({
       {
         onError: (error) =>
           setActionError(
-            error instanceof Error
-              ? error.message
-              : t('models.changeFailed'),
+            formErrorMessage(error, t('models.changeFailed')),
           ),
         onSettled: () => setPendingPair(null),
       },
@@ -131,9 +128,7 @@ export const ModelAvailabilitySettings = ({
       {
         onError: (error) =>
           setActionError(
-            error instanceof Error
-              ? error.message
-              : t('models.testFailed'),
+            formErrorMessage(error, t('models.testFailed')),
           ),
         onSettled: () => setTestingPair(null),
         onSuccess: (result) =>
@@ -162,9 +157,7 @@ export const ModelAvailabilitySettings = ({
         onError: (error) => {
           setBulkAction(null)
           setActionError(
-            error instanceof Error
-              ? error.message
-              : t('models.bulkChangeFailed'),
+            formErrorMessage(error, t('models.bulkChangeFailed')),
           )
         },
         onSuccess: (result) => {

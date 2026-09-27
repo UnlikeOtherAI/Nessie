@@ -4,6 +4,7 @@ import {
   useChangePassword,
   useSessions,
 } from '../../facades/auth/hooks'
+import { formErrorMessage } from '../../facades/forms/form-errors'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { FeedbackBanner, type SettingsFeedback } from './FeedbackBanner'
 import { SettingsPanel, type SettingsTabHostProps } from '../../components/shared/SettingsPanel'
@@ -34,7 +35,7 @@ const ChangePasswordCard = () => {
     } catch (error) {
       setFeedback({
         kind: 'error',
-        message: error instanceof Error ? error.message : t('security.passwordChangeFailed'),
+        message: formErrorMessage(error, t('security.passwordChangeFailed')),
       })
     }
   }

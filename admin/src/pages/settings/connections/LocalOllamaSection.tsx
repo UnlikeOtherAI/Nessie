@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useEffect, useState } from 'react'
 import { ApiClientError } from '@nessie/client-core'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useEnrollLocalInferenceDesktopHost, useLocalInferenceHosts } from '../../../facades/local-inference/hooks'
 import { LocalInferenceHostStatus } from '../../../components/features/local-inference/LocalInferenceHostStatus'
 import { SectionLabel } from '../../../components/primitives/SectionLabel'
@@ -42,7 +43,7 @@ export const LocalOllamaSection = () => {
       setStartingHostId(host.hostId)
       await hosts.refetch()
     } catch (error) {
-      setActionError(error instanceof Error ? error.message : t('localOllama.prepareFailed'))
+      setActionError(formErrorMessage(error, t('localOllama.prepareFailed')))
     }
   }
 
