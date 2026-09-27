@@ -1,5 +1,7 @@
 import { useCallback, useState } from 'react'
 import { ApiClientError } from '@nessie/client-core'
+import i18n from '../../i18n/i18n'
+import enGBCommon from '../../i18n/locales/en-GB/common.json'
 
 /**
  * Turns a rejected request into the two things a form can render: a message
@@ -29,15 +31,25 @@ type ZodFlattened = {
 const isZodFlattened = (value: unknown): value is ZodFlattened =>
   typeof value === 'object' && value !== null && ('fieldErrors' in value || 'formErrors' in value)
 
+type FormMessageKey = keyof typeof enGBCommon.forms
+
+const formCopy = (key: FormMessageKey): string =>
+  i18n.isInitialized
+    ? i18n.t(`forms.${key}`, { ns: 'common' })
+    : enGBCommon.forms[key]
+
+const refusalCopy = (error: ApiClientError, fallback: string): string => {
+  if (error.status === 401) return formCopy('signInAgain')
+  if (error.status === 403) return formCopy('forbidden')
+  if (error.status === 409) return formCopy('conflict')
+  return fallback
+}
+
 export const toFormErrors = (error: unknown): FormErrors => {
   if (!(error instanceof ApiClientError)) {
     return {
       fieldErrors: {},
-      // A thrown non-API error is a network or programming failure, and the
-      // person cannot act on its text. Say what happened, not what it said.
-      formError: error instanceof Error && error.message
-        ? error.message
-        : 'Something went wrong. Try again.',
+      formError: formCopy('actionFailed'),
     }
   }
 
@@ -45,8 +57,7 @@ export const toFormErrors = (error: unknown): FormErrors => {
 
   if (isZodFlattened(error.details)) {
     for (const [field, messages] of Object.entries(error.details.fieldErrors ?? {})) {
-      const first = messages?.[0]
-      if (first) fieldErrors[field] = first
+      if (messages?.some(Boolean)) fieldErrors[field] = formCopy('invalidField')
     }
   }
 
@@ -57,34 +68,17 @@ export const toFormErrors = (error: unknown): FormErrors => {
     // Suppressed once every complaint has landed on a field: repeating
     // "Invalid request payload" above a form whose fields are already marked
     // adds nothing and reads as a second, separate failure.
-    formError: hasFieldError ? undefined : error.message,
+    formError: hasFieldError ? undefined : refusalCopy(error, formCopy('actionFailed')),
   }
 }
 
 /**
  * A single sentence for a form that renders one message rather than
- * per-field errors. Twelve call sites hand-rolled
- * `error instanceof Error ? error.message : fallback`, which reads
- * `ApiClientError.message` (already the server's text) but never its
- * `details` — so a `VALIDATION_ERROR` with per-field complaints and a generic
- * top-level message ("Invalid request payload") rendered exactly that,
- * instead of the field complaint that actually explains the failure.
+ * per-field errors. API error text is server-authored English, so use the
+ * stable status where possible and the caller's localized action fallback.
  */
 export const formErrorMessage = (error: unknown, fallback: string): string => {
-  if (error instanceof ApiClientError) {
-    if (isZodFlattened(error.details)) {
-      const fieldMessages = Object.values(error.details.fieldErrors ?? {}).flatMap(
-        (messages) => messages ?? [],
-      )
-      if (fieldMessages.length > 0) return fieldMessages.join(' ')
-
-      const formMessages = error.details.formErrors ?? []
-      if (formMessages.length > 0) return formMessages.join(' ')
-    }
-    return error.message || fallback
-  }
-
-  return error instanceof Error && error.message ? error.message : fallback
+  return error instanceof ApiClientError ? refusalCopy(error, fallback) : fallback
 }
 
 export type FormSubmitResult<TInput, TOutput> = FormErrors & {

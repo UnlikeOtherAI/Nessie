@@ -1,4 +1,11 @@
 {
+  "forms": {
+    "invalidField": "Zkontrolujte toto pole.",
+    "actionFailed": "Něco se nepovedlo. Zkuste to znovu.",
+    "signInAgain": "Platnost relace vypršela. Přihlaste se znovu.",
+    "forbidden": "K této akci nemáte oprávnění.",
+    "conflict": "Mezitím došlo ke změně. Obnovte stránku a zkuste to znovu."
+  },
   "toast": {
     "errorTitle": "Něco se nepodařilo",
     "dismiss": "Zavřít oznámení"
