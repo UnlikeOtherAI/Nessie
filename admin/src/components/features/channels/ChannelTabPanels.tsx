@@ -2,7 +2,6 @@ import type {
   AgentRecord,
   ChannelRecord,
   PersonalAssistantPresenceParticipant,
-  PersonalAssistantStateResponse,
 } from '../../../lib/api-client'
 import { ChannelAutomationsPanel } from './ChannelAutomationsPanel'
 import { AgentTriggerPanel } from '../agents/AgentTriggerPanel'
@@ -22,8 +21,6 @@ interface ChannelTabPanelsProps {
   // To-dos and Triggers sections all hang off it, and its presence is what
   // replaces the Agents roster with the Agent section.
   conversationAgent: AgentRecord | null
-  personalAssistantChannel: ChannelRecord | null
-  personalAssistantState: PersonalAssistantStateResponse | null | undefined
   personalAssistantPresences: PersonalAssistantPresenceParticipant[]
   currentUserId: string
   onCreateAgent: () => void
@@ -42,8 +39,6 @@ export const ChannelTabPanels = ({
   activeChannel,
   boundAgents,
   conversationAgent,
-  personalAssistantChannel,
-  personalAssistantState,
   personalAssistantPresences,
   currentUserId,
   onCreateAgent,
@@ -67,9 +62,7 @@ export const ChannelTabPanels = ({
         agent={conversationAgent}
         currentUserId={currentUserId}
         isPersonalAssistantConversation={isPersonalAssistantConversation}
-        personalAssistantChannel={personalAssistantChannel}
         personalAssistantPresences={personalAssistantPresences}
-        personalAssistantState={personalAssistantState}
       />
     ) : null}
 
