@@ -368,6 +368,7 @@ jobs:
     environment: direct-download-release
     env:
       NESSIE_ANDROID_KEYSTORE_BASE64: ${{ secrets.NESSIE_ANDROID_KEYSTORE_BASE64 }}
+      NESSIE_ANDROID_GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.NESSIE_ANDROID_GOOGLE_SERVICES_JSON_BASE64 }}
       NESSIE_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.NESSIE_ANDROID_KEYSTORE_PASSWORD }}
       NESSIE_ANDROID_KEY_ALIAS: ${{ secrets.NESSIE_ANDROID_KEY_ALIAS }}
       NESSIE_ANDROID_KEY_PASSWORD: ${{ secrets.NESSIE_ANDROID_KEY_PASSWORD }}
@@ -400,6 +401,9 @@ jobs:
       - name: Build the signed Android APK locally
         run: |
           set -euo pipefail
+          test -n "$NESSIE_ANDROID_GOOGLE_SERVICES_JSON_BASE64"
+          printf '%s' "$NESSIE_ANDROID_GOOGLE_SERVICES_JSON_BASE64" | base64 --decode > mobile/google-services.json
+          chmod 600 mobile/google-services.json
           keystore="$RUNNER_TEMP/nessie-android-signing.jks"
           printf '%s' "$NESSIE_ANDROID_KEYSTORE_BASE64" | base64 --decode > "$keystore"
           echo "NESSIE_ANDROID_KEYSTORE_PATH=$keystore" >> "$GITHUB_ENV"
