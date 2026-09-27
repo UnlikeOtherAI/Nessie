@@ -29,6 +29,7 @@ import { useConversationDetails } from '../../src/pages/channels/useConversation
 import { AgentIdentityProvider } from '../../src/providers/AgentIdentityProvider'
 import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
 import { initializeLocalization } from '../../src/i18n/i18n'
+import { KeyboardConversation } from './KeyboardConversation'
 import '../../src/styles.css'
 
 /**
@@ -84,7 +85,7 @@ window.history.replaceState(
   start === 'stage'
     ? `/projects/${PROJECT}/docs`
     : start === 'compose' ? '/channels/new'
-      : start === 'details' ? `/channels/${CHANNEL}` : `/projects/${PROJECT}/board`,
+      : start === 'details' || start === 'keyboard' ? `/channels/${CHANNEL}` : `/projects/${PROJECT}/board`,
 )
 
 const channel = ChannelRecordSchema.parse({
@@ -357,6 +358,7 @@ createRoot(document.getElementById('root')!).render(
           <BrowserRouter>
             <LocalBackProvider>
               <PhoneNavigationProvider>
+                {start === 'keyboard' ? <KeyboardConversation /> : (
                 <div className="flex" data-ready="true" style={{ background: 'var(--main)', minHeight: '100vh' }}>
                   <Routes>
                     <Route element={<Shell />}>
@@ -368,6 +370,7 @@ createRoot(document.getElementById('root')!).render(
                     </Route>
                   </Routes>
                 </div>
+                )}
               </PhoneNavigationProvider>
             </LocalBackProvider>
           </BrowserRouter>

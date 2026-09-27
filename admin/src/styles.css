@@ -464,6 +464,10 @@ textarea::placeholder {
 /* Outer frame: a vertical column with the global top bar on top and the
    rail + content row (`.admin-shell`) filling the rest. */
 .admin-frame {
+  position: fixed;
+  top: var(--app-viewport-top, 0px);
+  right: 0;
+  left: 0;
   display: flex;
   flex-direction: column;
   height: var(--app-live-height);
@@ -2232,8 +2236,8 @@ html[data-desktop-platform='linux'] #root {
 
 .mobile-tabbar {
   position: fixed;
+  top: calc(var(--app-viewport-top, 0px) + var(--app-live-height) - var(--mobile-tabbar-h) - env(safe-area-inset-bottom));
   right: 0;
-  bottom: 0;
   left: 0;
   z-index: 30;
   display: flex;
