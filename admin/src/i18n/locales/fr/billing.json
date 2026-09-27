@@ -140,5 +140,11 @@
     "linesOf": "{{lines}} sur {{total}} lignes",
     "noMeteredUsage": "Aucune utilisation mesurée sur cette période.",
     "providerGrouping": "Regroupé selon le produit de facturation, l’appelant et l’origine dans Nessie. Le protocole ne suit pas l’utilisation par fournisseur d’IA individuel, comme un fournisseur de modèles."
+  },
+  "page": {
+    "organisationEyebrow": "Organisation",
+    "yourSettingsEyebrow": "Vos paramètres",
+    "creditsAndBillingTitle": "Crédits et facturation",
+    "usageTitle": "Utilisation"
   }
 }

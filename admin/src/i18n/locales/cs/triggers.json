@@ -28,7 +28,9 @@
     "empty": "Zatím žádné spouštěče. Vytvořte jeden pro automatické probuzení agenta nebo pracovního postupu.",
     "noMatches": "Aktuálním filtrům neodpovídá žádný spouštěč.",
     "noTriggers": "Žádné spouštěče",
-    "range": "{{start}}–{{end}} z {{total}}"
+    "range": "{{start}}–{{end}} z {{total}}",
+    "screenTitle": "Plány a spouštěče",
+    "screenEyebrow": "Agenti"
   },
   "detail": {
     "takeOverOwner": "Tento plán patří jiné osobě. Chcete-li jej spouštět za sebe, výslovně jej převezměte.",
@@ -58,7 +60,8 @@
     "takeOver": "Převzít a znovu ověřit",
     "fired": "Spouštěč byl spuštěn — běh se objeví níže mezi nedávnými doručeními.",
     "deleteWarning": "Smazání spouštěče nelze vrátit. Spouštěč s historií doručení nelze smazat; místo toho jej pozastavte.",
-    "deleteTitle": "Smazat tento spouštěč?"
+    "deleteTitle": "Smazat tento spouštěč?",
+    "backToAutomations": "Zpět na Automatizace"
   },
   "relative": {
     "soon": "za méně než minutu",

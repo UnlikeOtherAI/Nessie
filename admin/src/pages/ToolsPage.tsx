@@ -178,7 +178,7 @@ export const ToolsPage = () => {
           (docs/navigation/deep-links-and-headers.md §9). Only the body below
           is owner-gated. */}
       <ScreenHeader
-        eyebrow="Advanced"
+        eyebrow={t('page.advanced')}
         subtitle={
           <p className="max-w-3xl text-sm text-[color:var(--tx3)]">
             {t('page.subtitle')}
@@ -195,7 +195,7 @@ export const ToolsPage = () => {
             value={sourceSegment}
           />
         }
-        title="Tool registry"
+        title={t('page.registryTitle')}
       />
 
       <div

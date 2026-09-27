@@ -221,5 +221,16 @@
       "admin": "Administrer",
       "approve": "Approuver"
     }
+  },
+  "rootPages": {
+    "advanced": "Avancé",
+    "organisation": "Organisation",
+    "usageTitle": "Utilisation et limites",
+    "usageExplanation": "Ces données sur les jetons, les connecteurs, les fichiers, les budgets et le coût des modèles aident les propriétaires à gérer Nessie. Il ne s’agit ni de crédits client, ni d’un tarif, ni d’une facture. Les soldes, relevés, abonnements et frais des clients sont fournis par votre fournisseur de connexion dans Crédits et facturation.",
+    "accessRulesTitle": "Règles d’accès",
+    "noAccessRules": "Aucune règle d’accès n’est configurée.",
+    "accessRulesLoadFailed": "Impossible de charger les règles d’accès.",
+    "accessRulesLoading": "Chargement des règles d’accès…",
+    "deleteAccessRuleTitle": "Supprimer cette règle d’accès ?"
   }
 }

@@ -140,5 +140,11 @@
     "linesOf": "{{lines}} of {{total}} lines",
     "noMeteredUsage": "No metered usage in this period.",
     "providerGrouping": "Grouped by Nessie’s billing, caller, and origin product attribution. The protocol does not track usage for individual AI providers, such as a model vendor."
+  },
+  "page": {
+    "organisationEyebrow": "Organization",
+    "yourSettingsEyebrow": "Your settings",
+    "creditsAndBillingTitle": "Credits and billing",
+    "usageTitle": "Usage"
   }
 }

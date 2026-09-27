@@ -5,6 +5,7 @@ import type { CloudBrowserScope } from '../../../lib/api-client'
 import { SectionLabel } from '../../primitives/SectionLabel'
 import { FormError, FormSuccess } from '../../shared/FormActions'
 import { useConnectCloudBrowser } from '../../../facades/browser-cloud/hooks'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 
 type CloudBrowserConnectionFormProps = {
   scope: CloudBrowserScope
@@ -50,13 +51,7 @@ export const CloudBrowserConnectionForm = ({
         ...(teamId ? { teamId } : {}),
       },
       {
-        onError: (cause: unknown) => {
-          setError(
-            cause instanceof Error
-              ? cause.message
-              : 'That key could not be verified.',
-          )
-        },
+        onError: (cause: unknown) => setError(formErrorMessage(cause, t('connection.keyFailed'))),
         onSuccess: () => {
           setApiKey('')
           setNotice(t(connected ? 'connection.keyReplaced' : reconnect ? 'connection.reconnected' : 'connection.connected'))
@@ -70,7 +65,7 @@ export const CloudBrowserConnectionForm = ({
     <form className="mt-4 grid gap-3" onSubmit={submit}>
       <p className="text-sm text-[color:var(--tx2)]">{blurb}</p>
       <label className="grid gap-1">
-        <SectionLabel as="span" size="xs">Key</SectionLabel>
+        <SectionLabel as="span" size="xs">{t('connection.apiKey')}</SectionLabel>
         <input
           autoComplete="off"
           className="admin-input"
@@ -82,9 +77,7 @@ export const CloudBrowserConnectionForm = ({
         />
       </label>
       <p className="text-xs text-[color:var(--tx3)]">
-        The key is stored encrypted and never shown again. Browsers opened with it run in the
-        cloud, so the pages an agent visits — and any sessions it is
-        signed in to — live in that account.
+        {t('connection.storedKeyHelp')}
       </p>
       <div className="flex items-center gap-3">
         <button

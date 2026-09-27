@@ -19,7 +19,10 @@ const PREVIEW_GAP_Y = 36
 const PREVIEW_PADDING = 28
 const PREVIEW_COLUMNS = 3
 
-export const buildWorkflowPreviewGraph = (template: WorkflowTemplateRecord): {
+export const buildWorkflowPreviewGraph = (
+  template: WorkflowTemplateRecord,
+  stepTypeLabel: (type: string) => string = (type) => type.replace(/_/g, ' '),
+): {
   connections: WorkflowConnection[]
   height: number
   nodes: WorkflowCanvasNode[]
@@ -34,7 +37,7 @@ export const buildWorkflowPreviewGraph = (template: WorkflowTemplateRecord): {
     parsedById.get(step.id) ?? {
       config: step.input ?? {},
       id: step.id,
-      label: step.title?.trim() || step.type.replace(/_/g, ' '),
+      label: step.title?.trim() || stepTypeLabel(step.type),
       meta: step.type,
       sourceId: step.type,
       type: step.type === 'agent_task' ? 'agent' : step.type === 'transform' ? 'transform' : 'tool',
@@ -92,7 +95,11 @@ export const WorkflowTemplatePreviewCanvas = ({
 }) => {
   const { t } = useTranslation('workflows')
   const canvasRef = useRef<HTMLDivElement | null>(null)
-  const graph = useMemo(() => buildWorkflowPreviewGraph(template), [template])
+  const graph = useMemo(
+    () => buildWorkflowPreviewGraph(template, (type) =>
+      t(`stepType.${type}`, { defaultValue: type.replace(/_/g, ' ') })),
+    [t, template],
+  )
   const connectionLayouts = useMemo(
     () => getWorkflowConnectionLayouts(graph.nodes, graph.connections),
     [graph],

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useNews } from '../../../facades/announcements/hooks'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
@@ -7,6 +8,7 @@ import { useToasts } from '../../../providers/ToastProvider'
 // A publication is one global record, so each account observes it through its
 // own read marker. No per-organisation alert fan-out or duplicate DM is made.
 export const NewsNotificationBridge = () => {
+  const { t } = useTranslation('announcements')
   const news = useNews().data
   const { me } = useAuthSession()
   const { pathname } = useLocation()
@@ -28,8 +30,8 @@ export const NewsNotificationBridge = () => {
     if (initialized.current && publication !== latestSeen.current
       && news.unreadCount > 0 && !news.notificationsMuted && pathname !== '/news') {
       pushToast({
-        title: 'New in News',
-        body: newest?.title ?? 'Open News from your account menu.',
+        title: t('notificationTitle'),
+        body: newest?.title ?? t('notificationFallback'),
         onOpen: () => navigate('/news', {
           state: { returnTo: `${window.location.pathname}${window.location.search}${window.location.hash}` },
         }),
@@ -37,7 +39,7 @@ export const NewsNotificationBridge = () => {
     }
     initialized.current = true
     latestSeen.current = publication
-  }, [me?.user.id, navigate, news, newest, pathname, pushToast])
+  }, [me?.user.id, navigate, news, newest, pathname, pushToast, t])
 
   return null
 }

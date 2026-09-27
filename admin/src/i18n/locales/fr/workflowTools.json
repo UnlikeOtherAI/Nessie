@@ -25,7 +25,9 @@
     "noTools": "Aucun outil",
     "emptyRegistry": "Aucun outil n’est encore enregistré dans ce déploiement.",
     "noMatches": "Aucun outil ne correspond aux filtres actuels.",
-    "range": "{{start}}–{{end}} sur {{count}}"
+    "range": "{{start}}–{{end}} sur {{count}}",
+    "registryTitle": "Registre des outils",
+    "advanced": "Avancé"
   },
   "detail": {
     "back": "Retour aux outils",

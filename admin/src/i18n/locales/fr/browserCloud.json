@@ -85,7 +85,9 @@
     "openNow_few": "{{count}} ouverts actuellement",
     "openNow_many": "{{count}} ouverts actuellement",
     "minutesUsed": "{{count}} minutes de navigateur utilisées",
-    "openNow": "{{count}} ouverts actuellement"
+    "openNow": "{{count}} ouverts actuellement",
+    "ownerOnly": "Seul le propriétaire de l’organisation peut connecter, remplacer ou déconnecter ce compte.",
+    "accountsLoadFailed": "Impossible de vérifier les comptes de navigateur enregistrés. Réessayez avant de vous reconnecter."
   },
   "connection": {
     "apiKey": "Clé API",

@@ -28,7 +28,9 @@
     "empty": "Nessun trigger. Creane uno per attivare automaticamente un agente o flusso.",
     "noMatches": "Nessun trigger corrisponde ai filtri correnti.",
     "noTriggers": "Nessun trigger",
-    "range": "{{start}}–{{end}} di {{total}}"
+    "range": "{{start}}–{{end}} di {{total}}",
+    "screenTitle": "Programmazioni e trigger",
+    "screenEyebrow": "Agenti"
   },
   "detail": {
     "takeOverOwner": "Questa programmazione appartiene a un’altra persona. Prendine esplicitamente il controllo per eseguirla a tuo nome.",
@@ -58,7 +60,8 @@
     "takeOver": "Prendi il controllo e autorizza di nuovo",
     "fired": "Trigger attivato: l’esecuzione appare nelle consegne recenti qui sotto.",
     "deleteWarning": "L’eliminazione è definitiva. Un trigger con cronologia delle consegne non può essere eliminato; mettilo in pausa.",
-    "deleteTitle": "Eliminare questo trigger?"
+    "deleteTitle": "Eliminare questo trigger?",
+    "backToAutomations": "Torna alle automazioni"
   },
   "relative": {
     "soon": "tra meno di 1 min",

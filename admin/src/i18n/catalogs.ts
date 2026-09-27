@@ -201,6 +201,13 @@ import deDeepWater from './locales/de/deepWater.json'
 import frDeepWater from './locales/fr/deepWater.json'
 import itDeepWater from './locales/it/deepWater.json'
 import esDeepWater from './locales/es/deepWater.json'
+import enGBAnnouncements from './locales/en-GB/announcements.json'
+import enUSAnnouncements from './locales/en-US/announcements.json'
+import csAnnouncements from './locales/cs/announcements.json'
+import deAnnouncements from './locales/de/announcements.json'
+import frAnnouncements from './locales/fr/announcements.json'
+import itAnnouncements from './locales/it/announcements.json'
+import esAnnouncements from './locales/es/announcements.json'
 import type { Language } from './languages'
 import { translationNamespaces, type TranslationNamespace } from './namespaces'
 
@@ -232,6 +239,7 @@ export const catalogs = {
     taskSets: enGBTaskSets,
     apps: enGBApps,
     browserCloud: enGBBrowserCloud,
+    announcements: enGBAnnouncements,
     deepWater: enGBDeepWater,
     workflowTools: enGBWorkflowTools,
     settingsConnections: enGBSettingsConnections,
@@ -263,6 +271,7 @@ export const catalogs = {
     taskSets: enUSTaskSets,
     apps: enUSApps,
     browserCloud: enUSBrowserCloud,
+    announcements: enUSAnnouncements,
     deepWater: enUSDeepWater,
     workflowTools: enUSWorkflowTools,
     settingsConnections: enUSSettingsConnections,
@@ -294,6 +303,7 @@ export const catalogs = {
     taskSets: csTaskSets,
     apps: csApps,
     browserCloud: csBrowserCloud,
+    announcements: csAnnouncements,
     deepWater: csDeepWater,
     workflowTools: csWorkflowTools,
     settingsConnections: csSettingsConnections,
@@ -325,6 +335,7 @@ export const catalogs = {
     taskSets: deTaskSets,
     apps: deApps,
     browserCloud: deBrowserCloud,
+    announcements: deAnnouncements,
     deepWater: deDeepWater,
     workflowTools: deWorkflowTools,
     settingsConnections: deSettingsConnections,
@@ -356,6 +367,7 @@ export const catalogs = {
     taskSets: frTaskSets,
     apps: frApps,
     browserCloud: frBrowserCloud,
+    announcements: frAnnouncements,
     deepWater: frDeepWater,
     workflowTools: frWorkflowTools,
     settingsConnections: frSettingsConnections,
@@ -387,6 +399,7 @@ export const catalogs = {
     taskSets: itTaskSets,
     apps: itApps,
     browserCloud: itBrowserCloud,
+    announcements: itAnnouncements,
     deepWater: itDeepWater,
     workflowTools: itWorkflowTools,
     settingsConnections: itSettingsConnections,
@@ -418,6 +431,7 @@ export const catalogs = {
     taskSets: esTaskSets,
     apps: esApps,
     browserCloud: esBrowserCloud,
+    announcements: esAnnouncements,
     deepWater: esDeepWater,
     workflowTools: esWorkflowTools,
     settingsConnections: esSettingsConnections,

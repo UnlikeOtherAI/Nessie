@@ -140,5 +140,11 @@
     "linesOf": "{{lines}} z {{total}} položek",
     "noMeteredUsage": "V tomto období není měřená spotřeba.",
     "providerGrouping": "Seskupeno podle produktu pro fakturaci, volání a původ v Nessie. Protokol nesleduje spotřebu jednotlivých poskytovatelů AI, například dodavatele modelu."
+  },
+  "page": {
+    "organisationEyebrow": "Organizace",
+    "yourSettingsEyebrow": "Vaše nastavení",
+    "creditsAndBillingTitle": "Kredity a fakturace",
+    "usageTitle": "Využití"
   }
 }

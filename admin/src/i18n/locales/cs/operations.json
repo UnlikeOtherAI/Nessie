@@ -221,5 +221,16 @@
       "admin": "Spravovat",
       "approve": "Schválit"
     }
+  },
+  "rootPages": {
+    "advanced": "Pokročilé",
+    "organisation": "Organizace",
+    "usageTitle": "Využití a limity",
+    "usageExplanation": "Tyto údaje o tokenech, konektorech, souborech, rozpočtech a cenách modelů pomáhají vlastníkům spravovat Nessie. Nejde o zákaznické kredity, ceník ani fakturu. Zůstatky zákazníků, výpisy, předplatná a poplatky poskytuje váš poskytovatel přihlášení na stránce Kredity a fakturace.",
+    "accessRulesTitle": "Pravidla přístupu",
+    "noAccessRules": "Nejsou nastavena žádná pravidla přístupu.",
+    "accessRulesLoadFailed": "Pravidla přístupu se nepodařilo načíst.",
+    "accessRulesLoading": "Načítání pravidel přístupu…",
+    "deleteAccessRuleTitle": "Smazat toto pravidlo přístupu?"
   }
 }
