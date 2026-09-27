@@ -14,6 +14,7 @@ import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { SectionLabel } from '../components/primitives/SectionLabel'
 import { DesignerAssistantPanelProvider } from '../components/features/agents/designer/DesignerAssistantPanelContext'
 import { DesignerAssistantDock } from '../components/features/agents/designer/DesignerAssistantDock'
+import { agentDisplayName } from '../components/features/agents/agent-display-name'
 
 /**
  * Why the form below cannot be changed. It is a lead-in note inside the
@@ -111,7 +112,7 @@ export const AgentDetailPage = () => {
                 />
               </AgentIdentityBlock>
             }
-            title={agent.name}
+            title={agentDisplayName(agent, t)}
           />
 
           {/* A Nessie-managed agent (the Personal Assistant, the Agent

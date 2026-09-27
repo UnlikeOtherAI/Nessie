@@ -131,7 +131,36 @@
       "operationalUsage": "Operational usage"
     },
     "fullRefresh": "Full refresh",
-    "failedWorkflowRuns": "Failed workflow runs: {{total}}"
+    "failedWorkflowRuns": "Failed workflow runs: {{total}}",
+    "adminNavigation": {
+      "groups": {
+        "agents": "Agents",
+        "organisation": "Organization",
+        "advanced": "Advanced"
+      },
+      "items": {
+        "agents": "Agents",
+        "apps": "Apps",
+        "computers": "Computers",
+        "automations": "Automations",
+        "overview": "Overview",
+        "people": "People",
+        "teams": "Teams",
+        "organisation": "Organization",
+        "models": "AI models",
+        "companyConnections": "Company connections",
+        "keys": "Keys",
+        "usage": "Usage and limits",
+        "billing": "Credits and billing",
+        "security": "Security",
+        "toolRegistry": "Tool registry",
+        "accessRules": "Access rules",
+        "announcements": "Announcements",
+        "systemHealth": "System health",
+        "mobilePush": "Mobile push setup",
+        "sessionDebug": "Session debug"
+      }
+    }
   },
   "search": {
     "close": "Close search",

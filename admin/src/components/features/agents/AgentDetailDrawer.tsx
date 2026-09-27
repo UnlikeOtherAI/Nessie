@@ -5,6 +5,7 @@ import type { AgentRecord } from '../../../lib/api-client'
 import { useCanEditAgent } from './agent-edit-authority'
 import { AgentIdentityBlock } from './AgentIdentityBlock'
 import { AgentDetailTabs } from './AgentDetailTabs'
+import { agentDisplayName } from './agent-display-name'
 
 type AgentDetailDrawerProps = {
   agent: AgentRecord | null
@@ -26,7 +27,7 @@ export const AgentDetailDrawer = ({
   }
 
   return (
-    <Sheet onClose={onClose} open side="right" size="lg" title={t('drawer.title', { name: agent.name })}>
+    <Sheet onClose={onClose} open side="right" size="lg" title={t('drawer.title', { name: agentDisplayName(agent, t) })}>
       <div
         className={[
           'flex h-full w-full min-h-0 flex-col overflow-hidden',

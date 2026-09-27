@@ -654,7 +654,16 @@
   },
   "identity": {
     "activeTool": "Active tool: {{tool}}",
-    "lastActivity": "Last activity {{date}}"
+    "lastActivity": "Last activity {{date}}",
+    "status": {
+      "idle": "Idle",
+      "thinking": "Thinking",
+      "executing": "Working",
+      "waiting_approval": "Waiting for approval",
+      "waiting_input": "Waiting for your input",
+      "error": "Error",
+      "offline": "Offline"
+    }
   },
   "overhaul": {
     "managedByTeam": "Managed by the team",

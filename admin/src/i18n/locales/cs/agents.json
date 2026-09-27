@@ -654,7 +654,16 @@
   },
   "identity": {
     "activeTool": "Aktivní nástroj: {{tool}}",
-    "lastActivity": "Poslední aktivita {{date}}"
+    "lastActivity": "Poslední aktivita {{date}}",
+    "status": {
+      "idle": "Nečinný",
+      "thinking": "Přemýšlí",
+      "executing": "Pracuje",
+      "waiting_approval": "Čeká na schválení",
+      "waiting_input": "Čeká na váš vstup",
+      "error": "Chyba",
+      "offline": "Offline"
+    }
   },
   "overhaul": {
     "managedByTeam": "Spravuje tým",
