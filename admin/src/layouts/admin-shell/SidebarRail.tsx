@@ -74,6 +74,7 @@ export const SidebarRail = ({
       <nav aria-label={t('navigation.main')} className="w-full shrink-0">
         {SIDEBAR_RAIL_ITEMS.map((item) => {
           const Icon = item.icon;
+          const fullLabel = navLabel(item.id);
           // Return to where the reader last stood in this section rather than its
           // root, so switching tabs and coming back restores the exact page and
           // its URL state. The active section's own button resolves to the
@@ -81,16 +82,19 @@ export const SidebarRail = ({
           const isActive = item.isActive(pathname);
           return (
             <Link
+              aria-label={fullLabel}
               aria-current={sidebarAriaCurrent(isActive)}
               className={`admin-rail-btn ${isActive ? 'active' : ''}`}
               key={item.id}
+              title={fullLabel}
               to={navigation?.sectionTarget(item.id, item.to) ?? item.to}
             >
               <span className="admin-rail-btn-icon">
                 <Icon />
               </span>
               <span className="admin-rail-btn-label">
-                {item.id === 'knowledge' ? t('navigation.knowledgeRail') : navLabel(item.id)}
+                {item.id === 'knowledge' ? t('navigation.knowledgeRail')
+                  : item.id === 'projects' ? t('navigation.projectsRail') : fullLabel}
               </span>
             </Link>
           );

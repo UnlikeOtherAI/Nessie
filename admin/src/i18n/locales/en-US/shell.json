@@ -51,7 +51,8 @@
       "backTeams": "Back to Teams",
       "backToolRegistry": "Back to Tool registry",
       "backYourSettings": "Back to Your settings"
-    }
+    },
+    "projectsRail": "Projects"
   },
   "focus": {
     "turnOff": "Turn off focus mode",
