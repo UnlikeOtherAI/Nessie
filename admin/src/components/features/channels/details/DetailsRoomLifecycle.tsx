@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useArchiveChannel, useDeleteChannel } from '../../../../facades/channels/hooks'
@@ -16,6 +17,7 @@ type Pending = 'archive' | 'delete' | null
  * name was taken while the room was away), and the refusal is said here.
  */
 export const DetailsRoomLifecycle = ({ canManage, channel }: { canManage: boolean; channel: ChannelRecord }) => {
+  const { t } = useTranslation('channels')
   const navigate = useNavigate()
   const archiveChannel = useArchiveChannel()
   const deleteChannel = useDeleteChannel()
@@ -50,8 +52,8 @@ export const DetailsRoomLifecycle = ({ canManage, channel }: { canManage: boolea
   return (
     <div className="border-t border-[color:var(--sep)] pt-5">
       <Section
-        description="Archiving hides the channel from the list and can be undone. Deleting removes it for everyone, and nothing here can bring it back."
-        title={isArchived ? 'Archived' : 'Archive or delete'}
+        description={t('overhaul.archiveDescription')}
+        title={isArchived ? t('overhaul.archived') : t('overhaul.archiveDelete')}
       >
         <FormError>{error ?? undefined}</FormError>
         <div className="flex flex-wrap gap-2">
@@ -61,7 +63,7 @@ export const DetailsRoomLifecycle = ({ canManage, channel }: { canManage: boolea
             onClick={() => (isArchived ? void setArchived(false) : setPending('archive'))}
             type="button"
           >
-            {isArchived ? 'Unarchive' : 'Archive'}
+            {isArchived ? t('overhaul.unarchive') : t('overhaul.archive')}
           </button>
           <button
             className="admin-button admin-button-secondary admin-button-danger"
@@ -69,28 +71,28 @@ export const DetailsRoomLifecycle = ({ canManage, channel }: { canManage: boolea
             onClick={() => setPending('delete')}
             type="button"
           >
-            Delete
+            {t('overhaul.delete')}
           </button>
         </div>
       </Section>
       <ConfirmDialog
         body={`#${channel.label} will be hidden from the channel list. You can unarchive it later.`}
-        confirmLabel="Archive"
+        confirmLabel={t('overhaul.archive')}
         onCancel={() => setPending(null)}
         onConfirm={() => void setArchived(true)}
         open={pending === 'archive'}
         pending={archiveChannel.isPending}
-        title="Archive channel?"
+        title={t('overhaul.archiveChannelQuestion')}
       />
       <ConfirmDialog
         body={`#${channel.label} and its conversations disappear for everyone in it. Nothing here can bring it back.`}
-        confirmLabel="Delete channel"
+        confirmLabel={t('overhaul.deleteChannel')}
         destructive
         onCancel={() => setPending(null)}
         onConfirm={() => void remove()}
         open={pending === 'delete'}
         pending={deleteChannel.isPending}
-        title="Delete channel?"
+        title={t('overhaul.deleteChannelQuestion')}
       />
     </div>
   )

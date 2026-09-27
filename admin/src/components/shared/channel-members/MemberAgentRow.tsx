@@ -20,7 +20,6 @@ const agentActionBtnClass = [
  * than being in the channel, so a control somebody could use with that
  * standing stays on screen, disabled, rather than disappearing (plan R9).
  */
-const PLACEMENT_REASON = 'Only an organisation owner or admin can add or remove agents here'
 
 /**
  * A global agent is app-provided, so it can be placed here but never copied:
@@ -104,12 +103,12 @@ export const CurrentAgentRow = ({
           <ViewIcon />
         </button>
         <button
-          aria-label={`Remove ${agent.name} from channel`}
+          aria-label={t('overhaul.removeAgentFromChannel', { name: agent.name })}
           className={`${actionBtnClass} text-[color:var(--tx3)] hover:bg-[color:var(--danger-soft)] hover:text-[color:var(--danger-text)] disabled:opacity-40`}
           data-testid="channel-agent-remove"
           disabled={!canUnbind || unbindPending}
           onClick={() => onUnbind(agent.id, channelId)}
-          title={canUnbind ? 'Remove from channel' : PLACEMENT_REASON}
+          title={canUnbind ? t('overhaul.removeFromChannel') : t('overhaul.agentManagePermission')}
           type="button"
         >
           <CloseIcon className="h-3.5 w-3.5" />
@@ -232,7 +231,7 @@ export const AvailableAgentRow = ({
           </button>
         )}
         <button
-          aria-label={`Add ${agent.name} to channel`}
+          aria-label={t('overhaul.addAgentToChannel', { name: agent.name })}
           className={[
             actionBtnClass,
             'border border-[color:var(--accent)]/30 text-[color:var(--thinking)]',
@@ -241,10 +240,10 @@ export const AvailableAgentRow = ({
           data-testid="channel-agent-add"
           disabled={!canBind || bindPending}
           onClick={() => onBind(agent.id, channelId)}
-          title={canBind ? undefined : PLACEMENT_REASON}
+          title={canBind ? undefined : t('overhaul.agentManagePermission')}
           type="button"
         >
-          Add
+          {t('overhaul.add')}
         </button>
       </div>
     </div>

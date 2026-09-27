@@ -900,5 +900,43 @@
     "pauseTitle": "Pozastavit automatický přístup?",
     "removeBody": "Lidé v těchto týmech si přístup ponechají — odebrání domény {{domain}} pouze zastaví přidávání nových lidí. Doménu můžete později přidat znovu.",
     "removeDomainTitle": "Odebrat tuto doménu?"
+  },
+  "people": {
+    "localCredentials": "Přihlásí se touto e-mailovou adresou a heslem.",
+    "addMember": "Přidat člena",
+    "displayName": "Zobrazované jméno",
+    "email": "E-mail",
+    "password": "Heslo",
+    "role": "Role",
+    "cancel": "Zrušit",
+    "adding": "Přidávání…",
+    "addToTeam": "Přidat do týmu",
+    "addToTeamDescription": "Vyberte někoho z organizace, kdo se připojí k týmu {{value}}.",
+    "everyoneAlreadyInTeam": "Všichni z vaší organizace už jsou v týmu {{value}}.",
+    "peopleLoadFailed": "Lidi se nepodařilo načíst.",
+    "loadingPeople": "Načítání lidí…",
+    "person": "Osoba",
+    "chooseSomebody": "Vyberte někoho…",
+    "you": "(Vy)",
+    "deactivated": "Deaktivováno",
+    "roleFor": "Role uživatele {{value}}",
+    "reactivate": "Znovu aktivovat",
+    "deactivate": "Deaktivovat",
+    "noTeam": "Bez týmu",
+    "roleInTeam": "{{role}} v tomto týmu",
+    "owner": "Vlastník",
+    "admin": "Správce",
+    "member": "Člen",
+    "viewer": "Pozorovatel",
+    "addMemberFailed": "Člena se nepodařilo přidat. Zkuste to znovu.",
+    "memberAddedTitle": "Člen přidán",
+    "memberAddedBody": "{{name}} se nyní může přihlásit.",
+    "changeRoleFailed": "Role člena se nepodařilo změnit. Zkuste to znovu.",
+    "memberUpdateFailed": "Člena se nepodařilo aktualizovat. Zkuste to znovu.",
+    "passwordLength": "Alespoň 8 znaků.",
+    "addToTeamFailed": "Osobu se nepodařilo přidat do týmu. Zkuste to znovu."
+  },
+  "overhaul": {
+    "addToTeamFailed": "Osobu se nepodařilo přidat do týmu. Zkuste to znovu."
   }
 }

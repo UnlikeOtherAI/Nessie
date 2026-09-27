@@ -93,10 +93,16 @@ const ToolGroupSection = ({
             <path d="M9 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
           <span className="min-w-0">
-            <span className="block text-sm font-medium text-[var(--tx)]">{group.name}</span>
+            <span className="block text-sm font-medium text-[var(--tx)]">
+              {group.translationKey
+                ? t(`overhaul.toolCategories.${group.translationKey}.label`)
+                : group.name}
+            </span>
             {group.description ? (
               <span className="mt-0.5 block text-xs text-[color:var(--tx3)]">
-                {group.description}
+                {group.translationKey
+                  ? t(`overhaul.toolCategories.${group.translationKey}.description`)
+                  : group.description}
               </span>
             ) : null}
           </span>
@@ -125,6 +131,9 @@ const ToolGroupSection = ({
                   </div>
                   <div className="mt-0.5 line-clamp-2 text-xs text-[color:var(--tx3)]">
                     {tool.description}
+                    {tool.projectDelegatedOnly
+                      ? ` ${t('overhaul.projectDelegatedOnly')}`
+                      : ''}
                   </div>
                 </div>
                 <Switch

@@ -174,7 +174,7 @@ export const ProjectRow = ({
                       style={menuPosition}
                     >
                       <button onClick={openSettings} role="menuitem" type="button">
-                        Project settings
+                        {t('overhaul.projectSettings', { ns: 'shell' })}
                       </button>
                     </div>
                   </>,

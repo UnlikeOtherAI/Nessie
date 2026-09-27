@@ -37,7 +37,7 @@ if (!('localStorage' in globalThis)) {
 }
 
 const VIEWER = '11111111-1111-4111-8111-111111111111'
-const REASON = 'Only an organisation owner or admin can add or remove agents here'
+const REASON_KEY = 'overhaul.agentManagePermission'
 
 const agent = (id: string, name: string): AgentRecord =>
   ({
@@ -117,7 +117,7 @@ test('an owner or admin gets working agent Add and Remove controls', () => {
   const html = render({ viewerCanManageAgents: true })
   assert.doesNotMatch(buttonAttributes(html, 'channel-agent-add'), /disabled=""/)
   assert.doesNotMatch(buttonAttributes(html, 'channel-agent-remove'), /disabled=""/)
-  assert.doesNotMatch(html, new RegExp(REASON))
+  assert.doesNotMatch(html, new RegExp(REASON_KEY))
 })
 
 test('a member without that standing sees the agent controls disabled, and who can use them', () => {
@@ -129,14 +129,14 @@ test('a member without that standing sees the agent controls disabled, and who c
   const remove = buttonAttributes(html, 'channel-agent-remove')
   assert.match(add, /disabled=""/)
   assert.match(remove, /disabled=""/)
-  assert.match(add, new RegExp(`title="${REASON}"`))
-  assert.match(html, /Only an organisation owner or admin can add or remove agents here\./)
+  assert.match(add, new RegExp(`title="${REASON_KEY}"`))
+  assert.match(html, new RegExp(REASON_KEY))
 
   // The rows themselves stay: seeing which agents are in a channel, and
   // copying one, are wider permissions than placing one.
   assert.match(html, /Bound agent/)
   assert.match(html, /Available agent/)
-  assert.match(html, /title="Create a copy you own"/)
+  assert.match(html, /title="members\.cloneAgent"/)
 })
 
 test('an admin outside the room keeps the agent controls: management is not participation', () => {
@@ -147,6 +147,6 @@ test('an admin outside the room keeps the agent controls: management is not part
 test('the personal assistant offer is withheld from somebody who has not joined', () => {
   // Its route resolves the channel through `getChannelIfMember`, and Details
   // opens on a public channel the reader has not joined.
-  assert.match(render({ viewerIsMember: true }), /Add my assistant/)
-  assert.doesNotMatch(render({ viewerIsMember: false }), /Add my assistant/)
+  assert.match(render({ viewerIsMember: true }), /assistantPresences\.addMine/)
+  assert.doesNotMatch(render({ viewerIsMember: false }), /assistantPresences\.addMine/)
 })

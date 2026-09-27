@@ -900,5 +900,43 @@
     "pauseTitle": "Automatischen Zugriff pausieren?",
     "removeBody": "Personen in diesen Teams behalten ihren Zugriff — durch Entfernen von {{domain}} werden nur keine neuen Personen mehr hinzugefügt. Sie können die Domain später erneut hinzufügen.",
     "removeDomainTitle": "Diese Domain entfernen?"
+  },
+  "people": {
+    "localCredentials": "Die Anmeldung erfolgt mit dieser E-Mail-Adresse und diesem Passwort.",
+    "addMember": "Mitglied hinzufügen",
+    "displayName": "Anzeigename",
+    "email": "E-Mail",
+    "password": "Passwort",
+    "role": "Rolle",
+    "cancel": "Abbrechen",
+    "adding": "Wird hinzugefügt…",
+    "addToTeam": "Zum Team hinzufügen",
+    "addToTeamDescription": "Wählen Sie eine Person aus Ihrer Organisation aus, die {{value}} beitritt.",
+    "everyoneAlreadyInTeam": "Alle Personen Ihrer Organisation sind bereits in {{value}}.",
+    "peopleLoadFailed": "Personen konnten nicht geladen werden.",
+    "loadingPeople": "Personen werden geladen…",
+    "person": "Person",
+    "chooseSomebody": "Person auswählen…",
+    "you": "(Du)",
+    "deactivated": "Deaktiviert",
+    "roleFor": "Rolle für {{value}}",
+    "reactivate": "Reaktivieren",
+    "deactivate": "Deaktivieren",
+    "noTeam": "Kein Team",
+    "roleInTeam": "{{role}} in diesem Team",
+    "owner": "Inhaber",
+    "admin": "Admin",
+    "member": "Mitglied",
+    "viewer": "Betrachter",
+    "addMemberFailed": "Dieses Mitglied konnte nicht hinzugefügt werden. Bitte erneut versuchen.",
+    "memberAddedTitle": "Mitglied hinzugefügt",
+    "memberAddedBody": "{{name}} kann sich jetzt anmelden.",
+    "changeRoleFailed": "Die Rolle dieses Mitglieds konnte nicht geändert werden. Bitte erneut versuchen.",
+    "memberUpdateFailed": "Dieses Mitglied konnte nicht aktualisiert werden. Bitte erneut versuchen.",
+    "passwordLength": "Mindestens 8 Zeichen.",
+    "addToTeamFailed": "Die Person konnte nicht zum Team hinzugefügt werden. Bitte erneut versuchen."
+  },
+  "overhaul": {
+    "addToTeamFailed": "Die Person konnte nicht zum Team hinzugefügt werden. Bitte erneut versuchen."
   }
 }

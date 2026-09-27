@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useSetChannelMute } from '../../../../facades/channels/hooks'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import type { ChannelRecord } from '../../../../lib/api-client'
@@ -15,6 +16,7 @@ import { isRoom } from './details-sections'
  * everyone in scope whatever a member chooses (user-alerts.md).
  */
 export const DetailsNotifications = ({ channel }: { channel: ChannelRecord }) => {
+  const { t } = useTranslation('channels')
   const setMute = useSetChannelMute()
   const member = !isRoom(channel) || channel.viewerIsMember === true
   const muted = channel.muted === true
@@ -22,9 +24,9 @@ export const DetailsNotifications = ({ channel }: { channel: ChannelRecord }) =>
   if (channel.mandatoryAnnouncements === true) {
     return (
       <div className="grid gap-0.5" role="status">
-        <span className="text-sm font-semibold text-[color:var(--tx)]">Notifications always on</span>
+        <span className="text-sm font-semibold text-[color:var(--tx)]">{t('overhaul.notificationsAlwaysOn')}</span>
         <span className="text-sm text-[color:var(--tx2)]">
-          Admin announcements create in-app alerts for everyone in scope.
+          {t('overhaul.adminAlertsScope')}
         </span>
       </div>
     )
@@ -35,17 +37,17 @@ export const DetailsNotifications = ({ channel }: { channel: ChannelRecord }) =>
       <DetailsSwitchRow
         checked={muted}
         description={muted
-          ? 'Muted: your devices are not notified about new messages here. Mentions of you still reach your alerts.'
-          : 'You are notified about new messages here.'}
+          ? t('overhaul.mutedDescription')
+          : t('overhaul.notifiedDescription')}
         disabled={!member || setMute.isPending}
-        label="Mute this conversation"
+        label={t('overhaul.muteConversation')}
         onChange={(next) => setMute.mutate({ channelId: channel.id, muted: next })}
       />
       {!member ? (
-        <p className="text-sm text-[color:var(--tx3)]">Join this channel to choose its notifications.</p>
+        <p className="text-sm text-[color:var(--tx3)]">{t('overhaul.joinToChooseNotifications')}</p>
       ) : null}
       <FormError>
-        {setMute.error ? formErrorMessage(setMute.error, 'Notifications could not be changed.') : undefined}
+        {setMute.error ? formErrorMessage(setMute.error, t('overhaul.notificationsFailed')) : undefined}
       </FormError>
     </div>
   )

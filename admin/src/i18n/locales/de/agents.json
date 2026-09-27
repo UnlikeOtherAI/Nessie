@@ -111,7 +111,11 @@
     "noAccess": "Du kannst diesen Agenten sehen, hast aber keinen Zugriff auf seine Dokumente."
   },
   "messages": {
-    "roles": { "user": "Benutzer", "assistant": "Assistent", "system": "System" },
+    "roles": {
+      "user": "Benutzer",
+      "assistant": "Assistent",
+      "system": "System"
+    },
     "empty": "Für diesen Agenten gibt es noch keine aktuellen Nachrichten.",
     "pageUnavailable": "Diese Nachrichtenseite ist nicht mehr verfügbar. Beginne erneut mit den neuesten Nachrichten oder versuche es noch einmal.",
     "loading": "Nachrichten werden geladen…",
@@ -650,5 +654,91 @@
   "identity": {
     "activeTool": "Aktives Werkzeug: {{tool}}",
     "lastActivity": "Letzte Aktivität {{date}}"
+  },
+  "overhaul": {
+    "managedByTeam": "Vom Team verwaltet",
+    "toolRegistryLead": "Verwalten Sie sie in der",
+    "toolRegistry": "Tool-Register",
+    "executorGrant": "Executor-Vorgänge erfordern eine separate, exakte Berechtigung für executor-agent-operation.",
+    "executorAccess": "Executor und Zugriff verwalten",
+    "localIntro": "Um diesen Agenten lokal auszuführen, verbinden Sie Ollama auf Ihrem Computer unter",
+    "connectedAccounts": "Verbundene Konten",
+    "localNoCloud": ". Lokale Modelle wechseln nie ersatzweise zu einem Cloud-Anbieter.",
+    "aiModels": "KI-Modelle →",
+    "projectDelegatedOnly": "Nur in einem von einer Person gestarteten Lauf in einem Projektkanal verfügbar, dem dieser Agent zugewiesen ist.",
+    "toolCategories": {
+      "conversation": {
+        "label": "Unterhaltung",
+        "description": "Nachrichten lesen, schreiben und beantworten."
+      },
+      "channels": {
+        "label": "Kanäle",
+        "description": "Kanäle finden, ihnen beitreten und sie verwalten."
+      },
+      "knowledge": {
+        "label": "Wissensdatenbank",
+        "description": "Wissensdatenbank, Dokumente und Kommentare lesen und bearbeiten."
+      },
+      "files": {
+        "label": "Dateien und Anhänge",
+        "description": "Dateien und Nachrichtenanhänge lesen und bearbeiten."
+      },
+      "spreadsheets": {
+        "label": "Tabellen",
+        "description": "Zellen, Formeln, Tabellenblätter, Sortierungen und Filter bearbeiten."
+      },
+      "web": {
+        "label": "Web und Recherche",
+        "description": "Im öffentlichen Web suchen und recherchieren."
+      },
+      "browser": {
+        "label": "Browser",
+        "description": "Einen echten Browser auf einer Seite bedienen."
+      },
+      "email-calendar": {
+        "label": "E-Mail und Kalender",
+        "description": "Postfach, Kalender und Kontakte der Person lesen und bearbeiten."
+      },
+      "agent-mailbox": {
+        "label": "Agentenpostfach",
+        "description": "E-Mails von und an die eigene Agentenadresse lesen."
+      },
+      "calls": {
+        "label": "Anrufe",
+        "description": "Besprechungslinks erstellen und einen Kanal anrufen."
+      },
+      "scheduling": {
+        "label": "Zeitpläne und Auslöser",
+        "description": "Arbeit später oder regelmäßig ausführen."
+      },
+      "todos": {
+        "label": "Aufgabenlisten",
+        "description": "Eine Aufgabenliste führen und abarbeiten."
+      },
+      "projects": {
+        "label": "Projekte und Tickets",
+        "description": "Projekte erstellen und Tickets auf ihren Boards verwalten."
+      },
+      "agents": {
+        "label": "Agenten und Delegierung",
+        "description": "Agenten erstellen, Kanälen zuweisen und Arbeit delegieren."
+      },
+      "apps": {
+        "label": "Apps und Verbindungen",
+        "description": "Apps und Verbindungen von Drittanbietern installieren und autorisieren."
+      },
+      "machines": {
+        "label": "Kopplung und Geräte",
+        "description": "Geräte für lokale Ausführungen koppeln und steuern."
+      },
+      "connectors": {
+        "label": "Verbindungen (MCP)",
+        "description": "Von installierten Apps dieser Organisation bereitgestellte Tools."
+      },
+      "other": {
+        "label": "Sonstiges",
+        "description": "Für diese Organisation ohne festgelegte Kategorie registriert."
+      }
+    }
   }
 }

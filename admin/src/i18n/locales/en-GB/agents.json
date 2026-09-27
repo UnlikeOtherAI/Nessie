@@ -111,7 +111,11 @@
     "noAccess": "You can see this agent, but you don’t have access to its documents."
   },
   "messages": {
-    "roles": { "user": "User", "assistant": "Assistant", "system": "System" },
+    "roles": {
+      "user": "User",
+      "assistant": "Assistant",
+      "system": "System"
+    },
     "empty": "No recent messages for this agent yet.",
     "pageUnavailable": "This message page is no longer available. Restart from newest or retry.",
     "loading": "Loading messages…",
@@ -650,5 +654,91 @@
   "identity": {
     "activeTool": "Active tool: {{tool}}",
     "lastActivity": "Last activity {{date}}"
+  },
+  "overhaul": {
+    "managedByTeam": "Managed by the team",
+    "toolRegistryLead": "Manage them in the",
+    "toolRegistry": "Tool registry",
+    "executorGrant": "Executor operations require a separate exact executor-agent-operation grant.",
+    "executorAccess": "Manage executors and access",
+    "localIntro": "To run this agent locally, connect Ollama on your own computer in",
+    "connectedAccounts": "Connected accounts",
+    "localNoCloud": ". Local models never fall back to a cloud provider.",
+    "aiModels": "AI models →",
+    "projectDelegatedOnly": "Only available in a person-started run in a project channel where this agent is bound.",
+    "toolCategories": {
+      "conversation": {
+        "label": "Conversation",
+        "description": "Reading, writing and reacting to messages."
+      },
+      "channels": {
+        "label": "Channels",
+        "description": "Finding, joining and administering channels."
+      },
+      "knowledge": {
+        "label": "Knowledge base",
+        "description": "Reading and writing the knowledge base, its documents and comments."
+      },
+      "files": {
+        "label": "Files & attachments",
+        "description": "Reading and writing files and message attachments."
+      },
+      "spreadsheets": {
+        "label": "Spreadsheets",
+        "description": "Reading and editing spreadsheets: cells, formulas, sheets, sorting and filters."
+      },
+      "web": {
+        "label": "Web & research",
+        "description": "Searching and fetching from the public web, and deep research."
+      },
+      "browser": {
+        "label": "Browser",
+        "description": "Driving a real browser on a page."
+      },
+      "email-calendar": {
+        "label": "Email & calendar",
+        "description": "Reading and writing the person’s mailbox, calendar and contacts."
+      },
+      "agent-mailbox": {
+        "label": "Agent mailbox",
+        "description": "Sending and reading mail at the agent’s own address."
+      },
+      "calls": {
+        "label": "Calls",
+        "description": "Creating meeting links and ringing a channel."
+      },
+      "scheduling": {
+        "label": "Schedules and triggers",
+        "description": "Running work later, or on a repeating schedule."
+      },
+      "todos": {
+        "label": "To-dos",
+        "description": "Keeping and advancing a tracked checklist."
+      },
+      "projects": {
+        "label": "Projects & tickets",
+        "description": "Creating projects and managing the tickets on their boards."
+      },
+      "agents": {
+        "label": "Agents & delegation",
+        "description": "Creating agents, binding them to channels, and delegating work."
+      },
+      "apps": {
+        "label": "Apps & connectors",
+        "description": "Installing and authorising third-party apps and connectors."
+      },
+      "machines": {
+        "label": "Pairing & machines",
+        "description": "Pairing and controlling machines that run work locally."
+      },
+      "connectors": {
+        "label": "Connectors (MCP)",
+        "description": "Tools projected from installed apps in this organisation."
+      },
+      "other": {
+        "label": "Other",
+        "description": "Registered for this organisation without a declared category."
+      }
+    }
   }
 }

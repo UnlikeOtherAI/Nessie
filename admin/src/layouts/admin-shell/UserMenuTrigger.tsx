@@ -14,6 +14,7 @@ import { useLocalization } from '../../providers/LocalizationProvider'
 import { useUserPresence } from '../../providers/PresenceProvider'
 import { UserMenuPopover, type UserMenuPopoverPlacement } from './UserMenuPopover'
 import { useTransientMenu } from './TransientMenuContext'
+import { useTranslation } from 'react-i18next'
 
 type UserMenuTriggerProps = {
   className?: string
@@ -165,7 +166,7 @@ export const UserMenuTrigger = ({
         user={me.user}
       />
       {newsOpen ? (
-        <Dialog onClose={() => setNewsOpen(false)} open size="lg" title="News">
+        <Dialog onClose={() => setNewsOpen(false)} open size="lg" title={t('overhaul.news', { ns: 'accountMenu' })}>
           <NewsContent />
         </Dialog>
       ) : null}

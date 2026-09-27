@@ -18,7 +18,7 @@
     "title": "Navigation",
     "open": "Navigation öffnen",
     "skipToContent": "Zum Inhalt springen",
-    "knowledgeRail": "Wissen",
+    "knowledgeRail": "Docs",
     "parents": {
       "back": "Zurück",
       "backChannels": "Zurück zu Kanälen",
@@ -43,7 +43,14 @@
       "backAgent": "Zurück zum Agenten",
       "taskSets": "Aufgabensammlungen",
       "sessions": "Sitzungen",
-      "backMail": "Zurück zur Mail"
+      "backMail": "Zurück zur Mail",
+      "backAutomations": "Zurück zu Automatisierungen",
+      "backComputers": "Zurück zu Computern",
+      "backSecurity": "Zurück zu Sicherheit",
+      "backStatus": "Zurück zu Status",
+      "backTeams": "Zurück zu Teams",
+      "backToolRegistry": "Zurück zum Tool-Register",
+      "backYourSettings": "Zurück zu deinen Einstellungen"
     }
   },
   "focus": {
@@ -254,5 +261,9 @@
     "title": "Seite nicht gefunden",
     "description": "Die gesuchte Seite existiert nicht oder wurde verschoben.",
     "backToChannels": "Zurück zu den Kanälen"
+  },
+  "overhaul": {
+    "projectSettings": "Projekteinstellungen",
+    "yourSettings": "Deine Einstellungen"
   }
 }

@@ -900,5 +900,43 @@
     "pauseTitle": "Sospendere l’accesso automatico?",
     "removeBody": "Le persone in questi team mantengono l’accesso: rimuovere {{domain}} interrompe solo i nuovi inserimenti. Puoi aggiungere di nuovo il dominio in seguito.",
     "removeDomainTitle": "Rimuovere questo dominio?"
+  },
+  "people": {
+    "localCredentials": "L’accesso avviene con questa email e password.",
+    "addMember": "Aggiungi membro",
+    "displayName": "Nome visualizzato",
+    "email": "Email",
+    "password": "Password",
+    "role": "Ruolo",
+    "cancel": "Annulla",
+    "adding": "Aggiunta…",
+    "addToTeam": "Aggiungi al team",
+    "addToTeamDescription": "Scegli una persona della tua organizzazione da aggiungere a {{value}}.",
+    "everyoneAlreadyInTeam": "Tutte le persone della tua organizzazione sono già in {{value}}.",
+    "peopleLoadFailed": "Impossibile caricare le persone.",
+    "loadingPeople": "Caricamento delle persone…",
+    "person": "Persona",
+    "chooseSomebody": "Scegli una persona…",
+    "you": "(Tu)",
+    "deactivated": "Disattivato",
+    "roleFor": "Ruolo di {{value}}",
+    "reactivate": "Riattiva",
+    "deactivate": "Disattiva",
+    "noTeam": "Nessun team",
+    "roleInTeam": "{{role}} in questo team",
+    "owner": "Proprietario",
+    "admin": "Admin",
+    "member": "Membro",
+    "viewer": "Visualizzatore",
+    "addMemberFailed": "Impossibile aggiungere questo membro. Riprova.",
+    "memberAddedTitle": "Membro aggiunto",
+    "memberAddedBody": "{{name}} ora può accedere.",
+    "changeRoleFailed": "Impossibile modificare il ruolo di questo membro. Riprova.",
+    "memberUpdateFailed": "Impossibile aggiornare questo membro. Riprova.",
+    "passwordLength": "Almeno 8 caratteri.",
+    "addToTeamFailed": "Non è stato possibile aggiungere la persona al team. Riprova."
+  },
+  "overhaul": {
+    "addToTeamFailed": "Non è stato possibile aggiungere la persona al team. Riprova."
   }
 }

@@ -348,7 +348,7 @@ export const SidebarProjectsSection = ({
                             tabIndex={0}
                           >
                             <ProjectSettingsIcon />
-                            <span>Project settings</span>
+                            <span>{t('overhaul.projectSettings', { ns: 'shell' })}</span>
                           </span>
                         </span>
                       </>,

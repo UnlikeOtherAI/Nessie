@@ -306,7 +306,14 @@
     "blocked": "Niemand kann eine neue Kopplung abschließen. Bereits ausgestellte Zugangsdaten bleiben aktiv, bis sie widerrufen werden oder ablaufen. Wenn Sie das verhindern möchten, widerrufen Sie sie unten.",
     "title": "Gepaarte Agenten",
     "empty": "Nichts gepaart. Kein Mitglied dieser Organisation hat einen externen Agenten gepaart.",
-    "revokeFailed": "Diese Berechtigung konnte nicht widerrufen werden. Es ist immer noch live."
+    "revokeFailed": "Diese Berechtigung konnte nicht widerrufen werden. Es ist immer noch live.",
+    "programsTable": "Programmtabelle",
+    "program": "Programm",
+    "status": "Status",
+    "pairAgent": "Agent koppeln",
+    "programsSignedInAsYou": "Als Sie angemeldete Programme",
+    "pairDescription": "Claude Code, Codex und andere Programme arbeiten in Nessie in Ihrem Namen. Ein Programm erhält genau Ihren Zugriff, niemals mehr, und kann kein Dokument selbst veröffentlichen — dafür ist Ihre Genehmigung nötig. Hier gewährte Zugriffe können Sie hier jederzeit entziehen.",
+    "nothingPairedDescription": "Noch ist nichts gekoppelt. Kein Programm besitzt eine Anmeldeinformation für Ihr Konto."
   },
   "models": {
     "catalogueFailed": "Der Modellkatalog konnte nicht gelesen werden.",
