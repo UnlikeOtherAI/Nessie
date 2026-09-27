@@ -27,9 +27,10 @@ const renderFolders = (value) => keepFocus(byId('reach-folders'), () => {
     remove.disabled = last
     remove.dataset.key = folder.name
     remove.setAttribute('aria-label', `Stop sharing ${folderLabel(folder.path)} with ${teamLabel(value.executorId)}`)
-    remove.onclick = () => saveNow('folders', 'Folders', (base) => ({
-      workspaceFolders: base.reach.folders.filter((entry) => entry.name !== folder.name),
-    }))
+    remove.onclick = () => saveNow('folders', 'Folders', (base) => (
+      base.reach.folders.some((entry) => entry.name === folder.name)
+        ? { workspaceFolders: base.reach.folders.filter((entry) => entry.name !== folder.name) } : null
+    ))
     row.append(name, remove)
     folders.append(row)
   }
@@ -86,48 +87,56 @@ const applied = (input, saved) => {
   return sameRules(saved.reach.folders.map((folder) => folder.name), input.workspaceFolders.map((folder) => folder.name))
 }
 
+const connectionRunning = (executorId) => ['running', 'starting'].includes(
+  connections.find((connection) => connection.executorId === executorId)?.daemonStatus,
+)
+
 /**
  * One save for one team. `changes` turns that team's current settings into
  * the change — captured when the person made it, never read from the page
  * later — so a retry sends exactly what was attempted, for the team it was
- * attempted for. Folders and operations are restated as the team reports
- * them, so a change in one section never narrows another.
+ * attempted for; it answers null when the change is already in place.
+ * Folders and operations are restated as the team reports them, so a change
+ * in one section never narrows another. A save superseded by a newer edit to
+ * the same section is skipped, and a late outcome is ignored.
  */
-const saveSection = (group, executorId, section, changes) => async () => {
+const saveSection = (group, revision, executorId, section, changes) => async () => {
+  if (!isLatest(group, revision)) return
   const label = teamLabel(executorId)
-  const retry = () => autosave.now(group, saveSection(group, executorId, section, changes))
+  const wasRunning = connectionRunning(executorId)
+  const retry = () => startSave(group, executorId, section, changes, true)
   let input
   setSaveNote(`Saving and reconnecting ${label}…`)
   try {
     const base = description?.executorId === executorId ? description : await invoke('executor_describe', { executorId })
     input = changes(base)
-    const next = await invoke('executor_configure', {
+    const next = input && await invoke('executor_configure', {
       executorId,
       configurationInput: { operationKeys: base.policy.operations, workspaceFolders: base.reach.folders, ...input },
     })
-    if (executorId === currentExecutorId) {
+    if (!isLatest(group, revision)) return
+    if (next && executorId === currentExecutorId) {
       description = next
       renderPermissions(next, { fields: false })
-      // A switch shows what is saved once nothing newer is waiting (after a retry it had been put back).
-      if (input.existingCodingSessionsEnabled !== undefined && autosave.settling()) {
+      // A switch shows what is saved (after a retry it had been put back).
+      if (input.existingCodingSessionsEnabled !== undefined) {
         byId('existing-coding-sessions').checked = next.existingCodingSessionsEnabled !== false
       }
     }
     setSaveProblem(group, null)
-    if (!autosave.settling()) return
-    setSaveNote('Settings saved')
-    await notify('Settings saved', `${section} for ${label}`)
+    savedSinceIdle = `${section} for ${label}`
   } catch (error) {
-    await reportSaveFailure({ group, executorId, section, input, retry, reason: error?.message ?? String(error) })
+    if (!isLatest(group, revision)) return
+    await reportSaveFailure({ group, executorId, section, input, retry, wasRunning, reason: error?.message ?? String(error) })
   }
 }
 
 /**
  * A save can fail before anything was written or after it — while reading
- * the result back or reconnecting. The team's settings are read again so the
- * footer says which, and the page shows what is really in force.
+ * the result back or reconnecting. The team's settings and connection are
+ * read again so the footer says which, and the page shows what is in force.
  */
-const reportSaveFailure = async ({ group, executorId, section, input, retry, reason }) => {
+const reportSaveFailure = async ({ group, executorId, section, input, retry, wasRunning, reason }) => {
   const label = teamLabel(executorId)
   let saved
   try { saved = await invoke('executor_describe', { executorId }) } catch {
@@ -139,15 +148,34 @@ const reportSaveFailure = async ({ group, executorId, section, input, retry, rea
     renderPermissions(saved, { fields: false })
     byId('existing-coding-sessions').checked = saved.existingCodingSessionsEnabled !== false
   }
-  setSaveProblem(group, input && applied(input, saved)
-    ? { retry, message: `Settings saved, but ${label} couldn’t reconnect: ${reason}` }
-    : { input, retry, message: `${section} for ${label} weren’t saved: ${reason} Your previous settings still apply.` })
+  if (!input || !applied(input, saved)) {
+    setSaveProblem(group, { input, retry, message: `${section} for ${label} weren’t saved: ${reason} Your previous settings still apply.` })
+    return
+  }
+  await refresh().catch(() => undefined)
+  if (!wasRunning || connectionRunning(executorId)) {
+    // Written and connected as before: only reading the answer back failed.
+    setSaveProblem(group, null)
+    savedSinceIdle = `${section} for ${label}`
+    return
+  }
+  setSaveProblem(group, { retry, message: `Settings saved, but ${label} isn’t connected: ${reason}` })
+}
+
+/** A new edit supersedes the section's older problem and its Try again. */
+const startSave = (group, executorId, section, changes, immediately) => {
+  const revision = nextRevision(group)
+  setSaveProblem(group, null)
+  setSaveNote('Saving…')
+  const run = saveSection(group, revision, executorId, section, changes)
+  if (immediately) return autosave.now(group, run)
+  autosave.schedule(group, run)
+  return undefined
 }
 
 const saveNow = (key, section, changes) => {
   if (!currentExecutorId) return reportError('Add a team first.')
-  const group = `${currentExecutorId}:${key}`
-  return autosave.now(group, saveSection(group, currentExecutorId, section, changes))
+  return startSave(`${currentExecutorId}:${key}`, currentExecutorId, section, changes, true)
 }
 
 /**
@@ -163,13 +191,12 @@ const saveCommands = (immediately) => {
     mode: byId('command-mode').value, allowlist: lines('command-allowlist'), denylist: lines('command-denylist'),
   }
   if (commandPolicy.mode === 'allowlist' && !commandPolicy.allowlist.length) {
+    nextRevision(group)
     autosave.cancel(group)
     setSaveProblem(group, { input: { commandPolicy }, message: 'Command changes not saved. Add at least one allowed command.' })
     return
   }
-  const run = saveSection(group, currentExecutorId, 'Commands', () => ({ commandPolicy }))
-  if (immediately) autosave.now(group, run)
-  else autosave.schedule(group, run)
+  startSave(group, currentExecutorId, 'Commands', () => ({ commandPolicy }), immediately)
 }
 
 // A new folder is named after its directory, the way the runtime names one.
@@ -185,9 +212,10 @@ const folderName = (path, base) => {
 byId('add-folder').onclick = () => attempt(async () => {
   const path = await invoke('executor_choose_folder')
   // Native and runtime validation own path, overlap and name rules.
-  if (path) await saveNow('folders', 'Folders', (base) => ({
-    workspaceFolders: [...base.reach.folders, { name: folderName(path, base), path }],
-  }))
+  if (path) await saveNow('folders', 'Folders', (base) => (
+    base.reach.folders.some((folder) => folder.path === path) ? null
+      : { workspaceFolders: [...base.reach.folders, { name: folderName(path, base), path }] }
+  ))
 })
 byId('command-mode').onchange = () => saveCommands(true)
 for (const id of ['command-allowlist', 'command-denylist']) {
@@ -218,15 +246,13 @@ for (const button of document.querySelectorAll('[data-copy]')) {
 const loadAutostart = async () => {
   byId('autostart').checked = (await invoke('executor_autostart')).enabled
 }
-byId('autostart').onchange = () => attempt(async () => {
+byId('autostart').onchange = () => {
   const enabled = byId('autostart').checked
   setSaveNote('Saving…')
-  try {
-    await invoke('executor_set_autostart', { enabled })
-    setSaveNote('Settings saved')
-    await notify('Settings saved', enabled ? 'Nessie Executor opens when you log in' : 'Nessie Executor no longer opens when you log in')
-  } catch (error) {
-    setSaveNote('')
-    throw error
-  } finally { await loadAutostart() }
-})
+  attempt(() => autosave.now('autostart', async () => {
+    try {
+      await invoke('executor_set_autostart', { enabled })
+      savedSinceIdle = enabled ? 'Nessie Executor opens when you log in' : 'Nessie Executor no longer opens when you log in'
+    } finally { await loadAutostart() }
+  }))
+}

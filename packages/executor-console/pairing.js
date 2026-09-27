@@ -144,6 +144,9 @@ byId('pairing-stop').onclick = () => cancelPairing(byId('pairing-stop'))
 byId('pairing-renew').onclick = () => {
   const server = pairingView?.apiBaseUrl ?? byId('pairing-server').value
   runPairing(byId('pairing-renew'), 'Getting code…', async () => {
+    // A pairing Nessie already confirmed is finished, not replaced.
+    const current = await invoke('executor_pairing_status')
+    if (current.status === 'paired') return current
     await invoke('executor_pairing_cancel')
     return invoke('executor_pairing_start', { replace: false, apiBaseUrl: server })
   })
@@ -157,7 +160,8 @@ byId('pair-dialog').addEventListener('cancel', (event) => {
 })
 setInterval(updatePairingTime, 1000)
 setInterval(() => {
-  if (pairingBusy || pairingPoll || !byId('pair-dialog').open || pairingStep === 'expired'
+  // Checks continue after the code runs out here: a Connect whose answer was lost still completes.
+  if (pairingBusy || pairingPoll || !byId('pair-dialog').open
     || !['waiting', 'confirmation'].includes(pairingView?.status)) return
   const attemptId = pairingAttempt
   pairingPoll = invoke('executor_pairing_status')

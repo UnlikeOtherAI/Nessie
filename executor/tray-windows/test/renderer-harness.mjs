@@ -68,8 +68,13 @@ try {
           window.policies[id] = input.commandPolicy ?? window.policies[id]
           window.folders[id] = input.workspaceFolders
           if (input.existingCodingSessionsEnabled !== undefined) window.existingSessions[id] = input.existingCodingSessionsEnabled
-          // Written, then the reconnect fails: the settings are in force but the save reports an error.
-          if (window.failAfterWrite) throw new Error(window.failAfterWrite)
+          // Written, then an error: either the answer was lost (the connection stays up) or it dropped.
+          const row = window.paired.find((entry) => entry.executorId === id)
+          if (window.failAfterWrite) {
+            if (window.dropConnection) row.daemonStatus = 'stopped'
+            throw new Error(window.failAfterWrite)
+          }
+          if (row.daemonStatus === 'stopped' && window.dropConnection) row.daemonStatus = 'running'
         }
         if (['executor_describe', 'executor_console_describe', 'executor_configure'].includes(command)) return {
           existingClaudeChannelConfiguration: { mcpServers: { nessie: {
@@ -135,6 +140,9 @@ try {
     await page.getByRole('button', { name: 'Get new code' }).waitFor()
     assert.equal(await page.getByRole('button', { name: 'Connect', exact: true }).isHidden(), true)
     assert.equal(await page.locator('#pairing-instruction').textContent(), 'This code has expired.')
+    // Checks carry on, so a Connect whose answer was lost still completes.
+    const checks = await page.evaluate(() => window.calls.filter((call) => call.command === 'executor_pairing_status').length)
+    await page.waitForFunction((before) => window.calls.filter((call) => call.command === 'executor_pairing_status').length > before, checks)
     await page.evaluate(() => { window.expiresAt = undefined; window.pairStatus = 'waiting' })
     await page.getByRole('button', { name: 'Get new code' }).click()
     await page.waitForFunction(() => document.getElementById('pairing-code').textContent === '01234567')
@@ -185,15 +193,30 @@ try {
     await page.locator('#connection').selectOption('team-0')
     await page.waitForFunction(() => document.getElementById('tab-commands').hidden === false)
     assert.equal(await page.locator('#existing-coding-sessions').isChecked(), false)
-    // A change that was written before the reconnect failed is reported as saved.
-    await page.evaluate(() => { window.failAfterWrite = 'The connection did not come back.' })
+    // Written, but the answer was lost while the team stayed connected: that is a save.
+    await page.evaluate(() => { window.failAfterWrite = 'The answer was lost.' })
     await page.locator('#existing-coding-sessions').click()
-    await page.waitForFunction(() => /couldn’t reconnect/.test(document.getElementById('save-status').textContent))
-    assert.match(await status(), /^Settings saved, but UnlikeOtherAI \/ Platform couldn’t reconnect: The connection did not come back\.$/)
-    assert.equal(await page.locator('#existing-coding-sessions').isChecked(), true)
+    await page.waitForFunction(() => window.existingSessions['team-0'] === true)
+    await page.waitForFunction(() => document.getElementById('save-status').textContent === 'Settings saved')
+    assert.equal(await page.getByRole('button', { name: 'Try again' }).isHidden(), true)
+    // Written, and the team did not come back: it says exactly that.
+    await page.evaluate(() => { window.failAfterWrite = 'The connection did not come back.'; window.dropConnection = true })
+    await page.locator('#existing-coding-sessions').click()
+    await page.waitForFunction(() => /isn’t connected/.test(document.getElementById('save-status').textContent))
+    assert.equal(await status(), 'Settings saved, but UnlikeOtherAI / Platform isn’t connected: The connection did not come back.')
+    assert.equal(await page.locator('#existing-coding-sessions').isChecked(), false)
     await page.evaluate(() => { window.failAfterWrite = null })
     await page.getByRole('button', { name: 'Try again' }).click()
     await page.waitForFunction(() => document.getElementById('save-status').textContent === 'Settings saved')
+    await page.evaluate(() => { window.dropConnection = false })
+    // A newer edit replaces an older failure and its Try again, which can no longer overwrite it.
+    await page.evaluate(() => { window.failConfigure = 'The rules could not be written.' })
+    await page.locator('#command-denylist').fill('rm *')
+    await page.getByRole('button', { name: 'Try again' }).waitFor()
+    await page.evaluate(() => { window.failConfigure = null })
+    await page.locator('#command-denylist').fill('')
+    assert.equal(await page.getByRole('button', { name: 'Try again' }).isHidden(), true)
+    await page.waitForFunction(() => window.policies['team-0'].denylist.length === 0 && document.getElementById('save-status').textContent === 'Settings saved')
     // Only listed commands waits for its first command instead of saving an empty list.
     const saves = await page.evaluate(() => window.calls.filter((call) => call.command === 'executor_configure').length)
     await page.locator('#command-mode').selectOption('allowlist')
@@ -241,6 +264,20 @@ try {
     await page.waitForFunction(() => !document.getElementById('running').checked && !document.getElementById('running').disabled)
     assert.deepEqual((await lastCall(page, 'executor_set_running')).args, { running: false })
     assert.equal(await page.locator('#running-label').textContent(), 'All team connections')
+    assert.equal(await status(), 'Team connections are off until Nessie Executor next opens.')
+    await page.locator('#running-switch').click()
+    await page.waitForFunction(() => document.getElementById('running').checked && !document.getElementById('running').disabled)
+    assert.notEqual(await status(), 'Team connections are off until Nessie Executor next opens.')
+    await page.evaluate(() => { window.paired[1].daemonStatus = 'running elsewhere' })
+    await page.getByText('1 running in another app').waitFor()
+    await page.evaluate(() => { window.paired[1].daemonStatus = 'running' })
+    // A problem for a team goes with the team when it is removed.
+    await page.evaluate(() => { window.failConfigure = 'The rules could not be written.' })
+    await page.locator('#connection').selectOption('team-0')
+    await page.getByRole('tab', { name: 'Commands' }).click()
+    await page.locator('#existing-coding-sessions').click()
+    await page.getByRole('button', { name: 'Try again' }).waitFor()
+    await page.evaluate(() => { window.failConfigure = null })
     await page.waitForFunction(() => window.calls.at(-1)?.command === 'executor_notify' || window.calls.some((call) =>
       call.command === 'executor_notify' && call.args.title === 'Team connections off'))
     await page.getByRole('tab', { name: 'Teams' }).click()
@@ -250,6 +287,8 @@ try {
     await page.screenshot({ path: join(output, `${host}-remove.png`), fullPage: true })
     await page.getByRole('button', { name: 'Remove team' }).click()
     await page.waitForFunction(() => document.querySelectorAll('.connection-row').length === 1)
+    assert.equal(await page.getByRole('button', { name: 'Try again' }).isHidden(), true)
+    assert.doesNotMatch(await status(), /weren’t saved/)
     assert.deepEqual((await lastCall(page, 'executor_remove')).args, { executorId: 'team-0' })
     await page.waitForFunction(() => window.calls.at(-1)?.command === 'executor_notify')
     assert.equal((await lastCall(page, 'executor_notify')).args.title, 'Team removed')

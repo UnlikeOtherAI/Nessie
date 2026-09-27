@@ -4,11 +4,17 @@
 // group, and leaving a field, switching team or closing flushes what is left.
 const autosave = (() => {
   const timers = new Map()
+  const idleListeners = []
   let chain = Promise.resolve()
   let queued = 0
+  const idle = () => queued === 0 && timers.size === 0
   const enqueue = (run) => {
     queued += 1
-    const next = chain.then(run).finally(() => { queued -= 1 })
+    const next = chain.then(run).finally(() => {
+      queued -= 1
+      // Once nothing is running or waiting, whatever finished last is reported once.
+      if (idle()) for (const listener of idleListeners) listener()
+    })
     chain = next.catch(() => undefined)
     return next
   }
@@ -33,7 +39,7 @@ const autosave = (() => {
       for (const key of [...timers.keys()]) enqueue(cancel(key).run)
       return chain
     },
-    /** True inside the last save of a burst, so one notification covers the whole burst. */
-    settling: () => queued <= 1 && timers.size === 0,
+    /** Called each time the queue drains. */
+    onIdle: (listener) => { idleListeners.push(listener) },
   }
 })()

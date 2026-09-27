@@ -53,9 +53,18 @@ locking the window. Applying a change reconnects that team, which ends any
 sandboxed work it is running; the footer says "Saving and reconnecting …"
 meanwhile and "Settings saved" after. Each save, or burst of saves, also ends
 with a system notification (macOS Notification Center, a Windows toast); if
-notifications are off, the footer says it instead. A refused save stays in
-the footer with **Try again** until a save succeeds, says the previous
-settings still apply, and puts a switch it changed back. **Only listed
+notifications are off, the footer says it instead. Each change is captured
+when it is made, with its team and a revision. A refused change stays in the
+footer with **Try again** — which resends exactly that change for that team —
+until it succeeds, a newer edit to the same section replaces it, or the team
+is removed; a late or superseded outcome is ignored. After a failure the
+team's settings and connection are read again, so the footer says whether the
+change was not saved (the previous settings still apply, and a changed switch
+goes back), was saved but the team is not connected, or could not be
+confirmed. The on/off switch waits behind saves in progress, and on macOS a
+stop also ends a start that was already under way. Windows shows the
+runtime's own refusal for connections the app runs; the Windows service keeps
+its rule of never relaying a child's output. **Only listed
 commands** waits, with a note, until the list has its first command, since an
 empty list would refuse everything. The last folder cannot be removed; the
 page says to remove the team instead. Closing the window hides it on both

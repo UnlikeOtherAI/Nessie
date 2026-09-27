@@ -19,6 +19,9 @@ final class ExecutorController: ObservableObject {
     private var daemon: (process: Process, parentLiveness: FileHandle)?
     private var refreshTimer: Timer?
     private var startAfterRefresh = false
+    /// Whether the person last asked for this connection on. A stop clears it,
+    /// so a start already on its way ends as soon as its daemon exists.
+    private var wantsDaemon = false
 
     init(isDevelopmentBuild: Bool, stateDirectory: String, refusal: ExecutorRefusal? = nil) {
         self.isDevelopmentBuild = isDevelopmentBuild
@@ -215,6 +218,7 @@ final class ExecutorController: ObservableObject {
             return
         }
         if daemon?.process.isRunning == true { return }
+        wantsDaemon = true
         if leaseBlocksStart(DaemonLeaseReader.read(in: stateDirectory), daemonIsLive: { kill($0, 0) == 0 }) {
             fail("The prior local daemon is still tearing down. Wait for it to finish before starting again.")
             return
@@ -247,6 +251,13 @@ final class ExecutorController: ObservableObject {
                     self.fail("Nessie Executor could not start the executor daemon.")
                     return
                 }
+                guard self.wantsDaemon else {
+                    // Turned off while it was starting: it shuts down as its parent pipe closes.
+                    kill(spawned.process.processIdentifier, SIGTERM)
+                    spawned.parentLiveness.closeFile()
+                    self.refresh()
+                    return
+                }
                 self.daemon = spawned
                 self.refresh()
             }
@@ -275,6 +286,7 @@ final class ExecutorController: ObservableObject {
 
     private func beginStop() -> Process? {
         startAfterRefresh = false
+        wantsDaemon = false
         guard let daemon else { return nil }
         if daemon.process.isRunning { kill(daemon.process.processIdentifier, SIGTERM) }
         return daemon.process

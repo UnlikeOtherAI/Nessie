@@ -13,6 +13,10 @@ const renderSwitch = () => {
   toggle.disabled = !connections.length || Boolean(switchPending)
   byId('running-label').textContent = switchPending === 'on' ? 'Turning on…'
     : switchPending === 'off' ? 'Turning off…' : 'All team connections'
+  // The switch controls this app's connections; one another app runs is counted beside it.
+  const elsewhere = connections.filter((connection) => connection.daemonStatus === 'running elsewhere').length
+  byId('running-elsewhere').hidden = !elsewhere
+  byId('running-elsewhere').textContent = `${elsewhere} running in another app`
 }
 
 const renderConnections = () => keepFocus(byId('executors-list'), () => {
@@ -107,7 +111,10 @@ byId('running').onchange = () => {
 const applySwitch = async (running) => {
   try {
     applyView(await invoke('executor_set_running', { running }))
-    if (running) return
+    if (running) {
+      if (saveNote.startsWith('Team connections are off')) setSaveNote('')
+      return
+    }
     const elsewhere = connections.filter((connection) => connection.daemonStatus === 'running elsewhere')
       .map((connection) => teamLabel(connection.executorId))
     if (elsewhere.length) {
@@ -144,6 +151,7 @@ byId('remove-confirm').onclick = () => attempt(async () => {
     const result = await invoke('executor_remove', { executorId })
     byId('remove-dialog').close()
     connectionNames.delete(executorId)
+    forgetTeamProblems(executorId)
     await refresh()
     byId('tab-teams').querySelector('[data-action=pair]').focus()
     if (result?.signedOff) await notify('Team removed', `Nessie now shows this computer as disconnected for ${label}.`)

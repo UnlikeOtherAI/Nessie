@@ -87,7 +87,7 @@ impl Supervisor {
         }
         self.run_to_completion(
             configure_arguments(&state_dir, operation_keys),
-            "The local executor policy was rejected. No command output was retained.",
+            "The Nessie Executor service refused this change. Check the rules and try again.",
         )?;
         if was_started {
             self.start(executor_id)
@@ -128,7 +128,7 @@ impl Supervisor {
         self.run_to_completion_with_input(
             configure_input_arguments(&state_dir),
             input,
-            "The local executor policy was rejected. No command output was retained.",
+            "The Nessie Executor service refused this change. Check the rules and try again.",
         )?;
         if was_started {
             self.start(executor_id)
@@ -162,7 +162,7 @@ impl Supervisor {
         }
         let output = self.run_to_completion_with_output(
             unpair_arguments(&state_dir),
-            "This connection could not be removed. No command output was retained.",
+            "The Nessie Executor service couldn’t remove this team. Try again.",
         )?;
         let signed_off = parse_unpair_output(output.as_bytes())?;
         self.forget(executor_id, &state_dir)?;
