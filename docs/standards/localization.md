@@ -45,6 +45,22 @@ Supported language codes are `en-GB` (source and default), `en-US`, `cs`,
 `de`, `fr`, `it`, and `es`. The account menu lists each with a regional emoji
 flag and its native language name.
 
+## Server-generated push copy
+
+The worker localizes built-in push titles and body templates per recipient for
+no-IdP accounts, using the validated `User.preferences.language` value. Dynamic
+names, channel labels, task/page titles and message content remain unchanged.
+Unknown or absent local language values use `en-GB`.
+
+UOA recipients use `global.locale` as the sole language authority. The
+background worker currently has no safe fresh-read path: UOA locale reads need
+an access token produced by the API's serialized session refresh, and rotating
+the stored upstream credential from a worker delivery would race that owner.
+Until the API exposes a safe recipient-locale read to queued deliveries, UOA
+push copy uses `en-GB`; it must not read or persist `User.preferences.language`
+for an SSO recipient. This is a delivery-path limitation, not a second locale
+preference.
+
 ## Catalog contract
 
 Catalogs live at
