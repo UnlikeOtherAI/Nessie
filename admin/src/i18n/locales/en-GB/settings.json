@@ -389,7 +389,9 @@
     "unavailable": "Organisation unavailable",
     "accessLoadFailed": "We couldn’t load your organisation access. Try again in a moment.",
     "accessCheckFailed": "We couldn’t check whether you’re an organisation admin. Try again in a moment.",
-    "adminOnlyPage": "Only organisation admins can see this page."
+    "adminOnlyPage": "Only organisation admins can see this page.",
+    "removeLogo": "Remove",
+    "logoPermission": "Only organisation owners and admins can change the logo."
   },
   "security": {
     "title": "Security",
@@ -767,7 +769,8 @@
       "password": "Password",
       "memberAdded": "Member added.",
       "adding": "Adding…",
-      "addFailed": "Couldn’t add this member. Try again."
+      "addFailed": "Couldn’t add this member. Try again.",
+      "deactivated": "Deactivated"
     },
     "teamSection": {
       "invitedBy": "invited by {{name}}",

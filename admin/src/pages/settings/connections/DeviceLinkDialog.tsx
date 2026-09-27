@@ -208,7 +208,7 @@ export const DeviceLinkDialog = ({
         {phase.kind === 'waiting' ? (
           <div className="flex flex-col gap-3">
             <p className="text-sm text-[color:var(--tx1)]">
-              Open the link below and enter this code. You can do it on any device.
+              {t('device.instructions')}
             </p>
             <div className="flex flex-wrap items-center gap-2">
               <code className="shrink-0 whitespace-nowrap rounded-[var(--radius-md)] bg-[color:var(--overlay)] px-3 py-2 text-lg font-semibold tracking-[0.2em] text-[color:var(--tx1)]">
@@ -219,7 +219,7 @@ export const DeviceLinkDialog = ({
                 onClick={() => void copyCode(phase.start.userCode)}
                 type="button"
               >
-                Copy code
+                {t('device.copyCode')}
               </button>
               <span aria-live="polite" className="sr-only" role="status">
                 {copyAnnouncement}
@@ -238,10 +238,10 @@ export const DeviceLinkDialog = ({
               rel="noopener noreferrer"
               target="_blank"
             >
-              Open sign-in page
+              {t('device.openPage')}
             </a>
             <p className="text-xs text-[color:var(--tx3)]">
-              Only enter a code you started here. Waiting for you to finish…
+              {t('device.onlyStarted')}
             </p>
           </div>
         ) : null}
@@ -249,12 +249,10 @@ export const DeviceLinkDialog = ({
         {phase.kind === 'confirm' ? (
           <div className="flex flex-col gap-3">
             <p className="text-sm text-[color:var(--tx1)]">
-              Signed in as{' '}
-              <strong>{phase.accountLabel ?? phase.accountId}</strong>.
+              {t('device.signedInAs', { account: phase.accountLabel ?? phase.accountId })}
             </p>
             <p className="text-xs text-[color:var(--tx3)]">
-              Confirm only if this is your own account. Your agents will run on
-              its plan.
+              {t('device.confirmOnly')}
             </p>
             <div className="flex justify-end gap-2">
               <button
@@ -262,7 +260,7 @@ export const DeviceLinkDialog = ({
                 onClick={dismiss}
                 type="button"
               >
-                Cancel
+                {t('send.cancel')}
               </button>
               <button
                 className="admin-button admin-button-primary admin-button-compact"
@@ -285,7 +283,7 @@ export const DeviceLinkDialog = ({
                 onClick={dismiss}
                 type="button"
               >
-                Close
+                {t('device.close')}
               </button>
             </div>
           </>

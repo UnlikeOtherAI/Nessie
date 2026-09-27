@@ -92,7 +92,7 @@ const GrantRow = ({
           onClick={onRevoke}
           type="button"
         >
-          Revoke
+          {t('send.revoke')}
         </button>
       }
     >
@@ -112,7 +112,7 @@ const GrantRow = ({
             onClick={() => setEditing(true)}
             type="button"
           >
-            Edit
+            {t('send.edit')}
           </button>
         </p>
       ) : null}
@@ -130,7 +130,7 @@ const GrantRow = ({
               onClick={save}
               type="button"
             >
-              Save
+              {t('send.save')}
             </button>
             <button
               className="admin-button admin-button-secondary"
@@ -138,7 +138,7 @@ const GrantRow = ({
               onClick={() => setEditing(false)}
               type="button"
             >
-              Cancel
+              {t('send.cancel')}
             </button>
           </div>
         </>

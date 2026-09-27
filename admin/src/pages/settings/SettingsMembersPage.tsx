@@ -98,7 +98,7 @@ const MemberRow = ({
         </div>
         {deactivated ? (
           <Pill className="shrink-0" radius="chip" size="sm" tone="warning" uppercase={false}>
-            Deactivated
+            {t('members.local.deactivated')}
           </Pill>
         ) : null}
       </div>
