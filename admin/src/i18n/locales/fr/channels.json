@@ -169,7 +169,8 @@
     "members": "Membres ({{count}})",
     "join": "Rejoindre",
     "searchMessages": "Rechercher des messages",
-    "systemManaged": "Géré par le système"
+    "systemManaged": "Géré par le système",
+    "details": "Détails"
   },
   "tabs": {
     "messages": "Messages",
@@ -1018,6 +1019,39 @@
     "removeAgentFromChannel": "Retirer {{name}} du canal",
     "decisionsSaveFailed": "Impossible d’enregistrer les décisions.",
     "channelChangeFailed": "Impossible de modifier le canal.",
-    "channelDeleteFailed": "Impossible de supprimer le canal."
+    "channelDeleteFailed": "Impossible de supprimer le canal.",
+    "detailsTitle": "Détails",
+    "addPeople": "Ajouter des personnes",
+    "backToPeople": "Retour aux personnes",
+    "backToConversation": "Retour à la conversation",
+    "detailsSections": "Sections des détails",
+    "filesLinksDetail": "Tout ce qui est partagé dans cette conversation",
+    "nameRules": "Lettres minuscules, chiffres et tirets. Les espaces deviennent des tirets.",
+    "publicChannel": "Canal public",
+    "protectedChannel": "Canal protégé",
+    "peopleCount_one": "{{count}} personne",
+    "peopleCount_other": "{{count}} personnes",
+    "agentCount_one": "{{count}} agent",
+    "agentCount_other": "{{count}} agents",
+    "section": {
+      "general": "Général",
+      "people": "Personnes",
+      "agents": "Agents",
+      "notifications": "Notifications",
+      "responses": "Réponses des agents",
+      "automations": "Automatisations"
+    },
+    "visibility": {
+      "public": "Public",
+      "publicDescription": "Tout le monde dans l’organisation peut trouver le canal et le rejoindre.",
+      "publicConsequence": "Après l’enregistrement, tout le monde dans l’organisation pourra trouver ce canal et le rejoindre.",
+      "protected": "Protégé",
+      "protectedDescription": "Seuls ses membres peuvent le lire. Toute autre personne doit y être ajoutée.",
+      "protectedConsequence": "Après l’enregistrement, les personnes extérieures ne pourront plus trouver ce canal. Les accès informatiques accordés ici par une automatisation de ticket prendront aussi fin."
+    },
+    "peopleCount": "{{count}} personnes",
+    "peopleCount_few": "{{count}} personnes",
+    "agentCount": "{{count}} agents",
+    "agentCount_few": "{{count}} agents"
   }
 }

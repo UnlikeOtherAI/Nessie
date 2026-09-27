@@ -361,5 +361,6 @@
   "transferRefusalAgentCore": "A required agent document cannot be moved.",
   "transferRefusalTaskBound": "A task-bound file cannot be moved.",
   "transferRefusalSpreadsheetCopy": "Copy spreadsheets one at a time.",
-  "transferRefusalWiderAudience": "This move would make the content visible to more people."
+  "transferRefusalWiderAudience": "This move would make the content visible to more people.",
+  "transferProgress": "{{done}} of {{total}}"
 }

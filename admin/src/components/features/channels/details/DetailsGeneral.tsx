@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import type { TFunction } from 'i18next'
 import type { ChannelRecord } from '../../../../lib/api-client'
 import { IdentityTile } from '../../../primitives/IdentityTile'
 import { channelRoomControls } from '../channel-room-controls'
@@ -16,22 +17,28 @@ const GroupConversationMark = () => (
   </svg>
 )
 
-const plural = (count: number, one: string, many: string): string =>
-  `${count} ${count === 1 ? one : many}`
-
 /** What kind of conversation this is, in words, with who is in it. */
-const kindLine = (channel: ChannelRecord, people: number, agents: number): string => {
+const kindLine = (
+  channel: ChannelRecord,
+  people: number,
+  agents: number,
+  t: TFunction<'channels'>,
+): string => {
   if (!isRoom(channel)) {
-    const kind = channel.isGroupDm || people > 2 ? 'Group conversation' : 'Direct message'
-    return `${kind} · ${plural(people, 'person', 'people')}`
+    const kind = channel.isGroupDm || people > 2
+      ? t('child.info.groupConversation')
+      : t('child.info.directMessage')
+    return `${kind} · ${t('overhaul.peopleCount', { count: people })}`
   }
   // A shared channel lives in the organisation's hidden container project,
   // whose name is nobody's business; only a real project is named.
-  const where = channel.scope !== 'standalone' && channel.projectName ? ` in ${channel.projectName}` : ''
-  const kind = `${channel.visibility === 'protected' ? 'Protected' : 'Public'} channel${where}`
-  return agents > 0
-    ? `${kind} · ${plural(people, 'person', 'people')} · ${plural(agents, 'agent', 'agents')}`
-    : `${kind} · ${plural(people, 'person', 'people')}`
+  const kind = t(channel.visibility === 'protected' ? 'overhaul.protectedChannel' : 'overhaul.publicChannel')
+  const project = channel.scope !== 'standalone' && channel.projectName
+    ? t('createChannel.inProject', { name: channel.projectName })
+    : null
+  const parts = [kind, project, t('overhaul.peopleCount', { count: people })]
+  if (agents > 0) parts.push(t('overhaul.agentCount', { count: agents }))
+  return parts.filter(Boolean).join(' · ')
 }
 
 type DetailsGeneralProps = {
@@ -84,7 +91,7 @@ export const DetailsGeneral = ({
           <p className="truncate text-base font-semibold text-[color:var(--tx)]">
             {room ? `#${channel.label}` : channel.label}
           </p>
-          <p className="text-xs text-[color:var(--tx3)]">{kindLine(channel, peopleCount, agentCount)}</p>
+          <p className="text-xs text-[color:var(--tx3)]">{kindLine(channel, peopleCount, agentCount, t)}</p>
         </div>
       </div>
 

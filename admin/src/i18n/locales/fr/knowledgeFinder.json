@@ -361,5 +361,6 @@
   "transferRefusalTaskBound": "Un fichier lié à une tâche ne peut pas être déplacé.",
   "transferRefusalSpreadsheetCopy": "Copiez les tableurs un par un.",
   "transferRefusalWiderAudience": "Ce déplacement rendrait le contenu visible à davantage de personnes.",
-  "transferProgressUnknownReason": " — une erreur est survenue"
+  "transferProgressUnknownReason": " — une erreur est survenue",
+  "transferProgress": "{{done}} sur {{total}}"
 }
