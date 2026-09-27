@@ -188,7 +188,7 @@ export const toAttachmentRecord = (row: AttachmentRowLike): AttachmentRecord =>
 // as decimal strings (same rule as `Attachment.sizeBytes`).
 export const RunThinkingEntrySchema = z.object({
   id: NonEmptyStringSchema,
-  kind: z.enum(['reasoning', 'tool']),
+  kind: z.enum(['reasoning', 'tool', 'status']),
   content: z.string(),
   createdAt: TimestampSchema,
   // A tool line's screenshots, on the full log only: the images the call it

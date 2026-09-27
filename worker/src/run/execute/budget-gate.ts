@@ -72,7 +72,7 @@ export const terminalizeBudgetBlockedRun = async (
     contentVisibility: blockMessage.basis.length > 0 ? 'generic' as const : 'full' as const,
     id: blockMessage.id,
   }
-  await updateRunStatus(deps.prisma, context.run.id, 'failed')
+  await updateRunStatus(deps.prisma, context.run.id, 'failed', deps.realtimeTransport)
   await updateTaskStatus(deps.prisma, context.task.id, 'failed')
   await setAgentStatus(deps.prisma, context.agent.id, 'idle')
   await publishRunUpdated(deps.realtimeTransport, context, 'failed')

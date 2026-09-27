@@ -202,6 +202,7 @@ const ThoughtProcessBody = ({
   token: string | null
   emptyLabel: string
 }): ReactNode => {
+  const { t } = useTranslation('channels')
   if (blocks.length === 0) {
     return (
       <p className="text-sm text-[color:var(--tx3)]">{emptyLabel}</p>
@@ -236,7 +237,7 @@ const ThoughtProcessBody = ({
             className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-[color:var(--tx2)]"
             key={block.key}
           >
-            {block.text}
+            {block.kind === 'status' ? t(`thinking.status.${block.text}`, { defaultValue: t('thinking.loading') }) : block.text}
           </p>
         ),
       )}

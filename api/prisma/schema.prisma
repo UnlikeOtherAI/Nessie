@@ -118,10 +118,11 @@ enum RunReplyPlacement {
 }
 
 // A durable thought-process chunk: coalesced visible reasoning, or one tool
-// invocation line. Written by the worker's per-run ThinkingRecorder.
+// invocation or platform progress line. Written by the worker's per-run ThinkingRecorder.
 enum RunThinkingChunkKind {
   reasoning
   tool
+  status
 }
 
 enum RunDocumentSessionStatus {

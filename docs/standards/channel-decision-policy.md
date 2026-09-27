@@ -209,6 +209,7 @@ classification. A retry inherits the human request it refers to; an assistant's
 earlier refusal does not redefine that request. The choice is only between this
 room and its reply thread, never authorization to write elsewhere. Existing
 structural routing constraints still apply. The agent's delivery prompt names
-the resolved location; completion judges do not accept a missing posting tool
+the resolved location, and both completion judges receive the same explicit
+`channel` or `reply_thread` destination as a platform fact. They do not accept a missing posting tool
 as a blocker for the answer Nessie automatically publishes there. Actual access
 limits and changes to future schedules remain separate requirements.

@@ -89,7 +89,13 @@ line-diff hunks; it passes the same gates for the page and for each version
 ([document-triggers.md](document-triggers.md) → "Reading the change"). A stored file
 without extracted text returns an actionable instruction to use a file-specific
 tool or publish a text-readable version. Write tools are optional and are
-described only when the resolved run actually has them.
+described individually only when the resolved run actually has them. A
+spreadsheet-capable run also receives its existing home id; this does not imply
+that prose-reading, editing, spreadsheet inspection or restore tools are
+enabled. Guidance is derived from actual resolved tool ids, never the presence
+of an unrelated write tool. When a task needs tracking across runs, the prompt
+points to a small document or spreadsheet record and requires recording only
+successful actions. It does not create a log or widen the saved tool policy.
 
 Every read—eager core, Designer `agent_read`, search, list or page read—applies
 the intersection of live home entitlement and the exact version's retained

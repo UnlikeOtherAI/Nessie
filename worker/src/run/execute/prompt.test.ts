@@ -348,7 +348,7 @@ test('the documents home block names on-demand reads and only advertises writes 
     documents: {
       spaceId: '00000000-0000-0000-0000-0000000000d0',
       title: 'Aria — Documents',
-      hasDocumentTools: true,
+      toolIds: new Set(['kb_list', 'kb_search', 'kb_page_read']),
     },
   })
   assert.match(systemContent(withDocuments), /Your documents:/)
@@ -365,8 +365,7 @@ test('the documents home block names on-demand reads and only advertises writes 
     documents: {
       spaceId: '00000000-0000-0000-0000-0000000000d0',
       title: 'Aria — Documents',
-      hasDocumentTools: true,
-      hasDocumentWriteTools: true,
+      toolIds: new Set(['kb_list', 'kb_search', 'kb_page_read', 'kb_document_compose', 'kb_document_edit']),
     },
   })
   assert.match(systemContent(withWrites), /kb_document_compose/)
@@ -377,7 +376,7 @@ test('the documents home block names on-demand reads and only advertises writes 
     documents: {
       spaceId: '00000000-0000-0000-0000-0000000000d0',
       title: 'Aria — Documents',
-      hasDocumentTools: false,
+      toolIds: new Set(),
     },
   })
   assert.doesNotMatch(systemContent(withoutTools), /Your documents:/)
