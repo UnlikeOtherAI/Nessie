@@ -72,7 +72,7 @@ export const SPECIALIST_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     id: 'agent_specialist_delegate',
     category: 'agents',
     label: 'Delegate to Specialist',
-    summary: 'Assign a bounded job to a configured specialist and receive its result automatically.',
+    summary: 'Assign a specialist job and receive its result automatically.',
     description: 'Delegate to an enabled specialist in your roster, using its own model, instructions and '
       + 'tools. Give a self-contained brief and expected output. Independent assignments run in parallel. '
       + 'Use dependsOn for jobs that need earlier invocation results. You can continue independent work '
