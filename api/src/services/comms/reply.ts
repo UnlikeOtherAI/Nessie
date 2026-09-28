@@ -3,7 +3,9 @@ import { CommsReplyInputSchema } from '@nessie/schemas'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import {
   ConnectedMailError,
+  recoverCommsReply,
   sendConnectedMailboxMail,
+  settleCommsReply,
 } from '@nessie/team-admin'
 import type { ConnectedMailDeps } from '@nessie/team-admin'
 import { z } from 'zod'
@@ -48,9 +50,10 @@ export const sendHumanCommsReply = async (
     }
     const access = await loadCommsConversationAccess(prisma, actor, conversationId)
     if (!access) throw new CommsReplyFailure(404, 'NOT_FOUND', 'Conversation not found')
+    const recovered = await recoverCommsReply(prisma, input.idempotencyKey)
     return {
       messageId: previous.id,
-      deliveryState: previous.deliveryState,
+      deliveryState: recovered ?? previous.deliveryState,
     }
   }
 
@@ -89,6 +92,7 @@ export const sendHumanCommsReply = async (
     throw new CommsReplyFailure(409, 'REPLY_CONTEXT_CHANGED', 'Reply to the latest customer message')
   }
   const claimed = await prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${endpoint.id}))`
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${input.streamId}))`
     const stream = await tx.commsStream.findUnique({
       where: { id: input.streamId },
@@ -125,6 +129,18 @@ export const sendHumanCommsReply = async (
         occurredAt: new Date(),
         deliveryState: 'pending',
       },
+    })
+    await tx.commsMessage.updateMany({
+      where: {
+        conversationId,
+        streamId: input.streamId,
+        kind: 'inbound',
+        importedAt: null,
+        repliedAt: null,
+        noReplyNeededAt: null,
+        replyClaimId: null,
+      },
+      data: { replyClaimId: input.idempotencyKey },
     })
     return true
   })
@@ -179,26 +195,12 @@ export const sendHumanCommsReply = async (
     const uncertain = action?.state === 'delivery_unknown'
       || action?.state === 'dispatching'
       || (error instanceof ConnectedMailError && error.code === 'DELIVERY_UNKNOWN')
-    await prisma.$transaction(async (tx) => {
-      await tx.commsMessage.update({
-        where: { clientRequestId: input.idempotencyKey },
-        data: {
-          deliveryState: uncertain ? 'delivery_unknown' : 'failed',
-          sendActionId: action?.id ?? null,
-          rfcMessageId: action?.messageId ?? null,
-        },
-      })
-      if (!uncertain) {
-        await tx.commsStream.updateMany({
-          where: { id: input.streamId, sendClaimId: input.idempotencyKey },
-          data: {
-            sendClaimId: null,
-            sendClaimedAt: null,
-            sendClaimFenceRevision: null,
-          },
-        })
-      }
-    })
+    await prisma.$transaction((tx) => settleCommsReply(tx, {
+      clientRequestId: input.idempotencyKey,
+      deliveryState: uncertain ? 'delivery_unknown' : 'failed',
+      sendActionId: action?.id ?? null,
+      rfcMessageId: action?.messageId ?? null,
+    }))
     const code = error instanceof ConnectedMailError ? error.code
       : uncertain ? 'DELIVERY_UNKNOWN' : 'PROVIDER_FAILED'
     throw new CommsReplyFailure(
@@ -208,60 +210,13 @@ export const sendHumanCommsReply = async (
     )
   }
 
-  await prisma.$transaction(async (tx) => {
-    await tx.commsMessage.update({
-      where: { clientRequestId: input.idempotencyKey },
-      data: {
-        sendActionId: result.actionId,
-        providerMessageId: result.messageId,
-        rfcMessageId: result.messageId,
-        deliveryState: result.status === 'sent' ? 'sent' : 'dispatching',
-      },
-    })
-    if (result.status === 'sent') {
-      await tx.commsMessage.updateMany({
-        where: {
-          conversationId: conversationId,
-          streamId: input.streamId,
-          kind: 'inbound',
-          occurredAt: { lte: replyingTo.occurredAt },
-          repliedAt: null,
-          noReplyNeededAt: null,
-        },
-        data: { repliedAt: new Date() },
-      })
-      const [oldest, newest] = await Promise.all([
-        tx.commsMessage.findFirst({
-          where: {
-            conversationId,
-            kind: 'inbound',
-            repliedAt: null,
-            noReplyNeededAt: null,
-            importedAt: null,
-          },
-          orderBy: { occurredAt: 'asc' },
-          select: { occurredAt: true },
-        }),
-        tx.commsMessage.findFirst({
-          where: { conversationId },
-          orderBy: { occurredAt: 'desc' },
-          select: { occurredAt: true },
-        }),
-      ])
-      await tx.commsConversation.update({
-        where: { id: conversationId },
-        data: {
-          oldestNeedsReplyAt: oldest?.occurredAt ?? null,
-          state: oldest ? 'needs_reply' : 'waiting_on_customer',
-          latestMessageAt: newest?.occurredAt ?? null,
-        },
-      })
-      await tx.commsStream.updateMany({
-        where: { id: input.streamId, sendClaimId: input.idempotencyKey },
-        data: { sendClaimId: null, sendClaimedAt: null, sendClaimFenceRevision: null },
-      })
-    }
-  })
+  await prisma.$transaction((tx) => settleCommsReply(tx, {
+    clientRequestId: input.idempotencyKey,
+    deliveryState: result.status === 'sent' ? 'sent' : 'dispatching',
+    sendActionId: result.actionId,
+    providerMessageId: result.messageId,
+    rfcMessageId: result.messageId,
+  }))
   const message = await prisma.commsMessage.findUniqueOrThrow({
     where: { clientRequestId: input.idempotencyKey },
     select: { id: true, deliveryState: true },

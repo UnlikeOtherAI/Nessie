@@ -80,6 +80,15 @@ updated at that boundary. Changes committed before admission block the send;
 an already admitted provider request remains in flight. An uncertain send
 retains its RFC Message-ID and send-action ID, so a later provider refresh can
 match it, settle the obligation and release the claim without retrying SMTP.
+At reply claim time, the stream stores a durable claim on each currently
+unanswered inbound message. Successful delivery settles only those claimed
+messages; an arrival imported later remains due even if its provider timestamp
+ties or precedes the original message. Terminal failure releases the claims
+without marking them answered. A bounded worker sweep and same-key replay
+recover a crashed reply from its durable mailbox send action. A stale reply
+with no send action fails after two minutes under the endpoint/stream locks;
+an in-flight or uncertain send keeps its claim until provider reconciliation.
+Recovery never issues a second SMTP send.
 
 The Comms history is an explicit shared-account exception to ordinary
 connected-mail no-store reads. It is team-entitled operational history, not a
