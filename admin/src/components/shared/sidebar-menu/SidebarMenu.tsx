@@ -161,9 +161,12 @@ export const SidebarMenu = forwardRef<SidebarMenuHandle, SidebarMenuProps>(
                       onToggle={() => expansion.toggle(expansionId)}
                     />
                     {expanded ? (
-                      <SidebarMenuChildrenView id={listId} level={0} sectioned={Boolean(group.header)}>
-                        {group.items}
-                      </SidebarMenuChildrenView>
+                      <SidebarMenuChildrenView
+                        id={listId}
+                        level={0}
+                        sectioned={Boolean(group.header)}
+                        state={group.items}
+                      />
                     ) : null}
                   </section>
                 )

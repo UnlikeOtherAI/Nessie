@@ -39,12 +39,12 @@ const Note = ({
 )
 
 type ChildrenViewProps = {
-  children: SidebarMenuChildren
   /** Present when the list hangs under a row: the element its chevron controls. */
   id?: string
   level: number
   /** A group's own rows, under a header. */
   sectioned: boolean
+  state: SidebarMenuChildren
 }
 
 /**
@@ -52,28 +52,28 @@ type ChildrenViewProps = {
  * drawn the same way under every row of every menu, because no surface draws
  * them.
  */
-export const SidebarMenuChildrenView = ({ children, id, level, sectioned }: ChildrenViewProps) => {
-  if (children.status === 'loading') {
+export const SidebarMenuChildrenView = ({ id, level, sectioned, state }: ChildrenViewProps) => {
+  if (state.status === 'loading') {
     return (
       <div className="sidebar-menu-list" data-level={level} id={id}>
-        <Note level={level} role="status" tone="quiet">{children.label}</Note>
+        <Note level={level} role="status" tone="quiet">{state.label}</Note>
       </div>
     )
   }
-  if (children.status === 'error') {
+  if (state.status === 'error') {
     return (
       <div className="sidebar-menu-list" data-level={level} id={id}>
         <Note level={level} role="alert" tone="error">
-          <span className="min-w-0 flex-1">{children.message}</span>
-          <button className="sidebar-menu-retry" onClick={children.onRetry} type="button">
-            {children.retryLabel}
+          <span className="min-w-0 flex-1">{state.message}</span>
+          <button className="sidebar-menu-retry" onClick={state.onRetry} type="button">
+            {state.retryLabel}
           </button>
         </Note>
       </div>
     )
   }
 
-  const shape = listShape(children.items, { level, sectioned })
+  const shape = listShape(state.items, { level, sectioned })
   return (
     <div
       className="sidebar-menu-list"
@@ -82,25 +82,25 @@ export const SidebarMenuChildrenView = ({ children, id, level, sectioned }: Chil
       data-slot={shape.slot ? 'true' : undefined}
       id={id}
     >
-      {children.items.map((item) => <Item item={item} key={item.id} shape={shape} />)}
-      {children.more ? (
+      {state.items.map((item) => <Item item={item} key={item.id} shape={shape} />)}
+      {state.more ? (
         <div
           className="sidebar-menu-row"
           data-menu-depth={level}
           data-menu-item="row"
-          data-menu-label={children.more.label}
+          data-menu-label={state.more.label}
           data-tone="quiet"
         >
           {shape.slot ? <span aria-hidden="true" className="sidebar-menu-disclosure-space" /> : null}
           <Link
             className="sidebar-menu-press admin-sb-item"
             data-menu-part="link"
-            data-testid={children.more.testId}
-            to={children.more.to}
+            data-testid={state.more.testId}
+            to={state.more.to}
           >
             {shape.leading ? <span className="sidebar-menu-lead" /> : null}
             <span className="sidebar-menu-label" data-menu-part="label">
-              <span className="truncate">{children.more.label}</span>
+              <span className="truncate">{state.more.label}</span>
             </span>
           </Link>
         </div>
@@ -114,9 +114,7 @@ const Branch = ({ branch, id, level }: { branch: SidebarMenuBranch; id: string; 
   const Adapter = branch.adapter
   return (
     <Adapter params={branch.params}>
-      {(state) => (
-        <SidebarMenuChildrenView id={id} level={level} sectioned={false}>{state}</SidebarMenuChildrenView>
-      )}
+      {(state) => <SidebarMenuChildrenView id={id} level={level} sectioned={false} state={state} />}
     </Adapter>
   )
 }
@@ -140,9 +138,12 @@ const Row = ({ row, shape }: { row: SidebarMenuRow; shape: SidebarMenuListShape 
           {isSidebarBranch(row.children) ? (
             <Branch branch={row.children} id={childrenId} level={shape.level + 1} />
           ) : (
-            <SidebarMenuChildrenView id={childrenId} level={shape.level + 1} sectioned={false}>
-              {row.children}
-            </SidebarMenuChildrenView>
+            <SidebarMenuChildrenView
+              id={childrenId}
+              level={shape.level + 1}
+              sectioned={false}
+              state={row.children}
+            />
           )}
         </div>
       ) : null}
@@ -179,9 +180,7 @@ const Fold = ({ fold, shape }: { fold: SidebarMenuFold; shape: SidebarMenuListSh
         ) : null}
       </button>
       {open ? (
-        <SidebarMenuChildrenView id={childrenId} level={shape.level} sectioned={false}>
-          {fold.children}
-        </SidebarMenuChildrenView>
+        <SidebarMenuChildrenView id={childrenId} level={shape.level} sectioned={false} state={fold.children} />
       ) : null}
     </div>
   )
