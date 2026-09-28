@@ -1,4 +1,6 @@
 import { createMailFixtures } from '../connected-mail/fixtures.mjs'
+import { createMetaState } from './meta-fixtures.mjs'
+import { respondMeta } from './meta-routes.mjs'
 
 const now = '2026-09-28T10:30:00.000Z'
 const ids = {
@@ -29,9 +31,17 @@ const messageFields = (authorKind) => ({
   authorKind, attachments: [], deletedByCustomer: false, deliveryErrorCode: null,
 })
 
-export const createCommsFixtures = () => {
+/**
+ * `meta: true` adds the Facebook and Instagram channels and their
+ * conversations; without it the install is email-only, as it was before, and
+ * Facebook & Instagram reads as not set up on this server.
+ */
+export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
   const shell = createMailFixtures()
   const calls = []
+  const meta = createMetaState()
+  if (!withMeta) meta.setStatus({ configured: false })
+  let mailboxesAvailable = true
   let endpoint = {
     id: ids.endpoint, label: 'Support', address: 'support@example.com', provider: 'email',
     teamId: ids.team, status: 'active', canRead: true, canReply: true, canSync: true,
@@ -73,9 +83,11 @@ export const createCommsFixtures = () => {
     })
     if (!pathname.startsWith('/api/comms/')) return shell.respond(route, request)
     calls.push({ method, pathname, body: request.postData(), search: url.search })
+    const metaAnswer = respondMeta({ body: request.postData(), method, pathname, route, state: meta })
+    if (metaAnswer) return metaAnswer
     if (pathname === '/api/comms/endpoints' && method === 'GET') return json(route, {
-      endpoints: [endpoint, ...(enrolled ? [enrolled] : [])],
-      availableMailboxes: enrolled ? [] : [{
+      endpoints: [endpoint, ...(enrolled ? [enrolled] : []), ...(withMeta ? meta.endpoints() : [])],
+      availableMailboxes: enrolled || !mailboxesAvailable ? [] : [{
         id: ids.mailbox, label: 'New support', address: 'new@example.com', teamId: ids.team,
       }],
     })
@@ -124,7 +136,8 @@ export const createCommsFixtures = () => {
         ...conversation, id: '99999999-9999-4999-8999-999999999992',
         customerLabel: 'Jamie Chen', topic: 'Invoice question', state: 'waiting_on_customer',
         oldestNeedsReplyAt: null, latestMessageAt: '2026-09-25T08:00:00.000Z',
-      }],
+      }, ...(withMeta ? meta.conversations() : [])].sort((left, right) =>
+        (right.latestMessageAt ?? '').localeCompare(left.latestMessageAt ?? '')),
     })
     if (pathname === `/api/comms/conversations/${ids.conversation}` && method === 'GET') return json(route, {
       conversation: {
@@ -222,5 +235,6 @@ export const createCommsFixtures = () => {
     endpoint = { ...endpoint, syncHealthCode: code,
       health: code === 'healthy' ? 'healthy' : 'needs_attention' }
   }
-  return { calls, ids, respond, setEndpointHealth, setEnrolledHealth, shell }
+  const setMailboxesAvailable = (available) => { mailboxesAvailable = available }
+  return { calls, ids, meta, respond, setEndpointHealth, setEnrolledHealth, setMailboxesAvailable, shell }
 }
