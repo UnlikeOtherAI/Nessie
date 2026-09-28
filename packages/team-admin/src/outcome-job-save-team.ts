@@ -12,9 +12,12 @@ const savedCoordinator = async (
   prisma: PrismaClient,
   job: { id: string; organizationId: string; requesterUserId: string; title: string; originThreadId: string },
 ): Promise<string> => {
-  const reserved = await prisma.outcomeJobConfiguredAgent.upsert({
+  await prisma.outcomeJobConfiguredAgent.createMany({
+    data: [{ outcomeJobId: job.id, proposedKey: 'saved:lead', plannedAgentId: randomUUID() }],
+    skipDuplicates: true,
+  })
+  const reserved = await prisma.outcomeJobConfiguredAgent.findUniqueOrThrow({
     where: { outcomeJobId_proposedKey: { outcomeJobId: job.id, proposedKey: 'saved:lead' } },
-    create: { outcomeJobId: job.id, proposedKey: 'saved:lead', plannedAgentId: randomUUID() }, update: {},
   })
   let agent = await prisma.agent.findUnique({ where: { id: reserved.plannedAgentId } })
   if (!agent) {
