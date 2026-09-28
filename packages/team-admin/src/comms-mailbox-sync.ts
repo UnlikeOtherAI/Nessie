@@ -1,15 +1,51 @@
+import { randomUUID } from 'node:crypto'
+
 import type { PrismaClient } from '@prisma/client'
 import {
   listConnectedMailThreads,
   readConnectedMailConversation,
-  settleCommsReply,
-} from '@nessie/team-admin'
+  ConnectedMailError,
+} from './connected-mail.js'
+import { settleCommsReply } from './comms-reply-settlement.js'
+
+export class CommsMailboxReadAuthorizationError extends Error {
+  constructor() {
+    super('COMMS_MONITOR_REAUTHORIZATION_REQUIRED')
+  }
+}
+
+export class CommsMailboxReadUnavailableError extends Error {
+  constructor() {
+    super('COMMS_MONITOR_AUTHORIZATION_UNAVAILABLE')
+  }
+}
+
+export class CommsMailboxSyncInProgressError extends Error {
+  constructor() {
+    super('COMMS_ENDPOINT_SYNC_IN_PROGRESS')
+  }
+}
+
+export class CommsMailboxSyncClaimLostError extends Error {
+  constructor() {
+    super('COMMS_ENDPOINT_SYNC_CLAIM_LOST')
+  }
+}
+
+const SYNC_LEASE_MS = 10 * 60 * 1000
 
 type MailDeps = {
   encryptionSecret: Parameters<typeof listConnectedMailThreads>[3]['encryptionSecret']
-  threadTokenSecret: string
+  threadTokenSecret?: string
   listThreads?: typeof listConnectedMailThreads
   readThread?: typeof readConnectedMailConversation
+  authorizeRead: () => Promise<'allowed' | 'denied' | 'unavailable'>
+}
+
+const assertReadAuthorized = async (deps: MailDeps): Promise<void> => {
+  const decision = await deps.authorizeRead()
+  if (decision === 'denied') throw new CommsMailboxReadAuthorizationError()
+  if (decision === 'unavailable') throw new CommsMailboxReadUnavailableError()
 }
 
 /**
@@ -25,10 +61,11 @@ export const syncCommsMailboxEndpoint = async (
     organizationId: string
     actorUserId: string
     history: boolean
+    monitorOnly: boolean
   },
   deps: MailDeps,
 ) => {
-  const endpoint = await prisma.commsEndpoint.findFirst({
+  let endpoint = await prisma.commsEndpoint.findFirst({
     where: { id: input.endpointId, organizationId: input.organizationId, provider: 'email' },
     include: { mailboxConnection: true },
   })
@@ -37,24 +74,90 @@ export const syncCommsMailboxEndpoint = async (
   }
   const accountId = endpoint.mailboxConnection.id
   const actor = { organizationId: input.organizationId, userId: input.actorUserId }
+  const claimId = randomUUID()
+  const claimTime = new Date()
+  const claim = await prisma.commsEndpoint.updateMany({
+    where: {
+      id: endpoint.id,
+      status: { in: ['read_only', 'active'] },
+      mailboxConnectionId: accountId,
+      OR: [{ syncClaimId: null }, { syncLeaseUntil: { lt: claimTime } }],
+    },
+    data: {
+      syncClaimId: claimId,
+      syncLeaseUntil: new Date(claimTime.getTime() + SYNC_LEASE_MS),
+      ...(input.monitorOnly || endpoint.monitorUserId === input.actorUserId
+        ? { lastSyncAttemptAt: claimTime } : {}),
+    },
+  })
+  if (claim.count !== 1) throw new CommsMailboxSyncInProgressError()
+  const renewClaim = async (): Promise<void> => {
+    const now = new Date()
+    const renewed = await prisma.commsEndpoint.updateMany({
+      where: { id: endpoint.id, syncClaimId: claimId, syncLeaseUntil: { gt: now } },
+      data: { syncLeaseUntil: new Date(now.getTime() + SYNC_LEASE_MS) },
+    })
+    if (renewed.count !== 1) throw new CommsMailboxSyncClaimLostError()
+  }
+  const assertAuthorized = async (): Promise<void> => {
+    await assertReadAuthorized(deps)
+    await renewClaim()
+  }
+  const mailDeps = {
+    ...deps,
+    authorizeSharedMailboxRead: async () => {
+      await assertAuthorized()
+      return true
+    },
+  }
   try {
+    const claimedEndpoint = await prisma.commsEndpoint.findUnique({
+      where: { id: endpoint.id },
+      include: { mailboxConnection: true },
+    })
+    if (!claimedEndpoint?.mailboxConnection) throw new CommsMailboxSyncClaimLostError()
+    endpoint = claimedEndpoint
+    if (endpoint.mailboxConnection.status !== 'active') {
+      throw new ConnectedMailError('NEEDS_REAUTHORIZATION')
+    }
+    await assertAuthorized()
     const page = await (deps.listThreads ?? listConnectedMailThreads)(prisma, actor, {
       source: 'mailbox',
       accountId,
       pageSize: 25,
       ...(input.history && endpoint.historyCursor ? { cursor: endpoint.historyCursor } : {}),
-    }, deps)
+    }, mailDeps)
     let importedMessages = 0
     let historyTruncated = endpoint.historyTruncated
     for (const summary of page.items) {
+      await assertAuthorized()
       const remote = await (deps.readThread ?? readConnectedMailConversation)(prisma, actor, {
         source: 'mailbox',
         accountId,
         threadId: summary.id,
-      }, deps)
+      }, mailDeps)
       if (remote.earlierMessagesMayExist) historyTruncated = true
+      await assertAuthorized()
       importedMessages += await prisma.$transaction(async (tx) => {
         await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${endpoint.id}))`
+        await tx.$queryRaw`SELECT id FROM comms_endpoints WHERE id = ${endpoint.id}::uuid FOR UPDATE`
+        const claimCurrent = await tx.commsEndpoint.findFirst({
+          where: { id: endpoint.id, syncClaimId: claimId,
+            syncLeaseUntil: { gt: new Date() } },
+          select: { id: true },
+        })
+        if (!claimCurrent) throw new CommsMailboxSyncClaimLostError()
+        const current = await tx.commsEndpoint.findFirst({
+          where: {
+            id: endpoint.id,
+            ...(input.monitorOnly ? { monitorUserId: input.actorUserId } : {}),
+            status: { in: ['read_only', 'active'] },
+            mailboxConnectionId: accountId,
+            grants: { some: { userId: input.actorUserId, role: 'manager' } },
+          },
+          select: { id: true },
+        })
+        if (!current) throw new CommsMailboxReadAuthorizationError()
         let stream = await tx.commsStream.findUnique({
           where: { endpointId_externalStreamId: {
             endpointId: endpoint.id, externalStreamId: remote.id,
@@ -192,11 +295,22 @@ export const syncCommsMailboxEndpoint = async (
         return added
       })
     }
-    await prisma.commsEndpoint.update({
-      where: { id: endpoint.id },
+    await assertAuthorized()
+    const healthOwner = endpoint.monitorUserId === input.actorUserId
+    const saved = await prisma.commsEndpoint.updateMany({
+      where: {
+        id: endpoint.id,
+        syncClaimId: claimId,
+        syncLeaseUntil: { gt: new Date() },
+        status: { in: ['read_only', 'active'] },
+        mailboxConnectionId: accountId,
+        ...(healthOwner ? { monitorUserId: input.actorUserId } : {}),
+      },
       data: {
+        syncClaimId: null,
+        syncLeaseUntil: null,
         lastSyncedAt: new Date(),
-        lastSyncError: null,
+        ...(healthOwner ? { lastSyncError: null, syncHealthCode: 'healthy' as const } : {}),
         historyTruncated,
         ...(historyTruncated ? { historyCompleteAt: null } : {}),
         ...(input.history ? {
@@ -205,6 +319,7 @@ export const syncCommsMailboxEndpoint = async (
         } : {}),
       },
     })
+    if (saved.count !== 1) throw new CommsMailboxSyncClaimLostError()
     return {
       importedThreads: page.items.length,
       importedMessages,
@@ -214,10 +329,36 @@ export const syncCommsMailboxEndpoint = async (
       nextCursor: input.history ? page.nextCursor : undefined,
     }
   } catch (error) {
-    await prisma.commsEndpoint.update({
-      where: { id: endpoint.id },
-      data: { lastSyncError: 'Mailbox refresh failed. Check the connected account.' },
+    const health = error instanceof CommsMailboxReadAuthorizationError
+      ? 'monitor_needs_reauthorization'
+      : error instanceof ConnectedMailError && error.code === 'NEEDS_REAUTHORIZATION'
+        ? 'provider_needs_reauthorization' : 'temporarily_unavailable'
+    const healthOwner = endpoint.monitorUserId === input.actorUserId
+      && !(error instanceof CommsMailboxSyncClaimLostError)
+    const released = await prisma.commsEndpoint.updateMany({
+      where: {
+        id: endpoint.id,
+        syncClaimId: claimId,
+        ...(healthOwner ? { monitorUserId: input.actorUserId } : {}),
+      },
+      data: {
+        syncClaimId: null,
+        syncLeaseUntil: null,
+        ...(healthOwner ? {
+          syncHealthCode: health,
+          lastSyncError: health === 'monitor_needs_reauthorization'
+            ? 'The named monitor must reconnect or be replaced.'
+            : health === 'provider_needs_reauthorization'
+              ? 'Reconnect the shared mailbox.' : 'Mailbox refresh is temporarily unavailable.',
+        } : {}),
+      },
     })
+    if (released.count === 0 && healthOwner) {
+      await prisma.commsEndpoint.updateMany({
+        where: { id: endpoint.id, syncClaimId: claimId },
+        data: { syncClaimId: null, syncLeaseUntil: null },
+      })
+    }
     throw error
   }
 }

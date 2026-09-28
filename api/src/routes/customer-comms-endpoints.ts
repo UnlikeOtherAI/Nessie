@@ -4,11 +4,18 @@ import {
   CommsEndpointListResponseSchema,
   isAdminActor,
 } from '@nessie/schemas'
+import {
+  authorizeCommsEndpointReader,
+  CommsMailboxReadAuthorizationError,
+  CommsMailboxReadUnavailableError,
+  CommsMailboxSyncClaimLostError,
+  CommsMailboxSyncInProgressError,
+  syncCommsMailboxEndpoint,
+} from '@nessie/team-admin'
 import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { eligibleCommsAssignees, visibleCommsTeamIds } from '../services/comms/access.js'
-import { syncCommsMailboxEndpoint } from '../services/comms/mailbox-sync.js'
 import { requireMailMutationRequest } from './connected-mail.js'
 import type { RouteDeps } from './types.js'
 
@@ -77,6 +84,7 @@ export const registerCustomerCommsEndpointRoutes = (
         address: endpoint.address,
         provider: endpoint.provider,
         teamId: endpoint.teamId,
+        mailboxConnectionId: endpoint.mailboxConnectionId,
         status: endpoint.status,
         canRead: true,
         canReply: endpoint.status === 'active'
@@ -90,8 +98,11 @@ export const registerCustomerCommsEndpointRoutes = (
         historyComplete: endpoint.historyCompleteAt !== null,
         historyTruncated: endpoint.historyTruncated,
         activatedAt: endpoint.senderActivatedAt?.toISOString() ?? null,
-        health: endpoint.mailboxConnection?.status === 'active'
-          ? 'healthy' : endpoint.lastSyncError ? 'needs_attention' : 'unavailable',
+        health: endpoint.syncHealthCode === 'not_synced' ? 'unavailable'
+          : endpoint.syncHealthCode !== 'healthy' ? 'needs_attention'
+          : endpoint.mailboxConnection?.status === 'active' ? 'healthy' : 'unavailable',
+        syncHealthCode: endpoint.syncHealthCode,
+        lastSyncAttemptAt: endpoint.lastSyncAttemptAt?.toISOString() ?? null,
       })),
       availableMailboxes: availableMailboxes.map((mailbox) => ({
         id: mailbox.id,
@@ -186,12 +197,28 @@ export const registerCustomerCommsEndpointRoutes = (
         organizationId: actor.tenant.organizationId,
         actorUserId: actor.actor.actorId,
         history: body.history,
+        monitorOnly: false,
       }, {
         encryptionSecret: deps.encryptionKeyRing,
         threadTokenSecret: deps.authSecret,
+        authorizeRead: () => authorizeCommsEndpointReader(
+          prisma, endpoint.id, actor.actor.actorId,
+        ),
       })
       return createApiResponse(result)
-    } catch {
+    } catch (error) {
+      if (error instanceof CommsMailboxSyncInProgressError) {
+        return sendApiError(reply, 409, 'SYNC_IN_PROGRESS', 'A mailbox refresh is already running')
+      }
+      if (error instanceof CommsMailboxSyncClaimLostError) {
+        return sendApiError(reply, 409, 'SYNC_SUPERSEDED', 'A newer mailbox refresh took over')
+      }
+      if (error instanceof CommsMailboxReadAuthorizationError) {
+        return sendApiError(reply, 403, 'SYNC_FORBIDDEN', 'Your mailbox access changed; reconnect or ask a manager')
+      }
+      if (error instanceof CommsMailboxReadUnavailableError) {
+        return sendApiError(reply, 503, 'SYNC_UNAVAILABLE', 'Mailbox authorization is temporarily unavailable')
+      }
       return sendApiError(reply, 502, 'MAILBOX_SYNC_FAILED', 'Mailbox refresh failed')
     }
   })
@@ -349,17 +376,29 @@ export const registerCustomerCommsEndpointRoutes = (
         endpointId_userId: { endpointId: endpoint.id, userId: input.monitorUserId },
       },
     })
-    if (!grant) {
-      return sendApiError(reply, 409, 'MONITOR_GRANT_REQUIRED', 'Grant this member response access first')
+    if (grant?.role !== 'manager') {
+      return sendApiError(reply, 409, 'MONITOR_GRANT_REQUIRED', 'Grant this member manager access first')
     }
     const eligible = await eligibleCommsAssignees(prisma, actor, [endpoint.teamId])
     if (!eligible.some((user) => user.id === input.monitorUserId)) {
       return sendApiError(reply, 409, 'MONITOR_NOT_ELIGIBLE', 'Choose a current team member')
     }
-    await prisma.$transaction(async (tx) => {
+    const changed = await prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${endpoint.id}))`
+      const currentGrant = await tx.commsEndpointGrant.findUnique({
+        where: { endpointId_userId: {
+          endpointId: endpoint.id, userId: input.monitorUserId,
+        } }, select: { role: true },
+      })
+      if (currentGrant?.role !== 'manager') return false
       await tx.commsEndpoint.update({
         where: { id: endpoint.id },
-        data: { monitorUserId: input.monitorUserId },
+        data: {
+          monitorUserId: input.monitorUserId,
+          syncHealthCode: 'not_synced',
+          lastSyncAttemptAt: null,
+          lastSyncError: null,
+        },
       })
       await tx.commsActivity.create({ data: {
         organizationId: actor.tenant.organizationId,
@@ -368,7 +407,11 @@ export const registerCustomerCommsEndpointRoutes = (
         kind: 'monitor_changed',
         detail: { fromUserId: endpoint.monitorUserId, toUserId: input.monitorUserId },
       } })
+      return true
     })
+    if (!changed) {
+      return sendApiError(reply, 409, 'MONITOR_GRANT_REQUIRED', 'Grant this member manager access first')
+    }
     return createApiResponse({ monitorUserId: input.monitorUserId })
   })
 

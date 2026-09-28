@@ -12,6 +12,7 @@ export const CommsEndpointSchema = z.object({
   address: z.string(),
   provider: z.enum(['email', 'whatsapp', 'instagram']),
   teamId: z.string().uuid(),
+  mailboxConnectionId: z.string().uuid().nullable(),
   status: z.enum(['active', 'read_only', 'disconnected']),
   canRead: z.boolean(),
   canReply: z.boolean(),
@@ -21,6 +22,11 @@ export const CommsEndpointSchema = z.object({
   historyTruncated: z.boolean(),
   activatedAt: z.string().datetime().nullable(),
   health: z.enum(['healthy', 'needs_attention', 'unavailable']),
+  syncHealthCode: z.enum([
+    'not_synced', 'healthy', 'monitor_needs_reauthorization',
+    'provider_needs_reauthorization', 'temporarily_unavailable',
+  ]),
+  lastSyncAttemptAt: z.string().datetime().nullable(),
 })
 export type CommsEndpoint = z.infer<typeof CommsEndpointSchema>
 
