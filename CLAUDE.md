@@ -383,6 +383,17 @@ That standard also covers the instance-level endpoint for separately installed D
   API or database, and its fixture must gain the new call site's container —
   the rule it guards is in
   [`docs/standards/design-system.md`](docs/standards/design-system.md).
+- **Sidebar menus, before and after:** run
+  `SIDEBAR_MENUS_LABEL=before pnpm --filter @nessie/admin test:e2e:sidebar-menus`,
+  change a menu, run it again as `after`, then
+  `pnpm --filter @nessie/admin test:e2e:sidebar-menus:compare before after`.
+  A pure fixture suite — the real admin over answered HTTP, so it needs the
+  admin server only. It photographs and outlines Channels, Projects, Admin,
+  Your settings, Clients and the Documents tree at 1280 px, at 390 px and in
+  the phone shell. The comparison sets each pair side by side and fails when
+  what a menu holds changed — rows, order, depth, state, controls — while
+  spacing and type may move. The plan it serves is
+  [`docs/plans/2026-09-28-sidebar-menu-component.md`](docs/plans/2026-09-28-sidebar-menu-component.md).
 - **Ports:** API `5454`, admin `5455` by default. When they are busy — another
   worktree is almost always the reason — give this worktree its own pair with
   `NESSIE_API_PORT` / `NESSIE_ADMIN_PORT` (environment, or the repo root
