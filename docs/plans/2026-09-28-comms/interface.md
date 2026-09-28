@@ -131,7 +131,7 @@ Unsupported attachment types, unavailable transport actions and account failures
 
 Agent suggestions appear as editable drafts with evidence links in assist mode; authorized automatic mode can send without a human approving each reply.
 Conversation headers show the active mode, assigned agent and current work, with a direct **Take over** control.
-Take over suspends automatic response work for that conversation and prevents an already-running draft from becoming a late competing send.
+Take over suspends automatic response work and blocks un-dispatched sends; a send already accepted by the provider cannot be recalled, and that race is shown explicitly in delivery activity.
 An automatic reply can expose the guidance and sources it used to entitled staff without putting internal evidence into the customer message.
 The existing send/approval contract remains authoritative for each transport and agent, including connected-mail constraints.
 Approvals are cards in the relevant conversation or the authorized approver's Personal Assistant conversation.
@@ -271,7 +271,8 @@ Every policy names its scope, authorizer, enabled state, effects and an example/
 Conversation activity explains which policy acted and opens that policy or run; configuration is not a detached settings destination.
 Customer-agent setup reuses the Agent Designer; general workflow configuration must not become a second agent builder.
 
-Reports reuses existing dashboards and filters to answer staffing, response-delay, resolution, handoff and campaign decisions.
+Reports links to existing project-owned dashboards with an explicitly selected project and audience; it does not invent a project to manufacture a team-wide dashboard.
+Comms widgets answer staffing, response-delay, resolution, handoff and campaign decisions only when the data and audience permissions support the requested scope.
 Every number drills into the entitled conversations or events that explain it, with its time window and definition visible.
 Customer lifecycle conversion, conversation resolution and campaign delivery are different measures and must not share ambiguous labels.
 Service targets distinguish business-hours clocks, waiting-on-customer periods and actual reply obligations.
