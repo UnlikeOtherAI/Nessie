@@ -33,7 +33,11 @@ export const commsMessagePreview = (body: string): string => {
   return `${preview.trimEnd()}…`
 }
 
-/** The generated avatar's seed: the customer's address, normalised. */
+/**
+ * The generated avatar's seed for a stream that reached no contact: the
+ * customer's address, normalised. A stream with a contact seeds with the
+ * contact id (contact-identities/identity-model.md §3).
+ */
 export const commsCustomerSeed = (address: string): string => address.trim().toLowerCase()
 
 const TAB_VIEW = { open: 'all', assigned: 'assigned', unassigned: 'unassigned' } as const
@@ -43,6 +47,8 @@ export const loadCommsOverviewQueue = async (
   prisma: PrismaClient,
   scope: CommsConversationScope,
   input: { tab: CommsOverviewQueueTab; page: number; teamId?: string | undefined },
+  /** Contacts' display names, read as the Inbox reads them. */
+  contactLabels: (contactIds: string[]) => Promise<Map<string, string>>,
 ): Promise<CommsOverviewQueue> => {
   const counts = await countOpenCommsConversations(prisma, scope, input.teamId)
   const tabCounts = { open: counts.all, assigned: counts.assigned, unassigned: counts.unassigned }
@@ -65,6 +71,7 @@ export const loadCommsOverviewQueue = async (
         take: 1,
         select: { stream: { select: {
           customerAddress: true, endpoint: { select: { provider: true } },
+          identity: { select: { contactId: true } },
         } } },
       },
       // Notes are internal: the preview is the latest customer or staff message.
@@ -83,6 +90,8 @@ export const loadCommsOverviewQueue = async (
     select: { id: true, displayName: true },
   }) : []
   const labels = new Map(users.map((user) => [user.id, user.displayName]))
+  const contactNames = await contactLabels([...new Set(conversations.flatMap((row) =>
+    row.streams[0]?.stream.identity ? [row.streams[0].stream.identity.contactId] : []))])
   return {
     counts: tabCounts,
     page,
@@ -90,10 +99,11 @@ export const loadCommsOverviewQueue = async (
     rows: conversations.map((row) => {
       const stream = row.streams[0]!.stream
       const latest = row.messages[0]
+      const contactId = stream.identity?.contactId
       return {
         id: row.id,
-        customerLabel: stream.customerAddress,
-        customerSeed: commsCustomerSeed(stream.customerAddress),
+        customerLabel: contactId ? contactNames.get(contactId) ?? stream.customerAddress : stream.customerAddress,
+        customerSeed: contactId ?? commsCustomerSeed(stream.customerAddress),
         provider: stream.endpoint.provider,
         latestMessage: latest && (latest.kind === 'inbound' || latest.kind === 'outbound') ? {
           kind: latest.kind,

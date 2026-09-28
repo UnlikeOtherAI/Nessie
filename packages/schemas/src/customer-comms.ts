@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+import { CommsContactSummarySchema } from './comms-contacts.js'
+
 export const CommsConversationStateSchema = z.enum([
   'needs_reply', 'waiting_on_customer', 'snoozed', 'resolved',
   'closed_inactivity', 'needs_routing',
@@ -57,7 +59,12 @@ export const CommsConversationSummarySchema = z.object({
   topic: z.string(),
   state: CommsConversationStateSchema,
   endpointId: z.string().uuid(),
+  /** The contact's display name when the stream has one, else the raw address. */
   customerLabel: z.string(),
+  /** The conversation's contact, derived through its stream's identity. */
+  contactId: z.string().uuid().nullable(),
+  /** The generated avatar's seed: the contact id, else the normalised address. */
+  customerSeed: z.string(),
   assignedUserId: z.string().uuid().nullable(),
   assignedUserLabel: z.string().nullable(),
   latestMessageAt: z.string().datetime().nullable(),
@@ -94,7 +101,10 @@ export const CommsConversationDetailSchema = z.object({
       endpointId: z.string().uuid(),
       subject: z.string().nullable(),
       customerAddress: z.string(),
+      identityId: z.string().uuid().nullable(),
     })),
+    /** The conversation's contact; null when its stream reached no identity. */
+    contact: CommsContactSummarySchema.nullable(),
   }),
   messages: z.array(CommsMessageSchema),
   nextMessagesCursor: z.string().min(1).optional(),
@@ -125,6 +135,8 @@ export const CommsConversationListQuerySchema = z.object({
   teamId: z.string().uuid().optional(),
   assignee: z.string().uuid().optional(),
   search: z.string().trim().min(1).max(200).optional(),
+  /** Only conversations whose streams reached this contact. */
+  contact: z.string().uuid().optional(),
   cursor: z.string().min(1).max(500).optional(),
 }).strict()
 

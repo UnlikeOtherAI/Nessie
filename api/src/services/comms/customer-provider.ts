@@ -2,6 +2,21 @@ import type {
   CommsCustomerProviderPage, CommsCustomerSummary, CommsLifecycleSummary,
 } from '@nessie/schemas'
 
+/**
+ * The outcome of asking the CRM to merge two records
+ * (contact-identities/merge.md §4). A refusal the CRM names — an approval it
+ * wants first, or a policy that denies it — is an answer, not an error; a
+ * failure to answer at all throws `CustomerProviderError`.
+ */
+export type CustomerRecordMergeOutcome =
+  | { state: 'done'; ref: string }
+  | { state: 'approval_required'; error: string }
+  | { state: 'denied'; error: string }
+
+export type CustomerRecordUnmergeOutcome =
+  | { state: 'restored' }
+  | { state: 'conflicts'; conflicts: Array<{ kind: string; attribute?: string }> }
+
 /** Provider reads always run under the current human/agent identity. */
 export type CustomerProvider = {
   list(input: { query?: string; cursor?: string; limit: number }): Promise<CommsCustomerProviderPage>
@@ -13,11 +28,27 @@ export type CustomerProvider = {
    * rather than answering an estimate.
    */
   lifecycleSummary(): Promise<CommsLifecycleSummary>
+  /**
+   * Records whose email or phone equals the given normalised value exactly, at
+   * most ten. A mapping the CRM lacks (DeepCRM without a phone attribute)
+   * answers an empty list, never an error.
+   */
+  findByIdentity(input: { email?: string; phone?: string }): Promise<CommsCustomerSummary[]>
+  /** One page of the records in a lifecycle stage, by the provider's cursor. */
+  listByLifecycle(input: { stage: string; cursor?: string; limit: number }): Promise<
+    CommsCustomerProviderPage & { total: number | null }
+  >
+  /** Merge `mergedId` into `survivorId` in the CRM. */
+  mergeRecords(input: { survivorId: string; mergedId: string; reason: string }): Promise<CustomerRecordMergeOutcome>
+  /** Undo a merge by its reference; null when the provider cannot undo one. */
+  unmergeRecords(input: { ref: string; reason: string }): Promise<CustomerRecordUnmergeOutcome | null>
 }
 
 /** Lifecycle stages are counted one request each; a CRM with more is refused. */
 export const MAX_LIFECYCLE_STAGES = 30
 
+/** At most this many records answer one identity lookup. */
+export const FIND_BY_IDENTITY_LIMIT = 10
 
 export class CustomerProviderError extends Error {
   override readonly name = 'CustomerProviderError'

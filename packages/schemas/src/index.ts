@@ -91,6 +91,8 @@ export * from './comms.js'
 export * from './customer-comms.js'
 export * from './comms-customers.js'
 export * from './comms-overview.js'
+export * from './comms-contacts.js'
+export * from './comms-contact-jobs.js'
 
 export * from './navigation.js'
 export * from './dashboards.js'

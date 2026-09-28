@@ -19,6 +19,7 @@ export type CustomerAuthority = {
   objectType: string | null
   displayNameAttribute: string | null
   emailAttribute: string | null
+  phoneAttribute: string | null
 }
 
 const directTokenScope = (authorization: string | undefined): {
@@ -111,6 +112,7 @@ export const resolveCustomerProvider = async (input: {
     objectType: authority.objectType,
     displayNameAttribute: authority.displayNameAttribute,
     ...(authority.emailAttribute ? { emailAttribute: authority.emailAttribute } : {}),
+    ...(authority.phoneAttribute ? { phoneAttribute: authority.phoneAttribute } : {}),
     call: async (toolName, args) => {
       try {
         const result = await callInstanceTool({
