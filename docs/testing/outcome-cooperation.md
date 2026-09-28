@@ -13,11 +13,17 @@ needed for scripted execution coverage.
   zero/cleared cost estimates and tenant boundaries.
 - `api/test/outcome-job-routes.test.ts`: original requester visibility, typed
   reads, no caller-supplied authority flags and chat-only completion.
+- `api/test/outcome-job-access.test.ts`: exact current MCP descriptor/grant,
+  checkpoint consumption once, replay refusal and recovery to planning before
+  any setup has been approved.
 - `packages/team-admin/test/outcome-jobs-db.test.ts`: setup proof, job-scoped
   configuration, live profile restrictions and lifecycle/service boundaries.
 - `packages/team-admin/test/outcome-job-save-team-db.test.ts`: concurrent save
   creates one private ordinary coordinator, retains historical accountability,
   copies no job brief into reusable instructions and starts no run or trigger.
+- `packages/team-admin/test/outcome-job-presenter-db.test.ts`: live source
+  revocation, proposal/graph disclosure and agreement between Save's visibility
+  and the ordinary agent edit authority enforced by its service.
 - `worker/test/db/outcome-budget.test.ts`: approved budget across attached roots.
 - `worker/test/db/outcome-cooperation.test.ts`: real queue/tool/return pipeline
   from the original conversation through Manager and Designer to one setup card,
