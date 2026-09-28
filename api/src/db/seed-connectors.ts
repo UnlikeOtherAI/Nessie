@@ -1,4 +1,4 @@
-import type { Prisma, PrismaClient } from '@prisma/client'
+import type { PrismaClient } from '@prisma/client'
 import { DEFAULT_DEEPCRM_MCP_URL, DeepCrmMcpUrlSchema } from '@nessie/config'
 
 /**
@@ -63,13 +63,17 @@ const SEED_CONNECTORS: SeedConnector[] = [
     protocol: 'sse',
   },
   {
+    // A managed first-party product (`deep-crm`): the team's Clients CRM
+    // choice provisions its instance with Nessie's app key, and every call
+    // carries the acting person's UOA delegation — never a per-user OAuth
+    // connection (docs/plans/2026-09-28-deepcrm-agent-tools).
     id: DEEPCRM_CATALOG_ID,
     name: 'deep-crm',
     label: 'DeepCRM',
     description:
       'Customer records in the selected UOA team, accessed with your own '
       + 'direct UOA sign-in. DeepCRM applies current record visibility.',
-    authMethod: 'oauth2',
+    authMethod: 'bearer',
     vendor: 'UnlikeOtherAI',
     sourceUrl: 'https://deepcrm.live',
     protocol: 'http',
@@ -94,11 +98,6 @@ export const seedPublicConnectors = async (
   const createdBy = await resolveSeedAuthor(prisma)
   let seeded = 0
 
-  const previousDeepCrm = await prisma.mcpCatalogEntry.findUnique({
-    where: { id: DEEPCRM_CATALOG_ID }, select: { defaultTransportConfig: true },
-  })
-  const previousUrl = (previousDeepCrm?.defaultTransportConfig as { url?: string } | null)?.url
-
   for (const connector of SEED_CONNECTORS) {
     const url = connector.id === DEEPCRM_CATALOG_ID ? deepCrmMcpUrl : connector.url
     const transportConfig = url
@@ -106,7 +105,7 @@ export const seedPublicConnectors = async (
       : {}
     const authMethod = connector.authMethod ?? 'none'
     const authConfig = { method: authMethod }
-    const upsertEntry = (db: Prisma.TransactionClient) => db.mcpCatalogEntry.upsert({
+    await prisma.mcpCatalogEntry.upsert({
       where: { id: connector.id },
       update: {
         name: connector.name,
@@ -141,33 +140,16 @@ export const seedPublicConnectors = async (
         createdBy,
       },
     })
-    if (connector.id === DEEPCRM_CATALOG_ID && previousUrl && previousUrl !== deepCrmMcpUrl) {
-      // The instance row update serializes with OAuth credential promotion.
-      // Keep the invalidation and new catalog URL in one transaction so no
-      // callback can observe an old URL after its credential was cleared.
-      await prisma.$transaction(async (tx) => {
-        const instances = await tx.mcpServerInstance.findMany({
-          where: { catalogEntryId: DEEPCRM_CATALOG_ID }, select: { id: true },
-        })
-        await tx.mcpServerInstance.updateMany({
-          where: { catalogEntryId: DEEPCRM_CATALOG_ID },
-          data: { lifecycleState: 'pending_setup', credentialRef: null },
-        })
-        await tx.mcpServerCredentialOverride.deleteMany({
-          where: { instance: { catalogEntryId: DEEPCRM_CATALOG_ID } },
-        })
-        if (instances.length) {
-          await tx.mcpOAuthState.deleteMany({
-            where: { OR: instances.map(({ id }) => ({ payload: { path: ['instanceId'], equals: id } })) },
-          })
-        }
-        await upsertEntry(tx)
-      })
-    } else {
-      await upsertEntry(prisma)
-    }
     seeded += 1
   }
+
+  // The `deep-crm` product row (migration 20260929100000) names this entry as
+  // its catalog, which is what makes the pair a managed product. On a fresh
+  // database the migration ran before this entry existed, so link it here.
+  await prisma.integratedProduct.updateMany({
+    where: { slug: 'deep-crm', mcpCatalogEntryId: null },
+    data: { mcpCatalogEntryId: DEEPCRM_CATALOG_ID },
+  })
 
   return { seeded }
 }
