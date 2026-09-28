@@ -157,7 +157,7 @@ export const buildModelPrompt = (
     conversations?: ConversationRoutingFacts
     specialists?: SpecialistRoutingFacts
     outcomeJobs?: {
-      hasStart: boolean; hasDiscover: boolean; hasDesign: boolean; hasPropose: boolean; hasPresent: boolean
+      hasStart: boolean; hasOpen: boolean; hasDiscover: boolean; hasDesign: boolean; hasPropose: boolean; hasPresent: boolean
       hasArtifact: boolean; hasAccessBlock: boolean; hasFinish: boolean; hasSaveTeam: boolean
       jobId?: string | null; agreedScope?: string | null
     }
@@ -221,6 +221,9 @@ export const buildModelPrompt = (
         + 'When it would, outcome_job_start keeps the job in this conversation and lets you choose yourself '
         + 'or Delivery Manager as accountable lead. Do not start a duplicate job for a continuation.',
       options.outcomeJobs.jobId ? `Current outcome job: ${options.outcomeJobs.jobId}.` : '',
+      options.outcomeJobs.hasOpen ? 'On a later human request to continue, revise, inspect or save a job in '
+        + 'this conversation, use outcome_job_open first. It lists still-readable jobs or attaches the exact '
+        + 'job to this run; use the selected id for subsequent job tools. Do not create a duplicate job.' : '',
       options.outcomeJobs.agreedScope ?? '',
       options.outcomeJobs.hasDiscover ? 'Use outcome_job_discover for the requester’s entitled systems, '
         + 'existing agents and eligible curated model profiles before designing setup. It is a read only.' : '',

@@ -63,6 +63,7 @@ export const delegationBudgetState = async (
   if (job.status === 'completed') return { budget,
     reason: options.returningResults || options.finishingRun
       ? null : 'The outcome job is complete; no new work may start.' }
+  if (options.returningResults) return { budget, reason: null }
   if (job.status !== 'working' && job.status !== 'needs_access') return { budget, reason: null }
   const approved = await getOutcomeJobExecutionBudget(prisma, root.outcomeJobId)
   const [jobUsage] = await prisma.$queryRaw<Array<{ cost: number; tokens: number }>>`
@@ -92,13 +93,13 @@ export const delegationBudgetState = async (
 
 export const assertDelegationBudget = async (prisma: BudgetDb, runId: string): Promise<void> => {
   const run = await prisma.run.findUnique({ where: { id: runId }, select: {
-    delegationRootRunId: true, continuationOfRunId: true, status: true,
+    delegationRootRunId: true, outcomeJobId: true, continuationOfRunId: true, status: true,
     triggerMessage: { select: { clientMessageId: true } },
   } })
-  if (!run?.delegationRootRunId) return
+  if (!run || (!run.delegationRootRunId && !run.outcomeJobId)) return
   const returningResults = Boolean(run.continuationOfRunId
     && run.triggerMessage?.clientMessageId?.startsWith('delegation-return:'))
-  const { reason } = await delegationBudgetState(prisma, run.delegationRootRunId, {
+  const { reason } = await delegationBudgetState(prisma, run.delegationRootRunId ?? runId, {
     returningResults, finishingRun: run.status === 'running',
   })
   if (reason) throw new Error(reason)
