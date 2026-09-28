@@ -176,12 +176,14 @@ const verifySetupCardResponse = async (
 const applyApprovedOutcomeJobSetup = async (
   prisma: OutcomeJobDb,
   job: { id: string; organizationId: string; requesterUserId: string;
-    projectId: string | null; leadAgentId: string },
+    projectId: string | null; leadAgentId: string; originThreadId: string },
   revision: { id: string; proposal: Prisma.JsonValue },
   viewer: Awaited<ReturnType<typeof requireOutcomeJob>>['viewer'],
   editor: Awaited<ReturnType<typeof resolveSpecialistViewer>>,
 ): Promise<void> => {
   const proposal = OutcomeJobSetupProposalSchema.parse(revision.proposal)
+  const origin = await prisma.thread.findUniqueOrThrow({ where: { id: job.originThreadId },
+    select: { channel: { select: { teamId: true } } } })
   const createdByKey = new Map<string, string>()
   for (const definition of proposal.proposedAgents) {
     const proposedKey = `proposed:${revision.id}:${definition.key}`
@@ -215,6 +217,7 @@ const applyApprovedOutcomeJobSetup = async (
           organizationId: job.organizationId,
           ownerUserId: job.requesterUserId,
           projectId: job.projectId ?? undefined,
+          teamId: origin.channel.teamId ?? undefined,
           name: definition.name,
           role: definition.role,
           systemPrompt: definition.instructions,
