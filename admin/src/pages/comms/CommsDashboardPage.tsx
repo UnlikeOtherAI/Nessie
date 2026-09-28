@@ -50,8 +50,11 @@ export const CommsDashboardPage = () => {
   const { t } = useTranslation('comms')
   const single = useNavigationLayout() === 'single'
   const [params, setParams] = useSearchParams()
-  const { canAddChannel, canConfigureCrm, endpoints, teams } = useCommsTeams()
-  const known = (value: string | null) => (value && teams.some((team) => team.id === value) ? value : '')
+  const { canAddChannel, canConfigureCrm, endpoints, isLoading: teamsLoading, teams } = useCommsTeams()
+  // A linked team is trusted until the team list arrives (the server refuses
+  // one the reader cannot see); after that an unknown team reads as All teams.
+  const known = (value: string | null) =>
+    value && (teamsLoading || teams.some((team) => team.id === value)) ? value : ''
   const teamId = known(params.get('team'))
   const memberTeamId = known(params.get('memberTeam'))
   const range = readDashboardRange(params.get('range'))
@@ -132,7 +135,9 @@ export const CommsDashboardPage = () => {
         title={t('dashboard.title')}
       />
       <div className="comms-dashboard-surface admin-page-body min-h-0 flex-1 overflow-y-auto px-[var(--page-gutter)] py-5">
-        <div className="grid w-full gap-4">
+        {/* The cards restack on the page's own width, not the window's: the
+            pinned Clients menu takes a third of a 1024px window. */}
+        <div className="@container grid w-full gap-4">
           <LifecycleSection
             canConfigureCrm={canConfigureCrm}
             lifecycle={lifecycle}
@@ -140,7 +145,7 @@ export const CommsDashboardPage = () => {
             single={single}
             teams={teams}
           />
-          <div className="grid gap-4 min-[1024px]:grid-cols-2">
+          <div className="grid gap-4 @min-[760px]:grid-cols-2">
             <InboxCard
               canAddChannel={canAddChannel}
               hasAccounts={endpoints.length > 0}

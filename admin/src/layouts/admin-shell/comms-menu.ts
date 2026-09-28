@@ -5,6 +5,13 @@
  * the current page.
  */
 
+import {
+  COMMS_INBOX_CRITERIA,
+  commsInboxCriteria,
+  commsInboxPath,
+  type CommsInboxCriteria,
+} from '../../components/features/comms/inbox-criteria'
+
 export type CommsMenuSection = 'dashboard' | 'inbox' | 'contacts' | 'settings'
 
 const under = (pathname: string, prefix: string): boolean =>
@@ -30,31 +37,6 @@ export const commsMenuExpanded = (
   pathname: string,
   single: boolean,
 ): boolean => single || commsMenuSection(pathname) === section
-
-/** The URL criteria an Inbox queue is addressed by, in a stable order. */
-export const COMMS_INBOX_CRITERIA = ['view', 'state', 'endpoint', 'team', 'assignee', 'search'] as const
-export type CommsInboxCriterion = (typeof COMMS_INBOX_CRITERIA)[number]
-export type CommsInboxCriteria = Partial<Record<CommsInboxCriterion, string>>
-
-/** The criteria a search string names; `view` defaults to `all`, as the Inbox reads it. */
-export const commsInboxCriteria = (search: string): CommsInboxCriteria => {
-  const params = new URLSearchParams(search)
-  const criteria: CommsInboxCriteria = { view: params.get('view') || 'all' }
-  for (const key of COMMS_INBOX_CRITERIA) {
-    const value = params.get(key)
-    if (key !== 'view' && value) criteria[key] = value
-  }
-  return criteria
-}
-
-export const commsInboxPath = (criteria: CommsInboxCriteria): string => {
-  const params = new URLSearchParams()
-  for (const key of COMMS_INBOX_CRITERIA) {
-    const value = criteria[key]
-    if (value) params.set(key, value)
-  }
-  return `/comms/inbox?${params.toString()}`
-}
 
 /**
  * An Inbox row is the current page only when the queue on screen is exactly
