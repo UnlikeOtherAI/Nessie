@@ -7,7 +7,8 @@ const INTEGRATION_GUIDES = {
     steps: [
       'Check the manageable email-account inventory before claiming an account is missing. Reuse its exact kind and id.',
       'To connect personal email, open the secure address-first email form. The form chooses OAuth or IMAP/SMTP; '
-        + 'never collect passwords, server credentials or OAuth codes in chat. Shared team mailboxes use IMAP/SMTP.',
+        + 'never collect passwords, server credentials or OAuth codes in chat. Shared team mailboxes use IMAP/SMTP. '
+        + 'Google accounts and their permissions are managed at /settings/google.',
       'Connection, per-mailbox agent access, and tool grants are separate. Offer the missing access for the named agent; '
         + 'hand protected tool changes to Agent Designer when you cannot make them.',
       'Gmail tools act as the requesting person; mailbox tools act on a connected mailbox; email tools act on the '
@@ -25,8 +26,7 @@ const INTEGRATION_GUIDES = {
     steps: [
       'Check the email-account inventory for an existing Google account. A connected account does not imply every '
         + 'Calendar, contacts or Meet permission is granted.',
-      'For initial setup, open Connected accounts → Mail and calendar → Connect Calendar or Meet. '
-        + 'This picker requests only the capabilities the person selects.',
+      'For initial setup, open /settings/google. Its picker requests only the capabilities the person selects.',
       'For an actual task, inspect and call only its available calendar/contact/meeting tool. A missing Google capability '
         + 'opens the existing permission card; let the person finish consent, then retry that task.',
       'Ask which account when the service reports ambiguity. Check availability before proposing times; '
@@ -34,7 +34,7 @@ const INTEGRATION_GUIDES = {
     ],
     tools: ['email_account_list', 'calendar_list', 'calendar_events_list', 'calendar_freebusy',
       'calendar_event_create', 'contacts_search', 'meeting_link_create', 'call_start', 'agent_handoff'],
-    settings: '/settings/accounts',
+    settings: '/settings/google',
   },
   communications: {
     summary: 'Personal Slack, Google and Microsoft communication connections.',
