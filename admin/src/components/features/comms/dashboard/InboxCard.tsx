@@ -23,7 +23,7 @@ const TAB_VIEW = { open: 'all', assigned: 'assigned', unassigned: 'unassigned' }
 
 /** The exact Inbox queue a tab stands for, inside the selected team. */
 export const inboxQueuePath = (tab: CommsOverviewQueueTab, teamId: string): string =>
-  commsInboxPath({ view: TAB_VIEW[tab], state: 'open', ...(teamId ? { team: teamId } : {}) })
+  commsInboxPath({ view: TAB_VIEW[tab], ...(teamId ? { team: teamId } : {}) })
 
 const QueueRow = ({ now, row }: { now: number; row: CommsOverviewQueueRow }) => {
   const { t, i18n } = useTranslation('comms')

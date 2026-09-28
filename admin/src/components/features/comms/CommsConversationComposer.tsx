@@ -1,13 +1,18 @@
-import { useState, type FormEvent } from 'react'
+import { useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
+import { BookText } from 'lucide-react'
 import { ApiClientError } from '@nessie/client-core'
 import type { CommsConversationDetail, CommsMessage } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import { TabBar } from '../../primitives/TabBar'
+import type { PopoverAnchorRect } from '../../overlays/placePopover'
 import { ComposerShell } from '../../shared/ComposerShell'
 import { useCommsEndpoints, useCommsMutation } from '../../../facades/comms/hooks'
-import { SavedReplyPicker } from './SavedReplyPicker'
+import { textareaCaretRect } from '../../../lib/textarea-caret'
+import { CommsComposerSender } from './CommsComposerSender'
+import { SavedReplyPicker, type SavedReplyKeyboard } from './SavedReplyPicker'
 import { SaveAsReply } from './SaveAsReply'
 import { draftKey, useDraft } from '../../../navigation/useDraft'
+import { activeSlashToken, replaceSlashToken, slashTokenAt, type SlashToken } from './slash-token'
 import {
   beginReply,
   emptyReplyDraft,
@@ -21,10 +26,19 @@ import {
 
 type ComposerMode = 'reply' | 'note'
 
+/** The editor grows from one line to eight, then scrolls. */
+const EDITOR_MAX_LINES = 8
+
 const latestInbound = (messages: CommsMessage[], streamId: string): CommsMessage | undefined =>
   messages.filter((message) => message.kind === 'inbound' && message.streamId === streamId)
     .sort((left, right) => right.occurredAt.localeCompare(left.occurredAt) || right.id.localeCompare(left.id))[0]
 
+/**
+ * The reply card (docs/plans/2026-09-28-comms/inbox.md §5): Reply and
+ * Internal note as tabs on one composer, who the reply goes out as and to,
+ * `/` for saved replies, and the delivery of a sent reply on one line
+ * beneath it. Notes never enter the outbound queue.
+ */
 export const CommsConversationComposer = ({
   conversation,
   messages,
@@ -39,6 +53,12 @@ export const CommsConversationComposer = ({
   const [streamChoice, setStreamChoice] = useState('')
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+  const editor = useRef<HTMLTextAreaElement | null>(null)
+  const pickerButton = useRef<HTMLButtonElement | null>(null)
+  const pickerKeys = useRef<SavedReplyKeyboard | null>(null)
+  const [picker, setPicker] = useState<'slash' | 'button' | null>(null)
+  const [slash, setSlash] = useState<{ token: SlashToken; rect: PopoverAnchorRect } | null>(null)
+  const [dismissedSlash, setDismissedSlash] = useState<number | null>(null)
   const noteDraft = useDraft(draftKey('comms-note', `${conversation.id}:${conversation.endpointId}`), {
     initial: '',
     local: { debounceMs: 300 },
@@ -56,10 +76,11 @@ export const CommsConversationComposer = ({
       && 'submitted' in value
       ? value as ReplyDraft : null,
   })
+  const allEndpoints = endpoints.data?.endpoints ?? []
   const replyStreams = conversation.streams.filter((stream) =>
-    endpoints.data?.endpoints.some((endpoint) => endpoint.id === stream.endpointId && endpoint.canReply))
+    allEndpoints.some((endpoint) => endpoint.id === stream.endpointId && endpoint.canReply))
   const selectedStream = replyStreams.find((stream) => stream.id === streamChoice)
-    ?? replyStreams.sort((left, right) => {
+    ?? [...replyStreams].sort((left, right) => {
       const leftDate = latestInbound(messages, left.id)?.occurredAt ?? ''
       const rightDate = latestInbound(messages, right.id)?.occurredAt ?? ''
       return rightDate.localeCompare(leftDate)
@@ -67,79 +88,125 @@ export const CommsConversationComposer = ({
   const displayStream = replyDraft.draft.submitted
     ? conversation.streams.find((stream) => stream.id === replyDraft.draft.submitted?.streamId)
     : selectedStream
-  const displayEndpoint = endpoints.data?.endpoints.find((endpoint) => endpoint.id === displayStream?.endpointId)
-  const selectedEndpoint = endpoints.data?.endpoints.find((endpoint) => endpoint.id === selectedStream?.endpointId)
+  const selectedEndpoint = allEndpoints.find((endpoint) => endpoint.id === selectedStream?.endpointId)
   const replyTo = selectedStream ? latestInbound(messages, selectedStream.id) : undefined
   const canReply = conversation.permissions.canReply && replyStreams.length > 0
   const canNote = conversation.permissions.canNote
   const activeMode = mode === 'reply' && canReply ? 'reply' : 'note'
+  const submitted = Boolean(replyDraft.draft.submitted)
+  const savedReplies = activeMode === 'reply' && selectedEndpoint ? selectedEndpoint.teamId : ''
+  const body = activeMode === 'reply' ? replyDraft.draft.body : noteDraft.draft
 
-  const submit = async (event: FormEvent) => {
-    event.preventDefault()
+  useLayoutEffect(() => {
+    const element = editor.current
+    if (!element) return
+    const style = window.getComputedStyle(element)
+    const lineHeight = parseFloat(style.lineHeight) || 20
+    const chrome = element.offsetHeight - element.clientHeight
+      + parseFloat(style.paddingTop) + parseFloat(style.paddingBottom)
+    element.style.height = 'auto'
+    element.style.height = `${Math.min(element.scrollHeight, lineHeight * EDITOR_MAX_LINES + chrome)}px`
+  }, [body, activeMode])
+
+  /** Read the `/` token under the caret after every edit or caret move. */
+  const readSlash = (element: HTMLTextAreaElement) => {
+    if (!savedReplies || submitted) return
+    const caret = element.selectionStart
+    if (!slashTokenAt(element.value, caret)) setDismissedSlash(null)
+    const token = activeSlashToken(element.value, caret, dismissedSlash)
+    if (token) {
+      setSlash({ token, rect: textareaCaretRect(element, token.start) })
+      setPicker('slash')
+    } else if (picker === 'slash') {
+      setSlash(null)
+      setPicker(null)
+    }
+  }
+  const closePicker = () => {
+    if (picker === 'slash' && slash) setDismissedSlash(slash.token.start)
+    setPicker(null)
+    setSlash(null)
+  }
+  const insertReply = (reply: string) => {
+    const current = replyDraft.draft
+    if (current.submitted) return
+    if (picker === 'slash' && slash && current.body.slice(slash.token.start, slash.token.start + 1) === '/') {
+      const next = replaceSlashToken(current.body, slash.token, reply)
+      replyDraft.setDraft({ ...current, body: next.text })
+      window.requestAnimationFrame(() => {
+        editor.current?.focus()
+        editor.current?.setSelectionRange(next.caret, next.caret)
+      })
+    } else {
+      replyDraft.setDraft({ ...current, body: [current.body.trim(), reply].filter(Boolean).join('\n\n') })
+      window.requestAnimationFrame(() => editor.current?.focus())
+    }
+    setPicker(null)
+    setSlash(null)
+  }
+
+  const replyOutcome = (result: { deliveryState: string }) => {
+    if (result.deliveryState === 'sent') {
+      replyDraft.clear(emptyReplyDraft())
+      setNotice(t('reader.replySent'))
+    } else {
+      replyDraft.setDraft((current) => settleReply(current, result.deliveryState as ReplyDelivery))
+      setNotice(t(`reader.delivery.${result.deliveryState}`))
+    }
+  }
+
+  const submit = async (event?: FormEvent) => {
+    event?.preventDefault()
     setError('')
     setNotice('')
     if (activeMode === 'note') {
-      const body = noteDraft.draft.trim()
-      if (!body) return
+      const note = noteDraft.draft.trim()
+      if (!note) return
       try {
-        await mutation.note.mutateAsync(body)
+        await mutation.note.mutateAsync(note)
         noteDraft.clear()
       } catch { setError(t('reader.actionError')) }
       return
     }
-    const body = replyDraft.draft.body.trim()
-    if (!body || !selectedStream || !replyTo || replyDraft.draft.submitted) return
-    const submitted = beginReply(replyDraft.draft, {
-      body,
+    const reply = replyDraft.draft.body.trim()
+    if (!reply || !selectedStream || !replyTo || replyDraft.draft.submitted) return
+    const started = beginReply(replyDraft.draft, {
+      body: reply,
       expectedRevision: conversation.revision,
       expectedSendFenceRevision: conversation.sendFenceRevision,
       streamId: selectedStream.id,
       inReplyToMessageId: replyTo.id,
     })
-    replyDraft.setDraft(submitted)
+    replyDraft.setDraft(started)
     try {
-      const result = await mutation.reply.mutateAsync(replyRequest(submitted.submitted!))
-      if (result.deliveryState === 'sent') {
-        replyDraft.clear(emptyReplyDraft())
-        setNotice(t('reader.replySent'))
-      } else {
-        replyDraft.setDraft(settleReply(submitted, result.deliveryState as ReplyDelivery))
-        setNotice(t(`reader.delivery.${result.deliveryState}`))
-      }
+      replyOutcome(await mutation.reply.mutateAsync(replyRequest(started.submitted!)))
     } catch (cause) {
       if (cause instanceof ApiClientError && cause.code === 'DELIVERY_UNKNOWN') {
-        replyDraft.setDraft(settleReply(submitted, 'delivery_unknown'))
+        replyDraft.setDraft(settleReply(started, 'delivery_unknown'))
         setError(t('reader.deliveryUnknown'))
       } else if (cause instanceof ApiClientError && cause.code === 'EMAIL_THREADING_UNAVAILABLE') {
-        replyDraft.setDraft(resetRejectedReply(submitted))
+        replyDraft.setDraft(resetRejectedReply(started))
         setError(t('reader.threadingUnavailable'))
       } else if (cause instanceof ApiClientError && cause.status === 409) {
-        replyDraft.setDraft(resetRejectedReply(submitted))
+        replyDraft.setDraft(resetRejectedReply(started))
         setError(t('reader.replyChanged'))
       } else if (cause instanceof ApiClientError && cause.status === 422) {
-        replyDraft.setDraft(settleReply(submitted, 'failed'))
+        replyDraft.setDraft(settleReply(started, 'failed'))
         setError(t('reader.replyError'))
       } else {
-        replyDraft.setDraft(settleReply(submitted, 'delivery_unknown'))
+        replyDraft.setDraft(settleReply(started, 'delivery_unknown'))
         setError(t('reader.deliveryUnknown'))
       }
     }
   }
 
   const checkDelivery = async () => {
-    const submitted = replyDraft.draft.submitted
-    if (!submitted) return
+    const pending = replyDraft.draft.submitted
+    if (!pending) return
     setError('')
     setNotice('')
     try {
-      const result = await mutation.reply.mutateAsync(replyRequest(submitted))
-      if (result.deliveryState === 'sent') {
-        replyDraft.clear(emptyReplyDraft())
-        setNotice(t('reader.replySent'))
-      } else {
-        replyDraft.setDraft(settleReply(replyDraft.draft, result.deliveryState as ReplyDelivery))
-        setNotice(t(`reader.delivery.${result.deliveryState}`))
-      }
+      replyOutcome(await mutation.reply.mutateAsync(replyRequest(pending)))
     } catch (cause) {
       if (cause instanceof ApiClientError && cause.status === 422) {
         replyDraft.setDraft(settleReply(replyDraft.draft, 'failed'))
@@ -151,93 +218,117 @@ export const CommsConversationComposer = ({
     }
   }
 
+  const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (picker === 'slash' && pickerKeys.current?.handleKey(event.key)) {
+      event.preventDefault()
+      event.stopPropagation()
+      return
+    }
+    if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
+      event.preventDefault()
+      void submit()
+    }
+  }
+
   if (!canNote && !canReply) return null
+  const sendDisabled = activeMode === 'reply'
+    ? !replyDraft.draft.body.trim() || !replyTo || mutation.reply.isPending || submitted
+    : !noteDraft.draft.trim() || mutation.note.isPending
   return (
-    <div className="shrink-0 border-t border-[color:var(--sep)] bg-[color:var(--panel)] px-[var(--page-gutter)] py-3">
-      {canNote && canReply ? (
-        <div className="mb-2">
-          <TabBar
-            ariaLabel={t('reader.composerMode')}
-            items={[{ label: t('reader.reply'), value: 'reply' }, { label: t('reader.internalNote'), value: 'note' }]}
-            onChange={setMode}
-            size="sm"
-            value={activeMode}
-          />
+    <div className="shrink-0 bg-[color:var(--main)] px-[var(--page-gutter)] pb-3 pt-2">
+      <ComposerShell className="comms-compose" expandedByContent={Boolean(body.trim()) || picker !== null}
+        onSubmit={(event) => void submit(event)} tone={activeMode === 'note' ? 'note' : undefined}>
+        <div className="comms-compose-head">
+          {canNote && canReply ? (
+            <div className="shrink-0"><TabBar
+              ariaLabel={t('reader.composerMode')}
+              collapse="never"
+              items={[{ label: t('reader.reply'), value: 'reply' }, { label: t('reader.internalNote'), value: 'note' }]}
+              onChange={(next) => { closePicker(); setMode(next) }}
+              size="sm"
+              value={activeMode}
+            /></div>
+          ) : <span className="comms-compose-mode">
+            {activeMode === 'reply' ? t('reader.reply') : t('reader.internalNote')}
+          </span>}
+          {activeMode === 'reply' ? (
+            <CommsComposerSender
+              displayStream={displayStream}
+              endpoints={allEndpoints}
+              locked={submitted}
+              onChoose={setStreamChoice}
+              selectedStream={selectedStream}
+              streams={replyStreams}
+              topic={conversation.topic}
+            />
+          ) : null}
         </div>
-      ) : <div className="mb-2 text-xs font-semibold text-[color:var(--tx3)]">
-        {activeMode === 'reply' ? t('reader.reply') : t('reader.internalNote')}
-      </div>}
-      {activeMode === 'reply' && replyStreams.length > 1 ? (
-        <select
-          aria-label={t('reader.replyAccount')}
-          className="admin-input mb-2"
-          disabled={Boolean(replyDraft.draft.submitted)}
-          onChange={(event) => setStreamChoice(event.target.value)}
-          value={selectedStream?.id ?? ''}
-        >
-          {replyStreams.map((stream) => (
-            <option key={stream.id} value={stream.id}>
-              {endpoints.data?.endpoints.find((endpoint) => endpoint.id === stream.endpointId)?.address
-                ?? t('queue.accountUnavailable')} → {stream.customerAddress} · {stream.subject ?? conversation.topic}
-            </option>
-          ))}
-        </select>
-      ) : null}
-      {activeMode === 'reply' && displayStream ? (
-        <p className="mb-2 text-xs text-[color:var(--tx3)] [overflow-wrap:anywhere]">
-          {t('reader.fromTo', {
-            from: displayEndpoint?.address ?? t('queue.accountUnavailable'),
-            to: displayStream.customerAddress,
-          })}
-        </p>
-      ) : null}
-      {activeMode === 'reply' && selectedEndpoint ? <div className="mb-2 grid gap-2">
-        <SavedReplyPicker
-          disabled={Boolean(replyDraft.draft.submitted) || mutation.reply.isPending}
-          onSelect={(body) => replyDraft.setDraft((current) => current.submitted ? current : {
-            ...current,
-            body: [current.body.trim(), body].filter(Boolean).join('\n\n'),
-          })}
-          teamId={selectedEndpoint.teamId}
-        />
-        <SaveAsReply body={replyDraft.draft.body}
-          disabled={Boolean(replyDraft.draft.submitted) || mutation.reply.isPending}
-          teamId={selectedEndpoint.teamId} />
-      </div> : null}
-      <ComposerShell expandedByContent={Boolean(activeMode === 'reply'
-        ? replyDraft.draft.body.trim() : noteDraft.draft.trim())} onSubmit={(event) => void submit(event)}>
         <textarea
           aria-label={activeMode === 'reply' ? t('reader.reply') : t('reader.internalNote')}
-          className="comms-compose-editor mention-editor"
-          disabled={activeMode === 'reply' && Boolean(replyDraft.draft.submitted)}
-          onChange={(event) => activeMode === 'reply'
-            ? replyDraft.setDraft({ ...replyDraft.draft, body: event.target.value })
-            : noteDraft.setDraft(event.target.value)}
-          placeholder={activeMode === 'reply' ? t('reader.replyPlaceholder') : t('reader.notePlaceholder')}
+          className="comms-compose-editor"
+          disabled={activeMode === 'reply' && submitted}
+          onChange={(event) => {
+            setNotice('')
+            if (activeMode === 'reply') replyDraft.setDraft({ ...replyDraft.draft, body: event.target.value })
+            else noteDraft.setDraft(event.target.value)
+            readSlash(event.target)
+          }}
+          onClick={(event) => readSlash(event.currentTarget)}
+          onKeyDown={onKeyDown}
+          onKeyUp={(event) => {
+            if (event.key.startsWith('Arrow') || event.key === 'Home' || event.key === 'End') readSlash(event.currentTarget)
+          }}
+          placeholder={activeMode === 'note' ? t('reader.notePlaceholder')
+            : savedReplies ? t('composer.replyPlaceholderSlash') : t('reader.replyPlaceholder')}
+          ref={editor}
           rows={1}
-          value={activeMode === 'reply' ? replyDraft.draft.body : noteDraft.draft}
+          value={body}
         />
-        <div className="admin-compose-bar text-xs text-[color:var(--tx3)]">
-          {activeMode === 'reply'
-            ? !displayStream ? t('reader.noReplyTarget') : null
-            : t('reader.notePrivate')}
+        <div className="admin-compose-bar gap-1">
+          {activeMode === 'reply' ? (
+            <>
+              {savedReplies ? (
+                <button
+                  aria-expanded={picker === 'button'}
+                  aria-label={t('composer.savedReplies')}
+                  className="comms-icon-button"
+                  disabled={submitted || mutation.reply.isPending}
+                  onClick={() => setPicker((current) => current === 'button' ? null : 'button')}
+                  ref={pickerButton}
+                  title={t('composer.savedReplies')}
+                  type="button"
+                >
+                  <BookText aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
+                </button>
+              ) : null}
+              {savedReplies ? (
+                <SaveAsReply body={replyDraft.draft.body} disabled={submitted || mutation.reply.isPending}
+                  teamId={savedReplies} />
+              ) : null}
+              {!displayStream ? <span className="comms-compose-hint">{t('reader.noReplyTarget')}</span> : null}
+            </>
+          ) : <span className="comms-compose-hint">{t('composer.noteHint')}</span>}
         </div>
         <div className="admin-compose-send-slot">
-          <button
-            aria-label={activeMode === 'reply' ? t('reader.sendReply') : t('reader.addNote')}
-            className="admin-compose-send comms-compose-send flex h-[30px] items-center justify-center rounded-lg bg-[color:var(--accent)] px-3 text-[var(--on-accent)] disabled:opacity-50"
-            disabled={activeMode === 'reply'
-              ? !replyDraft.draft.body.trim() || !replyTo || mutation.reply.isPending
-                || Boolean(replyDraft.draft.submitted)
-              : !noteDraft.draft.trim() || mutation.note.isPending}
-            type="submit"
-          >
-            {activeMode === 'reply' ? t('reader.sendReply') : t('reader.addNote')}
+          <button className="admin-compose-send comms-compose-send" disabled={sendDisabled} type="submit">
+            {activeMode === 'reply' ? t('composer.send') : t('reader.addNote')}
           </button>
         </div>
       </ComposerShell>
+      {savedReplies ? (
+        <SavedReplyPicker
+          anchorRect={picker === 'slash' ? slash?.rect ?? null : null}
+          anchorRef={picker === 'slash' ? editor : pickerButton}
+          keyboardRef={pickerKeys}
+          onClose={closePicker}
+          onSelect={insertReply}
+          open={picker !== null}
+          query={picker === 'slash' ? slash?.token.query ?? '' : undefined}
+          teamId={savedReplies}
+        />
+      ) : null}
       {activeMode === 'reply' && replyDraft.draft.submitted ? (
-        <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
+        <div className="comms-compose-status">
           <span className="text-[color:var(--tx3)]">
             {t(`reader.delivery.${replyDraft.draft.submitted.deliveryState ?? 'pending'}`)}
           </span>
@@ -256,8 +347,8 @@ export const CommsConversationComposer = ({
           )}
         </div>
       ) : null}
-      {error ? <p role="alert" className="mt-2 text-sm text-[color:var(--danger-text)]">{error}</p> : null}
-      {notice ? <p role="status" className="mt-2 text-sm text-[color:var(--tx3)]">{notice}</p> : null}
+      {error ? <p role="alert" className="comms-compose-status text-[color:var(--danger-text)]">{error}</p> : null}
+      {notice ? <p role="status" className="comms-compose-status text-[color:var(--tx3)]">{notice}</p> : null}
     </div>
   )
 }
