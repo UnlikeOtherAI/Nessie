@@ -13,6 +13,7 @@ import { judgeSendBoundary } from './send-boundary-judge.js'
 import { maybeAuthorizeDisclosureShare } from './disclosure-share-authorization.js'
 import { blocksPrivateConversationWrite } from './private-conversation-write-gate.js'
 import { ticketWorkStandingRefusal } from './ticket-work-standing-gate.js'
+import { internalEventRunRefusal } from './internal-event-run-setup.js'
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { authorizeToolCall } from '../tool-policy.js'
@@ -211,17 +212,18 @@ export const authorizeToolExecution = async (
     }
   }
 
+  // Two confinements refuse by name, whatever view offered the tool: a standing
+  // ticket run's, and an untrusted internal event's wake's (`internal-event-run-setup.ts`).
   const standingRefusal = ticketWorkStandingRefusal({
     args, context, executorToolNames: auth.executorToolNames, toolName,
   })
-  if (standingRefusal) {
+  const confinedRefusal = standingRefusal ?? internalEventRunRefusal(toolName, baseActorContext)
+  if (confinedRefusal) {
+    const reason = standingRefusal ? 'ticket_work_standing' as const : 'internal_event_confined' as const
     await auditDenial(emitAudit, toolActorContext, context, toolName, {
-      source: 'ticket_work_standing_gate',
-    }, 'ticket_work_standing')
-    return {
-      decision: 'deny',
-      result: toolDeniedResult(toolName, args, { message: standingRefusal, reason: 'ticket_work_standing' }),
-    }
+      source: standingRefusal ? 'ticket_work_standing_gate' : 'internal_event_gate',
+    }, reason)
+    return { decision: 'deny', result: toolDeniedResult(toolName, args, { message: confinedRefusal, reason }) }
   }
 
   const isUnregisteredName = auth.unregisteredToolNames?.has(toolName) ?? false

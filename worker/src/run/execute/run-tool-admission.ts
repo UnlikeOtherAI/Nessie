@@ -1,5 +1,6 @@
 import { BUILTIN_TOOL_DEFINITIONS, TODO_TOOL_DEFINITIONS } from '@nessie/runtime'
-import { TICKET_WORK_PURPOSE } from '@nessie/schemas'
+import { TICKET_WORK_PURPOSE, type InternalEventDefinition } from '@nessie/schemas'
+import { withheldForInternalEvent } from './internal-event-run-setup.js'
 import { TICKET_WORK_PERSON_TOOL_IDS, TICKET_WORK_PROJECT_TOOL_IDS } from './ticket-work-setup.js'
 import { TICKET_WORK_STANDING_WITHHELD_TOOL_IDS } from './ticket-work-standing-gate.js'
 
@@ -93,8 +94,11 @@ export const holdsProjectWriteTools = (
  * Tools this run withholds whatever its policy grants, so the model is never
  * shown a tool it cannot call: `delegate` on a DeepWater launch turn (the
  * handoff guard refuses the call, so result delivery cannot hide inside a
- * sub-agent), and the to-do builtins on an agent whose owner has to-dos off (an
- * owner-configured capability, not a registry grant).
+ * sub-agent), the to-do builtins on an agent whose owner has to-dos off (an
+ * owner-configured capability, not a registry grant), and what an internal
+ * event's wake may not hold — `event_result_submit` from every run but a wake
+ * of an event that takes a result, and everything its entry's categories do
+ * not name from an untrusted event's wake (`internal-event-run-setup.ts`).
  *
  * Handed to `resolveAgentTools` so unavailable operations never enter the
  * run's unified catalog, its capability guide, or its provider projection.
@@ -108,6 +112,8 @@ export const resolveWithheldRunToolIds = (input: {
   ticketWork?: boolean
   /** A standing `ticket.work` run: nothing that reaches past Nessie either (`ticket-work-standing-gate.ts`). */
   ticketWorkStanding?: boolean
+  /** The event whose wake this run is (`internalEventEntryOfRun`); null or absent for any other run. */
+  internalEvent?: InternalEventDefinition | null
 }): ReadonlySet<string> => new Set([
   ...(input.outcomeDesign ? BUILTIN_TOOL_DEFINITIONS.filter((tool) => !tool.safe
     && tool.id !== 'outcome_job_propose').map((tool) => tool.id) : []),
@@ -115,5 +121,6 @@ export const resolveWithheldRunToolIds = (input: {
   ...(input.todosEnabled ? [] : TODO_TOOL_IDS),
   ...(input.ticketWork ? TICKET_WORK_PERSON_TOOL_IDS : []),
   ...(input.ticketWorkStanding ? TICKET_WORK_STANDING_WITHHELD_TOOL_IDS : []),
+  ...withheldForInternalEvent(input.internalEvent ?? null),
 ])
 

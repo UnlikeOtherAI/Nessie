@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { BUILTIN_TOOL_DEFINITIONS, TODO_TOOL_DEFINITIONS } from '@nessie/runtime'
+import { BUILTIN_TOOL_DEFINITIONS, EVENT_RESULT_SUBMIT_TOOL_ID, TODO_TOOL_DEFINITIONS } from '@nessie/runtime'
 
 import { resolveAgentTools } from '../tool-policy.js'
 import {
@@ -28,18 +28,23 @@ test('specialist project work retains only its own granted project tools and ori
   assert.equal(resolveProjectDelegatedToolIds(true, null).size, 0)
 })
 
-test('an ordinary turn of a to-do agent withholds nothing', () => {
-  assert.deepEqual([...resolveWithheldRunToolIds({ isHandoffTurn: false, todosEnabled: true })], [])
+// `event_result_submit` belongs to an internal event's wake alone
+// (`internal-event-run-setup.ts`), so every other run withholds it.
+test('an ordinary turn of a to-do agent withholds nothing but the event result tool', () => {
+  assert.deepEqual(
+    [...resolveWithheldRunToolIds({ isHandoffTurn: false, todosEnabled: true })],
+    [EVENT_RESULT_SUBMIT_TOOL_ID],
+  )
 })
 
 test('a DeepWater launch turn withholds delegate, and a to-do-disabled agent its to-do builtins', () => {
   assert.deepEqual(
     [...resolveWithheldRunToolIds({ isHandoffTurn: true, todosEnabled: true })],
-    ['delegate'],
+    ['delegate', EVENT_RESULT_SUBMIT_TOOL_ID],
   )
   assert.deepEqual(
     [...resolveWithheldRunToolIds({ isHandoffTurn: false, todosEnabled: false })].sort(),
-    [...TODO_IDS].sort(),
+    [...TODO_IDS, EVENT_RESULT_SUBMIT_TOOL_ID].sort(),
   )
 })
 
