@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { executorToolName } from '../executor-toolset.js'
 import { truncateToolResult, stableJsonStringify } from '../tool-util.js'
 import type { RunContext } from './types.js'
+import type { RunUtilityOptions } from './run-inference.js'
 
 /** The only deferred-MCP controls that never leave the worker process. */
 export const LOCAL_MCP_DIRECTORY_TOOL_NAMES = new Set([
@@ -100,25 +101,18 @@ export const reviewProposedToolAction = async (
   runUtility: (
     messages: Array<{ content: string; role: 'system' | 'user' }>,
     tools: [],
+    options?: RunUtilityOptions,
   ) => Promise<InferenceResult>,
   input: { args: Record<string, unknown>; toolName: string },
 ): Promise<AutoReviewResult & { invocations: InvocationRecord[] }> => {
   let result: InferenceResult
   try {
-    result = await runUtility(reviewerMessages(input.toolName, input.args), [])
+    result = await runUtility(reviewerMessages(input.toolName, input.args), [], { utilityPurpose: 'reviewer' })
   } catch {
     return { ...unavailable(), invocations: [] }
   }
 
-  // The execution ledger receives main and utility calls through one sink.
-  // Preserve the provider record while identifying this one metered call.
-  const invocations = result.invocations.map((invocation) => ({
-    ...invocation,
-    metadata: {
-      ...invocation.metadata,
-      utilityPurpose: 'reviewer',
-    },
-  }))
+  const { invocations } = result
 
   const parsed = reviewerResponseSchema.safeParse(parseJsonObject(result.outputText))
   if (!parsed.success) {
