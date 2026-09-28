@@ -1,5 +1,4 @@
 import type { FastifyInstance } from 'fastify'
-import type { Prisma } from '@prisma/client'
 import {
   CommsAssigneeListResponseSchema,
   CommsClaimInputSchema,
@@ -17,53 +16,21 @@ import {
   loadCommsConversationAccess,
 } from '../services/comms/access.js'
 import {
-  COMMS_INBOX_ORDER,
+  commsConversationOrder,
+  commsConversationsAfter,
   commsConversationWhere,
+  decodeCommsConversationCursor,
+  encodeCommsConversationCursor,
   resolveCommsConversationScope,
 } from '../services/comms/conversation-query.js'
+import { commsConversationSummary } from '../services/comms/conversation-summary.js'
 import { requireMailMutationRequest } from './connected-mail.js'
 import { loadCommsMessagePage } from '../services/comms/message-page.js'
+import { loadCommsLatestMessages } from '../services/comms/message-preview.js'
 import type { RouteDeps } from './types.js'
 
 const IdParamsSchema = z.object({ id: z.string().uuid() }).strict()
 const AssigneesQuerySchema = z.object({ conversationId: z.string().uuid() }).strict()
-const CursorSchema = z.object({
-  at: z.string().datetime().nullable(),
-  id: z.string().uuid(),
-})
-const decodeCursor = (value: string) => {
-  try {
-    return CursorSchema.parse(JSON.parse(Buffer.from(value, 'base64url').toString('utf8')))
-  } catch {
-    return null
-  }
-}
-const encodeCursor = (row: { oldestNeedsReplyAt: Date | null; id: string }) =>
-  Buffer.from(JSON.stringify({
-    at: row.oldestNeedsReplyAt?.toISOString() ?? null,
-    id: row.id,
-  })).toString('base64url')
-
-type ConversationWithStreams = Prisma.CommsConversationGetPayload<{
-  include: { streams: { include: { stream: true } } }
-}>
-
-const summary = (
-  conversation: ConversationWithStreams,
-  assignedUserLabel: string | null,
-) => ({
-  id: conversation.id,
-  topic: conversation.topic,
-  state: conversation.state,
-  endpointId: conversation.streams[0]!.stream.endpointId,
-  customerLabel: conversation.streams[0]!.stream.customerAddress,
-  assignedUserId: conversation.assignedUserId,
-  assignedUserLabel,
-  latestMessageAt: conversation.latestMessageAt?.toISOString() ?? null,
-  oldestNeedsReplyAt: conversation.oldestNeedsReplyAt?.toISOString() ?? null,
-  resolutionOutcome: conversation.resolutionOutcome,
-  revision: conversation.revision,
-})
 
 export const registerCustomerCommsConversationRoutes = (
   app: FastifyInstance,
@@ -83,43 +50,40 @@ export const registerCustomerCommsConversationRoutes = (
     if (!actor) return reply
     const query = parseInput(CommsConversationListQuerySchema, request.query, reply, 'query')
     if (!query) return reply
-    const cursor = query.cursor ? decodeCursor(query.cursor) : null
+    const cursor = query.cursor ? decodeCommsConversationCursor(query.cursor, query.sort) : null
     if (query.cursor && !cursor) {
       return sendApiError(reply, 400, 'VALIDATION_ERROR', 'Invalid conversation cursor')
     }
     const scope = await resolveCommsConversationScope(prisma, actor, query.teamId)
     if (!scope) return sendApiError(reply, 404, 'NOT_FOUND', 'Team not found')
-    const conditions: Prisma.CommsConversationWhereInput[] = [
-      commsConversationWhere(scope, query),
-    ]
-    if (cursor?.at) {
-      const at = new Date(cursor.at)
-      conditions.push({ OR: [
-        { oldestNeedsReplyAt: { gt: at } },
-        { oldestNeedsReplyAt: at, id: { gt: cursor.id } },
-        { oldestNeedsReplyAt: null },
-      ] })
-    } else if (cursor) {
-      conditions.push({ oldestNeedsReplyAt: null, id: { gt: cursor.id } })
-    }
+    const where = commsConversationWhere(scope, query)
     const rows = await prisma.commsConversation.findMany({
-      where: { AND: conditions },
-      include: { streams: { include: { stream: true }, orderBy: { streamId: 'asc' } } },
-      orderBy: COMMS_INBOX_ORDER,
+      where: cursor ? { AND: [where, commsConversationsAfter(cursor)] } : where,
+      include: { streams: { include: { stream: { include: {
+        endpoint: { select: { provider: true } },
+      } } } } },
+      orderBy: commsConversationOrder(query.sort),
       take: 51,
     })
 
     const page = rows.slice(0, 50)
-    const users = await prisma.user.findMany({
-      where: { id: { in: page.flatMap((row) => row.assignedUserId ? [row.assignedUserId] : []) } },
-      select: { id: true, displayName: true },
-    })
+    const [users, latestMessages] = await Promise.all([
+      prisma.user.findMany({
+        where: { id: { in: page.flatMap((row) => row.assignedUserId ? [row.assignedUserId] : []) } },
+        select: { id: true, displayName: true },
+      }),
+      loadCommsLatestMessages(prisma, page.map((row) => row.id)),
+    ])
     const labels = new Map(users.map((user) => [user.id, user.displayName]))
+    const last = page.at(-1)
     return createApiResponse(CommsConversationListResponseSchema.parse({
-      conversations: page.map((row) =>
-        summary(row, row.assignedUserId ? labels.get(row.assignedUserId) ?? null : null)),
-      ...(rows.length > 50 && page.at(-1)
-        ? { nextCursor: encodeCursor(page[page.length - 1]!) } : {}),
+      conversations: page.map((row) => commsConversationSummary(
+        row,
+        row.assignedUserId ? labels.get(row.assignedUserId) ?? null : null,
+        latestMessages.get(row.id) ?? null,
+      )),
+      ...(rows.length > 50 && last
+        ? { nextCursor: encodeCommsConversationCursor(query.sort, last) } : {}),
     }))
   })
 
@@ -131,17 +95,20 @@ export const registerCustomerCommsConversationRoutes = (
     const access = await loadCommsConversationAccess(prisma, actor, params.id)
     if (!access) return sendApiError(reply, 404, 'NOT_FOUND', 'Conversation not found')
     const { conversation, permissions } = access
-    const [user, messagePage] = await Promise.all([
+    const [user, messagePage, latestMessages] = await Promise.all([
       conversation.assignedUserId
         ? prisma.user.findUnique({
           where: { id: conversation.assignedUserId },
           select: { displayName: true },
         }) : null,
       loadCommsMessagePage(prisma, conversation.id),
+      loadCommsLatestMessages(prisma, [conversation.id]),
     ])
     return createApiResponse(CommsConversationDetailSchema.parse({
       conversation: {
-        ...summary(conversation, user?.displayName ?? null),
+        ...commsConversationSummary(
+          conversation, user?.displayName ?? null, latestMessages.get(conversation.id) ?? null,
+        ),
         sendFenceRevision: conversation.sendFenceRevision,
         permissions,
         streams: conversation.streams.map(({ stream }) => ({
