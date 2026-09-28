@@ -125,7 +125,10 @@ const requireCommsDispatchClaim = async (
     where: { mailboxConnectionId: input.connection.id },
     select: { id: true },
   })
-  if (!enrolled) return
+  if (!enrolled) {
+    if (input.commsDispatch) throw new ConnectedMailError('CAPABILITY_UNSUPPORTED')
+    return
+  }
   const claim = input.commsDispatch
   if (!claim) {
     throw new ConnectedMailError('CAPABILITY_UNSUPPORTED')
