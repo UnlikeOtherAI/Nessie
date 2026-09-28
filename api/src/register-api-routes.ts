@@ -38,6 +38,10 @@ import { registerCommsConnectionRoutes } from './routes/comms-connections.js'
 import { registerCommsCustomerReadRoutes } from './routes/comms/customer-read.js'
 import { registerCommsCustomerLinkRoutes } from './routes/comms/customer-links.js'
 import { registerCommsCustomerAuthorityRoutes } from './routes/comms/customer-authorities.js'
+import { registerCustomerCommsEndpointRoutes } from './routes/customer-comms-endpoints.js'
+import { registerCustomerCommsConversationRoutes } from './routes/customer-comms-conversations.js'
+import { registerCustomerCommsReplyRoutes } from './routes/customer-comms-replies.js'
+import { registerCustomerCommsDispositionRoutes } from './routes/customer-comms-dispositions.js'
 import { registerAgentEmailDraftRoutes } from './routes/agent-email-draft.js'
 import { registerAgentEmailInboundRoutes } from './routes/agent-email-inbound.js'
 import { registerAgentMailboxRoutes } from './routes/agent-mailbox.js'
@@ -175,6 +179,10 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
   registerCommsCustomerAuthorityRoutes(app, deps)
   registerCommsCustomerReadRoutes(app, deps)
   registerCommsCustomerLinkRoutes(app, deps)
+  registerCustomerCommsEndpointRoutes(app, deps)
+  registerCustomerCommsConversationRoutes(app, deps)
+  registerCustomerCommsReplyRoutes(app, deps)
+  registerCustomerCommsDispositionRoutes(app, deps)
   registerModelSubscriptionRoutes(app, deps)
   registerGmailDraftRoutes(app, deps)
   registerCommsWebhookRoutes(app, deps)

@@ -16,7 +16,10 @@ export const CommsEndpointSchema = z.object({
   canRead: z.boolean(),
   canReply: z.boolean(),
   canSync: z.boolean(),
+  canManage: z.boolean(),
   historyComplete: z.boolean(),
+  historyTruncated: z.boolean(),
+  activatedAt: z.string().datetime().nullable(),
   health: z.enum(['healthy', 'needs_attention', 'unavailable']),
 })
 export type CommsEndpoint = z.infer<typeof CommsEndpointSchema>
@@ -52,17 +55,20 @@ export const CommsConversationSummarySchema = z.object({
   assignedUserLabel: z.string().nullable(),
   latestMessageAt: z.string().datetime().nullable(),
   oldestNeedsReplyAt: z.string().datetime().nullable(),
+  resolutionOutcome: z.string().nullable(),
   revision: z.number().int().positive(),
 })
 export type CommsConversationSummary = z.infer<typeof CommsConversationSummarySchema>
 
 export const CommsMessageSchema = z.object({
   id: z.string().uuid(),
+  streamId: z.string().uuid().nullable(),
   kind: z.enum(['inbound', 'outbound', 'note']),
   body: z.string(),
   occurredAt: z.string().datetime(),
   authorLabel: z.string().nullable(),
   deliveryState: z.enum(['pending', 'dispatching', 'sent', 'delivery_unknown', 'failed']).nullable(),
+  replyDisposition: z.enum(['needs_reply', 'replied', 'no_reply_needed', 'imported']).nullable(),
 })
 export type CommsMessage = z.infer<typeof CommsMessageSchema>
 
@@ -86,13 +92,13 @@ export const CommsConversationListQuerySchema = z.object({
   state: CommsConversationStateSchema.optional(),
   endpointId: z.string().uuid().optional(),
   search: z.string().trim().min(1).max(200).optional(),
-  cursor: z.string().uuid().optional(),
+  cursor: z.string().min(1).max(500).optional(),
 }).strict()
 export type CommsConversationListQuery = z.infer<typeof CommsConversationListQuerySchema>
 
 export const CommsConversationListResponseSchema = z.object({
   conversations: z.array(CommsConversationSummarySchema),
-  nextCursor: z.string().uuid().optional(),
+  nextCursor: z.string().min(1).optional(),
 })
 export type CommsConversationListResponse = z.infer<typeof CommsConversationListResponseSchema>
 
