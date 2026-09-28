@@ -18,10 +18,10 @@ const SETTLED = new Set<Conversation['state']>(['resolved', 'closed_inactivity']
  * screen, unavailable, saying why — pressing Resolve then says it too, for a
  * touch screen that has no hover.
  */
-export const CommsStateControl = ({ conversation, onAction, onRefused }: {
+export const CommsStateControl = ({ conversation, onError }: {
   conversation: Conversation
-  onAction: (action: () => Promise<unknown>) => void
-  onRefused: (reason: string) => void
+  /** The header's alert line: a message, or '' to clear it. */
+  onError: (message: string) => void
 }) => {
   const { t } = useTranslation('comms')
   const menu = useContextMenu()
@@ -33,9 +33,11 @@ export const CommsStateControl = ({ conversation, onAction, onRefused }: {
   const replyOwed = Boolean(conversation.oldestNeedsReplyAt)
   const reason = t('reader.replyFirst')
   const busy = mutation.update.isPending
-  const change = (state: 'resolved' | 'waiting_on_customer') => onAction(() => mutation.update.mutateAsync({
-    expectedRevision: conversation.revision, state,
-  }))
+  const change = (state: 'resolved' | 'waiting_on_customer') => {
+    onError('')
+    mutation.update.mutateAsync({ expectedRevision: conversation.revision, state })
+      .catch(() => onError(t('reader.actionError')))
+  }
   const items: ContextMenuItem[] = [
     { kind: 'item', id: 'resolved', label: t('reader.resolve'), disabled: replyOwed, disabledReason: reason,
       onSelect: () => change('resolved') },
@@ -52,7 +54,7 @@ export const CommsStateControl = ({ conversation, onAction, onRefused }: {
         className="comms-split-main"
         onClick={() => {
           if (busy) return
-          if (replyOwed) onRefused(reason)
+          if (replyOwed) onError(reason)
           else change('resolved')
         }}
         title={replyOwed ? reason : undefined}
