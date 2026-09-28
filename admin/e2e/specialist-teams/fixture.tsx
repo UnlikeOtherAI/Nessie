@@ -9,7 +9,7 @@ import { MessageMarkdown } from '../../src/components/features/channels/MessageM
 import { SpecialistTeamMessage } from '../../src/components/features/channels/SpecialistTeamMessage'
 import { AgentCardMessage } from '../../src/components/features/channels/AgentCardMessage'
 import { OutcomeJobMessage } from '../../src/components/features/channels/OutcomeJobMessage'
-import { CuratedProfiles } from '../../src/components/features/inference-models/CuratedProfiles'
+import { ModelAvailabilitySettings } from '../../src/components/features/inference-models/ModelAvailabilitySettings'
 import { operatingCard, respondToOperatingCard } from './operating-proposal'
 import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
 import i18n, { initializeLocalization } from '../../src/i18n/i18n'
@@ -70,6 +70,14 @@ const project = (value: AgentSpecialistGraph) => !revoked ? value : {
   edges: value.edges.filter((entry) => entry.specialistAgentId !== id(2) && entry.coordinatorAgentId !== id(2)),
 }
 const client = {
+  getPage: async (path: string) => {
+    if (path.startsWith('/api/inference/model-catalog')) return {
+      data: [{ provider: 'configured-provider', model: 'economical-model',
+        providerDisplayName: 'Configured provider', displayName: 'Economical model', enabled: true,
+        hasLocalDecision: true, agentCount: 0 }], meta: { total: 1, hasMore: false },
+    }
+    return { data: [], meta: { total: 0, hasMore: false } }
+  },
   get: async (path: string) => {
     if (path === '/api/inference/routing-profiles') return []
     if (path === `/api/outcome-jobs/${id(91)}`) return structuredClone(outcomeJob)
@@ -167,10 +175,8 @@ const Fixture = () => {
     <section data-testid="outcome-chat" className="my-6 min-w-0 max-w-xl">
       <OutcomeJobMessage metadata={{ outcomeJobId: id(91) }} />
     </section>
-    <section data-testid="curated-profiles" className="my-6 min-w-0 max-w-xl">
-      <CuratedProfiles models={[{ provider: 'configured-provider', model: 'economical-model',
-        providerDisplayName: 'Configured provider', displayName: 'Economical model', enabled: true,
-        hasLocalDecision: true, agentCount: 0 }]} />
+    <section data-testid="curated-profiles" className="my-6 min-w-0">
+      <ModelAvailabilitySettings />
     </section>
     <section data-testid="sub-agents-tab" className="min-w-0">
       <AgentSubAgentsTab agentId={id(1)} />
