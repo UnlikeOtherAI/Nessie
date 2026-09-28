@@ -144,7 +144,7 @@ export const CommsCrmSettingsPage = () => {
                     <div className="flex flex-wrap items-center gap-3 text-sm text-[var(--tx2)]">
                       <span>{current.myConnection?.lifecycleState === 'active'
                         ? t('settings.connected') : t('settings.connectNeeded')}</span>
-                      <button className="admin-btn-secondary" disabled={connect.isPending}
+                      <button className="admin-button admin-button-secondary" disabled={connect.isPending}
                         onClick={() => void startConnection()} type="button">
                         {current.myConnection?.lifecycleState === 'active'
                           ? t('settings.reconnectMine') : t('settings.connectMine')}
@@ -173,7 +173,7 @@ export const CommsCrmSettingsPage = () => {
                 </div>
               )}
               {team?.canConfigure ? (
-                <button className="admin-btn-primary justify-self-start" disabled={select.isPending || (provider === 'deepcrm' && !team.externalTeamId)}
+                <button className="admin-button admin-button-primary justify-self-start" disabled={select.isPending || (provider === 'deepcrm' && !team.externalTeamId)}
                   onClick={() => void save()} type="button">{t('settings.save')}</button>
               ) : null}
               {notice ? <p role="status" className="text-sm text-[var(--tx2)]">{notice}</p> : null}
