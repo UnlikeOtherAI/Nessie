@@ -131,7 +131,7 @@ const settledOutline = async (page, menu) => {
     previous = now
     await page.waitForTimeout(350)
   }
-  throw new Error('the menu never settled')
+  throw new Error(`the menu never settled; it last read ${previous.slice(0, 1500)}`)
 }
 
 const capture = async (context, viewportName, state, unanswered) => {
