@@ -292,7 +292,7 @@ export const approveOutcomeJobSetup = async (
     if (!revision) throw new OutcomeJobError('OUTCOME_JOB_PROPOSAL_STALE', 'Setup revision not found.', 409)
     await verifySetupCardResponse(tx, current, revision, input.responseMessageId)
     if (revision.approvedAt && current.approvedSetupRevisionId === revision.id
-      && current.status === 'working') return current
+      && ['working', 'needs_access'].includes(current.status)) return current
     if (revision.approvedAt) {
       throw new OutcomeJobError('OUTCOME_JOB_PROPOSAL_STALE', 'This setup approval is incomplete.', 409)
     }
