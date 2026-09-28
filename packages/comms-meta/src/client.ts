@@ -1,0 +1,87 @@
+import type { CommsReplyLimit } from '@nessie/schemas'
+import { safeFetch } from '@nessie/runtime'
+
+import {
+  customerProfile,
+  listConversations,
+  sendText,
+  subscribePage,
+  unsubscribePage,
+  verifyPage,
+} from './client-messaging.js'
+import { buildAuthorizeUrl, exchangeCode, grantedScopes, listPages } from './client-oauth.js'
+import type { MetaAppConfig } from './config.js'
+import type { MetaFetch } from './graph-request.js'
+import type { MetaInboundEvent } from './webhook.js'
+
+export type MetaProvider = 'facebook' | 'instagram'
+
+/** What Meta accepts in one text reply: Messenger counts characters, Instagram UTF-8 bytes. */
+export const META_REPLY_LIMITS: Readonly<Record<MetaProvider, CommsReplyLimit>> = {
+  facebook: { unit: 'characters', max: 2000 },
+  instagram: { unit: 'utf8_bytes', max: 1000 },
+}
+
+export type MetaPage = {
+  pageId: string
+  name: string
+  username: string | null
+  accessToken: string
+  tasks: string[]
+  instagram: { accountId: string; username: string; name: string | null } | null
+}
+
+export type MetaHistoryConversation = {
+  customerId: string
+  customerName: string | null
+  /** Oldest first; `kind` is `message` or `echo`. */
+  messages: MetaInboundEvent[]
+}
+
+export type MetaGraphClient = {
+  buildAuthorizeUrl(input: { redirectUri: string; state: string }): string
+  exchangeCode(input: { code: string; redirectUri: string }): Promise<{ userToken: string }>
+  listPages(input: { userToken: string }): Promise<MetaPage[]>
+  grantedScopes(input: { userToken: string }): Promise<string[]>
+  subscribePage(input: { pageId: string; pageToken: string }): Promise<void>
+  unsubscribePage(input: { pageId: string; pageToken: string }): Promise<void>
+  verifyPage(input: { pageId: string; pageToken: string }): Promise<{ name: string; subscribed: boolean }>
+  customerProfile(input: {
+    provider: MetaProvider; customerId: string; pageToken: string
+  }): Promise<{ displayName: string | null }>
+  sendText(input: {
+    provider: MetaProvider; pageId: string; pageToken: string; customerId: string
+    text: string; humanAgent: boolean; metadata: string
+  }): Promise<{ messageId: string }>
+  listConversations(input: {
+    provider: MetaProvider; pageId: string; pageToken: string
+    conversations: number; messagesEach: number
+  }): Promise<MetaHistoryConversation[]>
+}
+
+/** What every call needs: the app, and the transport it dials through. */
+export type MetaCallContext = { config: MetaAppConfig; fetchImpl: MetaFetch }
+
+/**
+ * The Graph API as Clients uses it. Knows Meta and nothing about Clients: no
+ * database, no queue. `fetchImpl` is a seam for tests and defaults to
+ * `safeFetch`.
+ */
+export const createMetaGraphClient = (deps: {
+  config: MetaAppConfig
+  fetchImpl?: typeof safeFetch
+}): MetaGraphClient => {
+  const context: MetaCallContext = { config: deps.config, fetchImpl: deps.fetchImpl ?? safeFetch }
+  return {
+    buildAuthorizeUrl: (input) => buildAuthorizeUrl(context, input),
+    exchangeCode: (input) => exchangeCode(context, input),
+    listPages: (input) => listPages(context, input),
+    grantedScopes: (input) => grantedScopes(context, input),
+    subscribePage: (input) => subscribePage(context, input),
+    unsubscribePage: (input) => unsubscribePage(context, input),
+    verifyPage: (input) => verifyPage(context, input),
+    customerProfile: (input) => customerProfile(context, input),
+    sendText: (input) => sendText(context, input),
+    listConversations: (input) => listConversations(context, input),
+  }
+}
