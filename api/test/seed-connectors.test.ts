@@ -15,9 +15,13 @@ const makePrismaStub = (previousDeepCrmUrl?: string): {
   prisma: PrismaClient
   upserts: UpsertArgs[]
   invalidations: unknown[]
+  deletedOverrides: unknown[]
+  deletedStates: unknown[]
 } => {
   const upserts: UpsertArgs[] = []
   const invalidations: unknown[] = []
+  const deletedOverrides: unknown[] = []
+  const deletedStates: unknown[] = []
   const prisma = {
     organizationMember: {
       findFirst: async () => ({
@@ -34,11 +38,19 @@ const makePrismaStub = (previousDeepCrmUrl?: string): {
       },
     },
     mcpServerInstance: {
+      findMany: async () => [{ id: '00000000-0000-4000-8000-000000000009' }],
       updateMany: async (args: unknown) => { invalidations.push(args) },
+    },
+    mcpServerCredentialOverride: {
+      deleteMany: async (args: unknown) => { deletedOverrides.push(args) },
+    },
+    mcpOAuthState: {
+      deleteMany: async (args: unknown) => { deletedStates.push(args) },
     },
   }
 
-  return { prisma: prisma as unknown as PrismaClient, upserts, invalidations }
+  return { prisma: prisma as unknown as PrismaClient, upserts, invalidations,
+    deletedOverrides, deletedStates }
 }
 
 test('seedPublicConnectors publishes deep.agent crawl as the web scanning template', async () => {
@@ -73,7 +85,8 @@ test('seedPublicConnectors publishes deep.agent crawl as the web scanning templa
 })
 
 test('configured DeepCRM endpoint replaces the catalog URL and resets old OAuth connections', async () => {
-  const { prisma, upserts, invalidations } = makePrismaStub('https://api.deepcrm.live/mcp')
+  const { prisma, upserts, invalidations, deletedOverrides, deletedStates } =
+    makePrismaStub('https://api.deepcrm.live/mcp')
   await seedPublicConnectors(prisma, 'https://crm.example.com/mcp')
   const deepCrm = upserts.find((entry) => entry.where.id === 'b0c7e6d2-7e2a-4f1a-9c3e-000000000003')
   assert.deepEqual(deepCrm?.update.defaultTransportConfig, {
@@ -81,8 +94,12 @@ test('configured DeepCRM endpoint replaces the catalog URL and resets old OAuth 
   })
   assert.deepEqual(invalidations, [{
     where: { catalogEntryId: 'b0c7e6d2-7e2a-4f1a-9c3e-000000000003' },
-    data: { lifecycleState: 'pending_setup' },
+    data: { lifecycleState: 'pending_setup', credentialRef: null },
   }])
+  assert.equal(deletedOverrides.length, 1)
+  assert.deepEqual(deletedStates, [{ where: { OR: [{
+    payload: { path: ['instanceId'], equals: '00000000-0000-4000-8000-000000000009' },
+  }] } }])
 })
 
 test('an unchanged DeepCRM endpoint preserves active OAuth connections', async () => {

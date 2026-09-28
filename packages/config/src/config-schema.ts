@@ -9,9 +9,11 @@ export type NessieMode = z.infer<typeof NessieModeSchema>
 
 export const DEFAULT_DEEPCRM_MCP_URL = 'https://api.deepcrm.live/mcp'
 export const DeepCrmMcpUrlSchema = z.string().url().refine((value) => {
-  const url = new URL(value)
-  return url.protocol === 'https:' && !url.username && !url.password
-    && !url.search && !url.hash && url.pathname === '/mcp'
+  try {
+    const url = new URL(value)
+    return url.protocol === 'https:' && !url.username && !url.password
+      && !url.search && !url.hash && url.pathname === '/mcp'
+  } catch { return false }
 }, 'DeepCRM MCP URL must be a credential-free HTTPS /mcp endpoint without a query or fragment')
 
 export const AuthProviderTypeSchema = z.enum([

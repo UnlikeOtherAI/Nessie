@@ -7,7 +7,7 @@ import {
   getCatalogEntry,
 } from './mcp-catalog.js'
 import { getInstance, resolveMcpUserAccess } from './mcp-instances.js'
-import type { ManagerFactory } from './mcp-instance-probe.js'
+import { resolveInstanceTransport, type ManagerFactory } from './mcp-instance-probe.js'
 import { testInstance } from './mcp-instance-testing.js'
 import {
   assertMcpAuthUrlsSafe,
@@ -240,6 +240,20 @@ export const completeOAuth = async (
       MCP_OAUTH_ERROR_CODES.NOT_OAUTH2,
       'This first-party connector no longer accepts per-user OAuth credentials.',
     )
+  }
+
+  if (record.transportUrl) {
+    const currentCatalog = await getCatalogEntry(
+      input.prisma, record.organizationId, instance.catalogEntryId,
+    )
+    const transport = currentCatalog ? resolveInstanceTransport(instance, currentCatalog) : null
+    if (!transport || (transport.transport !== 'http' && transport.transport !== 'sse')
+      || transport.url !== record.transportUrl) {
+      throw new McpOAuthError(
+        MCP_OAUTH_ERROR_CODES.STATE_INVALID,
+        'The connector endpoint changed during sign-in. Start a new authorization.',
+      )
+    }
   }
 
   let exchangeParams: Parameters<TokenExchangeFn>[0]
