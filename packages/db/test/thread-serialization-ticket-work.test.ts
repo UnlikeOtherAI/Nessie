@@ -6,6 +6,7 @@ import { Prisma, PrismaClient } from '@prisma/client'
 import {
   parseOrganizationId,
   AGENT_REMINDER_PURPOSE,
+  CLIENTS_REPLY_PURPOSE,
   TICKET_WORK_PURPOSE,
   type AuthorizedActionContext,
   type RunExecuteJobPayload,
@@ -20,11 +21,16 @@ import { claimThreadRunOrPend, drainPendingThreadMessages } from '../src/thread-
 // So a pended `ticket.work` row drains alone, between the batches around it.
 // A `check_back_in` reminder outside ticket work is the same kind of wake
 // (`agent.reminder`): batched behind a person's message it would re-arm that
-// person's identity, so it drains alone too.
+// person's identity, so it drains alone too. So is a customer's wake of a
+// Clients channel's agent (`clients.reply`), which also acts as the agent.
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 
-const WAKES = [['ticket-work wake', TICKET_WORK_PURPOSE], ['reminder wake', AGENT_REMINDER_PURPOSE]] as const
+const WAKES = [
+  ['ticket-work wake', TICKET_WORK_PURPOSE],
+  ['reminder wake', AGENT_REMINDER_PURPOSE],
+  ['Clients reply wake', CLIENTS_REPLY_PURPOSE],
+] as const
 
 for (const [name, purpose] of WAKES) {
 runDatabaseTest(`a ${name} pended between people's messages drains as a run of its own`, async (t) => {

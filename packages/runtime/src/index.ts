@@ -98,6 +98,7 @@ export * from './opaque-cursor.js'
 
 export * from './builtin-google-tools.js'
 export * from './builtin-mailbox-tools.js'
+export * from './builtin-clients-tools.js'
 export * from './builtin-mail-presentation-tools.js'
 export * from './builtin-approval-gates.js'
 export * from './builtin-effect-scope.js'

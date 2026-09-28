@@ -769,6 +769,10 @@
         "label": "Casella dell’agente",
         "description": "Inviare e leggere la posta all’indirizzo dell’agente."
       },
+      "clients": {
+        "label": "Clienti",
+        "description": "Leggere e rispondere alle conversazioni con i clienti nei canali a cui questo agente è stato aggiunto."
+      },
       "calls": {
         "label": "Chiamate",
         "description": "Creare link per riunioni e chiamare un canale."
