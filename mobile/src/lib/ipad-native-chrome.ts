@@ -28,9 +28,9 @@ export const IPAD_NATIVE_TEAM_MENU_TABLET_OFFSET = 44
 export const IPAD_NATIVE_CHROME_GAP = 12
 // Two native controls (focus, then account) share one trailing chrome surface.
 export const IPAD_NATIVE_TRAILING_ACCOUNT_WIDTH = 79
-export const IPAD_NATIVE_FULL_TOP_CHROME_WIDTH_ESTIMATE = 574
-export const IPAD_NATIVE_COMPACT_TOP_CHROME_WIDTH_ESTIMATE = 409
-export const IPAD_NATIVE_ICON_TOP_CHROME_WIDTH_ESTIMATE = 198
+export const IPAD_NATIVE_FULL_TOP_CHROME_WIDTH_ESTIMATE = 644
+export const IPAD_NATIVE_COMPACT_TOP_CHROME_WIDTH_ESTIMATE = 479
+export const IPAD_NATIVE_ICON_TOP_CHROME_WIDTH_ESTIMATE = 232
 export const IPAD_WINDOWED_LEADING_CONTROLS_CLEARANCE = 80
 
 export type IpadTopChromeMode = 'compact' | 'full' | 'icons'
