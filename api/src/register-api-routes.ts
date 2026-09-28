@@ -5,6 +5,7 @@ import type { FastifyInstance } from 'fastify'
 import { registerActivityRoutes } from './routes/activity.js'
 import { registerAgentConversationRoutes } from './routes/agent-conversations.js'
 import { registerAgentRoutes } from './routes/agents.js'
+import { registerOutcomeJobRoutes } from './routes/outcome-jobs.js'
 import { registerAgentsPinnedRoutes } from './routes/agents-pinned.js'
 import { registerAgentTodoRoutes } from './routes/agent-todos.js'
 import { registerAlertRoutes } from './routes/alerts.js'
@@ -228,6 +229,7 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
   registerTeamRoutes(app, deps)
   registerEventRoutes(app, deps)
   registerThreadRoutes(app, deps)
+  registerOutcomeJobRoutes(app, deps)
   registerSearchRoutes(app, deps)
   registerSecretRoutes(app, deps)
   registerActivityRoutes(app, deps)
