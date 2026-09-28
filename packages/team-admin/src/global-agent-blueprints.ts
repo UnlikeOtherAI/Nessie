@@ -157,6 +157,7 @@ export const AGENT_DESIGNER_BLUEPRINT: GlobalAgentBlueprint = {
     outcome_job_approve: false,
     outcome_job_artifact: false,
     outcome_job_access_block: false,
+    outcome_job_save_team: false,
     outcome_job_finish: false,
   },
   // The identity-delegated set (D3): every entry is `personalAssistantOnly`,
@@ -285,6 +286,7 @@ export const DELIVERY_MANAGER_BLUEPRINT: GlobalAgentBlueprint = {
     outcome_job_approve: false,
     outcome_job_artifact: true,
     outcome_job_access_block: true,
+    outcome_job_save_team: true,
     outcome_job_finish: true,
     // Setup acts through a bounded job agreement. The manager never acquires
     // the Designer's live identity-delegated configuration verbs.

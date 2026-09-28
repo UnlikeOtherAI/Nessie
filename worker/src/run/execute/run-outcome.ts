@@ -7,6 +7,7 @@ import { handleCancelStop } from './cancel-stop.js'
 import { completeRunExecution } from './completion.js'
 import { prepareApprovalSuspend, suspendRunForApproval } from './approval-suspend.js'
 import { prepareCardSuspend, suspendRunForCard } from './card-suspend.js'
+import { suspendRunForOutcomeAccess } from './access-suspend.js'
 import type { DocumentStreamRecorder } from './document-stream.js'
 import { handleRunExecutionFailure } from './failure.js'
 import { stripLeadingSectionTag } from './memory.js'
@@ -76,6 +77,19 @@ export const handleRunLoopOutcome = async (
   }
 
   if (input.loopResult.pendingInput && !input.handoffLocator) {
+    if ('accessBlockId' in input.loopResult.pendingInput) {
+      await input.documentStream.finalizeOutstanding('access_required')
+      await suspendRunForOutcomeAccess(deps, payload, context, {
+        accessBlockId: input.loopResult.pendingInput.accessBlockId,
+        goal: input.prompt,
+        inference: input.inference,
+        invocationSink: input.invocations,
+        loopResult: input.loopResult,
+        responseText,
+        priorGeneration: input.setup.checkpoint?.generation ?? 0,
+      })
+      return null
+    }
     // Waiting on a card is an interruption like an approval: nothing
     // half-streamed becomes durable while a person is deciding.
     await input.documentStream.finalizeOutstanding('card_response')

@@ -25,15 +25,14 @@ import type { ExecutionDependencies, RunContext } from './types.js'
 /**
  * Suspending a run because a person owes it an answer.
  *
- * Two things do this — a tool call waiting on an approval, and an interactive
- * card waiting on a button press — and they are the same mechanism with a
+ * Approval, card response and exact resource access waits are the same mechanism with a
  * different reason: write a checkpoint, say so in the thread, and park the run
  * in a non-terminal status that keeps the (agent, thread) slot held so nothing
  * else starts underneath it. The pieces live here so neither path can drift
  * from the other; each composes them with its own reason and notice.
  */
 
-export type SuspendReason = 'approval_required' | 'card_response'
+export type SuspendReason = 'approval_required' | 'card_response' | 'access_required'
 
 /**
  * The same checkpoint shape a budget stop writes, classified by why the run
