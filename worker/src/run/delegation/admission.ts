@@ -48,8 +48,11 @@ export const admitDelegationRun = async (
       ? { id: run.delegationInvocationId }
       : { rootRunId: run.delegationRootRunId }, orderBy: { createdAt: 'asc' } })
     if (run.delegationInvocationId) {
-      if (source.status === 'cancelled' || source.targetRunId !== runId || source.targetAgentId !== run.agentId) {
-        throw new Error('This assignment was cancelled or superseded.')
+      // A redelivered suspended queue job must not cancel the newer approved
+      // continuation that already owns this invocation.
+      if (source.targetRunId !== runId) return false
+      if (source.status === 'cancelled' || source.targetAgentId !== run.agentId) {
+        throw new Error('This assignment was cancelled or is unavailable.')
       }
       await revalidateSpecialist(prisma, source)
       await assertDelegationLineageReadable(prisma, source, delegationLineage(source))
