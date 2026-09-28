@@ -328,7 +328,8 @@ when one changes, the same turn updates it, not this section.
   before writing code here.
 - **Personal-assistant tools and route mirroring.** A PA tool that does what a
   person does by clicking calls the same function that person's button calls,
-  and mirrors that route's authorization exactly. The PA holds every builtin
+  and mirrors that route's authorization exactly. Discovery and exact schemas
+  enter every agent through one execution-scoped `tool_catalog`. The PA holds every builtin
   whatever its policy says, except what a tool declares belongs to another
   kind of agent. An ordinary agent reaches
   the setup verbs only through the explicit `project_operator` grant, on the
@@ -530,8 +531,9 @@ when one changes, the same turn updates it, not this section.
   before writing code here.
 - **MCP connector management and external-agent products.** Catalog, instances,
   probe, projection, credentials, secret store, library, discovery and OAuth
-  live in `@nessie/mcp-manage` and are never forked; PA and conversational Designer setup guides and schemas
-  load on demand, and credentials enter through secure forms.
+  live in `@nessie/mcp-manage` and are never forked; the same `tool_catalog`
+  loads guides and selected schemas, while connector access follows install
+  metadata and credentials enter through secure forms.
   Read [`docs/standards/mcp-connectors.md`](docs/standards/mcp-connectors.md)
   before writing code here.
 - **DeepWater — default OFF, explicit per-agent grant, always via Ledger.**
@@ -687,7 +689,7 @@ before writing code here.
 
 - [brief.md](docs/brief.md) — Historical architecture brief (see banner)
 - [build-ai-coworker.md](docs/done/build-ai-coworker.md) — Historical macOS app build plan (moved to done/)
-- [context-window-optimization-audit.md](docs/context-window-optimization-audit.md) — Audit + prioritized roadmap for LLM context-window usage in the agentic run pipeline
+- [context-window-optimization-audit.md](docs/done/context-window-optimization-audit.md) — Historical audit of LLM context-window usage in the agentic run pipeline
 - [known-limitations.md](docs/known-limitations.md) — Code-verified register of current limitations (status taxonomy; two fixes in flight as of 2026-07-23)
 - Finished documents belong in `docs/done/`.
 

@@ -1,6 +1,40 @@
 import Foundation
 
 extension GeminiLiveClient {
+    func hasDeclaredTool(_ name: String) -> Bool {
+        setup.functionDeclarations.contains { declaration in
+            (declaration as? [String: Any])?["name"] as? String == name
+        }
+    }
+
+    func applyCatalogDeclarations(_ declarations: [Any]) {
+        setup = GeminiSetup(
+            voiceName: setup.voiceName,
+            systemInstruction: setup.systemInstruction,
+            functionDeclarations: declarations,
+            seedTurns: setup.seedTurns
+        )
+    }
+
+    func queueCatalogDeclarations(_ declarations: [Any]) {
+        guard !isStopping else { return }
+        applyCatalogDeclarations(declarations)
+        messageStateLock.withLock { catalogReloadPending = true }
+    }
+
+    /// Gemini accepts changed declarations only in a resumed setup.
+    func reloadCatalogIfReady() {
+        let ready = messageStateLock.withLock { () -> Bool in
+            guard catalogReloadPending, toolResponsesInFlight == 0,
+                  resumableAfterToolResponses, sessionResumptionHandle != nil,
+                  !isStopping, !isRotatingCredential else { return false }
+            catalogReloadPending = false
+            return true
+        }
+        guard ready else { return }
+        Task { [weak self] in await self?.rotateCredential() }
+    }
+
     @discardableResult
     func connectWebSocket(accessToken: String) -> Bool {
         messageStateLock.lock()
@@ -180,6 +214,7 @@ extension GeminiLiveClient {
                 isRotatingCredential = false
                 guard connected else { return }
                 scheduleCredentialRotation()
+                reloadCatalogIfReady()
                 return
             } catch {
                 if isStopping || Task.isCancelled {
@@ -219,6 +254,7 @@ extension GeminiLiveClient {
         credentialRotationTask?.cancel()
         credentialRotationTask = nil
         isRotatingCredential = false
+        catalogReloadPending = false
         accessToken = ""
         credentialExpiresAt = nil
         sessionResumptionHandle = nil

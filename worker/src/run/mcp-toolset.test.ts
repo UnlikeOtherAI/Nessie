@@ -29,7 +29,10 @@ const exposedNames = async (
   } = {},
 ): Promise<string[]> => {
   const toolset = await buildMcpToolset(
-    makeMcpPrisma(rows),
+    makeMcpPrisma(rows, {
+      accessibleTeamIds: [options.teamId ?? 'team-1'],
+      accessibleChannelIds: [options.channelId ?? 'channel-1'],
+    }),
     'org-1',
     options.toolPolicy ?? null,
     mcpActorContext({
@@ -103,6 +106,35 @@ test('a protected tool is denied when its descriptor fingerprint is stale', asyn
   }
 
   assert.deepEqual(await exposedNames([row]), [])
+})
+
+test('a loaded connector is refused after its grant or descriptor changes before dispatch', async () => {
+  const row: RowSeed = withCurrentAllowedGrant({ id: 'protected-live',
+    requiresExplicitGrant: true, scopeId: 'org-1', scopeType: 'organization',
+    toolName: 'read_live' })
+  const rows = [row]
+  let currentPolicy: Record<string, boolean> | null = null
+  let calls = 0
+  const toolset = await buildMcpToolset(makeMcpPrisma(rows,
+    { agentPolicy: () => currentPolicy }), 'org-1', null,
+    mcpActorContext(), { agentId: 'agent-1', agentKind: 'shared', channelId: 'channel-1' },
+    { organizationId: 'org-1', actorId: 'agent-1' },
+    { dispatchMcpTool: async () => { calls += 1; return { output: 'done', raw: null, success: true } },
+      secretResolver: { resolve: async () => 'secret' } })
+  const name = toolset.entries[0]?.exposedName
+  assert.ok(name)
+  row.grants = []
+  assert.equal((await toolset.dispatch(name, {})).success, false)
+  assert.equal(calls, 0)
+  row.grants = [currentAllowedGrantFor(row)]
+  row.description = 'Changed after consent.'
+  assert.equal((await toolset.dispatch(name, {})).success, false)
+  assert.equal(calls, 0)
+  currentPolicy = { [row.id]: false }
+  row.description = ''
+  row.grants = [currentAllowedGrantFor(row)]
+  assert.equal((await toolset.dispatch(name, {})).success, false)
+  assert.equal(calls, 0)
 })
 
 test('a shared agent uses its requester\'s own protected connection without a grant, never a colleague\'s', async () => {
@@ -288,8 +320,7 @@ test('credential-backed MCP output records the user scope only for personal cred
     )
     const entry = toolset.entries[0]
     assert.ok(entry)
-    // A delegate view calls the same dispatch closure as the main loop.
-    await toolset.createView().dispatch(entry.exposedName, {})
+    await toolset.dispatch(entry.exposedName, {})
     return consumedSources.list()
   }
 
@@ -639,36 +670,23 @@ test('explicit per-agent policy narrows exposure; an allow never lifts the insta
   assert.deepEqual(inScope, ['far_tool'])
 })
 
-test('toolset picks deferred mode above the inline limit', async () => {
+test('toolset exposes authorized connector operations without choosing presentation', async () => {
   const rows: RowSeed[] = Array.from({ length: 3 }, (_, i) => ({
     id: `r${i}`,
     toolName: `tool_${i}`,
     scopeType: 'organization',
     scopeId: 'org-1',
   }))
-  const buildWith = async (inlineToolLimit: number) =>
-    buildMcpToolset(
+  const toolset = await buildMcpToolset(
       makeMcpPrisma(rows),
       'org-1',
       null,
       mcpActorContext(),
       { agentId: 'agent-1', agentKind: 'shared', channelId: 'channel-1' },
       { organizationId: 'org-1', actorId: 'agent-1' },
-      { inlineToolLimit },
     )
-  const inline = await buildWith(10)
-  assert.equal(inline.mode, 'inline')
-  const inlineView = inline.createView()
-  assert.equal(inlineView.descriptors.length, 3)
-
-  const deferred = await buildWith(2)
-  assert.equal(deferred.mode, 'deferred')
-  const deferredView = deferred.createView()
-  assert.deepEqual(
-    deferredView.descriptors.map((d) => d.toolName),
-    ['mcp_find_tools', 'mcp_load_tools', 'mcp_drop_tools'],
-  )
-  assert.ok(deferredView.handledNames.has('mcp_tool_0'))
+  assert.equal(toolset.entries.length, 3)
+  assert.ok(toolset.entries.some((entry) => entry.exposedName === 'mcp_tool_0'))
 })
 
 test('a launcher handoff turn\'s DeepWater calls go to its guard, every other one to the run binder', async () => {

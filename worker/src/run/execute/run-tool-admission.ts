@@ -96,11 +96,8 @@ export const holdsProjectWriteTools = (
  * sub-agent), and the to-do builtins on an agent whose owner has to-dos off (an
  * owner-configured capability, not a registry grant).
  *
- * Handed to `resolveAgentTools` rather than filtered out of its result: the
- * deferred view promotes an agent's explicit grants up to a budget and offers
- * `tool_spec` only while something is a stub, so a tool removed after the view
- * was built had already spent that budget — pushing a real grant back to a
- * stub — and could leave `tool_spec` offered with nothing to look up.
+ * Handed to `resolveAgentTools` so unavailable operations never enter the
+ * run's unified catalog, its capability guide, or its provider projection.
  */
 export const resolveWithheldRunToolIds = (input: {
   isHandoffTurn: boolean

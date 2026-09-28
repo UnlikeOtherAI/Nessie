@@ -1,6 +1,7 @@
 import type { TaskSet, TaskSetAttempt, TaskSetItem } from '@prisma/client'
 import { isDeepStrictEqual } from 'node:util'
 import {
+  ToolCatalog, TOOL_CATALOG_NAME,
   type ProviderMessage, type ToolSchemaDescriptor, type InferenceResult,
 } from '@nessie/runtime'
 import {
@@ -180,6 +181,11 @@ export const processTaskSetItem = async (
     ? await deps.searchTools?.(claim, context) : { descriptors: [], call: async () => '' }
   if (!search) throw new TaskSetBlocked('processor_search_setup_required')
   if (set.search === 'processor' && search.descriptors.length === 0) throw new TaskSetBlocked('processor_search_setup_required')
+  const catalog = new ToolCatalog(search.descriptors.map((descriptor) => ({
+    capabilityId: 'processor-research', capabilityLabel: 'Processor research',
+    capabilityBrief: 'Search the public web and fetch pages through the selected local processor.',
+    descriptor, summary: descriptor.description || descriptor.toolName,
+  })))
   const inference = createRunInference(deps, { actorContext }, context, {
     budgetModelOverride: null,
     local: local.kind === 'local' ? { binding: local.binding, runFence: fence } : null,
@@ -229,12 +235,13 @@ export const processTaskSetItem = async (
       classified: true, basisScopes: context.consumedSources.list(),
       disclosureSources: context.consumedSources.privateConversationSources(),
     })
-    assertTaskSetContextFits(messages, search.descriptors, contextTokens, outputTokens)
+    const snapshot = catalog.snapshot()
+    assertTaskSetContextFits(messages, snapshot.descriptors, contextTokens, outputTokens)
     const result = await taskSetJournalStep({
-      prisma: deps.prisma, claim, fence, sequence: step++, request: { messages, tools: search.descriptors },
+      prisma: deps.prisma, claim, fence, sequence: step++, request: { messages, tools: snapshot.descriptors },
       recoverable: local.kind === 'local', execute: async () => {
         await checkTaskSetBudget(deps, claim, local.kind !== 'local' && subscription.kind === 'ledger')
-        return inference.runMain(messages, search.descriptors, {
+        return inference.runMain(messages, snapshot.descriptors, {
           maxOutputTokens: outputTokens, stream: false,
           signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(300_000)]) : AbortSignal.timeout(300_000),
         })
@@ -248,13 +255,18 @@ export const processTaskSetItem = async (
     }
     messages.push(coverProviderInputComponent({ role: 'assistant', content: result.outputText, toolCalls: result.toolCalls }, 'assistant_output'))
     for (const call of result.toolCalls) {
-      if (!search.descriptors.some((descriptor) => descriptor.toolName === call.toolName)) {
+      if (call.toolName !== TOOL_CATALOG_NAME && !catalog.isActive(call.toolName)) {
         throw new TaskSetBlocked('processor_unapproved_tool')
       }
       const output = await taskSetJournalStep({
         prisma: deps.prisma, claim, fence, sequence: step++, request: call,
-        recoverable: false, execute: () => search.call(call.toolName, call.arguments, call.toolCallId),
+        recoverable: false, execute: () => call.toolName === TOOL_CATALOG_NAME
+          ? Promise.resolve(catalog.execute(call.arguments).output)
+          : search.call(call.toolName, call.arguments, call.toolCallId),
       })
+      // Journal replay returns the prior result without invoking its callback.
+      // Reapply the pure selection mutation before the next inference boundary.
+      if (call.toolName === TOOL_CATALOG_NAME) catalog.execute(call.arguments)
       messages.push(coverProviderInputComponent({ role: 'tool', content: output, toolCallId: call.toolCallId }, 'tool_result'))
     }
   }
