@@ -15,7 +15,7 @@ type AgentDesignAssistantInput = {
   /** The agent being edited; absent while creating one. */
   agentId?: string
   form: AgentConfigForm
-  pageContext: DesignerPageContext
+  pageContext?: DesignerPageContext
   /** Shows the tab that holds a control before the assistant changes it. */
   showTab?: (tab: AgentPageTab) => void
 }
