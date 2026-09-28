@@ -197,7 +197,9 @@ dbTest('removing a relationship cancels its active specialist and nested tempora
     assert.equal(await canReadTemporaryDelegationRun(prisma, f.actor(), temporary.id, leaf.id), true)
     assert.equal(await canReadTemporaryDelegationRun(prisma, f.actor(f.bob.id), temporary.id, leaf.id), false)
     assert.equal(await canReadTemporaryDelegationRun(prisma, f.actor(), temporary.id, ordinary.id), false)
-    await prisma.runBasisScope.create({ data: { runId: child.id, scopeType: 'user', scopeId: f.bob.id } })
+    await prisma.runBasisScope.create({ data: {
+      runId: child.id, organizationId: f.organization.id, scopeType: 'user', scopeId: f.bob.id,
+    } })
     assert.equal(await canReadTemporaryDelegationRun(prisma, f.actor(), temporary.id, leaf.id), false,
       'the parent brief remains a disclosure boundary for temporary-run details')
     await prisma.runBasisScope.deleteMany({ where: { runId: child.id } })
