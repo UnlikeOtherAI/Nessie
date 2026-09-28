@@ -323,7 +323,7 @@ export const CommsPage = () => {
     && (columnFit.width ?? 0) >= QUEUE_WIDTH + MIN_READER_WIDTH + 300
   const showQueue = !id || adjacentReader
   const readerOnly = Boolean(id && !adjacentReader)
-  if (customerContextOpen && readerOnly && id) {
+  if (customerContextOpen && !inlineCustomerContext && id) {
     return (
       <div className="flex h-full min-h-0 w-full flex-col" ref={columnFit.ref}>
         <ScreenHeader
@@ -354,11 +354,7 @@ export const CommsPage = () => {
           <div className="flex flex-1 items-center justify-center text-sm text-[color:var(--tx3)]">{t('queue.selectConversation')}</div>
         ) : null}
         {customerContextOpen && id ? (
-          <aside className={`inset-y-0 right-0 overflow-y-auto border-l border-[color:var(--sep)] bg-[color:var(--panel)] p-4 ${
-            inlineCustomerContext
-              ? 'relative w-[300px] shrink-0'
-              : 'absolute z-[var(--layer-stack)] w-[min(360px,100%)] shadow-xl'
-          }`}>
+          <aside className="relative w-[300px] shrink-0 overflow-y-auto border-l border-[color:var(--sep)] bg-[color:var(--panel)] p-4">
             <Link
               className="admin-button admin-button-secondary admin-button-compact mb-3"
               to={`/comms/conversations/${encodeURIComponent(id)}${search}`}

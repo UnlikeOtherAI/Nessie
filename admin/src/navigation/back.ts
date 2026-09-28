@@ -53,7 +53,7 @@ const parentStateFromCurrentEntry = (ledger: PhoneHistoryLedger | null, parentPa
   const currentPath = ledger ? currentPhoneHistoryEntry(ledger)?.path : null
   const state = matchSurface(parentPath)?.surface.intent?.state
   if (!currentPath || !state?.length) return ''
-  const source = new URLSearchParams(currentPath.split('?', 2)[1]?.split('#', 1)[0] ?? '')
+  const source = new URL(currentPath, 'https://nessie.local').searchParams
   const carried = new URLSearchParams()
   for (const name of state) {
     for (const value of source.getAll(name)) carried.append(name, value)

@@ -209,7 +209,7 @@ export const CommsConversationComposer = ({
         <div className="admin-compose-send-slot">
           <button
             aria-label={activeMode === 'reply' ? t('reader.sendReply') : t('reader.addNote')}
-            className="admin-compose-send flex h-[30px] items-center justify-center rounded-lg bg-[color:var(--accent)] px-3 text-[var(--on-accent)] disabled:opacity-50"
+            className="admin-compose-send comms-compose-send flex h-[30px] items-center justify-center rounded-lg bg-[color:var(--accent)] px-3 text-[var(--on-accent)] disabled:opacity-50"
             disabled={activeMode === 'reply'
               ? !replyDraft.draft.body.trim() || !replyTo || mutation.reply.isPending
                 || Boolean(replyDraft.draft.submitted)
