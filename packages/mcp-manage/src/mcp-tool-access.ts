@@ -1,5 +1,7 @@
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import { mcpToolPolicyDefault, type AuthorizedActionContext } from '@nessie/schemas'
+import type { PrismaClient } from '@prisma/client'
 import { isCurrentAllowedMcpToolGrant } from './mcp-tool-grant-fingerprint.js'
+import { resolveMcpUserAccess } from './mcp-instances.js'
 
 export type McpRunScopeContext = {
   agentKind: 'personal_assistant' | 'shared'
@@ -8,12 +10,12 @@ export type McpRunScopeContext = {
   channelId: string
   teamId: string | null
   projectId: string | null
+  /** When present, requester entitlements replace ambient session scope. */
+  accessibleTeamIds?: readonly string[]
+  accessibleProjectIds?: readonly string[]
+  accessibleChannelIds?: readonly string[]
+  authorizedOrganization?: boolean
 }
-
-const stringRecord = (value: unknown): Record<string, unknown> =>
-  value && typeof value === 'object' && !Array.isArray(value)
-    ? value as Record<string, unknown>
-    : {}
 
 /** Derives the live run scope; this is never taken from an agent's static owner. */
 export const buildMcpRunScopeContext = (
@@ -34,21 +36,43 @@ export const buildMcpRunScopeContext = (
   projectId: actorContext.tenant.projectId ?? null,
 })
 
+/** The live requester's reachable scopes, independent of the PA system DM. */
+export const loadMcpRunScopeContext = async (
+  prisma: PrismaClient,
+  actorContext: AuthorizedActionContext,
+  runtimeContext: Parameters<typeof buildMcpRunScopeContext>[1],
+): Promise<McpRunScopeContext> => {
+  const base = buildMcpRunScopeContext(actorContext, runtimeContext)
+  if (!base.effectiveUserId) return { ...base, authorizedOrganization: true,
+    accessibleTeamIds: base.teamId ? [base.teamId] : [],
+    accessibleProjectIds: base.projectId ? [base.projectId] : [],
+    accessibleChannelIds: [base.channelId] }
+  const access = await resolveMcpUserAccess(prisma, actorContext.tenant.organizationId,
+    base.effectiveUserId)
+  return { ...base,
+    authorizedOrganization: access.role !== null,
+    accessibleTeamIds: access.teamIds,
+    accessibleProjectIds: access.projectIds,
+    accessibleChannelIds: access.channelIds,
+  }
+}
+
 const scopeMatchesRun = (
   scopeType: string,
   scopeId: string,
   ctx: McpRunScopeContext,
 ): boolean => {
+  if (ctx.authorizedOrganization === false) return false
   switch (scopeType) {
     case 'system':
     case 'organization':
       return true
     case 'project':
-      return ctx.projectId === scopeId
+      return ctx.accessibleProjectIds?.includes(scopeId) ?? false
     case 'team':
-      return ctx.teamId === scopeId
+      return ctx.accessibleTeamIds?.includes(scopeId) ?? false
     case 'channel':
-      return ctx.channelId === scopeId
+      return ctx.accessibleChannelIds?.includes(scopeId) ?? false
     case 'user':
       return ctx.effectiveUserId === scopeId
     default:
@@ -79,14 +103,28 @@ export const isMcpRegistryRowExposed = (
 ): boolean => {
   if (!scopeMatchesRun(instance.scopeType, instance.scopeId, ctx)) return false
 
-  const verdict = toolPolicy?.[registryEntryId]
-  if (instance.scopeType === 'user') return verdict !== false
+  return isMcpOperationAllowed(toolPolicy, registryEntryId, instance.scopeType,
+    metadata, grants, agentId, descriptorFingerprint)
+}
 
-  const requiresExplicitGrant = stringRecord(metadata).requiresExplicitGrant === true
-  if (requiresExplicitGrant) {
+/** Shared effective policy after the caller and connection scope have been checked. */
+export const isMcpOperationAllowed = (
+  toolPolicy: Record<string, boolean> | null,
+  registryEntryId: string,
+  scopeType: string,
+  metadata: unknown,
+  grants: readonly { agentId: string | null; config: unknown; state: string }[],
+  agentId: string,
+  descriptorFingerprint: string,
+): boolean => {
+  const verdict = toolPolicy?.[registryEntryId]
+  if (verdict === false) return false
+  if (scopeType === 'user') return true
+
+  if (mcpToolPolicyDefault(metadata).allowMode) {
     return grants.some((grant) =>
       grant.agentId === agentId
       && isCurrentAllowedMcpToolGrant(grant, descriptorFingerprint))
   }
-  return verdict !== false
+  return true
 }

@@ -12,6 +12,7 @@ export {
   useAgents,
   useAgentStatus,
   useChannelPlaceableAgents,
+  useLatestAgentConversation,
   useRunToolCalls,
 } from './queries'
 export type { StartAgentConversationResult } from './mutations'

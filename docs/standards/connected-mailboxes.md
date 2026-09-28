@@ -10,7 +10,7 @@ mailbox, where Nessie is the mail store. This one is the opposite case.
   work in a mailbox that already exists â€” a person's own, or a team's shared
   `support@`. Ordinary connected-mail reads run live with no message copy,
   which is the difference from a hosted mailbox. A team mailbox explicitly
-  enrolled into Comms has a bounded, team-entitled operational history; a
+  enrolled into Clients has a bounded, team-entitled operational history; a
   personal mailbox cannot be enrolled. The properties that carry it:
   **an access row per `(connection, agent)`**, because `Agent.toolPolicy` is
   keyed by tool id and cannot name a resource â€” a bare tool grant would silently
@@ -44,7 +44,7 @@ Plan and as-built deltas:
 
 ## As built
 
-### Shared mailbox enrollment in Comms
+### Shared mailbox enrollment in Clients
 
 An administrator who belongs to the mailbox's team may enroll a team-owned
 `MailboxConnection` as a `CommsEndpoint`. Enrollment starts read-only and stores
@@ -80,8 +80,31 @@ updated at that boundary. Changes committed before admission block the send;
 an already admitted provider request remains in flight. An uncertain send
 retains its RFC Message-ID and send-action ID, so a later provider refresh can
 match it, settle the obligation and release the claim without retrying SMTP.
+At reply claim time, the stream stores a durable claim on each currently
+unanswered inbound message. Successful delivery settles only those claimed
+messages; an arrival imported later remains due even if its provider timestamp
+ties or precedes the original message. Terminal failure releases the claims
+without marking them answered. A bounded worker sweep and same-key replay
+recover a crashed reply from its durable mailbox send action. A stale reply
+with no send action fails after two minutes under the endpoint/stream locks;
+an in-flight or uncertain send keeps its claim until provider reconciliation.
+Recovery never issues a second SMTP send.
+If staff change the conversation after dispatch admission, the older send's
+completion cannot overwrite that newer explicit resolution. Its captured send
+fence must still match before delivery changes the conversation to Waiting on
+customer; a fresh reply from an unchanged resolved conversation may do so.
+An owner handoff changes the fence but does not itself resolve the work; when
+delivery clears the last obligation, an ordinary open conversation still
+becomes Waiting on customer.
+A newer explicit Snoozed, Resolved or inactivity-closed state survives older
+send settlement, even when a later inbound obligation remains. Terminal
+settlement advances the conversation revision so a stale UI edit cannot
+overwrite its resulting state.
+Provider echo and history refresh update transport evidence and receipt clocks;
+they do not rederive workflow state from the latest outbound message. Only a
+new eligible inbound arrival reopens a resolved conversation for a reply.
 
-The Comms history is an explicit shared-account exception to ordinary
+The Clients history is an explicit shared-account exception to ordinary
 connected-mail no-store reads. It is team-entitled operational history, not a
 copy of someone's personal mailbox or a general CRM. The endpoint's provider
 stream remains distinct from the operational conversation so later channels

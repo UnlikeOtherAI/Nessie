@@ -4,7 +4,7 @@ import { SidebarTreeChildren, SidebarTreePanel } from '../../components/primitiv
 
 const views = ['all', 'mine', 'unassigned'] as const
 
-/** Communication's job menu. Destinations appear when they have a working surface. */
+/** The Clients section menu. Destinations appear when they have a working surface. */
 export const CommsSidebarNav = () => {
   const { pathname, search } = useLocation()
   const { t } = useTranslation('comms')

@@ -1,7 +1,7 @@
 {
   "loading": "Loading customers…",
   "settings": {
-    "back": "Back to Comms settings",
+    "back": "Back to Clients settings",
     "title": "Customer CRM",
     "subtitle": "Choose one CRM for each team and connect your own account when required.",
     "team": "Team",

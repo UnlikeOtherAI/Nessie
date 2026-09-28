@@ -1,5 +1,5 @@
 import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
-import type { AgentSpecialistGraph, AgentSpecialistNode } from '@nessie/schemas'
+import type { AgentSpecialistGraph, AgentSpecialistNode, OutcomeJobRecord } from '@nessie/schemas'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useState } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -8,6 +8,8 @@ import { AgentSubAgentsTab } from '../../src/components/features/agents/page/Age
 import { MessageMarkdown } from '../../src/components/features/channels/MessageMarkdown'
 import { SpecialistTeamMessage } from '../../src/components/features/channels/SpecialistTeamMessage'
 import { AgentCardMessage } from '../../src/components/features/channels/AgentCardMessage'
+import { OutcomeJobMessage } from '../../src/components/features/channels/OutcomeJobMessage'
+import { ModelAvailabilitySettings } from '../../src/components/features/inference-models/ModelAvailabilitySettings'
 import { operatingCard, respondToOperatingCard } from './operating-proposal'
 import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
 import i18n, { initializeLocalization } from '../../src/i18n/i18n'
@@ -39,12 +41,57 @@ let current: AgentSpecialistGraph = {
 const snapshot = structuredClone(current)
 const candidate = node(5, 'Accessibility specialist with an exceptionally long but readable name', 'review usability')
 let revoked = false
+const at = '2026-09-28T09:00:00.000Z'
+const outcomeJob: OutcomeJobRecord = {
+  id: id(91), organizationId: id(92), requesterUserId: id(93), originThreadId: id(94),
+  rootRunId: id(90), leadAgentId: id(1), title: 'Prepare an evidence brief',
+  outcome: 'An editable report with cited findings.', status: 'needs_access',
+  setup: { id: id(71), revision: 1, status: 'approved', approvedByUserId: id(93),
+    approvedAt: at, createdAt: at,
+    proposal: { scope: { resourceRefs: [], allowedActions: ['Read documents'], audience: { kind: 'private' } },
+      budget: { currency: 'USD', maxTokens: 100000 },
+      proposedAgents: [], deliverables: ['Editable report'],
+      members: [{ coordinatorAgentId: id(1), specialistAgentId: id(2), purpose: 'Find evidence', lifetime: 'borrowed',
+        routingProfileId: id(70), routingProfileRevisionId: id(72) }] } },
+  accessBlocks: [
+    { id: id(80), agentId: id(2), operation: 'Read evidence', resourceRef: 'Knowledge space',
+      resourceKind: 'connector_tool', resourceId: 'knowledge-space', status: 'waiting',
+      setupHref: '/settings/connections', createdAt: at },
+    { id: id(81), agentId: id(2), operation: 'Old blocker', resourceRef: 'Resolved source',
+      resourceKind: 'connector_tool', resourceId: 'old-source', status: 'resolved',
+      createdAt: at, resolvedAt: at },
+  ],
+  artifacts: [{ id: id(82), kind: 'document', resourceId: id(83), href: '/knowledge/document',
+    summary: 'Evidence brief', verifiedAt: at, createdAt: at }],
+  profileDetails: [{ profileId: id(70), revisionId: id(72), label: 'Quick discovery', guidance: 'Inspect and cite.',
+    intendedUses: 'Research', limitations: 'No image input', provider: 'configured-provider', model: 'economical-model' }],
+  teamHref: `/admin/agents/${id(1)}?tab=sub-agents&job=${id(90)}`,
+  canFinish: false, canSaveTeam: false, canStop: true, createdAt: at, updatedAt: at,
+}
 const project = (value: AgentSpecialistGraph) => !revoked ? value : {
   ...value, nodes: value.nodes.filter((entry) => entry.agentId !== id(2)),
   edges: value.edges.filter((entry) => entry.specialistAgentId !== id(2) && entry.coordinatorAgentId !== id(2)),
 }
 const client = {
+  getPage: async (path: string) => {
+    if (path.startsWith('/api/inference/model-catalog')) return {
+      data: [{ provider: 'configured-provider', model: 'economical-model',
+        providerDisplayName: 'Configured provider', displayName: 'Economical model', enabled: true,
+        hasLocalDecision: true, agentCount: 0 }], meta: { total: 1, hasMore: false },
+    }
+    return { data: [], meta: { total: 0, hasMore: false } }
+  },
   get: async (path: string) => {
+    if (path === '/api/inference/routing-profiles') return []
+    if (path === `/api/outcome-jobs/${id(91)}`) return structuredClone(outcomeJob)
+    if (path === `/api/outcome-jobs/${id(91)}/graph`) return project({ ...current,
+      rootRunId: id(90), canEdit: false,
+      nodes: current.nodes.map((agent) => ({ ...agent, canEdit: false })),
+      edges: current.edges.map((relation) => ({ ...relation, canEdit: false, canRemove: false })),
+      jobs: [{ rootRunId: id(90), createdAt: at, status: outcomeJob.status }],
+    })
+    if (path === `/api/outcome-jobs?rootRunId=${id(90)}`) return [structuredClone(outcomeJob)]
+    if (path === `/api/threads/${id(94)}/conversation`) return { id: id(94), channel: { id: id(95) } }
     if (path.startsWith('/api/agent-cards/')) return structuredClone(operatingCard)
     if (path.endsWith('/tools')) {
       document.getElementById('last-tool-path')!.textContent = path
@@ -70,6 +117,10 @@ const client = {
     return project(current)
   },
   post: async (path: string, body: { actionKey: string }) => {
+    if (path === `/api/outcome-jobs/${id(91)}/access/${id(80)}/resume`) {
+      outcomeJob.accessBlocks[0]!.status = 'resolved'
+      return { status: 'resolved' }
+    }
     if (path.startsWith('/api/agent-cards/')) {
       document.getElementById('card-responses')!.textContent = '1'
       return respondToOperatingCard(body.actionKey)
@@ -132,6 +183,12 @@ const Fixture = () => {
       <SpecialistTeamMessage metadata={{
         specialistTeamRef: { schemaVersion: 1, rootAgentId: id(1), revision: id(10) },
       }} />
+    </section>
+    <section data-testid="outcome-chat" className="my-6 min-w-0 max-w-xl">
+      <OutcomeJobMessage metadata={{ outcomeJobId: id(91) }} />
+    </section>
+    <section data-testid="curated-profiles" className="my-6 min-w-0">
+      <ModelAvailabilitySettings />
     </section>
     <section data-testid="sub-agents-tab" className="min-w-0">
       <AgentSubAgentsTab agentId={id(1)} />

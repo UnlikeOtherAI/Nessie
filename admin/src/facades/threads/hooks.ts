@@ -69,51 +69,6 @@ export const useThreadMessage = (threadId?: string, messageId?: string) => {
 }
 
 /**
- * One thread read as a conversation with an agent.
- *
- * The read behind a conversation card and behind the conversation header's
- * title. It carries no state of its own: the card renders whatever this says
- * right now, which is why a status is never stored in the message metadata
- * that pointed at it. A 404 is the honest answer for a thread this viewer
- * cannot see, and the card renders the withheld idiom for it rather than
- * retrying.
- */
-export const useConversation = (
-  threadId?: string,
-  options: {
-    enabled?: boolean
-    /**
-     * A number, or a function of the record so far: a card watches a running
-     * conversation closely and a finished one slowly, and deriving that from
-     * the answer keeps it one query rather than two observers arguing about
-     * the cadence of one key.
-     */
-    refetchInterval?:
-      | number
-      | ((record: AgentConversationRecord | undefined, error: unknown) => number | false)
-  } = {},
-) => {
-  const apiClient = useApiClient()
-  const { refetchInterval } = options
-
-  return useQuery<AgentConversationRecord>({
-    enabled: Boolean(threadId) && (options.enabled ?? true),
-    placeholderData: keepPreviousData,
-    queryKey: threadKeys.conversation(threadId),
-    queryFn: () =>
-      apiClient.get(`/api/threads/${encodeURIComponent(threadId ?? '')}/conversation`),
-    ...(refetchInterval === undefined
-      ? {}
-      : {
-          refetchInterval: typeof refetchInterval === 'function'
-            ? (query: { state: { data?: AgentConversationRecord; error?: unknown } }) =>
-                refetchInterval(query.state.data, query.state.error)
-            : refetchInterval,
-        }),
-  })
-}
-
-/**
  * Rename a conversation. Refused by the server (400 `THREAD_TITLE_FIXED`) for
  * a room's General thread, so the caller renders the message rather than
  * deciding for itself which threads are renameable.
@@ -183,3 +138,4 @@ export const useRunThinkingLog = (
 }
 
 export { useThreadStream } from './thread-stream'
+export { useConversation } from './conversation'

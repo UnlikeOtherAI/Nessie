@@ -44,6 +44,10 @@ const run = async () => {
     page.on('pageerror', (error) => errors.push(String(error)))
     await page.goto(`${adminUrl}/comms`, { waitUntil: 'domcontentloaded' })
     await page.getByText('Casey Morgan').first().waitFor()
+    assert(await page.getByRole('navigation', { name: 'Clients' }).count() === 1,
+      'Clients section menu label is missing')
+    assert(await page.getByRole('link', { name: 'Clients', exact: true }).count() > 0,
+      'Clients global doorway is missing')
     await shot(page, 'inbox-desktop')
     assert(await page.getByRole('link', { name: 'Mailboxes' }).count() > 0, 'Mailboxes doorway is missing')
     await page.locator('a[href^="/comms/conversations/"]').first().click()
@@ -136,6 +140,19 @@ const run = async () => {
     await phone.page.goto(`${adminUrl}/comms`, { waitUntil: 'domcontentloaded' })
     await phone.page.getByText('Casey Morgan').first().waitFor()
     await shot(phone.page, 'inbox-phone-320')
+    await phone.page.getByRole('button', { name: 'Open navigation' }).click()
+    const clientsMenu = phone.page.getByRole('navigation', { name: 'Clients' })
+    await clientsMenu.waitFor()
+    await phone.page.waitForFunction(() => {
+      const menu = document.querySelector('nav[aria-label="Clients"]')
+      return menu && menu.getBoundingClientRect().left >= -1
+    })
+    await shot(phone.page, 'clients-menu-phone-320')
+    await clientsMenu.getByRole('link', { name: 'Customers' }).click()
+    await phone.page.waitForURL('**/comms/customers')
+    await phone.page.getByRole('heading', { name: 'Customers' }).waitFor()
+    await phone.page.goBack()
+    await phone.page.getByText('Casey Morgan').first().waitFor()
     await phone.page.locator('a[href^="/comms/conversations/"]').first().click()
     await phone.page.getByRole('textbox', { name: 'Reply' }).fill('Phone draft stays with this conversation.')
     await shot(phone.page, 'conversation-phone-320')

@@ -372,6 +372,7 @@ const runJobUnderFence = async (
 
     const budgetGate = await applyBudgetGate(deps, context, payload, {
       subscriptionPinned: subscriptionBinding !== null || localLane.kind === 'local',
+      outcomeRoutePinned: Boolean(context.run.outcomeProfileRevisionId),
       ...(handoffLocator
         ? {
             beforeBlockedRunTerminalization: async () => {
@@ -501,13 +502,12 @@ const runJobUnderFence = async (
       actorContext: payload.actorContext,
       ledgerIdentity: deps.ledgerIdentity ?? null,
       resolvedToolIds: setup.resolvedToolIds,
-      toolSpecEnabled: setup.toolSpecEnabled,
     })
     const initialMessages = catalogueBlock
       ? [
         setup.initialMessages[0]!,
         coverProviderInputComponent(
-          { content: catalogueBlock, role: 'system' as const },
+          { content: catalogueBlock.brief, role: 'system' as const },
           'global_catalogue',
         ),
         ...setup.initialMessages.slice(1),
@@ -582,15 +582,15 @@ const runJobUnderFence = async (
       inference,
       isHandoffTurn: handoffLocator !== null,
       initialMessages,
+      catalogGuides: catalogueBlock ? [catalogueBlock.guide] : [],
+      catalogGuideSourceUserId: catalogueBlock?.sourceUserId ?? null,
       executorToolset: setup.executorToolset,
       invocationSink: invocations,
       deepWaterHandoffGuard,
       mcpToolset: setup.mcpToolset,
       resolvedToolIds: setup.resolvedToolIds,
-      stubbedBuiltinToolIds: setup.stubbedBuiltinToolIds,
+      selectedOperationIds: setup.selectedOperationIds,
       thinkingRecorder,
-      toolDefs: setup.toolDefs,
-      toolSpecEnabled: setup.toolSpecEnabled,
       toolPolicy: setup.toolPolicy,
       // Wind-down (spec §3a): interactive, non-handoff runs get told to finish
       // inside the reserve instead of being cut off. Scheduled/trigger runs
