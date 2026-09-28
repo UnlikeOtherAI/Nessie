@@ -1,3 +1,4 @@
+import { usePersonalSettingsPath } from '../../navigation/usePersonalSettingsPath'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { faPlus } from '@fortawesome/free-solid-svg-icons'
@@ -25,6 +26,7 @@ const statusesListStore = createListPageStore()
 export const StatusesPage = () => {
   const { t } = useTranslation('settings')
   const navigate = useNavigate()
+  const settingsPath = usePersonalSettingsPath()
   const statuses = useStatuses()
   // Memoised so the empty-array fallback is not a fresh literal every render.
   const statusRows = useMemo(() => statuses.data ?? [], [statuses.data])
@@ -114,7 +116,7 @@ export const StatusesPage = () => {
       <StatusesTable
         emptyMessage={t('statuses.empty')}
         isLoading={statuses.isPending}
-        onOpen={(statusId) => void navigate(`/settings/status/${statusId}`)}
+        onOpen={(statusId) => void navigate(settingsPath(`/settings/status/${statusId}`))}
         statuses={pageStatuses}
       />
 
