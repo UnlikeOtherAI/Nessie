@@ -48,7 +48,7 @@ The selected view remains visible above the list. Phone context is a separate sc
 The reader header owns assignment and state; the composer owns the exact outbound identity and reply action.
 Every scrolling region has one owner; shell containers do not become additional competing scrollers.
 Tablet uses the existing native dock or web navigation and the same responsive workspace components.
-Collapse the optional context panel and section menu before compromising the conversation reader.
+At the shared shell's single-column breakpoint, the section menu uses the same menu doorway as other sections. Until that breakpoint, it remains visible; customer context yields to a nested screen before the reader becomes unusable.
 Phone presents list, conversation and customer/work details as successive framework screens.
 Its Comms menu opens from the shared header/menu system; its root is a useful conversation list, not a directory screen.
 The fixed composer respects keyboard, safe-area and native-dock clearance published by the existing shell contract.
