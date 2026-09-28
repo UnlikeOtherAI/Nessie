@@ -73,8 +73,15 @@ inner scroller — see `page-types-and-motion.md` §2). Everything else derives 
   any section, so Back pops to the reader's real predecessor when the ledger
   has one and falls back to its root — Admin for `/alerts` and `/feedback`,
   the Your settings list for a Your settings page — only on a cold deep link. A Your
-  settings page lights no rail item and is never the Admin tab's remembered
-  place.
+  settings page opened under `/settings` lights no rail item and is never the Admin tab's remembered
+  place. Admin also includes a Personal section between Agents and Organisation.
+  Its `/admin/personal/*` routes render the same personal page components,
+  settings navigation catalog and entitlement gates. They keep the Admin sidebar
+  and rail selection; their depth-1 pages return to Admin, and nested records
+  return to their personal list within Admin. Links within those pages use
+  `usePersonalSettingsPath` so records and Back preserve the chosen context.
+  The avatar menu continues to open `/settings`, which shows only Your settings.
+  External OAuth callbacks retain their canonical `/settings` landing URLs.
 - **A board's own settings** (`/projects/:id/boards/:boardId/settings`, depth
   2) is `parent: 'origin'` too: Settings › Boards, the board and a board just
   created all open it, so Back returns to whichever did, and a cold link

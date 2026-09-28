@@ -30,10 +30,14 @@ export const EmailMessageBody = ({ message, preview = false }: {
   const [imagesLoaded, setImagesLoaded] = useState(false)
   const body = bodyOf(message)
   const previewText = useMemo(() => {
-    if (!preview || !body.html) return body.text
-    const document = new DOMParser().parseFromString(body.html, 'text/html')
-    document.querySelectorAll('br, p, div, li, tr, h1, h2, h3, blockquote').forEach((element) => element.append('\n'))
-    return document.body.textContent?.trim() ?? ''
+    if (!preview) return body.text
+    let text = body.text
+    if (body.html) {
+      const document = new DOMParser().parseFromString(body.html, 'text/html')
+      document.querySelectorAll('br, p, div, li, tr, h1, h2, h3, blockquote').forEach((element) => element.append('\n'))
+      text = document.body.textContent ?? ''
+    }
+    return text.replace(/\r\n?/g, '\n').replace(/\n(?:[^\S\n]*\n)+/g, '\n\n').trim()
   }, [body.html, body.text, preview])
 
   const hasBlockedImages = useMemo(

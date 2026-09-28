@@ -367,27 +367,27 @@ export const createUserForOrganization = async (
     throw new Error('USER_ALREADY_EXISTS')
   }
 
+  // A new member is placed only in rooms a person can be added to: standard
+  // rooms. Never a direct message or a system channel — somebody's Personal
+  // Assistant DM, an agent's home, a mailbox's operations room — whose
+  // membership is bootstrap-owned (`canModifyChannel` refuses all of them),
+  // and whose one member a reply there treats as its whole audience
+  // (`soleReaderOfChannel`). Without a request, the first such room.
   const requestedChannelIds = input.channelIds ?? []
-  const organizationChannels = await prisma.channel.findMany({
-    where: {
-      id: requestedChannelIds.length > 0 ? { in: requestedChannelIds } : undefined,
-      organizationId: input.organizationId,
-    },
-    select: { id: true },
-    orderBy: { createdAt: 'asc' },
-  })
-
-  const channelIds =
-    requestedChannelIds.length > 0
-      ? organizationChannels.map((channel) => channel.id)
-      : (
-          await prisma.channel.findMany({
-            where: { organizationId: input.organizationId },
-            select: { id: true },
-            orderBy: { createdAt: 'asc' },
-            take: 1,
-          })
-        ).map((channel) => channel.id)
+  const channelIds = (
+    await prisma.channel.findMany({
+      where: {
+        deletedAt: null,
+        ...(requestedChannelIds.length > 0 ? { id: { in: requestedChannelIds } } : {}),
+        organizationId: input.organizationId,
+        systemChannelType: null,
+        type: 'standard',
+      },
+      select: { id: true },
+      orderBy: { createdAt: 'asc' },
+      ...(requestedChannelIds.length > 0 ? {} : { take: 1 }),
+    })
+  ).map((channel) => channel.id)
 
   const userId = parseUserId(randomUUID())
 

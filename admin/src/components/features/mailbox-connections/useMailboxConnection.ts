@@ -1,3 +1,4 @@
+import { usePersonalSettingsPath } from '../../../navigation/usePersonalSettingsPath'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
@@ -120,6 +121,7 @@ const discoveryKey = (input: {
  */
 export const useMailboxConnection = ({ scope, teamId: namedTeamId, onConnected }: MailboxConnectionFormProps) => {
   const navigate = useNavigate()
+  const settingsPath = usePersonalSettingsPath()
   const { t } = useTranslation('mailConnections')
   const connect = useConnectMailbox()
   const { mutateAsync: discoverMailbox } = useDiscoverMailbox()
@@ -270,7 +272,7 @@ export const useMailboxConnection = ({ scope, teamId: namedTeamId, onConnected }
   const beginOAuth = async (provider: 'google' | 'microsoft', loginHint?: string) => {
     if (provider === 'google') {
       setOpen(false)
-      void navigate('/settings/google')
+      void navigate(settingsPath('/settings/google'))
       return
     }
     clearFeedback()
