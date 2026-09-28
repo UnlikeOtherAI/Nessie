@@ -5,8 +5,8 @@ import {
   buildAgentConversationWhere,
   buildViewerThreadWhere,
   DEFAULT_CONVERSATION_TITLE,
-  deriveConversationTitle,
 } from '../src/agent-conversations.js'
+import { clipConversationTitle, deriveConversationTitle } from '../src/conversation-title.js'
 
 const USER = '11111111-1111-4111-8111-111111111111'
 const OTHER_USER = '22222222-2222-4222-8222-222222222222'
@@ -88,6 +88,36 @@ test('a derived title is bounded, with the elision visible', () => {
   const title = deriveConversationTitle({ message: 'x'.repeat(200) })
   assert.equal(title.length, 80)
   assert.ok(title.endsWith('…'))
+})
+
+test('a derived title keeps at most eight words, with the cut shown', () => {
+  assert.equal(
+    deriveConversationTitle({ message: 'Could you please go through every single invoice we sent in March' }),
+    'Could you please go through every single invoice\u2026',
+  )
+  // Eight words exactly is not a cut.
+  assert.equal(
+    deriveConversationTitle({ message: 'one two three four five six seven eight' }),
+    'one two three four five six seven eight',
+  )
+})
+
+test('a typed title keeps every word the person chose', () => {
+  const typed = 'A name with rather more than eight words in it, on purpose'
+  assert.equal(deriveConversationTitle({ title: typed }), typed)
+})
+
+test('the clip bounds a model title the same way, whitespace collapsed', () => {
+  assert.equal(clipConversationTitle('  Q3   pricing\n review  '), 'Q3 pricing review')
+  assert.equal(
+    clipConversationTitle('Nine words is one word too many for a title'),
+    'Nine words is one word too many for\u2026',
+  )
+  // A script written without spaces is held by the character bound instead.
+  const unspaced = '\u8bf7'.repeat(120)
+  const clipped = clipConversationTitle(unspaced)
+  assert.equal(clipped.length, 80)
+  assert.ok(clipped.endsWith('\u2026'))
 })
 
 test('nothing to derive is null, and never the words a person may type', () => {

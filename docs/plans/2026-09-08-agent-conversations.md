@@ -84,9 +84,11 @@ Rejected alternatives, so nobody re-litigates them:
 - **One in-flight run per conversation, many per agent.** Unchanged
   invariant, now useful: two conversations with the same agent run at the
   same time; a second message in the same conversation pends and batches.
-- **Titles are text, not intent.** `threads.title` is the caller's title or
-  the first line of the opening message (whitespace-collapsed, ≤ 80 chars);
-  no model call. Renamable by whoever started it or can manage the channel.
+- **Titles are text first.** `threads.title` is the caller's title or the
+  first line of the opening message (whitespace-collapsed, ≤ 80 chars); since
+  2026-09-28 that line is an interim title a model shortens afterwards (see
+  "Short titles…" below). Renamable by whoever started it or can manage the
+  channel.
 
 ## Data
 
@@ -817,6 +819,26 @@ Conversations tab (below) carry the button, blink and notice again, through
 the same `useAgentConversationStart` the shared room's column uses; the
 browser case still proves the notice in a shared room's column.
 
+
+### Short titles, unlisted empty conversations, the entry's landing (2026-09-28)
+
+Three changes a person asked for, each stated in full in
+[reply-threads.md](../standards/reply-threads.md):
+
+- **Short titles.** The first line is now clipped to eight words and is only
+  the interim title; a `conversation.title` job, enqueued with the message,
+  asks the shared model for four or five words and swaps them in while the
+  interim title still stands ("Titles").
+- **An empty conversation is nobody's row.** The list leaves out every
+  conversation nothing has been said in; the one a person just opened shows,
+  on their screen only, while they stand in it. The start door still hands it
+  back, and the nudge above now speaks only to a reader already in it — from
+  anywhere else the reused conversation is simply their new one ("The list
+  rule").
+- **Start with the latest conversation.** A per-DM switch on the home makes
+  the agent's sidebar entry open the latest conversation; pressing the entry
+  again from inside the DM returns to the home ("Where the agent's entry
+  lands").
 
 ## Cross-model review (2026-09-08)
 

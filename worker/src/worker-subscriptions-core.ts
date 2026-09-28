@@ -14,6 +14,8 @@ import {
   BudgetAlertDispatchJobPayloadSchema,
   CallRingCancelJobPayloadSchema,
   CallRingDispatchJobPayloadSchema,
+  CONVERSATION_TITLE_TOPIC,
+  ConversationTitleJobPayloadSchema,
   DEEPSIGNAL_INSIGHT_FANOUT_TOPIC,
   DeepSignalInsightFanoutJobPayloadSchema,
   ExecutionEnvironmentAllocateJobPayloadSchema,
@@ -58,6 +60,7 @@ import { executeKnowledgeEmbedJob } from './control/knowledge-embed.js'
 import { executeKnowledgeExtractJob } from './control/knowledge-extract.js'
 import { executeKnowledgeTransferJob } from './control/knowledge-transfer.js'
 import { executeMessageEmbedJob } from './control/message-embed.js'
+import { executeConversationTitleJob } from './control/conversation-title.js'
 import { executeTaskEmbedJob } from './control/task-embed.js'
 import { handlePushDispatch } from './control/push-dispatch.js'
 import { handleAnnouncementReminders } from './control/announcement-reminders.js'
@@ -540,6 +543,18 @@ subscribe(
   async (job) => {
     const payload = MessageEmbedJobPayloadSchema.parse(job.payload)
     await executeMessageEmbedJob({ ledgerSigningConfigured, modelClient, prisma }, payload)
+  },
+  { signal: abortSignal },
+)
+// A conversation's short title, enqueued with the first message that named it.
+subscribe(
+  CONVERSATION_TITLE_TOPIC,
+  async (job) => {
+    const payload = ConversationTitleJobPayloadSchema.parse(job.payload)
+    await executeConversationTitleJob(
+      { ledgerSigningConfigured, modelClient, prisma, realtime: realtimeTransport },
+      payload,
+    )
   },
   { signal: abortSignal },
 )

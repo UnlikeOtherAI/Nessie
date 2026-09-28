@@ -12,7 +12,9 @@
     "description": "Scegli una conversazione a sinistra o iniziane una nuova. Ogni conversazione conserva il proprio contesto.",
     "descriptionTab": "Scegli una conversazione nella scheda Conversazioni o iniziane una nuova. Ogni conversazione conserva il proprio contesto.",
     "descriptionFirst": "Inizia una conversazione per cominciare. Ogni conversazione conserva il proprio contesto.",
-    "tryAsking": "Prova a chiedere"
+    "tryAsking": "Prova a chiedere",
+    "startWithLatest": "Inizia dall’ultima conversazione",
+    "startWithLatestFailed": "Impossibile salvare questa scelta. Riprova."
   },
   "panel": {
     "back": "Torna alla conversazione",

@@ -90,7 +90,7 @@ export const listChannelsForUser = async (
       },
       members: {
         where: { userId },
-        select: { role: true, muted: true },
+        select: { role: true, muted: true, startWithLatestConversation: true },
         take: 1,
       },
       // A PA presence is a binding-level participant, not an agent the caller
@@ -293,6 +293,7 @@ export const listChannelsForUser = async (
     archivedAt: channel.archivedAt?.toISOString() ?? null,
     memberRole: channel.members[0]?.role ?? null,
     muted: channel.members[0]?.muted ?? false,
+    startWithLatestConversation: channel.members[0]?.startWithLatestConversation ?? false,
     viewerIsMember: channel.members[0] !== undefined,
     viewerCanManage: viewerMayModify(channel),
     viewerCanConfigureAnnouncements: viewerMayConfigureAnnouncements(channel),

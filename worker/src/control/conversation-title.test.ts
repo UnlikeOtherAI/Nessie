@@ -1,0 +1,171 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+
+import type { PrismaClient } from '@prisma/client'
+import type { ConversationTitleJobPayload } from '@nessie/schemas'
+
+import { executeConversationTitleJob } from './conversation-title.js'
+
+const ORG = '11111111-1111-4111-8111-111111111111'
+const THREAD = '22222222-2222-4222-8222-222222222222'
+const MESSAGE = '33333333-3333-4333-8333-333333333333'
+const AGENT = '44444444-4444-4444-8444-444444444444'
+const CHANNEL = '55555555-5555-4555-8555-555555555555'
+const USER = '66666666-6666-4666-8666-666666666666'
+
+const INTERIM = 'Could you please go through every single invoice…'
+const identity = { sub: 'uoa-subject', orgId: 'uoa-org', expiresAt: '2099-01-01T00:00:00.000Z' }
+
+const payload = (overrides: Partial<ConversationTitleJobPayload> = {}): ConversationTitleJobPayload => ({
+  interimTitle: INTERIM,
+  messageId: MESSAGE,
+  organizationId: ORG,
+  origin: { userId: USER, uoaIdentity: identity as never },
+  threadId: THREAD,
+  ...overrides,
+})
+
+/**
+ * The three reads and the one write the job makes, each honouring the `where`
+ * it is given — a thread in this organisation, the message in this thread, and
+ * a swap guarded by the interim title — so a widened query cannot pass here.
+ */
+const fakeStore = (initialTitle: string | null) => {
+  const state = { title: initialTitle }
+  const prisma = {
+    thread: {
+      findFirst: async (args: { where: { id: string; channel: { organizationId: string } } }) =>
+        args.where.id === THREAD && args.where.channel.organizationId === ORG
+          ? { agentId: AGENT, title: state.title, channel: { id: CHANNEL, projectId: 'p', teamId: 't' } }
+          : null,
+      updateMany: async (args: { where: { id: string; title: string }; data: { title: string } }) => {
+        if (args.where.id !== THREAD || args.where.title !== state.title) return { count: 0 }
+        state.title = args.data.title
+        return { count: 1 }
+      },
+    },
+    message: {
+      findFirst: async (args: { where: { id: string; threadId: string; deletedAt: null } }) =>
+        args.where.id === MESSAGE && args.where.threadId === THREAD
+          ? { content: 'Could you please go through every single invoice we sent in March and April' }
+          : null,
+    },
+  } as unknown as PrismaClient
+  return { prisma, state }
+}
+
+const recorder = () => {
+  const published: { scopes: unknown; event: string; data: unknown }[] = []
+  return {
+    published,
+    realtime: {
+      publishWs: async (scopes: unknown, input: { event: string; data: unknown }) => {
+        published.push({ scopes, event: input.event, data: input.data })
+        return undefined as never
+      },
+    },
+  }
+}
+
+const modelAnswering = (answer: () => unknown) => {
+  const calls: { messages: { role: string; content: string }[]; options: Record<string, unknown> | undefined }[] = []
+  return {
+    calls,
+    modelClient: {
+      chatJson: async <T>(messages: { role: string; content: string }[], options?: Record<string, unknown>) => {
+        calls.push({ messages, options })
+        return answer() as T
+      },
+    },
+  }
+}
+
+test('the model names the conversation, bounded, and the room is told', async () => {
+  const { prisma, state } = fakeStore(INTERIM)
+  const { published, realtime } = recorder()
+  const model = modelAnswering(() => ({ title: 'March and April invoice review' }))
+
+  await executeConversationTitleJob(
+    { ledgerSigningConfigured: true, modelClient: model.modelClient as never, prisma, realtime: realtime as never },
+    payload(),
+  )
+
+  assert.equal(state.title, 'March and April invoice review')
+  assert.equal(model.calls.length, 1)
+  const [system, user] = model.calls[0]!.messages
+  assert.ok(system?.content.startsWith('[nessie.conversation_title.v1]'))
+  assert.equal(user?.content, 'Could you please go through every single invoice we sent in March and April')
+  const usage = model.calls[0]!.options?.usage as Record<string, unknown>
+  assert.equal(usage.systemComponent, 'conversation-title')
+  assert.equal(usage.userId, USER)
+  assert.deepEqual(usage.uoaIdentity, identity)
+  assert.deepEqual(published, [{
+    scopes: [{ kind: 'channel', channelId: CHANNEL }],
+    event: 'conversation.updated',
+    data: { agentId: AGENT, channelId: CHANNEL, threadId: THREAD },
+  }])
+})
+
+test('a model that says too much is held to eight words', async () => {
+  const { prisma, state } = fakeStore(INTERIM)
+  const model = modelAnswering(() => ({ title: 'A full review of every invoice sent in March and April' }))
+  await executeConversationTitleJob(
+    { modelClient: model.modelClient as never, prisma, realtime: recorder().realtime as never },
+    payload(),
+  )
+  assert.equal(state.title, 'A full review of every invoice sent in…')
+})
+
+test('a rename made first wins, and the model is never asked', async () => {
+  const { prisma, state } = fakeStore('My own name')
+  const { published, realtime } = recorder()
+  const model = modelAnswering(() => ({ title: 'Invoice review' }))
+  await executeConversationTitleJob(
+    { modelClient: model.modelClient as never, prisma, realtime: realtime as never },
+    payload(),
+  )
+  assert.equal(state.title, 'My own name')
+  assert.equal(model.calls.length, 0)
+  assert.deepEqual(published, [])
+})
+
+test('where Ledger signs, a job with no session identity asks nothing', async () => {
+  const { prisma, state } = fakeStore(INTERIM)
+  const model = modelAnswering(() => ({ title: 'Invoice review' }))
+  await executeConversationTitleJob(
+    { ledgerSigningConfigured: true, modelClient: model.modelClient as never, prisma, realtime: recorder().realtime as never },
+    payload({ origin: undefined }),
+  )
+  assert.equal(model.calls.length, 0)
+  assert.equal(state.title, INTERIM)
+})
+
+test('an answer that is not a title leaves the interim one; a provider failure is retried', async () => {
+  for (const answer of [() => ({}), () => ({ title: '   ' }), () => { throw new SyntaxError('not json') }]) {
+    const { prisma, state } = fakeStore(INTERIM)
+    await executeConversationTitleJob(
+      { modelClient: modelAnswering(answer).modelClient as never, prisma, realtime: recorder().realtime as never },
+      payload(),
+    )
+    assert.equal(state.title, INTERIM)
+  }
+
+  const { prisma } = fakeStore(INTERIM)
+  await assert.rejects(
+    executeConversationTitleJob(
+      {
+        modelClient: modelAnswering(() => { throw new Error('provider unavailable') }).modelClient as never,
+        prisma,
+        realtime: recorder().realtime as never,
+      },
+      payload(),
+    ),
+    /provider unavailable/,
+  )
+})
+
+test('no model configured is no title job at all', async () => {
+  const { prisma, state } = fakeStore(INTERIM)
+  await executeConversationTitleJob({ modelClient: null, prisma, realtime: recorder().realtime as never }, payload())
+  assert.equal(state.title, INTERIM)
+})

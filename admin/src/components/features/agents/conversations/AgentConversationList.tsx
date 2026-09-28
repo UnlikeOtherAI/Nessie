@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import type { AgentConversationRecord } from '@nessie/schemas'
 
 import { useAgentConversations } from '../../../../facades/agents/hooks'
+import { useConversation } from '../../../../facades/threads/hooks'
 import { RAIL_POLL_MS, WATCHING_POLL_MS } from '../../../../facades/browser-cloud/hooks'
 import { prewarmRowHandlers, usePrewarm } from '../../../../navigation/prewarm'
 import { Notice } from '../../../primitives/Notice'
@@ -18,6 +19,7 @@ import {
   formatConversationTime,
 } from './conversation-presentation'
 import { conversationBodyLine, conversationListCadence } from './conversation-status'
+import { unlistedStandingConversation } from './standing-conversation'
 
 /**
  * Each presentation's row id. The column's are its own: an agent DM can show
@@ -51,6 +53,8 @@ type AgentConversationListProps = {
   /**
    * The conversation on screen. Its row is `aria-current` and takes the
    * selected background; absent on the agent page, where no thread is open.
+   * One nothing has been said in yet is listed only here, as the first row,
+   * for as long as the reader stands in it.
    */
   activeThreadId?: string | null
   /**
@@ -142,8 +146,25 @@ export const AgentConversationList = ({
   })
   const searching = search.trim().length > 0
   const compact = presentation === 'sidebar'
-  const conversations = preview ? query.data.slice(0, preview.limit) : query.data
-  const hasMore = preview !== null && (query.data.length > preview.limit || query.hasNextPage)
+  // The conversation on screen is listed by the server once something has
+  // been said in it. Until then it is only this reader's, and only while they
+  // stand in it — its record is the one the conversation header already read,
+  // so asking costs nothing when it is cached (`standing-conversation.ts`).
+  const activeListed = activeThreadId !== null
+    && query.data.some((conversation) => conversation.id === activeThreadId)
+  const standingRecord = useConversation(activeThreadId ?? undefined, {
+    enabled: activeThreadId !== null && query.isSuccess && !activeListed && !searching,
+  }).data
+  const standing = searching ? null : unlistedStandingConversation({
+    activeThreadId,
+    agentId,
+    listed: query.data,
+    record: standingRecord,
+    roomId,
+  })
+  const rows = standing ? [standing, ...query.data] : query.data
+  const conversations = preview ? rows.slice(0, preview.limit) : rows
+  const hasMore = preview !== null && (rows.length > preview.limit || query.hasNextPage)
   const moreHref = preview?.moreHref
   const [ticketsOpen, setTicketsOpen] = useState<boolean | null>(null)
   const [documentsOpen, setDocumentsOpen] = useState<boolean | null>(null)

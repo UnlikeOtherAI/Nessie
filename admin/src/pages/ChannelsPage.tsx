@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Outlet, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useRedirect } from '../navigation/redirect'
-import { useChannelPlaceableAgents, useStartAgentConversation } from '../facades/agents/hooks'
+import { useChannelPlaceableAgents } from '../facades/agents/hooks'
 import { useChannels } from '../facades/channels/hooks'
 import { useExternalAgentIdentity } from '../facades/integrations/hooks'
 import {
@@ -26,8 +26,6 @@ import type { ConversationRenameDoorway } from '../components/features/channels/
 import { ChatToolDock } from '../components/features/channels/tool-rail/ChatToolDock'
 import { ResearchBriefHost } from '../components/features/deep-water/ResearchBriefHost'
 import { conversationDisplayTitle, conversationRoomEyebrow } from '../components/features/agents/conversations/conversation-presentation'
-import { conversationPath } from '../components/features/agents/conversations/AgentConversationList'
-import { focusComposerState } from '../components/features/agents/conversations/conversation-intent'
 import { ChannelOverlays } from './channels/ChannelOverlays'
 import { ChannelConversationSurface } from './channels/ChannelConversationSurface'
 import { useChannelCall } from './channels/useChannelCall'
@@ -38,8 +36,8 @@ import { useChannelParticipants } from './channels/useChannelParticipants'
 import { useChannelChatTools } from './channels/useChannelChatTools'
 import { useChannelMessageSurface } from './channels/useChannelMessageSurface'
 import { useConversationDetails } from './channels/useConversationDetails'
+import { useAgentSessionHome } from './channels/useAgentSessionHome'
 import { useTicketWorkThreadGate } from '../facades/ticket-work/hooks'
-import { formErrorMessage } from '../facades/forms/form-errors'
 
 export const ChannelsPage = () => {
   const { t } = useTranslation('channels')
@@ -106,8 +104,6 @@ export const ChannelsPage = () => {
         ? personalAssistantState.agent
         : null)
     : null
-  const startAgentConversation = useStartAgentConversation()
-  const [sessionStartError, setSessionStartError] = useState<string | null>(null)
   // A ticket's work thread is written in only by people who can edit its
   // board (docs/standards/ticket-work.md → "The work thread"); asked only for
   // a conversation that names a ticket.
@@ -185,33 +181,14 @@ export const ChannelsPage = () => {
   const dmConversations = activeChannel?.type === 'dm' && conversationAgent
     ? { activeThreadId: threadId ?? null, agent: conversationAgent, channelId: activeChannel.id }
     : null
-  const sessionHome = !threadId && activeChannel?.type === 'dm' && conversationAgent
-    ? {
-        agent: conversationAgent,
-        channelId: activeChannel.id,
-        conversationsAt: conversationsColumnShown
-          ? 'column' as const
-          : conversationsTabAvailable ? 'tab' as const : 'none' as const,
-        busy: startAgentConversation.isPending,
-        error: sessionStartError,
-        onStart: (message?: string) => {
-          setSessionStartError(null)
-          startAgentConversation.mutate(
-            { agentId: conversationAgent.id, channelId: activeChannel.id, ...(message ? { message } : {}) },
-            {
-              onSuccess: (result) => {
-                void navigate(conversationPath(result.conversation), {
-                  state: message ? undefined : focusComposerState(),
-                })
-              },
-              onError: (error: unknown) => setSessionStartError(
-                formErrorMessage(error, t('compose.startError')),
-              ),
-            },
-          )
-        },
-      }
-    : null
+  const sessionHome = useAgentSessionHome({
+    activeChannel,
+    conversationAgent,
+    conversationsAt: conversationsColumnShown
+      ? 'column'
+      : conversationsTabAvailable ? 'tab' : 'none',
+    threadRoute: Boolean(threadId),
+  })
   const {
     chatToolAgents,
     closeTool,

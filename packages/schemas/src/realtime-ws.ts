@@ -169,6 +169,8 @@ export type WsEventMap = {
     rootMessageId?: string
     threadId: ThreadId
   }
+  /** Content-free: a conversation's title changed (`ConversationUpdatedEventSchema`). */
+  'conversation.updated': { agentId: AgentId; channelId: ChannelId; threadId: ThreadId }
   'agent.iteration': {
     agentId: string
     iteration: number
@@ -496,6 +498,21 @@ export const ExecutorLeaseChangedEventSchema = z.object({
 })
 export type ExecutorLeaseChangedEvent = z.infer<typeof ExecutorLeaseChangedEventSchema>
 
+/**
+ * A conversation's title changed — the short name the model gave it after its
+ * first message, or a person's rename. Content-free, on the room's channel scope:
+ * the title is refetched through `GET /api/threads/:threadId/conversation`,
+ * whose read is the entitlement check, and `agentId` names the list to
+ * refresh. A new name inside the unchanged envelope, so an older client
+ * ignores it.
+ */
+export const ConversationUpdatedEventSchema = z.object({
+  agentId: AgentIdSchema,
+  channelId: ChannelIdSchema,
+  threadId: ThreadIdSchema,
+})
+export type ConversationUpdatedEvent = z.infer<typeof ConversationUpdatedEventSchema>
+
 export const WsEventNameSchema = z.enum([
   'agent.status',
   'agent.tool.start',
@@ -516,6 +533,7 @@ export const WsEventNameSchema = z.enum([
   'message.reply',
   'message.reply.meta',
   'thread.read',
+  'conversation.updated',
   'agent.iteration',
   'alert.created',
   'alert.read',
@@ -734,6 +752,12 @@ export const WsEventSchema = z.union([
     type: z.literal('event'),
     event: z.literal('thread.read'),
     data: ThreadReadEventSchema,
+    ts: TimestampSchema,
+  }),
+  z.object({
+    type: z.literal('event'),
+    event: z.literal('conversation.updated'),
+    data: ConversationUpdatedEventSchema,
     ts: TimestampSchema,
   }),
   z.object({

@@ -10,7 +10,6 @@ import {
   buildPage,
   CONVERSATION_PREVIEW_MAX_CHARS,
   CONVERSATION_PROGRESS_LINE_MAX_CHARS,
-  CONVERSATION_TITLE_MAX_CHARS,
   decodeKeysetCursor,
   parseAgentId,
   parseChannelId,
@@ -29,6 +28,7 @@ import { isAgentVisibleToUser } from './access-checks.js'
 import { buildConversationSearchWhere, normalizeConversationSearch } from './agent-conversation-search.js'
 import { buildAccessibleChannelWhere } from './agent-record.js'
 import { canModifyChannel } from './resource-authority.js'
+import { boundTypedConversationTitle, deriveConversationTitle } from './conversation-title.js'
 import {
   loadLastMessageAtByChannel,
   loadLastMessageAtByThread,
@@ -138,45 +138,6 @@ export const buildAgentConversationWhere = (input: {
     },
   ],
 })
-
-const truncateTitle = (value: string): string =>
-  value.length <= CONVERSATION_TITLE_MAX_CHARS
-    ? value
-    : `${value.slice(0, CONVERSATION_TITLE_MAX_CHARS - 1).trimEnd()}…`
-
-/**
- * The title a new conversation carries.
- *
- * Text, not intent: the caller's title, else the first non-empty line of the
- * opening message with its whitespace collapsed. No model call — a derived
- * title that took an inference would make opening a conversation cost one, and
- * the person can rename it in a keystroke.
- *
- * `null` is "there was nothing to derive", which is a different fact from any
- * particular string: it is what the caller stores as `threads.title` to mean
- * unnamed, and what tells the first-message rule that naming is still open.
- * Returning `DEFAULT_CONVERSATION_TITLE` here instead would collide with a
- * person who typed those very words.
- *
- * It lives here rather than at either door so the person's "New conversation"
- * button and the assistant's `agent_conversation_start` name things the same
- * way.
- */
-export const deriveConversationTitle = (input: {
-  message?: string | null | undefined
-  title?: string | null | undefined
-}): string | null => {
-  const given = input.title?.trim()
-  if (given) return truncateTitle(given)
-
-  const firstLine = (input.message ?? '')
-    .split('\n')
-    .map((line) => line.replace(/\s+/g, ' ').trim())
-    .find((line) => line.length > 0)
-  if (firstLine) return truncateTitle(firstLine)
-
-  return null
-}
 
 const conversationThreadSelect = {
   id: true,
@@ -616,13 +577,21 @@ export const listAgentConversationRecordsForUser = async (
     prisma,
     found.map((row) => row.id),
   )
-  // A room's own list names the room's General thread only once something has
-  // been said in it: it is listed so an agent DM's older messages stay
-  // reachable, and an empty one reaches nothing — it would only be the room's
-  // name posing as a conversation.
-  const candidates = input.channelId
-    ? found.filter((row) => row.agentId !== null || lastActivityByThread.has(row.id))
-    : found
+  // A conversation is listed once something has been said in it. "New
+  // conversation" opens an empty thread, and one nobody said anything in is a
+  // row that reaches nothing: the person standing in it is shown it by their
+  // own screen (`AgentConversationList`), and the start door hands the same
+  // thread back to them next time (`startAgentConversation` → `reused`), so
+  // leaving it is what makes it go. The same fact — any message at all — is
+  // what the start door calls empty (`messages: { none: {} }`).
+  //
+  // A room's own list names the room's General thread by the same rule: it is
+  // listed so an agent DM's older messages stay reachable, and an empty one
+  // would only be the room's name posing as a conversation. The list across
+  // every room keeps a General row regardless, because there it stands for a
+  // room the agent works in.
+  const candidates = found.filter((row) =>
+    lastActivityByThread.has(row.id) || (row.agentId === null && !input.channelId))
 
   // Nothing to list is an empty page for an agent this person can see — their
   // own assistant's DM before anything is said in it included — and a 404 only
@@ -631,9 +600,8 @@ export const listAgentConversationRecordsForUser = async (
     return null
   }
 
-  // An empty conversation sorts by its own creation, so the row the "New
-  // conversation" button just made is at the top of the list it came from
-  // rather than at the bottom. The record still reports `lastActivityAt: null`.
+  // A silent General row — the only row here with no activity — sorts by its
+  // own creation. The record still reports `lastActivityAt: null`.
   const sortKeyOf = (row: ConversationThreadRow): number =>
     new Date(lastActivityByThread.get(row.id) ?? row.createdAt.toISOString()).getTime()
 
@@ -684,10 +652,11 @@ export const listAgentConversationRecordsForUser = async (
 export type StartAgentConversationOutcome =
   | { kind: 'created'; thread: { id: string; channelId: string; title: string } }
   /**
-   * The unnamed conversation this person already has open here, still empty.
-   * A bare start is answered with it instead of stacking a second empty row —
-   * the caller's cue to take the reader back to it and say why, never a
-   * silent no-op (`AgentConversationsPanel`).
+   * The unnamed conversation this person already has here, still empty. A
+   * bare start is answered with it instead of stacking a second empty thread.
+   * The list never shows an empty one to anybody not standing in it, so to a
+   * reader elsewhere this is simply their new conversation; only a reader
+   * already in it is told why nothing opened (`useAgentConversationStart`).
    */
   | { kind: 'reused'; thread: { id: string; channelId: string; title: string } }
   | { kind: 'agent_not_found' }
@@ -910,11 +879,10 @@ export const startAgentConversation = async (
   // One empty conversation at a time. A start that brings neither an opener nor
   // a name is the "New conversation" button and nothing else — and pressing it
   // while a conversation this person opened here is *still* empty asks for the
-  // conversation they already have, not a second row that says "No messages
-  // yet" beside the first. `messages: { none: {} }` is the same structural fact
-  // the list renders that line from (`lastActivityAt`, `MAX(messages.created_at)`),
-  // so the button and the row it points at can never disagree about which
-  // conversations are empty.
+  // conversation they already have, not a second empty thread beside the
+  // first. `messages: { none: {} }` is the same structural fact the list leaves
+  // a conversation out by (`lastActivityAt`, `MAX(messages.created_at)`), so
+  // the button and the list can never disagree about which are empty.
   //
   // A start that carries a job (`agent_conversation_start`, worker) or a typed
   // title never reuses anything: the opener belongs in its own context, and a
@@ -996,7 +964,7 @@ export const renameThreadForUser = async (
 
   await prisma.thread.update({
     where: { id: thread.id },
-    data: { title: truncateTitle(input.title.trim()) },
+    data: { title: boundTypedConversationTitle(input.title.trim()) },
   })
   return { kind: 'renamed', threadId: thread.id }
 }

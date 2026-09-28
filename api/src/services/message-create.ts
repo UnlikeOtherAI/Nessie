@@ -18,8 +18,9 @@ import {
   type MessageEmbedOrigin,
 } from '@nessie/schemas'
 import {
-  deriveConversationTitle,
   enqueueTicketWorkThreadMessage,
+  nameConversationFromMessage,
+  type ConversationTitleOrigin,
 } from '@nessie/team-admin'
 
 import { messageInclude, type MessageWithReactions } from './message-read-model.js'
@@ -58,56 +59,6 @@ const findMessageByClientKey = async (
 // would read as "your message failed".
 const isDuplicateClientKey = (error: unknown): boolean =>
   error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002'
-
-// ─── A conversation takes its first message as its title ───────────────────
-//
-// "New conversation" opens an empty thread, so it has no title at all and two
-// of them are indistinguishable in a list. The first thing said in one is its
-// name. The derivation is `deriveConversationTitle` — the same helper
-// `startAgentConversation` uses for a conversation opened *with* an opening
-// line, so there is one title rule and not two.
-//
-// Every condition is structural, never a reading of the content: the thread is
-// a conversation with an agent (`agent_id` set, so a room's General thread is
-// never touched), its title is still NULL, and the message is a top-level
-// `user` post (the caller passes only that branch). NULL is the whole marker:
-// `DEFAULT_CONVERSATION_TITLE` is a legal title a person may type, and while it
-// doubled as the "unnamed" sentinel their explicit "New conversation" was
-// overwritten by whatever they said first. Rows written before that change
-// carry the sentinel and stay named "New conversation" — deliberately, since
-// nothing can now tell those two cases apart.
-//
-// "The first such message" is enforced by the write rather than by a count —
-// the conditional `updateMany` carries `title: null` in its WHERE and runs
-// inside the send's own transaction, so a second message finds a named
-// conversation and two racing first messages cannot both win.
-const titleConversationFromFirstMessage = async (
-  tx: Prisma.TransactionClient,
-  input: {
-    content: string
-    thread: { agentId: string | null; title: string | null }
-    threadId: string
-  },
-): Promise<string | undefined> => {
-  if (!input.thread.agentId) return undefined
-  if (input.thread.title !== null) return undefined
-
-  // An attachment-only send has no line to take (`null` here). Leaving the
-  // conversation unnamed keeps the naming with the first message that actually
-  // says something.
-  const title = deriveConversationTitle({ message: input.content })
-  if (!title) return undefined
-
-  const renamed = await tx.thread.updateMany({
-    where: {
-      id: input.threadId,
-      agentId: { not: null },
-      title: null,
-    },
-    data: { title },
-  })
-  return renamed.count > 0 ? title : undefined
-}
 
 export type CreateThreadMessageResult =
   | {
@@ -152,6 +103,21 @@ export type CreateThreadMessageResult =
       // Never treat client-provided ids as an authority.
       kind: 'invalid_agent_mention'
     }
+
+/**
+ * Who a conversation's short title is made for: the person sending, with the
+ * session identity a signed Ledger call needs. A send with no user session
+ * behind it still names the conversation; the model is then asked only where
+ * Ledger does not sign (`executeConversationTitleJob`).
+ */
+const conversationTitleOrigin = (
+  actorContext: AuthorizedActionContext | undefined,
+): ConversationTitleOrigin | undefined => {
+  const uoaIdentity = actorContext?.actionContext.uoaIdentity
+  return actorContext && uoaIdentity && actorContext.actor.actorType === 'user'
+    ? { userId: actorContext.actor.actorId, uoaIdentity }
+    : undefined
+}
 
 /** The embedding claim a send makes, when the deployment embeds at all. */
 export type MessageEmbeddingRequest = { model: string; origin?: MessageEmbedOrigin }
@@ -556,9 +522,13 @@ export const createThreadMessage = async (
         mentionUserIds: mentions.userIds,
       }, `push:${created.id}`)
       // Inside this transaction on purpose: a conversation named by a message
-      // that then failed to commit would be named after nothing.
-      const namedTitle = await titleConversationFromFirstMessage(tx, {
+      // that then failed to commit would be named after nothing, and its
+      // short-title job must exist exactly when the message does.
+      const namedTitle = await nameConversationFromMessage(tx, {
         content: input.content,
+        messageId: created.id,
+        organizationId: thread.channel.organizationId,
+        origin: conversationTitleOrigin(input.actorContext),
         thread: { agentId: thread.agentId, title: thread.title },
         threadId: input.threadId,
       })

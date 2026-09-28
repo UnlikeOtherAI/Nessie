@@ -1,6 +1,11 @@
 import { useCallback } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ChannelRecordSchema, type ChannelDecisionPolicy, type SetChannelMuteRequest } from '@nessie/schemas'
+import {
+  ChannelRecordSchema,
+  type ChannelDecisionPolicy,
+  type SetChannelMuteRequest,
+  type SetConversationStartBody,
+} from '@nessie/schemas'
 import type { ChannelRecord } from '../../lib/api-client'
 import { agentKeys } from '../agents/keys'
 import { userKeys } from '../users/keys'
@@ -227,6 +232,61 @@ export const useSetChannelMute = () => {
       }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: channelKeys.all })
+    },
+  })
+}
+
+/** Write one channel's `startWithLatestConversation` into the cached list. */
+const patchConversationStart = (
+  channels: ChannelRecord[] | undefined,
+  channelId: string,
+  startWithLatestConversation: boolean,
+): ChannelRecord[] | undefined => channels?.map((channel) => (
+  channel.id === channelId ? { ...channel, startWithLatestConversation } : channel
+))
+
+/**
+ * The agent home's "Start with the latest conversation" switch: the reader's
+ * own choice for one agent DM, read back by the DM's sidebar entry
+ * (`useOpenAgentDm`). Applied to the cached list at once so the switch moves
+ * under the finger, and put back if the server refuses it.
+ */
+export const useSetConversationStart = () => {
+  const apiClient = useApiClient()
+  const queryClient = useQueryClient()
+
+  return useMutation<
+    SetConversationStartBody,
+    Error,
+    SetConversationStartBody & { channelId: string },
+    { previous: boolean }
+  >({
+    mutationFn: ({ channelId, startWithLatestConversation }) =>
+      apiClient.patch<SetConversationStartBody>(
+        `/api/channels/${encodeURIComponent(channelId)}/conversation-start`,
+        { startWithLatestConversation },
+      ),
+    onMutate: ({ channelId, startWithLatestConversation }) => {
+      const cached = queryClient.getQueryData<ChannelRecord[]>(channelKeys.all)
+      const previous = cached?.find((channel) => channel.id === channelId)
+        ?.startWithLatestConversation ?? false
+      queryClient.setQueryData<ChannelRecord[]>(
+        channelKeys.all,
+        (channels) => patchConversationStart(channels, channelId, startWithLatestConversation),
+      )
+      return { previous }
+    },
+    onError: (_error, { channelId }, context) => {
+      queryClient.setQueryData<ChannelRecord[]>(
+        channelKeys.all,
+        (channels) => patchConversationStart(channels, channelId, context?.previous ?? false),
+      )
+    },
+    onSuccess: (result, { channelId }) => {
+      queryClient.setQueryData<ChannelRecord[]>(
+        channelKeys.all,
+        (channels) => patchConversationStart(channels, channelId, result.startWithLatestConversation),
+      )
     },
   })
 }

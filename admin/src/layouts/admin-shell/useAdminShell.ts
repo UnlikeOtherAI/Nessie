@@ -25,6 +25,7 @@ import { useIsOwner } from '../../facades/auth/hooks';
 import { useAuthSession } from '../../providers/AuthSessionProvider';
 import { matchesAdminRoute, matchesSettingsRoute } from '../../navigation/nav-items';
 import { projectSettingsPath } from '../../navigation/project-sections';
+import { useAgentDmEntry } from './useAgentDmEntry';
 import { useSidebarDms } from './useSidebarDms';
 import { useSidebarTree } from './useSidebarTree';
 import { useStarredItems } from './useStarredItems';
@@ -314,10 +315,6 @@ export const useAdminShell = () => {
 
   const navigateToDm = useNavigateToDm();
 
-  const navigateToChannel = useCallback((channelId: string) => {
-    void navigate(`/channels/${channelId}`);
-  }, [navigate]);
-
   const navigateToThreads = useCallback(() => {
     void navigate('/threads');
   }, [navigate]);
@@ -375,9 +372,27 @@ export const useAdminShell = () => {
     starredProjectIds,
   });
 
+  // The agent every agent DM on the sidebar is with, so its entry can land on
+  // the latest conversation when its reader chose that (`useAgentDmEntry`).
+  const agentIdByDmChannelId = useMemo(() => {
+    const byChannel = new Map<string, string>();
+    for (const agent of agents) {
+      if (agent.homeChannelId) byChannel.set(agent.homeChannelId, agent.id);
+    }
+    for (const dm of [...sidebarAgentDms, ...sidebarProductAssistants]) {
+      if (dm.agentId) byChannel.set(dm.dmChannelId, dm.agentId);
+    }
+    if (personalAssistantAgent && personalAssistantChannel) {
+      byChannel.set(personalAssistantChannel.id, personalAssistantAgent.id);
+    }
+    return byChannel;
+  }, [agents, personalAssistantAgent, personalAssistantChannel, sidebarAgentDms, sidebarProductAssistants]);
+
+  const navigateToChannel = useAgentDmEntry({ agentIdByDmChannelId, channels, currentChannelId });
+
   const openPersonalAssistant = useCallback(async () => {
     if (personalAssistantChannel) {
-      void navigate(`/channels/${personalAssistantChannel.id}`);
+      navigateToChannel(personalAssistantChannel.id);
       return;
     }
 
@@ -387,7 +402,7 @@ export const useAdminShell = () => {
     } catch {
       // The backend can still be bootstrapped independently; keep the rail stable.
     }
-  }, [navigate, personalAssistantBootstrap, personalAssistantChannel]);
+  }, [navigate, navigateToChannel, personalAssistantBootstrap, personalAssistantChannel]);
 
   const navigateToAgent = useCallback((agentId: string) => {
     const agent = agentById.get(agentId);

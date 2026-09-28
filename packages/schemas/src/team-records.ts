@@ -105,6 +105,9 @@ export const ChannelRecordSchema = z.object({
   memberRole: z.enum(['owner', 'admin', 'member', 'viewer']).nullish(),
   // Whether the caller has muted notifications for this channel (per-member).
   muted: z.boolean().optional(),
+  // Per-member, meaningful on an agent DM: pressing its entry opens the latest
+  // conversation rather than its home (`SetConversationStartBodySchema`).
+  startWithLatestConversation: z.boolean().optional(),
   // Server-computed: may the viewer change this channel right now — rename,
   // archive, add or remove members (`canModifyChannel` — any member of the
   // channel, or an organisation owner/admin; never on a system channel; a DM
