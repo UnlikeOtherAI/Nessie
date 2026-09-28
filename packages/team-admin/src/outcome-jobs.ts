@@ -540,6 +540,10 @@ export const resolveAgentRoutingProfileRoute = async (
   return resolveLiveProfileRoute(prisma, organizationId, routingProfileId, profile.currentRevisionId, true)
 }
 
+export const assertPinnedAgentRoutingProfileRoute = (
+  prisma: Db, organizationId: string, routingProfileId: string, revisionId: string,
+) => resolveLiveProfileRoute(prisma, organizationId, routingProfileId, revisionId)
+
 export const assertOutcomeJobSpecialistInvocation = async (
   prisma: Db,
   input: {
@@ -624,14 +628,18 @@ export const finishOutcomeJob = async (
     || !['planning', 'working', 'needs_access'].includes(job.status)) {
     throw new OutcomeJobError('OUTCOME_JOB_NOT_ACTIVE', 'The job is not ready to finish.', 409)
   }
-  const unresolved = await prisma.outcomeJobAccessBlock.count({
-    where: { outcomeJobId: job.id, status: { in: ['waiting', 'ready', 'resuming'] } },
-  })
-  if (unresolved > 0) {
-    throw new OutcomeJobError('OUTCOME_JOB_ACCESS_PENDING', 'The job is waiting for required access.', 409)
-  }
-  return prisma.outcomeJob.update({
-    where: { id: job.id }, data: { status: 'completed', completedAt: new Date() },
+  return prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`outcome-job:${job.id}`}, 0))`
+    const closed = await tx.outcomeJob.updateMany({
+      where: { id: job.id, status: { in: ['planning', 'working', 'needs_access'] } },
+      data: { status: 'completed', completedAt: new Date() },
+    })
+    if (closed.count !== 1) throw new OutcomeJobError('OUTCOME_JOB_CLOSED', 'This job is closed.', 409)
+    await tx.outcomeJobAccessBlock.updateMany({
+      where: { outcomeJobId: job.id, status: { in: ['waiting', 'ready', 'resuming'] } },
+      data: { status: 'cancelled' },
+    })
+    return tx.outcomeJob.findUniqueOrThrow({ where: { id: job.id } })
   })
 }
 
@@ -779,7 +787,8 @@ export const recordOutcomeJobAccessBlock = async (
   input: OutcomeJobAccessBlockInput,
 ) => {
   const { job } = await requireOutcomeJob(prisma, context, outcomeJobId)
-  if (!job.approvedSetupRevisionId || !['working', 'needs_access'].includes(job.status)) {
+  if ((job.currentSetupRevisionId && !job.approvedSetupRevisionId)
+    || !['planning', 'working', 'needs_access'].includes(job.status)) {
     throw new OutcomeJobError('OUTCOME_JOB_NOT_ACTIVE', 'The job is not active.', 409)
   }
   const run = await prisma.run.findFirst({
