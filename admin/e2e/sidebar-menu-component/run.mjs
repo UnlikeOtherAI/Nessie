@@ -127,7 +127,7 @@ const assertKeyboard = async (page) => {
   assert.deepEqual(reached, ['disclosure', 'link', 'star', 'menu'], 'Tab walks a row\'s controls in order')
 
   await row.locator('[data-menu-part="disclosure"]').press('Enter')
-  assert.equal(await menu.getByText('General', { exact: true }).count(), 0, 'the chevron closes the row')
+  await menu.getByText('General', { exact: true }).waitFor({ state: 'detached' })
   await row.locator('[data-menu-part="disclosure"]').press('Enter')
   await menu.getByText('General', { exact: true }).waitFor()
 
@@ -136,9 +136,9 @@ const assertKeyboard = async (page) => {
   await panel.getByRole('menuitem', { name: 'Project settings' }).waitFor()
   await menu.locator('[data-menu-label="Website"] [data-menu-part="menu"]').click()
   await page.getByRole('menu', { name: 'Actions for Website' }).waitFor()
-  assert.equal(await panel.count(), 0, 'opening a second row menu closes the first')
+  await panel.waitFor({ state: 'detached' })
   await page.keyboard.press('Escape')
-  assert.equal(await page.getByRole('menu').count(), 0, 'Escape closes a row menu')
+  await page.getByRole('menu').waitFor({ state: 'detached' })
 }
 
 const assertBranches = async (page) => {
