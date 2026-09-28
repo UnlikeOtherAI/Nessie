@@ -2,12 +2,14 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
 import { PrismaClient } from '@prisma/client'
+import { ToolCatalog } from '@nessie/runtime'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 
 import { createExecutorMcpSessionManager } from '../../../executor/src/mcp-session-manager.js'
 import { createExecutorToolExecution } from '../../src/run/execute/executor-tool-execution.js'
 import type { ExecutionDependencies, RunContext } from '../../src/run/execute/types.js'
 import { buildExecutorToolset } from '../../src/run/executor-toolset.js'
+import { inspectLocalProgram, type LocalProgramCall } from '../../src/run/local-program-catalog.js'
 import {
   deleteLocalAppsLane,
   LANE_SECRET,
@@ -93,9 +95,15 @@ runDatabaseTest('a launched local-apps run lists a paged catalog once and shapes
       toolset,
     )
 
-    const listing = await execute('executor_mcp_tools', { server: 'kelpie' }, 'provider-call-1', actor)
+    const catalog = new ToolCatalog([])
+    const programCalls = new Map<string, LocalProgramCall>()
+    const listing = await inspectLocalProgram(catalog, toolset, programCalls,
+      { server: 'kelpie' }, 'provider-call-1')
+    if (listing.toolCallRecordId) await toolset.finishCatalogRead(listing.toolCallRecordId,
+      listing.success)
     assert.equal(listing.success, true)
-    assert.match(listing.output.split('\n')[0]!, /^The program `kelpie` offers 40 tools\./)
+    assert.equal(programCalls.size, 40)
+    assert.ok(new TextEncoder().encode(listing.output).length <= 8_000)
     const pages = delivered.filter((entry) => entry.operationKey === 'mcp.tools')
     assert.ok(pages.length > 1, `the catalog should page, got ${pages.length}`)
     assert.deepEqual(pages[0]!.args, { server: 'kelpie' })
@@ -108,8 +116,11 @@ runDatabaseTest('a launched local-apps run lists a paged catalog once and shapes
     assert.equal(listing.toolCallRecordId, rows[0]!.id, 'the model’s call ends the first page')
     assert.ok(rows.slice(1).every((row) => row.endedAt !== null && row.success === true), 'the walk ends the rest')
 
-    const schema = await execute('executor_mcp_tools', { server: 'kelpie', tool: 'tool_003' }, 'provider-call-2', actor)
-    assert.match(schema.output, /Input schema: \{"type":"object","properties":\{"value":\{"type":"string"\}\}\}/)
+    const selectedName = [...programCalls].find(([, call]) => call.tool === 'tool_003')?.[0]
+    assert.ok(selectedName)
+    assert.equal(catalog.execute({ action: 'load', operationIds: [selectedName] }).success, true)
+    assert.deepEqual(catalog.snapshot().descriptors.find((item) => item.toolName === selectedName)?.inputSchema,
+      { type: 'object', properties: { value: { type: 'string' } } })
     assert.equal(delivered.filter((entry) => entry.operationKey === 'mcp.tools').length, pages.length, 'answered from the run’s copy')
 
     const called = await execute('executor_mcp_call', {

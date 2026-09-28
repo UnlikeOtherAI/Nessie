@@ -64,6 +64,7 @@ export type DelegateExecuteContext = {
   ) => Promise<AgenticToolResult>
   builtinNames: ReadonlySet<string>
   recordMcpGuidePage?: (output: string) => Promise<void>
+  recordMcpLoadedSources?: (operationIds: unknown) => Promise<void>
 }
 
 export type DelegateResult = AgenticToolResult & {
@@ -143,6 +144,9 @@ export const runDelegate = async (
         if (result.success && toolArgs.action === 'open'
           && toolArgs.capabilityId === 'connected-apps') {
           await ctx.recordMcpGuidePage?.(result.output)
+        }
+        if (result.success && toolArgs.action === 'load') {
+          await ctx.recordMcpLoadedSources?.(toolArgs.operationIds)
         }
         return { inputSummary: summarizeToolInput(toolArgs), ...result }
       }

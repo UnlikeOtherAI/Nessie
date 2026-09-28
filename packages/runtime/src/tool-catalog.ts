@@ -35,9 +35,26 @@ export const DEFAULT_CATALOG_SCHEMA_BUDGET_TOKENS = 6_000
 const compare = (left: string, right: string): number => left < right ? -1 : left > right ? 1 : 0
 const size = (value: unknown): number => new TextEncoder().encode(JSON.stringify(value)).length
 const RESULT_BUDGET_BYTES = 8_000
-const GUIDE_CHUNK_CHARACTERS = 1_800
+const GUIDE_CHUNK_BYTES = 1_500
 const boundedSummary = (value: string): string => value.length > 600
   ? `${value.slice(0, 597)}...` : value
+const guideParts = (value: string): string[] => {
+  const parts: string[] = []
+  let part = ''
+  let bytes = 0
+  for (const character of value) {
+    const width = size(character) - 2
+    if (part && bytes + width > GUIDE_CHUNK_BYTES) {
+      parts.push(part)
+      part = ''
+      bytes = 0
+    }
+    part += character
+    bytes += width
+  }
+  parts.push(part)
+  return parts
+}
 const fingerprint = (value: unknown): string => {
   const bytes = new TextEncoder().encode(JSON.stringify(value))
   let hash = 2_166_136_261
@@ -237,8 +254,7 @@ export class ToolCatalog {
         ...(!groupId ? reference?.entries ?? [] : []),
       ].sort((a, b) => compare(a.id, b.id))
       const guide = sorted.flatMap((entry) => {
-        const description = entry.guide
-        const parts = description.match(new RegExp(`[\\s\\S]{1,${GUIDE_CHUNK_CHARACTERS}}`, 'g')) ?? ['']
+        const parts = guideParts(entry.guide)
         return parts.map((part, index) => ({ id: entry.id,
           summary: boundedSummary(entry.summary), part: index + 1,
           parts: parts.length, guide: part }))
@@ -261,7 +277,9 @@ export class ToolCatalog {
         ? args['operationIds'].filter((id): id is string => typeof id === 'string') : []
       if (ids.length > 20) return { output: 'Select at most 20 operation IDs per call.', success: false }
       const unknown = ids.filter((id) => !this.operations.has(id))
-      if (unknown.length) return { output: JSON.stringify({ unknown }), success: false }
+      if (unknown.length) return { output: JSON.stringify({ unknown: unknown.map((id) =>
+        id.length > 120 ? `${id.slice(0, 117)}...` : id), unknownCount: unknown.length }),
+      success: false }
       if (action === 'release') {
         for (const id of ids) this.active.delete(id)
         const state = this.snapshot()

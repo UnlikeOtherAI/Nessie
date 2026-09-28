@@ -36,10 +36,13 @@ extension VoiceCallSession {
                 name: name,
                 args: arguments
             )
-            if let catalog = answer.catalog, catalog.revision != catalogRevision,
+            if let catalog = answer.catalog, catalog.sequence > catalogSequence,
                !isTearingDown, credential != nil {
-                catalogRevision = catalog.revision
-                client?.queueCatalogDeclarations(catalog.functionDeclarations.map(\.foundationValue))
+                catalogSequence = catalog.sequence
+                if catalog.revision != catalogRevision {
+                    catalogRevision = catalog.revision
+                    client?.queueCatalogDeclarations(catalog.functionDeclarations.map(\.foundationValue))
+                }
             }
             return answer.result.foundationValue
         } catch let error as NessieVoiceApiError {

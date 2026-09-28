@@ -117,6 +117,28 @@ test('every paginated result budgets its full serialized envelope', () => {
   assert.equal(seen, 30)
 })
 
+test('unknown names and escaped guide text stay bounded with advancing pages', () => {
+  const catalog = new ToolCatalog([operation('read', { type: 'object' })])
+  const unknown = catalog.execute({ action: 'load', operationIds: ['x'.repeat(9_000)] })
+  assert.equal(unknown.success, false)
+  assert.ok(new TextEncoder().encode(unknown.output).length <= 8_000)
+  const escaped = new ToolCatalog([{ ...operation('read'), descriptor: {
+    ...operation('read').descriptor, description: '\u0000'.repeat(1_800),
+  } }])
+  let cursor: number | null = 0
+  let recovered = ''
+  while (cursor !== null) {
+    const output = escaped.execute({ action: 'open', capabilityId: 'mail', cursor }).output
+    assert.ok(new TextEncoder().encode(output).length <= 8_000)
+    const page = JSON.parse(output) as { operations: Array<{ guide: string }>;
+      nextCursor: number | null }
+    assert.ok(page.operations.length > 0)
+    recovered += page.operations.map((entry) => entry.guide).join('')
+    cursor = page.nextCursor
+  }
+  assert.equal(recovered, '\u0000'.repeat(1_800))
+})
+
 test('large active sets keep every receipt below the guide result cap', () => {
   const entries = Array.from({ length: 110 }, (_, index) =>
     operation(`long_operation_${String(index).padStart(3, '0')}_${'a'.repeat(70)}`))

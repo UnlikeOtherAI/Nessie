@@ -147,9 +147,5 @@ runDatabaseTest('the bootstrapped Designer wields identity tools in its home DM 
   )
   for (const toolId of AGENT_DESIGNER_BLUEPRINT.identityToolIds) {
     assert.equal(offered.allowedIds.has(toolId), false, `${toolId} must not be allowed`)
-    assert.ok(
-      !offered.descriptors.some((descriptor) => descriptor.toolName === toolId),
-      `${toolId} must not appear in the schema array`,
-    )
   }
 })

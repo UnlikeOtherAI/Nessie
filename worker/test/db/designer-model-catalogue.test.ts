@@ -156,43 +156,41 @@ runDatabaseTest('the home-DM catalogue lists the person\'s linked plan; the shar
   const home = await loadGlobalAgentCatalogueBlock(prisma, runContextFor(value), {
     actorContext: actorContextFor(value) as never,
     ledgerIdentity: null,
-    toolSpecEnabled: true,
     resolvedToolIds: new Set([
       'agent_create', 'agent_update', 'agent_tool_access_set', 'agent_tool_catalog',
       'account_connections_list', 'executor_list', 'executor_inspect',
     ]),
   })
   assert.ok(home)
-  assert.match(home, /Discover only what this design needs/)
-  assert.doesNotMatch(home, /Tools you can give an agent|Cloud browser setup:|Computers this person/)
-  assert.match(home, /This person's own linked plans \(1\) — a personal model connection, not a connector/)
-  assert.match(home, /- provider subscription\/kimi, model kimi-for-coding — Kimi for Coding/)
+  assert.match(home.brief, /Open agent-design/)
+  assert.doesNotMatch(home.brief, /subscription\/kimi|Tools you can give an agent/)
+  const homeGuide = home.guide.entries[0]!.guide
+  assert.match(homeGuide, /This person's own linked plans \(1\) — a personal model connection, not a connector/)
+  assert.match(homeGuide, /- provider subscription\/kimi, model kimi-for-coding — Kimi for Coding/)
   // No Ledger key here: the deployment half is unreadable and is said to be,
   // rather than reported as a deployment with no models.
-  assert.match(home, /The deployment's model catalogue could not be read just now/)
-  assert.doesNotMatch(home, /lists no selectable models/)
+  assert.match(homeGuide, /The deployment's model catalogue could not be read just now/)
+  assert.doesNotMatch(homeGuide, /lists no selectable models/)
 
   const withoutDiscovery = await loadGlobalAgentCatalogueBlock(prisma, runContextFor(value), {
     actorContext: actorContextFor(value) as never,
     ledgerIdentity: null,
-    toolSpecEnabled: true,
     resolvedToolIds: new Set(['agent_create', 'agent_update']),
   })
   assert.ok(withoutDiscovery)
-  assert.match(withoutDiscovery, /Tools you can give an agent/)
-  assert.doesNotMatch(withoutDiscovery, /Inventory is not preloaded/)
+  assert.match(withoutDiscovery.brief, /Open agent-design/)
+  assert.match(withoutDiscovery.guide.entries[0]!.guide, /Tools you can give an agent/)
 
   // A shared room: the Designer advises everyone there and holds no write
   // verb, so whose plan is linked is not read at all.
   const shared = await loadGlobalAgentCatalogueBlock(prisma, runContextFor(value), {
     actorContext: actorContextFor(value) as never,
     ledgerIdentity: null,
-    toolSpecEnabled: true,
     resolvedToolIds: new Set<string>(),
   })
   assert.ok(shared)
-  assert.match(shared, /This person has linked no plan of their own/)
-  assert.doesNotMatch(shared, /subscription\/kimi/)
+  assert.match(shared.guide.entries[0]!.guide, /This person has linked no plan of their own/)
+  assert.doesNotMatch(shared.guide.entries[0]!.guide, /subscription\/kimi/)
 })
 
 runDatabaseTest('agent_create puts an agent on the named one of two linked accounts', async (t) => {

@@ -63,6 +63,12 @@ runDatabaseTest('a ticket.work run comments on its ticket as the agent and answe
     turns: [
       {
         latencyMs: 0,
+        text: 'Loading the ticket comment operation.',
+        toolCalls: [{ toolCallId: 'ticket-work-load-1', toolName: 'tool_catalog',
+          arguments: { action: 'load', operationIds: ['ticket_comment_add'] } }],
+      },
+      {
+        latencyMs: 0,
         text: 'Taking a look.',
         toolCalls: [{
           toolCallId: 'ticket-work-comment-1',

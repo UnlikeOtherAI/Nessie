@@ -19,8 +19,7 @@ process.env.NESSIE_MODEL_PROVIDER ??= 'openai'
 process.env.NESSIE_MODEL_API_KEY ??= 'mock-token'
 process.env.OPENAI_API_KEY ??= 'mock-token'
 
-// Same tool call and answer as `channel-list-tool`, with scripted visible
-// reasoning on both turns so the run's thought log is exercised too.
+// Discover, load and call channel_list with visible reasoning on every turn.
 const SCENARIO = 'reasoning-tool-answer'
 const EXPECTED_ANSWER =
   'The team has a handful of channels, including the one we are talking in right now.'
@@ -101,8 +100,8 @@ const main = async (): Promise<void> => {
       'reasoning chunks persisted',
     )
     const toolChunks = thinking.filter((chunk) => chunk.kind === 'tool')
-    assert.equal(toolChunks.length, 1, 'one tool line per tool call')
-    assert.equal(toolChunks[0]?.content, 'Using List Channels.')
+    assert.equal(toolChunks.length, 3, 'one tool line per catalog or operation call')
+    assert.equal(toolChunks.at(-1)?.content, 'Using List Channels.')
     // Ordering is the log: the reasoning that led to the call precedes it.
     assert.equal(thinking[0]?.kind, 'reasoning')
     assert.ok(
@@ -114,9 +113,10 @@ const main = async (): Promise<void> => {
     const toolCalls = await pipeline.prisma.toolCall.findMany({
       where: { runId: seeded.runId },
     })
-    assert.equal(toolCalls.length, 1, 'exactly one tool call ran')
-    assert.equal(toolCalls[0]?.toolName, 'channel_list')
-    assert.equal(toolCalls[0]?.success, true)
+    assert.equal(toolCalls.length, 3, 'guide, load, and channel operation ran')
+    assert.deepEqual(toolCalls.map((call) => call.toolName).sort(),
+      ['channel_list', 'tool_catalog', 'tool_catalog'])
+    assert.ok(toolCalls.every((call) => call.success))
 
     // `run.timing` is written in executeRunJob's `finally`, deliberately AFTER
     // the run row reaches a terminal status — a telemetry write must never be
@@ -135,13 +135,13 @@ const main = async (): Promise<void> => {
     const timing = timingEvents[0]?.payload as Record<string, unknown>
     assert.equal(timing['outcome'], 'completed')
     assert.equal(timing['runId'], seeded.runId)
-    assert.equal(timing['inferenceCount'], 3, 'two scripted turns and one completion review timed')
-    assert.equal(timing['toolCount'], 1)
+    assert.equal(timing['inferenceCount'], 5, 'four scripted turns and one completion review timed')
+    assert.equal(timing['toolCount'], 3)
 
     const ledgerEvents = await pipeline.prisma.tokenLedgerEvent.findMany({
       where: { runId: seeded.runId },
     })
-    assert.equal(ledgerEvents.length, 3, 'one ledger event per main or review invocation')
+    assert.equal(ledgerEvents.length, 5, 'one ledger event per main or review invocation')
     assert.equal(ledgerEvents.filter((event) =>
       (event.metadata as Record<string, unknown> | null)?.utilityPurpose === 'follow_up_review').length,
     1, 'exactly one completion review is metered')
@@ -164,7 +164,7 @@ const main = async (): Promise<void> => {
     })
     assert.equal(task.status, 'done')
 
-    assert.equal(server.stats().requests, 3, 'mock provider served two main turns and the completion review')
+    assert.equal(server.stats().requests, 5, 'mock provider served four main turns and the completion review')
 
     console.log('[smoke] PASS: message → run → tool call → completion')
     console.log(

@@ -79,6 +79,28 @@ test('connected-app capability opens a service index before its operation group'
   assert.deepEqual(group.operations.map((item) => item.id), ['mcp:example:read'])
 })
 
+test('a read-only Designer can page its reference without acquiring design verbs', () => {
+  const catalog = createRunToolCatalog({ builtins: [], executorDescriptors: [],
+    mcpToolset: { entries: [] } as never,
+    additionalGuides: [{ capabilityId: 'agent-design', capabilityLabel: 'Agent design reference',
+      capabilityBrief: 'Inspect agent design choices.',
+      entries: [{ id: 'reference', summary: 'Design guide', guide: 'x'.repeat(18_000) }] }],
+  })
+  assert.deepEqual(catalog.snapshot().descriptors.map((item) => item.toolName), ['tool_catalog'])
+  let cursor: number | null = 0
+  let recovered = ''
+  while (cursor !== null) {
+    const result = catalog.execute({ action: 'open', capabilityId: 'agent-design', cursor })
+    assert.equal(result.success, true)
+    assert.ok(new TextEncoder().encode(result.output).length <= 8_000)
+    const page = JSON.parse(result.output) as { operations: Array<{ guide: string }>;
+      nextCursor: number | null }
+    recovered += page.operations.map((item) => item.guide).join('')
+    cursor = page.nextCursor
+  }
+  assert.equal(recovered, 'x'.repeat(18_000))
+})
+
 test('a temporary context selects across builtin, connector and local operations', () => {
   const catalog = createRunToolCatalog({
     builtins: BUILTIN_TOOL_DEFINITIONS.filter((tool) => tool.id === 'web_search'),

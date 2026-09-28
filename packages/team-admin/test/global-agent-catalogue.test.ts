@@ -707,18 +707,3 @@ test('a face that resolved no restricted verb keeps the plain restriction labels
   assert.match(rendered, /executor_agent_grant_prepare — Personal Assistant only/)
   assert.doesNotMatch(rendered, /Verbs you hold in this conversation/)
 })
-
-test('on-demand Designer inventory keeps discovery and model choices without copying tool lists or browser setup', () => {
-  const inline = block()
-  const deferred = buildGlobalAgentCatalogueBlock({
-    inventory: 'deferred', models: null, writeSurface: 'agent_tools',
-    protectedAccess: { canInspect: true, canSet: true, canSetDeepWater: true },
-  })
-  assert.match(deferred, /agent_tool_catalog\(query\)/)
-  assert.match(deferred, /tool_catalog opens capability guides/)
-  assert.match(deferred, /account_connections_list/)
-  assert.match(deferred, /executor_list\/inspect/)
-  assert.match(deferred, /model catalogue could not be read/)
-  assert.doesNotMatch(deferred, /Cloud browser setup:|Tools you can give an agent|5e1b3c8a-0000/)
-  assert.ok(deferred.length < inline.length)
-})

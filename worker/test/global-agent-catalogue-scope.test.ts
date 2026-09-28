@@ -55,7 +55,6 @@ const load = (systemSlug: string | null) =>
   loadGlobalAgentCatalogueBlock(unreachablePrisma, contextFor(systemSlug), {
     actorContext,
     ledgerIdentity: null,
-    toolSpecEnabled: true,
     resolvedToolIds: new Set<string>(),
   })
 

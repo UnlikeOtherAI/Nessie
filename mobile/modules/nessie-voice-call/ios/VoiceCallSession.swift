@@ -27,6 +27,7 @@ final class VoiceCallSession: AgentCallSession {
     private(set) var handoff: VoiceAssistantHandoff?
     var client: GeminiLiveClient?
     var catalogRevision: String?
+    var catalogSequence = 0
     private let collector = VoiceTranscriptCollector()
     private var usage: VoiceUsageRelay?
     private var durationCapTask: Task<Void, Never>?
@@ -59,6 +60,7 @@ final class VoiceCallSession: AgentCallSession {
         let session = try await api.startSession()
         credential = session
         catalogRevision = session.catalogRevision
+        catalogSequence = session.catalogSequence
         agentName = session.agentName
         onChange?()
 
@@ -162,6 +164,7 @@ final class VoiceCallSession: AgentCallSession {
         usage = nil
         credential = nil
         catalogRevision = nil
+        catalogSequence = 0
         startedAt = nil
         liveAssistantText = ""
         assistantSpeaking = false
@@ -187,9 +190,12 @@ final class VoiceCallSession: AgentCallSession {
         // rotation keeps the usage stream and the single transcript slot
         // attached to this call rather than starting a second one.
         let rotated = try await api.rotateSession(session.voiceSessionId)
-        if rotated.catalogRevision != catalogRevision {
-            catalogRevision = rotated.catalogRevision
-            client?.applyCatalogDeclarations(rotated.functionDeclarations.map(\.foundationValue))
+        if rotated.catalogSequence >= catalogSequence {
+            catalogSequence = rotated.catalogSequence
+            if rotated.catalogRevision != catalogRevision {
+                catalogRevision = rotated.catalogRevision
+                client?.applyCatalogDeclarations(rotated.functionDeclarations.map(\.foundationValue))
+            }
         }
         return GeminiCredential(
             accessToken: rotated.accessToken,

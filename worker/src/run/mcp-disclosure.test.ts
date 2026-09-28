@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createConsumedSourceSink } from './execute/disclosure-basis.js'
-import { recordMcpGuidePageSources } from './mcp-disclosure.js'
+import { recordMcpGuidePageSources, recordMcpLoadedSources } from './mcp-disclosure.js'
 import type { McpToolEntry } from './mcp-toolset.js'
 
 const entries = [
@@ -29,4 +29,13 @@ test('public channel metadata adds no needless restriction', async () => {
     operations: [{ id: 'group:public' }],
   }))
   assert.deepEqual(sink.list(), [])
+})
+
+test('loading a private connector schema records its source even without opening the guide', async () => {
+  const sink = createConsumedSourceSink()
+  await recordMcpLoadedSources({} as never, sink, entries, ['private_read', 'project_read'])
+  assert.deepEqual(sink.list(), [
+    { scopeType: 'user', scopeId: 'person-1' },
+    { scopeType: 'project', scopeId: 'project-1' },
+  ])
 })

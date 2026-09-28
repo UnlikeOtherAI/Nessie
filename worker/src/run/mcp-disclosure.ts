@@ -35,3 +35,21 @@ export const recordMcpGuidePageSources = async (
   }
   for (const scope of scopes.values()) await recordMcpSourceScope(prisma, sink, scope)
 }
+
+/** Loading exact schemas also discloses descriptions to the provider context. */
+export const recordMcpLoadedSources = async (
+  prisma: PrismaClient,
+  sink: ConsumedSourceSink | undefined,
+  entries: readonly McpToolEntry[],
+  operationIds: unknown,
+): Promise<void> => {
+  if (!sink || !Array.isArray(operationIds)) return
+  const ids = new Set(operationIds.filter((id): id is string => typeof id === 'string'))
+  const scopes = new Map<string, { scopeType: string; scopeId: string }>()
+  for (const entry of entries) {
+    if (!ids.has(entry.exposedName)) continue
+    scopes.set(`${entry.scopeType}:${entry.scopeId}`, { scopeType: entry.scopeType,
+      scopeId: entry.scopeId })
+  }
+  for (const scope of scopes.values()) await recordMcpSourceScope(prisma, sink, scope)
+}

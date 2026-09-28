@@ -177,7 +177,7 @@ test('owner management does not confer unrelated team connector use', async () =
     requiresExplicitGrant: false }), true)
 })
 
-test('unattended agent can use organization connectors but no private scopes', async () => {
+test('unattended agent uses its bound room scope but no unrelated private scopes', async () => {
   const scope = await loadMcpRunScopeContext({} as never, {
     actor: { actorType: 'agent', actorId: 'agent-1' }, tenant: { organizationId: 'org-1',
       teamId: 'ambient-team' }, actionContext: { effectiveUserId: null },
@@ -185,5 +185,7 @@ test('unattended agent can use organization connectors but no private scopes', a
   assert.equal(exposed({ ctx: scope, instance: { scopeType: 'organization', scopeId: 'org-1' },
     requiresExplicitGrant: false }), true)
   assert.equal(exposed({ ctx: scope, instance: { scopeType: 'team', scopeId: 'ambient-team' },
+    requiresExplicitGrant: false }), true)
+  assert.equal(exposed({ ctx: scope, instance: { scopeType: 'team', scopeId: 'other-team' },
     requiresExplicitGrant: false }), false)
 })

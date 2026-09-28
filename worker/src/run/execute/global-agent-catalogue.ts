@@ -1,7 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import { loadConfig } from '@nessie/config'
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import type { LedgerIdentityService } from '@nessie/runtime'
+import type { CatalogGuide, LedgerIdentityService } from '@nessie/runtime'
 import { listExecutorCatalogueFacts } from '@nessie/executor-manage'
 import {
   buildGlobalAgentCatalogueBlock,
@@ -40,10 +40,9 @@ export const loadGlobalAgentCatalogueBlock = async (
   input: {
     actorContext: AuthorizedActionContext
     ledgerIdentity: LedgerIdentityService | null
-    catalogAvailable: boolean
     resolvedToolIds: ReadonlySet<string>
   },
-): Promise<string | null> => {
+): Promise<{ brief: string; guide: CatalogGuide; sourceUserId: string | null } | null> => {
   const blueprint = getGlobalAgentBlueprint(context.agent.systemSlug)
   if (!blueprint) return null
   // "Global agent" is the tier, not the subject. The block is eighteen thousand
@@ -69,19 +68,14 @@ export const loadGlobalAgentCatalogueBlock = async (
     ? 'agent_tools'
     : 'read_only'
 
-  // Defer only when this run can retrieve every omitted inventory.
-  const deferredInventory = writeSurface === 'agent_tools' && input.catalogAvailable
-    && ['agent_tool_catalog', 'account_connections_list', 'executor_list', 'executor_inspect']
-      .every((toolId) => input.resolvedToolIds.has(toolId))
-
   const [catalogue, executors, modelOptions, avatarStyle] = await Promise.all([
-    deferredInventory ? null : loadAgentToolCatalog(prisma, {
+    loadAgentToolCatalog(prisma, {
       organizationId: context.channel.organizationId,
     }),
     // Best-effort in exactly the model catalogue's sense: a design
     // conversation is still worth having when a read fails, and `null` is the
     // block's own word for "could not be read", never for "there are none".
-    deferredInventory ? null : listExecutorCatalogueFacts(prisma, input.actorContext).catch(() => null),
+    listExecutorCatalogueFacts(prisma, input.actorContext).catch(() => null),
     // The same two sources the model picker composes (`GET /api/agents/models`):
     // the deployment's Ledger catalogue, minus the pairs the organisation or
     // team switched off, and the person's own linked plans. Reading Ledger
@@ -112,7 +106,7 @@ export const loadGlobalAgentCatalogueBlock = async (
       : null,
   ])
 
-  return buildGlobalAgentCatalogueBlock({
+  const reference = buildGlobalAgentCatalogueBlock({
     // What the run actually resolved, never what the blueprint hopes for: a
     // grant verb withheld for this run must not be described as available.
     protectedAccess: {
@@ -121,7 +115,7 @@ export const loadGlobalAgentCatalogueBlock = async (
       canSetDeepWater: input.resolvedToolIds.has('agent_deepwater_access_set'),
     },
     avatarStyle,
-    ...(catalogue ? { catalogue, executors } : { inventory: 'deferred' as const }),
+    catalogue, executors,
     // A restricted verb this run resolved is one of its OWN, and the block
     // must say so: the restricted list's "Personal Assistant only" label is
     // about what a designed agent may hold, and reading it as "not usable
@@ -134,4 +128,17 @@ export const loadGlobalAgentCatalogueBlock = async (
     models: modelOptions ? modelOptions.options : null,
     writeSurface,
   })
+  return {
+    brief: 'Agent design reference is available through tool_catalog. Open agent-design to inspect '
+      + 'current tool options, model choices, computers, setup limits and design workflow. '
+      + (writeSurface === 'agent_tools'
+        ? 'This private conversation can apply the design verbs it has been granted.'
+        : 'In this shared conversation, discuss the design and hand creation or edits to the private Designer.'),
+    guide: { capabilityId: 'agent-design', capabilityLabel: 'Agent design reference',
+      capabilityBrief: 'Inspect available agent tool options, model choices, computers, setup prerequisites '
+        + 'and access limits. This reference grants no design operation.',
+      entries: [{ id: 'agent-design-reference', summary: 'Current agent design guide',
+        guide: reference }] },
+    sourceUserId: requesterUserId,
+  }
 }

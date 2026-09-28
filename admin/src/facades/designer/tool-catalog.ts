@@ -6,7 +6,7 @@ import {
   mcpToolPolicyDefault,
 } from '@nessie/schemas'
 import type { ToolDescriptor } from '../../lib/api-client'
-import { useMcpToolRegistry } from '../tool-grants/hooks'
+import { useMcpToolRegistry, type McpToolRegistryRecord } from '../tool-grants/hooks'
 import { useTools } from '../tools/hooks'
 
 /**
@@ -143,6 +143,21 @@ export const isDesignerCatalogBuiltin = (
 ): boolean => isAgentToolAccessBuiltin(tool)
   && (!tool.requiresExplicitGrant || (includeProtectedExplicit && registryEntryId !== undefined))
 
+/** The same scope-aware projection used by the hook and its access tests. */
+export const designerConnectorOptions = (
+  tools: readonly McpToolRegistryRecord[],
+): DesignerToolOption[] => tools.filter((tool) => !tool.builtin && tool.enabled
+  && tool.status === 'active'
+  && !mcpToolPolicyDefault({ requiresExplicitGrant: tool.requiresExplicitGrant },
+    tool.scopeKey).allowMode).map((tool) => ({
+  key: tool.id,
+  label: tool.label,
+  description: tool.description,
+  kind: 'mcp',
+  ...mcpToolPolicyDefault({ requiresExplicitGrant: tool.requiresExplicitGrant }, tool.scopeKey),
+  group: CONNECTOR_GROUP,
+}))
+
 export const useDesignerToolCatalog = (
   includeConnectors: boolean,
   includeProtectedExplicit = false,
@@ -179,24 +194,7 @@ export const useDesignerToolCatalog = (
         } : {}),
       }))
 
-    const connectors: DesignerToolOption[] = (
-      includeConnectors ? registryQuery.data ?? [] : []
-    )
-      .filter(
-        (tool) =>
-          !tool.builtin
-          && tool.enabled
-          && tool.status === 'active'
-          && !tool.requiresExplicitGrant,
-      )
-      .map((tool) => ({
-        key: tool.id,
-        label: tool.label,
-        description: tool.description,
-        kind: 'mcp' as const,
-        ...mcpToolPolicyDefault({ requiresExplicitGrant: tool.requiresExplicitGrant }, tool.scopeKey),
-        group: CONNECTOR_GROUP,
-      }))
+    const connectors = designerConnectorOptions(includeConnectors ? registryQuery.data ?? [] : [])
 
     return [...builtin, ...connectors]
   }, [builtinQuery.data, includeConnectors, includeProtectedExplicit, registryQuery.data])

@@ -4,6 +4,7 @@ import { mcpToolPolicyDefault } from '@nessie/schemas'
 
 import {
   buildToolPolicy,
+  designerConnectorOptions,
   isAgentToolAccessBuiltin,
   isDesignerCatalogBuiltin,
   personalAssistantToolOptions,
@@ -86,6 +87,15 @@ test('a user install is default-on even with explicit-grant metadata', () => {
     'mcp:org-1:user:person-1'), { allowMode: false, defaultEnabled: true })
   assert.deepEqual(mcpToolPolicyDefault({ requiresExplicitGrant: true },
     'mcp:org-1:team:team-1'), { allowMode: true, defaultEnabled: false })
+  const options = designerConnectorOptions([{ id: 'personal-row', label: 'Personal',
+    description: 'Search', builtin: false, enabled: true, status: 'active',
+    requiresExplicitGrant: true, scopeKey: 'mcp:org-1:user:person-1' },
+  { id: 'shared-row', label: 'Shared', description: 'Search', builtin: false,
+    enabled: true, status: 'active', requiresExplicitGrant: true,
+    scopeKey: 'mcp:org-1:team:team-1' }] as never)
+  assert.deepEqual(options.map((item) => item.key), ['personal-row'])
+  assert.deepEqual(buildToolPolicy(options, { 'personal-row': false }),
+    { 'personal-row': false })
 })
 
 

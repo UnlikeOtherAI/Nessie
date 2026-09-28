@@ -2,6 +2,7 @@ import {
   BUILTIN_TOOL_DEFINITIONS,
   HISTORY_LOOKUP_TOOL_ID,
   TOOL_CATALOG_NAME,
+  type CatalogGuide,
   type InvocationRecord,
   type ProviderMessage,
 } from '@nessie/runtime'
@@ -14,7 +15,7 @@ import type { CrashCheckpointWriter } from './crash-checkpoint.js'
 import { buildContextPlan } from '../context-window.js'
 import { createRunToolCatalog, restoreRunCatalog } from '../tool-catalog-adapter.js'
 import { createLocalProgramRun } from '../local-program-catalog.js'
-import { recordMcpGuidePageSources } from '../mcp-disclosure.js'
+import { recordMcpGuidePageSources, recordMcpLoadedSources } from '../mcp-disclosure.js'
 import { runDelegate } from '../delegate.js'
 import { runHistoryLookup } from '../history-lookup.js'
 import type { ExecutorToolset } from '../executor-toolset.js'
@@ -75,6 +76,8 @@ export const runExecutionAgentLoop = async (
     projectOperatorToolIds: ReadonlySet<string>
     liveRequester: boolean
     initialMessages: ProviderMessage[]
+    catalogGuides?: readonly CatalogGuide[]
+    catalogGuideSourceUserId?: string | null
     inference: RunInference
     /** DeepWater turns retain their own recovery matrix and never suspend. */
     isHandoffTurn: boolean
@@ -113,6 +116,7 @@ export const runExecutionAgentLoop = async (
     builtins: allowedBuiltinDefinitions,
     mcpToolset: input.mcpToolset,
     executorDescriptors: input.executorToolset.descriptors,
+    additionalGuides: input.catalogGuides,
     selectedOperationIds: input.selectedOperationIds,
   })
   const localPrograms = await createLocalProgramRun({ catalog, toolset: input.executorToolset,
@@ -294,6 +298,14 @@ export const runExecutionAgentLoop = async (
         await recordMcpGuidePageSources(deps.prisma, context.consumedSources,
           input.mcpToolset.entries, result.output)
       }
+      if (result.success && args.action === 'open' && args.capabilityId === 'agent-design'
+        && input.catalogGuideSourceUserId) {
+        context.consumedSources?.add({ scopeType: 'user', scopeId: input.catalogGuideSourceUserId })
+      }
+      if (result.success && args.action === 'load') {
+        await recordMcpLoadedSources(deps.prisma, context.consumedSources,
+          input.mcpToolset.entries, args.operationIds)
+      }
       return { inputSummary: summarizeToolInput(args), ...result }
     }
     if (toolName === 'react') {
@@ -339,6 +351,8 @@ export const runExecutionAgentLoop = async (
         mcpToolset: input.mcpToolset,
         recordMcpGuidePage: (output) => recordMcpGuidePageSources(deps.prisma,
           context.consumedSources, input.mcpToolset.entries, output),
+        recordMcpLoadedSources: (operationIds) => recordMcpLoadedSources(deps.prisma,
+          context.consumedSources, input.mcpToolset.entries, operationIds),
         runInference: input.inference.runUtility,
         authorizeSubAgentTool: authorizeSubAgentTool(mcpExposedNames),
         executeBuiltinTool: (

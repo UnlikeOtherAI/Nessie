@@ -71,7 +71,7 @@ const credential = {
   newSessionExpiresAt: new Date(Date.now() + 30_000).toISOString(),
   voiceName: 'Puck', systemInstruction: 'Speak clearly.', seedTurns: [],
   functionDeclarations: [{ name: 'tool_catalog', parameters: { type: 'OBJECT' } }],
-  catalogRevision: 'initial', limits: {}, channelId: 'channel-1', threadId: 'thread-1',
+  catalogRevision: 'initial', catalogSequence: 0, limits: {}, channelId: 'channel-1', threadId: 'thread-1',
   agentId: 'agent-1', agentName: 'Nessie',
 }
 
@@ -87,19 +87,21 @@ test('voice reload waits for a fresh handle, drains an update during rotation, a
   let resolveFirstRotation: ((value: unknown) => void) | null = null
   let rotations = 0
   let revision = 'loaded-1'
+  let sequence = 1
   const declarations = () => [{ name: 'tool_catalog' }, { name: 'web_search' },
     ...(revision === 'loaded-2' ? [{ name: 'conversation_history' }] : [])]
   const api = {
     ensureInstallation: async () => 'installation-1',
     startSession: async () => credential,
     runTool: async () => ({ result: { ok: true }, catalog: {
-      revision, functionDeclarations: declarations(),
+      revision, sequence, functionDeclarations: declarations(),
     } }),
     rotateSession: async () => {
       rotations += 1
       if (rotations === 1) return new Promise((resolve) => { resolveFirstRotation = resolve })
       return { ...credential, accessToken: `rotated-${rotations}`,
-        catalogRevision: revision, functionDeclarations: declarations() }
+        catalogRevision: revision, catalogSequence: sequence,
+        functionDeclarations: declarations() }
     },
     endSession: async () => undefined,
     reportUsage: async () => undefined,
@@ -120,13 +122,15 @@ test('voice reload waits for a fresh handle, drains an update during rotation, a
     assert.equal(rotations, 1)
 
     revision = 'loaded-2'
+    sequence = 2
     first.emit({ toolCall: { functionCalls: [{ id: 'call-2', name: 'tool_catalog', args: {
       action: 'load', operationIds: ['conversation_history'],
     } }] } })
     await tick()
     first.emit({ sessionResumptionUpdate: { resumable: true, newHandle: 'handle-2' } })
     resolveFirstRotation?.({ ...credential, accessToken: 'rotated-1',
-      catalogRevision: 'loaded-1', functionDeclarations: [{ name: 'tool_catalog' },
+      catalogRevision: 'loaded-1', catalogSequence: 1,
+      functionDeclarations: [{ name: 'tool_catalog' },
         { name: 'web_search' }] })
     await tick()
     await tick()
@@ -138,6 +142,7 @@ test('voice reload waits for a fresh handle, drains an update during rotation, a
     }).sessionResumption.handle, 'handle-2')
 
     revision = 'loaded-3'
+    sequence = 3
     const latest = Socket.instances.at(-1)!
     latest.emit({ setupComplete: {} })
     latest.emit({ toolCall: { functionCalls: [{ id: 'call-3', name: 'tool_catalog', args: {
@@ -150,6 +155,55 @@ test('voice reload waits for a fresh handle, drains an update during rotation, a
     await tick()
     assert.equal(Socket.instances.length, countBeforeHangup)
   } finally {
+    call.dispose()
+    restore()
+  }
+})
+
+test('an older catalog reply arriving last cannot roll back the selected voice tools', async () => {
+  const restore = installBrowserFakes()
+  const replies = new Map<string, (value: unknown) => void>()
+  const api = {
+    ensureInstallation: async () => 'installation-1',
+    startSession: async () => credential,
+    runTool: async (_sessionId: string, call: { providerCallId: string }) =>
+      new Promise((resolve) => { replies.set(call.providerCallId, resolve) }),
+    rotateSession: async () => ({ ...credential, accessToken: 'rotated',
+      catalogRevision: 'newer', catalogSequence: 2,
+      functionDeclarations: [{ name: 'tool_catalog' }, { name: 'web_search' },
+        { name: 'conversation_history' }] }),
+    endSession: async () => undefined,
+    reportUsage: async () => undefined,
+  }
+  const call = createVoiceCall({ api: api as never, onState: () => undefined })
+  try {
+    await call.start()
+    const first = Socket.instances[0]!
+    first.emit({ setupComplete: {} })
+    first.emit({ sessionResumptionUpdate: { resumable: true, newHandle: 'handle-0' } })
+    first.emit({ toolCall: { functionCalls: [
+      { id: 'older', name: 'tool_catalog', args: { action: 'load', operationIds: ['web_search'] } },
+      { id: 'newer', name: 'tool_catalog', args: { action: 'load', operationIds: ['conversation_history'] } },
+    ] } })
+    await tick()
+    replies.get('newer')?.({ result: { ok: true }, catalog: {
+      revision: 'newer', sequence: 2,
+      functionDeclarations: [{ name: 'tool_catalog' }, { name: 'web_search' },
+        { name: 'conversation_history' }],
+    } })
+    await tick()
+    replies.get('older')?.({ result: { ok: true }, catalog: {
+      revision: 'older', sequence: 1,
+      functionDeclarations: [{ name: 'tool_catalog' }, { name: 'web_search' }],
+    } })
+    await tick()
+    first.emit({ sessionResumptionUpdate: { resumable: true, newHandle: 'handle-1' } })
+    await tick()
+    assert.deepEqual(namesInSetup(Socket.instances.at(-1)!),
+      ['tool_catalog', 'web_search', 'conversation_history'])
+    assert.equal(Socket.instances.length, 2, 'one rotation settles the latest revision')
+  } finally {
+    await call.end()
     call.dispose()
     restore()
   }

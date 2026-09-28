@@ -230,9 +230,9 @@ export const createVoiceToolCatalog = (): ToolCatalog => new ToolCatalog(
   })),
 )
 
-const voiceCatalogForSession = async (
+const voiceCatalogStateForSession = async (
   prisma: PrismaClient | Prisma.TransactionClient, sessionId: string,
-): Promise<ToolCatalog> => {
+): Promise<{ catalog: ToolCatalog; sequence: number }> => {
   const catalog = createVoiceToolCatalog()
   const [last] = await prisma.$queryRaw<Array<{ result: Prisma.JsonValue }>>`
     SELECT result FROM voice_tool_calls
@@ -248,8 +248,13 @@ const voiceCatalogForSession = async (
     && result['catalogRevision'].split(':')[0] === catalog.snapshot().revision.split(':')[0]) {
     catalog.restore(ids)
   }
-  return catalog
+  return { catalog, sequence: typeof result?.['catalogSequence'] === 'number'
+    ? result['catalogSequence'] : 0 }
 }
+
+const voiceCatalogForSession = async (
+  prisma: PrismaClient | Prisma.TransactionClient, sessionId: string,
+): Promise<ToolCatalog> => (await voiceCatalogStateForSession(prisma, sessionId)).catalog
 
 /** Declarations for Gemini's `setup`, in a fixed order. */
 export const voiceToolDeclarations = (activeIds: readonly string[] = []): Array<Record<string, unknown>> => {
@@ -266,10 +271,11 @@ export const voiceSessionCatalog = async (
 ): Promise<{
   functionDeclarations: Array<Record<string, unknown>>
   revision: string
+  sequence: number
 }> => {
-  const catalog = await voiceCatalogForSession(prisma, sessionId)
+  const { catalog, sequence } = await voiceCatalogStateForSession(prisma, sessionId)
   return { functionDeclarations: voiceToolDeclarations(catalog.snapshot().activeIds),
-    revision: catalog.snapshot().revision }
+    revision: catalog.snapshot().revision, sequence }
 }
 
 /** The names the model has, for the system instruction — so it stops guessing. */
@@ -305,7 +311,7 @@ export type RunVoiceToolCallInput = {
 }
 
 export type RunVoiceToolCallResult = {
-  catalog?: { functionDeclarations: Array<Record<string, unknown>>; revision: string }
+  catalog?: { functionDeclarations: Array<Record<string, unknown>>; revision: string; sequence: number }
   result: Record<string, unknown>
   replayed: boolean
 }
@@ -364,7 +370,8 @@ export const runVoiceToolCall = async (
       await tx.voiceSession.update({ where: { id: input.session.id },
         data: { toolCallCount: { increment: 1 } } })
       return { result, replayed: false, catalog: {
-        functionDeclarations: voiceToolDeclarations(state.activeIds), revision: state.revision } }
+        functionDeclarations: voiceToolDeclarations(state.activeIds), revision: state.revision,
+        sequence: session.toolCallCount + 1 } }
     })
   }
   const existing = await prisma.voiceToolCall.findUnique({
