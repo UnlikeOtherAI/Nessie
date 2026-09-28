@@ -480,8 +480,13 @@ export const claimCommsReply: (prisma: PrismaClient, input: {
   inReplyToMessageId: string; idempotencyKey: string; body: string
   expectedRevision: number; expectedSendFenceRevision: number
   author: CommsReplyAuthor
-}) => Promise<boolean>
+  /** An agent author's reply limits, counted in this transaction. */
+  limits?: { perHour: number; perDay: number }
+}) => Promise<'claimed' | 'changed' | 'limit'>
 ```
+
+`changed` is a lost claim: a new message, a takeover or another send.
+`limit` is an agent author at one of its limits; nothing is written.
 
 The Meta dispatch is `packages/team-admin/src/comms-meta-reply.ts`:
 
