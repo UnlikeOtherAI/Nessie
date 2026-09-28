@@ -25,7 +25,10 @@ export const FINANCE_RESEARCH_REQUESTED_EVENT = defineInternalEvent({
       question: z.string().max(4_000),
       constraints: z.array(z.string().max(500)).max(20),
     }).strict(),
-    /** Set instead of `brief.question` when the brief is longer than the inline limit: the agent reads it with kb_page_read. */
+    /**
+     * Set instead of `brief.question` when the brief is longer than the inline
+     * limit: the agent reads it with kb_page_read.
+     */
     briefPageId: z.string().uuid().nullable(),
   }).strict(),
   summarySchema: z.object({ requestId: z.string().uuid(), correlationId: z.string().max(200) }).strict(),

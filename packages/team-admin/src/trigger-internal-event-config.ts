@@ -122,7 +122,9 @@ const resolveTargetChannel = async (
   }
   const hook = installHooksFor(entry.name).resolveTargetChannel
   if (!hook) throw new Error(`${entry.name} opens its threads in a channel of its own, but no install hook names it.`)
-  const { channelId } = await hook(tx, { organizationId: input.agent.organizationId, scopeRef, agentId: input.agent.id })
+  const { channelId } = await hook(tx, {
+    organizationId: input.agent.organizationId, scopeRef, agentId: input.agent.id,
+  })
   if (input.targetChannelId && input.targetChannelId !== channelId) {
     refuse([{ path: 'targetChannelId', reason: 'this event opens its threads in a channel of its own; leave targetChannelId out' }])
   }
@@ -247,7 +249,9 @@ export const internalEventTriggerResumeRefusal = async (
     author: resumer,
     config: internalEventConfigAsInput(trigger.config),
     excludeTriggerId: trigger.id,
-    ...(trigger.eventName && trigger.scopeRef ? { existing: { eventName: trigger.eventName, scopeRef: trigger.scopeRef } } : {}),
+    ...(trigger.eventName && trigger.scopeRef
+      ? { existing: { eventName: trigger.eventName, scopeRef: trigger.scopeRef } }
+      : {}),
     targetChannelId: trigger.targetChannelId,
   })
   try {
