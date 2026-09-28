@@ -22,7 +22,7 @@ test('URL state never changes the semantic route: search/hash normalize away', (
   assert.equal(phoneRouteHasBackDepth('/projects/proj_a?tab=board'), true)
 })
 
-test('tab roots retain contextual-list pages while Clients uses its Inbox outlet', () => {
+test('tab roots with a section menu show it as their page; Clients opens the Inbox beneath it', () => {
   assert.deepEqual(
     ['/channels', '/comms', '/projects', '/knowledge-base', '/admin', '/settings', '/search']
       .map(isPhoneTabRoot),
@@ -31,7 +31,18 @@ test('tab roots retain contextual-list pages while Clients uses its Inbox outlet
   // A dashboard is a project's, not a tab root.
   assert.equal(isPhoneTabRoot('/projects/p1/dashboards'), false)
   assert.equal(phoneTabRootHasContextualList('/channels'), true)
-  assert.equal(phoneTabRootHasContextualList('/comms'), false)
+  // The Clients menu is the tab's page (the iPhone shell draws no web header,
+  // so a drawer behind one was unreachable); the Inbox is a screen under it.
+  assert.equal(phoneTabRootHasContextualList('/comms'), true)
+  assert.equal(isPhoneTabRoot('/comms/inbox'), false)
+  assert.equal(getPhoneNavigationBackTarget('/comms/inbox')?.pathname, '/comms')
+  assert.equal(getPhoneNavigationBackTarget('/comms/conversations/c1')?.pathname, '/comms/inbox')
+  // A phone pushes the Inbox over the menu and a conversation over the Inbox;
+  // the wide Inbox draws its conversation beside the list, so nothing moves.
+  assert.equal(getPhoneNavigationDirection('/comms', '/comms/inbox'), 'forward')
+  assert.equal(getPhoneNavigationDirection('/comms/inbox', '/comms/conversations/c1'), 'forward')
+  assert.equal(getPhoneNavigationDirection('/comms/inbox', '/comms/conversations/c1', 'split'), null)
+  assert.equal(getPhoneNavigationDirection('/comms/conversations/c1', '/comms/conversations/c1/client', 'split'), null)
   assert.equal(phoneTabRootHasContextualList('/projects'), true)
   // Knowledge lost its secondary sidebar with the redesign, so on a phone its
   // root screen is the outlet — the Documents Finder's own root column —
