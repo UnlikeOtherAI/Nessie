@@ -106,8 +106,9 @@ export const SidebarDmSection = ({
   const personalAssistantDisplayAgent = personalAssistantAgent && personalAssistantName
     ? { ...personalAssistantAgent, name: personalAssistantName }
     : personalAssistantAgent;
-  // The viewer's own DM heads the section, above the Personal Assistant; see
-  // `resolvePeopleWithConversations` for why it is always listed.
+  // The viewer's own DM sits directly below the Personal Assistant, and heads
+  // the section when the PA is starred; see `resolvePeopleWithConversations`
+  // for why it is always listed.
   const viewer = sidebarPeople.find((person) => person.isViewer);
   const otherPeople = sidebarPeople.filter((person) => !person.isViewer);
   const renderPersonRow = (person: SidebarPerson) => {
@@ -147,7 +148,6 @@ export const SidebarDmSection = ({
       onToggle={toggleDmCollapsed}
       title={t('sidebar.directMessages')}
     >
-      {viewer ? renderPersonRow(viewer) : null}
       {!(
         (personalAssistantAgent && starredAgentIds.has(personalAssistantAgent.id))
         || (personalAssistantChannelId && starredChannelIds.has(personalAssistantChannelId))
@@ -190,6 +190,7 @@ export const SidebarDmSection = ({
           unreadCount={personalAssistantUnreadCount}
         />
       ) : null}
+      {viewer ? renderPersonRow(viewer) : null}
       {sidebarProductAssistants.map((assistant) => {
         if (starredChannelIds.has(assistant.dmChannelId)) return null;
 
