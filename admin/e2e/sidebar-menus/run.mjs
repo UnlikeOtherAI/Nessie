@@ -134,7 +134,7 @@ const settledOutline = async (page, menu) => {
   throw new Error('the menu never settled')
 }
 
-const capture = async (context, viewportName, state) => {
+const capture = async (context, viewportName, state, unanswered) => {
   const page = await context.newPage()
   page.setDefaultTimeout(60_000)
   page.setDefaultNavigationTimeout(180_000)
@@ -160,7 +160,8 @@ const capture = async (context, viewportName, state) => {
     await page.screenshot({ path: evidence }).catch(() => {})
     throw new Error(
       `${viewportName}/${state.name} at ${page.url()}: ${error.message}\n`
-        + `picture: ${evidence}\npage errors: ${JSON.stringify(errors)}`,
+        + `picture: ${evidence}\npage errors: ${JSON.stringify(errors)}\n`
+        + `reads answered with an empty list: ${JSON.stringify(unanswered())}`,
       { cause: error },
     )
   } finally {
@@ -179,7 +180,7 @@ try {
       const states = (viewportName === 'desktop' ? DESKTOP_STATES : PHONE_STATES)
         .filter((state) => !only || only.includes(state.name))
       for (const state of states) {
-        const result = await capture(context, viewportName, state)
+        const result = await capture(context, viewportName, state, fixture.unanswered)
         captures.push(result)
         console.log(
           `sidebar menus [${label}] ${viewportName}/${state.name}: `
