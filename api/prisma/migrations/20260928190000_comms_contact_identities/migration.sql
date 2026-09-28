@@ -214,20 +214,24 @@ CREATE INDEX "comms_contact_name_embeddings_vector_hnsw_idx"
 CREATE UNIQUE INDEX "comms_contact_record_links_active"
   ON "comms_contact_record_links" ("contact_id", "authority_id") WHERE "revoked_at" IS NULL;
 
--- 5. Foreign keys. Deletes that reach an identity through a cascade (its
--- organisation or team) are checked NO ACTION, at the end of the statement,
--- so an organisation delete is never refused by the order its cascades run in.
-ALTER TABLE "comms_streams" ADD CONSTRAINT "comms_streams_identity_id_fkey" FOREIGN KEY ("identity_id") REFERENCES "comms_contact_identities"("id") ON DELETE NO ACTION ON UPDATE CASCADE;
+-- 5. Foreign keys. The four references that must never dangle but that an
+-- organisation's or team's delete removes from both ends — identity to
+-- contact, stream to identity, a merged contact to its survivor, a record link
+-- to its authority — are NO ACTION and DEFERRABLE INITIALLY DEFERRED: checked
+-- at commit, once every cascade of the delete has run, so the order Postgres
+-- runs those cascades in can never refuse the delete, and outside a cascade
+-- they still refuse to strand a row.
+ALTER TABLE "comms_streams" ADD CONSTRAINT "comms_streams_identity_id_fkey" FOREIGN KEY ("identity_id") REFERENCES "comms_contact_identities"("id") ON DELETE NO ACTION ON UPDATE CASCADE DEFERRABLE INITIALLY DEFERRED;
 ALTER TABLE "comms_activities" ADD CONSTRAINT "comms_activities_contact_id_fkey" FOREIGN KEY ("contact_id") REFERENCES "comms_contacts"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "comms_contacts" ADD CONSTRAINT "comms_contacts_organization_id_fkey" FOREIGN KEY ("organization_id") REFERENCES "organizations"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "comms_contacts" ADD CONSTRAINT "comms_contacts_team_id_fkey" FOREIGN KEY ("team_id") REFERENCES "teams"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-ALTER TABLE "comms_contacts" ADD CONSTRAINT "comms_contacts_merged_into_id_fkey" FOREIGN KEY ("merged_into_id") REFERENCES "comms_contacts"("id") ON DELETE NO ACTION ON UPDATE CASCADE;
+ALTER TABLE "comms_contacts" ADD CONSTRAINT "comms_contacts_merged_into_id_fkey" FOREIGN KEY ("merged_into_id") REFERENCES "comms_contacts"("id") ON DELETE NO ACTION ON UPDATE CASCADE DEFERRABLE INITIALLY DEFERRED;
 ALTER TABLE "comms_contact_identities" ADD CONSTRAINT "comms_contact_identities_organization_id_fkey" FOREIGN KEY ("organization_id") REFERENCES "organizations"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "comms_contact_identities" ADD CONSTRAINT "comms_contact_identities_team_id_fkey" FOREIGN KEY ("team_id") REFERENCES "teams"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-ALTER TABLE "comms_contact_identities" ADD CONSTRAINT "comms_contact_identities_contact_id_fkey" FOREIGN KEY ("contact_id") REFERENCES "comms_contacts"("id") ON DELETE NO ACTION ON UPDATE CASCADE;
+ALTER TABLE "comms_contact_identities" ADD CONSTRAINT "comms_contact_identities_contact_id_fkey" FOREIGN KEY ("contact_id") REFERENCES "comms_contacts"("id") ON DELETE NO ACTION ON UPDATE CASCADE DEFERRABLE INITIALLY DEFERRED;
 ALTER TABLE "comms_contact_name_embeddings" ADD CONSTRAINT "comms_contact_name_embeddings_identity_id_fkey" FOREIGN KEY ("identity_id") REFERENCES "comms_contact_identities"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "comms_contact_record_links" ADD CONSTRAINT "comms_contact_record_links_contact_id_fkey" FOREIGN KEY ("contact_id") REFERENCES "comms_contacts"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-ALTER TABLE "comms_contact_record_links" ADD CONSTRAINT "comms_contact_record_links_authority_id_fkey" FOREIGN KEY ("authority_id") REFERENCES "comms_crm_authorities"("id") ON DELETE NO ACTION ON UPDATE CASCADE;
+ALTER TABLE "comms_contact_record_links" ADD CONSTRAINT "comms_contact_record_links_authority_id_fkey" FOREIGN KEY ("authority_id") REFERENCES "comms_crm_authorities"("id") ON DELETE NO ACTION ON UPDATE CASCADE DEFERRABLE INITIALLY DEFERRED;
 ALTER TABLE "comms_contact_suggestions" ADD CONSTRAINT "comms_contact_suggestions_contact_id_fkey" FOREIGN KEY ("contact_id") REFERENCES "comms_contacts"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "comms_contact_suggestions" ADD CONSTRAINT "comms_contact_suggestions_other_contact_id_fkey" FOREIGN KEY ("other_contact_id") REFERENCES "comms_contacts"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "comms_contact_judgements" ADD CONSTRAINT "comms_contact_judgements_organization_id_fkey" FOREIGN KEY ("organization_id") REFERENCES "organizations"("id") ON DELETE CASCADE ON UPDATE CASCADE;

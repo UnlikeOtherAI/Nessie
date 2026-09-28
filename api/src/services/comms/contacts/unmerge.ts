@@ -6,7 +6,7 @@ import { CustomerProviderError } from '../customer-provider.js'
 import { combinedStanding } from './access.js'
 import type { ContactServiceDeps } from './deps.js'
 import { ContactActionError, contactChanged, contactMerged, contactNotFound } from './errors.js'
-import { CRM_MERGE_REASON, mergeCrmView, withContactLinkLock } from './merge.js'
+import { CRM_MERGE_REASON, lockContacts, mergeCrmView, withContactLinkLock } from './merge.js'
 import { contactCrmProvider } from './record-reader.js'
 import { pruneEvidenceForMovedIdentity } from './suggestion-rekey.js'
 
@@ -75,7 +75,9 @@ export const unmergeContacts = async (
   ])
   if (!survivor || !merged) throw contactNotFound()
   if (merged.mergedIntoId !== survivor.id) throw contactChanged()
-  const standing = await combinedStanding(deps.prisma, actor, [survivor.id, merged.id])
+  // Standing on both contacts: until the unmerge returns them, the merged
+  // contact's identities — and so its endpoints — are the survivor's.
+  const standing = await combinedStanding(deps.prisma, actor, [survivor.id])
   if (!standing.canAct) throw forbidden(standing.missing, 'undo this merge')
   const returning = await deps.prisma.commsContactIdentity.findMany({
     where: { id: { in: merge.movedIdentityIds }, contactId: survivor.id }, select: { id: true },
@@ -90,6 +92,7 @@ export const unmergeContacts = async (
   const linksAfterCrm = crmMerged && authority?.provider === 'deepcrm'
 
   let recordLink = await withContactLinkLock(deps, survivor, Boolean(authority), async (tx) => {
+    await lockContacts(tx, [survivor.id, merged.id])
     const kept = await tx.commsContact.updateMany({
       where: { id: survivor.id, mergedIntoId: null, revision: survivor.revision },
       data: { revision: { increment: 1 } },

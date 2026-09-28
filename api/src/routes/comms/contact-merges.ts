@@ -1,4 +1,9 @@
-import { CommsContactMergeResultSchema, CommsContactUnmergeResultSchema } from '@nessie/schemas'
+import {
+  CommsContactMergeResultSchema,
+  CommsContactRetryCrmInputSchema,
+  CommsContactUnmergeInputSchema,
+  CommsContactUnmergeResultSchema,
+} from '@nessie/schemas'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 
@@ -33,7 +38,8 @@ export const registerCommsContactMergeRoutes = (
   app.post('/api/comms/contact-merges/:id/unmerge', async (request, reply) => {
     const actor = helpers.mutatorFor(request, reply)
     const params = actor && parseInput(IdParams, request.params, reply, 'params')
-    if (!actor || !params) return reply
+    const body = params && parseInput(CommsContactUnmergeInputSchema, request.body, reply)
+    if (!actor || !params || !body) return reply
     const merge = await visibleMerge(actor, params.id)
     if (!merge) return sendApiError(reply, 404, 'MERGE_NOT_FOUND', 'Merge not found')
     try {
@@ -47,7 +53,8 @@ export const registerCommsContactMergeRoutes = (
   app.post('/api/comms/contact-merges/:id/retry-crm', async (request, reply) => {
     const actor = helpers.mutatorFor(request, reply)
     const params = actor && parseInput(IdParams, request.params, reply, 'params')
-    if (!actor || !params) return reply
+    const body = params && parseInput(CommsContactRetryCrmInputSchema, request.body, reply)
+    if (!actor || !params || !body) return reply
     const merge = await visibleMerge(actor, params.id)
     if (!merge) return sendApiError(reply, 404, 'MERGE_NOT_FOUND', 'Merge not found')
     try {
