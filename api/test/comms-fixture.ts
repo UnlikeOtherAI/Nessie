@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
-export const withFixture = async (run: (fixture: {
+export type CommsFixture = {
   prisma: PrismaClient
   organizationId: string
   teamId: string
@@ -13,7 +13,20 @@ export const withFixture = async (run: (fixture: {
   endpointId: string
   streamId: string
   conversationId: string
-}) => Promise<void>) => {
+}
+
+export const enableCommsMonitor = async (
+  { prisma, endpointId, memberId }: CommsFixture,
+): Promise<void> => {
+  await prisma.commsEndpoint.update({
+    where: { id: endpointId }, data: { monitorUserId: memberId },
+  })
+  await prisma.commsEndpointGrant.create({ data: {
+    endpointId, userId: memberId, role: 'manager', grantedByUserId: memberId,
+  } })
+}
+
+export const withFixture = async (run: (fixture: CommsFixture) => Promise<void>) => {
   const prisma = new PrismaClient()
   const suffix = randomUUID()
   const member = await prisma.user.create({
