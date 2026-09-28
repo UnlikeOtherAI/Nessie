@@ -32,10 +32,6 @@ export const CommsReader = ({ id }: { id: string }) => {
   const moreButton = useRef<HTMLButtonElement | null>(null)
   const now = useNow(60_000)
   const [actionError, setActionError] = useState('')
-  const run = (action: () => Promise<unknown>) => {
-    setActionError('')
-    void action().catch(() => setActionError(t('reader.actionError')))
-  }
   const conversationPath = `/comms/conversations/${encodeURIComponent(id)}`
   // The page decides whether the details sit beside the reader or take the
   // screen; this control only says which address the reader is at.
@@ -72,8 +68,8 @@ export const CommsReader = ({ id }: { id: string }) => {
                     ].filter(Boolean).join(' · ')}
                   </div>
                 </div>
-                <CommsAssigneePicker conversation={conversation} onAction={run} />
-                <CommsStateControl conversation={conversation} onAction={run} onRefused={setActionError} />
+                <CommsAssigneePicker conversation={conversation} onError={setActionError} />
+                <CommsStateControl conversation={conversation} onError={setActionError} />
                 <button
                   aria-label={t('reader.customerDetails')}
                   aria-pressed={detailsOpen}

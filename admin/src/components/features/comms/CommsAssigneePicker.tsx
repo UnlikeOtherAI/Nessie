@@ -16,9 +16,10 @@ type Conversation = CommsDetail['conversation']
  * person who may claim, the eligible people follow for a manager, and
  * Unassigned is last. Someone who can do neither reads the holder as text.
  */
-export const CommsAssigneePicker = ({ conversation, onAction }: {
+export const CommsAssigneePicker = ({ conversation, onError }: {
   conversation: Conversation
-  onAction: (action: () => Promise<unknown>) => void
+  /** The header's alert line: a message, or '' to clear it. */
+  onError: (message: string) => void
 }) => {
   const { t } = useTranslation('comms')
   const { me, token } = useAuthSession()
@@ -32,6 +33,10 @@ export const CommsAssigneePicker = ({ conversation, onAction }: {
   // Claiming takes only an unassigned conversation; a manager may also take
   // one over from a colleague, which is an assignment.
   const canTakeIt = Boolean(myId) && holder !== myId && canClaim && (holder === null || canAssign)
+  const onAction = (action: () => Promise<unknown>) => {
+    onError('')
+    action().catch(() => onError(t('reader.actionError')))
+  }
   const avatar = (userId: string, name: string, size: number) =>
     <UserAvatar displayName={name} size={size} token={token} userId={userId} />
   const assign = (assignedUserId: string | null) => onAction(() => mutation.update.mutateAsync({

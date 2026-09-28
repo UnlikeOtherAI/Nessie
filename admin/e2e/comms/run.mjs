@@ -41,6 +41,25 @@ const createPage = async (browser, fixture, width, height, nativeTablet = false)
 
 const shot = (page, name) => page.screenshot({ path: join(shots, `${name}.png`), fullPage: true })
 
+/** Nothing may scroll the page itself: the conversation header stays above the timeline. */
+const assertHeaderOnScreen = async (page, step) => {
+  const scrolled = await page.evaluate(() => {
+    const header = document.querySelector('.comms-reader-header')
+    const shifted = []
+    for (let node = header?.parentElement; node; node = node.parentElement) {
+      if (node.scrollTop > 0) {
+        shifted.push({ node: `${node.tagName}.${node.className}`, top: node.scrollTop,
+          scroll: node.scrollHeight, client: node.clientHeight,
+          children: [...node.children].map((child) => `${child.tagName}.${child.className.slice(0, 60)} `
+            + `${Math.round(child.getBoundingClientRect().height)}`) })
+      }
+    }
+    return { top: header?.getBoundingClientRect().top ?? -1, shifted }
+  })
+  assert(scrolled.top >= 0 && scrolled.shifted.length === 0,
+    `${step}: the conversation header left the screen: ${JSON.stringify(scrolled)}`)
+}
+
 const run = async () => {
   await mkdir(shots, { recursive: true })
   const admin = await startAdmin()
@@ -82,8 +101,10 @@ const run = async () => {
     await page.getByRole('button', { name: 'Assignee: Unassigned' }).click()
     await page.getByRole('menuitem', { name: 'Assign to me' }).click()
     await page.getByRole('button', { name: 'Assignee: Alex Example' }).waitFor()
+    await assertHeaderOnScreen(page, 'after claiming')
     await page.getByRole('button', { name: 'Earlier messages' }).click()
     await page.getByText('First contact on Friday.').waitFor()
+    await assertHeaderOnScreen(page, 'after earlier messages')
     const latestCustomer = page.locator('.comms-message', { hasText: 'Please check' })
     await latestCustomer.hover()
     await latestCustomer.getByRole('button', { name: 'Message actions' }).click()
@@ -93,25 +114,17 @@ const run = async () => {
     await latestCustomer.getByRole('button', { name: 'Message actions' }).click()
     await page.getByRole('menuitem', { name: 'Needs a reply' }).click()
     await page.getByRole('button', { name: 'Resolve', exact: true }).waitFor()
+    await assertHeaderOnScreen(page, 'after the disposition round trip')
     await page.getByRole('tab', { name: 'Internal note' }).click()
     await page.getByRole('textbox', { name: 'Internal note' }).fill('Ask Maya for the launch date.')
     await page.getByRole('button', { name: 'Add note' }).click()
     await page.getByText('Ask Maya for the launch date.').waitFor()
+    await assertHeaderOnScreen(page, 'after the note')
     await page.getByRole('tab', { name: 'Reply' }).click()
     await page.getByRole('textbox', { name: 'Reply' }).fill('Thanks, Casey. We are checking the launch date.')
     await page.getByRole('button', { name: 'Send', exact: true }).click()
     await page.getByText('Reply sent.').waitFor()
-    // Nothing may scroll the page itself: the header stays on screen above the timeline.
-    const scrolled = await page.evaluate(() => {
-      const header = document.querySelector('.comms-reader-header')
-      const shifted = []
-      for (let node = header?.parentElement; node; node = node.parentElement) {
-        if (node.scrollTop > 0) shifted.push(`${node.tagName}.${node.className} ${node.scrollTop}`)
-      }
-      return { top: header?.getBoundingClientRect().top ?? -1, shifted }
-    })
-    assert(scrolled.top >= 0 && scrolled.shifted.length === 0,
-      `the conversation header left the screen: ${JSON.stringify(scrolled)}`)
+    await assertHeaderOnScreen(page, 'after the reply')
     await shot(page, 'conversation-desktop')
     await page.getByRole('button', { name: 'Customer details' }).click()
     await page.getByText('No customer linked').first().waitFor()
