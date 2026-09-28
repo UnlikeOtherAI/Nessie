@@ -1,3 +1,4 @@
+import { usePersonalSettingsPath } from '../../../navigation/usePersonalSettingsPath'
 import type { AccountRecord } from '@nessie/schemas'
 import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -82,6 +83,7 @@ const columns = (t: (key: string) => string): DataTableColumn<AccountRecord>[] =
 export const AccountsList = ({ accounts, empty, label, loading = false }: AccountsListProps) => {
   const { t } = useTranslation('settingsConnections')
   const navigate = useNavigate()
+  const settingsPath = usePersonalSettingsPath()
   return (
     <DataTable
       columns={columns((key) => t(key))}
@@ -90,7 +92,7 @@ export const AccountsList = ({ accounts, empty, label, loading = false }: Accoun
       label={label}
       layout="fixed"
       loading={loading}
-      onRowClick={(account) => void navigate(accountPagePath(account))}
+      onRowClick={(account) => void navigate(settingsPath(accountPagePath(account)))}
       rowActionLabel={(account) => t('accountsPresentation.openAccount', { name: account.label })}
       rowKey={(account) => account.id}
       rows={accounts}

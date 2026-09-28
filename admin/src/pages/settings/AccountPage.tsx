@@ -1,3 +1,4 @@
+import { usePersonalSettingsPath } from '../../navigation/usePersonalSettingsPath'
 import { RedirectRoute } from '../../navigation/RedirectRoute'
 import type { AccountDetail, AccountRecord } from '@nessie/schemas'
 import { Link, useNavigate, useParams } from 'react-router-dom'
@@ -146,10 +147,11 @@ const AccountBody = ({ detail, onGone }: { detail: AccountDetail; onGone: () => 
 export const AccountPage = ({ home }: { home: Home }) => {
   const { t } = useTranslation('settingsConnections')
   const navigate = useNavigate()
+  const settingsPath = usePersonalSettingsPath()
   const { accountId } = useParams<{ accountId?: string }>()
   const detail = useAccount(accountId ?? null)
   const account = detail.data?.account
-  const back = () => void navigate(listPath(home, account))
+  const back = () => void navigate(settingsPath(listPath(home, account)))
   const header = {
     backLabel: t(home === 'google' ? 'googlePage.back' : home === 'personal' ? 'accountPage.backConnected' : 'accountPage.backCompany'),
     eyebrow: t(home === 'google' ? 'googlePage.title' : home === 'personal' ? 'accountPage.connectedAccounts' : 'accountPage.companyConnections'),
@@ -176,7 +178,7 @@ export const AccountPage = ({ home }: { home: Home }) => {
   }
 
   if (home === 'personal' && account.kind === 'comms' && account.service === 'google') {
-    return <RedirectRoute to={`/settings/google/${account.id}`} />
+    return <RedirectRoute to={settingsPath(`/settings/google/${account.id}`)} />
   }
 
   return (

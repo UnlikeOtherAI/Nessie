@@ -138,18 +138,20 @@ test('project action menus render in the document overlay layer instead of the c
 test('avatar tiles are rounded squares and touch navigation uses sidebar-coloured presence cutouts', () => {
   const people = readSource('../src/layouts/admin-shell/SidebarDmSection.tsx')
   const starred = readSource('../src/layouts/admin-shell/SidebarStarredSection.tsx')
+  const personRow = readSource('../src/layouts/admin-shell/SidebarPersonRow.tsx')
   const avatar = readSource('../src/components/shared/UserAvatar.tsx')
   const agentAvatar = readSource('../src/components/shared/AgentAvatar.tsx')
   const teamAvatar = readSource('../src/components/primitives/TeamAvatar.tsx')
   const badge = readSource('../src/components/primitives/PresenceBadge.tsx')
 
-  assert.match(people, /presenceRingWidth=\{nativeTouchShell \? 3 : undefined\}/)
-  assert.match(people, /ringColor=\{nativeTouchShell \? 'var\(--sb\)' : undefined\}/)
-  assert.match(people, /showStatus=\{false\}/)
-  assert.match(people, /<UserStatusEmoji/)
-  assert.match(starred, /showPresence=\{nativeTouchShell\}/)
-  assert.match(starred, /showStatus=\{false\}/)
-  assert.match(starred, /<UserStatusEmoji/)
+  // Direct messages and Starred draw a person through one shared row.
+  assert.match(people, /<SidebarPersonRow/)
+  assert.match(starred, /<SidebarPersonRow/)
+  assert.match(personRow, /presenceRingWidth=\{nativeTouchShell \? 3 : undefined\}/)
+  assert.match(personRow, /ringColor=\{nativeTouchShell \? 'var\(--sb\)' : undefined\}/)
+  assert.match(personRow, /showPresence=\{nativeTouchShell\}/)
+  assert.match(personRow, /showStatus=\{false\}/)
+  assert.match(personRow, /<UserStatusEmoji/)
   // The shape is no longer each primitive's own decision: all three route
   // through IdentityTile, which derives the radius from the rendered size.
   assert.match(avatar, /<IdentityTile/)
