@@ -71,6 +71,10 @@ export const AT_REST_SECRET_PURPOSE = {
   browserConnection: 'browser.connection',
   browserSessionCapability: 'browser.session-capability',
   commsCredential: 'comms.credential',
+  // A Facebook Page's access token, shared by the Page's two Clients channels.
+  commsMetaCredential: 'comms.meta.credential',
+  // A connect session's discovered Pages and their tokens, until the person confirms.
+  commsMetaDiscovery: 'comms.meta.discovery',
   dashboardCredential: 'dashboard.credential',
   executorCommand: 'executor.command',
   mailboxCredential: 'mailbox.credential',
