@@ -71,7 +71,8 @@
     "startNewChat": "Start new chat",
     "directMessages": "Direct messages",
     "starred": "Starred",
-    "resize": "Resize sidebar"
+    "resize": "Resize sidebar",
+    "you": "you"
   },
   "create": {
     "title": "Create",

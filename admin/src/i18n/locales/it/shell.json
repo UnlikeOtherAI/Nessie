@@ -71,7 +71,8 @@
     "startNewChat": "Avvia una nuova chat",
     "directMessages": "Messaggi diretti",
     "starred": "Preferiti",
-    "resize": "Ridimensiona la barra laterale"
+    "resize": "Ridimensiona la barra laterale",
+    "you": "tu"
   },
   "create": {
     "title": "Crea",

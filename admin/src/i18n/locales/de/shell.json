@@ -71,7 +71,8 @@
     "startNewChat": "Neuen Chat beginnen",
     "directMessages": "Direktnachrichten",
     "starred": "Mit Stern markiert",
-    "resize": "Seitenleiste vergrößern oder verkleinern"
+    "resize": "Seitenleiste vergrößern oder verkleinern",
+    "you": "du"
   },
   "create": {
     "title": "Erstellen",
