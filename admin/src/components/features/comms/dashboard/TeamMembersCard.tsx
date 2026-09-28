@@ -98,7 +98,8 @@ export const TeamMembersCard = ({
                   showPresence={Boolean(member.userId)}
                   size={36}
                   token={token}
-                  {...(member.userId ? { userId: member.userId } : member.uoaSub ? { uoaSub: member.uoaSub } : {})}
+                  uoaSub={member.userId ? undefined : member.uoaSub ?? undefined}
+                  userId={member.userId ?? undefined}
                 />
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-sm font-semibold text-[color:var(--tx)]">{member.label}</div>
