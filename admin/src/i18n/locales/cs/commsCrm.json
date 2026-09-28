@@ -6,7 +6,7 @@
     "subtitle": "Vyberte jedno CRM pro každý tým a podle potřeby připojte svůj účet.",
     "team": "Tým",
     "adminRequired": "CRM musí vybrat vlastník nebo správce týmu.",
-    "uoaRequired": "Před nastavením CRM musí být tým propojen s týmem UOA.",
+    "uoaRequired": "Před výběrem DeepCRM propojte tuto organizaci a tým přes UOA.",
     "deepCrm": "DeepCRM",
     "hubSpot": "HubSpot",
     "deepCrmDescription": "K záznamům DeepCRM tohoto týmu použijte vlastní přihlášení UOA.",
@@ -30,14 +30,12 @@
   },
   "customers": {
     "title": "Zákazníci",
-    "subtitle": "Vyhledávejte a propojujte záznamy z vybraného CRM týmu.",
     "team": "Tým",
     "allTeams": "Všechny přístupné týmy",
     "search": "Hledat zákazníky",
     "setup": "Nastavit CRM",
     "noAuthority": "Žádný tým zatím nevybral CRM.",
     "loadFailed": "Zákazníky se nepodařilo načíst.",
-    "connectionNeeded": "Některé zákaznické oblasti vyžadují připojení nebo nejsou dostupné.",
     "empty": "Nebyli nalezeni žádní zákazníci.",
     "link": "Propojit s konverzací",
     "linked": "Zákazník byl propojen s konverzací.",
@@ -47,7 +45,8 @@
     "email": "E-mail (volitelné)",
     "create": "Vytvořit zákazníka",
     "created": "Zákazník byl vytvořen v CRM.",
-    "createFailed": "Zákazníka se nepodařilo vytvořit."
+    "createFailed": "Zákazníka se nepodařilo vytvořit.",
+    "connectionFor": "Zkontrolujte {provider} pro tým {team}."
   },
   "detail": {
     "title": "Zákazník",
@@ -56,15 +55,14 @@
     "noCompany": "U záznamu není uvedena společnost",
     "lifecycle": "Životní cyklus",
     "owner": "Odpovědná osoba",
-    "provider": "CRM",
-    "fetchedAt": "Načteno"
+    "provider": "CRM"
   },
   "context": {
-    "title": "Kontext zákazníka",
+    "title": "Zákazník",
     "link": "Propojit zákazníka",
     "find": "Najít zákazníka",
     "unavailable": "Kontext zákazníka není dostupný.",
-    "restricted": "Propojený zákazník není vašemu účtu dostupný.",
+    "restricted": "Propojený zákazník není dostupný.",
     "empty": "S touto konverzací není propojen žádný zákazník."
   }
 }
