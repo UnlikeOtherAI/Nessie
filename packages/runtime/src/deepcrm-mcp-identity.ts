@@ -1,5 +1,7 @@
 import crypto, { randomUUID } from 'node:crypto'
 
+import type { AuthorizedActionContext } from '@nessie/schemas'
+
 import { findReusedEnvCredential } from './deepsignal-mcp-identity.js'
 import {
   createUoaSubjectAssertion,
@@ -21,10 +23,14 @@ import { safeFetch } from './url-safety.js'
  * context. The person's UOA sign-in is the only credential involved — nothing
  * per user is stored, and UOA re-reads their membership at every exchange.
  *
- * The context attests `actor: "human"` and names no agent or run: a click in
- * Nessie is never dressed up as agent work. DeepCRM binds it to the exact
- * invocation — the delegation's `jti`, the tool name and the canonical-JSON
- * hash of the arguments — so each tool call gets its own context.
+ * A person's own click attests `actor: "human"` and names no agent or run: a
+ * click in Nessie is never dressed up as agent work. An agent's call carries
+ * no `actor` claim and names the agent, its run and the provider's tool-call
+ * id, with the person it acts for as the subject. DeepCRM binds a tool call's
+ * context to the exact invocation — the delegation's `jti`, the tool name and
+ * the canonical-JSON hash of the arguments — so each call gets its own
+ * context; a listing, a resource or prompt read, or a Task follow-up carries
+ * no tool binding.
  */
 
 /** The deployment variable holding Nessie's DeepCRM-issued app key. */
@@ -59,11 +65,99 @@ export type DeepCrmHumanToolCall = {
   requestId: string
 }
 
+/** One DeepCRM tool call an agent makes for the person its run acts for. */
+export type DeepCrmAgentToolCall = DeepCrmHumanToolCall & {
+  /** The agent, its run, and the provider's tool-call id (or `approval:<id>`). */
+  provenance: { agentId: string; runId: string; toolCallId: string }
+}
+
+/**
+ * A request with no tool binding: `tools/list`, `prompts/*`, `resources/read`,
+ * `tasks/*`.
+ */
+export type DeepCrmListCall = {
+  identity: DeepCrmHumanToolCall['identity']
+  team: DeepCrmHumanToolCall['team']
+  audience: string
+  requestId: string
+}
+
 export type DeepCrmMcpIdentityService = {
   /** `Authorization` for every DeepCRM request: Nessie's app key. */
   appCredentialHeaders: () => Record<string, string>
   /** `X-UOA-Delegation` and `X-Nessie-Context` for one tool call. */
   humanToolCallHeaders: (call: DeepCrmHumanToolCall) => Promise<Record<string, string>>
+  /** An agent acting for a person: agentId/runId/toolCallId, sub = the person, bound to tool + args. */
+  agentToolCallHeaders: (call: DeepCrmAgentToolCall) => Promise<Record<string, string>>
+  /** A human or sync context with no tool binding; an agent's names its provenance. */
+  listCallHeaders: (
+    call: DeepCrmListCall & {
+      actor: 'human' | 'agent'
+      provenance?: DeepCrmAgentToolCall['provenance']
+    },
+  ) => Promise<Record<string, string>>
+}
+
+/** The one person a DeepCRM call acts for, and the UOA proof the run holds for them. */
+export type DeepCrmPerson = {
+  userId: string
+  identity: { subject: string; tokenVersion: number; organizationId: string; teamId: string }
+}
+
+export type DeepCrmPersonRefusal =
+  /** An agent run with no person: ticket work, a document review, an event or webhook fire. */
+  | 'no_person'
+  /** The run acts as someone other than the person whose identity it holds (a PA presence). */
+  | 'person_mismatch'
+  /** No UOA identity, or one without a token version (a local/no-IdP install, a legacy session). */
+  | 'not_signed_in'
+  /** The identity's active UOA organisation or team is not the connector team's. */
+  | 'wrong_team'
+
+/**
+ * Who a DeepCRM call acts for (D6): the person whose UOA identity the run
+ * carries, and only when the run acts as that same person. Structural facts
+ * only — the actor, the effective user and the identity's active team.
+ *
+ * The run's person is decided first: a user actor is the person (and an
+ * effective user naming somebody else is a mismatch); an agent actor's person
+ * is its effective user, which a captured launch origin sets and ticket work,
+ * document review and event fires do not. Only a run that has a person can
+ * be asked whether that person is signed in, and for which team.
+ */
+export const resolveDeepCrmPerson = (
+  actorContext: AuthorizedActionContext,
+  team: { externalOrgId: string; externalTeamId: string },
+): { person: DeepCrmPerson } | { refusal: DeepCrmPersonRefusal } => {
+  const { actor, actionContext } = actorContext
+  const effectiveUserId = actionContext.effectiveUserId
+  let userId: string
+  if (actor.actorType === 'user') {
+    if (effectiveUserId && effectiveUserId !== actor.actorId) return { refusal: 'person_mismatch' }
+    userId = actor.actorId
+  } else if (actor.actorType === 'agent' && effectiveUserId) {
+    userId = effectiveUserId
+  } else {
+    return { refusal: 'no_person' }
+  }
+  const identity = actionContext.uoaIdentity
+  if (!identity || identity.tokenVersion === null || !identity.organizationId || !identity.teamId) {
+    return { refusal: 'not_signed_in' }
+  }
+  if (identity.organizationId !== team.externalOrgId || identity.teamId !== team.externalTeamId) {
+    return { refusal: 'wrong_team' }
+  }
+  return {
+    person: {
+      userId,
+      identity: {
+        subject: identity.subject,
+        tokenVersion: identity.tokenVersion,
+        organizationId: identity.organizationId,
+        teamId: identity.teamId,
+      },
+    },
+  }
 }
 
 const envValue = (env: NodeJS.ProcessEnv, name: string): string | null => {
@@ -142,10 +236,11 @@ export const createDeepCrmMcpIdentityService = (input: {
   const delegations = new Map<string, { token: string; jti: string; expiresAt: number }>()
 
   const delegationFor = async (
-    call: DeepCrmHumanToolCall,
+    call: Pick<DeepCrmListCall, 'identity' | 'team'>,
     audience: string,
     nowSeconds: number,
   ): Promise<{ token: string; jti: string }> => {
+    // One delegation per audience, person, credential epoch and UOA team.
     const key = [
       audience, call.identity.subject, call.identity.tokenVersion,
       call.team.externalOrgId, call.team.externalTeamId,
@@ -178,26 +273,54 @@ export const createDeepCrmMcpIdentityService = (input: {
     return entry
   }
 
+  /**
+   * The delegation and the signed context for one request. `claims` are what
+   * distinguishes the call: who acts (`actor: "human"`, or the agent
+   * provenance) and, for a tool call, its binding.
+   */
+  const signedHeaders = async (
+    call: DeepCrmListCall,
+    claims: Record<string, unknown>,
+  ): Promise<Record<string, string>> => {
+    const audience = new URL(call.audience).origin
+    const nowSeconds = Math.floor(now() / 1000)
+    const delegation = await delegationFor(call, audience, nowSeconds)
+    const context = signWithUoaConfigKey(settings, {
+      iss: `https://${settings.sourceDomain}`,
+      aud: audience,
+      sub: call.identity.subject,
+      ...claims,
+      requestId: call.requestId,
+      delegation_jti: delegation.jti,
+      iat: nowSeconds,
+      exp: nowSeconds + CONTEXT_TTL_SECONDS,
+      jti: randomUUID(),
+    })
+    return { 'X-UOA-Delegation': delegation.token, 'X-Nessie-Context': context }
+  }
+
+  const toolBinding = (call: DeepCrmHumanToolCall) => ({
+    tool: call.tool,
+    args_sha256: deepCrmArgumentsSha256(call.args),
+  })
+
   return {
     appCredentialHeaders: () => ({ Authorization: `Bearer ${input.appKey}` }),
-    async humanToolCallHeaders(call) {
-      const audience = new URL(call.audience).origin
-      const nowSeconds = Math.floor(now() / 1000)
-      const delegation = await delegationFor(call, audience, nowSeconds)
-      const context = signWithUoaConfigKey(settings, {
-        iss: `https://${settings.sourceDomain}`,
-        aud: audience,
-        sub: call.identity.subject,
-        actor: 'human',
-        requestId: call.requestId,
-        delegation_jti: delegation.jti,
-        tool: call.tool,
-        args_sha256: deepCrmArgumentsSha256(call.args),
-        iat: nowSeconds,
-        exp: nowSeconds + CONTEXT_TTL_SECONDS,
-        jti: randomUUID(),
-      })
-      return { 'X-UOA-Delegation': delegation.token, 'X-Nessie-Context': context }
+    humanToolCallHeaders: (call) =>
+      signedHeaders(call, { actor: 'human', ...toolBinding(call) }),
+    // No `actor` claim: DeepCRM requires all three provenance ids exactly
+    // when it is absent, and refuses a human context that names an agent.
+    agentToolCallHeaders: (call) =>
+      signedHeaders(call, { ...call.provenance, ...toolBinding(call) }),
+    listCallHeaders: (call) => {
+      if (call.actor === 'agent' && !call.provenance) {
+        return Promise.reject(new Error('An agent\'s DeepCRM request names its agent, run and tool call.'))
+      }
+      if (call.actor === 'human' && call.provenance) {
+        return Promise.reject(new Error('A person\'s DeepCRM request names no agent or run.'))
+      }
+      const request = { identity: call.identity, team: call.team, audience: call.audience, requestId: call.requestId }
+      return signedHeaders(request, call.provenance ? { ...call.provenance } : { actor: 'human' })
     },
   }
 }
