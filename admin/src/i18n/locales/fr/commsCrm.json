@@ -6,7 +6,7 @@
     "subtitle": "Choisissez un CRM par équipe et connectez votre compte si nécessaire.",
     "team": "Équipe",
     "adminRequired": "Le propriétaire ou un administrateur de l’équipe doit choisir le CRM.",
-    "uoaRequired": "Cette équipe doit être liée à une équipe UOA avant la configuration du CRM.",
+    "uoaRequired": "Connectez cette organisation et cette équipe via UOA avant de choisir DeepCRM.",
     "deepCrm": "DeepCRM",
     "hubSpot": "HubSpot",
     "deepCrmDescription": "Utilisez votre connexion UOA pour accéder aux fiches DeepCRM de cette équipe.",
@@ -30,14 +30,12 @@
   },
   "customers": {
     "title": "Clients",
-    "subtitle": "Recherchez et liez les fiches du CRM choisi par votre équipe.",
     "team": "Équipe",
     "allTeams": "Toutes les équipes accessibles",
     "search": "Rechercher des clients",
     "setup": "Configurer le CRM",
     "noAuthority": "Aucune équipe n’a encore choisi de CRM.",
     "loadFailed": "Impossible de charger les clients.",
-    "connectionNeeded": "Certains espaces clients nécessitent une connexion ou sont indisponibles.",
     "empty": "Aucun client trouvé.",
     "link": "Lier à la conversation",
     "linked": "Client lié à la conversation.",
@@ -47,7 +45,8 @@
     "email": "E-mail (facultatif)",
     "create": "Créer le client",
     "created": "Client créé dans le CRM.",
-    "createFailed": "Impossible de créer le client."
+    "createFailed": "Impossible de créer le client.",
+    "connectionFor": "Vérifiez {provider} pour {team}."
   },
   "detail": {
     "title": "Client",
@@ -56,15 +55,14 @@
     "noCompany": "Aucune entreprise sur cette fiche",
     "lifecycle": "Cycle de vie",
     "owner": "Responsable",
-    "provider": "CRM",
-    "fetchedAt": "Consulté le"
+    "provider": "CRM"
   },
   "context": {
-    "title": "Contexte client",
+    "title": "Client",
     "link": "Lier un client",
     "find": "Trouver un client",
     "unavailable": "Le contexte client est indisponible.",
-    "restricted": "Un client lié n’est pas accessible à votre compte.",
+    "restricted": "Un client lié est indisponible.",
     "empty": "Aucun client lié à cette conversation."
   }
 }

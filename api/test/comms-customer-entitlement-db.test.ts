@@ -89,6 +89,7 @@ dbTest('CRM authorities and linked customer rows follow current team entitlement
   })
   assert.equal(scoped.statusCode, 200)
   assert.deepEqual(scoped.json().data.teams.map((row: { id: string }) => row.id), [visibleTeam.id])
+  assert.equal(scoped.json().data.canLink, false)
   const links = await app.inject({ method: 'GET', url: `/api/comms/conversations/${conversation.id}/customer-links` })
   assert.equal(links.statusCode, 200)
   assert.deepEqual(links.json().data.links.map((row: { status: string }) => row.status), ['restricted'])
@@ -103,6 +104,10 @@ dbTest('CRM authorities and linked customer rows follow current team entitlement
   await prisma.commsEndpointGrant.create({ data: {
     endpointId: endpoint.id, userId: user.id, role: 'manager', grantedByUserId: user.id,
   } })
+  const managerScope = await app.inject({
+    method: 'GET', url: `/api/comms/crm-authorities?conversationId=${conversation.id}`,
+  })
+  assert.equal(managerScope.json().data.canLink, true)
   const hiddenLinkAttempt = await app.inject({
     method: 'POST', url: `/api/comms/conversations/${conversation.id}/customer-links`,
     headers: { origin: 'https://app.example.test' },

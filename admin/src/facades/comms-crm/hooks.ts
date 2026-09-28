@@ -21,6 +21,7 @@ export type CustomerSummary = {
 
 export type CustomerAuthorities = {
   catalogEntryId: string
+  canLink?: boolean
   teams: Array<{
     id: string
     name: string
