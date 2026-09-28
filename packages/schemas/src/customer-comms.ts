@@ -101,13 +101,33 @@ export const CommsConversationDetailSchema = z.object({
 })
 export type CommsConversationDetail = z.infer<typeof CommsConversationDetailSchema>
 
+/**
+ * A conversation is open while it still asks something of the team. `open` is
+ * the pseudo-state the Inbox and the Clients Dashboard filter by; resolved and
+ * closed-after-inactivity conversations are the only ones outside it.
+ */
+export const COMMS_OPEN_STATES = [
+  'needs_reply', 'waiting_on_customer', 'snoozed', 'needs_routing',
+] as const satisfies readonly CommsConversationState[]
+
+export const CommsConversationViewSchema = z.enum(['mine', 'unassigned', 'assigned', 'all'])
+export type CommsConversationView = z.infer<typeof CommsConversationViewSchema>
+
+export const CommsConversationStateFilterSchema = z.union([
+  CommsConversationStateSchema, z.literal('open'),
+])
+export type CommsConversationStateFilter = z.infer<typeof CommsConversationStateFilterSchema>
+
 export const CommsConversationListQuerySchema = z.object({
-  view: z.enum(['mine', 'unassigned', 'all']).default('all'),
-  state: CommsConversationStateSchema.optional(),
+  view: CommsConversationViewSchema.default('all'),
+  state: CommsConversationStateFilterSchema.optional(),
   endpointId: z.string().uuid().optional(),
+  teamId: z.string().uuid().optional(),
+  assignee: z.string().uuid().optional(),
   search: z.string().trim().min(1).max(200).optional(),
   cursor: z.string().min(1).max(500).optional(),
 }).strict()
+
 export type CommsConversationListQuery = z.infer<typeof CommsConversationListQuerySchema>
 
 export const CommsConversationListResponseSchema = z.object({
