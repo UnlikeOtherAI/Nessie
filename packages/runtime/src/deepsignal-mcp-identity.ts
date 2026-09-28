@@ -127,12 +127,13 @@ const credentialValues = (name: string, rawValue: string): string[] => {
  * admin, provider, push, storage, webhook, or signing credentials are covered
  * without relying on a hand-maintained allowlist.
  */
-const reusedEnvCredential = (
+export const findReusedEnvCredential = (
   env: NodeJS.ProcessEnv,
   appKey: string,
+  ownName: string = DEEPSIGNAL_MCP_CREDENTIAL_REF,
 ): string | null => {
   for (const [name, rawValue] of Object.entries(env)) {
-    if (name === DEEPSIGNAL_MCP_CREDENTIAL_REF || !isSecretEnvName(name)) {
+    if (name === ownName || !isSecretEnvName(name)) {
       continue
     }
     if (
@@ -162,7 +163,7 @@ const assertAppKey = (env: NodeJS.ProcessEnv): boolean => {
       'The DeepSignal MCP application key has an invalid format.',
     )
   }
-  const reused = reusedEnvCredential(env, appKey)
+  const reused = findReusedEnvCredential(env, appKey)
   if (reused) {
     throw new DeepSignalMcpIdentityError(
       'DEEPSIGNAL_MCP_APP_KEY_REUSED',

@@ -110,7 +110,11 @@ export const loadUoaDelegatedIdentitySettings = (
 const encodeJson = (value: unknown): string =>
   Buffer.from(JSON.stringify(value)).toString('base64url')
 
-const signJwt = (
+/**
+ * Sign claims with Nessie's UOA config key — the key its published JWKS names,
+ * so any product that registered that JWKS can verify what Nessie asserts.
+ */
+export const signWithUoaConfigKey = (
   settings: UoaDelegatedIdentitySettings,
   claims: Record<string, unknown>,
 ): string => {
@@ -191,7 +195,7 @@ const buildNessieContext = (
   nowSeconds: number,
   options: UoaDelegatedIdentityHeadersOptions,
 ): string =>
-  signJwt(settings, {
+  signWithUoaConfigKey(settings, {
     iss: `https://${settings.sourceDomain}`,
     aud: audience,
     sub: contextSubject(attribution, link),
@@ -222,7 +226,7 @@ const buildSubjectAssertion = (
   link: IdentityLink & { uoaSub: string; uoaTokenVersion: number },
   nowSeconds: number,
 ): string =>
-  signJwt(settings, {
+  signWithUoaConfigKey(settings, {
     iss: settings.sourceDomain,
     aud: `${settings.authBaseUrl}/auth/token`,
     sub: link.uoaSub,
@@ -247,7 +251,7 @@ export const createUoaSubjectAssertion = (
   audience: string,
   nowSeconds = Math.floor(Date.now() / 1000),
 ): string =>
-  signJwt(settings, {
+  signWithUoaConfigKey(settings, {
     iss: settings.sourceDomain,
     aud: audience,
     sub: identity.subject,

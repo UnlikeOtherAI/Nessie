@@ -1,8 +1,8 @@
 import { ApiClientError } from '@nessie/client-core'
 
 /**
- * Why a Customer CRM save or DeepCRM sign-in was refused, as a key under
- * `commsCrm:settings.` plus the mapping fields the server named.
+ * Why a Customer CRM save was refused, as a key under `commsCrm:settings.`
+ * plus the mapping fields the server named.
  *
  * The page is these mutations' only failure surface. Before this existed every
  * refusal — an empty mapping field, a DeepCRM connector the instance never
@@ -57,14 +57,41 @@ const SAVE_REFUSALS: Record<string, string> = {
   CRM_AUTHORITY_POPULATED: 'errors.authorityPopulated',
   CRM_PORTAL_MISMATCH: 'errors.portalMismatch',
   CRM_PORTAL_UNKNOWN: 'errors.hubSpotUnreachable',
-  CRM_UNAUTHORIZED: 'errors.hubSpotTokenRefused',
-  CRM_UNAVAILABLE: 'errors.hubSpotUnreachable',
-  CRM_UPSTREAM_ERROR: 'errors.hubSpotUnreachable',
-  CRM_INVALID_RESPONSE: 'errors.hubSpotUnreachable',
 }
 
-export const crmSaveFailure = (error: unknown): CrmSetupFailure => {
+/**
+ * The CRM's own answer while the save checked it: the same server codes mean a
+ * refused token for HubSpot but a refused sign-in or DeepCRM setup for DeepCRM.
+ */
+const PROVIDER_REFUSALS: Record<'deepcrm' | 'hubspot', Record<string, string>> = {
+  deepcrm: {
+    CRM_UNAUTHORIZED: 'errors.deepCrmRefused',
+    CRM_UNAVAILABLE: 'errors.deepCrmUnreachable',
+    CRM_UPSTREAM_ERROR: 'errors.deepCrmUnreachable',
+    CRM_INVALID_RESPONSE: 'errors.deepCrmUnreachable',
+  },
+  hubspot: {
+    CRM_UNAUTHORIZED: 'errors.hubSpotTokenRefused',
+    CRM_UNAVAILABLE: 'errors.hubSpotUnreachable',
+    CRM_UPSTREAM_ERROR: 'errors.hubSpotUnreachable',
+    CRM_INVALID_RESPONSE: 'errors.hubSpotUnreachable',
+  },
+}
+
+const mappingFieldsNamed = (details: unknown): DeepCrmMappingField[] => {
+  if (typeof details !== 'object' || details === null || !('fields' in details)) return []
+  const fields = (details as { fields?: unknown }).fields
+  return Array.isArray(fields) ? DEEPCRM_MAPPING_FIELDS.filter((field) => fields.includes(field)) : []
+}
+
+export const crmSaveFailure = (
+  error: unknown,
+  provider: 'deepcrm' | 'hubspot' = 'deepcrm',
+): CrmSetupFailure => {
   if (!(error instanceof ApiClientError)) return { messageKey: 'saveFailed', fields: [] }
+  if (error.code === 'CRM_MAPPING_NOT_FOUND') {
+    return { messageKey: 'errors.mappingNotFound', fields: mappingFieldsNamed(error.details) }
+  }
   if (error.code === 'VALIDATION_ERROR') {
     const named = serverFieldNames(error.details)
     const fields = DEEPCRM_MAPPING_FIELDS.filter((field) => named.includes(field))
@@ -74,17 +101,8 @@ export const crmSaveFailure = (error: unknown): CrmSetupFailure => {
       return { messageKey: 'errors.dedicatedScopeRequired', fields: [] }
     }
   }
-  const known = error.code ? SAVE_REFUSALS[error.code] : undefined
+  const known = error.code ? SAVE_REFUSALS[error.code] ?? PROVIDER_REFUSALS[provider][error.code] : undefined
   if (known) return { messageKey: known, fields: [] }
   if (error.status === 401) return { messageKey: 'errors.signInAgain', fields: [] }
   return { messageKey: 'saveFailed', fields: [] }
-}
-
-export const crmConnectFailure = (error: unknown): CrmSetupFailure => {
-  if (!(error instanceof ApiClientError)) return { messageKey: 'connectFailed', fields: [] }
-  if (error.code === 'CRM_SCOPE_NOT_FOUND') return { messageKey: 'errors.saveBeforeConnecting', fields: [] }
-  if (error.status === 401) return { messageKey: 'errors.signInAgain', fields: [] }
-  if (error.status === 429) return { messageKey: 'errors.tooManyAttempts', fields: [] }
-  if (error.status >= 500) return { messageKey: 'errors.deepCrmSignInUnavailable', fields: [] }
-  return { messageKey: 'connectFailed', fields: [] }
 }
