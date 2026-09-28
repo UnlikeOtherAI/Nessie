@@ -98,18 +98,18 @@ export const CommsCustomersPage = () => {
                     </Link>
                     {customer.companyLabel ? <p className="text-sm text-[var(--tx2)]">{customer.companyLabel}</p> : null}
                   </div>
-                  {canLink ? <button className="admin-btn-secondary" disabled={link.isPending}
+                  {canLink ? <button className="admin-button admin-button-secondary" disabled={link.isPending}
                     onClick={() => void linkRecord(customer.key)} type="button">{t('customers.link')}</button> : null}
                 </div>) : <EmptyState>{t('customers.empty')}</EmptyState>}
                 {!teamId ? customerScopes.filter((scope) => scope.nextCursor).map((scope) => (
-                  <button className="admin-btn-secondary justify-self-start" key={scope.teamId}
+                  <button className="admin-button admin-button-secondary justify-self-start" key={scope.teamId}
                     onClick={() => setTeamId(scope.teamId)} type="button">
                     {t('customers.moreFrom', {
                       team: authorities.data?.teams.find((team) => team.id === scope.teamId)?.name ?? scope.teamId,
                     })}
                   </button>
                 )) : null}
-                {teamId && customerPage.hasNextPage ? <button className="admin-btn-secondary justify-self-start"
+                {teamId && customerPage.hasNextPage ? <button className="admin-button admin-button-secondary justify-self-start"
                   disabled={customerPage.isFetchingNextPage} onClick={() => void customerPage.fetchNextPage()} type="button">
                   {customerPage.isFetchingNextPage ? t('customers.loadingMore') : t('customers.more')}
                 </button> : null}
@@ -121,7 +121,7 @@ export const CommsCustomersPage = () => {
                 placeholder={t('customers.name')} value={name} />
               <input aria-label={t('customers.email')} className="admin-input" onChange={(event) => setEmail(event.target.value)}
                 placeholder={t('customers.email')} type="email" value={email} />
-              <button className="admin-btn-primary justify-self-start" disabled={!name.trim() || create.isPending}
+              <button className="admin-button admin-button-primary justify-self-start" disabled={!name.trim() || create.isPending}
                 onClick={() => void createRecord()} type="button">{t('customers.create')}</button>
             </div> : null}
             {notice ? <p role="status" className="text-sm text-[var(--tx2)]">{notice}</p> : null}
