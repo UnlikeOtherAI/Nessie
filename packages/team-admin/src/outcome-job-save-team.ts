@@ -57,10 +57,10 @@ export const saveOutcomeJobTeam = async (
   }
   const viewer = await resolveSpecialistViewer(prisma, context)
   const lead = await prisma.agent.findUniqueOrThrow({ where: { id: job.leadAgentId } })
-  const manager = lead.systemManaged && lead.systemSlug === DELIVERY_MANAGER_BLUEPRINT.slug
+  const providedLead = lead.systemManaged
   const agents = new Map<string, Agent>()
   for (const id of new Set(members.flatMap((member) => [member.coordinatorAgentId, member.specialistAgentId]))) {
-    if (manager && id === lead.id) continue
+    if (providedLead && id === lead.id) continue
     const agent = await requireSpecialistAgent(prisma, viewer, id)
     if (!await viewer.canEdit(agent)) {
       throw new OutcomeJobError('OUTCOME_JOB_SAVE_PERMISSION_REQUIRED',
@@ -78,7 +78,7 @@ export const saveOutcomeJobTeam = async (
         'Ask the Designer to review permanent model settings for the borrowed specialist before saving.', 409)
     }
   }
-  const savedLeadAgentId = manager ? await savedCoordinator(prisma, job) : lead.id
+  const savedLeadAgentId = providedLead ? await savedCoordinator(prisma, job) : lead.id
   const mapped = members.map((member) => ({
     ...member, coordinatorAgentId: member.coordinatorAgentId === lead.id ? savedLeadAgentId : member.coordinatorAgentId,
   }))
