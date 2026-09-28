@@ -4,7 +4,9 @@ import { test } from 'node:test'
 import type { McpToolResult } from '@nessie/mcp-client'
 
 import { CustomerProviderError } from '../src/services/comms/customer-provider.js'
-import { createDeepCrmCustomerProvider } from '../src/services/comms/deepcrm-customer.js'
+import {
+  createDeepCrmCustomerProvider, DeepCrmMappingError, prepareDeepCrmCustomerScope,
+} from '../src/services/comms/deepcrm-customer.js'
 import { createHubSpotCustomerProvider, probeHubSpotPortalId } from '../src/services/comms/hubspot-customer.js'
 
 const scope = { orgId: 'uoa-org-1', teamId: 'uoa-team-1' }
@@ -202,4 +204,76 @@ test('HubSpot account probe reads the portal identity without exposing its token
     },
   })
   assert.equal(portalId, '123456')
+})
+
+const toolError = (code: string): McpToolResult => ({
+  isError: true, content: [], structuredContent: { code, message: code, next: 'fix_input' },
+})
+
+/**
+ * A fresh team's DeepCRM: only the `system` template until `standard_crm` is
+ * applied, after which `person` exists with its template attributes.
+ */
+const freshDeepCrm = (applyAnswer: McpToolResult = {
+  isError: false, content: [], structuredContent: { added: { object_types: 3 } },
+}) => {
+  const calls: string[] = []
+  let applied = false
+  const call = async (tool: string): Promise<McpToolResult> => {
+    calls.push(tool)
+    if (tool === 'crm_template_apply') {
+      applied = !applyAnswer.isError
+      return applyAnswer
+    }
+    return applied
+      ? schemaResult([{ slug: 'name', type: 'personal_name' }, { slug: 'emails', type: 'email', is_multi: true }])
+      : toolError('UNKNOWN_OBJECT_TYPE')
+  }
+  return { calls, call }
+}
+
+test('choosing DeepCRM sets up a fresh team with the standard CRM template', async () => {
+  const crm = freshDeepCrm()
+  const result = await prepareDeepCrmCustomerScope({
+    objectType: 'person', displayNameAttribute: 'name', emailAttribute: 'emails', call: crm.call,
+  })
+  assert.deepEqual(result, { templateApplied: true })
+  assert.deepEqual(crm.calls, ['crm_schema_get', 'crm_template_apply', 'crm_schema_get'])
+})
+
+test('a team already on the template is only checked, never re-templated', async () => {
+  const calls: string[] = []
+  const result = await prepareDeepCrmCustomerScope({
+    objectType: 'person', displayNameAttribute: 'name',
+    call: async (tool) => {
+      calls.push(tool)
+      return schemaResult([{ slug: 'name', type: 'personal_name' }])
+    },
+  })
+  assert.deepEqual(result, { templateApplied: false })
+  assert.deepEqual(calls, ['crm_schema_get'])
+})
+
+test('a mapping the team\'s DeepCRM does not hold is refused on the field it names', async () => {
+  const crm = freshDeepCrm()
+  await assert.rejects(
+    prepareDeepCrmCustomerScope({ objectType: 'lead', displayNameAttribute: 'name', call: crm.call }),
+    (error: unknown) => error instanceof DeepCrmMappingError && error.fields.join() === 'objectType',
+  )
+  assert.deepEqual(crm.calls, ['crm_schema_get'], 'a custom object type is never invented from the template')
+  await assert.rejects(
+    prepareDeepCrmCustomerScope({
+      objectType: 'person', displayNameAttribute: 'full_name', emailAttribute: 'work_email', call: freshDeepCrm().call,
+    }),
+    (error: unknown) => error instanceof DeepCrmMappingError
+      && error.fields.join() === 'displayNameAttribute,emailAttribute',
+  )
+})
+
+test('a member DeepCRM will not let define schema is told who can set it up', async () => {
+  const crm = freshDeepCrm(toolError('POLICY_DENIED'))
+  await assert.rejects(
+    prepareDeepCrmCustomerScope({ objectType: 'person', displayNameAttribute: 'name', call: crm.call }),
+    (error: unknown) => error instanceof CustomerProviderError && error.code === 'UNAUTHORIZED',
+  )
 })

@@ -148,6 +148,14 @@ export const createDeepCrmCustomerProvider = (input: {
   const key = { provider: 'deepcrm' as const, orgId: input.orgId, teamId: input.teamId }
   const fetchedAt = (): string => (input.now ?? (() => new Date()))().toISOString()
   return {
+    async prepare(): Promise<void> {
+      await prepareDeepCrmCustomerScope({
+        objectType: input.objectType,
+        displayNameAttribute: input.displayNameAttribute,
+        ...(input.emailAttribute ? { emailAttribute: input.emailAttribute } : {}),
+        call: input.call,
+      })
+    },
     async list({ query, cursor, limit }): Promise<CustomerPage> {
       if (query?.trim()) {
         const payload = toolPayload(await input.call('crm_search', {
@@ -218,4 +226,78 @@ export const createDeepCrmCustomerProvider = (input: {
       return recordSummary(payload.record, key, fetchedAt())
     },
   }
+}
+
+/**
+ * The object types DeepCRM's `standard_crm` template defines. A fresh team's
+ * tenant holds only DeepCRM's `system` template, so choosing one of these as
+ * the customer object applies the template on save — the idempotent
+ * `crm_template_apply` leaves every existing slug untouched.
+ */
+const STANDARD_CRM_TEMPLATE = 'standard_crm'
+const STANDARD_CRM_OBJECT_TYPES = new Set(['person', 'company', 'deal'])
+
+export type DeepCrmMappingField = 'objectType' | 'displayNameAttribute' | 'emailAttribute'
+
+/** The saved mapping names something the team's DeepCRM does not hold. */
+export class DeepCrmMappingError extends Error {
+  override readonly name = 'DeepCrmMappingError'
+
+  constructor(public readonly fields: DeepCrmMappingField[], message: string) {
+    super(message)
+  }
+}
+
+const errorCode = (result: McpToolResult): string | undefined =>
+  result.isError ? string(object(result.structuredContent)?.code) : undefined
+
+/**
+ * Make the team's DeepCRM ready for Clients the moment an admin chooses it,
+ * acting as that admin. The first call provisions the team's DeepCRM tenant
+ * (DeepCRM flow F10); a missing standard customer object is created from the
+ * standard CRM template; and the mapping is checked against the live schema, so
+ * a save that succeeds is a CRM the team's readers can browse.
+ */
+export const prepareDeepCrmCustomerScope = async (input: {
+  objectType: string
+  displayNameAttribute: string
+  emailAttribute?: string
+  call: (tool: string, args: JsonObject) => Promise<McpToolResult>
+}): Promise<{ templateApplied: boolean }> => {
+  const readSchema = () => input.call('crm_schema_get', { object_type: input.objectType })
+  let schema = await readSchema()
+  let templateApplied = false
+  if (errorCode(schema) === 'UNKNOWN_OBJECT_TYPE') {
+    if (!STANDARD_CRM_OBJECT_TYPES.has(input.objectType)) {
+      throw new DeepCrmMappingError(['objectType'], `DeepCRM has no "${input.objectType}" object type.`)
+    }
+    const applied = await input.call('crm_template_apply', { template: STANDARD_CRM_TEMPLATE })
+    const refusal = errorCode(applied)
+    if (refusal === 'POLICY_DENIED' || refusal === 'APPROVAL_REQUIRED') {
+      throw new CustomerProviderError(
+        'UNAUTHORIZED', 'Creating the standard CRM objects needs a DeepCRM team owner or admin.',
+      )
+    }
+    toolPayload(applied)
+    templateApplied = true
+    schema = await readSchema()
+  }
+  const shapes = new Map<string, AttributeShape>()
+  const payload = toolPayload(schema)
+  if (!Array.isArray(payload.attributes)) {
+    throw new CustomerProviderError('INVALID_RESPONSE', 'DeepCRM returned an invalid customer object schema.')
+  }
+  for (const value of payload.attributes) {
+    const attribute = object(value)
+    const slug = string(attribute?.slug)
+    const type = string(attribute?.type)
+    if (slug && type && !attribute?.archived_at) shapes.set(slug, { type, isMulti: attribute?.is_multi === true })
+  }
+  const missing: DeepCrmMappingField[] = []
+  if (!shapes.has(input.displayNameAttribute)) missing.push('displayNameAttribute')
+  if (input.emailAttribute && !shapes.has(input.emailAttribute)) missing.push('emailAttribute')
+  if (missing.length) {
+    throw new DeepCrmMappingError(missing, `DeepCRM's "${input.objectType}" object has no such active attribute.`)
+  }
+  return { templateApplied }
 }
