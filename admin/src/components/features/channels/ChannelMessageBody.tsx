@@ -16,7 +16,7 @@ import { DocumentRefChip } from './DocumentRefChip'
 import { EmailAccountConnectCard } from './EmailAccountConnectCard'
 import { GmailDraftCard } from './GmailDraftCard'
 import { GoogleScopeRequestCard } from './GoogleScopeRequestCard'
-import { MailSurfaceDoorwayChip } from './MailSurfaceDoorway'
+import { MailSurfaceDoorwayChip, readMailSurfaceDoorway } from './MailSurfaceDoorway'
 import { MarkdownEditInput } from './MarkdownEditInput'
 import { MessageMarkdown } from './MessageMarkdown'
 import { MessageRefChip } from './MessageRefChip'
@@ -164,7 +164,8 @@ export const ChannelMessageBody = ({
           <MessageRefChip metadata={message.metadata} onOpenThread={onOpenThread} />
           {/* A card message's `content` is the same card rendered as plain text.
               Other clients and the model use it; the feed renders the card once. */}
-          {carriesAgentCard || carriesWebSearchCard || carriesResearchCard || specialistTeam || voiceCall ? null : (
+          {carriesAgentCard || carriesWebSearchCard || carriesResearchCard
+            || specialistTeam || voiceCall || readMailSurfaceDoorway(message.metadata) ? null : (
             <MessageMarkdown renderInlineText={renderContent}>{message.content}</MessageMarkdown>
           )}
           {voiceCall ? (

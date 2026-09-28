@@ -155,3 +155,7 @@ surfaces. The rendered regression in `admin/e2e/run-stop` holds REST reads open
 while checking that 👀 arrives with `stream.start`, duplicate events do not
 multiply it, a removal clears both copies of the root, and a new message missing
 from the cache arrives with its working marker after the cancelled read restarts.
+
+Connected email results use `mail_present` structured cards, with only useful
+context in surrounding prose. Single messages and selected lists share the
+inline preview and full-reader behavior in [connected mailboxes](connected-mailboxes.md).
