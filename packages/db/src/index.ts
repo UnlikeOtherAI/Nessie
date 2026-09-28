@@ -79,6 +79,7 @@ export {
   drainPendingThreadMessagesBestEffort,
   isThreadRunSlotBusy,
   lockThreadRunSlot,
+  purposeDrainsAlone,
   sweepPendingThreadMessages,
   type ThreadRunClaimOutcome,
 } from './thread-serialization.js'

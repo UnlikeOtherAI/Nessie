@@ -4,6 +4,7 @@ import {
   AuthorizedActionContextSchema,
   DEEP_WATER_DELIVERY_PURPOSE,
   GLOBAL_AGENT_BRIEF_PURPOSE,
+  isInternalEventPurpose,
   MAILBOX_DELIVERY_PURPOSE,
   parseAgentId,
   parseChannelId,
@@ -102,6 +103,16 @@ const DRAINS_ALONE_PURPOSES: ReadonlySet<string> = new Set([
   AGENT_REMINDER_PURPOSE,
   DEEP_WATER_DELIVERY_PURPOSE,
 ])
+
+/**
+ * Whether a pending row of this purpose drains alone: the closed set above,
+ * and every internal event's wake (docs/standards/internal-events.md) — it
+ * runs as the agent with no person behind it, on the payload its kickoff
+ * carries, so it is never folded under another row's identity. The catalogue
+ * is read when the row drains, so an entry registered for this process counts.
+ */
+export const purposeDrainsAlone = (purpose: string | undefined): boolean =>
+  purpose !== undefined && (DRAINS_ALONE_PURPOSES.has(purpose) || isInternalEventPurpose(purpose))
 
 // Statuses that count as "a run is in flight for this (agent, thread)".
 // `waiting_approval` is in-flight: the run resumes after the approval, so new
@@ -310,7 +321,7 @@ export const drainPendingThreadMessages = async (
     }
     const firstAloneIndex = pendings.findIndex((pending) => {
       const purpose = AuthorizedActionContextSchema.parse(pending.actorContext).actionContext.purpose
-      return Boolean(pending.promptOverride) || (purpose !== undefined && DRAINS_ALONE_PURPOSES.has(purpose))
+      return Boolean(pending.promptOverride) || purposeDrainsAlone(purpose)
     })
     // Preserve arrival order. Drain ordinary work before the first row that
     // drains alone as its usual batch; drain such a first row alone. Later
