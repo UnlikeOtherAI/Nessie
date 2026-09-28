@@ -1,4 +1,5 @@
-import type { PopoverAnchorRect } from '../components/overlays/placePopover'
+/** A caret's box on screen, in viewport coordinates. */
+export type CaretRect = { top: number; bottom: number; left: number; right: number }
 
 /** Everything that decides where a textarea's text wraps. */
 const LAYOUT = [
@@ -14,7 +15,7 @@ const LAYOUT = [
  * text before the position is laid out again in an unseen copy with the same
  * wrapping, and the copy's end is read.
  */
-export const textareaCaretRect = (textarea: HTMLTextAreaElement, position: number): PopoverAnchorRect => {
+export const textareaCaretRect = (textarea: HTMLTextAreaElement, position: number): CaretRect => {
   const style = window.getComputedStyle(textarea)
   const mirror = document.createElement('div')
   for (const property of LAYOUT) mirror.style[property] = style[property]
