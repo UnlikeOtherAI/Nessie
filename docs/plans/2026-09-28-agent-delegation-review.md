@@ -2,12 +2,21 @@
 
 Date: 2026-09-28. Reviewed revision: `39d494fa78fe30e8aaf8bdb7c98621b61abad487`.
 
-Status: source review completed; the specialist-team requirement below is
-planned, not implemented. This review changes documentation only. Three
-independent reviews covered runtime, designer/data model, and authority/tests;
-the consolidated review also traced system-prompt assembly. No live agent
-evaluation, database suite, or browser verification was performed. Source
-references and line numbers refer to the reviewed revision.
+Status: implementation follows this original review. The current contract is
+the [specialist-team standard](../standards/specialist-teams.md), with the
+[diagram verification procedure](../testing/specialist-team-diagrams.md).
+The audit below describes the reviewed revision, before implementation; its
+source references and line numbers are historical. Three independent reviews
+covered runtime, designer/data model, and authority/tests, and the consolidated
+review traced system-prompt assembly.
+
+The implementation adds ordinary-agent relationships, shared API/Designer
+editing, viewer-scoped diagram revisions, durable specialist and temporary
+assignments, dependencies, nested return, cancellation and family budgets.
+Both product diagram surfaces use the reference below. Automated verification
+is recorded separately from live-model acceptance: this development environment
+has no configured provider credentials, so actual model choice, multilingual
+judgment, source quality, cost and latency comparisons remain unevaluated.
 
 ## Conclusion
 
