@@ -14,6 +14,10 @@ const STATE_CHOICES: CommsInboxState[] = [
   COMMS_INBOX_ALL_STATES,
 ]
 
+/** The queue's name, as the screen's h1 or as a plain label. */
+const Title = ({ children, className, tag: Tag }: { children: string; className: string; tag: 'h1' | 'div' }) =>
+  <Tag className={className}>{children}</Tag>
+
 export const useInboxStateLabel = () => {
   const { t } = useTranslation('comms')
   return (state: CommsInboxState): string => state === 'open' ? t('filters.open')
@@ -33,8 +37,12 @@ export const CommsQueueHeader = ({ onSearch, onSort, onState, search, sort, stat
   search: string
   sort: CommsConversationSort
   state: CommsInboxState
-  /** The screen's one h1, when neither the shared header nor the reader owns it. */
-  titleTag: 'h1' | 'div'
+  /**
+   * The screen's one h1, when neither the shared header nor the reader owns
+   * it; `null` on a phone, whose shared header already reads "Inbox", so the
+   * row names only the view.
+   */
+  titleTag: 'h1' | 'div' | null
   view: string
 }) => {
   const { t } = useTranslation('comms')
@@ -54,7 +62,6 @@ export const CommsQueueHeader = ({ onSearch, onSort, onState, search, sort, stat
   }
   const searchOpen = searching || Boolean(search)
   const sortLabel = t('sort.button', { order: t(`sort.${sort}`) })
-  const Title = titleTag
 
   const closeSearch = () => {
     setSearching(false)
@@ -68,10 +75,12 @@ export const CommsQueueHeader = ({ onSearch, onSort, onState, search, sort, stat
   }
 
   return (
-    <div className="flex h-11 shrink-0 items-center gap-1 border-b border-[color:var(--sep)] px-3">
+    <div className="comms-queue-header flex h-11 shrink-0 items-center gap-1 border-b border-[color:var(--sep)] px-3">
       <div className="flex min-w-0 shrink-0 items-baseline gap-1.5">
-        <Title className="text-sm font-semibold text-[color:var(--tx)]">{t('navigation.inbox')}</Title>
-        <span aria-hidden="true" className="text-sm text-[color:var(--tx3)]">·</span>
+        {titleTag === null ? null : <>
+          <Title className="text-sm font-semibold text-[color:var(--tx)]" tag={titleTag}>{t('navigation.inbox')}</Title>
+          <span aria-hidden="true" className="text-sm text-[color:var(--tx3)]">·</span>
+        </>}
         <span className="truncate text-sm text-[color:var(--tx3)]">{view}</span>
       </div>
       {searchOpen ? (

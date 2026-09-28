@@ -64,6 +64,11 @@ Inbox · All            [Open ▾]  [⇅]  [⌕]
 
 - The title keeps today's `Inbox · {view}` and the h1 rule from the current
   code.
+  **As built:** on a phone (`single`) the shared page header already reads
+  "Inbox", so the row drops "Inbox ·" and keeps only the view ("All",
+  "Mine") as a small `--tx3` label before its state, sort and search; the
+  view still says something the header does not. Split and tablet layouts
+  keep `Inbox · {view}`, and the shared header keeps the phone's h1.
 - **State menu**: a compact text button showing the current state label with
   a chevron. It opens a `Popover` list: Open (the default), Needs reply,
   Waiting on customer, Snoozed, Needs routing, Resolved, Closed for inactivity,
