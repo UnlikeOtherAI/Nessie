@@ -304,6 +304,7 @@ const applyApprovedOutcomeJobSetup = async (
           systemPrompt: definition.instructions,
           provider: route?.provider,
           model: route?.model,
+          routingProfileId: definition.routingProfileId,
           visibility: proposal.scope.audience.kind === 'private' ? 'private' : 'team',
           toolPolicy,
         })
@@ -454,7 +455,11 @@ const PinnedRoute = z.object({
   pricingAsOf: z.string().optional(),
 })
 
-const resolveLiveProfileRoute = async (
+/** Read-only historical details remain inspectable after a route is disabled. */
+export const parsePinnedOutcomeProfileRevision = (snapshot: Prisma.JsonValue) =>
+  PinnedRoute.parse(snapshot)
+
+export const resolveLiveProfileRoute = async (
   prisma: Db,
   organizationId: string,
   routingProfileId: string,
@@ -518,6 +523,21 @@ export const listOutcomeJobProfileOptions = async (
     }
   }
   return options
+}
+
+/** A saved ordinary specialist selects its currently approved executable route. */
+export const resolveAgentRoutingProfileRoute = async (
+  prisma: Db,
+  organizationId: string,
+  routingProfileId: string,
+) => {
+  const profile = await prisma.inferenceRoutingProfile.findFirst({
+    where: { id: routingProfileId, organizationId }, select: { currentRevisionId: true },
+  })
+  if (!profile?.currentRevisionId) {
+    throw new OutcomeJobError('OUTCOME_JOB_PROFILE_UNAVAILABLE', 'The selected profile is unavailable.', 409)
+  }
+  return resolveLiveProfileRoute(prisma, organizationId, routingProfileId, profile.currentRevisionId, true)
 }
 
 export const assertOutcomeJobSpecialistInvocation = async (
@@ -604,6 +624,12 @@ export const finishOutcomeJob = async (
     || !['planning', 'working', 'needs_access'].includes(job.status)) {
     throw new OutcomeJobError('OUTCOME_JOB_NOT_ACTIVE', 'The job is not ready to finish.', 409)
   }
+  const unresolved = await prisma.outcomeJobAccessBlock.count({
+    where: { outcomeJobId: job.id, status: { in: ['waiting', 'ready', 'resuming'] } },
+  })
+  if (unresolved > 0) {
+    throw new OutcomeJobError('OUTCOME_JOB_ACCESS_PENDING', 'The job is waiting for required access.', 409)
+  }
   return prisma.outcomeJob.update({
     where: { id: job.id }, data: { status: 'completed', completedAt: new Date() },
   })
@@ -661,6 +687,75 @@ export const stopOutcomeJob = async (
       data: { status: 'cancelled' },
     })
     return tx.outcomeJob.findUniqueOrThrow({ where: { id: job.id } })
+  })
+}
+
+export type OutcomeJobArtifactInput = {
+  kind: 'document' | 'attachment' | 'task' | 'external'
+  resourceId: string
+  summary?: string
+  producedByAgentId?: string
+  producedByRunId?: string
+  disclosureBasis?: Prisma.InputJsonValue
+}
+
+/** Stores only a typed, origin-related reference; the presenter rechecks read ACL. */
+export const addOutcomeJobArtifact = async (
+  prisma: PrismaClient,
+  context: AuthorizedActionContext,
+  outcomeJobId: string,
+  input: OutcomeJobArtifactInput,
+) => {
+  const { job, viewer } = await requireOutcomeJob(prisma, context, outcomeJobId)
+  if (!['working', 'needs_access', 'planning'].includes(job.status)) {
+    throw new OutcomeJobError('OUTCOME_JOB_CLOSED', 'This job is closed.', 409)
+  }
+  if (input.producedByRunId) {
+    const producerRun = await prisma.run.findFirst({
+      where: { id: input.producedByRunId, outcomeJobId: job.id,
+        ...(input.producedByAgentId ? { agentId: input.producedByAgentId } : {}) },
+      select: { id: true },
+    })
+    if (!producerRun) throw new OutcomeJobError('OUTCOME_JOB_ARTIFACT_PRODUCER', 'Producer run is invalid.', 400)
+  } else if (input.producedByAgentId) {
+    throw new OutcomeJobError('OUTCOME_JOB_ARTIFACT_PRODUCER', 'A producer agent requires its job run.', 400)
+  }
+  let exists = false
+  if (input.kind === 'document') {
+    exists = Boolean(job.projectId && await prisma.knowledgePage.findFirst({
+      where: { id: input.resourceId, organizationId: job.organizationId, projectId: job.projectId,
+        deletedAt: null, OR: [{ privateToAgentId: null }, { privateToAgentId: input.producedByAgentId ?? '' }] },
+      select: { id: true },
+    }))
+  } else if (input.kind === 'task') {
+    exists = Boolean(await prisma.task.findFirst({ where: { id: input.resourceId,
+      organizationId: job.organizationId,
+      OR: [{ id: job.taskId ?? '' }, { projectId: job.projectId ?? '',
+        OR: [{ ownerUserId: viewer.userId }, { createdByUserId: viewer.userId }] }] }, select: { id: true } }))
+  } else if (input.kind === 'attachment') {
+    const attachment = await prisma.attachment.findFirst({ where: {
+      id: input.resourceId, organizationId: job.organizationId, removedAt: null,
+      OR: [{ taskId: job.taskId ?? '' }, { uploaderId: viewer.userId }],
+    }, select: { id: true } })
+    exists = Boolean(attachment)
+  } else {
+    try {
+      const url = new URL(input.resourceId)
+      exists = url.protocol === 'https:' || url.protocol === 'http:'
+    } catch { exists = false }
+  }
+  if (!exists) throw new OutcomeJobError('OUTCOME_JOB_ARTIFACT_INVALID', 'Artifact is unavailable.', 404)
+  return prisma.outcomeJobArtifact.upsert({
+    where: { outcomeJobId_kind_resourceId: { outcomeJobId: job.id,
+      kind: input.kind, resourceId: input.resourceId } },
+    create: { outcomeJobId: job.id, organizationId: job.organizationId,
+      kind: input.kind, resourceId: input.resourceId, summary: input.summary,
+      producedByAgentId: input.producedByAgentId ?? null,
+      producedByRunId: input.producedByRunId ?? null,
+      disclosureBasis: input.disclosureBasis ?? [],
+      // Existence is not viewer disclosure. The presentation read verifies ACL.
+      verifiedAt: null },
+    update: {},
   })
 }
 

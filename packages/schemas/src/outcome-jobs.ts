@@ -139,6 +139,8 @@ export const OutcomeJobRecordSchema = z.object({
   originThreadId: Id,
   rootRunId: Id.optional(),
   leadAgentId: Id,
+  savedLeadAgentId: Id.optional(),
+  savedAt: z.string().datetime().optional(),
   projectId: Id.optional(),
   taskId: Id.optional(),
   title: NonEmpty,
