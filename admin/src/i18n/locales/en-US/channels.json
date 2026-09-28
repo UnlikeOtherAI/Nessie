@@ -1039,5 +1039,11 @@
     "peopleCount_few": "{{count}} people",
     "agentCount": "{{count}} agents",
     "agentCount_few": "{{count}} agents"
+  },
+  "emailCard": {
+    "showWhole": "Show whole email",
+    "unknownSender": "Unknown sender",
+    "noSubject": "(No subject)",
+    "retry": "Retry"
   }
 }
