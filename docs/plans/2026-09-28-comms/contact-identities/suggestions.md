@@ -368,6 +368,6 @@ reports disagreement rather than failing.
 | `Honza Novák` | `Jan Novák` | judge (Czech nickname) | `same` |
 | `Peťa` | `Petr Svoboda` | judge (diminutive, one token) | `unsure` |
 | `Pepa z účtárny` | `Josef Dvořák` | judge (slang) | `unsure` |
-| `KiloMayo Support` | `Kilo Mayo Support` | judge | `not_same` |
+| `KiloMayo Support` | `Kilo Mayo Support` | judge (word split) | `same` |
 | `Jana Nováková` | `Jana Novotná` | judge | `not_same` |
 | `jana.novakova@example.cz` (label = key) | `Jana Nováková` | not embedded | no suggestion |
