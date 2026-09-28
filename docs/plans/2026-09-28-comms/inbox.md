@@ -136,7 +136,8 @@ One row, 56px, with a bottom border:
   for someone who can do neither. A manager's Assign to me on a colleague's
   conversation is an assignment (`update`), since claim takes only an
   unassigned one. Below a 560px header the holder's name is visually hidden
-  and the picture stays.
+  and the picture stays; below 420px the chevron goes too, so a phone's
+  header keeps the customer's name readable on one row.
 - **State split button**: the main part performs **Resolve**. The chevron
   opens exactly the transitions the API allows: Resolve and Waiting on
   customer. An option the server would refuse because a customer reply is
