@@ -34,7 +34,7 @@ export const upsertAgentSpecialist = async (
   const viewer = await resolveSpecialistViewer(prisma, context)
   await prisma.$transaction(async (tx) => {
     // Serializes both opposite-edge creates and re-enabling dormant edges.
-    await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`agent-specialists:${viewer.actor.organizationId}`}, 0))`
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`agent-specialists:${viewer.actor.organizationId}`}, 0))`
     const coordinator = await requireSpecialistAgent(tx, viewer, coordinatorAgentId)
     const target = await requireSpecialistAgent(tx, viewer, specialistAgentId)
     if (!await viewer.canEdit(coordinator) || !await viewer.canEdit(target)) {
@@ -93,7 +93,7 @@ export const removeAgentSpecialist = async (
     throw new AgentSpecialistError('SPECIALIST_REMOVE_DENIED', 'Only an editor of either agent can remove this relationship.')
   }
   await prisma.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`agent-specialists:${viewer.actor.organizationId}`}, 0))`
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`agent-specialists:${viewer.actor.organizationId}`}, 0))`
     const relationship = await tx.agentSpecialist.findFirst({
       where: { organizationId: viewer.actor.organizationId, coordinatorAgentId, specialistAgentId },
     })

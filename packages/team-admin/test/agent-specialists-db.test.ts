@@ -221,3 +221,37 @@ dbTest('a target ownership change revokes enlistment and its new owner can remov
     })
   })
 })
+
+dbTest('job assignments retain repeated calls and queued work, with final coordinator continuation still active', async () => {
+  await withDb(async (prisma, f) => {
+    await upsertAgentSpecialist(prisma, f.actor(), f.cto.id, f.librarian.id, configured)
+    const thread = await prisma.thread.create({ data: { channelId: f.channel.id } })
+    const root = await prisma.run.create({ data: { agentId: f.cto.id, threadId: thread.id, status: 'completed' } })
+    const calls: Array<{ invocationId: string; runId: string | null }> = []
+    for (const status of ['completed', 'completed', 'queued']) {
+      const run = status === 'queued' ? null : await prisma.run.create({
+        data: { agentId: f.librarian.id, threadId: thread.id, status: 'completed', delegationRootRunId: root.id },
+      })
+      const invocation = await prisma.agentDelegation.create({ data: {
+        organizationId: f.organization.id, rootRunId: root.id, parentRunId: root.id,
+        coordinatorAgentId: f.cto.id, targetAgentId: f.librarian.id, targetRunId: run?.id,
+        requestingUserId: f.alice.id, kind: 'specialist', status, correlationKey: randomUUID(), depth: 1,
+        brief: 'A separate assignment', actorContext: f.actor(), returnThreadId: thread.id,
+      } })
+      calls.push({ invocationId: invocation.id, runId: run?.id ?? null })
+    }
+    const graph = await loadAgentSpecialistGraph(prisma, f.actor(), f.cto.id, { rootRunId: root.id })
+    assert.equal(graph.nodes.filter((node) => node.agentId === f.librarian.id).length, 1)
+    assert.deepEqual(graph.assignments.map(({ invocationId, runId }) => ({ invocationId, runId })), calls)
+    await prisma.agentDelegation.updateMany({ where: { rootRunId: root.id }, data: { status: 'completed' } })
+    const continuation = await prisma.run.create({ data: {
+      agentId: f.cto.id, threadId: thread.id, status: 'pending', delegationRootRunId: root.id,
+    } })
+    const synthesizing = await loadAgentSpecialistGraph(prisma, f.actor(), f.cto.id)
+    assert.equal(synthesizing.jobs.find((job) => job.rootRunId === root.id)?.status, 'pending')
+    await prisma.$transaction((tx) => cancelAgentDelegations(tx, {
+      organizationId: f.organization.id, runId: root.id, cancelledByUserId: f.alice.id,
+    }))
+    assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: continuation.id } })).status, 'cancelled')
+  })
+})
