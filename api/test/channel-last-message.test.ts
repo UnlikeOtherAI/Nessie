@@ -104,6 +104,47 @@ test('the channel list carries lastMessageAt, null for a channel with no message
   assert.equal(channels[1]?.viewerCanManage, false)
 })
 
+test('a room is as recent as its newest message in any thread, conversations included', async () => {
+  // An agent DM whose talk is all in conversations: its General thread is
+  // silent. Reading General alone called it never used, and the sidebar then
+  // dropped the agent's own entry from Direct messages once its reader left.
+  const conversationId = '00000000-0000-4000-8000-000000000009'
+  const olderConversationId = '00000000-0000-4000-8000-00000000000a'
+  const prisma = {
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    channel: {
+      findMany: async () => [{
+        ...channelRow({ type: 'dm', label: 'Pricing Analyst', slug: null, visibility: 'private' }),
+        threads: [
+          { agentId: null, id: threadId },
+          { agentId: '00000000-0000-4000-8000-00000000000b', id: olderConversationId },
+          { agentId: '00000000-0000-4000-8000-00000000000b', id: conversationId },
+        ],
+        members: [{ role: 'member', muted: false, startWithLatestConversation: true }],
+        project: projectShape,
+        team: teamShape,
+      }],
+    },
+    organizationMember: { findFirst: async () => null },
+    teamMember: { findMany: async () => [] },
+    $queryRaw: async (query: { sql: string }) =>
+      answerRawQuery(query, {
+        unread: [],
+        lastMessage: [
+          { thread_id: olderConversationId, last_message_at: new Date('2026-08-01T09:00:00.000Z') },
+          { thread_id: conversationId, last_message_at: lastMessageAt },
+        ],
+      }),
+  } as unknown as PrismaClient
+
+  const [dm] = await listChannelsForUser(prisma, userId, organizationId)
+  assert.equal(dm?.lastMessageAt, lastMessageAt.toISOString())
+  // The General thread still names the room's own feed.
+  assert.equal(dm?.defaultThreadId, threadId)
+  // And the reader's own landing choice rides the same membership read.
+  assert.equal(dm?.startWithLatestConversation, true)
+})
+
 // `mapChannelRecord` computes `viewerCanManage` via `canModifyChannel`, which
 // re-reads the channel by id and then the channel-member, org-member, and
 // team-member rows for the viewer. A fake exercising it must model all four

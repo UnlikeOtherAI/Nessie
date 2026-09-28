@@ -632,8 +632,8 @@ each line is a fact somebody will otherwise rediscover.
   service also makes. Deliberate: the client has to tell "too large, offer a
   file upload" from generic validation, exactly as `POST /api/threads/:id/messages`
   does.
-- `Channel.lastMessageAt` is still General-only. `unreadCount` was widened;
-  recency was not — see "Later".
+- `Channel.lastMessageAt` was General-only until 2026-09-28; it now reads
+  every thread, like `unreadCount`.
 - The thread-activity row fields are `threadTitle` / `threadAgentId` (not
   `title` / `agentId`), because the row already had both names for the channel.
 - The rename function is `renameThreadForUser`.
@@ -838,7 +838,11 @@ Three changes a person asked for, each stated in full in
 - **Start with the latest conversation.** A per-DM switch on the home makes
   the agent's sidebar entry open the latest conversation; pressing the entry
   again from inside the DM returns to the home ("Where the agent's entry
-  lands").
+  lands"). That entry had been vanishing: `Channel.lastMessageAt` read only
+  the General thread, so a DM used only through conversations counted as
+  never started and left Direct messages once its reader did. Recency now
+  reads every thread, as the unread badge already did (the "Later" item it
+  retires).
 
 ## Cross-model review (2026-09-08)
 
@@ -903,10 +907,6 @@ Decided out of scope for this run, each one change away:
   by the requester), with a conversation card back in the origin — a fresh
   context and a way in, instead of interleaving. Same grant, same depth bound,
   same mailbox; only the destination changes.
-- **`Channel.lastMessageAt` across threads.** The sidebar's recency still
-  tracks the General thread only; `unreadCount` was widened, recency was not,
-  so a busy conversation does not lift its room in the sidebar. Widen it when
-  a person reports the room "not moving".
 - **Fold `agentHandoffDoorway` onto `conversationRef`.** The handoff doorway
   points at a global agent's DM (a channel); a conversation ref points at a
   thread. One renderer parameterised by target is the Rule-zero shape; kept

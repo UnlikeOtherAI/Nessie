@@ -61,12 +61,10 @@ type PersonDmVisibility = {
  * is skipped here (`SidebarDmSection`), so an explicit "keep this" never
  * depends on recency.
  *
- * Agent DMs deliberately keep the plain `isStartedConversation` rule. Their
- * recency would have to be honest first: `ChannelRecord.lastMessageAt` is the
- * channel's *default thread* only, so an agent DM busy with conversations
- * (`docs/plans/2026-09-08-agent-conversations.md` → Later, "`Channel.lastMessageAt`
- * across threads") reads as silent, and ageing it out on that number would
- * hide a room in daily use.
+ * Agent DMs keep the plain `isStartedConversation` rule: once anything has
+ * been said in one — in any of its conversations, since
+ * `ChannelRecord.lastMessageAt` is the room's newest message in every thread —
+ * it stays listed, because it is also the agent's own doorway.
  */
 export const isListedPersonDm = (
   channel: ChannelRecord,
