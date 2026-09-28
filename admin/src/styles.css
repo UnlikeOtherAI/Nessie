@@ -4852,6 +4852,13 @@ button.reaction-pill-active:focus-visible {
   font-family: var(--font-family-mono);
 }
 
+/* The Agent Designer's own messages need their foreground paired with the
+   accent background even when the theme's page text is nearly black. */
+.designer-user-message {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
 /* User and agent posts share one safe GitHub-flavoured Markdown surface. */
 .admin-message-markdown {
   min-width: 0;
