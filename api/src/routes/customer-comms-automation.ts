@@ -4,7 +4,7 @@ import {
   COMMS_AGENT_WAKE_TOPIC,
   CommsAgentWakeJobPayloadSchema,
 } from '@nessie/schemas'
-import { COMMS_RESPONDER_MODES, lockCommsConversation } from '@nessie/team-admin'
+import { countChannelResponders, lockCommsConversation } from '@nessie/team-admin'
 import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
@@ -43,9 +43,7 @@ export const registerCustomerCommsAutomationRoutes = (app: FastifyInstance, deps
     // when a customer message is still owed an answer.
     const outcome = await prisma.$transaction(async (tx): Promise<ResumeOutcome> => {
       await lockCommsConversation(tx, params.id)
-      const responders = await tx.commsEndpointAgentAccess.count({
-        where: { endpointId: { in: endpointIds }, mode: { in: [...COMMS_RESPONDER_MODES] } },
-      })
+      const responders = await countChannelResponders(tx, { endpointIds })
       if (responders === 0) return 'no_responder'
       const current = await tx.commsConversation.findFirst({
         where: { id: params.id, organizationId: actor.tenant.organizationId },

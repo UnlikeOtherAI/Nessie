@@ -7,14 +7,17 @@ import type {
 } from '@nessie/schemas'
 
 import { isChannelBindableAgent } from './agent-record.js'
+import { commsAgentRoleAuthorized, COMMS_RESPONDER_MODES, isCommsResponderMode } from './comms-channel-responder.js'
 import { bindCommsRoomAgent, ensureCommsEndpointRoom, unbindCommsRoomAgents } from './comms-endpoint-room.js'
-import { advanceCommsEndpointFences } from './comms-meta-connections.js'
+import { advanceCommsEndpointFences } from './comms-reply-admission.js'
 
 /*
  * Which agent may work on which Clients channel, and how far it may go alone
  * (docs/plans/2026-09-28-comms/meta-channel-agents.md §2). One decision gives
- * an agent a channel — its access row — and `setCommsEndpointAgentAccess` is
- * the one writer of it. Every tool call, wake and send resolves the rows again.
+ * an agent a channel — its access row — and this module is its one writer:
+ * `setCommsEndpointAgentAccess`, and the removal a disconnect makes. Every
+ * other reader asks `comms-channel-responder.ts`, so every tool call, wake and
+ * send resolves the record again through one seam.
  */
 
 export type CommsEndpointAgentErrorCode =
@@ -39,36 +42,6 @@ export class CommsEndpointAgentError extends Error {
     this.name = 'CommsEndpointAgentError'
     this.status = STATUS[code]
   }
-}
-
-/** The roles a customer's message wakes; a channel has at most one agent in them. */
-export const COMMS_RESPONDER_MODES = ['draft', 'auto'] as const satisfies readonly CommsAgentMode[]
-
-export const isCommsResponderMode = (mode: CommsAgentMode | null | undefined): boolean =>
-  mode === 'draft' || mode === 'auto'
-
-type Reader = Pick<Prisma.TransactionClient, 'commsEndpointGrant' | 'organizationMember'>
-
-/**
- * Whether a role on a channel is still authorized: the person who set it
- * still holds a `manager` grant on the endpoint and is an active member of
- * the organisation. Saving a role re-stamps its grantor, so choosing it again
- * is how a manager turns a paused role back on.
- */
-export const commsAgentRoleAuthorized = async (
-  client: Reader,
-  input: { endpointId: string; grantedByUserId: string; organizationId: string },
-): Promise<boolean> => {
-  const [grant, active] = await Promise.all([
-    client.commsEndpointGrant.findUnique({
-      where: { endpointId_userId: { endpointId: input.endpointId, userId: input.grantedByUserId } },
-      select: { role: true },
-    }),
-    client.organizationMember.count({
-      where: { organizationId: input.organizationId, userId: input.grantedByUserId, deactivatedAt: null },
-    }),
-  ])
-  return grant?.role === 'manager' && active > 0
 }
 
 const eligibleAgent = (agent: {
@@ -255,58 +228,17 @@ export const listCommsEndpointAgentCandidates = async (
   return { agents: agents.map((agent) => ({ agentId: agent.id, name: agent.name, visibility: agent.visibility })) }
 }
 
-/** One channel an agent was added to, as every Clients tool call resolves it first. */
-export type AgentClientChannel = {
-  endpointId: string
-  organizationId: string
-  teamId: string
-  provider: 'facebook' | 'instagram'
-  label: string
-  status: 'active' | 'read_only'
-  mode: CommsAgentMode
-  grantedByUserId: string
-  roomChannelId: string | null
-  monitorUserId: string | null
-}
-
-/** The agent's connected Clients channels: an access row on a Facebook or Instagram endpoint not disconnected. */
-export const listAgentClientChannels = async (
-  prisma: Pick<Prisma.TransactionClient, 'commsEndpointAgentAccess'>,
-  input: { organizationId: string; agentId: string },
-): Promise<AgentClientChannel[]> => {
-  const rows = await prisma.commsEndpointAgentAccess.findMany({
-    where: {
-      organizationId: input.organizationId,
-      agentId: input.agentId,
-      endpoint: {
-        organizationId: input.organizationId,
-        provider: { in: ['facebook', 'instagram'] },
-        status: { not: 'disconnected' },
-      },
-    },
-    orderBy: [{ createdAt: 'asc' }, { endpointId: 'asc' }],
-    select: {
-      mode: true, grantedByUserId: true,
-      endpoint: { select: {
-        id: true, organizationId: true, teamId: true, provider: true, label: true, status: true,
-        roomChannelId: true, monitorUserId: true,
-      } },
-    },
+/**
+ * A disconnect's share of the record, in its transaction: every agent leaves
+ * the channel and its room together.
+ */
+export const removeCommsEndpointAgents = async (
+  tx: Prisma.TransactionClient,
+  input: { endpointId: string; roomChannelId: string | null },
+): Promise<void> => {
+  const agents = await tx.commsEndpointAgentAccess.findMany({
+    where: { endpointId: input.endpointId }, select: { agentId: true },
   })
-  return rows.flatMap(({ endpoint, mode, grantedByUserId }) => {
-    if ((endpoint.provider !== 'facebook' && endpoint.provider !== 'instagram')
-      || endpoint.status === 'disconnected') return []
-    return [{
-      endpointId: endpoint.id,
-      organizationId: endpoint.organizationId,
-      teamId: endpoint.teamId,
-      provider: endpoint.provider,
-      label: endpoint.label,
-      status: endpoint.status,
-      mode,
-      grantedByUserId,
-      roomChannelId: endpoint.roomChannelId,
-      monitorUserId: endpoint.monitorUserId,
-    }]
-  })
+  await unbindCommsRoomAgents(tx, { roomChannelId: input.roomChannelId, agentIds: agents.map((row) => row.agentId) })
+  await tx.commsEndpointAgentAccess.deleteMany({ where: { endpointId: input.endpointId } })
 }

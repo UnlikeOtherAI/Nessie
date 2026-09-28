@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import type { CommsAgentMode, CommsAutomation, CommsAutomationState } from '@nessie/schemas'
+import { listChannelResponders } from '@nessie/team-admin'
 
 /*
  * Whether an agent answers a Clients conversation, derived on read
@@ -75,21 +76,18 @@ const IN_FLIGHT = ['pending', 'running', 'waiting_approval', 'waiting_input'] as
  * query per row.
  */
 export const loadCommsAutomationContext = async (
-  prisma: Pick<PrismaClient, 'commsEndpointAgentAccess' | 'run'>,
+  prisma: PrismaClient,
   input: { endpointIds: readonly string[]; threadIds: readonly string[] },
 ) => {
   const [responders, runs] = await Promise.all([
-    input.endpointIds.length === 0 ? [] : prisma.commsEndpointAgentAccess.findMany({
-      where: { endpointId: { in: [...new Set(input.endpointIds)] }, mode: { in: ['draft', 'auto'] } },
-      select: { endpointId: true, agentId: true, mode: true, agent: { select: { name: true } } },
-    }),
+    listChannelResponders(prisma, input.endpointIds),
     input.threadIds.length === 0 ? [] : prisma.run.findMany({
       where: { threadId: { in: [...new Set(input.threadIds)] }, status: { in: [...IN_FLIGHT] } },
       select: { threadId: true, status: true },
     }),
   ])
   const responderByEndpoint = new Map(responders.map((row) => [row.endpointId, {
-    agentId: row.agentId, name: row.agent.name, mode: row.mode,
+    agentId: row.agentId, name: row.agentName, mode: row.mode,
   } satisfies CommsAutomationResponder]))
   const runByThread = new Map<string, 'waiting_approval' | 'in_flight'>()
   for (const run of runs) {

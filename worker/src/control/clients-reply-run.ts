@@ -7,9 +7,9 @@ import {
 } from '@nessie/schemas'
 import {
   bindCommsRoomAgent,
-  COMMS_RESPONDER_MODES,
   commsAgentRoleAuthorized,
   ensureCommsConversationThread,
+  findChannelResponder,
   lockCommsConversation,
   pauseCommsConversationForAgent,
   type CommsAgentArrival,
@@ -101,10 +101,7 @@ export const queueClientsReplyRun = async (
         roomChannelId: true, metaPageConnection: { select: { status: true } },
       },
     }),
-    tx.commsEndpointAgentAccess.findFirst({
-      where: { endpointId: arrival.endpointId, mode: { in: [...COMMS_RESPONDER_MODES] } },
-      select: { agentId: true, grantedByUserId: true },
-    }),
+    findChannelResponder(tx, arrival.endpointId),
     tx.commsConversation.findFirst({
       where: { id: arrival.conversationId, organizationId: arrival.organizationId },
       select: { id: true, assignedUserId: true, automationPausedAt: true, state: true, agentThreadId: true },
@@ -121,7 +118,7 @@ export const queueClientsReplyRun = async (
   const pause = { organizationId: endpoint.organizationId, conversationId: conversation.id,
     endpointId: endpoint.id, agentId: responder.agentId, now }
   const authorized = await commsAgentRoleAuthorized(tx, {
-    endpointId: endpoint.id, grantedByUserId: responder.grantedByUserId, organizationId: endpoint.organizationId,
+    endpointId: endpoint.id, grantedByUserId: responder.grantorUserId, organizationId: endpoint.organizationId,
   })
   if (!authorized) {
     await pauseCommsConversationForAgent(tx, { ...pause, reason: 'authority' })

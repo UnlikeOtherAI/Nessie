@@ -1,7 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import { CLIENTS_REPLY_TOOL_ID } from '@nessie/runtime'
 import { CLIENTS_AGENT_REPLY_CAPS, CLIENTS_REPLY_PURPOSE } from '@nessie/schemas'
-import { commsAgentRoleAuthorized } from '@nessie/team-admin'
+import { commsAgentRoleAuthorized, findAgentChannelRole } from '@nessie/team-admin'
 
 import { decodeClientsReplyToken } from '../pa-tools/clients-reply-token.js'
 import { liveApproverOrNull } from './approver.js'
@@ -89,11 +89,11 @@ const loadTarget = async (
   })
   const endpoint = conversation?.streams[0]?.stream.endpoint
   if (!conversation || !endpoint) return null
-  const access = await prisma.commsEndpointAgentAccess.findUnique({
-    where: { endpointId_agentId: { endpointId: endpoint.id, agentId: context.agent.id } },
-    select: { mode: true, grantedByUserId: true },
-  })
-  return access ? { conversationId: conversation.id, assignedUserId: conversation.assignedUserId, endpoint, access } : null
+  const role = await findAgentChannelRole(prisma, { endpointId: endpoint.id, agentId: context.agent.id })
+  return role
+    ? { conversationId: conversation.id, assignedUserId: conversation.assignedUserId, endpoint,
+      access: { mode: role.mode, grantedByUserId: role.grantorUserId } }
+    : null
 }
 
 /** What the activity room already implies: its organisation, project, team, channel and agents. */

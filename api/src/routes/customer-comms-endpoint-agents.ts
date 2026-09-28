@@ -8,6 +8,7 @@ import {
 } from '@nessie/schemas'
 import {
   CommsEndpointAgentError,
+  findAgentChannelRole,
   listCommsEndpointAgentCandidates,
   listCommsEndpointAgents,
   setCommsEndpointAgentAccess,
@@ -124,10 +125,8 @@ export const registerCustomerCommsEndpointAgentRoutes = (app: FastifyInstance, d
     if (!endpoint) return sendApiError(reply, 404, 'NOT_FOUND', 'Endpoint or agent not found')
     // An agent already on the channel can always be taken off it, whoever
     // may see it now; any other agent must be one the manager may see.
-    const onChannel = await prisma.commsEndpointAgentAccess.count({
-      where: { endpointId: endpoint.id, agentId: params.agentId },
-    })
-    if (onChannel === 0 && !await agentNameable(deps, actor, params.agentId)) {
+    const onChannel = await findAgentChannelRole(prisma, { endpointId: endpoint.id, agentId: params.agentId })
+    if (!onChannel && !await agentNameable(deps, actor, params.agentId)) {
       return sendApiError(reply, 404, 'NOT_FOUND', 'Endpoint or agent not found')
     }
     try {
