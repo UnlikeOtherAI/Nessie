@@ -3843,6 +3843,9 @@ model OutcomeJobAccessBlock {
   operationKey    String    @map("operation_key")
   operation       String
   resourceRef     String    @map("resource_ref")
+  resourceKind    String    @map("resource_kind")
+  resourceId      String    @map("resource_id")
+  toolId          String?   @map("tool_id")
   setupHref       String?   @map("setup_href")
   status          String    @default("waiting")
   completedEffects Json    @default("[]") @map("completed_effects")
@@ -4014,6 +4017,7 @@ model InferenceRoutingProfileRevision {
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   outcomeJobSpecialists OutcomeJobSpecialist[]
   currentForProfile InferenceRoutingProfile[] @relation("ProfileCurrentRevision")
+  outcomeRuns Run[]
 
   @@unique([profileId, revision])
   @@index([organizationId, profileId])
@@ -4137,6 +4141,7 @@ model Run {
   targetedDelegations                  AgentDelegation[]               @relation("DelegationTarget")
   continuedDelegations                 AgentDelegation[]               @relation("DelegationContinuation")
   outcomeJob                            OutcomeJob?                     @relation(fields: [outcomeJobId], references: [id], onDelete: SetNull)
+  outcomeProfileRevision               InferenceRoutingProfileRevision? @relation(fields: [outcomeProfileRevisionId], references: [id], onDelete: SetNull)
   rootedOutcomeJobs                     OutcomeJob[]                    @relation("OutcomeJobRootRun")
   outcomeJobAccessBlocks                OutcomeJobAccessBlock[]
   outcomeJobArtifacts                   OutcomeJobArtifact[]

@@ -1,9 +1,13 @@
+import { randomUUID } from 'node:crypto'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { buildVisibleAgentWhere } from '@nessie/db'
 import { resolveLiveEntitlements } from '@nessie/runtime'
 import { z } from 'zod'
+import { createAgentRecord } from './agent-create.js'
+import { updateApprovalCardsStatus } from './approval-card.js'
 import {
   OutcomeJobSetupProposalSchema,
+  isAdminRole,
   type AuthorizedActionContext,
   type CreateOutcomeJobBody,
   type OutcomeJobSetupProposal,
@@ -16,7 +20,9 @@ export class OutcomeJobError extends Error {
   }
 }
 
-const liveRequester = async (prisma: PrismaClient, context: AuthorizedActionContext) => {
+type Db = PrismaClient | Prisma.TransactionClient
+
+const liveRequester = async (prisma: Db, context: AuthorizedActionContext) => {
   if (context.actor.actorType !== 'user') {
     throw new OutcomeJobError('OUTCOME_JOB_USER_REQUIRED', 'An authorized person is required.')
   }
@@ -30,20 +36,23 @@ const liveRequester = async (prisma: PrismaClient, context: AuthorizedActionCont
   if (entitlements.kind === 'denied') {
     throw new OutcomeJobError('OUTCOME_JOB_ACCESS_DENIED', 'Your organization access is unavailable.')
   }
+  let role = entitlements.kind === 'uoa' ? entitlements.organizationRole : null
   if (entitlements.kind === 'local') {
     const member = await prisma.organizationMember.findUnique({
       where: { organizationId_userId: { organizationId, userId } },
-      select: { deactivatedAt: true },
+      select: { deactivatedAt: true, role: true },
     })
     if (!member || member.deactivatedAt) {
       throw new OutcomeJobError('OUTCOME_JOB_ACCESS_DENIED', 'Your membership is inactive.')
     }
+    role = member.role
   }
-  return { organizationId, userId, uoaMembershipVerified: entitlements.kind === 'uoa' }
+  return { organizationId, userId, uoaMembershipVerified: entitlements.kind === 'uoa',
+    isOrganizationAdmin: Boolean(role && isAdminRole(role)) }
 }
 
 export const requireOutcomeJob = async (
-  prisma: PrismaClient,
+  prisma: Db,
   context: AuthorizedActionContext,
   outcomeJobId: string,
 ) => {
@@ -52,6 +61,22 @@ export const requireOutcomeJob = async (
     where: { id: outcomeJobId, organizationId: viewer.organizationId, requesterUserId: viewer.userId },
   })
   if (!job) throw new OutcomeJobError('OUTCOME_JOB_NOT_FOUND', 'Job not found.', 404)
+  const origin = await prisma.thread.findFirst({
+    where: { id: job.originThreadId, channel: { organizationId: viewer.organizationId,
+      OR: [{ visibility: 'public' }, { members: { some: { userId: viewer.userId } } }] } },
+    select: { id: true },
+  })
+  if (!origin) throw new OutcomeJobError('OUTCOME_JOB_NOT_FOUND', 'Job not found.', 404)
+  if (job.projectId) {
+    const project = await prisma.project.findFirst({
+      where: { id: job.projectId, organizationId: viewer.organizationId, deletedAt: null },
+      select: { visibility: true, members: { where: { userId: viewer.userId }, take: 1, select: { id: true } } },
+    })
+    if (!project || (!viewer.isOrganizationAdmin && project.visibility !== 'public'
+      && project.members.length === 0)) {
+      throw new OutcomeJobError('OUTCOME_JOB_NOT_FOUND', 'Job not found.', 404)
+    }
+  }
   return { job, viewer }
 }
 
@@ -76,13 +101,33 @@ export const createOutcomeJob = async (
     }
   }
   const thread = await prisma.thread.findFirst({
-    where: { id: input.originThreadId, channel: { organizationId: viewer.organizationId } },
+    where: { id: input.originThreadId, channel: { organizationId: viewer.organizationId,
+      OR: [{ visibility: 'public' }, { members: { some: { userId: viewer.userId } } }] } },
   })
   if (!thread) throw new OutcomeJobError('OUTCOME_JOB_ORIGIN_INVALID', 'Origin thread not found.', 404)
   const lead = await prisma.agent.findFirst({
     where: { id: input.leadAgentId, organizationId: viewer.organizationId, deletedAt: null },
   })
-  if (!lead) throw new OutcomeJobError('OUTCOME_JOB_LEAD_INVALID', 'Lead agent not found.', 404)
+  if (!lead || (lead.systemManaged
+    ? lead.systemSlug !== 'delivery-manager' && thread.agentId !== lead.id
+    : !(await prisma.agent.findFirst({ where: { id: lead.id, AND: [buildVisibleAgentWhere(viewer)] }, select: { id: true } })))) {
+    throw new OutcomeJobError('OUTCOME_JOB_LEAD_INVALID', 'Lead agent is not available.', 404)
+  }
+  if (input.projectId) {
+    const project = await prisma.project.findFirst({ where: { id: input.projectId,
+      organizationId: viewer.organizationId, deletedAt: null },
+      select: { visibility: true, members: { where: { userId: viewer.userId }, take: 1, select: { id: true } } } })
+    if (!project || (!viewer.isOrganizationAdmin && project.visibility !== 'public'
+      && project.members.length === 0)) {
+      throw new OutcomeJobError('OUTCOME_JOB_PROJECT_INVALID', 'Project is not available.', 404)
+    }
+  }
+  if (input.taskId) {
+    const task = await prisma.task.findFirst({ where: { id: input.taskId,
+      organizationId: viewer.organizationId, projectId: input.projectId ?? null,
+      OR: [{ ownerUserId: viewer.userId }, { createdByUserId: viewer.userId }] }, select: { id: true } })
+    if (!task) throw new OutcomeJobError('OUTCOME_JOB_TASK_INVALID', 'Task is not available.', 404)
+  }
   const job = await prisma.outcomeJob.create({
     data: {
       organizationId: viewer.organizationId,
@@ -173,6 +218,169 @@ export const bindOutcomeJobSetupCard = async (
   }
 }
 
+const PreparedApproval = z.object({
+  accept: z.object({
+    tool: z.literal('outcome_job_approve'),
+    arguments: z.object({ jobId: z.string().uuid(), revisionId: z.string().uuid() }),
+  }),
+})
+
+const verifySetupCardResponse = async (
+  prisma: Db,
+  job: { id: string; organizationId: string; requesterUserId: string; originThreadId: string },
+  revision: { id: string; approvalCardId: string | null },
+  responseMessageId: string,
+): Promise<void> => {
+  if (!revision.approvalCardId) {
+    throw new OutcomeJobError('OUTCOME_JOB_APPROVAL_PROOF_INVALID', 'This proposal has no review card.', 409)
+  }
+  const card = await prisma.agentCard.findUnique({
+    where: { id: revision.approvalCardId },
+    include: { responseMessage: { select: { userId: true } }, run: { select: { outcomeJobId: true } } },
+  })
+  const prepared = PreparedApproval.safeParse(card?.preparedActions)
+  if (!card || card.organizationId !== job.organizationId || card.threadId !== job.originThreadId
+    || card.run.outcomeJobId !== job.id || card.status !== 'resolved'
+    || card.resolvedActionKey !== 'accept' || card.resolvedByUserId !== job.requesterUserId
+    || card.responseMessageId !== responseMessageId
+    || card.responseMessage?.userId !== job.requesterUserId
+    || !prepared.success || prepared.data.accept.arguments.jobId !== job.id
+    || prepared.data.accept.arguments.revisionId !== revision.id) {
+    throw new OutcomeJobError('OUTCOME_JOB_APPROVAL_PROOF_INVALID', 'Review response does not approve this setup.', 409)
+  }
+}
+
+const applyApprovedOutcomeJobSetup = async (
+  prisma: PrismaClient,
+  job: { id: string; organizationId: string; requesterUserId: string; projectId: string | null },
+  revision: { id: string; proposal: Prisma.JsonValue },
+): Promise<void> => {
+  const proposal = OutcomeJobSetupProposalSchema.parse(revision.proposal)
+  const createdByKey = new Map<string, string>()
+  for (const definition of proposal.proposedAgents) {
+    const reservation = await prisma.outcomeJobConfiguredAgent.upsert({
+      where: { outcomeJobId_proposedKey: { outcomeJobId: job.id, proposedKey: definition.key } },
+      create: { outcomeJobId: job.id, proposedKey: definition.key, plannedAgentId: randomUUID() },
+      update: {},
+    })
+    let agent = await prisma.agent.findUnique({ where: { id: reservation.plannedAgentId } })
+    if (!agent) {
+      let route: Awaited<ReturnType<typeof resolveLiveProfileRoute>> | undefined
+      if (definition.routingProfileId) {
+        const profile = await prisma.inferenceRoutingProfile.findFirst({
+          where: { id: definition.routingProfileId, organizationId: job.organizationId },
+        })
+        if (!profile?.currentRevisionId) {
+          throw new OutcomeJobError('OUTCOME_JOB_PROFILE_UNAVAILABLE', 'A proposed agent profile is unavailable.', 409)
+        }
+        route = await resolveLiveProfileRoute(prisma, job.organizationId,
+          profile.id, profile.currentRevisionId, true)
+      }
+      const toolPolicy = Object.fromEntries(definition.toolIds.map((id) => [id, true]))
+      try {
+        await createAgentRecord(prisma, {
+          id: reservation.plannedAgentId,
+          organizationId: job.organizationId,
+          ownerUserId: job.requesterUserId,
+          projectId: job.projectId ?? undefined,
+          name: definition.name,
+          role: definition.role,
+          systemPrompt: definition.instructions,
+          provider: route?.provider,
+          model: route?.model,
+          visibility: proposal.scope.audience.kind === 'private' ? 'private' : 'team',
+          toolPolicy,
+        })
+      } catch (error) {
+        agent = await prisma.agent.findUnique({ where: { id: reservation.plannedAgentId } })
+        if (!agent) throw error
+      }
+      agent = await prisma.agent.findUniqueOrThrow({ where: { id: reservation.plannedAgentId } })
+    }
+    await prisma.outcomeJobConfiguredAgent.update({
+      where: { id: reservation.id }, data: { agentId: agent.id },
+    })
+    createdByKey.set(definition.key, agent.id)
+  }
+  for (const member of proposal.members) {
+    const coordinatorAgentId = member.coordinatorAgentId
+      ?? createdByKey.get(member.proposedCoordinatorKey ?? '')
+    const specialistAgentId = member.specialistAgentId
+      ?? createdByKey.get(member.proposedAgentKey ?? '')
+    if (!coordinatorAgentId || !specialistAgentId) {
+      throw new OutcomeJobError('OUTCOME_JOB_AGENT_REFERENCE', 'An approved agent is missing.', 409)
+    }
+    const target = await prisma.agent.findFirst({
+      where: { id: specialistAgentId, organizationId: job.organizationId, deletedAt: null },
+    })
+    if (!target || target.systemManaged) {
+      throw new OutcomeJobError('OUTCOME_JOB_SPECIALIST_UNAVAILABLE', 'An approved specialist is missing.', 409)
+    }
+    const proposed = proposal.proposedAgents.find((agent) => agent.key === member.proposedAgentKey)
+    const routingProfileId = member.routingProfileId ?? proposed?.routingProfileId
+    const profile = routingProfileId ? await prisma.inferenceRoutingProfile.findFirst({
+      where: { id: routingProfileId, organizationId: job.organizationId },
+    }) : null
+    if (routingProfileId && !profile?.currentRevisionId) {
+      throw new OutcomeJobError('OUTCOME_JOB_PROFILE_UNAVAILABLE', 'An approved profile is unavailable.', 409)
+    }
+    if (profile?.currentRevisionId) {
+      await resolveLiveProfileRoute(prisma, job.organizationId, profile.id, profile.currentRevisionId, true)
+    }
+    await prisma.outcomeJobSpecialist.upsert({
+      where: { outcomeJobId_coordinatorAgentId_specialistAgentId: {
+        outcomeJobId: job.id, coordinatorAgentId, specialistAgentId,
+      } },
+      create: {
+        outcomeJobId: job.id, organizationId: job.organizationId,
+        coordinatorAgentId, specialistAgentId, setupRevisionId: revision.id,
+        purpose: member.purpose, lifetime: member.lifetime,
+        routingProfileId: profile?.id ?? null,
+        routingProfileRevisionId: profile?.currentRevisionId ?? null,
+        targetOwnerUserId: target.ownerUserId,
+      },
+      update: { setupRevisionId: revision.id, purpose: member.purpose,
+        routingProfileId: profile?.id ?? null,
+        routingProfileRevisionId: profile?.currentRevisionId ?? null,
+        targetOwnerUserId: target.ownerUserId, enabled: true },
+    })
+  }
+  await prisma.outcomeJob.update({ where: { id: job.id }, data: { status: 'working' } })
+}
+
+export const approveOutcomeJobSetup = async (
+  prisma: PrismaClient,
+  context: AuthorizedActionContext,
+  outcomeJobId: string,
+  input: { revisionId: string; responseMessageId: string },
+) => {
+  const { job } = await requireOutcomeJob(prisma, context, outcomeJobId)
+  if (job.currentSetupRevisionId !== input.revisionId || job.status === 'completed'
+    || job.status === 'stopped') {
+    throw new OutcomeJobError('OUTCOME_JOB_PROPOSAL_STALE', 'This setup is no longer current.', 409)
+  }
+  const revision = await prisma.outcomeJobSetupRevision.findFirst({
+    where: { id: input.revisionId, outcomeJobId: job.id },
+  })
+  if (!revision) throw new OutcomeJobError('OUTCOME_JOB_PROPOSAL_STALE', 'Setup revision not found.', 409)
+  await verifySetupCardResponse(prisma, job, revision, input.responseMessageId)
+  if (!revision.approvedAt) {
+    await prisma.$transaction(async (tx) => {
+      const claimed = await tx.outcomeJobSetupRevision.updateMany({
+        where: { id: revision.id, outcomeJobId: job.id, approvedAt: null },
+        data: { approvedAt: new Date(), approvedByUserId: job.requesterUserId },
+      })
+      if (claimed.count === 1) {
+        await tx.outcomeJob.update({
+          where: { id: job.id }, data: { approvedSetupRevisionId: revision.id },
+        })
+      }
+    })
+  }
+  await applyApprovedOutcomeJobSetup(prisma, job, revision)
+  return prisma.outcomeJob.findUniqueOrThrow({ where: { id: job.id } })
+}
+
 const assertJobSystemInvocation = async (
   prisma: PrismaClient,
   input: { actorContext: AuthorizedActionContext; outcomeJobId: string; coordinatorAgentId: string; targetAgentId: string },
@@ -237,6 +445,7 @@ const resolveLiveProfileRoute = async (
   organizationId: string,
   routingProfileId: string,
   revisionId: string,
+  requireCurrentApproval = false,
 ) => {
   const profile = await prisma.inferenceRoutingProfile.findFirst({
     where: { id: routingProfileId, organizationId },
@@ -244,7 +453,9 @@ const resolveLiveProfileRoute = async (
   const revision = await prisma.inferenceRoutingProfileRevision.findFirst({
     where: { id: revisionId, profileId: routingProfileId, organizationId },
   })
-  if (!profile || !revision || !profile.enabled || profile.lifecycleStatus !== 'approved') {
+  if (!profile || !revision || !profile.enabled || profile.lifecycleStatus === 'deprecated'
+    || (requireCurrentApproval && (profile.lifecycleStatus !== 'approved'
+      || profile.currentRevisionId !== revision.id))) {
     throw new OutcomeJobError('OUTCOME_JOB_PROFILE_UNAVAILABLE', 'The selected model profile is unavailable.', 409)
   }
   const pinned = PinnedRoute.parse(revision.snapshot)
@@ -286,7 +497,7 @@ export const listOutcomeJobProfileOptions = async (
     if (!profile.currentRevisionId) continue
     try {
       options.push(await resolveLiveProfileRoute(
-        prisma, viewer.organizationId, profile.id, profile.currentRevisionId,
+        prisma, viewer.organizationId, profile.id, profile.currentRevisionId, true,
       ))
     } catch (error) {
       if (!(error instanceof OutcomeJobError)) throw error
@@ -365,4 +576,75 @@ export const assertOutcomeJobResultReadable = async (
   })
   if (!delegation) throw new OutcomeJobError('OUTCOME_JOB_RESULT_NOT_FOUND', 'Assignment result not found.', 404)
   return { job, delegation }
+}
+
+/** Completion is a lead judgement; a concise chat answer needs no file row. */
+export const finishOutcomeJob = async (
+  prisma: PrismaClient,
+  context: AuthorizedActionContext,
+  outcomeJobId: string,
+) => {
+  const { job } = await requireOutcomeJob(prisma, context, outcomeJobId)
+  if (job.status === 'completed') return job
+  if (!job.approvedSetupRevisionId || !['working', 'needs_access'].includes(job.status)) {
+    throw new OutcomeJobError('OUTCOME_JOB_NOT_ACTIVE', 'The job is not ready to finish.', 409)
+  }
+  return prisma.outcomeJob.update({
+    where: { id: job.id }, data: { status: 'completed', completedAt: new Date() },
+  })
+}
+
+/** Stop every attached root, continuation and branch while leaving shared agents intact. */
+export const stopOutcomeJob = async (
+  prisma: PrismaClient,
+  context: AuthorizedActionContext,
+  outcomeJobId: string,
+) => {
+  const { job } = await requireOutcomeJob(prisma, context, outcomeJobId)
+  if (job.status === 'stopped') return job
+  if (job.status === 'completed') {
+    throw new OutcomeJobError('OUTCOME_JOB_CLOSED', 'Completed work cannot be stopped.', 409)
+  }
+  return prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`outcome-job:${job.id}`}, 0))`
+    const now = new Date()
+    await tx.outcomeJob.update({ where: { id: job.id }, data: { status: 'stopped', stoppedAt: now } })
+    await tx.agentDelegation.updateMany({
+      where: { outcomeJobId: job.id, status: { in: ['queued', 'working', 'awaiting_input'] } },
+      data: { status: 'cancelled', finishedAt: now, error: 'The job was stopped.' },
+    })
+    const pending = await tx.run.findMany({
+      where: { outcomeJobId: job.id, status: { in: ['pending', 'waiting_approval', 'waiting_input'] } },
+      select: { id: true },
+    })
+    const pendingIds = pending.map((run) => run.id)
+    await tx.run.updateMany({
+      where: { id: { in: pendingIds } },
+      data: { status: 'cancelled', finishedAt: now, cancelRequestedAt: now,
+        cancelRequestedByUserId: job.requesterUserId },
+    })
+    await tx.run.updateMany({
+      where: { outcomeJobId: job.id, status: 'running' },
+      data: { cancelRequestedAt: now, cancelRequestedByUserId: job.requesterUserId },
+    })
+    await tx.task.updateMany({ where: { runId: { in: pendingIds } }, data: { status: 'cancelled' } })
+    await tx.agentCard.updateMany({
+      where: { waitRunId: { in: pendingIds }, status: 'open' }, data: { status: 'cancelled' },
+    })
+    const approvals = await tx.approvalRequest.findMany({
+      where: { runId: { in: pendingIds }, status: 'pending', action: 'tool.invoke' },
+      select: { id: true },
+    })
+    for (const approval of approvals) {
+      await tx.approvalRequest.updateMany({
+        where: { id: approval.id, status: 'pending' }, data: { status: 'expired' },
+      })
+      await updateApprovalCardsStatus(tx, { approvalId: approval.id, status: 'cancelled' })
+    }
+    await tx.outcomeJobAccessBlock.updateMany({
+      where: { outcomeJobId: job.id, status: { in: ['waiting', 'ready', 'resuming'] } },
+      data: { status: 'cancelled' },
+    })
+    return tx.outcomeJob.findUniqueOrThrow({ where: { id: job.id } })
+  })
 }
