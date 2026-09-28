@@ -161,6 +161,17 @@ try {
   const restHeight = await composerHeight(member.page)
   await expandComposer(member.page)
   await member.page.getByRole('button', { name: 'Run on a computer' }).waitFor()
+  const memberEditor = member.page.locator('form.admin-compose [contenteditable="true"]')
+  await memberEditor.fill('Draft stays staged after focus leaves the composer.')
+  await member.page.locator('body').click({ position: { x: 10, y: 10 } })
+  assert.equal(await member.page.locator('form.admin-compose').getAttribute('data-expanded'), 'true',
+    'a staged Channel draft must keep the shared composer expanded after blur')
+  assert.match(await memberEditor.innerText(), /Draft stays staged/,
+    'the Channel draft was lost when focus left the shared composer')
+  await memberEditor.fill('')
+  await member.page.locator('body').click({ position: { x: 10, y: 10 } })
+  await member.page.locator('form.admin-compose[data-expanded="false"]').waitFor()
+  await expandComposer(member.page)
   assert.equal(await member.page.getByTestId('executor-lease-indicator').count(), 0, 'another member sees no lease')
   await member.page.screenshot({ animations: 'disabled', path: resolve(output, 'member-no-indicator-1280.png') })
   assert.deepEqual(member.errors, [])
