@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import test from 'node:test'
 import { parse } from 'yaml'
-import { TEST_LEGS, legPackages, runLeg, runTests, shardedScript, testPlan, validateDatabases } from './ci-tests.mjs'
+import { TEST_LEGS, legPackages, packageScript, runLeg, runTests, shardedScript, testPlan, validateDatabases } from './ci-tests.mjs'
 
 const env = {
   DATABASE_URL: 'postgresql://user:password@localhost:5432/api_tests',
@@ -15,6 +17,27 @@ const graph = { tasks: [
   { package: '@nessie/empty', task: 'test', command: '<NONEXISTENT>' },
   { package: '@nessie/runtime', task: 'build', command: 'tsc' },
 ] }
+
+test('a real package script preserves its directory, quoted arguments and exit status on the host', async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), 'nessie test runner '))
+  t.after(() => rm(directory, { recursive: true, force: true }))
+  await writeFile(join(directory, 'verify runner.mjs'), `
+    import assert from 'node:assert/strict'
+    import { delimiter, resolve } from 'node:path'
+    import { writeFile } from 'node:fs/promises'
+    assert.equal(process.argv[2], 'quoted value')
+    assert.equal(process.cwd(), process.env.EXPECTED_DIRECTORY)
+    assert.equal(process.env.PATH.split(delimiter)[0], resolve('node_modules/.bin'))
+    await writeFile('completed', 'yes')
+    process.exitCode = Number(process.env.FIXTURE_EXIT_CODE)
+  `)
+  const childEnv = { ...process.env, EXPECTED_DIRECTORY: directory, FIXTURE_EXIT_CODE: '0' }
+  await packageScript(directory, 'node "verify runner.mjs" "quoted value"', childEnv)
+  assert.equal(await readFile(join(directory, 'completed'), 'utf8'), 'yes')
+  await assert.rejects(packageScript(directory, 'node "verify runner.mjs" "quoted value"', {
+    ...childEnv, FIXTURE_EXIT_CODE: '7',
+  }), /failed \(7\)/)
+})
 
 test('preserves dependency-added tests and builds from the original Turbo graph', () => {
   const plan = testPlan(graph)

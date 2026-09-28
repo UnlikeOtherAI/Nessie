@@ -1,31 +1,10 @@
-/** A CRM record is identified in its selected UOA organisation/team authority. */
-export type CustomerRecordKey = {
-  provider: 'deepcrm' | 'hubspot'
-  orgId: string
-  teamId: string
-  recordId: string
-}
-
-export type CustomerSummary = {
-  key: CustomerRecordKey
-  displayName: string
-  companyLabel?: string
-  lifecycle?: string
-  ownerLabel?: string
-  sourceVersion?: string
-  fetchedAt: string
-}
-
-export type CustomerPage = {
-  records: CustomerSummary[]
-  nextCursor: string | null
-}
+import type { CommsCustomerProviderPage, CommsCustomerSummary } from '@nessie/schemas'
 
 /** Provider reads always run under the current human/agent identity. */
 export type CustomerProvider = {
-  list(input: { query?: string; cursor?: string; limit: number }): Promise<CustomerPage>
-  get(recordId: string): Promise<CustomerSummary | null>
-  create(input: { displayName: string; email?: string }): Promise<CustomerSummary>
+  list(input: { query?: string; cursor?: string; limit: number }): Promise<CommsCustomerProviderPage>
+  get(recordId: string): Promise<CommsCustomerSummary | null>
+  create(input: { displayName: string; email?: string }): Promise<CommsCustomerSummary>
 }
 
 export class CustomerProviderError extends Error {

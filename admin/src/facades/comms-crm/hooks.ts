@@ -1,64 +1,19 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  useInfiniteQuery, useMutation, useQuery, useQueryClient,
+} from '@tanstack/react-query'
+import {
+  CommsCustomerAuthoritiesSchema, CommsCustomerDirectoryPageSchema,
+  CommsCustomerLinksSchema, CommsCustomerSummarySchema,
+  type CommsCustomerAuthorities as CustomerAuthorities,
+  type CommsCustomerDirectoryPage as CustomerPage,
+  type CommsCustomerKey as CustomerKey,
+  type CommsCustomerLinks as CustomerLinks,
+  type CommsCustomerSummary as CustomerSummary,
+} from '@nessie/schemas'
 
 import { useApiClient } from '../../providers/ApiClientProvider'
 
-export type CustomerKey = {
-  provider: 'deepcrm' | 'hubspot'
-  orgId: string
-  teamId: string
-  recordId: string
-}
-
-export type CustomerSummary = {
-  key: CustomerKey
-  displayName: string
-  companyLabel?: string
-  lifecycle?: string
-  ownerLabel?: string
-  sourceVersion?: string
-  fetchedAt: string
-}
-
-export type CustomerAuthorities = {
-  catalogEntryId: string
-  canLink?: boolean
-  teams: Array<{
-    id: string
-    name: string
-    externalOrgId: string | null
-    externalTeamId: string | null
-    canConfigure: boolean
-  }>
-  authorities: Array<{
-    teamId: string
-    externalOrgId: string | null
-    externalTeamId: string | null
-    provider: 'deepcrm' | 'hubspot'
-    providerAccountId: string | null
-    objectType: string | null
-    displayNameAttribute: string | null
-    emailAttribute: string | null
-    myConnection?: { id: string; lifecycleState: string } | null
-  }>
-}
-
-export type CustomerPage = {
-  records: CustomerSummary[]
-  scopes: Array<{
-    teamId: string
-    provider: 'deepcrm' | 'hubspot'
-    status: string
-    nextCursor: string | null
-  }>
-  nextCursor: string | null
-}
-
-export type CustomerLinks = {
-  links: Array<
-    | { id: string; status: 'restricted' }
-    | { id: string; status: 'ready'; customer: CustomerSummary; verification: 'suggested' | 'linked' | 'verified' }
-  >
-}
+export type { CustomerKey, CustomerSummary, CustomerAuthorities, CustomerPage, CustomerLinks }
 
 const keys = {
   authorities: (conversationId: string) => ['comms-crm', 'authorities', conversationId] as const,
@@ -72,20 +27,27 @@ export const useCustomerAuthorities = (conversationId = '') => {
   const api = useApiClient()
   return useQuery<CustomerAuthorities>({
     queryKey: keys.authorities(conversationId),
-    queryFn: () => api.get(`/api/comms/crm-authorities${conversationId ? `?conversationId=${encodeURIComponent(conversationId)}` : ''}`),
+    queryFn: async () => CommsCustomerAuthoritiesSchema.parse(await api.get(
+      `/api/comms/crm-authorities${conversationId ? `?conversationId=${encodeURIComponent(conversationId)}` : ''}`,
+    )),
   })
 }
 
 export const useCustomers = (teamId: string, query: string, conversationId = '') => {
   const api = useApiClient()
-  return useQuery<CustomerPage>({
+  return useInfiniteQuery<CustomerPage>({
     queryKey: keys.customers(teamId, query, conversationId),
-    queryFn: () => {
+    initialPageParam: null as string | null,
+    getNextPageParam: (lastPage) => teamId ? lastPage.nextCursor : null,
+    queryFn: async ({ pageParam }) => {
       const params = new URLSearchParams()
       if (teamId) params.set('teamId', teamId)
       if (conversationId) params.set('conversationId', conversationId)
       if (query.trim()) params.set('query', query.trim())
-      return api.get(`/api/comms/customers?${params.toString()}`)
+      if (pageParam) params.set('cursor', String(pageParam))
+      return CommsCustomerDirectoryPageSchema.parse(await api.get(
+        `/api/comms/customers?${params.toString()}`,
+      ))
     },
   })
 }
@@ -94,7 +56,9 @@ export const useCustomer = (key: CustomerKey | null) => {
   const api = useApiClient()
   return useQuery<CustomerSummary>({
     queryKey: key ? keys.customer(key) : ['comms-crm', 'customer', 'none'],
-    queryFn: () => api.get(`/api/comms/customers/${key?.provider}/${encodeURIComponent(key?.teamId ?? '')}/${encodeURIComponent(key?.recordId ?? '')}`),
+    queryFn: async () => CommsCustomerSummarySchema.parse(await api.get(
+      `/api/comms/customers/${key?.provider}/${encodeURIComponent(key?.teamId ?? '')}/${encodeURIComponent(key?.recordId ?? '')}`,
+    )),
     enabled: key !== null,
   })
 }
@@ -103,7 +67,9 @@ export const useCustomerLinks = (conversationId: string | null) => {
   const api = useApiClient()
   return useQuery<CustomerLinks>({
     queryKey: keys.links(conversationId ?? 'none'),
-    queryFn: () => api.get(`/api/comms/conversations/${conversationId}/customer-links`),
+    queryFn: async () => CommsCustomerLinksSchema.parse(await api.get(
+      `/api/comms/conversations/${conversationId}/customer-links`,
+    )),
     enabled: conversationId !== null,
   })
 }
@@ -113,7 +79,7 @@ export const useCreateCustomer = () => {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (body: { teamId: string; displayName: string; email?: string }) =>
-      api.post<CustomerSummary>('/api/comms/customers', body),
+      api.post<CustomerSummary>('/api/comms/customers', body).then((value) => CommsCustomerSummarySchema.parse(value)),
     onSuccess: () => { void queryClient.invalidateQueries({ queryKey: ['comms-crm', 'customers'] }) },
   })
 }
