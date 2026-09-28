@@ -57,6 +57,11 @@ export const stopOutcomeJob = async (
   }
   return prisma.$transaction(async (tx) => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`outcome-job:${job.id}`}, 0))`
+    const current = await tx.outcomeJob.findUniqueOrThrow({ where: { id: job.id } })
+    if (current.status === 'completed') {
+      throw new OutcomeJobError('OUTCOME_JOB_CLOSED', 'Completed work cannot be stopped.', 409)
+    }
+    if (current.status === 'stopped') return current
     const now = new Date()
     await tx.outcomeJob.update({ where: { id: job.id }, data: { status: 'stopped', stoppedAt: now } })
     await tx.agentDelegation.updateMany({

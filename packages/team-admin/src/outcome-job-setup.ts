@@ -6,6 +6,7 @@ import { OutcomeJobSetupProposalSchema, type AuthorizedActionContext,
   type OutcomeJobSetupProposal } from '@nessie/schemas'
 import { createAgentRecord } from './agent-create.js'
 import { resolveSpecialistViewer } from './agent-specialist-access.js'
+import { specialistEdgeCreatesCycle } from './agent-specialists.js'
 import { OutcomeJobError, requireOutcomeJob, type OutcomeJobDb } from './outcome-job-authority.js'
 import { resolveLiveProfileRoute } from './outcome-job-profiles.js'
 
@@ -15,6 +16,7 @@ const validateProposalReferences = (proposal: OutcomeJobSetupProposal): void => 
     if (keys.has(agent.key)) throw new OutcomeJobError('OUTCOME_JOB_DUPLICATE_AGENT', 'Proposed agent keys must be unique.', 400)
     keys.add(agent.key)
   }
+  const edges: Array<{ coordinatorAgentId: string; specialistAgentId: string }> = []
   for (const member of proposal.members) {
     if (member.proposedAgentKey && !keys.has(member.proposedAgentKey)) {
       throw new OutcomeJobError('OUTCOME_JOB_AGENT_REFERENCE', 'A proposed specialist is missing.', 400)
@@ -22,6 +24,12 @@ const validateProposalReferences = (proposal: OutcomeJobSetupProposal): void => 
     if (member.proposedCoordinatorKey && !keys.has(member.proposedCoordinatorKey)) {
       throw new OutcomeJobError('OUTCOME_JOB_AGENT_REFERENCE', 'A proposed coordinator is missing.', 400)
     }
+    const coordinatorAgentId = member.coordinatorAgentId ?? `proposed:${member.proposedCoordinatorKey}`
+    const specialistAgentId = member.specialistAgentId ?? `proposed:${member.proposedAgentKey}`
+    if (specialistEdgeCreatesCycle(edges, coordinatorAgentId, specialistAgentId)) {
+      throw new OutcomeJobError('OUTCOME_JOB_TEAM_CYCLE', 'A proposed team cannot contain a cycle.', 409)
+    }
+    edges.push({ coordinatorAgentId, specialistAgentId })
   }
 }
 
@@ -31,6 +39,7 @@ export const proposeOutcomeJobSetup = async (
   outcomeJobId: string,
   input: OutcomeJobSetupProposal,
   proposedByAgentId?: string,
+  proposedByRunId?: string,
 ) => {
   const { job, viewer } = await requireOutcomeJob(prisma, context, outcomeJobId)
   if (job.status === 'completed' || job.status === 'stopped') {
@@ -38,6 +47,12 @@ export const proposeOutcomeJobSetup = async (
   }
   const proposal = OutcomeJobSetupProposalSchema.parse(input)
   validateProposalReferences(proposal)
+  if (proposedByRunId) {
+    const proposer = await prisma.run.findFirst({ where: { id: proposedByRunId,
+      outcomeJobId: job.id, ...(proposedByAgentId ? { agentId: proposedByAgentId } : {}) },
+    select: { id: true } })
+    if (!proposer) throw new OutcomeJobError('OUTCOME_JOB_PROPOSER_INVALID', 'Proposing run is invalid.', 400)
+  }
   const editor = await resolveSpecialistViewer(prisma, context)
   const pinProfile = async (profileId: string, revisionId?: string) => {
     const profile = await prisma.inferenceRoutingProfile.findFirst({
@@ -94,6 +109,7 @@ export const proposeOutcomeJobSetup = async (
         revision: (latest?.revision ?? 0) + 1,
         proposal: proposal as Prisma.InputJsonValue,
         proposedByAgentId: proposedByAgentId ?? null,
+        proposedByRunId: proposedByRunId ?? null,
       },
     })
     await tx.outcomeJob.update({
@@ -176,13 +192,21 @@ const applyApprovedOutcomeJobSetup = async (
     })
     let agent = await prisma.agent.findUnique({ where: { id: reservation.plannedAgentId } })
     if (!agent) {
+      const incoming = proposal.members.filter((member) => member.proposedAgentKey === definition.key
+        && member.routingProfileId && member.routingProfileRevisionId)
+      const distinctIncoming = new Set(incoming.map((member) =>
+        `${member.routingProfileId}:${member.routingProfileRevisionId}`))
+      const selectedProfileId = definition.routingProfileId
+        ?? (distinctIncoming.size === 1 ? incoming[0]?.routingProfileId : undefined)
+      const selectedRevisionId = definition.routingProfileRevisionId
+        ?? (distinctIncoming.size === 1 ? incoming[0]?.routingProfileRevisionId : undefined)
       let route: Awaited<ReturnType<typeof resolveLiveProfileRoute>> | undefined
-      if (definition.routingProfileId) {
-        if (!definition.routingProfileRevisionId) {
+      if (selectedProfileId) {
+        if (!selectedRevisionId) {
           throw new OutcomeJobError('OUTCOME_JOB_PROFILE_UNAVAILABLE', 'A proposed agent profile is unavailable.', 409)
         }
         route = await resolveLiveProfileRoute(prisma, job.organizationId,
-          definition.routingProfileId, definition.routingProfileRevisionId)
+          selectedProfileId, selectedRevisionId)
       }
       const toolPolicy = Object.fromEntries(definition.toolIds.map((id) => [id, true]))
       try {
@@ -196,7 +220,7 @@ const applyApprovedOutcomeJobSetup = async (
           systemPrompt: definition.instructions,
           provider: route?.provider,
           model: route?.model,
-          routingProfileId: definition.routingProfileId,
+          routingProfileId: selectedProfileId,
           visibility: proposal.scope.audience.kind === 'private' ? 'private' : 'team',
           toolPolicy,
         })
@@ -255,7 +279,7 @@ const applyApprovedOutcomeJobSetup = async (
         routingProfileRevisionId: routingProfileRevisionId ?? null,
         targetOwnerUserId: target.ownerUserId,
       },
-      update: { setupRevisionId: revision.id, purpose: member.purpose,
+      update: { setupRevisionId: revision.id, purpose: member.purpose, lifetime: member.lifetime,
         routingProfileId: routingProfileId ?? null,
         routingProfileRevisionId: routingProfileRevisionId ?? null,
         targetOwnerUserId: target.ownerUserId, enabled: true },
@@ -292,7 +316,7 @@ export const approveOutcomeJobSetup = async (
     if (!revision) throw new OutcomeJobError('OUTCOME_JOB_PROPOSAL_STALE', 'Setup revision not found.', 409)
     await verifySetupCardResponse(tx, current, revision, input.responseMessageId)
     if (revision.approvedAt && current.approvedSetupRevisionId === revision.id
-      && current.status === 'working') return current
+      && ['working', 'needs_access'].includes(current.status)) return current
     if (revision.approvedAt) {
       throw new OutcomeJobError('OUTCOME_JOB_PROPOSAL_STALE', 'This setup approval is incomplete.', 409)
     }
