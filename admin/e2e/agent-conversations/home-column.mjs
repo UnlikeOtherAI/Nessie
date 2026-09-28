@@ -170,7 +170,10 @@ export const exerciseHomeColumn = async ({ fixture, gallery, goto, prisma, scree
         const numbers = (value.match(/-?[\d.]+/g) ?? []).map(Number)
         return value.startsWith('color(') ? numbers.slice(0, 3).map((n) => n * 255) : numbers.slice(0, 3)
       }
-      const read = { page: channels(getComputedStyle(probe).backgroundColor), plane: channels(getComputedStyle(column).backgroundColor) }
+      const read = {
+        page: channels(getComputedStyle(probe).backgroundColor),
+        plane: channels(getComputedStyle(column).backgroundColor),
+      }
       probe.remove()
       return read
     })
