@@ -87,6 +87,18 @@ const run = async () => {
     await page.getByRole('heading', { name: 'Customers' }).waitFor()
     await page.getByRole('link', { name: 'Casey Morgan' }).waitFor()
     await shot(page, 'customers-desktop')
+    const desktopMenu = page.getByRole('navigation', { name: 'Clients' })
+    await desktopMenu.getByRole('link', { name: 'Inbox', exact: true }).click()
+    await page.waitForURL((url) => url.pathname === '/comms')
+    await page.getByText('Select a conversation').waitFor()
+    await desktopMenu.locator('a[aria-current="page"][href="/comms?view=all"]').waitFor()
+    await desktopMenu.locator('a.active-parent[href="/comms"]').waitFor()
+    assert(await desktopMenu.locator('a[href="/comms/customers"][aria-current]').count() === 0,
+      'Customers stayed current after Inbox')
+    // Off the row, and past the sidebar's 120ms highlight fade, so the shot is the settled menu.
+    await page.mouse.move(900, 600)
+    await page.waitForTimeout(250)
+    await shot(page, 'inbox-from-menu-desktop')
     await page.goto(`${adminUrl}/comms/accounts`, { waitUntil: 'domcontentloaded' })
     await page.getByRole('combobox', { name: 'Add a shared mailbox' }).selectOption(fixture.ids.mailbox)
     await page.getByRole('button', { name: 'Add mailbox' }).click()

@@ -168,6 +168,12 @@ export const createMailFixtures = () => {
     // as the mailbox-onboarding fixture answers them; News is an object.
     if (pathname === '/api/announcements/banner') return null
     if (pathname === '/api/news') return { articles: [], notificationsMuted: false, unreadCount: 0 }
+    // The Admin sidebar reads billing capability as it mounts, so any walk
+    // through /admin races it; answer with no billing authority at all.
+    if (pathname === '/api/billing/capability') return {
+      canManageBilling: false, canReadStatement: false,
+      scope: { organisationId: ids.organization, teamId: ids.team, tokenVersion: 0, userId: ids.user },
+    }
     return undefined
   }
 
