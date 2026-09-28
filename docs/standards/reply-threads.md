@@ -135,10 +135,11 @@ room's General thread only once something has been said in it: it is there so
 the DM's older messages stay reachable, and an empty one would only be the
 room's name posing as a conversation. The tree shows the newest five
 (`SIDEBAR_CONVERSATION_LIMIT`) and, when there are more, a **Show more** row
-leading to the DM itself, which lists them all. The DM lists them on every one
-of its routes as a column on the left where the conversation keeps a readable
-width beside it, otherwise as its home's first tab, Conversations, which the
-home opens on — one component, `AgentConversationBrowser`, with New
+leading to the DM itself, which lists them all. Once it holds a conversation
+the DM lists them on every one of its routes, as a column on the left where the
+conversation keeps a readable width beside it and otherwise as its first
+section, Conversations, which the home opens on — one component,
+`AgentConversationBrowser`, with New
 conversation, a server-side search (`?q=`) and 30 rows a page. The placement
 rule, the search and its disclosure boundary are in the plan's "The agent DM's
 own column" ([2026-09-08-agent-conversations.md](../plans/2026-09-08-agent-conversations.md)).

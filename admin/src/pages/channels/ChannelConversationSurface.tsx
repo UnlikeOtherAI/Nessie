@@ -49,7 +49,7 @@ import type { WorkThreadComposer } from '../../components/features/ticket-work/W
 interface ChannelConversationSurfaceProps {
   sessionHome?: AgentSessionHomeProps | null
   /** An agent DM's conversations as its first section, where no column holds them. */
-  conversationsTab: { agent: AgentRecord; channelId: string } | null
+  conversationsTab: { activeThreadId: string | null; agent: AgentRecord; channelId: string } | null
   activeCall: CallRecord | null | undefined
   activeChannel: ChannelRecord | null
   /**
@@ -384,7 +384,6 @@ export const ChannelConversationSurface = ({
           {visibleActiveTab === 'conversations' && conversationsTab ? (
             <AgentConversationBrowser
               {...conversationsTab}
-              activeThreadId={null}
               key={conversationsTab.agent.id}
               layout="tab"
             />

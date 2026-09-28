@@ -136,8 +136,9 @@ schemas, with credentials captured only by secure forms; read
   reads that server's request log; it must also answer the worker's completion
   check (`[nessie.follow_up_review.v1]`), or every run it scripts fails. It
   covers an agent DM's sidebar sessions and session home, the DM's own
-  conversations column at 1280 px and its first Conversations tab below that
-  width — searched on the server and paged 30 at a time — two isolated
+  conversations column at 1280 px and its first Conversations section below
+  that width, inside a conversation too — searched on the server, paged 30 at
+  a time, and absent until the DM holds a conversation — two isolated
   conversations named by their first message, the one-empty-at-a-time rule
   behind both "New conversation" doorways (a DM's sidebar, and a room's
   column, which also says why nothing opened), the rename doorway, an ordinary

@@ -117,13 +117,16 @@ export const areConversationParticipantsSettled = (input: {
 
 // An agent DM lists its conversations beside the one on screen when the page
 // has room for a column (`useConversationsColumnFit`). Where it has not — a
-// phone, a tablet held upright — the same list is the DM's first section, on
-// its home: inside a conversation the way back to the list is Back, and a
-// second list there would stack one conversation on another.
+// phone, a tablet held upright, a narrowed window — the same list is the DM's
+// first section, on its home and inside every conversation alike: narrowing
+// the window must never take the list away. Neither is drawn before the DM
+// holds a conversation (`useAgentDmHasConversations`): an empty list is not a
+// section.
 //
-// `columnFits` is null until the page has been measured, and "not measured"
-// is not "no room": the tab is decided only once there is an answer.
+// `columnFits` and `hasConversations` are null until known, and "not known"
+// is not "no": the tab is decided only once both have an answer.
 export const isConversationsTabAvailable = (input: {
-  agentHome: boolean
+  agentDm: boolean
   columnFits: boolean | null
-}): boolean => input.agentHome && input.columnFits === false
+  hasConversations: boolean | null
+}): boolean => input.agentDm && input.columnFits === false && input.hasConversations === true

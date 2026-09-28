@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import type { AgentRecord, ChannelRecord } from '../../lib/api-client'
 import { useTabParam } from '../../navigation/useTabParam'
+import { useAgentDmHasConversations } from './useAgentDmHasConversations'
 import { CHANNEL_TABS, isAgentsTabAvailable, isConversationAgentTabAvailable, isConversationsTabAvailable, isConversationTriggersTabAvailable, isConversationTodosTabAvailable, resolveConversationAgent, type ChannelTab } from '../../components/features/channels/channel-tabs'
 
 // Which section of a conversation is showing, in one place.
@@ -41,7 +42,11 @@ export type ChannelTabState = {
   agentTabAvailable: boolean
   agentsTabAvailable: boolean
   conversationAgent: AgentRecord | null
-  /** An agent DM whose conversations stand as a column beside it, on every route. */
+  /**
+   * An agent DM whose conversations stand as a column beside it, on every
+   * route, once it holds one; where there is no room, `conversationsTabAvailable`
+   * offers the same list as a section instead.
+   */
   conversationsColumnShown: boolean
   conversationsTabAvailable: boolean
   triggersTabAvailable: boolean
@@ -68,15 +73,21 @@ export const useChannelTab = ({
     personalAssistantAgent,
   })
   const agentDm = activeChannel?.type === 'dm' && conversationAgent !== null
-  const conversationsTabAvailable = isConversationsTabAvailable({
-    agentHome: agentDm && !threadRoute,
-    columnFits: conversationsColumnFits,
+  const hasConversations = useAgentDmHasConversations({
+    agentId: agentDm ? conversationAgent.id : null,
+    channelId: agentDm ? activeChannel.id : null,
   })
-  // Where the list is a tab it is the first one, and the one the home opens
-  // on: the page is there to pick a conversation or start one. Every
-  // unavailable section degrades to it too, as `useTabParam` degrades to its
-  // fallback.
-  const openingTab: ChannelTab = conversationsTabAvailable ? 'conversations' : 'messages'
+  const conversationsTabAvailable = isConversationsTabAvailable({
+    agentDm,
+    columnFits: conversationsColumnFits,
+    hasConversations,
+  })
+  // Where the list is a tab it is the first one, and the one the DM's home
+  // opens on: the home is there to pick a conversation or start one. Inside a
+  // conversation the reader came to read it, so it opens on Messages. Every
+  // unavailable section degrades to the opening one, as `useTabParam` degrades
+  // to its fallback.
+  const openingTab: ChannelTab = conversationsTabAvailable && !threadRoute ? 'conversations' : 'messages'
   const [activeTab, setActiveTab] = useTabParam('tab', CHANNEL_TABS, openingTab)
   const agentsTabAvailable = isAgentsTabAvailable({
     boundAgentCount: boundAgents.length,
@@ -106,9 +117,12 @@ export const useChannelTab = ({
     'to-dos': todosTabAvailable,
   }
   const selectedTabAvailable = tabAvailability[activeTab]
-  // The page's width is one more fact a section can wait on: before the first
-  // reading, a Conversations tab is "not known yet", not "gone".
-  const settled = participantsSettled && conversationsColumnFits !== null
+  // The page's width, and in an agent DM whether it holds a conversation, are
+  // facts a section can wait on: before they are known a Conversations tab is
+  // "not known yet", not "gone".
+  const settled = participantsSettled
+    && conversationsColumnFits !== null
+    && (!agentDm || hasConversations !== null)
   // Hold the selection through the loading window rather than falling back to
   // Messages; the panels render nothing until their agent resolves, so the
   // cost is an empty pane for a beat instead of a lost deep link.
@@ -141,7 +155,7 @@ export const useChannelTab = ({
     agentTabAvailable,
     agentsTabAvailable,
     conversationAgent,
-    conversationsColumnShown: agentDm && conversationsColumnFits === true,
+    conversationsColumnShown: agentDm && conversationsColumnFits === true && hasConversations === true,
     conversationsTabAvailable,
     triggersTabAvailable,
     setActiveTab,
