@@ -1,18 +1,29 @@
-# From a business request to finished work
+# From a knowledge-work request to finished work
 
-Status: product review and recommended follow-on work, 28 September 2026.
-This is not a claim that the Shopify/Meta/Figma workflow is implemented or
-that any customer's accounts have been inspected. The specialist runtime is
-already built; operating-plan discovery and proposal cards are the current
-implementation. This document describes what should follow them.
+Status: product review and proposed follow-on design, 28 September 2026.
+Updated after the user's clarifications: this is general knowledge work, with
+admin-curated model profiles, dynamic teams and one-sentence workflow design.
+The Shopify/Meta/Figma advertisement is an example, not the product boundary
+or a requirement to build marketing integrations first.
+
+Specialist delegation and operating-plan discovery/preview are implemented.
+The Delivery Manager, job-scoped specialist setup, automatic team lifecycle,
+conditional setup review and delivery experience below are proposals. This
+document does not change current configuration/approval rules or claim that
+customer connections have been inspected.
 
 ## Recommendation
 
-Make the primary experience **describe the outcome, review the deliverable**.
-Nessie should discover the available systems, propose the smallest useful team,
-reuse existing specialists, and coordinate the work. The user can inspect and
-edit the team, but should not need to name agents, wire their tools or select
-each model before getting value.
+Make the primary experience **describe the outcome, receive finished work**.
+A durable job owns the brief, decisions, evidence, outputs and execution
+history. A temporary task team is the default arrangement for doing that job.
+Reuse suitable specialists; create an agent only when the work needs a
+separately configured role. Simple work can stay with one agent.
+
+The user can inspect and edit the team, but does not need to name agents, wire
+tools or select models before getting value. Power users can specify those
+choices in the same request. After useful work, “make this a permanent team”
+preserves the successful arrangement without rerunning the job.
 
 The supplied advertisement describes an attractive acceptance scenario:
 inspect a Shopify store and its Meta campaigns, compare observed competitor
@@ -26,15 +37,283 @@ Matching the experience requires reliable connections, evidence, asset
 handoffs and verified external results as well as delegation. Assigning several
 models is only one part of that contract.
 
+## One accountable lead, with a default Delivery Manager
+
+The Personal Assistant or the agent the person is already talking to remains
+the front door. Every job has one lead responsible for the outcome. An
+existing CTO, project manager or suitable agent owns that role when available;
+otherwise a built-in **Delivery Manager** supplies it. Small requests do not
+need another manager turn just to route them back to the same worker.
+
+The lead owns the brief, output destination, dependencies, assignments,
+blockers, budget, review and completion report. It consults the **Agent
+Designer** when capabilities or team configuration are missing. The Designer
+returns the composition, instructions, model/tool requirements, missing access
+and applicable setup. It does not become a second execution manager.
+
+```mermaid
+flowchart TD
+    person[Person in the original conversation]
+    lead[Job lead: existing agent or Delivery Manager]
+    designer[Agent Designer]
+    specialistA[Specialist for one responsibility]
+    specialistB[Specialist for another responsibility]
+    outputs[Verified deliverables in their chosen homes]
+    person --> lead
+    lead -->|Request design when needed| designer
+    designer -->|Return design and setup needs| lead
+    lead --> specialistA
+    lead --> specialistB
+    specialistA -.-> workersA[Temporary workers]
+    specialistB -.-> workersB[Temporary workers]
+    specialistA --> outputs
+    specialistB --> outputs
+    outputs -->|Lead reviews and reports| person
+```
+
+This is a responsibility diagram, not a saved specialist graph: the Designer
+request/return is a service interaction, not a roster cycle. Routine setup and
+execution remain attached to the originating job. The person can still open
+the Designer or inspect the team. Required approvals go to the actual resource
+or policy approver; an agent called a manager cannot approve on their behalf.
+
+**Current constraint:** global blueprints include Agent Designer and Dashboard
+Designer, not Delivery Manager (`global-agent-blueprints.ts`). Saved specialist
+enlistment excludes system agents, including coordinator endpoints
+(`agent-specialist-access.ts`). `agent_handoff` requires a live requesting
+person, is withheld from system agents and temporary children, and opens the
+person's specialist DM rather than returning a background design result.
+
+The proposed manager therefore needs a bounded design request/return and an
+explicit delegation contract using the existing services and durable runtime.
+Preserve the requester, origin, disclosure and exact setup authority; do not
+remove the current handoff restrictions or copy Designer identity tools into
+workers. A shared system blueprint must keep job state and private context
+scoped to the requesting person and authorized audience, never in an
+organisation-wide to-do list or shared private memory.
+
+## Administrator-curated model profiles
+
+During setup of this functionality, the installation administrator defines a
+small set of enabled model profiles. The same control belongs in hosted and
+self-hosted administration: the operator establishes available routes and
+limits, and an organisation can curate within what it is entitled to use.
+Start with four or five profiles, with editable names and guidance; the number
+is a useful default rather than a fixed enum or a requirement for five vendors.
+The setup also establishes whether automatic job-scoped team creation is
+enabled and its permitted models, configuration actions and budget limits.
+Within that standing authority, an ordinary work request needs no repeated
+team-creation approval. Resource access still follows its own live grants.
+
+| Example profile | Guidance |
+| --- | --- |
+| Quick discovery | Economical searches, extraction and bounded inspection; escalate ambiguity. |
+| Planning and reasoning | Decomposition, synthesis and difficult decisions. |
+| Writing and production | Drafting, structured output, coding or domain production as configured. |
+| Visual understanding | Read screenshots, charts and reference images when the model supports them. |
+| Review and verification | Check outputs against the brief and evidence, using a suitable independent pass. |
+
+Profiles may use the same underlying model; specialised image/audio generation
+can be an explicit capability profile or tool. Vision input, image generation,
+browser control and structured tool calls are distinct capabilities. Attaching
+a favourable description cannot manufacture a capability a route lacks.
+
+Each profile records its exact available provider/model or supported routing
+configuration, verified capabilities, intended uses, limitations, task-specific
+guidance, cost source and units, latency/capacity expectations, permitted data
+handling and any explicitly configured escalation/alternative route. Keep
+credentials in the existing provider/connection services. Guidance may shape
+how a role works but cannot grant tools, widen permissions or override policy.
+Modalities, tool calling, context limits and execution constraints are
+validated fields separate from free-form suitability instructions.
+
+Build this on the existing model catalogue and inference-routing profile
+services (`api/src/services/inference-routing-profiles.ts`), not a second
+provider registry. The proposed curation needs its owning admin surface and
+setup doorway, plus a profile picker/details in Designer and team inspection.
+Do not present the broader target-state model-provider spec as fully shipped.
+
+Use authoritative available pricing and metered usage; show cost estimates as
+estimates, with units and freshness, rather than hard-coding vendor rankings.
+Subscription and local routes need their own quota/capacity treatment. A
+person's linked AI plan is selected only with their explicit choice and within
+its existing ownership restrictions, never silently used as the cheapest pool.
+
+The lead/Designer chooses eligible profiles from the work's requirements and
+the job budget, applying the admin's guidance. This model-led decision must not
+be implemented with keyword matching of the user's sentence. Deterministic
+checks enforce capabilities, live access, limits and availability. Preserve
+explicit model choices; do not silently substitute a forbidden route. Record
+the profile revision and actual selected route with the job for inspection.
+Saved teams reference the profiles; a new job resolves their current permitted
+revision. An explicit model pin is honoured while it remains available and
+authorized. Disabling a route or revoking access is not overridden by an old
+saved team or cached plan.
+Active jobs keep their resolved plan revision: editing profile guidance must
+not silently redesign running work. Security restrictions apply immediately.
+An alternative route must satisfy the same authority and budget; record any
+substitution and pause the affected work when no eligible option remains.
+
+The first version can use these curated profiles and a clear economical
+default. Measured quality, cost and latency can improve selection later;
+an autonomous routing optimiser is not required before dynamic teams work.
+
+## Visibility without approval fatigue
+
+The user's request authorizes ordinary planning, eligible delegation and work
+inside its scope, permissions, budget and applicable policy. Show the compact,
+editable operating plan without requiring “Approve team” for every job. Honour
+an explicit request to plan first or wait before execution.
+
+The thumbnail can say **Working** when authorized or **Needs your input** when
+a decision is missing. Execution/access state comes from server results; the
+model-generated diagram is an explanation, never an authorization token.
+
+| Situation | Proposed default |
+| --- | --- |
+| Research, drafting and eligible delegation using allowed resources | Start and make the plan inspectable. |
+| Configuring a new job-only specialist | Automate within explicit permitted setup scope; do not silently create broader or permanent grants. |
+| Missing login or resource/tool permission | Ask for the exact access through the existing connection/grant flow. |
+| Ambiguous audience, destination, source of truth or material extra spend | Ask for the unresolved choice; continue independent work. |
+| External action specifically requested and permitted | Execute within scope, subject to existing policy gates. |
+| Action beyond the request, required policy approval or new ongoing work | Resolve that specific decision before the action. |
+| Explicit request to save a team or create a project | Act within the person's authority without asking the same question again. |
+
+“Prepare drafts” does not authorize sending or publishing them. Conversely,
+an already authorized external action should not acquire a redundant approval
+just because several agents help perform it. Mandatory tool/service approvals
+still apply, including on delegated runs.
+
+The shipped Designer uses Accept/Edit/Decline before applying reviewed
+persistent configuration; see [operating proposals](../standards/agent-design-proposals.md).
+This proposal evolves that into conditional job setup review. It needs an
+explicit setup authority contract and enforcement before prompts advertise
+automatic specialist creation. It is not a blanket bypass of ownership,
+grants, provider consent or policy.
+
+## Team lifetime is separate from ongoing execution
+
+Use **task team** and **saved team**. “External hires” suggests external people
+or a separate trust boundary. Designed specialists remain ordinary agents
+with their own configuration; existing temporary workers remain available to
+both leads and specialists.
+
+A task team may borrow reusable specialists, configure specialists solely for
+this job and use disposable workers. Track these lifetimes explicitly. A
+job-only configured specialist is different from a generic worker inheriting
+a parent's snapshot; do not infer lifetime from its name or reuse worker
+ancestry as a team classification.
+
+| Choice after delivery | Meaning |
+| --- | --- |
+| **Finish** — default | Settle the job, release its assignments/resources and retain results/history. No button is required simply to dismiss completed work. |
+| **Save this team / Make permanent** | Preserve roles, relationships and settings for reuse. The saved team stays idle. |
+| **Use this workflow again** | Save the method, inputs/outputs and checks; reusable roles may be resolved on its next invocation. |
+| **Keep working** | Continue the brief or resolve its changed scope. |
+| **Run regularly / Monitor changes** | Configure explicit activation, action scope, budget, destination, notifications and stop control. |
+
+Saving a team preserves the useful arrangement, including selected model
+profiles and specialist instructions, without rerunning the work or enabling
+triggers. Keep private job inputs and results out of reusable instructions
+unless explicitly retained for an authorized audience; saving a team must
+not turn its last job's private context into shared agent memory.
+Promotion does not make job-only browser sessions, grants, workers or budgets
+permanent. Resolve the standing access actually needed, preserve borrowed
+agents' owners, and give new saved configuration an explicit owner without
+widening its audience. Missing permanent access can remain a visible setup
+requirement; it need not prevent saving the useful design.
+Saving a workflow need not retain every one-off agent. Offer these
+follow-ups when useful, rather than showing every lifecycle action after a
+trivial answer. An explicit one-sentence save request is sufficient intent;
+resolve only missing ownership, audience or resource authority.
+
+**Disassemble means release this job's arrangement.** Do not remove a shared
+saved-roster edge or delete a borrowed specialist serving another job. Retire
+newly created job-only agents only after assignments settle and no retained
+team, other job, trigger or resource depends on them. A parent model turn
+ending is not completion of all descendants. Stopping ongoing work disables
+its future activation and fences late callbacks.
+
+Preserve evidence, files, receipts and audit history under their disclosure
+rules. Deliver outputs into an enduring authorized chat/project/document home
+before retiring job-only agents. Existing soft deletion hides agents from
+ordinary reads; retaining their rows alone does not keep every document
+reachable ([agent ownership](../standards/agent-ownership.md)). Cleanup must
+not widen an output's audience or remove another job's access.
+
+## Outputs and projects follow the work
+
+Establish a delivery contract: outcome, format, audience, destination, review
+criteria and any required external state. Infer clear defaults; ask only when
+the choice materially changes the work. A short answer can remain in chat.
+
+| Work | Natural output |
+| --- | --- |
+| Research, analysis or policy | Editable document with evidence and a concise chat summary. |
+| Forecast, reconciliation or comparison | Spreadsheet or dataset with assumptions and provenance. |
+| Presentation or creative work | Slides, images or native files with previews/source assets. |
+| Software or operations | Requested code change, tickets, records or workflow with verified links. |
+| External-service work | Actual remote objects in the requested state, plus receipts and links. |
+| Ongoing responsibility | Workflow/watch with its latest result, activation and visible stop control. |
+
+The original conversation receives one completion card with previews/links,
+material findings, unfinished items and relevant next actions. The lead checks
+that promised outputs exist, are readable by their intended recipients and
+match the agreed destination/state. An agent saying “done” is insufficient.
+Documents are an output type, not a compulsory wrapper for every result.
+
+Projects are optional enduring containers, not a prerequisite for delegation.
+Use the explicitly selected project when authorized; otherwise a one-off job
+stays in its originating private context. Reading several projects does not
+select a destination. Reuse an appropriate existing project, asking when
+placement or audience is ambiguous.
+
+Create or suggest a project when the work needs an enduring shared workspace,
+distinct participants/access, a board/backlog or a long-running goal. Several
+independent programmes can justify several projects; several agents or files
+do not. An explicit request to create the project needs only its missing
+ownership/audience choices resolved. Later attachment to a project uses the
+normal access/disclosure rules and must not expose private source material.
+
+## One-sentence workflows for power users
+
+Natural language is an authoring interface to a durable, editable workflow.
+For example: “Every Friday, have our project manager review the delivery
+board, use the economical research profile for linked documentation, ask our
+CTO to review risks, and put a short report in this project's Docs.” The same
+interface supports a one-off job, an explicit custom lead, model profiles,
+dependencies, tools, output format, stopping conditions and ongoing activation.
+
+The model resolves named resources using authorized discovery and produces
+structured configuration with the original request and its resolved meaning.
+No keyword parser decides intent. Show the diagram, outputs and activation in
+an editable card; start when the requested scope and authority are complete.
+If an account, destination, timezone or action scope is genuinely ambiguous,
+ask that one question instead of making the person complete a wizard.
+Identify unsupported operations before claiming the workflow is ready. Every
+saved workflow needs a clear owner and completion criteria; ongoing execution
+also needs limits and a stop condition.
+
+Follow-ups such as “run this once”, “use the stronger reviewer”, “make this
+team permanent” or “change it to Monday” edit the relevant job/team/workflow
+through the same services and authorization. Preview material changes;
+preserve completed stages and version reusable definitions. Saving, scheduling
+and rerunning remain separate actions with separate semantics.
+
+Reuse existing workflow templates, installations, triggers and task-set
+contracts where appropriate. No separate power-user engine or scheduler is
+needed. The conversational card is the authoring doorway; existing workflow
+details, team graph and artifact homes remain the inspection/editing surfaces.
+
 ## What Nessie has and what remains
 
 | Requirement | Repository evidence | Remaining work |
 | --- | --- | --- |
-| Reusable specialist teams | `AgentSpecialist`, `AgentDelegation`, [specialist standard](../standards/specialist-teams.md), `worker/src/run/execute/specialist-routing.ts` | Evaluate the model's decomposition and delegation on complete real tasks. |
+| Reusable specialist teams | `AgentSpecialist`, `AgentDelegation`, [specialist standard](../standards/specialist-teams.md), `worker/src/run/execute/specialist-routing.ts` | Job-scoped configured teams, explicit lifetime/ownership and safe release without changing shared rosters. |
 | Parallel work and dependent stages | Durable assignments, dependencies, automatic returns, isolated threads and family budgets | Present business milestones and resumable deliverables together in the originating task. |
-| Different models for different work | Each ordinary agent has its own provider/model or model plan; `packages/team-admin/src/agent-specialist-graph.ts` exposes the choice | Automatic task routing needs capability constraints and measured quality/cost evidence. Current per-agent configuration is not that router. |
+| Different models for different work | Each ordinary agent has its own provider/model or model plan; `packages/team-admin/src/agent-specialist-graph.ts` exposes the choice | Admin-curated capability/cost profiles for dynamic teams, followed by measured routing improvements. Current per-agent configuration is not that selector. |
 | Temporary branches | `delegate`, `history_lookup`, `spawn_subtask` remain available within their authority and nesting limits | Use them for bounded research or variants without leaving a permanent agent for every job. |
-| Automatic setup conversation | Designer agent/model/tool/team configuration and handoff already exist; [operating proposals](../standards/agent-design-proposals.md) adds inspection and preview | Preserve the original outcome through setup, connect missing resources in place, then continue into execution. |
+| Automatic setup conversation | Designer agent/model/tool/team configuration and handoff exist; [operating proposals](../standards/agent-design-proposals.md) adds inspection and preview | Bounded manager–Designer request/return, conditional setup review and task continuity through access/resume. |
 | Connected tools | MCP registry, installation, OAuth, tool discovery and grants; `packages/runtime/src/builtin-connector-tools.ts` | No dedicated Shopify/Meta audit or campaign delivery implementation was found. A registry result does not establish installed tools or usable account access. |
 | Browser and event work | Granted cloud browsers and executor tools; schedule, interval, event and webhook trigger schemas | Prove login, unattended authority, event delivery and the exact write operation for each actual service. |
 | Figma visual context | Figma is suggested in `packages/mcp-manage/src/apps/app-home-suggestions.ts`; generic MCP supports its connection | Remote MCP content currently becomes text in `worker/src/run/tool-dispatch.ts`; `mcp-toolset.ts` does not return attachment-backed `imageRefs`. Close this path so visual results reliably reach vision input. |
@@ -48,38 +327,36 @@ No configured tenant integrations were queried for this review.
 
 ## The user journey
 
-1. **Ask for the result in an ordinary conversation.** For example: audit this
-   store and campaign over an agreed period, then prepare ten on-brand creative
-   tests in the chosen destination. Preserve any accounts, dates, market,
-   spend limits and model preferences already given.
+1. **Ask for the result in an ordinary conversation.** Preserve any lead,
+   workflow, accounts, dates, audience, limits, formats or model preferences
+   already given. Use the existing suitable lead or default Delivery Manager.
 2. **Inspect quietly.** Read entitled accounts, projects, agents, brand assets
    and exact tool capabilities. Reuse the user's selected resources. Ask about
    genuinely ambiguous accounts or decisions that materially change the work.
-3. **Show one plan card.** The thumbnail shows who does the work, connected
-   systems and missing setup. The visible summary names the deliverables,
-   destination, date window, action scope and cost limit. Model names and tool
-   details are expandable. The default should be a suitable available model
-   policy; selecting a model is an optional advanced choice.
+3. **Show an inspectable plan.** The thumbnail shows the task team, connected
+   systems and missing setup. Name deliverables, destination, action scope and
+   budget. Choose eligible admin-curated profiles; detailed model/tool choices
+   stay editable. The card blocks only for a decision not already authorized.
 4. **Connect only what is missing, in place.** Keep the original job and plan
    while OAuth or browser login completes. A connection already authorized for
    this purpose should be reusable. Connection ownership and agent permissions
    remain separate; the plan clearly shows additional grants it needs.
-5. **Run the reviewed scope.** One action can cover the concrete setup and job;
-   it should not produce a separate approval for each agent or internal
-   assignment. A standing workflow can repeat within its existing authority.
-   A material change in destination or action scope needs a revised choice.
-6. **Review finished work together.** Show the findings and ten visual previews
-   with copy, rationale, source evidence and verified destination links. Let
-   the user revise selected items, retry failed items, or keep the arrangement
-   for future work. If the request ends at drafts, completion ends there.
+5. **Run the authorized scope.** Ordinary assembly/delegation needs no extra
+   confirmation. Pause only blocked branches for required access or decisions.
+   Standing workflows repeat within their authority; relevant policy gates
+   and changed scope still apply.
+6. **Deliver and finish.** Show native output previews, findings, evidence and
+   verified destination links. Revise/retry individual items; release the
+   completed task team while keeping its work. Offer useful save/reuse or
+   ongoing-work choices without requiring a cleanup decision.
 
 Keep these homes: Designer chat for setup, Sub-agents for the reusable roster,
-the existing project ticket/checklist for campaign work, project Docs for the
-brief and evidence, and attachment surfaces for media. The originating chat
-links to them. A new agent-management screen per business workflow would make
-the experience harder to learn.
+existing project tickets/checklists for tracked project work, Docs for written
+outputs, and attachment surfaces for media. Private one-off work stays in its
+original context. The chat links to these homes and the job graph; lifecycle
+controls belong there too. Do not add another unrelated work dashboard.
 
-## A small team, with temporary workers
+## Worked example: marketing with temporary workers
 
 This is a proposed team, not automatically created configuration:
 
@@ -192,12 +469,13 @@ already deliver an output document reference to an authorized receiver
 Use each for that responsibility. A full skills marketplace is a future design,
 not a prerequisite for making a useful workflow repeatable.
 
-After a successful run, offer **Use this again**. Its editable recipe records
+After a successful run, offer **Use this again** when useful. Its editable recipe records
 required capabilities, expected inputs and outputs, specialist roles, work
 dependencies, quality checks, action limits and optional activation. It stores
 resource references and declared requirements, never copied credentials or
 inherited permissions. Next time, re-resolve the references and current access.
-The saved team remains inspectable and editable in Sub-agents.
+The saved team remains inspectable and editable in Sub-agents. A recipe and
+its team can be saved independently; neither activates ongoing work by itself.
 
 ## What the advertisement leaves unproven
 
@@ -220,22 +498,33 @@ The saved team remains inspectable and editable in Sub-agents.
 
 ## Recommended delivery order
 
-1. Finish the current discovery and review-card foundation. Prove setup is
-   inspectable, entitled and inert until the reviewed configuration is applied.
-2. Build and evaluate one complete workflow: Shopify plus own Meta audit,
-   source-linked competitor examples, selected Figma references, ten creatives,
-   and verified non-delivering campaign output. If the destination cannot be
-   verified, deliver the local pack and state that the remote step is incomplete.
-3. Add reusable recipe creation and reconnect/resume flows to that proven path.
-   Then test the same experience with project delivery and purchasing tasks to
-   ensure it generalizes beyond marketing.
-4. Improve automatic model routing using measured outcomes. Track completion
-   without intervention, useful outputs per cost, time to review, stale-access
-   recovery, duplicated external writes and correctness of final-state claims.
+1. Define the general job/delivery contract, accountable lead and team
+   lifecycle. Resolve manager–Designer authority and conditional setup review.
+   Add admin curation of four or five editable model profiles over the existing
+   catalogue and inference services, with validation and setup/inspection UI.
+2. Build the smallest complete flow with available capabilities: request,
+   appropriate task team, scoped access interruption when needed, useful
+   artifact, verification, delivery and safe team release. Exercise private
+   chat and existing-project placement without creating fake projects.
+3. Prove the same flow with structurally different work: a research document,
+   an existing ticket-board update and a visual/structured output. Include a
+   verified external operation where a suitable provider is available. Show
+   unsupported operations as gaps, never invented completion.
+4. Add one-sentence save/reuse and explicit ongoing activation, with reconnect,
+   restart and stop. Evaluate marketing and purchasing as further acceptance
+   cases without baking their roles into the core.
+5. Improve model choices using measured quality, latency and cost. Track
+   interventions, useful output per cost, time to review, lost-access recovery,
+   duplicate external writes and correctness of completion claims.
 
-Acceptance should include expired sign-in, revoked access, unavailable image
-generation, ambiguous account choice, partial export, callback retry and worker
-restart. The live scenario passes only when the person can open every promised
-artifact and remote draft and confirm no unintended delivery started. Scripted
-tests prove enforcement; live-provider and live-model evaluations prove the
-experience advertised.
+Acceptance covers expired sign-in, revoked grants, unavailable routes, stale
+pricing, ambiguous destination, partial delivery, callback retries, worker
+restart and late results after closure. Test saving a team without activation,
+reusing it with current access, and a shared specialist serving two jobs while
+one finishes. Outputs must remain reachable after the task team is released;
+project placement must preserve privacy. The same request must work through
+the concise conversational path and advanced workflow editing.
+
+“No unnecessary team approval” is an acceptance criterion alongside “no
+unauthorized action.” Scripted tests prove enforcement and recovery;
+live-model/provider evaluations prove useful decomposition and finished work.
