@@ -16,13 +16,15 @@ Authorization is still enforced by the original services and dispatch gates.
 
 ## Current map
 
-Verified against the repository on 2026-09-26. These are implemented paths,
-not a claim that every provider has been configured on the production instance.
+Verified against the repository on 2026-09-26; the Google doorways were
+updated on 2026-09-28, when Personal → Google became their one home. These
+are implemented paths, not a claim that every provider has been configured on
+the production instance.
 
 | Area | Existing capability and conversation doorway | Owning surface | Limits and next work |
 | --- | --- | --- | --- |
-| Email | `email_account_list/connect/check/disconnect/agent_access`; secure address-first card; personal Google/Microsoft or IMAP/SMTP; shared IMAP/SMTP; separate agent-owned email tools | Connected accounts, shared Connections, `/mail` | Preserve account identity, mailbox grants and send approval. Microsoft native connection imports mail read-only. |
-| Calendar, contacts, meetings | Google tools, capability permission cards, Calendar/Meet connect picker | Connected accounts → Mail and calendar | Each capability requires consent. Microsoft calendar/contacts/Meet-equivalent actions need additional implementation. |
+| Email | `email_account_list/connect/check/disconnect/agent_access`; secure address-first card; personal Google/Microsoft or IMAP/SMTP; shared IMAP/SMTP; separate agent-owned email tools | Connected accounts (Google: Personal → Google, `/settings/google`), shared Connections, `/mail` | Preserve account identity, mailbox grants and send approval. Microsoft native connection imports mail read-only. |
+| Calendar, contacts, meetings | Google tools, capability permission cards, the permission picker on Personal → Google | Personal → Google (`/settings/google`) | Each capability requires consent. Microsoft calendar/contacts/Meet-equivalent actions need additional implementation. |
 | Communications | `comms_connect_card` selects Slack, Google or Microsoft; card displays current active connection | Connected accounts | Slack imports permitted messages. Native Teams messaging is absent. Slack metadata is visible in the card/UI but has no dedicated agent inventory tool. |
 | Apps and custom services | `app_search`, `app_connect_request`; connector inventory, library search, endpoint discovery, install, OAuth, test and uninstall | Apps (`/admin/apps`) | Availability comes from returned catalogue/registry candidates and a successful probe. A provider name alone does not prove a usable integration. |
 | Browser | Saved Browserbase metadata, protected agent grants, secure connection card and private browser-login flow | Connected accounts → Browsers; shared Connections | Account scope and agent access are separate. Team credentials serve that team's runs, including saved browsers. Active rows with no error need no repair. |
