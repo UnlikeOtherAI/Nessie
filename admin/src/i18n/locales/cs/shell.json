@@ -303,6 +303,14 @@
     "description": "Stránka, kterou hledáte, neexistuje nebo byla přesunuta.",
     "backToChannels": "Zpět na kanály"
   },
+  "routeError": {
+    "updatedTitle": "Nessie má novou verzi",
+    "updatingDescription": "Otevírá se nejnovější verze…",
+    "updatedDescription": "Tato obrazovka patří k novější verzi Nessie. Otevřete ji načtením stránky znovu.",
+    "title": "Něco se pokazilo",
+    "description": "Tuto obrazovku se nepodařilo zobrazit. Načtěte stránku znovu a zkuste to ještě jednou.",
+    "reload": "Načíst znovu"
+  },
   "overhaul": {
     "projectSettings": "Nastavení projektu",
     "yourSettings": "Vaše nastavení",

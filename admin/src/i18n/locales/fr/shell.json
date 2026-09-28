@@ -303,6 +303,14 @@
     "description": "La page recherchée n’existe pas ou a été déplacée.",
     "backToChannels": "Retour aux canaux"
   },
+  "routeError": {
+    "updatedTitle": "Nessie a été mis à jour",
+    "updatingDescription": "Ouverture de la dernière version…",
+    "updatedDescription": "Cet écran fait partie d’une version plus récente de Nessie. Rechargez pour l’ouvrir.",
+    "title": "Un problème est survenu",
+    "description": "Impossible d’afficher cet écran. Rechargez pour réessayer.",
+    "reload": "Recharger"
+  },
   "overhaul": {
     "projectSettings": "Paramètres du projet",
     "yourSettings": "Vos paramètres",

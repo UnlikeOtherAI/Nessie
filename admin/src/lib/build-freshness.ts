@@ -1,5 +1,51 @@
 const BUILD_CHECK_INTERVAL_MS = 5 * 60 * 1000
 const RELOAD_MARKER = 'nessie.buildFreshnessReloaded'
+const STALE_CHUNK_RELOAD_MARKER = 'nessie.staleChunkReloadedAt'
+const STALE_CHUNK_RELOAD_WINDOW_MS = 60 * 1000
+
+/**
+ * What each engine says when a lazily loaded screen's file is gone. A deploy
+ * serves only the new build's `/assets/`, so a tab still running the previous
+ * build gets a 404 page back for the first screen it has not opened yet —
+ * before the interval or focus check below has noticed the new build. Safari
+ * showed React Router's developer error page for it.
+ */
+const STALE_CHUNK_MESSAGES = [
+  'Importing a module script failed', // Safari
+  'Failed to fetch dynamically imported module', // Chromium
+  'error loading dynamically imported module', // Firefox
+  'Unable to preload CSS', // Vite's stylesheet preload
+]
+
+export const isStaleBuildError = (error: unknown): boolean => {
+  const message = error instanceof Error ? error.message : typeof error === 'string' ? error : ''
+  return STALE_CHUNK_MESSAGES.some((text) => message.includes(text))
+}
+
+let staleBuildReloadPending = false
+
+/** True once a missing chunk has sent this page to the current build. */
+export const isStaleBuildReloadPending = (): boolean => staleBuildReloadPending
+
+/**
+ * Reload into the current build, at most once a minute: if the reloaded page
+ * is still missing the file, the build itself is broken and another reload
+ * would only loop. Returns whether it reloaded.
+ */
+export const reloadForStaleBuild = (now = Date.now()): boolean => {
+  if (staleBuildReloadPending) return true
+  try {
+    const last = Number(sessionStorage.getItem(STALE_CHUNK_RELOAD_MARKER))
+    if (Number.isFinite(last) && now - last < STALE_CHUNK_RELOAD_WINDOW_MS) return false
+    sessionStorage.setItem(STALE_CHUNK_RELOAD_MARKER, String(now))
+  } catch {
+    // No storage means no loop guard; the error screen offers Reload instead.
+    return false
+  }
+  staleBuildReloadPending = true
+  window.location.reload()
+  return true
+}
 
 const assetSelector = 'script[src], link[rel="stylesheet"][href]'
 
@@ -54,6 +100,14 @@ export const installBuildFreshnessCheck = () => {
   const currentSignature = assetSignatureFromDocument(document, window.location.href)
   if (!currentSignature) return
   freshnessWindow.__nessieBuildFreshnessInstalled = true
+
+  // Vite's preload helper raises this for every lazy import that fails,
+  // including the import itself. The event is left uncancelled so the error
+  // still reaches the route's error screen, which says what is happening
+  // while the page reloads — or offers Reload if the guard held it back.
+  window.addEventListener('vite:preloadError', (event) => {
+    if (isStaleBuildError((event as Event & { payload?: unknown }).payload)) reloadForStaleBuild()
+  })
 
   let checking = false
 
