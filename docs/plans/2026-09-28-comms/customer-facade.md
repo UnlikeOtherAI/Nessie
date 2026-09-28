@@ -29,6 +29,12 @@ owner labels, source version and fetch time. It is read live; outages and
 missing per-person credentials show unavailable state rather than a stale
 private profile.
 
+HubSpot setup also reads the portal ID through the public account-info
+contract. If a linked team's token expires or is revoked, an administrator
+may rotate it after the new token passes a contacts probe and identifies the
+same portal. A different portal remains a CRM authority change and is refused
+while links exist. The token itself never becomes a customer identity.
+
 `/comms/customers` lists/searches and creates customers in the selected CRM.
 When opened from a conversation, the customer chooser is limited to that
 conversation's endpoint teams. `/comms/conversations/:id/client` reuses the

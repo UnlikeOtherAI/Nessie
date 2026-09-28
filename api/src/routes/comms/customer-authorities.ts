@@ -8,7 +8,7 @@ import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
 import { loadCommsConversationAccess, visibleCommsTeamIds } from '../../services/comms/access.js'
 import { listVisibleCustomerAuthorities } from '../../services/comms/customer-authority-access.js'
 import { withCustomerAuthorityLock } from '../../services/comms/customer-authority-lock.js'
-import { createHubSpotCustomerProvider } from '../../services/comms/hubspot-customer.js'
+import { createHubSpotCustomerProvider, probeHubSpotPortalId } from '../../services/comms/hubspot-customer.js'
 import type { RouteDeps } from '../types.js'
 import { requireMailMutationRequest } from '../connected-mail.js'
 import { sendCustomerProviderError } from './customer-read.js'
@@ -34,7 +34,23 @@ const canConfigure = (actor: NonNullable<ReturnType<RouteDeps['requireActorConte
   isAdminActor(actor)
   || ['owner', 'admin'].includes(actor.actionContext.uoaTeamRoles?.[externalTeamId] ?? '')
 
-export const registerCommsCustomerAuthorityRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+type HubSpotProbe = (input: {
+  accessToken: string
+  orgId: string
+  teamId: string
+}) => Promise<string>
+
+const defaultHubSpotProbe: HubSpotProbe = async (input) => {
+  const portalId = await probeHubSpotPortalId({ accessToken: input.accessToken })
+  await createHubSpotCustomerProvider(input).list({ limit: 1 })
+  return portalId
+}
+
+export const registerCommsCustomerAuthorityRoutes = (
+  app: FastifyInstance,
+  deps: RouteDeps,
+  hubSpotProbe: HubSpotProbe = defaultHubSpotProbe,
+): void => {
   app.get('/api/comms/crm-authorities', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
@@ -78,6 +94,7 @@ export const registerCommsCustomerAuthorityRoutes = (app: FastifyInstance, deps:
         externalOrgId: authority.externalOrgId,
         externalTeamId: authority.externalTeamId,
         provider: authority.provider,
+        providerAccountId: authority.providerAccountId,
         objectType: authority.objectType,
         displayNameAttribute: authority.displayNameAttribute,
         emailAttribute: authority.emailAttribute,
@@ -115,14 +132,16 @@ export const registerCommsCustomerAuthorityRoutes = (app: FastifyInstance, deps:
     }
     const currentAuthority = await deps.prisma.commsCrmAuthority.findUnique({
       where: { organizationId_teamId: { organizationId: actor.tenant.organizationId, teamId: params.teamId } },
-      select: { id: true },
+      select: { id: true, provider: true, providerAccountId: true },
     })
-    if (currentAuthority && await deps.prisma.commsCustomerLink.count({
+    const hasLinks = currentAuthority && await deps.prisma.commsCustomerLink.count({
       where: { authorityId: currentAuthority.id },
-    }) > 0) {
+    }) > 0
+    if (hasLinks && (body.provider !== 'hubspot' || currentAuthority?.provider !== 'hubspot')) {
       return sendApiError(reply, 409, 'CRM_AUTHORITY_POPULATED', 'A linked customer scope needs a reviewed migration to change CRM authority.')
     }
     let connectionRef: string
+    let providerAccountId: string | null = null
     if (body.provider === 'deepcrm') {
       const catalog = await deps.prisma.mcpCatalogEntry.findUnique({
         where: { id: DEEPCRM_CATALOG_ID },
@@ -135,12 +154,17 @@ export const registerCommsCustomerAuthorityRoutes = (app: FastifyInstance, deps:
       connectionRef = catalog.id
     } else {
       try {
-        const probe = createHubSpotCustomerProvider({
+        providerAccountId = await hubSpotProbe({
+          accessToken: body.accessToken,
           orgId: team.externalOrgId ?? actor.tenant.organizationId,
           teamId: team.externalTeamId ?? params.teamId,
-          accessToken: body.accessToken,
         })
-        await probe.list({ limit: 1 })
+        if (!providerAccountId) {
+          return sendApiError(reply, 502, 'CRM_PORTAL_UNKNOWN', 'HubSpot did not identify the connected portal.')
+        }
+        if (hasLinks && currentAuthority?.providerAccountId !== providerAccountId) {
+          return sendApiError(reply, 409, 'CRM_PORTAL_MISMATCH', 'A linked customer scope cannot change HubSpot portal.')
+        }
       } catch (error) {
         if (sendCustomerProviderError(reply, error)) return reply
         throw error
@@ -152,9 +176,11 @@ export const registerCommsCustomerAuthorityRoutes = (app: FastifyInstance, deps:
     }, async (tx) => {
       const prior = await tx.commsCrmAuthority.findUnique({
         where: { organizationId_teamId: { organizationId: actor.tenant.organizationId, teamId: params.teamId } },
-        select: { id: true },
+        select: { id: true, provider: true, providerAccountId: true },
       })
-      if (prior && await tx.commsCustomerLink.count({ where: { authorityId: prior.id } }) > 0) return null
+      if (prior && await tx.commsCustomerLink.count({ where: { authorityId: prior.id } }) > 0
+        && !(body.provider === 'hubspot' && prior.provider === 'hubspot'
+          && prior.providerAccountId !== null && prior.providerAccountId === providerAccountId)) return null
       return tx.commsCrmAuthority.upsert({
       where: { organizationId_teamId: { organizationId: actor.tenant.organizationId, teamId: params.teamId } },
       create: {
@@ -163,6 +189,7 @@ export const registerCommsCustomerAuthorityRoutes = (app: FastifyInstance, deps:
         externalOrgId: team.externalOrgId,
         externalTeamId: team.externalTeamId,
         provider: body.provider,
+        providerAccountId,
         connectionRef,
         objectType: body.provider === 'deepcrm' ? body.objectType : null,
         displayNameAttribute: body.provider === 'deepcrm' ? body.displayNameAttribute : null,
@@ -172,6 +199,7 @@ export const registerCommsCustomerAuthorityRoutes = (app: FastifyInstance, deps:
         externalOrgId: team.externalOrgId,
         externalTeamId: team.externalTeamId,
         provider: body.provider,
+        providerAccountId,
         connectionRef,
         objectType: body.provider === 'deepcrm' ? body.objectType : null,
         displayNameAttribute: body.provider === 'deepcrm' ? body.displayNameAttribute : null,

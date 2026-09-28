@@ -155,6 +155,11 @@ export const CommsCrmSettingsPage = () => {
               ) : (
                 <div className="grid gap-3">
                   <p className="text-sm text-[var(--tx2)]">{t('settings.hubSpotDescription')}</p>
+                  {current?.provider === 'hubspot' && current.providerAccountId ? (
+                    <p className="text-sm text-[var(--tx2)]">
+                      {t('settings.portalId')}: {current.providerAccountId}
+                    </p>
+                  ) : null}
                   <label className="grid gap-1 text-sm text-[var(--tx2)]">
                     <span>{t('settings.serviceToken')}</span>
                     <input autoComplete="off" className="admin-input" disabled={!team?.canConfigure}
