@@ -2524,9 +2524,13 @@ html[data-desktop-platform='linux'] #root {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  margin-left: 21px;
-  padding-left: 6px;
+  margin-left: 24px;
+  padding-left: 7px;
   border-left: 1px solid var(--sep);
+}
+
+.sidebar-project-board-tree {
+  margin-left: 16px;
 }
 
 .sidebar-project-children .admin-sb-item {
