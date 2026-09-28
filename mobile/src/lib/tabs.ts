@@ -35,7 +35,7 @@ export const TABS: TabDef[] = [
   },
   {
     key: 'comms',
-    title: 'Comms',
+    title: 'Clients',
     path: '/comms',
     sfSymbol: 'tray.full',
     materialIcon: 'inbox',
