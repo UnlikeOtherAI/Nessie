@@ -92,11 +92,12 @@ CREATE INDEX "agent_delegations_relationship_id_status_idx" ON "agent_delegation
 -- CreateIndex
 CREATE INDEX "agent_delegations_target_run_id_idx" ON "agent_delegations"("target_run_id");
 
--- CreateIndex
-CREATE INDEX CONCURRENTLY "runs_delegation_root_run_id_idx" ON "runs"("delegation_root_run_id");
+-- New nullable columns have no populated keys during this additive migration.
+-- PostgreSQL executes this multi-statement migration transactionally.
+CREATE INDEX "runs_delegation_root_run_id_idx" ON "runs"("delegation_root_run_id");
 
 -- CreateIndex
-CREATE INDEX CONCURRENTLY "runs_delegation_invocation_id_idx" ON "runs"("delegation_invocation_id");
+CREATE INDEX "runs_delegation_invocation_id_idx" ON "runs"("delegation_invocation_id");
 
 -- AddForeignKey
 ALTER TABLE "agent_specialists" ADD CONSTRAINT "agent_specialists_organization_id_coordinator_agent_id_fkey" FOREIGN KEY ("organization_id", "coordinator_agent_id") REFERENCES "agents"("organization_id", "id") ON DELETE CASCADE ON UPDATE CASCADE;
@@ -141,3 +142,4 @@ ALTER TABLE "agent_delegations"
   ADD CONSTRAINT "agent_delegations_status_check" CHECK ("status" IN ('queued', 'working', 'awaiting_input', 'completed', 'failed', 'cancelled')),
   ADD CONSTRAINT "agent_delegations_depth_check" CHECK ("depth" BETWEEN 1 AND 8);
 ALTER TABLE "runs" ADD CONSTRAINT "runs_delegation_depth_check" CHECK ("delegation_depth" BETWEEN 0 AND 8);
+
