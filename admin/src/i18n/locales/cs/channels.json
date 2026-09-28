@@ -1039,5 +1039,11 @@
     },
     "peopleCount": "{{count}} lidí",
     "agentCount": "{{count}} agentů"
+  },
+  "emailCard": {
+    "showWhole": "Zobrazit celý e-mail",
+    "unknownSender": "Neznámý odesílatel",
+    "noSubject": "(Bez předmětu)",
+    "retry": "Zkusit znovu"
   }
 }

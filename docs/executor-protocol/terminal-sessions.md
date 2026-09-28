@@ -84,7 +84,18 @@ shell-joined: a pipe, a redirect or several commands need a shell started as
 the program. tmux launches through `/usr/bin/env --`, so a lone executable,
 including a path containing spaces, stays in direct-argv mode. On Windows name
 an executable, not a `.cmd`, `.bat` or `.ps1` script, which the bridge refuses;
-start its interpreter instead (`cmd.exe /c`, `powershell -File`).
+start its interpreter instead (`cmd.exe /c`, `powershell -File`). A script
+needs `cmd.exe` to run, and `cmd.exe` re-parses its arguments, so the refusal
+stands in every mode. With only allowlisted commands, an npm-installed CLI
+such as `codex.cmd` therefore starts only once the owner allows its real
+program — `node *` with the CLI's script path, or the CLI's own `.exe` where
+it ships one (Claude Code's native installer does).
+
+A Windows **service** connection runs no terminal: its account is a service
+account with no person's logins, and it may be a system account. The host
+refuses the start with `unsupported_supervisor` before it resolves anything —
+the same refusal Claude Code and Codex meet in their self-check — whether the
+supervisor marker or the process token says so. Use a user-session connection.
 
 A pairing made before terminal sessions took their command from the agent may
 hold `codingSessions.agents.terminal` with one configured program. That file

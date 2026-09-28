@@ -22,10 +22,19 @@ const bodyOf = (message: RenderableMailMessage): { html: string | null; text: st
   return { html: message.htmlBody, text: message.textBody }
 }
 
-export const EmailMessageBody = ({ message }: { message: RenderableMailMessage }) => {
+export const EmailMessageBody = ({ message, preview = false }: {
+  message: RenderableMailMessage
+  preview?: boolean
+}) => {
   const { t } = useTranslation('mailConnections')
   const [imagesLoaded, setImagesLoaded] = useState(false)
   const body = bodyOf(message)
+  const previewText = useMemo(() => {
+    if (!preview || !body.html) return body.text
+    const document = new DOMParser().parseFromString(body.html, 'text/html')
+    document.querySelectorAll('br, p, div, li, tr, h1, h2, h3, blockquote').forEach((element) => element.append('\n'))
+    return document.body.textContent?.trim() ?? ''
+  }, [body.html, body.text, preview])
 
   const hasBlockedImages = useMemo(
     () => Boolean(body.html?.includes('data-blocked-src=')),
@@ -39,6 +48,8 @@ export const EmailMessageBody = ({ message }: { message: RenderableMailMessage }
     // which URLs were allowed to exist at all.
     return body.html.replaceAll('data-blocked-src=', 'src=')
   }, [body.html, imagesLoaded])
+
+  if (preview) return <p className="email-body-preview">{previewText}</p>
 
   if (!html) {
     return (

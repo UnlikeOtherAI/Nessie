@@ -24,7 +24,9 @@ import {
   WINDOWS_KILL,
   type PsRunner,
 } from '../src/coding-session/process-control.js'
-import { runCodingSelfCheck, runsAsWindowsServiceAccount } from '../src/coding-session/self-check.js'
+import {
+  runCodingSelfCheck, runsAsWindowsServiceAccount, runsUnderWindowsService,
+} from '../src/coding-session/self-check.js'
 import { codingSessionPaths } from '../src/coding-session/session-files.js'
 
 /**
@@ -58,6 +60,15 @@ test('a Windows service account is refused before anything runs, whatever its ma
     }), { ok: false, reason: 'unsupported_supervisor' })
     assert.deepEqual(ran, ['C:\\Windows\\System32\\whoami.exe'], 'nothing but whoami ran, by its absolute path')
   }
+  // The refusal a terminal meets too, which has no self-check: the marker alone, or the token.
+  assert.equal(await runsUnderWindowsService({
+    platform: 'win32', received: { NESSIE_EXECUTOR_SUPERVISOR: 'service' }, run: async () => { throw new Error('ran') },
+  }), true, 'the marker is enough, and nothing runs')
+  assert.equal(await runsUnderWindowsService({ platform: 'win32', received: { SystemRoot: 'C:\\Windows' }, run: whoami('S-1-5-18') }), true)
+  assert.equal(await runsUnderWindowsService({
+    platform: 'win32', received: {}, run: whoami('S-1-5-21-3981365695-3656378865-214511470-1001'),
+  }), false)
+  assert.equal(await runsUnderWindowsService({ platform: 'linux', received: { NESSIE_EXECUTOR_SUPERVISOR: 'service' } }), false)
   // A person's account, and an answer that cannot be read, are not refused here.
   assert.equal(await runsAsWindowsServiceAccount(whoami('S-1-5-21-3981365695-3656378865-214511470-1001')), false)
   assert.equal(await runsAsWindowsServiceAccount(async () => ({ code: 1, missing: false, stdout: '' })), false)
