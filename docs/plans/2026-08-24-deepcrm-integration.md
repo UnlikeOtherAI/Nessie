@@ -1,5 +1,13 @@
 # DeepCRM integration
 
+The [Comms plan](2026-09-28-comms/overview.md) builds on this proposed bridge:
+DeepCRM is the product-owned customer authority, with an external CRM option
+through the same Nessie customer UI. Its [source inventory](2026-09-28-comms/deepcrm-inventory.md)
+distinguishes the implemented DeepCRM service from the unfinished Nessie bridge
+and identifies the additional human-UI invocation contract. Comms operational
+work remains in Nessie's existing Task system rather than duplicating editable
+task state across both products.
+
 DeepCRM is a first-party, team-enabled CRM tool product. Nessie exposes it to
 agents through the existing managed MCP connector path: a team owner enables the
 product, Nessie provisions one team-scoped tool-projecting instance, and worker
