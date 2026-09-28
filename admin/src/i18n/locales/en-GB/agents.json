@@ -711,12 +711,14 @@
     },
     "blueprints": {
       "agentDesigner": "Agent Designer",
-      "dashboardDesigner": "Dashboard Designer"
+      "dashboardDesigner": "Dashboard Designer",
+      "deliveryManager": "Delivery Manager"
     },
     "roles": {
       "personalAssistant": "Assistant",
       "agentDesigner": "Agent designer",
-      "dashboardDesigner": "Dashboard designer"
+      "dashboardDesigner": "Dashboard designer",
+      "deliveryManager": "Delivery manager"
     }
   },
   "overhaul": {

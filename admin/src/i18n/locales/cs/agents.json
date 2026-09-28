@@ -711,12 +711,14 @@
     },
     "blueprints": {
       "agentDesigner": "Návrhář agentů",
-      "dashboardDesigner": "Návrhář řídicích panelů"
+      "dashboardDesigner": "Návrhář řídicích panelů",
+      "deliveryManager": "Manažer realizace"
     },
     "roles": {
       "personalAssistant": "Asistent",
       "agentDesigner": "Návrhář agentů",
-      "dashboardDesigner": "Návrhář řídicích panelů"
+      "dashboardDesigner": "Návrhář řídicích panelů",
+      "deliveryManager": "Manažer realizace"
     }
   },
   "overhaul": {

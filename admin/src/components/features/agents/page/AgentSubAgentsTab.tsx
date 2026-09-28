@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import type { AgentSpecialistEdge } from '@nessie/schemas'
 import { useRemoveSpecialist, useSpecialistTeam } from '../../../../facades/specialist-teams/hooks'
+import { useOutcomeJobForRun, useOutcomeJobGraph } from '../../../../facades/outcome-jobs/hooks'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import { agentStatusSentence, runStatusSentence } from '../../../../lib/status-sentences'
 import { ConfirmDialog } from '../../../shared/ConfirmDialog'
@@ -11,23 +12,40 @@ import { QueryState } from '../../../shared/QueryState'
 import { SpecialistTeamDiagram } from '../../../shared/SpecialistTeamDiagram'
 import { SpecialistRelationshipEditor } from './SpecialistRelationshipEditor'
 import { SpecialistJobRuns } from './SpecialistJobRuns'
+import { OutcomeJobDetails } from '../../channels/OutcomeJobMessage'
 
-export const AgentSubAgentsTab = ({ agentId }: { agentId: string }) => {
+export const AgentSubAgentsTab = ({ agentId, jobOnly = false }: { agentId: string; jobOnly?: boolean }) => {
   const { t, i18n } = useTranslation('specialistTeams')
-  const [rootRunId, setRootRunId] = useState('')
-  const query = useSpecialistTeam(agentId, rootRunId ? { rootRunId } : undefined)
+  const [searchParams, setSearchParams] = useSearchParams()
+  const rootRunId = searchParams.get('job') ?? ''
+  const setRootRunId = (nextRunId: string) => setSearchParams((current) => {
+    const next = new URLSearchParams(current)
+    if (nextRunId) next.set('job', nextRunId)
+    else next.delete('job')
+    return next
+  })
+  const query = useSpecialistTeam(agentId, rootRunId ? { rootRunId } : undefined, !jobOnly)
+  const outcomeQuery = useOutcomeJobForRun(rootRunId)
+  const outcomeJobId = outcomeQuery.data?.[0]?.id ?? null
+  const jobGraph = useOutcomeJobGraph(outcomeJobId)
+  const displayedQuery = outcomeJobId ? jobGraph : query
   const [editing, setEditing] = useState<AgentSpecialistEdge | 'new' | null>(null)
   const [removing, setRemoving] = useState<AgentSpecialistEdge | null>(null)
   const remove = useRemoveSpecialist()
-  const graph = query.data
+  const graph = displayedQuery.data
   const edge = editing && editing !== 'new' ? editing : undefined
+  if (jobOnly && !rootRunId) return <PageBody><Section title={t('title')}
+    description={t('outcome.jobOnlyHint')}>{null}</Section></PageBody>
+  if (jobOnly && outcomeQuery.isSuccess && !outcomeJobId) {
+    return <PageBody><Section title={t('title')} description={t('unavailable')}>{null}</Section></PageBody>
+  }
   return (
     <PageBody>
       <Section title={t('title')} description={t('description')} actions={graph?.canEdit ? (
         <button className="admin-button admin-button-primary admin-button-compact" type="button"
           onClick={() => setEditing('new')}>{t('addSpecialist')}</button>
       ) : undefined}>
-        <QueryState query={query} loadingLabel={t('loading')} errorLabel={t('unavailable')}>
+        <QueryState query={displayedQuery} loadingLabel={t('loading')} errorLabel={t('unavailable')}>
           {() => graph ? (
             <>
               {graph.jobs.length > 0 ? (
@@ -47,7 +65,10 @@ export const AgentSubAgentsTab = ({ agentId }: { agentId: string }) => {
               ) : null}
               <SpecialistTeamDiagram graph={graph} key={`${agentId}-${rootRunId}`} />
               {graph.rootRunId ? (
-                <SpecialistJobRuns graph={graph} key={graph.rootRunId} refresh={() => query.refetch()} />
+                <>
+                  {outcomeQuery.data?.[0] ? <OutcomeJobDetails id={outcomeQuery.data[0].id} showGraph={false} /> : null}
+                  <SpecialistJobRuns graph={graph} key={graph.rootRunId} refresh={() => displayedQuery.refetch()} />
+                </>
               ) : null}
               {graph.truncated ? <p className="text-sm text-[color:var(--tx2)]">{t('truncated')}</p> : null}
               {graph.edges.filter((relation) => !relation.temporary).length === 0 ? (

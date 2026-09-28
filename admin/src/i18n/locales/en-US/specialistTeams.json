@@ -85,5 +85,57 @@
       "sync": "Synchronizes",
       "trigger": "Activates"
     }
+  },
+  "outcome": {
+    "loading": "Loading job…",
+    "unavailable": "This job is unavailable or your access has changed.",
+    "setup": "Team setup: {{status}}",
+    "setupStatus": {
+      "proposed": "proposed",
+      "approved": "approved"
+    },
+    "status": {
+      "planning": "Planning",
+      "awaiting_setup": "Needs your review",
+      "working": "Working",
+      "needs_access": "Needs access",
+      "completed": "Completed",
+      "stopped": "Stopped"
+    },
+    "budgetMoney": "Budget: {{amount}}",
+    "budgetTokens": "{{count}} tokens",
+    "budgetCalls": "{{count}} tool calls",
+    "estimate": "Estimated {{amount}} {{unit}} · {{source}} · {{date}}",
+    "specialists_one": "{{count}} configured specialist",
+    "specialists_other": "{{count}} configured specialists",
+    "noActions": "No external actions",
+    "audience": "{{kind}} audience",
+    "audiencePrivate": "private",
+    "audienceProject": "project",
+    "profiles": "Selected model profiles",
+    "profileRoute": "{{provider}} / {{model}} · revision {{revision}}",
+    "profileCost": "{{amount}} per {{unit}} · {{source}}",
+    "profilePricingDate": "Pricing checked {{date}}",
+    "profileNoPrice": "Price unavailable; budget still applies.",
+    "deliverables": "Deliverables",
+    "review": "Review the setup proposal in this conversation before the team starts.",
+    "changeInConversation": "Change setup in the original conversation",
+    "openConversation": "Open original conversation",
+    "needsAccess": "Needs access",
+    "openSetup": "Open setup",
+    "delivered": "Delivered work",
+    "verified": "Verified",
+    "awaitingVerification": "Awaiting verification",
+    "openTeamWork": "Open team and work",
+    "saveTeam": "Save this team",
+    "saving": "Saving…",
+    "finish": "Finish",
+    "finishing": "Finishing…",
+    "stop": "Stop",
+    "stopping": "Stopping…",
+    "saveError": "Could not save the team.",
+    "finishError": "Could not finish the job.",
+    "stopError": "Could not stop the job.",
+    "jobOnlyHint": "Open a job from its original conversation to inspect this task team."
   }
 }

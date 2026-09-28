@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router-dom'
 
 import { DeploymentModelsTable, pairId } from './DeploymentModelsTable'
+import { CuratedProfiles } from './CuratedProfiles'
 import { ModelAgentsDialog } from './ModelAgentsDialog'
 import { FormError, FormSuccess } from '../../shared/FormActions'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
@@ -253,6 +254,8 @@ export const ModelAvailabilitySettings = ({
         {/* The policy for the scope as a whole comes first, so the toolbar
             below sits directly on the catalogue it filters. */}
         <OwnComputersPolicy {...(teamId ? { teamId } : {})} />
+
+        {!teamId && !testUnavailableReason ? <CuratedProfiles models={catalog.items} /> : null}
 
         <ListToolbar
           count={matchingLabel}
