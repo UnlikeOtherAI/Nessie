@@ -11,8 +11,11 @@
     "hubSpot": "HubSpot",
     "deepCrmDescription": "DeepCRM ist ein separater Dienst. Der Betreiber Ihrer Instanz muss ihn installieren und die HTTPS-Verbindung einrichten. Melden Sie sich danach mit Ihrem UOA-Konto an, um auf die Datensätze dieses Teams zuzugreifen.",
     "objectType": "Kundenobjekttyp",
+    "objectTypeHelp": "Das DeepCRM-Objekt, in dem Ihre Kunden gespeichert sind. Die Standard-CRM-Vorlage verwendet person.",
     "displayNameAttribute": "Attribut für den Anzeigenamen",
+    "displayNameAttributeHelp": "Das Attribut mit dem Namen des Kunden. Die Standardvorlage verwendet name.",
     "emailAttribute": "E-Mail-Attribut (optional)",
+    "emailAttributeHelp": "Leer lassen, sofern Ihr Kundenobjekt nicht genau ein E-Mail-Attribut hat.",
     "connected": "Die DeepCRM-Anmeldung ist gespeichert. Der Kundenzugriff wird beim Öffnen geprüft.",
     "connectNeeded": "Verbinden Sie Ihr DeepCRM-Konto, um Kunden zu sehen.",
     "connectMine": "Mein Konto verbinden",
@@ -26,7 +29,22 @@
     "connectFailed": "DeepCRM-Anmeldung konnte nicht gestartet werden.",
     "loadFailed": "CRM-Einstellungen konnten nicht geladen werden.",
     "noTeams": "Keine zugänglichen Teams verfügbar.",
-    "portalId": "HubSpot-Portal-ID"
+    "portalId": "HubSpot-Portal-ID",
+    "errors": {
+      "mappingField": "Verwenden Sie den DeepCRM-Schlüssel: Kleinbuchstaben, Ziffern und Unterstriche, beginnend mit einem Buchstaben.",
+      "deepCrmNotInstalled": "DeepCRM ist auf dieser Nessie-Instanz noch nicht eingerichtet. Bitten Sie den Betreiber Ihrer Instanz, die Verbindung zu installieren, und versuchen Sie es dann erneut.",
+      "teamUnavailable": "Dieses Team ist für Sie nicht mehr verfügbar. Laden Sie die Seite neu und wählen Sie ein anderes Team.",
+      "authorityPopulated": "Mit dem aktuellen CRM dieses Teams sind bereits Kunden verknüpft, daher kann es hier nicht gewechselt werden.",
+      "portalMismatch": "Dieses Token gehört zu einem anderen HubSpot-Portal. Mit diesem Team verknüpfte Kunden brauchen dasselbe Portal.",
+      "hubSpotUnreachable": "HubSpot war mit diesem Token nicht erreichbar. Versuchen Sie es in einigen Minuten erneut.",
+      "hubSpotTokenRefused": "HubSpot hat dieses Token abgelehnt. Prüfen Sie, ob es Kontakte lesen und anlegen darf.",
+      "hubSpotTokenInvalid": "Fügen Sie das vollständige HubSpot-Diensttoken ein.",
+      "dedicatedScopeRequired": "Bestätigen Sie, dass dieses Token zu einem eigenen Portal für dieses Team gehört.",
+      "signInAgain": "Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an und versuchen Sie es noch einmal.",
+      "saveBeforeConnecting": "Speichern Sie DeepCRM als CRM dieses Teams, bevor Sie Ihr Konto verbinden.",
+      "tooManyAttempts": "Zu viele Anmeldeversuche. Warten Sie eine Minute und versuchen Sie es dann erneut.",
+      "deepCrmSignInUnavailable": "Die DeepCRM-Anmeldung ist gerade nicht verfügbar. Versuchen Sie es in einigen Minuten erneut."
+    }
   },
   "customers": {
     "title": "Kontakte",

@@ -93,6 +93,10 @@ export const useSelectCustomerAuthority = () => {
   return useMutation({
     mutationFn: (input: { teamId: string; body: Record<string, unknown> }) =>
       api.put(`/api/comms/crm-authorities/${input.teamId}`, input.body),
+    // The Customer CRM page names the refusal (`setup-errors.ts`). Declaring
+    // the handler here keeps the app-wide "Something went wrong" toast floor,
+    // which cannot see a per-call handler, from covering that sentence.
+    onError: () => undefined,
     onSuccess: () => { void queryClient.invalidateQueries({ queryKey: commsCrmKeys.authoritiesRoot }) },
   })
 }
@@ -110,6 +114,8 @@ export const useStartDeepCrmConnection = () => {
       )
       return start.authorizationUrl
     },
+    // Same failure surface as the save above.
+    onError: () => undefined,
     onSuccess: () => { void queryClient.invalidateQueries({ queryKey: commsCrmKeys.authoritiesRoot }) },
   })
 }

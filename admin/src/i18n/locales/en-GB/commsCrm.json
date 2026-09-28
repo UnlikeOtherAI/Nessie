@@ -11,8 +11,11 @@
     "hubSpot": "HubSpot",
     "deepCrmDescription": "DeepCRM is a separate service. Your instance operator must install and configure its HTTPS connection. Then use your own UOA sign-in to access this team's records.",
     "objectType": "Customer object type",
+    "objectTypeHelp": "The DeepCRM object your customers are stored as. The standard CRM template uses person.",
     "displayNameAttribute": "Display name attribute",
+    "displayNameAttributeHelp": "The attribute that holds a customer's name. The standard template uses name.",
     "emailAttribute": "Email attribute (optional)",
+    "emailAttributeHelp": "Leave empty unless your customer object has a single email attribute.",
     "connected": "DeepCRM sign-in saved. Customer access is checked when you browse.",
     "connectNeeded": "Connect your DeepCRM account to browse customers.",
     "connectMine": "Connect my account",
@@ -26,7 +29,22 @@
     "connectFailed": "Could not start DeepCRM sign-in.",
     "loadFailed": "Could not load CRM settings.",
     "noTeams": "No accessible teams are available.",
-    "portalId": "HubSpot portal ID"
+    "portalId": "HubSpot portal ID",
+    "errors": {
+      "mappingField": "Use the DeepCRM key: lowercase letters, numbers and underscores, starting with a letter.",
+      "deepCrmNotInstalled": "DeepCRM isn't set up on this Nessie instance yet. Ask your instance operator to install its connection, then try again.",
+      "teamUnavailable": "This team is no longer available to you. Reload the page and choose another team.",
+      "authorityPopulated": "Customers are already linked to this team's current CRM, so it can't be switched here.",
+      "portalMismatch": "This token belongs to a different HubSpot portal. Customers linked to this team need the same portal.",
+      "hubSpotUnreachable": "HubSpot couldn't be reached with this token. Try again in a few minutes.",
+      "hubSpotTokenRefused": "HubSpot refused this token. Check that it can read and create contacts.",
+      "hubSpotTokenInvalid": "Paste the full HubSpot service token.",
+      "dedicatedScopeRequired": "Confirm that this token belongs to a dedicated portal for this team.",
+      "signInAgain": "Your session has ended. Sign in again, then retry.",
+      "saveBeforeConnecting": "Save DeepCRM as this team's CRM before connecting your account.",
+      "tooManyAttempts": "Too many sign-in attempts. Wait a minute, then try again.",
+      "deepCrmSignInUnavailable": "DeepCRM sign-in isn't available right now. Try again in a few minutes."
+    }
   },
   "customers": {
     "title": "Contacts",

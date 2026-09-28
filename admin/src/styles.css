@@ -2601,9 +2601,13 @@ html[data-desktop-platform='linux'] #root {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  margin-left: 21px;
-  padding-left: 6px;
+  margin-left: 24px;
+  padding-left: 7px;
   border-left: 1px solid var(--sep);
+}
+
+.sidebar-project-board-tree {
+  margin-left: 16px;
 }
 
 .sidebar-project-children .admin-sb-item {
@@ -3976,6 +3980,14 @@ html[data-desktop-platform='linux'] #root {
     padding: 0;
   }
 
+  /* Clients uses a text-labelled Send control; the shared 34px icon frame
+     applies only to icon composers. Keep its visible label inside the button. */
+  .admin-compose-send.comms-compose-send {
+    width: auto;
+    padding: 0 12px;
+    white-space: nowrap;
+  }
+
   /* The bottom line grows with the taller touch targets, and the collapsed
      editor follows it because both are measured from the same variable. */
   .admin-compose {
@@ -4842,6 +4854,13 @@ button.reaction-pill-active:focus-visible {
    `font: inherit` reset claims font-family for every control. */
 .admin-input.admin-input-mono {
   font-family: var(--font-family-mono);
+}
+
+/* The Agent Designer's own messages need their foreground paired with the
+   accent background even when the theme's page text is nearly black. */
+.designer-user-message {
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 /* User and agent posts share one safe GitHub-flavoured Markdown surface. */

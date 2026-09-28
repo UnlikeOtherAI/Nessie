@@ -55,8 +55,10 @@ const queueDateLabel = (value: string | null): string => {
  * The Inbox queue. Its criteria are the URL — view, state (or the `open`
  * pseudo-state), account, team, assignee and search — so a count anywhere in
  * Clients opens exactly the rows it counted, with every narrowing on screen.
+ * `pinned` is the page's measured decision that a reader fits beside it; an
+ * unpinned queue takes the whole allocation.
  */
-export const CommsQueue = ({ selectedId }: { selectedId?: string }) => {
+export const CommsQueue = ({ pinned, selectedId }: { pinned: boolean; selectedId?: string }) => {
   const { t } = useTranslation('comms')
   const [params, setParams] = useSearchParams()
   const criteria = commsInboxCriteria(params.toString())
@@ -102,7 +104,7 @@ export const CommsQueue = ({ selectedId }: { selectedId?: string }) => {
   const Title = !selectedId && layout === 'split' ? 'h1' : 'div'
 
   return (
-    <aside className="flex h-full min-h-0 w-full min-w-0 flex-col border-r border-[color:var(--sep)] bg-[color:var(--panel)] md:w-[260px] md:shrink-0">
+    <aside className={`flex h-full min-h-0 min-w-0 flex-col border-r border-[color:var(--sep)] bg-[color:var(--panel)] ${pinned ? 'w-[260px] shrink-0' : 'w-full'}`}>
       <div className="shrink-0 space-y-3 border-b border-[color:var(--sep)] px-3 py-3">
         <div className="flex items-baseline gap-1.5">
           <Title className="text-sm font-semibold text-[color:var(--tx)]">{t('navigation.inbox')}</Title>

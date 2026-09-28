@@ -114,6 +114,9 @@ export const ProjectSectionRows = ({
                 key={`${listId}-${projectId}-${section.id}`}
                 {...rowProps}
               >
+                <SidebarTreeLeading>
+                  <span aria-hidden="true" className="h-4 w-4" />
+                </SidebarTreeLeading>
                 {rowIcon(section.icon)}
                 <span className="min-w-0 flex-1 truncate">{labelledSection(section.id)}</span>
               </Link>
@@ -216,6 +219,9 @@ export const ProjectSectionRows = ({
                         to={to}
                         {...prewarmRowHandlers(prewarm, to)}
                       >
+                        <SidebarTreeLeading>
+                          <span aria-hidden="true" className="h-4 w-4" />
+                        </SidebarTreeLeading>
                         <BoardIcon
                           className="text-[color:var(--tx3)]"
                           iconEmoji={board.iconEmoji}

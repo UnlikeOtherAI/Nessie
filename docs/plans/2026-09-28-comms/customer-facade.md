@@ -8,8 +8,12 @@ customer links exist is refused pending a reviewed migration.
 
 `/comms/crm-settings` lets a team owner or admin select DeepCRM or HubSpot.
 DeepCRM asks for the live customer object type and display-name attribute
-mapping, then each reader connects their own account through Nessie's
-user-scoped MCP OAuth flow. The seeded public `deep-crm` catalog endpoint is
+mapping, prefilled from DeepCRM's standard CRM template (`person` / `name`)
+and checked against the server's key pattern before anything is posted, then
+each reader connects their own account through Nessie's user-scoped MCP OAuth
+flow. The page is the save and sign-in mutations' only failure surface: it
+names each refusal (connector not installed, UOA binding missing, linked
+customers, a mapping field) instead of the admin's generic mutation toast. The seeded public `deep-crm` catalog endpoint is
 the instance's `NESSIE_DEEPCRM_MCP_URL`, defaulting to
 `https://api.deepcrm.live/mcp`. Its direct UOA OAuth token must name the exact
 selected UOA organisation and team; DeepCRM verifies the token and record
@@ -89,3 +93,11 @@ test uses an isolated PostgreSQL database. They do not prove a production
 DeepCRM OAuth registration, a live HubSpot portal, or customer data migration.
 DeepCRM keyword search returns a bounded first page without an upstream cursor;
 the UI does not present it as an exhaustive result set.
+
+Creating a DeepCRM customer first reads the object's live attributes with
+`crm_schema_get`, then writes each mapped value in the shape DeepCRM stores:
+a `personal_name` attribute receives `{ full }`, and a multi-valued attribute
+receives a one-item list. Other attributes receive the plain string. A mapping
+naming a missing or archived attribute is refused before any record is written.
+Nessie does not cache the schema, so a DeepCRM schema change applies to the
+next create.
