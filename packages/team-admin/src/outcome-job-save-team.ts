@@ -10,7 +10,7 @@ import { OutcomeJobError, requireOutcomeJob } from './outcome-jobs.js'
 /** A saved coordinator has reusable instructions only; it never inherits job inputs or grants. */
 const savedCoordinator = async (
   prisma: PrismaClient,
-  job: { id: string; organizationId: string; requesterUserId: string; title: string },
+  job: { id: string; organizationId: string; requesterUserId: string; title: string; originThreadId: string },
 ): Promise<string> => {
   const reserved = await prisma.outcomeJobConfiguredAgent.upsert({
     where: { outcomeJobId_proposedKey: { outcomeJobId: job.id, proposedKey: 'saved:lead' } },
@@ -18,9 +18,12 @@ const savedCoordinator = async (
   })
   let agent = await prisma.agent.findUnique({ where: { id: reserved.plannedAgentId } })
   if (!agent) {
+    const origin = await prisma.thread.findUniqueOrThrow({ where: { id: job.originThreadId },
+      select: { channel: { select: { teamId: true } } } })
     try {
       await createAgentRecord(prisma, {
         id: reserved.plannedAgentId, organizationId: job.organizationId, ownerUserId: job.requesterUserId,
+        teamId: origin.channel.teamId,
         name: `${job.title} team`.slice(0, 120), role: 'Delivery coordinator', visibility: 'private',
         systemPrompt: DELIVERY_MANAGER_BLUEPRINT.buildSystemPrompt({ organizationId: job.organizationId }),
       })
