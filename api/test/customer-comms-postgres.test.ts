@@ -254,6 +254,16 @@ databaseTest('enrolled mail rejects legacy send and stale stream fences before S
       (error: unknown) => error instanceof ConnectedMailError && error.code === 'CAPABILITY_UNSUPPORTED',
       'grant revoke during live authorization is checked after the await',
     )
+    await prisma.commsEndpoint.delete({ where: { id: endpointId } })
+    await assert.rejects(
+      sendConnectedMailboxMail(
+        prisma, { organizationId, userId: memberId }, mailboxId, mail, deps,
+        { conversationId, streamId, sendFenceRevision: 1,
+          authorizeCurrentActor: async () => true },
+      ),
+      (error: unknown) => error instanceof ConnectedMailError && error.code === 'CAPABILITY_UNSUPPORTED',
+      'a removed endpoint cannot fall back to a legacy mailbox send',
+    )
     assert.equal(await prisma.mailboxSendAction.count({
       where: { connectionId: mailboxId },
     }), 0, 'no SMTP action is created for a stale fence')
