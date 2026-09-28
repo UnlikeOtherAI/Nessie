@@ -1,5 +1,6 @@
 import type { AppIconVariant } from '../../modules/nessie-app-icon'
 import { IPHONE_TAB_BAR_HEIGHT } from './iphone-tab-bar'
+import { TABS } from './tabs'
 
 export type NativeShellInfo = {
   /**
@@ -36,12 +37,15 @@ export const createNativePushSurfaceClientId = (): string => {
   return `${random.slice(0, 8)}-${random.slice(8, 12)}-4${random.slice(13, 16)}-8${random.slice(17, 20)}-${random.slice(20, 32)}`
 }
 
+// The hosted admin projects a screen onto an older installed shell's last
+// accepted section. Publish this build's actual tab set before web content
+// loads so it can send `comms` directly to shells that have the sixth tab.
 export const nativeShellInfoScript = (info: NativeShellInfo): string => `
 window.__nessieNativeShell = { appIcon: ${JSON.stringify(info.appIcon !== null)}, bottomInset: ${
   JSON.stringify(info.bottomInset)
 }, platform: ${JSON.stringify(info.platform)}, formFactor: ${JSON.stringify(info.formFactor)}, voiceCall: ${
   JSON.stringify(info.voiceCall)
-} };
+}, screenSections: ${JSON.stringify(TABS.map((tab) => tab.key))} };
 window.__nessieNativeAppForeground = true;
 ${info.appIcon ? `window.__nessieNativeAppIcon = ${JSON.stringify(info.appIcon)};` : ''}
 window.__nessiePushSurfaceClientId = ${JSON.stringify(info.clientId)};

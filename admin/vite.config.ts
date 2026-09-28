@@ -59,6 +59,7 @@ export default defineConfig(({ command, mode }) => {
   const includeOverlayLayerFixture = env.NESSIE_OVERLAY_LAYER_E2E_FIXTURE === '1'
   const includeToolScreenshotsFixture = env.NESSIE_TOOL_SCREENSHOTS_E2E_FIXTURE === '1'
   const includeResearchBriefFixture = env.NESSIE_RESEARCH_BRIEF_E2E_FIXTURE === '1'
+  const includeModelTiersFixture = env.NESSIE_MODEL_TIERS_E2E_FIXTURE === '1'
 
   return {
     ...(executorApiPublicUrl ? {
@@ -81,6 +82,7 @@ export default defineConfig(({ command, mode }) => {
     || includeOverlayLayerFixture
     || includeToolScreenshotsFixture
     || includeResearchBriefFixture
+    || includeModelTiersFixture
     || includeExecutorLocalMcpFixture
     || includeExecutorPairingFixture
     || includeExecutorDetailFixture
@@ -129,6 +131,9 @@ export default defineConfig(({ command, mode }) => {
           } : {}),
           ...(includeResearchBriefFixture ? {
             researchBrief: resolve(__dirname, 'e2e/research-brief/index.html'),
+          } : {}),
+          ...(includeModelTiersFixture ? {
+            modelTiers: resolve(__dirname, 'e2e/model-tiers/index.html'),
           } : {}),
           ...(includeExecutorLocalMcpFixture ? {
             executorLocalMcp: resolve(__dirname, 'e2e/executor-local-mcp/index.html'),

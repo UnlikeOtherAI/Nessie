@@ -15,6 +15,7 @@ import type { AgentRecord } from '../../../../lib/api-client'
 import { agentStatusSentence } from '../../../../lib/status-sentences'
 import { Notice } from '../../../primitives/Notice'
 import { PageBody, Section } from '../../../shared/PageBody'
+import { ModelTierLabel } from '../../model-tiers/ModelTierLabel'
 import { AgentAvailability } from '../AgentAvailability'
 import { agentOwnershipLabel } from '../AgentOwnershipState'
 import { useAgentEditViewer } from '../agent-edit-authority'
@@ -175,6 +176,15 @@ export const AgentAboutTab = ({ agent, builtIn, canEdit, form, onSelectTab }: Ag
       isToolEnabled(option, agent.toolPolicy ?? {})).length
   const state = agentStatusSentence(agent.status)
   const modelName = form.selectedModel?.displayName ?? (agent.model || null)
+  const modelLabel = modelName && agent.model && agent.provider ? (
+    <ModelTierLabel
+      displayName={modelName}
+      model={agent.model}
+      provider={agent.provider}
+      {...(form.selectedModel ? { providerDisplayName: form.selectedModel.providerDisplayName } : {})}
+      tiers={form.modelTiers}
+    />
+  ) : modelName
   const ownership = builtIn ? t('builtIn.provided') : agentOwnershipLabel(agent, viewer)
 
   return (
@@ -194,7 +204,7 @@ export const AgentAboutTab = ({ agent, builtIn, canEdit, form, onSelectTab }: Ag
             ) : null}
           </dd>
           <dt className="text-[color:var(--tx3)]">{t('config.model')}</dt>
-          <dd className="text-[color:var(--tx)]">{modelName ?? t('about.noModel')}</dd>
+          <dd className="text-[color:var(--tx)]">{modelLabel ?? t('about.noModel')}</dd>
           {agent.parentAgentId ? (
             <>
               <dt className="text-[color:var(--tx3)]">{t('about.startedBy')}</dt>

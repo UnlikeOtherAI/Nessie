@@ -1,7 +1,7 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { BlurView } from 'expo-blur'
 import type { RefObject } from 'react'
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native'
+import { Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native'
 
 import { androidDockGeometry } from '../lib/android-tablet-dock'
 import { withOpacity } from '../lib/ipad-native-chrome'
@@ -44,6 +44,12 @@ export const AndroidTabletTabBar = ({
   surfaceColor,
 }: AndroidTabletTabBarProps): React.JSX.Element => {
   const copy = useNativeCopy()
+  const { width, fontScale } = useWindowDimensions()
+  // Six 48dp touch targets leave no room for full translated labels on a
+  // narrow phone. Keep the icons and accessible names instead of shrinking
+  // the type or clipping destinations. Larger text reaches this layout sooner.
+  const dockWidth = Math.min(width * 0.96, 700)
+  const iconsOnly = dockWidth < (landscape ? 700 : 600) * fontScale
   const tabs = nativeTabTitles(copy.tabs)
   return (
   <View pointerEvents="box-none" style={[styles.layer, { bottom }]}>
@@ -114,12 +120,14 @@ export const AndroidTabletTabBar = ({
                 name={tab.materialIcon}
                 size={landscape ? 20 : 24}
               />
-              <Text
-                numberOfLines={1}
-                style={[styles.label, landscape ? styles.labelLandscape : null, { color }]}
-              >
-                {tab.title}
-              </Text>
+              {!iconsOnly ? (
+                <Text
+                  numberOfLines={1}
+                  style={[styles.label, landscape ? styles.labelLandscape : null, { color }]}
+                >
+                  {tab.title}
+                </Text>
+              ) : null}
               {badge > 0 ? (
                 <Text style={[styles.badge, { backgroundColor: activeTintColor, color: onAccentColor }]}>
                   {badge > 99 ? '99+' : badge}
@@ -150,7 +158,8 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   bar: {
-    width: '88%',
+    // Six 48-point tab targets and the glass inset still fit a 320-point phone.
+    width: '96%',
     maxWidth: 700,
     borderRadius: 35,
     elevation: 8,

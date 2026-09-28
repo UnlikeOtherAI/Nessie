@@ -13,6 +13,7 @@ import { Sheet } from '../../overlays/Sheet'
 import type { MentionEntity } from '../../shared/MentionInput'
 import { ChannelAgentGlyph } from './ChannelAgentGlyph'
 import { AgentAvailability } from '../agents/AgentAvailability'
+import { AgentModelChip } from '../model-tiers/AgentModelChip'
 import { ChannelComposer } from './ChannelComposer'
 import {
   ChannelMessageFeed,
@@ -275,8 +276,6 @@ export const ChannelAgentInfoDrawer = ({
     )
   }
 
-  const providerModel = [agent.provider, agent.model].filter(Boolean).join(' / ')
-
   return (
     <>
       <Sheet onClose={onClose} open side="right" size="md" title={t('agentInfo.infoTitle', { name: agent.name })}>
@@ -314,11 +313,7 @@ export const ChannelAgentInfoDrawer = ({
                     <span className="rounded bg-[var(--overlay-weak)] px-1.5 py-0.5 uppercase tracking-[0.16em] text-[color:var(--tx3)]">
                       {agent.status}
                     </span>
-                    {providerModel ? (
-                      <span className="rounded bg-[var(--accent-soft)] px-1.5 py-0.5 text-[var(--thinking)]">
-                        {providerModel}
-                      </span>
-                    ) : null}
+                    <AgentModelChip agentId={agent.id} model={agent.model} provider={agent.provider} />
                   </div>
                 </div>
               </div>

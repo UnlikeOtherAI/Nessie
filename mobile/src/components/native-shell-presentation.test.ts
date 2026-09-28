@@ -51,11 +51,11 @@ test('native team presentation keeps the avatar revision across the legacy messa
 test('native presentation normalizes per-section badge counts and sums an authoritative total', () => {
   const message = {
     type: 'nessie:attention',
-    badges: { channels: 2.8, projects: -1, knowledge: 3, admin: 1 },
+    badges: { channels: 2.8, comms: 4, projects: -1, knowledge: 3, admin: 1 },
   }
   const next = reduceNativeShellPresentation(DEFAULT_NATIVE_SHELL_PRESENTATION, message)
-  assert.deepEqual(next.attentionBadges, { channels: 2, projects: 0, knowledge: 3, admin: 1, search: 0 })
-  assert.equal(nativeAttentionTotal(message), 6)
+  assert.deepEqual(next.attentionBadges, { channels: 2, comms: 4, projects: 0, knowledge: 3, admin: 1, search: 0 })
+  assert.equal(nativeAttentionTotal(message), 10)
 })
 
 // The admin does not post `nessie:attention` for every section yet — a
@@ -65,14 +65,18 @@ test('native presentation defaults every section to 0 when badges is absent or i
   const withoutBadges = reduceNativeShellPresentation(DEFAULT_NATIVE_SHELL_PRESENTATION, {
     type: 'nessie:attention',
   })
-  assert.deepEqual(withoutBadges.attentionBadges, { channels: 0, projects: 0, knowledge: 0, admin: 0, search: 0 })
+  assert.deepEqual(withoutBadges.attentionBadges, {
+    channels: 0, comms: 0, projects: 0, knowledge: 0, admin: 0, search: 0,
+  })
   assert.equal(nativeAttentionTotal({ type: 'nessie:attention' }), 0)
 
   const partial = reduceNativeShellPresentation(DEFAULT_NATIVE_SHELL_PRESENTATION, {
     type: 'nessie:attention',
     badges: { channels: 5 },
   })
-  assert.deepEqual(partial.attentionBadges, { channels: 5, projects: 0, knowledge: 0, admin: 0, search: 0 })
+  assert.deepEqual(partial.attentionBadges, {
+    channels: 5, comms: 0, projects: 0, knowledge: 0, admin: 0, search: 0,
+  })
 })
 
 test('native account focus mode is preserved from the web shell', () => {
@@ -182,7 +186,15 @@ test('a retired list column takes down chrome the previous section pinned', () =
   })
   assert.equal(pinned.listColumn?.section, 'channels')
 
-  // Knowledge pins no column, so the admin retires the one that was there. The
+  const comms = reduceNativeShellPresentation(pinned, {
+    type: 'nessie:list-column',
+    left: 0,
+    right: 260,
+    section: 'comms',
+  })
+  assert.equal(comms.listColumn?.section, 'comms')
+
+  // A route without a column retires the one that was there. The
   // rect it carries is inert; refusing the message for its width left the iPad
   // drawing the channels creation control over every other section.
   const retired = reduceNativeShellPresentation(pinned, {
