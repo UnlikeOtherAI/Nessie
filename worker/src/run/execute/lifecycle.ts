@@ -484,7 +484,13 @@ export const loadRunContext = async (
   ])
 
   return {
-    agent: { ...run.agent, runLimits: parseAgentRunLimits(run.agent.runLimits) },
+    agent: {
+      ...run.agent,
+      ...(run.outcomeModelProvider && run.outcomeModel
+        ? { provider: run.outcomeModelProvider, model: run.outcomeModel,
+          localInferenceBindingId: null, modelSubscriptionId: null } : {}),
+      runLimits: parseAgentRunLimits(run.agent.runLimits),
+    },
     coreDocuments,
     boundAgentIds: boundAgents.map((binding) => binding.agentId),
     emailConversationId: emailConversation?.id ?? null,
@@ -494,6 +500,10 @@ export const loadRunContext = async (
     consumedSources,
     run: {
       id: run.id,
+      outcomeJobId: run.outcomeJobId,
+      outcomeProfileRevisionId: run.outcomeProfileRevisionId,
+      outcomeModelProvider: run.outcomeModelProvider,
+      outcomeModel: run.outcomeModel,
       delegationRootRunId: run.delegationRootRunId,
       delegationInvocationId: run.delegationInvocationId,
       delegationDepth: run.delegationDepth,

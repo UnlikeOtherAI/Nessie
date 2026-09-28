@@ -156,6 +156,11 @@ export const buildModelPrompt = (
     /** Structural toolset facts driving the agent-conversation block. */
     conversations?: ConversationRoutingFacts
     specialists?: SpecialistRoutingFacts
+    outcomeJobs?: {
+      hasStart: boolean; hasDiscover: boolean; hasDesign: boolean; hasPropose: boolean; hasPresent: boolean
+      hasArtifact: boolean; hasAccessBlock: boolean; hasFinish: boolean
+      jobId?: string | null; agreedScope?: string | null
+    }
     /** Bounded, durable to-do facts, omitted unless execution tools resolve. */
     todoFacts?: AgentTodoPromptFacts | null
     /** Structural home-space and toolset facts driving the documents block. */
@@ -211,6 +216,32 @@ export const buildModelPrompt = (
     options.handoff ? buildHandoffRoutingBlock(options.handoff) ?? '' : '',
     options.conversations ? buildConversationRoutingBlock(options.conversations) ?? '' : '',
     options.specialists ? buildSpecialistRoutingBlock(options.specialists) ?? '' : '',
+    options.outcomeJobs ? [
+      'Outcome-led work: decide from the request whether durable coordination would help. '
+        + 'When it would, outcome_job_start keeps the job in this conversation and lets you choose yourself '
+        + 'or Delivery Manager as accountable lead. Do not start a duplicate job for a continuation.',
+      options.outcomeJobs.jobId ? `Current outcome job: ${options.outcomeJobs.jobId}.` : '',
+      options.outcomeJobs.agreedScope ?? '',
+      options.outcomeJobs.hasDiscover ? 'Use outcome_job_discover for the requester’s entitled systems, '
+        + 'existing agents and eligible curated model profiles before designing setup. It is a read only.' : '',
+      options.outcomeJobs.hasDesign ? 'Use outcome_job_design for a bounded Agent Designer proposal when '
+        + 'new capabilities or team setup need design; it returns to the lead without user handoff.' : '',
+      options.outcomeJobs.hasPropose ? 'A new team requires one concrete setup and budget review. '
+        + 'outcome_job_propose saves the immutable plan. In the original conversation it presents the '
+        + 'review card; a background lead returns the revision for the front door to present.' : '',
+      options.outcomeJobs.hasPresent ? 'When a background lead returns a revision, use outcome_job_present '
+        + 'here to show its exact Accept/Edit/Decline card. On Edit, inspect eligible profile choices and '
+        + 'ask the lead/Designer for a revised plan. The prepared Accept action applies the exact revision.' : '',
+      options.outcomeJobs.hasArtifact ? 'Use outcome_job_artifact for a durable resource only when its '
+        + 'identity and intended audience can be verified. A concise answer in this conversation can '
+        + 'also complete a job without a separate artifact.' : '',
+      options.outcomeJobs.hasAccessBlock ? 'When a specific permitted operation lacks live access, '
+        + 'record its exact resource kind, id and operation with outcome_job_access_block. Keep any '
+        + 'completed effects in its checkpoint; resume only after the normal permission resolver verifies access.' : '',
+      options.outcomeJobs.hasFinish ? 'Use outcome_job_finish only after reviewing whether the agreed '
+        + 'outcome was delivered and naming any unfinished item. Completion ends new execution authority '
+        + 'but keeps the verified result readable for its requester.' : '',
+    ].filter(Boolean).join('\n') : '',
     buildAgentTodoFactsBlock(options.todoFacts ?? null) ?? '',
     options.documents ? buildAgentDocumentsBlock(options.documents) ?? '' : '',
     buildAgentCardsBlock({

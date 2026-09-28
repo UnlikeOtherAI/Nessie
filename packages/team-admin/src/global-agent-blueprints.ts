@@ -1,4 +1,5 @@
 import { AGENT_DESIGNER_PROMPT } from './agent-designer-prompt.js'
+import { DELIVERY_MANAGER_PROMPT } from './delivery-manager-prompt.js'
 import { AGENT_DESIGNER_SLUG, type AgentEffort, type AgentRunLimits } from '@nessie/schemas'
 import { BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
 
@@ -82,6 +83,7 @@ export type GlobalAgentBlueprint = {
 export { AGENT_DESIGNER_SLUG }
 
 export const DASHBOARD_DESIGNER_SLUG = 'dashboard-designer'
+export const DELIVERY_MANAGER_SLUG = 'delivery-manager'
 
 /**
  * The Personal-Assistant-only verbs whose handlers refuse every face but the
@@ -147,6 +149,15 @@ export const AGENT_DESIGNER_BLUEPRINT: GlobalAgentBlueprint = {
     ...Object.fromEntries(DESIGNER_ACT_AS_USER_TOOL_IDS.map((id) => [id, true])),
     delegate: false,
     spawn_subtask: false,
+    outcome_job_start: false,
+    outcome_job_design: false,
+    outcome_job_discover: true,
+    outcome_job_propose: false,
+    outcome_job_present: false,
+    outcome_job_approve: false,
+    outcome_job_artifact: false,
+    outcome_job_access_block: false,
+    outcome_job_finish: false,
   },
   // The identity-delegated set (D3): every entry is `personalAssistantOnly`,
   // mirrors one route's authorization exactly, and acts as the sole member of
@@ -254,9 +265,44 @@ export const DASHBOARD_DESIGNER_BLUEPRINT: GlobalAgentBlueprint = {
   avatarBackgroundColor: '#168072',
 }
 
+export const DELIVERY_MANAGER_BLUEPRINT: GlobalAgentBlueprint = {
+  slug: DELIVERY_MANAGER_SLUG,
+  name: 'Delivery Manager',
+  role: 'knowledge-work delivery manager',
+  handoffSummary: 'leading a requested outcome through planning, specialist work, verification and delivery',
+  buildSystemPrompt: () => DELIVERY_MANAGER_PROMPT,
+  toolPolicy: {
+    delegate: true,
+    history_lookup: true,
+    spawn_subtask: true,
+    agent_specialist_delegate: true,
+    agent_specialist_status: true,
+    outcome_job_start: false,
+    outcome_job_discover: true,
+    outcome_job_design: true,
+    outcome_job_propose: true,
+    outcome_job_present: false,
+    outcome_job_approve: false,
+    outcome_job_artifact: true,
+    outcome_job_access_block: true,
+    outcome_job_finish: true,
+    // Setup acts through a bounded job agreement. The manager never acquires
+    // the Designer's live identity-delegated configuration verbs.
+    agent_design_discover: false,
+  },
+  identityToolIds: [],
+  provider: null,
+  model: null,
+  effort: 'medium',
+  home: 'per_user_dm',
+  allowsSelfTriggers: false,
+  avatarBackgroundColor: '#587161',
+}
+
 const BLUEPRINTS: readonly GlobalAgentBlueprint[] = [
   AGENT_DESIGNER_BLUEPRINT,
   DASHBOARD_DESIGNER_BLUEPRINT,
+  DELIVERY_MANAGER_BLUEPRINT,
 ]
 
 export const GLOBAL_AGENT_BLUEPRINTS: ReadonlyMap<string, GlobalAgentBlueprint> =

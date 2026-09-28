@@ -180,6 +180,10 @@ export type RunContext = {
   ticketWorkScope?: import('./ticket-work-standing-gate.js').TicketWorkScope
   run: {
     id: string
+    outcomeJobId?: string | null
+    outcomeProfileRevisionId?: string | null
+    outcomeModelProvider?: string | null
+    outcomeModel?: string | null
     delegationRootRunId?: string | null
     delegationInvocationId?: string | null
     delegationDepth?: number
