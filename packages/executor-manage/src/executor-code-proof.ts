@@ -68,11 +68,11 @@ export const lockPairing = async (tx: Prisma.TransactionClient, id: string): Pro
  * ended, for their holders' change notices once the caller has committed.
  */
 export const revokePairingExecutor = async (
-  tx: Prisma.TransactionClient, executorId: string,
+  tx: Prisma.TransactionClient, executorId: string, statusDetail = 'Pairing was closed on this machine.',
 ): Promise<ExecutorLeaseRef[]> => {
   await tx.$executeRaw(Prisma.sql`SELECT pg_advisory_xact_lock(hashtextextended(${`executor:${executorId}`}, 0))`)
   await tx.executor.update({ where: { id: executorId }, data: {
-    status: 'revoked', statusDetail: 'Pairing was closed on this machine.',
+    status: 'revoked', statusDetail,
     authorizationRevision: { increment: 1 }, activeConnectionEpoch: { increment: 1 },
   } })
   await tx.executorSession.updateMany({

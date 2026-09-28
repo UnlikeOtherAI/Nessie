@@ -180,12 +180,22 @@ final class ApprovedAPIOriginTests: XCTestCase {
         else { return XCTFail("each of these addresses must be refused") }
         XCTAssertEqual(
             http.message,
-            "A pairing address must be HTTPS. Plain HTTP would expose the pairing challenge on the network."
+            "The server address must start with https://."
         )
         XCTAssertEqual(
             path.message,
-            "A pairing address is an origin only — no path, query or fragment."
+            "Enter only the server address, without a page path or anything after it."
         )
-        XCTAssertEqual(credentials.message, "A pairing address carries no username or password.")
+        XCTAssertEqual(credentials.message, "Enter the server address without a username or password.")
+    }
+
+    /// The desktop app only ever shows the hosted service, so only that
+    /// origin may open it; a self-hosted or local Nessie opens in the browser.
+    func testOnlyTheHostedNessieOpensTheDesktopApp() {
+        XCTAssertTrue(ApprovedAPIOrigin.isHostedNessie("https://api.nessie.works"))
+        XCTAssertTrue(ApprovedAPIOrigin.isHostedNessie("nessie"))
+        XCTAssertFalse(ApprovedAPIOrigin.isHostedNessie("https://api.deeptest.live"))
+        XCTAssertFalse(ApprovedAPIOrigin.isHostedNessie("https://nessie.example.com"))
+        XCTAssertFalse(ApprovedAPIOrigin.isHostedNessie(ApprovedAPIOrigin.localDevelopment))
     }
 }

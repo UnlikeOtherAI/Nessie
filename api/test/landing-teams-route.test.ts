@@ -76,7 +76,18 @@ const createFakePrisma = (input: {
     { userId: USER_B, teamId: '88888888-8888-4888-8888-888888888883', createdAt: new Date(0), team: { id: '88888888-8888-4888-8888-888888888883', name: 'Secret', project: { id: '77777777-7777-4777-8777-777777777772', teamId: null }, projects: [] } },
   ]
   type Where = { where: { userId: string } }
+  const byCreation = <Row extends { createdAt?: Date }>(rows: Row[]): Row[] =>
+    [...rows].sort((left, right) => (left.createdAt?.getTime() ?? 0) - (right.createdAt?.getTime() ?? 0))
   return {
+    // `loadLocalSessionScope`: the membership a local session lands on, oldest first.
+    user: {
+      findUnique: async ({ where }: { where: { id: string } }) => ({
+        tokenVersion: 0,
+        organizationMembers: orgMembers.filter((row) => row.userId === where.id),
+        projectMembers: projectMembers.filter((row) => row.userId === where.id),
+        teamMembers: byCreation(teamMembers.filter((row) => row.userId === where.id)),
+      }),
+    },
     refreshToken: {
       findUnique: async ({ where }: { where: { tokenHash: string } }) =>
         input.tokens.find((row) => row.tokenHash === where.tokenHash) ?? null,
@@ -284,6 +295,29 @@ test('signed in without an IdP: only that person\'s teams, first membership acti
     },
   })
   assert.doesNotMatch(response.body, /Secret|Other Co|88888888-|66666666-|@/)
+  await app.close()
+})
+
+test('two accounts signed in on one browser: both accounts\' teams, each current team first', async () => {
+  const SLOT = '0123456789abcdef'
+  const app = await buildApp(createFakePrisma({
+    tokens: [
+      tokenRow('raw-a'),
+      tokenRow('raw-b', {
+        id: '55555555-5555-4555-8555-555555555556',
+        userId: USER_B,
+        familyId: '44444444-4444-4444-8444-444444444445',
+        sessionId: '33333333-3333-4333-8333-333333333334',
+      }),
+    ],
+  }))
+  const response = await get(app, {
+    origin: LANDING,
+    cookie: `${REFRESH_COOKIE_NAME}=raw-a; ${REFRESH_COOKIE_NAME}_${SLOT}=raw-b`,
+  })
+  assert.equal(response.statusCode, 200)
+  assert.deepEqual(response.json().data.teams.map((team: { label: string; active: boolean }) =>
+    [team.label, team.active]), [['Design', true], ['Secret', true], ['Sales', false]])
   await app.close()
 })
 

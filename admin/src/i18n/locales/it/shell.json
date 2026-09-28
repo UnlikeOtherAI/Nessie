@@ -9,6 +9,7 @@
     "signIn": "Accedi"
   },
   "navigation": {
+    "comms": "Clienti",
     "channels": "Canali",
     "projects": "Progetti",
     "knowledge": "Documenti",
@@ -51,7 +52,10 @@
       "backStatus": "Torna allo stato",
       "backTeams": "Torna ai team",
       "backToolRegistry": "Torna al registro strumenti",
-      "backYourSettings": "Torna alle impostazioni"
+      "backYourSettings": "Torna alle impostazioni",
+      "backClients": "Torna ai clienti",
+      "backInbox": "Torna alla posta in arrivo",
+      "backContacts": "Torna ai contatti"
     },
     "projectsRail": "Progetti"
   },
@@ -71,12 +75,15 @@
     "startNewChat": "Avvia una nuova chat",
     "directMessages": "Messaggi diretti",
     "starred": "Preferiti",
-    "resize": "Ridimensiona la barra laterale"
+    "resize": "Ridimensiona la barra laterale",
+    "you": "tu"
   },
   "create": {
     "title": "Crea",
     "message": "Messaggio",
     "messageDescription": "Avvia un nuovo messaggio diretto",
+    "ticket": "Attività",
+    "ticketDescription": "Aggiungi un’attività alla bacheca di un progetto",
     "channel": "Canale",
     "channelDescription": "Avvia una conversazione di gruppo",
     "project": "Progetto",
@@ -137,7 +144,8 @@
       "groups": {
         "agents": "Agenti",
         "organisation": "Organizzazione",
-        "advanced": "Avanzate"
+        "advanced": "Avanzate",
+        "personal": "Personale"
       },
       "items": {
         "agents": "Agenti",
@@ -307,7 +315,11 @@
       "computers": "I tuoi computer",
       "keys": "Chiavi salvate",
       "usage": "Utilizzo",
-      "security": "Sicurezza"
+      "security": "Sicurezza",
+      "google": "Google"
     }
+  },
+  "accounts": {
+    "switchFailed": "{{email}} non è più connesso su questo dispositivo. Aggiungilo di nuovo dal menu account."
   }
 }

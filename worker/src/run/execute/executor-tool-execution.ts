@@ -4,7 +4,6 @@ import { isCodingSessionToolName } from '../coding-session-tools.js'
 import type { CodingSessionHooks } from '../executor-coding-sessions.js'
 import { executorToolName, type ExecutorToolset } from '../executor-toolset.js'
 import {
-  presentExecutorMcpCatalogAnswer,
   presentExecutorResultForModel,
 } from '../executor-result-presentation.js'
 import { resolveExecutorResultImages } from '../executor-result-images.js'
@@ -17,8 +16,7 @@ const operationKeyOf = (toolName: string): string | undefined =>
 
 /**
  * An authorized executor tool call, as the main agent loop runs it: dispatched
- * (or, for `executor_mcp_tools`, answered from the run's catalog of that
- * program), audited when it acts, and shaped for the model last — with the
+ * audited when it acts, and shaped for the model last — with the
  * images a local program returned resolved to their attachments on the way.
  * The shaping is the only difference from `dispatch`, which stays the raw
  * document for every other caller. A coding-session tool is shaped by its own
@@ -38,10 +36,6 @@ export const createExecutorToolExecution = (
 ): Promise<AgenticToolResult> => {
   if (toolset.codingSessions && isCodingSessionToolName(toolName)) {
     return toolset.codingSessions.execute(toolName, args, toolCallId, hooks)
-  }
-  if (toolName === executorToolName('mcp.tools')) {
-    const server = typeof args.server === 'string' ? args.server : ''
-    return presentExecutorMcpCatalogAnswer(args, await toolset.mcpCatalog(server, toolCallId, args.executorId))
   }
   const result = await toolset.dispatch(toolName, args, toolCallId)
   if (toolName === executorToolName('browser.act') || toolName === executorToolName('command.run')) {

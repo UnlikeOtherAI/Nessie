@@ -8,6 +8,7 @@ import {
   type NessieMode,
   type RuntimeCapabilities,
   RuntimeCapabilitiesSchema,
+  DEFAULT_DEEPCRM_MCP_URL,
 } from './config-schema.js'
 import { assertLocalOnlyCapability, FILESYSTEM_STORAGE } from './local-only.js'
 import { parseEncryptionKeyRingEnv } from './encryption-key-ring.js'
@@ -15,6 +16,7 @@ import { parseOriginAllowlist } from './origin-allowlist.js'
 
 export const ConfigEnvMap = {
   NESSIE_MODE: 'mode',
+  NESSIE_DEEPCRM_MCP_URL: 'integrations.deepCrmMcpUrl',
   NESSIE_AUTH_AUTO_REDIRECT: 'auth.autoRedirectToSso',
   NESSIE_AUTH_SECRET: 'auth.secret',
   NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION: 'encryption.activeKeyVersion',
@@ -185,6 +187,7 @@ const DEFAULT_LOCAL_DATABASE_URL =
 
 const DEFAULT_CONFIG: NessieConfig = {
   mode: 'local',
+  integrations: { deepCrmMcpUrl: DEFAULT_DEEPCRM_MCP_URL },
   shutdownTimeoutMs: 25_000,
   auth: {
     providers: [],

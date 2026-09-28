@@ -106,6 +106,21 @@ test('work whose machine access ended says so, with no time in the way', () => {
   )
 })
 
+test('ended work says why, then when it ended, never "since"', () => {
+  const ended = new Date()
+  ended.setHours(14, 5, 0, 0)
+  const clock = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' }).format(ended)
+  assert.equal(
+    ticketWorkStateLine(record({ endedAt: ended.toISOString(), stateReason: 'left_flow', status: 'done' })),
+    `The ticket left the flow · ${clock}.`,
+  )
+  // Without an end time it is the reason alone.
+  assert.equal(
+    ticketWorkStateLine(record({ stateReason: 'trigger_disabled', status: 'cancelled' })),
+    'The trigger was turned off.',
+  )
+})
+
 test('a wake that ran without a machine is said on live work, in the sentence the run was told', () => {
   const sentence = standingPolicyRefusalSentence('machine_unavailable')
   const refusal = { at: new Date().toISOString(), reason: 'machine_unavailable' as const, sentence }

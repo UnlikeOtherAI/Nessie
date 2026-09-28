@@ -23,6 +23,8 @@ export const DOCUMENT_STREAM_ERROR_REASONS = [
   'save_failed',
   'budget_stopped',
   'approval_required',
+  /** A job operation is parked until its exact live resource grant is verified. */
+  'access_required',
   /** The run suspended waiting for a person to press a button on a card. */
   'card_response',
   'invalid_args',
@@ -55,6 +57,8 @@ export type SseEventMap = {
   'stream.reasoning': { runId: RunId; content: string; chunkId?: string }
   // One tool invocation line of the thought process (`toolName: inputSummary`).
   'stream.thinking.tool': { runId: RunId; content: string; chunkId?: string }
+  // Human-readable platform activity, distinct from model reasoning.
+  'stream.thinking.status': { runId: RunId; content: ThinkingStatus; chunkId?: string }
   'stream.delta': { runId: RunId; content: string }
   // `messageId` is absent when the run answered with a reaction: the
   // terminator still fires (clearing the bubble) but there is no message.
@@ -176,6 +180,10 @@ export const StreamThinkingToolEventSchema = z.object({
   chunkId: NonEmptyStringSchema.optional(),
 })
 export type StreamThinkingToolEvent = z.infer<typeof StreamThinkingToolEventSchema>
+export const ThinkingStatusSchema = z.enum(['checking_completion', 'continuing'])
+export type ThinkingStatus = z.infer<typeof ThinkingStatusSchema>
+export const StreamThinkingStatusEventSchema = StreamThinkingToolEventSchema.extend({ content: ThinkingStatusSchema })
+export type StreamThinkingStatusEvent = z.infer<typeof StreamThinkingStatusEventSchema>
 export const StreamDoneEventSchema = z.object({
   agentId: AgentIdSchema.optional(),
   content: z.string().optional(),
@@ -303,6 +311,7 @@ export const SseEventNameSchema = z.enum([
   'stream.start',
   'stream.reasoning',
   'stream.thinking.tool',
+  'stream.thinking.status',
   'stream.delta',
   'stream.done',
   'message.reaction',
@@ -340,6 +349,10 @@ export const SseEventSchema = z.discriminatedUnion('event', [
   z.object({
     event: z.literal('stream.thinking.tool'),
     data: StreamThinkingToolEventSchema,
+  }),
+  z.object({
+    event: z.literal('stream.thinking.status'),
+    data: StreamThinkingStatusEventSchema,
   }),
   z.object({
     event: z.literal('stream.delta'),

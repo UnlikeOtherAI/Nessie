@@ -1,0 +1,22 @@
+import type { PrismaClient } from '@prisma/client'
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import { canAccessAttachment } from './attachments.js'
+
+/** Presenter seam for the existing attachment ACL, which lives in API. */
+export const canReadOutcomeJobAttachment = async (
+  prisma: PrismaClient,
+  context: AuthorizedActionContext,
+  attachmentId: string,
+): Promise<boolean> => {
+  if (context.actor.actorType !== 'user') return false
+  const attachment = await prisma.attachment.findFirst({
+    where: { id: attachmentId, organizationId: context.tenant.organizationId, removedAt: null },
+    select: { id: true, organizationId: true, messageId: true, knowledgePageId: true,
+      emailMessageId: true, taskId: true, executorCommandId: true, uploaderId: true },
+  })
+  return attachment ? canAccessAttachment(prisma, attachment, {
+    organizationId: context.tenant.organizationId,
+    userId: context.actor.actorId,
+    uoaIdentity: context.actionContext.uoaIdentity,
+  }) : false
+}

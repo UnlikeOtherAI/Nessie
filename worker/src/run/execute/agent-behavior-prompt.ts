@@ -6,7 +6,7 @@ export const AGENT_BEHAVIOR_INSTRUCTIONS: string[] = [
   // Unconditional on purpose: this anchor must stay byte-identical across
   // runs for provider prompt caching, and keying the paragraph on the
   // window's contents flipped the bytes whenever another agent's turn slid
-  // in or out of the 20-message window in a mixed-agent channel.
+  // in or out of the conversation window in a mixed-agent channel.
   [
     'Threads can be shared with other agents. Any message from another',
     'agent is prefixed with its author\'s name (e.g. "Aria: ..."); your own',
@@ -41,7 +41,16 @@ export const AGENT_BEHAVIOR_INSTRUCTIONS: string[] = [
     'Link to the resource itself using the link returned by its lookup tool;',
     'if it has none, use nessie_link with the returned name and identifiers. Never guess links.',
   ].join(' '),
+  'When showing connected emails or email search results, use mail_present with the returned account and thread references. '
+    + 'For a list use mode account with the selected threadIds (up to ten per card); for one email use mode thread. '
+    + 'These render persistent expandable email cards. Do not replace or repeat them with prose lists or generic card_post cards. '
+    + 'Add only useful context outside the cards; if presentation is unavailable, state that limitation.',
   'When you have enough information, respond directly without calling more tools.',
+  // One line on purpose: this anchor is paid for on every run. It answers a
+  // run that checked a channel one guessed phrase at a time, thirteen searches
+  // deep, because nothing told it to weigh what the next call could add.
+  'Before repeating a similar tool call, check it can tell you something the earlier ones did not; '
+    + 'if it cannot, change approach or answer with what you have and say what is unconfirmed.',
   'Use relevant memory context when it helps, but prefer the latest explicit user instructions on conflict.',
   [
     'Lead with the result or next required action. Usually a short paragraph is enough;',

@@ -61,9 +61,9 @@ test('the PA gets a compact integration doorway instead of every setup guide', (
   const withGuide = systemContent(buildModelPrompt([], makeContext('Assistant'), 'help wiv email', null, {
     hasIntegrationGuide: true,
   }))
-  assert.match(withGuide, /tool_spec with integration/)
-  assert.match(withGuide, /do not load guides or accounts for unrelated work/)
-  assert.doesNotMatch(without, /tool_spec with integration/)
+  assert.match(withGuide, /tool_catalog to inspect available capabilities/)
+  assert.match(withGuide, /Explore relevant guides/)
+  assert.doesNotMatch(without, /tool_catalog to inspect/)
   assert.doesNotMatch(withGuide, /Microsoft native mail currently imports/)
   assert.ok(withGuide.length - without.length < 800)
 })
@@ -348,7 +348,7 @@ test('the documents home block names on-demand reads and only advertises writes 
     documents: {
       spaceId: '00000000-0000-0000-0000-0000000000d0',
       title: 'Aria — Documents',
-      hasDocumentTools: true,
+      toolIds: new Set(['kb_list', 'kb_search', 'kb_page_read']),
     },
   })
   assert.match(systemContent(withDocuments), /Your documents:/)
@@ -365,8 +365,7 @@ test('the documents home block names on-demand reads and only advertises writes 
     documents: {
       spaceId: '00000000-0000-0000-0000-0000000000d0',
       title: 'Aria — Documents',
-      hasDocumentTools: true,
-      hasDocumentWriteTools: true,
+      toolIds: new Set(['kb_list', 'kb_search', 'kb_page_read', 'kb_document_compose', 'kb_document_edit']),
     },
   })
   assert.match(systemContent(withWrites), /kb_document_compose/)
@@ -377,7 +376,7 @@ test('the documents home block names on-demand reads and only advertises writes 
     documents: {
       spaceId: '00000000-0000-0000-0000-0000000000d0',
       title: 'Aria — Documents',
-      hasDocumentTools: false,
+      toolIds: new Set(),
     },
   })
   assert.doesNotMatch(systemContent(withoutTools), /Your documents:/)
@@ -405,7 +404,7 @@ test('a delegated assignment remains beside the exact AGENTS.md and personality.
   assert.doesNotMatch(system, /legacy column must not override/)
 })
 
-test('checkpoint notes are injected after the system messages, before the conversation', () => {
+test('checkpoint notes are injected after the conversation, before the request', () => {
   const conversation: StoredConversationMessage[] = [
     { content: 'earlier question', role: 'user', authorAgentId: null, authorAgentName: null },
   ]
@@ -416,10 +415,42 @@ test('checkpoint notes are injected after the system messages, before the conver
   const noteIndex = messages.findIndex((message) =>
     (message.content ?? '').startsWith('Working notes from an earlier incomplete run'))
   const conversationIndex = messages.findIndex((message) => message.content === 'earlier question')
+  const requestIndex = messages.findIndex((message) => message.content === 'keep going')
 
-  assert.ok(noteIndex > 0, 'notes must come after the system prompt')
+  assert.equal(conversationIndex, 1, 'the conversation comes straight after the system prompt')
   assert.equal(messages[noteIndex]?.role, 'system')
-  assert.ok(noteIndex < conversationIndex, 'notes must precede the conversation window')
+  assert.ok(noteIndex > conversationIndex, 'notes must follow the conversation window')
+  assert.ok(noteIndex < requestIndex, 'and precede the request they are about')
+})
+
+test('a later run opens with the bytes the earlier run opened with', () => {
+  const turn = (content: string, role: 'assistant' | 'user'): StoredConversationMessage =>
+    ({ content, role, authorAgentId: null, authorAgentName: null })
+  const earlier = [turn('what is the plan?', 'user'), turn('Ship on Friday.', 'assistant'),
+    turn('and the risk?', 'user')]
+  const later = [...earlier, turn('The vendor.', 'assistant'), turn('who owns it?', 'user')]
+
+  const first = buildModelPrompt(earlier, makeContext('Aria'), 'and the risk?', 'Relevant memories:\n- risk', {
+    executorReach: { kind: 'unbound' },
+    now: new Date('2026-09-27T09:12:00.000Z'),
+    replyPlan: 'Plan for the first reply.',
+  })
+  const second = buildModelPrompt(later, makeContext('Aria'), 'who owns it?', 'Relevant memories:\n- owner', {
+    checkpointNotes: 'Working notes from an earlier incomplete run',
+    now: new Date('2026-09-27T11:40:00.000Z'),
+    replyPlan: 'Plan for the second reply.',
+  })
+
+  // The anchor and the two turns that were already history. Memory, the clock,
+  // machine reach and the reply plan all differ between the runs, and none of
+  // them sits in front of what the runs share.
+  const shared = 1 + 2
+  assert.deepEqual(second.slice(0, shared), first.slice(0, shared))
+  assert.deepEqual(second.slice(0, shared + 1).at(-1), { content: 'and the risk?', role: 'user' })
+  for (const message of second.slice(0, shared + 2)) {
+    assert.doesNotMatch(message.content ?? '', /Relevant memories|Current date and time|Plan for the/)
+  }
+  assert.equal(second.at(-1)?.content, 'who owns it?')
 })
 
 test('missing author name falls back without dropping the message', () => {
@@ -557,10 +588,13 @@ test('the clock rides in a trailing system message, rounded down to the hour', (
     (message) => message.content === 'earlier question',
   )
 
+  const requestIndex = messages.findIndex((message) => message.content === 'keep going')
+
   assert.equal(messages[timeIndex]?.role, 'system')
+  assert.ok(memoryIndex > conversationIndex, 'memory comes after the conversation window')
   assert.ok(timeIndex > memoryIndex, 'clock comes after the memory injection')
   assert.ok(timeIndex > noteIndex, 'clock comes after the checkpoint notes')
-  assert.ok(timeIndex < conversationIndex, 'clock precedes the conversation window')
+  assert.ok(timeIndex < requestIndex, 'clock precedes the request')
   assert.match(messages[timeIndex]?.content ?? '', /2026-08-31T09:00:00\.000Z/)
   assert.doesNotMatch(messages[timeIndex]?.content ?? '', /09:12/)
 })
@@ -627,7 +661,7 @@ test('machine-reach facts ride behind the clock and never touch the anchor or it
     assert.match(messages[factsIndex]?.content ?? '',
       /^Executors are connected computers on which your assigned tools run commands and local apps\./)
     assert.equal(factsIndex, timeIndex + 1, 'the facts come straight after the clock')
-    assert.ok(factsIndex < conversationIndex, 'and before the conversation window')
+    assert.ok(factsIndex < conversationIndex, 'and before the request they are about')
   }
   assert.equal(
     buildModelPrompt(conversation, makeContext('Aria'), 'open the site again', null, { executorReach: null, now })

@@ -33,7 +33,7 @@ export const SettingsSidebarNav = ({ pathname }: { pathname: string }) => {
         isReactNativeWebView() ? 'touch-sidebar' : '',
       ].join(' ')}
     >
-      <nav aria-labelledby="settings-nav-heading" className="min-h-0 flex-1 overflow-y-auto py-1">
+      <nav aria-labelledby="settings-nav-heading" className="min-h-0 flex-1 overflow-y-auto py-1" data-phone-root-scroll>
         <div className="sidebar-tree-section">
           <div className="admin-sec-row">
             <h2 className="admin-sec-hdr" id="settings-nav-heading" style={{ cursor: 'default' }}>

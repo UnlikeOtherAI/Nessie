@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import {
+  buildAgentDocumentsBlock,
   hasDocumentsPromptTools,
   hasKbWriteTools,
   resolveAgentDocumentsHome,
@@ -57,4 +58,14 @@ test('a projectless legacy agent still receives its organization-backed document
   })
 
   assert.deepEqual(home, { spaceId, title: 'Legacy agent — Documents' })
+})
+
+test('a spreadsheet-only agent is told about its real tools without advertising disabled document tools', () => {
+  const toolIds = new Set(['sheet_create', 'sheet_read_range', 'sheet_write_range'])
+  const prompt = buildAgentDocumentsBlock({ spaceId: 'home', title: 'Jokes — Documents', toolIds })!
+  assert.match(prompt, /`home`/)
+  assert.match(prompt, /tracking across runs/)
+  const advertised = [...prompt.matchAll(/`([a-z]+_[a-z_]+)`/g)].map((match) => match[1])
+  assert.deepEqual(advertised.sort(), [...toolIds].sort())
+  assert.doesNotMatch(prompt, /kb_|sheet_describe|sheet_versions/)
 })

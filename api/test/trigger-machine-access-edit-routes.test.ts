@@ -61,6 +61,7 @@ runDatabaseTest('a trigger edit answers what it did to machine access, and its a
     encryptionKeyRing: `trigger-edit-${suffix}`,
     isAgentAccessibleToActor: helpers.isAgentAccessibleToActor,
     isTriggerAccessibleToActor: helpers.isTriggerAccessibleToActor,
+    resolveAgentTriggerHolder: helpers.resolveAgentTriggerHolder,
     prisma,
     rateLimiter: { guard: async () => ({ allowed: true }) },
     realtimeHub: { publishWs: async (_scopes: unknown[], input: Record<string, unknown>) => ({ ...input, type: 'event' }) },

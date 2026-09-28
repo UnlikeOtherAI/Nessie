@@ -1,5 +1,5 @@
 import { isAdminRole } from '@nessie/schemas'
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import type { McpOAuth2AuthConfig } from '@nessie/schemas'
 
 import {
@@ -7,7 +7,8 @@ import {
   getCatalogEntry,
 } from './mcp-catalog.js'
 import { getInstance, resolveMcpUserAccess } from './mcp-instances.js'
-import type { ManagerFactory } from './mcp-instance-probe.js'
+import { MCP_INSTANCE_ERROR_CODES, McpInstanceError } from './mcp-instance-errors.js'
+import { resolveInstanceTransport, type ManagerFactory } from './mcp-instance-probe.js'
 import { testInstance } from './mcp-instance-testing.js'
 import {
   assertMcpAuthUrlsSafe,
@@ -174,16 +175,24 @@ export type CompleteOAuthResult = {
  */
 const probeStoredCredential = async (
   input: Pick<CompleteOAuthInput, 'prisma' | 'secretResolver' | 'managerFactory'>,
-  target: { organizationId: string; instanceId: string; probeUserId: string },
+  target: { organizationId: string; instanceId: string; probeUserId: string;
+    credentialRef: string; transportUrl?: string },
 ): Promise<void> => {
   try {
     await testInstance(input.prisma, target.organizationId, target.instanceId, {
       probeUserId: target.probeUserId,
       secretResolver: input.secretResolver,
       managerFactory: input.managerFactory,
+      expectedCredentialRef: target.credentialRef,
+      expectedTransportUrl: target.transportUrl,
     })
-  } catch {
-    // Intentionally terminal — see the doc comment above.
+  } catch (error) {
+    if (error instanceof McpInstanceError
+      && error.code === MCP_INSTANCE_ERROR_CODES.TRANSPORT_CONFIG_INVALID) {
+      throw new McpOAuthError(MCP_OAUTH_ERROR_CODES.STATE_INVALID,
+        'The connector endpoint changed during sign-in. Start a new authorization.')
+    }
+    // Network/protocol probe failures are terminal — see the doc comment above.
   }
 }
 
@@ -240,6 +249,20 @@ export const completeOAuth = async (
       MCP_OAUTH_ERROR_CODES.NOT_OAUTH2,
       'This first-party connector no longer accepts per-user OAuth credentials.',
     )
+  }
+
+  if (record.transportUrl) {
+    const currentCatalog = await getCatalogEntry(
+      input.prisma, record.organizationId, instance.catalogEntryId,
+    )
+    const transport = currentCatalog ? resolveInstanceTransport(instance, currentCatalog) : null
+    if (!transport || (transport.transport !== 'http' && transport.transport !== 'sse')
+      || transport.url !== record.transportUrl) {
+      throw new McpOAuthError(
+        MCP_OAUTH_ERROR_CODES.STATE_INVALID,
+        'The connector endpoint changed during sign-in. Start a new authorization.',
+      )
+    }
   }
 
   let exchangeParams: Parameters<TokenExchangeFn>[0]
@@ -323,13 +346,16 @@ export const completeOAuth = async (
     resource: record.resource,
   })
 
-  if (instance.scopeType === 'user' && instance.scopeId === record.actorId) {
-    await input.prisma.mcpServerInstance.update({
-      where: { id: instance.id },
-      data: { credentialRef },
-    })
-  } else {
-    await input.prisma.mcpServerCredentialOverride.upsert({
+  const persistCredential = async (
+    db: Prisma.TransactionClient, targetInstance: typeof instance,
+  ): Promise<void> => {
+    if (targetInstance.scopeType === 'user' && targetInstance.scopeId === record.actorId) {
+      await db.mcpServerInstance.update({
+        where: { id: targetInstance.id }, data: { credentialRef },
+      })
+      return
+    }
+    await db.mcpServerCredentialOverride.upsert({
       where: {
         instanceId_principalType_principalId: {
           instanceId: record.instanceId,
@@ -346,11 +372,42 @@ export const completeOAuth = async (
       update: { credentialRef },
     })
   }
+  if (record.transportUrl) {
+    await input.prisma.$transaction(async (tx) => {
+      // Lock without changing lifecycle: a shared connection can remain
+      // active while one member reconnects. Reseed updates this same row.
+      await tx.$queryRaw`SELECT id FROM mcp_server_instances
+        WHERE id = ${instance.id}::uuid FOR UPDATE`
+      const liveInstance = await tx.mcpServerInstance.findUniqueOrThrow({
+        where: { id: instance.id },
+      })
+      const catalog = await tx.mcpCatalogEntry.findFirst({
+        where: { id: liveInstance.catalogEntryId,
+          OR: [{ organizationId: null }, { organizationId: record.organizationId }] },
+      })
+      const transport = catalog ? resolveInstanceTransport(liveInstance, catalog) : null
+      if (liveInstance.catalogEntryId !== instance.catalogEntryId
+        || liveInstance.scopeType !== instance.scopeType
+        || liveInstance.scopeId !== instance.scopeId
+        || !transport || (transport.transport !== 'http' && transport.transport !== 'sse')
+        || transport.url !== record.transportUrl) {
+        throw new McpOAuthError(
+          MCP_OAUTH_ERROR_CODES.STATE_INVALID,
+          'The connector endpoint changed during sign-in. Start a new authorization.',
+        )
+      }
+      await persistCredential(tx, liveInstance)
+    })
+  } else {
+    await persistCredential(input.prisma, instance)
+  }
 
   await probeStoredCredential(input, {
     organizationId: record.organizationId,
     instanceId: record.instanceId,
     probeUserId: record.actorId,
+    credentialRef,
+    transportUrl: record.transportUrl,
   })
   return { instanceId: record.instanceId }
 }

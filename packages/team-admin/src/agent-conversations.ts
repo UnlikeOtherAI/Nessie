@@ -1,6 +1,5 @@
 import { Prisma } from '@prisma/client'
 import type { PrismaClient } from '@prisma/client'
-import { buildVisibleAgentWhere } from '@nessie/db'
 import {
   canUserReadRunBasis,
   resolveDisclosureViewer,
@@ -11,7 +10,6 @@ import {
   buildPage,
   CONVERSATION_PREVIEW_MAX_CHARS,
   CONVERSATION_PROGRESS_LINE_MAX_CHARS,
-  CONVERSATION_TITLE_MAX_CHARS,
   decodeKeysetCursor,
   parseAgentId,
   parseChannelId,
@@ -27,8 +25,10 @@ import {
 } from '@nessie/schemas'
 
 import { isAgentVisibleToUser } from './access-checks.js'
+import { buildConversationSearchWhere, normalizeConversationSearch } from './agent-conversation-search.js'
 import { buildAccessibleChannelWhere } from './agent-record.js'
 import { canModifyChannel } from './resource-authority.js'
+import { boundTypedConversationTitle, deriveConversationTitle } from './conversation-title.js'
 import {
   loadLastMessageAtByChannel,
   loadLastMessageAtByThread,
@@ -138,45 +138,6 @@ export const buildAgentConversationWhere = (input: {
     },
   ],
 })
-
-const truncateTitle = (value: string): string =>
-  value.length <= CONVERSATION_TITLE_MAX_CHARS
-    ? value
-    : `${value.slice(0, CONVERSATION_TITLE_MAX_CHARS - 1).trimEnd()}…`
-
-/**
- * The title a new conversation carries.
- *
- * Text, not intent: the caller's title, else the first non-empty line of the
- * opening message with its whitespace collapsed. No model call — a derived
- * title that took an inference would make opening a conversation cost one, and
- * the person can rename it in a keystroke.
- *
- * `null` is "there was nothing to derive", which is a different fact from any
- * particular string: it is what the caller stores as `threads.title` to mean
- * unnamed, and what tells the first-message rule that naming is still open.
- * Returning `DEFAULT_CONVERSATION_TITLE` here instead would collide with a
- * person who typed those very words.
- *
- * It lives here rather than at either door so the person's "New conversation"
- * button and the assistant's `agent_conversation_start` name things the same
- * way.
- */
-export const deriveConversationTitle = (input: {
-  message?: string | null | undefined
-  title?: string | null | undefined
-}): string | null => {
-  const given = input.title?.trim()
-  if (given) return truncateTitle(given)
-
-  const firstLine = (input.message ?? '')
-    .split('\n')
-    .map((line) => line.replace(/\s+/g, ' ').trim())
-    .find((line) => line.length > 0)
-  if (firstLine) return truncateTitle(firstLine)
-
-  return null
-}
 
 const conversationThreadSelect = {
   id: true,
@@ -562,9 +523,20 @@ export const listAgentConversationRecordsForUser = async (
   prisma: PrismaClient,
   input: {
     agentId: string
+    /**
+     * One room's conversations with this agent — an agent DM's own list, which
+     * the Channels sidebar draws under the DM and its home page lists in full.
+     * An explicit filter the caller asks for; absent, every room is listed.
+     */
+    channelId?: string | undefined
     cursor?: string | undefined
     limit?: number | undefined
     organizationId: string
+    /**
+     * What the reader typed into the list's search, when anything
+     * (`buildConversationSearchWhere`). Blank is no filter.
+     */
+    search?: string | undefined
     /** The caller's live UOA assertion, when the request carried one. */
     uoaIdentity?: UoaSessionIdentity | undefined
     userId: string
@@ -584,30 +556,52 @@ export const listAgentConversationRecordsForUser = async (
   })
   if (!agent) return null
 
-  const candidates = await prisma.thread.findMany({
-    where: buildAgentConversationWhere(input),
+  // The room and the search each narrow the list, never widen it: every
+  // clause is ANDed beside the list rule rather than spread into it, which
+  // carries an OR of its own.
+  const search = normalizeConversationSearch(input.search)
+  const found = await prisma.thread.findMany({
+    where: {
+      AND: [
+        buildAgentConversationWhere(input),
+        ...(input.channelId ? [{ channelId: input.channelId }] : []),
+        ...(search ? [buildConversationSearchWhere(search)] : []),
+      ],
+    },
     orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
     take: AGENT_CONVERSATION_CANDIDATE_LIMIT,
     select: conversationThreadSelect,
   })
 
-  if (candidates.length === 0) {
-    const visible = await prisma.agent.count({
-      where: {
-        id: input.agentId,
-        AND: [buildVisibleAgentWhere(input)],
-      },
-    })
-    if (visible === 0) return null
-  }
-
   const lastActivityByThread = await loadLastMessageAtByThread(
     prisma,
-    candidates.map((row) => row.id),
+    found.map((row) => row.id),
   )
-  // An empty conversation sorts by its own creation, so the row the "New
-  // conversation" button just made is at the top of the list it came from
-  // rather than at the bottom. The record still reports `lastActivityAt: null`.
+  // A conversation is listed once something has been said in it. "New
+  // conversation" opens an empty thread, and one nobody said anything in is a
+  // row that reaches nothing: the person standing in it is shown it by their
+  // own screen (`AgentConversationList`), and the start door hands the same
+  // thread back to them next time (`startAgentConversation` → `reused`), so
+  // leaving it is what makes it go. The same fact — any message at all — is
+  // what the start door calls empty (`messages: { none: {} }`).
+  //
+  // A room's own list names the room's General thread by the same rule: it is
+  // listed so an agent DM's older messages stay reachable, and an empty one
+  // would only be the room's name posing as a conversation. The list across
+  // every room keeps a General row regardless, because there it stands for a
+  // room the agent works in.
+  const candidates = found.filter((row) =>
+    lastActivityByThread.has(row.id) || (row.agentId === null && !input.channelId))
+
+  // Nothing to list is an empty page for an agent this person can see — their
+  // own assistant's DM before anything is said in it included — and a 404 only
+  // for one they cannot.
+  if (candidates.length === 0 && !(await isAgentVisibleForConversations(prisma, input))) {
+    return null
+  }
+
+  // A silent General row — the only row here with no activity — sorts by its
+  // own creation. The record still reports `lastActivityAt: null`.
   const sortKeyOf = (row: ConversationThreadRow): number =>
     new Date(lastActivityByThread.get(row.id) ?? row.createdAt.toISOString()).getTime()
 
@@ -658,10 +652,12 @@ export const listAgentConversationRecordsForUser = async (
 export type StartAgentConversationOutcome =
   | { kind: 'created'; thread: { id: string; channelId: string; title: string } }
   /**
-   * The unnamed conversation this person already has open here, still empty.
-   * A bare start is answered with it instead of stacking a second empty row —
-   * the caller's cue to take the reader back to it and say why, never a
-   * silent no-op (`AgentConversationsPanel`).
+   * The unnamed conversation this person already has here, still empty. A
+   * bare start is answered with it instead of stacking a second empty thread,
+   * and the caller says so rather than going quiet: the reader lands in it,
+   * its row blinks and a notice explains (`useAgentConversationStart`). The
+   * list shows an empty conversation only to the person standing in it, so
+   * that row is on screen by the time it blinks.
    */
   | { kind: 'reused'; thread: { id: string; channelId: string; title: string } }
   | { kind: 'agent_not_found' }
@@ -747,6 +743,24 @@ const resolveCallerHomeDm = async (
   })
   return dm?.id ?? null
 }
+
+/**
+ * Whether a conversation door may confirm this agent exists to this person:
+ * the agent list's own predicate, or the caller's home DM with it. The list
+ * and the start door ask this one question, so a GET and a POST can never
+ * disagree about an agent — and the Personal Assistant, which the predicate
+ * alone refuses, is found in its own DM before anything has been said there.
+ */
+const isAgentVisibleForConversations = async (
+  prisma: PrismaLike,
+  input: { agentId: string; organizationId: string; userId: string },
+): Promise<boolean> =>
+  (await isAgentVisibleToUser(prisma, input.userId, input.organizationId, input.agentId))
+  || (await resolveCallerHomeDm(prisma, {
+    agentId: input.agentId,
+    organizationId: input.organizationId,
+    startedByUserId: input.userId,
+  })) !== null
 
 /**
  * Where a conversation goes when the caller named no room, in order: their own
@@ -848,17 +862,13 @@ export const startAgentConversation = async (
     // is not visibility: for an agent this person cannot see, `no_room` and
     // `channel_not_allowed` both say "that agent exists", which is exactly the
     // thing `listAgentConversationsForUser` refuses to say. Visible is the
-    // list's own predicate plus the home-DM arm the default-room resolution
-    // already understands, so a person with a DM with the assistant keeps the
+    // list's own question, so a person with a DM with the assistant keeps the
     // room-shaped answer for a room-shaped mistake.
-    const visible =
-      (await isAgentVisibleToUser(
-        prisma,
-        input.startedByUserId,
-        input.organizationId,
-        input.agentId,
-      ))
-      || (await resolveCallerHomeDm(prisma, input)) !== null
+    const visible = await isAgentVisibleForConversations(prisma, {
+      agentId: input.agentId,
+      organizationId: input.organizationId,
+      userId: input.startedByUserId,
+    })
     if (!visible) return { kind: 'agent_not_found' }
     return input.channelId ? { kind: 'channel_not_allowed' } : { kind: 'no_room' }
   }
@@ -870,11 +880,10 @@ export const startAgentConversation = async (
   // One empty conversation at a time. A start that brings neither an opener nor
   // a name is the "New conversation" button and nothing else — and pressing it
   // while a conversation this person opened here is *still* empty asks for the
-  // conversation they already have, not a second row that says "No messages
-  // yet" beside the first. `messages: { none: {} }` is the same structural fact
-  // the list renders that line from (`lastActivityAt`, `MAX(messages.created_at)`),
-  // so the button and the row it points at can never disagree about which
-  // conversations are empty.
+  // conversation they already have, not a second empty thread beside the
+  // first. `messages: { none: {} }` is the same structural fact the list leaves
+  // a conversation out by (`lastActivityAt`, `MAX(messages.created_at)`), so
+  // the button and the list can never disagree about which are empty.
   //
   // A start that carries a job (`agent_conversation_start`, worker) or a typed
   // title never reuses anything: the opener belongs in its own context, and a
@@ -956,7 +965,7 @@ export const renameThreadForUser = async (
 
   await prisma.thread.update({
     where: { id: thread.id },
-    data: { title: truncateTitle(input.title.trim()) },
+    data: { title: boundTypedConversationTitle(input.title.trim()) },
   })
   return { kind: 'renamed', threadId: thread.id }
 }

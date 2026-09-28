@@ -284,13 +284,12 @@ matches no row. Beside it:
   call, because `agent-loop.ts` routes the dispatch by asking those same two
   objects at the same moment. A set snapshotted at loop setup would be a second
   source of truth, and the day the two disagreed the disagreement would be a
-  tool dispatched to a connector with no claim behind it. The MCP view is
-  mutable by the run itself — `mcp_load_tools` / `mcp_drop_tools` rewrite what
-  the model can see mid-run — and `handledNames` deliberately stays the wider,
-  stable set of everything the view will dispatch, loaded or not, so a name the
-  model remembered from `mcp_find_tools` is still claimed. That property is
-  pinned by its own test in `mcp-toolset-deferred.test.ts`; the ledger does not
-  assume it.
+  tool dispatched to a connector with no claim behind it. The run-scoped
+  `ToolCatalog` changes the model-visible descriptors when operations load or
+  release, while `handledNames` remains the stable set of external tool
+  identities used by dispatch and the effect ledger. Dispatch additionally
+  requires catalog activation and rechecks live authorization. The ledger
+  does not confuse visible schemas with external effect identity.
 - **The claim decision asks with the name dispatch resolves.** A provider's
   namespace prefix (`default.`, `functions.`) is dropped by the scope's
   `normalizeToolName` — the loop's own — before either half of the question is

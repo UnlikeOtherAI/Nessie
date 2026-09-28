@@ -1,0 +1,262 @@
+{
+  "navigation": {
+    "section": "Clientes",
+    "inbox": "Bandeja de entrada",
+    "mailboxes": "Buzones",
+    "settings": "Configuración",
+    "crmSettings": "Fichas de clientes",
+    "dashboard": "Panel",
+    "contacts": "Contactos",
+    "teams": "Equipos",
+    "accounts": "Cuentas"
+  },
+  "accounts": {
+    "title": "Canales",
+    "loading": "Cargando canales…",
+    "error": "No se pudieron cargar los canales.",
+    "empty": "No hay canales compartidos conectados.",
+    "addMailbox": "Añadir un buzón compartido",
+    "chooseMailbox": "Elegir un buzón",
+    "enrollConsequence": "Al añadir este buzón, el historial de mensajes compartidos será visible para los miembros del equipo. El correo personal seguirá siendo privado.",
+    "enroll": "Añadir buzón",
+    "enrollError": "No se pudo añadir el buzón.",
+    "select": "Selecciona un canal",
+    "access": "Personas con acceso",
+    "grantsError": "No se pudo cargar el acceso.",
+    "grantsLoading": "Cargando acceso…",
+    "roles": {
+      "responder": "Responsable de responder",
+      "manager": "Administrador"
+    },
+    "remove": "Quitar",
+    "addPerson": "Elegir una persona",
+    "grantRole": "Rol",
+    "addAccess": "Añadir acceso",
+    "morePeople": "Más personas",
+    "monitor": "Responsable de la bandeja",
+    "chooseMonitor": "Elegir responsable",
+    "changeError": "No se pudo guardar el cambio.",
+    "activateTitle": "Empezar a enviar desde Nessie",
+    "activateHelp": "Confirma cuándo dejó de enviar el sistema anterior y registra el traspaso. Nessie comprobará la cuenta antes de activarla.",
+    "priorSenderStopped": "El remitente anterior dejó de enviar el",
+    "handoverReference": "Referencia del traspaso",
+    "activate": "Activar envío",
+    "activateError": "No se pudo activar el envío. Comprueba la cuenta, el responsable y el traspaso.",
+    "historyIncomplete": "La sincronización del historial sigue en curso.",
+    "syncHealth": {
+      "title": "Correo entrante",
+      "status": {
+        "not_synced": "Esperando la primera actualización",
+        "healthy": "Al día",
+        "catching_up": "Poniéndose al día",
+        "monitor_needs_reauthorization": "El supervisor del buzón requiere atención",
+        "provider_needs_reauthorization": "Hay que reconectar el buzón",
+        "temporarily_unavailable": "Actualización temporalmente no disponible"
+      },
+      "help": {
+        "not_synced": "Las conversaciones entrantes aparecerán tras la primera actualización.",
+        "catching_up": "Hay más correo pendiente. Pueden llegar nuevas conversaciones.",
+        "monitor_needs_reauthorization": "Elige abajo un supervisor con acceso vigente o pídele que vuelva a iniciar sesión.",
+        "provider_needs_reauthorization": "Reconecta este buzón compartido en las conexiones de la empresa.",
+        "temporarily_unavailable": "La actualización automática volverá a intentarlo. Puedes actualizar ahora con tu propio acceso."
+      },
+      "lastCompleted": "Última actualización completa {{time}}",
+      "syncNow": "Actualizar ahora",
+      "openMailboxSettings": "Abrir ajustes del buzón"
+    },
+    "status": {
+      "active": "Activo",
+      "read_only": "Solo lectura",
+      "disconnected": "Desconectado"
+    },
+    "roleFor": "Rol para {{name}}"
+  },
+  "sync": {
+    "action": "Sincronizar",
+    "running": "Sincronizando…",
+    "error": "No se pudo sincronizar esta cuenta."
+  },
+  "views": {
+    "label": "Bandeja de entrada",
+    "mine": "Mías",
+    "unassigned": "Sin asignar",
+    "all": "Todas",
+    "assigned": "Asignadas"
+  },
+  "search": {
+    "label": "Buscar",
+    "placeholder": "Buscar conversaciones",
+    "action": "Buscar"
+  },
+  "filters": {
+    "state": "Estado",
+    "endpoint": "Cuenta",
+    "allStates": "Todos los estados",
+    "allAccounts": "Todas las cuentas",
+    "open": "Abiertas"
+  },
+  "states": {
+    "needs_reply": "Necesita respuesta",
+    "waiting_on_customer": "Esperando al cliente",
+    "snoozed": "Pospuesta",
+    "resolved": "Resuelta",
+    "closed_inactivity": "Cerrada por inactividad",
+    "needs_routing": "Necesita asignación"
+  },
+  "queue": {
+    "empty": "No hay conversaciones para esta vista.",
+    "error": "No se pudieron cargar las conversaciones.",
+    "loading": "Cargando conversaciones…",
+    "more": "Más conversaciones",
+    "unknownCustomer": "Cliente desconocido",
+    "accountUnavailable": "Cuenta no disponible",
+    "selectConversation": "Selecciona una conversación"
+  },
+  "reader": {
+    "title": "Conversación",
+    "error": "No se pudo cargar la conversación.",
+    "loading": "Cargando conversación…",
+    "claim": "Tomar",
+    "fromTo": "De {{from}} · Para {{to}}",
+    "closeCustomerDetails": "Cerrar datos del cliente",
+    "customerDetails": "Datos del cliente",
+    "assignee": "Asignado a",
+    "unassigned": "Sin asignar",
+    "state": "Estado",
+    "actionError": "No se pudo guardar el cambio. Actualiza e inténtalo de nuevo.",
+    "noMessages": "Aún no hay mensajes.",
+    "earlierMessages": "Mensajes anteriores",
+    "historyLoading": "Cargando mensajes anteriores…",
+    "historyError": "No se pudieron cargar los mensajes anteriores. Inténtalo de nuevo.",
+    "internalNote": "Nota interna",
+    "notePrivate": "Visible solo para tu equipo",
+    "notePlaceholder": "Escribe una nota para el equipo",
+    "addNote": "Añadir nota",
+    "composerMode": "Tipo de mensaje",
+    "reply": "Respuesta",
+    "replyAccount": "Cuenta de respuesta",
+    "replyPlaceholder": "Escribe una respuesta al cliente",
+    "noReplyTarget": "No hay un mensaje del cliente al que responder",
+    "sendReply": "Enviar respuesta",
+    "replySent": "Respuesta enviada.",
+    "replyChanged": "La conversación ha cambiado. Revisa el mensaje más reciente antes de volver a enviar.",
+    "replyError": "No se pudo enviar la respuesta. Tu borrador está guardado.",
+    "deliveryUnknown": "La entrega no está confirmada. Revisa el mensaje antes de intentarlo de nuevo.",
+    "threadingUnavailable": "No puedes responder a este mensaje desde Nessie. Revisa el historial de correo de la cuenta.",
+    "noReplyNeeded": "No necesita respuesta",
+    "restoreReplyNeeded": "Restaurar respuesta pendiente",
+    "checkDelivery": "Comprobar entrega",
+    "retryFailed": "Editar e intentar de nuevo",
+    "delivery": {
+      "pending": "Pendiente de envío",
+      "dispatching": "Enviando",
+      "sent": "Enviado",
+      "delivery_unknown": "Entrega sin confirmar",
+      "failed": "Error al enviar"
+    },
+    "resolve": "Resolver"
+  },
+  "messages": {
+    "inbound": "Cliente",
+    "outbound": "Respuesta",
+    "note": "Nota interna",
+    "unknownAuthor": "Remitente desconocido"
+  },
+  "delivery": {
+    "pending": "Pendiente",
+    "dispatching": "Enviando",
+    "sent": "Enviado",
+    "delivery_unknown": "Entrega sin confirmar",
+    "failed": "Fallido"
+  },
+  "menu": {
+    "openCount_one": "{{count}} conversación abierta",
+    "openCount_other": "{{count}} conversaciones abiertas",
+    "openCount": "{{count}} conversaciones abiertas"
+  },
+  "chips": {
+    "label": "Filtros activos",
+    "remove": "Quitar filtro: {{label}}",
+    "team": "Equipo {{name}}",
+    "teamUnknown": "Un equipo",
+    "assignee": "Asignada a {{name}}",
+    "assigneeUnknown": "Asignada a una persona",
+    "account": "Cuenta {{name}}",
+    "accountUnknown": "Una cuenta",
+    "search": "Búsqueda: {{query}}"
+  },
+  "dashboard": {
+    "title": "Panel",
+    "allTeams": "Todos los equipos",
+    "teamLabel": "Equipo",
+    "chooseTeam": "Elegir un equipo",
+    "lastUpdated": "Última actualización {{time}}",
+    "timeZone": "Zona horaria · {{zone}} ({{offset}})",
+    "updatedLabel": "Última actualización",
+    "refresh": "Actualizar",
+    "refreshing": "Actualizando…",
+    "lifecycle": {
+      "title": "Ciclo de vida",
+      "settings": "Configuración del CRM",
+      "notConfigured": "Conecta un CRM para ver las etapas del ciclo de vida",
+      "setUp": "Configurar CRM",
+      "askAdmin": "Pide a un administrador que conecte un CRM",
+      "needsTeam": "Elige un equipo para ver las etapas de su ciclo de vida",
+      "unavailable": "Las etapas del ciclo de vida no están disponibles en {{provider}} ahora mismo",
+      "retry": "Reintentar",
+      "loading": "Cargando las etapas del ciclo de vida…",
+      "error": "No se pudieron cargar las etapas del ciclo de vida."
+    },
+    "inbox": {
+      "title": "Bandeja de entrada",
+      "tabsLabel": "Conversaciones abiertas",
+      "tabs": {
+        "open": "Abiertas",
+        "assigned": "Asignadas",
+        "unassigned": "Sin asignar"
+      },
+      "empty": "No hay conversaciones abiertas",
+      "connect": "Conectar un canal",
+      "viewAll": "Ver todo",
+      "waiting": "Esperando respuesta desde el {{date}}",
+      "customerWroteLast": "El cliente escribió por última vez",
+      "replied": "Respondida",
+      "noMessages": "Aún no hay mensajes",
+      "loading": "Cargando conversaciones…",
+      "error": "No se pudieron cargar las conversaciones."
+    },
+    "members": {
+      "title": "Miembros del equipo",
+      "allStatuses": "Todos los estados",
+      "statusLabel": "Estado",
+      "status": {
+        "online": "En línea",
+        "away": "Ausente",
+        "offline": "Desconectado"
+      },
+      "open_one": "{{count}} conversación abierta",
+      "open_other": "{{count}} conversaciones abiertas",
+      "none": "No hay conversaciones abiertas",
+      "empty": "Aún no hay miembros en el equipo",
+      "loading": "Cargando miembros del equipo…",
+      "error": "No se pudieron cargar los miembros del equipo.",
+      "open": "{{count}} conversaciones abiertas",
+      "noMatch": "Ningún miembro coincide con este estado"
+    },
+    "conversations": {
+      "title": "Conversaciones",
+      "rangeLabel": "Período",
+      "range_one": "Último día",
+      "range_other": "Últimos {{count}} días",
+      "opened": "Abiertas",
+      "closed": "Cerradas",
+      "openedHelp": "Conversaciones iniciadas en este período",
+      "closedHelp": "Conversaciones resueltas o cerradas por inactividad en este período",
+      "deltaTitle": "Cambio respecto al período anterior de igual duración",
+      "chartLabel": "Conversaciones abiertas y cerradas por día",
+      "loading": "Cargando conversaciones…",
+      "error": "No se pudieron cargar los totales de conversaciones.",
+      "range": "Últimos {{count}} días"
+    }
+  }
+}

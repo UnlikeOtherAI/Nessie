@@ -84,9 +84,11 @@ Rejected alternatives, so nobody re-litigates them:
 - **One in-flight run per conversation, many per agent.** Unchanged
   invariant, now useful: two conversations with the same agent run at the
   same time; a second message in the same conversation pends and batches.
-- **Titles are text, not intent.** `threads.title` is the caller's title or
-  the first line of the opening message (whitespace-collapsed, ≤ 80 chars);
-  no model call. Renamable by whoever started it or can manage the channel.
+- **Titles are text first.** `threads.title` is the caller's title or the
+  first line of the opening message (whitespace-collapsed, ≤ 80 chars); since
+  2026-09-28 that line is an interim title a model shortens afterwards (see
+  "Short titles…" below). Renamable by whoever started it or can manage the
+  channel.
 
 ## Data
 
@@ -230,9 +232,10 @@ two different doors depending on who is speaking (below).
 
 ## API
 
-- `GET /api/agents/:agentId/conversations?limit&cursor` → paginated
+- `GET /api/agents/:agentId/conversations?limit&cursor&q` → paginated
   `AgentConversationRecord[]`, via `listAgentConversationsForUser`. UUID-guard
-  the id first (a malformed id reaching a uuid column is a 500).
+  the id first (a malformed id reaching a uuid column is a 500). `q` narrows
+  every page — see "The agent DM's own column" below.
 - `POST /api/agents/:agentId/conversations` → 201
   `{ conversation: AgentConversationRecord, message: MessageRecord | null }`.
   Calls `startAgentConversation`, then, when `message` is present, posts it
@@ -629,8 +632,8 @@ each line is a fact somebody will otherwise rediscover.
   service also makes. Deliberate: the client has to tell "too large, offer a
   file upload" from generic validation, exactly as `POST /api/threads/:id/messages`
   does.
-- `Channel.lastMessageAt` is still General-only. `unreadCount` was widened;
-  recency was not — see "Later".
+- `Channel.lastMessageAt` was General-only until 2026-09-28; it now reads
+  every thread, like `unreadCount`.
 - The thread-activity row fields are `threadTitle` / `threadAgentId` (not
   `title` / `agentId`), because the row already had both names for the channel.
 - The rename function is `renameThreadForUser`.
@@ -807,17 +810,38 @@ returns the first thread and the room still holds one, a message makes the
 button a button again, and a job, a title, and another person each open their
 own) and in the browser by `run.mjs` → `one-empty-at-a-time`.
 
-Since an agent DM's doorway moved to the sidebar
-([reply-threads.md](../standards/reply-threads.md)), a press there is still
-answered `reused` and lands the reader in that conversation, but nothing says
-why: the blink and the notice belong to the column, which a DM no longer
-offers. So the browser case proves the rule at the sidebar and proves the
-notice in a shared room's column, where it still lives. A reader already
-standing in the empty conversation who presses the sidebar's button is
-navigated to where they already are and told nothing
-(`SidebarAgentSessions` ignores `reused`) — the "broken button" this section
-was written to prevent.
+An agent DM's sidebar doorway ([reply-threads.md](../standards/reply-threads.md))
+is still answered `reused` and lands the reader in that conversation without
+saying why (`SidebarAgentSessions` ignores `reused`). While the DM holds no
+conversation at all, that doorway starts nothing: it leads to the DM's home,
+where the first one starts. The DM's own column and
+Conversations tab (below) carry the button, blink and notice again, through
+the same `useAgentConversationStart` the shared room's column uses; the
+browser case still proves the notice in a shared room's column.
 
+
+### Short titles, unlisted empty conversations, the entry's landing (2026-09-28)
+
+Three changes a person asked for, each stated in full in
+[reply-threads.md](../standards/reply-threads.md):
+
+- **Short titles.** The first line is now clipped to eight words and is only
+  the interim title; a `conversation.title` job, enqueued with the message,
+  asks the shared model for four or five words and swaps them in while the
+  interim title still stands ("Titles").
+- **An empty conversation is nobody's row.** The list leaves out every
+  conversation nothing has been said in; the one a person just opened shows,
+  on their screen only, while they stand in it. The start door still hands it
+  back with the nudge above, which now also explains an abandoned empty
+  conversation reappearing ("The list rule").
+- **Start with the latest conversation.** A per-DM switch on the home makes
+  the agent's sidebar entry open the latest conversation; pressing the entry
+  again from inside the DM returns to the home ("Where the agent's entry
+  lands"). That entry had been vanishing: `Channel.lastMessageAt` read only
+  the General thread, so a DM used only through conversations counted as
+  never started and left Direct messages once its reader did. Recency now
+  reads every thread, as the unread badge already did (the "Later" item it
+  retires).
 
 ## Cross-model review (2026-09-08)
 
@@ -882,10 +906,6 @@ Decided out of scope for this run, each one change away:
   by the requester), with a conversation card back in the origin — a fresh
   context and a way in, instead of interleaving. Same grant, same depth bound,
   same mailbox; only the destination changes.
-- **`Channel.lastMessageAt` across threads.** The sidebar's recency still
-  tracks the General thread only; `unreadCount` was widened, recency was not,
-  so a busy conversation does not lift its room in the sidebar. Widen it when
-  a person reports the room "not moving".
 - **Fold `agentHandoffDoorway` onto `conversationRef`.** The handoff doorway
   points at a global agent's DM (a channel); a conversation ref points at a
   thread. One renderer parameterised by target is the Rule-zero shape; kept
@@ -899,3 +919,69 @@ that DM, with a durable per-person/agent cache and a one-hour generation cooldow
 Opening the home alone never regenerates unchanged history. See the
 [completed home suggestions plan](../done/2026-09-26-agent-home-suggestions.md) for activity detection,
 source privacy, failure behavior and verification.
+
+## The agent DM's own column (2026-09-27)
+
+An agent DM lists every conversation held in it beside the one on screen, so a
+long history can be searched and paged without leaving the DM. Like the
+sidebar's children it is the DM's own room (`channelId`), never the rooms the
+agent merely works in ([reply-threads.md](../standards/reply-threads.md)), and
+it is where the sidebar's **Show more** leads; the session home points at it
+rather than listing the same rows again. Neither place draws anything until
+the DM holds a conversation (`useAgentDmHasConversations`, reading the column's
+own first page): a DM nobody has talked in shows its home alone, and that home
+asks for the first conversation rather than pointing at an empty list. It is
+one component, `AgentConversationBrowser`
+(`admin/src/components/features/agents/conversations/`), in two places:
+
+- **A column on the left**, below the page's header and beside its sections,
+  on every route of the DM (its home and each conversation), when the width the
+  column and the conversation share leaves
+  the conversation at least `CONVERSATION_MIN_WIDTH_BESIDE_COLUMN` (448 px)
+  beside the 256 px column. `useConversationsColumnFit`
+  (`admin/src/pages/channels/`) measures that allocation, not the viewport, so
+  the sidebar's width and a reply panel standing beside the conversation both
+  count; it stores the answer rather than the width, so a window drag
+  re-renders only when the column appears or goes. `single` never gets the
+  column — a phone decides its layout by form factor, so rotating it cannot
+  make it multi-column.
+- **The DM's first section, Conversations**, on every route of the DM where
+  there is no column: phones, upright tablets, a narrowed window — so
+  narrowing a window never takes the list away, inside a conversation or not.
+  The home opens on it (`useChannelTab` passes it as `useTabParam`'s
+  fallback); a conversation opens on Messages, with its own row marked in the
+  list. Until the page is measured and the DM's list has answered the tab is
+  "not known yet", never "unavailable", so a `?tab=conversations` link is not
+  rewritten to Messages.
+
+Both read as a chat app's history: "New conversation" as a quiet row with a
+compose mark (`AgentConversationStartButton` in its `row` appearance — the
+rail column's control, blink and notice, not a copy), search as a quiet row,
+and the rows of `AgentConversationList` in its `column` presentation — titles
+alone, rounded, with no rule between them, under their own test ids — paged 30
+at a time by a muted **Show more** row. The column is a plane one small step
+off the page: `.agent-conversations-browser` in `styles.css` mixes each
+theme's `--main` 4 % toward its `--tx` (a touch darker on a light page, a touch
+lighter on a dark one, organisation palettes included, with no new theme
+token), and its rows hover and select a step further along the same line. The
+browser case measures every built-in theme and holds the plane 1–10 % off the
+page, toward the text. The list reads
+`agentKeys.roomConversations(agentId, channelId, 30, search)`, a child of the
+agent's list key: every invalidation of the list reaches it, and its page size
+is its own, so paging it never lengthens the sidebar tree's five. While a
+search is answered the same room's rows stay up; another room's never do. The
+read cache keeps an unsearched room list on disk and never a searched one.
+
+**Search is the server's.** `?q=` narrows the candidate threads before they
+are ordered and paged (`buildConversationSearchWhere`,
+`packages/team-admin/src/agent-conversation-search.ts`), so it reaches
+conversations no page has loaded. It is plain case-insensitive containment
+over what the list shows: a conversation's title, a General row's room, and
+the text of its messages — only messages with no disclosure basis and not
+`system`, the global message search's fail-closed rule, because a match on
+a withheld message would confirm words its reader is shown only as withheld.
+The clause is ANDed beside the list rule, never spread into it. A search
+opens the Tickets and Documents folds, since a folded match is not one
+anybody can see. Proved in `api/test/agent-conversations-postgres.test.ts`
+("a search narrows the list …") and `admin/test/agent-conversations-column.test.ts`.
+

@@ -58,7 +58,10 @@ databaseTest('an org owner never receives another member’s private agent on th
       prisma,
       actorContext,
       [{ id: instanceId, scopeId: organizationId, scopeType: 'organization' }],
-      [{ enabled: true, id: randomUUID(), mcpInstanceId: instanceId, metadata: {}, status: 'active' }],
+      [{ description: 'Read an item', enabled: true, id: randomUUID(),
+        inputSchema: { type: 'object', properties: {} }, mcpInstanceId: instanceId,
+        metadata: {}, outputSchema: null, status: 'active', toolId: 'catalog:read',
+        transportConfig: null }],
     )
 
     assert.deepEqual(agents.map((agent) => agent.agentId), [teamAgent.id])

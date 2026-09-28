@@ -10,7 +10,11 @@
     "agentIdeaSummary": "Resume el contexto relevante",
     "talkWith": "Hablar con {{name}}",
     "description": "Elige una conversación a la izquierda o inicia una nueva. Cada conversación conserva su propio contexto.",
-    "tryAsking": "Prueba a preguntar"
+    "descriptionTab": "Elige una conversación en la pestaña Conversaciones o inicia una nueva. Cada conversación conserva su propio contexto.",
+    "descriptionFirst": "Inicia una conversación para empezar. Cada conversación conserva su propio contexto.",
+    "tryAsking": "Prueba a preguntar",
+    "startWithLatest": "Empezar con la última conversación",
+    "startWithLatestFailed": "No se pudo guardar esta elección. Inténtalo de nuevo."
   },
   "panel": {
     "back": "Volver a la conversación",
@@ -20,6 +24,11 @@
     "close": "Cerrar panel de conversaciones",
     "agent": "Agente",
     "emptyNudge": "Esta conversación sigue vacía: prueba a escribir aquí primero."
+  },
+  "browser": {
+    "title": "Conversaciones",
+    "searchLabel": "Buscar en las conversaciones con {{name}}",
+    "searchPlaceholder": "Buscar conversaciones"
   },
   "sidebar": {
     "startFailed": "No se pudo iniciar una conversación.",
@@ -54,12 +63,14 @@
     "loadFailed": "No se pudieron cargar estas conversaciones.",
     "tryAgain": "Reintentar",
     "empty": "Todavía no hay conversaciones",
+    "noMatches": "Ninguna conversación coincide con tu búsqueda",
     "runningNow": "En curso ahora",
     "loadedSoFar": "Cargadas hasta ahora: {{value}}",
     "tickets": "Tickets",
     "documents": "Documentos",
     "loading": "Cargando…",
-    "showOlder": "Mostrar anteriores"
+    "showOlder": "Mostrar anteriores",
+    "showMore": "Mostrar más"
   },
   "card": {
     "hidden": "Una conversación que no puedes ver.",

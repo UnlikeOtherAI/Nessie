@@ -105,6 +105,40 @@ Facts not restated there:
   comes only from a read the run made or a lineage it was handed: recall and
   an unattended run's room history never produce one on their own (see
   "Assembled context never restricts a reply").
+- **A sole reader's own scope is implied by their DM.** A person's Personal
+  Assistant DM, and a global agent's home, can be read by that one person and
+  nobody else, so their own `user` scope restricts nothing there: a Gmail,
+  calendar or personal-mailbox read answered in that DM carries no basis,
+  streams live, and shows no "sources that aren't available to everyone"
+  notice. The destination chain carries the person as `soleReaderUserId`, and
+  `impliedByDestination` subtracts `user:<them>` like the room's own channel.
+  `soleReaderOfChannel` (`@nessie/runtime`) decides it on two proofs: the DM's
+  key names the person (`delegatedSystemDmMemberId`, `pa:{org}:{user}` or
+  `gagent:{slug}:{org}:{user}`), and its live membership is that person alone.
+  Only a delegated system DM can qualify, because nothing adds a member to a
+  system channel: `canModifyChannel` refuses every one, and
+  `createUserForOrganization` (`POST /api/users`) places a new member in
+  standard rooms only — it used to take any requested channel, and without a
+  request the organisation's oldest channel of any kind, which could be
+  somebody's assistant DM. A private room or ordinary DM with one member today
+  can gain a second tomorrow. A run loads it once with its
+  context (`RunContext.soleReaderUserId`), because the stream gate is
+  synchronous; a tool post and a DeepWater origin build their chain through
+  `disclosureDestinationOf`. Only the `user` scope is subtracted — never the
+  person's channel or team reach, so a reply built from a room they later leave
+  is still withheld from them. Nothing that carries content elsewhere is
+  affected: `send_message`, hand-offs, delegation, DeepWater launches,
+  documents, tickets and send gates all stamp from the full sink, never from
+  the reply's destination-relative basis. `agent_handoff` and
+  `agent_conversation_start` separately subtract the requester's whole reach
+  when a new run starts in the requester's own room, and task-set delivery its
+  owner's scope in an owner-only private room; neither is this rule. Replies
+  stamped before it keep their basis (see "Fixing future runs" below). Pinned
+  by `packages/runtime/test/disclosure-reply-basis.test.ts`,
+  `worker/src/run/execute/stream-disclosure-gate.test.ts`,
+  `api/test/users-channel-placement-postgres.test.ts` and, end to end
+  through the run executor with a Gmail read, by
+  `worker/test/db/personal-assistant-own-mail-disclosure.test.ts`.
 - Sink writers today: the transcript window (transitive), memory recall, every
   knowledge-base read, the conversation searches, attachment reads, every
   executor `mcp.*` result, an admitted checkpoint — and a checkpoint on resume
@@ -217,7 +251,7 @@ Facts not restated there:
   audience passes it can still carry the private conversation it was captured
   from. So when containment applies **and** the run was offered a
   project-delegated tool that writes (`holdsProjectWriteTools` in
-  `run-setup.ts`: lent, offered, not `safe`), recall admits only lineage scopes
+  `run-tool-admission.ts`: lent, offered, not `safe`), recall admits only lineage scopes
   `{organization, project:<channel.projectId>}` —
   `constrainScopesToProjectWrite` narrows the search, and
   `isWithinProjectWriteScopes` judges each recalled thought's whole lineage and
@@ -313,6 +347,12 @@ Facts not restated there:
   task, its saved instructions must scope duplicate searches to the destination
   channel and use that channel's supplied history. Do not weaken deliberate-read
   provenance or silently narrow the general search tool to solve this case.
+  `message_history` reads one conversation in order and defaults to the run's
+  own, and a `history_lookup` sub-agent is bound to one conversation: the
+  runner sets `channelId` on each of its reads, whatever the model wrote. Both
+  return only what `message_search` may return and stamp the run the same way
+  (`worker/src/run/pa-tools/message-history.ts`,
+  `worker/src/run/history-lookup.ts`).
   Historical repair requires reviewing the exact output, its attachments,
   metadata and source authors; back up the affected rows outside the checkout
   and use an explicit message allowlist with exact-content and source guards.

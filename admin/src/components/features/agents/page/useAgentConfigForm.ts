@@ -3,11 +3,13 @@ import i18n from '../../../../i18n/i18n'
 import { useAgentModelOptions, useCreateAgent, useUpdateAgent } from '../../../../facades/agents/hooks'
 import { useIsOwner } from '../../../../facades/auth/hooks'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
+import { useEffectiveModelTiers } from '../../../../facades/inference-models/model-tiers'
 import { buildRunLimits, readAgentRunLimits, runLimitsToForm } from '../../../../facades/designer/run-limits'
 import { buildToolPolicy, useDesignerToolCatalog } from '../../../../facades/designer/tool-catalog'
 import type { AgentFormState, AgentVisibilityValue } from '../../../../facades/designer/types'
 import type { AgentModelOption, AgentRecord } from '../../../../lib/api-client'
 import { findModelOption, modelOptionSource } from '../designer/model-options'
+import { choosableModelOptions } from '../designer/model-picker-rows'
 import { modelCatalogErrorWords } from './model-catalog-error'
 import { saveBlockedReason } from '../designer/save-readiness'
 import { useAgentDesigner } from '../designer/useAgentDesigner'
@@ -75,6 +77,15 @@ export const useAgentConfigForm = ({
       : (allModelOptions ?? []).filter((option) => modelOptionSource(option) !== 'local')),
     [allModelOptions, isEdit],
   )
+  // The organisation's simple choices, when they are on. They only shape what
+  // is offered and how it is named — availability stays the one authorization
+  // — so a read that failed lists every model rather than blocking the picker.
+  const tiersQuery = useEffectiveModelTiers(agent?.id)
+  const modelTiers = tiersQuery.data?.enabled ? tiersQuery.data.tiers : null
+  const choosableModels = useMemo(
+    () => choosableModelOptions(modelOptions, modelTiers),
+    [modelOptions, modelTiers],
+  )
 
   const initialState = useMemo<Partial<AgentFormState> | undefined>(() => {
     if (!agent) return initialVisibility ? { visibility: initialVisibility } : undefined
@@ -101,8 +112,9 @@ export const useAgentConfigForm = ({
     }
   }, [agent, coreDocuments, initialVisibility])
 
+  // The assistant is shown, and may set, only what the picker offers.
   const { actions, clearDraft, markSaved, state } = useAgentDesigner(
-    initialState, modelOptions, agent?.id, toolCatalog.options,
+    initialState, choosableModels, agent?.id, toolCatalog.options,
   )
   const [avatarAttachmentId, setAvatarAttachmentId] = useState<string | undefined>()
   const [localBindingId, setLocalBindingId] = useState<string | null>(
@@ -114,13 +126,17 @@ export const useAgentConfigForm = ({
   // never asked to pick one. Lead with the catalogue's first model-service
   // entry — never the picker's first row, which is the person's own plan: a
   // default nobody chose must not spend somebody's personal subscription.
+  // With simple choices on that entry is the lowest choice, so the default is
+  // also the cheapest thing the organisation offers — and it waits for the
+  // choices to arrive, or a new agent would start on a model they hide.
   const { setModelSelection, setVisibility, dispatch } = actions
-  const leadingModel = modelOptions.find((option) => modelOptionSource(option) === 'ledger')
-    ?? modelOptions[0]
+  const leadingModel = choosableModels.find((option) => modelOptionSource(option) === 'ledger')
+    ?? choosableModels[0]
+  const tiersSettled = !tiersQuery.isLoading
   useEffect(() => {
-    if (isEdit || state.model || state.provider || !leadingModel) return
+    if (isEdit || state.model || state.provider || !leadingModel || !tiersSettled) return
     setModelSelection(leadingModel)
-  }, [isEdit, leadingModel, setModelSelection, state.model, state.provider])
+  }, [isEdit, leadingModel, setModelSelection, state.model, state.provider, tiersSettled])
 
   // An explicit doorway choice wins over a restored draft once, on arrival.
   useEffect(() => {
@@ -229,8 +245,12 @@ export const useAgentConfigForm = ({
     isEdit,
     isSaving,
     localBindingId,
+    /** What the Design Assistant is shown: the picker's own offer. */
+    choosableModels,
     modelOptions,
     modelOptionsError,
+    /** The simple choices in force, or null when the picker lists every model. */
+    modelTiers,
     modelsLoading: modelOptionsQuery.isLoading,
     onModelSelect,
     save,

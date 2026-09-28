@@ -8,8 +8,11 @@ import {
   isIpadShell,
   isTransparentColour,
   NATIVE_CHROME_PALETTE_SELECTOR,
+  NATIVE_LIST_SURFACE_EVENT,
+  NATIVE_LIST_SURFACE_SELECTOR,
   readNativeBackdrop,
   readNativeChromeTheme,
+  readNativeListPalette,
 } from '../src/lib/native-chrome-theme.js'
 
 const palette = (tokens: Record<string, string>, colorScheme = 'dark') => ({
@@ -116,4 +119,37 @@ test('every rule that re-scopes chrome tokens also reaches the native palette el
 
 test('the bridge reads the element exactly where styles.css addresses it', () => {
   assert.equal(NATIVE_CHROME_PALETTE_SELECTOR, '.admin-frame > .native-chrome-palette')
+})
+
+test('the creation sheet takes the colours of the list itself, not the chrome probe', () => {
+  // A phone in focus mode: the chrome probe says charcoal, but the channels
+  // list under the creation control is the paper work surface.
+  const paperList = {
+    ...palette({ '--tx': '#1d1d1d', '--tx2': '#4a4a4a' }, 'light'),
+    backgroundColor: 'rgb(255, 255, 255)',
+  }
+  assert.deepEqual(readNativeListPalette(paperList), {
+    listSurface: 'rgb(255, 255, 255)',
+    listText: '#1d1d1d',
+    listTextMuted: '#4a4a4a',
+  })
+  // A list with no background of its own names no colour to match.
+  assert.equal(readNativeListPalette({ ...paperList, backgroundColor: 'rgba(0, 0, 0, 0)' }), null)
+})
+
+test('the list the sheet floats over is the channels list, and it asks for a fresh read', () => {
+  const sidebar = readFileSync(
+    fileURLToPath(new URL('../src/layouts/admin-shell/SidebarNav.tsx', import.meta.url)),
+    'utf8',
+  )
+  const bridge = readFileSync(
+    fileURLToPath(new URL('../src/bridges/NativeChromeThemeBridge.tsx', import.meta.url)),
+    'utf8',
+  )
+  assert.equal(NATIVE_LIST_SURFACE_SELECTOR, '.admin-sidebar-nav')
+  assert.match(sidebar, /'admin-sidebar-nav /)
+  assert.match(sidebar, /window\.dispatchEvent\(new Event\(NATIVE_LIST_SURFACE_EVENT\)\)/)
+  assert.match(bridge, /window\.addEventListener\(NATIVE_LIST_SURFACE_EVENT, schedule\)/)
+  assert.match(bridge, /window\.removeEventListener\(NATIVE_LIST_SURFACE_EVENT, schedule\)/)
+  assert.equal(NATIVE_LIST_SURFACE_EVENT, 'nessie:native-list-surface')
 })

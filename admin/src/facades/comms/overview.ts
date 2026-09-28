@@ -1,0 +1,112 @@
+import { keepPreviousData, useIsFetching, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useCallback } from 'react'
+import {
+  CommsConversationCountsSchema,
+  CommsOverviewLifecycleSchema,
+  CommsOverviewQueueSchema,
+  CommsOverviewTeamSchema,
+  CommsOverviewTrendSchema,
+  type CommsConversationCounts,
+  type CommsOverviewLifecycle,
+  type CommsOverviewQueue,
+  type CommsOverviewQueueTab,
+  type CommsOverviewTeam,
+  type CommsOverviewTrend,
+  type CommsOverviewTrendDays,
+} from '@nessie/schemas'
+
+import { useApiClient } from '../../providers/ApiClientProvider'
+import { customerCommsKeys } from './keys'
+
+export type {
+  CommsConversationCounts,
+  CommsOverviewLifecycle,
+  CommsOverviewQueue,
+  CommsOverviewQueueTab,
+  CommsOverviewTeam,
+  CommsOverviewTrend,
+  CommsOverviewTrendDays,
+}
+
+const withTeam = (params: Record<string, string>, teamId: string): string =>
+  new URLSearchParams({ ...params, ...(teamId ? { teamId } : {}) }).toString()
+
+/**
+ * Open conversations per Inbox view, from the same where-builder as the list.
+ * An empty `teamId` is every team the reader may see. A team switch keeps the
+ * previous numbers on screen until the new ones land: counts are the reader's
+ * own entitlement either way, never another person's content.
+ */
+export const useCommsCounts = (teamId = '') => {
+  const api = useApiClient()
+  return useQuery<CommsConversationCounts>({
+    queryKey: customerCommsKeys.counts(teamId),
+    placeholderData: keepPreviousData,
+    refetchInterval: 60_000,
+    queryFn: async () => CommsConversationCountsSchema.parse(await api.get(
+      `/api/comms/conversations/counts?${withTeam({}, teamId)}`,
+    )),
+  })
+}
+
+export const useCommsOverviewQueue = (tab: CommsOverviewQueueTab, page: number, teamId: string) => {
+  const api = useApiClient()
+  return useQuery<CommsOverviewQueue>({
+    queryKey: customerCommsKeys.overviewQueue(tab, page, teamId),
+    placeholderData: keepPreviousData,
+    queryFn: async () => CommsOverviewQueueSchema.parse(await api.get(
+      `/api/comms/overview/queue?${withTeam({ tab, page: String(page) }, teamId)}`,
+    )),
+  })
+}
+
+export const useCommsOverviewTeam = (teamId: string, enabled = true) => {
+  const api = useApiClient()
+  return useQuery<CommsOverviewTeam>({
+    queryKey: customerCommsKeys.overviewTeam(teamId),
+    enabled,
+    placeholderData: keepPreviousData,
+    queryFn: async () => CommsOverviewTeamSchema.parse(await api.get(
+      `/api/comms/overview/team?${withTeam({}, teamId)}`,
+    )),
+  })
+}
+
+export const useCommsOverviewTrend = (days: CommsOverviewTrendDays, timeZone: string, teamId: string) => {
+  const api = useApiClient()
+  return useQuery<CommsOverviewTrend>({
+    queryKey: customerCommsKeys.overviewTrend(days, timeZone, teamId),
+    placeholderData: keepPreviousData,
+    queryFn: async () => CommsOverviewTrendSchema.parse(await api.get(
+      `/api/comms/overview/trend?${withTeam({ days: String(days), tz: timeZone }, teamId)}`,
+    )),
+  })
+}
+
+export const useCommsOverviewLifecycle = (teamId: string) => {
+  const api = useApiClient()
+  return useQuery<CommsOverviewLifecycle>({
+    queryKey: customerCommsKeys.overviewLifecycle(teamId),
+    placeholderData: keepPreviousData,
+    queryFn: async () => CommsOverviewLifecycleSchema.parse(await api.get(
+      `/api/comms/overview/lifecycle?${withTeam({}, teamId)}`,
+    )),
+  })
+}
+
+/** Whether any Dashboard card is reading right now — Refresh's busy state. */
+export const useCommsOverviewFetching = (): boolean =>
+  useIsFetching({ queryKey: customerCommsKeys.overview }) > 0
+
+/** Refetch every Dashboard card on screen, and the counts beside it. */
+
+export const useRefreshCommsOverview = () => {
+  const client = useQueryClient()
+  return useCallback(async () => {
+    await Promise.all([
+      client.refetchQueries({ queryKey: customerCommsKeys.overview, type: 'active' }),
+      client.refetchQueries({ queryKey: customerCommsKeys.countsRoot, type: 'active' }),
+
+    ])
+  }, [client])
+}

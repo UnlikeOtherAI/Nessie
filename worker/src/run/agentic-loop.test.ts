@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import type { InferenceResult, ProviderMessage } from '@nessie/runtime'
+import { ToolCatalog, type InferenceResult, type ProviderMessage } from '@nessie/runtime'
 import {
   EMPTY_OUTPUT_FINALIZATION_INSTRUCTION,
   EMPTY_OUTPUT_TERMINAL_MESSAGE,
@@ -12,6 +12,7 @@ import {
 } from './agentic-loop.js'
 import { classifyBudgetStop } from './execute/budget-stop.js'
 import type { LoopResumeState } from './loop-resume.js'
+import { restoreRunCatalog } from './tool-catalog-adapter.js'
 
 const HIGH = 1_000_000
 
@@ -68,6 +69,52 @@ test('iteration cap stops with a classified reason and keeps partial text', asyn
   assert.equal(classifyBudgetStop(result.exhaustedBudget!), 'iteration_limit')
   // Partial assistant text is surfaced, not dropped.
   assert.equal(result.finalText, 'partial progress so far')
+})
+
+test('catalog load checkpoints IDs and the next inference uses the same snapshot', async () => {
+  const operations = [{ capabilityId: 'mail', capabilityLabel: 'Mail',
+    capabilityBrief: 'Read an authorized mailbox.', summary: 'Read mail',
+    descriptor: { toolName: 'read_mail', description: 'Read selected mail.',
+      inputSchema: { type: 'object' } } }]
+  const catalog = new ToolCatalog(operations)
+  const checkpointIds: string[][] = []
+  const checkpoints: LoopResumeState[] = []
+  const offered: string[][] = []
+  let turn = 0
+  await runAgenticLoop({
+    budget: budget({ maxIterations: 4 }),
+    callbacks: { ...noopCallbacks(), onCheckpoint: async (state) => {
+      checkpointIds.push(state.activeToolIds ?? [])
+      checkpoints.push(structuredClone(state))
+    } },
+    executeTool: async (name, args) => ({ inputSummary: name, ...catalog.execute(args) }),
+    getToolSnapshot: () => catalog.snapshot(),
+    initialMessages: initial,
+    runInference: async (_messages, _capture, _options, snapshot) => {
+      offered.push(snapshot?.descriptors.map((tool) => tool.toolName) ?? [])
+      turn += 1
+      return turn === 1 ? { ...toolCallInference(''), toolCalls: [{
+        arguments: { action: 'load', operationIds: ['read_mail'] },
+        toolCallId: 'load-1', toolName: 'tool_catalog',
+      }] } : { ...toolCallInference('done'), toolCalls: [] }
+    },
+    tools: catalog.snapshot().descriptors,
+  })
+  assert.deepEqual(offered, [['tool_catalog'], ['tool_catalog', 'read_mail']])
+  assert.ok(checkpointIds.some((ids) => ids.includes('read_mail')))
+  const beforePersistence = checkpoints.find((state) => state.pendingToolCalls?.[0]?.toolCallId
+    === 'load-1' && !state.toolResults['load-1'])
+  const afterPersistence = checkpoints.find((state) => state.toolResults['load-1'])
+  assert.ok(beforePersistence)
+  assert.deepEqual(beforePersistence.activeToolIds, [])
+  assert.ok(afterPersistence)
+  assert.deepEqual(afterPersistence.activeToolIds, ['read_mail'])
+  const restarted = new ToolCatalog(operations)
+  restoreRunCatalog(restarted, afterPersistence)
+  assert.deepEqual(restarted.snapshot().activeIds, ['read_mail'])
+  const preCallRestart = new ToolCatalog(operations)
+  restoreRunCatalog(preCallRestart, beforePersistence)
+  assert.deepEqual(preCallRestart.snapshot().activeIds, [])
 })
 
 test('a resumed legacy compaction note is demoted before a below-threshold inference', async () => {

@@ -3,15 +3,27 @@ import type { PrismaClient } from '@prisma/client'
 
 import { verifySessionTokenForLogout } from '../auth/session.js'
 import { sendApiError } from '../lib/api.js'
-import { readRefreshCookie } from '../lib/refresh-cookie.js'
+import {
+  clearAccountSlotCookie,
+  readAccountSlot,
+  readRefreshCookie,
+} from '../lib/refresh-cookie.js'
 import { isOriginAllowed } from '../lib/server-origin-policy.js'
 import { clearPushSurfacePresenceForUser } from '../services/push-surface-presence.js'
+import { hashRefreshToken } from '../services/refresh-token-crypto.js'
 import { revokeRefreshTokenByRaw } from '../services/refresh-token.js'
 import { revokeUserSession } from '../services/refresh-session-management.js'
 import type { AppConfig } from '../lib/server-context.js'
 
 type LogoutDeps = {
   authSecret: string
+  /**
+   * The deployment mode the refresh cookies were set under, so a named
+   * account slot's cookie can be cleared with the same attributes. Optional
+   * for the same narrow harnesses as below; without it nothing is cleared,
+   * which only leaves an ended cookie for the browser to expire.
+   */
+  cookieMode?: AppConfig['mode']
   getAuthorizationToken: (request: FastifyRequest) => string | null
   /**
    * Drop the ended session from THIS replica's revocation cache. Optional so a
@@ -130,6 +142,17 @@ export const registerAuthLogoutRoute = (
       sendApiError(reply, 403, 'ORIGIN_FORBIDDEN', 'A permitted browser origin is required')
       return reply
     }
+    // A request naming one of the browser's account slots is about that slot's
+    // cookie (lib/refresh-cookie.ts). Such a slot holds exactly one sign-in
+    // for its lifetime, so once that sign-in is revoked its cookie can be
+    // cleared without any risk of erasing a newer login — unlike the original
+    // cookie below, which is never cleared here.
+    const slot = readAccountSlot(request)
+    const rawRefreshToken = readRefreshCookie(request)
+    const forgetSlot = (): void => {
+      if (slot !== null && deps.cookieMode) clearAccountSlotCookie(reply, deps.cookieMode, slot)
+    }
+
     const bearer = deps.getAuthorizationToken(request)
     const verification = bearer
       ? verifySessionTokenForLogout(bearer, deps.authSecret)
@@ -145,15 +168,24 @@ export const registerAuthLogoutRoute = (
         await dropRevokedSession(deps, request, sessionId)
         await operations.clearPresence(deps.prisma, verification.claims.sub)
       }
+      // Only when the slot's own cookie belongs to the session just ended.
+      if (slot !== null && rawRefreshToken) {
+        const presented = await deps.prisma.refreshToken.findUnique({
+          where: { tokenHash: hashRefreshToken(rawRefreshToken) },
+          select: { sessionId: true },
+        })
+        if (!presented || presented.sessionId === sessionId) forgetSlot()
+      }
       return reply.code(204).send()
     }
 
-    const rawRefreshToken = readRefreshCookie(request)
     if (rawRefreshToken) {
       const revoked = await operations.revokeByRefreshToken(deps.prisma, rawRefreshToken)
       if (revoked) {
         await operations.clearPresence(deps.prisma, revoked.userId)
       }
+      // Revoked just now, or unknown to begin with: nothing live remains here.
+      forgetSlot()
     }
     return reply.code(204).send()
   })

@@ -12,7 +12,7 @@ import { TabBar } from '../../primitives/TabBar'
 import { DataTable, type DataTableColumn } from '../../shared/DataTable'
 import { Section } from '../../shared/PageBody'
 import { QueryState } from '../../shared/QueryState'
-import { formatEstimate, formatTokens, formatUsd } from './usage-format'
+import { cacheReadShare, formatCacheShare, formatEstimate, formatTokens, formatUsd } from './usage-format'
 
 const USAGE_BY: readonly LocalUsageBy[] = ['team', 'agent', 'person']
 const USAGE_PERIODS: readonly LocalUsagePeriod[] = ['week', 'month', 'year']
@@ -99,6 +99,14 @@ export const LocalUsageSection = ({ enabled }: { enabled: boolean }) => {
     },
     {
       align: 'right',
+      header: t('telemetry.localUsage.fromCache'),
+      key: 'cache',
+      render: formatCacheShare,
+      secondary: true,
+      width: '8rem',
+    },
+    {
+      align: 'right',
       header: t('telemetry.estimatedCost'),
       key: 'cost',
       render: formatEstimate,
@@ -150,6 +158,14 @@ export const LocalUsageSection = ({ enabled }: { enabled: boolean }) => {
                 period: t(`telemetry.localUsage.periodPhrase.${data.period}`),
               })}
             </p>
+            {cacheReadShare(data) === null ? null : (
+              <p className="text-sm text-[color:var(--tx2)]">
+                {t('telemetry.localUsage.cacheDescription', {
+                  share: formatCacheShare(data),
+                  tokens: formatTokens(data.cacheReadTokens),
+                })}
+              </p>
+            )}
             {data.unpricedTokens > 0 ? (
               <Notice tone="warning">
                 {t('telemetry.localUsage.unpricedNotice', { count: formatTokens(data.unpricedTokens) })}{' '}

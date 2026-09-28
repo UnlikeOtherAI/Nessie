@@ -22,14 +22,43 @@ test('URL state never changes the semantic route: search/hash normalize away', (
   assert.equal(phoneRouteHasBackDepth('/projects/proj_a?tab=board'), true)
 })
 
-test('tab roots are exactly the depth-0 roots; Search and Knowledge have no contextual list', () => {
+test('tab roots with a section menu show it as their page; Clients opens its Dashboard and Inbox beneath it', () => {
   assert.deepEqual(
-    ['/channels', '/projects', '/knowledge-base', '/admin', '/settings', '/search'].map(isPhoneTabRoot),
-    [true, true, true, true, true, true],
+    ['/channels', '/comms', '/projects', '/knowledge-base', '/admin', '/settings', '/search']
+      .map(isPhoneTabRoot),
+    [true, true, true, true, true, true, true],
   )
   // A dashboard is a project's, not a tab root.
   assert.equal(isPhoneTabRoot('/projects/p1/dashboards'), false)
   assert.equal(phoneTabRootHasContextualList('/channels'), true)
+  // The Clients menu is the tab's page (the iPhone shell draws no web header,
+  // so a drawer behind one was unreachable); the Inbox is a screen under it.
+  assert.equal(phoneTabRootHasContextualList('/comms'), true)
+  assert.equal(isPhoneTabRoot('/comms/inbox'), false)
+  assert.equal(isPhoneTabRoot('/comms/dashboard'), false)
+  assert.equal(getPhoneNavigationBackTarget('/comms/dashboard')?.pathname, '/comms')
+  assert.equal(getPhoneNavigationBackTarget('/comms/inbox')?.pathname, '/comms')
+  assert.equal(getPhoneNavigationBackTarget('/comms/conversations/c1')?.pathname, '/comms/inbox')
+  // A conversation opened from the Dashboard's Inbox card returns there — the
+  // ledger pop restores its tab and page — and from the Inbox to the Inbox.
+  // A cold link still falls back to the Inbox.
+  assert.deepEqual(resolvePhoneNavigationBackAction('/comms/conversations/c1', '/comms/dashboard'), {
+    mode: 'pop', to: '/comms/dashboard',
+  })
+  assert.deepEqual(resolvePhoneNavigationBackAction('/comms/conversations/c1', '/comms/inbox'), {
+    mode: 'pop', to: '/comms/inbox',
+  })
+  assert.deepEqual(resolvePhoneNavigationBackAction('/comms/conversations/c1', null), {
+    mode: 'replace', to: '/comms/inbox',
+  })
+  // A phone pushes the Inbox over the menu and a conversation over the Inbox;
+  // the wide Inbox draws its conversation beside the list, so nothing moves.
+  assert.equal(getPhoneNavigationDirection('/comms', '/comms/inbox'), 'forward')
+  assert.equal(getPhoneNavigationDirection('/comms', '/comms/dashboard'), 'forward')
+  assert.equal(getPhoneNavigationDirection('/comms/dashboard', '/comms/conversations/c1'), 'forward')
+  assert.equal(getPhoneNavigationDirection('/comms/inbox', '/comms/conversations/c1'), 'forward')
+  assert.equal(getPhoneNavigationDirection('/comms/inbox', '/comms/conversations/c1', 'split'), null)
+  assert.equal(getPhoneNavigationDirection('/comms/conversations/c1', '/comms/conversations/c1/client', 'split'), null)
   assert.equal(phoneTabRootHasContextualList('/projects'), true)
   // Knowledge lost its secondary sidebar with the redesign, so on a phone its
   // root screen is the outlet — the Documents Finder's own root column —

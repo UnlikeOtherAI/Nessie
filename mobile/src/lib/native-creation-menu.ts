@@ -1,31 +1,50 @@
-import type { ComponentProps } from 'react'
-import type MaterialIcons from '@expo/vector-icons/MaterialIcons'
-
 import type { NativeCreationAction } from './native-shell-layout'
+
+/**
+ * Font Awesome 6 solid glyphs — the very ones the web create menu draws
+ * (`CreateMenuTrigger`), so every badge reads at one size on every shell. The
+ * Material set mixed a chunky folder with a hairline hash and a small robot.
+ */
+export type NativeCreationGlyph = 'folder-plus' | 'hashtag' | 'robot' | 'ticket'
 
 export type NativeCreationOption = {
   action: Exclude<NativeCreationAction, 'message'>
-  icon: ComponentProps<typeof MaterialIcons>['name']
+  icon: NativeCreationGlyph
 }
+
+/** One glyph size for every badge: the web menu's 16px in its 38px badge. */
+export const NATIVE_CREATION_GLYPH_SIZE = 16
 
 // The sheet's rows, in the order they are read. Message is deliberately not one
 // of them: it is the morphing compose button the sheet grows out of, pinned to
-// the bottom edge (`messageActionSlot`), so Agent is last of the rows and sits
-// immediately above it — the same place it takes in the web create menu.
+// the bottom edge (`messageActionSlot`). Ticket follows Message in both menus,
+// so here, where Message is the bottom edge, it is the row directly above it.
 export const NATIVE_CREATION_OPTIONS: NativeCreationOption[] = [
   {
     action: 'project',
-    icon: 'folder',
+    icon: 'folder-plus',
   },
   {
     action: 'channel',
-    icon: 'tag',
+    icon: 'hashtag',
   },
   {
     action: 'agent',
-    icon: 'smart-toy',
+    icon: 'robot',
+  },
+  {
+    action: 'ticket',
+    icon: 'ticket',
   },
 ]
+
+/**
+ * The rows this person is offered. Ticket needs a project to put it in, which
+ * only the admin knows (`nessie:creation-options`); an admin that never says so
+ * predates the row and would ignore it, so it stays hidden.
+ */
+export const visibleNativeCreationOptions = (offersTicket: boolean): NativeCreationOption[] =>
+  NATIVE_CREATION_OPTIONS.filter((option) => option.action !== 'ticket' || offersTicket)
 
 export type NativeCreationOptionColors = {
   glyph: string
@@ -45,7 +64,34 @@ export const NATIVE_CREATION_OPTION_COLORS: Record<
   project: { glyph: '#a96400', wash: '#d98600', washOpacity: 0.19 },
   channel: { glyph: '#258143', wash: '#3ba55c', washOpacity: 0.19 },
   agent: { glyph: '#5b3ed6', wash: '#7a5af8', washOpacity: 0.18 },
+  ticket: { glyph: '#b8285c', wash: '#e0457b', washOpacity: 0.18 },
 }
+
+export type NativeCreationSheetPalette = {
+  mutedText: string
+  surface: string
+  text: string
+}
+
+/**
+ * The sheet is glass laid over the navigation list, so it takes the list's own
+ * colour and text colours — the admin reads them off the list itself, because
+ * on a phone in focus mode the list is the paper surface while the chrome is
+ * charcoal. An admin that predates the list palette never sends it; the chrome
+ * palette it does send is the closest thing it offers.
+ */
+export const nativeCreationSheetPalette = (presentation: {
+  chromeSurface: string
+  listSurface: string | null
+  listText: string | null
+  listTextMuted: string | null
+  phoneText: string
+  phoneTextMuted: string
+}): NativeCreationSheetPalette => ({
+  mutedText: presentation.listTextMuted ?? presentation.phoneTextMuted,
+  surface: presentation.listSurface ?? presentation.chromeSurface,
+  text: presentation.listText ?? presentation.phoneText,
+})
 
 export const shouldDismissNativeCreationMenu = ({
   creationOpen,

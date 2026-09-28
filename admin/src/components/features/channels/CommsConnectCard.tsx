@@ -1,3 +1,4 @@
+import { useNavigate } from 'react-router-dom'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { CommsProvider } from '../../../lib/api-client'
@@ -22,7 +23,7 @@ const PROVIDER_META: Record<
   { label: string; connectKey: string; glyph: string; enabled: boolean }
 > = {
   slack: { label: 'Slack', connectKey: 'commsConnect.connectSlack', glyph: 'S', enabled: true },
-  google: { label: 'Gmail', connectKey: 'commsConnect.connectGmail', glyph: 'G', enabled: true },
+  google: { label: 'Google', connectKey: 'commsConnect.connectGmail', glyph: 'G', enabled: true },
   microsoft: {
     label: 'Microsoft',
     connectKey: 'commsConnect.connectMicrosoft',
@@ -61,6 +62,7 @@ const CheckIcon = () => (
 
 const ProviderRow = ({ provider }: { provider: CommsProvider }) => {
   const { t } = useTranslation('channels')
+  const navigate = useNavigate()
   const meta = PROVIDER_META[provider]
   const { data } = useCommsConnections()
   const start = useStartCommsConnection()
@@ -71,6 +73,10 @@ const ProviderRow = ({ provider }: { provider: CommsProvider }) => {
   )
 
   const onConnect = async () => {
+    if (provider === 'google') {
+      void navigate('/settings/google')
+      return
+    }
     setError(null)
     try {
       const result = await start.mutateAsync(provider)

@@ -1,0 +1,96 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+
+import { createVoiceToolCatalog, runVoiceToolCall, voiceSessionCatalog } from '../src/services/voice/voice-tools.js'
+import { buildSetupPayload } from '../../admin/src/facades/voice/gemini-live-protocol.js'
+
+const fake = () => {
+  const rows: Array<{ id: string; providerCallId: string; toolName: string;
+    argumentsHash: string; result: unknown }> = []
+  const session = { id: 'session-1', maxToolCalls: 12, toolCallCount: 0, status: 'active' }
+  let transactionQueue: Promise<unknown> = Promise.resolve()
+  const prisma = {
+    voiceToolCall: {
+      findUnique: async ({ where }: { where: { voiceSessionId_providerCallId: { providerCallId: string } } }) =>
+        rows.find((row) => row.providerCallId === where.voiceSessionId_providerCallId.providerCallId) ?? null,
+      create: async ({ data }: { data: typeof rows[number] }) => { rows.push(data); return data },
+    },
+    voiceSession: {
+      findUniqueOrThrow: async () => session,
+      update: async () => { session.toolCallCount += 1; return session },
+    },
+    $queryRaw: async () => [...rows].filter((row) => row.toolName === 'tool_catalog')
+      .sort((left, right) => Number((right.result as { catalogSequence?: number }).catalogSequence ?? 0)
+        - Number((left.result as { catalogSequence?: number }).catalogSequence ?? 0))
+      .slice(0, 1).map((row) => ({ result: row.result })),
+    $transaction: (work: ((tx: unknown) => Promise<unknown>) | Array<Promise<unknown>>) => {
+      if (Array.isArray(work)) return Promise.all(work)
+      const next = transactionQueue.then(() => work(prisma))
+      transactionQueue = next.catch(() => undefined)
+      return next
+    },
+  }
+  const call = (providerCallId: string, name: string, args: Record<string, unknown>) =>
+    runVoiceToolCall(prisma as never, { session: session as never, name, args, providerCallId,
+      context: { prisma: prisma as never, session: session as never,
+        actorContext: {} as never, ledgerIdentity: null } })
+  return { call, prisma, rows, session }
+}
+
+test('voice setup and reconnect declarations use the same selected catalog state', async () => {
+  const { call, prisma } = fake()
+  const initial = await voiceSessionCatalog(prisma as never, 'session-1')
+  assert.deepEqual(initial.functionDeclarations.map((item) => item['name']), ['tool_catalog'])
+  assert.equal(JSON.stringify(initial.functionDeclarations).includes('additionalProperties'), false)
+  assert.equal((initial.functionDeclarations[0]?.['parameters'] as { type: string }).type, 'OBJECT')
+  const outbound = buildSetupPayload({ model: 'gemini-live', voiceName: 'Puck',
+    systemInstruction: 'Talk to the caller.', functionDeclarations: initial.functionDeclarations })
+  assert.equal(JSON.stringify(outbound).includes('additionalProperties'), false)
+  assert.deepEqual(((outbound['setup'] as { tools: Array<{ functionDeclarations: Array<{
+    name: string
+  }> }> }).tools[0]?.functionDeclarations ?? []).map((item) => item.name), ['tool_catalog'])
+  assert.deepEqual(createVoiceToolCatalog().snapshot().activeIds, [])
+
+  const loaded = await call('load-1', 'tool_catalog',
+    { action: 'load', operationIds: ['web_search', 'pa_send'] })
+  assert.equal(loaded.result['ok'], true)
+  assert.deepEqual(loaded.catalog?.functionDeclarations.map((item) => item['name']),
+    ['tool_catalog', 'pa_send', 'web_search'])
+  const resumed = await voiceSessionCatalog(prisma as never, 'session-1')
+  assert.equal(resumed.revision, loaded.catalog?.revision)
+  assert.deepEqual(resumed.functionDeclarations, loaded.catalog?.functionDeclarations)
+
+  const released = await call('drop-1', 'tool_catalog',
+    { action: 'release', operationIds: ['web_search'] })
+  assert.deepEqual(released.catalog?.functionDeclarations.map((item) => item['name']),
+    ['tool_catalog', 'pa_send'])
+})
+
+test('a repeated catalog call replays its result without charging a second call', async () => {
+  const { call, rows, session } = fake()
+  const first = await call('load-1', 'tool_catalog', { action: 'load', operationIds: ['pa_send'] })
+  const replay = await call('load-1', 'tool_catalog', { action: 'load', operationIds: ['pa_send'] })
+  assert.equal(replay.replayed, true)
+  assert.deepEqual(replay.result, first.result)
+  assert.equal(rows.length, 1)
+  assert.equal(session.toolCallCount, 1)
+  await assert.rejects(() => call('early', 'conversation_history', {}),
+    /Open and load this operation first/)
+})
+
+test('concurrent catalog loads serialize and retain both selections', async () => {
+  const { call, prisma, session } = fake()
+  const [first, second] = await Promise.all([
+    call('load-web', 'tool_catalog', { action: 'load', operationIds: ['web_search'] }),
+    call('load-send', 'tool_catalog', { action: 'load', operationIds: ['pa_send'] }),
+  ])
+  assert.equal(first.result['ok'], true)
+  assert.equal(second.result['ok'], true)
+  const state = await voiceSessionCatalog(prisma as never, 'session-1')
+  assert.deepEqual(state.functionDeclarations.map((item) => item['name']),
+    ['tool_catalog', 'pa_send', 'web_search'])
+  assert.equal(session.toolCallCount, 2)
+  session.status = 'ended'
+  await assert.rejects(() => call('late', 'tool_catalog', { action: 'list' }),
+    /This call has ended/)
+})

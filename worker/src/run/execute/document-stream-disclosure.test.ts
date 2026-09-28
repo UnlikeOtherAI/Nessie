@@ -46,6 +46,7 @@ const contextWith = (
   },
   boundAgentIds: [],
   consumedSources,
+  run: {},
 } as unknown as RunContext)
 
 const makeHarness = (

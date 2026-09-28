@@ -69,8 +69,10 @@ export const useResolvedAvatarUrl = (
   // The relay answers image/png, image/jpeg, image/webp or (for UOA's generated
   // avatars) image/svg+xml, so the blob type is not pinned — it is rendered in
   // an <img>, which never runs scripts in an SVG, and the API allowlists the
-  // upstream content type before any bytes reach the browser.
-  const relayPath = uoaAvatarPath(sources)
+  // upstream content type before any bytes reach the browser. The relay
+  // authenticates with the bearer, so without one — the sign-in screen's
+  // accounts — it could only refuse, and is not asked.
+  const relayPath = token ? uoaAvatarPath(sources) : null
   const uoaUrl = useAuthedObjectUrlFromPath(
     relayPath && sources.revision ? `${relayPath}?v=${sources.revision}` : relayPath,
     token,

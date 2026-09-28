@@ -2,8 +2,18 @@ import { AsyncLocalStorage } from 'node:async_hooks'
 import { randomUUID } from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
-import { applyReplyBookkeeping, QueueRetryAfterError, type PgRealtimeTransport } from '@nessie/runtime'
-import type { RunExecuteJobPayload, RunStatus, TaskStatus } from '@nessie/schemas'
+import {
+  applyReplyBookkeeping,
+  QueueRetryAfterError,
+  soleReaderOfChannel,
+  type PgRealtimeTransport,
+} from '@nessie/runtime'
+import {
+  isDelegatedSystemDmChannelType,
+  type RunExecuteJobPayload,
+  type RunStatus,
+  type TaskStatus,
+} from '@nessie/schemas'
 import { parseAgentRunLimits } from '../run-budget.js'
 import type { ReplyPlacement, RunContext } from './types.js'
 import { cleanupRunResumeState, cleanupTerminalRun } from './terminal-cleanup.js'
@@ -198,10 +208,9 @@ export const updateRunStatus = async (
   prisma: PrismaClient,
   runId: string,
   status: RunStatus,
-  // Supplied wherever the caller has one, so the cleared working marker
-  // reaches open clients immediately. Its absence only delays the repaint to
-  // the next refetch — the row is already gone either way.
-  transport?: PgRealtimeTransport,
+  // Runtime callers must carry their transport so every visible copy of the
+  // working marker clears. A transport-free caller must explicitly say so.
+  transport: PgRealtimeTransport | null,
 ): Promise<void> => {
   const terminal =
     status === 'completed' || status === 'failed' || status === 'cancelled'
@@ -451,7 +460,7 @@ export const loadRunContext = async (
 
   // One indexed lookup, cached on the context. The live stream gate calls the
   // disclosure predicate for every delta and must never perform IO itself.
-  const [boundAgents, emailConversation] = await Promise.all([
+  const [boundAgents, emailConversation, members] = await Promise.all([
     prisma.agentBinding.findMany({
       where: { channelId: run.thread.channel.id },
       select: { agentId: true },
@@ -464,18 +473,43 @@ export const loadRunContext = async (
       where: { threadId: run.thread.id },
       select: { id: true, mailboxId: true },
     }),
+    // The same for the sole reader, which only a delegated system DM can have.
+    isDelegatedSystemDmChannelType(run.thread.channel.systemChannelType)
+      ? prisma.channelMember.findMany({
+        where: { channelId: run.thread.channel.id },
+        select: { userId: true },
+        take: 2,
+      })
+      : Promise.resolve([]),
   ])
 
   return {
-    agent: { ...run.agent, runLimits: parseAgentRunLimits(run.agent.runLimits) },
+    agent: {
+      ...run.agent,
+      ...(run.outcomeModelProvider && run.outcomeModel
+        ? { provider: run.outcomeModelProvider, model: run.outcomeModel,
+          localInferenceBindingId: null, modelSubscriptionId: null } : {}),
+      runLimits: parseAgentRunLimits(run.agent.runLimits),
+    },
     coreDocuments,
     boundAgentIds: boundAgents.map((binding) => binding.agentId),
     emailConversationId: emailConversation?.id ?? null,
     emailMailboxId: emailConversation?.mailboxId ?? null,
+    soleReaderUserId: soleReaderOfChannel({ ...run.thread.channel, members }),
     channel: run.thread.channel,
     consumedSources,
     run: {
       id: run.id,
+      outcomeJobId: run.outcomeJobId,
+      outcomeProfileRevisionId: run.outcomeProfileRevisionId,
+      outcomeModelProvider: run.outcomeModelProvider,
+      outcomeModel: run.outcomeModel,
+      delegationRootRunId: run.delegationRootRunId,
+      delegationInvocationId: run.delegationInvocationId,
+      delegationDepth: run.delegationDepth,
+      delegationAwaitingResults: run.delegationRootRunId
+        ? await prisma.agentDelegation.count({ where: { parentRunId: run.id, deliveredAt: null } }) > 0
+        : false,
       triggerId: run.triggerId,
       triggerDeliveryId: run.triggerDeliveryId,
       principalUserId: run.principalUserId,

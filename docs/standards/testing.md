@@ -29,6 +29,13 @@ through Turbo `--only`. The split replaced one runner that held every suite
 and took 25-31 minutes. Tests stay uncached. No build runs while tests import
 its output.
 
+The same runner works on Windows, macOS and Linux. After the Turbo build,
+trusted package scripts run in their package directory through the host's
+shell, with package and workspace binaries on `PATH`. It does not require
+POSIX `sh` on Windows or spawn a `pnpm.cmd` shim as an executable. The launcher
+regression check starts a real child in a path containing spaces and verifies
+argument quoting and nonzero exit propagation.
+
 On a branch, `scripts/ci-scope.mjs` checks the changed paths before installing
 dependencies. API legs run for `api/`, `worker/` (an API dependency), and shared
 `packages/`. Worker legs run for `worker/`, `executor/`, `api/prisma/`, and shared
@@ -52,6 +59,11 @@ arguments. Verify before pushing. Ordinary `pnpm test` still builds through
 Turbo and orders worker before API against one database; never use `--only`
 by itself to imitate the isolated runner.
 
+Local hosted-mode suites also need the deterministic test encryption ring and
+active version from the `test-legs.env` block in `.github/workflows/ci.yml`.
+Export those two fixture values for the run alongside the database URLs;
+without them the dedicated-key startup check fails before those assertions.
+
 ## Browser usability evaluations
 
 Browser UI suites run locally on request, outside the GitHub Actions pipeline.
@@ -65,6 +77,16 @@ individual guides describe database and fixture flags. For example,
 `test:e2e:browser-cloud` uses the managed API, admin, Postgres and Chromium
 lifecycle with a deterministic mediated-provider fixture. Screenshots remain
 local artifacts. UI changes still receive targeted headless visual verification.
+
+**A suite's servers are never `detached` on Windows.** There `detached` means
+no console at all, so every console program the server starts without
+`windowsHide` gets a new, visible one: Vite's `net use` probe at startup opened
+a Windows Terminal window on the developer's desktop for each suite run, every
+minute or two while agents ran suites. Start them attached with
+`windowsHide: true` (which gives them a console with no window, inherited by
+their children) and stop them with `taskkill /t`, as
+[`admin/e2e/navigation/lib/servers.mjs`](../../admin/e2e/navigation/lib/servers.mjs)
+does; keep `detached` for the POSIX process-group kill.
 
 ## Process count and memory
 

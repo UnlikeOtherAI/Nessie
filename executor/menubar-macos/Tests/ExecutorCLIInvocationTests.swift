@@ -3,19 +3,18 @@ import XCTest
 final class ExecutorCLIInvocationTests: XCTestCase {
     private let stateDirectory = "/private/state"
 
-    /// The runtime owns the keys. The app sends a workspace and explicit replace
-    /// choice through stdin, and never handles an invitation credential.
-    func testPairingKeepsSensitiveInputOffTheProcessList() throws {
+    /// The runtime owns the keys and picks the default folders. The app sends
+    /// only its explicit replace choice through stdin, never a folder or an
+    /// invitation credential.
+    func testPairingLeavesFoldersToTheRuntimeAndKeepsInputOffTheProcessList() throws {
         let invocation = try ExecutorCLI.pairingStart(
             apiBaseUrl: "https://api.nessie.works",
-            workspaceRoot: "/private/workspace",
             replace: true,
             stateDirectory: stateDirectory
         )
         XCTAssertEqual(invocation.arguments.first, "pairing-start")
         XCTAssertTrue(invocation.arguments.contains("--pairing-input-stdin"))
         XCTAssertTrue(invocation.arguments.contains("--json"))
-        XCTAssertFalse(invocation.arguments.contains("/private/workspace"))
         XCTAssertFalse(invocation.arguments.contains("--challenge"))
         XCTAssertFalse(invocation.arguments.contains("--workspace"))
 
@@ -23,8 +22,17 @@ final class ExecutorCLIInvocationTests: XCTestCase {
         let parsed = try XCTUnwrap(
             JSONSerialization.jsonObject(with: payload) as? [String: Any]
         )
-        XCTAssertEqual(parsed["replace"] as? Bool, true)
-        XCTAssertEqual(parsed["workspaceRoot"] as? String, "/private/workspace")
+        XCTAssertEqual(parsed as NSDictionary, ["replace": true] as NSDictionary)
+    }
+
+    /// Removal names the connection's own directory and asks for JSON, which
+    /// is where the app reads whether Nessie was told.
+    func testUnpairRemovesOneNamedConnection() {
+        XCTAssertEqual(
+            ExecutorCLI.unpair(stateDirectory: stateDirectory).arguments,
+            ["unpair", "--json", "--state-dir", stateDirectory]
+        )
+        XCTAssertNil(ExecutorCLI.unpair(stateDirectory: stateDirectory).standardInput)
     }
 
     /// The configure call states all three parts of the local policy, because the

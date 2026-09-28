@@ -27,10 +27,12 @@ export const verifyReactionFeedback = async (browser) => {
   const errors = []
   const records = new Map([[ROOT, structuredClone(root)], [REPLY, structuredClone(reply)]])
   let holdNextReads = false
+  let liveRun = false
+  const thinking = []
   try {
     await context.addInitScript(() => {
       localStorage.setItem('nessie.admin.token', 'reaction-fixture')
-      localStorage.setItem('nessie.language', 'en')
+      if (!localStorage.getItem('nessie.language')) localStorage.setItem('nessie.language', 'en-GB')
       const originalFetch = window.fetch.bind(window)
       window.fetch = (input, init) => {
         const url = String(input)
@@ -45,7 +47,13 @@ export const verifyReactionFeedback = async (browser) => {
     await context.route('**/api/**', async (route) => {
       const url = new URL(route.request().url())
       if (url.pathname === '/api/auth/me') return route.fulfill({ json: { data: me } })
-      if (url.pathname.endsWith('/thinking')) return route.fulfill({ json: { data: { runs: [] } } })
+      if (url.pathname.endsWith('/thinking')) {
+        const data = url.pathname.includes('/runs/')
+          ? { entries: thinking, run: { id: RUN, agentId: AGENT, rootMessageId: ROOT, status: 'running' }, truncated: false }
+          : { runs: liveRun ? [{ runId: RUN, agentId: AGENT, rootMessageId: ROOT, startedAt: T0,
+            lastChunkId: thinking.at(-1)?.id ?? null, entries: thinking }] : [] }
+        return route.fulfill({ json: { data } })
+      }
       if (url.pathname.endsWith('/document-streams')) return route.fulfill({ json: { data: [] } })
       if (url.pathname.includes('/messages')) {
         const data = structuredClone(url.pathname.endsWith(`/${ROOT}`) ? { data: { message: records.get(ROOT) } }
@@ -72,6 +80,10 @@ export const verifyReactionFeedback = async (browser) => {
     assert.equal(held.length, 3, 'all three stale reads are held in flight')
     holdNextReads = false
     const emit = (event, data) => {
+      if (event === 'stream.start') liveRun = true
+      if (event === 'stream.done') liveRun = false
+      const kind = { 'stream.reasoning': 'reasoning', 'stream.thinking.status': 'status' }[event]
+      if (kind) thinking.push({ id: data.chunkId, kind, content: data.content, createdAt: T0 })
       if (event === 'message.reaction') {
         const { operation, reaction } = data.mutation
         const record = records.get(reaction.messageId)
@@ -107,6 +119,27 @@ export const verifyReactionFeedback = async (browser) => {
     const screenshotDir = resolve(REPO_ROOT, 'e2e/screenshots/run-stop')
     await mkdir(screenshotDir, { recursive: true })
     await page.screenshot({ fullPage: true, path: resolve(screenshotDir, 'reaction-before-refetch.png') })
+    await emit('stream.reasoning', { runId: RUN, chunkId: '1', content: 'I will choose a joke.' })
+    await emit('stream.delta', { runId: RUN, content: 'The completed joke.' })
+    await emit('stream.thinking.status', { runId: RUN, chunkId: '2', content: 'checking_completion' })
+    const bubble = panel.getByTestId('thinking-bubble')
+    await bubble.getByText('Checking the answer is complete…', { exact: true }).waitFor({ timeout: 500 })
+    assert.equal(await bubble.getByText('I will choose a joke.', { exact: true }).count(), 0)
+    const answerBox = await panel.getByText('The completed joke.', { exact: true }).boundingBox()
+    const bubbleBox = await bubble.boundingBox()
+    assert.ok(answerBox && bubbleBox && bubbleBox.y >= answerBox.y + answerBox.height,
+      'completion status remains below the visible answer')
+    await page.screenshot({ fullPage: true, path: resolve(screenshotDir, 'completion-status.png') })
+    await bubble.getByRole('button', { name: /View Morning Joke/ }).click()
+    const log = page.getByTestId('thought-process-log')
+    await log.getByText('Checking the answer is complete…', { exact: true }).waitFor()
+    await log.getByText('I will choose a joke.', { exact: true }).waitFor()
+    await page.getByRole('button', { name: 'Close thought process', exact: true }).click()
+    await emit('stream.reasoning', { runId: RUN, chunkId: '3', content: 'Now saving the requested record.' })
+    await bubble.getByText('Now saving the requested record.', { exact: true }).waitFor({ timeout: 500 })
+    assert.equal(await bubble.getByText('Checking the answer is complete…', { exact: true }).count(), 0)
+    await emit('stream.done', { runId: RUN })
+    await bubble.waitFor({ state: 'detached', timeout: 500 })
     await emit('message.reaction', change(rootReaction, 'remove'))
     await channel.getByRole('button', { name: /👀/ }).waitFor({ state: 'detached', timeout: 500 })
     assert.equal(await panel.getByTestId('root').getByRole('button', { name: /👀/ }).count(), 0)
@@ -125,6 +158,13 @@ export const verifyReactionFeedback = async (browser) => {
     await page.waitForTimeout(100)
     assert.equal(await newRow.count(), 1, 'cancelled refresh restarts and reconciles the new message')
     await page.screenshot({ fullPage: true, path: resolve(screenshotDir, 'reaction-new-message.png') })
+    await emit('stream.start', { runId: RUN, threadId: THREAD, agentId: AGENT, rootMessageId: ROOT })
+    await emit('stream.thinking.status', { runId: RUN, chunkId: '4', content: 'checking_completion' })
+    await page.evaluate(() => localStorage.setItem('nessie.language', 'cs'))
+    await page.reload()
+    await page.getByTestId('thinking-bubble').getByText('Kontroluji, zda je odpověď úplná…', { exact: true }).waitFor()
+    assert.equal(await page.getByText('checking_completion', { exact: true }).count(), 0, 'status codes never appear as prose')
+    await page.screenshot({ fullPage: true, path: resolve(screenshotDir, 'completion-status-czech-reconnect.png') })
     assert.deepEqual(errors, [])
   } finally {
     held.splice(0).forEach((release) => release())

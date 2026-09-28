@@ -31,7 +31,7 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
     type: 'nessie:screen',
     path: string,
     title: string,
-    section: 'channels' | 'projects' | 'knowledge' | 'admin' | 'search',
+    section: 'channels' | 'comms' | 'projects' | 'knowledge' | 'admin' | 'search',
     screenType: 'root' | 'detail' | 'nested' | 'tabHost' | 'flow',
     depth: number,
     hasBack: boolean,
@@ -171,10 +171,36 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   `--nessie-native-list-column-clearance` while the control is showing and
   `admin/src/styles.css` consumes it, so the column's last row stays reachable
   above a button that never moves.
-  The expanded sheet keeps Message against that bottom edge while the three
-  creation rows extend upward with touch-sized spacing. Its panel uses the
-  WebView's native blur target and a translucent theme tint on iOS and Android;
-  Android versions below 12 use a stronger tint where live blur is unavailable.
+  On a phone's Channels root, the sidebar list is the only scroll owner. Its
+  bottom padding adds `--nessie-native-creation-clearance` (the same height as
+  `NATIVE_CREATION_LANE_CLEARANCE`) to the iPhone tab-bar or Android dock
+  clearance, so the final row can pass above the floating button. Other
+  contextual lists clear the bottom tab bar or dock without that extra space.
+  The hosted admin stylesheet also supplies this value and suppresses the
+  iPhone page-level spacer on contextual roots for already-installed app
+  versions; a native update is not required for this scroll fix to reach them.
+  The expanded sheet keeps Message against that bottom edge while the
+  creation rows extend upward with touch-sized spacing: Project, Channel,
+  Agent, then **Ticket directly above Message** — Ticket follows Message in the
+  web menu too. Ticket is offered only when the admin posts
+  `{ type: 'nessie:creation-options', ticket: true }` (`NativeCreationBridge`,
+  sent while the person has a project `GET /api/projects` returns, and `false`
+  on sign-out); a shell that never hears it — an admin predating Ticket — draws
+  no row, because that admin's handler would ignore it. The same message
+  carries `suspended`, true while any web `kind: 'modal'` overlay is open (the
+  `full-bleed-layers.ts` count that also retires the iPad's list column): the
+  phone hides the floating control then, because over a dialog it covered the
+  dialog's own fields and acted on a list nobody could see. Choosing it calls
+  `__nessieCreateFromPhoneMenu('ticket')`, which opens the same ticket dialog
+  as the web menu (project, then board, remembered on the device). Every badge
+  draws the web menu's own Font Awesome 6 solid glyph at one size (16 pt in a
+  38 pt badge), so no icon reads larger than its neighbours. The panel is glass
+  over the channels list, so it is tinted with **the list's own colour and
+  text colours** (`listSurface`/`listText`/`listTextMuted` on `theme`, below)
+  rather than the chrome `--panel`, which under the Nessie theme is a navy the
+  violet list does not share; it uses the WebView's native blur target on iOS
+  and Android, and Android versions below 12 use a stronger tint where live
+  blur is unavailable.
 
 - **Alerts is reachable on every shell.** The bell stands where there is chrome
   to hold it: the desktop top bar (the Tauri app draws the same bar) and a
@@ -203,13 +229,19 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   it has no effect), so an Android tablet had no in-app Back at all: the key
   backgrounded the app from any depth. Consumption is unchanged
   (`shouldConsumeNativeBack(hasBackDepth)` off the latest back-state — see
-  `nessie:screen` below for what now feeds it). Android's predictive back
-  gesture is opted in alongside it (`android.predictiveBackGestureEnabled` in
-  `mobile/app.json`, per plan §7): React Native 0.81+ (the installed
-  `react-native` is 0.83) moved `BackHandler` onto the invoked-callback-compatible
-  path so the plain `hardwareBackPress` listener keeps firing with the flag
-  on; the system's predictive-back preview only ever shows the launcher,
-  never an in-app screen, and the in-app motion stays the web stack's.
+  `nessie:screen` below for what now feeds it). Predictive Back is disabled in
+  `mobile/app.json`: on an Android 14 emulator with the SDK 55 / React Native
+  0.83 debug build targeting SDK 36, the enabled flag sent a detail-screen
+  hardware Back to the launcher without firing `BackHandler`, even after the
+  shell accepted `nessie:screen.hasBack=true`. The ordinary Back event keeps
+  the admin's shared Back resolver in control until the upstream behavior is
+  verified fixed on device.
+- **The six-tab Android dock preserves full-size labels only when they fit.**
+  When the capped dock width is under 600dp after font scaling (700dp in
+  landscape, where labels sit beside icons), it shows six icon-only targets
+  with their full localized accessibility labels and the same selected
+  indicator. This keeps all destinations reachable at 320dp
+  without clipping longer locale labels or reducing text to unreadable type.
 - **Android runs full screen, and one published number owns its bottom edge.**
   Expo enforces edge-to-edge, which only moves the system bars *over* the app:
   on a tablet that still left the status bar across the top, the system
@@ -316,6 +348,16 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   off, react-native-webview also resets any offset the keyboard forces.
   `hideKeyboardAccessoryView` removes WebKit's up/down/done bar on the iPhone
   and the iPad. Android keeps its scroll view: its page resizes instead.
+  **Only a keyboard covering the window's full bottom edge shortens the
+  frame.** `keyboard-overlap.ts` checks the complete window-relative rectangle
+  supplied by React Native, including its width and bottom edge. A floating
+  or undocked keyboard leaves the frame full-height even when iPadOS reports
+  its actual on-screen coordinates on the first focus after launch/refresh.
+  Reading only its top edge cropped the whole WebView at that floating
+  keyboard's height and exposed a large band of the native blue background.
+  Window-relative coordinates also preserve the correct overlap in Split
+  View and Stage Manager. The geometry and repeated dock/float/hide sequence
+  are pinned in `mobile/src/lib/keyboard-overlap.test.ts`.
 - **iPad: the page reaches the window floor.** The shell marks the frame
   `has-native-ipad-shell`, which zeroes `.admin-shell > main`'s home-indicator
   padding. That padding left a band under every surface, and a detached
@@ -340,6 +382,17 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   iPhone and iPad top bars stayed white under Nessie.
   `admin/test/native-chrome-theme.test.ts` fails a chrome rule that forgets
   the element.
+
+  `theme` also carries `listSurface`, `listText` and `listTextMuted`: the
+  background, `--tx` and `--tx2` of the navigation list the creation control
+  floats over (`.admin-sidebar-nav`), read off **the list itself** rather than
+  the probe. The list is not always painted from the chrome palette — on a
+  phone in focus mode it is the paper work surface while the chrome stays
+  charcoal — and the creation sheet must match what is under it. The fields
+  ride only while that list is mounted; the shell keeps the last values
+  otherwise, and a list that mounts later dispatches `nessie:native-list-surface`
+  so the bridge reads it again. A shell whose admin never sends them tints the
+  sheet with the chrome palette, as before.
 
   The iPad section strip uses the published `--accent` as a filled selected
   pill and the published `--on-accent` as its selected label/icon colour.
@@ -424,7 +477,7 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
     type: 'nessie:screen',   // the bridge message discriminant
     path: string,
     title: string,
-    section: 'channels' | 'projects' | 'knowledge' | 'admin' | 'search',
+    section: 'channels' | 'comms' | 'projects' | 'knowledge' | 'admin' | 'search',
     screenType: 'root' | 'detail' | 'nested' | 'tabHost' | 'flow',
     depth: number,
     hasBack: boolean,
@@ -449,7 +502,7 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   has arrived it is authoritative and a `nessie:back-state` arriving after it
   no longer overrides Back consumption.
 - **`nessie:attention { badges: Record<section, number> }`** carries a badge
-  count per tab section (`section` the same five-value union as above,
+  count per tab section (`section` the same six-value union as above,
   replacing the earlier three-field `{ assignedWork, channels, knowledge,
   total }` shape). `isAttentionMessage` guards it;
   `native-shell-presentation.ts` `attentionBadges`/`nativeAttentionTotal`
@@ -471,6 +524,28 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   `/admin`. `/settings` itself is untouched as an address; only the tap is
   mapped, because a tab names a section and installed apps cannot be updated
   from here.
+- **Clients across native shell versions.** The current native shell has a Clients
+  tab backed by `/comms` and advertises its accepted tab sections in
+  `window.__nessieNativeShell.screenSections`. The hosted admin still exposes
+  Clients from the account menu on older installed shells. Those shells accept
+  only their five original tab section names in `nessie:screen`; an unknown
+  `comms` section would be discarded and leave native title and Back chrome
+  stale. The shared bridge projects the internal `comms` section onto the last
+  recognized tab section only when the shell does not advertise its support.
+  It still sends the real Clients path, screen type, depth, title and Back
+  state, so the highlighted tab stays where the person entered while the
+  chrome tracks the screen. New
+  shells accept `comms` directly and select the Clients tab. The native badge
+  stays zero until the admin publishes an authorized Clients count.
+  On iPhone the native tab bar has four direct destinations — Channels,
+  Clients, Projects and Knowledge — plus **More**. More opens a native action
+  sheet with Admin and Search; those choices select their original sections
+  through the same tab ledger, and Cancel preserves the current section.
+  When Admin or Search is active, More carries the selected indicator and the
+  two sections' combined attention count. This is the accepted native iPhone
+  overflow behavior. A UIKit-generated sixth-tab More list would be clipped
+  by this shell's tab-bar-height host around the persistent WebView. The iPad
+  keeps its separate native top-row presentation of all destinations.
 - **`nessie:account.language` selects native wrapper copy.** The account
   message carries the selected supported locale (`en-GB`, `en-US`, `cs`, `de`,
   `fr`, `it`, or `es`) alongside identity and presence. Mobile validates it,

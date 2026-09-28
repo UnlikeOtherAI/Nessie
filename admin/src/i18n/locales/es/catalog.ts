@@ -1,0 +1,81 @@
+import type { TranslationNamespace } from '../../namespaces'
+import accountMenu from './accountMenu.json'
+import shell from './shell.json'
+import projects from './projects.json'
+import settings from './settings.json'
+import nativeShell from './nativeShell.json'
+import common from './common.json'
+import feedback from './feedback.json'
+import inbox from './inbox.json'
+import dashboards from './dashboards.json'
+import auth from './auth.json'
+import search from './search.json'
+import knowledgeFinder from './knowledgeFinder.json'
+import knowledgeContent from './knowledgeContent.json'
+import spreadsheet from './spreadsheet.json'
+import channels from './channels.json'
+import agentConversations from './agentConversations.json'
+import agents from './agents.json'
+import agentPage from './agentPage.json'
+import specialistTeams from './specialistTeams.json'
+import opsBudget from './opsBudget.json'
+import operations from './operations.json'
+import billing from './billing.json'
+import triggers from './triggers.json'
+import mailConnections from './mailConnections.json'
+import comms from './comms.json'
+import workflows from './workflows.json'
+import taskSets from './taskSets.json'
+import apps from './apps.json'
+import browserCloud from './browserCloud.json'
+import announcements from './announcements.json'
+import deepWater from './deepWater.json'
+import workflowTools from './workflowTools.json'
+import settingsConnections from './settingsConnections.json'
+import commsCrm from './commsCrm.json'
+import commsSavedReplies from './commsSavedReplies.json'
+import modelTiers from './modelTiers.json'
+import executors from './executors.json'
+import statusSentences from './statusSentences.json'
+
+/** Complete runtime resources for this locale. */
+export default {
+  accountMenu,
+  shell,
+  projects,
+  settings,
+  nativeShell,
+  common,
+  feedback,
+  inbox,
+  dashboards,
+  auth,
+  search,
+  knowledgeFinder,
+  knowledgeContent,
+  spreadsheet,
+  channels,
+  agentConversations,
+  agents,
+  agentPage,
+  specialistTeams,
+  opsBudget,
+  operations,
+  billing,
+  triggers,
+  mailConnections,
+  comms,
+  workflows,
+  taskSets,
+  apps,
+  browserCloud,
+  announcements,
+  deepWater,
+  workflowTools,
+  settingsConnections,
+  commsCrm,
+  commsSavedReplies,
+  modelTiers,
+  executors,
+  statusSentences,
+} satisfies Record<TranslationNamespace, unknown>

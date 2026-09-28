@@ -237,7 +237,9 @@ test('the gate admits an operator verb to a shared agent on the operator arm alo
   assert.equal(allowed('ticket_board_create', operator), true)
   assert.equal(allowed('ticket_board_create', { liveRequester: true }), false)
   // The arm opens operator verbs only: other act-as-user tools stay shut.
-  for (const toolId of ['agent_create', 'agent_bind_channel', 'send_message', 'agent_trigger_delete']) {
+  for (const toolId of [
+    'agent_create', 'agent_design_discover', 'agent_bind_channel', 'send_message', 'agent_trigger_delete',
+  ]) {
     assert.equal(allowed(toolId, operator), false, toolId)
   }
   // An explicit deny still wins.
@@ -249,8 +251,10 @@ test('standing work and account discovery run only on a live person\'s turn, on 
     'ticket_board_column_create', 'ticket_board_column_update', 'kb_space_create', 'account_connections_list']
   assert.deepEqual(
     BUILTIN_TOOL_DEFINITIONS.filter((tool) => tool.requiresLiveRequester).map((tool) => tool.id).sort(),
-    [...live].sort(),
+    [...live, 'agent_design_discover'].sort(),
   )
+  // Designer discovery also needs a live requester, but never opens the PA arm.
+  assert.equal(allowed('agent_design_discover', { liveRequester: true }, null, 'personal_assistant'), false)
   for (const toolId of live) {
     // The Personal Assistant's arm opens on the schedules it fires too: not for these.
     assert.equal(allowed(toolId, { liveRequester: true }, null, 'personal_assistant'), true, toolId)

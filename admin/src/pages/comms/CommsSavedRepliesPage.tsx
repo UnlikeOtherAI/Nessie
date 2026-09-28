@@ -1,0 +1,203 @@
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Link, useNavigate } from 'react-router-dom'
+import { useQueryClient } from '@tanstack/react-query'
+import { PageBody } from '../../components/shared/PageBody'
+import { Dialog } from '../../components/shared/Dialog'
+import { FormActions } from '../../components/shared/FormActions'
+import { FormField } from '../../components/shared/FormField'
+import { Input } from '../../components/shared/FormControls'
+import { QueryState } from '../../components/shared/QueryState'
+import { ScreenHeader } from '../../components/shared/ScreenHeader'
+import {
+  useCreateSavedReply, useSavedReplies, useTeamReplySpaces,
+} from '../../facades/comms-saved-replies/hooks'
+import { importSavedReplies, parseSavedReplyExport } from '../../facades/comms-saved-replies/import'
+import { savedReplyKeys } from '../../facades/comms-saved-replies/keys'
+import { useCreateKnowledgeSpace } from '../../facades/knowledge/hooks'
+import { knowledgeKeys } from '../../facades/knowledge/keys'
+import { useTeams } from '../../facades/projects/hooks'
+import { useApiClient } from '../../providers/ApiClientProvider'
+
+export const CommsSavedRepliesPage = () => {
+  const { t } = useTranslation('commsSavedReplies')
+  const api = useApiClient()
+  const navigate = useNavigate()
+  const queryClient = useQueryClient()
+  const teams = useTeams()
+  const [teamId, setTeamId] = useState('')
+  const selectedTeam = teams.isSuccess
+    ? teams.data.find((team) => team.id === teamId) ?? teams.data[0] : undefined
+  const spaces = useTeamReplySpaces(selectedTeam?.id ?? '')
+  const [spaceId, setSpaceId] = useState('')
+  const teamSpaces = spaces.isSuccess ? spaces.data : []
+  const selectedSpace = teamSpaces.find((space) => space.id === spaceId) ?? teamSpaces[0]
+  const [query, setQuery] = useState('')
+  const replies = useSavedReplies(selectedSpace?.id ?? '', query)
+  const createSpace = useCreateKnowledgeSpace()
+  const createReply = useCreateSavedReply()
+  const [newSpaceName, setNewSpaceName] = useState('')
+  const [newReplyTitle, setNewReplyTitle] = useState('')
+  const [notice, setNotice] = useState('')
+  const [importing, setImporting] = useState(false)
+  const [dialog, setDialog] = useState<'reply' | 'import' | 'space' | null>(null)
+  const hits = replies.data?.pages.flatMap((page) => page.hits) ?? []
+
+  const addSpace = async () => {
+    if (!selectedTeam || !newSpaceName.trim()) return
+    try {
+      const space = await createSpace.mutateAsync({
+        name: newSpaceName.trim(), projectId: selectedTeam.projectId,
+        teamId: selectedTeam.id, visibility: 'team',
+      })
+      setSpaceId(space.id)
+      await queryClient.invalidateQueries({ queryKey: savedReplyKeys.spaces(selectedTeam.id) })
+      setNewSpaceName('')
+      setDialog(null)
+      setNotice(t('spaceCreated'))
+    } catch { setNotice(t('spaceCreateFailed')) }
+  }
+
+  const importFile = async (file: File) => {
+    if (!selectedSpace?.canWrite) return
+    setNotice('')
+    setImporting(true)
+    try {
+      if (file.size > 2_000_000) throw new Error('Export exceeds size limit')
+      const rows = parseSavedReplyExport(await file.text())
+      const result = await importSavedReplies(api, selectedSpace.id, rows)
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: savedReplyKeys.all }),
+        queryClient.invalidateQueries({ queryKey: knowledgeKeys.pages(selectedSpace.id) }),
+      ])
+      setNotice(t('importDone', result))
+      setDialog(null)
+    } catch { setNotice(t('importFailed')) }
+    finally { setImporting(false) }
+  }
+
+  const addReply = async () => {
+    if (!selectedSpace?.canWrite || !newReplyTitle.trim()) return
+    try {
+      const page = await createReply.mutateAsync({
+        space: selectedSpace, page: { title: newReplyTitle.trim() },
+      })
+      setNewReplyTitle('')
+      setDialog(null)
+      void navigate(`/knowledge-base/spaces/${encodeURIComponent(page.spaceId)}?pageId=${encodeURIComponent(page.id)}`)
+    } catch { setNotice(t('replyCreateFailed')) }
+  }
+
+  return <div className="flex h-full min-h-0 flex-col">
+    <ScreenHeader title={t('title')} />
+    <PageBody>
+      <div className="grid w-full max-w-4xl gap-4">
+        <QueryState query={teams} loadingLabel={t('loading')} errorLabel={t('loadFailed')}>
+          {() => selectedTeam ? <label className="grid gap-1 text-sm">
+            <span>{t('team')}</span>
+            <select className="admin-input" onChange={(event) => { setTeamId(event.target.value); setSpaceId('') }}
+              value={selectedTeam.id}>
+              {teams.data?.map((team) => <option key={team.id} value={team.id}>{team.name}</option>)}
+            </select>
+          </label> : <p className="text-sm text-[var(--tx2)]">{t('noTeams')}</p>}
+        </QueryState>
+        {selectedTeam ? <QueryState query={spaces} loadingLabel={t('loading')} errorLabel={t('loadFailed')}>
+          {() => <>
+            {teamSpaces.length ? <>
+              <label className="grid gap-1 text-sm">
+                <span>{t('space')}</span>
+                <select className="admin-input" onChange={(event) => setSpaceId(event.target.value)}
+                  value={selectedSpace?.id ?? ''}>
+                  {teamSpaces.map((space) => <option key={space.id} value={space.id}>{space.name}</option>)}
+                </select>
+              </label>
+              <div className="flex flex-wrap items-center gap-2">
+                {selectedSpace?.canWrite ? <button className="admin-button admin-button-primary"
+                  onClick={() => setDialog('reply')} type="button">{t('newReplyAction')}</button> : null}
+                {selectedSpace?.canWrite ? <button className="admin-button admin-button-secondary"
+                  onClick={() => setDialog('import')} type="button">{t('importAction')}</button> : null}
+                {selectedSpace ? <Link className="admin-button admin-button-secondary"
+                  to={`/knowledge-base/spaces/${encodeURIComponent(selectedSpace.id)}`}>
+                  {t('openKnowledge')}
+                </Link> : null}
+              </div>
+            </> : <div className="flex flex-wrap items-center gap-3 text-sm">
+              <span>{t('noSpaces')}</span>
+              <button className="admin-button admin-button-primary" onClick={() => setDialog('space')}
+                type="button">{t('createSpace')}</button>
+            </div>}
+            {selectedSpace ? <section className="grid gap-3">
+              <label className="grid gap-1 text-sm">
+                <span>{t('search')}</span>
+                <input className="admin-input" onChange={(event) => setQuery(event.target.value)} value={query} />
+              </label>
+              <QueryState query={replies} loadingLabel={t('loading')} errorLabel={t('loadFailed')}>
+                {() => <div className="grid gap-2">
+                  {hits.length ? hits.map(({ page }) => <div className="rounded-lg border border-[var(--line)] p-3"
+                    key={page.id}>
+                    <Link className="font-medium" to={`/knowledge-base/spaces/${encodeURIComponent(page.spaceId)}?pageId=${encodeURIComponent(page.id)}`}>
+                      {page.title}
+                    </Link>
+                    <p className="text-sm text-[var(--tx2)]">{page.status === 'published'
+                      ? t('published') : t('draft')}</p>
+                    {page.summary ? <p className="text-sm text-[var(--tx2)]">{page.summary}</p> : null}
+                  </div>) : <p className="text-sm text-[var(--tx2)]">{t('empty')}</p>}
+                  {replies.hasNextPage ? <button className="admin-button admin-button-secondary justify-self-start"
+                    disabled={replies.isFetchingNextPage} onClick={() => void replies.fetchNextPage()} type="button">
+                    {t('more')}
+                  </button> : null}
+                </div>}
+              </QueryState>
+            </section> : null}
+          </>}
+        </QueryState> : null}
+        {notice ? <p role="status" className="text-sm text-[var(--tx2)]">{notice}</p> : null}
+      </div>
+    </PageBody>
+    <Dialog onClose={() => setDialog(null)} open={dialog === 'reply'} title={t('createReply')}>
+      <div className="grid gap-4">
+        <FormField label={t('newReply')} required>
+          <Input maxLength={240} onChange={(event) => setNewReplyTitle(event.target.value)} value={newReplyTitle} />
+        </FormField>
+        <FormActions>
+          <button className="admin-button admin-button-secondary" onClick={() => setDialog(null)}
+            type="button">{t('cancel')}</button>
+          <button className="admin-button admin-button-primary" disabled={!newReplyTitle.trim() || createReply.isPending}
+            onClick={() => void addReply()} type="button">{t('createReply')}</button>
+        </FormActions>
+      </div>
+    </Dialog>
+    <Dialog onClose={() => setDialog(null)} open={dialog === 'import'} title={t('importTitle')}>
+      <div className="grid gap-4 text-sm">
+        <p>{t('importSummary')}</p>
+        <details><summary className="cursor-pointer">{t('importFormat')}</summary>
+          <p className="mt-2 text-[var(--tx2)]">{t('importHelp')}</p>
+        </details>
+        <label className="grid gap-2">
+          <span>{t('importAction')}</span>
+          <input accept="application/json,.json" disabled={importing} type="file"
+            onChange={(event) => {
+              const file = event.target.files?.[0]
+              if (file) void importFile(file)
+              event.target.value = ''
+            }} />
+        </label>
+      </div>
+    </Dialog>
+    <Dialog onClose={() => setDialog(null)} open={dialog === 'space'} title={t('createSpace')}>
+      <div className="grid gap-4">
+        <FormField label={t('newSpace')} required>
+          <Input maxLength={200} onChange={(event) => setNewSpaceName(event.target.value)} value={newSpaceName} />
+        </FormField>
+        <FormActions>
+          <button className="admin-button admin-button-secondary" onClick={() => setDialog(null)}
+            type="button">{t('cancel')}</button>
+          <button className="admin-button admin-button-primary" disabled={!newSpaceName.trim() || createSpace.isPending}
+            onClick={() => void addSpace()} type="button">{t('createSpace')}</button>
+        </FormActions>
+      </div>
+    </Dialog>
+  </div>
+}
+
+export default CommsSavedRepliesPage

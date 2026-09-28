@@ -36,6 +36,7 @@ const buildApp = () => {
   const app = Fastify({ logger: false })
   const deps = {
     isAgentAccessibleToActor: async () => true,
+    resolveAgentTriggerHolder: async () => ({ authorUserId: null }),
     isWorkflowInstallationAccessibleToActor: async () => true,
     prisma: untouchable,
     requireActorContext: () => actorContext,

@@ -62,12 +62,16 @@ test('section titles truncate instead of wrapping in a narrow Channels sidebar',
 test('the Channels and Projects sidebars share the compact guided tree geometry', () => {
   const sidebar = readSource('../src/layouts/admin-shell/SidebarNav.tsx')
   const projects = readSource('../src/layouts/admin-shell/SidebarProjectsSection.tsx')
+  const projectRows = readSource('../src/layouts/admin-shell/ProjectSectionRows.tsx')
   const styles = readSource('../src/styles.css')
 
   assert.match(sidebar, /admin-sb-item sidebar-threads group/)
   assert.doesNotMatch(sidebar, /sidebar-top-level/)
   assert.match(projects, /className="sidebar-project-group"/)
   assert.match(projects, /className="sidebar-project-children"/)
+  const reservedDisclosureColumn = /SidebarTreeLeading>\s*<span aria-hidden="true" className="h-4 w-4"/g
+  assert.equal(projectRows.match(reservedDisclosureColumn)?.length, 2)
+  assert.match(projectRows, /\{rowIcon\(section\.icon\)\}/)
   assert.match(
     styles,
     /\.admin-sidebar-nav \.admin-sidebar-scroll\s*\{[\s\S]*?padding: 14px 16px 14px 4px;/,
@@ -78,9 +82,10 @@ test('the Channels and Projects sidebars share the compact guided tree geometry'
     styles.indexOf('}', projectChildrenStart),
   )
   assert.notEqual(projectChildrenStart, -1)
-  assert.match(projectChildrenRule, /margin-left: 21px;/)
-  assert.match(projectChildrenRule, /padding-left: 6px;/)
+  assert.match(projectChildrenRule, /margin-left: 24px;/)
+  assert.match(projectChildrenRule, /padding-left: 7px;/)
   assert.match(projectChildrenRule, /border-left: 1px solid var\(--sep\);/)
+  assert.match(styles, /\.sidebar-project-board-tree\s*\{\s*margin-left: 16px;/)
   assert.match(
     styles,
     /\.admin-sidebar-nav \.admin-sb-item\.sidebar-threads\s*\{[\s\S]*?min-height: 32px;[\s\S]*?padding: 0 10px;/,
@@ -175,6 +180,19 @@ test('a starred direct-message entry is removed from its original sidebar locati
   assert.match(source, /starredAgentIds\.has\(agent\.id\) \|\| starredChannelIds\.has\(agent\.dmChannelId\)/)
   assert.match(source, /starredChannelIds\.has\(group\.dmChannelId\)/)
   assert.match(source, /starredUserIds\.has\(person\.id\)/)
+})
+
+test("the viewer's own DM sits directly below the Personal Assistant", () => {
+  const source = readSource('../src/layouts/admin-shell/SidebarDmSection.tsx')
+  const assistant = source.lastIndexOf('<PersonalAssistantSidebarEntry')
+  const viewer = source.indexOf('renderPersonRow(viewer)')
+  const productAssistants = source.indexOf('sidebarProductAssistants.map(')
+
+  // A starred PA renders nothing here, which leaves the viewer first; a
+  // starred viewer is skipped by `renderPersonRow` like any starred person.
+  assert.ok(assistant > 0 && assistant < viewer, 'the viewer follows the Personal Assistant')
+  assert.ok(viewer < productAssistants, 'and precedes every other Direct-messages row')
+  assert.equal(source.split('renderPersonRow(viewer)').length, 2, 'the viewer is drawn once')
 })
 
 test('group participant labels compact in every sidebar location without consuming the row click', () => {

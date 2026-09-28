@@ -39,15 +39,19 @@ export type ExternalAuthRecoveryExchange = (
  * serializes process-local replays, while the pending record remains durable
  * until this completion clears it. A stale state does not consume a newer launch.
  */
+type ExternalAuthExchange = (input: {
+  code: string
+  codeVerifier: string
+  providerId: string
+  redirectUri: string
+  theme?: string
+}) => Promise<void>
+
 export const completeExternalAuthCallback = async (input: {
+  /** Signs the exchanged account in beside the current one ("Add another account"). */
+  addAccount: ExternalAuthExchange
   envelope: ExternalAuthCallbackEnvelope
-  login: (input: {
-    code: string
-    codeVerifier: string
-    providerId: string
-    redirectUri: string
-    theme?: string
-  }) => Promise<void>
+  login: ExternalAuthExchange
   recoveryExchange: ExternalAuthRecoveryExchange
   waitForSessionReady: () => Promise<AuthSessionState>
 }): Promise<ExternalAuthCompletionResult> => {
@@ -66,10 +70,13 @@ export const completeExternalAuthCallback = async (input: {
   // the session, and the old team's channels, threads and documents do not
   // exist in the new one — returning there lands on not-found, so a completed
   // switch goes to the home every team has. Cancel or failure changed
-  // nothing, so the person stays exactly where they were standing.
+  // nothing, so the person stays exactly where they were standing. An added
+  // account is the same shape: it opens at its own home, and a cancelled one
+  // leaves the current account where it was.
   const capturedPath = safeReturnPath(claim.pending.returnPath, DEFAULT_RETURN_PATH)
-  const successPath = claim.pending.targetTeam ? DEFAULT_RETURN_PATH : capturedPath
-  const failurePath = claim.pending.targetTeam ? capturedPath : LOGIN_PATH
+  const leavesCurrentPlace = Boolean(claim.pending.targetTeam || claim.pending.addAccount)
+  const successPath = leavesCurrentPlace ? DEFAULT_RETURN_PATH : capturedPath
+  const failurePath = leavesCurrentPlace ? capturedPath : LOGIN_PATH
   if (claim.kind === 'state-mismatch') {
     return {
       claimed: false,
@@ -118,6 +125,8 @@ export const completeExternalAuthCallback = async (input: {
         })
       }
       await input.recoveryExchange(exchangeInput, pending.targetTeam)
+    } else if (pending.addAccount) {
+      await input.addAccount(exchangeInput)
     } else {
       await input.login(exchangeInput)
     }

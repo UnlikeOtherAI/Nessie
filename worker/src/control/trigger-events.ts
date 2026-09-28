@@ -3,6 +3,8 @@ import { isJsonRecord } from '@nessie/runtime'
 import type { TriggerEventDispatchJobPayload } from '@nessie/schemas'
 import { queueTriggerRun } from './trigger-run.js'
 import { queueWorkflowTriggerRun } from './workflow-trigger-run.js'
+import { EMAIL_RECEIVED_EVENT_TYPE } from './comms-arrival-triggers.js'
+import { canReceiveEmailArrival, loadEmailArrivalOwner } from './comms-arrival-access.js'
 
 const matchesEventTriggerConfig = (
   config: unknown,
@@ -32,6 +34,14 @@ export const dispatchEventTriggers = async (
   prisma: PrismaClient,
   input: TriggerEventDispatchJobPayload,
 ): Promise<void> => {
+  const isMailArrival = input.eventType === EMAIL_RECEIVED_EVENT_TYPE
+  const mailOwner = isMailArrival && input.actorContext.actor.actorType === 'user'
+    ? await loadEmailArrivalOwner(prisma, {
+      connectionId: input.payload['connectionId'],
+      organizationId: input.actorContext.tenant.organizationId,
+      ownerUserId: input.actorContext.actor.actorId,
+    }) : null
+  if (isMailArrival && !mailOwner) return
   const triggers = await prisma.agentTrigger.findMany({
     where: {
       enabled: true,
@@ -82,6 +92,13 @@ export const dispatchEventTriggers = async (
   })
 
   for (const trigger of triggers) {
+    if (mailOwner && !(await canReceiveEmailArrival(prisma, {
+      ownerUserId: mailOwner,
+      organizationId: input.actorContext.tenant.organizationId,
+      config: trigger.config,
+      targetChannelId: trigger.targetChannelId,
+      workflow: trigger.workflowInstallation !== null,
+    }))) continue
     if (!matchesEventTriggerConfig(trigger.config, input.eventType, input.payload)) {
       continue
     }

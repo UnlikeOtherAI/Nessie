@@ -27,6 +27,8 @@ export type SidebarPerson = {
   label: string
   avatarUrl?: string | null
   avatarAttachmentId?: string | null
+  /** The signed-in person themselves: their own DM, pinned below the PA. */
+  isViewer?: boolean
 }
 // The sidebar names an agent by its id and lets the agent identity directory
 // resolve the picture. `agentId` is null for an external-agent channel with no

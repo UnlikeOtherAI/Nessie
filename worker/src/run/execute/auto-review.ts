@@ -1,17 +1,15 @@
-import { BUILTIN_TOOL_DEFINITIONS, type InferenceResult, type InvocationRecord } from '@nessie/runtime'
+import { BUILTIN_TOOL_DEFINITIONS, TOOL_CATALOG_NAME,
+  type InferenceResult, type InvocationRecord } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import { z } from 'zod'
 
 import { executorToolName } from '../executor-toolset.js'
 import { truncateToolResult, stableJsonStringify } from '../tool-util.js'
 import type { RunContext } from './types.js'
+import type { RunUtilityOptions } from './run-inference.js'
 
-/** The only deferred-MCP controls that never leave the worker process. */
-export const LOCAL_MCP_DIRECTORY_TOOL_NAMES = new Set([
-  'mcp_find_tools',
-  'mcp_load_tools',
-  'mcp_drop_tools',
-])
+/** Catalog selection changes context only; it is not an external action. */
+export const LOCAL_MCP_DIRECTORY_TOOL_NAMES = new Set([TOOL_CATALOG_NAME])
 
 /** The executor operations that can cause an action, rather than observe one. */
 export const EXECUTOR_ACTUATION_TOOL_NAMES = new Set([
@@ -100,25 +98,18 @@ export const reviewProposedToolAction = async (
   runUtility: (
     messages: Array<{ content: string; role: 'system' | 'user' }>,
     tools: [],
+    options?: RunUtilityOptions,
   ) => Promise<InferenceResult>,
   input: { args: Record<string, unknown>; toolName: string },
 ): Promise<AutoReviewResult & { invocations: InvocationRecord[] }> => {
   let result: InferenceResult
   try {
-    result = await runUtility(reviewerMessages(input.toolName, input.args), [])
+    result = await runUtility(reviewerMessages(input.toolName, input.args), [], { utilityPurpose: 'reviewer' })
   } catch {
     return { ...unavailable(), invocations: [] }
   }
 
-  // The execution ledger receives main and utility calls through one sink.
-  // Preserve the provider record while identifying this one metered call.
-  const invocations = result.invocations.map((invocation) => ({
-    ...invocation,
-    metadata: {
-      ...invocation.metadata,
-      utilityPurpose: 'reviewer',
-    },
-  }))
+  const { invocations } = result
 
   const parsed = reviewerResponseSchema.safeParse(parseJsonObject(result.outputText))
   if (!parsed.success) {

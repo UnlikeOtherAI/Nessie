@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react'
 import type { AgentRecord, ChannelRecord } from '../../lib/api-client'
 import { useTabParam } from '../../navigation/useTabParam'
-import { CHANNEL_TABS, isAgentsTabAvailable, isConversationAgentTabAvailable, isConversationTriggersTabAvailable, isConversationTodosTabAvailable, resolveConversationAgent, type ChannelTab } from '../../components/features/channels/channel-tabs'
+import { useAgentDmHasConversations } from './useAgentDmHasConversations'
+import { CHANNEL_TABS, isAgentsTabAvailable, isConversationAgentTabAvailable, isConversationsTabAvailable, isConversationTriggersTabAvailable, isConversationTodosTabAvailable, resolveConversationAgent, type ChannelTab } from '../../components/features/channels/channel-tabs'
 
 // Which section of a conversation is showing, in one place.
 //
@@ -19,6 +20,11 @@ import { CHANNEL_TABS, isAgentsTabAvailable, isConversationAgentTabAvailable, is
 type ChannelTabInput = {
   activeChannel: ChannelRecord | null | undefined
   boundAgents: AgentRecord[]
+  /**
+   * Whether this page has room for an agent DM's conversations as a column
+   * (`useConversationsColumnFit`); null until it has been measured.
+   */
+  conversationsColumnFits: boolean | null
   isConversationSurface: boolean
   isOwner: boolean
   isPersonalAssistantConversation: boolean
@@ -28,12 +34,21 @@ type ChannelTabInput = {
   // conversation's To-dos land on Messages every time.
   participantsSettled: boolean
   personalAssistantAgent: AgentRecord | null
+  /** The route names a thread — any thread, General included — so this is not the DM's home. */
+  threadRoute: boolean
 }
 
 export type ChannelTabState = {
   agentTabAvailable: boolean
   agentsTabAvailable: boolean
   conversationAgent: AgentRecord | null
+  /**
+   * An agent DM whose conversations stand as a column beside it, on every
+   * route, once it holds one; where there is no room, `conversationsTabAvailable`
+   * offers the same list as a section instead.
+   */
+  conversationsColumnShown: boolean
+  conversationsTabAvailable: boolean
   triggersTabAvailable: boolean
   setActiveTab: (tab: ChannelTab) => void
   todosTabAvailable: boolean
@@ -43,19 +58,37 @@ export type ChannelTabState = {
 export const useChannelTab = ({
   activeChannel,
   boundAgents,
+  conversationsColumnFits,
   isConversationSurface,
   isOwner,
   isPersonalAssistantConversation,
   participantsSettled,
   personalAssistantAgent,
+  threadRoute,
 }: ChannelTabInput): ChannelTabState => {
-  const [activeTab, setActiveTab] = useTabParam('tab', CHANNEL_TABS, 'messages')
   const conversationAgent = resolveConversationAgent({
     boundAgents,
     isConversationSurface,
     isPersonalAssistantConversation,
     personalAssistantAgent,
   })
+  const agentDm = activeChannel?.type === 'dm' && conversationAgent !== null
+  const hasConversations = useAgentDmHasConversations({
+    agentId: agentDm ? conversationAgent.id : null,
+    channelId: agentDm ? activeChannel.id : null,
+  })
+  const conversationsTabAvailable = isConversationsTabAvailable({
+    agentDm,
+    columnFits: conversationsColumnFits,
+    hasConversations,
+  })
+  // Where the list is a tab it is the first one, and the one the DM's home
+  // opens on: the home is there to pick a conversation or start one. Inside a
+  // conversation the reader came to read it, so it opens on Messages. Every
+  // unavailable section degrades to the opening one, as `useTabParam` degrades
+  // to its fallback.
+  const openingTab: ChannelTab = conversationsTabAvailable && !threadRoute ? 'conversations' : 'messages'
+  const [activeTab, setActiveTab] = useTabParam('tab', CHANNEL_TABS, openingTab)
   const agentsTabAvailable = isAgentsTabAvailable({
     boundAgentCount: boundAgents.length,
     conversationAgent,
@@ -77,17 +110,24 @@ export const useChannelTab = ({
     agent: agentTabAvailable,
     agents: agentsTabAvailable,
     automations: !isConversationSurface,
+    conversations: conversationsTabAvailable,
     files: true,
     messages: true,
     triggers: triggersTabAvailable,
     'to-dos': todosTabAvailable,
   }
   const selectedTabAvailable = tabAvailability[activeTab]
+  // The page's width, and in an agent DM whether it holds a conversation, are
+  // facts a section can wait on: before they are known a Conversations tab is
+  // "not known yet", not "gone".
+  const settled = participantsSettled
+    && conversationsColumnFits !== null
+    && (!agentDm || hasConversations !== null)
   // Hold the selection through the loading window rather than falling back to
   // Messages; the panels render nothing until their agent resolves, so the
   // cost is an empty pane for a beat instead of a lost deep link.
   const visibleActiveTab: ChannelTab =
-    selectedTabAvailable || !participantsSettled ? activeTab : 'messages'
+    selectedTabAvailable || !settled ? activeTab : openingTab
 
   // A channel whose last agent left keeps `?tab=agents` in the address bar
   // otherwise, and the URL would then describe a tab nobody can see. The
@@ -97,13 +137,15 @@ export const useChannelTab = ({
   const setActiveTabRef = useRef(setActiveTab)
   setActiveTabRef.current = setActiveTab
   useEffect(() => {
-    if (participantsSettled && !selectedTabAvailable) setActiveTabRef.current('messages')
+    if (settled && !selectedTabAvailable) setActiveTabRef.current(openingTab)
   }, [
     activeTab,
-    participantsSettled,
+    openingTab,
+    settled,
     selectedTabAvailable,
     agentTabAvailable,
     agentsTabAvailable,
+    conversationsTabAvailable,
     isConversationSurface,
     triggersTabAvailable,
     todosTabAvailable,
@@ -113,6 +155,8 @@ export const useChannelTab = ({
     agentTabAvailable,
     agentsTabAvailable,
     conversationAgent,
+    conversationsColumnShown: agentDm && conversationsColumnFits === true && hasConversations === true,
+    conversationsTabAvailable,
     triggersTabAvailable,
     setActiveTab,
     todosTabAvailable,

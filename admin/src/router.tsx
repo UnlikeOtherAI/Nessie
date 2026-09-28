@@ -31,6 +31,13 @@ import {
   CompanyConnectionsPage,
   ComputersPage,
   ConnectedMailPage,
+  CommsPage,
+  CommsDashboardPage,
+  CommsAccountsPage,
+  CommsCustomersPage,
+  CommsCustomerDetailPage,
+  CommsCrmSettingsPage,
+  CommsSavedRepliesPage,
   ConnectionsPage,
   DocumentWindowPage,
   ExecutorDetailPage,
@@ -52,6 +59,8 @@ import {
   OverviewPage,
   PairedAgentDetailPage,
   PeoplePage,
+  GooglePage,
+  GoogleAccountPage,
   PersonalAccountPage,
   PersonalUsagePage,
   PolicyPage,
@@ -125,7 +134,7 @@ const RootRouteRedirect = () => {
   )
 }
 
-// `/admin` and `/settings` are list roots (docs/navigation/overview.md §1): on
+// `/admin`, `/settings` and `/comms` are list roots (docs/navigation/overview.md §1): on
 // a phone the section's list is the page, which the shell draws in place of
 // this route's element; a wider layout pins that list beside the detail
 // column, so the route forwards to the list's first page.
@@ -285,6 +294,19 @@ export const router = createBrowserRouter([
         path: '/knowledge-base/views/:productView',
         element: lazyElement(KnowledgeBasePage, 'list'),
       },
+      // ── Communication ────────────────────────────────────────────────────
+      { path: '/comms', element: <ContextualListRoute to="/comms/dashboard" /> },
+      { path: '/comms/dashboard', element: lazyElement(CommsDashboardPage, 'detail') },
+
+      { path: '/comms/inbox', element: lazyElement(CommsPage, 'feed') },
+      { path: '/comms/conversations/:id', element: lazyElement(CommsPage, 'feed') },
+      { path: '/comms/conversations/:id/client', element: lazyElement(CommsPage, 'detail') },
+      { path: '/comms/accounts', element: lazyElement(CommsAccountsPage, 'list') },
+      { path: '/comms/accounts/:id', element: lazyElement(CommsAccountsPage, 'detail') },
+      { path: '/comms/customers', element: lazyElement(CommsCustomersPage, 'list') },
+      { path: '/comms/customers/:provider/:teamId/:recordId', element: lazyElement(CommsCustomerDetailPage, 'detail') },
+      { path: '/comms/crm-settings', element: lazyElement(CommsCrmSettingsPage, 'detail') },
+      { path: '/comms/saved-replies', element: lazyElement(CommsSavedRepliesPage, 'detail') },
       { path: '/mail', element: lazyElement(ConnectedMailPage, 'feed') },
       { path: '/mail/:source/:accountId', element: lazyElement(ConnectedMailPage, 'feed') },
       {
@@ -360,13 +382,33 @@ export const router = createBrowserRouter([
       { path: '/admin/advanced/push', element: lazyElement(PushCredentialsPage, 'list') },
       { path: '/admin/advanced/debug', element: lazyElement(SessionDebugPage, 'detail') },
 
-      // ── Your settings: the avatar menu's pages ────────────────────────────
+      // Personal settings reuse the same pages within the Admin sidebar.
+      { path: '/admin/personal/profile', element: lazyElement(SettingsProfilePage, 'detail') },
+      { path: '/admin/personal/notifications', element: lazyElement(NotificationsPage, 'detail') },
+      { path: '/admin/personal/appearance', element: lazyElement(AppearancePage, 'detail') },
+      { path: '/admin/personal/status', element: lazyElement(StatusesPage, 'list') },
+      { path: '/admin/personal/status/:statusId', element: lazyElement(StatusDetailPage, 'detail') },
+      { path: '/admin/personal/google', element: lazyElement(GooglePage, 'detail') },
+      { path: '/admin/personal/google/:accountId', element: lazyElement(GoogleAccountPage, 'detail') },
+      { path: '/admin/personal/accounts', element: lazyElement(ConnectionsPage, 'list') },
+      { path: '/admin/personal/accounts/:accountId', element: lazyElement(PersonalAccountPage, 'detail') },
+      { path: '/admin/personal/computers', element: lazyElement(YourComputersPage, 'list') },
+      { path: '/admin/personal/keys', element: lazyElement(SecretsPage, 'list') },
+      { path: '/admin/personal/usage', element: lazyElement(PersonalUsagePage, 'detail') },
+      { path: '/admin/personal/security', element: lazyElement(SecurityPage, 'detail') },
+      {
+        path: '/admin/personal/security/programs/:credentialId',
+        element: lazyElement(PairedAgentDetailPage, 'detail'),
+      },
+      // The avatar menu opens only Your settings.
       { path: '/settings', element: <ContextualListRoute to="/settings/profile" /> },
       { path: '/settings/profile', element: lazyElement(SettingsProfilePage, 'detail') },
       { path: '/settings/notifications', element: lazyElement(NotificationsPage, 'detail') },
       { path: '/settings/appearance', element: lazyElement(AppearancePage, 'detail') },
       { path: '/settings/status', element: lazyElement(StatusesPage, 'list') },
       { path: '/settings/status/:statusId', element: lazyElement(StatusDetailPage, 'detail') },
+      { path: '/settings/google', element: lazyElement(GooglePage, 'detail') },
+      { path: '/settings/google/:accountId', element: lazyElement(GoogleAccountPage, 'detail') },
       { path: '/settings/accounts', element: lazyElement(ConnectionsPage, 'list') },
       { path: '/settings/accounts/:accountId', element: lazyElement(PersonalAccountPage, 'detail') },
       { path: '/settings/computers', element: lazyElement(YourComputersPage, 'list') },

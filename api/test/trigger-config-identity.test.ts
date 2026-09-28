@@ -24,6 +24,14 @@ const THREAD_ID = '00000000-0000-4000-8000-000000000007'
 const TRIGGER_ID = '00000000-0000-4000-8000-000000000008'
 const now = new Date('2026-07-19T10:00:00.000Z')
 
+// The agent the create reads first, to know whether it is the Personal
+// Assistant, whose every trigger type carries its author's launch identity.
+const agentOfKind = (agentKind: 'personal_assistant' | 'shared') => ({
+  findUnique: async () => ({
+    agentKind, id: AGENT_ID, name: 'Agent', organizationId: launchOrigin.organizationId, systemSlug: null,
+  }),
+})
+
 const triggerRecord = (config: unknown) => ({
   agentId: AGENT_ID,
   config,
@@ -131,6 +139,7 @@ test('createAgentTrigger cannot persist forged launch identity', async () => {
 test('createAgentTrigger rejects a scheduled trigger without trusted origin', async () => {
   let writes = 0
   const prisma = {
+    agent: agentOfKind('shared'),
     agentTrigger: {
       create: async () => {
         writes += 1
@@ -152,6 +161,7 @@ test('createAgentTrigger rejects a scheduled trigger without trusted origin', as
 test('createAgentTrigger rejects malformed trusted user or team identity', async () => {
   let writes = 0
   const prisma = {
+    agent: agentOfKind('shared'),
     agentTrigger: {
       create: async () => {
         writes += 1
@@ -175,6 +185,24 @@ test('createAgentTrigger rejects malformed trusted user or team identity', async
       { launchOrigin: invalidOrigin } as never,
     )
     assert.equal(created, null)
+  }
+  assert.equal(writes, 0)
+})
+
+test('createAgentTrigger rejects a Personal Assistant trigger of any type without trusted origin', async () => {
+  let writes = 0
+  const prisma = {
+    agent: agentOfKind('personal_assistant'),
+    agentTrigger: {
+      create: async () => {
+        writes += 1
+        return triggerRecord({})
+      },
+    },
+  } as unknown as PrismaClient
+
+  for (const type of ['manual', 'webhook', 'event'] as const) {
+    assert.equal(await createAgentTrigger(prisma, AGENT_ID, { targetThreadId: THREAD_ID, type }), null, type)
   }
   assert.equal(writes, 0)
 })

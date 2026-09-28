@@ -51,14 +51,31 @@ thread of a room keeps `agent_id NULL` and is not "with" anyone.
 `startedByUserId` records who opened it, which is what the rename door reads.
 
 **Titles.** A conversation opened empty carries the placeholder until somebody
-speaks: the first top-level `user` message in a thread with `agent_id` whose
-title is still the default becomes its title
-(`titleConversationFromFirstMessage` in `api/src/services/message-create.ts`,
-through the same `deriveConversationTitle` `startAgentConversation` uses, and
-reported once on that send's 201 as `conversationTitle`), and after that only
-the person who started it or someone who can manage its room may rename it —
-the doorway is the conversation header's **Rename** action
-(`admin/src/components/features/channels/rename-conversation.ts`).
+speaks. The first top-level `user` message in a thread with `agent_id` whose
+title is still NULL names it at once with its own first line, clipped to
+`CONVERSATION_TITLE_MAX_WORDS` (8) words and 80 characters
+(`nameConversationFromMessage` and `deriveConversationTitle` in
+`packages/team-admin/src/conversation-title.ts`, the one helper
+`startAgentConversation` uses too; reported once on that send's 201 as
+`conversationTitle`). That is the interim title: the same transaction enqueues
+`conversation.title` (keyed on the message), and the worker
+(`worker/src/control/conversation-title.ts`) asks the shared model for a name
+of four or five words from that one message, clips it the same way, and swaps
+it in only while the interim title still stands — the guard is the title
+itself, so a rename made meanwhile wins. A conversation started *with* its
+first message (the home's suggestions, `POST …/conversations` with `message`)
+was named at creation and enqueues the same job when that message lands.
+With no model, no session identity where Ledger signs, or an answer that is
+not a title, the interim title stays. Every title change — the model's and a
+rename — publishes the content-free `conversation.updated` on the room's
+channel scope (`publishConversationUpdated`), so an open header and the agent's
+lists refetch it through their own entitled reads. After that only the person
+who started it or someone who can manage its room may rename it — the doorway
+is the conversation header's **Rename** action
+(`admin/src/components/features/channels/rename-conversation.ts`). A title a
+person types is theirs: nothing replaces it, and it is bound by length alone.
+The assistant's `agent_conversation_start` names its conversation from its
+opener with the same helper and asks for no model title.
 
 **Previews.** A conversation's `lastMessagePreview` is the newest message *this
 viewer* may read — `resolveDisclosureViewer` + `viewerSatisfiesBasis`, the same
@@ -77,7 +94,13 @@ General thread of a channel holding an `agent_bindings` row for X whose
 `principalUserId` is `NULL` or equals V. The second arm is what puts the rooms
 an agent merely works in on its list (they are conversations too); the
 `principalUserId` clause is what keeps one person's Personal Assistant presence
-in a shared room out of another person's list. X itself is resolved as
+in a shared room out of another person's list. A conversation is listed only
+once something has been said in it (any message — the same structural fact the
+start door calls empty): the one "New conversation" just opened is shown only
+to the person standing in it, as the first row of every list on their screen
+(`unlistedStandingConversation`, `AgentConversationList`), and leaving it is
+what makes it go. It is not deleted — the start door hands the same thread back
+to its owner's next bare start. X itself is resolved as
 `{ id: X, organizationId: { in: [tenant, null] } }` rather than through
 `isAgentAccessibleToActor`, which refuses every system-managed agent and would
 404 the assistant in its own DM; an agent the viewer cannot otherwise see
@@ -107,10 +130,12 @@ otherwise be mistaken for it:
 channel-record read), `api/src/services/channels.ts` (the list's
 `defaultThreadId`, which keeps meaning the General thread),
 `worker/src/control/channels.ts` and
-`worker/src/run/pa-tools/message-destination.ts`. `Channel.unreadCount` is the
-opposite: it sums **every** thread of the channel the viewer can see, so the
-sidebar still says "something new here" when the new thing is inside a
-conversation. Recency was not widened with it — see the plan's "Later".
+`worker/src/run/pa-tools/message-destination.ts`. `Channel.unreadCount` and
+`Channel.lastMessageAt` are the opposite: they read **every** thread of the
+channel the viewer can see, so the sidebar still says "something new here" when
+the new thing is inside a conversation, and an agent DM whose talk is all in
+conversations counts as started and stays in Direct messages — it is also the
+agent's own doorway (`isStartedConversation`).
 
 **The doors.** `GET`/`POST /api/agents/:agentId/conversations`,
 `PATCH /api/threads/:threadId` (rename; refused for a General thread with
@@ -124,15 +149,58 @@ can point at one with `conversation_reference`; what those write is the
 browser proof is `admin/e2e/agent-conversations/`.
 
 In Channels, an agent DM is the parent of its conversations in the left
-navigation tree. The children reuse `AgentConversationList` and its access
-scoped API query, with the compact channel-tree presentation. Selecting the
-agent's bare DM opens its session home with a New conversation action and
-example requests; selecting a child opens that exact thread. The existing
-Conversations tool remains a doorway inside shared rooms, where agents do not
-have a dedicated DM row in the sidebar. In an agent DM the Conversations rail,
-phone header action and info action are hidden; Browser remains available when
-the agent has that grant. An agent DM's General thread remains in the list, so
-its older messages stay reachable.
+navigation tree, and its children are **the DM's own conversations and nothing
+else**: the list asks for one room (`GET /api/agents/:agentId/conversations?channelId=`,
+`listAgentConversationsForUser`'s `channelId`), so the rooms the agent merely
+works in — the second arm of the list rule, a `#random` it posts jokes to or a
+channel since retired — never appear under the DM as if they were
+conversations, and neither does a conversation with the agent held in another
+room (that room's Conversations tool lists it). A room-scoped list names the
+room's General thread only once something has been said in it: it is there so
+the DM's older messages stay reachable, and an empty one would only be the
+room's name posing as a conversation. The tree shows the newest five
+(`SIDEBAR_CONVERSATION_LIMIT`) and, when there are more, a **Show more** row
+leading to the DM itself, which lists them all. Until the DM holds a
+conversation the tree is its **New conversation** row alone, and that row
+leads to the DM's session home instead of opening an empty thread — the home
+is where a first conversation starts; standing on it already, the press goes
+nowhere. An empty list is an empty page, never a 404, for any agent the reader
+may be told exists: `listAgentConversationsForUser` and `startAgentConversation`
+ask one question (`isAgentVisibleForConversations` — the agent entitlement, or
+the caller's own DM with the agent), because the entitlement alone refuses
+every system-managed agent and a Personal Assistant DM nobody had talked in
+once read "Couldn't load these conversations". Once it holds a conversation
+the DM lists them on every one of its routes, as a column on the left where the
+conversation keeps a readable width beside it and otherwise as its first
+section, Conversations, which the home opens on — one component,
+`AgentConversationBrowser`, with New
+conversation, a server-side search (`?q=`) and 30 rows a page. The placement
+rule, the search and its disclosure boundary are in the plan's "The agent DM's
+own column" ([2026-09-08-agent-conversations.md](../plans/2026-09-08-agent-conversations.md)).
+All of them reuse `AgentConversationList` (`roomId`, `preview` for the tree)
+and its access scoped query. Selecting the agent's bare DM opens its session
+home — New conversation and example requests — and selecting a child opens
+that exact thread. The existing Conversations tool remains a doorway inside
+shared rooms, where agents do not have a dedicated DM row in the sidebar, and
+it still lists every room's. In an agent DM the Conversations rail, phone
+header action and info action are hidden; Browser remains available when the
+agent has that grant.
+
+**Where the agent's entry lands.** The home's bottom-right switch, **Start
+with the latest conversation**, is the reader's own choice for that DM,
+stored on their membership beside `muted`
+(`channel_members.start_with_latest_conversation`, projected as
+`ChannelRecord.startWithLatestConversation`, written by
+`PATCH /api/channels/:channelId/conversation-start` through
+`setConversationStartForUser`, which refuses a room with no agent in it). On,
+pressing the agent's sidebar entry — every layout's, the phone's list
+included — opens the DM's latest conversation instead of its home: the first
+row of the DM's own list, asked for afresh and skipping a ticket's or a
+document's thread (`useAgentDmEntry`, `useLatestAgentConversation`). With
+nothing said in the DM yet it opens the home. Pressed while already in that
+DM, the entry opens the home, which is where the choice is unmade; on a phone,
+Back from the conversation reaches it too. Only the newest press navigates, so
+a slow answer never pulls the reader back from somewhere they went since.
 
 ## One-on-one rooms
 
@@ -209,7 +277,7 @@ own room.
 
 ## Reply placement + thinking bubbles
 
-([docs/plans/2026-08-05-agent-thinking-bubbles-and-reply-routing.md](../plans/2026-08-05-agent-thinking-bubbles-and-reply-routing.md)): where a run's reply lands is decided **before** the run starts — engagement decisions carry a model-judged `replyPlacement` (`thread` = answer owed to the asker's exchange; `channel` = standalone message to the room; @mentions stamp `thread` and system DMs `channel` structurally, and a one-on-one room takes Jev's placement or the main chat — never content heuristics) persisted on `Run.replyPlacement`; `resolveReplyRootMessageId` (`worker/src/run/execute/reply-placement.ts`) applies it after the DeepWater-handoff/external-agent/PA-delegation carve-outs and persists the resolved anchor on `Run.replyRootMessageId`. While a run thinks, a per-run `ThinkingRecorder` coalesces visible reasoning deltas (2 KiB/250 ms) plus tool-activity lines into durable `run_thinking_chunks` rows, each also published on the thread SSE stream with its chunk id (`stream.reasoning` / `stream.thinking.tool`; `stream.start` now carries the reply anchor, and `stream.done` is always published last). A tool line can be rewritten in place — the same row, republished under the same chunk id — so a call that watches something for minutes (a coding-session wait) keeps one current line rather than one per look, and still names the ToolCall its call became (`ThinkingRecorder.replaceToolLine`); the admin replaces that entry where it stands (`appendThinkingEntry`). The admin renders a dashed, full-width **thinking bubble** with a 1–2-line live thought ticker wherever the reply will land — bottom of the channel feed for top-level replies; compact under the root row plus full bubble in the thread panel for threaded ones (reply text streams only where the reply will land) — and clicking it opens a centered thought-process dialog that streams live and merges the durable log (`GET /api/threads/:id/thinking` bootstrap for mid-run joiners, `GET /api/threads/:id/runs/:runId/thinking` full log, both thread-visibility-gated; `stream.*` stays excluded from SSE backlog replay). The dialog always reads the full log, and again each time another tool line is known to have returned, because only the full log carries a tool line's screenshots: the recorder names the `ToolCall` a line became once its call ends (`run_thinking_chunks.tool_call_id`), and a line whose call returned a local program's images carries their refs, drawn as thumbnails under it ([executor-local-mcp.md](executor-local-mcp.md) → "People see a call's screenshots where they read the call").
+([docs/plans/2026-08-05-agent-thinking-bubbles-and-reply-routing.md](../plans/2026-08-05-agent-thinking-bubbles-and-reply-routing.md)): where a run's reply lands is decided **before** the run starts — engagement decisions carry a model-judged `replyPlacement` (`thread` = answer owed to the asker's exchange; `channel` = standalone message to the room; @mentions stamp `thread` and system DMs `channel` structurally, and a one-on-one room takes Jev's placement or the main chat — never content heuristics) persisted on `Run.replyPlacement`; `resolveReplyRootMessageId` (`worker/src/run/execute/reply-placement.ts`) applies it after the DeepWater-handoff/external-agent/PA-delegation carve-outs and persists the resolved anchor on `Run.replyRootMessageId`. While a run thinks, a per-run `ThinkingRecorder` coalesces visible reasoning deltas (2 KiB/250 ms) plus tool-activity lines into durable `run_thinking_chunks` rows, each also published on the thread SSE stream with its chunk id (`stream.reasoning` / `stream.thinking.tool`; `stream.start` now carries the reply anchor, and `stream.done` is always published last). A tool line can be rewritten in place — the same row, republished under the same chunk id — so a call that watches something for minutes (a coding-session wait) keeps one current line rather than one per look, and still names the ToolCall its call became (`ThinkingRecorder.replaceToolLine`); the admin replaces that entry where it stands (`appendThinkingEntry`). The admin renders a dashed, full-width **thinking bubble** with a live thought ticker (one row — name, the latest line truncated, Stop — on a `split` layout and in the compact marker; two ticker lines under the name only on a phone, `single`) wherever the reply will land — bottom of the channel feed for top-level replies; compact under the root row plus full bubble in the thread panel for threaded ones (reply text streams only where the reply will land) — and clicking it opens a centered thought-process dialog that streams live and merges the durable log (`GET /api/threads/:id/thinking` bootstrap for mid-run joiners, `GET /api/threads/:id/runs/:runId/thinking` full log, both thread-visibility-gated; `stream.*` stays excluded from SSE backlog replay). The dialog always reads the full log, and again each time another tool line is known to have returned, because only the full log carries a tool line's screenshots: the recorder names the `ToolCall` a line became once its call ends (`run_thinking_chunks.tool_call_id`), and a line whose call returned a local program's images carries their refs, drawn as thumbnails under it ([executor-local-mcp.md](executor-local-mcp.md) → "People see a call's screenshots where they read the call").
 
 ## Liveness (client only, no server events)
 

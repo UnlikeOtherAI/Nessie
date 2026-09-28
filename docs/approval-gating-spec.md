@@ -30,6 +30,9 @@ Cross-links:
   Personal Assistant conversation of any required approver who cannot see it.
   Resolution stamps every copy, because the same approval can be waiting in a
   room and in two owners' assistant conversations at once.
+  A durable specialist or temporary assignment has an isolated execution
+  thread. Its card uses that thread and the same Personal Assistant routing;
+  delegation never lends the coordinator's approval proof to a child.
 
 - every approval request is scoped to one task or run,
 - approval requests carry the action description, requesting agent, and reason,

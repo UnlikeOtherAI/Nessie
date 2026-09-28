@@ -9,6 +9,7 @@
     "signIn": "Přihlásit se"
   },
   "navigation": {
+    "comms": "Klienti",
     "channels": "Kanály",
     "projects": "Projekty",
     "knowledge": "Znalosti",
@@ -51,7 +52,10 @@
       "backStatus": "Zpět na stav",
       "backTeams": "Zpět na týmy",
       "backToolRegistry": "Zpět do registru nástrojů",
-      "backYourSettings": "Zpět do nastavení"
+      "backYourSettings": "Zpět do nastavení",
+      "backClients": "Zpět na klienty",
+      "backInbox": "Zpět do doručených",
+      "backContacts": "Zpět na kontakty"
     },
     "projectsRail": "Projekty"
   },
@@ -71,12 +75,15 @@
     "startNewChat": "Zahájit nový chat",
     "directMessages": "Soukromé zprávy",
     "starred": "Označené hvězdičkou",
-    "resize": "Změnit šířku postranního panelu"
+    "resize": "Změnit šířku postranního panelu",
+    "you": "vy"
   },
   "create": {
     "title": "Vytvořit",
     "message": "Zpráva",
     "messageDescription": "Zahájit novou soukromou konverzaci",
+    "ticket": "Úkol",
+    "ticketDescription": "Přidat úkol na tabuli projektu",
     "channel": "Kanál",
     "channelDescription": "Zahájit skupinovou konverzaci",
     "project": "Projekt",
@@ -137,7 +144,8 @@
       "groups": {
         "agents": "Agenti",
         "organisation": "Organizace",
-        "advanced": "Pokročilé"
+        "advanced": "Pokročilé",
+        "personal": "Osobní"
       },
       "items": {
         "agents": "Agenti",
@@ -307,7 +315,11 @@
       "computers": "Vaše počítače",
       "keys": "Uložené klíče",
       "usage": "Využití",
-      "security": "Zabezpečení"
+      "security": "Zabezpečení",
+      "google": "Google"
     }
+  },
+  "accounts": {
+    "switchFailed": "{{email}} už na tomto zařízení není přihlášen. Přidejte ho znovu v nabídce účtu."
   }
 }

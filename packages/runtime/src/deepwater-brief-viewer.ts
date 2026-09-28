@@ -4,6 +4,7 @@ import type { DeepWaterBriefRun } from './deepwater-brief-run-record.js'
 import { viewerSatisfiesBasis, type DisclosureViewer } from './disclosure-predicate.js'
 import {
   computeReplyBasis,
+  disclosureDestinationOf,
   type DisclosureDestinationChain,
 } from './disclosure-reply-basis.js'
 
@@ -73,6 +74,20 @@ export const isDeepWaterRunVisible = (input: DeepWaterRunVisibilityInput): boole
 }
 
 /**
+ * The channel fields a destination chain is built from, sole reader included.
+ * Shared with the API's batched origin load so the two cannot drift.
+ */
+export const DEEP_WATER_ORIGIN_CHANNEL_SELECT = {
+  dmKey: true,
+  id: true,
+  members: { select: { userId: true }, take: 2 },
+  organizationId: true,
+  projectId: true,
+  systemChannelType: true,
+  teamId: true,
+} as const
+
+/**
  * Load the origin thread's live destination: the channel's chain, and every
  * agent bound to that channel now. Null when the thread (or its channel) is
  * gone, which leaves only the requester's portable reach.
@@ -84,9 +99,7 @@ export const loadDeepWaterOriginDestination = async (
   if (input.threadId === null) return null
   const thread = await prisma.thread.findFirst({
     where: { id: input.threadId, channel: { organizationId: input.organizationId, deletedAt: null } },
-    select: {
-      channel: { select: { id: true, organizationId: true, projectId: true, teamId: true } },
-    },
+    select: { channel: { select: DEEP_WATER_ORIGIN_CHANNEL_SELECT } },
   })
   if (!thread) return null
   const bindings = await prisma.agentBinding.findMany({
@@ -94,12 +107,7 @@ export const loadDeepWaterOriginDestination = async (
     select: { agentId: true },
   })
   return {
-    chain: {
-      organizationId: thread.channel.organizationId,
-      projectId: thread.channel.projectId,
-      teamId: thread.channel.teamId,
-      channelId: thread.channel.id,
-    },
+    chain: disclosureDestinationOf(thread.channel),
     boundAgentIds: bindings.map((binding) => binding.agentId),
   }
 }

@@ -56,6 +56,24 @@ test('the reviewed policy names the coding agents, their stance and their folder
   assert.doesNotMatch(shown, /Given the variables/, 'no environment line when the configuration names none')
 })
 
+test('a terminal is stated on its own: any permitted program in any folder, or an older machine\'s one program', () => {
+  const terminal: ExecutorCodingSessionsFacts = {
+    ...facts, agents: ['claude', 'terminal'], permissionMode: { claude: 'acceptEdits', terminal: 'hostUser' },
+    maxBudgetUsd: { claude: null, terminal: null }, terminalCommands: 'commandRules',
+  }
+  assert.equal(
+    describeExecutorCodingAgents(terminal),
+    'Claude Code (accept edits, 3 pre-allowed commands, no spending limit per turn) in nessie; '
+    + 'Terminal (any program this computer’s command rules permit, in any folder, with full host user authority)',
+  )
+  assert.equal(
+    describeExecutorCodingAgents({
+      ...facts, agents: ['terminal'], permissionMode: { terminal: 'hostUser' }, rootNames: [], existingSessions: true,
+    }),
+    'Terminal (one program configured on the computer, with full host user authority)',
+  )
+})
+
 test('every field the descriptor carries reaches the sentence', () => {
   assert.equal(
     describeExecutorCodingAgents({

@@ -138,18 +138,20 @@ test('project action menus render in the document overlay layer instead of the c
 test('avatar tiles are rounded squares and touch navigation uses sidebar-coloured presence cutouts', () => {
   const people = readSource('../src/layouts/admin-shell/SidebarDmSection.tsx')
   const starred = readSource('../src/layouts/admin-shell/SidebarStarredSection.tsx')
+  const personRow = readSource('../src/layouts/admin-shell/SidebarPersonRow.tsx')
   const avatar = readSource('../src/components/shared/UserAvatar.tsx')
   const agentAvatar = readSource('../src/components/shared/AgentAvatar.tsx')
   const teamAvatar = readSource('../src/components/primitives/TeamAvatar.tsx')
   const badge = readSource('../src/components/primitives/PresenceBadge.tsx')
 
-  assert.match(people, /presenceRingWidth=\{nativeTouchShell \? 3 : undefined\}/)
-  assert.match(people, /ringColor=\{nativeTouchShell \? 'var\(--sb\)' : undefined\}/)
-  assert.match(people, /showStatus=\{false\}/)
-  assert.match(people, /<UserStatusEmoji/)
-  assert.match(starred, /showPresence=\{nativeTouchShell\}/)
-  assert.match(starred, /showStatus=\{false\}/)
-  assert.match(starred, /<UserStatusEmoji/)
+  // Direct messages and Starred draw a person through one shared row.
+  assert.match(people, /<SidebarPersonRow/)
+  assert.match(starred, /<SidebarPersonRow/)
+  assert.match(personRow, /presenceRingWidth=\{nativeTouchShell \? 3 : undefined\}/)
+  assert.match(personRow, /ringColor=\{nativeTouchShell \? 'var\(--sb\)' : undefined\}/)
+  assert.match(personRow, /showPresence=\{nativeTouchShell\}/)
+  assert.match(personRow, /showStatus=\{false\}/)
+  assert.match(personRow, /<UserStatusEmoji/)
   // The shape is no longer each primitive's own decision: all three route
   // through IdentityTile, which derives the radius from the rendered size.
   assert.match(avatar, /<IdentityTile/)
@@ -246,9 +248,10 @@ test('the native phone home chrome delegates team, history, account, and Channel
   assert.match(creationMenu, /createTitle: \{ fontSize: 14, fontWeight: '700', lineHeight: 17 \}/)
   assert.match(creationMenu, /messageActionText: \{ fontSize: 15, fontWeight: '700', lineHeight: 18 \}/)
   assert.match(creationMenu, /backgroundColor: accentColor/)
-  // The sheet's rows are data now (one Pressable over NATIVE_CREATION_OPTIONS),
-  // so the copy is asserted where it lives rather than in the component.
-  assert.match(creationMenu, /NATIVE_CREATION_OPTIONS\.map/)
+  // The sheet's rows are data now (one Pressable over NATIVE_CREATION_OPTIONS,
+  // less Ticket for somebody with no project), so the copy is asserted where
+  // it lives rather than in the component.
+  assert.match(creationMenu, /visibleNativeCreationOptions\(offersTicket\)\.map/)
   assert.match(creationMenu, /Message/)
   // One control, two lanes: the phone hands it the screen, the iPad its
   // pinned channels column.
@@ -257,6 +260,8 @@ test('the native phone home chrome delegates team, history, account, and Channel
   assert.match(phoneCreationOptions, /action: 'project'/)
   assert.match(phoneCreationOptions, /action: 'channel'/)
   assert.match(phoneCreationOptions, /action: 'agent'/)
+  assert.match(phoneCreationOptions, /action: 'ticket'/)
+  assert.match(creation, /onCreateTicket\?\.\(\)/)
   // The avatar is read once and posted on both the team message and the
   // legacy workspace one, so the source shape is a local, not an inline read.
   assert.match(teamSwitcher, /const avatarImageUrl = active\?\.avatarImageUrl \?\? null/)

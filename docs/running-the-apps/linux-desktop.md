@@ -41,11 +41,11 @@ unit and Online in production. State belongs to that user under
 under `/usr/lib/nessie-executor`; its bundle must be mode 0644 even when the
 builder uses a group-writable umask. Runtime verification rejects writable code.
 
-Install tmux and authenticate kimix as the same user. Configure its absolute
-command path and environment using the [terminal guide](../executor-protocol/terminal-sessions.md).
-Keep coding roots separate from the paired workspace and executor state. Review
-the resulting capability revision and agent grants in Nessie; pairing alone
-does not authorize agent execution.
+Install tmux and authenticate kimix as the same user. An agent then starts it
+in a terminal by name, as the connection's command rules allow; see the
+[terminal guide](../executor-protocol/terminal-sessions.md). Keep coding roots
+separate from the paired workspace and executor state. Review the agent grants
+in Nessie; pairing alone does not authorize agent execution.
 
 To unpair, **Disconnect** or **Delete** in Nessie, then run
 `nessie-executor disable <executor-id>`. This stops and disables only that unit.

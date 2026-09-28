@@ -5,6 +5,13 @@ so it is read when the work touches this area rather than loaded into every
 session. `AGENTS.md` carries the one-line invariant and points here; **this
 file is the rule**.
 
+Reusable teams of ordinary designed agents have their separate relationship,
+invocation and diagram contract in [specialist teams](specialist-teams.md).
+`agent_handoff` remains the doorway into a built-in agent's conversation.
+The Delivery Manager's bounded background lead and Designer assignments follow
+[outcome-led cooperation](outcome-cooperation.md). They use per-requester
+conversations and existing return queues without widening identity-tool access.
+
 - **A global agent is a blueprint in code, one row per organisation, and a
   single-agent DM.** App-provided agents (the Agent Designer is the first) live
   in a registry in `@nessie/team-admin`; `ensureGlobalAgent` instantiates
@@ -525,7 +532,14 @@ they are standing in, and a DM still holding unread messages. Agent DMs keep the
 plain "has a message" rule — `ChannelRecord.lastMessageAt` is the default
 thread's only, so an agent DM busy with conversations reads as silent and would
 age out while in daily use (`docs/plans/2026-09-08-agent-conversations.md` →
-Later). Starring is unaffected —
+Later). **The viewer's own DM is the one exception: always listed, directly
+below the Personal Assistant — first in the section when the PA is starred —
+and marked "you"** — before its first message and however long it has been
+quiet, because it is where a person keeps notes to themselves and nobody else's
+activity ever surfaces it. Starring themselves moves the row to Starred like
+anyone else's. Selecting it before it exists provisions it through the same
+`POST /api/dm/:userId`, with the viewer's own id (`SidebarPersonRow`, shared
+with Starred). Starring is otherwise unaffected —
 it resolves through the full people directory, because starring somebody *is*
 adding them, and a starred person renders in Starred rather than here, so an
 explicit "keep this" never depends on recency. The section's `+` owns the combined doorway: one
@@ -539,16 +553,22 @@ another creation path.
 
 ## Designer discovery and communication
 
-The conversational Designer reads tools and computers on demand through
-`agent_tool_catalog(query)` and `executor_list`/`executor_inspect`. Its initial
-reference keeps parameter/workflow guidance and live model choices, because
-there is no equivalent deployment-model lookup tool. It includes a compact
-discovery index instead of every tool, computer and a repeated Browserbase
-setup block. The form sidebar and shared-room advisory face retain their
-inline catalogue: they do not have the same authorised lookup tools.
+The conversational Designer, form sidebar, and shared-room advisory face use
+the same `tool_catalog` contract. A bounded initial brief points to the
+`agent-design` reference guide. That guide pages the current tool options,
+model choices, computers, setup limits, and design workflow. A shared-room
+read-only run can inspect that reference without receiving a write verb;
+opening a person's private reference records its disclosure source. Callable
+read and write operations remain subject to their own authorization.
 
 The callable tool catalogue distinguishes what an ordinary agent can receive
 from operations this run can perform with the requesting person's authority.
+It names every tool the organisation has and never drops one: a builtin
+switched off in the tool registry is `turned_off`, a connected app's tool
+awaiting review or switched off is `app_tool_inactive`, and a paired
+computer's operation is `machine_operation` under Computers — granted with that
+computer's access, never offered as a policy key (`loadAgentToolCatalog`), so
+the Designer never tells a person a tool does not exist when it is only off.
 Restricted tool labels never override the resolved callable toolset. Integration
 schemas stay deferred even when Designer's blueprint grants them explicitly.
 
@@ -558,9 +578,8 @@ grants follow the existing dependency checks. See the
 [prompt review](../plans/2026-09-27-agent-prompt-review.md) for the remaining
 workflow-guide and sidebar-discovery work.
 
-On-demand computer inspection uses the same ticket-work eligibility projection
-as the inline catalogue. It retains pairing ownership, active capabilities,
-per-turn spending limits and online state. Inventory is deferred only when the
-run actually holds the lookup tools and schema discovery is enabled. Ordinary
-computer grants use the Allow access card; separate standing ticket policies
-retain their own verification. Signed capability reports activate automatically.
+Computer facts in the guide use the same ticket-work eligibility projection as
+executor inspection. They retain pairing ownership, active capabilities,
+per-turn spending limits and online state. Ordinary computer grants use the
+Allow access card; separate standing ticket policies retain their own
+verification. Signed capability reports activate automatically.

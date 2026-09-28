@@ -89,3 +89,38 @@ export const isModelPairDisabled = (
   if (!providerKey || !modelName) return false
   return disabled.has(modelPairKey(providerKey, modelName))
 }
+
+/**
+ * Both exception lists one scope answers to: the organisation's, and at a team
+ * also the team's own. The organisation stays the upper bound — a team can
+ * narrow it, never widen it.
+ */
+export type ScopeDisabledModelPairs = {
+  organization: DisabledModelPairs
+  team: DisabledModelPairs
+}
+
+export const loadScopeDisabledModelPairs = async (
+  prisma: PrismaClient,
+  organizationId: string,
+  teamId: string | null | undefined,
+): Promise<ScopeDisabledModelPairs> => {
+  const [organization, team] = await Promise.all([
+    loadDisabledModelPairs(prisma, organizationId),
+    teamId ? loadDisabledTeamModelPairs(prisma, teamId) : new Set<string>(),
+  ])
+  return { organization, team }
+}
+
+/**
+ * Whether a live Ledger pair may be selected at a scope. The agent picker and
+ * the simple model choices both filter through this, so a pair is offered in
+ * one exactly when it may be chosen in the other.
+ */
+export const isModelPairSelectableAtScope = (
+  disabled: ScopeDisabledModelPairs,
+  provider: string | null | undefined,
+  model: string | null | undefined,
+): boolean =>
+  !isModelPairDisabled(disabled.organization, provider, model)
+  && !isModelPairDisabled(disabled.team, provider, model)

@@ -8,6 +8,11 @@ summary and points here; **this file is the rule**.
 Account-menu language selection and feature-owned translation catalogs follow
 the [localization standard](localization.md).
 
+Specialist-team diagrams share `TeamDiagram` across Mermaid proposals, saved
+chat references and Agent → Sub-agents. Authorized graph data owns identities
+and navigation; diagrams never store configuration. Rendering, accessibility
+and browser verification follow [specialist team diagrams](../testing/specialist-team-diagrams.md).
+
 
 - The admin is fully color-themed via CSS custom properties. **All color lives in
   `admin/src/styles.css`** — the base `:root` is the default "nebula" theme, and
@@ -35,6 +40,8 @@ the [localization standard](localization.md).
   `blckwhte` is the paper-white, near-black and grey built-in palette.
   Its selected Knowledge tree row uses a stronger grey fill so it remains
   visible against the white sidebar without an outline.
+  The Agent Designer's black user-message bubble uses `--on-accent` for its
+  foreground so the message remains legible.
 - **The default theme is `nessie`** (`DEFAULT_THEME`, `theme-resolution.ts`):
   the icon's navy (`#0b172a`) for the top bar and rail, a lighter violet-leaning
   navy (`#232646`) for the sidebars, and a white work surface. The text tokens are global — the sidebar draws `--tx` on `--sb`
@@ -270,7 +277,11 @@ the [localization standard](localization.md).
   Send and the microphone sit over the right end of that bottom line, so
   `--compose-send-clearance` is the one width both the collapsed editor and the
   toolbar keep clear of them; nothing in the toolbar may run under Send. The
-  toolbar is a size container (`compose-bar`), so anything that is more than a
+  Clients reply and internal-note composer reuses `ComposerShell` and these
+  expansion rules; its text-labelled Send button retains its full width on
+  coarse-pointer tablets while icon-only send controls keep the 34px frame.
+  The opened editor must sit above Send before a draft screenshot is accepted.
+  The toolbar is a size container (`compose-bar`), so anything that is more than a
   glyph decides its form from the room the toolbar actually has, never the
   window: the holder's executor lease chip ("Minis · local apps · until 21:40 ·
   End", beside Run on executor) shows where it fits and folds into a dot on Run

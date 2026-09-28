@@ -271,6 +271,7 @@
   "editor": {
     "editDescription": "Configurazione: {{type}}",
     "createDescription": "Scegli cosa attiva un agente o un flusso di lavoro e come deve essere eseguito.",
+    "createDescriptionFor": "Scegli cosa attiva {{name}} e come deve essere eseguito.",
     "editTitle": "Modifica trigger",
     "createTitle": "Crea un trigger",
     "description": "Descrizione",
@@ -598,10 +599,10 @@
         "bind_failed": "Eseguito senza macchina: la macchina non era raggiungibile in questo turno."
       },
       "sessionSkip": {
-        "waiting_for_input": "Il turno della sessione di programmazione è terminato, ma l’agente aveva già letto il ticket, la sessione era chiusa o il lavoro non era attivo.",
-        "interrupted": "La sessione di programmazione è stata interrotta, ma era già chiusa o aveva lasciato il ticket, oppure il lavoro non era attivo.",
-        "failed": "La sessione di programmazione non è riuscita, ma era già chiusa o aveva lasciato il ticket, oppure il lavoro non era attivo.",
-        "closed": "La sessione di programmazione è stata chiusa, si era chiusa da sola, il lavoro era passato a un’altra macchina o non era attivo."
+        "waiting_for_input": "Il turno della sessione di programmazione è terminato, ma l’agente l’aveva già letto, la sessione era già chiusa o aveva lasciato il ticket, oppure il lavoro non era attivo, quindi l’agente non è stato attivato.",
+        "interrupted": "La sessione di programmazione è stata interrotta, ma era già chiusa o aveva lasciato il ticket, oppure il lavoro non era attivo, quindi l’agente non è stato attivato.",
+        "failed": "La sessione di programmazione non è riuscita, ma era già chiusa o aveva lasciato il ticket, oppure il lavoro non era attivo, quindi l’agente non è stato attivato.",
+        "closed": "La sessione di programmazione è stata chiusa, ma l’agente l’aveva chiusa da sé, il lavoro era passato a un’altra macchina oppure non era attivo, quindi l’agente non è stato attivato."
       },
       "pickup": "Lavoro sul ticket avviato.",
       "reentryWake": "Il ticket è tornato in una colonna iniziale e il lavoro è ripreso.",
@@ -618,20 +619,20 @@
         "waiting_machine": "in attesa di una macchina",
         "done": "completato",
         "cancelled": "annullato",
-        "failed": "non riuscito"
+        "failed": "interrotto"
       },
       "reason": {
         "queued_no_free_machine": "nessuna macchina è disponibile",
         "queued_machines_offline": "tutte le macchine sono offline",
-        "queued_daily_limit": "è stato raggiunto il limite giornaliero di avvii",
+        "queued_daily_limit": "il limite di spesa giornaliero è esaurito, fino alle 00:00 UTC",
         "machine_access_not_set_up": "l’accesso alla macchina non è configurato",
         "machine_access_suspended": "l’accesso alla macchina è sospeso",
         "machine_access_ended": "l’accesso alla macchina è terminato",
         "machine_offline": "la macchina è offline",
-        "limit_wakes": "è stato raggiunto il limite di risvegli",
+        "limit_wakes": "i risvegli consentiti sono esauriti",
         "limit_hours": "le ore consentite sono esaurite",
         "limit_cost": "il budget è esaurito",
-        "limit_daily": "è stato raggiunto il limite giornaliero",
+        "limit_daily": "oggi l’attivatore ha avviato il numero massimo di ticket consentito",
         "left_flow": "il ticket è uscito dal flusso",
         "merged": "il ticket è stato unito",
         "mover_lost_access": "chi ha spostato il ticket non ha più accesso",
@@ -645,6 +646,7 @@
       "queueReason": "In coda: {{reason}}.",
       "queuedForMachine": "In attesa di una macchina.",
       "since": " dalle {{time}}",
+      "endedAt": " · {{time}}",
       "machineOffline": "In pausa: la macchina è offline{{since}}. Il lavoro riprenderà quando si riconnetterà.",
       "machineAccessNotSetUp": "In attesa dell’accesso alla macchina: il proprietario non l’ha ancora configurato.",
       "machineAccessSuspended": "In attesa dell’accesso alla macchina: il proprietario deve confermarlo di nuovo.",
@@ -783,7 +785,7 @@
       "ticketWork": "Il lavoro del ticket è stato riattivato per esaminare {{versions}}{{saves}}.",
       "agentReview": "L’agente è stato riattivato per esaminare {{versions}}{{saves}} nel thread del documento.",
       "skipped": {
-        "agent_edits_only": "Solo gli agenti hanno salvato questo documento, quindi nessuno è stato attivato.",
+        "agent_edits_only": "Solo gli agenti hanno salvato questo documento (l’agente stesso, un altro revisore o un altro agente finché i salvataggi di altri agenti non lo attivano), quindi nessuno è stato attivato.",
         "out_of_scope": "Il documento è uscito dall’ambito monitorato prima della fine della finestra di quiete, quindi nessuno è stato attivato.",
         "page_gone": "Il documento è stato eliminato prima della fine della finestra di quiete, quindi nessuno è stato attivato.",
         "access_lost": "L’agente ha perso l’accesso allo spazio o lo spazio è diventato troppo ristretto per il canale; il trigger è stato messo in pausa.",
@@ -820,6 +822,8 @@
       "visibility": "è leggibile solo da {{audience}}"
     },
     "visibility": {
+      "team": "membri del team",
+      "channel": "membri del canale",
       "owner": "proprietario",
       "project": "membri del progetto",
       "organization": "membri dell’organizzazione",

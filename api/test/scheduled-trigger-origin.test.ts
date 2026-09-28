@@ -166,6 +166,7 @@ const createHarness = (
   const app = Fastify({ logger: false })
   registerTriggerRoutes(app, {
     isAgentAccessibleToActor: async () => true,
+    resolveAgentTriggerHolder: async () => ({ authorUserId: null }),
     isJsonContentType: () => true,
     isTimingSafeMatch: () => false,
     isTriggerAccessibleToActor: async () => true,

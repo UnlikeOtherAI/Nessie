@@ -13,4 +13,16 @@ export const inferenceModelKeys = {
   // The agents still running on one pair, behind a row's "Still used by".
   pinnedAgents: (provider: string, model: string, teamId: string | null) =>
     ['inference-models', 'pinned-agents', provider, model, teamId] as const,
+  // Simple model choices. One prefix holds every scope's settings and every
+  // effective read, because a write at the organisation changes what each team
+  // inherits and what each picker offers. Under the family root on purpose: an
+  // availability decision changes the models a level may be mapped to.
+  modelTiers: ['inference-models', 'model-tiers'] as const,
+  // The levels a picker offers — the session team's, or an agent's own team's.
+  effectiveModelTiers: (agentId?: string) =>
+    ['inference-models', 'model-tiers', 'effective', agentId ?? 'session'] as const,
+  // A team id means something only at team scope, so the organisation's key
+  // is one key whichever team the caller happened to hold.
+  modelTierSettings: (scope: 'organization' | 'team', teamId?: string) =>
+    ['inference-models', 'model-tiers', 'settings', scope, scope === 'team' ? teamId ?? null : null] as const,
 }

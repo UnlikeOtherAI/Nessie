@@ -39,6 +39,7 @@ const toolset = (input: {
       permissionMode: Object.fromEntries((input.agents ?? facts.agents).map((agent) => [
         agent, agent === 'terminal' ? 'hostUser' : facts.permissionMode[agent],
       ])),
+      ...((input.agents ?? facts.agents).includes('terminal') ? { terminalCommands: 'commandRules' } : {}),
     } }),
   }
   const binding = (id: string, operationKey: string) => ({

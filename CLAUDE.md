@@ -27,6 +27,14 @@ before changing that path.
 For real-provider testing before deployment, follow
 [local CTO verification](docs/testing/local-cto.md).
 
+Designed specialist teams, their Designer tools, temporary workers and shared
+chat/Sub-agents diagrams follow [specialist teams](docs/standards/specialist-teams.md).
+Durable outcome jobs, setup approval, curated model profiles, bounded
+Manager–Designer assignments and access/team lifecycle follow
+[outcome cooperation](docs/standards/outcome-cooperation.md).
+The Designer's `agent_design_discover` read, system discovery and diagram review
+cards follow [operating proposals](docs/standards/agent-design-proposals.md).
+
 Agent response length is prompt-guided rather than application-capped; follow
 the run-budget standard linked from `AGENTS.md` for provider protocol limits.
 
@@ -78,10 +86,11 @@ sentence changes only if the invariant itself did.
   and any open launcher run. Read
   [`docs/plans/2026-09-20-agent-designer-capabilities-and-output-recovery.md`](docs/plans/2026-09-20-agent-designer-capabilities-and-output-recovery.md).
 
-Personal Assistant and conversational Agent Designer integration setup use on-demand `tool_spec` guides and
-schemas, with credentials captured only by secure forms; read
+Agent tool discovery uses the execution-scoped `tool_catalog` for bounded guides and selected schemas;
+connected-app defaults follow install metadata, and credentials enter only secure forms. Read
 [personal-assistant tools](docs/standards/personal-assistant-tools.md) and
 [MCP connectors](docs/standards/mcp-connectors.md).
+That standard also covers the instance-level endpoint for separately installed DeepCRM.
 
 ## Notes specific to Claude Code
 
@@ -135,7 +144,10 @@ schemas, with credentials captured only by secure forms; read
   (`admin/e2e/agent-conversations/mock-server.mjs`) because the isolation proof
   reads that server's request log; it must also answer the worker's completion
   check (`[nessie.follow_up_review.v1]`), or every run it scripts fails. It
-  covers an agent DM's sidebar sessions and session home, two isolated
+  covers an agent DM's sidebar sessions and session home, the DM's own
+  conversations column at 1280 px and its first Conversations section below
+  that width, inside a conversation too — searched on the server, paged 30 at
+  a time, and absent until the DM holds a conversation — two isolated
   conversations named by their first message, the one-empty-at-a-time rule
   behind both "New conversation" doorways (a DM's sidebar, and a room's
   column, which also says why nothing opened), the rename doorway, an ordinary
@@ -143,7 +155,10 @@ schemas, with credentials captured only by secure forms; read
   threads folded under Tickets at every width with their wake rows, the row a
   cancelled reminder leaves, and the read-only line for a room member who
   cannot edit the board, and a document trigger's review threads folded under
-  Documents the same way; two assertions
+  Documents the same way, and last a first message's eight-word interim title
+  replaced live by the model's short one, an empty conversation leaving the
+  list once its opener leaves, and the home's "Start with the latest
+  conversation" switch steering the agent's sidebar entry; two assertions
   deliberately pin known gaps and say so in their own message. It starts its
   own API and admin, on `NAV_E2E_API_PORT` / `NAV_E2E_ADMIN_PORT` when set.
 - **Agent proposal card coverage:** run
@@ -178,7 +193,7 @@ schemas, with credentials captured only by secure forms; read
   databases through `scripts/ci-tests.mjs`, behind the required `Test` check.
   Branch runs skip test legs, smoke checks and image builds whose inputs did not
   change; main builds every image for Deploy;
-  [testing](docs/standards/testing.md) defines the local verification path and
+  [testing](docs/standards/testing.md) defines the cross-platform local verification path and
   preserves ordinary shared-database test ordering. The Linux Desktop Bundle
   and Windows Native checks run in the separate Desktop CI workflow.
   Worker-only tests also build the real executor bridge fixture dependency.
@@ -253,6 +268,14 @@ schemas, with credentials captured only by secure forms; read
   the agent page's tool execution log, the original in the attachment viewer
   (over the dialog in the blocking layer), at 1280 and 390 px. The rules are in
   [`docs/standards/executor-local-mcp.md`](docs/standards/executor-local-mcp.md).
+- **Simple model choices coverage:** run
+  `pnpm --filter @nessie/admin test:e2e:model-tiers`. A pure fixture suite
+  (`NESSIE_MODEL_TIERS_E2E_FIXTURE`) over the real AI models section, agent
+  model field and model labels, at 1280 and 390 px: the five-level ladder and
+  its one Save, a level whose model was switched off, a team inheriting,
+  overriding and locked out, and the picker offering choices by name with the
+  model in small type. The rules are in
+  [`docs/standards/inference-model-availability.md`](docs/standards/inference-model-availability.md).
 - **DeepWater research coverage:** run
   `pnpm --filter @nessie/admin test:e2e:research-brief`. A pure fixture suite
   (`NESSIE_RESEARCH_BRIEF_E2E_FIXTURE`) over the real brief dialog, research
@@ -386,7 +409,7 @@ schemas, with credentials captured only by secure forms; read
   [`docs/standards/voice-calling.md`](docs/standards/voice-calling.md)) and an
   older, architecturally separate OpenAI-Realtime companion in `macos/`.
 
-- Executor terminal sessions use tmux on Mac/Linux and ConPTY on Windows; agent writes send exact text or a named key; read [the session guide](docs/executor-protocol/terminal-sessions.md) for setup, sharing, agent tools and native verification.
+- Executor terminal sessions are built in: the agent names the program, the computer's command rules decide whether it starts, and they use tmux on Mac/Linux and ConPTY on Windows; agent writes send exact text or a named key; read [the session guide](docs/executor-protocol/terminal-sessions.md) for the launch rules, sharing, agent tools and native verification.
 
 Executor sharing is direct: people receive use or admin access, projects and the current team receive use access; read [executor sharing](docs/standards/executor-sharing.md) before changing it.
 

@@ -3,7 +3,7 @@ import type { PrismaClient } from '@prisma/client'
 import { LandingTeamsResponseSchema } from '@nessie/schemas'
 
 import { createApiResponse, sendApiError } from '../lib/api.js'
-import { readRefreshCookie } from '../lib/refresh-cookie.js'
+import { readPresentedRefreshCookies } from '../lib/refresh-cookie.js'
 import { readLandingTeams, type LandingTeamsDeps } from '../services/landing-teams.js'
 import {
   resolveUoaTeamAddress,
@@ -64,9 +64,11 @@ export const registerAuthLandingTeamsRoute = (
     reply.header('Access-Control-Allow-Origin', origin)
     reply.header('Access-Control-Allow-Credentials', 'true')
 
-    const rawToken = readRefreshCookie(request)
-    const teams = rawToken
-      ? await readLandingTeams(deps.prisma, rawToken, {
+    // Every sign-in this browser holds, not only the original cookie: someone
+    // signed into a personal and a work account has both accounts' teams.
+    const rawTokens = readPresentedRefreshCookies(request).map((cookie) => cookie.rawToken)
+    const teams = rawTokens.length > 0
+      ? await readLandingTeams(deps.prisma, rawTokens, {
           adminOrigin: deps.adminOrigin,
           teamHostBaseDomain: deps.teamHostBaseDomain,
           resolveTeamAddress: deps.resolveTeamAddress ?? resolveTeamAddressOrNull,

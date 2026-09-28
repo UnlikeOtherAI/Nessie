@@ -1,0 +1,265 @@
+{
+  "navigation": {
+    "section": "Klienti",
+    "inbox": "Doručené",
+    "mailboxes": "Poštovní schránky",
+    "settings": "Nastavení",
+    "crmSettings": "Záznamy zákazníků",
+    "dashboard": "Přehled",
+    "contacts": "Kontakty",
+    "teams": "Týmy",
+    "accounts": "Účty"
+  },
+  "accounts": {
+    "title": "Kanály",
+    "loading": "Načítání kanálů…",
+    "error": "Kanály se nepodařilo načíst.",
+    "empty": "Nejsou připojeny žádné sdílené kanály.",
+    "addMailbox": "Přidat sdílenou schránku",
+    "chooseMailbox": "Vyberte schránku",
+    "enrollConsequence": "Přidáním této schránky zpřístupníte historii sdílených zpráv členům týmu. Osobní pošta zůstane soukromá.",
+    "enroll": "Přidat schránku",
+    "enrollError": "Schránku se nepodařilo přidat.",
+    "select": "Vyberte kanál",
+    "access": "Lidé s přístupem",
+    "grantsError": "Přístupy se nepodařilo načíst.",
+    "grantsLoading": "Načítání přístupů…",
+    "roles": {
+      "responder": "Odpovídající",
+      "manager": "Správce"
+    },
+    "remove": "Odebrat",
+    "addPerson": "Vyberte osobu",
+    "grantRole": "Role",
+    "addAccess": "Přidat přístup",
+    "morePeople": "Další lidé",
+    "monitor": "Dohled nad doručenými",
+    "chooseMonitor": "Vyberte dohlížející osobu",
+    "changeError": "Změnu se nepodařilo uložit.",
+    "activateTitle": "Začít odesílat z Nessie",
+    "activateHelp": "Potvrďte, kdy předchozí odesílatel skončil, a zaznamenejte předání. Nessie před aktivací ověří připravenost účtu.",
+    "priorSenderStopped": "Předchozí odesílatel skončil",
+    "handoverReference": "Odkaz na předání",
+    "activate": "Aktivovat odesílání",
+    "activateError": "Odesílání se nepodařilo aktivovat. Zkontrolujte účet, dohled a předání.",
+    "historyIncomplete": "Synchronizace historie stále probíhá.",
+    "syncHealth": {
+      "title": "Příchozí pošta",
+      "status": {
+        "not_synced": "Čeká na první načtení",
+        "healthy": "Aktuální",
+        "catching_up": "Dohání se historie",
+        "monitor_needs_reauthorization": "Správce sledování potřebuje přístup",
+        "provider_needs_reauthorization": "Schránku je třeba znovu připojit",
+        "temporarily_unavailable": "Načítání je dočasně nedostupné"
+      },
+      "help": {
+        "not_synced": "Příchozí konverzace se objeví po prvním načtení.",
+        "catching_up": "Další pošta čeká na zpracování. Nové konverzace mohou ještě přibýt.",
+        "monitor_needs_reauthorization": "Níže vyberte správce s platným přístupem nebo ho požádejte o nové přihlášení.",
+        "provider_needs_reauthorization": "Znovu připojte tuto sdílenou schránku ve firemních připojeních.",
+        "temporarily_unavailable": "Automatické načítání to zkusí znovu. Nyní můžete načíst poštu vlastním přístupem."
+      },
+      "lastCompleted": "Poslední úplné načtení {{time}}",
+      "syncNow": "Načíst nyní",
+      "openMailboxSettings": "Otevřít nastavení schránky"
+    },
+    "status": {
+      "active": "Aktivní",
+      "read_only": "Pouze pro čtení",
+      "disconnected": "Odpojeno"
+    },
+    "roleFor": "Role pro {{name}}"
+  },
+  "sync": {
+    "action": "Synchronizovat",
+    "running": "Synchronizace…",
+    "error": "Účet se nepodařilo synchronizovat."
+  },
+  "views": {
+    "label": "Doručené",
+    "mine": "Moje",
+    "unassigned": "Nepřiřazené",
+    "all": "Vše",
+    "assigned": "Přiřazené"
+  },
+  "search": {
+    "label": "Hledat",
+    "placeholder": "Hledat konverzace",
+    "action": "Hledat"
+  },
+  "filters": {
+    "state": "Stav",
+    "endpoint": "Účet",
+    "allStates": "Všechny stavy",
+    "allAccounts": "Všechny účty",
+    "open": "Otevřené"
+  },
+  "states": {
+    "needs_reply": "Čeká na odpověď",
+    "waiting_on_customer": "Čeká se na zákazníka",
+    "snoozed": "Odloženo",
+    "resolved": "Vyřešeno",
+    "closed_inactivity": "Uzavřeno pro nečinnost",
+    "needs_routing": "Vyžaduje směrování"
+  },
+  "queue": {
+    "empty": "Tomuto zobrazení neodpovídají žádné konverzace.",
+    "error": "Konverzace se nepodařilo načíst.",
+    "loading": "Načítání konverzací…",
+    "more": "Další konverzace",
+    "unknownCustomer": "Neznámý zákazník",
+    "accountUnavailable": "Účet není dostupný",
+    "selectConversation": "Vyberte konverzaci"
+  },
+  "reader": {
+    "title": "Konverzace",
+    "error": "Konverzaci se nepodařilo načíst.",
+    "loading": "Načítání konverzace…",
+    "claim": "Převzít",
+    "fromTo": "Od {{from}} · Komu {{to}}",
+    "closeCustomerDetails": "Zavřít údaje o zákazníkovi",
+    "customerDetails": "Údaje o zákazníkovi",
+    "assignee": "Přiřazeno",
+    "unassigned": "Nepřiřazeno",
+    "state": "Stav",
+    "actionError": "Změnu se nepodařilo uložit. Obnovte stránku a zkuste to znovu.",
+    "noMessages": "Zatím žádné zprávy.",
+    "earlierMessages": "Starší zprávy",
+    "historyLoading": "Načítání starších zpráv…",
+    "historyError": "Starší zprávy se nepodařilo načíst. Zkuste to znovu.",
+    "internalNote": "Interní poznámka",
+    "notePrivate": "Viditelné pouze pro váš tým",
+    "notePlaceholder": "Napište poznámku pro tým",
+    "addNote": "Přidat poznámku",
+    "composerMode": "Typ zprávy",
+    "reply": "Odpověď",
+    "replyAccount": "Účet pro odpověď",
+    "replyPlaceholder": "Napište odpověď zákazníkovi",
+    "noReplyTarget": "Není k dispozici zpráva zákazníka, na kterou lze odpovědět",
+    "sendReply": "Odeslat odpověď",
+    "replySent": "Odpověď byla odeslána.",
+    "replyChanged": "Konverzace se změnila. Před dalším odesláním zkontrolujte poslední zprávu.",
+    "replyError": "Odpověď se nepodařilo odeslat. Koncept je uložen.",
+    "deliveryUnknown": "Doručení není potvrzeno. Před dalším pokusem zkontrolujte zprávu.",
+    "threadingUnavailable": "Na tuto zprávu nelze odpovědět z Nessie. Zkontrolujte historii pošty účtu.",
+    "noReplyNeeded": "Odpověď není potřeba",
+    "restoreReplyNeeded": "Obnovit potřebu odpovědi",
+    "checkDelivery": "Zkontrolovat doručení",
+    "retryFailed": "Upravit a zkusit znovu",
+    "delivery": {
+      "pending": "Čeká na odeslání",
+      "dispatching": "Odesílá se",
+      "sent": "Odesláno",
+      "delivery_unknown": "Doručení nepotvrzeno",
+      "failed": "Odeslání selhalo"
+    },
+    "resolve": "Vyřešit"
+  },
+  "messages": {
+    "inbound": "Zákazník",
+    "outbound": "Odpověď",
+    "note": "Interní poznámka",
+    "unknownAuthor": "Neznámý odesílatel"
+  },
+  "delivery": {
+    "pending": "Čeká",
+    "dispatching": "Odesílá se",
+    "sent": "Odesláno",
+    "delivery_unknown": "Doručení nepotvrzeno",
+    "failed": "Selhalo"
+  },
+  "menu": {
+    "openCount_one": "{{count}} otevřená konverzace",
+    "openCount_few": "{{count}} otevřené konverzace",
+    "openCount_other": "{{count}} otevřených konverzací",
+    "openCount": "{{count}} otevřených konverzací"
+  },
+  "chips": {
+    "label": "Aktivní filtry",
+    "remove": "Odebrat filtr: {{label}}",
+    "team": "Tým {{name}}",
+    "teamUnknown": "Jeden tým",
+    "assignee": "Přiřazeno: {{name}}",
+    "assigneeUnknown": "Přiřazeno jedné osobě",
+    "account": "Účet {{name}}",
+    "accountUnknown": "Jeden účet",
+    "search": "Hledání: {{query}}"
+  },
+  "dashboard": {
+    "title": "Přehled",
+    "allTeams": "Všechny týmy",
+    "teamLabel": "Tým",
+    "chooseTeam": "Vyberte tým",
+    "lastUpdated": "Naposledy aktualizováno {{time}}",
+    "timeZone": "Časové pásmo · {{zone}} ({{offset}})",
+    "updatedLabel": "Naposledy aktualizováno",
+    "refresh": "Obnovit",
+    "refreshing": "Obnovuji…",
+    "lifecycle": {
+      "title": "Životní cyklus",
+      "settings": "Nastavení CRM",
+      "notConfigured": "Připojte CRM a uvidíte fáze životního cyklu",
+      "setUp": "Nastavit CRM",
+      "askAdmin": "Požádejte správce o připojení CRM",
+      "needsTeam": "Vyberte tým a uvidíte jeho fáze životního cyklu",
+      "unavailable": "Fáze životního cyklu teď nejsou z {{provider}} dostupné",
+      "retry": "Zkusit znovu",
+      "loading": "Načítám fáze životního cyklu…",
+      "error": "Fáze životního cyklu se nepodařilo načíst."
+    },
+    "inbox": {
+      "title": "Doručené",
+      "tabsLabel": "Otevřené konverzace",
+      "tabs": {
+        "open": "Otevřené",
+        "assigned": "Přiřazené",
+        "unassigned": "Nepřiřazené"
+      },
+      "empty": "Žádné otevřené konverzace",
+      "connect": "Připojit kanál",
+      "viewAll": "Zobrazit vše",
+      "waiting": "Čeká na odpověď od {{date}}",
+      "customerWroteLast": "Naposledy psal zákazník",
+      "replied": "Odpovězeno",
+      "noMessages": "Zatím žádné zprávy",
+      "loading": "Načítám konverzace…",
+      "error": "Konverzace se nepodařilo načíst."
+    },
+    "members": {
+      "title": "Členové týmu",
+      "allStatuses": "Všechny stavy",
+      "statusLabel": "Stav",
+      "status": {
+        "online": "Online",
+        "away": "Pryč",
+        "offline": "Offline"
+      },
+      "open_one": "{{count}} otevřená konverzace",
+      "open_few": "{{count}} otevřené konverzace",
+      "open_other": "{{count}} otevřených konverzací",
+      "none": "Žádné otevřené konverzace",
+      "empty": "Zatím žádní členové týmu",
+      "loading": "Načítám členy týmu…",
+      "error": "Členy týmu se nepodařilo načíst.",
+      "open": "{{count}} otevřených konverzací",
+      "noMatch": "Tomuto stavu neodpovídají žádní členové týmu"
+    },
+    "conversations": {
+      "title": "Konverzace",
+      "rangeLabel": "Období",
+      "range_one": "Poslední den",
+      "range_few": "Poslední {{count}} dny",
+      "range_other": "Posledních {{count}} dní",
+      "opened": "Otevřené",
+      "closed": "Uzavřené",
+      "openedHelp": "Konverzace zahájené v tomto období",
+      "closedHelp": "Konverzace vyřešené nebo uzavřené pro nečinnost v tomto období",
+      "deltaTitle": "Změna oproti předchozímu stejně dlouhému období",
+      "chartLabel": "Otevřené a uzavřené konverzace po dnech",
+      "loading": "Načítám konverzace…",
+      "error": "Souhrny konverzací se nepodařilo načíst.",
+      "range": "Posledních {{count}} dní"
+    }
+  }
+}

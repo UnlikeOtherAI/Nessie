@@ -67,7 +67,7 @@ sudo dnf install nessie-executor`}</code></pre>
     <p>
       {"Open "}<strong>Nessie Executor</strong>{" from Start or the tray. New team connections run as "}
       {"your signed-in Windows account. The installer also provides the independent "}
-      {"service-account supervisor. Personal interactive programs belong in a "}
+      {"service-account supervisor. Interactive terminal programs run only in a "}
       {"user-session connection, where their login credentials are available."}
     </p>
 
@@ -126,10 +126,11 @@ nessie-executor permissions --executor <executor-id> --allow "git *,pnpm *"`}</c
     </p>
 
     <p>
-      {"Codex, Gemini, Claude and other interactive programs must already be installed "}
-      {"and signed in under the same account. Configure their executable and working "}
-      {"folder locally. An interactive program has the OS account's access; its working "}
-      {"folder is not a sandbox. Sandboxed "}<code>{"command.run"}</code>{" separately requires the "}
+      {"Agents can also start Codex, Gemini, Claude, a shell or any other installed "}
+      {"program in an interactive terminal on this computer, as far as these command "}
+      {"rules allow; nothing else is configured. Such programs must already be installed "}
+      {"and signed in under the same account, and macOS and Linux need tmux. A terminal "}
+      {"program has the OS account's access, and its folder is not a sandbox. Sandboxed "}<code>{"command.run"}</code>{" separately requires the "}
       <a href="/docs/executors">guest runtime</a>{"."}
     </p>
 

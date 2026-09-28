@@ -1,5 +1,35 @@
 @import 'tailwindcss';
 
+/* The diagram shares the work surface palette, including organization themes.
+   Generated Mermaid styles never choose product colors or download resources. */
+.team-diagram { min-width: 0; width: 100%; }
+.team-diagram-controls { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-bottom: 0.75rem; }
+.team-diagram-viewport { width: 100%; min-height: 5rem; max-height: 70dvh; overflow: auto; padding: 1rem 0; }
+.team-diagram-svg { width: max-content; min-width: 100%; display: flex; justify-content: center; }
+.team-diagram-svg svg { flex-shrink: 0; max-width: none !important; font-family: var(--font-family-body) !important; }
+.team-diagram-fit .team-diagram-svg { width: 100%; }
+.team-diagram-fit svg { width: 100%; height: 60dvh; }
+.team-diagram-svg .node rect { fill: var(--panel) !important; stroke: var(--border-strong) !important; stroke-width: 1.5px; rx: 4px; }
+.team-diagram-svg .node[role="link"] { cursor: pointer; }
+.team-diagram-svg .node[role="link"]:hover rect,
+.team-diagram-svg .node[role="link"]:focus rect { fill: var(--accent-soft) !important; stroke: var(--accent) !important; }
+.team-diagram-svg .node text,
+.team-diagram-svg .edgeLabel text { fill: var(--tx) !important; }
+.team-diagram-svg .edgeLabel rect { fill: var(--main) !important; }
+.team-diagram-svg .flowchart-link { stroke: var(--tx3) !important; }
+.team-diagram-svg marker path { fill: var(--tx3) !important; stroke: var(--tx3) !important; }
+.team-diagram-svg .team-diagram-temporary rect { stroke-dasharray: 5 4; }
+.team-diagram-legend { margin: 0.75rem 0; font-size: 0.75rem; color: var(--tx2); }
+.team-diagram-list { color: var(--tx2); font-size: 0.8125rem; }
+.team-diagram-list summary { cursor: pointer; }
+.team-diagram-list ul { display: grid; gap: 0.75rem; padding: 0.75rem 0 0 1.25rem; }
+.team-diagram-detail { margin: 0.25rem 0; overflow-wrap: anywhere; }
+.team-diagram-thumbnail-button { display: block; width: 100%; height: 15rem; min-width: 0; cursor: zoom-in; }
+.team-diagram-thumbnail-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.team-diagram-thumbnail { height: 15rem; min-height: 0; max-height: none; overflow: hidden; padding: 0; }
+.team-diagram-thumbnail .team-diagram-svg { width: 100%; height: 100%; min-width: 0; }
+.team-diagram-thumbnail svg { width: 100%; height: 100%; }
+
 /* The sole numeric source for viewport breakpoints (see
    docs/plans/2026-08-13-responsive-coherence.md §A). Values match Tailwind's
    defaults, so this is behaviour-preserving for CSS; `static` also emits these
@@ -78,6 +108,10 @@
   /* The height of the app's live area. Full-height roots resolve this token
      rather than restating the viewport unit. */
   --app-live-height: 100dvh;
+  /* Existing native installs receive hosted CSS before a new app binary.
+     Keep this fallback equal to NATIVE_CREATION_LANE_CLEARANCE in mobile;
+     newer shells publish that same value directly into this property. */
+  --nessie-native-creation-clearance: 88px;
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 14px;
@@ -460,6 +494,10 @@ textarea::placeholder {
 /* Outer frame: a vertical column with the global top bar on top and the
    rail + content row (`.admin-shell`) filling the rest. */
 .admin-frame {
+  position: fixed;
+  top: var(--app-viewport-top, 0px);
+  right: 0;
+  left: 0;
   display: flex;
   flex-direction: column;
   height: var(--app-live-height);
@@ -1149,6 +1187,31 @@ html:has([data-phone-navigation-layout="single"]) body {
   overscroll-behavior-y: contain;
 }
 
+/* Contextual tab roots already have a bounded list scroller inside their
+   sidebar. Keep this page from becoming a second scroll target at the right
+   edge, where its work-surface background would show beneath the list. */
+.phone-navigation-page--contextual {
+  display: flex;
+  flex-direction: column;
+  overflow: clip;
+}
+
+.phone-navigation-page--contextual > * {
+  min-height: 0;
+}
+
+/* Installed iPhone shells still inject the page-level end spacer for every
+   route. Hide it on contextual roots even when that older injection loads
+   after the admin stylesheet; the sidebar supplies the end space instead. */
+.admin-frame.has-native-phone-tabbar .phone-navigation-page.phone-navigation-page--contextual::after {
+  display: none;
+}
+
+.admin-frame.has-native-phone-tabbar .phone-navigation-page--contextual .admin-sidebar-scroll {
+  padding-bottom: calc(var(--nessie-native-phone-tabbar-clearance, 0px) + var(--nessie-native-creation-clearance));
+  scroll-padding-bottom: calc(var(--nessie-native-phone-tabbar-clearance, 0px) + var(--nessie-native-creation-clearance));
+}
+
 /* A full-height surface (the chat conversation, `Surface.fillsViewport`) owns
    its own inner scroller, so the shell must be a non-scrolling flex column it
    can fill — not the block scroller above, in which a `flex-1`/`h-full` child
@@ -1418,6 +1481,20 @@ html:has([data-phone-navigation-layout="single"]) body {
 
 .admin-frame.has-native-android-shell .admin-shell > aside.admin-sidebar-rail {
   padding-bottom: calc(24px + var(--nessie-native-dock-clearance));
+}
+
+/* On an Android phone the contextual list is inside the navigation page, not
+   a direct child of .admin-shell. Its own scroller clears the floating dock;
+   Channels also clears the creation control standing above that dock. */
+.admin-frame.has-native-android-shell .phone-navigation-page--contextual .touch-sidebar > nav,
+.admin-frame.has-native-android-shell .phone-navigation-page--contextual .admin-sidebar-scroll {
+  padding-bottom: var(--nessie-native-dock-clearance);
+  scroll-padding-bottom: var(--nessie-native-dock-clearance);
+}
+
+.admin-frame.has-native-android-shell .phone-navigation-page--contextual .admin-sidebar-scroll {
+  padding-bottom: calc(var(--nessie-native-dock-clearance) + var(--nessie-native-creation-clearance, 0px));
+  scroll-padding-bottom: calc(var(--nessie-native-dock-clearance) + var(--nessie-native-creation-clearance, 0px));
 }
 
 /* Every page that scrolls its body through `PageBody` ends above the pill
@@ -2189,8 +2266,8 @@ html[data-desktop-platform='linux'] #root {
 
 .mobile-tabbar {
   position: fixed;
+  top: calc(var(--app-viewport-top, 0px) + var(--app-live-height) - var(--mobile-tabbar-h) - env(safe-area-inset-bottom));
   right: 0;
-  bottom: 0;
   left: 0;
   z-index: 30;
   display: flex;
@@ -2524,9 +2601,13 @@ html[data-desktop-platform='linux'] #root {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  margin-left: 21px;
-  padding-left: 6px;
+  margin-left: 24px;
+  padding-left: 7px;
   border-left: 1px solid var(--sep);
+}
+
+.sidebar-project-board-tree {
+  margin-left: 16px;
 }
 
 .sidebar-project-children .admin-sb-item {
@@ -2571,6 +2652,23 @@ html[data-desktop-platform='linux'] #root {
 
 .admin-sidebar-nav .sidebar-agent-children .sidebar-agent-new {
   color: var(--tx3);
+}
+
+/* An agent DM's conversations (`AgentConversationBrowser`). The column is a
+   plane one small step off the page it sits beside: mixed toward the theme's
+   own text colour, so it is a touch darker than a light page and a touch
+   lighter than a dark one, in every built-in theme and in an organisation's
+   palette alike, without a colour token of its own to derive. Its rows — and
+   the Conversations section's on the page itself — hover and select a step
+   further along the same line. Declared on the component rather than `:root`
+   so a surface that redeclares `--main` (focus mode) is followed too. */
+.agent-conversations-browser {
+  --conversations-row-hover: color-mix(in srgb, var(--main) 93%, var(--tx) 7%);
+  --conversations-row-active: color-mix(in srgb, var(--main) 89%, var(--tx) 11%);
+}
+
+.agent-conversations-browser[data-layout='column'] {
+  background: color-mix(in srgb, var(--main) 96%, var(--tx) 4%);
 }
 
 .admin-sidebar-nav .admin-sb-item.sidebar-shared-channel {
@@ -2688,6 +2786,53 @@ html[data-desktop-platform='linux'] #root {
   height: 14px;
   flex: 0 0 14px;
   color: var(--tx2);
+}
+
+/* Unlayered like the row itself: Tailwind's layered weight utilities lose to
+   the row's `font-weight: 400`. */
+.admin-account-menu-row-heading {
+  font-weight: 600;
+}
+
+/* A row that holds a control rather than being one — the active status, whose
+   only action is its clear button — neither points nor lights on hover. */
+.admin-account-menu-row.admin-account-menu-row-static {
+  cursor: default;
+}
+
+.admin-account-menu-row.admin-account-menu-row-static:hover {
+  background: transparent;
+}
+
+/* An icon-only button at a row's trailing edge. The negative margins keep the
+   glyph where a trailing row icon sits, and the row at its usual height,
+   while the hit area stays 22px. */
+.admin-account-menu-row-action {
+  display: inline-flex;
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  align-items: center;
+  justify-content: center;
+  margin: -4px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+}
+
+.admin-account-menu-row-action:hover:not(:disabled) {
+  background: var(--overlay-weak);
+}
+
+.admin-account-menu-row-action:hover:not(:disabled) svg {
+  color: var(--tx);
+}
+
+.admin-account-menu-row-action:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 /* Project menus render through a portal with a full-screen dismiss control at
@@ -3218,6 +3363,11 @@ html[data-desktop-platform='linux'] #root {
 .create-menu-icon-message {
   background: color-mix(in srgb, var(--accent) 17%, transparent);
   color: var(--accent);
+}
+
+.create-menu-icon-ticket {
+  background: color-mix(in srgb, #e0457b 18%, transparent);
+  color: #b8285c;
 }
 
 .create-menu-icon-channel {
@@ -3798,6 +3948,16 @@ html[data-desktop-platform='linux'] #root {
   color: var(--tx3);
 }
 
+.admin-compose .comms-compose-editor {
+  display: block;
+  width: 100%;
+  border: 0;
+  outline: 0;
+  resize: none;
+  background: transparent;
+  font: inherit;
+}
+
 /* Keep touch-device composer glyphs at their familiar size while giving every
    secondary action the same easy-to-tap frame as Send. This follows the input
    capability instead of viewport width, so iPad Safari and Android tablets
@@ -3818,6 +3978,14 @@ html[data-desktop-platform='linux'] #root {
     width: 34px;
     height: 34px;
     padding: 0;
+  }
+
+  /* Clients uses a text-labelled Send control; the shared 34px icon frame
+     applies only to icon composers. Keep its visible label inside the button. */
+  .admin-compose-send.comms-compose-send {
+    width: auto;
+    padding: 0 12px;
+    white-space: nowrap;
   }
 
   /* The bottom line grows with the taller touch targets, and the collapsed
@@ -4688,6 +4856,13 @@ button.reaction-pill-active:focus-visible {
   font-family: var(--font-family-mono);
 }
 
+/* The Agent Designer's own messages need their foreground paired with the
+   accent background even when the theme's page text is nearly black. */
+.designer-user-message {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
 /* User and agent posts share one safe GitHub-flavoured Markdown surface. */
 .admin-message-markdown {
   min-width: 0;
@@ -5087,6 +5262,68 @@ button.reaction-pill-active:focus-visible {
   }
 }
 
+/* Stop for a live run (RunStopButton): a small square in a quiet rounded
+   frame, so it reads as a media stop rather than a toolbar glyph. The button
+   is the hit target — 44px under a finger, 26px under a mouse — and the frame
+   is drawn inside it, so the target never shrinks with the look. */
+.admin-run-stop-button {
+  display: inline-flex;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: var(--tx2);
+}
+
+.admin-run-stop-frame {
+  display: flex;
+  width: 22px;
+  height: 22px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--sep);
+  border-radius: 6px;
+  background: var(--panel);
+  transition: background 120ms, border-color 120ms, color 120ms;
+}
+
+.admin-run-stop-glyph {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+.admin-run-stop-button:not([aria-disabled="true"]):hover .admin-run-stop-frame {
+  border-color: var(--border-strong);
+  background: var(--overlay);
+  color: var(--tx);
+}
+
+.admin-run-stop-button:focus-visible {
+  outline: none;
+}
+
+.admin-run-stop-button:focus-visible .admin-run-stop-frame {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+/* Pending: "Stopping…" beside it says why it no longer answers. */
+.admin-run-stop-button[aria-disabled="true"] {
+  cursor: default;
+  opacity: 0.5;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .admin-run-stop-button {
+    width: 26px;
+    height: 26px;
+  }
+}
+
 @media (hover: none), (pointer: coarse), (any-pointer: coarse) {
   /* Chat message controls are explicit. Native selection would conflict with
      the tap-on-message action bar; knowledge and project text never receives
@@ -5304,6 +5541,13 @@ button.reaction-pill-active:focus-visible {
 
 .thinking-ticker > * {
   flex: 0 0 auto;
+}
+
+/* One-line ticker: the viewport is exactly one line tall, so the latest line
+   is shown whole (truncated) and the fade would only wash it out. */
+.thinking-ticker.thinking-ticker-line {
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 
 .create-channel-panel {
@@ -6238,4 +6482,78 @@ button.reaction-pill-active:focus-visible {
   .task-dialog-form .admin-label-pill-remove {
     margin-block: -0.75rem;
   }
+}
+
+/* The chat mailbox keeps its selection while each row opens independently. */
+.email-chat-card { width: 100%; padding: 0; overflow: hidden; }
+.email-chat-card .chat-card-header { padding: 10px 12px; font-weight: 600; }
+.email-chat-list { list-style: none; margin: 0; padding: 0; }
+.email-chat-item + .email-chat-item { border-top: 1px solid var(--sep); }
+.email-chat-row { display: flex; align-items: center; gap: 8px; width: 100%; padding: 12px; text-align: left; }
+.email-chat-row:hover { background: var(--surface-2); }
+.email-chat-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.email-chat-sender { flex: 0 1 30%; min-width: 0; font-weight: 600; }
+.email-chat-subject { flex: 1; min-width: 0; }
+.email-chat-sender, .email-chat-subject { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.email-chat-date { flex-shrink: 0; font-size: 10px; color: var(--tx3); }
+.email-chat-preview { padding: 0 12px 12px; }
+.email-body-preview { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 15; overflow: hidden;
+  max-height: 21rem; line-height: 1.4rem; font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--tx2); }
+
+/* Clients — generated customer avatars (CustomerIdentityTile,
+   docs/plans/2026-09-28-comms/dashboard.md §6). Eight fixed hues; each tile is
+   its hue washed into the panel and its face is the hue pulled toward the text
+   colour. Both mixes resolve on the element itself, so a light theme draws a
+   pale tile with a deep face, a dark theme a deep tile with a light face, and
+   the navy chrome and an organisation palette follow without a declaration of
+   their own. */
+.customer-avatar {
+  background: color-mix(in srgb, var(--customer-avatar-hue) 26%, var(--panel));
+  color: color-mix(in srgb, var(--customer-avatar-hue) 60%, var(--tx));
+}
+.customer-avatar-tone-0 { --customer-avatar-hue: #e2574c; }
+.customer-avatar-tone-1 { --customer-avatar-hue: #ec8a2f; }
+.customer-avatar-tone-2 { --customer-avatar-hue: #c9a227; }
+.customer-avatar-tone-3 { --customer-avatar-hue: #3aa76d; }
+.customer-avatar-tone-4 { --customer-avatar-hue: #1f9fae; }
+.customer-avatar-tone-5 { --customer-avatar-hue: #3b7ddd; }
+.customer-avatar-tone-6 { --customer-avatar-hue: #7a5ae0; }
+.customer-avatar-tone-7 { --customer-avatar-hue: #d1508f; }
+
+/* The Clients Dashboard's Conversations chart: Opened is the accent, Closed a
+   lighter step of it — mixed toward each theme's near-white rather than toward
+   the card, so on a dark theme it is paler than Opened instead of sinking into
+   the card behind it. */
+.comms-trend-chart {
+  --comms-trend-closed: color-mix(in srgb, var(--accent) 45%, var(--surface-inverse));
+}
+
+/* A section row that leads with an icon (the Clients menu): its children and
+   their group headings start under the section's label, not under its icon —
+   the row's 20px inset, the 16px glyph and the 7px gap (22px under touch). */
+.sidebar-icon-children > .admin-sb-item.sidebar-child {
+  padding-left: 43px;
+}
+
+.sidebar-icon-children > .sidebar-submenu-heading {
+  padding: 12px 8px 4px 51px;
+  color: var(--tx3);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.touch-sidebar .sidebar-icon-children > .admin-sb-item.sidebar-child {
+  padding-left: 49px;
+}
+
+.touch-sidebar .sidebar-icon-children > .sidebar-submenu-heading {
+  padding-left: 57px;
+}
+
+/* The Clients Dashboard's page: one step off the work surface toward the text
+   colour, so its `--panel` cards read as cards in light and dark themes alike. */
+.comms-dashboard-surface {
+  background: color-mix(in srgb, var(--tx) 3%, var(--main));
 }

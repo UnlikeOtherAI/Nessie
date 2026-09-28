@@ -67,6 +67,7 @@
     "revokeError": "Povolení se nepodařilo odebrat",
     "createError": "Povolení se nepodařilo udělit",
     "managedTitle": "Spravováno aktivním oprávněním Deep Water. Nejprve odeberte závislé výzkumné nástroje.",
+    "personalAssistantAlwaysHeld": "Osobní asistent má vždy všechny vestavěné nástroje.",
     "noEditableAgents": "Zatím tu nejsou žádní upravitelní agenti.",
     "noAgents": "Zatím tu nejsou žádní agenti — vytvořte agenta a udělte mu přístup k tomuto nástroji.",
     "explicitCount": "Výslovné oprávnění uděleno {{granted}} z {{total}} agentů",

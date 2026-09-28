@@ -13,12 +13,13 @@ import {
 const readSource = (relativePath: string): string =>
   readFileSync(fileURLToPath(new URL(relativePath, import.meta.url)), 'utf8').replace(/\r\n/g, '\n')
 
-test('the agent page is six tabs in one strip, and a built-in agent gets the four that work', () => {
-  assert.deepEqual([...AGENT_PAGE_TABS], ['about', 'instructions', 'access', 'schedule', 'activity', 'settings'])
+test('the agent page includes Sub-agents while built-ins and temporary workers show only supported tabs', () => {
+  assert.deepEqual([...AGENT_PAGE_TABS], ['about', 'instructions', 'access', 'sub-agents', 'schedule', 'activity', 'settings'])
   // Status, activity, schedules and documents 404 for a built-in agent, so
   // its page never mounts a tab that could only report a failure.
   assert.deepEqual([...agentPageTabs({ systemManaged: true })], ['about', 'instructions', 'access', 'settings'])
   assert.deepEqual([...agentPageTabs({ systemManaged: false })], [...AGENT_PAGE_TABS])
+  assert.equal(agentPageTabs({ systemManaged: false, parentAgentId: 'parent' }).includes('sub-agents'), false)
 
   const page = readSource('../src/components/features/agents/page/AgentPage.tsx')
   assert.match(page, /useTabParam\('tab', tabs, 'about'\)/)

@@ -82,7 +82,7 @@ It is the only way, and adding a second one is the defect Rule zero names.
   managed `DEEP_AGENT_READ_TOKEN` (fine-grained `deep.agent` Contents:Read);
   never commit, log or persist it.
 - Run package tests through Turbo (`pnpm test`, or `pnpm exec turbo run test --filter=<pkg>`) **with `DATABASE_URL` exported for that run** — unset, every Postgres-backed suite silently skips and the run is green with zero database coverage. Turbo also builds the executor bridge fixture dependency for worker-only tests.
-- **The full testing standard** — why only the Turbo path is valid, the local worker-before-api ordering and CI’s isolated parallel databases, process/memory limits, the shared-database discipline (no global mutations, counts, or poller assumptions), Prisma-fake obligations, the mock-LLM harness, and the local SMTP/IMAP wire smoke: read [docs/standards/testing.md](docs/standards/testing.md) before writing or debugging any test.
+- **The full testing standard** — why only the Turbo path is valid, the local worker-before-api ordering, the cross-platform isolated test runner, process/memory limits, the shared-database discipline (no global mutations, counts, or poller assumptions), Prisma-fake obligations, the mock-LLM harness, and the local SMTP/IMAP wire smoke: read [docs/standards/testing.md](docs/standards/testing.md) before writing or debugging any test.
 
 ## Ports
 
@@ -302,6 +302,16 @@ when one changes, the same turn updates it, not this section.
   breaks `api.nessie.works` and cost an outage to learn:
   read [docs/standards/team-hosts.md](docs/standards/team-hosts.md) before
   touching host routing, CORS, tenant branding, or the edge.
+- **Multiple signed-in accounts on one device.** Every sign-in keeps its
+  refresh family in a cookie slot of its own (`nessie_refresh_<slot>`), named
+  per request by `x-nessie-account-slot` through the one helper in
+  `api/src/lib/refresh-cookie.ts`; a slot may be cleared, logout never clears
+  the original `nessie_refresh`, and switching accounts is a slot refresh
+  queued through the one session coordinator. Adding an account asks the
+  provider for its account chooser (`prompt=select_account`, forwarded by UOA
+  to Google). Read
+  [docs/deployment-modes-and-auth-spec/multiple-accounts.md](docs/deployment-modes-and-auth-spec/multiple-accounts.md)
+  before touching refresh cookies, sign-in, sign-out or the account menu.
 - **Automatic team access by verified email domain — Nessie holds the policy,
   UOA still authorizes every grant.** Every grant is a relay to `addTeamMember`
   carrying a fresh org-scoped subject assertion for the administrator who
@@ -318,11 +328,24 @@ when one changes, the same turn updates it, not this section.
   before writing code here.
 - **Personal-assistant tools and route mirroring.** A PA tool that does what a
   person does by clicking calls the same function that person's button calls,
-  and mirrors that route's authorization exactly. An ordinary agent reaches
+  and mirrors that route's authorization exactly. Discovery and exact schemas
+  enter every agent through one execution-scoped `tool_catalog`. The PA holds every builtin
+  whatever its policy says, except what a tool declares belongs to another
+  kind of agent. An ordinary agent reaches
   the setup verbs only through the explicit `project_operator` grant, on the
   live requester's own turn in a project channel it is in.
   Read [`docs/standards/personal-assistant-tools.md`](docs/standards/personal-assistant-tools.md)
   before writing code here.
+- **Designed specialist teams and temporary workers.** Ordinary agents form
+  reusable teams; the Designer and Sub-agents tab share the graph, authority
+  and durable return contract. Read [specialist teams](docs/standards/specialist-teams.md)
+  before changing delegation, its tools or diagrams.
+- **Outcome-led cooperation.** Job setup approval, model profile pins, bounded
+  Manager–Designer assignments, access resume and team lifecycle follow
+  [outcome cooperation](docs/standards/outcome-cooperation.md).
+- **Agent design starts with system discovery and a reviewable operating plan.**
+  The Designer's `agent_design_discover` read and diagram proposal cards follow
+  [operating proposals](docs/standards/agent-design-proposals.md).
 - **Global agents, specialist delegation and `agent_handoff`.** App-provided
   agents are blueprints in code, one `systemManaged` row per organisation,
   reachable through a per-user single-agent DM.
@@ -334,8 +357,8 @@ when one changes, the same turn updates it, not this section.
   [sales workflow verification](docs/testing/sales-agent-collaboration.md).
 - **An approval is answered in the conversation it came from, and there is no
   list of them.** Every path that opens a request writes a card into a thread;
-  a delegated run needs no special handling because a sub-agent run shares its
-  parent's thread, and an approver who cannot see that conversation gets the
+  an isolated specialist assignment uses its own thread, and an approver who
+  cannot see that conversation gets the
   card in their own Personal Assistant one. Read
   [`docs/approval-gating-spec.md`](docs/approval-gating-spec.md) → "Core rules"
   before adding an approval kind or a surface that lists them.
@@ -508,10 +531,12 @@ when one changes, the same turn updates it, not this section.
   before writing code here.
 - **MCP connector management and external-agent products.** Catalog, instances,
   probe, projection, credentials, secret store, library, discovery and OAuth
-  live in `@nessie/mcp-manage` and are never forked; PA and conversational Designer setup guides and schemas
-  load on demand, and credentials enter through secure forms.
+  live in `@nessie/mcp-manage` and are never forked; the same `tool_catalog`
+  loads guides and selected schemas, while connector access follows install
+  metadata and credentials enter through secure forms.
   Read [`docs/standards/mcp-connectors.md`](docs/standards/mcp-connectors.md)
   before writing code here.
+  The separately installed DeepCRM endpoint is an instance-level setting documented there.
 - **DeepWater — default OFF, explicit per-agent grant, always via Ledger.**
   Enabling DeepWater provisions a team-scoped tool-projecting instance routed
   through Ledger; every research is agreed as a brief with DeepWater's planner
@@ -665,11 +690,11 @@ before writing code here.
 
 - [brief.md](docs/brief.md) — Historical architecture brief (see banner)
 - [build-ai-coworker.md](docs/done/build-ai-coworker.md) — Historical macOS app build plan (moved to done/)
-- [context-window-optimization-audit.md](docs/context-window-optimization-audit.md) — Audit + prioritized roadmap for LLM context-window usage in the agentic run pipeline
+- [context-window-optimization-audit.md](docs/done/context-window-optimization-audit.md) — Historical audit of LLM context-window usage in the agentic run pipeline
 - [known-limitations.md](docs/known-limitations.md) — Code-verified register of current limitations (status taxonomy; two fixes in flight as of 2026-07-23)
 - Finished documents belong in `docs/done/`.
 
-- Executor terminal sessions use tmux on Mac/Linux and ConPTY on Windows; agent writes send exact text or a named key; read [the session guide](docs/executor-protocol/terminal-sessions.md) for setup, sharing, agent tools and native verification.
+- Executor terminal sessions are built in: the agent names the program, the computer's command rules decide whether it starts, and they use tmux on Mac/Linux and ConPTY on Windows; agent writes send exact text or a named key; read [the session guide](docs/executor-protocol/terminal-sessions.md) for the launch rules, sharing, agent tools and native verification.
 
 Executor sharing is direct: people receive use or admin access, projects and the current team receive use access; read [executor sharing](docs/standards/executor-sharing.md) before changing it.
 

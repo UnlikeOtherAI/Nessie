@@ -43,6 +43,7 @@ export type ConnectedMailErrorCode =
   | 'INVALID_RECIPIENT'
   | 'DELIVERY_REJECTED'
   | 'DELIVERY_UNKNOWN'
+  | 'STALE_CURSOR'
   | 'PROVIDER_FAILED'
 
 /** Foreign, stale and absent resources intentionally collapse to NOT_FOUND. */
@@ -65,6 +66,8 @@ export type ConnectedMailDeps = {
   fetchImpl?: typeof safeFetch
   /** Injectable only at the transport boundary; action claiming stays durable. */
   sendMailbox?: typeof sendFromMailbox
+  /** Server-verified shared Comms read; never supplied by personal mail routes. */
+  authorizeSharedMailboxRead?: () => Promise<boolean>
 }
 
 export type Actor = { organizationId: string; userId: string }
@@ -97,6 +100,7 @@ export const mailboxForActor = async (
   prisma: PrismaClient,
   actor: Actor,
   id: string,
+  authorizeSharedMailboxRead?: () => Promise<boolean>,
 ) => {
   const row = await prisma.mailboxConnection.findFirst({
     where: {
@@ -105,10 +109,14 @@ export const mailboxForActor = async (
       OR: [
         { ownerUserId: actor.userId },
         { team: { members: { some: { userId: actor.userId } } } },
+        ...(authorizeSharedMailboxRead ? [{ teamId: { not: null } }] : []),
       ],
     },
   })
   if (!row) throw new ConnectedMailError('NOT_FOUND')
+  if (authorizeSharedMailboxRead && row.teamId && !await authorizeSharedMailboxRead()) {
+    throw new ConnectedMailError('NOT_FOUND')
+  }
   if (row.status === 'needs_reauthorization') {
     throw new ConnectedMailError('NEEDS_REAUTHORIZATION')
   }
@@ -251,7 +259,9 @@ export const listConnectedMailThreads = async (
       throw new ConnectedMailError('PROVIDER_FAILED')
     }
   }
-  const connection = await mailboxForActor(prisma, actor, input.accountId)
+  const connection = await mailboxForActor(
+    prisma, actor, input.accountId, deps.authorizeSharedMailboxRead,
+  )
   try {
     const page = await listMailboxMailThreads(
       await mailboxEndpointsFor(prisma, connection, deps.encryptionSecret),
@@ -263,6 +273,9 @@ export const listConnectedMailThreads = async (
     if (error instanceof MailboxCredentialMissingError || (error instanceof ImapError && error.kind === 'auth')) {
       await markMailboxNeedsReauthorization(prisma, connection.id)
       throw new ConnectedMailError('NEEDS_REAUTHORIZATION')
+    }
+    if (error instanceof ImapError && error.kind === 'not_found' && input.cursor) {
+      throw new ConnectedMailError('STALE_CURSOR')
     }
     throw new ConnectedMailError('PROVIDER_FAILED')
   }
@@ -297,7 +310,9 @@ export const readConnectedMailConversation = async (
       throw new ConnectedMailError('PROVIDER_FAILED')
     }
   }
-  const connection = await mailboxForActor(prisma, actor, input.accountId)
+  const connection = await mailboxForActor(
+    prisma, actor, input.accountId, deps.authorizeSharedMailboxRead,
+  )
   try {
     const conversation = await readMailboxMailConversation(
       await mailboxEndpointsFor(prisma, connection, deps.encryptionSecret), input,

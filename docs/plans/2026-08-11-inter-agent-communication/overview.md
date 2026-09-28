@@ -2,6 +2,13 @@
 
 **Status:** research captured, current state audited, plan proposed. Not yet implemented.
 **Date:** 2026-08-11
+
+**Current-state follow-up (2026-09-28):** The
+[delegation review](../2026-09-28-agent-delegation-review.md) supersedes this
+plan's dated implementation inventory for the reviewed revision. Peer agent
+mail and nested tool authorization now exist. The new reusable-specialist
+requirement must reuse those foundations; this broader plan remains proposed.
+
 **Owner:** Ondrej Rafaj
 **Companion:** [2026-08-11-viewer-scoped-agent-knowledge.md](../2026-08-11-viewer-scoped-agent-knowledge.md)
 — the entitlement boundary between an agent's knowledge and the person asking it.

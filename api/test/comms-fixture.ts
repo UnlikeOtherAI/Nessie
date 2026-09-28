@@ -1,0 +1,116 @@
+import { randomUUID } from 'node:crypto'
+
+import { PrismaClient } from '@prisma/client'
+import type { AuthorizedActionContext } from '@nessie/schemas'
+
+export type CommsFixture = {
+  prisma: PrismaClient
+  organizationId: string
+  teamId: string
+  memberId: string
+  outsiderId: string
+  mailboxId: string
+  endpointId: string
+  streamId: string
+  conversationId: string
+}
+
+export const enableCommsMonitor = async (
+  { prisma, endpointId, memberId }: CommsFixture,
+): Promise<void> => {
+  await prisma.commsEndpoint.update({
+    where: { id: endpointId }, data: { monitorUserId: memberId },
+  })
+  await prisma.commsEndpointGrant.create({ data: {
+    endpointId, userId: memberId, role: 'manager', grantedByUserId: memberId,
+  } })
+}
+
+export const withFixture = async (run: (fixture: CommsFixture) => Promise<void>) => {
+  const prisma = new PrismaClient()
+  const suffix = randomUUID()
+  const member = await prisma.user.create({
+    data: { email: `comms-member-${suffix}@example.test`, displayName: 'Comms member' },
+  })
+  const outsider = await prisma.user.create({
+    data: { email: `comms-outsider-${suffix}@example.test`, displayName: 'Other member' },
+  })
+  const organization = await prisma.organization.create({
+    data: { name: `Comms fixture ${suffix}` },
+  })
+  try {
+    await prisma.organizationMember.createMany({
+      data: [
+        { organizationId: organization.id, userId: member.id, role: 'admin' },
+        { organizationId: organization.id, userId: outsider.id, role: 'admin' },
+      ],
+    })
+    const project = await prisma.project.create({
+      data: { organizationId: organization.id, name: 'Support' },
+    })
+    const team = await prisma.team.create({
+      data: { projectId: project.id, name: 'Support' },
+    })
+    await prisma.teamMember.create({ data: { teamId: team.id, userId: member.id } })
+    const mailbox = await prisma.mailboxConnection.create({
+      data: {
+        organizationId: organization.id,
+        teamId: team.id,
+        label: 'Help',
+        address: `help-${suffix}@example.test`,
+        imapHost: 'imap.example.test',
+        imapPort: 993,
+        smtpHost: 'smtp.example.test',
+        smtpPort: 587,
+        username: `help-${suffix}@example.test`,
+        status: 'active',
+      },
+    })
+    const endpoint = await prisma.commsEndpoint.create({
+      data: {
+        organizationId: organization.id,
+        teamId: team.id,
+        provider: 'email',
+        externalAccountId: mailbox.id,
+        mailboxConnectionId: mailbox.id,
+        label: 'Help',
+        address: mailbox.address,
+        status: 'read_only',
+        createdAt: new Date(Date.now() - 86_400_000),
+      },
+    })
+    const conversation = await prisma.commsConversation.create({
+      data: { organizationId: organization.id, topic: 'Printer support', state: 'resolved' },
+    })
+    const stream = await prisma.commsStream.create({
+      data: {
+        endpointId: endpoint.id,
+        externalStreamId: 'existing-thread',
+        customerAddress: 'customer@example.test',
+        conversations: { create: { conversationId: conversation.id } },
+      },
+    })
+    await run({
+      prisma,
+      organizationId: organization.id,
+      teamId: team.id,
+      memberId: member.id,
+      outsiderId: outsider.id,
+      mailboxId: mailbox.id,
+      endpointId: endpoint.id,
+      streamId: stream.id,
+      conversationId: conversation.id,
+    })
+  } finally {
+    await prisma.organization.delete({ where: { id: organization.id } })
+    await prisma.user.deleteMany({ where: { id: { in: [member.id, outsider.id] } } })
+    await prisma.$disconnect()
+  }
+}
+
+export const actor = (organizationId: string, userId: string): AuthorizedActionContext => ({
+  actor: { actorType: 'user', actorId: userId, roles: ['admin'] },
+  tenant: { organizationId },
+  actionContext: { requestId: randomUUID() },
+})
+

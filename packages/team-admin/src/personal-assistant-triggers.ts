@@ -1,0 +1,135 @@
+import type { Prisma, PrismaClient } from '@prisma/client'
+import { isAgentAccessibleToActor } from '@nessie/runtime'
+import type { AgentTriggerType, AuthorizedActionContext } from '@nessie/schemas'
+
+import { personalAssistantDmKey } from './approval-card.js'
+import { WORKFLOW_TRIGGER_TYPES } from './trigger-type-availability.js'
+
+/**
+ * The Personal Assistant's own triggers
+ * (docs/standards/personal-assistant-tools.md → "The Personal Assistant's own
+ * triggers").
+ *
+ * One PA row serves the whole organisation, and every fire of a PA trigger
+ * acts as the person who set it up: its `createdByUserId` and `launchOrigin`
+ * are stamped on every type, not only on a schedule, because a PA with nobody
+ * behind it cannot do anything a person asked of it. So a PA trigger is that
+ * person's, not the agent's: only they read or change it, it posts only into
+ * their own PA conversation, and the organisation's trigger lists show it to
+ * nobody else. Anyone else changing one would steer somebody's assistant as
+ * them.
+ */
+
+/**
+ * The types a PA may hold: the ones a workflow may hold. The other two start an
+ * agent's work on a ticket or a document in a project channel, and a PA
+ * trigger posts only into its author's own PA conversation.
+ */
+export const personalAssistantTriggerTypeRefusal = (type: AgentTriggerType): string | null =>
+  WORKFLOW_TRIGGER_TYPES.includes(type)
+    ? null
+    : `The Personal Assistant cannot hold ${type} triggers: they start work in a project channel. `
+      + `Use one of: ${WORKFLOW_TRIGGER_TYPES.join(', ')}.`
+
+/** The sentence for a PA trigger pointed anywhere but its author's own PA conversation. */
+export const PERSONAL_ASSISTANT_TRIGGER_TARGET_REFUSAL =
+  'A Personal Assistant trigger posts into your own Personal Assistant conversation.'
+
+/** The PA triggers this person set up: the one identity every fire of each acts as. */
+export const personalAssistantTriggerAuthorWhere = (userId: string): Prisma.AgentTriggerWhereInput => ({
+  config: { path: ['createdByUserId'], equals: userId },
+})
+
+export const isPersonalAssistantAgent = async (
+  prisma: PrismaClient | Prisma.TransactionClient,
+  input: { agentId: string; organizationId: string },
+): Promise<boolean> =>
+  (await prisma.agent.count({
+    where: {
+      agentKind: 'personal_assistant',
+      id: input.agentId,
+      organizationId: input.organizationId,
+      systemManaged: true,
+    },
+  })) > 0
+
+/** This person's own PA conversation, and nobody else's. */
+export const isOwnPersonalAssistantChannel = async (
+  prisma: PrismaClient | Prisma.TransactionClient,
+  input: { channelId: string; organizationId: string; userId: string },
+): Promise<boolean> =>
+  (await prisma.channel.count({
+    where: {
+      deletedAt: null,
+      dmKey: personalAssistantDmKey(input),
+      id: input.channelId,
+      members: { some: { userId: input.userId } },
+      organizationId: input.organizationId,
+      systemChannelType: 'personal_assistant',
+    },
+  })) > 0
+
+/**
+ * Whose triggers on this agent the caller may manage: every one on an agent
+ * they can reach (`authorUserId: null`), or on the Personal Assistant only the
+ * ones they set up. `null` is no agent of theirs, answered as not found.
+ *
+ * The PA arm is decided first and never falls through to the other: it is
+ * the one agent whose triggers belong to different people.
+ */
+export type AgentTriggerHolder = { authorUserId: string | null }
+
+export const resolveAgentTriggerHolder = async (
+  prisma: PrismaClient,
+  actorContext: AuthorizedActionContext,
+  agentId: string,
+): Promise<AgentTriggerHolder | null> => {
+  const organizationId = actorContext.tenant.organizationId
+  if (await isPersonalAssistantAgent(prisma, { agentId, organizationId })) {
+    return actorContext.actor.actorType === 'user' ? { authorUserId: actorContext.actor.actorId } : null
+  }
+  return (await isAgentAccessibleToActor(prisma, actorContext, agentId)) ? { authorUserId: null } : null
+}
+
+/**
+ * Why a create on the Personal Assistant is refused, in the words the route
+ * answers with, before `createAgentTrigger` refuses the same again underneath.
+ */
+export const personalAssistantTriggerCreateRefusal = async (
+  prisma: PrismaClient,
+  input: {
+    organizationId: string
+    targetChannelId?: string | undefined
+    targetThreadId?: string | undefined
+    type: AgentTriggerType
+    userId: string
+  },
+): Promise<{ code: string; field: 'targetChannelId' | 'type'; message: string } | null> => {
+  const typeRefusal = personalAssistantTriggerTypeRefusal(input.type)
+  if (typeRefusal) return { code: 'TRIGGER_TYPE_UNAVAILABLE', field: 'type', message: typeRefusal }
+  const channelId = input.targetChannelId ?? (input.targetThreadId
+    ? (await prisma.thread.findUnique({ where: { id: input.targetThreadId }, select: { channelId: true } }))?.channelId
+    : undefined)
+  const own = channelId !== undefined && await isOwnPersonalAssistantChannel(prisma, {
+    channelId, organizationId: input.organizationId, userId: input.userId,
+  })
+  return own
+    ? null
+    : { code: 'TRIGGER_TARGET_INVALID', field: 'targetChannelId', message: PERSONAL_ASSISTANT_TRIGGER_TARGET_REFUSAL }
+}
+
+/** One trigger on an agent, through the same holder rule as its agent's list. */
+export const isAgentTriggerAccessibleToActor = async (
+  prisma: PrismaClient,
+  actorContext: AuthorizedActionContext,
+  trigger: { agentId: string; id: string },
+): Promise<boolean> => {
+  const holder = await resolveAgentTriggerHolder(prisma, actorContext, trigger.agentId)
+  if (!holder) return false
+  if (holder.authorUserId === null) return true
+  return (await prisma.agentTrigger.count({
+    where: {
+      AND: [{ agentId: trigger.agentId, id: trigger.id }, personalAssistantTriggerAuthorWhere(holder.authorUserId)],
+    },
+  })) > 0
+}

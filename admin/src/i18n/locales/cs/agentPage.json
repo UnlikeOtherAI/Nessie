@@ -77,7 +77,8 @@
       "activity": "Jeho konverzace, jeho aktuální běh, jeho úkoly a běhy, které se nezdařily.",
       "instructions": "Jeho pokyny, jak mluví s lidmi, jeho dokumenty a jeho kontrolní seznamy.",
       "schedule": "Vše, co probudí tohoto agenta: plány, intervaly, sloupce tabulek a sledování dokumentů.",
-      "settings": "Její jméno, role, model, úsilí, limity provozu, hlas, vlastnictví a úkoly."
+      "settings": "Její jméno, role, model, úsilí, limity provozu, hlas, vlastnictví a úkoly.",
+      "subAgents": "prohlédnout strukturu specialistů; návrh a uložení týmu dokončit v chatu"
     },
     "continueFailedBody": "Návrh zůstává zde; zkuste to znovu.",
     "continueFailedTitle": "V chatu nelze pokračovat",
@@ -186,6 +187,7 @@
     "ariaLabel": "Sekce agenta",
     "instructions": "Pokyny",
     "schedule": "Naplánovat",
-    "settings": "Nastavení"
+    "settings": "Nastavení",
+    "subAgents": "Podřízení agenti"
   }
 }

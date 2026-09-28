@@ -12,7 +12,7 @@ import {
   PEER_PROJECT_TOOL_IDS,
   resolveProjectDelegatedToolIds,
   resolveWithheldRunToolIds,
-} from '../src/run/execute/run-setup.js'
+} from '../src/run/execute/run-tool-admission.js'
 import {
   TICKET_WORK_PROJECT_TOOL_IDS,
   ticketWorkRecallSkipped,

@@ -1,5 +1,10 @@
 import i18n from '../i18n/i18n'
-import type { MeResponse } from '@nessie/schemas'
+import type {
+  MeMembership,
+  MeResponse,
+  SignedInAccount,
+  UoaTeamDirectoryEntry,
+} from '@nessie/schemas'
 
 /**
  * A team is a team — the environment a user enters. `me.context` carries
@@ -16,10 +21,31 @@ export type Team = {
   orgName?: string
   active?: boolean
   uoaTeam?: boolean
+  /**
+   * Set on a team one of this device's other signed-in accounts reaches:
+   * choosing it switches to that account first.
+   */
+  account?: TeamAccount
+}
+
+export type TeamAccount = {
+  email: string
+  providerId: string
+  slot: string | null
+  userId: string
+  /** The team a switch to that account lands on, so no team switch follows. */
+  landsHere: boolean
+}
+
+/** What names a session's reachable teams: its own `me`, or another signed-in account. */
+export type TeamDirectorySource = {
+  auth: { providerType: string }
+  memberships?: MeMembership[]
+  uoaTeams?: UoaTeamDirectoryEntry[]
 }
 
 /** Flatten `me.memberships` (org → projects → teams) into the team list. */
-export const teamsFromMe = (me: MeResponse | null): Team[] => {
+export const teamsFromMe = (me: TeamDirectorySource | null): Team[] => {
   if (me?.auth.providerType === 'uoa' && me.uoaTeams?.length) {
     const localOrganizationNames = new Map<string, string>(
       me.memberships?.flatMap((membership) => membership.organizationName
@@ -58,14 +84,52 @@ export const teamsFromMe = (me: MeResponse | null): Team[] => {
   return list
 }
 
+/**
+ * The current session's teams, then every other account signed in on this
+ * device, one list: someone with a personal and a work account picks a team,
+ * not an account. Another account's teams are never "active" here — its own
+ * current team only decides whether a switch to it needs a team switch too.
+ * The same person signed in twice contributes nothing twice.
+ */
+export const teamsAcrossAccounts = (
+  me: MeResponse | null,
+  accounts: readonly SignedInAccount[],
+): Team[] => {
+  const seenPeople = new Set(me ? [me.user.id] : [])
+  const others: Team[] = []
+  for (const account of accounts) {
+    if (seenPeople.has(account.user.id)) continue
+    seenPeople.add(account.user.id)
+    for (const team of teamsFromMe(account)) {
+      const { active, ...rest } = team
+      others.push({
+        ...rest,
+        account: {
+          email: account.user.email,
+          providerId: account.auth.providerId,
+          slot: account.slot,
+          userId: account.user.id,
+          landsHere: team.uoaTeam ? Boolean(active) : team.teamId === account.context.teamId,
+        },
+      })
+    }
+  }
+  return [...teamsFromMe(me), ...others]
+}
+
+/** Identity for a row: one team can be reachable from two of the accounts. */
+export const teamKey = (team: Team): string =>
+  `${team.account ? team.account.userId : 'current'}:${team.organizationId}:${team.teamId}`
+
 /** Keep UOA's directory order, but surface the current team first. */
 export const orderTeamsWithActiveFirst = (
   teams: Team[],
   activeTeamId: string | null,
-): Team[] => [
-  ...teams.filter((team) => team.active || team.teamId === activeTeamId),
-  ...teams.filter((team) => !team.active && team.teamId !== activeTeamId),
-]
+): Team[] => {
+  const isActive = (team: Team): boolean =>
+    !team.account && (team.active === true || team.teamId === activeTeamId)
+  return [...teams.filter(isActive), ...teams.filter((team) => !isActive(team))]
+}
 
 /** The team the session is currently scoped to, if it is still listed. */
 export const activeTeam = (me: MeResponse | null): Team | null =>

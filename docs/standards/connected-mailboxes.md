@@ -8,8 +8,10 @@ mailbox, where Nessie is the mail store. This one is the opposite case.
 - **A connected mailbox is somebody else's store, and reaching it takes two
   decisions, not one.** SMTP/IMAP connections (agent email Model A) let an agent
   work in a mailbox that already exists â€” a person's own, or a team's shared
-  `support@`. Nothing is synced and no mail is stored: reads run live, which is
-  the whole difference from a hosted mailbox. The properties that carry it:
+  `support@`. Ordinary connected-mail reads run live with no message copy,
+  which is the difference from a hosted mailbox. A team mailbox explicitly
+  enrolled into Clients has a bounded, team-entitled operational history; a
+  personal mailbox cannot be enrolled. The properties that carry it:
   **an access row per `(connection, agent)`**, because `Agent.toolPolicy` is
   keyed by tool id and cannot name a resource â€” a bare tool grant would silently
   widen to every mailbox connected afterwards; **the effective user for a
@@ -41,6 +43,103 @@ Plan and as-built deltas:
 [`docs/connected-mailboxes.md`](../connected-mailboxes.md).
 
 ## As built
+
+### Shared mailbox enrollment in Clients
+
+An administrator who belongs to the mailbox's team may enroll a team-owned
+`MailboxConnection` as a `CommsEndpoint`. Enrollment starts read-only and stores
+bounded provider history as operational `CommsConversation`, `CommsStream`, and
+`CommsMessage` rows. Personal mailbox connections cannot be enrolled. A team
+member may read the endpoint; response, claim, note and state authority require
+an explicit endpoint responder or manager grant. Assignment requires a manager
+grant, and the assignee must remain an active member with responder access to
+every endpoint in the conversation. In a UOA-bound organization, live UOA team
+membership and roster determine eligibility; local membership rows do not
+substitute for the identity provider.
+
+The endpoint manager is a team administrator with an explicit manager grant.
+They manage grants and a named monitor. Activating the sender requires a recent
+successful history sync, complete (untruncated) history, an active connection,
+an eligible monitor, and recorded handover from the prior sender. Enrollment
+does not imply sending authority. An enrolled endpoint's human reply goes
+through the conversation's assigned responder, stream claim and revision fence; the ordinary
+`/mail` send route is refused for that connection so it cannot bypass the
+claim. Imported history carries no fresh reply obligation. New inbound mail
+retains its receipt clock across replay, and disposition changes or human
+takeover advance the send fence. An uncertain SMTP result remains pending for
+reconciliation and is never represented as a successful delivery.
+
+Claim, assignment, reply-disposition, endpoint grant, monitor and sender
+activation decisions write an append-only `CommsActivity` in the same
+transaction as their state change. A grant change advances the send fence of
+linked conversations. Immediately before SMTP dispatch, the current grant,
+assignment, stream claim, fence and live team entitlement are checked again.
+After remote entitlement returns, endpoint, grant, conversation and stream
+admission is serialized in one transaction, with the durable stream claim
+updated at that boundary. Changes committed before admission block the send;
+an already admitted provider request remains in flight. An uncertain send
+retains its RFC Message-ID and send-action ID, so a later provider refresh can
+match it, settle the obligation and release the claim without retrying SMTP.
+At reply claim time, the stream stores a durable claim on each currently
+unanswered inbound message. Successful delivery settles only those claimed
+messages; an arrival imported later remains due even if its provider timestamp
+ties or precedes the original message. Terminal failure releases the claims
+without marking them answered. A bounded worker sweep and same-key replay
+recover a crashed reply from its durable mailbox send action. A stale reply
+with no send action fails after two minutes under the endpoint/stream locks;
+an in-flight or uncertain send keeps its claim until provider reconciliation.
+Recovery never issues a second SMTP send.
+If staff change the conversation after dispatch admission, the older send's
+completion cannot overwrite that newer explicit resolution. Its captured send
+fence must still match before delivery changes the conversation to Waiting on
+customer; a fresh reply from an unchanged resolved conversation may do so.
+An owner handoff changes the fence but does not itself resolve the work; when
+delivery clears the last obligation, an ordinary open conversation still
+becomes Waiting on customer.
+A newer explicit Snoozed, Resolved or inactivity-closed state survives older
+send settlement, even when a later inbound obligation remains. Terminal
+settlement advances the conversation revision so a stale UI edit cannot
+overwrite its resulting state.
+Provider echo and history refresh update transport evidence and receipt clocks;
+they do not rederive workflow state from the latest outbound message. Only a
+new eligible inbound arrival reopens a resolved conversation for a reply.
+
+The Clients history is an explicit shared-account exception to ordinary
+connected-mail no-store reads. It is team-entitled operational history, not a
+copy of someone's personal mailbox or a general CRM. Provider refresh runs
+automatically on a bounded queue cadence after explicit team-admin
+enrollment. Each receive-only job names the endpoint's configured manager
+monitor and rechecks their exact endpoint grant, local organisation/team
+membership or current Nessie UOA account-link epoch and live UOA team reach
+before provider calls. A retry repeats admission; an unavailable directory
+stops publication and records temporary health, while lost monitor authority
+records a reauthorization remedy. The sender's active/read-only cutover state
+is separate from sync health. Personal mail never enters this queue. The
+endpoint's provider stream remains distinct from the operational conversation so later channels
+can join without changing provider history identity.
+
+The worker queues a bounded receive sweep every 60 seconds. One durable endpoint
+claim prevents overlapping automatic and manual refreshes; each provider read
+renews that claim and each database import and checkpoint checks its identity.
+An expired run may be replaced, but cannot publish or overwrite the replacement's
+cursor or health. Managers can request a manual refresh using their own live
+reader authority; it never borrows the named monitor's grant, and success by a
+different manager does not clear a monitor reauthorization warning.
+Automatic intake checks the newest provider page on every run, then one
+continuation page from a durable live cursor. The provider's stable UID window
+lets a queued continuation resume after restart; the worker immediately queues
+the next bounded page while one remains. `catching_up` stays visible until the
+live cycle completes, and `lastSyncedAt` names the last fully completed cycle,
+not the latest partial page. A stale UID-validity cursor restarts from the
+fresh head without clearing the separate explicit history cursor.
+The Clients Channels list shows sync attention only to endpoint managers. Its
+account detail has the incoming-mail status, last completed cycle, and a manual
+Sync now action for callers with their own live reader authority. Catch-up is
+shown until the continuation finishes. A lost named monitor directs managers
+to the existing monitor control; provider reauthorization opens the canonical
+shared mailbox settings at the owning team's Company connections. Neither
+remedy changes sender activation, and a manager's manual success does not hide
+the named monitor's unresolved authorization failure.
 
 - **Three tool families, deliberately disjoint.** `mailbox_search` /
   `mailbox_read` / `mailbox_send` act on a connected mailbox; `gmail_*` acts on
@@ -225,3 +324,23 @@ were already written.
   routes and agent tools call those same ownership predicates and mutations.
   The routes are `/api/mailbox-connections*`; the
   only tuning is `NESSIE_MAILBOX_TIMEOUT_MS` (20s).
+
+
+## Structured email results in chat
+
+`mail_present` renders a single thread or a fixed selection (up to ten thread
+references per card) through `EmailChatCard`, using the shared `ChatCardShell`.
+Agents present connected email results with this tool rather than prose lists
+or universal action cards. No subject, sender or body is persisted in metadata;
+each viewer reads the selected conversations through the ordinary mail API.
+Rows show sender, subject and date, expand in place to a fifteen-line text
+preview, and offer **Show whole email**. Preview text deterministically collapses
+consecutive blank lines (including whitespace-only lines) to one visible empty
+line, for both plain text and HTML; the full reader preserves original formatting.
+That action rechecks the live read and
+opens the shared conversation reader in a full desktop dialog or the canonical
+Mail page on mobile. Lists retain their selected IDs and order across reloads;
+new mail cannot replace their rows. An unavailable row stays visibly unavailable.
+Neither arrival nor scrolling opens a message automatically. Compose and
+account-wide navigation keep their existing workflows. Remote images remain
+blocked until explicitly revealed in the full reader.
