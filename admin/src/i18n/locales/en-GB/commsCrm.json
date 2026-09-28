@@ -13,7 +13,7 @@
     "objectType": "Customer object type",
     "displayNameAttribute": "Display name attribute",
     "emailAttribute": "Email attribute (optional)",
-    "connected": "Your DeepCRM account is connected.",
+    "connected": "DeepCRM sign-in saved. Customer access is checked when you browse.",
     "connectNeeded": "Connect your DeepCRM account to browse customers.",
     "connectMine": "Connect my account",
     "reconnectMine": "Reconnect my account",
@@ -46,7 +46,10 @@
     "create": "Create customer",
     "created": "Customer created in CRM.",
     "createFailed": "Could not create customer.",
-    "connectionFor": "Check {provider} for {team}."
+    "connectionFor": "Check {provider} for {team}.",
+    "moreFrom": "More customers from {team}",
+    "more": "Load more customers",
+    "loadingMore": "Loading more customers…"
   },
   "detail": {
     "title": "Customer",

@@ -13,7 +13,7 @@
     "objectType": "Tipo de objeto de cliente",
     "displayNameAttribute": "Atributo del nombre visible",
     "emailAttribute": "Atributo de correo (opcional)",
-    "connected": "Tu cuenta de DeepCRM está conectada.",
+    "connected": "El acceso a DeepCRM está guardado. El acceso a los clientes se comprobará al consultarlos.",
     "connectNeeded": "Conecta tu cuenta de DeepCRM para ver los clientes.",
     "connectMine": "Conectar mi cuenta",
     "reconnectMine": "Volver a conectar mi cuenta",
@@ -46,7 +46,10 @@
     "create": "Crear cliente",
     "created": "Cliente creado en el CRM.",
     "createFailed": "No se pudo crear el cliente.",
-    "connectionFor": "Revisa {provider} para {team}."
+    "connectionFor": "Revisa {provider} para {team}.",
+    "moreFrom": "Más clientes de {team}",
+    "more": "Cargar más clientes",
+    "loadingMore": "Cargando más clientes…"
   },
   "detail": {
     "title": "Cliente",

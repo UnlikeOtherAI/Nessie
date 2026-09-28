@@ -29,6 +29,13 @@ through Turbo `--only`. The split replaced one runner that held every suite
 and took 25-31 minutes. Tests stay uncached. No build runs while tests import
 its output.
 
+The same runner works on Windows, macOS and Linux. After the Turbo build,
+trusted package scripts run in their package directory through the host's
+shell, with package and workspace binaries on `PATH`. It does not require
+POSIX `sh` on Windows or spawn a `pnpm.cmd` shim as an executable. The launcher
+regression check starts a real child in a path containing spaces and verifies
+argument quoting and nonzero exit propagation.
+
 On a branch, `scripts/ci-scope.mjs` checks the changed paths before installing
 dependencies. API legs run for `api/`, `worker/` (an API dependency), and shared
 `packages/`. Worker legs run for `worker/`, `executor/`, `api/prisma/`, and shared

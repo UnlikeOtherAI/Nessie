@@ -186,7 +186,7 @@ schemas, with credentials captured only by secure forms; read
   databases through `scripts/ci-tests.mjs`, behind the required `Test` check.
   Branch runs skip test legs, smoke checks and image builds whose inputs did not
   change; main builds every image for Deploy;
-  [testing](docs/standards/testing.md) defines the local verification path and
+  [testing](docs/standards/testing.md) defines the cross-platform local verification path and
   preserves ordinary shared-database test ordering. The Linux Desktop Bundle
   and Windows Native checks run in the separate Desktop CI workflow.
   Worker-only tests also build the real executor bridge fixture dependency.
