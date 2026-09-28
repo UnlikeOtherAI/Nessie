@@ -12,6 +12,12 @@ conditional setup review and delivery experience below are proposals. This
 document does not change current configuration/approval rules or claim that
 customer connections have been inspected.
 
+An independent [Fable and kimix review](../reviews/2026-09-28-knowledge-work-cooperation.md)
+supports the direction and records contracts to resolve before implementation:
+durable job identity, job-only membership, bounded setup, profile revisions,
+access resume and artifact lifetime. Its reports distinguish recommendations
+from changes already made; the runtime remains unchanged.
+
 ## Recommendation
 
 Make the primary experience **describe the outcome, receive finished work**.
@@ -139,12 +145,16 @@ Subscription and local routes need their own quota/capacity treatment. A
 person's linked AI plan is selected only with their explicit choice and within
 its existing ownership restrictions, never silently used as the cheapest pool.
 
-The lead/Designer chooses eligible profiles from the work's requirements and
-the job budget, applying the admin's guidance. This model-led decision must not
-be implemented with keyword matching of the user's sentence. Deterministic
-checks enforce capabilities, live access, limits and availability. Preserve
-explicit model choices; do not silently substitute a forbidden route. Record
-the profile revision and actual selected route with the job for inspection.
+The lead/Designer chooses profiles from the work's requirements and the job
+budget, applying the admin's guidance. This model-led decision must not be
+implemented with keyword matching of the user's sentence. Code enforces actual
+resource authority, explicit limits and concrete protocol constraints; it does
+not turn suitability guidance or an incomplete capability catalogue into an
+allow-list of kinds of work. Missing or stale capability/availability metadata
+is unknown, not a denial: inspect or attempt an authorized bounded operation
+where appropriate. Preserve explicit model choices; do not silently substitute
+a forbidden route. Record the profile revision and actual selected route with
+the job for inspection.
 Saved teams reference the profiles; a new job resolves their current permitted
 revision. An explicit model pin is honoured while it remains available and
 authorized. Disabling a route or revoking access is not overridden by an old
@@ -157,6 +167,75 @@ substitution and pause the affected work when no eligible option remains.
 The first version can use these curated profiles and a clear economical
 default. Measured quality, cost and latency can improve selection later;
 an autonomous routing optimiser is not required before dynamic teams work.
+
+## Deterministic enforcement boundary — maintainer audit
+
+The user requested this check from the primary maintainer alone after the
+independent reviews. The answer is **yes, the proposal includes deterministic
+enforcement**, and some role/context restrictions already exist in the code.
+It must not be described as a gate-free system. This section narrows what
+those checks may decide; it does not implement or remove runtime checks.
+
+**Meaning and coordination are model decisions.** Intent, relevance, whether
+work needs a team, suitable lead/model/roles, decomposition, whether a question
+is needed, project placement, output format and semantic quality are judged by
+the model using the request and context. Do not implement keyword rules,
+phrase matching, fixed task-category routing, mandatory five-role teams,
+heuristic complexity thresholds or rigid step wizards. A four-or-five-profile
+starting catalogue is guidance; it is not a classifier of permitted work.
+
+**Runtime checks cover structural facts and real authority.** These include
+resource ownership/grants, actual administrator-disabled routes, explicit
+budget or concurrency limits, valid tool payloads, operation identities,
+dependency completion, cancellation and duplicate-execution prevention.
+They enforce the applicable constraint on the affected operation; they do not
+invent a broader restriction on the user's objective or unrelated branches.
+Do not replace the existing permission/budget/continuation services with a
+second policy engine for delivery jobs.
+
+**Unknown is not forbidden.** A readiness chip, an absent connector listing,
+a stale health flag, a missing price estimate or incomplete model metadata
+must not automatically stop the whole job. The lead can investigate, choose an
+authorized alternative or ask for the exact missing access. A real explicit
+budget must still be enforceable; unknown pricing does not mean free usage.
+Report that specific unresolved constraint when it prevents an operation.
+
+**Authorization is not another approval ceremony.** The proposed persisted
+setup authority records the user's request and applicable standing policy;
+ordinary team assembly within those bounds needs no new acceptance token or
+mandatory confirmation click. Existing policy-required approvals remain
+enforced. Changes to the request's meaning are model-judged; code must not
+decide that a sentence authorized an action using text heuristics.
+
+**Release checks protect cleanup, not completion.** If retiring a job-only
+agent could lose access to a file or affect another job, keep its record safely
+inactive. Do not withhold already verified deliverables, keep executing, or
+ask the user to approve completion merely because cleanup cannot yet finish.
+
+**Existing brittle boundaries need explicit treatment.** The shipped
+`agent_design_discover` definition uses `identityDelegatedOnly` and
+`requiresLiveRequester`; its handler rejects noninteractive or non-user turns.
+Saved roster admission excludes system agents and temporary children;
+Designer handoff/setup have their own home-DM and live-requester rules. Those
+are actual deterministic availability restrictions, not model decisions.
+They explain the current code, but are not a requirement to reproduce every
+restriction in the new manager flow. The design must preserve actual identity,
+resource authority and disclosure while providing the needed authorized
+background path, rather than declare background work impossible because of
+agent class or conversation placement alone.
+
+The shipped Designer prompt also says to present setup and apply it “when
+they accept.” That is a prompt-imposed ordering rule, not a deterministic
+intent classifier, but it can create the same extra-step friction. The new
+job flow must replace the unconditional step with the conditional review
+described below, while preserving a preview and any actual missing decision.
+
+Acceptance includes an already authorized natural-language request reaching
+execution without a second team approval, stale/unknown capability metadata
+causing discovery rather than a blanket refusal, an actual revoked grant
+stopping only affected operations, and deferred cleanup leaving the delivered
+work accessible. Include non-English, informal and misspelled requests so no
+hidden English-specific routing rule supplies meaning.
 
 ## Visibility without approval fatigue
 
