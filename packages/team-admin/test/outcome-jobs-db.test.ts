@@ -7,6 +7,7 @@ import { approveOutcomeJobSetup, assertOutcomeJobSpecialistInvocation,
   bindOutcomeJobSetupCard,
   claimOutcomeJobAccessContinuation, finishOutcomeJob,
   proposeOutcomeJobSetup, recordOutcomeJobAccessBlock, stopOutcomeJob } from '../src/outcome-jobs.js'
+import { privateAgentHomeDmKey } from '../src/private-agent-home.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -135,7 +136,11 @@ dbTest('one reviewed private specialist materializes in the origin team and reap
     const created = await prisma.agent.findUniqueOrThrow({ where: { id: configured.plannedAgentId } })
     assert.equal(created.teamId, thread.channel.teamId)
     assert.equal(created.visibility, 'private')
-    assert.ok(created.homeChannelId)
+    const home = await prisma.channel.findUniqueOrThrow({ where: { dmKey: privateAgentHomeDmKey({
+      agentId: created.id, organizationId: f.organizationId, ownerUserId: f.userId,
+    }) } })
+    assert.equal(home.teamId, thread.channel.teamId)
+    assert.ok(await prisma.agentBinding.findFirst({ where: { agentId: created.id, channelId: home.id } }))
     assert.equal(await prisma.outcomeJobConfiguredAgent.count({ where: { outcomeJobId: f.job.id } }), 1)
   })
 })
@@ -230,7 +235,7 @@ dbTest('an access wait claims only after verification and only once', async () =
     assert.equal((await prisma.outcomeJobAccessBlock.findUniqueOrThrow({ where: { id: block.id } })).status,
       'waiting')
     assert.equal(await claim(true), 'read:source')
-    await assert.rejects(claim(true), { code: 'OUTCOME_JOB_ACCESS_NOT_WAITING' })
+    await assert.rejects(claim(true), { code: 'OUTCOME_JOB_NOT_ACTIVE' })
     assert.equal((await prisma.outcomeJob.findUniqueOrThrow({ where: { id: f.job.id } })).status, 'planning')
   })
 })
