@@ -61,6 +61,7 @@ export const OutcomeJobProposedAgentSchema = z.object({
   role: NonEmpty.max(240),
   instructions: NonEmpty.max(10000),
   routingProfileId: Id.optional(),
+  routingProfileRevisionId: Id.optional(),
   toolIds: NonEmpty.array().max(64),
 }).strict()
 export type OutcomeJobProposedAgent = z.infer<typeof OutcomeJobProposedAgentSchema>
