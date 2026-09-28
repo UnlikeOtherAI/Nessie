@@ -1,6 +1,5 @@
 import { Prisma } from '@prisma/client'
 import type { PrismaClient } from '@prisma/client'
-import { buildVisibleAgentWhere } from '@nessie/db'
 import {
   canUserReadRunBasis,
   resolveDisclosureViewer,
@@ -625,14 +624,11 @@ export const listAgentConversationRecordsForUser = async (
     ? found.filter((row) => row.agentId !== null || lastActivityByThread.has(row.id))
     : found
 
-  if (candidates.length === 0) {
-    const visible = await prisma.agent.count({
-      where: {
-        id: input.agentId,
-        AND: [buildVisibleAgentWhere(input)],
-      },
-    })
-    if (visible === 0) return null
+  // Nothing to list is an empty page for an agent this person can see — their
+  // own assistant's DM before anything is said in it included — and a 404 only
+  // for one they cannot.
+  if (candidates.length === 0 && !(await isAgentVisibleForConversations(prisma, input))) {
+    return null
   }
 
   // An empty conversation sorts by its own creation, so the row the "New
@@ -779,6 +775,24 @@ const resolveCallerHomeDm = async (
 }
 
 /**
+ * Whether a conversation door may confirm this agent exists to this person:
+ * the agent list's own predicate, or the caller's home DM with it. The list
+ * and the start door ask this one question, so a GET and a POST can never
+ * disagree about an agent — and the Personal Assistant, which the predicate
+ * alone refuses, is found in its own DM before anything has been said there.
+ */
+const isAgentVisibleForConversations = async (
+  prisma: PrismaLike,
+  input: { agentId: string; organizationId: string; userId: string },
+): Promise<boolean> =>
+  (await isAgentVisibleToUser(prisma, input.userId, input.organizationId, input.agentId))
+  || (await resolveCallerHomeDm(prisma, {
+    agentId: input.agentId,
+    organizationId: input.organizationId,
+    startedByUserId: input.userId,
+  })) !== null
+
+/**
  * Where a conversation goes when the caller named no room, in order: their own
  * DM with this agent, else the room they may post in that has been active most
  * recently.
@@ -878,17 +892,13 @@ export const startAgentConversation = async (
     // is not visibility: for an agent this person cannot see, `no_room` and
     // `channel_not_allowed` both say "that agent exists", which is exactly the
     // thing `listAgentConversationsForUser` refuses to say. Visible is the
-    // list's own predicate plus the home-DM arm the default-room resolution
-    // already understands, so a person with a DM with the assistant keeps the
+    // list's own question, so a person with a DM with the assistant keeps the
     // room-shaped answer for a room-shaped mistake.
-    const visible =
-      (await isAgentVisibleToUser(
-        prisma,
-        input.startedByUserId,
-        input.organizationId,
-        input.agentId,
-      ))
-      || (await resolveCallerHomeDm(prisma, input)) !== null
+    const visible = await isAgentVisibleForConversations(prisma, {
+      agentId: input.agentId,
+      organizationId: input.organizationId,
+      userId: input.startedByUserId,
+    })
     if (!visible) return { kind: 'agent_not_found' }
     return input.channelId ? { kind: 'channel_not_allowed' } : { kind: 'no_room' }
   }

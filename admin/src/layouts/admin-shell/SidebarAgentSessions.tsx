@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { formErrorMessage } from '../../facades/forms/form-errors'
-import { useStartAgentConversation } from '../../facades/agents/hooks'
+import { useAgentConversations, useStartAgentConversation } from '../../facades/agents/hooks'
 import { parseThreadIdFromPath } from '../../lib/channel-route'
 import { getStoredJson, setStoredJson } from '../../lib/storage'
 import { focusComposerState } from '../../components/features/agents/conversations/conversation-intent'
@@ -45,6 +45,11 @@ type SidebarAgentSessionsProps = {
  * An agent DM's newest conversations, drawn as channel-tree children: the same
  * list as the DM's home, narrowed to the DM itself and cut at five, with the
  * rest one "Show more" away on that home.
+ *
+ * Until the DM holds a conversation the tree is "New conversation" alone, and
+ * that row leads to the DM's home rather than opening an empty thread: the
+ * home is where a first conversation starts, with its suggestions to start
+ * from. Standing on the home already, the press goes nowhere.
  */
 export const SidebarAgentSessions = ({
   agentId,
@@ -61,6 +66,15 @@ export const SidebarAgentSessions = ({
   const [expanded, setExpanded] = useState(() => readExpanded()[agentId] ?? selected)
   const [error, setError] = useState<string | null>(null)
   const childrenId = `sidebar-agent-sessions-${agentId}`
+  const home = `/channels/${encodeURIComponent(channelId)}`
+  // The very page the list below reads — same room, same five — so asking
+  // costs no request of its own. Only a settled, empty answer counts: while it
+  // is unknown, or if it failed, the row starts a conversation as it always has.
+  const listed = useAgentConversations(agentId, {
+    enabled: expanded,
+    room: { channelId, pageSize: SIDEBAR_CONVERSATION_LIMIT },
+  })
+  const nothingYet = listed.isSuccess && listed.data.length === 0
 
   useEffect(() => {
     if (selected) setExpanded(true)
@@ -75,6 +89,10 @@ export const SidebarAgentSessions = ({
   const startConversation = async () => {
     if (start.isPending) return
     setError(null)
+    if (nothingYet) {
+      if (pathname !== home) void navigate(home)
+      return
+    }
     try {
       const result = await start.mutateAsync({ agentId, channelId })
       void navigate(conversationPath(result.conversation), { state: focusComposerState() })
@@ -118,7 +136,7 @@ export const SidebarAgentSessions = ({
             activeThreadId={selected ? parseThreadIdFromPath(pathname) : null}
             agentId={agentId}
             presentation="sidebar"
-            preview={{ limit: SIDEBAR_CONVERSATION_LIMIT, moreHref: `/channels/${encodeURIComponent(channelId)}` }}
+            preview={{ limit: SIDEBAR_CONVERSATION_LIMIT, moreHref: home }}
             roomId={channelId}
           />
         </div>

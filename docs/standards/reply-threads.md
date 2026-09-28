@@ -135,7 +135,16 @@ room's General thread only once something has been said in it: it is there so
 the DM's older messages stay reachable, and an empty one would only be the
 room's name posing as a conversation. The tree shows the newest five
 (`SIDEBAR_CONVERSATION_LIMIT`) and, when there are more, a **Show more** row
-leading to the DM itself, which lists them all. Once it holds a conversation
+leading to the DM itself, which lists them all. Until the DM holds a
+conversation the tree is its **New conversation** row alone, and that row
+leads to the DM's session home instead of opening an empty thread — the home
+is where a first conversation starts; standing on it already, the press goes
+nowhere. An empty list is an empty page, never a 404, for any agent the reader
+may be told exists: `listAgentConversationsForUser` and `startAgentConversation`
+ask one question (`isAgentVisibleForConversations` — the agent entitlement, or
+the caller's own DM with the agent), because the entitlement alone refuses
+every system-managed agent and a Personal Assistant DM nobody had talked in
+once read "Couldn't load these conversations". Once it holds a conversation
 the DM lists them on every one of its routes, as a column on the left where the
 conversation keeps a readable width beside it and otherwise as its first
 section, Conversations, which the home opens on — one component,
