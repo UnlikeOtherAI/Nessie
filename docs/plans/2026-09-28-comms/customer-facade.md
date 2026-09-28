@@ -93,3 +93,11 @@ test uses an isolated PostgreSQL database. They do not prove a production
 DeepCRM OAuth registration, a live HubSpot portal, or customer data migration.
 DeepCRM keyword search returns a bounded first page without an upstream cursor;
 the UI does not present it as an exhaustive result set.
+
+Creating a DeepCRM customer first reads the object's live attributes with
+`crm_schema_get`, then writes each mapped value in the shape DeepCRM stores:
+a `personal_name` attribute receives `{ full }`, and a multi-valued attribute
+receives a one-item list. Other attributes receive the plain string. A mapping
+naming a missing or archived attribute is refused before any record is written.
+Nessie does not cache the schema, so a DeepCRM schema change applies to the
+next create.
