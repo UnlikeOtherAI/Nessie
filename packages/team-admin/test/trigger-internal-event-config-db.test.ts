@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import test from 'node:test'
+import test, { type TestContext } from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
 import {
   defineInternalEvent,
   FINANCE_RESEARCH_REQUESTED_EVENT as FINANCE,
   registerInternalEventFixture,
+  unregisterInternalEventFixture,
 } from '@nessie/schemas'
 import { z } from 'zod'
 
@@ -30,9 +31,19 @@ import { updateAgentTrigger } from '../src/trigger-lifecycle.js'
  *
  * Two fixtures stand in for real events: the finance example, organisation
  * wide and not exclusive, and an exclusive one scoped to a Clients channel
- * whose install hook asks for a person.
+ * whose install hook asks for a person. Every suite of this package shares
+ * one process, so the fixtures join the catalogue for each test here only.
  */
-const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
+const runDatabaseTest = (name: string, body: (t: TestContext) => Promise<void>) =>
+  (process.env.DATABASE_URL ? test : test.skip)(name, async (t) => {
+    registerInternalEventFixture(FINANCE)
+    registerInternalEventFixture(PING, { install: needsAPerson })
+    t.after(() => {
+      unregisterInternalEventFixture(PING)
+      unregisterInternalEventFixture(FINANCE)
+    })
+    await body(t)
+  })
 
 const needsAPerson: InternalEventInstallHooks = {
   authorize: async (_tx, input) => input.author ? null : { path: 'config', reason: INTERNAL_EVENT_NEEDS_A_PERSON },
@@ -53,8 +64,6 @@ const PING = defineInternalEvent({
   result: null,
   oneLivePerScope: true,
 })
-registerInternalEventFixture(FINANCE)
-registerInternalEventFixture(PING, { install: needsAPerson })
 
 const INSTRUCTIONS = { general: 'Research the question and cite every source.' }
 
