@@ -106,6 +106,7 @@ test('an SMTP failure is delivery_unknown and the same idempotency key never dia
   }
   const prisma = {
     mailboxConnection: { findFirst: async () => connection },
+    commsEndpoint: { findUnique: async () => null },
     mailboxConnectionCredential: {
       findUnique: async () => ({ secretCiphertext: sealSecret('test-secret', 'password', 'mailbox.credential') }),
     },
@@ -149,6 +150,7 @@ test('a known sent SMTP action replays before a revoked credential is loaded', a
   }
   const prisma = {
     mailboxConnection: { findFirst: async () => connection },
+    commsEndpoint: { findUnique: async () => null },
     mailboxConnectionCredential: { findUnique: async () => { credentialReads += 1; return null } },
     mailboxSendAction: {
       upsert: async ({ create }: { create: Record<string, unknown> }) => ({ ...create, state: 'sent' }),
@@ -174,6 +176,7 @@ test('a live SMTP replay reports dispatching without a second dial or terminal t
   }
   const prisma = {
     mailboxConnection: { findFirst: async () => connection },
+    commsEndpoint: { findUnique: async () => null },
     mailboxConnectionCredential: { findUnique: async () => { credentialReads += 1; return null } },
     mailboxSendAction: {
       upsert: async ({ create }: { create: Record<string, unknown> }) => ({ ...create, state: 'dispatching' }),
@@ -199,6 +202,7 @@ test('an SMTP action cannot be replayed by a different owner', async () => {
   }
   const prisma = {
     mailboxConnection: { findFirst: async () => connection },
+    commsEndpoint: { findUnique: async () => null },
     mailboxConnectionCredential: { findUnique: async () => { credentialReads += 1; return null } },
     mailboxSendAction: {
       upsert: async ({ create }: { create: Record<string, unknown> }) => ({
@@ -229,6 +233,7 @@ test('an invalid SMTP recipient is refused before credentials or a transport dia
   }
   const prisma = {
     mailboxConnection: { findFirst: async () => connection },
+    commsEndpoint: { findUnique: async () => null },
     mailboxConnectionCredential: { findUnique: async () => { credentialReads += 1; return null } },
     mailboxSendAction: { upsert: async () => { throw new Error('an invalid recipient creates no action') } },
   } as unknown as PrismaClient
