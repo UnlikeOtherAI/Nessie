@@ -146,7 +146,7 @@
   },
   "permissions": {
     "title": "Berechtigungen",
-    "description": "Was ein Agent mit diesem Konto tun kann. Jede Berechtigung wird separat abgefragt, sodass Sie später eine hinzufügen können, ohne die Verbindung erneut herzustellen.",
+    "description": "Wählen Sie einzelne Berechtigungen oder erteilen Sie alle. Sie können den Zugriff später ändern.",
     "read": "Lesen",
     "write": "Schreiben",
     "send": "Senden",

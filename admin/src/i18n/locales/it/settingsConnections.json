@@ -146,7 +146,7 @@
   },
   "permissions": {
     "title": "Autorizzazioni",
-    "description": "Cosa può fare un agente con questo account. Ogni autorizzazione viene richiesta separatamente, quindi puoi aggiungerne una in seguito senza riconnetterti.",
+    "description": "Scegli le singole autorizzazioni o concedile tutte. Puoi modificare l’accesso in seguito.",
     "read": "Leggere",
     "write": "Scrittura",
     "send": "Invio",

@@ -146,7 +146,7 @@
   },
   "permissions": {
     "title": "Oprávnění",
-    "description": "Co může agent s tímto účtem dělat. Každé oprávnění je vyžadováno samostatně, takže je můžete přidat později, aniž byste se museli znovu připojovat.",
+    "description": "Vyberte jednotlivá oprávnění nebo udělte všechna. Přístup můžete později změnit.",
     "read": "Číst",
     "write": "Zápis",
     "send": "Odesílání",
