@@ -1,9 +1,11 @@
 import type { LocalBackSnapshot } from './local-back-registry'
 import {
+  currentPhoneHistoryEntry,
   type PhoneHistoryLedger,
   resolvePhoneLedgerBackAction,
 } from './phone-navigation-ledger'
 import { getPhoneNavigationBackTarget } from './phone-navigation'
+import { matchSurface } from './surfaces'
 
 // The one Back decision. Every entry point — the header button, the edge
 // swipe, Android hardware Back, Escape, a browser POP landing on a parent —
@@ -45,6 +47,21 @@ export type ResolveBackInput = {
   ledger: PhoneHistoryLedger | null
 }
 
+// A cold detail link can carry linkable list state without having a prior list
+// entry to pop. Only state declared by the parent surface follows its Back.
+const parentStateFromCurrentEntry = (ledger: PhoneHistoryLedger | null, parentPath: string): string => {
+  const currentPath = ledger ? currentPhoneHistoryEntry(ledger)?.path : null
+  const state = matchSurface(parentPath)?.surface.intent?.state
+  if (!currentPath || !state?.length) return ''
+  const source = new URLSearchParams(currentPath.split('?', 2)[1]?.split('#', 1)[0] ?? '')
+  const carried = new URLSearchParams()
+  for (const name of state) {
+    for (const value of source.getAll(name)) carried.append(name, value)
+  }
+  const query = carried.toString()
+  return query ? `?${query}` : ''
+}
+
 export const resolveBack = ({ pathname, owners, ledger }: ResolveBackInput): BackAction | null => {
   const owner = owners?.active ?? null
   if (owner) {
@@ -66,11 +83,12 @@ export const resolveBack = ({ pathname, owners, ledger }: ResolveBackInput): Bac
   // so the control says only "Back" rather than naming a screen it will not
   // go to.
   const toOrigin = action?.mode === 'pop' && action.to !== target.pathname
+  const to = action?.to ?? target.pathname
   return {
     kind: 'route',
     label: toOrigin ? 'Back' : target.label,
     mode: action?.mode ?? 'replace',
-    to: action?.to ?? target.pathname,
+    to: action?.mode === 'pop' ? to : `${to}${parentStateFromCurrentEntry(ledger, to)}`,
     swipeable: true,
   }
 }
