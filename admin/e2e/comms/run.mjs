@@ -138,6 +138,13 @@ const run = async () => {
     await page.goto(`${adminUrl}/comms/crm-settings`, { waitUntil: 'domcontentloaded' })
     await page.getByText('HubSpot').first().waitFor()
     await shot(page, 'crm-settings-desktop')
+    // The wide layout's Back follows the navigation registry parent.
+    await page.getByRole('button', { name: 'Back to Clients settings' }).click()
+    await page.waitForURL('**/comms/accounts')
+    await page.getByRole('heading', { level: 1, name: 'Channels' }).waitFor()
+    await shot(page, 'crm-settings-back-desktop')
+    await page.goto(`${adminUrl}/comms/crm-settings`, { waitUntil: 'domcontentloaded' })
+    await page.getByText('HubSpot').first().waitFor()
     await page.getByRole('radio', { name: 'DeepCRM' }).check()
     await page.getByText('DeepCRM is a separate service.').waitFor()
     assert(await page.getByRole('button', { name: 'Save CRM choice' }).isVisible(),
