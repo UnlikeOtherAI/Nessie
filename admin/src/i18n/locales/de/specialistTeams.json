@@ -85,5 +85,57 @@
       "sync": "Synchronisiert",
       "trigger": "Aktiviert"
     }
+  },
+  "outcome": {
+    "loading": "Loading job…",
+    "unavailable": "Dieser Auftrag ist nicht verfügbar oder Ihre Berechtigung hat sich geändert.",
+    "setup": "Team setup: {{status}}",
+    "setupStatus": {
+      "proposed": "proposed",
+      "approved": "approved"
+    },
+    "status": {
+      "planning": "Planning",
+      "awaiting_setup": "Ihre Prüfung erforderlich",
+      "working": "Working",
+      "needs_access": "Needs access",
+      "completed": "Completed",
+      "stopped": "Stopped"
+    },
+    "budgetMoney": "Budget: {{amount}}",
+    "budgetTokens": "{{count}} tokens",
+    "budgetCalls": "{{count}} tool calls",
+    "estimate": "Estimated {{amount}} {{unit}} · {{source}} · {{date}}",
+    "specialists_one": "{{count}} configured specialist",
+    "specialists_other": "{{count}} configured specialists",
+    "noActions": "Keine externen Aktionen",
+    "audience": "{{kind}} audience",
+    "audiencePrivate": "private",
+    "audienceProject": "project",
+    "profiles": "Ausgewählte Modellprofile",
+    "profileRoute": "{{provider}} / {{model}} · revision {{revision}}",
+    "profileCost": "{{amount}} per {{unit}} · {{source}}",
+    "profilePricingDate": "Pricing checked {{date}}",
+    "profileNoPrice": "Preis nicht verfügbar; das Budget gilt weiterhin.",
+    "deliverables": "Deliverables",
+    "review": "Prüfen Sie den Einrichtungsvorschlag in dieser Unterhaltung, bevor das Team beginnt.",
+    "changeInConversation": "Einrichtung in der ursprünglichen Unterhaltung ändern",
+    "openConversation": "Ursprüngliche Unterhaltung öffnen",
+    "needsAccess": "Needs access",
+    "openSetup": "Open setup",
+    "delivered": "Delivered work",
+    "verified": "Verified",
+    "awaitingVerification": "Awaiting verification",
+    "openTeamWork": "Team und Arbeit öffnen",
+    "saveTeam": "Dieses Team speichern",
+    "saving": "Saving…",
+    "finish": "Finish",
+    "finishing": "Finishing…",
+    "stop": "Stop",
+    "stopping": "Stopping…",
+    "saveError": "Das Team konnte nicht gespeichert werden.",
+    "finishError": "Der Auftrag konnte nicht abgeschlossen werden.",
+    "stopError": "Der Auftrag konnte nicht gestoppt werden.",
+    "jobOnlyHint": "Öffnen Sie einen Auftrag aus seiner ursprünglichen Unterhaltung, um dieses Aufgabenteam zu prüfen."
   }
 }

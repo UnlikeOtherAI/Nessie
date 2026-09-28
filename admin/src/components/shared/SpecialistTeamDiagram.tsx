@@ -7,13 +7,21 @@ import { specialistTeamDiagram } from '../../lib/specialist-team-diagram'
 import { TeamDiagram } from './TeamDiagram'
 import { QueryState } from './QueryState'
 
-export const SpecialistTeamDiagram = ({ graph }: { graph: AgentSpecialistGraph }) => {
+export const SpecialistTeamDiagram = ({ graph, compact = false, interactive = true }: {
+  graph: AgentSpecialistGraph; compact?: boolean; interactive?: boolean
+}) => {
   const { t } = useTranslation('specialistTeams')
   const navigate = useNavigate()
   const projected = useMemo(() => specialistTeamDiagram(graph, {
     temporary: t('temporary'), disabled: t('disabled'),
   }), [graph, t])
-  return <TeamDiagram graph={projected} onNavigate={(href) => void navigate(href)} />
+  return <TeamDiagram graph={interactive ? projected : {
+    ...projected, nodes: projected.nodes.map((node) => {
+      const staticNode = { ...node }
+      delete staticNode.href
+      return staticNode
+    }),
+  }} compact={compact} onNavigate={(href) => void navigate(href)} />
 }
 
 /** A saved message stores opaque ids; labels are always fetched for its reader. */

@@ -85,5 +85,58 @@
       "sync": "Synchronizuje",
       "trigger": "Spouští"
     }
+  },
+  "outcome": {
+    "loading": "Loading job…",
+    "unavailable": "Tato úloha není dostupná nebo se změnila vaše oprávnění.",
+    "setup": "Team setup: {{status}}",
+    "setupStatus": {
+      "proposed": "proposed",
+      "approved": "approved"
+    },
+    "status": {
+      "planning": "Planning",
+      "awaiting_setup": "Čeká na vaši kontrolu",
+      "working": "Working",
+      "needs_access": "Needs access",
+      "completed": "Completed",
+      "stopped": "Stopped"
+    },
+    "budgetMoney": "Budget: {{amount}}",
+    "budgetTokens": "{{count}} tokens",
+    "budgetCalls": "{{count}} tool calls",
+    "estimate": "Estimated {{amount}} {{unit}} · {{source}} · {{date}}",
+    "specialists_one": "{{count}} nastavený specialista",
+    "specialists_other": "{{count}} nastavených specialistů",
+    "noActions": "Žádné externí akce",
+    "audience": "{{kind}} audience",
+    "audiencePrivate": "private",
+    "audienceProject": "project",
+    "profiles": "Vybrané profily modelů",
+    "profileRoute": "{{provider}} / {{model}} · revision {{revision}}",
+    "profileCost": "{{amount}} per {{unit}} · {{source}}",
+    "profilePricingDate": "Pricing checked {{date}}",
+    "profileNoPrice": "Cena není dostupná; rozpočet stále platí.",
+    "deliverables": "Deliverables",
+    "review": "Než tým začne, zkontrolujte návrh nastavení v této konverzaci.",
+    "changeInConversation": "Změnit nastavení v původní konverzaci",
+    "openConversation": "Otevřít původní konverzaci",
+    "needsAccess": "Needs access",
+    "openSetup": "Open setup",
+    "delivered": "Delivered work",
+    "verified": "Verified",
+    "awaitingVerification": "Awaiting verification",
+    "openTeamWork": "Otevřít tým a práci",
+    "saveTeam": "Uložit tento tým",
+    "saving": "Saving…",
+    "finish": "Finish",
+    "finishing": "Finishing…",
+    "stop": "Stop",
+    "stopping": "Stopping…",
+    "saveError": "Tým se nepodařilo uložit.",
+    "finishError": "Úlohu se nepodařilo dokončit.",
+    "stopError": "Úlohu se nepodařilo zastavit.",
+    "specialists_few": "{{count}} nastavení specialisté",
+    "jobOnlyHint": "Otevřete úlohu z původní konverzace a prohlédněte si tento pracovní tým."
   }
 }

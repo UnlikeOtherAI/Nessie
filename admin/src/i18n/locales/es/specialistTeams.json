@@ -85,5 +85,57 @@
       "sync": "Sincroniza",
       "trigger": "Activa"
     }
+  },
+  "outcome": {
+    "loading": "Loading job…",
+    "unavailable": "Este trabajo no está disponible o tus permisos han cambiado.",
+    "setup": "Team setup: {{status}}",
+    "setupStatus": {
+      "proposed": "proposed",
+      "approved": "approved"
+    },
+    "status": {
+      "planning": "Planning",
+      "awaiting_setup": "Necesita tu revisión",
+      "working": "Working",
+      "needs_access": "Needs access",
+      "completed": "Completed",
+      "stopped": "Stopped"
+    },
+    "budgetMoney": "Budget: {{amount}}",
+    "budgetTokens": "{{count}} tokens",
+    "budgetCalls": "{{count}} tool calls",
+    "estimate": "Estimated {{amount}} {{unit}} · {{source}} · {{date}}",
+    "specialists_one": "{{count}} configured specialist",
+    "specialists_other": "{{count}} configured specialists",
+    "noActions": "Sin acciones externas",
+    "audience": "{{kind}} audience",
+    "audiencePrivate": "private",
+    "audienceProject": "project",
+    "profiles": "Perfiles de modelo seleccionados",
+    "profileRoute": "{{provider}} / {{model}} · revision {{revision}}",
+    "profileCost": "{{amount}} per {{unit}} · {{source}}",
+    "profilePricingDate": "Pricing checked {{date}}",
+    "profileNoPrice": "Precio no disponible; el presupuesto sigue vigente.",
+    "deliverables": "Deliverables",
+    "review": "Revisa la propuesta de configuración en esta conversación antes de que empiece el equipo.",
+    "changeInConversation": "Cambiar la configuración en la conversación original",
+    "openConversation": "Abrir la conversación original",
+    "needsAccess": "Needs access",
+    "openSetup": "Open setup",
+    "delivered": "Delivered work",
+    "verified": "Verified",
+    "awaitingVerification": "Awaiting verification",
+    "openTeamWork": "Abrir el equipo y el trabajo",
+    "saveTeam": "Guardar este equipo",
+    "saving": "Saving…",
+    "finish": "Finish",
+    "finishing": "Finishing…",
+    "stop": "Stop",
+    "stopping": "Stopping…",
+    "saveError": "No se pudo guardar el equipo.",
+    "finishError": "No se pudo terminar el trabajo.",
+    "stopError": "No se pudo detener el trabajo.",
+    "jobOnlyHint": "Abre un trabajo desde su conversación original para consultar este equipo."
   }
 }

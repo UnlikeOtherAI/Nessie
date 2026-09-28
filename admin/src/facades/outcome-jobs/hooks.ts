@@ -1,0 +1,47 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import type { AgentSpecialistGraph, OutcomeJobRecord } from '@nessie/schemas'
+import { useApiClient } from '../../providers/ApiClientProvider'
+import { outcomeJobKeys } from './keys'
+
+export const useOutcomeJob = (jobId: string | null) => {
+  const api = useApiClient()
+  return useQuery({
+    enabled: Boolean(jobId),
+    queryKey: outcomeJobKeys.detail(jobId ?? ''),
+    queryFn: () => api.get<OutcomeJobRecord>(`/api/outcome-jobs/${jobId}`),
+    refetchInterval: jobId ? 5_000 : false,
+  })
+}
+
+export const useOutcomeJobForRun = (rootRunId: string) => {
+  const api = useApiClient()
+  return useQuery({
+    enabled: Boolean(rootRunId),
+    queryKey: outcomeJobKeys.rootRun(rootRunId),
+    queryFn: () => api.get<OutcomeJobRecord[]>(`/api/outcome-jobs?rootRunId=${encodeURIComponent(rootRunId)}`),
+    refetchInterval: rootRunId ? 5_000 : false,
+  })
+}
+
+export const useOutcomeJobGraph = (jobId: string | null) => {
+  const api = useApiClient()
+  return useQuery({
+    enabled: Boolean(jobId),
+    queryKey: outcomeJobKeys.graph(jobId ?? ''),
+    queryFn: () => api.get<AgentSpecialistGraph>(`/api/outcome-jobs/${jobId}/graph`),
+    refetchInterval: jobId ? 5_000 : false,
+  })
+}
+
+const useOutcomeJobAction = (action: 'finish' | 'save-team' | 'stop') => {
+  const api = useApiClient()
+  const cache = useQueryClient()
+  return useMutation({
+    mutationFn: (jobId: string) => api.post<OutcomeJobRecord>(`/api/outcome-jobs/${jobId}/${action}`),
+    onSuccess: (_response, jobId) => cache.invalidateQueries({ queryKey: outcomeJobKeys.detail(jobId) }),
+  })
+}
+
+export const useFinishOutcomeJob = () => useOutcomeJobAction('finish')
+export const useSaveOutcomeTeam = () => useOutcomeJobAction('save-team')
+export const useStopOutcomeJob = () => useOutcomeJobAction('stop')

@@ -85,5 +85,57 @@
       "sync": "Sincronizza",
       "trigger": "Attiva"
     }
+  },
+  "outcome": {
+    "loading": "Loading job…",
+    "unavailable": "Questo lavoro non è disponibile o i tuoi permessi sono cambiati.",
+    "setup": "Team setup: {{status}}",
+    "setupStatus": {
+      "proposed": "proposed",
+      "approved": "approved"
+    },
+    "status": {
+      "planning": "Planning",
+      "awaiting_setup": "Serve la tua revisione",
+      "working": "Working",
+      "needs_access": "Needs access",
+      "completed": "Completed",
+      "stopped": "Stopped"
+    },
+    "budgetMoney": "Budget: {{amount}}",
+    "budgetTokens": "{{count}} tokens",
+    "budgetCalls": "{{count}} tool calls",
+    "estimate": "Estimated {{amount}} {{unit}} · {{source}} · {{date}}",
+    "specialists_one": "{{count}} configured specialist",
+    "specialists_other": "{{count}} configured specialists",
+    "noActions": "Nessuna azione esterna",
+    "audience": "{{kind}} audience",
+    "audiencePrivate": "private",
+    "audienceProject": "project",
+    "profiles": "Profili modello selezionati",
+    "profileRoute": "{{provider}} / {{model}} · revision {{revision}}",
+    "profileCost": "{{amount}} per {{unit}} · {{source}}",
+    "profilePricingDate": "Pricing checked {{date}}",
+    "profileNoPrice": "Prezzo non disponibile; il budget resta valido.",
+    "deliverables": "Deliverables",
+    "review": "Esamina la proposta di configurazione in questa conversazione prima che il gruppo inizi.",
+    "changeInConversation": "Modifica la configurazione nella conversazione originale",
+    "openConversation": "Apri la conversazione originale",
+    "needsAccess": "Needs access",
+    "openSetup": "Open setup",
+    "delivered": "Delivered work",
+    "verified": "Verified",
+    "awaitingVerification": "Awaiting verification",
+    "openTeamWork": "Apri il gruppo e il lavoro",
+    "saveTeam": "Salva questo gruppo",
+    "saving": "Saving…",
+    "finish": "Finish",
+    "finishing": "Finishing…",
+    "stop": "Stop",
+    "stopping": "Stopping…",
+    "saveError": "Impossibile salvare il gruppo.",
+    "finishError": "Impossibile completare il lavoro.",
+    "stopError": "Impossibile interrompere il lavoro.",
+    "jobOnlyHint": "Apri un lavoro dalla conversazione originale per esaminare questo gruppo di lavoro."
   }
 }
