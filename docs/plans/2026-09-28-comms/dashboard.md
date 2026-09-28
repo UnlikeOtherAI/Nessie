@@ -26,8 +26,9 @@ dashboard no longer waits for Reports.
   `/comms/conversations/:id` and `/comms/conversations/:id/client` keep their
   addresses.
 - **Three main sections: Dashboard, Inbox, Contacts.** There is no AI Agents
-  entry, because agents are present everywhere in Nessie. Settings stays pinned
-  in the menu footer. Broadcasts, Workflows and Reports are not added.
+  entry, because agents are present everywhere in Nessie. Settings follows
+  Contacts; nothing is pinned to the foot of the menu (changed 2026-09-29).
+  Broadcasts, Workflows and Reports are not added.
 - **Arrangement and density follow Respond.io; the drawing is Nessie's.** Use
   Nessie tokens, primitives and the house identity-tile shape. Do not copy any
   Respond.io logo, illustration, icon artwork or wording beyond plain labels.
@@ -109,8 +110,7 @@ CLIENTS
       [provider] Support WhatsApp
       Mailboxes                    /mail
 👤 Contacts                        /comms/customers
-…
-⚙  Settings (footer)               /comms/accounts
+⚙  Settings                        /comms/accounts
       Saved replies                /comms/saved-replies
       CRM settings                 /comms/crm-settings
 ```
