@@ -73,11 +73,13 @@ export const createOutcomeJob = async (
   input: CreateOutcomeJobBody,
 ) => {
   const viewer = await liveRequester(prisma, context)
+  let sourceLeadAgentId: string | null = null
   if (input.rootRunId) {
     const run = await prisma.run.findFirst({
       where: { id: input.rootRunId, threadId: input.originThreadId, triggerMessage: { userId: viewer.userId } },
     })
     if (!run) throw new OutcomeJobError('OUTCOME_JOB_ORIGIN_INVALID', 'The originating run does not match.', 400)
+    sourceLeadAgentId = run.agentId
     const existing = await prisma.outcomeJob.findUnique({ where: { rootRunId: input.rootRunId } })
     if (existing) {
       if (existing.organizationId !== viewer.organizationId || existing.requesterUserId !== viewer.userId) {
@@ -95,6 +97,7 @@ export const createOutcomeJob = async (
   })
   if (!lead || (lead.systemManaged
     ? lead.systemSlug !== 'delivery-manager' && thread.agentId !== lead.id
+      && sourceLeadAgentId !== lead.id
     : !(await prisma.agent.findFirst({
       where: { id: lead.id, AND: [buildVisibleAgentWhere(viewer)] }, select: { id: true },
     })))) {
