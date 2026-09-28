@@ -4,9 +4,9 @@ import type { AgentRecord } from '../../../../lib/api-client'
 import type { TFunction } from 'i18next'
 
 /**
- * The agent page's six tabs (docs/plans/2026-09-26-admin-ux-overhaul.md §6.3):
- * what it is, what it is told, what it may use, what wakes it, what it has
- * done, and how it is set up. One strip, in the URL as `?tab=`, for every
+ * The agent page's tabs: what it is, what it is told, what it may use, its
+ * specialists, what wakes it, what it has done, and how it is set up.
+ * One strip, in the URL as `?tab=`, for every
  * reader — a manager edits in place, anybody else reads the same tabs.
  */
 export const AGENT_PAGE_TABS = [

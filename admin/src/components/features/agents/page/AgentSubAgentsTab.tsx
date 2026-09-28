@@ -72,7 +72,8 @@ export const AgentSubAgentsTab = ({ agentId }: { agentId: string }) => {
                           <p className="text-xs text-[color:var(--tx2)]">
                             {specialist.model ?? t('deploymentModel')}{' · '}
                             {relation.enabled
-                              ? specialist.runId ? t('inSelectedJob') : agentStatusSentence(specialist.status).sentence
+                              ? graph.assignments.some((item) => item.agentId === specialist.agentId)
+                                ? t('inSelectedJob') : agentStatusSentence(specialist.status).sentence
                               : t('disabled')}
                           </p>
                         </div>

@@ -60,5 +60,6 @@
     "completed": "Terminé",
     "failed": "Échec",
     "cancelled": "Annulé"
-  }
+  },
+  "assignment": "Mission {{number}}"
 }

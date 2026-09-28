@@ -60,5 +60,6 @@
     "completed": "Completed",
     "failed": "Failed",
     "cancelled": "Cancelled"
-  }
+  },
+  "assignment": "Assignment {{number}}"
 }

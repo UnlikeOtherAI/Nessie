@@ -60,5 +60,6 @@
     "completed": "Dokončeno",
     "failed": "Selhalo",
     "cancelled": "Zrušeno"
-  }
+  },
+  "assignment": "Zadání {{number}}"
 }
