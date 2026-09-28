@@ -25,6 +25,8 @@ const EXPLICIT_BUILTIN_IDS = new Set(
 export const AGENT_TOOL_POLICY_ERROR_CODES = {
   AGENT_NOT_FOUND: 'AGENT_TOOL_POLICY_TARGET_NOT_FOUND',
   ACTIVE_RUNS: 'TOOL_POLICY_ACTIVE_DEEP_WATER_RUNS',
+  /** A batch write that is empty, too large, or names one row twice. */
+  BATCH_INVALID: 'TOOL_POLICY_BATCH_INVALID',
   DEPENDENCY_REQUIRED: 'TOOL_POLICY_DEPENDENCY_REQUIRED',
   PROTECTED_INPUT: 'TOOL_POLICY_PROTECTED_INPUT',
   TOOL_NOT_EXPLICIT: 'TOOL_EXPLICIT_POLICY_NOT_SUPPORTED',
@@ -148,4 +150,42 @@ export const acquireAgentToolPolicyLock = async (
       hashtextextended(${`${agentId}:tool_policy`}, 0)
     )
   `)
+}
+
+/**
+ * Sweep the policy keys of registry rows that were deleted, from every agent
+ * that carries one. A retired managed-product tool (DeepCRM dropping it from
+ * `tools/list`) leaves its row deleted and its grants cascaded; this removes
+ * the last trace, so no agent's policy names a row that no longer exists.
+ * Agents are locked in id order, after whatever product lock the caller holds.
+ * Returns the agents whose policy changed.
+ */
+export const pruneAgentToolPolicyKeys = async (
+  tx: Prisma.TransactionClient,
+  registryEntryIds: readonly string[],
+): Promise<string[]> => {
+  const keys = [...new Set(registryEntryIds)]
+  if (keys.length === 0) return []
+  const candidates = await tx.$queryRaw<Array<{ id: string }>>(Prisma.sql`
+    SELECT "id"::text AS "id"
+    FROM "agents"
+    WHERE jsonb_typeof("tool_policy") = 'object'
+      AND "tool_policy" ?| ${keys}::text[]
+    ORDER BY "id" ASC
+  `)
+  const pruned: string[] = []
+  for (const { id } of candidates) {
+    await acquireAgentToolPolicyLock(tx, id)
+    const agent = await tx.agent.findUnique({ where: { id }, select: { toolPolicy: true } })
+    if (!agent) continue
+    const policy = normalizeToolPolicy(agent.toolPolicy)
+    if (!keys.some((key) => key in policy)) continue
+    for (const key of keys) delete policy[key]
+    await tx.agent.update({
+      where: { id },
+      data: { toolPolicy: policy as Prisma.InputJsonValue },
+    })
+    pruned.push(id)
+  }
+  return pruned
 }
