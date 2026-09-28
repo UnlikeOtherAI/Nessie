@@ -18,6 +18,7 @@ import { AgentInstructionsTab } from './AgentInstructionsTab'
 import { AgentPageHeader } from './AgentPageHeader'
 import { AgentSaveBar } from './AgentSaveBar'
 import { AgentSettingsTab } from './AgentSettingsTab'
+import { AgentSubAgentsTab } from './AgentSubAgentsTab'
 import {
   agentPageAssistantContext,
   agentPageTabItems,
@@ -72,6 +73,8 @@ const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, onB
         )
       case 'access':
         return <AgentAccessTab agent={agent} builtIn={builtIn} canEdit={canEdit} />
+      case 'sub-agents':
+        return <AgentSubAgentsTab agentId={agent.id} />
       case 'schedule':
         return <PageBody><AgentTriggerPanel agent={agent} /></PageBody>
       case 'activity':

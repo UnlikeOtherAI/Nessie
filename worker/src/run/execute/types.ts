@@ -180,6 +180,10 @@ export type RunContext = {
   ticketWorkScope?: import('./ticket-work-standing-gate.js').TicketWorkScope
   run: {
     id: string
+    delegationRootRunId?: string | null
+    delegationInvocationId?: string | null
+    delegationDepth?: number
+    delegationAwaitingResults?: boolean
     /** Durable trigger identity for last-moment scheduled-run admission. */
     triggerId?: string | null
     /** Delivery to mark failed when queued authority is revoked before start. */

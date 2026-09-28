@@ -69,7 +69,7 @@ test('a global agent never sees agent_handoff — not for itself, not for a peer
   )
 })
 
-test('a spawn_subtask child may not hand off, exactly as it may not spawn', () => {
+test('a temporary worker may branch within the job but cannot hand off a person', () => {
   const offered = resolveAgentTools(
     enabled,
     BUILTIN_TOOL_DEFINITIONS,
@@ -79,7 +79,7 @@ test('a spawn_subtask child may not hand off, exactly as it may not spawn', () =
     { inlineToolLimit: BUILTIN_TOOL_DEFINITIONS.length },
   )
   assert.equal(offered.allowedIds.has(AGENT_HANDOFF_TOOL_ID), false)
-  assert.equal(offered.allowedIds.has('spawn_subtask'), false)
+  assert.equal(offered.allowedIds.has('spawn_subtask'), true)
   assert.deepEqual(
     authorizeToolCall(
       AGENT_HANDOFF_TOOL_ID,

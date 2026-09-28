@@ -10,6 +10,7 @@ import { VoiceDictationControl } from '../../channels/VoiceDictationControl'
 import { type VoiceDictationState, voiceDictationBlocksSubmit } from '../../channels/voice-dictation-state'
 import { formatDictationInsertion } from '../../../../lib/dictation-text'
 import { agentDisplayName } from '../agent-display-name'
+import { MessageMarkdown } from '../../channels/MessageMarkdown'
 
 type DesignerChatProps = {
   error: string | null
@@ -205,8 +206,11 @@ export const DesignerChat = ({
                 ].join(' ')}
                 key={i}
               >
-                <div className="whitespace-pre-wrap">
-                  {msg.content}
+                <div>
+                  <MessageMarkdown allowRemoteImages={false} renderInlineText={(text) => text}
+                    streaming={streaming && i === arr.length - 1 && msg.role === 'assistant'}>
+                    {msg.content}
+                  </MessageMarkdown>
                   {streaming &&
                     i === arr.length - 1 &&
                     msg.role === 'assistant' && <span className="streaming-dot" />}

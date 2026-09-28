@@ -104,17 +104,18 @@ the work. A room's Details and the Personal Assistant share one policy and
 its authorization rules. See the
 [channel decision policy standard](standards/channel-decision-policy.md).
 
-## Reusable specialist teams direction (2026-09-28)
+## Reusable specialist teams (2026-09-28)
 
-The Agent Designer should configure ordinary reusable agents as a team of
+The Agent Designer configures ordinary reusable agents as a team of
 specialists available to a coordinator, each retaining its own instructions,
-model, documents and tools. Coordinators need an authorized colleague roster
-and reliable assignment, result-return and supervision behavior, including
-nested work. Existing temporary helpers and project-channel peer delegation
-provide parts of this, but do not deliver that contract. The
+model, documents and tools. Coordinators discover their authorized colleague
+roster, assign isolated work and resume automatically to review its results,
+including nested work and dependencies. Relationships, assignments and job
+supervision follow the [specialist-team standard](standards/specialist-teams.md).
+The
 [delegation review and requirements](plans/2026-09-28-agent-delegation-review.md)
-record the verified current state, gaps and proposed delivery. This is planned
-work, not a claim that configurable specialist teams have shipped.
+record the original audit and acceptance requirements; its implementation
+status distinguishes automated verification from remaining live-model evaluation.
 Temporary workers remain available to coordinators and invoked specialists:
 specialization adds reusable colleagues while preserving temporary branching.
 The Designer presents the team as a Mermaid diagram in chat; the same diagram

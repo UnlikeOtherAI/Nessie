@@ -1,3 +1,5 @@
+import { faGoogle } from '@fortawesome/free-brands-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import type { ReactNode } from 'react';
 import {
   bellIcon,
@@ -27,6 +29,7 @@ export type SettingsNavItem = {
     | 'notifications'
     | 'appearance'
     | 'status'
+    | 'google'
     | 'accounts'
     | 'computers'
     | 'keys'
@@ -46,6 +49,7 @@ export const SETTINGS_NAV: SettingsNavItem[] = [
   { path: '/settings/notifications', labelKey: 'notifications', icon: bellIcon },
   { path: '/settings/appearance', labelKey: 'appearance', icon: paletteIcon },
   { path: '/settings/status', labelKey: 'status', icon: statusIcon },
+  { path: '/settings/google', labelKey: 'google', icon: <FontAwesomeIcon icon={faGoogle} /> },
   { path: '/settings/accounts', labelKey: 'accounts', icon: connectionsIcon },
   { path: '/settings/computers', labelKey: 'computers', icon: computerIcon },
   { path: '/settings/keys', labelKey: 'keys', icon: keyIcon },

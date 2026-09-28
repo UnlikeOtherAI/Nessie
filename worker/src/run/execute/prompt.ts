@@ -50,6 +50,7 @@ import { redactMessageContent } from '../message-redaction.js'
 import { ticketWorkConversationWhere } from './ticket-work-setup.js'
 import { INTEGRATION_ROUTING_INSTRUCTION } from '../integration-guides.js'
 import { replyDeliveryInstruction } from './reply-delivery.js'
+import { buildSpecialistRoutingBlock, type SpecialistRoutingFacts } from './specialist-routing.js'
 
 export { AGENT_SECRET_SAFETY_INSTRUCTION } from '@nessie/schemas'
 
@@ -154,6 +155,7 @@ export const buildModelPrompt = (
     handoff?: HandoffRoutingFacts
     /** Structural toolset facts driving the agent-conversation block. */
     conversations?: ConversationRoutingFacts
+    specialists?: SpecialistRoutingFacts
     /** Bounded, durable to-do facts, omitted unless execution tools resolve. */
     todoFacts?: AgentTodoPromptFacts | null
     /** Structural home-space and toolset facts driving the documents block. */
@@ -208,6 +210,7 @@ export const buildModelPrompt = (
     options.mailbox ? buildMailboxRoutingBlock(options.mailbox) ?? '' : '',
     options.handoff ? buildHandoffRoutingBlock(options.handoff) ?? '' : '',
     options.conversations ? buildConversationRoutingBlock(options.conversations) ?? '' : '',
+    options.specialists ? buildSpecialistRoutingBlock(options.specialists) ?? '' : '',
     buildAgentTodoFactsBlock(options.todoFacts ?? null) ?? '',
     options.documents ? buildAgentDocumentsBlock(options.documents) ?? '' : '',
     buildAgentCardsBlock({

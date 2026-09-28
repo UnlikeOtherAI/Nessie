@@ -4,15 +4,16 @@ import type { AgentRecord } from '../../../../lib/api-client'
 import type { TFunction } from 'i18next'
 
 /**
- * The agent page's six tabs (docs/plans/2026-09-26-admin-ux-overhaul.md §6.3):
- * what it is, what it is told, what it may use, what wakes it, what it has
- * done, and how it is set up. One strip, in the URL as `?tab=`, for every
+ * The agent page's tabs: what it is, what it is told, what it may use, its
+ * specialists, what wakes it, what it has done, and how it is set up.
+ * One strip, in the URL as `?tab=`, for every
  * reader — a manager edits in place, anybody else reads the same tabs.
  */
 export const AGENT_PAGE_TABS = [
   'about',
   'instructions',
   'access',
+  'sub-agents',
   'schedule',
   'activity',
   'settings',
@@ -26,6 +27,7 @@ const TAB_KEYS: Record<AgentPageTab, string> = {
   instructions: 'tabs.instructions',
   schedule: 'tabs.schedule',
   settings: 'tabs.settings',
+  'sub-agents': 'tabs.subAgents',
 }
 
 /**
@@ -43,8 +45,11 @@ const BUILT_IN_TABS: readonly AgentPageTab[] = ['about', 'instructions', 'access
 export const isBuiltInAgent = (agent: Pick<AgentRecord, 'systemManaged'>): boolean =>
   agent.systemManaged === true
 
-export const agentPageTabs = (agent: Pick<AgentRecord, 'systemManaged'>): readonly AgentPageTab[] =>
-  isBuiltInAgent(agent) ? BUILT_IN_TABS : AGENT_PAGE_TABS
+export const agentPageTabs = (
+  agent: Pick<AgentRecord, 'systemManaged'> & Partial<Pick<AgentRecord, 'parentAgentId'>>,
+): readonly AgentPageTab[] => isBuiltInAgent(agent)
+  ? BUILT_IN_TABS
+  : agent.parentAgentId ? AGENT_PAGE_TABS.filter((tab) => tab !== 'sub-agents') : AGENT_PAGE_TABS
 
 export const agentPageTabItems = (
   tabs: readonly AgentPageTab[],
@@ -81,6 +86,7 @@ const DESCRIPTION_KEYS: Record<AgentPageTab, string> = {
   instructions: 'assistant.context.instructions',
   schedule: 'assistant.context.schedule',
   settings: 'assistant.context.settings',
+  'sub-agents': 'assistant.context.subAgents',
 }
 
 /**

@@ -61,6 +61,13 @@ const ENQUEUE_RUN_EXECUTION_SITES: Record<string, 'stamps' | 'inherits' | 'unatt
   // message and nobody is at the keyboard — so `interactive` is never set and
   // `resolveDelegatedRequesterUserId` refuses either way.
   'worker/src/control/agent-run-start.ts': 'unattended',
+  // Both reusable specialists and temporary workers start from the saved
+  // authorizer context through delegationActor. An assignment may use a private
+  // agent home, but it never manufactures a live turn for that home's owner.
+  'worker/src/run/delegation/dispatch.ts': 'unattended',
+  // Returning child results wakes the coordinator with the original sanitized
+  // actor context and interactive:false, even when its home is a system DM.
+  'worker/src/run/delegation/return.ts': 'unattended',
   'worker/src/run/execute/continuation.ts': 'unattended',
   // Conversational replies inherit the stamped decide job. Configured policy
   // work uses a revalidated policy authorizer and always runs unattended.
@@ -73,7 +80,6 @@ const ENQUEUE_RUN_EXECUTION_SITES: Record<string, 'stamps' | 'inherits' | 'unatt
   // the destination that decides, and `withDelegatedSystemDmIdentity` is a
   // no-op for every shared room.
   'worker/src/run/pa-tools/agent-conversations.ts': 'stamps',
-  'worker/src/run/subtask-tools.ts': 'unattended',
 }
 
 const SEARCH_ROOTS = [

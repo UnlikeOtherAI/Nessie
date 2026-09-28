@@ -1,7 +1,7 @@
 // Bring up the two servers the suite drives: the API on 5454 and the admin
-// on 5455. Both are started as their own process group so a kill takes the
-// whole tree down, and both are waited on by polling a real URL rather than
-// by sleeping.
+// on 5455. On macOS and Linux both are started as their own process group so
+// a kill takes the whole tree down; Windows stops the tree with taskkill /t.
+// Both are waited on by polling a real URL rather than by sleeping.
 import { spawn } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -45,7 +45,10 @@ const startProcess = ({ args, command, cwd, env, label }) => {
   }
   const child = spawn(command, args, {
     cwd,
-    detached: true,
+    // A detached Windows child has no console at all, so any console program
+    // it starts without windowsHide gets a visible one — Vite's `net use`
+    // probe opened a terminal window on the desktop for every suite run.
+    detached: process.platform !== 'win32',
     env: { ...process.env, ...env },
     stdio: ['ignore', 'pipe', 'pipe'],
     windowsHide: true,
