@@ -66,8 +66,9 @@ export const CommsQueue = ({ resize, selectedId }: { resize?: ColumnEdgeResize; 
     setSort(next)
   }
   const chooseState = (next: CommsInboxState) => setFilter('state', next === 'open' ? '' : next)
-  // The screen's one h1: the shared header owns it on a phone, and the reader
-  // does once a conversation is open beside the queue.
+  // The screen's one h1: the shared header owns it on a phone — which already
+  // reads "Inbox", so the row names only the view there — and the reader does
+  // once a conversation is open beside the queue.
   const layout = useNavigationLayout()
 
   return (
@@ -82,7 +83,7 @@ export const CommsQueue = ({ resize, selectedId }: { resize?: ColumnEdgeResize; 
         search={criteria.search ?? ''}
         sort={sort}
         state={state}
-        titleTag={!selectedId && layout === 'split' ? 'h1' : 'div'}
+        titleTag={layout === 'single' ? null : !selectedId ? 'h1' : 'div'}
         view={t(`views.${view}`)}
       />
       <CommsInboxChips

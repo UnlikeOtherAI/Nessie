@@ -37,6 +37,8 @@ const assertBehaviour = async ({ adminUrl, browser, createCommsFixtures, createP
   const errors = []
   page.on('pageerror', (error) => errors.push(String(error)))
   await openInbox(page, adminUrl)
+  assert((await page.locator('.comms-queue-header').innerText()).replace(/\s+/gu, ' ').startsWith('Inbox · All'),
+    'a wide queue does not name itself "Inbox · All"')
   const sort = page.getByRole('button', { name: /^Sort: / })
   assert(await sort.getAttribute('aria-label') === 'Sort: Waiting longest', 'a first visit is not Waiting longest')
   assert(lastList(fixture).get('sort') === 'waiting' && lastList(fixture).get('state') === 'open',

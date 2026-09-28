@@ -320,6 +320,10 @@ const run = async () => {
     await phone.page.waitForURL((url) => url.pathname === '/comms/inbox')
     await phone.page.getByText('Casey Morgan').first().waitFor()
     await shot(phone.page, 'inbox-phone-320')
+    // The shared header already reads "Inbox": the queue's row names only its view.
+    const phoneQueueHeader = await phone.page.locator('.comms-queue-header').innerText()
+    assert(!phoneQueueHeader.includes('Inbox') && phoneQueueHeader.includes('All'),
+      `the phone queue repeats the screen title: ${JSON.stringify(phoneQueueHeader)}`)
     assert(await phone.page.getByRole('separator', { name: 'Resize the conversation list' }).count() === 0,
       'A full-width phone queue offers a column resize handle')
     await phone.page.locator(`a[href^="/comms/conversations/${phoneFixture.ids.conversation}"]`).first().click()
