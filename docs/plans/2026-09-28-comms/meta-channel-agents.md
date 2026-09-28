@@ -76,9 +76,16 @@ Under the endpoint's advisory lock, in one transaction, it:
 | Route | Who | Answer |
 | --- | --- | --- |
 | `GET /api/comms/endpoints/:id/agents` | the endpoint's manager | `CommsEndpointAgentsSchema` |
-| `GET /api/comms/endpoints/:id/agent-candidates` | the same | agents the viewer may see (`buildVisibleAgentWhere`) that are eligible and not yet added |
-| `PUT /api/comms/endpoints/:id/agents/:agentId` | the same, same-origin mutation | `{ mode }` |
-| `DELETE /api/comms/endpoints/:id/agents/:agentId` | the same | `{ removed: true }`, body `{ remove: true }` |
+| `GET /api/comms/endpoints/:id/agent-candidates` | the same | `CommsEndpointAgentCandidatesSchema`: agents the viewer may see (`buildVisibleAgentWhere`) that are eligible and not yet added |
+| `PUT /api/comms/endpoints/:id/agents/:agentId` | the same, same-origin mutation | body `{ mode }`, answer `{ agentId, mode }` |
+| `DELETE /api/comms/endpoints/:id/agents/:agentId` | the same | body `{ remove: true }`, answer `{ removed: true }` |
+
+| Refusal | Status | When |
+| --- | --- | --- |
+| `NOT_FOUND` | 404 | the viewer does not manage the endpoint, or the agent is not one they may see |
+| `AGENT_ACCESS_UNAVAILABLE` | 409 | an email endpoint, or a disconnected one |
+| `AGENT_NOT_ELIGIBLE` | 409 | a system-managed or archived agent |
+| `RESPONDER_EXISTS` | 409 | another agent drafts or replies on this channel; `details.agentName` names it |
 
 ```ts
 // customer-comms-agents.ts
@@ -100,6 +107,11 @@ export const CommsEndpointAgentsSchema = z.object({
   roomChannelId: z.string().uuid().nullable(),
 })
 export const CommsEndpointAgentInputSchema = z.object({ mode: CommsAgentModeSchema }).strict()
+export const CommsEndpointAgentCandidatesSchema = z.object({
+  agents: z.array(z.object({
+    agentId: z.string().uuid(), name: z.string(), visibility: AgentVisibilitySchema,
+  })),
+})
 export const CommsAutomationSchema = z.object({
   state: z.enum([
     'off', 'on', 'working', 'awaiting_approval',
