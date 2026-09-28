@@ -22,7 +22,7 @@ export const EmailChatCard = ({ doorway }: Props) => {
   const threadIds = doorway.mode === 'thread' ? [doorway.threadId!] : doorway.threadIds ?? []
   return (
     <ChatCardShell className="email-chat-card" testId="email-chat-card">
-      {threadIds.length > 1 ? <header className="chat-card-header">{t('child.mailDoorway.selectedConversations')}</header> : null}
+      {threadIds.length > 1 ? <p className="chat-card-header">{t('child.mailDoorway.selectedConversations')}</p> : null}
       {accounts.isLoading ? <p className="p-3 text-sm">{t('child.mailDoorway.loadingMail')}</p> : account ? (
         <ul className="email-chat-list">
           {threadIds.map((threadId) => <EmailChatRow doorway={doorway} key={threadId} threadId={threadId} />)}
@@ -46,6 +46,7 @@ const EmailChatRow = ({ doorway, threadId }: Props & { threadId: string }) => {
   const readable = !conversation.isError ? conversation.data : undefined
   const message = readable?.messages.at(-1)
   const show = async (full: boolean) => {
+    if (checking) return
     setChecking(true)
     try {
       const result = await conversation.refetch({ throwOnError: true })
@@ -80,8 +81,9 @@ const EmailChatRow = ({ doorway, threadId }: Props & { threadId: string }) => {
       </button>
       {expanded ? (
         <div className="email-chat-preview" id={previewId}>
+          <p className="mb-2 break-words font-semibold">{message.subject || t('emailCard.noSubject')}</p>
           <EmailMessageBody message={message} preview />
-          <button className="mt-3 admin-button admin-button-secondary admin-button-compact" disabled={checking} onClick={() => void show(true)} type="button">{t('emailCard.showWhole')}</button>
+          <button aria-disabled={checking} className="mt-3 admin-button admin-button-secondary admin-button-compact" onClick={() => void show(true)} type="button">{t('emailCard.showWhole')}</button>
         </div>
       ) : null}
       <Dialog onClose={() => setOpen(false)} open={open && Boolean(readable)} size="full" title={message.subject || t('emailCard.noSubject')}>
