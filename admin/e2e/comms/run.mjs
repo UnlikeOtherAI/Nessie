@@ -208,9 +208,12 @@ const run = async () => {
     await page.goto(`${adminUrl}/comms/crm-settings`, { waitUntil: 'domcontentloaded' })
     await page.getByText('HubSpot').first().waitFor()
     await page.getByRole('radio', { name: 'DeepCRM' }).check()
-    await page.getByText('DeepCRM is a separate service.').waitFor()
+    // DeepCRM rides each person's UnlikeOtherAI sign-in: nothing to connect.
+    await page.getByText('DeepCRM uses your UnlikeOtherAI sign-in, so there is nothing to connect.').waitFor()
     assert(await page.getByRole('button', { name: 'Save CRM choice' }).isVisible(),
       'DeepCRM team setup action is missing')
+    assert(await page.getByRole('button', { name: /Connect my account/ }).count() === 0,
+      'DeepCRM still offers a per-person account connection')
     await shot(page, 'crm-settings-deepcrm-desktop')
     await page.goto(`${adminUrl}/comms/saved-replies`, { waitUntil: 'domcontentloaded' })
     await page.getByRole('heading', { name: 'Saved replies' }).waitFor()
