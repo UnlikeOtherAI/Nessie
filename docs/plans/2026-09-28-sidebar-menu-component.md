@@ -1,6 +1,7 @@
 # One sidebar menu component
 
-Status: review and proposal, 2026-09-28. Nothing here is built yet.
+Status: proposal, revised 2026-09-28 after review by Codex Astra and kimix
+("Review record" below). Nothing here is built yet.
 
 ## Goal
 
@@ -9,16 +10,17 @@ draw a menu. They share class names and look alike, but no two are the same.
 The goal is one component that a surface hands **data** to and that alone
 decides how a row is drawn:
 
-- The look is the Channels menu's.
-- Every surface keeps its own structure — its sections, its rows, its nesting.
-  Only spacing, type and controls become common.
+- The look is the Channels menu's, guide line included.
+- Every surface keeps its own structure — its sections, its rows, its
+  nesting, and what opens when. Only spacing, type and controls become
+  common.
 - The one thing taken from Projects is the disclosure button: a 22 × 22
   rounded target with a hover fill. It stands where the Channels chevron
-  stands today.
+  stands today, with more space around it.
 - Children may arrive later than their parent (an agent's conversations, a
   project's boards, a folder's documents).
 - Where two menus differ by a pixel, the larger value wins.
-- Identity tiles and glyphs sit in a 20px box, as in Documents.
+- Pictures of people, agents and projects are 20px, as in Documents.
 - Icons come from one library ("Icons" below).
 
 ## What is there today
@@ -33,24 +35,27 @@ decides how a row is drawn:
 | Documents tree | `knowledge/finder/FinderTreeSidebar.tsx`, `FinderTreeView.tsx` | `FinderRow`, restyled by override CSS |
 
 Shared pieces exist — `primitives/SidebarTree.tsx`, `SidebarMenuSection`,
-`SidebarNavLink`, `SidebarEmptyNote` — but they are wrappers that emit class
-names. None of them owns geometry.
+`SidebarNavLink`, `SidebarEmptyNote` — but they mostly emit class names. The
+one that owns geometry, `SidebarTreeLeading` (28px wide), is used by Projects
+and Documents and not by Channels.
 
 ### Measured
 
-Real stylesheet, default theme, a 260px column. Positions are pixels from the
-column's left edge; a row is `font size, height, corner radius`.
+The real stylesheet on hand-built markup carrying each surface's class
+names, default theme, a 260px column. Sizes are **rendered**, so a row is
+taller than its `min-height` when what it holds is. Positions are pixels from
+the column's left edge; a row is `font size, height, corner radius`.
 
 | | Channels | Projects | Admin, Your settings | Clients | Documents |
 | --- | --- | --- | --- | --- | --- |
 | Section header | 12px/600 uppercase, 30px | 13px/400 sentence case, 29px | as Projects | 12px/600 uppercase, 28px, not a header element | 12px/600 uppercase, 30px |
 | Top-level row | 14px, 32px, r8 | 13px, 30px, r5 | 13px, 28px, r5 | 13px, 28px, r5 | 14px, 32px, r8 |
-| Child row | 14px, 30px, r8 | 14px, 30px, r8 | — | 13px, 28px, r5 | 14px, 30px, r8 |
+| Child row | 14px, 30px, r8 | 14px, 30px, r8 | — | 13px, 28px, r5 | 14px, 30px, r8; a folder 32px |
 | Row's left edge, right gap | 4, 17 | 8, 9 | 8, 9 | 16, 17 | 10, 10 |
 | Label starts at | project 63, channel 66 | project 88, section 100, board 124 | 51 | 59 | root 54, child 90 |
 | Guide line beside children | yes | yes | — | no | yes |
 | Disclosure control | 10 × 10, no hover | 22 × 22, r5, hover fill | — | none | none, the row toggles |
-| Section "+" | 22 × 22, drawn glyph | 21 × 24, text "+" | — | — | — |
+| Section "+" | 22 × 22, drawn glyph | text "+", 24 wide squeezed to 21 | — | — | — |
 
 Inside Channels, Direct messages differ from the sections above them: 13px,
 28px, r5, left edge 12, with the agent chevron a 12 × 20 target 8px left of
@@ -79,15 +84,17 @@ channels) and 28px (an agent's conversations). The project chevron stays
 5. **Three disclosure controls, two decorations.** A 10 × 10 button, a 22 × 22
    button, an absolutely placed 12 × 20 button; in Documents and in the
    agent-conversation folds the chevron is not a control at all.
-6. **Six ways to remember what is open.** Three cookie families
-   (`collapsedProjectIds`, `projectsNavExpandedIds` and
-   `projectsNavCollapsedBoardIds`, `adminNavCollapsed-*`), one
-   `localStorage` key for agent conversations, shell state for the Channels
-   sections, component state in Documents that a reload forgets, and Clients
-   deriving it from the route.
-7. **Row furniture is copied.** The star toggle is written out ten times, the
-   unread badge twice, the project "⋯" menu twice with different markup and
-   icons. Both menus are hand-built portals, where the design system names
+6. **What is open is remembered in many places.** Cookies for the Channels
+   sections (`channelsCollapsed`, `projectsCollapsed`, `starredCollapsed`,
+   `dmCollapsed`), for projects in Channels (`collapsedProjectIds`), for
+   Projects (`projectsNavCollapsed-*`, `projectsNavExpandedIds`,
+   `projectsNavCollapsedBoardIds`) and for Admin (`adminNavCollapsed-*`); a
+   `localStorage` key for agent conversations; component state in Documents
+   and in the conversation folds; the route in Clients.
+7. **Row furniture is copied.** The star toggle is written out ten times. The
+   unread count has a helper and is written again inside the Personal
+   Assistant row. The project "⋯" menu exists twice with different markup
+   and icons, both hand-built portals where the design system names
    `Popover` for menus.
 8. **Keyboard gaps.** The star is a `span` with a click handler inside the
    row's button. The Channels "⋯" is a `span role="button"` with no key
@@ -95,106 +102,230 @@ channels) and 28px (an agent's conversations). The project chevron stays
 
 ## Proposal
 
-### One component, fed data
+### Where it lives
 
-`admin/src/components/primitives/SidebarMenu/`. A surface builds a model and
-renders `<SidebarMenu model={…} />`. No surface writes a sidebar class name;
-the stylesheet has one `.sidebar-menu` block and nothing scoped by ancestor.
+`admin/src/components/shared/sidebar-menu/`. Not `primitives`: that layer may
+import only `lib` and itself (`scripts/lint-admin-layers.mjs`), and the menu
+needs navigation's prewarm and the overlay family's `Popover`.
+
+| File | Holds |
+| --- | --- |
+| `model.ts` | the types below |
+| `SidebarMenu.tsx` | frame, scroller, groups, headers |
+| `SidebarMenuList.tsx` | one list of items: slot and leading reservation, guide line, notes, fields |
+| `SidebarMenuRow.tsx` | the row shell and its controls |
+| `SidebarMenuBranch.tsx` | a row's children in each state, and the adapter host |
+| `SidebarRowMenu.tsx` | the "⋯" on `Popover` |
+
+Each stays well under the 500-line cap. The stylesheet gets one
+`.sidebar-menu` block with nothing scoped by ancestor.
+
+A surface builds a model and renders
+`<SidebarMenu model={…} expansion={…} />`. No surface writes a sidebar class
+name.
+
+### The model
 
 ```ts
 type SidebarMenuModel = {
   id: 'channels' | 'projects' | 'admin' | 'settings' | 'clients' | 'documents'
-  label: string                     // names the <nav>
+  label: string                       // names the <nav>
+  frame: 'aside' | 'pane'             // pane: the Documents tree, inside its Finder pane
+  scrollKey?: string                  // remembered scroll position (Channels)
   groups: SidebarMenuGroup[]
-  footer?: SidebarMenuGroup[]       // pinned to the bottom: Clients › Settings
+  footer?: SidebarMenuGroup[]         // pinned to the bottom: Clients › Settings
 }
 
 type SidebarMenuGroup = {
   id: string
-  header?: {                        // absent: rows with no header (Threads)
+  separated?: boolean                 // a rule above it: Admin's Full refresh
+  header?: {                          // absent: rows with no header (Threads)
     label: string
-    icon?: ReactNode                // Starred's star
-    collapsible?: boolean           // false: a title — Your settings, Clients
-    startsCollapsed?: boolean
-    action?: SidebarMenuAction      // the "+"
+    icon?: IconName                   // Starred's star
+    collapsible?: boolean             // false: a title — Your settings, Clients
+    action?: SidebarMenuAction        // the "+"
   }
   items: SidebarMenuChildren
 }
 
 type SidebarMenuItem =
   | SidebarMenuRow
-  | { kind: 'heading'; id: string; label: string }        // Clients: Teams, Accounts
-  | { kind: 'field'; id: string; render: () => ReactNode } // Documents: new folder
+  | SidebarMenuFold
+  | { kind: 'heading'; id: string; label: string }   // Clients: Teams, Accounts
+  | { kind: 'note'; id: string; text: string; tone: 'quiet' | 'error' }
+  | { kind: 'field'; id: string; render: () => ReactNode }  // Documents: new folder
 
 type SidebarMenuRow = {
   kind: 'row'
   id: string
   label: string
-  labelNode?: ReactNode             // group DM participants, middle-truncated file names
-  hint?: string                     // "you"
-  leading?: ReactNode               // avatar, glyph or icon; the component owns the box
+  labelNode?: ReactNode    // in the label's place: group DM participants,
+                           // a name with its status emoji, a middle-truncated file name
+  hint?: string            // "you"
+  title?: string           // tooltip
+  testId?: string
+  leading?: ReactNode | IconName
+  // Exactly one of these. `to` draws a link, `onSelect` a button.
   to?: string
   replace?: boolean
-  onSelect?: () => void
+  onSelect?: (event: MouseEvent) => void
+  prewarm?: string         // the path to warm on pointer down and focus
+  disabled?: boolean
   selection?: 'current' | 'ancestor'
-  tone?: 'default' | 'quiet'        // quiet: New conversation, Browse all projects
+  tone?: 'default' | 'quiet'
   unread?: number
-  count?: { value: number; label: string }
+  count?: { text: string; label: string }
   badge?: { count: number; label?: string; testId?: string }
-  trailing?: ReactNode              // draft pill, status emoji, spinner
+  trailing?: ReactNode     // draft pill, spinner
   star?: { starred: boolean; label: string; onToggle: () => void }
-  actions?: SidebarMenuAction[]     // inline, at the row's end: new board
-  menu?: { label: string; items: SidebarMenuAction[] }   // the "⋯"
-  children?: SidebarMenuChildren | SidebarMenuBranch     // present: the row expands
-  startsExpanded?: boolean
+  actions?: SidebarMenuAction[]                        // inline: new board
+  menu?: { label: string; items: SidebarMenuAction[] } // the "⋯"
+  children?: SidebarMenuChildren | SidebarMenuBranch
+  expansion?: SidebarMenuExpansion                     // required with children
+}
+
+/** A nested header that only opens and closes: Tickets, Documents. */
+type SidebarMenuFold = {
+  kind: 'fold'
+  id: string
+  label: string
+  count?: { text: string; label: string }   // "3+"
+  testId?: string
+  children: SidebarMenuChildren
+}
+
+type SidebarMenuAction = {
+  id: string
+  label: string
+  icon: IconName
+  onPress: () => void
+  tone?: 'default' | 'danger'
+  disabled?: boolean
 }
 
 type SidebarMenuChildren =
-  | { status: 'ready'; items: SidebarMenuItem[]; emptyNote?: string; more?: { label: string; to: string } }
+  | { status: 'ready'; items: SidebarMenuItem[]; more?: { label: string; to: string } }
   | { status: 'loading'; label: string }
   | { status: 'error'; message: string; retryLabel: string; onRetry: () => void }
 ```
 
-Identity (`leading`) stays a node because avatars are components with their
+An empty list is a `ready` list holding one `note`. The same `note` says
+that a list was cut short, or that starting a conversation failed, beside
+rows that still work.
+
+Identity (`leading`) may be a node because avatars are components with their
 own loading. The component owns the box it sits in, so a label starts at the
 same place whatever is drawn there.
+
+### What opens, and who decides
+
+Having children does not mean having a chevron.
+
+```ts
+type SidebarMenuExpansion =
+  | { mode: 'toggle' }     // chevron button; the reader decides
+  | { mode: 'open' }       // always shown, no chevron
+  | { mode: 'controlled'; expanded: boolean; onToggle?: () => void }
+                           // the surface decides; a chevron only with onToggle
+```
+
+| Today | Mode |
+| --- | --- |
+| A project, an agent's conversations, a project's Boards | `toggle` |
+| A Starred project's channels; Clients › Settings' two rows | `open` |
+| Clients › Inbox: open on its routes, and always on a phone | `controlled`, no chevron |
+| A Documents space: open only while it is the selected one | `controlled`, with chevron |
+| A Documents folder: the row press opens it and toggles it | `toggle`; its `onSelect` also toggles |
+
+Memory of what is open **does not move**. Each surface keeps the store it has
+and hands the component a controller:
+
+```ts
+type SidebarMenuExpansionController = {
+  isExpanded: (id: string) => boolean   // rows, folds, and group headers
+  toggle: (id: string) => void
+}
+```
+
+So the rules the surfaces wrote on purpose stay where they are: arriving in
+a project opens it once and a collapse afterwards sticks; a channel just
+created opens its project; boards start open because that list is the only
+way to a second board; Starred's collapse is shared by Channels and
+Projects. Unifying the stores is a separate piece of work with its own
+rules for accounts, pruning and legacy values. It is not part of this plan.
 
 ### Children that load later
 
 ```ts
 type SidebarMenuBranch<P = unknown> = {
+  adapter: SidebarBranchAdapter<P>
   params: P
-  // A hook. The component calls it from the row's own instance.
-  useChildren: (params: P, state: { expanded: boolean }) => SidebarMenuChildren
 }
+
+type SidebarBranchAdapter<P> = (props: {
+  params: P
+  children: (state: SidebarMenuChildren) => ReactNode
+}) => ReactNode
 ```
 
-A branch is a hook that returns data. It receives `expanded`, so it fetches
-only once the row is opened, and it returns one of the three states above, so
-loading, failure with retry, and empty are drawn the same everywhere.
+An adapter is a small named component in the surface's own folder. It calls
+its hooks unconditionally, maps the result to `SidebarMenuChildren`, and
+calls `children(state)`. It draws nothing itself.
 
-This shape rather than fetching at the surface, because the existing reads are
-not uniform: an agent's conversations are an infinite query that shares its
-cache entry with the DM's own column, and `useQueries` cannot run one. A
-branch hook wraps `useAgentConversations`, `useProjectBoards` and the
-Documents page read as they are.
+- It is mounted only while its row is open, so it fetches on open. The query
+  cache outlives a collapse; state held inside the branch does not, which is
+  what happens today.
+- Because it is a component and not a hook passed as data, a row that gains
+  a branch, loses one, or swaps one is a remount, never a change of hook
+  order.
+- Rows are keyed by `id`. An id is stable for as long as the thing it names
+  exists.
+
+The existing reads stay as they are. An agent's conversations are an
+infinite query, which `useQueries` cannot run; the sidebar reads pages of
+five and the DM's column pages of thirty, under different cache keys.
 
 A value on a row that loads by itself (a Clients team's open count) is
-resolved in the surface's model hook with `useQueries`; it is an ordinary
-query.
+resolved in the surface's model hook with `useQueries`.
 
-### What is open
+### The row
 
-`useSidebarMenuState(menuId)` is the single store: one `localStorage` entry
-per menu, ids pruned when their rows go. The component applies the rules each
-surface now writes by hand:
+A row is a container that is not itself pressable, holding sibling controls
+in this order:
 
-- a row whose descendant is selected is open;
-- `startsExpanded` / `startsCollapsed` apply until the reader toggles;
-- the surface may call `expand(id)` — a channel just created opens its project.
+```text
+[ disclosure ] [ link or button: leading · label · hint · count · unread · badge · trailing ] [ star ] [ actions ] [ ⋯ ]
+```
 
-Documents keeps its behaviour of a folder row opening and toggling on the
-same press by calling `toggle(id)` from `onSelect`.
+- No control sits inside another. Documents' tree rows stop being one button
+  that also toggles; Channels' stars stop being a `span` inside the row's
+  button.
+- `to` draws an `<a>` through the router with `replace` when asked;
+  `onSelect` draws a `<button>` and receives the event, so Documents keeps
+  its modifier clicks and the desktop shell's double-click to open. A
+  surface keeps the element it has today: Channels rows stay buttons (a DM's
+  press resolves its latest conversation before navigating), Projects rows
+  stay links.
+- `prewarm` is wired to the existing helper on pointer down, touch start and
+  focus.
+- `aria-current="page"` on a `current` row only; an `ancestor` row gets the
+  softer fill and no `aria-current`.
+- The disclosure is a `<button>` with `aria-expanded`, `aria-controls` and a
+  label naming the row. The star and the "⋯" are buttons with names, reached
+  by Tab, showing the ordinary focus ring.
+- Loading and error states are announced (`role="status"`, `role="alert"`).
+- The menu is a navigation list with disclosures. It does not take
+  `role="tree"`: that role promises arrow-key behaviour this component does
+  not provide.
+
+### The "⋯" menu
+
+`components/overlays/Popover.tsx` with `role="menu"`. The component owns which
+row's menu is open, one at a time. It closes on a press of any item, on
+navigation, and when the surface calls `closeMenus()` on the component's
+handle — the shell does this today from six places by clearing its lifted
+`sidebarMenu` state. On a phone, Back closes the open menu. That is new, and
+it is what every other menu in the admin does.
 
 ### The spec
 
@@ -206,24 +337,43 @@ larger value is taken: 14px type over 13px, a 30px header over 29px.
 | Scroller padding | 14px 16px 14px 4px | same, plus the shell's clearances |
 | Section header | 30px, 12px/600 uppercase, 0.04em, `--tx3` | 38px, 14px/600 |
 | Section "+" | 22 × 22, r6, 14px glyph | 28 × 28, r8 |
-| Row, first level | 32px, 14px, r8, padding 0 6px 0 18px | 38px |
-| Row, nested | 30px, 14px, r8, padding 0 8px | 38px |
-| Leading box | 20 × 20; a glyph is 16px centred in it | 22 × 22 |
-| Nesting | 24px indent, 1px `--sep` guide, 7px to the row, 2px between rows | same |
+| Row, first level | 32px, 14px, r8 | 38px |
+| Row, nested | 30px, 14px, r8; one that has children 32px | 38px |
+| Leading box | 20 × 20 | 22 × 22 |
+| Disclosure button | 22 × 22, r5, `--overlay-weak` on hover and press, 10px chevron | 32 × 32 |
+| Guide line | 1px `--sep`, under the chevron's centre; 2px between rows | same |
 | Selected, ancestor | `--sb-active` at 20%, at 10% | same |
 | Unread | 700, `--tx`, 16px accent count | same |
 
-The 20px box is Documents' size. Channels draws a project's picture at 15px
-and a person's at 18px today, so a Channels label starts 5px further right
-than it does now (68px from the column's edge rather than 63px).
+**Where things stand in a row**, in pixels from the row's own left edge:
 
-**Disclosure button.** 22 × 22, r5, `--overlay-weak` on hover and press, the
-10px chevron unchanged, centred where the Channels project chevron is centred
-now (23px from the row's left edge). It keeps a 10px footprint in the row and
-overflows it by 6px on each side, so the avatar and label do not move: 12px
-of row remain to its left and 2px before the avatar. In the native shell the
-target is 32 × 32 inside a 38px row. Every row reserves the slot, so rows
-with and without children line up.
+| List | Disclosure | Leading | Label |
+| --- | --- | --- | --- |
+| Rows under no header, none of which opens (Threads) | — | — | 10 |
+| First level of a section | 12 to 34 | 40 to 60 | 68 |
+| Nested, some row in the list opens | 4 to 26 | 32 to 52 | 60 |
+| Nested, no row in the list opens | — | 12 to 32 | 40 |
+
+- A nested list's guide line stands 1px right of its parent's disclosure
+  centre, and its rows begin 8px right of the line. Under a first-level row
+  that is 32px in from the parent's edge, as in Channels today; under a
+  nested row, 24px.
+- A child's picture or glyph stands 4px right of its parent's, as a
+  project's channels do in Channels today.
+- The disclosure's centre is 23px from the row's edge, where the Channels
+  project chevron's is today. The button is a real 22px box, not a painted
+  overflow, so its hit area and focus ring are its own.
+- 6px separate the button from the picture beside it. Today 8px separate
+  the bare chevron from it, which would leave a hover fill 2px from the
+  picture.
+- The slot is reserved by the **list**, not the row. A section's first level
+  always reserves it, as Channels' shared channels in effect do today.
+  Nested lists reserve it only when one of their rows can open, so a
+  project's channels and an agent's conversations keep their position.
+- The leading box is reserved by the list in the same way: if any row has
+  one, all do.
+- The native shell's numbers are calculated, not yet seen. Step 2's
+  screenshots settle them before any surface moves.
 
 ### Icons
 
@@ -234,70 +384,126 @@ hand-drawn in `nav-icons.tsx`. The gear is lucide in Projects and hand-drawn
 in Channels. The "+", "⋯" and the star are SVGs in one menu and text
 characters in another.
 
-Across the admin: FontAwesome is imported in 92 files, lucide in 29, and 55
+Across `admin/src`: FontAwesome is imported in 92 files, lucide in 29, and 55
 files hold 83 inline `<svg>` elements.
 
 One library, `admin/src/components/primitives/icons/`:
 
 - `<Icon name="…" />` with a closed union of names. A name says what the mark
   means (`disclosure`, `add`, `more`, `settings`, `star`, `lock`, `folder`,
-  `document`, `board`, `inbox`), never which drawing it is.
-- One drawing source behind it: lucide, pinned by version. Its 24 × 24 grid at
-  a 1.8 stroke is what `docs/standards/design-system.md` already specifies for
-  navigation and action marks. A mark lucide lacks is drawn on the same grid
-  and registered under a name like any other.
-- Rendered at 16px; the caller never sets a size in pixels, only a named
-  step.
-- Identity marks stay outside it, as the standard says: people, agents,
-  project pictures, chosen emoji, and provider or brand marks.
-- A lint ratchet: no new import of `lucide-react` or `@fortawesome/*`, and no
-  new inline `<svg>`, outside the library. Existing uses sit in a baseline
-  that may only shrink.
+  `document`, `board`, `inbox`), never which drawing it is. A surface that
+  picks an icon from data — a project's sections, a file's family, a tool's
+  category — maps its own value to a name.
+- One drawing source behind it: lucide, pinned by version and drawn at a
+  1.8 stroke, which the library sets because lucide's own default is 2. The
+  design system specifies the 24 × 24 outline at 1.8; it names no vendor.
+  A mark lucide lacks is drawn on the same grid and registered under a name
+  like any other.
+- Drawn at 16px in the menu, centred in the leading box.
+- It covers navigation and action marks only. Outside it, as the standard
+  says: people, agents, project pictures, chosen emoji, provider and brand
+  marks, and artwork that is not an icon.
+- The ratchet is a gate test beside `admin/test/navigation-gates.test.ts`,
+  with the same shrinking allowlist: inside `admin/src`, no file outside the
+  library and the allowlist imports `lucide-react` or `@fortawesome/*` for a
+  navigation or action mark, and an allowlisted file may not gain imports.
+  `packages/sign-in-surface` is a separate package and is left alone.
 
-The menu needs about twenty-five names. The library ships with those first;
-the rest of the admin moves over area by area afterwards and does not hold
-the menu up.
+The menus need about sixty names: twenty-nine for Admin and Your settings,
+seven for a project's sections, some fifteen for Documents, and the controls.
+The library ships with those first; the rest of the admin moves over area by
+area afterwards and does not hold the menu up.
 
 ### What each surface sees
 
-Structure is untouched everywhere.
+Structure, and what opens when, are untouched everywhere.
 
 | Surface | Visible change |
 | --- | --- |
-| Channels | Bigger chevron target. Direct messages move to 14px, r8 rows. The agent chevron moves 8px right, into the common slot. One row height per level on a phone. |
-| Projects | Uppercase headers. Project rows 13 → 14px. Labels start about 25px further left, so board names get the width back. Chevron keeps its size, takes the Channels position. |
-| Admin, Your settings | Uppercase headers, 14px rows, r8. Your settings' title is a non-collapsible header. |
-| Clients | 14px rows, r8. Inbox's children gain the guide line. Settings stays pinned to the bottom. |
-| Documents | Almost none: it was styled to match. The chevron becomes a real button. |
+| Channels | The chevron becomes a 22px button. Pictures grow to 20px. Direct messages take the 14px, r8 rows. Projects, shared channels and Direct messages, which start at three different places today, line up. One row height per level on a phone. |
+| Projects | Uppercase headers. Project rows 13 → 14px. Long board names get width back. The chevron keeps its size and takes the Channels position. |
+| Admin, Your settings | Uppercase headers, 14px rows, r8. Your settings' title is a header that does not collapse. |
+| Clients | 14px rows, r8. Inbox's and Settings' nested rows gain the guide line. Settings stays pinned to the bottom. |
+| Documents | The chevron becomes a button of its own beside the row; pressing the row still opens and toggles a folder. Pictures stay 20px; file glyphs go from 15px to 16px. |
+
+Where a label starts, in pixels from the column's left edge:
+
+| Row | Today | After |
+| --- | --- | --- |
+| Channels: a project | 63 | 72 |
+| Channels: a project's channel | 66 | 76 |
+| Channels: a shared channel | 55 | 72 |
+| Channels: a Direct message | 57 | 72 |
+| Channels: an agent's conversation | 68 | 76 |
+| Projects: a project | 88 | 72 |
+| Projects: a section | 100 | 96 |
+| Projects: a board | 124 | 100 |
+| Admin, Your settings: a page | 51 | 72 |
+| Clients: Dashboard, Inbox, Contacts | 59 | 72 |
+| Clients: a row under Inbox | 59 | 76 |
+| Documents: a root row | 54 | 72 |
+| Documents: a row inside a space | 90 | 96 |
+
+Channels' own labels move right by 8 to 17px. A project's moves 9px: 5px
+for the 20px picture and 4px for the space around the button. The larger
+moves are the three first-level positions becoming one.
 
 ### Contracts that must survive
 
-- `.admin-sidebar-scroll`, `.touch-sidebar` and `data-phone-root-scroll` stay
-  on the scroller. Installed phone shells clear their tab bar and creation
-  control through them (`mobile/src/lib/webview-inject.test.ts`).
-- `NATIVE_LIST_SURFACE_SELECTOR` (`.admin-sidebar-nav`) stays on the Channels
-  root; the native creation control reads its colours.
-- `admin/e2e/navigation/lib/page.mjs` and four suites select `.admin-sb-item`.
-  The component keeps emitting it on rows until those move to test ids.
-- Five unit tests pin CSS text in `styles.css` and move with the rules they
-  pin.
+- **The frame.** The component draws the `<aside>` with the literal class
+  list the surfaces use now, `bg-[color:var(--sb)]` included: the default
+  theme's chrome rule matches `aside[class~='bg-[color:var(--sb)]']`, and
+  focus mode is scoped against it. The Documents `pane` keeps
+  `.knowledge-sidebar-tree-panel`, which that rule names separately, and
+  stays inside its Finder pane.
+- **The scroller.** Exactly one element per menu carries
+  `.admin-sidebar-scroll` and `data-phone-root-scroll`. Installed phone
+  shells clear their tab bar and creation control through the class
+  (`mobile/src/lib/webview-inject.test.ts`), and the phone navigation layer
+  finds pull-to-refresh's scroller through the attribute.
+  `.touch-sidebar` stays on the frame.
+- **Channels only.** `.admin-sidebar-nav` stays on its frame
+  (`NATIVE_LIST_SURFACE_SELECTOR`), the list-surface event is still sent on
+  mount in the native shell, and `scrollKey` keeps
+  `useScrollMemory('sidebar:channel-list')`.
+- **Focus mode.** `.focus-mode .admin-sb-item.unread` and
+  `.sidebar-unread-count` keep working, so rows keep both class names.
+- **Browser suites.** `admin/e2e/navigation/lib/page.mjs` selects
+  `button.admin-sb-item` — the element as well as the class. Rows keep
+  `.admin-sb-item` and their element type. `agent-conversations`,
+  `project-usability`, `knowledge-tree-ux` and `read-cache` rely on test ids,
+  ancestry and Finder's `data-finder-*` attributes; each surface's step
+  carries its suites with it.
+- **Unit tests that read source.** `chat-sidebar-navigation`,
+  `native-touch-navigation`, `projects-sidebar-boards`,
+  `project-channel-parity`, `knowledge-finder-tree`, `a11y-navigation` and
+  `unread-messages-inbox` pin CSS text or component source, and move with
+  what they pin.
 
 ## Order of work
 
-Each step is its own pull request.
+Each step is its own pull request, and updates the standards it changes in
+the same pull request.
 
-1. The icon library with the names the menus need, and its lint ratchet.
-2. The component, its stylesheet block and a fixture suite that draws every
-   row type at 1280 and 390px and in the touch shell, asserting row height,
-   label position and the disclosure target's size and centre. No surface
-   changes.
-3. Channels. The reference: identical except for the changes listed above.
+1. The icon library with the names the menus need, and its gate test.
+2. The component, its stylesheet block and a fixture suite. The fixture
+   draws every item kind, every expansion mode and every child state —
+   including a conversation branch and a Documents branch through real
+   adapters over stubbed reads — at 1280 and 390px and in the touch shell.
+   It asserts row height, label position, the disclosure's box and centre,
+   that no control is nested in another, and Tab order. Its screenshots are
+   looked at before step 3. No surface changes.
+3. Channels. The reference, and the one with the hardest rows.
 4. Projects.
 5. Admin and Your settings.
 6. Clients.
 7. Documents tree.
-8. Remove the old classes and wrappers, and add the "one sidebar menu" and
-   "one icon library" rules to `docs/standards/design-system.md`.
+8. Move the browser suites from `.admin-sb-item` to test ids, then remove
+   the old classes and wrappers.
+
+Each surface's step runs that surface's existing journeys as well as the
+fixture: cold links, Back and forward, collapse and reopen, pending, error
+and retry, focus mode, and scrolling on a phone root.
 
 The rest of the admin's icons move to the library in pull requests of their
 own, by area, outside this sequence.
@@ -310,14 +516,61 @@ Settled by Ondrej, 2026-09-28:
 
 1. A one-pixel difference is resolved upward. Direct messages therefore take
    the 14px, r8 tree rows.
-2. The leading box is 20px, as in Documents.
+2. Pictures are 20px, as in Documents.
 3. Icons come from one library.
 4. Nested rows carry the guide line in every menu. It is part of why Channels
-   is the target, so Clients' nested rows gain it.
+   is the target.
 
-Taken here, open to change:
+Open, with the choice this plan is written to:
 
-5. The agent chevron moves 8px right to the project chevron's position, so
-   there is one slot.
-6. Lucide is the library's one drawing source, rather than FontAwesome, which
-   more files import today but whose free set is filled rather than outline.
+5. **The agent chevron.** It stands 8px left of a project's today, because
+   Direct messages are indented 8px less than projects. This plan gives every
+   first-level row one spacing, so the two line up and the agent chevron
+   moves 8px right — each stays where it is relative to its own picture.
+   Keeping it where it is means Direct messages keep a spacing of their own.
+6. **What "20px" covers.** This plan reads it as pictures at 20px and icons
+   at 16px centred in the same 20px box, which is what Documents does. The
+   other reading is icons at 20px too.
+7. **Lucide** is the library's one drawing source, rather than FontAwesome,
+   which more files import today but whose free set is filled rather than
+   outline.
+
+## Review record
+
+Codex Astra (`gpt-6-astra`) and kimix (`k3`) reviewed the first version,
+read-only, from one brief. Both would not build from it as written and both
+confirmed the diagnosis. Every finding below was checked against the code
+before it was accepted or rejected.
+
+Accepted, and now in the plan:
+
+| Finding | Raised by |
+| --- | --- |
+| Children do not imply a chevron: Starred, Clients and Documents each open differently | both |
+| A hook passed as row data has no safe lifecycle; adapters replace it | both |
+| "A selected descendant is open" would undo a collapse; the stores stay where they are | both |
+| A slot reserved on every row would move Threads and leaf rows | both |
+| The 32px touch target overlapped the picture; the overflow trick was not a real target | Astra |
+| The component cannot live in `primitives` under the layer gate | Astra |
+| Rows need `disabled`, `title`, `testId`, the click event, and notes beside populated lists | both |
+| Collapsible nested headers with a "3+" count (the folds) had no item kind | kimix |
+| A button inside Documents' row button would be invalid; the row becomes a shell | both |
+| The "⋯" is a `Popover`; who owns its open state and what Back does | both |
+| Accessibility obligations were not stated | both |
+| Contracts missed: the theme's `aside` selector, scroll memory, the native list event, `button.admin-sb-item`, prewarm, source-pinning tests | both |
+| The icon rule would have banned brand marks and artwork; lucide's stroke is 2 by default | both |
+| Step 8 removed classes the contracts kept; moving suites to test ids is now a step | kimix |
+| The sidebar and the DM column do not share a cache entry (pages of 5 and 30) | Astra |
+| Documents folders are 32px at every depth; `SidebarTreeLeading` owns geometry; the open-state inventory was short | both |
+| The menus need about sixty icon names, not twenty-five | own check |
+
+Rejected:
+
+| Finding | Why |
+| --- | --- |
+| kimix: a Projects row is 28px, not 30px | 28px is its `min-height`. It holds a 22px button inside 4px of padding each side and renders at 30px. The table now says sizes are rendered. |
+| kimix: the Projects "+" is 24 × 24, not 21 × 24 | 24px is its declared width. The header beside it is `width: 100%` and squeezes it to 21px. The table now says so. |
+| kimix: the conversations query shares its key with the DM column | It repeated the first version's error. `agentKeys.roomConversations` includes the page size, and `agent-conversations-column.test.ts` asserts the two keys differ. |
+| kimix: `packages/sign-in-surface` imports lucide | It imports FontAwesome only. Its conclusion, that the package stays outside the library, stands. |
+| kimix: branches as a closed list of kinds the component interprets | It would make the menu import every domain's reads. Adapters keep them in the surface. |
+| Astra: the agent chevron must stay where it is | Not settled by review. It is open decision 5. |
