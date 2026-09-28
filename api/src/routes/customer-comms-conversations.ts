@@ -9,9 +9,9 @@ import {
   CommsConversationPatchInputSchema,
   CommsNoteInputSchema,
   commsAutomationOff,
-  commsReplyWindowNone,
   type CommsConversationSummary,
 } from '@nessie/schemas'
+import { commsReplyLimit, commsReplyWindow } from '@nessie/team-admin'
 import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
@@ -22,6 +22,7 @@ import {
 } from '../services/comms/access.js'
 import { requireMailMutationRequest } from './connected-mail.js'
 import { loadCommsMessagePage } from '../services/comms/message-page.js'
+import type { CommsMetaRuntime } from './comms/meta-runtime.js'
 import type { RouteDeps } from './types.js'
 
 const IdParamsSchema = z.object({ id: z.string().uuid() }).strict()
@@ -51,8 +52,8 @@ type ConversationWithStreams = Prisma.CommsConversationGetPayload<{
   include: { streams: typeof streamsWithProvider }
 }>
 
-// No agent answers an email conversation, which is every conversation until
-// the Facebook and Instagram channels land, so `automation` is always off here.
+// Agents on a channel arrive with the agent chapter; until then no agent
+// answers any conversation, so `automation` is always off here.
 const summary = (
   conversation: ConversationWithStreams,
   assignedUserLabel: string | null,
@@ -78,8 +79,10 @@ const summary = (
 export const registerCustomerCommsConversationRoutes = (
   app: FastifyInstance,
   deps: RouteDeps,
+  meta: CommsMetaRuntime | null = null,
 ): void => {
   const { prisma, requireActorContext, requireUserActor } = deps
+  const humanAgentTag = meta?.config.humanAgentTag ?? false
   const actorFor = (
     request: Parameters<typeof requireActorContext>[0],
     reply: Parameters<typeof sendApiError>[0],
@@ -109,6 +112,9 @@ export const registerCustomerCommsConversationRoutes = (
       conditions.push({ OR: [
         { topic: { contains: query.search, mode: 'insensitive' } },
         { streams: { some: { stream: { customerAddress: {
+          contains: query.search, mode: 'insensitive',
+        } } } } },
+        { streams: { some: { stream: { customerDisplayName: {
           contains: query.search, mode: 'insensitive',
         } } } } },
       ] })
@@ -160,20 +166,28 @@ export const registerCustomerCommsConversationRoutes = (
     const access = await loadCommsConversationAccess(prisma, actor, params.id)
     if (!access) return sendApiError(reply, 404, 'NOT_FOUND', 'Conversation not found')
     const { conversation, permissions } = access
-    const [user, messagePage] = await Promise.all([
+    const [user, messagePage, lastInbound] = await Promise.all([
       conversation.assignedUserId
         ? prisma.user.findUnique({
           where: { id: conversation.assignedUserId },
           select: { displayName: true },
         }) : null,
       loadCommsMessagePage(prisma, conversation.id),
+      prisma.commsMessage.groupBy({
+        by: ['streamId'],
+        where: { conversationId: conversation.id, kind: 'inbound' },
+        _max: { occurredAt: true },
+      }),
     ])
+    const lastInboundAt = new Map(lastInbound.map((row) => [row.streamId, row._max.occurredAt]))
+    const now = new Date()
     return createApiResponse(CommsConversationDetailSchema.parse({
       conversation: {
         ...summary(conversation, user?.displayName ?? null),
         sendFenceRevision: conversation.sendFenceRevision,
         permissions,
-        // Email has no reply window and no length limit Nessie enforces.
+        // The window is the viewer's: a person, who may use Human Agent's
+        // 7 days where the deployment holds it. Email has neither window nor limit.
         streams: conversation.streams.map(({ stream }) => ({
           id: stream.id,
           endpointId: stream.endpointId,
@@ -181,8 +195,14 @@ export const registerCustomerCommsConversationRoutes = (
           customerAddress: stream.customerAddress,
           provider: stream.endpoint.provider,
           customerDisplayName: stream.customerDisplayName,
-          replyWindow: commsReplyWindowNone(),
-          replyLimit: null,
+          replyWindow: commsReplyWindow({
+            provider: stream.endpoint.provider,
+            lastInboundAt: lastInboundAt.get(stream.id) ?? null,
+            author: 'person',
+            humanAgentTag,
+            now,
+          }),
+          replyLimit: commsReplyLimit(stream.endpoint.provider),
         })),
       },
       messages: messagePage.messages,

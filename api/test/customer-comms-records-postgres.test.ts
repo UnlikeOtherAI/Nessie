@@ -2,11 +2,21 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import Fastify, { type FastifyInstance } from 'fastify'
 
+import { importCommsMetaEvents } from '@nessie/team-admin'
+
 import { registerCustomerCommsConversationRoutes } from '../src/routes/customer-comms-conversations.js'
 import { registerCustomerCommsEndpointRoutes } from '../src/routes/customer-comms-endpoints.js'
 import { registerCustomerCommsMessageRoutes } from '../src/routes/customer-comms-messages.js'
+import type { RouteDeps } from '../src/routes/types.js'
 
 import { type CommsFixture, commsRouteDeps, withFixture } from './comms-fixture.js'
+import {
+  fakeMetaRuntime,
+  graphId,
+  metaRouteDeps,
+  withMetaFixture,
+  type MetaFixture,
+} from './comms-meta-fixture.js'
 
 /*
  * Every field the Facebook and Instagram contract added to an existing Clients
@@ -172,6 +182,111 @@ databaseTest('message records say who wrote them, what came with them and how th
     await withApp(fixture, routes, async (get) => {
       check((await get(`/api/comms/conversations/${conversationId}`)).messages as Json[])
       check((await get(`/api/comms/conversations/${conversationId}/messages`)).messages as Json[])
+    })
+  })
+})
+
+const withMetaApp = async (
+  fixture: MetaFixture,
+  register: (app: FastifyInstance, deps: RouteDeps) => void,
+  run: (get: (url: string) => Promise<Json>) => Promise<void>,
+) => {
+  const app = Fastify()
+  register(app, metaRouteDeps(fixture, fixture.memberId))
+  try {
+    await run(async (url) => {
+      const response = await app.inject({ method: 'GET', url })
+      assert.equal(response.statusCode, 200, response.body)
+      return (response.json() as { data: Json }).data
+    })
+  } finally {
+    await app.close()
+  }
+}
+
+databaseTest('GET /api/comms/endpoints sends every Meta endpoint field with its real value', async () => {
+  await withMetaFixture(async (fixture) => {
+    await fixture.prisma.commsEndpoint.update({
+      where: { id: fixture.instagramEndpointId }, data: { status: 'read_only' },
+    })
+    await withMetaApp(fixture, registerCustomerCommsEndpointRoutes, async (get) => {
+      const endpoints = new Map(((await get('/api/comms/endpoints')).endpoints as Json[])
+        .map((endpoint) => [endpoint.id, endpoint]))
+      const connection = { status: 'active', lastVerifiedAt: '2026-09-28T09:00:00.000Z' }
+      assert.deepEqual(sent(endpoints.get(fixture.facebookEndpointId), ENDPOINT_FIELDS), {
+        provider: 'facebook', repliesEnabled: true, canDisconnect: true, canManageAgents: true,
+        connection, roomChannelId: null,
+      })
+      assert.deepEqual(sent(endpoints.get(fixture.instagramEndpointId), ENDPOINT_FIELDS), {
+        provider: 'instagram', repliesEnabled: false, canDisconnect: true, canManageAgents: true,
+        connection, roomChannelId: null,
+      })
+      const facebook = endpoints.get(fixture.facebookEndpointId)!
+      assert.deepEqual([facebook.canReply, facebook.canSync, facebook.health], [true, true, 'healthy'])
+      await fixture.prisma.commsMetaPageConnection.update({
+        where: { id: fixture.connectionId }, data: { status: 'needs_reauthorization' },
+      })
+      await fixture.prisma.commsEndpoint.update({
+        where: { id: fixture.facebookEndpointId }, data: { status: 'disconnected' },
+      })
+      const refused = new Map(((await get('/api/comms/endpoints')).endpoints as Json[])
+        .map((endpoint) => [endpoint.id, endpoint]))
+      const after = refused.get(fixture.facebookEndpointId)!
+      assert.deepEqual([after.canReply, after.canManageAgents, (after.connection as Json).status],
+        [false, false, 'needs_reauthorization'])
+    })
+  })
+})
+
+databaseTest('a Meta conversation sends its reply window and limit, open and closed', async () => {
+  await withMetaFixture(async (fixture) => {
+    const customerId = graphId()
+    const lastInboundAt = new Date(Date.now() - 2 * 60 * 60 * 1000)
+    await importCommsMetaEvents(fixture.prisma, {
+      endpointId: fixture.instagramEndpointId,
+      events: [{
+        provider: 'instagram', accountId: fixture.instagramAccountId, customerId, kind: 'message',
+        messageId: `m_${customerId}`, text: 'ciao!! avete la tazza rossa?? ☕', attachments: [],
+        occurredAt: lastInboundAt.toISOString(), metadata: null,
+      }],
+      mode: 'live',
+    })
+    const stream = await fixture.prisma.commsStream.update({
+      where: { endpointId_externalStreamId: { endpointId: fixture.instagramEndpointId, externalStreamId: customerId } },
+      data: { customerDisplayName: 'Giulia Rossi' },
+      include: { conversations: true },
+    })
+    const conversationId = stream.conversations[0]!.conversationId
+    const register = (app: FastifyInstance, deps: RouteDeps) =>
+      registerCustomerCommsConversationRoutes(app, deps, fakeMetaRuntime())
+    await withMetaApp(fixture, register, async (get) => {
+      const detail = (await get(`/api/comms/conversations/${conversationId}`)).conversation as Json
+      assert.deepEqual(sent(detail, SUMMARY_FIELDS), {
+        provider: 'instagram', customerLabel: 'Giulia Rossi', automation: AUTOMATION_OFF,
+      })
+      assert.deepEqual(sent((detail.streams as Json[])[0], STREAM_FIELDS), {
+        provider: 'instagram',
+        customerDisplayName: 'Giulia Rossi',
+        replyWindow: {
+          state: 'open',
+          closesAt: new Date(lastInboundAt.getTime() + 24 * 60 * 60 * 1000).toISOString(),
+          extended: false,
+        },
+        replyLimit: { unit: 'utf8_bytes', max: 1000 },
+      })
+      const found = (await get('/api/comms/conversations?search=giulia')).conversations as Json[]
+      assert.deepEqual(found.map((row) => row.id), [conversationId], 'the customer is found by name')
+
+      const longAgo = new Date(Date.now() - 25 * 60 * 60 * 1000)
+      await fixture.prisma.commsMessage.updateMany({
+        where: { streamId: stream.id }, data: { occurredAt: longAgo },
+      })
+      const closed = (await get(`/api/comms/conversations/${conversationId}`)).conversation as Json
+      assert.deepEqual((closed.streams as Json[])[0]!.replyWindow, {
+        state: 'closed',
+        closesAt: new Date(longAgo.getTime() + 24 * 60 * 60 * 1000).toISOString(),
+        extended: false,
+      })
     })
   })
 })
