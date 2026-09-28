@@ -8,6 +8,7 @@ This record distinguishes actual merged capabilities from plans, fixtures and pr
 - [PR #873](https://github.com/UnlikeOtherAI/Nessie/pull/873) merged the Respond audit and initial product plan.
 - [PR #900](https://github.com/UnlikeOtherAI/Nessie/pull/900) merged the revised navigation, Opus/Kimi/Fable dispositions and operating contracts. All twelve required checks were green.
 - No Comms implementation slice is recorded as merged yet. A prototype or a mocked provider contract is not a live provider pass.
+- [PR #908](https://github.com/UnlikeOtherAI/Nessie/pull/908) contains the combined inbox, explicit shared-mail enrollment and CRM facade. It remains under review and verification.
 
 ## Interface direction
 
@@ -50,6 +51,12 @@ Provider credentials, OAuth connections, live service enablement and chosen prod
 ## Verification record
 
 The foundation's reader returns the latest 200 messages and a continuation for earlier history. `GET /api/comms/conversations/:id/messages?before=…` rechecks current conversation entitlement on every page; the cursor is bound to that conversation and uses message time plus ID to retain messages with equal receipt times. The reader exposes this through **Earlier messages**, using the same timeline rendering and preserving the current scroll position and draft.
+
+The implemented inbox uses the persistent shared menu and a compact queue. Customer context sits beside the reader when usable widths fit and has an explicit return at narrower widths. The timeline opens on the newest message, follows new arrivals only while the reader is at the bottom, and keeps the reading position when older history loads. Visible queries refresh at bounded intervals. Submitted replies pin their body, sender stream, reply reference and idempotency key until the delivery result is known; uncertain sends expose **Check delivery**, and only a terminal failure allows an explicit new attempt.
+
+Headless browser verification on Windows exercises the actual Vite application with fictional, intercepted API responses: claim, history continuation, reversible no-reply disposition, notes, fenced replies, CRM/account screens, sequential phone navigation and draft retention at 320 pixels. It verifies rendering and client behavior, not real provider delivery. The isolated API and Vite servers passed their health checks. Browser review corrected missing button styles, oversized headers, duplicate selection, an absent context return and premature loading-state screenshots.
+
+The shared-mail package's full Turbo suite passed 615 tests with an isolated database. The Windows isolated-runner regression passed all 11 cases; all 14 translation-linter tests and seven locale checks passed after splitting runtime registries by locale. Combined CI and the complete API/worker results remain required before merging; earlier failed fixture and layout checks are recorded in issue #905. No production account was enrolled and no live customer message was sent during these checks.
 
 Record the exact merged commit/PR and checks for each delivered slice below as work lands. Keep unit/contract tests, local wire tests, browser fixtures, native builds and live-provider tests distinct.
 Do not mark an operational pilot ready until its selected CRM, staff/agent journeys and account-specific campaign gates actually pass.
