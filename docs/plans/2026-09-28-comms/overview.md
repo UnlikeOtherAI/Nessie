@@ -32,6 +32,9 @@ WhatsApp, help email, both Instagram identities and the team's active broadcast 
 | [Delivery](delivery.md) | Parallel workstreams, first usable release, migration limitations, broadcast parity, cutover and acceptance gates |
 | [Navigation review](navigation-review.md) | User-job audit, removed planning-language UI, revised navigation and independent review dispositions |
 | [Implementation record](implementation.md) | Active implementation boundaries, merged slices, verification and remaining release gates |
+| [Facebook and Instagram](meta-channels.md) | Connecting a Facebook Page and its Instagram account, receiving and replying, the reply window, and the screens |
+| [Facebook and Instagram contracts](meta-channels-contracts.md) | The shared shapes and the Meta package's API the two chapters are written against |
+| [Agents on a channel](meta-channel-agents.md) | Agent access per channel, the Clients tools, automatic replies, takeover and hand-back, and who is told |
 
 The accompanying interactive sketch uses fictional customers and local-only interactions, centered on the observed POS-support work.
 It illustrates the proposed interface; none of its displayed operational values describe live Nessie or Respond data.
@@ -50,6 +53,8 @@ The user has explicitly requested:
 - Keep DeepCRM separate; self-hosted operators install it themselves.
 - A working interface closely resembling Respond.io, with the Clients menu in the same first column after the global section rail as Channels, Admin and Projects.
 - Keep the iPhone's native tab bar, with Clients directly visible and additional destinations in its native More menu. The user accepted More on 28 September 2026.
+
+- Facebook and Instagram as ordinary Clients channels that agents can read and answer, requested on 28 September 2026. The design decisions in [Facebook and Instagram](meta-channels.md) were left to that plan.
 
 The following are recommendations, not recorded user approvals:
 
