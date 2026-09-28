@@ -75,7 +75,8 @@ export const useEnrollCommsEndpoint = () => {
   const api = useApiClient()
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (mailboxConnectionId: string) => api.post('/api/comms/endpoints', { mailboxConnectionId }),
+    mutationFn: (mailboxConnectionId: string) =>
+      api.post<{ id: string }>('/api/comms/endpoints', { mailboxConnectionId }),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: customerCommsKeys.endpoints() })
     },

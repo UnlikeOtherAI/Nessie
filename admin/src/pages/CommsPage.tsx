@@ -3,19 +3,18 @@ import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { QueryState } from '../components/shared/QueryState'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
-import { CustomerIdentityTile } from '../components/features/comms/CustomerIdentityTile'
+import { CommsQueueRow } from '../components/features/comms/CommsQueueRow'
+import { CommsReaderHeader } from '../components/features/comms/CommsReaderHeader'
+import { providerName } from '../components/features/comms/provider-names'
 import { CommsConversationComposer } from '../components/features/comms/CommsConversationComposer'
 import { CommsTimeline } from '../components/features/comms/CommsTimeline'
 import { CustomerContextPanel } from '../components/features/comms/CustomerContextPanel'
 import {
-  type CommsConversation,
   type CommsState,
   type CommsView,
-  useCommsAssignees,
   useCommsConversation,
   useCommsConversations,
   useCommsEndpoints,
-  useCommsMutation,
   useSyncCommsEndpoint,
 } from '../facades/comms/hooks'
 import { useNavigationLayout } from '../navigation/mobile-shell'
@@ -29,24 +28,6 @@ const readView = (value: string | null): CommsView =>
   VIEWS.find((view) => view === value) ?? 'all'
 const readState = (value: string | null): CommsState | '' =>
   STATES.find((state) => state === value) ?? ''
-
-const dateLabel = (value: string | null): string =>
-  value ? new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value)) : ''
-
-const queueDateLabel = (value: string | null): string => {
-  if (!value) return ''
-  const date = new Date(value)
-  const today = new Date()
-  if (date.toDateString() === today.toDateString()) {
-    return new Intl.DateTimeFormat(undefined, { timeStyle: 'short' }).format(date)
-  }
-  const yesterday = new Date(today)
-  yesterday.setDate(today.getDate() - 1)
-  if (date.toDateString() === yesterday.toDateString()) {
-    return new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' }).format(-1, 'day')
-  }
-  return new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short' }).format(date)
-}
 
 const CommsQueue = ({ selectedId }: { selectedId?: string }) => {
   const { t } = useTranslation('comms')
@@ -68,6 +49,13 @@ const CommsQueue = ({ selectedId }: { selectedId?: string }) => {
   const endpoints = useCommsEndpoints()
   const sync = useSyncCommsEndpoint()
   const selectedEndpoint = endpoints.data?.endpoints.find((item) => item.id === endpointId)
+  const runSync = async (id: string) => {
+    try {
+      await sync.mutateAsync(id)
+    } catch {
+      // The mutation's isError state renders the refusal under the filters.
+    }
+  }
   const setFilter = (key: string, value: string) => {
     setParams((previous) => {
       const next = new URLSearchParams(previous)
@@ -115,7 +103,9 @@ const CommsQueue = ({ selectedId }: { selectedId?: string }) => {
           >
             <option value="">{t('filters.allAccounts')}</option>
             {(endpoints.data?.endpoints ?? []).filter((item) => item.canRead).map((item) => (
-              <option key={item.id} value={item.id}>{item.label}</option>
+              <option key={item.id} value={item.id}>
+                {t('filters.endpointOption', { provider: providerName(t, item.provider), label: item.label })}
+              </option>
             ))}
           </select>
         </div>
@@ -125,7 +115,7 @@ const CommsQueue = ({ selectedId }: { selectedId?: string }) => {
             <button
               className="admin-button admin-button-secondary admin-button-compact"
               disabled={sync.isPending}
-              onClick={() => sync.mutate(selectedEndpoint.id)}
+              onClick={() => void runSync(selectedEndpoint.id)}
               type="button"
             >
               {sync.isPending ? t('sync.running') : t('sync.action')}
@@ -169,58 +159,10 @@ const CommsQueue = ({ selectedId }: { selectedId?: string }) => {
   )
 }
 
-const CommsQueueRow = ({ conversation, endpointLabel, queryString, selected }: {
-  conversation: CommsConversation
-  endpointLabel?: string
-  queryString: string
-  selected: boolean
-}) => {
-  const { t } = useTranslation('comms')
-  const target = `/comms/conversations/${encodeURIComponent(conversation.id)}${queryString ? `?${queryString}` : ''}`
-  return (
-    <Link
-      aria-current={selected ? 'page' : undefined}
-      className={`block border-b border-[color:var(--sep)] px-3 py-3 hover:bg-[color:var(--overlay)] ${selected ? 'bg-[color:var(--overlay)]' : ''}`}
-      to={target}
-    >
-      <div className="flex items-start gap-2">
-        <CustomerIdentityTile name={conversation.customerLabel || t('queue.unknownCustomer')} />
-        <div className="min-w-0 flex-1">
-          <div className="flex items-start justify-between gap-2">
-            <span className="truncate text-sm font-semibold text-[color:var(--tx)]">
-              {conversation.customerLabel || t('queue.unknownCustomer')}
-            </span>
-            <time
-              className="shrink-0 text-xs text-[color:var(--tx3)]"
-              dateTime={conversation.latestMessageAt ?? undefined}
-              title={dateLabel(conversation.latestMessageAt)}
-            >
-              {queueDateLabel(conversation.latestMessageAt)}
-            </time>
-          </div>
-          <div className="mt-1 truncate text-sm text-[color:var(--tx)]">{conversation.topic}</div>
-          <div className="mt-1 flex items-center justify-between gap-2 text-xs text-[color:var(--tx3)]">
-            <span className="truncate">{endpointLabel ?? t('queue.accountUnavailable')}</span>
-            <span className="truncate">{conversation.assignedUserLabel ?? t('reader.unassigned')}</span>
-          </div>
-        </div>
-      </div>
-    </Link>
-  )
-}
-
 const CommsReader = ({ id }: { id: string }) => {
   const { t } = useTranslation('comms')
-  const location = useLocation()
   const detail = useCommsConversation(id)
-  const mutation = useCommsMutation(id)
-  const assignees = useCommsAssignees(id, Boolean(detail.data?.conversation.permissions.canAssign))
   const conversation = detail.data?.conversation
-  const [actionError, setActionError] = useState('')
-  const run = async (action: () => Promise<unknown>) => {
-    setActionError('')
-    try { await action() } catch { setActionError(t('reader.actionError')) }
-  }
 
   return (
     <section className="flex h-full min-h-0 min-w-0 flex-1 flex-col bg-[color:var(--main)]">
@@ -231,66 +173,7 @@ const CommsReader = ({ id }: { id: string }) => {
       >
         {() => conversation ? (
           <>
-            <div className="shrink-0 border-b border-[color:var(--sep)] px-[var(--page-gutter)] py-2">
-              <div className="flex flex-wrap items-center gap-2">
-                <div className="flex min-w-0 items-center gap-2">
-                  <CustomerIdentityTile name={conversation.customerLabel || t('queue.unknownCustomer')} size={36} />
-                  <div className="min-w-0">
-                    <h1 className="truncate text-sm font-semibold text-[color:var(--tx)]">
-                      {conversation.customerLabel || t('queue.unknownCustomer')}
-                    </h1>
-                    <div className="truncate text-xs text-[color:var(--tx3)]">{conversation.topic}</div>
-                  </div>
-                </div>
-                <span className="ml-auto text-xs text-[color:var(--tx3)]">{t(`states.${conversation.state}`)}</span>
-                <Link
-                  className="admin-button admin-button-secondary admin-button-compact"
-                  to={`/comms/conversations/${encodeURIComponent(id)}/client${location.search}`}
-                >
-                  {t('reader.customerDetails')}
-                </Link>
-              </div>
-              <div className="mt-2 flex flex-wrap items-center gap-2">
-                {conversation.permissions.canClaim && !conversation.assignedUserId ? (
-                  <button className="admin-button admin-button-secondary admin-button-compact" onClick={() => void run(() => mutation.claim.mutateAsync(conversation.revision))} type="button">
-                    {t('reader.claim')}
-                  </button>
-                ) : null}
-                {conversation.permissions.canAssign ? (
-                  <select
-                    aria-label={t('reader.assignee')}
-                    className="admin-input max-w-[170px]"
-                    disabled={mutation.update.isPending || assignees.isLoading}
-                    onChange={(event) => void run(() => mutation.update.mutateAsync({
-                      assignedUserId: event.target.value || null,
-                      expectedRevision: conversation.revision,
-                    }))}
-                    value={conversation.assignedUserId ?? ''}
-                  >
-                    <option value="">{t('reader.unassigned')}</option>
-                    {(assignees.data?.assignees ?? []).map((person) => (
-                      <option key={person.id} value={person.id}>{person.displayName}</option>
-                    ))}
-                  </select>
-                ) : null}
-                {conversation.permissions.canUpdateState && !conversation.oldestNeedsReplyAt && (
-                  conversation.state === 'needs_reply' || conversation.state === 'waiting_on_customer'
-                ) ? (
-                  <button
-                    className="admin-button admin-button-secondary admin-button-compact"
-                    disabled={mutation.update.isPending}
-                    onClick={() => void run(() => mutation.update.mutateAsync({
-                      expectedRevision: conversation.revision,
-                      state: 'resolved',
-                    }))}
-                    type="button"
-                  >
-                    {t('reader.resolve')}
-                  </button>
-                ) : null}
-              </div>
-              {actionError ? <p role="alert" className="mt-2 text-sm text-[color:var(--danger-text)]">{actionError}</p> : null}
-            </div>
+            <CommsReaderHeader conversation={conversation} />
             <CommsTimeline
               conversation={conversation}
               latestMessages={detail.data?.messages ?? []}
