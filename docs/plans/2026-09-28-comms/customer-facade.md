@@ -27,10 +27,13 @@ returns existing user OAuth connections to setup, clears their old credential
 references and pending authorization states, and requires new authorization
 for the new OAuth resource. Connector reseeding locks the affected instance while
 invalidating credentials and changing its catalog URL in one transaction.
-Callback credential promotion and successful probe activation take that same
-lock and verify the starting endpoint and token reference before committing.
-The callback also checks both against its pre-probe snapshot before resolving
-the secret or opening a network connection.
+Callback credential promotion and probe capture/settlement take that same
+lock. Both manual and callback probes capture the instance, catalog, and
+credential reference together, release the lock for the network call, then
+recheck the binding before writing either an active or error state. A stale
+probe therefore cannot restore an old connection or overwrite the new one's
+health. Callback probes additionally check the OAuth-start endpoint and token
+reference before resolving a secret or opening a network connection.
 Callback state also binds its starting transport
 URL, so an in-flight authorization cannot complete against a changed service.
 Nessie never owns DeepCRM's customer database.
