@@ -1,6 +1,5 @@
 import {
   AGENT_DESIGNER_BLUEPRINT,
-  buildGlobalAgentCatalogueBlock,
   type AgentToolCatalog,
 } from '@nessie/team-admin'
 import type { GlobalAgentExecutorFacts } from '@nessie/executor-manage'
@@ -72,10 +71,9 @@ export const DESIGNER_TOOLS = [
       name: 'set_model',
       description:
         'Set the model this agent runs on. Both fields come from one entry of'
-        + ' the "Models available here" list in the system prompt and must be'
-        + ' copied verbatim — a pair outside that list cannot be saved.'
-        + ' Pick one yourself: the list leads with the deployment\'s strongest'
-        + ' model, so choose it unless the task calls for something cheaper or'
+        + ' the available-models capability guide and must be'
+        + ' copied verbatim — a pair outside that guide cannot be saved.'
+        + ' Pick one yourself according to the task, unless the task calls for something cheaper or'
         + ' the user named a model. Never ask the user which model to use.',
       parameters: {
         type: 'object',
@@ -201,8 +199,8 @@ export const buildDesignerSystemPrompt = (
 ): string => {
   const { formState } = input
   // The form holds a sparse policy overlay, not a list of enabled tools. In
-  // particular, an absent ordinary builtin is enabled by default while an
-  // absent connector is not. Showing only `true` entries makes an edit look
+  // particular, an absent ordinary builtin and non-explicit connector are
+  // enabled by default. Showing only `true` entries makes an edit look
   // as though the default-enabled capabilities do not exist, so the Designer
   // cannot make a considered least-privilege recommendation.
   const toolPolicyOverrides = Object.entries(formState.tools)
@@ -221,15 +219,10 @@ export const buildDesignerSystemPrompt = (
     // The persona, from the blueprint. Identical wording to the DM face.
     AGENT_DESIGNER_BLUEPRINT.buildSystemPrompt({ organizationId: input.organizationId }),
     '',
-    buildGlobalAgentCatalogueBlock({
-      catalogue: input.catalogue,
-      executors: input.executors,
-      // The browser's own list, in the model picker's order: `set_model` only
-      // lands if the pair it names is one the open form can resolve, and the
-      // picker's order is what makes "the leading model" mean anything.
-      models: input.availableModels ?? null,
-      writeSurface: 'designer_form',
-    }),
+    'The tool_catalog directory opens bounded guides for agent-tool-options, '
+      + 'available-models and available-computers. Inspect the relevant guide '
+      + 'before selecting a policy key or model pair. A catalogue entry does '
+      + 'not grant access; restricted entries cannot be selected in this form.',
     '',
     'The form open in front of you right now:',
     `- Name: ${formState.name || '(empty)'}`,
@@ -261,8 +254,8 @@ export const buildDesignerSystemPrompt = (
     '- A system prompt is direct instruction to the agent. No preamble, no',
     '  meta-commentary — write as if you ARE the system.',
     '- Treat tool selection as part of the design, not as a generic role preset.',
-    '  For every tool in “Tools you can give an agent”, judge whether the',
-    '  agent\'s stated purpose and standing instructions need that capability.',
+    '  Open the agent-tool-options guide and judge whether each selectable tool',
+    '  belongs in the agent\'s stated purpose and standing instructions.',
     '  When you intentionally do a complete suitability review (creation, a changed',
     '  purpose, or an access review), call set_tool_selection once with EVERY',
     '  selected ordinary catalogue key. An empty array is valid. It is the only',
@@ -291,5 +284,6 @@ export const buildDesignerSystemPrompt = (
         + ' would have helped, and never invent results.',
     '- The person can move this conversation into a full chat with you at any',
     '  time with "Continue in chat", which carries the current draft over.',
+    '- You are filling in the form in front of the person; never say an agent has been created or changed before save.',
   ].join('\n')
 }

@@ -76,7 +76,7 @@ export const COMPACTION_ITERATION_COOLDOWN = 2
 export const MAX_COMPACTIONS_PER_RUN = 6
 
 export type CompactionGovernor = {
-  shouldAttempt: (input: { iteration: number; transcriptTokens: number }) => boolean
+  shouldAttempt: (input: { iteration: number; transcriptTokens: number; triggerTokens?: number }) => boolean
   recordAttempt: (iteration: number) => void
 }
 
@@ -88,8 +88,8 @@ export const createCompactionGovernor = (plan: ContextPlan): CompactionGovernor 
       attempts += 1
       lastAttemptIteration = iteration
     },
-    shouldAttempt: ({ iteration, transcriptTokens }) =>
-      transcriptTokens > plan.triggerTokens
+    shouldAttempt: ({ iteration, transcriptTokens, triggerTokens }) =>
+      transcriptTokens > (triggerTokens ?? plan.triggerTokens)
       && attempts < MAX_COMPACTIONS_PER_RUN
       && iteration - lastAttemptIteration >= COMPACTION_ITERATION_COOLDOWN,
   }

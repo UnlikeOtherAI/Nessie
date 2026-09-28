@@ -48,12 +48,12 @@ export const TOOL_CATEGORIES = [
     label: 'Web & research',
   },
   {
-    description: 'Driving a real browser on a page.',
+    description: 'Open pages, observe content, and interact in an authorized browser session.',
     id: 'browser',
     label: 'Browser',
   },
   {
-    description: 'Reading and writing the person’s mailbox, calendar and contacts.',
+    description: 'Find and read personal mail, send replies, and use calendar and contacts through connected accounts.',
     id: 'email-calendar',
     label: 'Email & calendar',
   },

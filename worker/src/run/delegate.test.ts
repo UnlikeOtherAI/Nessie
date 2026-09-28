@@ -3,6 +3,7 @@ import test from 'node:test'
 
 import {
   BUILTIN_TOOL_DEFINITIONS,
+  ToolCatalog,
   type InferenceResult,
   type ProviderMessage,
   type ToolSchemaDescriptor,
@@ -26,14 +27,13 @@ const enabledBuiltinIds = new Set(BUILTIN_TOOL_DEFINITIONS.map((tool) => tool.id
 const advertisedToolNames = (
   toolPolicy: Record<string, boolean> | null,
   agentKind: 'personal_assistant' | 'shared',
-): string[] =>
-  resolveAgentTools(
+): string[] => [...resolveAgentTools(
     enabledBuiltinIds,
     BUILTIN_TOOL_DEFINITIONS,
     toolPolicy,
     null,
     agentKind,
-  ).descriptors.map((descriptor) => descriptor.toolName)
+  ).allowedIds]
 
 test('delegate is advertised to a personal assistant and to a shared agent', () => {
   assert.ok(advertisedToolNames(null, 'personal_assistant').includes('delegate'))
@@ -74,9 +74,15 @@ const emptyMcpView = () => ({
 
 const emptyMcpToolset = (): McpToolset =>
   ({
-    createView: emptyMcpView,
+    entries: [],
+    dispatch: emptyMcpView().dispatch,
     timeoutErrorFor: () => null,
   }) as unknown as McpToolset
+
+const childCatalog = () => new ToolCatalog([{
+  capabilityId: 'web', capabilityLabel: 'Web', capabilityBrief: 'Search web pages.',
+  descriptor: webSearchDescriptor, summary: 'Search the web.',
+}])
 
 const allowAll: () => Promise<ToolAuthorizationDecision> = async () => ({
   decision: 'allow',
@@ -106,7 +112,7 @@ test('a delegate sub-agent is never shown the delegate tool itself', async () =>
     { task: 'Find the current pricing page.' },
     {
       mcpToolset: emptyMcpToolset(),
-      mcpView: emptyMcpView(),
+      catalog: childCatalog(),
       runInference: async (
         messages: ProviderMessage[],
         tools: ToolSchemaDescriptor[],
@@ -121,14 +127,14 @@ test('a delegate sub-agent is never shown the delegate tool itself', async () =>
       },
       // The caller (execute/agent-loop.ts) filters `delegate` out of the
       // sub-agent's builtins; the sub-agent advertises exactly what it is given.
-      builtinDescriptors: [webSearchDescriptor],
+      builtinNames: new Set(['web_search']),
     },
   )
 
   assert.equal(result.success, true)
   assert.ok(advertised.length > 0)
   for (const names of advertised) {
-    assert.deepEqual(names, ['web_search'])
+    assert.deepEqual(names, ['tool_catalog'])
   }
   assert.match(
     String(prompts[0]?.find((message) => message.role === 'system')?.content),
@@ -142,7 +148,7 @@ test('a sub-agent that calls delegate anyway is refused, not recursed', async ()
     { task: 'Research competitors.', hint: 'web search' },
     {
       mcpToolset: emptyMcpToolset(),
-      mcpView: emptyMcpView(),
+      catalog: childCatalog(),
       runInference: async () => {
         turn += 1
         return turn === 1
@@ -157,7 +163,7 @@ test('a sub-agent that calls delegate anyway is refused, not recursed', async ()
       executeBuiltinTool: async () => {
         throw new Error('not called')
       },
-      builtinDescriptors: [webSearchDescriptor],
+      builtinNames: new Set(['web_search']),
     },
   )
 

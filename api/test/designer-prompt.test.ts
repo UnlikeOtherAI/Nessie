@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import type { AgentToolCatalog } from '@nessie/team-admin'
+import { createDesignerToolCatalog } from '../src/services/designer-tool-catalog.js'
 
 import {
   buildDesignerSystemPrompt,
@@ -92,21 +93,28 @@ test('the persona is the blueprint\'s, not a second one written for the sidebar'
 })
 
 test('the tool catalogue is the generated one, with policy keys', () => {
-  const rendered = prompt()
-  assert.match(rendered, /web_search \(Web Search\)/)
-  assert.match(rendered, /on by default; set false to remove/)
-  // A tool nobody may grant is named with its reason, never offered.
-  assert.match(rendered, /agent_create — reserved for Nessie's built-in specialists/)
+  const catalog = createDesignerToolCatalog({ catalogue, executors: null,
+    models, webSearchAvailable: true })
+  const guide = catalog.execute({ action: 'open', capabilityId: 'agent-tool-options' }).output
+  assert.match(guide, /web_search/)
+  assert.match(guide, /Policy default: on/)
+  assert.match(guide, /agent_create/)
+  assert.doesNotMatch(prompt(), /agent_create — reserved/)
 })
 
 test('the model catalogue renders as exact provider/model pairs', () => {
-  const rendered = prompt()
-  assert.match(rendered, /openai\/gpt-5-mini — GPT-5 mini/)
-  assert.match(rendered, /kimi\/kimi-k2 — Kimi K2/)
+  const catalog = createDesignerToolCatalog({ catalogue, executors: null,
+    models, webSearchAvailable: true })
+  const guide = catalog.execute({ action: 'open', capabilityId: 'available-models' }).output
+  assert.match(guide, /openai:gpt-5-mini/)
+  assert.match(guide, /kimi:kimi-k2/)
 })
 
 test('an unavailable catalogue tells the model to leave the field alone', () => {
-  assert.match(prompt({ availableModels: [] }), /leave provider and model/i)
+  const catalog = createDesignerToolCatalog({ catalogue, executors: null,
+    models: [], webSearchAvailable: true })
+  assert.match(catalog.execute({ action: 'open', capabilityId: 'available-models' }).output,
+    /Leave provider and model unchanged/)
 })
 
 test('the prompt states the selected model so it is not reset needlessly', () => {

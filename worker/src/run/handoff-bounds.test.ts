@@ -26,15 +26,12 @@ const resolve = (options: { agentSystemSlug?: string } = {}) =>
     null,
     null,
     'shared',
-    { ...options, inlineToolLimit: BUILTIN_TOOL_DEFINITIONS.length },
+    options,
   )
 
 test('an ordinary shared agent is offered agent_handoff by default', () => {
   const offered = resolve()
   assert.equal(offered.allowedIds.has(AGENT_HANDOFF_TOOL_ID), true)
-  assert.ok(
-    offered.descriptors.some((descriptor) => descriptor.toolName === AGENT_HANDOFF_TOOL_ID),
-  )
   assert.deepEqual(
     authorizeToolCall(
       AGENT_HANDOFF_TOOL_ID,
@@ -51,10 +48,6 @@ test('an ordinary shared agent is offered agent_handoff by default', () => {
 test('a global agent never sees agent_handoff — not for itself, not for a peer', () => {
   const offered = resolve({ agentSystemSlug: AGENT_DESIGNER_SLUG })
   assert.equal(offered.allowedIds.has(AGENT_HANDOFF_TOOL_ID), false)
-  assert.ok(
-    !offered.descriptors.some((descriptor) => descriptor.toolName === AGENT_HANDOFF_TOOL_ID),
-    'agent_handoff must be omitted from the schema array, not offered and denied',
-  )
   assert.deepEqual(
     authorizeToolCall(
       AGENT_HANDOFF_TOOL_ID,
@@ -76,7 +69,6 @@ test('a spawn_subtask child may not hand off, exactly as it may not spawn', () =
     null,
     'parent-agent-id',
     'shared',
-    { inlineToolLimit: BUILTIN_TOOL_DEFINITIONS.length },
   )
   assert.equal(offered.allowedIds.has(AGENT_HANDOFF_TOOL_ID), false)
   assert.equal(offered.allowedIds.has('spawn_subtask'), false)

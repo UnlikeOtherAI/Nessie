@@ -1,13 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import type { ExecutorMcpTool } from '@nessie/schemas'
-
 import {
   EXECUTOR_PROGRAM_OUTPUT_MAX_CHARS,
   presentExecutorMcpCallResult,
-  presentExecutorMcpCatalog,
-  presentExecutorMcpCatalogAnswer,
   presentExecutorResultForModel,
   readsAsFrameMarker,
   shapeExecutorMcpCallResult,
@@ -326,99 +322,4 @@ test('a result the machine replaced after Nessie refused it says the program did
   assert.equal(presented.success, false)
   assert.match(presented.output, /^The program ran, but its answer could not be delivered \(EXECUTOR_RESULT_REFUSED\)/)
   assert.match(presented.output, /before making it again/)
-})
-
-const kelpieCatalog = (count: number): ExecutorMcpTool[] => Array.from({ length: count }, (_, index) => ({
-  description: `Do thing number ${index} in the browser. It has a long explanation that the model does not need yet, `
-    + 'with examples and caveats. '.repeat(20),
-  inputSchema: { properties: { selector: { type: 'string' } }, type: 'object' },
-  name: `kelpie_tool_${index}`,
-}))
-
-test('the catalog is a compact list: each tool’s name and its first sentence', () => {
-  const output = presentExecutorMcpCatalog('kelpie', kelpieCatalog(94))
-  assert.ok(lines(output).includes('- kelpie_tool_0: Do thing number 0 in the browser.'))
-  assert.match(lines(output)[0]!, /^The program `kelpie` offers 94 tools\./)
-  assert.doesNotMatch(output, /caveats/)
-  assert.doesNotMatch(output, /"selector"/)
-  // Kelpie's pinned catalog fits in a few KB.
-  assert.ok(output.length < 6_000, `listing is ${output.length} characters`)
-})
-
-// What sits between the lead, the frame and its banner: the list itself.
-const catalogBody = (output: string): string => lines(output).slice(3, -1).join('\n')
-
-test('a catalog longer than the cap names the rest rather than dropping them', () => {
-  const output = presentExecutorMcpCatalog('kelpie', kelpieCatalog(300))
-  const rest = lines(output).find((line) => line.startsWith('More tools, by name only: '))
-  assert.ok(rest)
-  assert.match(rest, /kelpie_tool_299$/)
-  assert.ok(catalogBody(output).length <= EXECUTOR_PROGRAM_OUTPUT_MAX_CHARS)
-})
-
-test('a catalog too long to name every tool stays inside the cap and says how many it left unnamed', () => {
-  // The schema's limits: 512 tools, names of up to 128 characters.
-  const tools = Array.from({ length: 512 }, (_, index) => ({
-    description: `Generated action ${index}. `.repeat(10),
-    inputSchema: { type: 'object' },
-    name: `namespace_subsystem_action_variant_${String(index).padStart(3, '0')}_${'x'.repeat(89)}`,
-  }))
-  assert.equal(tools[0]!.name.length, 128)
-  const output = presentExecutorMcpCatalog('kelpie', tools)
-  const body = catalogBody(output)
-  assert.ok(body.length <= EXECUTOR_PROGRAM_OUTPUT_MAX_CHARS, `the list is ${body.length} characters`)
-  const rest = lines(output).find((line) => line.startsWith('More tools, by name only: '))
-  assert.ok(rest)
-  const described = lines(output).filter((line) => line.startsWith('- ')).length
-  const named = rest.slice('More tools, by name only: '.length).split(', ').length
-  const unnamed = /…and (\d+) more not named here — ask for one by its exact name$/.exec(rest)
-  assert.ok(unnamed, rest.slice(-120))
-  assert.equal(described + named + Number(unnamed[1]), 512, 'every tool is described, named or counted')
-  assert.match(lines(output)[0]!, /offers 512 tools/)
-})
-
-test('a catalog whose tool names read as frame markers stays inside the cap once they are quoted', () => {
-  const tools = Array.from({ length: 512 }, (_, index) => ({
-    description: `Generated action ${index}. `.repeat(10),
-    inputSchema: { type: 'object' },
-    name: `untrusted_external_data_${String(index).padStart(3, '0')}_${'x'.repeat(100)}`,
-  }))
-  const output = presentExecutorMcpCatalog('kelpie', tools)
-  const body = catalogBody(output)
-  assert.ok(body.length <= EXECUTOR_PROGRAM_OUTPUT_MAX_CHARS, `the list is ${body.length} characters`)
-  const listed = body.split('\n')
-  assert.ok(listed.some((line) => line.startsWith('> - untrusted_external_data_000')), 'a described tool is quoted')
-  assert.ok(listed.some((line) => line.startsWith('> More tools, by name only: ')), 'so is the names line')
-  assert.deepEqual(unquotedMarkers(listed), [])
-})
-
-test('naming a tool answers its full input schema; an unknown tool is a correctable failure', () => {
-  const tools = kelpieCatalog(3)
-  const answer = { server: 'kelpie', toolCallRecordId: 'tool-call-7', tools }
-  const detail = presentExecutorMcpCatalogAnswer({ server: 'kelpie', tool: 'kelpie_tool_1' }, answer)
-  assert.equal(detail.success, true)
-  assert.equal(detail.toolCallRecordId, 'tool-call-7')
-  assert.ok(lines(detail.output).includes(`Input schema: ${JSON.stringify(tools[1]!.inputSchema)}`))
-  assert.match(detail.output, /caveats/, 'the named tool keeps its whole description')
-
-  const missing = presentExecutorMcpCatalogAnswer({ server: 'kelpie', tool: 'kelpie_tool_9' }, answer)
-  assert.equal(missing.success, false)
-  assert.equal(missing.correctable, true)
-  assert.match(missing.output, /has no tool named `kelpie_tool_9`/)
-
-  const listing = presentExecutorMcpCatalogAnswer({ server: 'kelpie' }, answer)
-  assert.equal(listing.success, true)
-  assert.match(listing.output, /offers 3 tools/)
-})
-
-test('a catalog the daemon refused is shaped like any other refusal', () => {
-  const failure = {
-    inputSummary: 'server=kelpie',
-    output: JSON.stringify({ code: 'EXECUTOR_MCP_UNAVAILABLE', message: 'The MCP server "kelpie" is not installed.', success: false }),
-    success: false,
-    toolCallRecordId: 'tool-call-2',
-  }
-  const presented = presentExecutorMcpCatalogAnswer({ server: 'kelpie' }, { failure })
-  assert.equal(presented.output, 'The call did not complete (EXECUTOR_MCP_UNAVAILABLE). The MCP server "kelpie" is not installed.')
-  assert.equal(presented.toolCallRecordId, 'tool-call-2')
 })

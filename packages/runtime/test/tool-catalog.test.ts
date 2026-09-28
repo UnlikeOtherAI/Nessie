@@ -1,0 +1,92 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+
+import { ToolCatalog, type CatalogOperation } from '../src/tool-catalog.js'
+
+const operation = (id: string, schema: Record<string, unknown> = { type: 'object' }): CatalogOperation => ({
+  capabilityId: 'mail', capabilityLabel: 'Mail',
+  capabilityBrief: 'Read and send mail using an authorized account.',
+  descriptor: { toolName: id, description: `Use ${id} with the authorized account.`,
+    inputSchema: schema },
+  summary: `Use ${id}`,
+})
+
+test('briefs and guides are discoverable without loading schemas', () => {
+  const catalog = new ToolCatalog([operation('send'), operation('read')])
+  const initial = catalog.snapshot()
+  assert.deepEqual(initial.activeIds, [])
+  assert.deepEqual(initial.descriptors.map((d) => d.toolName), ['tool_catalog'])
+  assert.match(initial.instructions, /Read and send mail/)
+  const guide = catalog.execute({ action: 'open', capabilityId: 'mail' })
+  assert.equal(guide.success, true)
+  assert.deepEqual(JSON.parse(guide.output).operations.map((item: { id: string }) => item.id),
+    ['read', 'send'])
+  assert.doesNotMatch(guide.output, /inputSchema/)
+})
+
+test('load, release and restore preserve exact stable descriptors within a byte budget', () => {
+  const catalog = new ToolCatalog([operation('send'), operation('read')])
+  assert.equal(catalog.execute({ action: 'load', operationIds: ['send', 'read'] }).success, true)
+  const loaded = catalog.snapshot()
+  assert.deepEqual(loaded.activeIds, ['read', 'send'])
+  assert.ok(loaded.schemaBytes <= 24_000)
+  assert.equal(catalog.execute({ action: 'release', operationIds: ['read'] }).success, true)
+  assert.deepEqual(catalog.snapshot().activeIds, ['send'])
+  catalog.restore(['read', 'revoked'])
+  assert.deepEqual(catalog.snapshot().activeIds, ['read'])
+})
+
+test('an oversized schema never enters the provider declaration or a tool result', () => {
+  const catalog = new ToolCatalog([
+    operation('normal'), operation('huge', {
+      type: 'object', properties: { body: { type: 'string', description: 'x'.repeat(50_000) } },
+    }),
+  ])
+  const before = catalog.snapshot()
+  const refusal = catalog.execute({ action: 'load', operationIds: ['huge'] })
+  assert.equal(refusal.success, false)
+  assert.equal(JSON.parse(refusal.output).reason, 'schema_budget')
+  assert.deepEqual(catalog.snapshot(), before)
+  assert.equal(catalog.execute({ action: 'load', operationIds: ['normal'] }).success, true)
+  assert.ok(catalog.snapshot().descriptors.every((d) => d.toolName !== 'huge'))
+})
+
+test('catalogs isolate parent and child selection', () => {
+  const entries = [operation('send')]
+  const parent = new ToolCatalog(entries)
+  const child = new ToolCatalog(entries)
+  child.execute({ action: 'load', operationIds: ['send'] })
+  assert.deepEqual(parent.snapshot().activeIds, [])
+  assert.deepEqual(child.snapshot().activeIds, ['send'])
+})
+
+test('reference guides page complete descriptions without introducing callable authority', () => {
+  const guide = 'A'.repeat(12_000)
+  const catalog = new ToolCatalog([], undefined, [{ capabilityId: 'design',
+    capabilityLabel: 'Design', capabilityBrief: 'Inspect available design choices.',
+    entries: [{ id: 'choice', summary: 'Choice', guide }] }])
+  assert.deepEqual(catalog.snapshot().descriptors.map((item) => item.toolName), ['tool_catalog'])
+  let cursor: number | null = 0
+  let recovered = ''
+  while (cursor !== null) {
+    const result = catalog.execute({ action: 'open', capabilityId: 'design', cursor })
+    assert.equal(result.success, true)
+    assert.ok(new TextEncoder().encode(result.output).length <= 8_000)
+    const page = JSON.parse(result.output) as { operations: Array<{ guide: string }>; nextCursor: number | null }
+    recovered += page.operations.map((entry) => entry.guide).join('')
+    cursor = page.nextCursor
+  }
+  assert.equal(recovered, guide)
+  assert.equal(catalog.execute({ action: 'load', operationIds: ['choice'] }).success, false)
+})
+
+test('fresh availability revisions and restored selection reject removed operations', () => {
+  const first = new ToolCatalog([operation('read')])
+  first.execute({ action: 'load', operationIds: ['read'] })
+  const second = new ToolCatalog([operation('read', { type: 'object', properties: { changed: true } })])
+  assert.notEqual(first.snapshot().revision.split(':')[0], second.snapshot().revision.split(':')[0])
+  const revoked = new ToolCatalog([])
+  revoked.restore(first.snapshot().activeIds)
+  assert.deepEqual(revoked.snapshot().activeIds, [])
+  assert.deepEqual(revoked.snapshot().descriptors, [])
+})

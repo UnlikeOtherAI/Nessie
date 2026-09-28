@@ -48,7 +48,6 @@ import {
 } from './provenanced-provider-input.js'
 import { redactMessageContent } from '../message-redaction.js'
 import { ticketWorkConversationWhere } from './ticket-work-setup.js'
-import { INTEGRATION_ROUTING_INSTRUCTION } from '../integration-guides.js'
 import { replyDeliveryInstruction } from './reply-delivery.js'
 
 export { AGENT_SECRET_SAFETY_INSTRUCTION } from '@nessie/schemas'
@@ -203,7 +202,10 @@ export const buildModelPrompt = (
     `You are ${context.agent.name}.`,
     ...AGENT_BEHAVIOR_INSTRUCTIONS,
     coreInstructionBlock(context),
-    options.hasIntegrationGuide ? INTEGRATION_ROUTING_INSTRUCTION : '',
+    options.hasIntegrationGuide
+      ? 'Use tool_catalog to inspect available capabilities and load the exact operations needed. '
+        + 'Explore relevant guides before concluding that an action is unavailable.'
+      : '',
     options.routing ? buildResearchRoutingBlock(options.routing) ?? '' : '',
     options.mailbox ? buildMailboxRoutingBlock(options.mailbox) ?? '' : '',
     options.handoff ? buildHandoffRoutingBlock(options.handoff) ?? '' : '',

@@ -25,12 +25,13 @@ final class VoiceCallSession: AgentCallSession {
     let api: NessieVoiceApi
     private(set) var credential: VoiceSessionCredential?
     private(set) var handoff: VoiceAssistantHandoff?
-    private var client: GeminiLiveClient?
+    var client: GeminiLiveClient?
+    var catalogRevision: String?
     private let collector = VoiceTranscriptCollector()
     private var usage: VoiceUsageRelay?
     private var durationCapTask: Task<Void, Never>?
     private var toolCallCount = 0
-    private var isTearingDown = false
+    var isTearingDown = false
     /// The platform activated audio before there was anything to activate.
     private var missedAudioActivation = false
     /// Chains usage snapshots so they reach the relay in the order Google sent
@@ -57,6 +58,7 @@ final class VoiceCallSession: AgentCallSession {
 
         let session = try await api.startSession()
         credential = session
+        catalogRevision = session.catalogRevision
         agentName = session.agentName
         onChange?()
 
@@ -159,6 +161,7 @@ final class VoiceCallSession: AgentCallSession {
         }
         usage = nil
         credential = nil
+        catalogRevision = nil
         startedAt = nil
         liveAssistantText = ""
         assistantSpeaking = false
@@ -184,6 +187,10 @@ final class VoiceCallSession: AgentCallSession {
         // rotation keeps the usage stream and the single transcript slot
         // attached to this call rather than starting a second one.
         let rotated = try await api.rotateSession(session.voiceSessionId)
+        if rotated.catalogRevision != catalogRevision {
+            catalogRevision = rotated.catalogRevision
+            client?.applyCatalogDeclarations(rotated.functionDeclarations.map(\.foundationValue))
+        }
         return GeminiCredential(
             accessToken: rotated.accessToken,
             websocketUrl: rotated.websocketUrl,

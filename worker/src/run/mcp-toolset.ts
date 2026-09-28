@@ -1,6 +1,6 @@
 import {
   buildAuthorizedTransport,
-  buildMcpRunScopeContext,
+  loadMcpRunScopeContext,
   EnvSecretResolver,
   fingerprintMcpToolDescriptor,
   isMcpRegistryRowExposed,
@@ -17,14 +17,7 @@ import type { PrismaClient } from '@prisma/client'
 import type {
   AuthorizedActionContext,
   McpCatalogAuthMethod,
-  McpTransportConfig,
 } from '@nessie/schemas'
-import {
-  buildDeferredView,
-  buildInlineView,
-  DEFAULT_INLINE_TOOL_LIMIT,
-  type McpToolsetView,
-} from './mcp-toolset-deferred.js'
 import type { DeepWaterHandoffGuard } from './deepwater-handoff-guard.js'
 import type { DeepWaterRunBinder } from './deepwater-run-binder.js'
 import {
@@ -94,6 +87,19 @@ const extractOriginalToolName = (row: RegistryRow): string | null => {
   return null
 }
 
+const descriptorFingerprint = (row: RegistryRow, originalToolName: string): string =>
+  fingerprintMcpToolDescriptor({
+    annotations: mcpToolDescriptorAnnotationsFromMetadata(row.metadata),
+    description: row.description, inputSchema: row.inputSchema,
+    name: originalToolName, outputSchema: row.outputSchema,
+  })
+
+const selectedCredentialScope = (instance: { scopeType: string; scopeId: string }) => ({
+  channelId: instance.scopeType === 'channel' ? instance.scopeId : null,
+  teamId: instance.scopeType === 'team' ? instance.scopeId : null,
+  projectId: instance.scopeType === 'project' ? instance.scopeId : null,
+})
+
 export type McpToolEntry = {
   registryEntryId: string
   originalToolName: string
@@ -102,6 +108,8 @@ export type McpToolEntry = {
   inputSchema: Record<string, unknown>
   instanceId: string
   connectorLabel: string
+  scopeType: string
+  scopeId: string
 }
 
 export type McpToolset = {
@@ -112,19 +120,6 @@ export type McpToolset = {
    * routing block in the system prompt, which names only these.
    */
   managedResearchToolNames: ReadonlySet<string>
-  /**
-   * `inline` exposes every tool schema directly (small setups); `deferred`
-   * exposes the mcp_find_tools / mcp_load_tools / mcp_drop_tools flow so a
-   * large connector fleet doesn't flood the model's context with schemas.
-   */
-  mode: 'inline' | 'deferred'
-  /**
-   * Per-consumer presentation. The main loop and each delegate sub-agent
-   * create their own view so loading schemas in one context never mutates
-   * another. `view.descriptors` is LIVE — recompose the model's tool list
-   * from it on every inference call.
-   */
-  createView: () => McpToolsetView
   /** Direct dispatch of a real MCP tool by exposed name (views wrap this). */
   dispatch: (
     exposedName: string,
@@ -132,12 +127,6 @@ export type McpToolset = {
     toolCallId?: string,
   ) => Promise<AgenticToolResult>
   timeoutErrorFor: (exposedName: string) => Error | null
-}
-
-const resolveInlineToolLimit = (override?: number): number => {
-  if (typeof override === 'number' && override >= 0) return override
-  const fromEnv = Number(process.env.NESSIE_MCP_INLINE_TOOL_LIMIT)
-  return Number.isFinite(fromEnv) && fromEnv >= 0 ? fromEnv : DEFAULT_INLINE_TOOL_LIMIT
 }
 
 const defaultSecretResolver = new EnvSecretResolver()
@@ -168,18 +157,10 @@ export const buildMcpToolset = async (
     deepWaterRunBinder?: DeepWaterRunBinder
     ledgerIdentity?: LedgerIdentityService | null
     secretResolver?: SecretResolver
-    inlineToolLimit?: number
   } = {},
 ): Promise<McpToolset> => {
   const secretResolver = options.secretResolver ?? defaultSecretResolver
-  const rows = (await prisma.toolRegistryEntry.findMany({
-    where: {
-      organizationId,
-      handlerKind: 'mcp',
-      enabled: true,
-      status: 'active',
-    },
-    select: {
+  const registrySelect = {
       id: true,
       toolId: true,
       label: true,
@@ -189,42 +170,36 @@ export const buildMcpToolset = async (
       transportConfig: true,
       metadata: true,
       grants: {
-        where: {
-          agentId: runtimeContext.agentId,
-          roleId: null,
-          state: 'allowed',
-        },
+        where: { agentId: runtimeContext.agentId, roleId: null, state: 'allowed' },
         select: { agentId: true, config: true, state: true },
       },
       mcpInstanceId: true,
       mcpInstance: {
         select: {
-          credentialRef: true,
-          scopeType: true,
-          scopeId: true,
-          transportConfig: true,
-          catalogEntry: {
-            select: {
-              label: true,
-              name: true,
-              visibility: true,
-              integratedProducts: { select: { slug: true } },
-              authMethod: true,
-              authConfig: true,
-              defaultTransportConfig: true,
-            },
-          },
+          credentialRef: true, scopeType: true, scopeId: true, transportConfig: true,
+          catalogEntry: { select: { label: true, name: true, visibility: true,
+            integratedProducts: { select: { slug: true } }, authMethod: true,
+            authConfig: true, defaultTransportConfig: true } },
         },
       },
+  } as const
+  const rows = (await prisma.toolRegistryEntry.findMany({
+    where: {
+      organizationId,
+      handlerKind: 'mcp',
+      enabled: true,
+      status: 'active',
     },
+    select: registrySelect,
   })) as unknown as RegistryRow[]
 
-  const runScope = buildMcpRunScopeContext(actorContext, runtimeContext)
+  const runScope = await loadMcpRunScopeContext(prisma, actorContext, runtimeContext)
 
   const entries: McpToolEntry[] = []
   type TransportTarget = {
+    registryEntryId: string
+    fingerprint: string
     deepWater: boolean
-    transport: McpTransportConfig
     originalToolName: string
     instanceId: string
     /** Present only when the returned tool output is bound to one user. */
@@ -255,13 +230,7 @@ export const buildMcpToolset = async (
         row.metadata,
         row.grants,
         runtimeContext.agentId,
-        fingerprintMcpToolDescriptor({
-          annotations: mcpToolDescriptorAnnotationsFromMetadata(row.metadata),
-          description: row.description,
-          inputSchema: row.inputSchema,
-          name: originalToolName,
-          outputSchema: row.outputSchema,
-        }),
+        descriptorFingerprint(row, originalToolName),
       )
     ) {
       continue
@@ -274,9 +243,7 @@ export const buildMcpToolset = async (
       : await resolveCredentialRefWithSource(prisma, row.mcpInstanceId, {
         userId: runScope.effectiveUserId,
         agentId: runtimeContext.agentId,
-        channelId: runtimeContext.channelId,
-        teamId: runScope.teamId,
-        projectId: runScope.projectId,
+        ...selectedCredentialScope(row.mcpInstance),
         organizationId,
       })
     const credentialRef = credential.credentialRef
@@ -305,11 +272,10 @@ export const buildMcpToolset = async (
       ? runScope.effectiveUserId
       : null
 
-    let transport: McpTransportConfig
     try {
       // Merge + parse + apply auth once here so probe (API), the toolset, and
       // the external driver share the exact same header semantics.
-      transport = buildAuthorizedTransport({
+      buildAuthorizedTransport({
         catalogDefaultTransportConfig: row.mcpInstance.catalogEntry.defaultTransportConfig,
         instanceTransportConfig: row.mcpInstance.transportConfig,
         authConfig: row.mcpInstance.catalogEntry.authConfig,
@@ -328,10 +294,13 @@ export const buildMcpToolset = async (
       inputSchema: stringRecord(row.inputSchema),
       instanceId: row.mcpInstanceId,
       connectorLabel: row.mcpInstance.catalogEntry.label,
+      scopeType: row.mcpInstance.scopeType,
+      scopeId: row.mcpInstance.scopeId,
     })
     transportByExposedName.set(exposedName, {
+      registryEntryId: row.id,
+      fingerprint: descriptorFingerprint(row, originalToolName),
       deepWater,
-      transport,
       originalToolName,
       instanceId: row.mcpInstanceId,
       userCredentialScopeId,
@@ -350,20 +319,70 @@ export const buildMcpToolset = async (
     }
     const startedAt = Date.now()
     let transportInvoked = false
+    let userCredentialScopeId = target.userCredentialScopeId
     const recordUserCredentialDisclosure = () => {
-      if (target.userCredentialScopeId) {
+      if (userCredentialScopeId) {
         options.consumedSources?.add({
-          scopeId: target.userCredentialScopeId,
+          scopeId: userCredentialScopeId,
           scopeType: 'user',
         })
       }
     }
     try {
+      // An already loaded schema is never an authorization cache. Registry
+      // status, policy, consent fingerprint and credential are checked again
+      // immediately before the external call.
+      const [freshRows, freshAgent, freshScope] = await Promise.all([
+        prisma.toolRegistryEntry.findMany({
+          where: { id: target.registryEntryId, organizationId,
+            handlerKind: 'mcp', enabled: true, status: 'active' },
+          select: registrySelect,
+        }),
+        prisma.agent.findUnique({ where: { id: runtimeContext.agentId },
+          select: { toolPolicy: true } }),
+        loadMcpRunScopeContext(prisma, actorContext, runtimeContext),
+      ])
+      const fresh = (freshRows as unknown as RegistryRow[]).find(
+        (row) => row.id === target.registryEntryId,
+      )
+      const freshPolicy = freshAgent?.toolPolicy && typeof freshAgent.toolPolicy === 'object'
+        ? freshAgent.toolPolicy as Record<string, boolean> : null
+      if (!fresh || !fresh.mcpInstance || !freshAgent
+        || extractOriginalToolName(fresh) !== target.originalToolName
+        || descriptorFingerprint(fresh, target.originalToolName) !== target.fingerprint
+        || !isMcpRegistryRowExposed(freshPolicy, fresh.id, fresh.mcpInstance,
+          freshScope, fresh.metadata, fresh.grants, runtimeContext.agentId,
+          target.fingerprint)) {
+        return { inputSummary, output: 'This connected operation changed or is no longer authorized. '
+          + 'Open its capability guide again.', success: false }
+      }
+      const credential = target.deepWater
+        ? { credentialRef: fresh.mcpInstance.credentialRef, source: 'instance_default' as const }
+        : await resolveCredentialRefWithSource(prisma, fresh.mcpInstanceId!, {
+          userId: freshScope.effectiveUserId, agentId: runtimeContext.agentId,
+          ...selectedCredentialScope(fresh.mcpInstance), organizationId,
+        })
+      const secret = credential.credentialRef
+        ? await secretResolver.resolve(credential.credentialRef) : null
+      if (!target.deepWater && mcpAuthRequiresCredential(
+        fresh.mcpInstance.catalogEntry.authMethod,
+        fresh.mcpInstance.catalogEntry.authConfig,
+      ) && !secret) {
+        return { inputSummary, output: 'This connected operation needs a current credential.', success: false }
+      }
+      userCredentialScopeId = !target.deepWater && freshScope.effectiveUserId
+        && (credential.source === 'user_override' || fresh.mcpInstance.scopeType === 'user')
+        ? freshScope.effectiveUserId : null
+      const currentTransport = buildAuthorizedTransport({
+        catalogDefaultTransportConfig: fresh.mcpInstance.catalogEntry.defaultTransportConfig,
+        instanceTransportConfig: fresh.mcpInstance.transportConfig,
+        authConfig: fresh.mcpInstance.catalogEntry.authConfig, secret,
+      })
       const dispatchTarget = async (
         stableToolCallId = toolCallId ?? '',
         stableArgs = args,
       ) => {
-        let transport = target.transport
+        let transport = currentTransport
         if (target.deepWater) {
           if (!stableToolCallId) {
             throw new Error('LEDGER_TOOL_CALL_ID_REQUIRED')
@@ -446,22 +465,11 @@ export const buildMcpToolset = async (
     }
   }
 
-  const mode: McpToolset['mode'] =
-    entries.length > (runtimeContext.agentKind === 'personal_assistant'
-      ? 0 : resolveInlineToolLimit(options.inlineToolLimit))
-      ? 'deferred'
-      : 'inline'
-
   return {
     entries,
     managedResearchToolNames: new Set(
       [...transportByExposedName.values()].filter((t) => t.deepWater).map((t) => t.originalToolName),
     ),
-    mode,
-    createView: () =>
-      mode === 'deferred'
-        ? buildDeferredView(entries, dispatch)
-        : buildInlineView(entries, dispatch),
     dispatch,
     timeoutErrorFor: (exposedName) => {
       const target = transportByExposedName.get(exposedName)

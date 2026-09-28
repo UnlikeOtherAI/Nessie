@@ -1,6 +1,8 @@
 import {
   HISTORY_LOOKUP_TOOL_ID,
   MESSAGE_HISTORY_TOOL_ID,
+  TOOL_CATALOG_NAME,
+  ToolCatalog,
   type BuiltinToolDefinition,
   type InvocationRecord,
   type ProviderMessage,
@@ -8,6 +10,8 @@ import {
 } from '@nessie/runtime'
 
 import { runAgenticLoop } from './agentic-loop.js'
+import { buildContextPlan } from './context-window.js'
+import { builtinCatalogOperations } from './tool-catalog-adapter.js'
 import type { DelegateRunner } from './delegate.js'
 import { HISTORY_LOOKUP_BUDGET } from './run-budget.js'
 import { summarizeToolInput } from './tool-util.js'
@@ -94,14 +98,18 @@ export const runHistoryLookup = async (
   }
 
   const allowed = new Set<string>(HISTORY_LOOKUP_TOOL_IDS)
-  const tools = ctx.definitions.filter((definition) => allowed.has(definition.id)).map(boundDescriptor)
-  if (!tools.some((tool) => tool.toolName === MESSAGE_HISTORY_TOOL_ID)) {
+  const definitions = ctx.definitions.filter((definition) => allowed.has(definition.id))
+  if (!definitions.some((tool) => tool.id === MESSAGE_HISTORY_TOOL_ID)) {
     return failure(
       inputSummary,
       `${HISTORY_LOOKUP_TOOL_ID} failed: this agent may not read message history.`,
     )
   }
-  const offered = new Set(tools.map((tool) => tool.toolName))
+  const catalog = new ToolCatalog(builtinCatalogOperations(definitions).map((operation) => ({
+    ...operation, descriptor: boundDescriptor(definitions.find(
+      (definition) => definition.id === operation.descriptor.toolName,
+    )!),
+  })))
 
   const initialMessages: ProviderMessage[] = [
     coverProviderInputComponent(
@@ -124,7 +132,11 @@ export const runHistoryLookup = async (
       onBudgetExhausted: async () => undefined,
     },
     executeTool: async (toolName, toolArgs, toolCallId) => {
-      if (!offered.has(toolName)) {
+      if (toolName === TOOL_CATALOG_NAME) {
+        const result = catalog.execute(toolArgs)
+        return { ...result, inputSummary: summarizeToolInput(toolArgs) }
+      }
+      if (!catalog.isActive(toolName)) {
         return {
           inputSummary: summarizeToolInput(toolArgs),
           output: `Sub-agent attempted to call a tool not in its toolset: ${toolName}`,
@@ -145,10 +157,13 @@ export const runHistoryLookup = async (
       return ctx.executeBuiltinTool(toolName, boundArgs, toolCallId, authorization.toolActorContext)
     },
     initialMessages,
-    runInference: (messages, captured) =>
+    getToolSnapshot: () => catalog.snapshot(),
+    contextPlanForTools: (schemaTokens) => buildContextPlan({ model: null,
+      toolSchemaTokens: schemaTokens }),
+    runInference: (messages, captured, _options, snapshot) =>
       ctx.runInference(
         messages,
-        tools,
+        snapshot?.descriptors ?? catalog.snapshot().descriptors,
         captured && {
           toolResults: captured.toolResults.map((toolResult) => ({
             output: toolResult.output,
@@ -157,7 +172,7 @@ export const runHistoryLookup = async (
           })),
         },
       ),
-    tools,
+    tools: catalog.snapshot().descriptors,
   })
 
   const finalText = loopResult.finalText.trim()

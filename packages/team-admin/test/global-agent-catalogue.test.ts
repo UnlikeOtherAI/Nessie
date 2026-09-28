@@ -715,7 +715,7 @@ test('on-demand Designer inventory keeps discovery and model choices without cop
     protectedAccess: { canInspect: true, canSet: true, canSetDeepWater: true },
   })
   assert.match(deferred, /agent_tool_catalog\(query\)/)
-  assert.match(deferred, /tool_spec\(names\)/)
+  assert.match(deferred, /tool_catalog opens capability guides/)
   assert.match(deferred, /account_connections_list/)
   assert.match(deferred, /executor_list\/inspect/)
   assert.match(deferred, /model catalogue could not be read/)

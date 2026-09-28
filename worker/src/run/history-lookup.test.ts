@@ -43,6 +43,9 @@ const makeContext = (script: InferenceResult[], overrides: Partial<HistoryLookup
   const authorized: Array<{ args: Record<string, unknown>; toolName: string }> = []
   const offered: ToolSchemaDescriptor[][] = []
   let turn = 0
+  const selected = script.flatMap((step) => step.toolCalls.map((call) => call.toolName))
+    .filter((name) => readDefinitions.some((definition) => definition.id === name))
+  let loaded = selected.length === 0
   const context: HistoryLookupContext = {
     authorizeSubAgentTool: async (toolName, args) => {
       authorized.push({ args, toolName })
@@ -56,6 +59,11 @@ const makeContext = (script: InferenceResult[], overrides: Partial<HistoryLookup
     },
     runInference: async (_messages, tools) => {
       offered.push(tools)
+      if (!loaded) {
+        loaded = true
+        return inference('', [{ arguments: { action: 'load', operationIds: selected },
+          toolCallId: 'catalog-load', toolName: 'tool_catalog' }])
+      }
       const next = script[turn]
       turn += 1
       assert.ok(next, 'the sub-agent asked for more turns than the script holds')
@@ -66,14 +74,14 @@ const makeContext = (script: InferenceResult[], overrides: Partial<HistoryLookup
   return { authorized, context, executed, offered }
 }
 
-test('the sub-agent is offered the two read tools and no channel argument', async () => {
+test('the sub-agent starts with one gateway and no read schemas', async () => {
   const { context, offered } = makeContext([inference('Nothing was said about it.')])
 
   const result = await runHistoryLookup({ question: 'Was the launch date mentioned?' }, context)
 
   assert.equal(result.success, true)
   assert.equal(result.output, 'Nothing was said about it.')
-  assert.deepEqual(offered[0]?.map((tool) => tool.toolName).sort(), ['message_history', 'message_search'])
+  assert.deepEqual(offered[0]?.map((tool) => tool.toolName), ['tool_catalog'])
   for (const tool of offered[0] ?? []) {
     const schema = tool.inputSchema as { properties: Record<string, unknown>; required: string[] }
     assert.equal('channelId' in schema.properties, false)
@@ -82,7 +90,7 @@ test('the sub-agent is offered the two read tools and no channel argument', asyn
 })
 
 test('every nested read is bound to the lookup\'s conversation, whatever the model passes', async () => {
-  const { authorized, context, executed } = makeContext([
+  const { authorized, context, executed, offered } = makeContext([
     inference('', [
       { arguments: { limit: 50 }, toolCallId: 'call_1', toolName: 'message_history' },
       {
@@ -97,13 +105,15 @@ test('every nested read is bound to the lookup\'s conversation, whatever the mod
   const result = await runHistoryLookup({ question: 'Was the launch date mentioned?' }, context)
 
   assert.equal(result.success, true)
+  assert.deepEqual(offered[1]?.map((tool) => tool.toolName).sort(),
+    ['message_history', 'message_search', 'tool_catalog'])
   assert.deepEqual(executed, [
     { args: { channelId: CHANNEL_ID, limit: 50 }, toolName: 'message_history' },
     { args: { channelId: CHANNEL_ID, query: 'launch' }, toolName: 'message_search' },
   ])
   // The gate judges the call that will run, not the one the model wrote.
   assert.deepEqual(authorized.map((call) => call.args['channelId']), [CHANNEL_ID, CHANNEL_ID])
-  assert.equal(result.invocations.length, 2)
+  assert.equal(result.invocations.length, 3)
 })
 
 test('a tool outside the read set is refused without reaching the gate', async () => {

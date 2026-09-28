@@ -4,8 +4,6 @@ import test from 'node:test'
 
 import { Prisma, type PrismaClient } from '@prisma/client'
 
-import { buildDeferredView } from '../mcp-toolset-deferred.js'
-import type { McpToolEntry } from '../mcp-toolset.js'
 import { runSpawnSubtaskTool } from '../subtask-tools.js'
 import type { ExecutedToolResult } from '../tool-batch.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
@@ -293,11 +291,9 @@ test('a reused tool-call id under a different tool name is reported as a collisi
   )
 })
 
-test('the claim scope follows the live tool view: a name the run exposes mid-dispatch is claimed by a ledger built before it', async () => {
+test('the claim scope reads current external transport identities at dispatch', async () => {
   const store = createEffectStore()
-  // A stand-in for the mutable half of `mcp-toolset-deferred.ts`: what matters
-  // is that the ledger reads the object, not a copy taken when it was built.
-  const handledNames = new Set<string>(['mcp_find_tools'])
+  const handledNames = new Set<string>()
   const ledger = createToolEffectLedger(
     store.prisma,
     {
@@ -317,7 +313,7 @@ test('the claim scope follows the live tool view: a name the run exposes mid-dis
   assert.equal(
     store.row(RUN_ID, 'call-late')?.toolName,
     'gh_create_issue',
-    'a set snapshotted at loop setup would have said “no claim” and dispatched it unclaimed',
+    'a copied transport set would have dispatched this identity unclaimed',
   )
 
   handledNames.delete('gh_create_issue')
@@ -325,25 +321,12 @@ test('the claim scope follows the live tool view: a name the run exposes mid-dis
   assert.equal(
     store.row(RUN_ID, 'call-after-drop'),
     null,
-    'and a name the view no longer handles is no longer this run’s external dispatch',
+    'an identity the transport no longer handles is outside external dispatch',
   )
 })
 
-test('the predicate over a real deferred MCP view claims every connector tool, loaded or not', async () => {
-  const entries: McpToolEntry[] = ['create_page', 'send_message'].map((name, index) => ({
-    connectorLabel: 'Probe',
-    description: `Probe tool ${name}`,
-    exposedName: `mcp_${name}`,
-    inputSchema: { type: 'object', properties: {} },
-    instanceId: `instance-${index}`,
-    originalToolName: name,
-    registryEntryId: `entry-${index}`,
-  }))
-  const view = buildDeferredView(entries, async () => ({
-    inputSummary: '',
-    output: 'dispatched',
-    success: true,
-  }))
+test('the predicate claims every authorized connector operation regardless of schema activation', () => {
+  const view = { handledNames: new Set(['mcp_create_page', 'mcp_send_message']) }
   const isExternal = externalDispatchPredicate({
     executorToolset: { handledNames: new Set<string>() },
     mcpView: view,
@@ -352,12 +335,9 @@ test('the predicate over a real deferred MCP view claims every connector tool, l
   assert.equal(
     isExternal('mcp_create_page'),
     true,
-    'claimed before any load — the view dispatches a remembered name whether its schema is loaded or not',
+    'claimed before schema activation so the effect ledger covers a prepared call',
   )
-  await view.dispatch('mcp_load_tools', { names: ['mcp_create_page'] }, 'load-1')
-  assert.equal(isExternal('mcp_create_page'), true, 'and still claimed once the run has loaded it')
-  await view.dispatch('mcp_drop_tools', { names: ['mcp_create_page'] }, 'drop-1')
-  assert.equal(isExternal('mcp_create_page'), true, 'and still claimed after the run drops the schema again')
+  assert.equal(isExternal('mcp_send_message'), true)
   assert.equal(isExternal('kb_search'), false, 'a name the view never handles is not an external dispatch')
 })
 

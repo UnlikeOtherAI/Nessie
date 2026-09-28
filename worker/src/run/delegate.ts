@@ -3,8 +3,11 @@ import type {
   InvocationRecord,
   ProviderMessage,
   ToolSchemaDescriptor,
+  ToolCatalog,
 } from '@nessie/runtime'
+import { TOOL_CATALOG_NAME } from '@nessie/runtime'
 import { runAgenticLoop } from './agentic-loop.js'
+import { buildContextPlan } from './context-window.js'
 import { DELEGATE_BUDGET } from './run-budget.js'
 import type { McpToolset } from './mcp-toolset.js'
 import { summarizeToolInput } from './tool-util.js'
@@ -37,8 +40,8 @@ export type DelegateRunner = (
 
 export type DelegateExecuteContext = {
   mcpToolset: McpToolset
-  /** The sub-agent's own MCP view, created by the caller. */
-  mcpView: ReturnType<McpToolset['createView']>
+  /** Independent child projection over freshly authorized operations. */
+  catalog: ToolCatalog
   /** Bound to call runInferenceGraph with sub-agent-specific tools each turn. */
   runInference: DelegateRunner
   /**
@@ -59,8 +62,7 @@ export type DelegateExecuteContext = {
     gmailDraftSendApproved?: true,
     gmailDraftSendStandingAuthorized?: true,
   ) => Promise<AgenticToolResult>
-  /** Builtin descriptors the sub-agent is allowed to call (already filtered to exclude `delegate`). */
-  builtinDescriptors: ToolSchemaDescriptor[]
+  builtinNames: ReadonlySet<string>
 }
 
 export type DelegateResult = AgenticToolResult & {
@@ -109,14 +111,7 @@ export const runDelegate = async (
     }
   }
 
-  // The sub-agent gets its own MCP view (created by the caller): in deferred
-  // mode it searches/loads schemas independently without mutating the parent
-  // agent's tool list.
-  const mcpView = ctx.mcpView
-  const tools: ToolSchemaDescriptor[] = [
-    ...mcpView.descriptors,
-    ...ctx.builtinDescriptors,
-  ]
+  const tools = ctx.catalog.snapshot().descriptors
 
   if (tools.length === 0) {
     return {
@@ -130,7 +125,7 @@ export const runDelegate = async (
     }
   }
 
-  const mcpExposedNames = mcpView.handledNames
+  const mcpExposedNames = new Set(ctx.mcpToolset.entries.map((entry) => entry.exposedName))
 
   const loopResult = await runAgenticLoop({
     budget: DELEGATE_BUDGET,
@@ -142,6 +137,14 @@ export const runDelegate = async (
       onBudgetExhausted: async () => undefined,
     },
     executeTool: async (toolName, toolArgs, toolCallId) => {
+      if (toolName === TOOL_CATALOG_NAME) {
+        const result = ctx.catalog.execute(toolArgs)
+        return { inputSummary: summarizeToolInput(toolArgs), ...result }
+      }
+      if (ctx.catalog.hasOperation(toolName) && !ctx.catalog.isActive(toolName)) {
+        return { inputSummary: summarizeToolInput(toolArgs),
+          output: `Load ${toolName} with tool_catalog before calling it.`, success: false }
+      }
       if (toolName === 'delegate') {
         return {
           inputSummary: summarizeToolInput(toolArgs),
@@ -163,9 +166,9 @@ export const runDelegate = async (
           }
       }
       if (mcpExposedNames.has(toolName)) {
-        return mcpView.dispatch(toolName, toolArgs, toolCallId)
+        return ctx.mcpToolset.dispatch(toolName, toolArgs, toolCallId)
       }
-      if (ctx.builtinDescriptors.some((descriptor) => descriptor.toolName === toolName)) {
+      if (ctx.builtinNames.has(toolName)) {
         return ctx.executeBuiltinTool(
           toolName,
           toolArgs,
@@ -182,10 +185,13 @@ export const runDelegate = async (
       }
     },
     initialMessages: buildInitialMessages(task, hint),
-    runInference: (messages, captured) =>
+    contextPlanForTools: (schemaTokens) => buildContextPlan({ model: null,
+      toolSchemaTokens: schemaTokens }),
+    getToolSnapshot: () => ctx.catalog.snapshot(),
+    runInference: (messages, captured, _options, snapshot) =>
       ctx.runInference(
         messages,
-        [...mcpView.descriptors, ...ctx.builtinDescriptors],
+        (snapshot ?? ctx.catalog.snapshot()).descriptors,
         captured && {
           toolResults: captured.toolResults.map((toolResult) => ({
             output: toolResult.output,

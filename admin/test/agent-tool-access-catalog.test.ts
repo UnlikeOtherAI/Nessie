@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { mcpToolPolicyDefault } from '@nessie/schemas'
 
 import {
   buildToolPolicy,
@@ -66,6 +67,18 @@ test('explicit and project-delegated grants serialize as default-off allows', ()
     buildToolPolicy(grants, { agent_peer_delegate: true, browser_open: true, ticket_create: true }),
     { agent_peer_delegate: true, browser_open: true, ticket_create: true },
   )
+})
+
+test('ordinary connector defaults on and an explicit denial serializes as false', () => {
+  const defaults = mcpToolPolicyDefault({ requiresExplicitGrant: false })
+  assert.deepEqual(defaults, { allowMode: false, defaultEnabled: true })
+  const connector: DesignerToolOption = {
+    ...defaults, description: 'Read connected app', group: 'Connected apps',
+    key: 'registry-row', kind: 'mcp', label: 'Connected app',
+  }
+  assert.deepEqual(buildToolPolicy([connector], {}), {})
+  assert.deepEqual(buildToolPolicy([connector], { 'registry-row': false }),
+    { 'registry-row': false })
 })
 
 

@@ -1,12 +1,9 @@
 import {
   executorImageUnavailableText,
   executorMcpServerNameIsLegal,
-  type ExecutorMcpTool,
 } from '@nessie/schemas'
 
-import type { ExecutorMcpCatalogAnswer } from './executor-mcp-catalog.js'
 import { toolImageLabel, type ToolImageRef } from './tool-images.js'
-import { summarizeToolInput } from './tool-util.js'
 import type { AgenticToolResult } from './tools.js'
 
 /**
@@ -231,80 +228,6 @@ export const presentExecutorMcpCallResult = (
   images?: ExecutorResultImages,
 ): string => shapeExecutorMcpCallResult(serverArgument, document, images).output
 
-const firstSentence = (description: string | undefined): string => {
-  const flat = oneLine(description, 4_096)
-  const sentence = /^(.+?[.!?])(?=\s|$)/.exec(flat)?.[1] ?? flat
-  return oneLine(sentence, 160)
-}
-
-// What a catalog too long to describe whole keeps, at least, for naming the rest.
-const CATALOG_NAMES_MIN_CHARS = 2_000
-
-/**
- * The tools a catalog does not describe, by name, in `room` characters. The
- * schema allows 512 names of 128 characters, so the ones that do not fit are
- * counted instead.
- */
-const namesOnlyLine = (names: readonly string[], room: number): string => {
-  const more = (count: number): string => ` …and ${count} more not named here — ask for one by its exact name`
-  const reserve = more(names.length).length
-  let line = 'More tools, by name only: '
-  let named = 0
-  for (const name of names) {
-    const next = `${named === 0 ? '' : ', '}${name}`
-    if (line.length + next.length + (named === names.length - 1 ? 0 : reserve) > room) break
-    line += next
-    named += 1
-  }
-  return named === names.length ? line : `${line}${more(names.length - named)}`
-}
-
-/**
- * Each tool's name and first sentence, so a 94-tool program lists in a few KB.
- * A catalog past the cap describes what fits beside the rest's names, and the
- * whole list stays inside the cap. Each line is measured as the model reads
- * it, quoted when it reads as a frame marker.
- */
-export const presentExecutorMcpCatalog = (server: string, tools: readonly ExecutorMcpTool[]): string => {
-  const described = tools.map((tool) => {
-    const sentence = firstSentence(tool.description)
-    return quoteFrameMarkers(`- ${oneLine(tool.name, 128)}${sentence ? `: ${sentence}` : ''}`)
-  })
-  const whole = described.reduce((sum, line) => sum + line.length + 1, 0)
-  const budget = whole <= EXECUTOR_PROGRAM_OUTPUT_MAX_CHARS
-    ? EXECUTOR_PROGRAM_OUTPUT_MAX_CHARS
-    : EXECUTOR_PROGRAM_OUTPUT_MAX_CHARS - CATALOG_NAMES_MIN_CHARS
-  const lines: string[] = []
-  let used = 0
-  for (const line of described) {
-    if (used + line.length + 1 > budget) break
-    lines.push(line)
-    used += line.length + 1
-  }
-  if (lines.length < tools.length) {
-    const rest = tools.slice(lines.length).map((tool) => oneLine(tool.name, 128))
-    // Names run together can spell a marker across their commas, so the line
-    // keeps room for its quote whether or not it needs it.
-    lines.push(quoteFrameMarkers(namesOnlyLine(rest, EXECUTOR_PROGRAM_OUTPUT_MAX_CHARS - used - QUOTE.length)))
-  }
-  return frameProgramOutput(
-    server,
-    lines.join('\n') || '(The program offers no tools.)',
-    `The program \`${server}\` offers ${tools.length} tool${tools.length === 1 ? '' : 's'}. `
-    + `For one tool's full input schema call executor_mcp_tools with {"server":"${server}","tool":"<name>"}, then call it with executor_mcp_call.`,
-  )
-}
-
-export const presentExecutorMcpTool = (server: string, tool: ExecutorMcpTool): string => frameProgramOutput(
-  server,
-  capProgramOutput([
-    ...(tool.description ? [`Description: ${tool.description}`] : []),
-    `Input schema: ${JSON.stringify(tool.inputSchema)}`,
-  ].join('\n')),
-  `\`${oneLine(tool.name, 128)}\` on the program \`${server}\`. Call it with executor_mcp_call, `
-  + 'passing `arguments` that match its input schema.',
-)
-
 const parseDocument = (output: string): Record<string, unknown> | null => {
   try {
     const parsed: unknown = JSON.parse(output)
@@ -312,38 +235,6 @@ const parseDocument = (output: string): Record<string, unknown> | null => {
   } catch {
     return null
   }
-}
-
-/**
- * `executor_mcp_tools {server, tool?}` answered from the run's catalog: the
- * compact list without `tool`, that one tool's full schema with it. A failure
- * that reached the daemon is shaped like any other refusal.
- */
-export const presentExecutorMcpCatalogAnswer = (
-  args: Record<string, unknown>,
-  answer: ExecutorMcpCatalogAnswer,
-): AgenticToolResult => {
-  if ('failure' in answer) {
-    const document = parseDocument(answer.failure.output)
-    return document ? { ...answer.failure, output: describeRefusal(document) } : answer.failure
-  }
-  const inputSummary = summarizeToolInput(args)
-  const recordId = answer.toolCallRecordId ? { toolCallRecordId: answer.toolCallRecordId } : {}
-  if (typeof args.tool !== 'string' || !args.tool) {
-    return { inputSummary, output: presentExecutorMcpCatalog(answer.server, answer.tools), success: true, ...recordId }
-  }
-  const tool = answer.tools.find((entry) => entry.name === args.tool)
-  if (!tool) {
-    return {
-      correctable: true,
-      inputSummary,
-      output: `The program \`${answer.server}\` has no tool named \`${oneLine(args.tool, 128)}\`. `
-        + `Call executor_mcp_tools with only {"server":"${answer.server}"} for its list.`,
-      success: false,
-      ...recordId,
-    }
-  }
-  return { inputSummary, output: presentExecutorMcpTool(answer.server, tool), success: true, ...recordId }
 }
 
 /**

@@ -4,6 +4,7 @@ import type {
   ProviderMessage,
   ProviderToolCall,
   ToolSchemaDescriptor,
+  ToolCatalogSnapshot,
 } from '@nessie/runtime'
 import type { BudgetExhaustionReason, BudgetLimits } from './loop-budget.js'
 import type { LoopResumeState } from './loop-resume.js'
@@ -64,6 +65,10 @@ export type AgenticLoopInput = {
   }) => Promise<ProviderMessage[] | null>
   /** Model-window plan; the loop compacts before retained context crowds out output. */
   contextPlan?: ContextPlan
+  /** Rebuild the plan from the exact descriptor snapshot sent to inference. */
+  contextPlanForTools?: (schemaTokens: number) => ContextPlan
+    getToolSnapshot?: () => ToolCatalogSnapshot
+    getLocalProgramSources?: () => Array<{ server: string; executorId?: string }>
   /** Tools a batch dispatches one after another; see `executeToolBatch`. */
   dispatchesInOrder?: (toolName: string) => boolean
   executeTool: ExecuteToolFn
@@ -79,6 +84,7 @@ export type AgenticLoopInput = {
     messages: ProviderMessage[],
     captured?: { toolResults: ExecutedToolResult[] },
     options?: { maxOutputTokens?: number; noTools?: boolean },
+    snapshot?: ToolCatalogSnapshot,
   ) => Promise<InferenceResult>
   toolTimeoutError?: (toolName: string, toolCallId: string) => Error | null
   /** A tool's own timeout; undefined keeps `budget.toolTimeoutMs`. */

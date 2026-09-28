@@ -1,6 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { BUILTIN_TOOL_DEFINITIONS, CAPABILITY_GRANT_DEFINITIONS } from '@nessie/runtime'
-import { findToolCategory, isSharedAgentToolEligible } from '@nessie/schemas'
+import { findToolCategory, isSharedAgentToolEligible, mcpToolPolicyDefault } from '@nessie/schemas'
 
 import {
   registryEntryPolicyKey,
@@ -13,9 +13,9 @@ import {
  * `GET /api/mcp/tools` is organization-owner-only and must stay that way — it
  * carries transport config, grants and review state. This is the member-safe
  * projection of the same two sources the agent page's tool picker merges
- * (`admin/src/facades/designer/tool-catalog.ts`): the builtin definitions in
- * deny-mode, and the organization's live, active connector rows in allow-mode
- * keyed by registry uuid.
+ * (`admin/src/facades/designer/tool-catalog.ts`): builtin definitions and the
+ * organization's live, active connector rows keyed by registry uuid. Their
+ * policy default comes from the projected descriptor's metadata.
  *
  * Leak-proof by construction, the `/api/apps` presenter discipline: an entry is
  * assembled field-by-field from a narrow selection, so there is no shape in
@@ -137,8 +137,7 @@ const summarise = (value: string): string => {
 }
 
 const toConnectorEntry = (row: ConnectorEntryRow): AgentToolCatalogEntry => ({
-  allowMode: true,
-  defaultEnabled: false,
+  ...mcpToolPolicyDefault(row.metadata),
   group: row.source === 'executor' ? MACHINE_GROUP : CONNECTOR_GROUP,
   key: registryEntryPolicyKey(row),
   kind: 'connector',

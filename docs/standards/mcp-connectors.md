@@ -27,11 +27,21 @@ file is the rule**.
   gate, endpoint-match aware; [the App Store](app-store.md)). Public connector APIs never accept or return caller-chosen
   `credentialRef` values: plaintext is submitted once to the encrypted store,
   and only server-minted `secret_*` refs are persisted. Exact environment refs
-  are reserved for first-party provisioning. Toolset assembly defers MCP schemas behind
-  `mcp_find_tools`/`mcp_load_tools`/`mcp_drop_tools` above
-  `NESSIE_MCP_INLINE_TOOL_LIMIT` (default 12) to protect agent context. Personal
-  Assistants always defer nonempty MCP toolsets. Setup guides are fetched by
-  area through `tool_spec`; they do not preload connector schemas.
+  are reserved for first-party provisioning. Non-explicit shared installs (raw
+  instance creation) are on within their authorized scope unless the agent's
+  policy explicitly denies a registry row. App Store and managed DeepWater
+  installs mark projected rows `requiresExplicitGrant`; those require a current
+  per-agent descriptor grant, and an explicit policy denial still wins. A
+  descriptor change invalidates its old grant. The shared
+  `mcpToolPolicyDefault` interpretation feeds both agent catalogues; their
+  default label describes sparse policy, not a claim that a particular
+  requester has a credential or is in scope. The worker and Check access use
+  `isMcpRegistryRowExposed` for effective reachability. Agent context offers a
+  bounded `tool_catalog` brief and opens paginated guides before loading
+  selected exact schemas. Team, project and channel scopes are resolved from
+  the live requester's membership, not the ambient PA system channel; the
+  selected app operation names its scope and credential overrides resolve for
+  that selected scope. Loading a schema never creates a grant.
   External-agent products (e.g. DeepSignal) run as a per-user DM channel with
   `Agent.executionMode = external_mcp` — turns proxy straight to the product's
   MCP endpoint with **no Nessie inference**. Load-bearing invariants: the

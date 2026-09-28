@@ -9,7 +9,6 @@ import {
   BUILTIN_TOOL_DEFINITIONS,
   TODO_TOOL_DEFINITIONS,
   type ProviderMessage,
-  type ToolSchemaDescriptor,
 } from '@nessie/runtime'
 import { APPROVAL_ACTIONS, TICKET_WORK_PURPOSE, type RunExecuteJobPayload } from '@nessie/schemas'
 import { fileServiceFor } from '../file-service.js'
@@ -51,7 +50,7 @@ import { viewerSatisfiesBasis } from '@nessie/runtime'
 import { resolveLiveEntitlements } from '@nessie/runtime'
 import { resolveDisclosureViewer } from './disclosure-viewer.js'
 import { loadEmailConversationContext } from './email-conversation-context.js'
-import { loadAllowedToolIds } from './tool-registry.js'
+import { loadToolSelection } from './tool-registry.js'
 import {
   ticketWorkRecallSkipped,
   TICKET_WORK_PERSON_TOOL_IDS,
@@ -169,11 +168,8 @@ export const holdsProjectWriteTools = (
  * sub-agent), and the to-do builtins on an agent whose owner has to-dos off (an
  * owner-configured capability, not a registry grant).
  *
- * Handed to `resolveAgentTools` rather than filtered out of its result: the
- * deferred view promotes an agent's explicit grants up to a budget and offers
- * `tool_spec` only while something is a stub, so a tool removed after the view
- * was built had already spent that budget — pushing a real grant back to a
- * stub — and could leave `tool_spec` offered with nothing to look up.
+ * Handed to `resolveAgentTools` so the availability set and the catalog both
+ * omit them before any provider-facing projection is built.
  */
 export const resolveWithheldRunToolIds = (input: {
   isHandoffTurn: boolean
@@ -210,9 +206,7 @@ export type RunExecutionSetup = {
   mcpToolset: McpToolset
   memories: RetrievedMemory[]
   resolvedToolIds: Set<string>
-  stubbedBuiltinToolIds: Set<string>
-  toolDefs: ToolSchemaDescriptor[]
-  toolSpecEnabled: boolean
+  selectedOperationIds: Set<string> | null
   toolPolicy: Record<string, boolean> | null
 }
 
@@ -243,7 +237,8 @@ export const prepareRunExecution = async (
     prompt: string
   },
 ): Promise<RunExecutionSetup> => {
-  const allowedToolIds = await loadAllowedToolIds(deps.prisma, context)
+  const { allowedBuiltinIds: allowedToolIds, selectedOperationIds } =
+    await loadToolSelection(deps.prisma, context)
 
   const agentRecord = await deps.prisma.agent.findUnique({
     where: { id: context.agent.id },
@@ -313,12 +308,7 @@ export const prepareRunExecution = async (
   })
   const liveRequester = payload.interactive === true && payload.actorContext.actor.actorType === 'user'
 
-  const {
-    descriptors: toolDefs,
-    allowedIds: resolvedToolIds,
-    stubbedIds: stubbedBuiltinToolIds,
-    toolSpecEnabled,
-  } = resolveAgentTools(
+  const { allowedIds: resolvedToolIds } = resolveAgentTools(
     allowedToolIds,
     BUILTIN_TOOL_DEFINITIONS,
     toolPolicy,
@@ -617,8 +607,7 @@ export const prepareRunExecution = async (
       canGrantBrowserTools: resolvedToolIds.has('agent_tool_access_set'),
       ownToolsetFixed: Boolean(context.agent.systemSlug),
       hasAccountConnectionsTool: resolvedToolIds.has('account_connections_list'),
-      hasIntegrationGuide: toolSpecEnabled
-        && (context.agent.agentKind === 'personal_assistant' || resolvedToolIds.has('agent_tool_catalog')),
+      hasIntegrationGuide: true,
       temporaryBrowserAccess,
       todoFacts,
       documents: documentsHome
@@ -631,9 +620,7 @@ export const prepareRunExecution = async (
     mcpToolset,
     memories,
     resolvedToolIds,
-    stubbedBuiltinToolIds,
-    toolDefs: [...toolDefs, ...executorToolset.descriptors],
-    toolSpecEnabled,
+    selectedOperationIds,
     toolPolicy,
   }
 }

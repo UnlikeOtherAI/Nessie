@@ -5,6 +5,8 @@ import {
   attributionFromActorContext,
   runWebSearch,
   WebSearchError,
+  TOOL_CATALOG_NAME,
+  ToolCatalog,
   type LedgerIdentityService,
 } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
@@ -203,17 +205,69 @@ const TOOLS: Record<string, VoiceTool> = {
   web_search: webSearchTool,
 }
 
+const geminiSchema = (value: unknown): unknown => {
+  if (Array.isArray(value)) return value.map(geminiSchema)
+  if (!value || typeof value !== 'object') return value
+  return Object.fromEntries(Object.entries(value).map(([key, nested]) => [key,
+    key === 'type' && typeof nested === 'string' ? nested.toUpperCase() : geminiSchema(nested)]))
+}
+
+export const createVoiceToolCatalog = (): ToolCatalog => new ToolCatalog(
+  Object.entries(TOOLS).map(([name, tool]) => ({
+    capabilityId: name === 'pa_send' ? 'longer-work'
+      : name === 'web_search' ? 'live-research' : 'conversation',
+    capabilityLabel: name === 'pa_send' ? 'Longer work'
+      : name === 'web_search' ? 'Live research' : 'Conversation',
+    capabilityBrief: name === 'pa_send'
+      ? 'Hand multi-step requests to the typed Personal Assistant, with its full authorized tool catalog.'
+      : name === 'web_search' ? 'Search current public information during this call.'
+        : 'Read earlier turns of this conversation.',
+    descriptor: { toolName: name, description: String(tool.declaration['description']),
+      inputSchema: tool.declaration['parameters'] as Record<string, unknown> },
+    summary: String(tool.declaration['description']),
+  })),
+)
+
+const voiceCatalogForSession = async (prisma: PrismaClient, sessionId: string): Promise<ToolCatalog> => {
+  const catalog = createVoiceToolCatalog()
+  const last = await prisma.voiceToolCall.findFirst({
+    where: { voiceSessionId: sessionId, toolName: TOOL_CATALOG_NAME },
+    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], select: { result: true },
+  })
+  const result = last?.result && typeof last.result === 'object' && !Array.isArray(last.result)
+    ? last.result as Record<string, unknown> : null
+  const ids = Array.isArray(result?.['activeIds'])
+    ? result['activeIds'].filter((id): id is string => typeof id === 'string') : []
+  if (typeof result?.['catalogRevision'] === 'string'
+    && result['catalogRevision'].split(':')[0] === catalog.snapshot().revision.split(':')[0]) {
+    catalog.restore(ids)
+  }
+  return catalog
+}
+
 /** Declarations for Gemini's `setup`, in a fixed order. */
-export const voiceToolDeclarations = (): Array<Record<string, unknown>> =>
-  Object.keys(TOOLS)
-    .sort()
-    .map((name) => TOOLS[name]?.declaration)
-    .filter((declaration): declaration is Record<string, unknown> => declaration !== undefined)
+export const voiceToolDeclarations = (activeIds: readonly string[] = []): Array<Record<string, unknown>> => {
+  const catalog = createVoiceToolCatalog()
+  catalog.restore(activeIds)
+  return catalog.snapshot().descriptors.map((descriptor) => ({
+    name: descriptor.toolName, description: descriptor.description,
+    parameters: geminiSchema(descriptor.inputSchema),
+  }))
+}
+
+export const voiceSessionCatalog = async (prisma: PrismaClient, sessionId: string): Promise<{
+  functionDeclarations: Array<Record<string, unknown>>
+  revision: string
+}> => {
+  const catalog = await voiceCatalogForSession(prisma, sessionId)
+  return { functionDeclarations: voiceToolDeclarations(catalog.snapshot().activeIds),
+    revision: catalog.snapshot().revision }
+}
 
 /** The names the model has, for the system instruction — so it stops guessing. */
-export const voiceToolNames = (): string[] => Object.keys(TOOLS).sort()
+export const voiceToolNames = (): string[] => [TOOL_CATALOG_NAME]
 
-export const isVoiceTool = (name: string): boolean => name in TOOLS
+export const isVoiceTool = (name: string): boolean => name === TOOL_CATALOG_NAME || name in TOOLS
 
 /**
  * Runs one tool.
@@ -243,6 +297,7 @@ export type RunVoiceToolCallInput = {
 }
 
 export type RunVoiceToolCallResult = {
+  catalog?: { functionDeclarations: Array<Record<string, unknown>>; revision: string }
   result: Record<string, unknown>
   replayed: boolean
 }
@@ -283,7 +338,9 @@ export const runVoiceToolCall = async (
         409,
       )
     }
-    return { result: (existing.result ?? {}) as Record<string, unknown>, replayed: true }
+    return { result: (existing.result ?? {}) as Record<string, unknown>, replayed: true,
+      ...(input.name === TOOL_CATALOG_NAME
+        ? { catalog: await voiceSessionCatalog(prisma, input.session.id) } : {}) }
   }
 
   // The per-call ceiling is real spend protection: each tool result is
@@ -296,7 +353,18 @@ export const runVoiceToolCall = async (
     )
   }
 
-  const result = await runVoiceTool(input.name, input.args, input.context)
+  const catalog = await voiceCatalogForSession(prisma, input.session.id)
+  if (input.name !== TOOL_CATALOG_NAME && !catalog.isActive(input.name)) {
+    throw new VoiceSessionError('VOICE_TOOL_NOT_LOADED', 'Open and load this operation first.', 409)
+  }
+  const result = input.name === TOOL_CATALOG_NAME
+    ? (() => {
+      const answer = catalog.execute(input.args)
+      return { ok: answer.success, output: answer.output,
+        activeIds: catalog.snapshot().activeIds,
+        catalogRevision: catalog.snapshot().revision }
+    })()
+    : await runVoiceTool(input.name, input.args, input.context)
 
   await prisma.$transaction([
     prisma.voiceToolCall.create({
@@ -315,5 +383,8 @@ export const runVoiceToolCall = async (
     }),
   ])
 
-  return { result, replayed: false }
+  return { result, replayed: false,
+    ...(input.name === TOOL_CATALOG_NAME
+      ? { catalog: { functionDeclarations: voiceToolDeclarations(catalog.snapshot().activeIds),
+        revision: catalog.snapshot().revision } } : {}) }
 }

@@ -248,14 +248,15 @@ const makeInvocation = (): InvocationRecord => ({
   usage: { totalTokens: 1 },
 })
 
-const toolCallTurn = (toolName: string, args: Record<string, unknown>): InferenceResult => ({
+const toolCallTurn = (toolName: string, args: Record<string, unknown>,
+  toolCallId = 'call-1'): InferenceResult => ({
   finishReason: 'tool-call',
   invocations: [makeInvocation()],
   model: 'gpt-5-mini',
   outputText: '',
   provider: 'openai',
   requestId: 'req-1',
-  toolCalls: [{ arguments: args, toolCallId: 'call-1', toolName }],
+  toolCalls: [{ arguments: args, toolCallId, toolName }],
 })
 
 const finalTurn = (outputText = 'Done.'): InferenceResult => ({
@@ -323,24 +324,21 @@ const runLoop = async (input: {
   const executorEntries = input.executorTools ?? {}
 
   const mcpToolset = {
-    createView: () => ({
-      descriptors: Object.keys(mcpEntries).map((name) => ({
-        description: `${name} description`,
-        inputSchema: { properties: {}, type: 'object' },
-        toolName: name,
-      })),
-      dispatch: async (name: string) => {
-        dispatchedMcp.push(name)
-        return mcpEntries[name]
-      },
-      handledNames: new Set(Object.keys(mcpEntries)),
-    }),
+    entries: Object.keys(mcpEntries).map((name) => ({ exposedName: name,
+      originalToolName: name, connectorLabel: 'Test connector', description: `${name} description`,
+      inputSchema: { properties: {}, type: 'object' }, scopeType: 'organization', scopeId: 'org-1' })),
+    dispatch: async (name: string) => {
+      dispatchedMcp.push(name)
+      return mcpEntries[name]
+    },
     timeoutErrorFor: () => null,
   } as unknown as McpToolset
 
   const executorToolset = {
     codingSessions: input.codingSessions ?? null,
-    descriptors: [],
+    descriptors: [...Object.keys(executorEntries).map((name) => ({ toolName: name,
+      description: `${name} description`, inputSchema: { type: 'object' } })),
+    ...(input.codingSessions?.descriptors ?? [])],
     dispatch: async (name: string) => {
       dispatchedExecutor.push(name)
       return executorEntries[name]
@@ -398,7 +396,11 @@ const runLoop = async (input: {
       subAgentToolResults.push(...captured.toolResults)
     }
     subTurn += 1
-    return script[subTurn - 1] ?? finalTurn('sub-agent answer')
+    if (subTurn === 1 && script.length) {
+      const ids = script.flatMap((turn) => turn.toolCalls?.map((call) => call.toolName) ?? [])
+      return toolCallTurn('tool_catalog', { action: 'load', operationIds: ids }, 'catalog-load-2')
+    }
+    return script[subTurn - (script.length ? 2 : 1)] ?? finalTurn('sub-agent answer')
   }
 
   const result = await runExecutionAgentLoop(
@@ -429,7 +431,10 @@ const runLoop = async (input: {
         runMain: async () => {
           mainTurn += 1
           return mainTurn === 1
-            ? toolCallTurn(input.toolName, input.toolArgs ?? {})
+            ? toolCallTurn('tool_catalog', { action: 'load', operationIds: [input.toolName] },
+              'catalog-load-1')
+            : mainTurn === 2
+              ? toolCallTurn(input.toolName, input.toolArgs ?? {})
             : finalTurn()
         },
         runUtility,
@@ -438,7 +443,7 @@ const runLoop = async (input: {
       invocationSink,
       mcpToolset,
       resolvedToolIds: input.resolvedBuiltinToolIds ?? new Set([builtinName, 'delegate']),
-      stubbedBuiltinToolIds: new Set(),
+      selectedOperationIds: null,
       thinkingRecorder: input.thinkingRecorder ?? {
         appendReasoning: async () => undefined,
         appendStatus: async () => undefined,
@@ -449,19 +454,6 @@ const runLoop = async (input: {
         },
         replaceToolLine: async () => undefined,
       },
-      toolDefs: [
-        {
-          description: 'builtin',
-          inputSchema: { properties: {}, type: 'object' },
-          toolName: builtinName,
-        },
-        {
-          description: 'delegate',
-          inputSchema: { properties: { task: { type: 'string' } }, type: 'object' },
-          toolName: 'delegate',
-        },
-      ],
-      toolSpecEnabled: false,
       toolPolicy: null,
       windDownInstruction: null,
     },
@@ -636,7 +628,7 @@ test('main MCP: an approval-required allow suspends before dispatch', async () =
 })
 
 test('auto-review classifies only unsafe builtins, remote MCP calls, and executor actuation', () => {
-  const mcpNames = new Set(['mcp_publish', 'mcp_find_tools', 'mcp_load_tools', 'mcp_drop_tools'])
+  const mcpNames = new Set(['mcp_publish'])
   const executorNames = new Set([
     'executor_browser_act',
     'executor_browser_observe',
@@ -652,9 +644,7 @@ test('auto-review classifies only unsafe builtins, remote MCP calls, and executo
     )
   }
   assert.equal(reviewableToolSurface('mcp_publish', { executorToolNames: executorNames, mcpToolNames: mcpNames }), 'mcp')
-  assert.equal(reviewableToolSurface('mcp_find_tools', { executorToolNames: executorNames, mcpToolNames: mcpNames }), null)
-  assert.equal(reviewableToolSurface('mcp_load_tools', { executorToolNames: executorNames, mcpToolNames: mcpNames }), null)
-  assert.equal(reviewableToolSurface('mcp_drop_tools', { executorToolNames: executorNames, mcpToolNames: mcpNames }), null)
+  assert.equal(reviewableToolSurface('tool_catalog', { executorToolNames: executorNames, mcpToolNames: mcpNames }), null)
   assert.equal(reviewableToolSurface('executor_browser_act', { executorToolNames: executorNames, mcpToolNames: mcpNames }), 'executor')
   assert.equal(reviewableToolSurface('executor_command_run', { executorToolNames: executorNames, mcpToolNames: mcpNames }), 'executor')
   assert.equal(reviewableToolSurface('executor_browser_observe', { executorToolNames: executorNames, mcpToolNames: mcpNames }), null)
@@ -900,7 +890,7 @@ test('main executor: a namespaced coding wait keeps rewriting the one thought-pr
     toolName: 'default.coding_session_wait',
   })
   assert.deepEqual(waited, ['coding_session_wait'])
-  assert.deepEqual([...lines.entries()], [
+  assert.deepEqual([...lines.entries()].filter(([name]) => name === 'coding_session_wait'), [
     ['coding_session_wait', 'coding_session_wait: Claude Code: working — 14 steps (Bash 7, Edit 3)'],
   ], 'one line, under the offered name, and rewritten in place')
 })
@@ -1021,7 +1011,8 @@ test('delegated MCP: an approval-required allow intercepts the nested call', asy
 // the thought-process dialog finds that call's screenshots.
 test('a call\'s thought-log line is linked to the ToolCall it was recorded as', async () => {
   const builtin = await runLoop({ allowBuiltinExec: true, toolName: 'kb_search' })
-  assert.deepEqual(builtin.linkedToolLines, [['call-1', 'recorded-tool-call']])
+  assert.deepEqual(builtin.linkedToolLines.filter(([id]) => id === 'call-1'),
+    [['call-1', 'recorded-tool-call']])
 
   const executor = await runLoop({
     executorTools: {
@@ -1035,5 +1026,6 @@ test('a call\'s thought-log line is linked to the ToolCall it was recorded as', 
     toolArgs: { server: 'kelpie', tool: 'screenshot' },
     toolName: 'executor_mcp_call',
   })
-  assert.deepEqual(executor.linkedToolLines, [['call-1', 'executor-tool-call']])
+  assert.deepEqual(executor.linkedToolLines.filter(([id]) => id === 'call-1'),
+    [['call-1', 'executor-tool-call']])
 })

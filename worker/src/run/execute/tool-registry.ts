@@ -19,7 +19,7 @@ const seedBuiltinToolRegistry = async (
 
   // The capability grants (`project_operator`) are registered beside the
   // builtins so the grant verbs and the Tools page can name them by registry
-  // id; `loadAllowedToolIds` below still offers only callable builtins.
+  // id; the selection below still offers only callable builtins.
   await Promise.all(
     [...BUILTIN_TOOL_DEFINITIONS, ...CAPABILITY_GRANT_DEFINITIONS].map((tool) =>
       prisma.toolRegistryEntry.upsert({
@@ -59,10 +59,10 @@ const seedBuiltinToolRegistry = async (
   seededBuiltinOrganizations.add(organizationId)
 }
 
-export const loadAllowedToolIds = async (
+export const loadToolSelection = async (
   prisma: PrismaClient,
   context: RunContext,
-): Promise<Set<string>> => {
+): Promise<{ allowedBuiltinIds: Set<string>; selectedOperationIds: Set<string> | null }> => {
   await seedBuiltinToolRegistry(prisma, context.channel.organizationId)
 
   const enabledRegistryEntries = await prisma.toolRegistryEntry.findMany({
@@ -129,9 +129,12 @@ export const loadAllowedToolIds = async (
     }
   }
 
+  // A nonempty temporary session is an explicit catalog selection across all
+  // provider families. The builtin registry remains an independent ceiling.
   if (sessionToolIds.size === 0) {
-    return enabledToolIds
+    return { allowedBuiltinIds: enabledToolIds, selectedOperationIds: null }
   }
 
-  return new Set([...enabledToolIds].filter((toolId) => sessionToolIds.has(toolId)))
+  return { allowedBuiltinIds: new Set([...enabledToolIds].filter((toolId) => sessionToolIds.has(toolId))),
+    selectedOperationIds: sessionToolIds }
 }

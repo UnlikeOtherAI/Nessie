@@ -1,10 +1,5 @@
-import type { ToolSchemaDescriptor } from '@nessie/runtime'
 import { AGENT_HANDOFF_TOOL_ID, type BuiltinToolDefinition } from '@nessie/runtime'
 import { isPersonalAssistantToolEligible } from '@nessie/schemas'
-import {
-  buildBuiltinToolsetView,
-  resolveBuiltinInlineToolLimit,
-} from './builtin-toolset-deferred.js'
 
 type ToolPolicy = Record<string, boolean>
 
@@ -25,10 +20,7 @@ export const isPersonalAssistantPresenceRun = (input: {
   && (input.agentKind === 'personal_assistant' || input.principalUserId != null)
 
 type ResolvedToolSet = {
-  descriptors: ToolSchemaDescriptor[]
   allowedIds: Set<string>
-  stubbedIds: Set<string>
-  toolSpecEnabled: boolean
 }
 
 // These reads normally resolve through the PA owner's personal audience. A PA
@@ -261,13 +253,11 @@ export const resolveAgentTools = (
   parentAgentId: string | null,
   agentKind: AgentKind,
   options: ToolAuthorizationOptions & {
-    inlineToolLimit?: number
     isPersonalAssistantPresence?: boolean
     /**
      * Tools this run withholds whatever the policy says — to-dos on an agent
      * that has them off, `delegate` on a DeepWater launch turn. Removed before
-     * the deferred view is built, so a withheld tool can neither spend the
-     * promotion budget nor count as a stub that keeps `tool_spec` offered.
+     * catalog is built, so a withheld tool cannot enter its guides or schemas.
      */
     withheldToolIds?: ReadonlySet<string>
   } = {},
@@ -301,39 +291,5 @@ export const resolveAgentTools = (
     }
   }
 
-  const allowedDefinitions = allToolDefinitions.filter((tool) => allowedIds.has(tool.id))
-  // What this agent was deliberately given arrives with its schema rather
-  // than as a stub: the project tools this run was lent first (a board turn
-  // opens with them), then every other tool its policy sets `true` or its
-  // `project_operator` grant opened. Both in definition order so the array is
-  // byte-stable; the view caps how much this may add
-  // (`BUILTIN_PROMOTED_SCHEMA_BUDGET_CHARS`).
-  const lent = options.projectDelegatedToolIds
-  const operator = options.projectOperatorToolIds
-  const promotedIds = [
-    ...allowedDefinitions.filter((tool) => lent?.has(tool.id)),
-    ...allowedDefinitions.filter((tool) => !lent?.has(tool.id)
-      && (agentToolPolicy?.[tool.id] === true || operator?.has(tool.id))),
-  ].map((tool) => tool.id)
-  const view = buildBuiltinToolsetView(
-    allowedDefinitions,
-    options.inlineToolLimit ?? resolveBuiltinInlineToolLimit(),
-    {
-      promotedIds,
-      // The PA handles many unrelated services. An access grant must not load
-      // all their schemas into every conversation; summaries remain discoverable.
-      deferredIds: agentKind === 'personal_assistant' || allowedIds.has('agent_tool_catalog')
-        ? new Set(allowedDefinitions.filter((tool) => [
-          'apps', 'email-calendar', 'agent-mailbox', 'browser', 'calls', 'executors',
-        ].includes(tool.category)).map((tool) => tool.id))
-        : undefined,
-    },
-  )
-
-  return {
-    allowedIds,
-    descriptors: view.descriptors,
-    stubbedIds: view.stubbedIds,
-    toolSpecEnabled: view.toolSpecEnabled,
-  }
+  return { allowedIds }
 }

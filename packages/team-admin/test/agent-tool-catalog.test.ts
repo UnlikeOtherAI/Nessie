@@ -57,7 +57,7 @@ test('every project board tool is off until the policy grants it, and says where
   assert.ok(ticketCreate)
   assert.match(ticketCreate, /off by default; set true; works only in the project channels it is bound to/)
   assert.doesNotMatch(ticketCreate, /on by default/)
-  assert.match(rendered, /project board tools are OFF unless the policy says true/)
+  assert.match(rendered, /project board tools are OFF unless policy says true/i)
 })
 
 test('the Designer names every registry tool, with why an agent cannot simply have it', async () => {
@@ -79,6 +79,9 @@ test('the Designer names every registry tool, with why an agent cannot simply ha
   assert.equal(restricted.get('exec-1'), 'machine_operation')
   assert.equal(restricted.get('mcp-pending'), 'app_tool_inactive')
   assert.ok(catalogue.togglable.some((entry) => entry.key === 'mcp-live'))
+  const live = catalogue.togglable.find((entry) => entry.key === 'mcp-live')
+  assert.equal(live?.defaultEnabled, true)
+  assert.equal(live?.allowMode, false)
   // Only the live app tool counts as an active connected-app tool.
   assert.equal(catalogue.connectorCount, 1)
   // Every builtin is named somewhere, switched off or not.

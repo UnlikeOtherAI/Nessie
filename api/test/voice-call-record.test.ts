@@ -104,9 +104,8 @@ test('the declared tools match the registry, so the model cannot be told about o
   // The names the instruction promises and the functions Gemini is given have
   // to be the same set, or the model either invents or under-reports.
   assert.deepEqual(declared, voiceToolNames())
-  assert.ok(declared.includes('pa_send'))
-  assert.ok(declared.includes('web_search'))
-  assert.ok(declared.includes('conversation_history'))
+  assert.deepEqual(declared, ['tool_catalog'])
+  assert.match(String(declarations[0]?.['description']), /longer-work/)
   for (const declaration of declarations) {
     assert.equal(typeof declaration['description'], 'string')
     assert.ok((declaration['description'] as string).length > 40)
@@ -119,10 +118,10 @@ test('the instruction names the exact toolset, because the model confabulates wi
   const instruction = buildVoiceSystemInstruction({
     agentName: 'Ada',
     agentSystemPrompt: null,
-    toolNames: ['conversation_history', 'pa_send', 'web_search'],
+    toolNames: voiceToolNames(),
     userDisplayName: 'Ondrej',
   })
-  assert.match(instruction, /conversation_history, pa_send, web_search/u)
+  assert.match(instruction, /tool_catalog/u)
   assert.match(instruction, /That is the complete list/u)
   assert.match(instruction, /Never claim a capability you cannot name there/u)
 })

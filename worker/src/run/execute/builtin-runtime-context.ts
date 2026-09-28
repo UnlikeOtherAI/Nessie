@@ -18,7 +18,6 @@ type BuiltinRuntimeContextInput = {
   deps: ExecutionDependencies
   payload: RunExecuteJobPayload
   context: RunContext
-  stubbedBuiltinToolIds: Set<string>
   resolvedBuiltinToolIds: ReadonlySet<string>
 }
 
@@ -32,7 +31,6 @@ export const createBuiltinToolExecutor = ({
   deps,
   payload,
   context,
-  stubbedBuiltinToolIds,
   resolvedBuiltinToolIds,
 }: BuiltinRuntimeContextInput) => {
   const buildContext = (
@@ -110,7 +108,6 @@ export const createBuiltinToolExecutor = ({
       toolName,
       args,
       buildContext(toolActorContext, toolCallId, authorization),
-      stubbedBuiltinToolIds,
     )
 
   return {

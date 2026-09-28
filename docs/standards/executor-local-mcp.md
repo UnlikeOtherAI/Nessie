@@ -48,27 +48,24 @@ schema's own messages, never from a value the model sent.
 
 ## The model is told what it can reach
 
-`executor_mcp_tools` and `executor_mcp_call` take `server` as an `enum` of the
-bound revision's reviewed `mcpServers`, read from the binding's own capability
-revision when the run's toolset is built, and their descriptions list those
-programs. Kelpie and `ollama-search` get one line each; any other name is
-listed as its name, which is all the policy says about it. A revision that
-names no program offers neither tool (`worker/src/run/executor-tool-descriptors.ts`).
-
-`executor_mcp_tools {server, tool?}` answers without `tool` a compact list —
-each tool's name and first sentence, so Kelpie's 94 pinned tools fit in a few
-KB — and with `tool` that one tool's full description and input schema. The
-list keeps to the 12 000-character cap below: a catalog too long for it
-describes what fits in 10 000, names the rest in what is left ("More tools,
-by name only: …"), and counts the names that still do not fit ("…and N more
-not named here — ask for one by its exact name"). The
-daemon operation is unchanged and still paged: the worker walks the pages
-once per program per run, keeps the whole catalog for the rest of the run
-(`executor-mcp-catalog.ts`), and answers every later listing from that copy.
-Each page is its own command and ToolCall; the walk ends the pages after the
-first itself, so none of them reads as a tool still running. A program the
-revision does not name is refused before any command is sent, as a failure
-the model corrects.
+The model uses the shared `tool_catalog` gateway. Its local-computers brief
+and paginated guide name the programs in the bound revision's reviewed
+`mcpServers` and the available computer IDs. Opening with an exact `server`
+(and `executorId` when several machines are present) reads that program's
+catalog through the existing `mcp.tools` binding. The daemon's operation
+remains paged; the worker walks at most sixteen pages once per program per
+run, with a separate command and ToolCall for each page. The guide lists each
+operation with its description, while `tool_catalog load` puts only selected
+exact input schemas into the provider declaration snapshot. Neither guide
+results nor transcript tool results carry full schemas. The model-facing
+operation name binds the computer, program, original tool and descriptor
+revision with a collision-resistant digest. Its call maps back to the same
+reviewed `executor_mcp_call` transport, authorization and effect ledger.
+The generic `executor_mcp_tools` and `executor_mcp_call` descriptors remain
+internal transport metadata; they are never separately offered to the model.
+A program the revision does not name is refused before any command is sent.
+Crash resume re-reads selected program catalogs under fresh machine policy;
+changed or unavailable operations are not reactivated.
 
 ## Arguments are shaped, not validated
 
@@ -331,7 +328,7 @@ The worker's own per-tool timeout for an executor tool sits
 `EXECUTOR_TOOL_TIMEOUT_MARGIN_MS` past the TTL, and when it fires it raises the
 same fatal unknown outcome — never a retriable timeout, because the program may
 still finish the call. A listing is a catalog walk of up to sixteen `mcp.tools`
-pages, one command each, so `executor_mcp_tools` is timed as sixteen commands
+pages, one command each, so local-program inspection is timed as sixteen commands
 rather than one: a second page queued behind another run's call on the same
 machine used to outlast one command's backstop and abort the run.
 
@@ -349,10 +346,10 @@ The full rule is in
 
 ## Failures are counted per program tool
 
-The run's circuit breaker counts `executor_mcp_call` failures under
-`executor_mcp_call:<server>:<tool>`, not under the transport's one name: three
+The run's circuit breaker counts selected local-program failures under each
+operation's collision-safe exposed name, not under the transport's one name: three
 failures of Kelpie's `wait_for_element` disable that tool, not every program
-the owner named. A listing counts under `executor_mcp_tools:<server>`, so
+the owner named. Catalog inspection is a separate gateway call, so
 Kelpie not running does not stop the run listing another program. The key
 is built from the offered name after a provider's namespace prefix
 (`default.`, `functions.`) is dropped, as it is for dispatch. Every step a call
@@ -368,8 +365,7 @@ an `isError` result, `worker/src/run/executor-correctable-failures.ts`). A
 server that instead answers them with a JSON-RPC error still counts: the daemon
 reports that only as a refused call.
 
-`executor_mcp_tools` is an observation tool for loop detection: listing the same
-catalog again is allowed until the fourth identical call in a row. The
+The catalog gateway has the loop's ordinary repeated-call limit. The
 coding-session list, review and wait are too, and a wait is never refused
 before it runs ([tech-and-run-budgets.md](tech-and-run-budgets.md) → "Loop
 detection").
