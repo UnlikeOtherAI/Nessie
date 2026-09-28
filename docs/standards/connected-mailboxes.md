@@ -104,7 +104,7 @@ Provider echo and history refresh update transport evidence and receipt clocks;
 they do not rederive workflow state from the latest outbound message. Only a
 new eligible inbound arrival reopens a resolved conversation for a reply.
 
-The Comms history is an explicit shared-account exception to ordinary
+The Clients history is an explicit shared-account exception to ordinary
 connected-mail no-store reads. It is team-entitled operational history, not a
 copy of someone's personal mailbox or a general CRM. Provider refresh runs
 automatically on a bounded queue cadence after explicit team-admin
@@ -125,6 +125,13 @@ An expired run may be replaced, but cannot publish or overwrite the replacement'
 cursor or health. Managers can request a manual refresh using their own live
 reader authority; it never borrows the named monitor's grant, and success by a
 different manager does not clear a monitor reauthorization warning.
+Automatic intake checks the newest provider page on every run, then one
+continuation page from a durable live cursor. The provider's stable UID window
+lets a queued continuation resume after restart; the worker immediately queues
+the next bounded page while one remains. `catching_up` stays visible until the
+live cycle completes, and `lastSyncedAt` names the last fully completed cycle,
+not the latest partial page. A stale UID-validity cursor restarts from the
+fresh head without clearing the separate explicit history cursor.
 
 - **Three tool families, deliberately disjoint.** `mailbox_search` /
   `mailbox_read` / `mailbox_send` act on a connected mailbox; `gmail_*` acts on

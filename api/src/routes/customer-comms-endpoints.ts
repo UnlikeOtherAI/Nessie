@@ -103,6 +103,7 @@ export const registerCustomerCommsEndpointRoutes = (
           : endpoint.mailboxConnection?.status === 'active' ? 'healthy' : 'unavailable',
         syncHealthCode: endpoint.syncHealthCode,
         lastSyncAttemptAt: endpoint.lastSyncAttemptAt?.toISOString() ?? null,
+        lastSyncedAt: endpoint.lastSyncedAt?.toISOString() ?? null,
       })),
       availableMailboxes: availableMailboxes.map((mailbox) => ({
         id: mailbox.id,

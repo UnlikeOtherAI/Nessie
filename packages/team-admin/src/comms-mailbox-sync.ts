@@ -133,15 +133,40 @@ export const syncCommsMailboxEndpoint = async (
       throw new ConnectedMailError('NEEDS_REAUTHORIZATION')
     }
     await assertAuthorized()
-    const page = await (deps.listThreads ?? listConnectedMailThreads)(prisma, actor, {
+    const listThreads = deps.listThreads ?? listConnectedMailThreads
+    const page = await listThreads(prisma, actor, {
       source: 'mailbox',
       accountId,
       pageSize: 25,
       ...(input.history && endpoint.historyCursor ? { cursor: endpoint.historyCursor } : {}),
     }, mailDeps)
+    const pages = [page]
+    let liveCursor: string | undefined
+    if (!input.history) {
+      let continuation = endpoint.liveCursor ?? page.nextCursor
+      if (continuation) {
+        await assertAuthorized()
+        try {
+          pages.push(await listThreads(prisma, actor, {
+            source: 'mailbox', accountId, pageSize: 25, cursor: continuation,
+          }, mailDeps))
+        } catch (error) {
+          if (!(error instanceof ConnectedMailError) || error.code !== 'STALE_CURSOR') throw error
+          // UIDVALIDITY changed. Start a new bounded cycle from today's head.
+          continuation = page.nextCursor
+          if (continuation) {
+            await assertAuthorized()
+            pages.push(await listThreads(prisma, actor, {
+              source: 'mailbox', accountId, pageSize: 25, cursor: continuation,
+            }, mailDeps))
+          }
+        }
+      }
+      liveCursor = pages.at(-1)?.nextCursor
+    }
     let importedMessages = 0
     let historyTruncated = endpoint.historyTruncated
-    for (const summary of page.items) {
+    for (const summary of pages.flatMap((current) => current.items)) {
       await assertAuthorized()
       const remote = await (deps.readThread ?? readConnectedMailConversation)(prisma, actor, {
         source: 'mailbox',
@@ -322,8 +347,13 @@ export const syncCommsMailboxEndpoint = async (
       data: {
         syncClaimId: null,
         syncLeaseUntil: null,
-        lastSyncedAt: new Date(),
-        ...(healthOwner ? { lastSyncError: null, syncHealthCode: 'healthy' as const } : {}),
+        ...(!input.history && !liveCursor ? { lastSyncedAt: new Date() } : {}),
+        ...(healthOwner ? {
+          lastSyncError: null,
+          syncHealthCode: input.history ? endpoint.syncHealthCode
+            : liveCursor ? 'catching_up' as const : 'healthy' as const,
+        } : {}),
+        ...(!input.history ? { liveCursor: liveCursor ?? null } : {}),
         historyTruncated,
         ...(historyTruncated ? { historyCompleteAt: null } : {}),
         ...(input.history ? {
@@ -334,12 +364,13 @@ export const syncCommsMailboxEndpoint = async (
     })
     if (saved.count !== 1) throw new CommsMailboxSyncClaimLostError()
     return {
-      importedThreads: page.items.length,
+      importedThreads: pages.reduce((total, current) => total + current.items.length, 0),
       importedMessages,
       historyComplete: input.history ? !page.nextCursor && !historyTruncated
         : endpoint.historyCompleteAt !== null,
       historyTruncated,
-      nextCursor: input.history ? page.nextCursor : undefined,
+      nextCursor: input.history ? page.nextCursor : liveCursor,
+      continuationNeeded: !input.history && Boolean(liveCursor),
     }
   } catch (error) {
     const health = error instanceof CommsMailboxReadAuthorizationError

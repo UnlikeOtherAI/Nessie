@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto'
+
 import type { PrismaClient } from '@prisma/client'
 import { enqueueQueueJob } from '@nessie/db'
 import { resolveLiveEntitlementDecision } from '@nessie/runtime'
@@ -78,7 +80,7 @@ export const syncEnrolledCommsEndpoint = async (
   const monitorUserId = endpoint.monitorUserId
   if (!monitorUserId) return
   try {
-    await (deps.syncMailbox ?? syncCommsMailboxEndpoint)(deps.prisma, {
+    const result = await (deps.syncMailbox ?? syncCommsMailboxEndpoint)(deps.prisma, {
       endpointId: endpoint.id,
       organizationId: endpoint.organizationId,
       actorUserId: monitorUserId,
@@ -91,6 +93,14 @@ export const syncEnrolledCommsEndpoint = async (
         deps.prisma, endpoint.id, monitorUserId, deps.resolveEntitlements,
       ),
     })
+    if (result.continuationNeeded && result.nextCursor) {
+      const cursorDigest = createHash('sha256').update(result.nextCursor).digest('hex')
+      await enqueueQueueJob(deps.prisma, {
+        topic: COMMS_ENDPOINT_SYNC_TOPIC,
+        payload: { endpointId: endpoint.id },
+        idempotencyKey: `comms-endpoint-sync:${endpoint.id}:continue:${cursorDigest}`,
+      })
+    }
   } catch (error) {
     if (error instanceof CommsMailboxReadAuthorizationError) return
     if (error instanceof CommsMailboxReadUnavailableError) throw error
