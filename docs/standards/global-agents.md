@@ -547,6 +547,13 @@ discovery index instead of every tool, computer and a repeated Browserbase
 setup block. The form sidebar and shared-room advisory face retain their
 inline catalogue: they do not have the same authorised lookup tools.
 
+When a person continues from New agent into the Designer's DM, the hidden
+handoff carries the inline conversation as well as the unsaved form. The
+Designer resumes the person's stated job even if the form is still blank;
+it does not recite empty fields or model/provider identifiers. The New agent
+intro asks for the work in ordinary language. A form-side model response with
+no visible text reports an error instead of ending as an empty reply.
+
 The callable tool catalogue distinguishes what an ordinary agent can receive
 from operations this run can perform with the requesting person's authority.
 Restricted tool labels never override the resolved callable toolset. Integration

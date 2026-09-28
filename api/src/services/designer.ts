@@ -197,6 +197,8 @@ type DesignerToolCall = { argsBuffer: string; id: string; name: string }
 type DesignerTurn = {
   /** The reasoning the model showed, joined, for replay on the next round. */
   reasoning: string
+  /** An empty streamed turn must not leave the person with no visible result. */
+  hasText: boolean
   toolCalls: DesignerToolCall[]
 }
 
@@ -228,14 +230,14 @@ const streamModelTurn = async (
   )
 
   if (!response.body) {
-    writeSseEvent(reply, 'error', { message: 'No response body' })
-    return { reasoning: '', toolCalls: [] }
+    throw new Error('Designer model returned no response body')
   }
 
   const reader = response.body.getReader()
   const decoder = new TextDecoder()
   let buffer = ''
   let reasoning = ''
+  let text = ''
   const toolCalls = new Map<number, DesignerToolCall>()
 
   try {
@@ -268,7 +270,7 @@ const streamModelTurn = async (
               })
             }
           }
-          return { reasoning, toolCalls: Array.from(toolCalls.values()) }
+          return { reasoning, hasText: Boolean(text.trim()), toolCalls: Array.from(toolCalls.values()) }
         }
 
         try {
@@ -311,6 +313,7 @@ const streamModelTurn = async (
           }
 
           if (delta.content) {
+            text += delta.content
             writeSseEvent(reply, 'text.delta', { content: delta.content })
           }
 
@@ -350,7 +353,7 @@ const streamModelTurn = async (
     reader.releaseLock()
   }
 
-  return { reasoning, toolCalls: Array.from(toolCalls.values()) }
+  return { reasoning, hasText: Boolean(text.trim()), toolCalls: Array.from(toolCalls.values()) }
 }
 
 export const streamDesignerChat = async (
@@ -417,13 +420,15 @@ export const streamDesignerChat = async (
     // Multi-turn loop: if the model calls web_search, execute it
     // and feed results back for another turn.
     let exhausted = true
+    let hasText = false
     for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
-      const { reasoning, toolCalls } = await streamModelTurn(
+      const { reasoning, hasText: turnHasText, toolCalls } = await streamModelTurn(
         reply,
         messages,
         modelClient,
         usageContext,
       )
+      hasText ||= turnHasText
 
       // No tool calls — model is done
       if (toolCalls.length === 0) { exhausted = false; break }
@@ -488,6 +493,9 @@ export const streamDesignerChat = async (
     }
     if (exhausted) writeSseEvent(reply, 'status', {
       message: 'The draft has updates, but the assistant needs another message to finish explaining them.',
+    })
+    if (!hasText) writeSseEvent(reply, 'error', {
+      message: userMessageForDesignerError(new Error('Designer returned no text')),
     })
   } catch (error) {
     writeSseEvent(reply, 'error', { message: userMessageForDesignerError(error) })

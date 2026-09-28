@@ -307,6 +307,26 @@ test('a full bounded Designer loop reports that its explanation is unfinished', 
   assert.equal(calls, 6)
 })
 
+test('a model turn with no reply or form update reports an error to the chat', async () => {
+  const modelClient = {
+    chatModel: 'test-chat-model',
+    fetchCompletion: async () => fakeDoneResponse(),
+    usage: { record: () => {} },
+  } as unknown as ModelClient
+  const { chunks, reply } = createFakeReply()
+
+  await streamDesignerChat(
+    reply,
+    { formState: baseFormState, messages: [{ content: 'Create a forecasting agent', role: 'user' }] },
+    modelClient,
+    { actorContext, designerModel: 'test-chat-model', ledgerIdentity: null, modelProvider: 'openai', prisma: fakePrisma() },
+    {},
+  )
+
+  assert.ok(chunks.some((chunk) => chunk.includes('event: error')))
+  assert.ok(chunks.some((chunk) => chunk.includes('event: done')))
+})
+
 /**
  * The Agent Designer, asked on this page which executors it could assign to an
  * agent, answered that it could only see agents. The sidebar has no read

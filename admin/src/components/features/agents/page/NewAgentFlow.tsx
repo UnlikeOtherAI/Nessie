@@ -18,6 +18,7 @@ import {
   AgentTodosSetting,
   AgentVisibilityField,
 } from './AgentConfigFields'
+import { newAgentAssistantContext } from './agent-page-tabs'
 import { useAgentConfigForm } from './useAgentConfigForm'
 import { useAgentDesignAssistant } from './useAgentDesignAssistant'
 import { useIsOwner } from '../../../../facades/auth/hooks'
@@ -46,7 +47,8 @@ export const NewAgentFlow = ({ onBack, onCreated }: NewAgentFlowProps) => {
   const form = useAgentConfigForm({})
   // No tab to switch to: in Create the conversation stays on screen while the
   // draft fills in behind it, which is what Configure then reviews.
-  const assistant = useAgentDesignAssistant({ form })
+  const pageContext = newAgentAssistantContext(t)
+  const assistant = useAgentDesignAssistant({ form, pageContext })
   const [dockOpen, setDockOpen] = useState(true)
 
   const create = () => {
