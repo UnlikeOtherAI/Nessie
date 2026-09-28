@@ -6,6 +6,7 @@ import {
   parseSessionClientType,
   SESSION_CLIENT_HEADER,
 } from '../services/session-client.js'
+import { registerAuthAccountsRoute } from './auth-accounts.js'
 import { registerAuthCoreRoutes } from './auth-core.js'
 import { registerAuthLandingTeamsRoute } from './auth-landing-teams.js'
 import { registerAuthLoginRoute } from './auth-login.js'
@@ -59,6 +60,7 @@ export const registerAuthRoutes = (
   registerAuthRefreshRoute(app, deps)
   registerAuthSecurityRoutes(app, deps, issueRefreshCookie)
   registerAuthUoaTeamRoute(app, deps)
+  registerAuthAccountsRoute(app, deps)
   registerAuthLandingTeamsRoute(app, {
     prisma: deps.prisma,
     landingOrigins: deps.landingOrigins,
