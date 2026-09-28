@@ -1,0 +1,119 @@
+import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
+import type { AgentSpecialistGraph, AgentSpecialistNode } from '@nessie/schemas'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { useState } from 'react'
+import { createRoot } from 'react-dom/client'
+import { MemoryRouter, useLocation } from 'react-router-dom'
+import { AgentSubAgentsTab } from '../../src/components/features/agents/page/AgentSubAgentsTab'
+import { MessageMarkdown } from '../../src/components/features/channels/MessageMarkdown'
+import { SpecialistTeamMessage } from '../../src/components/features/channels/SpecialistTeamMessage'
+import i18n, { initializeLocalization } from '../../src/i18n/i18n'
+import '../../src/styles.css'
+
+const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
+const node = (n: number, name: string, role: string): AgentSpecialistNode => ({
+  agentId: id(n), name, role, model: n === 2 ? 'economical-research-model' : 'planning-model',
+  provider: 'configured-provider', status: 'idle', canEdit: true,
+})
+const nodes = [
+  node(1, 'CTO', 'plan, coordinate, verify'),
+  node(2, 'Documentation researcher', 'architecture and implementation evidence'),
+  node(3, 'Project manager', 'structure work and dependencies'),
+  node(4, 'Reviewer', 'check the proposed plan'),
+]
+const edge = (n: number, from: number, to: number, purpose: string) => ({
+  id: id(n), coordinatorAgentId: id(from), specialistAgentId: id(to), purpose,
+  enabled: true, canEdit: true, canRemove: true,
+})
+let current: AgentSpecialistGraph = {
+  rootAgentId: id(1), revision: id(10), nodes,
+  edges: [edge(21, 1, 2, 'Find documentation and return cited evidence.'),
+    edge(22, 1, 3, 'Plan dependencies after the researcher returns.'),
+    edge(23, 3, 4, 'Review the proposed plan.'), edge(24, 2, 4, 'Review source accuracy.')],
+  canEdit: true, truncated: false, jobs: [{ rootRunId: id(50), createdAt: '2026-09-28T09:00:00.000Z', status: 'running' }],
+}
+const snapshot = structuredClone(current)
+const candidate = node(5, 'Accessibility specialist with an exceptionally long but readable name', 'review usability')
+let revoked = false
+const project = (value: AgentSpecialistGraph) => !revoked ? value : {
+  ...value, nodes: value.nodes.filter((entry) => entry.agentId !== id(2)),
+  edges: value.edges.filter((entry) => entry.specialistAgentId !== id(2) && entry.coordinatorAgentId !== id(2)),
+}
+const client = {
+  get: async (path: string) => {
+    if (path.endsWith('/tools')) return []
+    if (path.endsWith('/candidates')) return { agents: [...nodes.slice(1), candidate] }
+    if (path.includes('revision=')) return project(snapshot)
+    if (path.includes('rootRunId=')) return project({
+      ...current, rootRunId: id(50),
+      nodes: [...current.nodes,
+        { ...node(6, 'Architecture documents', 'find system boundaries'), temporary: true, runId: id(51) },
+        { ...node(7, 'Existing implementation', 'trace code'), temporary: true, runId: id(52) }],
+      edges: [...current.edges, { ...edge(25, 2, 6, 'Read architecture'), temporary: true },
+        { ...edge(26, 2, 7, 'Inspect implementation'), temporary: true }],
+    })
+    return project(current)
+  },
+  post: async () => {
+    current.jobs[0]!.status = 'cancelled'
+    return { status: 'cancel_requested' }
+  },
+  put: async (path: string, body: { purpose: string; enabled: boolean }) => {
+    const match = /\/agents\/([^/]+)\/specialists\/([^/?]+)/u.exec(path)!
+    const existing = current.edges.find((entry) =>
+      entry.coordinatorAgentId === match[1] && entry.specialistAgentId === match[2])
+    if (existing) Object.assign(existing, body)
+    else {
+      current = { ...current, nodes: [...current.nodes, candidate],
+        edges: [...current.edges, { ...edge(27, 1, 5, body.purpose), enabled: body.enabled }] }
+    }
+    current.revision = id(11)
+    return project(current)
+  },
+  delete: async (path: string) => {
+    const match = /\/agents\/([^/]+)\/specialists\/([^/?]+)/u.exec(path)!
+    current = { ...current, edges: current.edges.filter((entry) =>
+      entry.coordinatorAgentId !== match[1] || entry.specialistAgentId !== match[2]) }
+    return project(current)
+  },
+} as unknown as ApiClient
+const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+const initialSource = 'flowchart TD\nCTO[CTO: plan, coordinate, verify] --> Research[Documentation researcher]\n'
+  + 'CTO --> PM[Project manager]\nPM --> Review[Reviewer]\nResearch --> Review'
+const Fixture = () => {
+  const [source, setSource] = useState(initialSource)
+  const [streaming, setStreaming] = useState(false)
+  const location = useLocation()
+  return <main className="min-h-screen bg-[var(--main)] p-4 text-[var(--tx)]">
+    <div className="flex flex-wrap gap-2">
+      <button type="button" onClick={() => { document.documentElement.dataset.theme = 'blckwhte' }}>Light</button>
+      <button type="button" onClick={() => { document.documentElement.dataset.theme = 'nebula' }}>Dark</button>
+      <button type="button" onClick={() => { setStreaming(true); setSource(`${initialSource}\nReview -->`) }}>
+        Stream partial
+      </button>
+      <button type="button" onClick={() => { setStreaming(false); setSource('flowchart TD\nA[x]\nclick A "javascript:alert(1)"') }}>Invalid</button>
+      <button type="button" onClick={() => { revoked = true; void queryClient.invalidateQueries() }}>Revoke researcher</button>
+      <select aria-label="Language" defaultValue="en-GB" onChange={(event) => void i18n.changeLanguage(event.target.value)}>
+        {['en-GB', 'en-US', 'cs', 'de', 'fr', 'it', 'es'].map((language) => <option key={language}>{language}</option>)}
+      </select>
+    </div>
+    <output data-testid="location">{location.pathname}{location.search}</output>
+    <section data-testid="proposed-chat" className="my-6 min-w-0">
+      <MessageMarkdown renderInlineText={(text) => text} streaming={streaming}>{`\`\`\`mermaid\n${source}\n\`\`\``}</MessageMarkdown>
+    </section>
+    <section data-testid="saved-chat" className="my-6 min-w-0">
+      <SpecialistTeamMessage metadata={{
+        specialistTeamRef: { schemaVersion: 1, rootAgentId: id(1), revision: id(10) },
+      }} />
+    </section>
+    <section data-testid="sub-agents-tab" className="min-w-0">
+      <AgentSubAgentsTab agentId={id(1)} />
+    </section>
+  </main>
+}
+
+void initializeLocalization().then(() => createRoot(document.getElementById('root')!).render(
+  <QueryClientProvider client={queryClient}><ApiClientProvider client={client}>
+    <MemoryRouter initialEntries={[`/admin/agents/${id(1)}?tab=sub-agents`]}><Fixture /></MemoryRouter>
+  </ApiClientProvider></QueryClientProvider>,
+))
