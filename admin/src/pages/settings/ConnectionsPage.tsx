@@ -1,7 +1,9 @@
+import { readIntentValues } from '../../navigation/intent'
+import { RedirectRoute } from '../../navigation/RedirectRoute'
 import type { AccountRecord } from '@nessie/schemas'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 
 import { AccountsList } from '../../components/features/accounts/AccountsList'
 import { CloudBrowserPanel } from '../../components/features/browser-cloud/CloudBrowserPanel'
@@ -23,7 +25,6 @@ import {
   DEFAULT_CONNECTION_TAB,
   type ConnectionTab,
 } from './connections/connection-tabs'
-import { GoogleWorkspaceConnectDialog } from './connections/GoogleWorkspaceConnectDialog'
 import { LocalOllamaSection } from './connections/LocalOllamaSection'
 import { ModelSubscriptionSection } from './connections/ModelSubscriptionSection'
 import { ProjectToolConnections } from './connections/ProjectToolConnections'
@@ -57,28 +58,26 @@ const TAB_COPY: Record<ConnectionTab, { description: string; label: string }> = 
  * opens the account's own page, where its controls, Agents with access, Check
  * access and Used in live; each tab keeps its own ways to connect one.
  *
- * Mail and calendar is every mail account and a Google account's calendar:
- * Google and Microsoft sync natively while another provider's mail stays live
- * and is never imported, so the one email doorway promises neither behaviour
- * for every provider. Browsers is the cloud browser your agents borrow for the
+ * Google authorization lives on Personal → Google; Mail and calendar links
+ * there and lists other mail accounts. Browsers is the cloud browser your agents borrow for the
  * runs you start, and the sign-ins you gave them there. AI plans holds the
  * plans the agents you own run on, and the local models on your own computer,
  * present whether or not a computer is paired. Apps is what you connected for
  * yourself from the catalogue.
  */
-export const ConnectionsPage = () => {
+const ConnectedAccounts = () => {
+  const navigate = useNavigate()
   const { t } = useTranslation('settingsConnections')
   const { t: settingsT } = useTranslation('settings')
   const { me } = useAuthSession()
   const accounts = useAccounts('me')
   const start = useStartCommsConnection()
-  const [googleWorkspaceOpen, setGoogleWorkspaceOpen] = useState(false)
   const [tab, setTab] = useTabParam('tab', CONNECTION_TABS, DEFAULT_CONNECTION_TAB)
   const { notice, showNotice } = useConnectionLanding(tab, setTab)
 
   const all = accounts.data?.accounts
   const rows = useMemo(
-    () => (all ?? []).filter((account) => account.purpose === PURPOSE_OF_TAB[tab]),
+    () => (all ?? []).filter((account) => account.purpose === PURPOSE_OF_TAB[tab] && !(account.kind === 'comms' && account.service === 'google')),
     [all, tab],
   )
 
@@ -106,8 +105,6 @@ export const ConnectionsPage = () => {
 
   // Each lane brings its own ways in, so the header's actions are the ones
   // that belong to what is on screen rather than a row of every connect button.
-  // Mail and calendar has two ways in — a mailbox, or Calendar or Meet without
-  // mail — and neither outranks the other, so neither is the filled one.
   const actions: PageHeaderAction[] = tab === 'chat'
     ? [{
         disabled: start.isPending,
@@ -137,8 +134,8 @@ export const ConnectionsPage = () => {
           },
           {
             id: 'connect-google-workspace',
-            label: t('page.connectCalendarAction'),
-            onSelect: () => setGoogleWorkspaceOpen(true),
+            label: t('googlePage.manage'),
+            onSelect: () => void navigate('/settings/google'),
             priority: 90,
           },
         ]
@@ -192,7 +189,7 @@ export const ConnectionsPage = () => {
           <>
             {list(t('page.mailAccountsLabel'), t('page.emailEmpty'))}
             <p className="max-w-3xl text-sm text-[color:var(--tx2)]">
-              {t('page.calendarDescriptionBody')}
+              <Link className="text-[color:var(--lnk)] hover:underline" to="/settings/google">{t('googlePage.manage')}</Link>
             </p>
           </>
         ) : null}
@@ -233,8 +230,16 @@ export const ConnectionsPage = () => {
           </>
         ) : null}
 
-        <GoogleWorkspaceConnectDialog onClose={() => setGoogleWorkspaceOpen(false)} open={googleWorkspaceOpen} />
       </div>
     </SettingsPanel>
   )
+}
+
+/** Preserve provider callbacks and saved links while Google owns its own surface. */
+export const ConnectionsPage = () => {
+  const location = useLocation()
+  const params = readIntentValues(location.search, ['connected', 'provider'])
+  return params.connected === 'google' || params.provider === 'google'
+    ? <RedirectRoute to={`/settings/google${location.search}`} />
+    : <ConnectedAccounts />
 }

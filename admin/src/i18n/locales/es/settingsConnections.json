@@ -1,22 +1,22 @@
 {
-    "sendAuthorization": {
-      "saveError": "No se pudo guardar. Inténtalo de nuevo.",
-      "revoke": "Revocar",
-      "judged": "Sigue tus indicaciones y pregunta si tiene dudas",
-      "onRequest": "Envía cuando se lo pides",
-      "untilRevoked": "Hasta que revoques el permiso",
-      "untilDate": "Hasta el {{date}}",
-      "noDecisions": "Todavía nada",
-      "sentCount": "Envíos: {{count}}",
-      "askedCount": "Consultas: {{count}}",
-      "edit": "Editar",
-      "save": "Guardar",
-      "cancel": "Cancelar",
-      "description": "Estos agentes pueden actuar en tu nombre cuando se lo pides, sin aprobar cada acción. Nunca pueden hacerlo desde una automatización o una programación, ni sobre contenido que no hayas visto.",
-      "empty": "Todavía nada.",
-      "listLabel": "Permisos permanentes de envío",
-      "revokeError": "No se pudo revocar el permiso."
-    },
+  "sendAuthorization": {
+    "saveError": "No se pudo guardar. Inténtalo de nuevo.",
+    "revoke": "Revocar",
+    "judged": "Sigue tus indicaciones y pregunta si tiene dudas",
+    "onRequest": "Envía cuando se lo pides",
+    "untilRevoked": "Hasta que revoques el permiso",
+    "untilDate": "Hasta el {{date}}",
+    "noDecisions": "Todavía nada",
+    "sentCount": "Envíos: {{count}}",
+    "askedCount": "Consultas: {{count}}",
+    "edit": "Editar",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "description": "Estos agentes pueden actuar en tu nombre cuando se lo pides, sin aprobar cada acción. Nunca pueden hacerlo desde una automatización o una programación, ni sobre contenido que no hayas visto.",
+    "empty": "Todavía nada.",
+    "listLabel": "Permisos permanentes de envío",
+    "revokeError": "No se pudo revocar el permiso."
+  },
   "page": {
     "title": "Cuentas conectadas",
     "eyebrow": "Usuario",
@@ -146,7 +146,7 @@
   },
   "permissions": {
     "title": "Permisos",
-    "description": "Qué puede hacer un agente con esta cuenta. Cada permiso se solicita por separado, por lo que puedes agregar uno más tarde sin volver a conectarte.",
+    "description": "Elige permisos individuales o concédelos todos. Puedes cambiar el acceso más adelante.",
     "read": "Leer",
     "write": "Escritura",
     "send": "Envío",
@@ -755,5 +755,16 @@
         "you": "Conecta tu propia cuenta de Slack abajo."
       }
     }
+  },
+  "googlePage": {
+    "connect": "Conectar Google",
+    "manage": "Gestionar los servicios de Google",
+    "accounts": "Cuentas de Google",
+    "back": "Volver a Google",
+    "grantAll": "Conceder todos los permisos",
+    "grantSelected": "Conceder los permisos seleccionados",
+    "description": "Conecta Gmail, Calendar, Meet y Contactos y elige a qué puede acceder Nessie.",
+    "localBlocks": "Los permisos bloqueados en Nessie siguen bloqueados tras el consentimiento de Google. Desbloquéalos individualmente a continuación.",
+    "title": "Google"
   }
 }

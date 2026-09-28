@@ -9,7 +9,7 @@ import {
 } from '@nessie/schemas'
 
 import { createConsumedSourceSink } from './disclosure-basis.js'
-import { resolveWithheldRunToolIds } from './run-setup.js'
+import { resolveWithheldRunToolIds } from './run-tool-admission.js'
 import { TICKET_WORK_HOST_OUTPUT_REFUSAL, ticketWorkHostOutputRefusal } from './ticket-work-setup.js'
 import {
   prepareTicketWorkRun,

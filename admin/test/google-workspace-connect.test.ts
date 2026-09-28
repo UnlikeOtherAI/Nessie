@@ -1,21 +1,13 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { matchSurface } from '../src/navigation/surfaces'
+import { accountPagePath } from '../src/components/features/accounts/account-presentation'
 
-import {
-  GOOGLE_WORKSPACE_CAPABILITIES,
-  googleWorkspaceStartInput,
-} from '../src/pages/settings/connections/google-workspace-connect.js'
-
-test('Calendar and Meet first-connect sends only the selected Google capabilities', () => {
-  const input = googleWorkspaceStartInput(['calendar.freebusy', 'meet.create'])
-
-  assert.deepEqual(input, {
-    capabilities: ['calendar.freebusy', 'meet.create'],
-    provider: 'google',
-  })
-  assert.deepEqual(
-    GOOGLE_WORKSPACE_CAPABILITIES.map((capability) => capability.id),
-    ['calendar.read', 'calendar.freebusy', 'calendar.write', 'meet.create'],
-  )
-  assert.ok(!GOOGLE_WORKSPACE_CAPABILITIES.some((capability) => capability.id.startsWith('gmail.')))
+test('Google accounts have one personal home and registered detail navigation', () => {
+  const path = accountPagePath({ id: 'comms:google-1', kind: 'comms', scope: 'person', service: 'google' })
+  assert.equal(path, '/settings/google/comms:google-1')
+  assert.ok(matchSurface('/settings/google'))
+  assert.ok(matchSurface(path))
+  assert.equal(accountPagePath({ id: 'comms:outlook-1', kind: 'comms', scope: 'person', service: 'microsoft' }),
+    '/settings/accounts/comms:outlook-1')
 })

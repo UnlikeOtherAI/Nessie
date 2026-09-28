@@ -11,6 +11,7 @@
     "talkWith": "Parler à {{name}}",
     "description": "Choisissez une conversation à gauche ou commencez-en une nouvelle. Chaque conversation garde son propre contexte.",
     "descriptionTab": "Choisissez une conversation dans l’onglet Conversations ou commencez-en une nouvelle. Chaque conversation garde son propre contexte.",
+    "descriptionFirst": "Commencez une conversation pour démarrer. Chaque conversation garde son propre contexte.",
     "tryAsking": "Essayez de demander"
   },
   "panel": {

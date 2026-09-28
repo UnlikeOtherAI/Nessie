@@ -1,0 +1,142 @@
+# Designed specialist teams and temporary workers
+
+The owning surface is **Agent → Sub-agents**. The Agent Designer's conversation
+is the other editing doorway and can post the same saved team diagram. A node
+opens that ordinary agent; a selected job exposes its actual branches and Stop.
+
+## Two kinds of delegation
+
+A designed specialist is an ordinary `Agent`: its own model or linked model
+plan, instructions, tools, documents, access and owner. `AgentSpecialist` makes
+one available to a coordinator, with a purpose and enabled flag. Several
+coordinators can use the same specialist, and specialists can have their own
+specialists. The graph is directed and acyclic. It describes agent work,
+not the organisation's human hierarchy or UOA authority.
+
+Temporary workers remain separate:
+
+- `delegate`: a disposable inline discovery branch, with a self-contained
+  task and a concise result. Its existing utility-model routing remains.
+- `history_lookup`: an inline reader limited to one conversation.
+- `spawn_subtask`: a durable temporary agent and assignment, preserving its
+  parent's core-document snapshot, model subscription and run limits.
+
+Coordinators and designed specialists can use temporary workers. Temporary
+workers are actual job branches, never saved roster members. Inline workers
+cannot start more workers, peer jobs, specialist jobs or handoffs. The same
+filter controls their advertised schemas, schema discovery and execution.
+Their deadlines reach utility inference through both the tool-effect ledger
+and checkpoint recorder; the outer tool timeout allows the inner deadline to
+finish first. Existing in-flight tools retain their own transport cancellation
+capabilities; after cancellation a worker starts no further inference or tools.
+
+A durable local-model child needs its own agent-specific device binding, so a
+local parent cannot copy that consent to a newly created identity. That lane
+refuses with an explanation; inline workers retain the parent's approved lane.
+
+## Configuration and authority
+
+The API and Designer call the same `@nessie/team-admin` services. Reads use live
+entitlements, with no silent project filter. Creating or updating an edge
+requires edit authority over both regular agents in the same organisation.
+System agents and temporary children cannot be enlisted. An editor of either
+endpoint can remove the edge. Enlistment records its authorizer and target
+owner; dispatch revalidates them. A readable agent is not necessarily an agent
+the caller can enlist.
+
+The coordinator does not lend its grants, Designer identity, project-operator
+authority, approval proofs or executor conversation leases. Each assignment
+uses the target's own configuration and the original requester's current
+access. Removing an edge, disabling it, deleting an agent or stopping the job
+revokes the corresponding active descendants. The public create-agent API
+refuses `parentAgentId`; only internal worker creation writes ancestry.
+
+The REST surface is:
+
+| Route under `/api/agents/:agentId/specialists` | Meaning |
+| --- | --- |
+| `GET /` | Current graph; optional `revision` or `rootRunId` projection |
+| `GET /candidates` | Existing agents the caller can enlist |
+| `PUT /:specialistId` | Set `purpose` and `enabled` |
+| `DELETE /:specialistId` | Revoke the relationship; keep the agents |
+
+Designer tools are `agent_specialists_read`, `agent_specialists_set`,
+`agent_specialists_remove` and `agent_specialists_present`. Create or configure
+each agent with the normal agent tools, including explicit grants. The form
+Design Assistant can propose diagrams and edit its one unsaved form; **Continue
+in chat** reaches the Designer's whole-team tools. An economical model is an
+explicit catalogue choice; a name alone is not evidence that it is cheapest.
+
+## Assignments and return
+
+Ordinary agents discover their available roster with `agent_specialist_status`
+and assign work with `agent_specialist_delegate`. The runtime prompt explains
+these doors, temporary workers, parallel work, dependencies and review. The
+shared `tool_catalog` agent-capability guide describes both operation groups;
+an agent loads the exact roster or assignment operation into its bounded
+provider snapshot before calling it. An inline temporary worker receives its
+own snapshot and cannot activate the durable assignment or further fan-out
+verbs. Catalog activation never grants a specialist access to a resource.
+The roster is an explicit read: private agent names and purposes are not silently
+injected into every shared-room reply. Returned roster nodes feed the ordinary
+agent disclosure scopes. A fresh coordinator turn can also inspect ongoing or
+undelivered work in the same conversation for the same requesting person;
+delegated turns stay scoped to their own root job.
+
+`AgentDelegation` owns the assignment, brief, dependencies, original requester,
+root job, execution and continuation runs, result and source lineage. Existing
+run queues execute it. Independent assignments overlap; `dependsOn` names
+earlier assignments from the same coordinator turn. Each assignment gets an
+isolated thread. A shared specialist already assigned to the originating
+project channel can use a fresh thread there with its own project grants;
+otherwise it uses its authorized per-user agent DM. Private agents keep their
+own DM placement. Automatic recall is disabled for specialist invocations.
+Temporary workers created by a Personal Assistant presence stay in the
+original shared channel, in isolated threads, with its per-run principal and
+reduced tools. Nested workers and return turns preserve that restriction;
+admission rechecks the original assistant's live channel binding.
+
+When all assignments from a coordinator turn settle, the durable sweep claims
+one return and queues one continuation. The coordinator reviews the evidence
+and combines it into the answer. A specialist's own nested assignments settle
+before its final result returns upstream. Failures and revoked access return
+explicit states rather than invented results. Briefs, dependent results and
+final synthesis preserve disclosure basis and private-conversation lineage in
+both directions. Admission rechecks the exact persisted trigger's source union
+after queueing, including dependent results and coordinator returns. Revocation
+closes parked runs, their tasks and their waiting cards. A saved relationship
+never opens unrelated DM history.
+
+The root lock bounds concurrent fan-out, cycle checks and return claims. A job
+permits at most eight active assignments, 32 total assignments, four delegation
+levels and 16 coordinator continuations. The root budget governs the family,
+including temporary workers and inline utility inference. Durable per-call
+metering prevents a new branch from treating previous spend as free. As with
+ordinary run metering, already in-flight calls may finish across a threshold.
+
+## One diagram projection
+
+Chat and the Sub-agents tab share graph DTOs and one Mermaid renderer. The
+reference is the top-down rectangular chart in the
+[delegation review](../plans/2026-09-28-agent-delegation-review.md): solid arrows
+for saved specialists, dashed arrows for actual temporary workers. The default
+view is the saved roster; selecting a job adds its branches and history.
+
+A saved chat message holds only
+`specialistTeamRef = {schemaVersion: 1, rootAgentId, revision}`. An immutable
+revision preserves the arrangement; every read filters it against the viewer's
+current access before returning labels, IDs, edges or the accessible list.
+Status and edit rights are live. Hidden agents must not leak through Mermaid
+source or alternate text. Graphs are bounded at 80 nodes and 160 edges and say
+when truncated.
+
+Model-authored Mermaid is a **Proposed** draft. The renderer accepts a bounded
+flowchart vocabulary, regenerates safe identifiers and escapes labels. It
+disallows HTML, scripts, external resources and supplied navigation callbacks.
+Malformed or incomplete streaming input has a stable fallback. Expansion uses
+the navigation framework; the text relationship list supplies the same content
+without requiring the diagram.
+
+Verification procedures cover the [runtime](../testing/specialist-team-delegation.md)
+and [shared diagrams](../testing/specialist-team-diagrams.md), including the
+distinction between scripted execution tests and live-model acceptance.

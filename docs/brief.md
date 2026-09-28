@@ -104,6 +104,25 @@ the work. A room's Details and the Personal Assistant share one policy and
 its authorization rules. See the
 [channel decision policy standard](standards/channel-decision-policy.md).
 
+## Reusable specialist teams (2026-09-28)
+
+The Agent Designer configures ordinary reusable agents as a team of
+specialists available to a coordinator, each retaining its own instructions,
+model, documents and tools. Coordinators discover their authorized colleague
+roster, assign isolated work and resume automatically to review its results,
+including nested work and dependencies. Relationships, assignments and job
+supervision follow the [specialist-team standard](standards/specialist-teams.md).
+The
+[delegation review and requirements](plans/2026-09-28-agent-delegation-review.md)
+record the original audit and acceptance requirements; its implementation
+status distinguishes automated verification from remaining live-model evaluation.
+Temporary workers remain available to coordinators and invoked specialists:
+specialization adds reusable colleagues while preserving temporary branching.
+The Designer presents the team as a Mermaid diagram in chat; the same diagram
+and relationship editor live in the agent's Sub-agents tab, making coordination
+and nested specialist relationships visible. The plan's rendered chart is the
+visual reference, with temporary job branches distinguished from the saved team.
+
 ## Original vision
 
 A personal AI agent that lives on your Mac, voice-first but keyboard-capable. You talk to it, it talks back. When you need deep research done across your computer, it spins up a sub-agent to do the work. When you're in keyboard mode, it types into whatever app you're using — no UI, no interruption, just you and the machine working together.

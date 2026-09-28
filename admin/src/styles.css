@@ -1,5 +1,29 @@
 @import 'tailwindcss';
 
+/* The diagram shares the work surface palette, including organization themes.
+   Generated Mermaid styles never choose product colors or download resources. */
+.team-diagram { min-width: 0; width: 100%; }
+.team-diagram-controls { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-bottom: 0.75rem; }
+.team-diagram-viewport { width: 100%; min-height: 5rem; max-height: 70dvh; overflow: auto; padding: 1rem 0; }
+.team-diagram-svg { width: max-content; min-width: 100%; display: flex; justify-content: center; }
+.team-diagram-svg svg { flex-shrink: 0; max-width: none !important; font-family: var(--font-family-body) !important; }
+.team-diagram-fit .team-diagram-svg { width: 100%; }
+.team-diagram-fit svg { width: 100%; height: auto; }
+.team-diagram-svg .node rect { fill: var(--panel) !important; stroke: var(--border-strong) !important; stroke-width: 1.5px; rx: 4px; }
+.team-diagram-svg .node[role="link"] { cursor: pointer; }
+.team-diagram-svg .node[role="link"]:hover rect,
+.team-diagram-svg .node[role="link"]:focus rect { fill: var(--accent-soft) !important; stroke: var(--accent) !important; }
+.team-diagram-svg .node text,
+.team-diagram-svg .edgeLabel text { fill: var(--tx) !important; }
+.team-diagram-svg .edgeLabel rect { fill: var(--main) !important; }
+.team-diagram-svg .flowchart-link { stroke: var(--tx3) !important; }
+.team-diagram-svg marker path { fill: var(--tx3) !important; stroke: var(--tx3) !important; }
+.team-diagram-svg .team-diagram-temporary rect { stroke-dasharray: 5 4; }
+.team-diagram-legend { margin: 0.75rem 0; font-size: 0.75rem; color: var(--tx2); }
+.team-diagram-list { color: var(--tx2); font-size: 0.8125rem; }
+.team-diagram-list summary { cursor: pointer; }
+.team-diagram-list ul { display: grid; gap: 0.75rem; padding: 0.75rem 0 0 1.25rem; }
+
 /* The sole numeric source for viewport breakpoints (see
    docs/plans/2026-08-13-responsive-coherence.md §A). Values match Tailwind's
    defaults, so this is behaviour-preserving for CSS; `static` also emits these
@@ -2618,6 +2642,23 @@ html[data-desktop-platform='linux'] #root {
 
 .admin-sidebar-nav .sidebar-agent-children .sidebar-agent-new {
   color: var(--tx3);
+}
+
+/* An agent DM's conversations (`AgentConversationBrowser`). The column is a
+   plane one small step off the page it sits beside: mixed toward the theme's
+   own text colour, so it is a touch darker than a light page and a touch
+   lighter than a dark one, in every built-in theme and in an organisation's
+   palette alike, without a colour token of its own to derive. Its rows — and
+   the Conversations section's on the page itself — hover and select a step
+   further along the same line. Declared on the component rather than `:root`
+   so a surface that redeclares `--main` (focus mode) is followed too. */
+.agent-conversations-browser {
+  --conversations-row-hover: color-mix(in srgb, var(--main) 93%, var(--tx) 7%);
+  --conversations-row-active: color-mix(in srgb, var(--main) 89%, var(--tx) 11%);
+}
+
+.agent-conversations-browser[data-layout='column'] {
+  background: color-mix(in srgb, var(--main) 96%, var(--tx) 4%);
 }
 
 .admin-sidebar-nav .admin-sb-item.sidebar-shared-channel {
@@ -6407,3 +6448,19 @@ button.reaction-pill-active:focus-visible {
     margin-block: -0.75rem;
   }
 }
+
+/* The chat mailbox keeps its selection while each row opens independently. */
+.email-chat-card { width: 100%; padding: 0; overflow: hidden; }
+.email-chat-card .chat-card-header { padding: 10px 12px; font-weight: 600; }
+.email-chat-list { list-style: none; margin: 0; padding: 0; }
+.email-chat-item + .email-chat-item { border-top: 1px solid var(--sep); }
+.email-chat-row { display: flex; align-items: center; gap: 8px; width: 100%; padding: 12px; text-align: left; }
+.email-chat-row:hover { background: var(--surface-2); }
+.email-chat-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.email-chat-sender { flex: 0 1 30%; min-width: 0; font-weight: 600; }
+.email-chat-subject { flex: 1; min-width: 0; }
+.email-chat-sender, .email-chat-subject { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.email-chat-date { flex-shrink: 0; font-size: 10px; color: var(--tx3); }
+.email-chat-preview { padding: 0 12px 12px; }
+.email-body-preview { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 15; overflow: hidden;
+  max-height: 21rem; line-height: 1.4rem; font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--tx2); }

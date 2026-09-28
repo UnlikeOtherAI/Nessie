@@ -6,11 +6,27 @@ import { BUILTIN_TOOL_DEFINITIONS, TODO_TOOL_DEFINITIONS } from '@nessie/runtime
 import { resolveAgentTools } from '../tool-policy.js'
 import {
   holdsProjectWriteTools,
+  isProjectDelegatedRun,
   resolveProjectDelegatedToolIds,
   resolveWithheldRunToolIds,
-} from './run-setup.js'
+} from './run-tool-admission.js'
 
 const TODO_IDS = TODO_TOOL_DEFINITIONS.map((tool) => tool.id)
+
+test('specialist project work retains only its own granted project tools and original user actor', () => {
+  const facts = {
+    agentKind: 'shared', channelProjectId: 'project', actorType: 'user',
+    interactive: false, purpose: 'agent.specialist_delegation',
+  }
+  assert.equal(isProjectDelegatedRun(facts), true)
+  assert.equal(isProjectDelegatedRun({ ...facts, actorType: 'agent' }), false)
+  assert.equal(isProjectDelegatedRun({ ...facts, channelProjectId: null }), false)
+  const allowed = resolveProjectDelegatedToolIds(true, {
+    ticket_read: true, agent_create: true, project_operator: true,
+  })
+  assert.deepEqual([...allowed], ['ticket_read'])
+  assert.equal(resolveProjectDelegatedToolIds(true, null).size, 0)
+})
 
 test('an ordinary turn of a to-do agent withholds nothing', () => {
   assert.deepEqual([...resolveWithheldRunToolIds({ isHandoffTurn: false, todosEnabled: true })], [])

@@ -2,7 +2,6 @@ import { TOOL_CATALOG_NAME, type ToolCatalog } from '@nessie/runtime'
 import type { AgenticToolResult } from '../tools.js'
 import { summarizeToolInput } from '../tool-util.js'
 import { buildApprovalSuspensionResult } from './builtin-runtime-context.js'
-import { PREPARED_TOOL_CALL_ID_PREFIX } from './prepared-card-call.js'
 import type { ToolAuthorizationDecision } from './tool-authorization.js'
 
 type Allowed = Extract<ToolAuthorizationDecision, { decision: 'allow' }>
@@ -20,10 +19,12 @@ export const createCatalogDispatch = (input: {
   dispatchArgs: (name: string, supplied: Record<string, unknown>,
     authorized?: Record<string, unknown>) => Record<string, unknown>
   executeAuthorized: (name: string, args: Record<string, unknown>, callId: string,
-    authorization: Allowed) => Promise<AgenticToolResult>
+    authorization: Allowed, signal?: AbortSignal) => Promise<AgenticToolResult>
+  isPreparedCall?: (name: string, args: Record<string, unknown>, callId: string) => boolean
   normalizeToolName: (name: string) => string
 }) => {
-  const executeTool = async (requested: string, args: Record<string, unknown>, callId: string) => {
+  const executeTool = async (requested: string, args: Record<string, unknown>, callId: string,
+    signal?: AbortSignal) => {
     const name = input.normalizeToolName(requested)
     if (name !== TOOL_CATALOG_NAME && !input.catalog.hasOperation(name)) {
       return { inputSummary: summarizeToolInput(args),
@@ -38,10 +39,11 @@ export const createCatalogDispatch = (input: {
     if (authorization.decision === 'deny') return authorization.result
     if (authorization.decision === 'suspend') return buildApprovalSuspensionResult(args, authorization)
     return input.executeAuthorized(name, input.dispatchArgs(name, args, authorization.executionArgs),
-      callId, authorization)
+      callId, authorization, signal)
   }
 
-  const executePrepared = async (requested: string, args: Record<string, unknown>, callId: string) => {
+  const executePrepared = async (requested: string, args: Record<string, unknown>, callId: string,
+    signal?: AbortSignal) => {
     const name = input.normalizeToolName(requested)
     // A pressed card is independently authorized and runs before inference.
     const invocation = input.canonical(name, args)
@@ -53,12 +55,12 @@ export const createCatalogDispatch = (input: {
       throw new Error('Prepared tool authorization unexpectedly requested approval.')
     }
     return input.executeAuthorized(name, input.dispatchArgs(name, args, authorization.executionArgs),
-      callId, authorization)
+      callId, authorization, signal)
   }
 
   const prepareTool = async (requested: string, args: Record<string, unknown>, callId: string) => {
     const name = input.normalizeToolName(requested)
-    if (!callId.startsWith(PREPARED_TOOL_CALL_ID_PREFIX)
+    if (!input.isPreparedCall?.(name, args, callId)
       && name !== TOOL_CATALOG_NAME && (!input.catalog.hasOperation(name) || !input.catalog.isActive(name))) {
       return { execute: async () => ({ inputSummary: summarizeToolInput(args),
         output: 'Operation is not active.', success: false }), kind: 'execute' as const }
@@ -74,8 +76,8 @@ export const createCatalogDispatch = (input: {
         toolName: authorization.approval.toolName,
       }, kind: 'suspend' as const }
     }
-    return { execute: async () => authorization.decision === 'deny'
-      ? authorization.result : executePrepared(name, args, callId), kind: 'execute' as const }
+    return { execute: async (signal?: AbortSignal) => authorization.decision === 'deny'
+      ? authorization.result : executePrepared(name, args, callId, signal), kind: 'execute' as const }
   }
   return { executeTool, prepareTool }
 }

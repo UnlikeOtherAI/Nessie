@@ -868,6 +868,36 @@ runDatabaseTest('a home DM is enough to see an agent the entitlement excludes', 
   })
 })
 
+runDatabaseTest('an assistant DM nobody has talked in lists nothing, and still finds the assistant', async () => {
+  await withSeed(async (prisma, s) => {
+    // The Channels sidebar asks for the DM's own list the moment it opens. Its
+    // General is silent, so nothing is listed — and the empty answer must not
+    // fall through to the entitlement alone, which refuses every
+    // system-managed agent and would 404 A's own assistant.
+    const own = await listAgentConversationsForUser(prisma, {
+      agentId: s.paAgentId,
+      channelId: s.paChannelA,
+      organizationId: s.organizationId,
+      userId: s.userA,
+    })
+    assert.ok(own, 'A’s own assistant is found in A’s own DM')
+    assert.deepEqual(own.data, [])
+
+    // The arm is the caller's own DM, not anybody's: with B's taken away, B
+    // reaches the assistant through nothing, and is told nothing about it.
+    await prisma.agentBinding.deleteMany({ where: { channelId: s.paChannelB } })
+    assert.equal(
+      await listAgentConversationsForUser(prisma, {
+        agentId: s.paAgentId,
+        channelId: s.paChannelA,
+        organizationId: s.organizationId,
+        userId: s.userB,
+      }),
+      null,
+    )
+  })
+})
+
 runDatabaseTest('renaming: the starter and any room member may, General cannot', async () => {
   await withSeed(async (prisma, s) => {
     const started = await startAgentConversation(prisma, {

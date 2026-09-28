@@ -42,7 +42,8 @@ export const CreateAgentBodySchema = z.object({
   name: NonEmptyStringSchema,
   role: NonEmptyStringSchema.optional(),
   systemPrompt: z.string().optional(),
-  parentAgentId: z.string().optional(),
+  // Spawned-worker lineage controls document access and is server-owned.
+  parentAgentId: z.never().optional(),
   toolPolicy: z.record(z.string(), z.boolean()).optional(),
   provider: z.string().optional(),
   model: z.string().optional(),

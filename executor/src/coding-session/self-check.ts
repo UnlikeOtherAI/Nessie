@@ -61,6 +61,23 @@ export const runsAsWindowsServiceAccount = async (
   return sid !== undefined && SERVICE_ACCOUNT_SID.test(sid)
 }
 
+/**
+ * Whether this host may run anything as a person at all: never under a
+ * Windows service, whose account has no person's logins or profile and may be
+ * a system account. Every program a host starts meets it — a coding agent in
+ * its self-check below, a terminal before its program starts (`host.ts`).
+ */
+export const runsUnderWindowsService = async (input: {
+  platform?: NodeJS.Platform
+  received?: NodeJS.ProcessEnv
+  run?: CommandRunner
+} = {}): Promise<boolean> => {
+  const received = input.received ?? process.env
+  return (input.platform ?? process.platform) === 'win32' && (
+    received.NESSIE_EXECUTOR_SUPERVISOR === 'service' || await runsAsWindowsServiceAccount(input.run ?? runCommand, received)
+  )
+}
+
 const loggedIn = (agent: CodingAgentName, outcome: { code: number | null; stdout: string }): boolean => {
   if (agent === 'codex') return outcome.code === 0
   try {
@@ -89,11 +106,7 @@ export const runCodingSelfCheck = async (input: {
   const run = input.run ?? runCommand
   const platform = input.platform ?? process.platform
   const received = input.received ?? process.env
-  if (platform === 'win32' && (
-    received.NESSIE_EXECUTOR_SUPERVISOR === 'service' || await runsAsWindowsServiceAccount(run, received)
-  )) {
-    return { ok: false, reason: 'unsupported_supervisor' }
-  }
+  if (await runsUnderWindowsService({ platform, received, run })) return { ok: false, reason: 'unsupported_supervisor' }
   const options = { env: input.env, cwd: input.cwd }
   const [program, ...prefix] = input.config.command
   // Read-only probes side by side, so the help read adds no start time; they are judged in order below.

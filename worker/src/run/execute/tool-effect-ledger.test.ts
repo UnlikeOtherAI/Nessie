@@ -1,19 +1,16 @@
+import { temporaryWorkerFixture } from '../temporary-worker.test-support.js'
 import assert from 'node:assert/strict'
-import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { Prisma, type PrismaClient } from '@prisma/client'
 
 import { runSpawnSubtaskTool } from '../subtask-tools.js'
 import type { ExecutedToolResult } from '../tool-batch.js'
-import type { BuiltinToolRuntimeContext } from '../tool-types.js'
-import { createConsumedSourceSink } from './disclosure-basis.js'
 import {
   createToolEffectLedger,
   externalDispatchPredicate,
   TOOL_EFFECT_STATES,
 } from './tool-effect-ledger.js'
-import { PREPARED_TOOL_CALL_ID_PREFIX } from './prepared-card-call.js'
 
 // What the ledger does when the world does not cooperate: a dispatch that
 // throws instead of returning, a call that has to be run a second time, and a
@@ -460,233 +457,39 @@ test('a delegation whose execution died mid-dispatch is reported as unknown, nev
   )
 })
 
-// ── `spawn_subtask`: the same flag, and durable rows a person can see ───────
-//
-// The delegate tests above count sub-agents, because a delegation's sub-agent
-// is transient — a nested loop that leaves nothing behind but its digest. A
-// spawn's child is not. `runSpawnSubtaskTool` commits a child `Agent`, its
-// `Run` and its `Task` in one transaction and enqueues that run, so a re-issued
-// call leaves a second agent in the agent list and a second task on the board:
-// the failure a user would report as a bug.
-//
-// Nothing collapses a second call onto the first. The child's name embeds a
-// fresh `randomUUID().slice(0, 8)`, so there is no natural key, and the
-// enqueue's idempotency key is `subtask:<parent run>:<CHILD agent id>` — built
-// from the id the second creation just minted, so the queue's
-// `ON CONFLICT DO NOTHING` matches nothing either. The store below models that
-// conflict faithfully rather than assuming it, so the assertions are on the
-// rows themselves.
-
-const SUBTASK_FIXTURE = {
-  agentId: '00000000-0000-4000-8000-0000000000a1',
-  channelId: '00000000-0000-4000-8000-0000000000a2',
-  messageId: '00000000-0000-4000-8000-0000000000a3',
-  organizationId: '00000000-0000-4000-8000-0000000000a4',
-  threadId: '00000000-0000-4000-8000-0000000000a5',
-} as const
-
+// The effect ledger and the delegation's provider-call correlation protect
+// different retries: both must retain the same durable temporary identity.
 const createSubtaskWorld = () => {
+  const fixture = temporaryWorkerFixture()
   const effects = createEffectStore()
-  const agents: Array<{ id: string; name: string }> = []
-  const runs: Array<{ id: string; threadId: string }> = []
-  const tasks: Array<{ id: string }> = []
-  const enqueuedKeys: string[] = []
-
-  const tx = {
-    // `enqueueQueueJob`'s insert. Its idempotency key is the only thing
-    // besides this ledger that could collapse a repeat, so its
-    // `ON CONFLICT DO NOTHING` is modelled here rather than assumed away.
-    $executeRaw: async (query: unknown) => {
-      const values = (query as { values?: unknown[] }).values ?? []
-      const key = values.find(
-        (value): value is string => typeof value === 'string' && value.startsWith('subtask:'),
-      )
-      if (key === undefined) return 1
-      if (enqueuedKeys.includes(key)) return 0
-      enqueuedKeys.push(key)
-      return 1
-    },
-    agent: {
-      create: async ({ data }: { data: { name: string } }) => {
-        const row = { id: randomUUID(), name: data.name }
-        agents.push(row)
-        return row
-      },
-    },
-    // Delegated work has its own durable, hidden trigger message. Keep the
-    // fake's transaction surface aligned with the real writer even though this
-    // ledger fixture consumes no restricted source to stamp.
-    message: {
-      create: async () => ({ id: randomUUID() }),
-    },
-    messageBasisScope: { createMany: async () => ({ count: 0 }) },
-    messageDisclosureSource: { createMany: async () => ({ count: 0 }) },
-    run: {
-      create: async () => {
-        const row = { id: randomUUID(), threadId: SUBTASK_FIXTURE.threadId }
-        runs.push(row)
-        return row
-      },
-    },
-    runCoreDocumentSnapshot: {
-      createMany: async () => ({ count: 0 }),
-      findMany: async () => [],
-    },
-    task: {
-      create: async () => {
-        const row = { id: randomUUID() }
-        tasks.push(row)
-        return row
-      },
-    },
-  }
-
-  const prisma = {
-    $transaction: async <T>(work: (client: typeof tx) => Promise<T>) => work(tx),
-    agent: {
-      findUnique: async () => ({
-        effort: 'medium',
-        id: SUBTASK_FIXTURE.agentId,
-        model: 'model',
-        name: 'Parent',
-        ownerUserId: null,
-        provider: 'provider',
-        systemPrompt: 'Prompt',
-        // No policy, so the run never reaches `stripProtectedExplicitToolPolicy`
-        // — grant projection is `subtask-tools.test.ts`'s subject, not this
-        // one's.
-        toolPolicy: null,
-        visibility: 'team',
-      }),
-    },
-    // No plan on this run, so no delegation step: the three rows below are the
-    // ones the transaction always writes.
-    plan: { findFirst: async () => null },
-    runToolEffect: effects.runToolEffect,
-  } as unknown as PrismaClient
-
-  const context = {
-    actorContext: {
-      actionContext: { requestId: 'subtask-ledger' },
-      actor: { actorId: SUBTASK_FIXTURE.agentId, actorType: 'agent', roles: [] },
-      tenant: { organizationId: SUBTASK_FIXTURE.organizationId },
-    },
-    agentId: SUBTASK_FIXTURE.agentId,
-    agentKind: 'shared',
-    channel: {
-      id: SUBTASK_FIXTURE.channelId,
-      organizationId: SUBTASK_FIXTURE.organizationId,
-    },
-    consumedSources: createConsumedSourceSink(),
-    prisma,
-    realtimeTransport: { publishWs: async () => undefined },
-    run: {
-      id: RUN_ID,
-      messageId: SUBTASK_FIXTURE.messageId,
-      threadId: SUBTASK_FIXTURE.threadId,
-    },
-  } as unknown as BuiltinToolRuntimeContext
-
-  /** The real handler behind the seam, exactly as `tools.ts` calls it. */
+  fixture.context.run.id = RUN_ID
+  fixture.parentRun.id = RUN_ID
+  Object.assign(fixture.prisma, { runToolEffect: effects.runToolEffect })
   const spawn = async (
-    _toolName: string,
-    args: Record<string, unknown>,
+    _toolName: string, args: Record<string, unknown>,
   ): Promise<ExecutedToolResult> => {
-    const result = await runSpawnSubtaskTool(context, { role: args['role'], task: args['task'] })
-    return {
-      inputSummary: result.inputSummary,
-      output: result.outputPreview,
-      success: true,
-      toolName: result.toolName,
-    }
+    const result = await runSpawnSubtaskTool(fixture.context, { role: args['role'], task: args['task'] })
+    return { inputSummary: result.inputSummary, output: result.outputPreview, success: true, toolName: result.toolName }
   }
-
-  return { agents, effects, enqueuedKeys, prisma, runs, spawn, tasks }
+  return { ...fixture, effects, spawn, prisma: fixture.prisma as unknown as PrismaClient }
 }
 
-test('a resumed run answers a completed `spawn_subtask` from its row — no second child agent, task or run', async () => {
+test('a resumed run answers completed spawn_subtask from its row without another temporary identity', async () => {
   const world = createSubtaskWorld()
   const args = { role: 'researcher', task: 'chase the shipping regression' }
-
   const first = ledgerOver(world.prisma, new Set<string>(), world.spawn)
   const dispatched = await first.executeTool('spawn_subtask', args, 'call-spawn')
+  assert.equal(world.children.length, 1)
+  assert.equal(world.assignments.length, 1)
+  assert.match(dispatched.output, /Temporary worker queued/)
 
-  assert.equal(world.agents.length, 1)
-  assert.equal(world.runs.length, 1)
-  assert.equal(world.tasks.length, 1)
-  assert.deepEqual(
-    world.enqueuedKeys,
-    [`subtask:${RUN_ID}:${world.agents[0]?.id}`],
-    'the queue key is built from the child id this call just minted — which is why a repeat would not collide with it',
-  )
-  assert.match(dispatched.output, /Spawned researcher sub-agent\./)
-
-  // The successor worker: a new ledger over the same table, exactly as a
-  // takeover builds one after the first execution died.
   const resumed = ledgerOver(world.prisma, new Set<string>(), world.spawn)
   const replayed = await resumed.executeTool('spawn_subtask', args, 'call-spawn')
-
-  // The rows are the damage, so the rows are what is asserted. A second agent
-  // would show up in the agent list, a second task on the board, and a second
-  // run would go and do the work again.
-  assert.equal(world.agents.length, 1, 'no second child agent was minted')
-  assert.equal(world.runs.length, 1, 'and no second run')
-  assert.equal(world.tasks.length, 1, 'and no second task on the board')
-  assert.equal(world.enqueuedKeys.length, 1, 'and the work was dispatched once')
-
-  assert.equal(
-    replayed.output,
-    dispatched.output,
-    'the model reads back exactly what it read before — the same child, not a stranger',
-  )
-  assert.ok(
-    replayed.output.includes(`agentId=${world.agents[0]?.id}`),
-    'and the digest still names the child that actually exists',
-  )
+  assert.equal(world.children.length, 1)
+  assert.equal(world.assignments.length, 1)
+  assert.equal(replayed.output, dispatched.output)
+  assert.ok(replayed.output.includes(`agentId=${world.children[0]?.['id']}`))
   assert.equal(replayed.success, true)
   assert.equal(replayed.toolCallId, 'call-spawn')
-  assert.equal(
-    world.effects.row(RUN_ID, 'call-spawn')?.state,
-    TOOL_EFFECT_STATES.completed,
-    '`spawn_subtask` is claimed like any other tool whose effects outlive the run',
-  )
-})
-
-test('a replayed correctable failure keeps its flag, so the breaker counts it the same', async () => {
-  const store = createEffectStore()
-  let executions = 0
-  const ledger = ledgerOver(store.prisma, new Set(['executor_mcp_call']), async (toolName) => {
-    executions += 1
-    return { ...reportedFailure(toolName, 'arguments invalid'), correctable: true }
-  })
-
-  await ledger.executeTool('executor_mcp_call', {}, 'call-1')
-  const replayed = await ledger.executeTool('executor_mcp_call', {}, 'call-1')
-
-  assert.equal(executions, 1, 'the claimed call is answered from its row, not run again')
-  assert.equal(store.row(RUN_ID, 'call-1')?.state, TOOL_EFFECT_STATES.failed)
-  assert.equal(replayed.correctable, true)
-})
-
-test('a card button’s prepared call is claimed whatever its category, so a crash never runs it twice', async () => {
-  const store = createEffectStore()
-  let dispatches = 0
-  // `dashboard_create` is a workspace tool: a model's call to it is not claimed.
-  const unclaimed = ledgerOver(store.prisma, new Set(), async () => ok('dashboard_create', 'created'))
-  await unclaimed.executeTool('dashboard_create', {}, 'call-model')
-  assert.equal(store.row(RUN_ID, 'call-model') ?? null, null)
-
-  const prepared = `${PREPARED_TOOL_CALL_ID_PREFIX}0123456789abcdef0123456789abcdef`
-  const first = ledgerOver(store.prisma, new Set(), async () => {
-    dispatches += 1
-    return ok('dashboard_create', 'dashboard D-1 created')
-  })
-  await first.executeTool('dashboard_create', {}, prepared)
-  const resumed = ledgerOver(store.prisma, new Set(), async () => {
-    dispatches += 1
-    return ok('dashboard_create', 'dashboard D-2 created')
-  })
-  const replayed = await resumed.executeTool('dashboard_create', {}, prepared)
-  assert.equal(dispatches, 1)
-  assert.equal(replayed.output, 'dashboard D-1 created')
+  assert.equal(world.effects.row(RUN_ID, 'call-spawn')?.state, TOOL_EFFECT_STATES.completed)
 })

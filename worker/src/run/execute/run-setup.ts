@@ -1,3 +1,8 @@
+import type { RunExecutionSetup } from './run-setup-contract.js'
+import {
+  holdsProjectWriteTools, isProjectDelegatedRun, resolveProjectDelegatedToolIds, resolveWithheldRunToolIds,
+} from './run-tool-admission.js'
+export { runArmToolIds, type RunExecutionSetup } from './run-setup-contract.js'
 import { markRecallsInjected } from '@nessie/memory'
 import { loadActivePersonalBrowserAccessForRun } from '@nessie/browser-cloud'
 import {
@@ -7,14 +12,11 @@ import {
   CONVERSATION_REFERENCE_TOOL_ID,
   attributionFromActorContext,
   BUILTIN_TOOL_DEFINITIONS,
-  TODO_TOOL_DEFINITIONS,
-  type ProviderMessage,
 } from '@nessie/runtime'
 import { APPROVAL_ACTIONS, TICKET_WORK_PURPOSE, type RunExecuteJobPayload } from '@nessie/schemas'
 import { fileServiceFor } from '../file-service.js'
 import { launchConversationScope } from '../executor-host-output.js'
-import type { ExecutorToolset } from '../executor-toolset.js'
-import { buildMcpToolset, type McpToolset } from '../mcp-toolset.js'
+import { buildMcpToolset } from '../mcp-toolset.js'
 import { createRunDeepWaterBinder } from '../deepwater-run-binder.js'
 import { loadAgentTodoPromptFacts } from '@nessie/team-admin'
 import { isPersonalAssistantPresenceRun, resolveAgentTools } from '../tool-policy.js'
@@ -28,7 +30,6 @@ import {
   admitRunCheckpoint,
   buildCheckpointInjection,
   loadRunCheckpointForRun,
-  type LoadedRunCheckpoint,
 } from './checkpoint.js'
 import {
   buildMemoryContext,
@@ -53,16 +54,13 @@ import { loadEmailConversationContext } from './email-conversation-context.js'
 import { loadToolSelection } from './tool-registry.js'
 import {
   ticketWorkRecallSkipped,
-  TICKET_WORK_PERSON_TOOL_IDS,
-  TICKET_WORK_PROJECT_TOOL_IDS,
   withoutEndedWorkWrites,
 } from './ticket-work-setup.js'
 import {
   prepareTicketWorkRun,
-  TICKET_WORK_STANDING_WITHHELD_TOOL_IDS,
   withoutMcpTools,
 } from './ticket-work-standing-gate.js'
-import type { ExecutionDependencies, RetrievedMemory, RunContext } from './types.js'
+import type { ExecutionDependencies, RunContext } from './types.js'
 import {
   browserLoginRequestPromptTools,
   hasCardPromptTools,
@@ -75,155 +73,6 @@ import {
 // Everything the agentic loop needs, assembled once: the agent's toolset, its
 // conversation window, retrieved memories, any checkpoint left by an earlier
 // incomplete run, and the resulting model prompt.
-
-const DELEGATE_TOOL_ID = 'delegate'
-const TODO_TOOL_IDS = new Set(TODO_TOOL_DEFINITIONS.map((tool) => tool.id))
-/**
- * The project tools a shared agent may be lent in its project channel. Editing
- * or deleting a comment and removing a file stay off it: a shared agent may
- * only change what it authored, and v1 keeps those to the Personal Assistant.
- */
-export const PEER_PROJECT_TOOL_IDS: ReadonlySet<string> = new Set([
-  'ticket_list', 'ticket_read', 'ticket_board_read', 'ticket_board_create',
-  'ticket_create', 'ticket_update', 'ticket_assign', 'ticket_move', 'ticket_transition',
-  'ticket_checklist_read', 'ticket_checklist_apply', 'ticket_checklist_step_update',
-  'ticket_labels_read', 'ticket_label_create', 'ticket_comment_list', 'ticket_comment_add',
-  'ticket_attachment_list', 'ticket_attachment_add',
-])
-
-/**
- * Whether a run may be lent project tools at all, before the binding is
- * checked: a shared agent, in a project's channel, on a turn a real person
- * started (or a bounded durable peer request carried).
- *
- * A `ticket.work` run is decided by its own arm, first, so it can never be
- * admitted through the person-started arms below: it acts as the agent with
- * no person behind it, whatever its actor context says. It is admitted when a
- * shared agent works a ticket of this channel's own project — the work record
- * run setup re-read (`ticketWorkProjectId`) — and the caller still checks the
- * agent's live binding here (docs/standards/ticket-work.md → "A `ticket.work`
- * run acts as the agent").
- */
-export const isProjectDelegatedRun = (run: {
-  agentKind: string
-  channelProjectId: string | null
-  actorType: string
-  interactive: boolean
-  purpose?: string | null
-  /** The project of the work record a `ticket.work` run serves; null when none matched. */
-  ticketWorkProjectId?: string | null
-}): boolean => {
-  if (run.purpose === TICKET_WORK_PURPOSE) {
-    return run.agentKind === 'shared'
-      && run.channelProjectId !== null
-      && run.ticketWorkProjectId === run.channelProjectId
-  }
-  return run.agentKind === 'shared'
-    && run.channelProjectId !== null
-    && run.actorType === 'user'
-    && (run.interactive || run.purpose === 'agent.peer_delegation' || run.purpose === 'channel.policy')
-}
-
-/**
- * The project tools admitted for this run: none unless the run is a real
- * project delegation, and then only the peer set's tools the agent's policy
- * explicitly grants — for a `ticket.work` run, only those with an agent task
- * actor (`TICKET_WORK_PROJECT_TOOL_IDS`). Pure, so the admission can be pinned
- * without a run.
- */
-export const resolveProjectDelegatedToolIds = (
-  projectDelegation: boolean,
-  toolPolicy: Record<string, boolean> | null,
-  ticketWork = false,
-): Set<string> => new Set(
-  projectDelegation
-    ? BUILTIN_TOOL_DEFINITIONS
-      .filter(
-        (tool) =>
-          PEER_PROJECT_TOOL_IDS.has(tool.id)
-          && (!ticketWork || TICKET_WORK_PROJECT_TOOL_IDS.has(tool.id))
-          && tool.projectDelegatedOnly
-          && toolPolicy?.[tool.id] === true,
-      )
-      .map((tool) => tool.id)
-    : [],
-)
-
-/**
- * Whether the run was offered a lent project tool that writes — the fact
- * memory recall narrows on (`requiresProjectWriteRecallContainment`).
- * Structural: a lent, offered id whose definition is not `safe`.
- */
-export const holdsProjectWriteTools = (
-  projectDelegatedToolIds: ReadonlySet<string>,
-  resolvedToolIds: ReadonlySet<string>,
-): boolean => BUILTIN_TOOL_DEFINITIONS.some(
-  (tool) => !tool.safe && projectDelegatedToolIds.has(tool.id) && resolvedToolIds.has(tool.id),
-)
-
-/**
- * Tools this run withholds whatever its policy grants, so the model is never
- * shown a tool it cannot call: `delegate` on a DeepWater launch turn (the
- * handoff guard refuses the call, so result delivery cannot hide inside a
- * sub-agent), and the to-do builtins on an agent whose owner has to-dos off (an
- * owner-configured capability, not a registry grant).
- *
- * Handed to `resolveAgentTools` so the availability set and the catalog both
- * omit them before any provider-facing projection is built.
- */
-export const resolveWithheldRunToolIds = (input: {
-  isHandoffTurn: boolean
-  todosEnabled: boolean
-  /** A `ticket.work` run: never the tools that act for a person (`ticket-work-setup.ts`). */
-  ticketWork?: boolean
-  /** A standing `ticket.work` run: nothing that reaches past Nessie either (`ticket-work-standing-gate.ts`). */
-  ticketWorkStanding?: boolean
-}): ReadonlySet<string> => new Set([
-  ...(input.isHandoffTurn ? [DELEGATE_TOOL_ID] : []),
-  ...(input.todosEnabled ? [] : TODO_TOOL_IDS),
-  ...(input.ticketWork ? TICKET_WORK_PERSON_TOOL_IDS : []),
-  ...(input.ticketWorkStanding ? TICKET_WORK_STANDING_WITHHELD_TOOL_IDS : []),
-])
-
-export type RunExecutionSetup = {
-  allowedToolIds: Set<string>
-  /** The checkpoint this run claimed, if any — its generation seeds the next. */
-  checkpoint: LoadedRunCheckpoint | null
-  /**
-   * `personalAssistantOnly` tool ids this run's global-agent blueprint may
-   * exercise (D3). Empty for every ordinary run, including the PA's — it passes
-   * on its own `agentKind` arm. Carried on the setup so the per-call gate in
-   * `authorizeToolExecution` judges the exact set toolset assembly offered.
-   */
-  identityToolIds: ReadonlySet<string>
-  projectDelegatedToolIds: ReadonlySet<string>
-  /** The third arm's verbs, resolved once like the other two (`project-operator-admission.ts`). */
-  projectOperatorToolIds: ReadonlySet<string>
-  /** A live person's own interactive turn, which a `requiresLiveRequester` verb needs on every arm. */
-  liveRequester: boolean
-  executorToolset: ExecutorToolset
-  initialMessages: ProviderMessage[]
-  mcpToolset: McpToolset
-  memories: RetrievedMemory[]
-  resolvedToolIds: Set<string>
-  selectedOperationIds: Set<string> | null
-  toolPolicy: Record<string, boolean> | null
-}
-
-/**
- * The three arm sets the per-call gate reads, resolved together at setup: the
- * identity arm, the project lend and the project-operator arm. Handed to the
- * loop as one, so a new arm cannot reach toolset assembly and miss the gate.
- */
-export const runArmToolIds = (setup: RunExecutionSetup): Pick<
-  RunExecutionSetup,
-  'identityToolIds' | 'liveRequester' | 'projectDelegatedToolIds' | 'projectOperatorToolIds'
-> => ({
-  identityToolIds: setup.identityToolIds,
-  liveRequester: setup.liveRequester,
-  projectDelegatedToolIds: setup.projectDelegatedToolIds,
-  projectOperatorToolIds: setup.projectOperatorToolIds,
-})
 
 export const prepareRunExecution = async (
   deps: ExecutionDependencies,
@@ -469,7 +318,9 @@ export const prepareRunExecution = async (
   // A `ticket.work` run recalls nothing: its context is its kickoff and the
   // filtered window above, and recall from its own thread would bring back
   // exactly the messages that filter keeps out (`ticketWorkRecallSkipped`).
-  const recall = !ticketWorkRecallSkipped(payload.actorContext)
+  // Each delegated assignment has its own brief and thread. Automatically
+  // recalling another assignment or the specialist's private DM defeats that isolation.
+  const recall = !ticketWorkRecallSkipped(payload.actorContext) && !context.run.delegationInvocationId
   const memories = recall
     ? await retrieveRelevantMemories(deps, context, payload, input.prompt, liveEntitlements, {
         holdsProjectWriteTools: projectWriteRecall,
@@ -598,6 +449,13 @@ export const prepareRunExecution = async (
         hasListTool: resolvedToolIds.has(AGENT_CONVERSATIONS_LIST_TOOL_ID),
         hasReferenceTool: resolvedToolIds.has(CONVERSATION_REFERENCE_TOOL_ID),
         hasStartTool: resolvedToolIds.has(AGENT_CONVERSATION_START_TOOL_ID),
+      },
+      specialists: {
+        hasDelegate: resolvedToolIds.has('delegate'),
+        hasHistoryLookup: resolvedToolIds.has('history_lookup'),
+        hasSpawnSubtask: resolvedToolIds.has('spawn_subtask'),
+        hasSpecialistDelegate: resolvedToolIds.has('agent_specialist_delegate'),
+        hasSpecialistStatus: resolvedToolIds.has('agent_specialist_status'),
       },
       hasCardTool: hasCardPromptTools(resolvedToolIds),
       hasBrowserLoginRequestTool: browserLoginRequestPromptTools(resolvedToolIds),

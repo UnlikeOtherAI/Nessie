@@ -12,8 +12,9 @@ import {
 import { runAgenticLoop } from './agentic-loop.js'
 import { buildContextPlan } from './context-window.js'
 import { builtinCatalogOperations } from './tool-catalog-adapter.js'
-import type { DelegateRunner } from './delegate.js'
+import type { DelegateExecuteContext, DelegateRunner } from './delegate.js'
 import { HISTORY_LOOKUP_BUDGET } from './run-budget.js'
+import { inlineWorkerSignal } from './inline-worker-policy.js'
 import { summarizeToolInput } from './tool-util.js'
 import type { AgenticToolResult } from './tools.js'
 import type { ToolActorContext, ToolAuthorizationDecision } from './execute/tool-authorization.js'
@@ -35,6 +36,8 @@ Rules:
 - ${AGENT_SECRET_SAFETY_INSTRUCTION}`
 
 export type HistoryLookupContext = {
+  signal?: AbortSignal
+  wrapToolCall?: DelegateExecuteContext['wrapToolCall']
   /** The same pre-dispatch gate the main loop runs, for the nested tool name. */
   authorizeSubAgentTool: (
     toolName: string,
@@ -122,8 +125,10 @@ export const runHistoryLookup = async (
     ),
   ]
 
+  const signal = inlineWorkerSignal(HISTORY_LOOKUP_BUDGET.maxWallclockMs, ctx.signal)
   const loopResult = await runAgenticLoop({
     budget: HISTORY_LOOKUP_BUDGET,
+    checkCancelled: async () => signal.aborted,
     callbacks: {
       onIterationStart: async () => undefined,
       onToolCallStart: async () => undefined,
@@ -132,6 +137,7 @@ export const runHistoryLookup = async (
       onBudgetExhausted: async () => undefined,
     },
     executeTool: async (toolName, toolArgs, toolCallId) => {
+      signal.throwIfAborted()
       if (toolName === TOOL_CATALOG_NAME) {
         const result = catalog.execute(toolArgs)
         return { ...result, inputSummary: summarizeToolInput(toolArgs) }
@@ -154,24 +160,29 @@ export const runHistoryLookup = async (
             success: false,
           }
       }
-      return ctx.executeBuiltinTool(toolName, boundArgs, toolCallId, authorization.toolActorContext)
+      const dispatch = () => ctx.executeBuiltinTool(toolName, boundArgs, toolCallId,
+        authorization.toolActorContext)
+      return ctx.wrapToolCall ? ctx.wrapToolCall(toolName, boundArgs, dispatch) : dispatch()
     },
     initialMessages,
     getToolSnapshot: () => catalog.snapshot(),
     contextPlanForTools: (schemaTokens) => buildContextPlan({ model: null,
       toolSchemaTokens: schemaTokens }),
-    runInference: (messages, captured, _options, snapshot) =>
-      ctx.runInference(
+    runInference: (messages, captured, _options, snapshot) => {
+      signal.throwIfAborted()
+      return ctx.runInference(
         messages,
         snapshot?.descriptors ?? catalog.snapshot().descriptors,
-        captured && {
-          toolResults: captured.toolResults.map((toolResult) => ({
+        {
+          signal,
+          toolResults: (captured?.toolResults ?? []).map((toolResult) => ({
             output: toolResult.output,
             success: toolResult.success,
             toolName: toolResult.toolName ?? '',
           })),
         },
-      ),
+      )
+    },
     tools: catalog.snapshot().descriptors,
   })
 

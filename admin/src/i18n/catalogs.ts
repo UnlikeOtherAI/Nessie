@@ -230,6 +230,13 @@ import itAgentPage from './locales/it/agentPage.json'
 import esStatusSentences from './locales/es/statusSentences.json'
 import esAgentPage from './locales/es/agentPage.json'
 import type { Language } from './languages'
+import enGBSpecialistTeams from './locales/en-GB/specialistTeams.json'
+import enUSSpecialistTeams from './locales/en-US/specialistTeams.json'
+import csSpecialistTeams from './locales/cs/specialistTeams.json'
+import deSpecialistTeams from './locales/de/specialistTeams.json'
+import frSpecialistTeams from './locales/fr/specialistTeams.json'
+import itSpecialistTeams from './locales/it/specialistTeams.json'
+import esSpecialistTeams from './locales/es/specialistTeams.json'
 import { translationNamespaces, type TranslationNamespace } from './namespaces'
 
 export const catalogs = {
@@ -252,6 +259,7 @@ export const catalogs = {
     agentConversations: enGBAgentConversations,
     agents: enGBAgents,
     agentPage: enGBAgentPage,
+    specialistTeams: enGBSpecialistTeams,
     opsBudget: enGBOpsBudget,
     operations: enGBOperations,
     billing: enGBBilling,
@@ -287,6 +295,7 @@ export const catalogs = {
     agentConversations: enUSAgentConversations,
     agents: enUSAgents,
     agentPage: enUSAgentPage,
+    specialistTeams: enUSSpecialistTeams,
     opsBudget: enUSOpsBudget,
     operations: enUSOperations,
     billing: enUSBilling,
@@ -322,6 +331,7 @@ export const catalogs = {
     agentConversations: csAgentConversations,
     agents: csAgents,
     agentPage: csAgentPage,
+    specialistTeams: csSpecialistTeams,
     opsBudget: csOpsBudget,
     operations: csOperations,
     billing: csBilling,
@@ -357,6 +367,7 @@ export const catalogs = {
     agentConversations: deAgentConversations,
     agents: deAgents,
     agentPage: deAgentPage,
+    specialistTeams: deSpecialistTeams,
     opsBudget: deOpsBudget,
     operations: deOperations,
     billing: deBilling,
@@ -392,6 +403,7 @@ export const catalogs = {
     agentConversations: frAgentConversations,
     agents: frAgents,
     agentPage: frAgentPage,
+    specialistTeams: frSpecialistTeams,
     opsBudget: frOpsBudget,
     operations: frOperations,
     billing: frBilling,
@@ -427,6 +439,7 @@ export const catalogs = {
     agentConversations: itAgentConversations,
     agents: itAgents,
     agentPage: itAgentPage,
+    specialistTeams: itSpecialistTeams,
     opsBudget: itOpsBudget,
     operations: itOperations,
     billing: itBilling,
@@ -462,6 +475,7 @@ export const catalogs = {
     agentConversations: esAgentConversations,
     agents: esAgents,
     agentPage: esAgentPage,
+    specialistTeams: esSpecialistTeams,
     opsBudget: esOpsBudget,
     operations: esOperations,
     billing: esBilling,

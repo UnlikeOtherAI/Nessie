@@ -63,6 +63,8 @@ import {
   runWorkflowUpdateTool,
   runTeamSearchTool,
   runAgentPeerDelegateTool,
+  runAgentSpecialistsReadTool, runAgentSpecialistsSetTool,
+  runAgentSpecialistsRemoveTool, runAgentSpecialistsPresentTool,
   runTicketBoardCreateTool,
   runTicketChecklistApplyTool,
   runTicketChecklistReadTool,
@@ -85,6 +87,7 @@ import {
   runWebSearchTool,
 } from './content-tools.js'
 import { runSpawnSubtaskTool } from './subtask-tools.js'
+import { runAgentSpecialistDelegateTool, runAgentSpecialistStatusTool } from './delegation/tools.js'
 import { summarizeToolInput, wrapTool } from './tool-util.js'
 import { dispatchKbTool } from './kb-tool-dispatch.js'
 import { dispatchMessageReadTool } from './message-read-dispatch.js'
@@ -205,6 +208,18 @@ const executeBuiltinToolUncorrected = async (
       )
     case 'agent_peer_delegate':
       return wrapTool(inputSummary, () => runAgentPeerDelegateTool(context, args))
+    case 'agent_specialist_delegate':
+      return wrapTool(inputSummary, () => runAgentSpecialistDelegateTool(context, args))
+    case 'agent_specialist_status':
+      return wrapTool(inputSummary, () => runAgentSpecialistStatusTool(context, args))
+    case 'agent_specialists_read':
+      return wrapTool(inputSummary, () => runAgentSpecialistsReadTool(context, args))
+    case 'agent_specialists_set':
+      return wrapTool(inputSummary, () => runAgentSpecialistsSetTool(context, args))
+    case 'agent_specialists_remove':
+      return wrapTool(inputSummary, () => runAgentSpecialistsRemoveTool(context, args))
+    case 'agent_specialists_present':
+      return wrapTool(inputSummary, () => runAgentSpecialistsPresentTool(context, args))
     case 'workflow_transform_preview':
       return wrapTool(inputSummary, () =>
         runWorkflowTransformPreviewTool(

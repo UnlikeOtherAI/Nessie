@@ -1,0 +1,112 @@
+import assert from 'node:assert/strict'
+
+import { startRoomHarness, type Room, type RoomHarness } from './room-run-harness.js'
+import { runDatabaseTest } from './support.js'
+
+// A person asks their own Personal Assistant, in its DM, about their mail, end
+// to end through the real run executor with only inference pointed at the mock
+// provider.
+//
+// Seen live: the answer came back with "This reply used sources that aren't
+// available to everyone who can read this channel" and a Share button, in a
+// conversation nobody else can read. A Gmail read stamps the mailbox owner's
+// user scope, and the owner's own assistant DM did not imply it. The DM's key
+// and its one member both name that person, so it now does
+// (docs/standards/disclosure-boundaries.md → "A sole reader").
+
+const QUESTION = 'Anything new from Jana?'
+const ANSWER = 'I could not read your mail yet: grant Gmail access with the button above.'
+
+// The read runs against a Google account that lacks the Gmail scope, so the
+// tool stamps the owner's scope and posts its grant card without a network
+// call — the same stamp a successful read makes before it fetches anything.
+const READ_MAIL = [{ arguments: { query: 'from:jana' }, toolName: 'gmail_search' }]
+
+const seedPersonalAssistantDm = async (harness: RoomHarness, room: Room): Promise<Room> => {
+  const { prisma } = harness
+  const assistant = await prisma.agent.create({
+    data: {
+      agentKind: 'personal_assistant',
+      delegationMode: 'act_as_requesting_user',
+      name: 'Personal Assistant',
+      organizationId: room.organizationId,
+      surfacePolicy: 'dm_only',
+      systemManaged: true,
+    },
+  })
+  const dm = await prisma.channel.create({
+    data: {
+      dmKey: `pa:${room.organizationId}:${room.ownerId}`,
+      label: 'Personal Assistant',
+      members: { create: { userId: room.ownerId } },
+      organizationId: room.organizationId,
+      projectId: room.projectId,
+      systemChannelType: 'personal_assistant',
+      teamId: room.teamId,
+      type: 'dm',
+      visibility: 'private',
+    },
+  })
+  await prisma.agentBinding.create({ data: { agentId: assistant.id, channelId: dm.id } })
+  const thread = await prisma.thread.create({ data: { channelId: dm.id } })
+  await prisma.commsConnection.create({
+    data: {
+      externalTenantId: 'google',
+      externalUserId: `owner-${room.ownerId}@example.test`,
+      organizationId: room.organizationId,
+      ownerUserId: room.ownerId,
+      provider: 'google',
+    },
+  })
+  return { ...room, agentId: assistant.id, roomId: dm.id, roomThreadId: thread.id }
+}
+
+const grantCardPosted = async (harness: RoomHarness, dm: Room): Promise<boolean> =>
+  (await harness.prisma.message.count({
+    where: { metadata: { equals: 'google_scope_request', path: ['card', 'kind'] }, threadId: dm.roomThreadId },
+  })) === 1
+
+runDatabaseTest('a Personal Assistant answering from its owner\'s mail', async (t) => {
+  const harness = await startRoomHarness()
+  t.after(harness.close)
+
+  await t.test('in the owner\'s own DM the answer carries no restriction', async (st) => {
+    const room = await harness.seedRoom(st, ['Ondrej'])
+    const dm = await seedPersonalAssistantDm(harness, room)
+
+    const { posted, runId } = await harness.ask(dm, {
+      asUserId: room.ownerId,
+      question: QUESTION,
+      text: ANSWER,
+      toolCalls: READ_MAIL,
+    })
+
+    assert.equal(await grantCardPosted(harness, dm), true, 'the Gmail read ran as the owner')
+    assert.deepEqual(posted.basisScopes, [])
+    assert.equal(await harness.prisma.runBasisScope.count({ where: { runId } }), 0)
+    assert.equal(await harness.readableBy(dm, room.ownerId, posted), true)
+  })
+
+  await t.test('a DM that has gained a second member keeps the owner\'s restriction', async (st) => {
+    const room = await harness.seedRoom(st, ['Ondrej', 'Colleague'])
+    const dm = await seedPersonalAssistantDm(harness, room)
+    const colleagueId = room.people['Colleague']!
+    // Nothing in the product adds a member to a system DM (`canModifyChannel`
+    // refuses them all); this proves the membership half of the rule.
+    await harness.prisma.channelMember.create({ data: { channelId: dm.roomId, userId: colleagueId } })
+
+    const { posted } = await harness.ask(dm, {
+      asUserId: room.ownerId,
+      question: QUESTION,
+      text: ANSWER,
+      toolCalls: READ_MAIL,
+    })
+
+    assert.equal(await grantCardPosted(harness, dm), true, 'the Gmail read ran as the owner')
+    assert.deepEqual(posted.basisScopes.map(({ scopeId, scopeType }) => ({ scopeId, scopeType })), [
+      { scopeId: room.ownerId, scopeType: 'user' },
+    ])
+    assert.equal(await harness.readableBy(dm, room.ownerId, posted), true)
+    assert.equal(await harness.readableBy(dm, colleagueId, posted), false)
+  })
+})
