@@ -13,7 +13,7 @@
     "objectType": "Typ zákaznického objektu",
     "displayNameAttribute": "Atribut zobrazovaného jména",
     "emailAttribute": "E-mailový atribut (volitelné)",
-    "connected": "Váš účet DeepCRM je připojen.",
+    "connected": "Přihlášení k DeepCRM je uloženo. Přístup k zákazníkům se ověří při procházení.",
     "connectNeeded": "Pro zobrazení zákazníků připojte svůj účet DeepCRM.",
     "connectMine": "Připojit můj účet",
     "reconnectMine": "Znovu připojit můj účet",
