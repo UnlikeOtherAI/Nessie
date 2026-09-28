@@ -1,9 +1,21 @@
 import { z } from 'zod'
 import { AgentCardDiagramSchema, AgentCardSpecSchema, OutcomeJobSetupProposalSchema } from '@nessie/schemas'
+import { BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
 
 type Proposal = z.infer<typeof OutcomeJobSetupProposalSchema>
+type ProfileNames = ReadonlyMap<string, string>
+const builtinNames = new Map(BUILTIN_TOOL_DEFINITIONS.map((tool) => [tool.id, tool.label]))
+const profileName = (id: string | undefined, profiles: ProfileNames, fallback: string): string => {
+  if (!id) return fallback
+  const label = profiles.get(id)
+  if (!label) throw new Error('A selected model profile is no longer available; revise the proposal.')
+  return label
+}
+const toolNames = (ids: string[]): string => ids.map((id) => builtinNames.get(id) ?? id).join(', ') || 'none'
+const endpointName = (id: string | undefined, key: string | undefined,
+  names: ReadonlyMap<string, string>): string => names.get(id ?? key ?? '') ?? 'Unresolved agent'
 
-const proposalLines = (proposal: Proposal): string[] => [
+const proposalLines = (proposal: Proposal, names: ReadonlyMap<string, string>, profiles: ProfileNames): string[] => [
   `Audience: ${proposal.scope.audience.kind}${proposal.scope.audience.kind === 'project'
     ? ` (${proposal.scope.audience.projectId})` : ''}`,
   `Destination: ${proposal.scope.destination
@@ -18,14 +30,17 @@ const proposalLines = (proposal: Proposal): string[] => [
     ? `${proposal.estimate.amountCents / 100} ${proposal.estimate.currency} per ${proposal.estimate.unit}; `
       + `${proposal.estimate.source}, as of ${proposal.estimate.asOf}` : 'unavailable; budget still applies'}`,
   ...proposal.proposedAgents.map((agent) => `New agent ${agent.key}: ${agent.name}; role ${agent.role}; `
-    + `profile ${agent.routingProfileId ?? 'installation default'}; tools ${agent.toolIds.join(', ') || 'none'}; `
+    + `profile ${profileName(agent.routingProfileId, profiles, 'installation default')}; `
+    + `tools ${toolNames(agent.toolIds)}; `
     + `instructions: ${agent.instructions}`),
-  ...proposal.members.map((member) => `Assignment: ${member.coordinatorAgentId ?? member.proposedCoordinatorKey}`
-    + ` → ${member.specialistAgentId ?? member.proposedAgentKey}; ${member.purpose}; ${member.lifetime}; `
-    + `profile ${member.routingProfileId ?? 'agent default'}`),
+  ...proposal.members.map((member) => `Assignment: ${endpointName(member.coordinatorAgentId,
+    member.proposedCoordinatorKey, names)} → ${endpointName(member.specialistAgentId,
+    member.proposedAgentKey, names)}; ${member.purpose}; ${member.lifetime}; `
+    + `profile ${profileName(member.routingProfileId, profiles, 'agent default')}`),
 ]
 
-const proposalDiagram = (proposal: Proposal, names: ReadonlyMap<string, string>, leadAgentId: string) => {
+const proposalDiagram = (proposal: Proposal, names: ReadonlyMap<string, string>,
+  profiles: ProfileNames, leadAgentId: string) => {
   if (proposal.diagram) return AgentCardDiagramSchema.parse(proposal.diagram)
   const nodes = [{ id: 'lead', label: names.get(leadAgentId) ?? 'Job lead', kind: 'agent',
     status: 'ready', detail: 'Accountable for this outcome and final review.' }]
@@ -34,7 +49,8 @@ const proposalDiagram = (proposal: Proposal, names: ReadonlyMap<string, string>,
     const id = `proposed_${nodes.length}`
     idByEndpoint.set(agent.key, id)
     nodes.push({ id, label: agent.name, kind: 'agent', status: 'needs_setup',
-      detail: `${agent.role}; profile ${agent.routingProfileId ?? 'default'}; tools ${agent.toolIds.join(', ') || 'none'}` })
+      detail: `${agent.role}; profile ${profileName(agent.routingProfileId, profiles, 'default')}; `
+        + `tools ${toolNames(agent.toolIds)}` })
   }
   for (const member of proposal.members) {
     const agentId = member.specialistAgentId
@@ -56,8 +72,10 @@ const proposalDiagram = (proposal: Proposal, names: ReadonlyMap<string, string>,
 }
 
 export const proposalCard = (proposal: Proposal, title: string,
-  names: ReadonlyMap<string, string>, leadAgentId: string) => {
-  const text = proposalLines(proposal).join('\n\n')
+  names: ReadonlyMap<string, string>, profiles: ProfileNames, leadAgentId: string) => {
+  const allNames = new Map(names)
+  for (const agent of proposal.proposedAgents) allNames.set(agent.key, agent.name)
+  const text = proposalLines(proposal, allNames, profiles).join('\n\n')
   const chunks: string[] = []
   for (let at = 0; at < text.length; at += 1900) chunks.push(text.slice(at, at + 1900))
   if (chunks.length > 11) throw new Error('The setup is too long for one review card; shorten its instructions and scope.')
@@ -65,7 +83,7 @@ export const proposalCard = (proposal: Proposal, title: string,
     schemaVersion: 1, title: `Approve setup: ${title}`.slice(0, 120),
     message: 'Review this team, action scope and budget once. Accept starts authorized setup and execution; '
       + 'Edit or decline returns your choice to the lead.',
-    blocks: [proposalDiagram(proposal, names, leadAgentId),
+    blocks: [proposalDiagram(proposal, allNames, profiles, leadAgentId),
       ...chunks.map((markdown) => ({ type: 'text', markdown }))],
     actions: [
       { key: 'accept', label: 'Accept', style: 'primary', submits: true },
