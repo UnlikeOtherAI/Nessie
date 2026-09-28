@@ -1,0 +1,47 @@
+import type { FastifyReply } from 'fastify'
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import { z } from 'zod'
+
+import { sendApiError } from '../lib/api.js'
+import type { RouteDeps } from './types.js'
+
+/**
+ * Editing an existing agent must derive model availability from that agent's
+ * team, not from whichever team the editor happened to select in this session.
+ * The id is resolved server-side so this read cannot turn a team id into a
+ * capability or disclose an inaccessible agent.
+ */
+export const AgentModelTeamQuerySchema = z.object({
+  agentId: z.string().uuid().optional(),
+}).strict()
+
+/**
+ * The team a model picker answers for: the agent's own when `agentId` names
+ * one the caller may see, else the session's. `GET /api/agents/models` and
+ * `GET /api/inference/model-tiers` both read it, so the options and the levels
+ * laid over them always describe the same team.
+ *
+ * An agent the caller may not see is answered `404 AGENT_NOT_FOUND` — the same
+ * as one that does not exist — and resolves to null.
+ */
+export const resolveAgentModelTeam = async (
+  deps: Pick<RouteDeps, 'isAgentAccessibleToActor' | 'prisma'>,
+  actorContext: AuthorizedActionContext,
+  reply: FastifyReply,
+  agentId: string | undefined,
+): Promise<{ teamId: string | null } | null> => {
+  if (!agentId) return { teamId: actorContext.tenant.teamId ?? null }
+  const agent = await deps.prisma.agent.findFirst({
+    select: { id: true, teamId: true },
+    where: {
+      deletedAt: null,
+      id: agentId,
+      organizationId: actorContext.tenant.organizationId,
+    },
+  })
+  if (!agent || !(await deps.isAgentAccessibleToActor(actorContext, agent.id))) {
+    sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
+    return null
+  }
+  return { teamId: agent.teamId }
+}

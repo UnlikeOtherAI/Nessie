@@ -268,6 +268,14 @@ That standard also covers the instance-level endpoint for separately installed D
   the agent page's tool execution log, the original in the attachment viewer
   (over the dialog in the blocking layer), at 1280 and 390 px. The rules are in
   [`docs/standards/executor-local-mcp.md`](docs/standards/executor-local-mcp.md).
+- **Simple model choices coverage:** run
+  `pnpm --filter @nessie/admin test:e2e:model-tiers`. A pure fixture suite
+  (`NESSIE_MODEL_TIERS_E2E_FIXTURE`) over the real AI models section, agent
+  model field and model labels, at 1280 and 390 px: the five-level ladder and
+  its one Save, a level whose model was switched off, a team inheriting,
+  overriding and locked out, and the picker offering choices by name with the
+  model in small type. The rules are in
+  [`docs/standards/inference-model-availability.md`](docs/standards/inference-model-availability.md).
 - **DeepWater research coverage:** run
   `pnpm --filter @nessie/admin test:e2e:research-brief`. A pure fixture suite
   (`NESSIE_RESEARCH_BRIEF_E2E_FIXTURE`) over the real brief dialog, research

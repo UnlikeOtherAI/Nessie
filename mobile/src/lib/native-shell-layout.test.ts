@@ -139,10 +139,12 @@ test('an admitted phone keeps a shorter native header on every landscape page', 
 test('the native tab state keeps attention badges scoped to their owning tab', () => {
   const state = createNativeTabNavigationState(0, {
     channels: 3,
+    comms: 4,
     projects: 2,
     knowledge: 0,
   })
   assert.equal(state.routes.find((route) => route.key === 'channels')?.badge, '3')
+  assert.equal(state.routes.find((route) => route.key === 'comms')?.badge, '4')
   assert.equal(state.routes.find((route) => route.key === 'projects')?.badge, '2')
   assert.equal(state.routes.find((route) => route.key === 'knowledge')?.badge, undefined)
   // A section the caller omits (admin, search here) defaults to no badge.

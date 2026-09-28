@@ -1,8 +1,10 @@
 {
   "tabs": {
     "channels": "Channels",
+    "comms": "Clients",
     "projects": "Projects",
     "knowledge": "Knowledge",
+    "more": "More",
     "admin": "Admin",
     "search": "Search"
   },

@@ -66,6 +66,7 @@ import {
   sendProtectedPolicyError,
 } from './agent-route-errors.js'
 import type { RouteDeps } from './types.js'
+import { AgentModelTeamQuerySchema, resolveAgentModelTeam } from './agent-model-team.js'
 import { registerAgentDeleteRoutes } from './agent-delete.js'
 import { registerAgentDocumentRoutes } from './agent-documents.js'
 import { registerAgentSpecialistRoutes } from './agent-specialists.js'
@@ -79,16 +80,6 @@ const AgentMessagesQuerySchema = z.object({
   direction: z.enum(['backward', 'forward']).optional(),
   limit: z.coerce.number().int().min(1).max(100).optional(),
 })
-
-/**
- * Editing an existing agent must derive model availability from that agent's
- * team, not from whichever team the editor happened to select in this session.
- * The id is resolved server-side so this read cannot turn a team id into a
- * capability or disclose an inaccessible agent.
- */
-const AgentModelsQuerySchema = z.object({
-  agentId: z.string().uuid().optional(),
-}).strict()
 
 const validateAgentAvatarAttachment = async (input: {
   actorContext: NonNullable<ReturnType<RouteDeps['requireActorContext']>>
@@ -186,25 +177,12 @@ export const registerAgentRoutes = (app: FastifyInstance, deps: RouteDeps): void
       return reply
     }
 
-    const query = parseInput(AgentModelsQuerySchema, request.query, reply)
+    const query = parseInput(AgentModelTeamQuerySchema, request.query, reply)
     if (!query) return reply
 
-    let teamId: string | null | undefined = actorContext.tenant.teamId
-    if (query.agentId) {
-      const agent = await prisma.agent.findFirst({
-        select: { id: true, teamId: true },
-        where: {
-          deletedAt: null,
-          id: query.agentId,
-          organizationId: actorContext.tenant.organizationId,
-        },
-      })
-      if (!agent || !(await isAgentAccessibleToActor(actorContext, agent.id))) {
-        sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
-        return reply
-      }
-      teamId = agent.teamId
-    }
+    const team = await resolveAgentModelTeam(deps, actorContext, reply, query.agentId)
+    if (!team) return reply
+    const { teamId } = team
 
     // Two independent sources: the deployment's Ledger catalogue and this
     // person's own linked subscriptions. A Ledger failure must not hide the
