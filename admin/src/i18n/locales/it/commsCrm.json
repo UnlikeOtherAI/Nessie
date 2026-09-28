@@ -13,7 +13,7 @@
     "objectType": "Tipo di oggetto cliente",
     "displayNameAttribute": "Attributo del nome visualizzato",
     "emailAttribute": "Attributo email (facoltativo)",
-    "connected": "Il tuo account DeepCRM è collegato.",
+    "connected": "L’accesso a DeepCRM è salvato. L’accesso ai clienti verrà verificato durante la consultazione.",
     "connectNeeded": "Collega il tuo account DeepCRM per vedere i clienti.",
     "connectMine": "Collega il mio account",
     "reconnectMine": "Ricollega il mio account",
