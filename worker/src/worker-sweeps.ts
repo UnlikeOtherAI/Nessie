@@ -31,6 +31,7 @@ import {
 import { sweepDueBoardSources } from './control/board-source-sync.js'
 import { reapStuckWorkflowSteps } from './control/workflow-step-reaper.js'
 import { reclaimExpiredMailboxMessages, dispatchNextMailboxMessage } from './control/mailbox.js'
+import { sweepAgentDelegations } from './run/delegation/reconcile.js'
 import { retryFailedTriggerDeliveries, reattemptTriggerDelivery, sweepDueScheduledTriggers } from './control/triggers.js'
 import {
   expireExecutionLeases,
@@ -357,6 +358,7 @@ const mailboxSweepInterval = setInterval(async () => {
   mailboxSweepInFlight = true
   try {
     await reclaimExpiredMailboxMessages(prisma)
+    await sweepAgentDelegations(prisma)
 
     let dispatched = true
     let iterations = 0

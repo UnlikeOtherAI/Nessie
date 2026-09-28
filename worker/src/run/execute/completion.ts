@@ -17,6 +17,7 @@ import type { ExecutionDependencies, RetrievedMemory, RunContext, RunPlanContext
 import { foldWatchStatus } from './watch-status.js'
 import { DONE_REACTION } from './one-on-one-plan.js'
 import { setAgentReaction } from './working-marker.js'
+import { recordDelegationCompletion } from '../delegation/completion.js'
 
 export const completeRunExecution = async (
   deps: ExecutionDependencies,
@@ -61,8 +62,9 @@ export const completeRunExecution = async (
     },
     async (tx) => {
       let delivery: RunCompletionFollowupJobPayload['delivery']
-
-      if (input.reactionWasTheAnswer) {
+      if (await recordDelegationCompletion(tx, context, input.responseText)) {
+        delivery = { kind: 'silent' }
+      } else if (input.reactionWasTheAnswer) {
         delivery = { kind: 'reaction', sourceMessageId: payload.messageId }
       } else if (input.markedDone) {
         // The request is done and needs no written reply: the person's message

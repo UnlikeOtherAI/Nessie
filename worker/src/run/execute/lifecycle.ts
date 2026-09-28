@@ -475,6 +475,9 @@ export const loadRunContext = async (
     consumedSources,
     run: {
       id: run.id,
+      delegationRootRunId: run.delegationRootRunId,
+      delegationInvocationId: run.delegationInvocationId,
+      delegationDepth: run.delegationDepth,
       triggerId: run.triggerId,
       triggerDeliveryId: run.triggerDeliveryId,
       principalUserId: run.principalUserId,

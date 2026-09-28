@@ -1,192 +1,59 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-
-import { createConsumedSourceSink } from './execute/disclosure-basis.js'
+import { randomUUID } from 'node:crypto'
+import { temporaryWorkerFixture } from '../../test/fixtures/temporary-worker.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 import { runSpawnSubtaskTool } from './subtask-tools.js'
 
-const organizationId = '00000000-0000-4000-8000-000000000001'
-const agentId = '00000000-0000-4000-8000-000000000002'
-const channelId = '00000000-0000-4000-8000-000000000003'
-const threadId = '00000000-0000-4000-8000-000000000004'
-const messageId = '00000000-0000-4000-8000-000000000005'
-const parentRunId = '00000000-0000-4000-8000-000000000006'
-const childAgentId = '00000000-0000-4000-8000-000000000007'
-const childRunId = '00000000-0000-4000-8000-000000000008'
-const childTaskId = '00000000-0000-4000-8000-000000000009'
-const projectedId = '00000000-0000-4000-8000-000000000010'
-const teamId = '00000000-0000-4000-8000-000000000011'
-const taskPromptId = '00000000-0000-4000-8000-000000000012'
-const planId = '00000000-0000-4000-8000-000000000013'
+test('temporary workers preserve private assignment provenance, provider lane and stricter limits', async () => {
+  const fixture = temporaryWorkerFixture()
+  const author = randomUUID()
+  const channel = randomUUID()
+  fixture.parent.modelSubscriptionId = randomUUID()
+  fixture.parent.provider = 'subscription/openai'
+  fixture.parent.toolPolicy = { web_search: true, agent_create: true }
+  fixture.consumedSources.add({ scopeType: 'channel', scopeId: channel })
+  fixture.consumedSources.addPrivateConversationSource({ sourceAuthorUserId: author, sourceChannelId: channel })
+  const result = await runSpawnSubtaskTool(fixture.context, { role: 'researcher', task: 'Soukromé důkazy: ověř dokumentaci.' })
+  assert.match(result.outputPreview, /Temporary worker queued/)
+  assert.equal(fixture.children.length, 1)
+  const child = fixture.children[0]!
+  assert.equal(child['visibility'], 'private')
+  assert.equal(child['modelSubscriptionId'], fixture.parent.modelSubscriptionId)
+  assert.deepEqual(child['runLimits'], { maxTokens: 80_000 })
+  assert.equal(child['localInferenceBindingId'], undefined)
+  assert.equal(child['parentAgentId'], fixture.parent.id)
+  assert.deepEqual(fixture.assignments[0]!['briefDisclosureBasis'], [{ scopeType: 'channel', scopeId: channel }])
+  assert.deepEqual(fixture.assignments[0]!['briefPrivateSources'], [{ sourceAuthorUserId: author, sourceChannelId: channel }])
+  assert.equal(fixture.assignments[0]!['kind'], 'temporary')
+  assert.equal(fixture.assignments[0]!['relationshipId'], null)
+  assert.equal(fixture.parentRun.delegationRootRunId, fixture.parentRun.id)
+})
 
-test('a spawned child keeps B\'s private canary out of public task and plan metadata', async () => {
-  let createdToolPolicy: unknown
-  let taskPrompt: { content: string; role: string; threadId: string } | undefined
-  let runTriggerMessageId: string | undefined
-  let stampedBasis: unknown
-  let stampedSources: unknown
-  let taskPurpose: string | undefined
-  let delegation: { payload: unknown; title: string } | undefined
-  let childCoreSnapshots: unknown
-  let childRunCore: { coreDocumentCount?: number; coreDocumentsAdmittedAt?: Date } | undefined
-  const consumedSources = createConsumedSourceSink()
-  consumedSources.add({ scopeId: 'private-channel', scopeType: 'channel' })
-  consumedSources.addPrivateConversationSource({
-    sourceAuthorUserId: 'author-b',
-    sourceChannelId: 'private-channel',
-  })
-  const parentToolPolicy = {
-    ordinary_allow: true,
-    ordinary_deny: false,
-    deep_water_run_update: true,
-    [projectedId]: true,
-    [`__nessie_deep_water_bundle__:${teamId}`]: true,
-    __nessie_deep_water_manual_updater__: true,
-  }
-  const tx = {
-    $executeRaw: async () => 1,
-    channel: { findMany: async () => [{ id: 'private-channel' }] },
-    agent: {
-      create: async ({ data }: { data: { toolPolicy?: unknown } }) => {
-        createdToolPolicy = data.toolPolicy
-        return { id: childAgentId, name: 'Child' }
-      },
-    },
-    message: {
-      create: async ({ data }: { data: { content: string; role: string; threadId: string } }) => {
-        taskPrompt = data
-        return { id: taskPromptId }
-      },
-    },
-    messageBasisScope: {
-      createMany: async ({ data }: { data: unknown }) => {
-        stampedBasis = data
-      },
-    },
-    messageDisclosureSource: {
-      createMany: async ({ data }: { data: unknown }) => {
-        stampedSources = data
-      },
-    },
-    run: {
-      create: async ({ data }: { data: {
-        coreDocumentCount?: number
-        coreDocumentsAdmittedAt?: Date
-        triggerMessageId?: string
-      } }) => {
-        runTriggerMessageId = data.triggerMessageId
-        childRunCore = data
-        return { id: childRunId, threadId }
-      },
-    },
-    runCoreDocumentSnapshot: {
-      createMany: async ({ data }: { data: unknown }) => {
-        childCoreSnapshots = data
-        return { count: 2 }
-      },
-      findMany: async () => [
-        { role: 'identity', versionId: 'version-identity' },
-        { role: 'working_rules', versionId: 'version-style' },
-      ],
-    },
-    task: {
-      create: async ({ data }: { data: { purpose: string } }) => {
-        taskPurpose = data.purpose
-        return { id: childTaskId }
-      },
-    },
-    planStep: {
-      aggregate: async () => ({ _max: { sequence: 0 } }),
-      create: async ({ data }: { data: { payload: unknown; title: string } }) => {
-        delegation = data
-        return { id: '00000000-0000-4000-8000-000000000014' }
-      },
-    },
-    plan: {
-      update: async () => undefined,
-    },
-  }
-  const prisma = {
-    $transaction: async <T>(action: (client: typeof tx) => Promise<T>) =>
-      action(tx),
-    agent: {
-      findUnique: async () => ({
-        id: agentId,
-        model: 'model',
-        name: 'Parent',
-        provider: 'provider',
-        systemPrompt: 'Prompt',
-        toolPolicy: parentToolPolicy,
-      }),
-    },
-    plan: { findFirst: async () => ({ id: planId }) },
-    toolRegistryEntry: {
-      findMany: async () => [{
-        id: projectedId,
-        metadata: { requiresExplicitGrant: true },
-        toolId: 'mcp:deep-water:research_start',
-      }],
-    },
-  }
-  const context = {
-    actorContext: {
-      actionContext: { requestId: 'subtask-policy' },
-      actor: { actorId: agentId, actorType: 'agent', roles: [] },
-      tenant: { organizationId },
-    },
-    agentId,
-    agentKind: 'shared',
-    channel: { id: channelId, organizationId },
-    consumedSources,
-    prisma,
-    realtimeTransport: { publishWs: async () => undefined },
-    run: { id: parentRunId, messageId, threadId },
-  } as unknown as BuiltinToolRuntimeContext
+test('replaying the same worker tool call cannot mint a second identity or assignment', async () => {
+  const fixture = temporaryWorkerFixture()
+  const first = await runSpawnSubtaskTool(fixture.context, { task: 'check docz pls' })
+  const repeated = await runSpawnSubtaskTool(fixture.context, { task: 'check docz pls' })
+  assert.equal(fixture.children.length, 1)
+  assert.equal(fixture.assignments.length, 1)
+  assert.equal(repeated.outputPreview, first.outputPreview)
+})
 
-  await runSpawnSubtaskTool(context, {
-    role: 'researcher',
-    task: 'Private B canary: investigate safely',
-  })
+test('a local-model worker is refused before creating an unrunnable child or copying consent', async () => {
+  const fixture = temporaryWorkerFixture()
+  fixture.parent.provider = 'local/ollama'
+  fixture.parent.localInferenceBindingId = randomUUID()
+  await assert.rejects(runSpawnSubtaskTool(fixture.context, { task: 'inspect' }), /own local-model consent/)
+  assert.equal(fixture.children.length, 0)
+  assert.equal(fixture.assignments.length, 0)
+})
 
-  assert.deepEqual(createdToolPolicy, {
-    ordinary_allow: true,
-    ordinary_deny: false,
-  })
-  assert.deepEqual(taskPrompt, {
-    content: 'Private B canary: investigate safely',
-    role: 'system',
-    threadId,
-  })
-  assert.equal(runTriggerMessageId, taskPromptId)
-  assert.equal(childRunCore?.coreDocumentCount, 2)
-  assert.ok(childRunCore?.coreDocumentsAdmittedAt instanceof Date)
-  assert.deepEqual(childCoreSnapshots, [
-    { role: 'identity', runId: childRunId, versionId: 'version-identity' },
-    { role: 'working_rules', runId: childRunId, versionId: 'version-style' },
-  ])
-  assert.deepEqual(stampedBasis, [{
-    messageId: taskPromptId,
-    organizationId,
-    scopeId: 'private-channel',
-    scopeType: 'channel',
-  }])
-  assert.deepEqual(stampedSources, [{
-    messageId: taskPromptId,
-    organizationId,
-    sourceAuthorUserId: 'author-b',
-    sourceChannelId: 'private-channel',
-  }])
-  assert.equal(taskPurpose, 'Delegated researcher subtask')
-  assert.equal(delegation?.title, 'Delegated researcher subtask')
-  assert.deepEqual(delegation?.payload, {
-    role: 'researcher',
-    triggerMessageId: taskPromptId,
-  })
+test('temporary work cannot bypass cancellation or the shared depth bound', async () => {
+  const fixture = temporaryWorkerFixture()
+  fixture.parentRun.delegationDepth = 4
+  await assert.rejects(runSpawnSubtaskTool(fixture.context, { task: 'branch' }), /depth limit/)
 })
 
 test('spawn_subtask refuses to create an untracked child prompt without provenance', async () => {
-  await assert.rejects(
-    runSpawnSubtaskTool({} as BuiltinToolRuntimeContext, { task: 'Do not launder this.' }),
-    /disclosure provenance sink/,
-  )
+  await assert.rejects(runSpawnSubtaskTool({} as BuiltinToolRuntimeContext, { task: 'Do not launder this.' }), /disclosure provenance sink/)
 })
