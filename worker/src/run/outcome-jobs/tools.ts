@@ -158,9 +158,11 @@ export const runOutcomeJobStartTool = async (
     throw new Error('An outcome job starts from a person’s live request.')
   }
   const existing = await context.prisma.run.findUniqueOrThrow({
-    where: { id: context.run.id }, select: { outcomeJobId: true },
+    where: { id: context.run.id }, select: { outcomeJobId: true,
+      outcomeJob: { select: { rootRunId: true, status: true } } },
   })
-  if (existing.outcomeJobId) return {
+  if (existing.outcomeJobId && (existing.outcomeJob?.rootRunId === context.run.id
+    || !['completed', 'stopped'].includes(existing.outcomeJob?.status ?? ''))) return {
     toolName: 'outcome_job_start', inputSummary: `jobId=${existing.outcomeJobId}`,
     outputPreview: JSON.stringify({ jobId: existing.outcomeJobId, next: 'Continue this job; do not open another.' }),
   }
@@ -299,7 +301,7 @@ const presentOutcomeJobRevision = async (
   const ids = [...new Set([job.leadAgentId, ...proposal.members.flatMap((member) => [
     member.coordinatorAgentId, member.specialistAgentId,
   ]).filter((value): value is string => Boolean(value))])]
-  const names = new Map(visibleAgents.map((agent) => [agent.id, agent.name]))
+  const names = new Map<string, string>(visibleAgents.map((agent) => [agent.id, agent.name]))
   if (!names.has(job.leadAgentId) && job.leadAgentId === context.agentId) {
     names.set(job.leadAgentId, 'Job lead')
   }
@@ -318,6 +320,7 @@ const presentOutcomeJobRevision = async (
   const sink = requireConsumedSources(context)
   sink.add({ scopeType: 'user', scopeId: member.userId })
   sink.addAll(readable.sourceBasis)
+  for (const source of readable.privateSources) sink.addPrivateConversationSource(source)
   for (const id of ids) if (id !== job.leadAgentId) sink.add({ scopeType: 'agent', scopeId: id })
   let card: { cardId: string; messageId: string }
   try {
@@ -468,6 +471,9 @@ export const runOutcomeJobSaveTeamTool = async (
       try {
         const readable = await readableOutcomeJob(context, candidate.id)
         requireConsumedSources(context).addAll(readable.sourceBasis)
+        for (const source of readable.privateSources) {
+          requireConsumedSources(context).addPrivateConversationSource(source)
+        }
         choices.push(candidate)
       } catch { /* Revoked job or origin visibility is not revealed. */ }
     }
@@ -479,6 +485,10 @@ export const runOutcomeJobSaveTeamTool = async (
     }
     jobId = choices[0]!.id
   }
+  const readable = await readableOutcomeJob(context, jobId)
+  requireConsumedSources(context).add({ scopeType: 'user', scopeId: readable.viewer.userId })
+  requireConsumedSources(context).addAll(readable.sourceBasis)
+  for (const source of readable.privateSources) requireConsumedSources(context).addPrivateConversationSource(source)
   const saved = await saveOutcomeJobTeam(context.prisma, context.actorContext, jobId)
   return { toolName: 'outcome_job_save_team', inputSummary: `jobId=${jobId}`,
     outputPreview: JSON.stringify({ jobId, savedLeadAgentId: saved.savedLeadAgentId,

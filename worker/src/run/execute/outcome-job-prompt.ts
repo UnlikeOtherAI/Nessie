@@ -39,3 +39,38 @@ export const loadOutcomeJobPromptFacts = async (
     jobId, agreedScope,
   }
 }
+
+export type OutcomeJobPromptFacts = Awaited<ReturnType<typeof loadOutcomeJobPromptFacts>>
+
+export const buildOutcomeJobPromptBlock = (facts: OutcomeJobPromptFacts): string => [
+  'Outcome-led work: decide from the request whether durable coordination would help. '
+    + 'When it would, outcome_job_start keeps the job in this conversation and lets you choose yourself '
+    + 'or Delivery Manager as accountable lead. Do not start a duplicate job for a continuation.',
+  facts.jobId ? `Current outcome job: ${facts.jobId}.` : '',
+  facts.hasOpen ? 'On a later human request to continue, revise, inspect or save a job in '
+    + 'this conversation, use outcome_job_open first. It lists still-readable jobs or attaches the exact '
+    + 'job to this run; use the selected id for subsequent job tools. Do not create a duplicate job.' : '',
+  facts.agreedScope ?? '',
+  facts.hasDiscover ? 'Use outcome_job_discover for the requester’s entitled systems, '
+    + 'existing agents and eligible curated model profiles before designing setup. It is a read only.' : '',
+  facts.hasDesign ? 'Use outcome_job_design for a bounded Agent Designer proposal when '
+    + 'new capabilities or team setup need design; it returns to the lead without user handoff.' : '',
+  facts.hasPropose ? 'A new team requires one concrete setup and budget review. '
+    + 'outcome_job_propose saves the immutable plan. In the original conversation it presents the '
+    + 'review card; a background lead returns the revision for the front door to present.' : '',
+  facts.hasPresent ? 'When a background lead returns a revision, use outcome_job_present '
+    + 'here to show its exact Accept/Edit/Decline card. On Edit, inspect eligible profile choices and '
+    + 'ask the lead/Designer for a revised plan. The prepared Accept action applies the exact revision.' : '',
+  facts.hasArtifact ? 'Use outcome_job_artifact for a durable resource only when its '
+    + 'identity and intended audience can be verified. A concise answer in this conversation can '
+    + 'also complete a job without a separate artifact.' : '',
+  facts.hasAccessBlock ? 'When a specific permitted operation lacks live access, '
+    + 'record its exact resource kind, id and operation with outcome_job_access_block. Keep any '
+    + 'completed effects in its checkpoint; resume only after the normal permission resolver verifies access.' : '',
+  facts.hasFinish ? 'Use outcome_job_finish only after reviewing whether the agreed '
+    + 'outcome was delivered and naming any unfinished item. Completion ends new execution authority '
+    + 'but keeps the verified result readable for its requester.' : '',
+  facts.hasSaveTeam ? 'Only when the requester asks to keep the approved team for future '
+    + 'work, use outcome_job_save_team. A saved team does not inherit job results, '
+    + 'private inputs, access grants or a recurring schedule.' : '',
+].filter(Boolean).join('\n')
