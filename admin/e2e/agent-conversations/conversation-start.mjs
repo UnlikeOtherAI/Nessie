@@ -91,6 +91,8 @@ export const exerciseConversationStart = async ({
   await desktop.waitForURL((url) => url.pathname.startsWith(elsewhere), { timeout: 30_000 })
   await composer(desktop).waitFor({ timeout: 60_000 })
   await sidebarRows(desktop).filter({ hasText: NAMING_TITLE }).first().waitFor({ timeout: 30_000 })
+  await sidebarRows(desktop).filter({ hasText: 'New conversation' }).first()
+    .waitFor({ state: 'detached', timeout: 15_000 }).catch(() => {})
   assert.equal(await sidebarRows(desktop).filter({ hasText: 'New conversation' }).count(), 0,
     'leaving it takes it off the list')
   const listed = await api(
@@ -150,12 +152,20 @@ export const exerciseConversationStart = async ({
   await desktop.getByTestId('agent-session-home').last().waitFor({ timeout: 30_000 })
   // Pressed from inside the DM, the entry is the way back to the switch.
 
+  // The phone's channel list is restored from its read cache from before the
+  // switch was pressed and refreshed behind it; the choice is on the fresh one.
+  const freshChannels = phone.waitForResponse((response) => response.request().method() === 'GET'
+    && new URL(response.url()).pathname === '/api/channels', { timeout: 60_000 })
   await goto(phone, '/channels')
+  // No request at all means the restored list was still fresh, and so right.
+  await freshChannels.catch(() => {})
   await agentEntry(phone, fixture.agent.name).waitFor({ timeout: 60_000 })
   await agentEntry(phone, fixture.agent.name).click()
   await phone.waitForURL((url) => inDm.test(url.pathname), { timeout: 30_000 })
   assert.equal(threadIdOf(phone), namingThreadId, 'the phone’s list lands on it too')
   await expectTopHeading(phone, NAMING_TITLE, 'the phone shows the latest conversation')
+  await phone.waitForFunction((needle) => document.body.innerText.includes(needle),
+    NAMING_QUESTION, { timeout: 30_000 })
   await shot(phone, screenshots, 'conversation-start', 'phone-entry-latest')
   // A phone's home opens on the DM's Conversations section; the home itself,
   // switch and all, is its Messages section.
