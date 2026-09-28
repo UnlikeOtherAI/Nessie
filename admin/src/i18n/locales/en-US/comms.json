@@ -40,6 +40,27 @@
     "activate": "Activate sending",
     "activateError": "Sending could not be activated. Check the account, monitor and handover details.",
     "historyIncomplete": "History sync is still in progress.",
+    "syncHealth": {
+      "title": "Incoming mail",
+      "status": {
+        "not_synced": "Waiting for first refresh",
+        "healthy": "Up to date",
+        "catching_up": "Catching up",
+        "monitor_needs_reauthorization": "Inbox monitor needs attention",
+        "provider_needs_reauthorization": "Mailbox needs reconnecting",
+        "temporarily_unavailable": "Refresh temporarily unavailable"
+      },
+      "help": {
+        "not_synced": "Incoming conversations will appear after the first refresh.",
+        "catching_up": "More mail is queued. New conversations may still arrive.",
+        "monitor_needs_reauthorization": "Choose a monitor with current access below, or ask the monitor to sign in again.",
+        "provider_needs_reauthorization": "Reconnect this shared mailbox in Company connections to resume incoming mail.",
+        "temporarily_unavailable": "Automatic refresh will retry. You can refresh now using your own access."
+      },
+      "lastCompleted": "Last complete refresh {{time}}",
+      "syncNow": "Sync now",
+      "openMailboxSettings": "Open mailbox settings"
+    },
     "status": {
       "active": "Active",
       "read_only": "Read only",

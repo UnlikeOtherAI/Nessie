@@ -42,8 +42,20 @@ const run = async () => {
     const { context, page } = await createPage(browser, fixture, 1440, 900)
     const errors = []
     page.on('pageerror', (error) => errors.push(String(error)))
+    page.on('requestfailed', (request) => errors.push(`${request.url()}: ${request.failure()?.errorText}`))
+    page.on('response', (response) => {
+      if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`)
+    })
     await page.goto(`${adminUrl}/comms`, { waitUntil: 'domcontentloaded' })
-    await page.getByText('Casey Morgan').first().waitFor()
+    try {
+      await page.getByText('Casey Morgan').first().waitFor()
+    } catch (error) {
+      process.stderr.write(`Initial Clients page: ${(await page.locator('body').innerText()).slice(0, 2_000)}\n`)
+      process.stderr.write(`Page errors: ${errors.join('\n')}\n`)
+      const moduleResponse = await fetch(`${adminUrl}/src/providers/ApiClientProvider.tsx`)
+      process.stderr.write(`Vite module: ${(await moduleResponse.text()).slice(0, 2_000)}\n`)
+      throw error
+    }
     assert(await page.getByRole('navigation', { name: 'Clients' }).count() === 1,
       'Clients section menu label is missing')
     assert(await page.getByRole('link', { name: 'Clients', exact: true }).count() > 0,
@@ -79,7 +91,9 @@ const run = async () => {
     await page.getByRole('combobox', { name: 'Add a shared mailbox' }).selectOption(fixture.ids.mailbox)
     await page.getByRole('button', { name: 'Add mailbox' }).click()
     await page.locator(`a[href="/comms/accounts/${fixture.ids.mailbox}"]`).click()
-    await page.getByRole('button', { name: 'Sync' }).click()
+    await page.getByRole('region', { name: 'Incoming mail' }).getByText('Waiting for first refresh').waitFor()
+    await page.getByRole('button', { name: 'Sync now' }).click()
+    await page.getByRole('region', { name: 'Incoming mail' }).getByText('Up to date').waitFor()
     await page.getByLabel('Inbox monitor').selectOption(fixture.ids.user)
     await page.getByLabel('Previous sender stopped at').fill('2026-09-28T09:00')
     await page.getByLabel('Handover reference').fill('handover-test-001')
@@ -92,6 +106,24 @@ const run = async () => {
     assert(evidence.handoverReference === 'handover-test-001', 'Handover evidence was lost')
     assert(evidence.priorSenderStoppedAt.endsWith('Z'), 'Stop time was not UTC')
     await shot(page, 'account-active')
+    fixture.setEnrolledHealth('catching_up')
+    await page.reload()
+    await page.getByRole('region', { name: 'Incoming mail' }).getByText('Catching up').waitFor()
+    await shot(page, 'account-catching-up')
+    fixture.setEnrolledHealth('monitor_needs_reauthorization')
+    await page.reload()
+    await page.getByRole('region', { name: 'Incoming mail' }).getByText('Inbox monitor needs attention').waitFor()
+    await page.getByRole('button', { name: 'Sync now' }).click()
+    await page.getByRole('region', { name: 'Incoming mail' }).getByText('Inbox monitor needs attention').waitFor()
+    await shot(page, 'account-monitor-remedy')
+    fixture.setEnrolledHealth('provider_needs_reauthorization')
+    await page.reload()
+    await page.getByRole('region', { name: 'Incoming mail' }).getByText('Mailbox needs reconnecting').waitFor()
+    await shot(page, 'account-reconnect-remedy')
+    await page.getByRole('button', { name: 'Open mailbox settings' }).click()
+    await page.waitForURL(`**/admin/connections*#*${fixture.ids.mailbox}`)
+    assert(fixture.calls.some((call) => call.pathname.endsWith('/sync')),
+      'The manual refresh doorway was not sent')
     await page.goto(`${adminUrl}/comms/crm-settings`, { waitUntil: 'domcontentloaded' })
     await page.getByText('HubSpot').first().waitFor()
     await shot(page, 'crm-settings-desktop')
@@ -183,8 +215,15 @@ const run = async () => {
     await shot(phone.page, 'saved-replies-phone-320')
     assert(!await phone.page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth),
       '320px Saved replies directory overflows horizontally')
+    phoneFixture.setEndpointHealth('catching_up')
+    await phone.page.goto(`${adminUrl}/comms/accounts`, { waitUntil: 'domcontentloaded' })
+    await phone.page.locator(`a[href="/comms/accounts/${phoneFixture.ids.endpoint}"]`).click()
+    await phone.page.getByRole('region', { name: 'Incoming mail' }).getByText('Catching up').waitFor()
+    await shot(phone.page, 'account-catching-up-phone-320')
+    assert(!await phone.page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth),
+      '320px channel health overflows horizontally')
     await phone.context.close()
-    process.stdout.write(`Comms browser workflow passed. Screenshots: ${shots}\n`)
+    process.stdout.write(`Clients browser workflow passed. Screenshots: ${shots}\n`)
   } finally {
     await browser.close()
     await admin.stop()
