@@ -1,0 +1,102 @@
+import { randomUUID } from 'node:crypto'
+import type { Agent, PrismaClient } from '@prisma/client'
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import { createAgentRecord } from './agent-create.js'
+import { requireSpecialistAgent, resolveSpecialistViewer } from './agent-specialist-access.js'
+import { specialistEdgeCreatesCycle, upsertAgentSpecialist } from './agent-specialists.js'
+import { DELIVERY_MANAGER_BLUEPRINT } from './global-agent-blueprints.js'
+import { OutcomeJobError, requireOutcomeJob } from './outcome-jobs.js'
+
+/** A saved coordinator has reusable instructions only; it never inherits job inputs or grants. */
+const savedCoordinator = async (
+  prisma: PrismaClient,
+  job: { id: string; organizationId: string; requesterUserId: string; title: string },
+): Promise<string> => {
+  const reserved = await prisma.outcomeJobConfiguredAgent.upsert({
+    where: { outcomeJobId_proposedKey: { outcomeJobId: job.id, proposedKey: 'saved:lead' } },
+    create: { outcomeJobId: job.id, proposedKey: 'saved:lead', plannedAgentId: randomUUID() }, update: {},
+  })
+  let agent = await prisma.agent.findUnique({ where: { id: reserved.plannedAgentId } })
+  if (!agent) {
+    try {
+      await createAgentRecord(prisma, {
+        id: reserved.plannedAgentId, organizationId: job.organizationId, ownerUserId: job.requesterUserId,
+        name: `${job.title} team`.slice(0, 120), role: 'Delivery coordinator', visibility: 'private',
+        systemPrompt: DELIVERY_MANAGER_BLUEPRINT.buildSystemPrompt({ organizationId: job.organizationId }),
+      })
+    } catch (error) {
+      agent = await prisma.agent.findUnique({ where: { id: reserved.plannedAgentId } })
+      if (!agent) throw error
+    }
+    agent = await prisma.agent.findUniqueOrThrow({ where: { id: reserved.plannedAgentId } })
+  }
+  if (agent.organizationId !== job.organizationId || agent.ownerUserId !== job.requesterUserId
+    || agent.systemManaged || agent.deletedAt) {
+    throw new OutcomeJobError('OUTCOME_JOB_SAVED_LEAD_UNAVAILABLE', 'The saved coordinator is no longer available.', 409)
+  }
+  await prisma.outcomeJobConfiguredAgent.update({ where: { id: reserved.id }, data: { agentId: agent.id } })
+  return agent.id
+}
+
+/** Saving retains configuration through the ordinary roster service; it starts no work. */
+export const saveOutcomeJobTeam = async (
+  prisma: PrismaClient,
+  context: AuthorizedActionContext,
+  outcomeJobId: string,
+) => {
+  const { job } = await requireOutcomeJob(prisma, context, outcomeJobId)
+  if (job.savedLeadAgentId && job.savedAt) return job
+  if (!job.approvedSetupRevisionId) {
+    throw new OutcomeJobError('OUTCOME_JOB_SETUP_REQUIRED', 'Approve a team before saving its arrangement.', 409)
+  }
+  const members = await prisma.outcomeJobSpecialist.findMany({
+    where: { outcomeJobId: job.id, setupRevisionId: job.approvedSetupRevisionId, enabled: true },
+  })
+  if (!members.length) {
+    throw new OutcomeJobError('OUTCOME_JOB_TEAM_EMPTY', 'This job has no specialist arrangement to save.', 409)
+  }
+  const viewer = await resolveSpecialistViewer(prisma, context)
+  const lead = await prisma.agent.findUniqueOrThrow({ where: { id: job.leadAgentId } })
+  const manager = lead.systemManaged && lead.systemSlug === DELIVERY_MANAGER_BLUEPRINT.slug
+  const agents = new Map<string, Agent>()
+  for (const id of new Set(members.flatMap((member) => [member.coordinatorAgentId, member.specialistAgentId]))) {
+    if (manager && id === lead.id) continue
+    const agent = await requireSpecialistAgent(prisma, viewer, id)
+    if (!await viewer.canEdit(agent)) {
+      throw new OutcomeJobError('OUTCOME_JOB_SAVE_PERMISSION_REQUIRED',
+        'Saving this arrangement needs permission to configure each participating agent.')
+    }
+    agents.set(id, agent)
+  }
+  // A per-job override must not silently rewrite a borrowed agent's settings
+  // for every other team. The Designer can prepare that permanent change.
+  for (const member of members) {
+    const agent = agents.get(member.specialistAgentId)!
+    if (member.lifetime === 'borrowed' && member.routingProfileId
+      && member.routingProfileId !== agent.routingProfileId) {
+      throw new OutcomeJobError('OUTCOME_JOB_SAVE_PROFILE_REVIEW_REQUIRED',
+        'Ask the Designer to review permanent model settings for the borrowed specialist before saving.', 409)
+    }
+  }
+  const savedLeadAgentId = manager ? await savedCoordinator(prisma, job) : lead.id
+  const mapped = members.map((member) => ({
+    ...member, coordinatorAgentId: member.coordinatorAgentId === lead.id ? savedLeadAgentId : member.coordinatorAgentId,
+  }))
+  const existing = await prisma.agentSpecialist.findMany({ where: { organizationId: job.organizationId } })
+  const edges = existing.map(({ coordinatorAgentId, specialistAgentId }) => ({ coordinatorAgentId, specialistAgentId }))
+  for (const member of mapped) {
+    if (specialistEdgeCreatesCycle(edges, member.coordinatorAgentId, member.specialistAgentId)) {
+      throw new OutcomeJobError('OUTCOME_JOB_SAVE_CYCLE', 'This saved arrangement would create a delegation cycle.', 409)
+    }
+    edges.push(member)
+  }
+  for (const member of mapped) {
+    const previous = existing.find((edge) => edge.coordinatorAgentId === member.coordinatorAgentId
+      && edge.specialistAgentId === member.specialistAgentId)
+    if (previous?.enabled && previous.purpose === member.purpose) continue
+    await upsertAgentSpecialist(prisma, context, member.coordinatorAgentId, member.specialistAgentId, {
+      enabled: true, purpose: member.purpose,
+    })
+  }
+  return prisma.outcomeJob.update({ where: { id: job.id }, data: { savedLeadAgentId, savedAt: new Date() } })
+}
