@@ -62,12 +62,21 @@ They manage grants and a named monitor. Activating the sender requires a recent
 successful history sync, complete (untruncated) history, an active connection,
 an eligible monitor, and recorded handover from the prior sender. Enrollment
 does not imply sending authority. An enrolled endpoint's human reply goes
-through the conversation's stream claim and revision fence; the ordinary
+through the conversation's assigned responder, stream claim and revision fence; the ordinary
 `/mail` send route is refused for that connection so it cannot bypass the
 claim. Imported history carries no fresh reply obligation. New inbound mail
 retains its receipt clock across replay, and disposition changes or human
 takeover advance the send fence. An uncertain SMTP result remains pending for
 reconciliation and is never represented as a successful delivery.
+
+Claim, assignment, reply-disposition, endpoint grant, monitor and sender
+activation decisions write an append-only `CommsActivity` in the same
+transaction as their state change. A grant change advances the send fence of
+linked conversations. Immediately before SMTP dispatch, the current grant,
+assignment, stream claim, fence and live team entitlement are checked again;
+an already accepted provider request remains in flight. An uncertain send
+retains its RFC Message-ID and send-action ID, so a later provider refresh can
+match it, settle the obligation and release the claim without retrying SMTP.
 
 The Comms history is an explicit shared-account exception to ordinary
 connected-mail no-store reads. It is team-entitled operational history, not a
