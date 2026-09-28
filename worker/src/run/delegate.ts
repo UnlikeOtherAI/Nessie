@@ -209,8 +209,9 @@ export const runDelegate = async (
     contextPlanForTools: (schemaTokens) => buildContextPlan({ model: null,
       toolSchemaTokens: schemaTokens }),
     getToolSnapshot: () => ctx.catalog.snapshot(),
-    runInference: (messages, captured, _options, snapshot) =>
-      ctx.runInference(
+    runInference: (messages, captured, _options, snapshot) => {
+      signal.throwIfAborted()
+      return ctx.runInference(
         messages,
         (snapshot ?? ctx.catalog.snapshot()).descriptors,
         {
@@ -221,13 +222,14 @@ export const runDelegate = async (
             toolName: toolResult.toolName ?? '',
           })),
         },
-      ),
+      )
+    },
     toolTimeoutError: ctx.mcpToolset.timeoutErrorFor,
     tools,
   })
 
   const finalText = loopResult.finalText.trim()
-  const success = !loopResult.exhaustedBudget && finalText.length > 0
+  const success = !loopResult.cancelled && !loopResult.exhaustedBudget && finalText.length > 0
 
   const output = finalText.length > 0
     ? finalText
