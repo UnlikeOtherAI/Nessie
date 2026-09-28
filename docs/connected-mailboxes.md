@@ -11,9 +11,12 @@ Thursday works"*.
 The `/mail` review surface reads Gmail and SMTP/IMAP accounts live. It lists
 structural threads, opens the complete bounded conversation, and lets an
 entitled person compose or reply. The provider still holds the mail: Nessie
-holds a credential and an audit trail, imports no connected-account messages,
+holds a credential and an audit trail, imports no ordinary connected-account messages,
 and makes account, thread, conversation, and draft responses private and
-non-cacheable. Disconnecting leaves no copied correspondence behind. Google and
+non-cacheable. An explicitly enrolled shared mailbox is the one exception:
+Comms stores a bounded, access-controlled operational history for its team.
+Personal mailboxes are never enrolled. Disconnecting an ordinary connected
+account leaves no copied correspondence behind. Google and
 Microsoft accounts share Connected accounts’ Mail and calendar tab but are
 different connectors: only Gmail currently exposes the live-mail capability. SMTP/IMAP threads come
 from Message-ID reference structure, never a guessed subject match.
