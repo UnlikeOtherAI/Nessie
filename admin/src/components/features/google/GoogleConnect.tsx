@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { useCommsProviders, useStartCommsConnection } from '../../../facades/connections/hooks'
 import { FormError } from '../../shared/FormActions'
 import { QueryState } from '../../shared/QueryState'
+import { GoogleCapabilityIcon } from './GoogleProductIcon'
 
 /** The one first-connection picker, driven by the server's capability catalog. */
 export const GoogleConnect = () => {
@@ -40,6 +41,7 @@ export const GoogleConnect = () => {
                   ? current.filter((entry) => entry !== id) : [...current, id])}
                 type="checkbox"
               />
+              <GoogleCapabilityIcon capabilityId={id} />
               <span>
                 <span className="block text-sm font-medium">{t(`googleCapability.${id}.label`)}</span>
                 <span className="block text-xs text-[color:var(--tx2)]">{t(`googleCapability.${id}.description`)}</span>
