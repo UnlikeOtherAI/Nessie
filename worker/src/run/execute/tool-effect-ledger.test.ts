@@ -1,4 +1,4 @@
-import { temporaryWorkerFixture } from '../../../test/fixtures/temporary-worker.js'
+import { temporaryWorkerFixture } from '../temporary-worker.test-support.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
