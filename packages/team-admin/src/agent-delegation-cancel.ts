@@ -34,7 +34,7 @@ export const cancelAgentDelegations = async (
   const roots = [...new Set(initial.map((row) => row.rootRunId))].sort()
   if (roots.length === 0) return { cancelled: 0, runIds: [] }
   for (const root of roots) {
-    await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`agent-delegation:${root}`}, 0))`
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`agent-delegation:${root}`}, 0))`
   }
   const all = await tx.agentDelegation.findMany({
     where: { organizationId: input.organizationId, rootRunId: { in: roots } },

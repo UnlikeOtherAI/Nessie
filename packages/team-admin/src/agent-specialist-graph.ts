@@ -15,8 +15,10 @@ export const projectSpecialistNode = (agent: Agent, canEdit: boolean): AgentSpec
   provider: agent.provider, model: agent.model, status: agent.status, canEdit,
 })
 
-type GraphSnapshot = Omit<AgentSpecialistGraph, 'revision' | 'jobs' | 'rootRunId'>
-const SnapshotSchema = AgentSpecialistGraphSchema.omit({ revision: true, jobs: true, rootRunId: true })
+type GraphSnapshot = Omit<AgentSpecialistGraph, 'revision' | 'jobs' | 'rootRunId' | 'assignments'>
+const SnapshotSchema = AgentSpecialistGraphSchema.omit({
+  revision: true, jobs: true, rootRunId: true, assignments: true,
+})
 
 /** Bound traversal after visibility filtering: even identifiers cannot leak. */
 export const projectConnectedSpecialistGraph = (
@@ -124,7 +126,7 @@ export const loadAgentSpecialistGraph = async (
         canEdit: Boolean(editable.get(edge.coordinatorAgentId) && editable.get(edge.specialistAgentId)),
         canRemove: Boolean(editable.get(edge.coordinatorAgentId) || editable.get(edge.specialistAgentId)),
       })),
-    jobs: await listSpecialistGraphJobs(prisma, context, rootAgentId),
+    jobs: await listSpecialistGraphJobs(prisma, context, rootAgentId), assignments: [],
   }
   if (options.rootRunId) await addSpecialistJobGraph(prisma, context, graph, options.rootRunId)
   return AgentSpecialistGraphSchema.parse(graph)
