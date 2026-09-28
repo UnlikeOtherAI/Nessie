@@ -94,7 +94,7 @@ export const CommsAssigneePicker = ({ conversation, onError }: {
       >
         {face}
         <span className="comms-assignee-name truncate">{name}</span>
-        <ChevronDown aria-hidden="true" className="h-3.5 w-3.5 shrink-0" strokeWidth={2} />
+        <ChevronDown aria-hidden="true" className="comms-assignee-chevron h-3.5 w-3.5 shrink-0" strokeWidth={2} />
       </button>
       <ContextMenu
         anchor={menu.anchor}

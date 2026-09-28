@@ -240,14 +240,14 @@ export const CommsConversationComposer = ({
         onSubmit={(event) => void submit(event)} tone={activeMode === 'note' ? 'note' : undefined}>
         <div className="comms-compose-head">
           {canNote && canReply ? (
-            <TabBar
+            <div className="shrink-0"><TabBar
               ariaLabel={t('reader.composerMode')}
               collapse="never"
               items={[{ label: t('reader.reply'), value: 'reply' }, { label: t('reader.internalNote'), value: 'note' }]}
               onChange={(next) => { closePicker(); setMode(next) }}
               size="sm"
               value={activeMode}
-            />
+            /></div>
           ) : <span className="comms-compose-mode">
             {activeMode === 'reply' ? t('reader.reply') : t('reader.internalNote')}
           </span>}
