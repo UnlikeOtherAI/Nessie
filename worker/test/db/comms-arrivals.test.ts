@@ -48,6 +48,18 @@ const seed = async (t: TestContext) => {
       } },
     },
   })
+  // A PA is one system-managed blueprint per organisation; each person's
+  // private home and saved launch origin supply its effective user.
+  const agent = await prisma.agent.create({
+    data: {
+      name: 'Mail assistant',
+      organizationId: org.id,
+      agentKind: 'personal_assistant',
+      systemManaged: true,
+      delegationMode: 'act_as_requesting_user',
+      surfacePolicy: 'dm_only',
+    },
+  })
   const createTrigger = async (userId: string, shared = false) => {
     const channel = await prisma.channel.create({
       data: {
@@ -63,16 +75,6 @@ const seed = async (t: TestContext) => {
       },
     })
     const thread = await prisma.thread.create({ data: { channelId: channel.id } })
-    const agent = await prisma.agent.create({
-      data: {
-        name: 'Mail assistant',
-        organizationId: org.id,
-        ownerUserId: userId,
-        agentKind: 'personal_assistant',
-        delegationMode: 'act_as_requesting_user',
-        surfacePolicy: 'dm_only',
-      },
-    })
     await prisma.agentBinding.create({ data: { agentId: agent.id, channelId: channel.id } })
     const config = {
       createdByUserId: userId,
