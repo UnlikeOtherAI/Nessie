@@ -24,10 +24,22 @@ inner scroller — see `page-types-and-motion.md` §2). Everything else derives 
 `resolveBack()`, the Back doorway and the native bridge all read one table.
 
 On a phone, a `contextualList` root shows its section menu as the root page and
-has no duplicate drawer. A root whose outlet is the work page, such as Clients
-Inbox at `/comms`, keeps the shared menu drawer mounted for its header doorway.
-The drawer also remains available on detail screens; arriving at an outlet
-root must not make its menu button inert.
+has no duplicate drawer. A root whose outlet is the work page, such as Search,
+keeps the shared menu drawer mounted for its header doorway. The drawer also
+remains available on detail screens; arriving at an outlet root must not make
+its menu button inert.
+
+A section with a menu makes that menu its root rather than hiding it behind the
+drawer, because the iPhone shell draws its own bar and no web header, so the
+drawer's doorway never exists there. Clients is the case that taught this: its
+root was the Inbox, and the iPhone app's Clients tab opened a page with no way
+to reach the menu. `/comms` is now a list root like `/admin` — the Clients menu
+on a phone, forwarding to the Inbox at `/comms/inbox` on a wider layout — and a
+conversation is a `splitInline` nested screen under the Inbox, so the wide Inbox
+still draws it beside the list without a push. A menu that becomes a root page
+also takes the shared sidebar shell (`touch-sidebar` in the app, and its
+scroller as `.admin-sidebar-scroll` with `data-phone-root-scroll`), which is
+what the native tab bar and compose button clear and what pull-to-refresh reads.
 
 - **It is total.** There is no catch-all row and no fallback classification.
   `admin/test/navigation-surfaces-total.test.ts` and
