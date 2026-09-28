@@ -57,14 +57,16 @@ export const delegationBudgetState = async (
               : null
   if (rootReason || !root.outcomeJobId) return { budget, reason: rootReason }
   const job = await prisma.outcomeJob.findUnique({
-    where: { id: root.outcomeJobId }, select: { status: true },
+    where: { id: root.outcomeJobId }, select: { status: true, approvedSetupRevisionId: true },
   })
   if (!job || job.status === 'stopped') return { budget, reason: 'The outcome job was stopped.' }
   if (job.status === 'completed') return { budget,
     reason: options.returningResults || options.finishingRun
       ? null : 'The outcome job is complete; no new work may start.' }
   if (options.returningResults) return { budget, reason: null }
-  if (job.status !== 'working' && job.status !== 'needs_access') return { budget, reason: null }
+  if (!job.approvedSetupRevisionId || (job.status !== 'working' && job.status !== 'needs_access')) {
+    return { budget, reason: null }
+  }
   const approved = await getOutcomeJobExecutionBudget(prisma, root.outcomeJobId)
   const [jobUsage] = await prisma.$queryRaw<Array<{ cost: number; tokens: number }>>`
     SELECT
@@ -113,9 +115,9 @@ export const assertOutcomeJobInferencePrice = async (
 ): Promise<void> => {
   if (!input.outcomeJobId) return
   const job = await prisma.outcomeJob.findUnique({
-    where: { id: input.outcomeJobId }, select: { status: true },
+    where: { id: input.outcomeJobId }, select: { status: true, approvedSetupRevisionId: true },
   })
-  if (job?.status !== 'working' && job?.status !== 'needs_access') return
+  if (!job?.approvedSetupRevisionId || (job.status !== 'working' && job.status !== 'needs_access')) return
   const budget = await getOutcomeJobExecutionBudget(prisma, input.outcomeJobId)
   if (budget.maxCostCents === undefined || input.local) return
   if (!input.provider || !input.model) {

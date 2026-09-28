@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
-import { assertDelegationBudget, delegationBudgetState } from '../../src/run/delegation/budget.js'
+import { assertDelegationBudget, assertOutcomeJobInferencePrice,
+  delegationBudgetState } from '../../src/run/delegation/budget.js'
 import { specialistFixture } from './specialist-fixture.js'
 import { assertGlobalQueuesQuiet, runDatabaseTest } from './support.js'
 
@@ -43,5 +44,26 @@ runDatabaseTest('approved outcome budget sums later roots and permits zero-cost 
     } })
     assert.match((await delegationBudgetState(prisma, fixture.team.runId)).reason ?? '', /total token limit/)
     await assert.rejects(assertDelegationBudget(prisma, fixture.team.runId), /total token limit/)
+  } finally { await fixture.cleanup(); await prisma.$disconnect() }
+})
+
+runDatabaseTest('planning access wait retains run limits before any setup is approved', async () => {
+  const prisma = new PrismaClient()
+  await assertGlobalQueuesQuiet(prisma)
+  const fixture = await specialistFixture(prisma)
+  try {
+    const job = await prisma.outcomeJob.create({ data: {
+      organizationId: fixture.team.organizationId, requesterUserId: fixture.team.ownerId,
+      originThreadId: fixture.team.threadId, rootRunId: fixture.team.runId,
+      leadAgentId: fixture.team.agentId, title: 'Check available systems',
+      outcome: 'Return an operating proposal', status: 'needs_access',
+    } })
+    await prisma.run.update({ where: { id: fixture.team.runId }, data: { outcomeJobId: job.id } })
+    assert.equal((await delegationBudgetState(prisma, fixture.team.runId)).reason, null)
+    await assert.doesNotReject(assertDelegationBudget(prisma, fixture.team.runId))
+    await assert.doesNotReject(assertOutcomeJobInferencePrice(prisma, {
+      outcomeJobId: job.id, organizationId: fixture.team.organizationId,
+      local: false, provider: null, model: null,
+    }), 'planning must not demand an approved monetary budget')
   } finally { await fixture.cleanup(); await prisma.$disconnect() }
 })
