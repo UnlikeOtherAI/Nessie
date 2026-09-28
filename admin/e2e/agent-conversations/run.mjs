@@ -487,6 +487,26 @@ const main = async () => {
       name: 'New conversation',
     }).count(), 1, 'the home offers a new session')
 
+    // The Personal Assistant's DM before anything is said in it: its tree is
+    // "New conversation" alone. The assistant is system-managed, which the
+    // agent entitlement refuses, so its own list must still find it here.
+    const assistantListed = desktop.waitForResponse((response) => {
+      const url = new URL(response.url())
+      return url.pathname === `/api/agents/${fixture.assistant.agentId}/conversations`
+        && url.searchParams.get('channelId') === fixture.assistant.channelId
+        && url.searchParams.get('limit') === '5'
+    }, { timeout: 60_000 })
+    await goto(desktop, `/channels/${fixture.assistant.channelId}`)
+    await desktop.getByTestId('agent-session-home').last().waitFor({ timeout: 60_000 })
+    assert.equal((await assistantListed).status(), 200,
+      'the assistant DM’s own list answers, empty, rather than not finding the assistant')
+    const assistantTree = desktop.locator(`#sidebar-agent-sessions-${fixture.assistant.agentId}`)
+    await assistantTree.getByRole('button', { name: /^New conversation with / }).waitFor({ timeout: 30_000 })
+    assert.equal(await assistantTree.getByRole('alert').count(), 0, 'and its tree reports no failure')
+    assert.equal(await assistantTree.getByTestId('agent-session-sidebar-row').count(), 0,
+      'and lists nothing under it')
+    await shot(desktop, SCREENSHOTS, 'assistant-empty', 'desktop')
+
     // ---- agent DM sidebar -------------------------------------------------
     // The visible session doorway is the sidebar. Existing direct tool links
     // continue to resolve the same list for saved URLs and old notifications.
@@ -535,14 +555,30 @@ const main = async () => {
     })
 
     // ---- start-two --------------------------------------------------------
-    // Two presses, two threads, two isolated jobs — through the DM's own
-    // doorway, which stays on screen from one press to the next.
+    // Two presses, two threads, two isolated jobs. While the DM holds nothing
+    // its sidebar doorway leads home and opens nothing — the home is where a
+    // first conversation starts — so the first is the home's press and the
+    // second the sidebar's, once the first is listed under the DM.
     await goto(desktop, dmGeneral)
     await composer(desktop).waitFor({ timeout: 60_000 })
+    const dmThreadCount = () => pipeline.prisma.thread.count({ where: { channelId: fixture.dmRoom.id } })
+    const threadsBeforeHome = await dmThreadCount()
+    await sidebarNewConversation(desktop, fixture.agent.name).click()
+    await desktop.waitForURL((url) => url.pathname === room)
+    await desktop.getByTestId('agent-session-home').last().waitFor({ timeout: 60_000 })
+    assert.equal(await dmThreadCount(), threadsBeforeHome,
+      'a DM with nothing in it: the sidebar’s New conversation leads home and opens no thread')
+    await shot(desktop, SCREENSHOTS, 'empty-dm-leads-home', 'desktop')
     const started = []
     for (const question of [ALPHA_QUESTION, BETA_QUESTION]) {
       const before = desktop.url()
-      await sidebarNewConversation(desktop, fixture.agent.name).click()
+      if (started.length === 0) {
+        await desktop.getByTestId('agent-session-home')
+          .getByRole('button', { exact: true, name: 'New conversation' }).click()
+      } else {
+        await desktop.getByTestId('agent-session-sidebar-row').first().waitFor({ timeout: 30_000 })
+        await sidebarNewConversation(desktop, fixture.agent.name).click()
+      }
       // A *different* thread each time: matching the shape alone would accept
       // the URL the previous press already put there.
       await desktop.waitForURL((url) => url.href !== before

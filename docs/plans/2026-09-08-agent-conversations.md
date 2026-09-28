@@ -810,7 +810,9 @@ own) and in the browser by `run.mjs` → `one-empty-at-a-time`.
 
 An agent DM's sidebar doorway ([reply-threads.md](../standards/reply-threads.md))
 is still answered `reused` and lands the reader in that conversation without
-saying why (`SidebarAgentSessions` ignores `reused`). The DM's own column and
+saying why (`SidebarAgentSessions` ignores `reused`). While the DM holds no
+conversation at all, that doorway starts nothing: it leads to the DM's home,
+where the first one starts. The DM's own column and
 Conversations tab (below) carry the button, blink and notice again, through
 the same `useAgentConversationStart` the shared room's column uses; the
 browser case still proves the notice in a shared room's column.
