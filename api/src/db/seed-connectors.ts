@@ -14,18 +14,20 @@ import type { PrismaClient } from '@prisma/client'
  */
 
 const NIL_UUID = '00000000-0000-0000-0000-000000000000'
+export const DEEPCRM_CATALOG_ID = 'b0c7e6d2-7e2a-4f1a-9c3e-000000000003'
 
 type SeedConnector = {
   id: string
   name: string
   label: string
   description: string
-  authMethod?: 'bearer' | 'none'
+  authMethod?: 'bearer' | 'none' | 'oauth2'
   vendor: string
   sourceUrl?: string | null
   /** MCP endpoint, stored as the catalog default transport when known. */
   url?: string
   protocol: 'http' | 'sse'
+  locked?: boolean
 }
 
 /**
@@ -58,6 +60,19 @@ const SEED_CONNECTORS: SeedConnector[] = [
     vendor: 'deep.agent',
     sourceUrl: 'https://deep.agent',
     protocol: 'sse',
+  },
+  {
+    id: DEEPCRM_CATALOG_ID,
+    name: 'deep-crm',
+    label: 'DeepCRM',
+    description:
+      'Customer records in the selected UOA team, accessed with your own '
+      + 'direct UOA sign-in. DeepCRM applies current record visibility.',
+    authMethod: 'oauth2',
+    vendor: 'UnlikeOtherAI',
+    sourceUrl: 'https://deepcrm.live',
+    protocol: 'http',
+    url: 'https://api.deepcrm.live/mcp',
   },
 ]
 
@@ -96,6 +111,7 @@ export const seedPublicConnectors = async (
         defaultTransportConfig: transportConfig,
         visibility: 'public',
         status: 'published',
+        locked: connector.locked ?? false,
       },
       create: {
         id: connector.id,
@@ -111,6 +127,7 @@ export const seedPublicConnectors = async (
         sourceUrl: connector.sourceUrl ?? null,
         status: 'published',
         visibility: 'public',
+        locked: connector.locked ?? false,
         ownerUserId: null,
         createdBy,
       },

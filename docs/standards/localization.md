@@ -77,8 +77,12 @@ preference.
 Catalogs live at
 `admin/src/i18n/locales/<language>/<namespace>.json`. A namespace belongs to a
 feature, and its source catalog is British English in the `en-GB` directory.
-Every namespace must be registered in `admin/src/i18n/namespaces.ts` and every
-locale's catalog imported in `admin/src/i18n/catalogs.ts`.
+Every namespace must be registered in `admin/src/i18n/namespaces.ts` and each
+locale's JSON imported and mapped in `admin/src/i18n/locales/<language>/catalog.ts`.
+The small `admin/src/i18n/catalogs.ts` aggregate maps language codes to those
+typed registries. Translation lint checks both links, including wrong-locale
+wiring and missing namespace imports. Keep one readable import per line;
+locale ownership keeps the registry within the source-file limit.
 
 Catalogs are JSON objects whose leaf keys and value types match across all
 seven languages. Prefer short semantic keys, for example:

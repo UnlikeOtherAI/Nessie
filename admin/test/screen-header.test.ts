@@ -190,8 +190,9 @@ test('the bridge posts nessie:screen with its six fields off the registry, the r
 
   const bridge = readSource('../src/layouts/admin-shell/NativePhoneNavigationBridge.tsx')
   assert.match(bridge, /describeScreen\(location\.pathname, screenTitle, hasBack\)/)
-  assert.match(bridge, /applyScreen\(screen, isReactNativeWebView\(\)/)
-  assert.match(bridge, /if \(sameScreen\(postedScreen\.current, screen\)\) return/)
+  assert.match(bridge, /nativeScreenForShell\(screen, lastNativeTab\.current, nativeShellInfo\?\.screenSections\)/)
+  assert.match(bridge, /applyScreen\(nativeScreen, isReactNativeWebView\(\)/)
+  assert.match(bridge, /if \(sameScreen\(postedScreen\.current, nativeScreen\)\) return/)
   // The two existing bridge messages are untouched beside it.
   assert.match(bridge, /type: 'nessie:back-state'/)
   const shellBridge = readSource('../src/bridges/NativeShellBridge.tsx')
