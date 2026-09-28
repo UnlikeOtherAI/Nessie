@@ -1,3 +1,4 @@
+import { usePersonalSettingsPath } from '../../navigation/usePersonalSettingsPath'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { faTrash } from '@fortawesome/free-solid-svg-icons'
@@ -40,6 +41,7 @@ import { StatusScheduleForm } from './statuses/StatusScheduleForm'
 export const StatusDetailPage = () => {
   const { t } = useTranslation('settings')
   const navigate = useNavigate()
+  const settingsPath = usePersonalSettingsPath()
   const { statusId } = useParams<{ statusId?: string }>()
   const statuses = useStatuses()
   const statusRows = useMemo(() => statuses.data ?? [], [statuses.data])
@@ -68,7 +70,7 @@ export const StatusDetailPage = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status?.id])
 
-  const backToList = () => void navigate('/settings/status')
+  const backToList = () => void navigate(settingsPath('/settings/status'))
 
   if (!status) {
     // The header is rendered here too: loading, failure and not-found are
@@ -108,7 +110,7 @@ export const StatusDetailPage = () => {
   const remove = async () => {
     setConfirmingDelete(false)
     await deleteStatus.mutateAsync(status.id)
-    void navigate('/settings/status', { replace: true })
+    void navigate(settingsPath('/settings/status'), { replace: true })
   }
 
   const actions: PageHeaderAction[] = [
