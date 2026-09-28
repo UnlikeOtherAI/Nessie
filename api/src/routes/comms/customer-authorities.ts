@@ -1,4 +1,4 @@
-import { isAdminActor } from '@nessie/schemas'
+import { CommsCustomerAuthoritiesSchema, isAdminActor } from '@nessie/schemas'
 import { createInstance } from '@nessie/mcp-manage'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
@@ -80,7 +80,7 @@ export const registerCommsCustomerAuthorityRoutes = (
       },
       select: { id: true, lifecycleState: true },
     })
-    return createApiResponse({
+    return createApiResponse(CommsCustomerAuthoritiesSchema.parse({
       catalogEntryId: DEEPCRM_CATALOG_ID,
       ...(access ? { canLink: access.permissions.canAssign } : {}),
       teams: teams.map((team) => ({
@@ -103,7 +103,7 @@ export const registerCommsCustomerAuthorityRoutes = (
           myConnection: directInstances[0] ?? null,
         } : {}),
       })),
-    })
+    }))
   })
 
   app.put('/api/comms/crm-authorities/:teamId', async (request, reply) => {

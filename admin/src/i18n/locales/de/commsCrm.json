@@ -46,7 +46,10 @@
     "create": "Kunden erstellen",
     "created": "Kunde im CRM erstellt.",
     "createFailed": "Kunde konnte nicht erstellt werden.",
-    "connectionFor": "Prüfen Sie {provider} für {team}."
+    "connectionFor": "Prüfen Sie {provider} für {team}.",
+    "moreFrom": "Weitere Kunden von {team}",
+    "more": "Weitere Kunden laden",
+    "loadingMore": "Weitere Kunden werden geladen…"
   },
   "detail": {
     "title": "Kunde",
