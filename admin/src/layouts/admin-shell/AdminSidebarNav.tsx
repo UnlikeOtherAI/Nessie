@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useUoaBillingCapability } from '../../facades/billing/hooks';
 import { useFailedWorkflowRuns } from '../../facades/workflows/hooks';
 import { isReactNativeWebView, requestNativeFullRefresh } from '../../lib/native-shell';
 import { SidebarMenuSection, useCookieBackedSidebarSections } from './SidebarMenuSection';
@@ -78,9 +79,12 @@ export const AdminSidebarNav = ({
 }: AdminSidebarNavProps) => {
   const { t } = useTranslation('shell');
   const nativeTouchShell = isReactNativeWebView();
+  const billing = useUoaBillingCapability();
   const viewer = useMemo<AdminNavViewer>(
-    () => ({ canManageOrganization, isAdmin, isOwner, isSuperAdmin, isUoaSession }),
-    [canManageOrganization, isAdmin, isOwner, isSuperAdmin, isUoaSession],
+    () => ({
+      billingAvailable: billing.isSuccess, canManageOrganization, isAdmin, isOwner, isSuperAdmin, isUoaSession,
+    }),
+    [billing.isSuccess, canManageOrganization, isAdmin, isOwner, isSuperAdmin, isUoaSession],
   );
   const visibleGroups = useMemo(
     () =>

@@ -140,7 +140,8 @@
       "groups": {
         "agents": "Agenti",
         "organisation": "Organizace",
-        "advanced": "Pokročilé"
+        "advanced": "Pokročilé",
+        "personal": "Osobní"
       },
       "items": {
         "agents": "Agenti",

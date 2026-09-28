@@ -1,3 +1,4 @@
+import { usePersonalSettingsPath } from '../../navigation/usePersonalSettingsPath'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router-dom'
@@ -29,6 +30,7 @@ type PairedAgentDetailPageProps = {
 const PairedAgentDetailBody = ({ scope }: PairedAgentDetailPageProps) => {
   const { t } = useTranslation('settings')
   const navigate = useNavigate()
+  const settingsPath = usePersonalSettingsPath()
   const { credentialId } = useParams<{ credentialId?: string }>()
   const organization = scope === 'organization'
   const userCredentials = useAgentAccessCredentials()
@@ -37,7 +39,7 @@ const PairedAgentDetailBody = ({ scope }: PairedAgentDetailPageProps) => {
   const revoke = useRevokeAgentAccessCredential()
   const [actionError, setActionError] = useState<string | null>(null)
 
-  const listPath = organization ? '/admin/security?tab=programs' : '/settings/security'
+  const listPath = organization ? '/admin/security?tab=programs' : settingsPath('/settings/security')
   const eyebrow = organization ? t('pairedAgents.orgListTitle') : t('pairedAgents.userListTitle')
   const backToList = () => void navigate(listPath)
 

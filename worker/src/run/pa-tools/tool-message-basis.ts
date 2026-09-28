@@ -1,5 +1,9 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { insertMessageBasis, insertMessageDisclosureSources } from '@nessie/runtime'
+import {
+  disclosureDestinationOf,
+  insertMessageBasis,
+  insertMessageDisclosureSources,
+} from '@nessie/runtime'
 
 import {
   computeReplyBasis,
@@ -51,7 +55,13 @@ export const resolveToolPostBasis = async (
   const [channel, boundAgents] = await Promise.all([
     context.prisma.channel.findUnique({
       where: { id: channelId },
-      select: { projectId: true, teamId: true },
+      select: {
+        dmKey: true,
+        members: { select: { userId: true }, take: 2 },
+        projectId: true,
+        systemChannelType: true,
+        teamId: true,
+      },
     }),
     // This target may differ from the run's reply channel, so its implication
     // set must be resolved independently rather than reusing RunContext.
@@ -65,12 +75,11 @@ export const resolveToolPostBasis = async (
   }
   return computeReplyBasis(
     consumed,
-    {
-      channelId,
+    disclosureDestinationOf({
+      ...channel,
+      id: channelId,
       organizationId: String(context.channel.organizationId),
-      projectId: channel.projectId,
-      teamId: channel.teamId,
-    },
+    }),
     boundAgents.map((binding) => binding.agentId),
   )
 }
