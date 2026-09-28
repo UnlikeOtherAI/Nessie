@@ -20,8 +20,14 @@ file is the rule**.
   all-of at the one `loadUserGoogleCommsCredential` chokepoint, which also
   enforces local blocks and refuses two qualifying accounts rather than
   guessing. A worker tool carries the typed coordinator failure to the
-  in-chat grant-card path; it does not inspect arbitrary provider errors or
-  expose their detail. A local block is not a revocation — a provider grant can only be
+  in-chat card path (`explainGoogleFailure`); it does not inspect arbitrary
+  provider errors or expose their detail. No usable connection —
+  `CONNECTION_NOT_FOUND`, `CREDENTIAL_MISSING`, or the draft service's
+  `GOOGLE_NOT_CONNECTED` — posts the card with `remedy: 'connect'`, which asks
+  for a Google account rather than a permission; `SCOPE_MISSING` posts
+  `remedy: 'grant'`. The read tools once let the first two fall through to
+  "Google request failed.", a dead end for anyone who had not connected Google
+  yet. A local block is not a revocation — a provider grant can only be
   revoked whole — so it is enforced server-side and the copy says so. OAuth
   state binds the connection being widened and the expected provider account,
   because a callback that trusts whoever finished consent will silently

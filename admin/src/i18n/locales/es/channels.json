@@ -862,9 +862,7 @@
   },
   "googleScope": {
     "needed": "Se necesita permiso",
-    "startError": "No se pudo iniciar la solicitud de permiso. Inténtalo de nuevo.",
-    "opening": "Abriendo…",
-    "grant": "Conceder"
+    "connectNeeded": "Se necesita una cuenta de Google"
   },
   "workflowRun": {
     "view": "Ver ejecución",
