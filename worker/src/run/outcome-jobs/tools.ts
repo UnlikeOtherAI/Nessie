@@ -54,11 +54,13 @@ const assertCurrentJob = async (context: BuiltinToolRuntimeContext, jobId: strin
 }
 
 /** A job reference is an opaque pointer; the viewer-scoped API supplies its details. */
-const postJobReference = async (context: BuiltinToolRuntimeContext, jobId: string): Promise<void> => {
+const postJobReference = async (
+  context: BuiltinToolRuntimeContext, jobId: string, title: string,
+): Promise<void> => {
   const runContext = context.runContext
   if (!runContext) throw new Error('Unable to resolve the originating conversation.')
   const message = await createAgentMessage(context.prisma, runContext, {
-    agentId: context.agentId, content: 'I’m tracking this work here. Open the job for its plan, progress and results.',
+    agentId: context.agentId, content: title,
     metadata: { outcomeJobId: jobId } as Prisma.InputJsonValue,
     role: 'assistant', threadId: context.run.threadId,
     ...(runContext.replyRootMessageId ? { rootMessageId: runContext.replyRootMessageId } : {}),
@@ -101,7 +103,7 @@ export const runOutcomeJobStartTool = async (
   })
   await context.prisma.run.update({ where: { id: context.run.id }, data: { outcomeJobId: job.id } })
   if (context.runContext) context.runContext.run.outcomeJobId = job.id
-  await postJobReference(context, job.id)
+  await postJobReference(context, job.id, job.title)
   if (manager) {
     await assertOutcomeJobLeadInvocation(context.prisma, {
       actorContext: delegationViewerActor(context.actorContext), outcomeJobId: job.id,
