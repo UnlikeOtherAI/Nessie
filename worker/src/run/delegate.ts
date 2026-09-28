@@ -6,6 +6,7 @@ import type {
 } from '@nessie/runtime'
 import { runAgenticLoop } from './agentic-loop.js'
 import { DELEGATE_BUDGET } from './run-budget.js'
+import { INLINE_WORKER_DENIED_TOOL_IDS, inlineWorkerSignal } from './inline-worker-policy.js'
 import type { McpToolset } from './mcp-toolset.js'
 import { summarizeToolInput } from './tool-util.js'
 import type { AgenticToolResult } from './tools.js'
@@ -32,10 +33,15 @@ export type DelegateToolResultCapture = {
 export type DelegateRunner = (
   messages: ProviderMessage[],
   tools: ToolSchemaDescriptor[],
-  captured?: { toolResults: DelegateToolResultCapture[] },
+  captured?: { toolResults: DelegateToolResultCapture[]; signal?: AbortSignal },
 ) => Promise<InferenceResult>
 
 export type DelegateExecuteContext = {
+  signal?: AbortSignal
+  /** Durable accounting for an authorized inline tool, including MCP calls. */
+  wrapToolCall?: (
+    name: string, args: Record<string, unknown>, work: () => Promise<AgenticToolResult>,
+  ) => Promise<AgenticToolResult>
   mcpToolset: McpToolset
   /** The sub-agent's own MCP view, created by the caller. */
   mcpView: ReturnType<McpToolset['createView']>
@@ -113,9 +119,13 @@ export const runDelegate = async (
   // mode it searches/loads schemas independently without mutating the parent
   // agent's tool list.
   const mcpView = ctx.mcpView
+  const builtinDescriptors = ctx.builtinDescriptors.filter(
+    (descriptor) => !INLINE_WORKER_DENIED_TOOL_IDS.has(descriptor.toolName),
+  )
+  const signal = inlineWorkerSignal(DELEGATE_BUDGET.maxWallclockMs, ctx.signal)
   const tools: ToolSchemaDescriptor[] = [
     ...mcpView.descriptors,
-    ...ctx.builtinDescriptors,
+    ...builtinDescriptors,
   ]
 
   if (tools.length === 0) {
@@ -134,6 +144,7 @@ export const runDelegate = async (
 
   const loopResult = await runAgenticLoop({
     budget: DELEGATE_BUDGET,
+    checkCancelled: async () => signal.aborted,
     callbacks: {
       onIterationStart: async () => undefined,
       onToolCallStart: async () => undefined,
@@ -142,7 +153,8 @@ export const runDelegate = async (
       onBudgetExhausted: async () => undefined,
     },
     executeTool: async (toolName, toolArgs, toolCallId) => {
-      if (toolName === 'delegate') {
+      signal.throwIfAborted()
+      if (INLINE_WORKER_DENIED_TOOL_IDS.has(toolName)) {
         return {
           inputSummary: summarizeToolInput(toolArgs),
           output: 'Nested delegation is not allowed inside a sub-agent.',
@@ -163,10 +175,11 @@ export const runDelegate = async (
           }
       }
       if (mcpExposedNames.has(toolName)) {
-        return mcpView.dispatch(toolName, toolArgs, toolCallId)
+        const dispatch = () => mcpView.dispatch(toolName, toolArgs, toolCallId)
+        return ctx.wrapToolCall ? ctx.wrapToolCall(toolName, toolArgs, dispatch) : dispatch()
       }
-      if (ctx.builtinDescriptors.some((descriptor) => descriptor.toolName === toolName)) {
-        return ctx.executeBuiltinTool(
+      if (builtinDescriptors.some((descriptor) => descriptor.toolName === toolName)) {
+        const dispatch = () => ctx.executeBuiltinTool(
           toolName,
           toolArgs,
           toolCallId,
@@ -174,6 +187,7 @@ export const runDelegate = async (
           authorization.gmailDraftSendApproved,
           authorization.gmailDraftSendStandingAuthorized,
         )
+        return ctx.wrapToolCall ? ctx.wrapToolCall(toolName, toolArgs, dispatch) : dispatch()
       }
       return {
         inputSummary: summarizeToolInput(toolArgs),
@@ -182,24 +196,27 @@ export const runDelegate = async (
       }
     },
     initialMessages: buildInitialMessages(task, hint),
-    runInference: (messages, captured) =>
-      ctx.runInference(
+    runInference: (messages, captured) => {
+      signal.throwIfAborted()
+      return ctx.runInference(
         messages,
-        [...mcpView.descriptors, ...ctx.builtinDescriptors],
-        captured && {
-          toolResults: captured.toolResults.map((toolResult) => ({
+        [...mcpView.descriptors, ...builtinDescriptors],
+        {
+          signal,
+          toolResults: (captured?.toolResults ?? []).map((toolResult) => ({
             output: toolResult.output,
             success: toolResult.success,
             toolName: toolResult.toolName ?? '',
           })),
         },
-      ),
+      )
+    },
     toolTimeoutError: ctx.mcpToolset.timeoutErrorFor,
     tools,
   })
 
   const finalText = loopResult.finalText.trim()
-  const success = !loopResult.exhaustedBudget && finalText.length > 0
+  const success = !loopResult.cancelled && !loopResult.exhaustedBudget && finalText.length > 0
 
   const output = finalText.length > 0
     ? finalText

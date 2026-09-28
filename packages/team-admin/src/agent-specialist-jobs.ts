@@ -16,7 +16,11 @@ export const canReadTemporaryDelegationRun = async (
   agentId: string,
   runId: string,
 ): Promise<boolean> => {
-  const viewer = await resolveSpecialistViewer(prisma, context)
+  let viewer: Awaited<ReturnType<typeof resolveSpecialistViewer>>
+  try { viewer = await resolveSpecialistViewer(prisma, context) } catch (error) {
+    if (error instanceof AgentSpecialistError) return false
+    throw error
+  }
   const run = await prisma.run.findFirst({
     where: {
       id: runId, agentId,
@@ -47,7 +51,7 @@ export const listSpecialistGraphJobs = async (
       rootRun: { agent: viewer.where },
     },
     distinct: ['rootRunId'], orderBy: { createdAt: 'desc' }, take: 20,
-    select: { rootRun: { select: { id: true, createdAt: true, status: true } } },
+    select: { rootRun: { select: { id: true, createdAt: true, status: true, cancelRequestedAt: true } } },
   })
   const jobs: AgentSpecialistGraph['jobs'] = []
   for (const { rootRun } of assignments) {
@@ -65,7 +69,7 @@ export const listSpecialistGraphJobs = async (
     })
     jobs.push({
       rootRunId: rootRun.id, createdAt: rootRun.createdAt.toISOString(),
-      status: continuation?.status ?? (active ? 'running' : rootRun.status),
+      status: rootRun.cancelRequestedAt ? 'cancelled' : continuation?.status ?? (active ? 'running' : rootRun.status),
     })
   }
   return jobs
@@ -79,7 +83,9 @@ export const addSpecialistJobGraph = async (
   rootRunId: string,
 ): Promise<void> => {
   const viewer = await resolveSpecialistViewer(prisma, context)
-  const root = await prisma.run.findFirst({ where: { id: rootRunId, agent: viewer.where }, select: { id: true } })
+  const root = await prisma.run.findFirst({
+    where: { id: rootRunId, agent: viewer.where }, include: { agent: true },
+  })
   if (!root || !await canReadRun(prisma, context, rootRunId)) {
     throw new AgentSpecialistError('SPECIALIST_JOB_NOT_FOUND', 'Delegation job not found.', 404)
   }
@@ -99,8 +105,21 @@ export const addSpecialistJobGraph = async (
   })
   const visible = new Set((await prisma.agent.findMany({ where: viewer.where, select: { id: true } })).map((a) => a.id))
   const nodes = new Map(graph.nodes.map((node) => [node.agentId, node]))
+  const reached = new Set([root.agentId])
+  // Actual job ancestry survives later roster edits. Seed its authorized root
+  // independently, then reach descendants only through readable assignments.
+  if (!nodes.has(root.agentId)) {
+    if (graph.nodes.length >= 80) { graph.truncated = true; return }
+    const node = {
+      agentId: root.agentId, name: root.agent.name, role: root.agent.role,
+      provider: root.agent.provider, model: root.agent.model, status: root.status,
+      canEdit: await viewer.canEdit(root.agent), runId: root.id,
+    }
+    nodes.set(root.agentId, node)
+    graph.nodes.push(node)
+  }
   for (const assignment of assignments) {
-    if (!nodes.has(assignment.coordinatorAgentId)
+    if (!reached.has(assignment.coordinatorAgentId)
       || !await canReadRun(prisma, context, assignment.parentRunId)
       || assignment.targetRunId && !await canReadRun(prisma, context, assignment.targetRunId)) continue
     const temporary = assignment.kind === 'temporary'
@@ -120,6 +139,7 @@ export const addSpecialistJobGraph = async (
       if (assignment.targetRunId) node.runId = assignment.targetRunId
       node.status = assignment.status
     }
+    reached.add(target.id)
     graph.assignments.push({
       invocationId: assignment.id, agentId: target.id, coordinatorAgentId: assignment.coordinatorAgentId,
       runId: assignment.targetRunId, status: assignment.status,

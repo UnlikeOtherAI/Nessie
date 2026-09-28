@@ -5,6 +5,10 @@ so it is read when the work touches this area rather than loaded into every
 session. `AGENTS.md` carries the one-line invariant and points here; **this
 file is the rule**.
 
+Reusable teams of ordinary designed agents have their separate relationship,
+invocation and diagram contract in [specialist teams](specialist-teams.md).
+`agent_handoff` remains the doorway into a built-in agent's conversation.
+
 - **A global agent is a blueprint in code, one row per organisation, and a
   single-agent DM.** App-provided agents (the Agent Designer is the first) live
   in a registry in `@nessie/team-admin`; `ensureGlobalAgent` instantiates

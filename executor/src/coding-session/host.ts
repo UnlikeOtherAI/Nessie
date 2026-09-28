@@ -19,7 +19,7 @@ import { resolveProgramPath } from './program-path.js'
 import { createProjector, SECRET_NAME, type Projector } from './projection.js'
 import { gitStartSnapshot } from './review.js'
 import { findCodingRoot, resolveCodingFolder, resolveCodingRoots } from './roots.js'
-import { runCodingSelfCheck } from './self-check.js'
+import { runCodingSelfCheck, runsUnderWindowsService } from './self-check.js'
 import { createTerminalDriver } from './terminal-driver.js'
 import { openEventLog } from './session-events.js'
 import {
@@ -172,6 +172,8 @@ const serveSession = async (context: HostContext, lock: HeldHostLock): Promise<S
     if (driver) return driver
     if (!await lock.stillOurs()) throw new AgentStartError('host_superseded')
     const terminal = meta.agent === 'terminal'
+    // A terminal has no CLI to probe, but meets the supervisor refusal the coding agents' self-check starts with.
+    if (terminal && await runsUnderWindowsService()) throw new AgentStartError('unsupported_supervisor')
     // An older build's configured terminal program is never run: a terminal runs what its start recorded.
     const configured = terminal ? terminalAgentOf(meta) : loaded.config.agents[meta.agent]
     if (!configured) throw new AgentStartError(terminal ? 'terminal_command_missing' : 'agent_unavailable')

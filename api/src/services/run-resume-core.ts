@@ -108,6 +108,9 @@ export const resumeSuspendedRun = async (
   const run = await tx.run.findFirst({
     select: {
       agentId: true,
+      delegationRootRunId: true,
+      delegationInvocationId: true,
+      delegationDepth: true,
       principalUserId: true,
       replyPlacement: true,
       promptOverride: true,
@@ -124,6 +127,22 @@ export const resumeSuspendedRun = async (
   })
   if (!run || !run.triggerMessageId || run.triggerMessageId !== input.triggerMessageId) {
     throw new ResumeRollback('invalid_resume_state')
+  }
+  if (run.delegationRootRunId) {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`agent-delegation:${run.delegationRootRunId}`}, 0))`
+    const root = await tx.run.findFirst({
+      where: { id: run.delegationRootRunId, cancelRequestedAt: null, status: { not: 'cancelled' } },
+      select: { id: true },
+    })
+    const invocation = run.delegationInvocationId
+      ? await tx.agentDelegation.findFirst({
+        where: {
+          id: run.delegationInvocationId, organizationId: input.organizationId, targetRunId: input.runId,
+          status: { in: ['queued', 'working', 'awaiting_input'] },
+        },
+        select: { id: true },
+      }) : null
+    if (!root || run.delegationInvocationId && !invocation) throw new ResumeRollback('invalid_resume_state')
   }
   const message = await tx.message.findUnique({
     select: { content: true, id: true },
@@ -165,6 +184,11 @@ export const resumeSuspendedRun = async (
     data: {
       agentId: run.agentId,
       continuationOfRunId: input.runId,
+      ...(run.delegationRootRunId ? {
+        delegationRootRunId: run.delegationRootRunId,
+        delegationInvocationId: run.delegationInvocationId,
+        delegationDepth: run.delegationDepth,
+      } : {}),
       principalUserId: run.principalUserId,
       replyPlacement: run.replyPlacement,
       promptOverride: run.promptOverride ?? null,
@@ -179,6 +203,12 @@ export const resumeSuspendedRun = async (
     where: { consumedByRunId: null, id: checkpoint.id },
   })
   if (claimed.count !== 1) throw new ResumeRollback('already_resumed')
+  if (run.delegationInvocationId) {
+    await tx.agentDelegation.update({
+      where: { id: run.delegationInvocationId },
+      data: { targetRunId: continuation.id, status: 'working' },
+    })
+  }
 
   const task = await tx.task.create({
     data: {
@@ -242,7 +272,8 @@ export const resumeSuspendedRun = async (
       actorContext,
       agentId: parseAgentId(run.agentId),
       ...(run.principalUserId ? { principalUserId: run.principalUserId } : {}),
-      interactive: actorContext.actionContext.purpose === 'channel.policy' ? false : input.interactive,
+      interactive: run.delegationRootRunId || actorContext.actionContext.purpose === 'channel.policy'
+        ? false : input.interactive,
       messageId: message.id,
       ...(run.promptOverride ? { promptOverride: run.promptOverride } : {}),
       // A resolver id that is not a uuid (a service actor) leaves it unset

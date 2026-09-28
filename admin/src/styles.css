@@ -2644,6 +2644,23 @@ html[data-desktop-platform='linux'] #root {
   color: var(--tx3);
 }
 
+/* An agent DM's conversations (`AgentConversationBrowser`). The column is a
+   plane one small step off the page it sits beside: mixed toward the theme's
+   own text colour, so it is a touch darker than a light page and a touch
+   lighter than a dark one, in every built-in theme and in an organisation's
+   palette alike, without a colour token of its own to derive. Its rows — and
+   the Conversations section's on the page itself — hover and select a step
+   further along the same line. Declared on the component rather than `:root`
+   so a surface that redeclares `--main` (focus mode) is followed too. */
+.agent-conversations-browser {
+  --conversations-row-hover: color-mix(in srgb, var(--main) 93%, var(--tx) 7%);
+  --conversations-row-active: color-mix(in srgb, var(--main) 89%, var(--tx) 11%);
+}
+
+.agent-conversations-browser[data-layout='column'] {
+  background: color-mix(in srgb, var(--main) 96%, var(--tx) 4%);
+}
+
 .admin-sidebar-nav .admin-sb-item.sidebar-shared-channel {
   width: 100%;
   min-height: 30px;
@@ -6431,3 +6448,19 @@ button.reaction-pill-active:focus-visible {
     margin-block: -0.75rem;
   }
 }
+
+/* The chat mailbox keeps its selection while each row opens independently. */
+.email-chat-card { width: 100%; padding: 0; overflow: hidden; }
+.email-chat-card .chat-card-header { padding: 10px 12px; font-weight: 600; }
+.email-chat-list { list-style: none; margin: 0; padding: 0; }
+.email-chat-item + .email-chat-item { border-top: 1px solid var(--sep); }
+.email-chat-row { display: flex; align-items: center; gap: 8px; width: 100%; padding: 12px; text-align: left; }
+.email-chat-row:hover { background: var(--surface-2); }
+.email-chat-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.email-chat-sender { flex: 0 1 30%; min-width: 0; font-weight: 600; }
+.email-chat-subject { flex: 1; min-width: 0; }
+.email-chat-sender, .email-chat-subject { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.email-chat-date { flex-shrink: 0; font-size: 10px; color: var(--tx3); }
+.email-chat-preview { padding: 0 12px 12px; }
+.email-body-preview { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 15; overflow: hidden;
+  max-height: 21rem; line-height: 1.4rem; font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--tx2); }

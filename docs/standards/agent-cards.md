@@ -430,3 +430,8 @@ this standard, not an exception to it.
   explicit recipient list rather than parsing an `@` out of prose.
 - Expiry is agent-set, none by default, swept beside `sweepExpiredApprovals`;
   no message is posted for one.
+
+
+Structured email cards (inline expansion, fixed selections, desktop reader and
+mobile page) follow [connected mailboxes](connected-mailboxes.md). They are
+presentational pointers, not action cards or a new press lifecycle.

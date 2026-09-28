@@ -45,7 +45,7 @@ export const SPECIALIST_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     label: 'Remove Specialist Relationship',
     summary: 'Remove a specialist relationship while keeping both agents.',
     description: 'Remove a saved coordinator-to-specialist relationship. Both agents keep their configuration '
-      + 'and remain ordinary agents. Requires configuration authority over both agents.',
+      + 'and remain ordinary agents. An editor of either agent can revoke the relationship.',
     personalAssistantOnly: true,
     identityDelegatedOnly: true,
     safe: false,
@@ -72,7 +72,7 @@ export const SPECIALIST_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     id: 'agent_specialist_delegate',
     category: 'agents',
     label: 'Delegate to Specialist',
-    summary: 'Assign a bounded job to a configured specialist and receive its result automatically.',
+    summary: 'Assign a specialist job and receive its result automatically.',
     description: 'Delegate to an enabled specialist in your roster, using its own model, instructions and '
       + 'tools. Give a self-contained brief and expected output. Independent assignments run in parallel. '
       + 'Use dependsOn for jobs that need earlier invocation results. You can continue independent work '
@@ -86,7 +86,7 @@ export const SPECIALIST_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       properties: {
         agentId,
         brief: { type: 'string', minLength: 1, maxLength: 8000 },
-        dependsOn: { type: 'array', items: { type: 'string', format: 'uuid' }, maxItems: 16 },
+        dependsOn: { type: 'array', items: { type: 'string', format: 'uuid' }, maxItems: 8 },
       },
       required: ['agentId', 'brief'],
     },
@@ -95,8 +95,9 @@ export const SPECIALIST_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     id: 'agent_specialist_status',
     category: 'agents',
     label: 'Read Specialist Job Status',
-    summary: 'Inspect specialist jobs in the current task.',
-    description: 'Read current invocation states and results for this task, optionally one invocation ID. '
+    summary: 'Read your configured specialist roster and jobs in the current task.',
+    description: 'Read your available specialists with their purpose and model, plus current invocation '
+      + 'states and results for this task, optionally one invocation ID. '
       + 'Use to resolve a specific status question; completion resumes the coordinator automatically.',
     sharedAgentOnly: true,
     safe: true,

@@ -27,20 +27,23 @@ file is the rule**.
   because a callback that trusts whoever finished consent will silently
   re-point a different mailbox. Plan:
   `docs/plans/2026-08-31-google-workspace-email-calendar.md`.
-- **Calendar and Meet have a first-connection doorway.** Your settings → Connected
-  accounts → Mail and calendar → **Connect Calendar or Meet** opens a capability
-  picker that sends only selected Calendar and Meet capability ids to the
-  existing Google OAuth start route. The same tab's **Connect email** → Google
-  keeps its Gmail-read and Meet default, and the Google Workspace integration
-  page (`/admin/apps/integrations/google-workspace`) signs in with read mail,
-  send mail, calendar and Meet as checkboxes through the same route. Every way
-  in, the account is one row of the one accounts list, and its page
-  (`/settings/accounts/comms:<id>`) holds its Permissions rows — which, with
-  in-chat grant cards, widen one capability at a time — and Acting on your
-  behalf, the standing send permissions for that account alone. Check access on
-  that page asks `selectUserGoogleConnection`, the selection
-  `loadUserGoogleCommsCredential` makes before it opens anything, and
-  `hasStandingSendAuthorization` with the requester the worker passes it.
+- **Personal → Google is the one authorization home for every supported Google service.**
+  `/settings/google` lists the caller's Google accounts from the entitled
+  accounts read and offers a catalog-driven permission picker for Gmail,
+  Calendar, Meet and Contacts. **Grant all permissions** requests every capability
+  in the shared Google catalog; **Grant selected permissions** requests only
+  the checked capabilities. The provider must be available before either can start.
+  Connected accounts, mailbox onboarding, the Google Workspace integration and
+  in-chat Google connection/scope cards link here instead of hosting separate
+  Google consent forms. Google OAuth returns through the existing callback and
+  lands here with its consumed success/error notice.
+  Each account opens `/settings/google/comms:<id>`, reusing the account detail
+  surface for Permissions, local blocks, Acting on your behalf, agent access,
+  Check access and Used in. Old Google account links redirect to this route.
+  Its **Grant all permissions** binds the existing connection; Google's grant
+  never silently clears local blocks or standing send-approval requirements.
+  Check access still uses `selectUserGoogleConnection` and
+  `hasStandingSendAuthorization` with the live requester.
 - **An approval over provider content binds the content, not its handle, and
   the gate is code rather than data.** Hashing a Gmail draft's *id* authorises
   nothing useful: the draft stays mutable through the chat card, through Gmail,

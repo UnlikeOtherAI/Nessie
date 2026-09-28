@@ -5,6 +5,9 @@ Authoritative standard, moved verbatim out of
 rather than loaded into every session. `CLAUDE.md` carries the one-line
 summary and points here; **this file is the rule**.
 
+Designed specialist jobs and their temporary branches share one root budget,
+durable inference metering and cancellation. Their bounds, automatic return
+and authority follow [specialist teams](specialist-teams.md).
 
 - Node/TypeScript (strict mode), Fastify, Prisma + PostgreSQL
 - Multi-tenancy: Organisation → Team → Project → Channel ([team-model.md](team-model.md)) with `organization_id` scoping on all child tables

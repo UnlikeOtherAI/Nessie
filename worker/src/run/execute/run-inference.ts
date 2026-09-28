@@ -22,6 +22,7 @@ import {
 import { createProviderRequestHeadersResolver } from '../inference-identity.js'
 import type { ThinkingRecorder } from './thinking-recorder.js'
 import type { UtilityModel } from './utility-model.js'
+import { meterDelegationInference } from '../delegation/inference.js'
 import type { BudgetModelOverride, ExecutionDependencies, RunContext } from './types.js'
 import type { RunSubscriptionBinding } from './subscription-binding.js'
 import { runReplyIsRestricted } from './agent-message.js'
@@ -65,7 +66,11 @@ export type RunInference = {
   runUtility: (
     messages: ProviderMessage[],
     tools: ToolSchemaDescriptor[],
-    options?: { responseFormat?: JsonObjectResponseFormat; toolResults?: DelegateToolResultCapture[] },
+    options?: {
+      responseFormat?: JsonObjectResponseFormat
+      toolResults?: DelegateToolResultCapture[]
+      signal?: AbortSignal
+    },
   ) => Promise<InferenceResult>
   /**
    * Jev, for the utility judgements it can answer first. Null when the
@@ -115,7 +120,7 @@ export const createRunInference = (
     provider: options.budgetModelOverride?.provider ?? context.agent.provider,
   }
 
-  const call = async (
+  const unmeteredCall = async (
     messages: ProviderMessage[],
     tools: ToolSchemaDescriptor[],
     agentModel: { model: string | null; provider: string | null },
@@ -126,6 +131,7 @@ export const createRunInference = (
     prepareMessages?: PrepareProviderMessages,
     responseFormat?: JsonObjectResponseFormat,
   ): Promise<InferenceResult> => {
+    signal?.throwIfAborted()
     if (options.local) {
       let localTextReceived = false
       const streamRedactor = createStreamRedactor()
@@ -277,6 +283,11 @@ export const createRunInference = (
     }
   }
 
+  const call = (...args: Parameters<typeof unmeteredCall>): Promise<InferenceResult> =>
+    meterDelegationInference(deps.prisma, payload.actorContext, {
+      agentId: context.agent.id, runId: context.run.id,
+    }, () => unmeteredCall(...args))
+
   return {
     decide: decisionClient
       ? (input) => decisionClient.evaluate({ ...input, usage: { ...attribution, systemComponent: 'run-decisions' } })
@@ -305,7 +316,7 @@ export const createRunInference = (
           : runModel,
         false,
         false,
-        undefined, undefined, undefined, utilityOptions?.responseFormat,
+        undefined, utilityOptions?.signal, undefined, utilityOptions?.responseFormat,
       ),
   }
 }

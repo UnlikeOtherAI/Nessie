@@ -1,0 +1,109 @@
+import type { PrismaClient } from '@prisma/client'
+import { AuthorizedActionContextSchema, type RunExecuteJobPayload } from '@nessie/schemas'
+import { cancelAgentDelegations } from '@nessie/team-admin'
+import { revalidateSpecialist } from './dispatch.js'
+import { assertDelegationLineageReadable, delegationActor, delegationLineage, lockDelegationJob } from './records.js'
+import { assertDelegationBudget } from './budget.js'
+
+/** The queue may retry transient setup failures, but its last attempt must settle the job. */
+export const failDelegationSetup = async (prisma: PrismaClient, runId: string): Promise<void> => {
+  await prisma.$transaction(async (tx) => {
+    const run = await tx.run.findUnique({ where: { id: runId } })
+    if (!run?.delegationRootRunId) return
+    await lockDelegationJob(tx, run.delegationRootRunId)
+    await tx.run.updateMany({ where: { id: runId, status: 'pending' }, data: {
+      status: 'failed', finishedAt: new Date(),
+    } })
+    await tx.task.updateMany({ where: { runId, status: 'inbox' }, data: { status: 'failed' } })
+  })
+}
+
+/** Approval/checkpoint continuations stay in the same job without inheriting interactive authority. */
+export const admitDelegationRun = async (
+  prisma: PrismaClient, runId: string, payload?: RunExecuteJobPayload,
+): Promise<boolean> => {
+  let run = await prisma.run.findUniqueOrThrow({ where: { id: runId } })
+  if (!run.delegationRootRunId && run.continuationOfRunId) {
+    const parent = await prisma.run.findUnique({ where: { id: run.continuationOfRunId } })
+    if (parent?.delegationRootRunId) run = await prisma.$transaction(async (tx) => {
+      await lockDelegationJob(tx, parent.delegationRootRunId!)
+      const inherited = await tx.run.update({ where: { id: runId }, data: {
+        delegationRootRunId: parent.delegationRootRunId, delegationInvocationId: parent.delegationInvocationId,
+        delegationDepth: parent.delegationDepth,
+      } })
+      if (parent.delegationInvocationId) await tx.agentDelegation.updateMany({
+        where: {
+          id: parent.delegationInvocationId, targetRunId: parent.id,
+          status: { in: ['queued', 'working', 'awaiting_input'] },
+        }, data: {
+        targetRunId: runId, status: 'working',
+      } })
+      return inherited
+    })
+  }
+  if (!run.delegationRootRunId) return true
+  try {
+    await assertDelegationBudget(prisma, runId)
+    const source = await prisma.agentDelegation.findFirstOrThrow({ where: run.delegationInvocationId
+      ? { id: run.delegationInvocationId }
+      : { rootRunId: run.delegationRootRunId }, orderBy: { createdAt: 'asc' } })
+    if (run.delegationInvocationId) {
+      // A redelivered suspended queue job must not cancel the newer approved
+      // continuation that already owns this invocation.
+      if (source.targetRunId !== runId) return false
+      if (source.status === 'cancelled' || source.targetAgentId !== run.agentId) {
+        throw new Error('This assignment was cancelled or is unavailable.')
+      }
+      await revalidateSpecialist(prisma, source)
+      await assertDelegationLineageReadable(prisma, source, delegationLineage(source))
+    }
+    // Dependency and fan-in messages carry a larger union than the initial
+    // assignment. Recheck those exact persisted bytes immediately before core
+    // loading/inference, including coordinator continuations with no invocation.
+    if (run.triggerMessageId) {
+      const trigger = await prisma.message.findUniqueOrThrow({
+        where: { id: run.triggerMessageId }, include: { basisScopes: true, disclosureSources: true },
+      })
+      await assertDelegationLineageReadable(prisma, source, {
+        basis: trigger.basisScopes, privateSources: trigger.disclosureSources,
+      })
+    }
+    if (payload && run.id !== run.delegationRootRunId) {
+      const thread = await prisma.thread.findUniqueOrThrow({ where: { id: run.threadId }, include: { channel: true } })
+      const actor = delegationActor(AuthorizedActionContextSchema.parse(source.actorContext), {
+        agentId: run.agentId, channelId: thread.channelId, organizationId: source.organizationId,
+        projectId: thread.channel.projectId, teamId: thread.channel.teamId, threadId: thread.id, taskId: payload.taskId,
+      })
+      // Only an approval minted for the immediately suspended execution may
+      // cross this boundary. Its normal one-time proof consumer still decides
+      // the exact permitted tool/arguments; original assignment proofs cannot.
+      const approval = payload.actorContext.approval
+      if (approval?.approvalId && approval.approvalProof && run.continuationOfRunId) {
+        const verified = await prisma.approvalRequest.count({ where: {
+          id: approval.approvalId, continuationToken: approval.approvalProof,
+          runId: run.continuationOfRunId, status: 'approved', organizationId: source.organizationId,
+        } })
+        if (verified) actor.approval = approval
+      }
+      payload.actorContext = actor
+      payload.interactive = false
+      delete payload.resumedByUserId
+      delete payload.batchMessageIds
+    }
+    return true
+  } catch {
+    const agent = await prisma.agent.findUniqueOrThrow({ where: { id: run.agentId }, select: { organizationId: true } })
+    const organizationId = agent.organizationId
+    if (organizationId) await prisma.$transaction((tx) => cancelAgentDelegations(tx, {
+      organizationId, cancelledByUserId: null, runId,
+    }))
+    await prisma.run.updateMany({ where: { id: runId, status: { in: ['pending', 'running'] } }, data: {
+      status: 'cancelled', cancelRequestedAt: new Date(), finishedAt: new Date(),
+    } })
+    if (run.delegationInvocationId) await prisma.agentDelegation.updateMany({
+      where: { id: run.delegationInvocationId }, data: {
+      status: 'cancelled', error: 'The assignment is unavailable or no longer authorized.', finishedAt: new Date(),
+    } })
+    return false
+  }
+}

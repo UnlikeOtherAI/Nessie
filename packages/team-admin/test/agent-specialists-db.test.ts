@@ -38,12 +38,19 @@ const seed = async (prisma: PrismaClient) => {
 }
 type Fixture = Awaited<ReturnType<typeof seed>>
 const withDb = async (run: (prisma: PrismaClient, fixture: Fixture) => Promise<void>) => {
+  // This package runs files in one process; the UOA suite configures its own
+  // deployment at import time. These local-identity fixtures restore that state.
+  const uoa = { config: process.env.UOA_CONFIG_URL, domain: process.env.UOA_DOMAIN }
+  delete process.env.UOA_CONFIG_URL
+  delete process.env.UOA_DOMAIN
   const prisma = new PrismaClient()
   const fixture = await seed(prisma)
   try { await run(prisma, fixture) } finally {
     await prisma.organization.delete({ where: { id: fixture.organization.id } })
     await prisma.user.deleteMany({ where: { id: { in: [fixture.alice.id, fixture.bob.id] } } })
     await prisma.$disconnect()
+    if (uoa.config !== undefined) process.env.UOA_CONFIG_URL = uoa.config
+    if (uoa.domain !== undefined) process.env.UOA_DOMAIN = uoa.domain
   }
 }
 const configured = { purpose: 'Search the assigned documentation and return cited findings.', enabled: true }
@@ -58,6 +65,13 @@ dbTest('specialist structure persists nested/shared agents and its saved revisio
     assert.equal(graph.edges.filter((edge) => edge.specialistAgentId === f.librarian.id).length, 2)
     const incoming = await loadAgentSpecialistGraph(prisma, f.actor(), f.librarian.id)
     assert.equal(incoming.nodes.length, 4, 'opening a specialist includes its coordinators')
+    const ambientProject = await prisma.project.create({
+      data: { name: 'Unrelated current project', organizationId: f.organization.id },
+    })
+    const anotherContext = f.actor()
+    anotherContext.tenant.projectId = ambientProject.id as typeof anotherContext.tenant.projectId
+    const acrossProjects = await loadAgentSpecialistGraph(prisma, anotherContext, f.cto.id)
+    assert.equal(acrossProjects.nodes.length, 4, 'a session project is not a specialist entitlement filter')
     assert.equal((await prisma.agent.findUniqueOrThrow({ where: { id: f.librarian.id } })).parentAgentId, null)
     const saved = await loadAgentSpecialistGraph(prisma, f.actor(), f.manager.id)
     assert.equal(saved.revision, graph.revision)
@@ -91,6 +105,9 @@ dbTest('a saved graph never leaks a newly hidden or private specialist through l
   await withDb(async (prisma, f) => {
     const shared = await f.agent('Shared coordinator', { visibility: 'team' })
     await prisma.agentBinding.create({ data: { agentId: shared.id, channelId: f.channel.id } })
+    const leaf = await f.agent('Shared leaf', { visibility: 'team' })
+    await prisma.agentBinding.create({ data: { agentId: leaf.id, channelId: f.channel.id } })
+    await upsertAgentSpecialist(prisma, f.actor(), f.librarian.id, leaf.id, configured)
     const saved = await upsertAgentSpecialist(prisma, f.actor(), shared.id, f.librarian.id, configured)
     const seenByBob = await loadAgentSpecialistGraph(prisma, f.actor(f.bob.id), shared.id, { revision: saved.revision })
     assert.deepEqual(seenByBob.nodes.map((node) => node.agentId), [shared.id])
@@ -130,6 +147,7 @@ dbTest('dispatch rechecks revocation, ownership and the enlisting person’s liv
       data: { deactivatedAt: new Date() },
     })
     await assert.rejects(assertAgentSpecialistInvocation(prisma, input), { code: 'SPECIALIST_ACCESS_DENIED' })
+    assert.equal(await canReadTemporaryDelegationRun(prisma, f.actor(), f.librarian.id, randomUUID()), false)
   })
 })
 
@@ -179,7 +197,9 @@ dbTest('removing a relationship cancels its active specialist and nested tempora
     assert.equal(await canReadTemporaryDelegationRun(prisma, f.actor(), temporary.id, leaf.id), true)
     assert.equal(await canReadTemporaryDelegationRun(prisma, f.actor(f.bob.id), temporary.id, leaf.id), false)
     assert.equal(await canReadTemporaryDelegationRun(prisma, f.actor(), temporary.id, ordinary.id), false)
-    await prisma.runBasisScope.create({ data: { runId: child.id, scopeType: 'user', scopeId: f.bob.id } })
+    await prisma.runBasisScope.create({ data: {
+      runId: child.id, organizationId: f.organization.id, scopeType: 'user', scopeId: f.bob.id,
+    } })
     assert.equal(await canReadTemporaryDelegationRun(prisma, f.actor(), temporary.id, leaf.id), false,
       'the parent brief remains a disclosure boundary for temporary-run details')
     await prisma.runBasisScope.deleteMany({ where: { runId: child.id } })
@@ -246,5 +266,11 @@ dbTest('job assignments retain repeated calls and queued work, with final coordi
       organizationId: f.organization.id, runId: root.id, cancelledByUserId: f.alice.id,
     }))
     assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: continuation.id } })).status, 'cancelled')
+    const stopped = await loadAgentSpecialistGraph(prisma, f.actor(), f.cto.id)
+    assert.equal(stopped.jobs.find((job) => job.rootRunId === root.id)?.status, 'cancelled')
+    await removeAgentSpecialist(prisma, f.actor(), f.cto.id, f.librarian.id)
+    const historical = await loadAgentSpecialistGraph(prisma, f.actor(), f.librarian.id, { rootRunId: root.id })
+    assert.equal(historical.nodes.some((node) => node.agentId === f.cto.id), true)
+    assert.deepEqual(historical.assignments.map(({ invocationId, runId }) => ({ invocationId, runId })), calls)
   })
 })

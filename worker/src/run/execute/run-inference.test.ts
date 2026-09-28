@@ -8,7 +8,9 @@ import type { ThinkingRecorder } from './thinking-recorder.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 import { coverProviderInputComponent } from './provenanced-provider-input.js'
 
-const deps = { prisma: {} } as unknown as ExecutionDependencies
+const deps = {
+  prisma: { run: { findUnique: async () => ({ delegationRootRunId: null }) } },
+} as unknown as ExecutionDependencies
 const payload = {
   actorContext: {
     actionContext: { requestId: 'r' },

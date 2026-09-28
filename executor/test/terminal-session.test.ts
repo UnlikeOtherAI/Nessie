@@ -153,3 +153,22 @@ test('a terminal has no turn: the turn limit and an interrupt never end it', { t
     await harness.cleanup()
   }
 })
+
+test('a retried start answers with the session it started, even after the rules tightened', { timeout: 60_000 }, async () => {
+  const harness = await terminalHarness()
+  try {
+    const shell = process.platform === 'win32' ? ['C:\\Windows\\System32\\cmd.exe'] : ['/bin/sh']
+    const command = '3f0f4a4e-8c1f-4c83-9d2c-5b1f3f0e7a11'
+    const first = await harness.call('session_start', { agent: 'terminal', command: shell, cwd: harness.root }, { command })
+    assert.equal(first.ok, true, JSON.stringify(first.body))
+    const retried = await harness.call('session_start', { agent: 'terminal', command: shell, cwd: harness.root }, {
+      command, commandRules: { mode: 'allowlist', allowlist: ['git status *'], denylist: [] },
+    })
+    assert.equal(retried.ok, true, JSON.stringify(retried.body))
+    assert.equal(retried.body.sessionId, first.body.sessionId)
+    assert.equal(retried.body.replayed, true)
+    assert.equal((await harness.call('session_close', { sessionId: String(first.body.sessionId) })).ok, true)
+  } finally {
+    await harness.cleanup()
+  }
+})
