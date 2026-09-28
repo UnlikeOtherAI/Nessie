@@ -46,7 +46,10 @@
     "create": "Vytvořit zákazníka",
     "created": "Zákazník byl vytvořen v CRM.",
     "createFailed": "Zákazníka se nepodařilo vytvořit.",
-    "connectionFor": "Zkontrolujte {provider} pro tým {team}."
+    "connectionFor": "Zkontrolujte {provider} pro tým {team}.",
+    "moreFrom": "Další zákazníci týmu {team}",
+    "more": "Načíst další zákazníky",
+    "loadingMore": "Načítání dalších zákazníků…"
   },
   "detail": {
     "title": "Zákazník",

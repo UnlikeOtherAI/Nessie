@@ -46,7 +46,10 @@
     "create": "Create customer",
     "created": "Customer created in CRM.",
     "createFailed": "Could not create customer.",
-    "connectionFor": "Check {provider} for {team}."
+    "connectionFor": "Check {provider} for {team}.",
+    "moreFrom": "More customers from {team}",
+    "more": "Load more customers",
+    "loadingMore": "Loading more customers…"
   },
   "detail": {
     "title": "Customer",

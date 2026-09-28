@@ -1,11 +1,13 @@
 import type { McpToolResult } from '@nessie/mcp-client'
+import type {
+  CommsCustomerKey as CustomerRecordKey,
+  CommsCustomerProviderPage as CustomerPage,
+  CommsCustomerSummary as CustomerSummary,
+} from '@nessie/schemas'
 
 import {
   CustomerProviderError,
-  type CustomerPage,
   type CustomerProvider,
-  type CustomerRecordKey,
-  type CustomerSummary,
 } from './customer-provider.js'
 
 type JsonObject = Record<string, unknown>

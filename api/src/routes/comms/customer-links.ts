@@ -1,4 +1,7 @@
 import { createMcpSecretResolver } from '@nessie/mcp-manage'
+import {
+  CommsCustomerKeySchema, CommsCustomerLinkSchema, CommsCustomerLinksSchema,
+} from '@nessie/schemas'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 
@@ -14,12 +17,7 @@ import { sendCustomerProviderError } from './customer-read.js'
 
 const Params = z.object({ id: z.string().uuid() })
 const LinkBody = z.object({
-  key: z.object({
-    provider: z.enum(['deepcrm', 'hubspot']),
-    orgId: z.string().min(1),
-    teamId: z.string().min(1),
-    recordId: z.string().min(1).max(200),
-  }).strict(),
+  key: CommsCustomerKeySchema.extend({ recordId: z.string().min(1).max(200) }).strict(),
 }).strict()
 
 export const registerCommsCustomerLinkRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
@@ -59,7 +57,7 @@ export const registerCommsCustomerLinkRoutes = (app: FastifyInstance, deps: Rout
         results.push({ id: link.id, status: 'restricted' as const })
       }
     }
-    return createApiResponse({ links: results })
+    return createApiResponse(CommsCustomerLinksSchema.parse({ links: results }))
   })
 
   app.post('/api/comms/conversations/:id/customer-links', async (request, reply) => {
@@ -124,10 +122,10 @@ export const registerCommsCustomerLinkRoutes = (app: FastifyInstance, deps: Rout
       if (!link) {
         return sendApiError(reply, 409, 'CRM_AUTHORITY_CHANGED', 'CRM choice changed; search again before linking.')
       }
-      return reply.code(201).send(createApiResponse({
+      return reply.code(201).send(createApiResponse(CommsCustomerLinkSchema.parse({
         id: link.id, status: 'ready', customer,
         verification: link.verification,
-      }))
+      })))
     } catch (error) {
       if (sendCustomerProviderError(reply, error)) return reply
       throw error

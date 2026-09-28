@@ -1,10 +1,12 @@
 import { safeFetch } from '@nessie/runtime'
+import type {
+  CommsCustomerProviderPage as CustomerPage,
+  CommsCustomerSummary as CustomerSummary,
+} from '@nessie/schemas'
 
 import {
   CustomerProviderError,
-  type CustomerPage,
   type CustomerProvider,
-  type CustomerSummary,
 } from './customer-provider.js'
 
 type HubSpotRecord = {
