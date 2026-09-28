@@ -15,6 +15,8 @@ import {
   type SettingScope,
 } from '@nessie/runtime'
 
+import { MODEL_TIERS_SETTING_KEY } from '@nessie/schemas'
+
 import {
   ResolvedSettingListSchema,
   WriteScopedSettingBodySchema,
@@ -23,6 +25,16 @@ import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { emitAuditEvent } from '../services/audit.js'
 import { resolveOrganizationAdministrationAccess } from '../services/uoa-organization-administration.js'
 import type { RouteDeps } from './types.js'
+
+/**
+ * Keys whose value is validated against something this generic route cannot
+ * see, each written only through its own route. Reading them here stays
+ * allowed — the gates below are the same — but a write would skip the check.
+ */
+const RESERVED_SETTING_WRITES: ReadonlyMap<string, string> = new Map([
+  // A level must name a model the scope may use, read from the live catalogue.
+  [MODEL_TIERS_SETTING_KEY, 'PUT /api/inference/model-tiers/settings'],
+])
 
 /**
  * Settings resolved across organisation → team → person.
@@ -262,6 +274,12 @@ export const registerScopedSettingsRoutes = (app: FastifyInstance, deps: RouteDe
     if (!requireUserActor(actorContext, reply)) return reply
 
     const { key } = request.params as { key: string }
+    const reservedRoute = RESERVED_SETTING_WRITES.get(key)
+    if (reservedRoute) {
+      sendApiError(reply, 400, 'SETTING_KEY_RESERVED',
+        `This setting is written only through ${reservedRoute}, which validates it.`)
+      return reply
+    }
     const body = parseInput(WriteScopedSettingBodySchema, request.body, reply)
     if (!body) return reply
 
