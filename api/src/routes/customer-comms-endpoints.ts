@@ -121,16 +121,19 @@ export const registerCustomerCommsEndpointRoutes = (
     if (!mailbox?.teamId) {
       return sendApiError(reply, 404, 'NOT_FOUND', 'Shared mailbox not found')
     }
+    const teamId = mailbox.teamId
     const teamIds = await visibleCommsTeamIds(prisma, actor)
-    if (!teamIds.includes(mailbox.teamId)) {
+    if (!teamIds.includes(teamId)) {
       return sendApiError(reply, 403, 'FORBIDDEN', 'Join this team before enrolling its mailbox')
     }
-    const endpoint = await prisma.commsEndpoint.upsert({
-      where: { mailboxConnectionId: mailbox.id },
-      update: {},
-      create: {
+    const endpoint = await prisma.$transaction(async (tx) => {
+      const existing = await tx.commsEndpoint.findUnique({
+        where: { mailboxConnectionId: mailbox.id },
+      })
+      if (existing) return existing
+      const created = await tx.commsEndpoint.create({ data: {
         organizationId: actor.tenant.organizationId,
-        teamId: mailbox.teamId,
+        teamId,
         provider: 'email',
         externalAccountId: mailbox.id,
         mailboxConnectionId: mailbox.id,
@@ -145,7 +148,15 @@ export const registerCustomerCommsEndpointRoutes = (
           role: 'manager',
           grantedByUserId: actor.actor.actorId,
         } },
-      },
+      } })
+      await tx.commsActivity.create({ data: {
+        organizationId: actor.tenant.organizationId,
+        endpointId: created.id,
+        actorUserId: actor.actor.actorId,
+        kind: 'endpoint_enrolled',
+        detail: { mailboxConnectionId: mailbox.id },
+      } })
+      return created
     })
     return createApiResponse({ id: endpoint.id })
   })
@@ -235,16 +246,43 @@ export const registerCustomerCommsEndpointRoutes = (
     if (!eligible.some((user) => user.id === params.userId)) {
       return sendApiError(reply, 409, 'MEMBER_NOT_ELIGIBLE', 'Choose a current member of this team')
     }
-    const grant = await prisma.commsEndpointGrant.upsert({
-      where: { endpointId_userId: { endpointId: endpoint.id, userId: params.userId } },
-      update: { role: input.role, grantedByUserId: actor.actor.actorId },
-      create: {
+    const grant = await prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${endpoint.id}))`
+      const previous = await tx.commsEndpointGrant.findUnique({
+        where: { endpointId_userId: { endpointId: endpoint.id, userId: params.userId } },
+      })
+      if (previous?.role === 'manager' && input.role === 'responder') {
+        const managers = await tx.commsEndpointGrant.count({
+          where: { endpointId: endpoint.id, role: 'manager' },
+        })
+        if (managers <= 1) return null
+      }
+      const updated = await tx.commsEndpointGrant.upsert({
+        where: { endpointId_userId: { endpointId: endpoint.id, userId: params.userId } },
+        update: { role: input.role, grantedByUserId: actor.actor.actorId },
+        create: {
+          endpointId: endpoint.id,
+          userId: params.userId,
+          role: input.role,
+          grantedByUserId: actor.actor.actorId,
+        },
+      })
+      await tx.commsConversation.updateMany({
+        where: { streams: { some: { stream: { endpointId: endpoint.id } } } },
+        data: { sendFenceRevision: { increment: 1 }, revision: { increment: 1 } },
+      })
+      await tx.commsActivity.create({ data: {
+        organizationId: actor.tenant.organizationId,
         endpointId: endpoint.id,
-        userId: params.userId,
-        role: input.role,
-        grantedByUserId: actor.actor.actorId,
-      },
+        actorUserId: actor.actor.actorId,
+        kind: 'grant_changed',
+        detail: { userId: params.userId, from: previous?.role ?? null, to: input.role },
+      } })
+      return updated
     })
+    if (!grant) {
+      return sendApiError(reply, 409, 'MANAGER_REQUIRED', 'Keep at least one endpoint manager')
+    }
     return createApiResponse({ userId: grant.userId, role: grant.role })
   })
 
@@ -257,21 +295,42 @@ export const registerCustomerCommsEndpointRoutes = (
     if (!params || !input) return reply
     const endpoint = await manageable(actor, params.id)
     if (!endpoint) return sendApiError(reply, 404, 'NOT_FOUND', 'Endpoint not found')
-    if (endpoint.monitorUserId === params.userId) {
+    const removed = await prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${endpoint.id}))`
+      const current = await tx.commsEndpoint.findUniqueOrThrow({
+        where: { id: endpoint.id }, select: { monitorUserId: true },
+      })
+      if (current.monitorUserId === params.userId) return 'monitor'
+      const target = await tx.commsEndpointGrant.findUnique({
+        where: { endpointId_userId: { endpointId: endpoint.id, userId: params.userId } },
+      })
+      if (!target) return 'absent'
+      if (target.role === 'manager') {
+        const managers = await tx.commsEndpointGrant.count({
+          where: { endpointId: endpoint.id, role: 'manager' },
+        })
+        if (managers <= 1) return 'last_manager'
+      }
+      await tx.commsEndpointGrant.delete({ where: { id: target.id } })
+      await tx.commsConversation.updateMany({
+        where: { streams: { some: { stream: { endpointId: endpoint.id } } } },
+        data: { sendFenceRevision: { increment: 1 }, revision: { increment: 1 } },
+      })
+      await tx.commsActivity.create({ data: {
+        organizationId: actor.tenant.organizationId,
+        endpointId: endpoint.id,
+        actorUserId: actor.actor.actorId,
+        kind: 'grant_changed',
+        detail: { userId: params.userId, from: target.role, to: null },
+      } })
+      return 'removed'
+    })
+    if (removed === 'monitor') {
       return sendApiError(reply, 409, 'MONITOR_REQUIRED', 'Choose another monitor first')
     }
-    const managers = await prisma.commsEndpointGrant.count({
-      where: { endpointId: endpoint.id, role: 'manager' },
-    })
-    const target = await prisma.commsEndpointGrant.findUnique({
-      where: { endpointId_userId: { endpointId: endpoint.id, userId: params.userId } },
-    })
-    if (target?.role === 'manager' && managers <= 1) {
+    if (removed === 'last_manager') {
       return sendApiError(reply, 409, 'MANAGER_REQUIRED', 'Keep at least one endpoint manager')
     }
-    await prisma.commsEndpointGrant.deleteMany({
-      where: { endpointId: endpoint.id, userId: params.userId },
-    })
     return createApiResponse({ removed: true })
   })
 
@@ -296,9 +355,18 @@ export const registerCustomerCommsEndpointRoutes = (
     if (!eligible.some((user) => user.id === input.monitorUserId)) {
       return sendApiError(reply, 409, 'MONITOR_NOT_ELIGIBLE', 'Choose a current team member')
     }
-    await prisma.commsEndpoint.update({
-      where: { id: endpoint.id },
-      data: { monitorUserId: input.monitorUserId },
+    await prisma.$transaction(async (tx) => {
+      await tx.commsEndpoint.update({
+        where: { id: endpoint.id },
+        data: { monitorUserId: input.monitorUserId },
+      })
+      await tx.commsActivity.create({ data: {
+        organizationId: actor.tenant.organizationId,
+        endpointId: endpoint.id,
+        actorUserId: actor.actor.actorId,
+        kind: 'monitor_changed',
+        detail: { fromUserId: endpoint.monitorUserId, toUserId: input.monitorUserId },
+      } })
     })
     return createApiResponse({ monitorUserId: input.monitorUserId })
   })
@@ -332,15 +400,29 @@ export const registerCustomerCommsEndpointRoutes = (
     if (!eligible.some((user) => user.id === endpoint.monitorUserId)) {
       return sendApiError(reply, 409, 'MONITOR_NOT_ELIGIBLE', 'The monitor no longer belongs to this team')
     }
-    await prisma.commsEndpoint.update({
-      where: { id: endpoint.id },
-      data: {
-        status: 'active',
-        priorSenderStoppedAt: stoppedAt,
-        handoverReference: input.handoverReference,
-        senderActivatedByUserId: actor.actor.actorId,
-        senderActivatedAt: new Date(),
-      },
+    await prisma.$transaction(async (tx) => {
+      await tx.commsEndpoint.update({
+        where: { id: endpoint.id },
+        data: {
+          status: 'active',
+          priorSenderStoppedAt: stoppedAt,
+          handoverReference: input.handoverReference,
+          senderActivatedByUserId: actor.actor.actorId,
+          senderActivatedAt: new Date(),
+        },
+      })
+      await tx.commsConversation.updateMany({
+        where: { streams: { some: { stream: { endpointId: endpoint.id } } } },
+        data: { sendFenceRevision: { increment: 1 }, revision: { increment: 1 } },
+      })
+      await tx.commsActivity.create({ data: {
+        organizationId: actor.tenant.organizationId,
+        endpointId: endpoint.id,
+        actorUserId: actor.actor.actorId,
+        kind: 'sender_activated',
+        detail: { priorSenderStoppedAt: stoppedAt.toISOString(),
+          handoverReference: input.handoverReference },
+      } })
     })
     return createApiResponse({ activated: true })
   })

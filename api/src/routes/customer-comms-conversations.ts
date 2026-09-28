@@ -229,21 +229,35 @@ export const registerCustomerCommsConversationRoutes = (
     if (!access?.permissions.canClaim) {
       return sendApiError(reply, 404, 'NOT_FOUND', 'Conversation not found')
     }
-    const changed = await prisma.commsConversation.updateMany({
-      where: {
-        id: params.id,
-        organizationId: actor.tenant.organizationId,
-        revision: input.expectedRevision,
-        OR: [{ assignedUserId: null }, { assignedUserId: actor.actor.actorId }],
-      },
-      data: {
-        assignedUserId: actor.actor.actorId,
-        automationPausedAt: new Date(),
-        revision: { increment: 1 },
-        sendFenceRevision: { increment: 1 },
-      },
+    const claimed = await prisma.$transaction(async (tx) => {
+      const changed = await tx.commsConversation.updateMany({
+        where: {
+          id: params.id,
+          organizationId: actor.tenant.organizationId,
+          revision: input.expectedRevision,
+          OR: [{ assignedUserId: null }, { assignedUserId: actor.actor.actorId }],
+        },
+        data: {
+          assignedUserId: actor.actor.actorId,
+          automationPausedAt: new Date(),
+          revision: { increment: 1 },
+          sendFenceRevision: { increment: 1 },
+        },
+      })
+      if (changed.count !== 1) return false
+      await tx.commsActivity.create({
+        data: {
+          organizationId: actor.tenant.organizationId,
+          conversationId: params.id,
+          actorUserId: actor.actor.actorId,
+          kind: 'claimed',
+          detail: { fromUserId: access.conversation.assignedUserId,
+            toUserId: actor.actor.actorId },
+        },
+      })
+      return true
     })
-    if (changed.count !== 1) {
+    if (!claimed) {
       return sendApiError(reply, 409, 'CONVERSATION_CHANGED', 'The conversation changed; reload it')
     }
     return createApiResponse({ revision: input.expectedRevision + 1 })
@@ -286,25 +300,52 @@ export const registerCustomerCommsConversationRoutes = (
         return sendApiError(reply, 409, 'ASSIGNEE_NOT_ELIGIBLE', 'Assignee cannot access this conversation')
       }
     }
-    const changed = await prisma.commsConversation.updateMany({
-      where: {
-        id: params.id,
-        organizationId: actor.tenant.organizationId,
-        revision: input.expectedRevision,
-      },
-      data: {
-        ...(input.topic !== undefined ? { topic: input.topic } : {}),
-        ...(input.state !== undefined ? { state: input.state } : {}),
-        ...(input.assignedUserId !== undefined ? {
-          assignedUserId: input.assignedUserId,
-          previousAssignedUserId: access.conversation.assignedUserId,
-          automationPausedAt: new Date(),
-        } : {}),
-        revision: { increment: 1 },
-        sendFenceRevision: { increment: 1 },
-      },
+    const updated = await prisma.$transaction(async (tx) => {
+      const changed = await tx.commsConversation.updateMany({
+        where: {
+          id: params.id,
+          organizationId: actor.tenant.organizationId,
+          revision: input.expectedRevision,
+        },
+        data: {
+          ...(input.topic !== undefined ? { topic: input.topic } : {}),
+          ...(input.state !== undefined ? { state: input.state } : {}),
+          ...(input.assignedUserId !== undefined ? {
+            assignedUserId: input.assignedUserId,
+            previousAssignedUserId: access.conversation.assignedUserId,
+            automationPausedAt: new Date(),
+          } : {}),
+          revision: { increment: 1 },
+          sendFenceRevision: { increment: 1 },
+        },
+      })
+      if (changed.count !== 1) return false
+      if (input.assignedUserId !== undefined) {
+        await tx.commsActivity.create({
+          data: {
+            organizationId: actor.tenant.organizationId,
+            conversationId: params.id,
+            actorUserId: actor.actor.actorId,
+            kind: 'assigned',
+            detail: { fromUserId: access.conversation.assignedUserId,
+              toUserId: input.assignedUserId },
+          },
+        })
+      }
+      if (input.state !== undefined) {
+        await tx.commsActivity.create({
+          data: {
+            organizationId: actor.tenant.organizationId,
+            conversationId: params.id,
+            actorUserId: actor.actor.actorId,
+            kind: 'state_changed',
+            detail: { from: access.conversation.state, to: input.state },
+          },
+        })
+      }
+      return true
     })
-    if (changed.count !== 1) {
+    if (!updated) {
       return sendApiError(reply, 409, 'CONVERSATION_CHANGED', 'The conversation changed; reload it')
     }
     return createApiResponse({ revision: input.expectedRevision + 1 })
