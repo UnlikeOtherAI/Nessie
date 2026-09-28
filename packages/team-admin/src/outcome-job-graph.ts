@@ -4,7 +4,7 @@ import { AgentSpecialistGraphSchema, type AgentSpecialistGraph, type AuthorizedA
 import { projectConnectedSpecialistGraph, projectSpecialistNode,
   SPECIALIST_GRAPH_MAX_EDGES, SPECIALIST_GRAPH_MAX_NODES } from './agent-specialist-graph.js'
 import { resolveSpecialistViewer } from './agent-specialist-access.js'
-import { requireOutcomeJob } from './outcome-jobs.js'
+import { canReadOutcomeSetup, requireReadableOutcomeJob } from './outcome-job-read-access.js'
 
 /** The job's approved enlistment and actual assignments, including a system lead. */
 export const loadOutcomeJobGraph = async (
@@ -12,14 +12,16 @@ export const loadOutcomeJobGraph = async (
   context: AuthorizedActionContext,
   jobId: string,
 ): Promise<AgentSpecialistGraph> => {
-  const { job } = await requireOutcomeJob(prisma, context, jobId)
+  const { job, lead } = await requireReadableOutcomeJob(prisma, context, jobId)
   const viewer = await resolveSpecialistViewer(prisma, context)
-  const lead = await prisma.agent.findFirst({ where: {
-    id: job.leadAgentId, organizationId: job.organizationId, deletedAt: null,
-  } })
-  if (!lead) throw new Error('Outcome job lead is unavailable.')
-  const members = job.approvedSetupRevisionId ? await prisma.outcomeJobSpecialist.findMany({
-    where: { outcomeJobId: job.id, setupRevisionId: job.approvedSetupRevisionId, enabled: true },
+  const approvedRevisionId = job.approvedSetupRevisionId
+  const revision = approvedRevisionId ? await prisma.outcomeJobSetupRevision.findUnique({
+    where: { id: approvedRevisionId },
+    select: { approvalCardId: true, proposedByRunId: true },
+  }) : null
+  const members = approvedRevisionId && await canReadOutcomeSetup(prisma, context, revision)
+    ? await prisma.outcomeJobSpecialist.findMany({
+    where: { outcomeJobId: job.id, setupRevisionId: approvedRevisionId, enabled: true },
     orderBy: { createdAt: 'asc' },
   }) : []
   const assignments = await prisma.agentDelegation.findMany({
