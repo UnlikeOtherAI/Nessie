@@ -10868,6 +10868,15 @@ enum CommsEndpointStatus {
   disconnected
 }
 
+enum CommsEndpointSyncHealth {
+  not_synced
+  healthy
+  catching_up
+  monitor_needs_reauthorization
+  provider_needs_reauthorization
+  temporarily_unavailable
+}
+
 enum CommsConversationState {
   needs_reply
   waiting_on_customer
@@ -10926,10 +10935,15 @@ model CommsEndpoint {
   mailboxConnectionId String?             @unique @map("mailbox_connection_id") @db.Uuid
   monitorUserId       String?             @map("monitor_user_id") @db.Uuid
   historyCursor       String?             @map("history_cursor")
+  liveCursor          String?             @map("live_cursor")
   historyCompleteAt   DateTime?           @map("history_complete_at")
   historyTruncated    Boolean             @default(false) @map("history_truncated")
   lastSyncedAt        DateTime?           @map("last_synced_at")
   lastSyncError       String?             @map("last_sync_error")
+  syncHealthCode      CommsEndpointSyncHealth @default(not_synced) @map("sync_health_code")
+  lastSyncAttemptAt   DateTime?           @map("last_sync_attempt_at")
+  syncClaimId         String?             @map("sync_claim_id") @db.Uuid
+  syncLeaseUntil      DateTime?           @map("sync_lease_until")
   priorSenderStoppedAt DateTime?          @map("prior_sender_stopped_at")
   handoverReference   String?             @map("handover_reference")
   senderActivatedByUserId String?         @map("sender_activated_by_user_id") @db.Uuid

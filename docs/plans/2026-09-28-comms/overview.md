@@ -92,7 +92,7 @@ The section menu keeps the same position, sizing and chrome as Channels, Admin a
 When Inbox is active, its ownership views and saved views appear as contextual menu children; the queue owns search, sort and state/account filters. Do not duplicate the ownership selector.
 At narrower desktop widths, customer context uses the shared overlay/nested navigation rather than displacing the menu. Wide layouts may show all usable columns.
 On phone, list, conversation and context become successive screens using the existing navigation framework.
-The released phone shell has five native tabs. The next native build adds Clients; iPhone retains UIKit's More overflow, explicitly accepted by the user, while Android keeps six direct icons with labels only when they fit legibly. No destination is removed. Actual routing, Back and overflow behavior require device verification; this is not merely a hosted-web edit.
+The next native build adds Clients. iPhone retains a native five-item tab bar: Channels, Clients, Projects, Knowledge and More. More opens a native action sheet for Admin and Search using the same section routes; the automatic UIKit overflow list cannot fit the shell's compact tab-bar host. The user accepted More. Android keeps six direct icons with labels only when they fit legibly, and iPad keeps all six destinations in its top controls. No destination is removed. Actual routing, Back and overflow behavior require device verification; this is not merely a hosted-web edit.
 The plan includes an older-shell doorway and capability negotiation, so users can reach Clients during staged native upgrades.
 
 ## How the pieces connect

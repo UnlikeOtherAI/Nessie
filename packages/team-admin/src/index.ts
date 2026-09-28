@@ -284,6 +284,8 @@ export * from './task-set-write.js'
 export * from './task-set-controls.js'
 export * from './comms-reply-settlement.js'
 export * from './comms-reply-recovery.js'
+export * from './comms-mailbox-sync.js'
+export * from './comms-endpoint-monitor.js'
 export * from './task-set-documents.js'
 
 export * from './task-set-disclosure.js'

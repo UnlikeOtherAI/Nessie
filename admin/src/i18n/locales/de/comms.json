@@ -40,6 +40,27 @@
     "activate": "Senden aktivieren",
     "activateError": "Senden konnte nicht aktiviert werden. Prüfen Sie Konto, Verantwortliche und Übergabe.",
     "historyIncomplete": "Die Synchronisierung des Verlaufs läuft noch.",
+    "syncHealth": {
+      "title": "Eingehende E-Mails",
+      "status": {
+        "not_synced": "Warten auf ersten Abruf",
+        "healthy": "Aktuell",
+        "catching_up": "Wird aufgeholt",
+        "monitor_needs_reauthorization": "Postfach-Monitor braucht Zugriff",
+        "provider_needs_reauthorization": "Postfach muss neu verbunden werden",
+        "temporarily_unavailable": "Abruf vorübergehend nicht verfügbar"
+      },
+      "help": {
+        "not_synced": "Eingehende Unterhaltungen erscheinen nach dem ersten Abruf.",
+        "catching_up": "Weitere E-Mails sind vorgemerkt. Neue Unterhaltungen können noch eintreffen.",
+        "monitor_needs_reauthorization": "Wählen Sie unten einen Monitor mit aktuellem Zugriff oder bitten Sie ihn, sich erneut anzumelden.",
+        "provider_needs_reauthorization": "Verbinden Sie dieses gemeinsame Postfach in den Firmenverbindungen erneut.",
+        "temporarily_unavailable": "Der automatische Abruf versucht es erneut. Sie können mit Ihrem eigenen Zugriff jetzt abrufen."
+      },
+      "lastCompleted": "Letzter vollständiger Abruf {{time}}",
+      "syncNow": "Jetzt abrufen",
+      "openMailboxSettings": "Postfacheinstellungen öffnen"
+    },
     "status": {
       "active": "Aktiv",
       "read_only": "Schreibgeschützt",
