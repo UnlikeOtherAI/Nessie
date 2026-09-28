@@ -38,12 +38,19 @@ const seed = async (prisma: PrismaClient) => {
 }
 type Fixture = Awaited<ReturnType<typeof seed>>
 const withDb = async (run: (prisma: PrismaClient, fixture: Fixture) => Promise<void>) => {
+  // This package runs files in one process; the UOA suite configures its own
+  // deployment at import time. These local-identity fixtures restore that state.
+  const uoa = { config: process.env.UOA_CONFIG_URL, domain: process.env.UOA_DOMAIN }
+  delete process.env.UOA_CONFIG_URL
+  delete process.env.UOA_DOMAIN
   const prisma = new PrismaClient()
   const fixture = await seed(prisma)
   try { await run(prisma, fixture) } finally {
     await prisma.organization.delete({ where: { id: fixture.organization.id } })
     await prisma.user.deleteMany({ where: { id: { in: [fixture.alice.id, fixture.bob.id] } } })
     await prisma.$disconnect()
+    if (uoa.config !== undefined) process.env.UOA_CONFIG_URL = uoa.config
+    if (uoa.domain !== undefined) process.env.UOA_DOMAIN = uoa.domain
   }
 }
 const configured = { purpose: 'Search the assigned documentation and return cited findings.', enabled: true }
