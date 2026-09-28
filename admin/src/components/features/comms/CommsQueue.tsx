@@ -5,8 +5,10 @@ import {
   CommsConversationStateSchema,
   type CommsConversationStateFilter,
   type CommsConversationView,
+  type CommsEndpoint,
 } from '@nessie/schemas'
 
+import { ColumnEdgeResizer, type ColumnEdgeResize } from '../../shared/ColumnEdgeResizer'
 import { QueryState } from '../../shared/QueryState'
 import {
   type CommsConversation,
@@ -22,6 +24,7 @@ import {
   type CommsInboxCriterion,
 } from './inbox-criteria'
 import { CommsInboxChips } from './CommsInboxChips'
+import { CommsProviderMark } from './CommsProviderMark'
 import { CustomerIdentityTile } from './CustomerIdentityTile'
 
 const VIEWS: CommsConversationView[] = ['mine', 'unassigned', 'assigned', 'all']
@@ -55,10 +58,11 @@ const queueDateLabel = (value: string | null): string => {
  * The Inbox queue. Its criteria are the URL — view, state (or the `open`
  * pseudo-state), account, team, assignee and search — so a count anywhere in
  * Clients opens exactly the rows it counted, with every narrowing on screen.
- * `pinned` is the page's measured decision that a reader fits beside it; an
- * unpinned queue takes the whole allocation.
+ * `resize` is present when the page measured that a reader fits beside the
+ * queue: the queue is then a drag-resizable column. Without it the queue
+ * takes the whole allocation.
  */
-export const CommsQueue = ({ pinned, selectedId }: { pinned: boolean; selectedId?: string }) => {
+export const CommsQueue = ({ resize, selectedId }: { resize?: ColumnEdgeResize; selectedId?: string }) => {
   const { t } = useTranslation('comms')
   const [params, setParams] = useSearchParams()
   const criteria = commsInboxCriteria(params.toString())
@@ -104,7 +108,10 @@ export const CommsQueue = ({ pinned, selectedId }: { pinned: boolean; selectedId
   const Title = !selectedId && layout === 'split' ? 'h1' : 'div'
 
   return (
-    <aside className={`flex h-full min-h-0 min-w-0 flex-col border-r border-[color:var(--sep)] bg-[color:var(--panel)] ${pinned ? 'w-[260px] shrink-0' : 'w-full'}`}>
+    <aside
+      className={`relative flex h-full min-h-0 min-w-0 flex-col border-r border-[color:var(--sep)] bg-[color:var(--panel)] ${resize ? 'shrink-0' : 'w-full'}`}
+      style={resize ? { width: resize.width } : undefined}
+    >
       <div className="shrink-0 space-y-3 border-b border-[color:var(--sep)] px-3 py-3">
         <div className="flex items-baseline gap-1.5">
           <Title className="text-sm font-semibold text-[color:var(--tx)]">{t('navigation.inbox')}</Title>
@@ -181,7 +188,7 @@ export const CommsQueue = ({ pinned, selectedId }: { pinned: boolean; selectedId
             {rows.map((conversation) => (
               <CommsQueueRow
                 conversation={conversation}
-                endpointLabel={endpoints.data?.endpoints.find((item) => item.id === conversation.endpointId)?.label}
+                endpoint={endpoints.data?.endpoints.find((item) => item.id === conversation.endpointId)}
                 key={conversation.id}
                 queryString={queryString}
                 selected={selectedId === conversation.id}
@@ -200,13 +207,14 @@ export const CommsQueue = ({ pinned, selectedId }: { pinned: boolean; selectedId
           </>}
         </QueryState>
       </div>
+      {resize ? <ColumnEdgeResizer edge="end" label={t('queue.resize')} {...resize} /> : null}
     </aside>
   )
 }
 
-const CommsQueueRow = ({ conversation, endpointLabel, queryString, selected }: {
+const CommsQueueRow = ({ conversation, endpoint, queryString, selected }: {
   conversation: CommsConversation
-  endpointLabel?: string
+  endpoint?: CommsEndpoint
   queryString: string
   selected: boolean
 }) => {
@@ -238,7 +246,10 @@ const CommsQueueRow = ({ conversation, endpointLabel, queryString, selected }: {
           </div>
           <div className="mt-1 truncate text-sm text-[color:var(--tx)]">{conversation.topic}</div>
           <div className="mt-1 flex items-center justify-between gap-2 text-xs text-[color:var(--tx3)]">
-            <span className="truncate">{endpointLabel ?? t('queue.accountUnavailable')}</span>
+            <span className="flex min-w-0 items-center gap-1.5">
+              {endpoint ? <CommsProviderMark provider={endpoint.provider} size={12} /> : null}
+              <span className="truncate">{endpoint?.label ?? t('queue.accountUnavailable')}</span>
+            </span>
             <span className="truncate">{conversation.assignedUserLabel ?? t('reader.unassigned')}</span>
           </div>
         </div>

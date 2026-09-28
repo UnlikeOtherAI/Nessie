@@ -11,10 +11,23 @@ import {
   type CommsInboxCriteria,
 } from '../../components/features/comms/inbox-criteria'
 import { commsMenuExpanded, commsMenuSection, isCommsInboxRowActive } from './comms-menu'
-import { contactsIcon, dashboardIcon, inboxIcon, settingsIcon } from './nav-icons'
+import {
+  allConversationsIcon,
+  contactsIcon,
+  customerRecordsIcon,
+  dashboardIcon,
+  inboxIcon,
+  mailboxesIcon,
+  personIcon,
+  savedRepliesIcon,
+  settingsIcon,
+  teamsIcon,
+  unassignedIcon,
+} from './nav-icons'
 import { SidebarNavLink } from './SidebarNavLink'
 
 const VIEWS = ['all', 'mine', 'unassigned'] as const
+const VIEW_ICONS = { all: allConversationsIcon, mine: personIcon, unassigned: unassignedIcon }
 
 const SubmenuHeading = ({ children }: { children: string }) => (
   <div className="sidebar-submenu-heading">{children}</div>
@@ -31,6 +44,7 @@ const TeamRow = ({ team, pathname, search }: { team: CommsTeam; pathname: string
       active={isCommsInboxRowActive(criteria, pathname, search)}
       child
       count={{ value: open, label: t('menu.openCount', { count: open }) }}
+      icon={teamsIcon}
       label={team.name}
       to={commsInboxPath(criteria)}
     />
@@ -39,8 +53,8 @@ const TeamRow = ({ team, pathname, search }: { team: CommsTeam; pathname: string
 
 /**
  * The Clients menu (docs/plans/2026-09-28-comms/dashboard.md §3): Dashboard,
- * Inbox and Contacts, each with its line icon, and Settings pinned in the
- * footer. A wide layout opens only the active section's submenu; on a phone
+ * Inbox and Contacts, and Settings pinned in the footer. Every row carries
+ * its line icon, the submenu rows included. A wide layout opens only the active section's submenu; on a phone
  * this menu is the Clients tab's page, and every row shows at once.
  */
 export const CommsSidebarNav = () => {
@@ -101,6 +115,7 @@ export const CommsSidebarNav = () => {
                     active={active}
                     child
                     count={openCount(counts.data?.[view])}
+                    icon={VIEW_ICONS[view]}
                     key={view}
                     label={t(`views.${view}`)}
                     to={commsInboxPath({ view })}
@@ -129,7 +144,13 @@ export const CommsSidebarNav = () => {
                     ))}
                   </>
                 ) : null}
-                <SidebarNavLink active={onMail} child label={t('navigation.mailboxes')} to="/mail" />
+                <SidebarNavLink
+                  active={onMail}
+                  child
+                  icon={mailboxesIcon}
+                  label={t('navigation.mailboxes')}
+                  to="/mail"
+                />
               </SidebarTreeChildren>
             ) : null}
           </SidebarTreePanel>
@@ -150,12 +171,14 @@ export const CommsSidebarNav = () => {
               <SidebarNavLink
                 active={pathname === '/comms/saved-replies'}
                 child
+                icon={savedRepliesIcon}
                 label={tSaved('title')}
                 to="/comms/saved-replies"
               />
               <SidebarNavLink
                 active={pathname === '/comms/crm-settings'}
                 child
+                icon={customerRecordsIcon}
                 label={t('navigation.crmSettings')}
                 to="/comms/crm-settings"
               />
