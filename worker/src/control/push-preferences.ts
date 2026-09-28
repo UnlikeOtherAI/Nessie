@@ -49,7 +49,8 @@ export const shouldSuppressPushForPreferences = (
     | 'assignedWork'
     | 'publishedKnowledge'
     | 'triggerHealth'
-    | 'incomingCalls',
+    | 'incomingCalls'
+    | 'clientsAttention',
 ): boolean => {
   const parsed = UserPreferencesSchema.safeParse(preferences ?? {})
   if (!parsed.success) {
@@ -66,6 +67,10 @@ export const shouldSuppressPushForPreferences = (
 
   const enabledForKind = {
     announcements: true,
+    // A Clients channel or conversation that needs a person has no switch of
+    // its own yet, and none of the others describes it; the switches above
+    // (push off, focus) and quiet hours below still silence it.
+    clientsAttention: true,
     budgetAlerts: parsed.data.pushBudgetAlerts,
     assignedWork: parsed.data.pushAssignedWork,
     incomingCalls: parsed.data.pushIncomingCalls,
