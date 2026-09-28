@@ -143,7 +143,9 @@ const capture = async (context, viewportName, state, unanswered) => {
   await page.routeWebSocket('**/api/activity*', (socket) => socket.onMessage(() => {}))
   try {
     await page.goto(`${ADMIN_URL}${state.path}`, { waitUntil: 'domcontentloaded' })
-    const menu = page.locator(`${state.root ?? ASIDE}:visible`).last()
+    // The section's menu is the first such column on the page; a page may
+    // hold columns of its own after it (the Clients queue).
+    const menu = page.locator(`${state.root ?? ASIDE}:visible`).first()
     await menu.waitFor()
     for (const text of state.holds) {
       await menu.getByText(text, { exact: true }).first().waitFor()
