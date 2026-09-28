@@ -108,8 +108,18 @@ export const listOutcomeJobSpecialists = async (
       coordinatorAgentId: input.coordinatorAgentId, enabled: true },
     include: { specialist: true },
   })
-  return members.filter((member) => member.specialist.organizationId === viewer.organizationId
-    && member.specialist.deletedAt === null).map((member) => ({
+  const editor = await resolveSpecialistViewer(prisma, input.actorContext)
+  const visible = []
+  for (const member of members) {
+    const target = member.specialist
+    if (target.organizationId !== viewer.organizationId || target.deletedAt
+      || target.ownerUserId !== member.targetOwnerUserId) continue
+    const readable = await prisma.agent.findFirst({ where: { id: target.id,
+      AND: [buildVisibleAgentWhere(viewer)] }, select: { id: true } })
+    if (!readable || !await editor.canEdit(target)) continue
+    visible.push(member)
+  }
+  return visible.map((member) => ({
     id: member.id,
     specialistAgentId: member.specialistAgentId,
     name: member.specialist.name,

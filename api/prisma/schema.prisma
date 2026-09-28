@@ -3773,6 +3773,7 @@ model OutcomeJobSetupRevision {
   revision         Int
   proposal         Json
   proposedByAgentId String? @map("proposed_by_agent_id") @db.Uuid
+  proposedByRunId String? @map("proposed_by_run_id") @db.Uuid
   approvedByUserId String?   @map("approved_by_user_id") @db.Uuid
   approvedAt       DateTime? @map("approved_at")
   approvalCardId   String?   @map("approval_card_id") @db.Uuid
@@ -3781,6 +3782,7 @@ model OutcomeJobSetupRevision {
   currentForJobs   OutcomeJob[] @relation("OutcomeJobCurrentSetup")
   approvedForJobs  OutcomeJob[] @relation("OutcomeJobApprovedSetup")
   proposedByAgent  Agent? @relation("OutcomeJobSetupProposer", fields: [proposedByAgentId], references: [id], onDelete: SetNull)
+  proposedByRun Run? @relation("OutcomeJobSetupProposalRun", fields: [proposedByRunId], references: [id], onDelete: SetNull)
   approvedByUser   User? @relation("OutcomeJobSetupApprover", fields: [approvedByUserId], references: [id], onDelete: SetNull)
   approvalCard     AgentCard? @relation(fields: [approvalCardId], references: [id], onDelete: SetNull)
   specialists      OutcomeJobSpecialist[]
@@ -4150,6 +4152,7 @@ model Run {
   rootedOutcomeJobs                     OutcomeJob[]                    @relation("OutcomeJobRootRun")
   outcomeJobAccessBlocks                OutcomeJobAccessBlock[]
   outcomeJobArtifacts                   OutcomeJobArtifact[]
+  proposedOutcomeJobSetups              OutcomeJobSetupRevision[]        @relation("OutcomeJobSetupProposalRun")
   checkpoint                          RunCheckpoint?
   toolEffects                         RunToolEffect[]
   tasks                               Task[]
