@@ -36,6 +36,19 @@ export const COMMS_ENDPOINT_HEALTH_SENTENCES: Readonly<Record<CommsEndpointSyncH
 /** Why a connection stopped being usable: a code this codebase owns. */
 export const COMMS_META_CONNECTION_REFUSED_REASON = 'provider_refused_access'
 
+/**
+ * Serialises everything that writes a Page connection's row together with its
+ * endpoints' rows — a refusal claimed for both channels, a disconnect, a
+ * reconnect — so none of them can lock those rows in the other's order. Taken
+ * after an endpoint's own advisory lock, never before it.
+ */
+export const lockCommsMetaConnection = async (
+  tx: Prisma.TransactionClient,
+  connectionId: string,
+): Promise<void> => {
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`comms-meta-connection:${connectionId}`}))`
+}
+
 type ClaimedRow = { health_revision: number }
 
 const claimOne = async (
@@ -97,24 +110,19 @@ const claimInTransaction = async (
   // Both endpoints of one Page share its token, so a refusal seen through one
   // is claimed for both. The connection lock orders two such claims arriving
   // through different endpoints, which would otherwise lock the two endpoint
-  // rows in opposite orders.
-  if (reauthorization && connectionId) {
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`comms-meta-health:${connectionId}`}))`
-  }
+  // rows in opposite orders, and orders them against a disconnect.
+  if (reauthorization && connectionId) await lockCommsMetaConnection(tx, connectionId)
   const [claimed] = await claimOne(
     tx, Prisma.sql`"id" = ${input.endpointId}::uuid`, input.next, input.error,
   )
   if (!claimed || !reauthorization) return claimed?.health_revision ?? null
-  await enqueueReconnectAlert(tx, input.endpointId, claimed.health_revision)
-  if (connectionId) {
-    await markCommsMetaConnectionNeedsReauthorization(tx, connectionId)
-    const siblings = await claimOne(tx, Prisma.sql`
-      "meta_page_connection_id" = ${connectionId}::uuid
-      AND "id" <> ${input.endpointId}::uuid
-      AND "status" <> 'disconnected'::"CommsEndpointStatus"`, input.next, input.error)
-    for (const sibling of siblings) {
-      await enqueueReconnectAlert(tx, sibling.id, sibling.health_revision)
-    }
+  const siblings = connectionId ? await claimOne(tx, Prisma.sql`
+    "meta_page_connection_id" = ${connectionId}::uuid
+    AND "id" <> ${input.endpointId}::uuid
+    AND "status" <> 'disconnected'::"CommsEndpointStatus"`, input.next, input.error) : []
+  if (connectionId) await markCommsMetaConnectionNeedsReauthorization(tx, connectionId)
+  for (const transition of [{ id: input.endpointId, health_revision: claimed.health_revision }, ...siblings]) {
+    await enqueueReconnectAlert(tx, transition.id, transition.health_revision)
   }
   return claimed.health_revision
 }
