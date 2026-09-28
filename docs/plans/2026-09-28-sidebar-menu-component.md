@@ -17,6 +17,8 @@ decides how a row is drawn:
 - The one thing taken from Projects is the disclosure button: a 22 × 22
   rounded target with a hover fill. It stands where the Channels chevron
   stands today, with more space around it.
+- Documents is in scope in its Tree view, and only there. Its Columns and
+  List views are a file browser, not a menu, and keep Finder's own rows.
 - Children may arrive later than their parent (an agent's conversations, a
   project's boards, a folder's documents).
 - Where two menus differ by a pixel, the larger value wins.
