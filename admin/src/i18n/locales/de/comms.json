@@ -237,10 +237,11 @@
       "open_one": "{{count}} offene Konversation",
       "open_other": "{{count}} offene Konversationen",
       "none": "Keine offenen Konversationen",
-      "empty": "Keine passenden Teammitglieder",
+      "empty": "Noch keine Teammitglieder",
       "loading": "Teammitglieder werden geladen…",
       "error": "Die Teammitglieder konnten nicht geladen werden.",
-      "open": "{{count}} offene Konversationen"
+      "open": "{{count}} offene Konversationen",
+      "noMatch": "Keine Teammitglieder mit diesem Status"
     },
     "conversations": {
       "title": "Konversationen",

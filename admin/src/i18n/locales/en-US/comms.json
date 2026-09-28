@@ -237,10 +237,11 @@
       "open_one": "{{count}} open conversation",
       "open_other": "{{count}} open conversations",
       "none": "No open conversations",
-      "empty": "No team members match",
+      "empty": "No team members yet",
       "loading": "Loading team members…",
       "error": "Team members could not be loaded.",
-      "open": "{{count}} open conversations"
+      "open": "{{count}} open conversations",
+      "noMatch": "No team members match this status"
     },
     "conversations": {
       "title": "Conversations",

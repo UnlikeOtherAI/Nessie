@@ -19,9 +19,7 @@ import { SidebarNavLink } from './SidebarNavLink'
 const VIEWS = ['all', 'mine', 'unassigned'] as const
 
 const SubmenuHeading = ({ children }: { children: string }) => (
-  <div className="px-5 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-wide text-[color:var(--tx3)]">
-    {children}
-  </div>
+  <div className="sidebar-submenu-heading">{children}</div>
 )
 
 /** A team's own row, so each team's count is its own read. */
@@ -99,7 +97,7 @@ export const CommsSidebarNav = () => {
               to={commsInboxPath({ view: 'all' })}
             />
             {inboxOpen ? (
-              <SidebarTreeChildren>
+              <SidebarTreeChildren className="sidebar-icon-children">
                 {viewRows.map(({ view, active }) => (
                   <SidebarNavLink
                     active={active}
@@ -150,7 +148,7 @@ export const CommsSidebarNav = () => {
               label={t('navigation.settings')}
               to="/comms/accounts"
             />
-            <SidebarTreeChildren>
+            <SidebarTreeChildren className="sidebar-icon-children">
               <SidebarNavLink
                 active={pathname === '/comms/saved-replies'}
                 child

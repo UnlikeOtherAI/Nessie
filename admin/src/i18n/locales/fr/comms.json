@@ -237,10 +237,11 @@
       "open_one": "{{count}} conversation ouverte",
       "open_other": "{{count}} conversations ouvertes",
       "none": "Aucune conversation ouverte",
-      "empty": "Aucun membre ne correspond",
+      "empty": "Aucun membre dans l'équipe pour l'instant",
       "loading": "Chargement des membres…",
       "error": "Impossible de charger les membres de l'équipe.",
-      "open": "{{count}} conversations ouvertes"
+      "open": "{{count}} conversations ouvertes",
+      "noMatch": "Aucun membre ne correspond à ce statut"
     },
     "conversations": {
       "title": "Conversations",

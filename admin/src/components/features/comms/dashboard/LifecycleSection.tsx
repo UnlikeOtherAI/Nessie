@@ -63,7 +63,9 @@ export const LifecycleSection = ({
               <div className={single ? 'grid grid-cols-2 gap-3' : 'flex flex-wrap gap-3'}>
                 {data.stages.map((stage) => (
                   <div className="admin-card min-w-[150px] p-3" key={stage.key}>
-                    <div className="truncate text-[13px] font-semibold text-[color:var(--tx)]">{stage.label}</div>
+                    <div className="truncate text-[13px] font-semibold text-[color:var(--tx)]" title={stage.label}>
+                      {stage.label}
+                    </div>
                     <div className="mt-1 flex items-baseline gap-1.5">
                       <span className="text-[22px] font-semibold leading-tight tabular-nums text-[color:var(--tx)]">
                         {new Intl.NumberFormat(i18n.language).format(stage.count)}

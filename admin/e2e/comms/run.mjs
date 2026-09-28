@@ -47,9 +47,15 @@ const run = async () => {
       if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`)
     })
     await page.goto(`${adminUrl}/comms`, { waitUntil: 'domcontentloaded' })
-    // A wide layout pins the Clients menu, so its root forwards to the Inbox.
-    await page.waitForURL((url) => url.pathname === '/comms/inbox')
+    // A wide layout pins the Clients menu, so its root forwards to the Dashboard.
+    await page.waitForURL((url) => url.pathname === '/comms/dashboard')
     try {
+      await page.getByText('Casey Morgan').first().waitFor()
+      await page.getByRole('heading', { name: 'Team members' }).waitFor()
+      await page.getByText('Lead', { exact: true }).waitFor()
+      await shot(page, 'dashboard-desktop')
+      await page.getByRole('navigation', { name: 'Clients' }).getByRole('link', { name: /^Inbox/ }).click()
+      await page.waitForURL((url) => url.pathname === '/comms/inbox')
       await page.getByText('Casey Morgan').first().waitFor()
     } catch (error) {
       process.stderr.write(`Initial Clients page: ${(await page.locator('body').innerText()).slice(0, 2_000)}\n`)
@@ -84,19 +90,20 @@ const run = async () => {
     await page.getByRole('link', { name: 'Customer details' }).click()
     await page.getByText('No customer linked').first().waitFor()
     await shot(page, 'customer-context-desktop')
-    await page.getByRole('link', { name: 'Customers', exact: true }).click()
+    await page.getByRole('link', { name: 'Contacts', exact: true }).click()
     await page.waitForURL('**/comms/customers')
-    await page.getByRole('heading', { name: 'Customers' }).waitFor()
+    await page.getByRole('heading', { name: 'Contacts' }).waitFor()
     await page.getByRole('link', { name: 'Casey Morgan' }).waitFor()
     await shot(page, 'customers-desktop')
     const desktopMenu = page.getByRole('navigation', { name: 'Clients' })
-    await desktopMenu.getByRole('link', { name: 'Inbox', exact: true }).click()
+    await desktopMenu.getByRole('link', { name: /^Inbox/ }).click()
     await page.waitForURL((url) => url.pathname === '/comms/inbox')
     await page.getByText('Select a conversation').waitFor()
-    await desktopMenu.locator('a[aria-current="page"][href="/comms/inbox?view=all"]').waitFor()
-    await desktopMenu.locator('a.active-parent[href="/comms/inbox"]').waitFor()
+    // All is the current row and Inbox, the section it sits in, is its parent.
+    await desktopMenu.locator('a.sidebar-child[aria-current="page"][href="/comms/inbox?view=all"]').waitFor()
+    await desktopMenu.locator('a.active-parent[href="/comms/inbox?view=all"]').waitFor()
     assert(await desktopMenu.locator('a[href="/comms/customers"][aria-current]').count() === 0,
-      'Customers stayed current after Inbox')
+      'Contacts stayed current after Inbox')
     // Off the row, and past the sidebar's 120ms highlight fade, so the shot is the settled menu.
     await page.mouse.move(900, 600)
     await page.waitForTimeout(250)
@@ -207,16 +214,17 @@ const run = async () => {
     // The Clients tab's page is its menu, as Channels' and Projects' are.
     await phone.page.goto(`${adminUrl}/comms`, { waitUntil: 'domcontentloaded' })
     const clientsMenu = phone.page.getByRole('navigation', { name: 'Clients' })
-    await clientsMenu.getByRole('link', { name: 'Customers' }).waitFor()
+    await clientsMenu.getByRole('link', { name: 'Contacts' }).waitFor()
+    await clientsMenu.getByRole('link', { name: 'Dashboard' }).waitFor()
     assert(await phone.page.getByRole('button', { name: 'Open navigation' }).count() === 0,
       'The Clients root still hides its menu behind a drawer')
     await shot(phone.page, 'clients-menu-phone-320')
-    await clientsMenu.getByRole('link', { name: 'Customers' }).click()
+    await clientsMenu.getByRole('link', { name: 'Contacts' }).click()
     await phone.page.waitForURL('**/comms/customers')
-    await phone.page.getByRole('heading', { name: 'Customers' }).waitFor()
+    await phone.page.getByRole('heading', { name: 'Contacts' }).waitFor()
     await phone.page.getByRole('button', { name: 'Back to Clients' }).click()
     await phone.page.waitForURL((url) => url.pathname === '/comms')
-    await clientsMenu.getByRole('link', { name: 'All', exact: true }).click()
+    await clientsMenu.getByRole('link', { name: /^All\b/ }).click()
     await phone.page.waitForURL((url) => url.pathname === '/comms/inbox')
     await phone.page.getByText('Casey Morgan').first().waitFor()
     await shot(phone.page, 'inbox-phone-320')
@@ -263,7 +271,7 @@ const run = async () => {
     })
     await ios.page.goto(`${adminUrl}/comms`, { waitUntil: 'domcontentloaded' })
     const iosMenu = ios.page.getByRole('navigation', { name: 'Clients' })
-    await iosMenu.getByRole('link', { name: 'Inbox', exact: true }).waitFor()
+    await iosMenu.getByRole('link', { name: /^Inbox/ }).waitFor()
     // The app injects its tab bar's height (49pt bar + 34pt home indicator);
     // the pinned Settings rows must end above it, not under the glass.
     await ios.page.addStyleTag({ content: ':root { --nessie-native-phone-tabbar-clearance: 83px; }' })
@@ -272,7 +280,7 @@ const run = async () => {
     const rowBottom = (await customerRecords.boundingBox()).y + (await customerRecords.boundingBox()).height
     assert(rowBottom <= 844 - 83, `Customer records ends at ${rowBottom}px, under the iPhone tab bar`)
     await shot(ios.page, 'clients-tab-iphone-app')
-    await iosMenu.getByRole('link', { name: 'Inbox', exact: true }).click()
+    await iosMenu.getByRole('link', { name: /^Inbox/ }).click()
     await ios.page.waitForURL((url) => url.pathname === '/comms/inbox')
     await ios.page.getByText('Casey Morgan').first().waitFor()
     // The native bar's Back is what returns to the menu there.

@@ -6502,9 +6502,35 @@ button.reaction-pill-active:focus-visible {
 .customer-avatar-tone-7 { --customer-avatar-hue: #d1508f; }
 
 /* The Clients Dashboard's Conversations chart: Opened is the accent, Closed a
-   lighter step of the same accent on the card beneath it, in every theme. */
+   lighter step of it — mixed toward each theme's near-white rather than toward
+   the card, so on a dark theme it is paler than Opened instead of sinking into
+   the card behind it. */
 .comms-trend-chart {
-  --comms-trend-closed: color-mix(in srgb, var(--accent) 38%, var(--panel));
+  --comms-trend-closed: color-mix(in srgb, var(--accent) 45%, var(--surface-inverse));
+}
+
+/* A section row that leads with an icon (the Clients menu): its children and
+   their group headings start under the section's label, not under its icon —
+   the row's 20px inset, the 16px glyph and the 7px gap (22px under touch). */
+.sidebar-icon-children > .admin-sb-item.sidebar-child {
+  padding-left: 43px;
+}
+
+.sidebar-icon-children > .sidebar-submenu-heading {
+  padding: 12px 8px 4px 51px;
+  color: var(--tx3);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.touch-sidebar .sidebar-icon-children > .admin-sb-item.sidebar-child {
+  padding-left: 49px;
+}
+
+.touch-sidebar .sidebar-icon-children > .sidebar-submenu-heading {
+  padding-left: 57px;
 }
 
 /* The Clients Dashboard's page: one step off the work surface toward the text
