@@ -131,12 +131,12 @@ dbTest('ticket counts preserve board ownership, archives, private runs and produ
   try {
     const team = await prisma.team.findFirstOrThrow({ where: { projectId: seed.projectId } })
     const privateChannel = await prisma.channel.create({ data: {
-      name: 'Private producing room', organizationId: seed.organizationId,
+      label: 'Private producing room', slug: `private-${randomUUID()}`, organizationId: seed.organizationId,
       projectId: seed.projectId, teamId: team.id, visibility: 'private',
       members: { create: { userId: seed.secondMemberId } },
     } })
     const publicChannel = await prisma.channel.create({ data: {
-      name: 'Public producing room', organizationId: seed.organizationId,
+      label: 'Public producing room', slug: `public-${randomUUID()}`, organizationId: seed.organizationId,
       projectId: seed.projectId, teamId: team.id, visibility: 'public',
     } })
     const runs = []
@@ -201,7 +201,7 @@ dbTest('large run-derived ticket counts explicitly remain lower bounds', async (
   try {
     const team = await prisma.team.findFirstOrThrow({ where: { projectId: seed.projectId } })
     const channel = await prisma.channel.create({ data: {
-      name: 'Public ticket producer', organizationId: seed.organizationId,
+      label: 'Public ticket producer', slug: `producer-${randomUUID()}`, organizationId: seed.organizationId,
       projectId: seed.projectId, teamId: team.id, visibility: 'public',
     } })
     const thread = await prisma.thread.create({ data: { channelId: channel.id } })
