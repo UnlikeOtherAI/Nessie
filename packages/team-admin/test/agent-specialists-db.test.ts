@@ -58,6 +58,13 @@ dbTest('specialist structure persists nested/shared agents and its saved revisio
     assert.equal(graph.edges.filter((edge) => edge.specialistAgentId === f.librarian.id).length, 2)
     const incoming = await loadAgentSpecialistGraph(prisma, f.actor(), f.librarian.id)
     assert.equal(incoming.nodes.length, 4, 'opening a specialist includes its coordinators')
+    const ambientProject = await prisma.project.create({
+      data: { name: 'Unrelated current project', organizationId: f.organization.id },
+    })
+    const anotherContext = f.actor()
+    anotherContext.tenant.projectId = ambientProject.id as typeof anotherContext.tenant.projectId
+    const acrossProjects = await loadAgentSpecialistGraph(prisma, anotherContext, f.cto.id)
+    assert.equal(acrossProjects.nodes.length, 4, 'a session project is not a specialist entitlement filter')
     assert.equal((await prisma.agent.findUniqueOrThrow({ where: { id: f.librarian.id } })).parentAgentId, null)
     const saved = await loadAgentSpecialistGraph(prisma, f.actor(), f.manager.id)
     assert.equal(saved.revision, graph.revision)
