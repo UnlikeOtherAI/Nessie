@@ -339,6 +339,9 @@ when one changes, the same turn updates it, not this section.
   reusable teams; the Designer and Sub-agents tab share the graph, authority
   and durable return contract. Read [specialist teams](docs/standards/specialist-teams.md)
   before changing delegation, its tools or diagrams.
+- **Outcome-led cooperation.** Job setup approval, model profile pins, bounded
+  Manager–Designer assignments, access resume and team lifecycle follow
+  [outcome cooperation](docs/standards/outcome-cooperation.md).
 - **Agent design starts with system discovery and a reviewable operating plan.**
   The Designer's `agent_design_discover` read and diagram proposal cards follow
   [operating proposals](docs/standards/agent-design-proposals.md).
