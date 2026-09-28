@@ -13,12 +13,17 @@ dashboard no longer waits for Reports.
 
 ## 1. Decisions
 
-- **Clients opens on the Dashboard at `/comms`.** The rail, the account menu
-  and the mobile tab (`mobile/src/lib/tabs.ts`, path `/comms`) all land there.
-- **The Inbox moves to `/comms/inbox`.** `/comms/conversations/:id` and
-  `/comms/conversations/:id/client` keep their addresses. Old `/comms?view=…`
-  addresses land on the Dashboard, which ignores `view`; retired addresses are
-  not forwarded.
+- **Clients opens on the Dashboard at `/comms/dashboard`.** `/comms` remains
+  the list root that [PR #945](https://github.com/UnlikeOtherAI/Nessie/pull/945)
+  introduced. On a phone, the root page is the Clients menu, because the iPhone
+  shell draws no web header and so has nowhere for a menu drawer
+  ([stacks and layout](../../navigation/stacks-and-layout.md)). The menu lists
+  Dashboard first. On wider layouts, `ContextualListRoute` forwards `/comms` to
+  `/comms/dashboard` instead of `/comms/inbox`. The rail, the account menu and
+  the mobile tab keep the `/comms` path.
+- **The Inbox lives at `/comms/inbox`**, as #945 established.
+  `/comms/conversations/:id` and `/comms/conversations/:id/client` keep their
+  addresses.
 - **Three main sections: Dashboard, Inbox, Contacts.** There is no AI Agents
   entry, because agents are present everywhere in Nessie. Settings stays pinned
   in the menu footer. Broadcasts, Workflows and Reports are not added.
@@ -41,19 +46,19 @@ or Back implementation.
 
 | Path | Screen | Registry | Back |
 | --- | --- | --- | --- |
-| `/comms` | Dashboard | root, depth 0, section `comms`; intent state `team`, `range`, `tab`, `inboxPage`, `memberTeam`, `memberStatus`, `memberPage` | — |
-| `/comms/inbox` | Inbox (queue + reader placeholder) | depth 1, `fillsViewport`; intent state `view`, `state`, `endpoint`, `team`, `assignee`, `search` | Back to Dashboard |
-| `/comms/conversations/:id` | Inbox with reader | depth 2, `fillsViewport`, `parent: 'origin'` | Back to wherever it was opened: the Inbox with its filters, or the Dashboard |
-| `/comms/conversations/:id/client` | Customer context | unchanged nested row, parent is the conversation | Back to Conversation |
-| `/comms/customers` | Contacts directory | depth 1 | Back to Dashboard |
-| `/comms/customers/:provider/:teamId/:recordId` | Contact detail | unchanged, `parent: 'origin'` | Back to Contacts |
-| `/comms/accounts`, `/comms/accounts/:id`, `/comms/crm-settings` | Settings | unchanged parents, except `/comms/accounts` now returns to Dashboard | as today |
+| `/comms` | Clients menu on a phone; forwards to `/comms/dashboard` on wider layouts | list root from #945 (`contextualList: true`, depth 0) | — |
+| `/comms/dashboard` | Dashboard | depth 1 detail, section `comms`; intent state `team`, `range`, `tab`, `inboxPage`, `memberTeam`, `memberStatus`, `memberPage` | Back to Clients |
+| `/comms/inbox` | Inbox | #945's depth-1 row; intent state gains `team` and `assignee` | Back to Clients |
+| `/comms/conversations/:id` | Inbox with reader | #945's nested `splitInline` row, depth 2 | Back to Inbox with its filters; from a Dashboard row, Back to Dashboard (see below) |
+| `/comms/conversations/:id/client` | Customer context | #945's depth 3 | Back to Conversation |
+| `/comms/customers` and detail | Contacts | as #945 and today | Back to Clients / Back to Contacts |
+| `/comms/accounts`, `/comms/saved-replies`, `/comms/crm-settings` | Settings | unchanged | as today |
 
-Phone (`single` layout): the Dashboard is the root. Inbox, Contacts and
-Settings are pushed from the menu. A conversation opened from a Dashboard row
-returns to the Dashboard with its tabs and page intact; one opened from the
-Inbox returns to the Inbox with its filters intact. Every "Back to Inbox"
-label that pointed at `/comms` now points at `/comms/inbox`.
+A conversation opened from a Dashboard row should return to the Dashboard, with
+its tab and page intact. Use the framework's origin-aware parent when the
+nested `splitInline` row supports one. If it does not, keep "Back to Inbox" and
+report the gap; do not hand-roll Back. The desktop rail, the account menu and a
+fresh desktop visit all land on the Dashboard through the `/comms` forward.
 
 ## 3. Section menu
 
@@ -66,7 +71,7 @@ primitive; do not build a Clients-only row.
 
 ```
 CLIENTS
-▦  Dashboard                       /comms
+▦  Dashboard                       /comms/dashboard
 ✉  Inbox                      148  /comms/inbox?view=all
       All                     148  /comms/inbox?view=all
       Mine                      3  /comms/inbox?view=mine
@@ -80,8 +85,14 @@ CLIENTS
 👤 Contacts                        /comms/customers
 …
 ⚙  Settings (footer)               /comms/accounts
+      Saved replies                /comms/saved-replies
       CRM settings                 /comms/crm-settings
 ```
+
+On a phone this same menu is the `/comms` root page, keeping #945's `aside` /
+`touch-sidebar` / `.admin-sidebar-scroll` shell. There, every main section and
+submenu row is visible at once, because the phone has no "active section" until
+something has been opened.
 
 - Inbox is active on `/comms/inbox*`, `/comms/conversations/*` and `/mail*`.
   Contacts is active on `/comms/customers*`. Dashboard and Contacts have no

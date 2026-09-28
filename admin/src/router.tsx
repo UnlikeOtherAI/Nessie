@@ -133,7 +133,7 @@ const RootRouteRedirect = () => {
   )
 }
 
-// `/admin` and `/settings` are list roots (docs/navigation/overview.md §1): on
+// `/admin`, `/settings` and `/comms` are list roots (docs/navigation/overview.md §1): on
 // a phone the section's list is the page, which the shell draws in place of
 // this route's element; a wider layout pins that list beside the detail
 // column, so the route forwards to the list's first page.
@@ -294,7 +294,8 @@ export const router = createBrowserRouter([
         element: lazyElement(KnowledgeBasePage, 'list'),
       },
       // ── Communication ────────────────────────────────────────────────────
-      { path: '/comms', element: lazyElement(CommsPage, 'feed') },
+      { path: '/comms', element: <ContextualListRoute to="/comms/inbox" /> },
+      { path: '/comms/inbox', element: lazyElement(CommsPage, 'feed') },
       { path: '/comms/conversations/:id', element: lazyElement(CommsPage, 'feed') },
       { path: '/comms/conversations/:id/client', element: lazyElement(CommsPage, 'detail') },
       { path: '/comms/accounts', element: lazyElement(CommsAccountsPage, 'list') },

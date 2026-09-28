@@ -43,6 +43,7 @@ const PROJECTS_ROOT = '/projects'
 const KNOWLEDGE_ROOT = '/knowledge-base'
 const ADMIN_ROOT = '/admin'
 const COMMS_ROOT = '/comms'
+const COMMS_INBOX = '/comms/inbox'
 // Your settings keeps the Admin section id but has a root of its own
 // (`settings-surfaces.ts` says why).
 const SETTINGS_ROOT = '/settings'
@@ -119,7 +120,7 @@ export const SURFACES: Surface[] = [
     depth: 1,
     intent: { state: ['conversationId', 'cursor', 'query', 'teamId'] },
     parent: 'origin',
-    parentOf: () => ({ label: 'Back to Inbox', pathname: COMMS_ROOT }),
+    parentOf: () => ({ label: 'Back to Clients', pathname: COMMS_ROOT }),
     pattern: /^\/comms\/customers$/,
     root: COMMS_ROOT,
     section: 'comms',
@@ -142,7 +143,7 @@ export const SURFACES: Surface[] = [
     type: 'detail',
   },
   {
-    depth: 2,
+    depth: 3,
     identityOf: (match) => `comms-client:${match[1]}`,
     keyScope: () => 'comms-client',
     parentOf: (match) => ({ label: 'Back to Conversation', pathname: `/comms/conversations/${match[1]}` }),
@@ -167,7 +168,7 @@ export const SURFACES: Surface[] = [
   {
     depth: 1,
     intent: { state: ['cursor', 'direction', 'page', 'pageSize'] },
-    parentOf: () => ({ label: 'Back to Inbox', pathname: COMMS_ROOT }),
+    parentOf: () => ({ label: 'Back to Clients', pathname: COMMS_ROOT }),
     pattern: /^\/comms\/accounts$/,
     root: COMMS_ROOT,
     section: 'comms',
@@ -175,24 +176,38 @@ export const SURFACES: Surface[] = [
     fillsViewport: true,
   },
   {
-    depth: 1,
+    // The Inbox page draws the open conversation beside its list, so on split
+    // it is the Inbox's own screen; a phone pushes it over the list.
+    depth: 2,
     identityOf: (match) => `comms-conversation:${match[1]}`,
     keyScope: () => 'comms-conversation',
-    parentOf: () => ({ label: 'Back to Inbox', pathname: COMMS_ROOT }),
+    parentOf: () => ({ label: 'Back to Inbox', pathname: COMMS_INBOX }),
     pattern: /^\/comms\/conversations\/([^/]+)$/,
+    root: COMMS_ROOT,
+    section: 'comms',
+    splitInline: true,
+    type: 'nested',
+    fillsViewport: true,
+  },
+  {
+    depth: 1,
+    intent: { state: ['view', 'state', 'endpoint', 'search'] },
+    parentOf: () => ({ label: 'Back to Clients', pathname: COMMS_ROOT }),
+    pattern: /^\/comms\/inbox$/,
     root: COMMS_ROOT,
     section: 'comms',
     type: 'detail',
     fillsViewport: true,
   },
   {
+    // A list root, like Admin: the Clients menu is the page on a phone, and a
+    // wider layout pins it beside the Inbox the route forwards to.
+    contextualList: true,
     depth: 0,
-    intent: { state: ['view', 'state', 'endpoint', 'search'] },
     pattern: /^\/comms$/,
     root: COMMS_ROOT,
     section: 'comms',
     type: 'root',
-    fillsViewport: true,
   },
 
   // ── Channels ─────────────────────────────────────────────────────────────
