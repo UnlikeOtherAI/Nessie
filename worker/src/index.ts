@@ -28,6 +28,7 @@ import { createMcpSecretResolver, createPgSecretStore } from '@nessie/mcp-manage
 import { registerWorkerCoreSubscriptions } from './worker-subscriptions-core.js'
 import { registerWorkerIntegrationSubscriptions } from './worker-subscriptions-integrations.js'
 import { registerWorkerClientsSubscriptions } from './worker-subscriptions-clients.js'
+import { registerWorkerClientsAlertSubscriptions } from './worker-subscriptions-clients-alerts.js'
 import { startWorkerSweeps } from './worker-sweeps.js'
 import { startClientsSweeps } from './worker-sweeps-clients.js'
 import { startDeepWaterWorker } from './control/deepwater-worker.js'
@@ -226,6 +227,9 @@ export const startWorker = async (
     encryptionKeyRing,
     prisma,
     subscribe,
+  })
+  registerWorkerClientsAlertSubscriptions({
+    abortSignal: abortController.signal, config, encryptionKeyRing, prisma, subscribe,
   })
   const clientsSweeps = startClientsSweeps({
     abortSignal: abortController.signal,
