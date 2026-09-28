@@ -505,6 +505,21 @@ Each surface's step runs that surface's existing journeys as well as the
 fixture: cold links, Back and forward, collapse and reopen, pending, error
 and retry, focus mode, and scrolling on a phone root.
 
+### Before and after
+
+`admin/e2e/sidebar-menus/` draws all six menus from one fixture organisation
+— the real admin over answered HTTP — on a desktop, on a phone and in the
+phone shell, and writes for each a picture of the menu alone and its outline:
+every header, row, heading and note in order, with its depth, its state, what
+is open and which controls it carries.
+
+Every step from 3 to 7 captures the menus before its change and after it, and
+compares the two. The comparison fails when what a menu holds has changed and
+reports, row by row, where a label and a height moved and whether a name that
+was cut short now fits. Its side-by-side pictures go in the step's pull
+request. A menu the component draws says what it holds through `data-menu-*`
+attributes, so the same outline is read from both.
+
 The rest of the admin's icons move to the library in pull requests of their
 own, by area, outside this sequence.
 
