@@ -9,6 +9,8 @@ export const useOutcomeJob = (jobId: string | null) => {
     enabled: Boolean(jobId),
     queryKey: outcomeJobKeys.detail(jobId ?? ''),
     queryFn: () => api.get<OutcomeJobRecord>(`/api/outcome-jobs/${jobId}`),
+    // A prior job can carry private artifacts and actions from another origin thread.
+    placeholderData: undefined,
     refetchInterval: jobId ? 5_000 : false,
   })
 }
@@ -19,6 +21,8 @@ export const useOutcomeJobForRun = (rootRunId: string) => {
     enabled: Boolean(rootRunId),
     queryKey: outcomeJobKeys.rootRun(rootRunId),
     queryFn: () => api.get<OutcomeJobRecord[]>(`/api/outcome-jobs?rootRunId=${encodeURIComponent(rootRunId)}`),
+    // A run can resolve to a different requester-scoped job and disclosure basis.
+    placeholderData: undefined,
     refetchInterval: rootRunId ? 5_000 : false,
   })
 }
@@ -29,6 +33,8 @@ export const useOutcomeJobGraph = (jobId: string | null) => {
     enabled: Boolean(jobId),
     queryKey: outcomeJobKeys.graph(jobId ?? ''),
     queryFn: () => api.get<AgentSpecialistGraph>(`/api/outcome-jobs/${jobId}/graph`),
+    // Another job's specialist names and assignment controls must not replay here.
+    placeholderData: undefined,
     refetchInterval: jobId ? 5_000 : false,
   })
 }

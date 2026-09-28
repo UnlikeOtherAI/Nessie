@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { inferenceProfileKeys } from './keys'
 import type { DeploymentModelRecord } from '../inference-models/hooks'
@@ -77,6 +77,7 @@ export const useProfileModelSearch = (search: string) => {
   return useQuery({
     enabled: Boolean(search.trim()),
     queryKey: inferenceProfileKeys.modelSearch(search),
+    placeholderData: keepPreviousData,
     queryFn: async () => {
       const query = new URLSearchParams({ model: search.trim(), limit: '100' })
       const response = await api.getPage<DeploymentModelRecord[]>(`/api/inference/model-catalog?${query}`)
