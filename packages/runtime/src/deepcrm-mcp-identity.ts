@@ -7,7 +7,8 @@ import {
   signWithUoaConfigKey,
   type UoaDelegatedIdentitySettings,
 } from './uoa-delegated-identity.js'
-import { exchangeUoaDelegation } from './uoa-delegation-exchange.js'
+import { exchangeUoaDelegation, type UoaExchangeFetch } from './uoa-delegation-exchange.js'
+import { safeFetch } from './url-safety.js'
 
 /**
  * How a person using Nessie's own screens reaches DeepCRM with no DeepCRM
@@ -131,10 +132,11 @@ const assertAppKey = (env: NodeJS.ProcessEnv, appKey: string): void => {
 export const createDeepCrmMcpIdentityService = (input: {
   appKey: string
   settings: UoaDelegatedIdentitySettings
-  fetchImpl?: typeof fetch
+  /** Tests inject UOA; production dials it through the pinned egress transport. */
+  fetchImpl?: UoaExchangeFetch
   now?: () => number
 }): DeepCrmMcpIdentityService => {
-  const fetchImpl = input.fetchImpl ?? fetch
+  const fetchImpl: UoaExchangeFetch = input.fetchImpl ?? ((url, init) => safeFetch(url, init))
   const now = input.now ?? Date.now
   const { settings } = input
   const delegations = new Map<string, { token: string; jti: string; expiresAt: number }>()
@@ -208,7 +210,7 @@ export const createDeepCrmMcpIdentityService = (input: {
  */
 export const createDeepCrmMcpIdentityServiceFromEnv = (
   env: NodeJS.ProcessEnv = process.env,
-  options: { fetchImpl?: typeof fetch; now?: () => number } = {},
+  options: { fetchImpl?: UoaExchangeFetch; now?: () => number } = {},
 ): DeepCrmMcpIdentityService | null => {
   const appKey = envValue(env, DEEPCRM_MCP_CREDENTIAL_REF)
   if (!appKey) return null

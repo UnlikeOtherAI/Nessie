@@ -29,14 +29,14 @@ type Exchange = { url: URL; headers: Record<string, string>; body: Record<string
 
 const exchanging = (answer: (count: number) => Response) => {
   const exchanges: Exchange[] = []
-  const fetchImpl = (async (url: URL, init: RequestInit) => {
+  const fetchImpl = async (url: URL, init: RequestInit): Promise<Response> => {
     exchanges.push({
       url,
       headers: init.headers as Record<string, string>,
       body: JSON.parse(String(init.body)) as Record<string, unknown>,
     })
     return answer(exchanges.length)
-  }) as unknown as typeof fetch
+  }
   return { exchanges, fetchImpl }
 }
 
