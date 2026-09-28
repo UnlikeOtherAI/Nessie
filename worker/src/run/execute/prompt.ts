@@ -158,7 +158,7 @@ export const buildModelPrompt = (
     specialists?: SpecialistRoutingFacts
     outcomeJobs?: {
       hasStart: boolean; hasDiscover: boolean; hasDesign: boolean; hasPropose: boolean; hasPresent: boolean
-      hasArtifact: boolean; hasAccessBlock: boolean; hasFinish: boolean
+      hasArtifact: boolean; hasAccessBlock: boolean; hasFinish: boolean; hasSaveTeam: boolean
       jobId?: string | null; agreedScope?: string | null
     }
     /** Bounded, durable to-do facts, omitted unless execution tools resolve. */
@@ -241,6 +241,10 @@ export const buildModelPrompt = (
       options.outcomeJobs.hasFinish ? 'Use outcome_job_finish only after reviewing whether the agreed '
         + 'outcome was delivered and naming any unfinished item. Completion ends new execution authority '
         + 'but keeps the verified result readable for its requester.' : '',
+      options.outcomeJobs.hasSaveTeam ? 'Only when the requester asks to keep the approved team for future '
+        + 'work, use outcome_job_save_team. Omit the job id to find the approved team in this conversation '
+        + 'when this turn did not carry the job id. A saved team does not inherit job results, '
+        + 'private inputs, access grants or a recurring schedule.' : '',
     ].filter(Boolean).join('\n') : '',
     buildAgentTodoFactsBlock(options.todoFacts ?? null) ?? '',
     options.documents ? buildAgentDocumentsBlock(options.documents) ?? '' : '',
