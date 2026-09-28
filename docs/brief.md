@@ -21,6 +21,18 @@ Settings for setup; knowledge and agent tools stay in their existing homes.
 The [navigation review](plans/2026-09-28-comms/navigation-review.md) records the
 user-job audit, independent reviews and their concrete corrections.
 
+## Knowledge-work cooperation direction (2026-09-28)
+
+The [cooperation plan](plans/2026-09-28-outcome-led-agent-cooperation.md)
+extends designed specialists and temporary workers to general outcome-led
+work, with admin-curated model profiles and a default Delivery Manager when
+no suitable lead exists. Review a new team's concrete setup, access/action
+scope and estimated cost/budget once, then execute within that agreement
+without repeated team approvals. Meaning remains model-judged, with Jev for
+supported classifications and no regex/keyword interpretation of requests.
+The broader lifecycle and approval reuse are proposed work; existing
+specialist delegation and Designer previews are already implemented.
+
 ## Current executor distribution scope
 
 The executor is installed through Homebrew on Apple Silicon macOS, native APT
