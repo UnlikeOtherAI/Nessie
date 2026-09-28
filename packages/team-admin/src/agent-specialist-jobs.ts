@@ -9,6 +9,31 @@ const canReadRun = (prisma: PrismaClient, context: AuthorizedActionContext, runI
     uoaIdentity: context.actionContext.uoaIdentity, runId,
   })
 
+/** A temporary identity is reachable only through this exact supervised run. */
+export const canReadTemporaryDelegationRun = async (
+  prisma: PrismaClient,
+  context: AuthorizedActionContext,
+  agentId: string,
+  runId: string,
+): Promise<boolean> => {
+  const viewer = await resolveSpecialistViewer(prisma, context)
+  const run = await prisma.run.findFirst({
+    where: {
+      id: runId, agentId,
+      delegationInvocation: {
+        organizationId: viewer.actor.organizationId, kind: 'temporary', targetAgentId: agentId,
+        rootRun: { agent: viewer.where },
+      },
+    },
+    select: { delegationInvocation: { select: { rootRunId: true, parentRunId: true } } },
+  })
+  const invocation = run?.delegationInvocation
+  return Boolean(invocation
+    && await canReadRun(prisma, context, invocation.rootRunId)
+    && await canReadRun(prisma, context, invocation.parentRunId)
+    && await canReadRun(prisma, context, runId))
+}
+
 export const listSpecialistGraphJobs = async (
   prisma: PrismaClient,
   context: AuthorizedActionContext,
@@ -85,7 +110,8 @@ export const addSpecialistJobGraph = async (
       node.runId = assignment.targetRunId
       node.status = assignment.status
     }
-    if (!graph.edges.some((edge) => edge.coordinatorAgentId === assignment.coordinatorAgentId && edge.specialistAgentId === target.id)) {
+    if (!graph.edges.some((edge) =>
+      edge.coordinatorAgentId === assignment.coordinatorAgentId && edge.specialistAgentId === target.id)) {
       if (graph.edges.length >= 160) { graph.truncated = true; continue }
       graph.edges.push({
         id: assignment.id, coordinatorAgentId: assignment.coordinatorAgentId, specialistAgentId: target.id,
