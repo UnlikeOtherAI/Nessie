@@ -19,6 +19,7 @@ import type { ExecutorToolset } from '../executor-toolset.js'
 import type { McpToolset } from '../mcp-toolset.js'
 import type { AgenticToolResult } from '../tools.js'
 import { reviewableToolSurface } from './auto-review.js'
+import type { RunUtilityOptions } from './run-inference.js'
 
 /**
  * Regression coverage for the pre-dispatch authorization gate (security
@@ -368,7 +369,7 @@ const runLoop = async (input: {
   const runUtility = async (
     messages: unknown,
     _tools: unknown,
-    captured?: { toolResults?: Array<{ output: string; toolName: string }> },
+    captured?: RunUtilityOptions,
   ): Promise<InferenceResult> => {
     const first = Array.isArray(messages) ? messages[0] : null
     if (first?.content?.startsWith('[nessie.follow_up_review.v1]\n')) {
@@ -383,7 +384,9 @@ const runLoop = async (input: {
     ) {
       if (input.reviewer === 'unavailable') throw new Error('utility unavailable')
       const verdict = input.reviewer ?? 'allow'
-      return finalTurn(
+      assert.ok(captured)
+      assert.equal(captured.utilityPurpose, 'reviewer')
+      const result = finalTurn(
         verdict === 'unparseable'
           ? 'not valid reviewer output'
           : JSON.stringify({
@@ -391,6 +394,9 @@ const runLoop = async (input: {
             verdict,
           }),
       )
+      return { ...result, invocations: result.invocations.map((invocation) => ({
+        ...invocation, metadata: { ...invocation.metadata, utilityPurpose: captured.utilityPurpose },
+      })) }
     }
     if (captured?.toolResults) {
       subAgentToolResults.push(...captured.toolResults)

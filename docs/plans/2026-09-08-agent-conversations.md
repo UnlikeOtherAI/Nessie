@@ -810,7 +810,9 @@ own) and in the browser by `run.mjs` → `one-empty-at-a-time`.
 
 An agent DM's sidebar doorway ([reply-threads.md](../standards/reply-threads.md))
 is still answered `reused` and lands the reader in that conversation without
-saying why (`SidebarAgentSessions` ignores `reused`). The DM's own column and
+saying why (`SidebarAgentSessions` ignores `reused`). While the DM holds no
+conversation at all, that doorway starts nothing: it leads to the DM's home,
+where the first one starts. The DM's own column and
 Conversations tab (below) carry the button, blink and notice again, through
 the same `useAgentConversationStart` the shared room's column uses; the
 browser case still proves the notice in a shared room's column.
@@ -904,12 +906,16 @@ long history can be searched and paged without leaving the DM. Like the
 sidebar's children it is the DM's own room (`channelId`), never the rooms the
 agent merely works in ([reply-threads.md](../standards/reply-threads.md)), and
 it is where the sidebar's **Show more** leads; the session home points at it
-rather than listing the same rows again. It is one component,
-`AgentConversationBrowser` (`admin/src/components/features/agents/conversations/`),
-in two places:
+rather than listing the same rows again. Neither place draws anything until
+the DM holds a conversation (`useAgentDmHasConversations`, reading the column's
+own first page): a DM nobody has talked in shows its home alone, and that home
+asks for the first conversation rather than pointing at an empty list. It is
+one component, `AgentConversationBrowser`
+(`admin/src/components/features/agents/conversations/`), in two places:
 
-- **A column on the left**, on every route of the DM (its home and each
-  conversation), when the width the column and the conversation share leaves
+- **A column on the left**, below the page's header and beside its sections,
+  on every route of the DM (its home and each conversation), when the width the
+  column and the conversation share leaves
   the conversation at least `CONVERSATION_MIN_WIDTH_BESIDE_COLUMN` (448 px)
   beside the 256 px column. `useConversationsColumnFit`
   (`admin/src/pages/channels/`) measures that allocation, not the viewport, so
@@ -918,17 +924,27 @@ in two places:
   re-renders only when the column appears or goes. `single` never gets the
   column — a phone decides its layout by form factor, so rotating it cannot
   make it multi-column.
-- **The DM's first tab, Conversations**, on the DM's home where there is no
-  column: phones and upright tablets. It is the tab the home opens on
-  (`useChannelTab` passes it as `useTabParam`'s fallback); inside a
-  conversation the way back to the list is Back, so the tab is not offered
-  there. Until the page is measured the tab is "not known yet", never
-  "unavailable", so a `?tab=conversations` link is not rewritten to Messages.
+- **The DM's first section, Conversations**, on every route of the DM where
+  there is no column: phones, upright tablets, a narrowed window — so
+  narrowing a window never takes the list away, inside a conversation or not.
+  The home opens on it (`useChannelTab` passes it as `useTabParam`'s
+  fallback); a conversation opens on Messages, with its own row marked in the
+  list. Until the page is measured and the DM's list has answered the tab is
+  "not known yet", never "unavailable", so a `?tab=conversations` link is not
+  rewritten to Messages.
 
-Both carry "New conversation" (`AgentConversationStartButton` — the rail
-column's button, blink and notice, not a copy), a search box, and the rows of
-`AgentConversationList` in its `column` presentation: the panel's rows under
-their own test ids, paged 30 at a time by a **Show more** link. The list reads
+Both read as a chat app's history: "New conversation" as a quiet row with a
+compose mark (`AgentConversationStartButton` in its `row` appearance — the
+rail column's control, blink and notice, not a copy), search as a quiet row,
+and the rows of `AgentConversationList` in its `column` presentation — titles
+alone, rounded, with no rule between them, under their own test ids — paged 30
+at a time by a muted **Show more** row. The column is a plane one small step
+off the page: `.agent-conversations-browser` in `styles.css` mixes each
+theme's `--main` 4 % toward its `--tx` (a touch darker on a light page, a touch
+lighter on a dark one, organisation palettes included, with no new theme
+token), and its rows hover and select a step further along the same line. The
+browser case measures every built-in theme and holds the plane 1–10 % off the
+page, toward the text. The list reads
 `agentKeys.roomConversations(agentId, channelId, 30, search)`, a child of the
 agent's list key: every invalidation of the list reaches it, and its page size
 is its own, so paging it never lengthens the sidebar tree's five. While a

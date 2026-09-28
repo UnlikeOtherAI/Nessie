@@ -9,6 +9,7 @@ import { TOOL_CATALOG_NAME } from '@nessie/runtime'
 import { runAgenticLoop } from './agentic-loop.js'
 import { buildContextPlan } from './context-window.js'
 import { DELEGATE_BUDGET } from './run-budget.js'
+import { INLINE_WORKER_DENIED_TOOL_IDS, inlineWorkerSignal } from './inline-worker-policy.js'
 import type { McpToolset } from './mcp-toolset.js'
 import { summarizeToolInput } from './tool-util.js'
 import type { AgenticToolResult } from './tools.js'
@@ -35,10 +36,14 @@ export type DelegateToolResultCapture = {
 export type DelegateRunner = (
   messages: ProviderMessage[],
   tools: ToolSchemaDescriptor[],
-  captured?: { toolResults: DelegateToolResultCapture[] },
+  captured?: { toolResults: DelegateToolResultCapture[]; signal?: AbortSignal },
 ) => Promise<InferenceResult>
 
 export type DelegateExecuteContext = {
+  signal?: AbortSignal
+  wrapToolCall?: (
+    name: string, args: Record<string, unknown>, work: () => Promise<AgenticToolResult>,
+  ) => Promise<AgenticToolResult>
   mcpToolset: McpToolset
   /** Independent child projection over freshly authorized operations. */
   catalog: ToolCatalog
@@ -113,6 +118,8 @@ export const runDelegate = async (
     }
   }
 
+  const signal = inlineWorkerSignal(DELEGATE_BUDGET.maxWallclockMs, ctx.signal)
+  ctx.catalog.dropOperations([...INLINE_WORKER_DENIED_TOOL_IDS])
   const tools = ctx.catalog.snapshot().descriptors
 
   if (tools.length === 0) {
@@ -131,6 +138,7 @@ export const runDelegate = async (
 
   const loopResult = await runAgenticLoop({
     budget: DELEGATE_BUDGET,
+    checkCancelled: async () => signal.aborted,
     callbacks: {
       onIterationStart: async () => undefined,
       onToolCallStart: async () => undefined,
@@ -139,6 +147,7 @@ export const runDelegate = async (
       onBudgetExhausted: async () => undefined,
     },
     executeTool: async (toolName, toolArgs, toolCallId) => {
+      signal.throwIfAborted()
       if (toolName === TOOL_CATALOG_NAME) {
         const result = ctx.catalog.execute(toolArgs)
         if (result.success && toolArgs.action === 'open'
@@ -155,7 +164,7 @@ export const runDelegate = async (
         return { inputSummary: summarizeToolInput(toolArgs),
           output: `Load ${toolName} with tool_catalog before calling it.`, success: false }
       }
-      if (toolName === 'delegate') {
+      if (INLINE_WORKER_DENIED_TOOL_IDS.has(toolName)) {
         return {
           inputSummary: summarizeToolInput(toolArgs),
           output: 'Nested delegation is not allowed inside a sub-agent.',
@@ -176,10 +185,11 @@ export const runDelegate = async (
           }
       }
       if (mcpExposedNames.has(toolName)) {
-        return ctx.mcpToolset.dispatch(toolName, toolArgs, toolCallId)
+        const dispatch = () => ctx.mcpToolset.dispatch(toolName, toolArgs, toolCallId)
+        return ctx.wrapToolCall ? ctx.wrapToolCall(toolName, toolArgs, dispatch) : dispatch()
       }
       if (ctx.builtinNames.has(toolName)) {
-        return ctx.executeBuiltinTool(
+        const dispatch = () => ctx.executeBuiltinTool(
           toolName,
           toolArgs,
           toolCallId,
@@ -187,6 +197,7 @@ export const runDelegate = async (
           authorization.gmailDraftSendApproved,
           authorization.gmailDraftSendStandingAuthorized,
         )
+        return ctx.wrapToolCall ? ctx.wrapToolCall(toolName, toolArgs, dispatch) : dispatch()
       }
       return {
         inputSummary: summarizeToolInput(toolArgs),
@@ -202,8 +213,9 @@ export const runDelegate = async (
       ctx.runInference(
         messages,
         (snapshot ?? ctx.catalog.snapshot()).descriptors,
-        captured && {
-          toolResults: captured.toolResults.map((toolResult) => ({
+        {
+          signal,
+          toolResults: (captured?.toolResults ?? []).map((toolResult) => ({
             output: toolResult.output,
             success: toolResult.success,
             toolName: toolResult.toolName ?? '',

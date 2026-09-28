@@ -166,3 +166,9 @@ export {
   runEmailReadTool,
   runEmailSendTool,
 } from './pa-tools/agent-email.js'
+export {
+  runAgentSpecialistsReadTool,
+  runAgentSpecialistsSetTool,
+  runAgentSpecialistsRemoveTool,
+  runAgentSpecialistsPresentTool,
+} from './pa-tools/agent-specialists.js'

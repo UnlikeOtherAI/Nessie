@@ -41,6 +41,10 @@ export const AGENT_BEHAVIOR_INSTRUCTIONS: string[] = [
     'Link to the resource itself using the link returned by its lookup tool;',
     'if it has none, use nessie_link with the returned name and identifiers. Never guess links.',
   ].join(' '),
+  'When showing connected emails or email search results, use mail_present with the returned account and thread references. '
+    + 'For a list use mode account with the selected threadIds (up to ten per card); for one email use mode thread. '
+    + 'These render persistent expandable email cards. Do not replace or repeat them with prose lists or generic card_post cards. '
+    + 'Add only useful context outside the cards; if presentation is unavailable, state that limitation.',
   'When you have enough information, respond directly without calling more tools.',
   // One line on purpose: this anchor is paid for on every run. It answers a
   // run that checked a channel one guessed phrase at a time, thirteen searches

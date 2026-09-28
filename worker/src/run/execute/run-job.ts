@@ -89,6 +89,7 @@ import {
   PersonalAssistantPresencePlacementError,
 } from './personal-assistant-presence-placement.js'
 import { revalidateScheduledTriggerRunAdmission } from './scheduled-trigger-admission.js'
+import { admitDelegationRun, failDelegationSetup } from '../delegation/admission.js'
 
 const cancelRunBeforeExecution = async (
   deps: ExecutionDependencies,
@@ -146,7 +147,7 @@ const runJobUnderFence = async (
   // ends terminal runs before any of the setup below.
   const existingRun = await deps.prisma.run.findUnique({
     where: { id: payload.runId },
-    select: { status: true, finishedAt: true },
+    select: { status: true, finishedAt: true, delegationRootRunId: true, continuationOfRunId: true },
   })
   if (
     existingRun
@@ -157,7 +158,14 @@ const runJobUnderFence = async (
     console.log(`[worker] Skipping already-${existingRun.status} run ${payload.runId}`)
     return
   }
-  const context = await loadRunContext(deps.prisma, payload)
+  if ((existingRun?.delegationRootRunId || existingRun?.continuationOfRunId)
+    && !await admitDelegationRun(deps.prisma, payload.runId, payload)) return
+  const context = await loadRunContext(deps.prisma, payload).catch(async (error: unknown) => {
+    if (existingRun?.delegationRootRunId && queueAttempt.attempt >= queueAttempt.maxAttempts) {
+      await failDelegationSetup(deps.prisma, payload.runId)
+    }
+    throw error
+  })
   if (!context) {
     return
   }

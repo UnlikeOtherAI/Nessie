@@ -3532,6 +3532,11 @@ model Agent {
   deletedAt                      DateTime?                       @map("deleted_at")
   parentAgent                    Agent?                          @relation("AgentHierarchy", fields: [parentAgentId], references: [id], onDelete: SetNull)
   childAgents                    Agent[]                         @relation("AgentHierarchy")
+  configuredSpecialists          AgentSpecialist[]               @relation("SpecialistCoordinator")
+  specialistFor                  AgentSpecialist[]               @relation("SpecialistTarget")
+  specialistGraphRevisions       AgentSpecialistGraphRevision[]
+  coordinatedDelegations         AgentDelegation[]               @relation("DelegationCoordinator")
+  specialistDelegations          AgentDelegation[]               @relation("DelegationAgentTarget")
   avatarAttachment               Attachment?                     @relation("AgentAvatar", fields: [avatarAttachmentId], references: [id], onDelete: SetNull)
   bindings                       AgentBinding[]
   scopeDisclosureGrants          ScopeDisclosureGrant[]
@@ -3609,6 +3614,91 @@ model Agent {
   @@index([localInferenceBindingId])
   @@index([organizationId, visibility, ownerUserId], map: "agents_org_visibility_owner_idx")
   @@map("agents")
+}
+
+/// Reusable colleague relationships. Never spawned-worker ancestry.
+model AgentSpecialist {
+  id                       String   @id @default(uuid()) @db.Uuid
+  organizationId           String   @map("organization_id") @db.Uuid
+  coordinatorAgentId       String   @map("coordinator_agent_id") @db.Uuid
+  specialistAgentId        String   @map("specialist_agent_id") @db.Uuid
+  purpose                  String
+  enabled                  Boolean  @default(true)
+  revision                 Int      @default(1)
+  createdByUserId          String   @map("created_by_user_id") @db.Uuid
+  targetOwnerUserId        String?  @map("target_owner_user_id") @db.Uuid
+  enlistmentActorContext   Json     @map("enlistment_actor_context")
+  createdAt                DateTime @default(now()) @map("created_at")
+  updatedAt                DateTime @updatedAt @map("updated_at")
+  coordinator Agent @relation("SpecialistCoordinator", fields: [organizationId, coordinatorAgentId], references: [organizationId, id], onDelete: Cascade)
+  specialist  Agent @relation("SpecialistTarget", fields: [organizationId, specialistAgentId], references: [organizationId, id], onDelete: Cascade)
+  delegations AgentDelegation[]
+
+  @@unique([coordinatorAgentId, specialistAgentId])
+  @@index([organizationId, specialistAgentId])
+  @@map("agent_specialists")
+}
+
+/// Chat stores only the revision id; every read rechecks each saved node.
+model AgentSpecialistGraphRevision {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  rootAgentId    String   @map("root_agent_id") @db.Uuid
+  contentHash    String   @map("content_hash")
+  snapshot       Json
+  createdAt      DateTime @default(now()) @map("created_at")
+  rootAgent Agent @relation(fields: [organizationId, rootAgentId], references: [organizationId, id], onDelete: Cascade)
+
+  @@unique([organizationId, rootAgentId, contentHash])
+  @@map("agent_specialist_graph_revisions")
+}
+
+/// One durable assignment; both reusable specialists and temporary workers
+/// return through this lifecycle. A continuation keeps its invocation pointer.
+model AgentDelegation {
+  id                       String    @id @default(uuid()) @db.Uuid
+  organizationId           String    @map("organization_id") @db.Uuid
+  rootRunId                String    @map("root_run_id") @db.Uuid
+  parentRunId              String    @map("parent_run_id") @db.Uuid
+  coordinatorAgentId       String    @map("coordinator_agent_id") @db.Uuid
+  targetAgentId            String    @map("target_agent_id") @db.Uuid
+  targetRunId              String?   @map("target_run_id") @db.Uuid
+  requestingUserId         String?   @map("requesting_user_id") @db.Uuid
+  relationshipId           String?   @map("relationship_id") @db.Uuid
+  kind                     String
+  status                   String    @default("queued")
+  correlationKey           String    @unique @map("correlation_key")
+  depth                    Int
+  brief                    String
+  actorContext             Json      @map("actor_context")
+  briefDisclosureBasis     Json      @default("[]") @map("brief_disclosure_basis")
+  briefPrivateSources      Json      @default("[]") @map("brief_private_sources")
+  resultText               String?   @map("result_text")
+  resultDisclosureBasis    Json      @default("[]") @map("result_disclosure_basis")
+  resultPrivateSources     Json      @default("[]") @map("result_private_sources")
+  error                    String?
+  returnThreadId           String    @map("return_thread_id") @db.Uuid
+  dependencies             Json      @default("[]")
+  rootAgentLimits          Json?     @map("root_agent_limits")
+  continuationRunId        String?   @map("continuation_run_id") @db.Uuid
+  deliveredAt              DateTime? @map("delivered_at")
+  createdAt                DateTime  @default(now()) @map("created_at")
+  updatedAt                DateTime  @updatedAt @map("updated_at")
+  finishedAt               DateTime? @map("finished_at")
+  coordinator Agent @relation("DelegationCoordinator", fields: [organizationId, coordinatorAgentId], references: [organizationId, id], onDelete: Cascade)
+  targetAgent Agent @relation("DelegationAgentTarget", fields: [organizationId, targetAgentId], references: [organizationId, id], onDelete: Cascade)
+  rootRun Run @relation("DelegationRoot", fields: [rootRunId], references: [id], onDelete: Cascade)
+  parentRun Run @relation("DelegationParent", fields: [parentRunId], references: [id], onDelete: Cascade)
+  targetRun Run? @relation("DelegationTarget", fields: [targetRunId], references: [id], onDelete: SetNull)
+  continuationRun Run? @relation("DelegationContinuation", fields: [continuationRunId], references: [id], onDelete: SetNull)
+  relationship AgentSpecialist? @relation(fields: [relationshipId], references: [id], onDelete: SetNull)
+  invocationRuns Run[] @relation("RunDelegationInvocation")
+
+  @@index([organizationId, rootRunId, status])
+  @@index([parentRunId, deliveredAt])
+  @@index([relationshipId, status])
+  @@index([targetRunId])
+  @@map("agent_delegations")
 }
 
 model InferenceProvider {
@@ -3767,6 +3857,9 @@ model Run {
   // worker's non-interactive auto-continue), pointing at the run whose
   // RunCheckpoint seeded it.
   continuationOfRunId                 String?                         @map("continuation_of_run_id") @db.Uuid
+  delegationRootRunId                  String?                         @map("delegation_root_run_id") @db.Uuid
+  delegationInvocationId              String?                         @map("delegation_invocation_id") @db.Uuid
+  delegationDepth                     Int                             @default(0) @map("delegation_depth")
   // Pre-run reply-placement judgement (the orchestrator's model decision, or a
   // structural 'thread' for @mentions and PA DMs). Null ≡ historical default.
   // This is the *input* to placement resolution, not its outcome.
@@ -3818,6 +3911,11 @@ model Run {
   restarts                            Run[]                           @relation("RunRestart")
   continuationOfRun                   Run?                            @relation("RunContinuation", fields: [continuationOfRunId], references: [id], onDelete: SetNull)
   continuations                       Run[]                           @relation("RunContinuation")
+  delegationInvocation                AgentDelegation?                @relation("RunDelegationInvocation", fields: [delegationInvocationId], references: [id], onDelete: SetNull)
+  rootedDelegations                    AgentDelegation[]               @relation("DelegationRoot")
+  assignedDelegations                  AgentDelegation[]               @relation("DelegationParent")
+  targetedDelegations                  AgentDelegation[]               @relation("DelegationTarget")
+  continuedDelegations                 AgentDelegation[]               @relation("DelegationContinuation")
   checkpoint                          RunCheckpoint?
   toolEffects                         RunToolEffect[]
   tasks                               Task[]
@@ -3861,6 +3959,8 @@ model Run {
   @@index([triggerId, createdAt])
   @@index([restartOfRunId])
   @@index([continuationOfRunId])
+  @@index([delegationRootRunId])
+  @@index([delegationInvocationId])
   @@index([localInferenceBindingId])
   @@map("runs")
 }

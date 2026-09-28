@@ -76,14 +76,11 @@ export type ToolDenialReason =
   | 'unknown_tool'
 
 /**
- * Tools a `spawn_subtask` child may never call, because calling one would
- * re-enter the machinery that created it. `spawn_subtask` is the original: a
- * child spawning children is unbounded recursion. `agent_handoff` is the same
- * shape one level out — a child briefing a global agent starts a run whose own
- * conversation could hand off again — and it is additionally meaningless there:
- * a subtask has no live human requester to hand anywhere.
+ * A temporary worker has no saved specialist roster or live human to hand off.
+ * Further temporary branching is bounded by the durable job's depth, fan-out,
+ * cancellation and shared spend envelope, rather than by an ancestry ban.
  */
-const SUBTASK_CHILD_DENIED_TOOL_IDS = new Set(['spawn_subtask', AGENT_HANDOFF_TOOL_ID])
+const SUBTASK_CHILD_DENIED_TOOL_IDS = new Set(['agent_specialist_delegate', AGENT_HANDOFF_TOOL_ID])
 
 export type ToolAuthorizationDecision =
   | { allowed: true }

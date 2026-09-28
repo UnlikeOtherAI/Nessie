@@ -172,11 +172,12 @@ export const TOOL_CATEGORIES = [
   },
   {
     description: 'Creating agents, binding them to channels, and delegating work.',
-    discoveryBrief: 'Inspect and configure owned agents, bind them to channels, and hand work to authorized specialists. Agent Designer controls protected design verbs; the assistant can discover and initiate that handoff.',
+    discoveryBrief: 'Inspect and configure owned agents, bind them to channels, assign saved specialists, or branch to temporary workers. Agent Designer controls protected design verbs; the assistant can discover and initiate that handoff.',
     operatingGuide: [
       'Inspect the existing agent and its ownership before changing it. Reuse an agent where appropriate rather than creating a duplicate.',
       'Agent design and protected tool grants use the Agent Designer handoff. Discoverability does not give the Personal Assistant direct Designer-verb authority.',
       'A delegated specialist operates under its documented scope and the live requester’s access; inspect the available handoff entry point before claiming design is unavailable.',
+      'A saved specialist uses its own agent, model and tool policy, and returns a durable result to its coordinator. Temporary workers share a bounded run budget; inspect the roster and assignment status before creating duplicate work.',
       'For example, read an agent’s current configuration, describe the requested browser grant, and hand it to Designer for the authorized change.',
     ],
     id: 'agents',

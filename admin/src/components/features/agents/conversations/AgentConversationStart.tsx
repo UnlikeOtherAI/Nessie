@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { faPenToSquare } from '@fortawesome/free-regular-svg-icons'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
@@ -90,25 +92,48 @@ export const useAgentConversationStart = (input: {
 export type AgentConversationStartControl = ReturnType<typeof useAgentConversationStart>
 
 type AgentConversationStartButtonProps = {
+  /**
+   * `button` is the rail column's full-width primary action; `row` is a quiet
+   * list row with a compose mark, the first item of an agent DM's own list.
+   */
+  appearance?: 'button' | 'row'
   control: AgentConversationStartControl
   /** The button's and the nudge's ids: each list names its own. */
   testIds: { button: string; nudge: string }
 }
 
 /** The button, and under it whatever the last press has to say. */
-export const AgentConversationStartButton = ({ control, testIds }: AgentConversationStartButtonProps) => {
+export const AgentConversationStartButton = ({
+  appearance = 'button',
+  control,
+  testIds,
+}: AgentConversationStartButtonProps) => {
   const { t } = useTranslation('agentConversations')
+  const label = control.pending ? t('starting') : t('newConversation')
   return (
     <>
-      <button
-        className="admin-button admin-button-primary w-full"
-        data-testid={testIds.button}
-        disabled={control.disabled}
-        onClick={control.start}
-        type="button"
-      >
-        {control.pending ? t('starting') : t('newConversation')}
-      </button>
+      {appearance === 'row' ? (
+        <button
+          className="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-[color:var(--tx)] hover:bg-[color:var(--conversations-row-hover)] focus-visible:bg-[color:var(--conversations-row-hover)] disabled:opacity-60"
+          data-testid={testIds.button}
+          disabled={control.disabled}
+          onClick={control.start}
+          type="button"
+        >
+          <FontAwesomeIcon aria-hidden className="h-3.5 w-3.5 flex-shrink-0 text-[color:var(--tx2)]" icon={faPenToSquare} />
+          <span className="truncate">{label}</span>
+        </button>
+      ) : (
+        <button
+          className="admin-button admin-button-primary w-full"
+          data-testid={testIds.button}
+          disabled={control.disabled}
+          onClick={control.start}
+          type="button"
+        >
+          {label}
+        </button>
+      )}
       {control.error ? (
         <Notice className="mt-2" role="alert" size="sm" tone="danger">
           {control.error}

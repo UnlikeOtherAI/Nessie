@@ -1,6 +1,5 @@
 import {
   BUILTIN_TOOL_DEFINITIONS,
-  HISTORY_LOOKUP_TOOL_ID,
   TOOL_CATALOG_NAME,
   type CatalogGuide,
   type InvocationRecord,
@@ -16,8 +15,8 @@ import { buildContextPlan } from '../context-window.js'
 import { createRunToolCatalog, restoreRunCatalog } from '../tool-catalog-adapter.js'
 import { createLocalProgramRun } from '../local-program-catalog.js'
 import { recordMcpGuidePageSources, recordMcpLoadedSources } from '../mcp-disclosure.js'
-import { runDelegate } from '../delegate.js'
-import { runHistoryLookup } from '../history-lookup.js'
+import { createInlineWorkerExecutor, inlineWorkerTimeoutMs } from './inline-workers.js'
+import { meterDelegationInlineTool } from '../delegation/inference.js'
 import type { ExecutorToolset } from '../executor-toolset.js'
 import { createDelegateGate } from '../run-budget.js'
 import type { McpToolset } from '../mcp-toolset.js'
@@ -104,13 +103,8 @@ export const runExecutionAgentLoop = async (
   // the initial plan record was created. Make that complete basis durable before
   // this loop can write a thought, a tool record, or any model-derived state.
   await persistCurrentRunBasis(deps.prisma, context)
-  // The sub-agent inherits the run's resolved builtin set (minus `delegate`)
-  // for advertisement; execution still passes the authorization gate below.
   const allowedBuiltinDefinitions = BUILTIN_TOOL_DEFINITIONS.filter((definition) =>
     input.resolvedToolIds.has(definition.id),
-  )
-  const subAgentBuiltinDefinitions = allowedBuiltinDefinitions.filter(
-    (definition) => definition.id !== 'delegate',
   )
   const catalog = createRunToolCatalog({
     builtins: allowedBuiltinDefinitions,
@@ -273,12 +267,33 @@ export const runExecutionAgentLoop = async (
         },
       )
 
+  const executeInlineWorker = createInlineWorkerExecutor({
+    authorize: authorizeSubAgentTool,
+    builtin: builtinToolExecutor,
+    channelId: context.channel.id,
+    definitions: allowedBuiltinDefinitions,
+    gate: delegateGate,
+    inference: input.inference,
+    invocationSink: input.invocationSink,
+    mcpToolset: input.mcpToolset,
+    selectedOperationIds: input.selectedOperationIds,
+    recordMcpGuidePage: (output) => recordMcpGuidePageSources(deps.prisma,
+      context.consumedSources, input.mcpToolset.entries, output),
+    recordMcpLoadedSources: (operationIds) => recordMcpLoadedSources(deps.prisma,
+      context.consumedSources, input.mcpToolset.entries, operationIds),
+    wrapToolCall: (name, _args, work) => meterDelegationInlineTool(deps.prisma, {
+      agentId: context.agent.id, runId: context.run.id, name, inputSummary: 'Inline worker tool',
+    }, work),
+  })
+
   const executeAuthorizedTool = async (
     toolName: string,
     args: Record<string, unknown>,
     toolCallId: string,
     authorization: Extract<ToolAuthorizationDecision, { decision: 'allow' }>,
+    signal?: AbortSignal,
   ) => {
+    signal?.throwIfAborted()
     if (toolName === TOOL_CATALOG_NAME) {
       if (args.action === 'open' && args.capabilityId === 'local-computers'
         && typeof args.server === 'string') {
@@ -311,74 +326,8 @@ export const runExecutionAgentLoop = async (
     if (toolName === 'react') {
       input.onReacted?.()
     }
-    if (toolName === HISTORY_LOOKUP_TOOL_ID) {
-      if (!delegateGate.tryAcquire()) {
-        return {
-          inputSummary: summarizeToolInput(args),
-          output: delegateGate.overLimitMessage(HISTORY_LOOKUP_TOOL_ID),
-          success: false,
-        }
-      }
-      const result = await runHistoryLookup(args, {
-        authorizeSubAgentTool: authorizeSubAgentTool(new Set()),
-        channelId: typeof args['channelId'] === 'string' && args['channelId'].trim()
-          ? args['channelId'].trim()
-          : context.channel.id,
-        definitions: allowedBuiltinDefinitions,
-        executeBuiltinTool: (name, nestedArgs, id, toolActorContext) =>
-          builtinToolExecutor.execute(name, nestedArgs, toolActorContext, id),
-        runInference: input.inference.runUtility,
-      })
-      input.invocationSink.push(...result.invocations)
-      return { inputSummary: result.inputSummary, output: result.output, success: result.success }
-    }
-    if (toolName === 'delegate') {
-      if (!delegateGate.tryAcquire()) {
-        return {
-          inputSummary: summarizeToolInput(args),
-          output: delegateGate.overLimitMessage(),
-          success: false,
-        }
-      }
-      const childCatalog = createRunToolCatalog({
-        builtins: subAgentBuiltinDefinitions,
-        mcpToolset: input.mcpToolset,
-        executorDescriptors: [],
-        selectedOperationIds: input.selectedOperationIds,
-      })
-      const result = await runDelegate(args, {
-        catalog: childCatalog,
-        mcpToolset: input.mcpToolset,
-        recordMcpGuidePage: (output) => recordMcpGuidePageSources(deps.prisma,
-          context.consumedSources, input.mcpToolset.entries, output),
-        recordMcpLoadedSources: (operationIds) => recordMcpLoadedSources(deps.prisma,
-          context.consumedSources, input.mcpToolset.entries, operationIds),
-        runInference: input.inference.runUtility,
-        authorizeSubAgentTool: authorizeSubAgentTool(mcpExposedNames),
-        executeBuiltinTool: (
-          n,
-          a,
-          id,
-          toolActorContext,
-          gmailDraftSendApproved,
-          gmailDraftSendStandingAuthorized,
-        ) =>
-          builtinToolExecutor.execute(
-              n,
-              a,
-              toolActorContext,
-              id,
-              { gmailDraftSendApproved, gmailDraftSendStandingAuthorized },
-            ),
-        builtinNames: new Set(subAgentBuiltinDefinitions.map((definition) => definition.id)),
-      })
-      input.invocationSink.push(...result.invocations)
-      return {
-        inputSummary: result.inputSummary,
-        output: result.output,
-        success: result.success,
-      }
-    }
+    const inlineResult = await executeInlineWorker(toolName, args, signal)
+    if (inlineResult) return inlineResult
     if (mcpExposedNames.has(toolName)) {
       return input.mcpToolset.dispatch(toolName, args, toolCallId)
     }
@@ -413,9 +362,16 @@ export const runExecutionAgentLoop = async (
     const bare = name.slice(separator + 1)
     return isOfferedToolName(bare) ? bare : name
   }
+  // A resumed pending card call keeps its durable claim even when the loop
+  // does not inject a second prepared batch.
+  const prepared = await claimPreparedCardCall(deps.prisma, payload, context)
   const mainDispatch = createCatalogDispatch({ authorize: authorizeMainTool, catalog,
     canonical: localPrograms.canonical, dispatchArgs: localPrograms.dispatchArgs,
-    executeAuthorized: executeAuthorizedTool, normalizeToolName })
+    executeAuthorized: executeAuthorizedTool, normalizeToolName,
+    isPreparedCall: (name, args, callId) => prepared?.call.toolCallId === callId
+      && prepared.call.toolName === name
+      && JSON.stringify(prepared.call.arguments) === JSON.stringify(args),
+  })
 
   // Durable tool idempotency (invariant 4 / plan 3.2): a side-effecting call is
   // claimed in Postgres before it runs. Wrapped BELOW the loop's own recorder,
@@ -437,7 +393,6 @@ export const runExecutionAgentLoop = async (
   }, mainDispatch)
 
   // A pressed card button's prepared call runs before the model is asked anything.
-  const prepared = input.resumeState ? null : await claimPreparedCardCall(deps.prisma, payload, context)
   const loopResult = await runAgenticLoop({
     ...preparedLoopInput(prepared, input.inference.decide),
     budget: input.budget,
@@ -484,10 +439,11 @@ export const runExecutionAgentLoop = async (
     toolTimeoutError: (name, toolCallId) => input.executorToolset.timeoutErrorFor(
       localPrograms.calls.has(normalizeToolName(name)) ? 'executor_mcp_call' : normalizeToolName(name), toolCallId)
       ?? input.mcpToolset.timeoutErrorFor(normalizeToolName(name)),
-    toolTimeoutMsFor: (name) => input.executorToolset.handledNames.has(normalizeToolName(name))
-      || localPrograms.calls.has(normalizeToolName(name))
-      ? input.executorToolset.timeoutMsFor(localPrograms.calls.has(normalizeToolName(name))
-        ? 'executor_mcp_call' : normalizeToolName(name)) : undefined,
+    toolTimeoutMsFor: (name) => inlineWorkerTimeoutMs(normalizeToolName(name))
+      ?? (input.executorToolset.handledNames.has(normalizeToolName(name))
+        || localPrograms.calls.has(normalizeToolName(name))
+        ? input.executorToolset.timeoutMsFor(localPrograms.calls.has(normalizeToolName(name))
+          ? 'executor_mcp_call' : normalizeToolName(name)) : undefined),
     tools: mainToolDefs,
   })
 
