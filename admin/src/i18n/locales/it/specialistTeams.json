@@ -60,5 +60,6 @@
     "completed": "Completato",
     "failed": "Non riuscito",
     "cancelled": "Annullato"
-  }
+  },
+  "assignment": "Incarico {{number}}"
 }
