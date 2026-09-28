@@ -31,7 +31,8 @@ const output = labelDirectory(label)
 const only = process.env.SIDEBAR_MENUS_ONLY?.split(',').map((name) => name.trim()).filter(Boolean)
 
 const ASIDE = 'aside:has([data-phone-root-scroll])'
-const TREE = '[data-knowledge-tree-pane]'
+// The tree alone, not the pane that also holds the document beside it.
+const TREE = '.knowledge-sidebar-tree-panel'
 
 // Tall enough that a whole menu is on screen: the picture is of the menu, not
 // of where it happened to be scrolled.
@@ -76,13 +77,13 @@ const DESKTOP_STATES = [
     name: 'documents-root',
     path: '/knowledge-base?view=tree',
     root: TREE,
-    holds: ['Latest', 'My documents', 'Delivery', 'Handbook'],
+    holds: ['Latest', 'My Documents', 'Delivery', 'Handbook'],
   },
   {
     name: 'documents-nested-document',
     path: `/knowledge-base/spaces/${ids.myDocuments}?view=tree&pageId=${ids.supplier}`,
     root: TREE,
-    holds: ['My documents', 'Contracts', '2026', 'Supplier agreement'],
+    holds: ['My Documents', 'Contracts', '2026', 'Supplier agreement'],
   },
 ]
 
