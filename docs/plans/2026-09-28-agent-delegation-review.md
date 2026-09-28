@@ -296,11 +296,14 @@ Sources: [`tool-policy.ts:94,242`](../../worker/src/run/tool-policy.ts#L94),
    same relationship service used by the UI. Record what succeeded when a
    later setup step fails; never claim the team is ready while a dependency is
    missing. An ordinary CTO does not thereby gain agent-creation authority.
-3. **Configuration has one reachable home.** Put the reusable specialist list
-   at Agent → Access → Specialists, with add/remove/open actions and a concise
-   responsibility/model/availability view. Its name must distinguish it from
-   Nessie's human Team hierarchy. The Designer's result links there. Preserve
-   Activity's existing spawned-helper history as history, not a second editor.
+3. **Configuration has one reachable home.** Put the saved specialist structure
+   at Agent → Sub-agents, with the Mermaid team diagram described below,
+   add/remove/open actions and a concise responsibility/model/availability view.
+   This user-requested tab supersedes the initial proposal to put the editor at
+   Access → Specialists. Access may link to it but must not contain a second
+   relationship editor. Its contents describe the agent's working structure,
+   distinct from Nessie's human Team hierarchy. The Designer's result links
+   there. Preserve Activity's existing spawned-helper history as history.
 4. **Work has an in-context doorway.** A delegating conversation shows the
    assignments and their meaningful states/results, with a link to the same
    agent page and authorized run detail. The coordinator returns the integrated
@@ -355,8 +358,8 @@ flowchart TD
     CTO[CTO: plan, coordinate, verify] --> Librarian[Documentation researcher: economical model]
     CTO --> PM[Project manager: structure work and dependencies]
     PM --> Reviewer[Reviewer: check the proposed plan]
-    Librarian --> TempA[Temporary worker: architecture documents]
-    Librarian --> TempB[Temporary worker: existing implementation]
+    Librarian -.-> TempA[Temporary worker: architecture documents]
+    Librarian -.-> TempB[Temporary worker: existing implementation]
 ```
 
 Delegation relationships say which colleague may be invoked. An individual job
@@ -364,23 +367,101 @@ creates its own run tree, which can include both specialist invocations and
 temporary branches, and returns results up that tree. A shared colleague's
 private conversations and unrelated assignments never become shared context.
 
+## Team diagrams in the Designer chat and Sub-agents tab
+
+**User requirement, added 2026-09-28:** replicate the visual approach of this
+plan's rendered Mermaid chart in the product. Use its top-down flow, readable
+boxes, short role labels, generous spacing and directional connectors as the
+reference. The Designer must be able to show the proposed or saved team within
+chat, and the agent's **Sub-agents** tab must show the saved structure. The
+diagram answers who coordinates whom and who is responsible for returning work.
+
+This needs product implementation. At this follow-up's base (`8c19a56c4`),
+[`MessageMarkdown.tsx`](../../admin/src/components/features/channels/MessageMarkdown.tsx)
+renders fenced code as code, with no Mermaid handler. The current
+[agent-page tab list](../../admin/src/components/features/agents/page/agent-page-tabs.ts)
+also has no Sub-agents tab; helper history is under Activity. A chart rendering
+in this Markdown document does not establish either product capability.
+
+The two surfaces share one graph projection, Mermaid generation and rendering
+component. The saved agents and relationships remain authoritative; a diagram
+does not become a second store of team configuration. Render from a validated
+draft during design and from authorized saved relationships after setup. Reuse
+the common Markdown/diagram presentation boundary for chat instead of building
+a Designer-only renderer beside a tab-only renderer. Any Mermaid library setup
+belongs to implementation, with the existing design tokens supplying the theme.
+
+- **Designer chat:** show the diagram while proposing a team and when a person
+  asks to see or change it. Label an unsaved structure **Proposed**. After the
+  actual writes succeed, show **Saved** with the saved revision and a doorway
+  to the coordinator's Sub-agents tab. An earlier proposal stays a proposal;
+  it must never silently become evidence that those agents were created. A
+  saved chat diagram represents its stated revision; the tab shows the current
+  saved structure. Both match when displaying the same revision and scope.
+- **Sub-agents tab:** show the current coordinator and its configured
+  specialist relationships, including nested specialists and accessible
+  incoming coordinators so opening a specialist still explains whom it works
+  for. Keep each agent's name and short responsibility readable. Selecting an
+  accessible agent opens its existing page through the navigation framework.
+  The same surface owns relationship editing; ordinary model/tool/instruction
+  controls remain on each specialist's existing page.
+- **Hierarchy and sharing:** solid arrows run from coordinator to specialist,
+  with a short legend explaining that direction. The coordinator assigns and
+  reviews the work and receives the result. A shared specialist has one
+  identity with several incoming relationships, rather than copies suggesting
+  different agents. These arrows describe work responsibility, not human
+  ownership or an expansion of permissions.
+- **Temporary branches:** the default saved-team diagram contains the reusable
+  structure. A selected job can add its actual temporary workers beneath the
+  agent that started them, using dashed connectors and an explicit Temporary
+  label. Specialists can have these branches too. Completed workers remain
+  available in that job's history and do not accumulate in the default roster.
+  The example above illustrates both layers; temporary nodes appear in the
+  product only for actual job branches or an explicitly labelled proposal.
+- **Readable and accessible:** preserve the reference's simple layout on wide
+  screens; provide fit/expand controls and navigation-framework zoom/overlay
+  behavior where needed for a large graph or phone. Supply an equivalent
+  accessible relationship list from the same data. Do not shrink a large chart
+  until its labels cannot be read or rely on color alone to distinguish roles.
+- **Authorization and rendering:** project only nodes and edges the viewer may
+  see, including on a shared-chat read or a later reload. Do not expose hidden
+  labels through embedded Mermaid source, node identifiers or the text list.
+  Saved chat presentations need the same viewer-aware graph read/disclosure
+  boundary as the tab. Escape names and treat model-authored Mermaid as
+  untrusted content; scripts, arbitrary HTML and diagram-supplied navigation
+  callbacks must not execute. Incomplete streamed diagrams keep a stable
+  pending/previous rendering until valid; malformed diagrams have a readable
+  failure state rather than breaking the conversation.
+
 ## Delivery order and acceptance
 
 1. Reproduce and repair R4–R6; define unsupported spawning lanes truthfully.
    Retain the existing disclosure and identity protections.
 2. Preserve temporary-worker behavior while adding relationships between ordinary agents, their shared service, Designer
-   verbs and the agent-page editor in one change. Extend the existing discovery
+   verbs and the Sub-agents editor/diagram in one change. Extend the existing discovery
    and model surfaces rather than introducing a parallel agent type.
 3. Complete dispatch/result/wakeup, supervision and privacy for the intended
    execution surfaces. Ship the conversation doorway with the runtime. A CRUD
    editor whose coordinator cannot finish a delegated job is not delivered.
-4. Add the concise roster/routing prompt and test the whole CTO scenario with
-   real models. Reconcile overlapping older plans as their work is implemented.
+4. Add the concise roster/routing prompt, the Designer's in-chat team diagram
+   presentation, and test the whole CTO scenario with real models. Reconcile
+   overlapping older plans as their work is implemented.
 
 Acceptance evidence must cover:
 
 - Designer creates/reuses a CTO, documentation researcher, project manager and
   reviewer with different models/tools; reload preserves the relationships.
+- The Designer renders the proposed team in chat, then the saved revision
+  after successful setup. The same saved revision renders the same nodes,
+  relationships and style in the coordinator's Sub-agents tab.
+- Headless visual checks compare both product surfaces with this plan's
+  Mermaid reference: nested reporting structure, one shared specialist with
+  two coordinators, long names, phone layout, light/dark themes, node navigation
+  and the accessible list. Hidden agents do not leak through diagram source.
+- A selected job shows specialist-created temporary workers distinctly;
+  completing them preserves history without changing the saved team diagram.
+- Partial setup failure leaves an honest proposed/saved state; streamed partial
+  Mermaid and invalid diagram content cannot break chat or execute callbacks.
 - A documentation-only request chooses the configured researcher without
   relying on a web-search tool; a trivial lookup avoids needless delegation.
 - Independent requests overlap; dependent planning waits for evidence; results
