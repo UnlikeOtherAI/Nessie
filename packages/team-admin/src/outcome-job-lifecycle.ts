@@ -17,6 +17,11 @@ export const finishOutcomeJob = async (
   }
   return prisma.$transaction(async (tx) => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`outcome-job:${job.id}`}, 0))`
+    const current = await tx.outcomeJob.findUniqueOrThrow({ where: { id: job.id } })
+    if ((current.currentSetupRevisionId && !current.approvedSetupRevisionId)
+      || !['planning', 'working', 'needs_access'].includes(current.status)) {
+      throw new OutcomeJobError('OUTCOME_JOB_NOT_ACTIVE', 'The job is not ready to finish.', 409)
+    }
     const closed = await tx.outcomeJob.updateMany({
       where: { id: job.id, status: { in: ['planning', 'working', 'needs_access'] } },
       data: { status: 'completed', completedAt: new Date() },
