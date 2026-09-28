@@ -16,7 +16,7 @@ export const CommsCustomerDetailPage = () => {
   return <div className="flex h-full min-h-0 flex-col">
     <ScreenHeader title={customer.data?.displayName ?? t('detail.title')} />
     <PageBody>
-      <div className="mx-auto max-w-3xl">
+      <div className="w-full">
         <QueryState query={customer} loadingLabel={t('loading')} errorLabel={t('detail.unavailable')}>
           {() => customer.data ? <div className="admin-card grid gap-3 p-5 text-sm text-[var(--tx2)]">
             <p>{customer.data.companyLabel ?? t('detail.noCompany')}</p>
