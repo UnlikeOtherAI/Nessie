@@ -9,10 +9,11 @@ import { OutcomeJobRecordSchema, OutcomeJobSetupProposalSchema,
   type AuthorizedActionContext, type OutcomeJobRecord } from '@nessie/schemas'
 import { resolveSpecialistViewer } from './agent-specialist-access.js'
 import { isTaskAccessibleToUser } from './task-access.js'
-import { OutcomeJobError, parsePinnedOutcomeProfileRevision, requireOutcomeJob } from './outcome-jobs.js'
+import { OutcomeJobError, parsePinnedOutcomeProfileRevision } from './outcome-jobs.js'
+import { canReadOutcomeSetup, requireReadableOutcomeJob } from './outcome-job-read-access.js'
 
 type ReadOptions = { canReadAttachment?: (attachmentId: string) => Promise<boolean> }
-type Viewer = Awaited<ReturnType<typeof requireOutcomeJob>>['viewer']
+type Viewer = Awaited<ReturnType<typeof requireReadableOutcomeJob>>['viewer']
 type ArtifactRow = Prisma.OutcomeJobArtifactGetPayload<{
   include: { job: { select: { originThreadId: true; leadAgentId: true } } }
 }>
@@ -100,7 +101,7 @@ export const getOutcomeJobRecord = async (
   jobId: string,
   options: ReadOptions = {},
 ): Promise<OutcomeJobRecord> => {
-  const { job, viewer } = await requireOutcomeJob(prisma, context, jobId)
+  const { job, viewer } = await requireReadableOutcomeJob(prisma, context, jobId)
   const [revision, members, blocks, artifactRows, lead] = await Promise.all([
     job.currentSetupRevisionId ? prisma.outcomeJobSetupRevision.findUnique({
       where: { id: job.currentSetupRevisionId },
@@ -118,11 +119,7 @@ export const getOutcomeJobRecord = async (
     organizationId: viewer.organizationId, userId: viewer.userId,
     uoaIdentity: context.actionContext.uoaIdentity, runId,
   })
-  const setupCard = revision?.approvalCardId ? await prisma.agentCard.findUnique({
-    where: { id: revision.approvalCardId }, select: { runId: true },
-  }) : null
-  const setupReadable = Boolean(revision && setupCard && await canReadRun(setupCard.runId)
-    && (!revision.proposedByRunId || await canReadRun(revision.proposedByRunId)))
+  const setupReadable = await canReadOutcomeSetup(prisma, context, revision)
   const proposal = setupReadable && revision ? OutcomeJobSetupProposalSchema.parse(revision.proposal) : null
   const visibleBlocks = (await Promise.all(blocks.map(async (block) =>
     block.runId && await canReadRun(block.runId) ? block : null)))

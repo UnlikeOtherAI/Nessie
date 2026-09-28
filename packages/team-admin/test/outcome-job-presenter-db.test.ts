@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
+import { loadOutcomeJobGraph } from '../src/outcome-job-graph.js'
 import { getOutcomeJobRecord } from '../src/outcome-job-presenter.js'
 import { saveOutcomeJobTeam } from '../src/outcome-job-save-team.js'
 import { createOutcomeJob } from '../src/outcome-jobs.js'
@@ -94,15 +95,24 @@ databaseTest('revoked source and run provenance hide artifacts while the origin 
     } })
     const revision = await prisma.outcomeJobSetupRevision.create({ data: {
       outcomeJobId: f.job.id, revision: 1, approvalCardId: card.id, proposedByRunId: run.id,
+      approvedAt: new Date(), approvedByUserId: f.alice.id,
       proposal: { scope: { resourceRefs: [], allowedActions: ['Research'], audience: { kind: 'private' } },
         budget: { currency: 'USD', maxTokens: 10000 }, proposedAgents: [], deliverables: ['Private plan'],
         members: [{ coordinatorAgentId: f.lead.id, specialistAgentId: f.specialist.id,
           purpose: 'Private proposal purpose', lifetime: 'job_only' }] },
     } })
-    await prisma.outcomeJob.update({ where: { id: f.job.id }, data: { currentSetupRevisionId: revision.id } })
+    await prisma.outcomeJob.update({ where: { id: f.job.id }, data: {
+      currentSetupRevisionId: revision.id, approvedSetupRevisionId: revision.id,
+    } })
+    await prisma.outcomeJobSpecialist.create({ data: {
+      outcomeJobId: f.job.id, organizationId: f.organization.id, setupRevisionId: revision.id,
+      coordinatorAgentId: f.lead.id, specialistAgentId: f.specialist.id,
+      purpose: 'Private proposal purpose', lifetime: 'job_only', targetOwnerUserId: f.alice.id,
+    } })
     const before = await getOutcomeJobRecord(prisma, f.context, f.job.id)
     assert.equal(before.artifacts.length, 2)
     assert(before.setup)
+    assert.equal((await loadOutcomeJobGraph(prisma, f.context, f.job.id)).edges.length, 1)
     await prisma.channelMember.delete({ where: { channelId_userId: {
       channelId: f.source.id, userId: f.alice.id,
     } } })
@@ -112,10 +122,20 @@ databaseTest('revoked source and run provenance hide artifacts while the origin 
     assert.equal(after.title, 'Review the source')
     assert.deepEqual(after.artifacts, [])
     assert.equal(after.setup, undefined)
+    const graph = await loadOutcomeJobGraph(prisma, f.context, f.job.id)
+    assert.deepEqual(graph.edges, [])
+    assert.equal(JSON.stringify(graph).includes('Private proposal purpose'), false)
     for (const secret of [...sensitive, 'Private basis summary', 'Private run summary',
       'Private plan', 'Private proposal purpose']) {
       assert.equal(JSON.stringify(after).includes(secret), false)
     }
+    await prisma.outcomeJob.update({ where: { id: f.job.id }, data: { rootRunId: run.id } })
+    await assert.rejects(getOutcomeJobRecord(prisma, f.context, f.job.id), { statusCode: 404 })
+    await assert.rejects(loadOutcomeJobGraph(prisma, f.context, f.job.id), { statusCode: 404 })
+    await prisma.outcomeJob.update({ where: { id: f.job.id }, data: { rootRunId: null } })
+    await prisma.agent.update({ where: { id: f.lead.id }, data: { visibility: 'private' } })
+    await assert.rejects(getOutcomeJobRecord(prisma, f.context, f.job.id), { statusCode: 404 })
+    await assert.rejects(loadOutcomeJobGraph(prisma, f.context, f.job.id), { statusCode: 404 })
   })
 })
 
