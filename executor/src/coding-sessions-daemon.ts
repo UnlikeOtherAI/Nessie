@@ -17,12 +17,14 @@ import {
   type ExecutorMcpCallOwner,
 } from '@nessie/schemas'
 
+import type { LocalCommandPolicy } from './command-policy.js'
 import { loadCodingSessionsConfig } from './coding-session/config.js'
 import { codingSessionPaths } from './coding-session/session-files.js'
 import { readSessionMeta } from './coding-session/session-requests.js'
 import { readSessionScreen } from './coding-session/session-view.js'
 import {
   CODING_SESSION_COMMAND_META,
+  CODING_SESSION_COMMAND_RULES_META,
   CODING_SESSION_DAEMON_CONTROL_META,
   CODING_SESSION_OWNER_META,
 } from './coding-session/meta-keys.js'
@@ -46,7 +48,9 @@ import type { ExecutorMcpSessionManager } from './mcp-session-manager.js'
  * and adds `_meta['nessie/command']`, the command id that makes a replay a
  * no-op. A ticket's context is its own owner, so a close for the person's own
  * sessions with that agent never reaches it, and each ticket has its own
- * quota. The model's `arguments` are passed on untouched.
+ * quota. The model's `arguments` are passed on untouched. Beside them go this
+ * computer's command rules as the daemon applies them, which decide what a
+ * terminal session may start — the rules a sandboxed command meets too.
  *
  * Teardown. Coding sessions are built to outlive a bridge, a daemon restart
  * and a dropped connection, so a failed poll or heartbeat alone closes
@@ -101,7 +105,7 @@ const PENDING_CLOSE_MAXIMUM = 64
 export type CodingSessionsDaemon = {
   inventory: () => Promise<ExecutorCodingSessionSummary[] | undefined>
   screen: (request: ExecutorSessionViewRequest) => Promise<ExecutorSessionScreen | null>
-  /** The reserved `_meta` for one call: defined only for the built-in bridge. */
+  /** The reserved `_meta` for one call, command rules included: defined only for the built-in bridge. */
   callMeta: (
     server: string, input: { commandId: string; owner?: ExecutorMcpCallOwner },
   ) => Record<string, unknown> | undefined
@@ -137,6 +141,8 @@ const answerOf = (result: Record<string, unknown>): Record<string, unknown> | un
 
 export const createCodingSessionsDaemon = (input: {
   executorId: string
+  /** The rules this daemon runs under; changing them restarts it. */
+  commandRules: LocalCommandPolicy
   facts: ExecutorCodingSessionsFacts | undefined
   servers: readonly ExecutorLocalMcpServer[]
   sessions: ExecutorMcpSessionManager
@@ -218,6 +224,7 @@ export const createCodingSessionsDaemon = (input: {
       if (ownerKey) owners.add(ownerKey)
       return {
         [CODING_SESSION_COMMAND_META]: call.commandId,
+        [CODING_SESSION_COMMAND_RULES_META]: input.commandRules,
         ...(ownerKey ? { [CODING_SESSION_OWNER_META]: ownerKey } : {}),
       }
     },

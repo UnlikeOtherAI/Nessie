@@ -9,6 +9,7 @@ import {
 
 import type { AgenticLoopInput } from '../agentic-loop-types.js'
 import type { RunContext } from './types.js'
+import { stableJsonStringify } from '../tool-util.js'
 
 /**
  * A pressed button's prepared call (docs/standards/agent-cards.md → "A
@@ -23,6 +24,16 @@ import type { RunContext } from './types.js'
  * the card belonging to the agent this run is.
  */
 export type PreparedCardCall = { cardId: string; call: ProviderToolCall }
+
+/** Only the card claimed for this run may bypass model schema activation. */
+export const isClaimedPreparedCall = (
+  prepared: PreparedCardCall | null,
+  name: string,
+  args: Record<string, unknown>,
+  callId: string,
+): boolean => prepared?.call.toolCallId === callId
+  && prepared.call.toolName === name
+  && stableJsonStringify(prepared.call.arguments) === stableJsonStringify(args)
 
 /**
  * A prepared call's id: stable per card, so a crash-resumed run re-entering

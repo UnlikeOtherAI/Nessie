@@ -1,10 +1,26 @@
-import React, { useMemo, type ReactNode } from 'react'
+import React, { createContext, useContext, useMemo, type ComponentProps, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import Markdown, { type Components } from 'react-markdown'
+import Markdown, { type Components, type ExtraProps } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { normalizeMessageMarkdown } from '../../../lib/message-markdown'
 import { AuthedAttachmentImage, isInlineAttachmentSrc } from '../../shared/AuthedAttachmentImage'
 import { ExpandableTable } from '../../shared/ExpandableTable'
+import { ProposedTeamDiagram } from '../../shared/TeamDiagram'
+
+const MarkdownStreamingContext = createContext(false)
+
+// Stable component identity keeps the last complete diagram while streaming
+// changes the code text or switches the message's pending state.
+const MessageCodeBlock = ({ children, node, ...props }: ComponentProps<'pre'> & ExtraProps) => {
+  const streaming = useContext(MarkdownStreamingContext)
+  const code = node?.children[0]
+  if (code?.type === 'element' && code.tagName === 'code'
+    && Array.isArray(code.properties.className) && code.properties.className.includes('language-mermaid')) {
+    const source = code.children.filter((child) => child.type === 'text').map((child) => child.value).join('')
+    return <ProposedTeamDiagram pending={streaming} source={source} />
+  }
+  return <pre {...props} className="admin-message-code-block" tabIndex={0}>{children}</pre>
+}
 
 interface MessageMarkdownProps {
   /**
@@ -17,6 +33,7 @@ interface MessageMarkdownProps {
    */
   allowRemoteImages?: boolean
   children: string
+  streaming?: boolean
   /**
    * Resolve `![alt](/api/attachments/<id>)` — the inline-image form a ticket
    * description and its comments use — through the authed blob fetch, since a
@@ -62,6 +79,7 @@ export const MessageMarkdown = ({
   children,
   resolveAttachmentImages = false,
   renderInlineText,
+  streaming = false,
 }: MessageMarkdownProps) => {
   const { t } = useTranslation('channels')
   const components = useMemo<Components>(
@@ -127,11 +145,7 @@ export const MessageMarkdown = ({
       p: ({ children: paragraphChildren, node: _node, ...props }) => (
         <p {...props}>{renderTextChildren(paragraphChildren, renderInlineText)}</p>
       ),
-      pre: ({ children: codeBlockChildren, node: _node, ...props }) => (
-        <pre {...props} className="admin-message-code-block" tabIndex={0}>
-          {codeBlockChildren}
-        </pre>
-      ),
+      pre: MessageCodeBlock,
       strong: ({ children: strongChildren, node: _node, ...props }) => (
         <strong {...props}>
           {renderTextChildren(strongChildren, renderInlineText)}
@@ -154,9 +168,11 @@ export const MessageMarkdown = ({
 
   return (
     <div className="admin-message-markdown">
-      <Markdown components={components} remarkPlugins={[remarkGfm]}>
-        {normalizeMessageMarkdown(children)}
-      </Markdown>
+      <MarkdownStreamingContext.Provider value={streaming}>
+        <Markdown components={components} remarkPlugins={[remarkGfm]}>
+          {normalizeMessageMarkdown(children)}
+        </Markdown>
+      </MarkdownStreamingContext.Provider>
     </div>
   )
 }

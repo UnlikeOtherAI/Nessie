@@ -4,6 +4,7 @@ import type { AgentRecord } from '../../../lib/api-client'
 import {
   buildToolPolicy,
   useDesignerToolCatalog,
+  usePersonalAssistantToolCatalog,
 } from '../../../facades/designer/tool-catalog'
 import { useUpdateAgent } from '../../../facades/agents/hooks'
 import { useIsOwner } from '../../../facades/auth/hooks'
@@ -20,7 +21,8 @@ import { revealDesignerControl } from './designer/reveal-control'
  * ToolPicker the create-agent designer uses) plus an inline Save; everyone else
  * sees the resolved read-only list — the same resolution the worker applies at
  * run time. Explicit-grant tools appear off until an owner enables them; tools
- * limited to the Personal Assistant remain unavailable to shared agents.
+ * limited to the Personal Assistant remain unavailable to shared agents. The
+ * Personal Assistant itself has its own list: every tool it holds, all on.
  *
  * "May edit" is `canEditAgent`, not the organisation owner role: the steward of
  * a private or person-owned agent, and any entitled member of a team-owned one,
@@ -30,9 +32,10 @@ import { revealDesignerControl } from './designer/reveal-control'
 type AgentAvailableToolsProps = {
   agent: AgentRecord
   /**
-   * Whether the switches are offered. A system-managed agent (the Personal
-   * Assistant) is configured through its own surface, so listing ordinary
-   * tools is right and offering a competing Save is not.
+   * Whether the switches are offered. A built-in agent is configured through
+   * its own surface, so listing its tools is right and offering a competing
+   * Save is not. The Personal Assistant never reads it: its list has no
+   * switches to offer.
    */
   editable?: boolean
 }
@@ -210,8 +213,39 @@ const AgentToolsReadOnly = ({ agent }: { agent: AgentRecord }) => {
   )
 }
 
+/**
+ * The Personal Assistant's tools. It is its person's own delegate and holds
+ * every tool it is eligible for whatever its policy says, so this is the whole
+ * catalogue — its Personal-Assistant-only tools included, which a shared
+ * agent's list leaves out — each on, with nothing to switch. It is read from
+ * the live catalogue, so a tool added later appears here without a change.
+ */
+const PersonalAssistantTools = ({ agent }: { agent: AgentRecord }) => {
+  const { t } = useTranslation('agents')
+  const toolCatalog = usePersonalAssistantToolCatalog(agent.todosEnabled)
+
+  return (
+    <div className="grid gap-3" data-testid="personal-assistant-tools">
+      <p className="text-xs leading-5 text-[color:var(--tx3)]">
+        {t(agent.todosEnabled
+          ? 'tools.personalAssistantAllTools'
+          : 'tools.personalAssistantAllToolsExceptTodos')}
+      </p>
+      <ToolPicker
+        groups={toolCatalog.groups}
+        onToggle={() => undefined}
+        query={toolCatalog}
+        readOnly
+        toolState={{}}
+      />
+    </div>
+  )
+}
+
 export const AgentAvailableTools = ({ agent, editable = true }: AgentAvailableToolsProps) => {
   const canEdit = useCanEditAgent(agent)
+
+  if (agent.agentKind === 'personal_assistant') return <PersonalAssistantTools agent={agent} />
 
   return canEdit && editable ? (
     <AgentToolsEditor agent={agent} />

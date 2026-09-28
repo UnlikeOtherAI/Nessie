@@ -1,0 +1,75 @@
+{
+  "levels": {
+    "1": {
+      "name": "Základní",
+      "description": "Nejnižší cena. Stačí na jednoduchou, rutinní práci."
+    },
+    "2": {
+      "name": "Standardní",
+      "description": "Dobrý poměr ceny a kvality pro většinu práce."
+    },
+    "3": {
+      "name": "Pokročilý",
+      "description": "Silnější uvažování za vyšší cenu."
+    },
+    "4": {
+      "name": "Expertní",
+      "description": "Na složitou a náročnou práci."
+    },
+    "5": {
+      "name": "Prémiový",
+      "description": "Nejvýkonnější volba, ale také nejdražší."
+    }
+  },
+  "cost": "Cena: {{level}} z 5",
+  "runsOn": "Běží na {{model}} · {{provider}}",
+  "picker": {
+    "currentModel": "Aktuální model",
+    "noneAvailable": "Žádnou z voleb modelu vaší organizace teď nelze použít. Obraťte se na správce."
+  },
+  "settings": {
+    "title": "Jednoduché volby modelu",
+    "descriptionOrganisation": "Umožněte lidem vybírat místo názvů modelů z nejvýše pěti srozumitelných voleb, od nejlevnější po nejvýkonnější. Model za každou volbou se dál zobrazuje drobným písmem.",
+    "descriptionTeam": "Volby, které lidé v tomto týmu uvidí při výběru modelu pro agenta, od nejlevnější po nejvýkonnější. Model za každou volbou se dál zobrazuje drobným písmem.",
+    "teamSource": "Volby pro tento tým",
+    "useOrganisation": "Použít volby organizace",
+    "useOwn": "Nastavit vlastní volby týmu",
+    "inheritedOn": "Tento tým používá {{count}} voleb organizace.",
+    "inheritedOn_one": "Tento tým používá volbu organizace.",
+    "inheritedOn_few": "Tento tým používá {{count}} volby organizace.",
+    "inheritedOn_other": "Tento tým používá {{count}} voleb organizace.",
+    "inheritedOff": "Organizace jednoduché volby nezapnula, proto lidé v tomto týmu vidí všechny modely.",
+    "noChoicesSet": "Nejsou nastaveny žádné volby.",
+    "offer": "Nabízet jednoduché volby",
+    "offerDetail": "Kdo vybírá model pro agenta, zvolí jednu z těchto voleb. Vlastní plány AI a počítače se pod nimi zobrazují dál.",
+    "turnOn": "Zapnout jednoduché volby modelu",
+    "turnOff": "Vypnout jednoduché volby modelu",
+    "ladderLabel": "Volby od nejlevnější po nejvýkonnější",
+    "nameFor": "Název, který lidé uvidí u úrovně {{level}}",
+    "chooseModel": "Vyberte model",
+    "noModelMatches": "Neodpovídá žádný dostupný model.",
+    "notOffered": "Nenabízí se",
+    "remove": "Odebrat",
+    "removeLevel": "Přestat nabízet volbu {{name}}",
+    "modelUnavailable": "Tento model je vypnutý nebo se zde už nenabízí, proto lidé tuto volbu nevidí. Vyberte jiný model nebo ho odeberte.",
+    "catalogueUnavailable": "Katalog modelů nelze přečíst, proto teď nelze vybírat modely.",
+    "lock": "Týmy si nemohou nastavit vlastní volby",
+    "lockDetail": "Tyto volby používají všechny týmy. Jinak může vlastník nebo správce nastavit týmu vlastní.",
+    "needsOne": "Pro zapnutí voleb vyberte model alespoň pro jednu úroveň.",
+    "save": "Uložit volby",
+    "saving": "Ukládání…",
+    "discard": "Zahodit změny",
+    "saved": "Jednoduché volby modelu byly uloženy.",
+    "saveFailed": "Volby se nepodařilo uložit. Nic se nezměnilo.",
+    "loading": "Načítání jednoduchých voleb modelu…",
+    "loadFailed": "Jednoduché volby modelu se nepodařilo načíst."
+  },
+  "overrides": {
+    "title": "Jednoduché volby modelu",
+    "on": "Zapnuto: {{count}} voleb",
+    "on_one": "Zapnuto: {{count}} volba",
+    "on_few": "Zapnuto: {{count}} volby",
+    "on_other": "Zapnuto: {{count}} voleb",
+    "off": "Vypnuto: lidé vidí všechny modely"
+  }
+}

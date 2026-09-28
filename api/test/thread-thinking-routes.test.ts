@@ -21,9 +21,9 @@ const actorContext: AuthorizedActionContext = {
   tenant: { organizationId },
 } as unknown as AuthorizedActionContext
 
-type ChunkRow = { id: bigint; kind: 'reasoning' | 'tool'; content: string; createdAt: Date }
+type ChunkRow = { id: bigint; kind: 'reasoning' | 'tool' | 'status'; content: string; createdAt: Date }
 
-const chunk = (id: number, kind: 'reasoning' | 'tool', content: string): ChunkRow => ({
+const chunk = (id: number, kind: 'reasoning' | 'tool' | 'status', content: string): ChunkRow => ({
   content,
   createdAt: new Date('2026-08-05T10:00:00.000Z'),
   id: BigInt(id),
@@ -321,6 +321,22 @@ test('the bootstrap still lists a restricted run, but carries none of its thinki
     assert.deepEqual(run.entries, [])
     assert.equal(run.lastChunkId, null)
     assert.ok(!response.body.includes('private memo'))
+  } finally {
+    await app.close()
+  }
+})
+
+test('a late joiner receives durable completion status as status, not model reasoning', async () => {
+  const app = makeApp({
+    runningRuns: [{ id: runId, agentId, replyRootMessageId: null, startedAt: null }],
+    chunks: [chunk(1, 'reasoning', 'Choosing a joke.'), chunk(2, 'status', 'checking_completion')],
+  })
+  try {
+    const result = await app.inject({ method: 'GET', url: `/api/threads/${threadId}/thinking` })
+    assert.equal(result.statusCode, 200)
+    const entries = result.json().data.runs[0].entries
+    assert.deepEqual(entries.map((entry: { kind: string }) => entry.kind), ['reasoning', 'status'])
+    assert.equal(entries.at(-1).content, 'checking_completion')
   } finally {
     await app.close()
   }

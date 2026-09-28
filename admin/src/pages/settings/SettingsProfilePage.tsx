@@ -78,7 +78,8 @@ export const SettingsProfilePage = () => {
         {
           id: 'sign-out',
           label: t('profile.signOut'),
-          onSelect: () => void logout().then(() => navigate('/login', { replace: true })),
+          onSelect: () => void logout().then((outcome) =>
+            navigate(outcome === 'switched' ? '/channels' : '/login', { replace: true })),
           priority: 100,
         } satisfies PageHeaderAction,
       ]}

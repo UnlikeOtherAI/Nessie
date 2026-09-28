@@ -67,19 +67,31 @@ final class ExecutorConsoleBridge: NSObject, WKScriptMessageHandlerWithReply {
         try JSONSerialization.jsonObject(with: await run(invocation, controller: controller))
     }
 
+    /// Every paired connection, with the reason it last failed so the Teams
+    /// overview can say why a connection is not running.
     private func view() -> [String: Any] {
         ["kind": "reachable", "executors": connections.controllers.compactMap { controller -> [String: String]? in
             guard let description = controller.model.description else { return nil }
-            return ["executorId": description.executorId, "daemonStatus": controller.model.daemon.rawValue]
+            var row = ["executorId": description.executorId, "daemonStatus": controller.model.daemon.rawValue]
+            // An unrecognised refusal's explanation only introduces its quote, so the quote is shown.
+            if let failure = controller.failure {
+                row["detail"] = failure.code == nil && !failure.detail.isEmpty
+                    ? "Couldn’t connect: \(failure.detail)" : failure.explanation
+            }
+            return row
         }]
     }
 
+    /// One saved setting: stop, write, and restart the connection if it was
+    /// running, all without blocking the window.
     private func configure(_ args: [String: Any], controller: ExecutorController) async throws -> Any {
         guard let input = args["configurationInput"] as? [String: Any] else {
             throw ExecutorRefusal("Missing local configuration.")
         }
         let wasRunning = controller.model.daemon == .running
-        guard controller.stopDaemon() else { throw ExecutorRefusal("Wait for this executor to stop.") }
+        guard await controller.stopDaemonWithoutBlocking() else {
+            throw ExecutorRefusal("Wait for this executor to stop.")
+        }
         defer { controller.refresh(startWhenPaired: wasRunning) }
         let invocation = ExecutorCLIInvocation(
             arguments: ["configure", "--configuration-input-stdin", "--state-dir", controller.stateDirectory],
@@ -87,6 +99,67 @@ final class ExecutorConsoleBridge: NSObject, WKScriptMessageHandlerWithReply {
         )
         _ = try await run(invocation, controller: controller)
         return try await json(ExecutorCLI.describe(stateDirectory: controller.stateDirectory), controller: controller)
+    }
+
+    /// The global switch: every paired connection on or off, with no dialogs.
+    private func setRunning(_ args: [String: Any]) async throws -> Any {
+        guard let running = args["running"] as? Bool else { throw ExecutorRefusal("Choose on or off.") }
+        var stillStopping = false
+        for controller in connections.controllers where controller.model.description != nil {
+            // The latest request wins over a start still under way: Off waits for
+            // that start to finish, and the start then stops what it produced.
+            controller.wantsDaemon = running
+            if running {
+                controller.startDaemon()
+                continue
+            }
+            while controller.busy { try? await Task.sleep(nanoseconds: 50_000_000) }
+            if !(await controller.stopDaemonWithoutBlocking()) { stillStopping = true }
+        }
+        guard !stillStopping else {
+            throw ExecutorRefusal("Some connections are still stopping. Try again in a moment.")
+        }
+        return view()
+    }
+
+    /// Removes a team from this Mac. The runtime signs off with Nessie, then
+    /// deletes the connection's directory; the answer says whether Nessie heard.
+    private func remove(_ controller: ExecutorController) async throws -> Any {
+        guard controller.model.description != nil else {
+            throw ExecutorRefusal("This team is not paired on this computer.")
+        }
+        guard await controller.stopDaemonWithoutBlocking() else {
+            throw ExecutorRefusal("Wait for this team's connection to stop, then remove it.")
+        }
+        controller.pairing.shutdown()
+        let result = try await json(
+            ExecutorCLI.unpair(stateDirectory: controller.stateDirectory), controller: controller
+        )
+        connections.remove(controller)
+        return ["signedOff": (result as? [String: Any])?["signedOff"] as? Bool == true]
+    }
+
+    /// The hosted Nessie opens in its desktop app when that is installed, and
+    /// in the browser otherwise; any other Nessie always opens in the browser.
+    private func openNessie(_ args: [String: Any], controller: ExecutorController) async throws {
+        let origin = try text(args, "apiBaseUrl")
+        if ApprovedAPIOrigin.isHostedNessie(origin), let app = NessieDesktop.installedURL() {
+            _ = try await NSWorkspace.shared.openApplication(at: app, configuration: NSWorkspace.OpenConfiguration())
+            return
+        }
+        NSWorkspace.shared.open(ApprovedAPIOrigin.consoleURL(
+            forAPIOrigin: origin, isDevelopmentBuild: controller.isDevelopmentBuild
+        ))
+    }
+
+    private func notify(_ args: [String: Any]) async throws {
+        let title = try text(args, "title")
+        let body = try text(args, "body")
+        guard title.count <= 64, body.count <= 200,
+              !(title + body).unicodeScalars.contains(where: { CharacterSet.controlCharacters.contains($0) }) else {
+            throw ExecutorRefusal("That notification cannot be shown.")
+        }
+        try await LocalNotifications.shared.post(title: title, body: body)
     }
 
     private func pairing(_ command: String, args: [String: Any]) async throws -> Any {
@@ -104,10 +177,7 @@ final class ExecutorConsoleBridge: NSObject, WKScriptMessageHandlerWithReply {
                 text(args, "apiBaseUrl"), isDevelopmentBuild: controller.isDevelopmentBuild
             ).get()
             try ExecutorPaths.prepare(directory)
-            invocation = try ExecutorCLI.pairingStart(
-                apiBaseUrl: origin, workspaceRoot: text(args, "workspaceRoot"),
-                replace: false, stateDirectory: directory
-            )
+            invocation = try ExecutorCLI.pairingStart(apiBaseUrl: origin, replace: false, stateDirectory: directory)
         case "executor_pairing_confirm":
             invocation = ExecutorCLI.pairingConfirm(
                 stateDirectory: directory, claimDigest: try text(args, "claimDigest")
@@ -123,6 +193,20 @@ final class ExecutorConsoleBridge: NSObject, WKScriptMessageHandlerWithReply {
 
     private func invoke(_ command: String, args: [String: Any]) async throws -> Any {
         if command.hasPrefix("executor_pairing_") { return try await pairing(command, args: args) }
+        switch command {
+        case "executor_set_running": return try await setRunning(args)
+        case "executor_notify": try await notify(args)
+        case "executor_choose_folder": return chooseFolder()
+        case "executor_copy_code": try copyCode(args)
+        case "executor_autostart", "executor_set_autostart": return try autostart(command, args: args)
+        case "executor_hide_status": close?()
+        default: return try await invokeConnection(command, args: args)
+        }
+        return NSNull()
+    }
+
+    /// The commands that act on one team's connection.
+    private func invokeConnection(_ command: String, args: [String: Any]) async throws -> Any {
         let controller = try selected(args)
         switch command {
         case "executor_view": return view()
@@ -131,37 +215,42 @@ final class ExecutorConsoleBridge: NSObject, WKScriptMessageHandlerWithReply {
                 ExecutorCLI.describe(stateDirectory: controller.stateDirectory), controller: controller
             )
         case "executor_configure": return try await configure(args, controller: controller)
-        case "executor_start": controller.startDaemon(); return view()
-        case "executor_stop":
-            guard controller.stopDaemon() else { throw ExecutorRefusal("This executor is still stopping.") }
+        case "executor_remove": return try await remove(controller)
+        case "executor_open_nessie": try await openNessie(args, controller: controller)
+        case "executor_reconnect":
+            // One team back on, with no dialog: the Try again of a save whose team dropped.
+            controller.wantsDaemon = true
+            controller.startDaemon()
             return view()
-        case "executor_choose_folder":
-            let panel = NSOpenPanel()
-            panel.canChooseDirectories = true
-            panel.canChooseFiles = false
-            panel.allowsMultipleSelection = false
-            if panel.runModal() == .OK, let path = panel.url?.path { return path }
-            return NSNull()
-        case "executor_copy_code":
-            let code = try text(args, "code")
-            guard code.utf8.count == 8, code.utf8.allSatisfy({ (48...57).contains($0) }) else {
-                throw ExecutorRefusal("Invalid pairing code.")
-            }
-            NSPasteboard.general.clearContents()
-            NSPasteboard.general.setString(code, forType: .string)
-        case "executor_autostart":
-            return ["enabled": LaunchAtLogin.isEnabled,
-                    "note": "Paired connections start when this app opens. Quitting the app stops them."]
-        case "executor_set_autostart":
-            guard let enabled = args["enabled"] as? Bool else { throw ExecutorRefusal("Choose a login setting.") }
-            if let refusal = LaunchAtLogin.set(enabled) { throw refusal }
-        case "executor_open_nessie":
-            NSWorkspace.shared.open(ApprovedAPIOrigin.consoleURL(
-                forAPIOrigin: try text(args, "apiBaseUrl"), isDevelopmentBuild: controller.isDevelopmentBuild
-            ))
-        case "executor_hide_status": close?()
         default: throw ExecutorRefusal("Unknown local executor action.")
         }
         return NSNull()
+    }
+
+    private func autostart(_ command: String, args: [String: Any]) throws -> Any {
+        if command == "executor_set_autostart" {
+            guard let enabled = args["enabled"] as? Bool else { throw ExecutorRefusal("Choose a login setting.") }
+            if let refusal = LaunchAtLogin.set(enabled) { throw refusal }
+            return NSNull()
+        }
+        return ["enabled": LaunchAtLogin.isEnabled]
+    }
+
+    private func chooseFolder() -> Any {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.allowsMultipleSelection = false
+        if panel.runModal() == .OK, let path = panel.url?.path { return WorkspaceFolder.resolvedPath(path) }
+        return NSNull()
+    }
+
+    private func copyCode(_ args: [String: Any]) throws {
+        let code = try text(args, "code")
+        guard code.utf8.count == 8, code.utf8.allSatisfy({ (48...57).contains($0) }) else {
+            throw ExecutorRefusal("Invalid pairing code.")
+        }
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(code, forType: .string)
     }
 }

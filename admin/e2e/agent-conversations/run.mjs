@@ -26,6 +26,7 @@ import {
 } from '../navigation/lib/servers.mjs'
 import { waitForStackSettled } from '../navigation/lib/freeze.mjs'
 import { exerciseConversationCard } from './conversation-card.mjs'
+import { exerciseConversationStart } from './conversation-start.mjs'
 import { exerciseDocumentsFold, seedDocumentReviewThread } from './documents-fold.mjs'
 import { saveFailureEvidence } from './failure-evidence.mjs'
 import {
@@ -37,6 +38,7 @@ import {
   tokenFor,
   waitForRun,
 } from './fixture.mjs'
+import { exerciseHomeColumn } from './home-column.mjs'
 import { exerciseMessageRef } from './message-ref.mjs'
 import { startMockModelServer } from './mock-server.mjs'
 import { exercisePhoneColumn } from './phone-column.mjs'
@@ -55,6 +57,8 @@ const SCREENSHOTS = resolve(
  */
 const ECHO_LATENCY_MS = 15_000
 const CONVERSATION_TITLE = 'Pricing page copy'
+/** The rail's Conversations button, as `channels:child.toolRail.conversations` words it. */
+const RAIL_CONVERSATIONS_LABEL = 'Chats'
 
 const api = async (path, token, options = {}) => {
   const response = await fetch(`${API_URL}${path}`, {
@@ -187,7 +191,7 @@ const openConversationsColumn = async (page, viewport, agentName) => {
   } else {
     const rail = page.locator('aside[aria-label="Agent tools"]')
     await rail.waitFor({ timeout: 30_000 })
-    await rail.getByRole('button', { name: 'Conversations' }).click()
+    await rail.getByRole('button', { name: RAIL_CONVERSATIONS_LABEL }).click()
   }
   // A phone column is a pushed screen. Its width is not final until that
   // screen settles, and TabBar deliberately chooses its radio or listbox form
@@ -457,13 +461,52 @@ const main = async () => {
     const room = `/channels/${fixture.dmRoom.id}`
     const dmGeneral = `${room}/threads/${fixture.dmThread.id}`
 
-    await goto(desktop, room)
-    await desktop.getByTestId('agent-session-home').waitFor({ timeout: 60_000 })
+    // Nobody has talked in the DM yet, so it has no list to show: no column
+    // beside the home at 1280 px, no Conversations section on a phone, and the
+    // home says to start one. Judged once the DM's own list has answered.
+    for (const page of [desktop, gallery.pages.phone]) {
+      const listed = page.waitForResponse((response) => {
+        const url = new URL(response.url())
+        return url.pathname === `/api/agents/${fixture.agent.id}/conversations`
+          && url.searchParams.get('channelId') === fixture.dmRoom.id
+          && url.searchParams.get('limit') === '30'
+      }, { timeout: 60_000 })
+      await goto(page, room)
+      await page.getByTestId('agent-session-home').last().waitFor({ timeout: 60_000 })
+      await listed
+      await page.waitForTimeout(500)
+      assert.equal(await page.getByTestId('agent-conversations-column').count(), 0,
+        'a DM nobody has talked in has no conversations column')
+      assert.equal(await page.getByTestId('agent-conversations-tab').count(), 0,
+        'nor a Conversations section')
+      assert.match(await page.getByTestId('agent-session-home').last().innerText(), /Start a conversation/u,
+        'and its home asks for the first one')
+    }
     assert.equal(await desktop.locator('form.admin-compose:visible').count(), 0,
       'the agent home has no selected session composer')
     assert.equal(await desktop.getByTestId('agent-session-home').getByRole('button', {
       name: 'New conversation',
     }).count(), 1, 'the home offers a new session')
+
+    // The Personal Assistant's DM before anything is said in it: its tree is
+    // "New conversation" alone. The assistant is system-managed, which the
+    // agent entitlement refuses, so its own list must still find it here.
+    const assistantListed = desktop.waitForResponse((response) => {
+      const url = new URL(response.url())
+      return url.pathname === `/api/agents/${fixture.assistant.agentId}/conversations`
+        && url.searchParams.get('channelId') === fixture.assistant.channelId
+        && url.searchParams.get('limit') === '5'
+    }, { timeout: 60_000 })
+    await goto(desktop, `/channels/${fixture.assistant.channelId}`)
+    await desktop.getByTestId('agent-session-home').last().waitFor({ timeout: 60_000 })
+    assert.equal((await assistantListed).status(), 200,
+      'the assistant DM’s own list answers, empty, rather than not finding the assistant')
+    const assistantTree = desktop.locator(`#sidebar-agent-sessions-${fixture.assistant.agentId}`)
+    await assistantTree.getByRole('button', { name: /^New conversation with / }).waitFor({ timeout: 30_000 })
+    assert.equal(await assistantTree.getByRole('alert').count(), 0, 'and its tree reports no failure')
+    assert.equal(await assistantTree.getByTestId('agent-session-sidebar-row').count(), 0,
+      'and lists nothing under it')
+    await shot(desktop, SCREENSHOTS, 'assistant-empty', 'desktop')
 
     // ---- agent DM sidebar -------------------------------------------------
     // The visible session doorway is the sidebar. Existing direct tool links
@@ -490,7 +533,13 @@ const main = async () => {
           'aside[aria-label="Agent tools"] .admin-rail-btn-label',
         ).allInnerTexts()
         assert.deepEqual(labels, [], `the agent DM has no duplicate tool rail (${viewport})`)
-        await page.getByTestId('agent-session-sidebar-row').first().waitFor({ timeout: 30_000 })
+        // The DM's tree is open under its row, and lists the DM's own
+        // conversations only: none yet, and its General thread not until
+        // something has been said in it (docs/standards/reply-threads.md).
+        await sidebarNewConversation(page, fixture.agent.name).waitFor({ timeout: 30_000 })
+        await page.waitForLoadState('load')
+        assert.equal(await page.getByTestId('agent-session-sidebar-row').count(), 0,
+          `a DM with nothing said in it lists no conversations under it (${viewport})`)
       }
       await openConversationsColumn(page, viewport, fixture.agent.name)
       // Three General rows and no conversations yet: the list rule's second arm
@@ -507,14 +556,30 @@ const main = async () => {
     })
 
     // ---- start-two --------------------------------------------------------
-    // Two presses, two threads, two isolated jobs — through the DM's own
-    // doorway, which stays on screen from one press to the next.
+    // Two presses, two threads, two isolated jobs. While the DM holds nothing
+    // its sidebar doorway leads home and opens nothing — the home is where a
+    // first conversation starts — so the first is the home's press and the
+    // second the sidebar's, once the first is listed under the DM.
     await goto(desktop, dmGeneral)
     await composer(desktop).waitFor({ timeout: 60_000 })
+    const dmThreadCount = () => pipeline.prisma.thread.count({ where: { channelId: fixture.dmRoom.id } })
+    const threadsBeforeHome = await dmThreadCount()
+    await sidebarNewConversation(desktop, fixture.agent.name).click()
+    await desktop.waitForURL((url) => url.pathname === room)
+    await desktop.getByTestId('agent-session-home').last().waitFor({ timeout: 60_000 })
+    assert.equal(await dmThreadCount(), threadsBeforeHome,
+      'a DM with nothing in it: the sidebar’s New conversation leads home and opens no thread')
+    await shot(desktop, SCREENSHOTS, 'empty-dm-leads-home', 'desktop')
     const started = []
     for (const question of [ALPHA_QUESTION, BETA_QUESTION]) {
       const before = desktop.url()
-      await sidebarNewConversation(desktop, fixture.agent.name).click()
+      if (started.length === 0) {
+        await desktop.getByTestId('agent-session-home')
+          .getByRole('button', { exact: true, name: 'New conversation' }).click()
+      } else {
+        await desktop.getByTestId('agent-session-sidebar-row').first().waitFor({ timeout: 30_000 })
+        await sidebarNewConversation(desktop, fixture.agent.name).click()
+      }
       // A *different* thread each time: matching the shape alone would accept
       // the URL the previous press already put there.
       await desktop.waitForURL((url) => url.href !== before
@@ -809,20 +874,21 @@ const main = async () => {
       + ` (alpha ${alphaRow.startedAt?.toISOString()}–${alphaRow.finishedAt?.toISOString()},`
       + ` beta ${betaRow.startedAt?.toISOString()}–${betaRow.finishedAt?.toISOString()})`)
 
+    // The feed of the screen on top, and nothing else: the sidebar, the DM's
+    // own column and — on a phone — the Channels list and the DM home retained
+    // beneath a pushed conversation all name every conversation with this agent
+    // by its first message (asserted above).
+    const topFeedIncludes = (needle) => {
+      const current = document.querySelector(
+        '[data-phone-navigation-layer="current"] [data-testid="channel-content-scroll"]',
+      )
+      const feeds = document.querySelectorAll('[data-testid="channel-content-scroll"]')
+      return ((current ?? feeds[feeds.length - 1])?.textContent ?? '').includes(needle)
+    }
     await gallery.capture('isolation', async (page, viewport) => {
       await goto(page, `${room}/threads/${alphaThreadId}`)
-      await page.waitForFunction((needle) => document.body.innerText.includes(needle),
-        ALPHA_QUESTION, { timeout: 60_000 })
-      // The sidebar lists every conversation with this agent by its first
-      // message (asserted above), so the feed is everything but the sidebar
-      // and the rail.
-      const body = await page.evaluate(() => {
-        const feed = document.body.cloneNode(true)
-        feed.querySelectorAll('.resizable-sidebar, nav[aria-label="Main navigation"]')
-          .forEach((node) => node.remove())
-        return feed.textContent ?? ''
-      })
-      assert.equal(body.includes(BETA_QUESTION), false,
+      await page.waitForFunction(topFeedIncludes, ALPHA_QUESTION, { timeout: 60_000 })
+      assert.equal(await page.evaluate(topFeedIncludes, BETA_QUESTION), false,
         `the other conversation's turns are absent from this feed (${viewport})`)
     })
 
@@ -958,7 +1024,7 @@ const main = async () => {
         // passed on the dev server and failed against the built bundle.
         const labels = page.locator('aside[aria-label="Agent tools"] .admin-rail-btn-label')
         await labels.first().waitFor({ timeout: 30_000 })
-        assert.deepEqual(await labels.allInnerTexts(), ['Conversations'],
+        assert.deepEqual(await labels.allInnerTexts(), [RAIL_CONVERSATIONS_LABEL],
           `an ordinary room offers the tools its one bound agent has (${viewport})`)
       }
       // Presses this width's own doorway and waits for the panel, the list and
@@ -1137,10 +1203,11 @@ const main = async () => {
     await wakeRows.first().waitFor({ timeout: 30_000 })
     const wakeTexts = (await wakeRows.allInnerTexts()).map((text) => text.replace(/\s+/g, ' '))
     assert.equal(wakeTexts.length, 3, `the thread shows its two wake rows and a cancelled reminder: ${wakeTexts}`)
-    assert.match(wakeTexts[0], /^Woken: work started — .+ moved the ticket into a start-work column/)
-    assert.match(wakeTexts[1], /^Woken: .+ commented/)
+    // The row's label is `triggers:ticket.workUi.eventKind`'s, in either English.
+    assert.match(wakeTexts[0], /^Work resumed: work started — .+ moved the ticket into a start-work column/)
+    assert.match(wakeTexts[1], /^Work resumed: .+ commented/)
     // T3: who cancelled the agent's reminder, so its quiet is never unexplained.
-    assert.match(wakeTexts[2], /^Reminder cancelled: .+ cancelled the agent's reminder/)
+    assert.match(wakeTexts[2], /^Reminder cancell?ed: .+ cancell?ed the agent's reminder/)
     assert.equal(await desktop.locator('[data-testid="work-thread-read-only"]').count(), 0,
       'a board editor writes in the work thread')
     await desktop.screenshot({ path: resolve(SCREENSHOTS, 'tickets-fold', 'desktop-thread.png') })
@@ -1183,12 +1250,44 @@ const main = async () => {
       waitForComposer: (page) => composer(page).waitFor({ timeout: 60_000 }),
     })
 
+    // ---- home-column ------------------------------------------------------
+    // The DM's own list: a column at 1280 px, the home's first tab below it,
+    // searched and paged on the server. Last, because it seeds a history
+    // longer than a page and every count above would move.
+    await exerciseHomeColumn({
+      fixture,
+      gallery,
+      goto,
+      prisma: pipeline.prisma,
+      screenshots: SCREENSHOTS,
+    })
+
+    // ---- conversation-start -----------------------------------------------
+    // The model's short title, an empty conversation leaving the list, and
+    // the home's "Start with the latest conversation". Last: it opens
+    // conversations in the DM, and the archive above is older than all of them.
+    await exerciseConversationStart({
+      api,
+      composer,
+      expectTopHeading,
+      fixture,
+      gallery,
+      goto,
+      ownerToken,
+      plan,
+      prisma: pipeline.prisma,
+      screenshots: SCREENSHOTS,
+      sendNamingMessage,
+      sidebarNewConversation,
+    })
+
     console.log(
       '[agent-conversations e2e] PASS: rail → two isolated conversations, named by their'
       + ' first message → one empty conversation at a time → rename → concurrent runs'
       + ' → scoped visibility → live card → phone column → agent page'
       + ' → an ordinary room’s own doorway → the agent strip → the Tickets fold and the work'
-      + ' thread’s posting rule → the Documents fold',
+      + ' thread’s posting rule → the Documents fold → the DM’s own column and first tab'
+      + ' → a short title, an empty conversation leaving, and starting with the latest',
     )
   } catch (error) {
     await saveFailureEvidence({

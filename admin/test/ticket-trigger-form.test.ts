@@ -107,7 +107,7 @@ test('a ticket delivery and a stopped record say why, in words', () => {
       eventType: 'column_entered', originKind: 'agent', outcome: 'skipped', skipReason: 'agent_origin',
       taskEventId: '10000000-0000-4000-8000-000000000011', taskId: '10000000-0000-4000-8000-000000000012',
     }) ?? '',
-    /Moved by an agent; a person with board access can start the work/,
+    /Moved by an agent, so work did not start\. A person who can edit the board can start it\./,
   )
   assert.equal(
     ticketDeliveryLine({

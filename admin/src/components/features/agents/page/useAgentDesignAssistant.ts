@@ -58,7 +58,7 @@ export const useAgentDesignAssistant = ({
     return false
   }, [agentId, panel])
 
-  const chat = useDesignerChat(form.state, form.actions, form.modelOptions, {
+  const chat = useDesignerChat(form.state, form.actions, form.choosableModels, {
     onToolCall,
     onToolCallStart,
     pageContext,

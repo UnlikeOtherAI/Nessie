@@ -40,6 +40,12 @@ mail components but is not a connected account.
 
 ## Home and doorways
 
+Forward direction (2026-09-28): the [Comms plan](2026-09-28-comms/overview.md)
+proposes a permanent Mailboxes doorway and Comms navigation ownership while
+preserving these URLs, the live reader and existing account entitlements.
+It supersedes the product decision to keep mail contextual-only once that
+section ships; the implementation described below has not yet changed.
+
 The owning surface is `/mail`. It belongs to the Admin navigation stack but is
 not a sixth permanent rail item: this is a contextual work surface, not a daily
 inbox product.

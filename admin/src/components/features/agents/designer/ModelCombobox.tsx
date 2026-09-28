@@ -4,15 +4,17 @@ import { faChevronDown } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { Popover } from '../../../overlays/Popover'
 import type { AgentModelOption } from '../../../../lib/api-client'
+import type { ModelTier } from '../../../../facades/inference-models/model-tiers'
+import { CostMeter } from '../../model-tiers/CostMeter'
+import { modelOptionKey, readTypedQuery } from './model-options'
 import {
-  filterModelOptions,
-  modelOptionKey,
-  modelOptionLabel,
-  modelOptionSource,
-  modelOptionSubtitle,
-  orderModelOptionsForPicker,
-  readTypedQuery,
-} from './model-options'
+  filterPickerRows,
+  pickerRowDetail,
+  pickerRowTitle,
+  pickerRows,
+  pickerValueLabel,
+  type PickerRow,
+} from './model-picker-rows'
 import { STREAMING_HIGHLIGHT_CLASS } from './streaming-highlight'
 
 type ModelComboboxProps = {
@@ -25,14 +27,42 @@ type ModelComboboxProps = {
   onLinkSubscription?: () => void
   options: AgentModelOption[]
   placeholder: string
+  /**
+   * The organisation's simple choices, when they are on: the list then offers
+   * these by name instead of the model catalogue. Null or omitted lists every
+   * model.
+   */
+  tiers?: readonly ModelTier[] | null
   value: AgentModelOption | null
 }
 
 /**
+ * The heading a row starts, if any. A section is one spending lane; the
+ * Ledger heading only earns its place under another section — on its own the
+ * catalogue is the whole list — and the choices, first by construction, need
+ * none.
+ */
+const sectionLabelFor = (
+  row: PickerRow,
+  previous: PickerRow | undefined,
+  t: (key: string) => string,
+  tiersT: (key: string) => string,
+): string | null => {
+  if (previous?.lane === row.lane) return null
+  if (row.lane === 'local') return t('designer.modelSources.computers')
+  if (row.lane === 'subscription') return t('designer.modelSources.subscriptions')
+  if (row.lane === 'current') return tiersT('picker.currentModel')
+  if (row.lane === 'ledger' && previous !== undefined) return t('designer.modelSources.ledger')
+  return null
+}
+
+/**
  * A type-to-filter model picker. The person's own subscriptions lead the list
- * ({@link orderModelOptionsForPicker}); inside each source the catalogue
- * arrives already ordered (provider, then newest version first), so grouping
- * only has to walk it and start a new section whenever the provider changes.
+ * ({@link pickerRows}); inside each source the catalogue arrives already
+ * ordered (provider, then newest version first), so grouping only has to walk
+ * it and start a new section whenever the provider changes. With simple
+ * choices on, those lead instead, each named for what it is to a person and
+ * carrying the model it runs on in small type underneath.
  */
 export const ModelCombobox = ({
   disabled,
@@ -43,9 +73,11 @@ export const ModelCombobox = ({
   onSelect,
   options,
   placeholder,
+  tiers = null,
   value,
 }: ModelComboboxProps) => {
   const { t } = useTranslation('agents')
+  const { t: tiersT } = useTranslation('modelTiers')
   const [open, setOpen] = useState(false)
   // `null` means "not typing": the field then shows the selected model rather
   // than an empty box wearing the placeholder, so opening the list never reads
@@ -55,11 +87,13 @@ export const ModelCombobox = ({
   const inputRef = useRef<HTMLInputElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
 
-  const ordered = useMemo(() => orderModelOptionsForPicker(options), [options])
+  const ordered = useMemo(() => pickerRows(options, tiers, value), [options, tiers, value])
   const filtered = useMemo(
-    () => filterModelOptions(ordered, query ?? ''),
-    [ordered, query],
+    () => filterPickerRows(ordered, query ?? '', tiersT),
+    [ordered, query, tiersT],
   )
+  const valueLabel = value ? pickerValueLabel(value, tiers, tiersT) : ''
+  const noChoices = tiers !== null && !ordered.some((row) => row.lane === 'tier')
 
   useEffect(() => {
     if (!open) return
@@ -72,7 +106,7 @@ export const ModelCombobox = ({
   // plus the keystroke; `readTypedQuery` is what pulls the person's own text
   // back out of it.
   const typedQuery = (next: string): string =>
-    query === null ? readTypedQuery(value ? modelOptionLabel(value) : '', next) : next
+    query === null ? readTypedQuery(valueLabel, next) : next
 
   const openList = () => {
     if (disabled) return
@@ -80,7 +114,7 @@ export const ModelCombobox = ({
     // Against the unfiltered list, which is exactly what an untyped open
     // renders: the current model is the row the list opens on, and the effect
     // above scrolls to it.
-    setActiveIndex(Math.max(0, ordered.findIndex((option) => option === value)))
+    setActiveIndex(Math.max(0, ordered.findIndex((row) => row.option === value)))
     setOpen(true)
   }
 
@@ -120,8 +154,8 @@ export const ModelCombobox = ({
       setActiveIndex((index) => Math.max(index - 1, 0))
     } else if (event.key === 'Enter') {
       event.preventDefault()
-      const option = filtered[activeIndex]
-      if (option) pick(option)
+      const row = filtered[activeIndex]
+      if (row) pick(row.option)
     }
   }
 
@@ -154,7 +188,7 @@ export const ModelCombobox = ({
         ref={inputRef}
         role="combobox"
         type="text"
-        value={query ?? (value ? modelOptionLabel(value) : '')}
+        value={query ?? valueLabel}
       />
       <FontAwesomeIcon
         className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-[color:var(--tx3)]"
@@ -182,11 +216,17 @@ export const ModelCombobox = ({
             panel keeps both: a list that stops at 18rem, and Popover's clamp
             for the times there is less room than that. */}
         <div className="max-h-72 overflow-y-auto overflow-x-hidden" ref={listRef}>
-          {filtered.length === 0 ? (
+          {/* Choices that are on but offer nothing — every one switched off
+              or withdrawn — are said, never silently swapped for the whole
+              catalogue the organisation chose to hide. */}
+          {noChoices ? (
+            <div className="px-3 py-2 text-xs text-[color:var(--tx3)]">{tiersT('picker.noneAvailable')}</div>
+          ) : null}
+          {filtered.length === 0 && !(noChoices && ordered.length === 0) ? (
             <div className="px-3 py-2 text-xs text-[color:var(--tx3)]">{emptyLabel}</div>
           ) : null}
           {onLinkSubscription
-            && !ordered.some((option) => modelOptionSource(option) === 'subscription')
+            && !ordered.some((row) => row.lane === 'subscription')
             ? (
               // The doorway: the question "can this agent run on my own plan?"
               // arises here, so the way to link one lives here too. Read off the
@@ -210,31 +250,23 @@ export const ModelCombobox = ({
               </div>
             )
             : null}
-          {filtered.map((option, index) => {
+          {filtered.map((row, index) => {
+            const { option } = row
             const isActive = index === activeIndex
             const previous = filtered[index - 1]
-            // A section is one spending lane. Its heading also restarts the
-            // provider grouping, so two providers that happen to share a
-            // display name across the boundary still get one heading each.
-            const startsSection = previous === undefined
-              || modelOptionSource(previous) !== modelOptionSource(option)
-            const startsProvider = previous === undefined
-              || startsSection
-              || previous.providerDisplayName !== option.providerDisplayName
-            const isSubscription = modelOptionSource(option) === 'subscription'
-            const isLocal = modelOptionSource(option) === 'local'
-            // "Your subscriptions" leads the list whenever the person has any.
-            // The Ledger heading only earns its place underneath one — on its
-            // own the catalogue is the whole list and needs no label.
-            const sectionLabel = !startsSection
-              ? null
-              : isLocal
-                ? t('designer.modelSources.computers')
-                : isSubscription
-                ? t('designer.modelSources.subscriptions')
-                : previous === undefined ? null : t('designer.modelSources.ledger')
+            const sectionLabel = sectionLabelFor(row, previous, t, tiersT)
+            // A section's heading also restarts the provider grouping, so two
+            // providers that share a display name across the boundary still
+            // get one heading each. A choice names its provider in its own
+            // small line instead: five choices under five provider headings
+            // would bring back the catalogue simple mode exists to hide.
+            const startsProvider = row.lane !== 'tier' && row.lane !== 'current' && (
+              previous === undefined
+              || previous.lane !== row.lane
+              || previous.option.providerDisplayName !== option.providerDisplayName
+            )
             return (
-              <div key={modelOptionKey(option)}>
+              <div key={`${row.lane} ${modelOptionKey(option)}`}>
                 {sectionLabel ? (
                   <div
                     className={[
@@ -271,16 +303,20 @@ export const ModelCombobox = ({
                   onMouseEnter={() => setActiveIndex(index)}
                   role="option"
                 >
-                  <div
-                    className={[
-                      'truncate text-sm',
-                      option === value ? 'text-[color:var(--tx)]' : 'text-[color:var(--tx2)]',
-                    ].join(' ')}
-                  >
-                    {option.displayName}
+                  <div className="flex min-w-0 items-center gap-2">
+                    <div
+                      className={[
+                        'min-w-0 flex-1 truncate text-sm',
+                        option === value ? 'text-[color:var(--tx)]' : 'text-[color:var(--tx2)]',
+                        row.tier ? 'font-medium' : '',
+                      ].join(' ')}
+                    >
+                      {pickerRowTitle(row, tiersT)}
+                    </div>
+                    {row.tier ? <CostMeter level={row.tier.level} /> : null}
                   </div>
                   <div className="truncate text-[8px] leading-[12px] text-[color:var(--tx3)]">
-                    {modelOptionSubtitle(option)}
+                    {pickerRowDetail(row)}
                   </div>
                 </div>
               </div>

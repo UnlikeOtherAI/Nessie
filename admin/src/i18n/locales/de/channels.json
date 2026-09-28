@@ -162,6 +162,7 @@
     "details": "Details"
   },
   "tabs": {
+    "conversations": "Unterhaltungen",
     "messages": "Nachrichten",
     "files": "Dateien",
     "agent": "Agent",
@@ -258,6 +259,10 @@
     "restart": "Neu starten"
   },
   "thinking": {
+    "status": {
+      "checking_completion": "Ich prüfe, ob die Antwort vollständig ist…",
+      "continuing": "Ich setze die angeforderte Arbeit fort…"
+    },
     "loading": "Denkt nach…",
     "viewProcess": "Gedankenprozess von {{name}} anzeigen"
   },
@@ -320,6 +325,7 @@
     "edit": "Agent bearbeiten",
     "instructions": "Anweisungen",
     "noSystemPrompt": "Für diesen Agent ist noch kein System-Prompt konfiguriert.",
+    "noCustomSystemPrompt": "Kein benutzerdefinierter System-Prompt konfiguriert.",
     "tools": "Tools",
     "toolsDescription": "Alles, worauf {{name}} während einer Ausführung zugreifen kann.",
     "open": "Agent öffnen"
@@ -856,9 +862,7 @@
   },
   "googleScope": {
     "needed": "Berechtigung erforderlich",
-    "startError": "Berechtigungsanfrage konnte nicht gestartet werden. Bitte versuchen Sie es erneut.",
-    "opening": "Wird geöffnet…",
-    "grant": "Zugriff gewähren"
+    "connectNeeded": "Google-Konto erforderlich"
   },
   "workflowRun": {
     "view": "Lauf anzeigen",
@@ -1033,5 +1037,11 @@
     "peopleCount_few": "{{count}} Personen",
     "agentCount": "{{count}} Agents",
     "agentCount_few": "{{count}} Agents"
+  },
+  "emailCard": {
+    "showWhole": "Ganze E-Mail anzeigen",
+    "unknownSender": "Unbekannter Absender",
+    "noSubject": "(Kein Betreff)",
+    "retry": "Erneut versuchen"
   }
 }

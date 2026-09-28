@@ -131,36 +131,49 @@ async function checkCatalogRegistration(i18nRoot, namespaces) {
   }
 
   const imports = new Map();
-  const importPattern = /import\s+(\w+)\s+from\s+['"]\.\/locales\/([^/]+)\/([^/]+)\.json['"]/g;
+  const importPattern = /import\s+(\w+)\s+from\s+['"]\.\/locales\/([^/]+)\/catalog['"]/g;
   for (const match of source.matchAll(importPattern)) {
-    const [, identifier, locale, namespace] = match;
-    const key = `${locale}/${namespace}`;
-    if (imports.has(key)) errors.push(`catalogs.ts: duplicate import for ${key}`);
-    imports.set(key, identifier);
+    const [, identifier, locale] = match;
+    if (imports.has(locale)) errors.push(`catalogs.ts: duplicate import for ${locale}`);
+    imports.set(locale, identifier);
   }
 
   for (const locale of LOCALES) {
     const escapedLocale = locale.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const block = source.match(new RegExp(`['"]${escapedLocale}['"]\\s*:\\s*\\{([\\s\\S]*?)^\\s{2}\\},`, 'm'))?.[1];
-    if (!block) {
+    const mapping = source.match(new RegExp(`['"]${escapedLocale}['"]\\s*:\\s*(\\w+)`))?.[1];
+    if (!mapping || !imports.has(locale) || mapping !== imports.get(locale)) {
       errors.push(`catalogs.ts: missing runtime catalog map for ${locale}`);
       continue;
     }
+    const label = `locales/${locale}/catalog.ts`;
+    let localSource;
+    try { localSource = await readFile(join(i18nRoot, label), 'utf8'); }
+    catch (error) {
+      if (error.code !== 'ENOENT') throw error;
+      errors.push(`${label}: runtime catalog registry is missing`);
+      continue;
+    }
+    const localImports = new Map();
+    for (const match of localSource.matchAll(/import\s+(\w+)\s+from\s+['"]\.\/([^/]+)\.json['"]/g)) {
+      if (localImports.has(match[2])) errors.push(`${label}: duplicate import for ${match[2]}`);
+      localImports.set(match[2], match[1]);
+    }
+    const block = localSource.match(/export default\s*\{([\s\S]*?)^\}/m)?.[1] ?? '';
     const mappings = new Map(
-      [...block.matchAll(/^\s{4}(\w+):\s*(\w+),?\s*$/gm)]
-        .map((match) => [match[1], match[2]]),
+      [...block.matchAll(/^\s{2}(\w+)(?::\s*(\w+))?,?\s*$/gm)]
+        .map((match) => [match[1], match[2] ?? match[1]]),
     );
     for (const namespace of namespaces) {
-      const expectedImport = imports.get(`${locale}/${namespace}`);
+      const expectedImport = localImports.get(namespace);
       const actualImport = mappings.get(namespace);
-      if (!expectedImport) errors.push(`catalogs.ts: missing import for ${locale}/${namespace}.json`);
-      if (!actualImport) errors.push(`catalogs.ts: missing runtime mapping for ${locale}/${namespace}`);
+      if (!expectedImport) errors.push(`${label}: missing import for ${locale}/${namespace}.json`);
+      if (!actualImport) errors.push(`${label}: missing runtime mapping for ${locale}/${namespace}`);
       else if (expectedImport && actualImport !== expectedImport) {
-        errors.push(`catalogs.ts: ${locale}/${namespace} maps ${actualImport} instead of ${expectedImport}`);
+        errors.push(`${label}: ${locale}/${namespace} maps ${actualImport} instead of ${expectedImport}`);
       }
     }
     for (const namespace of mappings.keys()) {
-      if (!namespaces.includes(namespace)) errors.push(`catalogs.ts: unexpected runtime mapping for ${locale}/${namespace}`);
+      if (!namespaces.includes(namespace)) errors.push(`${label}: unexpected runtime mapping for ${locale}/${namespace}`);
     }
   }
   return errors;

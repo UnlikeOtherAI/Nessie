@@ -24,6 +24,7 @@ import {
   type MailboxRoutingFacts,
 } from './mailbox-routing.js'
 import { AGENT_BEHAVIOR_INSTRUCTIONS } from './agent-behavior-prompt.js'
+import { conversationWindowSize } from './conversation-window.js'
 import { buildAgentCardsBlock } from './agent-cards-prompt.js'
 import {
   buildHandoffRoutingBlock,
@@ -47,8 +48,9 @@ import {
 } from './provenanced-provider-input.js'
 import { redactMessageContent } from '../message-redaction.js'
 import { ticketWorkConversationWhere } from './ticket-work-setup.js'
-import { INTEGRATION_ROUTING_INSTRUCTION } from '../integration-guides.js'
 import { replyDeliveryInstruction } from './reply-delivery.js'
+import { buildSpecialistRoutingBlock, type SpecialistRoutingFacts } from './specialist-routing.js'
+import { buildOutcomeJobPromptBlock, type OutcomeJobPromptFacts } from './outcome-job-prompt.js'
 
 export { AGENT_SECRET_SAFETY_INSTRUCTION } from '@nessie/schemas'
 
@@ -153,6 +155,8 @@ export const buildModelPrompt = (
     handoff?: HandoffRoutingFacts
     /** Structural toolset facts driving the agent-conversation block. */
     conversations?: ConversationRoutingFacts
+    specialists?: SpecialistRoutingFacts
+    outcomeJobs?: OutcomeJobPromptFacts
     /** Bounded, durable to-do facts, omitted unless execution tools resolve. */
     todoFacts?: AgentTodoPromptFacts | null
     /** Structural home-space and toolset facts driving the documents block. */
@@ -202,11 +206,16 @@ export const buildModelPrompt = (
     `You are ${context.agent.name}.`,
     ...AGENT_BEHAVIOR_INSTRUCTIONS,
     coreInstructionBlock(context),
-    options.hasIntegrationGuide ? INTEGRATION_ROUTING_INSTRUCTION : '',
+    options.hasIntegrationGuide
+      ? 'Use tool_catalog to inspect available capabilities and load the exact operations needed. '
+        + 'Explore relevant guides before concluding that an action is unavailable.'
+      : '',
     options.routing ? buildResearchRoutingBlock(options.routing) ?? '' : '',
     options.mailbox ? buildMailboxRoutingBlock(options.mailbox) ?? '' : '',
     options.handoff ? buildHandoffRoutingBlock(options.handoff) ?? '' : '',
     options.conversations ? buildConversationRoutingBlock(options.conversations) ?? '' : '',
+    options.specialists ? buildSpecialistRoutingBlock(options.specialists) ?? '' : '',
+    options.outcomeJobs ? buildOutcomeJobPromptBlock(options.outcomeJobs) : '',
     buildAgentTodoFactsBlock(options.todoFacts ?? null) ?? '',
     options.documents ? buildAgentDocumentsBlock(options.documents) ?? '' : '',
     buildAgentCardsBlock({
@@ -234,6 +243,29 @@ export const buildModelPrompt = (
     'prompt_system',
   )]
 
+  // The conversation comes straight after the anchor, and everything that is
+  // this run's alone comes after the conversation. A run then opens with the
+  // bytes the run before it opened with, plus what was said since, and a
+  // provider reads that much back from its prompt cache. With the run's own
+  // context in front, as it was, the conversation never matched: recalled
+  // memory differs with every request.
+  const lastConversationMessage = conversation.at(-1)
+  // Compared against the raw stored content, never the attachment-annotated
+  // render: a message whose only payload is a photo has empty text, and its
+  // turn is already in the window above — appending it again would duplicate
+  // the turn and strip its images.
+  const shouldAppendPrompt =
+    prompt.trim().length > 0
+    && (!lastConversationMessage
+      || lastConversationMessage.role !== 'user'
+      || lastConversationMessage.content.trim() !== prompt.trim())
+  const turns = conversation.map((message) => toProviderConversationMessage(message, context.agent.id))
+  // The request being answered is held back to close the prompt, behind the
+  // facts that are about it.
+  const currentTurn = !shouldAppendPrompt && lastConversationMessage?.role === 'user'
+    ? turns.pop() : undefined
+  messages.push(...turns)
+
   if (memoryContext) {
     messages.push(coverProviderInputComponent({
       content: memoryContext,
@@ -241,8 +273,7 @@ export const buildModelPrompt = (
     }, 'memory'))
   }
 
-  // Checkpoint notes come after the system messages and before the
-  // conversation, carrying their own untrusted framing (§5).
+  // Checkpoint notes carry their own untrusted framing (§5).
   if (options.checkpointNotes) {
     messages.push(coverProviderInputComponent(
       { content: options.checkpointNotes, role: 'system' },
@@ -264,12 +295,11 @@ export const buildModelPrompt = (
     ))
   }
 
-  // The clock is volatile by nature, so it rides behind the stable anchor and
-  // the per-run injections rather than inside them — the anchor must stay
-  // byte-identical across runs for provider prompt caching (and it is what
-  // `buildPromptCacheKey` hashes). Rounding down to the hour keeps even this
-  // message stable across nearby runs, extending the shared prefix into the
-  // conversation window when memory and checkpoint happen to match.
+  // The clock is volatile by nature, so it never enters the anchor — which
+  // must stay byte-identical across runs for provider prompt caching, and is
+  // what `buildPromptCacheKey` hashes. It is still rounded down to the hour:
+  // a run's later calls repeat this message, and so does a run resumed from
+  // its checkpoint.
   const now = options.now ?? new Date()
   const hourStart = new Date(Math.floor(now.getTime() / 3_600_000) * 3_600_000)
   messages.push(coverProviderInputComponent({
@@ -297,29 +327,8 @@ export const buildModelPrompt = (
     ))
   }
 
-  if (conversation.length > 0) {
-    messages.push(
-      ...conversation.map((message) =>
-        toProviderConversationMessage(message, context.agent.id),
-      ),
-    )
-  }
-
-  const lastConversationMessage = conversation.at(-1)
-  // Compared against the raw stored content, never the attachment-annotated
-  // render: a message whose only payload is a photo has empty text, and its
-  // turn is already in the window above — appending it again would duplicate
-  // the turn and strip its images.
-  const shouldAppendPrompt =
-    prompt.trim().length > 0
-    && (!lastConversationMessage
-      || lastConversationMessage.role !== 'user'
-      || lastConversationMessage.content.trim() !== prompt.trim())
-
   // Keep one authoritative delivery fact beside the current request, after
   // historical assistant claims. The stable cache anchor stays unchanged.
-  const currentTurn = !shouldAppendPrompt && lastConversationMessage?.role === 'user'
-    ? messages.pop() : undefined
   messages.push(coverProviderInputComponent({
     role: 'system', content: replyDeliveryInstruction(context.replyRootMessageId),
   }, 'prompt_system'))
@@ -378,18 +387,22 @@ export const loadConversation = async (
     addedRestriction?: (scopes: readonly BasisScope[]) => readonly BasisScope[]
   },
 ): Promise<StoredConversationMessage[]> => {
+  // Exclude internal `system`-role messages (e.g. a PA scheduled kickoff
+  // prompt) so they never leak into the model's conversation window. The
+  // current run still receives its prompt directly via payload.messageId.
+  const where = {
+    threadId: input.threadId,
+    role: { not: 'system' as const },
+    ...(input.rootMessageId
+      ? { OR: [{ id: input.rootMessageId }, { rootMessageId: input.rootMessageId }] }
+      : {}),
+    ...(input.ticketWorkAgentId ? { AND: [ticketWorkConversationWhere(input.ticketWorkAgentId)] } : {}),
+  }
+  // The window's size comes from the conversation's length, so its first
+  // message stays put between advances (`conversation-window.ts`).
+  const total = await prisma.message.count({ where })
   const messages = await prisma.message.findMany({
-    // Exclude internal `system`-role messages (e.g. a PA scheduled kickoff
-    // prompt) so they never leak into the model's conversation window. The
-    // current run still receives its prompt directly via payload.messageId.
-    where: {
-      threadId: input.threadId,
-      role: { not: 'system' },
-      ...(input.rootMessageId
-        ? { OR: [{ id: input.rootMessageId }, { rootMessageId: input.rootMessageId }] }
-        : {}),
-      ...(input.ticketWorkAgentId ? { AND: [ticketWorkConversationWhere(input.ticketWorkAgentId)] } : {}),
-    },
+    where,
     orderBy: { createdAt: 'desc' },
     select: {
       id: true,
@@ -407,7 +420,7 @@ export const loadConversation = async (
       disclosureSources: { select: { sourceAuthorUserId: true, sourceChannelId: true } },
       thread: { select: { channel: { select: { id: true, visibility: true } } } },
     },
-    take: 20,
+    take: conversationWindowSize(total),
   })
 
   const ordered = messages.reverse()

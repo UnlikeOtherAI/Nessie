@@ -84,13 +84,13 @@ pub fn approve(
         .parse::<url::Url>()
         .map_err(|_| "Enter an HTTPS address for the Nessie you are pairing with, such as https://nessie.example.com.".to_owned())?;
     if !parsed.username().is_empty() || parsed.password().is_some() {
-        return Err("A pairing address carries no username or password.".to_owned());
+        return Err("Enter the server address without a username or password.".to_owned());
     }
     if parsed.query().is_some()
         || parsed.fragment().is_some()
         || !(parsed.path() == "/" || parsed.path().is_empty())
     {
-        return Err("A pairing address is an origin only — no path, query or fragment.".to_owned());
+        return Err("Enter only the server address, without a page path or anything after it.".to_owned());
     }
     let origin = parsed.origin().unicode_serialization();
     if parsed.scheme() == "https" {
@@ -99,12 +99,7 @@ pub fn approve(
     if allow_local_development && origin == LOCAL_DEVELOPMENT_ORIGIN {
         return Ok(ApprovedOrigin { origin, preset_id: None });
     }
-    Err(if parsed.scheme() == "http" {
-        "A pairing address must be HTTPS. Plain HTTP would expose the pairing challenge on the network."
-    } else {
-        "A pairing address must be HTTPS."
-    }
-    .to_owned())
+    Err("The server address must start with https://.".to_owned())
 }
 
 /// Resolves the value the pairing form sends. A preset id, a known origin, or

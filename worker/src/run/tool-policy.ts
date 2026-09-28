@@ -1,9 +1,5 @@
-import type { ToolSchemaDescriptor } from '@nessie/runtime'
 import { AGENT_HANDOFF_TOOL_ID, type BuiltinToolDefinition } from '@nessie/runtime'
-import {
-  buildBuiltinToolsetView,
-  resolveBuiltinInlineToolLimit,
-} from './builtin-toolset-deferred.js'
+import { isPersonalAssistantToolEligible } from '@nessie/schemas'
 
 type ToolPolicy = Record<string, boolean>
 
@@ -24,10 +20,7 @@ export const isPersonalAssistantPresenceRun = (input: {
   && (input.agentKind === 'personal_assistant' || input.principalUserId != null)
 
 type ResolvedToolSet = {
-  descriptors: ToolSchemaDescriptor[]
   allowedIds: Set<string>
-  stubbedIds: Set<string>
-  toolSpecEnabled: boolean
 }
 
 // These reads normally resolve through the PA owner's personal audience. A PA
@@ -38,11 +31,13 @@ export const PA_PRESENCE_PRIVATE_READ_TOOL_IDS = new Set([
   'attachment_list',
   'attachment_read',
   'authored_message_search',
+  'history_lookup',
   'kb_comments_list',
   'kb_list',
   'kb_page_diff',
   'kb_page_read',
   'kb_search',
+  'message_history',
   'message_search',
   // A shared-channel PA presence can answer in the room, but it cannot use
   // owner-scoped communication mutations as side channels. The normal final
@@ -54,8 +49,21 @@ export const PA_PRESENCE_PRIVATE_READ_TOOL_IDS = new Set([
   'team_search',
 ])
 
-const isWithheldFromPersonalAssistantPresence = (tool: BuiltinToolDefinition): boolean =>
-  tool.personalAssistantOnly === true || PA_PRESENCE_PRIVATE_READ_TOOL_IDS.has(tool.id)
+/**
+ * A PA presence acts as its principal while anyone in the room may be the one
+ * asking, so it keeps none of the reach the PA holds only as its person's own
+ * delegate: its person-only verbs, the owner-scoped reads above, and every
+ * explicit-grant builtin — the principal's Gmail, calendar, mailboxes, signed-in
+ * browser, sends — unless its policy explicitly allows one, exactly as before
+ * the PA held them without an allow.
+ */
+const isWithheldFromPersonalAssistantPresence = (
+  tool: BuiltinToolDefinition,
+  agentToolPolicy: ToolPolicy | null,
+): boolean =>
+  tool.personalAssistantOnly === true
+  || PA_PRESENCE_PRIVATE_READ_TOOL_IDS.has(tool.id)
+  || (tool.requiresExplicitGrant === true && agentToolPolicy?.[tool.id] !== true)
 
 export type ToolDenialReason =
   | 'agent_policy_denied'
@@ -63,18 +71,21 @@ export type ToolDenialReason =
   | 'live_requester_required'
   | 'parent_agent_subtask_denied'
   | 'personal_assistant_only'
+  | 'shared_agent_only'
   | 'tool_not_granted'
   | 'unknown_tool'
 
 /**
- * Tools a `spawn_subtask` child may never call, because calling one would
- * re-enter the machinery that created it. `spawn_subtask` is the original: a
- * child spawning children is unbounded recursion. `agent_handoff` is the same
- * shape one level out — a child briefing a global agent starts a run whose own
- * conversation could hand off again — and it is additionally meaningless there:
- * a subtask has no live human requester to hand anywhere.
+ * A temporary worker has no saved specialist roster or live human to hand off.
+ * Further temporary branching is bounded by the durable job's depth, fan-out,
+ * cancellation and shared spend envelope, rather than by an ancestry ban.
  */
-const SUBTASK_CHILD_DENIED_TOOL_IDS = new Set(['spawn_subtask', AGENT_HANDOFF_TOOL_ID])
+const SUBTASK_CHILD_DENIED_TOOL_IDS = new Set([
+  'agent_specialist_delegate', AGENT_HANDOFF_TOOL_ID,
+  'outcome_job_start', 'outcome_job_open', 'outcome_job_design', 'outcome_job_propose', 'outcome_job_present',
+  'outcome_job_approve', 'outcome_job_artifact', 'outcome_job_access_block',
+  'outcome_job_save_team', 'outcome_job_finish', 'outcome_job_stop',
+])
 
 export type ToolAuthorizationDecision =
   | { allowed: true }
@@ -142,7 +153,23 @@ export const authorizeToolCall = (
     return { allowed: false, reason: 'unknown_tool' }
   }
 
-  if (hasPolicyDeny(agentToolPolicy, toolId)) {
+  // The Personal Assistant is its person's own delegate, so it holds every
+  // builtin it is eligible for whatever its policy says: no `false` takes one
+  // away, no explicit allow is needed to add one, and a builtin added later is
+  // held from the deploy that adds it. What still bounds it is structural and
+  // checked below or around this gate: the organisation's registry switch
+  // (`enabledToolIds`), the live-requester rule, a presence's withholding, a
+  // run's withheld set and a sub-agent's limits.
+  const personalAssistantHolds = agentKind === 'personal_assistant'
+    && isPersonalAssistantToolEligible(definition)
+
+  // A tool whose handler refuses anything but an ordinary agent is never
+  // offered to the PA, even where a policy written before this rule allows it.
+  if (agentKind === 'personal_assistant' && definition.sharedAgentOnly) {
+    return { allowed: false, reason: 'shared_agent_only' }
+  }
+
+  if (!personalAssistantHolds && hasPolicyDeny(agentToolPolicy, toolId)) {
     return { allowed: false, reason: 'agent_policy_denied' }
   }
 
@@ -192,11 +219,17 @@ export const authorizeToolCall = (
   // policy carries an explicit allow (`=== true`). An absent/inherited verdict
   // is a denial (the opposite of ordinary builtins, which are allowed unless the
   // policy sets `false`). This is the per-agent "allow this agent" gate for
-  // powerful integration builtins such as `deep_water_run_update`, grantable to
-  // any agent kind (PA or shared), not PA-only. On the operator arm the explicit
-  // grant is `project_operator` itself (already required to admit it), so an
-  // operator verb such as `ticket_board_create` needs no second allow of its own.
-  if (definition.requiresExplicitGrant && agentToolPolicy?.[toolId] !== true && !operatorAdmitted) {
+  // powerful integration builtins such as `deep_water_run_update` on an
+  // ordinary agent; the Personal Assistant holds them without one (above). On
+  // the operator arm the explicit grant is `project_operator` itself (already
+  // required to admit it), so an operator verb such as `ticket_board_create`
+  // needs no second allow of its own.
+  if (
+    definition.requiresExplicitGrant
+    && !personalAssistantHolds
+    && agentToolPolicy?.[toolId] !== true
+    && !operatorAdmitted
+  ) {
     return { allowed: false, reason: 'tool_not_granted' }
   }
 
@@ -222,13 +255,11 @@ export const resolveAgentTools = (
   parentAgentId: string | null,
   agentKind: AgentKind,
   options: ToolAuthorizationOptions & {
-    inlineToolLimit?: number
     isPersonalAssistantPresence?: boolean
     /**
      * Tools this run withholds whatever the policy says — to-dos on an agent
      * that has them off, `delegate` on a DeepWater launch turn. Removed before
-     * the deferred view is built, so a withheld tool can neither spend the
-     * promotion budget nor count as a stub that keeps `tool_spec` offered.
+     * catalog is built, so a withheld tool cannot enter its guides or schemas.
      */
     withheldToolIds?: ReadonlySet<string>
   } = {},
@@ -237,7 +268,7 @@ export const resolveAgentTools = (
   for (const tool of allToolDefinitions) {
     if (
       !options.withheldToolIds?.has(tool.id)
-      && !(options.isPersonalAssistantPresence && isWithheldFromPersonalAssistantPresence(tool))
+      && !(options.isPersonalAssistantPresence && isWithheldFromPersonalAssistantPresence(tool, agentToolPolicy))
       &&
       // The same resolved answer the per-call gate uses, so an identity tool
       // the run may not exercise is OMITTED from the model's schema array
@@ -262,39 +293,5 @@ export const resolveAgentTools = (
     }
   }
 
-  const allowedDefinitions = allToolDefinitions.filter((tool) => allowedIds.has(tool.id))
-  // What this agent was deliberately given arrives with its schema rather
-  // than as a stub: the project tools this run was lent first (a board turn
-  // opens with them), then every other tool its policy sets `true` or its
-  // `project_operator` grant opened. Both in definition order so the array is
-  // byte-stable; the view caps how much this may add
-  // (`BUILTIN_PROMOTED_SCHEMA_BUDGET_CHARS`).
-  const lent = options.projectDelegatedToolIds
-  const operator = options.projectOperatorToolIds
-  const promotedIds = [
-    ...allowedDefinitions.filter((tool) => lent?.has(tool.id)),
-    ...allowedDefinitions.filter((tool) => !lent?.has(tool.id)
-      && (agentToolPolicy?.[tool.id] === true || operator?.has(tool.id))),
-  ].map((tool) => tool.id)
-  const view = buildBuiltinToolsetView(
-    allowedDefinitions,
-    options.inlineToolLimit ?? resolveBuiltinInlineToolLimit(),
-    {
-      promotedIds,
-      // The PA handles many unrelated services. An access grant must not load
-      // all their schemas into every conversation; summaries remain discoverable.
-      deferredIds: agentKind === 'personal_assistant' || allowedIds.has('agent_tool_catalog')
-        ? new Set(allowedDefinitions.filter((tool) => [
-          'apps', 'email-calendar', 'agent-mailbox', 'browser', 'calls', 'executors',
-        ].includes(tool.category)).map((tool) => tool.id))
-        : undefined,
-    },
-  )
-
-  return {
-    allowedIds,
-    descriptors: view.descriptors,
-    stubbedIds: view.stubbedIds,
-    toolSpecEnabled: view.toolSpecEnabled,
-  }
+  return { allowedIds }
 }

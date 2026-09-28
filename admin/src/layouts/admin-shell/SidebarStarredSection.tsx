@@ -1,17 +1,15 @@
 import type { ChannelRecord } from '../../lib/api-client';
-import { UserAvatar } from '../../components/shared/UserAvatar';
-import { UserStatusEmoji } from '../../components/primitives/UserStatusEmoji';
 import { ProjectAvatar } from '../../components/primitives/ProjectAvatar';
 import { AgentAvatar } from '../../components/shared/AgentAvatar';
 import { prewarmRowHandlers, usePrewarm } from '../../navigation/prewarm';
 import { useAuthSession } from '../../providers/AuthSessionProvider';
-import { usePresenceLookup } from '../../providers/PresenceProvider';
 import { isReactNativeWebView } from '../../lib/native-shell';
 import { channelHashClassName, projectSelectionClassName, renderUnreadCount } from './SidebarRow';
 import { ChannelGlyph } from '../../components/shared/RoomVisibilityGlyph';
 import { sidebarAriaCurrent } from '../../components/shared/row-a11y';
 import { GroupDmSidebarLabel } from './GroupDmSidebarLabel';
 import { SidebarMenuSection } from './SidebarMenuSection';
+import { SidebarPersonRow } from './SidebarPersonRow';
 import { SidebarAgentSessions } from './SidebarAgentSessions';
 import { useLocation } from 'react-router-dom';
 import { parseThreadIdFromPath } from '../../lib/channel-route';
@@ -60,7 +58,6 @@ export const SidebarStarredSection = ({
   const { pathname } = useLocation();
   const selectedSessionId = parseThreadIdFromPath(pathname);
   const prewarm = usePrewarm();
-  const getPresence = usePresenceLookup();
   const nativeTouchShell = isReactNativeWebView();
   // One row height for every starred identity — agent, project, channel or
   // person — so the column reads as one list rather than four.
@@ -237,53 +234,18 @@ export const SidebarStarredSection = ({
           );
         }
         const { person } = item;
-        const personUnreadCount = person.dmChannelId
-          ? unreadCountByChannelId.get(person.dmChannelId) ?? 0
-          : 0;
-        const presence = getPresence(person.id);
         return (
-          <button
-            aria-current={sidebarAriaCurrent(
-              Boolean(person.dmChannelId && activeDmChannelId === person.dmChannelId),
-            )}
+          <SidebarPersonRow
+            activeDmChannelId={activeDmChannelId}
             key={`starred-usr-${person.id}`}
-            className={`admin-sb-item group ${personUnreadCount > 0 ? 'unread' : ''} ${person.dmChannelId && activeDmChannelId === person.dmChannelId ? 'active' : ''}`}
-            onClick={() => onNavigateDm(person.id)}
-            type="button"
-            {...(person.dmChannelId
-              ? prewarmRowHandlers(prewarm, `/channels/${person.dmChannelId}`)
-              : {})}
-          >
-            <UserAvatar
-              avatarAttachmentId={person.avatarAttachmentId ?? undefined}
-              avatarUrl={person.avatarUrl ?? undefined}
-              displayName={person.label}
-              presenceRingWidth={nativeTouchShell ? 3 : undefined}
-              ringColor={nativeTouchShell ? 'var(--sb)' : undefined}
-              showPresence={nativeTouchShell}
-              showStatus={false}
-              size={avatarSize}
-              token={token}
-              userId={person.id}
-            />
-            <span className="min-w-0 flex flex-1 items-center gap-1 overflow-hidden">
-              <span className="truncate">{person.label}</span>
-              <UserStatusEmoji
-                statusEmoji={presence?.statusEmoji}
-                statusLabel={presence?.statusLabel}
-              />
-            </span>
-            {renderUnreadCount(personUnreadCount)}
-            <span
-              className="sidebar-row-star ml-1 flex-shrink-0 cursor-pointer px-0.5 text-sm leading-none text-[color:var(--warning-text)]"
-              onClick={(e) => {
-                e.stopPropagation();
-                onToggleStar('user', person.id);
-              }}
-            >
-              ★
-            </span>
-          </button>
+            onNavigateDm={onNavigateDm}
+            onToggleStar={(userId) => onToggleStar('user', userId)}
+            person={person}
+            starred
+            unreadCount={person.dmChannelId
+              ? unreadCountByChannelId.get(person.dmChannelId) ?? 0
+              : 0}
+          />
         );
       })}
     </SidebarMenuSection>

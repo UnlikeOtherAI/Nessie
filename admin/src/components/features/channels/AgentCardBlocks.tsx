@@ -6,6 +6,7 @@ import { useAuthedObjectUrlFromPath } from '../../../lib/uploads'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { TabBar } from '../../primitives/TabBar'
 import { MessageMarkdown } from './MessageMarkdown'
+import { AgentCardDiagramBlock } from './AgentCardDiagram'
 
 /**
  * The body of an agent card: one renderer for the whole closed block
@@ -225,6 +226,9 @@ export const AgentCardBlocks = ({
   return (
   <div className="agent-card-blocks">
     {blocks.map((block, index) => {
+      if (block.type === 'diagram') {
+        return <AgentCardDiagramBlock diagram={block} key={`diagram-${index}`} />
+      }
       if (
         block.type === 'text'
         || block.type === 'fields'

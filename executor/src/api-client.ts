@@ -31,7 +31,9 @@ export class ExecutorApiError extends Error {
 export type ExecutorApiClient = {
   exchangeSessionViews: (baseUrl: string, input: ExecutorSessionViewExchange) =>
     Promise<{ requests: ExecutorSessionViewRequest[] }>
-  pairing: (baseUrl: string, action: 'start' | 'poll' | 'confirm' | 'cancel' | 'connection', input: unknown) => Promise<unknown>
+  pairing: (
+    baseUrl: string, action: 'start' | 'poll' | 'confirm' | 'cancel' | 'connection' | 'sign-off', input: unknown,
+  ) => Promise<unknown>
   cancelPending: () => void
   claim: (baseUrl: string, input: { challenge: string; executorId: string; signature: string }) =>
     Promise<{ connectionEpoch: string; status: string }>

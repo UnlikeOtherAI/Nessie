@@ -13,7 +13,7 @@ import {
 } from '@nessie/schemas'
 
 import { enqueueRunExecution, isThreadRunSlotBusy } from '@nessie/db'
-import { buildAgentVisibilityWhere, ChannelDecisionPolicyError } from '@nessie/team-admin'
+import { buildAgentVisibilityWhere, cancelAgentDelegations, ChannelDecisionPolicyError } from '@nessie/team-admin'
 import { resolveRunReplayContext } from './run-policy-replay.js'
 import { cancelAgentCardsForRun } from './agent-card-sweep.js'
 import { expirePendingToolApprovalsForRun } from './approval-resume.js'
@@ -169,6 +169,15 @@ export const requestRunCancellation = async (
 
   const productSlug = handoffProductSlug(run.triggerMessageMetadata)
   if (productSlug) return { kind: 'handoff_managed', productSlug }
+
+  if (run.delegationRootRunId) {
+    const stopped = await prisma.$transaction((tx) => cancelAgentDelegations(tx, {
+      organizationId: input.organizationId, runId: input.runId, cancelledByUserId: input.cancelledByUserId,
+    }))
+    if (stopped.runIds.length > 0) {
+      return { kind: 'cancel_requested', agentId: run.agentId, channelId: run.channelId }
+    }
+  }
 
   const now = new Date()
 

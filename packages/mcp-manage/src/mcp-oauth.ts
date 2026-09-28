@@ -388,6 +388,9 @@ export const startOAuth = async (
     // anyone who reaches the token endpoint.
     const pkce = generatePkcePair()
     const resource = staticResourceIndicator(instance, catalogEntry)
+    const transport = resolveInstanceTransport(instance, catalogEntry)
+    const transportUrl = transport.transport === 'http' || transport.transport === 'sse'
+      ? transport.url : undefined
 
     await store.put(token, {
       instanceId,
@@ -398,6 +401,7 @@ export const startOAuth = async (
       redirectUri: callbackUrl,
       codeVerifier: pkce.verifier,
       ...(resource ? { resource } : {}),
+      ...(transportUrl ? { transportUrl } : {}),
     })
 
     // Per RFC 6749 §4.1.1 the authorization request MUST carry `client_id`.
@@ -476,6 +480,7 @@ export const startOAuth = async (
     clientSecretRef: client.clientSecretRef ?? undefined,
     tokenEndpoint: config.tokenEndpoint,
     resource: config.resource,
+    transportUrl: transport.url,
   })
 
   const authUrl = new URL(config.authorizationEndpoint)

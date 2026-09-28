@@ -56,7 +56,7 @@ export const createMailFixtures = () => {
     messages: [
       {
         attachments: [], blockedRemoteContent: true,
-        body: '<p>Hello from <strong>Acme</strong>.</p><img alt="remote logo" data-blocked-src="https://tracker.example/pixel.png">',
+        body: '<p>Hello from <strong>Acme</strong>.</p><p>  </p><p>&nbsp;</p><p>Next paragraph.</p><img alt="remote logo" data-blocked-src="https://tracker.example/pixel.png">',
         bodyFormat: 'html', cc: [], from: 'Casey <casey@acme.example>',
         id: 'message-1', inReplyTo: null, messageId: null, receivedAt: now, subject: 'Launch checklist',
         threadId: 'thread-1', to: ['alex@example.com'],
@@ -68,7 +68,9 @@ export const createMailFixtures = () => {
     ...conversation,
     id: 'thread-2',
     messages: [{
-      ...conversation.messages[0], body: '<p>Budget confirmed.</p>', from: 'Morgan <morgan@example.com>',
+      ...conversation.messages[0], bodyFormat: 'text',
+      body: 'Budget confirmed.\r\n  \r\n\t\r\n\r\n' + Array.from({ length: 25 }, (_, i) => `Budget detail ${i + 1}`).join('\n'),
+      from: 'Morgan <morgan@example.com>',
       id: 'message-2', subject: 'Budget', threadId: 'thread-2',
     }],
   }
@@ -166,6 +168,12 @@ export const createMailFixtures = () => {
     // as the mailbox-onboarding fixture answers them; News is an object.
     if (pathname === '/api/announcements/banner') return null
     if (pathname === '/api/news') return { articles: [], notificationsMuted: false, unreadCount: 0 }
+    // The Admin sidebar reads billing capability as it mounts, so any walk
+    // through /admin races it; answer with no billing authority at all.
+    if (pathname === '/api/billing/capability') return {
+      canManageBilling: false, canReadStatement: false,
+      scope: { organisationId: ids.organization, teamId: ids.team, tokenVersion: 0, userId: ids.user },
+    }
     return undefined
   }
 
@@ -194,6 +202,7 @@ export const createMailFixtures = () => {
     if (pathname === '/api/auth/providers') return json([])
     if (pathname === '/api/organizations/current') return json(null)
     if (pathname === '/api/presence') return json([])
+    if (pathname === '/api/tasks/assignees') return json([])
     if (pathname === '/api/presence/heartbeat' || pathname === '/api/push-surfaces/heartbeat') return json({})
     if (pathname === '/api/auth/me/preferences' && method === 'PATCH') return json(me)
     if (pathname === '/api/approvals/pending/count') return json({ count: gmailApprovalVisible ? 1 : 0 })
@@ -211,7 +220,13 @@ export const createMailFixtures = () => {
     }
     if (pathname.startsWith('/api/users/') && pathname.endsWith('/avatar')) return route.fulfill({ status: 204 })
     if (pathname === '/api/voice/capability') return json({ available: false })
+    if (pathname === '/api/auth/accounts') return json({ accounts: [] })
     if (pathname === '/api/comms/connections') return json({ connections: [] })
+    // /mail sits in Clients, so its menu reads the open counts, the accounts
+    // and the entitled teams beside every mail screen.
+    if (pathname === '/api/comms/conversations/counts') return json({ all: 0, mine: 0, assigned: 0, unassigned: 0 })
+    if (pathname === '/api/comms/endpoints') return json({ endpoints: [], availableMailboxes: [] })
+    if (pathname === '/api/comms/crm-authorities') return json({ catalogEntryId: 'deepcrm', teams: [], authorities: [] })
     if (pathname.startsWith('/api/channels/') && pathname.endsWith('/call')) return json(null)
     if (pathname.startsWith('/api/messages/') && pathname.endsWith('/attachments')) return json([])
     if (pathname === '/api/events/stream') return route.fulfill({
@@ -219,6 +234,7 @@ export const createMailFixtures = () => {
     })
     if (pathname === '/api/mail/accounts') return json(accounts())
     if (pathname.endsWith('/threads') && pathname.startsWith('/api/mail/accounts/')) return json(threads)
+    if (!doorwayAllowed && pathname.startsWith('/api/mail/accounts/gmail/gmail-1/')) return route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ error: { code: 'NOT_FOUND', message: 'Unavailable' } }) })
     if (pathname.endsWith('/threads/thread-1') && pathname.startsWith('/api/mail/accounts/')) return json(conversation)
     if (pathname.endsWith('/threads/thread-2') && pathname.startsWith('/api/mail/accounts/')) return json(conversationTwo)
     if (pathname === `/api/gmail/drafts/${gmailDraftId}/status` && method === 'GET') return json({

@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import { personalSettingsPath } from '../../navigation/personal-settings-path';
+import { SETTINGS_NAV, isSettingsNavItemVisible } from './settings-nav-items';
 import {
   announcementsIcon,
   appsIcon,
@@ -29,6 +31,7 @@ import {
  * this alone — entitlement, never ambient route or session context.
  */
 export type AdminNavViewer = {
+  billingAvailable?: boolean;
   isAdmin: boolean;
   isOwner: boolean;
   isSuperAdmin: boolean;
@@ -59,7 +62,7 @@ export type AdminNavItem = {
   badgeTestId?: string;
 };
 
-export type AdminNavGroupId = 'agents' | 'organisation' | 'advanced';
+export type AdminNavGroupId = 'agents' | 'personal' | 'organisation' | 'advanced';
 
 export type AdminNavGroup = {
   id: AdminNavGroupId;
@@ -89,6 +92,18 @@ export const ADMIN_NAV: AdminNavGroup[] = [
       { path: '/admin/computers', label: 'Computers', icon: computerIcon },
       { path: '/admin/automations', label: 'Automations', icon: automationsIcon },
     ],
+  },
+  {
+    id: 'personal',
+    heading: 'Personal',
+    items: SETTINGS_NAV.map((item) => ({
+      path: personalSettingsPath(item.path, '/admin/personal/profile'),
+      label: item.labelKey,
+      icon: item.icon,
+      visibleTo: (viewer) => isSettingsNavItemVisible(item, {
+        billingAvailable: viewer.billingAvailable ?? false,
+      }),
+    })),
   },
   {
     // The organisation's administration. The group renders whenever any item
@@ -227,6 +242,9 @@ const ADMIN_NAV_ITEM_TRANSLATION_KEYS: Record<string, string> = {
 }
 
 export const adminNavItemTranslationKey = (path: string): string | undefined => {
+  const personalItem = SETTINGS_NAV.find((item) =>
+    personalSettingsPath(item.path, '/admin/personal/profile') === path)
+  if (personalItem) return `overhaul.settingsNav.${personalItem.labelKey}`
   const key = ADMIN_NAV_ITEM_TRANSLATION_KEYS[path]
   return key ? `adminNav.adminNavigation.items.${key}` : undefined
 }

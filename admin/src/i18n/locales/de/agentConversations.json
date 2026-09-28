@@ -10,7 +10,11 @@
     "agentIdeaSummary": "Fasse den relevanten Kontext zusammen",
     "talkWith": "Mit {{name}} sprechen",
     "description": "Wähle links eine Unterhaltung oder beginne eine neue. Jede Unterhaltung behält ihren eigenen Kontext.",
-    "tryAsking": "Frag zum Beispiel"
+    "descriptionTab": "Wähle unter „Unterhaltungen“ eine Unterhaltung oder beginne eine neue. Jede Unterhaltung behält ihren eigenen Kontext.",
+    "descriptionFirst": "Beginne eine Unterhaltung, um loszulegen. Jede Unterhaltung behält ihren eigenen Kontext.",
+    "tryAsking": "Frag zum Beispiel",
+    "startWithLatest": "Mit der letzten Unterhaltung beginnen",
+    "startWithLatestFailed": "Diese Auswahl konnte nicht gespeichert werden. Bitte versuche es erneut."
   },
   "panel": {
     "back": "Zurück zur Unterhaltung",
@@ -20,6 +24,11 @@
     "close": "Unterhaltungsbereich schließen",
     "agent": "Agent",
     "emptyNudge": "Diese Unterhaltung ist noch leer — versuche, zuerst hier zu schreiben."
+  },
+  "browser": {
+    "title": "Unterhaltungen",
+    "searchLabel": "Unterhaltungen mit {{name}} durchsuchen",
+    "searchPlaceholder": "Unterhaltungen durchsuchen"
   },
   "sidebar": {
     "startFailed": "Unterhaltung konnte nicht gestartet werden.",
@@ -54,12 +63,14 @@
     "loadFailed": "Diese Unterhaltungen konnten nicht geladen werden.",
     "tryAgain": "Erneut versuchen",
     "empty": "Noch keine Unterhaltungen",
+    "noMatches": "Keine Unterhaltung passt zu deiner Suche",
     "runningNow": "Läuft gerade",
     "loadedSoFar": "Bisher geladen: {{value}}",
     "tickets": "Tickets",
     "documents": "Dokumente",
     "loading": "Wird geladen…",
-    "showOlder": "Ältere anzeigen"
+    "showOlder": "Ältere anzeigen",
+    "showMore": "Mehr anzeigen"
   },
   "card": {
     "hidden": "Eine Unterhaltung, auf die du keinen Zugriff hast.",

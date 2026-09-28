@@ -1,26 +1,24 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { faChevronDown } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { isAdminRole, type UoaPendingTeamInvite } from '@nessie/schemas'
 import { formErrorMessage } from '../../facades/forms/form-errors'
+import { useSignedInAccounts } from '../../facades/auth/accounts'
 import { useAuthProviders } from '../../facades/auth/hooks'
 import { useCurrentOrganization } from '../../facades/organization/hooks'
-import { teamsFromMe, type Team } from '../../lib/teams'
+import { teamsAcrossAccounts, teamsFromMe } from '../../lib/teams'
 import { useTeamAvatarRevision } from '../../facades/team/hooks'
 import { useAcceptTeamInvitation } from '../../facades/team/invitations'
 import { TeamAvatar } from '../../components/primitives/TeamAvatar'
-import { startExternalSignIn, startTeamSwitchReauthorization } from '../../lib/external-auth'
+import { startExternalSignIn } from '../../lib/external-auth'
 import { isReactNativeWebView } from '../../lib/native-shell'
 import { importedSessionScopeMessage } from '../../lib/imported-session-policy'
-import { useTeamSwitchNavigation } from '../../facades/team/navigation'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useTheme } from '../../providers/ThemeProvider'
 import { CreateTeamDialog } from './CreateTeamDialog'
-import { recoverTeamSwitchFailure } from './team-switch-recovery'
-import { teamSwitchFailureMessage } from './team-switch-message'
 import { TeamMenu } from './TeamMenu'
+import { useTeamSelect } from './useTeamSelect'
 import { useTransientMenu } from './TransientMenuContext'
 
 type NativeTeamWindow = Window & {
@@ -31,14 +29,15 @@ type NativeTeamWindow = Window & {
 }
 
 /**
- * Shared team switcher. Local sessions re-scope through
- * `switch-context`; renewable UOA sessions use a server-authorized in-app
- * team switch, so local and signed UOA team scopes cannot drift.
- * The desktop rail and mobile web header render triggers; native iPad and
- * iPhone controls open this same menu. "Add a team" opens the in-app
- * creation dialog: founding an organisation used to redirect through UOA's
- * chooser and cost a second interactive login, and now runs against UOA's org
- * API with the same silent switch a rail selection uses.
+ * Shared team switcher. Choosing a row is `useTeamSelect`: a team of the
+ * current account switches team, and a team of another account signed in on
+ * this device switches to that account first — the list holds every
+ * account's teams, because someone with a personal and a work account picks a
+ * team, not an account. The desktop rail and mobile web header render
+ * triggers; native iPad and iPhone controls open this same menu. "Add a team"
+ * opens the in-app creation dialog: founding an organisation used to redirect
+ * through UOA's chooser and cost a second interactive login, and now runs
+ * against UOA's org API with the same silent switch a rail selection uses.
  */
 type TeamSwitcherProps = {
   variant?: 'mobile-header' | 'native-bridge' | 'rail'
@@ -46,36 +45,35 @@ type TeamSwitcherProps = {
 
 export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
   const { t } = useTranslation('shell')
-  const {
-    me,
-    reconcileSession,
-    refreshSession,
-    sessionMode,
-    switchContext,
-    switchUoaTeam,
-    token,
-  } = useAuthSession()
+  const { me, refreshSession, sessionMode, token } = useAuthSession()
   const { data: providers = [] } = useAuthProviders()
   const { data: organization } = useCurrentOrganization()
-  const landInTeam = useTeamSwitchNavigation()
   const avatarRevision = useTeamAvatarRevision()
   const { signInTheme } = useTheme()
-  const navigate = useNavigate()
   const acceptInvitation = useAcceptTeamInvitation()
   const buttonRef = useRef<HTMLButtonElement>(null)
   const nativeAnchorRef = useRef<HTMLDivElement>(null)
   const { close, isOpen: open, toggle } = useTransientMenu()
-  const [busyTeamId, setBusyTeamId] = useState<string | null>(null)
   const [busyInviteId, setBusyInviteId] = useState<string | null>(null)
-  const [switchError, setSwitchError] = useState<string | null>(null)
   const [nativeAnchorLeft, setNativeAnchorLeft] = useState(8)
   const [createOpen, setCreateOpen] = useState(false)
   const refreshedForOpenRef = useRef(false)
-
-  const teams = useMemo(() => teamsFromMe(me), [me])
-  const invitations = me?.uoaPendingInvites ?? []
   const activeTeamId = me?.context.teamId ?? null
-  const active = teams.find(
+  const {
+    busyTeamKey,
+    error: switchError,
+    select: handleSelect,
+    setError: setSwitchError,
+  } = useTeamSelect({ activeTeamId, onDone: close })
+  const signedInAccounts = useSignedInAccounts({ enabled: Boolean(me) })
+
+  const ownTeams = useMemo(() => teamsFromMe(me), [me])
+  const teams = useMemo(
+    () => teamsAcrossAccounts(me, signedInAccounts.data ?? []),
+    [me, signedInAccounts.data],
+  )
+  const invitations = me?.uoaPendingInvites ?? []
+  const active = ownTeams.find(
     (team) => team.active || team.teamId === activeTeamId,
   )
   const anchorRef = variant === 'native-bridge' ? nativeAnchorRef : buttonRef
@@ -97,13 +95,13 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
   // the effect depends on this identity rather than re-deriving which pieces
   // of busy state the closure happens to read.
   const toggleMenu = useCallback((): void => {
-    if (busyTeamId !== null || busyInviteId !== null) return
+    if (busyTeamKey !== null || busyInviteId !== null) return
     setSwitchError(null)
     toggle()
-  }, [busyInviteId, busyTeamId, toggle])
+  }, [busyInviteId, busyTeamKey, setSwitchError, toggle])
 
   const closeMenu = (): void => {
-    if (busyTeamId === null && busyInviteId === null) close()
+    if (busyTeamKey === null && busyInviteId === null) close()
   }
 
   const handleAcceptInvitation = async (
@@ -127,100 +125,6 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
     }
   }
 
-  const handleSelect = async (team: Team): Promise<void> => {
-    if (team.active || team.teamId === activeTeamId) {
-      close()
-      return
-    }
-    if (sessionMode === 'imported') {
-      setSwitchError(importedSessionScopeMessage())
-      return
-    }
-    setSwitchError(null)
-    setBusyTeamId(team.teamId)
-    try {
-      if (team.uoaTeam) {
-        await switchUoaTeam({
-          organizationId: team.organizationId,
-          teamId: team.teamId,
-        })
-      } else {
-        await switchContext({
-          organizationId: team.organizationId,
-          projectId: team.projectId,
-          teamId: team.teamId,
-        })
-      }
-      close()
-
-      // On a deployment that routes tenants by hostname the address bar has to
-      // follow the switch, otherwise somebody lands in a different team while
-      // the URL still names the old one and copying that link sends a
-      // colleague to the wrong place. A local session has no tenant address to
-      // follow and cannot be on a tenant host, so it simply routes — the only
-      // `navigate` left in this file, and the reason the test below counts
-      // `landInTeam` rather than forbidding `navigate`.
-      if (team.uoaTeam) {
-        await landInTeam(team.teamId)
-        return
-      }
-
-      void navigate('/channels', { replace: true })
-    } catch (error) {
-      const recovery = await recoverTeamSwitchFailure({
-        currentTeam: active ?? null,
-        error,
-        reconcileSession,
-        targetTeam: team,
-        translate: (key, values) => t(key, values),
-      })
-      if (recovery.outcome === 'switched') {
-        // The switch had in fact landed. It is the same arrival as the happy
-        // path, so it follows the same address policy rather than routing.
-        close()
-        if (team.uoaTeam) {
-          await landInTeam(team.teamId)
-        } else {
-          void navigate('/channels', { replace: true })
-        }
-      } else if (recovery.outcome === 'reauthorize') {
-        // Target proof is missing/non-renewable: re-enter SSO hinted at the
-        // exact target. The current session is untouched; the always-mounted
-        // external-auth bridge completes the callback in place.
-        const providerId = me?.auth.providerId
-        if (providerId) {
-          try {
-            await startTeamSwitchReauthorization({
-              providerId,
-              targetTeam: {
-                organizationId: team.organizationId,
-                teamId: team.teamId,
-              },
-              theme: signInTheme,
-            })
-            close()
-          } catch {
-            setSwitchError(teamSwitchFailureMessage({
-              state: 'reauthenticate',
-              targetTeam: team.label,
-              translate: (key, values) => t(key, values),
-            }))
-          }
-        } else {
-          setSwitchError(teamSwitchFailureMessage({
-            state: 'reauthenticate',
-            targetTeam: team.label,
-            translate: (key, values) => t(key, values),
-          }))
-        }
-      } else {
-        setSwitchError(recovery.message)
-      }
-    } finally {
-      setBusyTeamId(null)
-    }
-  }
-
   /**
    * A UOA-backed session creates in place; anything else still has to go
    * through the provider, because the in-app path needs a bound UOA refresh
@@ -236,12 +140,14 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
   }
 
   // Opening the switcher is the moment somebody asks "what teams do I have,
-  // and has anything invited me?", so it re-reads `/api/auth/me` rather than
-  // rendering whatever the session was told at sign-in. The server answers from
-  // its cached UOA directory unless that copy is over a minute old, so this
-  // costs a UOA read only when one is actually due. The ref makes it exactly
-  // one refresh per open: without it a `refreshSession` identity change while
-  // the menu is open would fire the effect again.
+  // and has anything invited me?", so it re-reads `/api/auth/me` — and the
+  // other signed-in accounts beside it — rather than rendering whatever the
+  // session was told at sign-in. The server answers from its cached UOA
+  // directory unless that copy is over a minute old, so this costs a UOA read
+  // only when one is actually due. The ref makes it exactly one refresh per
+  // open: without it a `refreshSession` identity change while the menu is open
+  // would fire the effect again.
+  const refetchSignedInAccounts = signedInAccounts.refetch
   useEffect(() => {
     if (!open) {
       refreshedForOpenRef.current = false
@@ -250,7 +156,8 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
     if (refreshedForOpenRef.current) return
     refreshedForOpenRef.current = true
     void refreshSession()
-  }, [open, refreshSession])
+    void refetchSignedInAccounts()
+  }, [open, refetchSignedInAccounts, refreshSession])
 
   useEffect(() => {
     if (variant !== 'native-bridge' || !isReactNativeWebView()) return undefined
@@ -384,13 +291,13 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
         anchorRef={anchorRef}
         avatarRevision={avatarRevision}
         busyInviteId={busyInviteId}
-        busyTeamId={busyTeamId}
+        busyTeamKey={busyTeamKey}
         error={switchError}
         invitations={invitations}
         onAcceptInvitation={(invite) => void handleAcceptInvitation(invite)}
         onAddTeam={handleAddTeam}
         onClose={closeMenu}
-        onSelect={handleSelect}
+        onSelect={(team) => void handleSelect(team)}
         open={open}
         ssoProviderId={ssoProviderId}
         token={token}

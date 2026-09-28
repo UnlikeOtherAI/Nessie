@@ -5,6 +5,7 @@ import { expireDeadQueueJobs } from '@nessie/runtime'
 import { DASHBOARD_REFRESH_TOPIC } from '@nessie/dashboard'
 import {
   BOARD_SOURCE_WEBHOOKS_RENEW_TOPIC,
+  COMMS_ENDPOINT_SWEEP_TOPIC,
 } from '@nessie/schemas'
 import { sweepSettledBudgetReservations } from './control/budget-reservation-sweep.js'
 import {
@@ -31,6 +32,8 @@ import {
 import { sweepDueBoardSources } from './control/board-source-sync.js'
 import { reapStuckWorkflowSteps } from './control/workflow-step-reaper.js'
 import { reclaimExpiredMailboxMessages, dispatchNextMailboxMessage } from './control/mailbox.js'
+import { sweepStaleCommsReplies } from '@nessie/team-admin'
+import { sweepAgentDelegations } from './run/delegation/reconcile.js'
 import { retryFailedTriggerDeliveries, reattemptTriggerDelivery, sweepDueScheduledTriggers } from './control/triggers.js'
 import {
   expireExecutionLeases,
@@ -349,6 +352,7 @@ const deliveryRetryInterval = setInterval(async () => {
 }, 15_000)
 
 let mailboxSweepInFlight = false
+let lastCommsReplyRecoveryAt = 0
 const mailboxSweepInterval = setInterval(async () => {
   if (mailboxSweepInFlight || abortSignal.aborted) {
     return
@@ -357,6 +361,11 @@ const mailboxSweepInterval = setInterval(async () => {
   mailboxSweepInFlight = true
   try {
     await reclaimExpiredMailboxMessages(prisma)
+    if (Date.now() - lastCommsReplyRecoveryAt >= 60_000) {
+      await sweepStaleCommsReplies(prisma)
+      lastCommsReplyRecoveryAt = Date.now()
+    }
+    await sweepAgentDelegations(prisma)
 
     let dispatched = true
     let iterations = 0
@@ -466,6 +475,23 @@ const commsIncrementalSweepInterval = setInterval(async () => {
   }
 }, COMMS_INCREMENTAL_SWEEP_INTERVAL_MS)
 
+// The enrolled shared-mailbox lane shares this queue cadence but has its own
+// receive-only endpoint identity and named monitor admission.
+const COMMS_ENDPOINT_SWEEP_INTERVAL_MS = 60 * 1000
+const commsEndpointSweepInterval = setInterval(async () => {
+  if (abortSignal.aborted) return
+  try {
+    const bucket = Math.floor(Date.now() / COMMS_ENDPOINT_SWEEP_INTERVAL_MS)
+    await enqueueQueueJob(prisma, {
+      topic: COMMS_ENDPOINT_SWEEP_TOPIC,
+      payload: { bucket },
+      idempotencyKey: `comms-endpoint-sweep:${bucket}:start`,
+    })
+  } catch (error) {
+    console.error('[worker.comms-endpoint-sweep] enqueue failed', error)
+  }
+}, COMMS_ENDPOINT_SWEEP_INTERVAL_MS)
+
 // Apps catalogue registry sync. `maybeSyncRegistry` takes the
 // `mcp-registry-sync` advisory lock — a session lock on a connection out of
 // the pool below, held for the whole walk — and self-gates on the last
@@ -545,6 +571,7 @@ const executorLeaseExpiryInterval = setInterval(() => {
       clearInterval(pendingBatchSweepInterval)
       clearInterval(commsRenewInterval)
       clearInterval(commsIncrementalSweepInterval)
+      clearInterval(commsEndpointSweepInterval)
       clearInterval(registrySyncSweepInterval)
       clearInterval(searchEmbeddingSweepInterval)
       clearInterval(executorLeaseExpiryInterval)

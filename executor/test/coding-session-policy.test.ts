@@ -8,6 +8,7 @@ import { test } from 'node:test'
 import { EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME, ExecutorCapabilityDescriptorSchema } from '@nessie/schemas'
 
 import { CODING_SESSIONS_CONFIG_DIGEST_ENV, loadCodingSessionsConfig } from '../src/coding-session/config.js'
+import { replaceOwnerOnlyJson } from '../src/owner-only-json.js'
 import { codingPathsOverlap } from '../src/coding-session/roots.js'
 import {
   codingSessionsConfigPath,
@@ -19,7 +20,7 @@ import {
 import { parseConfigurationInput } from '../src/configuration-input.js'
 import { buildSignedDescriptor } from '../src/descriptor.js'
 import { describeExecutor } from '../src/describe.js'
-import { enableExistingSessionBridge } from '../src/existing-session/enable.js'
+import { enableLocalSessionBridge } from '../src/local-session-bridge.js'
 import type { ExecutorHost } from '../src/host-platform.js'
 import { configureExecutorLocalPolicy } from '../src/pair.js'
 import { assertOwnerOnlyStatePath } from '../src/state-security.js'
@@ -87,19 +88,21 @@ test('configure generates the bridge entry itself and states its power facts', a
     assert.deepEqual({ ...plan.facts, configDigest: 'x' }, {
       serverName: 'coding-sessions',
       existingSessions: true,
-      agents: ['claude', 'codex'],
-      permissionMode: { claude: 'acceptEdits', codex: 'bypassApprovalsAndSandbox' },
+      // The terminal is built in, with the host user's authority, and starts what the command rules permit.
+      agents: ['claude', 'codex', 'terminal'],
+      permissionMode: { claude: 'acceptEdits', codex: 'bypassApprovalsAndSandbox', terminal: 'hostUser' },
       allowedToolCount: 3,
       environmentNames: [],
       rootNames: ['nessie'],
       configDigest: 'x',
       // No budget configured: nothing bounds a turn of either agent, and the fact says so rather than being left out.
-      maxBudgetUsd: { claude: null, codex: null },
+      maxBudgetUsd: { claude: null, codex: null, terminal: null },
       maxLiveSessionsPerOwner: 3,
       // Bash(git *) and Bash(gh *) cover every command a ticket needs to reach a merge.
       mergeCommands: ['git push', 'gh pr create', 'gh pr checks', 'gh pr merge'],
       // Only the commands those rules name run unasked: a narrower grant than "run any command".
       unaskedCommands: 'listed',
+      terminalCommands: 'commandRules',
     })
     assert.deepEqual(written, [], 'nothing is written before the whole policy is accepted')
     await assert.rejects(plan.persist(['file.read']), /enable both to offer them/u)
@@ -239,7 +242,7 @@ test('the facts are part of the signed descriptor and of its policy digest', asy
       current: {}, mcpServers: [], stateDir: s.stateDir, workspaceFolders: [],
     })
     // Claude Code's turns get the budget; Codex has no budget flag, so nothing bounds its turns.
-    assert.deepEqual(wider.facts?.maxBudgetUsd, { claude: 500, codex: null })
+    assert.deepEqual(wider.facts?.maxBudgetUsd, { claude: 500, codex: null, terminal: null })
     assert.equal(wider.facts?.maxLiveSessionsPerOwner, 5)
     const key = generateKeyPairSync('ed25519').privateKey.export({ format: 'der', type: 'pkcs8' }).toString('base64url')
     const policy = (facts: typeof plan.facts) => ({
@@ -254,7 +257,7 @@ test('the facts are part of the signed descriptor and of its policy digest', asy
     assert.deepEqual(ExecutorCapabilityDescriptorSchema.parse(signed.descriptor).codingSessions, plan.facts)
     const widened = buildSignedDescriptor(key, policy(wider.facts), noSandboxHost)
     assert.deepEqual(ExecutorCapabilityDescriptorSchema.parse(widened.descriptor).codingSessions?.maxBudgetUsd, {
-      claude: 500, codex: null,
+      claude: 500, codex: null, terminal: null,
     }, 'the signed facts name the budget, so the server can check it')
     assert.notEqual(widened.descriptor.localPolicyDigest, signed.descriptor.localPolicyDigest)
     // A bare Bash lets Claude Code run any command unasked, and the signed facts say so.
@@ -334,40 +337,108 @@ test('configure saves the bridge, the state loads it back, and describe states i
   }
 })
 
-test('older terminal and Codex pairings gain existing sessions without changing their managed configuration', {
+const olderState = (s: Scratch, executorId: string): ExecutorLocalState => ({
+  apiBaseUrl: 'https://api.example.test',
+  descriptor: {
+    limits: { maxCommandRuntimeSeconds: 30, maxResultBytes: 65_536, maxSessions: 1 },
+    operationKeys: ['file.read'], profiles: ['workspace_sandbox'], revision: 1, workspaceFolders: ['docs'],
+  },
+  executorId,
+  machinePrivateKey: 'private', machinePublicKey: 'public',
+  workspaceFolders: [{ name: 'docs', path: s.folder }],
+})
+
+test('older Codex pairings gain existing sessions and terminal commands without changing their managed configuration', {
   skip: WINDOWS_STATE_HELPER_SKIP,
 }, async () => {
   const s = await scratch()
   try {
-    const state: ExecutorLocalState = {
-      apiBaseUrl: 'https://api.example.test',
-      descriptor: {
-        limits: { maxCommandRuntimeSeconds: 30, maxResultBytes: 65_536, maxSessions: 1 },
-        operationKeys: ['file.read'], profiles: ['workspace_sandbox'], revision: 1, workspaceFolders: ['docs'],
-      },
-      executorId: '00000000-0000-4000-8000-000000000602',
-      machinePrivateKey: 'private', machinePublicKey: 'public',
-      workspaceFolders: [{ name: 'docs', path: s.folder }],
-    }
+    const state = olderState(s, '00000000-0000-4000-8000-000000000602')
     await saveExecutorState(s.stateDir, state)
     const configured = await configureExecutorLocalPolicy(
       s.stateDir, state, ['file.read', 'mcp.tools', 'mcp.call'], undefined, noSandboxHost,
-      state.workspaceFolders, undefined, undefined, { requested: request(s.root, { agents: {
-        terminal: { command: ['sh'], args: ['-l'] }, codex: { command: ['codex'], model: 'test-model' },
-      } }), runtime },
+      state.workspaceFolders, undefined, undefined,
+      { requested: request(s.root, { agents: { codex: { command: ['codex'], model: 'test-model' } } }), runtime },
     )
     const legacy = structuredClone(configured)
-    delete legacy.descriptor.codingSessions!.existingSessions
+    const facts = legacy.descriptor.codingSessions!
+    delete facts.existingSessions
+    delete facts.terminalCommands
+    facts.agents = ['codex']
+    delete facts.permissionMode.terminal
+    delete facts.maxBudgetUsd!.terminal
     await saveExecutorState(s.stateDir, legacy, configured)
     const before = await loadCodingSessionsConfig(codingSessionsConfigPath(s.stateDir))
-    const upgraded = await enableExistingSessionBridge(s.stateDir, legacy, runtime)
+    const upgraded = await enableLocalSessionBridge(s.stateDir, legacy, runtime)
     const after = await loadCodingSessionsConfig(codingSessionsConfigPath(s.stateDir))
     assert.equal(upgraded.executorId, state.executorId)
     assert.equal(upgraded.descriptor.codingSessions?.existingSessions, true)
+    assert.equal(upgraded.descriptor.codingSessions?.terminalCommands, 'commandRules')
+    assert.deepEqual(upgraded.descriptor.codingSessions?.agents, ['codex', 'terminal'])
+    assert.equal(upgraded.descriptor.codingSessions?.permissionMode.terminal, 'hostUser')
     assert.equal(upgraded.descriptor.revision, configured.descriptor.revision + 1)
     assert.deepEqual(after.config, before.config)
     assert.equal(after.digest, before.digest)
-    assert.equal(await enableExistingSessionBridge(s.stateDir, upgraded, runtime), upgraded)
+    assert.equal(await enableLocalSessionBridge(s.stateDir, upgraded, runtime), upgraded)
+  } finally {
+    await rm(s.dir, { recursive: true, force: true })
+  }
+})
+
+test('a pairing without the bridge gains it, terminal included, with no roots', {
+  skip: WINDOWS_STATE_HELPER_SKIP,
+}, async () => {
+  const s = await scratch()
+  try {
+    const state = olderState(s, '00000000-0000-4000-8000-000000000604')
+    await saveExecutorState(s.stateDir, state)
+    const upgraded = await enableLocalSessionBridge(s.stateDir, state, runtime)
+    assert.deepEqual(upgraded.descriptor.operationKeys.filter((key) => key.startsWith('mcp.')).sort(), ['mcp.call', 'mcp.tools'])
+    assert.deepEqual(upgraded.descriptor.codingSessions?.agents, ['terminal'])
+    assert.deepEqual(upgraded.descriptor.codingSessions?.rootNames, [])
+    assert.equal(upgraded.descriptor.codingSessions?.terminalCommands, 'commandRules')
+    assert.equal(await enableLocalSessionBridge(s.stateDir, upgraded, runtime), upgraded)
+  } finally {
+    await rm(s.dir, { recursive: true, force: true })
+  }
+})
+
+test('an older build\'s terminal program is removed from the file, and its roots and agents are kept', {
+  skip: WINDOWS_STATE_HELPER_SKIP,
+}, async () => {
+  const s = await scratch()
+  try {
+    const state = olderState(s, '00000000-0000-4000-8000-000000000603')
+    await saveExecutorState(s.stateDir, state)
+    const configured = await configureExecutorLocalPolicy(
+      s.stateDir, state, ['file.read', 'mcp.tools', 'mcp.call'], undefined, noSandboxHost,
+      state.workspaceFolders, undefined, undefined,
+      { requested: request(s.root, { agents: { codex: { command: ['codex'] } } }), runtime },
+    )
+    // What an older build wrote: the same file with a configured terminal program, and facts signed over it.
+    const configPath = codingSessionsConfigPath(s.stateDir)
+    const file = JSON.parse(await readFile(configPath, 'utf8')) as { codingSessions: { agents: Record<string, unknown> } }
+    file.codingSessions.agents.terminal = { command: ['/usr/local/bin/claude'], args: [] }
+    await replaceOwnerOnlyJson(configPath, file)
+    const legacyDigest = (await loadCodingSessionsConfig(configPath)).digest
+    const legacy = structuredClone(configured)
+    const facts = legacy.descriptor.codingSessions!
+    delete facts.terminalCommands
+    facts.configDigest = legacyDigest
+    const bridge = legacy.mcpServers!.find((server) => server.name === 'coding-sessions')!
+    bridge.env = { ...bridge.env, [CODING_SESSIONS_CONFIG_DIGEST_ENV]: legacyDigest }
+    await saveExecutorState(s.stateDir, legacy, configured)
+
+    const upgraded = await enableLocalSessionBridge(s.stateDir, legacy, runtime)
+    const after = await loadCodingSessionsConfig(configPath)
+    assert.equal(after.config.agents.terminal, undefined, 'the configured program is gone')
+    assert.deepEqual(Object.keys(after.config.agents), ['codex'])
+    assert.deepEqual(after.config.roots.map((root) => root.name), ['nessie'])
+    assert.notEqual(after.digest, legacyDigest)
+    assert.equal(upgraded.descriptor.codingSessions?.configDigest, after.digest)
+    assert.equal(upgraded.descriptor.codingSessions?.terminalCommands, 'commandRules')
+    assert.equal(upgraded.descriptor.revision, legacy.descriptor.revision + 1)
+    assert.equal(await enableLocalSessionBridge(s.stateDir, upgraded, runtime), upgraded)
   } finally {
     await rm(s.dir, { recursive: true, force: true })
   }

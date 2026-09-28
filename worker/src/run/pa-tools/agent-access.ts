@@ -6,7 +6,7 @@ import {
   setAgentExplicitToolAccess,
   setDeepWaterAgentAccess,
 } from '@nessie/mcp-manage'
-import { CAPABILITY_GRANT_DEFINITIONS } from '@nessie/runtime'
+import { agentHoldsExplicitBuiltin, CAPABILITY_GRANT_DEFINITIONS } from '@nessie/runtime'
 import { parseAgentId, parseOrganizationId } from '@nessie/schemas'
 import {
   listAgentToolPolicyTargets,
@@ -210,8 +210,10 @@ export const runAgentToolAccessInspectTool = async (
               outputSchema: entry.outputSchema,
             })
           : null
+        // The Personal Assistant holds every builtin it is eligible for, so it
+        // reads as granted exactly where the worker's gate lets it through.
         const granted = entry.handlerKind === 'builtin'
-          ? agent.toolPolicy[entry.toolId] === true
+          ? agentHoldsExplicitBuiltin(agent, entry.toolId)
           : fingerprint !== null
             && grants.some(
               (grant) => grant.toolId === entry.id

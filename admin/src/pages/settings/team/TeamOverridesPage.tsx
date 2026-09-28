@@ -12,6 +12,7 @@ import { SectionLabel } from '../../../components/primitives/SectionLabel'
 import { Row, RowList } from '../../../components/shared/RowList'
 import { SettingsPanel, type SettingsTabHostProps } from '../../../components/shared/SettingsPanel'
 import { useIsOrganizationAdmin, useIsOwner } from '../../../facades/auth/hooks'
+import { useModelTierSettings } from '../../../facades/inference-models/model-tiers'
 import { useMailboxConnections } from '../../../facades/mailbox-connections/hooks'
 import { useOrganizationAdministration } from '../../../facades/organization/hooks'
 import { useSecrets } from '../../../facades/secrets/hooks'
@@ -93,6 +94,7 @@ const browserAccountSentence = (lockedAt: SettingScope | null, t: (key: string) 
  */
 export const TeamOverridesPage = ({ host, team }: { host?: SettingsTabHostProps; team: TeamRecord }) => {
   const { t } = useTranslation('settings')
+  const { t: tiersT } = useTranslation('modelTiers')
   const viewer: ScopeViewer = { isOrganizationAdmin: useIsOrganizationAdmin(), isOwner: useIsOwner() }
   const models = teamDoorway(modelScopeOptions(viewer, [team]), '/admin/models', team.id)
   const connections = teamDoorway(connectionScopeOptions(viewer, [team]), '/admin/connections', team.id)
@@ -101,6 +103,10 @@ export const TeamOverridesPage = ({ host, team }: { host?: SettingsTabHostProps;
   // and opens AI models, only with the organisation-administration standing.
   const ownComputers = ownComputersDoorway(models, useOrganizationAdministration())
   const policyReadable = 'href' in ownComputers
+  // Read with the same standing that opens AI models at this team's scope.
+  const tiers = useModelTierSettings('team', team.id, 'href' in models)
+  const tiersValue = tiers.data?.resolved.value ?? null
+  const tiersOn = Boolean(tiersValue?.enabled && tiersValue.tiers.length > 0)
   const browser = useScopedSettings('team', BROWSER_KEYS, team.id)
   const policy = useScopedSettings('team', policyReadable ? POLICY_KEYS : [], team.id)
   const mailboxes = useMailboxConnections()
@@ -129,6 +135,23 @@ export const TeamOverridesPage = ({ host, team }: { host?: SettingsTabHostProps;
             target={models}
             title={t('team.overrides.modelsTitle')}
             value={t('team.overrides.modelsValue')}
+          />
+          <Setting
+            chips={tiers.data ? teamInheritanceChips({
+              canEdit: tiers.data.resolved.lockedAtScope !== 'organization',
+              key: 'inference.modelTiers',
+              lockedAtScope: tiers.data.resolved.lockedAtScope,
+              lockedHere: false,
+              setAtScope: tiers.data.resolved.setAtScope,
+              value: tiersValue,
+            }) : []}
+            target={models}
+            title={tiersT('overrides.title')}
+            value={'reason' in models
+              ? models.reason
+              : once(tiers, () => tiersOn
+                ? tiersT('overrides.on', { count: tiersValue?.tiers.length ?? 0 })
+                : tiersT('overrides.off'), t)}
           />
           <Setting
             chips={policyReadable ? teamInheritanceChips(policySetting) : []}

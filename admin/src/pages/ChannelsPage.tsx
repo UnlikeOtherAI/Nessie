@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Outlet, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useRedirect } from '../navigation/redirect'
-import { useChannelPlaceableAgents, useStartAgentConversation } from '../facades/agents/hooks'
+import { useChannelPlaceableAgents } from '../facades/agents/hooks'
 import { useChannels } from '../facades/channels/hooks'
 import { useExternalAgentIdentity } from '../facades/integrations/hooks'
 import {
@@ -21,23 +21,23 @@ import { parseChannelIdFromPath } from '../lib/channel-route'
 import { usePhoneLayout } from '../navigation/mobile-shell'
 import { useIsOwner } from '../facades/auth/hooks'
 import { type ChannelAgentParticipant, type MessageUserIdentity } from '../components/features/channels/channel-participants'
+import { areConversationParticipantsSettled } from '../components/features/channels/channel-tabs'
 import type { ConversationRenameDoorway } from '../components/features/channels/rename-conversation'
 import { ChatToolDock } from '../components/features/channels/tool-rail/ChatToolDock'
 import { ResearchBriefHost } from '../components/features/deep-water/ResearchBriefHost'
 import { conversationDisplayTitle, conversationRoomEyebrow } from '../components/features/agents/conversations/conversation-presentation'
-import { conversationPath } from '../components/features/agents/conversations/AgentConversationList'
-import { focusComposerState } from '../components/features/agents/conversations/conversation-intent'
 import { ChannelOverlays } from './channels/ChannelOverlays'
 import { ChannelConversationSurface } from './channels/ChannelConversationSurface'
 import { useChannelCall } from './channels/useChannelCall'
 import { useChannelTab } from './channels/useChannelTab'
+import { useConversationsColumnFit } from './channels/useConversationsColumnFit'
 import { useChannelTitleFavorite } from './channels/useChannelTitleFavorite'
 import { useChannelParticipants } from './channels/useChannelParticipants'
 import { useChannelChatTools } from './channels/useChannelChatTools'
 import { useChannelMessageSurface } from './channels/useChannelMessageSurface'
 import { useConversationDetails } from './channels/useConversationDetails'
+import { useAgentSessionHome } from './channels/useAgentSessionHome'
 import { useTicketWorkThreadGate } from '../facades/ticket-work/hooks'
-import { formErrorMessage } from '../facades/forms/form-errors'
 
 export const ChannelsPage = () => {
   const { t } = useTranslation('channels')
@@ -54,7 +54,11 @@ export const ChannelsPage = () => {
   // `GET /api/agents` omits every system-managed row — so Details' Agents,
   // the roster and the @mention typeahead would each have been blind to one
   // that is standing right there. See `useChannelPlaceableAgents`.
-  const { data: agents = [], isPending: agentsPending } = useChannelPlaceableAgents()
+  const {
+    data: agents = [],
+    isPending: agentsPending,
+    systemAgentsPending,
+  } = useChannelPlaceableAgents()
   const isOwner = useIsOwner()
   const { data: allUsers = [] } = useUsers()
 
@@ -100,8 +104,6 @@ export const ChannelsPage = () => {
         ? personalAssistantState.agent
         : null)
     : null
-  const startAgentConversation = useStartAgentConversation()
-  const [sessionStartError, setSessionStartError] = useState<string | null>(null)
   // A ticket's work thread is written in only by people who can edit its
   // board (docs/standards/ticket-work.md → "The work thread"); asked only for
   // a conversation that names a ticket.
@@ -145,10 +147,15 @@ export const ChannelsPage = () => {
     activeChannel?.type === 'dm' || isPersonalAssistantConversation
   const personalAssistantAgent =
     personalAssistantState?.agent ?? boundAgents[0] ?? null
+  // An agent DM lists its conversations as a column when the page has room
+  // beside the conversation, and as its first tab when it has not.
+  const conversationsColumn = useConversationsColumnFit()
   const {
     agentTabAvailable,
     agentsTabAvailable,
     conversationAgent,
+    conversationsColumnShown,
+    conversationsTabAvailable,
     triggersTabAvailable,
     setActiveTab,
     todosTabAvailable,
@@ -156,44 +163,32 @@ export const ChannelsPage = () => {
   } = useChannelTab({
     activeChannel,
     boundAgents,
+    conversationsColumnFits: conversationsColumn.fits,
     isConversationSurface,
     isOwner,
     isPersonalAssistantConversation,
-    // Until these reads land there is no honest answer to "does this
-    // conversation have one agent?", and a link straight to ?tab=to-dos must
-    // not be rewritten to Messages in that window. The Personal Assistant is
-    // absent from GET /api/agents, so its own read counts here too — on its DM
-    // it is the *only* source of the conversation's agent.
-    participantsSettled:
-      !channelsPending
-      && !agentsPending
-      && !(isPersonalAssistantConversation && personalAssistantPending),
+    threadRoute: Boolean(threadId),
+    participantsSettled: areConversationParticipantsSettled({
+      agentsPending,
+      channelsPending,
+      isPersonalAssistantConversation,
+      personalAssistantPending,
+      systemAgentsPending,
+    }),
     personalAssistantAgent,
   })
-  const sessionHome = !threadId && activeChannel?.type === 'dm' && conversationAgent
-    ? {
-        agent: conversationAgent,
-        channelId: activeChannel.id,
-        busy: startAgentConversation.isPending,
-        error: sessionStartError,
-        onStart: (message?: string) => {
-          setSessionStartError(null)
-          startAgentConversation.mutate(
-            { agentId: conversationAgent.id, channelId: activeChannel.id, ...(message ? { message } : {}) },
-            {
-              onSuccess: (result) => {
-                void navigate(conversationPath(result.conversation), {
-                  state: message ? undefined : focusComposerState(),
-                })
-              },
-              onError: (error: unknown) => setSessionStartError(
-                formErrorMessage(error, t('compose.startError')),
-              ),
-            },
-          )
-        },
-      }
+  // An agent DM's conversations, for its column or its Conversations section.
+  const dmConversations = activeChannel?.type === 'dm' && conversationAgent
+    ? { activeThreadId: threadId ?? null, agent: conversationAgent, channelId: activeChannel.id }
     : null
+  const sessionHome = useAgentSessionHome({
+    activeChannel,
+    conversationAgent,
+    conversationsAt: conversationsColumnShown
+      ? 'column'
+      : conversationsTabAvailable ? 'tab' : 'none',
+    threadRoute: Boolean(threadId),
+  })
   const {
     chatToolAgents,
     closeTool,
@@ -214,8 +209,6 @@ export const ChannelsPage = () => {
     toolId,
   })
   const titleFavorite = useChannelTitleFavorite({ activeChannel, personalAssistantAgent })
-  const personalAssistantChannel =
-    personalAssistantState?.channel ?? activeChannel
   const callEligible =
     !isPersonalAssistantConversation && channelUsers.length >= 2
   // In a conversation the message reaches exactly one agent — that is what a
@@ -322,77 +315,82 @@ export const ChannelsPage = () => {
           messageSurface.replyThread.isClosing ? 'overflow-hidden' : '',
         ].join(' ')}
       >
-        {details.screen ?? <ChannelConversationSurface
-          sessionHome={sessionHome}
-          activeCall={activeCall}
-          activeChannel={activeChannel}
-          activeThreadId={activeThreadId ?? null}
-          conversation={conversationHeader}
-          agentMap={agentMap}
-          boundAgents={boundAgents}
-          callEligible={callEligible}
-          callStarting={callStarting}
-          voiceCallActive={voiceCall.isActive}
-          voiceCallSupported={voiceCallSupported}
-          channelLiveness={messageSurface.channelLiveness}
-          channelUsers={channelUsers}
-          personalAssistantPresences={activeChannel?.personalAssistantPresences ?? []}
-          chatDrop={messageSurface.chatDrop}
-          composePlaceholder={composePlaceholder}
-          composer={messageSurface.composer}
-          agentTabAvailable={agentTabAvailable}
-          agentsTabAvailable={agentsTabAvailable}
-          chatToolAgents={chatToolAgents}
-          conversationAgent={conversationAgent}
-          conversationRename={conversationRename}
-          documentSessions={messageSurface.documentSessions}
-          documentStore={messageSurface.documentStore}
-          executorLauncher={messageSurface.executorLauncher}
-          externalAgentIdentity={externalAgentIdentity}
-          feedItems={messageSurface.feedItems}
-          feedScroll={messageSurface.feedScroll}
-          messageHistory={{
-            initialQuery: messageSurface.messagesQuery,
-            hasOlder: Boolean(messageSurface.hasOlderThreadMessages),
-            isLoadingOlder: messageSurface.isLoadingOlderThreadMessages,
-            olderLoadFailed: messageSurface.olderThreadMessagesFailed,
-            retryOlder: messageSurface.feedScroll.loadOlder,
-          }}
-          isConversationSurface={isConversationSurface}
-          isExternalAgentConversation={isExternalAgentActiveChannel}
-          triggersTabAvailable={triggersTabAvailable}
-          todosTabAvailable={todosTabAvailable}
-          workThread={workThread}
-          isPersonalAssistantConversation={isPersonalAssistantConversation}
-          joinPending={messageSurface.joinChannel.isPending}
-          mentionEntities={messageSurface.mentionEntities}
-          messageActions={messageSurface.messageActions}
-          me={me}
-          pendingMessages={messageSurface.pendingMessages}
-          personalAssistantChannel={personalAssistantChannel}
-          personalAssistantState={personalAssistantState}
-          renderContent={messageSurface.renderContent}
-          replyThread={messageSurface.replyThread}
-          search={messageSurface.search}
-          shareRestricted={messageSurface.shareRestricted}
-          titleFavorite={titleFavorite}
-          token={token}
-          visibleActiveTab={visibleActiveTab}
-          onCallButton={onCallButton}
-          onCreateAgent={() => void navigate('/admin/agents/new', {
-            state: { returnTo: `${location.pathname}${location.search}` },
-          })}
-          onJoin={() => {
-            if (activeChannel) messageSurface.joinChannel.mutate({ channelId: activeChannel.id })
-          }}
-          onOpenChatTool={openToolScreen}
-          onOpenDetails={details.openDetails}
-          onOpenMembers={details.openMembers}
-          onSelectMessageAgent={setSelectedMessageAgent}
-          onSelectMessageUser={setSelectedMessageUser}
-          onToggleSearch={messageSurface.search.toggleSearch}
-          setActiveTab={setActiveTab}
-        />}
+        {/* The width the conversations column and the conversation share: what
+            `useConversationsColumnFit` measures, beside any panel on the right.
+            The column itself stands inside the surface, below its header. */}
+        <div className="flex min-h-0 min-w-0 flex-1" ref={conversationsColumn.ref}>
+          {details.screen ?? <ChannelConversationSurface
+            sessionHome={sessionHome}
+            conversationsColumn={conversationsColumnShown && dmConversations ? dmConversations : null}
+            conversationsTab={conversationsTabAvailable && dmConversations ? dmConversations : null}
+            activeCall={activeCall}
+            activeChannel={activeChannel}
+            activeThreadId={activeThreadId ?? null}
+            conversation={conversationHeader}
+            agentMap={agentMap}
+            boundAgents={boundAgents}
+            callEligible={callEligible}
+            callStarting={callStarting}
+            voiceCallActive={voiceCall.isActive}
+            voiceCallSupported={voiceCallSupported}
+            channelLiveness={messageSurface.channelLiveness}
+            channelUsers={channelUsers}
+            personalAssistantPresences={activeChannel?.personalAssistantPresences ?? []}
+            chatDrop={messageSurface.chatDrop}
+            composePlaceholder={composePlaceholder}
+            composer={messageSurface.composer}
+            agentTabAvailable={agentTabAvailable}
+            agentsTabAvailable={agentsTabAvailable}
+            chatToolAgents={chatToolAgents}
+            conversationAgent={conversationAgent}
+            conversationRename={conversationRename}
+            documentSessions={messageSurface.documentSessions}
+            documentStore={messageSurface.documentStore}
+            executorLauncher={messageSurface.executorLauncher}
+            externalAgentIdentity={externalAgentIdentity}
+            feedItems={messageSurface.feedItems}
+            feedScroll={messageSurface.feedScroll}
+            messageHistory={{
+              initialQuery: messageSurface.messagesQuery,
+              hasOlder: Boolean(messageSurface.hasOlderThreadMessages),
+              isLoadingOlder: messageSurface.isLoadingOlderThreadMessages,
+              olderLoadFailed: messageSurface.olderThreadMessagesFailed,
+              retryOlder: messageSurface.feedScroll.loadOlder,
+            }}
+            isConversationSurface={isConversationSurface}
+            isExternalAgentConversation={isExternalAgentActiveChannel}
+            triggersTabAvailable={triggersTabAvailable}
+            todosTabAvailable={todosTabAvailable}
+            workThread={workThread}
+            isPersonalAssistantConversation={isPersonalAssistantConversation}
+            joinPending={messageSurface.joinChannel.isPending}
+            mentionEntities={messageSurface.mentionEntities}
+            messageActions={messageSurface.messageActions}
+            me={me}
+            pendingMessages={messageSurface.pendingMessages}
+            renderContent={messageSurface.renderContent}
+            replyThread={messageSurface.replyThread}
+            search={messageSurface.search}
+            shareRestricted={messageSurface.shareRestricted}
+            titleFavorite={titleFavorite}
+            token={token}
+            visibleActiveTab={visibleActiveTab}
+            onCallButton={onCallButton}
+            onCreateAgent={() => void navigate('/admin/agents/new', {
+              state: { returnTo: `${location.pathname}${location.search}` },
+            })}
+            onJoin={() => {
+              if (activeChannel) messageSurface.joinChannel.mutate({ channelId: activeChannel.id })
+            }}
+            onOpenChatTool={openToolScreen}
+            onOpenDetails={details.openDetails}
+            onOpenMembers={details.openMembers}
+            onSelectMessageAgent={setSelectedMessageAgent}
+            onSelectMessageUser={setSelectedMessageUser}
+            onToggleSearch={messageSurface.search.toggleSearch}
+            setActiveTab={setActiveTab}
+          />}
+        </div>
 
         <ChannelOverlays
           activeCall={activeCall}

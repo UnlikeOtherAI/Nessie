@@ -33,6 +33,56 @@ file is the rule**.
   scoping) is what makes `agent_bind_channel` / `agent_trigger_create` usable on
   an agent the user merely named. Details: `CLAUDE.md` → "Personal assistant —
   team provisioning".
+- **The Personal Assistant holds every builtin, whatever its policy says.**
+  It is its person's own delegate, so its policy neither removes a builtin
+  (a stored `false` is ignored) nor has to add one (`requiresExplicitGrant`
+  needs no allow), and a builtin added later is held from the deploy that
+  adds it. The rule is one predicate, `isPersonalAssistantToolEligible` in
+  `@nessie/schemas`: everything except what a tool itself declares belongs to
+  another kind of agent — `identityDelegatedOnly` (a specialist's verb, which
+  the PA reaches through `agent_handoff`), `sharedAgentOnly` (an ordinary
+  agent's own collaboration verb, today `agent_peer_delegate`, whose handler
+  refuses every other kind). It is asked of callable builtins only
+  (`PERSONAL_ASSISTANT_BUILTIN_TOOL_IDS`, over `BUILTIN_TOOL_DEFINITIONS`): a
+  capability grant (`project_operator` — the PA reaches the operator verbs on
+  its own arm) and a workflow-only step tool are registry rows no agent holds.
+  The API resolves that set onto every `/api/tools` row as
+  `heldByPersonalAssistant`, and onto Admin › Tools' registry records under
+  the same name, so no client re-derives it. The worker's gate (`authorizeToolCall`) applies
+  it; every surface that reports whether an agent holds an explicit builtin
+  asks `agentHoldsExplicitBuiltin` (`@nessie/runtime`) instead of reading the
+  stored policy — the cloud browser's routes and private-access grant,
+  `browserEnabled`, Check access's Gmail/Calendar, mailbox and browser steps,
+  and the Designer's `agent_tool_access_inspect`. What still bounds the PA is
+  structural: the organisation's registry switch, `requiresLiveRequester`, a
+  presence's withholding in a shared room — a presence acts as its principal
+  while anyone in the room may be asking, so it keeps the old rule and an
+  explicit-grant builtin still waits for an explicit per-agent allow there
+  (`isWithheldFromPersonalAssistantPresence`) — a sub-agent's limits, and the
+  second decision a resource keeps for itself (a connected mailbox's access
+  row, which `setMailboxAgentAccess` refuses a system agent). To-dos stay off:
+  a to-do list belongs to one agent, the PA is one agent row shared by every
+  person in the organisation, and `loadAgentTodoPromptFacts` would put one
+  person's open to-dos into another's prompt, so its `todosEnabled` stays
+  false until to-dos are scoped per person. The PA's Access list
+  (`usePersonalAssistantToolCatalog`) renders the same rule from `/api/tools`,
+  every row on and no switch, and says "every built-in tool": connectors,
+  machines and connected-mailbox reach are decided elsewhere. Admin › Tools
+  shows the PA's row on an explicit builtin on and disabled
+  (`heldByPersonalAssistant` on the registry record). `ticket_board_create`
+  works for the PA as `POST /api/projects/:projectId/boards` does — the named
+  project, through `projectFor`, the gate every ticket tool's PA arm uses —
+  rather than refusing it as a non-shared agent. Like `project_create`, which
+  already makes a project with its first board, it is not
+  `requiresLiveRequester`: adding a board reshapes nothing somebody else set
+  up, which is what the live-turn rule on the column verbs protects. A PA
+  schedule holds the explicit-grant builtins too (it runs as the person who set
+  it up, on their own instruction): `send_message` posts as them, Gmail and
+  Calendar act on their account, and the sends each tool declares
+  `requiresApproval` still wait for their approval.
+  Pinned by `packages/runtime/test/personal-assistant-toolset.test.ts`,
+  `worker/test/tool-policy.test.ts`, `worker/test/db/personal-assistant-board-create.test.ts`
+  and `admin/test/agent-tool-access-catalog.test.ts`.
 - **Provider-linked call tools use this same route-mirroring pattern.**
   `meeting_link_create` and `call_start` are separate PA-only builtin ids:
   minting a provider link and ringing a channel have different blast radii, and
@@ -359,6 +409,51 @@ records those functions return (`ChannelRecord`, `AgentRecord`,
 `AgentTriggerRecord`, `CreateAgentTriggerBody`) moved to `@nessie/schemas` for
 the same reason; `api/src/contracts` re-exports them.
 
+## The Personal Assistant's own triggers
+
+The Personal Assistant holds triggers like any other agent: a schedule, an
+interval, a webhook, an event, or a manual run. One PA row serves the whole
+organisation, and every fire of a PA trigger acts as the person who set it
+up, so **a PA trigger is its author's own**. The rules live in
+`@nessie/team-admin` `personal-assistant-triggers.ts`, and every surface reads
+them from there:
+
+- **It acts as its author, whatever wakes it.** `createAgentTrigger` stamps
+  `createdByUserId` with the captured `launchOrigin` on every PA type, not
+  only on a schedule, and the worker's `resolveTriggerExecutionOrigin`
+  reconstructs that person for a webhook or an event exactly as for a
+  schedule (`worker/src/control/trigger-identity.test.ts`). The fire is still
+  not a live turn: `requiresLiveRequester` tools stay closed to it, as they
+  do on a `schedule_task` fire. `POST /api/triggers/:id/reauthorize` repairs
+  a PA trigger of any type, since each carries the identity it re-stamps.
+- **Only its author sees or changes it.** `resolveAgentTriggerHolder` answers
+  the PA with the caller's own triggers on it (`config.createdByUserId`), and
+  `isAgentTriggerAccessibleToActor` gives every by-id route the same answer,
+  so another owner's read, edit, pause or delete is "not found".
+  `GET /api/triggers`, `/api/triggers/scheduled` and the admin overview list a
+  viewer's own PA triggers and nobody else's. Anyone else changing one would
+  steer somebody's assistant as them. Managing triggers stays an
+  organisation owner's action, as it is for every agent.
+- **It posts only into its author's own PA conversation, and holds no
+  agent-only type.** A create or a retarget anywhere else is refused
+  (`TRIGGER_TARGET_INVALID` on `targetChannelId`), and so is a
+  `ticket_changed` or `document_changed` trigger (`TRIGGER_TYPE_UNAVAILABLE`
+  on `type`): those start work in a project channel.
+- **Where a person reaches it.** The Triggers tab of their own PA
+  conversation (`AgentTriggerPanel`, offered to an owner by
+  `isConversationTriggersTabAvailable`, which mirrors the holder rule through
+  `holdsTriggers`), and Automations, where the registry adds the viewer's
+  own PA record because `GET /api/agents` leaves it out. The editor offers
+  the PA only the types it may hold, and a board column's or a folder's
+  doorway never offers it (`agentsForTriggerType`). A global agent holds no
+  trigger, so its conversation offers no Triggers tab. The PA's shared agent
+  page has no Schedule tab: its triggers are personal and live in each
+  person's own conversation.
+
+`schedule_task` still writes the same rows from chat, for any member, and
+they appear on their author's Triggers tab. `agent_trigger_*` still refuse
+the PA: they act on another agent.
+
 ## Saved browser accounts and model plans
 
 `account_connections_list` is a metadata-only read for the Personal Assistant
@@ -390,17 +485,15 @@ change browser scope or model billing.
 
 ## Integration setup on demand
 
-The PA and conversational Agent Designer's small routing instruction points to `tool_spec({ integration })` for
-one of `email`, `calendar`, `communications`, `apps`, `browser`, `model_plans`,
-or `computers`. The returned guide contains setup steps, the existing Settings
-doorway and only tool names available in the current run. It reads no accounts,
-returns no schemas and grants no access. The model then requests exact schemas
-with `tool_spec({ names })` for the next operation only. Selection follows the
-conversation; code does not classify message text.
-
-Integration builtin families for both assistants remain compact stubs even when explicitly granted
-or below the usual inline threshold. PA MCP tools always use find/load/drop.
-See [the integration map](../plans/2026-09-26-personal-assistant-integration-discovery.md)
-for provider coverage, remaining gaps and the setup flow. Existing email,
-communication, app, secret and permission cards are the in-conversation doors;
-Settings remains their owning surface.
+Every inference boundary carries the same execution-scoped `tool_catalog`
+snapshot: bounded capability briefs, paginated guides, and only the exact
+operations the model selected. Builtins, connected apps and local computers
+use the same list/open/load/release gateway. A guide comes from the operation's
+authoritative definition and grants no access; the per-call route and approval
+gates still decide execution. The model chooses structured capability and
+operation IDs, without code reading the user's wording. A Personal Assistant
+discovers agent creation and redesign as a specialist-assisted capability and
+uses `agent_handoff` to the Agent Designer; the Designer's protected verbs do
+not become direct PA authority. Existing email, communication, app, secret and
+permission cards remain the in-conversation doors; Settings remains their
+owning surface.

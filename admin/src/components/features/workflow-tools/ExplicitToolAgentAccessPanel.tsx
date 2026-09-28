@@ -18,6 +18,14 @@ type ExplicitToolAgentAccessPanelProps = {
   tool: McpToolRegistryRecord
 }
 
+/**
+ * The Personal Assistant holds every builtin it is eligible for whatever its
+ * policy says (the worker's gate), so its row on such a tool is on and is not
+ * a switch: turning it off would change nothing the assistant can do.
+ */
+const heldByPersonalAssistant = (target: AgentToolPolicyTarget, tool: McpToolRegistryRecord): boolean =>
+  target.agentKind === 'personal_assistant' && tool.heldByPersonalAssistant === true
+
 const ExplicitPolicyRow = ({
   target,
   tool,
@@ -29,12 +37,13 @@ const ExplicitPolicyRow = ({
 }) => {
   const { t } = useTranslation('workflowTools')
   const setPolicy = useSetAgentToolPolicyEntry()
-  const baseline = target.toolPolicy[tool.policyKey] === true
+  const alwaysHeld = heldByPersonalAssistant(target, tool)
+  const baseline = alwaysHeld || target.toolPolicy[tool.policyKey] === true
   const [override, setOverride] = useState<boolean>()
   const [error, setError] = useState<string | null>(null)
   const checked = override ?? baseline
-  const updaterManaged =
-    tool.toolId === 'deep_water_run_update'
+  const updaterManaged = !alwaysHeld
+    && tool.toolId === 'deep_water_run_update'
     && baseline
     && (
       Object.entries(target.toolPolicy).some(
@@ -81,7 +90,7 @@ const ExplicitPolicyRow = ({
         <div className={setPolicy.isPending ? 'opacity-50' : ''}>
           <Switch
             checked={checked}
-            disabled={updaterManaged}
+            disabled={updaterManaged || alwaysHeld}
             label={t(checked ? 'access.revoke' : 'access.grant', {
               tool: tool.label,
               agent: target.name,
@@ -97,6 +106,11 @@ const ExplicitPolicyRow = ({
           {t('access.managedTitle')}
         </div>
       ) : null}
+      {alwaysHeld ? (
+        <div className="mt-1 text-[11px] text-[color:var(--tx3)]">
+          {t('access.personalAssistantAlwaysHeld')}
+        </div>
+      ) : null}
     </Row>
   )
 }
@@ -108,7 +122,7 @@ export const ExplicitToolAgentAccessPanel = ({
 }: ExplicitToolAgentAccessPanelProps) => {
   const { t } = useTranslation('workflowTools')
   const grantedCount = targets.filter(
-    (target) => target.toolPolicy[tool.policyKey] === true,
+    (target) => heldByPersonalAssistant(target, tool) || target.toolPolicy[tool.policyKey] === true,
   ).length
 
   if (targets.length === 0) {

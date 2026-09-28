@@ -27,6 +27,28 @@ export const AgentMailboxPage = lazy(() =>
 export const ConnectedMailPage = lazy(() =>
   import('./pages/ConnectedMailPage').then((m) => ({ default: m.ConnectedMailPage })),
 )
+export const CommsPage = lazy(() =>
+  import('./pages/CommsPage').then((m) => ({ default: m.CommsPage })),
+)
+export const CommsDashboardPage = lazy(() =>
+  import('./pages/comms/CommsDashboardPage').then((m) => ({ default: m.CommsDashboardPage })),
+)
+export const CommsAccountsPage = lazy(() =>
+
+  import('./pages/CommsAccountsPage').then((m) => ({ default: m.CommsAccountsPage })),
+)
+export const CommsCustomersPage = lazy(() =>
+  import('./pages/comms/CommsCustomersPage').then((m) => ({ default: m.CommsCustomersPage })),
+)
+export const CommsCustomerDetailPage = lazy(() =>
+  import('./pages/comms/CommsCustomerDetailPage').then((m) => ({ default: m.CommsCustomerDetailPage })),
+)
+export const CommsCrmSettingsPage = lazy(() =>
+  import('./pages/comms/CommsCrmSettingsPage').then((m) => ({ default: m.CommsCrmSettingsPage })),
+)
+export const CommsSavedRepliesPage = lazy(() =>
+  import('./pages/comms/CommsSavedRepliesPage').then((m) => ({ default: m.CommsSavedRepliesPage })),
+)
 export const AgentDetailPage = lazy(() =>
   import('./pages/AgentDetailPage').then((m) => ({ default: m.AgentDetailPage })),
 )
@@ -196,3 +218,6 @@ export const SecurityPage = lazy(() =>
 export const PairedAgentDetailPage = lazy(() =>
   import('./pages/settings/PairedAgentDetailPage').then((m) => ({ default: m.PairedAgentDetailPage })),
 )
+
+export const GooglePage = lazy(() => import('./pages/settings/GooglePage').then((m) => ({ default: m.GooglePage })))
+export const GoogleAccountPage = lazy(() => import('./pages/settings/AccountPage').then((m) => ({ default: m.GoogleAccountPage })))

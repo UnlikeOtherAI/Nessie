@@ -1,6 +1,9 @@
 # Executor terminal sessions
 
-Status: implemented; release gated by PR checks.
+Status: implemented; release gated by PR checks. The locally configured
+program described below was later replaced: a terminal now starts the program
+the agent names under the computer's command rules
+([terminal sessions](../executor-protocol/terminal-sessions.md#what-a-terminal-may-start)).
 
 The owning surface is an executor's session detail, reached from its Local
 apps session list and from a link returned to an agent supervising a session.

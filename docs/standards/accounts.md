@@ -29,7 +29,10 @@ accounts".
   guesses which table an id belongs to; `computer:<id>` is accepted by the
   grant routes only. A person's own account opens at
   `/settings/accounts/<kind>:<id>`, a team's or the company's at
-  `/admin/connections/<kind>:<id>` — one page component either way.
+  `/admin/connections/<kind>:<id>` — one page component either way. Google
+  accounts use `/settings/google/comms:<id>` under Personal → Google, with
+  that same page component; old personal account links redirect there. Its
+  list reuses `AccountsList` over the Google rows of the same entitled read.
 - **Scope is the address's, never the session's.** `?scope=me` is the
   viewer's own accounts; `team:<id>` a team's shared mailboxes and cloud
   browser account; `organisation` the company's cloud browser account. A team
@@ -73,6 +76,11 @@ accounts".
   nothing. An account, agent or conversation the viewer cannot see is not
   found; a refusal names no other person's account and no conversation the
   viewer cannot open. An account no agent uses has nothing to check (`409`).
+  User-scoped app operations default on for that requester unless explicitly
+  denied. A shared non-explicit operation also defaults on inside its scope;
+  a protected operation needs a current descriptor grant. A catalogue's
+  default label reports sparse policy, while this read reports the effective
+  requester, scope, grant and credential outcome.
 - **Used in names only what the viewer may see.** `GET /api/accounts/:id`
   lists what depends on the account from each store's own relation — access
   rows, standing send permissions, automations whose filter names the

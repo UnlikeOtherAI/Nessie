@@ -162,6 +162,7 @@
     "details": "Podrobnosti"
   },
   "tabs": {
+    "conversations": "Konverzace",
     "messages": "Zprávy",
     "files": "Soubory",
     "agent": "Agent",
@@ -258,6 +259,10 @@
     "restart": "Restartovat"
   },
   "thinking": {
+    "status": {
+      "checking_completion": "Kontroluji, zda je odpověď úplná…",
+      "continuing": "Pokračuji v požadované práci…"
+    },
     "loading": "Přemýšlí…",
     "viewProcess": "Zobrazit myšlenkový postup agenta {{name}}"
   },
@@ -320,6 +325,7 @@
     "edit": "Upravit agenta",
     "instructions": "Pokyny",
     "noSystemPrompt": "Pro tohoto agenta zatím nejsou nakonfigurovány žádné systémové pokyny.",
+    "noCustomSystemPrompt": "Není nastaven žádný vlastní systémový pokyn.",
     "tools": "Nástroje",
     "toolsDescription": "Vše, k čemu má {{name}} při běhu přístup.",
     "open": "Otevřít agenta"
@@ -856,9 +862,7 @@
   },
   "googleScope": {
     "needed": "Je potřeba oprávnění",
-    "startError": "Žádost o oprávnění se nepodařilo spustit. Zkuste to znovu.",
-    "opening": "Otevírání…",
-    "grant": "Udělit"
+    "connectNeeded": "Je potřeba účet Google"
   },
   "workflowRun": {
     "view": "Zobrazit běh",
@@ -1033,5 +1037,11 @@
     },
     "peopleCount": "{{count}} lidí",
     "agentCount": "{{count}} agentů"
+  },
+  "emailCard": {
+    "showWhole": "Zobrazit celý e-mail",
+    "unknownSender": "Neznámý odesílatel",
+    "noSubject": "(Bez předmětu)",
+    "retry": "Zkusit znovu"
   }
 }

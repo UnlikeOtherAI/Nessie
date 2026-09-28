@@ -5,7 +5,7 @@
 import type { ToolCallAttachment } from '@nessie/schemas'
 import { readableThinking, readableToolProgress } from './thinking-presentation'
 
-export type ThinkingEntryKind = 'reasoning' | 'tool'
+export type ThinkingEntryKind = 'reasoning' | 'tool' | 'status'
 
 // One coalesced flush of an agent's thought process. `id` is the durable
 // `run_thinking_chunks` id (a stringified BigInt); it is absent only for an
@@ -181,12 +181,13 @@ export const toThinkingBlocks = (entries: ThinkingEntry[]): ThinkingBlock[] => {
     }
 
     flushReasoning()
-    const text = readableToolProgress(entry.content.trim())
+    const text = entry.kind === 'tool'
+      ? readableToolProgress(entry.content.trim()) : readableThinking(entry.content.trim())
     if (text) {
       blocks.push({
         ...(entry.attachments?.length ? { attachments: entry.attachments } : {}),
-        key: `tool-${key}`,
-        kind: 'tool',
+        key: `${entry.kind}-${key}`,
+        kind: entry.kind,
         text,
       })
     }
@@ -217,8 +218,13 @@ export const toThinkingLines = (
 ): ThinkingBlock[] => {
   const lines: ThinkingBlock[] = []
 
-  for (const block of toThinkingBlocks(entries)) {
-    if (block.kind === 'tool') {
+  // Platform activity is an explicit boundary, not a guess from the text.
+  // A new thought/tool after it replaces that status; the full log keeps both.
+  let statusAt = entries.length - 1
+  while (statusAt >= 0 && entries[statusAt]?.kind !== 'status') statusAt -= 1
+  const current = statusAt < 0 ? entries : entries.slice(statusAt + (statusAt < entries.length - 1 ? 1 : 0))
+  for (const block of toThinkingBlocks(current)) {
+    if (block.kind !== 'reasoning') {
       lines.push(block)
       continue
     }

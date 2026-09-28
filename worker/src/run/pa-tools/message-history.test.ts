@@ -1,0 +1,190 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+
+import type { Prisma } from '@prisma/client'
+
+import type { BuiltinToolRuntimeContext } from '../tool-types.js'
+import {
+  encodeHistoryCursor,
+  MESSAGE_HISTORY_DEFAULT_LIMIT,
+  MESSAGE_HISTORY_MAX_LIMIT,
+  parseHistoryCursor,
+  runMessageHistoryTool,
+} from './message-history.js'
+
+const ORGANIZATION_ID = '00000000-0000-4000-8000-000000000001'
+const CHANNEL_ID = '00000000-0000-4000-8000-000000000002'
+const OTHER_CHANNEL_ID = '00000000-0000-4000-8000-000000000099'
+const AGENT_ID = '00000000-0000-4000-8000-000000000005'
+const THREAD_ID = '00000000-0000-4000-8000-000000000008'
+const AUTHOR_ID = '00000000-0000-4000-8000-000000000003'
+
+const messageId = (index: number): string =>
+  `00000000-0000-4000-8000-${String(1000 + index).padStart(12, '0')}`
+
+const row = (index: number, overrides: Record<string, unknown> = {}) => ({
+  agent_id: AGENT_ID,
+  author_name: 'Morning Joke',
+  channel_id: CHANNEL_ID,
+  channel_label: 'random',
+  channel_visibility: 'public',
+  content: `Joke number ${index}`,
+  created_at: new Date(Date.UTC(2026, 8, 27, 12, 0, 0) - index * 60_000),
+  id: messageId(index),
+  metadata: {},
+  on_behalf_of_user_id: null,
+  role: 'assistant',
+  root_message_id: null,
+  thread_id: THREAD_ID,
+  user_id: null,
+  ...overrides,
+})
+
+const makeContext = (rows: ReturnType<typeof row>[]) => {
+  const queries: Prisma.Sql[] = []
+  const recorded: Array<{ scopeId: string; scopeType: string }> = []
+  const privateSources: unknown[] = []
+  const context = {
+    agentId: AGENT_ID,
+    agentKind: 'shared',
+    actorContext: {
+      actionContext: { effectiveUserId: AUTHOR_ID },
+      actor: { actorId: AUTHOR_ID, actorType: 'user', roles: ['member'] },
+      tenant: { organizationId: ORGANIZATION_ID },
+    },
+    channel: { id: CHANNEL_ID, organizationId: ORGANIZATION_ID, systemChannelType: null },
+    consumedSources: {
+      add: (scope: { scopeId: string; scopeType: string }) => { recorded.push(scope) },
+      addPrivateConversationSource: (source: unknown) => { privateSources.push(source) },
+    },
+    memoryCaptureConfig: {
+      pool: {
+        query: async (sql: string) => {
+          if (sql.includes('FROM channels c')) {
+            return { rowCount: 1, rows: [{ id: CHANNEL_ID, projectId: null, teamId: null }] }
+          }
+          if (sql.includes('FROM agents')) {
+            return { rowCount: 1, rows: [{ projectId: null, teamId: null }] }
+          }
+          if (sql.includes('FROM organization_members')) {
+            return { rowCount: 1, rows: [{}] }
+          }
+          return { rowCount: 0, rows: [] }
+        },
+      },
+    },
+    prisma: {
+      $queryRaw: async (query: Prisma.Sql) => {
+        queries.push(query)
+        return rows
+      },
+      agent: { findMany: async () => [] },
+      channel: { findFirst: async () => null, findMany: async () => [] },
+      channelMember: { findMany: async () => [] },
+      messageDisclosureSource: { findMany: async () => [] },
+      organization: { findUnique: async () => ({ externalOrgId: null }) },
+      organizationMember: { findFirst: async () => ({ id: 'membership' }) },
+      productAccountLink: { findUnique: async () => null },
+      projectMember: { findMany: async () => [] },
+      teamMember: { findMany: async () => [] },
+    },
+  } as unknown as BuiltinToolRuntimeContext
+  return { context, privateSources, queries, recorded }
+}
+
+test('a cursor round-trips, and anything else is refused', () => {
+  const first = row(1)
+  const cursor = parseHistoryCursor(encodeHistoryCursor(first))
+  assert.equal(cursor.id, first.id)
+  assert.equal(cursor.createdAt.getTime(), first.created_at.getTime())
+
+  for (const bad of ['', 'yesterday', '2026-09-27T12:00:00.000Z', `2026-09-27T12:00:00.000Z|not-a-uuid`,
+    `nonsense|${first.id}`, `2026-09-27T12:00:00.000Z|${first.id}|extra`]) {
+    assert.throws(() => parseHistoryCursor(bad), /nextBefore/)
+  }
+})
+
+test('with no channel named, the read is of the run\'s own conversation', async () => {
+  const { context, queries } = makeContext([row(1), row(2)])
+
+  const result = await runMessageHistoryTool(context, {})
+
+  assert.match(result.outputPreview, /^Messages in #random, newest first \(2\)/)
+  assert.match(result.outputPreview, /Morning Joke \(you\)/)
+  assert.match(result.outputPreview, /Joke number 1\n/)
+  assert.match(result.outputPreview, /No earlier messages\.$/)
+  assert.ok(queries[0]?.values.includes(CHANNEL_ID))
+  // One row past the page is asked for, to know whether a cursor is owed.
+  assert.ok(queries[0]?.values.includes(MESSAGE_HISTORY_DEFAULT_LIMIT + 1))
+})
+
+test('a full page ends with the cursor for the page before it', async () => {
+  const rows = [row(1), row(2), row(3)]
+  const { context } = makeContext(rows)
+
+  const result = await runMessageHistoryTool(context, { limit: 2 })
+
+  assert.match(result.outputPreview, /newest first \(2\)/)
+  assert.doesNotMatch(result.outputPreview, /Joke number 3/)
+  const expected = encodeHistoryCursor(rows[1]!)
+  assert.ok(result.outputPreview.endsWith(`nextBefore=${expected}`))
+})
+
+test('the limit is clamped and `mine` and `before` reach the query', async () => {
+  const { context, queries } = makeContext([])
+  const cursor = encodeHistoryCursor(row(7))
+
+  const result = await runMessageHistoryTool(context, { before: cursor, limit: 5_000, mine: true })
+
+  assert.equal(result.outputPreview, 'No earlier messages.')
+  const query = queries[0]
+  assert.ok(query)
+  assert.ok(query.values.includes(MESSAGE_HISTORY_MAX_LIMIT + 1))
+  assert.ok(query.values.includes(AGENT_ID))
+  assert.ok(query.values.includes(messageId(7)))
+  assert.match(query.sql, /m\."agent_id" = /)
+  assert.match(query.sql, /\(m\."created_at", m\."id"\) < /)
+})
+
+test('a conversation the run cannot read is refused before any query', async () => {
+  const { context, queries } = makeContext([row(1)])
+
+  const result = await runMessageHistoryTool(context, { channelId: OTHER_CHANNEL_ID })
+
+  assert.equal(result.outputPreview, 'That conversation is not one you can read.')
+  assert.equal(queries.length, 0)
+})
+
+test('only unrestricted, undeleted messages are read', async () => {
+  const { context, queries } = makeContext([row(1)])
+
+  await runMessageHistoryTool(context, {})
+
+  assert.match(queries[0]?.sql ?? '', /m\."deleted_at" IS NULL/)
+  assert.match(queries[0]?.sql ?? '', /message_basis_scopes/)
+  assert.match(queries[0]?.sql ?? '', /m\."role" <> 'system'/)
+})
+
+test('reading a private conversation stamps the run; a public one does not', async () => {
+  const open = makeContext([row(1)])
+  await runMessageHistoryTool(open.context, {})
+  assert.deepEqual(open.recorded, [])
+  assert.deepEqual(open.privateSources, [])
+
+  const closed = makeContext([row(1, { channel_visibility: 'private', user_id: AUTHOR_ID, agent_id: null })])
+  await runMessageHistoryTool(closed.context, {})
+  assert.deepEqual(closed.recorded, [{ scopeId: CHANNEL_ID, scopeType: 'channel' }])
+  assert.equal(closed.privateSources.length, 1)
+})
+
+test('a long message is cut, and a reply is marked as one', async () => {
+  const { context } = makeContext([
+    row(1, { content: `${'word '.repeat(400)}end`, root_message_id: messageId(50) }),
+  ])
+
+  const result = await runMessageHistoryTool(context, {})
+
+  assert.match(result.outputPreview, /in a reply thread/)
+  assert.match(result.outputPreview, /…/)
+  assert.doesNotMatch(result.outputPreview, /end\n/)
+})

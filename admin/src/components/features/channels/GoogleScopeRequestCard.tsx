@@ -1,41 +1,52 @@
-import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import {
+  GoogleCapabilityIdSchema,
+  GoogleScopeRequestRemedySchema,
+  type GoogleScopeRequestRemedy,
+} from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import type { GoogleCapabilityId } from '../../../lib/api-client'
-import {
-  useCommsConnections,
-  useStartCommsConnection,
-} from '../../../facades/connections/hooks'
+import { GoogleCapabilityIcon } from '../google/GoogleProductIcon'
 
 /**
- * The in-chat permission request.
+ * The in-chat Google request.
  *
- * Posted by a Google tool that hit a missing scope, from
- * `{ card: { kind: 'google_scope_request', capabilityId } }`. The capability id
- * is server-authored — it comes from the tool that failed, never from model
- * output — so this card cannot be talked into asking for something broader.
+ * Posted by a Google tool that hit a missing scope, or found no usable Google
+ * account at all, from
+ * `{ card: { kind: 'google_scope_request', capabilityId, remedy } }`. Both
+ * fields are server-authored — they come from the tool that failed, never from
+ * model output — so this card cannot be talked into asking for something
+ * broader.
  *
- * It exists so a missing permission is recoverable in the conversation where
- * the person is standing, rather than a refusal they have to go elsewhere to
- * act on.
+ * Its action opens Personal → Google, which offers the first connection when
+ * the person has no Google account and lists their accounts otherwise. With
+ * `remedy: 'connect'` there is no account to grant a permission on yet, so the
+ * card asks for an account and its button says Connect Google. A card written
+ * before the remedy existed reads as a permission request.
  */
 
-const CAPABILITY_IDS = new Set<GoogleCapabilityId>([
-  'gmail.read', 'gmail.compose', 'gmail.send', 'gmail.modify',
-  'calendar.read', 'calendar.freebusy', 'calendar.write', 'meet.create', 'contacts.read',
-])
+const CAPABILITY_IDS = new Set<string>(GoogleCapabilityIdSchema.options)
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   Boolean(value) && typeof value === 'object' && !Array.isArray(value)
 
+export type GoogleScopeRequest = {
+  capabilityId: GoogleCapabilityId
+  remedy: GoogleScopeRequestRemedy
+}
+
 export const readGoogleScopeRequest = (
   metadata: Record<string, unknown> | undefined,
-): GoogleCapabilityId | null => {
+): GoogleScopeRequest | null => {
   const card = metadata?.card
   if (!isRecord(card) || card.kind !== 'google_scope_request') return null
   const id = card.capabilityId
-  return typeof id === 'string' && CAPABILITY_IDS.has(id as GoogleCapabilityId)
-    ? (id as GoogleCapabilityId)
-    : null
+  if (typeof id !== 'string' || !CAPABILITY_IDS.has(id)) return null
+  const remedy = GoogleScopeRequestRemedySchema.safeParse(card.remedy)
+  return {
+    capabilityId: id as GoogleCapabilityId,
+    remedy: remedy.success ? remedy.data : 'grant',
+  }
 }
 
 export const GoogleScopeRequestCard = ({
@@ -44,43 +55,13 @@ export const GoogleScopeRequestCard = ({
   metadata: Record<string, unknown> | undefined
 }) => {
   const { t } = useTranslation(['channels', 'settingsConnections'])
-  const capabilityId = readGoogleScopeRequest(metadata)
-  const connections = useCommsConnections()
-  const start = useStartCommsConnection()
-  const [error, setError] = useState<string | null>(null)
+  const request = readGoogleScopeRequest(metadata)
 
-  if (!capabilityId) return null
+  if (!request) return null
+  const { capabilityId } = request
+  const connect = request.remedy === 'connect'
   const capabilityLabel = t(`googleCapability.${capabilityId}.label`, { ns: 'settingsConnections' })
   const capabilityDescription = t(`googleCapability.${capabilityId}.description`, { ns: 'settingsConnections' })
-
-  const google = connections.data?.connections.find(
-    (entry) => entry.provider === 'google' && entry.status === 'active',
-  )
-
-  const grant = async () => {
-    setError(null)
-    // Opened synchronously inside the click, then pointed when the mutation
-    // resolves: a `window.open` after an await is outside the gesture stack and
-    // Safari and popup-strict Chrome block it.
-    const popup = window.open('', '_blank', 'noopener,noreferrer')
-    try {
-      const result = await start.mutateAsync({
-        provider: 'google',
-        capabilities: [capabilityId],
-        // Widen the existing connection when there is one, so granting here
-        // never creates a second account or narrows what is already held.
-        ...(google ? { connectionId: google.id } : {}),
-      })
-      if (popup) {
-        popup.location.href = result.authorizeUrl
-      } else {
-        window.open(result.authorizeUrl, '_blank', 'noopener,noreferrer')
-      }
-    } catch {
-      popup?.close()
-      setError(t('googleScope.startError'))
-    }
-  }
 
   return (
     <div
@@ -88,27 +69,21 @@ export const GoogleScopeRequestCard = ({
       data-testid="google-scope-request-card"
     >
       <span className="text-[11px] font-semibold uppercase text-[color:var(--tx3)]">
-        {t('googleScope.needed')}
+        {connect ? t('googleScope.connectNeeded') : t('googleScope.needed')}
       </span>
-      <div className="mt-1 text-sm font-semibold text-[color:var(--tx)]">
+      <div className="mt-1 flex items-center gap-2 text-sm font-semibold text-[color:var(--tx)]">
+        <GoogleCapabilityIcon capabilityId={capabilityId} size={18} />
         {capabilityLabel}
       </div>
       <p className="mt-1 text-sm leading-6 text-[color:var(--tx2)]">
         {capabilityDescription}
       </p>
-      {error ? (
-        <p className="mt-1 text-[11px] text-[color:var(--danger-text)]">{error}</p>
-      ) : null}
       <div className="mt-3">
-        <button
-          className="admin-button admin-button-primary"
-          data-testid="google-scope-grant"
-          disabled={start.isPending}
-          onClick={() => void grant()}
-          type="button"
-        >
-          {start.isPending ? t('googleScope.opening') : t('googleScope.grant')}
-        </button>
+        <Link className="admin-button admin-button-primary" data-testid="google-scope-grant" to="/settings/google">
+          {connect
+            ? t('googlePage.connect', { ns: 'settingsConnections' })
+            : t('googlePage.manage', { ns: 'settingsConnections' })}
+        </Link>
       </div>
     </div>
   )

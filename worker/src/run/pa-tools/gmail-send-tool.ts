@@ -64,10 +64,12 @@ export const runGmailDraftSendTool = async (
     throw new Error('This approval is not bound to this Gmail connection.')
   }
   if (!consented && !approved) {
+    // Standing send approval lives on the account's own page, under Acting on
+    // your behalf.
     throw new Error(
         'I need approval before sending that. Open the draft in Mail and use '
         + 'its Send button, or let me send on your behalf from '
-        + '/settings/accounts.',
+        + `/settings/google/comms:${draft.connectionId}.`,
     )
   }
   const encryptionSecret = context.atRestEncryptionKeyRing

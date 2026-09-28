@@ -162,6 +162,7 @@
     "details": "Détails"
   },
   "tabs": {
+    "conversations": "Conversations",
     "messages": "Messages",
     "files": "Fichiers",
     "agent": "Agent",
@@ -258,6 +259,10 @@
     "restart": "Redémarrer"
   },
   "thinking": {
+    "status": {
+      "checking_completion": "Vérification que la réponse est complète…",
+      "continuing": "Poursuite du travail demandé…"
+    },
     "loading": "Réflexion…",
     "viewProcess": "Voir le raisonnement de {{name}}"
   },
@@ -320,6 +325,7 @@
     "edit": "Modifier l’agent",
     "instructions": "Instructions",
     "noSystemPrompt": "Aucun prompt système n’est encore configuré pour cet agent.",
+    "noCustomSystemPrompt": "Aucun prompt système personnalisé configuré.",
     "tools": "Outils",
     "toolsDescription": "Tout ce à quoi {{name}} peut accéder pendant une exécution.",
     "open": "Ouvrir l’agent"
@@ -856,9 +862,7 @@
   },
   "googleScope": {
     "needed": "Autorisation requise",
-    "startError": "Impossible de lancer la demande d’autorisation. Réessayez.",
-    "opening": "Ouverture…",
-    "grant": "Autoriser"
+    "connectNeeded": "Compte Google requis"
   },
   "workflowRun": {
     "view": "Afficher l’exécution",
@@ -1033,5 +1037,11 @@
     "peopleCount_few": "{{count}} personnes",
     "agentCount": "{{count}} agents",
     "agentCount_few": "{{count}} agents"
+  },
+  "emailCard": {
+    "showWhole": "Afficher tout le message",
+    "unknownSender": "Expéditeur inconnu",
+    "noSubject": "(Sans objet)",
+    "retry": "Réessayer"
   }
 }

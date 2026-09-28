@@ -94,6 +94,7 @@ export const runMailPresentTool = async (
     inputSummary: `source=${args.source}; mode=${args.mode}; account=${args.accountId}`,
     outputPreview: JSON.stringify(output),
     toolName: 'mail_present',
+    deliveredToConversation: true,
   }
 }
 

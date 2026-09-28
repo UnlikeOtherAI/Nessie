@@ -23,6 +23,9 @@ export const externalAuthRedirectUri = (): string =>
     : `${window.location.origin}/login`
 
 export type ExternalSignInOptions = {
+  // Sign another account in beside the current one; the provider shows its
+  // account chooser instead of reusing the account it is signed into.
+  addAccount?: boolean
   // App route to land on after the exchange completes (defaults to /channels).
   returnPath?: string
   // Exact external team a reauthorization flow must land on.
@@ -70,6 +73,7 @@ export const startExternalSignIn = async (
   // weakening the PKCE single-flight rule.
   const replacePendingState = readPendingExternalAuth()?.state
   const { authorizeUrl, state: launchedState } = await beginExternalAuth({
+    ...(options.addAccount ? { addAccount: true } : {}),
     providerId,
     ...(replacePendingState ? { replacePendingState } : {}),
     redirectUri,
@@ -93,6 +97,18 @@ export const startExternalSignIn = async (
  * were. A completed switch lands on `/channels`, because the old team's
  * routes do not resolve in the new one.
  */
+export const startAddAccount = async (input: {
+  providerId: string
+  theme: SignInTheme
+}): Promise<void> =>
+  // As with a team switch, the captured route is for the unhappy path only: a
+  // cancelled or failed sign-in changed nothing, so the person stays where they
+  // were, while an added account opens at its own home (`/channels`).
+  startExternalSignIn(input.providerId, input.theme, {
+    addAccount: true,
+    returnPath: window.location.pathname + window.location.search,
+  })
+
 export const startTeamSwitchReauthorization = async (input: {
   providerId: string
   targetTeam: PendingExternalAuthTarget

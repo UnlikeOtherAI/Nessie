@@ -376,6 +376,8 @@ withFixture('only an unstarted brief is failed without a research, and the origi
         projectId: fixture.ids.project,
         teamId: fixture.ids.team,
         channelId: fixture.ids.channel,
+        // An ordinary room: nobody is its sole reader.
+        soleReaderUserId: null,
       },
       boundAgentIds: [fixture.ids.agent],
     },

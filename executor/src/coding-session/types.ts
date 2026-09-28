@@ -17,6 +17,13 @@ export const CODING_SESSION_PROTOCOL_VERSION = 1
 export const CODING_AGENT_NAMES = ['claude', 'codex', 'terminal'] as const
 export type CodingAgentName = typeof CODING_AGENT_NAMES[number]
 
+/**
+ * The agents a configuration names. A `terminal` session is built in: it
+ * starts the program the agent names, under the computer's command rules.
+ */
+export const STRUCTURED_CODING_AGENT_NAMES = ['claude', 'codex'] as const
+export type StructuredCodingAgentName = typeof STRUCTURED_CODING_AGENT_NAMES[number]
+
 export type CodingSessionStatus =
   | 'starting'
   | 'working'
@@ -36,11 +43,16 @@ export type CodingSessionMeta = {
   sessionId: string
   ownerKey: string
   agent: CodingAgentName
+  /** A terminal session's is `terminal`: it runs in `cwd`, which no root need contain. */
   rootName: string
   /** Root-relative and normalised; `.` is the root itself. */
   path: string
   title: string
   createdAt: string
+  /** A terminal session's program and arguments, exactly as the command rules permitted them. */
+  command?: string[]
+  /** A terminal session's absolute working directory. */
+  cwd?: string
 }
 
 export type CodingPermissionDenial = { tool: string; summary: string }
@@ -106,6 +118,8 @@ export type CodingSessionState = {
   queued: number
   /** Background tasks the agent left running; they hold no turn open, and one finishing starts a turn of its own. */
   backgroundTasks?: number
+  /** How a terminal session's program exited, once it has. */
+  exitCode?: number
 }
 
 /**

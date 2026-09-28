@@ -23,9 +23,6 @@ type TriggerTypePickerProps = {
   value: TriggerType
 }
 
-/** The types only an agent can hold. */
-export const AGENT_ONLY_TRIGGER_TYPES: readonly TriggerType[] = ['ticket_changed', 'document_changed']
-
 const typeOptions = (t: (key: string) => string): Array<ChoiceOption<TriggerType>> => [
   {
     value: 'manual',

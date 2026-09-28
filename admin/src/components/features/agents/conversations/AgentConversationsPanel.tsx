@@ -1,25 +1,18 @@
-import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
 import type { AgentRecord } from '../../../../lib/api-client'
-import { useStartAgentConversation } from '../../../../facades/agents/hooks'
-import { RAIL_POLL_MS, WATCHING_POLL_MS } from '../../../../facades/browser-cloud/hooks'
-import { conversationListCadence } from './conversation-status'
 import { useSidePanelGeometry } from '../../../../hooks/useSidePanelGeometry'
 import { LOCAL_BACK_PRIORITY, useLocalBack } from '../../../../navigation/LocalBackContext'
 import { useNavigationLayout } from '../../../../navigation/mobile-shell'
 import { PhoneBackButton } from '../../../../navigation/PhoneBackButton'
 import { useNativeBarHeader } from '../../../../navigation/useNativeBarHeader'
 import { useAuthSession } from '../../../../providers/AuthSessionProvider'
-import { Notice } from '../../../primitives/Notice'
 import { TabBar } from '../../../primitives/TabBar'
 import { AgentAvatar } from '../../../shared/AgentAvatar'
 import { SidePanelShell } from '../../channels/side-panel/SidePanelShell'
 import { THREAD_PANEL_WIDTH_STORAGE_KEY } from '../../channels/thread-panel/thread-panel-layout'
-import { AgentConversationList, conversationPath } from './AgentConversationList'
-import { focusComposerState } from './conversation-intent'
-import { formErrorMessage } from '../../../../facades/forms/form-errors'
+import { AgentConversationList, openListCadence } from './AgentConversationList'
+import { AgentConversationStartButton, useAgentConversationStart } from './AgentConversationStart'
 import { agentDisplayName } from '../agent-display-name'
 
 /**
@@ -29,17 +22,6 @@ import { agentDisplayName } from '../agent-display-name'
  * person sizes them for different things.
  */
 const CONVERSATIONS_PANEL_WIDTH_STORAGE_KEY = 'nessie.agentConversationsPanelWidth'
-
-/**
- * What the button says when it hands back the conversation you already have.
- *
- * The server refuses to stack a second empty conversation
- * (`startAgentConversation` → `reused`), and a refusal nobody can read is a
- * button that looks broken — so the row blinks and this says why, in the
- * agent's own voice.
- */
-/** How long the nudge stands before the column goes quiet again. */
-const NUDGE_VISIBLE_MS = 8_000
 
 /**
  * The agent avatar inside a `sm` strip item (26px tall): large enough to be a
@@ -84,10 +66,6 @@ type AgentConversationsPanelProps = {
  * options out of sight — and everything below it (the list, the new
  * conversation, the panel's accessible name) follows the selection.
  */
-// The open column watches closely only while a listed row is running.
-const openListCadence = (conversations: readonly { activeRun: unknown }[]): number =>
-  conversationListCadence({ conversations, railPollMs: RAIL_POLL_MS, watchingPollMs: WATCHING_POLL_MS })
-
 export const AgentConversationsPanel = ({
   activeChannelId,
   activeThreadId,
@@ -98,7 +76,6 @@ export const AgentConversationsPanel = ({
 }: AgentConversationsPanelProps) => {
   const { t } = useTranslation('agentConversations')
   const { t: agentT } = useTranslation('agents')
-  const navigate = useNavigate()
   const { token } = useAuthSession()
   const phoneLayout = useNavigationLayout() === 'single'
   // The reply thread stands immediately to this panel's left, and the handle
@@ -108,21 +85,11 @@ export const AgentConversationsPanel = ({
   const geometry = useSidePanelGeometry(CONVERSATIONS_PANEL_WIDTH_STORAGE_KEY, {
     linkedLeftKey: THREAD_PANEL_WIDTH_STORAGE_KEY,
   })
-  const startConversation = useStartAgentConversation()
-  const [startError, setStartError] = useState<string | null>(null)
-  /**
-   * The conversation the button just pointed back at, and which press pointed
-   * at it. The `press` count is what restarts the blink: pressing again on the
-   * same conversation re-keys its row, so the animation plays from the top
-   * instead of standing still on a class that never changed.
-   */
-  const [nudge, setNudge] = useState<{ conversationId: string; press: number } | null>(null)
-
-  useEffect(() => {
-    if (!nudge) return undefined
-    const timer = window.setTimeout(() => setNudge(null), NUDGE_VISIBLE_MS)
-    return () => window.clearTimeout(timer)
-  }, [nudge])
+  const start = useAgentConversationStart({
+    activeThreadId,
+    agentId: agent.id,
+    channelId: activeChannelId,
+  })
 
   // On a single-column layout the panel is a route and the router owns Back;
   // this registration is for the layouts in between — a narrow tablet, where
@@ -142,40 +109,6 @@ export const AgentConversationsPanel = ({
     back: { label: t('panel.back'), onBack: onClose },
     title: t('panel.title'),
   })
-
-  const startNewConversation = () => {
-    if (!activeChannelId || startConversation.isPending) return
-    setStartError(null)
-    startConversation.mutate(
-      { agentId: agent.id, channelId: activeChannelId },
-      {
-        onError: (error: unknown) => {
-          setStartError(formErrorMessage(error, t('panel.startFailed')))
-        },
-        onSuccess: (result) => {
-          // Nothing was opened: this person's last conversation here has still
-          // had nothing said in it, and that is the one that came back. Blink
-          // its row and say so — a press that quietly did nothing would read
-          // as a broken button.
-          if (result.reused) {
-            setNudge((previous) => ({
-              conversationId: result.conversation.id,
-              press: (previous?.press ?? 0) + 1,
-            }))
-          } else {
-            setNudge(null)
-          }
-          // Already standing in it — the press before this one brought them
-          // here — so there is nowhere to go and no second history entry to
-          // leave behind on the way.
-          if (result.conversation.id === activeThreadId) return
-          // The reader is here to say the first thing, so the composer takes
-          // the caret on arrival (`conversation-intent.ts`).
-          void navigate(conversationPath(result.conversation), { state: focusComposerState() })
-        },
-      },
-    )
-  }
 
   return (
     <SidePanelShell
@@ -231,38 +164,17 @@ export const AgentConversationsPanel = ({
         </div>
       ) : null}
       <div className="flex-shrink-0 border-b border-[color:var(--sep)] p-3">
-        <button
-          className="admin-button admin-button-primary w-full"
-          data-testid="start-agent-conversation"
-          disabled={startConversation.isPending || activeChannelId === null}
-          onClick={startNewConversation}
-          type="button"
-        >
-          {startConversation.isPending ? t('starting') : t('newConversation')}
-        </button>
-        {startError ? (
-          <Notice className="mt-2" role="alert" size="sm" tone="danger">
-            {startError}
-          </Notice>
-        ) : null}
-        {nudge ? (
-          <Notice
-            className="mt-2"
-            data-testid="empty-conversation-nudge"
-            role="status"
-            size="sm"
-            tone="info"
-          >
-            {t('panel.emptyNudge')}
-          </Notice>
-        ) : null}
+        <AgentConversationStartButton
+          control={start}
+          testIds={{ button: 'start-agent-conversation', nudge: 'empty-conversation-nudge' }}
+        />
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto">
         <AgentConversationList
           activeChannelId={activeChannelId}
           activeThreadId={activeThreadId}
           agentId={agent.id}
-          flash={nudge}
+          flash={start.nudge}
           refetchInterval={openListCadence}
         />
       </div>

@@ -182,14 +182,19 @@ for (const invalid of ['User Safety: safe', '```json\n{"needsFollowUp":false,"re
     let reviews = 0
     const result = await runAgenticLoop({
       ...base(), invocationSink: sink, runInference: async () => response('Disk: 1 TB.'),
-      reviewCompletion: (messages, answer, options) => reviewFollowUp(async (reviewMessages) => {
+      reviewCompletion: (messages, answer, options) => reviewFollowUp(async (prompts, _tools, utilityOptions) => {
         reviews += 1
         if (reviews === 2) {
-          assert.ok(reviewMessages.at(-1)?.content?.includes(JSON.stringify({ previousOutput: invalid })))
+          assert.ok(prompts.at(-1)?.content?.includes(JSON.stringify({ previousOutput: invalid })))
         }
-        return { ...response(reviews === 1 ? invalid : '{"needsFollowUp":false,"reason":"Done."}'),
+        const output = reviews === 1 ? invalid : '{"needsFollowUp":false,"reason":"Done."}'
+        assert.ok(utilityOptions)
+        assert.equal(utilityOptions?.utilityPurpose, 'follow_up_review')
+        return { ...response(output),
           invocations: [{ invocationId: `review-${reviews}`, requestId: 'test', provider: 'openai',
-            model: 'test', operationType: 'chat', latencyMs: 0, usage: { totalTokens: 10 } }] }
+            model: 'test', operationType: 'chat', latencyMs: 0, usage: { totalTokens: 10 },
+            metadata: { utilityPurpose: utilityOptions.utilityPurpose,
+              ...utilityOptions.invocationMetadata?.(output) } }] }
       }, messages, answer, sink, null, options),
     })
     assert.equal(result.finalText, 'Disk: 1 TB.')
@@ -285,15 +290,20 @@ for (const replyPlacement of ['channel', 'reply_thread'] as const) {
       ...base(), initialMessages: messages, runInference: async () => response('Disk: 1 TB.'),
       reviewCompletion: (transcript, answer, options) => reviewFollowUp(async (input) => {
         const evidence = JSON.parse(input[1]!.content!)
-        assert.deepEqual(evidence.transcript.map((turn: { content: string }) => turn.content), [
+        assert.deepEqual(evidence.conversationBeforeRequest.map((turn: { content: string }) => turn.content), [
           'Email: Please check the disk.', 'Disk read completed before restart', 'Summarized completed work',
-          'tak to dokonči', 'Checking the disk.', '1 TB', 'Finish the authorized request.', 'Uncovered conversation evidence',
         ])
-        assert.equal(evidence.transcript.find((turn: { content: string }) => turn.content === '1 TB').toolCallId, 'disk-1')
-        assert.deepEqual(evidence.delivery, { method: 'automatic_answer_delivery', destination: replyPlacement, toolRequired: false })
+        assert.equal(evidence.latestRequest.content, 'tak to dokonči')
+        assert.deepEqual(evidence.workThisTurn.map((turn: { content: string }) => turn.content), [
+          'Checking the disk.', '1 TB', 'Uncovered conversation evidence',
+        ])
+        assert.equal(evidence.workThisTurn.find((turn: { content: string }) => turn.content === '1 TB').toolCallId, 'disk-1')
+        assert.equal(evidence.delivery.destination, replyPlacement)
+        assert.equal(evidence.delivery.toolRequired, false)
         assert.equal(evidence.proposedFinalAnswer, 'Disk: 1 TB.')
         return response('{"needsFollowUp":false,"reason":"Result present."}')
-      }, transcript, answer, [], async () => {
+      }, transcript, answer, [], async ({ state }) => {
+        assert.equal((state.delivery as { destination: string }).destination, replyPlacement)
         decisions += 1
         return { completion: { type: 'choice', choice: 'unfinished', probabilities: { unfinished: 0.99 } } }
       }, { ...options, replyPlacement }),
@@ -370,7 +380,8 @@ test('a tool\u2019s pictures are not the request, and with no request left the f
 
 test('completion review requests JSON mode and knows the platform delivers the answer', async () => {
   const result = await reviewFollowUp(async (messages, _tools, options) => {
-    assert.deepEqual(options, { responseFormat: { type: 'json_object' } })
+    assert.deepEqual(options?.responseFormat, { type: 'json_object' })
+    assert.equal(options?.utilityPurpose, 'follow_up_review')
     assert.match(messages[0]?.content ?? '', /automatically publishes an accepted final answer/)
     assert.match(messages[0]?.content ?? '', /requires no send_message tool/)
     return response('{"needsFollowUp":false,"reason":"The reply is ready for automatic delivery."}')

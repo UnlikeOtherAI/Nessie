@@ -294,7 +294,7 @@ const finalizeTurn = async (
     messageId: message.id,
     role: 'assistant',
   })
-  await updateRunStatus(deps.prisma, context.run.id, outcome.runStatus)
+  await updateRunStatus(deps.prisma, context.run.id, outcome.runStatus, deps.realtimeTransport)
   await updateTaskStatus(deps.prisma, context.task.id, outcome.runStatus === 'completed' ? 'done' : 'failed')
   await setAgentStatus(deps.prisma, context.agent.id, outcome.agentStatus)
   await publishRunUpdated(deps.realtimeTransport, context, outcome.runStatus)
@@ -417,7 +417,7 @@ export const runExternalConversation = async (
       // `finalize` persisted the reply before a later realtime/status side
       // effect failed. Do not turn that one reply into a second in-channel
       // error; repair the durable terminal run state instead.
-      await updateRunStatus(deps.prisma, context.run.id, 'failed').catch(() => undefined)
+      await updateRunStatus(deps.prisma, context.run.id, 'failed', deps.realtimeTransport).catch(() => undefined)
       return
     }
     // Terminal failure without rethrow: no retry loop, no inference fallback.
@@ -428,7 +428,7 @@ export const runExternalConversation = async (
       agentStatus: 'error',
     }).catch(() => {
       // If even finalize fails, fall back to a bare terminal status write.
-      return updateRunStatus(deps.prisma, context.run.id, 'failed').catch(() => undefined)
+      return updateRunStatus(deps.prisma, context.run.id, 'failed', deps.realtimeTransport).catch(() => undefined)
     })
   } finally {
     heartbeat.stop()

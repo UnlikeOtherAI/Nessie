@@ -202,3 +202,45 @@ export const statusIcon = icon(
     <path d="M14 6h6M14 11h4M14 16h6" strokeLinecap="round" strokeLinejoin="round" />
   </>,
 )
+
+// Clients: the Dashboard's four panels.
+export const dashboardIcon = icon(
+  <>
+    <rect height="7" rx="1.5" width="7" x="3.5" y="3.5" />
+    <rect height="7" rx="1.5" width="7" x="13.5" y="3.5" />
+    <rect height="7" rx="1.5" width="7" x="3.5" y="13.5" />
+    <rect height="7" rx="1.5" width="7" x="13.5" y="13.5" />
+  </>,
+)
+
+// Clients: the Inbox tray.
+export const inboxIcon = icon(
+  <>
+    <path d="M3.5 13.5l2.6-7.2A2 2 0 018 5h8a2 2 0 011.9 1.3l2.6 7.2" strokeLinecap="round" strokeLinejoin="round" />
+    <path
+      d="M3.5 13.5V17a2 2 0 002 2h13a2 2 0 002-2v-3.5h-5l-1.2 2h-4.6l-1.2-2h-5z"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </>,
+)
+
+// Clients: a contact card.
+export const contactsIcon = icon(
+  <>
+    <rect height="16" rx="2" width="18" x="3" y="4" />
+    <circle cx="9.5" cy="10.5" r="2.5" />
+    <path d="M5.8 16.5c.6-1.8 2-2.8 3.7-2.8s3.1 1 3.7 2.8M15 9h3M15 13h3" strokeLinecap="round" strokeLinejoin="round" />
+  </>,
+)
+
+export const settingsIcon = icon(
+  <>
+    <circle cx="12" cy="12" r="3" />
+    <path
+      d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </>,
+)

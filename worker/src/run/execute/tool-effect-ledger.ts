@@ -199,9 +199,8 @@ export type ExternalDispatchSources = {
 /**
  * Does this name reach a transport that leaves Nessie?
  *
- * A FUNCTION over the live sets, never a set copied at loop setup, because the
- * MCP view is mutable by the run itself: `mcp_load_tools` / `mcp_drop_tools`
- * rewrite what the model can see mid-run, and `agent-loop.ts` decides where to
+ * A FUNCTION over the transport identity sets. Catalog selection changes what
+ * the model sees, while `agent-loop.ts` decides where to
  * dispatch a call by asking `mcpView.handledNames` and
  * `executorToolset.handledNames` at the moment of the call. The claim decision
  * has to ask the same two objects at the same moment: a snapshot is a second
@@ -209,10 +208,9 @@ export type ExternalDispatchSources = {
  * dispatched to a connector with no claim behind it — which is the whole window
  * this file exists to close.
  *
- * (Today `handledNames` holds every entry the view can dispatch whether its
- * schema is currently loaded or not, so a snapshot would in fact still agree.
- * That is a property of `mcp-toolset-deferred.ts`, pinned by its own test, not
- * something this file may assume.)
+ * The catalog admission gate runs before dispatch. This predicate still uses
+ * canonical transport identities so activation cannot hide a side effect from
+ * the durable claim path.
  */
 export const externalDispatchPredicate = (
   sources: ExternalDispatchSources,
@@ -477,13 +475,14 @@ export const createToolEffectLedger = (
 
   const { prepareTool } = seams
   return {
-    executeTool: async (toolName, args, toolCallId) => {
+    executeTool: async (toolName, args, toolCallId, signal) => {
+      signal?.throwIfAborted()
       if (!claimable(toolName, toolCallId)) {
-        return seams.executeTool(toolName, args, toolCallId)
+        return seams.executeTool(toolName, args, toolCallId, signal)
       }
       const answer = await answerBeforeAuthorizing(toolName, toolCallId)
       if (answer) return answer
-      return dispatch(toolName, toolCallId, () => seams.executeTool(toolName, args, toolCallId))
+      return dispatch(toolName, toolCallId, () => seams.executeTool(toolName, args, toolCallId, signal))
     },
     prepareTool: prepareTool
       ? async (toolName, args, toolCallId) => {
@@ -501,7 +500,10 @@ export const createToolEffectLedger = (
         // make the resumed run report an unknown outcome for tools that
         // provably never ran.
         return {
-          execute: () => dispatch(toolName, toolCallId, prepared.execute),
+          execute: (signal) => {
+            signal?.throwIfAborted()
+            return dispatch(toolName, toolCallId, () => prepared.execute(signal))
+          },
           kind: 'execute',
         }
       }

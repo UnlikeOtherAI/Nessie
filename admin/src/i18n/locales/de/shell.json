@@ -9,6 +9,7 @@
     "signIn": "Anmelden"
   },
   "navigation": {
+    "comms": "Klienten",
     "channels": "Kanäle",
     "projects": "Projekte",
     "knowledge": "Wissen",
@@ -51,7 +52,10 @@
       "backStatus": "Zurück zu Status",
       "backTeams": "Zurück zu Teams",
       "backToolRegistry": "Zurück zum Tool-Register",
-      "backYourSettings": "Zurück zu deinen Einstellungen"
+      "backYourSettings": "Zurück zu deinen Einstellungen",
+      "backClients": "Zurück zu Klienten",
+      "backInbox": "Zurück zum Posteingang",
+      "backContacts": "Zurück zu Kontakten"
     },
     "projectsRail": "Projekte"
   },
@@ -71,12 +75,15 @@
     "startNewChat": "Neuen Chat beginnen",
     "directMessages": "Direktnachrichten",
     "starred": "Mit Stern markiert",
-    "resize": "Seitenleiste vergrößern oder verkleinern"
+    "resize": "Seitenleiste vergrößern oder verkleinern",
+    "you": "du"
   },
   "create": {
     "title": "Erstellen",
     "message": "Nachricht",
     "messageDescription": "Neue Direktnachricht beginnen",
+    "ticket": "Ticket",
+    "ticketDescription": "Ticket zu einem Projekt-Board hinzufügen",
     "channel": "Kanal",
     "channelDescription": "Gruppengespräch beginnen",
     "project": "Projekt",
@@ -137,7 +144,8 @@
       "groups": {
         "agents": "Agenten",
         "organisation": "Organisation",
-        "advanced": "Erweitert"
+        "advanced": "Erweitert",
+        "personal": "Persönlich"
       },
       "items": {
         "agents": "Agenten",
@@ -307,7 +315,11 @@
       "computers": "Deine Computer",
       "keys": "Gespeicherte Schlüssel",
       "usage": "Nutzung",
-      "security": "Sicherheit"
+      "security": "Sicherheit",
+      "google": "Google"
     }
+  },
+  "accounts": {
+    "switchFailed": "{{email}} ist auf diesem Gerät nicht mehr angemeldet. Über das Kontomenü erneut hinzufügen."
   }
 }

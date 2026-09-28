@@ -1,6 +1,6 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { parseOrganizationId } from '@nessie/schemas'
-import { SYSTEM_TOOL_DEFINITIONS } from '@nessie/runtime'
+import { PERSONAL_ASSISTANT_BUILTIN_TOOL_IDS, SYSTEM_TOOL_DEFINITIONS } from '@nessie/runtime'
 import { ensureExecutorLogicalTools } from '@nessie/executor-manage'
 export { ensureBuiltinToolsRegistered } from '@nessie/team-admin'
 import { ensureBuiltinToolsRegistered } from '@nessie/team-admin'
@@ -14,6 +14,10 @@ const EXPLICIT_GRANT_TOOL_IDS = new Set(
 
 const PROJECT_DELEGATED_TOOL_IDS = new Set(
   SYSTEM_TOOL_DEFINITIONS.filter((tool) => tool.projectDelegatedOnly).map((tool) => tool.id),
+)
+
+const BUILTIN_TOOL_DEFINITIONS_BY_ID = new Map(
+  SYSTEM_TOOL_DEFINITIONS.map((tool) => [tool.id, tool]),
 )
 
 // The tool's own declared category, read from the definitions rather than
@@ -86,8 +90,8 @@ const toToolDescriptor = (entry: ToolRegistryEntry): ToolDescriptor => ({
   handlerKind: entry.handlerKind,
   requiresExplicitGrant: EXPLICIT_GRANT_TOOL_IDS.has(entry.toolId) || undefined,
   projectDelegatedOnly: PROJECT_DELEGATED_TOOL_IDS.has(entry.toolId) || undefined,
-  personalAssistantOnly:
-    SYSTEM_TOOL_DEFINITIONS.find((tool) => tool.id === entry.toolId)?.personalAssistantOnly || undefined,
+  personalAssistantOnly: BUILTIN_TOOL_DEFINITIONS_BY_ID.get(entry.toolId)?.personalAssistantOnly || undefined,
+  heldByPersonalAssistant: (entry.builtin && PERSONAL_ASSISTANT_BUILTIN_TOOL_IDS.has(entry.toolId)) || undefined,
   category: BUILTIN_TOOL_CATEGORIES.get(entry.toolId),
 })
 

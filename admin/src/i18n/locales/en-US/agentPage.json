@@ -77,7 +77,8 @@
       "activity": "Its conversations, its current run, its to-dos, and the runs that failed.",
       "instructions": "Its instructions, how it talks to people, its documents, and its checklists.",
       "schedule": "Everything that wakes this agent: schedules, intervals, board columns and document watches.",
-      "settings": "Its name, role, model, effort, run limits, voice, ownership and to-dos."
+      "settings": "Its name, role, model, effort, run limits, voice, ownership and to-dos.",
+      "subAgents": "inspect the specialist structure; continue in chat to design and save a team"
     },
     "continueFailedBody": "The draft stays here; try again.",
     "continueFailedTitle": "Could not continue in chat",
@@ -186,6 +187,7 @@
     "ariaLabel": "Agent sections",
     "instructions": "Instructions",
     "schedule": "Schedule",
-    "settings": "Settings"
+    "settings": "Settings",
+    "subAgents": "Sub-agents"
   }
 }

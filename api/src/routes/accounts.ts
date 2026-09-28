@@ -102,7 +102,7 @@ export const registerAccountRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     if (!params) return reply
     const viewer = accountViewer(actor)
     const agent = await prisma.agent.findFirst({
-      select: { id: true, toolPolicy: true },
+      select: { agentKind: true, id: true, toolPolicy: true },
       where: {
         AND: [
           { id: params.agentId },
@@ -134,7 +134,7 @@ export const registerAccountRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       where: { agentId: agent.id, organizationId: viewer.organizationId },
     })
     const allowed = new Set(access.map((row) => row.connectionId))
-    const tools = mailboxToolsState(agent.toolPolicy)
+    const tools = mailboxToolsState(agent)
     return createApiResponse(AgentAccountGrantsSchema.parse({
       accounts: mailboxes.map((account) => ({
         account,

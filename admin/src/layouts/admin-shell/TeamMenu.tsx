@@ -9,6 +9,7 @@ import { TeamAvatar } from '../../components/primitives/TeamAvatar'
 import { teamInvitationLabel } from '../../lib/team-invitation-label'
 import {
   orderTeamsWithActiveFirst,
+  teamKey,
   type Team,
 } from '../../lib/teams'
 
@@ -17,7 +18,7 @@ type TeamMenuProps = {
   teams: Team[]
   activeTeamId: string | null
   ssoProviderId: string | null
-  busyTeamId: string | null
+  busyTeamKey: string | null
   busyInviteId: string | null
   error: string | null
   invitations: UoaPendingTeamInvite[]
@@ -38,6 +39,12 @@ type TeamMenuProps = {
 // one Popover placement helper.
 const MENU_WIDTH = 'min(390px, 80vw)'
 
+/** The avatar relay a non-active row may read, or null for none. */
+const rowRelayTeamId = (team: Team): string | null => {
+  if (team.account) return null
+  return team.uoaTeam ? team.avatarTeamId ?? null : team.teamId
+}
+
 const panelClassName = [
   'overflow-y-auto rounded-xl border',
   'border-[color:var(--sep)] bg-[color:var(--panel)] p-1.5',
@@ -49,7 +56,7 @@ export const TeamMenu = ({
   teams,
   activeTeamId,
   ssoProviderId,
-  busyTeamId,
+  busyTeamKey,
   busyInviteId,
   error,
   invitations,
@@ -85,7 +92,7 @@ export const TeamMenu = ({
         {ssoProviderId ? (
           <button
             className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-xs font-semibold text-[color:var(--accent)] transition-colors hover:bg-[color:var(--overlay-weak)] disabled:opacity-60"
-            disabled={busyTeamId !== null || busyInviteId !== null}
+            disabled={busyTeamKey !== null || busyInviteId !== null}
             onClick={() => onAddTeam(ssoProviderId)}
             type="button"
           >
@@ -95,19 +102,23 @@ export const TeamMenu = ({
         ) : null}
       </div>
       {orderedTeams.map((team) => {
-        const isActive = team.active || team.teamId === activeTeamId
-        const isBusy = team.teamId === busyTeamId
+        const isActive = !team.account && (team.active || team.teamId === activeTeamId)
+        const key = teamKey(team)
+        const isBusy = key === busyTeamKey
         const organizationName = team.orgName?.trim()
+        // A team of another account signed in on this device names that
+        // account: the same team name can exist in both.
+        const detail = [organizationName, team.account?.email].filter(Boolean).join(' · ')
         return (
           <button
             aria-busy={isBusy}
-            aria-label={organizationName ? `${team.label}, ${organizationName}` : team.label}
+            aria-label={detail ? `${team.label}, ${detail}` : team.label}
             className={[
               'flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors',
               'hover:bg-[color:var(--overlay-weak)] disabled:opacity-60',
             ].join(' ')}
-            disabled={busyTeamId !== null || busyInviteId !== null}
-            key={team.teamId}
+            disabled={busyTeamKey !== null || busyInviteId !== null}
+            key={key}
             onClick={() => onSelect(team)}
             type="button"
           >
@@ -119,14 +130,15 @@ export const TeamMenu = ({
               size={32}
               // An uploaded active avatar still takes the current-team relay
               // (no teamId); ordinary rows keep the one directory source the
-              // trigger and native chrome use.
-              {...(isActive ? {} : { teamId: team.uoaTeam ? team.avatarTeamId ?? null : team.teamId })}
+              // trigger and native chrome use. Another account's team has no
+              // relay this session may read, so it keeps the directory image.
+              {...(isActive ? {} : { teamId: rowRelayTeamId(team) })}
               token={token}
             />
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm text-[color:var(--tx)]">{team.label}</span>
-              {organizationName ? (
-                <span className="block truncate text-xs text-[color:var(--tx3)]">{organizationName}</span>
+              {detail ? (
+                <span className="block truncate text-xs text-[color:var(--tx3)]">{detail}</span>
               ) : null}
             </span>
             {isBusy ? (
@@ -160,7 +172,7 @@ export const TeamMenu = ({
                 <button
                   aria-busy={isBusy}
                   className="rounded-md bg-[color:var(--accent)] px-2 py-1 text-xs font-semibold text-[color:var(--on-accent)] disabled:opacity-60"
-                  disabled={busyTeamId !== null || busyInviteId !== null}
+                  disabled={busyTeamKey !== null || busyInviteId !== null}
                   onClick={() => onAcceptInvitation(invite)}
                   type="button"
                 >

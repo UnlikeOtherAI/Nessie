@@ -23,6 +23,27 @@ inner scroller — see `page-types-and-motion.md` §2). Everything else derives 
 `phone-navigation.ts` is a thin adapter over them, so the stack, the ledger,
 `resolveBack()`, the Back doorway and the native bridge all read one table.
 
+On a phone, a `contextualList` root shows its section menu as the root page and
+has no duplicate drawer. A root whose outlet is the work page, such as Search,
+keeps the shared menu drawer mounted for its header doorway. The drawer also
+remains available on detail screens; arriving at an outlet root must not make
+its menu button inert.
+
+A section with a menu makes that menu its root rather than hiding it behind the
+drawer, because the iPhone shell draws its own bar and no web header, so the
+drawer's doorway never exists there. Clients is the case that taught this: its
+root was the Inbox, and the iPhone app's Clients tab opened a page with no way
+to reach the menu. `/comms` is now a list root like `/admin` — the Clients menu
+on a phone, forwarding to the Clients Dashboard at `/comms/dashboard` on a wider
+layout — and a conversation is a `splitInline` nested screen under the Inbox, so
+the wide Inbox still draws it beside the list without a push. The conversation
+row is also `parent: 'origin'`: it is opened from the Inbox and from the
+Dashboard's Inbox card, and Back returns to whichever did, with that screen's
+URL state. A menu that becomes a root page
+also takes the shared sidebar shell (`touch-sidebar` in the app, and its
+scroller as `.admin-sidebar-scroll` with `data-phone-root-scroll`), which is
+what the native tab bar and compose button clear and what pull-to-refresh reads.
+
 - **It is total.** There is no catch-all row and no fallback classification.
   `admin/test/navigation-surfaces-total.test.ts` and
   `scripts/lint-navigation-surfaces.mjs` (in the root `lint` chain) both read
@@ -55,9 +76,10 @@ inner scroller — see `page-types-and-motion.md` §2). Everything else derives 
   computer's session are 3. Your settings is a root of
   its own, `/settings`, under the same `admin` section id (the section ids are
   a wire contract with the native shells), and a `contextualList` root too
-  (its first page is Profile); its nine pages are depth 1 and
+  (its first page is Profile); its personal pages, including Google (`/settings/google`), are depth 1 and
   `parent: 'origin'`, with `/settings/status/:id`, `/settings/accounts/:accountId`
-  (an account of any kind, addressed `<kind>:<id>`) and
+  (an account of any kind, addressed `<kind>:<id>`),
+  `/settings/google/:accountId` (Google as its cold-link parent) and
   `/settings/security/programs/:id` at 2. Connected
   mail is `/mail` 1 (the entitled account chooser),
   `/mail/:source/:accountId` 2, `/mail/:source/:accountId/threads/:threadId` 3
@@ -72,8 +94,15 @@ inner scroller — see `page-types-and-motion.md` §2). Everything else derives 
   any section, so Back pops to the reader's real predecessor when the ledger
   has one and falls back to its root — Admin for `/alerts` and `/feedback`,
   the Your settings list for a Your settings page — only on a cold deep link. A Your
-  settings page lights no rail item and is never the Admin tab's remembered
-  place.
+  settings page opened under `/settings` lights no rail item and is never the Admin tab's remembered
+  place. Admin also includes a Personal section between Agents and Organisation.
+  Its `/admin/personal/*` routes render the same personal page components,
+  settings navigation catalog and entitlement gates. They keep the Admin sidebar
+  and rail selection; their depth-1 pages return to Admin, and nested records
+  return to their personal list within Admin. Links within those pages use
+  `usePersonalSettingsPath` so records and Back preserve the chosen context.
+  The avatar menu continues to open `/settings`, which shows only Your settings.
+  External OAuth callbacks retain their canonical `/settings` landing URLs.
 - **A board's own settings** (`/projects/:id/boards/:boardId/settings`, depth
   2) is `parent: 'origin'` too: Settings › Boards, the board and a board just
   created all open it, so Back returns to whichever did, and a cold link
@@ -166,6 +195,37 @@ a phone cannot become multi-column by rotating. The shell frame carries
 `data-navigation` with the value. `usePhoneLayout()` survives only as
 `navigation === 'single'`; no page reads a breakpoint to decide its
 container. Pinned by `admin/test/navigation-layout.test.ts`.
+
+The shell's `split` decision does not require every page to fit two content
+columns beside its pinned section menu. `useOptionalColumnFit` measures the
+actual allocation left for a page's optional list and reader, then keeps the
+list beside the reader only when both remain readable. An agent DM uses it for
+its conversations column; Clients Inbox uses it for its queue. On a narrower
+portrait tablet, the Inbox route fills the allocation with the queue and a
+conversation route fills it with the reader. The reader's visible Back control
+calls the same route-back decision as the rest of navigation, retaining URL
+filters and conversation drafts. This changes content composition, never the
+native form-factor layout or the shell's section menu.
+The customer context joins the columns only when that same measured allocation
+fits queue, reader and context together; otherwise the nested context takes
+the full content width. The page keeps
+measuring while that nested route is open, so rotating the tablet restores the
+appropriate composition. On a cold Clients conversation or customer-context
+link, route Back carries only the parent surface's declared linkable Inbox
+filters; when a real predecessor exists — the Inbox or, because the row is
+`parent: 'origin'`, the Clients Dashboard that opened it — the shared ledger
+pops to it exactly.
+
+For an explicitly identified native iPad, the tablet lane uses the available
+width (at least 600px), never the current height. The iOS wrapper shortens its
+WebView when a keyboard opens or moves; that must not switch navigation trees,
+recreate the composer and dismiss the keyboard. `useTabletShell` and
+`useNavigationLayout` share this predicate. Narrow Split View still selects
+`single`; other native devices keep the two-dimensional tablet gate and the
+explicit large-phone-landscape exception. The headless `test:e2e:overlay-layer`
+suite drives the real New message screen through repeated keyboard-frame
+resizes, checking editor identity, focus and typed content on iPad and iPhone.
+It models the wrapper's viewport changes, not the OS keyboard itself.
 
 On `split` the shell's detail column (`main`) mounts the same stack
 (`PhoneNavigationViewport layout="split"`), and the registry reads

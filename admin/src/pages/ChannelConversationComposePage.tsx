@@ -301,7 +301,7 @@ export const ChannelConversationComposePage = () => {
               {/* The one composer (docs/standards/design-system.md), so a new
                   conversation's first message is written with everything any
                   other message is: paste, the paperclip, emoji, dictation. It
-                  brings its own gutter and the soft-keyboard inset. */}
+                  brings its own gutter within the shell's visible viewport. */}
               <div className="mt-auto flex-shrink-0">
                 <ChannelComposer
                   attachments={attachments}

@@ -271,6 +271,9 @@ export const AuditActionSchema = z.enum([
   // setting-specific, so the audit metadata carries the key and scope, not
   // a fixed schema.
   'setting.scoped.written',
+  // Simple model choices (`inference.modelTiers`) written through their own
+  // route: scope, team, on/off, tier count and lock — no model names.
+  'inference.model_tiers.updated',
   // MCP connector instances and the credentials bound to them. The
   // credential reference is audited, never the secret material itself.
   'mcp.instance.created',
@@ -286,6 +289,8 @@ export const AuditActionSchema = z.enum([
   'executor.pairing.rejected',
   'executor.pairing.replaced',
   'executor.pairing.expired',
+  // The computer removed this team's connection and signed off with its key.
+  'executor.pairing.signed_off',
   'executor.workspace_promotion.prepared',
   'executor.workspace_promotion.confirmed',
   'executor.workspace_promotion.rejected',

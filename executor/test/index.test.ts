@@ -125,7 +125,7 @@ test('the daemon rejects an insecure API origin', () => {
       'pair', '--api', 'http://api.example.test', '--enrollment', 'x',
       '--challenge', 'x', '--state-dir', '/private/tmp/nessie-executor',
     ]),
-    /must be HTTPS/,
+    /must start with https:\/\//,
   )
 })
 
@@ -143,7 +143,7 @@ test('a preset and a self-hosted origin both pair, a look-alike does not', () =>
   // A path is how one host is dressed up as another; it never reaches a key.
   assert.throws(
     () => origin('https://evil.example.com/api.nessie.works'),
-    /origin only/,
+    /only the server address/,
   )
 })
 
@@ -167,7 +167,7 @@ test('only the desktop development process may use the exact local API origin', 
         '--challenge', 'x', '--state-dir', '/private/tmp/nessie-executor',
         '--workspace', '/private/tmp/nessie-workspace',
       ]),
-      /must be HTTPS/,
+      /must start with https:\/\//,
     )
   } finally {
     if (previous === undefined) delete process.env.NESSIE_EXECUTOR_ALLOW_LOCAL_API

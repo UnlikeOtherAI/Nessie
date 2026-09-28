@@ -1,7 +1,11 @@
+/** The resolved reply anchor is the sole source of destination truth. */
+export const replyDestination = (replyRootMessageId: string | undefined): 'channel' | 'reply_thread' =>
+  replyRootMessageId ? 'reply_thread' : 'channel'
+
 /** Current platform facts outrank an agent's own earlier capability claims. */
 export const replyDeliveryInstruction = (replyRootMessageId: string | undefined): string => [
   'Reply delivery for this run is already configured by Nessie:',
-  replyRootMessageId
+  replyDestination(replyRootMessageId) === 'reply_thread'
     ? 'Your answer is posted inside the current message reply thread.'
     : 'Your answer is posted as a new top-level message in the current conversation\'s main chat.',
   'Writing the requested content as your answer is how you post it there. '

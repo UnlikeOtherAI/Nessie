@@ -156,6 +156,8 @@
     "active": "aktiv",
     "explicitAccessHelp": "Der Zugriff auf Projekte und den Cloud-Browser wird hier ausdrücklich erteilt. Verbundene Apps verwaltest du unter Apps.",
     "protectedAccessOwnerOnly": "Nur Organisationsinhaber können den Cloud-Browser und weitere geschützte Tool-Berechtigungen ändern.",
+    "personalAssistantAllTools": "Der Persönliche Assistent hat immer alle integrierten Tools, auch später hinzugefügte, daher gibt es nichts einzuschalten.",
+    "personalAssistantAllToolsExceptTodos": "Der Persönliche Assistent hat immer alle integrierten Tools, auch später hinzugefügte, außer Aufgabenlisten: Ein Agent führt eine einzige Aufgabenliste, und der Persönliche Assistent aller Personen ist derselbe Agent.",
     "protectedToolsLoading": "Geschützte Tools werden noch geladen. Warte auf den Katalog und speichere dann erneut.",
     "missingRegistryEntry": "Für das geschützte Tool {{tool}} fehlt der Registrierungseintrag.",
     "saveFailed": "Der Tool-Zugriff konnte nicht gespeichert werden.",
@@ -254,6 +256,7 @@
     "reauthorizeFailed": "Konnte nicht erneut autorisiert werden.",
     "resumeFailed": "Konnte nicht fortgesetzt werden.",
     "descriptionFor": "Was {{name}} aktiviert und wann es zuletzt ausgeführt wurde.",
+    "personalDescription": "Was {{name}} für dich aktiviert. Nur du siehst sie: Jeder läuft in deinem Namen und antwortet in dieser Unterhaltung.",
     "seeAutomations": "In Automatisierungen anzeigen"
   },
   "triggerStatus": {
@@ -663,18 +666,15 @@
     "loadingMessages": "Nachrichten werden geladen…"
   },
   "personalAssistant": {
-    "title": "Persönlicher Assistent",
-    "systemManaged": "Systemverwaltet",
+    "title": "Persönlicher Assistent"
+  },
+  "systemAgent": {
     "dmOnly": "Nur Direktnachrichten",
     "sharedSurface": "Geteilte Oberfläche",
     "actsAsUser": "Handelt als Benutzer",
     "noDelegation": "Keine Delegierung",
-    "privateDmNotice": "Diese Direktnachricht bleibt privat. Administratoreinstellungen können das Verhalten beeinflussen, aber der Assistent arbeitet weiterhin mit deinen Berechtigungen.",
-    "promptPreview": "Prompt-Vorschau:",
-    "noCustomPrompt": "Kein benutzerdefinierter System-Prompt konfiguriert.",
-    "enabledTools": "Aktivierte Tools:",
-    "noToolOverrides": "Keine Tool-Überschreibungen aktiviert.",
-    "configUpdated": "Konfiguration aktualisiert:"
+    "personalAssistantNotice": "Diese Direktnachricht bleibt privat. Administratoreinstellungen können das Verhalten beeinflussen, aber der Assistent arbeitet weiterhin mit deinen Berechtigungen.",
+    "globalAgentNotice": "Diese Direktnachricht bleibt privat, und der Agent arbeitet hier mit deinen Berechtigungen. Nessie stellt ihn bereit, daher ändert er sich nur mit einem Nessie-Update."
   },
   "drawer": {
     "title": "Details zu {{name}}",
@@ -711,12 +711,14 @@
     },
     "blueprints": {
       "agentDesigner": "Agenten-Designer",
-      "dashboardDesigner": "Dashboard-Designer"
+      "dashboardDesigner": "Dashboard-Designer",
+      "deliveryManager": "Umsetzungsmanager"
     },
     "roles": {
       "personalAssistant": "Assistent",
       "agentDesigner": "Agenten-Designer",
-      "dashboardDesigner": "Dashboard-Designer"
+      "dashboardDesigner": "Dashboard-Designer",
+      "deliveryManager": "Umsetzungsmanager"
     }
   },
   "overhaul": {
