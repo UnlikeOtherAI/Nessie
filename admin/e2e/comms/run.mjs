@@ -513,7 +513,7 @@ const run = async () => {
     const iosMenu = ios.page.getByRole('navigation', { name: 'Clients' })
     await iosMenu.getByRole('link', { name: /^Inbox/ }).waitFor()
     // The app injects its tab bar's height (49pt bar + 34pt home indicator);
-    // the pinned Settings rows must end above it, not under the glass.
+    // the menu's last rows must end above it, not under the glass.
     await ios.page.addStyleTag({ content: ':root { --nessie-native-phone-tabbar-clearance: 83px; }' })
     const customerRecords = iosMenu.getByRole('link', { name: 'Customer records' })
     await customerRecords.scrollIntoViewIfNeeded()
