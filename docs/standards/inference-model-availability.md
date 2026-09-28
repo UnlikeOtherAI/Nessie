@@ -164,6 +164,55 @@ agent’s `teamId`. They remove or refuse team-disabled pairs with
 `AGENT_MODEL_DISABLED_FOR_TEAM`; an unchanged pinned selection still passes, so
 turning a team pair off does not interrupt or brick an existing agent.
 
+## Simple model choices
+
+An organisation or a team may switch on a simplified agent model picker: up to
+five fixed levels (1 cheapest, 5 most capable), each mapped by an administrator
+to one Ledger pair and optionally renamed. Plan, contract and surfaces:
+[2026-09-28-simple-model-choices.md](../plans/2026-09-28-simple-model-choices.md).
+
+- **Presentation, not authorization.** The levels decide what the picker offers
+  and how a model is named to people; they authorize nothing. Availability
+  stays the only authorization: `assertAgentModelSelection` is unchanged, and an
+  agent already on a model that is not a level keeps it and shows its real
+  name. So the effective read (`GET /api/inference/model-tiers`,
+  `resolveEffectiveModelTiers`) is deliberately **not** filtered by
+  availability — the picker intersects the levels with its own already
+  filtered options, which is how a switched-off level stops being offered, and
+  every other surface only needs the name. It answers for the team
+  `GET /api/agents/models` answers for (`resolveAgentModelTeam`): the agent's
+  own when editing one, else the session's.
+- **One `ScopedSetting` key, one dedicated route.** `inference.modelTiers`
+  (`MODEL_TIERS_SETTING_KEY`) cascades organisation → team with no personal
+  level ([scoped-settings.md](scoped-settings.md)). A team with no row uses the
+  organisation's ladder; `locked` is the organisation's alone, and under it a
+  team's own ladder is refused with 409 `SETTING_LOCKED_ABOVE`. The key is read
+  and written through `GET`/`PUT /api/inference/model-tiers/settings`
+  (`packages/team-admin/src/model-tiers.ts`), gated like the catalogues: the
+  organisation is its owner's, a team is an owner's or admin's for a team of
+  the organisation. The generic `PUT /api/settings/scoped/:key` refuses the key
+  with 400 `SETTING_KEY_RESERVED`, because a ladder is validated against the
+  live catalogue and a generic write would skip that; the generic read still
+  answers.
+- **Only pairs the scope may use.** A level's pair must be a live Ledger pair
+  selectable at the scope being written — the picker's own filter
+  (`isModelPairSelectableAtScope`: not switched off for the organisation, nor at
+  a team for that team). Refusals carry their own codes —
+  `MODEL_TIERS_DUPLICATE_LEVEL`, `MODEL_TIERS_DUPLICATE_MODEL`,
+  `MODEL_TIERS_EMPTY` (switched on with no level), `MODEL_TIER_MODEL_UNAVAILABLE`
+  — with the level in `details.level`. A catalogue that cannot be read refuses
+  a ladder with 503 and Ledger's code, since nothing can be checked; the
+  settings read still answers, with `choices: null` and `catalogueError`.
+- **An unchanged level passes.** As `previousSelection` does for agents, a
+  level on the same level and pair as this scope's stored value is accepted
+  after its pair was switched off or withdrawn; otherwise turning one model off
+  would block renaming every other level. It stays saved, is absent from
+  `choices` so the admin flags it, and the picker does not offer it. Moving it
+  to another level is a change, and is refused.
+- **A write is audited as policy.** `inference.model_tiers.updated` records the
+  scope, the team, whether simple choices are on, the tier count and the lock —
+  no model names.
+
 ## The test button
 
 `POST /api/inference/models/test` sends `Hi` as the only message to one exact
@@ -203,6 +252,10 @@ carrying the provider's own words.
 | Admin sidebar → Organisation | "AI models", shown to owners and admins | `/admin/models` — home |
 | An agent's page → Settings → Model and limits (and New agent) → model picker | `ModelUnavailableNotice`, owner-only link | `/admin/models` |
 | A team's page (Admin → Teams → the team) | Overrides → "Models this team may use" and "AI on people's own computers" | `/admin/models?scope=team:<id>` — product-policy narrowing |
+| AI models, either scope | "Simple model choices", above the catalogue | home of the choices; a team uses its organisation's or sets its own |
+| An agent's page → Settings → Model and limits (and New agent) → model picker | with choices on: the choices by name, a cost meter, the model in small type | picks a choice |
+| An agent's page → About, and a channel's agent drawer | the choice's name and cost, the model in small type | — |
+| A team's page → Overrides | "Simple model choices" row with inheritance chips | `/admin/models?scope=team:<id>` |
 
 **One page, a scope switch.** `/admin/models` is the organisation's catalogue
 and every team's narrowing of it, chosen by `?scope=organisation|team:<id>`

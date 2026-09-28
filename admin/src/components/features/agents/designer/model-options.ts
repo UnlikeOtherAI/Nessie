@@ -66,6 +66,22 @@ export const findModelOption = (
     ?? matches[0]
 }
 
+/** Everything a search may match an option on, lower-cased. */
+export const modelOptionSearchText = (option: AgentModelOption): string =>
+  [
+    option.displayName,
+    option.model,
+    option.providerDisplayName,
+    option.description ?? '',
+    option.accountLabel ?? '',
+  ]
+    .join(' ')
+    .toLowerCase()
+
+/** A query's whitespace-separated terms, lower-cased; empty means "no filter". */
+export const searchTerms = (query: string): string[] =>
+  query.toLowerCase().split(/\s+/).filter(Boolean)
+
 /**
  * Every whitespace-separated term must match somewhere, so "openai mini" and
  * "mini openai" both land on the same model.
@@ -74,18 +90,10 @@ export const filterModelOptions = (
   options: AgentModelOption[],
   query: string,
 ): AgentModelOption[] => {
-  const terms = query.toLowerCase().split(/\s+/).filter(Boolean)
+  const terms = searchTerms(query)
   if (terms.length === 0) return options
   return options.filter((option) => {
-    const haystack = [
-      option.displayName,
-      option.model,
-      option.providerDisplayName,
-      option.description ?? '',
-      option.accountLabel ?? '',
-    ]
-      .join(' ')
-      .toLowerCase()
+    const haystack = modelOptionSearchText(option)
     return terms.every((term) => haystack.includes(term))
   })
 }
