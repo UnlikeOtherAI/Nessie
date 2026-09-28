@@ -11173,6 +11173,9 @@ model CommsMessage {
 
 // Append-only record of decisions that change response ownership or authority.
 // It is written in the same transaction as each domain mutation.
+/// A CHECK in SQL only (`comms_activities_actor_chk`, which Prisma cannot
+/// model) requires `actorUserId` or `actorAgentId`: every decision names who
+/// made it.
 model CommsActivity {
   id             String            @id @default(uuid()) @db.Uuid
   organizationId String            @map("organization_id") @db.Uuid

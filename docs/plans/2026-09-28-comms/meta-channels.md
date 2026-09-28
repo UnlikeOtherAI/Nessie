@@ -55,8 +55,8 @@ exercised against a live Meta app; §11 keeps that distinction.
 | --- | --- |
 | Graph API version | `v26.0` (released 29 July 2026), configurable |
 | Sign-in dialog | `https://www.facebook.com/{version}/dialog/oauth` with `client_id`, `redirect_uri`, `state`, `response_type=code`, and `config_id` or `scope` |
-| Code exchange | `GET https://graph.facebook.com/{version}/oauth/access_token` with `client_id`, `client_secret`, `redirect_uri`, `code` |
-| Long-lived user token | same endpoint, `grant_type=fb_exchange_token`, `fb_exchange_token`; lasts about 60 days |
+| Code exchange | `https://graph.facebook.com/{version}/oauth/access_token` with `client_id`, `client_secret`, `redirect_uri`, `code`, sent as a `POST` form body |
+| Long-lived user token | same endpoint and method, `grant_type=fb_exchange_token`, `fb_exchange_token`; lasts about 60 days |
 | Pages | `GET /me/accounts?fields=id,name,username,access_token,tasks,instagram_business_account{id,username,name}`; a Page token read with a long-lived user token does not expire |
 | Permissions | `pages_show_list`, `pages_manage_metadata`, `pages_messaging`, `pages_read_engagement`, `business_management`, `instagram_basic`, `instagram_manage_messages` |
 | Subscribe a Page | `POST /{page-id}/subscribed_apps?subscribed_fields=messages,message_echoes` with the Page token |
@@ -70,7 +70,10 @@ exercised against a live Meta app; §11 keeps that distinction.
 | Access level | Standard access reaches Pages managed by people with a role on the Meta app, with no App Review. Serving other businesses needs Advanced access, App Review and Business Verification. |
 
 The user token is used once, to read the Pages, and is never stored. Tokens
-travel in the `Authorization: Bearer` header, never in a URL.
+travel in the `Authorization: Bearer` header, never in a URL. Meta documents
+the two exchanges as `GET` with query parameters; Nessie sends them as a form
+body instead, because the second one carries the short-lived user token and a
+token never goes in a URL. The live pilot (§11) confirms Meta accepts it.
 
 Every call goes through `@nessie/runtime` `safeFetch` with
 `{ credentialsPresent: true, maxRedirects: 0 }`, a 10 second timeout and a
