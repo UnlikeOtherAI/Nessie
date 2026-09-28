@@ -6,7 +6,7 @@
     "subtitle": "Scegli un CRM per ogni team e collega il tuo account quando serve.",
     "team": "Team",
     "adminRequired": "Il titolare o un amministratore del team deve scegliere il CRM.",
-    "uoaRequired": "Prima di configurare il CRM, questo team deve essere collegato a un team UOA.",
+    "uoaRequired": "Collega questa organizzazione e il team tramite UOA prima di scegliere DeepCRM.",
     "deepCrm": "DeepCRM",
     "hubSpot": "HubSpot",
     "deepCrmDescription": "Usa il tuo accesso UOA per vedere i record DeepCRM di questo team.",
@@ -30,14 +30,12 @@
   },
   "customers": {
     "title": "Clienti",
-    "subtitle": "Trova e collega i record nel CRM scelto dal team.",
     "team": "Team",
     "allTeams": "Tutti i team accessibili",
     "search": "Cerca clienti",
     "setup": "Configura il CRM",
     "noAuthority": "Nessun team ha ancora scelto un CRM.",
     "loadFailed": "Impossibile caricare i clienti.",
-    "connectionNeeded": "Alcuni ambiti clienti richiedono un collegamento o non sono disponibili.",
     "empty": "Nessun cliente trovato.",
     "link": "Collega alla conversazione",
     "linked": "Cliente collegato alla conversazione.",
@@ -47,7 +45,8 @@
     "email": "Email (facoltativa)",
     "create": "Crea cliente",
     "created": "Cliente creato nel CRM.",
-    "createFailed": "Impossibile creare il cliente."
+    "createFailed": "Impossibile creare il cliente.",
+    "connectionFor": "Controlla {provider} per {team}."
   },
   "detail": {
     "title": "Cliente",
@@ -56,15 +55,14 @@
     "noCompany": "Nessuna azienda nel record",
     "lifecycle": "Ciclo di vita",
     "owner": "Responsabile",
-    "provider": "CRM",
-    "fetchedAt": "Recuperato"
+    "provider": "CRM"
   },
   "context": {
-    "title": "Contesto cliente",
+    "title": "Cliente",
     "link": "Collega cliente",
     "find": "Trova un cliente",
     "unavailable": "Il contesto cliente non è disponibile.",
-    "restricted": "Un cliente collegato non è accessibile al tuo account.",
+    "restricted": "Un cliente collegato non è disponibile.",
     "empty": "Nessun cliente collegato a questa conversazione."
   }
 }
