@@ -10,6 +10,9 @@ const ids = {
   older: '66666666-6666-4666-8666-666666666666',
   user: '77777777-7777-4777-8777-777777777777',
   team: '88888888-8888-4888-8888-888888888888',
+  otherTeam: '88888888-8888-4888-8888-888888888889',
+  space: '99999999-9999-4999-8999-999999999999',
+  reply: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
 }
 
 const json = (route, data, status = 200) => route.fulfill({
@@ -19,11 +22,13 @@ const json = (route, data, status = 200) => route.fulfill({
 export const createCommsFixtures = () => {
   const shell = createMailFixtures()
   const calls = []
+  const savedDrafts = []
   let endpoint = {
     id: ids.endpoint, label: 'Support', address: 'support@example.com', provider: 'email',
     teamId: ids.team, status: 'active', canRead: true, canReply: true, canSync: true,
     canManage: true, historyComplete: true, historyTruncated: false, activatedAt: now,
-    health: 'healthy',
+    mailboxConnectionId: ids.endpoint, health: 'healthy', syncHealthCode: 'healthy',
+    lastSyncAttemptAt: now, lastSyncedAt: now,
   }
   let enrolled = null
   let monitorUserId = null
@@ -46,6 +51,20 @@ export const createCommsFixtures = () => {
     displayName: 'Casey Morgan', companyLabel: 'Acme', lifecycle: 'Customer',
     ownerLabel: 'Maya', sourceVersion: '2', fetchedAt: now,
   }
+  const replySpace = {
+    id: ids.space, ownerAgentId: null, name: 'Client answers', description: null,
+    metadata: null, writeRestricted: false, memberUserIds: [], memberAgentIds: [],
+    canWrite: true, canManageAccess: true, organizationId: ids.mailbox,
+    projectId: ids.mailbox, teamId: ids.team, channelId: null, threadId: null,
+    userId: null, visibility: 'team', sensitivityTier: 'normal', privateToAgentId: null,
+    createdBy: ids.user, deletedAt: null, sourceRef: `kb://first-party/spaces/${ids.space}`,
+    visibilityReason: 'team', policyChainTrace: [], createdAt: now, updatedAt: now,
+  }
+  const savedReply = {
+    id: ids.reply, spaceId: ids.space, kind: 'document', title: 'Launch update',
+    summary: 'A reviewed reply about launch dates.', status: 'published',
+    labels: ['comms-saved-reply'], publishedVersion: { body: 'We will share the launch date when it is confirmed.' },
+  }
   const respond = async (route, request) => {
     const url = new URL(request.url())
     const { pathname } = url
@@ -53,6 +72,33 @@ export const createCommsFixtures = () => {
     if (pathname === '/api/auth/accounts' && method === 'GET') {
       return json(route, { accounts: [] })
     }
+    if (pathname === '/api/teams' && method === 'GET') return json(route, [{
+      id: ids.team, name: 'Support', projectId: ids.mailbox, callProvider: 'jitsi', createdAt: now,
+    }, {
+      id: ids.otherTeam, name: 'Billing', projectId: ids.mailbox, callProvider: 'jitsi', createdAt: now,
+    }])
+    if (pathname === '/api/knowledge-base/spaces' && method === 'GET') {
+      return route.fulfill({ body: JSON.stringify({ data: [replySpace], meta: {
+        hasMore: false, nextCursor: null, prevCursor: null, total: 1,
+      } }), contentType: 'application/json', status: 200 })
+    }
+    if (pathname === '/api/knowledge-base/search' && method === 'POST') {
+      return route.fulfill({ body: JSON.stringify({ data: [{ page: savedReply, snippet: savedReply.summary }], meta: {
+        hasMore: false, nextCursor: null, prevCursor: null,
+      } }), contentType: 'application/json', status: 200 })
+    }
+    if (pathname === `/api/knowledge-base/pages/${ids.reply}` && method === 'GET') {
+      return json(route, savedReply)
+    }
+    if (pathname === `/api/knowledge-base/spaces/${ids.space}/pages` && method === 'POST') {
+      const draft = JSON.parse(request.postData())
+      savedDrafts.push(draft)
+      return json(route, { ...savedReply, id: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+        title: draft.title, status: 'draft', body: draft.body, publishedVersion: null })
+    }
+    if (pathname === '/api/mailbox-connections' && method === 'GET') return json(route, {
+      connections: [{ id: ids.mailbox, teamId: ids.team }],
+    })
     if (!pathname.startsWith('/api/comms/')) return shell.respond(route, request)
     calls.push({ method, pathname, body: request.postData(), search: url.search })
     if (pathname === '/api/comms/endpoints' && method === 'GET') return json(route, {
@@ -63,11 +109,21 @@ export const createCommsFixtures = () => {
     })
     if (pathname === '/api/comms/endpoints' && method === 'POST') {
       enrolled = { ...endpoint, id: ids.mailbox, label: 'New support', address: 'new@example.com',
-        status: 'read_only', canReply: false, historyComplete: false, activatedAt: null }
+        mailboxConnectionId: ids.mailbox, status: 'read_only', canReply: false,
+        historyComplete: false, activatedAt: null, health: 'unavailable',
+        syncHealthCode: 'not_synced', lastSyncAttemptAt: null, lastSyncedAt: null }
       return json(route, { id: enrolled.id })
     }
     if (pathname.endsWith('/sync') && method === 'POST') {
-      if (enrolled && pathname.includes(enrolled.id)) enrolled.historyComplete = true
+      if (enrolled && pathname.includes(enrolled.id)) {
+        enrolled.historyComplete = true
+        enrolled.lastSyncAttemptAt = now
+        if (enrolled.syncHealthCode !== 'monitor_needs_reauthorization') {
+          enrolled.syncHealthCode = 'healthy'
+          enrolled.health = 'healthy'
+          enrolled.lastSyncedAt = now
+        }
+      }
       return json(route, { importedThreads: 1, importedMessages: 1, historyComplete: true })
     }
     if (pathname.endsWith('/grants') && method === 'GET') return json(route, {
@@ -180,5 +236,13 @@ export const createCommsFixtures = () => {
     }
     throw new Error(`Unhandled Comms fixture: ${method} ${pathname}`)
   }
-  return { calls, ids, respond, shell }
+  const setEnrolledHealth = (code) => {
+    enrolled = { ...enrolled, syncHealthCode: code,
+      health: code === 'healthy' ? 'healthy' : 'needs_attention' }
+  }
+  const setEndpointHealth = (code) => {
+    endpoint = { ...endpoint, syncHealthCode: code,
+      health: code === 'healthy' ? 'healthy' : 'needs_attention' }
+  }
+  return { calls, ids, respond, savedDrafts, setEndpointHealth, setEnrolledHealth, shell }
 }

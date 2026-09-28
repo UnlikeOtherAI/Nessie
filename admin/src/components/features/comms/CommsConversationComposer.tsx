@@ -5,6 +5,8 @@ import { useTranslation } from 'react-i18next'
 import { TabBar } from '../../primitives/TabBar'
 import { ComposerShell } from '../../shared/ComposerShell'
 import { useCommsEndpoints, useCommsMutation } from '../../../facades/comms/hooks'
+import { SavedReplyPicker } from './SavedReplyPicker'
+import { SaveAsReply } from './SaveAsReply'
 import { draftKey, useDraft } from '../../../navigation/useDraft'
 import {
   beginReply,
@@ -66,6 +68,7 @@ export const CommsConversationComposer = ({
     ? conversation.streams.find((stream) => stream.id === replyDraft.draft.submitted?.streamId)
     : selectedStream
   const displayEndpoint = endpoints.data?.endpoints.find((endpoint) => endpoint.id === displayStream?.endpointId)
+  const selectedEndpoint = endpoints.data?.endpoints.find((endpoint) => endpoint.id === selectedStream?.endpointId)
   const replyTo = selectedStream ? latestInbound(messages, selectedStream.id) : undefined
   const canReply = conversation.permissions.canReply && replyStreams.length > 0
   const canNote = conversation.permissions.canNote
@@ -188,6 +191,19 @@ export const CommsConversationComposer = ({
           })}
         </p>
       ) : null}
+      {activeMode === 'reply' && selectedEndpoint ? <div className="mb-2 grid gap-2">
+        <SavedReplyPicker
+          disabled={Boolean(replyDraft.draft.submitted) || mutation.reply.isPending}
+          onSelect={(body) => replyDraft.setDraft((current) => current.submitted ? current : {
+            ...current,
+            body: [current.body.trim(), body].filter(Boolean).join('\n\n'),
+          })}
+          teamId={selectedEndpoint.teamId}
+        />
+        <SaveAsReply body={replyDraft.draft.body}
+          disabled={Boolean(replyDraft.draft.submitted) || mutation.reply.isPending}
+          teamId={selectedEndpoint.teamId} />
+      </div> : null}
       <ComposerShell expandedByContent={Boolean(activeMode === 'reply'
         ? replyDraft.draft.body.trim() : noteDraft.draft.trim())} onSubmit={(event) => void submit(event)}>
         <textarea

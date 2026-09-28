@@ -40,6 +40,27 @@
     "activate": "Aktivovat odesílání",
     "activateError": "Odesílání se nepodařilo aktivovat. Zkontrolujte účet, dohled a předání.",
     "historyIncomplete": "Synchronizace historie stále probíhá.",
+    "syncHealth": {
+      "title": "Příchozí pošta",
+      "status": {
+        "not_synced": "Čeká na první načtení",
+        "healthy": "Aktuální",
+        "catching_up": "Dohání se historie",
+        "monitor_needs_reauthorization": "Správce sledování potřebuje přístup",
+        "provider_needs_reauthorization": "Schránku je třeba znovu připojit",
+        "temporarily_unavailable": "Načítání je dočasně nedostupné"
+      },
+      "help": {
+        "not_synced": "Příchozí konverzace se objeví po prvním načtení.",
+        "catching_up": "Další pošta čeká na zpracování. Nové konverzace mohou ještě přibýt.",
+        "monitor_needs_reauthorization": "Níže vyberte správce s platným přístupem nebo ho požádejte o nové přihlášení.",
+        "provider_needs_reauthorization": "Znovu připojte tuto sdílenou schránku ve firemních připojeních.",
+        "temporarily_unavailable": "Automatické načítání to zkusí znovu. Nyní můžete načíst poštu vlastním přístupem."
+      },
+      "lastCompleted": "Poslední úplné načtení {{time}}",
+      "syncNow": "Načíst nyní",
+      "openMailboxSettings": "Otevřít nastavení schránky"
+    },
     "status": {
       "active": "Aktivní",
       "read_only": "Pouze pro čtení",

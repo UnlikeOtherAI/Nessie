@@ -40,6 +40,27 @@
     "activate": "Attiva invio",
     "activateError": "Impossibile attivare l’invio. Controlla account, responsabile e passaggio.",
     "historyIncomplete": "La sincronizzazione della cronologia è ancora in corso.",
+    "syncHealth": {
+      "title": "Posta in arrivo",
+      "status": {
+        "not_synced": "In attesa del primo aggiornamento",
+        "healthy": "Aggiornata",
+        "catching_up": "Recupero in corso",
+        "monitor_needs_reauthorization": "Il responsabile della casella richiede attenzione",
+        "provider_needs_reauthorization": "La casella deve essere ricollegata",
+        "temporarily_unavailable": "Aggiornamento temporaneamente non disponibile"
+      },
+      "help": {
+        "not_synced": "Le conversazioni in arrivo compariranno dopo il primo aggiornamento.",
+        "catching_up": "Altri messaggi sono in coda. Potrebbero arrivare nuove conversazioni.",
+        "monitor_needs_reauthorization": "Scegli sotto un responsabile con accesso valido o chiedigli di accedere di nuovo.",
+        "provider_needs_reauthorization": "Ricollega questa casella condivisa nelle connessioni aziendali.",
+        "temporarily_unavailable": "L’aggiornamento automatico riproverà. Puoi aggiornare ora con il tuo accesso."
+      },
+      "lastCompleted": "Ultimo aggiornamento completo {{time}}",
+      "syncNow": "Aggiorna ora",
+      "openMailboxSettings": "Apri impostazioni della casella"
+    },
     "status": {
       "active": "Attivo",
       "read_only": "Sola lettura",

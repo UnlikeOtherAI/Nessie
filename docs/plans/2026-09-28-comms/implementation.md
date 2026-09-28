@@ -8,6 +8,8 @@ This record distinguishes actual merged capabilities from plans, fixtures and pr
 - [PR #873](https://github.com/UnlikeOtherAI/Nessie/pull/873) merged the Respond audit and initial product plan.
 - [PR #900](https://github.com/UnlikeOtherAI/Nessie/pull/900) merged the revised navigation, Opus/Kimi/Fable dispositions and operating contracts. All twelve required checks were green.
 - [PR #908](https://github.com/UnlikeOtherAI/Nessie/pull/908) merged the combined inbox, explicit shared-mail enrollment and CRM facade at `5c929588e465be7012e093159bd797bf92a04344` on 28 September 2026. All twelve required checks passed on its final branch commit `11e44a639401528311f05a652d4776023167ed57`.
+- [PR #925](https://github.com/UnlikeOtherAI/Nessie/pull/925) merged separately installed DeepCRM configuration and connection-race protection at `37eb2a299ce220ad3040d0fd8c9a4626ae9cd551`, after all required checks passed.
+- [Deploy run 36452514703](https://github.com/UnlikeOtherAI/Nessie/actions/runs/36452514703) promoted the foundation's exact merge commit `5c929588e465be7012e093159bd797bf92a04344` to the hosted service successfully. This confirms deployment, not a live-provider pilot.
 - A prototype, browser fixture or mocked provider contract is not a live provider pass. The remaining work below still gates operational replacement.
 
 ## Interface direction
@@ -47,7 +49,7 @@ These are required scope, not a claim that the initial foundation slice replaces
 - Broadcast audience/template/scheduling/delivery workflows and reply routing, with parity before each sending account moves.
 - Project-owned service reports, lifecycle views and exact entitled drill-through.
 - Account-specific operational pilot, honest dual-running history, retained mail doorway, import fidelity and recovery gates.
-- Self-hosted DeepCRM endpoint configuration and authenticated connection to a separately installed service. The user explicitly chose independent installation rather than bundling DeepCRM with Nessie.
+- Authenticate and verify the selected separately installed DeepCRM service for each pilot. Endpoint configuration is delivered; the user explicitly chose independent installation rather than bundling DeepCRM with Nessie.
 
 Provider credentials, OAuth connections, live service enablement and chosen production accounts must be verified through their existing setup flows. Implementation does not silently enroll personal mail, migrate a number or send a customer message.
 
@@ -71,9 +73,21 @@ The foundation passed all twelve required checks before merging: lint, type chec
 
 ## Follow-up slices in progress
 
-Separately installed DeepCRM endpoint configuration and connection-race protection are in [PR #925](https://github.com/UnlikeOtherAI/Nessie/pull/925), pending final checks. The configuration suite passed 42 tests, the MCP management suite passed 446 tests with zero skips, and the integrated API typecheck passed all 34 tasks. Endpoint replacement invalidates earlier authorizations; both successful and failed connection probes settle only against the connection they actually tested. Private/LAN-only endpoints remain outside the existing egress policy and are tracked in [issue #911](https://github.com/UnlikeOtherAI/Nessie/issues/911).
+Separately installed DeepCRM endpoint configuration and connection-race protection shipped in [PR #925](https://github.com/UnlikeOtherAI/Nessie/pull/925). The configuration suite passed 42 tests, the MCP management suite passed 446 tests with zero skips, and the integrated API typecheck passed all 34 tasks. All three isolated connector-seed database tests passed; headless browser review confirmed the separate-service setup guidance and **Save CRM choice** doorway. Endpoint replacement invalidates earlier authorizations; both successful and failed connection probes settle only against the connection they actually tested. Private/LAN-only endpoints remain outside the existing egress policy and are tracked in [issue #911](https://github.com/UnlikeOtherAI/Nessie/issues/911).
 
 Automatic shared-mail intake, Knowledge-backed saved replies and the sixth native tab are separate ongoing slices. Intake must consume a durable continuation beyond the newest 25 threads ([issue #924](https://github.com/UnlikeOtherAI/Nessie/issues/924)). Native verification covers readable navigation on narrow Android screens and actual platform Back behavior; a successful debug build alone is insufficient. None of these pending slices is included in the merged foundation.
+
+The Android emulator check at native commit `adbd2f922` verified six dock destinations at approximately 320 dp, including 1.3 font scale, and hardware Back from a fixture client conversation to the Clients inbox without leaving the app. The fixture contains fictional data. [PR #928](https://github.com/UnlikeOtherAI/Nessie/pull/928) carries the native changes; physical standalone installs are being verified separately. The iPhone retains the user-accepted native **More** overflow, with Clients directly visible.
+
+## Physical device update, 28 September 2026
+
+- **Android T30S:** version 0.1.2, build 5 installed over build 4 without clearing app data. The ARM64 release built on Ubuntu from `fd1610a7f13895bc85fccfa34fa9ebea54afeb0c`, using the existing Windows-held app signing key. Its certificate matches the release standard. The installed app launched independently of Metro, retained its authenticated session, and opened the hosted Clients inbox from the native dock. APK SHA-256: `a8abd0b6d60ee7a7b9d39e7c0448c200b2369da1165466412840953063e89fd0`.
+- **iPad Air 13-inch M3:** version 0.1.2, build 22 installed and launched over Wi-Fi. The physical screenshot shows the authenticated app and all six native destinations, including Clients, in the top controls.
+- **iPhone 16 Pro Max:** version 0.1.2, build 22 installed over Wi-Fi. The device remains passcode-locked, so launch, screen capture and the More-menu interaction check await an unlock. Installation is confirmed; runtime verification is not.
+
+Both Apple devices use the standalone EAS `device` profile built locally on the Mac from `e6a7ddb0f`, with the real Firebase client configuration and a provisioning profile containing both devices. This supersedes diagnostic builds 18 and 21. The iPhone's fifth tab now opens a native action sheet for Admin and Search; its old automatic UIKit overflow had insufficient space in the compact tab-bar host ([issue #932](https://github.com/UnlikeOtherAI/Nessie/issues/932)). The same source passed 200 mobile tests, lint, typecheck and translation checks. The native PR remains gated on the outstanding runtime check.
+
+The first Android Clients tap encountered an old, missing lazy-loaded web file after deployment. Restarting the app fetched the current bundle and restored the inbox; [issue #934](https://github.com/UnlikeOtherAI/Nessie/issues/934) records the deployment/freshness gap. The physical portrait-tablet screenshot also exposed insufficient room for the reader beside the pinned menu and queue; that responsive correction is being verified separately. These findings do not establish a live messaging-provider pilot.
 
 Record the exact merged commit/PR and checks for each delivered slice below as work lands. Keep unit/contract tests, local wire tests, browser fixtures, native builds and live-provider tests distinct.
 Do not mark an operational pilot ready until its selected CRM, staff/agent journeys and account-specific campaign gates actually pass.
