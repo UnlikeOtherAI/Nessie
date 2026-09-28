@@ -140,7 +140,8 @@
       "groups": {
         "agents": "Agents",
         "organisation": "Organisation",
-        "advanced": "Avancé"
+        "advanced": "Avancé",
+        "personal": "Personnel"
       },
       "items": {
         "agents": "Agents",
