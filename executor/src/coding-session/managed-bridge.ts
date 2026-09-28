@@ -243,16 +243,18 @@ export const createCodingBridge = async (loaded: LoadedCodingSessionsConfig): Pr
   const start = async (
     value: unknown, ownerKey: string, commandId: string, commandRules: LocalCommandPolicy | undefined,
   ): Promise<Record<string, unknown>> => {
-    const agent = (value && typeof value === 'object' ? (value as Record<string, unknown>).agent : undefined) as CodingAgentName
-    const offered = offeredCodingAgents(loaded.config)
-    if (typeof agent !== 'string' || !offered.includes(agent)) invalidArguments(`agent must be one of: ${offered.join(', ')}.`)
-    const target = agent === 'terminal' ? await terminalTarget(value, commandRules) : await structuredTarget(value)
-    requireReviewedConfig()
+    // A command already acted on answers with its first outcome, before anything is checked again: rules
+    // tightened or a folder removed since then must not turn the retry of a start that happened into a refusal.
     const previous = await replayed(commandId, ownerKey)
     if (previous) {
       const paths = codingSessionPaths(stateDir, previous.sessionId)
       return { sessionId: previous.sessionId, ...await briefStatus(paths), replayed: true }
     }
+    const agent = (value && typeof value === 'object' ? (value as Record<string, unknown>).agent : undefined) as CodingAgentName
+    const offered = offeredCodingAgents(loaded.config)
+    if (typeof agent !== 'string' || !offered.includes(agent)) invalidArguments(`agent must be one of: ${offered.join(', ')}.`)
+    const target = agent === 'terminal' ? await terminalTarget(value, commandRules) : await structuredTarget(value)
+    requireReviewedConfig()
     const live = []
     for (const meta of await listSessionMetas(stateDir)) {
       if (meta.ownerKey !== ownerKey) continue
