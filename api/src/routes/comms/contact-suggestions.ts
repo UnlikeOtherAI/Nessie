@@ -66,8 +66,9 @@ export const registerCommsContactSuggestionRoutes = (
   ) => {
     const actor = helpers.mutatorFor(request, reply)
     const params = actor && parseInput(IdParams, request.params, reply, 'params')
-    const body = params && parseInput(
-      to === 'dismissed' ? CommsContactDismissInputSchema : CommsContactReopenInputSchema, request.body, reply)
+    const body = params && (to === 'dismissed'
+      ? parseInput(CommsContactDismissInputSchema, request.body, reply)
+      : parseInput(CommsContactReopenInputSchema, request.body, reply))
     if (!actor || !params || !body) return reply
     const teamIds = await visibleCommsTeamIds(prisma, actor)
     const from = to === 'dismissed' ? 'open' : 'dismissed'
