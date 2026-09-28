@@ -1,12 +1,10 @@
 import type { MeResponse } from '@nessie/schemas'
-import type { AuthProviderDescriptor, BootstrapModeResponse } from './api-types.js'
 export {
   ForeignSessionDetected,
   SessionMutationLoss,
   SessionMutationRejection,
   SessionSourcePreserved,
 } from './session-mutation-errors.js'
-import { SessionMutationLoss } from './session-mutation-errors.js'
 import type { SessionMutationOutcome } from './session-mutation-coordinator.js'
 
 export {
@@ -18,6 +16,15 @@ export {
   type SessionMutationOutcome,
   type SessionReconcileCoordinator,
 } from './session-mutation-coordinator.js'
+
+// The HTTP client for the session routes lives beside this module; the session
+// vocabulary above and below it is imported from here.
+export {
+  AuthSessionApiError,
+  createAuthSessionApi,
+  type AuthSessionApi,
+  type SessionSnapshot,
+} from './auth-session-api.js'
 
 export type AuthSessionState = 'authenticated' | 'bootstrap' | 'loading' | 'unauthenticated'
 
@@ -75,10 +82,23 @@ export type TokenStore = {
 }
 
 export type SessionPayload = {
+  /**
+   * The refresh-cookie slot this session's family lives in, attached here for
+   * a host that manages several signed-in accounts (`accountSlot` option):
+   * `null` is the original cookie. Absent for a host that does not, whose
+   * payloads are exactly what the server sent.
+   */
+  accountSlot?: string | null
   localeWriteFailed?: boolean
   me: MeResponse
   token: string
 }
+
+/**
+ * Which sign-in a cookie-bearing call is about: a named slot, `null` for the
+ * original cookie, or `undefined` to use the host's current slot.
+ */
+export type AccountSlotChoice = { accountSlot?: string | null }
 
 /**
  * True when an exchanged session is scoped to exactly the expected external
@@ -243,266 +263,4 @@ export type SwitchContextInput = {
 export type SwitchUoaTeamInput = {
   organizationId: string
   teamId: string
-}
-
-export class AuthSessionApiError extends Error {
-  constructor(
-    message: string,
-    public readonly code: string | undefined,
-    public readonly status: number,
-  ) {
-    super(message)
-    this.name = 'AuthSessionApiError'
-  }
-}
-
-// Result of fetching the current session: either an authenticated user, the
-// bootstrap flow, or unauthenticated.
-export type SessionSnapshot =
-  | { kind: 'authenticated'; me: MeResponse }
-  | { kind: 'bootstrap'; bootstrap: BootstrapModeResponse }
-  | { kind: 'unauthenticated' }
-
-export type AuthSessionApi = {
-  bootstrap: (input: BootstrapInput) => Promise<SessionPayload>
-  devLogin: () => Promise<SessionPayload>
-  fetchProviders: () => Promise<AuthProviderDescriptor[]>
-  fetchSession: (token: string | null) => Promise<SessionSnapshot>
-  login: (input: LoginInput) => Promise<SessionPayload>
-  logout: (token: string | null) => Promise<void>
-  // Reauthorize an already-authenticated session onto an exact external
-  // team. `token` is read at call time and sent as the current Bearer
-  // proof beside the PKCE exchange. An HTTP refusal is typed
-  // (AuthSessionApiError); a transport failure or unreadable body is opaque
-  // (SessionMutationLoss) so the guarded coordinator can decide whether one
-  // refresh winner is warranted.
-  recoverTeamSession: (
-    token: string,
-    input: RecoverTeamSessionInput,
-  ) => Promise<SessionPayload>
-  // Renew the access token from the httpOnly refresh cookie. Returns the new
-  // session, or null when there is no valid refresh cookie.
-  refresh: () => Promise<SessionPayload | null>
-  refreshWithLocale: (locale: string) => Promise<SessionPayload>
-  // Switch the active team (org/project/team); returns the re-scoped session.
-  switchContext: (token: string | null, input: SwitchContextInput) => Promise<SessionPayload>
-  // Switch a renewable UOA session without leaving Nessie.
-  switchUoaTeam: (
-    token: string | null,
-    input: SwitchUoaTeamInput,
-  ) => Promise<SessionPayload>
-}
-
-type AuthSessionApiOptions = {
-  /** Display-only shell metadata persisted when a refresh family is issued. */
-  sessionClient?: () => string | null
-}
-
-const normaliseBaseUrl = (baseUrl: string): string => baseUrl.trim().replace(/\/$/, '')
-
-const parseResponse = async <TData>(response: Response): Promise<TData> => {
-  const payload = (await response.json()) as { data: TData }
-  return payload.data
-}
-
-const parseApiError = async (response: Response): Promise<AuthSessionApiError> => {
-  const text = await response.text()
-  if (!text) {
-    return new AuthSessionApiError(
-      `${response.status} ${response.statusText}`,
-      undefined,
-      response.status,
-    )
-  }
-  try {
-    const payload = JSON.parse(text) as { error?: { code?: string; message?: string } }
-    return new AuthSessionApiError(
-      payload.error?.message ?? text,
-      payload.error?.code,
-      response.status,
-    )
-  } catch {
-    return new AuthSessionApiError(text, undefined, response.status)
-  }
-}
-
-export const createAuthSessionApi = (
-  baseUrl: string,
-  options: AuthSessionApiOptions = {},
-): AuthSessionApi => {
-  const resolvedBaseUrl = normaliseBaseUrl(baseUrl)
-  const sessionClientHeaders = (): Record<string, string> => {
-    const clientType = options.sessionClient?.()
-    return clientType ? { 'x-nessie-session-client': clientType } : {}
-  }
-
-  const fetchProviders = async (): Promise<AuthProviderDescriptor[]> => {
-    const response = await fetch(`${resolvedBaseUrl}/api/auth/providers`, {
-      credentials: 'include',
-    })
-    if (!response.ok) {
-      throw await parseApiError(response)
-    }
-    return parseResponse<AuthProviderDescriptor[]>(response)
-  }
-
-  const fetchSession = async (token: string | null): Promise<SessionSnapshot> => {
-    const headers = token ? { authorization: `Bearer ${token}` } : undefined
-    const response = await fetch(`${resolvedBaseUrl}/api/auth/me`, {
-      headers,
-      credentials: 'include',
-    })
-
-    if (response.status === 401) {
-      return { kind: 'unauthenticated' }
-    }
-
-    if (!response.ok) {
-      throw new Error(await response.text())
-    }
-
-    const payload = (await response.json()) as { data: BootstrapModeResponse | MeResponse }
-    if ('bootstrapMode' in payload.data) {
-      return { kind: 'bootstrap', bootstrap: payload.data }
-    }
-
-    return { kind: 'authenticated', me: payload.data }
-  }
-
-  // Bearer-free session creation (login/bootstrap). The response may already
-  // have Set-Cookie'd the renewed family even when the body never arrives, so
-  // opaque failures — transport errors, unreadable bodies — surface as
-  // SessionMutationLoss; the guarded coordinator then lets one refresh winner
-  // decide. A delivered HTTP status is a typed AuthSessionApiError and never
-  // triggers that refresh.
-  const postSession = async (
-    path: string,
-    body: unknown,
-    token?: string | null,
-  ): Promise<SessionPayload> => {
-    let response: Response
-    try {
-      response = await fetch(`${resolvedBaseUrl}${path}`, {
-        method: 'POST',
-        headers: {
-          'content-type': 'application/json',
-          ...sessionClientHeaders(),
-          ...(token ? { authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify(body),
-        // Required so the browser stores the httpOnly refresh cookie returned
-        // by a cross-origin login.
-        credentials: 'include',
-      })
-    } catch (error: unknown) {
-      throw new SessionMutationLoss('The session response was lost in transit.', error)
-    }
-
-    if (!response.ok) {
-      throw await parseApiError(response)
-    }
-
-    try {
-      return await parseResponse<SessionPayload>(response)
-    } catch (error: unknown) {
-      throw new SessionMutationLoss('The session response body could not be read.', error)
-    }
-  }
-
-  return {
-    bootstrap: (input) => postSession('/api/auth/bootstrap', input),
-    devLogin: async () => {
-      const response = await fetch(`${resolvedBaseUrl}/api/auth/dev-login`, {
-        headers: sessionClientHeaders(),
-        credentials: 'include',
-      })
-      if (!response.ok) {
-        throw await parseApiError(response)
-      }
-      return parseResponse<SessionPayload>(response)
-    },
-    fetchProviders,
-    fetchSession,
-    // Ordinary login stays bearer-free: the caller has no session to prove.
-    login: (input) => postSession('/api/auth/session', input),
-    logout: async (token) => {
-      await fetch(`${resolvedBaseUrl}/api/auth/session`, {
-        method: 'DELETE',
-        headers: token ? { authorization: `Bearer ${token}` } : undefined,
-        // Bind logout to this exact signed session. Ambient cookies are omitted
-        // so a delayed old logout cannot revoke a newly signed-in session.
-        credentials: 'omit',
-      }).catch(() => undefined)
-    },
-    // Team-switch reauthorization goes to the same session route but is
-    // a distinct, authenticated operation: the expectedTeam discriminant
-    // is valid only beside the current Bearer proof, and the exchange is
-    // fenced by the guarded coordinator's exact-target check.
-    recoverTeamSession: async (token, input) => {
-      if (typeof token !== 'string' || token.length === 0) {
-        throw new Error('Team session recovery requires an authenticated bearer token.')
-      }
-      return postSession('/api/auth/session', input, token)
-    },
-    refresh: async () => {
-      const response = await fetch(`${resolvedBaseUrl}/api/auth/refresh`, {
-        method: 'POST',
-        headers: sessionClientHeaders(),
-        credentials: 'include',
-      })
-      if (response.status === 401) {
-        return null
-      }
-      if (!response.ok) {
-        throw await parseApiError(response)
-      }
-      return parseResponse<SessionPayload>(response)
-    },
-    refreshWithLocale: async (locale) => {
-      const response = await fetch(`${resolvedBaseUrl}/api/auth/refresh`, {
-        method: 'POST',
-        headers: {
-          'content-type': 'application/json',
-          ...sessionClientHeaders(),
-        },
-        body: JSON.stringify({ locale }),
-        credentials: 'include',
-      })
-      if (!response.ok) throw await parseApiError(response)
-      return parseResponse<SessionPayload>(response)
-    },
-    switchContext: async (token, input) => {
-      const response = await fetch(`${resolvedBaseUrl}/api/auth/switch-context`, {
-        method: 'POST',
-        headers: {
-          'content-type': 'application/json',
-          ...sessionClientHeaders(),
-          ...(token ? { authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify(input),
-        // Rotate the refresh cookie to the newly scoped session.
-        credentials: 'include',
-      })
-      if (!response.ok) {
-        throw await parseApiError(response)
-      }
-      return parseResponse<SessionPayload>(response)
-    },
-    switchUoaTeam: async (token, input) => {
-      const response = await fetch(`${resolvedBaseUrl}/api/auth/uoa/team`, {
-        method: 'POST',
-        headers: {
-          'content-type': 'application/json',
-          ...sessionClientHeaders(),
-          ...(token ? { authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify(input),
-        credentials: 'include',
-      })
-      if (!response.ok) {
-        throw await parseApiError(response)
-      }
-      return parseResponse<SessionPayload>(response)
-    },
-  }
 }
