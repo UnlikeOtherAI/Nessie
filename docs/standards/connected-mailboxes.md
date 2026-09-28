@@ -225,3 +225,20 @@ were already written.
   routes and agent tools call those same ownership predicates and mutations.
   The routes are `/api/mailbox-connections*`; the
   only tuning is `NESSIE_MAILBOX_TIMEOUT_MS` (20s).
+
+
+## Structured email results in chat
+
+`mail_present` renders a single thread or a fixed selection (up to ten thread
+references per card) through `EmailChatCard`, using the shared `ChatCardShell`.
+Agents present connected email results with this tool rather than prose lists
+or universal action cards. No subject, sender or body is persisted in metadata;
+each viewer reads the selected conversations through the ordinary mail API.
+Rows show sender, subject and date, expand in place to a fifteen-line text
+preview, and offer **Show whole email**. That action rechecks the live read and
+opens the shared conversation reader in a full desktop dialog or the canonical
+Mail page on mobile. Lists retain their selected IDs and order across reloads;
+new mail cannot replace their rows. An unavailable row stays visibly unavailable.
+Neither arrival nor scrolling opens a message automatically. Compose and
+account-wide navigation keep their existing workflows. Remote images remain
+blocked until explicitly revealed in the full reader.

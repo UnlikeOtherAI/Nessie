@@ -1,0 +1,97 @@
+import { useId, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useNavigate } from 'react-router-dom'
+import type { MailSurfaceDoorwayMetadata } from '@nessie/schemas'
+
+import { mailPath, useConnectedMailAccounts, useConnectedMailConversation } from '../../../facades/mail/hooks'
+import { useNavigationLayout } from '../../../navigation/mobile-shell'
+import { Dialog } from '../../shared/Dialog'
+import { ConnectedMailConversationView } from '../connected-mail/ConnectedMailConversation'
+import { EmailMessageBody } from '../mailbox/EmailMessageBody'
+import { ChatCardShell } from './ChatCardShell'
+
+type Props = { doorway: MailSurfaceDoorwayMetadata }
+
+/** One durable selection; the provider and the current viewer still own its content. */
+export const EmailChatCard = ({ doorway }: Props) => {
+  const { t } = useTranslation('channels')
+  const accounts = useConnectedMailAccounts()
+  const account = !accounts.isError && accounts.data?.find((candidate) =>
+    candidate.id === doorway.accountId && candidate.source === doorway.source && candidate.canRead,
+  )
+  const threadIds = doorway.mode === 'thread' ? [doorway.threadId!] : doorway.threadIds ?? []
+  return (
+    <ChatCardShell className="email-chat-card" testId="email-chat-card">
+      {threadIds.length > 1 ? <header className="chat-card-header">{t('child.mailDoorway.selectedConversations')}</header> : null}
+      {accounts.isLoading ? <p className="p-3 text-sm">{t('child.mailDoorway.loadingMail')}</p> : account ? (
+        <ul className="email-chat-list">
+          {threadIds.map((threadId) => <EmailChatRow doorway={doorway} key={threadId} threadId={threadId} />)}
+        </ul>
+      ) : <p className="p-3 text-sm" role="status">{t('child.mailDoorway.emailUnavailable')}</p>}
+    </ChatCardShell>
+  )
+}
+
+const EmailChatRow = ({ doorway, threadId }: Props & { threadId: string }) => {
+  const { t, i18n } = useTranslation('channels')
+  const navigate = useNavigate()
+  const layout = useNavigationLayout()
+  const previewId = useId()
+  const address = { accountId: doorway.accountId, source: doorway.source }
+  const conversation = useConnectedMailConversation(address, threadId)
+  const [expanded, setExpanded] = useState(false)
+  const [open, setOpen] = useState(false)
+  const [checking, setChecking] = useState(false)
+  // A failed refresh must hide cached mail, including an already-open reader.
+  const readable = !conversation.isError ? conversation.data : undefined
+  const message = readable?.messages.at(-1)
+  const show = async (full: boolean) => {
+    setChecking(true)
+    try {
+      const result = await conversation.refetch({ throwOnError: true })
+      if (result.data) {
+        setExpanded(true)
+        if (full && layout === 'single') navigate(`${mailPath(address)}/threads/${encodeURIComponent(threadId)}`)
+        else setOpen(full)
+      }
+    } catch { setExpanded(false); setOpen(false) }
+    finally { setChecking(false) }
+  }
+  if (!message) return (
+    <li className="p-3 text-sm" role="status">
+      {conversation.isLoading ? t('child.mailDoorway.loadingEmail') : t('child.mailDoorway.emailUnavailable')}
+      {conversation.isError ? <button className="ml-2 underline" onClick={() => void conversation.refetch()} type="button">{t('emailCard.retry')}</button> : null}
+    </li>
+  )
+  return (
+    <li className="email-chat-item">
+      <button
+        aria-controls={previewId}
+        aria-expanded={expanded}
+        className="email-chat-row"
+        disabled={checking}
+        onClick={() => expanded ? setExpanded(false) : void show(false)}
+        type="button"
+      >
+        <span aria-hidden="true">{expanded ? '⌄' : '›'}</span>
+        <span className="email-chat-sender">{message.from ?? t('emailCard.unknownSender')}</span>
+        <span className="email-chat-subject">{message.subject || t('emailCard.noSubject')}</span>
+        {message.receivedAt ? <time className="email-chat-date" dateTime={message.receivedAt}>{new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' }).format(new Date(message.receivedAt))}</time> : null}
+      </button>
+      {expanded ? (
+        <div className="email-chat-preview" id={previewId}>
+          <EmailMessageBody message={message} preview />
+          <button className="mt-3 admin-button admin-button-secondary admin-button-compact" disabled={checking} onClick={() => void show(true)} type="button">{t('emailCard.showWhole')}</button>
+        </div>
+      ) : null}
+      <Dialog onClose={() => setOpen(false)} open={open && Boolean(readable)} size="full" title={message.subject || t('emailCard.noSubject')}>
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto p-4">
+          <ConnectedMailConversationView conversation={readable!} onReply={(reply) => {
+            setOpen(false)
+            navigate(`${mailPath(address)}/compose?threadId=${encodeURIComponent(reply.threadId)}&reply=${encodeURIComponent(reply.id)}`)
+          }} />
+        </div>
+      </Dialog>
+    </li>
+  )
+}

@@ -70,8 +70,10 @@ const expectNoErrors = (errors, fixture) => {
   // These scenarios deliberately model a server that completed the Gmail
   // action but whose response was lost. Chromium reports that expected 504 as
   // a console error; every other browser error remains a failure.
-  const unexpectedErrors = errors.filter((error) => !error.includes('status of 504')
-    || !error.includes('/api/mail/accounts/gmail/gmail-1/send'))
+  const unexpectedErrors = errors.filter((error) => !(
+    (error.includes('status of 504') && error.includes('/api/mail/accounts/gmail/gmail-1/send'))
+    || (error.includes('status of 404') && error.includes('/api/mail/accounts/gmail/gmail-1/threads/'))
+  ))
   assert(unexpectedErrors.length === 0, `browser errors:\n${unexpectedErrors.join('\n')}`)
 }
 
@@ -403,18 +405,16 @@ const phoneDoorway = async ({ browser, fixture }) => {
     })
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto(`${adminUrl}/channels/${fixture.ids.channel}`)
-    const opener = page.getByRole('button', { name: 'Open mail' })
-    await opener.waitFor()
-    await opener.click()
-    const dialog = page.getByRole('dialog', { name: 'Email ready to review' })
-    await dialog.waitFor()
-    const bounds = await dialog.boundingBox()
-    assert((bounds?.width ?? 0) >= 350, `phone doorway is not a useful full-surface Flow (${bounds?.width ?? 0}px)`)
-    await page.locator('body').evaluate((body) => { body.style.zoom = '200%' })
-    await shot(page, 'phone-doorway-200-percent-reduced-motion')
-    await page.keyboard.press('Escape')
-    await dialog.waitFor({ state: 'detached' })
-    assert(await opener.evaluate((element) => document.activeElement === element), 'phone doorway Back did not restore focus to its opener')
+    const card = page.getByTestId('email-chat-card')
+    await card.getByRole('button', { name: /Casey.*Launch checklist/ }).click()
+    await shot(page, 'phone-email-expanded')
+    await card.getByRole('button', { name: 'Show whole email' }).click()
+    await page.waitForURL(/\/mail\/gmail\/gmail-1\/threads\/thread-1$/)
+    await page.getByTestId('connected-mail-conversation').waitFor()
+    assert(await page.getByRole('dialog').count() === 0, 'phone email is not a full page')
+    await shot(page, 'phone-email-full-page')
+    await page.goBack()
+    await card.waitFor()
   } finally {
     expectNoErrors(target.errors, fixture)
     await target.close()

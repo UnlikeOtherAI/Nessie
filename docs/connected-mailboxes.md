@@ -261,3 +261,7 @@ raw socket to an address somebody typed:
 - The password is stored encrypted in its own table, is never returned by any
   API read, and never appears in the audit trail — which records the address and
   the scope, and nothing else.
+
+
+Structured email cards (inline expansion, fixed selections, desktop reader and
+mobile page) follow [connected mailboxes](standards/connected-mailboxes.md).
