@@ -131,6 +131,24 @@ useSaveModelTierSettings()                             // PUT, invalidates both
 | Screen | Element | Goes to |
 |---|---|---|
 | Admin › AI models (both scopes) | "Simple model choices" section above the catalogue — home | — |
-| An agent's Settings › Model, New agent, Designer proposal card | the model picker lists the levels, real model in small type | picks a level |
-| An agent's About tab, a channel's agent drawer | the level name, real model in small type | — |
+| An agent's Settings › Model and limits, New agent | the model picker lists the levels, cheapest first, each with a cost meter and its model in small type; a person's own plans and computers follow | picks a level |
+| The Design Assistant on those pages | is shown, and may set, only what the picker offers | — |
+| An agent's About tab, a channel's agent drawer | the level name and cost, real model in small type | — |
 | A team's page › Overrides | "Simple model choices" row with inheritance chips | `/admin/models?scope=team:<id>` |
+
+As built:
+
+- A new agent starts on the lowest level offered, and waits for the choices
+  to load, so it never starts on a model they hide.
+- An agent already on a model outside the choices keeps it: the picker lists
+  it under "Current model" by its real name.
+- Choices that are on but offer nothing — every level's model switched off or
+  withdrawn — say so in the picker rather than showing the catalogue again.
+- A failed read of the effective choices lists every model: the read decides
+  presentation, not what may run.
+- The Agent Designer's chat proposal card is not relabelled. Its model
+  dropdown is card content the Designer writes, so it follows the models the
+  Designer is shown, not this picker.
+
+Browser proof: `pnpm --filter @nessie/admin test:e2e:model-tiers` (a pure
+fixture suite, 1280 and 390 px).

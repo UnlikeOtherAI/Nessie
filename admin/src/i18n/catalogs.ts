@@ -237,6 +237,13 @@ import deSpecialistTeams from './locales/de/specialistTeams.json'
 import frSpecialistTeams from './locales/fr/specialistTeams.json'
 import itSpecialistTeams from './locales/it/specialistTeams.json'
 import esSpecialistTeams from './locales/es/specialistTeams.json'
+import enGBModelTiers from './locales/en-GB/modelTiers.json'
+import enUSModelTiers from './locales/en-US/modelTiers.json'
+import csModelTiers from './locales/cs/modelTiers.json'
+import deModelTiers from './locales/de/modelTiers.json'
+import frModelTiers from './locales/fr/modelTiers.json'
+import itModelTiers from './locales/it/modelTiers.json'
+import esModelTiers from './locales/es/modelTiers.json'
 import { translationNamespaces, type TranslationNamespace } from './namespaces'
 
 export const catalogs = {
@@ -260,6 +267,7 @@ export const catalogs = {
     agents: enGBAgents,
     agentPage: enGBAgentPage,
     specialistTeams: enGBSpecialistTeams,
+    modelTiers: enGBModelTiers,
     opsBudget: enGBOpsBudget,
     operations: enGBOperations,
     billing: enGBBilling,
@@ -296,6 +304,7 @@ export const catalogs = {
     agents: enUSAgents,
     agentPage: enUSAgentPage,
     specialistTeams: enUSSpecialistTeams,
+    modelTiers: enUSModelTiers,
     opsBudget: enUSOpsBudget,
     operations: enUSOperations,
     billing: enUSBilling,
@@ -332,6 +341,7 @@ export const catalogs = {
     agents: csAgents,
     agentPage: csAgentPage,
     specialistTeams: csSpecialistTeams,
+    modelTiers: csModelTiers,
     opsBudget: csOpsBudget,
     operations: csOperations,
     billing: csBilling,
@@ -368,6 +378,7 @@ export const catalogs = {
     agents: deAgents,
     agentPage: deAgentPage,
     specialistTeams: deSpecialistTeams,
+    modelTiers: deModelTiers,
     opsBudget: deOpsBudget,
     operations: deOperations,
     billing: deBilling,
@@ -404,6 +415,7 @@ export const catalogs = {
     agents: frAgents,
     agentPage: frAgentPage,
     specialistTeams: frSpecialistTeams,
+    modelTiers: frModelTiers,
     opsBudget: frOpsBudget,
     operations: frOperations,
     billing: frBilling,
@@ -440,6 +452,7 @@ export const catalogs = {
     agents: itAgents,
     agentPage: itAgentPage,
     specialistTeams: itSpecialistTeams,
+    modelTiers: itModelTiers,
     opsBudget: itOpsBudget,
     operations: itOperations,
     billing: itBilling,
@@ -476,6 +489,7 @@ export const catalogs = {
     agents: esAgents,
     agentPage: esAgentPage,
     specialistTeams: esSpecialistTeams,
+    modelTiers: esModelTiers,
     opsBudget: esOpsBudget,
     operations: esOperations,
     billing: esBilling,
