@@ -7,8 +7,8 @@ This record distinguishes actual merged capabilities from plans, fixtures and pr
 
 - [PR #873](https://github.com/UnlikeOtherAI/Nessie/pull/873) merged the Respond audit and initial product plan.
 - [PR #900](https://github.com/UnlikeOtherAI/Nessie/pull/900) merged the revised navigation, Opus/Kimi/Fable dispositions and operating contracts. All twelve required checks were green.
-- No Clients implementation slice is recorded as merged yet. A prototype or a mocked provider contract is not a live provider pass.
-- [PR #908](https://github.com/UnlikeOtherAI/Nessie/pull/908) contains the combined inbox, explicit shared-mail enrollment and CRM facade. It remains under review and verification.
+- [PR #908](https://github.com/UnlikeOtherAI/Nessie/pull/908) merged the combined inbox, explicit shared-mail enrollment and CRM facade at `5c929588e465be7012e093159bd797bf92a04344` on 28 September 2026. All twelve required checks passed on its final branch commit `11e44a639401528311f05a652d4776023167ed57`.
+- A prototype, browser fixture or mocked provider contract is not a live provider pass. The remaining work below still gates operational replacement.
 
 ## Interface direction
 
@@ -67,7 +67,13 @@ Send recovery captures the exact outstanding inbound messages at admission. Dela
 
 The Windows isolated-runner regression passed all 11 cases; all 14 translation-linter tests and seven locale checks passed after splitting runtime registries by locale. At commit `00c954fc8`, Linux CI passed the worker unit leg and both worker database shards (267 and 246 tests), including the corrected private-mail arrival fixture. An earlier Windows worker run passed 1,801 unit tests with four skips but failed database prerequisites and fixtures; [issue #913](https://github.com/UnlikeOtherAI/Nessie/issues/913) records the precise local failures and Linux comparison. This is not a final-head Windows pass.
 
-Combined CI remains required on the final implementation before merging. Pre-merge send-recovery, access-refresh, fixture and layout findings are recorded in [issue #905](https://github.com/UnlikeOtherAI/Nessie/issues/905). No production account was enrolled and no live customer message was sent during these checks.
+The foundation passed all twelve required checks before merging: lint, type check, build, aggregate tests, upgrade path, both smoke suites, all three production images, Linux Desktop Bundle and Windows Native. The other-packages test leg passed on rerun of the same final branch commit after an existing executor PTY exit-state timeout; [issue #921](https://github.com/UnlikeOtherAI/Nessie/issues/921) retains that diagnostic finding. Pre-merge send-recovery, access-refresh, fixture and layout findings are recorded in [issue #905](https://github.com/UnlikeOtherAI/Nessie/issues/905). No production account was enrolled and no live customer message was sent during these checks.
+
+## Follow-up slices in progress
+
+Separately installed DeepCRM endpoint configuration and connection-race protection are in [PR #925](https://github.com/UnlikeOtherAI/Nessie/pull/925), pending final checks. The configuration suite passed 42 tests, the MCP management suite passed 446 tests with zero skips, and the integrated API typecheck passed all 34 tasks. Endpoint replacement invalidates earlier authorizations; both successful and failed connection probes settle only against the connection they actually tested. Private/LAN-only endpoints remain outside the existing egress policy and are tracked in [issue #911](https://github.com/UnlikeOtherAI/Nessie/issues/911).
+
+Automatic shared-mail intake, Knowledge-backed saved replies and the sixth native tab are separate ongoing slices. Intake must consume a durable continuation beyond the newest 25 threads ([issue #924](https://github.com/UnlikeOtherAI/Nessie/issues/924)). Native verification covers readable navigation on narrow Android screens and actual platform Back behavior; a successful debug build alone is insufficient. None of these pending slices is included in the merged foundation.
 
 Record the exact merged commit/PR and checks for each delivered slice below as work lands. Keep unit/contract tests, local wire tests, browser fixtures, native builds and live-provider tests distinct.
 Do not mark an operational pilot ready until its selected CRM, staff/agent journeys and account-specific campaign gates actually pass.

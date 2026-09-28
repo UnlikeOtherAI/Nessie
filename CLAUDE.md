@@ -87,6 +87,7 @@ Agent tool discovery uses the execution-scoped `tool_catalog` for bounded guides
 connected-app defaults follow install metadata, and credentials enter only secure forms. Read
 [personal-assistant tools](docs/standards/personal-assistant-tools.md) and
 [MCP connectors](docs/standards/mcp-connectors.md).
+That standard also covers the instance-level endpoint for separately installed DeepCRM.
 
 ## Notes specific to Claude Code
 
