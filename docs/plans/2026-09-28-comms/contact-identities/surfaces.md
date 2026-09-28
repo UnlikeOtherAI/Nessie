@@ -158,8 +158,11 @@ detail and context-panel notices. `role="group"` with
   the newest identity and its endpoint. For a `link` row the right side is
   the record: name, "HubSpot record" or "DeepCRM record", and the email or
   phone that matched.
-- Evidence chips (`Pill`): "Same phone", "Same email", "Same Instagram
-  username", "Provider link", "Suggested by {agent}".
+- Evidence chips (`Pill`), in the ranking order of [suggestions](suggestions.md)
+  §1: "Same phone", "Same email", "Same Instagram username", "Provider link",
+  "Same name", "Looks like the same person", "Suggested by {agent}". The
+  model chip carries the judge's reason as its `title`; the agent chip the
+  agent's reason.
 - **Merge** (or **Link**) opens the review dialog (§5). × is an icon button,
   `aria-label="Dismiss suggestion: {A} and {B}"`; it dismisses at once, the
   row leaves, and the Dismissed tab is the way back (no undo toast: a second
@@ -186,7 +189,11 @@ one authority, a **CRM records** block follows: the two live summaries side by
 side, a radio **Keep this record** (default the survivor's), and the
 provider's checkbox from [merge](merge.md) §4 — DeepCRM on by default;
 HubSpot off, in the danger tone, "This cannot be undone in HubSpot". Evidence
-chips sit under the title. Footer: **Cancel** · **Merge** (the danger role
+chips sit under the title; for a judged pair one line follows them, "Why:
+{reason}" with "Judged by {model}" in `--tx3`, so the person sees what the
+model saw fit to say before trusting it. Each column's identity rows show the
+name that channel reported (`senderLabel`) beside the key, which is the
+evidence an exact or judged name match rests on. Footer: **Cancel** · **Merge** (the danger role
 when the HubSpot box is ticked). While the request runs the shell is
 `dismissDisabled`. On success the dialog closes; from the list, the detail or
 the context panel the app navigates to the survivor's detail; from the
@@ -287,7 +294,8 @@ load-bearing en-GB strings:
 | `contacts.empty` | No contacts yet. Contacts appear when someone writes to a connected channel. |
 | `contacts.noMatch` | No contacts match. Search matches channel names, addresses and numbers. |
 | `suggestions.title` | Merge suggestions |
-| `suggestions.evidence.crm_phone` / `.crm_email` / `.instagram_handle` / `.provider_link` / `.agent` | Same phone · Same email · Same Instagram username · Provider link · Suggested by {agent} |
+| `suggestions.evidence.crm_phone` / `.crm_email` / `.instagram_handle` / `.provider_link` / `.exact_name` / `.model_judgement` / `.agent` | Same phone · Same email · Same Instagram username · Provider link · Same name · Looks like the same person · Suggested by {agent} |
+| `suggestions.why` / `.judgedBy` | Why: {reason} · Judged by {model} |
 | `suggestions.merge` / `.link` / `.dismiss` | Merge · Link · Dismiss suggestion: {a} and {b} |
 | `suggestions.samePerson` | This may be the same person as {name} |
 | `suggestions.sameRecord` | This may be {name} in {provider} |

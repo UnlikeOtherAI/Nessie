@@ -83,10 +83,21 @@ export const CommsContactDetailSchema = z.discriminatedUnion('status', [
 export const CommsContactEvidenceSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.enum(['crm_phone', 'crm_email']), identityId: z.string().uuid(),
     authorityId: z.string().uuid(), providerRecordId: z.string() }),
-  z.object({ kind: z.literal('instagram_handle'), identityIds: z.tuple([z.string().uuid(), z.string().uuid()]) }),
+  z.object({ kind: z.enum(['instagram_handle', 'exact_name']), identityIds: z.tuple([z.string().uuid(), z.string().uuid()]) }),
   z.object({ kind: z.literal('provider_link'), identityIds: z.tuple([z.string().uuid(), z.string().uuid()]), providerRef: z.string() }),
+  z.object({ kind: z.literal('model_judgement'), judgementId: z.string().uuid(), model: z.string(), reason: z.string().max(200) }),
   z.object({ kind: z.literal('agent'), agentId: z.string().uuid(), runId: z.string().uuid(), reason: z.string().max(500) }),
 ])
+
+// Bounds and pins for the model-judged path (suggestions.md §6); the one place their values live.
+export const NAME_SHORTLIST_LIMIT = 5
+export const NAME_SHORTLIST_MAX_DISTANCE = <calibrated once by wave 1, suggestions.md §6.2>
+export const NAME_JUDGE_TEAM_HOURLY_LIMIT = 200
+export const CONTACT_JUDGE_PROMPT_VERSION = 'nessie.contact_identity_judge.v1'
+export const ContactJudgeVerdictSchema = z.object({
+  verdict: z.enum(['same', 'not_same', 'unsure']),
+  reason: z.string().trim().min(1).max(200),
+}).strict()
 
 export const CommsContactSuggestionSchema = z.object({
   id: z.string().uuid(),
@@ -143,6 +154,9 @@ export const CommsContactLinkInputSchema = z.object({
 }).strict()
 ```
 
+The contact wire shape also carries `identities[].senderLabel`, so the review
+dialog can show what each channel called the person.
+
 `CustomerProvider` (`api/src/services/comms/customer-provider.ts:4-8`) gains
 `findByIdentity` and `listByLifecycle({ stage, cursor, limit })`, and its
 `get` returns `emails`/`phones`; `lifecycleSummary` arrives with the Dashboard
@@ -156,7 +170,7 @@ missing mapping.
 | --- | --- | --- |
 | `GET /api/comms/contacts` | team visible | `CommsContactListResponse`. `view=suggestions` is served by the suggestions route below; the list route refuses it with 400. `stage` without `teamId` → 400. A `teamId` outside the visible set → 404. |
 | `GET /api/comms/contacts/counts?teamId=` | team visible | `{ all: number; suggestions: number }`, contacts without `mergedIntoId`, open suggestions |
-| `GET /api/comms/contacts/:id` | team visible | `CommsContactDetail`; runs `evaluateSuggestionsForContact` under the caller ([suggestions](suggestions.md) §2) before answering |
+| `GET /api/comms/contacts/:id` | team visible | `CommsContactDetail`; runs `evaluateSuggestionsForContact` under the caller ([suggestions](suggestions.md) §2) before answering, which also enqueues the judge job with the caller's origin for identities whose `judgedAt` is null |
 | `GET /api/comms/contacts/search?teamId=&q=` | team visible | up to 10 `CommsContactSummary` for the Merge into… picker |
 | `PUT /api/comms/contacts/:id/record-link` | act | links (replacing an active link to the same authority); body `CommsContactLinkInput`; the record is read live first; 201 with `CommsContactRecordLink` |
 | `DELETE /api/comms/contacts/:id/record-link` | act | revokes with `revokedReason: 'manual'`; 204 |
@@ -228,7 +242,42 @@ without a second rule in the client.
 - No realtime kind is added. A contact merge is not a live event a second
   viewer needs within a second; the next poll carries it.
 
-## 6. Retired
+## 6. Queue jobs
+
+`packages/schemas/src/comms-contact-jobs.ts`, in the shape of
+`conversation-title-jobs.ts` and `MessageEmbedJobPayloadSchema`
+(`packages/schemas/src/jobs.ts:469-482`):
+
+```ts
+export const COMMS_CONTACT_NAME_EMBED_TOPIC = 'comms.contact_name_embed'
+export const COMMS_CONTACT_JUDGE_TOPIC = 'comms.contact_judge'
+
+export const CommsContactJobOriginSchema = MessageEmbedOriginSchema   // { userId, uoaIdentity }
+
+export const CommsContactNameEmbedJobPayloadSchema = z.object({
+  organizationId: z.string().uuid(),
+  teamId: z.string().uuid(),
+  identityId: z.string().uuid(),
+  contentHash: z.string().regex(/^[a-f0-9]{64}$/),
+  embeddingModel: NonEmptyStringSchema,
+  origin: CommsContactJobOriginSchema.optional(),
+}).strict()
+
+export const CommsContactJudgeJobPayloadSchema = z.object({
+  organizationId: z.string().uuid(),
+  teamId: z.string().uuid(),
+  identityId: z.string().uuid(),
+  origin: CommsContactJobOriginSchema.optional(),
+}).strict()
+```
+
+Idempotency keys: `comms-name-embed:<identityId>:<contentHash>:<model>` and
+`comms-contact-judge:<identityId>:<contentHash>` (`enqueueQueueJob`,
+`packages/db/src/queue.ts:12-30`). The embed job enqueues the judge job with
+the same origin once its vector is written. Both subscriptions sit beside the
+title and embed ones in `worker/src/worker-subscriptions-core.ts:540-575`.
+
+## 7. Retired
 
 - `GET|POST /api/comms/conversations/:id/customer-links`
   (`api/src/routes/comms/customer-links.ts`) and `CommsCustomerLinkSchema`,
