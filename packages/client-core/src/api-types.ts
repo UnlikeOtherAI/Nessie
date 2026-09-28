@@ -176,11 +176,13 @@ export type UserStatusRecord = {
   activeNow: boolean
   agentEnabled: boolean
   agentInstructions: string | null
+  clearAfterMinutes: number | null
   createdAt: string
   emoji: string | null
   id: string
   isActive: boolean
   label: string
+  manualExpiresAt: string | null
   organizationId: string
   rules: UserStatusRuleRecord[]
   schedules: UserStatusScheduleRecord[]

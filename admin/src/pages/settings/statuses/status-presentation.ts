@@ -10,6 +10,45 @@ export const dayLabels = (locale = i18n.resolvedLanguage ?? 'en-GB') =>
 export const toIsoFromLocal = (value: string) =>
   value ? new Date(value).toISOString() : null
 
+export const scheduleGroupKey = (schedule: UserStatusScheduleRecord) => JSON.stringify([
+  schedule.kind,
+  schedule.label ?? '',
+  schedule.startTime ?? '',
+  schedule.endTime ?? '',
+  schedule.timezone,
+  schedule.startsAt ?? '',
+  schedule.endsAt ?? '',
+])
+
+export const groupStatusSchedules = (schedules: UserStatusScheduleRecord[]) => {
+  const groups = new Map<string, UserStatusScheduleRecord[]>()
+  schedules.forEach((schedule) => {
+    const key = scheduleGroupKey(schedule)
+    groups.set(key, [...(groups.get(key) ?? []), schedule])
+  })
+  return [...groups.values()]
+}
+
+export const describeStatusPlansBriefly = (
+  schedules: UserStatusScheduleRecord[],
+  locale = i18n.resolvedLanguage ?? 'en-GB',
+): string | null => {
+  const groups = groupStatusSchedules(schedules)
+  const first = groups[0]?.[0]
+  if (!first) return null
+  const more = groups.length > 1 ? ` +${groups.length - 1}` : ''
+  if (first.kind !== 'weekly') return `${describeSchedule(first, locale)}${more}`
+  const days = (groups[0] ?? [])
+    .map((schedule) => schedule.dayOfWeek)
+    .filter((day): day is number => day !== null)
+    .sort((a, b) => (a + 6) % 7 - (b + 6) % 7)
+  const labels = dayLabels(locale)
+  const dayText = days.join(',') === '1,2,3,4,5'
+    ? `${labels[1]?.slice(0, 2)}–${labels[5]?.slice(0, 2)}`
+    : days.map((day) => labels[day]?.slice(0, 2) ?? '').join(', ')
+  return `${dayText} · ${first.startTime}–${first.endTime}${more}`
+}
+
 export const describeSchedule = (schedule: UserStatusScheduleRecord, locale = i18n.resolvedLanguage ?? 'en-GB') => {
   const format = (value: string | null | undefined) => value ? new Date(value).toLocaleString(locale) : ''
   if (schedule.kind === 'date_range') {
