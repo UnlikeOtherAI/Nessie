@@ -72,6 +72,12 @@ export const CommsMessageSchema = z.object({
 })
 export type CommsMessage = z.infer<typeof CommsMessageSchema>
 
+export const CommsMessageListResponseSchema = z.object({
+  messages: z.array(CommsMessageSchema),
+  nextCursor: z.string().min(1).optional(),
+})
+export type CommsMessageListResponse = z.infer<typeof CommsMessageListResponseSchema>
+
 export const CommsConversationDetailSchema = z.object({
   conversation: CommsConversationSummarySchema.extend({
     sendFenceRevision: z.number().int().positive(),
@@ -84,6 +90,7 @@ export const CommsConversationDetailSchema = z.object({
     })),
   }),
   messages: z.array(CommsMessageSchema),
+  nextMessagesCursor: z.string().min(1).optional(),
 })
 export type CommsConversationDetail = z.infer<typeof CommsConversationDetailSchema>
 
