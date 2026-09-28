@@ -1,15 +1,18 @@
 import { createMetaGraphClient, readMetaAppConfig } from '@nessie/comms-meta'
 import {
+  COMMS_AGENT_WAKE_TOPIC,
   COMMS_META_HISTORY_TOPIC,
   COMMS_META_VERIFY_SWEEP_TOPIC,
   COMMS_META_VERIFY_TOPIC,
   COMMS_META_WEBHOOK_TOPIC,
+  CommsAgentWakeJobPayloadSchema,
   CommsMetaHistoryJobPayloadSchema,
   CommsMetaVerifyJobPayloadSchema,
   CommsMetaWebhookJobPayloadSchema,
 } from '@nessie/schemas'
 import { z } from 'zod'
 
+import { wakeClientsConversation } from './control/clients-reply-run.js'
 import { importCommsMetaHistoryJob } from './control/comms-meta-history.js'
 import { sweepCommsMetaConnections, verifyCommsMetaConnection } from './control/comms-meta-verify.js'
 import { processCommsMetaWebhookJob, type CommsMetaJobDeps } from './control/comms-meta-webhook.js'
@@ -20,9 +23,9 @@ export const CommsMetaVerifySweepJobPayloadSchema = z.object({ bucket: z.number(
 
 /**
  * Clients' Facebook and Instagram jobs. The Meta app is read once, here, and
- * its one Graph client serves every handler. Unconfigured, all four handlers
- * still subscribe — a queued job is then settled rather than left for ever —
- * and return without doing anything.
+ * its one Graph client serves every handler. Unconfigured, the four Meta
+ * handlers still subscribe — a queued job is then settled rather than left for
+ * ever — and return without doing anything. The agent wake needs no client.
  */
 export const registerWorkerClientsSubscriptions = (
   deps: Pick<WorkerIntegrationSubscriptionDeps, 'abortSignal' | 'encryptionKeyRing' | 'prisma' | 'subscribe'>,
@@ -70,6 +73,16 @@ export const registerWorkerClientsSubscriptions = (
     COMMS_META_VERIFY_TOPIC,
     async (job) => {
       await verifyCommsMetaConnection(jobDeps, CommsMetaVerifyJobPayloadSchema.parse(job.payload))
+    },
+    { signal: abortSignal },
+  )
+
+  // A person resumed automatic replies on a conversation still owed an answer:
+  // wake its channel's agent, in a transaction of its own.
+  subscribe(
+    COMMS_AGENT_WAKE_TOPIC,
+    async (job) => {
+      await wakeClientsConversation(prisma, CommsAgentWakeJobPayloadSchema.parse(job.payload))
     },
     { signal: abortSignal },
   )

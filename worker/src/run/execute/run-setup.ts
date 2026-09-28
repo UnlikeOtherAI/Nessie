@@ -61,6 +61,7 @@ import {
   prepareTicketWorkRun,
   withoutMcpTools,
 } from './ticket-work-standing-gate.js'
+import { agentHoldsClientsChannel, isClientsReplyRun, runForeignToolsets } from './clients-reply-setup.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 import {
   browserLoginRequestPromptTools,
@@ -110,6 +111,12 @@ export const prepareRunExecution = async (
   // Bound before any tool is resolved: a standing run is offered less.
   const ticketWork = await prepareTicketWorkRun(deps.prisma, { context, payload })
   const ticketWorkStanding = context.ticketWorkScope?.standing === true
+  // A customer's wake holds only the Clients tools and knowledge reads, and no
+  // agent is offered the Clients tools without a channel (`clients-reply-setup.ts`).
+  const clientsReply = isClientsReplyRun(payload.actorContext)
+  const clientsChannels = await agentHoldsClientsChannel(deps.prisma, {
+    agentId: context.agent.id, organizationId: context.channel.organizationId,
+  })
   // Ordinary shared agents may receive project tools only when a real person
   // initiated this project-channel run (or a bounded durable peer request did),
   // the agent remains bound there, and its policy explicitly grants each tool.
@@ -188,6 +195,8 @@ export const prepareRunExecution = async (
         todosEnabled: agentRecord?.todosEnabled ?? false,
         ticketWork: ticketWorkRun,
         ticketWorkStanding,
+        clientsChannels,
+        clientsReply,
       }),
     },
   )
@@ -216,36 +225,38 @@ export const prepareRunExecution = async (
   // conversation the launch opened. What the machine answers — a program's
   // output, a coding session's title in the reach facts — is shown there.
   const hostOutput = { launchScope: launchConversationScope(context.channel.id), sink: context.consumedSources }
-  const [mcpToolset, executorToolset, todoFacts] = await Promise.all([
-    ticketWorkStanding ? withoutMcpTools() : buildMcpToolset(
-      deps.prisma,
-      context.channel.organizationId,
-      toolPolicy,
-      payload.actorContext,
-      {
-        agentId: context.agent.id,
-        agentKind: context.agent.agentKind,
-        channelId: context.channel.id,
-        isPersonalAssistantPresence: isPersonalAssistantPresenceRun({
+  const [{ mcpToolset, executorToolset }, todoFacts] = await Promise.all([
+    runForeignToolsets(clientsReply, {
+      mcp: async () => ticketWorkStanding ? withoutMcpTools() : buildMcpToolset(
+        deps.prisma,
+        context.channel.organizationId,
+        toolPolicy,
+        payload.actorContext,
+        {
+          agentId: context.agent.id,
           agentKind: context.agent.agentKind,
-          principalUserId: context.run.principalUserId,
-          systemChannelType: context.channel.systemChannelType,
+          channelId: context.channel.id,
+          isPersonalAssistantPresence: isPersonalAssistantPresenceRun({
+            agentKind: context.agent.agentKind,
+            principalUserId: context.run.principalUserId,
+            systemChannelType: context.channel.systemChannelType,
+          }),
+        },
+        attributionFromActorContext(payload.actorContext, {
+          agentId: context.agent.id,
+          agentKind: context.agent.agentKind,
+          runId: context.run.id,
         }),
-      },
-      attributionFromActorContext(payload.actorContext, {
-        agentId: context.agent.id,
-        agentKind: context.agent.agentKind,
-        runId: context.run.id,
-      }),
-      {
-        consumedSources: context.consumedSources,
-        deepWaterHandoffGuard: input.deepWaterHandoffGuard,
-        deepWaterRunBinder: createRunDeepWaterBinder(deps, context, payload.actorContext),
-        ledgerIdentity: deps.ledgerIdentity,
-        secretResolver: deps.mcpSecrets?.resolver,
-      },
-    ),
-    prepareRunExecutorToolset(deps, { context, hostOutput, payload, ticketWork, toolPolicy }),
+        {
+          consumedSources: context.consumedSources,
+          deepWaterHandoffGuard: input.deepWaterHandoffGuard,
+          deepWaterRunBinder: createRunDeepWaterBinder(deps, context, payload.actorContext),
+          ledgerIdentity: deps.ledgerIdentity,
+          secretResolver: deps.mcpSecrets?.resolver,
+        },
+      ),
+      executor: () => prepareRunExecutorToolset(deps, { context, hostOutput, payload, ticketWork, toolPolicy }),
+    }),
     (resolvedToolIds.has('todo_start') || resolvedToolIds.has('todo_template_propose'))
       ? loadAgentTodoPromptFacts(deps.prisma, {
           agentId: context.agent.id,
@@ -326,7 +337,10 @@ export const prepareRunExecution = async (
   // exactly the messages that filter keeps out (`ticketWorkRecallSkipped`).
   // Each delegated assignment has its own brief and thread. Automatically
   // recalling another assignment or the specialist's private DM defeats that isolation.
+  // A customer's wake recalls nothing either: what it may answer from is the
+  // conversation it reads and the knowledge it looks up, both stamped.
   const recall = !ticketWorkRecallSkipped(payload.actorContext) && !context.run.delegationInvocationId
+    && !clientsReply
   const memories = recall
     ? await retrieveRelevantMemories(deps, context, payload, input.prompt, liveEntitlements, {
         holdsProjectWriteTools: projectWriteRecall,
