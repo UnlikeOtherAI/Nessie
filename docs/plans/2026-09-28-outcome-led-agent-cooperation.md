@@ -1,6 +1,7 @@
 # From a knowledge-work request to finished work
 
-Status: product review and proposed follow-on design, 28 September 2026.
+Status: core cooperation implementation, 28 September 2026; provider-specific
+acceptance and measured routing improvements remain follow-on work.
 Updated after the user's clarifications: this is general knowledge work, with
 admin-curated model profiles, dynamic teams and one-sentence workflow design.
 Approve a new team's setup, scope and budget once; execution within that
@@ -9,17 +10,20 @@ classifications, never regex or keyword interpretation of the user's message.
 The Shopify/Meta/Figma advertisement is an example, not the product boundary
 or a requirement to build marketing integrations first.
 
-Specialist delegation and operating-plan discovery/preview are implemented.
-The Delivery Manager, job-scoped specialist setup, automatic team lifecycle,
-initial setup approval and delivery experience below are proposals. This
-document does not change current configuration/approval rules or claim that
-customer connections have been inspected.
+The implemented contract is [outcome-led cooperation](../standards/outcome-cooperation.md):
+durable jobs, a fallback Delivery Manager, bounded Designer requests, approved
+job-scoped teams, curated profile revisions, access checkpoints, original-chat
+delivery, stop/finish and optional save without activation. The broader examples
+below describe the product direction, not verified customer integrations.
+Configured ordinary agents are retained after job closure; automatic deletion
+and a separate reusable-recipe authoring experience are not part of this slice.
 
 An independent [Fable and kimix review](../reviews/2026-09-28-knowledge-work-cooperation.md)
 supports the direction and records contracts to resolve before implementation:
 durable job identity, job-only membership, bounded setup, profile revisions,
-access resume and artifact lifetime. Its reports distinguish recommendations
-from changes already made; the runtime remains unchanged.
+access resume and artifact lifetime. Those contracts now have implementation
+and [verification procedures](../testing/outcome-cooperation.md); the historical
+review reports remain a record of the pre-implementation findings.
 
 ## Recommendation
 
@@ -88,15 +92,14 @@ execution remain attached to the originating job. The person can still open
 the Designer or inspect the team. Required approvals go to the actual resource
 or policy approver; an agent called a manager cannot approve on their behalf.
 
-**Current constraint:** global blueprints include Agent Designer and Dashboard
-Designer, not Delivery Manager (`global-agent-blueprints.ts`). Saved specialist
-enlistment excludes system agents, including coordinator endpoints
+**Preserved constraint:** saved specialist enlistment excludes system agents,
+including coordinator endpoints
 (`agent-specialist-access.ts`). `agent_handoff` requires a live requesting
 person, is withheld from system agents and temporary children, and opens the
 person's specialist DM rather than returning a background design result.
 
-The proposed manager therefore needs a bounded design request/return and an
-explicit delegation contract using the existing services and durable runtime.
+The implemented Manager uses bounded `lead` and `design` request/return kinds
+through the existing services and durable runtime.
 Preserve the requester, origin, disclosure and exact setup authority; do not
 remove the current handoff restrictions or copy Designer identity tools into
 workers. A shared system blueprint must keep job state and private context
@@ -182,7 +185,7 @@ independent reviews, then clarified the boundary: keep meaningful initial
 team/setup/cost approvals; avoid regex, keyword or other deterministic rules
 deciding what a message means. Once setup is agreed, routine execution should
 be frictionless. Structural authority and budget checks still apply. This
-section defines the intended behaviour; it does not change runtime checks.
+section defines the boundary applied in the implementation and its review.
 
 **Meaning and coordination are model decisions.** Intent, relevance, whether
 work needs a team, suitable lead/model/roles, decomposition, whether a question
@@ -440,7 +443,13 @@ contracts where appropriate. No separate power-user engine or scheduler is
 needed. The conversational card is the authoring doorway; existing workflow
 details, team graph and artifact homes remain the inspection/editing surfaces.
 
-## What Nessie has and what remains
+## Baseline review and remaining product work
+
+This table records the baseline inspected for the design. The core gaps in its
+first five rows are now addressed by the implementation described above:
+job-scoped teams and lifetimes, original-chat inspection, curated profiles,
+Manager–Designer returns, initial setup approval and exact access resume.
+The connected-service, media and reusable-recipe gaps remain separate work.
 
 | Requirement | Repository evidence | Remaining work |
 | --- | --- | --- |
@@ -564,10 +573,11 @@ files remain recoverable. Extend the remote MCP path to materialize supported
 media through the shared file service and existing vision-reference path.
 Do not duplicate base64 images through every model's conversation or pass
 remote result URLs as though they were authorized internal attachments.
-Today specialist completion persists `resultText` and dependent dispatch
+Specialist completion persists `resultText` and dependent dispatch
 concatenates it into the next brief (`worker/src/run/delegation/completion.ts`
-and `dispatch.ts`). IDs may appear in that text, but there is no typed produced
-artifact list. Preserve the existing disclosure lineage while adding one.
+and `dispatch.ts`). Outcome jobs now also register typed artifact references
+with producing runs and live disclosure checks. Provider-specific structured
+asset handoffs and remote-media materialization remain additional work.
 
 **Creative output.** A reusable operation needs reference assets, style and
 product constraints, copy, formats and variation count. Save outputs with

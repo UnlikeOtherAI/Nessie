@@ -41,14 +41,17 @@ const TAB_KEYS: Record<AgentPageTab, string> = {
  * nothing to change, and not the two that could only ever report a failure.
  */
 const BUILT_IN_TABS: readonly AgentPageTab[] = ['about', 'instructions', 'access', 'settings']
+const DELIVERY_MANAGER_TABS: readonly AgentPageTab[] = [
+  'about', 'instructions', 'access', 'sub-agents', 'settings',
+]
 
 export const isBuiltInAgent = (agent: Pick<AgentRecord, 'systemManaged'>): boolean =>
   agent.systemManaged === true
 
 export const agentPageTabs = (
-  agent: Pick<AgentRecord, 'systemManaged'> & Partial<Pick<AgentRecord, 'parentAgentId'>>,
+  agent: Pick<AgentRecord, 'systemManaged'> & Partial<Pick<AgentRecord, 'parentAgentId' | 'systemSlug'>>,
 ): readonly AgentPageTab[] => isBuiltInAgent(agent)
-  ? BUILT_IN_TABS
+  ? agent.systemSlug === 'delivery-manager' ? DELIVERY_MANAGER_TABS : BUILT_IN_TABS
   : agent.parentAgentId ? AGENT_PAGE_TABS.filter((tab) => tab !== 'sub-agents') : AGENT_PAGE_TABS
 
 export const agentPageTabItems = (

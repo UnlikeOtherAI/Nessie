@@ -24,6 +24,7 @@ export type RunEndReason =
   | 'wound_down'
   | 'approval_required'
   | 'card_response'
+  | 'access_required'
 
 export type BudgetStopStats = {
   iterations: number

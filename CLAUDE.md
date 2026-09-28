@@ -29,6 +29,9 @@ For real-provider testing before deployment, follow
 
 Designed specialist teams, their Designer tools, temporary workers and shared
 chat/Sub-agents diagrams follow [specialist teams](docs/standards/specialist-teams.md).
+Durable outcome jobs, setup approval, curated model profiles, bounded
+Manager–Designer assignments and access/team lifecycle follow
+[outcome cooperation](docs/standards/outcome-cooperation.md).
 The Designer's `agent_design_discover` read, system discovery and diagram review
 cards follow [operating proposals](docs/standards/agent-design-proposals.md).
 
