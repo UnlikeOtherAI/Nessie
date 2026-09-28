@@ -14,15 +14,23 @@ const databaseTest = process.env['DATABASE_URL'] ? test : test.skip
 databaseTest('saving a Manager job retains an ordinary private team without starting work', async () => {
   const prisma = new PrismaClient()
   const organization = await prisma.organization.create({ data: { name: `saved-outcome-${randomUUID()}` } })
-  const user = await prisma.user.create({ data: { email: `saved-outcome-${randomUUID()}@example.test` } })
+  const user = await prisma.user.create({ data: {
+    email: `saved-outcome-${randomUUID()}@example.test`, displayName: 'Outcome owner',
+  } })
   await prisma.organizationMember.create({ data: { organizationId: organization.id, userId: user.id, role: 'owner' } })
+  const project = await prisma.project.create({ data: {
+    organizationId: organization.id, name: 'Saved outcome project',
+  } })
+  const team = await prisma.team.create({ data: { projectId: project.id, name: 'Saved outcome team' } })
+  await prisma.teamMember.create({ data: { teamId: team.id, userId: user.id, role: 'owner' } })
   const context = AuthorizedActionContextSchema.parse({
     actor: { actorType: 'user', actorId: user.id, roles: ['owner'] },
-    tenant: { organizationId: organization.id }, actionContext: { requestId: randomUUID() },
+    tenant: { organizationId: organization.id, teamId: team.id }, actionContext: { requestId: randomUUID() },
   })
   try {
     const front = await createAgentRecord(prisma, {
-      organizationId: organization.id, ownerUserId: user.id, name: 'Assistant', role: 'assistant', visibility: 'private',
+      organizationId: organization.id, ownerUserId: user.id, teamId: team.id,
+      name: 'Assistant', role: 'assistant', visibility: 'private',
     })
     assert(front.homeChannelId)
     const thread = await prisma.thread.create({ data: { channelId: front.homeChannelId } })
@@ -30,7 +38,7 @@ databaseTest('saving a Manager job retains an ordinary private team without star
       blueprint: DELIVERY_MANAGER_BLUEPRINT, organizationId: organization.id, userId: user.id,
     })
     const specialist = await createAgentRecord(prisma, {
-      organizationId: organization.id, ownerUserId: user.id, name: 'Researcher', role: 'researcher',
+      organizationId: organization.id, ownerUserId: user.id, teamId: team.id, name: 'Researcher', role: 'researcher',
       visibility: 'private', systemPrompt: 'Find evidence and return cited findings.',
     })
     const job = await createOutcomeJob(prisma, context, {

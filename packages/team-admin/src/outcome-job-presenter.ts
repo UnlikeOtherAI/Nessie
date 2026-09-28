@@ -121,7 +121,8 @@ export const getOutcomeJobRecord = async (
   const setupCard = revision?.approvalCardId ? await prisma.agentCard.findUnique({
     where: { id: revision.approvalCardId }, select: { runId: true },
   }) : null
-  const setupReadable = Boolean(revision && setupCard && await canReadRun(setupCard.runId))
+  const setupReadable = Boolean(revision && setupCard && await canReadRun(setupCard.runId)
+    && (!revision.proposedByRunId || await canReadRun(revision.proposedByRunId)))
   const proposal = setupReadable && revision ? OutcomeJobSetupProposalSchema.parse(revision.proposal) : null
   const visibleBlocks = (await Promise.all(blocks.map(async (block) =>
     block.runId && await canReadRun(block.runId) ? block : null)))
@@ -163,15 +164,16 @@ export const getOutcomeJobRecord = async (
     id: lead.id, organizationId: job.organizationId, AND: [buildVisibleAgentWhere(viewer)],
   }, select: { id: true } })
   const editor = await resolveSpecialistViewer(prisma, context)
+  const systemLead = lead?.systemManaged ?? false
   const endpointIds = [...new Set(members.flatMap((member) =>
-    [member.coordinatorAgentId, member.specialistAgentId]))].filter((id) => id !== job.leadAgentId)
+    [member.coordinatorAgentId, member.specialistAgentId]))]
+    .filter((id) => !(systemLead && id === job.leadAgentId))
   const endpoints = await prisma.agent.findMany({ where: { id: { in: endpointIds },
-    organizationId: job.organizationId, deletedAt: null } })
+    AND: [editor.where] } })
   const canEditTeam = endpoints.length === endpointIds.length
     && (await Promise.all(endpoints.map((agent) => editor.canEdit(agent)))).every(Boolean)
   const endpointById = new Map(endpoints.map((agent) => [agent.id, agent]))
-  const borrowedRoutesMatch = members.every((member) => member.lifetime !== 'borrowed'
-    || !member.routingProfileId
+  const routesMatch = members.every((member) => !member.routingProfileId
     || endpointById.get(member.specialistAgentId)?.routingProfileId === member.routingProfileId)
   const setup = proposal && revision ? { id: revision.id, revision: revision.revision,
     status: revision.approvedAt ? 'approved' as const : 'proposed' as const,
@@ -204,7 +206,7 @@ export const getOutcomeJobRecord = async (
     canFinish: ['planning', 'working', 'needs_access'].includes(job.status)
       && (!job.currentSetupRevisionId || Boolean(job.approvedSetupRevisionId)),
     canSaveTeam: Boolean(setupReadable && job.approvedSetupRevisionId && !job.savedLeadAgentId && members.length
-      && canEditTeam && borrowedRoutesMatch),
+      && canEditTeam && routesMatch),
     canStop: !['completed', 'stopped'].includes(job.status),
     createdAt: job.createdAt.toISOString(), updatedAt: job.updatedAt.toISOString(),
   })
