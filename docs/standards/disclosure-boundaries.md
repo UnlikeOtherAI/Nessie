@@ -115,9 +115,13 @@ Facts not restated there:
   `soleReaderOfChannel` (`@nessie/runtime`) decides it on two proofs: the DM's
   key names the person (`delegatedSystemDmMemberId`, `pa:{org}:{user}` or
   `gagent:{slug}:{org}:{user}`), and its live membership is that person alone.
-  Only a delegated system DM can qualify, because `canModifyChannel` refuses
-  every system channel's membership; a private room or ordinary DM with one
-  member today can gain a second tomorrow. A run loads it once with its
+  Only a delegated system DM can qualify, because nothing adds a member to a
+  system channel: `canModifyChannel` refuses every one, and
+  `createUserForOrganization` (`POST /api/users`) places a new member in
+  standard rooms only — it used to take any requested channel, and without a
+  request the organisation's oldest channel of any kind, which could be
+  somebody's assistant DM. A private room or ordinary DM with one member today
+  can gain a second tomorrow. A run loads it once with its
   context (`RunContext.soleReaderUserId`), because the stream gate is
   synchronous; a tool post and a DeepWater origin build their chain through
   `disclosureDestinationOf`. Only the `user` scope is subtracted — never the
@@ -131,7 +135,8 @@ Facts not restated there:
   owner's scope in an owner-only private room; neither is this rule. Replies
   stamped before it keep their basis (see "Fixing future runs" below). Pinned
   by `packages/runtime/test/disclosure-reply-basis.test.ts`,
-  `worker/src/run/execute/stream-disclosure-gate.test.ts` and, end to end
+  `worker/src/run/execute/stream-disclosure-gate.test.ts`,
+  `api/test/users-channel-placement-postgres.test.ts` and, end to end
   through the run executor with a Gmail read, by
   `worker/test/db/personal-assistant-own-mail-disclosure.test.ts`.
 - Sink writers today: the transcript window (transitive), memory recall, every
