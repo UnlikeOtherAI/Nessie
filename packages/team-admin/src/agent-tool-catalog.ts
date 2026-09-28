@@ -123,6 +123,7 @@ const CONNECTOR_ENTRY_SELECT = {
   label: true,
   metadata: true,
   source: true,
+  scopeKey: true,
   status: true,
   toolId: true,
 } satisfies Prisma.ToolRegistryEntrySelect
@@ -137,7 +138,7 @@ const summarise = (value: string): string => {
 }
 
 const toConnectorEntry = (row: ConnectorEntryRow): AgentToolCatalogEntry => ({
-  ...mcpToolPolicyDefault(row.metadata),
+  ...mcpToolPolicyDefault(row.metadata, row.scopeKey),
   group: row.source === 'executor' ? MACHINE_GROUP : CONNECTOR_GROUP,
   key: registryEntryPolicyKey(row),
   kind: 'connector',

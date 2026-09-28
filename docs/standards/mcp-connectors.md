@@ -41,7 +41,12 @@ file is the rule**.
   selected exact schemas. Team, project and channel scopes are resolved from
   the live requester's membership, not the ambient PA system channel; the
   selected app operation names its scope and credential overrides resolve for
-  that selected scope. Loading a schema never creates a grant.
+  that selected scope. The requester’s actual team/project/channel membership
+  governs use even for owners and admins; management rights do not imply
+  credential use. Unattended runs without a live requester can use only
+  organization/system installs under their agent grants. A cross-scope result
+  adds its source scope to the run’s disclosure basis. Loading a schema never
+  creates a grant.
   External-agent products (e.g. DeepSignal) run as a per-user DM channel with
   `Agent.executionMode = external_mcp` — turns proxy straight to the product's
   MCP endpoint with **no Nessie inference**. Load-bearing invariants: the

@@ -50,7 +50,7 @@ matching CI's test environment. This is test setup; production keys are never
 used for these evaluations.
 
 The stronger pre-action truncation scenario reproduced a second recovery defect:
-the run completed without invoking even `tool_spec` because no-tools finalization
+the run completed without invoking even `tool_catalog` because no-tools finalization
 prevented all requested mutations. Its assertions check stored changes and exact
 tool-call counts, so a premature success message cannot make this evaluation pass.
 

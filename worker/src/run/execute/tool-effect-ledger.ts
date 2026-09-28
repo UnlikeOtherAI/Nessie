@@ -208,10 +208,9 @@ export type ExternalDispatchSources = {
  * dispatched to a connector with no claim behind it — which is the whole window
  * this file exists to close.
  *
- * (Today `handledNames` holds every entry the view can dispatch whether its
- * schema is currently loaded or not, so a snapshot would in fact still agree.
- * That is a property of `mcp-toolset-deferred.ts`, pinned by its own test, not
- * something this file may assume.)
+ * The catalog admission gate runs before dispatch. This predicate still uses
+ * canonical transport identities so activation cannot hide a side effect from
+ * the durable claim path.
  */
 export const externalDispatchPredicate = (
   sources: ExternalDispatchSources,

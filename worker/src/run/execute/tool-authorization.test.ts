@@ -431,7 +431,9 @@ const runLoop = async (input: {
         runMain: async () => {
           mainTurn += 1
           return mainTurn === 1
-            ? toolCallTurn('tool_catalog', { action: 'load', operationIds: [input.toolName] },
+            ? toolCallTurn('tool_catalog', { action: 'load', operationIds: [
+                input.toolName.startsWith('default.') ? input.toolName.slice(8) : input.toolName,
+              ] },
               'catalog-load-1')
             : mainTurn === 2
               ? toolCallTurn(input.toolName, input.toolArgs ?? {})
@@ -594,9 +596,9 @@ test('a to-do-disabled agent is refused when it names todo_start directly', asyn
     toolName: 'todo_start',
   })
 
-  const parsed = deniedOutput(harness.result, 'todo_start')
-  assert.equal(parsed['reason'], 'tool_not_granted')
-  assert.ok(harness.fake.auditLog.createCalls > 0)
+  assert.ok(harness.result.messages.some((message) =>
+    typeof message.content === 'string' && message.content.includes('Operation is not active.')))
+  assert.equal(harness.fake.auditLog.createCalls, 0)
 })
 
 // --- main MCP ---
@@ -716,7 +718,7 @@ for (const [reviewer, expectedReason] of [
 
 // --- main executor ---
 
-for (const toolName of ['terminal_session_start', 'terminal_session_write', 'coding_session_close', 'executor_mcp_call']) {
+for (const toolName of ['terminal_session_start', 'terminal_session_write', 'coding_session_close']) {
   test(`private conversation does not veto authorized executor tool ${toolName}`, async () => {
     const harness = await runLoop({
       executorTools: { [toolName]: { inputSummary: 'authorized machine call', output: 'done', success: true } },
@@ -823,13 +825,13 @@ test('main executor: an executor call is timed by the executor toolset', async (
   // lookup the call would fall back to the ordinary timeout.
   const harness = await runLoop({
     executorTools: {
-      'executor_mcp_call': { inputSummary: 'call', output: '{"success":true}', success: true },
+      'executor_command_run': { inputSummary: 'call', output: '{"success":true}', success: true },
     },
     toolArgs: { server: 'kelpie', tool: 'navigate' },
-    toolName: 'executor_mcp_call',
+    toolName: 'executor_command_run',
   })
-  assert.deepEqual(harness.dispatchedExecutor, ['executor_mcp_call'])
-  assert.deepEqual(harness.executorTimeoutLookups, ['executor_mcp_call'])
+  assert.deepEqual(harness.dispatchedExecutor, ['executor_command_run'])
+  assert.deepEqual(harness.executorTimeoutLookups, ['executor_command_run'])
 })
 
 // Meta's models call `default.<tool>` for a tool offered as `<tool>`. The main
@@ -837,10 +839,10 @@ test('main executor: an executor call is timed by the executor toolset', async (
 // the name as dispatch does — and so does the ledger's claim decision.
 const namespacedExecutorCall = () => runLoop({
   executorTools: {
-    'executor_mcp_call': { inputSummary: 'call', output: '{"success":true}', success: true },
+    'executor_browser_act': { inputSummary: 'call', output: '{"success":true}', success: true },
   },
   toolArgs: { server: 'kelpie', tool: 'navigate' },
-  toolName: 'default.executor_mcp_call',
+  toolName: 'default.executor_browser_act',
 })
 
 test('main executor: a namespaced executor call is authorized and dispatched as the offered tool', async () => {
@@ -848,7 +850,7 @@ test('main executor: a namespaced executor call is authorized and dispatched as 
   const contents = harness.result.messages.map((message) =>
     (typeof message.content === 'string' ? message.content : ''))
   assert.ok(!contents.some((content) => content.includes('tool_denied')), JSON.stringify(contents))
-  assert.deepEqual(harness.dispatchedExecutor, ['executor_mcp_call'])
+  assert.deepEqual(harness.dispatchedExecutor, ['executor_browser_act'])
 })
 
 test('main executor: a namespaced executor call is claimed in the tool-effect ledger before it runs', async () => {
@@ -864,7 +866,7 @@ test('main executor: a namespaced coding wait keeps rewriting the one thought-pr
   const lines = new Map<string, string>()
   const thinkingRecorder: ThinkingRecorder = {
     appendReasoning: async () => undefined,
-        appendStatus: async () => undefined,
+    appendStatus: async () => undefined,
     appendToolLine: async (toolName, summary) => { lines.set(toolName, `${toolName}: ${summary}`) },
     close: async () => undefined,
     linkToolCall: async () => undefined,
@@ -902,40 +904,20 @@ const toolMessage = (result: LoopHarness['result'], marker: string): string => {
   return found
 }
 
-test('main executor: an mcp.call answer reaches the model as the program’s output, not its envelope', async () => {
+test('main executor: a loaded browser operation returns its tool result', async () => {
   const harness = await runLoop({
     executorTools: {
-      'executor_mcp_call': {
+      'executor_browser_open': {
         inputSummary: 'call',
         output: JSON.stringify({ content: [{ text: 'Page loaded: Example Domain', type: 'text' }], success: true }),
         success: true,
       },
     },
     toolArgs: { server: 'kelpie', tool: 'navigate' },
-    toolName: 'executor_mcp_call',
+    toolName: 'executor_browser_open',
   })
   const seen = toolMessage(harness.result, 'Page loaded: Example Domain')
-  assert.match(seen, /Output of the program `kelpie` on the person's machine\./)
-  assert.doesNotMatch(seen, /"content"/)
-  assert.doesNotMatch(seen, /isolated browser/)
-})
-
-test('main executor: executor_mcp_tools answers from the run’s catalog and never dispatches the model’s arguments', async () => {
-  const harness = await runLoop({
-    executorCatalog: {
-      server: 'kelpie',
-      tools: [{ description: 'Open a URL. Then wait.', inputSchema: { type: 'object' }, name: 'navigate' }],
-    },
-    executorTools: {
-      'executor_mcp_tools': { inputSummary: 'tools', output: 'dispatch must not run', success: true },
-    },
-    toolArgs: { server: 'kelpie' },
-    toolName: 'executor_mcp_tools',
-  })
-  assert.deepEqual(harness.catalogRequests, ['kelpie'])
-  assert.deepEqual(harness.dispatchedExecutor, [])
-  const seen = toolMessage(harness.result, '- navigate: Open a URL.')
-  assert.match(seen, /offers 1 tool\./)
+  assert.match(seen, /Page loaded: Example Domain/)
 })
 
 // --- delegated paths: the model calls delegate; the sub-agent then calls the
@@ -1016,7 +998,7 @@ test('a call\'s thought-log line is linked to the ToolCall it was recorded as', 
 
   const executor = await runLoop({
     executorTools: {
-      'executor_mcp_call': {
+      'executor_browser_open': {
         inputSummary: 'call',
         output: '{"success":true}',
         success: true,
@@ -1024,7 +1006,7 @@ test('a call\'s thought-log line is linked to the ToolCall it was recorded as', 
       },
     },
     toolArgs: { server: 'kelpie', tool: 'screenshot' },
-    toolName: 'executor_mcp_call',
+    toolName: 'executor_browser_open',
   })
   assert.deepEqual(executor.linkedToolLines.filter(([id]) => id === 'call-1'),
     [['call-1', 'executor-tool-call']])

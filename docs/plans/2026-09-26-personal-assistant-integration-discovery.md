@@ -1,5 +1,8 @@
 # Personal Assistant integration map and setup discovery
 
+**Historical design, superseded by the [unified tool catalog](2026-09-28-unified-tool-catalog.md).**
+The `tool_spec` and MCP find/load/drop flow below is no longer current.
+
 ## Goal and behavior
 
 When a person asks the Personal Assistant to use or connect a service, it

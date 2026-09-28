@@ -1,6 +1,7 @@
 import { mcpToolPolicyDefault, type AuthorizedActionContext } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 import { isCurrentAllowedMcpToolGrant } from './mcp-tool-grant-fingerprint.js'
+import { resolveMcpUserAccess } from './mcp-instances.js'
 
 export type McpRunScopeContext = {
   agentKind: 'personal_assistant' | 'shared'
@@ -13,7 +14,6 @@ export type McpRunScopeContext = {
   accessibleTeamIds?: readonly string[]
   accessibleProjectIds?: readonly string[]
   accessibleChannelIds?: readonly string[]
-  allSharedScopes?: boolean
   authorizedOrganization?: boolean
 }
 
@@ -43,27 +43,15 @@ export const loadMcpRunScopeContext = async (
   runtimeContext: Parameters<typeof buildMcpRunScopeContext>[1],
 ): Promise<McpRunScopeContext> => {
   const base = buildMcpRunScopeContext(actorContext, runtimeContext)
-  if (!base.effectiveUserId) return { ...base, authorizedOrganization: false, accessibleTeamIds: [],
+  if (!base.effectiveUserId) return { ...base, authorizedOrganization: true, accessibleTeamIds: [],
     accessibleProjectIds: [], accessibleChannelIds: [] }
-  const userId = base.effectiveUserId
-  const organizationId = actorContext.tenant.organizationId
-  const [member, teams, projects, channels] = await Promise.all([
-    prisma.organizationMember.findUnique({ where: { organizationId_userId: {
-      organizationId, userId } }, select: { role: true, deactivatedAt: true } }),
-    prisma.teamMember.findMany({ where: { userId,
-      team: { project: { organizationId } } }, select: { teamId: true } }),
-    prisma.projectMember.findMany({ where: { userId,
-      project: { organizationId, deletedAt: null } }, select: { projectId: true } }),
-    prisma.channelMember.findMany({ where: { userId,
-      channel: { organizationId, deletedAt: null } }, select: { channelId: true } }),
-  ])
+  const access = await resolveMcpUserAccess(prisma, actorContext.tenant.organizationId,
+    base.effectiveUserId)
   return { ...base,
-    authorizedOrganization: Boolean(member && !member.deactivatedAt),
-    allSharedScopes: Boolean(member && !member.deactivatedAt
-      && (member.role === 'owner' || member.role === 'admin')),
-    accessibleTeamIds: teams.map((team) => team.teamId),
-    accessibleProjectIds: projects.map((project) => project.projectId),
-    accessibleChannelIds: channels.map((channel) => channel.channelId),
+    authorizedOrganization: access.role !== null,
+    accessibleTeamIds: access.teamIds,
+    accessibleProjectIds: access.projectIds,
+    accessibleChannelIds: access.channelIds,
   }
 }
 
@@ -78,13 +66,11 @@ const scopeMatchesRun = (
     case 'organization':
       return true
     case 'project':
-      return ctx.allSharedScopes === true
-        || (ctx.accessibleProjectIds?.includes(scopeId) ?? ctx.projectId === scopeId)
+      return ctx.accessibleProjectIds?.includes(scopeId) ?? false
     case 'team':
-      return ctx.allSharedScopes === true
-        || (ctx.accessibleTeamIds?.includes(scopeId) ?? ctx.teamId === scopeId)
+      return ctx.accessibleTeamIds?.includes(scopeId) ?? false
     case 'channel':
-      return ctx.accessibleChannelIds?.includes(scopeId) ?? ctx.channelId === scopeId
+      return ctx.accessibleChannelIds?.includes(scopeId) ?? false
     case 'user':
       return ctx.effectiveUserId === scopeId
     default:
@@ -115,9 +101,23 @@ export const isMcpRegistryRowExposed = (
 ): boolean => {
   if (!scopeMatchesRun(instance.scopeType, instance.scopeId, ctx)) return false
 
+  return isMcpOperationAllowed(toolPolicy, registryEntryId, instance.scopeType,
+    metadata, grants, agentId, descriptorFingerprint)
+}
+
+/** Shared effective policy after the caller and connection scope have been checked. */
+export const isMcpOperationAllowed = (
+  toolPolicy: Record<string, boolean> | null,
+  registryEntryId: string,
+  scopeType: string,
+  metadata: unknown,
+  grants: readonly { agentId: string | null; config: unknown; state: string }[],
+  agentId: string,
+  descriptorFingerprint: string,
+): boolean => {
   const verdict = toolPolicy?.[registryEntryId]
   if (verdict === false) return false
-  if (instance.scopeType === 'user') return true
+  if (scopeType === 'user') return true
 
   if (mcpToolPolicyDefault(metadata).allowMode) {
     return grants.some((grant) =>

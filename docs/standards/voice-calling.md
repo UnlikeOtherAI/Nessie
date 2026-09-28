@@ -121,7 +121,12 @@ glyph. Spec and phasing:
   separate and is callable only after its schema is selected. Rotation returns
   the server catalog revision and declarations, so credential renewal and
   replay converge on the same snapshot. Server-side call IDs, spend ceilings
-  and live requester checks remain in force across reconnection.
+  and live requester checks remain in force across reconnection. Gateway
+  selection transitions serialize on the durable session row across API
+  instances; reconnect installs only the revision returned by that row.
+  Gemini's `parameters` use its supported Schema fields, so JSON Schema
+  `additionalProperties` is removed at this transport boundary
+  ([FunctionDeclaration and Schema](https://ai.google.dev/api/generate-content#FunctionDeclaration)).
 - **The post-commit work of a message is one service, not one route's tail.**
   A message row on its own does nothing; `deliverCreatedMessage`
   (`api/src/services/message-delivery.ts`) is what wakes the agent, pushes to

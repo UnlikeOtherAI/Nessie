@@ -2,20 +2,33 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { createVoiceToolCatalog, runVoiceToolCall, voiceSessionCatalog } from '../src/services/voice/voice-tools.js'
+import { buildSetupPayload } from '../../admin/src/facades/voice/gemini-live-protocol.js'
 
 const fake = () => {
   const rows: Array<{ id: string; providerCallId: string; toolName: string;
     argumentsHash: string; result: unknown }> = []
-  const session = { id: 'session-1', maxToolCalls: 12, toolCallCount: 0 }
+  const session = { id: 'session-1', maxToolCalls: 12, toolCallCount: 0, status: 'active' }
+  let transactionQueue: Promise<unknown> = Promise.resolve()
   const prisma = {
     voiceToolCall: {
-      findFirst: async () => [...rows].reverse().find((row) => row.toolName === 'tool_catalog') ?? null,
       findUnique: async ({ where }: { where: { voiceSessionId_providerCallId: { providerCallId: string } } }) =>
         rows.find((row) => row.providerCallId === where.voiceSessionId_providerCallId.providerCallId) ?? null,
       create: async ({ data }: { data: typeof rows[number] }) => { rows.push(data); return data },
     },
-    voiceSession: { update: async () => { session.toolCallCount += 1; return session } },
-    $transaction: async (operations: Array<Promise<unknown>>) => Promise.all(operations),
+    voiceSession: {
+      findUniqueOrThrow: async () => session,
+      update: async () => { session.toolCallCount += 1; return session },
+    },
+    $queryRaw: async () => [...rows].filter((row) => row.toolName === 'tool_catalog')
+      .sort((left, right) => Number((right.result as { catalogSequence?: number }).catalogSequence ?? 0)
+        - Number((left.result as { catalogSequence?: number }).catalogSequence ?? 0))
+      .slice(0, 1).map((row) => ({ result: row.result })),
+    $transaction: (work: ((tx: unknown) => Promise<unknown>) | Array<Promise<unknown>>) => {
+      if (Array.isArray(work)) return Promise.all(work)
+      const next = transactionQueue.then(() => work(prisma))
+      transactionQueue = next.catch(() => undefined)
+      return next
+    },
   }
   const call = (providerCallId: string, name: string, args: Record<string, unknown>) =>
     runVoiceToolCall(prisma as never, { session: session as never, name, args, providerCallId,
@@ -28,6 +41,14 @@ test('voice setup and reconnect declarations use the same selected catalog state
   const { call, prisma } = fake()
   const initial = await voiceSessionCatalog(prisma as never, 'session-1')
   assert.deepEqual(initial.functionDeclarations.map((item) => item['name']), ['tool_catalog'])
+  assert.equal(JSON.stringify(initial.functionDeclarations).includes('additionalProperties'), false)
+  assert.equal((initial.functionDeclarations[0]?.['parameters'] as { type: string }).type, 'OBJECT')
+  const outbound = buildSetupPayload({ model: 'gemini-live', voiceName: 'Puck',
+    systemInstruction: 'Talk to the caller.', functionDeclarations: initial.functionDeclarations })
+  assert.equal(JSON.stringify(outbound).includes('additionalProperties'), false)
+  assert.deepEqual(((outbound['setup'] as { tools: Array<{ functionDeclarations: Array<{
+    name: string
+  }> }> }).tools[0]?.functionDeclarations ?? []).map((item) => item.name), ['tool_catalog'])
   assert.deepEqual(createVoiceToolCatalog().snapshot().activeIds, [])
 
   const loaded = await call('load-1', 'tool_catalog',
@@ -55,4 +76,21 @@ test('a repeated catalog call replays its result without charging a second call'
   assert.equal(session.toolCallCount, 1)
   await assert.rejects(() => call('early', 'conversation_history', {}),
     /Open and load this operation first/)
+})
+
+test('concurrent catalog loads serialize and retain both selections', async () => {
+  const { call, prisma, session } = fake()
+  const [first, second] = await Promise.all([
+    call('load-web', 'tool_catalog', { action: 'load', operationIds: ['web_search'] }),
+    call('load-send', 'tool_catalog', { action: 'load', operationIds: ['pa_send'] }),
+  ])
+  assert.equal(first.result['ok'], true)
+  assert.equal(second.result['ok'], true)
+  const state = await voiceSessionCatalog(prisma as never, 'session-1')
+  assert.deepEqual(state.functionDeclarations.map((item) => item['name']),
+    ['tool_catalog', 'pa_send', 'web_search'])
+  assert.equal(session.toolCallCount, 2)
+  session.status = 'ended'
+  await assert.rejects(() => call('late', 'tool_catalog', { action: 'list' }),
+    /This call has ended/)
 })

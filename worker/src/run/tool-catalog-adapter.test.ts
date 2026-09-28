@@ -22,7 +22,8 @@ test('every builtin has one complete capability membership and guide', () => {
     assert.ok(operation.summary)
     assert.ok(operation.descriptor.description)
   }
-  const catalog = new ToolCatalog(operations)
+  const catalog = createRunToolCatalog({ builtins: BUILTIN_TOOL_DEFINITIONS,
+    mcpToolset: { entries: [] } as never, executorDescriptors: [] })
   const initial = catalog.snapshot()
   assert.ok(initial.schemaBytes < 24_000)
   assert.ok(initial.schemaTokens < estimateToolSchemaTokens(
@@ -44,12 +45,38 @@ test('every builtin has one complete capability membership and guide', () => {
     }
     assert.equal(found, true)
   }
+  for (const capabilityId of new Set(operations.map((operation) => operation.capabilityId))) {
+    let cursor: number | null = 0
+    let hasGuide = false
+    while (cursor !== null) {
+      const guide = catalog.execute({ action: 'open', capabilityId, cursor })
+      assert.equal(guide.success, true)
+      const page = JSON.parse(guide.output) as { operations: Array<{ id: string }>;
+        nextCursor: number | null }
+      hasGuide ||= page.operations.some((item) => item.id === `guide:${capabilityId}`)
+      cursor = page.nextCursor
+    }
+    assert.ok(hasGuide, capabilityId)
+  }
   const compose = operations.find((operation) => operation.descriptor.toolName === 'kb_document_compose')
   if (compose) {
     assert.equal(hasDocumentComposeTool(initial.descriptors), false)
     assert.equal(catalog.execute({ action: 'load', operationIds: [compose.descriptor.toolName] }).success, true)
     assert.equal(hasDocumentComposeTool(catalog.snapshot().descriptors), true)
   }
+})
+
+test('connected-app capability opens a service index before its operation group', () => {
+  const catalog = createRunToolCatalog({ builtins: [], executorDescriptors: [],
+    mcpToolset: { entries: [{ exposedName: 'mcp:example:read', originalToolName: 'read',
+      connectorLabel: 'Example', description: 'Read an example', inputSchema: { type: 'object' },
+      scopeType: 'organization', scopeId: 'org-1', instanceId: 'instance-1' }] } as never })
+  const index = JSON.parse(catalog.execute({ action: 'open',
+    capabilityId: 'connected-apps' }).output) as { operations: Array<{ id: string }> }
+  assert.deepEqual(index.operations.map((item) => item.id), ['group:instance-1'])
+  const group = JSON.parse(catalog.execute({ action: 'open', capabilityId: 'connected-apps',
+    groupId: 'instance-1' }).output) as { operations: Array<{ id: string }> }
+  assert.deepEqual(group.operations.map((item) => item.id), ['mcp:example:read'])
 })
 
 test('a temporary context selects across builtin, connector and local operations', () => {
@@ -68,14 +95,16 @@ test('a temporary context selects across builtin, connector and local operations
   assert.equal(catalog.hasOperation('executor_browser_open'), false)
 })
 
-test('resume replays a completed catalog load newer than the last checkpoint', () => {
+test('resume restores checkpoint selection independent of tool-result object order', () => {
   const operation = builtinCatalogOperations(BUILTIN_TOOL_DEFINITIONS)
     .find((item) => item.descriptor.toolName === 'web_search')!
   const catalog = new ToolCatalog([operation])
-  restoreRunCatalog(catalog, { activeToolIds: [], toolResults: {
-    load: { toolName: 'tool_catalog', success: true, inputSummary: '',
-      output: JSON.stringify({ activeIds: ['web_search', 'revoked_tool'],
-        revision: catalog.snapshot().revision }) },
+  restoreRunCatalog(catalog, { activeToolIds: ['web_search', 'revoked_tool'],
+    activeCatalogRevision: catalog.snapshot().revision, toolResults: {
+      release: { toolName: 'tool_catalog', success: true, inputSummary: '',
+        output: JSON.stringify({ activeIds: [], revision: catalog.snapshot().revision }) },
+      load: { toolName: 'tool_catalog', success: true, inputSummary: '',
+        output: JSON.stringify({ activeIds: ['web_search'], revision: catalog.snapshot().revision }) },
   } } as never)
   assert.deepEqual(catalog.snapshot().activeIds, ['web_search'])
   const changed = new ToolCatalog([{ ...operation,

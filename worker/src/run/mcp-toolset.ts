@@ -29,6 +29,7 @@ import {
   MANAGED_DEEP_WATER_TOOL_NAMES,
 } from './mcp-tool-names.js'
 import { recordMcpConnectorUsage } from './mcp-usage.js'
+import { recordMcpSourceScope } from './mcp-disclosure.js'
 import { isFatalToolExecutionError } from './tool-execution-errors.js'
 import { dispatchTool } from './tool-dispatch.js'
 import { summarizeToolInput } from './tool-util.js'
@@ -320,13 +321,15 @@ export const buildMcpToolset = async (
     const startedAt = Date.now()
     let transportInvoked = false
     let userCredentialScopeId = target.userCredentialScopeId
-    const recordUserCredentialDisclosure = () => {
+    let sourceScope: { scopeType: string; scopeId: string } | null = null
+    const recordMcpDisclosure = async () => {
       if (userCredentialScopeId) {
         options.consumedSources?.add({
           scopeId: userCredentialScopeId,
           scopeType: 'user',
         })
       }
+      if (sourceScope) await recordMcpSourceScope(prisma, options.consumedSources, sourceScope)
     }
     try {
       // An already loaded schema is never an authorization cache. Registry
@@ -373,6 +376,7 @@ export const buildMcpToolset = async (
       userCredentialScopeId = !target.deepWater && freshScope.effectiveUserId
         && (credential.source === 'user_override' || fresh.mcpInstance.scopeType === 'user')
         ? freshScope.effectiveUserId : null
+      sourceScope = { scopeType: fresh.mcpInstance.scopeType, scopeId: fresh.mcpInstance.scopeId }
       const currentTransport = buildAuthorizedTransport({
         catalogDefaultTransportConfig: fresh.mcpInstance.catalogEntry.defaultTransportConfig,
         instanceTransportConfig: fresh.mcpInstance.transportConfig,
@@ -429,7 +433,7 @@ export const buildMcpToolset = async (
       // the agent and destination are shared. Record this immediately before
       // returning model-visible output; every view (main and delegate) shares
       // this dispatch closure.
-      recordUserCredentialDisclosure()
+      await recordMcpDisclosure()
       if (transportInvoked) {
         await recordMcpConnectorUsage(prisma, attribution, {
           connectorId: target.instanceId,
@@ -451,7 +455,7 @@ export const buildMcpToolset = async (
       }
     } catch (error) {
       if (transportInvoked) {
-        recordUserCredentialDisclosure()
+        await recordMcpDisclosure()
         await recordMcpConnectorUsage(prisma, attribution, {
           connectorId: target.instanceId,
           latencyMs: Date.now() - startedAt,

@@ -194,7 +194,7 @@ export const useDesignerToolCatalog = (
         label: tool.label,
         description: tool.description,
         kind: 'mcp' as const,
-        ...mcpToolPolicyDefault({ requiresExplicitGrant: tool.requiresExplicitGrant }),
+        ...mcpToolPolicyDefault({ requiresExplicitGrant: tool.requiresExplicitGrant }, tool.scopeKey),
         group: CONNECTOR_GROUP,
       }))
 

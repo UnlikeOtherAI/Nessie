@@ -208,8 +208,10 @@ const TOOLS: Record<string, VoiceTool> = {
 const geminiSchema = (value: unknown): unknown => {
   if (Array.isArray(value)) return value.map(geminiSchema)
   if (!value || typeof value !== 'object') return value
-  return Object.fromEntries(Object.entries(value).map(([key, nested]) => [key,
-    key === 'type' && typeof nested === 'string' ? nested.toUpperCase() : geminiSchema(nested)]))
+  return Object.fromEntries(Object.entries(value)
+    .filter(([key]) => key !== 'additionalProperties')
+    .map(([key, nested]) => [key,
+      key === 'type' && typeof nested === 'string' ? nested.toUpperCase() : geminiSchema(nested)]))
 }
 
 export const createVoiceToolCatalog = (): ToolCatalog => new ToolCatalog(
@@ -228,12 +230,16 @@ export const createVoiceToolCatalog = (): ToolCatalog => new ToolCatalog(
   })),
 )
 
-const voiceCatalogForSession = async (prisma: PrismaClient, sessionId: string): Promise<ToolCatalog> => {
+const voiceCatalogForSession = async (
+  prisma: PrismaClient | Prisma.TransactionClient, sessionId: string,
+): Promise<ToolCatalog> => {
   const catalog = createVoiceToolCatalog()
-  const last = await prisma.voiceToolCall.findFirst({
-    where: { voiceSessionId: sessionId, toolName: TOOL_CATALOG_NAME },
-    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], select: { result: true },
-  })
+  const [last] = await prisma.$queryRaw<Array<{ result: Prisma.JsonValue }>>`
+    SELECT result FROM voice_tool_calls
+    WHERE voice_session_id = ${sessionId}::uuid AND tool_name = ${TOOL_CATALOG_NAME}
+    ORDER BY COALESCE((result->>'catalogSequence')::integer, 0) DESC,
+      created_at DESC, id DESC LIMIT 1
+  `
   const result = last?.result && typeof last.result === 'object' && !Array.isArray(last.result)
     ? last.result as Record<string, unknown> : null
   const ids = Array.isArray(result?.['activeIds'])
@@ -255,7 +261,9 @@ export const voiceToolDeclarations = (activeIds: readonly string[] = []): Array<
   }))
 }
 
-export const voiceSessionCatalog = async (prisma: PrismaClient, sessionId: string): Promise<{
+export const voiceSessionCatalog = async (
+  prisma: PrismaClient | Prisma.TransactionClient, sessionId: string,
+): Promise<{
   functionDeclarations: Array<Record<string, unknown>>
   revision: string
 }> => {
@@ -322,6 +330,43 @@ export const runVoiceToolCall = async (
   }
 
   const argumentsHash = hashToolArguments(input.args)
+  if (input.name === TOOL_CATALOG_NAME) {
+    // The session row serializes catalog transitions across API instances. The
+    // read, mutation receipt and call count commit together; JSONB row order
+    // is never used as an event sequence.
+    return prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM voice_sessions WHERE id = ${input.session.id}::uuid FOR UPDATE`
+      const prior = await tx.voiceToolCall.findUnique({ where: {
+        voiceSessionId_providerCallId: { voiceSessionId: input.session.id,
+          providerCallId: input.providerCallId },
+      } })
+      if (prior) {
+        if (prior.argumentsHash !== argumentsHash) throw new VoiceSessionError(
+          'VOICE_TOOL_CALL_MISMATCH', 'That call id was already used with different arguments.', 409)
+        return { result: (prior.result ?? {}) as Record<string, unknown>, replayed: true,
+          catalog: await voiceSessionCatalog(tx, input.session.id) }
+      }
+      const session = await tx.voiceSession.findUniqueOrThrow({ where: { id: input.session.id },
+        select: { toolCallCount: true, maxToolCalls: true, status: true } })
+      if (session.status !== 'active') throw new VoiceSessionError(
+        'VOICE_SESSION_ENDED', 'This call has ended.', 409)
+      if (session.toolCallCount >= session.maxToolCalls) throw new VoiceSessionError(
+        'VOICE_TOOL_LIMIT', 'This call has used all the tool calls it is allowed.', 429)
+      const catalog = await voiceCatalogForSession(tx, input.session.id)
+      const answer = catalog.execute(input.args)
+      const state = catalog.snapshot()
+      const result = { ok: answer.success, output: answer.output,
+        activeIds: state.activeIds, catalogRevision: state.revision,
+        catalogSequence: session.toolCallCount + 1 }
+      await tx.voiceToolCall.create({ data: { voiceSessionId: input.session.id,
+        providerCallId: input.providerCallId, toolName: input.name,
+        argumentsHash, result: result as Prisma.InputJsonValue } })
+      await tx.voiceSession.update({ where: { id: input.session.id },
+        data: { toolCallCount: { increment: 1 } } })
+      return { result, replayed: false, catalog: {
+        functionDeclarations: voiceToolDeclarations(state.activeIds), revision: state.revision } }
+    })
+  }
   const existing = await prisma.voiceToolCall.findUnique({
     where: {
       voiceSessionId_providerCallId: {
@@ -338,9 +383,7 @@ export const runVoiceToolCall = async (
         409,
       )
     }
-    return { result: (existing.result ?? {}) as Record<string, unknown>, replayed: true,
-      ...(input.name === TOOL_CATALOG_NAME
-        ? { catalog: await voiceSessionCatalog(prisma, input.session.id) } : {}) }
+    return { result: (existing.result ?? {}) as Record<string, unknown>, replayed: true }
   }
 
   // The per-call ceiling is real spend protection: each tool result is
@@ -354,17 +397,10 @@ export const runVoiceToolCall = async (
   }
 
   const catalog = await voiceCatalogForSession(prisma, input.session.id)
-  if (input.name !== TOOL_CATALOG_NAME && !catalog.isActive(input.name)) {
+  if (!catalog.isActive(input.name)) {
     throw new VoiceSessionError('VOICE_TOOL_NOT_LOADED', 'Open and load this operation first.', 409)
   }
-  const result = input.name === TOOL_CATALOG_NAME
-    ? (() => {
-      const answer = catalog.execute(input.args)
-      return { ok: answer.success, output: answer.output,
-        activeIds: catalog.snapshot().activeIds,
-        catalogRevision: catalog.snapshot().revision }
-    })()
-    : await runVoiceTool(input.name, input.args, input.context)
+  const result = await runVoiceTool(input.name, input.args, input.context)
 
   await prisma.$transaction([
     prisma.voiceToolCall.create({
@@ -383,8 +419,5 @@ export const runVoiceToolCall = async (
     }),
   ])
 
-  return { result, replayed: false,
-    ...(input.name === TOOL_CATALOG_NAME
-      ? { catalog: { functionDeclarations: voiceToolDeclarations(catalog.snapshot().activeIds),
-        revision: catalog.snapshot().revision } } : {}) }
+  return { result, replayed: false }
 }

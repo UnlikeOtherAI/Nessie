@@ -63,6 +63,7 @@ export type DelegateExecuteContext = {
     gmailDraftSendStandingAuthorized?: true,
   ) => Promise<AgenticToolResult>
   builtinNames: ReadonlySet<string>
+  recordMcpGuidePage?: (output: string) => Promise<void>
 }
 
 export type DelegateResult = AgenticToolResult & {
@@ -139,9 +140,14 @@ export const runDelegate = async (
     executeTool: async (toolName, toolArgs, toolCallId) => {
       if (toolName === TOOL_CATALOG_NAME) {
         const result = ctx.catalog.execute(toolArgs)
+        if (result.success && toolArgs.action === 'open'
+          && toolArgs.capabilityId === 'connected-apps') {
+          await ctx.recordMcpGuidePage?.(result.output)
+        }
         return { inputSummary: summarizeToolInput(toolArgs), ...result }
       }
-      if (ctx.catalog.hasOperation(toolName) && !ctx.catalog.isActive(toolName)) {
+      if (toolName !== TOOL_CATALOG_NAME
+        && (!ctx.catalog.hasOperation(toolName) || !ctx.catalog.isActive(toolName))) {
         return { inputSummary: summarizeToolInput(toolArgs),
           output: `Load ${toolName} with tool_catalog before calling it.`, success: false }
       }
