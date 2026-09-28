@@ -219,3 +219,4 @@ export {
   type TokenStore,
   type TeamSessionSource,
 } from './auth-session.js'
+export { createAgentSpecialistsApi } from './agent-specialists.js'
