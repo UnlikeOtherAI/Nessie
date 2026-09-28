@@ -4,6 +4,9 @@
 // drawing can be set beside the real menu's.
 import { useEffect, useState, type ReactNode } from 'react'
 
+import { faGoogle } from '@fortawesome/free-brands-svg-icons'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+
 import { IdentityTile } from '../../src/components/primitives/IdentityTile'
 import { Pill } from '../../src/components/primitives/Pill'
 import { ProjectAvatar } from '../../src/components/primitives/ProjectAvatar'
@@ -19,6 +22,11 @@ import {
 } from '../../src/components/shared/sidebar-menu'
 
 const nothing = () => undefined
+
+// The fixture organisation's ids, as `admin/e2e/sidebar-menus/fixtures.mjs`
+// numbers them, so a row here goes where the real row goes.
+const uuid = (n: number): string => `33333333-3333-4333-8333-${String(n).padStart(12, '0')}`
+const DELIVERY = `/projects/${uuid(10)}`
 
 export type MenuSizes = { picture: number }
 
@@ -53,8 +61,8 @@ const ready = (items: SidebarMenuItem[], more?: { label: string; to: string }): 
 const row = (id: string, label: string, extra: Partial<SidebarMenuRow> = {}): SidebarMenuRow =>
   ({ id, kind: 'row', label, onSelect: nothing, ...extra })
 
-const link = (id: string, label: string, icon: IconName, extra: Partial<SidebarMenuRow> = {}) =>
-  row(id, label, { leading: { icon }, onSelect: undefined, to: `/${id}`, ...extra })
+const link = (to: string, label: string, icon: IconName, extra: Partial<SidebarMenuRow> = {}) =>
+  row(to, label, { leading: { icon }, onSelect: undefined, to, ...extra })
 
 const star = (starred: boolean) => ({ label: starred ? 'Remove star' : 'Star', onToggle: nothing, starred })
 const toggle = (name: string) => ({
@@ -63,7 +71,7 @@ const toggle = (name: string) => ({
 })
 const action = (id: string, label: string, icon: IconName): SidebarMenuAction =>
   ({ icon, id, label, onPress: nothing })
-const count = (value: number) => ({ label: `${value} open`, text: String(value) })
+const count = (value: number) => ({ label: `${value} open conversations`, text: String(value) })
 
 const channel = (id: string, label: string, extra: Partial<SidebarMenuRow> = {}) =>
   row(id, label, { leading: { icon: 'channel' }, prewarm: `/channels/${id}`, star: star(false), ...extra })
@@ -101,7 +109,7 @@ const Conversations: SidebarBranchAdapter<{ delayMs: number; fail?: boolean }> =
     ...CONVERSATIONS.map((title, index) => row(`conversation-${index}`, title, {
       leading: <span />, testId: 'agent-session-sidebar-row', unread: index === 1 ? 2 : 0,
     })),
-  ], { label: 'Show more', to: '/channels/cto' }))
+  ], { label: 'Show more', to: `/channels/${uuid(31)}` }))
 }
 
 const channels = ({ picture }: MenuSizes): SidebarMenuModel => ({
@@ -204,7 +212,7 @@ const projects = ({ picture }: MenuSizes): SidebarMenuModel => ({
         children: ready([]), emphasis: 'strong', expansion: toggle('Research'),
         leading: project('🔬', picture),
         menu: { items: [action('settings', 'Project settings', 'settings')], label: 'Actions for Research' },
-        onSelect: undefined, star: star(true), to: '/projects/research',
+        onSelect: undefined, star: star(true), to: `/projects/${uuid(12)}`,
       })]),
     },
     {
@@ -213,33 +221,35 @@ const projects = ({ picture }: MenuSizes): SidebarMenuModel => ({
       items: ready([
         row('delivery', 'Delivery', {
           children: ready([
-            link('overview', 'Overview', 'gauge'),
-            link('boards', 'Boards (4)', 'columns', {
+            link(DELIVERY, 'Overview', 'gauge'),
+            link(`${DELIVERY}/board`, 'Boards (4)', 'columns', {
               actions: [action('new-board', 'New board', 'plus')],
               children: ready([
-                row('delivery-board', 'Delivery board', { leading: { icon: 'columns' }, onSelect: undefined, to: '/board' }),
+                row('delivery-board', 'Delivery board', {
+                  leading: { icon: 'columns' }, onSelect: undefined, to: `${DELIVERY}/board`,
+                }),
                 row('sprint-board', 'Sprint board', {
                   leading: <span aria-hidden="true">🏃</span>, onSelect: undefined, selection: 'current',
-                  to: '/board?board=sprint',
+                  to: `${DELIVERY}/board?board=${uuid(51)}`,
                 }),
               ]),
-              expansion: toggle('boards'), selection: 'ancestor',
+              expansion: toggle('boards'), id: 'boards', selection: 'ancestor',
             }),
-            link('backlog', 'Backlog', 'checklist'),
-            link('insights', 'Insights', 'barChart'),
-            link('docs', 'Docs (1)', 'book'),
-            link('dashboards', 'Dashboards', 'pieChart'),
-            link('settings', 'Settings', 'settings'),
+            link(`${DELIVERY}/backlog`, 'Backlog', 'checklist'),
+            link(`${DELIVERY}/insights`, 'Insights', 'barChart'),
+            link(`${DELIVERY}/docs`, 'Docs (1)', 'book'),
+            link(`${DELIVERY}/dashboards`, 'Dashboards', 'pieChart'),
+            link(`${DELIVERY}/settings`, 'Settings', 'settings'),
           ]),
           emphasis: 'strong', expansion: toggle('Delivery'), leading: project('🚚', picture),
           menu: { items: [action('settings', 'Project settings', 'settings')], label: 'Actions for Delivery' },
-          onSelect: undefined, selection: 'ancestor', star: star(false), to: '/projects/delivery',
+          onSelect: undefined, selection: 'ancestor', star: star(false), to: DELIVERY,
         }),
         row('website', 'Website', {
           children: ready([]), emphasis: 'strong', expansion: toggle('Website'),
           leading: project(null, picture),
           menu: { items: [action('settings', 'Project settings', 'settings')], label: 'Actions for Website' },
-          onSelect: undefined, star: star(false), to: '/projects/website',
+          onSelect: undefined, star: star(false), to: `/projects/${uuid(11)}`,
         }),
         row('directory', 'Browse all projects', { onSelect: undefined, to: '/projects/directory', tone: 'quiet' }),
       ]),
@@ -249,15 +259,26 @@ const projects = ({ picture }: MenuSizes): SidebarMenuModel => ({
   label: 'Projects',
 })
 
-const PERSONAL: Array<[string, IconName]> = [
-  ['Profile', 'person'], ['Notifications', 'notifications'], ['Appearance', 'appearance'],
-  ['Status', 'smile'], ['Connected accounts', 'connections'], ['Your computers', 'computer'],
-  ['Saved keys', 'lock'], ['Usage', 'credits'], ['Security', 'security'],
+type Page = [label: string, path: string, icon: IconName | 'google']
+
+const PERSONAL: Page[] = [
+  ['Profile', 'profile', 'person'], ['Notifications', 'notifications', 'notifications'],
+  ['Appearance', 'appearance', 'appearance'], ['Status', 'status', 'smile'],
+  ['Google', 'google', 'google'], ['Connected accounts', 'accounts', 'connections'],
+  ['Your computers', 'computers', 'computer'], ['Saved keys', 'keys', 'lock'],
+  ['Usage', 'usage', 'credits'], ['Security', 'security', 'security'],
 ]
 
-const pages = (prefix: string, entries: Array<[string, IconName]>, current?: string): SidebarMenuItem[] =>
-  entries.map(([label, icon]) => link(`${prefix}-${label}`, label, icon, {
+// A provider's own mark says whose something is, so it is a picture and not
+// one of the library's marks.
+const google = <FontAwesomeIcon icon={faGoogle} />
+
+const pages = (prefix: string, entries: Page[], current?: string): SidebarMenuItem[] =>
+  entries.map(([label, path, icon]) => row(`${prefix}/${path}`, label, {
+    leading: icon === 'google' ? google : { icon },
+    onSelect: undefined,
     selection: label === current ? 'current' : undefined,
+    to: `${prefix}/${path}`,
   }))
 
 const admin = (): SidebarMenuModel => ({
@@ -267,22 +288,29 @@ const admin = (): SidebarMenuModel => ({
       header: { label: 'Agents' },
       id: 'agents',
       items: ready([
-        link('agents', 'Agents', 'person'), link('apps', 'Apps', 'apps'),
-        link('computers', 'Computers', 'computer'),
-        link('automations', 'Automations', 'automations', { badge: { count: 2, label: '2 failed runs' } }),
+        link('/admin/agents', 'Agents', 'person'), link('/admin/apps', 'Apps', 'apps'),
+        link('/admin/computers', 'Computers', 'computer'),
+        link('/admin/automations', 'Automations', 'automations', {
+          badge: { count: 2, label: 'Failed workflow runs: 2' },
+        }),
       ]),
     },
-    { header: { label: 'Personal' }, id: 'personal', items: ready(pages('personal', PERSONAL)) },
+    { header: { label: 'Personal' }, id: 'personal', items: ready(pages('/admin/personal', PERSONAL)) },
     {
       header: { label: 'Organisation' },
       id: 'organisation',
-      items: ready(pages('organisation', [
-        ['Overview', 'checklist'], ['People', 'users'], ['Teams', 'team'], ['AI models', 'aiModels'],
-        ['Company connections', 'connections'], ['Keys', 'lock'], ['Usage and limits', 'barChart'],
-        ['Credits and billing', 'credits'], ['Security', 'security'],
+      items: ready(pages('/admin', [
+        ['Overview', 'overview', 'checklist'], ['People', 'people', 'users'], ['Teams', 'teams', 'team'],
+        ['AI models', 'models', 'aiModels'], ['Company connections', 'connections', 'connections'],
+        ['Keys', 'keys', 'lock'], ['Usage and limits', 'usage', 'barChart'],
+        ['Credits and billing', 'billing', 'credits'], ['Security', 'security', 'security'],
       ], 'People')),
     },
-    { header: { label: 'Advanced' }, id: 'advanced', items: ready(pages('advanced', [['Tool registry', 'tools']])) },
+    {
+      header: { label: 'Advanced' },
+      id: 'advanced',
+      items: ready(pages('/admin/advanced', [['Tool registry', 'tools', 'tools']])),
+    },
   ],
   id: 'admin',
   label: 'Admin',
@@ -293,11 +321,13 @@ const settings = (): SidebarMenuModel => ({
   groups: [{
     header: { collapsible: false, label: 'Your settings' },
     id: 'settings',
-    items: ready(pages('settings', PERSONAL, 'Profile')),
+    items: ready(pages('/settings', PERSONAL, 'Profile')),
   }],
   id: 'settings',
   label: 'Your settings',
 })
+
+const INBOX = '/comms/inbox?'
 
 const clients = (): SidebarMenuModel => ({
   frame: 'aside',
@@ -305,27 +335,27 @@ const clients = (): SidebarMenuModel => ({
     header: { collapsible: false, label: 'Clients' },
     id: 'clients',
     items: ready([
-      link('dashboard', 'Dashboard', 'dashboard'),
-      link('inbox', 'Inbox', 'inbox', {
+      link('/comms/dashboard', 'Dashboard', 'dashboard'),
+      link(`${INBOX}view=all`, 'Inbox', 'inbox', {
         children: ready([
-          link('all', 'All', 'conversations', { count: count(7) }),
-          link('mine', 'Mine', 'person', { count: count(3), selection: 'current' }),
-          link('unassigned', 'Unassigned', 'unassigned', { count: count(3) }),
+          link(`${INBOX}view=all`, 'All', 'conversations', { count: count(7), id: 'all' }),
+          link(`${INBOX}view=mine`, 'Mine', 'person', { count: count(3), selection: 'current' }),
+          link(`${INBOX}view=unassigned`, 'Unassigned', 'unassigned', { count: count(3) }),
           { id: 'teams', kind: 'heading', label: 'Teams' },
-          link('product', 'Product', 'team', { count: count(7) }),
-          link('billing', 'Billing', 'team', { count: count(2) }),
+          link(`${INBOX}view=all&team=${uuid(2)}`, 'Product', 'team', { count: count(7) }),
+          link(`${INBOX}view=all&team=${uuid(3)}`, 'Billing', 'team', { count: count(2) }),
           { id: 'accounts', kind: 'heading', label: 'Accounts' },
-          link('support', 'Support', 'mail'),
-          link('sales', 'Sales line', 'message'),
-          link('mailboxes', 'Mailboxes', 'mailboxes'),
+          link(`${INBOX}view=all&endpoint=${uuid(80)}`, 'Support', 'mail'),
+          link(`${INBOX}view=all&endpoint=${uuid(81)}`, 'Sales line', 'message'),
+          link('/mail', 'Mailboxes', 'mailboxes'),
         ]),
         count: count(7), expansion: { expanded: true, mode: 'controlled' }, selection: 'ancestor',
       }),
-      link('contacts', 'Contacts', 'contacts'),
-      link('clients-settings', 'Settings', 'settings', {
+      link('/comms/customers', 'Contacts', 'contacts'),
+      link('/comms/accounts', 'Settings', 'settings', {
         children: ready([
-          link('saved-replies', 'Saved replies', 'savedReplies'),
-          link('customer-records', 'Customer records', 'database'),
+          link('/comms/saved-replies', 'Saved replies', 'savedReplies'),
+          link('/comms/crm-settings', 'Customer records', 'database'),
         ]),
         expansion: { mode: 'open' },
       }),
