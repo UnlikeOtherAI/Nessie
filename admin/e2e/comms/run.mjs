@@ -101,6 +101,17 @@ const run = async () => {
     await page.getByRole('textbox', { name: 'Reply' }).fill('Thanks, Casey. We are checking the launch date.')
     await page.getByRole('button', { name: 'Send', exact: true }).click()
     await page.getByText('Reply sent.').waitFor()
+    // Nothing may scroll the page itself: the header stays on screen above the timeline.
+    const scrolled = await page.evaluate(() => {
+      const header = document.querySelector('.comms-reader-header')
+      const shifted = []
+      for (let node = header?.parentElement; node; node = node.parentElement) {
+        if (node.scrollTop > 0) shifted.push(`${node.tagName}.${node.className} ${node.scrollTop}`)
+      }
+      return { top: header?.getBoundingClientRect().top ?? -1, shifted }
+    })
+    assert(scrolled.top >= 0 && scrolled.shifted.length === 0,
+      `the conversation header left the screen: ${JSON.stringify(scrolled)}`)
     await shot(page, 'conversation-desktop')
     await page.getByRole('button', { name: 'Customer details' }).click()
     await page.getByText('No customer linked').first().waitFor()
@@ -231,6 +242,8 @@ const run = async () => {
     await page.getByRole('combobox', { name: 'Team' }).selectOption(fixture.ids.team)
     await page.getByRole('link', { name: 'Launch update' }).waitFor()
     await page.goto(`${adminUrl}/comms/conversations/${fixture.ids.conversation}`, { waitUntil: 'domcontentloaded' })
+    // At rest the composer is one line; its toolbar unfolds once it has focus.
+    await page.getByRole('textbox', { name: 'Reply' }).click()
     await page.getByRole('button', { name: 'Saved replies' }).click()
     await page.getByRole('button', { name: /Launch update/ }).click()
     await page.waitForFunction(() => document.querySelector('textarea[aria-label="Reply"]')?.value

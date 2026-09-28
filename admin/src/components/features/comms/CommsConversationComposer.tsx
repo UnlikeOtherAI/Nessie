@@ -236,7 +236,7 @@ export const CommsConversationComposer = ({
     : !noteDraft.draft.trim() || mutation.note.isPending
   return (
     <div className="shrink-0 bg-[color:var(--main)] px-[var(--page-gutter)] pb-3 pt-2">
-      <ComposerShell className="comms-compose" expandedByContent={Boolean(body.trim())}
+      <ComposerShell className="comms-compose" expandedByContent={Boolean(body.trim()) || picker !== null}
         onSubmit={(event) => void submit(event)} tone={activeMode === 'note' ? 'note' : undefined}>
         <div className="comms-compose-head">
           {canNote && canReply ? (
