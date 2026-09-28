@@ -153,9 +153,52 @@ databaseTest('late send completion preserves a newer explicit resolution', async
     })
     assert.equal(conversation.state, 'resolved')
     assert.equal(conversation.resolutionOutcome, 'no_action_required')
+    assert.equal(conversation.revision, 2, 'settlement invalidates stale UI revisions')
     assert.equal((await prisma.commsMessage.findUniqueOrThrow({
       where: { id: inbound.id },
     })).repliedAt, null)
+  })
+})
+
+databaseTest('a newer snooze survives settlement with a later unanswered inbound', async () => {
+  await withFixture(async ({
+    prisma, organizationId, memberId, mailboxId, streamId, conversationId,
+  }) => {
+    const key = randomUUID()
+    const old = new Date(Date.now() - 180_000)
+    const claimed = await prisma.commsMessage.create({ data: {
+      conversationId, streamId, kind: 'inbound', body: 'First question',
+      providerMessageId: 'snooze-first', occurredAt: old, replyClaimId: key,
+    } })
+    await prisma.commsMessage.create({ data: {
+      conversationId, streamId, kind: 'inbound', body: 'Later question',
+      providerMessageId: 'snooze-later', occurredAt: old,
+    } })
+    await prisma.commsMessage.create({ data: {
+      conversationId, streamId, kind: 'outbound', body: 'Answer',
+      clientRequestId: key, replyToMessageId: claimed.id,
+      deliveryState: 'pending', occurredAt: old, createdAt: old,
+    } })
+    await prisma.commsStream.update({ where: { id: streamId }, data: {
+      sendClaimId: key, sendClaimFenceRevision: 1, sendClaimedAt: old,
+    } })
+    const snoozedUntil = new Date(Date.now() + 3_600_000)
+    await prisma.commsConversation.update({ where: { id: conversationId }, data: {
+      state: 'snoozed', snoozedUntil, sendFenceRevision: 2,
+    } })
+    await prisma.mailboxSendAction.create({ data: {
+      id: randomUUID(), organizationId, ownerUserId: memberId,
+      connectionId: mailboxId, clientRequestId: key,
+      contentFingerprint: 'snooze-fixture',
+      messageId: `nessie-${key}@example.test`, state: 'sent', sentAt: new Date(),
+    } })
+    assert.equal(await recoverCommsReply(prisma, key), 'sent')
+    const conversation = await prisma.commsConversation.findUniqueOrThrow({
+      where: { id: conversationId },
+    })
+    assert.equal(conversation.state, 'snoozed')
+    assert.equal(conversation.snoozedUntil?.getTime(), snoozedUntil.getTime())
+    assert.equal(conversation.oldestNeedsReplyAt?.getTime(), old.getTime())
   })
 })
 

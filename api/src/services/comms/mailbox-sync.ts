@@ -185,7 +185,7 @@ export const syncCommsMailboxEndpoint = async (
               latestMessageAt: newest?.occurredAt ?? null,
               oldestNeedsReplyAt: oldest?.occurredAt ?? null,
               ...(current.state !== 'needs_routing' && addedEligibleInbound > 0
-                ? { state: 'needs_reply' } : {}),
+                ? { state: 'needs_reply', resolutionOutcome: null } : {}),
             },
           })
         }

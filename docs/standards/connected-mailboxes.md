@@ -96,6 +96,10 @@ customer; a fresh reply from an unchanged resolved conversation may do so.
 An owner handoff changes the fence but does not itself resolve the work; when
 delivery clears the last obligation, an ordinary open conversation still
 becomes Waiting on customer.
+A newer explicit Snoozed, Resolved or inactivity-closed state survives older
+send settlement, even when a later inbound obligation remains. Terminal
+settlement advances the conversation revision so a stale UI edit cannot
+overwrite its resulting state.
 Provider echo and history refresh update transport evidence and receipt clocks;
 they do not rederive workflow state from the latest outbound message. Only a
 new eligible inbound arrival reopens a resolved conversation for a reply.
