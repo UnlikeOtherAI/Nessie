@@ -52,7 +52,7 @@ the column's left edge; a row is `font size, height, corner radius`.
 | Top-level row | 14px, 32px, r8 | 13px, 30px, r5 | 13px, 28px, r5 | 13px, 28px, r5 | 14px, 32px, r8 |
 | Child row | 14px, 30px, r8 | 14px, 30px, r8 | — | 13px, 28px, r5 | 14px, 30px, r8; a folder 32px |
 | Row's left edge, right gap | 4, 17 | 8, 9 | 8, 9 | 16, 17 | 10, 10 |
-| Label starts at | project 63, channel 66 | project 88, section 100, board 124 | 51 | 59 | root 54, child 90 |
+| Label starts at | project 63, channel 66 | project 88, section 100, board 124 | 51 | 59, nested 82 | root 54, child 90 |
 | Guide line beside children | yes | yes | — | no | yes |
 | Disclosure control | 10 × 10, no hover | 22 × 22, r5, hover fill | — | none | none, the row toggles |
 | Section "+" | 22 × 22, drawn glyph | text "+", 24 wide squeezed to 21 | — | — | — |
@@ -409,10 +409,10 @@ One library, `admin/src/components/primitives/icons/`:
   navigation or action mark, and an allowlisted file may not gain imports.
   `packages/sign-in-surface` is a separate package and is left alone.
 
-The menus need about sixty names: twenty-nine for Admin and Your settings,
-seven for a project's sections, some fifteen for Documents, and the controls.
-The library ships with those first; the rest of the admin moves over area by
-area afterwards and does not hold the menu up.
+The menus need about sixty names: thirty-four for Admin, Your settings and
+Clients, seven for a project's sections, some fifteen for Documents, and the
+controls. The library ships with those first; the rest of the admin moves
+over area by area afterwards and does not hold the menu up.
 
 ### What each surface sees
 
@@ -440,7 +440,7 @@ Where a label starts, in pixels from the column's left edge:
 | Projects: a board | 124 | 100 |
 | Admin, Your settings: a page | 51 | 72 |
 | Clients: Dashboard, Inbox, Contacts | 59 | 72 |
-| Clients: a row under Inbox | 59 | 76 |
+| Clients: a row under Inbox | 82 | 76 |
 | Documents: a root row | 54 | 72 |
 | Documents: a row inside a space | 90 | 96 |
 
