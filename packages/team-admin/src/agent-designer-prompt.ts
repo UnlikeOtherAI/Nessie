@@ -17,7 +17,7 @@ export const AGENT_DESIGNER_PROMPT = [
   'ticket counts and native external-board sources. Read existing agents with',
   'agent_list and agent_read; use project_structure_read for the chosen project,',
   'agent_trigger_list for relevant existing agents, connector_list for installed',
-  'apps, targeted agent_tool_catalog/tool_spec reads for exact capabilities,',
+  'apps, targeted tool_catalog guides and loaded operations for exact capabilities,',
   'account_connections_list for browser/model accounts, and executor_list/inspect',
   'when local machines matter. Read only what this job needs. An unavailable',
   'read is unknown; an inventory you have not read is not empty. Reuse suitable',

@@ -104,7 +104,11 @@ answers. The audit and limits are recorded in
   scoped per UOA org/team and must never reuse another team's projection, and
   connected mail/Gmail drafts, where a mailbox, thread or provider draft is
   private third-party content and must never briefly paint under a new account,
-  provider or entitlement identity. Task checklists are also exempt: their
+  provider or entitlement identity. Comms conversation, endpoint access and
+  customer-facade reads likewise resolve entitlement for each selected identity:
+  the previous conversation's messages or permissions, or a previous CRM
+  customer's live record, cannot stand in while the next one is loading.
+  Task checklists are also exempt: their
   instructions and results may contain private research evidence, so changing a
   task id clears the panel until the next entitled read finishes. Project
   membership is likewise exempt because it is an authorization decision:

@@ -1,4 +1,4 @@
-# Comms interface and navigation
+# Clients interface and navigation
 
 Status: proposed product design; no capability in this document is a shipping claim.
 This chapter defines the working surfaces, their doorways and their connections.
@@ -7,11 +7,11 @@ Customer names, addresses, telephone numbers and message contents are omitted.
 
 ## 1. The section people enter
 
-Use **Communication** as the full title and **Comms** on compact navigation.
-Comms owns customer-facing conversations; the existing Channels section keeps internal rooms and agent conversations.
+Use **Clients** as both the section title and compact navigation label.
+Clients owns customer-facing conversations; the existing Channels section keeps internal rooms and agent conversations.
 An external communication channel means a connected business account or number, not an internal Nessie Channel.
 The first visit to /comms opens the Inbox, with an explicit, visible view selection.
-Subsequent section switches restore the last Comms screen, filters, selection and draft through the existing navigation ledger.
+Subsequent section switches restore the last Clients screen, filters, selection and draft through the existing navigation ledger.
 A dashboard is available in Reports; it is not the compulsory landing page before somebody can answer a customer.
 
 The main menu names recurring user jobs. It does not mirror the feature inventory or this plan's chapters.
@@ -25,7 +25,7 @@ The main menu names recurring user jobs. It does not mirror the feature inventor
 | Main | Reports | Investigate response delays, workload and campaign results |
 | Footer | Settings | Set up accounts, routing, agents, business hours and connected apps |
 
-Inbox offers Mine, Unassigned and All, followed by deliberately saved views; Following is available for explicit subscriptions.
+The persistent Clients menu nests All, Mine and Unassigned under Inbox, followed by deliberately saved views when those exist. Ownership selection lives here once; the compact queue header holds search, state and account filters. Following is available for explicit subscriptions when implemented.
 Ownership views and handling-state filters are separate: Needs reply, Waiting on customer, Snoozed, Resolved and Closed for inactivity never masquerade as people or teams.
 Workload is a supervisor view reached from Inbox when the person can manage assignments, not a second permanent destination for every operator.
 Named team, brand and channel views are filters over that same Inbox implementation.
@@ -41,27 +41,26 @@ Provider-approved templates retain their distinct editor and account status; sha
 
 ## 2. Layout on desktop, tablet and phone
 
-Desktop uses the existing global rail, a Comms menu, a conversation list and a reader.
-Customer context is an optional right-hand panel rather than a mandatory fifth narrow column.
-When customer context opens on a wide desktop, collapse the Comms menu first and keep the queue, reader and customer panel visible if their minimum usable widths fit.
-At intermediate widths, use the framework's context overlay or nested screen with a clear return. Do not silently discard the queue while retaining an expanded setup menu.
+Desktop uses the existing global rail, a persistent Clients section menu in the same position and style as other section menus, a compact conversation list and a reader.
+Customer context is an optional right-hand panel. On a wide desktop, keep the section menu, queue and reader visible when context opens if their minimum usable widths fit.
+At intermediate widths, use the framework's context overlay or nested screen with a clear return. Keep the Clients menu consistent with the other sections rather than collapsing it specifically for customer context.
 The selected view remains visible above the list. Phone context is a separate screen with Back to the same conversation.
 The reader header owns assignment and state; the composer owns the exact outbound identity and reply action.
 Every scrolling region has one owner; shell containers do not become additional competing scrollers.
 Tablet uses the existing native dock or web navigation and the same responsive workspace components.
-Collapse the optional context panel and section menu before compromising the conversation reader.
+At the shared shell's single-column breakpoint, the section menu uses the same menu doorway as other sections. Until that breakpoint, it remains visible; customer context yields to a nested screen before the reader becomes unusable.
 Phone presents list, conversation and customer/work details as successive framework screens.
-Its Comms menu opens from the shared header/menu system; its root is a useful conversation list, not a directory screen.
+Its Clients menu opens from the shared header/menu system; its root is a useful conversation list, not a directory screen.
 The fixed composer respects keyboard, safe-area and native-dock clearance published by the existing shell contract.
 Back restores the previous list or conversation position; browser Back and Android Back use the same resolver.
 
 The existing native bar contains Channels, Projects, Knowledge, Admin and Search.
-Adding Comms requires a native release as well as the hosted interface change.
+Adding Clients requires a native release as well as the hosted interface change.
 The user has not approved replacing Admin or Search; no removal is assumed here.
-The native prototype must compare six-destination behavior with a five-tab option and an explicit secondary doorway.
-Do not promise six always-visible phone icons before checking the installed tab library on actual target platforms.
-During rollout, the shared account menu supplies a Comms doorway that older shells can reach without a new tab.
-Native capability negotiation must prevent an unknown Comms section from leaving old tab selection or chrome stale.
+The user accepted iPhone's native More overflow on 28 September 2026. Keep Clients directly visible and all remaining destinations reachable through the native controller; do not replace it with a custom bar just to expose six simultaneous icons.
+Android retains six direct destinations, with accessible icon-only presentation when localized labels cannot fit legibly. Verify overflow selection, Back, reselect behavior and safe areas on the actual target platforms.
+During rollout, the shared account menu supplies a Clients doorway that older shells can reach without a new tab.
+Native capability negotiation must prevent an unknown Clients section from leaving old tab selection or chrome stale.
 
 ## 3. Route ownership and useful doorways
 
@@ -70,23 +69,23 @@ No separate router, history stack, custom modal navigation or copied Back implem
 
 | Home | In-context doorway | Registry and layout intent |
 | --- | --- | --- |
-| /comms | Global Comms rail/tab, legacy-shell account menu | Root Inbox; contextualList false |
+| /comms | Global Clients rail/tab, legacy-shell account menu | Root Inbox; contextualList false |
 | /comms/new | Inbox New message, customer Message action | Compose Flow under Inbox; phone Back restores the recipient/account-scoped draft |
 | /comms/search | Inbox Search | Results under Inbox; explicit query and filters, selected conversation returns here |
 | /comms/workload | Inbox Workload action for supervisors | Entitled staffing view under Inbox; phone Back returns to the previous queue |
 | /comms/conversations/:id | Inbox row, customer history, alert, linked ticket | Detail; selected reader on split, pushed screen on phone |
 | /comms/conversations/:id/client | Conversation customer header | Nested customer context; inline where space permits |
 | /comms/conversations/:id/history/:streamId | Conversation History action | Entitled provider history with the conversation retained as return context |
-| /comms/customers | Comms menu and customer search | Directory with explicit filters |
+| /comms/customers | Clients menu and customer search | Directory with explicit filters |
 | /comms/customers/:id | Directory row, conversation identity | Customer detail with shared TabBar sections |
-| /mail | Comms Mailboxes and existing account/card links | Existing live-mail chooser; section ownership moves to Comms |
-| /comms/broadcasts | Comms menu and customer segment action | Campaign list with draft/scheduled/completed filters |
+| /mail | Clients Mailboxes and existing account/card links | Existing live-mail chooser; section ownership moves to Clients |
+| /comms/broadcasts | Clients menu and customer segment action | Campaign list with draft/scheduled/completed filters |
 | /comms/broadcasts/:id | Campaign row, delivery issue or report | Campaign detail; immutable sent content and delivery record |
 | /comms/broadcasts/new | New broadcast, saved audience | Compose Flow through the existing framework |
-| Existing Knowledge/document routes | Composer Saved replies, answer Save as reply or Suggest guide update, Settings Saved replies | One scoped source editor; no second Comms knowledge home |
+| Existing Knowledge/document routes | Composer Saved replies, answer Save as reply or Suggest guide update, Settings Saved replies | One scoped source editor; no second Clients knowledge home |
 | /comms/settings | Footer Settings and a contextual setup/problem link | Task-based settings index, visible to entitled editors |
-| /comms/settings/routing | Settings Routing & agents; conversation reply-mode detail | Existing agents and automation infrastructure with Comms scope |
-| /comms/reports | Comms menu, queue metric | Existing dashboard capability scoped to Comms data |
+| /comms/settings/routing | Settings Routing & agents; conversation reply-mode detail | Existing agents and automation infrastructure with Clients scope |
+| /comms/reports | Clients menu, queue metric | Existing dashboard capability scoped to Clients data |
 | /comms/accounts | Settings Channels, sender health warning | Explicit registry parent /comms/settings; entitled accounts and supported Add channel flow |
 | /comms/accounts/:id | Catalog row, receiving/sending account badge | Parent /comms/accounts; account detail; contextual entry retains origin-aware Back |
 | /comms/integrations | Settings Connected apps, CRM/scheduling problem or setup link | Explicit parent /comms/settings; supported apps and canonical connection management |
@@ -188,7 +187,7 @@ After a reply or closure, preserve the queue position and offer Next conversatio
 
 Workload is an Inbox view and contextual supervisor doorway, not a separate employee-monitoring product.
 Show assigned open conversations, unassigned work, waiting work and service obligations for the entitled operational scope.
-Roster identity and membership come from the existing UOA-backed directory; Comms does not create a second staff roster.
+Roster identity and membership come from the existing UOA-backed directory; Clients does not create a second staff roster.
 Availability, conversation ownership, viewing, typing and agent execution are different signals with different labels.
 Use the existing availability/status source; an unknown status is not proof that someone can accept a handoff. Do not add a second roster or a speculative load-balancing system.
 Deactivation or removal releases affected open work, pauses automation authorized by that person and alerts the intake monitor. Historical authorship remains intact.
@@ -207,7 +206,7 @@ Show workload to support a staffing decision; do not expose owner-only tokens, i
 Customer detail shows external customer identity, contact endpoints, organization/company where relevant, relationship owner and assigned agents.
 The directory is a relationship view; the Inbox remains the work queue.
 Each UOA organisation/team pair selects DeepCRM or one external CRM as customer-record authority; both use the same Nessie Customers interface.
-The first release has one CRM profile authority for that scope, not a per-field or per-person mix. Comms assignments and conversation links are local operational facts, not duplicate CRM fields.
+The first release has one CRM profile authority for that scope, not a per-field or per-person mix. Clients assignments and conversation links are local operational facts, not duplicate CRM fields.
 Brands are explicit account/filter attributes unless already represented by separate authorized teams. Cross-team customer references remain separately scoped; never merge them based on name or phone alone.
 An authorized tenant administrator configures **Customer records** under Settings → Connected apps, including account, mapping and intended visibility.
 Native mode reads and edits customers through the existing DeepCRM project, not a new Nessie customer database; external mode similarly retains stable links rather than competing authoritative profiles.
@@ -248,11 +247,11 @@ Do not introduce a parallel Case entity or Cases menu unless a later documented 
 ## 8. Mailboxes and external channel accounts
 
 Mailboxes opens the existing live account chooser, account reader and composer through their existing URLs.
-An explicitly enrolled shared support mailbox remains listed and labeled **Shared inbox**. Reply/New message opens the corresponding Comms conversation/compose flow, retaining thread, recipient and return context.
+An explicitly enrolled shared support mailbox remains listed and labeled **Shared inbox**. Reply/New message opens the corresponding Clients conversation/compose flow, retaining thread, recipient and return context.
 Legacy `/mail` sends for that enrolled endpoint use the same server-side dispatch claim, takeover fence and authority; an old client cannot bypass collaboration controls.
 If a thread is unlinked, create or select its conversation before dispatch. Reading remains available; personal and non-enrolled mail retains its current contract.
 Reconcile out-of-band provider Sent mail into the same history where supported, visibly attribute it and stale affected drafts. Nessie cannot retroactively lock or recall another application's send.
-Personal connected mail stays private; appearing beside shared Comms does not enroll it into team ingestion or a shared archive.
+Personal connected mail stays private; appearing beside shared Clients does not enroll it into team ingestion or a shared archive.
 Sharing or enrolling a mailbox is an explicit product decision with its own data and authorization contract.
 The provider remains authoritative for the existing connected-mail surface; hosted agent mail remains a separate storage model.
 Customers, conversations and agents may link to permitted mail references without copying private message bodies into shared metadata.
@@ -319,7 +318,7 @@ Agent-generated candidates explain the general lesson, proposed destination and 
 Review occurs on the source conversation card and the existing document/change surface, not in a new approvals list.
 Knowledge may link to outstanding proposals as document work; it must not become an approval inbox under another name.
 Accepting a proposal writes a versioned document change through the existing knowledge contract and retains provenance.
-Documents stay in the existing Knowledge section and project/agent document surfaces; Comms actions open those same surfaces. No top-level Learning dashboard is added.
+Documents stay in the existing Knowledge section and project/agent document surfaces; Clients actions open those same surfaces. No top-level Learning dashboard is added.
 Updates to customer-specific facts belong in that customer's authorized record, not in a general-answer library.
 Revocation, deletion and corrected source answers must be reflected in the derived knowledge policy and review workflow.
 An existing document revision offers **Affected conversations**, opening Inbox filtered to replies that used that source/version. **Replied by agent** supports review of automatic answers; staff inspect and correct through the normal conversation. No automatic mass correction send follows a document edit.
@@ -337,7 +336,7 @@ Customer-agent setup reuses the Agent Designer; general workflow configuration m
 
 Reports links to existing project-owned dashboards with an explicitly selected project and audience; it does not invent a project to manufacture a team-wide dashboard.
 Before a pilot uses Create ticket or Reports, setup selects the existing project, board and dashboard audience, validates access, and records who owns them. Without that setup, explain the missing selection at the action; do not render an empty imitation of either surface.
-Comms widgets answer staffing, response-delay, resolution, handoff and campaign decisions only when the data and audience permissions support the requested scope.
+Clients widgets answer staffing, response-delay, resolution, handoff and campaign decisions only when the data and audience permissions support the requested scope.
 Every number drills into the entitled conversations or events that explain it, with its time window and definition visible.
 Customer lifecycle conversion, conversation resolution and campaign delivery are different measures and must not share ambiguous labels.
 Agent escalation, reopening after automatic replies and human corrections support service review when their definitions and exact underlying events are available; they do not create another AI dashboard.
@@ -363,15 +362,17 @@ Role and permission checks remove irrelevant setup actions while preserving dail
 - Claim, handoff, agent draft and human send remain coherent with another operator viewing or typing in the conversation.
 - Link two conversations to one existing ticket, then resolve one without silently completing the ticket or the other conversation.
 - Change a customer's lifecycle while a support matter stays open; all three states remain understandable.
-- Reach Mailboxes directly from Comms and reopen an old mail-card link without widening private-mail access.
+- Reach Mailboxes directly from Clients and reopen an old mail-card link without widening private-mail access.
 - Configure a customer's assigned agent in the existing Designer and return to the same customer.
 - In automatic mode, retrieve permitted snippet guidance, send within policy and inspect the evidence; human takeover prevents a competing late send.
 - Choose DeepCRM or an external CRM during setup and verify either mode independently. First release has no live authority-switch control; later switching requires the explicit migration gate in Delivery.
 - Turn a permitted staff answer into a reviewed document revision with exact evidence and the correct audience.
 - Draft a broadcast, inspect its exclusions and sender, schedule it, and trace a recipient reply into Inbox.
 - A disconnected account explains the disabled action and opens its correct management home.
-- On a phone, enter Comms, switch queue, open a conversation, inspect linked work and return with the unsent draft intact.
-- On old and new native shells, verify section selection, native headers, Back, safe areas and reachable Comms entry points.
+- On a phone, enter Clients, switch queue, open a conversation, inspect linked work and return with the unsent draft intact.
+- On old and new native shells, verify section selection, native headers, Back, safe areas and reachable Clients entry points.
+
+The initial hosted-admin doorway works in existing five-tab native shells from the account menu. Those shells reject an unrecognized `comms` section in the `nessie:screen` message, so the shared bridge reports the last recognized tab section while preserving the actual Clients path, title, depth and Back state. This keeps chrome and Back current without changing the selected five-tab destination. A dedicated native Clients tab remains a separate platform release and must be verified on the installed iOS and Android shells before it is advertised.
 - Verify desktop, tablet and phone layouts headlessly with Playwright; verify native tab presentation on the actual native targets.
 - Revoke a person's access while a conversation is open; content, counts, search and derived doorways stop exposing it.
 - Confirm every implemented capability has its owning surface and at least one contextual doorway in the same delivery slice.

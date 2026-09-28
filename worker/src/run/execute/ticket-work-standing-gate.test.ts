@@ -100,14 +100,14 @@ test('the gate leaves a run that holds no machine, and a standing run\'s own too
   const nothingRead = context(false)
   assert.equal(ticketWorkStandingRefusal({ args: {}, context: nothingRead, toolName: 'http_fetch' }), null)
   const standing = context(true)
-  for (const toolName of ['ticket_comment_add', 'check_back_in', 'ticket_read', 'tool_spec']) {
+  for (const toolName of ['ticket_comment_add', 'check_back_in', 'ticket_read', 'tool_catalog']) {
     assert.equal(ticketWorkStandingRefusal({ args: { ticketId: TASK }, context: standing, toolName }), null, toolName)
   }
   assert.equal(ticketWorkStandingRefusal({
     args: {}, context: standing, executorToolNames: new Set(['coding_session_send']), toolName: 'coding_session_send',
   }), null)
   // A name that is neither a builtin nor its coding tool is a connector's, whatever view offered it.
-  assert.equal(ticketWorkStandingRefusal({ args: {}, context: standing, toolName: 'mcp_load_tools' }),
+  assert.equal(ticketWorkStandingRefusal({ args: {}, context: standing, toolName: 'mcp_external_tool' }),
     TICKET_WORK_STANDING_REFUSAL)
 })
 
@@ -134,8 +134,7 @@ test('a standing run is offered no web, browser or delegate tool, and no connect
   }
   assert.equal(resolveWithheldRunToolIds({ isHandoffTurn: false, ticketWork: true, todosEnabled: true }).has('http_fetch'),
     false, 'a ticket run with no machine keeps them')
-  const view = withoutMcpTools().createView()
-  assert.deepEqual([view.descriptors, [...view.handledNames]], [[], []])
+  assert.deepEqual(withoutMcpTools().entries, [])
 })
 
 test('a record that ever held a coding session is stamped with host output at setup, and is standing', async () => {

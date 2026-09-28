@@ -82,7 +82,7 @@ It is the only way, and adding a second one is the defect Rule zero names.
   managed `DEEP_AGENT_READ_TOKEN` (fine-grained `deep.agent` Contents:Read);
   never commit, log or persist it.
 - Run package tests through Turbo (`pnpm test`, or `pnpm exec turbo run test --filter=<pkg>`) **with `DATABASE_URL` exported for that run** — unset, every Postgres-backed suite silently skips and the run is green with zero database coverage. Turbo also builds the executor bridge fixture dependency for worker-only tests.
-- **The full testing standard** — why only the Turbo path is valid, the local worker-before-api ordering and CI’s isolated parallel databases, process/memory limits, the shared-database discipline (no global mutations, counts, or poller assumptions), Prisma-fake obligations, the mock-LLM harness, and the local SMTP/IMAP wire smoke: read [docs/standards/testing.md](docs/standards/testing.md) before writing or debugging any test.
+- **The full testing standard** — why only the Turbo path is valid, the local worker-before-api ordering, the cross-platform isolated test runner, process/memory limits, the shared-database discipline (no global mutations, counts, or poller assumptions), Prisma-fake obligations, the mock-LLM harness, and the local SMTP/IMAP wire smoke: read [docs/standards/testing.md](docs/standards/testing.md) before writing or debugging any test.
 
 ## Ports
 
@@ -328,7 +328,8 @@ when one changes, the same turn updates it, not this section.
   before writing code here.
 - **Personal-assistant tools and route mirroring.** A PA tool that does what a
   person does by clicking calls the same function that person's button calls,
-  and mirrors that route's authorization exactly. The PA holds every builtin
+  and mirrors that route's authorization exactly. Discovery and exact schemas
+  enter every agent through one execution-scoped `tool_catalog`. The PA holds every builtin
   whatever its policy says, except what a tool declares belongs to another
   kind of agent. An ordinary agent reaches
   the setup verbs only through the explicit `project_operator` grant, on the
@@ -527,10 +528,12 @@ when one changes, the same turn updates it, not this section.
   before writing code here.
 - **MCP connector management and external-agent products.** Catalog, instances,
   probe, projection, credentials, secret store, library, discovery and OAuth
-  live in `@nessie/mcp-manage` and are never forked; PA and conversational Designer setup guides and schemas
-  load on demand, and credentials enter through secure forms.
+  live in `@nessie/mcp-manage` and are never forked; the same `tool_catalog`
+  loads guides and selected schemas, while connector access follows install
+  metadata and credentials enter through secure forms.
   Read [`docs/standards/mcp-connectors.md`](docs/standards/mcp-connectors.md)
   before writing code here.
+  The separately installed DeepCRM endpoint is an instance-level setting documented there.
 - **DeepWater — default OFF, explicit per-agent grant, always via Ledger.**
   Enabling DeepWater provisions a team-scoped tool-projecting instance routed
   through Ledger; every research is agreed as a brief with DeepWater's planner
@@ -684,7 +687,7 @@ before writing code here.
 
 - [brief.md](docs/brief.md) — Historical architecture brief (see banner)
 - [build-ai-coworker.md](docs/done/build-ai-coworker.md) — Historical macOS app build plan (moved to done/)
-- [context-window-optimization-audit.md](docs/context-window-optimization-audit.md) — Audit + prioritized roadmap for LLM context-window usage in the agentic run pipeline
+- [context-window-optimization-audit.md](docs/done/context-window-optimization-audit.md) — Historical audit of LLM context-window usage in the agentic run pipeline
 - [known-limitations.md](docs/known-limitations.md) — Code-verified register of current limitations (status taxonomy; two fixes in flight as of 2026-07-23)
 - Finished documents belong in `docs/done/`.
 

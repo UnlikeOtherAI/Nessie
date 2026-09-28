@@ -7,6 +7,15 @@ export type { LocalOnlyCapability } from './local-only.js'
 export const NessieModeSchema = z.enum(['hosted', 'selfHosted', 'local'])
 export type NessieMode = z.infer<typeof NessieModeSchema>
 
+export const DEFAULT_DEEPCRM_MCP_URL = 'https://api.deepcrm.live/mcp'
+export const DeepCrmMcpUrlSchema = z.string().url().refine((value) => {
+  try {
+    const url = new URL(value)
+    return url.protocol === 'https:' && !url.username && !url.password
+      && !url.search && !url.hash && url.pathname === '/mcp'
+  } catch { return false }
+}, 'DeepCRM MCP URL must be a credential-free HTTPS /mcp endpoint without a query or fragment')
+
 export const AuthProviderTypeSchema = z.enum([
   'oidc',
   'saml',
@@ -137,6 +146,9 @@ const RateLimitRuleSchema = z.object({
 
 export const NessieConfigSchema = z.object({
   mode: NessieModeSchema,
+  integrations: z.object({
+    deepCrmMcpUrl: DeepCrmMcpUrlSchema.default(DEFAULT_DEEPCRM_MCP_URL),
+  }).default({}),
   // Hard ceiling on graceful shutdown. Every long-lived process (API, gateway)
   // arms a timer for this long when it starts draining and calls
   // `process.exit(1)` if the drain has not finished, so a wedged stream or a

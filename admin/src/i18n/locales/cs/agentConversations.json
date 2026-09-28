@@ -12,7 +12,9 @@
     "description": "Vyberte konverzaci vlevo nebo začněte novou. Každá konverzace si uchovává vlastní kontext.",
     "descriptionTab": "Vyberte konverzaci v záložce Konverzace nebo začněte novou. Každá konverzace si uchovává vlastní kontext.",
     "descriptionFirst": "Začněte konverzací. Každá konverzace si uchovává vlastní kontext.",
-    "tryAsking": "Zkuste se zeptat"
+    "tryAsking": "Zkuste se zeptat",
+    "startWithLatest": "Začínat poslední konverzací",
+    "startWithLatestFailed": "Tuto volbu se nepodařilo uložit. Zkuste to znovu."
   },
   "panel": {
     "back": "Zpět ke konverzaci",
