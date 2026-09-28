@@ -225,7 +225,6 @@ test('no message announcement is hand-assembled in the worker either', () => {
   for (const path of [
     '../worker/src/run/orchestrate-publications.ts',
     '../worker/src/run/orchestration-notice.ts',
-    '../worker/src/run/pa-tools/google-access.ts',
     '../worker/src/run/pa-tools/comms-card.ts',
     '../worker/src/control/call-lifecycle.ts',
     // The DeepSignal digest, which announces here since the fan-out left the
@@ -242,6 +241,19 @@ test('no message announcement is hand-assembled in the worker either', () => {
       `${path} must not build a message announcement payload of its own`,
     )
   }
+
+  // The Google card is written and announced like the run's reply, so it goes
+  // through the executor's own announcement above rather than the builder.
+  const googleCard = readFileSync(
+    new URL('../../worker/src/run/pa-tools/google-access.ts', import.meta.url),
+    'utf8',
+  )
+  assert.match(googleCard, /publishMessageCreated/, 'the Google card announces through the run executor')
+  assert.doesNotMatch(
+    googleCard,
+    /event: 'message\.(new|reply)'/,
+    'the Google card must not build a message announcement payload of its own',
+  )
 })
 
 test('mailbox delivery does not announce its hidden prompt brief', () => {
