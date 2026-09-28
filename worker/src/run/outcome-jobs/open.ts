@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { resolveDisclosureViewer, viewerSatisfiesBasis } from '@nessie/runtime'
+import { canUserReadRunDerivedRecord } from '@nessie/runtime'
 import { requireOutcomeJob } from '@nessie/team-admin'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { requireConsumedSources } from '../pa-tools/tool-message-basis.js'
@@ -11,16 +11,24 @@ export const readableOutcomeJob = async (context: BuiltinToolRuntimeContext, job
   if (job.originThreadId !== context.run.threadId) {
     throw new Error('This job belongs to another conversation.')
   }
-  const source = job.rootRunId ? await context.prisma.run.findUnique({
-    where: { id: job.rootRunId }, select: { basisScopes: { select: { scopeType: true, scopeId: true } } },
-  }) : null
-  if (job.rootRunId && !source) throw new Error('The job source is unavailable.')
-  const disclosureViewer = await resolveDisclosureViewer(context.prisma, viewer.organizationId,
-    viewer.userId, { uoaIdentity: context.actorContext.actionContext.uoaIdentity })
-  if (!viewerSatisfiesBasis(source?.basisScopes ?? [], disclosureViewer)) {
+  if (!await canUserReadRunDerivedRecord(context.prisma, {
+    organizationId: viewer.organizationId, userId: viewer.userId, runId: job.rootRunId,
+    uoaIdentity: context.actorContext.actionContext.uoaIdentity,
+  })) {
     throw new Error('The job source is no longer readable.')
   }
-  return { job, sourceBasis: source?.basisScopes ?? [], viewer }
+  const source = job.rootRunId ? await context.prisma.run.findUnique({
+    where: { id: job.rootRunId }, select: {
+      basisScopes: { select: { scopeType: true, scopeId: true } },
+      triggerMessage: { select: {
+        basisScopes: { select: { scopeType: true, scopeId: true } },
+        disclosureSources: { select: { sourceAuthorUserId: true, sourceChannelId: true } },
+      } },
+    },
+  }) : null
+  return { job, sourceBasis: [...(source?.basisScopes ?? []),
+    ...(source?.triggerMessage?.basisScopes ?? [])],
+  privateSources: source?.triggerMessage?.disclosureSources ?? [], viewer }
 }
 
 /** A later human turn can explicitly reopen its own job without creating another one. */
@@ -49,9 +57,10 @@ export const runOutcomeJobOpenTool = async (
     const sink = requireConsumedSources(context)
     for (const candidate of candidates) {
       try {
-        const { job, sourceBasis, viewer } = await readableOutcomeJob(context, candidate.id)
+        const { job, sourceBasis, privateSources, viewer } = await readableOutcomeJob(context, candidate.id)
         sink.add({ scopeType: 'user', scopeId: viewer.userId })
         sink.addAll(sourceBasis)
+        for (const source of privateSources) sink.addPrivateConversationSource(source)
         choices.push({ jobId: job.id, title: job.title, status: job.status })
       } catch { /* Revoked or inaccessible jobs are absent from discovery. */ }
     }
@@ -60,10 +69,11 @@ export const runOutcomeJobOpenTool = async (
       outputPreview: JSON.stringify({ choices, next: 'Choose the intended jobId from this list.' }) }
     jobId = choices[0]!.jobId
   }
-  const { job, sourceBasis, viewer } = await readableOutcomeJob(context, jobId)
+  const { job, sourceBasis, privateSources, viewer } = await readableOutcomeJob(context, jobId)
   const sink = requireConsumedSources(context)
   sink.add({ scopeType: 'user', scopeId: viewer.userId })
   sink.addAll(sourceBasis)
+  for (const source of privateSources) sink.addPrivateConversationSource(source)
   await context.prisma.run.update({ where: { id: context.run.id }, data: { outcomeJobId: job.id } })
   if (context.runContext) context.runContext.run.outcomeJobId = job.id
   return { toolName: 'outcome_job_open', inputSummary: `jobId=${job.id}`,
