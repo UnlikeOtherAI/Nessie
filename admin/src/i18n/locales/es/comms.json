@@ -40,6 +40,27 @@
     "activate": "Activar envío",
     "activateError": "No se pudo activar el envío. Comprueba la cuenta, el responsable y el traspaso.",
     "historyIncomplete": "La sincronización del historial sigue en curso.",
+    "syncHealth": {
+      "title": "Correo entrante",
+      "status": {
+        "not_synced": "Esperando la primera actualización",
+        "healthy": "Al día",
+        "catching_up": "Poniéndose al día",
+        "monitor_needs_reauthorization": "El supervisor del buzón requiere atención",
+        "provider_needs_reauthorization": "Hay que reconectar el buzón",
+        "temporarily_unavailable": "Actualización temporalmente no disponible"
+      },
+      "help": {
+        "not_synced": "Las conversaciones entrantes aparecerán tras la primera actualización.",
+        "catching_up": "Hay más correo pendiente. Pueden llegar nuevas conversaciones.",
+        "monitor_needs_reauthorization": "Elige abajo un supervisor con acceso vigente o pídele que vuelva a iniciar sesión.",
+        "provider_needs_reauthorization": "Reconecta este buzón compartido en las conexiones de la empresa.",
+        "temporarily_unavailable": "La actualización automática volverá a intentarlo. Puedes actualizar ahora con tu propio acceso."
+      },
+      "lastCompleted": "Última actualización completa {{time}}",
+      "syncNow": "Actualizar ahora",
+      "openMailboxSettings": "Abrir ajustes del buzón"
+    },
     "status": {
       "active": "Activo",
       "read_only": "Solo lectura",

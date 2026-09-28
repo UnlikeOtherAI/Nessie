@@ -23,7 +23,8 @@ export const createCommsFixtures = () => {
     id: ids.endpoint, label: 'Support', address: 'support@example.com', provider: 'email',
     teamId: ids.team, status: 'active', canRead: true, canReply: true, canSync: true,
     canManage: true, historyComplete: true, historyTruncated: false, activatedAt: now,
-    health: 'healthy',
+    mailboxConnectionId: ids.endpoint, health: 'healthy', syncHealthCode: 'healthy',
+    lastSyncAttemptAt: now, lastSyncedAt: now,
   }
   let enrolled = null
   let monitorUserId = null
@@ -53,6 +54,9 @@ export const createCommsFixtures = () => {
     if (pathname === '/api/auth/accounts' && method === 'GET') {
       return json(route, { accounts: [] })
     }
+    if (pathname === '/api/mailbox-connections' && method === 'GET') return json(route, {
+      connections: [{ id: ids.mailbox, teamId: ids.team }],
+    })
     if (!pathname.startsWith('/api/comms/')) return shell.respond(route, request)
     calls.push({ method, pathname, body: request.postData(), search: url.search })
     if (pathname === '/api/comms/endpoints' && method === 'GET') return json(route, {
@@ -63,11 +67,21 @@ export const createCommsFixtures = () => {
     })
     if (pathname === '/api/comms/endpoints' && method === 'POST') {
       enrolled = { ...endpoint, id: ids.mailbox, label: 'New support', address: 'new@example.com',
-        status: 'read_only', canReply: false, historyComplete: false, activatedAt: null }
+        mailboxConnectionId: ids.mailbox, status: 'read_only', canReply: false,
+        historyComplete: false, activatedAt: null, health: 'unavailable',
+        syncHealthCode: 'not_synced', lastSyncAttemptAt: null, lastSyncedAt: null }
       return json(route, { id: enrolled.id })
     }
     if (pathname.endsWith('/sync') && method === 'POST') {
-      if (enrolled && pathname.includes(enrolled.id)) enrolled.historyComplete = true
+      if (enrolled && pathname.includes(enrolled.id)) {
+        enrolled.historyComplete = true
+        enrolled.lastSyncAttemptAt = now
+        if (enrolled.syncHealthCode !== 'monitor_needs_reauthorization') {
+          enrolled.syncHealthCode = 'healthy'
+          enrolled.health = 'healthy'
+          enrolled.lastSyncedAt = now
+        }
+      }
       return json(route, { importedThreads: 1, importedMessages: 1, historyComplete: true })
     }
     if (pathname.endsWith('/grants') && method === 'GET') return json(route, {
@@ -180,5 +194,13 @@ export const createCommsFixtures = () => {
     }
     throw new Error(`Unhandled Comms fixture: ${method} ${pathname}`)
   }
-  return { calls, ids, respond, shell }
+  const setEnrolledHealth = (code) => {
+    enrolled = { ...enrolled, syncHealthCode: code,
+      health: code === 'healthy' ? 'healthy' : 'needs_attention' }
+  }
+  const setEndpointHealth = (code) => {
+    endpoint = { ...endpoint, syncHealthCode: code,
+      health: code === 'healthy' ? 'healthy' : 'needs_attention' }
+  }
+  return { calls, ids, respond, setEndpointHealth, setEnrolledHealth, shell }
 }
