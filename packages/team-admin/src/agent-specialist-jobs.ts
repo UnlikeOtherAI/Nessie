@@ -56,7 +56,17 @@ export const listSpecialistGraphJobs = async (
       where: { rootRunId: rootRun.id, status: { in: ['queued', 'working', 'awaiting_input'] } },
       select: { id: true },
     })
-    jobs.push({ rootRunId: rootRun.id, createdAt: rootRun.createdAt.toISOString(), status: active ? 'running' : rootRun.status })
+    const continuation = await prisma.run.findFirst({
+      where: {
+        OR: [{ id: rootRun.id }, { delegationRootRunId: rootRun.id }],
+        status: { in: ['pending', 'running', 'waiting_input', 'waiting_approval'] },
+      },
+      orderBy: { createdAt: 'desc' }, select: { status: true },
+    })
+    jobs.push({
+      rootRunId: rootRun.id, createdAt: rootRun.createdAt.toISOString(),
+      status: continuation?.status ?? (active ? 'running' : rootRun.status),
+    })
   }
   return jobs
 }
@@ -90,9 +100,9 @@ export const addSpecialistJobGraph = async (
   const visible = new Set((await prisma.agent.findMany({ where: viewer.where, select: { id: true } })).map((a) => a.id))
   const nodes = new Map(graph.nodes.map((node) => [node.agentId, node]))
   for (const assignment of assignments) {
-    if (!nodes.has(assignment.coordinatorAgentId) || !assignment.targetRunId
+    if (!nodes.has(assignment.coordinatorAgentId)
       || !await canReadRun(prisma, context, assignment.parentRunId)
-      || !await canReadRun(prisma, context, assignment.targetRunId)) continue
+      || assignment.targetRunId && !await canReadRun(prisma, context, assignment.targetRunId)) continue
     const temporary = assignment.kind === 'temporary'
     const target = assignment.targetAgent
     if (!temporary && !visible.has(target.id)) continue
@@ -101,15 +111,19 @@ export const addSpecialistJobGraph = async (
       const node = {
         agentId: target.id, name: target.name, role: target.role, provider: target.provider, model: target.model,
         status: assignment.status, canEdit: !temporary && await viewer.canEdit(target),
-        temporary, runId: assignment.targetRunId,
+        temporary, ...(assignment.targetRunId ? { runId: assignment.targetRunId } : {}),
       }
       nodes.set(target.id, node)
       graph.nodes.push(node)
     } else {
       const node = nodes.get(target.id)!
-      node.runId = assignment.targetRunId
+      if (assignment.targetRunId) node.runId = assignment.targetRunId
       node.status = assignment.status
     }
+    graph.assignments.push({
+      invocationId: assignment.id, agentId: target.id, coordinatorAgentId: assignment.coordinatorAgentId,
+      runId: assignment.targetRunId, status: assignment.status,
+    })
     if (!graph.edges.some((edge) =>
       edge.coordinatorAgentId === assignment.coordinatorAgentId && edge.specialistAgentId === target.id)) {
       if (graph.edges.length >= 160) { graph.truncated = true; continue }
