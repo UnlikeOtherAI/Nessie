@@ -22,7 +22,7 @@ const VALID_SCREEN: NativeShellMessage = {
 test('isScreenMessage accepts only a complete nessie:screen bridge message', () => {
   assert.equal(isScreenMessage(VALID_SCREEN), true)
   // Every known section and screen type is accepted.
-  for (const section of ['channels', 'projects', 'knowledge', 'admin', 'search']) {
+  for (const section of ['channels', 'comms', 'projects', 'knowledge', 'admin', 'search']) {
     assert.equal(isScreenMessage({ ...VALID_SCREEN, section }), true, section)
   }
   for (const screenType of ['root', 'detail', 'nested', 'tabHost', 'flow']) {

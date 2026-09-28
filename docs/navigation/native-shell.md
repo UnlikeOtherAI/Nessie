@@ -31,7 +31,7 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
     type: 'nessie:screen',
     path: string,
     title: string,
-    section: 'channels' | 'projects' | 'knowledge' | 'admin' | 'search',
+    section: 'channels' | 'comms' | 'projects' | 'knowledge' | 'admin' | 'search',
     screenType: 'root' | 'detail' | 'nested' | 'tabHost' | 'flow',
     depth: number,
     hasBack: boolean,
@@ -229,13 +229,19 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   it has no effect), so an Android tablet had no in-app Back at all: the key
   backgrounded the app from any depth. Consumption is unchanged
   (`shouldConsumeNativeBack(hasBackDepth)` off the latest back-state — see
-  `nessie:screen` below for what now feeds it). Android's predictive back
-  gesture is opted in alongside it (`android.predictiveBackGestureEnabled` in
-  `mobile/app.json`, per plan §7): React Native 0.81+ (the installed
-  `react-native` is 0.83) moved `BackHandler` onto the invoked-callback-compatible
-  path so the plain `hardwareBackPress` listener keeps firing with the flag
-  on; the system's predictive-back preview only ever shows the launcher,
-  never an in-app screen, and the in-app motion stays the web stack's.
+  `nessie:screen` below for what now feeds it). Predictive Back is disabled in
+  `mobile/app.json`: on an Android 14 emulator with the SDK 55 / React Native
+  0.83 debug build targeting SDK 36, the enabled flag sent a detail-screen
+  hardware Back to the launcher without firing `BackHandler`, even after the
+  shell accepted `nessie:screen.hasBack=true`. The ordinary Back event keeps
+  the admin's shared Back resolver in control until the upstream behavior is
+  verified fixed on device.
+- **The six-tab Android dock preserves full-size labels only when they fit.**
+  When the capped dock width is under 600dp after font scaling (700dp in
+  landscape, where labels sit beside icons), it shows six icon-only targets
+  with their full localized accessibility labels and the same selected
+  indicator. This keeps all destinations reachable at 320dp
+  without clipping longer locale labels or reducing text to unreadable type.
 - **Android runs full screen, and one published number owns its bottom edge.**
   Expo enforces edge-to-edge, which only moves the system bars *over* the app:
   on a tablet that still left the status bar across the top, the system
@@ -471,7 +477,7 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
     type: 'nessie:screen',   // the bridge message discriminant
     path: string,
     title: string,
-    section: 'channels' | 'projects' | 'knowledge' | 'admin' | 'search',
+    section: 'channels' | 'comms' | 'projects' | 'knowledge' | 'admin' | 'search',
     screenType: 'root' | 'detail' | 'nested' | 'tabHost' | 'flow',
     depth: number,
     hasBack: boolean,
@@ -496,7 +502,7 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   has arrived it is authoritative and a `nessie:back-state` arriving after it
   no longer overrides Back consumption.
 - **`nessie:attention { badges: Record<section, number> }`** carries a badge
-  count per tab section (`section` the same five-value union as above,
+  count per tab section (`section` the same six-value union as above,
   replacing the earlier three-field `{ assignedWork, channels, knowledge,
   total }` shape). `isAttentionMessage` guards it;
   `native-shell-presentation.ts` `attentionBadges`/`nativeAttentionTotal`
@@ -518,15 +524,28 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   `/admin`. `/settings` itself is untouched as an address; only the tap is
   mapped, because a tab names a section and installed apps cannot be updated
   from here.
-- **Comms in installed five-tab shells.** The hosted admin exposes Comms from
-  the account menu. Existing mobile shells accept only their five tab section
-  names in `nessie:screen`; an unknown `comms` section would be discarded and
-  leave native title and Back chrome stale. The shared bridge projects Comms
-  onto the last recognized tab section for shells that do not advertise Comms
-  support. It still sends the real Comms path, screen type, depth, title and
-  Back state, so the highlighted tab stays where the person entered while the
-  chrome tracks the screen. This is a compatibility doorway, not a sixth
-  native tab; a tab release needs native platform validation.
+- **Clients across native shell versions.** The current native shell has a Clients
+  tab backed by `/comms` and advertises its accepted tab sections in
+  `window.__nessieNativeShell.screenSections`. The hosted admin still exposes
+  Clients from the account menu on older installed shells. Those shells accept
+  only their five original tab section names in `nessie:screen`; an unknown
+  `comms` section would be discarded and leave native title and Back chrome
+  stale. The shared bridge projects the internal `comms` section onto the last
+  recognized tab section only when the shell does not advertise its support.
+  It still sends the real Clients path, screen type, depth, title and Back
+  state, so the highlighted tab stays where the person entered while the
+  chrome tracks the screen. New
+  shells accept `comms` directly and select the Clients tab. The native badge
+  stays zero until the admin publishes an authorized Clients count.
+  On iPhone the native tab bar has four direct destinations — Channels,
+  Clients, Projects and Knowledge — plus **More**. More opens a native action
+  sheet with Admin and Search; those choices select their original sections
+  through the same tab ledger, and Cancel preserves the current section.
+  When Admin or Search is active, More carries the selected indicator and the
+  two sections' combined attention count. This is the accepted native iPhone
+  overflow behavior. A UIKit-generated sixth-tab More list would be clipped
+  by this shell's tab-bar-height host around the persistent WebView. The iPad
+  keeps its separate native top-row presentation of all destinations.
 - **`nessie:account.language` selects native wrapper copy.** The account
   message carries the selected supported locale (`en-GB`, `en-US`, `cs`, `de`,
   `fr`, `it`, or `es`) alongside identity and presence. Mobile validates it,
