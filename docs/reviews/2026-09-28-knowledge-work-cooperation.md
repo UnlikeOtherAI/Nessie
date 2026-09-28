@@ -28,7 +28,7 @@ by this documentation change. The product requirements remain intact.
 | Fable 1 — durable job identity | Confirmed: delegation currently groups assignments and budgets by a root run. Name one persistent outcome record spanning runs, access waits and revisions. Evaluate the existing project-optional `Task` before adding a thin job record; do not add a scheduler or parallel execution engine. |
 | Fable 2 — job-only membership | Confirmed: current specialist dispatch requires an enabled saved `AgentSpecialist` edge. Specify job-scoped membership/authority and agent lifetime so automatic assembly does not mutate a shared roster. Promotion to a saved team must use normal edit rights. |
 | Fable 3 — saving or activating a manager-led team | Confirmed constraints: system agents cannot be roster endpoints, global triggers are restricted, and not every event path carries a requesting person. Define the valid saved-team lead and authorizer before save/activation. An ordinary owned coordinator is one option; making users choose it manually or limiting the system manager to one-off work is a proposed solution, not an accepted product restriction. |
-| Fable 4 — setup during execution | Confirmed: existing Designer setup tools depend on a live home-DM identity context. Specify a bounded job setup authorization, structured design result and server-side application with live checks. This records already authorized intent/standing policy, not a new mandatory confirmation ceremony. A worker must not inherit Designer identity privileges; missing explicit resource grants still use access requests. |
+| Fable 4 — setup during execution | Confirmed: existing Designer setup tools depend on a live home-DM identity context. Specify a bounded job setup authorization, structured design result and server-side application with live checks. Per the user's later clarification, record the initial approval of the concrete team, scope and budget, then reuse it without per-step confirmation. A worker must not inherit Designer identity privileges; missing explicit resource grants still use access requests. |
 | Fable 5 — profile revisions and budget | Confirmed: current routing profiles are organisation-scoped, mutable and lack the proposed immutable guidance/cost revision. Add the revision/snapshot contract and authoritative capability source. Define aggregation across root runs while retaining existing token, cost and call limits; an admin-written capability description is not verification. |
 | Fable 6 / Kimi P2 — access/resume | Confirmed gap: missing connection/grant/login is not an existing `tool.invoke` approval. Define a durable access-block record with exact agent/resource/operation, job/branch/stage identity, completed outputs/effects and an idempotent continuation claim. Verified access completion rechecks authorization and resumes only unfinished work. Reuse checkpoint/effect-ledger primitives where suitable; do not manufacture an approval or assume a connection event itself grants access. |
 | Fable 7 — artifact lifetime before release | Prerequisite for automatic retirement: typed artifact references, intended-audience checks and durable storage/ownership. Test results whose provenance includes a job-only agent; do not strip disclosure scope to keep a file readable. If safe retirement cannot be proved, retain the record without active execution authority; do not block delivery or demand a completion approval. |
@@ -64,6 +64,18 @@ also explicitly identifies the already-shipped live-turn discovery restriction
 and other agent-class/context constraints that the background manager path
 must address. This is a documentation correction; no runtime gate was added
 or removed. The independent reports above did not review this later change.
+
+The user subsequently clarified that basic approvals for a new team, setup
+and cost are wanted; the objection is to regex/keyword interpretation of
+messages and repeated friction once the arrangement is agreed. The primary
+maintainer updated the plan accordingly: one concrete initial approval,
+automatic execution inside it, and focused approval for material changes.
+Temporary workers remain available without per-branch team approval. Jev is
+explicitly included for supported classifications, with new cooperation
+questions requiring implementation/evaluation and main-model reasoning on
+doubt. Existing configured channel-policy abstention is unchanged. The
+maintainer checked the channel decision standard, `engagement-decisions.ts`
+and run-decision standard personally; neither reviewer was re-engaged.
 
 ## Source checks and limits
 
