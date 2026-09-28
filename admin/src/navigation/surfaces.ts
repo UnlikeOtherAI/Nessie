@@ -42,6 +42,7 @@ export const CHANNELS_ROOT = '/channels'
 const PROJECTS_ROOT = '/projects'
 const KNOWLEDGE_ROOT = '/knowledge-base'
 const ADMIN_ROOT = '/admin'
+const COMMS_ROOT = '/comms'
 // Your settings keeps the Admin section id but has a root of its own
 // (`settings-surfaces.ts` says why).
 const SETTINGS_ROOT = '/settings'
@@ -99,7 +100,92 @@ export const SURFACES: Surface[] = [
   redirect({ pattern: /^\/$/, root: CHANNELS_ROOT, section: 'channels' }),
 
   // ── Connected mail ───────────────────────────────────────────────────────
-  ...createConnectedMailSurfaces(ADMIN_ROOT),
+  ...createConnectedMailSurfaces(COMMS_ROOT),
+
+  // ── Communication ────────────────────────────────────────────────────────
+  {
+    depth: 2,
+    identityOf: (match) => `comms-customer:${match[1]}:${match[2]}:${match[3]}`,
+    intent: { state: ['conversationId'] },
+    keyScope: () => 'comms-customer',
+    parent: 'origin',
+    parentOf: () => ({ label: 'Back to Customers', pathname: '/comms/customers' }),
+    pattern: /^\/comms\/customers\/([^/]+)\/([^/]+)\/([^/]+)$/,
+    root: COMMS_ROOT,
+    section: 'comms',
+    type: 'detail',
+  },
+  {
+    depth: 1,
+    intent: { state: ['conversationId', 'cursor', 'query', 'teamId'] },
+    parent: 'origin',
+    parentOf: () => ({ label: 'Back to Inbox', pathname: COMMS_ROOT }),
+    pattern: /^\/comms\/customers$/,
+    root: COMMS_ROOT,
+    section: 'comms',
+    type: 'detail',
+  },
+  {
+    depth: 2,
+    parentOf: () => ({ label: 'Back to Channels', pathname: '/comms/accounts' }),
+    pattern: /^\/comms\/crm-settings$/,
+    root: COMMS_ROOT,
+    section: 'comms',
+    type: 'detail',
+  },
+  {
+    depth: 2,
+    identityOf: (match) => `comms-client:${match[1]}`,
+    keyScope: () => 'comms-client',
+    parentOf: (match) => ({ label: 'Back to Conversation', pathname: `/comms/conversations/${match[1]}` }),
+    pattern: /^\/comms\/conversations\/([^/]+)\/client$/,
+    root: COMMS_ROOT,
+    section: 'comms',
+    splitInline: true,
+    type: 'nested',
+    fillsViewport: true,
+  },
+  {
+    depth: 2,
+    identityOf: (match) => `comms-account:${match[1]}`,
+    keyScope: () => 'comms-account',
+    parentOf: () => ({ label: 'Back to Channels', pathname: '/comms/accounts' }),
+    pattern: /^\/comms\/accounts\/([^/]+)$/,
+    root: COMMS_ROOT,
+    section: 'comms',
+    type: 'detail',
+    fillsViewport: true,
+  },
+  {
+    depth: 1,
+    intent: { state: ['cursor', 'direction', 'page', 'pageSize'] },
+    parentOf: () => ({ label: 'Back to Inbox', pathname: COMMS_ROOT }),
+    pattern: /^\/comms\/accounts$/,
+    root: COMMS_ROOT,
+    section: 'comms',
+    type: 'detail',
+    fillsViewport: true,
+  },
+  {
+    depth: 1,
+    identityOf: (match) => `comms-conversation:${match[1]}`,
+    keyScope: () => 'comms-conversation',
+    parentOf: () => ({ label: 'Back to Inbox', pathname: COMMS_ROOT }),
+    pattern: /^\/comms\/conversations\/([^/]+)$/,
+    root: COMMS_ROOT,
+    section: 'comms',
+    type: 'detail',
+    fillsViewport: true,
+  },
+  {
+    depth: 0,
+    intent: { state: ['view', 'state', 'endpoint', 'search'] },
+    pattern: /^\/comms$/,
+    root: COMMS_ROOT,
+    section: 'comms',
+    type: 'root',
+    fillsViewport: true,
+  },
 
   // ── Channels ─────────────────────────────────────────────────────────────
   {

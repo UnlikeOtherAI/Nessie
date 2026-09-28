@@ -4,6 +4,12 @@ Reviewed 28 September 2026 following the user's direction to remove navigation t
 The baseline is the plan merged in PR #873 and its first interactive sketch.
 This review changes the proposed interface; it does not claim the Comms product has shipped.
 
+## Implementation direction after review
+
+The user subsequently requested implementation through parallel Sol agents and made the desktop structure explicit: resemble Respond.io closely while keeping the section menu in the same first column after the global rail as Channels, Admin and Projects.
+That direction supersedes this review's recommendation to collapse the menu when customer context opens. Keep the shared section menu persistent; use a context overlay or nested screen when all columns cannot fit.
+Inbox ownership and saved views belong in its contextual menu children; the queue owns search, sort and state/account filters. The historical review findings below remain the record of the earlier proposal, with the [interface](interface.md) and [implementation record](implementation.md) controlling current delivery.
+
 ## Audit findings and decisions
 
 | Finding in the first draft | Why it fails a person at work | Revised decision |

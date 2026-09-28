@@ -172,7 +172,8 @@ export const loadCommsConversationAccess = async (
     link.stream.endpoint.grants[0]?.role ?? null)
   const canHandle = roles.every((role) => role === 'responder' || role === 'manager')
   const canManage = roles.every((role) => role === 'manager')
-  const canReply = canHandle && conversation.streams.some((link) =>
+  const canReply = canHandle && conversation.assignedUserId === actor.actor.actorId
+    && conversation.streams.some((link) =>
     link.stream.endpoint.provider === 'email'
     && link.stream.endpoint.status === 'active'
     && link.stream.endpoint.mailboxConnection?.status === 'active',

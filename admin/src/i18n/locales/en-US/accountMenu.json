@@ -45,6 +45,7 @@
   },
   "languageSaveFailed": "UnlikeOtherAI could not save your language preference.",
   "overhaul": {
+    "comms": "Comms",
     "news": "News",
     "yourSettings": "Your settings",
     "sendFeedback": "Send feedback",

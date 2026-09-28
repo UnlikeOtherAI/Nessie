@@ -1,6 +1,6 @@
 import { type RefObject } from 'react'
 import { Link } from 'react-router-dom'
-import { Bell, Bug, CircleHelp, LogOut, Newspaper, Settings } from 'lucide-react'
+import { Bell, Bug, CircleHelp, LogOut, MessageSquare, Newspaper, Settings } from 'lucide-react'
 import type { MeUser } from '@nessie/schemas'
 import { Popover } from '../../components/overlays/Popover'
 import { UnreadBadge } from '../../components/primitives/UnreadBadge'
@@ -117,6 +117,12 @@ export const UserMenuPopover = ({
             <UnreadBadge muted={focusModeEnabled} value={unreadAlerts} />
           </span>
         ) : null}
+      </Link>
+
+      {/* Installed native shells with the original five tabs reach Comms here. */}
+      <Link className="admin-account-menu-row" onClick={onClose} to="/comms">
+        <MessageSquare aria-hidden="true" strokeWidth={2} />
+        <span>{t('overhaul.comms')}</span>
       </Link>
 
       <button className="admin-account-menu-row" onClick={() => { onClose(); onNews() }} type="button">

@@ -12,6 +12,8 @@ The inspected workspace shows Growth. Its workflow configuration includes draft/
 
 Build the smallest complete path through the existing platform. Comms adds channel accounts, external conversations, customer identity links and collaboration state. The built-in customer experience uses the existing sibling DeepCRM service; it does not rebuild contacts/companies in Nessie. Actionable customer requests extend and link Nessie's existing Task/board system; they do not create a separate Case engine, competing task state machine or second assignment directory.
 
+DeepCRM deployment stays separate by the user's decision: hosted Nessie connects to the existing service; self-hosted operators install and maintain DeepCRM themselves and configure its connection. Endpoint configuration and OAuth/resource validation must work for that separately installed service before claiming self-hosted DeepCRM support. There is no bundled CRM installer or automatic migration of the existing installation.
+
 ## Delivery dependencies
 
 Phases 3 and 4 are parallel implementation workstreams, not successive product releases. Their gates both precede the operational pilot: the first named account's Phase 6 cutover to real customer work by named staff. Staff collaboration and automatic grounded agent replies ship together, after that account's required Phase 5 campaign gate. Read-only import, shadowing and a test number are verification stages, not an operational pilot.

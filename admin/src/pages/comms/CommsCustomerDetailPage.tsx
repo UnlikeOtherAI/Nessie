@@ -23,7 +23,8 @@ export const CommsCustomerDetailPage = () => {
             <p>{currentCustomer.companyLabel ?? t('detail.noCompany')}</p>
             {currentCustomer.lifecycle ? <p>{t('detail.lifecycle')}: {currentCustomer.lifecycle}</p> : null}
             {currentCustomer.ownerLabel ? <p>{t('detail.owner')}: {currentCustomer.ownerLabel}</p> : null}
-            <p>{t('detail.provider')}: {currentCustomer.key.provider === 'deepcrm' ? 'DeepCRM' : 'HubSpot'}</p>
+            <p>{t('detail.provider')}: {t(currentCustomer.key.provider === 'deepcrm'
+              ? 'settings.deepCrm' : 'settings.hubSpot')}</p>
           </div> : null}
         </QueryState>
       </div>
