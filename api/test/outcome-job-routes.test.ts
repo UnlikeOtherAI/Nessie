@@ -21,6 +21,8 @@ databaseTest('outcome job HTTP reads and lifecycle actions retain the originatin
   await prisma.organizationMember.createMany({ data: [owner, otherOwner].map((user) => ({
     userId: user.id, organizationId: organization.id, role: 'owner' as const,
   })) })
+  const project = await prisma.project.create({ data: { organizationId: organization.id, name: 'Outcome home' } })
+  const team = await prisma.team.create({ data: { projectId: project.id, name: 'Outcome team' } })
   let context = AuthorizedActionContextSchema.parse({
     actor: { actorType: 'user', actorId: owner.id, roles: ['owner'] },
     tenant: { organizationId: organization.id }, actionContext: { requestId: randomUUID() },
@@ -38,6 +40,7 @@ databaseTest('outcome job HTTP reads and lifecycle actions retain the originatin
   try {
     const lead = await createAgentRecord(prisma, {
       organizationId: organization.id, ownerUserId: owner.id,
+      teamId: team.id,
       name: 'Outcome lead', role: 'assistant', visibility: 'private',
     })
     assert(lead.homeChannelId)
