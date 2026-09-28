@@ -39,6 +39,7 @@ import { registerCustomerCommsEndpointRoutes } from './routes/customer-comms-end
 import { registerCustomerCommsConversationRoutes } from './routes/customer-comms-conversations.js'
 import { registerCustomerCommsReplyRoutes } from './routes/customer-comms-replies.js'
 import { registerCustomerCommsDispositionRoutes } from './routes/customer-comms-dispositions.js'
+import { registerCustomerCommsMessageRoutes } from './routes/customer-comms-messages.js'
 import { registerAgentEmailDraftRoutes } from './routes/agent-email-draft.js'
 import { registerAgentEmailInboundRoutes } from './routes/agent-email-inbound.js'
 import { registerAgentMailboxRoutes } from './routes/agent-mailbox.js'
@@ -177,6 +178,7 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
   registerCustomerCommsConversationRoutes(app, deps)
   registerCustomerCommsReplyRoutes(app, deps)
   registerCustomerCommsDispositionRoutes(app, deps)
+  registerCustomerCommsMessageRoutes(app, deps)
   registerModelSubscriptionRoutes(app, deps)
   registerGmailDraftRoutes(app, deps)
   registerCommsWebhookRoutes(app, deps)

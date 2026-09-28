@@ -49,5 +49,7 @@ Provider credentials, OAuth connections, live service enablement and chosen prod
 
 ## Verification record
 
+The foundation's reader returns the latest 200 messages and a continuation for earlier history. `GET /api/comms/conversations/:id/messages?before=…` rechecks current conversation entitlement on every page; the cursor is bound to that conversation and uses message time plus ID to retain messages with equal receipt times. The reader exposes this through **Earlier messages**, using the same timeline rendering and preserving the current scroll position and draft.
+
 Record the exact merged commit/PR and checks for each delivered slice below as work lands. Keep unit/contract tests, local wire tests, browser fixtures, native builds and live-provider tests distinct.
 Do not mark an operational pilot ready until its selected CRM, staff/agent journeys and account-specific campaign gates actually pass.
