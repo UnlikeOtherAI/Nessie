@@ -36,6 +36,8 @@ For merged contact M into survivor S:
   pair stays dismissed) and the evidence lists are unioned;
 - `link` rows naming M move to S unless S already holds an active link to that
   authority, in which case they become `stale`.
+- judgement rows naming M are re-keyed to S the same way, keeping their
+  verdicts as history; the merge itself is the person's answer for (S, M).
 
 ## 4. Writing through to the CRM
 

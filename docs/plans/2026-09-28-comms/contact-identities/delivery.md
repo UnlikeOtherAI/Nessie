@@ -19,8 +19,20 @@ Owns:
   `comms-customers.ts` (summary `emails`/`phones`; retire the link schemas)
   and `customer-comms.ts` (`contactId`, `customerSeed`, `contact`,
   `identityId`, `contact` query);
-- `packages/team-admin/src/comms-contact-identity.ts` (new) and the call in
-  `comms-mailbox-sync.ts:198-227`; `packages/team-admin/src/index.ts` export;
+- `packages/team-admin/src/comms-contact-identity.ts` and
+  `comms-contact-names.ts` (new: the fold, `nameKey`, the exact-name pass,
+  the name-embedding claim) and the call in `comms-mailbox-sync.ts:198-227`;
+  `packages/team-admin/src/index.ts` exports;
+- `packages/schemas/src/comms-contact-jobs.ts` (new) and the constants and
+  verdict schema in `comms-contacts.ts` ([api](api.md) §1, §6);
+- `worker/src/control/comms-contact-name-embed.ts` and
+  `comms-contact-judge.ts` (new), their two subscriptions in
+  `worker/src/worker-subscriptions-core.ts`, and the first-boot backfill
+  entry in `api/src/` where the API runs its startup passes;
+- `worker/test/comms-contact-judge.test.ts`, the mock-LLM scenario for it,
+  and `worker/test/fixtures/contact-judge-names.json`
+  ([suggestions](suggestions.md) §6.6); the manual real-model script
+  `worker/scripts/contact-judge-eval.mjs`;
 - `api/src/services/comms/contacts/*` (new: `access.ts`, `suggestions.ts`,
   `merge.ts`, `normalise.ts`), `customer-provider.ts`,
   `hubspot-customer.ts`, `deepcrm-customer.ts` (`findByIdentity`,
@@ -30,7 +42,7 @@ Owns:
 - `api/src/routes/comms/contacts.ts`, `contact-suggestions.ts`,
   `contact-merges.ts` (new), registration in the comms route index; delete
   `customer-links.ts`; edit `customer-read.ts` and `customer-authorities.ts`
-  ([api](api.md) §6), `customer-comms-conversations.ts` (summary fields,
+  ([api](api.md) §7), `customer-comms-conversations.ts` (summary fields,
   `contact` criterion, search over identity fields), and the where-builder
   extracted by the Dashboard slice;
 - `api/src/routes/comms/customer-authorities.ts` DeepCRM body gains
@@ -38,7 +50,9 @@ Owns:
 - tests under `api/test/` and `packages/team-admin/test/` (§4, cases 1–14).
 
 Done means: the migration applies to a throwaway database on top of the whole
-existing chain, every case in §4 marked *wave 1* passes on Postgres, and the
+existing chain, every case in §4 marked *wave 1* passes on Postgres and
+against the mock LLM, `NAME_SHORTLIST_MAX_DISTANCE` is calibrated and its
+value recorded with the fixture in `docs/standards/comms-contacts.md`, and the
 retired routes are gone from the route index.
 
 ## 2. Wave 2 — admin
@@ -81,9 +95,13 @@ Owns:
   `admin/e2e/comms/fixtures.mjs` where the Inbox fixture needs the new summary
   fields;
 - `docs/standards/comms-contacts.md` (new: the invariants — a contact has no
-  profile columns; evidence is structural; contacts never cross a team; a
-  merge is local first and CRM second; dismissal is durable), one routing
-  sentence in `AGENTS.md` → Architecture, `CLAUDE.md` → the suite entry;
+  profile columns and the sender name is channel data; evidence is
+  structural, exact name equality as the user authorised it, and everything
+  else model-judged with the fold defined once; a pair is judged once and
+  `not_same` stands; contacts never cross a team; a merge is local first and
+  CRM second; dismissal is durable; the calibrated shortlist distance and its
+  fixture), one routing sentence in `AGENTS.md` → Architecture, `CLAUDE.md` →
+  the suite entry;
 - `docs/plans/2026-09-28-comms/interface.md` §7 (contact matching now has a
   home), `implementation.md` (the merged slice), and `dashboard.md` §1's
   sentence that the card waits for this design (after that slice has merged;
@@ -99,7 +117,7 @@ they defend, shown failing in the PR, then made green.
 | 1 | 1 | Ingesting a thread from `"Jana Nováková" <jana@example.cz>` creates one identity with `senderKey = jana@example.cz`, `senderLabel = Jana Nováková`, one contact in the endpoint's team; a second thread from `JANA@example.cz` reuses it. A `from` with whitespace inside the address creates no identity and the stream keeps `identityId` null. |
 | 2 | 1 | Two endpoints in two teams receiving from the same address produce two contacts; `GET /api/comms/contacts` for a viewer of team A lists one and never the other; `POST …/merge` naming a team-B contact answers 404, not 409. |
 | 3 | 1, **red first** | A dismissed merge suggestion re-evaluated with the same evidence stays `dismissed` (first with the status guard removed from the upsert: the row flips to `open` and the test fails). |
-| 4 | 1 | Contacts named "Jana Nováková" (email) and "Jana Novakova" (WhatsApp) with no CRM link produce zero suggestions; the same two with a HubSpot record (stubbed) holding both the email and the phone, linked to the first, produce exactly one `merge` row with `crm_phone` evidence and no `link` row. Repeat with "Юлия Петрова" / "Yulia Petrova" and with "Novák" / "Novak": zero rows without the record. |
+| 4 | 1 | Contacts named "Jana Nováková" (email) and "Jana Novakova" (WhatsApp) with no CRM link produce no structural row and one judge job; the same two with a HubSpot record (stubbed) holding both the email and the phone, linked to the first, produce exactly one `merge` row with `crm_phone` evidence, no `link` row, and no judge call for that pair (§4 of suggestions: a pair with a suggestion row is never judged). |
 | 5 | 1 | Two Instagram identities on two endpoints with `handle = kilofan` produce one `merge` row; a third identity with `handle = kilofan2` produces none. |
 | 6 | 1 | A `link` suggestion whose record the viewer cannot read (DeepCRM stub answers NOT_FOUND) is absent from the list and the count. |
 | 7 | 1 | Merge: identities move, the merged contact redirects, `GET` answers `merged` with the survivor, conversations of both are listed under the survivor via `?contact=`, the Inbox row label is the survivor's, and the activity rows exist on both. Repeating the same request answers 409 `CONTACT_MERGED` with the same survivor. |
@@ -115,7 +133,16 @@ they defend, shown failing in the PR, then made green.
 | 17 | 2 | `MergeReviewDialog` shows the CRM block only when both records differ in one authority, defaults DeepCRM on and HubSpot off, and posts exactly the `crm` body the choice implies. |
 | 18 | 2 | The same seed gives the same avatar for a contact before and after a merge on the survivor; the merged contact's old address replaces to the survivor's. |
 | 19 | 2, 3 | Screenshots, 1280 and 390, light and dark: the Contacts list with data, filtered-empty and no-authority Lifecycle; the Suggestions view Open and Dismissed; a contact detail with three identities, a linked record and an open suggestion; the review dialog with and without the CRM block; the Dashboard with the card and without it; the customer panel with a suggestion notice; on the phone, Back from the detail to the list with a chip intact and Back closing an open dialog first. |
-| 20 | 3 | The fixture suite walks: dismiss a row and see it under Dismissed; merge from the Dashboard card and land on the survivor's notice; open a conversation from the contact and Back (asserting whichever parent the framework gives, per [dashboard](../dashboard.md) §2); link a record from the customer panel. |
+| 20 | 3 | The fixture suite walks: dismiss a row and see it under Dismissed; merge from the Dashboard card and land on the survivor's notice; open a conversation from the contact and Back (asserting whichever parent the framework gives, per [dashboard](../dashboard.md) §2); link a record from the customer panel; a judged row's chip title and the dialog's "Why" line. |
+| 21 | 1, **red first** | Exact name: every exact pair in the [suggestions](suggestions.md) §6.6 fixture yields `exact_name` with **zero** model calls (the mock LLM records none), and "Žofie Kučerová" / "Zofie Kucerova" yields none — first with the fold's `normalize('NFC')` removed, so the NFD/NFC pair fails to match and the test is red. A label equal to its own address yields no `nameKey`. |
+| 22 | 1 | Two identities of the same contact with equal `nameKey` produce nothing; the pair must be across contacts and inside one team, and the same name in another team produces nothing. |
+| 23 | 1 | The name embedding is claimed in the intake transaction with the label's hash and the deployment model; the job rechecks the hash and writes `indexed`; a label change forms a new claim and vector; a label that is the sender key claims nothing. |
+| 24 | 1 | The judge job walks the shortlist for the fixture pairs against the mock LLM scenario: `same` writes a judgement and one `model_judgement` suggestion with the reason; `not_same` and `unsure` write a judgement and no row; each pair is asked exactly once (a second job for either identity makes no call); a changed label changes the hash and asks again; `judgedAt` is set. |
+| 25 | 1, **red first** | A pair with a dismissed suggestion is never sent to the judge (first with the "any status" filter narrowed to `open`, so the dismissed pair is asked again and the test is red). |
+| 26 | 1 | The per-team hourly cap: the 201st judgement in an hour re-enqueues with a delay and makes no call; another team is unaffected. |
+| 27 | 1 | Signing deployment: a judge job without an origin asks nothing and leaves `judgedAt` null; a viewer's `GET /api/comms/contacts/:id` enqueues it with the viewer's origin and the call carries `userId` and `uoaIdentity`, `systemComponent: 'comms-contact-judge'`, and is metered. Non-signing deployment: the same job runs as `system`. |
+| 28 | 1 | Judge input never contains a message body: the recorded prompt for every fixture pair contains only names, handles, providers and endpoint labels; a label with a detected secret excludes its identity. |
+| 29 | 2 | `SuggestionRow` renders "Same name" and "Looks like the same person" in the ranking order, the model chip with the reason as its title, and the dialog's "Why" and "Judged by" lines. |
 
 ## 5. What this does not verify
 
