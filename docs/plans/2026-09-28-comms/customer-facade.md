@@ -9,37 +9,35 @@ customer links exist is refused pending a reviewed migration.
 `/comms/crm-settings` lets a team owner or admin select DeepCRM or HubSpot.
 DeepCRM asks for the live customer object type and display-name attribute
 mapping, prefilled from DeepCRM's standard CRM template (`person` / `name`)
-and checked against the server's key pattern before anything is posted, then
-each reader connects their own account through Nessie's user-scoped MCP OAuth
-flow. The page is the save and sign-in mutations' only failure surface: it
-names each refusal (connector not installed, UOA binding missing, linked
-customers, a mapping field) instead of the admin's generic mutation toast. The seeded public `deep-crm` catalog endpoint is
-the instance's `NESSIE_DEEPCRM_MCP_URL`, defaulting to
-`https://api.deepcrm.live/mcp`. Its direct UOA OAuth token must name the exact
-selected UOA organisation and team; DeepCRM verifies the token and record
-visibility on each tool call. Direct human calls carry no invented agent/run
-identity. DeepCRM must enable direct OAuth clients and register Nessie's
-callback before the connection can complete. Its existing app-key/delegation/
-provenance path remains a separate future agent integration.
+and checked against the server's key pattern before anything is posted. There
+is no per-person connection: every reader reaches DeepCRM with their own UOA
+sign-in, carried as Nessie's app key plus a UOA delegation for the selected
+UOA organisation and team and a signed context attesting a human caller
+([MCP connectors](../../standards/mcp-connectors.md), "DeepCRM endpoint").
+Saving runs the first DeepCRM call as the saving owner or admin: it
+provisions the team's DeepCRM tenant, applies the `standard_crm` template when
+the chosen object type is one of its types and missing, and refuses a mapping
+that names an object or attribute the tenant does not hold, on that field. The
+page is the save mutation's only failure surface: it names each refusal
+(DeepCRM not set up on this instance, UOA binding missing, linked customers, a
+mapping field, a refused sign-in) instead of the admin's generic mutation
+toast, and a DeepCRM refusal is never worded as a HubSpot token problem. The
+seeded public `deep-crm` catalog endpoint is the instance's
+`NESSIE_DEEPCRM_MCP_URL`, defaulting to `https://api.deepcrm.live/mcp`.
+DeepCRM verifies the delegation and applies that person's role, record
+visibility and redaction on each tool call. Direct human calls carry no
+invented agent/run identity.
 
 DeepCRM remains a separate service. Hosted Nessie uses the existing hosted
 endpoint; a self-hosted Nessie operator installs DeepCRM separately and sets
 the trusted, instance-level HTTPS `/mcp` URL before seeding the connector.
 The chosen URL is checked at authority selection and at every customer call;
-no request can supply another endpoint. Re-seeding after an endpoint change
-returns existing user OAuth connections to setup, clears their old credential
-references and pending authorization states, and requires new authorization
-for the new OAuth resource. Connector reseeding locks the affected instance while
-invalidating credentials and changing its catalog URL in one transaction.
-Callback credential promotion and probe capture/settlement take that same
-lock. Both manual and callback probes capture the instance, catalog, and
-credential reference together, release the lock for the network call, then
-recheck the binding before writing either an active or error state. A stale
-probe therefore cannot restore an old connection or overwrite the new one's
-health. Callback probes additionally check the OAuth-start endpoint and token
-reference before resolving a secret or opening a network connection.
-Callback state also binds its starting transport
-URL, so an in-flight authorization cannot complete against a changed service.
+no request can supply another endpoint. An endpoint change needs no
+reconnection: readers carry their own UOA sign-in to whichever endpoint the
+instance names. (The catalog entry's generic OAuth instance lifecycle —
+reseeding, callback promotion, probe settlement — is unchanged and described
+in [MCP connectors](../../standards/mcp-connectors.md); Clients no longer uses
+it.)
 Nessie never owns DeepCRM's customer database.
 The current MCP egress policy rejects local, private and special-use addresses,
 including LAN hostnames; a self-hosted DeepCRM must presently be reachable at
@@ -79,7 +77,6 @@ that requires separate identity proof and the plan's `verified` state.
 
 The facade routes are `GET /api/comms/crm-authorities`,
 `PUT /api/comms/crm-authorities/:teamId`,
-`POST /api/comms/crm-authorities/:teamId/deepcrm/connect`,
 `GET|POST /api/comms/customers`,
 `GET /api/comms/customers/:provider/:teamId/:recordId`, and
 `GET|POST /api/comms/conversations/:id/customer-links`. Reads intersect live
@@ -90,7 +87,8 @@ references without leaking their labels.
 
 The adapter tests use mocked public provider contracts and the entitlement
 test uses an isolated PostgreSQL database. They do not prove a production
-DeepCRM OAuth registration, a live HubSpot portal, or customer data migration.
+UOA delegation mapping to DeepCRM, a live HubSpot portal, or customer data
+migration.
 DeepCRM keyword search returns a bounded first page without an upstream cursor;
 the UI does not present it as an exhaustive result set.
 
