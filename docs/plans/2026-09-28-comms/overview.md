@@ -1,0 +1,182 @@
+# Communication in Nessie
+
+Status: research-backed product and delivery proposal, 28 September 2026.
+This plan does not implement Comms, connect services or authorize a production migration.
+
+## Recommendation
+
+Create **Communication**, shortened to **Comms** in compact navigation, as Nessie's customer-work section.
+Its home is the Inbox, with a dedicated menu, reusable conversation workspace and customer context.
+Preserve the existing Mailboxes reader and give it a permanent, obvious doorway in this section.
+Use the existing parallel **DeepCRM** service for clients choosing the product-owned CRM experience, or an external CRM such as HubSpot for clients retaining their existing system.
+Both modes use the same Nessie interface. Do not build a duplicate CRM database inside Nessie.
+
+Replicate the useful working pattern in Respond—queues, clear ownership, timeline, composer, customer context and channel-specific sending—while integrating Nessie's agents, documents, tickets and dashboards.
+Do not mechanically copy every screen or treat every catalog integration as a first-release requirement.
+Grounded automatic agent replies, human takeover and documentation learning are core scope.
+WhatsApp, help email, both Instagram identities and the team's active broadcast work must pass parity checks before Respond is retired.
+
+## Read the plan
+
+| Chapter | What it answers |
+| --- | --- |
+| [Respond audit](respond-audit.md) | What is visibly configured and used; every Add Channel and Integrations catalog entry; what is inactive or unverified |
+| [Interface](interface.md) | Menu, page layout, routes, desktop/phone behavior, mailbox doorways, ownership and daily journeys |
+| [Architecture](architecture.md) | DeepCRM/external CRM boundary, existing code reuse, provider streams/topics/tickets, agent authority, learning and safe sending |
+| [Delivery](delivery.md) | Parallel workstreams, first usable release, migration limitations, broadcast parity, cutover and acceptance gates |
+
+The accompanying interactive sketch uses fictional customers and local-only interactions.
+It illustrates the proposed interface; none of its displayed operational values describe live Nessie or Respond data.
+
+## Confirmed direction and recommended decisions
+
+The user has explicitly requested:
+
+- A Communication/Comms section with its own menu and a reachable mailbox link.
+- WhatsApp, email and multiple communication channels/accounts/numbers.
+- Visibility into who has picked up each conversation and what people or agents are doing.
+- Agents assigned to individual customers, plus learning documentation from staff answers.
+- All snippets embedded for LLM-driven automatic replies.
+- Both product-owned and external CRM options for clients.
+- Reuse of the existing parallel headless CRM project.
+
+The following are recommendations, not recorded user approvals:
+
+- The exact menu grouping and route names below.
+- Staff-confirmed topic splitting initially, with agent suggestions.
+- A staged migration with one authoritative sender per production account.
+- The order of additional, currently unused or unverified channel adapters.
+- The eventual five-versus-six native-tab arrangement. No existing tab is removed by this plan.
+
+The generic ChatGPT research is an input, not the architecture authority.
+Code and live workspace evidence determine reuse and parity.
+
+## Navigation people can find
+
+```text
+Global navigation: … Communication …
+
+Communication
+  Work
+    Inbox
+      Mine · Unassigned · All · Collaborating · Team work · Saved views
+    Customers
+    Mailboxes
+    Broadcasts
+  Improve
+    Knowledge
+    Automations
+    Reports
+  Manage
+    Channels & numbers
+    Integrations
+```
+
+Inbox is the daily working surface. Reports remains available when someone needs to make a staffing or service decision.
+Each capability also has an in-context doorway: sender badge → channel; customer name → customer; linked ticket → existing board work; answer evidence → knowledge; agent identity → existing Designer; delivery failure → account health.
+
+On desktop, the conversation list and reader are primary, with customer details optionally visible on the right.
+On phone, list, conversation and context become successive screens using the existing navigation framework.
+The current phone shell has five native tabs. Adding Comms is feasible as a product feature, but six simultaneously visible icons must be verified on the actual native library/platform; it is not merely a hosted-web edit.
+The plan includes an older-shell doorway and capability negotiation, so users can reach Comms during staged native upgrades.
+
+## How the pieces connect
+
+```mermaid
+flowchart LR
+  WA[WhatsApp numbers] --> E[Communication endpoints]
+  EM[Shared support email] --> E
+  IG[Instagram accounts] --> E
+  E --> H[Provider history and delivery]
+  H --> I[Comms Inbox and topics]
+  C[Customer authority: DeepCRM or external CRM] <--> I
+  I <--> T[Existing Nessie Tasks]
+  I <--> A[Existing agents and specialist teams]
+  A <--> K[Versioned knowledge and snippet retrieval]
+  I --> L[Permitted staff-answer learning]
+  L --> K
+  I --> R[Viewer-entitled reports]
+  B[Broadcasts] --> E
+  B --> I
+  M[Existing live Mailboxes reader] -. entitled doorways .-> I
+```
+
+Messages retain their provider history. A topic describes the specific matter staff are handling.
+An existing Nessie Task owns durable work, deadlines and checklists.
+A CRM record identifies the customer; it does not grant access to all their correspondence.
+The existing personal live-mail reader stays under its current access and retention contract.
+
+## Concrete journeys
+
+**Support:** a customer contacts the support WhatsApp number about a printer problem.
+The queue shows the receiving identity, customer, response owner and next action.
+An authorized customer agent retrieves the relevant snippet and maintained procedure, answers within its policy or requests human help, and exposes its evidence to entitled staff.
+Take over prevents further undispatched automatic sends; it cannot recall a request already dispatched to the provider.
+If engineering work is needed, staff create or link an existing Nessie ticket without losing the conversation context.
+
+**Customer success:** an onboarding agent sees the customer's permitted CRM stage and open work, schedules an authorized follow-up and coordinates specialists.
+The customer steward, responding agent and ticket owner remain distinct.
+The same customer page works when DeepCRM owns the record or when HubSpot owns it; source and freshness are visible.
+
+**Learning:** a staff answer supplies evidence for an improved troubleshooting procedure.
+The learning agent finds the existing page, proposes a sourced revision, distinguishes reusable instructions from private customer details and preserves version history.
+Approved guidance becomes retrievable for future automatic replies.
+An answer being repeated does not make it correct; unsupported claims and conflicts remain reviewable.
+
+**Broadcast:** staff choose a permitted account and saved audience, review exclusions and the applicable provider template, then schedule or send under the campaign's authorization.
+Replies return to the same Inbox with campaign origin intact.
+This is replacement scope because the inspected Respond workspace has recent campaign activity.
+
+## Existing foundations versus new work
+
+| Area | What exists | What this plan must add |
+| --- | --- | --- |
+| Customer backend | DeepCRM generic records, relationships and CRM services in the parallel project | Nessie bridge and user-facing customer facade; alternate HubSpot adapter and explicit authority mapping |
+| Mailboxes | Gmail and SMTP/IMAP live account chooser, reader and composer at `/mail` | Permanent Comms doorway; separate authorized shared support-history contract |
+| Communication ingestion | Per-user Google/Microsoft/Slack observation/sync models | Shared business endpoints, WhatsApp/Instagram transports and operational Inbox semantics |
+| Outbound reliability | Existing Gmail/SMTP draft/claim/approval/delivery-unknown patterns | Shared dispatch contract and provider-specific reconciliation; new scoped business automatic-send authority |
+| Agents | Ordinary agents, Designer, grants, runs, delegation and cancellation | Customer/topic bindings, grounded reply policies, takeover fencing and operational status |
+| Knowledge | Documents, versions, hybrid retrieval and draft/publication tools | Full snippet import, customer-message provenance, learning policies, correction propagation |
+| Work management | Existing project/board Task model | Customer/conversation links and contextual entry points; no duplicate Case engine |
+| Dashboards | Project-owned dashboard renderer/designer; HTTP/static sources | Viewer-entitled Comms sources and safe drill-through; keep explicit project ownership initially |
+| Navigation | Shared registry, Back, headers, overlays and mobile bridge | Comms section and owned routes; native capability/release work |
+| Broadcasts | Respond campaigns observed; Nessie primitives reusable | Audience/template/scheduling/dispatch/result workflow, with account-specific restrictions |
+
+Nessie's Microsoft observation connection does not establish an Outlook mailbox/send surface.
+Its Google calendar tools are live operations, not an existing persisted CRM calendar model.
+The existing ordinary message/file components do not prove that shared support attachments can already be ingested and sent end to end.
+These are implementation gaps to budget explicitly.
+
+## What to take from the pasted research
+
+| Research idea | Decision for this system |
+| --- | --- |
+| Separate customer, correspondence and work | Adopt; use existing Task for formal work and DeepCRM/external references for customers |
+| Tri-pane work interface | Adopt responsively; optional customer panel, sequential phone screens |
+| Claims, permissions, audits and reliable delivery | Adopt through existing platform contracts, with provider-specific extensions |
+| Incremental migration and source IDs | Adopt; prove export/media/note fidelity before any retirement |
+| Build a native customer CRM database | Replace with the existing DeepCRM service and selectable external adapters |
+| Email-first rollout | Adjust to actual WhatsApp-heavy support plus email and both Instagram accounts |
+| Defer autonomous agents and broadcasts | Reject for this scope: automatic grounded replies are requested and broadcasts are actively used |
+| Build new request/task/workflow/knowledge systems | Reuse and extend Nessie's existing systems; avoid duplicate engines |
+| Assume calendar/contact/history infrastructure already exists | Qualify against actual code and provider capability tests |
+
+## Delivery order and decisions still needed
+
+Start with contract and portability checks: DeepCRM bridge, CRM authority mappings, existing Make/Zapier/API dependencies, provider access, representative historical records and all snippets.
+Build the Comms navigation/history shell and provider paths, then develop staff collaboration and agents/learning together toward the first operational pilot.
+Broadcast parity is a separate workstream but a mandatory retirement gate.
+Each slice includes its UI, in-context doorway, authorization and realistic verification.
+
+Before implementation, settle the native-tab presentation, first pilot account and the exact autonomous-response/publication policies with the team.
+Before cutover, settle data-retention periods, historic media/note coverage and ownership of every external automation.
+None of these open details requires creating a second CRM or postponing a usable Comms interface.
+
+## Evidence and limits
+
+The Respond audit is based on inspected UI and sampled records, including a visual scroll to the bottom of Integrations.
+It distinguishes configured, observed, available, inactive and unverified features.
+The code review covers Nessie's navigation, mail, account projection, connectors, agents, knowledge, tasks and dashboards.
+The parallel DeepCRM source was also inspected on its owning Mac; detailed evidence is in the architecture/delivery chapters.
+No end-to-end provider send or historical export was attempted during planning.
+Provider policy, subscription entitlements, public service availability and migration completeness must be verified at implementation time.
