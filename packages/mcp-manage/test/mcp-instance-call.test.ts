@@ -1,9 +1,14 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import type { McpClientManager } from '@nessie/mcp-client'
 import type { PrismaClient } from '@prisma/client'
 
-import { resolveInstanceMcpTransport } from '../src/mcp-instance-call.js'
+import {
+  callInstanceTool,
+  resolveInstanceMcpTransport,
+  withInstanceMcpConnection,
+} from '../src/mcp-instance-call.js'
 
 test('an auth-requiring MCP instance has no callable transport without a resolved secret', async () => {
   let secretLookups = 0
@@ -104,4 +109,62 @@ test('a pending OAuth instance preserves its lifecycle for the sign-in surface',
 
   assert.equal(resolved?.lifecycleState, 'pending_setup')
   assert.equal(resolved?.authMethod, 'oauth2')
+})
+
+test('callInstanceTool passes an MRTR continuation beside the frozen arguments and always closes', async () => {
+  const calls: Array<{ name: string; args: unknown; opts: unknown }> = []
+  const closed: string[] = []
+  const manager = {
+    open: async () => 'connection-1',
+    callTool: async (_id: string, name: string, args: unknown, opts: unknown) => {
+      calls.push({ name, args, opts })
+      return { isError: false, content: [], resultType: 'complete' as const }
+    },
+    close: async (id: string) => { closed.push(id) },
+    closeAll: async () => undefined,
+  }
+  const continuation = {
+    inputResponses: { approval: { action: 'accept', content: { approved: true } } },
+    requestState: 'sealed-state',
+  }
+  const result = await callInstanceTool({
+    // A public literal address: the SSRF guard runs without a DNS lookup.
+    transport: { transport: 'http', url: 'https://93.184.216.34/mcp' },
+    toolName: 'crm_merge_records',
+    args: { survivor_id: 'rec_a' },
+    continuation,
+    timeoutMs: 20_000,
+    managerFactory: () => manager as unknown as McpClientManager,
+  })
+
+  assert.equal(result.resultType, 'complete')
+  assert.deepEqual(calls, [{
+    name: 'crm_merge_records',
+    args: { survivor_id: 'rec_a' },
+    opts: { timeoutMs: 20_000, abort: undefined, continuation },
+  }])
+  assert.deepEqual(closed, ['connection-1'])
+
+  // Without a continuation the call is exactly the plain one.
+  calls.length = 0
+  await callInstanceTool({
+    transport: { transport: 'http', url: 'https://93.184.216.34/mcp' },
+    toolName: 'crm_record_get',
+    args: { id: 'rec_1' },
+    managerFactory: () => manager as unknown as McpClientManager,
+  })
+  assert.deepEqual(calls[0]?.opts, { timeoutMs: undefined, abort: undefined })
+})
+
+test('withInstanceMcpConnection refuses an unsafe endpoint before opening anything', async () => {
+  let opened = 0
+  await assert.rejects(withInstanceMcpConnection({
+    transport: { transport: 'http', url: 'http://127.0.0.1:9/mcp' },
+    managerFactory: () => ({
+      open: async () => { opened += 1; return 'connection-1' },
+      close: async () => undefined,
+      closeAll: async () => undefined,
+    }) as unknown as McpClientManager,
+  }, async () => 'unreachable'))
+  assert.equal(opened, 0)
 })

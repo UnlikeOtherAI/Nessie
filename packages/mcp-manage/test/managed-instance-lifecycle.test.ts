@@ -16,7 +16,9 @@ const INSTANCE_ID = '11111111-1111-4111-8111-111111111111'
 const CATALOG_ID = '22222222-2222-4222-8222-222222222222'
 const ORGANIZATION_ID = '33333333-3333-4333-8333-333333333333'
 
-const managedCatalog = (slug: 'deep-water' | 'deepsignal') => ({
+type ManagedSlug = 'deep-water' | 'deepsignal' | 'deep-crm'
+
+const managedCatalog = (slug: ManagedSlug) => ({
   integratedProducts: [{ slug }],
   name: slug,
   organizationId: null,
@@ -24,7 +26,7 @@ const managedCatalog = (slug: 'deep-water' | 'deepsignal') => ({
 })
 
 const createPrisma = (
-  managedSlug: 'deep-water' | 'deepsignal' | null = 'deep-water',
+  managedSlug: ManagedSlug | null = 'deep-water',
 ) => {
   const mutations = {
     delete: 0,
@@ -106,6 +108,27 @@ test('managed DeepSignal rejects every generic lifecycle operation before mutati
       transaction: 0,
       update: 0,
     })
+  }
+})
+
+test('managed DeepCRM rejects every generic lifecycle operation before mutation', async () => {
+  // The team's CRM choice provisions and removes it; Connect, refresh and
+  // delete from the generic surfaces must never touch it.
+  const operations = [
+    (prisma: PrismaClient) =>
+      testInstance(prisma, ORGANIZATION_ID, INSTANCE_ID, { probeUserId: 'probe-user-1' }),
+    (prisma: PrismaClient) =>
+      refreshInstance(prisma, ORGANIZATION_ID, INSTANCE_ID, { probeUserId: 'probe-user-1' }),
+    (prisma: PrismaClient) =>
+      healthcheckInstance(prisma, ORGANIZATION_ID, INSTANCE_ID, { probeUserId: 'probe-user-1' }),
+    (prisma: PrismaClient) =>
+      deleteInstance(prisma, ORGANIZATION_ID, INSTANCE_ID),
+  ]
+
+  for (const operation of operations) {
+    const { mutations, prisma } = createPrisma('deep-crm')
+    await assert.rejects(operation(prisma), isManagedError)
+    assert.deepEqual(mutations, { delete: 0, transaction: 0, update: 0 })
   }
 })
 

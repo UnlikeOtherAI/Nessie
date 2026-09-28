@@ -6,9 +6,16 @@ import {
 } from './mcp-instance-errors.js'
 
 const DEEP_WATER_PRODUCT_SLUG = 'deep-water'
+/**
+ * First-party products whose connector lifecycle is the product's own: every
+ * generic instance, secret and catalog mutation answers
+ * `MCP_INSTANCE_MANAGED_BY_INTEGRATION` for them. `deep-crm` is provisioned
+ * by the team's Clients CRM choice, never by Connect.
+ */
 export const MANAGED_PRODUCT_SLUGS = [
   DEEP_WATER_PRODUCT_SLUG,
   'deepsignal',
+  'deep-crm',
 ] as const
 
 type ManagedCatalog = {
