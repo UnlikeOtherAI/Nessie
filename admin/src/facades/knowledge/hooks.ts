@@ -75,6 +75,7 @@ type CreateSpaceInput = {
   name: string
   description?: string | null
   projectId?: string
+  teamId?: string
   visibility?: KnowledgeSpaceRecord['visibility']
   sensitivityTier?: KnowledgeSpaceRecord['sensitivityTier']
   memberAgentIds?: string[]
