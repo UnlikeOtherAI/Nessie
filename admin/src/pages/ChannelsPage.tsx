@@ -186,7 +186,9 @@ export const ChannelsPage = () => {
     ? {
         agent: conversationAgent,
         channelId: activeChannel.id,
-        conversationsAt: conversationsColumnShown ? 'column' as const : 'tab' as const,
+        conversationsAt: conversationsColumnShown
+          ? 'column' as const
+          : conversationsTabAvailable ? 'tab' as const : 'none' as const,
         busy: startAgentConversation.isPending,
         error: sessionStartError,
         onStart: (message?: string) => {
@@ -348,7 +350,7 @@ export const ChannelsPage = () => {
           {details.screen ?? <ChannelConversationSurface
             sessionHome={sessionHome}
             conversationsTab={conversationsTabAvailable && conversationAgent && activeChannel
-              ? { agent: conversationAgent, channelId: activeChannel.id }
+              ? { activeThreadId: threadId ?? null, agent: conversationAgent, channelId: activeChannel.id }
               : null}
             activeCall={activeCall}
             activeChannel={activeChannel}

@@ -460,8 +460,27 @@ const main = async () => {
     const room = `/channels/${fixture.dmRoom.id}`
     const dmGeneral = `${room}/threads/${fixture.dmThread.id}`
 
-    await goto(desktop, room)
-    await desktop.getByTestId('agent-session-home').waitFor({ timeout: 60_000 })
+    // Nobody has talked in the DM yet, so it has no list to show: no column
+    // beside the home at 1280 px, no Conversations section on a phone, and the
+    // home says to start one. Judged once the DM's own list has answered.
+    for (const page of [desktop, gallery.pages.phone]) {
+      const listed = page.waitForResponse((response) => {
+        const url = new URL(response.url())
+        return url.pathname === `/api/agents/${fixture.agent.id}/conversations`
+          && url.searchParams.get('channelId') === fixture.dmRoom.id
+          && url.searchParams.get('limit') === '30'
+      }, { timeout: 60_000 })
+      await goto(page, room)
+      await page.getByTestId('agent-session-home').last().waitFor({ timeout: 60_000 })
+      await listed
+      await page.waitForTimeout(500)
+      assert.equal(await page.getByTestId('agent-conversations-column').count(), 0,
+        'a DM nobody has talked in has no conversations column')
+      assert.equal(await page.getByTestId('agent-conversations-tab').count(), 0,
+        'nor a Conversations section')
+      assert.match(await page.getByTestId('agent-session-home').last().innerText(), /Start a conversation/u,
+        'and its home asks for the first one')
+    }
     assert.equal(await desktop.locator('form.admin-compose:visible').count(), 0,
       'the agent home has no selected session composer')
     assert.equal(await desktop.getByTestId('agent-session-home').getByRole('button', {

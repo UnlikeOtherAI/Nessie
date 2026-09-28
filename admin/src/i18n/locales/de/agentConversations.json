@@ -11,6 +11,7 @@
     "talkWith": "Mit {{name}} sprechen",
     "description": "Wähle links eine Unterhaltung oder beginne eine neue. Jede Unterhaltung behält ihren eigenen Kontext.",
     "descriptionTab": "Wähle unter „Unterhaltungen“ eine Unterhaltung oder beginne eine neue. Jede Unterhaltung behält ihren eigenen Kontext.",
+    "descriptionFirst": "Beginne eine Unterhaltung, um loszulegen. Jede Unterhaltung behält ihren eigenen Kontext.",
     "tryAsking": "Frag zum Beispiel"
   },
   "panel": {
