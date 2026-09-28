@@ -26,6 +26,7 @@ WhatsApp, help email, both Instagram identities and the team's active broadcast 
 | [Interface](interface.md) | Menu, page layout, routes, desktop/phone behavior, mailbox doorways, ownership and daily journeys |
 | [Architecture](architecture.md) | DeepCRM/external CRM boundary, existing code reuse, provider streams/topics/tickets, agent authority, learning and safe sending |
 | [DeepCRM inventory](deepcrm-inventory.md) | Implemented code in the parallel CRM project and the unfinished Nessie bridge |
+| [Customer facade](customer-facade.md) | Implemented customer contracts, CRM selection, live access and provider prerequisites |
 | [Delivery](delivery.md) | Parallel workstreams, first usable release, migration limitations, broadcast parity, cutover and acceptance gates |
 | [Navigation review](navigation-review.md) | User-job audit, removed planning-language UI, revised navigation and independent review dispositions |
 | [Implementation record](implementation.md) | Active implementation boundaries, merged slices, verification and remaining release gates |

@@ -73,8 +73,11 @@ Claim, assignment, reply-disposition, endpoint grant, monitor and sender
 activation decisions write an append-only `CommsActivity` in the same
 transaction as their state change. A grant change advances the send fence of
 linked conversations. Immediately before SMTP dispatch, the current grant,
-assignment, stream claim, fence and live team entitlement are checked again;
-an already accepted provider request remains in flight. An uncertain send
+assignment, stream claim, fence and live team entitlement are checked again.
+After remote entitlement returns, endpoint, grant, conversation and stream
+admission is serialized in one transaction, with the durable stream claim
+updated at that boundary. Changes committed before admission block the send;
+an already admitted provider request remains in flight. An uncertain send
 retains its RFC Message-ID and send-action ID, so a later provider refresh can
 match it, settle the obligation and release the claim without retrying SMTP.
 

@@ -127,6 +127,7 @@ export const registerCustomerCommsEndpointRoutes = (
       return sendApiError(reply, 403, 'FORBIDDEN', 'Join this team before enrolling its mailbox')
     }
     const endpoint = await prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${mailbox.id}))`
       const existing = await tx.commsEndpoint.findUnique({
         where: { mailboxConnectionId: mailbox.id },
       })
