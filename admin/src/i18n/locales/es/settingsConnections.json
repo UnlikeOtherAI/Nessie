@@ -146,7 +146,7 @@
   },
   "permissions": {
     "title": "Permisos",
-    "description": "Qué puede hacer un agente con esta cuenta. Cada permiso se solicita por separado, por lo que puedes agregar uno más tarde sin volver a conectarte.",
+    "description": "Elige permisos individuales o concédelos todos. Puedes cambiar el acceso más adelante.",
     "read": "Leer",
     "write": "Escritura",
     "send": "Envío",

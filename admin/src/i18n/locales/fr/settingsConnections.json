@@ -146,7 +146,7 @@
   },
   "permissions": {
     "title": "Autorisations",
-    "description": "Ce qu'un agent peut faire avec ce compte. Chaque autorisation est demandée séparément, vous pouvez donc en ajouter une plus tard sans vous reconnecter.",
+    "description": "Choisissez les autorisations une par une ou accordez-les toutes. Vous pourrez modifier les accès plus tard.",
     "read": "Lire",
     "write": "Écrire",
     "send": "Envoyer",

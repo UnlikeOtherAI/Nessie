@@ -146,7 +146,7 @@
   },
   "permissions": {
     "title": "Permissions",
-    "description": "What an agent can do with this account. Each permission is asked for separately, so you can add one later without reconnecting.",
+    "description": "Choose permissions individually or grant them all. You can change access later.",
     "read": "Read",
     "write": "Write",
     "send": "Send",
