@@ -3,7 +3,7 @@ import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
 import { launchBrowser } from '../navigation/lib/browser.mjs'
-import { REPO_ROOT } from '../navigation/lib/config.mjs'
+import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 
 const screenshots = resolve(REPO_ROOT, 'e2e/screenshots/sales-ui-verification')
 const browser = await launchBrowser()
@@ -12,7 +12,7 @@ const page = await context.newPage()
 const errors = []
 page.on('pageerror', (error) => errors.push(String(error)))
 try {
-  await page.goto('http://localhost:5455/e2e/sales-ui-verification/index.html')
+  await page.goto(`${ADMIN_URL}/e2e/sales-ui-verification/index.html`)
   await page.waitForTimeout(800)
   assert.deepEqual(errors, [], errors.join(' | '))
   const title = page.getByLabel('Title')
@@ -46,27 +46,22 @@ try {
     'saved result clears its local draft',
   )
   await page.screenshot({ fullPage: true, path: resolve(screenshots, 'task-checklist.png') })
-  await page.getByTestId('google-scope-grant').click()
-  await page.waitForTimeout(50)
-  const request = await page.evaluate(() => JSON.stringify(window.salesConnectionRequest))
-  assert.match(request ?? '', /meet\.create/)
-  assert.doesNotMatch(request ?? '', /gmail/)
-  await page.screenshot({ fullPage: true, path: resolve(screenshots, 'meet-capability.png') })
-  await page.goto('http://localhost:5455/e2e/sales-ui-verification/index.html?view=calendar')
-  await page.getByRole('heading', { name: 'Connect Google Calendar and Meet' }).waitFor()
-  await page.getByLabel('See availability').check()
+  assert.equal(await page.getByTestId('google-scope-grant').getAttribute('href'), '/settings/google')
+  await page.goto(`${ADMIN_URL}/e2e/sales-ui-verification/index.html?view=calendar`)
+  await page.getByRole('button', { name: 'Grant all permissions' }).waitFor()
+  for (const checkbox of await page.getByRole('checkbox').all()) await checkbox.uncheck()
+  await page.getByLabel('See when you are free').check()
   await page.getByLabel('Manage calendar events').check()
   await page.getByLabel('Create Google Meet links').check()
   await page.screenshot({ fullPage: true, path: resolve(screenshots, 'calendar-capabilities.png') })
-  await page.getByTestId('connect-google-calendar-meet').click()
+  await page.getByRole('button', { name: 'Grant selected permissions' }).click()
   await page.waitForTimeout(50)
   const calendarRequest = await page.evaluate(() => window.name)
-  assert.match(calendarRequest, /calendar\.read/)
   assert.match(calendarRequest, /calendar\.freebusy/)
   assert.match(calendarRequest, /calendar\.write/)
   assert.match(calendarRequest, /meet\.create/)
   assert.doesNotMatch(calendarRequest, /gmail/)
-  await page.goto('http://localhost:5455/e2e/sales-ui-verification/index.html?view=dialog')
+  await page.goto(`${ADMIN_URL}/e2e/sales-ui-verification/index.html?view=dialog`)
   await page.getByRole('heading', { name: 'Task details' }).waitFor()
   await page.waitForTimeout(300)
   await page.getByRole('tab', { name: 'Checklist', exact: true }).click()

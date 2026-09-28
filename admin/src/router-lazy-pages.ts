@@ -196,3 +196,6 @@ export const SecurityPage = lazy(() =>
 export const PairedAgentDetailPage = lazy(() =>
   import('./pages/settings/PairedAgentDetailPage').then((m) => ({ default: m.PairedAgentDetailPage })),
 )
+
+export const GooglePage = lazy(() => import('./pages/settings/GooglePage').then((m) => ({ default: m.GooglePage })))
+export const GoogleAccountPage = lazy(() => import('./pages/settings/AccountPage').then((m) => ({ default: m.GoogleAccountPage })))
