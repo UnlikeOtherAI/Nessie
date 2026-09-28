@@ -432,7 +432,8 @@ const main = async (): Promise<void> => {
     check('answer threads under the posted message', answer?.rootMessageId === seed.messageId,
       `rootMessageId=${answer?.rootMessageId ?? 'null'}`)
     check('guide, load and channel_list calls succeed',
-      toolCalls.length === 3 && toolCalls[2]?.toolName === 'channel_list'
+      toolCalls.length === 3 && toolCalls.filter((call) => call.toolName === 'channel_list').length === 1
+      && toolCalls.filter((call) => call.toolName === 'tool_catalog').length === 2
       && toolCalls.every((call) => call.success === true),
       `${toolCalls.length} tool call(s)`)
     // Five chat events: four scripted turns and one completion review. Posting the trigger message over

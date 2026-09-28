@@ -277,9 +277,17 @@ export class ToolCatalog {
         ? args['operationIds'].filter((id): id is string => typeof id === 'string') : []
       if (ids.length > 20) return { output: 'Select at most 20 operation IDs per call.', success: false }
       const unknown = ids.filter((id) => !this.operations.has(id))
-      if (unknown.length) return { output: JSON.stringify({ unknown: unknown.map((id) =>
-        id.length > 120 ? `${id.slice(0, 117)}...` : id), unknownCount: unknown.length }),
-      success: false }
+      if (unknown.length) {
+        const shown: string[] = []
+        for (const id of unknown) {
+          const label = id.length > 120 ? `${id.slice(0, 117)}...` : id
+          if (size({ unknown: [...shown, label], unknownCount: unknown.length,
+            omittedCount: unknown.length - shown.length - 1 }) > RESULT_BUDGET_BYTES) break
+          shown.push(label)
+        }
+        return { output: JSON.stringify({ unknown: shown, unknownCount: unknown.length,
+          omittedCount: unknown.length - shown.length }), success: false }
+      }
       if (action === 'release') {
         for (const id of ids) this.active.delete(id)
         const state = this.snapshot()
@@ -299,16 +307,18 @@ export class ToolCatalog {
           requiredTokens, budgetBytes: this.budgetBytes, budgetTokens: this.budgetTokens,
           activeIds: this.snapshot().activeIds,
           choices, advice: 'Release unneeded operations or load a smaller selection.' }
+        const compact = { reason: refusal.reason, requiredBytes, requiredTokens,
+          budgetBytes: this.budgetBytes, budgetTokens: this.budgetTokens,
+          activeCount: this.active.size, choiceCount: ids.length, advice: refusal.advice }
         return { output: JSON.stringify(size(refusal) <= RESULT_BUDGET_BYTES
-          ? refusal : { ...refusal, activeIds: undefined,
-            activeCount: this.active.size }), success: false }
+          ? refusal : compact), success: false }
       }
       for (const id of ids) this.active.add(id)
       const state = this.snapshot()
       const receipt = { loaded: ids, activeIds: state.activeIds,
         revision: state.revision, schemaBytes: requiredBytes, schemaTokens: requiredTokens }
       return { output: JSON.stringify(size(receipt) <= RESULT_BUDGET_BYTES
-        ? receipt : { loaded: ids, activeCount: state.activeIds.length,
+        ? receipt : { loadedCount: ids.length, activeCount: state.activeIds.length,
           revision: state.revision, schemaBytes: requiredBytes, schemaTokens: requiredTokens }),
       success: true }
     }
