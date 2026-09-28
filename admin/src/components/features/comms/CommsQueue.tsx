@@ -20,7 +20,7 @@ import { useNavigationLayout } from '../../../navigation/mobile-shell'
 import {
   commsInboxCriteria,
   type CommsInboxCriterion,
-} from '../../../layouts/admin-shell/comms-menu'
+} from './inbox-criteria'
 import { CommsInboxChips } from './CommsInboxChips'
 import { CustomerIdentityTile } from './CustomerIdentityTile'
 

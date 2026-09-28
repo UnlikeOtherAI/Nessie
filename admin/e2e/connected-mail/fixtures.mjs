@@ -220,7 +220,13 @@ export const createMailFixtures = () => {
     }
     if (pathname.startsWith('/api/users/') && pathname.endsWith('/avatar')) return route.fulfill({ status: 204 })
     if (pathname === '/api/voice/capability') return json({ available: false })
+    if (pathname === '/api/auth/accounts') return json({ accounts: [] })
     if (pathname === '/api/comms/connections') return json({ connections: [] })
+    // /mail sits in Clients, so its menu reads the open counts, the accounts
+    // and the entitled teams beside every mail screen.
+    if (pathname === '/api/comms/conversations/counts') return json({ all: 0, mine: 0, assigned: 0, unassigned: 0 })
+    if (pathname === '/api/comms/endpoints') return json({ endpoints: [], availableMailboxes: [] })
+    if (pathname === '/api/comms/crm-authorities') return json({ catalogEntryId: 'deepcrm', teams: [], authorities: [] })
     if (pathname.startsWith('/api/channels/') && pathname.endsWith('/call')) return json(null)
     if (pathname.startsWith('/api/messages/') && pathname.endsWith('/attachments')) return json([])
     if (pathname === '/api/events/stream') return route.fulfill({

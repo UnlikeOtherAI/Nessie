@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
 import { formatRelativeTime } from '../../../../i18n/formatters'
-import { commsInboxPath } from '../../../../layouts/admin-shell/comms-menu'
+import { commsInboxPath } from '../inbox-criteria'
 import { useAuthSession } from '../../../../providers/AuthSessionProvider'
 import { TabBar } from '../../../primitives/TabBar'
 import { QueryState } from '../../../shared/QueryState'

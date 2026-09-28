@@ -8,11 +8,9 @@ import { isReactNativeWebView } from '../../lib/native-shell'
 import { useNavigationLayout } from '../../navigation/mobile-shell'
 import {
   commsInboxPath,
-  commsMenuExpanded,
-  commsMenuSection,
-  isCommsInboxRowActive,
   type CommsInboxCriteria,
-} from './comms-menu'
+} from '../../components/features/comms/inbox-criteria'
+import { commsMenuExpanded, commsMenuSection, isCommsInboxRowActive } from './comms-menu'
 import { contactsIcon, dashboardIcon, inboxIcon, settingsIcon } from './nav-icons'
 import { SidebarNavLink } from './SidebarNavLink'
 

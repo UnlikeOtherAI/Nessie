@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import type { CommsEndpoint, CommsOverviewTeamMember } from '@nessie/schemas'
 import type { CommsTeam } from '../../../facades/comms/teams'
 import { Pill } from '../../primitives/Pill'
-import type { CommsInboxCriteria, CommsInboxCriterion } from '../../../layouts/admin-shell/comms-menu'
+import type { CommsInboxCriteria, CommsInboxCriterion } from './inbox-criteria'
 
 type ChipSources = {
   endpoints: CommsEndpoint[]

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
 import type { CommsTeam } from '../../../../facades/comms/teams'
-import { commsInboxPath } from '../../../../layouts/admin-shell/comms-menu'
+import { commsInboxPath } from '../inbox-criteria'
 import type { PresenceState } from '../../../../lib/api-client'
 import { useAuthSession } from '../../../../providers/AuthSessionProvider'
 import { usePresenceLookup } from '../../../../providers/PresenceProvider'
