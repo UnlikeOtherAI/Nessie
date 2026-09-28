@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict'
 
-import { ALPHA_QUESTION, RENAMED_TITLE } from './fixture.mjs'
+import { ALPHA_QUESTION, BETA_QUESTION, RENAMED_TITLE } from './fixture.mjs'
 
 /**
  * An agent DM's own list of its conversations: a column on the left where the
  * page has room for one beside the conversation (the suite's 1280 px desktop),
- * and the home's first tab where it has not (768 px tablet, 390 px phone).
+ * and the DM's first section where it has not (768 px tablet, 390 px phone) —
+ * the one its home opens on, and still offered inside a conversation. (That a
+ * DM nobody has talked in shows neither is asserted at the suite's start.)
  *
  * Both are searched on the server and paged 30 at a time, so this seeds a
  * history longer than one page — last in the suite, after every case that
@@ -143,6 +145,30 @@ export const exerciseHomeColumn = async ({ fixture, gallery, goto, prisma, scree
   assert.ok((await marked.innerText()).includes(RENAMED_TITLE),
     'the conversation on screen is marked in the column')
   await desktop.screenshot({ path: `${screenshots}/home-column/desktop-conversation.png` })
+  const renamedPath = new URL(desktop.url()).pathname
+
+  // Inside a conversation, where there is no column, the list is still the
+  // first section: narrowing a window must never take it away. The
+  // conversation on screen is the marked row, and a row switches to its own.
+  for (const viewport of ['tablet', 'phone']) {
+    const page = gallery.pages[viewport]
+    await goto(page, `${renamedPath}?tab=conversations`)
+    // The topmost screen's copy: a phone keeps the DM home mounted beneath.
+    const tab = page.locator('[data-testid="agent-conversations-tab"]').last()
+    await tab.waitFor({ timeout: 60_000 })
+    const current = tab.locator('[data-testid="agent-conversation-column-row"][aria-current="true"]')
+    await current.waitFor({ timeout: 30_000 })
+    assert.ok((await current.innerText()).includes(RENAMED_TITLE),
+      `inside a conversation its own row is marked (${viewport})`)
+    assert.equal(new URL(page.url()).searchParams.get('tab'), 'conversations',
+      `the section stays offered inside a conversation (${viewport})`)
+    await page.screenshot({ path: `${screenshots}/home-column/${viewport}-in-conversation.png` })
+    const before = page.url()
+    await columnRows(tab).filter({ hasText: BETA_QUESTION }).first().click()
+    await page.waitForURL((url) => url.href !== before && /\/threads\/[0-9a-f-]{36}$/u.test(url.pathname))
+    await page.locator('[data-testid="channel-content-scroll"]').last().getByText(BETA_QUESTION).first()
+      .waitFor({ timeout: 60_000 })
+  }
 
   // On a phone the Messages section is still the home's prompts, which now
   // point at the tab rather than at a column.

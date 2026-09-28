@@ -11,6 +11,7 @@
     "talkWith": "{{name}} — konverzace",
     "description": "Vyberte konverzaci vlevo nebo začněte novou. Každá konverzace si uchovává vlastní kontext.",
     "descriptionTab": "Vyberte konverzaci v záložce Konverzace nebo začněte novou. Každá konverzace si uchovává vlastní kontext.",
+    "descriptionFirst": "Začněte konverzací. Každá konverzace si uchovává vlastní kontext.",
     "tryAsking": "Zkuste se zeptat"
   },
   "panel": {

@@ -39,14 +39,22 @@ test('a reading that is not a width keeps the answer it had', () => {
   assert.equal(decideConversationsColumnFit({ current: false, layout: 'split', width: 0 }), false)
 })
 
-test('the tab is the home’s first section, and only once the page knows it has no column', () => {
+test('the tab is the DM’s first section wherever the column does not fit', () => {
   assert.equal(CHANNEL_TABS[0], 'conversations')
-  assert.equal(isConversationsTabAvailable({ agentHome: true, columnFits: false }), true)
-  assert.equal(isConversationsTabAvailable({ agentHome: true, columnFits: true }), false)
+  const dm = { agentDm: true, hasConversations: true } as const
+  assert.equal(isConversationsTabAvailable({ ...dm, columnFits: false }), true)
+  assert.equal(isConversationsTabAvailable({ ...dm, columnFits: true }), false)
   // Unmeasured is not "no room": a ?tab=conversations link must survive it.
-  assert.equal(isConversationsTabAvailable({ agentHome: true, columnFits: null }), false)
-  // Inside a conversation the list is Back, not a second tab.
-  assert.equal(isConversationsTabAvailable({ agentHome: false, columnFits: false }), false)
+  assert.equal(isConversationsTabAvailable({ ...dm, columnFits: null }), false)
+  // Only an agent DM has one.
+  assert.equal(isConversationsTabAvailable({ ...dm, agentDm: false, columnFits: false }), false)
+})
+
+test('a DM nobody has talked in has no list to show, as a tab or a column', () => {
+  const narrow = { agentDm: true, columnFits: false } as const
+  assert.equal(isConversationsTabAvailable({ ...narrow, hasConversations: false }), false)
+  // Not known yet is not "none": the tab waits for the answer.
+  assert.equal(isConversationsTabAvailable({ ...narrow, hasConversations: null }), false)
 })
 
 const recordingClient = () => {
