@@ -32,6 +32,7 @@ import {
   ComputersPage,
   ConnectedMailPage,
   CommsPage,
+  CommsDashboardPage,
   CommsAccountsPage,
   CommsCustomersPage,
   CommsCustomerDetailPage,
@@ -294,7 +295,9 @@ export const router = createBrowserRouter([
         element: lazyElement(KnowledgeBasePage, 'list'),
       },
       // ── Communication ────────────────────────────────────────────────────
-      { path: '/comms', element: <ContextualListRoute to="/comms/inbox" /> },
+      { path: '/comms', element: <ContextualListRoute to="/comms/dashboard" /> },
+      { path: '/comms/dashboard', element: lazyElement(CommsDashboardPage, 'detail') },
+
       { path: '/comms/inbox', element: lazyElement(CommsPage, 'feed') },
       { path: '/comms/conversations/:id', element: lazyElement(CommsPage, 'feed') },
       { path: '/comms/conversations/:id/client', element: lazyElement(CommsPage, 'detail') },

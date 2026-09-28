@@ -4,8 +4,11 @@
     "inbox": "Inbox",
     "mailboxes": "Mailboxes",
     "settings": "Settings",
-    "customers": "Customers",
-    "crmSettings": "Customer records"
+    "crmSettings": "Customer records",
+    "dashboard": "Dashboard",
+    "contacts": "Contacts",
+    "teams": "Teams",
+    "accounts": "Accounts"
   },
   "accounts": {
     "title": "Channels",
@@ -77,7 +80,8 @@
     "label": "Inbox",
     "mine": "Mine",
     "unassigned": "Unassigned",
-    "all": "All"
+    "all": "All",
+    "assigned": "Assigned"
   },
   "search": {
     "label": "Search",
@@ -88,7 +92,8 @@
     "state": "State",
     "endpoint": "Account",
     "allStates": "All states",
-    "allAccounts": "All accounts"
+    "allAccounts": "All accounts",
+    "open": "Open"
   },
   "states": {
     "needs_reply": "Needs reply",
@@ -163,5 +168,94 @@
     "sent": "Sent",
     "delivery_unknown": "Delivery unconfirmed",
     "failed": "Failed"
+  },
+  "menu": {
+    "openCount_one": "{{count}} open conversation",
+    "openCount_other": "{{count}} open conversations",
+    "openCount": "{{count}} open conversations"
+  },
+  "chips": {
+    "label": "Active filters",
+    "remove": "Remove filter: {{label}}",
+    "team": "Team {{name}}",
+    "teamUnknown": "One team",
+    "assignee": "Assigned to {{name}}",
+    "assigneeUnknown": "Assigned to one person",
+    "account": "Account {{name}}",
+    "accountUnknown": "One account",
+    "search": "Search: {{query}}"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "allTeams": "All teams",
+    "teamLabel": "Team",
+    "chooseTeam": "Choose a team",
+    "lastUpdated": "Last updated {{time}}",
+    "timeZone": "Time zone · {{zone}} ({{offset}})",
+    "updatedLabel": "Last updated",
+    "refresh": "Refresh",
+    "refreshing": "Refreshing…",
+    "lifecycle": {
+      "title": "Lifecycle",
+      "settings": "CRM settings",
+      "notConfigured": "Connect a CRM to see lifecycle stages",
+      "setUp": "Set up CRM",
+      "askAdmin": "Ask an admin to connect a CRM",
+      "needsTeam": "Choose a team to see its lifecycle stages",
+      "unavailable": "Lifecycle stages are unavailable from {{provider}} right now",
+      "retry": "Retry",
+      "loading": "Loading lifecycle stages…",
+      "error": "Lifecycle stages could not be loaded."
+    },
+    "inbox": {
+      "title": "Inbox",
+      "tabsLabel": "Open conversations",
+      "tabs": {
+        "open": "Open",
+        "assigned": "Assigned",
+        "unassigned": "Unassigned"
+      },
+      "empty": "No open conversations",
+      "connect": "Connect a channel",
+      "viewAll": "View all",
+      "waiting": "Waiting for a reply since {{date}}",
+      "customerWroteLast": "Customer wrote last",
+      "replied": "Replied",
+      "noMessages": "No messages yet",
+      "loading": "Loading conversations…",
+      "error": "Conversations could not be loaded."
+    },
+    "members": {
+      "title": "Team members",
+      "allStatuses": "All statuses",
+      "statusLabel": "Status",
+      "status": {
+        "online": "Online",
+        "away": "Away",
+        "offline": "Offline"
+      },
+      "open_one": "{{count}} open conversation",
+      "open_other": "{{count}} open conversations",
+      "none": "No open conversations",
+      "empty": "No team members match",
+      "loading": "Loading team members…",
+      "error": "Team members could not be loaded.",
+      "open": "{{count}} open conversations"
+    },
+    "conversations": {
+      "title": "Conversations",
+      "rangeLabel": "Period",
+      "range_one": "Last day",
+      "range_other": "Last {{count}} days",
+      "opened": "Opened",
+      "closed": "Closed",
+      "openedHelp": "Conversations started in this period",
+      "closedHelp": "Conversations resolved or closed for inactivity in this period",
+      "deltaTitle": "Change against the previous period of the same length",
+      "chartLabel": "Conversations opened and closed per day",
+      "loading": "Loading conversations…",
+      "error": "Conversation totals could not be loaded.",
+      "range": "Last {{count}} days"
+    }
   }
 }
