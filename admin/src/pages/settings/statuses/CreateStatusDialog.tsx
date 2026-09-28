@@ -1,3 +1,4 @@
+import { usePersonalSettingsPath } from '../../../navigation/usePersonalSettingsPath'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
@@ -23,6 +24,7 @@ type CreateStatusDialogProps = {
 export const CreateStatusDialog = ({ onClose, open }: CreateStatusDialogProps) => {
   const { t } = useTranslation('settings')
   const navigate = useNavigate()
+  const settingsPath = usePersonalSettingsPath()
   const createStatus = useCreateStatus()
   const [label, setLabel] = useState('')
   const [emoji, setEmoji] = useState('')
@@ -45,7 +47,7 @@ export const CreateStatusDialog = ({ onClose, open }: CreateStatusDialogProps) =
         label: label.trim(),
       })
       close()
-      void navigate(`/settings/status/${created.id}`)
+      void navigate(settingsPath(`/settings/status/${created.id}`))
     } catch (cause) {
       const { fieldErrors, formError } = toFormErrors(cause)
       setError(fieldErrors.label ?? formError ?? t('statuses.createFailed'))

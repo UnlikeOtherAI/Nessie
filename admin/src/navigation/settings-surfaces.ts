@@ -1,5 +1,7 @@
-import type { Surface } from './page-types'
+import { personalSettingsPath } from './personal-settings-path'
+import type { Surface, SurfaceParent } from './page-types'
 import {
+  toAdmin,
   toConnectedAccounts,
   toSettings,
   toSettingsSecurity,
@@ -25,71 +27,110 @@ export const createSettingsSurfaces = (settingsRoot: string): Surface[] => [
     section: 'admin',
     type: 'root',
   },
-  {
-    depth: 1,
-    // `tab` is Connected accounts' strip (`mail` · `chat` · `tickets` ·
-    // `browsers` · `ai` · `apps`), `filter` Your computers' Mine · Shared with me,
-    // `status` Saved keys' Active · Revoked. `code` is Security's: a program's
-    // own verification link carries it, and it opens the pairing dialog on the
-    // decision before leaving the address. `connected`, `error` and `provider`
-    // are Connected accounts' OAuth return: its notice, on the tab the provider
-    // belongs to.
-    intent: {
-      consume: ['code', 'connected', 'error', 'provider'],
-      state: ['tab', 'filter', 'status'],
-    },
-    parent: 'origin',
-    parentOf: toSettings,
-    pattern: /^\/settings\/(?:profile|notifications|appearance|status|accounts|google|computers|keys|usage|security)$/,
-    root: settingsRoot,
-    section: 'admin',
-    type: 'detail',
-  },
-  {
-    // Not `splitInline`: a status is its own route component, so a wide
-    // layout pushes it like every other detail screen rather than the list
-    // page rendering it in a second column of its own.
-    depth: 2,
-    identityOf: (match) => `status:${match[1]}`,
-    keyScope: () => 'status',
-    parentOf: toStatus,
-    pattern: /^\/settings\/status\/([^/]+)$/,
-    root: settingsRoot,
-    section: 'admin',
-    type: 'nested',
-  },
-  {
-    depth: 2,
-    identityOf: (match) => `connection:${match[1]}`,
-    keyScope: () => 'connection',
-    parentOf: () => ({ label: 'Google', pathname: '/settings/google' }),
-    pattern: /^\/settings\/google\/([^/]+)$/,
-    root: settingsRoot,
-    section: 'admin',
-    type: 'detail',
-  },
-  {
-    // One account of any kind, addressed `<kind>:<id>` (`mailbox:…`,
-    // `comms:…`, `ai-plan:…`), pushed from its tab of Connected accounts; a
-    // warm Back pops to that tab, and a cold link falls back to the page.
-    depth: 2,
-    identityOf: (match) => `connection:${match[1]}`,
-    keyScope: () => 'connection',
-    parentOf: toConnectedAccounts,
-    pattern: /^\/settings\/accounts\/([^/]+)$/,
-    root: settingsRoot,
-    section: 'admin',
-    type: 'detail',
-  },
-  {
-    // One program signed in as you, pushed from Security.
-    depth: 2,
-    identityOf: (match) => `paired-agent:${match[1]}`,
-    keyScope: () => 'paired-agent',
-    parentOf: toSettingsSecurity,
-    pattern: /^\/settings\/security\/programs\/([^/]+)$/,
-    root: settingsRoot,
-    section: 'admin',
-    type: 'detail',
-  },
+  ...createPersonalSettingsDetails(settingsRoot, 'settings'),
 ]
+
+export const createAdminPersonalSettingsSurfaces = (adminRoot: string): Surface[] =>
+  createPersonalSettingsDetails(adminRoot, 'admin')
+
+const PERSONAL_PATTERNS = {
+  settings: {
+    page: {
+      pattern:
+      /^\/settings\/(?:profile|notifications|appearance|status|accounts|google|computers|keys|usage|security)$/,
+    },
+    status: { pattern: /^\/settings\/status\/([^/]+)$/ },
+    google: { pattern: /^\/settings\/google\/([^/]+)$/ },
+    accounts: { pattern: /^\/settings\/accounts\/([^/]+)$/ },
+    programs: { pattern: /^\/settings\/security\/programs\/([^/]+)$/ },
+  },
+  admin: {
+    page: {
+      pattern:
+      /^\/admin\/personal\/(?:profile|notifications|appearance|status|accounts|google|computers|keys|usage|security)$/,
+    },
+    status: { pattern: /^\/admin\/personal\/status\/([^/]+)$/ },
+    google: { pattern: /^\/admin\/personal\/google\/([^/]+)$/ },
+    accounts: { pattern: /^\/admin\/personal\/accounts\/([^/]+)$/ },
+    programs: { pattern: /^\/admin\/personal\/security\/programs\/([^/]+)$/ },
+  },
+}
+
+/** One screen contract, with parents belonging to the chosen sidebar. */
+const createPersonalSettingsDetails = (root: string, context: 'settings' | 'admin'): Surface[] => {
+  const admin = context === 'admin'
+  const patterns = PERSONAL_PATTERNS[context]
+  const parent = (value: SurfaceParent): SurfaceParent => ({
+    ...value,
+    pathname: personalSettingsPath(value.pathname, admin ? '/admin/personal/profile' : '/settings/profile'),
+  })
+  return [
+    {
+      depth: 1,
+      // `tab` is Connected accounts' strip (`mail` · `chat` · `tickets` ·
+      // `browsers` · `ai` · `apps`), `filter` Your computers' Mine · Shared with me,
+      // `status` Saved keys' Active · Revoked. `code` is Security's: a program's
+      // own verification link carries it, and it opens the pairing dialog on the
+      // decision before leaving the address. `connected`, `error` and `provider`
+      // are Connected accounts' OAuth return: its notice, on the tab the provider
+      // belongs to.
+      intent: {
+        consume: ['code', 'connected', 'error', 'provider'],
+        state: ['tab', 'filter', 'status'],
+      },
+      parent: admin ? undefined : 'origin',
+      parentOf: admin ? toAdmin : toSettings,
+      ...patterns.page,
+      root,
+      section: 'admin',
+      type: 'detail',
+    },
+    {
+      // Not `splitInline`: a status is its own route component, so a wide
+      // layout pushes it like every other detail screen rather than the list
+      // page rendering it in a second column of its own.
+      depth: 2,
+      identityOf: (match) => `status:${match[1]}`,
+      keyScope: () => 'status',
+      parentOf: () => parent(toStatus()),
+      ...patterns.status,
+      root,
+      section: 'admin',
+      type: 'nested',
+    },
+    {
+      depth: 2,
+      identityOf: (match) => `connection:${match[1]}`,
+      keyScope: () => 'connection',
+      parentOf: () => parent({ label: 'Google', pathname: '/settings/google' }),
+      ...patterns.google,
+      root,
+      section: 'admin',
+      type: 'detail',
+    },
+    {
+      // One account of any kind, addressed `<kind>:<id>` (`mailbox:…`,
+      // `comms:…`, `ai-plan:…`), pushed from its tab of Connected accounts; a
+      // warm Back pops to that tab, and a cold link falls back to the page.
+      depth: 2,
+      identityOf: (match) => `connection:${match[1]}`,
+      keyScope: () => 'connection',
+      parentOf: () => parent(toConnectedAccounts()),
+      ...patterns.accounts,
+      root,
+      section: 'admin',
+      type: 'detail',
+    },
+    {
+      // One program signed in as you, pushed from Security.
+      depth: 2,
+      identityOf: (match) => `paired-agent:${match[1]}`,
+      keyScope: () => 'paired-agent',
+      parentOf: () => parent(toSettingsSecurity()),
+      ...patterns.programs,
+      root,
+      section: 'admin',
+      type: 'detail',
+    },
+  ]
+}

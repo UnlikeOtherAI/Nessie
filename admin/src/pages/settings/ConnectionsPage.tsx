@@ -1,3 +1,4 @@
+import { usePersonalSettingsPath } from '../../navigation/usePersonalSettingsPath'
 import { readIntentValues } from '../../navigation/intent'
 import { RedirectRoute } from '../../navigation/RedirectRoute'
 import type { AccountRecord } from '@nessie/schemas'
@@ -67,6 +68,7 @@ const TAB_COPY: Record<ConnectionTab, { description: string; label: string }> = 
  */
 const ConnectedAccounts = () => {
   const navigate = useNavigate()
+  const settingsPath = usePersonalSettingsPath()
   const { t } = useTranslation('settingsConnections')
   const { t: settingsT } = useTranslation('settings')
   const { me } = useAuthSession()
@@ -135,7 +137,7 @@ const ConnectedAccounts = () => {
           {
             id: 'connect-google-workspace',
             label: t('googlePage.manage'),
-            onSelect: () => void navigate('/settings/google'),
+            onSelect: () => void navigate(settingsPath('/settings/google')),
             priority: 90,
           },
         ]
@@ -189,7 +191,7 @@ const ConnectedAccounts = () => {
           <>
             {list(t('page.mailAccountsLabel'), t('page.emailEmpty'))}
             <p className="max-w-3xl text-sm text-[color:var(--tx2)]">
-              <Link className="text-[color:var(--lnk)] hover:underline" to="/settings/google">{t('googlePage.manage')}</Link>
+              <Link className="text-[color:var(--lnk)] hover:underline" to={settingsPath('/settings/google')}>{t('googlePage.manage')}</Link>
             </p>
           </>
         ) : null}
@@ -238,8 +240,9 @@ const ConnectedAccounts = () => {
 /** Preserve provider callbacks and saved links while Google owns its own surface. */
 export const ConnectionsPage = () => {
   const location = useLocation()
+  const settingsPath = usePersonalSettingsPath()
   const params = readIntentValues(location.search, ['connected', 'provider'])
   return params.connected === 'google' || params.provider === 'google'
-    ? <RedirectRoute to={`/settings/google${location.search}`} />
+    ? <RedirectRoute to={settingsPath(`/settings/google${location.search}`)} />
     : <ConnectedAccounts />
 }
