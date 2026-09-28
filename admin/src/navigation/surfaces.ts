@@ -102,7 +102,7 @@ export const SURFACES: Surface[] = [
   // ── Connected mail ───────────────────────────────────────────────────────
   ...createConnectedMailSurfaces(COMMS_ROOT),
 
-  // ── Communication ────────────────────────────────────────────────────────
+  // ── Clients ──────────────────────────────────────────────────────────────
   {
     depth: 2,
     identityOf: (match) => `comms-customer:${match[1]}:${match[2]}:${match[3]}`,
