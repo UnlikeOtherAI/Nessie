@@ -61,5 +61,29 @@
     "failed": "Fehlgeschlagen",
     "cancelled": "Abgebrochen"
   },
-  "assignment": "Auftrag {{number}}"
+  "assignment": "Auftrag {{number}}",
+  "operating": {
+    "title": "Vorgeschlagener Ablaufplan",
+    "legend": "Ein Vorschlag, keine aktive Verbindung. Pfeile zeigen Delegation, Datenfluss oder Auslösung; der Status zeigt, was noch geprüft oder eingerichtet werden muss.",
+    "accessibleList": "Plan, Nachweise und Einrichtungsschritte lesen",
+    "scroll": "Ablaufplan; zum Erkunden scrollen",
+    "node": {
+      "agent": "Agent",
+      "internal": "Internes System",
+      "external": "Externes System",
+      "trigger": "Auslöser"
+    },
+    "status": {
+      "ready": "Bereit",
+      "needs_setup": "Einrichtung nötig",
+      "unverified": "Ungeprüft"
+    },
+    "edge": {
+      "delegation": "Delegiert",
+      "read": "Liest",
+      "write": "Schreibt",
+      "sync": "Synchronisiert",
+      "trigger": "Aktiviert"
+    }
+  }
 }

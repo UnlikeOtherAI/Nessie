@@ -1,4 +1,5 @@
 import { AGENT_ADMIN_TOOL_DEFINITIONS } from './builtin-agent-tools.js'
+import { AGENT_DESIGN_TOOL_DEFINITIONS } from './builtin-agent-design-tools.js'
 import { SPECIALIST_TOOL_DEFINITIONS } from './builtin-specialist-tools.js'
 import { HISTORY_TOOL_DEFINITIONS } from './builtin-history-tools.js'
 import {
@@ -475,6 +476,7 @@ export const BUILTIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   TICKET_BOARD_CREATE_TOOL_DEFINITION,
   ...PROJECT_OPERATOR_TOOL_DEFINITIONS,
   ...AGENT_ADMIN_TOOL_DEFINITIONS,
+  ...AGENT_DESIGN_TOOL_DEFINITIONS,
   ...SPECIALIST_TOOL_DEFINITIONS,
   ...DASHBOARD_TOOL_DEFINITIONS,
   ...DASHBOARD_EMBED_TOOL_DEFINITIONS,
