@@ -32,6 +32,7 @@ export const createInlineWorkerExecutor = (input: {
   inference: RunInference
   invocationSink: InvocationRecord[]
   mcpToolset: McpToolset
+  wrapToolCall: NonNullable<DelegateExecuteContext['wrapToolCall']>
 }) => {
   const definitions = input.definitions.filter((tool) => !INLINE_WORKER_DENIED_TOOL_IDS.has(tool.id))
   const descriptors = input.descriptors.filter((tool) => !INLINE_WORKER_DENIED_TOOL_IDS.has(tool.toolName))
@@ -47,6 +48,7 @@ export const createInlineWorkerExecutor = (input: {
     const result = name === HISTORY_LOOKUP_TOOL_ID
       ? await runHistoryLookup(args, {
         signal,
+        wrapToolCall: input.wrapToolCall,
         authorizeSubAgentTool: input.authorize(new Set()),
         channelId: typeof args['channelId'] === 'string' && args['channelId'].trim()
           ? args['channelId'].trim() : input.channelId,
@@ -56,6 +58,7 @@ export const createInlineWorkerExecutor = (input: {
       })
       : await runDelegate(args, {
         signal,
+        wrapToolCall: input.wrapToolCall,
         mcpView: view,
         mcpToolset: input.mcpToolset,
         runInference: input.inference.runUtility,

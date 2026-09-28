@@ -1,4 +1,5 @@
 import { createInlineWorkerExecutor, inlineWorkerTimeoutMs } from './inline-workers.js'
+import { meterDelegationInlineTool } from '../delegation/inference.js'
 import {
   BUILTIN_TOOL_DEFINITIONS,
   type InvocationRecord,
@@ -274,6 +275,9 @@ export const runExecutionAgentLoop = async (
     inference: input.inference,
     invocationSink: input.invocationSink,
     mcpToolset: input.mcpToolset,
+    wrapToolCall: (name, _args, work) => meterDelegationInlineTool(deps.prisma, {
+      agentId: context.agent.id, runId: context.run.id, name, inputSummary: 'Inline worker tool',
+    }, work),
   })
 
   const executeAuthorizedTool = async (

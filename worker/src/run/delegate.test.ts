@@ -198,3 +198,37 @@ test('parent cancellation reaches the utility provider and prevents its returned
   assert.equal(inferred, 1)
   assert.equal(dispatched, 0)
 })
+
+test('inline budget accounting gates both builtin and MCP dispatch', async () => {
+  for (const mcp of [false, true]) {
+    let dispatched = 0
+    let metered = 0
+    let turn = 0
+    const toolName = mcp ? 'docs_search' : 'web_search'
+    const descriptor = { ...webSearchDescriptor, toolName }
+    const dispatch = async () => {
+      dispatched += 1
+      return { inputSummary: '', output: 'Unexpected dispatch', success: true }
+    }
+    const result = await runDelegate({ task: 'Read the evidence.' }, {
+      mcpToolset: emptyMcpToolset(),
+      mcpView: mcp
+        ? { descriptors: [descriptor], handledNames: new Set([toolName]), dispatch }
+        : emptyMcpView(),
+      authorizeSubAgentTool: allowAll,
+      builtinDescriptors: mcp ? [] : [descriptor],
+      executeBuiltinTool: dispatch,
+      wrapToolCall: async (name) => {
+        assert.equal(name, toolName)
+        metered += 1
+        throw new Error('The supervising job reached its shared tool-call limit.')
+      },
+      runInference: async () => ++turn === 1
+        ? inferenceResult({ toolCalls: [{ toolCallId: 'budget-call', toolName, arguments: {} }] })
+        : inferenceResult({ outputText: 'The job budget prevented this read.' }),
+    })
+    assert.equal(metered, 1)
+    assert.equal(dispatched, 0)
+    assert.equal(result.toolCallsUsed, 1)
+  }
+})

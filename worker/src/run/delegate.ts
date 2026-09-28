@@ -38,6 +38,10 @@ export type DelegateRunner = (
 
 export type DelegateExecuteContext = {
   signal?: AbortSignal
+  /** Durable accounting for an authorized inline tool, including MCP calls. */
+  wrapToolCall?: (
+    name: string, args: Record<string, unknown>, work: () => Promise<AgenticToolResult>,
+  ) => Promise<AgenticToolResult>
   mcpToolset: McpToolset
   /** The sub-agent's own MCP view, created by the caller. */
   mcpView: ReturnType<McpToolset['createView']>
@@ -171,10 +175,11 @@ export const runDelegate = async (
           }
       }
       if (mcpExposedNames.has(toolName)) {
-        return mcpView.dispatch(toolName, toolArgs, toolCallId)
+        const dispatch = () => mcpView.dispatch(toolName, toolArgs, toolCallId)
+        return ctx.wrapToolCall ? ctx.wrapToolCall(toolName, toolArgs, dispatch) : dispatch()
       }
       if (builtinDescriptors.some((descriptor) => descriptor.toolName === toolName)) {
-        return ctx.executeBuiltinTool(
+        const dispatch = () => ctx.executeBuiltinTool(
           toolName,
           toolArgs,
           toolCallId,
@@ -182,6 +187,7 @@ export const runDelegate = async (
           authorization.gmailDraftSendApproved,
           authorization.gmailDraftSendStandingAuthorized,
         )
+        return ctx.wrapToolCall ? ctx.wrapToolCall(toolName, toolArgs, dispatch) : dispatch()
       }
       return {
         inputSummary: summarizeToolInput(toolArgs),
