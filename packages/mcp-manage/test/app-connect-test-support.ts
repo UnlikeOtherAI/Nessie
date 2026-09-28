@@ -184,6 +184,8 @@ export const makeAppConnectStub = (options: StubOptions = {}): AppConnectStub =>
         agent: { findFirst: async () => null },
         mcpCatalogEntry: prisma.mcpCatalogEntry,
         mcpServerInstance: {
+          findFirst: async () => current,
+          findUnique: async () => current && { ...current, catalogEntry: entry },
           update: async (args: { data: Record<string, unknown> }) => applyUpdate(args.data),
           updateMany: async (args: { data: Record<string, unknown> }) => {
             applyUpdate(args.data)

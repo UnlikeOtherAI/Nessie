@@ -208,6 +208,8 @@ const makePrismaStub = (options: StubOptions = {}): {
           findFirst: async () => catalogEntry,
         },
         mcpServerInstance: {
+          findFirst: async () => current,
+          findUnique: async () => current && { ...current, catalogEntry },
           update: async ({ data }: { data: Record<string, unknown> }) => applyUpdate(data),
           updateMany: async ({ data }: { data: Record<string, unknown> }) => {
             applyUpdate(data)
