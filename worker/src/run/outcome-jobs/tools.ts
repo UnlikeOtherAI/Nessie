@@ -1,8 +1,6 @@
 import { Prisma } from '@prisma/client'
 import { z } from 'zod'
-import {
-  AgentCardDiagramSchema, AgentCardSpecSchema, OutcomeJobSetupProposalSchema,
-} from '@nessie/schemas'
+import { OutcomeJobSetupProposalSchema } from '@nessie/schemas'
 import {
   AGENT_DESIGNER_BLUEPRINT, DELIVERY_MANAGER_BLUEPRINT,
   addOutcomeJobArtifact, finishOutcomeJob,
@@ -20,7 +18,8 @@ import { delegationViewerActor } from '../delegation/records.js'
 import { postAgentCard } from '../pa-tools/agent-card-post.js'
 import { resolveActingMember } from '../pa-tools/access.js'
 import { requireConsumedSources } from '../pa-tools/tool-message-basis.js'
-import { readableOutcomeJob } from './open.js'
+import { readableOutcomeJob, readableOutcomeRun } from './open.js'
+import { proposalCard } from './card.js'
 
 const Start = z.object({
   title: z.string().trim().min(1).max(160),
@@ -52,83 +51,6 @@ const assertCurrentJob = async (context: BuiltinToolRuntimeContext, jobId: strin
     where: { id: context.run.id }, select: { outcomeJobId: true },
   })
   if (run.outcomeJobId !== jobId) throw new Error('This tool can act only on the current outcome job.')
-}
-
-const proposalLines = (proposal: z.infer<typeof OutcomeJobSetupProposalSchema>): string[] => [
-  `Audience: ${proposal.scope.audience.kind}${proposal.scope.audience.kind === 'project'
-    ? ` (${proposal.scope.audience.projectId})` : ''}`,
-  `Destination: ${proposal.scope.destination
-    ? `${proposal.scope.destination.kind} ${proposal.scope.destination.ref}` : 'this conversation'}`,
-  `Deliverables: ${proposal.deliverables.join('; ') || 'none specified'}`,
-  `Resources: ${proposal.scope.resourceRefs.join('; ') || 'none specified'}`,
-  `Permitted actions: ${proposal.scope.allowedActions.join('; ') || 'none specified'}`,
-  `Budget: ${proposal.budget.maxCostCents === undefined ? '' : `$${(proposal.budget.maxCostCents / 100).toFixed(2)} USD; `}`
-    + `${proposal.budget.maxTokens === undefined ? '' : `${proposal.budget.maxTokens} tokens; `}`
-    + `${proposal.budget.maxToolCalls === undefined ? '' : `${proposal.budget.maxToolCalls} tool calls`}`,
-  `Cost estimate: ${proposal.estimate
-    ? `${proposal.estimate.amountCents / 100} ${proposal.estimate.currency} per ${proposal.estimate.unit}; `
-      + `${proposal.estimate.source}, as of ${proposal.estimate.asOf}` : 'unavailable; budget still applies'}`,
-  ...proposal.proposedAgents.map((agent) => `New agent ${agent.key}: ${agent.name}; role ${agent.role}; `
-    + `profile ${agent.routingProfileId ?? 'installation default'}; tools ${agent.toolIds.join(', ') || 'none'}; `
-    + `instructions: ${agent.instructions}`),
-  ...proposal.members.map((member) => `Assignment: ${member.coordinatorAgentId ?? member.proposedCoordinatorKey}`
-    + ` → ${member.specialistAgentId ?? member.proposedAgentKey}; ${member.purpose}; ${member.lifetime}; `
-    + `profile ${member.routingProfileId ?? 'agent default'}`),
-]
-
-const proposalDiagram = (
-  proposal: z.infer<typeof OutcomeJobSetupProposalSchema>,
-  names: ReadonlyMap<string, string>, leadAgentId: string,
-) => {
-  if (proposal.diagram) return AgentCardDiagramSchema.parse(proposal.diagram)
-  const nodes = [{ id: 'lead', label: names.get(leadAgentId) ?? 'Job lead', kind: 'agent',
-    status: 'ready', detail: 'Accountable for this outcome and final review.' }]
-  const idByEndpoint = new Map<string, string>([[leadAgentId, 'lead']])
-  for (const agent of proposal.proposedAgents) {
-    const id = `proposed_${nodes.length}`
-    idByEndpoint.set(agent.key, id)
-    nodes.push({ id, label: agent.name, kind: 'agent', status: 'needs_setup',
-      detail: `${agent.role}; profile ${agent.routingProfileId ?? 'default'}; tools ${agent.toolIds.join(', ') || 'none'}` })
-  }
-  for (const member of proposal.members) {
-    const agentId = member.specialistAgentId
-    if (agentId && !idByEndpoint.has(agentId)) {
-      const id = `existing_${nodes.length}`
-      idByEndpoint.set(agentId, id)
-      nodes.push({ id, label: names.get(agentId) ?? 'Existing specialist', kind: 'agent',
-        status: 'unverified', detail: 'Existing agent; live access is checked before assignment.' })
-    }
-  }
-  if (nodes.length > 24) throw new Error('The proposed team is too large for one review diagram.')
-  const edges = proposal.members.map((member) => ({
-    from: idByEndpoint.get(member.coordinatorAgentId ?? member.proposedCoordinatorKey ?? '') ?? 'lead',
-    to: idByEndpoint.get(member.specialistAgentId ?? member.proposedAgentKey ?? '') ?? 'lead',
-    kind: 'delegation', label: member.purpose.slice(0, 120), status: 'needs_setup',
-    detail: `${member.lifetime} assignment; ${member.purpose.slice(0, 500)}`,
-  }))
-  return AgentCardDiagramSchema.parse({ type: 'diagram', nodes, edges })
-}
-
-const proposalCard = (
-  proposal: z.infer<typeof OutcomeJobSetupProposalSchema>, title: string,
-  names: ReadonlyMap<string, string>, leadAgentId: string,
-) => {
-  const text = proposalLines(proposal).join('\n\n')
-  const chunks: string[] = []
-  for (let at = 0; at < text.length; at += 1900) chunks.push(text.slice(at, at + 1900))
-  if (chunks.length > 11) throw new Error('The setup is too long for one review card; shorten its instructions and scope.')
-  return AgentCardSpecSchema.parse({
-    schemaVersion: 1, title: `Approve setup: ${title}`.slice(0, 120),
-    message: 'Review this team, action scope and budget once. Accept starts authorized setup and execution; '
-      + 'Edit or decline returns your choice to the lead.',
-    blocks: [proposalDiagram(proposal, names, leadAgentId),
-      ...chunks.map((markdown) => ({ type: 'text', markdown }))],
-    actions: [
-      { key: 'accept', label: 'Accept', style: 'primary', submits: true },
-      { key: 'edit', label: 'Edit', style: 'secondary', submits: true },
-      { key: 'decline', label: 'Decline', style: 'danger', submits: true },
-    ],
-  })
 }
 
 /** A job reference is an opaque pointer; the viewer-scoped API supplies its details. */
@@ -256,7 +178,8 @@ export const runOutcomeJobProposeTool = async (
 ): Promise<ToolExecutionResult> => {
   const { jobId, ...proposal } = Propose.parse(input)
   await assertCurrentJob(context, jobId)
-  const revision = await proposeOutcomeJobSetup(context.prisma, context.actorContext, jobId, proposal)
+  const revision = await proposeOutcomeJobSetup(context.prisma, context.actorContext, jobId, proposal,
+    context.agentId, context.run.id)
   const job = await context.prisma.outcomeJob.findUniqueOrThrow({
     where: { id: jobId }, select: { originThreadId: true },
   })
@@ -287,9 +210,17 @@ const presentOutcomeJobRevision = async (
   }
   const revision = await context.prisma.outcomeJobSetupRevision.findUniqueOrThrow({
     where: { id: revisionId }, select: { approvalCardId: true, outcomeJobId: true, proposal: true,
-      revision: true },
+      revision: true, proposedByRunId: true },
   })
   if (revision.outcomeJobId !== jobId) throw new Error('This setup revision belongs to another job.')
+  const revisionSource = await readableOutcomeRun(context, revision.proposedByRunId, readable.viewer)
+  const sink = requireConsumedSources(context)
+  sink.add({ scopeType: 'user', scopeId: readable.viewer.userId })
+  sink.addAll(readable.sourceBasis)
+  sink.addAll(revisionSource.sourceBasis)
+  for (const source of [...readable.privateSources, ...revisionSource.privateSources]) {
+    sink.addPrivateConversationSource(source)
+  }
   if (revision.approvalCardId) return {
     toolName: 'outcome_job_present', inputSummary: `jobId=${jobId}`,
     outputPreview: JSON.stringify({ jobId, revisionId, cardId: revision.approvalCardId }),
@@ -317,10 +248,6 @@ const presentOutcomeJobRevision = async (
   if (ids.some((id) => !names.has(id))) {
     throw new Error('An existing agent in this proposal is no longer visible to the requester.')
   }
-  const sink = requireConsumedSources(context)
-  sink.add({ scopeType: 'user', scopeId: member.userId })
-  sink.addAll(readable.sourceBasis)
-  for (const source of readable.privateSources) sink.addPrivateConversationSource(source)
   for (const id of ids) if (id !== job.leadAgentId) sink.add({ scopeType: 'agent', scopeId: id })
   let card: { cardId: string; messageId: string }
   try {

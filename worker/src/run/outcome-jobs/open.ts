@@ -6,19 +6,18 @@ import { requireConsumedSources } from '../pa-tools/tool-message-basis.js'
 
 const OpenInput = z.object({ jobId: z.string().uuid().optional() }).strict()
 
-export const readableOutcomeJob = async (context: BuiltinToolRuntimeContext, jobId: string) => {
-  const { job, viewer } = await requireOutcomeJob(context.prisma, context.actorContext, jobId)
-  if (job.originThreadId !== context.run.threadId) {
-    throw new Error('This job belongs to another conversation.')
-  }
+export const readableOutcomeRun = async (
+  context: BuiltinToolRuntimeContext, runId: string | null,
+  viewer: { organizationId: string; userId: string },
+) => {
   if (!await canUserReadRunDerivedRecord(context.prisma, {
-    organizationId: viewer.organizationId, userId: viewer.userId, runId: job.rootRunId,
+    organizationId: viewer.organizationId, userId: viewer.userId, runId,
     uoaIdentity: context.actorContext.actionContext.uoaIdentity,
   })) {
-    throw new Error('The job source is no longer readable.')
+    throw new Error('A source run for this job is no longer readable.')
   }
-  const source = job.rootRunId ? await context.prisma.run.findUnique({
-    where: { id: job.rootRunId }, select: {
+  const source = runId ? await context.prisma.run.findUnique({
+    where: { id: runId }, select: {
       basisScopes: { select: { scopeType: true, scopeId: true } },
       triggerMessage: { select: {
         basisScopes: { select: { scopeType: true, scopeId: true } },
@@ -26,9 +25,18 @@ export const readableOutcomeJob = async (context: BuiltinToolRuntimeContext, job
       } },
     },
   }) : null
-  return { job, sourceBasis: [...(source?.basisScopes ?? []),
+  return { sourceBasis: [...(source?.basisScopes ?? []),
     ...(source?.triggerMessage?.basisScopes ?? [])],
-  privateSources: source?.triggerMessage?.disclosureSources ?? [], viewer }
+  privateSources: source?.triggerMessage?.disclosureSources ?? [] }
+}
+
+export const readableOutcomeJob = async (context: BuiltinToolRuntimeContext, jobId: string) => {
+  const { job, viewer } = await requireOutcomeJob(context.prisma, context.actorContext, jobId)
+  if (job.originThreadId !== context.run.threadId) {
+    throw new Error('This job belongs to another conversation.')
+  }
+  const source = await readableOutcomeRun(context, job.rootRunId, viewer)
+  return { job, viewer, ...source }
 }
 
 /** A later human turn can explicitly reopen its own job without creating another one. */
