@@ -1,0 +1,179 @@
+import {
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react'
+import { useLocation } from 'react-router-dom'
+
+import { useScrollMemory } from '../../../hooks/useScrollMemory'
+import { isReactNativeWebView } from '../../../lib/native-shell'
+import { usePrewarm } from '../../../navigation/prewarm'
+import { Icon } from '../../primitives/icons'
+import { SidebarMenuContext, type SidebarMenuContextValue } from './context'
+import {
+  groupExpansionId,
+  type SidebarMenuExpansionController,
+  type SidebarMenuGroup,
+  type SidebarMenuHandle,
+  type SidebarMenuModel,
+} from './model'
+import { SidebarMenuChildrenView } from './SidebarMenuList'
+
+type SidebarMenuProps = {
+  expansion: SidebarMenuExpansionController
+  model: SidebarMenuModel
+}
+
+// The list the default theme paints as chrome is found by this exact class
+// list (`aside[class~='bg-[color:var(--sb)]']` in styles.css), and focus mode
+// is scoped against it, so it is written once and not composed.
+const ASIDE = 'flex h-full w-full flex-col overflow-hidden border-r border-[color:var(--sep)] bg-[color:var(--sb)]'
+
+const Frame = ({ children, model }: { children: ReactNode; model: SidebarMenuModel }) => {
+  const touch = isReactNativeWebView() ? 'touch-sidebar' : ''
+  if (model.frame === 'pane') {
+    return (
+      <div className={['sidebar-tree-panel knowledge-sidebar-tree-panel sidebar-menu-pane', touch].join(' ').trim()}>
+        {children}
+      </div>
+    )
+  }
+  // The native creation control reads its colours off the Channels list by
+  // this name (`NATIVE_LIST_SURFACE_SELECTOR`).
+  const surface = model.id === 'channels' ? 'admin-sidebar-nav' : ''
+  return <aside className={[surface, ASIDE, touch].filter(Boolean).join(' ')}>{children}</aside>
+}
+
+const Header = ({
+  expanded,
+  group,
+  listId,
+  onToggle,
+}: {
+  expanded: boolean
+  group: SidebarMenuGroup
+  listId: string
+  onToggle: () => void
+}) => {
+  const header = group.header
+  if (!header) return null
+  const collapsible = header.collapsible !== false
+  const title = (
+    <>
+      {header.icon ? <Icon className="sidebar-menu-header-icon" name={header.icon} size="sm" /> : null}
+      <span className="sidebar-menu-header-label" data-menu-part="label">{header.label}</span>
+    </>
+  )
+  return (
+    <div
+      className="sidebar-menu-header"
+      data-menu-depth={0}
+      data-menu-expanded={collapsible ? String(expanded) : undefined}
+      data-menu-item="header"
+      data-menu-label={header.label}
+    >
+      {collapsible ? (
+        <button
+          aria-controls={listId}
+          aria-expanded={expanded}
+          className="sidebar-menu-header-press"
+          onClick={onToggle}
+          type="button"
+        >
+          <Icon className="sidebar-menu-chevron" name="chevronDown" size="xs" />
+          {title}
+        </button>
+      ) : (
+        <h2 className="sidebar-menu-header-press" data-static="true">{title}</h2>
+      )}
+      {header.action ? (
+        <button
+          aria-label={header.action.label}
+          className="sidebar-menu-control"
+          data-menu-part="action"
+          disabled={header.action.disabled}
+          onClick={header.action.onPress}
+          title={header.action.label}
+          type="button"
+        >
+          <Icon name={header.action.icon} size="sm" />
+        </button>
+      ) : null}
+    </div>
+  )
+}
+
+/**
+ * The one sidebar menu. A surface hands it a model — what the menu holds —
+ * and a controller that says what is open; this draws it, in the Channels
+ * menu's spacing and type, the same way for every surface.
+ *
+ * The scroller keeps the names the native shells and the phone navigation
+ * layer find it by: `.admin-sidebar-scroll` and `data-phone-root-scroll`,
+ * once each.
+ */
+export const SidebarMenu = forwardRef<SidebarMenuHandle, SidebarMenuProps>(
+  ({ expansion, model }, ref) => {
+    const prewarm = usePrewarm()
+    const { pathname } = useLocation()
+    const scroll = useScrollMemory(model.scrollKey)
+    const [openMenuRowId, setOpenMenuRowId] = useState<string | null>(null)
+
+    useImperativeHandle(ref, () => ({ closeMenus: () => setOpenMenuRowId(null) }), [])
+    // A row's menu belongs to the page it was opened on.
+    useEffect(() => { setOpenMenuRowId(null) }, [pathname])
+
+    const context = useMemo<SidebarMenuContextValue>(
+      () => ({ expansion, menuId: model.id, openMenuRowId, prewarm, setOpenMenuRowId }),
+      [expansion, model.id, openMenuRowId, prewarm],
+    )
+
+    return (
+      <Frame model={model}>
+        <SidebarMenuContext.Provider value={context}>
+          <div
+            className="sidebar-menu admin-sidebar-scroll"
+            data-phone-root-scroll
+            data-sidebar-menu={model.id}
+            onScroll={scroll.onScroll}
+            ref={scroll.ref}
+          >
+            <nav aria-label={model.label}>
+              {model.groups.map((group) => {
+                const expansionId = groupExpansionId(group.id)
+                const listId = group.domId ?? `sidebar-menu-${model.id}-${group.id}`
+                const collapsible = Boolean(group.header) && group.header?.collapsible !== false
+                const expanded = !collapsible || expansion.isExpanded(expansionId)
+                return (
+                  <section
+                    className="sidebar-menu-group"
+                    data-headed={group.header ? 'true' : undefined}
+                    data-separated={group.separated ? 'true' : undefined}
+                    key={group.id}
+                  >
+                    <Header
+                      expanded={expanded}
+                      group={group}
+                      listId={listId}
+                      onToggle={() => expansion.toggle(expansionId)}
+                    />
+                    {expanded ? (
+                      <SidebarMenuChildrenView id={listId} level={0} sectioned={Boolean(group.header)}>
+                        {group.items}
+                      </SidebarMenuChildrenView>
+                    ) : null}
+                  </section>
+                )
+              })}
+            </nav>
+          </div>
+        </SidebarMenuContext.Provider>
+      </Frame>
+    )
+  },
+)
+
+SidebarMenu.displayName = 'SidebarMenu'
