@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { CommsConversationSort } from '@nessie/schemas'
 
+import { ColumnEdgeResizer, type ColumnEdgeResize } from '../../shared/ColumnEdgeResizer'
 import { QueryState } from '../../shared/QueryState'
 import {
   useCommsConversations,
@@ -26,18 +27,16 @@ import { CommsInboxChips } from './CommsInboxChips'
 import { CommsQueueHeader } from './CommsQueueHeader'
 import { CommsQueueRow } from './CommsQueueRow'
 
-/** The width the queue keeps while a conversation is open beside it. */
-export const COMMS_QUEUE_WIDTH = 300
-
 /**
  * The Inbox queue (docs/plans/2026-09-28-comms/inbox.md §2). Its criteria are
  * the URL — view, state, account, team, assignee and search — so a count
  * anywhere in Clients opens exactly the rows it counted, with every narrowing
- * on screen; its order is this browser's remembered preference. `pinned` is
- * the page's measured decision that a reader fits beside it; an unpinned
+ * on screen; its order is this browser's remembered preference. `resize` is
+ * present when the page measured that a reader fits beside the queue: the
+ * queue is then a drag-resizable column (`inbox-columns.ts`). Without it the
  * queue takes the whole allocation.
  */
-export const CommsQueue = ({ pinned, selectedId }: { pinned: boolean; selectedId?: string }) => {
+export const CommsQueue = ({ resize, selectedId }: { resize?: ColumnEdgeResize; selectedId?: string }) => {
   const { t } = useTranslation('comms')
   const [params, setParams] = useSearchParams()
   const queryString = params.toString()
@@ -73,8 +72,8 @@ export const CommsQueue = ({ pinned, selectedId }: { pinned: boolean; selectedId
 
   return (
     <aside
-      className={`flex h-full min-h-0 min-w-0 flex-col border-r border-[color:var(--sep)] bg-[color:var(--panel)] ${pinned ? 'shrink-0' : 'w-full'}`}
-      style={pinned ? { width: COMMS_QUEUE_WIDTH } : undefined}
+      className={`relative flex h-full min-h-0 min-w-0 flex-col border-r border-[color:var(--sep)] bg-[color:var(--panel)] ${resize ? 'shrink-0' : 'w-full'}`}
+      style={resize ? { width: resize.width } : undefined}
     >
       <CommsQueueHeader
         onSearch={(value) => setFilter('search', value)}
@@ -140,6 +139,7 @@ export const CommsQueue = ({ pinned, selectedId }: { pinned: boolean; selectedId
           </>}
         </QueryState>
       </div>
+      {resize ? <ColumnEdgeResizer edge="end" label={t('queue.resize')} {...resize} /> : null}
     </aside>
   )
 }

@@ -5,7 +5,7 @@ import { ApiClientError } from '@nessie/client-core'
 
 import enGB from '../src/i18n/locales/en-GB/commsCrm.json'
 import {
-  crmConnectFailure, crmSaveFailure, DEEPCRM_DEFAULT_MAPPING, invalidMappingFields,
+  crmSaveFailure, DEEPCRM_DEFAULT_MAPPING, invalidMappingFields,
 } from '../src/facades/comms-crm/setup-errors.js'
 
 const copy = (key: string): unknown => key.split('.')
@@ -52,13 +52,23 @@ test('each save refusal reuses the page copy for the same condition', () => {
   assert.equal(crmSaveFailure(new TypeError('Failed to fetch')).messageKey, 'saveFailed')
 })
 
-test('a DeepCRM sign-in failure distinguishes an unsaved CRM from an outage', () => {
-  assert.equal(crmConnectFailure(new ApiClientError('', 'CRM_SCOPE_NOT_FOUND', 404)).messageKey,
-    'errors.saveBeforeConnecting')
-  assert.equal(crmConnectFailure(new ApiClientError('', 'MCP_OAUTH_DISCOVERY_FAILED', 502)).messageKey,
-    'errors.deepCrmSignInUnavailable')
-  assert.equal(crmConnectFailure(new ApiClientError('', 'RATE_LIMITED', 429)).messageKey,
-    'errors.tooManyAttempts')
+test('a mapping the team\'s DeepCRM does not hold lands on the fields it names', () => {
+  const failure = crmSaveFailure(new ApiClientError('DeepCRM has no "lead" object type.', 'CRM_MAPPING_NOT_FOUND', 409, {
+    fields: ['objectType'],
+  }))
+  assert.deepEqual(failure, { messageKey: 'errors.mappingNotFound', fields: ['objectType'] })
+})
+
+test('the CRM\'s own refusal is named for the CRM being saved', () => {
+  // The same server code is a refused token for HubSpot but a refused UOA
+  // sign-in for DeepCRM; showing HubSpot copy for DeepCRM sent people hunting
+  // for a token that does not exist.
+  const refused = new ApiClientError('', 'CRM_UNAUTHORIZED', 403)
+  const down = new ApiClientError('', 'CRM_UNAVAILABLE', 503)
+  assert.equal(crmSaveFailure(refused, 'deepcrm').messageKey, 'errors.deepCrmRefused')
+  assert.equal(crmSaveFailure(refused, 'hubspot').messageKey, 'errors.hubSpotTokenRefused')
+  assert.equal(crmSaveFailure(down, 'deepcrm').messageKey, 'errors.deepCrmUnreachable')
+  assert.equal(crmSaveFailure(down, 'hubspot').messageKey, 'errors.hubSpotUnreachable')
 })
 
 test('every key the mapping can return has en-GB copy', () => {
@@ -66,12 +76,13 @@ test('every key the mapping can return has en-GB copy', () => {
   const codes = [
     'CRM_CONNECTOR_UNAVAILABLE', 'CRM_UOA_SCOPE_REQUIRED', 'CRM_SETUP_FORBIDDEN', 'CRM_SCOPE_NOT_FOUND',
     'CRM_AUTHORITY_POPULATED', 'CRM_PORTAL_MISMATCH', 'CRM_PORTAL_UNKNOWN', 'CRM_UNAUTHORIZED',
-    'CRM_UNAVAILABLE', 'CRM_UPSTREAM_ERROR', 'CRM_INVALID_RESPONSE', undefined,
+    'CRM_UNAVAILABLE', 'CRM_UPSTREAM_ERROR', 'CRM_INVALID_RESPONSE', 'CRM_MAPPING_NOT_FOUND', undefined,
   ]
   for (const status of [400, 401, 403, 404, 409, 429, 500, 502, 503]) {
     for (const code of codes) {
-      keys.add(crmSaveFailure(new ApiClientError('', code, status)).messageKey)
-      keys.add(crmConnectFailure(new ApiClientError('', code, status)).messageKey)
+      for (const provider of ['deepcrm', 'hubspot'] as const) {
+        keys.add(crmSaveFailure(new ApiClientError('', code, status), provider).messageKey)
+      }
     }
   }
   for (const field of ['accessToken', 'dedicatedScopeConfirmed']) {

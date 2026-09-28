@@ -169,7 +169,39 @@ const photograph = async ({ adminUrl, browser, createCommsFixtures, createPage, 
   }
 }
 
+/**
+ * The queue at its narrowest: the resize edge's Home key takes it to its
+ * minimum, and the header and rows still lay out on one line each.
+ */
+const narrowest = async ({ adminUrl, browser, createCommsFixtures, createPage, shots }) => {
+  const fixture = createCommsFixtures()
+  const { context, page } = await createPage(browser, fixture, 1440, 900)
+  await openInbox(page, adminUrl)
+  await caseyRow(page, fixture).click()
+  await page.getByRole('textbox', { name: 'Reply' }).waitFor()
+  const edge = page.getByRole('separator', { name: 'Resize the conversation list' })
+  await edge.focus()
+  await page.keyboard.press('Home')
+  const layout = await page.evaluate(() => {
+    const queue = document.querySelector('aside:has(.comms-queue-row)')
+    const header = queue?.firstElementChild
+    const rows = [...(queue?.querySelectorAll('.comms-queue-row') ?? [])]
+    return {
+      width: Math.round(queue?.getBoundingClientRect().width ?? 0),
+      headerHeight: Math.round(header?.getBoundingClientRect().height ?? 0),
+      headerOverflows: header ? header.scrollWidth > header.clientWidth : true,
+      rowOverflows: rows.some((row) => row.scrollWidth > row.clientWidth),
+    }
+  })
+  assert(layout.width === 260 && layout.headerHeight === 44 && !layout.headerOverflows && !layout.rowOverflows,
+    `the narrowest queue does not lay out: ${JSON.stringify(layout)}`)
+  await rest(page)
+  await page.screenshot({ path: join(shots, 'inbox-conversation-queue-min-1440-light.png') })
+  await context.close()
+}
+
 export const walkInboxLayout = async (input) => {
   await assertBehaviour(input)
+  await narrowest(input)
   await photograph(input)
 }

@@ -109,7 +109,8 @@
     "more": "Další konverzace",
     "unknownCustomer": "Neznámý zákazník",
     "accountUnavailable": "Účet není dostupný",
-    "selectConversation": "Vyberte konverzaci"
+    "selectConversation": "Vyberte konverzaci",
+    "resize": "Změnit šířku seznamu konverzací"
   },
   "reader": {
     "title": "Konverzace",
@@ -157,7 +158,8 @@
     "more": "Další akce",
     "copyLink": "Kopírovat odkaz",
     "linkCopied": "Odkaz zkopírován",
-    "assigneeButton": "Přiřazeno: {{name}}"
+    "assigneeButton": "Přiřazeno: {{name}}",
+    "resizeCustomerDetails": "Změnit šířku podrobností o zákazníkovi"
   },
   "messages": {
     "inbound": "Zákazník",

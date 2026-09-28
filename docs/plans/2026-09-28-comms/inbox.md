@@ -47,6 +47,14 @@ change plus the small API additions it needs.
 The pinned width goes from 260px to 300px. #939's fit measurement in
 `CommsPage` stays the single decision about pinning; move its thresholds with
 the width and keep its tablet walk green.
+**As built:** superseded by the resizable columns that landed on `main`
+beside this work (`0aa986f05`): the queue is a drag-resizable column on the
+shared `ColumnEdgeResizer`, 260 to 560px, opening at 340px and remembered per
+browser, narrowing so the reader keeps its 448px (`inbox-columns.ts`). #939's
+fit still decides whether the queue sits beside the reader, at the queue's
+260px minimum, so its thresholds did not move. The header and rows are laid
+out for that whole range: the state label truncates first, and search takes
+the header's right side at any width.
 
 **Header**, one row, 44px tall:
 
@@ -111,7 +119,10 @@ Inbox · All            [Open ▾]  [⇅]  [⌕]
   edge, plus `aria-current="page"`.
   **As built:** the wait reads in its largest whole unit (`formatWaitShort`
   in `inbox-format.ts`), and the provider badge draws the existing mark at
-  9px inside the 14px badge.
+  9px inside the 14px badge. That badge is the row's one channel mark:
+  `0aa986f05` also put the account's mark beside its label on the row's last
+  line, and the row keeps only the badge rather than drawing the network
+  twice.
 
 ## 3. Conversation header (`CommsReader.tsx`)
 

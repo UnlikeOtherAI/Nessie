@@ -109,7 +109,8 @@
     "more": "Más conversaciones",
     "unknownCustomer": "Cliente desconocido",
     "accountUnavailable": "Cuenta no disponible",
-    "selectConversation": "Selecciona una conversación"
+    "selectConversation": "Selecciona una conversación",
+    "resize": "Cambiar el ancho de la lista de conversaciones"
   },
   "reader": {
     "title": "Conversación",
@@ -157,7 +158,8 @@
     "more": "Más acciones",
     "copyLink": "Copiar enlace",
     "linkCopied": "Enlace copiado",
-    "assigneeButton": "Asignación: {{name}}"
+    "assigneeButton": "Asignación: {{name}}",
+    "resizeCustomerDetails": "Cambiar el ancho de los detalles del cliente"
   },
   "messages": {
     "inbound": "Cliente",

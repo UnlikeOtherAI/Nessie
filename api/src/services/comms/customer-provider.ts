@@ -13,6 +13,12 @@ export type CustomerProvider = {
    * rather than answering an estimate.
    */
   lifecycleSummary(): Promise<CommsLifecycleSummary>
+  /**
+   * Run once when a team owner or admin selects this CRM, as that person: make
+   * the CRM ready for the mapping it was saved with, or refuse the save. A CRM
+   * with nothing to prepare leaves it out.
+   */
+  prepare?(): Promise<void>
 }
 
 /** Lifecycle stages are counted one request each; a CRM with more is refused. */
