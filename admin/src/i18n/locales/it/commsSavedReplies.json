@@ -1,0 +1,17 @@
+{
+  "title": "Risposte salvate", "intro": "Conserva le risposte riutilizzabili nelle Conoscenze del team. Controlla le bozze prima di usarle nell’editor.",
+  "loading": "Caricamento delle risposte salvate…", "loadFailed": "Impossibile caricare le risposte salvate.",
+  "team": "Team", "noTeams": "Nessun team disponibile.", "space": "Spazio Conoscenze",
+  "spacesTitle": "Fonti delle risposte", "spacesHelp": "Scegli lo spazio Conoscenze del team che contiene queste risposte.",
+  "noSpaces": "Questo team non ha uno spazio Conoscenze per le risposte.", "noWritableSpaces": "Serve uno spazio Conoscenze del team con permesso di scrittura.",
+  "openKnowledge": "Apri in Conoscenze", "newSpace": "Nome del nuovo spazio", "createSpace": "Crea spazio del team",
+  "spaceCreated": "Spazio del team creato.", "spaceCreateFailed": "Impossibile creare lo spazio del team.",
+  "newReply": "Titolo della nuova risposta", "createReply": "Crea bozza di risposta", "replyCreateFailed": "Impossibile creare la bozza della risposta.",
+  "search": "Cerca risposte", "empty": "Nessuna risposta salvata trovata.", "published": "Pubblicato", "draft": "Bozza",
+  "more": "Carica altre", "manage": "Gestisci risposte salvate", "cancel": "Annulla", "saveFailed": "Impossibile salvare la bozza della risposta.",
+  "picker": { "open": "Risposte salvate", "empty": "Nessuna risposta pubblicata trovata.", "unavailable": "Questa risposta non è più disponibile. Aggiorna l’elenco e scegline un’altra." },
+  "save": { "open": "Salva come risposta", "title": "Salva bozza di risposta", "name": "Titolo della risposta", "body": "Risposta", "draft": "Salva bozza", "review": "Controlla e modifica la risposta per lo spazio Conoscenze di questo team. Rimuovi i dati del cliente prima di salvare. Solo le risposte pubblicate appaiono nell’editor." },
+  "importTitle": "Importa esportazione sorgente", "importHelp": "Scegli un’esportazione JSON con sourceId, title, body e topic per ogni risposta. I campi facoltativi HTTPS sourceUrl, author, sourceVersion e importedAt vengono conservati. Gli ID esistenti creano nuove versioni bozza. Nulla viene pubblicato automaticamente.",
+  "importDone": "Importazione completata: {{created}} create, {{updated}} aggiornate, {{unchanged}} invariate.",
+  "importFailed": "Impossibile importare l’esportazione. Controlla formato e permessi, poi riprova; gli ID esistenti vengono riconciliati."
+}
