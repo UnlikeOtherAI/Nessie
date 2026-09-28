@@ -105,11 +105,14 @@ export const holdsProjectWriteTools = (
 export const resolveWithheldRunToolIds = (input: {
   isHandoffTurn: boolean
   todosEnabled: boolean
+  /** A bounded Designer return may inspect, but may not change setup or external state. */
+  outcomeDesign?: boolean
   /** A `ticket.work` run: never the tools that act for a person (`ticket-work-setup.ts`). */
   ticketWork?: boolean
   /** A standing `ticket.work` run: nothing that reaches past Nessie either (`ticket-work-standing-gate.ts`). */
   ticketWorkStanding?: boolean
 }): ReadonlySet<string> => new Set([
+  ...(input.outcomeDesign ? BUILTIN_TOOL_DEFINITIONS.filter((tool) => !tool.safe).map((tool) => tool.id) : []),
   ...(input.isHandoffTurn ? [DELEGATE_TOOL_ID] : []),
   ...(input.todosEnabled ? [] : TODO_TOOL_IDS),
   ...(input.ticketWork ? TICKET_WORK_PERSON_TOOL_IDS : []),

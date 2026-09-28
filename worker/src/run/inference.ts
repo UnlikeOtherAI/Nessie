@@ -96,7 +96,7 @@ const toFailure = (
   stageId: input.stageId,
 })
 
-const buildDirectRoute = (
+export const buildDirectRoute = (
   input: {
     model: string | null
     provider: string | null
