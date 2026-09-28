@@ -79,7 +79,7 @@ const Completed = ({ session }: { session: CommsMetaConnectSession }) => {
  * after Facebook, lands on the same attempt; only the person who started it
  * can read it.
  */
-export const ConnectMetaPage = () => {
+export const CommsConnectMetaPage = () => {
   const { t } = useTranslation('comms')
   const { t: tCommon } = useTranslation('common')
   const [params] = useSearchParams()

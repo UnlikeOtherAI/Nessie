@@ -49,6 +49,13 @@ const CommsQueue = ({ selectedId }: { selectedId?: string }) => {
   const endpoints = useCommsEndpoints()
   const sync = useSyncCommsEndpoint()
   const selectedEndpoint = endpoints.data?.endpoints.find((item) => item.id === endpointId)
+  const runSync = async (id: string) => {
+    try {
+      await sync.mutateAsync(id)
+    } catch {
+      // The mutation's isError state renders the refusal under the filters.
+    }
+  }
   const setFilter = (key: string, value: string) => {
     setParams((previous) => {
       const next = new URLSearchParams(previous)
@@ -108,7 +115,7 @@ const CommsQueue = ({ selectedId }: { selectedId?: string }) => {
             <button
               className="admin-button admin-button-secondary admin-button-compact"
               disabled={sync.isPending}
-              onClick={() => sync.mutate(selectedEndpoint.id)}
+              onClick={() => void runSync(selectedEndpoint.id)}
               type="button"
             >
               {sync.isPending ? t('sync.running') : t('sync.action')}
