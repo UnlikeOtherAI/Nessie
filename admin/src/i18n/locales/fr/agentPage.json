@@ -77,7 +77,8 @@
       "activity": "Ses conversations, son exécution en cours, ses tâches et les exécutions qui ont échoué.",
       "instructions": "Ses instructions, sa façon de communiquer avec les gens, ses documents et ses listes de contrôle.",
       "schedule": "Tout ce qui réveille cet agent : les plannings, les intervalles, les colonnes du tableau et les veilles documentaires.",
-      "settings": "Son nom, son rôle, son modèle, ses efforts, ses limites d'exécution, sa voix, sa propriété et ses tâches."
+      "settings": "Son nom, son rôle, son modèle, ses efforts, ses limites d'exécution, sa voix, sa propriété et ses tâches.",
+      "subAgents": "consulter la structure des spécialistes ; poursuivre dans le chat pour concevoir et enregistrer une équipe"
     },
     "continueFailedBody": "Le brouillon reste ici ; essayer à nouveau.",
     "continueFailedTitle": "Impossible de continuer le chat",
@@ -186,6 +187,7 @@
     "ariaLabel": "Sections de l’agent",
     "instructions": "Instructions",
     "schedule": "Calendrier",
-    "settings": "Paramètres"
+    "settings": "Paramètres",
+    "subAgents": "Sous-agents"
   }
 }
