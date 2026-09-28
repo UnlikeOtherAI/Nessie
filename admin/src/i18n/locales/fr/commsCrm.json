@@ -1,7 +1,7 @@
 {
   "loading": "Chargement des clients…",
   "settings": {
-    "back": "Retour aux paramètres Comms",
+    "back": "Retour aux paramètres Clients",
     "title": "CRM clients",
     "subtitle": "Choisissez un CRM par équipe et connectez votre compte si nécessaire.",
     "team": "Équipe",
