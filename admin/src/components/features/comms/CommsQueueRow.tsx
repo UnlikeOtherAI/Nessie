@@ -28,6 +28,7 @@ export const CommsQueueRow = ({ conversation, now, queryString, selected }: {
   const directionLabel = inbound ? t('dashboard.inbox.customerWroteLast') : t('dashboard.inbox.replied')
   const Arrow = inbound ? ArrowDownLeft : ArrowUpRight
   const target = `/comms/conversations/${encodeURIComponent(conversation.id)}${queryString ? `?${queryString}` : ''}`
+  const latestAt = conversation.latestMessageAt
   return (
     <Link
       aria-current={selected ? 'page' : undefined}
@@ -45,10 +46,10 @@ export const CommsQueueRow = ({ conversation, now, queryString, selected }: {
           <span className="min-w-0 flex-1 truncate text-sm font-semibold text-[color:var(--tx)]">{name}</span>
           <time
             className="shrink-0 text-xs text-[color:var(--tx3)]"
-            dateTime={conversation.latestMessageAt ?? undefined}
-            title={conversation.latestMessageAt ? fullDateLabel(conversation.latestMessageAt, i18n.language) : undefined}
+            dateTime={latestAt ?? undefined}
+            title={latestAt ? fullDateLabel(latestAt, i18n.language) : undefined}
           >
-            {queueDateLabel(conversation.latestMessageAt, i18n.language)}
+            {queueDateLabel(latestAt, i18n.language)}
           </time>
         </span>
         <span className="mt-0.5 flex min-w-0 items-center gap-1 text-[13px] text-[color:var(--tx2)]">
