@@ -65,13 +65,14 @@ export const syncCommsMailboxEndpoint = async (
   },
   deps: MailDeps,
 ) => {
-  let endpoint = await prisma.commsEndpoint.findFirst({
+  const enrolled = await prisma.commsEndpoint.findFirst({
     where: { id: input.endpointId, organizationId: input.organizationId, provider: 'email' },
     include: { mailboxConnection: true },
   })
-  if (!endpoint?.mailboxConnection || !endpoint.mailboxConnection.teamId) {
+  if (!enrolled?.mailboxConnection || !enrolled.mailboxConnection.teamId) {
     throw new Error('COMMS_ENDPOINT_NOT_AVAILABLE')
   }
+  let endpoint = { ...enrolled, mailboxConnection: enrolled.mailboxConnection }
   const accountId = endpoint.mailboxConnection.id
   const actor = { organizationId: input.organizationId, userId: input.actorUserId }
   const claimId = randomUUID()
@@ -94,7 +95,15 @@ export const syncCommsMailboxEndpoint = async (
   const renewClaim = async (): Promise<void> => {
     const now = new Date()
     const renewed = await prisma.commsEndpoint.updateMany({
-      where: { id: endpoint.id, syncClaimId: claimId, syncLeaseUntil: { gt: now } },
+      where: {
+        id: endpoint.id,
+        syncClaimId: claimId,
+        syncLeaseUntil: { gt: now },
+        status: { in: ['read_only', 'active'] },
+        mailboxConnectionId: accountId,
+        grants: { some: { userId: input.actorUserId, role: 'manager' } },
+        ...(input.monitorOnly ? { monitorUserId: input.actorUserId } : {}),
+      },
       data: { syncLeaseUntil: new Date(now.getTime() + SYNC_LEASE_MS) },
     })
     if (renewed.count !== 1) throw new CommsMailboxSyncClaimLostError()
@@ -115,8 +124,11 @@ export const syncCommsMailboxEndpoint = async (
       where: { id: endpoint.id },
       include: { mailboxConnection: true },
     })
-    if (!claimedEndpoint?.mailboxConnection) throw new CommsMailboxSyncClaimLostError()
-    endpoint = claimedEndpoint
+    if (!claimedEndpoint?.mailboxConnection
+      || claimedEndpoint.mailboxConnectionId !== accountId) {
+      throw new CommsMailboxSyncClaimLostError()
+    }
+    endpoint = { ...claimedEndpoint, mailboxConnection: claimedEndpoint.mailboxConnection }
     if (endpoint.mailboxConnection.status !== 'active') {
       throw new ConnectedMailError('NEEDS_REAUTHORIZATION')
     }
@@ -304,6 +316,7 @@ export const syncCommsMailboxEndpoint = async (
         syncLeaseUntil: { gt: new Date() },
         status: { in: ['read_only', 'active'] },
         mailboxConnectionId: accountId,
+        grants: { some: { userId: input.actorUserId, role: 'manager' } },
         ...(healthOwner ? { monitorUserId: input.actorUserId } : {}),
       },
       data: {
