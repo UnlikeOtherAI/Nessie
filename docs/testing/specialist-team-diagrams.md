@@ -58,3 +58,27 @@ revocation on a saved snapshot. Screenshots are written to
 The parser's executable unit cases live in `admin/test/team-diagram.test.ts`.
 Run package tests through Turbo with `DATABASE_URL` exported, as required by
 the [testing standard](../standards/testing.md).
+
+## Operating-plan proposals
+
+The Designer's ordinary chat card can include a structured `diagram` block.
+Its complete, fitted thumbnail is visible before any setup is applied; pressing
+the thumbnail or **Expand diagram** opens the same `TeamDiagram` renderer in
+the navigation framework's full-size dialog. No proposed node navigates or
+creates configuration. Card decisions retain the existing Accept/Edit/Decline
+action lifecycle.
+
+Nodes explicitly name agents, internal systems, external systems and triggers,
+with Ready, Needs setup or Unverified text. Directional arrows label delegation,
+reads, writes, synchronization and activation. The equivalent list includes
+every readiness explanation, capability check and setup requirement, both next
+to the thumbnail and in the expanded view. These proposal flows do not change
+the saved team's solid-specialist/dashed-temporary-worker convention.
+
+The same headless suite renders a Jira/internal-board proposal in the actual
+card, verifies compact sizing, keyboard expansion and focus restoration,
+unchanged card state while exploring, visible setup gaps, existing card
+resolution, all seven locales and a narrow dark-theme viewport. It also reruns
+the saved/team/temporary-worker cases above. `admin/test/agent-card-diagram.test.tsx`
+checks scope and readiness projection, inert labels and equivalent evidence
+before the asynchronous SVG render completes.

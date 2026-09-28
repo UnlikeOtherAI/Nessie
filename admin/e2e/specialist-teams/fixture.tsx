@@ -7,6 +7,8 @@ import { MemoryRouter, useLocation } from 'react-router-dom'
 import { AgentSubAgentsTab } from '../../src/components/features/agents/page/AgentSubAgentsTab'
 import { MessageMarkdown } from '../../src/components/features/channels/MessageMarkdown'
 import { SpecialistTeamMessage } from '../../src/components/features/channels/SpecialistTeamMessage'
+import { AgentCardMessage } from '../../src/components/features/channels/AgentCardMessage'
+import { operatingCard, respondToOperatingCard } from './operating-proposal'
 import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
 import i18n, { initializeLocalization } from '../../src/i18n/i18n'
 import '../../src/styles.css'
@@ -43,6 +45,7 @@ const project = (value: AgentSpecialistGraph) => !revoked ? value : {
 }
 const client = {
   get: async (path: string) => {
+    if (path.startsWith('/api/agent-cards/')) return structuredClone(operatingCard)
     if (path.endsWith('/tools')) {
       document.getElementById('last-tool-path')!.textContent = path
       return []
@@ -66,7 +69,11 @@ const client = {
     })
     return project(current)
   },
-  post: async () => {
+  post: async (path: string, body: { actionKey: string }) => {
+    if (path.startsWith('/api/agent-cards/')) {
+      document.getElementById('card-responses')!.textContent = '1'
+      return respondToOperatingCard(body.actionKey)
+    }
     current.jobs[0]!.status = 'cancelled'
     return { status: 'cancel_requested' }
   },
@@ -114,6 +121,10 @@ const Fixture = () => {
     </div>
     <output data-testid="location">{location.pathname}{location.search}</output>
     <output id="last-tool-path" data-testid="last-tool-path" hidden />
+    <output id="card-responses" data-testid="card-responses" hidden>0</output>
+    <section data-testid="operating-proposal" className="my-6 min-w-0 max-w-xl">
+      <AgentCardMessage metadata={{ agentCard: { schemaVersion: 1, cardId: operatingCard.cardId } }} />
+    </section>
     <section data-testid="proposed-chat" className="my-6 min-w-0">
       <MessageMarkdown renderInlineText={(text) => text} streaming={streaming}>{`\`\`\`mermaid\n${source}\n\`\`\``}</MessageMarkdown>
     </section>

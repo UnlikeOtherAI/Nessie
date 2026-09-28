@@ -61,5 +61,29 @@
     "failed": "Failed",
     "cancelled": "Cancelled"
   },
-  "assignment": "Assignment {{number}}"
+  "assignment": "Assignment {{number}}",
+  "operating": {
+    "title": "Proposed operating plan",
+    "legend": "A proposal, not a live connection. Arrows name delegation, data flow or activation; readiness shows what still needs checking or setup.",
+    "accessibleList": "Read the plan, evidence and setup requirements",
+    "scroll": "Operating plan; scroll to explore",
+    "node": {
+      "agent": "Agent",
+      "internal": "Internal system",
+      "external": "External system",
+      "trigger": "Trigger"
+    },
+    "status": {
+      "ready": "Ready",
+      "needs_setup": "Needs setup",
+      "unverified": "Unverified"
+    },
+    "edge": {
+      "delegation": "Delegates",
+      "read": "Reads",
+      "write": "Writes",
+      "sync": "Synchronises",
+      "trigger": "Activates"
+    }
+  }
 }

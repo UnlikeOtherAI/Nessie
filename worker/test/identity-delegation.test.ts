@@ -48,6 +48,7 @@ const NON_IDENTITY_PA_TOOL = 'pa_join_channel'
 const DESIGNER_RESERVED_TOOLS = [
   'agent_avatar_update',
   'agent_create',
+  'agent_design_discover',
   'agent_read',
   'agent_tool_catalog',
   'agent_update',
@@ -226,6 +227,7 @@ const authorize = (
   toolId: string,
   agentKind: 'personal_assistant' | 'shared',
   identityToolIds?: ReadonlySet<string>,
+  liveRequester = false,
 ) =>
   authorizeToolCall(
     toolId,
@@ -234,7 +236,7 @@ const authorize = (
     null,
     null,
     agentKind,
-    { ...(identityToolIds ? { identityToolIds } : {}) },
+    { liveRequester, ...(identityToolIds ? { identityToolIds } : {}) },
   )
 
 test('the gate admits a declared identity tool for the Designer in its home DM', () => {
@@ -331,11 +333,14 @@ test('the Designer still reaches every designer-reserved tool in its home DM', (
   const admitted = resolveIdentityDelegatedToolIds(designerHome, USER)
   for (const toolId of DESIGNER_RESERVED_TOOLS) {
     assert.deepEqual(
-      authorize(toolId, 'shared', admitted),
+      authorize(toolId, 'shared', admitted, true),
       { allowed: true },
       `${toolId} must survive the retirement for the Designer`,
     )
   }
+  assert.deepEqual(authorize('agent_design_discover', 'shared', admitted), {
+    allowed: false, reason: 'live_requester_required',
+  })
 })
 
 test('toolset assembly OMITS the identity tools when the conditions do not hold', () => {

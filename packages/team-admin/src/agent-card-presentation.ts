@@ -26,6 +26,15 @@ const blockLines = (block: AgentCardBlock): string[] => {
       return block.items.map((item) => `${item.label}: ${item.value}`)
     case 'chips':
       return [block.label ? `${block.label}: ${block.items.join(', ')}` : block.items.join(', ')]
+    case 'diagram': {
+      const name = (id: string) => block.nodes.find((node) => node.id === id)!.label
+      return [
+        'Proposed operating plan (not applied):',
+        ...block.nodes.map((node) => `${node.label} (${node.systemScope ?? node.kind}, ${node.status}): ${node.detail}`),
+        ...block.edges.map((edge) => `${name(edge.from)} → ${name(edge.to)} `
+          + `(${edge.kind}, ${edge.status}) — ${edge.label}: ${edge.detail}`),
+      ]
+    }
     // Folded on screen, never folded here: this text is the card's message
     // content, which is what search, a push preview and the model's own
     // transcript window get instead of the card. Hiding the detail from them

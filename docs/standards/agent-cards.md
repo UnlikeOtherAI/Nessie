@@ -11,7 +11,8 @@ file is the rule**.
   id, because a press must be claimed by a conditional UPDATE carrying the
   decision (`status = 'open'`) rather than a JSON mutation, and whether a given
   viewer may press is a per-viewer server decision. The body is a **closed block
-  vocabulary** (`text`, `fields`, `image`, `link`, `input`, `secret`) plus up to
+  vocabulary** (`text`, `fields`, `image`, `link`, `input`, `secret`, `chips`, `details`,
+  `diagram`) plus up to
   four actions, so a ticket, an email overview and a form share one renderer — a
   `kind` per integration is the eighth look-alike Rule zero names, and the seven
   existing metadata cards are exactly why. The press writes a real `user`
@@ -126,7 +127,8 @@ this standard, not an exception to it.
   opens the canonical Mail composer with the same copy instead of an
   email-shaped second editor.
 - **A closed block vocabulary, never a kind per integration.** `AgentCardSpec`
-  = `blocks` (`text`, `fields`, `image`, `link`, `input`, `secret`) + up to four
+  = `blocks` (`text`, `fields`, `image`, `link`, `input`, `secret`, `chips`, `details`,
+  `diagram`) + up to four
   `actions`. A ticket, an email overview and a form are arrangements of the
   same parts under `AgentCardMessage`/`AgentCardBlocks`. A `kind:
   'linear_ticket'` is a renderer in waiting and the eighth look-alike Rule zero
@@ -134,6 +136,12 @@ this standard, not an exception to it.
   Text inputs default to 500 characters; a text or textarea card block alone
   may declare a smaller or larger `maxLength`, bounded at 100,000, so mail copy
   does not silently widen every card field.
+- **An operating-plan thumbnail is an inert diagram block.** `diagram` accepts
+  bounded nodes and directed edges with type, readiness and evidence, never
+  Mermaid source, URLs or callbacks. It is top-level, reuses the team diagram
+  renderer and expansion, and retains all evidence in accessible and plaintext
+  representations. It changes no setup or card authority. See
+  [Agent Designer operating proposals](agent-design-proposals.md).
 - **A card is one message, prose included.** `AgentCardSpec.message` is the
   agent's own covering note — the sentence it would otherwise have typed beside
   the card. It renders above the card's header inside the same bubble, with the

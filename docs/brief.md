@@ -136,6 +136,13 @@ and relationship editor live in the agent's Sub-agents tab, making coordination
 and nested specialist relationships visible. The plan's rendered chart is the
 visual reference, with temporary job branches distinguished from the saved team.
 
+Before building, the Designer discovers existing work systems and proposes the
+complete operating setup in a review card with an expandable diagram thumbnail.
+The plan includes internal/external systems, source-of-truth and import/sync
+choices, browser or connector paths, event or scheduled activation, and visible
+readiness gaps. Reviewing creates no setup; applying rechecks current facts and
+uses the reviewed choices. See [operating proposals](standards/agent-design-proposals.md).
+
 ## Original vision
 
 A personal AI agent that lives on your Mac, voice-first but keyboard-capable. You talk to it, it talks back. When you need deep research done across your computer, it spins up a sub-agent to do the work. When you're in keyboard mode, it types into whatever app you're using — no UI, no interruption, just you and the machine working together.

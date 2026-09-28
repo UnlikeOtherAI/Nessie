@@ -1,6 +1,11 @@
 /** A presentation graph, never a second store of agent configuration. */
-export type TeamDiagramNode = { id: string; label: string; href?: string; temporary?: boolean }
-export type TeamDiagramEdge = { from: string; to: string; label?: string; temporary?: boolean; disabled?: boolean }
+export type TeamDiagramNode = { id: string; label: string; href?: string; temporary?: boolean; detail?: string }
+export type TeamDiagramEdge = {
+  from: string; to: string; label?: string; temporary?: boolean; disabled?: boolean
+  /** A projection can name a data flow instead of the default assignment relationship. */
+  relationship?: string
+  detail?: string
+}
 export type TeamDiagramGraph = { nodes: TeamDiagramNode[]; edges: TeamDiagramEdge[] }
 
 const MAX_NODES = 100
