@@ -122,6 +122,11 @@ test('unknown names and escaped guide text stay bounded with advancing pages', (
   const unknown = catalog.execute({ action: 'load', operationIds: ['x'.repeat(9_000)] })
   assert.equal(unknown.success, false)
   assert.ok(new TextEncoder().encode(unknown.output).length <= 8_000)
+  const manyUnknown = catalog.execute({ action: 'load', operationIds: Array.from(
+    { length: 20 }, (_, index) => `${'\u0000'.repeat(120)}${index}`) })
+  assert.equal(manyUnknown.success, false)
+  assert.ok(new TextEncoder().encode(manyUnknown.output).length <= 8_000)
+  assert.equal((JSON.parse(manyUnknown.output) as { unknownCount: number }).unknownCount, 20)
   const escaped = new ToolCatalog([{ ...operation('read'), descriptor: {
     ...operation('read').descriptor, description: '\u0000'.repeat(1_800),
   } }])

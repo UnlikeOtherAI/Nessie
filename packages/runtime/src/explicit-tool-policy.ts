@@ -1,5 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { isPersonalAssistantToolEligible } from '@nessie/schemas'
+import { isPersonalAssistantToolEligible, mcpToolPolicyDefault } from '@nessie/schemas'
 
 import { DEEP_WATER_RUN_UPDATE_TOOL_ID } from './builtin-integration-tools.js'
 import { BUILTIN_TOOL_DEFINITIONS, SYSTEM_TOOL_DEFINITIONS } from './builtin-tools.js'
@@ -97,12 +97,12 @@ export const findProtectedExplicitToolPolicyKeys = async (
 
   const entries = await prisma.toolRegistryEntry.findMany({
     where: { id: { in: registryIds } },
-    select: { id: true, metadata: true, toolId: true },
+    select: { id: true, metadata: true, scopeKey: true, toolId: true },
   })
   for (const entry of entries) {
     if (
       EXPLICIT_BUILTIN_IDS.has(entry.toolId)
-      || jsonRecord(entry.metadata).requiresExplicitGrant === true
+      || mcpToolPolicyDefault(entry.metadata, entry.scopeKey).allowMode
     ) {
       protectedKeys.add(entry.id)
     }
