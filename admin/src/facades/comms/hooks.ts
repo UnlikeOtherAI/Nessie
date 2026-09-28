@@ -32,6 +32,8 @@ export const useCommsEndpoints = () => {
   return useQuery({
     queryKey: customerCommsKeys.endpoints(),
     queryFn: async () => CommsEndpointListResponseSchema.parse(await api.get('/api/comms/endpoints')),
+    refetchInterval: (query) => query.state.data?.endpoints.some((endpoint) =>
+      endpoint.syncHealthCode === 'catching_up') ? 15_000 : 60_000,
   })
 }
 

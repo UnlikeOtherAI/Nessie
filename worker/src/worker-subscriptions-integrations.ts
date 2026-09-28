@@ -20,6 +20,10 @@ import {
   COMMS_SYNC_INCREMENTAL_SWEEP_TOPIC,
   COMMS_SYNC_INITIAL_TOPIC,
   COMMS_WEBHOOK_PROCESS_TOPIC,
+  COMMS_ENDPOINT_SWEEP_TOPIC,
+  COMMS_ENDPOINT_SYNC_TOPIC,
+  CommsEndpointSweepJobPayloadSchema,
+  CommsEndpointSyncJobPayloadSchema,
   CommsIncrementalSweepJobPayloadSchema,
   CommsSubscriptionsRenewJobPayloadSchema,
   CommsSyncIncrementalJobPayloadSchema,
@@ -69,6 +73,7 @@ import { dispatchTicketWorkSession } from './control/ticket-work-session-wake.js
 import { runTicketWorkSweep } from './control/ticket-work-sweep.js'
 import { enqueueBoardSourceHealthAlert } from './queue.js'
 import { registerExecutionRunners } from './control/execution.js'
+import { sweepCommsEndpoints, syncEnrolledCommsEndpoint } from './control/comms-endpoint-sync.js'
 import type { WorkerIntegrationSubscriptionDeps } from './worker-runtime-types.js'
 
 export const registerWorkerIntegrationSubscriptions = async (
@@ -242,6 +247,26 @@ subscribe(
   async (job) => {
     const payload = CommsSyncInitialJobPayloadSchema.parse(job.payload)
     await executeCommsInitialSyncJob(commsSyncDeps, payload)
+  },
+  { signal: abortSignal },
+)
+
+subscribe(
+  COMMS_ENDPOINT_SWEEP_TOPIC,
+  async (job) => {
+    await sweepCommsEndpoints(prisma, CommsEndpointSweepJobPayloadSchema.parse(job.payload))
+  },
+  { signal: abortSignal },
+)
+
+subscribe(
+  COMMS_ENDPOINT_SYNC_TOPIC,
+  async (job) => {
+    await syncEnrolledCommsEndpoint({
+      prisma,
+      encryptionSecret: encryptionKeyRing,
+      threadTokenSecret: config.auth.secret,
+    }, CommsEndpointSyncJobPayloadSchema.parse(job.payload))
   },
   { signal: abortSignal },
 )

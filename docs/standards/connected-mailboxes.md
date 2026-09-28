@@ -106,9 +106,40 @@ new eligible inbound arrival reopens a resolved conversation for a reply.
 
 The Clients history is an explicit shared-account exception to ordinary
 connected-mail no-store reads. It is team-entitled operational history, not a
-copy of someone's personal mailbox or a general CRM. The endpoint's provider
-stream remains distinct from the operational conversation so later channels
+copy of someone's personal mailbox or a general CRM. Provider refresh runs
+automatically on a bounded queue cadence after explicit team-admin
+enrollment. Each receive-only job names the endpoint's configured manager
+monitor and rechecks their exact endpoint grant, local organisation/team
+membership or current Nessie UOA account-link epoch and live UOA team reach
+before provider calls. A retry repeats admission; an unavailable directory
+stops publication and records temporary health, while lost monitor authority
+records a reauthorization remedy. The sender's active/read-only cutover state
+is separate from sync health. Personal mail never enters this queue. The
+endpoint's provider stream remains distinct from the operational conversation so later channels
 can join without changing provider history identity.
+
+The worker queues a bounded receive sweep every 60 seconds. One durable endpoint
+claim prevents overlapping automatic and manual refreshes; each provider read
+renews that claim and each database import and checkpoint checks its identity.
+An expired run may be replaced, but cannot publish or overwrite the replacement's
+cursor or health. Managers can request a manual refresh using their own live
+reader authority; it never borrows the named monitor's grant, and success by a
+different manager does not clear a monitor reauthorization warning.
+Automatic intake checks the newest provider page on every run, then one
+continuation page from a durable live cursor. The provider's stable UID window
+lets a queued continuation resume after restart; the worker immediately queues
+the next bounded page while one remains. `catching_up` stays visible until the
+live cycle completes, and `lastSyncedAt` names the last fully completed cycle,
+not the latest partial page. A stale UID-validity cursor restarts from the
+fresh head without clearing the separate explicit history cursor.
+The Clients Channels list shows sync attention only to endpoint managers. Its
+account detail has the incoming-mail status, last completed cycle, and a manual
+Sync now action for callers with their own live reader authority. Catch-up is
+shown until the continuation finishes. A lost named monitor directs managers
+to the existing monitor control; provider reauthorization opens the canonical
+shared mailbox settings at the owning team's Company connections. Neither
+remedy changes sender activation, and a manager's manual success does not hide
+the named monitor's unresolved authorization failure.
 
 - **Three tool families, deliberately disjoint.** `mailbox_search` /
   `mailbox_read` / `mailbox_send` act on a connected mailbox; `gmail_*` acts on

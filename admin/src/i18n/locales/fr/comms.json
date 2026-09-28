@@ -40,6 +40,27 @@
     "activate": "Activer l’envoi",
     "activateError": "Impossible d’activer l’envoi. Vérifiez le compte, le responsable et la passation.",
     "historyIncomplete": "La synchronisation de l’historique est en cours.",
+    "syncHealth": {
+      "title": "Courrier entrant",
+      "status": {
+        "not_synced": "En attente du premier relevé",
+        "healthy": "À jour",
+        "catching_up": "Rattrapage en cours",
+        "monitor_needs_reauthorization": "Le moniteur de boîte nécessite une intervention",
+        "provider_needs_reauthorization": "La boîte doit être reconnectée",
+        "temporarily_unavailable": "Relevé temporairement indisponible"
+      },
+      "help": {
+        "not_synced": "Les conversations entrantes apparaîtront après le premier relevé.",
+        "catching_up": "D’autres messages sont en attente. De nouvelles conversations peuvent encore arriver.",
+        "monitor_needs_reauthorization": "Choisissez ci-dessous un moniteur avec accès actuel ou demandez-lui de se reconnecter.",
+        "provider_needs_reauthorization": "Reconnectez cette boîte partagée dans les connexions de l’entreprise.",
+        "temporarily_unavailable": "Le relevé automatique réessaiera. Vous pouvez relever avec votre propre accès."
+      },
+      "lastCompleted": "Dernier relevé complet {{time}}",
+      "syncNow": "Relever maintenant",
+      "openMailboxSettings": "Ouvrir les réglages de la boîte"
+    },
     "status": {
       "active": "Actif",
       "read_only": "Lecture seule",
