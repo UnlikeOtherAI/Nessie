@@ -178,7 +178,7 @@ dbTest('an access wait claims only after verification and only once', async () =
       'waiting')
     assert.equal(await claim(true), 'read:source')
     await assert.rejects(claim(true), { code: 'OUTCOME_JOB_ACCESS_NOT_WAITING' })
-    assert.equal((await prisma.outcomeJob.findUniqueOrThrow({ where: { id: f.job.id } })).status, 'working')
+    assert.equal((await prisma.outcomeJob.findUniqueOrThrow({ where: { id: f.job.id } })).status, 'planning')
   })
 })
 
