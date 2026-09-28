@@ -360,6 +360,15 @@ const run = async () => {
           sendTop: send?.getBoundingClientRect().top ?? 0,
           buttonWidth: button?.clientWidth ?? 0, buttonContentWidth: button?.scrollWidth ?? 0 }
       })
+      // The opened card shortens the timeline from below; its last message stays in view.
+      const lastMessageShown = () => {
+        const last = [...document.querySelectorAll('.comms-message')].at(-1)
+        const feed = last?.closest('.overflow-y-auto')
+        return Boolean(last && feed && last.getBoundingClientRect().bottom <= feed.getBoundingClientRect().bottom + 1)
+      }
+      await tablet.page.waitForFunction(lastMessageShown, null, { timeout: 5_000 }).catch(() => {
+        throw new Error(`${width}px tablet reply card hides the last message`)
+      })
       assert(composerBounds.editorBottom <= composerBounds.sendTop + 8 &&
         composerBounds.buttonContentWidth <= composerBounds.buttonWidth,
         `${width}px tablet draft overlaps Send: ${JSON.stringify(composerBounds)}`)

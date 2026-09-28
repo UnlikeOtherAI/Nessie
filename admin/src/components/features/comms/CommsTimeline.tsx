@@ -55,6 +55,17 @@ export const CommsTimeline = ({
     }
     if (nearBottom.current) element.scrollTop = element.scrollHeight
   }, [conversation.id, messages])
+  // The reply card grows as it opens and as a draft gets longer, which
+  // shortens the timeline from below: a reader at the bottom stays there.
+  useLayoutEffect(() => {
+    const element = scroller.current
+    if (!element || typeof ResizeObserver === 'undefined') return undefined
+    const observer = new ResizeObserver(() => {
+      if (nearBottom.current) element.scrollTop = element.scrollHeight
+    })
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
   const hasEarlier = history.data ? history.hasNextPage : Boolean(nextMessagesCursor)
   const loadEarlier = async () => {
     if (scroller.current) previousHeight.current = scroller.current.scrollHeight
