@@ -1,10 +1,18 @@
 import type { Prisma } from '@prisma/client'
 import type { CommsEndpoint } from '@nessie/schemas'
 
+/** What the endpoint list reads beside each endpoint: its credential stores and the viewer's grant. */
+export const commsEndpointRecordInclude = (viewerUserId: string) => ({
+  mailboxConnection: { select: { status: true } },
+  metaPageConnection: { select: { status: true, lastVerifiedAt: true } },
+  grants: { where: { userId: viewerUserId } },
+}) satisfies Prisma.CommsEndpointInclude
+
 /** An endpoint as `GET /api/comms/endpoints` reads it: `grants` is the viewer's own, at most one. */
 export type CommsEndpointRecordRow = Prisma.CommsEndpointGetPayload<{
   include: {
     mailboxConnection: { select: { status: true } }
+    metaPageConnection: { select: { status: true; lastVerifiedAt: true } }
     grants: true
   }
 }>
@@ -13,16 +21,20 @@ export type CommsEndpointRecordRow = Prisma.CommsEndpointGetPayload<{
  * One endpoint as one viewer sees it. Pure, so that every provider's record is
  * built in this one place.
  *
- * Only email endpoints exist before the Facebook and Instagram connect flow,
- * so the provider-specific answers here are email's: an email endpoint cannot
- * be disconnected or given agents, and has no Meta connection.
+ * An email endpoint's sender is its mailbox connection; a Facebook or
+ * Instagram endpoint's is its Page connection. Only a Meta endpoint can be
+ * disconnected here or given agents: an email channel's lifecycle belongs to
+ * its shared mailbox.
  */
 export const commsEndpointRecord = (
   endpoint: CommsEndpointRecordRow,
   viewer: { isAdmin: boolean },
 ): CommsEndpoint => {
   const role = endpoint.grants[0]?.role ?? null
-  const mailboxActive = endpoint.mailboxConnection?.status === 'active'
+  const meta = endpoint.provider === 'facebook' || endpoint.provider === 'instagram'
+  const senderActive = meta
+    ? endpoint.metaPageConnection?.status === 'active'
+    : endpoint.provider === 'email' && endpoint.mailboxConnection?.status === 'active'
   const manages = role === 'manager' && viewer.isAdmin
   return {
     id: endpoint.id,
@@ -34,24 +46,28 @@ export const commsEndpointRecord = (
     status: endpoint.status,
     canRead: true,
     canReply: endpoint.status === 'active'
-      && endpoint.provider === 'email'
-      && mailboxActive
+      && senderActive
       && (role === 'responder' || role === 'manager'),
-    canSync: endpoint.provider === 'email' && mailboxActive && manages,
+    canSync: senderActive && manages,
     canManage: manages,
     historyComplete: endpoint.historyCompleteAt !== null,
     historyTruncated: endpoint.historyTruncated,
     activatedAt: endpoint.senderActivatedAt?.toISOString() ?? null,
     health: endpoint.syncHealthCode === 'not_synced' ? 'unavailable'
       : endpoint.syncHealthCode !== 'healthy' ? 'needs_attention'
-        : mailboxActive ? 'healthy' : 'unavailable',
+        : senderActive ? 'healthy' : 'unavailable',
     syncHealthCode: endpoint.syncHealthCode,
     lastSyncAttemptAt: endpoint.lastSyncAttemptAt?.toISOString() ?? null,
     lastSyncedAt: endpoint.lastSyncedAt?.toISOString() ?? null,
     repliesEnabled: endpoint.status === 'active',
-    canDisconnect: false,
-    canManageAgents: false,
-    connection: null,
+    canDisconnect: meta && manages,
+    canManageAgents: meta && manages && endpoint.status !== 'disconnected',
+    connection: meta && endpoint.metaPageConnection
+      ? {
+        status: endpoint.metaPageConnection.status,
+        lastVerifiedAt: endpoint.metaPageConnection.lastVerifiedAt?.toISOString() ?? null,
+      }
+      : null,
     roomChannelId: endpoint.roomChannelId,
   }
 }

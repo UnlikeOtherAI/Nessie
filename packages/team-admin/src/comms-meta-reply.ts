@@ -1,0 +1,343 @@
+import type { Prisma, PrismaClient } from '@prisma/client'
+import { MetaGraphError, type MetaErrorCode, type MetaGraphClient, type MetaProvider } from '@nessie/comms-meta'
+import type { EncryptionKeyRingInput } from '@nessie/runtime'
+
+import { claimCommsReply, type CommsReplyAuthor } from './comms-reply-admission.js'
+import { claimCommsEndpointHealth } from './comms-meta-health.js'
+import { openCommsMetaPageToken } from './comms-meta-connections.js'
+import { recoverCommsReply } from './comms-reply-recovery.js'
+import { settleCommsReply } from './comms-reply-settlement.js'
+import { commsReplyLength, commsReplyLimit, commsReplyWindow } from './comms-reply-window.js'
+
+/*
+ * One Facebook or Instagram reply, for a person or an agent
+ * (docs/plans/2026-09-28-comms/meta-channels.md §9). The order is the
+ * contract: length and window, the claim, a fresh admission under the endpoint
+ * and stream locks that marks the row `dispatching` before Meta is called,
+ * the call, then settlement. An uncertain outcome keeps the stream claim and
+ * is never sent again.
+ */
+
+export type CommsMetaReplyErrorCode =
+  | 'REPLY_UNAVAILABLE' | 'REPLY_WINDOW_CLOSED' | 'MESSAGE_TOO_LONG' | 'CONVERSATION_CHANGED'
+  | 'CHANNEL_NEEDS_RECONNECTING' | 'RECIPIENT_UNAVAILABLE' | 'PROVIDER_REJECTED' | 'DELIVERY_UNKNOWN'
+  | 'REPLY_LIMIT_REACHED' | 'SEND_KEY_REUSED'
+
+const REFUSALS: Readonly<Record<CommsMetaReplyErrorCode, { status: number; message: string }>> = {
+  REPLY_UNAVAILABLE: { status: 409, message: 'This channel cannot send this reply now' },
+  REPLY_WINDOW_CLOSED: { status: 409, message: "Meta's reply window for this conversation has closed" },
+  MESSAGE_TOO_LONG: { status: 422, message: "The reply is longer than this channel's limit" },
+  CONVERSATION_CHANGED: { status: 409, message: 'A new message or send changed this conversation' },
+  CHANNEL_NEEDS_RECONNECTING: { status: 422, message: 'This channel must be reconnected' },
+  RECIPIENT_UNAVAILABLE: { status: 422, message: 'This person cannot receive messages from the account now' },
+  PROVIDER_REJECTED: { status: 422, message: 'Meta refused the reply' },
+  DELIVERY_UNKNOWN: { status: 409, message: 'Delivery is uncertain; check the message before sending again' },
+  REPLY_LIMIT_REACHED: { status: 409, message: 'The agent has reached its reply limit for this conversation' },
+  SEND_KEY_REUSED: { status: 409, message: 'This send request changed' },
+}
+
+export class CommsMetaReplyError extends Error {
+  readonly status: number
+
+  constructor(readonly code: CommsMetaReplyErrorCode) {
+    super(REFUSALS[code].message)
+    this.name = 'CommsMetaReplyError'
+    this.status = REFUSALS[code].status
+  }
+}
+
+/** A definite refusal Meta sent back, as the error the caller sees. */
+const refusalFor = (code: MetaErrorCode | string | null): CommsMetaReplyErrorCode =>
+  code === 'NEEDS_REAUTHORIZATION' ? 'CHANNEL_NEEDS_RECONNECTING'
+    : code === 'RECIPIENT_UNAVAILABLE' ? 'RECIPIENT_UNAVAILABLE'
+      : code === null ? 'REPLY_UNAVAILABLE' : 'PROVIDER_REJECTED'
+
+export type CommsMetaReplyInput = {
+  organizationId: string
+  conversationId: string
+  streamId: string
+  idempotencyKey: string
+  body: string
+  expectedRevision: number
+  expectedSendFenceRevision: number
+  inReplyToMessageId: string
+  author: CommsReplyAuthor
+  /** Re-asked immediately before the provider call. */
+  authorize: () => Promise<boolean>
+  /** An agent author's reply limits, counted inside the claim. */
+  limits?: { perHour: number; perDay: number }
+}
+
+export type CommsMetaReplyDeps = {
+  encryptionSecret: EncryptionKeyRingInput
+  client: MetaGraphClient
+  humanAgentTag: boolean
+  now?: () => Date
+}
+
+type Result = { messageId: string; deliveryState: 'sent' | 'delivery_unknown' }
+type Client = PrismaClient | Prisma.TransactionClient
+
+const windowFor = async (
+  client: Client,
+  input: CommsMetaReplyInput,
+  context: { provider: MetaProvider; humanAgentTag: boolean; now: Date },
+) => {
+  const latest = await client.commsMessage.findFirst({
+    where: { conversationId: input.conversationId, streamId: input.streamId, kind: 'inbound' },
+    orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }],
+    select: { occurredAt: true },
+  })
+  return commsReplyWindow({
+    provider: context.provider,
+    lastInboundAt: latest?.occurredAt ?? null,
+    author: input.author.kind,
+    humanAgentTag: context.humanAgentTag,
+    now: context.now,
+  })
+}
+
+const settle = (
+  prisma: PrismaClient,
+  clientRequestId: string,
+  outcome: Omit<Parameters<typeof settleCommsReply>[1], 'clientRequestId'>,
+) => prisma.$transaction((tx) => settleCommsReply(tx, { clientRequestId, ...outcome }))
+
+/** The author may still send here: a person owns the conversation, an agent is on the channel. */
+const authorStillSends = async (
+  tx: Prisma.TransactionClient,
+  input: CommsMetaReplyInput,
+  endpointId: string,
+  conversation: { assignedUserId: string | null; automationPausedAt: Date | null },
+): Promise<boolean> => {
+  if (input.author.kind === 'person') {
+    const grant = await tx.commsEndpointGrant.findUnique({
+      where: { endpointId_userId: { endpointId, userId: input.author.userId } },
+      select: { role: true },
+    })
+    return conversation.assignedUserId === input.author.userId && grant !== null
+  }
+  // A person always wins: an assigned or paused conversation accepts no agent send.
+  if (conversation.assignedUserId !== null || conversation.automationPausedAt !== null) return false
+  const access = await tx.commsEndpointAgentAccess.findUnique({
+    where: { endpointId_agentId: { endpointId, agentId: input.author.agentId } },
+    select: { id: true },
+  })
+  return access !== null
+}
+
+type Admission = { refused: CommsMetaReplyErrorCode } | { refused: null; humanAgent: boolean }
+
+/**
+ * Re-read everything the send depends on under the endpoint and stream locks
+ * and, in the same transaction, mark the row `dispatching` — before any
+ * provider call, so a crash after this point is recovered as uncertain.
+ */
+const admitDispatch = (
+  prisma: PrismaClient,
+  input: CommsMetaReplyInput,
+  context: { endpointId: string; provider: MetaProvider; humanAgentTag: boolean; now: Date },
+): Promise<Admission> => prisma.$transaction(async (tx): Promise<Admission> => {
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${context.endpointId}))`
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${input.streamId}))`
+  await tx.$queryRaw`SELECT id FROM comms_conversations WHERE id = ${input.conversationId}::uuid FOR UPDATE`
+  const [endpoint, stream, conversation, message] = await Promise.all([
+    tx.commsEndpoint.findUnique({
+      where: { id: context.endpointId },
+      select: { status: true, metaPageConnection: { select: { status: true } } },
+    }),
+    tx.commsStream.findFirst({
+      where: {
+        id: input.streamId,
+        endpointId: context.endpointId,
+        sendClaimId: input.idempotencyKey,
+        sendClaimFenceRevision: input.expectedSendFenceRevision,
+      },
+      select: { id: true },
+    }),
+    tx.commsConversation.findFirst({
+      where: {
+        id: input.conversationId,
+        organizationId: input.organizationId,
+        sendFenceRevision: input.expectedSendFenceRevision,
+      },
+      select: { assignedUserId: true, automationPausedAt: true },
+    }),
+    tx.commsMessage.findUnique({
+      where: { clientRequestId: input.idempotencyKey },
+      select: { deliveryState: true },
+    }),
+  ])
+  const refuse = async (refused: CommsMetaReplyErrorCode): Promise<Admission> => {
+    await settleCommsReply(tx, { clientRequestId: input.idempotencyKey, deliveryState: 'failed' })
+    return { refused }
+  }
+  if (endpoint?.status !== 'active' || endpoint.metaPageConnection?.status !== 'active') {
+    return refuse('REPLY_UNAVAILABLE')
+  }
+  if (!stream || !conversation || message?.deliveryState !== 'pending') return refuse('CONVERSATION_CHANGED')
+  if (!await authorStillSends(tx, input, context.endpointId, conversation)) return refuse('REPLY_UNAVAILABLE')
+  const window = await windowFor(tx, input, context)
+  if (window.state !== 'open') return refuse('REPLY_WINDOW_CLOSED')
+  await tx.commsMessage.update({
+    where: { clientRequestId: input.idempotencyKey },
+    data: { deliveryState: 'dispatching', dispatchedAt: context.now },
+  })
+  return { refused: null, humanAgent: window.extended }
+})
+
+/** The send key was used before: report what happened to it, and never send it again. */
+const replayed = async (
+  prisma: PrismaClient,
+  input: CommsMetaReplyInput,
+  previous: { id: string; conversationId: string; streamId: string | null; body: string },
+): Promise<Result> => {
+  if (previous.conversationId !== input.conversationId || previous.streamId !== input.streamId
+    || previous.body !== input.body) {
+    throw new CommsMetaReplyError('SEND_KEY_REUSED')
+  }
+  const state = await recoverCommsReply(prisma, input.idempotencyKey)
+  if (state === 'sent') return { messageId: previous.id, deliveryState: 'sent' }
+  if (state === 'failed') {
+    const row = await prisma.commsMessage.findUniqueOrThrow({
+      where: { id: previous.id }, select: { deliveryErrorCode: true },
+    })
+    throw new CommsMetaReplyError(refusalFor(row.deliveryErrorCode))
+  }
+  return { messageId: previous.id, deliveryState: 'delivery_unknown' }
+}
+
+/**
+ * Meta confirmed the send. An echo that raced ahead of this answer may have
+ * stored the same message as sent from outside Nessie; that duplicate goes,
+ * under the locks intake takes, before this row takes Meta's id.
+ */
+const settleSent = (
+  prisma: PrismaClient,
+  input: CommsMetaReplyInput,
+  context: { endpointId: string; providerMessageId: string },
+) => prisma.$transaction(async (tx) => {
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${context.endpointId}))`
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${input.streamId}))`
+  await tx.commsMessage.deleteMany({
+    where: {
+      streamId: input.streamId, providerMessageId: context.providerMessageId,
+      kind: 'outbound', clientRequestId: null,
+    },
+  })
+  await settleCommsReply(tx, {
+    clientRequestId: input.idempotencyKey,
+    deliveryState: 'sent',
+    providerMessageId: context.providerMessageId,
+  })
+})
+
+const settleFailedCall = async (
+  prisma: PrismaClient,
+  input: CommsMetaReplyInput,
+  context: { endpointId: string; messageId: string },
+  error: unknown,
+): Promise<Result> => {
+  if (!(error instanceof MetaGraphError) || error.uncertain) {
+    // Meta may have sent it. Keep the claim; the echo settles it when it comes.
+    await settle(prisma, input.idempotencyKey, { deliveryState: 'delivery_unknown' })
+    const row = await prisma.commsMessage.findUniqueOrThrow({
+      where: { id: context.messageId }, select: { deliveryState: true },
+    })
+    if (row.deliveryState === 'sent') return { messageId: context.messageId, deliveryState: 'sent' }
+    throw new CommsMetaReplyError('DELIVERY_UNKNOWN')
+  }
+  await settle(prisma, input.idempotencyKey, { deliveryState: 'failed', deliveryErrorCode: error.code })
+  if (error.code === 'NEEDS_REAUTHORIZATION') {
+    await claimCommsEndpointHealth(prisma, {
+      endpointId: context.endpointId, next: 'provider_needs_reauthorization',
+    })
+  }
+  throw new CommsMetaReplyError(refusalFor(error.code))
+}
+
+/**
+ * Send one text reply to a Facebook or Instagram customer. Throws
+ * `CommsMetaReplyError`; every refusal after the claim settles the row
+ * `failed` and releases the stream claim, except an uncertain outcome, which
+ * settles `delivery_unknown` and keeps it.
+ */
+export const sendCommsMetaReply = async (
+  prisma: PrismaClient,
+  input: CommsMetaReplyInput,
+  deps: CommsMetaReplyDeps,
+): Promise<Result> => {
+  const now = () => deps.now?.() ?? new Date()
+  const previous = await prisma.commsMessage.findUnique({
+    where: { clientRequestId: input.idempotencyKey },
+    select: { id: true, conversationId: true, streamId: true, body: true },
+  })
+  if (previous) return replayed(prisma, input, previous)
+  const stream = await prisma.commsStream.findFirst({
+    where: {
+      id: input.streamId,
+      conversations: { some: { conversationId: input.conversationId } },
+      endpoint: { organizationId: input.organizationId },
+    },
+    select: {
+      customerAddress: true,
+      endpoint: { select: {
+        id: true, provider: true, status: true,
+        metaPageConnection: { select: { id: true, status: true, pageId: true } },
+      } },
+    },
+  })
+  const endpoint = stream?.endpoint
+  const connection = endpoint?.metaPageConnection
+  const provider = endpoint?.provider === 'facebook' || endpoint?.provider === 'instagram'
+    ? endpoint.provider : null
+  if (!stream || !endpoint || !provider || endpoint.status !== 'active' || connection?.status !== 'active') {
+    throw new CommsMetaReplyError('REPLY_UNAVAILABLE')
+  }
+  if (commsReplyLength(provider, input.body) > commsReplyLimit(provider)!.max) {
+    throw new CommsMetaReplyError('MESSAGE_TOO_LONG')
+  }
+  const context = { endpointId: endpoint.id, provider, humanAgentTag: deps.humanAgentTag }
+  if ((await windowFor(prisma, input, { ...context, now: now() })).state !== 'open') {
+    throw new CommsMetaReplyError('REPLY_WINDOW_CLOSED')
+  }
+  const claim = await claimCommsReply(prisma, {
+    ...input, endpointId: endpoint.id, now: now(),
+  })
+  if (claim === 'changed') throw new CommsMetaReplyError('CONVERSATION_CHANGED')
+  if (claim === 'limit') throw new CommsMetaReplyError('REPLY_LIMIT_REACHED')
+  const claimed = await prisma.commsMessage.findUniqueOrThrow({
+    where: { clientRequestId: input.idempotencyKey }, select: { id: true },
+  })
+  let authorized: boolean
+  try {
+    authorized = await input.authorize()
+  } catch (error) {
+    await settle(prisma, input.idempotencyKey, { deliveryState: 'failed' })
+    throw error
+  }
+  const pageToken = authorized
+    ? await openCommsMetaPageToken(prisma, { connectionId: connection.id }, deps) : null
+  if (!pageToken) {
+    await settle(prisma, input.idempotencyKey, { deliveryState: 'failed' })
+    throw new CommsMetaReplyError('REPLY_UNAVAILABLE')
+  }
+  const admission = await admitDispatch(prisma, input, { ...context, now: now() })
+  if (admission.refused) throw new CommsMetaReplyError(admission.refused)
+  let providerMessageId: string
+  try {
+    ({ messageId: providerMessageId } = await deps.client.sendText({
+      provider,
+      pageId: connection.pageId,
+      pageToken,
+      customerId: stream.customerAddress,
+      text: input.body,
+      humanAgent: admission.humanAgent,
+      metadata: input.idempotencyKey,
+    }))
+  } catch (error) {
+    return settleFailedCall(prisma, input, { endpointId: endpoint.id, messageId: claimed.id }, error)
+  }
+  await settleSent(prisma, input, { endpointId: endpoint.id, providerMessageId })
+  return { messageId: claimed.id, deliveryState: 'sent' }
+}
