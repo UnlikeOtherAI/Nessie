@@ -30,6 +30,13 @@ const ROW_TEST_IDS = {
   sidebar: 'agent-session-sidebar-row',
 } as const
 
+/** Each presentation's fold toggle (Tickets, Documents). */
+const FOLD_CLASSES = {
+  column: 'flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-[color:var(--tx3)] hover:bg-[color:var(--conversations-row-hover)]',
+  panel: 'flex min-h-11 w-full items-center gap-2 border-b border-[color:var(--sep)] px-3 text-left text-xs font-semibold uppercase tracking-[0.16em] text-[color:var(--tx3)] hover:bg-[color:var(--main-hover)]',
+  sidebar: 'admin-sb-item sidebar-child group text-xs text-[color:var(--tx3)]',
+} as const
+
 /** How often an open list asks again: closely only while a listed row is running. */
 export const openListCadence = (conversations: readonly { activeRun: unknown }[]): number =>
   conversationListCadence({ conversations, railPollMs: RAIL_POLL_MS, watchingPollMs: WATCHING_POLL_MS })
@@ -69,7 +76,8 @@ type AgentConversationListProps = {
   /**
    * `panel` for the rail's column and the agent page, `sidebar` for the
    * channel tree's compact children, `column` for an agent DM's own column and
-   * its Conversations tab: panel rows, paged by a quiet link.
+   * its Conversations section: titles alone as quiet rounded rows with no rule
+   * between them, paged by a quiet "Show more" row.
    */
   presentation?: 'column' | 'panel' | 'sidebar'
   /**
@@ -182,11 +190,50 @@ export const AgentConversationList = ({
       activeChannelId !== null && conversation.channel.id !== activeChannelId
     const age = formatConversationTime(conversation.lastActivityAt)
     const to = conversationPath(conversation)
+    const key = blink === null ? conversation.id : `${conversation.id}:${blink}`
+    const open = () => {
+      void navigate(to)
+      onSelect?.(conversation)
+    }
+    if (presentation === 'column') {
+      // A chat app's history row: the title alone, the run dot or unread count
+      // after it, and no rule between rows — the fill is the selection.
+      return (
+        <div key={key} role="listitem">
+          <button
+            aria-current={current ? 'true' : undefined}
+            className={[
+              'flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left',
+              current
+                ? 'bg-[color:var(--conversations-row-active)]'
+                : 'hover:bg-[color:var(--conversations-row-hover)] focus-visible:bg-[color:var(--conversations-row-hover)]',
+              blink === null ? '' : 'admin-attention-pulse',
+            ].filter(Boolean).join(' ')}
+            data-testid={ROW_TEST_IDS.column}
+            onClick={open}
+            type="button"
+            {...prewarmRowHandlers(prewarm, to)}
+          >
+            <span
+              className={[
+                'min-w-0 flex-1 truncate text-[color:var(--tx)]',
+                conversation.unreadCount > 0 ? 'font-semibold' : '',
+              ].filter(Boolean).join(' ')}
+            >
+              {conversationDisplayTitle(conversation)}
+            </span>
+            {running ? (
+              <span aria-hidden="true" className="h-2 w-2 flex-shrink-0 rounded-full bg-[color:var(--success)]" />
+            ) : (
+              <UnreadBadge value={conversation.unreadCount} />
+            )}
+            {running ? <span className="sr-only">{t('list.runningNow')}</span> : null}
+          </button>
+        </div>
+      )
+    }
     return (
-      <div
-        key={blink === null ? conversation.id : `${conversation.id}:${blink}`}
-        role="listitem"
-      >
+      <div key={key} role="listitem">
         <button
           aria-current={current ? 'true' : undefined}
           className={[
@@ -200,10 +247,7 @@ export const AgentConversationList = ({
           ].filter(Boolean).join(' ')}
           data-testid={ROW_TEST_IDS[presentation]}
           title={compact ? `${conversationDisplayTitle(conversation)} · ${conversationRoomLabel(conversation.channel)}` : undefined}
-          onClick={() => {
-            void navigate(to)
-            onSelect?.(conversation)
-          }}
+          onClick={open}
           type="button"
           {...prewarmRowHandlers(prewarm, to)}
         >
@@ -264,14 +308,13 @@ export const AgentConversationList = ({
     <div className="flex flex-col" data-testid={input.testId}>
       <button
         aria-expanded={input.open}
-        className={compact
-          ? 'admin-sb-item sidebar-child group text-xs text-[color:var(--tx3)]'
-          : 'flex min-h-11 w-full items-center gap-2 border-b border-[color:var(--sep)] px-3 text-left text-xs font-semibold uppercase tracking-[0.16em] text-[color:var(--tx3)] hover:bg-[color:var(--main-hover)]'}
+        className={FOLD_CLASSES[presentation]}
         onClick={() => input.setOpen(!input.open)}
         type="button"
       >
         <FontAwesomeIcon aria-hidden className="h-2.5 w-2.5" icon={input.open ? faChevronDown : faChevronRight} />
-        <span className="flex-1">{input.label}</span>
+        {/* Sized here: `button { font: inherit }` outranks a size on the button. */}
+        <span className={presentation === 'column' ? 'flex-1 text-xs' : 'flex-1'}>{input.label}</span>
         {/* Counted over the rows loaded so far: more may sit behind "Show older". */}
         <span
           className="font-normal normal-case tracking-normal"
@@ -325,13 +368,13 @@ export const AgentConversationList = ({
         </button>
       ) : null}
       {!preview && query.hasNextPage ? (
-        // The column's pager is a link, and its type is set on the wrapper:
-        // the admin's unlayered `button { font: inherit }` outranks any font
-        // utility written on the button itself.
-        <div className={presentation === 'column' ? 'px-3 py-3 text-sm font-medium' : 'p-3'}>
+        // The column's pager is one more quiet row, muted like a chat app's
+        // "Show more"; it takes its type from the list around it, since the
+        // admin's `button { font: inherit }` outranks a size on the button.
+        <div className={presentation === 'column' ? '' : 'p-3'}>
           <button
             className={presentation === 'column'
-              ? 'text-[color:var(--lnk)] hover:underline disabled:text-[color:var(--tx3)] disabled:no-underline'
+              ? 'flex w-full rounded-lg px-2 py-1.5 text-left text-[color:var(--tx2)] hover:bg-[color:var(--conversations-row-hover)] hover:text-[color:var(--tx)] disabled:text-[color:var(--tx3)]'
               : 'admin-button admin-button-secondary admin-button-compact'}
             data-testid="agent-conversation-list-more"
             disabled={query.isFetchingNextPage}

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { writeFile } from 'node:fs/promises'
 
 import { ALPHA_QUESTION, BETA_QUESTION, RENAMED_TITLE } from './fixture.mjs'
 
@@ -14,6 +15,15 @@ import { ALPHA_QUESTION, BETA_QUESTION, RENAMED_TITLE } from './fixture.mjs'
  * counts rows — and proves "Show more" reaches it and a search reaches rows no
  * page has loaded.
  */
+
+/** Every built-in palette (`THEME_IDS` less `organization` and `system`). */
+const BUILT_IN_THEMES = [
+  'nessie', 'nebula', 'midnight', 'daylight', 'blckwhte', 'forest', 'ocean',
+  'sunset', 'rose', 'graphite', 'sandstone', 'contrast',
+]
+
+/** The themes photographed as well as measured: light, navy, black, warm. */
+const SHOT_THEMES = ['nessie', 'midnight', 'contrast', 'sandstone']
 
 /** More than one page of history (`AGENT_CONVERSATION_BROWSER_PAGE_SIZE` is 30). */
 const ARCHIVE_COUNT = 34
@@ -101,7 +111,7 @@ export const exerciseHomeColumn = async ({ fixture, gallery, goto, prisma, scree
     assert.ok(firstPage.length > 20 && firstPage.length <= 30,
       `one page of history (${viewport}): ${firstPage.length}`)
     assert.ok(!firstPage.some((row) => row.includes(oldestTitle)), `the oldest is not loaded yet (${viewport})`)
-    assert.equal((await more.innerText()).trim(), 'Show more', `the pager is a link (${viewport})`)
+    assert.equal((await more.innerText()).trim(), 'Show more', `the pager is a quiet Show more row (${viewport})`)
     await more.click()
     await page.waitForFunction(
       ({ count, selector }) => document.querySelectorAll(selector).length > count,
@@ -146,6 +156,55 @@ export const exerciseHomeColumn = async ({ fixture, gallery, goto, prisma, scree
     'the conversation on screen is marked in the column')
   await desktop.screenshot({ path: `${screenshots}/home-column/desktop-conversation.png` })
   const renamedPath = new URL(desktop.url()).pathname
+
+  // The column is a plane one small step off the page in every theme: 1–10 %
+  // off the page's own colour, toward its text — darker on a light page,
+  // lighter on a dark one (`.agent-conversations-browser` in styles.css).
+  // `ThemeProvider` writes the account's theme back whenever its effect runs,
+  // so a reading counts only if the theme it names was still applied when it
+  // was taken — and the screenshot beside it too.
+  const originalTheme = await desktop.evaluate(() => document.documentElement.dataset.theme ?? '')
+  const readings = []
+  for (const theme of BUILT_IN_THEMES) {
+    let reading = null
+    for (let attempt = 0; attempt < 6 && !reading; attempt += 1) {
+      await desktop.evaluate((id) => { document.documentElement.dataset.theme = id }, theme)
+      // Theme colours are registered properties that ease over 300 ms.
+      await desktop.waitForTimeout(450)
+      reading = await desktop.evaluate((id) => {
+        if (document.documentElement.dataset.theme !== id) return null
+        const column = document.querySelector('[data-testid="agent-conversations-column"]')
+        const probe = document.createElement('div')
+        probe.style.background = 'var(--main)'
+        column.parentElement.appendChild(probe)
+        const channels = (value) => {
+          const numbers = (value.match(/-?[\d.]+/g) ?? []).map(Number)
+          return value.startsWith('color(') ? numbers.slice(0, 3).map((n) => n * 255) : numbers.slice(0, 3)
+        }
+        const read = {
+          page: channels(getComputedStyle(probe).backgroundColor),
+          plane: channels(getComputedStyle(column).backgroundColor),
+        }
+        probe.remove()
+        return read
+      }, theme)
+      if (reading && SHOT_THEMES.includes(theme)) {
+        await desktop.screenshot({ path: `${screenshots}/home-column/desktop-theme-${theme}.png` })
+        const stayed = await desktop.evaluate((id) => document.documentElement.dataset.theme === id, theme)
+        if (!stayed) reading = null
+      }
+    }
+    assert.ok(reading, `the ${theme} theme stayed applied long enough to be measured`)
+    const lightness = (rgb) => (rgb[0] + rgb[1] + rgb[2]) / 3 / 255
+    const delta = lightness(reading.plane) - lightness(reading.page)
+    readings.push({ theme, ...reading, delta: Number(delta.toFixed(4)) })
+    assert.ok(Math.abs(delta) >= 0.01 && Math.abs(delta) <= 0.1,
+      `the column is 1–10 % off the page in ${theme}: ${JSON.stringify({ ...reading, delta })}`)
+    assert.equal(delta > 0, lightness(reading.page) < 0.5,
+      `the column steps toward the text in ${theme}: lighter on a dark page, darker on a light one`)
+  }
+  await writeFile(`${screenshots}/home-column/theme-planes.json`, `${JSON.stringify(readings, null, 2)}\n`)
+  await desktop.evaluate((id) => { document.documentElement.dataset.theme = id }, originalTheme)
 
   // Inside a conversation, where there is no column, the list is still the
   // first section: narrowing a window must never take it away. The
