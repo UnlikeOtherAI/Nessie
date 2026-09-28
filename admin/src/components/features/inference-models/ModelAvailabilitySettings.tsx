@@ -11,6 +11,7 @@ import { ListToolbar } from '../../shared/ListToolbar'
 import { PaginationFooter } from '../../shared/PaginationFooter'
 import { SettingsPanel, type SettingsTabHostProps } from '../../shared/SettingsPanel'
 import { LocalInferenceEnablement } from '../local-inference/LocalInferenceEnablement'
+import { ModelTiersSettings } from '../model-tiers/ModelTiersSettings'
 import { useDebouncedValue } from '../../../hooks/useDebouncedValue'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useOrganizationAdministration } from '../../../facades/organization/hooks'
@@ -253,6 +254,9 @@ export const ModelAvailabilitySettings = ({
         {/* The policy for the scope as a whole comes first, so the toolbar
             below sits directly on the catalogue it filters. */}
         <OwnComputersPolicy {...(teamId ? { teamId } : {})} />
+
+        {/* What people are offered by name, chosen from the catalogue below. */}
+        <ModelTiersSettings {...(teamId ? { teamId } : {})} />
 
         <ListToolbar
           count={matchingLabel}
