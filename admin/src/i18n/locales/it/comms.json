@@ -237,10 +237,11 @@
       "open_one": "{{count}} conversazione aperta",
       "open_other": "{{count}} conversazioni aperte",
       "none": "Nessuna conversazione aperta",
-      "empty": "Nessun membro corrispondente",
+      "empty": "Ancora nessun membro del team",
       "loading": "Caricamento dei membri…",
       "error": "Impossibile caricare i membri del team.",
-      "open": "{{count}} conversazioni aperte"
+      "open": "{{count}} conversazioni aperte",
+      "noMatch": "Nessun membro corrisponde a questo stato"
     },
     "conversations": {
       "title": "Conversazioni",

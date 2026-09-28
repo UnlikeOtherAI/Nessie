@@ -239,10 +239,11 @@
       "open_few": "{{count}} otevřené konverzace",
       "open_other": "{{count}} otevřených konverzací",
       "none": "Žádné otevřené konverzace",
-      "empty": "Žádní odpovídající členové týmu",
+      "empty": "Zatím žádní členové týmu",
       "loading": "Načítám členy týmu…",
       "error": "Členy týmu se nepodařilo načíst.",
-      "open": "{{count}} otevřených konverzací"
+      "open": "{{count}} otevřených konverzací",
+      "noMatch": "Tomuto stavu neodpovídají žádní členové týmu"
     },
     "conversations": {
       "title": "Konverzace",

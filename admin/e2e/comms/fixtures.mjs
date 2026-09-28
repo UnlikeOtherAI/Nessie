@@ -140,6 +140,35 @@ export const createCommsFixtures = () => {
       enrolled = { ...enrolled, status: 'active', canReply: true, activatedAt: now }
       return json(route, { activated: true })
     }
+    // The Clients menu counts and the Dashboard's four reads.
+    if (pathname === '/api/comms/conversations/counts') {
+      return json(route, { all: 3, mine: 1, assigned: 1, unassigned: 2 })
+    }
+    if (pathname === '/api/comms/overview/queue') return json(route, {
+      counts: { open: 3, assigned: 1, unassigned: 2 }, page: 1, pageCount: 1,
+      rows: [{
+        id: ids.conversation, customerLabel: 'Casey Morgan', customerSeed: 'casey morgan', provider: 'email',
+        latestMessage: { kind: 'inbound', preview: 'Please check the launch date.', occurredAt: now },
+        oldestNeedsReplyAt: now, latestMessageAt: now, assignee: null,
+      }],
+    })
+    if (pathname === '/api/comms/overview/team') return json(route, {
+      members: [{ userId: ids.user, uoaSub: null, label: 'Alex Example', openAssigned: 1 }],
+    })
+    if (pathname === '/api/comms/overview/trend') {
+      const days = Number(url.searchParams.get('days') ?? 14)
+      return json(route, {
+        days: Array.from({ length: days }, (_, index) => ({
+          date: new Date(Date.UTC(2026, 8, 28 - days + 1 + index)).toISOString().slice(0, 10),
+          opened: (index * 3) % 5, closed: (index * 2) % 4,
+        })),
+        totals: { opened: 12, closed: 9 }, previous: { opened: 10, closed: 12 },
+      })
+    }
+    if (pathname === '/api/comms/overview/lifecycle') return json(route, {
+      state: 'ready', teamId: ids.team, provider: 'hubspot', total: 30,
+      stages: [{ key: 'lead', label: 'Lead', count: 18 }, { key: 'customer', label: 'Customer', count: 12 }],
+    })
     if (pathname === '/api/comms/conversations' && method === 'GET') return json(route, {
       conversations: [conversation, {
         ...conversation, id: '99999999-9999-4999-8999-999999999991',

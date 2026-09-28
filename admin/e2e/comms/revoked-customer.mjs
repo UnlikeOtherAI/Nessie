@@ -50,7 +50,7 @@ const run = async () => {
     page.on('pageerror', (error) => errors.push(String(error)))
     await page.goto(`${adminUrl}/comms`, { waitUntil: 'domcontentloaded' })
     await page.getByText('Casey Morgan').first().waitFor()
-    await page.getByRole('link', { name: 'Customers', exact: true }).click()
+    await page.getByRole('link', { name: 'Contacts', exact: true }).click()
     await page.getByRole('link', { name: 'Casey Morgan' }).waitFor()
     await page.getByRole('link', { name: 'Casey Morgan' }).click()
     await page.getByRole('heading', { name: 'Casey Morgan' }).waitFor()

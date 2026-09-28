@@ -59,7 +59,7 @@ const QueueRow = ({ now, row }: { now: number; row: CommsOverviewQueueRow }) => 
           ) : null}
         </div>
       </div>
-      <div className="flex w-[118px] shrink-0 flex-col items-end gap-1 sm:w-[140px]">
+      <div className="flex max-w-[112px] shrink-0 flex-col items-end gap-1 sm:w-[140px] sm:max-w-none">
         {row.oldestNeedsReplyAt ? (
           <span
             className="flex items-center gap-1 text-xs tabular-nums text-[color:var(--tx3)]"
@@ -82,7 +82,8 @@ const QueueRow = ({ now, row }: { now: number; row: CommsOverviewQueueRow }) => 
           ) : (
             <UserRound aria-hidden="true" className="h-4 w-4 shrink-0 text-[color:var(--tx3)]" strokeWidth={1.8} />
           )}
-          <span className="truncate">{row.assignee?.label || t('reader.unassigned')}</span>
+          {/* A phone keeps the picture and leaves the room to the message. */}
+          <span className="sr-only sm:not-sr-only sm:truncate">{row.assignee?.label || t('reader.unassigned')}</span>
         </span>
       </div>
     </Link>

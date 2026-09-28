@@ -118,7 +118,7 @@ export const TeamMembersCard = ({
             )
           }) : (
             <div className="flex flex-1 items-center justify-center text-sm text-[color:var(--tx3)]">
-              {t('dashboard.members.empty')}
+              {filters.status ? t('dashboard.members.noMatch') : t('dashboard.members.empty')}
             </div>
           )}
         </QueryState>
