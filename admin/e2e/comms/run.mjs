@@ -47,6 +47,8 @@ const run = async () => {
       if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`)
     })
     await page.goto(`${adminUrl}/comms`, { waitUntil: 'domcontentloaded' })
+    // A wide layout pins the Clients menu, so its root forwards to the Inbox.
+    await page.waitForURL((url) => url.pathname === '/comms/inbox')
     try {
       await page.getByText('Casey Morgan').first().waitFor()
     } catch (error) {
@@ -89,10 +91,10 @@ const run = async () => {
     await shot(page, 'customers-desktop')
     const desktopMenu = page.getByRole('navigation', { name: 'Clients' })
     await desktopMenu.getByRole('link', { name: 'Inbox', exact: true }).click()
-    await page.waitForURL((url) => url.pathname === '/comms')
+    await page.waitForURL((url) => url.pathname === '/comms/inbox')
     await page.getByText('Select a conversation').waitFor()
-    await desktopMenu.locator('a[aria-current="page"][href="/comms?view=all"]').waitFor()
-    await desktopMenu.locator('a.active-parent[href="/comms"]').waitFor()
+    await desktopMenu.locator('a[aria-current="page"][href="/comms/inbox?view=all"]').waitFor()
+    await desktopMenu.locator('a.active-parent[href="/comms/inbox"]').waitFor()
     assert(await desktopMenu.locator('a[href="/comms/customers"][aria-current]').count() === 0,
       'Customers stayed current after Inbox')
     // Off the row, and past the sidebar's 120ms highlight fade, so the shot is the settled menu.
@@ -202,22 +204,22 @@ const run = async () => {
 
     const phoneFixture = createCommsFixtures()
     const phone = await createPage(browser, phoneFixture, 320, 700)
+    // The Clients tab's page is its menu, as Channels' and Projects' are.
     await phone.page.goto(`${adminUrl}/comms`, { waitUntil: 'domcontentloaded' })
-    await phone.page.getByText('Casey Morgan').first().waitFor()
-    await shot(phone.page, 'inbox-phone-320')
-    await phone.page.getByRole('button', { name: 'Open navigation' }).click()
     const clientsMenu = phone.page.getByRole('navigation', { name: 'Clients' })
-    await clientsMenu.waitFor()
-    await phone.page.waitForFunction(() => {
-      const menu = document.querySelector('nav[aria-label="Clients"]')
-      return menu && menu.getBoundingClientRect().left >= -1
-    })
+    await clientsMenu.getByRole('link', { name: 'Customers' }).waitFor()
+    assert(await phone.page.getByRole('button', { name: 'Open navigation' }).count() === 0,
+      'The Clients root still hides its menu behind a drawer')
     await shot(phone.page, 'clients-menu-phone-320')
     await clientsMenu.getByRole('link', { name: 'Customers' }).click()
     await phone.page.waitForURL('**/comms/customers')
     await phone.page.getByRole('heading', { name: 'Customers' }).waitFor()
-    await phone.page.goBack()
+    await phone.page.getByRole('button', { name: 'Back to Clients' }).click()
+    await phone.page.waitForURL((url) => url.pathname === '/comms')
+    await clientsMenu.getByRole('link', { name: 'All', exact: true }).click()
+    await phone.page.waitForURL((url) => url.pathname === '/comms/inbox')
     await phone.page.getByText('Casey Morgan').first().waitFor()
+    await shot(phone.page, 'inbox-phone-320')
     await phone.page.locator('a[href^="/comms/conversations/"]').first().click()
     await phone.page.getByRole('textbox', { name: 'Reply' }).fill('Phone draft stays with this conversation.')
     await shot(phone.page, 'conversation-phone-320')
@@ -242,6 +244,42 @@ const run = async () => {
     assert(!await phone.page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth),
       '320px channel health overflows horizontally')
     await phone.context.close()
+
+    // The iPhone app draws its own bar and no web header, so a menu behind the
+    // header's drawer doorway could never open there: the tab lands on it.
+    const iosFixture = createCommsFixtures()
+    const ios = await createPage(browser, iosFixture, 390, 844)
+    await ios.context.addInitScript(() => {
+      window.__nessieScreenBars = []
+      window.__nessieNativeShell = { formFactor: 'phone', platform: 'ios' }
+      window.ReactNativeWebView = {
+        postMessage: (raw) => {
+          try {
+            const message = JSON.parse(raw)
+            if (message.type === 'nessie:screen-bar') window.__nessieScreenBars.push(message)
+          } catch { /* not a bar message */ }
+        },
+      }
+    })
+    await ios.page.goto(`${adminUrl}/comms`, { waitUntil: 'domcontentloaded' })
+    const iosMenu = ios.page.getByRole('navigation', { name: 'Clients' })
+    await iosMenu.getByRole('link', { name: 'Inbox', exact: true }).waitFor()
+    // The app injects its tab bar's height (49pt bar + 34pt home indicator);
+    // the pinned Settings rows must end above it, not under the glass.
+    await ios.page.addStyleTag({ content: ':root { --nessie-native-phone-tabbar-clearance: 83px; }' })
+    const customerRecords = iosMenu.getByRole('link', { name: 'Customer records' })
+    await customerRecords.scrollIntoViewIfNeeded()
+    const rowBottom = (await customerRecords.boundingBox()).y + (await customerRecords.boundingBox()).height
+    assert(rowBottom <= 844 - 83, `Customer records ends at ${rowBottom}px, under the iPhone tab bar`)
+    await shot(ios.page, 'clients-tab-iphone-app')
+    await iosMenu.getByRole('link', { name: 'Inbox', exact: true }).click()
+    await ios.page.waitForURL((url) => url.pathname === '/comms/inbox')
+    await ios.page.getByText('Casey Morgan').first().waitFor()
+    // The native bar's Back is what returns to the menu there.
+    await ios.page.waitForFunction(() => window.__nessieScreenBars
+      .some((message) => message.back?.label === 'Back to Clients'))
+    await shot(ios.page, 'inbox-iphone-app')
+    await ios.context.close()
     process.stdout.write(`Clients browser workflow passed. Screenshots: ${shots}\n`)
   } finally {
     await browser.close()
