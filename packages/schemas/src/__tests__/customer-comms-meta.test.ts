@@ -113,6 +113,15 @@ test('a connect session refuses an unknown status or failure code', () => {
   assert.equal(CommsMetaConnectSessionSchema.safeParse({
     ...base, status: 'failed', failureCode: 'access_denied',
   }).success, false)
+  assert.equal(CommsMetaConnectSessionSchema.safeParse({
+    ...base,
+    status: 'authorized',
+    pages: [{
+      pageId: '101', pageName: 'Harbour Books',
+      facebook: { available: false, reason: 'banned', endpointId: null },
+      instagram: null,
+    }],
+  }).success, false, 'an unavailable account names one of the three reasons')
 })
 
 test('completing a connect is strict and bounded', () => {
