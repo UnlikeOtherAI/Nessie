@@ -3,24 +3,29 @@ import type { FastifyInstance } from 'fastify'
 import {
   AgentConversationRecordSchema,
   AgentIdSchema,
+  ChannelIdSchema,
   CHAT_MESSAGE_MAX_CHARS,
   detectSecrets,
   isAdminActor,
   PERSON_MESSAGE_AUTHORSHIP,
   RenameThreadBodySchema,
+  SetConversationStartBodySchema,
   StartAgentConversationBodySchema,
   ThreadIdSchema,
 } from '@nessie/schemas'
 import {
   listAgentConversationsForUser,
   loadConversationForUser,
+  publishConversationUpdated,
   renameThreadForUser,
+  setConversationStartForUser,
   startAgentConversation,
 } from '@nessie/team-admin'
 
 import { ListAgentConversationsQuerySchema } from '../contracts/agent-conversations.js'
 import { ThreadMessageRecordSchema } from '../contracts/messaging.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { emitAuditEvent } from '../services/audit.js'
 import { createThreadMessage } from '../services/message-create.js'
 import { ChannelPostForbiddenError } from '../services/channel-posting-policy.js'
 import { deliverCreatedMessage } from '../services/message-delivery.js'
@@ -31,7 +36,7 @@ import type { RouteDeps } from './types.js'
 /**
  * Conversations with an agent.
  *
- * Four reads and writes over one idea: a conversation is a `Thread` whose
+ * The reads and writes over one idea: a conversation is a `Thread` whose
  * `agentId` names who it is with (docs/plans/2026-09-08-agent-conversations.md).
  * Every decision — who may see a thread, which threads are an agent's, where a
  * new one may start, what a title is — lives in `@nessie/team-admin` so the
@@ -280,7 +285,66 @@ export const registerAgentConversationRoutes = (
       sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')
       return reply
     }
+    // The room's other open screens — this person's other devices included —
+    // learn the new name the way they learn the model's: a content-free event,
+    // then their own entitled read. A dropped announcement costs a refresh.
+    await publishConversationUpdated(realtimeHub, {
+      agentId: conversation.agentId,
+      channelId: conversation.channel.id,
+      threadId: conversation.id,
+    }).catch((error: unknown) => {
+      request.log.error({ err: error, threadId }, '[conversations] conversation.updated publish failed')
+    })
     return createApiResponse(AgentConversationRecordSchema.parse(conversation))
+  })
+
+  // The reader's own choice for one agent DM: pressing its entry opens the
+  // latest conversation instead of the home. The switch on the home writes it;
+  // the rule is `setConversationStartForUser`.
+  app.patch('/api/channels/:channelId/conversation-start', async (request, reply) => {
+    const actorContext = requireActorContext(request, reply)
+    if (!actorContext) return reply
+    if (!requireUserActor(actorContext, reply)) return reply
+
+    const { channelId } = request.params as { channelId: string }
+    if (!ChannelIdSchema.safeParse(channelId).success) {
+      sendApiError(reply, 404, 'CHANNEL_MEMBER_NOT_FOUND', 'Channel membership not found')
+      return reply
+    }
+    const body = parseInput(SetConversationStartBodySchema, request.body, reply)
+    if (!body) return reply
+
+    const outcome = await setConversationStartForUser(prisma, {
+      channelId,
+      organizationId: actorContext.tenant.organizationId,
+      startWithLatestConversation: body.startWithLatestConversation,
+      userId: actorContext.actor.actorId,
+    })
+    if (outcome.kind === 'not_found') {
+      sendApiError(reply, 404, 'CHANNEL_MEMBER_NOT_FOUND', 'Channel membership not found')
+      return reply
+    }
+    if (outcome.kind === 'not_agent_dm') {
+      sendApiError(
+        reply,
+        409,
+        'CHANNEL_NOT_AGENT_DM',
+        'Only a direct message with an agent has conversations to start with.',
+      )
+      return reply
+    }
+    await emitAuditEvent(prisma, {
+      actorContext,
+      action: 'channel.updated',
+      resourceId: channelId,
+      resourceType: 'channel',
+      outcome: 'success',
+      metadata: {
+        setting: 'conversation_start',
+        startWithLatestConversation: outcome.startWithLatestConversation,
+      },
+    })
+    return createApiResponse({ startWithLatestConversation: outcome.startWithLatestConversation })
   })
 
   app.get('/api/threads/:threadId/conversation', async (request, reply) => {

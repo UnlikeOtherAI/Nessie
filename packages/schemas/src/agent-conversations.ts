@@ -23,8 +23,10 @@ import { TicketWorkThreadRefSchema } from './ticket-work-view.js'
  * room, which is what makes the rooms an agent works in look like the
  * conversations they are.
  *
- * Every field here is stated by the server from rows it read. Nothing is
- * composed from message content and nothing is inferred by a model.
+ * Every field here is stated by the server from rows it read. The one field a
+ * model may have written is the stored `title` (see
+ * `CONVERSATION_TITLE_MAX_WORDS`); nothing else is composed from message
+ * content or inferred by a model.
  */
 
 /** How long a list/card preview of the newest readable message may be. */
@@ -33,6 +35,12 @@ export const CONVERSATION_PREVIEW_MAX_CHARS = 120
 export const CONVERSATION_PROGRESS_LINE_MAX_CHARS = 160
 /** The longest a conversation title may be, derived or typed. */
 export const CONVERSATION_TITLE_MAX_CHARS = 80
+/**
+ * The most words a title the platform writes may have: the interim one taken
+ * from the first message and the short one the model gives it after. A title a
+ * person types is theirs and is bound by `CONVERSATION_TITLE_MAX_CHARS` alone.
+ */
+export const CONVERSATION_TITLE_MAX_WORDS = 8
 /** The longest search a conversation list accepts — past any title, and past what anyone types. */
 export const CONVERSATION_SEARCH_MAX_CHARS = 200
 
@@ -148,6 +156,16 @@ export const RenameThreadBodySchema = z.object({
   title: z.string().trim().min(1).max(CONVERSATION_TITLE_MAX_CHARS),
 }).strict()
 export type RenameThreadBody = z.infer<typeof RenameThreadBodySchema>
+
+/**
+ * `PATCH /api/channels/:channelId/conversation-start` — whether pressing this
+ * agent DM's entry opens its latest conversation instead of its home. The
+ * reader's own, per DM (`channel_members.start_with_latest_conversation`).
+ */
+export const SetConversationStartBodySchema = z.object({
+  startWithLatestConversation: z.boolean(),
+}).strict()
+export type SetConversationStartBody = z.infer<typeof SetConversationStartBodySchema>
 
 /** Cached private questions on an agent's conversation home. */
 export const AgentConversationSuggestionsSchema = z.object({

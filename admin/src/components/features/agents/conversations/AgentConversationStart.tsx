@@ -22,12 +22,14 @@ export type ConversationNudge = { conversationId: string; press: number }
  *
  * The conversation is created empty, in the room the reader is standing in, and
  * the caret lands in its composer. The server refuses to stack a second empty
- * conversation (`startAgentConversation` → `reused`), and a refusal nobody can
- * read is a button that looks broken — so the `nudge` names the one that came
- * back: the list blinks its row (`flash`) and the notice says why, in the
+ * conversation (`startAgentConversation` → `reused`). From anywhere else that
+ * is invisible — the empty one is in no list until its owner stands in it — so
+ * the reader simply lands in it. Pressed while already standing in it, a
+ * refusal nobody can read would be a button that looks broken, so the `nudge`
+ * names it: the list blinks its row (`flash`) and the notice says why, in the
  * agent's own voice. The `press` count is what restarts the blink: pressing
- * again on the same conversation re-keys its row, so the animation plays from
- * the top instead of standing still on a class that never changed.
+ * again re-keys its row, so the animation plays from the top instead of
+ * standing still on a class that never changed.
  */
 export const useAgentConversationStart = (input: {
   agentId: string
@@ -58,20 +60,23 @@ export const useAgentConversationStart = (input: {
           setError(formErrorMessage(cause, t('panel.startFailed')))
         },
         onSuccess: (result) => {
-          // Nothing was opened: this person's last conversation here has still
-          // had nothing said in it, and that is the one that came back.
-          if (result.reused) {
-            setNudge((previous) => ({
-              conversationId: result.conversation.id,
-              press: (previous?.press ?? 0) + 1,
-            }))
-          } else {
-            setNudge(null)
-          }
           // Already standing in it — the press before this one brought them
           // here — so there is nowhere to go and no second history entry to
-          // leave behind on the way.
-          if (result.conversation.id === input.activeThreadId) return
+          // leave behind on the way. That is the one press that opens nothing
+          // the reader can see, so it is the one that says why.
+          if (result.conversation.id === input.activeThreadId) {
+            if (result.reused) {
+              setNudge((previous) => ({
+                conversationId: result.conversation.id,
+                press: (previous?.press ?? 0) + 1,
+              }))
+            }
+            return
+          }
+          // An empty conversation handed back from elsewhere is, to this
+          // reader, simply their new one: no list shows it until they stand in
+          // it, so there is nothing to point back at.
+          setNudge(null)
           // The reader is here to say the first thing, so the composer takes
           // the caret on arrival (`conversation-intent.ts`).
           void navigate(conversationPath(result.conversation), { state: focusComposerState() })

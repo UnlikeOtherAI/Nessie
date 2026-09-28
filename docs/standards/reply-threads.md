@@ -51,14 +51,31 @@ thread of a room keeps `agent_id NULL` and is not "with" anyone.
 `startedByUserId` records who opened it, which is what the rename door reads.
 
 **Titles.** A conversation opened empty carries the placeholder until somebody
-speaks: the first top-level `user` message in a thread with `agent_id` whose
-title is still the default becomes its title
-(`titleConversationFromFirstMessage` in `api/src/services/message-create.ts`,
-through the same `deriveConversationTitle` `startAgentConversation` uses, and
-reported once on that send's 201 as `conversationTitle`), and after that only
-the person who started it or someone who can manage its room may rename it —
-the doorway is the conversation header's **Rename** action
-(`admin/src/components/features/channels/rename-conversation.ts`).
+speaks. The first top-level `user` message in a thread with `agent_id` whose
+title is still NULL names it at once with its own first line, clipped to
+`CONVERSATION_TITLE_MAX_WORDS` (8) words and 80 characters
+(`nameConversationFromMessage` and `deriveConversationTitle` in
+`packages/team-admin/src/conversation-title.ts`, the one helper
+`startAgentConversation` uses too; reported once on that send's 201 as
+`conversationTitle`). That is the interim title: the same transaction enqueues
+`conversation.title` (keyed on the message), and the worker
+(`worker/src/control/conversation-title.ts`) asks the shared model for a name
+of four or five words from that one message, clips it the same way, and swaps
+it in only while the interim title still stands — the guard is the title
+itself, so a rename made meanwhile wins. A conversation started *with* its
+first message (the home's suggestions, `POST …/conversations` with `message`)
+was named at creation and enqueues the same job when that message lands.
+With no model, no session identity where Ledger signs, or an answer that is
+not a title, the interim title stays. Every title change — the model's and a
+rename — publishes the content-free `conversation.updated` on the room's
+channel scope (`publishConversationUpdated`), so an open header and the agent's
+lists refetch it through their own entitled reads. After that only the person
+who started it or someone who can manage its room may rename it — the doorway
+is the conversation header's **Rename** action
+(`admin/src/components/features/channels/rename-conversation.ts`). A title a
+person types is theirs: nothing replaces it, and it is bound by length alone.
+The assistant's `agent_conversation_start` names its conversation from its
+opener with the same helper and asks for no model title.
 
 **Previews.** A conversation's `lastMessagePreview` is the newest message *this
 viewer* may read — `resolveDisclosureViewer` + `viewerSatisfiesBasis`, the same
@@ -77,7 +94,13 @@ General thread of a channel holding an `agent_bindings` row for X whose
 `principalUserId` is `NULL` or equals V. The second arm is what puts the rooms
 an agent merely works in on its list (they are conversations too); the
 `principalUserId` clause is what keeps one person's Personal Assistant presence
-in a shared room out of another person's list. X itself is resolved as
+in a shared room out of another person's list. A conversation is listed only
+once something has been said in it (any message — the same structural fact the
+start door calls empty): the one "New conversation" just opened is shown only
+to the person standing in it, as the first row of every list on their screen
+(`unlistedStandingConversation`, `AgentConversationList`), and leaving it is
+what makes it go. It is not deleted — the start door hands the same thread back
+to its owner's next bare start. X itself is resolved as
 `{ id: X, organizationId: { in: [tenant, null] } }` rather than through
 `isAgentAccessibleToActor`, which refuses every system-managed agent and would
 404 the assistant in its own DM; an agent the viewer cannot otherwise see
@@ -160,6 +183,22 @@ shared rooms, where agents do not have a dedicated DM row in the sidebar, and
 it still lists every room's. In an agent DM the Conversations rail, phone
 header action and info action are hidden; Browser remains available when the
 agent has that grant.
+
+**Where the agent's entry lands.** The home's bottom-right switch, **Start
+with the latest conversation**, is the reader's own choice for that DM,
+stored on their membership beside `muted`
+(`channel_members.start_with_latest_conversation`, projected as
+`ChannelRecord.startWithLatestConversation`, written by
+`PATCH /api/channels/:channelId/conversation-start` through
+`setConversationStartForUser`, which refuses a room with no agent in it). On,
+pressing the agent's sidebar entry — every layout's, the phone's list
+included — opens the DM's latest conversation instead of its home: the first
+row of the DM's own list, asked for afresh and skipping a ticket's or a
+document's thread (`useAgentDmEntry`, `useLatestAgentConversation`). With
+nothing said in the DM yet it opens the home. Pressed while already in that
+DM, the entry opens the home, which is where the choice is unmade; on a phone,
+Back from the conversation reaches it too. Only the newest press navigates, so
+a slow answer never pulls the reader back from somewhere they went since.
 
 ## One-on-one rooms
 

@@ -12,7 +12,9 @@
     "description": "Choisissez une conversation à gauche ou commencez-en une nouvelle. Chaque conversation garde son propre contexte.",
     "descriptionTab": "Choisissez une conversation dans l’onglet Conversations ou commencez-en une nouvelle. Chaque conversation garde son propre contexte.",
     "descriptionFirst": "Commencez une conversation pour démarrer. Chaque conversation garde son propre contexte.",
-    "tryAsking": "Essayez de demander"
+    "tryAsking": "Essayez de demander",
+    "startWithLatest": "Commencer par la dernière conversation",
+    "startWithLatestFailed": "Impossible d’enregistrer ce choix. Réessayez."
   },
   "panel": {
     "back": "Retour à la conversation",
