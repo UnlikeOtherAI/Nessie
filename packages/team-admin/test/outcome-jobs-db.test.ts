@@ -4,6 +4,7 @@ import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { approveOutcomeJobSetup, assertOutcomeJobSpecialistInvocation,
+  bindOutcomeJobSetupCard,
   claimOutcomeJobAccessContinuation, finishOutcomeJob,
   proposeOutcomeJobSetup, recordOutcomeJobAccessBlock, stopOutcomeJob } from '../src/outcome-jobs.js'
 
@@ -84,6 +85,58 @@ dbTest('a reviewed setup cannot be approved by a model-supplied response id', as
     await assert.rejects(approveOutcomeJobSetup(prisma, f.actor(), f.job.id, {
       revisionId: revision.id, responseMessageId: randomUUID(),
     }), { code: 'OUTCOME_JOB_PROPOSAL_STALE' })
+  })
+})
+
+dbTest('one reviewed private specialist materializes in the origin team and reapproval is idempotent', async () => {
+  await withJob(async (prisma, f) => {
+    const revision = await proposeOutcomeJobSetup(prisma, f.actor(), f.job.id, {
+      scope: { resourceRefs: [], allowedActions: [], audience: { kind: 'private' } },
+      budget: { currency: 'USD', maxTokens: 1000 },
+      members: [{ coordinatorAgentId: f.lead.id, proposedAgentKey: 'reader',
+        purpose: 'Read source', lifetime: 'job_only' }],
+      proposedAgents: [{ key: 'reader', name: 'Reader', role: 'Researcher',
+        instructions: 'Read the source.', toolIds: [] }],
+      deliverables: ['Answer in chat'],
+    })
+    const thread = await prisma.thread.findUniqueOrThrow({ where: { id: f.job.originThreadId },
+      select: { channelId: true, channel: { select: { teamId: true } } } })
+    const postingRun = await prisma.run.create({ data: {
+      agentId: f.lead.id, threadId: f.job.originThreadId, outcomeJobId: f.job.id,
+      status: 'completed',
+    } })
+    const cardMessage = await prisma.message.create({ data: {
+      threadId: f.job.originThreadId, agentId: f.lead.id, role: 'assistant', content: 'Review this team',
+    } })
+    const response = await prisma.message.create({ data: {
+      threadId: f.job.originThreadId, userId: f.userId, role: 'user', content: 'Accept',
+    } })
+    const card = await prisma.agentCard.create({ data: {
+      organizationId: f.organizationId, channelId: thread.channelId,
+      threadId: f.job.originThreadId, agentId: f.lead.id, runId: postingRun.id,
+      messageId: cardMessage.id, responseMessageId: response.id,
+      respondentUserIds: [f.userId], spec: {}, status: 'open',
+      preparedActions: { accept: { tool: 'outcome_job_approve',
+        arguments: { jobId: f.job.id, revisionId: revision.id } } },
+    } })
+    await bindOutcomeJobSetupCard(prisma, f.job.id, revision.id, card.id)
+    await prisma.agentCard.update({ where: { id: card.id }, data: {
+      status: 'resolved', resolvedActionKey: 'accept', resolvedByUserId: f.userId,
+      resolvedAt: new Date(),
+    } })
+    const approve = () => approveOutcomeJobSetup(prisma, f.actor(), f.job.id, {
+      revisionId: revision.id, responseMessageId: response.id,
+    })
+    assert.equal((await approve()).status, 'working')
+    assert.equal((await approve()).status, 'working')
+    const configured = await prisma.outcomeJobConfiguredAgent.findFirstOrThrow({ where: {
+      outcomeJobId: f.job.id, proposedKey: `proposed:${revision.id}:reader`,
+    } })
+    const created = await prisma.agent.findUniqueOrThrow({ where: { id: configured.plannedAgentId } })
+    assert.equal(created.teamId, thread.channel.teamId)
+    assert.equal(created.visibility, 'private')
+    assert.ok(created.homeChannelId)
+    assert.equal(await prisma.outcomeJobConfiguredAgent.count({ where: { outcomeJobId: f.job.id } }), 1)
   })
 })
 
