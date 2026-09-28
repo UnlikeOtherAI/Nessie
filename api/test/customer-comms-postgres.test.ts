@@ -2,112 +2,16 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
-import { PrismaClient } from '@prisma/client'
-import { ConnectedMailError, sendConnectedMailboxMail } from '@nessie/team-admin'
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import {
+  ConnectedMailError, recoverCommsReply, sendConnectedMailboxMail,
+} from '@nessie/team-admin'
 
 import { loadCommsConversationAccess } from '../src/services/comms/access.js'
 import { syncCommsMailboxEndpoint } from '../src/services/comms/mailbox-sync.js'
 
+import { actor, withFixture } from './comms-fixture.js'
+
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
-
-const withFixture = async (run: (fixture: {
-  prisma: PrismaClient
-  organizationId: string
-  teamId: string
-  memberId: string
-  outsiderId: string
-  mailboxId: string
-  endpointId: string
-  streamId: string
-  conversationId: string
-}) => Promise<void>) => {
-  const prisma = new PrismaClient()
-  const suffix = randomUUID()
-  const member = await prisma.user.create({
-    data: { email: `comms-member-${suffix}@example.test`, displayName: 'Comms member' },
-  })
-  const outsider = await prisma.user.create({
-    data: { email: `comms-outsider-${suffix}@example.test`, displayName: 'Other member' },
-  })
-  const organization = await prisma.organization.create({
-    data: { name: `Comms fixture ${suffix}` },
-  })
-  try {
-    await prisma.organizationMember.createMany({
-      data: [
-        { organizationId: organization.id, userId: member.id, role: 'admin' },
-        { organizationId: organization.id, userId: outsider.id, role: 'admin' },
-      ],
-    })
-    const project = await prisma.project.create({
-      data: { organizationId: organization.id, name: 'Support' },
-    })
-    const team = await prisma.team.create({
-      data: { projectId: project.id, name: 'Support' },
-    })
-    await prisma.teamMember.create({ data: { teamId: team.id, userId: member.id } })
-    const mailbox = await prisma.mailboxConnection.create({
-      data: {
-        organizationId: organization.id,
-        teamId: team.id,
-        label: 'Help',
-        address: `help-${suffix}@example.test`,
-        imapHost: 'imap.example.test',
-        imapPort: 993,
-        smtpHost: 'smtp.example.test',
-        smtpPort: 587,
-        username: `help-${suffix}@example.test`,
-        status: 'active',
-      },
-    })
-    const endpoint = await prisma.commsEndpoint.create({
-      data: {
-        organizationId: organization.id,
-        teamId: team.id,
-        provider: 'email',
-        externalAccountId: mailbox.id,
-        mailboxConnectionId: mailbox.id,
-        label: 'Help',
-        address: mailbox.address,
-        status: 'read_only',
-        createdAt: new Date(Date.now() - 86_400_000),
-      },
-    })
-    const conversation = await prisma.commsConversation.create({
-      data: { organizationId: organization.id, topic: 'Printer support', state: 'resolved' },
-    })
-    const stream = await prisma.commsStream.create({
-      data: {
-        endpointId: endpoint.id,
-        externalStreamId: 'existing-thread',
-        customerAddress: 'customer@example.test',
-        conversations: { create: { conversationId: conversation.id } },
-      },
-    })
-    await run({
-      prisma,
-      organizationId: organization.id,
-      teamId: team.id,
-      memberId: member.id,
-      outsiderId: outsider.id,
-      mailboxId: mailbox.id,
-      endpointId: endpoint.id,
-      streamId: stream.id,
-      conversationId: conversation.id,
-    })
-  } finally {
-    await prisma.organization.delete({ where: { id: organization.id } })
-    await prisma.user.deleteMany({ where: { id: { in: [member.id, outsider.id] } } })
-    await prisma.$disconnect()
-  }
-}
-
-const actor = (organizationId: string, userId: string): AuthorizedActionContext => ({
-  actor: { actorType: 'user', actorId: userId, roles: ['admin'] },
-  tenant: { organizationId },
-  actionContext: { requestId: randomUUID() },
-})
 
 databaseTest('team entitlement grants read, responder grant is required for work', async () => {
   await withFixture(async (fixture) => {
@@ -344,21 +248,34 @@ databaseTest('mail refresh dedupes replay and keeps original obligation across o
 
 databaseTest('provider replay reconciles an uncertain reply without a second send', async () => {
   await withFixture(async (fixture) => {
-    const { prisma, endpointId, streamId, conversationId, organizationId, memberId } = fixture
+    const {
+      prisma, endpointId, streamId, conversationId, organizationId, memberId, mailboxId,
+    } = fixture
     const mailbox = await prisma.mailboxConnection.findUniqueOrThrow({
       where: { id: fixture.mailboxId }, select: { address: true },
     })
+    const key = randomUUID()
+    const tiedAt = new Date(Date.now() - 60_000)
     const inbound = await prisma.commsMessage.create({ data: {
       conversationId, streamId, kind: 'inbound', body: 'Please help',
       providerMessageId: 'inbound-1', rfcMessageId: 'inbound-1@example.test',
-      occurredAt: new Date(Date.now() - 60_000),
+      occurredAt: tiedAt, replyClaimId: key,
     } })
-    const key = randomUUID()
     const outgoing = await prisma.commsMessage.create({ data: {
       conversationId, streamId, kind: 'outbound', body: 'We can help',
       clientRequestId: key, replyToMessageId: inbound.id,
-      rfcMessageId: 'nessie-uncertain@example.test',
       occurredAt: new Date(), deliveryState: 'delivery_unknown',
+    } })
+    const action = await prisma.mailboxSendAction.create({ data: {
+      id: randomUUID(), organizationId, ownerUserId: memberId,
+      connectionId: mailboxId, clientRequestId: key,
+      contentFingerprint: 'provider-replay-fixture',
+      messageId: 'nessie-uncertain@example.test', state: 'delivery_unknown',
+    } })
+    const later = await prisma.commsMessage.create({ data: {
+      conversationId, streamId, kind: 'inbound', body: 'One more thing',
+      providerMessageId: 'inbound-later', rfcMessageId: 'later@example.test',
+      occurredAt: tiedAt,
     } })
     await prisma.commsConversation.update({
       where: { id: conversationId },
@@ -391,15 +308,133 @@ databaseTest('provider replay reconciles an uncertain reply without a second sen
     const settled = await prisma.commsMessage.findUniqueOrThrow({ where: { id: outgoing.id } })
     assert.equal(settled.deliveryState, 'sent')
     assert.equal(settled.providerMessageId, 'provider-outbound-1')
+    assert.equal(settled.rfcMessageId, action.messageId)
+    assert.equal((await prisma.mailboxSendAction.findUniqueOrThrow({
+      where: { id: action.id },
+    })).state, 'sent')
     assert.equal((await prisma.commsMessage.findUniqueOrThrow({
       where: { id: inbound.id },
     })).repliedAt !== null, true)
+    assert.equal((await prisma.commsMessage.findUniqueOrThrow({
+      where: { id: later.id },
+    })).repliedAt, null, 'a tied-timestamp arrival after claim is still owed a reply')
     const conversation = await prisma.commsConversation.findUniqueOrThrow({
       where: { id: conversationId },
     })
-    assert.equal(conversation.oldestNeedsReplyAt, null)
-    assert.equal(conversation.state, 'waiting_on_customer')
+    assert.equal(conversation.oldestNeedsReplyAt?.getTime(), tiedAt.getTime())
+    assert.equal(conversation.state, 'needs_reply')
     assert.equal((await prisma.commsStream.findUniqueOrThrow({ where: { id: streamId } })).sendClaimId, null)
-    assert.equal(await prisma.commsMessage.count({ where: { conversationId } }), 2)
+    assert.equal(await prisma.commsMessage.count({ where: { conversationId } }), 3)
+  })
+})
+
+databaseTest('stale no-action reply fails safely and releases only its claimed obligations', async () => {
+  await withFixture(async ({ prisma, streamId, conversationId }) => {
+    const key = randomUUID()
+    const old = new Date(Date.now() - 180_000)
+    const inbound = await prisma.commsMessage.create({ data: {
+      conversationId, streamId, kind: 'inbound', body: 'Help',
+      providerMessageId: 'old-inbound', occurredAt: old, replyClaimId: key,
+    } })
+    const pending = await prisma.commsMessage.create({ data: {
+      conversationId, streamId, kind: 'outbound', body: 'Answer',
+      clientRequestId: key, replyToMessageId: inbound.id,
+      deliveryState: 'pending', occurredAt: old, createdAt: old,
+    } })
+    await prisma.commsStream.update({ where: { id: streamId }, data: {
+      sendClaimId: key, sendClaimedAt: old, sendClaimFenceRevision: 1,
+    } })
+    assert.equal(await recoverCommsReply(prisma, key), 'failed')
+    assert.equal((await prisma.commsMessage.findUniqueOrThrow({
+      where: { id: pending.id },
+    })).deliveryState, 'failed')
+    const owing = await prisma.commsMessage.findUniqueOrThrow({ where: { id: inbound.id } })
+    assert.equal(owing.replyClaimId, null)
+    assert.equal(owing.repliedAt, null)
+    assert.equal((await prisma.commsStream.findUniqueOrThrow({
+      where: { id: streamId },
+    })).sendClaimId, null)
+  })
+})
+
+databaseTest('detached mailbox makes an unresolved reply unknown and keeps its claim', async () => {
+  await withFixture(async ({ prisma, endpointId, streamId, conversationId }) => {
+    const key = randomUUID()
+    const old = new Date(Date.now() - 180_000)
+    const inbound = await prisma.commsMessage.create({ data: {
+      conversationId, streamId, kind: 'inbound', body: 'Help',
+      providerMessageId: 'detached-inbound', occurredAt: old, replyClaimId: key,
+    } })
+    await prisma.commsMessage.create({ data: {
+      conversationId, streamId, kind: 'outbound', body: 'Answer',
+      clientRequestId: key, replyToMessageId: inbound.id,
+      deliveryState: 'pending', occurredAt: old, createdAt: old,
+    } })
+    await prisma.commsStream.update({ where: { id: streamId }, data: {
+      sendClaimId: key, sendClaimedAt: old, sendClaimFenceRevision: 1,
+    } })
+    await prisma.commsEndpoint.update({
+      where: { id: endpointId }, data: { mailboxConnectionId: null },
+    })
+    assert.equal(await recoverCommsReply(prisma, key), 'delivery_unknown')
+    assert.equal((await prisma.commsMessage.findUniqueOrThrow({
+      where: { clientRequestId: key },
+    })).deliveryState, 'delivery_unknown')
+    assert.equal((await prisma.commsStream.findUniqueOrThrow({
+      where: { id: streamId },
+    })).sendClaimId, key)
+  })
+})
+
+databaseTest('a sent action recovers a crashed pending reply without sending again', async () => {
+  await withFixture(async ({
+    prisma, organizationId, memberId, mailboxId, streamId, conversationId,
+  }) => {
+    const key = randomUUID()
+    const occurredAt = new Date(Date.now() - 180_000)
+    const inbound = await prisma.commsMessage.create({ data: {
+      conversationId, streamId, kind: 'inbound', body: 'Help',
+      providerMessageId: 'recover-old', occurredAt, replyClaimId: key,
+    } })
+    await prisma.commsMessage.create({ data: {
+      conversationId, streamId, kind: 'outbound', body: 'Answer',
+      clientRequestId: key, replyToMessageId: inbound.id,
+      deliveryState: 'pending', occurredAt, createdAt: occurredAt,
+    } })
+    const later = await prisma.commsMessage.create({ data: {
+      conversationId, streamId, kind: 'inbound', body: 'Another question',
+      providerMessageId: 'recover-later', occurredAt,
+    } })
+    const dismissed = await prisma.commsMessage.create({ data: {
+      conversationId, streamId, kind: 'inbound', body: 'No answer needed',
+      providerMessageId: 'recover-dismissed', occurredAt, replyClaimId: key,
+      noReplyNeededAt: new Date(),
+    } })
+    await prisma.commsStream.update({ where: { id: streamId }, data: {
+      sendClaimId: key, sendClaimedAt: occurredAt, sendClaimFenceRevision: 1,
+    } })
+    const action = await prisma.mailboxSendAction.create({ data: {
+      id: randomUUID(), organizationId, ownerUserId: memberId,
+      connectionId: mailboxId, clientRequestId: key,
+      contentFingerprint: 'recover-fixture', messageId: `nessie-${key}@example.test`,
+      state: 'sent', sentAt: new Date(),
+    } })
+    assert.equal(await recoverCommsReply(prisma, key), 'sent')
+    assert.equal(await recoverCommsReply(prisma, key), 'sent')
+    const outgoing = await prisma.commsMessage.findUniqueOrThrow({
+      where: { clientRequestId: key },
+    })
+    assert.equal(outgoing.sendActionId, action.id)
+    assert.equal(outgoing.rfcMessageId, action.messageId)
+    assert.equal(outgoing.deliveryState, 'sent')
+    assert.notEqual((await prisma.commsMessage.findUniqueOrThrow({
+      where: { id: inbound.id },
+    })).repliedAt, null)
+    assert.equal((await prisma.commsMessage.findUniqueOrThrow({
+      where: { id: later.id },
+    })).repliedAt, null)
+    assert.equal((await prisma.commsMessage.findUniqueOrThrow({
+      where: { id: dismissed.id },
+    })).repliedAt, null, 'an explicit no-reply disposition remains authoritative')
   })
 })

@@ -2,6 +2,7 @@ import type { PrismaClient } from '@prisma/client'
 import {
   listConnectedMailThreads,
   readConnectedMailConversation,
+  settleCommsReply,
 } from '@nessie/team-admin'
 
 type MailDeps = {
@@ -101,39 +102,33 @@ export const syncCommsMailboxEndpoint = async (
                 kind: 'outbound',
               },
             }) : null
-          if (knownOutbound) {
-            if (knownOutbound.deliveryState === 'delivery_unknown') {
-              await tx.commsMessage.update({
-                where: { id: knownOutbound.id },
-                data: { deliveryState: 'sent', providerMessageId: message.id },
+          const action = kind === 'outbound' && message.messageId
+            ? await tx.mailboxSendAction.findFirst({
+              where: { connectionId: accountId, messageId: message.messageId },
+              select: { id: true, clientRequestId: true },
+            }) : null
+          const pendingOutbound = !knownOutbound && action
+            ? await tx.commsMessage.findUnique({
+              where: { clientRequestId: action.clientRequestId },
+            }) : null
+          const matchingOutbound = knownOutbound
+            ?? (pendingOutbound?.conversationId === conversationId
+              && pendingOutbound.streamId === stream.id ? pendingOutbound : null)
+          if (matchingOutbound) {
+            if (matchingOutbound.deliveryState !== 'sent' && matchingOutbound.clientRequestId) {
+              await settleCommsReply(tx, {
+                clientRequestId: matchingOutbound.clientRequestId,
+                deliveryState: 'sent',
+                sendActionId: action?.id ?? matchingOutbound.sendActionId,
+                rfcMessageId: message.messageId,
+                providerMessageId: message.id,
               })
-              if (knownOutbound.replyToMessageId) {
-                const target = await tx.commsMessage.findUnique({
-                  where: { id: knownOutbound.replyToMessageId },
-                  select: { occurredAt: true },
+              if (action) {
+                await tx.mailboxSendAction.updateMany({
+                  where: { id: action.id, state: { not: 'sent' } },
+                  data: { state: 'sent', sentAt: new Date(), claimedAt: null },
                 })
-                if (target) {
-                  await tx.commsMessage.updateMany({
-                    where: {
-                      conversationId,
-                      streamId: stream.id,
-                      kind: 'inbound',
-                      occurredAt: { lte: target.occurredAt },
-                      repliedAt: null,
-                      noReplyNeededAt: null,
-                    },
-                    data: { repliedAt: new Date() },
-                  })
-                }
               }
-              await tx.commsStream.updateMany({
-                where: { id: stream.id, sendClaimId: knownOutbound.clientRequestId },
-                data: {
-                  sendClaimId: null,
-                  sendClaimedAt: null,
-                  sendClaimFenceRevision: null,
-                },
-              })
               reconciled = true
             }
             continue
