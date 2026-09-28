@@ -87,6 +87,7 @@ Personal Assistant and conversational Agent Designer integration setup use on-de
 schemas, with credentials captured only by secure forms; read
 [personal-assistant tools](docs/standards/personal-assistant-tools.md) and
 [MCP connectors](docs/standards/mcp-connectors.md).
+That standard also covers the instance-level endpoint for separately installed DeepCRM.
 
 ## Notes specific to Claude Code
 

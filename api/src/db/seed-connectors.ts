@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { DEFAULT_DEEPCRM_MCP_URL, DeepCrmMcpUrlSchema } from '@nessie/config'
 
 /**
  * Seed the public App Store with real, reachable MCP connectors so the
@@ -72,7 +73,7 @@ const SEED_CONNECTORS: SeedConnector[] = [
     vendor: 'UnlikeOtherAI',
     sourceUrl: 'https://deepcrm.live',
     protocol: 'http',
-    url: 'https://api.deepcrm.live/mcp',
+    url: DEFAULT_DEEPCRM_MCP_URL,
   },
 ]
 
@@ -87,13 +88,29 @@ const resolveSeedAuthor = async (prisma: PrismaClient): Promise<string> => {
 
 export const seedPublicConnectors = async (
   prisma: PrismaClient,
+  deepCrmMcpUrl = DEFAULT_DEEPCRM_MCP_URL,
 ): Promise<{ seeded: number }> => {
+  DeepCrmMcpUrlSchema.parse(deepCrmMcpUrl)
   const createdBy = await resolveSeedAuthor(prisma)
   let seeded = 0
 
+  const previousDeepCrm = await prisma.mcpCatalogEntry.findUnique({
+    where: { id: DEEPCRM_CATALOG_ID }, select: { defaultTransportConfig: true },
+  })
+  const previousUrl = (previousDeepCrm?.defaultTransportConfig as { url?: string } | null)?.url
+  if (previousUrl && previousUrl !== deepCrmMcpUrl) {
+    // OAuth resource indicators are endpoint-bound. Never carry an active
+    // user connection across a change of the configured CRM service.
+    await prisma.mcpServerInstance.updateMany({
+      where: { catalogEntryId: DEEPCRM_CATALOG_ID },
+      data: { lifecycleState: 'pending_setup' },
+    })
+  }
+
   for (const connector of SEED_CONNECTORS) {
-    const transportConfig = connector.url
-      ? { transport: connector.protocol, url: connector.url }
+    const url = connector.id === DEEPCRM_CATALOG_ID ? deepCrmMcpUrl : connector.url
+    const transportConfig = url
+      ? { transport: connector.protocol, url }
       : {}
     const authMethod = connector.authMethod ?? 'none'
     const authConfig = { method: authMethod }

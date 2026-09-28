@@ -9,7 +9,7 @@
     "uoaRequired": "Collega questa organizzazione e il team tramite UOA prima di scegliere DeepCRM.",
     "deepCrm": "DeepCRM",
     "hubSpot": "HubSpot",
-    "deepCrmDescription": "Usa il tuo accesso UOA per vedere i record DeepCRM di questo team.",
+    "deepCrmDescription": "DeepCRM è un servizio separato. Il gestore dell'istanza deve installarlo e configurare la connessione HTTPS. Poi accedi con il tuo account UOA per vedere i record di questo team.",
     "objectType": "Tipo di oggetto cliente",
     "displayNameAttribute": "Attributo del nome visualizzato",
     "emailAttribute": "Attributo email (facoltativo)",

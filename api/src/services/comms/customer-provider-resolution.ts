@@ -53,6 +53,7 @@ export const resolveCustomerProvider = async (input: {
   authority: CustomerAuthority
   userId: string
   secretResolver: SecretResolver
+  deepCrmMcpUrl: string
 }): Promise<CustomerProvider> => {
   const { authority } = input
   if (authority.provider === 'deepcrm' && (!authority.externalOrgId || !authority.externalTeamId)) {
@@ -95,7 +96,7 @@ export const resolveCustomerProvider = async (input: {
     || resolved.lifecycleState !== 'active'
     || resolved.authMethod !== 'oauth2'
     || resolved.transport.transport !== 'http'
-    || resolved.transport.url !== 'https://api.deepcrm.live/mcp'
+    || resolved.transport.url !== input.deepCrmMcpUrl
   ) {
     throw new CustomerProviderError('UNAVAILABLE', 'DeepCRM needs a working direct human connection.')
   }
