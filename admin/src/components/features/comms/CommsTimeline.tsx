@@ -79,8 +79,10 @@ export const CommsTimeline = ({
   }
   const now = new Date()
   return (
+    // Positioned, so a visually hidden label deep in the history scrolls and
+    // clips with it instead of stretching the page beneath the reader.
     <div
-      className="min-h-0 flex-1 space-y-3 overflow-y-auto px-[var(--page-gutter)] py-4"
+      className="relative min-h-0 flex-1 space-y-3 overflow-y-auto px-[var(--page-gutter)] py-4"
       onScroll={(event) => {
         const element = event.currentTarget
         nearBottom.current = element.scrollHeight - element.scrollTop - element.clientHeight < 72

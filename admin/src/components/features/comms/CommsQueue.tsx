@@ -109,7 +109,7 @@ export const CommsQueue = ({ pinned, selectedId }: { pinned: boolean; selectedId
         </div>
       ) : null}
       {sync.isError ? <p role="alert" className="px-3 py-1 text-xs text-[color:var(--danger-text)]">{t('sync.error')}</p> : null}
-      <div className="min-h-0 flex-1 overflow-y-auto" data-phone-root-scroll>
+      <div className="relative min-h-0 flex-1 overflow-y-auto" data-phone-root-scroll>
         <QueryState
           emptyLabel={t('queue.empty')}
           errorLabel={t('queue.error')}
