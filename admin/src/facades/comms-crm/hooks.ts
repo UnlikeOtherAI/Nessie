@@ -33,6 +33,7 @@ export type CustomerAuthorities = {
     externalOrgId: string | null
     externalTeamId: string | null
     provider: 'deepcrm' | 'hubspot'
+    providerAccountId: string | null
     objectType: string | null
     displayNameAttribute: string | null
     emailAttribute: string | null
