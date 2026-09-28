@@ -30,6 +30,8 @@ export const readOutline = (root) => {
     return {
       font: `${style.fontSize}/${style.fontWeight}`,
       height: px(rect.height),
+      // What is on screen, which is shorter than the name when it did not fit.
+      shown: text(labelNode ?? node),
       labelX: px(label.left - origin.left),
       radius: getComputedStyle(node).borderTopLeftRadius,
       width: px(rect.width),
@@ -76,10 +78,12 @@ export const readOutline = (root) => {
     '[aria-hidden="true"]', 'img', 'svg', '.finder-row-trailing', '.finder-row-icon',
   ].join(', ')
 
+  const SHORTENED = '.group-dm-sidebar-label[aria-label], [data-middle-truncate][aria-label]'
+
   const legacyLabel = (node) => {
-    // A channel's or a group's label is shortened to the width it is given;
-    // its whole name is on the element.
-    const named = node.querySelector('.group-dm-sidebar-label[aria-label]')
+    // A channel's, a group's or a file's name is shortened to the width it is
+    // given; its whole name is on the element.
+    const named = node.querySelector(SHORTENED)
     if (named) return named.getAttribute('aria-label')
     const title = node.querySelector('.finder-row-title, .sidebar-menu-section-title')
     if (title) return text(title)
@@ -130,7 +134,7 @@ export const readOutline = (root) => {
         ? node.parentElement?.querySelector(':scope > .admin-sidebar-plus')
         : null
       const labelNode = node.querySelector(
-        '.finder-row-title, .sidebar-menu-section-title, .group-dm-sidebar-label, .truncate',
+        `${SHORTENED}, .finder-row-title, .sidebar-menu-section-title, .truncate`,
       )
       return {
         kind,
@@ -202,5 +206,6 @@ export const compareGeometry = (before, after) => before.items
     font: [was.box.font, is.box.font],
     height: [was.box.height, is.box.height],
     labelX: [was.box.labelX, is.box.labelX],
+    shown: [was.box.shown, is.box.shown],
     radius: [was.box.radius, is.box.radius],
   }))

@@ -91,14 +91,21 @@ try {
     if (structure.length > 0) lines.push('')
 
     const geometry = compareGeometry(capture, match).filter((row) =>
-      moved(row.labelX) || moved(row.height) || moved(row.font) || moved(row.radius))
+      moved(row.labelX) || moved(row.height) || moved(row.font) || moved(row.radius)
+        || moved(row.shown))
     if (geometry.length === 0) {
       lines.push('Geometry: unchanged.', '')
       continue
     }
-    lines.push('| Row | Label starts at | Height | Type | Corner |', '| --- | --- | --- | --- | --- |')
+    lines.push(
+      '| Row | Label starts at | Height | Type | Corner | Shown as |',
+      '| --- | --- | --- | --- | --- | --- |',
+    )
     for (const row of geometry) {
-      lines.push(`| ${row.row} | ${arrow(row.labelX)} | ${arrow(row.height)} | ${arrow(row.font)} | ${arrow(row.radius)} |`)
+      lines.push([
+        '', row.row, arrow(row.labelX), arrow(row.height), arrow(row.font), arrow(row.radius),
+        moved(row.shown) ? arrow(row.shown) : '', '',
+      ].join(' | ').trim())
     }
     lines.push('')
   }
