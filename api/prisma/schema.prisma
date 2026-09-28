@@ -1397,6 +1397,9 @@ model UoaTeamSwitchIntent {
 
 model Organization {
   conversationSuggestions AgentConversationSuggestions[]
+  commsEndpoints CommsEndpoint[]
+  commsConversations CommsConversation[]
+  commsCrmAuthorities CommsCrmAuthority[]
   id                                    String                                 @id @default(uuid()) @db.Uuid
   // For a UOA-provisioned organization, `name` is a NON-authoritative mirror of
   // UOA's `orgName` (same doctrine as the user profile mirror): synced wherever
@@ -2567,6 +2570,8 @@ model ProjectMember {
 
 model Team {
   executorAccess ExecutorTeamAccess[]
+  commsEndpoints CommsEndpoint[]
+  commsCrmAuthorities CommsCrmAuthority[]
   id                       String                    @id @default(uuid()) @db.Uuid
   name                     String
   projectId                String                    @map("project_id") @db.Uuid
@@ -10002,6 +10007,7 @@ model MailboxConnection {
   credential      MailboxConnectionCredential?
   agentAccess     MailboxConnectionAgentAccess[]
   sendActions     MailboxSendAction[]
+  commsEndpoint   CommsEndpoint?
 
   @@index([organizationId, status])
   @@index([organizationId, ownerUserId])
@@ -10601,4 +10607,236 @@ model AgentConversationSuggestions {
 
   @@id([organizationId, userId, agentId])
   @@map("agent_conversation_suggestions")
+}
+
+// Customer communication is separate from the per-user connector event store.
+// A shared endpoint is deliberately enrolled; a personal connection cannot
+// become visible merely because its owner opens Comms.
+enum CommsEndpointProvider {
+  email
+  whatsapp
+  instagram
+}
+
+enum CommsEndpointStatus {
+  active
+  read_only
+  disconnected
+}
+
+enum CommsConversationState {
+  needs_reply
+  waiting_on_customer
+  snoozed
+  resolved
+  closed_inactivity
+  needs_routing
+}
+
+enum CommsMessageKind {
+  inbound
+  outbound
+  note
+}
+
+enum CommsDeliveryState {
+  pending
+  dispatching
+  sent
+  delivery_unknown
+  failed
+}
+
+enum CommsCrmProvider {
+  deepcrm
+  hubspot
+}
+
+enum CommsCustomerVerification {
+  suggested
+  linked
+  verified
+}
+
+model CommsEndpoint {
+  id                  String              @id @default(uuid()) @db.Uuid
+  organizationId      String              @map("organization_id") @db.Uuid
+  teamId              String              @map("team_id") @db.Uuid
+  provider            CommsEndpointProvider
+  externalAccountId   String              @map("external_account_id")
+  label               String
+  address             String
+  status              CommsEndpointStatus @default(read_only)
+  mailboxConnectionId String?             @unique @map("mailbox_connection_id") @db.Uuid
+  monitorUserId       String?             @map("monitor_user_id") @db.Uuid
+  historyCursor       String?             @map("history_cursor")
+  historyCompleteAt   DateTime?           @map("history_complete_at")
+  historyTruncated    Boolean             @default(false) @map("history_truncated")
+  lastSyncedAt        DateTime?           @map("last_synced_at")
+  lastSyncError       String?             @map("last_sync_error")
+  priorSenderStoppedAt DateTime?          @map("prior_sender_stopped_at")
+  handoverReference   String?             @map("handover_reference")
+  senderActivatedByUserId String?         @map("sender_activated_by_user_id") @db.Uuid
+  senderActivatedAt   DateTime?           @map("sender_activated_at")
+  createdAt           DateTime            @default(now()) @map("created_at")
+  updatedAt           DateTime            @updatedAt @map("updated_at")
+
+  organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  team Team                       @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  mailboxConnection MailboxConnection? @relation(fields: [mailboxConnectionId], references: [id], onDelete: Restrict)
+  streams CommsStream[]
+  grants CommsEndpointGrant[]
+
+  @@unique([organizationId, provider, externalAccountId])
+  @@index([organizationId, teamId, status])
+  @@map("comms_endpoints")
+}
+
+enum CommsEndpointGrantRole {
+  responder
+  manager
+}
+
+model CommsEndpointGrant {
+  id String @id @default(uuid()) @db.Uuid
+  endpointId String @map("endpoint_id") @db.Uuid
+  userId String @map("user_id") @db.Uuid
+  role CommsEndpointGrantRole
+  grantedByUserId String @map("granted_by_user_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at")
+  endpoint CommsEndpoint @relation(fields: [endpointId], references: [id], onDelete: Cascade)
+
+  @@unique([endpointId, userId])
+  @@index([userId])
+  @@map("comms_endpoint_grants")
+}
+
+model CommsStream {
+  id                String   @id @default(uuid()) @db.Uuid
+  endpointId        String   @map("endpoint_id") @db.Uuid
+  externalStreamId  String   @map("external_stream_id")
+  customerAddress   String   @map("customer_address")
+  subject           String?
+  sendClaimId       String?  @map("send_claim_id") @db.Uuid
+  sendClaimedAt     DateTime? @map("send_claimed_at")
+  sendClaimFenceRevision Int? @map("send_claim_fence_revision")
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  endpoint CommsEndpoint @relation(fields: [endpointId], references: [id], onDelete: Cascade)
+  conversations CommsConversationStream[]
+  messages CommsMessage[]
+
+  @@unique([endpointId, externalStreamId])
+  @@map("comms_streams")
+}
+
+model CommsConversation {
+  id                      String                 @id @default(uuid()) @db.Uuid
+  organizationId          String                 @map("organization_id") @db.Uuid
+  topic                   String
+  state                   CommsConversationState @default(needs_reply)
+  assignedUserId          String?                @map("assigned_user_id") @db.Uuid
+  previousAssignedUserId  String?                @map("previous_assigned_user_id") @db.Uuid
+  oldestNeedsReplyAt      DateTime?              @map("oldest_needs_reply_at")
+  latestMessageAt         DateTime?              @map("latest_message_at")
+  snoozedUntil            DateTime?              @map("snoozed_until")
+  resolutionOutcome       String?                @map("resolution_outcome")
+  revision                Int                    @default(1)
+  sendFenceRevision       Int                    @default(1) @map("send_fence_revision")
+  automationPausedAt      DateTime?              @map("automation_paused_at")
+  createdAt               DateTime               @default(now()) @map("created_at")
+  updatedAt               DateTime               @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  streams CommsConversationStream[]
+  messages CommsMessage[]
+  customerLinks CommsCustomerLink[]
+
+  @@index([organizationId, state, oldestNeedsReplyAt])
+  @@index([organizationId, assignedUserId, state])
+  @@map("comms_conversations")
+}
+
+model CommsConversationStream {
+  conversationId String @map("conversation_id") @db.Uuid
+  streamId       String @map("stream_id") @db.Uuid
+  linkedAt       DateTime @default(now()) @map("linked_at")
+  conversation CommsConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  stream CommsStream @relation(fields: [streamId], references: [id], onDelete: Cascade)
+
+  @@id([conversationId, streamId])
+  @@index([streamId])
+  @@map("comms_conversation_streams")
+}
+
+model CommsMessage {
+  id                 String            @id @default(uuid()) @db.Uuid
+  conversationId     String            @map("conversation_id") @db.Uuid
+  streamId           String?           @map("stream_id") @db.Uuid
+  providerMessageId  String?           @map("provider_message_id")
+  rfcMessageId       String?           @map("rfc_message_id")
+  clientRequestId    String?           @unique @map("client_request_id") @db.Uuid
+  sendActionId       String?           @map("send_action_id") @db.Uuid
+  replyToMessageId   String?           @map("reply_to_message_id") @db.Uuid
+  kind               CommsMessageKind
+  body               String
+  authorUserId       String?           @map("author_user_id") @db.Uuid
+  authorLabel        String?           @map("author_label")
+  occurredAt         DateTime          @map("occurred_at")
+  importedAt         DateTime?         @map("imported_at")
+  deliveryState      CommsDeliveryState? @map("delivery_state")
+  noReplyNeededAt    DateTime?         @map("no_reply_needed_at")
+  repliedAt          DateTime?         @map("replied_at")
+  createdAt          DateTime          @default(now()) @map("created_at")
+
+  conversation CommsConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  stream CommsStream? @relation(fields: [streamId], references: [id], onDelete: Restrict)
+
+  @@unique([streamId, providerMessageId])
+  @@index([conversationId, occurredAt])
+  @@map("comms_messages")
+}
+
+// One selected customer authority for the exact UOA organisation/team pair.
+// Unbound local installs keep their local ids and null external bindings.
+model CommsCrmAuthority {
+  id                String           @id @default(uuid()) @db.Uuid
+  organizationId    String           @map("organization_id") @db.Uuid
+  teamId            String           @map("team_id") @db.Uuid
+  externalOrgId     String?          @map("external_org_id")
+  externalTeamId    String?          @map("external_team_id")
+  provider          CommsCrmProvider
+  connectionRef     String           @map("connection_ref")
+  objectType        String?          @map("object_type")
+  displayNameAttribute String?       @map("display_name_attribute")
+  emailAttribute    String?          @map("email_attribute")
+  createdAt         DateTime         @default(now()) @map("created_at")
+  updatedAt         DateTime         @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  customerLinks CommsCustomerLink[]
+
+  @@unique([organizationId, teamId])
+  @@map("comms_crm_authorities")
+}
+
+model CommsCustomerLink {
+  id              String                    @id @default(uuid()) @db.Uuid
+  conversationId  String                    @map("conversation_id") @db.Uuid
+  authorityId     String                    @map("authority_id") @db.Uuid
+  providerRecordId String                   @map("provider_record_id")
+  recordType      String                    @map("record_type")
+  verification    CommsCustomerVerification @default(linked)
+  linkedByUserId  String?                   @map("linked_by_user_id") @db.Uuid
+  linkedAt        DateTime                  @default(now()) @map("linked_at")
+  revokedAt       DateTime?                 @map("revoked_at")
+
+  conversation CommsConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  authority CommsCrmAuthority @relation(fields: [authorityId], references: [id], onDelete: Restrict)
+
+  @@unique([conversationId, authorityId, recordType, providerRecordId])
+  @@index([authorityId, providerRecordId])
+  @@map("comms_customer_links")
 }
