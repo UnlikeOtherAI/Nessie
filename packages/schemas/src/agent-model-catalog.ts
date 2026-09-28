@@ -1,16 +1,24 @@
 import { z } from 'zod'
 
 /**
- * A chat-completions model that the deployment's Ledger bearer is currently
- * permitted to invoke. `provider` is Ledger's service id, not a credential or
- * browser-callable endpoint.
+ * The fields every model option carries, whichever purse it spends — and all a
+ * Ledger pair has. Simple model choices offer exactly these
+ * (`ModelTierChoiceSchema`), so the two stay one definition.
  */
-export const AgentModelOptionSchema = z.object({
+export const AgentModelOptionFieldsSchema = z.object({
   provider: z.string().min(1),
   providerDisplayName: z.string().min(1),
   model: z.string().min(1),
   displayName: z.string().min(1),
   description: z.string().min(1).optional(),
+})
+
+/**
+ * A chat-completions model that the deployment's Ledger bearer is currently
+ * permitted to invoke. `provider` is Ledger's service id, not a credential or
+ * browser-callable endpoint.
+ */
+export const AgentModelOptionSchema = AgentModelOptionFieldsSchema.extend({
   /**
    * Which purse this option spends. Optional rather than defaulted so the
    * schema's input and output types stay identical — a `.default()` here makes
