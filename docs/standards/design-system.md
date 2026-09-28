@@ -35,6 +35,8 @@ the [localization standard](localization.md).
   `blckwhte` is the paper-white, near-black and grey built-in palette.
   Its selected Knowledge tree row uses a stronger grey fill so it remains
   visible against the white sidebar without an outline.
+  The Agent Designer's black user-message bubble uses `--on-accent` for its
+  foreground so the message remains legible.
 - **The default theme is `nessie`** (`DEFAULT_THEME`, `theme-resolution.ts`):
   the icon's navy (`#0b172a`) for the top bar and rail, a lighter violet-leaning
   navy (`#232646`) for the sidebars, and a white work surface. The text tokens are global — the sidebar draws `--tx` on `--sb`
