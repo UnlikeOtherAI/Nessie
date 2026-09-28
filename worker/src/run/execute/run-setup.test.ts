@@ -29,16 +29,19 @@ test('specialist project work retains only its own granted project tools and ori
 })
 
 test('an ordinary turn of a to-do agent withholds nothing', () => {
-  assert.deepEqual([...resolveWithheldRunToolIds({ isHandoffTurn: false, todosEnabled: true })], [])
+  assert.deepEqual(
+    [...resolveWithheldRunToolIds({ clientsChannels: true, isHandoffTurn: false, todosEnabled: true })],
+    [],
+  )
 })
 
 test('a DeepWater launch turn withholds delegate, and a to-do-disabled agent its to-do builtins', () => {
   assert.deepEqual(
-    [...resolveWithheldRunToolIds({ isHandoffTurn: true, todosEnabled: true })],
+    [...resolveWithheldRunToolIds({ clientsChannels: true, isHandoffTurn: true, todosEnabled: true })],
     ['delegate'],
   )
   assert.deepEqual(
-    [...resolveWithheldRunToolIds({ isHandoffTurn: false, todosEnabled: false })].sort(),
+    [...resolveWithheldRunToolIds({ clientsChannels: true, isHandoffTurn: false, todosEnabled: false })].sort(),
     [...TODO_IDS].sort(),
   )
 })
@@ -54,7 +57,7 @@ const resolve = (withheldToolIds: ReadonlySet<string>, policy: Record<string, bo
   )
 
 test('a withheld tool is absent from catalog admission', () => {
-  const withheld = resolveWithheldRunToolIds({ isHandoffTurn: true, todosEnabled: false })
+  const withheld = resolveWithheldRunToolIds({ clientsChannels: true, isHandoffTurn: true, todosEnabled: false })
   const policy = Object.fromEntries(['delegate', ...TODO_IDS, 'send_message'].map((id) => [id, true]))
   const resolved = resolve(withheld, policy)
 
@@ -65,7 +68,7 @@ test('a withheld tool is absent from catalog admission', () => {
 })
 
 test('a bounded Designer can return an inert job proposal without setup writes', () => {
-  const withheld = resolveWithheldRunToolIds({ isHandoffTurn: false, todosEnabled: true,
+  const withheld = resolveWithheldRunToolIds({ clientsChannels: true, isHandoffTurn: false, todosEnabled: true,
     outcomeDesign: true })
   assert.equal(withheld.has('outcome_job_propose'), false)
   assert.equal(withheld.has('agent_create'), true)

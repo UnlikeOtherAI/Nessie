@@ -769,6 +769,10 @@
         "label": "Agent mailbox",
         "description": "Sending and reading mail at the agent’s own address."
       },
+      "clients": {
+        "label": "Clients",
+        "description": "Read and answer customer conversations on the channels this agent has been added to."
+      },
       "calls": {
         "label": "Calls",
         "description": "Creating meeting links and ringing a channel."

@@ -769,6 +769,10 @@
         "label": "Agentenpostfach",
         "description": "E-Mails von und an die eigene Agentenadresse lesen."
       },
+      "clients": {
+        "label": "Klienten",
+        "description": "Kundengespräche in den Kanälen lesen und beantworten, zu denen dieser Agent hinzugefügt wurde."
+      },
       "calls": {
         "label": "Anrufe",
         "description": "Besprechungslinks erstellen und einen Kanal anrufen."

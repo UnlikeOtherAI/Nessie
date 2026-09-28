@@ -8,7 +8,7 @@ import {
   CommsConversationListResponseSchema,
   CommsConversationPatchInputSchema,
   CommsNoteInputSchema,
-  commsAutomationOff,
+  type CommsAutomation,
   type CommsConversationSummary,
 } from '@nessie/schemas'
 import { commsReplyLimit, commsReplyWindow } from '@nessie/team-admin'
@@ -22,6 +22,7 @@ import {
 } from '../services/comms/access.js'
 import { requireMailMutationRequest } from './connected-mail.js'
 import { loadCommsMessagePage } from '../services/comms/message-page.js'
+import { commsConversationAutomation, loadCommsAutomationContext } from '../services/comms/automation.js'
 import type { CommsMetaRuntime } from './comms/meta-runtime.js'
 import type { RouteDeps } from './types.js'
 
@@ -44,19 +45,20 @@ const encodeCursor = (row: { oldestNeedsReplyAt: Date | null; id: string }) =>
     id: row.id,
   })).toString('base64url')
 
-const streamsWithProvider = {
-  include: { stream: { include: { endpoint: { select: { provider: true } } } } },
-} as const
-
 type ConversationWithStreams = Prisma.CommsConversationGetPayload<{
-  include: { streams: typeof streamsWithProvider }
+  include: { streams: {
+    include: { stream: { include: { endpoint: { select: { provider: true, roomChannelId: true } } } } },
+  } }
 }>
 
-// Agents on a channel arrive with the agent chapter; until then no agent
-// answers any conversation, so `automation` is always off here.
+/** A responder or manager grant on every stream: who may handle a conversation, as access.ts decides it. */
+const handlesEvery = (grants: ReadonlyArray<ReadonlyArray<{ role: string }>>): boolean =>
+  grants.every((forStream) => forStream.some((grant) => grant.role === 'responder' || grant.role === 'manager'))
+
 const summary = (
   conversation: ConversationWithStreams,
   assignedUserLabel: string | null,
+  automation: CommsAutomation,
 ): CommsConversationSummary => {
   const stream = conversation.streams[0]!.stream
   return {
@@ -72,7 +74,7 @@ const summary = (
     resolutionOutcome: conversation.resolutionOutcome,
     revision: conversation.revision,
     provider: stream.endpoint.provider,
-    automation: commsAutomationOff(),
+    automation,
   }
 }
 
@@ -137,7 +139,13 @@ export const registerCustomerCommsConversationRoutes = (
           : query.view === 'unassigned' ? { assignedUserId: null } : {}),
         ...(query.state ? { state: query.state } : {}),
       },
-      include: { streams: { ...streamsWithProvider, orderBy: { streamId: 'asc' } } },
+      include: { streams: {
+        orderBy: { streamId: 'asc' },
+        include: { stream: { include: { endpoint: { select: {
+          provider: true, roomChannelId: true,
+          grants: { where: { userId: actor.actor.actorId }, select: { role: true } },
+        } } } } },
+      } },
       orderBy: [
         { oldestNeedsReplyAt: { sort: 'asc', nulls: 'last' } },
         { id: 'asc' },
@@ -145,14 +153,26 @@ export const registerCustomerCommsConversationRoutes = (
       take: 51,
     })
     const page = rows.slice(0, 50)
-    const users = await prisma.user.findMany({
-      where: { id: { in: page.flatMap((row) => row.assignedUserId ? [row.assignedUserId] : []) } },
-      select: { id: true, displayName: true },
-    })
+    // Three queries for the page, whatever its size: the assignees' names,
+    // the channels' responders and the runs in flight on its threads.
+    const [users, automation] = await Promise.all([
+      prisma.user.findMany({
+        where: { id: { in: page.flatMap((row) => row.assignedUserId ? [row.assignedUserId] : []) } },
+        select: { id: true, displayName: true },
+      }),
+      loadCommsAutomationContext(prisma, {
+        endpointIds: page.flatMap((row) => row.streams.map(({ stream }) => stream.endpointId)),
+        threadIds: page.flatMap((row) => row.agentThreadId ? [row.agentThreadId] : []),
+      }),
+    ])
     const labels = new Map(users.map((user) => [user.id, user.displayName]))
     return createApiResponse(CommsConversationListResponseSchema.parse({
-      conversations: page.map((row) =>
-        summary(row, row.assignedUserId ? labels.get(row.assignedUserId) ?? null : null)),
+      conversations: page.map((row) => summary(
+        row,
+        row.assignedUserId ? labels.get(row.assignedUserId) ?? null : null,
+        commsConversationAutomation(row, automation,
+          handlesEvery(row.streams.map(({ stream }) => stream.endpoint.grants))),
+      )),
       ...(rows.length > 50 && page.at(-1)
         ? { nextCursor: encodeCursor(page[page.length - 1]!) } : {}),
     }))
@@ -166,7 +186,7 @@ export const registerCustomerCommsConversationRoutes = (
     const access = await loadCommsConversationAccess(prisma, actor, params.id)
     if (!access) return sendApiError(reply, 404, 'NOT_FOUND', 'Conversation not found')
     const { conversation, permissions } = access
-    const [user, messagePage, lastInbound] = await Promise.all([
+    const [user, messagePage, lastInbound, automation] = await Promise.all([
       conversation.assignedUserId
         ? prisma.user.findUnique({
           where: { id: conversation.assignedUserId },
@@ -178,12 +198,17 @@ export const registerCustomerCommsConversationRoutes = (
         where: { conversationId: conversation.id, kind: 'inbound' },
         _max: { occurredAt: true },
       }),
+      loadCommsAutomationContext(prisma, {
+        endpointIds: conversation.streams.map(({ stream }) => stream.endpointId),
+        threadIds: conversation.agentThreadId ? [conversation.agentThreadId] : [],
+      }),
     ])
     const lastInboundAt = new Map(lastInbound.map((row) => [row.streamId, row._max.occurredAt]))
     const now = new Date()
     return createApiResponse(CommsConversationDetailSchema.parse({
       conversation: {
-        ...summary(conversation, user?.displayName ?? null),
+        ...summary(conversation, user?.displayName ?? null,
+          commsConversationAutomation(conversation, automation, permissions.canClaim)),
         sendFenceRevision: conversation.sendFenceRevision,
         permissions,
         // The window is the viewer's: a person, who may use Human Agent's
@@ -278,7 +303,11 @@ export const registerCustomerCommsConversationRoutes = (
         },
         data: {
           assignedUserId: actor.actor.actorId,
+          // Taking over is a person's pause: the channel's agent stops, and
+          // any words it left when it asked for help are answered by this.
           automationPausedAt: new Date(),
+          automationPausedReason: 'person',
+          automationPausedDetail: null,
           revision: { increment: 1 },
           sendFenceRevision: { increment: 1 },
         },
@@ -353,6 +382,8 @@ export const registerCustomerCommsConversationRoutes = (
             assignedUserId: input.assignedUserId,
             previousAssignedUserId: access.conversation.assignedUserId,
             automationPausedAt: new Date(),
+            automationPausedReason: 'person',
+            automationPausedDetail: null,
           } : {}),
           revision: { increment: 1 },
           sendFenceRevision: { increment: 1 },

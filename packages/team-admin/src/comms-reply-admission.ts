@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 
 /** Who a Clients reply is sent as: a person, or an agent acting on its own. */
 export type CommsReplyAuthor =
@@ -26,6 +26,17 @@ export type CommsReplyClaimInput = {
 }
 
 const HOUR_MS = 60 * 60 * 1000
+
+/**
+ * Every conversation on the endpoint changes revision and send fence, so a
+ * reply admitted under the channel's previous settings — its replies switch,
+ * its agents, its connection — is refused at dispatch.
+ */
+export const advanceCommsEndpointFences = (tx: Prisma.TransactionClient, endpointId: string) =>
+  tx.commsConversation.updateMany({
+    where: { streams: { some: { stream: { endpointId } } } },
+    data: { sendFenceRevision: { increment: 1 }, revision: { increment: 1 } },
+  })
 
 /**
  * Claim the right to send one reply on a stream, for any provider.

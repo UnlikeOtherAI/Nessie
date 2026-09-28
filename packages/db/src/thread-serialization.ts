@@ -2,6 +2,7 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   AGENT_REMINDER_PURPOSE,
   AuthorizedActionContextSchema,
+  CLIENTS_REPLY_PURPOSE,
   DEEP_WATER_DELIVERY_PURPOSE,
   GLOBAL_AGENT_BRIEF_PURPOSE,
   MAILBOX_DELIVERY_PURPOSE,
@@ -83,7 +84,10 @@ import { enqueueRunExecution } from './queue.js'
 //   re-arms their identity for the reminder;
 // - a DeepWater delivery wake wakes the agent for one research, under the
 //   identity of the person who asked for it, so two wakes (or a wake and
-//   another person's message) are never coalesced into one run.
+//   another person's message) are never coalesced into one run;
+// - a Clients reply wake wakes a channel's agent for a customer's message; it
+//   acts as the agent, so no person's message in the conversation's thread is
+//   ever consumed under its authority (meta-channel-agents.md §6).
 // Each drains alone, with its durable hidden message as the prompt. A mailbox
 // delivery's row also keeps `mailboxMessageId`, and its follow-up run is
 // linked to the plan or workflow step the mail was sent for exactly as a
@@ -101,6 +105,7 @@ const DRAINS_ALONE_PURPOSES: ReadonlySet<string> = new Set([
   TICKET_WORK_PURPOSE,
   AGENT_REMINDER_PURPOSE,
   DEEP_WATER_DELIVERY_PURPOSE,
+  CLIENTS_REPLY_PURPOSE,
 ])
 
 // Statuses that count as "a run is in flight for this (agent, thread)".

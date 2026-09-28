@@ -45,6 +45,8 @@ import { registerCommsMetaConnectRoutes } from './routes/comms/meta-connect.js'
 import { resolveCommsMetaRuntime } from './routes/comms/meta-runtime.js'
 import { registerCommsMetaWebhookRoutes } from './routes/comms-meta-webhooks.js'
 import { registerCustomerCommsConversationRoutes } from './routes/customer-comms-conversations.js'
+import { registerCustomerCommsAutomationRoutes } from './routes/customer-comms-automation.js'
+import { registerCustomerCommsEndpointAgentRoutes } from './routes/customer-comms-endpoint-agents.js'
 import { registerCustomerCommsReplyRoutes } from './routes/customer-comms-replies.js'
 import { registerCustomerCommsDispositionRoutes } from './routes/customer-comms-dispositions.js'
 import { registerCustomerCommsMessageRoutes } from './routes/customer-comms-messages.js'
@@ -194,6 +196,8 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
   registerCustomerCommsEndpointRoutes(app, deps)
   registerCustomerCommsEndpointLifecycleRoutes(app, deps, commsMeta)
   registerCustomerCommsConversationRoutes(app, deps, commsMeta)
+  registerCustomerCommsAutomationRoutes(app, deps)
+  registerCustomerCommsEndpointAgentRoutes(app, deps)
   registerCustomerCommsReplyRoutes(app, deps, commsMeta)
   registerCommsMetaConnectRoutes(app, deps, commsMeta)
   registerCustomerCommsDispositionRoutes(app, deps)

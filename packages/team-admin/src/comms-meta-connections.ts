@@ -6,8 +6,10 @@ import {
   type EncryptionKeyRingInput,
 } from '@nessie/runtime'
 
+import { removeCommsEndpointAgents } from './comms-endpoint-agents.js'
 import { CommsMetaConnectionError } from './comms-meta-connect.js'
 import { lockCommsMetaConnection } from './comms-meta-health.js'
+import { advanceCommsEndpointFences } from './comms-reply-admission.js'
 
 /*
  * A connected Facebook Page's lifecycle after it is connected: its token, its
@@ -55,11 +57,6 @@ const lockMetaEndpoint = async (
   return endpoint
 }
 
-const advanceEndpointFences = (tx: Prisma.TransactionClient, endpointId: string) =>
-  tx.commsConversation.updateMany({
-    where: { streams: { some: { stream: { endpointId } } } },
-    data: { sendFenceRevision: { increment: 1 }, revision: { increment: 1 } },
-  })
 
 /**
  * Turn Nessie's replies on a Facebook or Instagram channel on or off. On
@@ -88,7 +85,7 @@ export const setCommsMetaEndpointReplies = async (
       ...(input.enabled ? { senderActivatedAt: now, senderActivatedByUserId: input.actorUserId } : {}),
     },
   })
-  await advanceEndpointFences(tx, endpoint.id)
+  await advanceCommsEndpointFences(tx, endpoint.id)
   await tx.commsActivity.create({ data: {
     organizationId: input.organizationId,
     endpointId: endpoint.id,
@@ -115,8 +112,9 @@ export const disconnectCommsMetaEndpoint = async (
     if (endpoint.metaPageConnection) await lockCommsMetaConnection(tx, endpoint.metaPageConnection.id)
     if (endpoint.status !== 'disconnected') {
       await tx.commsEndpoint.update({ where: { id: endpoint.id }, data: { status: 'disconnected' } })
-      await tx.commsEndpointAgentAccess.deleteMany({ where: { endpointId: endpoint.id } })
-      await advanceEndpointFences(tx, endpoint.id)
+      // Its agents leave with it: their access rows and their place in the room.
+      await removeCommsEndpointAgents(tx, { endpointId: endpoint.id, roomChannelId: endpoint.roomChannelId })
+      await advanceCommsEndpointFences(tx, endpoint.id)
       await tx.commsActivity.create({ data: {
         organizationId: input.organizationId,
         endpointId: endpoint.id,
