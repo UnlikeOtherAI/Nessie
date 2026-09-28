@@ -65,7 +65,8 @@ const AccountList = ({ selectedId }: { selectedId?: string }) => {
                     <option key={mailbox.id} value={mailbox.id}>{mailbox.label} · {mailbox.address}</option>
                   ))}
                 </select>
-                <button className="admin-btn-secondary" disabled={!selected || enroll.isPending} type="submit">
+                <p className="text-xs text-[color:var(--tx3)]">{t('accounts.enrollConsequence')}</p>
+                <button className="admin-button admin-button-secondary admin-button-compact" disabled={!selected || enroll.isPending} type="submit">
                   {t('accounts.enroll')}
                 </button>
                 {enroll.isError ? <p role="alert" className="text-xs text-[color:var(--danger-text)]">{t('accounts.enrollError')}</p> : null}
@@ -114,7 +115,7 @@ const AccountGrants = ({ endpointId }: { endpointId: string }) => {
                       <option value="responder">{t('accounts.roles.responder')}</option>
                       <option value="manager">{t('accounts.roles.manager')}</option>
                     </select>
-                    <button className="admin-btn-secondary" onClick={() => void run(() => management.removeGrant.mutateAsync(grant.userId))} type="button">
+                    <button className="admin-button admin-button-secondary admin-button-compact" onClick={() => void run(() => management.removeGrant.mutateAsync(grant.userId))} type="button">
                       {t('accounts.remove')}
                     </button>
                   </div>
@@ -133,7 +134,7 @@ const AccountGrants = ({ endpointId }: { endpointId: string }) => {
                     <option value="manager">{t('accounts.roles.manager')}</option>
                   </select>
                   <button
-                    className="admin-btn-secondary"
+                    className="admin-button admin-button-secondary admin-button-compact"
                     disabled={!selectedUserId}
                     onClick={() => void run(() => management.grant.mutateAsync({
                       userId: selectedUserId, role: selectedRole,
@@ -207,7 +208,7 @@ const ActivationForm = ({ endpointId }: { endpointId: string }) => {
         required
         value={draft.draft.handoverReference}
       />
-      <button className="admin-btn-primary" disabled={management.activate.isPending} type="submit">{t('accounts.activate')}</button>
+      <button className="admin-button admin-button-primary" disabled={management.activate.isPending} type="submit">{t('accounts.activate')}</button>
       {error ? <p role="alert" className="text-sm text-[color:var(--danger-text)]">{error}</p> : null}
     </form>
   )
@@ -217,7 +218,6 @@ const AccountDetail = ({ id }: { id: string }) => {
   const { t } = useTranslation('comms')
   const endpoints = useCommsEndpoints()
   const sync = useSyncCommsEndpoint()
-  const grants = useCommsGrants(id)
   const endpoint = endpoints.data?.endpoints.find((item) => item.id === id)
   if (endpoints.isLoading) return <p className="p-4 text-sm text-[color:var(--tx3)]">{t('accounts.loading')}</p>
   if (endpoints.isError || !endpoint) return <p className="p-4 text-sm text-[color:var(--danger-text)]">{t('accounts.error')}</p>
@@ -231,14 +231,14 @@ const AccountDetail = ({ id }: { id: string }) => {
         <span className="text-sm text-[color:var(--tx3)]">{t(`accounts.status.${endpoint.status}`)}</span>
       </div>
       {endpoint.canSync ? (
-        <button className="admin-btn-secondary mt-4" disabled={sync.isPending} onClick={() => sync.mutate(id)} type="button">
+        <button className="admin-button admin-button-secondary admin-button-compact mt-4" disabled={sync.isPending} onClick={() => sync.mutate(id)} type="button">
           {sync.isPending ? t('sync.running') : t('sync.action')}
         </button>
       ) : null}
       {sync.isError ? <p role="alert" className="mt-2 text-sm text-[color:var(--danger-text)]">{t('sync.error')}</p> : null}
       {!endpoint.historyComplete ? <p className="mt-3 text-sm text-[color:var(--tx3)]">{t('accounts.historyIncomplete')}</p> : null}
-      <AccountGrants endpointId={id} />
-      {endpoint.status === 'read_only' && grants.data?.canManage ? <ActivationForm endpointId={id} /> : null}
+      {endpoint.canManage ? <AccountGrants endpointId={id} /> : null}
+      {endpoint.status === 'read_only' && endpoint.canManage ? <ActivationForm endpointId={id} /> : null}
     </section>
   )
 }

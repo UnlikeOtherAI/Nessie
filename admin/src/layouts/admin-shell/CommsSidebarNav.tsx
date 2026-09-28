@@ -19,12 +19,9 @@ export const CommsSidebarNav = () => {
         {t('navigation.section')}
       </div>
       <SidebarTreePanel>
-        <Link
-          className={`admin-sb-item ${isInbox ? 'active' : ''}`}
-          to="/comms"
-        >
+        <div className="admin-sb-item text-[color:var(--tx2)]">
           {t('navigation.inbox')}
-        </Link>
+        </div>
         <SidebarTreeChildren>
           {views.map((view) => (
             <Link
@@ -39,19 +36,37 @@ export const CommsSidebarNav = () => {
         </SidebarTreeChildren>
       </SidebarTreePanel>
       <Link
+        aria-current={pathname.startsWith('/comms/customers') ? 'page' : undefined}
+        className={`admin-sb-item ${pathname.startsWith('/comms/customers') ? 'active' : ''}`}
+        to="/comms/customers"
+      >
+        {t('navigation.customers')}
+      </Link>
+      <Link
         aria-current={pathname.startsWith('/mail') ? 'page' : undefined}
         className={`admin-sb-item ${pathname.startsWith('/mail') ? 'active' : ''}`}
         to="/mail"
       >
         {t('navigation.mailboxes')}
       </Link>
-      <Link
-        aria-current={pathname.startsWith('/comms/accounts') ? 'page' : undefined}
-        className={`admin-sb-item mt-auto ${pathname.startsWith('/comms/accounts') ? 'active' : ''}`}
-        to="/comms/accounts"
-      >
-        {t('navigation.settings')}
-      </Link>
+      <SidebarTreePanel className="mt-auto">
+        <Link
+          aria-current={pathname.startsWith('/comms/accounts') ? 'page' : undefined}
+          className={`admin-sb-item ${pathname.startsWith('/comms/accounts') ? 'active' : ''}`}
+          to="/comms/accounts"
+        >
+          {t('navigation.settings')}
+        </Link>
+        <SidebarTreeChildren>
+          <Link
+            aria-current={pathname === '/comms/crm-settings' ? 'page' : undefined}
+            className={`admin-sb-item ${pathname === '/comms/crm-settings' ? 'active' : ''}`}
+            to="/comms/crm-settings"
+          >
+            {t('navigation.crmSettings')}
+          </Link>
+        </SidebarTreeChildren>
+      </SidebarTreePanel>
     </nav>
   )
 }

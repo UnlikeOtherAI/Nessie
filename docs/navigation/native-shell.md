@@ -518,6 +518,15 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   `/admin`. `/settings` itself is untouched as an address; only the tap is
   mapped, because a tab names a section and installed apps cannot be updated
   from here.
+- **Comms in installed five-tab shells.** The hosted admin exposes Comms from
+  the account menu. Existing mobile shells accept only their five tab section
+  names in `nessie:screen`; an unknown `comms` section would be discarded and
+  leave native title and Back chrome stale. The shared bridge projects Comms
+  onto the last recognized tab section for shells that do not advertise Comms
+  support. It still sends the real Comms path, screen type, depth, title and
+  Back state, so the highlighted tab stays where the person entered while the
+  chrome tracks the screen. This is a compatibility doorway, not a sixth
+  native tab; a tab release needs native platform validation.
 - **`nessie:account.language` selects native wrapper copy.** The account
   message carries the selected supported locale (`en-GB`, `en-US`, `cs`, `de`,
   `fr`, `it`, or `es`) alongside identity and presence. Mobile validates it,
