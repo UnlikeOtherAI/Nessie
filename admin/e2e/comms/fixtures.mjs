@@ -13,6 +13,46 @@ const ids = {
   otherTeam: '88888888-8888-4888-8888-888888888889',
   space: '99999999-9999-4999-8999-999999999999',
   reply: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+  colleague: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
+}
+
+// A conversation's history across three days: a grouped customer run with a
+// body over twelve lines, a note, and a reply in every delivery state.
+const message = (number) => `cccccccc-cccc-4ccc-8ccc-${String(number).padStart(12, '0')}`
+const staff = { authorLabel: 'Alex Example', authorUserId: ids.user, replyDisposition: null }
+const customer = { authorLabel: 'Casey Morgan', authorUserId: null, deliveryState: null, streamId: ids.stream }
+const history = () => [
+  { ...customer, id: message(1), kind: 'inbound', occurredAt: '2026-09-26T09:02:00.000Z', replyDisposition: 'replied',
+    body: 'Hello! We are planning the spring launch and have a few questions.' },
+  { ...customer, id: message(2), kind: 'inbound', occurredAt: '2026-09-26T09:04:00.000Z', replyDisposition: 'replied',
+    body: Array.from({ length: 14 }, (_, index) => `${index + 1}. Question about pallet ${index + 1}`).join('\n') },
+  { ...staff, id: message(3), kind: 'outbound', streamId: ids.stream, deliveryState: 'sent',
+    occurredAt: '2026-09-26T11:20:00.000Z', body: 'Thanks, Casey. Here is where the launch stands today.' },
+  { ...staff, id: message(4), kind: 'note', streamId: null, deliveryState: null, occurredAt: '2026-09-26T11:25:00.000Z',
+    body: 'Maya owns launch dates; check with her before promising anything.' },
+  { ...staff, id: message(5), kind: 'outbound', streamId: ids.stream, deliveryState: 'delivery_unknown',
+    occurredAt: '2026-09-27T15:00:00.000Z', body: 'Following up with the shipping schedule.' },
+  { ...staff, id: message(6), kind: 'outbound', streamId: ids.stream, deliveryState: 'failed',
+    occurredAt: '2026-09-27T15:40:00.000Z', body: 'Resending the schedule as a list.' },
+  { ...staff, id: message(7), kind: 'outbound', streamId: ids.stream, deliveryState: 'sent',
+    occurredAt: '2026-09-28T08:00:00.000Z', body: 'The schedule is below.' },
+  { ...staff, id: message(8), kind: 'outbound', streamId: ids.stream, deliveryState: 'dispatching',
+    occurredAt: '2026-09-28T08:01:00.000Z', body: 'One more detail on the pallets.' },
+  { ...staff, id: message(9), kind: 'outbound', streamId: ids.stream, deliveryState: 'pending',
+    occurredAt: '2026-09-28T08:02:00.000Z', body: 'And the customs forms.' },
+]
+
+/** The Inbox's three orders over whatever rows the fixture holds. */
+const ordered = (rows, sort) => {
+  const time = (value) => (value ? Date.parse(value) : null)
+  const key = sort === 'waiting' ? 'oldestNeedsReplyAt' : 'latestMessageAt'
+  const direction = sort === 'newest' ? -1 : 1
+  return [...rows].sort((left, right) => {
+    const a = time(left[key])
+    const b = time(right[key])
+    if (a === null || b === null) return a === b ? 0 : a === null ? 1 : -1
+    return (a - b) * direction
+  })
 }
 
 const json = (route, data, status = 200) => route.fulfill({
@@ -40,7 +80,7 @@ export const createCommsFixtures = () => {
     assignedUserLabel: null, latestMessageAt: now, oldestNeedsReplyAt: now,
     resolutionOutcome: null, revision: 1,
   }
-  let messages = [{
+  let messages = [...history(), {
     id: ids.inbound, streamId: ids.stream, kind: 'inbound',
     body: 'Please check https://example.com/' + 'very-long-unbroken-path-'.repeat(12),
     occurredAt: now, authorLabel: 'Casey Morgan', authorUserId: null, deliveryState: null,
@@ -172,16 +212,18 @@ export const createCommsFixtures = () => {
       stages: [{ key: 'lead', label: 'Lead', count: 18 }, { key: 'customer', label: 'Customer', count: 12 }],
     })
     if (pathname === '/api/comms/conversations' && method === 'GET') return json(route, {
-      conversations: [conversation, {
-        ...conversation, id: '99999999-9999-4999-8999-999999999991',
+      conversations: ordered([conversation, {
+        ...conversation, id: '99999999-9999-4999-8999-999999999991', provider: 'whatsapp',
         customerLabel: 'Morgan Ruiz', topic: 'Address update',
         assignedUserLabel: 'Alex Example', assignedUserId: ids.user,
-        latestMessageAt: '2026-09-27T15:15:00.000Z',
+        latestMessage: { kind: 'outbound', preview: 'Your new address is saved for the next order.',
+          occurredAt: '2026-09-27T15:15:00.000Z' },
+        oldestNeedsReplyAt: '2026-09-26T07:00:00.000Z', latestMessageAt: '2026-09-27T15:15:00.000Z',
       }, {
-        ...conversation, id: '99999999-9999-4999-8999-999999999992',
+        ...conversation, id: '99999999-9999-4999-8999-999999999992', provider: 'instagram',
         customerLabel: 'Jamie Chen', topic: 'Invoice question', state: 'waiting_on_customer',
-        oldestNeedsReplyAt: null, latestMessageAt: '2026-09-25T08:00:00.000Z',
-      }],
+        latestMessage: null, oldestNeedsReplyAt: null, latestMessageAt: '2026-09-25T08:00:00.000Z',
+      }], url.searchParams.get('sort') ?? 'waiting'),
     })
     if (pathname === `/api/comms/conversations/${ids.conversation}` && method === 'GET') return json(route, {
       conversation: {
@@ -202,7 +244,7 @@ export const createCommsFixtures = () => {
         authorLabel: 'Casey Morgan', authorUserId: null, deliveryState: null, replyDisposition: 'imported' }],
     })
     if (pathname === '/api/comms/assignees') return json(route, {
-      assignees: [{ id: ids.user, displayName: 'Alex Example' }],
+      assignees: [{ id: ids.user, displayName: 'Alex Example' }, { id: ids.colleague, displayName: 'Sofia Rossi' }],
     })
     if (pathname.endsWith('/claim') && method === 'POST') {
       conversation = { ...conversation, assignedUserId: ids.user,
@@ -211,8 +253,11 @@ export const createCommsFixtures = () => {
     }
     if (pathname === `/api/comms/conversations/${ids.conversation}` && method === 'PATCH') {
       const body = JSON.parse(request.postData())
+      const labels = { [ids.user]: 'Alex Example', [ids.colleague]: 'Sofia Rossi' }
       conversation = { ...conversation, ...('state' in body ? { state: body.state } : {}),
-        ...('assignedUserId' in body ? { assignedUserId: body.assignedUserId } : {}),
+        ...('assignedUserId' in body ? {
+          assignedUserId: body.assignedUserId, assignedUserLabel: labels[body.assignedUserId] ?? null,
+        } : {}),
         revision: conversation.revision + 1 }
       return json(route, { revision: conversation.revision })
     }

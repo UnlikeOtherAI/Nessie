@@ -156,7 +156,8 @@
     "waitingFor": "čeká {{wait}}",
     "more": "Další akce",
     "copyLink": "Kopírovat odkaz",
-    "linkCopied": "Odkaz zkopírován"
+    "linkCopied": "Odkaz zkopírován",
+    "assigneeButton": "Přiřazeno: {{name}}"
   },
   "messages": {
     "inbound": "Zákazník",

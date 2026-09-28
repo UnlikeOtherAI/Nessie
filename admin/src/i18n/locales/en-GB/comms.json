@@ -156,7 +156,8 @@
     "waitingFor": "waiting {{wait}}",
     "more": "More actions",
     "copyLink": "Copy link",
-    "linkCopied": "Link copied"
+    "linkCopied": "Link copied",
+    "assigneeButton": "Assignee: {{name}}"
   },
   "messages": {
     "inbound": "Customer",
